@@ -175,7 +175,13 @@
       "review": "Kagua",
       "draftReady": "Majibu yako yako tayari kukaguliwa",
       "nothingSent": "Hakuna kilichotumwa. Kusaini na kuwasilisha bado hakupatikani hapa.",
-      "editAnswers": "Hariri majibu"
+      "editAnswers": "Hariri majibu",
+      "reviewPublic": "Ukiwasilisha, majibu yako na kitambulisho chako cha uthibitishaji vitarekodiwa kwenye Cardano milele. Mtu yeyote anaweza kuvisoma. Unaweza kutuma jibu jipya hadi utafiti ufungwe; jibu la karibuni ndilo linalohesabiwa na majibu ya awali yataendelea kuonekana kuwa yamebadilishwa.",
+      "reviewSealed": "Ukiwasilisha, majibu yako yatafungwa hadi {date} UTC (raundi ya Drand {round}). Baada ya hapo, mtu yeyote anaweza kuyasoma pamoja na kitambulisho chako cha uthibitishaji.",
+      "reviewSealedUnavailable": "Muda wa kufichua majibu ya utafiti huu uliofungwa hauwezi kuthibitishwa.",
+      "reviewSkipped": "Limerukwa",
+      "reviewNoOptions": "Hakuna chaguo lililochaguliwa",
+      "reviewOptionValue": "{option}: {value}"
     },
     "home": "Mwanzo",
     "survey": "Utafiti",

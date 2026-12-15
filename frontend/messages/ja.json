@@ -175,7 +175,13 @@
       "review": "確認する",
       "draftReady": "回答を確認できます",
       "nothingSent": "まだ何も送信されていません。この画面ではまだ署名と送信はできません。",
-      "editAnswers": "回答を編集"
+      "editAnswers": "回答を編集",
+      "reviewPublic": "送信すると、回答と認証情報がCardanoに永久に記録され、誰でも閲覧できるようになります。アンケート終了までは再回答できます。最新の回答が集計され、以前の回答は置き換え済みとして引き続き表示されます。",
+      "reviewSealed": "送信すると、回答は{date} UTC（Drandラウンド{round}）までロックされます。その後は、認証情報とともに誰でも閲覧できるようになります。",
+      "reviewSealedUnavailable": "この封印されたアンケートの公開時刻を確認できません。",
+      "reviewSkipped": "スキップ済み",
+      "reviewNoOptions": "選択された項目はありません",
+      "reviewOptionValue": "{option}: {value}"
     },
     "home": "ホーム",
     "survey": "アンケート",

@@ -544,3 +544,77 @@ test('opens the form for an eligible session and preserves answers across review
   fireEvent.click(screen.getByRole('button', { name: 'Edit answers' }));
   expect(screen.getByRole('radio', { name: 'First' })).toBeChecked();
 });
+
+test('reviews public answer labels, skipped questions, identity and rationale without sending', () => {
+  show({
+    questions: [
+      fixture.questions[0],
+      {
+        ...fixture.questions[0],
+        question_index: 1,
+        prompt: 'Optional question',
+        required: false,
+      },
+    ],
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+  fireEvent.click(screen.getAllByRole('radio', { name: 'First' })[0]);
+  fireEvent.click(screen.getByRole('checkbox', { name: /skip/i }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Add a rationale' }));
+  fireEvent.input(screen.getByRole('textbox', { name: 'Rationale' }), {
+    target: { value: 'My public rationale' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  const review = within(
+    screen.getByRole('dialog', { name: 'Your answers are ready for review' }),
+  );
+  expect(review.getByText('First')).toBeVisible();
+  expect(
+    review.getByRole('heading', { name: '2. Optional question' }),
+  ).toBeVisible();
+  expect(review.getByText('Skipped')).toBeVisible();
+  expect(review.getByText('fixture-key')).toBeVisible();
+  expect(review.getByText('My public rationale')).toBeVisible();
+  expect(review.getByText(/recorded on Cardano for good/)).toBeVisible();
+  expect(review.getByText(/Nothing has been sent/)).toBeVisible();
+  expect(
+    review.queryByRole('button', { name: /sign and submit/i }),
+  ).not.toBeInTheDocument();
+});
+
+test('does not promise secrecy for an already public beacon', () => {
+  show({
+    submission_mode: 1,
+    status: 'sealed',
+    drand_chain_hash:
+      '52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971',
+    drand_round: 1,
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'First' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  const review = within(screen.getByRole('dialog'));
+  expect(review.getByText(/cannot be verified/)).toBeVisible();
+  expect(review.queryByText(/locked until/)).not.toBeInTheDocument();
+});
+
+test('reviews the sealed reveal time and round without exposing a rationale field', () => {
+  show({
+    submission_mode: 1,
+    status: 'sealed',
+    drand_chain_hash:
+      '52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971',
+    drand_round: 129985012,
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+  expect(
+    screen.queryByRole('checkbox', { name: 'Add a rationale' }),
+  ).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('radio', { name: 'First' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  const review = within(screen.getByRole('dialog'));
+  expect(review.getByText(/Drand round 129,985,012/)).toBeVisible();
+  expect(
+    review.queryByText(/recorded on Cardano for good/),
+  ).not.toBeInTheDocument();
+});

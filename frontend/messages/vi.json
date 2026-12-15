@@ -175,7 +175,13 @@
       "review": "Xem lại",
       "draftReady": "Câu trả lời của bạn đã sẵn sàng để xem lại",
       "nothingSent": "Chưa gửi nội dung nào. Chức năng ký và gửi chưa có tại đây.",
-      "editAnswers": "Chỉnh sửa câu trả lời"
+      "editAnswers": "Chỉnh sửa câu trả lời",
+      "reviewPublic": "Nếu gửi, câu trả lời và thông tin xác thực của bạn sẽ được ghi lại vĩnh viễn trên Cardano. Bất kỳ ai cũng có thể đọc chúng. Bạn có thể gửi câu trả lời mới cho đến khi khảo sát kết thúc; câu trả lời mới nhất được tính và các câu trả lời trước vẫn hiển thị với trạng thái đã được thay thế.",
+      "reviewSealed": "Nếu gửi, câu trả lời của bạn sẽ bị khóa cho đến {date} UTC (vòng Drand {round}). Sau đó, bất kỳ ai cũng có thể đọc chúng cùng với thông tin xác thực của bạn.",
+      "reviewSealedUnavailable": "Không thể xác minh thời điểm công bố của khảo sát được niêm phong này.",
+      "reviewSkipped": "Đã bỏ qua",
+      "reviewNoOptions": "Chưa chọn tùy chọn nào",
+      "reviewOptionValue": "{option}: {value}"
     },
     "home": "Trang chủ",
     "survey": "Khảo sát",

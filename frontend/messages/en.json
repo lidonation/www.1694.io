@@ -175,7 +175,13 @@
       "review": "Review",
       "draftReady": "Your answers are ready for review",
       "nothingSent": "Nothing has been sent. Signing and submission are not available here yet.",
-      "editAnswers": "Edit answers"
+      "editAnswers": "Edit answers",
+      "reviewPublic": "If you submit, your answers and credential are recorded on Cardano for good. Anyone can read them. You can send a new answer until the survey closes; the newest counts and earlier answers stay visible as replaced.",
+      "reviewSealed": "If you submit, your answers are locked until {date} UTC (Drand round {round}). After that, anyone can read them alongside your credential.",
+      "reviewSealedUnavailable": "The reveal time for this sealed survey cannot be verified.",
+      "reviewSkipped": "Skipped",
+      "reviewNoOptions": "No options selected",
+      "reviewOptionValue": "{option}: {value}"
     },
     "home": "Home",
     "survey": "Survey",
