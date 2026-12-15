@@ -20,5 +20,17 @@ export function stubPublicActionSentiment(backend: string) {
       },
       { action, network: null },
     );
+    cy.intercept(
+      {
+        method: 'GET',
+        url: `${backend}/surveys?*`,
+        pathname: '/surveys',
+        query: { action: id },
+      },
+      (request) => {
+        expect(request.query).to.deep.equal({ action: id });
+        request.reply({ data: [], next_cursor: null });
+      },
+    );
   }
 }

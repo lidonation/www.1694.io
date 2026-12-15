@@ -32,7 +32,14 @@ for (const width of capture ? [375, 1280] : [375]) {
         .filter(`[aria-label="${messages.walletMenu.wallet}"]`)
         .filter(':visible')
         .click();
-      cy.contains('[role="menuitem"]', messages.walletMenu.connect).click();
+      cy.contains(
+        '[role="menuitem"]',
+        messages.votingCenter.roleAccess.menu,
+      ).click();
+      cy.contains(
+        '[role="menuitem"][data-role="delegator"]',
+        messages.votingCenter.roleAccess.delegator,
+      ).click();
       cy.contains(
         '[role="dialog"]',
         messages.walletSignIn.noWalletTitle,
@@ -41,6 +48,7 @@ for (const width of capture ? [375, 1280] : [375]) {
       if (capture) cy.weblate('wallet-sign-in');
       else cy.get('[role="dialog"]').screenshot(`${locale}-wallet-sign-in-375`);
       cy.contains('[role="tab"]', 'CardanoSigner').click();
+      cy.contains('button', messages.walletSignIn.accountOnly).click();
       cy.contains('label', messages.cardanoSigner.address).should('be.visible');
       cy.contains('[role="dialog"]', messages.cardanoSigner.badge).should(
         'be.visible',

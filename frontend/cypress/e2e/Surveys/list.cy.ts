@@ -78,6 +78,11 @@ function choose(label: string, option: string) {
 
 describe('Surveys list (#670)', () => {
   beforeEach(() => {
+    // The unfiltered page also reads GovTool polls, separately from CIP-179 rows.
+    cy.intercept(
+      { method: 'GET', pathname: '/surveys/govtool' },
+      { data: [], next_cursor: null },
+    );
     cy.intercept('**/auth/session', { statusCode: 401, body: {} });
     cy.intercept('GET', '**/auth/governance/roles', [
       { role: 'drep', credential: 'drep1x' },

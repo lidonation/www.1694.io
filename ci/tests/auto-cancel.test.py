@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 TEST_JOBS = {'test_deploy_config', 'test_shared_gateway', 'test_cardano_quota',
-             'test_frontend', 'test_frontend_unit', 'ui-chrome-tests'}
+             'test_frontend', 'test_frontend_unit', 'ui-chrome-tests', 'test_survey_vectors'}
+GATEWAY_VECTOR_JOB = 'test_survey_gateway_vectors'
 IMAGE_JOBS = {'build_frontend', 'build_backend', 'build_queue_backend'}
 
 
@@ -85,12 +86,17 @@ class AutoCancelTests(unittest.TestCase):
                   'weblate_screenshots'}
         jobs = {name: job for name, job in self.config.items()
                 if not name.startswith('.') and isinstance(job, dict) and 'script' in job}
-        self.assertEqual(len(jobs), 14)
-        self.assertIs(self.config['default']['interruptible'], True)
+        self.assertEqual(len(jobs), 16)
+        default_interruptible = self.config['default']['interruptible']
+        self.assertIs(default_interruptible, True)
         for name, job in jobs.items():
             with self.subTest(job=name):
-                self.assertIs(job.get('interruptible', self.config['default']['interruptible']),
-                              name not in unsafe)
+                parent = self.config.get(job.get('extends'), {})
+                interruptible = job.get('interruptible', parent.get('interruptible', default_interruptible))
+                self.assertIs(interruptible, name not in unsafe)
+                if name in {'test_survey_vectors', GATEWAY_VECTOR_JOB}:
+                    for rule in job['rules']:
+                        self.assertIs(rule.get('interruptible', interruptible), True)
         self.assertNotIn('include', self.config)
         self.assertFalse(any('trigger' in job for job in jobs.values()))
 
@@ -108,25 +114,35 @@ class AutoCancelTests(unittest.TestCase):
                                     CI_OPEN_MERGE_REQUESTS='project!648'), 'none')
 
     def test_branch_pipeline_job_matrix(self):
+        dev_jobs = TEST_JOBS | {'mirror_to_github'}
+        trusted_dev_jobs = dev_jobs | {GATEWAY_VECTOR_JOB}
+        # Default to the canonical project and a protected ref; vary each gateway condition independently.
         expected = [
             ('push', 'feature', True, TEST_JOBS),
             ('push', 'release/2.0.0', True, TEST_JOBS),
             ('merge_request_event', '', True, TEST_JOBS),
-            ('push', 'dev', True, TEST_JOBS | IMAGE_JOBS | {'app-preview', 'mirror_to_github'}),
+            ('push', 'dev', True, trusted_dev_jobs | IMAGE_JOBS | {'app-preview'}),
             ('push', 'main', True, IMAGE_JOBS | {'app-preview', 'production', 'release', 'mirror_to_github'}),
-            ('push', 'dev', False, TEST_JOBS | {'mirror_to_github'}),
+            ('push', 'dev', False, trusted_dev_jobs),
+            ('push', 'dev', False, dev_jobs, dict(CI_COMMIT_REF_PROTECTED='false')),
+            ('push', 'dev', False, dev_jobs, dict(CI_PROJECT_PATH='fork/www.1694.io')),
             ('push', 'main', False, {'release', 'mirror_to_github'}),
-            ('push', '', True, set()),  # Tag push, not a branch pipeline.
+            ('push', '', True, set(), dict(CI_COMMIT_TAG='v2.0.0')),
             ('web', 'main', True, {'mirror_to_github'}),
+            ('web', 'dev', True, {'mirror_to_github'}),
             ('web', 'release/2.0.0', True, {'weblate_screenshots'}),
+            ('api', 'dev', True, set()),
             ('schedule', 'dev', True, set()),
         ]
         jobs = {name: job for name, job in self.config.items()
                 if not name.startswith('.') and isinstance(job, dict) and 'script' in job}
-        for source, branch, deploy, wanted in expected:
-            with self.subTest(source=source, branch=branch, deploy=deploy):
-                env = dict(CI_PIPELINE_SOURCE=source, CI_COMMIT_BRANCH=branch,
-                           CI_COMMIT_REF_PROTECTED='true', DEPLOY_WEBSITE=str(deploy).lower())
+        for source, branch, deploy, wanted, *overrides in expected:
+            env = dict(CI_PIPELINE_SOURCE=source, CI_COMMIT_BRANCH=branch,
+                       CI_PROJECT_PATH='voltaire/www.1694.io', CI_COMMIT_REF_PROTECTED='true',
+                       DEPLOY_WEBSITE=str(deploy).lower())
+            if overrides:
+                env.update(overrides[0])
+            with self.subTest(**env):
                 actual = {}
                 for name, job in jobs.items():
                     rule = next((rule for rule in job['rules'] if matches(rule, env)), {})
@@ -137,9 +153,12 @@ class AutoCancelTests(unittest.TestCase):
 
     def test_tests_gate_images_and_preview_gates_production(self):
         self.assertEqual(self.config['stages'], ['test', 'build', 'preview', 'production'])
-        for name in TEST_JOBS:
-            self.assertEqual(self.config[name]['stage'], 'test')
-            self.assertFalse(self.config[name].get('allow_failure', False))
+        for name in TEST_JOBS | {GATEWAY_VECTOR_JOB}:
+            with self.subTest(job=name):
+                job = self.config[name]
+                parent = self.config.get(job.get('extends'), {})
+                self.assertEqual(job.get('stage', parent.get('stage')), 'test')
+                self.assertFalse(job.get('allow_failure', parent.get('allow_failure', False)))
         for name in IMAGE_JOBS:
             job = self.config[name]
             self.assertEqual(job['stage'], 'build')
