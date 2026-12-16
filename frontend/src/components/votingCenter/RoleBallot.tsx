@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { isAxiosError } from 'axios';
@@ -9,18 +9,27 @@ import type { GovernanceSession } from '@/auth/governanceSession';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
+import { Field } from '@/components/ui/Field';
 import { Link } from '@/components/ui/Link';
 import { Modal } from '@/components/ui/Modal';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import {
+  Accordion,
+  AccordionHeader,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from '@ui-sdk/react/accordion';
+import {
+  DONATION_PRESETS_ADA,
+  isValidDonation,
   walletFeeChoice,
   errorCode,
   type FeeFallback,
   type FeeSelection,
 } from '@/lib/cardano/votingCenterFees';
-import { VotingFeeChoice } from '@/components/governance/VotingFeeChoice';
 import { browserWallets } from '@/lib/cardano/browserWallets';
 import type { CardanoApiWallet, CardanoBrowserWallet } from '@/models/wallet';
 import { lovelaceAsAda } from '@/lib/votingCenter';
@@ -37,6 +46,7 @@ import {
 import { usePoolSurveyMissing } from './ActionSentiment';
 import { PoolReadQueue } from './PoolReadQueue';
 import { RoleSigning } from './RoleSigning';
+import { StepMarker, type StepMarkerState } from './StepMarker';
 import { useStickyAside } from '@/hooks/useStickyAside';
 import { BallotTransaction } from './BallotTransaction';
 import { VotingCenterCrumbs } from './DrepQueue';
@@ -50,6 +60,7 @@ import { votingCenterKey } from './useVotingCenter';
 import './ballot.css';
 
 const base = '/voting-center/role-votes';
+type Step = 'ballot' | 'fee' | 'wallet' | 'gift' | 'prepare';
 const recoverableBatches = z.object({
   batches: z.array(
     z.object({
@@ -120,11 +131,18 @@ export function RoleBallot({
   const s = useTranslations('votingCenter.roleSigning');
   const ada = useAdaFormatter();
   const feeText = useTranslations('votingCenter.rolePayment');
+  const fees = useTranslations('votingFees');
   const [feeSelection, setFeeSelection] = useState<FeeSelection>({
     mode: 'sponsored',
   });
   const [feeFallback, setFeeFallback] = useState<FeeFallback>();
   const [wallet, setWallet] = useState<CardanoApiWallet>();
+  const [walletName, setWalletName] = useState('');
+  const [step, setStep] = useState<Step>('ballot');
+  const [amount, setAmount] = useState('');
+  const [stepScope, setStepScope] = useState<HTMLElement | null>(null);
+  const shown = useRef<Step>(undefined);
+  const [reviewedBallot, setReviewedBallot] = useState<string>();
   const [wallets, setWallets] = useState<CardanoBrowserWallet[]>();
   const [walletError, setWalletError] = useState(false);
   const [connecting, setConnecting] = useState(false);
@@ -172,30 +190,41 @@ export function RoleBallot({
     setWalletError(false);
     try {
       setWallet(await extension.enable());
+      setWalletName(extension.name);
       setWalletVersion((version) => version + 1);
       setWallets(undefined);
+      return true;
     } catch {
       setWalletError(true);
+      return false;
     } finally {
       setConnecting(false);
     }
   }
-  const walletPicker = wallets && (
-    <div className="space-y-2">
-      {wallets.length === 0 && <p role="status">{t('vote.noWallet')}</p>}
-      {wallets.map((extension, index) => (
-        <Button
-          key={`${extension.name}-${index}`}
-          variant="secondary"
-          disabled={connecting}
-          onClick={() => void connect(extension)}
-        >
-          {extension.name}
-        </Button>
-      ))}
-      {walletError && <p role="alert">{feeText('connectionFailed')}</p>}
-    </div>
-  );
+  const pickWallet = (onConnected?: () => void) =>
+    wallets && (
+      <div className="flex flex-col items-start gap-2">
+        {wallets.length === 0 && <p role="status">{t('vote.noWallet')}</p>}
+        <div className="flex flex-wrap gap-2">
+          {wallets.map((extension, index) => (
+            <Button
+              key={`${extension.name}-${index}`}
+              variant="secondary"
+              disabled={connecting}
+              onClick={() =>
+                void connect(extension).then(
+                  (connected) => connected && onConnected?.(),
+                )
+              }
+            >
+              {extension.name}
+            </Button>
+          ))}
+        </div>
+        {walletError && <p role="alert">{feeText('connectionFailed')}</p>}
+      </div>
+    );
+  const walletPicker = pickWallet();
   const queue = useQuery({
     queryKey: [...queryKey, 'queue'],
     queryFn: async () =>
@@ -392,6 +421,36 @@ export function RoleBallot({
       inFlight.current = false;
     }
   }
+  const order: Step[] = [
+    'ballot',
+    'fee',
+    ...(feeSelection.mode === 'self-pay' ? (['wallet'] as const) : []),
+    'gift',
+    'prepare',
+  ];
+  const ballotKey = votes
+    .map((entry) => entry.action)
+    .sort()
+    .join(' ');
+  let current: Step = order.includes(step) ? step : 'fee';
+  // Votes added or removed after the ballot step was confirmed need reviewing again.
+  if (current !== 'ballot' && reviewedBallot !== ballotKey) current = 'ballot';
+  // A refused sponsorship sends the walkthrough back to the fee choice.
+  else if (fallback && mode === 'sponsored' && order.indexOf(current) > 1)
+    current = 'fee';
+  const position = order.indexOf(current);
+  useEffect(() => {
+    const previous = shown.current;
+    shown.current = current;
+    if (previous === undefined || previous === current || !stepScope) return;
+    // Follow the step only from inside the walkthrough or a closed panel, never from the queue.
+    const active = document.activeElement;
+    if (active && active !== document.body && !stepScope.contains(active))
+      return;
+    stepScope
+      .querySelector<HTMLElement>(`[data-step-trigger="${current}"]`)
+      ?.focus();
+  }, [current, stepScope]);
   if (batchId) {
     let load: SigningLoad = { state: 'loading' };
     if (lock === false) load = { state: 'locked' };
@@ -513,6 +572,36 @@ export function RoleBallot({
       </>
     );
   };
+  const go = (next: Step, from?: HTMLElement | null) => {
+    const scope = from?.closest<HTMLElement>('[data-role-steps]');
+    if (scope) setStepScope(scope);
+    setProblem((value) => (value === 'changed' ? value : undefined));
+    setStep(next);
+  };
+  const validAmount = isValidDonation(amount);
+  const totalFee = (groups ?? [])
+    .reduce((sum, group) => sum + BigInt(group.feeLovelace), BigInt(0))
+    .toString();
+  const donate = (donationAda: string | undefined, from: HTMLElement) => {
+    setFeeSelection((value) => ({ ...value, donationAda }));
+    go('prepare', from);
+  };
+  const choiceButton = (
+    pressed: boolean,
+    label: string,
+    onClick: (target: HTMLElement) => void,
+    disabled = false,
+  ) => (
+    <Button
+      type="button"
+      variant="secondary"
+      aria-pressed={pressed}
+      disabled={disabled || busy || connecting}
+      onClick={(event) => onClick(event.currentTarget)}
+    >
+      {label}
+    </Button>
+  );
   const renderBody = () => {
     if (ballot.isPending) return <p role="status">{t('ballot.loading')}</p>;
     if (ballot.isError)
@@ -525,125 +614,307 @@ export function RoleBallot({
         </>
       );
     if (!votes.length) return <p>{t('ballot.empty')}</p>;
+    const items: {
+      id: Step;
+      label: string;
+      summary?: string;
+      content: ReactNode;
+    }[] = [
+      {
+        id: 'ballot',
+        label: t('ballot.title'),
+        summary: groups
+          ? t('ballot.summary', {
+              votes: votes.length,
+              transactions: groups.length,
+            })
+          : undefined,
+        content: (
+          <>
+            {groups?.map((group, i) => (
+              <BallotTransaction
+                key={group.votes[0].action}
+                group={group}
+                index={i}
+                total={groups.length}
+                estimated={plan.isFetching}
+                titles={titles}
+                renderControls={controls}
+              />
+            ))}
+            {!groups &&
+              votes.map((entry) => (
+                <div key={entry.action} className="grid gap-2">
+                  <p>
+                    {titles.get(entry.action) ?? entry.action} ·{' '}
+                    {t(`choice.${entry.choice}`)}
+                  </p>
+                  {controls(entry.action)}
+                </div>
+              ))}
+            <div>
+              <Button
+                type="button"
+                disabled={changing}
+                onClick={(event) => {
+                  setReviewedBallot(ballotKey);
+                  go('fee', event.currentTarget);
+                }}
+              >
+                {t('roleBallot.steps.continue')}
+              </Button>
+            </div>
+          </>
+        ),
+      },
+      {
+        id: 'fee',
+        label: fees('title'),
+        summary: fees(mode === 'sponsored' ? 'sponsored' : 'selfPay'),
+        content: (
+          <>
+            {fallback && <p role="status">{fees(fallback)}</p>}
+            {!wallet && (
+              <p className="type-body-small text-text-secondary">
+                {t('roleBallot.steps.feeWallet')}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              {choiceButton(
+                mode === 'sponsored',
+                fees('sponsored'),
+                (target) => {
+                  setFeeSelection((value) => ({ ...value, mode: 'sponsored' }));
+                  go('gift', target);
+                },
+                Boolean(fallback),
+              )}
+              {choiceButton(mode === 'self-pay', fees('selfPay'), (target) => {
+                setFeeSelection((value) => ({ ...value, mode: 'self-pay' }));
+                if (!wallet) connectPaymentWallet();
+                go('wallet', target);
+              })}
+            </div>
+          </>
+        ),
+      },
+      {
+        id: 'wallet',
+        label: t('roleBallot.steps.wallet'),
+        summary: walletName,
+        content: (
+          <>
+            <p>{t('roleBallot.steps.walletBody')}</p>
+            {wallet && !wallets ? (
+              <div className="flex flex-wrap gap-2">
+                {choiceButton(true, walletName, (target) => go('gift', target))}
+                <Button
+                  type="button"
+                  variant="text"
+                  disabled={busy || connecting}
+                  onClick={connectPaymentWallet}
+                >
+                  {t('roleBallot.steps.otherWallet')}
+                </Button>
+              </div>
+            ) : (
+              pickWallet(() => go('gift'))
+            )}
+          </>
+        ),
+      },
+      {
+        id: 'gift',
+        label: fees('donate'),
+        summary:
+          feeSelection.donationAda === undefined
+            ? t('roleBallot.steps.noDonation')
+            : `${feeSelection.donationAda} ADA`,
+        content: (
+          <>
+            <div className="flex flex-wrap gap-2">
+              {choiceButton(
+                feeSelection.donationAda === undefined,
+                t('roleBallot.steps.noDonation'),
+                (target) => donate(undefined, target),
+              )}
+              {DONATION_PRESETS_ADA.map((value) => (
+                <span key={value}>
+                  {choiceButton(
+                    feeSelection.donationAda === value,
+                    `${value} ADA`,
+                    (target) => donate(value, target),
+                    !wallet,
+                  )}
+                </span>
+              ))}
+            </div>
+            <Field
+              label={fees('amount')}
+              inputMode="decimal"
+              value={amount}
+              disabled={!wallet || busy}
+              onChange={(event) => setAmount(event.target.value)}
+              error={
+                amount && !validAmount ? fees('invalidDonation') : undefined
+              }
+            />
+            <div>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={!wallet || !validAmount || busy}
+                onClick={(event) => donate(amount, event.currentTarget)}
+              >
+                {t('roleBallot.steps.useAmount')}
+              </Button>
+            </div>
+            {!wallet && (
+              <div className="flex flex-col items-start gap-2">
+                <p>{t('roleBallot.steps.donationWallet')}</p>
+                {wallets ? (
+                  pickWallet()
+                ) : (
+                  <Button variant="secondary" onClick={connectPaymentWallet}>
+                    {feeText('connect')}
+                  </Button>
+                )}
+              </div>
+            )}
+          </>
+        ),
+      },
+      {
+        id: 'prepare',
+        label: t('roleBallot.steps.prepare'),
+        content: (
+          <>
+            {groups && (
+              <>
+                <p>
+                  {t('ballot.summary', {
+                    votes: votes.length,
+                    transactions: groups.length,
+                  })}
+                </p>
+                <p>
+                  {t('batch.fee', {
+                    fee: ada(lovelaceAsAda(totalFee), 'list'),
+                  })}
+                </p>
+              </>
+            )}
+            {mode === 'sponsored' && (
+              <p className="type-caption text-text-secondary">
+                {t('ballot.fee')}
+              </p>
+            )}
+            {mode === 'self-pay' && plan.data?.payerAddress && (
+              <p className="wrap-anywhere">
+                {feeText('estimate', {
+                  amount: ada(lovelaceAsAda(totalFee), 'list'),
+                  address: plan.data.payerAddress,
+                })}
+              </p>
+            )}
+            <p className="type-body-small text-text-secondary">
+              {t('roleBallot.steps.expiry')}
+            </p>
+            {problem === 'changed' ? (
+              <div>
+                <Button
+                  disabled={changing || plan.isFetching}
+                  onClick={() => {
+                    void plan.refetch().then((result) => {
+                      if (result.isSuccess) setProblem(undefined);
+                    });
+                  }}
+                >
+                  {r('review')}
+                </Button>
+              </div>
+            ) : (
+              <div>
+                <Button
+                  pending={busy}
+                  disabled={!canSign}
+                  onClick={() => void prepare()}
+                >
+                  {s('title')}
+                </Button>
+              </div>
+            )}
+          </>
+        ),
+      },
+    ];
+    const shownItems = items.filter((item) => order.includes(item.id));
     return (
       <>
-        <VotingFeeChoice
-          value={{ ...feeSelection, mode }}
-          fallback={fallback}
-          disabled={busy || connecting}
-          onChange={setFeeSelection}
-          walletRequirement={
-            !wallet
-              ? {
-                  reason: feeText('walletRequired'),
-                  connect: (
-                    <Button variant="secondary" onClick={connectPaymentWallet}>
-                      {feeText('connect')}
-                    </Button>
-                  ),
-                }
-              : undefined
-          }
-        />
-        {walletPicker}
-
-        {groups?.map((group, i) => (
-          <BallotTransaction
-            key={group.votes[0].action}
-            group={group}
-            index={i}
-            total={groups.length}
-            estimated={plan.isFetching}
-            titles={titles}
-            renderControls={controls}
-          />
-        ))}
-        {!groups &&
-          votes.map((entry) => (
-            <div key={entry.action} className="grid gap-2">
-              <p>
-                {titles.get(entry.action) ?? entry.action} ·{' '}
-                {t(`choice.${entry.choice}`)}
-              </p>
-              {controls(entry.action)}
-            </div>
-          ))}
+        <p className="type-body-small text-text-secondary">
+          {t('roleBallot.steps.hint')}
+        </p>
         {plan.isFetching && <p role="status">{t('ballot.planning')}</p>}
         {plan.isError && (
           <>
             <p role="alert">{t('ballot.planFailed')}</p>
-            <Button variant="secondary" onClick={() => void plan.refetch()}>
-              {t('failed.retry')}
-            </Button>
+            <div>
+              <Button variant="secondary" onClick={() => void plan.refetch()}>
+                {t('failed.retry')}
+              </Button>
+            </div>
           </>
-        )}
-        {groups && (
-          <>
-            <p>
-              {t('ballot.summary', {
-                votes: votes.length,
-                transactions: groups.length,
-              })}
-            </p>
-            <p>
-              {t('batch.fee', {
-                fee: ada(
-                  lovelaceAsAda(
-                    groups
-                      .reduce(
-                        (sum, group) => sum + BigInt(group.feeLovelace),
-                        BigInt(0),
-                      )
-                      .toString(),
-                  ),
-                  'list',
-                ),
-              })}
-            </p>
-          </>
-        )}
-        {mode === 'sponsored' && (
-          <p className="type-caption text-text-secondary">{t('ballot.fee')}</p>
-        )}
-        {mode === 'self-pay' && plan.data?.payerAddress && (
-          <p className="wrap-anywhere">
-            {feeText('estimate', {
-              amount: ada(
-                lovelaceAsAda(
-                  (groups ?? [])
-                    .reduce(
-                      (sum, group) => sum + BigInt(group.feeLovelace),
-                      BigInt(0),
-                    )
-                    .toString(),
-                ),
-                'list',
-              ),
-              address: plan.data.payerAddress,
-            })}
-          </p>
         )}
         {problem && <p role="alert">{t(`batch.problem.${problem}`)}</p>}
-        {problem === 'changed' ? (
-          <Button
-            disabled={changing || plan.isFetching}
-            onClick={() => {
-              void plan.refetch().then((result) => {
-                if (result.isSuccess) setProblem(undefined);
-              });
-            }}
-          >
-            {r('review')}
-          </Button>
-        ) : (
-          <Button
-            pending={busy}
-            disabled={!canSign}
-            onClick={() => void prepare()}
-          >
-            {s('title')}
-          </Button>
-        )}
+        <Accordion
+          data-role-steps=""
+          value={[current]}
+          collapsible={false}
+          disabled={busy}
+          onValueChange={([next]) => {
+            if (next && order.indexOf(next as Step) < position)
+              go(next as Step);
+          }}
+        >
+          {shownItems.map(({ id, label, summary, content }, index) => {
+            const done = index < position;
+            let marker: StepMarkerState = 'upcoming';
+            if (done) marker = 'done';
+            else if (index === position) marker = 'current';
+            return (
+              <AccordionItem
+                key={id}
+                value={id}
+                disabled={index > position}
+                className="border-border-subtle border-t"
+              >
+                <AccordionHeader>
+                  <AccordionTrigger
+                    data-step-trigger={id}
+                    className="flex min-h-11 w-full items-center gap-3 py-3 text-start font-semibold focus-visible:outline"
+                  >
+                    <StepMarker state={marker} number={index + 1} />
+                    <span className="min-w-0 flex-1 wrap-anywhere">
+                      {label}
+                    </span>
+                    {done && summary && (
+                      <span className="type-body-small text-text-secondary max-w-[45%] text-end font-normal wrap-anywhere">
+                        {summary}
+                      </span>
+                    )}
+                  </AccordionTrigger>
+                </AccordionHeader>
+                <AccordionPanel>
+                  {current === id && (
+                    <div className="flex min-w-0 flex-col gap-4 pt-1 pb-5">
+                      {content}
+                    </div>
+                  )}
+                </AccordionPanel>
+              </AccordionItem>
+            );
+          })}
+        </Accordion>
       </>
     );
   };

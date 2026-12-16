@@ -48,8 +48,20 @@ function show(actionRef?: string, role: 'spo' | 'committee' = 'spo') {
     fireEvent.click(screen.getByRole('button', { name: 'Cast votes' }));
   return page;
 }
+async function toPrepare() {
+  const ballot = within(screen.getByRole('complementary'));
+  const next = await ballot.findByRole('button', { name: 'Continue' });
+  await vi.waitFor(() => expect(next).toBeEnabled());
+  fireEvent.click(next);
+  fireEvent.click(
+    await ballot.findByRole('button', { name: en.votingFees.sponsored }),
+  );
+  fireEvent.click(await ballot.findByRole('button', { name: 'No donation' }));
+  return ballot.findByRole('button', { name: 'Sign your votes' });
+}
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.unstubAllGlobals();
   localStorage.clear();
   entries = [
     {
@@ -65,6 +77,8 @@ beforeEach(() => {
     if (url === batchList) return { data: { batches: [] } };
     if (url === '/voting-center/ballot') return { data: { entries } };
     if (url.endsWith('/eligibility')) return { data: { eligible: true } };
+    if (url.endsWith('/sponsorship'))
+      return { data: { available: true, used: 3, limit: 10 } };
     return {
       data: {
         actions: [
@@ -125,11 +139,17 @@ test.each(['sponsorship_limit_reached', 'sponsorship_unavailable'] as const)(
     api.post.mockRejectedValueOnce({ response: { data: { code } } });
     show();
     const ballot = screen.getByRole('complementary');
+    fireEvent.click(
+      await within(ballot).findByRole('button', { name: 'Continue' }),
+    );
     expect(
       await within(ballot).findByText(en.votingFees[code]),
     ).toBeInTheDocument();
     expect(
-      within(ballot).getByRole('button', { name: 'Connect a wallet' }),
+      within(ballot).getByRole('button', { name: en.votingFees.sponsored }),
+    ).toBeDisabled();
+    expect(
+      within(ballot).getByRole('button', { name: en.votingFees.selfPay }),
     ).toBeEnabled();
   },
 );
@@ -165,7 +185,8 @@ test('blocks building after a failed survey preference save until retry succeeds
     }),
   );
   const retry = await screen.findByRole('button', { name: 'Try again' });
-  const sign = screen.getByRole('button', { name: 'Sign your votes' });
+  expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled();
+  const sign = await toPrepare();
   expect(sign).toBeDisabled();
   fireEvent.click(sign);
   expect(api.post).not.toHaveBeenCalledWith(
@@ -173,10 +194,11 @@ test('blocks building after a failed survey preference save until retry succeeds
     expect.anything(),
   );
   fireEvent.click(retry);
+  await vi.waitFor(() => expect(sign).toBeEnabled());
+  fireEvent.click(screen.getByRole('button', { name: /Your ballot/ }));
   expect(
     await screen.findByText('Survey answer not included by your choice.'),
   ).toBeInTheDocument();
-  await vi.waitFor(() => expect(sign).toBeEnabled());
 });
 test('shows a retry without a mobile dock when adding the first vote fails', async () => {
   entries = [{ ...entries[0], inBallot: false }];
@@ -219,7 +241,7 @@ test('a changed server plan clears the review and requires review again, never r
   api.post.mockRejectedValueOnce({
     response: { data: { code: 'vote_survey_changed' } },
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Sign your votes' }));
+  fireEvent.click(await toPrepare());
   expect(
     await screen.findByText(
       'The ballot changed. Review the updated transactions before signing.',
@@ -346,7 +368,7 @@ test('does not switch to saved signing progress while preparing a new batch', as
     name: 'Resume batch 1 (1 transaction)',
   });
   expect(resume).toBeEnabled();
-  const sign = await screen.findByRole('button', { name: 'Sign your votes' });
+  const sign = await toPrepare();
   await vi.waitFor(() => expect(sign).toBeEnabled());
   fireEvent.click(sign);
   await vi.waitFor(() =>
@@ -360,4 +382,126 @@ test('does not switch to saved signing progress while preparing a new batch', as
   expect(api.get).not.toHaveBeenCalledWith(`${batchList}/${batchId}`);
   rejectBuild(new Error('offline'));
   await vi.waitFor(() => expect(resume).toBeEnabled());
+});
+
+test('walks the role ballot one decision at a time and keeps earlier steps editable', async () => {
+  show(undefined, 'committee');
+  const ballot = within(screen.getByRole('complementary'));
+  const step = (name: string) =>
+    ballot.getByRole('button', { name: new RegExp(name) });
+  expect(await ballot.findByText('Transaction 1 of 1')).toBeInTheDocument();
+  expect(step('Your ballot')).toHaveAttribute('aria-expanded', 'true');
+  expect(step('Prepare transactions')).toHaveAttribute('aria-disabled', 'true');
+  expect(step('Your ballot')).not.toHaveFocus();
+  fireEvent.click(ballot.getByRole('button', { name: 'Continue' }));
+  expect(step('Transaction fee')).toHaveAttribute('aria-expanded', 'true');
+  expect(step('Transaction fee')).toHaveFocus();
+  expect(
+    ballot.getByText(en.votingCenter.roleBallot.steps.feeWallet),
+  ).toBeInTheDocument();
+  expect(
+    ballot.queryByText(en.votingCenter.rolePayment.walletRequired),
+  ).not.toBeInTheDocument();
+  expect(ballot.queryByText('Transaction 1 of 1')).not.toBeInTheDocument();
+  fireEvent.click(
+    ballot.getByRole('button', { name: en.votingFees.sponsored }),
+  );
+  expect(step('Add a donation')).toHaveAttribute('aria-expanded', 'true');
+  expect(ballot.getByRole('button', { name: '5 ADA' })).toBeDisabled();
+  fireEvent.click(ballot.getByRole('button', { name: 'No donation' }));
+  expect(step('Prepare transactions')).toHaveAttribute('aria-expanded', 'true');
+  expect(step('Your ballot')).toHaveTextContent('1 vote');
+  expect(step('Transaction fee')).toHaveTextContent(en.votingFees.sponsored);
+  expect(
+    ballot.getByRole('button', { name: 'Sign your votes' }),
+  ).toBeInTheDocument();
+  expect(api.post).not.toHaveBeenCalledWith(
+    '/voting-center/role-votes/build',
+    expect.anything(),
+  );
+  fireEvent.click(step('Your ballot'));
+  expect(step('Your ballot')).toHaveAttribute('aria-expanded', 'true');
+  expect(step('Your ballot')).toHaveFocus();
+  expect(
+    ballot.queryByRole('button', { name: 'Sign your votes' }),
+  ).not.toBeInTheDocument();
+});
+
+test('paying the fee yourself asks for a payment wallet, then allows a donation from it', async () => {
+  const wallet = {
+    getChangeAddress: async () => 'addr_test1payer',
+    getUtxos: async () => [],
+  };
+  vi.stubGlobal('cardano', {
+    lace: { name: 'Lace', apiVersion: '1', enable: async () => wallet },
+  });
+  show();
+  const ballot = within(screen.getByRole('complementary'));
+  const step = (name: string) =>
+    ballot.getByRole('button', { name: new RegExp(name) });
+  fireEvent.click(await ballot.findByRole('button', { name: 'Continue' }));
+  fireEvent.click(ballot.getByRole('button', { name: en.votingFees.selfPay }));
+  expect(step('Payment wallet')).toHaveAttribute('aria-expanded', 'true');
+  fireEvent.click(await ballot.findByRole('button', { name: 'Lace' }));
+  await vi.waitFor(() =>
+    expect(step('Add a donation')).toHaveAttribute('aria-expanded', 'true'),
+  );
+  expect(step('Payment wallet')).toHaveTextContent('Lace');
+  fireEvent.click(ballot.getByRole('button', { name: '5 ADA' }));
+  expect(step('Prepare transactions')).toHaveAttribute('aria-expanded', 'true');
+  await vi.waitFor(() =>
+    expect(api.post).toHaveBeenLastCalledWith(
+      '/voting-center/role-votes/plan',
+      expect.objectContaining({
+        fee: expect.objectContaining({
+          mode: 'self-pay',
+          donationLovelace: '5000000',
+        }),
+      }),
+      expect.anything(),
+    ),
+  );
+});
+
+test('returns to the ballot step when a vote is added from the queue, without moving focus', async () => {
+  const second = `${'c'.repeat(64)}#0`;
+  entries = [entries[0], { ...entries[0], action: second, inBallot: false }];
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation(async (url: string, ...rest: unknown[]) =>
+    url.endsWith('/queue')
+      ? {
+          data: {
+            actions: [
+              { action, type: 'info', expiryEpoch: 614, title: 'First' },
+              { action: second, type: 'info', expiryEpoch: 615, title: 'Next' },
+            ],
+          },
+        }
+      : get(url, ...rest),
+  );
+  api.put.mockImplementation(async (url: string, value: BallotEntry) => {
+    const target = decodeURIComponent(url.split('/').pop()!);
+    entries = entries.map((entry) =>
+      entry.action === target ? { ...entry, ...value, action: target } : entry,
+    );
+    return { data: { entries } };
+  });
+  show();
+  const ballot = within(screen.getByRole('complementary'));
+  const step = (name: string) =>
+    ballot.getByRole('button', { name: new RegExp(name) });
+  const next = await ballot.findByRole('button', { name: 'Continue' });
+  await vi.waitFor(() => expect(next).toBeEnabled());
+  fireEvent.click(next);
+  expect(step('Transaction fee')).toHaveAttribute('aria-expanded', 'true');
+  const link = screen.getByRole('link', { name: 'Next' });
+  link.focus();
+  fireEvent.click(screen.getByRole('button', { name: 'Add to ballot' }));
+  await vi.waitFor(() =>
+    expect(step('Your ballot')).toHaveAttribute('aria-expanded', 'true'),
+  );
+  expect(step('Transaction fee')).toHaveAttribute('aria-disabled', 'true');
+  expect(link).toHaveFocus();
+  fireEvent.click(ballot.getByRole('button', { name: 'Continue' }));
+  expect(step('Transaction fee')).toHaveAttribute('aria-expanded', 'true');
 });

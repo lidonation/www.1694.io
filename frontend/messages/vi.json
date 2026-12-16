@@ -6090,7 +6090,20 @@
       "voteWithoutSurvey": "Bạn vẫn có thể bỏ phiếu. Phiếu sẽ không kèm câu trả lời khảo sát.",
       "surveyOptedOut": "Không kèm câu trả lời khảo sát theo lựa chọn của bạn.",
       "surveyUnavailable": "Chưa có khảo sát cho vai trò này. Bạn vẫn có thể gửi phiếu bầu.",
-      "closesEpoch": "Đóng vào cuối epoch {epoch, number}"
+      "closesEpoch": "Đóng vào cuối epoch {epoch, number}",
+      "steps": {
+        "hint": "Chọn một mục để tiếp tục. Mở lại một bước để thay đổi.",
+        "continue": "Tiếp tục",
+        "wallet": "Ví thanh toán",
+        "walletBody": "Chọn ví trả phí. Ví chỉ ký phần phí, trong trình duyệt này.",
+        "feeWallet": "Tự trả phí cần có ví trình duyệt. Khóa biểu quyết ký phiếu, không ký trả phí.",
+        "otherWallet": "Dùng ví khác",
+        "noDonation": "Không quyên góp",
+        "useAmount": "Dùng số tiền này",
+        "donationWallet": "Khoản quyên góp được trả từ một ví trình duyệt đã kết nối.",
+        "prepare": "Chuẩn bị giao dịch",
+        "expiry": "Tiếp theo bạn ký từng giao dịch bằng khóa bỏ phiếu. Giao dịch đã chuẩn bị sẽ hết hạn, vì vậy hãy chuẩn bị sẵn khóa."
+      }
     },
     "actionSentiment": {
       "noMatch": "Không có khảo sát nào phù hợp với hành động này.",
