@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Optional,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { epochCalendar } from '../common/epoch-calendar';
 import { ConfigService } from '@nestjs/config';
@@ -403,14 +408,19 @@ export class ActivityService {
           .filter((epoch): epoch is number => epoch !== null),
       ),
     ];
-    page.epochs = await this.epochSummaries(
-      epochs,
-      scope,
-      parameters,
-      chainEpoch,
-      voteFilter,
-      delegationFilter,
-    );
+    try {
+      page.epochs = await this.epochSummaries(
+        epochs,
+        scope,
+        parameters,
+        chainEpoch,
+        voteFilter,
+        delegationFilter,
+      );
+    } catch (error) {
+      // A missing whole-epoch count does not invalidate the page's events.
+      if (!(error instanceof ServiceUnavailableException)) throw error;
+    }
     return page;
   }
 

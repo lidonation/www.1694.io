@@ -1,3 +1,4 @@
+{{- $feedback := include (print $.Template.BasePath "/secret.community-feedback.yaml") . | trim -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -20,6 +21,7 @@ spec:
   template:
     metadata:
       annotations:
+        checksum/community-feedback: {{ $feedback | sha256sum | quote }}
         checksum/analytics: {{ include (print $.Template.BasePath "/configmap.analytics.yaml") . | sha256sum | quote }}
       labels:
         app: "nestjs"
@@ -96,6 +98,10 @@ spec:
                 name: "{{ $.Chart.Name }}-frontend-secrets"
             - secretRef:
                 name: "{{ $.Chart.Name }}-backend-secrets"
+            {{- if $feedback }}
+            - secretRef:
+                name: "{{ $.Chart.Name }}-community-feedback-secrets"
+            {{- end }}
             {{- if ne (include "www-1694.claimMailMode" $) "disabled" }}
             - secretRef:
                 name: "{{ $.Chart.Name }}-claim-mail-secrets"
