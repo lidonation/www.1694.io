@@ -599,6 +599,16 @@ describe('live stake page ordering contract', () => {
     },
   );
 
+  it('rejects a mismatched snapshot without blocking the live directory', async () => {
+    const { gateway, query } = pageFor(['123'], 'asc');
+    await expect(
+      getPinnedDRepPage(gateway, { ...query, snapshot: 'older-token' }),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+    await expect(getPinnedDRepPage(gateway, query)).resolves.toMatchObject({
+      snapshot: 'capture-token',
+    });
+  });
+
   it('keeps a registration mismatch from blocking the other scope', async () => {
     const { gateway, read, query, data } = pageFor(['123'], 'asc');
     const retired = {
