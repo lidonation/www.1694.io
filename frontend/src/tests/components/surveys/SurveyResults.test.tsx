@@ -83,6 +83,8 @@ test('one tally read supplies separate role figures, abstains and a matching cha
   show();
   const all = await screen.findByRole('tabpanel', { name: 'All roles' });
   expect(read).toHaveBeenCalledTimes(1);
+  expect(within(all).getByText('80%')).toBeVisible();
+  expect(within(all).getByText('East 66.7%')).toBeVisible();
   const drep = within(all).getByRole('region', { name: 'DReps' });
   const stakeholder = within(all).getByRole('region', { name: 'Stakeholders' });
   expect(within(drep).getByText(/2 · 66.7%/)).toBeInTheDocument();
@@ -90,6 +92,7 @@ test('one tally read supplies separate role figures, abstains and a matching cha
   fireEvent.click(within(drep).getByRole('button', { name: 'Show as table' }));
   expect(within(drep).getByText(/2 · 66.7%/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole('tab', { name: 'Stakeholders 2' }));
+  expect(within(screen.getByRole('tabpanel')).getByText('50%')).toBeVisible();
   expect(
     within(screen.getByRole('tabpanel')).queryByRole('region', {
       name: 'DReps',
@@ -109,6 +112,7 @@ test.each([
     show({ submission_mode: 1, reveal_status });
     expect(await screen.findByText(title)).toBeInTheDocument();
     expect(screen.queryByText('Where next?')).not.toBeInTheDocument();
+    expect(screen.queryByText('Answer rate')).not.toBeInTheDocument();
     expect(
       screen.queryByText('No answers counted yet'),
     ).not.toBeInTheDocument();
@@ -148,6 +152,41 @@ test.each([
   show(survey);
   expect(screen.getByText(title)).toBeInTheDocument();
   expect(read).not.toHaveBeenCalled();
+});
+
+test('omits inconsistent shares without hiding other roles', async () => {
+  const response = structuredClone(tally);
+  response.data.roles[0].questions[0].figures.option_counts[0] = 4;
+  read.mockReset().mockResolvedValue(response);
+  show();
+  expect(await screen.findByText('East 100%')).toBeVisible();
+  expect(screen.queryByText('East 133.3%')).not.toBeInTheDocument();
+});
+
+test('labels ranked comparisons from the first usable role', async () => {
+  const roles = tally.data.roles.map((row) => ({
+    ...row,
+    questions: row.questions.map((q) => ({
+      ...q,
+      type_tag: 3,
+      figures:
+        row.role === 0
+          ? {}
+          : {
+              first_preferences: { 0: 1 },
+              ranked_by: { 0: 1 },
+              pairwise: {},
+            },
+    })),
+  }));
+  read
+    .mockReset()
+    .mockResolvedValue({ ...tally, data: { ...tally.data, roles } });
+  show();
+  expect(await screen.findByText('East 100%')).toBeVisible();
+  expect(
+    screen.getByText(/Response mix by role · First preferences/),
+  ).toBeVisible();
 });
 
 test('honours sealed status even without optional reveal metadata', async () => {
