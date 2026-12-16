@@ -1,0 +1,85 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/../.."
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cp -R chart "$work/chart"
+output="$work/chart/community_feedback_env"
+render() {
+  helm template fixture "$work/chart" \
+    --set ipfs.clusterApiUrl=http://ipfs:9094,ipfs.clusterApiUser=fixture,ipfs.clusterApiPassword=fixture,ipfs.gatewayUrl=http://ipfs:8080 > "$work/rendered"
+}
+rm -f "$output"
+render
+if grep -q 'www-1694-community-feedback-secrets' "$work/rendered"; then
+  echo 'Missing feedback input must not import a stale Secret.' >&2
+  exit 1
+fi
+unset COMMUNITY_FEEDBACK_ENABLED COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID COMMUNITY_FEEDBACK_GITLAB_TOKEN
+sh ci/prepare-community-feedback-env.sh "$output"
+printf 'COMMUNITY_FEEDBACK_ENABLED=false\n' > "$work/expected"
+cmp "$work/expected" "$output"
+
+export CI_PROJECT_PATH=voltaire/www.1694.io CI_COMMIT_REF_PROTECTED=true
+export COMMUNITY_FEEDBACK_ENABLED=true
+for CI_ENVIRONMENT_NAME in preview production; do
+  export CI_ENVIRONMENT_NAME
+  case "$CI_ENVIRONMENT_NAME" in
+    preview) COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID=419 ;;
+    production) COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID=420 ;;
+  esac
+  export COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID COMMUNITY_FEEDBACK_GITLAB_TOKEN="fixture-$CI_ENVIRONMENT_NAME"
+  chmod 644 "$output"
+  sh -xv ci/prepare-community-feedback-env.sh "$output" > "$work/log" 2>&1
+  if grep -Fq "$COMMUNITY_FEEDBACK_GITLAB_TOKEN" "$work/log"; then
+    echo 'Bot token appeared in the deploy trace.' >&2
+    exit 1
+  fi
+  [ "$(stat -c '%a' "$output")" = 600 ]
+  printf 'COMMUNITY_FEEDBACK_ENABLED=true\nCOMMUNITY_FEEDBACK_GITLAB_PROJECT=voltaire/www.1694.io\nCOMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID=%s\nCOMMUNITY_FEEDBACK_GITLAB_TOKEN=%s\n' \
+    "$COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID" "$COMMUNITY_FEEDBACK_GITLAB_TOKEN" > "$work/expected"
+  cmp "$work/expected" "$output"
+  render
+  for key in COMMUNITY_FEEDBACK_ENABLED COMMUNITY_FEEDBACK_GITLAB_PROJECT COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID COMMUNITY_FEEDBACK_GITLAB_TOKEN; do
+    value=$(sed -n "s/^$key=//p" "$work/expected" | tr -d '\n' | base64 | tr -d '\n')
+    [ "$(grep -Fxc "  $key: \"$value\"" "$work/rendered")" = 1 ]
+  done
+  grep -F "checksum/community-feedback:" "$work/rendered" > "$work/checksum-$CI_ENVIRONMENT_NAME"
+  [ "$(grep -Fc 'name: "www-1694-community-feedback-secrets"' "$work/rendered")" = 2 ]
+  awk '
+    /^---/ { backend=api=0 }
+    /^# Source: www-1694\/templates\/deployment.backend.yaml$/ { backend=1 }
+    /^      containers:/ { api=backend }
+    /^                name: "www-1694-community-feedback-secrets"/ {
+      if (!api) exit 1
+      refs++
+      if (getline && /optional: true/) exit 1
+    }
+    END { if (refs != 1) exit 1 }
+  ' "$work/rendered"
+done
+
+if cmp -s "$work/checksum-preview" "$work/checksum-production"; then
+  echo 'Changing feedback credentials must trigger an API rollout.' >&2
+  exit 1
+fi
+
+for fail_case in unprotected missing-token invalid-author unsafe-author unexpected-env; do
+  if (
+    case "$fail_case" in
+      unprotected) export CI_COMMIT_REF_PROTECTED=false ;;
+      missing-token) unset COMMUNITY_FEEDBACK_GITLAB_TOKEN ;;
+      invalid-author) export COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID=0 ;;
+      unsafe-author) export COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID=9007199254740992 ;;
+      unexpected-env) export CI_ENVIRONMENT_NAME=review ;;
+    esac
+    sh ci/prepare-community-feedback-env.sh "$output"
+  ) > "$work/log" 2>&1; then
+    echo "Expected deployment to reject $fail_case" >&2
+    exit 1
+  fi
+  cmp "$work/expected" "$output"
+done
+
+[ "$(grep -Fc 'sh ci/prepare-community-feedback-env.sh ./chart/community_feedback_env' .gitlab-ci.yml)" = 2 ]
+printf '%s\n' 'Community feedback deployment input checks passed.'
