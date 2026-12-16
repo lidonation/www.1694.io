@@ -5537,6 +5537,15 @@
       "privateNotePool": "你的权益池（{pool}）能看到你的回答，但看不到这条笔记。"
     },
     "vote": {
+      "skip": "已跳过",
+      "included": "已包含",
+      "useSaved": "使用已发布的理由",
+      "why": "为什么这样投票？",
+      "skipReason": "跳过理由",
+      "only": "仅投票",
+      "noGift": "不捐赠",
+      "confirm": "核对并签名",
+      "sponsoredSummary": "赞助",
       "title": "检查你的投票",
       "public": "投票公开并永久记录在链上。你可以在治理行动结束前修改投票。",
       "loading": "正在加载投票选项…",

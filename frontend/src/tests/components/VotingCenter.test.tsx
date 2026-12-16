@@ -1442,12 +1442,14 @@ test.each(['local', 'server'])(
         expect(screen.getByRole('button', { name: 'Vote now' })).toBeEnabled(),
       );
       fireEvent.click(screen.getByRole('button', { name: 'Vote now' }));
-      expect(
-        await screen.findByRole('checkbox', { name: /also answer/i }),
-      ).toBeChecked();
-      fireEvent.click(
-        screen.getByRole('button', { name: 'Prepare transaction' }),
-      );
+      const select = async (name: RegExp) =>
+        fireEvent.click(await screen.findByRole('button', { name }));
+      await select(/^Yes$/);
+      await select(/Use published rationale/);
+      await select(/also answer/i);
+      await select(/1694.io pays the fee — sponsored/);
+      await select(/^Fixture$/);
+      expect(signTx).not.toHaveBeenCalled();
       fireEvent.click(
         await screen.findByRole('button', { name: 'Sign and submit' }),
       );
@@ -1472,6 +1474,106 @@ test.each(['local', 'server'])(
     }
   },
 );
+
+test('a rationale published in the vote dialog is kept, and a preset donation reaches the self-paid vote', async () => {
+  const credential = drep;
+  const identity = vi
+    .spyOn(governanceSession, 'readGovernanceIdentity')
+    .mockResolvedValue({ role: 'drep', credential });
+  api.session = { role: 'drep', credential };
+  const actionRef = `${hash(1)}#0`;
+  const scope = { credential, actionRef, network: CONFIGURED_NETWORK_ID };
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url) =>
+    url.endsWith('/vote')
+      ? Promise.resolve({
+          data: {
+            survey: null,
+            sponsorship: { available: true, used: 3, limit: 10 },
+          },
+        })
+      : get(url),
+  );
+  vi.stubGlobal('cardano', {
+    fixture: {
+      name: 'Fixture',
+      enable: vi.fn().mockResolvedValue({
+        getNetworkId: async () => CONFIGURED_NETWORK_ID,
+        getUtxos: async () => ['00'],
+        getChangeAddress: async () => '01',
+        cip95: {
+          getPubDRepKey: async () => '23'.repeat(32),
+          signData: vi.fn(),
+        },
+        signTx: vi.fn(),
+      }),
+    },
+  });
+  const url = `ipfs://bafy${'b'.repeat(55)}`;
+  api.post.mockImplementation((endpoint: string) =>
+    Promise.resolve(
+      endpoint.endsWith('/rationale')
+        ? { data: { url } }
+        : {
+            data: {
+              mode: 'self-pay',
+              txHash: hash(8),
+              unsignedTx: 'cafe',
+              feeLovelace: '173123',
+            },
+          },
+    ),
+  );
+  try {
+    renderPage(
+      <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
+    );
+    fireEvent.click(await screen.findByRole('radio', { name: 'Yes' }));
+    await vi.waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Vote now' })).toBeEnabled(),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Vote now' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Yes' }));
+    fireEvent.change(
+      await within(dialog).findByRole('textbox', {
+        name: 'Why did you vote this way?',
+      }),
+      { target: { value: 'Written while voting.' } },
+    );
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Publish/ }));
+    fireEvent.click(
+      await within(dialog).findByRole('button', { name: 'I pay the fee' }),
+    );
+    expect(readRationaleDraft(scope)).toMatchObject({
+      text: 'Written while voting.',
+      publication: { url },
+    });
+    fireEvent.click(
+      await within(dialog).findByRole('button', { name: '5 ADA' }),
+    );
+    fireEvent.click(
+      await within(dialog).findByRole('button', { name: 'Fixture' }),
+    );
+    expect(
+      await within(dialog).findByRole('button', { name: 'Sign and submit' }),
+    ).toBeEnabled();
+    expect(api.post).toHaveBeenLastCalledWith(
+      expect.stringMatching(/\/vote$/),
+      expect.objectContaining({
+        choice: 'yes',
+        rationale: expect.objectContaining({ url }),
+        fee: expect.objectContaining({
+          mode: 'self-pay',
+          donationLovelace: '5000000',
+        }),
+      }),
+    );
+  } finally {
+    identity.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
 
 test('an uncertain submission survives reopening, checks only its original hash, and unlocks re-voting after confirmation', async () => {
   api.session = { role: 'drep', credential: drep };
@@ -1582,7 +1684,7 @@ test.each([
     ).toBeVisible();
     expect(readVoteReceipt(scope)).toBeNull();
     expect(
-      await screen.findByRole('button', { name: 'Prepare transaction' }),
+      await screen.findByRole('button', { name: 'Your choice' }),
     ).toBeInTheDocument();
     expect(api.post).not.toHaveBeenCalled();
   },

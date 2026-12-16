@@ -5537,6 +5537,15 @@
       "privateNotePool": "Kikundi chako cha staking, {pool}, kinaona jibu lako lakini si dokezo hili."
     },
     "vote": {
+      "skip": "Imerukwa",
+      "included": "Imejumuishwa",
+      "useSaved": "Tumia sababu iliyochapishwa",
+      "why": "Kwa nini ulipiga kura hivi?",
+      "skipReason": "Ruka sababu",
+      "only": "Kura pekee",
+      "noGift": "Bila mchango",
+      "confirm": "Kagua na usaini",
+      "sponsoredSummary": "Imefadhiliwa",
       "title": "Kagua kura yako",
       "public": "Kura ni ya umma na itabaki kwenye mnyororo. Unaweza kuibadilisha kabla ya hatua kufungwa.",
       "loading": "Inapakia chaguo za kupiga kura…",
