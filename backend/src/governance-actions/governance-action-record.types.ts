@@ -90,6 +90,15 @@ export interface ActionTreasury {
   distribution:
     | (ReturnType<typeof contractProgress> & { noMatchedContract: Figure })
     | null;
+  /** Null off Mainnet, before enactment, or outside a curated limit period. */
+  netChangeLimit: {
+    amountLovelace: string;
+    firstEpoch: number;
+    lastEpoch: number;
+    url: string;
+    /** This action's withdrawal as a share of the limit, to one decimal place. */
+    sharePercent: number;
+  } | null;
 }
 
 export interface GovernanceActionRecord extends GovernanceActionFreshness {

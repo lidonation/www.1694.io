@@ -92,7 +92,11 @@ export class GovernanceActionRecordService {
             cast: [],
           },
       ...(turnout ? { turnout } : {}),
-      treasury: actionTreasury(action, funding.proposals),
+      treasury: actionTreasury(
+        action,
+        funding.proposals,
+        this.config.get<string>('CARDANO_NETWORK'),
+      ),
       origin: funding.origin,
       anchor: {
         url: action.anchor_url,

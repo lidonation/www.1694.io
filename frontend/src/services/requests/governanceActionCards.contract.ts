@@ -113,6 +113,17 @@ export const actionCards = z.object({
         ])
         .and(z.object({ noMatchedContract: actionFigure }))
         .nullable(),
+      // Optional so a page served by an older API still renders.
+      netChangeLimit: z
+        .object({
+          amountLovelace: lovelace,
+          firstEpoch: z.number().int().nonnegative(),
+          lastEpoch: z.number().int().nonnegative(),
+          url: z.string(),
+          sharePercent: z.number().nonnegative().finite(),
+        })
+        .nullable()
+        .optional(),
     })
     .nullable(),
   origin: z.object({
