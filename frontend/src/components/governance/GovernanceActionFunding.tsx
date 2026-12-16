@@ -7,6 +7,8 @@ import type { ReactNode } from 'react';
 import { useLocale } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
 import { Link } from '@/components/ui/Link';
+import { ExternalLink } from '@/components/ui/ExternalLink';
+import { recordHandoff } from '@/lib/external/recordHandoff';
 import { FigureBySource } from '@/components/budget/FigureBySource';
 import { FigureStub } from '@/components/budget/FigureStub';
 import { BudgetBar } from '@/components/budget/BudgetBar';
@@ -40,6 +42,82 @@ export function ActionAmount({ value }: { value: string }) {
     <span className="type-title-md wrap-anywhere">
       {adaValue(lovelaceAdaValue(value), locale, 'full', 'signing')}
     </span>
+  );
+}
+type LimitShare = NonNullable<
+  NonNullable<ActionCards['treasury']>['netChangeLimit']
+>;
+/** The award's share of the Net Change Limit, drawn as a ring and stated in words. */
+function LimitShareRing({
+  limit,
+  children,
+}: {
+  limit: LimitShare;
+  children: ReactNode;
+}) {
+  const t = useActionCardTranslations();
+  const locale = useLocale();
+  const share = new Intl.NumberFormat(locale, {
+    style: 'percent',
+    maximumFractionDigits: 1,
+  });
+  // A withdrawal is never zero, so a share that rounds to 0.0 is under 0.1%.
+  const percent =
+    limit.sharePercent > 0
+      ? share.format(limit.sharePercent / 100)
+      : `<${share.format(0.001)}`;
+  const arc = Math.min(limit.sharePercent, 100);
+  const handoff = recordHandoff(limit.url, 'GovTool');
+  return (
+    <div className="gap-space-4 flex min-w-0 flex-wrap items-center">
+      <div className="relative grid size-24 shrink-0 place-items-center">
+        <svg
+          viewBox="0 0 40 40"
+          aria-hidden
+          className="absolute inset-0 size-full -rotate-90"
+        >
+          <circle
+            cx="20"
+            cy="20"
+            r="16"
+            fill="none"
+            className="stroke-border-subtle"
+            strokeWidth="5"
+          />
+          <circle
+            cx="20"
+            cy="20"
+            r="16"
+            fill="none"
+            className="stroke-action-primary"
+            strokeWidth="5"
+            pathLength="100"
+            strokeDasharray={`${arc} 100`}
+          />
+        </svg>
+        <span className="type-title-sm" aria-hidden>
+          {percent}
+        </span>
+      </div>
+      <div className="gap-space-1 flex min-w-0 flex-1 basis-40 flex-col">
+        {children}
+        <p className="type-body-small">
+          {t('limitShare', {
+            percent,
+            limit: adaValue(
+              lovelaceAdaValue(limit.amountLovelace),
+              locale,
+              'short',
+              'headline',
+            ),
+          })}
+        </p>
+        <p className="type-caption text-text-secondary">
+          {t('limitPeriod', { from: limit.firstEpoch, to: limit.lastEpoch })}
+        </p>
+        {handoff && <ExternalLink label={t('limitAction')} handoff={handoff} />}
+      </div>
+    </div>
   );
 }
 function SourceFigure({
@@ -154,15 +232,24 @@ export function ActionTreasury({
         </>
       );
   }
+  const limit = enacted ? treasury.netChangeLimit : null;
   let paidToKey: 'paidTo' | 'toBePaid' | 'wouldBePaid' = 'wouldBePaid';
   if (enacted) paidToKey = 'paidTo';
   else if (awaiting) paidToKey = 'toBePaid';
   return (
     <ActionCard title={t('treasury')}>
-      <div className="gap-space-5 grid min-w-0 md:grid-cols-3">
-        <div className="gap-space-2 flex min-w-0 flex-col">
+      <div
+        className={`gap-space-5 grid min-w-0 ${limit ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}
+      >
+        <div
+          className={`gap-space-2 flex min-w-0 flex-col ${limit ? 'md:col-span-2' : ''}`}
+        >
           <h3 className="type-caption-strong">{t('awarded')}</h3>
-          {awarded}
+          {limit ? (
+            <LimitShareRing limit={limit}>{awarded}</LimitShareRing>
+          ) : (
+            awarded
+          )}
         </div>
         {enacted && (
           <>
