@@ -589,7 +589,9 @@ test('a verified delegator stays signed in without reconnecting and never reads 
   api.session = { role: 'delegator', credential: 'stake_test1fixture' };
   renderPage(<VotingCenter />);
   expect(
-    await screen.findByText('Voting as stake_test1fixture · Cardanizen'),
+    await screen.findByText(
+      'Voting as stake_test1fixture · Cardanizen / Stakeholder',
+    ),
   ).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Change voting role' }));
   expect(getRoleMenuState()).toMatchObject({ menuOpen: true, view: 'roles' });
@@ -626,7 +628,11 @@ function stubRoleProof() {
   api.post.mockImplementation(async (url: string, body) => ({
     data: url.endsWith('/challenge')
       ? { ...body, ...governanceChallenge }
-      : { role: body.role, credential: body.credential },
+      : {
+          role: body.role,
+          credential: body.credential,
+          ...(body.role === 'stakeholder' && { delegatedTo: 'drep1fixture' }),
+        },
   }));
 }
 
@@ -696,7 +702,7 @@ test('a signed-in wallet verifies its role in the global popup without a second 
   await screen.findByRole('button', { name: 'Choose your role' });
   act(() => startRoleSignIn('delegator'));
   const dialog = await screen.findByRole('dialog', {
-    name: 'Sign in as a Cardanizen',
+    name: 'Sign in as a Cardanizen / Stakeholder',
   });
   expect(api.post).not.toHaveBeenCalled();
   expect(
@@ -708,13 +714,13 @@ test('a signed-in wallet verifies its role in the global popup without a second 
     within(dialog).getByRole('button', { name: 'Sign with your wallet' }),
   );
   expect(
-    await screen.findByText(`Voting as ${stake} · Cardanizen`),
+    await screen.findByText(`Voting as ${stake} · Cardanizen / Stakeholder`),
   ).toBeInTheDocument();
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(signData).toHaveBeenCalledExactlyOnceWith(reward, 'aabb');
   expect(api.post).toHaveBeenLastCalledWith(
     '/auth/governance/login',
-    expect.objectContaining({ role: 'delegator', rememberMe: false }),
+    expect.objectContaining({ role: 'stakeholder', rememberMe: false }),
   );
   expect(api.push).toHaveBeenCalledWith('/en/voting-center');
   expect(api.requestSignIn).not.toHaveBeenCalled();
@@ -739,7 +745,7 @@ test('a remembered site sign-in keeps the verified role for two weeks too', asyn
   renderWithRolePopup();
   act(() => startRoleSignIn('delegator'));
   const dialog = await screen.findByRole('dialog', {
-    name: 'Sign in as a Cardanizen',
+    name: 'Sign in as a Cardanizen / Stakeholder',
   });
   expect(
     within(dialog).getByRole('checkbox', {
@@ -757,7 +763,7 @@ test('a remembered site sign-in keeps the verified role for two weeks too', asyn
   );
 });
 
-test('a wallet staked with a pool but delegated to no DRep is refused as before', async () => {
+test('a wallet without any eligible delegation sees the combined role eligibility error', async () => {
   api.account = {
     stake,
     method: AuthMethod.HOT_WALLET,
@@ -780,17 +786,19 @@ test('a wallet staked with a pool but delegated to no DRep is refused as before'
   renderWithRolePopup();
   act(() => startRoleSignIn('delegator'));
   const dialog = await screen.findByRole('dialog', {
-    name: 'Sign in as a Cardanizen',
+    name: 'Sign in as a Cardanizen / Stakeholder',
   });
   fireEvent.click(
     within(dialog).getByRole('button', { name: 'Sign with your wallet' }),
   );
   expect(
-    await within(dialog).findByText(en.governanceSignIn.not_delegated),
+    await within(dialog).findByText(
+      en.governanceSignIn.stakeholder_not_delegated,
+    ),
   ).toBeVisible();
   expect(
-    within(dialog).getByRole('link', { name: 'Find a DRep' }),
-  ).toHaveAttribute('href', expect.stringContaining('/dreps'));
+    within(dialog).queryByRole('link', { name: 'Find a DRep' }),
+  ).not.toBeInTheDocument();
   expect(screen.queryByText(/Your signal is shown/)).not.toBeInTheDocument();
   expect(screen.queryByText(/· Cardanizen/)).not.toBeInTheDocument();
 });
@@ -799,7 +807,6 @@ const payment = addressHexToBech32(
   `6${CONFIGURED_NETWORK_ID}${'22'.repeat(28)}`,
 );
 test.each([
-  ['delegator', stake, 'stake.skey', stake],
   ['stakeholder', stake, 'stake.skey', stake],
   ['keyholder', payment, 'payment.skey', payment],
   ['drep', drepKeyHashToBech32('22'.repeat(28)), 'drep.skey', payment],

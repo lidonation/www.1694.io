@@ -347,7 +347,7 @@ test('shows numbered read-only questions and does not interpret survey text as m
       .closest('a'),
   ).toBeNull();
   expect(screen.getByText('Required')).toBeVisible();
-  expect(screen.getByText('Your role: Stakeholder')).toBeVisible();
+  expect(screen.getByText('Your role: Cardanizen / Stakeholder')).toBeVisible();
   expect(
     screen.getByRole('button', { name: 'Answer this survey' }),
   ).toBeVisible();

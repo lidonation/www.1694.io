@@ -320,10 +320,32 @@ export class GovernanceSessionService {
     return pool;
   }
 
+  private async stakeVotingEligibility(
+    identity: GovernanceIdentity,
+    required = false,
+  ) {
+    try {
+      return await this.eligible({ ...identity, role: 'delegator' });
+    } catch (error) {
+      // A stake session remains valid for surveys without a Voting Center audience.
+      if (
+        error instanceof HttpException &&
+        (error.getStatus() === 403 || (!required && error.getStatus() === 503))
+      )
+        return undefined;
+      throw error;
+    }
+  }
+
   async login(input: GovernanceLogin) {
     const { role, credential, networkId } =
       await this.signer.verifyGovernanceChallenge(input);
-    const { delegatedTo, poolId } = await this.eligible({ role, credential });
+    const identity = { role, credential };
+    const eligible = await this.eligible(identity);
+    const { delegatedTo, poolId } =
+      role === 'stakeholder'
+        ? ((await this.stakeVotingEligibility(identity)) ?? eligible)
+        : eligible;
     const iat = Math.floor(Date.now() / 1000);
     const lifetime = governanceSessionLifetime(input.rememberMe);
     const token = await this.jwt.signAsync(
@@ -347,7 +369,9 @@ export class GovernanceSessionService {
       expectedRole,
       true,
     );
-    const role = votingCenterRoleSchema.safeParse(session.role);
+    const role = votingCenterRoleSchema.safeParse(
+      session.role === 'stakeholder' ? 'delegator' : session.role,
+    );
     if (!role.success) return refuse('wrong_governance_role');
     return { ...session, role: role.data };
   }
@@ -360,13 +384,15 @@ export class GovernanceSessionService {
     return session;
   }
 
-  /** CIP-179 uses Stakeholder instead of the Voting Center's Delegator. */
+  /** Adapt legacy Delegator sessions to CIP-179’s Stakeholder credential. */
   async requireSurvey(request: Request) {
     const { session } = await this.sessionFromToken(
       singleCookie(request, GOVERNANCE_COOKIE),
     );
-    if (session.role === 'delegator') return refuse('wrong_governance_role');
-    return session;
+    if (session.role !== 'delegator') return session;
+    const stakeholder = { ...session, role: 'stakeholder' as const };
+    await this.eligible(stakeholder);
+    return stakeholder;
   }
 
   /** Only stakeholders who also satisfy the existing Delegator rule can use its quota. */
@@ -380,6 +406,9 @@ export class GovernanceSessionService {
   async current(request: Request): Promise<GovernanceSessionView> {
     const { session, poolId } = await this.sessionFromToken(
       singleCookie(request, GOVERNANCE_COOKIE),
+      undefined,
+      false,
+      true,
     );
     return session.delegatedTo
       ? { ...session, ...(await this.audience(session.delegatedTo, poolId)) }
@@ -390,6 +419,7 @@ export class GovernanceSessionService {
     token: string | undefined | null,
     expectedRole?: GovernanceRole,
     votingCenterOnly = false,
+    includeStakeAudience = false,
   ) {
     if (!token) return refuse('governance_sign_in_required', 401);
     let payload: unknown;
@@ -405,12 +435,23 @@ export class GovernanceSessionService {
     )
       return refuse('governance_sign_in_required', 401);
     const { role, credential, exp } = claims.data;
+    const votingRole = role === 'stakeholder' ? 'delegator' : role;
     if (
-      (expectedRole && expectedRole !== role) ||
-      (votingCenterOnly && !votingCenterRoleSchema.safeParse(role).success)
+      (expectedRole &&
+        expectedRole !== (votingCenterOnly ? votingRole : role)) ||
+      (votingCenterOnly &&
+        !votingCenterRoleSchema.safeParse(votingRole).success)
     )
       return refuse('wrong_governance_role');
-    const { delegatedTo, poolId } = await this.eligible({ role, credential });
+    const identity = { role, credential };
+    const eligible = await this.eligible(identity);
+    const stakeVoting =
+      role === 'stakeholder' && (votingCenterOnly || includeStakeAudience)
+        ? await this.stakeVotingEligibility(identity, votingCenterOnly)
+        : undefined;
+    if (votingCenterOnly && role === 'stakeholder' && !stakeVoting)
+      return refuse('wrong_governance_role');
+    const { delegatedTo, poolId } = stakeVoting ?? eligible;
     return {
       session: {
         role,
@@ -444,7 +485,12 @@ export class GovernanceSessionService {
 
   async switchRole(request: Request, role: GovernanceRole) {
     const token = singleCookie(request, governanceRoleCookie(role));
-    const { session, poolId } = await this.sessionFromToken(token, role);
+    const { session, poolId } = await this.sessionFromToken(
+      token,
+      role,
+      false,
+      true,
+    );
     return {
       token,
       session: session.delegatedTo

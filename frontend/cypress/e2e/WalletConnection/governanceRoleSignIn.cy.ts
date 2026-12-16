@@ -107,10 +107,12 @@ it('signs separately as delegator and DRep in the same wallet', () => {
     fixture: 'voting-center-queue.json',
   }).as('queue');
   cy.get('[role=dialog]')
-    .contains('button', /^Cardanizen$/)
+    .contains('button', /^Cardanizen \/ Stakeholder$/)
     .click();
   cy.contains('button', 'Sign with your wallet').click();
-  cy.wait('@verifyRole').its('request.body.role').should('equal', 'delegator');
+  cy.wait('@verifyRole')
+    .its('request.body.role')
+    .should('equal', 'stakeholder');
   cy.get('[role=dialog]').should('not.exist');
   cy.get('[data-wallet-trigger]').click();
   cy.get('[data-testid=wallet-menu-roles]').click();
@@ -132,15 +134,14 @@ it('signs separately as delegator and DRep in the same wallet', () => {
   cy.get('@login.all').should('have.length', 0);
 });
 
-it('shows no role sign-in button for a wallet without CIP-95', () => {
+it('offers the combined stake role but not DRep without CIP-95', () => {
   const sign = connect(false);
   cy.get('[role=dialog]')
     .contains('button', /^DRep$/)
     .should('be.disabled');
   cy.get('[role=dialog]')
-    .contains('button', /^Cardanizen$/)
-    .should('be.disabled');
-  cy.contains('button', 'Sign with your wallet').should('not.exist');
+    .contains('button', /^Cardanizen \/ Stakeholder$/)
+    .should('be.enabled');
   cy.get('@verifyRole.all').should('have.length', 0);
   cy.get('@login.all').should('have.length', 0);
   cy.then(() => expect(sign).not.to.have.been.called);

@@ -157,3 +157,25 @@ test('a network-change event revokes even when both networks report CIP-30 testn
   await expect(guard.api.signTx('tx')).rejects.toThrow();
   expect(raw.signTx).not.toHaveBeenCalled();
 });
+
+test('detects an in-place switch without focus or wallet events and stops polling after logout', async () => {
+  vi.useFakeTimers();
+  vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+  delete raw.experimental.on;
+  const guard = session();
+  try {
+    guard.observe();
+    vi.mocked(raw.getRewardAddresses).mockResolvedValue([other.hex]);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(changed).toHaveBeenCalledExactlyOnceWith({
+      reason: 'account_changed',
+      stakeAddress: owner.bech32,
+    });
+    await vi.advanceTimersByTimeAsync(10000);
+    expect(raw.getRewardAddresses).toHaveBeenCalledOnce();
+  } finally {
+    guard.stop();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  }
+});

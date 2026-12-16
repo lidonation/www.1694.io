@@ -260,9 +260,11 @@ export class CardanoSignerService {
     const dataHex = Buffer.from(
       JSON.stringify({
         purpose:
-          identity.role === 'keyholder' || identity.role === 'stakeholder'
-            ? 'Sign in to 1694.io Surveys'
-            : 'Sign in to the 1694.io Voting Center',
+          identity.role === 'stakeholder'
+            ? 'Sign in to 1694.io as a Cardanizen / Stakeholder'
+            : identity.role === 'keyholder'
+              ? 'Sign in to 1694.io Surveys'
+              : 'Sign in to the 1694.io Voting Center',
         domain: this.domain(),
         ...identity,
         networkId,

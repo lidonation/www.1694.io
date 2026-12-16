@@ -155,7 +155,7 @@ export function SurveyBuilder() {
             {t('checkAgain')}
           </Button>
         </Alert>
-      ) : !session.data || session.data.role === 'delegator' ? (
+      ) : !session.data ? (
         <Alert kind="info" title={t('signInRequired')}>
           <Button type="button" onClick={() => openWalletMenu('roles')}>
             {t('signIn')}
@@ -313,7 +313,9 @@ function Wizard({ session }: { session: GovernanceSession }) {
     setWallet(undefined);
     try {
       const api = await extension.enable(
-        session.role === 'drep' || session.role === 'stakeholder'
+        session.role === 'drep' ||
+          session.role === 'stakeholder' ||
+          session.role === 'delegator'
           ? { extensions: [{ cip: 95 }] }
           : undefined,
       );

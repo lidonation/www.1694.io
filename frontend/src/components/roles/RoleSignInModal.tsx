@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 import {
   endGovernanceSession,
+  readGovernanceIdentity,
   requestOfflineGovernanceChallenge,
   requestRoleChallenge,
   signInForGovernance,
@@ -14,6 +15,7 @@ import {
   type OfflineGovernanceChallenge,
 } from '@/auth/governanceSession';
 import { parseRawSignerJSON } from '@/auth/cardanoSigner';
+import { authService } from '@/auth/authService';
 import { SignerCommand } from '@/components/signing/SignerCommand';
 import { SignerJSONInput } from '@/components/signing/SignerJSONInput';
 import { OfflineSigning } from '@/components/signing/OfflineSigning';
@@ -174,6 +176,7 @@ function RoleSignInModal({
     endRoleSignIn();
     if (
       !isSurveyRole(session.role) &&
+      (session.role !== 'stakeholder' || session.delegatedTo) &&
       !pathname.startsWith(routes.votingCenter) &&
       !pathname.startsWith(`${headerDestinations.surveys}/`)
     )
@@ -223,6 +226,25 @@ function RoleSignInModal({
         keepSignedIn,
       );
       signal.throwIfAborted();
+      if (browserProof) {
+        authService.watchBrowserRole(
+          api,
+          browserProof.stakeAddress ?? session.credential,
+          async () => {
+            if (
+              browserProof.stakeAddress &&
+              (await readGovernanceIdentity(api, 'stakeholder')).credential !==
+                browserProof.stakeAddress
+            )
+              return false;
+            return (
+              (await readGovernanceIdentity(api, walletRole)).credential ===
+              session.credential
+            );
+          },
+          () => setSession(null),
+        );
+      }
       done(session);
     });
 

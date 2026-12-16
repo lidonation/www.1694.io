@@ -65,7 +65,11 @@ function AvailableSurvey({
   const reviewTrigger = useRef<HTMLElement | null>(null);
   const [formKey, setFormKey] = useState<string>();
   const [review, setReview] = useState<SurveyAnswerDraft>();
-  const role = session.data?.role;
+  const identity =
+    session.data?.role === 'delegator'
+      ? { ...session.data, role: 'stakeholder' as const }
+      : session.data;
+  const role = identity?.role;
   const surveyRole = roles.find((item) => item === role);
   const scriptDRep = useScriptDRep(session.data);
   const requiredCustom = survey.questions.some(
@@ -75,7 +79,6 @@ function AvailableSurvey({
     surveyRole &&
     survey.eligible_roles?.includes(roles.indexOf(surveyRole)) &&
     !(surveyRole === 'drep' && scriptDRep);
-  const identity = session.data;
   const identityKey =
     identity && JSON.stringify([identity.role, identity.credential]);
   const answerable =

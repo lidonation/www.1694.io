@@ -5,18 +5,21 @@ import type { CardanoApiWallet } from '@/models/wallet';
 import type { GovernanceRole } from '@/auth/governanceSession';
 
 export const PICKER_ROLES = [
-  'delegator',
+  'stakeholder',
   'drep',
   'spo',
   'committee',
-  'stakeholder',
   'keyholder',
 ] as const;
-export const isSurveyRole = (role: GovernanceRole) =>
-  role === 'stakeholder' || role === 'keyholder';
+export const isSurveyRole = (role: GovernanceRole) => role === 'keyholder';
+export const menuRole = (role: GovernanceRole) =>
+  role === 'delegator' ? 'stakeholder' : role;
 /** Roles proved with the signed-in wallet's own keys; they need a site sign-in first. */
 export const isWalletRole = (role: GovernanceRole) =>
-  role === 'delegator' || role === 'drep' || isSurveyRole(role);
+  role === 'delegator' ||
+  role === 'stakeholder' ||
+  role === 'drep' ||
+  isSurveyRole(role);
 
 export type BrowserRoleProof = {
   api: CardanoApiWallet;
@@ -78,7 +81,12 @@ export function startRoleSignIn(
   role: GovernanceRole,
   browserProof?: BrowserRoleProof,
 ) {
-  set({ menuOpen: false, view: 'main', signingIn: role, browserProof });
+  set({
+    menuOpen: false,
+    view: 'main',
+    signingIn: menuRole(role),
+    browserProof,
+  });
 }
 export function endRoleSignIn() {
   set({ signingIn: null, browserProof: undefined });

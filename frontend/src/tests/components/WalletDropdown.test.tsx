@@ -709,14 +709,13 @@ test('the role picker slides up in the menu with voting and survey roles and the
     .getAllByRole('menuitem')
     .filter((row) => row.dataset.role);
   expect(rows.map((row) => [row.dataset.role, row.dataset.status])).toEqual([
-    ['delegator', 'available'],
+    ['stakeholder', 'available'],
     ['drep', 'available'],
     ['spo', 'active'],
     ['committee', 'available'],
-    ['stakeholder', 'available'],
     ['keyholder', 'available'],
   ]);
-  expect(within(picker).getByText('Cardanizen')).toBeVisible();
+  expect(within(picker).getByText('Cardanizen / Stakeholder')).toBeVisible();
   await expectNoAxeViolations(screen.getByRole('menu'));
   fireEvent.click(rows[3]);
   expect(getRoleMenuState()).toMatchObject({
@@ -736,7 +735,7 @@ test.each(['Cardanizen', 'DRep'])(
       await screen.findByRole('menuitem', { name: new RegExp(`^${role}`) }),
     );
     expect(state.openModal).toHaveBeenCalledWith('login', {
-      roleFirst: role === 'Cardanizen' ? 'delegator' : 'drep',
+      roleFirst: role === 'Cardanizen' ? 'stakeholder' : 'drep',
     });
     expect(getRoleMenuState().afterSignIn).toBeNull();
   },

@@ -83,7 +83,7 @@ it.each([
   { active: true, pool_id: null, drep_id: 'drep_always_no_confidence' },
   { active: true, pool_id: null, drep_id: drepId },
 ])(
-  'accepts a CIP-179 stakeholder without changing Voting Center access (%j)',
+  'uses one stake proof, granting Voting Center access only to registered DRep delegators (%j)',
   async (account) => {
     const stakeholder = { ...delegator, role: 'stakeholder' } as const;
     chain.getStakeAddressInfo.mockResolvedValue(account);
@@ -94,10 +94,34 @@ it.each([
     await expect(
       service.requireFeeSettlement(request(token)),
     ).resolves.toMatchObject(stakeholder);
-    await expect(service.require(request(token))).rejects.toMatchObject({
-      response: { code: 'wrong_governance_role' },
-    });
-    expect(chain.getDRepInfo).not.toHaveBeenCalled();
+    if (account.drep_id === drepId) {
+      await expect(
+        service.require(request(token), 'delegator'),
+      ).resolves.toMatchObject({
+        ...delegator,
+        delegatedTo: drepId,
+      });
+      await expect(service.current(request(token))).resolves.toMatchObject({
+        ...stakeholder,
+        delegatedTo: drepId,
+      });
+      await expect(
+        service.require(request(token), 'drep'),
+      ).rejects.toMatchObject({
+        response: { code: 'wrong_governance_role' },
+      });
+      chain.getDRepInfo.mockResolvedValueOnce({ retired: true });
+      await expect(
+        service.require(request(token), 'delegator'),
+      ).rejects.toMatchObject({
+        response: { code: 'wrong_governance_role' },
+      });
+    } else {
+      await expect(service.require(request(token))).rejects.toMatchObject({
+        response: { code: 'wrong_governance_role' },
+      });
+      expect(chain.getDRepInfo).not.toHaveBeenCalled();
+    }
     chain.getStakeAddressInfo.mockResolvedValue({ ...account, active: false });
     await expect(service.requireSurvey(request(token))).rejects.toMatchObject({
       response: { code: 'not_delegated' },

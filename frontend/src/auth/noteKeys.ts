@@ -4,6 +4,7 @@ import { decode, encode } from 'cbor2';
 import { ed25519KeyHash } from '@/lib/cardano/address';
 import type { CardanoApiWallet } from '@/models/wallet';
 import type { GovernanceIdentity } from './governanceSession';
+import { walletMessageSigner } from '@/auth/walletMessageSigner';
 
 export type NoteKeyVersion = 1 | 2;
 export type NoteKeyNetwork = 'preview' | 'preprod' | 'mainnet';
@@ -177,11 +178,16 @@ async function sign(
   target: ReturnType<typeof binding>,
   message: Uint8Array,
 ) {
-  const api = target.isDrep ? wallet.cip95 : wallet;
-  if (typeof api?.signData !== 'function') return refuse('unsupported');
+  // Signature bytes derive the encryption key. Preserve the existing method
+  // because wallets can vary their COSE encoding across the two endpoints.
+  const signData = walletMessageSigner(
+    wallet,
+    target.isDrep ? 'require-cip95' : 'legacy-cip30',
+  );
+  if (!signData) return refuse('unsupported');
   let result: unknown;
   try {
-    result = await api.signData(hex(target.address), hex(message));
+    result = await signData(hex(target.address), hex(message));
   } catch (error) {
     const code =
       error && typeof error === 'object' && 'code' in error ? error.code : null;

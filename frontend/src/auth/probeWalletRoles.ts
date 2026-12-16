@@ -7,6 +7,7 @@ import {
 } from '@/lib/cardano/address';
 import type { CardanoApiWallet } from '@/models/wallet';
 import axiosInstance from '@/services/axiosInstance';
+import { walletMessageSigner } from '@/auth/walletMessageSigner';
 import {
   readGovernanceIdentity,
   walletSupportsGovernance,
@@ -47,6 +48,7 @@ export async function probeWalletRoles(walletId: string, signal: AbortSignal) {
 
   const roles: BrowserRoleProbe = { api, failed: false };
   const supportsRoles = walletSupportsGovernance(api);
+  const canSign = Boolean(walletMessageSigner(api));
   const registered = async (id: string) => {
     const { data } = await axiosInstance.get<{ registered: boolean }>(
       `/dreps/${id}/is-registered`,
@@ -56,11 +58,7 @@ export async function probeWalletRoles(walletId: string, signal: AbortSignal) {
   };
   const checks = await Promise.allSettled([
     (async () => {
-      if (
-        typeof api.getChangeAddress !== 'function' ||
-        typeof api.signData !== 'function'
-      )
-        return;
+      if (typeof api.getChangeAddress !== 'function' || !canSign) return;
       try {
         roles.keyholder = (
           await readGovernanceIdentity(api, 'keyholder')
@@ -75,7 +73,7 @@ export async function probeWalletRoles(walletId: string, signal: AbortSignal) {
       const stakeAddress = addressHexToBech32(address);
       if (networkIdFromRewardAddress(stakeAddress) !== network) return;
       roles.stakeAddress = stakeAddress;
-      if (typeof api.signData === 'function') roles.stakeholder = stakeAddress;
+      if (canSign) roles.stakeholder = stakeAddress;
       if (!supportsRoles) return;
       const { data } = await axiosInstance.get<{ drep_raw: string } | null>(
         `/voters/${stakeAddress}/delegation`,

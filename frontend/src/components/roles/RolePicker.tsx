@@ -10,7 +10,7 @@ import type {
 import { Link } from '@/navigation';
 import { PATHS } from '@/constants/paths';
 import { Icon } from '@/components/ui/Icon';
-import { PICKER_ROLES } from './roleMenu';
+import { menuRole, PICKER_ROLES } from './roleMenu';
 
 type RoleStatus = 'active' | 'verified' | 'available';
 
@@ -40,8 +40,9 @@ export function RolePicker({
 }) {
   const t = useTranslations('votingCenter.roleAccess');
   function status(role: GovernanceRole): RoleStatus {
-    if (active?.role === role) return 'active';
-    if (verified.some((item) => item.role === role)) return 'verified';
+    if (active && menuRole(active.role) === role) return 'active';
+    if (verified.some((item) => menuRole(item.role) === role))
+      return 'verified';
     return 'available';
   }
   return (

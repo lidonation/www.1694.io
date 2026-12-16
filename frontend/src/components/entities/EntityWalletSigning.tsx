@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { useTranslations } from 'next-intl';
 import { authService } from '@/auth/authService';
+import { walletMessageSigner } from '@/auth/walletMessageSigner';
 import { parseSignerJSON, signerCommand } from '@/auth/cardanoSigner';
 import { SignerJSONInput } from '@/components/signing/SignerJSONInput';
 import { SignerCommand } from '@/components/signing/SignerCommand';
@@ -172,14 +173,11 @@ export function EntityWalletSigning({
       if (!controller.signal.aborted) working.current = false;
     }
   }
-  const wallet = authService.getWalletApi();
+  const sign = walletMessageSigner(authService.getWalletApi());
   const signData =
-    challenge && wallet && typeof wallet.signData === 'function'
+    challenge && sign
       ? () =>
-          wallet.signData(
-            addressBech32ToHex(challenge.stakeAddress),
-            challenge.dataHex,
-          )
+          sign(addressBech32ToHex(challenge.stakeAddress), challenge.dataHex)
       : undefined;
   async function copy(value: string) {
     const controller = attempt.current;

@@ -22,6 +22,7 @@ export function createWalletSession(
   stakeAddress: string,
   expectedNetwork: number,
   onChange: (change: WalletSessionChange) => void,
+  matchesIdentity?: () => Promise<boolean>,
 ) {
   let revoked = false;
   let observing = false;
@@ -57,10 +58,15 @@ export function createWalletSession(
         });
         throw denied();
       }
-      const rewards = await raw.getRewardAddresses();
+      const matches = matchesIdentity
+        ? await matchesIdentity()
+        : await raw
+            .getRewardAddresses()
+            .then(([reward]) =>
+              Boolean(reward && addressHexToBech32(reward) === stakeAddress),
+            );
       if (revoked) throw denied();
-      // The first reward address is the identity selected by the sign-in provider.
-      if (!rewards[0] || addressHexToBech32(rewards[0]) !== stakeAddress) {
+      if (!matches) {
         invalidate({ reason: 'account_changed', stakeAddress });
         throw denied();
       }
@@ -109,8 +115,15 @@ export function createWalletSession(
       return Reflect.get(target, property, receiver);
     },
   });
+  let inspecting = false;
   const inspect = () => {
-    void check().catch(() => undefined);
+    if (revoked || inspecting) return;
+    inspecting = true;
+    void check()
+      .catch(() => undefined)
+      .finally(() => {
+        inspecting = false;
+      });
   };
   const observe = () => {
     if (observing || revoked) return;
@@ -120,9 +133,12 @@ export function createWalletSession(
       if (document.visibilityState === 'visible') inspect();
     };
     document.addEventListener('visibilitychange', visible);
+    // Some wallets don't report switches, especially while the tab stays focused.
+    const timer = window.setInterval(visible, 5_000);
     cleanups.push(
       () => window.removeEventListener('focus', inspect),
       () => document.removeEventListener('visibilitychange', visible),
+      () => window.clearInterval(timer),
     );
     const networkChanged = () => {
       void raw

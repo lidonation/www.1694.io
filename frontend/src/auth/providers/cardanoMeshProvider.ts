@@ -1,5 +1,6 @@
 import { requestBrowserWalletChallenge } from '@/services/requests/browserWalletChallenge';
 import { createWalletSession } from '../walletSession';
+import { walletMessageSigner } from '@/auth/walletMessageSigner';
 import { clearLegacyGovtoolStorage } from '../govtoolStorage';
 import type { BrowserWallet } from '@meshsdk/core';
 import {
@@ -284,10 +285,9 @@ export class CardanoMeshProvider implements AuthenticationProvider {
         () => undefined,
       );
       try {
-        const signedData = await signingSession.api.signData(
-          stakeKeyHex,
-          challenge.dataHex,
-        );
+        const sign = walletMessageSigner(signingSession.api);
+        if (!sign) throw new Error('Wallet does not support message signing');
+        const signedData = await sign(stakeKeyHex, challenge.dataHex);
         loginCredentials = {
           challengeId: challenge.challengeId,
           signature: signedData.signature,

@@ -390,3 +390,34 @@ test('a wallet on the wrong network still ends the sign-in', async () => {
   expect((await service.reconnect()).success).toBe(false);
   await vi.waitFor(() => expect(sessionApi.logoutSession).toHaveBeenCalled());
 });
+
+test('switching a role-only browser wallet clears the role and requests logout', async () => {
+  const service = new AuthenticationService();
+  const clearRole = vi.fn();
+  const changed = vi.fn();
+  const remove = service.onWalletSessionChange(changed);
+  let matches = true;
+  const wallet = {
+    getNetworkId: vi.fn().mockResolvedValue(0),
+  } as unknown as CardanoApiWallet;
+  try {
+    service.watchBrowserRole(
+      wallet,
+      owner.bech32,
+      async () => matches,
+      clearRole,
+    );
+    matches = false;
+    window.dispatchEvent(new Event('focus'));
+    await vi.waitFor(() =>
+      expect(sessionApi.logoutSession).toHaveBeenCalledOnce(),
+    );
+    expect(clearRole).toHaveBeenCalledOnce();
+    expect(changed).toHaveBeenCalledWith(
+      expect.objectContaining({ reason: 'account_changed' }),
+    );
+  } finally {
+    remove();
+    service.unwatchBrowserRole();
+  }
+});
