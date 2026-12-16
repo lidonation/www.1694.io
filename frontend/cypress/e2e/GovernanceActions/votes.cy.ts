@@ -52,13 +52,43 @@ describe('Action votes page (#423)', () => {
     votes().should('contain', '540 votes match');
     votes()
       .find('table:visible tbody tr')
-      .should('have.length', 10)
+      .should('have.length', 24)
       .each((row) => cy.wrap(row).should('contain', 'Yes'));
     votes().contains('a', 'Next').click();
     cy.location('search').should('contain', 'page=2');
     cy.go('back');
     cy.location('search').should('not.contain', 'page=2');
   });
+  for (const width of [375, 1280])
+    it(`${width}px: opens a DRep rationale with the keyboard and restores focus`, () => {
+      cy.intercept('GET', '**/dreps/vote-rationale?*', {
+        body: { body: { comment: 'A **public vote rationale**.' } },
+      }).as('rationale');
+      cy.intercept('GET', '**/translation-volunteers/metrics', {
+        statusCode: 503,
+      }).as('clientReady');
+      visit(width, 'light');
+      cy.wait('@clientReady');
+      votes().contains('button:visible', 'Read rationale').as('trigger');
+      cy.get('@trigger').focus().should('be.focused');
+      cy.press(Cypress.Keyboard.Keys.SPACE);
+      cy.get('[role="dialog"]').should('be.visible');
+      cy.wait('@rationale')
+        .its('request.query')
+        .should('deep.equal', {
+          url: 'https://example.org/rationale.json',
+          hash: 'ab'.repeat(32),
+        });
+      cy.get('[role="dialog"]')
+        .should('be.visible')
+        .within(() => {
+          cy.contains('strong', 'public vote rationale').should('be.visible');
+        });
+      cy.press(Cypress.Keyboard.Keys.ESC);
+      cy.get('[role="dialog"]').should('not.exist');
+      cy.get('@trigger').should('be.focused');
+      cy.location('pathname').should('equal', path);
+    });
   for (const width of [375, 768, 1024, 1280, 1536])
     for (const theme of ['light', 'dark'])
       it(`${width}px ${theme}: correct table/cards, controls, no overflow and axe`, () => {

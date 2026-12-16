@@ -96,7 +96,7 @@ test('calls list and votes APIs with shared state and bounded page size, validat
     id: id(),
     canonicalId: id(),
     items: [],
-    meta: { totalItems: 0, currentPage: 1, itemsPerPage: 10, totalPages: 0 },
+    meta: { totalItems: 0, currentPage: 1, itemsPerPage: 24, totalPages: 0 },
     counts: { dreps: zero, pools: zero, committee: null },
     committeeState: 'unavailable',
   };
@@ -113,7 +113,7 @@ test('calls list and votes APIs with shared state and bounded page size, validat
   expect(voteUrl.pathname).toBe(`/api/proposals/${id()}/votes`);
   expect(voteUrl.searchParams.get('body')).toBe('pools');
   expect(voteUrl.searchParams.get('vote')).toBe('yes');
-  expect(voteUrl.searchParams.get('pageSize')).toBe('10');
+  expect(voteUrl.searchParams.get('pageSize')).toBe('24');
   expect(options.signal.aborted).toBe(false);
   const wide = stub(votes);
   await getGovernanceActionVotes(id(), parseActionVotesParams({}).state, {
