@@ -31,6 +31,11 @@ export const sentimentPanelData = z.object({
 });
 type Data = z.infer<typeof sentimentPanelData>;
 const choices = choice.options;
+const confidenceBadge = {
+  high: 'success',
+  medium: 'neutral',
+  low: 'warning',
+} as const;
 
 function share(part: bigint | number, total: bigint | number) {
   const n = BigInt(total);
@@ -101,15 +106,7 @@ export function SentimentPanel({
           {audience === 'drep' ? t('heading') : audienceCopy(audience)}
         </h2>
         {network && confidence && (
-          <Badge
-            kind={
-              confidence === 'low'
-                ? 'warning'
-                : confidence === 'high'
-                  ? 'success'
-                  : 'neutral'
-            }
-          >
+          <Badge kind={confidenceBadge[confidence]}>
             {t(`confidence.${confidence}.label`)}
           </Badge>
         )}
@@ -137,12 +134,12 @@ export function SentimentPanel({
             participation?.map((metric) => <p key={metric}>{metric}</p>)}
           {data.signals > 0 && (
             <>
-              {!network && data.confidence && (
+              {!network && confidence && (
                 <div>
                   <p className="font-semibold">
-                    {t(`confidence.${data.confidence}.label`)}
+                    {t(`confidence.${confidence}.label`)}
                   </p>
-                  <p>{t(`confidence.${data.confidence}.rule`)}</p>
+                  <p>{t(`confidence.${confidence}.rule`)}</p>
                 </div>
               )}
               {flagged?.disagreement && (
@@ -192,7 +189,6 @@ export function SentimentPanel({
                   <SentimentRing
                     title={t('columns.headcount')}
                     values={choices.map((key) => BigInt(data.counts[key]))}
-                    center={percent(share(data.counts.yes, data.signals))}
                     rows={choices.map((key) => ({
                       label: label(key),
                       ...headcount(data, key),
@@ -202,12 +198,6 @@ export function SentimentPanel({
                     title={t('columns.stake')}
                     values={choices.map((key) =>
                       BigInt(data.stakeLovelace[key]),
-                    )}
-                    center={percent(
-                      share(
-                        BigInt(data.stakeLovelace.yes),
-                        BigInt(data.signalledLovelace),
-                      ),
                     )}
                     rows={choices.map((key) => ({
                       label: label(key),
@@ -300,14 +290,13 @@ const stroke = {
   abstain: 'stroke-slate-400',
 };
 
+// The centre repeats the first row (Yes), so it always matches the list.
 function SentimentRing({
   title,
-  center,
   values,
   rows,
 }: {
   title: string;
-  center: string;
   values: bigint[];
   rows: { label: string; value: string; share: string }[];
 }) {
@@ -353,7 +342,9 @@ function SentimentRing({
             })}
           </svg>
           <div className="absolute inset-0 grid place-content-center text-center">
-            <span className="type-body-strong tabular-nums">{center}</span>
+            <span className="type-body-strong tabular-nums">
+              {rows[0].share}
+            </span>
             <span className="type-caption text-text-secondary">
               {rows[0].label}
             </span>

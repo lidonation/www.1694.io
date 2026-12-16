@@ -106,6 +106,46 @@ test('network sentiment distinguishes headcount and stake and charts only record
   expect(trend.getByRole('rowheader', { name: '1,513' })).toBeVisible();
 });
 
+test('network rings draw no arcs for zero stake and stay hidden without signals', () => {
+  const view = (data: typeof zero) => (
+    <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>
+      <SentimentPanel audience="network" measuredAmong={412} data={data} />
+    </NextIntlClientProvider>
+  );
+  const { container, rerender } = render(
+    view({
+      ...zero,
+      signals: 2,
+      counts: { yes: 1, no: 1, abstain: 0 },
+      confidence: 'low',
+      trend: [{ epoch: 100, counts: { yes: 1, no: 1, abstain: 0 } }],
+    }),
+  );
+  const panel = within(
+    screen.getByRole('region', { name: 'Network sentiment' }),
+  );
+  const ring = (name: string) =>
+    panel
+      .getByRole('heading', { name })
+      .parentElement?.querySelectorAll('circle');
+  // The track plus one arc per choice with signals; zero stake draws only the track.
+  expect(ring('Headcount')).toHaveLength(3);
+  expect(ring('Stake')).toHaveLength(1);
+  expect(
+    within(
+      panel.getByRole('heading', { name: 'Stake' }).parentElement!,
+    ).getAllByText('0.0%'),
+  ).toHaveLength(4);
+  expect(container.innerHTML).not.toContain('NaN');
+  rerender(view(zero));
+  expect(panel.getByText('No signals yet')).toBeVisible();
+  expect(panel.queryByRole('heading', { name: 'Headcount' })).toBeNull();
+  expect(panel.queryByText('Low confidence')).toBeNull();
+  expect(
+    panel.getByText('0 of 412 delegators signalled (0.0%).'),
+  ).toBeVisible();
+});
+
 test('words each flag with translated choices and compact exact ada', () => {
   render(
     <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>
