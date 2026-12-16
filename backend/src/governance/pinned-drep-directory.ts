@@ -452,6 +452,11 @@ export async function getPinnedDRepPage(
         (error.status === null || error.status >= 500)) ||
       (error instanceof Error && error.name === 'TimeoutError');
     const until = Date.now() + retryMs;
+    // A rejected capture does not imply the live directory is unavailable.
+    if (query.snapshot !== undefined && !canFallback) {
+      pages.delete(key);
+      throw new ServiceUnavailableException(DIRECTORY_UNAVAILABLE);
+    }
     if (error instanceof RegistrationMismatch) {
       registrationBackoff.set(gateway, {
         ...registrationBackoff.get(gateway),
