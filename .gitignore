@@ -134,6 +134,8 @@ node_modules
 
 # local development secrets (never commit real values)
 /chart/claim_mail_env
+/chart/community_feedback_env
+/chart/community_feedback_env.*
 config/secrets/*
 !config/secrets/*.example
 

@@ -341,14 +341,25 @@ texts, so a repeated request costs no comparison work.
 
 ## Footer community feedback (#688)
 
-Disabled until the backend sets `COMMUNITY_FEEDBACK_ENABLED=true`. Apply the
-receipt migration first. Put `COMMUNITY_FEEDBACK_GITLAB_PROJECT`,
-`COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID` (the numeric bot ID from GitLab `/api/v4/user`)
-and a dedicated project-scoped `COMMUNITY_FEEDBACK_GITLAB_TOKEN` in the backend
-secret only. Verify a public issue-enabled target, use an isolated public test
-project and database on Preview, and verify trusted proxy addresses before
-turning on production intake. Do not use a personal access token. Keep the same
-bot identity through token rotation so pending receipts can be reconciled.
+For managed deployments, configure these protected GitLab CI/CD variables
+separately for the `preview` and `production` environment scopes:
+
+- `COMMUNITY_FEEDBACK_ENABLED`: `true` to enable on the next deployment; `false`
+  and a deployment roll back intake without dropping receipts.
+- `COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID`: the environment's numeric bot user ID.
+- `COMMUNITY_FEEDBACK_GITLAB_TOKEN`: the bot's project-scoped API token (masked
+  and hidden). Do not use a personal access token or set a wildcard value.
+
+The protected deployment job uses the canonical `voltaire/www.1694.io` issue
+tracker and passes the values only into the backend Helm Secret. The backend's
+migration init container must succeed before the API starts. Verify trusted
+proxy addresses before turning on production intake. Preview and Mainnet use
+separate databases and bot identities, so their confirmed counts stay separate
+even when they share the issue tracker. For a smoke test that will delete the
+GitLab issue, use a disposable database: deleting an issue linked to a confirmed
+receipt in either deployed environment will make that environment's counts stale
+or unavailable. Keep each bot's identity when rotating its token so pending
+receipts can still be reconciled.
 
 A receipt in `checking` may represent an accepted write. Do not delete the row,
 remove its first-line GitLab marker or retry the GitLab write by hand. Status
