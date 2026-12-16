@@ -149,3 +149,7 @@ checks that later reads are not behind it stay.
 11. Migration drops every table in R1.
 12. Chart: a render with both values set mounts the Secret and enables
     publishing; a render without them mounts nothing (existing chart test).
+
+### Poll activity feeds
+
+Pulse and DRep Timeline consume `GET /api/v2/governance/surveys/activity` only when `CIP179_FEED_ACTIVITY=true` is set in the backend environment. Keep it unset or false until the deployed gateway supports the verified contract from [infrastructure #121](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/work_items/121). Enable on Preview first. Verify indexed publications and responses in Pulse and verify that a response appears only in the Timeline of the DRep its proven stake credential delegated to at submission, including a credential that subsequently changed delegation. Check both paging directions and that response data never includes the answer or proof. Disable the flag to revert to the pre-existing readers.

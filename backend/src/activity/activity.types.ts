@@ -8,7 +8,20 @@ export const ACTIVITY_CACHE_ENTRIES = 64;
 export const ACTIVITY_EPOCH_CACHE_MS = 60_000;
 export const ACTIVITY_EPOCH_CACHE_ENTRIES = 256;
 
-export type ActivityKind = 'vote' | 'note' | 'delegation' | 'delegation_group';
+export const ACTIVITY_KINDS = [
+  'vote',
+  'note',
+  'delegation',
+  'delegation_group',
+  'poll_published',
+  'poll_response',
+] as const;
+export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
+export interface PollReference {
+  txHash: string;
+  index: number;
+  title: string;
+}
 export interface ActivityPosition {
   time: string;
   kind: ActivityKind;
@@ -31,6 +44,7 @@ export interface ActivityItem extends ActivityPosition {
   drep: { id: string; name: string | null } | null;
   vote?: 'yes' | 'no' | 'abstain';
   action?: ActivityAction;
+  poll?: PollReference;
   rationale?: ActivityRationale | null;
   /** The same bounded, tag-stripped preview as the DRep Timeline. */
   preview?: string;

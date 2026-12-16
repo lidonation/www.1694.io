@@ -262,6 +262,8 @@ export class GovernanceService {
       {
         chain: this.blockfrostService,
         timeline: this.drepTimeline,
+        pollActivity:
+          this.configService.get<string>('CIP179_FEED_ACTIVITY') === 'true',
         actions: this.gatewayActions,
       },
       voterId,

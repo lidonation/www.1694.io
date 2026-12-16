@@ -1934,6 +1934,10 @@
     }
   },
   "timeline": {
+    "polls": "投票调查",
+    "pollPublished": "已发布投票调查",
+    "pollResponse": "已提交调查回复",
+    "viewPoll": "查看投票调查",
     "heading": "时间线",
     "show": "显示",
     "votes": "投票",

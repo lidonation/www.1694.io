@@ -1934,6 +1934,10 @@
     }
   },
   "timeline": {
+    "polls": "Kura za maoni",
+    "pollPublished": "Kura ya maoni imechapishwa",
+    "pollResponse": "Jibu limewasilishwa",
+    "viewPoll": "Tazama kura ya maoni",
     "heading": "Mfuatano wa matukio",
     "show": "Onyesha",
     "votes": "Kura",

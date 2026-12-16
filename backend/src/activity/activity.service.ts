@@ -36,6 +36,13 @@ import {
   activityGroupMembersSql,
 } from './activity.sql';
 import { decodeActivityCursor, encodeActivityCursor } from './activity.cursor';
+import {
+  readPollEvents,
+  readPollWindow,
+  pollEventId,
+  pollRef,
+  type PollEvent,
+} from './gateway-poll-activity';
 import { activityFiguresSql } from './activity.figures.sql';
 import { activityFiguresSchema, activityScope } from './activity.schemas';
 import type {
@@ -116,6 +123,16 @@ const delegationRows = (rows: ActivityDelegation[]) =>
       timestamp: d.timestamp,
       epoch: d.epoch,
       amount_lovelace: d.amount_lovelace,
+    })),
+  );
+const pollRows = (rows: PollEvent[]) =>
+  JSON.stringify(
+    rows.map((row) => ({
+      kind: row.kind,
+      id: pollEventId(row),
+      at: row.at,
+      epoch: row.epoch,
+      poll: pollRef(row),
     })),
   );
 const key = (alias: string) => `(${alias}.time,${alias}.kind,${alias}.id)`;
@@ -326,7 +343,12 @@ export class ActivityService {
       older: window.older,
       newer: window.newer,
     };
-    const [windowed, delegations] = await Promise.all([
+    const pollsEnabled =
+      this.config.get<string>('CIP179_FEED_ACTIVITY') === 'true' &&
+      !query.action &&
+      !query.type &&
+      (!query.category || query.category.includes('p'));
+    const [windowed, delegations, polls, latestPolls] = await Promise.all([
       voteFilter
         ? readVoteWindow(this.activity, voteFilter, { head, since, ...reads })
         : [],
@@ -338,8 +360,21 @@ export class ActivityService {
             delegationView(query),
           )
         : [],
+      pollsEnabled
+        ? readPollWindow(
+            this.chain,
+            query.drep,
+            position,
+            reads.older,
+            reads.newer,
+            head,
+          )
+        : ([] as PollEvent[]),
+      pollsEnabled && !head && position
+        ? readPollWindow(this.chain, query.drep, undefined, 1, null, false)
+        : ([] as PollEvent[]),
     ]);
-    const sql = `${activitySourceSql(head, window, !!query.drep)},
+    const sql = `${activitySourceSql(head, window, !!query.drep, pollsEnabled)},
       anchor AS (SELECT * FROM feed WHERE ${key('feed')} >= ${requested} ORDER BY time,kind,id LIMIT 1),
       head_batch AS (SELECT * FROM filtered WHERE ${key('filtered')} > ${requested} ORDER BY time,kind,id LIMIT $7),
       head_bound AS (SELECT * FROM head_batch ORDER BY time DESC,kind DESC,id DESC LIMIT 1),
@@ -357,7 +392,7 @@ export class ActivityService {
         ${!!position && !head} AND NOT EXISTS (SELECT 1 FROM feed WHERE ${key('feed')} = ${requested}) AS relocated,
         EXISTS (SELECT 1 FROM feed f, oldest o WHERE ${key('f')} < ${key('o')}) AS has_older,
         EXISTS (SELECT 1 FROM feed f, newest n WHERE ${key('f')} > ${key('n')}) AS has_newer,
-        (SELECT jsonb_build_object('time',time::text,'kind',kind,'id',id) FROM ${head ? 'head_bound' : `(${activityLatestSql(!!query.drep)}) latest`}) AS head`;
+        (SELECT jsonb_build_object('time',time::text,'kind',kind,'id',id) FROM ${head ? 'head_bound' : `(${activityLatestSql(!!query.drep, pollsEnabled)}) latest`}) AS head`;
     const parameters = [
       this.calendar(),
       query.minDelegationAda ?? null,
@@ -376,6 +411,12 @@ export class ActivityService {
       ...parameters,
       JSON.stringify(await this.describeVotes(windowed, chainEpoch)),
       delegationRows(delegations),
+      ...(pollsEnabled
+        ? [
+            pollRows(polls),
+            ...(!head ? [pollRows(position ? latestPolls : polls)] : []),
+          ]
+        : []),
     ]);
     const row = rows[0];
     await this.resolveNames([...row.items, ...row.updated_groups]);
@@ -416,6 +457,7 @@ export class ActivityService {
         chainEpoch,
         voteFilter,
         delegationFilter,
+        pollsEnabled ? { drep: query.drep } : null,
       );
     } catch (error) {
       // A missing whole-epoch count does not invalidate the page's events.
@@ -484,6 +526,7 @@ export class ActivityService {
     chainEpoch: number | null,
     voteFilter: ActivityVoteParameters | null,
     delegationFilter: ActivityVoteParameters | null,
+    pollFilter: { drep?: string } | null = null,
   ): Promise<ActivityEpoch[]> {
     const [anchor, duration] = this.calendar();
     const { epoch: current } = this.currentEpoch();
@@ -527,6 +570,17 @@ export class ActivityService {
               delegationFilter,
             );
             count(epoch, counted.delegations);
+          }),
+        pollFilter &&
+          inBatches(missing, EPOCH_COUNT_READS, async (epoch) => {
+            const start = Math.ceil((anchor + epoch * duration) / 1000);
+            const end = Math.ceil((anchor + (epoch + 1) * duration) / 1000);
+            const polls = await readPollEvents(
+              this.chain,
+              { order: 'asc', at: start, drep: pollFilter.drep },
+              (_, time) => time >= end,
+            );
+            count(epoch, polls.filter((row) => row.epoch === epoch).length);
           }),
       ]);
       for (const row of rows) {

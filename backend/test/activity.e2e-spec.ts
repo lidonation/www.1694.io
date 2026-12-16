@@ -141,6 +141,94 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     await source?.destroy();
   });
 
+  it('merges poll events with votes, including ties, older pages and head polling', async () => {
+    await source.query(
+      `UPDATE proposal_votes SET block_time='2026-11-25T10:00:00Z' WHERE id=1; UPDATE proposal_votes SET block_time='2026-11-25T09:00:00Z' WHERE id=2`,
+    );
+    const at = Date.parse('2026-11-25T10:00:00Z') / 1000;
+    const survey = 'a'.repeat(64);
+    const publication = {
+      kind: 'poll_published',
+      tx_hash: survey,
+      index: 0,
+      survey_tx_hash: survey,
+      survey_index: 0,
+      at,
+      epoch: 650,
+      title: 'Protocol poll',
+    };
+    const response = (n: number, when = at) => ({
+      ...publication,
+      kind: 'poll_response',
+      tx_hash: String(n).padStart(64, 'b'),
+      at: when,
+      answer: 'secret answer',
+      ciphertext: 'sealed content',
+      evidence: 'private proof',
+    });
+    const polls = [publication, response(1)];
+    const tip = gatewayAtEpoch(650);
+    const chain = {
+      ...tip,
+      readGatewayGovernance: (
+        route: string,
+        args: { order: string; at?: number },
+      ) => {
+        if (route !== 'surveys/activity')
+          return tip.readGatewayGovernance(route);
+        const asc = args.order === 'asc';
+        return Promise.resolve({
+          data: polls
+            .filter(
+              (p) =>
+                args.at === undefined ||
+                (asc ? p.at >= args.at : p.at <= args.at),
+            )
+            .toSorted((a, b) => (asc ? a.at - b.at : b.at - a.at)),
+          next_cursor: null,
+        });
+      },
+    } as unknown as BlockfrostService;
+    service = new ActivityService(
+      source,
+      new ConfigService({ CIP179_FEED_ACTIVITY: 'true' }),
+      chain,
+      fakeActivity(seededDrepVotes(source), seededDelegations(source)),
+      seededGateway(source),
+    );
+    const filters = { category: 'va,p', limit: '1' };
+    const first = await feed(filters);
+    expect(first.items.map((row) => row.kind)).toEqual(['vote']);
+    const second = await feed({ ...filters, cursor: first.nextCursor });
+    expect(second.items[0]).toMatchObject({
+      kind: 'poll_response',
+      poll: { txHash: survey, index: 0, title: 'Protocol poll' },
+    });
+    expect(JSON.stringify(second)).not.toMatch(
+      /secret answer|sealed content|private proof/,
+    );
+    const third = await feed({ ...filters, cursor: second.nextCursor });
+    expect(third.items.map((row) => row.kind)).toEqual(['poll_published']);
+    polls.push(response(2, at + 1), response(3, at + 1));
+    const one = await head(first.headCursor, filters);
+    const two = await head(one.headCursor, filters);
+    expect(ids([...one.items, ...two.items])).toEqual([
+      `poll_response:${polls[2].tx_hash}:0`,
+      `poll_response:${polls[3].tx_hash}:0`,
+    ]);
+    expect((await head(two.headCursor, filters)).items).toEqual([]);
+    expect(
+      (await feed({ category: 'p' })).items.every((row) =>
+        row.kind.startsWith('poll_'),
+      ),
+    ).toBe(true);
+    expect(
+      (await feed({ category: 'va' })).items.every(
+        (row) => row.kind === 'vote',
+      ),
+    ).toBe(true);
+  });
+
   it('uses block epochs for votes and Preview midnight for timestamp-only notes', async () => {
     useGatewayNetwork('preview');
     await source.query(`UPDATE note SET "createdAt"='2026-12-06T23:59:59.999999Z' WHERE id=1;

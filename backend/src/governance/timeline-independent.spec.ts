@@ -44,3 +44,76 @@ it('list resolves without reading the figures source, even when that source stal
   ).toBe(false);
   expect(result).not.toHaveProperty('summary');
 });
+
+it('filters and pages only responses the gateway matched to the historical DRep', async () => {
+  const verified = 'drep1matched';
+  const first = {
+    kind: 'poll_response',
+    tx_hash: 'b'.repeat(64),
+    index: 0,
+    survey_tx_hash: 'a'.repeat(64),
+    survey_index: 1,
+    title: 'Polling',
+    at: 1_800_000_000,
+    epoch: 609,
+    evidence: 'private proof',
+  };
+  const read = vi.fn(
+    (route: string, query?: { drep?: string; after?: string }) =>
+      Promise.resolve({
+        source: 'dbsync',
+        epoch: 609,
+        slot: 1,
+        block_height: 1,
+        updated_at: '2026-12-01T00:00:00Z',
+        data:
+          route === 'surveys/activity' && query?.drep === verified
+            ? query.after
+              ? [{ ...first, index: 1, at: first.at - 1, epoch: 608 }]
+              : [first]
+            : [],
+        next_cursor:
+          route === 'surveys/activity' &&
+          query?.drep === verified &&
+          !query.after
+            ? 'next'
+            : null,
+      }),
+  );
+  const chain = { readGatewayGovernance: read } as unknown as BlockfrostService;
+  const db = { query: vi.fn().mockResolvedValue([]) } as unknown as DataSource;
+  const sources = {
+    chain,
+    timeline: new GatewayDRepTimeline(chain),
+    pollActivity: true,
+  };
+  const load = (id: string, cursor?: string, filter = 'poll_response') =>
+    loadDRepTimeline(db, sources, id, 609, [0, 432_000_000], {
+      cursor,
+      sources: 'chain',
+      minItems: 1,
+      filterValues: [filter],
+    });
+  const newest = await load(verified);
+  expect(newest.epochs.flatMap((e) => e.items)).toEqual([
+    expect.objectContaining({
+      type: 'poll_response',
+      epochNo: 609,
+      poll: { txHash: first.survey_tx_hash, index: 1, title: 'Polling' },
+    }),
+  ]);
+  expect(JSON.stringify(newest)).not.toContain('private proof');
+  expect(newest.nextCursor).toBe('608');
+  expect(
+    (await load(verified, newest.nextCursor)).epochs.flatMap((e) => e.items)[0],
+  ).toHaveProperty('epochNo', 608);
+  for (const id of ['drep1unmatched', 'drep1unverifiable'])
+    expect((await load(id)).matchingEventCount).toBe(0);
+  read.mockClear();
+  expect(
+    (await load(verified, undefined, 'voting_activity')).matchingEventCount,
+  ).toBe(0);
+  expect(read.mock.calls.some(([route]) => route === 'surveys/activity')).toBe(
+    false,
+  );
+});

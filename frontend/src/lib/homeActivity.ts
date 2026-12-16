@@ -16,6 +16,7 @@ export function homeTimelineEntry(item: ActivityItem): TimelineApiEntry {
     epochNo: item.epoch ?? undefined,
     title: item.title,
     preview: item.preview,
+    ...(item.poll ? { poll: item.poll } : {}),
     stake_address: item.stakeAddress,
     total_stake: amount
       ? (

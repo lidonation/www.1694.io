@@ -1,10 +1,11 @@
+import { ACTIVITY_KINDS } from './activity.types';
 import { BadRequestException } from '@nestjs/common';
 import { z } from 'zod';
 import type { ActivityPosition } from './activity.types';
 
 const positionSchema = z.object({
   time: z.string().regex(/^\d{1,18}$/),
-  kind: z.enum(['vote', 'note', 'delegation', 'delegation_group']),
+  kind: z.enum(ACTIVITY_KINDS),
   id: z.string().min(1).max(128),
 });
 const cursorSchema = z

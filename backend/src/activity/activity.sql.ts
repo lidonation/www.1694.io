@@ -115,6 +115,7 @@ export function activitySourceSql(
   head = false,
   window?: ActivityWindow & { grouped: boolean; position: boolean },
   drepFiltered = false,
+  includePolls = false,
 ): string {
   const delegationSince = utcDay(since);
   let windowSql = '';
@@ -178,6 +179,14 @@ export function activitySourceSql(
       jsonb_build_object('stakeAddress',e.stake_address),
       ${amount('e')}
     FROM delegations e
+    ${
+      includePolls
+        ? `UNION ALL
+    SELECT p.at * 1000000, p.kind, p.id, 'epoch'::timestamptz + p.at * interval '1 second',
+      p.epoch, NULL::text, jsonb_build_object('poll',p.poll), NULL::numeric
+    FROM jsonb_to_recordset($15::jsonb) AS p(kind text,id text,at bigint,epoch integer,poll jsonb)`
+        : ''
+    }
   ), filtered AS (
     SELECT * FROM raw_events WHERE kind <> 'delegation' OR $2::numeric IS NULL OR amount IS NULL OR amount >= $2::numeric
   ), groups AS (
@@ -198,7 +207,10 @@ export function activitySourceSql(
 }
 
 /** The newest underlying event of the whole filtered feed, read through the indexes. */
-export function activityLatestSql(drepFiltered = false): string {
+export function activityLatestSql(
+  drepFiltered = false,
+  includePolls = false,
+): string {
   return `SELECT * FROM (
     (SELECT (extract(epoch FROM v.block_time) * 1000000)::bigint AS time, 'vote'::text COLLATE "C" AS kind, v.id::text COLLATE "C" AS id
       FROM ${feedVotes} WHERE ${votePredicate} ORDER BY v.block_time DESC, v.id::text COLLATE "C" DESC LIMIT 1)
@@ -209,6 +221,12 @@ export function activityLatestSql(drepFiltered = false): string {
     UNION ALL
     (SELECT (extract(epoch FROM e.timestamp) * 1000000)::bigint, 'delegation', e.id::text
       FROM ${feedDelegations} WHERE ${delegationPredicate('e')} ORDER BY e.timestamp DESC, e.id::text COLLATE "C" DESC LIMIT 1)
+    ${
+      includePolls
+        ? `UNION ALL
+    (SELECT at * 1000000, kind, id FROM jsonb_to_recordset($16::jsonb) AS p(kind text,id text,at bigint))`
+        : ''
+    }
   ) latest ORDER BY time DESC, kind DESC, id DESC LIMIT 1`;
 }
 

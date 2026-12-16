@@ -100,8 +100,8 @@ export async function readPollWindow(
   newer: number | null,
   head: boolean,
 ): Promise<PollEvent[]> {
-  const time = position ? Number(position.time) : undefined;
-  const at = time === undefined ? undefined : Math.floor(time / 1_000_000);
+  const time = position ? BigInt(position.time) : undefined;
+  const at = time === undefined ? undefined : Number(time / 1_000_000n);
   const anchorKey = position ? `${position.kind}:${position.id}` : '';
   const read = (order: Query['order'], limit: number) => {
     let matches = 0;
@@ -111,7 +111,7 @@ export async function readPollWindow(
         matches = 0;
         return false;
       }
-      const t = last.at * 1_000_000;
+      const t = BigInt(last.at) * 1_000_000n;
       if (
         time === undefined ||
         (order === 'desc'
@@ -123,8 +123,8 @@ export async function readPollWindow(
     });
   };
   const [before, after] = await Promise.all([
-    head ? [] : read('desc', older),
-    newer === null ? [] : read('asc', newer),
+    head ? ([] as PollEvent[]) : read('desc', older),
+    newer === null ? ([] as PollEvent[]) : read('asc', newer),
   ]);
   return [
     ...new Map([...before, ...after].map((row) => [kindId(row), row])).values(),

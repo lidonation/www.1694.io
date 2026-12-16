@@ -1,3 +1,4 @@
+import { ACTIVITY_KINDS } from '../../../backend/src/activity/activity.types';
 import type { ActivityItem, ActivityPage } from '../../types/activity';
 import type { PulseFilters } from '@/components/pulse/types';
 import { GOVERNANCE_ACTION_TYPES } from '../../../backend/src/common/drep-votes.types';
@@ -10,7 +11,7 @@ export function pulseFilters(
   const categories = params.get('category')?.split(',');
   if (
     categories?.length &&
-    categories.every((x) => ['va', 'd', 'n'].includes(x))
+    categories.every((x) => ['va', 'd', 'n', 'p'].includes(x))
   )
     filters.category = [...new Set(categories)].sort().join(',');
   const type = params.get('type');
@@ -38,7 +39,7 @@ export function pulsePosition(
       decoded.scope.length <= 128 &&
       p &&
       /^\d{1,18}$/.test(p.time) &&
-      ['vote', 'note', 'delegation', 'delegation_group'].includes(p.kind) &&
+      ACTIVITY_KINDS.some((kind) => kind === p.kind) &&
       typeof p.id === 'string' &&
       p.id.length > 0 &&
       p.id.length <= 128
@@ -74,7 +75,7 @@ export function mergePulseEpochs(
     ...new Map([...current, ...incoming].map((e) => [e.epoch, e])).values(),
   ];
 }
-const PULSE_KINDS = new Set(['vote', 'note', 'delegation', 'delegation_group']);
+const PULSE_KINDS = new Set<string>(ACTIVITY_KINDS);
 /** Rows must carry a sortable position before they reach the merge/sort. */
 export function isPulseItem(value: unknown): value is ActivityItem {
   if (!value || typeof value !== 'object') return false;
