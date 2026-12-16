@@ -217,6 +217,7 @@
       "properties": {
         "govtoolBudgetArchiveEnabled": { "type": "boolean" },
         "actionSentimentReadEnabled": { "type": "boolean" },
+        "actionTurnoutEnabled": { "type": "boolean" },
         "votingCenterSurveyPublishEnabled": { "type": "boolean" },
         "votingCenterWalletSecret": {
           "type": "string",
