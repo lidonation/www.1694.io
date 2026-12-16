@@ -890,6 +890,10 @@
     "dreps": {
       "population": {
         "title": "DRep snapshot",
+        "partial": "Partial snapshot · Indexed epoch {epoch, number}. Other figures are unavailable until the full snapshot can load.",
+        "indexedCounts": "Indexed DRep counts",
+        "activeInDistribution": "Active DReps in the voting power distribution",
+        "registeredAtEpochStart": "Registered DReps at epoch start",
         "compare": "Compare",
         "context": "Epoch {epoch} · Voting power epoch {power} · Registered includes {inactive} inactive DReps. The period below does not affect this snapshot.",
         "error": "Could not refresh the DRep snapshot.",

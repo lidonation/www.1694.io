@@ -154,9 +154,14 @@
     "answerSubmission": {
       "prepare": "Chagua pochi ili kuandaa ada. Jibu lako halitatumwa.",
       "prepareWithRationale": "Chagua pochi. Sababu yako itachapishwa kwenye IPFS kabla ya kusaini; jibu lako halitatumwa.",
+      "prepareConnected": "Andaa ada kwa kutumia pochi uliyounganisha. Hatua hii haitatuma jibu lako.",
+      "prepareConnectedWithRationale": "Kuandaa ada huchapisha sababu yako kwenye IPFS kabla ya kusaini. Hatua hii haitatuma jibu lako.",
+      "prepareFee": "Andaa muamala",
+      "walletMismatch": "Pochi hii hailingani na kitambulisho unachotumia kujibu. Badili hadi akaunti inayolingana kisha ujaribu tena.",
       "wallet": "Tumia {wallet}",
       "noWallet": "Unganisha pochi inayooana na kivinjari ili kutuma jibu.",
       "walletFailed": "Imeshindwa kuunganisha pochi kwenye mtandao huu.",
+      "cip95Required": "Chagua pochi iliyo na uwezo wa kusaini shughuli za utawala kwa CIP-95 kwa jukumu hili.",
       "prepareFailed": "Imeshindwa kuandaa jibu. Angalia pochi yako na ujaribu tena.",
       "closed": "Utafiti huu haupokei majibu tena.",
       "declined": "Pochi yako haikusaini. Hakuna kilichotumwa.",
@@ -165,9 +170,14 @@
       "preparing": "Inaandaa ada…",
       "signing": "Inasubiri pochi yako…",
       "fee": "Ada ya mtandao (unalipa): {amount} ADA",
+      "feeSponsored": "Ada ya mtandao (1694.io inalipa): {amount} ADA",
+      "changeFee": "Badili chaguo za ada",
       "sign": "Saini na utume jibu",
       "submitted": "Inakagua muamala wa jibu lako.",
-      "confirmed": "Muamala umethibitishwa kwenye Cardano. Angalia Majibu baada ya faharasa kusasishwa."
+      "chainConfirmed": "Muamala umethibitishwa kwenye Cardano",
+      "indexing": "Jibu lako litaonekana kwenye Majibu baada ya faharasa ya utafiti kusasishwa.",
+      "indexed": "Jibu lako sasa linaonekana kwenye Majibu.",
+      "refreshResponses": "Angalia kama jibu lako limeonekana"
     },
     "answerForm": {
       "answerAs": "Jibu kwa jukumu la",
@@ -3802,6 +3812,10 @@
     "dreps": {
       "population": {
         "title": "Muhtasari wa DRep",
+        "partial": "Muhtasari wa sehemu · Enzi iliyoorodheshwa {epoch, number}. Takwimu nyingine hazipatikani hadi muhtasari kamili uweze kupakiwa.",
+        "indexedCounts": "Idadi za DRep zilizoorodheshwa",
+        "activeInDistribution": "DRep walio hai katika mgawanyo wa nguvu ya kura",
+        "registeredAtEpochStart": "DRep waliosajiliwa mwanzoni mwa enzi",
         "compare": "Linganisha",
         "context": "Enzi {epoch} · Nguvu ya kura ya enzi {power} · Waliosajiliwa ni pamoja na DRep {inactive} wasio hai. Kipindi hapa chini hakiathiri muhtasari huu.",
         "error": "Imeshindikana kusasisha muhtasari wa DRep.",

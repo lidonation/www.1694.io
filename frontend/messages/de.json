@@ -154,9 +154,14 @@
     "answerSubmission": {
       "prepare": "Wähle eine Wallet, um die Gebühr zu ermitteln. Die Antwort wird noch nicht gesendet.",
       "prepareWithRationale": "Wähle eine Wallet. Die Begründung wird vor dem Signieren auf IPFS veröffentlicht; die Antwort wird noch nicht gesendet.",
+      "prepareConnected": "Ermittle die Gebühr mit deiner verbundenen Wallet. Die Antwort wird noch nicht gesendet.",
+      "prepareConnectedWithRationale": "Beim Ermitteln der Gebühr wird deine Begründung vor dem Signieren auf IPFS veröffentlicht. Die Antwort wird noch nicht gesendet.",
+      "prepareFee": "Transaktion vorbereiten",
+      "walletMismatch": "Diese Wallet passt nicht zu den Zugangsdaten, mit denen du antwortest. Wechsle zum passenden Konto und versuche es erneut.",
       "wallet": "{wallet} verwenden",
       "noWallet": "Verbinde eine kompatible Browser-Wallet, um zu antworten.",
       "walletFailed": "Die Wallet konnte in diesem Netzwerk nicht verbunden werden.",
+      "cip95Required": "Wähle eine Wallet, die für diese Rolle das Governance-Signieren nach CIP-95 unterstützt und aktiviert hat.",
       "prepareFailed": "Die Antwort konnte nicht vorbereitet werden. Prüfe deine Wallet und versuche es erneut.",
       "closed": "Diese Umfrage nimmt keine Antworten mehr an.",
       "declined": "Deine Wallet hat nicht signiert. Es wurde nichts gesendet.",
@@ -165,9 +170,14 @@
       "preparing": "Gebühr wird ermittelt…",
       "signing": "Warte auf deine Wallet…",
       "fee": "Netzwerkgebühr (von dir bezahlt): {amount} ADA",
+      "feeSponsored": "Netzwerkgebühr (1694.io zahlt): {amount} ADA",
+      "changeFee": "Gebührenoptionen ändern",
       "sign": "Antwort signieren und senden",
       "submitted": "Deine Antworttransaktion wird geprüft.",
-      "confirmed": "Transaktion auf Cardano bestätigt. Prüfe die Antworten nach der Aktualisierung des Index."
+      "chainConfirmed": "Transaktion auf Cardano bestätigt",
+      "indexing": "Deine Antwort erscheint unter Antworten, sobald der Umfrageindex aktualisiert wurde.",
+      "indexed": "Deine Antwort steht jetzt unter Antworten.",
+      "refreshResponses": "Nach deiner Antwort suchen"
     },
     "answerForm": {
       "answerAs": "Antworten als",
@@ -3802,6 +3812,10 @@
     "dreps": {
       "population": {
         "title": "DRep-Momentaufnahme",
+        "partial": "Teilweise Momentaufnahme · Indexierte Epoche {epoch, number}. Weitere Kennzahlen sind erst verfügbar, wenn die vollständige Momentaufnahme geladen werden kann.",
+        "indexedCounts": "Indexierte DRep-Zahlen",
+        "activeInDistribution": "Aktive DReps in der Stimmkraftverteilung",
+        "registeredAtEpochStart": "Registrierte DReps zu Beginn der Epoche",
         "compare": "Vergleichen",
         "context": "Epoche {epoch} · Stimmkraft aus Epoche {power} · Registrierte enthalten {inactive} inaktive DReps. Der Zeitraum unten gilt hier nicht.",
         "error": "DRep-Daten konnten nicht aktualisiert werden.",

@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/react/radio';
 import { useLocale, useTranslations } from 'next-intl';
@@ -15,6 +15,7 @@ export function DRepPopulation() {
   const t = useTranslations('analytics');
   const locale = useLocale();
   const [mode, setMode] = useState('active');
+  const partialNotice = useId();
   const query = useQuery({
     queryKey: ['analytics', 'population', CONFIGURED_NETWORK],
     queryFn: ({ signal }) => getDRepPopulation(signal),
@@ -22,7 +23,8 @@ export function DRepPopulation() {
     retry: false,
     refetchInterval: 60000,
   });
-  const data = query.data;
+  const data = query.data?.kind === 'complete' ? query.data.data : undefined;
+  const indexed = query.data?.kind === 'partial' ? query.data.data : undefined;
   const columns = groups.filter((key) => mode === 'compare' || key === mode);
   const count = (n: number) => n.toLocaleString(locale);
   const pct = (n: number | null | undefined) =>
@@ -97,6 +99,43 @@ export function DRepPopulation() {
         </p>
       )}
       {query.isPending && <p role="status">{t('loading')}</p>}
+      <p
+        id={partialNotice}
+        role="status"
+        className="type-caption text-text-secondary"
+      >
+        {indexed && t('dreps.population.partial', { epoch: indexed.epoch })}
+      </p>
+      {indexed && (
+        <div className="mt-space-3 overflow-x-auto">
+          <table
+            aria-describedby={partialNotice}
+            className="type-body-small w-full tabular-nums"
+          >
+            <caption className="sr-only">
+              {t('dreps.population.indexedCounts')}
+            </caption>
+            <tbody>
+              <tr className="border-t border-current/10">
+                <th className="py-2 text-start font-normal" scope="row">
+                  {t('dreps.population.activeInDistribution')}
+                </th>
+                <td className="ps-3 text-end">
+                  {count(indexed.activeInDistribution)}
+                </td>
+              </tr>
+              <tr className="border-t border-current/10">
+                <th className="py-2 text-start font-normal" scope="row">
+                  {t('dreps.population.registeredAtEpochStart')}
+                </th>
+                <td className="ps-3 text-end">
+                  {count(indexed.registeredAtEpochStart)}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      )}
       {data && (
         <>
           <p className="type-caption text-text-secondary">
