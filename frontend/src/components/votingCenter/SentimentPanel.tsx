@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { z } from 'zod';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { Alert } from '@/components/ui/Alert';
+import { Badge } from '@/components/ui/Badge';
 import { lovelaceAsAda } from '@/lib/votingCenter';
 import { choice, type Choice } from '@/services/requests/votingCenter';
 
@@ -30,6 +31,11 @@ export const sentimentPanelData = z.object({
 });
 type Data = z.infer<typeof sentimentPanelData>;
 const choices = choice.options;
+const confidenceBadge = {
+  high: 'success',
+  medium: 'neutral',
+  low: 'warning',
+} as const;
 
 function share(part: bigint | number, total: bigint | number) {
   const n = BigInt(total);
@@ -74,14 +80,42 @@ export function SentimentPanel({
       share(BigInt(stakeLovelace[key]), BigInt(signalledLovelace)),
     ),
   });
+  const network = audience === 'network';
+  const confidence = data && data.signals > 0 ? data.confidence : null;
+  const participation = data && [
+    t('participation', {
+      signals: data.signals,
+      delegators: data.delegators,
+      share: percent(share(data.signals, data.delegators)),
+    }),
+    t('stake', {
+      signalled: ada(data.signalledLovelace),
+      delegated: ada(data.delegatedLovelace),
+      share: percent(
+        share(BigInt(data.signalledLovelace), BigInt(data.delegatedLovelace)),
+      ),
+    }),
+  ];
   return (
     <section
       aria-labelledby={heading}
       className="@container flex min-w-0 flex-col gap-4"
     >
-      <h2 id={heading} className="type-title-md">
-        {audience === 'drep' ? t('heading') : audienceCopy(audience)}
-      </h2>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h2 id={heading} className="type-title-md">
+          {audience === 'drep' ? t('heading') : audienceCopy(audience)}
+        </h2>
+        {network && confidence && (
+          <Badge kind={confidenceBadge[confidence]}>
+            {t(`confidence.${confidence}.label`)}
+          </Badge>
+        )}
+        {network && data && (
+          <span className="type-caption text-text-secondary ms-auto">
+            {shared('epoch', { epoch: data.epoch })}
+          </span>
+        )}
+      </div>
       {!data ? (
         <Alert kind="warning" title={t('unavailable.title')}>
           {t('unavailable.body')}
@@ -96,33 +130,16 @@ export function SentimentPanel({
             </p>
           )}
           {data.signals === 0 && <p>{shared('noSignals')}</p>}
-          <p>
-            {t('participation', {
-              signals: data.signals,
-              delegators: data.delegators,
-              share: percent(share(data.signals, data.delegators)),
-            })}
-          </p>
-          <p>
-            {t('stake', {
-              signalled: ada(data.signalledLovelace),
-              delegated: ada(data.delegatedLovelace),
-              share: percent(
-                share(
-                  BigInt(data.signalledLovelace),
-                  BigInt(data.delegatedLovelace),
-                ),
-              ),
-            })}
-          </p>
+          {!network &&
+            participation?.map((metric) => <p key={metric}>{metric}</p>)}
           {data.signals > 0 && (
             <>
-              {data.confidence && (
+              {!network && confidence && (
                 <div>
                   <p className="font-semibold">
-                    {t(`confidence.${data.confidence}.label`)}
+                    {t(`confidence.${confidence}.label`)}
                   </p>
-                  <p>{t(`confidence.${data.confidence}.rule`)}</p>
+                  <p>{t(`confidence.${confidence}.rule`)}</p>
                 </div>
               )}
               {flagged?.disagreement && (
@@ -167,51 +184,93 @@ export function SentimentPanel({
                   })}
                 </Alert>
               )}
-              <table
-                className="hidden w-full text-start @min-[600px]:table"
-                aria-label={t('byChoice')}
-              >
-                <thead>
-                  <tr>
-                    <th scope="col">{t('columns.choice')}</th>
-                    <th scope="col">{t('columns.headcount')}</th>
-                    <th scope="col">{t('columns.stake')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {choices.map((key) => (
-                    <tr key={key} className="border-border-subtle border-t">
-                      <th scope="row" className="py-2 text-start">
-                        {label(key)}
-                      </th>
-                      <td>{t('valueShare', headcount(data, key))}</td>
-                      <td>{t('valueShare', stake(data, key))}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <dl
-                className="flex flex-col gap-3 @min-[600px]:hidden"
-                aria-label={t('byChoice')}
-              >
-                {choices.map((key) => (
-                  <div
-                    key={key}
-                    className="border-border-subtle rounded-lg border p-3"
+              {network ? (
+                <div className="grid gap-5 @min-[640px]:grid-cols-2">
+                  <SentimentRing
+                    title={t('columns.headcount')}
+                    values={choices.map((key) => BigInt(data.counts[key]))}
+                    rows={choices.map((key) => ({
+                      label: label(key),
+                      ...headcount(data, key),
+                    }))}
+                  />
+                  <SentimentRing
+                    title={t('columns.stake')}
+                    values={choices.map((key) =>
+                      BigInt(data.stakeLovelace[key]),
+                    )}
+                    rows={choices.map((key) => ({
+                      label: label(key),
+                      ...stake(data, key),
+                    }))}
+                  />
+                </div>
+              ) : (
+                <>
+                  <table
+                    className="hidden w-full text-start @min-[600px]:table"
+                    aria-label={t('byChoice')}
                   >
-                    <dt className="font-semibold">{label(key)}</dt>
-                    <dd>{t('headcountValue', headcount(data, key))}</dd>
-                    <dd>{t('stakeValue', stake(data, key))}</dd>
-                  </div>
-                ))}
-              </dl>
+                    <thead>
+                      <tr>
+                        <th scope="col">{t('columns.choice')}</th>
+                        <th scope="col">{t('columns.headcount')}</th>
+                        <th scope="col">{t('columns.stake')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {choices.map((key) => (
+                        <tr key={key} className="border-border-subtle border-t">
+                          <th scope="row" className="py-2 text-start">
+                            {label(key)}
+                          </th>
+                          <td>{t('valueShare', headcount(data, key))}</td>
+                          <td>{t('valueShare', stake(data, key))}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <dl
+                    className="flex flex-col gap-3 @min-[600px]:hidden"
+                    aria-label={t('byChoice')}
+                  >
+                    {choices.map((key) => (
+                      <div
+                        key={key}
+                        className="border-border-subtle rounded-lg border p-3"
+                      >
+                        <dt className="font-semibold">{label(key)}</dt>
+                        <dd>{t('headcountValue', headcount(data, key))}</dd>
+                        <dd>{t('stakeValue', stake(data, key))}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </>
+              )}
             </>
+          )}
+          {network && participation && (
+            <div className="bg-surface-sunken rounded-medium grid gap-2 p-3 @min-[540px]:grid-cols-2 @min-[540px]:gap-x-5">
+              {participation.map((metric) => (
+                <p key={metric} className="type-body-strong wrap-anywhere">
+                  {metric}
+                </p>
+              ))}
+              {confidence && (
+                <p className="type-caption text-text-secondary @min-[540px]:col-span-2">
+                  {t(`confidence.${confidence}.rule`)}
+                </p>
+              )}
+            </div>
+          )}
+          {network && data.signals > 0 && data.trend.length > 0 && (
+            <Trend points={data.trend} chart />
           )}
           <p className="type-caption text-text-secondary">
             {t('weighting', { epoch: data.epoch })}
           </p>
           <p>{t('others', { count: data.otherRespondents })}</p>
-          {data.signals > 0 && data.trend.length > 0 && (
+          {!network && data.signals > 0 && data.trend.length > 0 && (
             <Trend points={data.trend} />
           )}
         </>
@@ -225,7 +284,113 @@ const fill = {
   no: 'fill-rose-500',
   abstain: 'fill-slate-400',
 };
-export function Trend({ points }: { points: Data['trend'] }) {
+const stroke = {
+  yes: 'stroke-emerald-500',
+  no: 'stroke-rose-500',
+  abstain: 'stroke-slate-400',
+};
+
+// The centre repeats the first row (Yes), so it always matches the list.
+function SentimentRing({
+  title,
+  values,
+  rows,
+}: {
+  title: string;
+  values: bigint[];
+  rows: { label: string; value: string; share: string }[];
+}) {
+  const zero = BigInt(0);
+  const total = values.reduce((sum, value) => sum + value, zero);
+  const arc = (value: bigint) =>
+    total ? Number((value * BigInt(1_000_000)) / total) / 10_000 : 0;
+  return (
+    <div className="grid min-w-0 gap-3">
+      <h3 className="type-title-sm">{title}</h3>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <div
+          className="relative aspect-square w-28 shrink-0"
+          aria-hidden="true"
+        >
+          <svg
+            viewBox="0 0 100 100"
+            className="size-full -rotate-90"
+            fill="none"
+            strokeWidth="12"
+            focusable="false"
+          >
+            <circle cx="50" cy="50" r="44" className="stroke-border-subtle" />
+            {choices.map((key, index) => {
+              const offset = values
+                .slice(0, index)
+                .reduce((sum, part) => sum + part, zero);
+              const length = arc(offset + values[index]) - arc(offset);
+              return (
+                length > 0 && (
+                  <circle
+                    key={key}
+                    cx="50"
+                    cy="50"
+                    r="44"
+                    pathLength="100"
+                    strokeDasharray={`${length} 100`}
+                    strokeDashoffset={-arc(offset)}
+                    className={stroke[key]}
+                  />
+                )
+              );
+            })}
+          </svg>
+          <div className="absolute inset-0 grid place-content-center text-center">
+            <span className="type-body-strong tabular-nums">
+              {rows[0].share}
+            </span>
+            <span className="type-caption text-text-secondary">
+              {rows[0].label}
+            </span>
+          </div>
+        </div>
+        <dl
+          aria-label={title}
+          className="divide-border-subtle min-w-32 flex-1 divide-y"
+        >
+          {choices.map((key, index) => (
+            <div
+              key={key}
+              className="flex flex-wrap items-baseline justify-between gap-x-2 py-2"
+            >
+              <dt className="type-body-small flex items-center gap-1.5">
+                <svg
+                  aria-hidden="true"
+                  focusable="false"
+                  viewBox="0 0 8 8"
+                  className="size-2 shrink-0"
+                >
+                  <rect width="8" height="8" rx="2" className={fill[key]} />
+                </svg>
+                {rows[index].label}
+              </dt>
+              <dd className="type-caption text-text-secondary wrap-anywhere">
+                {rows[index].value}{' '}
+                <b className="text-text-primary tabular-nums">
+                  {rows[index].share}
+                </b>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  );
+}
+
+export function Trend({
+  points,
+  chart = false,
+}: {
+  points: Data['trend'];
+  chart?: boolean;
+}) {
   const t = useTranslations('votingCenter.sentiment.trend');
   const label = useTranslations('votingCenter.choice');
   const format = useFormatter();
@@ -233,9 +398,17 @@ export function Trend({ points }: { points: Data['trend'] }) {
     choices.reduce((sum, key) => sum + point.counts[key], 0);
   const max = points.reduce((top, point) => Math.max(top, total(point)), 1);
   return (
-    <section className="flex min-w-0 flex-col gap-2">
-      <h3 className="type-title-sm">{t('heading')}</h3>
-      <p>{t('summary')}</p>
+    <section
+      className={
+        chart
+          ? 'border-border-subtle flex min-w-0 flex-col gap-2 border-t pt-4'
+          : 'flex min-w-0 flex-col gap-2'
+      }
+    >
+      <h3 className="type-title-sm">{t(chart ? 'table' : 'heading')}</h3>
+      <p className={chart ? 'type-caption text-text-secondary' : undefined}>
+        {t('summary')}
+      </p>
       <ul className="flex flex-wrap gap-3" aria-hidden="true">
         {choices.map((key) => (
           <li key={key} className="flex items-center gap-1">
@@ -246,11 +419,23 @@ export function Trend({ points }: { points: Data['trend'] }) {
           </li>
         ))}
       </ul>
-      <div className="flex flex-wrap gap-3" aria-hidden="true">
+      <div
+        className={
+          chart ? 'flex flex-wrap gap-x-1 gap-y-3' : 'flex flex-wrap gap-3'
+        }
+        aria-hidden="true"
+      >
         {points.map((point) => (
-          <div key={point.epoch} className="flex flex-col items-center">
+          <div
+            key={point.epoch}
+            className={
+              chart
+                ? 'bg-surface-sunken flex max-w-36 min-w-16 flex-1 flex-col items-center rounded-sm px-1 pt-2 pb-1'
+                : 'flex flex-col items-center'
+            }
+          >
             <svg
-              className="h-24 w-8"
+              className={chart ? 'h-24 w-2/3 max-w-12' : 'h-24 w-8'}
               viewBox={`0 0 1 ${max}`}
               preserveAspectRatio="none"
               focusable="false"
