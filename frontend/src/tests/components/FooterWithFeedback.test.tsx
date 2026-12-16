@@ -64,6 +64,44 @@ function enterText(dialog: ReturnType<typeof within>) {
   });
 }
 
+test.each(['disabled', 'offline'] as const)(
+  'keeps three cards when feedback is %s and restores the form on retry',
+  async (state) => {
+    let recover = false;
+    const writes = vi.fn();
+    mockFetch((path) => {
+      if (path !== '/metrics') return writes();
+      if (recover) return Response.json(metrics);
+      return state === 'disabled'
+        ? Response.json({ state: 'disabled' })
+        : new Response(null, { status: 503 });
+    });
+
+    const row = within(screen.getByRole('region', { name: 'Get involved' }));
+    expect(
+      row.getAllByRole('heading', { level: 3 }).map((node) => node.textContent),
+    ).toEqual(['AI translations', 'Sponsorship wallet', 'Community feedback']);
+    const retry = await row.findByRole('button', {
+      name: 'Retry: Community feedback',
+    });
+    const dialog = await openForm();
+    expect(dialog.getByRole('status')).toHaveTextContent('Unavailable');
+    expect(dialog.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(
+      dialog.queryByRole('button', { name: 'Submit feedback' }),
+    ).not.toBeInTheDocument();
+    expect(writes).not.toHaveBeenCalled();
+
+    fireEvent.click(dialog.getByRole('button', { name: /close/i }));
+    recover = true;
+    fireEvent.click(retry);
+    await row.findByRole('button', { name: 'Refresh: Community feedback' });
+    expect(
+      (await openForm()).getByRole('textbox', { name: 'Title' }),
+    ).toBeVisible();
+  },
+);
+
 test('shows both breakdowns, keeps rejected input, and only links the confirmed receipt', async () => {
   const send = vi
     .fn()
@@ -73,6 +111,7 @@ test('shows both breakdowns, keeps rejected input, and only links the confirmed 
     path === '/metrics' ? Response.json(metrics) : send(init),
   );
   const dialog = await openForm();
+  await dialog.findByRole('textbox', { name: 'Title' });
   expect(screen.getByText('Submissions · All time')).toBeInTheDocument();
   expect(screen.getByText('By status')).toBeInTheDocument();
   expect(screen.getByText('By type')).toBeInTheDocument();
@@ -123,6 +162,7 @@ test('requests private follow-up separately from the public report and resends b
     return Response.json(receipt);
   });
   const dialog = await openForm();
+  await dialog.findByRole('textbox', { name: 'Title' });
   enterText(dialog);
   fireEvent.change(
     dialog.getByRole('textbox', { name: 'Email for updates (optional)' }),
@@ -166,6 +206,7 @@ test('checks an ambiguous attempt by original receipt without sending a second c
     throw new Error('browser did not receive a response');
   });
   const dialog = await openForm();
+  await dialog.findByRole('textbox', { name: 'Title' });
   enterText(dialog);
   fireEvent.click(dialog.getByRole('button', { name: 'Submit feedback' }));
   expect(

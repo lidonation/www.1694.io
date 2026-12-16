@@ -415,6 +415,7 @@ function FeedbackForm({
 
 export function FooterWithFeedback() {
   const t = useTranslations('footer.contribution.feedback');
+  const statusText = useTranslations('footer.contribution');
   const format = useFormatter();
   const query = useQuery({
     queryKey: metricsKey,
@@ -431,6 +432,7 @@ export function FooterWithFeedback() {
     retry: false,
   });
   const data = query.data;
+  const canSubmit = data !== undefined && data.state !== 'disabled';
   const followUpEnabled = data?.followUpEnabled === true;
   const submission = useFeedbackSubmission(() => {
     void query.refetch();
@@ -439,6 +441,7 @@ export function FooterWithFeedback() {
     key: keyof z.infer<typeof counts>,
     label: string,
   ): FooterMetric {
+    if (query.isPending) return { label, state: 'loading' };
     if (!data || !('counts' in data)) return { label, state: 'unavailable' };
     return {
       label,
@@ -450,41 +453,43 @@ export function FooterWithFeedback() {
   return (
     <FooterWithWallet
       showTranslationVolunteers
-      contributions={
-        data && data.state !== 'disabled'
-          ? {
-              feedback: {
-                headline: metric('total', t('submissions')),
-                description: t('closureNote'),
-                groups: [
-                  {
-                    label: t('byStatus'),
-                    metrics: [
-                      metric('open', t('open')),
-                      metric('closed', t('closed')),
-                    ],
-                  },
-                  {
-                    label: t('byType'),
-                    metrics: [
-                      metric('bug', t('bugs')),
-                      metric('feature', t('features')),
-                    ],
-                  },
-                ],
-                onRefresh: async () => {
-                  await query.refetch({ throwOnError: true });
-                },
-                dialog: (
-                  <FeedbackForm
-                    submission={submission}
-                    followUpEnabled={followUpEnabled}
-                  />
-                ),
+      contributions={{
+        feedback: {
+          headline: metric('total', t('submissions')),
+          description: t('closureNote'),
+          groups: [
+            {
+              label: t('byStatus'),
+              metrics: [
+                metric('open', t('open')),
+                metric('closed', t('closed')),
+              ],
+            },
+            {
+              label: t('byType'),
+              metrics: [
+                metric('bug', t('bugs')),
+                metric('feature', t('features')),
+              ],
+            },
+          ],
+          onRefresh: query.isPending
+            ? undefined
+            : async () => {
+                await query.refetch({ throwOnError: true });
               },
-            }
-          : undefined
-      }
+          dialog: canSubmit ? (
+            <FeedbackForm
+              submission={submission}
+              followUpEnabled={followUpEnabled}
+            />
+          ) : (
+            <p role="status">
+              {statusText(query.isPending ? 'loading' : 'unavailable')}
+            </p>
+          ),
+        },
+      }}
     />
   );
 }
