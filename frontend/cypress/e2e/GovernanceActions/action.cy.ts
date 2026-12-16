@@ -71,21 +71,29 @@ describe('governance action detail (#419)', () => {
           'data-state',
           'notReached',
         );
+        // Side by side as an arrow bar when the card is wide enough,
+        // stacked top to bottom on a phone; always in lifecycle order.
         cy.get('[data-step]').then((steps) => {
           const positions = [...steps].map((step) =>
             step.getBoundingClientRect(),
           );
-          expect(new Set(positions.map(({ top }) => top)).size).to.equal(1);
-          expect(positions.map(({ left }) => left)).to.deep.equal(
-            positions.map(({ left }) => left).sort((a, b) => a - b),
+          const axis = width >= 768 ? 'left' : 'top';
+          if (width >= 768)
+            expect(new Set(positions.map(({ top }) => top)).size).to.equal(1);
+          else
+            expect(new Set(positions.map(({ left }) => left)).size).to.equal(1);
+          expect(positions.map((p) => p[axis])).to.deep.equal(
+            positions.map((p) => p[axis]).sort((a, b) => a - b),
           );
         });
-        cy.get('[data-step="voting"] button').click();
-        cy.get('[role="dialog"]')
-          .should('be.visible')
-          .and('contain', '4 epochs left');
-        cy.get('[role="dialog"]').contains('button', 'Close').click();
-        cy.get('[data-step="voting"] button').should('be.focused');
+        cy.get('[data-step] button').should('not.exist');
+        cy.get('[data-step="voting"]')
+          .should('contain', '4 epochs left')
+          .and('be.visible');
+        cy.get('[data-step-note]').should(
+          'contain',
+          'Open until the end of epoch 673',
+        );
         cy.get('[data-action-columns]').then((el) => {
           const cols = getComputedStyle(el[0]).gridTemplateColumns.split(' ');
           expect(cols.length).to.equal(width >= 1024 ? 2 : 1);
