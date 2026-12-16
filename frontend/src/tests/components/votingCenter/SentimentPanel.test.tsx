@@ -64,6 +64,48 @@ test('exposes labelled choice and epoch tables for signalled data', () => {
   expect(screen.getByText('1 signal')).toBeInTheDocument();
 });
 
+test('network sentiment distinguishes headcount and stake and charts only recorded epochs', () => {
+  const counts = { yes: 2, no: 1, abstain: 0 };
+  render(
+    <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>
+      <SentimentPanel
+        audience="network"
+        measuredAmong={3418}
+        data={{
+          ...zero,
+          epoch: 1513,
+          delegators: 3418,
+          signals: 3,
+          counts,
+          signalledLovelace: '250600000000',
+          delegatedLovelace: '345970000000000',
+          stakeLovelace: { yes: '250600000000', no: '0', abstain: '0' },
+          confidence: 'low',
+          trend: [{ epoch: 1513, counts }],
+        }}
+      />
+    </NextIntlClientProvider>,
+  );
+  const panel = within(
+    screen.getByRole('region', { name: 'Network sentiment' }),
+  );
+  expect(panel.getByText('Low confidence')).toBeVisible();
+  expect(panel.getByRole('heading', { name: 'Headcount' })).toBeVisible();
+  expect(panel.getByRole('heading', { name: 'Stake' })).toBeVisible();
+  expect(
+    panel.getByText('3 of 3,418 delegators signalled (0.1%).'),
+  ).toBeVisible();
+  const choices = screen.getByText('Headcount').parentElement!;
+  expect(within(choices).getAllByText('66.7%')).toHaveLength(2);
+  expect(
+    panel.getByText('₳ 250.6K of ₳ 345.97M delegated (0.1%).'),
+  ).toBeVisible();
+  fireEvent.click(panel.getByText('Show the trend as a table'));
+  const trend = within(panel.getByRole('table', { name: 'Signals by epoch' }));
+  expect(trend.getAllByRole('row')).toHaveLength(2);
+  expect(trend.getByRole('rowheader', { name: '1,513' })).toBeVisible();
+});
+
 test('words each flag with translated choices and compact exact ada', () => {
   render(
     <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>
