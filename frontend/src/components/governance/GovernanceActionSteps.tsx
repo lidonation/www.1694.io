@@ -82,38 +82,30 @@ export function GovernanceActionSteps({
       });
     }
   }
-  const pointText = (step: Step) => {
-    if (step.state === 'notReached') return t('notReached');
-    return t(step.detail ?? 'epochDate', {
-      epoch: step.point?.epoch ?? 'none',
-      date: longDateValue(step.point?.date, locale) ?? t('dateUnavailable'),
+  const pointText = (point: Point, detail?: Step['detail']) =>
+    t(detail ?? 'epochDate', {
+      epoch: point?.epoch ?? 'none',
+      date: longDateValue(point?.date, locale) ?? t('dateUnavailable'),
     });
-  };
   const focusIndex = steps.findLastIndex((s) => s.state !== 'notReached');
   const focus = steps[focusIndex];
   // The short line inside each step: time left while voting, otherwise when
   // the step happened or is expected. Steps still ahead show nothing.
   const stepLine = (step: Step) => {
-    if (step.state === 'notReached') return null;
-    if (step.detail === 'votingUntil' && typeof epochsLeft === 'number')
-      return (
-        <strong>{t('epochsLeft', { count: Math.max(0, epochsLeft) })}</strong>
-      );
-    // The date never breaks mid-way, so a narrow step wraps after the epoch.
-    return t('epochDate', {
-      epoch: step.point?.epoch ?? 'none',
-      date: (
-        longDateValue(step.point?.date, locale) ?? t('dateUnavailable')
-      ).replace(/\s/g, '\u00a0'),
-    });
+    if (step.detail !== 'votingUntil')
+      return pointText(step.point, step.detail);
+    if (typeof epochsLeft !== 'number') return pointText(step.point);
+    return (
+      <strong>{t('epochsLeft', { count: Math.max(0, epochsLeft) })}</strong>
+    );
   };
   // One plain sentence under the bar saying what the current step means.
   const note = () => {
     if (focus.name === 'drop') return t('dropped');
     if (focus.name === 'expiry')
       return t(record.type === 'info' ? 'infoExpired' : 'expired');
-    if (status === 'ratified') return `${t('ratified')} ${pointText(focus)}`;
-    if (status === 'voting') return pointText(focus);
+    if (status === 'ratified') return t('ratified');
+    if (status === 'voting') return pointText(focus.point, focus.detail);
     return null;
   };
   const noteText = note();

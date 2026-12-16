@@ -370,13 +370,13 @@ test('ratified, enacted and expired steps retain real dates and distinct ending 
   const step = (c: HTMLElement, name: string) =>
     c.querySelector(`[data-step="${name}"]`);
   expect(step(container, 'voting')).toHaveTextContent(
-    'Epoch 669 · November 25, 2026',
+    'Closed in epoch 669 · November 25, 2026',
   );
   expect(step(container, 'enactment')).toHaveTextContent(
-    'Epoch 670 · November 30, 2026',
+    'Expected at the start of epoch 670 · November 30, 2026',
   );
   expect(container.querySelector('[data-step-note]')).toHaveTextContent(
-    'It reached every threshold. It takes effect at the next epoch boundary. Expected at the start of epoch 670 · November 30, 2026',
+    /^It reached every threshold\. It takes effect at the next epoch boundary\.$/,
   );
   expect(container.querySelector('[data-step="ratification"]')).toHaveAttribute(
     'data-state',
@@ -393,6 +393,12 @@ test('ratified, enacted and expired steps retain real dates and distinct ending 
   expect(
     enacted.container.querySelector('[data-step="enactment"]'),
   ).toHaveAttribute('data-state', 'reached');
+  expect(step(enacted.container, 'enactment')).toHaveTextContent(
+    'Epoch 670 · November 30, 2026',
+  );
+  expect(step(enacted.container, 'enactment')).not.toHaveTextContent(
+    'Expected',
+  );
   enacted.unmount();
   r.status = 'expired';
   r.lifecycle.expiry = point;
