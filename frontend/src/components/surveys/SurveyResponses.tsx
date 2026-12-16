@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
+import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Link } from '@/components/ui/Link';
 import { Pagination } from '@/components/ui/Pagination';
@@ -46,6 +48,7 @@ export function SurveyCsvLinks({
 }
 
 const kinds = ['role', 'status', 'reason'] as const;
+const canPollReceipt = (until: number) => Date.now() < until;
 const rowKey = (
   row: Pick<ResponseRow, 'slot' | 'tx_index' | 'response_index'>,
 ) => `${row.slot}:${row.tx_index}:${row.response_index}`;
@@ -54,29 +57,40 @@ export function SurveyResponses({
   survey,
   revealDate,
   cancelled = false,
+  receipt,
+  onIndexed,
 }: {
   survey: Ref;
   revealDate?: Date | null;
   cancelled?: boolean;
+  receipt?: { hash: string; pollUntil: number; indexed: boolean };
+  onIndexed?: (hash: string) => void;
 }) {
   const t = useTranslations('surveyResponses');
   const details = useTranslations('surveyDetail');
   const fmt = useFormatter();
+  const answer = useTranslations('surveyDetail.answerSubmission');
+  const receiptHeading = useRef<HTMLSpanElement>(null);
+  const receiptHash = receipt?.hash;
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (receiptHash) receiptHeading.current?.focus();
+  }, [receiptHash]);
   const [filters, setFilters] = useState<
     Partial<Record<(typeof kinds)[number], string>>
   >({});
   const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
   const page = cursors.length;
   const after = cursors.at(-1);
+  const firstUnfiltered = !after && !Object.values(filters).some(Boolean);
+  const queryPrefix = [
+    'survey-response-records',
+    survey.tx_hash,
+    survey.survey_index,
+    cancelled,
+  ] as const;
   const query = useQuery({
-    queryKey: [
-      'survey-response-records',
-      survey.tx_hash,
-      survey.survey_index,
-      cancelled,
-      filters,
-      after,
-    ],
+    queryKey: [...queryPrefix, filters, after],
     queryFn: ({ signal }) =>
       getSurveyResponses(
         survey.tx_hash,
@@ -85,7 +99,32 @@ export function SurveyResponses({
         signal,
       ),
     retry: false,
+    refetchInterval: (query) =>
+      receipt &&
+      !receipt.indexed &&
+      firstUnfiltered &&
+      canPollReceipt(receipt.pollUntil) &&
+      !query.state.data?.data.some((row) => row.tx_hash === receipt.hash)
+        ? 5_000
+        : false,
   });
+  const indexed = receipt?.indexed;
+  const found = query.data?.data.some((row) => row.tx_hash === receiptHash);
+  useEffect(() => {
+    if (!receiptHash || indexed || !found) return;
+    onIndexed?.(receiptHash);
+    void queryClient.invalidateQueries({
+      queryKey: ['survey-tally', survey.tx_hash, survey.survey_index],
+    });
+  }, [
+    found,
+    indexed,
+    onIndexed,
+    receiptHash,
+    queryClient,
+    survey.tx_hash,
+    survey.survey_index,
+  ]);
   const reasons = query.data?.reasons ?? [];
   const reasonLabel = (
     reason: string | null | undefined,
@@ -213,6 +252,26 @@ export function SurveyResponses({
   ];
   return (
     <section className="min-w-0 space-y-4" aria-label={t('title')}>
+      {receipt && (
+        <>
+          <Alert kind="success" title={answer('chainConfirmed')}>
+            <span className="block" ref={receiptHeading} tabIndex={-1}>
+              {indexed ? answer('indexed') : answer('indexing')}
+            </span>
+            <code className="wrap-anywhere">{receipt.hash}</code>
+          </Alert>
+          {firstUnfiltered && !indexed && !query.isError && (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={query.isFetching}
+              onClick={() => void query.refetch()}
+            >
+              {answer('refreshResponses')}
+            </Button>
+          )}
+        </>
+      )}
       <SurveyCsvLinks survey={survey} />
       <div className="flex flex-wrap items-end gap-2">
         {kinds.map((kind) => (

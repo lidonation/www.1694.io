@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
-import { Modal, type ModalProps } from '@/components/ui/Modal';
+import type { ModalProps } from '@/components/ui/Modal';
+import { TransactionReviewDialog } from '@/components/organisms/TransactionReviewDialog';
 import type {
   Survey,
   SurveyPresentation,
@@ -17,12 +18,14 @@ export function SurveyAnswerReview({
   draft,
   onEdit,
   finalFocus,
+  onConfirmed,
 }: {
   survey: Survey;
   presentation: SurveyPresentation;
   draft?: SurveyAnswerDraft;
   onEdit: () => void;
   finalFocus: ModalProps['finalFocus'];
+  onConfirmed: (hash: string) => void;
 }) {
   const t = useTranslations('surveyDetail');
   const a = useTranslations('surveyDetail.answerForm');
@@ -55,17 +58,14 @@ export function SurveyAnswerReview({
       });
     }
   }
-  const answers = new Map(draft?.answers.map((answer) => [answer[1], answer]));
+  if (!draft) return null;
+  const answers = new Map(draft.answers.map((answer) => [answer[1], answer]));
   return (
-    <Modal
-      size="ballot"
+    <TransactionReviewDialog
       title={a('draftReady')}
-      focusTitle
-      open={Boolean(draft)}
       dismissible={!busy}
-      hideCloseButton={busy}
-      onOpenChange={(open) => {
-        if (!open && !busy) onEdit();
+      onClose={() => {
+        if (!busy) onEdit();
       }}
       finalFocus={finalFocus}
       actions={
@@ -175,12 +175,13 @@ export function SurveyAnswerReview({
               survey={survey}
               draft={draft}
               onBusy={setBusy}
+              onConfirmed={onConfirmed}
             />
           ) : (
             <p>{a('nothingSent')}</p>
           )}
         </div>
       )}
-    </Modal>
+    </TransactionReviewDialog>
   );
 }

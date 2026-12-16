@@ -62,14 +62,19 @@ const selfPay = {
   wallet: { changeAddress: walletAddress, utxos: [utxo.to_hex()] },
 };
 
-const sessions = { requireSurvey: vi.fn() };
+const sessions = { requireSurvey: vi.fn(), requireSurveySponsorship: vi.fn() };
 const chain = {
   getLatestBlock: vi.fn(),
   getEpoch: vi.fn(),
   getEpochParameters: vi.fn(),
   getAddressUtxos: vi.fn(),
 };
-const store = { save: vi.fn(), replaceHeld: vi.fn(), quota: vi.fn() };
+const store = {
+  save: vi.fn(),
+  replaceHeld: vi.fn(),
+  quota: vi.fn(),
+  reserved: vi.fn(),
+};
 const ipfs = { uploadAttachmentToIPFS: vi.fn() };
 const surveys = { detail: vi.fn() };
 const fees = new VotingCenterFeesService(
@@ -524,6 +529,41 @@ describe('public answer', () => {
       ).to_hex(),
     );
     expect(store.save).toHaveBeenCalledOnce();
+  });
+
+  it('uses only platform funding for a sponsored response and still requires the respondent’s DRep witness', async () => {
+    surveys.detail.mockResolvedValueOnce({ data: survey });
+    store.quota.mockResolvedValueOnce(0);
+    store.reserved.mockResolvedValueOnce(new Set());
+    chain.getAddressUtxos.mockResolvedValueOnce([
+      {
+        address: platformAddress.to_bech32(),
+        tx_hash: 'aa'.repeat(32),
+        output_index: 0,
+        amount: [{ unit: 'lovelace', quantity: '50000000' }],
+      },
+    ]);
+    const built = await service.answer(scope, tx, 1, {
+      ...input,
+      payment: { mode: 'sponsored' },
+    });
+    expect(built).toMatchObject({ mode: 'sponsored', signing: 'wallet' });
+    const body = read(built.unsignedTx).body();
+    expect(body.inputs().len()).toBe(1);
+    expect(body.inputs().get(0).transaction_id().to_hex()).toBe(
+      'aa'.repeat(32),
+    );
+    expect(body.required_signers()?.to_js_value()).toEqual([drepHash.to_hex()]);
+    expect(sessions.requireSurveySponsorship).toHaveBeenCalledWith(
+      drepIdentity(),
+    );
+    expect(store.save).toHaveBeenCalledWith(
+      drepIdentity(),
+      expect.objectContaining({ walletSigners: [drepHash.to_hex()] }),
+      SLOT,
+      expect.any(Number),
+      platform.to_public().hash().to_hex(),
+    );
   });
 
   it.each([
