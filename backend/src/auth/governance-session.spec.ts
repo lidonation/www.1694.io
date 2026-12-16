@@ -77,6 +77,41 @@ beforeEach(() => {
   );
 });
 
+it.each(['stakeholder', 'delegator'] as const)(
+  'settles the other stake role only after rechecking eligibility for %s',
+  async (role) => {
+    const other = role === 'stakeholder' ? 'delegator' : 'stakeholder';
+    const hash = 'ab'.repeat(32);
+    chain.getStakeAddressInfo.mockResolvedValue({
+      active: true,
+      pool_id: poolId,
+      drep_id: drepId,
+    });
+    const { token } = await service.login(proof({ ...delegator, role }));
+    db.query.mockResolvedValueOnce([{ role: other }]);
+    await expect(
+      service.requireFeeSettlement(request(token), hash),
+    ).resolves.toMatchObject({ ...delegator, role: other });
+    expect(db.query).toHaveBeenCalledWith(expect.any(String), [
+      hash,
+      delegator.credential,
+      other,
+    ]);
+    db.query.mockResolvedValueOnce([{ role: other }]);
+    if (other === 'delegator')
+      chain.getDRepInfo.mockResolvedValue({ retired: true });
+    else
+      chain.getStakeAddressInfo.mockResolvedValue({
+        active: false,
+        pool_id: poolId,
+        drep_id: drepId,
+      });
+    await expect(
+      service.requireFeeSettlement(request(token), hash),
+    ).rejects.toMatchObject({ status: 403 });
+  },
+);
+
 it.each([
   { active: true, pool_id: poolId, drep_id: null },
   { active: true, pool_id: null, drep_id: 'drep_always_abstain' },
@@ -88,11 +123,13 @@ it.each([
     const stakeholder = { ...delegator, role: 'stakeholder' } as const;
     chain.getStakeAddressInfo.mockResolvedValue(account);
     const { token } = await service.login(proof(stakeholder));
+    expect(chain.getStakeAddressInfo).toHaveBeenCalledOnce();
     await expect(service.requireSurvey(request(token))).resolves.toMatchObject(
       stakeholder,
     );
+    db.query.mockResolvedValueOnce([]);
     await expect(
-      service.requireFeeSettlement(request(token)),
+      service.requireFeeSettlement(request(token), 'ab'.repeat(32)),
     ).resolves.toMatchObject(stakeholder);
     if (account.drep_id === drepId) {
       await expect(
