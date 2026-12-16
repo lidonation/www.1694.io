@@ -2,7 +2,7 @@
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
-import { convertDrepPhraseToCIP105 } from '@/lib';
+import { drepLookupId } from '@/lib/drepLookupId';
 import type { DelegatorOrder } from '@/lib/delegators';
 import { getDRepDelegators } from '@/services/requests/getDRepDelegatorsList';
 
@@ -14,11 +14,10 @@ export const useGetDRepDelegatorsQuery = (
   const queryKey = [QUERY_KEYS.getDrepDelegators, voterId, order];
   const query = useInfiniteQuery({
     queryKey,
-    queryFn: ({ pageParam }) =>
-      getDRepDelegators(convertDrepPhraseToCIP105(voterId), {
-        order,
-        after: pageParam,
-      }),
+    queryFn: ({ pageParam }) => {
+      const lookupId = drepLookupId(voterId);
+      return getDRepDelegators(lookupId, { order, after: pageParam });
+    },
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     enabled: !!voterId,

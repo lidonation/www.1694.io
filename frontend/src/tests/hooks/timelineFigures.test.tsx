@@ -9,7 +9,6 @@ import { getDRepTimelineFigures } from '@/services/requests/getDRepTimelineFigur
 vi.mock('@/context/authContext', () => ({
   useAuth: () => ({ isAuthenticated: false }),
 }));
-vi.mock('@/lib', () => ({ convertDrepPhraseToCIP105: (id: string) => id }));
 vi.mock('@/services/requests/getDRepTimeline', () => ({
   getDRepTimeline: vi.fn(),
 }));
@@ -58,6 +57,55 @@ const figures = {
 function wrapper({ children }: { children: React.ReactNode }) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
+test.each([
+  [
+    'CIP-129 script',
+    'drep1ydpfkyjxzeqvalf6fgvj7lznrk8kcmfnvy9hyl6gr6ez6wgsjaelx',
+    'drep_script1g2d3y3skgr806wj2ryhhc5ca3akx6vmppde87jq7kgknj5wf0ec',
+  ],
+  [
+    'CIP-105 script',
+    'drep_script1g2d3y3skgr806wj2ryhhc5ca3akx6vmppde87jq7kgknj5wf0ec',
+    'drep_script1g2d3y3skgr806wj2ryhhc5ca3akx6vmppde87jq7kgknj5wf0ec',
+  ],
+  [
+    'CIP-105 key with the same hash',
+    'drep1g2d3y3skgr806wj2ryhhc5ca3akx6vmppde87jq7kgknjmv589e',
+    'drep1g2d3y3skgr806wj2ryhhc5ca3akx6vmppde87jq7kgknjmv589e',
+  ],
+  ['automatic option', 'drep_always_abstain', 'drep_always_abstain'],
+])(
+  'uses the correct lookup ID for %s activity and figures',
+  async (_, id, lookup) => {
+    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    chain.mockResolvedValue(page);
+    vi.mocked(getDRepTimelineFigures).mockResolvedValue(figures);
+    const { result } = renderHook(
+      () => ({
+        list: useGetDRepTimelineQuery(id),
+        figures: useGetDRepTimelineFiguresQuery(id),
+      }),
+      { wrapper },
+    );
+    await waitFor(() => {
+      expect(result.current.list.epochs).toHaveLength(1);
+      expect(result.current.figures.data).toEqual(figures);
+    });
+    expect(getDRepTimeline).toHaveBeenCalledWith(
+      lookup,
+      expect.objectContaining({ sources: 'chain' }),
+    );
+    expect(getDRepTimeline).toHaveBeenCalledWith(
+      lookup,
+      expect.objectContaining({ sources: 'site' }),
+    );
+    expect(getDRepTimelineFigures).toHaveBeenCalledWith(
+      lookup,
+      expect.anything(),
+    );
+  },
+);
+
 test('starts in parallel; a held figures promise cannot delay list/paging/filter changes', async () => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   chain.mockResolvedValue(page);
