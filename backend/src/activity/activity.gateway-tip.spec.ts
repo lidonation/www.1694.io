@@ -1,3 +1,4 @@
+import { ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -25,7 +26,7 @@ const note = {
   title: 'An indexed public note',
 };
 
-function setup() {
+function setup(items = [note]) {
   const builder = {
     select: vi.fn().mockReturnThis(),
     addSelect: vi.fn().mockReturnThis(),
@@ -50,7 +51,7 @@ function setup() {
     }
     return Promise.resolve([
       {
-        items: [note],
+        items,
         updated_groups: [],
         count: '1',
         relocated: false,
@@ -79,6 +80,15 @@ function setup() {
   const config = new ConfigService({
     CARDANO_EPOCH_ANCHOR_MS: String(now - clockEpoch * PREVIEW_CALENDAR[1]),
   });
+  const epochVotes = vi.fn((epoch: number) =>
+    Promise.resolve({
+      epoch,
+      votes: 0,
+      delegations: 0,
+      closed: false,
+      updatedAt: null,
+    }),
+  );
   return {
     service: new ActivityService(
       source,
@@ -87,19 +97,13 @@ function setup() {
       {
         votes: () => Promise.resolve({ votes: [], next: null }),
         delegations: () => Promise.resolve({ delegations: [], next: null }),
-        epochVotes: (epoch: number) =>
-          Promise.resolve({
-            epoch,
-            votes: 0,
-            delegations: 0,
-            closed: false,
-            updatedAt: null,
-          }),
+        epochVotes,
       } as unknown as GatewayActivity,
       {} as GatewayActions,
     ),
     query,
     read,
+    epochVotes,
     latest,
     latestEpoch,
   };
@@ -121,6 +125,28 @@ afterEach(() => {
 });
 
 describe('Home and Pulse gateway freshness', () => {
+  it.each([
+    ['Home', home],
+    ['Pulse', pulse],
+  ])(
+    'keeps the %s activity page when epoch totals are unavailable',
+    async (_name, query) => {
+      const vote = {
+        ...note,
+        id: 'vote-1',
+        kind: 'vote',
+        epoch: chainEpoch - 1,
+      };
+      const { service, epochVotes } = setup([vote]);
+      epochVotes.mockRejectedValue(new ServiceUnavailableException());
+      const page = await service.getActivity(query);
+      expect(page).toMatchObject({ chainEpoch, count: 1, items: [vote] });
+      expect(page.headCursor).toEqual(expect.any(String));
+      expect(page.epochs).toBeUndefined();
+      expect(epochVotes).toHaveBeenCalledWith(vote.epoch, { category: 'vote' });
+    },
+  );
+
   it('shares the native tip across Home, Pulse and head polls while figures use the configured clock', async () => {
     const { service, read, latest, latestEpoch, query } = setup();
     const [homePage, pulsePage] = await Promise.all([
