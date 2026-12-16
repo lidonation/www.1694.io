@@ -177,6 +177,16 @@ export async function requestOfflineGovernanceChallenge(
   return { ...(await requestChallenge({ role, credential })), signingAddress };
 }
 
+let roleWallet:
+  { identity: GovernanceIdentity; api: CardanoApiWallet } | undefined;
+
+export function getRoleWallet(identity: GovernanceIdentity) {
+  return roleWallet?.identity.role === identity.role &&
+    roleWallet.identity.credential === identity.credential
+    ? roleWallet.api
+    : undefined;
+}
+
 export async function signInForGovernance(
   wallet: CardanoApiWallet,
   role: WalletGovernanceRole,
@@ -223,6 +233,7 @@ export async function signInForGovernance(
     await endGovernanceSession();
     throw error;
   }
+  roleWallet = { identity: session, api: wallet };
   return session;
 }
 
@@ -234,6 +245,7 @@ export async function getGovernanceSession() {
 }
 
 export async function endGovernanceSession() {
+  roleWallet = undefined;
   await axiosInstance.delete('/auth/governance/session');
   authService.unwatchBrowserRole();
 }
