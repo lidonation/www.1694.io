@@ -1954,6 +1954,10 @@
     }
   },
   "timeline": {
+    "polls": "Khảo sát",
+    "pollPublished": "Đã công bố khảo sát",
+    "pollResponse": "Đã gửi phản hồi khảo sát",
+    "viewPoll": "Xem khảo sát",
     "heading": "Dòng thời gian",
     "show": "Hiển thị",
     "votes": "Phiếu bầu",

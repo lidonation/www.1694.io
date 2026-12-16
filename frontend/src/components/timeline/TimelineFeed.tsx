@@ -51,7 +51,12 @@ import {
 } from '@/hooks/useTimelineArrivals';
 import './timeline.css';
 
-const categoryLabels = { va: 'votes', d: 'delegations', n: 'notes' } as const;
+const categoryLabels = {
+  va: 'votes',
+  d: 'delegations',
+  n: 'notes',
+  p: 'polls',
+} as const;
 type Direction = 'older' | 'newer';
 const control = cx(
   'type-label min-h-11 cursor-pointer rounded-pill px-3',
@@ -141,6 +146,7 @@ function TimelineFeedSession({
           const delegation = isTimelineDelegation(item.type);
           if (automatic) return delegation;
           if (item.type === 'voting_activity') return selected.includes('va');
+          if (item.type === 'poll_response') return selected.includes('p');
           if (item.type === 'note') return selected.includes('n');
           if (delegation) return selected.includes('d');
           return allTimelineCategories(selected);

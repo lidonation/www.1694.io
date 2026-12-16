@@ -11,7 +11,7 @@ export function pulseFilters(
   const categories = params.get('category')?.split(',');
   if (
     categories?.length &&
-    categories.every((x) => ['va', 'd', 'n'].includes(x))
+    categories.every((x) => ['va', 'd', 'n', 'p'].includes(x))
   )
     filters.category = [...new Set(categories)].sort().join(',');
   const type = params.get('type');

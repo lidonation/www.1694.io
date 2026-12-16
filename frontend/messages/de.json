@@ -1954,6 +1954,10 @@
     }
   },
   "timeline": {
+    "polls": "Umfragen",
+    "pollPublished": "Umfrage veröffentlicht",
+    "pollResponse": "Antwort eingereicht",
+    "viewPoll": "Umfrage ansehen",
     "heading": "Zeitleiste",
     "show": "Anzeigen",
     "votes": "Abstimmungen",

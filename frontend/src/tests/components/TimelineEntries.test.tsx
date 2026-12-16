@@ -25,6 +25,28 @@ const show = (entry: TimelineApiEntry, props = {}) =>
 const at = { timestamp: '2026-11-01T12:00:00Z', epochNo: 590 };
 
 describe('Timeline entries', () => {
+  test.each(['poll_published', 'poll_response'])(
+    '%s links to the poll without showing its private fields',
+    async (type) => {
+      const txHash = 'a'.repeat(64);
+      const { container } = show({
+        id: type,
+        type,
+        ...at,
+        poll: { txHash, index: 1, title: 'Community priorities' },
+        answer: 'secret answer',
+        ciphertext: 'encrypted payload',
+        evidence: 'private proof',
+      });
+      expect(
+        screen.getByRole('link', { name: 'Community priorities' }),
+      ).toHaveAttribute('href', `/cardano-governance-surveys/${txHash}/1`);
+      expect(container.textContent).not.toMatch(
+        /secret answer|encrypted payload|private proof/,
+      );
+      await expectNoAxeViolations(container);
+    },
+  );
   test('shows treasury donations as chain activity with an exact amount and a transaction link', async () => {
     const { container } = show({
       id: 'treasury_donation:test',

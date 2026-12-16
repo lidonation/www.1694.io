@@ -2408,6 +2408,10 @@
     }
   },
   "timeline": {
+    "polls": "Polls",
+    "pollPublished": "Poll published",
+    "pollResponse": "Poll response submitted",
+    "viewPoll": "View poll",
     "heading": "Timeline",
     "show": "Show",
     "votes": "Votes",

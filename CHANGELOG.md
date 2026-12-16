@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Added
+
+- Show CIP-0179 poll activity in Pulse and verified delegator responses in DRep Timeline when enabled.
+
 ### Fixed
 
 - DRep analytics shows dated indexed counts when the full snapshot is unavailable during sync.

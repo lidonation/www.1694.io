@@ -3,7 +3,12 @@ import { useId } from 'react';
 import { useTranslations } from 'next-intl';
 import { ToggleFilterChip } from '@/components/ui/FilterChip';
 import { TIMELINE_CATEGORIES, type TimelineCategory } from '@/lib/timeline';
-const labels = { va: 'votes', d: 'delegations', n: 'notes' } as const;
+const labels = {
+  va: 'votes',
+  d: 'delegations',
+  n: 'notes',
+  p: 'polls',
+} as const;
 export function TimelineShowFilters({
   selected,
   onToggle,

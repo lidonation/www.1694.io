@@ -1,3 +1,10 @@
+import {
+  pollEventId,
+  pollRef,
+  pollTimestamp,
+  readPollEvents,
+  type PollEvent,
+} from '../activity/gateway-poll-activity';
 import { loadGovernanceTallies } from './governance-tally-source';
 import type { EpochCalendar } from '../common/epoch-calendar';
 import {
@@ -376,6 +383,7 @@ export interface TimelineSources {
   chain: BlockfrostService;
   timeline: GatewayDRepTimeline;
   actions?: GatewayActions;
+  pollActivity?: boolean;
 }
 /** Neither the gateway nor any app table has a verified delegation-movement history. */
 const DELEGATIONS_UNAVAILABLE: TimelineDelegationAvailability = {
@@ -404,15 +412,35 @@ export async function loadDRepTimeline(
         'throughEpoch must lie beyond the cursor in the load direction',
       );
   }
-  const [chain, site] = await Promise.all([
+  const [chain, site, polls] = await Promise.all([
     source === 'site'
       ? null
       : loadChainEntries(sources.timeline, sources.actions, voterId, current),
     source === 'chain'
       ? null
       : loadSiteEntries(db, sources.chain, voterId, current, calendar, options),
+    sources.pollActivity &&
+    source !== 'site' &&
+    !isVotingOption(voterId) &&
+    (!options.filterValues?.length ||
+      options.filterValues.includes('poll_response'))
+      ? readPollEvents(sources.chain, { drep: voterId, order: 'desc' })
+      : ([] as PollEvent[]),
   ]);
-  const placed = [...(chain?.placed ?? []), ...(site ?? [])];
+  const responses: Placed[] = polls
+    .filter((row) => row.epoch <= current)
+    .map((row) => ({
+      filter: 'poll_response',
+      entry: {
+        id: `poll_response:${pollEventId(row)}`,
+        type: 'poll_response',
+        origin: 'chain',
+        timestamp: pollTimestamp(row),
+        epochNo: row.epoch,
+        poll: pollRef(row),
+      },
+    }));
+  const placed = [...(chain?.placed ?? []), ...(site ?? []), ...responses];
   const registrations = (chain?.read?.events ?? []).filter(
     (event) => event.kind === 'registration',
   );

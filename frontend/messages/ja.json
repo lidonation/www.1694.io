@@ -1954,6 +1954,10 @@
     }
   },
   "timeline": {
+    "polls": "アンケート",
+    "pollPublished": "アンケートを公開",
+    "pollResponse": "アンケートへの回答を送信",
+    "viewPoll": "アンケートを見る",
     "heading": "タイムライン",
     "show": "表示",
     "votes": "投票",

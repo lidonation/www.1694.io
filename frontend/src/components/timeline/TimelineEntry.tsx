@@ -437,12 +437,15 @@ export function TimelineEntry({
   const bundle = type === 'bundled_delegations';
   const delegation = isTimelineDelegation(type);
   const claim = type === 'profile_claim';
+  const poll = type === 'poll_published' || type === 'poll_response';
   const profileTitle = t(PROFILE_TITLES.get(type ?? '') ?? 'updatedProfile');
   let originKey = 'profileOrigin';
   if (claim) originKey = 'claimOrigin';
   if (delegation) originKey = 'delegationOrigin';
   if (note) originKey = 'noteOrigin';
   if (vote) originKey = 'voteOrigin';
+  if (poll)
+    originKey = type === 'poll_published' ? 'pollPublished' : 'pollResponse';
   const origin = t(originKey);
   const reference = vote
     ? (voteReference ??
@@ -451,6 +454,28 @@ export function TimelineEntry({
   const title = entry.title || entry.id;
   const context = reference?.title || reference?.id || entry.id;
   const body = () => {
+    if (poll) {
+      const target = entry.poll;
+      return (
+        <h4
+          id={articleProps ? headingId : undefined}
+          className="reference-title type-title-sm wrap-anywhere"
+        >
+          {target &&
+          /^[0-9a-f]{64}$/.test(target.txHash) &&
+          Number.isInteger(target.index) &&
+          target.index >= 0 ? (
+            <LocaleLink
+              href={`/cardano-governance-surveys/${target.txHash}/${target.index}`}
+            >
+              {target.title || t('viewPoll')}
+            </LocaleLink>
+          ) : (
+            origin
+          )}
+        </h4>
+      );
+    }
     if (donation) {
       const donationTitle = pulse('treasuryDonation');
       const amount = lovelaceAdaValue(entry.donationLovelace);
