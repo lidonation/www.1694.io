@@ -45,7 +45,7 @@ export class GovernanceActionRecordService {
     const action = await readActionRecord(this.gateway, ref, chainEpoch);
     if (!action) throw new NotFoundException('Governance action not found');
 
-    const [tallies, funding, entity] = await Promise.all([
+    const [tallies, funding, entity, turnout] = await Promise.all([
       this.votes.tallies([action.id], {
         includeCommitteeNonVoters: true,
         includeUnavailable: true,
@@ -56,6 +56,9 @@ export class GovernanceActionRecordService {
         this.config.get<string>('CARDANO_NETWORK'),
         ref,
       ),
+      this.config.get<string>('GATEWAY_ACTION_TURNOUT') === 'true'
+        ? this.votes.turnout(action).catch(() => null)
+        : null,
     ]);
     const tally = tallies.get(action.id);
     const lifecycle = actionLifecycle(action, chainEpoch);
@@ -88,7 +91,12 @@ export class GovernanceActionRecordService {
             securityRelevant: null,
             cast: [],
           },
-      treasury: actionTreasury(action, funding.proposals),
+      ...(turnout ? { turnout } : {}),
+      treasury: actionTreasury(
+        action,
+        funding.proposals,
+        this.config.get<string>('CARDANO_NETWORK'),
+      ),
       origin: funding.origin,
       anchor: {
         url: action.anchor_url,

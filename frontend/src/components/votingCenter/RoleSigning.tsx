@@ -1,9 +1,16 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useNow, useTranslations } from 'next-intl';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
+import {
+  Accordion,
+  AccordionHeader,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from '@ui-sdk/react/accordion';
 import { parseRawSignerJSON } from '@/auth/cardanoSigner';
 import { SignerCommand } from '@/components/signing/SignerCommand';
 import { SignerJSONInput } from '@/components/signing/SignerJSONInput';
@@ -18,6 +25,7 @@ import type {
   SigningProof,
   SigningTransaction,
 } from './roleSigning.types';
+import { StepMarker, type StepMarkerState } from './StepMarker';
 
 const nearExpiryMs = 30 * 60 * 1000;
 // A cardano-cli witness envelope is a few hundred bytes; anything larger is not one.
@@ -195,6 +203,9 @@ function SigningBatchView({
   const [sendFailed, setSendFailed] = useState(false);
   const [error, setError] = useState<{ target: string; message: string }>();
   const inFlight = useRef(false);
+  const [chosen, setChosen] = useState<string>();
+  const list = useRef<HTMLDivElement>(null);
+  const shown = useRef<string>(undefined);
   const transactions = batch.transactions;
   const signPayment = actions.signPayment;
   const stateLabel = (state: SigningTransaction['state']) =>
@@ -225,6 +236,26 @@ function SigningBatchView({
   const allSent =
     states.length > 0 &&
     states.every((state) => state === 'submitted' || state === 'confirmed');
+  const waiting = (index: number) =>
+    states[index] === 'awaiting_signature' ||
+    states[index] === 'awaiting_wallet';
+  // The next transaction that still needs a signature opens on its own.
+  const next = transactions.find((_, index) => waiting(index))?.txHash;
+  const open = chosen ?? next;
+  const markerState = (index: number): StepMarkerState => {
+    if (states[index] === 'rejected' || states[index] === 'expired')
+      return 'problem';
+    if (!waiting(index)) return 'done';
+    return open === transactions[index].txHash ? 'current' : 'upcoming';
+  };
+  useEffect(() => {
+    const previous = shown.current;
+    shown.current = open;
+    if (previous === undefined || previous === open || !open) return;
+    list.current
+      ?.querySelector<HTMLElement>(`[data-transaction-trigger="${open}"]`)
+      ?.focus();
+  }, [open]);
   async function perform(target: string, operation: () => Promise<void>) {
     if (inFlight.current) return;
     inFlight.current = true;
@@ -246,6 +277,62 @@ function SigningBatchView({
     if (busy === 'send') return s('sending');
     if (busy) return s('verifying');
     return s('progress', { signed: ready, total: transactions.length });
+  }
+  function renderSigning(
+    tx: SigningTransaction,
+    state: SigningTransaction['state'],
+  ) {
+    if (expired || sent) return null;
+    if (state === 'awaiting_signature')
+      return (
+        <>
+          <div className="grid min-w-0 gap-1">
+            <span className="type-label">{s('signCommand')}</span>
+            {matchesSignerCommand(tx) ? (
+              <SignerCommand command={tx.commands.sign} />
+            ) : (
+              <p className="text-status-danger">{s('refused')}</p>
+            )}
+          </div>
+          <ProofForm
+            tx={tx}
+            disabled={Boolean(busy)}
+            wallet={actions.signWithWallet}
+            verify={(getProof) =>
+              perform(tx.txHash, async () => {
+                const proof = await getProof();
+                if (transactions.some(isExpired))
+                  throw new Error('role_vote_expired');
+                await actions.verify(batch.id, tx.txHash, proof);
+                setVerified((previous) => new Set([...previous, tx.txHash]));
+                setChosen(undefined);
+              })
+            }
+          />
+        </>
+      );
+    if (state === 'awaiting_wallet')
+      return (
+        <PaymentStep
+          disabled={Boolean(busy)}
+          onConnect={actions.connectPaymentWallet}
+          onSign={
+            signPayment &&
+            (() =>
+              void perform(tx.txHash, async () => {
+                const witness = await signPayment(tx);
+                if (transactions.some(isExpired))
+                  throw new Error('role_vote_expired');
+                await actions.verify(batch.id, tx.txHash, {
+                  method: 'payment-wallet',
+                  witness,
+                });
+                setChosen(undefined);
+              }))
+          }
+        />
+      );
+    return null;
   }
   if (!transactions.length) return <p role="status">{s('empty')}</p>;
   return (
@@ -269,105 +356,90 @@ function SigningBatchView({
           )
         ))}
       <p role="status">{statusText()}</p>
-      {transactions.map((tx, i) => {
-        const state = states[i];
-        return (
-          <section
-            key={tx.txHash}
-            className="border-border-subtle rounded-medium flex w-full min-w-0 flex-col gap-4 border p-4"
-          >
-            <h2 className="type-title-sm">
-              {t('ballot.transaction', {
-                index: i + 1,
-                total: transactions.length,
-              })}
-            </h2>
-            <Command label={s('hash')} value={tx.txHash} />
-            <p>
-              {s('fee', { amount: ada(lovelaceAsAda(tx.feeLovelace), 'list') })}
-            </p>
-            <ul className="flex flex-col gap-1">
-              {tx.votes.map((vote) => {
-                const id = canonicalGovernanceActionId(vote.action);
-                return (
-                  <li key={vote.action} className="wrap-anywhere">
-                    {id ? (
-                      <Link href={`/voting-center/actions/${id}`}>
-                        {vote.title ?? vote.action}
-                      </Link>
-                    ) : (
-                      (vote.title ?? vote.action)
+      <div ref={list} className="w-full min-w-0">
+        <Accordion
+          className="flex w-full min-w-0 flex-col gap-3"
+          value={open ? [open] : []}
+          onValueChange={([value]) => setChosen(value ?? '')}
+        >
+          {transactions.map((tx, i) => {
+            const current = open === tx.txHash;
+            return (
+              <section
+                key={tx.txHash}
+                className="border-border-subtle rounded-medium w-full min-w-0 border"
+              >
+                <AccordionItem value={tx.txHash}>
+                  <AccordionHeader render={<h2 />} className="type-title-sm">
+                    <AccordionTrigger
+                      data-transaction-trigger={tx.txHash}
+                      className="flex min-h-11 w-full items-center gap-3 p-4 text-start focus-visible:outline"
+                    >
+                      <StepMarker state={markerState(i)} number={i + 1} />
+                      <span className="min-w-0 flex-1 wrap-anywhere">
+                        {t('ballot.transaction', {
+                          index: i + 1,
+                          total: transactions.length,
+                        })}
+                      </span>
+                      <span className="type-body-small text-text-secondary text-end font-normal">
+                        {stateLabel(states[i])}
+                      </span>
+                    </AccordionTrigger>
+                  </AccordionHeader>
+                  <AccordionPanel>
+                    {current && (
+                      <div className="flex min-w-0 flex-col gap-4 px-4 pb-4">
+                        <Command label={s('hash')} value={tx.txHash} />
+                        <p>
+                          {s('fee', {
+                            amount: ada(lovelaceAsAda(tx.feeLovelace), 'list'),
+                          })}
+                        </p>
+                        <ul className="flex flex-col gap-1">
+                          {tx.votes.map((vote) => {
+                            const id = canonicalGovernanceActionId(vote.action);
+                            return (
+                              <li key={vote.action} className="wrap-anywhere">
+                                {id ? (
+                                  <Link href={`/voting-center/actions/${id}`}>
+                                    {vote.title ?? vote.action}
+                                  </Link>
+                                ) : (
+                                  (vote.title ?? vote.action)
+                                )}
+                                {' · '}
+                                {t(`choice.${vote.choice}`)}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                        <a
+                          className="text-link self-start underline"
+                          download={tx.file.name}
+                          href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(tx.file.envelope))}`}
+                        >
+                          {s('download')}
+                        </a>
+                        <Command
+                          label={s('hashCommand')}
+                          value={tx.commands.txid}
+                        />
+                        {renderSigning(tx, states[i])}
+                        {error?.target === tx.txHash && (
+                          <Alert kind="danger" title={s('refused')}>
+                            {error.message}
+                          </Alert>
+                        )}
+                      </div>
                     )}
-                    {' · '}
-                    {t(`choice.${vote.choice}`)}
-                  </li>
-                );
-              })}
-            </ul>
-            <a
-              className="text-link self-start underline"
-              download={tx.file.name}
-              href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(tx.file.envelope))}`}
-            >
-              {s('download')}
-            </a>
-            <Command label={s('hashCommand')} value={tx.commands.txid} />
-            {state === 'awaiting_signature' && !expired && !sent ? (
-              <>
-                <div className="grid min-w-0 gap-1">
-                  <span className="type-label">{s('signCommand')}</span>
-                  {matchesSignerCommand(tx) ? (
-                    <SignerCommand command={tx.commands.sign} />
-                  ) : (
-                    <p className="text-status-danger">{s('refused')}</p>
-                  )}
-                </div>
-                <ProofForm
-                  tx={tx}
-                  disabled={Boolean(busy)}
-                  wallet={actions.signWithWallet}
-                  verify={(getProof) =>
-                    perform(tx.txHash, async () => {
-                      const proof = await getProof();
-                      if (transactions.some(isExpired))
-                        throw new Error('role_vote_expired');
-                      await actions.verify(batch.id, tx.txHash, proof);
-                      setVerified(
-                        (previous) => new Set([...previous, tx.txHash]),
-                      );
-                    })
-                  }
-                />
-              </>
-            ) : state === 'awaiting_wallet' && !expired && !sent ? (
-              <PaymentStep
-                disabled={Boolean(busy)}
-                onConnect={actions.connectPaymentWallet}
-                onSign={
-                  signPayment &&
-                  (() =>
-                    void perform(tx.txHash, async () => {
-                      const witness = await signPayment(tx);
-                      if (transactions.some(isExpired))
-                        throw new Error('role_vote_expired');
-                      await actions.verify(batch.id, tx.txHash, {
-                        method: 'payment-wallet',
-                        witness,
-                      });
-                    }))
-                }
-              />
-            ) : (
-              <p>{stateLabel(state)}</p>
-            )}
-            {error?.target === tx.txHash && (
-              <Alert kind="danger" title={s('refused')}>
-                {error.message}
-              </Alert>
-            )}
-          </section>
-        );
-      })}
+                  </AccordionPanel>
+                </AccordionItem>
+              </section>
+            );
+          })}
+        </Accordion>
+      </div>
       {!allSent && !sent && (
         <Button
           disabled={!allReady || sendFailed || Boolean(busy)}

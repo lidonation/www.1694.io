@@ -3363,8 +3363,25 @@
     "didNotVote": "{count, number} did not vote",
     "explicitNo": "Explicit No",
     "participation": {
+      "nonBinding": "Ratification does not apply",
+      "signal": "Info Action votes signal support or opposition.",
+      "approval": "Ratification thresholds",
+      "approvalEpoch": "Approval snapshot · Epoch {epoch, number}",
+      "snapshotLabel": "Voting snapshot",
+      "epoch": "Epoch {epoch, number}",
+      "cutoff": {
+        "epoch_end": "End of epoch {epoch, number}",
+        "indexed_tip": "Epoch {epoch, number} · Indexed tip",
+        "action_closed": "Epoch {epoch, number} · Action closed"
+      },
+      "play": "Play turnout",
+      "pause": "Pause turnout",
+      "chooseEpoch": "Turnout epoch",
+      "noEligible": "No eligible voters at this cutoff",
+      "met": "Threshold met",
+      "short": "Below threshold",
       "snapshot": "Turnout is based on the available voting snapshot. Historical turnout is not available.",
-      "turnout": "Voter turnout",
+      "turnout": "Turnout by voting body",
       "voted": "{voted, number} of {total, number} eligible voters voted",
       "turnoutUnavailable": "Turnout unavailable for this snapshot",
       "ineligible": "Does not vote on this action",
@@ -3399,6 +3416,9 @@
     "toBePaid": "To be paid to",
     "wouldBePaid": "Would have been paid to",
     "script": "script address",
+    "limitShare": "{percent} of the {limit} Net Change Limit",
+    "limitPeriod": "Epochs {from} to {to}",
+    "limitAction": "Read the Net Change Limit action",
     "awaiting": "Nothing is withdrawn until the action is enacted.",
     "notEnacted": "This action was not enacted, so nothing was withdrawn.",
     "zeroReturn": "The chain shows no return to the treasury from this withdrawal.",
@@ -6090,7 +6110,20 @@
       "voteWithoutSurvey": "You can still vote. No survey answer will be included.",
       "surveyOptedOut": "Survey answer not included by your choice.",
       "surveyUnavailable": "No survey admitting this role is ready yet. Your vote can still be submitted.",
-      "closesEpoch": "Closes at the end of epoch {epoch, number}"
+      "closesEpoch": "Closes at the end of epoch {epoch, number}",
+      "steps": {
+        "hint": "Choose an option to continue. Reopen a step to change it.",
+        "continue": "Continue",
+        "wallet": "Payment wallet",
+        "walletBody": "Choose the wallet that pays the fee. It signs only for the fee, in this browser.",
+        "feeWallet": "Paying yourself needs a browser wallet. The voting key signs for the vote, not for the fee.",
+        "otherWallet": "Use another wallet",
+        "noDonation": "No donation",
+        "useAmount": "Use this amount",
+        "donationWallet": "A donation is paid from a connected browser wallet.",
+        "prepare": "Prepare transactions",
+        "expiry": "Next you sign each transaction with your voting key. Prepared transactions expire, so have the key ready."
+      }
     },
     "read": {
       "view": "Read view",

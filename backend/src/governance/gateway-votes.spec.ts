@@ -858,3 +858,35 @@ describe('without a registered gateway', () => {
     ).toEqual(new Map());
   });
 });
+
+it('reads turnout through the dedicated proposal endpoint and rejects a different action', async () => {
+  const a = action(0);
+  const f = setup([a]);
+  const body = {
+    eligibility: 'eligible',
+    status: 'observed',
+    eligible_voters: 22,
+    voted_voters: 17,
+  };
+  const data = {
+    id: a.id,
+    proposed_epoch: 10,
+    closed_epoch: null,
+    points: [
+      {
+        epoch: 10,
+        cutoff: { kind: 'indexed_tip', slot: 1, block_hash: 'a'.repeat(64) },
+        drep: body,
+        spo: body,
+        constitutional_committee: body,
+      },
+    ],
+  };
+  f.read.mockResolvedValueOnce(envelope(data));
+  expect(await f.service.turnout(a)).toEqual(data);
+  expect(f.routes()).toEqual([`proposals/${TX}/0/turnout`]);
+  f.read.mockResolvedValueOnce(envelope(data));
+  await expect(f.service.turnout(action(1))).rejects.toThrow(
+    'Turnout action mismatch',
+  );
+});

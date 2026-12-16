@@ -55,6 +55,14 @@ describe('shared footer contribution cards', () => {
         cy.viewport(width, 900);
         visit(theme);
         checkLayout(width < 1024 ? 1 : 3);
+        cy.get(`${fixture} article:first-child dt`)
+          .should('have.length', 3)
+          .then(([, first, second]) => {
+            const left = first.getBoundingClientRect();
+            const right = second.getBoundingClientRect();
+            expect(right.top).to.be.closeTo(left.top, 1);
+            expect(right.left).to.be.greaterThan(left.left);
+          });
         cy.get('footer')
           .should('have.length', 1)
           .and('have.attr', 'data-theme', 'dark');

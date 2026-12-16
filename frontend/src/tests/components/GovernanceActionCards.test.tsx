@@ -95,6 +95,64 @@ for (const status of ['voting', 'ratified', 'expired', 'dropped'] as const)
     ).toBeVisible();
     expect(screen.queryByText('Returned to treasury')).toBeNull();
   });
+const limit = {
+  amountLovelace: '500000000000000',
+  firstEpoch: 613,
+  lastEpoch: 713,
+  url: 'https://gov.tools/governance_actions/a75645e0871f3dbb6207df867d9bd6a1a3a5befa40d68df6da651db4d6607fbf#0',
+  sharePercent: 24,
+};
+test('an enacted award states its share of the Net Change Limit in words beside the ring', () => {
+  const r = treasury();
+  r.awarded = { availability: 'measured', amountLovelace: '120000000000000' };
+  r.netChangeLimit = limit;
+  const { container } = renderUi(
+    <ActionTreasury treasury={r} status="enacted" groupName="Intersect" />,
+  );
+  expect(
+    screen.getByText(/^24% of the ₳\s500M Net Change Limit$/),
+  ).toBeVisible();
+  expect(screen.getByText('Epochs 613 to 713')).toBeVisible();
+  expect(
+    screen.getByRole('link', { name: /Read the Net Change Limit action/ }),
+  ).toHaveAttribute('href', limit.url);
+  const arc = container.querySelector('circle[stroke-dasharray]');
+  expect(arc).toHaveAttribute('stroke-dasharray', '24 100');
+  expect(arc?.closest('svg')).toHaveAttribute('aria-hidden', 'true');
+});
+test('a share over the limit is stated in full while the ring stays closed', () => {
+  const r = treasury();
+  r.netChangeLimit = { ...limit, sharePercent: 120 };
+  const { container } = renderUi(
+    <ActionTreasury treasury={r} status="enacted" groupName="Intersect" />,
+  );
+  expect(screen.getByText(/^120% of the/)).toBeVisible();
+  expect(container.querySelector('circle[stroke-dasharray]')).toHaveAttribute(
+    'stroke-dasharray',
+    '100 100',
+  );
+});
+test('a share that rounds to zero is stated as under 0.1%, never as 0%', () => {
+  const r = treasury();
+  r.netChangeLimit = { ...limit, sharePercent: 0 };
+  renderUi(
+    <ActionTreasury treasury={r} status="enacted" groupName="Intersect" />,
+  );
+  expect(screen.getByText(/^<0\.1% of the/)).toBeVisible();
+  expect(screen.queryByText(/^0% of the/)).toBeNull();
+});
+test('no ring is drawn without a limit, or before enactment', () => {
+  const { container, unmount } = renderUi(
+    <ActionTreasury treasury={treasury()} status="enacted" groupName="DAO" />,
+  );
+  expect(container.querySelector('circle[stroke-dasharray]')).toBeNull();
+  expect(screen.queryByText(/Net Change Limit/)).toBeNull();
+  unmount();
+  const r = treasury();
+  r.netChangeLimit = limit;
+  renderUi(<ActionTreasury treasury={r} status="voting" groupName="DAO" />);
+  expect(screen.queryByText(/Net Change Limit/)).toBeNull();
+});
 test('unpublished figures never become zero and a group-level return is not an action amount', () => {
   const r = treasury();
   r.distributed = missing;

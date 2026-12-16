@@ -1,3 +1,4 @@
+import type { ActionTurnout } from 'src/governance/action-turnout';
 import type { EntityAttribution } from '../entity-registry/entity-attribution.contract';
 import type { ProposalDetailInput } from 'src/actions-proposals/proposal-detail.contract';
 import type {
@@ -89,6 +90,15 @@ export interface ActionTreasury {
   distribution:
     | (ReturnType<typeof contractProgress> & { noMatchedContract: Figure })
     | null;
+  /** Null off Mainnet, before enactment, or outside a curated limit period. */
+  netChangeLimit: {
+    amountLovelace: string;
+    firstEpoch: number;
+    lastEpoch: number;
+    url: string;
+    /** This action's withdrawal as a share of the limit, to one decimal place. */
+    sharePercent: number;
+  } | null;
 }
 
 export interface GovernanceActionRecord extends GovernanceActionFreshness {
@@ -111,6 +121,7 @@ export interface GovernanceActionRecord extends GovernanceActionFreshness {
     votingDeadline: (EpochPoint & { epochsLeft: number | null }) | null;
     expectedEnactment: EpochPoint | null;
   };
+  turnout?: ActionTurnout;
   votes: GovernanceTally & {
     cast: Array<{
       body: VotingBody;

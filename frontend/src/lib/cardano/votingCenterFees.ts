@@ -40,6 +40,16 @@ export function donationLovelace(ada: string): string {
   return `${Number(match[1])}${(match[2] ?? '').padEnd(6, '0')}`;
 }
 
+/** Whether `donationLovelace` accepts this ada amount. */
+export function isValidDonation(ada: string): boolean {
+  try {
+    donationLovelace(ada);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function errorCode(error: unknown): unknown {
   if (!error || typeof error !== 'object') return;
   return (error as { response?: { data?: { code?: unknown } } }).response?.data

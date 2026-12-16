@@ -6,6 +6,7 @@ import {
 } from 'src/actions-proposals/proposal-list.contract';
 import { contractProgress } from 'src/actions-proposals/proposal-record.service';
 import type { FundingGroup } from 'src/funding-groups/funding-groups.schema';
+import { MAINNET_NET_CHANGE_LIMIT } from 'src/analytics/net-change-limit';
 import type {
   ActionOrigin,
   ActionTreasury,
@@ -167,9 +168,39 @@ function cycleIdentity(link: CycleLink) {
   };
 }
 
+/** This action's share of the curated Net Change Limit whose period contains its enactment. */
+export function netChangeLimitShare(
+  action: Pick<IndexedAction, 'enacted_epoch' | 'withdrawal_total_lovelace'>,
+  network: string | undefined,
+): ActionTreasury['netChangeLimit'] {
+  const limit = MAINNET_NET_CHANGE_LIMIT;
+  const total = action.withdrawal_total_lovelace;
+  const epoch = action.enacted_epoch;
+  if (
+    network !== 'mainnet' ||
+    total === null ||
+    !/^\d+$/.test(total) ||
+    epoch === null ||
+    epoch < limit.firstEpoch ||
+    epoch > limit.lastEpoch
+  )
+    return null;
+  const limitLovelace = BigInt(limit.amount);
+  // Tenths of a percent, rounded half up, without losing lovelace precision.
+  const tenths = (BigInt(total) * 1000n + limitLovelace / 2n) / limitLovelace;
+  return {
+    amountLovelace: limit.amount,
+    firstEpoch: limit.firstEpoch,
+    lastEpoch: limit.lastEpoch,
+    url: limit.url,
+    sharePercent: Number(tenths) / 10,
+  };
+}
+
 export function actionTreasury(
   action: IndexedAction,
   proposals: ProposalListRow[],
+  network?: string,
 ): ActionTreasury | null {
   if (action.type !== 'treasury-withdrawal') return null;
   const paidTo = {
@@ -186,6 +217,7 @@ export function actionTreasury(
       distributed: null,
       returned: null,
       distribution: null,
+      netChangeLimit: null,
     };
   const total = action.withdrawal_total_lovelace;
   // Proposal-level financial figures must be attributable to this action without double counting.
@@ -232,5 +264,6 @@ export function actionTreasury(
             ),
           }
         : null,
+    netChangeLimit: netChangeLimitShare(action, network),
   };
 }

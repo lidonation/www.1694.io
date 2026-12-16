@@ -2845,6 +2845,9 @@
     "toBePaid": "Zu zahlen an",
     "wouldBePaid": "Wäre gezahlt worden an",
     "script": "Skriptadresse",
+    "limitShare": "{percent} der Nettoänderungsgrenze von {limit}",
+    "limitPeriod": "Epochen {from} bis {to}",
+    "limitAction": "Aktion zur Nettoänderungsgrenze lesen",
     "awaiting": "Es wird nichts ausgezahlt, bevor die Aktion in Kraft gesetzt ist.",
     "notEnacted": "Diese Aktion wurde nicht in Kraft gesetzt, daher wurde nichts ausgezahlt.",
     "zeroReturn": "Die Chain zeigt keine Rückzahlung aus dieser Auszahlung an die Treasury.",
@@ -6090,7 +6093,20 @@
       "voteWithoutSurvey": "Du kannst trotzdem abstimmen. Es wird keine Umfrageantwort beigefügt.",
       "surveyOptedOut": "Auf deinen Wunsch wird keine Umfrageantwort beigefügt.",
       "surveyUnavailable": "Es ist noch keine Umfrage für diese Rolle verfügbar. Deine Stimme kann trotzdem abgegeben werden.",
-      "closesEpoch": "Endet am Ende von Epoche {epoch, number}"
+      "closesEpoch": "Endet am Ende von Epoche {epoch, number}",
+      "steps": {
+        "hint": "Wähle eine Option, um fortzufahren. Öffne einen Schritt erneut, um ihn zu ändern.",
+        "continue": "Weiter",
+        "wallet": "Zahlungs-Wallet",
+        "walletBody": "Wähle die Wallet, die die Gebühr zahlt. Sie signiert in diesem Browser nur die Gebühr.",
+        "feeWallet": "Wenn du selbst zahlst, brauchst du ein Browser-Wallet. Der Stimmschlüssel signiert die Stimme, nicht die Gebühr.",
+        "otherWallet": "Andere Wallet verwenden",
+        "noDonation": "Keine Spende",
+        "useAmount": "Diesen Betrag verwenden",
+        "donationWallet": "Eine Spende wird aus einer verbundenen Browser-Wallet bezahlt.",
+        "prepare": "Transaktionen vorbereiten",
+        "expiry": "Als Nächstes signierst du jede Transaktion mit deinem Abstimmungsschlüssel. Vorbereitete Transaktionen laufen ab, halte den Schlüssel also bereit."
+      }
     },
     "actionSentiment": {
       "noMatch": "Zu dieser Aktion gibt es keine passende Umfrage.",
