@@ -1,6 +1,10 @@
 # 26 — Surveys: every CIP-179 survey, from reading to creating
 
-Design for [#562](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/562): a survey module on [CIP-179](https://cips.cardano.org/cip/CIP-0179) so anyone eligible can read, answer, create, cancel and link any on-chain survey, not only the Yes/No/Abstain signal the Voting Center uses. Written 13 December 2026 against `dev` at `89738a5` and the CIP text at commit [`8e0fe4f3`](https://github.com/cardano-foundation/CIPs/tree/8e0fe4f3f4/CIP-0179) (8 December 2026, schema version 5, status Proposed). No code changed.
+| Ticket | Status | Code baseline | Design source |
+| --- | --- | --- | --- |
+| [#562](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/562) | Section 6.1 sort order implemented in [!1254](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/1254) | `b6c0d136a` for list ordering; `89738a5` for the original design | [Penpot: 42 Surveys](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=803f9c8d-fdc0-81e3-8009-1768c6825fe5&page-id=7e98148d-9e0c-5b2e-817a-7b5a809b4b28) |
+
+Original design: a survey module on [CIP-179](https://cips.cardano.org/cip/CIP-0179) so anyone eligible can read, answer, create, cancel and link any on-chain survey, not only the Yes/No/Abstain signal the Voting Center uses. Written 13 December 2026 against `dev` at `89738a5` and the CIP text at commit [`8e0fe4f3`](https://github.com/cardano-foundation/CIPs/tree/8e0fe4f3f4/CIP-0179) (8 December 2026, schema version 5, status Proposed). No code changed.
 
 It builds on [spec 19](19-voting-center.md) (CIP-179 in the Voting Center: sections 3, 4, 7, 8 and 9), [spec 21](21-voting-center-delegator.md) (the answer card, review, fees, donation and every signing outcome), [spec 25](25-ballot-registration-and-voter-roles.md) (pools and committee members: sign-in and the three ways to sign), [spec 09](09-budget-proposals.md) section 12 (the budget poll response card) and the gateway reader of [`gateway-action-surveys.md`](../gateway-action-surveys.md).
 
@@ -86,9 +90,11 @@ Everything a reader sees about a survey comes from one read model: a survey, its
 
 ### 6.1 The list
 
+**16 December 2026, Darlington Kofa ([!1254](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/1254)).** The page requests newest publications first so readers can find a survey just published. This replaces closing soonest as the page default, not the API default.
+
 Title **Surveys**, one sentence: "Surveys and polls recorded on Cardano under CIP-179, from any tool. Anyone can read them; who may answer is set by each survey." Then **Create a survey**.
 
-- **Filters:** status (**Open**, **Closed**, **Sealed, waiting to open**, **Cancelled**, **Not valid**), who may answer (the five roles), **Linked to an action**, source (**Any tool**, **1694.io Voting Center**, **GovTool budget polls**), **Created by me** when signed in. Search by title. Order: closing soonest (default), newest, most answers.
+- **Filters:** status (**Open**, **Closed**, **Sealed, waiting to open**, **Cancelled**, **Not valid**), who may answer (the five roles), **Linked to an action**, source (**Any tool**, **1694.io Voting Center**, **GovTool budget polls**), **Created by me** when signed in. Search by title. Order: newest published (default), closing soonest, most answers.
 - **Each row:** title (or "Untitled survey" in italics when an external document has not loaded), source badge, roles as words ("DReps, stake pools"), question count and types ("3 questions: ranking, points, rating"), status and close ("Open · closes at the end of epoch 616, in 22 days"), answers counted so far, sealed or public, linked actions count.
 - **States:** loading rows; empty ("No survey matches these filters" with **Clear filters**); gateway unavailable ("Surveys cannot be read right now. Nothing is wrong with the surveys themselves; the chain reader did not answer." **Try again**), never shown as "no surveys".
 
