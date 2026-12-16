@@ -1,3 +1,4 @@
+import { actionTurnout } from './actionTurnout.contract';
 import { z } from 'zod';
 import { actionCards } from './governanceActionCards.contract';
 import { actionStatuses } from '@/lib/governanceActionParams';
@@ -33,6 +34,7 @@ export const governanceActionDetailRecord = governanceActionFrameRecord.extend({
       .nullable(),
     expectedEnactment: point.nullable(),
   }),
+  turnout: actionTurnout.optional(),
   votes: governanceTally.extend({
     cast: z.array(
       z.object({

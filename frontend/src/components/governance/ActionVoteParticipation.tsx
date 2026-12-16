@@ -1,32 +1,274 @@
+import { useEffect, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import {
+  Slider,
+  SliderControl,
+  SliderTrack,
+  SliderThumb,
+  SliderIndicator,
+} from '@ui-sdk/react/slider';
+import { Button } from '@/components/ui/Button';
+import { useAdaFormatter } from '@/components/formatting/Values';
+import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
-import type { VotingBody } from '../../../types/governance-tally';
+import type { ActionTurnout } from '@/services/requests/actionTurnout.contract';
+import type { BodyTally } from '../../../types/governance-tally';
 
 const bodies = ['drep', 'spo', 'committee'] as const;
+type Body = (typeof bodies)[number];
+type Ballot = GovernanceActionDetailRecord['votes']['cast'][number];
+type Point = ActionTurnout['points'][number];
+const bodyAt = (point: Point, body: Body) =>
+  point[body === 'committee' ? 'constitutional_committee' : body];
 
-function turnout(
-  body: VotingBody,
-  row: GovernanceActionDetailRecord['votes']['cast'][number] | undefined,
-) {
-  if (!row || row.didNotVote === null) return null;
+function observed(point: Point, body: Body) {
+  const row = bodyAt(point, body);
+  return row.status === 'observed' &&
+    row.eligible_voters &&
+    row.voted_voters !== null
+    ? {
+        voted: row.voted_voters,
+        total: row.eligible_voters,
+        share: row.voted_voters / row.eligible_voters,
+      }
+    : null;
+}
+
+function snapshot(body: Body, row?: Ballot) {
+  if (!row || row.didNotVote == null) return null;
   const voted = row.yes + row.no + row.abstain;
-  // The stake-weighted bodies' cast counts include voters outside the active
-  // snapshot. Only an observed zero can be combined with the non-voter count.
+  // Non-voters and cast voters use different populations outside the committee.
   if (body !== 'committee' && voted !== 0) return null;
   const total = voted + row.didNotVote;
   return total > 0 ? { voted, total, share: voted / total } : null;
 }
 
-/** Why a body has no figures: eligibility unknown, DRep bootstrap, or not a voter. */
-function ineligibleMessage(
-  body: VotingBody,
-  uncertainPool: boolean,
-  bootstrapDrep: boolean,
-) {
-  if (body === 'spo' && uncertainPool)
-    return 'participation.eligibilityUnknown';
-  if (body === 'drep' && bootstrapDrep) return 'participation.bootstrap';
-  return 'participation.ineligible';
+function TurnoutPlot({
+  values,
+  selected,
+  epoch,
+}: {
+  values: (number | null)[];
+  selected: number;
+  epoch: number | null;
+}) {
+  const t = useTranslations('governanceActionDetail.participation');
+  const { number } = useFormatter();
+  const x = (i: number) =>
+    values.length === 1 ? 177 : 54 + (246 * i) / (values.length - 1);
+  const y = (value: number) => 112 - 96 * value;
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 310 141"
+      className="w-full"
+      data-turnout-plot=""
+    >
+      {[1, 0.5, 0].map((share) => (
+        <g key={share}>
+          <path className="stroke-border-subtle" d={`M54 ${y(share)}H300`} />
+          <text
+            className="fill-text-secondary"
+            x="46"
+            y={y(share) + 4}
+            textAnchor="end"
+            fontSize="11"
+          >
+            {number(share, { style: 'percent' })}
+          </text>
+        </g>
+      ))}
+      {values.length > 1 && (
+        <path
+          className="stroke-border-control"
+          strokeDasharray="3 4"
+          d={`M${x(selected)} 16V112`}
+        />
+      )}
+      {values.map((value, i) => {
+        if (value === null) return null;
+        const previous = values[i - 1];
+        return (
+          <g key={i}>
+            {previous != null && (
+              <path
+                className="stroke-action-primary"
+                strokeWidth="2.5"
+                fill="none"
+                d={`M${x(i - 1)} ${y(previous)}L${x(i)} ${y(value)}`}
+              />
+            )}
+            <circle
+              className="fill-action-primary stroke-surface-raised"
+              strokeWidth="1.5"
+              cx={x(i)}
+              cy={y(value)}
+              r={i === selected ? 5 : 3.5}
+            />
+          </g>
+        );
+      })}
+      <text
+        className="fill-text-secondary"
+        x="177"
+        y="135"
+        textAnchor="middle"
+        fontSize="11"
+      >
+        {epoch === null ? t('snapshotLabel') : t('epoch', { epoch })}
+      </text>
+    </svg>
+  );
+}
+
+function Ballots({ row, open }: { row: Ballot; open: boolean }) {
+  const t = useTranslations('governanceActionDetail');
+  const choice = useTranslations('votesTab');
+  const vote = useTranslations('governanceReference.vote');
+  const { number } = useFormatter();
+  const ada = useAdaFormatter();
+  const items = [
+    [choice('yes'), row.yes, row.yesStakeLovelace, 'bg-status-success'],
+    [t('explicitNo'), row.no, row.noStakeLovelace, 'bg-status-danger'],
+    [
+      choice('abstain'),
+      row.abstain,
+      row.abstainStakeLovelace,
+      'bg-text-secondary',
+    ],
+    [
+      vote(open ? 'notVotedYet' : 'notVoted'),
+      row.didNotVote,
+      row.didNotVoteStakeLovelace,
+      'bg-border-control',
+    ],
+  ] as const;
+  const available = items.map(([, count, stake]) =>
+    row.body === 'committee'
+      ? count === null
+        ? null
+        : BigInt(count)
+      : stake == null
+        ? null
+        : BigInt(stake),
+  );
+  const total = available.every((amount) => amount !== null)
+    ? available.reduce<bigint>(
+        (sum, value) => sum + (value ?? BigInt(0)),
+        BigInt(0),
+      )
+    : BigInt(0);
+  return (
+    <dl
+      className="type-caption grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 gap-y-1"
+      data-vote-ballots=""
+    >
+      {items.map(([label, count, stake, tone], index) => {
+        const amount = lovelaceAdaValue(stake);
+        const weight = available[index];
+        return (
+          <div key={label} className="contents">
+            <dt className="text-text-secondary flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className={`size-2 shrink-0 rounded-full ${tone}`}
+              />
+              {label}
+            </dt>
+            <dd className="m-0 text-end wrap-anywhere">
+              {row.body === 'committee'
+                ? count === null
+                  ? '—'
+                  : number(count)
+                : amount === null
+                  ? count === null
+                    ? '—'
+                    : number(count)
+                  : ada(amount, 'list')}
+              {total > BigInt(0) && weight !== null && (
+                <>
+                  {' '}
+                  ·{' '}
+                  <b>
+                    {number(
+                      Number((weight * BigInt(1_000_000)) / total) / 1_000_000,
+                      {
+                        style: 'percent',
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      },
+                    )}
+                  </b>
+                </>
+              )}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
+function YesSupport({ tally }: { tally?: BodyTally }) {
+  const t = useTranslations('governanceActionDetail.participation');
+  const { number } = useFormatter();
+  const percent = (n: number) =>
+    number(n / 100, {
+      style: 'percent',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  const yes = tally?.yesPercentage ?? null;
+  const no = tally?.noPercentage ?? null;
+  const threshold = tally?.threshold ?? null;
+  const observed = yes !== null && no !== null && yes + no > 0;
+  const explicit = Math.min(no ?? 0, tally?.explicitNoPercentage ?? no ?? 0);
+  return (
+    <div className="gap-space-2 flex flex-col">
+      <p className="type-caption-strong">
+        {observed
+          ? t('yesShare', { value: percent(yes) })
+          : t('supportUnavailable')}
+      </p>
+      {observed && (
+        <div
+          aria-hidden="true"
+          className="bg-surface-sunken relative flex h-3 rounded-full"
+          data-vote-support=""
+        >
+          <span
+            className="bg-status-success rounded-s-full"
+            style={{ width: `${yes}%` }}
+          />
+          <span
+            className="bg-status-danger"
+            style={{ width: `${explicit}%` }}
+          />
+          <span
+            className="bg-status-danger/30 rounded-e-full"
+            style={{ width: `${no - explicit}%` }}
+          />
+          {threshold !== null && (
+            <span
+              data-vote-threshold=""
+              className="border-text-primary absolute -top-1 -bottom-1 border-s-2"
+              style={{
+                insetInlineStart: `clamp(0px, calc(${threshold}% - 1px), calc(100% - 2px))`,
+              }}
+            />
+          )}
+        </div>
+      )}
+      <p className="type-caption text-text-secondary">
+        {threshold === null
+          ? t('thresholdUnavailable')
+          : t('required', { value: percent(threshold) })}
+        {observed && threshold !== null && (
+          <> · {t(yes >= threshold ? 'met' : 'short')}</>
+        )}
+      </p>
+    </div>
+  );
 }
 
 export function ActionVoteParticipation({
@@ -35,168 +277,220 @@ export function ActionVoteParticipation({
   record: GovernanceActionDetailRecord;
 }) {
   const t = useTranslations('governanceActionDetail');
-  const format = useFormatter();
-  // Same precision as GovernanceTallyRows, which renders these figures below.
-  const percent = (fraction: number) =>
-    format.number(fraction, {
-      style: 'percent',
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1,
-    });
-  const thresholdPercent = (fraction: number) =>
-    format.number(fraction, { style: 'percent', maximumFractionDigits: 2 });
+  const voterText = useTranslations('governanceActionVoters');
+  const { number } = useFormatter();
   const { votes } = record;
-  // An empty roster from an unavailable read is not proof of ineligibility.
-  if (votes.votingBodies.length === 0) return null;
+  const points = record.turnout?.points ?? [];
+  const [picked, setPicked] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const last = points.length - 1;
+  const selected = Math.min(picked ?? last, last);
+  const point = points[selected];
+  useEffect(() => {
+    if (!playing || selected >= last) return;
+    const timer = window.setTimeout(() => {
+      setPicked(selected + 1);
+      if (selected + 1 === last) setPlaying(false);
+    }, 850);
+    return () => window.clearTimeout(timer);
+  }, [playing, selected, last]);
+
   const info = record.type === 'info';
-  const model = bodies.map((body) => {
-    const eligible =
-      votes.votingBodies.includes(body) &&
-      !(body === 'drep' && votes.bootstrapPhase === true);
-    const tally = votes.tallies.find((row) => row.body === body);
-    const threshold = eligible && !info ? (tally?.threshold ?? null) : null;
-    const yes = tally?.yesPercentage ?? null;
-    const no = tally?.noPercentage ?? null;
-    const hasRatio = yes !== null && no !== null && yes + no > 0;
-    return {
-      body,
-      eligible,
-      threshold,
-      yes: hasRatio ? yes : null,
-      turnout: eligible
-        ? turnout(
-            body,
-            votes.cast.find((row) => row.body === body),
-          )
-        : null,
-    };
-  });
-  const applicable = model.filter((row) => row.eligible);
-  const met = applicable.filter(
-    ({ threshold, yes }) =>
-      threshold !== null && yes !== null && yes >= threshold,
-  ).length;
-  const known = applicable.filter(
-    ({ threshold, yes }) => threshold !== null && yes !== null,
-  ).length;
+  const snapshotEpoch = votes.evaluationEpoch;
+  const eligible = (body: Body) =>
+    votes.votingBodies.includes(body) &&
+    !(body === 'drep' && votes.bootstrapPhase === true);
   const uncertainPool =
     record.type === 'parameter-change' &&
-    votes.securityRelevant === null &&
-    !votes.votingBodies.includes('spo');
-  const bootstrapDrep =
-    votes.bootstrapPhase === true && votes.votingBodies.includes('drep');
-
+    votes.securityRelevant == null &&
+    !eligible('spo');
+  const applicable = votes.tallies.filter(({ body }) => eligible(body));
+  const known = applicable.filter(
+    (row) =>
+      row.threshold !== null &&
+      row.yesPercentage !== null &&
+      row.noPercentage !== null &&
+      row.yesPercentage + row.noPercentage > 0,
+  );
+  const allKnown =
+    !uncertainPool &&
+    known.length > 0 &&
+    known.length === bodies.filter(eligible).length;
   return (
     <div
       className="gap-space-4 flex min-w-0 flex-col"
       data-vote-participation=""
     >
-      {!info &&
-        !uncertainPool &&
-        applicable.length > 0 &&
-        known === applicable.length && (
-          <p className="type-caption-strong">
-            {t('participation.thresholdsMet', {
-              met,
-              total: applicable.length,
-            })}
-          </p>
-        )}
-      <p className="type-caption text-text-secondary">
-        {t('participation.snapshot')}
-      </p>
-      <div className="gap-space-4 grid min-w-0 lg:grid-cols-3">
-        {model.map(({ body, eligible, threshold, yes, turnout }) => (
-          <div
-            key={body}
-            data-voting-body={body}
-            className="gap-space-2 p-space-4 border-border-subtle rounded-medium flex min-w-0 flex-col border"
+      <div className="bg-surface-sunken rounded-medium p-space-4 gap-space-1 flex flex-col">
+        <p className="type-body-strong">
+          {info
+            ? t('participation.nonBinding')
+            : allKnown
+              ? t('participation.thresholdsMet', {
+                  met: known.filter(
+                    (row) => row.yesPercentage! >= row.threshold!,
+                  ).length,
+                  total: known.length,
+                })
+              : t('participation.approval')}
+        </p>
+        <p className="type-caption text-text-secondary">
+          {info
+            ? t('participation.signal')
+            : snapshotEpoch == null
+              ? t('participation.snapshotLabel')
+              : t('participation.approvalEpoch', { epoch: snapshotEpoch })}
+        </p>
+      </div>
+      <div className="gap-space-2 flex flex-wrap items-baseline justify-between">
+        <h3 className="type-title-sm">{t('participation.turnout')}</h3>
+        <p className="type-caption text-text-secondary">
+          {point
+            ? t(`participation.cutoff.${point.cutoff.kind}`, {
+                epoch: point.epoch,
+              })
+            : t('participation.snapshotLabel')}
+        </p>
+      </div>
+      {last > 0 && (
+        <div className="gap-space-3 flex items-center">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              if (!playing && selected === last) setPicked(0);
+              setPlaying(!playing);
+            }}
           >
-            <h3 className="type-body-strong">{t(`body.${body}`)}</h3>
-            {!eligible ? (
-              <p
-                data-voting-ineligible={
-                  body === 'spo' && uncertainPool ? undefined : ''
-                }
-                className="type-caption text-text-secondary"
+            {t(playing ? 'participation.pause' : 'participation.play')}
+          </Button>
+          <Slider
+            className="min-w-0 flex-1"
+            min={points[0].epoch}
+            max={points[last].epoch}
+            value={point.epoch}
+            onValueChange={(epoch) => {
+              setPlaying(false);
+              setPicked(epoch - points[0].epoch);
+            }}
+          >
+            <SliderControl className="flex h-8 items-center px-2">
+              <SliderTrack className="bg-border-control relative h-1.5 w-full rounded-full">
+                <SliderIndicator className="bg-action-primary absolute h-full rounded-full" />
+                <SliderThumb
+                  aria-label={t('participation.chooseEpoch')}
+                  className="bg-action-primary size-4 rounded-full has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
+                />
+              </SliderTrack>
+            </SliderControl>
+          </Slider>
+        </div>
+      )}
+      {!point && !votes.votingBodies.length && (
+        <p className="type-caption text-text-secondary">
+          {voterText('unavailable')}
+        </p>
+      )}
+      {(point || votes.votingBodies.length > 0) && (
+        <div className="divide-border-subtle border-border-subtle grid min-w-0 divide-y border-y lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+          {bodies.map((body) => {
+            const ballot = votes.cast.find((row) => row.body === body);
+            const entry = point && bodyAt(point, body);
+            const canVote = entry
+              ? entry.eligibility === 'eligible'
+              : eligible(body);
+            const turnout = point
+              ? observed(point, body)
+              : snapshot(body, ballot);
+            const values = point
+              ? points.map((epoch) => observed(epoch, body)?.share ?? null)
+              : [turnout?.share ?? null];
+            return (
+              <section
+                key={body}
+                data-voting-body={body}
+                className="gap-space-2 p-space-4 flex min-w-0 flex-col"
               >
-                {t(ineligibleMessage(body, uncertainPool, bootstrapDrep))}
-              </p>
-            ) : (
-              <>
-                <p className="type-caption text-text-secondary">
-                  {t('participation.turnout')}
-                </p>
-                {turnout ? (
-                  <>
-                    <p className="type-title-md" data-turnout-value="">
-                      {percent(turnout.share)}
-                    </p>
-                    <p className="type-caption text-text-secondary">
-                      {t('participation.voted', {
-                        voted: turnout.voted,
-                        total: turnout.total,
-                      })}
-                    </p>
-                    <div
-                      aria-hidden="true"
-                      className="bg-surface-sunken flex h-2 rounded-full"
-                    >
-                      <span
-                        className="bg-action-primary rounded-full"
-                        style={{ width: `${100 * turnout.share}%` }}
-                      />
-                    </div>
-                  </>
-                ) : (
-                  <p className="type-caption text-text-secondary">
-                    {t('participation.turnoutUnavailable')}
+                <h4 className="type-body-strong">{t(`body.${body}`)}</h4>
+                {!canVote ? (
+                  <p
+                    className="type-caption text-text-secondary"
+                    data-voting-ineligible={
+                      entry?.eligibility === 'unknown' ||
+                      (!entry && body === 'spo' && uncertainPool)
+                        ? undefined
+                        : ''
+                    }
+                  >
+                    {t(
+                      entry?.eligibility === 'unknown' ||
+                        (!entry && body === 'spo' && uncertainPool)
+                        ? 'participation.eligibilityUnknown'
+                        : !entry &&
+                            body === 'drep' &&
+                            votes.bootstrapPhase === true &&
+                            votes.votingBodies.includes(body)
+                          ? 'participation.bootstrap'
+                          : 'participation.ineligible',
+                    )}
                   </p>
-                )}
-                {!info && (
-                  <div className="gap-space-2 pt-space-3 border-border-subtle flex flex-col border-t">
-                    <p className="type-caption-strong">
-                      {yes === null
-                        ? t('participation.supportUnavailable')
-                        : t('participation.yesShare', {
-                            value: percent(yes / 100),
+                ) : (
+                  <>
+                    {turnout ? (
+                      <div className="gap-space-2 flex flex-wrap items-baseline">
+                        <p className="type-title-md" data-turnout-value="">
+                          {number(turnout.share, {
+                            style: 'percent',
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
                           })}
-                    </p>
-                    {yes !== null && (
-                      <div
-                        aria-hidden="true"
-                        className="bg-surface-sunken relative flex h-3 rounded-full"
-                        data-vote-support=""
-                      >
-                        <span
-                          className="bg-status-success rounded-full"
-                          style={{ width: `${yes}%` }}
-                        />
-                        {threshold !== null && (
-                          <span
-                            data-vote-threshold=""
-                            className="border-text-primary absolute -top-1 -bottom-1 border-s-2"
-                            style={{
-                              insetInlineStart: `clamp(0px, calc(${threshold}% - 1px), calc(100% - 2px))`,
-                            }}
+                        </p>
+                        <p className="type-caption text-text-secondary">
+                          {t('participation.voted', {
+                            voted: turnout.voted,
+                            total: turnout.total,
+                          })}
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="type-caption text-text-secondary">
+                        {t(
+                          entry?.status === 'no_eligible_voters'
+                            ? 'participation.noEligible'
+                            : 'participation.turnoutUnavailable',
+                        )}
+                      </p>
+                    )}
+                    {values.some((value) => value !== null) && (
+                      <TurnoutPlot
+                        values={values}
+                        selected={Math.max(selected, 0)}
+                        epoch={point?.epoch ?? snapshotEpoch ?? null}
+                      />
+                    )}
+                    {eligible(body) && (!info || ballot) && (
+                      <div className="border-border-subtle gap-space-3 pt-space-3 flex flex-col border-t">
+                        {!info && (
+                          <YesSupport
+                            tally={votes.tallies.find(
+                              (row) => row.body === body,
+                            )}
+                          />
+                        )}
+                        {ballot && (
+                          <Ballots
+                            row={ballot}
+                            open={record.status === 'voting'}
                           />
                         )}
                       </div>
                     )}
-                    <p className="type-caption text-text-secondary">
-                      {threshold === null
-                        ? t('participation.thresholdUnavailable')
-                        : t('participation.required', {
-                            value: thresholdPercent(threshold / 100),
-                          })}
-                    </p>
-                  </div>
+                  </>
                 )}
-              </>
-            )}
-          </div>
-        ))}
-      </div>
+              </section>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
