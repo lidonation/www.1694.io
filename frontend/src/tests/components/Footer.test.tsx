@@ -153,6 +153,143 @@ test('offers retry for an undated stale metric without hiding confirmed zero', (
   ).toBeEnabled();
 });
 
+test.each(['available', 'stale'] as const)(
+  'shows one check time for the %s feedback snapshot',
+  (state) => {
+    const observedAt = '2026-12-16T15:23:00.000Z';
+    const metric = { state, value: '0', observedAt };
+    view('en', {
+      feedback: {
+        ...contributionCards.feedback,
+        headline: { label: 'Submissions', ...metric },
+        groups: [
+          {
+            label: 'By status',
+            metrics: ['Open', 'Closed'].map((label) => ({ label, ...metric })),
+          },
+          {
+            label: 'By type',
+            metrics: ['Bug reports', 'Feature requests'].map((label) => ({
+              label,
+              ...metric,
+            })),
+          },
+        ],
+        onRefresh: vi.fn(),
+      },
+    });
+    const timestamp = screen.getByText(/Last checked Dec 16, 2026/);
+    expect(timestamp).toHaveAttribute('datetime', observedAt);
+    expect(timestamp.textContent?.startsWith('Out of date')).toBe(
+      state === 'stale',
+    );
+    expect(screen.getAllByText('0')).toHaveLength(5);
+    expect(timestamp.parentElement?.parentElement).toContainElement(
+      screen.getByRole('button', { name: 'Refresh: Community feedback' }),
+    );
+  },
+);
+
+test.each(['2026-12-16T15:19:00.000Z', '2026-12-16T15:21:00.000Z'])(
+  'shares the sponsorship totals timestamp but keeps the balance check at %s separate',
+  (balanceTime) => {
+    const totalsTime = '2026-12-16T15:21:00.000Z';
+    view('en', {
+      sponsorship: {
+        ...contributionCards.sponsorship,
+        headline: {
+          ...contributionCards.sponsorship.headline,
+          observedAt: balanceTime,
+        },
+        groups: [
+          {
+            label: 'All time',
+            metrics: [
+              {
+                label: 'Free transactions sponsored',
+                state: 'available',
+                value: '0',
+                observedAt: totalsTime,
+              },
+              {
+                label: 'Fees covered',
+                state: 'available',
+                value: '0 ADA',
+                observedAt: totalsTime,
+              },
+            ],
+          },
+        ],
+      },
+    });
+    const times = screen.getAllByText(/Last checked/);
+    expect(times).toHaveLength(2);
+    expect(times[0].closest('dd')).not.toBeNull();
+    expect(times[1].closest('dd')).toBeNull();
+    expect(times.map((time) => time.getAttribute('datetime'))).toEqual([
+      balanceTime,
+      totalsTime,
+    ]);
+  },
+);
+
+test('keeps separate check times for current feedback from different snapshots', () => {
+  const earlier = '2026-12-16T15:19:00.000Z';
+  const later = '2026-12-16T15:21:00.000Z';
+  const metric = { state: 'available', value: '1' } as const;
+  view('en', {
+    feedback: {
+      ...contributionCards.feedback,
+      headline: { label: 'Submissions', ...metric, observedAt: later },
+      groups: [
+        {
+          label: 'By status',
+          metrics: [{ label: 'Open', ...metric, observedAt: earlier }],
+        },
+      ],
+    },
+  });
+  expect(
+    screen
+      .getAllByText(/Last checked/)
+      .map((time) => time.getAttribute('datetime')),
+  ).toEqual([later, earlier]);
+});
+
+test('keeps individual check times when the breakdown has mixed freshness', () => {
+  const observedAt = '2026-12-16T15:21:00.000Z';
+  view('en', {
+    sponsorship: {
+      ...contributionCards.sponsorship,
+      groups: [
+        {
+          label: 'All time',
+          metrics: [
+            {
+              label: 'Free transactions sponsored',
+              state: 'available',
+              value: '0',
+              observedAt,
+            },
+            {
+              label: 'Fees covered',
+              state: 'stale',
+              value: '0 ADA',
+              observedAt,
+            },
+          ],
+        },
+      ],
+    },
+  });
+  expect(screen.getByText('0').querySelector('time')).toHaveTextContent(
+    /^Last checked/,
+  );
+  expect(screen.getByText('0 ADA').querySelector('time')).toHaveTextContent(
+    /^Out of date/,
+  );
+});
+
 test('contains refresh failures and permits a second attempt without disabling the action', async () => {
   const refresh = vi
     .fn()
