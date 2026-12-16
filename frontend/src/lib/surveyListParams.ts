@@ -9,7 +9,8 @@ export const surveyStatuses = [
 /** CIP-179 roles: DRep, stake pool, committee member, stakeholder, keyholder. */
 export const surveyRoles = [0, 1, 2, 3, 4] as const;
 export const surveySources = ['voting-center', 'govtool'] as const;
-export const surveyOrders = ['closing', 'newest', 'answers'] as const;
+export const surveyOrders = ['newest', 'closing', 'answers'] as const;
+export const DEFAULT_SURVEY_ORDER = surveyOrders[0];
 /** The gateway searches at most 256 UTF-8 bytes of title. */
 export const SURVEY_SEARCH_MAX_BYTES = 256;
 
@@ -63,7 +64,7 @@ export function parseSurveyListParams(
     source: pick(surveySources, one(input, 'source')),
     linked: one(input, 'linked') === '1',
     mine: one(input, 'mine') === '1',
-    order: pick(surveyOrders, one(input, 'order')) ?? 'closing',
+    order: pick(surveyOrders, one(input, 'order')) ?? DEFAULT_SURVEY_ORDER,
   };
 }
 
@@ -81,7 +82,7 @@ export function writeSurveyListParams(
   if (next.source) params.set('source', next.source);
   if (next.linked) params.set('linked', '1');
   if (next.mine) params.set('mine', '1');
-  if (next.order !== 'closing') params.set('order', next.order);
+  if (next.order !== DEFAULT_SURVEY_ORDER) params.set('order', next.order);
   return params;
 }
 

@@ -21,10 +21,25 @@ test('unknown, repeated or out-of-range values fall back to the defaults', () =>
       mine: ['1', '1'],
       order: 'oldest',
     }),
-  ).toEqual({ q: '', linked: false, mine: false, order: 'closing' });
+  ).toEqual({ q: '', linked: false, mine: false, order: 'newest' });
   expect(parseSurveyListParams({ role: '' }).role).toBeUndefined();
   expect(parseSurveyListParams({ role: '0' }).role).toBe(0);
   expect(writeSurveyListParams(parseSurveyListParams({})).toString()).toBe('');
+});
+
+test('the bare page requests newest first, including on subsequent pages', () => {
+  const state = parseSurveyListParams({});
+  expect(surveyListRequest(state).toString()).toBe('order=newest');
+  expect(surveyListRequest(state, 'next-page').toString()).toBe(
+    'order=newest&after=next-page',
+  );
+});
+
+test('closing soonest remains a shareable sort choice', () => {
+  const state = parseSurveyListParams({ order: 'closing', status: 'open' });
+  const url = writeSurveyListParams(state);
+  expect(url.toString()).toBe('status=open&order=closing');
+  expect(parseSurveyListParams(url)).toEqual(state);
 });
 
 test('a search keeps at most 256 UTF-8 bytes without splitting a character', () => {
