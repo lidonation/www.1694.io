@@ -25,10 +25,16 @@ export COMMUNITY_FEEDBACK_ENABLED=true
 for CI_ENVIRONMENT_NAME in preview production; do
   export CI_ENVIRONMENT_NAME
   case "$CI_ENVIRONMENT_NAME" in
-    preview) COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID=419 ;;
-    production) COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID=420 ;;
+    preview)
+      COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID=419
+      COMMUNITY_FEEDBACK_GITLAB_TOKEN='glpat-fixture_payload.01.fixture-checksum'
+      ;;
+    production)
+      COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID=420
+      COMMUNITY_FEEDBACK_GITLAB_TOKEN='glpat-fixture-legacy'
+      ;;
   esac
-  export COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID COMMUNITY_FEEDBACK_GITLAB_TOKEN="fixture-$CI_ENVIRONMENT_NAME"
+  export COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID COMMUNITY_FEEDBACK_GITLAB_TOKEN
   chmod 644 "$output"
   sh -xv ci/prepare-community-feedback-env.sh "$output" > "$work/log" 2>&1
   if grep -Fq "$COMMUNITY_FEEDBACK_GITLAB_TOKEN" "$work/log"; then
@@ -64,11 +70,14 @@ if cmp -s "$work/checksum-preview" "$work/checksum-production"; then
   exit 1
 fi
 
-for fail_case in unprotected missing-token invalid-author unsafe-author unexpected-env; do
+for fail_case in unprotected missing-token token-whitespace token-newline token-equals invalid-author unsafe-author unexpected-env; do
   if (
     case "$fail_case" in
       unprotected) export CI_COMMIT_REF_PROTECTED=false ;;
       missing-token) unset COMMUNITY_FEEDBACK_GITLAB_TOKEN ;;
+      token-whitespace) export COMMUNITY_FEEDBACK_GITLAB_TOKEN='fixture token' ;;
+      token-newline) export COMMUNITY_FEEDBACK_GITLAB_TOKEN="$(printf 'fixture\nTOKEN=extra')" ;;
+      token-equals) export COMMUNITY_FEEDBACK_GITLAB_TOKEN='fixture=value' ;;
       invalid-author) export COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID=0 ;;
       unsafe-author) export COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID=9007199254740992 ;;
       unexpected-env) export CI_ENVIRONMENT_NAME=review ;;

@@ -151,6 +151,24 @@
     "abstained": "{n, number} hawakujibu (waliruka swali hili)"
   },
   "surveyDetail": {
+    "answerSubmission": {
+      "prepare": "Chagua pochi ili kuandaa ada. Jibu lako halitatumwa.",
+      "prepareWithRationale": "Chagua pochi. Sababu yako itachapishwa kwenye IPFS kabla ya kusaini; jibu lako halitatumwa.",
+      "wallet": "Tumia {wallet}",
+      "noWallet": "Unganisha pochi inayooana na kivinjari ili kutuma jibu.",
+      "walletFailed": "Imeshindwa kuunganisha pochi kwenye mtandao huu.",
+      "prepareFailed": "Imeshindwa kuandaa jibu. Angalia pochi yako na ujaribu tena.",
+      "closed": "Utafiti huu haupokei majibu tena.",
+      "declined": "Pochi yako haikusaini. Hakuna kilichotumwa.",
+      "signFailed": "Imeshindwa kusaini au kutuma.",
+      "expired": "Makadirio ya ada yamepitwa na wakati. Yaandae tena.",
+      "preparing": "Inaandaa ada…",
+      "signing": "Inasubiri pochi yako…",
+      "fee": "Ada ya mtandao (unalipa): {amount} ADA",
+      "sign": "Saini na utume jibu",
+      "submitted": "Inakagua muamala wa jibu lako.",
+      "confirmed": "Muamala umethibitishwa kwenye Cardano. Angalia Majibu baada ya faharasa kusasishwa."
+    },
     "answerForm": {
       "answerAs": "Jibu kwa jukumu la",
       "separateRoles": "Kila jukumu hujibu kivyake; unaweza kujibu mara moja kwa kila jukumu.",
@@ -366,7 +384,7 @@
     "learn": "Jifunze",
     "offChain": "Nje ya mnyororo",
     "onChain": "Kwenye mnyororo",
-    "surveys": "Tafiti",
+    "surveys": "Tafiti na Kura",
     "aboutDreps": "Kuhusu DReps",
     "cip1694": "CIP-1694",
     "constitution": "Katiba",
@@ -598,7 +616,7 @@
     "dreps": "DReps",
     "offChain": "Mapendekezo nje ya mnyororo",
     "onChain": "Hatua kwenye mnyororo",
-    "surveys": "Tafiti",
+    "surveys": "Tafiti na Kura",
     "analytics": "Takwimu",
     "pulse": "Mapigo",
     "aboutDreps": "Kuhusu DReps",
@@ -6287,7 +6305,7 @@
       "surveyIndex": "Faharasa ya utafiti",
       "endEpoch": "Mwisho wa utafiti unalingana na muda wa kuisha kwa hatua"
     },
-    "surveys": "Tafiti",
+    "surveys": "CIP 0179: Tafiti na Kura",
     "noSurveys": "Hakuna tafiti zilizounganishwa na hatua hii.",
     "loadingSurveys": "Inapakia tafiti zilizounganishwa…",
     "listUnavailable": "Tafiti zilizounganishwa hazipatikani.",
@@ -6443,7 +6461,7 @@
     "offlineSurvey": "Tafiti huchapishwa tu baada ya mnyororo kuthibitisha muamala uliosainiwa."
   },
   "surveyList": {
-    "title": "Tafiti",
+    "title": "CIP 0179: Tafiti na Kura",
     "lead": "Tazama tafiti za CIP-179 zilizo kwenye mnyororo na kura za bajeti za GovTool zilizo nje ya mnyororo. Kila mtu anaweza kuzisoma; kila tafiti huweka masharti ya nani anayeweza kujibu.",
     "search": "Tafuta kwa kichwa",
     "filters": {
@@ -6502,7 +6520,7 @@
     },
     "count": "{count, plural, one {Utafiti #} other {Tafiti #}} · mpangilio: {order}",
     "countMore": "{count, plural, one {Utafiti #} other {Tafiti #}} hadi sasa · mpangilio: {order}",
-    "results": "Tafiti",
+    "results": "Tafiti na Kura",
     "columns": {
       "survey": "Utafiti",
       "questions": "Maswali",

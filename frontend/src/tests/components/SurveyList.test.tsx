@@ -234,12 +234,12 @@ test('each filter, the search and the order change the request', async () => {
   // Only Created by me reads with the browser's role cookies.
   expect(init?.credentials).toBe('include');
   expect(surveyListRequest(parseSurveyListParams({})).toString()).toBe(
-    'order=closing',
+    'order=newest',
   );
 });
 
-test('choosing a filter writes the shareable URL, and Clear filters resets it', async () => {
-  view({ order: 'newest' }, page([row]));
+test('choosing a filter writes the shareable URL, and Clear filters keeps the chosen sort', async () => {
+  view({ order: 'closing' }, page([row]));
   const status = screen.getByRole('combobox', { name: /^Status/ });
   status.focus();
   fireEvent.keyDown(status, { key: 'ArrowDown' });
@@ -247,7 +247,7 @@ test('choosing a filter writes the shareable URL, and Clear filters resets it', 
     await screen.findByRole('option', { name: 'Sealed, waiting to open' }),
   );
   expect(navigation.push).toHaveBeenLastCalledWith(
-    '/en/cardano-governance-surveys?status=sealed&order=newest',
+    '/en/cardano-governance-surveys?status=sealed&order=closing',
     { scroll: false },
   );
   const role = screen.getByRole('combobox', { name: /^Who may answer/ });
@@ -255,17 +255,17 @@ test('choosing a filter writes the shareable URL, and Clear filters resets it', 
   fireEvent.keyDown(role, { key: 'ArrowDown' });
   fireEvent.click(await screen.findByRole('option', { name: 'Stake pools' }));
   expect(navigation.push).toHaveBeenLastCalledWith(
-    '/en/cardano-governance-surveys?status=sealed&role=1&order=newest',
+    '/en/cardano-governance-surveys?status=sealed&role=1&order=closing',
     { scroll: false },
   );
   fireEvent.click(screen.getByRole('button', { name: 'Linked to an action' }));
   expect(navigation.push).toHaveBeenLastCalledWith(
-    '/en/cardano-governance-surveys?status=sealed&role=1&linked=1&order=newest',
+    '/en/cardano-governance-surveys?status=sealed&role=1&linked=1&order=closing',
     { scroll: false },
   );
   fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
   expect(navigation.push).toHaveBeenLastCalledWith(
-    '/en/cardano-governance-surveys?order=newest',
+    '/en/cardano-governance-surveys?order=closing',
     { scroll: false },
   );
 });
@@ -365,13 +365,16 @@ test('Show more reads the next page after the cursor and appends it', async () =
   );
   view({}, page([row], 'cursor-2'));
   expect(screen.getByRole('status')).toHaveTextContent(
-    '1 survey so far · ordered by closing soonest',
+    '1 survey so far · ordered by newest',
   );
   fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
   expect(
     await screen.findAllByRole('link', { name: 'Second page' }),
   ).not.toHaveLength(0);
-  expect(requested()[0]!.get('after')).toBe('cursor-2');
+  expect(Object.fromEntries(requested()[0]!)).toEqual({
+    order: 'newest',
+    after: 'cursor-2',
+  });
   expect(
     within(screen.getByRole('table')).getByRole('link', { name: row.title! }),
   ).toBeInTheDocument();
@@ -459,7 +462,7 @@ test('GovTool rows appear with ledger surveys but only link to the proposal', as
 
 test('the GovTool source filter is shareable and pages without requesting the ledger', async () => {
   govtoolFetch.mockImplementationOnce(() =>
-    json({ data: [openPoll], next_cursor: 'closing.1.27' }),
+    json({ data: [openPoll], next_cursor: 'newest.0.27' }),
   );
   govtoolFetch.mockImplementationOnce(() =>
     json({
@@ -480,8 +483,8 @@ test('the GovTool source filter is shareable and pages without requesting the le
   const url = new URL(String(govtoolFetch.mock.calls[1]?.[0]));
   expect(Object.fromEntries(url.searchParams)).toEqual({
     role: '0',
-    order: 'closing',
-    after: 'closing.1.27',
+    order: 'newest',
+    after: 'newest.0.27',
   });
   expect(govtoolFetch.mock.calls[0]?.[1]?.credentials).toBe('omit');
 });

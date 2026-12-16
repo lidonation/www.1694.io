@@ -26,6 +26,7 @@ import { ActionListLoading } from '@/components/governance/ActionListLoading';
 import { longDateValue } from '@/lib/valueFormatters';
 import { getVerifiedRoles } from '@/auth/governanceSession';
 import {
+  DEFAULT_SURVEY_ORDER,
   parseSurveyListParams,
   surveyFiltered,
   surveyOrders,
@@ -542,7 +543,9 @@ export function SurveyList({ state: observed, initial }: Props) {
             }))}
             onValueChange={(value) =>
               change({
-                order: surveyOrders.find((item) => item === value) ?? 'closing',
+                order:
+                  surveyOrders.find((item) => item === value) ??
+                  DEFAULT_SURVEY_ORDER,
               })
             }
           />

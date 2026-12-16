@@ -185,7 +185,7 @@ describe('shared header', () => {
       [
         ['Off chain', '/cardano-governance-proposals'],
         ['On chain', '/cardano-governance-actions'],
-        ['Surveys', '/cardano-governance-surveys'],
+        ['Surveys & Polls', '/cardano-governance-surveys'],
       ],
     ],
     [

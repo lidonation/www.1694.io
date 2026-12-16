@@ -5,6 +5,7 @@ import { SurveyList } from '@/components/surveys/SurveyList';
 import { SurveyListFrame } from '@/components/surveys/SurveyListFrame';
 import { publicRouteMetadata } from '@/lib/publicMetadata';
 import {
+  DEFAULT_SURVEY_ORDER,
   parseSurveyListParams,
   surveyFiltered,
   writeSurveyListParams,
@@ -36,7 +37,7 @@ export async function generateMetadata({ params, searchParams }: Props) {
   const indexable =
     locale === 'en' &&
     !surveyFiltered(state) &&
-    state.order === 'closing' &&
+    state.order === DEFAULT_SURVEY_ORDER &&
     Boolean((await readFirstPage(query))?.data.length);
   return {
     title: t('title'),

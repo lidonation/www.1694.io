@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { Modal, type ModalProps } from '@/components/ui/Modal';
@@ -6,6 +7,7 @@ import type {
   SurveyPresentation,
 } from '@/services/requests/surveyDetail';
 import { type SurveyAnswerDraft, parseAnswerRule } from './surveyAnswerDraft';
+import { SurveyAnswerSubmit } from './SurveyAnswerSubmit';
 import { surveyQuestionText } from './SurveyPanels';
 import { quicknetDate, roles } from './surveyPresentation';
 
@@ -26,6 +28,11 @@ export function SurveyAnswerReview({
   const a = useTranslations('surveyDetail.answerForm');
   const format = useFormatter();
   const role = roles.find((item) => item === draft?.identity.role);
+  const [busy, setBusy] = useState(false);
+  const canSubmit =
+    survey.submission_mode === 0 &&
+    draft &&
+    (role === 'drep' || role === 'stakeholder' || role === 'keyholder');
   const sealed = survey.submission_mode === 1;
   const reveal = sealed ? quicknetDate(survey) : null;
   const now = useNow({ updateInterval: draft && reveal ? 1000 : undefined });
@@ -55,12 +62,19 @@ export function SurveyAnswerReview({
       title={a('draftReady')}
       focusTitle
       open={Boolean(draft)}
+      dismissible={!busy}
+      hideCloseButton={busy}
       onOpenChange={(open) => {
-        if (!open) onEdit();
+        if (!open && !busy) onEdit();
       }}
       finalFocus={finalFocus}
       actions={
-        <Button type="button" variant="secondary" onClick={onEdit}>
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={busy}
+          onClick={onEdit}
+        >
           {a('editAnswers')}
         </Button>
       }
@@ -156,7 +170,15 @@ export function SurveyAnswerReview({
               <p className="whitespace-pre-wrap">{draft.rationale}</p>
             </div>
           )}
-          <p>{a('nothingSent')}</p>
+          {canSubmit ? (
+            <SurveyAnswerSubmit
+              survey={survey}
+              draft={draft}
+              onBusy={setBusy}
+            />
+          ) : (
+            <p>{a('nothingSent')}</p>
+          )}
         </div>
       )}
     </Modal>

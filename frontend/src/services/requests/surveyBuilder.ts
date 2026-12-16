@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { SurveyAnswerDraft } from '@/components/surveys/surveyAnswerDraft';
 import type { FeeChoice } from '@/lib/cardano/votingCenterFees';
 import type { SurveyDraft } from '@/lib/surveyBuilder';
 import axios from '@/services/axiosInstance';
@@ -71,4 +72,22 @@ export async function measureSurvey(
 export async function buildSurvey(survey: SurveyDraft, payment: FeeChoice) {
   const { data } = await axios.post('/surveys/build', { survey, payment });
   return build.parse(data);
+}
+
+export async function buildSurveyAnswer(
+  tx: string,
+  index: number,
+  draft: SurveyAnswerDraft,
+  payment: FeeChoice,
+) {
+  const { data } = await axios.post(`/surveys/${tx}/${index}/answer/build`, {
+    role: draft.identity.role,
+    credential: draft.identity.credential,
+    answers: draft.answers,
+    rationale: draft.rationale,
+    payment,
+  });
+  const parsed = transaction.parse(data);
+  if (parsed.signing !== 'wallet') throw new Error('unexpected_signing_mode');
+  return parsed;
 }
