@@ -151,6 +151,24 @@
     "abstained": "{n, number} haben sich enthalten (diese Frage übersprungen)"
   },
   "surveyDetail": {
+    "answerSubmission": {
+      "prepare": "Wähle eine Wallet, um die Gebühr zu ermitteln. Die Antwort wird noch nicht gesendet.",
+      "prepareWithRationale": "Wähle eine Wallet. Die Begründung wird vor dem Signieren auf IPFS veröffentlicht; die Antwort wird noch nicht gesendet.",
+      "wallet": "{wallet} verwenden",
+      "noWallet": "Verbinde eine kompatible Browser-Wallet, um zu antworten.",
+      "walletFailed": "Die Wallet konnte in diesem Netzwerk nicht verbunden werden.",
+      "prepareFailed": "Die Antwort konnte nicht vorbereitet werden. Prüfe deine Wallet und versuche es erneut.",
+      "closed": "Diese Umfrage nimmt keine Antworten mehr an.",
+      "declined": "Deine Wallet hat nicht signiert. Es wurde nichts gesendet.",
+      "signFailed": "Signieren oder Senden fehlgeschlagen.",
+      "expired": "Das Gebührenangebot ist abgelaufen. Ermittle die Gebühr erneut.",
+      "preparing": "Gebühr wird ermittelt…",
+      "signing": "Warte auf deine Wallet…",
+      "fee": "Netzwerkgebühr (von dir bezahlt): {amount} ADA",
+      "sign": "Antwort signieren und senden",
+      "submitted": "Deine Antworttransaktion wird geprüft.",
+      "confirmed": "Transaktion auf Cardano bestätigt. Prüfe die Antworten nach der Aktualisierung des Index."
+    },
     "answerForm": {
       "answerAs": "Antworten als",
       "separateRoles": "Jede Rolle antwortet separat. Sie können einmal pro Rolle antworten.",
@@ -366,7 +384,7 @@
     "learn": "Lernen",
     "offChain": "Off chain",
     "onChain": "On chain",
-    "surveys": "Umfragen",
+    "surveys": "Umfragen & Abstimmungen",
     "aboutDreps": "Über DReps",
     "cip1694": "CIP-1694",
     "constitution": "Verfassung",
@@ -598,7 +616,7 @@
     "dreps": "DReps",
     "offChain": "Off-Chain-Vorschläge",
     "onChain": "On-Chain-Aktionen",
-    "surveys": "Umfragen",
+    "surveys": "Umfragen & Abstimmungen",
     "analytics": "Analysen",
     "pulse": "Puls",
     "aboutDreps": "Über DReps",
@@ -6287,7 +6305,7 @@
       "surveyIndex": "Umfrageindex",
       "endEpoch": "Umfrageende entspricht dem Ablauf der Aktion"
     },
-    "surveys": "Umfragen",
+    "surveys": "CIP 0179: Umfragen & Abstimmungen",
     "noSurveys": "Diese Aktion ist mit keiner Umfrage verknüpft.",
     "loadingSurveys": "Verknüpfte Umfragen werden geladen…",
     "listUnavailable": "Verknüpfte Umfragen sind nicht verfügbar.",
@@ -6443,7 +6461,7 @@
     "offlineSurvey": "Die Umfrage wird erst veröffentlicht, wenn die Blockchain die signierte Transaktion bestätigt."
   },
   "surveyList": {
-    "title": "Umfragen",
+    "title": "CIP 0179: Umfragen & Abstimmungen",
     "lead": "Hier finden Sie On-Chain-Umfragen nach CIP-179 und Off-Chain-Haushaltsabstimmungen von GovTool. Alle können sie lesen; jede Umfrage legt fest, wer antworten darf.",
     "search": "Nach Titel suchen",
     "filters": {
@@ -6502,7 +6520,7 @@
     },
     "count": "{count, plural, one {# Umfrage} other {# Umfragen}} · Reihenfolge: {order}",
     "countMore": "{count, plural, one {# Umfrage} other {# Umfragen}} bisher · Reihenfolge: {order}",
-    "results": "Umfragen",
+    "results": "Umfragen & Abstimmungen",
     "columns": {
       "survey": "Umfrage",
       "questions": "Fragen",

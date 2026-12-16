@@ -151,6 +151,24 @@
     "abstained": "{n, number} abstained (skipped this question)"
   },
   "surveyDetail": {
+    "answerSubmission": {
+      "prepare": "Choose a wallet to prepare the fee. This does not submit your answer.",
+      "prepareWithRationale": "Choose a wallet to prepare the fee. This publishes your rationale to IPFS before you sign; it does not submit your answer.",
+      "wallet": "Use {wallet}",
+      "noWallet": "Connect a compatible browser wallet to submit an answer.",
+      "walletFailed": "Could not connect to the wallet on this network.",
+      "prepareFailed": "Could not prepare your answer. Check your wallet and try again.",
+      "closed": "This survey no longer accepts answers.",
+      "declined": "Your wallet did not sign. Nothing was submitted.",
+      "signFailed": "Could not complete signing or submission.",
+      "expired": "The fee quote expired. Prepare it again.",
+      "preparing": "Preparing the fee…",
+      "signing": "Waiting for your wallet…",
+      "fee": "Network fee (you pay): {amount} ADA",
+      "sign": "Sign and submit answer",
+      "submitted": "Checking your answer transaction.",
+      "confirmed": "Transaction confirmed on Cardano. Check Responses once the survey index updates."
+    },
     "answerForm": {
       "answerAs": "Answer as",
       "separateRoles": "Each role answers separately; you can answer once as each.",
@@ -366,7 +384,7 @@
     "learn": "Learn",
     "offChain": "Off chain",
     "onChain": "On chain",
-    "surveys": "Surveys",
+    "surveys": "Surveys & Polls",
     "aboutDreps": "About DReps",
     "cip1694": "CIP-1694",
     "constitution": "Constitution",
@@ -598,7 +616,7 @@
     "dreps": "DReps",
     "offChain": "Off-chain proposals",
     "onChain": "On-chain actions",
-    "surveys": "Surveys",
+    "surveys": "Surveys & Polls",
     "analytics": "Analytics",
     "pulse": "Pulse",
     "aboutDreps": "About DReps",
@@ -6287,7 +6305,7 @@
       "surveyIndex": "Survey index",
       "endEpoch": "Survey close matches action expiry"
     },
-    "surveys": "Surveys",
+    "surveys": "CIP 0179 Surveys & Polls",
     "noSurveys": "No surveys are linked to this action.",
     "loadingSurveys": "Loading linked surveys…",
     "listUnavailable": "Linked surveys are unavailable.",
@@ -6443,7 +6461,7 @@
     "offlineSurvey": "The survey is published only once the chain confirms the signed transaction."
   },
   "surveyList": {
-    "title": "Surveys",
+    "title": "CIP 0179 Surveys & Polls",
     "lead": "Explore on-chain CIP-179 surveys and off-chain GovTool budget polls. Anyone can read them; each survey sets who may answer.",
     "search": "Search by title",
     "filters": {
@@ -6502,7 +6520,7 @@
     },
     "count": "{count, plural, one {# survey} other {# surveys}} · ordered by {order}",
     "countMore": "{count, plural, one {# survey} other {# surveys}} so far · ordered by {order}",
-    "results": "Surveys",
+    "results": "Surveys & Polls",
     "columns": {
       "survey": "Survey",
       "questions": "Questions",

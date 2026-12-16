@@ -212,7 +212,7 @@ test('Escape and Close return focus, and opening again still closes on the curre
 
 test.each([
   ['/de/cardano-governance-actions/42', 'On chain'],
-  ['/de/cardano-governance-surveys', 'Surveys'],
+  ['/de/cardano-governance-surveys', 'Surveys & Polls'],
   ['/de/learn/cardano-governance-constitution', 'Constitution'],
   ['/de/dreps/list', 'DReps'],
   ['/de/dreps/drep1owned', 'DReps'],
