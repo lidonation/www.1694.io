@@ -154,9 +154,14 @@
     "answerSubmission": {
       "prepare": "ウォレットを選んで手数料を確認します。回答はまだ送信されません。",
       "prepareWithRationale": "ウォレットを選んでください。署名前に理由がIPFSで公開されます。回答はまだ送信されません。",
+      "prepareConnected": "接続済みのウォレットで手数料を準備します。回答はまだ送信されません。",
+      "prepareConnectedWithRationale": "手数料を準備すると、署名の前に理由が IPFS で公開されます。回答はまだ送信されません。",
+      "prepareFee": "トランザクションを準備",
+      "walletMismatch": "このウォレットは回答に使う認証情報と一致しません。該当するアカウントに切り替えて、もう一度お試しください。",
       "wallet": "{wallet} を使う",
       "noWallet": "回答を送信するには対応するブラウザーウォレットを接続してください。",
       "walletFailed": "このネットワークでウォレットに接続できませんでした。",
+      "cip95Required": "この役割で CIP-95 のガバナンス署名を有効にしたウォレットを選んでください。",
       "prepareFailed": "回答を準備できませんでした。ウォレットを確認して再試行してください。",
       "closed": "このアンケートの回答受付は終了しました。",
       "declined": "ウォレットで署名されなかったため、何も送信されませんでした。",
@@ -165,9 +170,14 @@
       "preparing": "手数料を準備しています…",
       "signing": "ウォレットの操作を待っています…",
       "fee": "ネットワーク手数料（自己負担）：{amount} ADA",
+      "feeSponsored": "ネットワーク手数料（1694.io が負担）：{amount} ADA",
+      "changeFee": "手数料オプションを変更",
       "sign": "署名して回答を送信",
       "submitted": "回答のトランザクションを確認しています。",
-      "confirmed": "Cardanoで確認されました。インデックス更新後に回答一覧を確認してください。"
+      "chainConfirmed": "Cardano でトランザクションが確認されました",
+      "indexing": "アンケートのインデックスが更新されると、回答一覧に表示されます。",
+      "indexed": "回答一覧に表示されました。",
+      "refreshResponses": "回答を確認"
     },
     "answerForm": {
       "answerAs": "回答する役割",
@@ -3809,6 +3819,10 @@
     "dreps": {
       "population": {
         "title": "DRep スナップショット",
+        "partial": "部分スナップショット · インデックス済みエポック {epoch, number}。完全なスナップショットを読み込めるまで、その他の指標は表示できません。",
+        "indexedCounts": "インデックス済みの DRep 数",
+        "activeInDistribution": "投票力分布に含まれるアクティブな DRep",
+        "registeredAtEpochStart": "エポック開始時に登録されていた DRep",
         "compare": "比較",
         "context": "エポック {epoch} · 投票力のエポック {power} · 登録済みには非アクティブな DRep {inactive} 件が含まれます。下の期間設定は反映されません。",
         "error": "DRep スナップショットを更新できませんでした。",

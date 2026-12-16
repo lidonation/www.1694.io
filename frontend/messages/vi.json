@@ -154,9 +154,14 @@
     "answerSubmission": {
       "prepare": "Chọn ví để chuẩn bị phí. Câu trả lời chưa được gửi.",
       "prepareWithRationale": "Chọn ví. Lý do được công khai trên IPFS trước khi ký; câu trả lời chưa được gửi.",
+      "prepareConnected": "Chuẩn bị phí bằng ví đã kết nối. Thao tác này không gửi câu trả lời.",
+      "prepareConnectedWithRationale": "Khi chuẩn bị phí, lý do của bạn sẽ được công khai trên IPFS trước khi bạn ký. Thao tác này không gửi câu trả lời.",
+      "prepareFee": "Chuẩn bị giao dịch",
+      "walletMismatch": "Ví này không khớp với thông tin xác thực bạn dùng để trả lời. Hãy chuyển sang tài khoản phù hợp rồi thử lại.",
       "wallet": "Dùng {wallet}",
       "noWallet": "Kết nối ví trình duyệt tương thích để gửi câu trả lời.",
       "walletFailed": "Không thể kết nối ví trên mạng này.",
+      "cip95Required": "Chọn ví đã bật tính năng ký quản trị CIP-95 cho vai trò này.",
       "prepareFailed": "Không thể chuẩn bị câu trả lời. Hãy kiểm tra ví rồi thử lại.",
       "closed": "Khảo sát này không còn nhận câu trả lời.",
       "declined": "Ví chưa ký. Không có gì được gửi.",
@@ -165,9 +170,14 @@
       "preparing": "Đang chuẩn bị phí…",
       "signing": "Đang chờ ví của bạn…",
       "fee": "Phí mạng (bạn trả): {amount} ADA",
+      "feeSponsored": "Phí mạng (1694.io trả): {amount} ADA",
+      "changeFee": "Thay đổi tùy chọn phí",
       "sign": "Ký và gửi câu trả lời",
       "submitted": "Đang kiểm tra giao dịch trả lời.",
-      "confirmed": "Giao dịch đã được xác nhận trên Cardano. Kiểm tra mục Câu trả lời sau khi chỉ mục cập nhật."
+      "chainConfirmed": "Giao dịch đã được xác nhận trên Cardano",
+      "indexing": "Câu trả lời của bạn sẽ xuất hiện trong mục Câu trả lời khi chỉ mục khảo sát được cập nhật.",
+      "indexed": "Câu trả lời của bạn đã xuất hiện trong mục Câu trả lời.",
+      "refreshResponses": "Kiểm tra câu trả lời của bạn"
     },
     "answerForm": {
       "answerAs": "Trả lời với vai trò",
@@ -3809,6 +3819,10 @@
     "dreps": {
       "population": {
         "title": "Thống kê DRep",
+        "partial": "Thống kê một phần · Kỷ nguyên đã lập chỉ mục {epoch, number}. Các số liệu khác chỉ có khi tải được thống kê đầy đủ.",
+        "indexedCounts": "Số lượng DRep đã lập chỉ mục",
+        "activeInDistribution": "DRep đang hoạt động trong phân bổ quyền biểu quyết",
+        "registeredAtEpochStart": "DRep đã đăng ký vào đầu kỷ nguyên",
         "compare": "So sánh",
         "context": "Kỷ nguyên {epoch} · Quyền biểu quyết ở kỷ nguyên {power} · Đã đăng ký gồm {inactive} DRep không hoạt động. Khoảng thời gian bên dưới không áp dụng ở đây.",
         "error": "Không thể cập nhật thống kê DRep.",

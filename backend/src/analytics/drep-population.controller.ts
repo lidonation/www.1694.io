@@ -17,6 +17,8 @@ import {
   pinnedDirectoryKey,
   type PinnedDRepRow,
 } from '../governance/pinned-drep-directory';
+import { GatewayDRepDistribution } from './gateway-drep-distribution';
+import { GatewayTreasury } from './gateway-treasury';
 
 export const populationQuery = z
   .object({
@@ -130,7 +132,27 @@ export class DRepPopulationController {
   private until = 0;
   constructor(
     @Inject(BlockfrostService) private readonly gateway: BlockfrostService,
+    @Inject(GatewayTreasury)
+    private readonly treasury: Pick<GatewayTreasury, 'tip'>,
+    @Inject(GatewayDRepDistribution)
+    private readonly distribution: Pick<GatewayDRepDistribution, 'read'>,
   ) {}
+
+  @Get('indexed')
+  async getIndexed() {
+    const tip = await this.treasury.tip();
+    if (tip === null) return unavailable();
+    const point = (await this.distribution.read(Math.max(0, tip - 1), tip)).at(
+      -1,
+    );
+    if (!point) return unavailable();
+    return {
+      epoch: point.epoch,
+      activeInDistribution: point.active,
+      registeredAtEpochStart: point.registered,
+    };
+  }
+
   @Get()
   async get(
     @Query(new ZodValidationPipe(populationQuery))
