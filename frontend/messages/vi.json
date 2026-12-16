@@ -5537,6 +5537,15 @@
       "privateNotePool": "Nhóm cổ phần của bạn, {pool}, thấy câu trả lời của bạn nhưng không thấy ghi chú này."
     },
     "vote": {
+      "skip": "Đã bỏ qua",
+      "included": "Đã thêm",
+      "useSaved": "Dùng lý do đã công bố",
+      "why": "Vì sao bạn bỏ phiếu như vậy?",
+      "skipReason": "Bỏ qua lý do",
+      "only": "Chỉ bỏ phiếu",
+      "noGift": "Không quyên góp",
+      "confirm": "Kiểm tra và ký",
+      "sponsoredSummary": "Được tài trợ",
       "title": "Xem lại phiếu bầu",
       "public": "Phiếu bầu được công khai và lưu trên chuỗi. Bạn có thể thay đổi phiếu cho đến khi hành động đóng.",
       "loading": "Đang tải các tùy chọn bỏ phiếu…",

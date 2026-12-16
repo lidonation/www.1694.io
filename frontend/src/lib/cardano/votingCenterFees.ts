@@ -4,6 +4,8 @@ import { signingOutcome } from '@/lib/transactionOutcome';
 import axiosInstance from '@/services/axiosInstance';
 
 export const DEFAULT_DONATION_ADA = '2';
+/** One-tap donation amounts offered before the free-form field, all at or above the minimum. */
+export const DONATION_PRESETS_ADA = ['2', '5', '10'] as const;
 /** The fee service accepts at most this many wallet inputs per build. */
 export const MAX_WALLET_UTXOS = 100;
 export type FeeMode = 'sponsored' | 'self-pay';

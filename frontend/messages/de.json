@@ -5537,6 +5537,15 @@
       "privateNotePool": "Dein Pool, {pool}, sieht deine Antwort, aber nicht diese Notiz."
     },
     "vote": {
+      "skip": "Übersprungen",
+      "included": "Enthalten",
+      "useSaved": "Veröffentlichte Begründung verwenden",
+      "why": "Warum stimmst du so ab?",
+      "skipReason": "Begründung überspringen",
+      "only": "Nur abstimmen",
+      "noGift": "Keine Spende",
+      "confirm": "Prüfen und signieren",
+      "sponsoredSummary": "Gesponsert",
       "title": "Stimme überprüfen",
       "public": "Die Stimme ist öffentlich und bleibt auf der Blockchain. Bis zum Ende der Abstimmung kannst du sie ändern.",
       "loading": "Abstimmungsoptionen werden geladen …",

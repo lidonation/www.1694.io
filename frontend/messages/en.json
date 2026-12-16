@@ -5537,6 +5537,15 @@
       "privateNotePool": "Your pool, {pool}, sees your answer and not this note."
     },
     "vote": {
+      "skip": "Skipped",
+      "included": "Included",
+      "useSaved": "Use published rationale",
+      "why": "Why did you vote this way?",
+      "skipReason": "Skip rationale",
+      "only": "Vote only",
+      "noGift": "No donation",
+      "confirm": "Review and sign",
+      "sponsoredSummary": "Sponsored",
       "title": "Review your vote",
       "public": "A vote is public and stays on chain. You can change it until the action closes.",
       "loading": "Loading vote options…",
