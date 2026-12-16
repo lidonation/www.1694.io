@@ -21,6 +21,7 @@ import { DRepPopulationController } from './drep-population.controller';
 
 @Module({
   imports: [BlockfrostModule, HttpModule, GatewayActionsModule],
+  exports: [GatewayTreasuryDonations],
   controllers: [
     AnalyticsController,
     DRepVotingPowerHistoryController,

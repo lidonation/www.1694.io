@@ -2988,6 +2988,9 @@
     "unavailableBody": "无法加载摘要来源。提案记录仍然可用。"
   },
   "pulse": {
+    "treasuryDonation": "国库捐赠",
+    "treasuryDonationOrigin": "Cardano 链上",
+    "readingDonations": "未筛选的动态最多显示最近 200 笔国库捐赠。",
     "title": "治理脉动",
     "description": "所有 DRep 的投票、笔记和委托，随记录实时呈现。最新的在最上方。",
     "source": "来源：",

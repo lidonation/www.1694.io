@@ -2988,6 +2988,9 @@
     "unavailableBody": "Không thể tải nguồn của bản tóm tắt. Hồ sơ đề xuất vẫn khả dụng."
   },
   "pulse": {
+    "treasuryDonation": "Đóng góp vào ngân quỹ",
+    "treasuryDonationOrigin": "Chuỗi Cardano",
+    "readingDonations": "Luồng hoạt động không lọc hiển thị tối đa 200 khoản đóng góp gần đây vào ngân quỹ.",
     "title": "Nhịp đập quản trị",
     "description": "Phiếu bầu, ghi chú và ủy quyền của mọi DRep, ngay khi được ghi nhận. Mới nhất ở trên cùng.",
     "source": "Nguồn:",

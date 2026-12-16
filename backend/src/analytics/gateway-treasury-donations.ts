@@ -7,7 +7,7 @@ import type { TreasuryAnalytics, TreasuryDonation } from './analytics.types';
 
 const ROUTE = 'treasury/donations';
 const SOURCE = 'Cardano gateway / treasury donations';
-const KEY = 'analytics:treasury-donations:v1';
+const KEY = 'analytics:treasury-donations:v2';
 const TTL = 60;
 const LIMIT = 50;
 const MAX_PAGES = 4;
@@ -42,10 +42,7 @@ export class GatewayTreasuryDonations {
     from: number,
     to: number,
   ): Promise<TreasuryAnalytics['donations']> {
-    this.pending ??= this.load().finally(() => {
-      this.pending = undefined;
-    });
-    const snapshot = await this.pending;
+    const snapshot = await this.recent();
     const source = {
       name: SOURCE,
       latestEpoch: snapshot?.epoch ?? null,
@@ -89,10 +86,17 @@ export class GatewayTreasuryDonations {
     };
   }
 
+  recent(): Promise<Snapshot | null> {
+    this.pending ??= this.load().finally(() => {
+      this.pending = undefined;
+    });
+    return this.pending;
+  }
+
   private async load(): Promise<Snapshot | null> {
     const cached: { snapshot: Snapshot | null } | null = await this.cache
       .get<{ snapshot: Snapshot | null }>(KEY)
-      .catch(() => null);
+      .catch((): null => null);
     if (cached) return cached.snapshot;
     let snapshot: Snapshot | null = null;
     try {
@@ -125,7 +129,13 @@ export class GatewayTreasuryDonations {
         readAt = new Date(answer.updated_at).toISOString();
       }
       for (const row of pageSchema.parse(answer.data)) {
+        // Pulse uses unsigned Unix microseconds and advances its live cursor
+        // to the newest event. Never advance past the gateway snapshot.
+        const occurredAt = Date.parse(row.at);
         if (
+          !Number.isFinite(occurredAt) ||
+          occurredAt < 0 ||
+          occurredAt > Date.parse(readAt) ||
           row.epoch >
             Math.min(epoch, answer.epoch, rows.at(-1)?.epoch ?? epoch) ||
           hashes.has(row.tx_hash)

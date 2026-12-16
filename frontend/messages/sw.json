@@ -2988,6 +2988,9 @@
     "unavailableBody": "Chanzo cha muhtasari hakikuweza kupakiwa. Rekodi za mapendekezo bado zinapatikana."
   },
   "pulse": {
+    "treasuryDonation": "Mchango kwa hazina",
+    "treasuryDonationOrigin": "Mnyororo wa Cardano",
+    "readingDonations": "Mapigo huonyesha hadi michango 200 ya hivi karibuni kwa hazina wakati hakuna kichujio.",
     "title": "Mapigo ya Utawala",
     "description": "Kura, maelezo na ukabidhi wa kila DRep, kadiri zinavyorekodiwa. Mpya kwanza.",
     "source": "Chanzo:",

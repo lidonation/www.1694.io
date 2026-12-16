@@ -8,7 +8,14 @@ export const ACTIVITY_CACHE_ENTRIES = 64;
 export const ACTIVITY_EPOCH_CACHE_MS = 60_000;
 export const ACTIVITY_EPOCH_CACHE_ENTRIES = 256;
 
-export type ActivityKind = 'vote' | 'note' | 'delegation' | 'delegation_group';
+export const ACTIVITY_KINDS = [
+  'vote',
+  'note',
+  'delegation',
+  'delegation_group',
+  'treasury_donation',
+] as const;
+export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 export interface ActivityPosition {
   time: string;
   kind: ActivityKind;
@@ -36,6 +43,7 @@ export interface ActivityItem extends ActivityPosition {
   preview?: string;
   title?: string;
   amountAda?: string | null;
+  donationLovelace?: string;
   stakeAddress?: string;
   count?: number;
   day?: string;

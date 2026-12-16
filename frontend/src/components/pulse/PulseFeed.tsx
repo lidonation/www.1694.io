@@ -63,7 +63,9 @@ function Reading({ disclosure = false }: { disclosure?: boolean }) {
   const t = useTranslations('pulse');
   const body = (
     <div className="type-body-small text-text-secondary flex flex-col gap-3">
-      <p>{t('readingChain')}</p>
+      <p>
+        {t('readingChain')} {t('readingDonations')}
+      </p>
       <p>{t('readingGroups')}</p>
       <p>{t('readingLive')}</p>
     </div>

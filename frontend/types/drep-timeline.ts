@@ -12,6 +12,7 @@ export interface TimelineApiEntry {
   title?: string;
   preview?: string;
   txHash?: string | null;
+  donationLovelace?: string;
   total_stake?: string | null;
   stake_address?: string;
   from?: DelegationTarget;
