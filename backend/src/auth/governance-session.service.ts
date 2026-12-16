@@ -163,6 +163,7 @@ export class GovernanceSessionService {
 
   private async eligible(
     identity: GovernanceIdentity,
+    audience: 'none' | 'optional' | 'required' = 'none',
   ): Promise<{ delegatedTo?: string; poolId: string | null }> {
     const none = { poolId: null };
     if (identity.role === 'spo') {
@@ -209,28 +210,48 @@ export class GovernanceSessionService {
           return refuse('chain_unavailable', 503);
         }
       }
-      return none;
+      if (audience === 'none') return none;
+      try {
+        return await this.delegation(account);
+      } catch (error) {
+        if (!(error instanceof HttpException)) throw error;
+        if (error.getStatus() === 403) {
+          if (audience === 'required') return refuse('wrong_governance_role');
+          return none;
+        }
+        if (audience === 'optional' && error.getStatus() === 503) return none;
+        throw error;
+      }
     }
-    let drepId = identity.credential;
-    let poolId: string | null = null;
     if (identity.role === 'delegator') {
-      const account = await this.ledger<unknown>(() =>
-        this.chain.getStakeAddressInfo(identity.credential),
+      return this.delegation(
+        await this.ledger<unknown>(() =>
+          this.chain.getStakeAddressInfo(identity.credential),
+        ),
       );
-      if (account === null) return refuse('not_delegated');
-      if (typeof account !== 'object' || !('drep_id' in account))
-        return refuse('chain_unavailable', 503);
-      if (account.drep_id === null) return refuse('not_delegated');
-      if (account.drep_id === 'drep_always_abstain')
-        return refuse('always_abstain');
-      if (account.drep_id === 'drep_always_no_confidence')
-        return refuse('always_no_confidence');
-      if (typeof account.drep_id !== 'string')
-        return refuse('chain_unavailable', 503);
-      drepId = account.drep_id;
-      if ('pool_id' in account && typeof account.pool_id === 'string')
-        poolId = account.pool_id;
     }
+    await this.registeredDrep(identity.credential);
+    return none;
+  }
+
+  private async delegation(account: unknown) {
+    let poolId: string | null = null;
+    if (account === null) return refuse('not_delegated');
+    if (typeof account !== 'object' || !('drep_id' in account))
+      return refuse('chain_unavailable', 503);
+    if (account.drep_id === null) return refuse('not_delegated');
+    if (account.drep_id === 'drep_always_abstain')
+      return refuse('always_abstain');
+    if (account.drep_id === 'drep_always_no_confidence')
+      return refuse('always_no_confidence');
+    if (typeof account.drep_id !== 'string')
+      return refuse('chain_unavailable', 503);
+    if ('pool_id' in account && typeof account.pool_id === 'string')
+      poolId = account.pool_id;
+    return { delegatedTo: await this.registeredDrep(account.drep_id), poolId };
+  }
+
+  private async registeredDrep(drepId: string) {
     try {
       drepId = DRep.from_bech32(drepId).to_bech32(true);
     } catch {
@@ -244,10 +265,7 @@ export class GovernanceSessionService {
       return refuse('chain_unavailable', 503);
     if (record.retired === true) return refuse('drep_retired');
     if (record.retired !== false) return refuse('chain_unavailable', 503);
-    return {
-      delegatedTo: identity.role === 'delegator' ? drepId : undefined,
-      poolId,
-    };
+    return drepId;
   }
 
   /**
@@ -323,7 +341,8 @@ export class GovernanceSessionService {
   async login(input: GovernanceLogin) {
     const { role, credential, networkId } =
       await this.signer.verifyGovernanceChallenge(input);
-    const { delegatedTo, poolId } = await this.eligible({ role, credential });
+    const identity = { role, credential };
+    const { delegatedTo, poolId } = await this.eligible(identity, 'optional');
     const iat = Math.floor(Date.now() / 1000);
     const lifetime = governanceSessionLifetime(input.rememberMe);
     const token = await this.jwt.signAsync(
@@ -347,26 +366,42 @@ export class GovernanceSessionService {
       expectedRole,
       true,
     );
-    const role = votingCenterRoleSchema.safeParse(session.role);
+    const role = votingCenterRoleSchema.safeParse(
+      session.role === 'stakeholder' ? 'delegator' : session.role,
+    );
     if (!role.success) return refuse('wrong_governance_role');
     return { ...session, role: role.data };
   }
 
   /** Settlement only: fee rows are scoped to this verified role and credential. */
-  async requireFeeSettlement(request: Request) {
+  async requireFeeSettlement(request: Request, hash: string) {
     const { session } = await this.sessionFromToken(
       singleCookie(request, GOVERNANCE_COOKIE),
     );
-    return session;
+    if (session.role !== 'stakeholder' && session.role !== 'delegator')
+      return session;
+    // The same stake proof can build under the other role. Never trust a client-supplied role.
+    const role = session.role === 'stakeholder' ? 'delegator' : 'stakeholder';
+    const [alternate]: { role: string }[] = await this.db.query(
+      `SELECT role FROM voting_center_fee_transaction
+       WHERE tx_hash = $1 AND credential = $2 AND role = $3`,
+      [hash, session.credential, role],
+    );
+    if (!alternate) return session;
+    const identity = { role, credential: session.credential } as const;
+    await this.eligible(identity);
+    return identity;
   }
 
-  /** CIP-179 uses Stakeholder instead of the Voting Center's Delegator. */
+  /** Adapt legacy Delegator sessions to CIP-179’s Stakeholder credential. */
   async requireSurvey(request: Request) {
     const { session } = await this.sessionFromToken(
       singleCookie(request, GOVERNANCE_COOKIE),
     );
-    if (session.role === 'delegator') return refuse('wrong_governance_role');
-    return session;
+    if (session.role !== 'delegator') return session;
+    const stakeholder = { ...session, role: 'stakeholder' as const };
+    await this.eligible(stakeholder);
+    return stakeholder;
   }
 
   /** Only stakeholders who also satisfy the existing Delegator rule can use its quota. */
@@ -380,6 +415,9 @@ export class GovernanceSessionService {
   async current(request: Request): Promise<GovernanceSessionView> {
     const { session, poolId } = await this.sessionFromToken(
       singleCookie(request, GOVERNANCE_COOKIE),
+      undefined,
+      false,
+      true,
     );
     return session.delegatedTo
       ? { ...session, ...(await this.audience(session.delegatedTo, poolId)) }
@@ -390,6 +428,7 @@ export class GovernanceSessionService {
     token: string | undefined | null,
     expectedRole?: GovernanceRole,
     votingCenterOnly = false,
+    includeStakeAudience = false,
   ) {
     if (!token) return refuse('governance_sign_in_required', 401);
     let payload: unknown;
@@ -405,12 +444,20 @@ export class GovernanceSessionService {
     )
       return refuse('governance_sign_in_required', 401);
     const { role, credential, exp } = claims.data;
+    const votingRole = role === 'stakeholder' ? 'delegator' : role;
     if (
-      (expectedRole && expectedRole !== role) ||
-      (votingCenterOnly && !votingCenterRoleSchema.safeParse(role).success)
+      (expectedRole &&
+        expectedRole !== (votingCenterOnly ? votingRole : role)) ||
+      (votingCenterOnly &&
+        !votingCenterRoleSchema.safeParse(votingRole).success)
     )
       return refuse('wrong_governance_role');
-    const { delegatedTo, poolId } = await this.eligible({ role, credential });
+    const identity = { role, credential };
+    const stakeAudience = includeStakeAudience ? 'optional' : 'none';
+    const { delegatedTo, poolId } = await this.eligible(
+      identity,
+      votingCenterOnly ? 'required' : stakeAudience,
+    );
     return {
       session: {
         role,
@@ -444,7 +491,12 @@ export class GovernanceSessionService {
 
   async switchRole(request: Request, role: GovernanceRole) {
     const token = singleCookie(request, governanceRoleCookie(role));
-    const { session, poolId } = await this.sessionFromToken(token, role);
+    const { session, poolId } = await this.sessionFromToken(
+      token,
+      role,
+      false,
+      true,
+    );
     return {
       token,
       session: session.delegatedTo

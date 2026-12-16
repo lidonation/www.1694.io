@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/context/authContext';
+import { authService } from '@/auth/authService';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   getGovernanceSession,
@@ -15,6 +16,17 @@ export const governanceSessionKey = ['governance-session'] as const;
 
 /** The Voting Center session for this browser; null when signed out or refused. */
 export function useGovernanceSession(enabled = true) {
+  const client = useQueryClient();
+  useEffect(
+    () =>
+      authService.onWalletSessionChange(() => {
+        void client.cancelQueries({ queryKey: governanceSessionKey });
+        client.setQueryData(governanceSessionKey, null);
+        client.removeQueries({ queryKey: ['voting-center'] });
+        client.removeQueries({ queryKey: ['survey-answer-roles'] });
+      }),
+    [client],
+  );
   return useQuery<GovernanceSession | null>({
     queryKey: governanceSessionKey,
     enabled,
@@ -75,7 +87,9 @@ export function useAccountBoundSession() {
     data &&
     stakeAddress &&
     (data === binding.invalidated ||
-      ((data.role === 'delegator' || (data.role === 'drep' && drepId)) &&
+      ((data.role === 'delegator' ||
+        data.role === 'stakeholder' ||
+        (data.role === 'drep' && drepId)) &&
         !sessionMatchesAccount(data, { stakeAddress, drepId }))),
   );
   const { refetch } = session;
@@ -90,8 +104,12 @@ export function useAccountBoundSession() {
   }, [stale, refetch]);
   const votingSession = !data
     ? data
-    : data.role === 'keyholder' || data.role === 'stakeholder'
-      ? null
-      : { ...data, role: data.role };
+    : data.role === 'stakeholder'
+      ? data.delegatedTo
+        ? { ...data, role: 'delegator' as const }
+        : null
+      : data.role === 'keyholder'
+        ? null
+        : data;
   return { session: { ...session, data: votingSession }, setSession, stale };
 }

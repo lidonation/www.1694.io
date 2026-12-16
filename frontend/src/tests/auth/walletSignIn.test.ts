@@ -81,12 +81,12 @@ test('reports connection, then challenge signing with the actual stake address',
   expect(mocks.signData).toHaveBeenCalledWith('rewardHex', 'aabb');
 });
 
-test('the signed-in wallet keeps its requested CIP-95 API', async () => {
+test('account-only login signs its stake challenge via CIP-95 when enabled', async () => {
   const extension = window.cardano.eternl;
   extension.supportedExtensions = [{ cip: 95 }];
   const wallet = await extension.enable();
   const cip95 = {
-    signData: vi.fn(),
+    signData: vi.fn().mockResolvedValue({ signature: 'signature', key: 'key' }),
     getPubDRepKey: async () => '',
     getRegisteredPubStakeKeys: async () => [],
     getUnregisteredPubStakeKeys: async () => [],
@@ -99,6 +99,8 @@ test('the signed-in wallet keeps its requested CIP-95 API', async () => {
   const result = await new CardanoMeshProvider().connect('eternl');
   expect(result.success).toBe(true);
   expect(result.walletApi?.cip95).toBe(cip95);
+  expect(cip95.signData).toHaveBeenCalledExactlyOnceWith('rewardHex', 'aabb');
+  expect(mocks.signData).not.toHaveBeenCalled();
 });
 
 test('wrong-network outcome retains wallet and expected network, without signing', async () => {

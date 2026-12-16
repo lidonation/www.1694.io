@@ -73,7 +73,7 @@ test('multiple verified eligible roles switch through the session API', async ()
   mock.switchRole.mockResolvedValue(keyholder);
   show([3, 4], stakeholder);
   expect(
-    await screen.findByRole('radio', { name: 'Stakeholder' }),
+    await screen.findByRole('radio', { name: 'Cardanizen / Stakeholder' }),
   ).toBeChecked();
   expect(
     screen.getByText(
@@ -95,14 +95,13 @@ test('offers a held but unverified role sign-in instead of the form', () => {
   expect(getRoleMenuState().signingIn).toBe('keyholder');
 });
 
-test('does not treat a Voting Center delegator as a verified CIP stakeholder', () => {
-  show([3], { ...stakeholder, role: 'delegator' });
+test('uses the verified legacy delegator without a second stake proof', () => {
+  const answer = show([3], { ...stakeholder, role: 'delegator' });
+  fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+  expect(answer).toHaveBeenCalledOnce();
   expect(
-    screen.queryByRole('button', { name: 'Answer this survey' }),
+    screen.queryByRole('button', { name: /^Sign in as/ }),
   ).not.toBeInTheDocument();
-  expect(
-    screen.getByRole('button', { name: 'Sign in as Stakeholder' }),
-  ).toBeVisible();
 });
 
 test('ineligible roles have no form; script DReps get Voting Center guidance', () => {

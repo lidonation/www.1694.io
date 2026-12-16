@@ -6,7 +6,11 @@ import {
   switchGovernanceRole,
   type GovernanceSession,
 } from '@/auth/governanceSession';
-import { openWalletMenu, startRoleSignIn } from '@/components/roles/roleMenu';
+import {
+  menuRole,
+  openWalletMenu,
+  startRoleSignIn,
+} from '@/components/roles/roleMenu';
 import { Button } from '@/components/ui/Button';
 import { RadioGroup } from '@/components/ui/RadioGroup';
 import { useSetGovernanceSession } from '@/components/votingCenter/useVotingCenter';
@@ -47,7 +51,9 @@ export function SurveyAnswerAccess({
   const eligible = roles.filter(
     (role, tag) => tags?.includes(tag) && !(role === 'drep' && scriptDRep),
   );
-  const active = eligible.find((role) => role === session?.role);
+  const active = eligible.find(
+    (role) => session && role === menuRole(session.role),
+  );
   const verified = useQuery({
     queryKey: [
       'survey-answer-roles',
@@ -61,7 +67,8 @@ export function SurveyAnswerAccess({
   });
   const verifiedRoles = eligible.filter(
     (role) =>
-      role === active || verified.data?.some((item) => item.role === role),
+      role === active ||
+      verified.data?.some((item) => menuRole(item.role) === role),
   );
   const signInRoles = eligible.filter(
     (role) =>
@@ -76,8 +83,11 @@ export function SurveyAnswerAccess({
     setError(false);
     setSwitching(true);
     try {
-      const next = await switchGovernanceRole(role);
-      if (next.role !== role || !next.credential)
+      const verifiedRole =
+        verified.data?.find((item) => item.role === role) ??
+        verified.data?.find((item) => menuRole(item.role) === role);
+      const next = await switchGovernanceRole(verifiedRole?.role ?? role);
+      if (menuRole(next.role) !== role || !next.credential)
         throw new Error('role_mismatch');
       setSession(next);
     } catch {

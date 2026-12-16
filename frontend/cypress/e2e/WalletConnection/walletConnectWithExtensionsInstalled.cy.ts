@@ -217,7 +217,7 @@ describe('Cancelling a pending wallet prompt', () => {
 });
 
 describe('Role-first browser wallet connection', () => {
-  it('probes on Preview without signing and offers only the registered DRep role', () => {
+  it('probes on Preview without signing and offers both roles from the wallet', () => {
     const stakeSignature = Cypress.sinon.stub();
     const roleSignature = Cypress.sinon.stub();
     cy.intercept('POST', '**/auth/browser-wallet/challenge').as(
@@ -240,7 +240,7 @@ describe('Role-first browser wallet connection', () => {
     cy.contains('h2', en.votingCenter.roleAccess.choose)
       .should('have.text', en.votingCenter.roleAccess.choose)
       .and('be.focused');
-    cy.contains('button', 'Cardanizen').should('be.disabled');
+    cy.contains('button', 'Cardanizen / Stakeholder').should('be.enabled');
     cy.contains('button', 'Stake pool operator').should('be.disabled');
     cy.contains('button', 'Committee member').should('be.disabled');
     cy.contains('button', /^DRep$/)

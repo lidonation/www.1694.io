@@ -20,6 +20,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   endGovernanceSession,
   getVerifiedRoles,
+  type GovernanceSession,
   switchGovernanceRole,
   type GovernanceRole,
 } from '@/auth/governanceSession';
@@ -31,6 +32,7 @@ import { RolePicker } from '@/components/roles/RolePicker';
 import {
   continueAfterSignIn,
   isSurveyRole,
+  menuRole,
   isWalletRole,
   setWalletMenuOpen,
   setWalletMenuView,
@@ -91,14 +93,17 @@ export function WalletDropdown() {
   const isOwner = ownership.state === 'owner-claimed';
   const { isAuthenticated, requestSignIn } = useAuth();
   const reviewWaiting = useReviewMenu(isAuthenticated);
-  function roleLabel(role: GovernanceRole) {
-    const name = roleText(role);
-    return isSurveyRole(role) ? name : roleText('votingAs', { role: name });
+  function roleLabel(session: GovernanceSession) {
+    const { role, delegatedTo } = session;
+    const name = roleText(menuRole(role));
+    return isSurveyRole(role) || (role === 'stakeholder' && !delegatedTo)
+      ? name
+      : roleText('votingAs', { role: name });
   }
 
   let label = t('wallet');
   if (isConnected) label = t('walletConnected');
-  else if (activeRole) label = roleLabel(activeRole.role);
+  else if (activeRole) label = roleLabel(activeRole);
   if (isConnecting) label = t('connecting');
 
   async function signOut() {
@@ -116,15 +121,26 @@ export function WalletDropdown() {
   /** A verified role becomes the active one; any other role is signed in from the global popup. */
   function chooseRole(role: GovernanceRole) {
     setRoleError(false);
-    if (activeRole?.role === role) {
-      if (!isSurveyRole(role)) router.push(routes.votingCenter);
+    if (activeRole && menuRole(activeRole.role) === role) {
+      if (
+        !isSurveyRole(role) &&
+        (role !== 'stakeholder' || activeRole.delegatedTo)
+      )
+        router.push(routes.votingCenter);
       return;
     }
-    if (verifiedRoles.some((item) => item.role === role))
-      return switchGovernanceRole(role).then(
+    const verifiedRole =
+      verifiedRoles.find((item) => item.role === role) ??
+      verifiedRoles.find((item) => menuRole(item.role) === role);
+    if (verifiedRole)
+      return switchGovernanceRole(verifiedRole.role).then(
         (session) => {
           setGovernanceSession(session);
-          if (!isSurveyRole(role)) router.push(routes.votingCenter);
+          if (
+            !isSurveyRole(role) &&
+            (role !== 'stakeholder' || session.delegatedTo)
+          )
+            router.push(routes.votingCenter);
         },
         (error: unknown) => {
           setRoleError(true);
@@ -152,7 +168,7 @@ export function WalletDropdown() {
       <span className="flex min-w-0 flex-col">
         <span>{roleText('menu')}</span>
         <span className="type-caption text-text-secondary wrap-anywhere">
-          {activeRole ? roleLabel(activeRole.role) : roleText('noneYet')}
+          {activeRole ? roleLabel(activeRole) : roleText('noneYet')}
         </span>
       </span>
       <Icon name="chevron-right" size={16} />
@@ -306,9 +322,7 @@ export function WalletDropdown() {
               )}
               {!isConnected && activeRole && (
                 <>
-                  <p className="type-body-strong">
-                    {roleLabel(activeRole.role)}
-                  </p>
+                  <p className="type-body-strong">{roleLabel(activeRole)}</p>
                   <p className="type-caption text-text-secondary mb-2">
                     {t('roleOnly')}
                   </p>

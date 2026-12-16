@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { isAxiosError } from 'axios';
 import { sessionGeneration, type SignInIntent } from '@/auth/sessionState';
+import { walletMessageSigner } from '@/auth/walletMessageSigner';
 import { useAuth } from '@/context/authContext';
 import { useModals } from '@/context/globalContext';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
@@ -155,16 +156,16 @@ function ClaimSession({
       if (!current(id)) return;
       if (challenge.drepId !== target.drepId)
         throw new Error('Wrong DRep challenge');
-      const cip95 = walletApi?.cip95;
+      const sign = walletMessageSigner(walletApi, 'require-cip95');
       if (
         target.walletMatches &&
         activeProvider === AuthMethod.HOT_WALLET &&
         signingKey &&
-        cip95?.signData
+        sign
       ) {
         setStep({ kind: 'wallet', challenge, id, target });
         try {
-          const signed = await cip95.signData(
+          const signed = await sign(
             signingKey,
             Buffer.from(challenge.message).toString('hex'),
           );

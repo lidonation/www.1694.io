@@ -4,6 +4,7 @@ import {
   rewardAddressFromStakePublicKey,
 } from '@/lib/cardano/address';
 import { parseSignerJSON } from '@/auth/cardanoSigner';
+import { walletMessageSigner } from '@/auth/walletMessageSigner';
 import type {
   SignedProof,
   SigningChallenge,
@@ -15,14 +16,15 @@ const errorCode = (error: unknown) =>
     ? (error as { code: unknown }).code
     : undefined;
 
-/** CIP-30 signData through the session's wallet; never signTx or submitTx. */
+/** Sign data through the session's wallet; never signTx or submitTx. */
 export async function signChallenge(
-  wallet: Pick<CardanoApiWallet, 'signData'> | undefined,
+  wallet: Pick<CardanoApiWallet, 'signData' | 'cip95'> | undefined,
   challenge: SigningChallenge,
 ): Promise<WalletSignatureOutcome> {
-  if (!wallet?.signData) return { kind: 'cannot_sign' };
+  const sign = walletMessageSigner(wallet);
+  if (!sign) return { kind: 'cannot_sign' };
   try {
-    const signed = await wallet.signData(
+    const signed = await sign(
       addressBech32ToHex(challenge.stakeAddress),
       challenge.dataHex,
     );
