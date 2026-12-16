@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { CONFIGURED_NETWORK } from '@/constants';
-import { Modal } from '../ui/Modal';
+import { Modal, type ModalProps } from '../ui/Modal';
 import { Badge } from '../ui/Badge';
 import { NetworkLabel } from '../ui/NetworkLabel';
 
@@ -12,12 +12,16 @@ export function TransactionReviewDialog({
   children,
   actions,
   onClose,
+  dismissible = true,
+  finalFocus,
 }: {
   title: string;
   summary?: ReactNode;
   children?: ReactNode;
   actions?: ReactNode;
   onClose: () => void;
+  dismissible?: boolean;
+  finalFocus?: ModalProps['finalFocus'];
 }) {
   const t = useTranslations('delegationReview');
   return (
@@ -25,6 +29,9 @@ export function TransactionReviewDialog({
       size="wallet"
       open
       focusTitle
+      dismissible={dismissible}
+      hideCloseButton={!dismissible}
+      finalFocus={finalFocus}
       title={title}
       onOpenChange={(open) => {
         if (!open) onClose();

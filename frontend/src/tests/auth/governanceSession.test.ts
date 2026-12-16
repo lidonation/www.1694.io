@@ -12,6 +12,8 @@ vi.mock('@/services/axiosInstance', () => ({
 }));
 
 import {
+  endGovernanceSession,
+  getRoleWallet,
   readGovernanceIdentity,
   signInForGovernance,
 } from '@/auth/governanceSession';
@@ -88,6 +90,12 @@ test('a DRep can sign just the selected role without starting a stake account se
     '/auth/governance/login',
   ]);
   expect(mocks.signData).toHaveBeenCalledTimes(1);
+  expect(getRoleWallet({ role: 'drep', credential })).toBe(wallet);
+  expect(
+    getRoleWallet({ role: 'drep', credential: 'another' }),
+  ).toBeUndefined();
+  await endGovernanceSession();
+  expect(getRoleWallet({ role: 'drep', credential })).toBeUndefined();
 });
 
 test('a changed DRep key is rejected before the role challenge', async () => {

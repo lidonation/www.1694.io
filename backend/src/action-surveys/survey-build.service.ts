@@ -158,9 +158,8 @@ export class SurveyBuildService {
     input: PublicAnswerRequest,
   ) {
     const choice = feeChoiceSchema.safeParse(input.payment);
-    if (!choice.success || choice.data.mode !== 'self-pay')
-      return feeError('invalid_fee_choice', 422);
-    const prepared = await this.fees.prepareSurveyBuild(request, input.payment);
+    if (!choice.success) return feeError('invalid_fee_choice', 422);
+    const prepared = await this.fees.prepareSurveyBuild(request, choice.data);
     if (
       prepared.identity.role !== input.role ||
       prepared.identity.credential !== input.credential

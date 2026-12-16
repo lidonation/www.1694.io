@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
@@ -15,6 +15,7 @@ import { checkVotingFees, errorCode } from '@/lib/cardano/votingCenterFees';
 import type { CardanoApiWallet } from '@/models/wallet';
 import axios from '@/services/axiosInstance';
 import type {
+  SurveyAnswerTransaction,
   SurveyBuild,
   SurveyTransaction,
 } from '@/services/requests/surveyBuilder';
@@ -116,9 +117,11 @@ export function SurveyWalletProgress({
   build,
   reset,
   copy,
+  onConfirmed,
 }: {
-  build: SurveyTransaction;
+  build: SurveyTransaction | SurveyAnswerTransaction;
   reset: () => void;
+  onConfirmed?: (hash: string) => void;
   copy: Pick<OutcomeCopy, 'confirmed'> &
     Partial<Pick<OutcomeCopy, 'submitted'>>;
 }) {
@@ -139,7 +142,11 @@ export function SurveyWalletProgress({
         ? 10_000
         : false,
   });
-  if (status.data?.state === 'confirmed') return copy.confirmed;
+  const confirmed = status.data?.state === 'confirmed';
+  useEffect(() => {
+    if (confirmed) onConfirmed?.(build.txHash);
+  }, [build.txHash, confirmed, onConfirmed]);
+  if (confirmed) return copy.confirmed;
   return (
     <Progress
       submitted={copy.submitted}

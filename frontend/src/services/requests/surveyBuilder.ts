@@ -20,13 +20,17 @@ const review = size.extend({
   feeLovelace: lovelace.nullable(),
   externalBytes: epoch,
 });
-const transaction = z
-  .object({
-    txHash: z.string().regex(/^[0-9a-f]{64}$/),
-    unsignedTx: z.string().regex(/^(?:[0-9a-f]{2})+$/i),
-    feeLovelace: lovelace,
-    mode: z.literal('self-pay'),
-  })
+const feeDraft = z.object({
+  txHash: z.string().regex(/^[0-9a-f]{64}$/),
+  unsignedTx: z.string().regex(/^(?:[0-9a-f]{2})+$/i),
+  feeLovelace: lovelace,
+});
+const answerTransaction = feeDraft.extend({
+  mode: z.enum(['self-pay', 'sponsored']),
+  signing: z.literal('wallet'),
+});
+const transaction = feeDraft
+  .extend({ mode: z.literal('self-pay') })
   .and(
     z.discriminatedUnion('signing', [
       z.object({ signing: z.literal('wallet') }),
@@ -41,6 +45,7 @@ const build = transaction.and(
     submitActionInEpoch: epoch.optional(),
   }),
 );
+export type SurveyAnswerTransaction = z.infer<typeof answerTransaction>;
 export type SurveyMeasure = z.infer<typeof review>;
 export type SurveyTransaction = z.infer<typeof transaction>;
 export type SurveyBuild = z.infer<typeof build>;
@@ -87,7 +92,7 @@ export async function buildSurveyAnswer(
     rationale: draft.rationale,
     payment,
   });
-  const parsed = transaction.parse(data);
-  if (parsed.signing !== 'wallet') throw new Error('unexpected_signing_mode');
+  const parsed = answerTransaction.parse(data);
+  if (parsed.mode !== payment.mode) throw new Error('unexpected_fee_mode');
   return parsed;
 }
