@@ -5601,6 +5601,11 @@
       "signals": "Ishara nyingi zaidi"
     },
     "batch": {
+      "continue": "Endelea",
+      "noDonation": "Bila mchango",
+      "useAmount": "Tumia kiasi hiki",
+      "hint": "Chagua chaguo ili kuendelea. Fungua hatua tena ili kuibadilisha.",
+      "total": "Utalipa jumla ya {amount}",
       "selected": "Hatua {count, number} zimechaguliwa",
       "anchored": "Sababu iliyochapishwa itajumuishwa",
       "noAnchor": "Hakuna kiungo cha sababu",

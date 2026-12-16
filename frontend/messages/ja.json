@@ -5601,6 +5601,11 @@
       "signals": "シグナルが多い順"
     },
     "batch": {
+      "continue": "続ける",
+      "noDonation": "寄付しない",
+      "useAmount": "この金額を使う",
+      "hint": "選択すると次に進みます。ステップを開き直すと編集できます。",
+      "total": "合計 {amount} を支払います",
       "selected": "{count, number} 件を選択中",
       "anchored": "公開済みの理由を含めます",
       "noAnchor": "理由アンカーなし",

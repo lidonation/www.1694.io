@@ -1,3 +1,4 @@
+import { walkBatch } from './votingCenter/walkBatch';
 import * as governanceSession from '@/auth/governanceSession';
 import {
   readVoteReceipt,
@@ -1851,9 +1852,7 @@ test('declining group two preserves five confirmed votes and retries only the fi
       screen.getByRole('button', { name: 'Review and sign' }),
     ).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Review transactions' }),
-    );
+    await walkBatch();
     fireEvent.click(
       await screen.findByRole('button', { name: 'Sign all transactions' }),
     );
@@ -1876,9 +1875,7 @@ test('declining group two preserves five confirmed votes and retries only the fi
     fireEvent.click(
       screen.getByRole('button', { name: 'Review unsent votes' }),
     );
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Review transactions' }),
-    );
+    await walkBatch('fee');
     fireEvent.click(
       await screen.findByRole('button', { name: 'Sign all transactions' }),
     );
@@ -1944,9 +1941,7 @@ test('a confirmed transaction reads as confirmed even when the ballot cannot be 
     fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
     expect(await screen.findByText('2 actions selected')).toBeVisible();
     expect(screen.queryByText(/0 transactions/)).not.toBeInTheDocument();
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Review transactions' }),
-    );
+    await walkBatch();
     const group = await vi.waitFor(() => {
       const found = document.querySelector('[data-batch-group="1"]');
       if (!(found instanceof HTMLElement)) throw new Error('no group');
@@ -1998,9 +1993,7 @@ test('a vote sent elsewhere after review drops out of the unsent batch instead o
       ).toBeEnabled(),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Review transactions' }),
-    );
+    await walkBatch();
     await screen.findByRole('button', { name: 'Sign all transactions' });
     writeVoteReceipt(
       {
@@ -2245,9 +2238,7 @@ test('a newer server ballot invalidates a reviewed plan before any wallet signat
       ).toBeEnabled(),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Review transactions' }),
-    );
+    await walkBatch();
     await screen.findByRole('button', { name: 'Sign all transactions' });
     api.ballot = api.ballot.map((entry) => ({ ...entry, choice: 'no' }));
     fireEvent.click(
