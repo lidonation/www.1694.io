@@ -7,6 +7,9 @@ import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../messages/en.json';
 import { Container } from '@/components/layout/Container';
 
+// Shell structure tests do not mount the locale layout's IntlProvider.
+vi.mock('@/navigation', () => ({ usePathname: () => '/' }));
+
 const headerState = vi.hoisted(() => ({ suspended: false }));
 vi.mock('@/components/atoms/Header', () => ({
   Header: () => {

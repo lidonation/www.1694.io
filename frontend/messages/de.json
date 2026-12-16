@@ -6673,5 +6673,26 @@
     "more": "Mehr anzeigen",
     "loadingMore": "Weitere Umfragen werden geladen…",
     "moreFailed": "Weitere Umfragen konnten nicht geladen werden"
+  },
+  "globalSearch": {
+    "title": "1694.io durchsuchen",
+    "placeholder": "DReps, Aktionen, Vorschläge, Umfragen, Organisationen suchen…",
+    "close": "Suche schließen",
+    "recent": "Zuletzt besucht",
+    "clearRecent": "Verlauf löschen",
+    "hint": "Suche nach DReps, Governance-Aktionen, Vorschlägen, Umfragen, geförderten Organisationen und MBOs.",
+    "searching": "Suche läuft…",
+    "noResults": "Keine Treffer für „{query}“.",
+    "groupError": "Dieser Bereich kann gerade nicht durchsucht werden.",
+    "more": "Weitere Ergebnisse: {kind}",
+    "kinds": {
+      "drep": "DReps",
+      "action": "Governance-Aktionen",
+      "proposal": "Vorschläge",
+      "survey": "Umfragen",
+      "entity": "Geförderte Organisationen",
+      "mbo": "MBOs & Gruppen",
+      "voter": "Wähler"
+    }
   }
 }
