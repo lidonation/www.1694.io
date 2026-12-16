@@ -204,8 +204,14 @@ function FigureChart({
             )}
           </div>
         )}
-        <div className={table ? 'min-w-0' : 'sr-only'}>
-          <table className="type-body-small w-full table-fixed border-collapse wrap-anywhere">
+        <div
+          className={table ? 'min-w-0' : 'sr-only'}
+          data-table-scroll={table ? '' : undefined}
+          role={table ? 'region' : undefined}
+          aria-labelledby={table ? `${id}-title` : undefined}
+          tabIndex={table ? 0 : undefined}
+        >
+          <table className="type-body-small w-full min-w-md table-fixed border-collapse wrap-break-word">
             <caption className="sr-only">{chart.title}</caption>
             <thead>
               <tr>

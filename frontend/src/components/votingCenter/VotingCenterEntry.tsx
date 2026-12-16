@@ -55,7 +55,13 @@ function LiveActions() {
       </p>
       {stale && <p role="status">{t('read.stale')}</p>}
       {data.length ? (
-        <div className="pool-read-table min-w-0">
+        <div
+          data-table-scroll
+          role="region"
+          tabIndex={0}
+          aria-label={t('record.live')}
+          className="pool-read-table min-w-0"
+        >
           <table className="type-body-small w-full text-start">
             <caption className="sr-only">{t('record.live')}</caption>
             <thead className="type-caption text-text-secondary">

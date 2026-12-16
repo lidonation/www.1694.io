@@ -54,16 +54,20 @@ beforeEach(() => {
   state.loading = false;
   state.error = false;
 });
-test('names the opening and submits an encoded s query to the DRep list', () => {
+test('names the opening and opens the site-wide search overlay', async () => {
   renderUi(<HomeOpening />);
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
     'Cardano Voltaire Governance & Treasury Explorer',
   );
-  fireEvent.input(screen.getByRole('searchbox'), {
-    target: { value: 'ada & bob' },
-  });
-  fireEvent.submit(screen.getByRole('search'));
-  expect(state.push).toHaveBeenCalledWith('/dreps/list?s=ada+%26+bob');
+  fireEvent.click(
+    screen.getByRole('button', { name: /Search DReps, actions/ }),
+  );
+  expect(
+    await screen.findByRole('dialog', { name: 'Search 1694.io' }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole('combobox', { name: 'Search 1694.io' }),
+  ).toHaveFocus();
   expect(
     screen.getByRole('link', { name: 'Browse all DReps' }),
   ).toHaveAttribute('href', '/dreps/list');
@@ -116,7 +120,9 @@ test.each(['loading', 'error', 'stale', 'unknown', 'fresh'] as const)(
     if (mode === 'unknown') state.metrics = undefined;
     if (mode === 'stale') state.metrics = { ...fixture(), epoch: 592 };
     const { container } = renderUi(<HomeOpening />);
-    expect(screen.getByRole('searchbox')).toBeEnabled();
+    expect(
+      screen.getByRole('button', { name: /Search DReps, actions/ }),
+    ).toBeEnabled();
     if (mode === 'loading')
       expect(screen.getByText('Loading governance outlook…')).toBeVisible();
     if (mode === 'error') {
@@ -153,16 +159,22 @@ test('the live number stays mounted across refresh and freshness transitions', (
 });
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../messages/en.json';
-test('agents can find and fill the named search control', async () => {
+test('agents can find and open the search control', async () => {
   renderUi(<HomeOpening />);
   const agent = createAgent();
   await act(async () => {
     const result = await agent.act({
-      steps: [{ ref: 'Search DReps', action: 'setValue', args: ['ada'] }],
+      steps: [
+        {
+          ref: 'Search DReps, actions, proposals, surveys, entities…',
+          action: 'setOpen',
+          args: [true],
+        },
+      ],
     });
     expect(result, JSON.stringify(result)).toMatchObject({ ok: true });
   });
-  expect(screen.getByRole('searchbox')).toHaveValue('ada');
+  expect(await screen.findByRole('dialog')).toBeVisible();
 });
 
 test('keeps missing treasury and live counts unknown without falling back to legacy totals', () => {

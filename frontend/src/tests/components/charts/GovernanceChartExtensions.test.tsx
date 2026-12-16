@@ -110,6 +110,10 @@ test('long epoch tables preview six rows and expose the full values on request',
       preview={{ rows: 6, showAllLabel: 'Show all 73 epochs' }}
     />,
   );
+  const scrollRegion = screen.getByRole('region', { name: 'Epoch history' });
+  expect(scrollRegion).toHaveAttribute('data-table-scroll');
+  expect(scrollRegion).toHaveAttribute('tabindex', '0');
+  expect(screen.getByRole('table').parentElement).toBe(scrollRegion);
   expect(screen.getAllByRole('row')).toHaveLength(7);
   fireEvent.click(screen.getByRole('button', { name: 'Show all 73 epochs' }));
   expect(screen.getAllByRole('row')).toHaveLength(74);

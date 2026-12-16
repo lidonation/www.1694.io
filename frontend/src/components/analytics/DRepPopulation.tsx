@@ -152,8 +152,16 @@ export function DRepPopulation() {
               UTC
             </time>
           </p>
-          <div className="mt-space-3 overflow-x-auto">
-            <table className="type-body-small w-full tabular-nums">
+          <div
+            data-table-scroll
+            role="region"
+            aria-label={title}
+            tabIndex={0}
+            className="mt-space-3"
+          >
+            <table
+              className={`type-body-small w-full tabular-nums ${mode === 'compare' ? 'min-w-[36rem]' : 'min-w-80'}`}
+            >
               <caption className="sr-only">{title}</caption>
               <thead>
                 <tr>

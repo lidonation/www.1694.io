@@ -158,54 +158,84 @@ function Ballots({ row, open }: { row: Ballot; open: boolean }) {
         BigInt(0),
       )
     : BigInt(0);
+  // Draw what is known: a missing non-voter count still leaves the cast split.
+  const known = available.reduce<bigint>(
+    (sum, value) => sum + (value ?? BigInt(0)),
+    BigInt(0),
+  );
   return (
-    <dl
-      className="type-caption grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 gap-y-1"
-      data-vote-ballots=""
-    >
-      {items.map(([label, count, stake, tone], index) => {
-        const amount = lovelaceAdaValue(stake);
-        const weight = available[index];
-        return (
-          <div key={label} className="contents">
-            <dt className="text-text-secondary flex items-center gap-1.5">
+    <>
+      {known > BigInt(0) && (
+        <div
+          aria-hidden="true"
+          data-ballot-chart=""
+          className="bg-surface-sunken flex h-3 overflow-hidden rounded-full"
+        >
+          {items.map(([label, , , tone], index) => {
+            const weight = available[index];
+            if (!weight) return null;
+            return (
               <span
-                aria-hidden="true"
-                className={`size-2 shrink-0 rounded-full ${tone}`}
+                key={label}
+                data-ballot-segment={index}
+                className={tone}
+                style={{
+                  width: `${Number((weight * BigInt(1_000_000)) / known) / 10_000}%`,
+                }}
               />
-              {label}
-            </dt>
-            <dd className="m-0 text-end wrap-anywhere">
-              {row.body === 'committee'
-                ? count === null
-                  ? '—'
-                  : number(count)
-                : amount === null
+            );
+          })}
+        </div>
+      )}
+      <dl
+        className="type-caption grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 gap-y-1"
+        data-vote-ballots=""
+      >
+        {items.map(([label, count, stake, tone], index) => {
+          const amount = lovelaceAdaValue(stake);
+          const weight = available[index];
+          return (
+            <div key={label} className="contents">
+              <dt className="text-text-secondary flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className={`size-2 shrink-0 rounded-full ${tone}`}
+                />
+                {label}
+              </dt>
+              <dd className="m-0 text-end wrap-anywhere">
+                {row.body === 'committee'
                   ? count === null
                     ? '—'
                     : number(count)
-                  : ada(amount, 'list')}
-              {total > BigInt(0) && weight !== null && (
-                <>
-                  {' '}
-                  ·{' '}
-                  <b>
-                    {number(
-                      Number((weight * BigInt(1_000_000)) / total) / 1_000_000,
-                      {
-                        style: 'percent',
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      },
-                    )}
-                  </b>
-                </>
-              )}
-            </dd>
-          </div>
-        );
-      })}
-    </dl>
+                  : amount === null
+                    ? count === null
+                      ? '—'
+                      : number(count)
+                    : ada(amount, 'list')}
+                {total > BigInt(0) && weight !== null && (
+                  <>
+                    {' '}
+                    ·{' '}
+                    <b>
+                      {number(
+                        Number((weight * BigInt(1_000_000)) / total) /
+                          1_000_000,
+                        {
+                          style: 'percent',
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        },
+                      )}
+                    </b>
+                  </>
+                )}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+    </>
   );
 }
 

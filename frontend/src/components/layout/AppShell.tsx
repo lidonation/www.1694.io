@@ -5,6 +5,7 @@ import { FooterWithFeedback } from './FooterWithFeedback';
 import { ActionPageNavigation } from '@/components/governance/ActionPageNavigation';
 import { Container } from './Container';
 import { RouteCloud } from './RouteCloud';
+import { RecentVisitTracker } from '@/components/search/RecentVisitTracker';
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -34,6 +35,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <Suspense fallback={null}>
             <RouteCloud />
+          </Suspense>
+          <Suspense fallback={null}>
+            <RecentVisitTracker />
           </Suspense>
           <Container>
             <ActionPageNavigation>{children}</ActionPageNavigation>

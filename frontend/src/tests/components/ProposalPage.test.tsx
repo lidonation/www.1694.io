@@ -52,7 +52,12 @@ test('renders record context, safe source text and single outline without trunca
         container.querySelector('[data-slot="proposal-body"]')!,
       ) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
-  expect(screen.getByRole('table')).toHaveTextContent('Total requested');
+  const costs = screen.getByRole('region', { name: 'Cost breakdown' });
+  expect(costs).toHaveAttribute('data-table-scroll');
+  expect(costs).toHaveAttribute('tabindex', '0');
+  expect(costs.querySelector(':scope > table > tfoot')).toHaveTextContent(
+    'Total requested',
+  );
   expect(
     screen.getByText('No DRep poll has been published for this proposal.'),
   ).toBeInTheDocument();

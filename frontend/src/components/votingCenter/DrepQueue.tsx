@@ -275,7 +275,13 @@ export function DrepQueue({
           })}
         </p>
         {shown.length && onCast ? (
-          <div className="pool-read-table min-w-0">
+          <div
+            data-table-scroll
+            role="region"
+            tabIndex={0}
+            aria-label={t('caption')}
+            className="pool-read-table min-w-0"
+          >
             <table className="type-body-small w-full text-start">
               <caption className="sr-only">{t('caption')}</caption>
               <thead className="type-caption text-text-secondary">

@@ -253,30 +253,42 @@ function PollResultContent({
               strokeDasharray="2 1"
             />
           </svg>
-          <table className="w-full table-fixed border-collapse">
-            <caption className="sr-only">{t('results')}</caption>
-            <thead>
-              <tr>
-                {(['response', 'share', 'count', 'power'] as const).map((k) => (
-                  <th className={cell} scope="col" key={k}>
-                    {t(k)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {(['yes', 'no'] as const).map((key) => (
-                <tr key={key} className="border-border-subtle border-t">
-                  <th className={cell} scope="row">
-                    {t(key)}
-                  </th>
-                  <td className={cell}>{number(tally[key].sharePercent)}</td>
-                  <td className={cell}>{format.number(tally[key].count)}</td>
-                  <td className={cell}>{power(tally[key].powerAda)}</td>
+          <div
+            data-table-scroll
+            role="region"
+            tabIndex={0}
+            aria-label={t('results')}
+          >
+            <table className="w-full min-w-[24rem] table-fixed">
+              <caption className="sr-only">{t('results')}</caption>
+              <thead>
+                <tr>
+                  {(['response', 'share', 'count', 'power'] as const).map(
+                    (k) => (
+                      <th className={cell} scope="col" key={k}>
+                        {t(k)}
+                      </th>
+                    ),
+                  )}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {(['yes', 'no'] as const).map((key) => (
+                  <tr
+                    key={key}
+                    className="[&>*]:border-border-subtle [&>*]:border-t"
+                  >
+                    <th className={cell} scope="row">
+                      {t(key)}
+                    </th>
+                    <td className={cell}>{number(tally[key].sharePercent)}</td>
+                    <td className={cell}>{format.number(tally[key].count)}</td>
+                    <td className={cell}>{power(tally[key].powerAda)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p>{t('basis')}</p>
           <p>{t('knownOnly')}</p>
           <p>

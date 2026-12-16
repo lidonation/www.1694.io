@@ -108,14 +108,18 @@ export function RationalePreview({ text }: { text: string }) {
           img: ({ alt }) => <span>{alt}</span>,
           table: ({ children }) => (
             <div
-              className="max-w-full overflow-x-auto"
+              data-table-scroll
               role="region"
               lang={locale}
               translate="yes"
               aria-label={t('tableLabel')}
               tabIndex={0}
             >
-              <table translate="no" lang={lang}>
+              <table
+                translate="no"
+                lang={lang}
+                className="w-max min-w-full border-separate border-spacing-0 wrap-break-word [&_:is(td,th)]:max-w-80 [&_:is(td,th)]:p-2"
+              >
                 {children}
               </table>
             </div>

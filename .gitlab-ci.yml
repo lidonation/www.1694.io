@@ -209,6 +209,7 @@ app-preview:
         --set analytics.delegationStakeEnabled="${DELEGATION_STAKE_ENABLED:-${PREVIEW_DELEGATION_STAKE_ENABLED:-false}}" \
         --set backend.govtoolBudgetArchiveEnabled=true \
         --set backend.actionSentimentReadEnabled="${PREVIEW_ACTION_SENTIMENT_READ_ENABLED:-true}" \
+        --set backend.actionTurnoutEnabled="${PREVIEW_GATEWAY_ACTION_TURNOUT:-true}" \
         --set-string backend.votingCenterWalletSecret="${VOTING_CENTER_WALLET_SECRET:-}" \
         --set backend.votingCenterSurveyPublishEnabled="${VOTING_CENTER_SURVEY_PUBLISH_ENABLED:-false}" \
         --set backend.replicaCount=1 \
@@ -284,6 +285,7 @@ production:
         --set analytics.delegationStakeEnabled="${DELEGATION_STAKE_ENABLED:-false}" \
         --set-string backend.votingCenterWalletSecret="${VOTING_CENTER_WALLET_SECRET:-}" \
         --set backend.votingCenterSurveyPublishEnabled="${VOTING_CENTER_SURVEY_PUBLISH_ENABLED:-false}" \
+        --set backend.actionTurnoutEnabled="${GATEWAY_ACTION_TURNOUT:-true}" \
         --set backend.replicaCount=1 \
         --set frontend.replicaCount=2 \
         --set queue.replicaCount=2 \

@@ -126,12 +126,21 @@ export function Table<Row>({
   return (
     <>
       <div
+        data-table-scroll
+        role="region"
+        aria-label={caption}
+        tabIndex={0}
         className={cx(
-          'rounded-medium border-border-subtle bg-surface-raised hidden overflow-hidden border',
+          'rounded-medium border-border-subtle bg-surface-raised hidden border',
           tableFrom === 'lg' ? 'lg:block' : 'md:block',
         )}
       >
-        <table className="w-full table-fixed border-collapse">
+        <table
+          className={cx(
+            'w-full table-fixed border-collapse',
+            columns.length >= 4 && 'min-w-xl',
+          )}
+        >
           <caption className="sr-only">{caption}</caption>
           <thead className="bg-surface-sunken">
             <tr>

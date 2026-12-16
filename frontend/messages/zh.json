@@ -6673,5 +6673,26 @@
     "more": "显示更多",
     "loadingMore": "正在加载更多问卷…",
     "moreFailed": "无法加载更多问卷"
+  },
+  "globalSearch": {
+    "title": "搜索 1694.io",
+    "placeholder": "搜索 DRep、治理行动、提案、调查、机构…",
+    "close": "关闭搜索",
+    "recent": "最近访问",
+    "clearRecent": "清除最近访问",
+    "hint": "搜索 DRep、治理行动、提案、调查、受资助机构和 MBO。",
+    "searching": "正在搜索…",
+    "noResults": "没有与“{query}”匹配的结果。",
+    "groupError": "此部分暂时无法搜索。",
+    "more": "更多{kind}结果",
+    "kinds": {
+      "drep": "DRep",
+      "action": "治理行动",
+      "proposal": "提案",
+      "survey": "调查",
+      "entity": "受资助机构",
+      "mbo": "MBO 与团体",
+      "voter": "投票人"
+    }
   }
 }
