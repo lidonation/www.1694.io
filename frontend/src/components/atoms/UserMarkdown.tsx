@@ -118,10 +118,11 @@ function UserMarkdown({
                 role="region"
                 aria-label={t('markdownTable')}
                 tabIndex={0}
-                className="my-4 max-w-full overflow-x-auto focus-visible:outline-2"
+                data-table-scroll
+                className="my-4"
               >
                 <table
-                  className={`w-full border-collapse text-start [&_td]:border [&_td]:p-2 [&_th]:border [&_th]:p-2 [&_th]:text-start ${budgetTable ? '[&_td:nth-last-child(-n+2)]:whitespace-nowrap [&_th:nth-last-child(-n+2)]:whitespace-nowrap' : ''}`}
+                  className={`border-border-subtle [&_:is(td,th)]:border-border-subtle w-max min-w-full border-separate border-spacing-0 border-s text-start wrap-break-word [&_:is(td,th)]:max-w-80 [&_:is(td,th)]:border-e [&_:is(td,th)]:border-b [&_:is(td,th)]:p-2 [&_th]:border-t [&_th]:text-start ${budgetTable ? '[&_td:nth-last-child(-n+2)]:whitespace-nowrap [&_th:nth-last-child(-n+2)]:whitespace-nowrap' : ''}`}
                 >
                   {children}
                 </table>

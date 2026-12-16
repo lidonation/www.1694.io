@@ -16,9 +16,12 @@ test('wide table opts into 1024px and two tablet cards without changing defaults
   const { container, unmount } = renderUi(
     <Table {...props} tableFrom="lg" cardColumns={2} />,
   );
-  expect(container.querySelector('table')?.parentElement).toHaveClass(
-    'hidden',
-    'lg:block',
+  const scroller = screen.getByRole('region', { name: 'Actions' });
+  expect(scroller).toHaveClass('hidden', 'lg:block');
+  expect(scroller).toHaveAttribute('data-table-scroll');
+  expect(scroller).toHaveAttribute('tabindex', '0');
+  expect(scroller).toContainElement(
+    screen.getByRole('table', { name: 'Actions' }),
   );
   expect(container.querySelector('ul')).toHaveClass(
     'md:grid-cols-2',

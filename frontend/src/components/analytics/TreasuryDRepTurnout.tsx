@@ -147,41 +147,48 @@ export function TreasuryDRepTurnout() {
                 {t('openAction')}
               </Link>
             </div>
-            <table className="type-body-small w-full border-collapse">
-              <caption className="sr-only">{t('table')}</caption>
-              <thead className="type-label text-text-secondary">
-                <tr>
-                  <th scope="col" className="py-2 text-start">
-                    {t('category')}
-                  </th>
-                  <th scope="col" className="py-2 text-end">
-                    {t('power')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(([label, key]) => (
-                  <tr key={key} className="border-border-subtle border-t">
-                    <th
-                      scope="row"
-                      className="py-2 pe-2 text-start font-normal wrap-anywhere"
-                    >
-                      {t(label)}
+            <div
+              data-table-scroll
+              role="region"
+              aria-label={t('table')}
+              tabIndex={0}
+            >
+              <table className="type-body-small w-full border-collapse">
+                <caption className="sr-only">{t('table')}</caption>
+                <thead className="type-label text-text-secondary">
+                  <tr>
+                    <th scope="col" className="py-2 text-start">
+                      {t('category')}
                     </th>
-                    <td className="w-px py-2 text-end font-mono whitespace-nowrap tabular-nums">
-                      {result[key] === null
-                        ? t('missing')
-                        : adaValue(
-                            lovelaceAdaValue(result[key]),
-                            locale,
-                            'full',
-                            'signing',
-                          )}
-                    </td>
+                    <th scope="col" className="py-2 text-end">
+                      {t('power')}
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {rows.map(([label, key]) => (
+                    <tr key={key} className="border-border-subtle border-t">
+                      <th
+                        scope="row"
+                        className="py-2 pe-2 text-start font-normal wrap-anywhere"
+                      >
+                        {t(label)}
+                      </th>
+                      <td className="w-px py-2 text-end font-mono whitespace-nowrap tabular-nums">
+                        {result[key] === null
+                          ? t('missing')
+                          : adaValue(
+                              lovelaceAdaValue(result[key]),
+                              locale,
+                              'full',
+                              'signing',
+                            )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <p className="type-caption text-text-secondary">
               {t('automaticNote')}
             </p>

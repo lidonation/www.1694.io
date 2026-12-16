@@ -78,7 +78,13 @@ test('live displays unnormalized API values, not counters or an invented final',
   expect(container.textContent).toContain('62.5000%');
   expect(container.textContent).toContain('12.5000%');
   expect(container.textContent).not.toMatch(/final/i);
-  expect(screen.getByText(/Shares are by voting power/)).toBeInTheDocument();
+  const results = screen.getByRole('region', { name: 'Poll result' });
+  expect(results).toHaveAttribute('data-table-scroll');
+  expect(results).toHaveAttribute('tabindex', '0');
+  expect(results.querySelector(':scope > table > thead')).toBeInTheDocument();
+  expect(results).not.toContainElement(
+    screen.getByText(/Shares are by voting power/),
+  );
   expect(
     screen.getByTestId('poll-bar').querySelector('[data-side="no"]'),
   ).toHaveAttribute('width', '12.5000');

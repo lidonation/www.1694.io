@@ -59,6 +59,11 @@ test('published tables render within the full-width rationale', () => {
     within(table).getByRole('columnheader', { name: 'Proposal ID' }),
   ).toBeVisible();
   expect(within(table).getByRole('link', { name: /Action/ })).toBeVisible();
+  const scroller = screen.getByRole('region', { name: 'Table' });
+  expect(scroller).toContainElement(table);
+  expect(scroller).toHaveAttribute('tabindex', '0');
+  expect(scroller).toHaveAttribute('data-table-scroll');
+  expect(scroller.querySelector(':scope > table > thead')).toBeInTheDocument();
   expect(table.closest('[translate="no"]')).toHaveClass('w-full');
   expect(table.closest('[translate="no"]')).not.toHaveClass('max-w-prose');
 });

@@ -33,34 +33,42 @@ function List({ items }: { items: Item[] }) {
 function Table({ rows }: { rows: Row[] }) {
   const [first, ...rest] = rows;
   return (
-    <table className="type-body-small my-4 w-full table-fixed border-collapse text-start">
-      {first.header ? (
-        <thead>
-          <tr>
-            {first.cells.map((cell, index) => (
-              <th
-                key={index}
-                scope="col"
-                className="border-border-subtle border p-1 text-start"
-              >
-                {cell}
-              </th>
-            ))}
-          </tr>
-        </thead>
-      ) : null}
-      <tbody>
-        {(first.header ? rest : rows).map((row, i) => (
-          <tr key={i}>
-            {row.cells.map((cell, j) => (
-              <td key={j} className="border-border-subtle border p-1">
-                {cell}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div
+      data-table-scroll
+      role="region"
+      aria-label="Constitution table"
+      tabIndex={0}
+      className="my-4"
+    >
+      <table className="type-body-small w-full min-w-96 table-fixed border-collapse text-start">
+        {first.header ? (
+          <thead>
+            <tr>
+              {first.cells.map((cell, index) => (
+                <th
+                  key={index}
+                  scope="col"
+                  className="border-border-subtle border p-1 text-start"
+                >
+                  {cell}
+                </th>
+              ))}
+            </tr>
+          </thead>
+        ) : null}
+        <tbody>
+          {(first.header ? rest : rows).map((row, i) => (
+            <tr key={i}>
+              {row.cells.map((cell, j) => (
+                <td key={j} className="border-border-subtle border p-1">
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
