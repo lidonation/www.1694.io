@@ -103,13 +103,17 @@ it('uses exact stake and cohort-specific concentration', () => {
   expect(summarizePopulation([row(0)]).concentration).toBeNull();
 });
 it('combines multiple pages before computing the median', async () => {
-  const { controller } = setup(true);
+  const { controller, read } = setup(true);
   expect(
     (await controller.get({ population: 'registered' })).populations.registered,
   ).toMatchObject({
     count: 101,
     medianLovelace: '50',
     delegatedLovelace: '5050',
+  });
+  expect(read.mock.calls[1][1]).toMatchObject({
+    page: 2,
+    snapshot: 'capture-a',
   });
 });
 it.each(['duplicate', 'mixed', 'stale', 'snapshot'])(

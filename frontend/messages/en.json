@@ -860,6 +860,19 @@
       "depositsDefinition": "Stake address, DRep and governance action deposits. They are returned to their owners and are not treasury money."
     },
     "dreps": {
+      "population": {
+        "title": "DRep snapshot",
+        "compare": "Compare",
+        "context": "Epoch {epoch} · Voting power epoch {power} · Registered includes {inactive} inactive DReps. The period below does not affect this snapshot.",
+        "error": "Could not refresh the DRep snapshot.",
+        "stake": "Delegated stake",
+        "mean": "Mean stake per DRep",
+        "median": "Median stake per DRep",
+        "zero": "DReps with zero stake",
+        "addresses": "Delegating addresses",
+        "voted": "Voted at least once (lifetime)",
+        "top": "Stake held by top {n}"
+      },
       "counts": "Active and registered DReps",
       "concentration": "Voting power concentration",
       "turnout": "DRep turnout per governance action",

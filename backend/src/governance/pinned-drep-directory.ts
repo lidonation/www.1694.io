@@ -290,6 +290,7 @@ function validateRows(rows: Row[]) {
 }
 
 export type PinnedPageQuery = {
+  snapshot?: string;
   page: number;
   limit: number;
   registration: 'registered' | 'registered_or_retired';
@@ -364,6 +365,7 @@ export async function getPinnedDRepPage(
     query.credential,
     query.sort,
     query.order,
+    query.snapshot,
   ]);
   let pages = savedPages.get(gateway);
   if (!pages) {
@@ -398,6 +400,7 @@ export async function getPinnedDRepPage(
     );
     const { page, limit, total, total_pages } = value.pagination;
     if (
+      (query.snapshot !== undefined && value.snapshot !== query.snapshot) ||
       value.network !== network ||
       value.voting_power_epoch > value.epoch ||
       !matchesNumberedPage(value.pagination, query, value.data.length)

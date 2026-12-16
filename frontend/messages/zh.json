@@ -3782,6 +3782,19 @@
       "depositsDefinition": "权益地址、DRep 和治理行动的押金。它们会退还给所有者，不属于国库资金。"
     },
     "dreps": {
+      "population": {
+        "title": "DRep 快照",
+        "compare": "对比",
+        "context": "纪元 {epoch} · 投票权纪元 {power} · 已注册的 DRep 包括 {inactive} 名非活跃代表。下方的时间范围不影响此快照。",
+        "error": "无法刷新 DRep 快照。",
+        "stake": "委托权益",
+        "mean": "每位 DRep 的平均权益",
+        "median": "每位 DRep 的权益中位数",
+        "zero": "零权益 DRep",
+        "addresses": "委托地址数",
+        "voted": "曾经投过票的 DRep",
+        "top": "前 {n} 名的权益占比"
+      },
       "counts": "活跃和已注册的 DReps",
       "concentration": "投票权集中度",
       "turnout": "每项治理行动的 DRep 投票率",

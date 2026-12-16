@@ -44,7 +44,9 @@ export function AnalyticsFrame({
   refreshing,
   onRetry,
   content,
+  snapshot,
 }: {
+  snapshot?: React.ReactNode;
   tabs: readonly AnalyticsTab[];
   calendar: AnalyticsCalendar;
   data: AnalyticsData;
@@ -181,6 +183,7 @@ export function AnalyticsFrame({
       </div>
       <h2 className="sr-only">{t(`tabs.${tab}`)}</h2>
       <AnalyticsNavigation tab={tab} tabs={tabs} query={address.query} />
+      {snapshot}
       {data.status === 'error' ? (
         <div className="mt-space-5 max-w-[45rem]">
           <StatePanel
