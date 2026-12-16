@@ -45,6 +45,7 @@ export function SurveyAnswerSubmit({
   onConfirmed: (hash: string) => void;
 }) {
   const t = useTranslations('surveyDetail.answerSubmission');
+  const transaction = useTranslations('surveyBuilder');
   const format = useFormatter();
   const [wallets] = useState(browserWallets);
   const { walletApi } = useAuth();
@@ -68,6 +69,7 @@ export function SurveyAnswerSubmit({
     | 'closed'
     | 'signFailed'
     | 'declined'
+    | 'rejected'
     | 'expired'
   >();
   const [quote, setQuote] = useState<{
@@ -237,6 +239,9 @@ export function SurveyAnswerSubmit({
       else if (result.status === 'expired') {
         setQuote(undefined);
         setProblem('expired');
+      } else if (result.status === 'rejected') {
+        setQuote(undefined);
+        setProblem('rejected');
       } else setProblem('signFailed');
     } catch {
       if (active.current) setProblem('signFailed');
@@ -278,7 +283,10 @@ export function SurveyAnswerSubmit({
         disabled={Boolean(phase || quote) || (!preferred && !wallets.length)}
       />
       {problem && (
-        <Alert kind="danger" title={t(problem)}>
+        <Alert
+          kind="danger"
+          title={problem === 'rejected' ? transaction('rejected') : t(problem)}
+        >
           {null}
         </Alert>
       )}
