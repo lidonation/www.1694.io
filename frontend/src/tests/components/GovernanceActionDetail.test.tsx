@@ -137,7 +137,17 @@ test('Info actions show actual ballots and known non-voters without a ratificati
   const r = record();
   r.status = 'voting';
   r.votes.cast = [
-    { body: 'drep', yes: 1, no: 0, abstain: 0, didNotVote: null },
+    {
+      body: 'drep',
+      yes: 1,
+      no: 2,
+      abstain: 3,
+      didNotVote: null,
+      yesStakeLovelace: '1000000',
+      noStakeLovelace: '300000000',
+      abstainStakeLovelace: '100500000',
+      didNotVoteStakeLovelace: '1100000000',
+    },
     { body: 'spo', yes: 0, no: 0, abstain: 0, didNotVote: null },
     { body: 'committee', yes: 0, no: 1, abstain: 0, didNotVote: 3 },
   ];
@@ -154,12 +164,21 @@ test('Info actions show actual ballots and known non-voters without a ratificati
   const votes = within(screen.getByRole('region', { name: 'Votes' }));
   expect(votes.getByRole('heading', { name: 'Votes cast' })).toBeVisible();
   const [drep, spo, committee] = votes.getAllByRole('definition');
-  expect(drep).toHaveTextContent('Yes: 1');
-  expect(drep).not.toHaveTextContent(/not voted|did not vote/i);
-  expect(drep.querySelector('[data-ballot-segment="yes"]')).toBeInTheDocument();
-  expect(drep.querySelector('[data-ballot-segment="no"]')).toBeNull();
+  expect(votes.getByText(/no on-chain ratification threshold/)).toBeVisible();
+  expect(drep).toHaveTextContent(/Yes: 1 \(₳\s*1(?:\.00)?\)/);
+  expect(drep).toHaveTextContent(/Explicit No: 2 \(₳\s*300(?:\.00)?\)/);
+  expect(drep).toHaveTextContent(/Abstain: 3 \(₳\s*100\.50?\)/);
+  expect(drep).toHaveTextContent(
+    /Not voted yet: Count unavailable \(₳\s*1[,.]?100(?:\.00)?\)/,
+  );
+  expect(drep.querySelector('[data-ballot-bar]')).toBeNull();
   expect(spo.querySelector('[data-ballot-bar]')).toBeNull();
+  expect(spo).toHaveTextContent(
+    'Not voted yet: Count unavailable (Ada unavailable)',
+  );
+  expect(committee).toHaveTextContent('Explicit No: 1');
   expect(committee).toHaveTextContent('Not voted yet: 3');
+  expect(committee).not.toHaveTextContent(/Ada|₳/);
   const no = committee.querySelector('[data-ballot-segment="no"]');
   const pending = committee.querySelector('[data-ballot-segment="didNotVote"]');
   expect(no).toHaveClass('bg-status-danger');
@@ -186,10 +205,10 @@ test('closed Info actions label non-voters without implying voting is still open
   expect(segments[0]).toHaveAttribute('data-ballot-segment', 'didNotVote');
 });
 
-test('Info action abstentions use the shared neutral abstain tone', () => {
+test('committee abstentions use the shared neutral abstain tone', () => {
   const r = record();
   r.votes.cast = [
-    { body: 'drep', yes: 2, no: 0, abstain: 1, didNotVote: null },
+    { body: 'committee', yes: 2, no: 0, abstain: 1, didNotVote: 0 },
   ];
   show(r);
   const votes = within(screen.getByRole('region', { name: 'Votes' }));
@@ -199,6 +218,20 @@ test('Info action abstentions use the shared neutral abstain tone', () => {
   expect(abstain).toHaveClass('bg-text-secondary');
   expect(abstain).not.toHaveClass('bg-status-warning');
   expect(abstain).toHaveStyle({ flexGrow: '1' });
+});
+
+test('snapshot non-voters do not form a proportion with all cast DRep ballots', () => {
+  const r = record();
+  r.votes.cast = [{ body: 'drep', yes: 3, no: 1, abstain: 0, didNotVote: 7 }];
+  show(r);
+  const drep = within(screen.getByRole('region', { name: 'Votes' })).getByRole(
+    'definition',
+  );
+  expect(drep).toHaveTextContent('Not voted');
+  expect(drep).toHaveTextContent(
+    'Non-voter counts cover active DReps or pools in the stake snapshot',
+  );
+  expect(drep.querySelector('[data-ballot-bar]')).toBeNull();
 });
 
 test('Info actions distinguish unavailable vote counts from no votes cast', () => {
@@ -221,7 +254,7 @@ test('ratifiable actions keep the tally and the bootstrap not-counted state', ()
   expect(votes.getByRole('group', { name: 'Tally so far' })).toBeVisible();
   expect(votes.getByText(/Not counted/)).toBeVisible();
 });
-test('ratifiable actions put cast counts in the tally rows instead of a second list', () => {
+test('ratifiable actions preserve the tally and show available ballot breakdowns', () => {
   const r = record();
   r.type = 'treasury-withdrawal';
   const committee = r.votes.tallies.find((row) => row.body === 'committee')!;
@@ -235,7 +268,10 @@ test('ratifiable actions put cast counts in the tally rows instead of a second l
   expect(rows[2]).toHaveTextContent(
     'Votes cast: 6 Yes · 0 No · 0 Abstain · 1 did not vote',
   );
-  expect(votes.queryByRole('heading', { name: 'Votes cast' })).toBeNull();
+  expect(votes.getByRole('heading', { name: 'Votes cast' })).toBeVisible();
+  expect(votes.getAllByRole('definition').at(-1)).toHaveTextContent(
+    'Explicit No: 0',
+  );
 });
 test('empty votes, missing data, security-relevant eligibility, and no mandate', () => {
   const r = record();

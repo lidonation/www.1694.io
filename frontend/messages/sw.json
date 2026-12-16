@@ -2718,8 +2718,7 @@
       "committee": "Kamati ya Katiba"
     },
     "bodyCount": "{body} ({count, number})",
-    "largest": "Watano wenye nguvu kubwa zaidi ya kura.",
-    "everyMember": "Kila mjumbe wa kamati.",
+    "recentVotes": "Kura za karibuni zaidi zinaonyeshwa kwanza.",
     "caption": "{body, select, dreps {DReps} pools {Vikundi vya staking} other {Wajumbe wa kamati}} na jinsi walivyopiga kura",
     "columns": {
       "voter": "Mpiga kura",
@@ -2776,6 +2775,11 @@
     "cast": "Kura zilizopigwa",
     "counts": "{yes, number} Ndiyo · {no, number} Hapana · {abstain, number} Kutoegemea upande",
     "didNotVote": "{count, number} hawakupiga kura",
+    "explicitNo": "Kura za Hapana",
+    "snapshotNonVoters": "Idadi ya wasiochagua inahusu DRep au pool hai katika snapshot ya stake; kura zilizopigwa zinajumuisha kura zote.",
+    "countUnavailable": "Idadi haipatikani",
+    "adaUnavailable": "Kiasi cha Ada hakipatikani",
+    "infoNoRatification": "Hii ni hatua ya taarifa. Kura zinaonyesha uungaji mkono au upinzani, lakini hakuna kiwango cha uidhinishaji kwenye mnyororo.",
     "whoVotes": "{bodies} hupiga kura kwa aina hii ya hatua.",
     "nonVoters": "Stake ambayo haikupiga kura huhesabiwa kama Hapana.",
     "security": "Mabadiliko haya ya kigezo yanagusa kigezo kinachohusu usalama, kwa hiyo vikundi vya staking pia hupiga kura kuhusu hilo.",

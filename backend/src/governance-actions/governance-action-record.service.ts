@@ -20,6 +20,7 @@ import { GatewayActions } from 'src/governance/gateway-actions';
 import { GatewayVotes } from 'src/governance/gateway-votes';
 import type { GovernanceActionRecord } from './governance-action-record.types';
 import type { BodyTally } from 'src/common/governance-tally.types';
+import type { TallyEnvelope } from 'src/governance/governance-tally-source';
 
 @Injectable()
 export class GovernanceActionRecordService {
@@ -76,9 +77,7 @@ export class GovernanceActionRecordService {
             tallyState: tally.tallyState,
             bootstrapPhase: tally.bootstrapPhase,
             securityRelevant: tally.securityRelevant,
-            cast: tally.tallies.map((body) =>
-              castVotes(body, tally.committeeDidNotVote),
-            ),
+            cast: tally.tallies.map((body) => castVotes(body, tally)),
           }
         : {
             tallies: [],
@@ -181,12 +180,32 @@ function depositState(
   return 'released';
 }
 
-/** Committee counts are seated members only, so they add up to the seats with the non-voters. */
+/** Ballot counts and snapshot stake, separate from the ledger's approval ratio. */
 function castVotes(
-  { body, yes, no, abstain, seatedYes, seatedNo, seatedAbstain }: BodyTally,
-  committeeDidNotVote: number | null | undefined,
+  row: BodyTally,
+  { committeeDidNotVote, notVoted }: TallyEnvelope,
 ): GovernanceActionRecord['votes']['cast'][number] {
-  if (body !== 'committee') return { body, yes, no, abstain, didNotVote: null };
+  const { body, yes, no, abstain, seatedYes, seatedNo, seatedAbstain } = row;
+  if (body !== 'committee')
+    return {
+      body,
+      yes,
+      no,
+      abstain,
+      didNotVote: notVoted?.[body].count ?? null,
+      yesStakeLovelace: row.yesStakeLovelace,
+      noStakeLovelace: row.noStakeLovelace,
+      abstainStakeLovelace: row.abstainStakeLovelace,
+      didNotVoteStakeLovelace: notVoted?.[body].lovelace ?? null,
+    };
+  const countOnly = {
+    body,
+    yesStakeLovelace: null,
+    noStakeLovelace: null,
+    abstainStakeLovelace: null,
+    didNotVoteStakeLovelace: null,
+  };
+  // When seating is known, all four counts partition the same set of seats.
   if (
     committeeDidNotVote === null ||
     committeeDidNotVote === undefined ||
@@ -194,9 +213,9 @@ function castVotes(
     seatedNo === null ||
     seatedAbstain === null
   )
-    return { body, yes, no, abstain, didNotVote: null };
+    return { ...countOnly, yes, no, abstain, didNotVote: null };
   return {
-    body,
+    ...countOnly,
     yes: seatedYes,
     no: seatedNo - committeeDidNotVote,
     abstain: seatedAbstain,

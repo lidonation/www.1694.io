@@ -2718,8 +2718,7 @@
       "committee": "Ủy ban Hiến pháp"
     },
     "bodyCount": "{body} ({count, number})",
-    "largest": "Năm bên có quyền biểu quyết lớn nhất.",
-    "everyMember": "Mọi thành viên của ủy ban.",
+    "recentVotes": "Các phiếu bầu mới nhất hiển thị trước.",
     "caption": "{body, select, dreps {DRep} pools {Nhóm cổ phần} other {Thành viên ủy ban}} và cách họ đã bỏ phiếu",
     "columns": {
       "voter": "Người bỏ phiếu",
@@ -2776,6 +2775,11 @@
     "cast": "Phiếu đã bỏ",
     "counts": "{yes, number} Có · {no, number} Không · {abstain, number} Phiếu trắng",
     "didNotVote": "{count, number} không bỏ phiếu",
+    "explicitNo": "Phiếu phản đối đã bỏ",
+    "snapshotNonVoters": "Số người chưa bỏ phiếu chỉ tính DRep hoặc pool đang hoạt động trong ảnh chụp stake; số phiếu đã bỏ gồm tất cả phiếu.",
+    "countUnavailable": "Không có số lượng",
+    "adaUnavailable": "Không có số lượng Ada",
+    "infoNoRatification": "Đây là hành động thông tin. Phiếu bầu thể hiện sự ủng hộ hoặc phản đối, nhưng không có ngưỡng phê chuẩn trên chuỗi.",
     "whoVotes": "{bodies} bỏ phiếu cho loại hành động này.",
     "nonVoters": "Cổ phần không bỏ phiếu được tính là Không.",
     "security": "Thay đổi tham số này liên quan đến một tham số có ảnh hưởng đến bảo mật, nên các nhóm cổ phần cũng bỏ phiếu cho hành động này.",
