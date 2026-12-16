@@ -1,12 +1,10 @@
 'use client';
 
-import { useState } from 'react';
 import { useFormatter, useTranslations, useNow } from 'next-intl';
-import { useRouter } from '@/navigation';
+import { GlobalSearch } from '@/components/search/GlobalSearch';
 import { headerDestinations as routes } from '@/components/layout/header.types';
 import { useGetMetricsQuery } from '@/hooks/useGetMetricsQuery';
 import { isMetricsStale } from '@/lib/metricsFreshness';
-import { SearchField } from '@/components/ui/SearchField';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import { Alert } from '@/components/ui/Alert';
@@ -156,8 +154,6 @@ export function HomeOpening({
   initialUnavailable?: boolean;
 }) {
   const t = useTranslations('homeOpening');
-  const router = useRouter();
-  const [query, setQuery] = useState('');
   return (
     <div className="home-opening gap-space-6 grid min-w-0 lg:grid-cols-12">
       <section aria-labelledby="home-title" className="min-w-0 lg:col-span-7">
@@ -170,28 +166,9 @@ export function HomeOpening({
         <p className="type-body-large text-text-secondary mt-space-4 max-w-[620px]">
           {t('sentence')}
         </p>
-        <form
-          role="search"
-          aria-label={t('searchLabel')}
-          className="mt-space-5 flex min-w-0 flex-col gap-3 sm:flex-row"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const params = new URLSearchParams();
-            if (query.trim()) params.set('s', query.trim());
-            router.push(`${routes.dreps}${params.size ? `?${params}` : ''}`);
-          }}
-        >
-          <div className="w-full max-w-[460px]">
-            <SearchField
-              label={t('searchLabel')}
-              placeholder={t('placeholder')}
-              name="s"
-              value={query}
-              onValueChange={setQuery}
-            />
-          </div>
-          <Button type="submit">{t('search')}</Button>
-        </form>
+        <div role="search" className="mt-space-5 w-full max-w-[560px] min-w-0">
+          <GlobalSearch />
+        </div>
         <div className="mt-space-4 gap-x-space-6 flex flex-wrap gap-y-3">
           <Link href={routes.dreps}>{t('browse')}</Link>
           <Link href={routes.aboutDreps}>{t('about')}</Link>

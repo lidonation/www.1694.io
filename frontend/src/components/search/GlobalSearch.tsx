@@ -1,0 +1,312 @@
+'use client';
+
+import {
+  Command,
+  CommandGroup,
+  CommandGroupLabel,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+} from '@ui-sdk/react/command';
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from '@ui-sdk/react/dialog';
+import { useTranslations } from 'next-intl';
+import { Fragment, useEffect, useState } from 'react';
+import { useRouter } from '@/navigation';
+import { Icon } from '@/components/ui/Icon';
+import { cx, focusRing } from '@/components/ui/classes';
+import {
+  GLOBAL_SEARCH_MIN,
+  runGlobalSearch,
+  searchers,
+  type GroupState,
+} from '@/lib/globalSearch';
+import {
+  clearRecentVisits,
+  useRecentVisits,
+  type VisitKind,
+} from '@/lib/recentVisits';
+
+const DEBOUNCE_MS = 250;
+const MORE = 'more:';
+const CLEAR = 'clear-recent';
+
+const itemClass =
+  'flex min-h-11 cursor-pointer items-center gap-3 rounded-medium px-3 py-2 text-text-primary data-highlighted:bg-surface-raised';
+const labelClass = 'type-label text-text-secondary px-3 pt-space-4 pb-space-2';
+
+function useGlobalResults(query: string) {
+  const [result, setResult] = useState<{ query: string; groups: GroupState[] }>(
+    {
+      query: '',
+      groups: [],
+    },
+  );
+  const q = query.trim();
+  useEffect(() => {
+    if (q.length < GLOBAL_SEARCH_MIN) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      setResult({ query: q, groups: [] });
+      void runGlobalSearch(q, controller.signal, (group) =>
+        setResult((current) => {
+          const next = current.groups.filter(
+            (item) => item.kind !== group.kind,
+          );
+          next.push(group);
+          const order = searchers.map((s) => s.kind);
+          return {
+            query: q,
+            groups: next.toSorted(
+              (a, b) => order.indexOf(a.kind) - order.indexOf(b.kind),
+            ),
+          };
+        }),
+      );
+    }, DEBOUNCE_MS);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [q]);
+  return q.length < GLOBAL_SEARCH_MIN || result.query !== q
+    ? []
+    : result.groups;
+}
+
+/**
+ * The site-wide search: the field opens a full-page overlay that searches
+ * every model with a record page at once, with recent visits before typing.
+ */
+export function GlobalSearch({
+  placeholder,
+  className,
+}: {
+  placeholder?: string;
+  className?: string;
+}) {
+  const t = useTranslations('globalSearch');
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const recent = useRecentVisits();
+  const groups = useGlobalResults(query);
+  const searching = query.trim().length >= GLOBAL_SEARCH_MIN;
+  const loading = groups.some((group) => group.status === 'loading');
+  const shown = groups.filter(
+    (group) => group.status !== 'ok' || group.hits.length > 0 || group.scope,
+  );
+  const allDone = groups.length === searchers.length && !loading;
+  const kindLabel = (kind: VisitKind) => t(`kinds.${kind}`);
+
+  const go = (href: string) => {
+    setOpen(false);
+    router.push(href);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger
+        className={cx(
+          'border-border-strong bg-surface-raised text-text-secondary rounded-pill flex h-12 w-full min-w-0 cursor-text items-center gap-3 border ps-3 pe-4 text-start',
+          focusRing,
+          className,
+        )}
+        data-testid="global-search-trigger"
+      >
+        <Icon name="search" size={20} />
+        <span className="type-body truncate">
+          {query || placeholder || t('placeholder')}
+        </span>
+      </DialogTrigger>
+      <DialogBackdrop className="bg-surface-page/80 fixed inset-0 z-50 backdrop-blur-sm" />
+      <DialogContent
+        className="bg-surface-page fixed inset-0 z-50 flex flex-col overflow-hidden outline-none"
+        data-testid="global-search-overlay"
+      >
+        <DialogTitle className="sr-only">{t('title')}</DialogTitle>
+        <Command
+          filter={false}
+          query={query}
+          onQueryChange={(next) => setQuery(next)}
+          status={
+            searching && loading && shown.length === 0 ? 'loading' : 'idle'
+          }
+          onAction={(value) => {
+            if (value === CLEAR) {
+              clearRecentVisits();
+              return;
+            }
+            go(value.startsWith(MORE) ? value.slice(MORE.length) : value);
+          }}
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          <div className="border-border-subtle border-b">
+            <div className="px-space-4 py-space-3 mx-auto flex w-full max-w-[760px] items-center gap-3">
+              <span className="text-text-secondary flex">
+                <Icon name="search" size={20} />
+              </span>
+              <CommandInput
+                aria-label={t('title')}
+                placeholder={placeholder || t('placeholder')}
+                className="type-body-large text-text-primary placeholder:text-text-secondary h-12 min-w-0 flex-1 bg-transparent outline-none"
+                data-testid="global-search-input"
+              />
+              <DialogClose
+                aria-label={t('close')}
+                className={cx(
+                  'text-text-secondary hover:bg-surface-sunken flex size-10 shrink-0 items-center justify-center rounded-full',
+                  focusRing,
+                )}
+              >
+                <Icon name="x" size={20} />
+              </DialogClose>
+            </div>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <div className="px-space-4 pb-space-8 mx-auto w-full max-w-[760px]">
+              {searching ? (
+                <>
+                  {allDone &&
+                  groups.every(
+                    (group) => group.status === 'ok' && group.hits.length === 0,
+                  ) ? (
+                    <p
+                      role="status"
+                      className="type-body text-text-secondary py-space-8 text-center"
+                    >
+                      {t('noResults', { query: query.trim() })}
+                    </p>
+                  ) : null}
+                  {loading && shown.length === 0 ? (
+                    <p
+                      role="status"
+                      className="type-body text-text-secondary py-space-8 text-center"
+                    >
+                      {t('searching')}
+                    </p>
+                  ) : null}
+                </>
+              ) : recent.length === 0 ? (
+                <p className="type-body text-text-secondary py-space-8 text-center">
+                  {t('hint')}
+                </p>
+              ) : null}
+              <CommandList>
+                {searching ? (
+                  shown.map((group, index) => (
+                    <Fragment key={group.kind}>
+                      {index > 0 ? (
+                        <CommandSeparator className="border-border-subtle my-space-2 border-t" />
+                      ) : null}
+                      <CommandGroup
+                        data-testid={`global-search-group-${group.kind}`}
+                      >
+                        <CommandGroupLabel className={labelClass}>
+                          {kindLabel(group.kind)}
+                          {group.status === 'ok' && group.scope ? (
+                            <span className="ms-2 font-normal">
+                              {group.scope}
+                            </span>
+                          ) : null}
+                          {group.status === 'ok' &&
+                          typeof group.total === 'number' ? (
+                            <span className="ms-2 font-normal">
+                              {group.total}
+                            </span>
+                          ) : null}
+                        </CommandGroupLabel>
+                        {group.status === 'loading' ? (
+                          <p className="type-body-small text-text-secondary px-3 py-2">
+                            {t('searching')}
+                          </p>
+                        ) : null}
+                        {group.status === 'error' ? (
+                          <p className="type-body-small text-text-secondary px-3 py-2">
+                            {t('groupError')}
+                          </p>
+                        ) : null}
+                        {group.status === 'ok'
+                          ? group.hits.map((hit) => (
+                              <CommandItem
+                                key={hit.href}
+                                value={hit.href}
+                                label={hit.title}
+                                className={itemClass}
+                              >
+                                <span className="flex min-w-0 flex-1 flex-col">
+                                  <span className="type-body truncate">
+                                    {hit.title}
+                                  </span>
+                                  {hit.detail ? (
+                                    <span className="type-caption text-text-secondary truncate">
+                                      {hit.detail}
+                                    </span>
+                                  ) : null}
+                                </span>
+                              </CommandItem>
+                            ))
+                          : null}
+                        <CommandItem
+                          value={`${MORE}${group.moreHref}`}
+                          label={t('more', { kind: kindLabel(group.kind) })}
+                          className={cx(itemClass, 'text-text-link')}
+                          data-testid={`global-search-more-${group.kind}`}
+                        >
+                          <span className="type-body-small flex-1">
+                            {t('more', { kind: kindLabel(group.kind) })}
+                          </span>
+                          <Icon name="arrow-right" size={16} />
+                        </CommandItem>
+                      </CommandGroup>
+                    </Fragment>
+                  ))
+                ) : recent.length > 0 ? (
+                  <CommandGroup data-testid="global-search-recent">
+                    <CommandGroupLabel className={labelClass}>
+                      {t('recent')}
+                    </CommandGroupLabel>
+                    {recent.map((visit) => (
+                      <CommandItem
+                        key={visit.href}
+                        value={visit.href}
+                        label={visit.title}
+                        className={itemClass}
+                      >
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="type-body truncate">
+                            {visit.title}
+                          </span>
+                          <span className="type-caption text-text-secondary">
+                            {kindLabel(visit.kind)}
+                          </span>
+                        </span>
+                      </CommandItem>
+                    ))}
+                    <CommandItem
+                      value={CLEAR}
+                      label={t('clearRecent')}
+                      className={cx(
+                        itemClass,
+                        'type-body-small text-text-secondary',
+                      )}
+                    >
+                      {t('clearRecent')}
+                    </CommandItem>
+                  </CommandGroup>
+                ) : null}
+              </CommandList>
+            </div>
+          </div>
+        </Command>
+      </DialogContent>
+    </Dialog>
+  );
+}

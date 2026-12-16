@@ -6673,5 +6673,26 @@
     "more": "Hiển thị thêm",
     "loadingMore": "Đang tải thêm khảo sát…",
     "moreFailed": "Không thể tải thêm khảo sát"
+  },
+  "globalSearch": {
+    "title": "Tìm kiếm 1694.io",
+    "placeholder": "Tìm DRep, hành động, đề xuất, khảo sát, tổ chức…",
+    "close": "Đóng tìm kiếm",
+    "recent": "Đã xem gần đây",
+    "clearRecent": "Xóa lịch sử",
+    "hint": "Tìm DRep, hành động quản trị, đề xuất, khảo sát, tổ chức được tài trợ và MBO.",
+    "searching": "Đang tìm…",
+    "noResults": "Không có kết quả cho “{query}”.",
+    "groupError": "Hiện không thể tìm trong mục này.",
+    "more": "Thêm kết quả {kind}",
+    "kinds": {
+      "drep": "DRep",
+      "action": "Hành động quản trị",
+      "proposal": "Đề xuất",
+      "survey": "Khảo sát",
+      "entity": "Tổ chức được tài trợ",
+      "mbo": "MBO & nhóm",
+      "voter": "Cử tri"
+    }
   }
 }

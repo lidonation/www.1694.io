@@ -6673,5 +6673,26 @@
     "more": "さらに表示",
     "loadingMore": "アンケートをさらに読み込み中…",
     "moreFailed": "追加のアンケートを読み込めませんでした"
+  },
+  "globalSearch": {
+    "title": "1694.io を検索",
+    "placeholder": "DRep、アクション、提案、アンケート、団体を検索…",
+    "close": "検索を閉じる",
+    "recent": "最近表示した項目",
+    "clearRecent": "履歴を消去",
+    "hint": "DRep、ガバナンスアクション、提案、アンケート、資金提供団体、MBO を検索できます。",
+    "searching": "検索中…",
+    "noResults": "「{query}」に一致する項目はありません。",
+    "groupError": "この項目は現在検索できません。",
+    "more": "{kind}の結果をさらに表示",
+    "kinds": {
+      "drep": "DRep",
+      "action": "ガバナンスアクション",
+      "proposal": "提案",
+      "survey": "アンケート",
+      "entity": "資金提供団体",
+      "mbo": "MBO・グループ",
+      "voter": "投票者"
+    }
   }
 }

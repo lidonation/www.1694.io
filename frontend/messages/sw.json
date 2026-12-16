@@ -6673,5 +6673,26 @@
     "more": "Onyesha zaidi",
     "loadingMore": "Inapakia tafiti zaidi…",
     "moreFailed": "Tafiti zaidi hazikuweza kupakiwa"
+  },
+  "globalSearch": {
+    "title": "Tafuta 1694.io",
+    "placeholder": "Tafuta DReps, hatua, mapendekezo, tafiti, taasisi…",
+    "close": "Funga utafutaji",
+    "recent": "Ulizotembelea hivi karibuni",
+    "clearRecent": "Futa historia",
+    "hint": "Tafuta DReps, hatua za utawala, mapendekezo, tafiti, taasisi zilizofadhiliwa na MBO.",
+    "searching": "Inatafuta…",
+    "noResults": "Hakuna kinacholingana na “{query}”.",
+    "groupError": "Sehemu hii haiwezi kutafutwa kwa sasa.",
+    "more": "Matokeo zaidi ya {kind}",
+    "kinds": {
+      "drep": "DReps",
+      "action": "Hatua za utawala",
+      "proposal": "Mapendekezo",
+      "survey": "Tafiti",
+      "entity": "Taasisi zilizofadhiliwa",
+      "mbo": "MBO na vikundi",
+      "voter": "Wapiga kura"
+    }
   }
 }

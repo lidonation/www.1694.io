@@ -6690,5 +6690,26 @@
     "more": "Show more",
     "loadingMore": "Loading more surveys…",
     "moreFailed": "More surveys could not be loaded"
+  },
+  "globalSearch": {
+    "title": "Search 1694.io",
+    "placeholder": "Search DReps, actions, proposals, surveys, entities…",
+    "close": "Close search",
+    "recent": "Recently visited",
+    "clearRecent": "Clear recent visits",
+    "hint": "Search DReps, governance actions, proposals, surveys, funded entities and MBOs.",
+    "searching": "Searching…",
+    "noResults": "Nothing matches “{query}”.",
+    "groupError": "This section could not be searched right now.",
+    "more": "More {kind} results",
+    "kinds": {
+      "drep": "DReps",
+      "action": "Governance actions",
+      "proposal": "Proposals",
+      "survey": "Surveys",
+      "entity": "Funded entities",
+      "mbo": "MBOs & groups",
+      "voter": "Voters"
+    }
   }
 }
