@@ -1,16 +1,31 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { readGovernanceIdentity } from '@/auth/governanceSession';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
-import { Checkbox } from '@/components/ui/Checkbox';
+import {
+  Accordion,
+  AccordionHeader,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from '@ui-sdk/react/accordion';
+import {
+  rationaleHosting,
+  rationalePublicationProblem,
+} from '@/lib/rationaleHosting';
+import {
+  readRationaleDraft,
+  saveRationaleDraft,
+} from '@/lib/votingCenterRationale';
+import { RATIONALE_CHARACTER_LIMIT } from '@/lib/votingCenterRationale.types';
+import { publishVotingCenterRationale } from '@/services/requests/publishVotingCenterRationale';
 import { Field } from '@/components/ui/Field';
 import { Link } from '@/components/ui/Link';
 import { Modal } from '@/components/ui/Modal';
-import { RadioGroup } from '@/components/ui/RadioGroup';
 import type { CardanoApiWallet } from '@/models/wallet';
 import { browserWallets } from '@/lib/cardano/browserWallets';
 import {
@@ -22,6 +37,7 @@ import { transactionExplorerUrl } from '@/lib/external/urls';
 import {
   checkVotingFees,
   DEFAULT_DONATION_ADA,
+  DONATION_PRESETS_ADA,
   donationLovelace,
   errorCode,
   prepareVotingFees,
@@ -66,12 +82,13 @@ type Problem = {
     | 'changed';
   reason?: string;
 };
+type Step = 'choice' | 'why' | 'survey' | 'fee' | 'gift' | 'wallet' | 'confirm';
 
 export function DrepVoteDialog({
   scope,
   title,
-  choice,
-  rationale,
+  choice: initialChoice,
+  rationale: existing,
   ballot,
   disabled = false,
   label,
@@ -91,12 +108,22 @@ export function DrepVoteDialog({
   const t = useTranslations('votingCenter');
   const tx = useTranslations('transactionResult');
   const result = useTranslations('delegationResult');
+  const [choice, setChoice] = useState(initialChoice);
+  const [rationale, setRationale] = useState(existing);
+  // The latest published rationale: a rationale published here outlives a closed dialog.
+  const [saved, setSaved] = useState(existing);
+  const [text, setText] = useState('');
+  const [publishing, setPublishing] = useState(false);
+  const [uploadProblem, setUploadProblem] = useState<
+    'closed' | 'session' | 'uploadFailed'
+  >();
+  const [step, setStep] = useState<Step>('choice');
+  const triggers = useRef(new Map<Step, HTMLButtonElement>());
+  const shownStep = useRef<Step | undefined>(undefined);
   const [open, setOpen] = useState(false);
   const [walletId, setWalletId] = useState('');
   const [walletApi, setWalletApi] = useState<CardanoApiWallet>();
   const wallets = open ? browserWallets() : [];
-  const selectedWallet =
-    walletId || (wallets.length === 1 ? wallets[0][0] : '');
   const [includeSurvey, setIncludeSurvey] = useState(
     ballot?.includeSurvey ?? true,
   );
@@ -221,6 +248,14 @@ export function DrepVoteDialog({
       }
     } else {
       setTimedOut(false);
+      setStep('choice');
+      const latest = readRationaleDraft(scope)?.publication ?? existing;
+      setChoice(initialChoice);
+      setSaved(latest);
+      setRationale(latest);
+      setText('');
+      setUploadProblem(undefined);
+      setWalletId('');
       if (!receipt) {
         setIncludeSurvey(ballot?.includeSurvey ?? true);
         setFeeMode('sponsored');
@@ -247,14 +282,57 @@ export function DrepVoteDialog({
     fn();
   };
 
-  const run = async () => {
+  const advance = (next: Step) => change(() => setStep(next));
+  const publish = async () => {
+    if (lock.current || !text.trim()) return;
+    lock.current = true;
+    setPublishing(true);
+    setUploadProblem(undefined);
+    let status: number | undefined;
+    try {
+      const flow = rationaleHosting(text, async (metadataText) => {
+        try {
+          return await publishVotingCenterRationale(scope, metadataText);
+        } catch (error) {
+          status = responseStatus(error);
+          throw error;
+        }
+      });
+      await flow.prepare();
+      if (!flow.snapshot().file) throw new Error('rationale_file');
+      await flow.upload();
+      const file = flow.anchor();
+      if (!file) throw new Error('rationale_upload');
+      const publication = { url: file.url, hash: file.hash };
+      // Keep the published text as the action's draft, as the rationale page does.
+      const previous = readRationaleDraft(scope);
+      saveRationaleDraft(scope, {
+        text,
+        privateSource: false,
+        checklist: previous?.checklist && {
+          ...previous.checklist,
+          include: false,
+        },
+        publication,
+      });
+      setSaved(publication);
+      setRationale(publication);
+      setStep(review.data?.survey ? 'survey' : 'fee');
+    } catch {
+      setUploadProblem(rationalePublicationProblem(status));
+    } finally {
+      lock.current = false;
+      setPublishing(false);
+    }
+  };
+  const run = async (selectedWallet = walletId) => {
     if (lock.current || !choice || receipt || !review.data) return;
     lock.current = true;
     setBusy('prepare');
     setProblem(undefined);
     try {
       const wallet =
-        walletApi ??
+        (draft ? walletApi : undefined) ??
         (await window.cardano?.[selectedWallet]?.enable({
           extensions: [{ cip: 95 }],
         }));
@@ -279,8 +357,10 @@ export function DrepVoteDialog({
               fee,
             }),
         );
-        if (prepared.status === 'offer-self-pay') setFallback(true);
-        else {
+        if (prepared.status === 'offer-self-pay') {
+          setFallback(true);
+          setStep('fee');
+        } else {
           setDraft(prepared.draft);
           setDraftBallot(ballot);
         }
@@ -322,7 +402,7 @@ export function DrepVoteDialog({
       setBusy('sign');
       const record = {
         hash: draft.txHash,
-        choice: draftBallot?.choice ?? choice,
+        choice,
         ballot: draftBallot,
         survey: !!survey,
         accepted: false,
@@ -346,8 +426,10 @@ export function DrepVoteDialog({
       }
       writeVoteReceipt(scope, null);
       setReceipt(null);
-      if (outcome.status === 'offer-self-pay') setFallback(true);
-      else if (outcome.status === 'rejected' || outcome.status === 'declined')
+      if (outcome.status === 'offer-self-pay') {
+        setFallback(true);
+        setStep('fee');
+      } else if (outcome.status === 'rejected' || outcome.status === 'declined')
         setProblem({ kind: outcome.status });
       else
         setProblem({
@@ -387,6 +469,22 @@ export function DrepVoteDialog({
   if (busy === 'prepare') buttonLabel = 'preparing';
   else if (busy === 'sign') buttonLabel = 'signing';
   else if (draft) buttonLabel = 'sign';
+  const current = draft
+    ? 'confirm'
+    : step === 'survey' && !review.data?.survey
+      ? 'fee'
+      : step;
+  useEffect(() => {
+    if (!open) {
+      shownStep.current = undefined;
+      return;
+    }
+    if (busy || publishing || receipt) return;
+    // Focus follows a step change only; opening keeps the title focus and a failure keeps its place.
+    if (shownStep.current && shownStep.current !== current)
+      triggers.current.get(current)?.focus();
+    shownStep.current = current;
+  }, [current, open, busy, publishing, receipt]);
   let actions;
   if (confirmed) {
     actions = (
@@ -423,12 +521,14 @@ export function DrepVoteDialog({
         {result('tryAgain')}
       </Button>
     ) : (
-      <Button
-        disabled={!review.data || !!busy || !validDonation || !selectedWallet}
-        onClick={() => void run()}
-      >
-        {t(`vote.${buttonLabel}`)}
-      </Button>
+      draft && (
+        <Button
+          disabled={!review.data || !!busy || !validDonation || !walletId}
+          onClick={() => void run()}
+        >
+          {t(`vote.${buttonLabel}`)}
+        </Button>
+      )
     );
   }
   let outcomeTitle = t(accepted ? 'vote.submitted' : 'vote.uncertain');
@@ -439,6 +539,293 @@ export function DrepVoteDialog({
     if (failure.kind === 'rejected') return result('rejectedAlert');
     return t(`vote.${failure.kind}`);
   };
+  const afterRationale = review.data?.survey ? 'survey' : 'fee';
+  const skip = t('vote.skip');
+  const choiceLabel = choice ? t(`choice.${choice}`) : '';
+  const steps: {
+    id: Step;
+    label: string;
+    summary: string;
+    content: ReactNode;
+  }[] = [
+    {
+      id: 'choice' as const,
+      label: t('review.yourChoice'),
+      summary: choiceLabel,
+      content: (
+        <div className="flex flex-wrap gap-2">
+          {(['yes', 'no', 'abstain'] as const).map((v) => (
+            <Button
+              type="button"
+              key={v}
+              variant="secondary"
+              aria-pressed={choice === v}
+              onClick={() => {
+                setChoice(v);
+                advance('why');
+              }}
+            >
+              {choice === v && <span aria-hidden="true">✓ </span>}
+              {t(`choice.${v}`)}
+            </Button>
+          ))}
+        </div>
+      ),
+    },
+    {
+      id: 'why' as const,
+      label: t('review.rationale'),
+      summary: rationale ? t('vote.included') : skip,
+      content: (
+        <>
+          {saved && (
+            <>
+              <p className="break-all">{saved.url}</p>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setRationale(saved);
+                  advance(afterRationale);
+                }}
+              >
+                {t('vote.useSaved')}
+              </Button>
+            </>
+          )}
+          <label className="grid gap-2">
+            {t('vote.why')}
+            <textarea
+              className="border-border-control bg-surface-page rounded-medium block w-full border p-3"
+              rows={4}
+              maxLength={RATIONALE_CHARACTER_LIMIT}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+            />
+          </label>
+          <p className="type-body-small text-text-secondary">
+            {t('rationale.permanence')}
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                setRationale(null);
+                advance(afterRationale);
+              }}
+            >
+              {t('vote.skipReason')}
+            </Button>
+            <Button
+              disabled={!text.trim() || publishing}
+              onClick={() => void publish()}
+            >
+              {t(publishing ? 'rationale.publishing' : 'rationale.publish')}
+            </Button>
+          </div>
+          {uploadProblem && (
+            <Alert kind="danger" title={t(`rationale.${uploadProblem}`)}>
+              {null}
+            </Alert>
+          )}
+        </>
+      ),
+    },
+    ...(review.data?.survey
+      ? [
+          {
+            id: 'survey' as const,
+            label: t('review.survey'),
+            summary: includeSurvey ? choiceLabel : skip,
+            content: (
+              <>
+                <p>
+                  {t(`review.source.${review.data.survey.source}`)} ·{' '}
+                  {t('vote.oneSignature')}
+                </p>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    setIncludeSurvey(true);
+                    advance('fee');
+                  }}
+                >
+                  {t('vote.includeSurvey')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    setIncludeSurvey(false);
+                    advance('fee');
+                  }}
+                >
+                  {t('vote.only')}
+                </Button>
+              </>
+            ),
+          },
+        ]
+      : []),
+    {
+      id: 'fee' as const,
+      label: t('vote.fee'),
+      summary: t(
+        mode === 'sponsored' ? 'vote.sponsoredSummary' : 'vote.selfPay',
+      ),
+      content: (
+        <>
+          {review.data &&
+          (fallback ||
+            (!sponsored &&
+              review.data.sponsorship.used < review.data.sponsorship.limit)) ? (
+            <Alert kind="warning" title={t('vote.unavailable')}>
+              {null}
+            </Alert>
+          ) : null}
+          {sponsored && review.data && (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                setFeeMode('sponsored');
+                setDonate(false);
+                advance('wallet');
+              }}
+            >
+              {t('vote.sponsored', {
+                current: review.data.sponsorship.used + 1,
+                limit: review.data.sponsorship.limit,
+              })}
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              setFeeMode('self-pay');
+              advance('gift');
+            }}
+          >
+            {t('vote.selfPay')}
+          </Button>
+        </>
+      ),
+    },
+    ...(mode === 'self-pay'
+      ? [
+          {
+            id: 'gift' as const,
+            label: t('vote.donate'),
+            summary: donate ? `${donation} ADA` : skip,
+            content: (
+              <>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => {
+                      setDonate(false);
+                      advance('wallet');
+                    }}
+                  >
+                    {t('vote.noGift')}
+                  </Button>
+                  {DONATION_PRESETS_ADA.map((v) => (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      key={v}
+                      onClick={() => {
+                        setDonation(v);
+                        setDonate(true);
+                        advance('wallet');
+                      }}
+                    >{`${v} ADA`}</Button>
+                  ))}
+                </div>
+                <Field
+                  label={t('vote.donation')}
+                  value={donation}
+                  onChange={(e) => {
+                    setDonation(e.target.value);
+                    setDonate(true);
+                  }}
+                  error={!validDonation ? t('vote.donationMinimum') : undefined}
+                />
+                <Button
+                  disabled={!validDonation || !donate}
+                  onClick={() => advance('wallet')}
+                >
+                  {t('vote.donate')}
+                </Button>
+              </>
+            ),
+          },
+        ]
+      : []),
+    {
+      id: 'wallet' as const,
+      label: t('vote.wallet'),
+      summary: wallets.find(([id]) => id === walletId)?.[1].name ?? walletId,
+      content: (
+        <>
+          {!wallets.length ? (
+            <p>{t('vote.noWallet')}</p>
+          ) : (
+            <p>{t(`vote.${busy ? 'preparing' : 'prepare'}`)}</p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {wallets.map(([id, w]) => (
+              <Button
+                type="button"
+                variant="secondary"
+                key={id}
+                onClick={() => {
+                  setWalletId(id);
+                  void run(id);
+                }}
+              >
+                {wallets.some(([other, x]) => other !== id && x.name === w.name)
+                  ? `${w.name} (${id})`
+                  : w.name}
+              </Button>
+            ))}
+          </div>
+        </>
+      ),
+    },
+    {
+      id: 'confirm' as const,
+      label: t('vote.confirm'),
+      summary: '',
+      content: (
+        <>
+          <p className="font-semibold">
+            {title} · {choiceLabel}
+          </p>
+          {rationale && (
+            <p className="break-all">
+              {t('review.rationale')}: {rationale.url}
+            </p>
+          )}
+          {survey && (
+            <p>
+              {t('review.survey')}: {choiceLabel}
+            </p>
+          )}
+          {donate && mode === 'self-pay' && (
+            <p>
+              {t('vote.donation')}: {donation}
+            </p>
+          )}
+        </>
+      ),
+    },
+  ];
+  const position = steps.findIndex((row) => row.id === current);
   return (
     <Modal
       open={open}
@@ -446,11 +833,11 @@ export function DrepVoteDialog({
       title={t(confirmed ? 'vote.confirmed' : 'vote.title')}
       size="preferences"
       focusTitle
-      dismissible={!busy}
-      hideCloseButton={!!busy || confirmed}
+      dismissible={!busy && !publishing}
+      hideCloseButton={!!busy || publishing || confirmed}
       trigger={
         hidden && !receipt ? undefined : (
-          <Button fullWidth disabled={!receipt && (!choice || disabled)}>
+          <Button fullWidth disabled={!receipt && (!initialChoice || disabled)}>
             {receipt && !confirmed ? t('vote.viewSubmission') : label}
           </Button>
         )
@@ -485,123 +872,72 @@ export function DrepVoteDialog({
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          <p className="type-label">
-            {title} · {choice && t(`choice.${choice}`)}
+          <p className="type-label wrap-anywhere">{title}</p>
+          <p className="text-text-secondary type-body-small">
+            {t('vote.public')}
           </p>
-          {rationale ? (
-            <p className="break-all">
-              {t('review.rationale')}:{' '}
-              <span className="font-mono">{rationale.url}</span>
-            </p>
-          ) : (
-            <p>{t('review.noRationale')}</p>
-          )}
-          <p>{t('vote.public')}</p>
-          {wallets.length === 0 ? (
-            <Alert kind="warning" title={t('vote.noWallet')}>
-              {null}
-            </Alert>
-          ) : null}
-          {wallets.length > 1 ? (
-            <RadioGroup
-              disabled={!!busy}
-              label={t('vote.wallet')}
-              value={walletId}
-              onValueChange={(id) =>
-                change(() => {
-                  setWalletId(id);
-                  setWalletApi(undefined);
-                })
-              }
-              options={wallets.map(([id, extension]) => ({
-                value: id,
-                label: extension.name,
-              }))}
-            />
-          ) : null}
-          {review.isPending && !receipt && (
-            <p role="status">{t('vote.loading')}</p>
-          )}
+          {review.isPending && <p role="status">{t('vote.loading')}</p>}
           {review.data && (
-            <>
-              {review.data.survey ? (
-                <div>
-                  <Checkbox
-                    checked={includeSurvey}
-                    disabled={!!busy}
-                    onCheckedChange={(checked) =>
-                      change(() => setIncludeSurvey(checked))
-                    }
-                    label={t('vote.includeSurvey')}
-                  />
-                  <p>
-                    {t(`review.source.${review.data.survey.source}`)} ·{' '}
-                    {t('vote.oneSignature')}
-                  </p>
-                </div>
-              ) : (
-                <p>{t('review.noSurvey')}</p>
-              )}
-              {fallback ||
-              (!sponsored &&
-                review.data.sponsorship.used <
-                  review.data.sponsorship.limit) ? (
-                <Alert kind="warning" title={t('vote.unavailable')}>
-                  {null}
-                </Alert>
-              ) : null}
-              <RadioGroup
-                disabled={!!busy}
-                label={t('vote.fee')}
-                value={mode}
-                onValueChange={(value) =>
-                  change(() =>
-                    setFeeMode(
-                      value === 'sponsored' ? 'sponsored' : 'self-pay',
-                    ),
-                  )
-                }
-                options={[
-                  ...(sponsored
-                    ? [
-                        {
-                          value: 'sponsored',
-                          label: t('vote.sponsored', {
-                            current: review.data.sponsorship.used + 1,
-                            limit: review.data.sponsorship.limit,
-                          }),
-                        },
-                      ]
-                    : []),
-                  { value: 'self-pay', label: t('vote.selfPay') },
-                ]}
-              />
-              {mode === 'self-pay' && (
-                <>
-                  <Checkbox
-                    checked={donate}
-                    disabled={!!busy}
-                    onCheckedChange={(checked) =>
-                      change(() => setDonate(checked))
-                    }
-                    label={t('vote.donate')}
-                  />
-                  {donate && (
-                    <Field
-                      label={t('vote.donation')}
-                      value={donation}
-                      disabled={!!busy}
-                      onChange={(event) =>
-                        change(() => setDonation(event.target.value))
-                      }
-                      error={
-                        !validDonation ? t('vote.donationMinimum') : undefined
-                      }
-                    />
-                  )}
-                </>
-              )}
-            </>
+            <Accordion
+              value={[current]}
+              collapsible={false}
+              disabled={!!busy || publishing}
+              onValueChange={([next]) => {
+                const target = steps.find((row) => row.id === next);
+                if (target) advance(target.id);
+              }}
+            >
+              {steps.map(({ id, label, summary, content }, index) => {
+                const completed = index < position;
+                return (
+                  <AccordionItem
+                    key={id}
+                    value={id}
+                    disabled={index > position}
+                    className="border-border-subtle border-t"
+                  >
+                    <AccordionHeader>
+                      <AccordionTrigger
+                        ref={(node) => {
+                          if (node) triggers.current.set(id, node);
+                          else triggers.current.delete(id);
+                        }}
+                        className="flex w-full items-center gap-3 py-4 text-start font-semibold focus-visible:outline"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`grid size-8 shrink-0 place-items-center rounded-full ${completed ? 'bg-status-success-bg text-status-success' : current === id ? 'bg-action-primary text-action-on-primary' : 'bg-surface-sunken'}`}
+                        >
+                          {completed ? '✓' : index + 1}
+                        </span>
+                        <span className="min-w-0 flex-1 wrap-anywhere">
+                          {label}
+                        </span>
+                        {completed && (
+                          <span className="text-text-secondary max-w-[43%] text-end text-sm font-normal wrap-anywhere">
+                            {summary}
+                          </span>
+                        )}
+                        <span
+                          aria-hidden="true"
+                          className={`me-1 size-2 shrink-0 border-r-2 border-b-2 ${current === id ? 'rotate-225' : 'rotate-45'}`}
+                        />
+                      </AccordionTrigger>
+                    </AccordionHeader>
+                    <AccordionPanel>
+                      {current === id && (
+                        <fieldset
+                          disabled={!!busy || publishing}
+                          className="flex min-w-0 flex-col gap-4 pt-2 pb-5"
+                        >
+                          {content}
+                        </fieldset>
+                      )}
+                    </AccordionPanel>
+                  </AccordionItem>
+                );
+              })}
+            </Accordion>
           )}
           {draft && (
             <p role="status">

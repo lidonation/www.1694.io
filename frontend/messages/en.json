@@ -162,6 +162,14 @@
   },
   "surveyDetail": {
     "answerSubmission": {
+      "answers": "Your answers",
+      "next": "Continue",
+      "skipDonation": "No donation",
+      "walletStep": "Signing wallet",
+      "confirm": "Review and sign",
+      "connected": "Connected wallet",
+      "custom": "Custom amount",
+      "hint": "Select an option to open the next step.",
       "prepare": "Choose a wallet to prepare the fee. This does not submit your answer.",
       "prepareWithRationale": "Choose a wallet to prepare the fee. This publishes your rationale to IPFS before you sign; it does not submit your answer.",
       "prepareConnected": "Prepare the fee with your connected wallet. This does not submit your answer.",
@@ -3354,6 +3362,20 @@
     "counts": "{yes, number} Yes · {no, number} No · {abstain, number} Abstain",
     "didNotVote": "{count, number} did not vote",
     "explicitNo": "Explicit No",
+    "participation": {
+      "snapshot": "Turnout is based on the available voting snapshot. Historical turnout is not available.",
+      "turnout": "Voter turnout",
+      "voted": "{voted, number} of {total, number} eligible voters voted",
+      "turnoutUnavailable": "Turnout unavailable for this snapshot",
+      "ineligible": "Does not vote on this action",
+      "eligibilityUnknown": "Voting eligibility could not be determined",
+      "bootstrap": "Does not count during bootstrap",
+      "thresholdsMet": "{met, number} of {total, number} voting thresholds met. Meeting them does not confirm ratification.",
+      "yesShare": "{value} counted as Yes",
+      "supportUnavailable": "Yes share unavailable",
+      "required": "{value} Yes required",
+      "thresholdUnavailable": "Threshold unavailable"
+    },
     "snapshotNonVoters": "Non-voter counts cover active DReps or pools in the stake snapshot; cast counts include all ballots.",
     "countUnavailable": "Count unavailable",
     "adaUnavailable": "Ada unavailable",
@@ -5515,6 +5537,15 @@
       "privateNotePool": "Your pool, {pool}, sees your answer and not this note."
     },
     "vote": {
+      "skip": "Skipped",
+      "included": "Included",
+      "useSaved": "Use published rationale",
+      "why": "Why did you vote this way?",
+      "skipReason": "Skip rationale",
+      "only": "Vote only",
+      "noGift": "No donation",
+      "confirm": "Review and sign",
+      "sponsoredSummary": "Sponsored",
       "title": "Review your vote",
       "public": "A vote is public and stays on chain. You can change it until the action closes.",
       "loading": "Loading vote options…",
@@ -5570,6 +5601,11 @@
       "signals": "Most signals"
     },
     "batch": {
+      "continue": "Continue",
+      "noDonation": "No donation",
+      "useAmount": "Use this amount",
+      "hint": "Choose an option to continue. Reopen a step to edit it.",
+      "total": "You pay {amount} in total",
       "signAll": "Sign all transactions",
       "onePrompt": "Your wallet will ask for one approval for all {count, number} transactions.",
       "separatePrompts": "{count, plural, one {Your wallet will ask for one approval.} other {Your wallet will ask for # approvals, one after another.}} Nothing is sent until the prompts are finished.",

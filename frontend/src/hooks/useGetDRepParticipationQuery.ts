@@ -1,7 +1,7 @@
 'use client';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { useQuery } from '@tanstack/react-query';
-import { convertDrepPhraseToCIP105 } from '@/lib';
+import { drepLookupId } from '@/lib/drepLookupId';
 import { getDRepParticipation } from '@/services/requests/getDRepParticipation';
 import { DRepParticipation } from '../../types/api';
 
@@ -9,8 +9,8 @@ export const useGetDRepParticipationQuery = (voterId: string) => {
   const { data, isLoading, error } = useQuery<DRepParticipation>({
     queryKey: [QUERY_KEYS.getDRepParticipationKey, voterId],
     queryFn: async () => {
-      const cip105Id = convertDrepPhraseToCIP105(voterId);
-      return await getDRepParticipation(cip105Id);
+      const lookupId = drepLookupId(voterId);
+      return await getDRepParticipation(lookupId);
     },
     enabled: !!voterId,
     refetchOnWindowFocus: false,

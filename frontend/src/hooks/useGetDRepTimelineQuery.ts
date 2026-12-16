@@ -17,8 +17,7 @@ import {
   type MergedTimelinePage,
   type SourceResults,
 } from '@/lib/timelineSources';
-import { convertDrepPhraseToCIP105 } from '@/lib';
-import { isVotingOptionView } from '@/lib/drepDisplay';
+import { drepLookupId } from '@/lib/drepLookupId';
 import { useAuth } from '@/context/authContext';
 import { sessionGeneration } from '@/auth/sessionState';
 import type { TimelineApiEpoch } from '../../types/drep-timeline';
@@ -46,6 +45,8 @@ export const useGetDRepTimelineQuery = (
   minItems = TIMELINE_DEFAULT_MIN_ITEMS,
   options: { initialCursor?: string; initialPage?: DRepTimelinePage } = {},
 ) => {
+  const lookupId =
+    typeof idOrVoterId === 'string' ? drepLookupId(idOrVoterId) : undefined;
   const { isAuthenticated, accountInfo } = useAuth();
   const generation = sessionGeneration();
   const signedIn = isAuthenticated && generation !== null;
@@ -115,14 +116,11 @@ export const useGetDRepTimelineQuery = (
         : undefined,
     staleTime: 30_000,
     queryFn: async ({ pageParam, signal }): Promise<Page> => {
-      const id = isVotingOptionView(String(idOrVoterId))
-        ? String(idOrVoterId)
-        : convertDrepPhraseToCIP105(idOrVoterId as string);
       const direction = pageParam.direction;
       const key = pageKey(scope, pageParam);
       const asked = pageParam.sources ?? [...TIMELINE_SOURCES];
       const read = (source: TimelineSource, extra = {}) =>
-        getDRepTimeline(id, {
+        getDRepTimeline(lookupId!, {
           cursor: pageParam.cursor,
           anonymous: !signedIn,
           loadDirection: direction,
@@ -215,7 +213,7 @@ export const useGetDRepTimelineQuery = (
             sources: page.newerSources,
           }
         : undefined,
-    enabled: !!idOrVoterId && filterValues !== null,
+    enabled: !!lookupId && filterValues !== null,
     gcTime: 0,
     retry: false,
     refetchOnWindowFocus: false,

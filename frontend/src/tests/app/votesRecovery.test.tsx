@@ -1,17 +1,18 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { VotesComposition } from '@/components/votes/VotesTab';
+import { VotesComposition, VotesTab } from '@/components/votes/VotesTab';
 import type { VotesCompositionProps } from '@/components/votes/VotesTab';
 import messages from '../../../messages/en.json';
 import { votesPage } from '../fixtures/votes';
 import axiosInstance from '@/services/axiosInstance';
 vi.mock('@/services/axiosInstance', () => ({ default: { get: vi.fn() } }));
-const nav = vi.hoisted(() => ({ push: vi.fn() }));
+const nav = vi.hoisted(() => ({ push: vi.fn(), search: '' }));
 vi.mock('next/navigation', () => ({
   usePathname: () => '/de/dreps/id/votes',
   useRouter: () => nav,
+  useSearchParams: () => new URLSearchParams(nav.search),
 }));
 vi.mock('@/navigation', () => ({
   Link: ({ children, ...p }: React.ComponentProps<'a'>) => (
@@ -44,10 +45,52 @@ function show(props: Partial<VotesCompositionProps> = {}) {
 }
 beforeEach(() => {
   vi.clearAllMocks();
+  nav.search = '';
   vi.mocked(axiosInstance.get).mockResolvedValue({
     data: { body: { comment: 'Healthy rationale' } },
   });
 });
+test('a direct vote link locates the action for the script credential', async () => {
+  const id = 'drep1ydpfkyjxzeqvalf6fgvj7lznrk8kcmfnvy9hyl6gr6ez6wgsjaelx';
+  const lookup =
+    'drep_script1g2d3y3skgr806wj2ryhhc5ca3akx6vmppde87jq7kgknj5wf0ec';
+  const actionId = 'gov_action1target';
+  nav.search = `action=${actionId}`;
+  vi.mocked(axiosInstance.get).mockResolvedValue({
+    data: {
+      actionId,
+      found: false,
+      currentPage: null,
+      itemsPerPage: 5,
+      page: null,
+    },
+  });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const view = render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <QueryClientProvider client={client}>
+        <VotesTab
+          drepId={id}
+          opening={{ request: nav.search, rationales: {} }}
+        />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+  try {
+    await waitFor(() =>
+      expect(axiosInstance.get).toHaveBeenCalledWith(
+        `/dreps/${lookup}/gov-actions-votes/locate`,
+        { params: { actionId }, signal: expect.anything() },
+      ),
+    );
+  } finally {
+    view.unmount();
+    client.clear();
+  }
+});
+
 test('first load has summary and five card skeletons, one polite region and usable filters', () => {
   const { container } = show({ busy: true });
   expect(container.querySelectorAll('[data-votes-skeleton]')).toHaveLength(5);

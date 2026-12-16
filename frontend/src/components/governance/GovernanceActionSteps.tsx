@@ -1,10 +1,8 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useRef } from 'react';
 import { cx } from '@/components/ui/classes';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { InfoBubble } from '@/components/ui/InfoBubble';
 import { longDateValue } from '@/lib/valueFormatters';
 import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 
@@ -16,16 +14,32 @@ type Step = {
   state: 'reached' | 'current' | 'notReached' | 'ended';
   detail?: 'votingUntil' | 'votingClosed' | 'expected';
 };
-const markClasses: Record<Step['state'], string> = {
-  reached: 'border-status-success bg-status-success-bg text-status-success',
-  current: 'border-action-primary bg-action-primary text-action-on-primary',
-  ended: 'border-status-danger bg-status-danger-bg text-status-danger',
-  notReached: 'border-border-control bg-surface-raised',
+// Past steps are tinted, steps still ahead are muted, and the step the action
+// is at now (or ended on) is solid so the bar reads as progress at a glance.
+type Tone = { fill: string; text: string };
+const pastTones: Record<Step['state'], Tone> = {
+  reached: { fill: 'bg-status-success-bg', text: 'text-status-success' },
+  current: { fill: 'bg-action-primary', text: 'text-action-on-primary' },
+  ended: { fill: 'bg-status-danger', text: 'text-surface-raised' },
+  notReached: { fill: 'bg-surface-sunken', text: 'text-text-secondary' },
+};
+const focusTones: Record<Step['state'], Tone> = {
+  ...pastTones,
+  reached: { fill: 'bg-status-success', text: 'text-surface-raised' },
 };
 const marks: Partial<Record<Step['state'], IconName>> = {
   reached: 'check',
   current: 'circle',
   ended: 'x',
+};
+// Arrow shapes apply only when the steps sit side by side; stacked steps are
+// plain rounded rows. The shape is mirrored for right-to-left text.
+const arrow = {
+  first:
+    '@lg:rounded-none @lg:rounded-s-medium @lg:[clip-path:polygon(0_0,calc(100%_-_0.75rem)_0,100%_50%,calc(100%_-_0.75rem)_100%,0_100%)]',
+  middle:
+    '@lg:rounded-none @lg:[clip-path:polygon(0_0,calc(100%_-_0.75rem)_0,100%_50%,calc(100%_-_0.75rem)_100%,0_100%,0.75rem_50%)]',
+  last: '@lg:rounded-none @lg:rounded-e-medium @lg:[clip-path:polygon(0_0,100%_0,100%_100%,0_100%,0.75rem_50%)]',
 };
 
 export function GovernanceActionSteps({
@@ -35,7 +49,6 @@ export function GovernanceActionSteps({
 }) {
   const t = useTranslations('governanceActionDetail');
   const locale = useLocale();
-  const cardRef = useRef<HTMLElement>(null);
   const { lifecycle: life, status } = record;
   const epochsLeft = life.votingDeadline?.epochsLeft;
   const steps: Step[] = [
@@ -69,39 +82,35 @@ export function GovernanceActionSteps({
       });
     }
   }
-  const pointText = (step: Step) => {
-    if (step.state === 'notReached') return t('notReached');
-    return t(step.detail ?? 'epochDate', {
-      epoch: step.point?.epoch ?? 'none',
-      date: longDateValue(step.point?.date, locale) ?? t('dateUnavailable'),
+  const pointText = (point: Point, detail?: Step['detail']) =>
+    t(detail ?? 'epochDate', {
+      epoch: point?.epoch ?? 'none',
+      date: longDateValue(point?.date, locale) ?? t('dateUnavailable'),
     });
+  const focusIndex = steps.findLastIndex((s) => s.state !== 'notReached');
+  const focus = steps[focusIndex];
+  // The short line inside each step: time left while voting, otherwise when
+  // the step happened or is expected. Steps still ahead show nothing.
+  const stepLine = (step: Step) => {
+    if (step.detail !== 'votingUntil')
+      return pointText(step.point, step.detail);
+    if (typeof epochsLeft !== 'number') return pointText(step.point);
+    return (
+      <strong>{t('epochsLeft', { count: Math.max(0, epochsLeft) })}</strong>
+    );
   };
-  const renderDetails = (step: Step) => (
-    <>
-      {pointText(step)}
-      {step.name === 'voting' &&
-        status === 'voting' &&
-        typeof epochsLeft === 'number' && (
-          <span className="mt-space-1 block">
-            {t('epochsLeft', { count: Math.max(0, epochsLeft) })}
-          </span>
-        )}
-      {step.name === 'ratification' && status === 'ratified' && (
-        <span className="mt-space-1 block">{t('ratified')}</span>
-      )}
-      {step.name === 'expiry' && (
-        <span className="mt-space-1 block">
-          {t(record.type === 'info' ? 'infoExpired' : 'expired')}
-        </span>
-      )}
-      {step.name === 'drop' && (
-        <span className="mt-space-1 block">{t('dropped')}</span>
-      )}
-    </>
-  );
+  // One plain sentence under the bar saying what the current step means.
+  const note = () => {
+    if (focus.name === 'drop') return t('dropped');
+    if (focus.name === 'expiry')
+      return t(record.type === 'info' ? 'infoExpired' : 'expired');
+    if (status === 'ratified') return t('ratified');
+    if (status === 'voting') return pointText(focus.point, focus.detail);
+    return null;
+  };
+  const noteText = note();
   return (
     <section
-      ref={cardRef}
       aria-labelledby="action-status-title"
       className="rounded-large border-border-subtle bg-surface-raised gap-space-3 p-space-4 sm:p-space-6 @container flex min-w-0 flex-col border"
     >
@@ -111,64 +120,67 @@ export function GovernanceActionSteps({
       <ol
         role="list"
         aria-labelledby="action-status-title"
-        className="m-0 grid list-none auto-cols-fr grid-flow-col p-0 [@media(scripting:none)]:hidden"
+        className="gap-space-1 m-0 flex list-none flex-col p-0 @lg:grid @lg:auto-cols-fr @lg:grid-flow-col"
       >
-        {steps.map((step, index) => (
-          <li
-            key={step.name}
-            data-step={step.name}
-            data-state={step.state}
-            aria-current={step.state === 'current' ? 'step' : undefined}
-            className="relative min-w-0"
-          >
-            {index < steps.length - 1 && (
-              <span
-                aria-hidden="true"
-                className="text-border-control pointer-events-none absolute end-0 top-0 flex h-6 translate-x-1/2 items-center rtl:-translate-x-1/2 rtl:rotate-180"
-              >
-                <Icon name="chevron-right" size={16} />
-              </span>
-            )}
-            <div className="gap-x-space-1 @2xl:gap-x-space-2 grid grid-cols-[auto_auto] items-center justify-center @2xl:grid-cols-[auto_minmax(0,max-content)_auto]">
+        {steps.map((step, index) => {
+          let shape = arrow.middle;
+          if (index === 0) shape = arrow.first;
+          else if (index === steps.length - 1) shape = arrow.last;
+          const tone = (index === focusIndex ? focusTones : pastTones)[
+            step.state
+          ];
+          return (
+            <li
+              key={step.name}
+              data-step={step.name}
+              data-state={step.state}
+              aria-current={step.state === 'current' ? 'step' : undefined}
+              className={cx(
+                'px-space-4 py-space-2 @lg:py-space-3 relative isolate min-w-0',
+                index > 0 && '@lg:ps-space-6',
+                tone.text,
+              )}
+            >
               <span
                 aria-hidden="true"
                 className={cx(
-                  'col-start-1 row-start-1 flex size-5 items-center justify-center rounded-full border-2',
-                  markClasses[step.state],
+                  'rounded-medium absolute inset-0 -z-10 rtl:-scale-x-100',
+                  tone.fill,
+                  shape,
                 )}
-              >
+              />
+              <h3 className="type-body-strong @lg:type-caption-strong @2xl:type-body-strong gap-space-1 flex items-start">
                 {marks[step.state] && (
-                  <Icon name={marks[step.state]} size={16} />
+                  <span
+                    aria-hidden="true"
+                    className={cx(
+                      'flex h-[1lh] shrink-0 items-center',
+                      step.state === 'current' && '[&>svg]:fill-current',
+                    )}
+                  >
+                    <Icon name={marks[step.state]} size={16} />
+                  </span>
                 )}
-              </span>
-              <h3 className="type-caption-strong @2xl:type-body-strong col-span-2 row-start-2 text-center wrap-anywhere @2xl:col-span-1 @2xl:col-start-2 @2xl:row-start-1 @2xl:text-start">
-                {t(`step.${step.name}`)}
+                <span className="min-w-0 wrap-anywhere hyphens-auto">
+                  {t(`step.${step.name}`)}
+                </span>
                 {/* An ended step's name already states its outcome. */}
                 {step.state !== 'ended' && (
                   <span className="sr-only"> · {t(step.state)}</span>
                 )}
               </h3>
-              <InfoBubble
-                label={t(`step.${step.name}`)}
-                title={t(`step.${step.name}`)}
-                cardRef={cardRef}
-              >
-                {renderDetails(step)}
-              </InfoBubble>
-            </div>
-          </li>
-        ))}
+              {step.state !== 'notReached' && (
+                <p className="type-caption m-0">{stepLine(step)}</p>
+              )}
+            </li>
+          );
+        })}
       </ol>
-      <noscript>
-        <dl className="gap-space-3 grid">
-          {steps.map((step) => (
-            <div key={step.name}>
-              <dt className="type-body-strong">{t(`step.${step.name}`)}</dt>
-              <dd className="type-body-small">{renderDetails(step)}</dd>
-            </div>
-          ))}
-        </dl>
-      </noscript>
+      {noteText && (
+        <p data-step-note className="type-body-small text-text-secondary m-0">
+          {noteText}
+        </p>
+      )}
     </section>
   );
 }

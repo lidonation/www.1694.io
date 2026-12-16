@@ -162,6 +162,14 @@
   },
   "surveyDetail": {
     "answerSubmission": {
+      "answers": "回答内容",
+      "next": "次へ",
+      "skipDonation": "寄付しない",
+      "walletStep": "署名用ウォレット",
+      "confirm": "確認して署名",
+      "connected": "接続中のウォレット",
+      "custom": "金額を指定",
+      "hint": "選択すると次のステップに進みます。",
       "prepare": "ウォレットを選んで手数料を確認します。回答はまだ送信されません。",
       "prepareWithRationale": "ウォレットを選んでください。署名前に理由がIPFSで公開されます。回答はまだ送信されません。",
       "prepareConnected": "接続済みのウォレットで手数料を準備します。回答はまだ送信されません。",
@@ -2800,6 +2808,20 @@
     "counts": "賛成 {yes, number} · 反対 {no, number} · 棄権 {abstain, number}",
     "didNotVote": "未投票 {count, number}",
     "explicitNo": "明示的な反対票",
+    "participation": {
+      "snapshot": "投票参加率は取得可能な投票スナップショットに基づきます。過去の投票参加率は取得できません。",
+      "turnout": "投票参加率",
+      "voted": "投票資格のある{total, number}件中{voted, number}件が投票しました",
+      "turnoutUnavailable": "このスナップショットの投票参加率を取得できません",
+      "ineligible": "このアクションには投票しません",
+      "eligibilityUnknown": "投票資格を判定できませんでした",
+      "bootstrap": "ブートストラップ期間中は数えません",
+      "thresholdsMet": "{total, number}件中{met, number}件の投票しきい値を満たしています。満たしても批准が確定するわけではありません。",
+      "yesShare": "{value}を賛成として集計",
+      "supportUnavailable": "賛成の割合を取得できません",
+      "required": "賛成{value}が必要",
+      "thresholdUnavailable": "しきい値を取得できません"
+    },
     "snapshotNonVoters": "未投票数はステークスナップショット内の有効なDRepまたはプールを対象とし、投票数はすべての投票を含みます。",
     "countUnavailable": "件数を取得できません",
     "adaUnavailable": "Adaの金額を取得できません",
@@ -5515,6 +5537,15 @@
       "privateNotePool": "あなたのプール（{pool}）には回答が表示されますが、このノートは表示されません。"
     },
     "vote": {
+      "skip": "スキップ済み",
+      "included": "含む",
+      "useSaved": "公開済みの理由を使用",
+      "why": "この投票の理由は何ですか？",
+      "skipReason": "理由を省略",
+      "only": "投票のみ",
+      "noGift": "寄付しない",
+      "confirm": "確認して署名",
+      "sponsoredSummary": "スポンサー付き",
       "title": "投票内容を確認",
       "public": "投票は公開され、ブロックチェーンに残ります。アクションの終了までは変更できます。",
       "loading": "投票オプションを読み込み中…",
@@ -5570,6 +5601,11 @@
       "signals": "シグナルが多い順"
     },
     "batch": {
+      "continue": "続ける",
+      "noDonation": "寄付しない",
+      "useAmount": "この金額を使う",
+      "hint": "選択すると次に進みます。ステップを開き直すと編集できます。",
+      "total": "合計 {amount} を支払います",
       "selected": "{count, number} 件を選択中",
       "anchored": "公開済みの理由を含めます",
       "noAnchor": "理由アンカーなし",

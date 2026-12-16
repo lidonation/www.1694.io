@@ -34,8 +34,8 @@
           "epoch": 643
         },
         "rationale": {
-          "url": "https://example.com/vote.json",
-          "hash": null
+          "url": "https://example.org/rationale.json",
+          "hash": "abababababababababababababababababababababababababababababababab"
         }
       },
       {

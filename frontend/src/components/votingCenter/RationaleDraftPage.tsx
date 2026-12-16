@@ -17,9 +17,12 @@ import {
   checklistRationale,
   ConstitutionChecklist,
 } from './ConstitutionChecklist';
-import { buildVoteRationaleDocument } from '@/lib/buildVoteRationaleDocument';
 import { profileLookupId } from '@/lib/profileRoute';
-import { ProfileHosting } from '@/lib/profileHosting';
+import type { ProfileHosting } from '@/lib/profileHosting';
+import {
+  rationaleHosting,
+  rationalePublicationProblem,
+} from '@/lib/rationaleHosting';
 import {
   readRationaleDraft,
   saveRationaleDraft,
@@ -56,12 +59,6 @@ const headings = {
   review: 'reviewTitle',
   published: 'publishedTitle',
 } as const;
-
-function publicationProblem(status: number | undefined): Problem {
-  if (status === 404) return 'closed';
-  if (status === 401 || status === 403) return 'session';
-  return 'uploadFailed';
-}
 
 function storageMessage(
   saved: boolean | null,
@@ -218,34 +215,21 @@ export function RationaleDraftPage({
       return;
     }
     void run(async (signal) => {
-      const next = new ProfileHosting(
-        {
-          values: { comment: rationaleText },
-          baseHash: null,
-          savedAt: Date.now(),
+      const next = rationaleHosting(
+        rationaleText,
+        async (metadataText) => {
+          try {
+            return await publishVotingCenterRationale(
+              scope,
+              metadataText,
+              operation.current?.signal,
+            );
+          } catch (error) {
+            publicationStatus.current = responseStatus(error);
+            throw error;
+          }
         },
-        {
-          current: () => !signal.aborted,
-          build: () => buildVoteRationaleDocument(rationaleText),
-          image: async () => {
-            throw new Error('Rationales are text only');
-          },
-          check: async () => {
-            throw new Error('Rationales use IPFS');
-          },
-          upload: async (metadataText) => {
-            try {
-              return await publishVotingCenterRationale(
-                scope,
-                metadataText,
-                operation.current?.signal,
-              );
-            } catch (error) {
-              publicationStatus.current = responseStatus(error);
-              throw error;
-            }
-          },
-        },
+        () => !signal.aborted,
       );
       await next.prepare();
       if (signal.aborted) return;
@@ -267,7 +251,7 @@ export function RationaleDraftPage({
       if (signal.aborted) return;
       const file = flow.anchor();
       if (!file) {
-        setProblem(publicationProblem(publicationStatus.current));
+        setProblem(rationalePublicationProblem(publicationStatus.current));
         return;
       }
       store({ ...draft, publication: { url: file.url, hash: file.hash } });

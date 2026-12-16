@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Fixed
+
+- Preserve script DRep IDs when loading profiles, Timeline activity, votes and delegators.
+
 ## [v2.11.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.11.0) 2026-12-16
 
 ### Added

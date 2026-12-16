@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
-import { convertDrepPhraseToCIP105 } from '@/lib';
+import { drepLookupId } from '@/lib/drepLookupId';
 import { getDRepTimelineFigures } from '@/services/requests/getDRepTimelineFigures';
 
 function sourceAdvanced(list: string, figures: string) {
@@ -18,8 +18,7 @@ export function useGetDRepTimelineFiguresQuery(
   listRevision?: string | null,
   listEpoch?: number | null,
 ) {
-  const canonicalId =
-    typeof id === 'string' ? convertDrepPhraseToCIP105(id) : undefined;
+  const canonicalId = typeof id === 'string' ? drepLookupId(id) : undefined;
   const refreshed = useRef<string | null>(null);
   const query = useQuery({
     queryKey: ['drep-timeline-figures', CONFIGURED_NETWORK, canonicalId],

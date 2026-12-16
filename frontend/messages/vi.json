@@ -162,6 +162,14 @@
   },
   "surveyDetail": {
     "answerSubmission": {
+      "answers": "Câu trả lời của bạn",
+      "next": "Tiếp tục",
+      "skipDonation": "Không quyên góp",
+      "walletStep": "Ví ký",
+      "confirm": "Kiểm tra và ký",
+      "connected": "Ví đã kết nối",
+      "custom": "Số tiền khác",
+      "hint": "Chọn một mục để mở bước tiếp theo.",
       "prepare": "Chọn ví để chuẩn bị phí. Câu trả lời chưa được gửi.",
       "prepareWithRationale": "Chọn ví. Lý do được công khai trên IPFS trước khi ký; câu trả lời chưa được gửi.",
       "prepareConnected": "Chuẩn bị phí bằng ví đã kết nối. Thao tác này không gửi câu trả lời.",
@@ -2800,6 +2808,20 @@
     "counts": "{yes, number} Có · {no, number} Không · {abstain, number} Phiếu trắng",
     "didNotVote": "{count, number} không bỏ phiếu",
     "explicitNo": "Phiếu phản đối đã bỏ",
+    "participation": {
+      "snapshot": "Tỷ lệ tham gia dựa trên ảnh chụp bỏ phiếu hiện có. Không có dữ liệu tỷ lệ tham gia trong quá khứ.",
+      "turnout": "Tỷ lệ tham gia bỏ phiếu",
+      "voted": "{voted, number} trên {total, number} người đủ điều kiện đã bỏ phiếu",
+      "turnoutUnavailable": "Không có tỷ lệ tham gia cho ảnh chụp này",
+      "ineligible": "Không bỏ phiếu cho hành động này",
+      "eligibilityUnknown": "Không thể xác định quyền bỏ phiếu",
+      "bootstrap": "Không được tính trong giai đoạn bootstrap",
+      "thresholdsMet": "Đạt {met, number} trên {total, number} ngưỡng bỏ phiếu. Đạt ngưỡng không xác nhận việc phê chuẩn.",
+      "yesShare": "{value} được tính là Có",
+      "supportUnavailable": "Không có tỷ lệ Có",
+      "required": "Cần {value} Có",
+      "thresholdUnavailable": "không có dữ liệu ngưỡng"
+    },
     "snapshotNonVoters": "Số người chưa bỏ phiếu chỉ tính DRep hoặc pool đang hoạt động trong ảnh chụp stake; số phiếu đã bỏ gồm tất cả phiếu.",
     "countUnavailable": "Không có số lượng",
     "adaUnavailable": "Không có số lượng Ada",
@@ -5515,6 +5537,15 @@
       "privateNotePool": "Nhóm cổ phần của bạn, {pool}, thấy câu trả lời của bạn nhưng không thấy ghi chú này."
     },
     "vote": {
+      "skip": "Đã bỏ qua",
+      "included": "Đã thêm",
+      "useSaved": "Dùng lý do đã công bố",
+      "why": "Vì sao bạn bỏ phiếu như vậy?",
+      "skipReason": "Bỏ qua lý do",
+      "only": "Chỉ bỏ phiếu",
+      "noGift": "Không quyên góp",
+      "confirm": "Kiểm tra và ký",
+      "sponsoredSummary": "Được tài trợ",
       "title": "Xem lại phiếu bầu",
       "public": "Phiếu bầu được công khai và lưu trên chuỗi. Bạn có thể thay đổi phiếu cho đến khi hành động đóng.",
       "loading": "Đang tải các tùy chọn bỏ phiếu…",
@@ -5570,6 +5601,11 @@
       "signals": "Nhiều tín hiệu nhất"
     },
     "batch": {
+      "continue": "Tiếp tục",
+      "noDonation": "Không quyên góp",
+      "useAmount": "Dùng số tiền này",
+      "hint": "Chọn một mục để tiếp tục. Mở lại một bước để sửa.",
+      "total": "Bạn trả tổng cộng {amount}",
       "selected": "Đã chọn {count, number} hành động",
       "anchored": "Có kèm lý do đã công bố",
       "noAnchor": "Không có liên kết lý do",

@@ -162,6 +162,14 @@
   },
   "surveyDetail": {
     "answerSubmission": {
+      "answers": "Majibu yako",
+      "next": "Endelea",
+      "skipDonation": "Bila mchango",
+      "walletStep": "Pochi ya kusaini",
+      "confirm": "Kagua na usaini",
+      "connected": "Pochi iliyounganishwa",
+      "custom": "Kiasi kingine",
+      "hint": "Chagua ili kufungua hatua inayofuata.",
       "prepare": "Chagua pochi ili kuandaa ada. Jibu lako halitatumwa.",
       "prepareWithRationale": "Chagua pochi. Sababu yako itachapishwa kwenye IPFS kabla ya kusaini; jibu lako halitatumwa.",
       "prepareConnected": "Andaa ada kwa kutumia pochi uliyounganisha. Hatua hii haitatuma jibu lako.",
@@ -2800,6 +2808,20 @@
     "counts": "{yes, number} Ndiyo · {no, number} Hapana · {abstain, number} Kutoegemea upande",
     "didNotVote": "{count, number} hawakupiga kura",
     "explicitNo": "Kura za Hapana",
+    "participation": {
+      "snapshot": "Ushiriki unatokana na snapshot ya upigaji kura inayopatikana. Historia ya ushiriki haipatikani.",
+      "turnout": "Ushiriki wa wapiga kura",
+      "voted": "{voted, number} kati ya wapiga kura {total, number} wanaostahili walipiga kura",
+      "turnoutUnavailable": "Ushiriki haupatikani kwa snapshot hii",
+      "ineligible": "Haipigi kura kwa hatua hii",
+      "eligibilityUnknown": "Ustahiki wa kupiga kura haukuweza kubainishwa",
+      "bootstrap": "Haihesabiwi wakati wa awamu ya bootstrap",
+      "thresholdsMet": "Viwango {met, number} kati ya {total, number} vya kura vimefikiwa. Kuvifikia hakuthibitishi uidhinishaji.",
+      "yesShare": "{value} imehesabiwa kama Ndiyo",
+      "supportUnavailable": "Sehemu ya Ndiyo haipatikani",
+      "required": "{value} Ndiyo inahitajika",
+      "thresholdUnavailable": "kiwango hakipatikani"
+    },
     "snapshotNonVoters": "Idadi ya wasiochagua inahusu DRep au pool hai katika snapshot ya stake; kura zilizopigwa zinajumuisha kura zote.",
     "countUnavailable": "Idadi haipatikani",
     "adaUnavailable": "Kiasi cha Ada hakipatikani",
@@ -5515,6 +5537,15 @@
       "privateNotePool": "Kikundi chako cha staking, {pool}, kinaona jibu lako lakini si dokezo hili."
     },
     "vote": {
+      "skip": "Imerukwa",
+      "included": "Imejumuishwa",
+      "useSaved": "Tumia sababu iliyochapishwa",
+      "why": "Kwa nini ulipiga kura hivi?",
+      "skipReason": "Ruka sababu",
+      "only": "Kura pekee",
+      "noGift": "Bila mchango",
+      "confirm": "Kagua na usaini",
+      "sponsoredSummary": "Imefadhiliwa",
       "title": "Kagua kura yako",
       "public": "Kura ni ya umma na itabaki kwenye mnyororo. Unaweza kuibadilisha kabla ya hatua kufungwa.",
       "loading": "Inapakia chaguo za kupiga kura…",
@@ -5570,6 +5601,11 @@
       "signals": "Ishara nyingi zaidi"
     },
     "batch": {
+      "continue": "Endelea",
+      "noDonation": "Bila mchango",
+      "useAmount": "Tumia kiasi hiki",
+      "hint": "Chagua chaguo ili kuendelea. Fungua hatua tena ili kuibadilisha.",
+      "total": "Utalipa jumla ya {amount}",
       "selected": "Hatua {count, number} zimechaguliwa",
       "anchored": "Sababu iliyochapishwa itajumuishwa",
       "noAnchor": "Hakuna kiungo cha sababu",

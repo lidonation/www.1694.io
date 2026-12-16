@@ -639,6 +639,25 @@ test('reviews the sealed reveal time and round without exposing a rationale fiel
   ).not.toBeInTheDocument();
 });
 
+function advanceReview(sponsored = false, donate = false) {
+  const dialog = within(screen.getByRole('dialog'));
+  const click = (name: string) =>
+    fireEvent.click(dialog.getByRole('button', { name }));
+  click('First');
+  expect(dialog.getByRole('button', { name: /Your answers/ })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
+  expect(
+    dialog.getByRole('button', { name: 'Transaction fee' }),
+  ).toHaveAttribute('aria-expanded', 'true');
+  click(sponsored ? '1694.io pays the fee' : 'I’ll pay the fee');
+  click(donate ? '2 ADA' : 'No donation');
+  expect(
+    dialog.getByRole('button', { name: 'Signing wallet' }),
+  ).toHaveAttribute('aria-expanded', 'true');
+}
+
 test.each([false, true])(
   'reviews the DRep fee and detects indexing separately from confirmation (later page: %s)',
   async (laterPage) => {
@@ -677,6 +696,7 @@ test.each([false, true])(
     fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
     fireEvent.click(screen.getByRole('radio', { name: 'First' }));
     fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+    advanceReview();
     expect(buildSurveyAnswer).not.toHaveBeenCalled();
     fireEvent.click(
       await screen.findByRole('button', { name: 'Use Test wallet' }),
@@ -769,13 +789,7 @@ test.each([false, true])(
     fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
     fireEvent.click(screen.getByRole('radio', { name: 'First' }));
     fireEvent.click(screen.getByRole('button', { name: 'Review' }));
-    fireEvent.click(
-      screen.getByRole('radio', { name: '1694.io pays the fee' }),
-    );
-    if (donate)
-      fireEvent.click(
-        screen.getByRole('checkbox', { name: 'Add a donation to 1694.io' }),
-      );
+    advanceReview(true, donate);
     fireEvent.click(
       await screen.findByRole('button', { name: 'Use Test wallet' }),
     );
@@ -815,11 +829,69 @@ test.each([false, true])(
       expect.any(Function),
     );
     expect(
-      screen.getByRole('radio', { name: 'I’ll pay the fee' }),
-    ).toBeChecked();
+      screen.getByRole('button', { name: 'I’ll pay the fee' }),
+    ).toBeEnabled();
     expect(buildSurveyAnswer).toHaveBeenCalledTimes(1);
   },
 );
+
+test('rebuilds an edited answer and identifies the chosen same-name wallet before signing', async () => {
+  session.read.mockReturnValue({
+    data: {
+      role: 'drep',
+      credential: drepKeyHashToBech32(ed25519KeyHash('ab'.repeat(32))),
+    },
+  });
+  const extension = {
+    name: 'Test wallet',
+    enable: async () => ({
+      getNetworkId: async () => CONFIGURED_NETWORK_ID,
+      getExtensions: async () => [{ cip: 95 }],
+      cip95: { getPubDRepKey: async () => 'ab'.repeat(32), signData: vi.fn() },
+      getUtxos: async () => ['funding-cbor'],
+      getChangeAddress: async () => 'change-address',
+    }),
+  };
+  vi.stubGlobal('cardano', { alpha: extension, beta: extension });
+  vi.mocked(buildSurveyAnswer)
+    .mockResolvedValueOnce({ ...walletDraft, mode: 'sponsored' })
+    .mockResolvedValueOnce(walletDraft);
+  show({
+    eligible_roles: [0],
+    questions: [
+      {
+        ...fixture.questions[0],
+        options: ['First', 'Second'],
+        option_count: 2,
+      },
+    ],
+  });
+  const click = (name: string | RegExp) =>
+    fireEvent.click(screen.getByRole('button', { name }));
+  click('Answer this survey');
+  fireEvent.click(screen.getByRole('radio', { name: 'First' }));
+  click('Review');
+  advanceReview(true, true);
+  click('Use Test wallet (alpha)');
+  await screen.findByText(/Network fee/);
+  click(/Your answers/);
+  expect(screen.queryByText('Sign and submit answer')).toBeNull();
+  click('Second');
+  click('I’ll pay the fee');
+  click('No donation');
+  click('Use Test wallet (beta)');
+  await screen.findByText(/Network fee/);
+  expect(buildSurveyAnswer).toHaveBeenLastCalledWith(
+    hash,
+    0,
+    expect.objectContaining({ answers: [[1, 0, 1]] }),
+    expect.objectContaining({ mode: 'self-pay' }),
+  );
+  expect(signVotingFees).not.toHaveBeenCalled();
+  expect(
+    screen.getByRole('button', { name: /Signing wallet Test wallet \(beta\)/ }),
+  ).toBeVisible();
+});
 
 test('allows a self-paying stakeholder to connect without CIP-95', async () => {
   const key = 'aa'.repeat(28);
@@ -844,6 +916,7 @@ test('allows a self-paying stakeholder to connect without CIP-95', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
   fireEvent.click(screen.getByRole('radio', { name: 'First' }));
   fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  advanceReview();
   fireEvent.click(
     await screen.findByRole('button', { name: 'Use Test wallet' }),
   );
@@ -877,6 +950,7 @@ test.each(['rejected', 'retry'] as const)(
     fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
     fireEvent.click(screen.getByRole('radio', { name: 'First' }));
     fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+    advanceReview();
     const prepare = { name: 'Prepare transaction' };
     const sign = { name: 'Sign and submit answer' };
     fireEvent.click(screen.getByRole('button', prepare));
@@ -918,7 +992,7 @@ test('does not prepare a governance response if the wallet did not enable CIP-95
   fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
   fireEvent.click(screen.getByRole('radio', { name: 'First' }));
   fireEvent.click(screen.getByRole('button', { name: 'Review' }));
-  fireEvent.click(screen.getByRole('radio', { name: '1694.io pays the fee' }));
+  advanceReview(true);
   fireEvent.click(
     await screen.findByRole('button', { name: 'Use Test wallet' }),
   );
@@ -955,6 +1029,7 @@ test.each(['site', 'role'] as const)(
     fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
     fireEvent.click(screen.getByRole('radio', { name: 'First' }));
     fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+    advanceReview();
     expect(
       screen.queryByRole('button', { name: 'Use Test wallet' }),
     ).not.toBeInTheDocument();

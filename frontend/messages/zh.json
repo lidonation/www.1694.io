@@ -162,6 +162,14 @@
   },
   "surveyDetail": {
     "answerSubmission": {
+      "answers": "你的回答",
+      "next": "继续",
+      "skipDonation": "不捐赠",
+      "walletStep": "签名钱包",
+      "confirm": "核对并签名",
+      "connected": "已连接的钱包",
+      "custom": "自定义金额",
+      "hint": "选择一项即可进入下一步。",
       "prepare": "请选择钱包以准备手续费。此操作不会提交答案。",
       "prepareWithRationale": "请选择钱包。理由会在签名前发布到 IPFS，但不会提交答案。",
       "prepareConnected": "使用已连接的钱包准备手续费。此操作不会提交答案。",
@@ -2800,6 +2808,20 @@
     "counts": "{yes, number} 赞成 · {no, number} 反对 · {abstain, number} 弃权",
     "didNotVote": "{count, number} 未投票",
     "explicitNo": "明确反对票",
+    "participation": {
+      "snapshot": "投票率基于现有的投票快照。历史投票率不可用。",
+      "turnout": "投票率",
+      "voted": "{total, number} 名合格投票者中有 {voted, number} 名已投票",
+      "turnoutUnavailable": "此快照的投票率不可用",
+      "ineligible": "不对此行动投票",
+      "eligibilityUnknown": "无法确定投票资格",
+      "bootstrap": "引导阶段不计入",
+      "thresholdsMet": "已达到 {total, number} 个投票门槛中的 {met, number} 个。达到门槛并不代表已批准。",
+      "yesShare": "{value} 计为赞成",
+      "supportUnavailable": "赞成比例不可用",
+      "required": "需要 {value} 赞成",
+      "thresholdUnavailable": "门槛不可用"
+    },
     "snapshotNonVoters": "未投票数量仅涵盖权益快照中的活跃 DRep 或权益池；已投票数量包含所有选票。",
     "countUnavailable": "票数不可用",
     "adaUnavailable": "Ada 金额不可用",
@@ -5515,6 +5537,15 @@
       "privateNotePool": "你的权益池（{pool}）能看到你的回答，但看不到这条笔记。"
     },
     "vote": {
+      "skip": "已跳过",
+      "included": "已包含",
+      "useSaved": "使用已发布的理由",
+      "why": "为什么这样投票？",
+      "skipReason": "跳过理由",
+      "only": "仅投票",
+      "noGift": "不捐赠",
+      "confirm": "核对并签名",
+      "sponsoredSummary": "赞助",
       "title": "检查你的投票",
       "public": "投票公开并永久记录在链上。你可以在治理行动结束前修改投票。",
       "loading": "正在加载投票选项…",
@@ -5570,6 +5601,11 @@
       "signals": "表态最多"
     },
     "batch": {
+      "continue": "继续",
+      "noDonation": "不捐赠",
+      "useAmount": "使用此金额",
+      "hint": "选择一项即可继续。重新打开某一步即可修改。",
+      "total": "你总共支付 {amount}",
       "selected": "已选择 {count, number} 项行动",
       "anchored": "包含已发布的理由",
       "noAnchor": "无理由锚点",

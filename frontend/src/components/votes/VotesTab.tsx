@@ -11,7 +11,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useGetDRepGovActionsVotesQuery } from '@/hooks/useGetDRepGovActionsVotesQuery';
-import { convertDrepPhraseToCIP105 } from '@/lib';
+import { drepLookupId } from '@/lib/drepLookupId';
 import { actionAnchorId, drepVoteReference } from '@/lib/governanceReference';
 import {
   ACTION_STATUSES,
@@ -136,8 +136,10 @@ function TargetVotes({
   const action = state.action!;
   const query = useQuery({
     queryKey: ['drep-votes-target', drepId, action],
-    queryFn: ({ signal }) =>
-      locateDRepGovAction(convertDrepPhraseToCIP105(drepId), action, signal),
+    queryFn: ({ signal }) => {
+      const lookupId = drepLookupId(drepId);
+      return locateDRepGovAction(lookupId, action, signal);
+    },
     initialData: opening?.location,
     staleTime: Infinity,
     gcTime: 0,

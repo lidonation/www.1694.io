@@ -60,14 +60,20 @@ const labels = {
 };
 const record = () =>
   governanceActionDetailRecord.parse(structuredClone(fixture.record));
-test('voting deadline is readable without JavaScript', () => {
+test('voting deadline is in the server-rendered steps, readable without JavaScript', () => {
   const html = renderToStaticMarkup(
     <NextIntlClientProvider locale="en" messages={messages}>
       <GovernanceActionSteps record={record()} />
     </NextIntlClientProvider>,
   );
   const doc = new DOMParser().parseFromString(html, 'text/html');
-  expect(doc.querySelector('noscript')?.textContent).toContain('4 epochs left');
+  expect(doc.querySelector('noscript')).toBeNull();
+  expect(doc.querySelector('[data-step="voting"]')?.textContent).toContain(
+    '4 epochs left',
+  );
+  expect(doc.querySelector('[data-step-note]')?.textContent).toContain(
+    'Open until the end of epoch 673',
+  );
 });
 
 function show(r = record()) {
@@ -132,41 +138,31 @@ for (const status of [
           ? ['submission', 'voting', 'expiry']
           : ['submission', 'voting', 'ratification', 'enactment'],
     );
+    const step = (name: string) =>
+      container.querySelector(`[data-step="${name}"]`) as HTMLElement;
+    const note = container.querySelector('[data-step-note]');
+    // Every detail is on the page: no step hides it behind a button.
+    expect(
+      within(screen.getByRole('list', { name: 'Status' })).queryAllByRole(
+        'button',
+      ),
+    ).toHaveLength(0);
+    expect(step('submission')).toHaveTextContent('Epoch 570 · July 18, 2025');
     if (status === 'voting') {
-      expect(screen.queryByText('4 epochs left')).not.toBeInTheDocument();
-      const voting = screen.getByRole('button', { name: 'Voting' });
-      expect(voting).toHaveAttribute('aria-expanded', 'false');
-      await act(async () => {
-        expect(
-          await agent.act({ steps: [{ ref: 'Voting', action: 'press' }] }),
-        ).toMatchObject({ ok: true });
-      });
-      const panel = await screen.findByRole('dialog', { name: 'Voting' });
-      expect(within(panel).getByText('4 epochs left')).toBeVisible();
-      fireEvent.keyDown(panel, { key: 'Escape' });
-      await waitFor(() => expect(voting).toHaveFocus());
-      expect(voting).toHaveAttribute('aria-expanded', 'false');
-      fireEvent.click(screen.getByRole('button', { name: 'Ratified' }));
-      expect(
-        await screen.findByRole('dialog', { name: 'Ratified' }),
-      ).toHaveTextContent('Not reached');
-      expect(container.querySelector('[data-step="voting"]')).toHaveAttribute(
-        'aria-current',
-        'step',
+      expect(within(step('voting')).getByText('4 epochs left')).toBeVisible();
+      expect(step('voting')).toHaveAttribute('aria-current', 'step');
+      expect(step('ratification')).toHaveTextContent(
+        /^Ratified · Not reached$/,
+      );
+      expect(note).toHaveTextContent(
+        'Open until the end of epoch 673 · December 15, 2026',
       );
     }
-    if (status === 'expired') {
-      fireEvent.click(screen.getByRole('button', { name: 'Expired' }));
-      expect(
-        await screen.findByRole('dialog', { name: 'Expired' }),
-      ).toHaveTextContent(/An info action cannot be ratified/);
-    }
-    if (status === 'dropped') {
-      fireEvent.click(screen.getByRole('button', { name: 'Dropped' }));
-      expect(
-        await screen.findByRole('dialog', { name: 'Dropped' }),
-      ).toHaveTextContent(/Another action of the same kind/);
-    }
+    if (status === 'enacted') expect(note).toBeNull();
+    if (status === 'expired')
+      expect(note).toHaveTextContent(/An info action cannot be ratified/);
+    if (status === 'dropped')
+      expect(note).toHaveTextContent(/Another action of the same kind/);
   });
 test('Info actions show actual ballots and known non-voters without a ratification tally', () => {
   const r = record();
@@ -371,18 +367,17 @@ test('ratified, enacted and expired steps retain real dates and distinct ending 
     date: '2026-11-30T00:00:00.000Z',
   };
   const { container, unmount } = show(r);
-  fireEvent.click(screen.getByRole('button', { name: 'Voting' }));
-  expect(
-    await screen.findByRole('dialog', { name: 'Voting' }),
-  ).toHaveTextContent('Closed in epoch 669 · November 25, 2026');
-  fireEvent.click(screen.getByRole('button', { name: 'Enacted' }));
-  expect(
-    await screen.findByRole('dialog', { name: 'Enacted' }),
-  ).toHaveTextContent('Expected at the start of epoch 670 · November 30, 2026');
-  fireEvent.click(screen.getByRole('button', { name: 'Ratified' }));
-  expect(
-    await screen.findByRole('dialog', { name: 'Ratified' }),
-  ).toHaveTextContent(/It reached every threshold/);
+  const step = (c: HTMLElement, name: string) =>
+    c.querySelector(`[data-step="${name}"]`);
+  expect(step(container, 'voting')).toHaveTextContent(
+    'Closed in epoch 669 · November 25, 2026',
+  );
+  expect(step(container, 'enactment')).toHaveTextContent(
+    'Expected at the start of epoch 670 · November 30, 2026',
+  );
+  expect(container.querySelector('[data-step-note]')).toHaveTextContent(
+    /^It reached every threshold\. It takes effect at the next epoch boundary\.$/,
+  );
   expect(container.querySelector('[data-step="ratification"]')).toHaveAttribute(
     'data-state',
     'reached',
@@ -398,14 +393,22 @@ test('ratified, enacted and expired steps retain real dates and distinct ending 
   expect(
     enacted.container.querySelector('[data-step="enactment"]'),
   ).toHaveAttribute('data-state', 'reached');
+  expect(step(enacted.container, 'enactment')).toHaveTextContent(
+    'Epoch 670 · November 30, 2026',
+  );
+  expect(step(enacted.container, 'enactment')).not.toHaveTextContent(
+    'Expected',
+  );
   enacted.unmount();
   r.status = 'expired';
   r.lifecycle.expiry = point;
   const expired = show(r);
-  fireEvent.click(screen.getByRole('button', { name: 'Expired' }));
-  expect(
-    await screen.findByRole('dialog', { name: 'Expired' }),
-  ).toHaveTextContent('It did not reach its thresholds before its deadline.');
+  expect(step(expired.container, 'expiry')).toHaveTextContent(
+    'Epoch 669 · November 25, 2026',
+  );
+  expect(expired.container.querySelector('[data-step-note]')).toHaveTextContent(
+    'It did not reach its thresholds before its deadline.',
+  );
   expect(
     expired.container.querySelector('[data-step="expiry"]'),
   ).toHaveAttribute('data-state', 'ended');
@@ -423,14 +426,13 @@ test('missing epochs read as natural sentences instead of nesting the fallback l
   const { container } = show(r);
   expect(container).not.toHaveTextContent(/epoch Epoch unavailable/i);
   expect(screen.getByText('Submitted · July 18, 2025')).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: 'Submitted' }));
-  expect(
-    await screen.findByRole('dialog', { name: 'Submitted' }),
-  ).toHaveTextContent('Epoch unavailable · July 18, 2025');
-  fireEvent.click(screen.getByRole('button', { name: 'Voting' }));
-  expect(
-    await screen.findByRole('dialog', { name: 'Voting' }),
-  ).toHaveTextContent(
+  expect(container.querySelector('[data-step="submission"]')).toHaveTextContent(
+    'Epoch unavailable · July 18, 2025',
+  );
+  expect(container.querySelector('[data-step="voting"]')).toHaveTextContent(
+    'Epoch unavailable · Date unavailable',
+  );
+  expect(container.querySelector('[data-step-note]')).toHaveTextContent(
     'Open until the end of the voting period · Date unavailable',
   );
 });
@@ -622,3 +624,99 @@ test.each(['drep', 'committee', 'spo'] as const)(
     expect(screen.queryByText(/^You voted/)).toBeNull();
   },
 );
+
+test('treasury vote cards keep non-voting pools visible without a turnout or threshold', () => {
+  const r = record();
+  r.type = 'treasury-withdrawal';
+  r.votes.bootstrapPhase = false;
+  r.votes.votingBodies = ['drep', 'committee'];
+  r.votes.cast = [
+    { body: 'drep', yes: 1, no: 0, abstain: 0, didNotVote: 4 },
+    { body: 'committee', yes: 5, no: 0, abstain: 1, didNotVote: 2 },
+  ];
+  const drep = r.votes.tallies.find((row) => row.body === 'drep')!;
+  Object.assign(drep, { yesPercentage: 68, noPercentage: 32, threshold: 67 });
+  const { container } = show(r);
+  const panel = container.querySelector('[data-vote-participation]')!;
+  const pools = panel.querySelector('[data-voting-body="spo"]')!;
+  expect(pools).toHaveTextContent('Does not vote on this action');
+  expect(
+    pools.querySelector('[data-turnout-value], [data-vote-threshold]'),
+  ).toBeNull();
+  const representatives = panel.querySelector('[data-voting-body="drep"]')!;
+  expect(representatives).toHaveTextContent(
+    'Turnout unavailable for this snapshot',
+  );
+  expect(representatives).toHaveTextContent('68.0% counted as Yes');
+  expect(representatives).toHaveTextContent('67% Yes required');
+  expect(
+    representatives.querySelector('[data-vote-support] [data-vote-threshold]'),
+  ).not.toBeNull();
+  const committee = panel.querySelector('[data-voting-body="committee"]')!;
+  expect(committee).toHaveTextContent('75.0%');
+  expect(committee).toHaveTextContent('6 of 8 eligible voters voted');
+});
+
+test('eligible zero turnout is not ineligibility and Info Actions never display a threshold', () => {
+  const r = record();
+  r.type = 'info';
+  r.votes.bootstrapPhase = false;
+  r.votes.votingBodies = ['drep', 'spo', 'committee'];
+  r.votes.cast = [{ body: 'drep', yes: 0, no: 0, abstain: 0, didNotVote: 22 }];
+  const { container } = show(r);
+  const panel = container.querySelector('[data-vote-participation]')!;
+  expect(panel).toHaveTextContent('0.0%');
+  expect(panel).toHaveTextContent('0 of 22 eligible voters voted');
+  expect(
+    panel.querySelector('[data-vote-threshold], [data-voting-ineligible]'),
+  ).toBeNull();
+});
+
+test('unknown security relevance does not claim that pools cannot vote', () => {
+  const r = record();
+  r.type = 'parameter-change';
+  r.votes.securityRelevant = null;
+  r.votes.votingBodies = ['drep', 'committee'];
+  const { container } = show(r);
+  const pools = container.querySelector('[data-voting-body="spo"]')!;
+  expect(pools).toHaveTextContent('Voting eligibility could not be determined');
+  expect(pools).not.toHaveAttribute('data-voting-ineligible');
+});
+
+test('the thresholds summary counts only eligible bodies whose Yes share reaches the threshold', () => {
+  const r = record();
+  r.type = 'treasury-withdrawal';
+  r.votes.bootstrapPhase = false;
+  r.votes.votingBodies = ['drep', 'committee'];
+  const drep = r.votes.tallies.find((row) => row.body === 'drep')!;
+  Object.assign(drep, { yesPercentage: 68, noPercentage: 32, threshold: 67 });
+  const committee = r.votes.tallies.find((row) => row.body === 'committee')!;
+  Object.assign(committee, {
+    yesPercentage: 50,
+    noPercentage: 50,
+    threshold: (2 / 3) * 100,
+  });
+  const { container } = show(r);
+  const panel = container.querySelector('[data-vote-participation]')!;
+  expect(panel).toHaveTextContent(
+    '1 of 2 voting thresholds met. Meeting them does not confirm ratification.',
+  );
+  expect(
+    panel.querySelector('[data-voting-body="committee"]'),
+  ).toHaveTextContent('66.67% Yes required');
+});
+
+test('DReps in the bootstrap phase are labelled as not counting, with no figures', () => {
+  const r = record();
+  r.type = 'treasury-withdrawal';
+  r.votes.bootstrapPhase = true;
+  r.votes.votingBodies = ['drep', 'committee'];
+  const { container } = show(r);
+  const representatives = container.querySelector(
+    '[data-vote-participation] [data-voting-body="drep"]',
+  )!;
+  expect(representatives).toHaveTextContent('Does not count during bootstrap');
+  expect(
+    representatives.querySelector('[data-turnout-value], [data-vote-support]'),
+  ).toBeNull();
+});

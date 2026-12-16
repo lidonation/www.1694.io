@@ -125,11 +125,7 @@ export default async function Page({ params, searchParams }: Props) {
           </span>
         </Link>
       </p>
-      <ActionVotesPage
-        actionId={record.id}
-        {...loaded}
-        stale={freshness?.stale === true}
-      />
+      <ActionVotesPage {...loaded} stale={freshness?.stale === true} />
     </div>
   );
 }

@@ -162,6 +162,14 @@
   },
   "surveyDetail": {
     "answerSubmission": {
+      "answers": "Deine Antworten",
+      "next": "Weiter",
+      "skipDonation": "Keine Spende",
+      "walletStep": "Wallet zum Signieren",
+      "confirm": "Prüfen und signieren",
+      "connected": "Verbundene Wallet",
+      "custom": "Eigener Betrag",
+      "hint": "Wähle eine Option für den nächsten Schritt.",
       "prepare": "Wähle eine Wallet, um die Gebühr zu ermitteln. Die Antwort wird noch nicht gesendet.",
       "prepareWithRationale": "Wähle eine Wallet. Die Begründung wird vor dem Signieren auf IPFS veröffentlicht; die Antwort wird noch nicht gesendet.",
       "prepareConnected": "Ermittle die Gebühr mit deiner verbundenen Wallet. Die Antwort wird noch nicht gesendet.",
@@ -2800,6 +2808,20 @@
     "counts": "{yes, number} Ja · {no, number} Nein · {abstain, number} Enthaltung",
     "didNotVote": "{count, number} nicht abgestimmt",
     "explicitNo": "Ausdrückliches Nein",
+    "participation": {
+      "snapshot": "Die Beteiligung basiert auf dem verfügbaren Abstimmungs-Snapshot. Eine historische Beteiligung ist nicht verfügbar.",
+      "turnout": "Wahlbeteiligung",
+      "voted": "{voted, number} von {total, number} stimmberechtigten Wählenden haben abgestimmt",
+      "turnoutUnavailable": "Beteiligung für diesen Snapshot nicht verfügbar",
+      "ineligible": "Stimmt über diese Aktion nicht ab",
+      "eligibilityUnknown": "Die Stimmberechtigung konnte nicht ermittelt werden",
+      "bootstrap": "Zählt in der Bootstrap-Phase nicht",
+      "thresholdsMet": "{met, number} von {total, number} Abstimmungsschwellen erreicht. Das Erreichen bestätigt keine Ratifizierung.",
+      "yesShare": "{value} als Ja gezählt",
+      "supportUnavailable": "Ja-Anteil nicht verfügbar",
+      "required": "{value} Ja erforderlich",
+      "thresholdUnavailable": "Schwelle nicht verfügbar"
+    },
     "snapshotNonVoters": "Die Zahl der Nichtwählenden umfasst aktive DReps oder Pools im Stake-Snapshot; abgegebene Stimmen umfassen alle Stimmzettel.",
     "countUnavailable": "Anzahl nicht verfügbar",
     "adaUnavailable": "Ada-Betrag nicht verfügbar",
@@ -5515,6 +5537,15 @@
       "privateNotePool": "Dein Pool, {pool}, sieht deine Antwort, aber nicht diese Notiz."
     },
     "vote": {
+      "skip": "Übersprungen",
+      "included": "Enthalten",
+      "useSaved": "Veröffentlichte Begründung verwenden",
+      "why": "Warum stimmst du so ab?",
+      "skipReason": "Begründung überspringen",
+      "only": "Nur abstimmen",
+      "noGift": "Keine Spende",
+      "confirm": "Prüfen und signieren",
+      "sponsoredSummary": "Gesponsert",
       "title": "Stimme überprüfen",
       "public": "Die Stimme ist öffentlich und bleibt auf der Blockchain. Bis zum Ende der Abstimmung kannst du sie ändern.",
       "loading": "Abstimmungsoptionen werden geladen …",
@@ -5570,6 +5601,11 @@
       "signals": "Meiste Signale"
     },
     "batch": {
+      "continue": "Weiter",
+      "noDonation": "Keine Spende",
+      "useAmount": "Diesen Betrag verwenden",
+      "hint": "Wähle eine Option, um fortzufahren. Öffne einen Schritt erneut, um ihn zu ändern.",
+      "total": "Du zahlst insgesamt {amount}",
       "selected": "{count, number} Aktionen ausgewählt",
       "anchored": "Veröffentlichte Begründung enthalten",
       "noAnchor": "Kein Begründungsanker",

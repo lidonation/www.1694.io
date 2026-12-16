@@ -1,23 +1,20 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { readGovernanceIdentity } from '@/auth/governanceSession';
 import { Icon } from '@/components/ui/Icon';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { Field } from '@/components/ui/Field';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectItemIndicator,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from '@ui-sdk/react/select';
-import { cx, outlinedControl } from '@/components/ui/classes';
-import { VotingFeeChoice } from '@/components/governance/VotingFeeChoice';
+  Accordion,
+  AccordionHeader,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from '@ui-sdk/react/accordion';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { CONFIGURED_NETWORK, CONFIGURED_NETWORK_ID } from '@/constants';
 import { collectBallotWitnesses } from '@/lib/cardano/ballotSigning';
@@ -62,6 +59,8 @@ import {
 } from '@/lib/votingCenterBatchReceipt';
 
 type Phase = 'building' | 'checking' | 'signing' | 'sending';
+type Step = 'ballot' | 'fee' | 'gift' | 'wallet' | 'review';
+const DONATIONS = ['2', '5', '10'];
 type Review = Awaited<ReturnType<typeof buildDrepBallot>> & {
   wallet: CardanoApiWallet;
   snapshot: string;
@@ -91,7 +90,13 @@ export function DrepBatch({
   disabled?: boolean;
 }) {
   const t = useTranslations('votingCenter');
+  const fees = useTranslations('votingFees');
   const ada = useAdaFormatter();
+  const [step, setStep] = useState<Step>('ballot');
+  const [amount, setAmount] = useState('');
+  const triggers = useRef(new Map<Step, HTMLButtonElement>());
+  const tracker = useRef<HTMLDivElement>(null);
+  const shown = useRef<string>(undefined);
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
   const [walletId, setWalletId] = useState('');
@@ -115,8 +120,6 @@ export function DrepBatch({
   const [removed, setRemoved] = useState<BallotEntry[]>([]);
   const locked = useRef(false);
   const wallets = open ? browserWallets() : [];
-  const selectedWallet =
-    walletId || (wallets.length === 1 ? wallets[0][0] : '');
   const scope = (actionRef: string) => ({
     credential,
     actionRef,
@@ -197,6 +200,7 @@ export function DrepBatch({
         setFallback(code);
         setSelection((value) => ({ ...value, mode: 'self-pay' }));
         setReview(undefined);
+        setStep('fee');
       } else if (
         code === 'wallet_funding_insufficient' ||
         code === 'wallet_funding_required'
@@ -279,10 +283,10 @@ export function DrepBatch({
     });
     setOutcomes(result.groups.map(() => 'ready'));
   }
-  const prepare = () =>
+  const prepare = (id: string) =>
     exclusive(async () => {
       setPhase('building');
-      const wallet = await window.cardano?.[selectedWallet]?.enable({
+      const wallet = await window.cardano?.[id]?.enable({
         extensions: [{ cip: 95 }, { cip: 103 }],
       });
       if (!wallet || !(await matching(wallet))) {
@@ -460,13 +464,330 @@ export function DrepBatch({
     !!review &&
     outcomes.length > 0 &&
     outcomes.every((outcome) => outcome === 'confirmed');
+  const tracking = !!review && !ready;
+  const current: Step = review && ready ? 'review' : step;
+  const votes = ballotEntries.filter((entry) => entry.inBallot);
+  let validAmount = false;
+  try {
+    donationLovelace(amount);
+    validAmount = true;
+  } catch {
+    validAmount = false;
+  }
+  const order: Step[] = ['ballot', 'fee', 'gift', 'wallet', 'review'];
+  const position = order.indexOf(current);
+  const go = (next: Step) => {
+    if (!editable) return;
+    setReview(undefined);
+    setProblem(undefined);
+    setStep(next);
+  };
+  const donate = (donationAda?: string) => {
+    setSelection((value) => ({ ...value, donationAda }));
+    go('wallet');
+  };
+  useEffect(() => {
+    const view = tracking ? 'tracking' : current;
+    const previous = shown.current;
+    shown.current = open ? view : undefined;
+    // Opening keeps the dialog title focused; only later step changes move focus.
+    if (!open || previous === undefined || previous === view) return;
+    if (tracking) tracker.current?.focus();
+    else triggers.current.get(current)?.focus();
+  }, [current, open, tracking]);
+  const selfPaid = review?.groups
+    .filter(({ draft }) => draft.mode === 'self-pay')
+    .reduce((sum, { draft }) => sum + BigInt(draft.feeLovelace), BigInt(0));
+  let total: bigint | undefined;
+  if (review && selfPaid !== undefined) {
+    total = selfPaid;
+    try {
+      if (selection.donationAda !== undefined)
+        total += BigInt(donationLovelace(selection.donationAda));
+    } catch {
+      total = undefined;
+    }
+  }
+  const walletOptions = wallets.map(([id, wallet]) => ({
+    id,
+    label: wallets.some(
+      ([other, item]) => other !== id && item.name === wallet.name,
+    )
+      ? `${wallet.name} (${id})`
+      : wallet.name,
+  }));
+  const groupsView = review && (
+    <div className="flex min-w-0 flex-col gap-3">
+      {ready && (
+        <p className="text-text-secondary">
+          {t(bulk ? 'batch.onePrompt' : 'batch.separatePrompts', {
+            count: prompts,
+          })}
+        </p>
+      )}
+      {ready && sponsored > 0 && (
+        <p>
+          {t('batch.sponsoredUsage', {
+            used: sponsored,
+            remaining: review.remaining,
+          })}
+        </p>
+      )}
+      {fallback && <p role="alert">{t('batch.problem.selfPay')}</p>}
+      {review.groups.map((group, index) => (
+        <BallotTransaction
+          key={group.draft.txHash}
+          group={group}
+          index={index}
+          total={prompts}
+          titles={titles}
+          review={{
+            confirmed: outcomes[index] === 'confirmed',
+            details: (
+              <>
+                <div className="type-caption text-text-secondary flex flex-wrap gap-x-3 gap-y-1">
+                  <span>{t(`batch.paymentLabel.${group.draft.mode}`)}</span>
+                  <span>
+                    {t('batch.fee', {
+                      fee: ada(
+                        lovelaceAsAda(group.draft.feeLovelace),
+                        'signing',
+                      ),
+                    })}
+                  </span>
+                </div>
+                {group.waitsFor !== undefined &&
+                  outcomes[index] !== 'confirmed' && (
+                    <p className="type-caption text-text-secondary">
+                      {t('batch.waitsFor', {
+                        index: index + 1,
+                        parent: group.waitsFor + 1,
+                      })}
+                    </p>
+                  )}
+                <p
+                  role="status"
+                  className={
+                    outcomes[index] === 'confirmed'
+                      ? 'type-label text-status-success flex items-center gap-1.5'
+                      : 'type-label'
+                  }
+                >
+                  {outcomes[index] === 'confirmed' && (
+                    <Icon name="check" size={16} />
+                  )}
+                  {t(`batch.outcome.${outcomes[index]}`)}
+                </p>
+              </>
+            ),
+          }}
+          renderControls={(_, index) => {
+            const vote = group.votes[index];
+            return (
+              <div className="type-caption text-text-secondary">
+                <div>
+                  {vote.survey
+                    ? t('batch.surveyAnswer', {
+                        choice: t(`choice.${vote.choice}`),
+                        source: t(`batch.source.${vote.survey.source}`),
+                      })
+                    : t('batch.noSurvey')}
+                </div>
+                {vote.rationale && (
+                  <div>{t('batch.anchor', { url: vote.rationale.url })}</div>
+                )}
+              </div>
+            );
+          }}
+        />
+      ))}
+    </div>
+  );
+  const steps: {
+    id: Step;
+    label: string;
+    summary: string;
+    content: ReactNode;
+  }[] = [
+    {
+      id: 'ballot',
+      label: t('ballot.title'),
+      summary: t('batch.selected', { count: votes.length }),
+      content: (
+        <>
+          <p className="type-caption text-text-secondary">
+            {t('batch.selected', { count: votes.length })}
+          </p>
+          <ul className="flex min-w-0 flex-col gap-2">
+            {votes.map((entry) => (
+              <li
+                key={entry.action}
+                className="border-border-subtle rounded-medium flex min-w-0 flex-col gap-1 border p-3"
+              >
+                <span className="flex items-start justify-between gap-3">
+                  <span className="type-label min-w-0 wrap-anywhere">
+                    {titles.get(entry.action) ?? entry.action}
+                  </span>
+                  <span className="type-label shrink-0">
+                    {t(`choice.${entry.choice}`)}
+                  </span>
+                </span>
+                <span className="type-caption text-text-secondary">
+                  {t(entry.rationale ? 'batch.anchored' : 'batch.noAnchor')}
+                  {entry.includeSurvey ? ` · ${t('batch.includeSurvey')}` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <Button
+            type="button"
+            disabled={!editable || !votes.length}
+            onClick={() => go('fee')}
+          >
+            {t('batch.continue')}
+          </Button>
+        </>
+      ),
+    },
+    {
+      id: 'fee',
+      label: fees('title'),
+      summary: fees(selection.mode === 'sponsored' ? 'sponsored' : 'selfPay'),
+      content: (
+        <>
+          {fallback && <p role="status">{fees(fallback)}</p>}
+          <div className="flex flex-wrap gap-2">
+            {(['sponsored', 'self-pay'] as const).map((mode) => (
+              <Button
+                key={mode}
+                type="button"
+                variant="secondary"
+                aria-pressed={selection.mode === mode}
+                disabled={!editable || (mode === 'sponsored' && !!fallback)}
+                onClick={() => {
+                  setSelection((value) => ({ ...value, mode }));
+                  go('gift');
+                }}
+              >
+                {fees(mode === 'sponsored' ? 'sponsored' : 'selfPay')}
+              </Button>
+            ))}
+          </div>
+        </>
+      ),
+    },
+    {
+      id: 'gift',
+      label: fees('donate'),
+      summary:
+        selection.donationAda === undefined
+          ? t('batch.noDonation')
+          : `${selection.donationAda} ADA`,
+      content: (
+        <>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              aria-pressed={selection.donationAda === undefined}
+              disabled={!editable}
+              onClick={() => donate(undefined)}
+            >
+              {t('batch.noDonation')}
+            </Button>
+            {DONATIONS.map((value) => (
+              <Button
+                key={value}
+                type="button"
+                variant="secondary"
+                aria-pressed={selection.donationAda === value}
+                disabled={!editable}
+                onClick={() => donate(value)}
+              >
+                {`${value} ADA`}
+              </Button>
+            ))}
+          </div>
+          <Field
+            label={fees('amount')}
+            inputMode="decimal"
+            value={amount}
+            disabled={!editable}
+            onChange={(event) => setAmount(event.target.value)}
+            error={amount && !validAmount ? fees('invalidDonation') : undefined}
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={!editable || !validAmount}
+            onClick={() => donate(amount)}
+          >
+            {t('batch.useAmount')}
+          </Button>
+        </>
+      ),
+    },
+    {
+      id: 'wallet',
+      label: t('batch.wallet'),
+      summary: walletOptions.find(({ id }) => id === walletId)?.label ?? '',
+      content:
+        wallets.length > 0 ? (
+          <>
+            <p>{t('batch.chooseWallet')}</p>
+            <div className="flex flex-wrap gap-2">
+              {walletOptions.map(({ id, label }) => (
+                <Button
+                  key={id}
+                  type="button"
+                  variant="secondary"
+                  aria-pressed={walletId === id}
+                  disabled={!editable}
+                  onClick={() => {
+                    setWalletId(id);
+                    void prepare(id);
+                  }}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p>{t('batch.noWallet')}</p>
+        ),
+    },
+    {
+      id: 'review',
+      label: t('batch.review'),
+      summary: '',
+      content: (
+        <>
+          {groupsView}
+          {total !== undefined && (
+            <p className="type-label">
+              {t('batch.total', {
+                amount: ada(lovelaceAsAda(total.toString()), 'signing'),
+              })}
+            </p>
+          )}
+          <Button disabled={!editable} onClick={() => void sign()}>
+            {t('batch.signAll')}
+          </Button>
+        </>
+      ),
+    },
+  ];
   return (
     <Modal
       open={open}
       onOpenChange={(next) => {
         if (locked.current && phase !== 'sending') return;
         setOpen(next);
-        if (!next && confirmed) setReview(undefined);
+        if (!next && confirmed) {
+          setReview(undefined);
+          setStep('ballot');
+        }
         if (next && !locked.current) void probeLock();
       }}
       dismissible={!phase || phase === 'sending'}
@@ -475,47 +796,35 @@ export function DrepBatch({
       focusTitle
       title={t('ballot.signReview')}
       actions={
-        <div className="flex flex-wrap gap-2">
-          {!review && (
-            <Button
-              onClick={() => void prepare()}
-              disabled={!editable || !selectedWallet}
-            >
-              {t('batch.review')}
-            </Button>
-          )}
-          {review && confirmed && (
-            <Button
-              onClick={() => {
-                setOpen(false);
-                setReview(undefined);
-              }}
-            >
-              {t('batch.done')}
-            </Button>
-          )}
-          {review && !confirmed && (
-            <>
-              {ready && (
-                <Button disabled={!editable} onClick={() => void sign()}>
-                  {t('batch.signAll')}
-                </Button>
-              )}
+        tracking ? (
+          <div className="flex flex-wrap gap-2">
+            {confirmed ? (
+              <Button
+                onClick={() => {
+                  setOpen(false);
+                  setReview(undefined);
+                  setStep('ballot');
+                }}
+              >
+                {t('batch.done')}
+              </Button>
+            ) : (
               <Button
                 disabled={!editable}
                 variant="secondary"
                 onClick={() => {
                   setReview(undefined);
                   setProblem(undefined);
+                  setStep('fee');
                   if (fallback)
                     setSelection((value) => ({ ...value, mode: 'self-pay' }));
                 }}
               >
-                {t(ready ? 'batch.back' : 'batch.reviewUnsent')}
+                {t('batch.reviewUnsent')}
               </Button>
-            </>
-          )}
-        </div>
+            )}
+          </div>
+        ) : undefined
       }
       trigger={
         ballotEntries.length ? (
@@ -549,159 +858,84 @@ export function DrepBatch({
             {t('failed.retry')}
           </Button>
         )}
-        {!review && (
+        {tracking ? (
+          <div
+            ref={tracker}
+            tabIndex={-1}
+            aria-label={t('batch.tracker.title')}
+            className="outline-none"
+          >
+            {groupsView}
+          </div>
+        ) : (
           <>
-            <p className="type-caption text-text-secondary">
-              {t('batch.selected', { count: ballotEntries.length })}
+            <p className="type-body-small text-text-secondary">
+              {t('batch.hint')}
             </p>
-            {wallets.length > 0 ? (
-              <Select
-                items={wallets.map(([value, wallet]) => ({
-                  value,
-                  label: wallet.name,
-                }))}
-                value={selectedWallet || null}
-                placeholder={t('batch.chooseWallet')}
-                disabled={!editable}
-                onValueChange={(value) => {
-                  if (typeof value === 'string') setWalletId(value);
-                }}
-              >
-                <SelectLabel className="type-label mb-2 block">
-                  {t('batch.wallet')}
-                </SelectLabel>
-                <SelectTrigger
-                  className={cx(
-                    'type-label rounded-pill flex min-h-11 w-full items-center justify-between gap-2 px-4 text-start',
-                    outlinedControl,
-                  )}
-                >
-                  <span className="min-w-0 wrap-anywhere">
-                    <SelectValue />
-                  </span>
-                  <Icon name="chevron-down" size={16} />
-                </SelectTrigger>
-                <SelectContent
-                  align="start"
-                  sideOffset={4}
-                  className="rounded-medium border-border-control bg-surface-raised text-text-primary max-w-[calc(100vw-2rem)] min-w-55 border p-2"
-                >
-                  {wallets.map(([id, wallet]) => (
-                    <SelectItem
-                      key={id}
-                      value={id}
-                      className="type-body-small rounded-small data-highlighted:bg-state-hover flex min-h-11 cursor-pointer items-center justify-between gap-4 px-3"
-                    >
-                      {wallet.name}
-                      <SelectItemIndicator>
-                        <Icon name="check" size={16} />
-                      </SelectItemIndicator>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : (
-              <p>{t('batch.noWallet')}</p>
-            )}
-            <div className="rounded-medium bg-surface-sunken px-4 py-3 [&_label:has([role=radio],[role=checkbox])]:min-h-11">
-              <VotingFeeChoice
-                value={selection}
-                onChange={setSelection}
-                fallback={fallback}
-                disabled={!editable}
-              />
-            </div>
-          </>
-        )}
-        {review && (
-          <>
-            {ready && (
-              <p className="text-text-secondary">
-                {t(bulk ? 'batch.onePrompt' : 'batch.separatePrompts', {
-                  count: prompts,
-                })}
-              </p>
-            )}
-            {ready && sponsored > 0 && (
-              <p>
-                {t('batch.sponsoredUsage', {
-                  used: sponsored,
-                  remaining: review.remaining,
-                })}
-              </p>
-            )}
-            {fallback && <p role="alert">{t('batch.problem.selfPay')}</p>}
-            {review.groups.map((group, index) => (
-              <BallotTransaction
-                key={group.draft.txHash}
-                group={group}
-                index={index}
-                total={prompts}
-                titles={titles}
-                review={{
-                  confirmed: outcomes[index] === 'confirmed',
-                  details: (
-                    <>
-                      <div className="type-caption text-text-secondary flex flex-wrap gap-x-3 gap-y-1">
-                        <span>
-                          {t(`batch.paymentLabel.${group.draft.mode}`)}
-                        </span>
-                        <span>
-                          {t('batch.fee', {
-                            fee: ada(
-                              lovelaceAsAda(group.draft.feeLovelace),
-                              'headline',
-                            ),
-                          })}
-                        </span>
-                      </div>
-                      {group.waitsFor !== undefined &&
-                        outcomes[index] !== 'confirmed' && (
-                          <p className="type-caption text-text-secondary">
-                            {t('batch.waitsFor', {
-                              index: index + 1,
-                              parent: group.waitsFor + 1,
-                            })}
-                          </p>
-                        )}
-                      <p
-                        role="status"
-                        className={
-                          outcomes[index] === 'confirmed'
-                            ? 'type-label text-status-success flex items-center gap-1.5'
-                            : 'type-label'
-                        }
+            <Accordion
+              value={[current]}
+              collapsible={false}
+              disabled={!editable}
+              onValueChange={([next]) => {
+                if (next && order.indexOf(next) < position) go(next);
+              }}
+            >
+              {steps.map(({ id, label, summary, content }, index) => {
+                const done = index < position;
+                return (
+                  <AccordionItem
+                    key={id}
+                    value={id}
+                    disabled={index > position}
+                    className="border-border-subtle border-t"
+                  >
+                    <AccordionHeader>
+                      <AccordionTrigger
+                        ref={(node) => {
+                          if (node) triggers.current.set(id, node);
+                          else triggers.current.delete(id);
+                        }}
+                        className="flex min-h-11 w-full items-center gap-3 py-3 text-start font-semibold focus-visible:outline"
                       >
-                        {outcomes[index] === 'confirmed' && (
-                          <Icon name="check" size={16} />
+                        <span
+                          aria-hidden="true"
+                          className={`grid size-8 shrink-0 place-items-center rounded-full ${
+                            done
+                              ? 'bg-status-success-bg text-status-success'
+                              : current === id
+                                ? 'bg-action-primary text-action-on-primary'
+                                : 'bg-surface-sunken'
+                          }`}
+                        >
+                          {done ? <Icon name="check" size={16} /> : index + 1}
+                        </span>
+                        <span className="min-w-0 flex-1 wrap-anywhere">
+                          {label}
+                        </span>
+                        {done && summary && (
+                          <span className="type-body-small text-text-secondary max-w-[45%] text-end font-normal wrap-anywhere">
+                            {summary}
+                          </span>
                         )}
-                        {t(`batch.outcome.${outcomes[index]}`)}
-                      </p>
-                    </>
-                  ),
-                }}
-                renderControls={(_, index) => {
-                  const vote = group.votes[index];
-                  return (
-                    <div className="type-caption text-text-secondary">
-                      <div>
-                        {vote.survey
-                          ? t('batch.surveyAnswer', {
-                              choice: t(`choice.${vote.choice}`),
-                              source: t(`batch.source.${vote.survey.source}`),
-                            })
-                          : t('batch.noSurvey')}
-                      </div>
-                      {vote.rationale && (
-                        <div>
-                          {t('batch.anchor', { url: vote.rationale.url })}
+                        <span
+                          aria-hidden="true"
+                          className={`flex shrink-0 transition-transform ${current === id ? 'rotate-180' : ''}`}
+                        >
+                          <Icon name="chevron-down" size={16} />
+                        </span>
+                      </AccordionTrigger>
+                    </AccordionHeader>
+                    <AccordionPanel>
+                      {current === id && (
+                        <div className="flex min-w-0 flex-col gap-4 pt-1 pb-5">
+                          {content}
                         </div>
                       )}
-                    </div>
-                  );
-                }}
-              />
-            ))}
+                    </AccordionPanel>
+                  </AccordionItem>
+                );
+              })}
+            </Accordion>
           </>
         )}
       </div>
