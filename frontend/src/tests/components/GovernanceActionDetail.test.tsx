@@ -701,3 +701,50 @@ test('DReps in the bootstrap phase are labelled as not counting, with no figures
     representatives.querySelector('[data-turnout-value], [data-vote-support]'),
   ).toBeNull();
 });
+
+test('ballot split draws a chart for every body with known ballots, even without non-voter counts', () => {
+  const r = record();
+  r.type = 'treasury-withdrawal';
+  r.votes.cast = [
+    {
+      body: 'drep',
+      yes: 3,
+      no: 1,
+      abstain: 1,
+      didNotVote: 7,
+      yesStakeLovelace: '600',
+      noStakeLovelace: '100',
+      abstainStakeLovelace: '100',
+      didNotVoteStakeLovelace: '200',
+    },
+    {
+      body: 'committee',
+      yes: 6,
+      no: 0,
+      abstain: 0,
+      didNotVote: null,
+      yesStakeLovelace: null,
+      noStakeLovelace: null,
+      abstainStakeLovelace: null,
+      didNotVoteStakeLovelace: null,
+    },
+  ];
+  const { container } = show(r);
+  const drep = container.querySelector(
+    '[data-voting-body="drep"] [data-ballot-chart]',
+  )!;
+  expect(drep).toHaveAttribute('aria-hidden', 'true');
+  expect(drep.querySelector('[data-ballot-segment="0"]')).toHaveStyle({
+    width: '60%',
+  });
+  expect(drep.querySelector('[data-ballot-segment="3"]')).toHaveStyle({
+    width: '20%',
+  });
+  const committee = container.querySelector(
+    '[data-voting-body="committee"] [data-ballot-chart]',
+  )!;
+  expect(committee.querySelectorAll('[data-ballot-segment]')).toHaveLength(1);
+  expect(committee.querySelector('[data-ballot-segment="0"]')).toHaveStyle({
+    width: '100%',
+  });
+});
