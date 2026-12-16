@@ -624,3 +624,99 @@ test.each(['drep', 'committee', 'spo'] as const)(
     expect(screen.queryByText(/^You voted/)).toBeNull();
   },
 );
+
+test('treasury vote cards keep non-voting pools visible without a turnout or threshold', () => {
+  const r = record();
+  r.type = 'treasury-withdrawal';
+  r.votes.bootstrapPhase = false;
+  r.votes.votingBodies = ['drep', 'committee'];
+  r.votes.cast = [
+    { body: 'drep', yes: 1, no: 0, abstain: 0, didNotVote: 4 },
+    { body: 'committee', yes: 5, no: 0, abstain: 1, didNotVote: 2 },
+  ];
+  const drep = r.votes.tallies.find((row) => row.body === 'drep')!;
+  Object.assign(drep, { yesPercentage: 68, noPercentage: 32, threshold: 67 });
+  const { container } = show(r);
+  const panel = container.querySelector('[data-vote-participation]')!;
+  const pools = panel.querySelector('[data-voting-body="spo"]')!;
+  expect(pools).toHaveTextContent('Does not vote on this action');
+  expect(
+    pools.querySelector('[data-turnout-value], [data-vote-threshold]'),
+  ).toBeNull();
+  const representatives = panel.querySelector('[data-voting-body="drep"]')!;
+  expect(representatives).toHaveTextContent(
+    'Turnout unavailable for this snapshot',
+  );
+  expect(representatives).toHaveTextContent('68.0% counted as Yes');
+  expect(representatives).toHaveTextContent('67% Yes required');
+  expect(
+    representatives.querySelector('[data-vote-support] [data-vote-threshold]'),
+  ).not.toBeNull();
+  const committee = panel.querySelector('[data-voting-body="committee"]')!;
+  expect(committee).toHaveTextContent('75.0%');
+  expect(committee).toHaveTextContent('6 of 8 eligible voters voted');
+});
+
+test('eligible zero turnout is not ineligibility and Info Actions never display a threshold', () => {
+  const r = record();
+  r.type = 'info';
+  r.votes.bootstrapPhase = false;
+  r.votes.votingBodies = ['drep', 'spo', 'committee'];
+  r.votes.cast = [{ body: 'drep', yes: 0, no: 0, abstain: 0, didNotVote: 22 }];
+  const { container } = show(r);
+  const panel = container.querySelector('[data-vote-participation]')!;
+  expect(panel).toHaveTextContent('0.0%');
+  expect(panel).toHaveTextContent('0 of 22 eligible voters voted');
+  expect(
+    panel.querySelector('[data-vote-threshold], [data-voting-ineligible]'),
+  ).toBeNull();
+});
+
+test('unknown security relevance does not claim that pools cannot vote', () => {
+  const r = record();
+  r.type = 'parameter-change';
+  r.votes.securityRelevant = null;
+  r.votes.votingBodies = ['drep', 'committee'];
+  const { container } = show(r);
+  const pools = container.querySelector('[data-voting-body="spo"]')!;
+  expect(pools).toHaveTextContent('Voting eligibility could not be determined');
+  expect(pools).not.toHaveAttribute('data-voting-ineligible');
+});
+
+test('the thresholds summary counts only eligible bodies whose Yes share reaches the threshold', () => {
+  const r = record();
+  r.type = 'treasury-withdrawal';
+  r.votes.bootstrapPhase = false;
+  r.votes.votingBodies = ['drep', 'committee'];
+  const drep = r.votes.tallies.find((row) => row.body === 'drep')!;
+  Object.assign(drep, { yesPercentage: 68, noPercentage: 32, threshold: 67 });
+  const committee = r.votes.tallies.find((row) => row.body === 'committee')!;
+  Object.assign(committee, {
+    yesPercentage: 50,
+    noPercentage: 50,
+    threshold: (2 / 3) * 100,
+  });
+  const { container } = show(r);
+  const panel = container.querySelector('[data-vote-participation]')!;
+  expect(panel).toHaveTextContent(
+    '1 of 2 voting thresholds met. Meeting them does not confirm ratification.',
+  );
+  expect(
+    panel.querySelector('[data-voting-body="committee"]'),
+  ).toHaveTextContent('66.67% Yes required');
+});
+
+test('DReps in the bootstrap phase are labelled as not counting, with no figures', () => {
+  const r = record();
+  r.type = 'treasury-withdrawal';
+  r.votes.bootstrapPhase = true;
+  r.votes.votingBodies = ['drep', 'committee'];
+  const { container } = show(r);
+  const representatives = container.querySelector(
+    '[data-vote-participation] [data-voting-body="drep"]',
+  )!;
+  expect(representatives).toHaveTextContent('Does not count during bootstrap');
+  expect(
+    representatives.querySelector('[data-turnout-value], [data-vote-support]'),
+  ).toBeNull();
+});

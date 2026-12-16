@@ -22,6 +22,7 @@ import { ActionSentiment } from '@/components/votingCenter/ActionSentiment';
 import { useAccountBoundSession } from '@/components/votingCenter/useVotingCenter';
 import { governanceActionRef } from '@/lib/governanceActionId';
 import { GovernanceTallyRows } from './GovernanceTallyRows';
+import { ActionVoteParticipation } from './ActionVoteParticipation';
 import { ActionTreasury, ActionOrigin } from './GovernanceActionFunding';
 import { ActionIdentity, ActionAbstract } from './GovernanceActionIdentity';
 import { GovernanceActionSteps } from './GovernanceActionSteps';
@@ -366,6 +367,7 @@ function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
           {t('infoNoRatification')}
         </p>
       )}
+      <ActionVoteParticipation record={record} />
       {tallyShown && <GovernanceTallyRows tally={votes} />}
       {(!tallyShown || hasStakeBreakdown) && cast.length > 0 && (
         <div className="gap-space-2 flex min-w-0 flex-col">
