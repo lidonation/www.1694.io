@@ -2992,6 +2992,9 @@
     "unavailableBody": "Die Quelle der Übersicht konnte nicht geladen werden. Die Vorschlagsdaten bleiben verfügbar."
   },
   "pulse": {
+    "treasuryDonation": "Spende an die Schatzkammer",
+    "treasuryDonationOrigin": "Cardano-Blockchain",
+    "readingDonations": "Der ungefilterte Puls zeigt bis zu 200 aktuelle Spenden an die Schatzkammer.",
     "title": "Governance-Puls",
     "description": "Abstimmungen, Notizen und Delegationen aller DReps, sobald sie erfasst sind. Neueste zuerst.",
     "source": "Quelle:",

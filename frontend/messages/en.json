@@ -3203,6 +3203,9 @@
     "retry": "Try again"
   },
   "pulse": {
+    "treasuryDonation": "Treasury donation",
+    "treasuryDonationOrigin": "Cardano chain",
+    "readingDonations": "Pulse includes up to 200 recent treasury donations in the unfiltered feed.",
     "title": "Governance Pulse",
     "description": "Votes, notes and delegations from every DRep, as they are recorded. Newest first.",
     "source": "Source:",

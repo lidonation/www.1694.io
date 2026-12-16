@@ -1,3 +1,4 @@
+import { AnalyticsModule } from '../analytics/analytics.module';
 import { ActivityController } from '../activity/activity.controller';
 import { ActivityService } from '../activity/activity.service';
 import { Module } from '@nestjs/common';
@@ -10,7 +11,12 @@ import { IpfsService } from 'src/ipfs/ipfs.service';
 import { DrepGatewayReads } from '../voter/drep-gateway-reads';
 
 @Module({
-  imports: [BlockfrostModule, KoiosModule, GatewayActionsModule],
+  imports: [
+    BlockfrostModule,
+    KoiosModule,
+    GatewayActionsModule,
+    AnalyticsModule,
+  ],
   controllers: [MiscellaneousController, ActivityController],
   providers: [
     MiscellaneousService,

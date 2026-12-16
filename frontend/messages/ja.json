@@ -2992,6 +2992,9 @@
     "unavailableBody": "概要のソースを読み込めませんでした。提案の記録は引き続き利用できます。"
   },
   "pulse": {
+    "treasuryDonation": "トレジャリーへの寄付",
+    "treasuryDonationOrigin": "Cardanoチェーン",
+    "readingDonations": "フィルターを使用していない場合、トレジャリーへの最近の寄付を最大200件表示します。",
     "title": "ガバナンス・パルス",
     "description": "すべてのDRepの投票、ノート、委任を記録された順に。新しいものが先頭です。",
     "source": "出典：",

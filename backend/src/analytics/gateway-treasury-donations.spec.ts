@@ -181,6 +181,8 @@ describe('GatewayTreasuryDonations read limits and isolation', () => {
     ['invalid transaction', page([{ ...donation(1), tx_hash: 'not-a-hash' }])],
     ['invalid date', page([{ ...donation(1), at: 'not-a-date' }])],
     ['future epoch', page([donation(1, 616)])],
+    ['after snapshot', page([{ ...donation(1), at: '2099-01-01T00:00:00Z' }])],
+    ['negative cursor', page([{ ...donation(1), at: '1969-12-31T23:59:59Z' }])],
     ['ascending epochs', page([donation(1, 613), donation(2, 614)])],
     [
       'oversized page',
