@@ -46,6 +46,7 @@ const tallyData = z.object({
   power_epoch: epoch,
   drep: z.object({
     votes: counts,
+    not_voted_count: count.nullish(),
     lovelace: z
       .object({
         yes: lovelace,
@@ -58,6 +59,7 @@ const tallyData = z.object({
   }),
   spo: z.object({
     votes: counts,
+    not_voted_count: count.nullish(),
     lovelace: z
       .object({
         yes: lovelace,
@@ -464,21 +466,33 @@ export class GatewayVotes {
         voting_power_lovelace: null,
         vote_epoch: v.epoch,
       }));
-    return tallyEnvelope(
-      calculateTally(
-        tallyAction,
-        votes,
-        {
-          epoch: at,
-          parameters,
-          ...committee,
-          drepDistribution: null,
-          poolDistribution: null,
-          aggregate,
-        },
-        includeCommitteeNonVoters,
+    return {
+      ...tallyEnvelope(
+        calculateTally(
+          tallyAction,
+          votes,
+          {
+            epoch: at,
+            parameters,
+            ...committee,
+            drepDistribution: null,
+            poolDistribution: null,
+            aggregate,
+          },
+          includeCommitteeNonVoters,
+        ),
       ),
-    );
+      notVoted: {
+        drep: {
+          count: counted.drep.not_voted_count ?? null,
+          lovelace: aggregate.drep.lovelace?.notVoted ?? null,
+        },
+        spo: {
+          count: counted.spo.not_voted_count ?? null,
+          lovelace: aggregate.spo.lovelace?.notVoted ?? null,
+        },
+      },
+    };
   }
 
   /** A part of a tally: its failure was logged where it was read, and leaves the part unavailable. */

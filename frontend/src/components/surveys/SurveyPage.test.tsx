@@ -22,6 +22,7 @@ import messages from '../../../messages/en.json';
 import { definitionReasons } from './surveyPresentation';
 import {
   drepKeyHashToBech32,
+  ed25519KeyHash,
   rewardAddressFromKeyHash,
 } from '@/lib/cardano/address';
 import {
@@ -30,6 +31,11 @@ import {
 } from '@/services/requests/surveyBuilder';
 
 const refresh = vi.hoisted(() => vi.fn());
+const connections = vi.hoisted(() => ({ role: vi.fn(), site: vi.fn() }));
+vi.mock('@/context/authContext', async (original) => ({
+  ...(await original<typeof import('@/context/authContext')>()),
+  useAuth: () => ({ walletApi: connections.site() }),
+}));
 const session = vi.hoisted(() => ({
   credential: 'fixture-key',
   read: vi.fn<() => { data?: { role: string; credential?: string } }>(() => ({
@@ -63,6 +69,7 @@ vi.mock('@/components/votingCenter/useVotingCenter', async (original) => ({
 vi.mock('@/auth/governanceSession', async (original) => ({
   ...(await original<typeof import('@/auth/governanceSession')>()),
   getVerifiedRoles: vi.fn(async () => []),
+  getRoleWallet: connections.role,
 }));
 
 vi.mock('@/services/requests/getSurveyTally', async (original) => ({
@@ -86,6 +93,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
   session.read.mockReset();
+  connections.role.mockReset();
+  connections.site.mockReset();
 });
 
 const hash = 'a'.repeat(64);
@@ -347,7 +356,7 @@ test('shows numbered read-only questions and does not interpret survey text as m
       .closest('a'),
   ).toBeNull();
   expect(screen.getByText('Required')).toBeVisible();
-  expect(screen.getByText('Your role: Stakeholder')).toBeVisible();
+  expect(screen.getByText('Your role: Cardanizen / Stakeholder')).toBeVisible();
   expect(
     screen.getByRole('button', { name: 'Answer this survey' }),
   ).toBeVisible();
@@ -518,7 +527,7 @@ test('loads the tally only on Results and uses verified presentation labels', as
     'verified',
   );
   expect(read).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('tab', { name: 'Results' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Analytics' }));
   expect(await screen.findByText('1 · 100%')).toBeVisible();
   expect(
     screen.getByRole('heading', { name: 'Verified prompt' }),
@@ -630,55 +639,340 @@ test('reviews the sealed reveal time and round without exposing a rationale fiel
   ).not.toBeInTheDocument();
 });
 
-test('reviews the DRep fee before signing and reports chain confirmation separately from counting', async () => {
+test.each([false, true])(
+  'reviews the DRep fee and detects indexing separately from confirmation (later page: %s)',
+  async (laterPage) => {
+    session.read.mockReturnValue({
+      data: {
+        role: 'drep',
+        credential: drepKeyHashToBech32(ed25519KeyHash('ab'.repeat(32))),
+      },
+    });
+    const wallet = {
+      getNetworkId: async () => CONFIGURED_NETWORK_ID,
+      getExtensions: async () => [{ cip: 95 }],
+      cip95: { getPubDRepKey: async () => 'ab'.repeat(32), signData: vi.fn() },
+      getUtxos: async () => ['funding-cbor'],
+      getChangeAddress: async () => 'change-address',
+    };
+    vi.stubGlobal('cardano', {
+      fixture: { name: 'Test wallet', enable: async () => wallet },
+    });
+    vi.mocked(buildSurveyAnswer).mockResolvedValueOnce(walletDraft);
+    vi.mocked(signVotingFees).mockResolvedValueOnce({
+      status: 'pending',
+      hash: cancelHash,
+    });
+    vi.mocked(checkVotingFees).mockResolvedValueOnce({
+      state: 'confirmed',
+      txHash: cancelHash,
+    });
+    vi.mocked(getSurveyResponses).mockResolvedValue({
+      data: [],
+      unreadable: [],
+      next_cursor: laterPage ? '0:next' : null,
+      reasons: [],
+    });
+    show({ eligible_roles: [0] });
+    fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'First' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+    expect(buildSurveyAnswer).not.toHaveBeenCalled();
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Use Test wallet' }),
+    );
+    expect(await screen.findByText(/Network fee/)).toBeVisible();
+    expect(signVotingFees).not.toHaveBeenCalled();
+    expect(buildSurveyAnswer).toHaveBeenCalledWith(
+      hash,
+      0,
+      expect.objectContaining({
+        answers: [[1, 0, 0]],
+        identity: expect.objectContaining({ role: 'drep' }),
+      }),
+      expect.objectContaining({ mode: 'self-pay' }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Sign and submit answer' }),
+    );
+    expect(
+      await screen.findByText(/Transaction confirmed on Cardano/),
+    ).toBeVisible();
+    expect(signVotingFees).toHaveBeenCalledExactlyOnceWith(
+      wallet,
+      walletDraft,
+      expect.any(Function),
+    );
+    expect(screen.getByRole('tab', { name: 'Responses' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(
+      await screen.findByText(/once the survey index updates/),
+    ).toBeVisible();
+    vi.mocked(getSurveyResponses).mockResolvedValueOnce({
+      data: [
+        {
+          tx_hash: cancelHash,
+          slot: 1,
+          tx_index: 0,
+          response_index: 0,
+          status: 'counted',
+          epoch: 613,
+          role: 0,
+          credential: null,
+          rationale: null,
+          answers: [{ question: 0, text: 'First' }],
+          reason_text: null,
+        },
+      ],
+      unreadable: [],
+      next_cursor: null,
+      reasons: [],
+    });
+    fireEvent.click(
+      laterPage
+        ? await screen.findByText('Next')
+        : await screen.findByRole('button', { name: 'Check for your answer' }),
+    );
+    expect(
+      await screen.findByText('Your answer is now listed in Responses.'),
+    ).toBeVisible();
+  },
+);
+
+test.each([false, true])(
+  'prepares sponsorship with CIP-95 and only reads wallet inputs for a donation (%s)',
+  async (donate) => {
+    session.read.mockReturnValue({
+      data: {
+        role: 'drep',
+        credential: drepKeyHashToBech32(ed25519KeyHash('ab'.repeat(32))),
+      },
+    });
+    const wallet = {
+      getNetworkId: async () => CONFIGURED_NETWORK_ID,
+      getExtensions: async () => [{ cip: 95 }],
+      cip95: { getPubDRepKey: async () => 'ab'.repeat(32), signData: vi.fn() },
+      getUtxos: vi.fn(async () => ['funding-cbor']),
+      getChangeAddress: vi.fn(async () => 'change-address'),
+    };
+    const enable = vi.fn(async () => wallet);
+    vi.stubGlobal('cardano', { fixture: { name: 'Test wallet', enable } });
+    const sponsored = { ...walletDraft, mode: 'sponsored' as const };
+    vi.mocked(buildSurveyAnswer).mockResolvedValueOnce(sponsored);
+    vi.mocked(signVotingFees).mockResolvedValueOnce({
+      status: 'offer-self-pay',
+      code: 'sponsorship_limit_reached',
+    });
+    show({ eligible_roles: [0] });
+    fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'First' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+    fireEvent.click(
+      screen.getByRole('radio', { name: '1694.io pays the fee' }),
+    );
+    if (donate)
+      fireEvent.click(
+        screen.getByRole('checkbox', { name: 'Add a donation to 1694.io' }),
+      );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Use Test wallet' }),
+    );
+    expect(
+      await screen.findByText(/Network fee \(1694.io pays\)/),
+    ).toBeVisible();
+    expect(enable).toHaveBeenCalledWith({ extensions: [{ cip: 95 }] });
+    expect(wallet.getUtxos).toHaveBeenCalledTimes(donate ? 1 : 0);
+    expect(wallet.getChangeAddress).toHaveBeenCalledTimes(donate ? 1 : 0);
+    expect(buildSurveyAnswer).toHaveBeenCalledExactlyOnceWith(
+      hash,
+      0,
+      expect.anything(),
+      {
+        mode: 'sponsored',
+        ...(donate
+          ? {
+              donationLovelace: '2000000',
+              wallet: {
+                changeAddress: 'change-address',
+                utxos: ['funding-cbor'],
+              },
+            }
+          : {}),
+      },
+    );
+    expect(signVotingFees).not.toHaveBeenCalled();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Sign and submit answer' }),
+    );
+    expect(
+      await screen.findByText(/used your 10 sponsored transactions/),
+    ).toBeVisible();
+    expect(signVotingFees).toHaveBeenCalledExactlyOnceWith(
+      wallet,
+      sponsored,
+      expect.any(Function),
+    );
+    expect(
+      screen.getByRole('radio', { name: 'I’ll pay the fee' }),
+    ).toBeChecked();
+    expect(buildSurveyAnswer).toHaveBeenCalledTimes(1);
+  },
+);
+
+test('allows a self-paying stakeholder to connect without CIP-95', async () => {
+  const key = 'aa'.repeat(28);
   session.read.mockReturnValue({
-    data: { role: 'drep', credential: drepKeyHashToBech32('b'.repeat(56)) },
+    data: {
+      role: 'stakeholder',
+      credential: rewardAddressFromKeyHash(1, key).bech32,
+    },
+  });
+  const enable = vi.fn(async (options?: unknown) => {
+    if (options) throw new Error('Unsupported extension');
+    return {
+      getNetworkId: async () => CONFIGURED_NETWORK_ID,
+      getRewardAddresses: async () => [`e1${key}`],
+      getUtxos: async () => ['funding-cbor'],
+      getChangeAddress: async () => 'change-address',
+    };
+  });
+  vi.stubGlobal('cardano', { fixture: { name: 'Test wallet', enable } });
+  vi.mocked(buildSurveyAnswer).mockResolvedValueOnce(walletDraft);
+  show({ eligible_roles: [3] });
+  fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'First' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Use Test wallet' }),
+  );
+  expect(await screen.findByText(/Network fee/)).toBeVisible();
+});
+
+test.each(['rejected', 'retry'] as const)(
+  'allows the correct recovery after a %s response submission',
+  async (status) => {
+    const key = fixture.owner.hash;
+    session.read.mockReturnValue({
+      data: {
+        role: 'stakeholder',
+        credential: rewardAddressFromKeyHash(1, key).bech32,
+      },
+    });
+    connections.role.mockReturnValue({
+      getNetworkId: async () => CONFIGURED_NETWORK_ID,
+      getRewardAddresses: async () => [`e1${key}`],
+      getUtxos: async () => ['funding-cbor'],
+      getChangeAddress: async () => 'change-address',
+    });
+    vi.mocked(buildSurveyAnswer)
+      .mockResolvedValueOnce(walletDraft)
+      .mockResolvedValueOnce({ ...walletDraft, txHash: 'e'.repeat(64) });
+    vi.mocked(signVotingFees).mockResolvedValueOnce({
+      status,
+      hash: cancelHash,
+    });
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'First' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+    const prepare = { name: 'Prepare transaction' };
+    const sign = { name: 'Sign and submit answer' };
+    fireEvent.click(screen.getByRole('button', prepare));
+    fireEvent.click(await screen.findByRole('button', sign));
+
+    if (status === 'rejected') {
+      expect(
+        await screen.findByText('The transaction was rejected.'),
+      ).toBeVisible();
+      expect(screen.queryByRole('button', sign)).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', prepare));
+      await screen.findByRole('button', sign);
+      expect(buildSurveyAnswer).toHaveBeenCalledTimes(2);
+    } else {
+      expect(
+        await screen.findByText('Could not complete signing or submission.'),
+      ).toBeVisible();
+      expect(screen.getByRole('button', sign)).toBeEnabled();
+      expect(buildSurveyAnswer).toHaveBeenCalledTimes(1);
+    }
+  },
+);
+
+test('does not prepare a governance response if the wallet did not enable CIP-95', async () => {
+  session.read.mockReturnValue({
+    data: {
+      role: 'drep',
+      credential: drepKeyHashToBech32(ed25519KeyHash('ab'.repeat(32))),
+    },
   });
   const wallet = {
     getNetworkId: async () => CONFIGURED_NETWORK_ID,
-    getUtxos: async () => ['funding-cbor'],
-    getChangeAddress: async () => 'change-address',
+    getExtensions: async () => [],
   };
   vi.stubGlobal('cardano', {
     fixture: { name: 'Test wallet', enable: async () => wallet },
-  });
-  vi.mocked(buildSurveyAnswer).mockResolvedValueOnce(walletDraft);
-  vi.mocked(signVotingFees).mockResolvedValueOnce({
-    status: 'pending',
-    hash: cancelHash,
-  });
-  vi.mocked(checkVotingFees).mockResolvedValueOnce({
-    state: 'confirmed',
-    txHash: cancelHash,
   });
   show({ eligible_roles: [0] });
   fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
   fireEvent.click(screen.getByRole('radio', { name: 'First' }));
   fireEvent.click(screen.getByRole('button', { name: 'Review' }));
-  expect(buildSurveyAnswer).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('radio', { name: '1694.io pays the fee' }));
   fireEvent.click(
     await screen.findByRole('button', { name: 'Use Test wallet' }),
   );
-  expect(await screen.findByText(/Network fee/)).toBeVisible();
-  expect(signVotingFees).not.toHaveBeenCalled();
-  expect(buildSurveyAnswer).toHaveBeenCalledWith(
-    hash,
-    0,
-    expect.objectContaining({
-      answers: [[1, 0, 0]],
-      identity: expect.objectContaining({ role: 'drep' }),
-    }),
-    expect.objectContaining({ mode: 'self-pay' }),
-  );
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Sign and submit answer' }),
-  );
   expect(
-    await screen.findByText(/Transaction confirmed on Cardano/),
+    await screen.findByText(/CIP-95 governance signing enabled/),
   ).toBeVisible();
-  expect(signVotingFees).toHaveBeenCalledExactlyOnceWith(
-    wallet,
-    walletDraft,
-    expect.any(Function),
-  );
+  expect(buildSurveyAnswer).not.toHaveBeenCalled();
+  expect(signVotingFees).not.toHaveBeenCalled();
 });
+
+test.each(['site', 'role'] as const)(
+  'uses the %s connection and catches account changes before signing',
+  async (connection) => {
+    const key = 'ab'.repeat(32);
+    session.read.mockReturnValue({
+      data: {
+        role: 'drep',
+        credential: drepKeyHashToBech32(ed25519KeyHash(key)),
+      },
+    });
+    const getPubDRepKey = vi.fn(async () => key);
+    const wallet = {
+      getNetworkId: async () => CONFIGURED_NETWORK_ID,
+      getExtensions: async () => [{ cip: 95 }],
+      getUtxos: async () => ['funding-cbor'],
+      getChangeAddress: async () => 'change-address',
+      cip95: { getPubDRepKey, signData: vi.fn() },
+    };
+    connections[connection].mockReturnValue(wallet);
+    const enable = vi.fn(async () => wallet);
+    vi.stubGlobal('cardano', { fixture: { name: 'Test wallet', enable } });
+    vi.mocked(buildSurveyAnswer).mockResolvedValueOnce(walletDraft);
+    show({ eligible_roles: [0] });
+    fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'First' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+    expect(
+      screen.queryByRole('button', { name: 'Use Test wallet' }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Prepare transaction' }),
+    );
+    expect(await screen.findByText(/Network fee/)).toBeVisible();
+    expect(enable).not.toHaveBeenCalled();
+    getPubDRepKey.mockResolvedValueOnce('cd'.repeat(32));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Sign and submit answer' }),
+    );
+    expect(
+      await screen.findByText(/does not match the credential/),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: 'Use Test wallet' }),
+    ).toBeVisible();
+    expect(signVotingFees).not.toHaveBeenCalled();
+  },
+);

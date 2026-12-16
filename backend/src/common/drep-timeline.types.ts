@@ -8,6 +8,7 @@ import type {
 import type {
   ActivityItem,
   ActivityRationale,
+  PollReference,
 } from '../activity/activity.types';
 
 export * from './drep-timeline.contract';
@@ -33,6 +34,7 @@ export interface DRepTimelineEntry extends TimelineEntry {
   origin?: TimelineOrigin;
   txHash?: string | null;
   action?: TimelineAction;
+  poll?: PollReference;
   rationale?: ActivityRationale | null;
   total_stake?: string | null;
   deltaLovelace?: StakeChangeFields['deltaLovelace'];

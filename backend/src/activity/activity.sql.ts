@@ -37,6 +37,8 @@ const feedVotes = `jsonb_to_recordset($13::jsonb) AS v(id text,voter text,propos
 /** Vote delegations read from the gateway's activity events ($14), already filtered by DRep and windowed. */
 const feedDelegations = `jsonb_to_recordset($14::jsonb) AS e(id text,drep_id text,stake_address text,
   timestamp timestamptz,epoch integer,amount_lovelace numeric)`;
+// Treasury Analytics supplies a bounded recent snapshot; no payer fields enter the feed.
+const feedDonations = `jsonb_to_recordset($15::jsonb) AS t(id text,timestamp timestamptz,epoch integer,lovelace text)`;
 const votePredicate = `v.block_time IS NOT NULL AND ${kindEnabled('va')}`;
 const notePredicate = `n.visibility = 'everyone' AND n."deletedAt" IS NULL AND ${kindEnabled('n')} AND $10::text IS NULL AND $12::text IS NULL
   AND ($11::text IS NULL OR n."drepId"=ANY(ARRAY(SELECT s."drepId" FROM signature s WHERE COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,''))=$11)))
@@ -115,6 +117,7 @@ export function activitySourceSql(
   head = false,
   window?: ActivityWindow & { grouped: boolean; position: boolean },
   drepFiltered = false,
+  includePolls = false,
 ): string {
   const delegationSince = utcDay(since);
   let windowSql = '';
@@ -178,6 +181,19 @@ export function activitySourceSql(
       jsonb_build_object('stakeAddress',e.stake_address),
       ${amount('e')}
     FROM delegations e
+    UNION ALL
+    SELECT (extract(epoch FROM t.timestamp) * 1000000)::bigint,
+      'treasury_donation', t.id, t.timestamp, t.epoch, NULL::text,
+      jsonb_build_object('donationLovelace',t.lovelace), NULL::numeric
+    FROM ${feedDonations} ${head ? `WHERE t.timestamp >= ${since}` : ''}
+    ${
+      includePolls
+        ? `UNION ALL
+    SELECT p.at * 1000000, p.kind, p.id, 'epoch'::timestamptz + p.at * interval '1 second',
+      p.epoch, NULL::text, jsonb_build_object('poll',p.poll), NULL::numeric
+    FROM jsonb_to_recordset($16::jsonb) AS p(kind text,id text,at bigint,epoch integer,poll jsonb)`
+        : ''
+    }
   ), filtered AS (
     SELECT * FROM raw_events WHERE kind <> 'delegation' OR $2::numeric IS NULL OR amount IS NULL OR amount >= $2::numeric
   ), groups AS (
@@ -198,7 +214,10 @@ export function activitySourceSql(
 }
 
 /** The newest underlying event of the whole filtered feed, read through the indexes. */
-export function activityLatestSql(drepFiltered = false): string {
+export function activityLatestSql(
+  drepFiltered = false,
+  includePolls = false,
+): string {
   return `SELECT * FROM (
     (SELECT (extract(epoch FROM v.block_time) * 1000000)::bigint AS time, 'vote'::text COLLATE "C" AS kind, v.id::text COLLATE "C" AS id
       FROM ${feedVotes} WHERE ${votePredicate} ORDER BY v.block_time DESC, v.id::text COLLATE "C" DESC LIMIT 1)
@@ -209,6 +228,15 @@ export function activityLatestSql(drepFiltered = false): string {
     UNION ALL
     (SELECT (extract(epoch FROM e.timestamp) * 1000000)::bigint, 'delegation', e.id::text
       FROM ${feedDelegations} WHERE ${delegationPredicate('e')} ORDER BY e.timestamp DESC, e.id::text COLLATE "C" DESC LIMIT 1)
+    UNION ALL
+    (SELECT (extract(epoch FROM t.timestamp) * 1000000)::bigint, 'treasury_donation', t.id
+      FROM ${feedDonations} ORDER BY t.timestamp DESC, t.id COLLATE "C" DESC LIMIT 1)
+    ${
+      includePolls
+        ? `UNION ALL
+    (SELECT at * 1000000, kind, id FROM jsonb_to_recordset($17::jsonb) AS p(kind text,id text,at bigint))`
+        : ''
+    }
   ) latest ORDER BY time DESC, kind DESC, id DESC LIMIT 1`;
 }
 

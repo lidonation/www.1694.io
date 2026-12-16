@@ -9,6 +9,8 @@ import {
 } from '@/lib/cardano/address';
 import type { CardanoApiWallet } from '@/models/wallet';
 import axiosInstance from '@/services/axiosInstance';
+import { authService } from './authService';
+import { walletMessageSigner } from '@/auth/walletMessageSigner';
 
 export type WalletGovernanceRole =
   'drep' | 'delegator' | 'stakeholder' | 'keyholder';
@@ -140,7 +142,7 @@ export function sessionMatchesAccount(
   session: GovernanceIdentity,
   account: { stakeAddress?: string; drepId?: string | null },
 ): boolean {
-  if (session.role === 'delegator')
+  if (session.role === 'delegator' || session.role === 'stakeholder')
     return session.credential === account.stakeAddress;
   const sessionHash = drepKeyHash(session.credential);
   return Boolean(
@@ -175,6 +177,16 @@ export async function requestOfflineGovernanceChallenge(
   return { ...(await requestChallenge({ role, credential })), signingAddress };
 }
 
+let roleWallet:
+  { identity: GovernanceIdentity; api: CardanoApiWallet } | undefined;
+
+export function getRoleWallet(identity: GovernanceIdentity) {
+  return roleWallet?.identity.role === identity.role &&
+    roleWallet.identity.credential === identity.credential
+    ? roleWallet.api
+    : undefined;
+}
+
 export async function signInForGovernance(
   wallet: CardanoApiWallet,
   role: WalletGovernanceRole,
@@ -203,10 +215,12 @@ export async function signInForGovernance(
   await assertCurrent();
   const challenge = await requestChallenge({ role, credential });
   await assertCurrent();
-  const { key, signature } =
-    role === 'keyholder' || role === 'stakeholder'
-      ? await wallet.signData(signingAddress, challenge.dataHex)
-      : await wallet.cip95!.signData(signingAddress, challenge.dataHex);
+  const sign = walletMessageSigner(
+    wallet,
+    role === 'delegator' || role === 'drep' ? 'require-cip95' : 'prefer-cip95',
+  );
+  if (!sign) throw new Error('wallet_credential_missing');
+  const { key, signature } = await sign(signingAddress, challenge.dataHex);
   await assertCurrent();
   const session = await verifyGovernanceProof(
     challenge,
@@ -219,6 +233,7 @@ export async function signInForGovernance(
     await endGovernanceSession();
     throw error;
   }
+  roleWallet = { identity: session, api: wallet };
   return session;
 }
 
@@ -230,5 +245,7 @@ export async function getGovernanceSession() {
 }
 
 export async function endGovernanceSession() {
+  roleWallet = undefined;
   await axiosInstance.delete('/auth/governance/session');
+  authService.unwatchBrowserRole();
 }

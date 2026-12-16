@@ -16,6 +16,7 @@ export const bareRoutePatterns = [
   '/entity-review/changes',
   '/review/[[...parts]]',
   '/entity-claims/confirm',
+  '/feedback/updates',
   '/mbo-route-status',
   '/cardano-mbos-groups',
   '/cardano-mbos-groups/[slug]',

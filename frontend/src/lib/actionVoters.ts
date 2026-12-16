@@ -14,11 +14,6 @@ import { headerDestinations } from '@/components/layout/header.types';
 export type VoterBody = ActionVotesState['body'];
 export type VoteCounts = GovernanceActionVotesPage['counts']['dreps'];
 
-/** How many of the largest DRep and pool voters the Who voted card lists. */
-export const largestVotersShown = 5;
-/** The API's page ceiling: enough for every seat of a committee. */
-export const committeePageSize = 100;
-
 const recordBody = {
   dreps: 'drep',
   pools: 'spo',

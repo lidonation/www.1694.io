@@ -64,12 +64,9 @@ const dreps: GovernanceActionVoters = {
 const committee: GovernanceActionVoters = {
   body: 'committee',
   cast: 6,
-  rows: [
-    ...[1, 2, 3, 4, 5, 6].map((n) =>
-      vote(`cc_cold1member${n}`, { name: `Member ${n}` }),
-    ),
-    vote('cc_cold1member7', { name: 'Member 7', vote: null, epoch: null }),
-  ],
+  rows: [1, 2, 3, 4, 5, 6].map((n) =>
+    vote(`cc_cold1member${n}`, { name: `Member ${n}` }),
+  ),
 };
 const pools: GovernanceActionVoters = {
   body: 'pools',
@@ -119,15 +116,13 @@ test('an action DReps and the committee vote on has their two tabs with counts, 
   ]);
 });
 
-test('DReps list the five largest by power in order; the committee every member, without power', () => {
+test('DReps and committee list recent votes, with power only for DReps', () => {
   view(ok(dreps, committee));
   expect(screen.getByRole('tab', { name: 'DReps (207)' })).toHaveAttribute(
     'aria-selected',
     'true',
   );
-  expect(
-    screen.getByText('The five largest by voting power.'),
-  ).toBeInTheDocument();
+  expect(screen.getByText('Most recent votes first.')).toBeInTheDocument();
   expect(voterNames()).toEqual([
     'Alice',
     'Bob',
@@ -150,20 +145,31 @@ test('DReps list the five largest by power in order; the committee every member,
   ).toBeVisible();
 
   chooseTab('Constitutional committee (6)');
-  expect(
-    screen.getByText('Every member of the committee.'),
-  ).toBeInTheDocument();
-  expect(voterNames()).toHaveLength(7);
+  expect(screen.getByText('Most recent votes first.')).toBeInTheDocument();
+  expect(voterNames()).toHaveLength(6);
   expect(
     table()
       .getAllByRole('columnheader')
       .map((cell) => cell.textContent),
   ).toEqual(['Member', 'Vote', 'Voted']);
-  const absent = within(table().getAllByRole('row')[7]);
-  expect(absent.getByText('Did not vote')).toBeInTheDocument();
-  expect(absent.getByRole('img', { name: 'epoch unknown' })).toHaveTextContent(
-    '—',
+  expect(table().queryByText('Did not vote')).toBeNull();
+});
+
+test('all 50 preview rows appear before the full votes link', () => {
+  const rows = Array.from({ length: 50 }, (_, index) =>
+    vote(`pool1-${index}`, {
+      name: `Pool ${index + 1}`,
+      date: new Date(Date.UTC(2026, 10, 20, 0, -index)).toISOString(),
+      votingPowerLovelace: String(index + 1),
+    }),
   );
+  view(ok({ ...pools, rows }));
+  expect(voterNames()).toEqual(rows.map(({ name }) => name));
+  const link = screen.getByRole('link', { name: 'View all 563 votes' });
+  const lastRow = table().getAllByRole('row').at(-1)!;
+  expect(
+    lastRow.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
 });
 
 test('below 768 px each voter is a card with the name first, then labelled facts', () => {
@@ -190,13 +196,13 @@ test('below 768 px each voter is a card with the name first, then labelled facts
       screen.getByRole('list', {
         name: 'Committee members and how they voted',
       }),
-    ).getAllByRole('listitem')[6],
+    ).getAllByRole('listitem')[5],
   );
   expect(member.getAllByRole('term').map((term) => term.textContent)).toEqual([
     'Vote',
     'Voted',
   ]);
-  expect(member.getByText('Did not vote')).toBeInTheDocument();
+  expect(member.getByText('Yes')).toBeInTheDocument();
 });
 
 test('a DRep name links to the profile; pools and committee members are plain text; missing names say so', () => {
@@ -277,11 +283,7 @@ test('with no votes there are no tabs and no link', () => {
   view(
     ok(
       { body: 'dreps', cast: 0, rows: [] },
-      {
-        body: 'committee',
-        cast: 0,
-        rows: [vote('cc_cold1member1', { vote: null })],
-      },
+      { body: 'committee', cast: 0, rows: [] },
     ),
   );
   expect(screen.getByText('No votes have been cast yet.')).toBeVisible();
@@ -352,7 +354,7 @@ test('the tabs are operable by keyboard', () => {
   act(() => {
     fireEvent.keyDown(document.activeElement!, { key: 'End' });
   });
-  expect(voterNames()).toHaveLength(7);
+  expect(voterNames()).toHaveLength(6);
 });
 
 test('a failed read says so and offers to try again', () => {

@@ -60,6 +60,7 @@ export class AuthenticationService {
     return result;
   }
   private session?: ReturnType<typeof createWalletSession>;
+  private stopBrowserRoleWatch?: () => void;
   private sessionListeners = new Set<(change: WalletSessionChange) => void>();
 
   onWalletSessionChange(listener: (change: WalletSessionChange) => void) {
@@ -67,6 +68,39 @@ export class AuthenticationService {
     return () => {
       this.sessionListeners.delete(listener);
     };
+  }
+
+  watchBrowserRole(
+    wallet: CardanoApiWallet,
+    stakeAddress: string,
+    matchesIdentity: () => Promise<boolean>,
+    clearRole: () => void,
+  ) {
+    this.unwatchBrowserRole();
+    const guard = createWalletSession(
+      wallet,
+      stakeAddress,
+      CONFIGURED_NETWORK_ID,
+      (change) => {
+        clearRole();
+        this.walletChanged(change);
+      },
+      matchesIdentity,
+    );
+    this.stopBrowserRoleWatch = guard.stop;
+    guard.observe();
+  }
+
+  unwatchBrowserRole() {
+    this.stopBrowserRoleWatch?.();
+    this.stopBrowserRoleWatch = undefined;
+  }
+
+  private walletChanged(change: WalletSessionChange) {
+    const walletId = getItemFromLocalStorage(`${WALLET_LS_KEY}_name`);
+    void this.disconnect().catch(() => undefined);
+    for (const listener of this.sessionListeners)
+      listener({ ...change, walletId });
   }
 
   private async prepareWalletSession(result: AuthResult, providerName: string) {
@@ -79,10 +113,7 @@ export class AuthenticationService {
       CONFIGURED_NETWORK_ID,
       (change) => {
         if (this.session !== session) return;
-        const walletId = getItemFromLocalStorage(`${WALLET_LS_KEY}_name`);
-        void this.disconnect().catch(() => undefined);
-        for (const listener of this.sessionListeners)
-          listener({ ...change, walletId });
+        this.walletChanged(change);
       },
     );
     await session.check();
@@ -392,6 +423,7 @@ export class AuthenticationService {
   async disconnect(): Promise<void> {
     ++this.authenticationAttempt;
     const provider = this.getActiveProvider();
+    this.unwatchBrowserRole();
     this.session?.stop();
     this.session = undefined;
     this.walletApi = undefined;

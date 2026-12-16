@@ -150,7 +150,7 @@ describe('Pulse filter scope', () => {
         }),
       ),
     );
-    expect(activityScope(parse({ category: 'va,d,n' }))).toBe(
+    expect(activityScope(parse({ category: 'va,d,n,p' }))).toBe(
       activityScope(parse({})),
     );
     for (const input of [

@@ -28,6 +28,7 @@ import {
   seededGateway,
 } from './gateway-actions.fake';
 import { ActivityService } from '../src/activity/activity.service';
+import type { GatewayTreasuryDonations } from '../src/analytics/gateway-treasury-donations';
 import { ActivityController } from '../src/activity/activity.controller';
 import {
   activityPageSchema,
@@ -139,6 +140,163 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
   });
   afterAll(async () => {
     await source?.destroy();
+  });
+
+  it('merges poll events with votes, including ties, older pages and head polling', async () => {
+    await source.query(
+      `UPDATE proposal_votes SET block_time='2026-11-25T10:00:00Z' WHERE id=1; UPDATE proposal_votes SET block_time='2026-11-25T09:00:00Z' WHERE id=2`,
+    );
+    const at = Date.parse('2026-11-25T10:00:00Z') / 1000;
+    const survey = 'a'.repeat(64);
+    const publication = {
+      kind: 'poll_published',
+      tx_hash: survey,
+      index: 0,
+      survey_tx_hash: survey,
+      survey_index: 0,
+      at,
+      epoch: 650,
+      title: 'Protocol poll',
+    };
+    const response = (n: number, when = at) => ({
+      ...publication,
+      kind: 'poll_response',
+      tx_hash: String(n).padStart(64, 'b'),
+      at: when,
+      answer: 'secret answer',
+      ciphertext: 'sealed content',
+      evidence: 'private proof',
+    });
+    const polls = [publication, response(1)];
+    const tip = gatewayAtEpoch(650);
+    const chain = {
+      ...tip,
+      readGatewayGovernance: (
+        route: string,
+        args: { order: string; at?: number },
+      ) => {
+        if (route !== 'surveys/activity')
+          return tip.readGatewayGovernance(route);
+        const asc = args.order === 'asc';
+        return Promise.resolve({
+          data: polls
+            .filter(
+              (p) =>
+                args.at === undefined ||
+                (asc ? p.at >= args.at : p.at <= args.at),
+            )
+            .toSorted((a, b) => (asc ? a.at - b.at : b.at - a.at)),
+          next_cursor: null,
+        });
+      },
+    } as unknown as BlockfrostService;
+    service = new ActivityService(
+      source,
+      new ConfigService({ CIP179_FEED_ACTIVITY: 'true' }),
+      chain,
+      fakeActivity(seededDrepVotes(source), seededDelegations(source)),
+      seededGateway(source),
+    );
+    const filters = { category: 'va,p', limit: '1' };
+    const first = await feed(filters);
+    expect(first.items.map((row) => row.kind)).toEqual(['vote']);
+    const second = await feed({ ...filters, cursor: first.nextCursor });
+    expect(second.items[0]).toMatchObject({
+      kind: 'poll_response',
+      poll: { txHash: survey, index: 0, title: 'Protocol poll' },
+    });
+    expect(JSON.stringify(second)).not.toMatch(
+      /secret answer|sealed content|private proof/,
+    );
+    const third = await feed({ ...filters, cursor: second.nextCursor });
+    expect(third.items.map((row) => row.kind)).toEqual(['poll_published']);
+    polls.push(response(2, at + 1), response(3, at + 1));
+    const one = await head(first.headCursor, filters);
+    const two = await head(one.headCursor, filters);
+    expect(ids([...one.items, ...two.items])).toEqual([
+      `poll_response:${polls[2].tx_hash}:0`,
+      `poll_response:${polls[3].tx_hash}:0`,
+    ]);
+    expect((await head(two.headCursor, filters)).items).toEqual([]);
+    expect(
+      (await feed({ category: 'p' })).items.every((row) =>
+        row.kind.startsWith('poll_'),
+      ),
+    ).toBe(true);
+    expect(
+      (await feed({ category: 'va' })).items.every(
+        (row) => row.kind === 'vote',
+      ),
+    ).toBe(true);
+  });
+
+  it('merges recent treasury donations into history and head without inventing a donor', async () => {
+    const older = 'aa'.repeat(32);
+    const tied = 'bb'.repeat(32);
+    const newer = 'cc'.repeat(32);
+    const treasuryRow = (transaction: string, occurredAt: string) => ({
+      transaction,
+      occurredAt,
+      epoch: 650,
+      amount: '1234567',
+      payingAddresses: ['must-not-leak'],
+    });
+    const rows = [
+      treasuryRow(tied, '2026-11-25T10:00:01Z'),
+      treasuryRow(older, '2026-11-25T10:00:01Z'),
+    ];
+    const recent = vi.fn(() => Promise.resolve({ rows }));
+    service = new ActivityService(
+      source,
+      new ConfigService(),
+      gatewayAtEpoch(650) as unknown as BlockfrostService,
+      fakeActivity(seededDrepVotes(source), seededDelegations(source)),
+      seededGateway(source),
+      seededDrepNames(source),
+      { recent } as unknown as GatewayTreasuryDonations,
+    );
+    const page = await feed({ limit: '1' });
+    expect(page.items[0]).toMatchObject({
+      kind: 'treasury_donation',
+      id: tied,
+      drep: null,
+      donationLovelace: '1234567',
+      epoch: 650,
+    });
+    expect(JSON.stringify(page)).not.toContain('must-not-leak');
+    expect(
+      ids((await feed({ limit: '1', cursor: page.nextCursor })).items),
+    ).toEqual([`treasury_donation:${older}`]);
+    expect(
+      ids(
+        (
+          await feed({
+            limit: '1',
+            cursor: page.nextCursor,
+            loadDirection: 'newer',
+          })
+        ).items,
+      ),
+    ).toEqual([]);
+    expect(
+      page.epochs?.find((row) => row.epoch === 650)?.count,
+    ).toBeGreaterThanOrEqual(2);
+    rows.unshift(treasuryRow(newer, '2026-11-25T10:00:02Z'));
+    expect(ids((await head(page.headCursor)).items)).toEqual([
+      `treasury_donation:${newer}`,
+    ]);
+    const reads = recent.mock.calls.length;
+    expect(
+      (await feed({ category: 'n' })).items.some(
+        ({ kind }) => kind === 'treasury_donation',
+      ),
+    ).toBe(false);
+    expect(
+      (await feed({ drep: 'drep1' })).items.some(
+        ({ kind }) => kind === 'treasury_donation',
+      ),
+    ).toBe(false);
+    expect(recent).toHaveBeenCalledTimes(reads);
   });
 
   it('uses block epochs for votes and Preview midnight for timestamp-only notes', async () => {

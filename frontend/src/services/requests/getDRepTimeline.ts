@@ -15,6 +15,7 @@ export const TIMELINE_CHIP_FILTERS: Record<TimelineCategory, TimelineFilter> = {
   va: 'voting_activity',
   d: 'delegation',
   n: 'note',
+  p: 'poll_response',
 };
 const isTimelineFilter = (value: string): value is TimelineFilter =>
   (TIMELINE_FILTERS as readonly string[]).includes(value);

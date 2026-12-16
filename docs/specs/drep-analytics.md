@@ -12,6 +12,19 @@ Backend implementation of [Analytics, section 6](ui-ux/11-analytics.md#6-dreps-t
 
 `complete` means the read succeeded and the requested covered portion has no known gaps. `partial` means some values are unknown or use a source without a completeness guarantee. `unavailable` denotes a failed source read. A successful read can still return no points, for example when a period predates the record. Coverage times describe data capture/sync, not request time.
 
+## Population snapshot fallback
+
+The DReps tab prefers the complete current directory snapshot at
+`GET /analytics/dreps/population`. On a 503, it requests
+`GET /analytics/dreps/population/indexed`, independent of the selected chart
+period. The fallback checks the gateway's indexed tip epoch and previous epoch
+and returns the newest available distribution summary's epoch and two counts.
+The registered count is from certificates at epoch start; the active count
+covers only the voting-power distribution, not every active directory entry.
+The UI labels both explicitly, shows no unsupported figures, and retries the
+full snapshot on refresh. If both indexed summaries are missing, return 503
+rather than report zero or use another network.
+
 ## Data and rollout
 
 - Activity is not backfilled from [`drep_distr.active_until`](https://github.com/IntersectMBO/cardano-db-sync/blob/c49b7268a2f33ed0eb2e3341ad8fa15005fddfad/doc/schema.md#drep_distr): it describes records in the distribution, not the entire registered population, and the directory also uses retirement state. A historical delegator rebuild would need the ordered vote-delegation and deregistration certificates, including automatic options and changes to the same credential. The current table cannot prove that history. Both series start with observed epochs; no live db-sync query runs for this endpoint.

@@ -49,7 +49,9 @@ test.each(['delegator', 'stakeholder', 'keyholder', 'drep'] as const)(
         name: messages.roleSignIn.title[role],
       }),
     );
-    expect(getRoleMenuState().signingIn).toBe(role);
+    expect(getRoleMenuState().signingIn).toBe(
+      role === 'delegator' ? 'stakeholder' : role,
+    );
     endRoleSignIn();
   },
 );
@@ -317,7 +319,9 @@ test('connecting a browser wallet chooses a role before creating or signing any 
     await screen.findByRole('heading', { name: 'Choose your role' }),
   ).toBeVisible();
   expect(screen.getByRole('button', { name: 'DRep' })).toBeEnabled();
-  expect(screen.getByRole('button', { name: 'Cardanizen' })).toBeDisabled();
+  expect(
+    screen.getByRole('button', { name: 'Cardanizen / Stakeholder' }),
+  ).toBeEnabled();
   expect(
     screen.getByRole('button', { name: 'Stake pool operator' }),
   ).toBeDisabled();
@@ -359,7 +363,9 @@ test('a rejected governance extension still offers explicit account-only sign-in
   });
   expect(accountOnly).toBeEnabled();
   expect(screen.getByRole('button', { name: 'DRep' })).toBeDisabled();
-  expect(screen.getByRole('button', { name: 'Cardanizen' })).toBeDisabled();
+  expect(
+    screen.getByRole('button', { name: 'Cardanizen / Stakeholder' }),
+  ).toBeEnabled();
   expect(mocks.connect).not.toHaveBeenCalled();
   expect(signData).not.toHaveBeenCalled();
   fireEvent.click(accountOnly);

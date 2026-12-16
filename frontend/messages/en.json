@@ -66,6 +66,16 @@
     }
   },
   "surveyResults": {
+    "analytics": "Survey analytics",
+    "received": "Received",
+    "included": "Counted",
+    "excluded": "Not counted",
+    "answerRate": "Answer rate",
+    "skipped": "Skipped",
+    "responses": "Answered",
+    "mix": "Response mix by role",
+    "spread": "Range and middle 50% by role",
+    "median": "Median",
     "unsupported": "This survey version is unsupported",
     "cancelled": "This survey was cancelled",
     "invalid": "This survey is not valid",
@@ -154,9 +164,14 @@
     "answerSubmission": {
       "prepare": "Choose a wallet to prepare the fee. This does not submit your answer.",
       "prepareWithRationale": "Choose a wallet to prepare the fee. This publishes your rationale to IPFS before you sign; it does not submit your answer.",
+      "prepareConnected": "Prepare the fee with your connected wallet. This does not submit your answer.",
+      "prepareConnectedWithRationale": "Preparing the fee publishes your rationale to IPFS before you sign. This does not submit your answer.",
+      "prepareFee": "Prepare transaction",
+      "walletMismatch": "This wallet does not match the credential you are answering as. Switch to the matching account and try again.",
       "wallet": "Use {wallet}",
       "noWallet": "Connect a compatible browser wallet to submit an answer.",
       "walletFailed": "Could not connect to the wallet on this network.",
+      "cip95Required": "Choose a wallet with CIP-95 governance signing enabled for this role.",
       "prepareFailed": "Could not prepare your answer. Check your wallet and try again.",
       "closed": "This survey no longer accepts answers.",
       "declined": "Your wallet did not sign. Nothing was submitted.",
@@ -165,9 +180,14 @@
       "preparing": "Preparing the fee…",
       "signing": "Waiting for your wallet…",
       "fee": "Network fee (you pay): {amount} ADA",
+      "feeSponsored": "Network fee (1694.io pays): {amount} ADA",
+      "changeFee": "Change fee options",
       "sign": "Sign and submit answer",
       "submitted": "Checking your answer transaction.",
-      "confirmed": "Transaction confirmed on Cardano. Check Responses once the survey index updates."
+      "chainConfirmed": "Transaction confirmed on Cardano",
+      "indexing": "Your answer will appear in Responses once the survey index updates.",
+      "indexed": "Your answer is now listed in Responses.",
+      "refreshResponses": "Check for your answer"
     },
     "answerForm": {
       "answerAs": "Answer as",
@@ -252,7 +272,7 @@
       "drep": "DRep",
       "spo": "Stake pool",
       "committee": "Committee member",
-      "stakeholder": "Stakeholder",
+      "stakeholder": "Cardanizen / Stakeholder",
       "keyholder": "Keyholder"
     },
     "yourRole": "Your role: {role}",
@@ -301,7 +321,7 @@
     "presentationMismatch": "The text at {uri} does not match the hash recorded on chain, so it is not shown.",
     "tabs": "Survey sections",
     "questions": "Questions",
-    "results": "Results",
+    "results": "Analytics",
     "responses": "Responses",
     "definition": "Definition",
     "questionNumber": "Question {number}",
@@ -357,7 +377,7 @@
     "waiting": "Waiting for your wallet or the server…",
     "findDrep": "Find a DRep",
     "not_delegated": "Delegate your stake to a registered DRep before signing in as a delegator.",
-    "stakeholder_not_delegated": "Register your stake key and delegate to a pool or a DRep before signing in as a Stakeholder.",
+    "stakeholder_not_delegated": "Register your stake key and delegate to a pool or a DRep before signing in as a Cardanizen / Stakeholder.",
     "always_abstain": "You delegate to Always Abstain. Choose a registered DRep to take part as a delegator.",
     "always_no_confidence": "You delegate to Always No Confidence. Choose a registered DRep to take part as a delegator.",
     "drep_retired": "This DRep has retired. Choose a registered DRep to delegate to, or sign in with a registered DRep key.",
@@ -880,6 +900,10 @@
     "dreps": {
       "population": {
         "title": "DRep snapshot",
+        "partial": "Partial snapshot · Indexed epoch {epoch, number}. Other figures are unavailable until the full snapshot can load.",
+        "indexedCounts": "Indexed DRep counts",
+        "activeInDistribution": "Active DReps in the voting power distribution",
+        "registeredAtEpochStart": "Registered DReps at epoch start",
         "compare": "Compare",
         "context": "Epoch {epoch} · Voting power epoch {power} · Registered includes {inactive} inactive DReps. The period below does not affect this snapshot.",
         "error": "Could not refresh the DRep snapshot.",
@@ -2384,6 +2408,10 @@
     }
   },
   "timeline": {
+    "polls": "Polls",
+    "pollPublished": "Poll published",
+    "pollResponse": "Poll response submitted",
+    "viewPoll": "View poll",
     "heading": "Timeline",
     "show": "Show",
     "votes": "Votes",
@@ -3168,8 +3196,7 @@
       "committee": "Constitutional committee"
     },
     "bodyCount": "{body} ({count, number})",
-    "largest": "The five largest by voting power.",
-    "everyMember": "Every member of the committee.",
+    "recentVotes": "Most recent votes first.",
     "caption": "{body, select, dreps {DReps} pools {Stake pools} other {Committee members}} and how they voted",
     "columns": {
       "voter": "Voter",
@@ -3194,6 +3221,9 @@
     "retry": "Try again"
   },
   "pulse": {
+    "treasuryDonation": "Treasury donation",
+    "treasuryDonationOrigin": "Cardano chain",
+    "readingDonations": "Pulse includes up to 200 recent treasury donations in the unfiltered feed.",
     "title": "Governance Pulse",
     "description": "Votes, notes and delegations from every DRep, as they are recorded. Newest first.",
     "source": "Source:",
@@ -3323,6 +3353,11 @@
     "cast": "Votes cast",
     "counts": "{yes, number} Yes · {no, number} No · {abstain, number} Abstain",
     "didNotVote": "{count, number} did not vote",
+    "explicitNo": "Explicit No",
+    "snapshotNonVoters": "Non-voter counts cover active DReps or pools in the stake snapshot; cast counts include all ballots.",
+    "countUnavailable": "Count unavailable",
+    "adaUnavailable": "Ada unavailable",
+    "infoNoRatification": "This is an Info Action. Votes signal support or opposition, but there is no on-chain ratification threshold.",
     "whoVotes": "{bodies} vote on this type of action.",
     "nonVoters": "Stake that did not vote counts as No.",
     "security": "This parameter change touches a security-relevant parameter, so stake pools vote on it too.",
@@ -5885,8 +5920,8 @@
       "spo": "Stake pool operator",
       "committee": "Committee member",
       "drep": "DRep",
-      "delegator": "Cardanizen",
-      "stakeholder": "Stakeholder",
+      "delegator": "Cardanizen / Stakeholder",
+      "stakeholder": "Cardanizen / Stakeholder",
       "keyholder": "Keyholder",
       "back": "Back to roles or ballot",
       "ineligible": "This role cannot vote on this action",
@@ -5909,7 +5944,7 @@
         "drep": "Vote with your DRep key",
         "spo": "Vote with your pool cold key",
         "committee": "Vote with your committee hot key",
-        "stakeholder": "Answer surveys with your delegated stake key",
+        "stakeholder": "Answer surveys and share your view where your delegation qualifies",
         "keyholder": "Take part in surveys with your payment key"
       },
       "status": {
@@ -6212,11 +6247,11 @@
   },
   "roleSignIn": {
     "title": {
-      "delegator": "Sign in as a Cardanizen",
+      "delegator": "Sign in as a Cardanizen / Stakeholder",
       "drep": "Sign in as a DRep",
       "spo": "Sign in as a stake pool operator",
       "committee": "Sign in as a committee member",
-      "stakeholder": "Sign in as a Stakeholder",
+      "stakeholder": "Sign in as a Cardanizen / Stakeholder",
       "keyholder": "Sign in as a Keyholder"
     },
     "intro": {
@@ -6224,7 +6259,7 @@
       "drep": "Sign a message with your wallet's DRep key. There is no transaction and no fee.",
       "spo": "Enter your pool ID, then sign the request with your pool cold key in Cardano Signer. There is no transaction and no fee.",
       "committee": "Enter your committee hot credential, then sign the request with your hot key in Cardano Signer. There is no transaction and no fee.",
-      "stakeholder": "Sign a message with your delegated stake key to answer surveys. There is no transaction and no fee.",
+      "stakeholder": "Sign a message with your stake key to answer surveys and access eligible delegation actions. There is no transaction and no fee.",
       "keyholder": "Sign a message with your payment key to take part in surveys. There is no transaction and no fee."
     },
     "credential": {

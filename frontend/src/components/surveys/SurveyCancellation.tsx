@@ -110,7 +110,9 @@ export function SurveyCancellation({
     setProblem(undefined);
     try {
       const api = await extension.enable(
-        identity.role === 'drep' || identity.role === 'stakeholder'
+        identity.role === 'drep' ||
+          identity.role === 'stakeholder' ||
+          identity.role === 'delegator'
           ? { extensions: [{ cip: 95 }] }
           : undefined,
       );

@@ -115,10 +115,16 @@ export interface GovernanceActionRecord extends GovernanceActionFreshness {
     cast: Array<{
       body: VotingBody;
       yes: number;
+      /** Explicit No ballots, excluding non-voters and defaults. */
       no: number;
       abstain: number;
-      /** Null when seated participation cannot be established, or for a non-committee body. */
+      /** Committee seats with no ballot, or null if no reliable count is available. */
       didNotVote: number | null;
+      /** Exact evaluation-epoch stake. Null without a snapshot or for committee seats. */
+      yesStakeLovelace: string | null;
+      noStakeLovelace: string | null;
+      abstainStakeLovelace: string | null;
+      didNotVoteStakeLovelace: string | null;
     }>;
   };
   treasury: ActionTreasury | null;

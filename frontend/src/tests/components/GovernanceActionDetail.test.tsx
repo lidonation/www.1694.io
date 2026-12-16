@@ -1,3 +1,7 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { NextIntlClientProvider } from 'next-intl';
+import messages from '../../../messages/en.json';
+import { GovernanceActionSteps } from '@/components/governance/GovernanceActionSteps';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createAgent } from '@ui-sdk/react/agent';
 import {
@@ -56,6 +60,16 @@ const labels = {
 };
 const record = () =>
   governanceActionDetailRecord.parse(structuredClone(fixture.record));
+test('voting deadline is readable without JavaScript', () => {
+  const html = renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <GovernanceActionSteps record={record()} />
+    </NextIntlClientProvider>,
+  );
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  expect(doc.querySelector('noscript')?.textContent).toContain('4 epochs left');
+});
+
 function show(r = record()) {
   return renderUi(
     <QueryClientProvider client={new QueryClient()}>
@@ -99,7 +113,7 @@ for (const status of [
   'expired',
   'dropped',
 ] as const)
-  test(`${status}: ordered status steps with no voting CTA for visitors`, () => {
+  test(`${status}: ordered status steps with no voting CTA for visitors`, async () => {
     const r = record();
     r.status = status;
     if (status === 'ratified')
@@ -119,25 +133,56 @@ for (const status of [
           : ['submission', 'voting', 'ratification', 'enactment'],
     );
     if (status === 'voting') {
-      expect(screen.getAllByText('Not reached')).toHaveLength(2);
-      expect(screen.getByText('4 epochs left')).toBeVisible();
+      expect(screen.queryByText('4 epochs left')).not.toBeInTheDocument();
+      const voting = screen.getByRole('button', { name: 'Voting' });
+      expect(voting).toHaveAttribute('aria-expanded', 'false');
+      await act(async () => {
+        expect(
+          await agent.act({ steps: [{ ref: 'Voting', action: 'press' }] }),
+        ).toMatchObject({ ok: true });
+      });
+      const panel = await screen.findByRole('dialog', { name: 'Voting' });
+      expect(within(panel).getByText('4 epochs left')).toBeVisible();
+      fireEvent.keyDown(panel, { key: 'Escape' });
+      await waitFor(() => expect(voting).toHaveFocus());
+      expect(voting).toHaveAttribute('aria-expanded', 'false');
+      fireEvent.click(screen.getByRole('button', { name: 'Ratified' }));
+      expect(
+        await screen.findByRole('dialog', { name: 'Ratified' }),
+      ).toHaveTextContent('Not reached');
       expect(container.querySelector('[data-step="voting"]')).toHaveAttribute(
         'aria-current',
         'step',
       );
     }
-    if (status === 'expired')
+    if (status === 'expired') {
+      fireEvent.click(screen.getByRole('button', { name: 'Expired' }));
       expect(
-        screen.getByText(/An info action cannot be ratified/),
-      ).toBeVisible();
-    if (status === 'dropped')
-      expect(screen.getByText(/Another action of the same kind/)).toBeVisible();
+        await screen.findByRole('dialog', { name: 'Expired' }),
+      ).toHaveTextContent(/An info action cannot be ratified/);
+    }
+    if (status === 'dropped') {
+      fireEvent.click(screen.getByRole('button', { name: 'Dropped' }));
+      expect(
+        await screen.findByRole('dialog', { name: 'Dropped' }),
+      ).toHaveTextContent(/Another action of the same kind/);
+    }
   });
 test('Info actions show actual ballots and known non-voters without a ratification tally', () => {
   const r = record();
   r.status = 'voting';
   r.votes.cast = [
-    { body: 'drep', yes: 1, no: 0, abstain: 0, didNotVote: null },
+    {
+      body: 'drep',
+      yes: 1,
+      no: 2,
+      abstain: 3,
+      didNotVote: null,
+      yesStakeLovelace: '1000000',
+      noStakeLovelace: '300000000',
+      abstainStakeLovelace: '100500000',
+      didNotVoteStakeLovelace: '1100000000',
+    },
     { body: 'spo', yes: 0, no: 0, abstain: 0, didNotVote: null },
     { body: 'committee', yes: 0, no: 1, abstain: 0, didNotVote: 3 },
   ];
@@ -154,12 +199,21 @@ test('Info actions show actual ballots and known non-voters without a ratificati
   const votes = within(screen.getByRole('region', { name: 'Votes' }));
   expect(votes.getByRole('heading', { name: 'Votes cast' })).toBeVisible();
   const [drep, spo, committee] = votes.getAllByRole('definition');
-  expect(drep).toHaveTextContent('Yes: 1');
-  expect(drep).not.toHaveTextContent(/not voted|did not vote/i);
-  expect(drep.querySelector('[data-ballot-segment="yes"]')).toBeInTheDocument();
-  expect(drep.querySelector('[data-ballot-segment="no"]')).toBeNull();
+  expect(votes.getByText(/no on-chain ratification threshold/)).toBeVisible();
+  expect(drep).toHaveTextContent(/Yes: 1 \(₳\s*1(?:\.00)?\)/);
+  expect(drep).toHaveTextContent(/Explicit No: 2 \(₳\s*300(?:\.00)?\)/);
+  expect(drep).toHaveTextContent(/Abstain: 3 \(₳\s*100\.50?\)/);
+  expect(drep).toHaveTextContent(
+    /Not voted yet: Count unavailable \(₳\s*1[,.]?100(?:\.00)?\)/,
+  );
+  expect(drep.querySelector('[data-ballot-bar]')).toBeNull();
   expect(spo.querySelector('[data-ballot-bar]')).toBeNull();
+  expect(spo).toHaveTextContent(
+    'Not voted yet: Count unavailable (Ada unavailable)',
+  );
+  expect(committee).toHaveTextContent('Explicit No: 1');
   expect(committee).toHaveTextContent('Not voted yet: 3');
+  expect(committee).not.toHaveTextContent(/Ada|₳/);
   const no = committee.querySelector('[data-ballot-segment="no"]');
   const pending = committee.querySelector('[data-ballot-segment="didNotVote"]');
   expect(no).toHaveClass('bg-status-danger');
@@ -186,10 +240,10 @@ test('closed Info actions label non-voters without implying voting is still open
   expect(segments[0]).toHaveAttribute('data-ballot-segment', 'didNotVote');
 });
 
-test('Info action abstentions use the shared neutral abstain tone', () => {
+test('committee abstentions use the shared neutral abstain tone', () => {
   const r = record();
   r.votes.cast = [
-    { body: 'drep', yes: 2, no: 0, abstain: 1, didNotVote: null },
+    { body: 'committee', yes: 2, no: 0, abstain: 1, didNotVote: 0 },
   ];
   show(r);
   const votes = within(screen.getByRole('region', { name: 'Votes' }));
@@ -199,6 +253,20 @@ test('Info action abstentions use the shared neutral abstain tone', () => {
   expect(abstain).toHaveClass('bg-text-secondary');
   expect(abstain).not.toHaveClass('bg-status-warning');
   expect(abstain).toHaveStyle({ flexGrow: '1' });
+});
+
+test('snapshot non-voters do not form a proportion with all cast DRep ballots', () => {
+  const r = record();
+  r.votes.cast = [{ body: 'drep', yes: 3, no: 1, abstain: 0, didNotVote: 7 }];
+  show(r);
+  const drep = within(screen.getByRole('region', { name: 'Votes' })).getByRole(
+    'definition',
+  );
+  expect(drep).toHaveTextContent('Not voted');
+  expect(drep).toHaveTextContent(
+    'Non-voter counts cover active DReps or pools in the stake snapshot',
+  );
+  expect(drep.querySelector('[data-ballot-bar]')).toBeNull();
 });
 
 test('Info actions distinguish unavailable vote counts from no votes cast', () => {
@@ -221,7 +289,7 @@ test('ratifiable actions keep the tally and the bootstrap not-counted state', ()
   expect(votes.getByRole('group', { name: 'Tally so far' })).toBeVisible();
   expect(votes.getByText(/Not counted/)).toBeVisible();
 });
-test('ratifiable actions put cast counts in the tally rows instead of a second list', () => {
+test('ratifiable actions preserve the tally and show available ballot breakdowns', () => {
   const r = record();
   r.type = 'treasury-withdrawal';
   const committee = r.votes.tallies.find((row) => row.body === 'committee')!;
@@ -235,7 +303,10 @@ test('ratifiable actions put cast counts in the tally rows instead of a second l
   expect(rows[2]).toHaveTextContent(
     'Votes cast: 6 Yes · 0 No · 0 Abstain · 1 did not vote',
   );
-  expect(votes.queryByRole('heading', { name: 'Votes cast' })).toBeNull();
+  expect(votes.getByRole('heading', { name: 'Votes cast' })).toBeVisible();
+  expect(votes.getAllByRole('definition').at(-1)).toHaveTextContent(
+    'Explicit No: 0',
+  );
 });
 test('empty votes, missing data, security-relevant eligibility, and no mandate', () => {
   const r = record();
@@ -288,7 +359,7 @@ for (const theme of ['light', 'dark'])
     delete document.documentElement.dataset.theme;
   });
 
-test('ratified, enacted and expired steps retain real dates and distinct ending marks', () => {
+test('ratified, enacted and expired steps retain real dates and distinct ending marks', async () => {
   const r = record();
   r.status = 'ratified';
   r.type = 'treasury-withdrawal';
@@ -300,13 +371,18 @@ test('ratified, enacted and expired steps retain real dates and distinct ending 
     date: '2026-11-30T00:00:00.000Z',
   };
   const { container, unmount } = show(r);
+  fireEvent.click(screen.getByRole('button', { name: 'Voting' }));
   expect(
-    screen.getByText('Closed in epoch 669 · November 25, 2026'),
-  ).toBeVisible();
+    await screen.findByRole('dialog', { name: 'Voting' }),
+  ).toHaveTextContent('Closed in epoch 669 · November 25, 2026');
+  fireEvent.click(screen.getByRole('button', { name: 'Enacted' }));
   expect(
-    screen.getByText('Expected at the start of epoch 670 · November 30, 2026'),
-  ).toBeVisible();
-  expect(screen.getByText(/It reached every threshold/)).toBeVisible();
+    await screen.findByRole('dialog', { name: 'Enacted' }),
+  ).toHaveTextContent('Expected at the start of epoch 670 · November 30, 2026');
+  fireEvent.click(screen.getByRole('button', { name: 'Ratified' }));
+  expect(
+    await screen.findByRole('dialog', { name: 'Ratified' }),
+  ).toHaveTextContent(/It reached every threshold/);
   expect(container.querySelector('[data-step="ratification"]')).toHaveAttribute(
     'data-state',
     'reached',
@@ -326,15 +402,16 @@ test('ratified, enacted and expired steps retain real dates and distinct ending 
   r.status = 'expired';
   r.lifecycle.expiry = point;
   const expired = show(r);
+  fireEvent.click(screen.getByRole('button', { name: 'Expired' }));
   expect(
-    screen.getByText('It did not reach its thresholds before its deadline.'),
-  ).toBeVisible();
+    await screen.findByRole('dialog', { name: 'Expired' }),
+  ).toHaveTextContent('It did not reach its thresholds before its deadline.');
   expect(
     expired.container.querySelector('[data-step="expiry"]'),
   ).toHaveAttribute('data-state', 'ended');
 });
 
-test('missing epochs read as natural sentences instead of nesting the fallback label', () => {
+test('missing epochs read as natural sentences instead of nesting the fallback label', async () => {
   const r = record();
   r.submissionEpoch = null;
   r.lifecycle.submission = { epoch: null, date: '2025-07-18T00:00:00.000Z' };
@@ -346,10 +423,14 @@ test('missing epochs read as natural sentences instead of nesting the fallback l
   const { container } = show(r);
   expect(container).not.toHaveTextContent(/epoch Epoch unavailable/i);
   expect(screen.getByText('Submitted · July 18, 2025')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Submitted' }));
   expect(
-    container.querySelector('[data-step="submission"] p'),
+    await screen.findByRole('dialog', { name: 'Submitted' }),
   ).toHaveTextContent('Epoch unavailable · July 18, 2025');
-  expect(container.querySelector('[data-step="voting"] p')).toHaveTextContent(
+  fireEvent.click(screen.getByRole('button', { name: 'Voting' }));
+  expect(
+    await screen.findByRole('dialog', { name: 'Voting' }),
+  ).toHaveTextContent(
     'Open until the end of the voting period · Date unavailable',
   );
 });

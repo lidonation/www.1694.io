@@ -66,6 +66,16 @@
     }
   },
   "surveyResults": {
+    "analytics": "问卷分析",
+    "received": "已收到",
+    "included": "已计入",
+    "excluded": "未计入",
+    "answerRate": "回答率",
+    "skipped": "已跳过",
+    "responses": "已回答",
+    "mix": "各角色的回答分布",
+    "spread": "各角色的取值范围和中间 50% 区间",
+    "median": "中位数",
     "unsupported": "不支持此调查版本",
     "cancelled": "此调查已取消",
     "invalid": "此调查无效",
@@ -154,9 +164,14 @@
     "answerSubmission": {
       "prepare": "请选择钱包以准备手续费。此操作不会提交答案。",
       "prepareWithRationale": "请选择钱包。理由会在签名前发布到 IPFS，但不会提交答案。",
+      "prepareConnected": "使用已连接的钱包准备手续费。此操作不会提交答案。",
+      "prepareConnectedWithRationale": "准备手续费时，理由会在签名前发布到 IPFS。此操作不会提交答案。",
+      "prepareFee": "准备交易",
+      "walletMismatch": "此钱包与你作答所用的凭证不匹配。请切换到匹配的账户后重试。",
       "wallet": "使用 {wallet}",
       "noWallet": "请连接兼容的浏览器钱包以提交答案。",
       "walletFailed": "无法在此网络上连接钱包。",
+      "cip95Required": "请选择已为此角色启用 CIP-95 治理签名的钱包。",
       "prepareFailed": "无法准备答案。请检查钱包后重试。",
       "closed": "此调查已不再接受回答。",
       "declined": "钱包未签名，未提交任何内容。",
@@ -165,9 +180,14 @@
       "preparing": "正在准备手续费…",
       "signing": "正在等待钱包…",
       "fee": "网络手续费（由你支付）：{amount} ADA",
+      "feeSponsored": "网络手续费（由 1694.io 支付）：{amount} ADA",
+      "changeFee": "更改手续费选项",
       "sign": "签名并提交答案",
       "submitted": "正在检查答案交易。",
-      "confirmed": "交易已在 Cardano 上确认。请在索引更新后查看回答列表。"
+      "chainConfirmed": "交易已在 Cardano 上确认",
+      "indexing": "调查索引更新后，你的答案会显示在回答列表中。",
+      "indexed": "你的答案已显示在回答列表中。",
+      "refreshResponses": "查看你的答案"
     },
     "answerForm": {
       "answerAs": "回答身份",
@@ -301,7 +321,7 @@
     "presentationMismatch": "{uri} 处的文本与链上记录的哈希不匹配，因此不予显示。",
     "tabs": "调查栏目",
     "questions": "问题",
-    "results": "结果",
+    "results": "分析",
     "responses": "答复",
     "definition": "定义",
     "questionNumber": "问题 {number}",
@@ -1934,6 +1954,10 @@
     }
   },
   "timeline": {
+    "polls": "投票调查",
+    "pollPublished": "已发布投票调查",
+    "pollResponse": "已提交调查回复",
+    "viewPoll": "查看投票调查",
     "heading": "时间线",
     "show": "显示",
     "votes": "投票",
@@ -2718,8 +2742,7 @@
       "committee": "宪法委员会"
     },
     "bodyCount": "{body} ({count, number})",
-    "largest": "投票权最大的五位。",
-    "everyMember": "委员会的每一位成员。",
+    "recentVotes": "最新投票排在最前。",
     "caption": "{body, select, dreps {DRep} pools {权益池} other {委员会成员}}及其投票情况",
     "columns": {
       "voter": "投票者",
@@ -2776,6 +2799,11 @@
     "cast": "已投票数",
     "counts": "{yes, number} 赞成 · {no, number} 反对 · {abstain, number} 弃权",
     "didNotVote": "{count, number} 未投票",
+    "explicitNo": "明确反对票",
+    "snapshotNonVoters": "未投票数量仅涵盖权益快照中的活跃 DRep 或权益池；已投票数量包含所有选票。",
+    "countUnavailable": "票数不可用",
+    "adaUnavailable": "Ada 金额不可用",
+    "infoNoRatification": "这是信息行动。投票表示支持或反对，但没有链上批准门槛。",
     "whoVotes": "{bodies}对这类行动投票。",
     "nonVoters": "未投票的质押按“否”计算。",
     "security": "此参数变更涉及与安全相关的参数，因此权益池也对其投票。",
@@ -2988,6 +3016,9 @@
     "unavailableBody": "无法加载摘要来源。提案记录仍然可用。"
   },
   "pulse": {
+    "treasuryDonation": "国库捐赠",
+    "treasuryDonationOrigin": "Cardano 链上",
+    "readingDonations": "未筛选的动态最多显示最近 200 笔国库捐赠。",
     "title": "治理脉动",
     "description": "所有 DRep 的投票、笔记和委托，随记录实时呈现。最新的在最上方。",
     "source": "来源：",
@@ -3802,6 +3833,10 @@
     "dreps": {
       "population": {
         "title": "DRep 快照",
+        "partial": "部分快照 · 已索引纪元 {epoch, number}。完整快照加载后才能显示其他指标。",
+        "indexedCounts": "已索引的 DRep 数量",
+        "activeInDistribution": "投票权分布中的活跃 DRep",
+        "registeredAtEpochStart": "纪元开始时已注册的 DRep",
         "compare": "对比",
         "context": "纪元 {epoch} · 投票权纪元 {power} · 已注册的 DRep 包括 {inactive} 名非活跃代表。下方的时间范围不影响此快照。",
         "error": "无法刷新 DRep 快照。",

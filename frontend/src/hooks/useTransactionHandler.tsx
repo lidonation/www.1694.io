@@ -1,4 +1,5 @@
 'use client';
+import { walletMessageSigner } from '@/auth/walletMessageSigner';
 import {
   BodyAfterSign,
   BodyToSign,
@@ -510,10 +511,16 @@ export function useTransactionHandler({
         const messageToSign = pendingTx.message || `Verify DRep`;
         const payloadBuffer = Buffer.from(messageToSign).toString('hex');
 
-        const signResult = await walletApi.cip95.signData(
-          pendingTx.signingKey,
-          payloadBuffer,
+        const allowsAddressSigning =
+          pendingTx.requiredSigningKeys?.length === 1 &&
+          pendingTx.requiredSigningKeys.every(({ type }) => type !== 'drep');
+        const sign = walletMessageSigner(
+          walletApi,
+          allowsAddressSigning ? 'prefer-cip95' : 'require-cip95',
         );
+        if (!sign || !pendingTx.signingKey)
+          throw new Error('Wallet signing is unavailable');
+        const signResult = await sign(pendingTx.signingKey, payloadBuffer);
         const result = { signature: signResult.signature, key: signResult.key };
 
         if (txnModalState.resolve) {

@@ -5,6 +5,8 @@ import { governanceActionFrameRecord } from './governanceActions.contract';
 import { governanceTally, votingBody } from '../governanceTally.schema';
 
 const count = z.number().int().nonnegative();
+// Records cached before the ballot breakdown had no per-choice stake.
+const ballotStake = z.string().regex(/^\d+$/).nullable().optional();
 const epoch = count.nullable();
 const date = z.iso.datetime().nullable();
 const point = z.object({ epoch, date });
@@ -39,6 +41,10 @@ export const governanceActionDetailRecord = governanceActionFrameRecord.extend({
         no: count,
         abstain: count,
         didNotVote: count.nullable(),
+        yesStakeLovelace: ballotStake,
+        noStakeLovelace: ballotStake,
+        abstainStakeLovelace: ballotStake,
+        didNotVoteStakeLovelace: ballotStake,
       }),
     ),
   }),

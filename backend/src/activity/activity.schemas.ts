@@ -4,7 +4,11 @@ import { z } from 'zod';
 import { createHash } from 'node:crypto';
 import { GOVERNANCE_ACTION_TYPES } from '../common/drep-votes.types';
 import { intLike } from 'src/common/validation';
-import { ACTIVITY_LIMIT, TIMELINE_NOTE_PREVIEW_LENGTH } from './activity.types';
+import {
+  ACTIVITY_KINDS,
+  ACTIVITY_LIMIT,
+  TIMELINE_NOTE_PREVIEW_LENGTH,
+} from './activity.types';
 import { decodeActivityCursor } from './activity.cursor';
 
 const cursor = z
@@ -34,7 +38,7 @@ const base = z.object({
     .string()
     .max(16)
     .transform((value) => [...new Set(value.split(','))].sort())
-    .pipe(z.array(z.enum(['va', 'd', 'n'])).min(1))
+    .pipe(z.array(z.enum(['va', 'd', 'n', 'p'])).min(1))
     .optional(),
   type: z.enum(GOVERNANCE_ACTION_TYPES).optional(),
   drep: z.string().min(1).max(128).optional(),
@@ -68,7 +72,7 @@ export const activityHeadSchema = base
 export type ActivityQuery = z.output<typeof activityQuerySchema>;
 export function activityScope(query: ActivityQuery): string {
   const baseScope = `${query.groupSmallDelegations ? 'grouped' : 'raw'}:${query.minDelegationAda ?? 'all'}`;
-  const category = query.category?.length === 3 ? undefined : query.category;
+  const category = query.category?.length === 4 ? undefined : query.category;
   if (!category && !query.type && !query.drep && !query.action)
     return baseScope;
   return `${baseScope}:${createHash('sha256')
@@ -85,13 +89,20 @@ export function activityScope(query: ActivityQuery): string {
 
 export const activityItemSchema = z.object({
   time: z.string(),
-  kind: z.enum(['vote', 'note', 'delegation', 'delegation_group']),
+  kind: z.enum(ACTIVITY_KINDS),
   id: z.string(),
   cursor: z.string(),
   timestamp: z.string(),
   epoch: z.number().int().nullable(),
   drep: z.object({ id: z.string(), name: z.string().nullable() }).nullable(),
   vote: z.enum(['yes', 'no', 'abstain']).optional(),
+  poll: z
+    .object({
+      txHash: z.string().regex(/^[0-9a-f]{64}$/),
+      index: z.number().int().nonnegative(),
+      title: z.string(),
+    })
+    .optional(),
   action: z
     .object({
       id: z.string(),
@@ -113,6 +124,10 @@ export const activityItemSchema = z.object({
     .optional(),
   title: z.string().optional(),
   amountAda: z.string().nullable().optional(),
+  donationLovelace: z
+    .string()
+    .regex(/^[1-9]\d{0,19}$/)
+    .optional(),
   stakeAddress: z.string().optional(),
   count: z.number().int().optional(),
   day: z.string().optional(),

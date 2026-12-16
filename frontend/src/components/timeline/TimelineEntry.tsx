@@ -430,17 +430,22 @@ export function TimelineEntry({
   const name = automaticName || drep?.name?.trim();
   const drepName = name || labels('noName');
   const type = entry.type;
+  const donation = type === 'treasury_donation';
+  const pulse = useTranslations('pulse');
   const vote = type === 'voting_activity';
   const note = type === 'note';
   const bundle = type === 'bundled_delegations';
   const delegation = isTimelineDelegation(type);
   const claim = type === 'profile_claim';
+  const poll = type === 'poll_published' || type === 'poll_response';
   const profileTitle = t(PROFILE_TITLES.get(type ?? '') ?? 'updatedProfile');
   let originKey = 'profileOrigin';
   if (claim) originKey = 'claimOrigin';
   if (delegation) originKey = 'delegationOrigin';
   if (note) originKey = 'noteOrigin';
   if (vote) originKey = 'voteOrigin';
+  if (poll)
+    originKey = type === 'poll_published' ? 'pollPublished' : 'pollResponse';
   const origin = t(originKey);
   const reference = vote
     ? (voteReference ??
@@ -449,6 +454,51 @@ export function TimelineEntry({
   const title = entry.title || entry.id;
   const context = reference?.title || reference?.id || entry.id;
   const body = () => {
+    if (poll) {
+      const target = entry.poll;
+      return (
+        <h4
+          id={articleProps ? headingId : undefined}
+          className="reference-title type-title-sm wrap-anywhere"
+        >
+          {target &&
+          /^[0-9a-f]{64}$/.test(target.txHash) &&
+          Number.isInteger(target.index) &&
+          target.index >= 0 ? (
+            <LocaleLink
+              href={`/cardano-governance-surveys/${target.txHash}/${target.index}`}
+            >
+              {target.title || t('viewPoll')}
+            </LocaleLink>
+          ) : (
+            origin
+          )}
+        </h4>
+      );
+    }
+    if (donation) {
+      const donationTitle = pulse('treasuryDonation');
+      const amount = lovelaceAdaValue(entry.donationLovelace);
+      return (
+        <div className="flex flex-col gap-2">
+          <h4 id={articleProps ? headingId : undefined} className="type-label">
+            {donationTitle}
+          </h4>
+          {amount !== null ? <AdaAmount value={amount} /> : null}
+          {entry.txHash ? (
+            <span className="inline-flex min-h-11 items-center">
+              <ExplorerLink
+                kind="transaction"
+                id={entry.txHash}
+                label={t('transactionName', { event: donationTitle })}
+              >
+                {t('transaction')}
+              </ExplorerLink>
+            </span>
+          ) : null}
+        </div>
+      );
+    }
     if (reference)
       return (
         <GovernanceReferenceCompact
@@ -591,7 +641,7 @@ export function TimelineEntry({
               showAllTimes && 'md:pe-24',
             )}
           >
-            {origin}
+            {donation ? pulse('treasuryDonationOrigin') : origin}
             {vote && !showAllTimes ? (
               <TimeOfDay value={entry.timestamp} />
             ) : null}

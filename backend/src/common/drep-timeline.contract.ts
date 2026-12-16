@@ -4,11 +4,12 @@
  */
 export const TIMELINE_DEFAULT_MIN_ITEMS = 20;
 export const TIMELINE_MAX_MIN_ITEMS = 100;
-/** Canonical `filterValues`; the URL chips (va/d/n) are translated client-side. */
+/** Canonical `filterValues`; the URL chips are translated client-side. */
 export const TIMELINE_FILTERS = [
   'voting_activity',
   'delegation',
   'note',
+  'poll_response',
 ] as const;
 export type TimelineFilter = (typeof TIMELINE_FILTERS)[number];
 /**

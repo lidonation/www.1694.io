@@ -9,10 +9,10 @@ import {
 
 describe('Timeline URL and event model', () => {
   test('normalizes unknown, duplicate and empty chips without creating a none state', () => {
-    expect(timelineCategories(null)).toEqual(['va', 'd', 'n']);
+    expect(timelineCategories(null)).toEqual(['va', 'd', 'n', 'p']);
     expect(timelineCategories('bad,va,va')).toEqual(['va']);
-    expect(timelineCategories('bad')).toEqual(['va', 'd', 'n']);
-    expect(toggleTimelineCategory(['va'], 'va')).toEqual(['va', 'd', 'n']);
+    expect(timelineCategories('bad')).toEqual(['va', 'd', 'n', 'p']);
+    expect(toggleTimelineCategory(['va'], 'va')).toEqual(['va', 'd', 'n', 'p']);
     expect(toggleTimelineCategory(['n', 'va'], 'd')).toEqual(['va', 'd', 'n']);
   });
   test('counts bundle members, not cards, and collapses only consecutive empty epochs', () => {

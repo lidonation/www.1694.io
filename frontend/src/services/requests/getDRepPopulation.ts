@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import { z } from 'zod';
 import axiosInstance from '../axiosInstance';
 
@@ -30,10 +31,23 @@ const comparison = z.object({
     delegatingAddresses: count,
   }),
 });
+const indexed = z.object({
+  epoch: count,
+  activeInDistribution: count,
+  registeredAtEpochStart: count,
+});
+
 export async function getDRepPopulation(signal: AbortSignal) {
-  const { data } = await axiosInstance.get('analytics/dreps/population', {
-    params: { population: 'compare' },
-    signal,
-  });
-  return comparison.parse(data);
+  const path = 'analytics/dreps/population';
+  try {
+    const { data } = await axiosInstance.get(path, {
+      params: { population: 'compare' },
+      signal,
+    });
+    return { kind: 'complete' as const, data: comparison.parse(data) };
+  } catch (error) {
+    if (!isAxiosError(error) || error.response?.status !== 503) throw error;
+    const { data } = await axiosInstance.get(`${path}/indexed`, { signal });
+    return { kind: 'partial' as const, data: indexed.parse(data) };
+  }
 }
