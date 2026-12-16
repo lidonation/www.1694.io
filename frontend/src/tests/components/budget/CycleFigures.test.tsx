@@ -36,7 +36,12 @@ test('omits empty series, writes exact numbers and units, and switches the same 
   const toggle = within(card).getByRole('button', { name: /Show as a table/ });
   fireEvent.click(toggle);
   expect(toggle).toHaveAccessibleDescription('Table view is shown.');
-  expect(within(card).getByRole('table')).toBeVisible();
+  const scrollRegion = within(card).getByRole('region', {
+    name: 'Where proposals dropped out',
+  });
+  expect(scrollRegion).toHaveAttribute('data-table-scroll');
+  expect(scrollRegion).toHaveAttribute('tabindex', '0');
+  expect(within(scrollRegion).getByRole('table')).toBeVisible();
   expect(container.querySelectorAll('[data-bar-part]').length).toBeGreaterThan(
     0,
   );

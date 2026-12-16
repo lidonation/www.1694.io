@@ -168,7 +168,13 @@ export function PoolReadQueue({
         {!committee && <p className="type-caption">{t('read.audience')}</p>}
       </div>
       {visible.length ? (
-        <div className="pool-read-table min-w-0">
+        <div
+          data-table-scroll
+          role="region"
+          tabIndex={0}
+          aria-label={t(committee ? 'read.committeeCaption' : 'read.caption')}
+          className="pool-read-table min-w-0"
+        >
           <table className="type-body-small w-full text-start">
             <caption className="sr-only">
               {t(committee ? 'read.committeeCaption' : 'read.caption')}

@@ -126,7 +126,7 @@
       "bd_psapb": {
         "data": {
           "attributes": {
-            "problem_statement": "# Heading\n<script>alert(1)</script>\n![tracker](https://elsewhere.test/a.png)",
+            "problem_statement": "# Heading\n<script>alert(1)</script>\n![tracker](https://elsewhere.test/a.png)\n\n#### Risk Register\n\n| Risk | Likelihood | Impact | Mitigation |\n| --- | --- | --- | --- |\n| Exchange rate volatility | High | High | Convert funds promptly to cap exposure to price swings during the contract period. |\n| Upstream API changes | Medium | High | Track upstream releases early and review breaking changes before upgrading. |\n| Staffing changes | Low | High | Keep delivery notes current and assign a backup to each milestone. |\n| Delayed signoff | Medium | High | Schedule acceptance reviews ahead of each planned release and document open decisions. |\n| Scope changes | Medium | Low | Review changes with the delivery team and agree on any schedule adjustments. |\n| Funding delays | Low | High | Plan a reserve for operating costs while payment is being reconciled. |\n| Test coverage gaps | Medium | High | Review coverage for critical workflows before releasing new behavior. |\n| Release rollback | Low | High | Keep the prior release available and rehearse the rollback process. |",
             "proposal_benefit": "Readable benefits",
             "type_name": {
               "data": {
@@ -141,7 +141,7 @@
       "bd_costing": {
         "data": {
           "attributes": {
-            "cost_breakdown": "Proposer supplied costs",
+            "cost_breakdown": "Proposer supplied costs\n\n- Accessibility review\n- Archive storage\n- Audio transcription\n- Book acquisition\n- Catalog migration\n- Community outreach\n- Content translation\n- Data backups\n- Device lending\n- Digitization\n- Equipment maintenance\n- Facilitator training\n- Internet access\n- Library cards\n- Meeting space\n- Metadata cleanup\n- Mobile lending\n- Printing\n- Program registration\n- Project reporting\n- Reader surveys\n- Resource delivery\n- Security review\n- Technical support\n- Website hosting\n- Workshop materials",
             "amount_in_preferred_currency": 500,
             "preferred_currency": {
               "data": {

@@ -59,37 +59,49 @@ function PartialNetwork({ data }: { data: z.infer<typeof partial> }) {
         {t('actionSentiment.partial')} · {t('epoch', { epoch: data.epoch })}
       </p>
       {data.counts || data.stakeLovelace ? (
-        <table className="type-body-small w-full table-fixed text-start">
-          <caption className="sr-only">{t('actionSentiment.partial')}</caption>
-          <thead>
-            <tr>
-              {(['choice', 'headcount', 'stake'] as const).map((key) => (
-                <th className="text-start" scope="col" key={key}>
-                  {t(`sentiment.columns.${key}`)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {(['yes', 'no', 'abstain'] as const).map((key) => (
-              <tr className="border-border-subtle border-t" key={key}>
-                <th scope="row" className="py-2 text-start">
-                  {t(`choice.${key}`)}
-                </th>
-                <td>
-                  {data.counts
-                    ? format.number(data.counts[key])
-                    : t('read.unavailable')}
-                </td>
-                <td>
-                  {data.stakeLovelace
-                    ? ada(lovelaceAsAda(data.stakeLovelace[key]), 'headline')
-                    : t('read.unavailable')}
-                </td>
+        <div
+          data-table-scroll
+          role="region"
+          tabIndex={0}
+          aria-label={t('actionSentiment.partial')}
+        >
+          <table className="type-body-small w-full min-w-[24rem] table-fixed text-start">
+            <caption className="sr-only">
+              {t('actionSentiment.partial')}
+            </caption>
+            <thead>
+              <tr>
+                {(['choice', 'headcount', 'stake'] as const).map((key) => (
+                  <th className="text-start" scope="col" key={key}>
+                    {t(`sentiment.columns.${key}`)}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {(['yes', 'no', 'abstain'] as const).map((key) => (
+                <tr
+                  className="[&>*]:border-border-subtle [&>*]:border-t"
+                  key={key}
+                >
+                  <th scope="row" className="py-2 text-start">
+                    {t(`choice.${key}`)}
+                  </th>
+                  <td>
+                    {data.counts
+                      ? format.number(data.counts[key])
+                      : t('read.unavailable')}
+                  </td>
+                  <td>
+                    {data.stakeLovelace
+                      ? ada(lovelaceAsAda(data.stakeLovelace[key]), 'headline')
+                      : t('read.unavailable')}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : (
         <p>
           {t('sentiment.columns.headcount')} / {t('sentiment.columns.stake')}:{' '}

@@ -34,6 +34,44 @@
   overflow-y: auto;
 }
 
+@layer components {
+  [data-table-scroll] {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    max-block-size: min(32rem, 60svh);
+    overflow: auto;
+  }
+
+  [data-table-scroll]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+  }
+
+  :where([data-table-scroll] > table > thead) {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background-color: var(--surface-sunken);
+  }
+
+  @media (width >= theme(--breakpoint-md)) {
+    [data-table-scroll] {
+      max-block-size: min(42rem, 72svh);
+    }
+  }
+
+  @media print {
+    [data-table-scroll] {
+      max-block-size: none;
+      overflow: visible;
+    }
+
+    [data-table-scroll] > table > thead {
+      position: static;
+    }
+  }
+}
+
 @theme {
   --breakpoint-3xl: 1840px;
   --breakpoint-4xl: 2160px;

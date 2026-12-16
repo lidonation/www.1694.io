@@ -97,59 +97,61 @@ export function ChartDataTable<T>({
           ))}
         </ul>
       ) : (
-        <table className="w-full table-fixed border-collapse">
-          <caption className="sr-only">{caption}</caption>
-          <thead>
-            <tr>
-              {columns.map((column) => (
-                <th
-                  key={column.key}
-                  scope="col"
-                  className={cx(
-                    'type-caption-strong text-text-secondary p-2 align-top wrap-anywhere',
-                    column.align === 'end' ? 'text-end' : 'text-start',
-                  )}
-                >
-                  {column.header}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {visibleRows.map((row, index) => (
-              <tr
-                key={rowKey(row)}
-                {...focusTarget(index)}
-                className="border-border-subtle border-t"
-              >
-                {columns.map((column, i) =>
-                  i === 0 ? (
-                    <th
-                      key={column.key}
-                      scope="row"
-                      className={cx(
-                        'type-body-small p-2 text-start font-normal wrap-anywhere',
-                        valueClass(column),
-                      )}
-                    >
-                      {column.cell(row)}
-                    </th>
-                  ) : (
-                    <td
-                      key={column.key}
-                      className={cx(
-                        'type-body-small p-2 align-top wrap-anywhere',
-                        valueClass(column),
-                      )}
-                    >
-                      {column.cell(row)}
-                    </td>
-                  ),
-                )}
+        <div data-table-scroll role="region" aria-label={caption} tabIndex={0}>
+          <table className="w-full table-fixed border-collapse">
+            <caption className="sr-only">{caption}</caption>
+            <thead>
+              <tr>
+                {columns.map((column) => (
+                  <th
+                    key={column.key}
+                    scope="col"
+                    className={cx(
+                      'type-caption-strong text-text-secondary p-2 align-top wrap-anywhere',
+                      column.align === 'end' ? 'text-end' : 'text-start',
+                    )}
+                  >
+                    {column.header}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {visibleRows.map((row, index) => (
+                <tr
+                  key={rowKey(row)}
+                  {...focusTarget(index)}
+                  className="border-border-subtle border-t"
+                >
+                  {columns.map((column, i) =>
+                    i === 0 ? (
+                      <th
+                        key={column.key}
+                        scope="row"
+                        className={cx(
+                          'type-body-small p-2 text-start font-normal wrap-anywhere',
+                          valueClass(column),
+                        )}
+                      >
+                        {column.cell(row)}
+                      </th>
+                    ) : (
+                      <td
+                        key={column.key}
+                        className={cx(
+                          'type-body-small p-2 align-top wrap-anywhere',
+                          valueClass(column),
+                        )}
+                      >
+                        {column.cell(row)}
+                      </td>
+                    ),
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {collapsed ? (
         <div className="mt-3">

@@ -81,9 +81,15 @@ test.each([{ counts: panel.counts }, { stakeLovelace: panel.stakeLovelace }])(
       data: { action, network: { ...snapshot, ...metric } },
     });
     visitor();
-    const table = await screen.findByRole('table', {
+    const results = await screen.findByRole('region', {
       name: 'Partial sentiment',
     });
+    expect(results).toHaveAttribute('data-table-scroll');
+    expect(results).toHaveAttribute('tabindex', '0');
+    const table = within(results).getByRole('table', {
+      name: 'Partial sentiment',
+    });
+    expect(table.parentElement).toBe(results);
     expect(within(table).getAllByText('Unavailable')).toHaveLength(3);
     expect(within(table).queryByText('0')).toBeNull();
     expect(screen.getByText('Trend: Unavailable')).toBeVisible();

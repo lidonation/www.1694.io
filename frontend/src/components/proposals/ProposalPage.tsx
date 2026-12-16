@@ -534,12 +534,13 @@ export function ProposalPage({
                     {heading(
                       'costs',
                       <div
+                        data-table-scroll
                         role="region"
                         tabIndex={0}
                         aria-labelledby="costs-title"
-                        className="border-border-subtle rounded-large min-w-0 overflow-auto border focus-visible:outline-2"
+                        className="border-border-subtle rounded-large min-w-0 border"
                       >
-                        <table className="w-full min-w-[400px] border-collapse text-start">
+                        <table className="w-full min-w-[400px] text-start">
                           <thead className="bg-surface-sunken">
                             <tr>
                               <th
@@ -566,15 +567,15 @@ export function ProposalPage({
                               </td>
                             </tr>
                           </tbody>
-                          <tfoot className="border-border-subtle border-t">
+                          <tfoot>
                             <tr>
                               <th
                                 scope="row"
-                                className="type-label p-space-3 text-start"
+                                className="border-border-subtle type-label p-space-3 border-t text-start"
                               >
                                 {t('total')}
                               </th>
-                              <td className="p-space-3 text-end">
+                              <td className="border-border-subtle p-space-3 border-t text-end">
                                 {requestedAmount}
                               </td>
                             </tr>

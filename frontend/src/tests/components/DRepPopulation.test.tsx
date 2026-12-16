@@ -43,7 +43,11 @@ test('can retry a failed request and compare the same capture without rounding s
     </QueryClientProvider>,
   );
   fireEvent.click(await screen.findByRole('button', { name: /try again/i }));
-  await screen.findByRole('table');
+  const table = await screen.findByRole('table');
+  const scrollRegion = screen.getByRole('region', { name: 'DRep snapshot' });
+  expect(scrollRegion).toHaveAttribute('data-table-scroll');
+  expect(scrollRegion).toHaveAttribute('tabindex', '0');
+  expect(table.parentElement).toBe(scrollRegion);
   expect(screen.getAllByRole('columnheader')).toHaveLength(2);
   expect(screen.getAllByText('₳9,007,199,254.740993')).toHaveLength(3);
   fireEvent.click(screen.getByRole('radio', { name: 'Registered DReps' }));

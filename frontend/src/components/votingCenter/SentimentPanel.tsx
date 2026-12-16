@@ -207,29 +207,40 @@ export function SentimentPanel({
                 </div>
               ) : (
                 <>
-                  <table
-                    className="hidden w-full text-start @min-[600px]:table"
+                  <div
+                    data-table-scroll
+                    role="region"
+                    tabIndex={0}
                     aria-label={t('byChoice')}
+                    className="hidden @min-[600px]:block"
                   >
-                    <thead>
-                      <tr>
-                        <th scope="col">{t('columns.choice')}</th>
-                        <th scope="col">{t('columns.headcount')}</th>
-                        <th scope="col">{t('columns.stake')}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {choices.map((key) => (
-                        <tr key={key} className="border-border-subtle border-t">
-                          <th scope="row" className="py-2 text-start">
-                            {label(key)}
-                          </th>
-                          <td>{t('valueShare', headcount(data, key))}</td>
-                          <td>{t('valueShare', stake(data, key))}</td>
+                    <table
+                      className="w-full min-w-max text-start"
+                      aria-label={t('byChoice')}
+                    >
+                      <thead>
+                        <tr>
+                          <th scope="col">{t('columns.choice')}</th>
+                          <th scope="col">{t('columns.headcount')}</th>
+                          <th scope="col">{t('columns.stake')}</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {choices.map((key) => (
+                          <tr
+                            key={key}
+                            className="border-border-subtle border-t"
+                          >
+                            <th scope="row" className="py-2 text-start">
+                              {label(key)}
+                            </th>
+                            <td>{t('valueShare', headcount(data, key))}</td>
+                            <td>{t('valueShare', stake(data, key))}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                   <dl
                     className="flex flex-col gap-3 @min-[600px]:hidden"
                     aria-label={t('byChoice')}
@@ -465,30 +476,40 @@ export function Trend({
       </div>
       <details>
         <summary className="cursor-pointer">{t('show')}</summary>
-        <table className="w-full text-start" aria-label={t('table')}>
-          <thead>
-            <tr>
-              <th scope="col">{t('epoch')}</th>
-              {choices.map((key) => (
-                <th key={key} scope="col">
-                  {label(key)}
-                </th>
-              ))}
-              <th scope="col">{t('total')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {points.map((point) => (
-              <tr key={point.epoch}>
-                <th scope="row">{format.number(point.epoch)}</th>
+        <div
+          data-table-scroll
+          role="region"
+          tabIndex={0}
+          aria-label={t('table')}
+        >
+          <table
+            className="w-full min-w-max text-start"
+            aria-label={t('table')}
+          >
+            <thead>
+              <tr>
+                <th scope="col">{t('epoch')}</th>
                 {choices.map((key) => (
-                  <td key={key}>{format.number(point.counts[key])}</td>
+                  <th key={key} scope="col">
+                    {label(key)}
+                  </th>
                 ))}
-                <td>{format.number(total(point))}</td>
+                <th scope="col">{t('total')}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {points.map((point) => (
+                <tr key={point.epoch}>
+                  <th scope="row">{format.number(point.epoch)}</th>
+                  {choices.map((key) => (
+                    <td key={key}>{format.number(point.counts[key])}</td>
+                  ))}
+                  <td>{format.number(total(point))}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </details>
     </section>
   );

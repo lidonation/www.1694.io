@@ -53,7 +53,13 @@ test('exposes labelled choice and epoch tables for signalled data', () => {
       />
     </NextIntlClientProvider>,
   );
-  const choices = screen.getByRole('table', { name: 'Signals by choice' });
+  const region = screen.getByRole('region', { name: 'Signals by choice' });
+  expect(region).toHaveAttribute('data-table-scroll');
+  expect(region).toHaveAttribute('tabindex', '0');
+  const choices = within(region).getByRole('table', {
+    name: 'Signals by choice',
+  });
+  expect(choices.parentElement).toBe(region);
   expect(
     within(choices).getByRole('columnheader', { name: 'Stake' }),
   ).toBeInTheDocument();
@@ -100,8 +106,15 @@ test('network sentiment distinguishes headcount and stake and charts only record
   expect(
     panel.getByText('₳ 250.6K of ₳ 345.97M delegated (0.1%).'),
   ).toBeVisible();
-  fireEvent.click(panel.getByText('Show the trend as a table'));
-  const trend = within(panel.getByRole('table', { name: 'Signals by epoch' }));
+  const disclosure = panel.getByText('Show the trend as a table');
+  fireEvent.click(disclosure);
+  const region = panel.getByRole('region', { name: 'Signals by epoch' });
+  expect(region).toHaveAttribute('data-table-scroll');
+  expect(region).toHaveAttribute('tabindex', '0');
+  expect(region).not.toContainElement(disclosure);
+  const table = within(region).getByRole('table', { name: 'Signals by epoch' });
+  expect(table.parentElement).toBe(region);
+  const trend = within(table);
   expect(trend.getAllByRole('row')).toHaveLength(2);
   expect(trend.getByRole('rowheader', { name: '1,513' })).toBeVisible();
 });
