@@ -3782,6 +3782,19 @@
       "depositsDefinition": "Tiền đặt cọc của địa chỉ cổ phần, DRep và hành động quản trị. Chúng được trả lại cho chủ sở hữu và không phải tiền ngân quỹ."
     },
     "dreps": {
+      "population": {
+        "title": "Thống kê DRep",
+        "compare": "So sánh",
+        "context": "Kỷ nguyên {epoch} · Quyền biểu quyết ở kỷ nguyên {power} · Đã đăng ký gồm {inactive} DRep không hoạt động. Khoảng thời gian bên dưới không áp dụng ở đây.",
+        "error": "Không thể cập nhật thống kê DRep.",
+        "stake": "Cổ phần được ủy quyền",
+        "mean": "Cổ phần trung bình mỗi DRep",
+        "median": "Trung vị cổ phần mỗi DRep",
+        "zero": "DRep không có cổ phần",
+        "addresses": "Địa chỉ ủy quyền",
+        "voted": "Đã từng bỏ phiếu",
+        "top": "Tỷ lệ cổ phần của {n} DRep đứng đầu"
+      },
       "counts": "DReps hoạt động và đã đăng ký",
       "concentration": "Mức tập trung quyền biểu quyết",
       "turnout": "Tỷ lệ tham gia của DRep theo hành động quản trị",

@@ -3782,6 +3782,19 @@
       "depositsDefinition": "Einlagen von Stake-Adressen, DReps und Governance-Aktionen. Sie werden an ihre Eigentümer zurückgegeben und sind kein Treasury-Geld."
     },
     "dreps": {
+      "population": {
+        "title": "DRep-Momentaufnahme",
+        "compare": "Vergleichen",
+        "context": "Epoche {epoch} · Stimmkraft aus Epoche {power} · Registrierte enthalten {inactive} inaktive DReps. Der Zeitraum unten gilt hier nicht.",
+        "error": "DRep-Daten konnten nicht aktualisiert werden.",
+        "stake": "Delegierter Stake",
+        "mean": "Mittlerer Stake pro DRep",
+        "median": "Median des Stakes pro DRep",
+        "zero": "DReps ohne Stake",
+        "addresses": "Delegierende Adressen",
+        "voted": "Mindestens einmal abgestimmt (insgesamt)",
+        "top": "Stake-Anteil der Top {n}"
+      },
       "counts": "Aktive und registrierte DReps",
       "concentration": "Konzentration des Stimmgewichts",
       "turnout": "DRep-Beteiligung pro Governance-Aktion",

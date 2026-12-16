@@ -66,11 +66,12 @@ function unavailable(): never {
   );
 }
 async function snapshot(gateway: BlockfrostService) {
-  const read = async (page: number) =>
+  const read = async (page: number, token?: string) =>
     (await getPinnedDRepPage(gateway, {
       page,
       limit: DREP_DIRECTORY_PAGE_SIZE,
       registration: 'registered',
+      ...(token ? { snapshot: token } : {}),
     })) ?? unavailable();
   const first = await read(1);
   const { total, totalPages } = first.pagination;
@@ -78,7 +79,7 @@ async function snapshot(gateway: BlockfrostService) {
   if (first.freshness.gatewayStale || totalPages > 100) return unavailable();
   const rest = await mapBounded(
     Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => i + 2),
-    read,
+    (page) => read(page, first.snapshot),
   );
   const keys = new Set<string>();
   const rows = [first, ...rest].flatMap((page) => {

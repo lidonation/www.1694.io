@@ -3782,6 +3782,19 @@
       "depositsDefinition": "ステークアドレス、DRep、ガバナンスアクションのデポジット。所有者に返還されるもので、トレジャリー資金ではありません。"
     },
     "dreps": {
+      "population": {
+        "title": "DRep スナップショット",
+        "compare": "比較",
+        "context": "エポック {epoch} · 投票力のエポック {power} · 登録済みには非アクティブな DRep {inactive} 件が含まれます。下の期間設定は反映されません。",
+        "error": "DRep スナップショットを更新できませんでした。",
+        "stake": "委任ステーク",
+        "mean": "DRep ごとの平均ステーク",
+        "median": "DRep ごとのステーク中央値",
+        "zero": "ステークがゼロの DRep",
+        "addresses": "委任アドレス数",
+        "voted": "過去に投票した DRep",
+        "top": "上位 {n} 件のステーク比率"
+      },
       "counts": "アクティブなDRepsと登録済みのDReps",
       "concentration": "投票力の集中度",
       "turnout": "ガバナンスアクションごとのDRepの投票率",

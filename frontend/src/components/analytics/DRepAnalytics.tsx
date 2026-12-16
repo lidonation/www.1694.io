@@ -16,6 +16,7 @@ import {
   useDRepAnalyticsContent,
   useDRepTranslations,
 } from './DRepAnalyticsContent';
+import { DRepPopulation } from './DRepPopulation';
 import { AnalyticsFrame } from './AnalyticsFrame';
 
 export function DRepAnalytics() {
@@ -29,6 +30,7 @@ export function DRepAnalytics() {
   const history = useAnalyticsHistory('dreps', period, getDRepAnalytics);
   return (
     <DRepAnalyticsView
+      snapshot={<DRepPopulation />}
       response={history.data}
       period={period}
       loading={history.isLoading}
@@ -42,6 +44,7 @@ export function DRepAnalytics() {
 }
 
 export function DRepAnalyticsView({
+  snapshot,
   response,
   period,
   loading,
@@ -49,6 +52,7 @@ export function DRepAnalyticsView({
   refreshing,
   onRetry,
 }: {
+  snapshot?: React.ReactNode;
   response?: DRepAnalyticsResponse;
   period: AnalyticsPeriod | null;
   loading: boolean;
@@ -93,6 +97,7 @@ export function DRepAnalyticsView({
         data={data}
         refreshing={refreshing}
         onRetry={onRetry}
+        snapshot={snapshot}
         content={content}
       />
       {response?.turnout.points.some(
