@@ -5601,6 +5601,11 @@
       "signals": "Meiste Signale"
     },
     "batch": {
+      "continue": "Weiter",
+      "noDonation": "Keine Spende",
+      "useAmount": "Diesen Betrag verwenden",
+      "hint": "Wähle eine Option, um fortzufahren. Öffne einen Schritt erneut, um ihn zu ändern.",
+      "total": "Du zahlst insgesamt {amount}",
       "selected": "{count, number} Aktionen ausgewählt",
       "anchored": "Veröffentlichte Begründung enthalten",
       "noAnchor": "Kein Begründungsanker",

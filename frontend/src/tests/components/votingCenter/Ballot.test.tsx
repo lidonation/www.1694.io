@@ -1,3 +1,4 @@
+import { walkBatch } from './walkBatch';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
@@ -278,9 +279,7 @@ test('removes an action that closed after build, rebuilds and does not prompt un
   );
   wrap(<DrepBatch credential="one" actions={[]} ballotEntries={api.entries} />);
   fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
-  fireEvent.click(
-    await screen.findByRole('button', { name: 'Review transactions' }),
-  );
+  await walkBatch();
   const sign = await screen.findByRole('button', {
     name: 'Sign all transactions',
   });
@@ -311,9 +310,7 @@ test('refuses to review while the same voter has a lock in another tab', async (
   expect(
     await screen.findByText(/being signed in another tab/),
   ).toBeInTheDocument();
-  expect(
-    screen.getByRole('button', { name: 'Review transactions' }),
-  ).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
   expect(enable).not.toHaveBeenCalled();
 });
 
@@ -373,9 +370,7 @@ test.each([
       <DrepBatch credential="one" actions={[]} ballotEntries={api.entries} />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Review transactions' }),
-    );
+    await walkBatch();
     expect(
       await screen.findByText(
         'Transaction 2 can only be sent after transaction 1 is confirmed.',
@@ -384,9 +379,12 @@ test.each([
     fireEvent.click(
       screen.getByRole('button', { name: 'Sign all transactions' }),
     );
-    const second = document.querySelector('[data-batch-group="2"]')!;
+    await vi.waitFor(() => {
+      const second = document.querySelector('[data-batch-group="2"]');
+      expect(within(second as HTMLElement).getByText(expected)).toBeVisible();
+    });
     await vi.waitFor(() =>
-      expect(within(second as HTMLElement).getByText(expected)).toBeVisible(),
+      expect(document.activeElement).toHaveAccessibleName('Batch transactions'),
     );
     expect(signTx).toHaveBeenCalledTimes(2);
     expect(order.filter((step) => step.startsWith('submit'))).toHaveLength(
@@ -449,4 +447,109 @@ test('no rationale box before a vote is chosen', async () => {
   wrap(<BallotRationaleDraft credential="one" action={ref(1)} />);
   await vi.waitFor(() => expect(api.get).toHaveBeenCalled());
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+});
+
+test('walks the batch one decision at a time and discards a reviewed build when an earlier step changes', async () => {
+  const signTx = vi.fn();
+  const enable = vi.fn(async () => ({
+    signTx,
+    getChangeAddress: async () => 'addr_test',
+    getUtxos: async () => [],
+  }));
+  vi.stubGlobal('cardano', {
+    fixture: { name: 'Fixture', enable },
+    other: { name: 'Fixture', enable },
+  });
+  mockLocks({});
+  api.entries = [vote(1), vote(2)];
+  api.post.mockImplementation(
+    async (_url: string, body: { votes: BallotEntry[] }) => ({
+      data: {
+        remaining: 7,
+        groups: groups(body.votes).map((group) => ({
+          ...group,
+          draft: {
+            mode: 'self-pay',
+            txHash: group.votes[0].action.split('#')[0],
+            unsignedTx: 'cafe',
+            feeLovelace: '200001',
+          },
+        })),
+      },
+    }),
+  );
+  wrap(<DrepBatch credential="one" actions={[]} ballotEntries={api.entries} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
+  const dialog = within(
+    await screen.findByRole('dialog', { name: 'Review and sign' }),
+  );
+  const step = (name: string) =>
+    dialog.getByRole('button', { name: new RegExp(name) });
+  expect(await dialog.findAllByText('Yes')).toHaveLength(2);
+  expect(step('Your ballot')).toHaveAttribute('aria-expanded', 'true');
+  expect(step('Wallet')).toHaveAttribute('aria-expanded', 'false');
+  expect(step('Your ballot')).not.toHaveFocus();
+  fireEvent.click(dialog.getByRole('button', { name: 'Continue' }));
+  expect(step('Transaction fee')).toHaveAttribute('aria-expanded', 'true');
+  expect(step('Transaction fee')).toHaveFocus();
+  fireEvent.click(dialog.getByRole('button', { name: 'I’ll pay the fee' }));
+  expect(step('Add a donation')).toHaveAttribute('aria-expanded', 'true');
+  fireEvent.click(dialog.getByRole('button', { name: '5 ADA' }));
+  expect(step('Wallet')).toHaveAttribute('aria-expanded', 'true');
+  expect(step('Add a donation')).toHaveTextContent('5 ADA');
+  fireEvent.click(dialog.getByRole('button', { name: 'Fixture (fixture)' }));
+  const total = await dialog.findByText(/You pay .* in total/);
+  expect.soft(total).toHaveTextContent('5.400002');
+  expect.soft(dialog.queryAllByText(/0\.200001/)).toHaveLength(2);
+  expect(step('Wallet')).toHaveTextContent('Fixture (fixture)');
+  expect(api.post).toHaveBeenLastCalledWith(
+    expect.stringContaining('/build-ballot'),
+    expect.objectContaining({
+      fee: expect.objectContaining({
+        mode: 'self-pay',
+        donationLovelace: '5000000',
+      }),
+    }),
+  );
+  expect(signTx).not.toHaveBeenCalled();
+  fireEvent.click(step('Transaction fee'));
+  expect(step('Transaction fee')).toHaveAttribute('aria-expanded', 'true');
+  expect(
+    dialog.queryByRole('button', { name: 'Sign all transactions' }),
+  ).not.toBeInTheDocument();
+  expect(step('Review transactions')).toHaveAttribute('aria-disabled', 'true');
+  expect(signTx).not.toHaveBeenCalled();
+});
+
+test('moves back to the fee step when 1694.io cannot sponsor the batch', async () => {
+  vi.stubGlobal('cardano', {
+    fixture: {
+      name: 'Fixture',
+      enable: async () => ({
+        signTx: vi.fn(),
+        getChangeAddress: async () => 'addr_test',
+        getUtxos: async () => [],
+      }),
+    },
+  });
+  mockLocks({});
+  api.entries = [vote(1)];
+  api.post.mockRejectedValue({
+    response: { data: { code: 'sponsorship_limit_reached' } },
+  });
+  wrap(<DrepBatch credential="one" actions={[]} ballotEntries={api.entries} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
+  await walkBatch();
+  const dialog = within(
+    screen.getByRole('dialog', { name: 'Review and sign' }),
+  );
+  expect(
+    await dialog.findByText(/used your 10 sponsored transactions/),
+  ).toBeVisible();
+  expect(
+    dialog.getByRole('button', { name: '1694.io pays the fee' }),
+  ).toBeDisabled();
+  expect(
+    dialog.getByRole('button', { name: 'I’ll pay the fee' }),
+  ).toBeEnabled();
 });

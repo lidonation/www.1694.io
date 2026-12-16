@@ -5601,6 +5601,11 @@
       "signals": "表态最多"
     },
     "batch": {
+      "continue": "继续",
+      "noDonation": "不捐赠",
+      "useAmount": "使用此金额",
+      "hint": "选择一项即可继续。重新打开某一步即可修改。",
+      "total": "你总共支付 {amount}",
       "selected": "已选择 {count, number} 项行动",
       "anchored": "包含已发布的理由",
       "noAnchor": "无理由锚点",

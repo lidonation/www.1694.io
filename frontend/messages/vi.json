@@ -5601,6 +5601,11 @@
       "signals": "Nhiều tín hiệu nhất"
     },
     "batch": {
+      "continue": "Tiếp tục",
+      "noDonation": "Không quyên góp",
+      "useAmount": "Dùng số tiền này",
+      "hint": "Chọn một mục để tiếp tục. Mở lại một bước để sửa.",
+      "total": "Bạn trả tổng cộng {amount}",
       "selected": "Đã chọn {count, number} hành động",
       "anchored": "Có kèm lý do đã công bố",
       "noAnchor": "Không có liên kết lý do",
