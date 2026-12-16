@@ -7,7 +7,13 @@ import {
   readGovernanceIdentity,
 } from '@/auth/governanceSession';
 import { useAuth } from '@/context/authContext';
-import { VotingFeeChoice } from '@/components/governance/VotingFeeChoice';
+import {
+  Accordion,
+  AccordionHeader,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionPanel,
+} from '@ui-sdk/react/accordion';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
@@ -37,14 +43,30 @@ export function SurveyAnswerSubmit({
   survey,
   draft,
   onBusy,
+  children,
+  single,
+  onChoice,
+  disclosure,
   onConfirmed,
 }: {
   survey: Survey;
   draft: SurveyAnswerDraft;
+  children: React.ReactNode;
+  single?: { index: number; selected: number; choices: string[] };
+  onChoice: (index: number, choice: number) => void;
+  disclosure: string;
   onBusy: (busy: boolean) => void;
   onConfirmed: (hash: string) => void;
 }) {
   const t = useTranslations('surveyDetail.answerSubmission');
+  const f = useTranslations('votingFees');
+  const [step, setStep] = useState(0);
+  const [amount, setAmount] = useState('');
+  const [walletName, setWalletName] = useState('');
+  const triggers = useRef<Array<HTMLButtonElement | null>>([]);
+  useEffect(() => {
+    if (step > 0) triggers.current[step]?.focus();
+  }, [step]);
   const transaction = useTranslations('surveyBuilder');
   const format = useFormatter();
   const [wallets] = useState(browserWallets);
@@ -103,6 +125,7 @@ export function SurveyAnswerSubmit({
   }
 
   function offerSelfPay(code: FeeFallback) {
+    setStep(1);
     setFallback(code);
     setQuote(undefined);
     setSelection((current) => ({ ...current, mode: 'self-pay' }));
@@ -168,12 +191,14 @@ export function SurveyAnswerSubmit({
       });
       if (!active.current) return;
       if (result.status === 'offer-self-pay') offerSelfPay(result.code);
-      else
+      else {
+        setStep(4);
         setQuote({
           build: { ...result.draft, signing: 'wallet' },
           wallet,
           expiresAt,
         });
+      }
     } catch (error) {
       const code = errorCode(error);
       if (!active.current) return;
@@ -205,6 +230,7 @@ export function SurveyAnswerSubmit({
   async function sign() {
     if (!quote || busy.current) return;
     if (timeNow() >= quote.expiresAt) {
+      setStep(3);
       setQuote(undefined);
       setProblem('expired');
       return;
@@ -214,6 +240,7 @@ export function SurveyAnswerSubmit({
       const issue = await walletProblem(quote.wallet);
       if (!active.current) return;
       if (issue) {
+        setStep(3);
         setQuote(undefined);
         setUnusableWallet(quote.wallet);
         setProblem(issue);
@@ -237,9 +264,11 @@ export function SurveyAnswerSubmit({
       else if (result.status === 'offer-self-pay') offerSelfPay(result.code);
       else if (result.status === 'declined') setProblem('declined');
       else if (result.status === 'expired') {
+        setStep(3);
         setQuote(undefined);
         setProblem('expired');
       } else if (result.status === 'rejected') {
+        setStep(3);
         setQuote(undefined);
         setProblem('rejected');
       } else setProblem('signFailed');
@@ -257,6 +286,7 @@ export function SurveyAnswerSubmit({
         onConfirmed={onConfirmed}
         reset={() => {
           setSent(undefined);
+          setStep(3);
           setQuote(undefined);
         }}
         copy={{
@@ -265,62 +295,156 @@ export function SurveyAnswerSubmit({
         }}
       />
     );
-  let validDonation = true;
-  if (selection.donationAda !== undefined) {
+
+  if (!preferred && !wallets.length && !quote && !problem)
+    return (
+      <>
+        {children}
+        <p>{disclosure}</p>
+        <p>{t('noWallet')}</p>
+      </>
+    );
+  const go = (next: number) => {
+    if (busy.current) return;
+    setQuote(undefined);
+    setProblem(undefined);
+    setStep(next);
+  };
+  const donate = (donationAda?: string) => {
+    setSelection({ ...selection, donationAda });
+    go(3);
+  };
+  let valid = false;
+  if (amount) {
     try {
-      donationLovelace(selection.donationAda);
+      donationLovelace(amount);
+      valid = true;
     } catch {
-      validDonation = false;
+      valid = false;
     }
   }
-  return (
-    <div className="space-y-3">
-      <VotingFeeChoice
-        value={selection}
-        onChange={setSelection}
-        fallback={fallback}
-        creatorPays={!governanceWallet}
-        disabled={Boolean(phase || quote) || (!preferred && !wallets.length)}
-      />
-      {problem && (
-        <Alert
-          kind="danger"
-          title={problem === 'rejected' ? transaction('rejected') : t(problem)}
-        >
-          {null}
-        </Alert>
-      )}
-      {phase && <p role="status">{t(phase)}</p>}
-      {quote ? (
+  const pay = (mode: FeeSelection['mode']) => {
+    setSelection({ mode });
+    setAmount('');
+    go(2);
+  };
+  const payer = selection.mode === 'sponsored' ? f('sponsored') : f('selfPay');
+  const donation = selection.donationAda
+    ? `${selection.donationAda} ADA`
+    : t('skipDonation');
+  const rows = [
+    {
+      label: t('answers'),
+      summary:
+        single?.choices[single.selected] ?? format.number(draft.answers.length),
+      content: (
         <>
-          <p>
-            {t(quote.build.mode === 'sponsored' ? 'feeSponsored' : 'fee', {
-              amount: format.number(
-                Number(quote.build.feeLovelace) / 1_000_000,
-                { maximumFractionDigits: 6 },
-              ),
-            })}
-          </p>
-          <Button
-            type="button"
-            disabled={Boolean(phase)}
-            onClick={() => void sign()}
-          >
-            {t('sign')}
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={Boolean(phase)}
-            onClick={() => {
-              setQuote(undefined);
-              setProblem(undefined);
-            }}
-          >
-            {t('changeFee')}
-          </Button>
+          {children}
+          <p className="text-text-secondary text-sm">{disclosure}</p>
+          {single ? (
+            <div className="grid grid-cols-2 gap-2">
+              {single.choices.map((choice, i) => (
+                <Button
+                  type="button"
+                  key={i}
+                  {...(i === single.selected
+                    ? { variant: 'primary' as const }
+                    : { variant: 'secondary' as const })}
+                  aria-pressed={i === single.selected}
+                  onClick={() => {
+                    onChoice(single.index, i);
+                    go(1);
+                  }}
+                >
+                  {choice}
+                </Button>
+              ))}
+            </div>
+          ) : (
+            <Button type="button" onClick={() => go(1)}>
+              {t('next')}
+            </Button>
+          )}
         </>
-      ) : preferred ? (
+      ),
+    },
+    {
+      label: f('title'),
+      summary: payer,
+      content: (
+        <>
+          {fallback && <p role="status">{f(fallback)}</p>}
+          <div className="flex flex-wrap gap-2">
+            {governanceWallet && !fallback && (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => pay('sponsored')}
+              >
+                {f('sponsored')}
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => pay('self-pay')}
+            >
+              {f('selfPay')}
+            </Button>
+          </div>
+        </>
+      ),
+    },
+    {
+      label: f('donate'),
+      summary: donation,
+      content: (
+        <>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="secondary" onClick={() => donate()}>
+              {t('skipDonation')}
+            </Button>
+            {['2', '5', '10'].map((v) => (
+              <Button
+                type="button"
+                key={v}
+                variant="secondary"
+                onClick={() => donate(v)}
+              >
+                {v} ADA
+              </Button>
+            ))}
+          </div>
+          <details>
+            <summary className="text-action-primary cursor-pointer">
+              {t('custom')}
+            </summary>
+            <label className="grid gap-1">
+              {f('amount')}
+              <input
+                className="rounded border p-2"
+                inputMode="decimal"
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+                aria-invalid={!!amount && !valid}
+              />
+            </label>
+            {amount && !valid && <p>{f('invalidDonation')}</p>}
+            <Button
+              type="button"
+              disabled={!valid}
+              onClick={() => donate(amount)}
+            >
+              {t('next')}
+            </Button>
+          </details>
+        </>
+      ),
+    },
+    {
+      label: t('walletStep'),
+      summary: walletName,
+      content: preferred ? (
         <>
           <p>
             {t(
@@ -331,10 +455,11 @@ export function SurveyAnswerSubmit({
           </p>
           <Button
             type="button"
-            disabled={Boolean(phase) || !validDonation}
-            onClick={() =>
-              void prepare(() => Promise.resolve(preferred), preferred)
-            }
+            disabled={Boolean(phase)}
+            onClick={() => {
+              setWalletName(t('connected'));
+              void prepare(() => Promise.resolve(preferred), preferred);
+            }}
           >
             {t('prepareFee')}
           </Button>
@@ -343,28 +468,141 @@ export function SurveyAnswerSubmit({
         <>
           <p>{t(draft.rationale ? 'prepareWithRationale' : 'prepare')}</p>
           <div className="flex flex-wrap gap-2">
-            {wallets.map(([id, extension]) => (
-              <Button
-                key={id}
-                type="button"
-                variant="secondary"
-                disabled={Boolean(phase) || !validDonation}
-                onClick={() =>
-                  void prepare(() =>
-                    extension.enable(
-                      requiresCip95 ? { extensions: [{ cip: 95 }] } : undefined,
-                    ),
-                  )
-                }
-              >
-                {t('wallet', { wallet: extension.name })}
-              </Button>
-            ))}
+            {wallets.map(([id, extension]) => {
+              const label = wallets.some(
+                ([other, w]) => other !== id && w.name === extension.name,
+              )
+                ? `${extension.name} (${id})`
+                : extension.name;
+              return (
+                <Button
+                  key={id}
+                  type="button"
+                  variant="secondary"
+                  disabled={Boolean(phase)}
+                  onClick={() => {
+                    setWalletName(label);
+                    void prepare(() =>
+                      extension.enable(
+                        requiresCip95
+                          ? { extensions: [{ cip: 95 }] }
+                          : undefined,
+                      ),
+                    );
+                  }}
+                >
+                  {t('wallet', { wallet: label })}
+                </Button>
+              );
+            })}
           </div>
         </>
       ) : (
         <p>{t('noWallet')}</p>
-      )}
-    </div>
+      ),
+    },
+    {
+      label: t('confirm'),
+      summary: '',
+      content: quote && (
+        <>
+          {children}
+          <p>
+            {t(quote.build.mode === 'sponsored' ? 'feeSponsored' : 'fee', {
+              amount: format.number(
+                Number(quote.build.feeLovelace) / 1_000_000,
+                { maximumFractionDigits: 6 },
+              ),
+            })}
+          </p>
+          <p>{donation}</p>
+          <p className="text-text-secondary text-sm">{disclosure}</p>
+          <Button
+            type="button"
+            fullWidth
+            disabled={!!phase}
+            onClick={() => void sign()}
+          >
+            {t('sign')}
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={!!phase}
+            onClick={() => go(1)}
+          >
+            {t('changeFee')}
+          </Button>
+        </>
+      ),
+    },
+  ];
+  return (
+    <>
+      <p className="text-text-secondary text-sm">{t('hint')}</p>
+      <Accordion
+        value={[String(step)]}
+        collapsible={false}
+        disabled={!!phase}
+        onValueChange={([v]) => {
+          if (v !== undefined && Number(v) < step) go(Number(v));
+        }}
+      >
+        {rows.map(({ label, summary, content }, i) => (
+          <AccordionItem
+            className="border-border-subtle border-t"
+            key={label}
+            value={String(i)}
+            disabled={i > step}
+          >
+            <AccordionHeader>
+              <AccordionTrigger
+                ref={(node) => {
+                  triggers.current[i] = node;
+                }}
+                className="flex w-full items-center gap-3 py-4 text-start font-semibold focus-visible:outline"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`grid size-8 shrink-0 place-items-center rounded-full ${i === step ? 'bg-action-primary text-action-on-primary' : i < step ? 'bg-status-success-bg text-status-success' : 'bg-surface-sunken'}`}
+                >
+                  {i < step ? '✓' : i + 1}
+                </span>
+                {label}{' '}
+                {i < step && (
+                  <span className="text-text-secondary ms-auto max-w-[45%] text-end text-sm font-normal">
+                    {summary}
+                  </span>
+                )}
+                <span
+                  aria-hidden="true"
+                  className={`${i >= step ? 'ms-auto' : ''} size-2 shrink-0 border-r-2 border-b-2 ${i === step ? 'rotate-225' : 'rotate-45'}`}
+                />
+              </AccordionTrigger>
+            </AccordionHeader>
+            <AccordionPanel className="space-y-3 pb-4">
+              {step === i && (
+                <>
+                  {content}
+                  {problem && (
+                    <Alert
+                      kind="danger"
+                      title={
+                        problem === 'rejected'
+                          ? transaction('rejected')
+                          : t(problem)
+                      }
+                    >
+                      {null}
+                    </Alert>
+                  )}
+                  {phase && <p role="status">{t(phase)}</p>}
+                </>
+              )}
+            </AccordionPanel>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </>
   );
 }

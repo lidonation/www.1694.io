@@ -31,7 +31,10 @@ export function SurveyAnswerForm({
   survey: Survey;
   presentation: SurveyPresentation;
   identity: GovernanceIdentity;
-  onReview: (draft: SurveyAnswerDraft) => void;
+  onReview: (
+    draft: SurveyAnswerDraft,
+    updateChoice?: (index: number, choice: number) => void,
+  ) => void;
 }) {
   const t = useTranslations('surveyDetail');
   const a = useTranslations('surveyDetail.answerForm');
@@ -84,12 +87,22 @@ export function SurveyAnswerForm({
           return;
         }
         const note = !sealed && rationaleOpen ? rationale.trim() : '';
-        onReview({
+        const draft = {
           identity,
           answers,
           skipped,
           ...(note ? { rationale: note } : {}),
-        });
+        };
+        if (rows.length !== 1 || answers[0]?.[0] !== 1) {
+          onReview(draft);
+          return;
+        }
+        onReview(draft, (index, choice) =>
+          setDrafts((current) => ({
+            ...current,
+            [index]: { choices: [choice] },
+          })),
+        );
       }}
     >
       <ol className="grid list-none gap-4">

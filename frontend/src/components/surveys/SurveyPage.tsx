@@ -65,7 +65,10 @@ function AvailableSurvey({
   const questionHeading = useRef<HTMLHeadingElement>(null);
   const reviewTrigger = useRef<HTMLElement | null>(null);
   const [formKey, setFormKey] = useState<string>();
-  const [review, setReview] = useState<SurveyAnswerDraft>();
+  const [review, setReview] = useState<{
+    draft: SurveyAnswerDraft;
+    updateChoice?: (index: number, choice: number) => void;
+  }>();
   const identity =
     session.data?.role === 'delegator'
       ? { ...session.data, role: 'stakeholder' as const }
@@ -380,20 +383,31 @@ function AvailableSurvey({
                               survey={survey}
                               presentation={presentation}
                               identity={identity}
-                              onReview={(draft) => {
+                              onReview={(draft, updateChoice) => {
                                 const focused = document.activeElement;
                                 reviewTrigger.current =
                                   focused instanceof HTMLElement &&
                                   focused !== document.body
                                     ? focused
                                     : null;
-                                setReview(draft);
+                                setReview({ draft, updateChoice });
                               }}
                             />
                             <SurveyAnswerReview
                               survey={survey}
                               presentation={presentation}
-                              draft={review}
+                              draft={review?.draft}
+                              onChoice={(index, choice) => {
+                                if (!review?.updateChoice) return;
+                                review.updateChoice(index, choice);
+                                setReview({
+                                  ...review,
+                                  draft: {
+                                    ...review.draft,
+                                    answers: [[1, index, choice]],
+                                  },
+                                });
+                              }}
                               finalFocus={() =>
                                 reviewTrigger.current ?? questionHeading.current
                               }
