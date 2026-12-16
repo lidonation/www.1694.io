@@ -2718,8 +2718,7 @@
       "committee": "憲法委員会"
     },
     "bodyCount": "{body} ({count, number})",
-    "largest": "投票力の大きい上位5件。",
-    "everyMember": "委員会のすべての委員。",
+    "recentVotes": "新しい投票順。",
     "caption": "{body, select, dreps {DRep} pools {ステークプール} other {委員会の委員}}と投票内容",
     "columns": {
       "voter": "投票者",
@@ -2776,6 +2775,11 @@
     "cast": "投じられた票",
     "counts": "賛成 {yes, number} · 反対 {no, number} · 棄権 {abstain, number}",
     "didNotVote": "未投票 {count, number}",
+    "explicitNo": "明示的な反対票",
+    "snapshotNonVoters": "未投票数はステークスナップショット内の有効なDRepまたはプールを対象とし、投票数はすべての投票を含みます。",
+    "countUnavailable": "件数を取得できません",
+    "adaUnavailable": "Adaの金額を取得できません",
+    "infoNoRatification": "これは情報アクションです。投票は賛否を示すもので、オンチェーンでの批准のしきい値はありません。",
     "whoVotes": "{bodies}がこの種類のアクションに投票します。",
     "nonVoters": "投票しなかったステークは「反対」として数えます。",
     "security": "このパラメータ変更はセキュリティに関わるパラメータを対象とするため、ステークプールも投票します。",

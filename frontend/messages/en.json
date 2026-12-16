@@ -3178,8 +3178,7 @@
       "committee": "Constitutional committee"
     },
     "bodyCount": "{body} ({count, number})",
-    "largest": "The five largest by voting power.",
-    "everyMember": "Every member of the committee.",
+    "recentVotes": "Most recent votes first.",
     "caption": "{body, select, dreps {DReps} pools {Stake pools} other {Committee members}} and how they voted",
     "columns": {
       "voter": "Voter",
@@ -3333,6 +3332,11 @@
     "cast": "Votes cast",
     "counts": "{yes, number} Yes · {no, number} No · {abstain, number} Abstain",
     "didNotVote": "{count, number} did not vote",
+    "explicitNo": "Explicit No",
+    "snapshotNonVoters": "Non-voter counts cover active DReps or pools in the stake snapshot; cast counts include all ballots.",
+    "countUnavailable": "Count unavailable",
+    "adaUnavailable": "Ada unavailable",
+    "infoNoRatification": "This is an Info Action. Votes signal support or opposition, but there is no on-chain ratification threshold.",
     "whoVotes": "{bodies} vote on this type of action.",
     "nonVoters": "Stake that did not vote counts as No.",
     "security": "This parameter change touches a security-relevant parameter, so stake pools vote on it too.",

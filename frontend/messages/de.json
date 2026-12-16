@@ -2718,8 +2718,7 @@
       "committee": "Verfassungsausschuss"
     },
     "bodyCount": "{body} ({count, number})",
-    "largest": "Die fünf mit der größten Stimmkraft.",
-    "everyMember": "Jedes Mitglied des Ausschusses.",
+    "recentVotes": "Neueste Stimmen zuerst.",
     "caption": "{body, select, dreps {DReps} pools {Stake-Pools} other {Ausschussmitglieder}} und wie sie abgestimmt haben",
     "columns": {
       "voter": "Abstimmende",
@@ -2776,6 +2775,11 @@
     "cast": "Abgegebene Stimmen",
     "counts": "{yes, number} Ja · {no, number} Nein · {abstain, number} Enthaltung",
     "didNotVote": "{count, number} nicht abgestimmt",
+    "explicitNo": "Ausdrückliches Nein",
+    "snapshotNonVoters": "Die Zahl der Nichtwählenden umfasst aktive DReps oder Pools im Stake-Snapshot; abgegebene Stimmen umfassen alle Stimmzettel.",
+    "countUnavailable": "Anzahl nicht verfügbar",
+    "adaUnavailable": "Ada-Betrag nicht verfügbar",
+    "infoNoRatification": "Dies ist eine Info-Aktion. Stimmen zeigen Zustimmung oder Ablehnung an, aber es gibt keine On-Chain-Schwelle für die Ratifizierung.",
     "whoVotes": "{bodies} stimmen über diesen Aktionstyp ab.",
     "nonVoters": "Stake, der nicht abgestimmt hat, zählt als Nein.",
     "security": "Diese Parameteränderung betrifft einen sicherheitsrelevanten Parameter, daher stimmen auch Stake-Pools darüber ab.",

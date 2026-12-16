@@ -62,6 +62,7 @@ const tally = (a: GatewayAction, overrides: Record<string, unknown> = {}) => ({
   power_epoch: a.expired_epoch ?? 30,
   drep: {
     votes: { yes: 3, no: 1, abstain: 0 },
+    not_voted_count: 7,
     lovelace: {
       yes: '600',
       no: '100',
@@ -293,6 +294,67 @@ describe('action tallies from the Cardano gateway', () => {
       proposal: a.id,
       voter_role: 'constitutional_committee',
       limit: 100,
+    });
+  });
+
+  it('keeps the explicit and uncast stake on an Info action without extra voter reads', async () => {
+    const a = action(0, { governance_type: 'info_action' });
+    const f = setup([a]);
+    const t = (await f.service.tallies([a.id])).get(a.id);
+    expect(t?.notVoted).toEqual({
+      drep: { count: 7, lovelace: '200' },
+      spo: { count: null, lovelace: '500' },
+    });
+    expect(t?.tallies).toEqual([
+      expect.objectContaining({
+        body: 'drep',
+        yes: 3,
+        no: 1,
+        yesStakeLovelace: '600',
+        noStakeLovelace: '100',
+        threshold: null,
+      }),
+      expect.objectContaining({
+        body: 'spo',
+        yes: 2,
+        no: 0,
+        yesStakeLovelace: '500',
+        noStakeLovelace: '0',
+        threshold: null,
+      }),
+      expect.objectContaining({ body: 'committee' }),
+    ]);
+    expect(f.routes().sort()).toEqual([
+      'committee',
+      `proposals/${TX}/0/tally`,
+      'tip',
+      'votes:constitutional_committee',
+    ]);
+  });
+
+  it('does not turn a missing stake snapshot into zero stake', async () => {
+    const a = action(0, { governance_type: 'info_action' });
+    const f = setup([a], [], {
+      tallies: (row) =>
+        tally(row, {
+          drep: { ...tally(row).drep, not_voted_count: null, lovelace: null },
+          spo: {
+            ...tally(row).spo,
+            not_voted_count: 0,
+            lovelace: { ...tally(row).spo.lovelace, not_voted: '0' },
+          },
+        }),
+    });
+    const t = (await f.service.tallies([a.id])).get(a.id);
+    expect(t?.notVoted).toEqual({
+      drep: { count: null, lovelace: null },
+      spo: { count: 0, lovelace: '0' },
+    });
+    expect(t?.tallies.find((row) => row.body === 'drep')).toMatchObject({
+      yes: 3,
+      no: 1,
+      yesStakeLovelace: null,
+      noStakeLovelace: null,
     });
   });
 

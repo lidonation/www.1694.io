@@ -23,21 +23,17 @@ function VotersPanel({ voters }: { voters: GovernanceActionVoters }) {
         {t('committeeUnknown')}
       </p>
     );
+  if (!rows.length)
+    return <p className="type-body-small">{t('noBodyVotes', { body })}</p>;
   return (
     <div className="gap-space-3 flex min-w-0 flex-col">
-      <p className="type-body-small text-text-secondary">
-        {t(body === 'committee' ? 'everyMember' : 'largest')}
-      </p>
-      {rows.length ? (
-        <ActionVoterTable body={body} rows={rows} />
-      ) : (
-        <p className="type-body-small">{t('noBodyVotes', { body })}</p>
-      )}
+      <p className="type-body-small text-text-secondary">{t('recentVotes')}</p>
+      <ActionVoterTable body={body} rows={rows} />
     </div>
   );
 }
 
-/** Who voted on one action: the largest voters of each voting body. */
+/** Who voted on one action: the latest votes cast by each voting body. */
 export function WhoVotedCard({
   actionId,
   read,

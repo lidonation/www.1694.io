@@ -2718,8 +2718,7 @@
       "committee": "宪法委员会"
     },
     "bodyCount": "{body} ({count, number})",
-    "largest": "投票权最大的五位。",
-    "everyMember": "委员会的每一位成员。",
+    "recentVotes": "最新投票排在最前。",
     "caption": "{body, select, dreps {DRep} pools {权益池} other {委员会成员}}及其投票情况",
     "columns": {
       "voter": "投票者",
@@ -2776,6 +2775,11 @@
     "cast": "已投票数",
     "counts": "{yes, number} 赞成 · {no, number} 反对 · {abstain, number} 弃权",
     "didNotVote": "{count, number} 未投票",
+    "explicitNo": "明确反对票",
+    "snapshotNonVoters": "未投票数量仅涵盖权益快照中的活跃 DRep 或权益池；已投票数量包含所有选票。",
+    "countUnavailable": "票数不可用",
+    "adaUnavailable": "Ada 金额不可用",
+    "infoNoRatification": "这是信息行动。投票表示支持或反对，但没有链上批准门槛。",
     "whoVotes": "{bodies}对这类行动投票。",
     "nonVoters": "未投票的质押按“否”计算。",
     "security": "此参数变更涉及与安全相关的参数，因此权益池也对其投票。",

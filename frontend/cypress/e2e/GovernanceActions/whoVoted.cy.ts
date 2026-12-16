@@ -29,7 +29,7 @@ describe('Who voted card (#422)', () => {
     cy.intercept('**/epochs/latest/parameters', { epoch: 670 });
     cy.intercept('**/misc/epochs/first', { no: 0, start_time: 1506203091 });
   });
-  it('server-renders the largest DReps and View all for the default body', () => {
+  it('server-renders the latest DReps and View all for the default body', () => {
     cy.request(`${path}/${record.id}`).then(({ body }) => {
       const doc = new DOMParser().parseFromString(body, 'text/html');
       expect(doc.body.textContent).to.contain('Lovelace Fellowship');
@@ -43,7 +43,8 @@ describe('Who voted card (#422)', () => {
       it(`${width}px ${theme}: switches bodies, links and passes axe with contrast`, () => {
         cy.viewport(width, 900);
         visit(record.id, theme);
-        voters().should('have.length', 5);
+        voters().should('have.length', 50);
+        voters().first().should('contain', 'Ada');
         card()
           .contains('a', 'Lovelace Fellowship')
           .should('have.attr', 'href')
@@ -68,8 +69,8 @@ describe('Who voted card (#422)', () => {
             .find('[role="tab"][aria-selected="true"]')
             .should('contain', 'Constitutional committee (6)');
         }
-        voters().should('have.length', 7);
-        voters().last().should('contain', 'Did not vote');
+        voters().should('have.length', 6);
+        voters().should('not.contain', 'Did not vote');
         card()
           .contains('a', 'View all 776 votes')
           .should(
