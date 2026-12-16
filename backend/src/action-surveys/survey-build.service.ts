@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { isOfflineVoterRole } from '../auth/governance-session.contract';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { METADATA_MAX_BYTES } from '../common/metadata-limits';
+import { uploadCip100Rationale } from '../ipfs/cip100-rationale';
 import { IpfsService } from '../ipfs/ipfs.service';
 import { BATCH_TX_SIZE_MARGIN } from '../voting-center-fees/fee-transaction';
 import {
@@ -21,9 +22,17 @@ import {
   cancellationPayload,
   definitionPayload,
   encodeCip179Metadata,
+  responsePayload,
 } from './cip179-metadata';
-import { GatewaySurveys } from './gateway-surveys';
+import { GatewaySurveys, type SurveyDetail } from './gateway-surveys';
 import { batchTtl } from './survey-publisher';
+import { surveyAnswersProblem } from './survey-answer-rules';
+import {
+  publicAnswerItems,
+  publicAnswerRule,
+  publicWalletRoleTags,
+  type PublicAnswerRequest,
+} from './survey-public-answer';
 import {
   QUICKNET_CHAIN_HASH,
   type SurveyBuildRequest,
@@ -139,6 +148,87 @@ export class SurveyBuildService {
       intent(prepared, cancellationPayload([[tx, index]])),
       { ttl: transactionTtl(prepared, epoch) },
     );
+    return this.keep(prepared, draft);
+  }
+
+  async answer(
+    request: Request,
+    tx: string,
+    index: number,
+    input: PublicAnswerRequest,
+  ) {
+    const choice = feeChoiceSchema.safeParse(input.payment);
+    if (!choice.success || choice.data.mode !== 'self-pay')
+      return feeError('invalid_fee_choice', 422);
+    const prepared = await this.fees.prepareSurveyBuild(request, input.payment);
+    if (
+      prepared.identity.role !== input.role ||
+      prepared.identity.credential !== input.credential
+    )
+      return feeError('survey_response_identity_changed', 403);
+    const key = ownerKey(prepared);
+    const role = publicWalletRoleTags[input.role];
+    const [{ data: survey }, epoch] = await Promise.all([
+      this.surveys.detail(tx, index),
+      this.currentEpoch(),
+    ]);
+    if (
+      !survey.valid ||
+      survey.spec_version !== 5 ||
+      survey.submission_mode !== 0
+    )
+      return feeError('survey_response_unavailable', 422);
+    if (survey.cancellation || survey.status === 'cancelled')
+      return feeError('survey_already_cancelled', 409);
+    if (
+      survey.status === 'closed' ||
+      survey.end_epoch === null ||
+      epoch.epoch > survey.end_epoch
+    )
+      return feeError('survey_closed', 409);
+    if (!survey.eligible_roles?.includes(role))
+      return feeError('survey_response_role_not_allowed', 403);
+    const rules = survey.questions.flatMap(
+      (question: SurveyDetail['questions'][number]) => {
+        const rule = publicAnswerRule(question);
+        return rule ? [rule] : [];
+      },
+    );
+    if (
+      rules.length !== survey.questions.length ||
+      rules.some((rule) => rule.tag === 0 && rule.required)
+    )
+      return feeError('survey_response_unavailable', 422);
+    const problem = surveyAnswersProblem(input.answers, rules);
+    if (problem) return feeError(problem, 422);
+    const ttl = transactionTtl(prepared, epoch);
+    const answers = publicAnswerItems(input.answers);
+    const measure = (rationale?: { uri: string; hash: string }) =>
+      prepared.measure(
+        intent(
+          prepared,
+          responsePayload([
+            {
+              survey: [tx, index],
+              role,
+              credential: [0, key],
+              answers,
+              rationale,
+            },
+          ]),
+        ),
+        { ttl },
+      );
+    let draft = measure(
+      input.rationale?.trim()
+        ? { uri: PLACEHOLDER_URI, hash: '0'.repeat(64) }
+        : undefined,
+    );
+    if (input.rationale?.trim()) {
+      await prepared.checkFunding(draft);
+      const anchor = await uploadCip100Rationale(this.ipfs, input.rationale);
+      if (anchor) draft = measure({ uri: anchor.url, hash: anchor.hash });
+    }
     return this.keep(prepared, draft);
   }
 

@@ -51,6 +51,7 @@ const integer = z
   ])
   .transform((value) => BigInt(value))
   .refine((value) => value >= -maxArgument - 1n && value <= maxArgument);
+export { integer as surveyInteger };
 const pair = (value: typeof integer) => z.tuple([small, value]);
 const answers = z.array(
   z.union([

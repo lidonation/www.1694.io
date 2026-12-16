@@ -101,8 +101,8 @@ describe('Surveys list (#670)', () => {
         cy.wait('@surveys');
         cy.get('nav[aria-label="Breadcrumb"]')
           .should('contain.text', 'Home')
-          .and('contain.text', 'Surveys');
-        cy.get('h1').should('have.text', 'Surveys');
+          .and('contain.text', 'Surveys & Polls');
+        cy.get('h1').should('have.text', 'CIP 0179 Surveys & Polls');
         if (width >= 1024)
           cy.get('[data-survey-list] table').should('be.visible');
         else cy.get('[data-survey-list] table').should('not.be.visible');
@@ -167,21 +167,23 @@ describe('Surveys list (#670)', () => {
     cy.contains('header button', 'Proposals').click();
     cy.get('header a:visible')
       .then((links) => [...links].map((link) => link.textContent?.trim()))
-      .should('include.members', ['Off chain', 'On chain', 'Surveys']);
-    cy.contains('header a', 'Surveys').click();
+      .should('include.members', ['Off chain', 'On chain', 'Surveys & Polls']);
+    cy.contains('header a', 'Surveys & Polls').click();
     cy.location('pathname').should('equal', path);
     cy.contains('header button', 'Proposals').should(
       'have.attr',
       'aria-current',
       'page',
     );
-    cy.get('footer').contains('a', 'Surveys').should('have.attr', 'href', path);
+    cy.get('footer')
+      .contains('a', 'Surveys & Polls')
+      .should('have.attr', 'href', path);
     cy.viewport(375, 800);
     cy.visit('/en');
     cy.get('[data-mobile-menu-trigger]:visible').click();
     cy.get('[role="dialog"]').contains('button', 'Proposals').click();
     cy.get('[role="dialog"]')
-      .contains('a', 'Surveys')
+      .contains('a', 'Surveys & Polls')
       .should('have.attr', 'href', path);
   });
 });

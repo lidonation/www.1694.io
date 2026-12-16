@@ -151,6 +151,24 @@
     "abstained": "{n, number} người không trả lời (bỏ qua câu hỏi này)"
   },
   "surveyDetail": {
+    "answerSubmission": {
+      "prepare": "Chọn ví để chuẩn bị phí. Câu trả lời chưa được gửi.",
+      "prepareWithRationale": "Chọn ví. Lý do được công khai trên IPFS trước khi ký; câu trả lời chưa được gửi.",
+      "wallet": "Dùng {wallet}",
+      "noWallet": "Kết nối ví trình duyệt tương thích để gửi câu trả lời.",
+      "walletFailed": "Không thể kết nối ví trên mạng này.",
+      "prepareFailed": "Không thể chuẩn bị câu trả lời. Hãy kiểm tra ví rồi thử lại.",
+      "closed": "Khảo sát này không còn nhận câu trả lời.",
+      "declined": "Ví chưa ký. Không có gì được gửi.",
+      "signFailed": "Không thể hoàn tất ký hoặc gửi.",
+      "expired": "Báo phí đã hết hạn. Hãy chuẩn bị lại.",
+      "preparing": "Đang chuẩn bị phí…",
+      "signing": "Đang chờ ví của bạn…",
+      "fee": "Phí mạng (bạn trả): {amount} ADA",
+      "sign": "Ký và gửi câu trả lời",
+      "submitted": "Đang kiểm tra giao dịch trả lời.",
+      "confirmed": "Giao dịch đã được xác nhận trên Cardano. Kiểm tra mục Câu trả lời sau khi chỉ mục cập nhật."
+    },
     "answerForm": {
       "answerAs": "Trả lời với vai trò",
       "separateRoles": "Mỗi vai trò trả lời riêng; bạn có thể trả lời một lần với từng vai trò.",
@@ -366,7 +384,7 @@
     "learn": "Tìm hiểu",
     "offChain": "Ngoài chuỗi",
     "onChain": "Trên chuỗi",
-    "surveys": "Khảo sát",
+    "surveys": "Khảo sát & Thăm dò",
     "aboutDreps": "Về DRep",
     "cip1694": "CIP-1694",
     "constitution": "Hiến pháp",
@@ -598,7 +616,7 @@
     "dreps": "DRep",
     "offChain": "Đề xuất ngoài chuỗi",
     "onChain": "Hành động trên chuỗi",
-    "surveys": "Khảo sát",
+    "surveys": "Khảo sát & Thăm dò",
     "analytics": "Phân tích",
     "pulse": "Nhịp đập",
     "aboutDreps": "Về DRep",
@@ -6287,7 +6305,7 @@
       "surveyIndex": "Chỉ mục khảo sát",
       "endEpoch": "Thời điểm đóng khảo sát khớp với hạn hành động"
     },
-    "surveys": "Khảo sát",
+    "surveys": "CIP 0179: Khảo sát & Thăm dò",
     "noSurveys": "Không có khảo sát liên kết với hành động này.",
     "loadingSurveys": "Đang tải khảo sát liên kết…",
     "listUnavailable": "Không thể tải khảo sát liên kết.",
@@ -6443,7 +6461,7 @@
     "offlineSurvey": "Khảo sát chỉ được công bố sau khi chuỗi xác nhận giao dịch đã ký."
   },
   "surveyList": {
-    "title": "Khảo sát",
+    "title": "CIP 0179: Khảo sát & Thăm dò",
     "lead": "Khám phá khảo sát CIP-179 trên chuỗi và các cuộc thăm dò ngân sách ngoài chuỗi của GovTool. Ai cũng có thể đọc; mỗi khảo sát quy định ai được trả lời.",
     "search": "Tìm theo tiêu đề",
     "filters": {
@@ -6502,7 +6520,7 @@
     },
     "count": "{count, plural, other {# khảo sát}} · sắp xếp theo {order}",
     "countMore": "{count, plural, other {# khảo sát}} đến nay · sắp xếp theo {order}",
-    "results": "Khảo sát",
+    "results": "Khảo sát & Thăm dò",
     "columns": {
       "survey": "Khảo sát",
       "questions": "Câu hỏi",

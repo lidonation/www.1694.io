@@ -4,7 +4,11 @@ import { blake2bHex } from 'blakejs';
 import type { Request } from 'express';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { VotingCenterFeesService } from '../voting-center-fees/voting-center-fees.service';
-import { definitionPayload, encodeCip179Metadata } from './cip179-metadata';
+import {
+  definitionPayload,
+  encodeCip179Metadata,
+  responsePayload,
+} from './cip179-metadata';
 import { QUICKNET_CHAIN_HASH, type SurveyDraft } from './survey-build.contract';
 import { SurveyBuildService } from './survey-build.service';
 import {
@@ -475,6 +479,150 @@ describe('cancel', () => {
     await expect(
       service.cancel(scope, ref, index, { payment: selfPay }),
     ).rejects.toBeInstanceOf(NotFoundException);
+    expect(store.save).not.toHaveBeenCalled();
+  });
+});
+
+describe('public answer', () => {
+  const tx = 'a1'.repeat(32);
+  const input = {
+    ...drepIdentity(),
+    payment: selfPay,
+    answers: [[1, 0, 0] as [1, number, number]],
+  };
+  const survey = {
+    valid: true,
+    spec_version: 5,
+    submission_mode: 0,
+    end_epoch: EPOCH.epoch,
+    cancellation: null,
+    eligible_roles: [0],
+    questions: [
+      { question_index: 0, required: true, option_count: 2, type_tag: 1 },
+    ],
+  };
+
+  it('builds a self-paid label-17 response requiring the DRep witness, not a governance vote', async () => {
+    surveys.detail.mockResolvedValueOnce({ data: survey });
+    const built = await service.answer(scope, tx, 1, input);
+    expect(built.signing).toBe('wallet');
+    const signed = read(built.unsignedTx);
+    expect(signed.body().required_signers()?.get(0).to_hex()).toBe(
+      drepHash.to_hex(),
+    );
+    expect(signed.body().voting_procedures()).toBeUndefined();
+    expect(label17(signed)).toBe(
+      encodeCip179Metadata(
+        responsePayload([
+          {
+            survey: [tx, 1],
+            role: 0,
+            credential: [0, drepHash.to_hex()],
+            answers: [{ type: 1, question: 0, option: 0 }],
+          },
+        ]),
+      ).to_hex(),
+    );
+    expect(store.save).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    [{ end_epoch: EPOCH.epoch - 1 }, 'survey_closed'],
+    [{ cancellation: {} }, 'survey_already_cancelled'],
+    [{ submission_mode: 1 }, 'survey_response_unavailable'],
+    [{ eligible_roles: [3] }, 'survey_response_role_not_allowed'],
+  ])(
+    'refuses unavailable surveys before uploading rationale or storing a draft: %j',
+    async (patch, reason) => {
+      surveys.detail.mockResolvedValueOnce({ data: { ...survey, ...patch } });
+      expect(
+        await code(
+          service.answer(scope, tx, 1, {
+            ...input,
+            rationale: 'Will not upload',
+          }),
+        ),
+      ).toBe(reason);
+      expect(ipfs.uploadAttachmentToIPFS).not.toHaveBeenCalled();
+      expect(store.save).not.toHaveBeenCalled();
+    },
+  );
+
+  it('accepts exact decimal limits from the reviewed survey definition', async () => {
+    const base = survey.questions[0];
+    surveys.detail.mockResolvedValueOnce({
+      data: {
+        ...survey,
+        questions: [
+          {
+            ...base,
+            type_tag: 2,
+            spec: { minSelections: '1', maxSelections: '2' },
+          },
+          {
+            ...base,
+            question_index: 1,
+            type_tag: 3,
+            spec: { minRanked: '1', maxRanked: '2' },
+          },
+          {
+            ...base,
+            question_index: 2,
+            type_tag: 6,
+            spec: { scale: { kind: 'count', count: '3' } },
+          },
+        ],
+      },
+    });
+    const built = await service.answer(scope, tx, 1, {
+      ...input,
+      answers: [
+        [2, 0, [1]],
+        [3, 1, [1, 0]],
+        [6, 2, [[0, '2']]],
+      ],
+    });
+    expect(built.signing).toBe('wallet');
+  });
+
+  it('rejects invalid optional rules before publishing a rationale', async () => {
+    surveys.detail.mockResolvedValueOnce({
+      data: {
+        ...survey,
+        questions: [
+          ...survey.questions,
+          {
+            question_index: 1,
+            required: false,
+            type_tag: 4,
+            spec: { min: 1, max: 3, step: 0 },
+          },
+        ],
+      },
+    });
+    expect(
+      await code(
+        service.answer(scope, tx, 1, {
+          ...input,
+          rationale: 'Private until prepared',
+        }),
+      ),
+    ).toBe('survey_response_unavailable');
+    expect(ipfs.uploadAttachmentToIPFS).not.toHaveBeenCalled();
+  });
+
+  it('refuses a session change and a choice outside the live definition', async () => {
+    expect(
+      await code(
+        service.answer(scope, tx, 1, { ...input, credential: 'different' }),
+      ),
+    ).toBe('survey_response_identity_changed');
+    surveys.detail.mockResolvedValueOnce({ data: survey });
+    expect(
+      await code(
+        service.answer(scope, tx, 1, { ...input, answers: [[1, 0, 2]] }),
+      ),
+    ).toBe('invalid_option');
     expect(store.save).not.toHaveBeenCalled();
   });
 });

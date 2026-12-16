@@ -151,6 +151,24 @@
     "abstained": "{n, number} 人弃答（跳过此问题）"
   },
   "surveyDetail": {
+    "answerSubmission": {
+      "prepare": "请选择钱包以准备手续费。此操作不会提交答案。",
+      "prepareWithRationale": "请选择钱包。理由会在签名前发布到 IPFS，但不会提交答案。",
+      "wallet": "使用 {wallet}",
+      "noWallet": "请连接兼容的浏览器钱包以提交答案。",
+      "walletFailed": "无法在此网络上连接钱包。",
+      "prepareFailed": "无法准备答案。请检查钱包后重试。",
+      "closed": "此调查已不再接受回答。",
+      "declined": "钱包未签名，未提交任何内容。",
+      "signFailed": "无法完成签名或提交。",
+      "expired": "手续费报价已过期。请重新准备。",
+      "preparing": "正在准备手续费…",
+      "signing": "正在等待钱包…",
+      "fee": "网络手续费（由你支付）：{amount} ADA",
+      "sign": "签名并提交答案",
+      "submitted": "正在检查答案交易。",
+      "confirmed": "交易已在 Cardano 上确认。请在索引更新后查看回答列表。"
+    },
     "answerForm": {
       "answerAs": "回答身份",
       "separateRoles": "每个角色单独作答；您可以用每个角色回答一次。",
@@ -366,7 +384,7 @@
     "learn": "学习",
     "offChain": "链下",
     "onChain": "链上",
-    "surveys": "问卷",
+    "surveys": "调查和投票",
     "aboutDreps": "关于 DRep",
     "cip1694": "CIP-1694",
     "constitution": "宪法",
@@ -598,7 +616,7 @@
     "dreps": "DRep",
     "offChain": "链下提案",
     "onChain": "链上行动",
-    "surveys": "问卷",
+    "surveys": "调查和投票",
     "analytics": "分析",
     "pulse": "动态",
     "aboutDreps": "关于 DRep",
@@ -6287,7 +6305,7 @@
       "surveyIndex": "调查索引",
       "endEpoch": "调查结束时间与行动到期时间一致"
     },
-    "surveys": "调查",
+    "surveys": "CIP 0179 调查和投票",
     "noSurveys": "此行动没有关联调查。",
     "loadingSurveys": "正在加载关联调查…",
     "listUnavailable": "无法获取关联调查。",
@@ -6443,7 +6461,7 @@
     "offlineSurvey": "只有在链上确认已签名的交易后，问卷才算发布。"
   },
   "surveyList": {
-    "title": "问卷",
+    "title": "CIP 0179 调查和投票",
     "lead": "浏览链上的 CIP-179 调查和 GovTool 的链下预算投票。任何人都可以查看；每项调查自行规定谁可以作答。",
     "search": "按标题搜索",
     "filters": {
@@ -6502,7 +6520,7 @@
     },
     "count": "{count, plural, other {# 份问卷}} · 按{order}排序",
     "countMore": "目前 {count, plural, other {# 份问卷}} · 按{order}排序",
-    "results": "问卷",
+    "results": "调查和投票",
     "columns": {
       "survey": "问卷",
       "questions": "问题",

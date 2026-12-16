@@ -151,6 +151,24 @@
     "abstained": "{n, number}人が棄権（この質問をスキップ）"
   },
   "surveyDetail": {
+    "answerSubmission": {
+      "prepare": "ウォレットを選んで手数料を確認します。回答はまだ送信されません。",
+      "prepareWithRationale": "ウォレットを選んでください。署名前に理由がIPFSで公開されます。回答はまだ送信されません。",
+      "wallet": "{wallet} を使う",
+      "noWallet": "回答を送信するには対応するブラウザーウォレットを接続してください。",
+      "walletFailed": "このネットワークでウォレットに接続できませんでした。",
+      "prepareFailed": "回答を準備できませんでした。ウォレットを確認して再試行してください。",
+      "closed": "このアンケートの回答受付は終了しました。",
+      "declined": "ウォレットで署名されなかったため、何も送信されませんでした。",
+      "signFailed": "署名または送信を完了できませんでした。",
+      "expired": "手数料の見積もりが期限切れです。再度準備してください。",
+      "preparing": "手数料を準備しています…",
+      "signing": "ウォレットの操作を待っています…",
+      "fee": "ネットワーク手数料（自己負担）：{amount} ADA",
+      "sign": "署名して回答を送信",
+      "submitted": "回答のトランザクションを確認しています。",
+      "confirmed": "Cardanoで確認されました。インデックス更新後に回答一覧を確認してください。"
+    },
     "answerForm": {
       "answerAs": "回答する役割",
       "separateRoles": "役割ごとに回答は別扱いです。各役割で一度ずつ回答できます。",
@@ -366,7 +384,7 @@
     "learn": "学ぶ",
     "offChain": "オフチェーン",
     "onChain": "オンチェーン",
-    "surveys": "アンケート",
+    "surveys": "アンケートと投票",
     "aboutDreps": "DRepについて",
     "cip1694": "CIP-1694",
     "constitution": "憲法",
@@ -598,7 +616,7 @@
     "dreps": "DRep",
     "offChain": "オフチェーン提案",
     "onChain": "オンチェーンアクション",
-    "surveys": "アンケート",
+    "surveys": "アンケートと投票",
     "analytics": "分析",
     "pulse": "パルス",
     "aboutDreps": "DRepについて",
@@ -6287,7 +6305,7 @@
       "surveyIndex": "アンケートのインデックス",
       "endEpoch": "アンケート終了とアクション期限が一致する"
     },
-    "surveys": "アンケート",
+    "surveys": "CIP 0179 アンケートと投票",
     "noSurveys": "このアクションに関連付けられたアンケートはありません。",
     "loadingSurveys": "関連アンケートを読み込み中…",
     "listUnavailable": "関連アンケートを取得できません。",
@@ -6443,7 +6461,7 @@
     "offlineSurvey": "アンケートは、署名済みトランザクションがチェーン上で確認されて初めて公開されます。"
   },
   "surveyList": {
-    "title": "アンケート",
+    "title": "CIP 0179 アンケートと投票",
     "lead": "オンチェーンのCIP-179アンケートと、GovToolのオフチェーン予算投票を確認できます。閲覧は誰でもでき、回答資格はアンケートごとに異なります。",
     "search": "タイトルで検索",
     "filters": {
@@ -6502,7 +6520,7 @@
     },
     "count": "{count, plural, other {アンケート#件}} · 並び順: {order}",
     "countMore": "現時点でアンケート{count, plural, other {#件}} · 並び順: {order}",
-    "results": "アンケート",
+    "results": "アンケートと投票",
     "columns": {
       "survey": "アンケート",
       "questions": "質問",
