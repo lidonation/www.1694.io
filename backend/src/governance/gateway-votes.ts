@@ -1,3 +1,4 @@
+import { actionTurnout, type ActionTurnout } from './action-turnout';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
@@ -234,6 +235,24 @@ export class GatewayVotes {
       }
     });
     return new Map(results.filter((r) => r !== null));
+  }
+
+  turnout(
+    action: Pick<GatewayAction, 'tx_hash' | 'cert_index'>,
+  ): Promise<ActionTurnout> {
+    return this.remembered(
+      `turnout:v1:${actionRef(action)}`,
+      OPEN_VOTES_MS,
+      async () => {
+        const answer = await this.chain.readGatewayGovernance<unknown>(
+          `proposals/${action.tx_hash}/${action.cert_index}/turnout`,
+        );
+        const value = actionTurnout.parse(answer.data);
+        if (resolveActionId(value.id) !== actionRef(action))
+          throw new Error('Turnout action mismatch');
+        return { value, final: false };
+      },
+    );
   }
 
   /** The counted totals of one action, as the gateway weighs them. */

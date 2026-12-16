@@ -6,11 +6,9 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useExternalLinks } from '@/hooks/useExternalLinks';
 import { ActionSurveys } from '@/components/surveys/ActionSurveys';
-import { VoteSplitBar } from '@/components/votes/VoteSplitBar';
 import { useExternalLinkName } from '@/components/ui/ExternalLink';
 import { handleCopyText } from '@/lib/utils';
-import { longDateValue, lovelaceAdaValue } from '@/lib/valueFormatters';
-import { useAdaFormatter } from '@/components/formatting/Values';
+import { longDateValue } from '@/lib/valueFormatters';
 import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import {
   GovernanceActionFrame,
@@ -21,7 +19,6 @@ import { VotingCenterCta } from './VotingCenterCta';
 import { ActionSentiment } from '@/components/votingCenter/ActionSentiment';
 import { useAccountBoundSession } from '@/components/votingCenter/useVotingCenter';
 import { governanceActionRef } from '@/lib/governanceActionId';
-import { GovernanceTallyRows } from './GovernanceTallyRows';
 import { ActionVoteParticipation } from './ActionVoteParticipation';
 import { ActionTreasury, ActionOrigin } from './GovernanceActionFunding';
 import { ActionIdentity, ActionAbstract } from './GovernanceActionIdentity';
@@ -230,123 +227,8 @@ function PublicSentiment({ id }: { id: string }) {
   );
 }
 
-function BallotBreakdown({
-  row,
-  votingOpen,
-}: {
-  row: GovernanceActionDetailRecord['votes']['cast'][number];
-  votingOpen: boolean;
-}) {
-  const t = useTranslations('votesTab');
-  const detail = useTranslations('governanceActionDetail');
-  const vote = useTranslations('governanceReference.vote');
-  const format = useFormatter();
-  const formatAda = useAdaFormatter();
-  const segments = [
-    {
-      key: 'yes',
-      count: row.yes,
-      stake: row.yesStakeLovelace,
-      label: t('yes'),
-      tone: 'bg-status-success',
-    },
-    {
-      key: 'no',
-      count: row.no,
-      stake: row.noStakeLovelace,
-      label: detail('explicitNo'),
-      tone: 'bg-status-danger',
-    },
-    {
-      key: 'abstain',
-      count: row.abstain,
-      stake: row.abstainStakeLovelace,
-      label: t('abstain'),
-      tone: 'bg-text-secondary',
-    },
-    {
-      key: 'didNotVote',
-      count: row.didNotVote,
-      stake: row.didNotVoteStakeLovelace,
-      label: vote(votingOpen ? 'notVotedYet' : 'notVoted'),
-      tone: 'bg-status-info',
-    },
-  ];
-
-  return (
-    <div className="flex min-w-0 flex-col gap-2">
-      {row.body === 'committee' && row.didNotVote !== null && (
-        <VoteSplitBar
-          data-ballot-bar=""
-          className="overflow-hidden rounded-full"
-          segments={segments}
-        />
-      )}
-      <p className="m-0 flex flex-wrap gap-x-3 gap-y-1">
-        {segments.map(({ key, count, stake, label, tone }) => {
-          const ada = lovelaceAdaValue(stake);
-          return (
-            <span key={key} className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className={`size-2 shrink-0 rounded-full ${tone}`}
-              />
-              <span>
-                {label}:{' '}
-                {count === null
-                  ? detail('countUnavailable')
-                  : format.number(count)}
-                {row.body !== 'committee' && (
-                  <>
-                    {' '}
-                    (
-                    {ada === null
-                      ? detail('adaUnavailable')
-                      : formatAda(ada, 'list')}
-                    )
-                  </>
-                )}
-              </span>
-            </span>
-          );
-        })}
-      </p>
-      {row.body !== 'committee' && row.didNotVote !== null && (
-        <p className="m-0">{detail('snapshotNonVoters')}</p>
-      )}
-    </div>
-  );
-}
-
 function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
   const t = useTranslations('governanceActionDetail');
-  const tallyText = useTranslations('governanceReference.tally');
-  const voterText = useTranslations('governanceActionVoters');
-  const locale = useLocale();
-  const { votes } = record;
-  const infoAction = record.type === 'info';
-  const bodies = votes.votingBodies.filter(
-    (body) => body !== 'drep' || votes.bootstrapPhase !== true,
-  );
-  const names = new Intl.ListFormat(locale, {
-    style: 'long',
-    type: 'conjunction',
-  }).format(bodies.map((body) => t(`body.${body}`)));
-  const cast = votes.cast.filter((row) =>
-    votes.votingBodies.includes(row.body),
-  );
-  const empty =
-    cast.length > 0 &&
-    cast.every((row) => row.yes + row.no + row.abstain === 0);
-  const tallyShown = !infoAction && votes.tallyState !== 'unavailable';
-  const hasStakeBreakdown = cast.some(
-    (row) =>
-      row.yesStakeLovelace != null ||
-      row.noStakeLovelace != null ||
-      row.abstainStakeLovelace != null ||
-      row.didNotVoteStakeLovelace != null ||
-      row.didNotVote !== null,
-  );
   return (
     <section
       aria-labelledby="action-votes-title"
@@ -355,53 +237,7 @@ function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
       <h2 id="action-votes-title" className="type-title-md">
         {t('votes')}
       </h2>
-      {empty && <p className="type-body text-text-secondary">{t('noVotes')}</p>}
-      {votes.tallyState === 'unavailable' &&
-        (!infoAction || cast.length === 0) && (
-          <p className="type-caption text-text-secondary">
-            {infoAction ? voterText('unavailable') : tallyText('unavailable')}
-          </p>
-        )}
-      {infoAction && (
-        <p className="type-body-small text-text-secondary">
-          {t('infoNoRatification')}
-        </p>
-      )}
-      <ActionVoteParticipation record={record} />
-      {tallyShown && <GovernanceTallyRows tally={votes} />}
-      {(!tallyShown || hasStakeBreakdown) && cast.length > 0 && (
-        <div className="gap-space-2 flex min-w-0 flex-col">
-          <h3 className="type-caption-strong">{t('cast')}</h3>
-          <dl className="gap-space-3 grid min-w-0">
-            {cast.map((row) => (
-              <div
-                key={row.body}
-                className="gap-space-1 grid min-w-0 md:grid-cols-[10rem_minmax(0,1fr)]"
-              >
-                <dt className="type-caption-strong">{t(`body.${row.body}`)}</dt>
-                <dd className="type-caption text-text-secondary m-0">
-                  <BallotBreakdown
-                    row={row}
-                    votingOpen={record.status === 'voting'}
-                  />
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      )}
-      {bodies.length > 0 && (
-        <p className="type-body-small text-text-secondary">
-          {t('whoVotes', { bodies: names })}
-          {!infoAction && votes.bootstrapPhase === false && (
-            <> {t('nonVoters')}</>
-          )}
-        </p>
-      )}
-      {record.type === 'parameter-change' &&
-        votes.securityRelevant === true && (
-          <p className="type-body-small text-text-secondary">{t('security')}</p>
-        )}
+      <ActionVoteParticipation key={record.id} record={record} />
     </section>
   );
 }

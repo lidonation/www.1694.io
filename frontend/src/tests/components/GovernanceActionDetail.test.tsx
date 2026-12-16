@@ -164,63 +164,38 @@ for (const status of [
     if (status === 'dropped')
       expect(note).toHaveTextContent(/Another action of the same kind/);
   });
-test('Info actions show actual ballots and known non-voters without a ratification tally', () => {
+test('Info Actions show one chart-led panel, with no legacy prose or threshold', () => {
   const r = record();
   r.status = 'voting';
   r.votes.cast = [
     {
       body: 'drep',
-      yes: 1,
-      no: 2,
-      abstain: 3,
-      didNotVote: null,
-      yesStakeLovelace: '1000000',
-      noStakeLovelace: '300000000',
-      abstainStakeLovelace: '100500000',
-      didNotVoteStakeLovelace: '1100000000',
+      yes: 0,
+      no: 0,
+      abstain: 0,
+      didNotVote: 22,
+      yesStakeLovelace: '0',
+      noStakeLovelace: '0',
+      abstainStakeLovelace: '0',
+      didNotVoteStakeLovelace: '1000000',
     },
-    { body: 'spo', yes: 0, no: 0, abstain: 0, didNotVote: null },
-    { body: 'committee', yes: 0, no: 1, abstain: 0, didNotVote: 3 },
+    { body: 'spo', yes: 0, no: 0, abstain: 0, didNotVote: 709 },
+    { body: 'committee', yes: 0, no: 0, abstain: 0, didNotVote: 3 },
   ];
-  r.votes.tallies.forEach((row) => {
-    row.yesPercentage = 0;
-    row.noPercentage = 100;
-    if (row.body === 'committee') {
-      row.membersSeated = 4;
-      row.seatedYes = 0;
-      row.seatedNo = 4;
-    }
-  });
   show(r);
-  const votes = within(screen.getByRole('region', { name: 'Votes' }));
-  expect(votes.getByRole('heading', { name: 'Votes cast' })).toBeVisible();
-  const [drep, spo, committee] = votes.getAllByRole('definition');
-  expect(votes.getByText(/no on-chain ratification threshold/)).toBeVisible();
-  expect(drep).toHaveTextContent(/Yes: 1 \(₳\s*1(?:\.00)?\)/);
-  expect(drep).toHaveTextContent(/Explicit No: 2 \(₳\s*300(?:\.00)?\)/);
-  expect(drep).toHaveTextContent(/Abstain: 3 \(₳\s*100\.50?\)/);
-  expect(drep).toHaveTextContent(
-    /Not voted yet: Count unavailable \(₳\s*1[,.]?100(?:\.00)?\)/,
+  const region = screen.getByRole('region', { name: 'Votes' });
+  const votes = within(region);
+  expect(votes.getByText('Ratification does not apply')).toBeVisible();
+  expect(votes.getAllByText('0.00%').length).toBeGreaterThanOrEqual(3);
+  expect(region.querySelectorAll('[data-turnout-plot]')).toHaveLength(3);
+  expect(region.querySelector('[data-vote-threshold]')).toBeNull();
+  expect(votes.queryByRole('button', { name: 'Play turnout' })).toBeNull();
+  expect(region).not.toHaveTextContent(
+    /No votes have been cast yet|Historical turnout is not available|Non-voter counts cover|vote on this type of action/,
   );
-  expect(drep.querySelector('[data-ballot-bar]')).toBeNull();
-  expect(spo.querySelector('[data-ballot-bar]')).toBeNull();
-  expect(spo).toHaveTextContent(
-    'Not voted yet: Count unavailable (Ada unavailable)',
-  );
-  expect(committee).toHaveTextContent('Explicit No: 1');
-  expect(committee).toHaveTextContent('Not voted yet: 3');
-  expect(committee).not.toHaveTextContent(/Ada|₳/);
-  const no = committee.querySelector('[data-ballot-segment="no"]');
-  const pending = committee.querySelector('[data-ballot-segment="didNotVote"]');
-  expect(no).toHaveClass('bg-status-danger');
-  expect(no).toHaveStyle({ flexGrow: '1' });
-  expect(pending).toHaveClass('bg-status-info');
-  expect(pending).toHaveStyle({ flexGrow: '3' });
-  expect(votes.queryByRole('group', { name: 'Tally so far' })).toBeNull();
-  expect(votes.queryByText(/100\.0% No|3 members Yes|counts as No/)).toBeNull();
 });
 
-test('closed Info actions label non-voters without implying voting is still open', () => {
+test('closed actions label non-voters without implying voting is still open', () => {
   const r = record();
   r.status = 'expired';
   r.votes.cast = [
@@ -228,101 +203,107 @@ test('closed Info actions label non-voters without implying voting is still open
   ];
   show(r);
   const votes = within(screen.getByRole('region', { name: 'Votes' }));
-  const committee = votes.getByRole('definition');
-  expect(committee).toHaveTextContent('Did not vote: 3');
-  expect(committee).not.toHaveTextContent('Not voted yet');
-  const segments = committee.querySelectorAll('[data-ballot-segment]');
-  expect(segments).toHaveLength(1);
-  expect(segments[0]).toHaveAttribute('data-ballot-segment', 'didNotVote');
+  expect(votes.getByText('Did not vote')).toBeVisible();
+  expect(votes.queryByText('Not voted yet')).toBeNull();
 });
 
-test('committee abstentions use the shared neutral abstain tone', () => {
+test('committee abstentions appear in the breakdown and count toward turnout', () => {
   const r = record();
   r.votes.cast = [
     { body: 'committee', yes: 2, no: 0, abstain: 1, didNotVote: 0 },
   ];
   show(r);
   const votes = within(screen.getByRole('region', { name: 'Votes' }));
-  const drep = votes.getByRole('definition');
-  expect(drep).toHaveTextContent('Abstain: 1');
-  const abstain = drep.querySelector('[data-ballot-segment="abstain"]');
-  expect(abstain).toHaveClass('bg-text-secondary');
-  expect(abstain).not.toHaveClass('bg-status-warning');
-  expect(abstain).toHaveStyle({ flexGrow: '1' });
+  expect(votes.getByText('3 of 3 eligible voters voted')).toBeVisible();
+  expect(votes.getByText('Abstain').firstChild).toHaveClass(
+    'bg-text-secondary',
+  );
 });
 
 test('snapshot non-voters do not form a proportion with all cast DRep ballots', () => {
   const r = record();
   r.votes.cast = [{ body: 'drep', yes: 3, no: 1, abstain: 0, didNotVote: 7 }];
-  show(r);
-  const drep = within(screen.getByRole('region', { name: 'Votes' })).getByRole(
-    'definition',
-  );
-  expect(drep).toHaveTextContent('Not voted');
-  expect(drep).toHaveTextContent(
-    'Non-voter counts cover active DReps or pools in the stake snapshot',
-  );
-  expect(drep.querySelector('[data-ballot-bar]')).toBeNull();
+  const { container } = show(r);
+  const drep = container.querySelector('[data-voting-body="drep"]')!;
+  expect(drep).toHaveTextContent('Turnout unavailable for this snapshot');
+  expect(drep.querySelector('[data-turnout-value]')).toBeNull();
 });
 
-test('Info actions distinguish unavailable vote counts from no votes cast', () => {
+test('unavailable votes do not imply that no ballots were cast', () => {
   const r = record();
   r.votes.cast = [];
+  r.votes.votingBodies = [];
   r.votes.tallyState = 'unavailable';
   show(r);
   const votes = within(screen.getByRole('region', { name: 'Votes' }));
   expect(votes.getByText('We could not load the votes')).toBeVisible();
   expect(votes.queryByText('No votes have been cast yet.')).toBeNull();
-  expect(votes.queryByText('Tally unavailable')).toBeNull();
 });
 
-test('ratifiable actions keep the tally and the bootstrap not-counted state', () => {
+test('bootstrap DReps have no chart or threshold', () => {
   const r = record();
   r.type = 'treasury-withdrawal';
   r.votes.bootstrapPhase = true;
-  show(r);
-  const votes = within(screen.getByRole('region', { name: 'Votes' }));
-  expect(votes.getByRole('group', { name: 'Tally so far' })).toBeVisible();
-  expect(votes.getByText(/Not counted/)).toBeVisible();
+  const { container } = show(r);
+  const card = container.querySelector('[data-voting-body="drep"]')!;
+  expect(card).toHaveTextContent('Does not count during bootstrap');
+  expect(
+    card.querySelector('[data-vote-threshold], [data-turnout-plot]'),
+  ).toBeNull();
 });
-test('ratifiable actions preserve the tally and show available ballot breakdowns', () => {
+
+test('real history selects an epoch without moving the latest approval snapshot', () => {
   const r = record();
   r.type = 'treasury-withdrawal';
-  const committee = r.votes.tallies.find((row) => row.body === 'committee')!;
-  committee.seatedNotVoted = 1;
-  show(r);
-  const votes = within(screen.getByRole('region', { name: 'Votes' }));
-  const rows = within(
-    votes.getByRole('group', { name: 'Tally so far' }),
-  ).getAllByRole('listitem');
-  expect(rows[0]).toHaveTextContent('Votes cast: 198 Yes · 8 No · 1 Abstain');
-  expect(rows[2]).toHaveTextContent(
-    'Votes cast: 6 Yes · 0 No · 0 Abstain · 1 did not vote',
-  );
-  expect(votes.getByRole('heading', { name: 'Votes cast' })).toBeVisible();
-  expect(votes.getAllByRole('definition').at(-1)).toHaveTextContent(
-    'Explicit No: 0',
-  );
-});
-test('empty votes, missing data, security-relevant eligibility, and no mandate', () => {
-  const r = record();
-  r.type = 'parameter-change';
-  r.isMandate = false;
-  r.title = null;
-  r.votes.securityRelevant = true;
-  r.votes.cast.forEach((c) => Object.assign(c, { yes: 0, no: 0, abstain: 0 }));
-  r.votes.tallies = [];
-  show(r);
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-    'Title unavailable',
-  );
-  expect(screen.queryByText('Mandate action')).toBeNull();
-  expect(screen.getByText('No votes have been cast yet.')).toBeVisible();
+  r.votes.evaluationEpoch = 673;
+  r.votes.bootstrapPhase = false;
+  r.votes.votingBodies = ['drep', 'committee'];
+  const observed = (voted: number) => ({
+    eligibility: 'eligible' as const,
+    status: 'observed' as const,
+    eligible_voters: 22,
+    voted_voters: voted,
+  });
+  const ineligible = {
+    eligibility: 'ineligible' as const,
+    status: 'ineligible' as const,
+    eligible_voters: null,
+    voted_voters: null,
+  };
+  r.turnout = {
+    id: r.id,
+    proposed_epoch: 672,
+    closed_epoch: null,
+    points: [
+      {
+        epoch: 672,
+        cutoff: { kind: 'epoch_end', before_epoch: 673 },
+        drep: observed(0),
+        spo: ineligible,
+        constitutional_committee: observed(2),
+      },
+      {
+        epoch: 673,
+        cutoff: { kind: 'indexed_tip', slot: 1, block_hash: 'a'.repeat(64) },
+        drep: observed(17),
+        spo: ineligible,
+        constitutional_committee: observed(4),
+      },
+    ],
+  };
+  const { container } = show(r);
+  expect(screen.getByText('77.27%')).toBeVisible();
+  expect(screen.getByText('Approval snapshot · Epoch 673')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Play turnout' }));
   expect(
-    screen.getByText(/Stake that did not vote counts as No\./),
-  ).toBeVisible();
-  expect(screen.getByText(/This parameter change touches/)).toBeVisible();
-  expect(screen.getAllByText(/Tally unavailable/).length).toBeGreaterThan(0);
+    container.querySelector('[data-voting-body="drep"] [data-turnout-value]'),
+  ).toHaveTextContent('0.00%');
+  expect(screen.getByText('End of epoch 672')).toBeVisible();
+  expect(screen.getByText('Approval snapshot · Epoch 673')).toBeVisible();
+  expect(
+    container.querySelector('[data-voting-body="spo"] [data-turnout-plot]'),
+  ).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Pause turnout' }));
 });
 for (const theme of ['light', 'dark'])
   test(`axe ${theme} and side slots follow main in DOM`, async () => {
@@ -647,13 +628,13 @@ test('treasury vote cards keep non-voting pools visible without a turnout or thr
   expect(representatives).toHaveTextContent(
     'Turnout unavailable for this snapshot',
   );
-  expect(representatives).toHaveTextContent('68.0% counted as Yes');
-  expect(representatives).toHaveTextContent('67% Yes required');
+  expect(representatives).toHaveTextContent('68.00% counted as Yes');
+  expect(representatives).toHaveTextContent('67.00% Yes required');
   expect(
     representatives.querySelector('[data-vote-support] [data-vote-threshold]'),
   ).not.toBeNull();
   const committee = panel.querySelector('[data-voting-body="committee"]')!;
-  expect(committee).toHaveTextContent('75.0%');
+  expect(committee).toHaveTextContent('75.00%');
   expect(committee).toHaveTextContent('6 of 8 eligible voters voted');
 });
 
@@ -665,7 +646,7 @@ test('eligible zero turnout is not ineligibility and Info Actions never display 
   r.votes.cast = [{ body: 'drep', yes: 0, no: 0, abstain: 0, didNotVote: 22 }];
   const { container } = show(r);
   const panel = container.querySelector('[data-vote-participation]')!;
-  expect(panel).toHaveTextContent('0.0%');
+  expect(panel).toHaveTextContent('0.00%');
   expect(panel).toHaveTextContent('0 of 22 eligible voters voted');
   expect(
     panel.querySelector('[data-vote-threshold], [data-voting-ineligible]'),
