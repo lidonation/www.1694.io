@@ -28,6 +28,7 @@ import {
   seededGateway,
 } from './gateway-actions.fake';
 import { ActivityService } from '../src/activity/activity.service';
+import type { GatewayTreasuryDonations } from '../src/analytics/gateway-treasury-donations';
 import { ActivityController } from '../src/activity/activity.controller';
 import {
   activityPageSchema,
@@ -227,6 +228,75 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
         (row) => row.kind === 'vote',
       ),
     ).toBe(true);
+  });
+
+  it('merges recent treasury donations into history and head without inventing a donor', async () => {
+    const older = 'aa'.repeat(32);
+    const tied = 'bb'.repeat(32);
+    const newer = 'cc'.repeat(32);
+    const treasuryRow = (transaction: string, occurredAt: string) => ({
+      transaction,
+      occurredAt,
+      epoch: 650,
+      amount: '1234567',
+      payingAddresses: ['must-not-leak'],
+    });
+    const rows = [
+      treasuryRow(tied, '2026-11-25T10:00:01Z'),
+      treasuryRow(older, '2026-11-25T10:00:01Z'),
+    ];
+    const recent = vi.fn(() => Promise.resolve({ rows }));
+    service = new ActivityService(
+      source,
+      new ConfigService(),
+      gatewayAtEpoch(650) as unknown as BlockfrostService,
+      fakeActivity(seededDrepVotes(source), seededDelegations(source)),
+      seededGateway(source),
+      seededDrepNames(source),
+      { recent } as unknown as GatewayTreasuryDonations,
+    );
+    const page = await feed({ limit: '1' });
+    expect(page.items[0]).toMatchObject({
+      kind: 'treasury_donation',
+      id: tied,
+      drep: null,
+      donationLovelace: '1234567',
+      epoch: 650,
+    });
+    expect(JSON.stringify(page)).not.toContain('must-not-leak');
+    expect(
+      ids((await feed({ limit: '1', cursor: page.nextCursor })).items),
+    ).toEqual([`treasury_donation:${older}`]);
+    expect(
+      ids(
+        (
+          await feed({
+            limit: '1',
+            cursor: page.nextCursor,
+            loadDirection: 'newer',
+          })
+        ).items,
+      ),
+    ).toEqual([]);
+    expect(
+      page.epochs?.find((row) => row.epoch === 650)?.count,
+    ).toBeGreaterThanOrEqual(2);
+    rows.unshift(treasuryRow(newer, '2026-11-25T10:00:02Z'));
+    expect(ids((await head(page.headCursor)).items)).toEqual([
+      `treasury_donation:${newer}`,
+    ]);
+    const reads = recent.mock.calls.length;
+    expect(
+      (await feed({ category: 'n' })).items.some(
+        ({ kind }) => kind === 'treasury_donation',
+      ),
+    ).toBe(false);
+    expect(
+      (await feed({ drep: 'drep1' })).items.some(
+        ({ kind }) => kind === 'treasury_donation',
+      ),
+    ).toBe(false);
+    expect(recent).toHaveBeenCalledTimes(reads);
   });
 
   it('uses block epochs for votes and Preview midnight for timestamp-only notes', async () => {

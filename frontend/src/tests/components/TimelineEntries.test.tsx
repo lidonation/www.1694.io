@@ -47,6 +47,24 @@ describe('Timeline entries', () => {
       await expectNoAxeViolations(container);
     },
   );
+  test('shows treasury donations as chain activity with an exact amount and a transaction link', async () => {
+    const { container } = show({
+      id: 'treasury_donation:test',
+      type: 'treasury_donation',
+      txHash: 'ab'.repeat(32),
+      donationLovelace: '1234567',
+      ...at,
+    });
+    expect(
+      screen.getByRole('heading', { name: 'Treasury donation' }),
+    ).toBeVisible();
+    expect(screen.getByText('Cardano chain')).toBeVisible();
+    expect(screen.getByRole('img', { name: /1\.234567/ })).toBeVisible();
+    expect(
+      screen.getByRole('link', { name: /Treasury donation/ }),
+    ).toHaveAttribute('href', expect.stringContaining('ab'.repeat(32)));
+    await expectNoAxeViolations(container);
+  });
   test('notes are non-chain h4 previews with audience and contextual destination, never interpreted as HTML', async () => {
     const { container } = show({
       id: 'note-42',

@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
+import type { GatewayDRepDistribution } from './gateway-drep-distribution';
 import {
   DRepPopulationController,
   summarizePopulation,
@@ -49,7 +50,20 @@ function setup(split = false) {
       },
     }),
   );
-  return { controller: new DRepPopulationController(gateway), read };
+  const tip = vi.fn<() => Promise<number | null>>().mockResolvedValue(660);
+  const indexedRead = vi
+    .fn<GatewayDRepDistribution['read']>()
+    .mockResolvedValue([]);
+  return {
+    controller: new DRepPopulationController(
+      gateway,
+      { tip },
+      { read: indexedRead },
+    ),
+    read,
+    tip,
+    indexedRead,
+  };
 }
 it('uses one capture for all modes, retaining zero stake and separating voters from activity', async () => {
   const { controller, read } = setup();
@@ -84,6 +98,44 @@ it('uses one capture for all modes, retaining zero stake and separating voters f
     ),
   ).toEqual(['registered']);
   expect(read).toHaveBeenCalledTimes(1);
+});
+it('returns only the newest available indexed counts without reading the directory', async () => {
+  const { controller, read, indexedRead } = setup();
+  const point = {
+    epoch: 659,
+    active: 311,
+    registered: 1050,
+    votingPower: {
+      delegatedToDReps: '1',
+      alwaysAbstain: '0',
+      alwaysNoConfidence: '0',
+      total: '1',
+    },
+    concentration: null,
+    updatedAt: '2026-10-10T00:00:00Z',
+    tipEpoch: 660,
+  };
+  indexedRead.mockResolvedValueOnce([
+    point,
+    { ...point, epoch: 660, active: 308, registered: 1049 },
+  ]);
+  await expect(controller.getIndexed()).resolves.toEqual({
+    epoch: 660,
+    activeInDistribution: 308,
+    registeredAtEpochStart: 1049,
+  });
+  indexedRead.mockResolvedValueOnce([point]);
+  await expect(controller.getIndexed()).resolves.toEqual({
+    epoch: 659,
+    activeInDistribution: 311,
+    registeredAtEpochStart: 1050,
+  });
+  expect(indexedRead).toHaveBeenCalledWith(659, 660);
+  expect(read).not.toHaveBeenCalled();
+});
+it('does not invent indexed counts when neither epoch is available', async () => {
+  const { controller } = setup();
+  await expect(controller.getIndexed()).rejects.toMatchObject({ status: 503 });
 });
 it('uses exact stake and cohort-specific concentration', () => {
   const rows = Array.from({ length: 20 }, () => ({

@@ -15,6 +15,7 @@ export const ACTIVITY_KINDS = [
   'delegation_group',
   'poll_published',
   'poll_response',
+  'treasury_donation',
 ] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 export interface PollReference {
@@ -50,6 +51,7 @@ export interface ActivityItem extends ActivityPosition {
   preview?: string;
   title?: string;
   amountAda?: string | null;
+  donationLovelace?: string;
   stakeAddress?: string;
   count?: number;
   day?: string;

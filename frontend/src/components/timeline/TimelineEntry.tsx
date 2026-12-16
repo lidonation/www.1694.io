@@ -430,6 +430,8 @@ export function TimelineEntry({
   const name = automaticName || drep?.name?.trim();
   const drepName = name || labels('noName');
   const type = entry.type;
+  const donation = type === 'treasury_donation';
+  const pulse = useTranslations('pulse');
   const vote = type === 'voting_activity';
   const note = type === 'note';
   const bundle = type === 'bundled_delegations';
@@ -472,6 +474,29 @@ export function TimelineEntry({
             origin
           )}
         </h4>
+      );
+    }
+    if (donation) {
+      const donationTitle = pulse('treasuryDonation');
+      const amount = lovelaceAdaValue(entry.donationLovelace);
+      return (
+        <div className="flex flex-col gap-2">
+          <h4 id={articleProps ? headingId : undefined} className="type-label">
+            {donationTitle}
+          </h4>
+          {amount !== null ? <AdaAmount value={amount} /> : null}
+          {entry.txHash ? (
+            <span className="inline-flex min-h-11 items-center">
+              <ExplorerLink
+                kind="transaction"
+                id={entry.txHash}
+                label={t('transactionName', { event: donationTitle })}
+              >
+                {t('transaction')}
+              </ExplorerLink>
+            </span>
+          ) : null}
+        </div>
       );
     }
     if (reference)
@@ -616,7 +641,7 @@ export function TimelineEntry({
               showAllTimes && 'md:pe-24',
             )}
           >
-            {origin}
+            {donation ? pulse('treasuryDonationOrigin') : origin}
             {vote && !showAllTimes ? (
               <TimeOfDay value={entry.timestamp} />
             ) : null}

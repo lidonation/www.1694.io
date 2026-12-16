@@ -1,11 +1,14 @@
-import { ACTIVITY_KINDS } from './activity.types';
 import type { ActivityFigures } from './activity.types';
 export type { ActivityFigures } from './activity.types';
 import { z } from 'zod';
 import { createHash } from 'node:crypto';
 import { GOVERNANCE_ACTION_TYPES } from '../common/drep-votes.types';
 import { intLike } from 'src/common/validation';
-import { ACTIVITY_LIMIT, TIMELINE_NOTE_PREVIEW_LENGTH } from './activity.types';
+import {
+  ACTIVITY_KINDS,
+  ACTIVITY_LIMIT,
+  TIMELINE_NOTE_PREVIEW_LENGTH,
+} from './activity.types';
 import { decodeActivityCursor } from './activity.cursor';
 
 const cursor = z
@@ -121,6 +124,10 @@ export const activityItemSchema = z.object({
     .optional(),
   title: z.string().optional(),
   amountAda: z.string().nullable().optional(),
+  donationLovelace: z
+    .string()
+    .regex(/^[1-9]\d{0,19}$/)
+    .optional(),
   stakeAddress: z.string().optional(),
   count: z.number().int().optional(),
   day: z.string().optional(),

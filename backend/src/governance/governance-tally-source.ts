@@ -6,6 +6,11 @@ import { drepIdAliasKey } from './drep-stake.util';
 import type { calculateTally } from './governance-tally';
 
 export interface TallyEnvelope extends ReturnType<typeof calculateTally> {
+  /** Non-voters and their stake in the same snapshot, before ledger defaults. */
+  notVoted?: Record<
+    'drep' | 'spo',
+    { count: number | null; lovelace: string | null }
+  >;
   /** Compatibility only until #328: same immutable vote facts, no live stake. */
   drep_yes_count: number;
   drep_no_count: number;

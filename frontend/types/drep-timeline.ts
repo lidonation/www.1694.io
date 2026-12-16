@@ -13,6 +13,7 @@ export interface TimelineApiEntry {
   preview?: string;
   txHash?: string | null;
   poll?: { txHash: string; index: number; title: string };
+  donationLovelace?: string;
   total_stake?: string | null;
   stake_address?: string;
   from?: DelegationTarget;

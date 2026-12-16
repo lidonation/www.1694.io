@@ -39,7 +39,7 @@ export function pulsePosition(
       decoded.scope.length <= 128 &&
       p &&
       /^\d{1,18}$/.test(p.time) &&
-      ACTIVITY_KINDS.some((kind) => kind === p.kind) &&
+      PULSE_KINDS.has(p.kind) &&
       typeof p.id === 'string' &&
       p.id.length > 0 &&
       p.id.length <= 128

@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { epochCalendar } from '../common/epoch-calendar';
+import { GatewayTreasuryDonations } from '../analytics/gateway-treasury-donations';
 import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
@@ -163,6 +164,7 @@ export class ActivityService {
     private readonly activity: GatewayActivity,
     private readonly gateway: GatewayActions,
     @Optional() private readonly dreps?: DrepGatewayReads,
+    @Optional() private readonly treasuryDonations?: GatewayTreasuryDonations,
   ) {}
 
   private calendar() {
@@ -348,32 +350,40 @@ export class ActivityService {
       !query.action &&
       !query.type &&
       (!query.category || query.category.includes('p'));
-    const [windowed, delegations, polls, latestPolls] = await Promise.all([
-      voteFilter
-        ? readVoteWindow(this.activity, voteFilter, { head, since, ...reads })
-        : [],
-      delegationFilter
-        ? readDelegationWindow(
-            this.activity,
-            delegationFilter,
-            { head, since, ...reads },
-            delegationView(query),
-          )
-        : [],
-      pollsEnabled
-        ? readPollWindow(
-            this.chain,
-            query.drep,
-            position,
-            reads.older,
-            reads.newer,
-            head,
-          )
-        : ([] as PollEvent[]),
-      pollsEnabled && !head && position
-        ? readPollWindow(this.chain, query.drep, undefined, 1, null, false)
-        : ([] as PollEvent[]),
-    ]);
+    const showDonations =
+      !query.drep &&
+      !query.action &&
+      !query.type &&
+      (!query.category || query.category.length === 4);
+    const [windowed, delegations, donationSnapshot, polls, latestPolls] =
+      await Promise.all([
+        voteFilter
+          ? readVoteWindow(this.activity, voteFilter, { head, since, ...reads })
+          : [],
+        delegationFilter
+          ? readDelegationWindow(
+              this.activity,
+              delegationFilter,
+              { head, since, ...reads },
+              delegationView(query),
+            )
+          : [],
+        showDonations ? this.treasuryDonations?.recent() : null,
+        pollsEnabled
+          ? readPollWindow(
+              this.chain,
+              query.drep,
+              position,
+              reads.older,
+              reads.newer,
+              head,
+            )
+          : ([] as PollEvent[]),
+        pollsEnabled && !head && position
+          ? readPollWindow(this.chain, query.drep, undefined, 1, null, false)
+          : ([] as PollEvent[]),
+      ]);
+    const donations = donationSnapshot?.rows ?? [];
     const sql = `${activitySourceSql(head, window, !!query.drep, pollsEnabled)},
       anchor AS (SELECT * FROM feed WHERE ${key('feed')} >= ${requested} ORDER BY time,kind,id LIMIT 1),
       head_batch AS (SELECT * FROM filtered WHERE ${key('filtered')} > ${requested} ORDER BY time,kind,id LIMIT $7),
@@ -411,6 +421,14 @@ export class ActivityService {
       ...parameters,
       JSON.stringify(await this.describeVotes(windowed, chainEpoch)),
       delegationRows(delegations),
+      JSON.stringify(
+        donations.map((donation) => ({
+          id: donation.transaction,
+          timestamp: donation.occurredAt,
+          epoch: donation.epoch,
+          lovelace: donation.amount,
+        })),
+      ),
       ...(pollsEnabled
         ? [
             pollRows(polls),
@@ -450,7 +468,7 @@ export class ActivityService {
       ),
     ];
     try {
-      page.epochs = await this.epochSummaries(
+      const summaries = await this.epochSummaries(
         epochs,
         scope,
         parameters,
@@ -459,6 +477,13 @@ export class ActivityService {
         delegationFilter,
         pollsEnabled ? { drep: query.drep } : null,
       );
+      const donationCounts = new Map<number, number>();
+      for (const { epoch } of donations)
+        donationCounts.set(epoch, (donationCounts.get(epoch) ?? 0) + 1);
+      page.epochs = summaries.map((summary) => ({
+        ...summary,
+        count: summary.count + (donationCounts.get(summary.epoch) ?? 0),
+      }));
     } catch (error) {
       // A missing whole-epoch count does not invalidate the page's events.
       if (!(error instanceof ServiceUnavailableException)) throw error;

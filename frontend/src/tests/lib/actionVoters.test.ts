@@ -6,15 +6,19 @@ import {
 } from '@/lib/actionVoters';
 import { loadWhoVoted } from '@/lib/governanceActionPage';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
+import type { GovernanceActionVote } from '@/services/requests/governanceActions.contract';
 
 const id = canonicalGovernanceActionId('ab'.repeat(32))!;
 const zero = { yes: 0, no: 0, abstain: 0, didNotVote: 0 };
-const vote = (voterId: string) => ({
+const vote = (
+  voterId: string,
+  choice: GovernanceActionVote['vote'] = 'yes',
+): GovernanceActionVote => ({
   voterId,
   name: null,
   ticker: null,
   isScript: null,
-  vote: 'yes' as const,
+  vote: choice,
   votingPowerLovelace: '1',
   powerEpoch: 600,
   powerSource: 'stored_vote' as const,
@@ -25,7 +29,7 @@ const vote = (voterId: string) => ({
   replacedVote: null,
 });
 const page = (
-  items: ReturnType<typeof vote>[],
+  items: GovernanceActionVote[],
   committee: typeof zero | null = { ...zero, yes: 6, didNotVote: 1 },
 ) => ({
   id: `${'ab'.repeat(32)}#0`,
@@ -34,7 +38,7 @@ const page = (
   meta: {
     totalItems: items.length,
     currentPage: 1,
-    itemsPerPage: 5,
+    itemsPerPage: 50,
     totalPages: 1,
   },
   counts: {
@@ -100,13 +104,22 @@ test('the votes page address names the chosen body unless it is the default, lik
   );
 });
 
-test('loads the five largest of each eligible body by power and every committee seat', async () => {
-  const fetchMock = stub(
-    (url) =>
-      new Response(
-        JSON.stringify(page([vote(`${url.searchParams.get('body')}-1`)])),
-      ),
-  );
+test('requests the first 50 newest votes per body and leaves non-voting seats out of the preview', async () => {
+  const drepRows = Array.from({ length: 50 }, (_, index) => ({
+    ...vote(`drep-${index}`),
+    epoch: 650 - index,
+    votingPowerLovelace: String(index + 1),
+  }));
+  const fetchMock = stub((url) => {
+    const body = url.searchParams.get('body');
+    const items =
+      body === 'dreps'
+        ? drepRows
+        : body === 'committee'
+          ? [vote('committee-1'), vote('committee-2', null)]
+          : [vote('pools-1')];
+    return new Response(JSON.stringify(page(items)));
+  });
   const read = await loadWhoVoted({
     id,
     votes: {
@@ -122,16 +135,17 @@ test('loads the five largest of each eligible body by power and every committee 
       url.searchParams.get('body'),
       url.searchParams.get('sort'),
       url.searchParams.get('pageSize'),
+      url.searchParams.get('page'),
     ]),
   ).toEqual([
-    [`/api/proposals/${id}/votes`, 'dreps', null, '5'],
-    [`/api/proposals/${id}/votes`, 'pools', null, '5'],
-    [`/api/proposals/${id}/votes`, 'committee', null, '100'],
+    [`/api/proposals/${id}/votes`, 'dreps', 'newest', '50', null],
+    [`/api/proposals/${id}/votes`, 'pools', 'newest', '50', null],
+    [`/api/proposals/${id}/votes`, 'committee', 'newest', '50', null],
   ]);
   expect(read).toEqual({
     kind: 'ok',
     bodies: [
-      { body: 'dreps', cast: 207, rows: [vote('dreps-1')] },
+      { body: 'dreps', cast: 207, rows: drepRows },
       { body: 'pools', cast: 3, rows: [vote('pools-1')] },
       { body: 'committee', cast: 6, rows: [vote('committee-1')] },
     ],

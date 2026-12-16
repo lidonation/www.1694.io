@@ -47,6 +47,7 @@
   "entity-claims/confirm/page.tsx",
   "entity-review/changes/page.tsx",
   "entity-route-status/page.tsx",
+  "feedback/updates/page.tsx",
   "governance-action-status/page.tsx",
   "learn/cardano-governance-constitution/page.tsx",
   "learn/cip-1694/page.tsx",

@@ -9,7 +9,8 @@ import { ActionSurveys } from '@/components/surveys/ActionSurveys';
 import { VoteSplitBar } from '@/components/votes/VoteSplitBar';
 import { useExternalLinkName } from '@/components/ui/ExternalLink';
 import { handleCopyText } from '@/lib/utils';
-import { longDateValue } from '@/lib/valueFormatters';
+import { longDateValue, lovelaceAdaValue } from '@/lib/valueFormatters';
+import { useAdaFormatter } from '@/components/formatting/Values';
 import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import {
   GovernanceActionFrame,
@@ -228,7 +229,7 @@ function PublicSentiment({ id }: { id: string }) {
   );
 }
 
-function InfoBallotBreakdown({
+function BallotBreakdown({
   row,
   votingOpen,
 }: {
@@ -236,20 +237,36 @@ function InfoBallotBreakdown({
   votingOpen: boolean;
 }) {
   const t = useTranslations('votesTab');
+  const detail = useTranslations('governanceActionDetail');
   const vote = useTranslations('governanceReference.vote');
   const format = useFormatter();
+  const formatAda = useAdaFormatter();
   const segments = [
-    { key: 'yes', count: row.yes, label: t('yes'), tone: 'bg-status-success' },
-    { key: 'no', count: row.no, label: t('no'), tone: 'bg-status-danger' },
+    {
+      key: 'yes',
+      count: row.yes,
+      stake: row.yesStakeLovelace,
+      label: t('yes'),
+      tone: 'bg-status-success',
+    },
+    {
+      key: 'no',
+      count: row.no,
+      stake: row.noStakeLovelace,
+      label: detail('explicitNo'),
+      tone: 'bg-status-danger',
+    },
     {
       key: 'abstain',
       count: row.abstain,
+      stake: row.abstainStakeLovelace,
       label: t('abstain'),
       tone: 'bg-text-secondary',
     },
     {
       key: 'didNotVote',
       count: row.didNotVote,
+      stake: row.didNotVoteStakeLovelace,
       label: vote(votingOpen ? 'notVotedYet' : 'notVoted'),
       tone: 'bg-status-info',
     },
@@ -257,27 +274,45 @@ function InfoBallotBreakdown({
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <VoteSplitBar
-        data-ballot-bar=""
-        className="overflow-hidden rounded-full"
-        segments={segments}
-      />
+      {row.body === 'committee' && row.didNotVote !== null && (
+        <VoteSplitBar
+          data-ballot-bar=""
+          className="overflow-hidden rounded-full"
+          segments={segments}
+        />
+      )}
       <p className="m-0 flex flex-wrap gap-x-3 gap-y-1">
-        {segments.map(
-          ({ key, count, label, tone }) =>
-            count !== null && (
-              <span key={key} className="inline-flex items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className={`size-2 shrink-0 rounded-full ${tone}`}
-                />
-                <span>
-                  {label}: {format.number(count)}
-                </span>
+        {segments.map(({ key, count, stake, label, tone }) => {
+          const ada = lovelaceAdaValue(stake);
+          return (
+            <span key={key} className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className={`size-2 shrink-0 rounded-full ${tone}`}
+              />
+              <span>
+                {label}:{' '}
+                {count === null
+                  ? detail('countUnavailable')
+                  : format.number(count)}
+                {row.body !== 'committee' && (
+                  <>
+                    {' '}
+                    (
+                    {ada === null
+                      ? detail('adaUnavailable')
+                      : formatAda(ada, 'list')}
+                    )
+                  </>
+                )}
               </span>
-            ),
-        )}
+            </span>
+          );
+        })}
       </p>
+      {row.body !== 'committee' && row.didNotVote !== null && (
+        <p className="m-0">{detail('snapshotNonVoters')}</p>
+      )}
     </div>
   );
 }
@@ -302,9 +337,15 @@ function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
   const empty =
     cast.length > 0 &&
     cast.every((row) => row.yes + row.no + row.abstain === 0);
-  // The tally rows carry each body's cast counts, so the separate list is
-  // only for Info actions and outages, where no tally is drawn.
   const tallyShown = !infoAction && votes.tallyState !== 'unavailable';
+  const hasStakeBreakdown = cast.some(
+    (row) =>
+      row.yesStakeLovelace != null ||
+      row.noStakeLovelace != null ||
+      row.abstainStakeLovelace != null ||
+      row.didNotVoteStakeLovelace != null ||
+      row.didNotVote !== null,
+  );
   return (
     <section
       aria-labelledby="action-votes-title"
@@ -320,8 +361,13 @@ function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
             {infoAction ? voterText('unavailable') : tallyText('unavailable')}
           </p>
         )}
+      {infoAction && (
+        <p className="type-body-small text-text-secondary">
+          {t('infoNoRatification')}
+        </p>
+      )}
       {tallyShown && <GovernanceTallyRows tally={votes} />}
-      {!tallyShown && cast.length > 0 && (
+      {(!tallyShown || hasStakeBreakdown) && cast.length > 0 && (
         <div className="gap-space-2 flex min-w-0 flex-col">
           <h3 className="type-caption-strong">{t('cast')}</h3>
           <dl className="gap-space-3 grid min-w-0">
@@ -332,19 +378,10 @@ function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
               >
                 <dt className="type-caption-strong">{t(`body.${row.body}`)}</dt>
                 <dd className="type-caption text-text-secondary m-0">
-                  {infoAction ? (
-                    <InfoBallotBreakdown
-                      row={row}
-                      votingOpen={record.status === 'voting'}
-                    />
-                  ) : (
-                    <>
-                      {t('counts', row)}
-                      {row.body === 'committee' && row.didNotVote !== null && (
-                        <> · {t('didNotVote', { count: row.didNotVote })}</>
-                      )}
-                    </>
-                  )}
+                  <BallotBreakdown
+                    row={row}
+                    votingOpen={record.status === 'voting'}
+                  />
                 </dd>
               </div>
             ))}

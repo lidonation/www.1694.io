@@ -13,8 +13,6 @@ import type { GovernanceActionDetailRecord } from '@/services/requests/governanc
 import { canonicalGovernanceActionId } from './governanceActionId';
 import {
   actionVoterBodies,
-  committeePageSize,
-  largestVotersShown,
   votesCast,
   type GovernanceActionVoters,
   type WhoVotedRead,
@@ -88,7 +86,9 @@ export function actionFrameMetadata(
   };
 }
 
-/** The Who voted card: the largest voters of each body, every committee seat. */
+const RECENT_VOTES_PAGE_SIZE = 50;
+
+/** The Who voted card: the latest votes cast by each eligible body. */
 export async function loadWhoVoted(
   record: Pick<GovernanceActionDetailRecord, 'id'> & {
     votes: Pick<
@@ -103,11 +103,8 @@ export async function loadWhoVoted(
     bodies.map((body) =>
       getGovernanceActionVotes(
         record.id,
-        parseActionVotesParams({}, body).state,
-        {
-          pageSize:
-            body === 'committee' ? committeePageSize : largestVotersShown,
-        },
+        parseActionVotesParams({ sort: 'newest' }, body).state,
+        { pageSize: RECENT_VOTES_PAGE_SIZE },
       ),
     ),
   );
@@ -119,7 +116,8 @@ export async function loadWhoVoted(
     voters.push({
       body,
       cast: counts ? votesCast(counts) : null,
-      rows: read.data.items,
+      // The full committee page also includes seats that did not vote.
+      rows: read.data.items.filter(({ vote }) => vote !== null),
     });
   }
   return { kind: 'ok', bodies: voters };

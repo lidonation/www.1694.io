@@ -1,7 +1,6 @@
-import { ACTIVITY_KINDS } from './activity.types';
 import { BadRequestException } from '@nestjs/common';
 import { z } from 'zod';
-import type { ActivityPosition } from './activity.types';
+import { ACTIVITY_KINDS, type ActivityPosition } from './activity.types';
 
 const positionSchema = z.object({
   time: z.string().regex(/^\d{1,18}$/),

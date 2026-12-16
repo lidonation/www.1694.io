@@ -26,6 +26,12 @@ export function homeTimelineEntry(item: ActivityItem): TimelineApiEntry {
       : null,
     // Notes use the original ID for their destination, not the list's kind prefix.
     noteId: item.id,
+    ...(item.kind === 'treasury_donation'
+      ? {
+          txHash: item.id,
+          donationLovelace: item.donationLovelace,
+        }
+      : {}),
   };
 }
 

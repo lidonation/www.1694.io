@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderUi } from './ui/helpers';
 import axiosInstance from '@/services/axiosInstance';
@@ -16,6 +16,11 @@ const cohort = {
   everVotedPercent: 100,
   concentration: { top10: 100, top25: 100, top50: 100, top100: 100 },
 };
+const indexedCounts = {
+  epoch: 660,
+  activeInDistribution: 308,
+  registeredAtEpochStart: 1049,
+};
 const data = {
   population: 'compare',
   chainEpoch: 600,
@@ -27,7 +32,7 @@ const data = {
   },
   inactive: { count: 1, delegatedLovelace: '0', delegatingAddresses: 0 },
 };
-test('recovers after a 503 and compares the same capture without rounding stake', async () => {
+test('can retry a failed request and compare the same capture without rounding stake', async () => {
   const get = vi
     .mocked(axiosInstance.get)
     .mockRejectedValueOnce(new Error('503'))
@@ -50,4 +55,38 @@ test('recovers after a 503 and compares the same capture without rounding stake'
     'analytics/dreps/population',
     expect.objectContaining({ params: { population: 'compare' } }),
   );
+});
+
+test('shows dated indexed counts after a 503 and restores the full table when it recovers', async () => {
+  const get = vi.mocked(axiosInstance.get).mockReset();
+  get
+    .mockRejectedValueOnce({ isAxiosError: true, response: { status: 503 } })
+    .mockResolvedValueOnce({ data: indexedCounts })
+    .mockResolvedValueOnce({ data });
+  const client = new QueryClient();
+  renderUi(
+    <QueryClientProvider client={client}>
+      <DRepPopulation />
+    </QueryClientProvider>,
+  );
+  const table = await screen.findByRole('table', {
+    name: 'Indexed DRep counts',
+  });
+  expect(within(table).getByText('308')).toBeInTheDocument();
+  expect(within(table).getByText('1,049')).toBeInTheDocument();
+  expect(table).toHaveAccessibleDescription(/epoch 660.*unavailable/i);
+  expect(
+    screen.queryByRole('radio', { name: 'Compare' }),
+  ).not.toBeInTheDocument();
+  expect(get).toHaveBeenNthCalledWith(
+    2,
+    'analytics/dreps/population/indexed',
+    expect.objectContaining({ signal: expect.any(AbortSignal) }),
+  );
+
+  await client.refetchQueries({ queryKey: ['analytics', 'population'] });
+  expect(
+    await screen.findByRole('table', { name: 'DRep snapshot' }),
+  ).toBeInTheDocument();
+  expect(screen.queryByText('308')).not.toBeInTheDocument();
 });

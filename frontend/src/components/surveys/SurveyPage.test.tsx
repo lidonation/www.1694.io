@@ -527,7 +527,7 @@ test('loads the tally only on Results and uses verified presentation labels', as
     'verified',
   );
   expect(read).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('tab', { name: 'Results' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Analytics' }));
   expect(await screen.findByText('1 · 100%')).toBeVisible();
   expect(
     screen.getByRole('heading', { name: 'Verified prompt' }),
@@ -849,6 +849,56 @@ test('allows a self-paying stakeholder to connect without CIP-95', async () => {
   );
   expect(await screen.findByText(/Network fee/)).toBeVisible();
 });
+
+test.each(['rejected', 'retry'] as const)(
+  'allows the correct recovery after a %s response submission',
+  async (status) => {
+    const key = fixture.owner.hash;
+    session.read.mockReturnValue({
+      data: {
+        role: 'stakeholder',
+        credential: rewardAddressFromKeyHash(1, key).bech32,
+      },
+    });
+    connections.role.mockReturnValue({
+      getNetworkId: async () => CONFIGURED_NETWORK_ID,
+      getRewardAddresses: async () => [`e1${key}`],
+      getUtxos: async () => ['funding-cbor'],
+      getChangeAddress: async () => 'change-address',
+    });
+    vi.mocked(buildSurveyAnswer)
+      .mockResolvedValueOnce(walletDraft)
+      .mockResolvedValueOnce({ ...walletDraft, txHash: 'e'.repeat(64) });
+    vi.mocked(signVotingFees).mockResolvedValueOnce({
+      status,
+      hash: cancelHash,
+    });
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'First' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+    const prepare = { name: 'Prepare transaction' };
+    const sign = { name: 'Sign and submit answer' };
+    fireEvent.click(screen.getByRole('button', prepare));
+    fireEvent.click(await screen.findByRole('button', sign));
+
+    if (status === 'rejected') {
+      expect(
+        await screen.findByText('The transaction was rejected.'),
+      ).toBeVisible();
+      expect(screen.queryByRole('button', sign)).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', prepare));
+      await screen.findByRole('button', sign);
+      expect(buildSurveyAnswer).toHaveBeenCalledTimes(2);
+    } else {
+      expect(
+        await screen.findByText('Could not complete signing or submission.'),
+      ).toBeVisible();
+      expect(screen.getByRole('button', sign)).toBeEnabled();
+      expect(buildSurveyAnswer).toHaveBeenCalledTimes(1);
+    }
+  },
+);
 
 test('does not prepare a governance response if the wallet did not enable CIP-95', async () => {
   session.read.mockReturnValue({
