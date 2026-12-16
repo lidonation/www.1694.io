@@ -24,8 +24,10 @@ case "$mode" in
       echo 'ERROR: feedback bot author ID exceeds the safe integer range.' >&2
       exit 1
     fi
+    # GitLab routable tokens contain periods. Keep the value safe for one env-file line.
     case "${COMMUNITY_FEEDBACK_GITLAB_TOKEN:-}" in
-      ''|*[!a-zA-Z0-9_-]*) echo 'ERROR: invalid or missing feedback bot token.' >&2; exit 1 ;;
+      '') echo 'ERROR: missing feedback bot token.' >&2; exit 1 ;;
+      *[!a-zA-Z0-9_.-]*) echo 'ERROR: feedback bot token contains unsupported characters.' >&2; exit 1 ;;
     esac
     ;;
   false) ;;
