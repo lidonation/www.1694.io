@@ -1,3 +1,7 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { NextIntlClientProvider } from 'next-intl';
+import messages from '../../../messages/en.json';
+import { GovernanceActionSteps } from '@/components/governance/GovernanceActionSteps';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createAgent } from '@ui-sdk/react/agent';
 import {
@@ -56,6 +60,16 @@ const labels = {
 };
 const record = () =>
   governanceActionDetailRecord.parse(structuredClone(fixture.record));
+test('voting deadline is readable without JavaScript', () => {
+  const html = renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <GovernanceActionSteps record={record()} />
+    </NextIntlClientProvider>,
+  );
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  expect(doc.querySelector('noscript')?.textContent).toContain('4 epochs left');
+});
+
 function show(r = record()) {
   return renderUi(
     <QueryClientProvider client={new QueryClient()}>
@@ -99,7 +113,7 @@ for (const status of [
   'expired',
   'dropped',
 ] as const)
-  test(`${status}: ordered status steps with no voting CTA for visitors`, () => {
+  test(`${status}: ordered status steps with no voting CTA for visitors`, async () => {
     const r = record();
     r.status = status;
     if (status === 'ratified')
@@ -119,19 +133,40 @@ for (const status of [
           : ['submission', 'voting', 'ratification', 'enactment'],
     );
     if (status === 'voting') {
-      expect(screen.getAllByText('Not reached')).toHaveLength(2);
-      expect(screen.getByText('4 epochs left')).toBeVisible();
+      expect(screen.queryByText('4 epochs left')).not.toBeInTheDocument();
+      const voting = screen.getByRole('button', { name: 'Voting' });
+      expect(voting).toHaveAttribute('aria-expanded', 'false');
+      await act(async () => {
+        expect(
+          await agent.act({ steps: [{ ref: 'Voting', action: 'press' }] }),
+        ).toMatchObject({ ok: true });
+      });
+      const panel = await screen.findByRole('dialog', { name: 'Voting' });
+      expect(within(panel).getByText('4 epochs left')).toBeVisible();
+      fireEvent.keyDown(panel, { key: 'Escape' });
+      await waitFor(() => expect(voting).toHaveFocus());
+      expect(voting).toHaveAttribute('aria-expanded', 'false');
+      fireEvent.click(screen.getByRole('button', { name: 'Ratified' }));
+      expect(
+        await screen.findByRole('dialog', { name: 'Ratified' }),
+      ).toHaveTextContent('Not reached');
       expect(container.querySelector('[data-step="voting"]')).toHaveAttribute(
         'aria-current',
         'step',
       );
     }
-    if (status === 'expired')
+    if (status === 'expired') {
+      fireEvent.click(screen.getByRole('button', { name: 'Expired' }));
       expect(
-        screen.getByText(/An info action cannot be ratified/),
-      ).toBeVisible();
-    if (status === 'dropped')
-      expect(screen.getByText(/Another action of the same kind/)).toBeVisible();
+        await screen.findByRole('dialog', { name: 'Expired' }),
+      ).toHaveTextContent(/An info action cannot be ratified/);
+    }
+    if (status === 'dropped') {
+      fireEvent.click(screen.getByRole('button', { name: 'Dropped' }));
+      expect(
+        await screen.findByRole('dialog', { name: 'Dropped' }),
+      ).toHaveTextContent(/Another action of the same kind/);
+    }
   });
 test('Info actions show actual ballots and known non-voters without a ratification tally', () => {
   const r = record();
@@ -324,7 +359,7 @@ for (const theme of ['light', 'dark'])
     delete document.documentElement.dataset.theme;
   });
 
-test('ratified, enacted and expired steps retain real dates and distinct ending marks', () => {
+test('ratified, enacted and expired steps retain real dates and distinct ending marks', async () => {
   const r = record();
   r.status = 'ratified';
   r.type = 'treasury-withdrawal';
@@ -336,13 +371,18 @@ test('ratified, enacted and expired steps retain real dates and distinct ending 
     date: '2026-11-30T00:00:00.000Z',
   };
   const { container, unmount } = show(r);
+  fireEvent.click(screen.getByRole('button', { name: 'Voting' }));
   expect(
-    screen.getByText('Closed in epoch 669 · November 25, 2026'),
-  ).toBeVisible();
+    await screen.findByRole('dialog', { name: 'Voting' }),
+  ).toHaveTextContent('Closed in epoch 669 · November 25, 2026');
+  fireEvent.click(screen.getByRole('button', { name: 'Enacted' }));
   expect(
-    screen.getByText('Expected at the start of epoch 670 · November 30, 2026'),
-  ).toBeVisible();
-  expect(screen.getByText(/It reached every threshold/)).toBeVisible();
+    await screen.findByRole('dialog', { name: 'Enacted' }),
+  ).toHaveTextContent('Expected at the start of epoch 670 · November 30, 2026');
+  fireEvent.click(screen.getByRole('button', { name: 'Ratified' }));
+  expect(
+    await screen.findByRole('dialog', { name: 'Ratified' }),
+  ).toHaveTextContent(/It reached every threshold/);
   expect(container.querySelector('[data-step="ratification"]')).toHaveAttribute(
     'data-state',
     'reached',
@@ -362,15 +402,16 @@ test('ratified, enacted and expired steps retain real dates and distinct ending 
   r.status = 'expired';
   r.lifecycle.expiry = point;
   const expired = show(r);
+  fireEvent.click(screen.getByRole('button', { name: 'Expired' }));
   expect(
-    screen.getByText('It did not reach its thresholds before its deadline.'),
-  ).toBeVisible();
+    await screen.findByRole('dialog', { name: 'Expired' }),
+  ).toHaveTextContent('It did not reach its thresholds before its deadline.');
   expect(
     expired.container.querySelector('[data-step="expiry"]'),
   ).toHaveAttribute('data-state', 'ended');
 });
 
-test('missing epochs read as natural sentences instead of nesting the fallback label', () => {
+test('missing epochs read as natural sentences instead of nesting the fallback label', async () => {
   const r = record();
   r.submissionEpoch = null;
   r.lifecycle.submission = { epoch: null, date: '2025-07-18T00:00:00.000Z' };
@@ -382,10 +423,14 @@ test('missing epochs read as natural sentences instead of nesting the fallback l
   const { container } = show(r);
   expect(container).not.toHaveTextContent(/epoch Epoch unavailable/i);
   expect(screen.getByText('Submitted · July 18, 2025')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Submitted' }));
   expect(
-    container.querySelector('[data-step="submission"] p'),
+    await screen.findByRole('dialog', { name: 'Submitted' }),
   ).toHaveTextContent('Epoch unavailable · July 18, 2025');
-  expect(container.querySelector('[data-step="voting"] p')).toHaveTextContent(
+  fireEvent.click(screen.getByRole('button', { name: 'Voting' }));
+  expect(
+    await screen.findByRole('dialog', { name: 'Voting' }),
+  ).toHaveTextContent(
     'Open until the end of the voting period · Date unavailable',
   );
 });

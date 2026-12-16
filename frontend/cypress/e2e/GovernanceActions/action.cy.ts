@@ -29,6 +29,9 @@ describe('governance action detail (#419)', () => {
         .to.contain('Votes cast')
         .and.contain('Not voted yet: 1')
         .and.contain('4 epochs left');
+      expect(doc.querySelector('[data-step="voting"]')?.textContent).to.contain(
+        'Voting',
+      );
       expect(
         doc.querySelector(
           '[data-ballot-bar] [data-ballot-segment="didNotVote"]',
@@ -63,7 +66,26 @@ describe('governance action detail (#419)', () => {
           'aria-current',
           'step',
         );
-        cy.get('[data-step="ratification"]').should('contain', 'Not reached');
+        cy.get('[data-step="ratification"]').should(
+          'have.attr',
+          'data-state',
+          'notReached',
+        );
+        cy.get('[data-step]').then((steps) => {
+          const positions = [...steps].map((step) =>
+            step.getBoundingClientRect(),
+          );
+          expect(new Set(positions.map(({ top }) => top)).size).to.equal(1);
+          expect(positions.map(({ left }) => left)).to.deep.equal(
+            positions.map(({ left }) => left).sort((a, b) => a - b),
+          );
+        });
+        cy.get('[data-step="voting"] button').click();
+        cy.get('[role="dialog"]')
+          .should('be.visible')
+          .and('contain', '4 epochs left');
+        cy.get('[role="dialog"]').contains('button', 'Close').click();
+        cy.get('[data-step="voting"] button').should('be.focused');
         cy.get('[data-action-columns]').then((el) => {
           const cols = getComputedStyle(el[0]).gridTemplateColumns.split(' ');
           expect(cols.length).to.equal(width >= 1024 ? 2 : 1);
