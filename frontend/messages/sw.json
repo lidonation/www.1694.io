@@ -6090,7 +6090,20 @@
       "voteWithoutSurvey": "Bado unaweza kupiga kura. Hakuna jibu la utafiti litakalojumuishwa.",
       "surveyOptedOut": "Jibu la utafiti halijajumuishwa kwa chaguo lako.",
       "surveyUnavailable": "Hakuna utafiti unaokubali jukumu hili ulio tayari. Bado unaweza kuwasilisha kura yako.",
-      "closesEpoch": "Inafungwa mwishoni mwa epoch {epoch, number}"
+      "closesEpoch": "Inafungwa mwishoni mwa epoch {epoch, number}",
+      "steps": {
+        "hint": "Chagua chaguo ili kuendelea. Fungua hatua tena ili kuibadilisha.",
+        "continue": "Endelea",
+        "wallet": "Pochi ya malipo",
+        "walletBody": "Chagua pochi itakayolipa ada. Inatia sahihi ada pekee, katika kivinjari hiki.",
+        "feeWallet": "Kulipa mwenyewe kunahitaji pochi ya kivinjari. Ufunguo wa kupiga kura unasaini kura, si ada.",
+        "otherWallet": "Tumia pochi nyingine",
+        "noDonation": "Bila mchango",
+        "useAmount": "Tumia kiasi hiki",
+        "donationWallet": "Mchango hulipwa kutoka kwa pochi ya kivinjari iliyounganishwa.",
+        "prepare": "Andaa miamala",
+        "expiry": "Kisha utatia sahihi kila muamala kwa ufunguo wako wa kupiga kura. Miamala iliyoandaliwa huisha muda, kwa hivyo kuwa na ufunguo tayari."
+      }
     },
     "actionSentiment": {
       "noMatch": "Hakuna utafiti unaolingana na hatua hii.",

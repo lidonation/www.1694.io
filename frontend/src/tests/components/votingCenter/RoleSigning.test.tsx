@@ -389,3 +389,48 @@ test('rechecks expiry after reading an uploaded witness', async () => {
     now.mockRestore();
   }
 });
+
+test('opens one transaction at a time and moves to the next once its signature is verified', async () => {
+  const first = transaction(1);
+  const second = transaction(2);
+  show(loaded([first, second]));
+  const step = (n: number) =>
+    screen.getByRole('button', { name: new RegExp(`^Transaction ${n} of 2`) });
+  expect(step(1)).toHaveAttribute('aria-expanded', 'true');
+  expect(step(2)).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.getAllByLabelText('Paste signature JSON')).toHaveLength(1);
+  expect(screen.queryByText(second.txHash)).not.toBeInTheDocument();
+  paste(0);
+  await screen.findByText('1 of 2 transactions signed');
+  await vi.waitFor(() => expect(step(2)).toHaveFocus());
+  expect(step(2)).toHaveAttribute('aria-expanded', 'true');
+  expect(step(1)).toHaveTextContent('Signature verified');
+  expect(screen.getByText(second.txHash)).toBeInTheDocument();
+  fireEvent.click(step(1));
+  expect(step(1)).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.getByText(first.txHash)).toBeInTheDocument();
+  expect(
+    screen.getByRole('button', { name: 'Send signed transactions' }),
+  ).toBeDisabled();
+});
+
+test('marks a rejected transaction as a problem, not as done, under a level-two heading', () => {
+  show(loaded([transaction(1, { state: 'rejected' }), transaction(2)]));
+  const first = screen.getByRole('heading', {
+    level: 2,
+    name: /^Transaction 1 of 2/,
+  });
+  expect(first).toHaveTextContent('Rejected');
+  expect(first.querySelector('[data-step-state]')).toHaveAttribute(
+    'data-step-state',
+    'problem',
+  );
+  const second = screen.getByRole('heading', {
+    level: 2,
+    name: /^Transaction 2 of 2/,
+  });
+  expect(second.querySelector('[data-step-state]')).toHaveAttribute(
+    'data-step-state',
+    'current',
+  );
+});

@@ -6090,7 +6090,20 @@
       "voteWithoutSurvey": "您仍可投票。投票将不包含调查答案。",
       "surveyOptedOut": "根据你的选择，不附加调查回答。",
       "surveyUnavailable": "尚无允许此角色回答的调查。你仍可提交投票。",
-      "closesEpoch": "在纪元 {epoch, number} 结束时截止"
+      "closesEpoch": "在纪元 {epoch, number} 结束时截止",
+      "steps": {
+        "hint": "选择一项即可继续。重新打开某一步即可修改。",
+        "continue": "继续",
+        "wallet": "付款钱包",
+        "walletBody": "选择支付手续费的钱包。它只在此浏览器中为手续费签名。",
+        "feeWallet": "自行支付需要浏览器钱包。投票密钥签署选票，不负责支付费用。",
+        "otherWallet": "使用其他钱包",
+        "noDonation": "不捐赠",
+        "useAmount": "使用此金额",
+        "donationWallet": "捐赠从已连接的浏览器钱包支付。",
+        "prepare": "准备交易",
+        "expiry": "接下来你要用投票密钥为每笔交易签名。准备好的交易会过期，请准备好密钥。"
+      }
     },
     "actionSentiment": {
       "noMatch": "没有与此行动匹配的调查。",
