@@ -3782,6 +3782,19 @@
       "depositsDefinition": "Amana za anwani za stake, DRep na hatua za utawala. Hurudishwa kwa wamiliki wake na si pesa za hazina."
     },
     "dreps": {
+      "population": {
+        "title": "Muhtasari wa DRep",
+        "compare": "Linganisha",
+        "context": "Enzi {epoch} · Nguvu ya kura ya enzi {power} · Waliosajiliwa ni pamoja na DRep {inactive} wasio hai. Kipindi hapa chini hakiathiri muhtasari huu.",
+        "error": "Imeshindikana kusasisha muhtasari wa DRep.",
+        "stake": "Hisa zilizokabidhiwa",
+        "mean": "Wastani wa hisa kwa DRep",
+        "median": "Mediani ya hisa kwa DRep",
+        "zero": "DRep wasio na hisa",
+        "addresses": "Anwani zilizokabidhi hisa",
+        "voted": "Waliowahi kupiga kura",
+        "top": "Sehemu ya hisa ya {n} wa kwanza"
+      },
       "counts": "DReps walio hai na waliosajiliwa",
       "concentration": "Mkusanyiko wa nguvu ya kura",
       "turnout": "Ushiriki wa DRep kwa kila hatua ya utawala",
