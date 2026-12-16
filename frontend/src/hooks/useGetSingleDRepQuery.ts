@@ -1,6 +1,6 @@
 'use client';
 import { QUERY_KEYS } from '@/constants/queryKeys';
-import { convertDrepPhraseToCIP105 } from '@/lib';
+import { drepLookupId } from '@/lib/drepLookupId';
 import { getSingleDRepViaVoterId } from '@/services/requests/getSingleDrepViaVoterId';
 import { useQuery } from '@tanstack/react-query';
 import type { SingleDRep } from '../../types/api';
@@ -13,8 +13,8 @@ export const useGetSingleDRepQuery = (
   const { data, isLoading, isFetching, refetch, error } = useQuery({
     queryKey: [QUERY_KEYS.getSingleDRepKey, drepId],
     queryFn: async () => {
-      const cip105Id = convertDrepPhraseToCIP105(drepId);
-      return await getSingleDRepViaVoterId(cip105Id);
+      const lookupId = drepLookupId(drepId);
+      return await getSingleDRepViaVoterId(lookupId);
     },
     enabled: !!drepId,
     initialData,

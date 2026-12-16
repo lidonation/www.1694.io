@@ -2,6 +2,7 @@
 import { bech32 } from 'bech32';
 import { afterEach, expect, test, vi } from 'vitest';
 import { profileRouteResponse } from '@/lib/profileRoute';
+import { profileTabPath, profileTabs } from '@/lib/profileTabs';
 const id = bech32.encode('drep', bech32.toWords(Buffer.alloc(28, 1)), 200);
 afterEach(() => vi.unstubAllGlobals());
 test.each([404, 500, 503, 429])(
@@ -83,15 +84,18 @@ test.each([
       bech32.toWords(Buffer.alloc(28, 2)),
       200,
     );
-    const fetch = vi.fn().mockResolvedValue(Response.json({ view: expected }));
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockImplementation(async () => Response.json({ view: expected }));
     vi.stubGlobal('fetch', fetch);
-    expect(
-      await profileRouteResponse(
-        new URL(`https://1694.io/en/dreps/${scriptId}`),
-      ),
-    ).toBeNull();
-    expect(String(fetch.mock.calls[0][0])).toBe(
-      `http://backend.test/dreps/${expected}/voter`,
+    for (const tab of profileTabs)
+      expect(
+        await profileRouteResponse(
+          new URL(`https://1694.io/en${profileTabPath(scriptId, tab)}`),
+        ),
+      ).toBeNull();
+    expect(fetch.mock.calls.map(([url]) => String(url))).toEqual(
+      profileTabs.map(() => `http://backend.test/dreps/${expected}/voter`),
     );
   },
 );

@@ -2,14 +2,14 @@
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { useQuery } from '@tanstack/react-query';
 import { getDRepMetadata } from '@/services/requests/getDRepMetadata';
-import { convertDrepPhraseToCIP105 } from '@/lib';
+import { drepLookupId } from '@/lib/drepLookupId';
 
 export const useGetDRepMetadataQuery = (voterId: string) => {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: [QUERY_KEYS.getDRepMetadataKey, voterId],
     queryFn: async () => {
-      const cip105Id = convertDrepPhraseToCIP105(voterId);
-      return await getDRepMetadata(cip105Id);
+      const lookupId = drepLookupId(voterId);
+      return await getDRepMetadata(lookupId);
     },
     enabled: !!voterId,
     retry: false,
