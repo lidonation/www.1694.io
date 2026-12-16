@@ -6,7 +6,6 @@ import type { ActionVotesState } from './governanceActionParams';
 import type { VoterBody } from './actionVoters';
 
 export type ActionVotesPageProps = {
-  actionId: string;
   bodies: VoterBody[];
   state: ActionVotesState;
   result: ActionRead<GovernanceActionVotesPage>;

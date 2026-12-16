@@ -26,7 +26,7 @@ export const actionBodies = ['dreps', 'pools', 'committee'] as const;
 export const actionVotes = ['yes', 'no', 'abstain'] as const;
 export const actionVoteSorts = ['power', 'newest', 'oldest'] as const;
 /** Rows per votes page: the server read and the pager's summary agree. */
-export const ACTION_VOTES_PAGE_SIZE = 10;
+export const ACTION_VOTES_PAGE_SIZE = 24;
 
 export type ActionListState = {
   q: string;

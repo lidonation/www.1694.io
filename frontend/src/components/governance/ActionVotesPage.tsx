@@ -26,7 +26,6 @@ import { ActionVotesTable } from './ActionVotesTable';
 import { ActionListLoading } from './ActionListLoading';
 
 export function ActionVotesPage({
-  actionId,
   bodies,
   state: observed,
   result,
@@ -133,11 +132,7 @@ export function ActionVotesPage({
           {countLabel}
         </p>
         {data?.items.length ? (
-          <ActionVotesTable
-            actionId={actionId}
-            body={observed.body}
-            rows={data.items}
-          />
+          <ActionVotesTable body={observed.body} rows={data.items} />
         ) : (
           <StatePanel
             headingLevel={2}

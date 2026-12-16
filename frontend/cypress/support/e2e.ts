@@ -28,6 +28,14 @@ beforeEach(() => {
   cy.intercept(`${backend}/**`, (request) => {
     throw new Error(`Unstubbed API request: ${request.method} ${request.url}`);
   });
+  // Shell footer reads are optional, but Cypress requires explicit fixtures.
+  for (const route of [
+    'translation-volunteers/metrics',
+    'footer/platform-wallet/*',
+    'footer/community-feedback/metrics',
+  ]) {
+    cy.intercept('GET', `${backend}/${route}`, { statusCode: 503, body: {} });
+  }
   cy.intercept('GET', `${backend}/auth/session`, { statusCode: 401, body: {} });
   cy.intercept('GET', `${backend}/auth/governance/session`, {
     statusCode: 401,

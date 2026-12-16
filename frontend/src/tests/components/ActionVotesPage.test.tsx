@@ -12,7 +12,7 @@ vi.mock('next/navigation', async (original) => ({
   usePathname: () => '/en/cardano-governance-actions/action/votes',
 }));
 afterEach(() => vi.clearAllMocks());
-const counts = { yes: 12, no: 2, abstain: 1, didNotVote: 0 };
+const counts = { yes: 24, no: 2, abstain: 1, didNotVote: 0 };
 const data: GovernanceActionVotesPage = {
   id: 'action',
   canonicalId: 'action',
@@ -33,7 +33,7 @@ const data: GovernanceActionVotesPage = {
       replacedVote: { vote: 'no', epoch: 643 },
     },
   ],
-  meta: { totalItems: 15, currentPage: 1, itemsPerPage: 10, totalPages: 2 },
+  meta: { totalItems: 27, currentPage: 1, itemsPerPage: 24, totalPages: 2 },
   counts: {
     dreps: counts,
     pools: counts,
@@ -46,7 +46,6 @@ const view = (overrides: Partial<Parameters<typeof ActionVotesPage>[0]> = {}) =>
     <>
       <h1>Who voted</h1>
       <ActionVotesPage
-        actionId="action"
         bodies={['dreps', 'pools', 'committee']}
         state={parseActionVotesParams({}).state}
         result={{ kind: 'ok', data }}
@@ -55,16 +54,15 @@ const view = (overrides: Partial<Parameters<typeof ActionVotesPage>[0]> = {}) =>
     </>,
   );
 
-test('full DRep rows have five columns, script, changed vote, date, and an action-focused rationale link', () => {
+test('full DRep rows have five columns, script, changed vote, date, and a rationale modal button', () => {
   view();
   const table = within(screen.getByRole('table'));
   expect(table.getAllByRole('columnheader')).toHaveLength(5);
   expect(table.getByText('Changed from No in epoch 643')).toBeInTheDocument();
   expect(table.getByText('script')).toBeInTheDocument();
-  expect(table.getByRole('link', { name: 'Read rationale' })).toHaveAttribute(
-    'href',
-    '/en/dreps/drep1alice/votes?action=action',
-  );
+  expect(
+    table.getByRole('button', { name: 'Read rationale' }),
+  ).toBeInTheDocument();
   expect(table.getByText('Epoch 644')).toBeInTheDocument();
   expect(table.getByText('November 25, 2026')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /next/i })).toHaveAttribute(
@@ -100,7 +98,7 @@ test('pool rationale is an external anchor, not a DRep profile', () => {
 });
 test('body navigation retains vote but resets page; subsequent controls preserve pending state', () => {
   view({ state: parseActionVotesParams({ vote: 'yes', page: '2' }).state });
-  act(() => screen.getByRole('tab', { name: 'Stake pools (15)' }).click());
+  act(() => screen.getByRole('tab', { name: 'Stake pools (27)' }).click());
   expect(nav.push).toHaveBeenLastCalledWith(
     expect.stringContaining('?body=pools&vote=yes'),
     { scroll: false },
@@ -179,7 +177,7 @@ test('unsafe rationale anchors are never navigable', () => {
     within(screen.getByRole('table')).getByLabelText('no rationale'),
   ).toBeInTheDocument();
   expect(
-    screen.queryByRole('link', { name: 'Read rationale' }),
+    screen.queryByRole('button', { name: 'Read rationale' }),
   ).not.toBeInTheDocument();
 });
 test('a one-page search shows its query and no pager', () => {
@@ -192,7 +190,7 @@ test('a one-page search shows its query and no pager', () => {
         meta: {
           totalItems: 1,
           currentPage: 1,
-          itemsPerPage: 10,
+          itemsPerPage: 24,
           totalPages: 1,
         },
       },

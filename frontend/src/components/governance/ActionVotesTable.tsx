@@ -1,13 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Link } from '@/navigation';
 import { Table, type TableColumn } from '@/components/ui/Table';
 import { DateValue } from '@/components/formatting/Values';
 import { cx, focusRing } from '@/components/ui/classes';
 import type { GovernanceActionVote } from '@/services/requests/governanceActions.contract';
 import type { VoterBody } from '@/lib/actionVoters';
-import { profileTabPath } from '@/lib/profileTabs';
+import { ActionVoteRationale } from './ActionVoteRationale';
 
 import { useVoterColumns } from './ActionVoterTable';
 
@@ -25,11 +24,9 @@ function safeExternalUrl(value: string): string | null {
 }
 
 export function ActionVotesTable({
-  actionId,
   body,
   rows,
 }: {
-  actionId: string;
   body: VoterBody;
   rows: GovernanceActionVote[];
 }) {
@@ -80,8 +77,9 @@ export function ActionVotesTable({
     key: 'rationale',
     header: t('rationale'),
     cell: (row) => {
-      const url = row.rationale && safeExternalUrl(row.rationale.url);
-      if (!url)
+      const rationale = row.rationale;
+      const url = rationale && safeExternalUrl(rationale.url);
+      if (!url || !rationale)
         return (
           <span aria-label={t('noRationale')} role="img">
             —
@@ -92,13 +90,7 @@ export function ActionVotesTable({
         focusRing,
       );
       return body === 'dreps' ? (
-        <Link
-          className={className}
-          href={`${profileTabPath(row.voterId, 'votes')}?action=${encodeURIComponent(actionId)}`}
-          prefetch={false}
-        >
-          {t('readRationale')}
-        </Link>
+        <ActionVoteRationale rationale={rationale} fileUrl={url} />
       ) : (
         <a
           className={className}
