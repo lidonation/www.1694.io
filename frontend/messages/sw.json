@@ -162,6 +162,14 @@
   },
   "surveyDetail": {
     "answerSubmission": {
+      "answers": "Majibu yako",
+      "next": "Endelea",
+      "skipDonation": "Bila mchango",
+      "walletStep": "Pochi ya kusaini",
+      "confirm": "Kagua na usaini",
+      "connected": "Pochi iliyounganishwa",
+      "custom": "Kiasi kingine",
+      "hint": "Chagua ili kufungua hatua inayofuata.",
       "prepare": "Chagua pochi ili kuandaa ada. Jibu lako halitatumwa.",
       "prepareWithRationale": "Chagua pochi. Sababu yako itachapishwa kwenye IPFS kabla ya kusaini; jibu lako halitatumwa.",
       "prepareConnected": "Andaa ada kwa kutumia pochi uliyounganisha. Hatua hii haitatuma jibu lako.",

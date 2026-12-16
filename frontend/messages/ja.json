@@ -162,6 +162,14 @@
   },
   "surveyDetail": {
     "answerSubmission": {
+      "answers": "回答内容",
+      "next": "次へ",
+      "skipDonation": "寄付しない",
+      "walletStep": "署名用ウォレット",
+      "confirm": "確認して署名",
+      "connected": "接続中のウォレット",
+      "custom": "金額を指定",
+      "hint": "選択すると次のステップに進みます。",
       "prepare": "ウォレットを選んで手数料を確認します。回答はまだ送信されません。",
       "prepareWithRationale": "ウォレットを選んでください。署名前に理由がIPFSで公開されます。回答はまだ送信されません。",
       "prepareConnected": "接続済みのウォレットで手数料を準備します。回答はまだ送信されません。",

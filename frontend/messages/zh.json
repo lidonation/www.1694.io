@@ -162,6 +162,14 @@
   },
   "surveyDetail": {
     "answerSubmission": {
+      "answers": "你的回答",
+      "next": "继续",
+      "skipDonation": "不捐赠",
+      "walletStep": "签名钱包",
+      "confirm": "核对并签名",
+      "connected": "已连接的钱包",
+      "custom": "自定义金额",
+      "hint": "选择一项即可进入下一步。",
       "prepare": "请选择钱包以准备手续费。此操作不会提交答案。",
       "prepareWithRationale": "请选择钱包。理由会在签名前发布到 IPFS，但不会提交答案。",
       "prepareConnected": "使用已连接的钱包准备手续费。此操作不会提交答案。",

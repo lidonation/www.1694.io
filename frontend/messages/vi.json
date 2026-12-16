@@ -162,6 +162,14 @@
   },
   "surveyDetail": {
     "answerSubmission": {
+      "answers": "Câu trả lời của bạn",
+      "next": "Tiếp tục",
+      "skipDonation": "Không quyên góp",
+      "walletStep": "Ví ký",
+      "confirm": "Kiểm tra và ký",
+      "connected": "Ví đã kết nối",
+      "custom": "Số tiền khác",
+      "hint": "Chọn một mục để mở bước tiếp theo.",
       "prepare": "Chọn ví để chuẩn bị phí. Câu trả lời chưa được gửi.",
       "prepareWithRationale": "Chọn ví. Lý do được công khai trên IPFS trước khi ký; câu trả lời chưa được gửi.",
       "prepareConnected": "Chuẩn bị phí bằng ví đã kết nối. Thao tác này không gửi câu trả lời.",

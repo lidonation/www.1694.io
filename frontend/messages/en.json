@@ -162,6 +162,14 @@
   },
   "surveyDetail": {
     "answerSubmission": {
+      "answers": "Your answers",
+      "next": "Continue",
+      "skipDonation": "No donation",
+      "walletStep": "Signing wallet",
+      "confirm": "Review and sign",
+      "connected": "Connected wallet",
+      "custom": "Custom amount",
+      "hint": "Select an option to open the next step.",
       "prepare": "Choose a wallet to prepare the fee. This does not submit your answer.",
       "prepareWithRationale": "Choose a wallet to prepare the fee. This publishes your rationale to IPFS before you sign; it does not submit your answer.",
       "prepareConnected": "Prepare the fee with your connected wallet. This does not submit your answer.",

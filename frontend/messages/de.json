@@ -162,6 +162,14 @@
   },
   "surveyDetail": {
     "answerSubmission": {
+      "answers": "Deine Antworten",
+      "next": "Weiter",
+      "skipDonation": "Keine Spende",
+      "walletStep": "Wallet zum Signieren",
+      "confirm": "Prüfen und signieren",
+      "connected": "Verbundene Wallet",
+      "custom": "Eigener Betrag",
+      "hint": "Wähle eine Option für den nächsten Schritt.",
       "prepare": "Wähle eine Wallet, um die Gebühr zu ermitteln. Die Antwort wird noch nicht gesendet.",
       "prepareWithRationale": "Wähle eine Wallet. Die Begründung wird vor dem Signieren auf IPFS veröffentlicht; die Antwort wird noch nicht gesendet.",
       "prepareConnected": "Ermittle die Gebühr mit deiner verbundenen Wallet. Die Antwort wird noch nicht gesendet.",
