@@ -527,7 +527,7 @@ test('loads the tally only on Results and uses verified presentation labels', as
     'verified',
   );
   expect(read).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('tab', { name: 'Results' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Analytics' }));
   expect(await screen.findByText('1 · 100%')).toBeVisible();
   expect(
     screen.getByRole('heading', { name: 'Verified prompt' }),

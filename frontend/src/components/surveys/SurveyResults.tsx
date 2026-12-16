@@ -12,6 +12,7 @@ import {
   type TallyQuestion,
   type TallyRole,
 } from '@/services/requests/getSurveyTally';
+import { Metrics, QuestionAnalytics } from './SurveyAnalytics';
 import { SurveyQuestionResult } from './SurveyQuestionResult';
 import { SurveyCsvLinks } from './SurveyResponses';
 import type { ResultDefinition } from './surveyResultFigures';
@@ -197,29 +198,34 @@ function ResultsRead({
         ) : (
           [...definitions.values()]
             .sort((a, b) => a.question_index - b.question_index)
-            .map((definition) => (
-              <article
-                key={definition.question_index}
-                className="border-border-subtle bg-surface-raised space-y-4 rounded-lg border p-4"
-              >
-                <h3 className="type-title-sm wrap-anywhere">
-                  {definition.prompt ||
-                    t('question', { n: definition.question_index + 1 })}
-                </h3>
-                {ids.map((role) => {
-                  const row = roleRows.get(role);
-                  const question = row?.questions.find(
-                    (item) => item.question_index === definition.question_index,
-                  );
-                  return (
-                    row &&
-                    question && (
+            .map((definition) => {
+              const groups = ids.flatMap((role) => {
+                const row = roleRows.get(role);
+                const question = row?.questions.find(
+                  (q) => q.question_index === definition.question_index,
+                );
+                return row && question
+                  ? [{ role, row, name: roleName(role), question }]
+                  : [];
+              });
+              return (
+                <article
+                  key={definition.question_index}
+                  className="border-border-subtle bg-surface-raised space-y-4 rounded-lg border p-4"
+                >
+                  <h3 className="type-title-sm wrap-anywhere">
+                    {definition.prompt ||
+                      t('question', { n: definition.question_index + 1 })}
+                  </h3>
+                  <QuestionAnalytics definition={definition} groups={groups} />
+                  <div className="grid gap-5 lg:grid-cols-[repeat(auto-fit,minmax(min(100%,24rem),1fr))]">
+                    {groups.map(({ role, row, name, question }) => (
                       <section
                         key={role}
-                        aria-label={roleName(role)}
+                        aria-label={name}
                         className="border-border-subtle space-y-2 border-t pt-3"
                       >
-                        <h4 className="type-label">{roleName(role)}</h4>
+                        <h4 className="type-label">{name}</h4>
                         <WeightedQuestion
                           row={row}
                           question={question}
@@ -227,11 +233,11 @@ function ResultsRead({
                           count={count}
                         />
                       </section>
-                    )
-                  );
-                })}
-              </article>
-            ))
+                    ))}
+                  </div>
+                </article>
+              );
+            })
         )}
       </div>
     );
@@ -239,6 +245,23 @@ function ResultsRead({
 
   return (
     <div className="min-w-0 space-y-4">
+      {data && !sealed && (
+        <div className="space-y-4">
+          <h2 className="type-title-sm">{t('analytics')}</h2>
+          <Metrics
+            items={[
+              [t('received'), fmt.number(data.answers_received)],
+              [t('included'), fmt.number(data.answers_counted)],
+              [
+                t('excluded'),
+                fmt.number(
+                  Math.max(0, data.answers_received - data.answers_counted),
+                ),
+              ],
+            ]}
+          />
+        </div>
+      )}
       {data && <SurveyCsvLinks survey={survey} tally={requested} />}
       {!sealed && (data || count !== 'credential') && (
         <RadioGroup
