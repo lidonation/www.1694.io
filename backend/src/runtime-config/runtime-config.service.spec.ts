@@ -285,7 +285,12 @@ describe.skipIf(!url)('runtime config sync (PostgreSQL)', () => {
     }).initialize();
     respond = () => ({
       status: 200,
-      body: { current: revision(5, { 'treasury-drep-turnout': false }) },
+      body: {
+        current: revision(5, {
+          'treasury-drep-turnout': false,
+          'claim-mail': false,
+        }),
+      },
     });
     const service = replica({}, own);
     await service.refresh();
@@ -299,6 +304,17 @@ describe.skipIf(!url)('runtime config sync (PostgreSQL)', () => {
       lastError: 'unreachable',
     });
     expect(service.isEnabled('treasury-drep-turnout')).toBe(false);
+
+    respond = () => ({
+      status: 200,
+      body: { current: revision(5, { 'claim-mail': true }) },
+    });
+    await service.refresh();
+    expect(service.health()).toMatchObject({
+      revision: 5,
+      lastError: 'conflict',
+    });
+    expect(service.isEnabled('claim-mail')).toBe(false);
 
     respond = () => ({
       status: 200,

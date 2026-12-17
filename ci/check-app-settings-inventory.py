@@ -42,6 +42,8 @@ def keys_in(path, text):
         for pattern in patterns
         for match in re.finditer(pattern, text, re.MULTILINE)
     }
+    if path.endswith('/runtime-settings.contract.ts'):
+        keys.update(re.findall(rf"\bbaseline:\s*exactlyTrue\('({KEY})'\)", text))
     if patterns is JS:
         for fields in re.findall(r'\b(?:const|let|var)\s*\{([^{}]+)\}\s*=\s*process\.env\b', text):
             keys.update(re.findall(rf'(?:^|,)\s*({KEY})\s*(?=[:,=]|$)', fields))

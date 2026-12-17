@@ -40,7 +40,8 @@ const config = new ConfigService({
   NOTIFICATION_TELEGRAM_BOT_TOKEN: 'unit-test-not-a-real-token',
   NOTIFICATION_TELEGRAM_WEBHOOK_SECRET: 'test-secret',
 });
-const service = new AdderNotifications(db, config);
+const runtimeConfig = { isEnabled: vi.fn(() => true) };
+const service = new AdderNotifications(db, config, runtimeConfig);
 const subscriptions = new NotificationSubscriptions(db);
 const owner = { role: 'delegator', credential: 'stake1' } as const;
 const other = { role: 'drep', credential: 'stake1' } as const;
@@ -136,6 +137,7 @@ beforeAll(async () => {
   }
 });
 beforeEach(async () => {
+  runtimeConfig.isEnabled.mockReset().mockReturnValue(true);
   vi.unstubAllGlobals();
   if (db.isInitialized)
     await db.query(
@@ -303,6 +305,53 @@ describe.skipIf(!url)(
       expect((await service.telegramStatus(other)).connected).toBe(false);
     });
 
+    it('rejects paused ingress and delivers an existing job only once after resume', async () => {
+      await subscriptions.add(owner, drep);
+      await service.verifyTelegram(
+        update(tokenFrom(await service.beginTelegramLink(owner))),
+      );
+      await service.ingest('before-pause', event());
+      const send = vi
+        .fn()
+        .mockResolvedValue(new Response(JSON.stringify({ ok: true })));
+      vi.stubGlobal('fetch', send);
+
+      runtimeConfig.isEnabled.mockReturnValue(false);
+      await expect(service.ingest('during-pause', event())).rejects.toThrow(
+        'disabled',
+      );
+      await service.deliverTelegram();
+      expect(send).not.toHaveBeenCalled();
+      expect(await rows('notification_adder_delivery')).toHaveLength(1);
+      expect((await rows('notification_telegram_job'))[0]).toMatchObject({
+        attempts: 0,
+        sent_at: null,
+      });
+
+      // Enabled at tick entry and while claiming, but paused before fetch.
+      runtimeConfig.isEnabled
+        .mockReturnValueOnce(true)
+        .mockReturnValueOnce(true)
+        .mockReturnValueOnce(true);
+      await service.deliverTelegram();
+      expect(send).not.toHaveBeenCalled();
+      expect((await rows('notification_telegram_job'))[0]).toMatchObject({
+        attempts: 0,
+        sent_at: null,
+        claimed_until: null,
+      });
+
+      runtimeConfig.isEnabled.mockReturnValue(true);
+      await service.ingest('before-pause', event());
+      await service.deliverTelegram();
+      await service.deliverTelegram();
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(await rows('notification_telegram_job')).toHaveLength(1);
+      expect(
+        (await rows('notification_telegram_job'))[0].sent_at,
+      ).not.toBeNull();
+    });
+
     it('queues only verified subscribers, retries failure, then records successful delivery', async () => {
       await subscriptions.add(owner, drep);
       await service.ingest('unverified', event());
@@ -422,7 +471,11 @@ describe.skipIf(!url)(
       try {
         // Neither a repeated tick nor a second process may claim the in-flight job.
         await service.deliverTelegram();
-        await new AdderNotifications(db, config).deliverTelegram();
+        await new AdderNotifications(
+          db,
+          config,
+          runtimeConfig,
+        ).deliverTelegram();
         expect(send.fetch).toHaveBeenCalledTimes(1);
         const open: { count: number }[] = await db.query(
           `SELECT count(*)::int AS count FROM pg_stat_activity
@@ -597,7 +650,11 @@ describe.skipIf(!url)(
       vi.stubGlobal('fetch', fetch);
       try {
         await service.deliverTelegram();
-        await new AdderNotifications(db, config).deliverTelegram();
+        await new AdderNotifications(
+          db,
+          config,
+          runtimeConfig,
+        ).deliverTelegram();
         expect(fetch).not.toHaveBeenCalled();
       } finally {
         await runner.rollbackTransaction();

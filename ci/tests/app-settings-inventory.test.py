@@ -49,6 +49,11 @@ class InventoryTest(unittest.TestCase):
                     'decision': 'Deployment credential only.'}
         self.assertEqual(inventory.validate({'controls': [], 'excluded': [excluded]}, found, ROOT), [])
 
+    def test_runtime_contract_is_a_deployment_reader(self):
+        content = "baseline: exactlyTrue('ONLY_IN_CONTRACT')"
+        self.assertEqual(inventory.keys_in('backend/src/runtime-config/runtime-settings.contract.ts', content),
+                         {'ONLY_IN_CONTRACT'})
+
     def test_registered_env_key_without_a_reader_is_stale(self):
         excluded = {'id': 'tooling', 'keys': ['GONE_SWITCH', 'chart.mode'], 'owner': 'Ops', 'decision': 'Example.'}
         errors = inventory.validate({'controls': [], 'excluded': [excluded]}, {}, ROOT)
@@ -66,10 +71,10 @@ class InventoryTest(unittest.TestCase):
         errors = inventory.validate(manifest, inventory.discover(ROOT), ROOT)
         self.assertIn('treasury-drep-turnout: live candidate requires migration coverage', errors)
         turnout['migration'] = {'approvedBy': 'Analytics', 'approvalReference': 'review/1', 'reason': 'Example'}
-        turnout['consumers'] = [p for p in turnout['consumers'] if not p.startswith('frontend/')]
+        turnout['consumers'] = [p for p in turnout['consumers'] if not p.endswith('/runtime-settings.contract.ts')]
         errors = inventory.validate(manifest, inventory.discover(ROOT), ROOT)
         self.assertEqual(len(errors), 1)
-        self.assertIn('treasury-drep-turnout: unrecorded consumer frontend/', errors[0])
+        self.assertIn('treasury-drep-turnout: unrecorded consumer backend/src/runtime-config/runtime-settings.contract.ts', errors[0])
 
 
 if __name__ == '__main__':

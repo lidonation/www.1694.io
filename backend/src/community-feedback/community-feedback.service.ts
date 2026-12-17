@@ -1,4 +1,6 @@
+import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import {
+  Inject,
   ConflictException,
   HttpException,
   Injectable,
@@ -44,6 +46,8 @@ export class CommunityFeedbackService {
     @InjectDataSource() private readonly db: DataSource,
     private readonly config: ConfigService,
     private readonly contacts: FeedbackContactService,
+    @Inject(RuntimeConfigService)
+    private readonly runtimeConfig: Pick<RuntimeConfigService, 'isEnabled'>,
   ) {}
 
   private gitlab() {
@@ -166,7 +170,8 @@ export class CommunityFeedbackService {
 
   async submit(input: FeedbackInput, req: Request): Promise<FeedbackReceipt> {
     const gitlab = this.gitlab();
-    if (!gitlab) throw unavailable();
+    if (!gitlab || !this.runtimeConfig.isEnabled('feedback-intake'))
+      throw unavailable();
     const id = input.receiptId;
     try {
       await this.limitClient(req, 'submit');
@@ -180,6 +185,8 @@ export class CommunityFeedbackService {
         ]),
       );
       const reserved = await this.db.transaction(async (m) => {
+        if (!this.runtimeConfig.isEnabled('feedback-intake'))
+          throw unavailable();
         const rows: unknown[] = await m.query(
           `
           INSERT INTO community_feedback_receipt AS receipt (project, id, kind, fingerprint, state)
@@ -204,9 +211,12 @@ export class CommunityFeedbackService {
       });
       if (!reserved) return await this.reconcile(gitlab, id);
       const { kind, title, details } = input;
-      const created = await gitlab
-        .create({ receiptId: id, kind, title, details })
-        .catch((): null => null);
+      const paused = !this.runtimeConfig.isEnabled('feedback-intake');
+      const created = paused
+        ? 'rejected'
+        : await gitlab
+            .create({ receiptId: id, kind, title, details })
+            .catch((): null => null);
       if (created === 'rejected') {
         await this.db.query(
           `WITH rejected AS (
@@ -218,6 +228,7 @@ export class CommunityFeedbackService {
           WHERE c.project = r.project AND c.id = r.id`,
           [gitlab.project, id],
         );
+        if (paused) throw unavailable();
       } else if (created) {
         await this.confirm(gitlab, id, created.iid);
       }

@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cron } from '@nestjs/schedule';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -32,12 +33,14 @@ export class EntityMessageDelivery {
   constructor(
     @InjectDataSource() private readonly db: DataSource,
     private readonly config: ConfigService,
+    @Inject(RuntimeConfigService)
+    private readonly runtimeConfig: Pick<RuntimeConfigService, 'isEnabled'>,
   ) {}
 
   @Cron('*/30 * * * * *', { waitForCompletion: true })
   async drain() {
     if (
-      this.config.get('ENTITY_MAIL_ENABLED') !== 'true' ||
+      !this.runtimeConfig.isEnabled('entity-mail') ||
       this.config.get('ENTITY_MAIL_LAYOUT_APPROVED') !== 'v1'
     )
       return;
@@ -62,7 +65,11 @@ export class EntityMessageDelivery {
     );
     if (!eligible.length) return;
     try {
-      for (let count = 0; count < 10; count++) {
+      for (
+        let count = 0;
+        count < 10 && this.runtimeConfig.isEnabled('entity-mail');
+        count++
+      ) {
         const found = await this.db.transaction(async (m) => {
           const [row] = await m.query<Pending[]>(
             `SELECT id, template_key AS key, template_values AS values, locale, recipient_email AS email, attempts
@@ -73,7 +80,8 @@ export class EntityMessageDelivery {
              ORDER BY next_attempt_at, id LIMIT 1 FOR UPDATE SKIP LOCKED`,
             [eligible],
           );
-          if (!row) return false;
+          if (!row || !this.runtimeConfig.isEnabled('entity-mail'))
+            return false;
           let failure: 'smtp_failed' | 'invalid_message' | null = null;
           let copy: ReturnType<typeof renderMessage> | undefined;
           try {

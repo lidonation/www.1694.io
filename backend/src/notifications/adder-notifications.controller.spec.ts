@@ -16,6 +16,7 @@ import {
 import { GovernanceSessionService } from '../auth/governance-session.service';
 import { configureSessionSecurity } from '../auth/session-cookie';
 import { configureInteractionBodies } from '../interactions/interaction-bodies';
+import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import { AdderNotifications } from './adder-notifications';
 import {
   AdderNotificationsController,
@@ -59,6 +60,7 @@ beforeAll(async () => {
       { provide: AdderNotifications, useValue: notifications },
       { provide: GovernanceSessionService, useValue: sessions },
       { provide: NotificationSubscriptions, useValue: subscriptions },
+      { provide: RuntimeConfigService, useValue: { isEnabled: () => false } },
     ],
   }).compile();
   app = module.createNestApplication({ bodyParser: false });
