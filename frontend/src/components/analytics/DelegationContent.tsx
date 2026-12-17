@@ -39,6 +39,17 @@ const sourceKey = {
   delegators: 'delegators',
   history: 'sizes',
 } as const;
+// Backend reasons for an unavailable series that a retry cannot fix: the gateway
+// cannot reproduce the series, the network disables it, or the period holds only
+// the open epoch (docs/specs/625-gateway-analytics.md). These show the empty
+// state; any other reason is a failure and keeps the retry.
+const noDataReasons = new Set<string | null | undefined>([
+  'gateway_stake_split_not_equivalent',
+  'gateway_delegation_movements_not_reproducible',
+  'gateway_size_bands_not_available',
+  'delegation_count_disabled',
+  'latest_epoch_not_settled',
+]);
 const ada = (value: string | null | undefined) =>
   value === null || value === undefined ? null : lovelaceToAda(value);
 const ratio = (value: bigint, total: bigint) =>
@@ -157,6 +168,8 @@ export function useDelegationContent(
         delegators: 'countUnit',
         history: 'countUnit',
       }[key] as 'adaUnit' | 'changesUnit' | 'sizeUnit' | 'countUnit';
+      const unavailable = s?.status === 'unavailable';
+      const noData = unavailable && noDataReasons.has(s.reason);
       return {
         id: `delegation-${key}`,
         title: t(key),
@@ -257,15 +270,17 @@ export function useDelegationContent(
             updatedEpoch: s?.latestEpoch ?? null,
             dataThroughEpoch: s?.latestEpoch ?? undefined,
             onRetry,
-            status: s?.status === 'unavailable' ? 'error' : 'ready',
-            stale: isMetricsStale(
-              {
-                epoch: s?.latestEpoch,
-                chainEpoch: response?.chainEpoch,
-                updatedAt: s?.updatedAt,
-              },
-              now,
-            ),
+            status: unavailable && !noData ? 'error' : 'ready',
+            stale:
+              typeof s?.latestEpoch === 'number' &&
+              isMetricsStale(
+                {
+                  epoch: s?.latestEpoch,
+                  chainEpoch: response?.chainEpoch,
+                  updatedAt: s?.updatedAt,
+                },
+                now,
+              ),
             sentence: ({ rows, format: fmt }) => {
               switch (key) {
                 case 'staked': {
@@ -520,7 +535,7 @@ export function useDelegationContent(
                   {t('partial')}
                 </p>
               ) : null}
-              {s && s.onRecordFromEpoch === null ? (
+              {s && !unavailable && s.onRecordFromEpoch === null ? (
                 <p className="type-caption text-text-secondary mt-2">
                   {t('unknownCoverage')}
                 </p>

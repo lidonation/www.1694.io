@@ -78,6 +78,62 @@ test('staked source down leaves other cards and key figures intact', () => {
   expect(container.querySelectorAll('[data-chart-svg]')).toHaveLength(4);
   expect(container.querySelectorAll('[data-size-band]')).toHaveLength(5);
 });
+test.each(['chart', 'table'])(
+  'disabled and unsupported series do not ask for a retry in %s view',
+  (view) => {
+    window.history.replaceState(
+      null,
+      '',
+      `/en/analytics/delegation?from=599&to=671&view=${view}`,
+    );
+    const r = response();
+    const unavailable = [
+      [r.stakedAda, 'gateway_stake_split_not_equivalent'],
+      [r.changes, 'gateway_delegation_movements_not_reproducible'],
+      [r.delegators, 'delegation_count_disabled'],
+      [r.sizes, 'gateway_size_bands_not_available'],
+    ] as const;
+    for (const [series, reason] of unavailable) {
+      series.status = 'unavailable';
+      series.points = [];
+      series.reason = reason;
+      series.onRecordFromEpoch = null;
+      series.latestEpoch = null;
+      series.updatedAt = null;
+    }
+    r.latestSize = null;
+    const { container } = page(r);
+    const charts = within(
+      container.querySelector('#analytics-charts')!.parentElement!,
+    );
+    expect(charts.getAllByText('No data for these epochs')).toHaveLength(5);
+    expect(
+      charts.queryByRole('button', { name: 'Try again' }),
+    ).not.toBeInTheDocument();
+    expect(charts.queryByText(/Figures end at epoch/)).not.toBeInTheDocument();
+    expect(
+      charts.queryByText('The first recorded epoch is not known.'),
+    ).not.toBeInTheDocument();
+  },
+);
+test.each([
+  ['latest_epoch_not_settled', 'No data for these epochs'],
+  ['gateway_delegation_stake_gap', 'This chart could not be loaded'],
+])('unavailable staked ADA with %s shows %s', (reason, text) => {
+  const r = response();
+  Object.assign(r.stakedAda, {
+    status: 'unavailable',
+    points: [],
+    reason,
+    latestEpoch: null,
+    updatedAt: null,
+  });
+  const card = within(
+    page(r).container.querySelector('#delegation-staked') as HTMLElement,
+  );
+  expect(card.getByText(text)).toBeInTheDocument();
+  expect(card.queryByText(/Figures end at epoch/)).not.toBeInTheDocument();
+});
 test('table view has two captioned change tables and response band order with short labels', () => {
   window.history.replaceState(
     null,
