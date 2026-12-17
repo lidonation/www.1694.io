@@ -11,6 +11,7 @@ import {
   type AnswerRule,
   type QuestionDraft,
 } from './surveyAnswerDraft';
+import { useRankDrag } from './useRankDrag';
 import { SurveySlider } from './SurveySlider';
 
 const pageSize = BigInt(24);
@@ -111,45 +112,16 @@ function Ranking({
     const atEdge = target === 0 || target === items.length - 1;
     update(items, option, atEdge ? 'remove' : action);
   }
-  const [target, setTarget] = useState<number | null>(null);
-  const drag = useRef<number | null>(null);
+  const { handleProps, preview, rowStyle, placeholder, extraSpace } =
+    useRankDrag(choices, labels, (items, option) =>
+      update(items, option, 'remove'),
+    );
   function handle(option: number) {
     return (
       <span
         aria-hidden="true"
         className="text-text-secondary grid size-11 shrink-0 cursor-grab touch-none place-items-center text-xl select-none"
-        onPointerDown={(e) => {
-          if (e.button !== 0) return;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          drag.current = option;
-        }}
-        onPointerMove={(e) => {
-          if (drag.current !== option) return;
-          const rows = list.current?.querySelectorAll('[data-ranked]');
-          if (!rows) return;
-          setTarget(
-            Array.from(rows).filter((row) => {
-              const box = row.getBoundingClientRect();
-              return e.clientY > box.top + box.height / 2;
-            }).length,
-          );
-        }}
-        onLostPointerCapture={() => {
-          drag.current = null;
-          setTarget(null);
-        }}
-        onPointerUp={() => {
-          if (drag.current !== option || target === null) return;
-          const items = choices.filter((x) => x !== option);
-          const old = choices.indexOf(option);
-          items.splice(
-            old >= 0 && old < target ? target - 1 : target,
-            0,
-            option,
-          );
-          setTarget(null);
-          update(items, option, 'remove');
-        }}
+        {...handleProps(option)}
       >
         ⠿
       </span>
@@ -160,16 +132,22 @@ function Ranking({
     ranked.has(index) ? [] : [index],
   );
   return (
-    <div ref={list} className="grid gap-3">
+    <div data-ranking-root ref={list} className="grid gap-3">
       <h4 className="type-label">{t('yourRanking')}</h4>
+      {preview}
       <ol
-        className={`grid gap-2 ${target === choices.length ? 'border-action-primary border-b-2' : ''}`}
+        className="relative grid gap-2 motion-safe:transition-[padding-bottom] motion-safe:duration-200"
+        style={{ paddingBottom: extraSpace }}
+        data-ranking
       >
+        {placeholder}
         {choices.map((option, position) => (
           <li
             data-ranked
+            data-rank-item={option}
             key={option}
-            className={`bg-surface-sunken flex flex-wrap items-center rounded-lg border p-1 ${target === position ? 'border-action-primary border-t-2' : 'border-border-subtle'}`}
+            style={rowStyle(option)}
+            className={`bg-surface-sunken border-border-subtle flex flex-wrap items-center rounded-lg border p-1 ${preview ? 'motion-safe:transition-transform motion-safe:duration-200' : ''}`}
           >
             {handle(option)}
             <span className="text-action-primary me-3 font-semibold">
@@ -228,6 +206,8 @@ function Ranking({
               return (
                 <li
                   key={option}
+                  data-rank-item={option}
+                  style={rowStyle(option)}
                   className="border-border-subtle hover:border-action-primary mb-2 flex items-center rounded-lg border"
                 >
                   {handle(option)}

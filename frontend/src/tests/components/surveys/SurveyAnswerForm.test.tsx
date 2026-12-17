@@ -130,6 +130,42 @@ test('guided ranking advances only at its limit and preserves preference order t
   });
 });
 
+test('drag preview tracks the pointer, cancels and drops into the displayed slot', () => {
+  const { onReview, review } = show([
+    question(3, { minRanked: 1, maxRanked: 3 }, true),
+  ]);
+  fireEvent.click(screen.getByRole('button', { name: 'Add Alpha' }));
+  const handle = screen
+    .getByRole('button', { name: 'Add Beta' })
+    .closest('li')!
+    .querySelector('span')!;
+  handle.setPointerCapture = vi.fn();
+  const drag = () => {
+    fireEvent.pointerDown(handle, {
+      button: 0,
+      pointerId: 1,
+      clientX: 10,
+      clientY: 100,
+    });
+    fireEvent.pointerMove(handle, { pointerId: 1, clientX: 50, clientY: 0 });
+  };
+  drag();
+  expect(document.querySelector('[data-rank-preview]')).toHaveTextContent(
+    'Beta',
+  );
+  expect(document.querySelector('[data-rank-slot]')).toHaveTextContent('#1');
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(document.querySelector('[data-rank-preview]')).toBeNull();
+  drag();
+  fireEvent.pointerUp(handle, { pointerId: 1 });
+  review();
+  expect(onReview).toHaveBeenCalledWith({
+    identity,
+    answers: [[3, 0, [1, 0]]],
+    skipped: [],
+  });
+});
+
 test('ranking retains focus on moved items, and checks both bounds', async () => {
   const { review, onReview } = show([
     question(3, { minRanked: 2, maxRanked: 2 }, true),
