@@ -823,6 +823,14 @@
     "savedReason": "Không thể làm mới nguồn. Tài liệu vẫn có thể đọc; thời gian tải gần nhất được hiển thị trong chi tiết nguồn.",
     "history": "Lịch sử cuộc thảo luận"
   },
+  "surveySpotlight": {
+    "title": "Khảo sát đang mở",
+    "take": "Tham gia khảo sát",
+    "previous": "Khảo sát trước",
+    "next": "Khảo sát tiếp theo",
+    "pause": "Tạm dừng",
+    "play": "Phát"
+  },
   "homeOpening": {
     "title": "Trình khám phá Quản trị & Ngân quỹ Cardano Voltaire",
     "sentence": "Xem các DRep là ai, họ đã nói gì và đã bỏ phiếu thế nào, trước khi bạn ủy quyền.",

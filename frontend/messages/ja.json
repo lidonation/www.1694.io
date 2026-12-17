@@ -823,6 +823,14 @@
     "savedReason": "ソースを更新できませんでした。文書は引き続き閲覧できます。最終取得日時はソースの詳細に表示されます。",
     "history": "議論の履歴"
   },
+  "surveySpotlight": {
+    "title": "受付中のアンケート",
+    "take": "アンケートに回答する",
+    "previous": "前のアンケート",
+    "next": "次のアンケート",
+    "pause": "一時停止",
+    "play": "再生"
+  },
   "homeOpening": {
     "title": "Cardano Voltaire ガバナンス&トレジャリー エクスプローラー",
     "sentence": "委任する前に、DRepが誰で、何を語り、どう投票したかを確認できます。",

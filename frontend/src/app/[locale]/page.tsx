@@ -11,6 +11,7 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { LegacyCipRedirect } from '@/components/1694.io/LegacyCipRedirect';
 import { HomeOpening } from '@/components/home/HomeOpening';
+import { SurveySpotlight } from '@/components/home/SurveySpotlight';
 import { HomePanels } from '@/components/home/HomePanels';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
 import { websiteData } from '@/lib/webpageStructuredData';
@@ -49,6 +50,7 @@ export default async function Page({
       <LegacyCipRedirect />
       <HydrationBoundary state={dehydrate(client)}>
         <HomeOpening initialUnavailable={!metrics} />
+        <SurveySpotlight />
         <HomePanels initialUnavailable={!page} />
       </HydrationBoundary>
     </div>
