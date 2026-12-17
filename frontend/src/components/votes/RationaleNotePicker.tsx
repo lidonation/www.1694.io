@@ -38,6 +38,8 @@ export function RationaleNotePicker({
   const [retry, setRetry] = useState(0);
   const body = useRef<HTMLDivElement>(null);
   const request = useRef<AbortController | null>(null);
+  // The first note of a newly loaded page, focused once React has rendered it.
+  const focusNext = useRef<RationaleNoteCard['id'] | null>(null);
   const hint = useId();
   const load = async (after?: string) => {
     request.current?.abort();
@@ -52,22 +54,25 @@ export function RationaleNotePicker({
       const additions = page.notes.filter(
         (note) => !previous.some((old) => old.id === note.id),
       );
+      if (after && additions[0]) focusNext.current = additions[0].id;
       setNotes([...previous, ...additions]);
       setCursor(page.nextCursor);
-      if (after && additions[0])
-        requestAnimationFrame(() => {
-          body.current
-            ?.querySelector<HTMLElement>(
-              `[data-choice-id="${additions[0].id}"] [role="radio"]`,
-            )
-            ?.focus();
-        });
     } catch {
       if (!controller.signal.aborted) setFailed(true);
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
   };
+  useEffect(() => {
+    // After commit, not in a frame callback: a frame can fire before React has
+    // rendered the new page on a busy device, leaving focus on the title.
+    const id = focusNext.current;
+    if (id === null) return;
+    focusNext.current = null;
+    body.current
+      ?.querySelector<HTMLElement>(`[data-choice-id="${id}"] [role="radio"]`)
+      ?.focus();
+  }, [notes]);
   useEffect(() => {
     let active = true;
     void Promise.resolve().then(() => {
