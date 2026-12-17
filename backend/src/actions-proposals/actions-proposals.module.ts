@@ -10,6 +10,8 @@ import { BUDGET_POLL_REGISTRY } from './budget-registry.contract';
 import { LocalBudgetPollRegistry } from './budget-poll-registry';
 import { BudgetInteractionService } from './budget-interaction.service';
 import { BudgetSnapshotsModule } from './budget-snapshots.module';
+import { EkklesiaResultsReader } from './ekklesia-results.reader';
+import { DrepBudgetBallotsController } from './drep-budget-ballots.controller';
 import { Module } from '@nestjs/common';
 import { ActionsProposalsService } from './actions-proposals.service';
 import { ActionsProposalsController } from './actions-proposals.controller';
@@ -22,13 +24,14 @@ import { ActionsProposalsController } from './actions-proposals.controller';
     ProposalsModule,
     BudgetSnapshotsModule,
   ],
-  controllers: [ActionsProposalsController],
+  controllers: [ActionsProposalsController, DrepBudgetBallotsController],
   providers: [
     ActionsProposalsService,
     GovtoolBudgetArchiveService,
     ProposalRecordService,
     CycleProposalsService,
     SyncedProposalsReader,
+    EkklesiaResultsReader,
     BudgetInteractionService,
     LocalBudgetPollRegistry,
     { provide: BUDGET_POLL_REGISTRY, useExisting: LocalBudgetPollRegistry },

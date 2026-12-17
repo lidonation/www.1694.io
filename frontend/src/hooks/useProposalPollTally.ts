@@ -1,9 +1,10 @@
 'use client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import axiosInstance from '@/services/axiosInstance';
 import { isAxiosError } from 'axios';
 import { z } from 'zod';
 import { QUERY_KEYS } from '@/constants/queryKeys';
+import { ekklesiaTallySchema, type EkklesiaTally } from '@/lib/ekklesiaResults';
 const amount = z
   .string()
   .regex(/^\d+(\.\d+)?$/)
@@ -51,11 +52,27 @@ export const proposalPollTallySchema = z.object({
 export type ProposalPollTally = z.infer<typeof proposalPollTallySchema>;
 export const isNoPollError = (error: unknown) =>
   isAxiosError(error) && error.response?.status === 404;
-export const useProposalPollTally = (proposalId: string | undefined) =>
-  useQuery({
-    queryKey: [QUERY_KEYS.proposalPollTally, proposalId],
+export function useProposalPollTally(
+  proposalId: string | undefined,
+): UseQueryResult<ProposalPollTally>;
+export function useProposalPollTally(
+  proposalId: string | undefined,
+  source: 'ekklesia',
+): UseQueryResult<EkklesiaTally>;
+export function useProposalPollTally(
+  proposalId: string | undefined,
+  source?: 'ekklesia',
+) {
+  return useQuery({
+    queryKey: [
+      QUERY_KEYS.proposalPollTally,
+      proposalId,
+      ...(source ? [source] : []),
+    ],
     queryFn: async ({ signal }) => {
-      const result = proposalPollTallySchema.parse(
+      const result = (
+        source === 'ekklesia' ? ekklesiaTallySchema : proposalPollTallySchema
+      ).parse(
         (
           await axiosInstance.get(
             `/actions-proposals/${encodeURIComponent(proposalId)}/poll/tally`,
@@ -74,3 +91,4 @@ export const useProposalPollTally = (proposalId: string | undefined) =>
     // A 404 means the proposal has no poll; retrying only delays that answer.
     retry: (failures, error) => failures < 1 && !isNoPollError(error),
   });
+}

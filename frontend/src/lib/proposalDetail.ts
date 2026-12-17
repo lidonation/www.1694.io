@@ -1,6 +1,10 @@
 import { entityAttributionSchema } from './entityAttribution';
 import { z } from 'zod';
-import { syncedProposalPoll, syncedProposalText } from './syncedProposal';
+import {
+  syncedProposalId,
+  syncedProposalPoll,
+  syncedProposalText,
+} from './syncedProposal';
 import { isNumericProposalId } from './cycleProposalList';
 import {
   decisionMechanismSchema,
@@ -112,6 +116,7 @@ const recordSchema = z.object({
     z.object({ name: z.string(), url: z.string(), readAt: z.string() }),
   ),
   upstreamText: syncedProposalText.optional(),
+  ekklesiaId: z.string().regex(syncedProposalId).nullish(),
   upstreamPoll: syncedProposalPoll.nullable().optional(),
   offchainText: z
     .object({
