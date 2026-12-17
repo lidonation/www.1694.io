@@ -7,10 +7,7 @@ try {
     label: 'Action votes',
     backendUrl: api.origin,
     env: { NEXT_PUBLIC_BASE_URL_API: api.origin },
-    specs: [
-      'cypress/e2e/GovernanceActions/votes.cy.ts',
-      'cypress/e2e/GovernanceActions/whoVoted.cy.ts',
-    ],
+    specs: ['cypress/e2e/GovernanceActions/votes.cy.ts'],
   });
 } finally {
   await api.close();

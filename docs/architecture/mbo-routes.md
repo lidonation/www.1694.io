@@ -56,8 +56,8 @@ no header destination is added.
 From `frontend`, run format, lint, typecheck, and the complete Vitest suite.
 On constrained computers the suite can be split into `--shard=1/2` and
 `--shard=2/2`, with three workers each (six total). `pnpm build` then
-`pnpm test:mbo-routes` exercises the production standalone server against a
-local catalogue fixture. No live chain, account or remote deployment is needed.
+`pnpm test:mbo-directory` exercises the production standalone server against a
+local catalogue fixture (the separate route-foundation browser spec was retired). No live chain, account or remote deployment is needed.
 The fixture includes real catalogue identity/cycle shapes; it is not evidence
 of funding amounts. Component tests include axe and a ui-sdk agent-driven search.
 

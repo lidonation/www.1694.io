@@ -105,6 +105,8 @@ for (const width of [375, 1024, 1280]) {
       cy.contains('h1', 'Voting Center').should('be.visible');
       cy.get('[role=radio]').should('not.exist');
       cy.contains('button', 'Cast votes').click();
+      // Without a connected DRep wallet the Voting Center defaults to offline signing.
+      cy.contains('button', 'Sign with your browser wallet').click();
       cy.get('[role=radio][aria-checked=false]:visible').first().click();
       cy.get('.ballot-choice:visible').should('contain.text', 'In your ballot');
       if (width === 1280) {

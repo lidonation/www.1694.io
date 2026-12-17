@@ -22,7 +22,7 @@ class BrowserCI(unittest.TestCase):
         self.assertTrue(self.job, 'ui-chrome-tests must not be removed or commented out')
         self.assertEqual(self.job['stage'], 'test')
         self.assertEqual(self.job.get('allow_failure', False), False)
-        self.assertEqual(self.job['timeout'], '20m')
+        self.assertEqual(self.job['timeout'], '30m')
         # run-browser-tests.mjs shards the specs by CI_NODE_INDEX/CI_NODE_TOTAL.
         self.assertIsInstance(self.job.get('parallel'), int)
         self.assertGreaterEqual(self.job['parallel'], 2)

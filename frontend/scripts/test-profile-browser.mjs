@@ -308,7 +308,8 @@ try {
     assert.ok(!result.robots.includes('noindex'), path);
     // The route's streaming fallback has its own h1 until the frame replaces it.
     const headings = [...result.doc.querySelectorAll('h1')].filter(
-      (h1) => !h1.closest('[data-system-page="loading"]'),
+      (h1) =>
+        !h1.closest('[data-system-page="loading"], [data-route-skeleton]'),
     );
     assert.deepEqual(
       headings.map((h1) => h1.textContent),

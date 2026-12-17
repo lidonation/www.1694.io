@@ -56,9 +56,3 @@ accent-text, matching the current Penpot marks.
 - Human comparison with the rendered Penpot boards (structural inspection and
   implementation renders are not a pixel-parity audit).
 - A production data-source smoke check of `/misc/metrics`.
-
-Known upstream issue, not caused by this feature: `frontend/cypress/e2e/cip-reader.cy.ts`
-visits `/en/dev/cip-reader`, while `frontend/next.config.js` leaves `*.dev.tsx`
-routes out of production builds, so those specs fail under the production browser
-runner. Track and fix it separately; do not expose development routes in
-production to pass it.

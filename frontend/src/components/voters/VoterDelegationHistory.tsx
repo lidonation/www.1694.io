@@ -110,6 +110,8 @@ export default function VoterDelegationHistory({
       <>
         <Table
           caption={t('history')}
+          // The enclosing history section is already this landmark.
+          scrollRegion={false}
           columns={columns}
           rows={rows}
           getRowKey={(row) =>

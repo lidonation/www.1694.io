@@ -80,7 +80,7 @@ describe('Public survey detail', () => {
 const localized = [
   {
     locale: 'ja',
-    list: 'アンケート',
+    list: 'CIP 0179 アンケートと投票',
     detail: '質問',
     answer: 'このアンケートに回答',
     review: '確認する',
@@ -89,7 +89,7 @@ const localized = [
   },
   {
     locale: 'sw',
-    list: 'Tafiti',
+    list: 'CIP 0179: Tafiti na Kura',
     detail: 'Maswali',
     answer: 'Jibu utafiti huu',
     review: 'Kagua',

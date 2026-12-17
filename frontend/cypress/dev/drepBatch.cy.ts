@@ -20,6 +20,16 @@ type Entry = {
   removedReason: null;
 };
 
+/** The guided batch dialog asks one decision at a time before the transactions. */
+function walkBatch(from: 'ballot' | 'fee' = 'ballot') {
+  cy.get('[role=dialog]').within(() => {
+    if (from === 'ballot') cy.contains('button', /^Continue$/).click();
+    cy.contains('button', /^1694\.io pays the fee$/).click();
+    cy.contains('button', /^No donation$/).click();
+    cy.contains('button', /^Fixture$/).click();
+  });
+}
+
 describe('DRep batch voting', () => {
   it('keeps the first five confirmed when transaction two is declined and retries only the final three', () => {
     const first = hash(99);
@@ -134,9 +144,12 @@ describe('DRep batch voting', () => {
       },
     });
     cy.contains('button', 'Cast votes').click();
+    // Without a connected DRep wallet the Voting Center defaults to offline signing.
+    cy.contains('button', 'Sign with your browser wallet').click();
     cy.contains('button', 'Review and sign', { timeout: 15000 })
       .should('be.enabled')
       .click();
+    walkBatch();
     cy.screenshot('batch-voting-setup');
     cy.contains('button', 'Review transactions').click();
     cy.get('[data-batch-group="1"] li').should('have.length', 5);
@@ -168,7 +181,8 @@ describe('DRep batch voting', () => {
       ]),
     );
     cy.contains('button', /^Review unsent votes$/).click();
-    cy.contains('button', /^Review transactions$/).click();
+    walkBatch('fee');
+    cy.contains('button', 'Review transactions').click();
     cy.get('[data-batch-group="1"] li', { timeout: 15000 }).should(
       'have.length',
       3,
@@ -191,6 +205,8 @@ describe('DRep batch voting', () => {
     cy.get('aside').contains('Your ballot').should('not.exist');
     cy.screenshot('batch-voting-tracker');
     cy.reload();
+    cy.contains('button', 'Cast votes').click();
+    cy.contains('button', 'Sign with your browser wallet').click();
     cy.get('aside').contains('Block #110,020').should('be.visible');
     cy.get('@submit.all').should('have.length', 2);
   });
@@ -240,9 +256,13 @@ it('keeps a recovered confirmation after reload while the provider is unavailabl
     },
   });
   cy.contains('button', 'Cast votes').click();
+  // Without a connected DRep wallet the Voting Center defaults to offline signing.
+  cy.contains('button', 'Sign with your browser wallet').click();
   cy.get('aside').contains('Block #110,020').should('be.visible');
   cy.reload();
   cy.contains('button', 'Cast votes').click();
+  // Without a connected DRep wallet the Voting Center defaults to offline signing.
+  cy.contains('button', 'Sign with your browser wallet').click();
   cy.get('aside').contains('Block #110,020').should('be.visible');
   cy.then(() => expect(lookups).to.equal(1));
 });
