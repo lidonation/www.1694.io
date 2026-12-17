@@ -57,16 +57,41 @@ restored cache; `test_frontend_unit` retains its existing store cache and the
 four `ui-chrome-tests` shards are unchanged. The frozen lockfile and dependency
 security policy apply to all eight jobs. See the [local preflight](../../frontend/README.md#clean-dependency-preflight).
 
-Before enabling GitLab **Settings → Merge requests → Merge checks → Pipelines
-must succeed**, verify which pipeline GitLab makes authoritative for normal
-MRs and for the automated `main` → `dev` release back-merge. The current workflow
-suppresses that back-merge's MR pipeline; a project-wide requirement can block
-the release hook. Validate a compatible release path on a non-deploying test
-project first; keep the skipped-pipeline exception off when enabling the gate.
-Until then, require a passing MR pipeline and all eight frontend checks as a
-reviewer check. Do not treat this manual check as GitLab enforcement.
+GitLab gives MR pipelines precedence over branch pipelines for its
+[successful-pipeline merge check](https://docs.gitlab.com/user/project/merge_requests/auto_merge/#require-a-successful-pipeline-for-merge).
+The release `main` → `dev` MR now has the same required test jobs as a normal
+MR, with no build, release or deploy jobs. The release hook requests auto-merge
+only with the strict check enabled and a current detached MR pipeline; see the
+[release contract](semver-release.md#test-cases). The follow-up back-merge push
+still does not redeploy.
 
-On the test project, verify that an age-blocked dependency makes the clean job
-fail and GitLab refuses the merge; then verify an eligible lockfile and all
-required checks green make the MR eligible for merge. Check the release
-back-merge and normal cancellation behavior before rolling the setting out.
+### Maintainer rollout
+
+1. In a non-deploying test project on the same GitLab instance, use the same
+   CI config on `main` and `dev`, detached MR pipelines, and an equivalent
+   release bot. Do not copy deployment or mirror credentials. Enable
+   **Settings → Merge requests → Merge checks → Pipelines must succeed** and
+   leave **Skipped pipelines are considered successful** off.
+2. Open a normal MR with a frozen lockfile containing a dependency that is
+   still inside pnpm's release-age window. Confirm `test_frontend` fails at
+   the cold install and GitLab blocks merge on that MR pipeline. Then, on the
+   same SHA, repeat after the newest blocked dependency becomes eligible.
+   Verify the cold install and all eight frontend checks pass, the pipeline
+   succeeds, and GitLab makes the MR eligible for merge. Record the pipeline
+   IDs and the merge status; a cached run or a green branch pipeline is not
+   evidence.
+3. Exercise the release bot's `main` → `dev` MR. Confirm it gets a detached MR
+   pipeline, does not merge while the checks are pending, and auto-merges
+   after the checks pass. Confirm the MR pipeline has no deployment jobs,
+   the resulting back-merge commit does not start a push pipeline, and a
+   superseded normal MR pipeline retains its cancellation policy.
+4. After the test-project proof, land and promote the CI and release-hook
+   changes to `main` before turning on the live project setting. A detached MR
+   pipeline uses the source branch's CI config, including for `main` → `dev`.
+   Check for any open release back-merge left by the transition; review it
+   only after its current MR pipeline is green. Enable the same strict merge
+   checks in the live project and read the settings back. This setting gates
+   MR merges, not direct pushes allowed by protected branch policy.
+
+Until step 4, reviewers must manually require a current successful MR pipeline
+with all eight frontend checks present and green. That is not GitLab enforcement.

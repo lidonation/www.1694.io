@@ -62,6 +62,7 @@ def backmerge(version):
     if not os.environ.get('GITLAB_TOKEN'):
         fail('GITLAB_TOKEN is not set: add a Maintainer project access token with api and write_repository scopes')
 
+    project_id = int(os.environ['CI_PROJECT_ID'])
     try:
         mr = api('POST', '/merge_requests', {
             'source_branch': 'main',
@@ -74,21 +75,67 @@ def backmerge(version):
         if error.code != 409:
             fail(f'could not open the main -> dev merge request: HTTP {error.code}')
         query = urlencode({'state': 'opened', 'source_branch': 'main', 'target_branch': 'dev'})
-        mr = api('GET', f'/merge_requests?{query}')[0]
+        mr = next((item for item in api('GET', f'/merge_requests?{query}')
+                   if item['source_project_id'] == project_id), None)
+        if mr is None:
+            fail('could not find an open same-project main -> dev merge request')
 
-    # GitLab may need time to calculate mergeability after creating the MR.
+    path = f"/merge_requests/{mr['iid']}"
+    url = mr['web_url']
+    try:
+        project = api('GET', '')
+    except HTTPError as error:
+        print(f'release: could not read merge settings (HTTP {error.code}); left open: {url}', file=sys.stderr)
+        return
+    except OSError as error:
+        print(f'release: could not reach GitLab ({error}); left open: {url}', file=sys.stderr)
+        return
+    if (project.get('only_allow_merge_if_pipeline_succeeds') is not True
+            or project.get('allow_merge_on_skipped_pipeline') not in (False, None)):
+        print(f'release: strict pipeline merge gate is not enabled; left open: {url}', file=sys.stderr)
+        return
+
+    # GitLab creates the MR pipeline asynchronously. Only submit auto-merge for
+    # the observed MR head, never a successful branch pipeline or a stale SHA.
     delay = float(os.environ.get('RELEASE_BACKMERGE_RETRY_SECONDS', '10'))
+    sha = None
+    reason = 'no current merge request pipeline'
     for attempt in range(6):
         try:
-            api('PUT', f"/merge_requests/{mr['iid']}/merge", {
-                'merge_commit_message': f'chore(release): merge v{version} back into dev',
-            })
-            print(f"release: merged back-merge {mr['web_url']}")
-            return
-        except HTTPError:
-            if attempt < 5:
-                time.sleep(delay)
-    print(f"release: could not merge; merge {mr['web_url']} by hand", file=sys.stderr)
+            current = api('GET', path)
+            if (current['state'] != 'opened' or current['source_project_id'] != project_id
+                    or current['target_project_id'] != project_id):
+                reason = 'not an open same-project merge request'
+                break
+            sha = sha or current.get('sha')
+            if sha and current.get('sha') != sha:
+                reason = 'merge request head changed'
+                break
+            pipeline = current.get('head_pipeline') or {}
+            if sha and pipeline.get('sha') == sha and pipeline.get('source') == 'merge_request_event':
+                status = pipeline.get('status')
+                if status not in {'created', 'preparing', 'pending', 'running', 'waiting_for_resource', 'success'}:
+                    reason = f'merge request pipeline status is {status}'
+                    break
+                merged = api('PUT', f'{path}/merge', {
+                    'merge_commit_message': f'chore(release): merge v{version} back into dev',
+                    'auto_merge': True,
+                    'sha': sha,
+                })
+                # A pipeline that already passed merges immediately.
+                if merged.get('state') == 'merged':
+                    print(f'release: merged back-merge {url}')
+                else:
+                    print(f'release: requested auto-merge for {url}')
+                return
+        except HTTPError as error:
+            reason = f'GitLab returned HTTP {error.code}'
+        except OSError as error:
+            # Timeouts and dropped connections: the release is already tagged, so warn.
+            reason = f'could not reach GitLab ({error})'
+        if attempt < 5:
+            time.sleep(delay)
+    print(f'release: {reason}; no auto-merge requested: {url}', file=sys.stderr)
 
 
 def main():

@@ -7,9 +7,7 @@ workflow:
   auto_cancel:
     on_new_commit: none
   rules:
-    # Release back-merges carry already-tested main commits; do not rebuild them.
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == "main" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
-      when: never
+    # The release back-merge is checked in its MR pipeline; do not redeploy its push.
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "dev" && $CI_COMMIT_MESSAGE =~ /^chore\(release\): merge v[^ ]+ back into dev/'
       when: never
     # Protect canonical refs, including other merge requests originating from main.
