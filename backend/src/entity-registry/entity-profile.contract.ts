@@ -107,6 +107,8 @@ export type EntityProfile = {
     groups: Array<{ slug: string; name: string }>;
     dreps: Array<{ id: string; network: string }>;
   };
+  /** Catalyst Explorer group slug when one is linked; proposals are read live. */
+  catalystGroup: string | null;
   readAt: string;
   stale: boolean;
   /** Absent for group-entities. */

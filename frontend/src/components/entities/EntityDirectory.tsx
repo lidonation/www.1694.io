@@ -305,6 +305,7 @@ export function EntityDirectory({
                     }}
                     governanceActions={row.governanceActionsCount}
                     proposals={row.offChainProposalsCount}
+                    catalystGroup={row.catalystGroup}
                     figure={figureFor(row, (reason) => t(`reasons.${reason}`))}
                   />
                 ))}

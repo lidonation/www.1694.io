@@ -4,6 +4,7 @@ import { EntityFundsModule } from './entity-funds.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { EntityProfileController } from './entity-profile.controller';
+import { CatalystProposalsService } from './catalyst-proposals.service';
 import { EntityProfileService } from './entity-profile.service';
 
 @Module({
@@ -14,6 +15,6 @@ import { EntityProfileService } from './entity-profile.service';
     EntityFundsModule,
   ],
   controllers: [EntityProfileController],
-  providers: [EntityProfileService],
+  providers: [EntityProfileService, CatalystProposalsService],
 })
 export class EntityProfileModule {}

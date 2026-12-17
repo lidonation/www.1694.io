@@ -21,6 +21,7 @@ import { useAccountBoundSession } from '@/components/votingCenter/useVotingCente
 import { governanceActionRef } from '@/lib/governanceActionId';
 import { ActionVoteParticipation } from './ActionVoteParticipation';
 import { ActionTreasury, ActionOrigin } from './GovernanceActionFunding';
+import { CatalystProposalsPanel } from '@/components/catalyst/CatalystProposalsPanel';
 import { ActionIdentity, ActionAbstract } from './GovernanceActionIdentity';
 import { GovernanceActionSteps } from './GovernanceActionSteps';
 import { ActionPageFreshness } from './ActionPageFreshness';
@@ -189,6 +190,12 @@ export function GovernanceActionDetail({
             origin={record.origin}
             entity={record.identity.entity}
           />
+          {record.identity.entity && (
+            <CatalystProposalsPanel
+              slug={record.identity.entity.slug}
+              name={record.identity.entity.name}
+            />
+          )}
           <ActionAbstract record={record} />
         </div>
         <div

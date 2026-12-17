@@ -2,6 +2,7 @@ import { routeMessagesLayout } from '@/components/providers/RouteMessages';
 
 export default routeMessagesLayout([
   'budgetFigures',
+  'catalystProposals',
   'directory',
   'entityClaim',
   'entityDirectory',

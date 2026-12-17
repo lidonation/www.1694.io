@@ -6817,5 +6817,56 @@
       "mbo": "MBOs & Gruppen",
       "voter": "Wähler"
     }
+  },
+  "catalystProposals": {
+    "logo": "Catalyst Explorer",
+    "title": "Project-Catalyst-Anträge von {name}",
+    "railTitle": "Project-Catalyst-Anträge",
+    "fundedOf": "{funded}/{total} finanziert",
+    "filtersLabel": "Anträge anzeigen",
+    "filters": {
+      "all": "Alle {count}",
+      "completed": "Abgeschlossen {count}",
+      "open": "Laufend {count}",
+      "did-not-finish": "Nicht abgeschlossen {count}",
+      "not-funded": "Nicht finanziert {count}"
+    },
+    "completionLabel": "Umsetzung",
+    "completion": {
+      "completed": "Abgeschlossen",
+      "open": "Laufend",
+      "did-not-finish": "Nicht abgeschlossen",
+      "not-started": "Nicht begonnen"
+    },
+    "pausedSuffix": "{label} · pausiert",
+    "notStartedHint": "Nie finanziert, daher keine Umsetzung zu verfolgen",
+    "fundingStatus": {
+      "funded": "Finanziert",
+      "not_approved": "Nicht angenommen",
+      "over_budget": "Über Budget",
+      "pending": "Ausstehend",
+      "withdrawn": "Zurückgezogen",
+      "canceled": "Abgesagt",
+      "leftover": "Restmittel",
+      "other": "Unbekannt"
+    },
+    "awarded": "bewilligt",
+    "requested": "beantragt",
+    "paidOf": "ausgezahlt von {amount}",
+    "open": "Auf Catalyst Explorer öffnen",
+    "source": "Live von Catalyst Explorer · Gruppe",
+    "viewGroup": "Gruppe ansehen",
+    "showAll": "Alle {count} anzeigen",
+    "showFewer": "Weniger anzeigen",
+    "allProposals": "Alle {count} Anträge",
+    "summary": "<b>{total}</b> bei Catalyst · <b>{funded}</b> finanziert",
+    "completedCount": "<b>{count}</b> abgeschlossen",
+    "openCount": "<b>{count}</b> laufend",
+    "didNotFinishCount": "<b>{count}</b> nicht abgeschlossen",
+    "groupLink": "{name} auf Catalyst Explorer: {total} Anträge, {funded} finanziert",
+    "loading": "Project-Catalyst-Anträge werden geladen",
+    "failed": "Catalyst Explorer antwortet gerade nicht.",
+    "retry": "Erneut versuchen",
+    "emptyFilter": "Für diesen Filter gibt es nichts."
   }
 }

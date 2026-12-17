@@ -6818,5 +6818,56 @@
       "mbo": "MBOs & groups",
       "voter": "Voters"
     }
+  },
+  "catalystProposals": {
+    "logo": "Catalyst Explorer",
+    "title": "Project Catalyst proposals by {name}",
+    "railTitle": "Project Catalyst proposals",
+    "fundedOf": "{funded}/{total} funded",
+    "filtersLabel": "Show proposals",
+    "filters": {
+      "all": "All {count}",
+      "completed": "Completed {count}",
+      "open": "Open {count}",
+      "did-not-finish": "Did not finish {count}",
+      "not-funded": "Not funded {count}"
+    },
+    "completionLabel": "Completion",
+    "completion": {
+      "completed": "Completed",
+      "open": "Open",
+      "did-not-finish": "Did not finish",
+      "not-started": "Not started"
+    },
+    "pausedSuffix": "{label} · paused",
+    "notStartedHint": "Never funded, so no delivery to track",
+    "fundingStatus": {
+      "funded": "Funded",
+      "not_approved": "Not approved",
+      "over_budget": "Over budget",
+      "pending": "Pending",
+      "withdrawn": "Withdrawn",
+      "canceled": "Cancelled",
+      "leftover": "Leftover",
+      "other": "Unknown"
+    },
+    "awarded": "awarded",
+    "requested": "requested",
+    "paidOf": "paid of {amount}",
+    "open": "Open on Catalyst Explorer",
+    "source": "Live from Catalyst Explorer · group",
+    "viewGroup": "View group",
+    "showAll": "Show all {count}",
+    "showFewer": "Show fewer",
+    "allProposals": "All {count} proposals",
+    "summary": "<b>{total}</b> on Catalyst · <b>{funded}</b> funded",
+    "completedCount": "<b>{count}</b> completed",
+    "openCount": "<b>{count}</b> open",
+    "didNotFinishCount": "<b>{count}</b> did not finish",
+    "groupLink": "{name} on Catalyst Explorer: {total} proposals, {funded} funded",
+    "loading": "Loading Project Catalyst proposals",
+    "failed": "Catalyst Explorer is not answering right now.",
+    "retry": "Try again",
+    "emptyFilter": "Nothing in this filter."
   }
 }

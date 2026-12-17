@@ -6817,5 +6817,56 @@
       "mbo": "MBO & nhóm",
       "voter": "Cử tri"
     }
+  },
+  "catalystProposals": {
+    "logo": "Catalyst Explorer",
+    "title": "Các đề xuất Project Catalyst của {name}",
+    "railTitle": "Các đề xuất Project Catalyst",
+    "fundedOf": "{funded}/{total} được tài trợ",
+    "filtersLabel": "Hiển thị đề xuất",
+    "filters": {
+      "all": "Tất cả {count}",
+      "completed": "Đã hoàn thành {count}",
+      "open": "Đang thực hiện {count}",
+      "did-not-finish": "Không hoàn thành {count}",
+      "not-funded": "Không được tài trợ {count}"
+    },
+    "completionLabel": "Tiến độ",
+    "completion": {
+      "completed": "Đã hoàn thành",
+      "open": "Đang thực hiện",
+      "did-not-finish": "Không hoàn thành",
+      "not-started": "Chưa bắt đầu"
+    },
+    "pausedSuffix": "{label} · tạm dừng",
+    "notStartedHint": "Chưa từng được tài trợ nên không có tiến độ để theo dõi",
+    "fundingStatus": {
+      "funded": "Được tài trợ",
+      "not_approved": "Không được duyệt",
+      "over_budget": "Vượt ngân sách",
+      "pending": "Đang chờ",
+      "withdrawn": "Đã rút",
+      "canceled": "Đã hủy",
+      "leftover": "Kinh phí còn lại",
+      "other": "Không rõ"
+    },
+    "awarded": "được cấp",
+    "requested": "được đề nghị cấp",
+    "paidOf": "đã chi trên {amount}",
+    "open": "Mở trên Catalyst Explorer",
+    "source": "Dữ liệu trực tiếp từ Catalyst Explorer · nhóm",
+    "viewGroup": "Xem nhóm",
+    "showAll": "Hiển thị cả {count}",
+    "showFewer": "Thu gọn",
+    "allProposals": "Tất cả {count} đề xuất",
+    "summary": "<b>{total}</b> trên Catalyst · <b>{funded}</b> được tài trợ",
+    "completedCount": "<b>{count}</b> đã hoàn thành",
+    "openCount": "<b>{count}</b> đang thực hiện",
+    "didNotFinishCount": "<b>{count}</b> không hoàn thành",
+    "groupLink": "{name} trên Catalyst Explorer: {total} đề xuất, {funded} được tài trợ",
+    "loading": "Đang tải các đề xuất Project Catalyst",
+    "failed": "Catalyst Explorer hiện không phản hồi.",
+    "retry": "Thử lại",
+    "emptyFilter": "Không có mục nào trong bộ lọc này."
   }
 }

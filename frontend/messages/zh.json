@@ -6817,5 +6817,56 @@
       "mbo": "MBO 与团体",
       "voter": "投票人"
     }
+  },
+  "catalystProposals": {
+    "logo": "Catalyst Explorer",
+    "title": "{name} 的 Project Catalyst 提案",
+    "railTitle": "Project Catalyst 提案",
+    "fundedOf": "{funded}/{total} 获得资助",
+    "filtersLabel": "显示提案",
+    "filters": {
+      "all": "全部 {count}",
+      "completed": "已完成 {count}",
+      "open": "进行中 {count}",
+      "did-not-finish": "未完成 {count}",
+      "not-funded": "未获资助 {count}"
+    },
+    "completionLabel": "完成情况",
+    "completion": {
+      "completed": "已完成",
+      "open": "进行中",
+      "did-not-finish": "未完成",
+      "not-started": "未开始"
+    },
+    "pausedSuffix": "{label} · 已暂停",
+    "notStartedHint": "从未获得资助，因此没有可跟踪的交付",
+    "fundingStatus": {
+      "funded": "已获资助",
+      "not_approved": "未获批准",
+      "over_budget": "超出预算",
+      "pending": "待定",
+      "withdrawn": "已撤回",
+      "canceled": "已取消",
+      "leftover": "剩余资金",
+      "other": "未知"
+    },
+    "awarded": "获批",
+    "requested": "申请金额",
+    "paidOf": "已支付（共 {amount}）",
+    "open": "在 Catalyst Explorer 中打开",
+    "source": "实时数据来自 Catalyst Explorer · 团体",
+    "viewGroup": "查看团体",
+    "showAll": "显示全部 {count} 项",
+    "showFewer": "收起",
+    "allProposals": "全部 {count} 个提案",
+    "summary": "Catalyst 上 <b>{total}</b> 个 · <b>{funded}</b> 个获得资助",
+    "completedCount": "<b>{count}</b> 个已完成",
+    "openCount": "<b>{count}</b> 个进行中",
+    "didNotFinishCount": "<b>{count}</b> 个未完成",
+    "groupLink": "{name} 在 Catalyst Explorer：{total} 个提案，{funded} 个获得资助",
+    "loading": "正在加载 Project Catalyst 提案",
+    "failed": "Catalyst Explorer 暂时没有响应。",
+    "retry": "重试",
+    "emptyFilter": "此筛选条件下没有内容。"
   }
 }

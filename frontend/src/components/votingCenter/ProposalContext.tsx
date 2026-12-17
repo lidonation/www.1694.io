@@ -5,6 +5,7 @@ import { Link } from '@/navigation';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { governanceActionPath } from '@/lib/governanceActionRoute';
 import { entityPath } from '@/lib/entityRoutes';
+import { CatalystProposalsPanel } from '@/components/catalyst/CatalystProposalsPanel';
 import { CastIcon } from './CastIcon';
 import { lovelaceAsAda } from '@/lib/votingCenter';
 import { getGovernanceActionDetail } from '@/services/requests/governanceActions';
@@ -158,6 +159,13 @@ export function ProposalContext({
             <CastIcon name="external" width={15} />
           </Link>
         </div>
+      )}
+      {entity && (
+        <CatalystProposalsPanel
+          slug={entity.slug}
+          name={entity.name}
+          variant="rail"
+        />
       )}
       {(amount !== null || related.length > 0) && (
         <div className="cast-funds">
