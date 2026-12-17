@@ -506,6 +506,14 @@ table.dreps-table .drep_always_no_confidence > td {
   gap: 8px;
   margin-inline-start: auto;
 }
+/* Phones fit the logo and four 44px actions only without the badge: "Betaversion"
+   and other long translations pushed the menu off-screen. The logo's accessible
+   name still says Beta. */
+@media (width < 480px) {
+  .header-logo-badge {
+    display: none;
+  }
+}
 @media (width < 375px) {
   .header-bar {
     height: auto;

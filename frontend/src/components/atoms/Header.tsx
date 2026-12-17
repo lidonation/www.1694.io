@@ -184,7 +184,7 @@ const Header = () => {
           aria-label={`1694.io ${t('beta')}`}
         >
           <Logo size={24} />
-          <span className="type-caption border-border-control text-text-secondary rounded-small border px-1.5 py-0.5">
+          <span className="header-logo-badge type-caption border-border-control text-text-secondary rounded-small border px-1.5 py-0.5">
             {t('beta')}
           </span>
         </Link>
