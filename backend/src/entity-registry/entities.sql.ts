@@ -11,8 +11,11 @@ export const entitiesSql = `WITH names AS MATERIALIZED (
     AND ($2::text IS NULL OR kind=$2)
     AND ($3::text IS NULL OR CASE WHEN $3='claimed' THEN status<>'unclaimed' ELSE status='unclaimed' END)
 ), paged AS (
-  SELECT *,ROW_NUMBER() OVER (ORDER BY lower(name) COLLATE "C",id COLLATE "C") AS position
-  FROM filtered ORDER BY lower(name) COLLATE "C",id COLLATE "C" LIMIT $5 OFFSET $4
+  SELECT *,ROW_NUMBER() OVER (ORDER BY CASE WHEN $6='proposals' THEN
+    (SELECT count(*) FROM entity_governance_actions a WHERE a.entity_id=f.id)
+      +(SELECT count(*) FROM entity_proposals o WHERE o.entity_id=f.id) END DESC NULLS LAST,
+    lower(name) COLLATE "C",id COLLATE "C") AS position
+  FROM filtered f ORDER BY position LIMIT $5 OFFSET $4
 ), rows AS (
   SELECT p.position,jsonb_build_object(
     'id',p.id,'slug',p.slug,'name',p.name,'kind',p.kind,'status',p.status,

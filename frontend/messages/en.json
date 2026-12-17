@@ -4302,6 +4302,8 @@
     "allKinds": "All kinds",
     "allProfiles": "All profiles",
     "nameSort": "Name: A to Z",
+    "proposalsSort": "Most proposals first",
+    "awardedSort": "Largest amount awarded first",
     "count": "{count, number} entities",
     "filteredCount": "{count, number} of {total, number} entities",
     "unknownDate": "date unavailable",

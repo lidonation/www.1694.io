@@ -4285,6 +4285,8 @@
     "allKinds": "Alle Arten",
     "allProfiles": "Alle Profile",
     "nameSort": "Name: A bis Z",
+    "proposalsSort": "Meiste Vorschläge zuerst",
+    "awardedSort": "Höchster bewilligter Betrag zuerst",
     "count": "{count, number} Organisationen",
     "filteredCount": "{count, number} von {total, number} Organisationen",
     "unknownDate": "Datum nicht verfügbar",

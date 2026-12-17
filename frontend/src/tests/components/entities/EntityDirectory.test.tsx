@@ -19,7 +19,7 @@ const row = {
   awarded: { kind: 'not published' },
 } as const;
 const response = (count = 512): EntitiesPage => ({
-  data: Array.from({ length: Math.min(count, 24) }, (_, i) => ({
+  data: Array.from({ length: Math.min(count, 12) }, (_, i) => ({
     ...row,
     slug: `sample-${i}`,
     name: `Sample ${i}`,
@@ -27,8 +27,8 @@ const response = (count = 512): EntitiesPage => ({
   totalEntities: 512,
   totalItems: count,
   currentPage: 1,
-  itemsPerPage: 24,
-  totalPages: Math.ceil(count / 24),
+  itemsPerPage: 12,
+  totalPages: Math.ceil(count / 12),
   readAt: '2026-12-02T00:00:00Z',
   updatedAt: '2026-12-02T00:00:00Z',
   epoch: null,
@@ -52,7 +52,7 @@ function view(props = {}) {
   );
 }
 
-test('default has one heading, announced count, 24 linked cards and pagination, without the provenance or disclaimer lines', async () => {
+test('default has one heading, announced count, 12 linked cards and pagination, without the provenance or disclaimer lines', async () => {
   const { container } = render(view());
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
     'Cardano Entities',
@@ -67,7 +67,7 @@ test('default has one heading, announced count, 24 linked cards and pagination, 
     screen.queryByText(/Being listed is not an endorsement/),
   ).not.toBeInTheDocument();
   expect(screen.getAllByRole('link', { name: /View profile of/ })).toHaveLength(
-    24,
+    12,
   );
   expect(screen.getByRole('navigation', { name: 'Pagination' })).toBeVisible();
   expect(container.querySelector('label:not(.sr-only)')).toHaveTextContent(
@@ -89,7 +89,7 @@ test('loading keeps controls with shaped placeholders and no old cards', () => {
     screen.getByRole('searchbox', { name: 'Search by name' }),
   ).toBeVisible();
   expect(container.querySelectorAll('[data-skeleton]').length).toBeGreaterThan(
-    24,
+    12,
   );
   expect(screen.queryByRole('article')).not.toBeInTheDocument();
 });
@@ -107,7 +107,7 @@ test('stale data keeps cards and names the last read', () => {
   render(view({ data: { ...response(), stale: true } }));
   expect(screen.getByText('This list may be out of date')).toBeVisible();
   expect(screen.getByText(/December 2, 2026/)).toBeVisible();
-  expect(screen.getAllByRole('article')).toHaveLength(24);
+  expect(screen.getAllByRole('article')).toHaveLength(12);
 });
 test('empty catalogue links to governance actions', () => {
   render(view({ data: { ...response(0), totalEntities: 0 } }));
@@ -136,6 +136,11 @@ test('nothing matches quotes the query and clearing resets search and both filte
     profile: undefined,
     page: 1,
   });
+});
+test('Reset filters explicitly clears a non-default sort', () => {
+  render(view({ state: { q: '', sort: 'awarded', page: 2 } }));
+  fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }));
+  expect(change.mock.lastCall?.[0]).toHaveProperty('sort', undefined);
 });
 test('filtered count and Reset filters are exposed', () => {
   render(
