@@ -115,6 +115,19 @@ export function UserLoginModal({
     attempt.current?.abort();
     onClose?.();
   };
+  function continueWithRole(
+    role: GovernanceRole,
+    roles: BrowserRoleProbe,
+    credential: string,
+  ) {
+    onClose?.();
+    startRoleSignIn(role, {
+      api: roles.api,
+      credential,
+      stakeAddress: roles.stakeAddress,
+      rememberMe: keepSignedIn,
+    });
+  }
   const start = async (wallet: GovernanceWallet, accountOnly = false) => {
     if (attempt.current) return;
     const controller = new AbortController();
@@ -137,8 +150,19 @@ export function UserLoginModal({
           });
           setState('wrong_network');
         } else {
-          setProbe(result.roles);
-          setState('roles');
+          const roles = result.roles;
+          const credential =
+            selectedRole &&
+            selectedRole !== 'spo' &&
+            selectedRole !== 'committee'
+              ? roles[selectedRole]
+              : undefined;
+          if (selectedRole && credential) {
+            continueWithRole(selectedRole, roles, credential);
+          } else {
+            setProbe(roles);
+            setState('roles');
+          }
         }
         return;
       }
@@ -308,13 +332,7 @@ export function UserLoginModal({
                 disabled={!credential}
                 onClick={() => {
                   if (!credential) return;
-                  onClose?.();
-                  startRoleSignIn(role, {
-                    api: probe.api,
-                    credential,
-                    stakeAddress: probe.stakeAddress,
-                    rememberMe: keepSignedIn,
-                  });
+                  continueWithRole(role, probe, credential);
                 }}
               >
                 {roleText(role)}

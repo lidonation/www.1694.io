@@ -60,7 +60,10 @@ vi.mock('@/services/requests/postNotificationRequests', () => ({
   postMarkNotificationAsUnread: state.unread,
 }));
 vi.mock('@/components/votingCenter/useVotingCenter', () => ({
-  useGovernanceSession: () => ({ data: state.governance }),
+  useGovernanceSession: () => ({
+    data: state.governance,
+    refetch: async () => ({ data: state.governance }),
+  }),
 }));
 vi.mock('@/hooks/useVotingCenterNotifications', () => ({
   useVotingCenterNotifications: () => ({
@@ -95,9 +98,8 @@ function item(id: number, read = false, archived = false): Notification {
   };
 }
 async function open() {
-  fireEvent.click(
-    await screen.findByRole('button', { name: /^Notifications/ }),
-  );
+  const trigger = await screen.findByRole('button', { name: /^Notifications/ });
+  await act(async () => fireEvent.click(trigger));
   return screen.findByRole('dialog', { name: 'Notifications' });
 }
 beforeEach(() => {
