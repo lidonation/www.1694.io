@@ -1,6 +1,6 @@
 # App settings inventory
 
-[The manifest](app-settings-inventory.json) is the disposition register for the Payload milestone. `live` means **candidate**, not currently runtime-editable. It requires a migration issue and an acceptance check, or a signed-off exception with reviewer, approval reference and reason. Owners are feature or operating roles, not Payload permissions. The runtime allowlist must be built and reviewed separately; it must not expose this inventory verbatim or turn approval prerequisites into editable settings.
+[The manifest](app-settings-inventory.json) is the disposition register for the Payload milestone. `live` means **candidate**, not currently runtime-editable. It requires a migration issue and an acceptance check, or a signed-off exception with reviewer, approval reference and reason. Owners are feature or operating roles, not Payload permissions. The runtime allowlist is [`runtime-settings.contract.ts`](../../backend/src/runtime-config/runtime-settings.contract.ts) ([runtime settings](runtime-config.md)). It is reviewed separately, must not expose this inventory verbatim, and must not turn approval prerequisites into editable settings. Its tests require it to match the `live` candidates here exactly.
 
 ## Source and deployment evidence
 

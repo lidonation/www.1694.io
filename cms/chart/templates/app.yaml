@@ -11,6 +11,16 @@
 {{- fail "Install the CMS in a dedicated namespace ending in -cms-<environment>" }}
 {{- end }}
 {{- $_ := required "CMS session Secret name is required" .Values.sessionSecret }}
+{{- $runtime := .Values.runtimeConfig | default dict }}
+{{- $reader := $runtime.allowFrom | default dict }}
+{{- if or $runtime.network $runtime.readTokenSecret $reader.namespace $reader.podLabels }}
+{{- if not (has $runtime.network (list "preview" "mainnet")) }}
+{{- fail "runtimeConfig.network must be preview or mainnet" }}
+{{- end }}
+{{- if not (and $runtime.readTokenSecret $reader.namespace $reader.podLabels) }}
+{{- fail "runtimeConfig needs network, readTokenSecret and allowFrom namespace and podLabels together" }}
+{{- end }}
+{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -48,6 +58,7 @@ spec:
         - name: payload
           image: {{ $image | quote }}
           env: {{ include "cms.env" . | nindent 12 }}
+            {{- include "cms.runtimeEnv" . | nindent 12 }}
           securityContext:
             allowPrivilegeEscalation: false
             capabilities: {drop: [ALL]}
@@ -87,8 +98,20 @@ spec:
   podSelector:
     matchLabels: {app: {{ $name }}}
   policyTypes: [Ingress, Egress]
-  # Kubernetes RBAC-controlled port-forward only. No ingress from app pods.
+  # Kubernetes RBAC-controlled port-forward, plus (when runtime settings are
+  # on) the app backend pods only. The read endpoint also requires a token.
+  {{- if $reader.namespace }}
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: {{ $reader.namespace | quote }}}
+          podSelector:
+            matchLabels: {{ toJson $reader.podLabels }}
+      ports:
+        - {port: 3000, protocol: TCP}
+  {{- else }}
   ingress: []
+  {{- end }}
   egress:
     - to:
         - namespaceSelector:

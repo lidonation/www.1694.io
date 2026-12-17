@@ -1,5 +1,7 @@
-import { Forbidden, type CollectionConfig, type Field } from 'payload';
+import { APIError, Forbidden, type CollectionConfig, type Field } from 'payload';
 import { accountProvisioning, allow, deny, roles, staffRole } from './policy';
+import { runtimeNetwork } from './runtime-config';
+import { validateRuntimeValues } from './runtime-settings.contract';
 
 const closedAuthPaths = ['/register-first-user', '/forgot-password', '/reset-password'] as const;
 
@@ -62,4 +64,51 @@ export const operationsSettings: CollectionConfig = {
   access: { read: allow('operator'), readVersions: allow('operator'), create: allow('operator'), update: allow('operator'), delete: allow('operator') },
   fields: [{ name: 'handoffNote', type: 'textarea', required: true, maxLength: 2000 }],
   versions: { maxPerDoc: 50 },
+};
+
+/**
+ * Append-only runtime settings revisions (#727). An operator publishes a whole
+ * override map based on the current revision; the number is assigned here and
+ * is unique, so a concurrent or stale publish is rejected instead of merged.
+ * Rollback publishes a new revision with an earlier revision's values.
+ */
+export const runtimeConfigRevisions: CollectionConfig = {
+  slug: 'runtime-config-revisions',
+  lockDocuments: false,
+  admin: { useAsTitle: 'reason', defaultColumns: ['revision', 'reason', 'publishedBy', 'createdAt'] },
+  access: { read: allow('operator'), create: allow('operator'), update: deny, delete: deny },
+  fields: [
+    { name: 'revision', type: 'number', unique: true, index: true, admin: { readOnly: true } },
+    { name: 'basedOn', type: 'number', required: true, min: 0,
+      admin: { description: 'The revision these values were edited from. Publishing fails if it is no longer current.' } },
+    { name: 'environment', type: 'text', admin: { readOnly: true } },
+    { name: 'reason', type: 'textarea', required: true, maxLength: 2000 },
+    { name: 'values', type: 'json', required: true,
+      admin: { description: 'Overrides keyed by allowlisted setting id. Omit a setting to inherit its deployment value.' } },
+    { name: 'publishedBy', type: 'text', admin: { readOnly: true } },
+  ],
+  hooks: {
+    beforeChange: [async ({ data, operation, req }) => {
+      if (operation !== 'create') throw new Forbidden(req.t);
+      const network = runtimeNetwork();
+      if (!network) throw new APIError('Runtime settings are not enabled in this environment.', 400, undefined, true);
+      if (typeof data.reason !== 'string' || data.reason.trim() === '')
+        throw new APIError('Give a reason for this revision.', 400, undefined, true);
+      const errors = validateRuntimeValues(data.values, network);
+      if (errors.length > 0) throw new APIError(`Invalid settings: ${errors.join('; ')}`, 400, undefined, true);
+      const { docs: [latest] } = await req.payload.find({
+        collection: 'runtime-config-revisions', overrideAccess: true, depth: 0, limit: 1, sort: '-revision', req,
+        select: { revision: true },
+      });
+      const current = typeof latest?.revision === 'number' ? latest.revision : 0;
+      if (data.basedOn !== current)
+        throw new APIError(`Revision ${current} is current; reload and reapply your change.`, 409, undefined, true);
+      return {
+        ...data,
+        revision: current + 1,
+        environment: network,
+        publishedBy: req.user && 'email' in req.user ? String(req.user.email) : null,
+      };
+    }],
+  },
 };

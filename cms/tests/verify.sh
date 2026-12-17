@@ -33,6 +33,7 @@ if psql -X "postgresql://cms_verify_preview:preview-fixture-password@$CMS_TEST_P
 fi
 grep -q 'permission denied for database' "$scratch/cross-db.log"
 export CMS_DATABASE_URL=$preview CMS_ENVIRONMENT=preview PAYLOAD_SECRET=local-isolated-test-secret-without-production-use
+export RUNTIME_CONFIG_NETWORK=preview RUNTIME_CONFIG_READ_TOKEN=fixture-runtime-read-token-not-for-real-use
 preview_port=${CMS_TEST_PREVIEW_PORT:-31026}
 restore_port=${CMS_TEST_RESTORE_PORT:-31027}
 export CMS_TEST_URL=http://127.0.0.1:$preview_port CMS_TEST_SLUG_FILE="$scratch/published-slug"
@@ -53,6 +54,12 @@ for role in editor publisher operator; do
   printf '%s\n' "$CMS_TEST_PASSWORD" | ./node_modules/.bin/tsx src/account.ts grant "$role@example.test" "$role"
 done
 npm test
+# Runtime settings history is append-only, including against TRUNCATE.
+if psql -X "$preview" -c 'TRUNCATE runtime_config_revisions' >"$scratch/truncate.log" 2>&1; then
+  echo 'runtime_config_revisions accepted TRUNCATE' >&2
+  exit 1
+fi
+grep -q 'append-only' "$scratch/truncate.log"
 pg_dump --format=custom --file="$scratch/preview.dump" "$preview"
 pg_restore --exit-on-error --no-owner --no-acl --dbname="$restore" "$scratch/preview.dump"
 # Replace all copied credentials before exposing the restored service.

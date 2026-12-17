@@ -1,6 +1,6 @@
 # Private Payload CMS
 
-This Helm release runs alongside the 1694.io app, not inside the public frontend release. The app does not import it, use its database, route to it, or wait for it. Votes, tallies, wallets, signing and certified results are not CMS collections. There are no live app settings in this release; the operator-only handoff note provides a versioned private record, not a feature flag.
+This Helm release runs alongside the 1694.io app, not inside the public frontend release. The app does not import it, use its database, route to it, or wait for it. The one exception is opt-in: when runtime settings are enabled, backend pods poll a token-protected endpoint and keep the last validated revision, so the CMS is still not a request dependency (see [runtime settings](../docs/implementation/runtime-config.md)). Votes, tallies, wallets, signing and certified results are not CMS collections. The operator-only handoff note is a versioned private record, not a feature flag; runtime settings live only in the append-only `runtime-config-revisions` collection.
 
 ## Access boundaries
 
@@ -8,7 +8,7 @@ This Helm release runs alongside the 1694.io app, not inside the public frontend
 | --- | --- | --- | --- | --- |
 | Editor | Read, write, restore | Read current | None | Own profile read only |
 | Publisher | Read and review | Read, write, restore | None | Own profile read only |
-| Operator | None | None | Read, write, restore | Own profile read only |
+| Operator | None | None | Read, write, restore; publish runtime settings revisions (append-only) | Own profile read only |
 | Anonymous | None | Projected `slug`, `title`, `body` via `/published/<slug>` only | None | None |
 
 A publisher reviews the draft and saves the published copy under the same slug in Publications. Distinct storage prevents editorial writes from changing the published copy. This is the foundation, not the workstream or site-notice workflow. All three are private collections. The projected read has no draft/history mode and does **not** make the Service internet-facing.
