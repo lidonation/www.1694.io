@@ -1,5 +1,7 @@
 import { entityAttributionSchema } from './entityAttribution';
 import { z } from 'zod';
+import { syncedProposalPoll, syncedProposalText } from './syncedProposal';
+import { isNumericProposalId } from './cycleProposalList';
 import {
   decisionMechanismSchema,
   decisionFigureSchema,
@@ -109,6 +111,8 @@ const recordSchema = z.object({
   sources: z.array(
     z.object({ name: z.string(), url: z.string(), readAt: z.string() }),
   ),
+  upstreamText: syncedProposalText.optional(),
+  upstreamPoll: syncedProposalPoll.nullable().optional(),
   offchainText: z
     .object({
       availability: z.string(),
@@ -219,7 +223,7 @@ export function normalizeProposalRouteId(id: string) {
 }
 
 export function canonicalProposalId(id: string) {
-  return /^\d+$/.test(id) ? id.replace(/^0+(?=\d)/, '') : id;
+  return isNumericProposalId(id) ? id.replace(/^0+(?=\d)/, '') : id;
 }
 export function proposalPath(id: string) {
   return `${headerDestinations.offChain}/${encodeURIComponent(canonicalProposalId(id))}` as const;

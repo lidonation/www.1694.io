@@ -3254,6 +3254,11 @@
     "snapshotPending": "尚未记录投票权快照。最终占比待定。"
   },
   "proposalToolbar": {
+    "upstreamLastRead": "每小时从 Intersect 更新。最近读取：<date></date>。",
+    "upstreamFinalRead": "Intersect 最终记录。最近读取：<date></date>。",
+    "upstreamStale": "上次成功同步 Intersect 已超过两小时。",
+    "upstreamNotSynced": "此周期尚未成功从 Intersect 同步。",
+    "offchainOnly": "{count, plural, other {# 项已同步但没有链上行动的提案}}",
     "search": "搜索提案",
     "searchPlaceholder": "按名称搜索",
     "onchain": "链上",
@@ -3314,6 +3319,15 @@
     "countsRegion": "周期计数和下载"
   },
   "proposalCards": {
+    "withdrawn": "已撤回",
+    "ekklesiaSource": "链下 · Ekklesia",
+    "intersectSource": "链下 · Intersect",
+    "upstreamYesShare": "赞成：占赞成和反对投票权的 {share, number, percent}",
+    "upstreamResponses": "{count, plural, other {# 条回应}}",
+    "upstreamCertified": "已认证",
+    "upstreamCertifiedOn": "已于 <date></date> 认证",
+    "upstreamHistorical": "历史最终结果",
+    "upstreamProvisional": "暂定",
     "notOnChain": "未上链",
     "actionInternal": "链上 · {type} · {status}",
     "actionExternal": "链上 · {type} · {destination}",
@@ -3424,6 +3438,11 @@
     "undatedNoEpoch": "日期不可用 · 纪元不可用"
   },
   "proposalDetail": {
+    "upstreamSource": "Intersect 链下提案",
+    "upstreamWithdrawn": "已撤回",
+    "upstreamSummary": "摘要",
+    "upstreamRationale": "理由",
+    "viewAtIntersect": "在 Intersect 查看",
     "archiveNotice": "只读。此提案及其讨论来自 GovTool 的 2025 年 Cardano 主网档案，而非 Preview 测试网。",
     "archivePoll": "历史投票最终结果",
     "archiveCounts": "赞成：{yes, number} 票。反对：{no, number} 票。",

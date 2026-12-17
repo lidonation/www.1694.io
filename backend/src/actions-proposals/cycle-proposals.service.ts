@@ -11,6 +11,11 @@ import {
   type ProposalFigure,
 } from './proposal-list.contract';
 
+import {
+  SyncedProposalsReader,
+  upstreamFreshness,
+} from './synced-proposals.reader';
+
 const sharedKeys = new Set([
   'group',
   'cycle',
@@ -27,6 +32,7 @@ export class CycleProposalsService {
   constructor(
     private readonly groups: FundingGroupsService,
     @Optional() private readonly mandates?: CycleMandateService,
+    @Optional() private readonly upstream?: SyncedProposalsReader,
   ) {}
 
   private async resolve(query: Query) {
@@ -66,6 +72,25 @@ export class CycleProposalsService {
   private async select(query: Query) {
     const scope = await this.resolve(query);
     const allowed = new Set(scope.group.filters.map((f) => f.key));
+    const payload = scope.cycle?.proposalList;
+    const parsed = payload ? proposalListSchema.safeParse(payload) : null;
+    if (parsed && !parsed.success)
+      throw new ServiceUnavailableException(
+        'The cycle proposal snapshot is invalid.',
+      );
+    const list = parsed?.success ? parsed.data : null;
+    const synced =
+      scope.cycle && scope.group.mechanism.kind === 'drep-poll'
+        ? await this.upstream?.read(
+            scope.group.slug,
+            scope.cycle,
+            list?.rows ?? [],
+          )
+        : undefined;
+    const source = synced?.source;
+    const syncedAt = source?.last_success_at?.toISOString() ?? null;
+    const complete = !!(syncedAt || source?.frozen_at);
+    if (source) allowed.add('pillar');
     const droppedFilters = Object.keys(query).filter(
       (key) =>
         !sharedKeys.has(key) && !allowed.has(key) && query[key] !== undefined,
@@ -78,21 +103,14 @@ export class CycleProposalsService {
       throw new BadRequestException(
         'Poll-dependent sorting is available only for DRep-poll groups.',
       );
-    const payload = scope.cycle?.proposalList;
-    if (scope.cycle && !payload)
+    if (scope.cycle && !payload && !complete)
       throw new ServiceUnavailableException({
         code: 'cycle_list_not_imported',
         group: scope.group.slug,
         cycle: scope.cycle.slug,
         message: 'This cycle proposal list has not been imported.',
       });
-    const parsed = payload ? proposalListSchema.safeParse(payload) : null;
-    if (parsed && !parsed.success)
-      throw new ServiceUnavailableException(
-        'The cycle proposal snapshot is invalid.',
-      );
-    const list = parsed?.success ? parsed.data : null;
-    const rows = (list?.rows ?? []).map((row) => {
+    const rows = (synced?.rows ?? list?.rows ?? []).map((row) => {
       if (
         row.action &&
         !scope.cycle?.actions.some((a) => a.id === row.action.id)
@@ -119,8 +137,8 @@ export class CycleProposalsService {
         group: scope.group.slug,
         cycle: scope.cycle.slug,
         status: {
-          key: reached[0].key,
-          label: reached[0].label,
+          key: row.upstream?.withdrawn ? 'withdrawn' : reached[0].key,
+          label: row.upstream?.withdrawn ? 'Withdrawn' : reached[0].label,
           ...row.statusEvidence,
         },
         action: row.action
@@ -133,10 +151,23 @@ export class CycleProposalsService {
     });
     const cycleTotals = {
       onchain: rows.filter((r) => r.action !== null).length,
-      submittedNotImported: list?.submittedNotImported ?? {
-        availability: 'not imported' as const,
-        reason: 'No cycle proposal record has been imported.',
-      },
+      ...(source
+        ? {
+            offchainOnly: rows.filter((row) => row.upstream && !row.action)
+              .length,
+          }
+        : {}),
+      submittedNotImported: complete
+        ? { availability: 'measured' as const, value: synced?.skipped ?? 0 }
+        : source
+          ? {
+              availability: 'not imported' as const,
+              reason: 'No successful upstream sync yet.',
+            }
+          : (list?.submittedNotImported ?? {
+              availability: 'not imported' as const,
+              reason: 'No cycle proposal record has been imported.',
+            }),
     };
     const search = (
       typeof query.search === 'string' ? query.search : ''
@@ -168,8 +199,12 @@ export class CycleProposalsService {
         return 'value' in row.requested ? row.requested.value : null;
       if (sort === 'alphabetical') return row.title;
       if (sort === 'conversationRate') return row.commentsCount ?? null;
-      if (sort === 'pollYesShare') return row.poll?.yesShare ?? null;
-      if (sort === 'pollResponses') return row.poll?.responses ?? null;
+      if (sort === 'pollYesShare')
+        return row.upstreamPoll
+          ? row.upstreamPoll.yesShare
+          : (row.poll?.yesShare ?? null);
+      if (sort === 'pollResponses')
+        return row.upstreamPoll?.responses ?? row.poll?.responses ?? null;
       return row.updatedAt;
     };
     filtered.sort((a, b) => {
@@ -185,11 +220,17 @@ export class CycleProposalsService {
           : String(x).localeCompare(String(y), 'en');
       return compare * direction || a.id.localeCompare(b.id);
     });
-    return { scope, list, rows: filtered, cycleTotals, droppedFilters };
+    return {
+      scope,
+      readAt: source ? syncedAt : (list?.readAt ?? null),
+      rows: filtered,
+      cycleTotals,
+      droppedFilters,
+    };
   }
 
   async findAll(query: Query) {
-    const { scope, list, rows, cycleTotals, droppedFilters } =
+    const { scope, readAt, rows, cycleTotals, droppedFilters } =
       await this.select(query);
     const page = typeof query.page === 'number' ? query.page : 1;
     return {
@@ -221,7 +262,7 @@ export class CycleProposalsService {
         : null,
       cycleLabel: scope.cycle?.label ?? null,
       recordState: scope.cycle ? 'imported' : 'no-cycle',
-      readAt: list?.readAt ?? null,
+      readAt,
       data: rows.slice((page - 1) * 12, page * 12),
       total: rows.length,
       current_page: page,
@@ -233,6 +274,16 @@ export class CycleProposalsService {
 
   async getFreshness(query: Query) {
     const { group, cycle } = await this.resolve(query);
+    const source =
+      cycle && group.mechanism.kind === 'drep-poll'
+        ? await this.upstream?.source(group.slug, cycle.slug)
+        : null;
+    if (source && cycle)
+      return {
+        group: group.slug,
+        cycle: cycle.slug,
+        ...upstreamFreshness(source),
+      };
     const final = cycle?.state === 'closed';
     return {
       group: group.slug,
@@ -292,6 +343,9 @@ export class CycleProposalsService {
       'drep_yes_share',
       'recipient_address',
       'distribution_transaction',
+      'module_proposal_id',
+      'ekklesia_proposal_id',
+      'pillar',
       ...['requested', 'awarded', 'paid'].flatMap((key) => [
         key,
         `${key}_availability`,
@@ -316,6 +370,9 @@ export class CycleProposalsService {
       row.action?.drepYesShare,
       row.recipientAddress,
       row.distributionTransaction,
+      row.upstream?.moduleId,
+      row.upstream?.ekklesiaId,
+      row.filters.pillar?.join('; '),
       ...figure(row.requested, row.reportedFigures?.requested),
       ...figure(row.awarded, row.reportedFigures?.awarded),
       ...figure(row.paid, row.reportedFigures?.paid),

@@ -1,4 +1,9 @@
 import { z } from 'zod';
+import {
+  syncedProposalId,
+  syncedProposalMetadata,
+  syncedProposalPoll,
+} from './syncedProposal';
 
 // One runtime contract for the public list: the server seed validates with it and
 // the browser types derive from it, so the two cannot drift apart.
@@ -22,7 +27,9 @@ export const numericProposalId = /^\d+$/;
 /** An explicitly imported GovTool poll identity (never inferred from a chain ID). */
 export const pollProviderId = /^[1-9]\d{0,14}$/;
 export const isNumericProposalId = (id: unknown): id is string =>
-  typeof id === 'string' && numericProposalId.test(id);
+  typeof id === 'string' &&
+  numericProposalId.test(id) &&
+  !syncedProposalId.test(id);
 export const cardMechanisms = [
   'drep-poll',
   'dao-member-vote',
@@ -97,6 +104,8 @@ export const cycleProposalListSchema = z.object({
         .nullable(),
       recipientAddress: z.string().nullable(),
       distributionTransaction: z.string().nullable(),
+      upstream: syncedProposalMetadata.optional(),
+      upstreamPoll: syncedProposalPoll.nullable().optional(),
       distributionDate: z.iso.date().nullable().optional(),
       recipientName: z.string().nullable().optional(),
       reportedFigures: z
@@ -126,6 +135,7 @@ export const cycleProposalListSchema = z.object({
   droppedFilters: z.array(z.string()),
   cycleTotals: z.object({
     onchain: z.number(),
+    offchainOnly: z.number().optional(),
     submittedNotImported: z.object({
       availability: z.string(),
       value: z.number().optional(),

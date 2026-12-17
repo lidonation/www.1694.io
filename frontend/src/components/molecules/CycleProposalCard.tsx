@@ -33,6 +33,7 @@ import type { StubEntity } from '@/components/budget/figures.types';
 import { isPollMechanism } from '@/lib/proposalScope';
 import { referenceStatusLabel, referenceType } from '@/lib/governanceReference';
 import { FigureBySource } from '@/components/budget/FigureBySource';
+import { UpstreamPollSummary } from '@/components/budget/UpstreamPollSummary';
 import { useProposalCardTranslations } from '@/components/budget/useProposalCardTranslations';
 
 function Amount({
@@ -374,7 +375,9 @@ export function CycleProposalCard({
       <header className="gap-space-3 flex min-w-0 flex-col">
         <div title={proposal.status.note}>
           <Badge kind="neutral" outlined>
-            {proposal.status.label}
+            {proposal.upstream?.withdrawn
+              ? t('withdrawn')
+              : proposal.status.label}
           </Badge>
         </div>
         <h3 id={titleId} className="type-title-sm line-clamp-2">
@@ -387,6 +390,16 @@ export function CycleProposalCard({
         )}
       </header>
       <OnChainLine proposal={proposal} context={context} />
+      {proposal.upstream && (
+        <p className="type-body-small text-text-secondary">
+          {t(
+            proposal.upstream.ekklesiaId ? 'ekklesiaSource' : 'intersectSource',
+          )}
+        </p>
+      )}
+      {proposal.upstreamPoll && (
+        <UpstreamPollSummary poll={proposal.upstreamPoll} />
+      )}
       {proposal.kind === 'award' ? (
         <AwardBody proposal={proposal} context={context} entity={entity} />
       ) : (

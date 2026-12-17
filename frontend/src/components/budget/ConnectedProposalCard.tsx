@@ -24,6 +24,7 @@ export function ConnectedProposalCard({
   const { isAuthenticated } = useAuth();
   const enabled =
     !snapshotPending &&
+    !proposal.upstream &&
     isPollMechanism(context.mechanism) &&
     proposal.kind === 'proposal' &&
     Boolean(proposal.poll);
@@ -50,7 +51,12 @@ export function ConnectedProposalCard({
     !!reader?.drepId && (reader.canRespond || !!reader.response);
   const own = activeResponse(reader);
   let poll: CardPoll | undefined;
-  if (snapshotPending && context.cycleState === 'closed' && proposal.poll) {
+  if (
+    !proposal.upstream &&
+    snapshotPending &&
+    context.cycleState === 'closed' &&
+    proposal.poll
+  ) {
     poll = {
       state: 'pending',
       yesShare: null,

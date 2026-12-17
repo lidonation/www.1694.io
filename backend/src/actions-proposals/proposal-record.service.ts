@@ -1,7 +1,15 @@
 import { ConfigService } from '@nestjs/config';
 import { readProposalEntity } from '../entity-registry/entity-attribution.reader';
 import { proposalEntitySource } from '../entity-registry/entity-attribution.contract';
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import {
+  Injectable,
+  Optional,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import {
+  SyncedProposalsReader,
+  upstreamFreshness,
+} from './synced-proposals.reader';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { historicalPollSummary } from './historical-poll';
@@ -87,10 +95,11 @@ export class ProposalRecordService {
     private readonly actions: ProposalsService,
     private readonly mandates: CycleMandateService,
     private readonly config: ConfigService,
+    @Optional() private readonly upstream?: SyncedProposalsReader,
   ) {}
 
   async findOne(id: string) {
-    const matches = await this.db.query<
+    const storedMatches = await this.db.query<
       Array<{ group_slug: string; slug: string }>
     >(
       `SELECT c.group_slug,c.slug FROM funding_cycles c
@@ -98,6 +107,17 @@ export class ProposalRecordService {
          WHERE r->>'id'=$1 OR COALESCE(r->'detail'->'legacyIds','[]'::jsonb) ? $1) LIMIT 2`,
       [id],
     );
+    const matches = [
+      ...new Map(
+        [
+          ...storedMatches,
+          ...((await this.upstream?.memberships(id)) ?? []),
+        ].map((match) => [
+          JSON.stringify([match.group_slug, match.slug]),
+          match,
+        ]),
+      ).values(),
+    ];
     if (!matches.length) return null;
     if (matches.length !== 1)
       throw new ServiceUnavailableException(
@@ -107,14 +127,26 @@ export class ProposalRecordService {
       matches[0].group_slug,
       matches[0].slug,
     );
-    const parsed = proposalListSchema.safeParse(cycle.proposalList);
-    if (!parsed.success)
+    const parsed = cycle.proposalList
+      ? proposalListSchema.safeParse(cycle.proposalList)
+      : null;
+    if (parsed && !parsed.success)
       throw new ServiceUnavailableException(
         'The cycle proposal snapshot is invalid.',
       );
-    const rows = parsed.data.rows.filter(
-      (r) => r.id === id || r.detail?.legacyIds.includes(id),
+    const stored = parsed?.data?.rows ?? [];
+    const synced =
+      group.mechanism?.kind === 'drep-poll'
+        ? await this.upstream?.read(group.slug, cycle, stored)
+        : undefined;
+    const rows = (synced?.rows ?? stored).filter(
+      (r) =>
+        r.id === id ||
+        r.detail?.legacyIds.includes(id) ||
+        r.upstream?.moduleId === id ||
+        r.upstream?.ekklesiaId === id,
     );
+    if (!rows.length && !storedMatches.length) return null;
     if (rows.length !== 1)
       throw new ServiceUnavailableException(
         'Proposal membership is inconsistent.',
@@ -146,6 +178,10 @@ export class ProposalRecordService {
         .map((s) => s.position),
     );
     const detail = row.detail;
+    const upstreamId = row.upstream?.moduleId ?? row.upstream?.ekklesiaId;
+    const upstreamText = upstreamId
+      ? synced?.details.get(upstreamId)
+      : undefined;
     const distribution = contractProgress(
       detail?.contracts ?? [],
       detail?.adaParts,
@@ -218,7 +254,9 @@ export class ProposalRecordService {
         state: cycle.state,
         startDate: cycle.startDate,
         endDate: cycle.endDate,
-        stale: cycle.stale,
+        stale: synced?.source
+          ? upstreamFreshness(synced.source).stale
+          : cycle.stale,
       },
       steps: steps.map((step) => {
         let state = 'not reached';
@@ -258,6 +296,9 @@ export class ProposalRecordService {
       offchainText: missing(
         'No off-chain proposal source text has been imported for this record.',
       ),
+      ...(upstreamText
+        ? { upstreamText, upstreamPoll: row.upstreamPoll ?? null }
+        : {}),
       sources: uniqueSources,
     };
   }
