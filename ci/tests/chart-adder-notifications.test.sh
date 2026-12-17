@@ -55,13 +55,13 @@ check_stream() {
     "--input-chainsync-network-magic=$magic" \
     "--input-chainsync-address=$relay" \
     "--input-chainsync-intersect-point=$point" \
-    --input-chainsync-state-path=/state/cursor.sqlite \
+    --input-chainsync-state-path=/state/adder/cursor.sqlite \
     --filter-type=input.governance,input.rollback \
     --output=webhook \
     --output-webhook-format=adder \
     "--output-webhook-url=https://$api/notification-events/adder" \
     --output-webhook-username=adder \
-    --output-webhook-state-path=/state/webhook.sqlite; do
+    --output-webhook-state-path=/state/adder/webhook.sqlite; do
     grep -Fq -- "- \"$arg\"" "$scratch/sts" || { echo "$network feed is missing $arg" >&2; exit 1; }
   done
   if grep -Eq 'tls-skip-verify|intersect-tip=true|password=' "$scratch/sts"; then
@@ -71,6 +71,14 @@ check_stream() {
   grep -A4 'name: OUTPUT_WEBHOOK_PASSWORD' "$scratch/sts" | grep -q "name: \"www-1694-notifications-$network\""
   grep -A4 'name: OUTPUT_WEBHOOK_PASSWORD' "$scratch/sts" | grep -q 'key: ADDER_NOTIFICATION_WEBHOOK_SECRET'
   grep -q 'ReadWriteOncePod' "$scratch/sts"
+  # Adder refuses a state directory any other user can write. fsGroup would make it group-writable.
+  if grep -q 'fsGroup' "$scratch/sts"; then
+    echo "The $network feed volume must not use fsGroup" >&2
+    exit 1
+  fi
+  grep -Fq 'install -d -o 1000 -g 1000 -m 0700 /state/adder' "$scratch/sts"
+  grep -Fq 'chmod 0755 /state' "$scratch/sts"
+  grep -Fq 'add: ["CHOWN", "FOWNER"]' "$scratch/sts"
   if grep -q 'NOTIFICATION_TELEGRAM_' "$scratch/sts"; then
     echo "The $network feed must not receive Telegram credentials" >&2
     exit 1
