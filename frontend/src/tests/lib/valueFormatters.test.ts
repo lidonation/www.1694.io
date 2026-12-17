@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import {
   adaValue,
   dateValue,
@@ -131,3 +131,53 @@ test.each(['en', 'de', 'ja', 'sw', 'zh', 'vi'])(
     );
   },
 );
+
+test('ADA formatters reuse locale and precision options without caching amounts', async () => {
+  vi.resetModules();
+  const { adaValue: format } = await import('@/lib/valueFormatters');
+  const constructor = vi.spyOn(Intl, 'NumberFormat');
+  try {
+    for (let index = 0; index < 24; index++) {
+      expect(format(String(index), 'en', 'full', 'list')).toContain(
+        `${index}.00`,
+      );
+      format(index, 'en', 'short', 'list');
+      format(index, 'en', 'full', 'headline');
+      format(index, 'en', 'short', 'signing');
+    }
+    expect(constructor).toHaveBeenCalledTimes(3);
+    expect(format('9007199254740993.125', 'en', 'full', 'list')).toBe(
+      '₳\u00a09,007,199,254,740,993.13',
+    );
+    expect(format('1.123456', 'en', 'short', 'signing')).toBe(
+      '₳\u00a01.123456',
+    );
+    expect(format('1.123456', 'de', 'short', 'signing')).toBe(
+      '₳\u00a01,123456',
+    );
+    expect(constructor).toHaveBeenCalledTimes(4);
+    expect(format(null, 'en', 'full', 'list')).toBe('—');
+    expect(format('bad', 'en', 'full', 'list')).toBe('—');
+    expect(constructor).toHaveBeenCalledTimes(4);
+  } finally {
+    constructor.mockRestore();
+  }
+});
+
+test('ADA formatter retention is bounded even when many locale variants are requested', async () => {
+  vi.resetModules();
+  const { adaValue: format } = await import('@/lib/valueFormatters');
+  const constructor = vi.spyOn(Intl, 'NumberFormat');
+  try {
+    for (let index = 1; index <= 33; index++) {
+      format(1, `en-${String(index).padStart(3, '0')}`, 'full', 'list');
+    }
+    expect(constructor).toHaveBeenCalledTimes(33);
+    format(2, 'en-033', 'full', 'list');
+    expect(constructor).toHaveBeenCalledTimes(33);
+    format(3, 'en-001', 'full', 'list');
+    expect(constructor).toHaveBeenCalledTimes(34);
+  } finally {
+    constructor.mockRestore();
+  }
+});

@@ -17,6 +17,13 @@ describe('Responsive DRep list (#294)', () => {
           },
         });
         visibleEntries().should('have.length', 4);
+        visibleEntries()
+          .first()
+          .find('button[aria-label^="Show full DRep ID"]')
+          .click();
+        cy.get('[role="dialog"]').filter(':visible').should('be.visible');
+        cy.press(Cypress.Keyboard.Keys.ESC);
+        cy.get('[role="dialog"]').should('not.exist');
         cy.document().then((doc) =>
           expect(doc.documentElement.scrollWidth).to.be.at.most(width + 1),
         );
@@ -129,6 +136,36 @@ describe('Responsive DRep list (#294)', () => {
       .and('contain.text', '1,224');
     cy.window().its('scrollY').should('be.greaterThan', 0);
     results().find('nav').should('contain.text', 'Page 2 of 51');
+  });
+
+  it('cold startup keeps filter, page and keyboard profile activation working (#700)', () => {
+    cy.viewport(1280, 900);
+    cy.visit(`/en/dreps/list?${fixtureSearch}`);
+    cy.get('[role="combobox"]')
+      .filter(':visible')
+      .contains('Status: Any')
+      .click();
+    cy.contains('[role="option"]', 'Active').click();
+    cy.location('search').should('include', 'on_chain=active');
+    results().find('nav').contains('button', 'Next').click();
+    cy.location('search')
+      .should('include', fixtureSearch)
+      .and('include', 'on_chain=active')
+      .and('include', 'page=2');
+    cy.get('#directory-result-count').should('have.focus');
+    visibleEntries()
+      .first()
+      .find('a')
+      .then(($link) => {
+        const href = $link.attr('href');
+        expect(href).to.match(/^\/en\/dreps\/drep1[^/]+\/timeline$/);
+        cy.request(String(href)).then((response) => {
+          expect(response.status).to.equal(200);
+        });
+        cy.wrap($link).focus();
+        cy.press(Cypress.Keyboard.Keys.ENTER);
+        cy.location('pathname').should('eq', href);
+      });
   });
 
   it('exact currency is available on focus and hover, not only to assistive technology', () => {
