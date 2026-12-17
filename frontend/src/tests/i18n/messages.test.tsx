@@ -435,18 +435,10 @@ test.each(translatedLocales)(
 );
 
 test.each(locales.variants)(
-  '%s Preferences names the header theme control and the transaction link as they appear',
+  '%s Preferences names the transaction link as it appears',
   (locale) => {
     const catalog = readJson(`${locale}.json`);
-    const { preferences, shell } = catalog;
-    expect(preferences.theme).toBe(shell.theme);
-    // Where the header word equals English, the English-copy guard keeps a distinct draft.
-    for (const choice of ['system', 'light', 'dark'] as const)
-      if (shell[choice] !== english.shell[choice])
-        expect(preferences.choices[choice], `${locale}:${choice}`).toBe(
-          shell[choice],
-        );
-    expect(preferences.explorerHelp).toContain(
+    expect(catalog.preferences.explorerHelp).toContain(
       catalog.transactionResult.viewTransaction,
     );
   },

@@ -27,10 +27,16 @@ function assertLayout(width: number) {
     width >= 768 ? 'be.visible' : 'not.be.visible',
   );
   cy.get(
-    '[data-testid=header-wallet-button], [data-testid=header-notifications-button], .header-mobile-trigger button',
+    '[data-testid=header-search-button], [data-testid=header-wallet-button], [data-testid=header-notifications-button], .header-mobile-trigger button',
   )
     .filter(':visible')
-    .should('have.length', width >= 1024 ? 2 : 3);
+    .should('have.length', width >= 1024 ? 3 : 4);
+  cy.get('.header-actions > :first-child').should(
+    'have.attr',
+    'data-testid',
+    'header-search-button',
+  );
+  cy.get('header button[aria-label^="Theme:"]').should('not.exist');
 }
 
 describe('release 2 header', () => {
@@ -86,9 +92,8 @@ describe('release 2 header', () => {
           );
         },
       });
-      cy.get(
-        `header button[aria-label="Theme: ${theme === 'dark' ? 'Dark' : 'Light'}"]`,
-      ).should('be.visible');
+      cy.get('html').should('have.attr', 'data-theme', theme);
+      cy.get('header[data-header-hydrated=true]').should('exist');
       for (const label of ['Proposals', 'Learn']) {
         cy.contains('header nav button', label).should('be.visible').focus();
         cy.focused().should('contain.text', label);
@@ -137,7 +142,8 @@ describe('release 2 header', () => {
         );
       },
     });
-    cy.get('header button[aria-label="Theme: Dark"]').should('be.visible');
+    cy.get('html').should('have.attr', 'data-theme', 'dark');
+    cy.get('header[data-header-hydrated=true]').should('exist');
     cy.get('header').not('main header').should('have.length', 1);
     cy.get('header button[aria-label="Language: English"]')
       .filter(':visible')
@@ -166,7 +172,7 @@ describe('release 2 header', () => {
       expect(response.headers['set-cookie']).to.be.undefined;
     });
   });
-  it('applies Light, Dark and System through the shared persistent theme store', () => {
+  it('applies Light, Dark and System from Preferences', () => {
     cy.viewport(1280, 900);
     cy.visit('/en', {
       onBeforeLoad(win) {
@@ -176,10 +182,13 @@ describe('release 2 header', () => {
         );
       },
     });
-    cy.get('header button[aria-label="Theme: Light"]').should('be.visible');
+    cy.get('header[data-header-hydrated=true]').should('exist');
+    cy.get('[data-testid="header-wallet-button"]').click();
+    cy.get('[data-preferences-entry]').filter(':visible').click();
     for (const choice of ['Dark', 'Light', 'System']) {
-      cy.get('header button[aria-label^="Theme:"]').click();
-      cy.contains('[role="menuitemradio"]', choice).click();
+      cy.contains('[role="dialog"] [role="radio"]', new RegExp(`^${choice}$`))
+        .should('be.visible')
+        .click();
       cy.window().then((win) => {
         const saved = JSON.parse(
           win.localStorage.getItem('1694.preferences') || '{}',
@@ -206,7 +215,11 @@ describe('release 2 header', () => {
         );
       },
     });
-    cy.get('header button[aria-label="Theme: Dark"]').should('exist');
+    cy.get('header[data-header-hydrated=true]').should('exist');
+    cy.get('[data-testid="header-search-button"]').click();
+    cy.get('[data-testid="global-search-input"]').should('be.focused');
+    cy.press(Cypress.Keyboard.Keys.ESC);
+    cy.get('[data-testid="header-search-button"]').should('be.focused');
     cy.get('header [data-testid=header-notifications-button]')
       .filter(':visible')
       .should('have.length', 1)

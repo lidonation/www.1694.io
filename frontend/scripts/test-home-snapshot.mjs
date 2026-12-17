@@ -267,15 +267,9 @@ try {
   await until(
     `document.readyState === 'complete' && !!document.querySelector('#home-title')`,
   );
-  await until(`!!document.querySelector('[aria-label^="Theme:"]')`);
-  await evaluate(`document.querySelector('[aria-label^="Theme:"]').click()`);
-  await until(`!!document.querySelector('[role="menuitemradio"]')`);
-  await call('Input.dispatchKeyEvent', {
-    type: 'keyDown',
-    key: 'Escape',
-    code: 'Escape',
-    windowsVirtualKeyCode: 27,
-  });
+  await until(
+    `!!document.querySelector('header[data-header-hydrated="true"]')`,
+  );
   assert.deepEqual(await evaluate('[...new Set(window.homeCounts)]'), [
     '812 / 1,204',
   ]);

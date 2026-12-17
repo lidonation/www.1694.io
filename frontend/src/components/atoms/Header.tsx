@@ -1,5 +1,6 @@
 'use client';
 
+import { useSyncExternalStore } from 'react';
 import { PreferencesDialog } from '@/components/preferences/PreferencesDialog';
 import { useLocale, useTranslations } from 'next-intl';
 import {
@@ -25,25 +26,30 @@ import NotificationDrawer from '@/components/molecules/NotificationDrawer';
 import { SliderMenu } from '@/components/organisms/SliderMenu';
 import { Logo } from '@/components/ui/Logo';
 import { Icon } from '@/components/ui/Icon';
-import { IconButton } from '@/components/ui/IconButton';
+import { GlobalSearch } from '@/components/search/GlobalSearch';
 import { useTheme } from '@/hooks/useTheme';
 import { locales } from '@/constants/locales';
-import type { ThemePreference } from '@/lib/theme/types';
 import { languageNames, useShellLanguage } from '@/hooks/useShellLanguage';
 import { headerDestinations as routes } from '@/components/layout/header.types';
 
-const themeIcons = { light: 'sun', dark: 'moon', system: 'monitor' } as const;
 const rowClass =
   'type-body text-text-primary hover:bg-state-hover ui-focus:outline-focus-ring data-highlighted:bg-state-hover flex min-h-11 items-center justify-between gap-4 rounded-small px-4 py-2 no-underline ui-focus:outline-2 ui-focus:-outline-offset-2';
 const popupClass =
   'border-border-control bg-surface-raised rounded-medium z-50 w-55 max-w-[calc(100vw-2rem)] border p-2 shadow-lg';
 
+const subscribe = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
+
 const Header = () => {
   const t = useTranslations('shell');
+  // Browser checks wait for this before interacting, so they act on hydrated
+  // controls rather than server markup.
+  const hydrated = useSyncExternalStore(subscribe, clientReady, serverReady);
   const locale = useLocale();
   const pathname = usePathname();
   const changeLanguage = useShellLanguage();
-  const { theme, setTheme, isSaved, retry } = useTheme();
+  const { isSaved, retry } = useTheme();
   const active = (path: string) =>
     pathname === path || (path !== '/' && pathname.startsWith(`${path}/`));
   const proposalsActive =
@@ -114,19 +120,12 @@ const Header = () => {
     );
   }
 
-  function choiceMenu(kind: 'language' | 'theme') {
-    const selected = kind === 'language' ? locale : theme;
-    const options =
-      kind === 'language'
-        ? locales.variants.map((value) => ({
-            value,
-            label: languageNames[value],
-          }))
-        : (['light', 'dark', 'system'] as const).map((value) => ({
-            value,
-            label: t(value),
-          }));
-    const label = `${t(kind)}: ${options.find((item) => item.value === selected)?.label}`;
+  function languageMenu() {
+    const options = locales.variants.map((value) => ({
+      value,
+      label: languageNames[value],
+    }));
+    const label = `${t('language')}: ${options.find((item) => item.value === locale)?.label}`;
     return (
       <Menu>
         <Tooltip type="label">
@@ -135,10 +134,7 @@ const Header = () => {
               <MenuTrigger aria-label={label} className="header-icon-button" />
             }
           >
-            <Icon
-              name={kind === 'language' ? 'languages' : themeIcons[theme]}
-              size={20}
-            />
+            <Icon name="languages" size={20} />
           </TooltipTrigger>
           <TooltipContent
             side="bottom"
@@ -153,17 +149,10 @@ const Header = () => {
           align="end"
           sideOffset={4}
           className={popupClass}
-          aria-label={t(kind)}
+          aria-label={t('language')}
         >
           <p className="type-caption text-text-secondary px-4 py-2">{label}</p>
-          <MenuRadioGroup
-            value={selected}
-            onValueChange={(value) =>
-              kind === 'language'
-                ? changeLanguage(value)
-                : setTheme(value as ThemePreference)
-            }
-          >
+          <MenuRadioGroup value={locale} onValueChange={changeLanguage}>
             {options.map((item) => (
               <MenuRadioItem
                 key={item.value}
@@ -171,9 +160,7 @@ const Header = () => {
                 closeOnSelect
                 className={`${rowClass} data-checked:bg-surface-sunken data-checked:font-semibold`}
               >
-                <span lang={kind === 'language' ? item.value : undefined}>
-                  {item.label}
-                </span>
+                <span lang={item.value}>{item.label}</span>
                 <MenuItemIndicator>
                   <Icon name="check" size={16} />
                 </MenuItemIndicator>
@@ -186,7 +173,10 @@ const Header = () => {
   }
 
   return (
-    <header className="border-border-subtle bg-surface-raised text-text-primary border-b">
+    <header
+      className="border-border-subtle bg-surface-raised text-text-primary border-b"
+      data-header-hydrated={hydrated}
+    >
       <div className="shell-container header-bar">
         <Link
           href="/"
@@ -219,8 +209,8 @@ const Header = () => {
           </NavigationMenu>
         </div>
         <div className="header-actions">
-          <div className="header-preference">{choiceMenu('language')}</div>
-          <div className="header-preference">{choiceMenu('theme')}</div>
+          <GlobalSearch variant="header" />
+          <div className="header-preference">{languageMenu()}</div>
           <NotificationDrawer />
           <WalletDropdown />
           <div className="header-mobile-trigger">

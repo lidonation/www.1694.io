@@ -1,5 +1,4 @@
 import record from '../../fixtures/publicSeo.json';
-import english from '../../../messages/en.json';
 import german from '../../../messages/de.json';
 import {
   localNavigationPaths,
@@ -330,11 +329,9 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
       check(`/${locale}`, expected).then((raw) => {
         cy.visit(`/${locale}`);
         cy.get('main').should('be.visible');
-        // Switching theme only works once React handlers are attached, so the
-        // DOM read below is the hydrated document, not the server HTML.
-        const label = (locale === 'en' ? english : german).shell.theme;
-        cy.get(`button[aria-label^="${label}:"]`).click();
-        cy.get('[role="menuitemradio"]').first().click();
+        // The header marks itself once React has hydrated it, so the DOM read
+        // below is the hydrated document, not the server HTML.
+        cy.get('header[data-header-hydrated=true]').should('exist');
         cy.document().then((document) => {
           const address = `${Cypress.config('baseUrl')}/${locale}`;
           expect(
