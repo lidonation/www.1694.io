@@ -42,15 +42,15 @@ const documentSchema = z.object({
     }),
   ),
 });
-const textFields = z.object({
+export const constitutionTextFields = z.object({
   textCheck: z.enum(['match', 'mismatch', 'unreachable']),
   textSource: z.string().nullable(),
   text: documentSchema.nullable(),
 });
-const response = constitutionVersionSchema.extend(textFields.shape);
+const response = constitutionVersionSchema.extend(constitutionTextFields.shape);
 export type ConstitutionDocument = z.infer<typeof documentSchema>;
 export type ConstitutionBlock = z.infer<typeof constitutionBlockSchema>;
-export type ConstitutionTextResult = z.infer<typeof textFields>;
+export type ConstitutionTextResult = z.infer<typeof constitutionTextFields>;
 
 export async function getConstitutionText(
   version: ConstitutionVersion,

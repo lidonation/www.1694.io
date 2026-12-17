@@ -13,6 +13,7 @@ import { RationaleTextEditor } from '@/components/votes/RationaleTextEditor';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
+import { cx } from '@/components/ui/classes';
 import {
   CHECKLIST_COMMENT_LIMIT,
   type ChecklistDraft,
@@ -81,13 +82,28 @@ export function RationaleDraftPage({
   scope,
   action,
   backHref,
+  onClose,
+  onBusyChange,
 }: {
   scope: RationaleScope;
   action: Pick<ActionReview, 'action' | 'title' | 'type'> &
     Partial<Pick<ActionReview, 'signals'>>;
-  backHref: string;
+  backHref?: string;
+  /** Set when the editor sits in a full-width dialog: back closes it, and wide screens get columns. */
+  onClose?: () => void;
+  /** Publishing is under way; the dialog must not close and abort it. */
+  onBusyChange?: (busy: boolean) => void;
 }) {
   const t = useTranslations('votingCenter.rationale');
+  const wide = Boolean(onClose);
+  const Heading = wide ? 'h2' : 'h1';
+  // In the dialog its own close button leaves; the page links back to the action.
+  const back = (variant?: 'text') =>
+    onClose ? null : (
+      <Button variant={variant} href={backHref}>
+        {t('back')}
+      </Button>
+    );
   const v = useTranslations('votingCenter');
   const checklist = useTranslations('votingCenter.checklist');
   const n = useTranslations('noteRationale');
@@ -139,6 +155,7 @@ export function RationaleDraftPage({
     else heading.current?.focus();
   }, [stage]);
   useEffect(() => () => operation.current?.abort(), []);
+  useEffect(() => onBusyChange?.(pending), [pending, onBusyChange]);
 
   const entry = ballot.entries.find(
     (entry) => entry.action === scope.actionRef,
@@ -149,46 +166,84 @@ export function RationaleDraftPage({
   if (!adopted && ballot.isSuccess) {
     setAdopted(true);
     const server = entry?.rationaleDraft ?? '';
+    // Local text the server never confirmed (closed or refreshed mid-save) is newer than the server copy.
+    const keepLocal = Boolean(draft.unsynced && draft.text);
     if (scope.role) {
       const publication = entry?.rationale ?? null;
-      setDraft({ ...draft, text: server || draft.text, publication });
+      setDraft({
+        ...draft,
+        text: keepLocal ? draft.text : server || draft.text,
+        publication,
+      });
       setStage(publication ? 'published' : 'write');
-    } else if (server && server !== draft.text) {
+    } else if (!keepLocal && server && server !== draft.text) {
       setDraft({ ...draft, text: server, publication: null });
       setStage('write');
     }
     if (server) setOnServer(true);
   }
   const serverTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const pushDraft = (text: string) => {
-    clearTimeout(serverTimer.current);
-    serverTimer.current = setTimeout(() => {
-      ballot.saveRationaleDraft(scope.actionRef, text).then(
-        () => setOnServer(true),
+  // Text typed but not yet sent; closing the dialog or leaving the page sends it at once.
+  const unsent = useRef<string | null>(null);
+  const sendDraft = useRef(() => {});
+  const saveToServer = ballot.saveRationaleDraft;
+  useLayoutEffect(() => {
+    sendDraft.current = () => {
+      clearTimeout(serverTimer.current);
+      const text = unsent.current;
+      if (text === null) return;
+      unsent.current = null;
+      saveToServer(scope.actionRef, text).then(
+        () => {
+          setOnServer(true);
+          const local = readRationaleDraft(scope);
+          if (local?.unsynced && local.text === text)
+            saveRationaleDraft(scope, { ...local, unsynced: undefined });
+        },
         () => setOnServer(false),
       );
-    }, 800);
+    };
+  });
+  const pushDraft = (text: string) => {
+    unsent.current = text;
+    clearTimeout(serverTimer.current);
+    serverTimer.current = setTimeout(() => sendDraft.current(), 800);
   };
-  useEffect(() => () => clearTimeout(serverTimer.current), []);
+  useEffect(() => {
+    const send = () => sendDraft.current();
+    window.addEventListener('pagehide', send);
+    return () => {
+      window.removeEventListener('pagehide', send);
+      send();
+    };
+  }, []);
   useEffect(() => {
     // A draft written before drafts were kept with the ballot moves there once.
     if (
-      !scope.role &&
       adopted &&
       entry &&
-      !entry.rationaleDraft &&
-      draft.text.trim()
+      draft.text.trim() &&
+      draft.text !== (entry.rationaleDraft ?? '') &&
+      (draft.unsynced || (!scope.role && !entry.rationaleDraft))
     )
       pushDraft(draft.text);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adopted]);
 
-  const store = (next: RationaleDraft) => {
+  const store = (value: RationaleDraft) => {
+    const changed = Boolean(
+      entry && value.text !== (entry.rationaleDraft ?? ''),
+    );
+    const next = { ...value, unsynced: changed || undefined };
     setDraft(next);
     setSaved(saveRationaleDraft(scope, next));
-    if (entry && next.text !== (entry.rationaleDraft ?? '')) {
+    if (changed) {
       setOnServer(null);
       pushDraft(next.text);
+    } else {
+      // Back to the server's text: nothing left to send.
+      unsent.current = null;
+      clearTimeout(serverTimer.current);
     }
     if (
       entry &&
@@ -344,8 +399,9 @@ export function RationaleDraftPage({
           return;
         }
         if (signal.aborted) return;
-        setDraft(next);
-        setSaved(saveRationaleDraft(scope, next));
+        const attached = { ...next, unsynced: undefined };
+        setDraft(attached);
+        setSaved(saveRationaleDraft(scope, attached));
         setOnServer(true);
       } else {
         store(next);
@@ -378,15 +434,30 @@ export function RationaleDraftPage({
   const file = prepared?.flow.snapshot().file;
   const invalid = problem === 'empty' || problem === 'tooLong';
   return (
-    <div className="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,45rem)_minmax(0,23rem)] xl:justify-between">
+    <div
+      className={
+        wide
+          ? cx(
+              'grid min-w-0 items-start gap-8 pb-6',
+              action.signals && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]',
+            )
+          : 'grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,45rem)_minmax(0,23rem)] xl:justify-between'
+      }
+    >
       <section className="flex min-w-0 flex-col gap-5">
         <header className="flex flex-col gap-2">
-          <h1 ref={heading} tabIndex={-1} className="type-title-xl">
+          <Heading
+            ref={heading}
+            tabIndex={-1}
+            className={wide ? 'type-title-md' : 'type-title-xl'}
+          >
             {t(headings[stage])}
-          </h1>
-          <p className="type-body-strong" translate="no" lang="">
-            {action.title ?? v('review.untitled')}
-          </p>
+          </Heading>
+          {!wide && (
+            <p className="type-body-strong" translate="no" lang="">
+              {action.title ?? v('review.untitled')}
+            </p>
+          )}
         </header>
         {stage === 'write' && (
           <form
@@ -394,190 +465,206 @@ export function RationaleDraftPage({
               event.preventDefault();
               review();
             }}
-            className="flex min-w-0 flex-col gap-3"
+            className={
+              wide
+                ? 'wide:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] grid min-w-0 items-start gap-x-8 gap-y-6'
+                : 'flex min-w-0 flex-col gap-3'
+            }
           >
-            <fieldset disabled={pending} className="min-w-0">
-              <RationaleTextEditor
-                text={draft.text}
-                invalid={invalid}
-                descriptionId={invalid ? problemId : undefined}
-                onChange={(text) => {
+            <div
+              className={
+                wide
+                  ? 'wide:sticky wide:top-0 flex min-w-0 flex-col gap-3'
+                  : 'contents'
+              }
+            >
+              <fieldset disabled={pending} className="min-w-0">
+                <RationaleTextEditor
+                  text={draft.text}
+                  invalid={invalid}
+                  descriptionId={invalid ? problemId : undefined}
+                  onChange={(text) => {
+                    setProblem(null);
+                    store({
+                      ...draft,
+                      text,
+                      privateSource: Boolean(text) && draft.privateSource,
+                      publication: null,
+                    });
+                  }}
+                />
+              </fieldset>
+              <div className="type-caption text-text-secondary flex flex-wrap justify-between gap-2">
+                <p role="status">
+                  {t(
+                    storageMessage(
+                      saved,
+                      Boolean(draft.text || draft.checklist),
+                      onServer === true,
+                    ),
+                  )}
+                </p>
+                <p>
+                  {t('counts', {
+                    words: rationaleText.trim().split(/\s+/u).filter(Boolean)
+                      .length,
+                    characters: rationaleText.length,
+                    limit: RATIONALE_CHARACTER_LIMIT,
+                  })}
+                </p>
+              </div>
+              {copied && (
+                <p role="status">
+                  {n('unchanged')}{' '}
+                  {copied.imagesRemoved > 0 &&
+                    n('imagesRemoved', { count: copied.imagesRemoved })}
+                </p>
+              )}
+              {problem && (
+                <p id={problemId} role="alert">
+                  {problem === 'checklistComments'
+                    ? checklist('fixComments')
+                    : t(problem)}
+                </p>
+              )}
+              <div className="flex flex-wrap gap-3">
+                <Button type="submit" pending={pending}>
+                  {t('review')}
+                </Button>
+                {!scope.role && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={pending || (auth.isAuthenticated && !canUseNotes)}
+                    onClick={(event) => {
+                      if (!auth.isAuthenticated) auth.requestSignIn();
+                      else if (canUseNotes) {
+                        noteButton.current =
+                          event.currentTarget as HTMLButtonElement;
+                        setPickNote(true);
+                      }
+                    }}
+                  >
+                    {n('useNote')}
+                  </Button>
+                )}
+                {back('text')}
+              </div>
+              {!scope.role && !canUseNotes && (
+                <p className="type-caption text-text-secondary">
+                  {t('notesSignIn')}
+                </p>
+              )}
+            </div>
+            <div className={wide ? 'flex min-w-0 flex-col gap-4' : 'contents'}>
+              <RationaleAssist
+                scope={scope}
+                actionType={action.type}
+                checklist={draft.checklist}
+                disabled={pending}
+                onSummary={(summary) => {
                   setProblem(null);
                   store({
                     ...draft,
-                    text,
-                    privateSource: Boolean(text) && draft.privateSource,
+                    text: draft.text.trim()
+                      ? `${summary}\n\n${draft.text}`
+                      : summary,
                     publication: null,
                   });
                 }}
+                onChecklist={changeChecklist}
               />
-            </fieldset>
-            <div className="type-caption text-text-secondary flex flex-wrap justify-between gap-2">
-              <p role="status">
-                {t(
-                  storageMessage(
-                    saved,
-                    Boolean(draft.text || draft.checklist),
-                    onServer === true,
-                  ),
-                )}
-              </p>
-              <p>
-                {t('counts', {
-                  words: rationaleText.trim().split(/\s+/u).filter(Boolean)
-                    .length,
-                  characters: rationaleText.length,
-                  limit: RATIONALE_CHARACTER_LIMIT,
-                })}
-              </p>
-            </div>
-            {copied && (
-              <p role="status">
-                {n('unchanged')}{' '}
-                {copied.imagesRemoved > 0 &&
-                  n('imagesRemoved', { count: copied.imagesRemoved })}
-              </p>
-            )}
-            {problem && (
-              <p id={problemId} role="alert">
-                {problem === 'checklistComments'
-                  ? checklist('fixComments')
-                  : t(problem)}
-              </p>
-            )}
-            <div className="flex flex-wrap gap-3">
-              <Button type="submit" pending={pending}>
-                {t('review')}
-              </Button>
-              {!scope.role && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  disabled={pending || (auth.isAuthenticated && !canUseNotes)}
-                  onClick={(event) => {
-                    if (!auth.isAuthenticated) auth.requestSignIn();
-                    else if (canUseNotes) {
-                      noteButton.current =
-                        event.currentTarget as HTMLButtonElement;
-                      setPickNote(true);
-                    }
-                  }}
-                >
-                  {n('useNote')}
-                </Button>
-              )}
-              <Button variant="text" href={backHref}>
-                {t('back')}
-              </Button>
-            </div>
-            {!scope.role && !canUseNotes && (
-              <p className="type-caption text-text-secondary">
-                {t('notesSignIn')}
-              </p>
-            )}
-            <RationaleAssist
-              scope={scope}
-              actionType={action.type}
-              checklist={draft.checklist}
-              disabled={pending}
-              onSummary={(summary) => {
-                setProblem(null);
-                store({
-                  ...draft,
-                  text: draft.text.trim()
-                    ? `${summary}\n\n${draft.text}`
-                    : summary,
-                  publication: null,
-                });
-              }}
-              onChecklist={changeChecklist}
-            />
-            <ConstitutionChecklist
-              type={action.type}
-              draft={draft.checklist}
-              pending={pending}
-              onChange={changeChecklist}
-            />
-          </form>
-        )}
-        {stage === 'review' && file && prepared && (
-          <>
-            <blockquote className="border-border-control bg-surface-sunken border-s-4 p-4">
-              <RationalePreview text={prepared.text} />
-            </blockquote>
-            <dl className="flex flex-col gap-2">
-              <div>
-                <dt className="type-caption-strong">{t('file')}</dt>
-                <dd>
-                  {t('fileSize', {
-                    bytes: new TextEncoder().encode(file.text).length,
-                  })}
-                </dd>
-              </div>
-              <div>
-                <dt className="type-caption-strong">{t('hash')}</dt>
-                <dd className="type-mono break-all">{file.hash}</dd>
-              </div>
-            </dl>
-            <Alert kind="warning" title={owner('permanent')}>
-              {t('permanence')}
-            </Alert>
-            {draft.privateSource && (
-              <div className="flex flex-col gap-2">
-                <p id={ackId}>{t('privateCopy')}</p>
-                <Checkbox
-                  label={n('ack')}
-                  checked={ack}
-                  onCheckedChange={setAck}
-                  disabled={pending}
-                />
-              </div>
-            )}
-            {problem && problem !== 'checklistComments' && (
-              <p role="alert">{t(problem)}</p>
-            )}
-            {problem === 'closed' && draft.checklist && (
               <ConstitutionChecklist
                 type={action.type}
                 draft={draft.checklist}
-                closed
-              />
-            )}
-            <div className="flex flex-wrap gap-3">
-              <Button
                 pending={pending}
-                pendingLabel={t('publishing')}
-                disabled={
-                  problem === 'closed' ||
-                  problem === 'attachmentChanged' ||
-                  (draft.privateSource && !ack)
-                }
-                aria-describedby={draft.privateSource ? ackId : undefined}
-                onClick={publish}
-              >
-                {t('publish')}
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={
-                  pending ||
-                  problem === 'closed' ||
-                  problem === 'attachmentChanged'
-                }
-                onClick={() => {
-                  setProblem(null);
-                  setStage('write');
-                }}
-              >
-                {t('edit')}
-              </Button>
-              {!pending && (
-                <Button variant="text" href={backHref}>
-                  {t('back')}
-                </Button>
-              )}
+                onChange={changeChecklist}
+              />
             </div>
-          </>
+          </form>
+        )}
+        {stage === 'review' && file && prepared && (
+          <div
+            className={
+              wide
+                ? 'wide:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] grid min-w-0 items-start gap-x-8 gap-y-5'
+                : 'contents'
+            }
+          >
+            <blockquote className="border-border-control bg-surface-sunken min-w-0 border-s-4 p-4">
+              <RationalePreview text={prepared.text} />
+            </blockquote>
+            <div className={wide ? 'flex min-w-0 flex-col gap-5' : 'contents'}>
+              <dl className="flex flex-col gap-2">
+                <div>
+                  <dt className="type-caption-strong">{t('file')}</dt>
+                  <dd>
+                    {t('fileSize', {
+                      bytes: new TextEncoder().encode(file.text).length,
+                    })}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="type-caption-strong">{t('hash')}</dt>
+                  <dd className="type-mono break-all">{file.hash}</dd>
+                </div>
+              </dl>
+              <Alert kind="warning" title={owner('permanent')}>
+                {t('permanence')}
+              </Alert>
+              {draft.privateSource && (
+                <div className="flex flex-col gap-2">
+                  <p id={ackId}>{t('privateCopy')}</p>
+                  <Checkbox
+                    label={n('ack')}
+                    checked={ack}
+                    onCheckedChange={setAck}
+                    disabled={pending}
+                  />
+                </div>
+              )}
+              {problem && problem !== 'checklistComments' && (
+                <p role="alert">{t(problem)}</p>
+              )}
+              {problem === 'closed' && draft.checklist && (
+                <ConstitutionChecklist
+                  type={action.type}
+                  draft={draft.checklist}
+                  closed
+                />
+              )}
+              <div className="flex flex-wrap gap-3">
+                <Button
+                  pending={pending}
+                  pendingLabel={t('publishing')}
+                  disabled={
+                    problem === 'closed' ||
+                    problem === 'attachmentChanged' ||
+                    (draft.privateSource && !ack)
+                  }
+                  aria-describedby={draft.privateSource ? ackId : undefined}
+                  onClick={publish}
+                >
+                  {t('publish')}
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={
+                    pending ||
+                    problem === 'closed' ||
+                    problem === 'attachmentChanged'
+                  }
+                  onClick={() => {
+                    setProblem(null);
+                    setStage('write');
+                  }}
+                >
+                  {t('edit')}
+                </Button>
+                {!pending && back('text')}
+              </div>
+            </div>
+          </div>
         )}
         {stage === 'published' && draft.publication && (
           <>
@@ -596,7 +683,7 @@ export function RationaleDraftPage({
             </dl>
             {saved === false && <p role="alert">{t('notSaved')}</p>}
             <div className="flex flex-wrap gap-3">
-              <Button href={backHref}>{t('back')}</Button>
+              {back()}
               <Button variant="secondary" onClick={() => setStage('write')}>
                 {t('edit')}
               </Button>
@@ -607,7 +694,10 @@ export function RationaleDraftPage({
       {action.signals && (
         <section
           aria-label={t('signals')}
-          className="xl:sticky-rail border-border-subtle bg-surface-raised rounded-large flex flex-col gap-3 border p-5"
+          className={cx(
+            wide ? 'lg:sticky lg:top-0' : 'xl:sticky-rail',
+            'border-border-subtle bg-surface-raised rounded-large flex flex-col gap-3 border p-5',
+          )}
         >
           <BallotChoiceControls
             credential={scope.credential}

@@ -23,6 +23,8 @@ const modalWidths = {
   rationale: 'w-[calc(100%-16px)] max-w-140',
   wallet: 'w-[calc(100%-32px)] max-w-none md:max-w-120',
   preferences: 'w-[calc(100vw-32px)] max-w-none md:max-w-140',
+  // A workspace over the page: the whole viewport less a margin that keeps the page in view.
+  full: 'w-[calc(100vw-16px)] max-w-none md:w-[calc(100vw-48px)]',
 } satisfies Record<NonNullable<ModalProps['size']>, string>;
 
 export function Modal({
@@ -49,7 +51,7 @@ export function Modal({
     if (!focusTitle || open === false) return;
     const heading = titleRef.current;
     const dialog = heading?.closest<HTMLElement>('[role="dialog"]');
-    if (size === 'rationale' || size === 'ballot') {
+    if (size === 'rationale' || size === 'ballot' || size === 'full') {
       if (bodyRef.current) bodyRef.current.scrollTop = 0;
       // Short viewports scroll the dialog rather than its body.
       if (dialog) dialog.scrollTop = 0;
@@ -81,7 +83,9 @@ export function Modal({
           '[@media(max-height:30rem)]:block [@media(max-height:30rem)]:scroll-py-2 [@media(max-height:30rem)]:overflow-y-auto [@media(max-height:30rem)]:overscroll-contain',
           size === 'ballot'
             ? 'h-fit max-h-[85dvh]'
-            : 'rounded-large inset-0 m-auto h-fit max-h-[calc(100dvh-24px)]',
+            : size === 'full'
+              ? 'rounded-large inset-0 m-auto h-[calc(100dvh-16px)] md:h-[calc(100dvh-48px)]'
+              : 'rounded-large inset-0 m-auto h-fit max-h-[calc(100dvh-24px)]',
           modalWidths[size],
           largeTargets &&
             '[&_button:not([role=checkbox])]:min-h-11 [&_button:not([role=checkbox])]:min-w-11',
@@ -96,7 +100,7 @@ export function Modal({
                 ref={titleRef}
                 tabIndex={focusTitle ? -1 : undefined}
                 className={cx(
-                  size === 'rationale'
+                  size === 'rationale' || size === 'full'
                     ? 'type-title-lg outline-none'
                     : 'type-title-sm',
                   'pt-3',
@@ -111,7 +115,7 @@ export function Modal({
               ref={titleRef}
               tabIndex={focusTitle ? -1 : undefined}
               className={cx(
-                size === 'rationale'
+                size === 'rationale' || size === 'full'
                   ? 'type-title-lg outline-none'
                   : 'type-title-sm',
                 'pt-3',
@@ -126,10 +130,11 @@ export function Modal({
         </div>
         <div
           ref={bodyRef}
-          tabIndex={size === 'rationale' ? 0 : undefined}
+          tabIndex={size === 'rationale' || size === 'full' ? 0 : undefined}
           className={cx(
-            'type-body-small min-w-0 overflow-y-auto overscroll-contain px-6 pt-3 [@media(max-height:30rem)]:overflow-visible',
-            size === 'rationale' &&
+            'min-w-0 overflow-y-auto overscroll-contain px-6 pt-3 [@media(max-height:30rem)]:overflow-visible',
+            size === 'full' ? 'md:px-8' : 'type-body-small',
+            (size === 'rationale' || size === 'full') &&
               'ui-focus:outline-2 ui-focus:outline-offset-[-2px] ui-focus:outline-focus-ring',
           )}
         >

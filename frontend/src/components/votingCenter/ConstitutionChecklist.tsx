@@ -18,9 +18,12 @@ import {
   outlinedControl,
   raisedPanel,
 } from '@/components/ui/classes';
+import { ConstitutionCitation } from './ConstitutionCitation';
 import {
   checklistHref,
   checklistItems,
+  checklistSource,
+  citationRange,
   checklistVersion,
   markedChecklistItems,
 } from '@/lib/votingCenter/constitutionChecklist';
@@ -78,7 +81,11 @@ export function checklistRationale(t: Translate, draft?: ChecklistDraft) {
   const marked = markedChecklistItems(draft);
   if (!marked.length) return '';
   return [
-    t('header', { version: data.version, epoch: data.inForceFromEpoch }),
+    t('header', {
+      version: data.version,
+      constitution: `v${data.mainnetVersionId}`,
+      epoch: data.inForceFromEpoch,
+    }),
     ...marked.map(({ item, mark, comment }) => {
       const line = t('line', {
         mark: t(`mark.${mark}`),
@@ -135,6 +142,7 @@ export function ConstitutionChecklist({
     );
   const citationLink = (citation?: ChecklistCitation) =>
     checklistHref(data, locale, CONFIGURED_NETWORK, history.data, citation);
+  const source = checklistSource(data, CONFIGURED_NETWORK, history.data);
   const items = checklistItems(data, actionType);
   const marked = markedChecklistItems(value);
   const counts = { yes: 0, no: 0, unsure: 0 };
@@ -224,10 +232,20 @@ export function ConstitutionChecklist({
                     <div className="flex flex-wrap gap-2">
                       {item.citations.map((citation) => {
                         const label = citationLabel(t, citation);
-                        return (
-                          <Link key={label} {...citationLink(citation)}>
+                        const link = citationLink(citation);
+                        // Only mainnet 1694.io serves a version this network lacks: link out to it.
+                        return link.external ? (
+                          <Link key={label} {...link}>
                             {label}
                           </Link>
+                        ) : (
+                          <ConstitutionCitation
+                            key={label}
+                            label={label}
+                            versionId={source.versionId}
+                            {...citationRange(citation)}
+                            href={link.href}
+                          />
                         );
                       })}
                     </div>

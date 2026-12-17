@@ -21,10 +21,37 @@ export function checklistItems(
   return [...data.common, ...data.byType[type]];
 }
 
+/** The first and, for a "through" cite, last section slug a citation covers. */
+export function citationRange(citation: ChecklistCitation) {
+  return {
+    from: citationFragment(citation),
+    to:
+      // A guardrail range stays inside its section; only section ranges widen.
+      'through' in citation && citation.through && !citation.guardrail
+        ? `appendix-${citation.appendix.toLowerCase()}-${citation.through.replaceAll('.', '-')}`
+        : undefined,
+  };
+}
+
 export function citationFragment(citation: ChecklistCitation) {
   if ('article' in citation)
     return `article-${citation.article.toLowerCase()}-section-${citation.section}`;
   return `appendix-${citation.appendix.toLowerCase()}-${citation.section.replaceAll('.', '-')}`;
+}
+
+/** The Constitution version a checklist cites, and whether only mainnet 1694.io serves its text. */
+export function checklistSource(
+  data: typeof constitutionChecklistV1,
+  network: ConstitutionHistory['network'],
+  history?: ConstitutionHistory,
+) {
+  const localId = history?.versions.find(
+    ({ anchor }) => anchor?.hash.toLowerCase() === data.anchorHash,
+  )?.id;
+  return {
+    versionId: localId ?? data.mainnetVersionId,
+    external: network === 'preview' && !localId,
+  };
 }
 
 export function checklistHref(
@@ -34,16 +61,13 @@ export function checklistHref(
   history?: ConstitutionHistory,
   citation?: ChecklistCitation,
 ) {
-  const localId = history?.versions.find(
-    ({ anchor }) => anchor?.hash.toLowerCase() === data.anchorHash,
-  )?.id;
-  const external = network === 'preview' && !localId;
+  const { versionId, external } = checklistSource(data, network, history);
   const prefix = external
     ? `https://www.1694.io/${encodeURIComponent(locale)}`
     : '';
   return {
     external,
-    href: `${prefix}${headerDestinations.constitution}?version=${encodeURIComponent(localId ?? data.mainnetVersionId)}${citation ? `#${citationFragment(citation)}` : ''}`,
+    href: `${prefix}${headerDestinations.constitution}?version=${encodeURIComponent(versionId)}${citation ? `#${citationFragment(citation)}` : ''}`,
   };
 }
 
