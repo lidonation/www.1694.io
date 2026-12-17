@@ -57,7 +57,9 @@ export function ProposalContext({
   entries,
   expanded,
   onExpand,
+  children,
 }: {
+  children?: React.ReactNode;
   action: string;
   epoch?: number;
   entries: readonly BallotEntry[];
@@ -175,9 +177,11 @@ export function ProposalContext({
             )}
         </div>
       )}
-      <div className="border-border-subtle border-y py-2">
+      {children}
+      <div>
         <Button
-          variant="text"
+          fullWidth
+          variant="secondary"
           aria-expanded={expanded}
           onClick={() => onExpand(!expanded)}
         >

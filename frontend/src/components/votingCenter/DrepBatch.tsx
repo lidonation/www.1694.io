@@ -51,6 +51,8 @@ import { ballotKey } from './useBallot';
 import { BallotTransaction } from './BallotTransaction';
 import { votingCenterKey } from './useVotingCenter';
 
+import { getDrepQueue } from '@/services/requests/votingCenter';
+import { pendingVotes } from './pendingVotes';
 import { batchProgressKey } from './BatchTransactions';
 import {
   writeBatchReceipt,
@@ -129,10 +131,18 @@ export function DrepBatch({
   const titles = new Map(
     actions.map(({ action, title }) => [action, title ?? t('review.untitled')]),
   );
-  const activeVotes = (entries: BallotEntry[]) =>
-    entries.filter(
-      (entry) => entry.inBallot && !readVoteReceipt(scope(entry.action)),
+  const activeVotes = async (entries: BallotEntry[]) => {
+    // Never reintroduce an already-cast choice from a fresh server ballot.
+    const queue = await client.fetchQuery({
+      queryKey: votingCenterKey(credential, 'queue'),
+      queryFn: ({ signal }) => getDrepQueue(signal),
+      staleTime: 0,
+      retry: false,
+    });
+    return pendingVotes(entries, queue.actions).filter(
+      (entry) => !readVoteReceipt(scope(entry.action)),
     );
+  };
 
   const invalidate = async () => {
     await client.invalidateQueries({ queryKey: ballotKey(credential) });
@@ -241,7 +251,7 @@ export function DrepBatch({
     );
   }
   async function build(wallet: CardanoApiWallet, entries: BallotEntry[]) {
-    const votes = activeVotes(entries);
+    const votes = await activeVotes(entries);
     if (!votes.length) {
       setReview(undefined);
       if (entries.some((entry) => entry.inBallot)) setProblem('pending');
@@ -342,7 +352,7 @@ export function DrepBatch({
       }
       const fresh = await readBallot(credential);
       client.setQueryData(ballotKey(credential), fresh);
-      const remaining = activeVotes(fresh.entries);
+      const remaining = await activeVotes(fresh.entries);
       if (
         snapshot(remaining) !== review.snapshot ||
         Date.now() - review.builtAt > DRAFT_REVIEW_MS
@@ -835,7 +845,16 @@ export function DrepBatch({
       }
     >
       <div className="flex min-w-0 flex-col gap-4 wrap-anywhere">
-        <p role="status" className={phase ? 'type-label' : 'sr-only'}>
+        <p
+          role="status"
+          className={phase ? 'type-label flex items-center gap-3' : 'sr-only'}
+        >
+          {phase && (
+            <span
+              aria-hidden="true"
+              className="text-action-primary size-5 rounded-full border-2 border-t-transparent motion-safe:animate-spin"
+            />
+          )}
           {phase ? t(`batch.phase.${phase}`) : ''}
         </p>
         {removed.map((entry) => (

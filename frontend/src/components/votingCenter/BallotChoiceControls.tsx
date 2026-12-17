@@ -19,14 +19,15 @@ export function BallotChoiceControls({
 }) {
   const t = useTranslations('votingCenter');
   const ballot = useBallot(credential);
-  const entry = ballot.entries.find((entry) => entry.action === action);
+  const saved = ballot.entries.find((entry) => entry.action === action);
+  const entry = saved?.choice === previousChoice ? undefined : saved;
   const disabled = ballot.isPending || ballot.isError || ballot.saving;
   return (
     <div className="ballot-choice flex min-w-0 flex-col gap-2">
       <RadioGroup
         name={`ballot-${action}`}
         label={t('review.yourChoice')}
-        value={entry?.choice ?? ''}
+        value={entry?.choice ?? previousChoice ?? ''}
         disabled={disabled}
         options={(['yes', 'no', 'abstain'] as const).map((value) => ({
           value,
@@ -39,10 +40,10 @@ export function BallotChoiceControls({
               choice: choice as BallotChoice['choice'],
               rationale:
                 rationale === undefined
-                  ? (entry?.rationale ?? null)
+                  ? (saved?.rationale ?? null)
                   : rationale,
-              includeSurvey: entry?.includeSurvey ?? true,
-              inBallot: true,
+              includeSurvey: saved?.includeSurvey ?? true,
+              inBallot: choice !== previousChoice,
             },
           })
         }
