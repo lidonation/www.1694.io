@@ -87,3 +87,40 @@ test('a 404 means no poll and is not retried', async () => {
   await waitFor(() => expect(result.current.isError).toBe(true));
   expect(axios.get).toHaveBeenCalledTimes(1);
 });
+
+const upstreamId = '1234567890abcdef12345678';
+const upstream = {
+  proposalId: upstreamId,
+  source: 'ekklesia',
+  historicalFinal: false,
+  options: ['Yes', 'No', 'Abstain'].map((label) => ({
+    label,
+    count: 0,
+    votingPower: '0',
+  })),
+  participation: { drepTotalVotes: null },
+  threshold: { percent: 67, comparison: 'gte', met: null },
+};
+test.each([
+  { state: 'live', certifiedAt: null },
+  { state: 'certified', certifiedAt: '2026-06-19T15:47:55.674Z' },
+])('accepts a $state Ekklesia result', async (state) => {
+  vi.mocked(axios.get).mockResolvedValue({ data: { ...upstream, ...state } });
+  const { result } = renderHook(
+    () => useProposalPollTally(upstreamId, 'ekklesia'),
+    { wrapper },
+  );
+  await waitFor(() => expect(result.current.data).toMatchObject(state));
+});
+test('rejects a certified Ekklesia result without a certification date', async () => {
+  vi.mocked(axios.get).mockResolvedValue({
+    data: { ...upstream, state: 'certified' },
+  });
+  const { result } = renderHook(
+    () => useProposalPollTally(upstreamId, 'ekklesia'),
+    { wrapper },
+  );
+  await waitFor(() => expect(result.current.isError).toBe(true), {
+    timeout: 3000,
+  });
+});

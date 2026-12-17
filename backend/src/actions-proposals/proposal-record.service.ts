@@ -297,7 +297,11 @@ export class ProposalRecordService {
         'No off-chain proposal source text has been imported for this record.',
       ),
       ...(upstreamText
-        ? { upstreamText, upstreamPoll: row.upstreamPoll ?? null }
+        ? {
+            upstreamText,
+            upstreamPoll: row.upstreamPoll ?? null,
+            ekklesiaId: row.upstream?.ekklesiaId ?? null,
+          }
         : {}),
       sources: uniqueSources,
     };

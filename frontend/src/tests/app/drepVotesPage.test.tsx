@@ -34,6 +34,9 @@ vi.mock('@/navigation', () => ({
   ),
 }));
 vi.mock('@/services/axiosInstance', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/hooks/useDrepBudgetBallots', () => ({
+  useDrepBudgetBallots: () => ({ data: [] }),
+}));
 const get = vi.mocked(axiosInstance.get);
 const agent = createAgent();
 const opening = () => ({

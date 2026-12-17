@@ -14,6 +14,7 @@ import { Alert } from '@/components/ui/Alert';
 import { AdaAmount, DateValue } from '@/components/formatting/Values';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { UpstreamPollSummary } from '@/components/budget/UpstreamPollSummary';
+import { EkklesiaResultsCard } from '@/components/budget/EkklesiaResultsCard';
 import { ActionId } from '@/components/governance/ActionId';
 import { MandateActionCard } from '@/components/budget/MandateActionCard';
 import { FigureStub } from '@/components/budget/FigureStub';
@@ -392,8 +393,12 @@ export function ProposalPage({
             >
               <h2 className="type-title-md">{t('upstreamSource')}</h2>
               {record.upstreamText.withdrawn && <p>{t('upstreamWithdrawn')}</p>}
-              {record.upstreamPoll && (
-                <UpstreamPollSummary poll={record.upstreamPoll} />
+              {record.ekklesiaId ? (
+                <EkklesiaResultsCard proposalId={record.ekklesiaId} />
+              ) : (
+                record.upstreamPoll && (
+                  <UpstreamPollSummary poll={record.upstreamPoll} />
+                )
               )}
               {record.upstreamText.summary && (
                 <div>
