@@ -2893,6 +2893,8 @@
       "yesShare": "{value} als Ja gezählt",
       "supportUnavailable": "Ja-Anteil nicht verfügbar",
       "required": "{value} Ja erforderlich",
+      "requiredFallback": "{value} Ja erforderlich (Ersatzwert)",
+      "nclThreshold": "Nettoänderungslimit: Mehr als {value} des aktiven DRep-Stimmgewichts müssen mit Ja stimmen",
       "thresholdUnavailable": "Schwelle nicht verfügbar"
     },
     "snapshotNonVoters": "Die Zahl der Nichtwählenden umfasst aktive DReps oder Pools im Stake-Snapshot; abgegebene Stimmen umfassen alle Stimmzettel.",
@@ -3989,6 +3991,9 @@
       "activityRateUnit": "Aktive DReps in Prozent der registrierten DReps zu Beginn jeder Epoche",
       "coverage": "DReps mit Stake",
       "networkHistory": "Netzwerkverlauf · nicht nach Gruppe getrennt",
+      "activeHistoryTitle": "{title} · Aktive DReps",
+      "scopedPowerDefinition": "An aktive DReps delegierte Stimmkraft. Die beiden automatischen Optionen werden nicht mitgezählt.",
+      "historyScopeNote": "Die Gruppenauswahl ändert die Momentaufnahme und den Verlauf der DRep-Anzahl. Die Verläufe für Stimmkraft, Konzentration und Stimmbeteiligung beziehen sich nur auf aktive DReps. Der Verlauf delegierender Adressen zeigt die Gesamtzahl im Netzwerk.",
       "activeShare": "{share} sind aktiv",
       "concentrationDetail": "des an DReps delegierten Stimmgewichts",
       "powerIncrease": "{value} mehr als in Epoche {epoch}",
@@ -5478,6 +5483,20 @@
     }
   },
   "votingCenter": {
+    "castCard": {
+      "proposedBy": "Vorgeschlagen von",
+      "requested": "beantragt",
+      "limit": "Obergrenze für Nettoänderungen (NCL): {amount}",
+      "related": "Weitere Anträge von {name} auf deinem Stimmzettel",
+      "combined": "Gesamtsumme einschließlich dieses Antrags",
+      "share": "{share} des NCL",
+      "signals": "{count, plural, one {# Delegatorensignal} other {# Delegatorensignale}}",
+      "breakdown": "Ja: {yes, number} · Nein: {no, number} · Enthaltungen: {abstain, number}",
+      "vote": "Deine Stimme",
+      "add": "Meine Begründung hinzufügen",
+      "left": "{days, plural, one {Noch # Tag} other {Noch # Tage}}",
+      "today": "Endet heute"
+    },
     "committeeReview": {
       "title": "Stimmen der Ausschussmitglieder",
       "loading": "Stimmen des Ausschusses werden geladen",

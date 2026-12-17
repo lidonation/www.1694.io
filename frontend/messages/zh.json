@@ -2893,6 +2893,8 @@
       "yesShare": "{value} 计为赞成",
       "supportUnavailable": "赞成比例不可用",
       "required": "需要 {value} 赞成",
+      "requiredFallback": "需要 {value} 赞成（备用值）",
+      "nclThreshold": "净变动上限：必须有超过 {value} 的活跃 DRep 投票权益投赞成票",
       "thresholdUnavailable": "门槛不可用"
     },
     "snapshotNonVoters": "未投票数量仅涵盖权益快照中的活跃 DRep 或权益池；已投票数量包含所有选票。",
@@ -3989,6 +3991,9 @@
       "activityRateUnit": "每个纪元开始时活跃 DRep 占已注册 DRep 的百分比",
       "coverage": "有质押的 DRep",
       "networkHistory": "网络历史数据 · 未按群体拆分",
+      "activeHistoryTitle": "{title} · 活跃 DRep",
+      "scopedPowerDefinition": "委托给活跃 DRep 的投票权。不计入两个自动选项。",
+      "historyScopeNote": "切换群体会更改快照和 DRep 的历史数量。投票权、集中度和投票参与率的历史数据仅涵盖活跃 DRep。委托地址的历史数据反映全网总数。",
       "activeShare": "{share} 为活跃状态",
       "concentrationDetail": "占委托给 DReps 的投票权",
       "powerIncrease": "多 {value}（相比纪元 {epoch}）",
@@ -5478,6 +5483,20 @@
     }
   },
   "votingCenter": {
+    "castCard": {
+      "proposedBy": "提案人：",
+      "requested": "申请金额",
+      "limit": "净变动限额（NCL）：{amount}",
+      "related": "你选票上来自{name}的其他提案",
+      "combined": "申请总额（含本次申请）",
+      "share": "占 NCL 的 {share}",
+      "signals": "{count, plural, other {# 条委托人意向反馈}}",
+      "breakdown": "{yes, number} 赞成 · {no, number} 反对 · {abstain, number} 弃权",
+      "vote": "你的投票",
+      "add": "添加我的投票理由",
+      "left": "{days, plural, other {还剩 # 天}}",
+      "today": "今天截止"
+    },
     "committeeReview": {
       "title": "委员会成员的投票",
       "loading": "正在加载委员会投票",

@@ -5,13 +5,18 @@ import { Button } from '@/components/ui/Button';
 import { RadioGroup } from '@/components/ui/RadioGroup';
 import type { BallotChoice } from '@/services/requests/votingCenterBallot';
 import { useBallot } from './useBallot';
+import { Field, FieldLabel } from '@ui-sdk/react/field';
+import { Radio, RadioGroup as Segments } from '@ui-sdk/react/radio';
+import { CastIcon } from './CastIcon';
 
 export function BallotChoiceControls({
   credential,
   action,
   rationale,
   previousChoice,
+  segmented = false,
 }: {
+  segmented?: boolean;
   credential: string;
   action: string;
   rationale?: BallotChoice['rationale'];
@@ -22,32 +27,50 @@ export function BallotChoiceControls({
   const saved = ballot.entries.find((entry) => entry.action === action);
   const entry = saved?.choice === previousChoice ? undefined : saved;
   const disabled = ballot.isPending || ballot.isError || ballot.saving;
+  const options = (['yes', 'no', 'abstain'] as const).map((value) => ({
+    value,
+    label: t(`choice.${value}`),
+  }));
+  const props = {
+    name: `ballot-${action}`,
+    value: entry?.choice ?? previousChoice ?? '',
+    disabled,
+    onValueChange: (choice: string) =>
+      ballot.save({
+        action,
+        value: {
+          choice: choice as BallotChoice['choice'],
+          rationale:
+            rationale === undefined ? (saved?.rationale ?? null) : rationale,
+          includeSurvey: saved?.includeSurvey ?? true,
+          inBallot: choice !== previousChoice,
+        },
+      }),
+  };
   return (
     <div className="ballot-choice flex min-w-0 flex-col gap-2">
-      <RadioGroup
-        name={`ballot-${action}`}
-        label={t('review.yourChoice')}
-        value={entry?.choice ?? previousChoice ?? ''}
-        disabled={disabled}
-        options={(['yes', 'no', 'abstain'] as const).map((value) => ({
-          value,
-          label: t(`choice.${value}`),
-        }))}
-        onValueChange={(choice) =>
-          ballot.save({
-            action,
-            value: {
-              choice: choice as BallotChoice['choice'],
-              rationale:
-                rationale === undefined
-                  ? (saved?.rationale ?? null)
-                  : rationale,
-              includeSurvey: saved?.includeSurvey ?? true,
-              inBallot: choice !== previousChoice,
-            },
-          })
-        }
-      />
+      {segmented ? (
+        <Field className="cast-vote-field" disabled={disabled}>
+          <FieldLabel>{t('castCard.vote')}</FieldLabel>
+          <Segments {...props} className="cast-options">
+            {options.map(({ value, label }) => {
+              return (
+                <label data-slot="label" key={value}>
+                  <Radio value={value} className="sr-only" />
+                  <CastIcon name={value} width={16} />
+                  {label}
+                </label>
+              );
+            })}
+          </Segments>
+        </Field>
+      ) : (
+        <RadioGroup
+          {...props}
+          label={t('review.yourChoice')}
+          options={options}
+        />
+      )}
       {entry && !entry.inBallot && (
         <Button
           variant="secondary"

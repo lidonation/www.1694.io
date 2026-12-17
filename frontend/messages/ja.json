@@ -2893,6 +2893,8 @@
       "yesShare": "{value}を賛成として集計",
       "supportUnavailable": "賛成の割合を取得できません",
       "required": "賛成{value}が必要",
+      "requiredFallback": "賛成{value}が必要（代替値）",
+      "nclThreshold": "純変動上限：アクティブなDRepの投票ステークの{value}を超える賛成が必要",
       "thresholdUnavailable": "しきい値を取得できません"
     },
     "snapshotNonVoters": "未投票数はステークスナップショット内の有効なDRepまたはプールを対象とし、投票数はすべての投票を含みます。",
@@ -3989,6 +3991,9 @@
       "activityRateUnit": "各エポック開始時点の登録済みDRepに占めるアクティブなDRepの割合",
       "coverage": "ステークのあるDRep",
       "networkHistory": "ネットワーク履歴（グループ別ではありません）",
+      "activeHistoryTitle": "{title} · アクティブなDRep",
+      "scopedPowerDefinition": "アクティブなDRepに委任された投票力です。2つの自動オプションは含みません。",
+      "historyScopeNote": "グループを切り替えると、スナップショットと過去のDRep数が変わります。投票力、集中度、投票参加率の履歴はアクティブなDRepのみが対象です。委任アドレスの履歴はネットワーク全体の合計です。",
       "activeShare": "{share}がアクティブ",
       "concentrationDetail": "DRepsに委任された投票力のうち",
       "powerIncrease": "{value}多い(エポック{epoch}比)",
@@ -5478,6 +5483,20 @@
     }
   },
   "votingCenter": {
+    "castCard": {
+      "proposedBy": "提案者：",
+      "requested": "の申請",
+      "limit": "純変動額の上限（NCL）：{amount}",
+      "related": "投票対象となっている{name}のその他の提案",
+      "combined": "この申請を含む申請総額",
+      "share": "NCLの{share}",
+      "signals": "{count, plural, other {委任者からの意思表示 #件}}",
+      "breakdown": "賛成 {yes, number} · 反対 {no, number} · 棄権 {abstain, number}",
+      "vote": "あなたの投票",
+      "add": "投票理由を追加",
+      "left": "{days, plural, other {残り#日}}",
+      "today": "本日締め切り"
+    },
     "committeeReview": {
       "title": "委員会メンバーの投票",
       "loading": "委員会の投票を読み込んでいます",

@@ -1,0 +1,857 @@
+{
+  "controls": [
+    {
+      "id": "intersect-budget-upstreams",
+      "keys": [
+        "EKKLESIA_API_URL",
+        "INTERSECT_PROPOSAL_MODULE_URL"
+      ],
+      "consumers": [
+        "queue-backend/src/budget-upstream/ekklesia-rate-limit.ts",
+        "queue-backend/src/budget-upstream/ekklesia.client.ts",
+        "queue-backend/src/budget-upstream/proposal-module.client.ts",
+        "chart/templates/deployment.queue.yaml"
+      ],
+      "scope": "Queue backend in Preview and Mainnet",
+      "default": "Public Intersect Ekklesia and Hydra proposal module API v0 endpoints.",
+      "unset": "Falls back to the public provider URLs when absent or empty.",
+      "timing": "Queue backend provider initialization",
+      "coupling": "Hydra proposal link validation uses the configured module origin; replicas sharing Ekklesia must share Redis.",
+      "risk": "Changing providers can change proposal identity, cached resource URLs and the rate-limit scope.",
+      "owner": "Intersect budget sync",
+      "disposition": "deploy-managed",
+      "decision": "Keep API origins deployment-managed; do not expose them as runtime settings."
+    },
+    {
+      "id": "entity-claim-entry",
+      "keys": [
+        "NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED"
+      ],
+      "consumers": [
+        "frontend/src/lib/entityClaimFeature.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Off in source.",
+      "unset": "Off unless exactly true (empty is off at the consumer).",
+      "timing": "Frontend build/container start",
+      "coupling": "Directory, entry and ownership UI; confirmation access is separate.",
+      "risk": "Hides entry, not backend authorization.",
+      "owner": "Entity registry",
+      "disposition": "live",
+      "decision": "Move public entry visibility only.",
+      "migration": {
+        "issue": 729,
+        "acceptance": "Test same-image toggle, direct entry and ownership UI, and working confirmation when disabled."
+      }
+    },
+    {
+      "id": "sitemap",
+      "keys": [
+        "SITEMAP_ENABLED"
+      ],
+      "consumers": [
+        "frontend/src/lib/sitemap.ts"
+      ],
+      "scope": "Canonical HTTPS Mainnet only",
+      "default": "Off in source.",
+      "unset": "Off unless exactly true (empty is off at the consumer).",
+      "timing": "Frontend request; env fixed for process lifetime",
+      "coupling": "Mainnet network ID, canonical host, edge searchIndexing/robots and caching.",
+      "risk": "Search indexing and public URL leakage.",
+      "owner": "Platform Operations",
+      "disposition": "live",
+      "decision": "Move sitemap emission only, not the edge policy.",
+      "migration": {
+        "issue": 729,
+        "acceptance": "Test cache refresh, off/on, canonical HTTPS, Preview and unchanged robots behavior."
+      }
+    },
+    {
+      "id": "treasury-drep-turnout",
+      "keys": [
+        "TREASURY_DREP_TURNOUT_ENABLED"
+      ],
+      "consumers": [
+        "backend/src/analytics/drep-voting-power-history.service.ts",
+        "frontend/src/app/[locale]/analytics/dreps/page.tsx"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Base Helm true; local opt-in.",
+      "unset": "Off unless exactly true (empty is off at the consumer).",
+      "timing": "Frontend render and backend request; deployment-owned env",
+      "coupling": "One ConfigMap key gates frontend analytics and backend history.",
+      "risk": "Frontend/API mismatch or inaccurate availability.",
+      "owner": "Analytics",
+      "disposition": "live",
+      "decision": "Move both readers atomically.",
+      "migration": {
+        "issue": 729,
+        "acceptance": "Both consumers use the same revision; test off/on, cache refresh and Preview parity."
+      }
+    },
+    {
+      "id": "delegation-count",
+      "keys": [
+        "DELEGATION_COUNT_ENABLED"
+      ],
+      "consumers": [
+        "backend/src/analytics/gateway-delegation-counts.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Helm and CI false.",
+      "unset": "Off unless exactly true (empty is off at the consumer).",
+      "timing": "Backend request; env fixed for process lifetime",
+      "coupling": "Requires supported Cardano gateway and applicable network.",
+      "risk": "Stale or misleading analytics.",
+      "owner": "Analytics",
+      "disposition": "live",
+      "decision": "Move read-only gateway guard.",
+      "migration": {
+        "issue": 729,
+        "acceptance": "Test disabled reads and enabled gateway capability on Preview, and preserve empty/failure coverage."
+      }
+    },
+    {
+      "id": "delegation-stake",
+      "keys": [
+        "DELEGATION_STAKE_ENABLED",
+        "PREVIEW_DELEGATION_STAKE_ENABLED"
+      ],
+      "consumers": [
+        "backend/src/analytics/gateway-delegation-stake.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "CI defaults false; Preview CI uses the legacy key if the primary is empty/unset.",
+      "unset": "Consumer uses alias on Preview only if primary is nullish; explicit false or empty primary wins at the consumer.",
+      "timing": "Backend request; env fixed for process lifetime",
+      "coupling": "Primary and Preview alias are one logical switch; requires gateway support.",
+      "risk": "Wrong precedence or misleading stake series.",
+      "owner": "Analytics",
+      "disposition": "live",
+      "decision": "Migrate one key; retain parity before removing alias.",
+      "migration": {
+        "issue": 729,
+        "acceptance": "Verify Preview capability, alias precedence including empty/false, and both toggle directions."
+      }
+    },
+    {
+      "id": "action-turnout-source",
+      "keys": [
+        "GATEWAY_ACTION_TURNOUT",
+        "PREVIEW_GATEWAY_ACTION_TURNOUT"
+      ],
+      "consumers": [
+        "backend/src/governance-actions/governance-action-record.service.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "CI defaults true in both; bare Helm defaults false.",
+      "unset": "Off unless exactly true (empty is off at the consumer).",
+      "timing": "Backend request; env fixed for process lifetime",
+      "coupling": "Preview CI input maps to the same backend key; switches proposal turnout enrichment.",
+      "risk": "Reported turnout semantics and gateway load.",
+      "owner": "Governance data",
+      "disposition": "live",
+      "decision": "Pilot Preview only until verified.",
+      "migration": {
+        "issue": 729,
+        "acceptance": "Test gateway-capable Preview on/off with equivalent baseline and correct unavailable-data behavior."
+      }
+    },
+    {
+      "id": "activity-feed-cip179",
+      "keys": [
+        "CIP179_FEED_ACTIVITY"
+      ],
+      "consumers": [
+        "backend/src/activity/activity.service.ts",
+        "backend/src/governance/governance.service.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Off in source.",
+      "unset": "Off unless exactly true (empty is off at the consumer).",
+      "timing": "Backend request; env fixed for process lifetime",
+      "coupling": "Shared by activity-feed and governance paths; actions must meet applicability checks.",
+      "risk": "Partial feed or incorrect activity provenance.",
+      "owner": "Governance data",
+      "disposition": "live",
+      "decision": "Candidate subject to feed parity.",
+      "migration": {
+        "issue": 729,
+        "acceptance": "Assert both consumers follow one revision and preserve applicability and existing activity data."
+      }
+    },
+    {
+      "id": "action-sentiment-read",
+      "keys": [
+        "ACTION_SENTIMENT_READ_ENABLED",
+        "PREVIEW_ACTION_SENTIMENT_READ_ENABLED"
+      ],
+      "consumers": [
+        "backend/src/voting-center/action-sentiment-read/sentiment-read.service.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Preview CI true; base Helm false, used by production.",
+      "unset": "Off unless exactly true (empty is off at the consumer).",
+      "timing": "Backend request; env fixed for process lifetime",
+      "coupling": "Preview CI alias; gates sentiment read projection, not voting.",
+      "risk": "Exposes an incomplete or stale projection.",
+      "owner": "Voting Center",
+      "disposition": "live",
+      "decision": "Require operator gate and dependency checks.",
+      "migration": {
+        "issue": 729,
+        "acceptance": "Verify enabled/disabled projection and source dependency before operator access."
+      }
+    },
+    {
+      "id": "govtool-budget-archive",
+      "keys": [
+        "GOVTOOL_BUDGET_ARCHIVE_ENABLED"
+      ],
+      "consumers": [
+        "backend/src/actions-proposals/govtool-budget-archive.service.ts",
+        "backend/src/common/validation/env.schema.ts"
+      ],
+      "scope": "Preview only",
+      "default": "Preview CI forces true; base Helm false.",
+      "unset": "Off unless exactly true (empty is off at the consumer).",
+      "timing": "Backend request; env fixed for process lifetime",
+      "coupling": "Backend checks CARDANO_NETWORK and archive dependency; boot validation for nonempty input.",
+      "risk": "Cross-network archival data or misleading availability.",
+      "owner": "Governance data",
+      "disposition": "live",
+      "decision": "Keep Preview-only and operator-gated.",
+      "migration": {
+        "issue": 729,
+        "acceptance": "Verify archive dependency, Preview on/off, and Mainnet stays unavailable."
+      }
+    },
+    {
+      "id": "feedback-intake",
+      "keys": [
+        "COMMUNITY_FEEDBACK_ENABLED"
+      ],
+      "consumers": [
+        "backend/src/community-feedback/community-feedback.service.ts",
+        "backend/src/community-feedback/feedback-contact.service.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "CI defaults false.",
+      "unset": "CI treats unset/empty as false; runtime requires exact true.",
+      "timing": "Deploy preparation and backend request",
+      "coupling": "Protected pipeline provisions bot identity; also gates feedback contact mail.",
+      "risk": "Writes to GitLab; stale enable could reopen intake.",
+      "owner": "Community",
+      "disposition": "live",
+      "decision": "Pause only after credential parity; keep protected deploy eligibility independent.",
+      "migration": {
+        "issue": 730,
+        "acceptance": "Test runtime pause before GitLab write, authorization, outage and resume without duplicates."
+      }
+    },
+    {
+      "id": "feedback-mail",
+      "keys": [
+        "COMMUNITY_FEEDBACK_MAIL_ENABLED"
+      ],
+      "consumers": [
+        "backend/src/community-feedback/feedback-contact.service.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Off without explicit enable and approved version.",
+      "unset": "Missing/empty fails the opt-in or version check.",
+      "timing": "Backend request; env fixed for process lifetime",
+      "coupling": "Intake switch, approval version, mail destination and transport.",
+      "risk": "Unapproved or duplicate outbound mail.",
+      "owner": "Community",
+      "disposition": "live",
+      "decision": "Candidate for a separate pause-only override; never bypass deployment eligibility.",
+      "migration": {
+        "issue": 730,
+        "acceptance": "Test pause before enqueue and delivery, approval remains required, and outages do not resume mail."
+      }
+    },
+    {
+      "id": "feedback-mail-prerequisites",
+      "keys": [
+        "COMMUNITY_FEEDBACK_MAIL_TEXT_APPROVED"
+      ],
+      "consumers": [
+        "backend/src/community-feedback/feedback-contact.service.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Off without explicit enable and approved version.",
+      "unset": "Missing/empty fails the opt-in or version check.",
+      "timing": "Backend request; env fixed for process lifetime",
+      "coupling": "Intake switch, approval version, mail destination and transport.",
+      "risk": "Unapproved or duplicate outbound mail.",
+      "owner": "Community",
+      "disposition": "deploy-managed",
+      "decision": "Keep release-approved content and transport mode deployment-managed. Runtime pause must not bypass these prerequisites."
+    },
+    {
+      "id": "translation-intake",
+      "keys": [
+        "TRANSLATION_VOLUNTEERS_ENABLED"
+      ],
+      "consumers": [
+        "backend/src/translation-volunteers/translation-volunteers.module.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Off in source.",
+      "unset": "Off unless exactly true (empty is off at the consumer).",
+      "timing": "Backend request; env fixed for process lifetime",
+      "coupling": "Requires the independently provisioned transport secret and existing validation.",
+      "risk": "Unauthorized volunteer intake or mail.",
+      "owner": "Community",
+      "disposition": "live",
+      "decision": "Pause-only candidate; never move credentials.",
+      "migration": {
+        "issue": 730,
+        "acceptance": "Verify boundary blocks side effects while paused, with direct API and outage cases."
+      }
+    },
+    {
+      "id": "adder-notifications",
+      "keys": [
+        "ADDER_NOTIFICATIONS_ENABLED",
+        "PREVIEW_ADDER_NOTIFICATIONS_ENABLED",
+        "MAINNET_ADDER_NOTIFICATIONS_ENABLED"
+      ],
+      "consumers": [
+        "backend/src/notifications/adder-notifications.ts",
+        "backend/src/notifications/notification-subscriptions.controller.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Both CI inputs default false.",
+      "unset": "Off unless exactly true (empty is off at the consumer).",
+      "timing": "Backend request; env fixed for process lifetime",
+      "coupling": "Network-scoped CI inputs map to one backend gate; separate stream and webhook/Telegram credentials.",
+      "risk": "Duplicate or unwanted external notifications.",
+      "owner": "Notifications",
+      "disposition": "live",
+      "decision": "Pause-only candidate; leave stream and credentials deployment-owned.",
+      "migration": {
+        "issue": 730,
+        "acceptance": "Verify API and delivery pause, no duplicate replay, and outage cannot restore enabled."
+      }
+    },
+    {
+      "id": "entity-mail",
+      "keys": [
+        "ENTITY_MAIL_ENABLED"
+      ],
+      "consumers": [
+        "backend/src/entity-messages/entity-message-delivery.service.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Off unless enable and layout approval are present.",
+      "unset": "Unset/empty enable or layout disables; unapproved text is not used.",
+      "timing": "Backend request; env fixed for process lifetime",
+      "coupling": "Approval versions and claim mail transport are separate prerequisites.",
+      "risk": "Outbound delivery and approved-copy integrity.",
+      "owner": "Entity registry",
+      "disposition": "live",
+      "decision": "Candidate for a separate pause-only override; never bypass deployment eligibility.",
+      "migration": {
+        "issue": 730,
+        "acceptance": "Test pause at send boundary, approvals, and no duplicates on resume."
+      }
+    },
+    {
+      "id": "entity-mail-prerequisites",
+      "keys": [
+        "ENTITY_MAIL_LAYOUT_APPROVED",
+        "ENTITY_MAIL_TEXT_APPROVED"
+      ],
+      "consumers": [
+        "backend/src/entity-messages/entity-message-delivery.service.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Off unless enable and layout approval are present.",
+      "unset": "Unset/empty enable or layout disables; unapproved text is not used.",
+      "timing": "Backend request; env fixed for process lifetime",
+      "coupling": "Approval versions and claim mail transport are separate prerequisites.",
+      "risk": "Outbound delivery and approved-copy integrity.",
+      "owner": "Entity registry",
+      "disposition": "deploy-managed",
+      "decision": "Keep release-approved content and transport mode deployment-managed. Runtime pause must not bypass these prerequisites."
+    },
+    {
+      "id": "claim-mail",
+      "keys": [
+        "CLAIM_MAIL_ENABLED"
+      ],
+      "consumers": [
+        "backend/src/entity-claims/claim-mail.service.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Deployment enables mail only in a provisioned mode; otherwise off.",
+      "unset": "Runtime requires exact true, approved text and valid transport/URL.",
+      "timing": "Backend request; env fixed for process lifetime",
+      "coupling": "SMTP provisioning, confirmation URL and approved template.",
+      "risk": "Redirect or unintended mail delivery.",
+      "owner": "Entity registry",
+      "disposition": "live",
+      "decision": "Candidate for a separate pause-only override; never bypass deployment eligibility.",
+      "migration": {
+        "issue": 730,
+        "acceptance": "Verify sandbox/live isolation and direct send boundary; no CMS edit of mode, template approval or SMTP."
+      }
+    },
+    {
+      "id": "claim-mail-prerequisites",
+      "keys": [
+        "CLAIM_MAIL_TEXT_APPROVED",
+        "claimMail.mode"
+      ],
+      "consumers": [
+        "backend/src/entity-claims/claim-mail.service.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Helm disabled; protected Preview sandbox, production live.",
+      "unset": "Unset Helm mode disables; runtime requires exact true, approved text and valid transport/URL.",
+      "timing": "Helm render and backend request",
+      "coupling": "SMTP provisioning, confirmation URL and approved template.",
+      "risk": "Redirect or unintended mail delivery.",
+      "owner": "Entity registry",
+      "disposition": "deploy-managed",
+      "decision": "Keep release-approved content and transport mode deployment-managed. Runtime pause must not bypass these prerequisites."
+    },
+    {
+      "id": "survey-publish",
+      "keys": [
+        "VOTING_CENTER_SURVEY_PUBLISH_ENABLED"
+      ],
+      "consumers": [
+        "backend/src/action-surveys/survey-publisher.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Helm and CI false.",
+      "unset": "Off unless exactly true (empty is off at the consumer).",
+      "timing": "Backend request; env fixed for process lifetime",
+      "coupling": "Submission, witness/signing and platform wallet remain separate from admission.",
+      "risk": "On-chain write; fail closed.",
+      "owner": "Voting Center",
+      "disposition": "deploy-managed",
+      "decision": "Keep deployment-managed pending a separately approved pause-only design."
+    },
+    {
+      "id": "note-key-publication",
+      "keys": [
+        "VOTING_CENTER_NOTE_KEY_PUBLICATION_ENABLED"
+      ],
+      "consumers": [
+        "backend/src/voting-center/note-key-announcement.controller.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Off in source.",
+      "unset": "Off unless exactly true (empty is off at the consumer).",
+      "timing": "Backend request; env fixed for process lifetime",
+      "coupling": "Controller gate plus signed key announcement validation.",
+      "risk": "Changes public key registry; fail closed.",
+      "owner": "Voting Center",
+      "disposition": "deploy-managed",
+      "decision": "Keep deployment-managed pending approved pause-only design."
+    },
+    {
+      "id": "adder-stream",
+      "keys": [
+        "PREVIEW_ADDER_STREAM_ENABLED",
+        "MAINNET_ADDER_STREAM_ENABLED",
+        "PREVIEW_ADDER_START_POINT",
+        "MAINNET_ADDER_START_POINT"
+      ],
+      "consumers": [
+        "chart/templates/statefulset.adder.yaml"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "CI off in both.",
+      "unset": "Empty/unset enable maps to false; start point defaults empty.",
+      "timing": "Helm render / deployment",
+      "coupling": "Separate stream workload plus matching network and backend webhook consumer.",
+      "risk": "Replay, backfill, and external traffic.",
+      "owner": "Notifications",
+      "disposition": "deploy-managed",
+      "decision": "Retain deployment control."
+    },
+    {
+      "id": "committee-snapshot",
+      "keys": [
+        "COMMITTEE_SNAPSHOT_NETWORK",
+        "COMMITTEE_EPOCH_SEMANTICS"
+      ],
+      "consumers": [
+        "backend/src/governance/committee-epoch.ts",
+        "backend/src/governance/snapshot-network.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "No snapshot route without opted-in network.",
+      "unset": "Preview network opts in; Mainnet also requires exact closing_epoch; otherwise disabled.",
+      "timing": "Backend request; env fixed for process lifetime",
+      "coupling": "Requires correct epoch provenance and backend chain identity.",
+      "risk": "Wrong snapshot/certified semantics.",
+      "owner": "Governance data",
+      "disposition": "deploy-managed",
+      "decision": "Retain deployment control."
+    },
+    {
+      "id": "wallet-link-confirmation",
+      "keys": [
+        "WALLET_LINK_MAINNET_CONFIRMATIONS"
+      ],
+      "consumers": [
+        "backend/src/entity-wallet-links/entity-wallet-links.service.ts",
+        "queue-backend/src/wallet-link-proof/wallet-link-proof.worker.ts"
+      ],
+      "scope": "Mainnet proof workers",
+      "default": "No Mainnet link without valid required depth.",
+      "unset": "Unset/invalid prevents Mainnet linking.",
+      "timing": "Queue job / backend verification",
+      "coupling": "Matches Cardano network and proof policy.",
+      "risk": "Chain finality and wallet ownership.",
+      "owner": "Voting Center",
+      "disposition": "deploy-managed",
+      "decision": "Retain deployment control."
+    },
+    {
+      "id": "gateway-quota",
+      "keys": [
+        "CARDANO_BATCH_DAILY_LIMIT",
+        "CARDANO_DAILY_LIMIT",
+        "CARDANO_QUOTA_PRIMARY_SCOPE",
+        "DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT"
+      ],
+      "consumers": [
+        "backend/src/analytics/drep-voting-power-history.service.ts",
+        "backend/src/blockfrost/request-budget.ts",
+        "queue-backend/src/blockfrost/request-budget.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Source service defaults; batch allowance defaults to zero.",
+      "unset": "Unset delegates to source defaults; invalid budgets can fail initialization.",
+      "timing": "Backend and queue initialization",
+      "coupling": "Shared gateway, per-scope quota and Redis; API and queue must agree.",
+      "risk": "Service exhaustion or inconsistent quota.",
+      "owner": "Platform Operations",
+      "disposition": "deploy-managed",
+      "decision": "Retain deployment control."
+    },
+    {
+      "id": "ipfs-gateway-fallback",
+      "keys": [
+        "IPFS_GATEWAY_URL",
+        "IPFS_KUBO_GATEWAY_URL"
+      ],
+      "consumers": [
+        "backend/src/common/validation/env.schema.ts",
+        "backend/src/constitution/constitution-texts.service.ts",
+        "backend/src/drep/metadata-fetcher.ts",
+        "backend/src/ipfs/ipfs.service.ts",
+        "backend/src/notifications/voting-center-notices.ts",
+        "queue-backend/src/blockfrost/blockfrost.service.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Deployed primary is required by CI; local backend can use legacy Kubo gateway.",
+      "unset": "Backend chooses nonempty primary, then Kubo; missing both leaves no usable gateway.",
+      "timing": "Backend/queue initialization and some request reads",
+      "coupling": "Chart filters legacy Kubo key; provider URL is not CMS-configurable.",
+      "risk": "Traffic routing and trust boundary.",
+      "owner": "Platform Operations",
+      "disposition": "deploy-managed",
+      "decision": "Retain deployment control."
+    },
+    {
+      "id": "search-indexing",
+      "keys": [
+        "searchIndexing"
+      ],
+      "consumers": [
+        "chart/templates/_search-indexing.tpl",
+        "chart/templates/search-indexing.yaml"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Base Helm noindex; production overlay page.",
+      "unset": "Use base chart default and explicit production overlay; production guard rejects noindex.",
+      "timing": "Helm render / edge",
+      "coupling": "Route headers, production hostname guard and frontend sitemap eligibility.",
+      "risk": "Unintended indexing or deindexing.",
+      "owner": "Platform Operations",
+      "disposition": "deploy-managed",
+      "decision": "Retain deployment control."
+    },
+    {
+      "id": "deploy-website",
+      "keys": [
+        "DEPLOY_WEBSITE"
+      ],
+      "consumers": [
+        ".gitlab-ci.yml"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "GitLab YAML true.",
+      "unset": "Only true passes deploy/build rules.",
+      "timing": "Pipeline creation",
+      "coupling": "Image build, Preview rollout and manual production job.",
+      "risk": "Could unexpectedly skip deployments.",
+      "owner": "Platform Operations",
+      "disposition": "deploy-managed",
+      "decision": "Retain deployment control."
+    },
+    {
+      "id": "retired-gateway-routes",
+      "keys": [
+        "BLOCKFROST_NETWORK_URL",
+        "BLOCKFROST_NETWORK_PROJECT_ID",
+        "BLOCKFROST_NETWORK_URL_FALLBACK",
+        "BLOCKFROST_NETWORK_PROJECT_ID_FALLBACK",
+        "GOVERNANCE_TIP_GATEWAY",
+        "COMMITTEE_GATEWAY",
+        "DREP_VOTES_GATEWAY",
+        "DREP_DIRECTORY_GATEWAY",
+        "DREP_DIRECTORY_SNAPSHOT_GATEWAY",
+        "DREP_PROFILE_GATEWAY",
+        "DREP_VOTING_POWER_HISTORY_ENABLED",
+        "DREP_NETWORK_VOTING_POWER_HISTORY_ENABLED"
+      ],
+      "consumers": [
+        "chart/templates/_app-env.tpl"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Filtered by Helm.",
+      "unset": "No effective app switch.",
+      "timing": "Helm render",
+      "coupling": "Gateway-only architecture supersedes these inputs.",
+      "risk": "Removing chart filters can reintroduce obsolete keys from preserved env.",
+      "owner": "Governance data",
+      "disposition": "retired",
+      "decision": "Retired; remove filters only after Ops verifies no stale keys remain."
+    },
+    {
+      "id": "retired-drep-snapshot",
+      "keys": [
+        "DREP_EPOCH_SEMANTICS",
+        "DREP_SNAPSHOT_NETWORK"
+      ],
+      "consumers": [
+        "backend/.env.example"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Example only.",
+      "unset": "No effective reader.",
+      "timing": "None",
+      "coupling": "Current DRep paths use gateway data.",
+      "risk": "Misleading operators.",
+      "owner": "Governance data",
+      "disposition": "retired",
+      "decision": "Confirm no other deploy consumer, then remove example keys."
+    },
+    {
+      "id": "validation-only-tallies",
+      "keys": [
+        "GOVERNANCE_STAKE_TALLIES_ENABLED"
+      ],
+      "consumers": [
+        "backend/src/common/validation/env.schema.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Optional boolean validated at boot.",
+      "unset": "Empty/unset accepted by validator; no behavior change.",
+      "timing": "Backend boot validation only",
+      "coupling": "Certified tallies remain gateway-owned.",
+      "risk": "Misleading flag; malformed value fails boot.",
+      "owner": "Governance data",
+      "disposition": "retired",
+      "decision": "Confirm no deploy consumers before removing validator and example setting."
+    },
+    {
+      "id": "legacy-ipfs-example",
+      "keys": [
+        "IPFS_GATEWAY"
+      ],
+      "consumers": [
+        "backend/.env.example"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Example only.",
+      "unset": "No effective reader.",
+      "timing": "None",
+      "coupling": "Actual readers use IPFS_GATEWAY_URL.",
+      "risk": "Misleading config.",
+      "owner": "Platform Operations",
+      "disposition": "retired",
+      "decision": "Confirm no external consumers, then remove example key."
+    }
+  ],
+  "excluded": [
+    {
+      "id": "network-and-auth",
+      "owner": "Platform Operations",
+      "decision": "Network identity, authorization and proof trust boundaries; never CMS controlled.",
+      "keys": [
+        "ADDER_NETWORK_MAGIC",
+        "AUTH_ALLOWED_ORIGINS",
+        "AUTH_LOGIN_DOMAIN",
+        "AUTH_NETWORK_ID",
+        "CARDANO_EPOCH_ANCHOR_MS",
+        "CARDANO_NETWORK",
+        "ENTITY_DISPUTE_TRUSTED_PROXIES",
+        "GOVTOOL_SESSION_ENCRYPTION_KEY",
+        "JWT_SECRET",
+        "NEXT_PUBLIC_NETWORK_ID",
+        "NEXT_PUBLIC_NETWORK_MODE"
+      ]
+    },
+    {
+      "id": "workflow-secrets-and-destinations",
+      "owner": "Platform Operations",
+      "decision": "Transport credentials, account identifiers, signing keys and fixed destinations; not app toggles.",
+      "keys": [
+        "ADDER_NOTIFICATION_WEBHOOK_SECRET",
+        "CLAIM_MAIL_CONFIRM_URL",
+        "CLAIM_MAIL_FROM_ADDRESS",
+        "CLAIM_MAIL_SMTP_CREDENTIALS",
+        "CLAIM_MAIL_SMTP_HOST",
+        "CLAIM_MAIL_SMTP_PASSWORD",
+        "CLAIM_MAIL_SMTP_PORT",
+        "CLAIM_MAIL_SMTP_USER",
+        "COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID",
+        "COMMUNITY_FEEDBACK_GITLAB_PROJECT",
+        "COMMUNITY_FEEDBACK_GITLAB_TOKEN",
+        "COMMUNITY_FEEDBACK_MAIL_PAGE_URL",
+        "COMMUNITY_FEEDBACK_MAIL_SECRET",
+        "COMMUNITY_FEEDBACK_MAIL_WEBHOOK_SECRET",
+        "NOTIFICATION_TELEGRAM_BOT_TOKEN",
+        "NOTIFICATION_TELEGRAM_BOT_USERNAME",
+        "NOTIFICATION_TELEGRAM_WEBHOOK_SECRET",
+        "OUTPUT_WEBHOOK_PASSWORD",
+        "VOTING_CENTER_PLATFORM_PAYMENT_KEY",
+        "VOTING_CENTER_VERIFIED_DONATION_DESTINATION",
+        "VOTING_CENTER_WALLET_SECRET",
+        "WEBLATE_METRICS_READ_TOKEN"
+      ]
+    },
+    {
+      "id": "service-connections",
+      "owner": "Platform Operations",
+      "decision": "Provider endpoints, credentials, origins and public integration identifiers; deployment/bootstrap only.",
+      "keys": [
+        "APP_PORT",
+        "CARDANO_API_PROJECT_ID",
+        "CARDANO_API_URL",
+        "DATABASE_HOST",
+        "DATABASE_NAME",
+        "DATABASE_PASSWORD",
+        "DATABASE_PORT",
+        "DATABASE_URL",
+        "DATABASE_USERNAME",
+        "HOST",
+        "IPFS_CLUSTER_API_PASSWORD",
+        "IPFS_CLUSTER_API_URL",
+        "IPFS_CLUSTER_API_USER",
+        "KOIOS_TREASURY_URL",
+        "METRICS_BASE_URL",
+        "NEXT_PUBLIC_BASE_URL_API",
+        "NEXT_PUBLIC_BASE_URL_GOVTOOL_API",
+        "NEXT_PUBLIC_FATHOM_ENVIRONMENT_ID",
+        "NEXT_PUBLIC_IPFS_GATEWAY",
+        "NEXT_PUBLIC_PDF_BASE_URL",
+        "NEXT_PUBLIC_SPROUT_ENVIRONMENT_ID",
+        "NODE_ENV",
+        "OTEL_EXPORTER_OTLP_ENDPOINT",
+        "OTEL_EXPORTER_OTLP_INSECURE",
+        "OTEL_EXPORTER_OTLP_PROTOCOL",
+        "OTEL_POD_NAME",
+        "OTEL_POD_NAMESPACE",
+        "OTEL_RESOURCE_ATTRIBUTES",
+        "OTEL_SERVICE_NAME",
+        "PDF_BASE_URL",
+        "PORT",
+        "PUBLIC_API_ORIGIN",
+        "REDIS_HOST",
+        "REDIS_PASSWORD",
+        "REDIS_PORT",
+        "REDIS_USERNAME",
+        "RUSTFS_ACCESS_KEY_ID",
+        "RUSTFS_BUCKET",
+        "RUSTFS_ENDPOINT",
+        "RUSTFS_REGION",
+        "RUSTFS_SECRET_ACCESS_KEY",
+        "SITE_ORIGIN"
+      ]
+    },
+    {
+      "id": "delivery-and-tooling",
+      "owner": "Platform Operations",
+      "decision": "Pipeline internals, chart infrastructure, image setup or local/test tooling; not an app setting.",
+      "keys": [
+        "API",
+        "APP_ROOT",
+        "APP_VERSION",
+        "APP_VERSION_AND_BUILD",
+        "AUTO_DEPLOY_IMAGE_VERSION",
+        "AUTO_DEVOPS_WEB_DOMAIN",
+        "AWS_MAX_ATTEMPTS",
+        "AWS_RETRY_MODE",
+        "CATALOG_BASE_REF",
+        "CIP1694_CACHE_DIR",
+        "CI_APPLICATION_REPOSITORY",
+        "CI_APPLICATION_TAG",
+        "CI_COMMIT_BEFORE_SHA",
+        "CI_COMMIT_BRANCH",
+        "CI_COMMIT_MESSAGE",
+        "CI_COMMIT_REF_PROTECTED",
+        "CI_COMMIT_REF_SLUG",
+        "CI_COMMIT_TAG",
+        "CI_DEFAULT_BRANCH",
+        "CI_ENVIRONMENT_NAME",
+        "CI_ENVIRONMENT_SLUG",
+        "CI_JOB_TOKEN",
+        "CI_MERGE_REQUEST_DIFF_BASE_SHA",
+        "CI_MERGE_REQUEST_SOURCE_BRANCH_NAME",
+        "CI_NODE_INDEX",
+        "CI_NODE_TOTAL",
+        "CI_OPEN_MERGE_REQUESTS",
+        "CI_PIPELINE_ID",
+        "CI_PIPELINE_SOURCE",
+        "CI_PROJECT_DIR",
+        "CI_PROJECT_PATH",
+        "CI_REGISTRY",
+        "CI_REGISTRY_IMAGE",
+        "CI_REGISTRY_PASSWORD",
+        "CI_REGISTRY_USER",
+        "CI_TEMPLATE_REGISTRY_HOST",
+        "CNPG_SUPERUSER_PASSWORD",
+        "CYPRESS_BACKEND_URL",
+        "CYPRESS_BASE_URL",
+        "CYPRESS_NOTES_LOCALE_PUBLIC_SEED",
+        "DEPLOYMENT_NAME",
+        "DEV_BROWSER_WIDTH",
+        "ENV_FILE_BACKEND",
+        "ENV_FILE_FRONTEND",
+        "ENV_FILE_NEXT_PUBLIC_TEMPLATE",
+        "ENV_FILE_QUEUE",
+        "GITHUB_MIRROR_TOKEN",
+        "GITLAB_TOKEN",
+        "GLOBAL_ENV_FILE",
+        "IMAGE",
+        "KUBECONFIG",
+        "KUBE_CONTEXT",
+        "KUBE_NAMESPACE",
+        "PGSSLMODE",
+        "SMOKE_BASE_URL",
+        "SOURCE_DB",
+        "SOURCE_HOST",
+        "SOURCE_PASSWORD",
+        "SOURCE_PORT",
+        "SOURCE_USER",
+        "TARGET_DB",
+        "TARGET_OWNER",
+        "TARGET_PASSWORD",
+        "WEBLATE_API_URL",
+        "WEBLATE_CAPTURE",
+        "WEBLATE_TOKEN"
+      ]
+    }
+  ]
+}

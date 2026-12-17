@@ -2893,6 +2893,8 @@
       "yesShare": "{value} imehesabiwa kama Ndiyo",
       "supportUnavailable": "Sehemu ya Ndiyo haipatikani",
       "required": "{value} Ndiyo inahitajika",
+      "requiredFallback": "{value} Ndiyo inahitajika (thamani mbadala)",
+      "nclThreshold": "Kikomo cha mabadiliko halisi: zaidi ya {value} ya dau hai la kura la DRep lazima lipige kura ya Ndiyo",
       "thresholdUnavailable": "kiwango hakipatikani"
     },
     "snapshotNonVoters": "Idadi ya wasiochagua inahusu DRep au pool hai katika snapshot ya stake; kura zilizopigwa zinajumuisha kura zote.",
@@ -3989,6 +3991,9 @@
       "activityRateUnit": "DReps walio hai kama asilimia ya DReps waliosajiliwa mwanzoni mwa kila epoch",
       "coverage": "DReps wenye hisa",
       "networkHistory": "Historia ya mtandao · haijagawanywa kwa kikundi",
+      "activeHistoryTitle": "{title} · DRep walio hai",
+      "scopedPowerDefinition": "Nguvu ya kupiga kura iliyokabidhiwa kwa DRep walio hai. Chaguo mbili za kiotomatiki hazijajumuishwa.",
+      "historyScopeNote": "Uteuzi wa kundi hubadilisha muhtasari wa sasa na historia ya idadi ya DRep. Historia ya nguvu ya kupiga kura, mkusanyiko wake na ushiriki wa kupiga kura inahusu DRep walio hai pekee. Historia ya anwani zinazokabidhi inaonyesha jumla ya mtandao mzima.",
       "activeShare": "{share} wako hai",
       "concentrationDetail": "ya nguvu ya kura iliyokabidhiwa DReps",
       "powerIncrease": "{value} zaidi kuliko katika epoch {epoch}",
@@ -5478,6 +5483,20 @@
     }
   },
   "votingCenter": {
+    "castCard": {
+      "proposedBy": "Imependekezwa na",
+      "requested": "zilizoombwa",
+      "limit": "Kikomo cha mabadiliko halisi (NCL): {amount}",
+      "related": "Mapendekezo mengine ya {name} kwenye karatasi yako ya kura",
+      "combined": "Jumla ya fedha zilizoombwa ikijumuisha ombi hili",
+      "share": "{share} ya NCL",
+      "signals": "{count, plural, one {Ishara # kutoka kwa mkabidhi} other {Ishara # kutoka kwa wakabidhi}}",
+      "breakdown": "Ndiyo {yes, number} · Hapana {no, number} · Kujizuia {abstain, number}",
+      "vote": "Kura yako",
+      "add": "Ongeza sababu yangu",
+      "left": "{days, plural, one {Imesalia siku #} other {Zimesalia siku #}}",
+      "today": "Upigaji kura unafungwa leo"
+    },
     "committeeReview": {
       "title": "Kura za wajumbe wa kamati",
       "loading": "Inapakia kura za kamati",

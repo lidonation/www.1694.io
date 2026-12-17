@@ -1016,9 +1016,7 @@
       "networkHistory": "Network history · not split by population",
       "activeHistoryTitle": "{title} · Active DReps",
       "scopedPowerDefinition": "Voting power delegated to Active DReps. The two automatic options are not counted.",
-      "registeredHistoryUnavailable": "Historical data for all registered DReps is not available for this metric.",
-      "addressCohortUnavailable": "Address history is not split by population. Use Compare to see the network total.",
-      "compareHistoryNote": "Historical counts compare both populations. Voting power, concentration and turnout history are available for Active DReps only.",
+      "historyScopeNote": "The population selector changes the snapshot and historical DRep count. Voting power, concentration and turnout history cover Active DReps only. Delegating address history shows the network total.",
       "activeShare": "{share} are active",
       "concentrationDetail": "of the voting power delegated to DReps",
       "powerIncrease": "{value} more than at epoch {epoch}",
@@ -3457,6 +3455,8 @@
       "yesShare": "{value} counted as Yes",
       "supportUnavailable": "Yes share unavailable",
       "required": "{value} Yes required",
+      "requiredFallback": "{value} Yes required (fallback)",
+      "nclThreshold": "Net Change Limit: more than {value} of active DRep voting stake must vote Yes",
       "thresholdUnavailable": "Threshold unavailable"
     },
     "snapshotNonVoters": "Non-voter counts cover active DReps or pools in the stake snapshot; cast counts include all ballots.",
@@ -5483,6 +5483,20 @@
     }
   },
   "votingCenter": {
+    "castCard": {
+      "proposedBy": "Proposed by",
+      "requested": "requested",
+      "limit": "Net change limit (NCL): {amount}",
+      "related": "Also on your ballot from {name}",
+      "combined": "Combined requests including this one",
+      "share": "{share} of NCL",
+      "signals": "{count, plural, one {# delegator signal} other {# delegator signals}}",
+      "breakdown": "{yes, number} yes · {no, number} no · {abstain, number} abstain",
+      "vote": "Your vote",
+      "add": "Add my rationale",
+      "left": "{days, plural, one {# day left} other {# days left}}",
+      "today": "Closes today"
+    },
     "committeeReview": {
       "title": "Committee members’ votes",
       "loading": "Loading committee votes",

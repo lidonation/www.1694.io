@@ -117,6 +117,28 @@ build_frontend:
     - if: &deploy_on_canonical_push '$CI_PIPELINE_SOURCE == "push" && $DEPLOY_WEBSITE == "true" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main")'
       interruptible: false
 
+# CMS image promotion is independent of the public app images and releases.
+build_payload:
+  stage: build
+  services: *image_build_services
+  image: docker:29.9.2-cli@sha256:5e6baf67325a79f64ed3bed6863954d5e05d0f3d4e57cbdb14809346814bbfdb
+  cache: []
+  before_script: []
+  needs: []
+  script:
+    - |
+      set -eu
+      printf '%s' "$CI_REGISTRY_PASSWORD" | docker login --username "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+      image="$CI_REGISTRY_IMAGE/1694-payload:$CI_COMMIT_SHA"
+      docker build --network host --tag "$image" cms
+      docker push "$image"
+      digest_ref=$(docker inspect --format '{{index .RepoDigests 0}}' "$image")
+      printf '%s@%s\n' "$image" "${digest_ref##*@}"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+      allow_failure: true
+
 # Runtime files are environment-scoped and belong only to deploy jobs.
 # Compile the same credential-free images for preview and production.
 build_backend:
@@ -331,6 +353,7 @@ test_deploy_config:
     - sh ci/tests/check-ipfs-settings.test.sh
     - sh ci/tests/chart-ipfs.test.sh
     - sh ci/tests/chart-cardano-api.test.sh
+    - sh ci/tests/chart-budget-upstream.test.sh
     - sh ci/tests/chart-claim-mail.test.sh
     - sh ci/tests/community-feedback-env.test.sh
     - sh ci/tests/chart-voting-center-wallet.test.sh
@@ -346,6 +369,47 @@ test_deploy_config:
   rules: &test_rules
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main"'
+
+# Require CMS checks on its MRs, not in canonical public release pipelines:
+# public image builds wait for the test stage.
+test_payload_chart:
+  stage: test
+  tags: [lido-ci]
+  image:
+    name: alpine/helm:3.18.2
+    entrypoint: [""]
+  before_script: []
+  cache: []
+  needs: []
+  script:
+    - sh cms/tests/chart.test.sh
+  rules: &payload_test_rules
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || ($CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "dev" && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH)'
+      changes: [cms/**/*, .gitlab-ci.yml]
+
+test_payload:
+  stage: test
+  tags: [lido-ci]
+  image: node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9
+  services:
+    - name: postgres:15.18-bookworm@sha256:e8db9bd3e9e1751eb639fb17be53cc6d1b62a322adf75b99e791767a7a16ce69
+      alias: cms-test-db
+  variables:
+    POSTGRES_USER: cms_test_admin
+    POSTGRES_DB: postgres
+    POSTGRES_PASSWORD: local-ci-fixture-password
+    NEXT_TELEMETRY_DISABLED: '1'
+  before_script: []
+  cache: []
+  needs: []
+  script:
+    - apt-get update -qq && apt-get install -y --no-install-recommends curl postgresql-client
+    - cd cms
+    - npm ci --no-audit --no-fund
+    - npm run build
+    - npm run check
+    - CMS_TEST_PG_HOST=cms-test-db CMS_TEST_PG_USER="$POSTGRES_USER" PGPASSWORD="$POSTGRES_PASSWORD" sh tests/verify.sh
+  rules: *payload_test_rules
 
 # Tags, changelogs and versions each main release, then back-merges into dev
 # (docs/specs/semver-release.md). One-time setup (maintainer): a project access
@@ -487,6 +551,9 @@ test_shared_gateway:
     - python3 ci/tests/migration-gate.test.py
     - python3 ci/tests/acme-enrollment.test.py
     - python3 ci/tests/release.test.py
+    # alpine/helm ships Git, which the tracked-source settings inventory needs.
+    - python3 -B ci/check-app-settings-inventory.py
+    - python3 -B ci/tests/app-settings-inventory.test.py
   rules: *test_rules
 
 # Public MR pipelines run the portable check. Only trusted protected branches

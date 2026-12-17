@@ -94,6 +94,18 @@ export const groupSchema = historicalGroupSchema.extend({
 export const cycleSchema = z
   .object({
     proposalList: proposalListSchema.optional(),
+    upstream: z
+      .strictObject({
+        moduleVoteSlug: slug.optional(),
+        ballotId: z
+          .string()
+          .regex(/^[A-Za-z0-9_-]+$/)
+          .optional(),
+      })
+      .refine((value) => value.moduleVoteSlug || value.ballotId, {
+        message: 'Upstream requires at least one of moduleVoteSlug or ballotId',
+      })
+      .optional(),
     groupSlug: slug,
     slug,
     label: text,
@@ -140,10 +152,10 @@ export const cycleSchema = z
   });
 function validateReferences(
   data: {
-    groups: Pick<
+    groups: (Pick<
       z.infer<typeof historicalGroupSchema>,
       'slug' | 'position' | 'sources' | 'evidence'
-    >[];
+    > & { mechanism?: z.infer<typeof mechanism> | null })[];
     cycles: z.infer<typeof cycleSchema>[];
   },
   ctx: z.RefinementCtx,
@@ -169,10 +181,16 @@ function validateReferences(
     'cycle position',
   );
   for (const c of data.cycles) {
-    if (!data.groups.some((g) => g.slug === c.groupSlug))
+    const group = data.groups.find((g) => g.slug === c.groupSlug);
+    if (!group)
       ctx.addIssue({
         code: 'custom',
         message: `Unknown group ${c.groupSlug}`,
+      });
+    else if (c.upstream && group.mechanism?.kind !== 'drep-poll')
+      ctx.addIssue({
+        code: 'custom',
+        message: `Cycle ${c.groupSlug}/${c.slug}: upstream requires a drep-poll group`,
       });
     unique(
       c.steps.map((s) => String(s.position)),

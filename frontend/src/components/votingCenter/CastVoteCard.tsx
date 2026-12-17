@@ -1,0 +1,136 @@
+'use client';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { CastIcon } from './CastIcon';
+import { Button } from '@ui-sdk/react/button';
+import { Link } from '@/navigation';
+import { Modal } from '@/components/ui/Modal';
+import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
+import type { QueueAction } from '@/services/requests/votingCenter';
+import type { BallotEntry } from '@/services/requests/votingCenterBallot';
+import { ProposalContext } from './ProposalContext';
+import { BallotRationaleDraft } from './BallotRationaleDraft';
+import { BallotChoiceControls } from './BallotChoiceControls';
+import './castVote.css';
+
+export function CastVoteCard({
+  row,
+  credential,
+  typeLabel,
+  epoch,
+  entries,
+  expanded,
+  onExpand,
+}: {
+  row: QueueAction & { hasEntry: boolean; hasRationale: boolean };
+  credential: string;
+  typeLabel: string | null;
+  epoch?: number;
+  entries: readonly BallotEntry[];
+  expanded: boolean;
+  onExpand: (value: boolean) => void;
+}) {
+  const t = useTranslations('votingCenter');
+  const format = useFormatter();
+  const now = useNow({ updateInterval: 60000 });
+  const close = row.closesAt ? Date.parse(row.closesAt) : NaN;
+  const days = Math.ceil((close - now.getTime()) / 86400000);
+  const href = `/voting-center/actions/${canonicalGovernanceActionId(row.action) ?? ''}`;
+  const { signals } = row;
+  return (
+    <article className="cast-card min-w-0 wrap-anywhere">
+      <div className="cast-body">
+        <div className="cast-pair">
+          {typeLabel && <span className="cast-tag">{typeLabel}</span>}
+          <span className="cast-time">
+            <CastIcon name="clock" />
+            {Number.isFinite(close) ? (
+              <span>
+                {t('closesIn', {
+                  when: format.dateTime(new Date(close), {
+                    dateStyle: 'medium',
+                  }),
+                })}
+                {days > 0 && ` · ${t('castCard.left', { days })}`}
+              </span>
+            ) : (
+              t('epoch', { epoch: row.expiryEpoch })
+            )}
+          </span>
+        </div>
+        <h2>
+          <Link href={href}>{row.title ?? t('review.untitled')}</Link>
+        </h2>
+        {row.status.kind === 'changed' && (
+          <p className="type-caption text-text-secondary">
+            {t('status.changedLine', {
+              vote: t(`choice.${row.status.vote}`),
+              lean: t(`choice.${row.status.lean}`),
+            })}
+          </p>
+        )}
+        <ProposalContext
+          action={row.action}
+          epoch={epoch}
+          entries={entries}
+          expanded={expanded}
+          onExpand={onExpand}
+        />
+        <div className="cast-signals">
+          {signals.count ? (
+            <>
+              <span>{t('castCard.signals', { count: signals.count })}</span>
+              <span className="cast-chart" aria-hidden>
+                {(['yes', 'no', 'abstain'] as const).map(
+                  (choice) =>
+                    signals[choice] > 0 && (
+                      <i
+                        key={choice}
+                        data-choice={choice}
+                        style={{ flex: signals[choice] }}
+                      />
+                    ),
+                )}
+              </span>
+              <span>
+                {t('castCard.breakdown', {
+                  yes: signals.yes,
+                  no: signals.no,
+                  abstain: signals.abstain,
+                })}
+              </span>
+            </>
+          ) : (
+            t('noSignals')
+          )}
+        </div>
+      </div>
+      <footer className="cast-pair">
+        <BallotChoiceControls
+          segmented
+          credential={credential}
+          action={row.action}
+          previousChoice={row.vote?.choice}
+        />
+        {row.hasEntry ? (
+          <Modal
+            size="rationale"
+            title={t('ballot.rationaleLabel')}
+            trigger={
+              <Button className="cast-note">
+                <CastIcon name="pen" />
+                {t('ballot.rationaleLabel')}
+              </Button>
+            }
+          >
+            <BallotRationaleDraft credential={credential} action={row.action} />
+          </Modal>
+        ) : (
+          <Link className="cast-note" href={`${href}/rationale`}>
+            <CastIcon name="pen" />
+            {t(row.hasRationale ? 'rationale.draftLabel' : 'castCard.add')}
+          </Link>
+        )}
+      </footer>
+    </article>
+  );
+}

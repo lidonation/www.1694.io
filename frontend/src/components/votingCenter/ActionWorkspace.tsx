@@ -39,9 +39,7 @@ export function ActionWorkspace({
           </Button>
         ))}
       </nav>
-      <article className="border-border-subtle rounded-large bg-surface-raised flex min-w-0 flex-col gap-4 border p-5 wrap-anywhere">
-        {children}
-      </article>
+      {children}
     </div>
   );
 }

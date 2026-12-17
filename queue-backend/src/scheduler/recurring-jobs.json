@@ -14,5 +14,13 @@
     "pattern": "*/2 * * * *",
     "data": {},
     "opts": { "removeOnComplete": 5, "removeOnFail": 5 }
+  },
+  {
+    "queue": "budget-upstream-sync",
+    "id": "budget-upstream-sync-recurring",
+    "name": "budget-upstream-sync-job",
+    "pattern": "0 * * * *",
+    "data": {},
+    "opts": { "removeOnComplete": 24, "removeOnFail": 24 }
   }
 ]

@@ -2893,6 +2893,8 @@
       "yesShare": "{value} được tính là Có",
       "supportUnavailable": "Không có tỷ lệ Có",
       "required": "Cần {value} Có",
+      "requiredFallback": "Cần {value} Có (giá trị dự phòng)",
+      "nclThreshold": "Giới hạn thay đổi ròng: hơn {value} tổng lượng stake biểu quyết đang hoạt động của DRep phải bỏ phiếu Có",
       "thresholdUnavailable": "không có dữ liệu ngưỡng"
     },
     "snapshotNonVoters": "Số người chưa bỏ phiếu chỉ tính DRep hoặc pool đang hoạt động trong ảnh chụp stake; số phiếu đã bỏ gồm tất cả phiếu.",
@@ -3989,6 +3991,9 @@
       "activityRateUnit": "DRep đang hoạt động tính theo phần trăm DRep đã đăng ký vào đầu mỗi epoch",
       "coverage": "DRep có cổ phần",
       "networkHistory": "Lịch sử mạng · không chia theo nhóm",
+      "activeHistoryTitle": "{title} · DRep đang hoạt động",
+      "scopedPowerDefinition": "Quyền biểu quyết được ủy quyền cho DRep đang hoạt động. Không tính hai tùy chọn tự động.",
+      "historyScopeNote": "Việc chọn nhóm sẽ thay đổi ảnh chụp hiện tại và lịch sử số lượng DRep. Lịch sử quyền biểu quyết, mức độ tập trung và tỷ lệ tham gia chỉ tính các DRep đang hoạt động. Lịch sử địa chỉ ủy quyền hiển thị tổng số trên toàn mạng.",
       "activeShare": "{share} đang hoạt động",
       "concentrationDetail": "quyền biểu quyết được ủy quyền cho DReps",
       "powerIncrease": "Nhiều hơn {value} so với epoch {epoch}",
@@ -5478,6 +5483,20 @@
     }
   },
   "votingCenter": {
+    "castCard": {
+      "proposedBy": "Đề xuất bởi",
+      "requested": "được đề nghị cấp",
+      "limit": "Giới hạn thay đổi ròng (NCL): {amount}",
+      "related": "Các đề xuất khác của {name} trên lá phiếu của bạn",
+      "combined": "Tổng số tiền đề nghị cấp, bao gồm cả yêu cầu này",
+      "share": "{share} của NCL",
+      "signals": "{count, plural, other {# tín hiệu từ người ủy quyền}}",
+      "breakdown": "{yes, number} đồng ý · {no, number} phản đối · {abstain, number} phiếu trắng",
+      "vote": "Lá phiếu của bạn",
+      "add": "Thêm lý do bỏ phiếu của tôi",
+      "left": "{days, plural, other {Còn # ngày}}",
+      "today": "Kết thúc hôm nay"
+    },
     "committeeReview": {
       "title": "Phiếu bầu của các thành viên ủy ban",
       "loading": "Đang tải phiếu bầu của ủy ban",

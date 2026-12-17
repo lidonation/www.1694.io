@@ -201,10 +201,16 @@ test('the record carries narrative, ballot counts, and snapshot stake for an Inf
   });
 });
 
-test.each(['unknown', 'unavailable'] as const)(
-  'keeps the action record when the tally is %s',
-  async (tallyState) => {
-    const hash = 'b'.repeat(64);
+const nclHash =
+  'e37104e95d58b59fe229fbfb14316d15f4a1784b4d96f89fddeb911f81eab119';
+
+test.each([
+  ['unknown', 'mainnet', 'b'.repeat(64), undefined],
+  ['unavailable', 'mainnet', nclHash, true],
+  ['unavailable', 'preview', nclHash, undefined],
+] as const)(
+  'keeps the action record when the tally is %s on %s',
+  async (tallyState, network, hash, isNcl) => {
     vi.mocked(readActionRecord).mockResolvedValue({
       id: 'gov_action1new',
       tx_hash: hash,
@@ -242,12 +248,13 @@ test.each(['unknown', 'unavailable'] as const)(
     const service = new GovernanceActionRecordService(
       { query: vi.fn(async () => []) } as unknown as DataSource,
       { getChainEpoch: async () => 100 } as unknown as GovernanceService,
-      new ConfigService({ CARDANO_NETWORK: '' }),
+      new ConfigService({ CARDANO_NETWORK: network }),
       {} as GatewayActions,
       votes,
     );
     const record = await service.read(`${hash}#0`);
     expect(record.title).toBe('Submitted after the last tally');
+    expect(record.isNetChangeLimit).toBe(isNcl);
     expect(record.votes).toEqual({
       tallies: [],
       votingBodies: [],
