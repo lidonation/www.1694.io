@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
-import { renderUi } from './ui/helpers';
+import { renderUi, expectUniqueRegionNames } from './ui/helpers';
 import { DRepAnalyticsView } from '@/components/analytics/DRepAnalytics';
 import { DirectoryFigures } from '@/components/directory/DirectoryFigures';
 import snapshot from '../../../cypress/fixtures/governance-outlook.json';
@@ -333,4 +333,12 @@ test('the counts card leaves an unknown update epoch unknown rather than epoch 0
   const card = container.querySelector('#drep-counts') as HTMLElement;
   expect(card.textContent).toContain('Updated in epoch —');
   expect(card.textContent).not.toContain('Updated in epoch 0');
+});
+test('table view keeps every chart and table region name unique', () => {
+  window.history.replaceState(
+    null,
+    '',
+    '/en/analytics/dreps?from=599&to=671&view=table',
+  );
+  expectUniqueRegionNames(page().container);
 });

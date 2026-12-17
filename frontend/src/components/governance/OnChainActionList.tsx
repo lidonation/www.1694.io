@@ -24,6 +24,7 @@ import {
   type ActionListState,
 } from '@/lib/governanceActionParams';
 import { useActionListUrl } from '@/hooks/useActionListUrl';
+import { useIsClient } from '@/hooks/useIsClient';
 import type { GovernanceActionsPage } from '@/services/requests/governanceActions.contract';
 import { ActionPageLinkPending } from './ActionPageNavigation';
 import { ActionId } from './ActionId';
@@ -48,6 +49,9 @@ export function OnChainActionList({
   const reference = useTranslations('governanceReference');
   const locale = useLocale();
   const formatAda = useAdaFormatter();
+  // Browser tests wait for this before typing: keystrokes in the server-rendered
+  // search field before hydration never reach React or the URL.
+  const hydrated = useIsClient();
   const { refresh } = useRouter();
   const [refreshing, startRefresh] = useTransition();
   const retry = () => startRefresh(() => refresh());
@@ -325,6 +329,7 @@ export function OnChainActionList({
   return (
     <div
       data-on-chain-list
+      data-on-chain-hydrated={hydrated ? 'true' : undefined}
       className="gap-space-6 pb-space-9 flex min-w-0 flex-col"
     >
       <header className="gap-space-3 flex max-w-[80ch] flex-col items-start">

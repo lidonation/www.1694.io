@@ -36,6 +36,12 @@ beforeEach(() => {
   ]) {
     cy.intercept('GET', `${backend}/${route}`, { statusCode: 503, body: {} });
   }
+  // The homepage survey Spotlight renders nothing when its read fails; survey
+  // specs register their own /surveys fixtures, which take precedence.
+  cy.intercept(
+    { method: 'GET', url: `${backend}/surveys?*`, query: { status: 'open' } },
+    { statusCode: 503, body: {} },
+  );
   cy.intercept('GET', `${backend}/auth/session`, { statusCode: 401, body: {} });
   cy.intercept('GET', `${backend}/auth/governance/session`, {
     statusCode: 401,

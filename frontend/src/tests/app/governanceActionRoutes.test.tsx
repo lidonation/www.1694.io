@@ -3,7 +3,7 @@ import { governanceActionDetailRecord } from '@/services/requests/governanceActi
 import { getGovernanceActionDetail } from '@/services/requests/governanceActions';
 import en from '../../../messages/en.json';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -316,7 +316,11 @@ test('a treasury action tally outage keeps the action visible and offers a retry
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
     fixture.record.title,
   );
-  expect(screen.getByText('Tally unavailable')).toBeVisible();
+  expect(
+    within(screen.getByRole('region', { name: 'Votes' })).getByText(
+      'We could not load the votes',
+    ),
+  ).toBeVisible();
   expect(
     screen.getByRole('heading', { name: 'We could not load the votes' }),
   ).toBeVisible();

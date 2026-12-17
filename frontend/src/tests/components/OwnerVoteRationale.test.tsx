@@ -5,7 +5,7 @@ import {
   sessionGeneration,
 } from '@/auth/sessionState';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { beforeEach, expect, onTestFinished, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { blake2bHex } from 'blakejs';
 import { rationaleVoteKey, writeRationaleReceipt } from '@/lib/voteRationale';
@@ -684,6 +684,29 @@ test('pages ten more notes on demand and focuses the first new radio', async () 
   const next = await screen.findByRole('radio', { name: /Budget note 2/ });
   await waitFor(() => expect(next).toHaveFocus());
   expect(m.notes.mock.calls[1][1]).toBe('1');
+});
+test('focuses the first new radio even when a frame fires before the new page renders', async () => {
+  // A busy device can run the next frame before React commits the new notes.
+  const frame = vi
+    .spyOn(window, 'requestAnimationFrame')
+    .mockImplementation((callback) => {
+      callback(0);
+      return 0;
+    });
+  onTestFinished(() => frame.mockRestore());
+  m.notes
+    .mockResolvedValueOnce({ notes: [noteCard()], nextCursor: '1' })
+    .mockResolvedValueOnce({ notes: [noteCard(2)], nextCursor: null });
+  show();
+  fireEvent.click(screen.getByRole('button', { name: 'Add rationale' }));
+  const useNote = await screen.findByRole('button', {
+    name: 'Use one of your notes',
+  });
+  await waitFor(() => expect(useNote).not.toBeDisabled());
+  fireEvent.click(useNote);
+  fireEvent.click(screen.getByRole('button', { name: 'Show 10 more notes' }));
+  const next = await screen.findByRole('radio', { name: /Budget note 2/ });
+  await waitFor(() => expect(next).toHaveFocus());
 });
 test('publishing a copied note uses the same transaction, retains sharing and never persists a note link', async () => {
   const hash = 'cc'.repeat(32);

@@ -1,6 +1,10 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
-import { renderUi, expectNoAxeViolations } from './ui/helpers';
+import {
+  renderUi,
+  expectNoAxeViolations,
+  expectUniqueRegionNames,
+} from './ui/helpers';
 import { GovernanceActionsAnalyticsView } from '@/components/analytics/GovernanceActionsAnalytics';
 import { governanceActionsAnalyticsResponse } from '@/components/analytics/governanceActionsAnalytics.types';
 import fixture from '../../../cypress/fixtures/governance-actions-analytics.json';
@@ -182,4 +186,12 @@ test('uses the served record start and enactability', () => {
   expect(within(figures).getByText('164 since epoch 510')).toBeInTheDocument();
   const timing = container.querySelector('#actions-timing') as HTMLElement;
   expect(within(timing).getAllByText('Cannot be enacted')).toHaveLength(2);
+});
+test('table view keeps every chart and table region name unique', () => {
+  window.history.replaceState(
+    null,
+    '',
+    '/en/analytics/governance-actions?from=599&to=671&view=table',
+  );
+  expectUniqueRegionNames(page().container);
 });

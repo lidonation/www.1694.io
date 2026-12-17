@@ -24,13 +24,15 @@ function motion(value: string) {
 afterEach(() => motion('no-preference'));
 
 describe('Home opening and Governance Outlook', () => {
-  it('submits the DRep query using Enter, preserving the locale', () => {
+  it('opens the site-wide search overlay, preserving the locale', () => {
     stub();
     cy.visit('/de');
-    cy.get('input[name=s]').type('ada{enter}');
-    cy.location('pathname', { timeout: 10000 }).should('eq', '/de/dreps/list');
-    cy.location('search').should('eq', '?s=ada');
-    cy.get('[data-test-id=drep-search-input]').should('have.value', 'ada');
+    cy.get('.home-opening [data-testid=global-search-trigger]').click();
+    cy.get('[data-testid=global-search-overlay]')
+      .should('be.visible')
+      .find('[role=combobox]')
+      .should('have.focus');
+    cy.location('pathname').should('eq', '/de');
   });
   for (const width of [375, 768, 1280, 1536]) {
     for (const theme of ['light', 'dark']) {
@@ -61,8 +63,11 @@ describe('Home opening and Governance Outlook', () => {
           if (width < 1024) expect(panel.top).to.be.greaterThan(first.bottom);
           else expect(Math.abs(panel.top - first.top)).to.be.lessThan(2);
         });
-        cy.get('input[name=s]').then(($input) =>
-          expect($input[0].getBoundingClientRect().width).to.be.at.most(460),
+        cy.get('.home-opening [data-testid=global-search-trigger]').then(
+          ($trigger) =>
+            expect($trigger[0].getBoundingClientRect().width).to.be.at.most(
+              560,
+            ),
         );
         cy.get('.home-opening section > p')
           .first()
@@ -169,7 +174,9 @@ describe('Home opening and Governance Outlook', () => {
     cy.contains('We could not load the governance outlook', {
       timeout: 15000,
     }).should('be.visible');
-    cy.get('input[name=s]').should('be.enabled');
+    cy.get('.home-opening [data-testid=global-search-trigger]').should(
+      'be.enabled',
+    );
     cy.contains('.home-opening button', 'Try again', { timeout: 15000 }).should(
       'be.enabled',
     );

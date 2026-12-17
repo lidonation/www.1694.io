@@ -3,6 +3,7 @@
 import { useId, type ReactNode } from 'react';
 import { cx, focusRing } from './classes';
 import { Icon } from './Icon';
+import { useScrollRegion } from './enclosingLandmark';
 import type { TableColumn, TableProps, TableSort } from './navigation.types';
 
 export type {
@@ -124,12 +125,12 @@ export function Table<Row>({
   scrollRegion = true,
 }: TableProps<Row>) {
   const listLabel = useId();
+  const region = useScrollRegion(caption, scrollRegion);
   return (
     <>
       <div
         data-table-scroll
-        role={scrollRegion ? 'region' : undefined}
-        aria-label={scrollRegion ? caption : undefined}
+        {...region}
         tabIndex={0}
         className={cx(
           'rounded-medium border-border-subtle bg-surface-raised hidden border',
