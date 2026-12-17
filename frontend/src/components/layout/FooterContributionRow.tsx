@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
@@ -11,12 +11,14 @@ import type {
   FooterMetric,
 } from './footerContributions';
 
+type MetricValue = FooterMetric<ReactNode>;
+
 const cardOrder = ['translations', 'sponsorship', 'feedback'] as const;
 type CardKey = (typeof cardOrder)[number];
 const wrappingButton =
   '[&>button]:h-auto [&>button]:min-h-11 [&>button]:max-w-full [&>button]:py-2 [&>button]:whitespace-normal';
 
-function isUnavailable(metric: FooterMetric) {
+function isUnavailable(metric: MetricValue) {
   return (
     metric.state === 'unavailable' ||
     (metric.state === 'stale' &&
@@ -24,13 +26,13 @@ function isUnavailable(metric: FooterMetric) {
   );
 }
 
-function checkedAt(metric: FooterMetric) {
+function checkedAt(metric: MetricValue) {
   return 'observedAt' in metric && metric.observedAt
     ? Date.parse(metric.observedAt)
     : NaN;
 }
 
-function CheckTime({ metric }: { metric: FooterMetric }) {
+function CheckTime({ metric }: { metric: MetricValue }) {
   const t = useTranslations('footer.contribution');
   const format = useFormatter();
   const timestamp = checkedAt(metric);
@@ -56,7 +58,7 @@ function Metric({
   headline = false,
   showCheckTime = true,
 }: {
-  metric: FooterMetric;
+  metric: MetricValue;
   headline?: boolean;
   showCheckTime?: boolean;
 }) {

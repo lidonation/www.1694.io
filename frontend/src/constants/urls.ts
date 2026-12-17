@@ -1,4 +1,5 @@
-export const CONFIGURED_NETWORK_ID = Number(process.env.NEXT_PUBLIC_NETWORK_ID);
+export const CONFIGURED_NETWORK_ID_RAW = process.env.NEXT_PUBLIC_NETWORK_ID;
+export const CONFIGURED_NETWORK_ID = Number(CONFIGURED_NETWORK_ID_RAW);
 /** NetworkLabel value for the configured network: id 1 is mainnet. */
 export const CONFIGURED_NETWORK =
   CONFIGURED_NETWORK_ID === 1 ? 'mainnet' : 'preview';

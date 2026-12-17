@@ -66,6 +66,36 @@ test.each([24, 32, 47, 48, 96])(
   },
 );
 
+test.each(['wordmark', 'stacked'] as const)(
+  '%s white tone matches the one-colour white master',
+  (variant) => {
+    const { container } = render(
+      <Logo variant={variant} theme="dark" tone="white" />,
+    );
+    const style = (container.firstElementChild as HTMLElement).style;
+    for (const token of ['--text-primary', '--action-primary', '--accent'])
+      expect(style.getPropertyValue(token)).toBe('#FFFFFF');
+    const master = readFileSync(
+      `../docs/specs/ui-ux/assets/brand/1694-${variant}-white.svg`,
+      'utf8',
+    );
+    expect(new Set(master.match(/fill="[^"]+"/g))).toEqual(
+      new Set(['fill="#FFFFFF"']),
+    );
+  },
+);
+
+test('full-colour and symbol logos ignore the white tone tokens', () => {
+  const { container } = render(
+    <>
+      <Logo variant="stacked" theme="dark" />
+      <Logo variant="symbol" tone="white" />
+    </>,
+  );
+  for (const logo of Array.from(container.children) as HTMLElement[])
+    expect(logo.style.getPropertyValue('--accent')).toBe('');
+});
+
 test('keeps aspect ratio and reserves clear space without shrinking', () => {
   const { container } = render(<Logo size={32} />);
   const svg = screen.getByRole('img');
