@@ -14,7 +14,8 @@ describe.each(['en', 'ja'])('%s preference-sensitive formatting', (locale) => {
   test.each(['full', 'short'] as const)(
     'ada %s, including signing precision',
     (preference) => {
-      const full = `₳\u00a0${new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 6 }).format(2960000.123456)}`;
+      const exact = `₳\u00a0${new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 6 }).format(2960000.123456)}`;
+      const full = `₳\u00a0${new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(2960000.123456)}`;
       const compact = `₳\u00a0${new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 2 }).format(2960000.123456)}`;
       expect(adaValue(2960000.123456, locale, preference, 'list')).toBe(
         preference === 'short' ? compact : full,
@@ -23,7 +24,7 @@ describe.each(['en', 'ja'])('%s preference-sensitive formatting', (locale) => {
         compact,
       );
       expect(adaValue(2960000.123456, locale, preference, 'signing')).toBe(
-        full,
+        exact,
       );
       expect(adaValue(0, locale, preference, 'signing')).toContain(
         new Intl.NumberFormat(locale, { minimumFractionDigits: 2 }).format(0),
@@ -74,6 +75,18 @@ test('missing, invalid, and numeric millisecond inputs do not invent values', ()
     '₳\u00a09,007,199,254,740,993.00',
   );
 });
+
+test.each([
+  ['2429027.519648', 'en', '2,429,027.52'],
+  ['2429027.519648', 'de', '2.429.027,52'],
+  ['2429027', 'en', '2,429,027.00'],
+  ['9007199254740993.125', 'en', '9,007,199,254,740,993.13'],
+])(
+  'full display formats %s in %s to two decimal places',
+  (value, locale, expected) => {
+    expect(adaValue(value, locale, 'full', 'list')).toBe(`₳\u00a0${expected}`);
+  },
+);
 
 test('signing conversion preserves every lovelace without a Number round trip', () => {
   expect(lovelaceAdaValue('45000000000123456')).toBe('45000000000.123456');

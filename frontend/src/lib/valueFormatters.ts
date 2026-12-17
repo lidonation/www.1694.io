@@ -22,7 +22,7 @@ export function adaValue(
   const compact =
     context === 'headline' || (context === 'list' && preference === 'short');
   // Intl preserves decimal strings, unlike an intermediate Number conversion.
-  return `₳\u00a0${new Intl.NumberFormat(locale, compact ? { notation: 'compact', maximumFractionDigits: 2 } : { minimumFractionDigits: 2, maximumFractionDigits: 6 }).format(value as number | bigint)}`;
+  return `₳\u00a0${new Intl.NumberFormat(locale, compact ? { notation: 'compact', maximumFractionDigits: 2 } : { minimumFractionDigits: 2, maximumFractionDigits: context === 'signing' ? 6 : 2 }).format(value as number | bigint)}`;
 }
 
 export function instant(value: InstantValue): Date | null {
