@@ -83,8 +83,15 @@ export function configureSessionSecurity(
       req.method === 'POST' &&
       req.path === '/footer/community-feedback/mail/event' &&
       typeof req.headers['x-gitlab-token'] === 'string';
+    const notificationWebhook =
+      req.method === 'POST' &&
+      ((req.path === '/notification-events/adder' &&
+        typeof req.headers.authorization === 'string') ||
+        (req.path === '/notification-events/telegram' &&
+          typeof req.headers['x-telegram-bot-api-secret-token'] === 'string'));
     if (
       !feedbackWebhook &&
+      !notificationWebhook &&
       !['GET', 'HEAD', 'OPTIONS'].includes(req.method) &&
       (!req.headers.origin || !origins.includes(req.headers.origin))
     ) {

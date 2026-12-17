@@ -1,0 +1,152 @@
+# Adder notification proof of concept
+
+## Scope
+
+Signed-in governance users can subscribe to DRep vote notices in the notification widget. The proof of concept ingests Adder governance and rollback events, writes an on-site notice, and optionally sends it to a Telegram account the user has verified. Subscriptions are owned by the verified governance role and credential, not by an arbitrary caller-supplied recipient. Only explicitly selected DReps and destinations are notified.
+
+## Safety and behavior
+
+- Input is accepted only from a configured authenticated Adder webhook. Validate network and payload. Duplicate input must not create duplicate notices or external sends.
+- Store enough chain position and event identity to handle a rollback and replay. Do not claim exactly-once Telegram delivery: a timeout after the remote service accepts a send can produce a duplicate on retry.
+- Persist accepted events and delivery work before acknowledging ingestion; retry transient failures and expose failures. A crash before Adder persists its webhook may still cause a gap; this proof of concept does not promise complete replay across downtime.
+- Telegram destinations must be bound by a short-lived one-time bot link, not by accepting an unverified chat ID. Unlinking stops future deliveries.
+- Subscription creation, listing and deletion are scoped to the verified session. Validate DRep identifiers; distinguish key and script credentials. Handle signed-out, loading, saving, failure and empty states in the widget.
+- Preserve the existing notification inbox behavior, keyboard access and localization practices. The design must not suggest that unsupported channels are active.
+
+## Test cases
+
+1. A DRep vote is parsed from an actual Adder `input.governance` envelope; unrelated voters and malformed data are handled safely.
+2. Replayed events do not duplicate notices or delivery jobs. A chain rollback removes or invalidates affected pending notices and permits correct replay.
+3. A user can add and remove a valid DRep subscription only for their own verified identity; invalid IDs and unauthenticated requests are rejected.
+4. A Telegram connection requires possession of an unexpired, single-use token; another account cannot bind or revoke it. Sends are queued only for subscribed users with a verified destination; failures retry.
+5. The notification widget can display, add and remove subscriptions, show operation errors, and preserve inbox behavior, including across session changes.
+6. Unit and integration tests cover authentication, idempotency, rollback, account isolation, retries and the widget's main states.
+
+## Deployment assumptions
+
+Adder and Telegram credentials are configured by operators; no secrets are stored in the repository. This proof of concept does not deploy services or configure a live bot. Chain events are not copied as a general-purpose index: only the minimum delivery and rollback metadata needed for user notifications is retained.
+
+
+## Implementation status (16 December 2026)
+
+Implemented locally, not deployed. The notification widget saves explicitly selected DRep
+subscriptions for its verified governance role and credential. Expected identity on all
+mutation requests is a stale-screen guard: the verified cookie remains the authority, and
+an account/role mismatch is rejected with HTTP 409. Subscription responses include the
+identity and the delivery feature flag so disabled delivery is shown as a preview, not live.
+
+The API accepts Adder v0.47.0 `input.governance` and `input.rollback` envelopes. It validates
+network, hashes, vote choice, and full key/script DRep identity against the voter hash.
+Delivery ID acknowledgement, chain-event projection, subscription inbox notices, and
+Telegram jobs commit in one PostgreSQL transaction. Concurrent subscription changes,
+rollback, and claiming an outbound job serialize on one advisory lock. Every holder is a
+short database-only transaction; the Telegram request itself runs after the claim commits,
+with no transaction, lock, or pooled connection held. Rollback removes notices
+and associated jobs after the target, including same-slot competing hashes; reapplication
+with a fresh transport ID can create them again. The existing inbox service reads these
+notices without a second inbox implementation.
+
+Telegram uses an owner-bound, random, hashed, ten-minute bot-link token. A private-chat
+`/start` update consumes it once. Status reports verified connection and pending/failed
+delivery counts, without exposing the chat ID. Only a verified destination subscribed to
+the event's DRep is queued. The worker drops jobs whose subscription or destination is
+gone, then leases one job for 30 seconds and counts the attempt at claim time. Unlink and
+unsubscribe cancel unsent jobs immediately, without waiting for the worker: a send already
+in flight (bounded to five seconds) may still arrive once, and its late result cannot
+revive the cancelled job. The attempt number is the claim token, so a result that arrives
+after the lease passed to another worker is ignored. A crashed worker's job becomes
+claimable again when its lease ends. Transient failures back off exponentially. Eight
+unsuccessful attempts park the job; its authenticated owner can retry it, except while a
+claim is in flight, which status reports as pending. Successful delivery requires Telegram's `ok: true`.
+No external Telegram send has been performed or verified in this work.
+
+### Local configuration contract (no deployment performed)
+
+Apply the two new migrations after the existing voting-center-notice migration. Leave
+`ADDER_NOTIFICATIONS_ENABLED` unset/false until an operator deliberately enables this POC.
+When enabled, configure:
+
+- `ADDER_NETWORK_MAGIC`: explicit network magic (Preview is `2`).
+- `ADDER_NOTIFICATION_WEBHOOK_SECRET`: high-entropy secret used as the native Adder HTTP
+  Basic password, with fixed username `adder`. This is not a bearer-token endpoint.
+- `NOTIFICATION_TELEGRAM_BOT_TOKEN` and `NOTIFICATION_TELEGRAM_BOT_USERNAME`.
+- `NOTIFICATION_TELEGRAM_WEBHOOK_SECRET`: distinct high-entropy Telegram webhook secret.
+
+Use a single ordered Adder v0.47.0 stream, `format: adder`, durable `state-path`, and a filter
+that includes **both** `input.governance` and `input.rollback`. Point its webhook at
+`POST /notification-events/adder` with Basic username `adder` and the configured password.
+TLS must be verified; do not put credentials in the URL or repository. Durable mode is
+required because the receiver requires `X-Adder-Delivery-ID`. Non-durable output does not
+supply it. Register the bot webhook with Telegram separately, pointing at
+`POST /notification-events/telegram` and using the configured Telegram `secret_token`.
+Registration is an operator action and has not been done here.
+
+Relevant authenticated routes:
+
+- `GET/POST /voting-center/subscriptions`, `POST /voting-center/subscriptions/remove`.
+  Writes require `{role, credential, drep}`; reads return `{role, credential, enabled, items}`.
+- `GET /voting-center/telegram` returns identity, flag, connection state and delivery counts.
+- `POST /voting-center/telegram/link`, `/unlink`, `/retry` require `{role, credential}`.
+  Creating a link does **not** mean verification succeeded: query status after using the bot.
+
+The two webhook routes bypass browser Origin enforcement only when their respective
+authentication header exists; their controllers still fail closed on missing/wrong secrets.
+All browser mutations retain Origin and verified-session checks. Webhook bodies are capped
+at 512 KiB; an oversized event is refused, not acknowledged silently.
+
+### Provenance and delivery limits
+
+The envelope/authentication/transport-ID contract was checked against pinned Adder v0.47.0
+[`docs/governance.md`](https://github.com/blinklabs-io/adder/blob/v0.47.0/docs/governance.md),
+[`event/rollback.go`](https://github.com/blinklabs-io/adder/blob/v0.47.0/event/rollback.go),
+[`output/webhook/webhook.go`](https://github.com/blinklabs-io/adder/blob/v0.47.0/output/webhook/webhook.go), and
+[`output/webhook/durable.go`](https://github.com/blinklabs-io/adder/blob/v0.47.0/output/webhook/durable.go).
+Transport IDs are persistent queue identity plus queue entry number. Retrying an existing
+entry keeps its ID; a newly emitted chain replay gets a new queue entry/ID. Old transport
+acknowledgements intentionally survive a rollback so retrying an old delivery cannot
+resurrect a fork. Rollback envelopes carry no network field; their network is trusted only
+because the endpoint is bound operationally to the single authenticated stream. Do not mix
+networks or independently ordered senders into this endpoint/database.
+
+This remains a small POC: one Telegram job per five-second interval per backend process
+(about 12/minute before latency). The shared lock covers only the claim, never the send.
+Worker ticks are single-flight and skip a busy cross-process lock rather than exhausting the connection pool. Large subscriber fanout needs a rate-limited dispatcher with more than one job per tick before production. No event-log
+retention/pruning, reconciliation scheduler, operator dashboard, confirmation delay, live-node
+feed, browser wallet integration check, or deployment is included. Telegram messages already
+accepted cannot be recalled after rollback. A remote success followed by a database failure
+or timeout may duplicate a send; exactly-once Telegram delivery is not promised. Recovery
+across upstream pre-append loss requires the separate replay/reconciliation design in
+[the delivery-recovery spec](557-adder-delivery-recovery.md).
+
+### Verification
+
+Run with the repo's Node 26.13.1 runtime. Set `ADDER_TEST_DATABASE_URL` and
+`VOTING_FEE_TEST_DATABASE_URL` to a **disposable PostgreSQL database** and execute
+`pnpm exec vitest run src/notifications` from `backend/`. New SQL tests use random isolated
+schemas and clean them afterward. They cover atomic acknowledgement failure, concurrent
+replay, key/script and role isolation, rollback/reapplication, the existing inbox reader,
+single-use/expired/private-chat binding, retry exhaustion/recovery, cancellation and actual
+PostgreSQL advisory-lock concurrency. HTTP tests use production Origin/body middleware.
+Telegram HTTP delivery is mocked; no bot credentials or approved live recipient were available.
+
+
+Final backend checks on Node 26.13.1: notification suite **62/62 passing**, including
+16 new real-PostgreSQL pipeline tests and four existing SQL inbox tests; backend typecheck
+and changed-file ESLint pass. Full backend regression: **2,744 passed, one failed, 377 skipped**.
+The lone failure (`analytics.spec.ts`, Preview donation coverage) also fails on clean base
+`c76e6a4f0`. Full frontend regression was attempted but exceeded the 240-second command
+budget; governance-page failures were separately reproduced on the clean base. This does
+not constitute a fully green project suite. Focused notification-widget tests pass (34).
+Browser, live-chain and live Telegram checks remain outstanding.
+
+GitNexus shared-module impact checks were LOW for NotificationsModule, session security,
+and body-parser setup. New symbols are not indexed. Its change-check connector serves a
+different checkout and refused this worktree path; the local staged diff was manually
+checked instead. No graph-based clean-diff claim is made.
+
+
+Notification and Telegram copy is translated for de/ja/sw/zh/vi with unchanged ICU
+placeholders. Catalog ICU and English-debt guards pass. The catalog suite has 58 passing
+checks and five pre-existing keyset failures: 15 unrelated
+`governanceActionDetail.participation` keys are absent in every non-English locale; the
+same keys are missing on clean base `c76e6a4f0`. No debt exception or test was weakened.
