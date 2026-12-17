@@ -111,9 +111,9 @@ export function DRepAnalyticsView({
         snapshot={
           <>
             {snapshot}
-            {response && mode === 'compare' ? (
+            {response ? (
               <p className="type-caption text-text-secondary mt-space-4">
-                {t('compareHistoryNote')}
+                {t('historyScopeNote')}
               </p>
             ) : null}
           </>
@@ -121,8 +121,7 @@ export function DRepAnalyticsView({
         scopeControl={scopeControl}
         content={content}
       />
-      {mode !== 'registered' &&
-      response?.turnout.points.some(
+      {response?.turnout.points.some(
         (point) => point.denominator === 'current',
       ) ? (
         <p className="type-caption text-text-secondary pb-space-6">

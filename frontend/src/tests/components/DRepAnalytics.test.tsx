@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { useState } from 'react';
 import { renderUi, expectUniqueRegionNames } from './ui/helpers';
 import { DRepAnalyticsView } from '@/components/analytics/DRepAnalytics';
 import { DRepPopulationControl } from '@/components/analytics/DRepPopulation';
@@ -176,21 +177,45 @@ test('the scope selector precedes the chart/table toggle and all chart cards use
   expect(chartList).toHaveClass('shell:columns-2');
   expect(chartList?.children).toHaveLength(6);
 });
-test('registered history never reuses active-only metrics or the network address total', () => {
-  const { container } = page(fixture(), 'registered');
-  const figures = within(screen.getByRole('region', { name: 'Key figures' }));
-  expect(figures.getAllByText('—')).toHaveLength(3);
-  for (const id of ['voting-power', 'concentration', 'turnout']) {
-    expect(container.querySelector(`#drep-${id}`)).toHaveTextContent(
-      'Historical data for all registered DReps is not available',
+test('switching to Registered keeps available historical charts and figures with their actual scopes', () => {
+  const response = fixture();
+  function Page() {
+    const [mode, setMode] = useState<DRepPopulationMode>('active');
+    return (
+      <DRepAnalyticsView
+        mode={mode}
+        scopeControl={<DRepPopulationControl mode={mode} onChange={setMode} />}
+        response={response}
+        period={response.period}
+        loading={false}
+        error={false}
+        refreshing={false}
+        onRetry={vi.fn()}
+      />
     );
+  }
+  const { container } = renderUi(<Page />);
+  const figures = within(screen.getByRole('region', { name: 'Key figures' }));
+  expect(figures.getByText('812')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('radio', { name: 'Registered DReps' }));
+  expect(figures.getByText('1,204')).toBeInTheDocument();
+  expect(figures.queryByText('812')).not.toBeInTheDocument();
+  expect(figures.getByText(/₳\s5\.21B/)).toBeInTheDocument();
+  expect(figures.getByText('38%')).toBeInTheDocument();
+  expect(figures.getByText('64%')).toBeInTheDocument();
+  expect(figures.getAllByText(/· Active DReps$/)).toHaveLength(3);
+  for (const id of ['voting-power', 'concentration', 'turnout']) {
+    const chart = within(container.querySelector<HTMLElement>(`#drep-${id}`)!);
     expect(
-      container.querySelector(`#drep-${id} [data-chart-card]`),
-    ).not.toBeInTheDocument();
+      chart.getByRole('heading', { name: /· Active DReps$/ }),
+    ).toBeInTheDocument();
   }
   expect(container.querySelector('#drep-addresses')).toHaveTextContent(
-    'Address history is not split by population',
+    'Network history · not split by population',
   );
+  expect(container.querySelectorAll('[data-chart-svg]')).toHaveLength(6);
+  fireEvent.click(screen.getByRole('radio', { name: 'Compare' }));
+  expect(figures.getByText('812 / 1,204')).toBeInTheDocument();
 });
 test('comparison retains both counts but uses only active delegated stake as voting power', () => {
   const { container } = page();
@@ -203,7 +228,7 @@ test('comparison retains both counts but uses only active delegated stake as vot
   expect(screen.getAllByText(/₳\s9\.8B/)).toHaveLength(1);
   expect(
     screen.getByText(
-      /Voting power, concentration and turnout history are available for Active DReps only/,
+      /Voting power, concentration and turnout history cover Active DReps only/,
     ),
   ).toBeInTheDocument();
 });
