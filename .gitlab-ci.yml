@@ -559,7 +559,8 @@ test_cardano_quota:
   rules: *test_rules
 
 # Frontend checks are independent of image builds and deployment services.
-# Static checks and unit tests run as two parallel jobs on the same toolchain.
+# Static checks verify the dependency policy without a restored store.
+# Unit tests share the toolchain but retain a store cache for the three shards.
 test_frontend: &frontend_job
   stage: test
   image: node:26.13.1-bookworm
@@ -573,14 +574,8 @@ test_frontend: &frontend_job
     # Catalog debt guards compare against the MR/branch base without network fetches.
     GIT_DEPTH: "0"
     CYPRESS_INSTALL_BINARY: "0"
-  cache:
-    key:
-      prefix: frontend-node26-pnpm12
-      files:
-        - frontend/pnpm-lock.yaml
-        - frontend/pnpm-workspace.yaml
-    paths:
-      - .pnpm-store/
+    GIT_STRATEGY: clone
+  cache: []
   script:
     - npm install -g pnpm@12.21.0
     - pnpm --dir frontend install --frozen-lockfile --store-dir "$CI_PROJECT_DIR/.pnpm-store"
@@ -597,6 +592,14 @@ test_frontend_unit:
     CYPRESS_INSTALL_BINARY: "0"
     KUBERNETES_CPU_REQUEST: '3'
     KUBERNETES_MEMORY_REQUEST: '4Gi'
+  cache:
+    key:
+      prefix: frontend-node26-pnpm12
+      files:
+        - frontend/pnpm-lock.yaml
+        - frontend/pnpm-workspace.yaml
+    paths:
+      - .pnpm-store/
   # Keep all Vitest files required while avoiding six workers under a 4-CPU cap.
   parallel: 3
   before_script:
