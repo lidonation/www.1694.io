@@ -577,6 +577,7 @@ test('reviews public answer labels, skipped questions, identity and rationale wi
   });
   fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
   fireEvent.click(screen.getAllByRole('radio', { name: 'First' })[0]);
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
   fireEvent.click(screen.getByRole('checkbox', { name: /skip/i }));
   fireEvent.click(screen.getByRole('checkbox', { name: 'Add a rationale' }));
   fireEvent.input(screen.getByRole('textbox', { name: 'Rationale' }), {

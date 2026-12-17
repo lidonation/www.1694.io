@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { expect, test, vi } from 'vitest';
 import { SurveyAnswerForm } from '@/components/surveys/SurveyAnswerForm';
@@ -66,6 +66,9 @@ test('multi-select enforces both bounds and distinguishes None from skipping all
       prompt: 'Second',
     },
   ]);
+  await fireEvent.click(
+    screen.getByRole('button', { name: 'Show all questions' }),
+  );
   const limited = within(
     screen.getByRole('group', { name: '1. Question prompt' }),
   );
@@ -97,6 +100,33 @@ test('multi-select enforces both bounds and distinguishes None from skipping all
     identity,
     answers: [[2, 0, []]],
     skipped: [1],
+  });
+});
+
+test('guided ranking advances only at its limit and preserves preference order through review', async () => {
+  const { review, onReview } = show([
+    question(3, { minRanked: 1, maxRanked: 2 }, true),
+    { ...question(1, {}, true), question_index: 1, prompt: 'Second' },
+  ]);
+  const click = (name: string) =>
+    fireEvent.click(screen.getByRole('button', { name }));
+  await click('Next');
+  expect(screen.getByText('Answer this required question.')).toBeVisible();
+  await click('Add Beta');
+  await click('Add Alpha');
+  await screen.findByRole('group', { name: '2. Second' }, { timeout: 3000 });
+  await click('Previous');
+  expect(screen.getByRole('button', { name: 'Remove Beta' })).toBeVisible();
+  await click('Next');
+  await fireEvent.click(screen.getByRole('radio', { name: 'Gamma' }));
+  await review();
+  expect(onReview).toHaveBeenCalledWith({
+    identity,
+    answers: [
+      [3, 0, [1, 0]],
+      [1, 1, 2],
+    ],
+    skipped: [],
   });
 });
 
@@ -253,6 +283,7 @@ test('optional custom is automatically skipped with its method; rationale carrie
     screen.getByRole('link', { name: 'https://example.test/method' }),
   ).toHaveAttribute('href', 'https://example.test/method');
   expect(screen.getByText(/skipped and counted as an abstain/)).toBeVisible();
+  await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
   await fireEvent.click(screen.getByRole('radio', { name: 'Alpha' }));
   await fireEvent.click(
     screen.getByRole('checkbox', { name: 'Add a rationale' }),
@@ -272,4 +303,77 @@ test('optional custom is automatically skipped with its method; rationale carrie
     skipped: [0],
     rationale: 'x'.repeat(5000),
   });
+});
+
+function waitPastAutoAdvance() {
+  act(() => {
+    vi.advanceTimersByTime(2000);
+  });
+}
+
+test('guided auto-advance follows pointer selections but never keyboard selections', () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    show([
+      question(1, {}, true),
+      { ...question(1, {}, true), question_index: 1, prompt: 'Second' },
+    ]);
+    const alpha = screen.getByRole('radio', { name: 'Alpha' });
+    fireEvent.keyDown(alpha, { key: ' ' });
+    fireEvent.click(alpha);
+    waitPastAutoAdvance();
+    expect(
+      screen.getByRole('group', { name: '1. Question prompt' }),
+    ).toBeVisible();
+    const beta = screen.getByRole('radio', { name: 'Beta' });
+    fireEvent.pointerDown(beta);
+    fireEvent.click(beta);
+    waitPastAutoAdvance();
+    expect(screen.getByRole('group', { name: '2. Second' })).toBeVisible();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('a completed rating group advances once, not again when a rating is edited', () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    show([
+      question(6, {
+        scale: { kind: 'labels', labels: ['Poor', 'Good'] },
+        requireAll: true,
+      }),
+      { ...question(1, {}, true), question_index: 1, prompt: 'Second' },
+    ]);
+    const rate = (name: string, label: string) => {
+      const radio = within(screen.getByRole('radiogroup', { name })).getByRole(
+        'radio',
+        { name: label },
+      );
+      fireEvent.pointerDown(radio);
+      fireEvent.click(radio);
+    };
+    for (const name of ['Alpha', 'Beta', 'Gamma']) rate(name, 'Good');
+    waitPastAutoAdvance();
+    expect(screen.getByRole('group', { name: '2. Second' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
+    rate('Beta', 'Poor');
+    waitPastAutoAdvance();
+    expect(
+      screen.getByRole('group', { name: '1. Question prompt' }),
+    ).toBeVisible();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('allocation slider pins an over-budget entry to the end of its track', () => {
+  show([question(5, { budget: 100 }, true)]);
+  fireEvent.change(screen.getAllByRole('spinbutton')[0]!, {
+    target: { value: '150' },
+  });
+  expect(screen.getByRole('slider', { name: 'Alpha' })).toHaveAttribute(
+    'aria-valuetext',
+    '100',
+  );
 });
