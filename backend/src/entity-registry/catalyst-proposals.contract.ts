@@ -21,7 +21,8 @@ export type UpstreamProposal = z.infer<typeof upstreamProposalSchema>;
 export const upstreamPageSchema = z.object({
   data: z.array(upstreamProposalSchema),
   next_page_url: z.string().nullable().optional(),
-  total: z.number().optional(),
+  // Required: it is how an answer that ignored the group filter is caught.
+  total: z.number().int().nonnegative(),
 });
 
 export type CatalystFundingStatus =

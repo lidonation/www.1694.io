@@ -87,6 +87,45 @@ function show(r = record()) {
     </QueryClientProvider>,
   );
 }
+test('reads Catalyst Explorer only for an entity linked to a Catalyst group', () => {
+  const fetchMock = vi.fn(
+    (..._args: unknown[]) => new Promise<Response>(() => {}),
+  );
+  vi.stubGlobal('fetch', fetchMock);
+  const withEntity = (entity: Record<string, unknown>) => {
+    const raw = structuredClone(fixture.record) as Record<string, unknown> & {
+      identity: Record<string, unknown>;
+    };
+    raw.identity.entity = {
+      status: 'unclaimed',
+      logo: null,
+      tie: { basis: 'public_record', recordedOn: '2026-12-17' },
+      ...entity,
+    };
+    return governanceActionDetailRecord.parse(raw);
+  };
+  const catalystReads = () =>
+    fetchMock.mock.calls.filter(([url]) =>
+      String(url).includes('/catalyst-proposals'),
+    );
+  const unlinked = show(
+    withEntity({ slug: 'intersect', name: 'Intersect', catalystGroup: null }),
+  );
+  expect(document.querySelector('[data-catalyst]')).toBeNull();
+  unlinked.unmount();
+  const linked = withEntity({
+    slug: 'blink-labs',
+    name: 'Blink Labs',
+    catalystGroup: 'blinklabs-io',
+  });
+  expect(linked.identity.entity?.catalystGroup).toBe('blinklabs-io');
+  show(linked);
+  expect(
+    document.querySelector('[data-catalyst-state="loading"]'),
+  ).not.toBeNull();
+  expect(catalystReads()).toHaveLength(1);
+  vi.unstubAllGlobals();
+});
 test('renders complete title, badges, submission, freshness and copies whole ID and link', async () => {
   const writeText = vi.fn().mockResolvedValue(undefined);
   Object.defineProperty(navigator, 'clipboard', {

@@ -116,9 +116,28 @@ export class AiConnectionStore {
       return openGovtool<string>(key, binding(owner, provider), row.sealed_key);
     } catch {
       // Sealed under a rotated key: the person reconnects.
-      await this.remove(owner, provider);
+      await this.db.query(
+        `DELETE FROM ai_provider_connection WHERE owner = $1 AND provider = $2 AND sealed_key = $3`,
+        [ownerId(owner), provider, row.sealed_key],
+      );
       return null;
     }
+  }
+
+  /** Only remove the key used by the failed request, never a later reconnect. */
+  async removeRejected(
+    owner: AiConnectionOwner,
+    provider: AiProviderId,
+    secret: string,
+  ) {
+    await this.db.query(
+      `DELETE FROM ai_provider_connection WHERE owner = $1 AND provider = $2 AND key_hash = $3`,
+      [
+        ownerId(owner),
+        provider,
+        createHash('sha256').update(secret).digest('hex'),
+      ],
+    );
   }
 
   async remove(owner: AiConnectionOwner, provider: AiProviderId) {

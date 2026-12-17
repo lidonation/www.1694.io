@@ -9,7 +9,11 @@ import type { TallyEnvelope } from 'src/governance/governance-tally-source';
 import type { IndexedAction } from './governance-action-record.sql';
 import { readActionRecord } from './action-record';
 import type { GatewayActions } from 'src/governance/gateway-actions';
+import { readActionEntity } from '../entity-registry/entity-attribution.reader';
 vi.mock('./action-record', () => ({ readActionRecord: vi.fn() }));
+vi.mock('../entity-registry/entity-attribution.reader', () => ({
+  readActionEntity: vi.fn(async () => null),
+}));
 const tallies = vi.fn<GatewayVotes['tallies']>();
 const votes = { tallies } as unknown as GatewayVotes;
 vi.mock('./governance-action-funding', async (original) => ({
@@ -201,6 +205,25 @@ test('the record carries narrative, ballot counts, and snapshot stake for an Inf
     motivation: action.motivation,
     rationale: action.rationale,
   });
+  expect(record.identity.entity).toBeNull();
+
+  // The action's entity names its Catalyst Explorer group, so clients skip the read for others.
+  const attribution = (slug: string) => ({
+    slug,
+    name: slug,
+    status: 'unclaimed' as const,
+    logo: null,
+    tie: { basis: 'public_record' as const, recordedOn: '2026-12-17' },
+  });
+  vi.mocked(readActionEntity).mockResolvedValueOnce(attribution('blink-labs'));
+  expect((await service.read(`${hash}#0`)).identity.entity).toEqual({
+    ...attribution('blink-labs'),
+    catalystGroup: 'blinklabs-io',
+  });
+  vi.mocked(readActionEntity).mockResolvedValueOnce(attribution('intersect'));
+  expect(
+    (await service.read(`${hash}#0`)).identity.entity?.catalystGroup,
+  ).toBeNull();
 });
 
 const nclHash =

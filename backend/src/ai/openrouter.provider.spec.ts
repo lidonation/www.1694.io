@@ -108,7 +108,7 @@ test('bills the completion to the person’s key with a strict JSON schema and t
 
 test.each([
   [401, 'unauthorized'],
-  [403, 'unauthorized'],
+  [403, 'unavailable'],
   [402, 'payment_required'],
   [429, 'rate_limited'],
   [500, 'unavailable'],

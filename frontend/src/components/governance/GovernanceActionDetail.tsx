@@ -190,7 +190,7 @@ export function GovernanceActionDetail({
             origin={record.origin}
             entity={record.identity.entity}
           />
-          {record.identity.entity && (
+          {record.identity.entity?.catalystGroup && (
             <CatalystProposalsPanel
               slug={record.identity.entity.slug}
               name={record.identity.entity.name}

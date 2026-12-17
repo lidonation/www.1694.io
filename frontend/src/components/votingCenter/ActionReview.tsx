@@ -32,6 +32,7 @@ import { CONFIGURED_NETWORK_ID } from '@/constants';
 import { readRationaleDraft } from '@/lib/votingCenterRationale';
 import { ConstitutionChecklist } from './ConstitutionChecklist';
 import { RationaleDraftPage } from './RationaleDraftPage';
+import { RationaleDialog } from './RationaleDialog';
 import { DrepVoteDialog } from './DrepVoteDialog';
 import { Ballot } from './Ballot';
 import { ActionSentiment } from './ActionSentiment';
@@ -59,6 +60,8 @@ export function ActionReview({
   const client = useQueryClient();
   const [revoting, setRevoting] = useState(false);
   const [confirmed, setConfirmed] = useState<VoteReceipt>();
+  // Bumped when the rationale dialog closes so the saved draft below is read again.
+  const [, setRationaleSeen] = useState(0);
   const types = useTranslations('governanceReference.type');
   const closesIn = useClosesIn();
   const voteHeading = useRef<HTMLHeadingElement>(null);
@@ -308,13 +311,20 @@ export function ActionReview({
               {t('rationale.readyForVote')}
             </p>
           )}
-          <Button variant="secondary" href={`${actionHref}/rationale`}>
-            {t(
-              savedRationale?.text.trim() || savedRationale?.checklist
-                ? 'rationale.edit'
-                : 'rationale.add',
-            )}
-          </Button>
+          <RationaleDialog
+            scope={scope}
+            action={data}
+            onClose={() => setRationaleSeen((seen) => seen + 1)}
+            trigger={
+              <Button variant="secondary">
+                {t(
+                  savedRationale?.text.trim() || savedRationale?.checklist
+                    ? 'rationale.edit'
+                    : 'rationale.add',
+                )}
+              </Button>
+            }
+          />
         </section>
       </div>
       <Ballot credential={session.credential} actions={[data]} />

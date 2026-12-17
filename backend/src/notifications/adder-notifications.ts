@@ -1,4 +1,6 @@
+import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import {
+  Inject,
   BadRequestException,
   Injectable,
   Logger,
@@ -54,10 +56,12 @@ export class AdderNotifications {
   constructor(
     private readonly db: DataSource,
     private readonly config: ConfigService,
+    @Inject(RuntimeConfigService)
+    private readonly runtimeConfig: Pick<RuntimeConfigService, 'isEnabled'>,
   ) {}
 
   enabled() {
-    return this.config.get<string>('ADDER_NOTIFICATIONS_ENABLED') === 'true';
+    return this.runtimeConfig.isEnabled('adder-notifications');
   }
 
   private requireEnabled() {
@@ -107,6 +111,7 @@ export class AdderNotifications {
           throw new BadRequestException('Adder delivery ID was reused');
         return;
       }
+      this.requireEnabled();
       await db.query(
         'INSERT INTO notification_adder_delivery (id, digest) VALUES ($1, $2)',
         [deliveryId, payloadDigest],
@@ -297,12 +302,13 @@ export class AdderNotifications {
       const locks: { acquired: boolean }[] = await db.query(
         NOTIFICATION_TRY_LOCK,
       );
-      if (!locks[0].acquired) return undefined;
+      if (!locks[0].acquired || !this.enabled()) return undefined;
       await db.query(`DELETE FROM notification_telegram_job j WHERE sent_at IS NULL AND NOT EXISTS (
         SELECT 1 FROM notification_telegram_link t
         JOIN notification_subscription s ON s.recipient = t.recipient
         JOIN notification_adder_vote v ON v.drep = s.drep
         WHERE t.recipient = j.recipient AND t.chat_id = j.chat_id AND v.id = j.event_id)`);
+      if (!this.enabled()) return undefined;
       const jobs: TelegramJob[] = await db.query(
         `WITH claimed AS (UPDATE notification_telegram_job
         SET attempts = attempts + 1, claimed_until = now() + ($2 * interval '1 second')
@@ -322,6 +328,18 @@ export class AdderNotifications {
   // send is in flight; the result then finds no row. The attempt number is the claim
   // token, so a result that arrives after the lease passed to another worker is ignored.
   private async sendTelegramJob(token: string, job: TelegramJob) {
+    if (!this.enabled()) {
+      // This lease has not reached Telegram. Release only this attempt, never
+      // one that was reclaimed or cancelled by another worker.
+      await this.db.query(
+        `UPDATE notification_telegram_job
+         SET attempts = attempts - 1, claimed_until = NULL
+         WHERE id = $1 AND attempts = $2 AND sent_at IS NULL
+           AND claimed_until > now()`,
+        [job.id, job.attempts],
+      );
+      return;
+    }
     let delivered = false;
     try {
       const response = await fetch(

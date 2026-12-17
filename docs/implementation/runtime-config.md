@@ -29,7 +29,7 @@ The expected time from publish to user-visible change is at most 15 s poll + 15 
 | `stale` | Last confirmation is older, or this revision has never been confirmed. Read-side settings keep it. |
 | `degraded` | No revision could be read at all. Read-side settings use the env baseline. |
 
-`pause` settings have fail-safe `off`. After `RUNTIME_CONFIG_FAIL_SAFE_SECONDS` (600) without confirmation, or with no known state, they stop instead of silently resuming. A CMS outage longer than ten minutes therefore pauses runtime-controlled outbound workflows until the CMS is back. Readers switch to this rule in #730; until then nothing reads it.
+`pause` settings have fail-safe `off`. After `RUNTIME_CONFIG_FAIL_SAFE_SECONDS` (600) without confirmation, or with no known state, they stop instead of silently resuming. A CMS outage longer than ten minutes therefore pauses runtime-controlled outbound workflows until the CMS is back. The operational readers below use this rule at their server-side boundaries.
 
 ## Enabling an environment (Ops)
 
@@ -59,3 +59,26 @@ To turn runtime settings off, clear the two backend values. The app returns to `
 2. Publish one switch at a time, wait for the public and health revisions to converge, and observe both directions on the same deployment. Verify disabled readers do not use the relevant gateway, enabled results match the verified source, and missing/failed upstream reads are still shown as unavailable or partial, never fabricated values. Test the CIP-179 feed on applicable and filtered queries with existing rows intact; verify both activity and governance surfaces. Compare the treasury panel and backend route at the same revision.
 3. Flip claim visibility, verify direct entry and ownership links, and follow a valid Preview confirmation link while entry is off. Verify Preview never emits or advertises the sitemap. Test actual sitemap on/off only on a canonical HTTPS Mainnet rollout with separate approval; check robots and edge cache behavior before and after.
 4. Roll back by publishing the previously reviewed values as a new revision. Record convergence, image/pod identities and any outage behavior under #733. Do not remove baseline env values until parity and rollback are confirmed.
+
+## Operational switches (#730)
+
+These six switches narrow the existing deployment eligibility. Only a runtime-config operator can propose a change, and a different operator must publish any change to a pause setting, including clearing a pause or rolling one back. The workflow owner must approve a resume operationally; a revision can never enable a workflow whose deployment baseline is off. Existing consent, authentication, rate limits, approved templates, network restrictions and credential checks still apply. The private decisions are not projected to browsers. Do not remove the runtime-config source as an emergency rollback: `env` mode restores deployment baselines and could unpause a workflow.
+
+| Switch and owner | Behavior while paused |
+| --- | --- |
+| `feedback-intake` — Community | Reject new submissions and stop feedback mail; existing receipts and metrics remain readable. A reservation that has not reached GitLab becomes retryable; reconcile a request already sent rather than writing it again. |
+| `feedback-mail` — Community | Stop adding contacts, recording update hooks and claiming queued mail. An authenticated hook is acknowledged and dropped, so GitLab does not mark it as failing. Unclaimed work can resume if still eligible; confirmation, opt-out and expiry still work. Claims already consumed as the pause takes effect are not replayed; a user may request a new verification under the existing limits. |
+| `translation-intake` — Localization | Reject registration without recording a signup; reviewer metrics stay available. Resume uses the existing username/locale deduplication. |
+| `adder-notifications` — Notifications | Reject authenticated producer events while paused; no new Telegram sends. Keep pending jobs and release a lease that has not started an outbound call. Unsubscribe and unlink remain available. No pause-triggered retry or replay of completed jobs. |
+| `entity-mail` — Entity registry | Authorized decisions still record their messages in the decision transaction. Stop draining the outbox; resume eligible rows under existing attempts, row locks and delivery policy. |
+| `claim-mail` — Entity registry | Return temporarily unavailable rather than sending confirmation mail. Existing confirmation links work; no replay queue is added. |
+
+A side effect already started is in flight: pause cannot recall it. Feedback mail deliberately does not replay a consumed claim; the existing Telegram and entity-mail retry policies still apply to genuinely failed or ambiguous deliveries, and do not provide exactly-once delivery across provider failures. Before resuming Adder, the Notifications owner must check pending jobs and the producer's retry and rollback position. Intake does not acknowledge events during the pause; do not resume with an unreconciled stream or uncertain pending deliveries.
+
+Survey publishing and note-key publication stay deployment-managed (Voting Center owner). Their transaction, witness, wallet and public-key registry boundaries need separately approved pause semantics. Signer identity, signing parameters, credentials and internal URLs are not live inputs.
+
+### Preview acceptance before activation
+
+1. With the workflow owners, confirm the reviewed parity revision, protected deployment eligibility and sandbox destinations. Use only disposable test data. Record the image, pods and current revision.
+2. Publish one pause with a separate operator. Check the revision on each replica before testing direct intake and existing queued work. Verify there are no new outbound effects for the paused workflow and that unauthorized calls still fail. Hold the pause through a simulated CMS outage on Preview, including a replica restart, and confirm it does not resume.
+3. Have the owner review backlog eligibility before a separate operator clears the pause. Confirm only eligible pending work resumes, with no replay of completed work, and roll back using a new reviewed revision. Record evidence under #733. Do not run these checks against live mail, signing or production queues without a separate approved plan.

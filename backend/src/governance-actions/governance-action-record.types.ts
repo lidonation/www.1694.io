@@ -156,6 +156,11 @@ export interface GovernanceActionRecord extends GovernanceActionFreshness {
     /** A lifecycle-derived expectation, not proof of a credit to the return address. */
     depositState: 'held' | 'released' | 'unknown';
     depositReturnAddress: string | null;
-    entity: EntityAttribution | null;
+    entity:
+      | (EntityAttribution & {
+          /** Catalyst Explorer group slug, so clients only ask for proposals that exist. */
+          catalystGroup: string | null;
+        })
+      | null;
   };
 }

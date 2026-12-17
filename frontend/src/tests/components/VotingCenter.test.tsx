@@ -17,7 +17,14 @@ import {
   readRationaleDraft,
   saveRationaleDraft,
 } from '@/lib/votingCenterRationale';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactElement } from 'react';
@@ -1358,6 +1365,71 @@ test('the rationale page starts from the ballot’s server draft and saves edits
   ).toBeInTheDocument();
 });
 
+test('text the server never confirmed wins over the older server draft after a refresh', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const ref = `${hash(1)}#0`;
+  api.ballot = [
+    {
+      action: ref,
+      choice: 'yes',
+      rationale: null,
+      includeSurvey: true,
+      inBallot: true,
+      rationaleDraft: 'Older server text.',
+      removedReason: null,
+    },
+  ];
+  saveRationaleDraft(
+    { credential: drep, actionRef: ref, network: CONFIGURED_NETWORK_ID },
+    {
+      text: 'Newer text typed before the refresh.',
+      privateSource: false,
+      publication: null,
+      unsynced: true,
+    },
+  );
+  renderPage(
+    <VotingCenterAction id={canonicalGovernanceActionId(ref)!} rationale />,
+  );
+  const box = await screen.findByRole('textbox', { name: 'Rationale' });
+  await vi.waitFor(() =>
+    expect(api.ballot[0].rationaleDraft).toBe(
+      'Newer text typed before the refresh.',
+    ),
+  );
+  expect(box).toHaveValue('Newer text typed before the refresh.');
+});
+
+test('closing the rationale dialog straight after typing still saves the draft with the ballot', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const ref = `${hash(1)}#0`;
+  api.ballot = [
+    {
+      action: ref,
+      choice: 'yes',
+      rationale: null,
+      includeSurvey: true,
+      inBallot: true,
+      rationaleDraft: '',
+      removedReason: null,
+    },
+  ];
+  renderPage(<VotingCenterAction id={canonicalGovernanceActionId(ref)!} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Add rationale' }));
+  const dialog = await screen.findByRole('dialog');
+  fireEvent.input(
+    await within(dialog).findByRole('textbox', { name: 'Rationale' }),
+    { target: { value: 'Typed, then closed at once.' } },
+  );
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+  await vi.waitFor(() =>
+    expect(api.ballot[0].rationaleDraft).toBe('Typed, then closed at once.'),
+  );
+  expect(
+    await screen.findByRole('button', { name: 'Edit rationale' }),
+  ).toBeInTheDocument();
+});
+
 test('reopens the draft from the queue and uploads only the reviewed bytes before the separate vote', async () => {
   api.session = { role: 'drep', credential: drep };
   const ref = `${hash(1)}#0`;
@@ -1374,9 +1446,18 @@ test('reopens the draft from the queue and uploads only the reviewed bytes befor
   expect(await screen.findAllByText('Rationale draft')).not.toHaveLength(0);
   queuePage.unmount();
   const review = renderPage(<VotingCenterAction id={id} />);
+  // The action page opens the editor over itself rather than navigating away.
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Edit rationale' }),
+  );
+  const dialog = await screen.findByRole('dialog');
   expect(
-    await screen.findByRole('link', { name: 'Edit rationale' }),
-  ).toHaveAttribute('href', `/en/voting-center/actions/${id}/rationale`);
+    await within(dialog).findByRole('textbox', { name: 'Rationale' }),
+  ).toHaveValue(text);
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+  );
   review.unmount();
   const reopened = renderPage(page);
   expect(await screen.findByRole('textbox', { name: 'Rationale' })).toHaveValue(
@@ -1508,7 +1589,7 @@ test('a blank device draft still offers Add rationale', async () => {
   );
   renderPage(<VotingCenterAction id={canonicalGovernanceActionId(ref)!} />);
   expect(
-    await screen.findByRole('link', { name: 'Add rationale' }),
+    await screen.findByRole('button', { name: 'Add rationale' }),
   ).toBeInTheDocument();
 });
 
@@ -2248,7 +2329,7 @@ test('marks and clears items, saves them locally, and publishes only the opted-i
     [
       'My vote rationale.',
       '',
-      'Constitutionality checklist: my own reading, checklist version 1, Constitution in force since epoch 609.',
+      'Constitutionality checklist: my own reading, checklist version 1, Constitution v2.4 in force since epoch 609.',
       '- Yes: The action links its document by URL and hash, and the document is the one on chain (Article II, Section 6.1)',
       '- No: It sets aside ada for periodic independent audits and oversight metrics (Article II, Section 7.4) My comment: I asked for an auditor.',
     ].join('\n'),

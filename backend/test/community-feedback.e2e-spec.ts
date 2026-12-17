@@ -1,3 +1,5 @@
+import { RuntimeConfigService } from '../src/runtime-config/runtime-config.service';
+import type { BackendRuntimeSettingId } from '../src/runtime-config/runtime-settings.contract';
 import 'reflect-metadata';
 import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -123,6 +125,10 @@ describe.skipIf(!url)(
       );
     });
 
+    const paused = new Set<BackendRuntimeSettingId>();
+    const runtimeConfig = {
+      isEnabled: (id: BackendRuntimeSettingId) => !paused.has(id),
+    };
     beforeAll(async () => {
       admin = await new DataSource({ type: 'postgres', url }).initialize();
       await admin.query(`CREATE SCHEMA "${schema}"`);
@@ -141,9 +147,11 @@ describe.skipIf(!url)(
         .useMocker((token) =>
           token === getDataSourceToken()
             ? db
-            : token === ConfigService
-              ? config
-              : undefined,
+            : token === RuntimeConfigService
+              ? runtimeConfig
+              : token === ConfigService
+                ? config
+                : undefined,
         )
         .compile();
       app = testModule.createNestApplication({
@@ -155,6 +163,7 @@ describe.skipIf(!url)(
       await app.init();
     });
     beforeEach(async () => {
+      paused.clear();
       await db.query(
         'TRUNCATE community_feedback_receipt, community_feedback_quota, community_feedback_contact, community_feedback_delivery',
       );
@@ -199,6 +208,41 @@ describe.skipIf(!url)(
         .post(`${root}/mail/event`)
         .set('x-gitlab-token', key)
         .send(input);
+
+    it('pauses direct intake and existing mail independently, then sends a queued verification once', async () => {
+      const report = {
+        ...input(),
+        followUp: { email, resendKey: randomUUID() },
+      };
+      paused.add('feedback-intake');
+      await http().post(root).send(report).expect(503);
+      expect(upstream).not.toHaveBeenCalled();
+      expect(
+        await db.query('SELECT id FROM community_feedback_receipt'),
+      ).toEqual([]);
+
+      paused.clear();
+      await http().post(root).send(report).expect(200);
+      paused.add('feedback-mail');
+      await postEvent(event('close'), 'wrong-secret').expect(404);
+      // An authenticated hook is acknowledged but not recorded while paused.
+      await postEvent(event('close')).expect(204);
+      expect(
+        await db.query('SELECT 1 FROM community_feedback_delivery'),
+      ).toEqual([]);
+      await tick();
+      expect(mail).not.toHaveBeenCalled();
+      expect(
+        await db.query(
+          'SELECT queued, attempts FROM community_feedback_contact',
+        ),
+      ).toEqual([{ queued: true, attempts: 0 }]);
+      paused.clear();
+      await tick();
+      await tick();
+      expect(mail).toHaveBeenCalledTimes(1);
+      await postEvent(event('close'), 'wrong-secret').expect(404);
+    });
 
     it('discards the rejected contact before a retry without email', async () => {
       const report = input();

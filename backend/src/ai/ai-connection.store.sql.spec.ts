@@ -59,6 +59,8 @@ test.skipIf(!url)(
     await expect(keys.list(committee)).resolves.toEqual([]);
 
     await keys.save(drep, 'openrouter', 'sk-or-second');
+    // A late rejection of the old key must not remove its replacement.
+    await keys.removeRejected(drep, 'openrouter', 'sk-or-first');
     await expect(keys.secret(drep, 'openrouter')).resolves.toBe('sk-or-second');
     await expect(keys.list(drep)).resolves.toEqual([
       expect.objectContaining({ provider: 'openrouter' }),

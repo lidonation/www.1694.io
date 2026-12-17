@@ -62,7 +62,9 @@ test('lists providers for the signed-in role, and reports the feature off withou
   connections.list.mockResolvedValueOnce([
     { provider: 'openrouter', keyHash: 'h', connectedAt: 't' },
   ]);
-  await expect(controller.list({ role: 'committee' }, req)).resolves.toEqual({
+  await expect(
+    controller.list({ credential, role: 'committee' }, req),
+  ).resolves.toEqual({
     available: true,
     providers: [
       {
@@ -77,7 +79,9 @@ test('lists providers for the signed-in role, and reports the feature off withou
     credential,
   });
   const off = setup({ enabled: false });
-  await expect(off.controller.list({ role: 'drep' }, req)).resolves.toEqual({
+  await expect(
+    off.controller.list({ credential, role: 'drep' }, req),
+  ).resolves.toEqual({
     available: false,
     providers: [],
   });
@@ -86,6 +90,7 @@ test('lists providers for the signed-in role, and reports the feature off withou
 test('only sends the approval code back to one of this site’s own origins', async () => {
   const { controller, provider } = setup();
   const input = aiAuthorization.parse({
+    credential,
     callbackUrl: 'https://www.1694.io/en/voting-center/connect/openrouter',
     codeChallenge: 'c'.repeat(43),
     state: 's'.repeat(32),
@@ -103,12 +108,26 @@ test('only sends the approval code back to one of this site’s own origins', as
       req,
     ),
   ).rejects.toMatchObject({ status: 403 });
+  await expect(
+    controller.authorize(
+      'openrouter',
+      { ...input, callbackUrl: `blob:${input.callbackUrl}` },
+      req,
+    ),
+  ).rejects.toMatchObject({ status: 403 });
+  await expect(
+    setup({ enabled: false }).controller.authorize('openrouter', input, req),
+  ).rejects.toMatchObject({ status: 503 });
   expect(provider.authorizationUrl).toHaveBeenCalledTimes(1);
 });
 
 test('stores the exchanged key for the signed-in owner and reports a rejected code', async () => {
   const { controller, provider, connections } = setup();
-  const input = aiConnect.parse({ code: 'code', codeVerifier: 'v'.repeat(43) });
+  const input = aiConnect.parse({
+    credential,
+    code: 'code',
+    codeVerifier: 'v'.repeat(43),
+  });
   await controller.connect('openrouter', input, req);
   expect(provider.exchangeCode).toHaveBeenCalledWith(input);
   expect(connections.save).toHaveBeenCalledWith(
@@ -132,21 +151,40 @@ test('stores the exchanged key for the signed-in owner and reports a rejected co
   expect(off.provider.exchangeCode).not.toHaveBeenCalled();
 });
 
+test('rejects a wallet switch before exchange or disconnect', async () => {
+  const { controller, provider, connections } = setup();
+  const other = { role: 'drep' as const, credential: 'other' };
+  await expect(
+    controller.connect(
+      'openrouter',
+      aiConnect.parse({ ...other, code: 'c', codeVerifier: 'v'.repeat(43) }),
+      req,
+    ),
+  ).rejects.toMatchObject({ status: 403 });
+  await expect(
+    controller.disconnect('openrouter', other, req),
+  ).rejects.toMatchObject({ status: 403 });
+  expect(provider.exchangeCode).not.toHaveBeenCalled();
+  expect(connections.remove).not.toHaveBeenCalled();
+});
+
 test('refuses unsigned sessions before touching any key', async () => {
   const { controller, require, connections, provider, assist } = setup();
   require.mockRejectedValue({ status: 401 });
-  await expect(controller.list({ role: 'drep' }, req)).rejects.toMatchObject({
+  await expect(
+    controller.list({ credential, role: 'drep' }, req),
+  ).rejects.toMatchObject({
     status: 401,
   });
   await expect(
     controller.connect(
       'openrouter',
-      aiConnect.parse({ code: 'c', codeVerifier: 'v'.repeat(43) }),
+      aiConnect.parse({ credential, code: 'c', codeVerifier: 'v'.repeat(43) }),
       req,
     ),
   ).rejects.toMatchObject({ status: 401 });
   await expect(
-    controller.disconnect('openrouter', { role: 'drep' }, req),
+    controller.disconnect('openrouter', { credential, role: 'drep' }, req),
   ).rejects.toMatchObject({ status: 401 });
   await expect(
     controller.assist(action, assistInput, req),

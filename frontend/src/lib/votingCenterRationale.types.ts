@@ -14,4 +14,6 @@ export type RationaleDraft = {
   privateSource: boolean;
   checklist?: ChecklistDraft;
   publication: { url: string; hash: string } | null;
+  /** Typed here but not yet confirmed on the ballot: wins over the server copy on reopen. */
+  unsynced?: boolean;
 };

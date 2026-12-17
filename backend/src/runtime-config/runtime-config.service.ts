@@ -7,6 +7,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import {
   RuntimeConfigStore,
+  revisionHash,
   type SourceError,
   type StoredRuntimeConfig,
 } from './runtime-config.store';
@@ -237,6 +238,15 @@ export class RuntimeConfigService
     return stored.neverPublished ? 'recorded' : 'regressed';
   }
 
+  private conflictsWithHeld(candidate: RuntimeConfigRevision | null): boolean {
+    return (
+      candidate !== null &&
+      this.revision !== null &&
+      candidate.revision === this.revision.revision &&
+      revisionHash(candidate) !== revisionHash(this.revision)
+    );
+  }
+
   private async sync() {
     // A fresh replica serves the stored last-known-good revision before it
     // waits on the CMS, so a slow or down CMS never exposes bare env values.
@@ -269,7 +279,8 @@ export class RuntimeConfigService
       const heldNewer =
         this.revision !== null &&
         this.revision.revision > (stored.revision?.revision ?? 0);
-      if (!heldNewer) this.apply(stored);
+      if (this.conflictsWithHeld(stored.revision)) sourceError ??= 'conflict';
+      else if (!heldNewer) this.apply(stored);
       this.lastError = sourceError ?? stored.lastError;
     } catch {
       // Database unavailable: keep serving the last snapshot this replica held.
@@ -328,6 +339,8 @@ export class RuntimeConfigService
     const current = body.current;
     if (current === null) return { current: null };
     const result = validateRuntimeRevision(current, this.network);
-    return result.ok ? { current: result.revision } : { error: 'invalid' };
+    if (!result.ok) return { error: 'invalid' };
+    if (this.conflictsWithHeld(result.revision)) return { error: 'conflict' };
+    return { current: result.revision };
   }
 }

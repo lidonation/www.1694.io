@@ -20,7 +20,7 @@ OpenRouter is the first provider. Others (for example Sign in with ChatGPT, once
 ## Rules
 
 - The key is exchanged and kept on the server; the browser never receives it. The approval code returns only to a page on one of `AUTH_ALLOWED_ORIGINS`, and only with the matching `state` and PKCE verifier.
-- Every endpoint needs a verified Voting Center session for the role. Drafting needs the same eligibility as publishing: the action is open to that DRep or committee member.
+- Every endpoint requires the draft credential and a matching verified Voting Center session for the role. The callback uses the credential saved at approval start, not a newly selected wallet. Drafting needs the same eligibility as publishing: the action is open to that DRep or committee member.
 - The action's text is sent as data, never as instructions. The reply must follow the schema; answers to questions that were not asked are dropped, and comments are cut to the checklist's 200-character limit.
 - Suggestions fill only checklist questions the voter has not answered or commented on. The summary goes into the rationale only when the voter chooses Insert. Nothing is published without the voter's own review.
 - A provider refusing the key (revoked or expired) forgets the stored key, so the voter reconnects.
@@ -29,10 +29,10 @@ OpenRouter is the first provider. Others (for example Sign in with ChatGPT, once
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/voting-center/ai/connections?role=` | Whether the feature is on and which providers are connected. |
+| GET | `/voting-center/ai/connections?role=…&credential=…` | Whether the feature is on and which providers are connected. |
 | POST | `/voting-center/ai/:provider/authorize` | The provider's approval URL for a callback on this site. |
 | POST | `/voting-center/ai/:provider/connect` | Exchange the code and verifier for the voter's key. |
-| DELETE | `/voting-center/ai/:provider/connection?role=` | Forget the voter's key. |
+| DELETE | `/voting-center/ai/:provider/connection?role=…&credential=…` | Forget the voter's key. |
 | POST | `/voting-center/actions/:action/rationale/assist` | Draft a summary and checklist answers. |
 
 ## Go-live

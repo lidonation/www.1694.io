@@ -1,6 +1,14 @@
-import { Body, Controller, Get, Header, Post, Req } from '@nestjs/common';
+import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
+import {
+  Inject,
+  Body,
+  Controller,
+  Get,
+  Header,
+  Post,
+  Req,
+} from '@nestjs/common';
 import type { Request } from 'express';
-import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 import { GovernanceSessionService } from '../auth/governance-session.service';
 import { ZodValidationPipe } from '../common/validation';
@@ -21,7 +29,8 @@ export class NotificationSubscriptionsController {
   constructor(
     private readonly sessions: GovernanceSessionService,
     private readonly subscriptions: NotificationSubscriptions,
-    private readonly config: ConfigService,
+    @Inject(RuntimeConfigService)
+    private readonly runtimeConfig: Pick<RuntimeConfigService, 'isEnabled'>,
   ) {}
 
   @Get()
@@ -32,8 +41,7 @@ export class NotificationSubscriptionsController {
       role: owner.role,
       credential: owner.credential,
       items: await this.subscriptions.list(owner),
-      enabled:
-        this.config.get<string>('ADDER_NOTIFICATIONS_ENABLED') === 'true',
+      enabled: this.runtimeConfig.isEnabled('adder-notifications'),
     };
   }
 

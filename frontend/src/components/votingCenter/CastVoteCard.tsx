@@ -3,13 +3,13 @@ import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { CastIcon } from './CastIcon';
 import { Button } from '@ui-sdk/react/button';
 import { Link } from '@/navigation';
-import { Modal } from '@/components/ui/Modal';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import type { QueueAction } from '@/services/requests/votingCenter';
 import type { BallotEntry } from '@/services/requests/votingCenterBallot';
 import { ProposalContext } from './ProposalContext';
-import { BallotRationaleDraft } from './BallotRationaleDraft';
 import { BallotChoiceControls } from './BallotChoiceControls';
+import { RationaleDialog } from './RationaleDialog';
+import { CONFIGURED_NETWORK_ID } from '@/constants';
 import './castVote.css';
 
 export function CastVoteCard({
@@ -121,35 +121,50 @@ export function CastVoteCard({
           action={row.action}
           previousChoice={row.vote?.choice}
         />
-        {role === 'committee' && row.hasEntry && (
-          <Link className="cast-note" href={`${href}/rationale`}>
-            <CastIcon name="pen" />
-            {t('ballot.rationaleLabel')}
-          </Link>
-        )}
-        {role === 'drep' &&
-          (row.hasEntry ? (
-            <Modal
-              size="rationale"
-              title={t('ballot.rationaleLabel')}
+        {role === 'committee' &&
+          row.hasEntry &&
+          entries.some(
+            (entry) => entry.action === row.action && entry.inBallot,
+          ) && (
+            <RationaleDialog
+              scope={{
+                credential,
+                actionRef: row.action,
+                network: CONFIGURED_NETWORK_ID,
+                role: 'committee',
+              }}
+              // Delegator signals are a DRep panel; committee cards never show them.
+              action={{ ...row, signals: undefined }}
               trigger={
                 <Button className="cast-note">
                   <CastIcon name="pen" />
                   {t('ballot.rationaleLabel')}
                 </Button>
               }
-            >
-              <BallotRationaleDraft
-                credential={credential}
-                action={row.action}
-              />
-            </Modal>
-          ) : (
-            <Link className="cast-note" href={`${href}/rationale`}>
-              <CastIcon name="pen" />
-              {t(row.hasRationale ? 'rationale.draftLabel' : 'castCard.add')}
-            </Link>
-          ))}
+            />
+          )}
+        {role === 'drep' && (
+          <RationaleDialog
+            scope={{
+              credential,
+              actionRef: row.action,
+              network: CONFIGURED_NETWORK_ID,
+            }}
+            action={row}
+            trigger={
+              <Button className="cast-note">
+                <CastIcon name="pen" />
+                {row.hasEntry
+                  ? t('ballot.rationaleLabel')
+                  : t(
+                      row.hasRationale
+                        ? 'rationale.draftLabel'
+                        : 'castCard.add',
+                    )}
+              </Button>
+            }
+          />
+        )}
       </footer>
     </article>
   );

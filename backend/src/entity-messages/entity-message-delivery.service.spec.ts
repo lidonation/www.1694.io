@@ -32,6 +32,8 @@ const row = {
   attempts: 2,
 };
 const setup = (overrides = {}) => {
+  const settings = { ...config, ...overrides };
+  const isEnabled = vi.fn(() => settings.ENTITY_MAIL_ENABLED === 'true');
   const query = vi.fn().mockResolvedValue([]);
   const transaction = vi.fn(
     async (work: (m: { query: typeof query }) => Promise<unknown>) =>
@@ -40,9 +42,11 @@ const setup = (overrides = {}) => {
   return {
     query,
     transaction,
+    isEnabled,
     job: new EntityMessageDelivery(
       { transaction } as unknown as DataSource,
-      new ConfigService({ ...config, ...overrides }),
+      new ConfigService(settings),
+      { isEnabled },
     ),
   };
 };
@@ -118,4 +122,26 @@ it('stops selecting a row once its retries are exhausted', async () => {
     expect.stringContaining(`attempts < ${MAX_DELIVERY_ATTEMPTS}`),
     [['ja:claim_approved']],
   );
+});
+
+it('does not claim while paused, and preserves a row when pause lands during selection', async () => {
+  const { job, query, transaction, isEnabled } = setup();
+  isEnabled.mockReturnValue(false);
+  await job.drain();
+  expect(transaction).not.toHaveBeenCalled();
+
+  isEnabled.mockReturnValue(true);
+  query.mockImplementationOnce(() => {
+    isEnabled.mockReturnValue(false);
+    return Promise.resolve([row]);
+  });
+  await job.drain();
+  expect(query).toHaveBeenCalledTimes(1);
+  expect(sendEntityMail).not.toHaveBeenCalled();
+
+  isEnabled.mockReturnValue(true);
+  query.mockResolvedValueOnce([row]);
+  await job.drain();
+  await job.drain();
+  expect(sendEntityMail).toHaveBeenCalledTimes(1);
 });

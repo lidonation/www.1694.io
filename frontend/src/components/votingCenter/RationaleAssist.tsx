@@ -90,7 +90,7 @@ export function RationaleAssist({
   const queryKey = ['voting-center-ai', role, scope.credential];
   const connections = useQuery({
     queryKey,
-    queryFn: ({ signal }) => getAiConnections(role, signal),
+    queryFn: ({ signal }) => getAiConnections(role, scope.credential, signal),
     retry: false,
   });
   useEffect(
@@ -117,6 +117,14 @@ export function RationaleAssist({
     latest.current = { checklist, onChecklist };
   });
 
+  const generation = useRef(0);
+  useLayoutEffect(() => {
+    const next = generation.current + 1;
+    return () => {
+      generation.current = next;
+    };
+  }, [scope.actionRef, scope.network, scope.credential, role, disabled]);
+
   const data = checklistVersion(checklist?.version);
   const type = checklist?.actionType ?? actionType;
   if (!data || !type || connections.data?.available === false) return null;
@@ -129,7 +137,7 @@ export function RationaleAssist({
     setPending('connect');
     setProblem(null);
     try {
-      await startAiConnect(PROVIDER, role, locale);
+      await startAiConnect(PROVIDER, role, locale, scope.credential);
     } catch {
       setProblem('connectFailed');
     } finally {
@@ -140,7 +148,7 @@ export function RationaleAssist({
     setPending('disconnect');
     setProblem(null);
     try {
-      await disconnectAiProvider(PROVIDER, role);
+      await disconnectAiProvider(PROVIDER, role, scope.credential);
       setResult(null);
       await queryClient.invalidateQueries({ queryKey });
     } catch {
@@ -150,6 +158,7 @@ export function RationaleAssist({
     }
   };
   const draft = async () => {
+    const started = generation.current;
     setPending('draft');
     setProblem(null);
     setResult(null);
@@ -165,6 +174,7 @@ export function RationaleAssist({
           sections: [...new Set(item.citations.map(citationFragment))],
         })),
       });
+      if (started !== generation.current) return;
       const { next, filled } = mergeAssistChecklist(
         latest.current.checklist ?? {
           version: data.version,
@@ -177,6 +187,7 @@ export function RationaleAssist({
       if (filled) latest.current.onChecklist(next);
       setResult({ summary: reply.summary, filled });
     } catch (error) {
+      if (started !== generation.current) return;
       const next = assistProblem(error);
       setProblem(next);
       if (next === 'unauthorized' || next === 'notConnected')
