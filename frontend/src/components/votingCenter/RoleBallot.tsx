@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { isAxiosError } from 'axios';
@@ -12,6 +12,7 @@ import { Checkbox } from '@/components/ui/Checkbox';
 import { Field } from '@/components/ui/Field';
 import { Link } from '@/components/ui/Link';
 import { Modal } from '@/components/ui/Modal';
+import { SelectButton } from '@/components/ui/SelectButton';
 import { SigningBallot } from './BallotChoiceControls';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
@@ -52,7 +53,6 @@ import { PoolReadQueue } from './PoolReadQueue';
 import { RoleSigning } from './RoleSigning';
 import { RationaleDraftPage } from './RationaleDraftPage';
 import { StepMarker, type StepMarkerState } from './StepMarker';
-import { useStickyAside } from '@/hooks/useStickyAside';
 import { BallotTransaction } from './BallotTransaction';
 import { DrepQueue, VotingCenterCrumbs } from './DrepQueue';
 import { useBallot } from './useBallot';
@@ -155,6 +155,8 @@ export function RoleBallot({
   const [connecting, setConnecting] = useState(false);
   const [walletVersion, setWalletVersion] = useState(0);
   const role = session.role as BallotRole;
+  const inlineReview = !actionRef;
+  const reviewId = useId();
   const rationaleIdRequested =
     rationale && role === 'committee' && Boolean(actionRef);
   const poolSurveyMissing = usePoolSurveyMissing(
@@ -174,7 +176,6 @@ export function RoleBallot({
     reopened: boolean;
   }>();
   const batchId = selection?.id;
-  const column = useStickyAside(editing && !actionRef && !batchId);
   const lock = useSigningLock(
     batchId ? `1694:role-sign:${batchId}` : undefined,
   );
@@ -451,12 +452,14 @@ export function RoleBallot({
     'gift',
     'prepare',
   ];
-  const ballotKey = votes
-    .map((entry) => entry.action)
-    .sort()
-    .join(' ');
+  const ballotKey = inlineReview
+    ? JSON.stringify(input.votes)
+    : votes
+        .map((entry) => entry.action)
+        .sort()
+        .join(' ');
   let current: Step = order.includes(step) ? step : 'fee';
-  // Votes added or removed after the ballot step was confirmed need reviewing again.
+  // Changes to the reviewed ballot must be reviewed again before signing.
   if (current !== 'ballot' && reviewedBallot !== ballotKey) current = 'ballot';
   // A refused sponsorship sends the walkthrough back to the fee choice.
   else if (fallback && mode === 'sponsored' && order.indexOf(current) > 1)
@@ -617,6 +620,27 @@ export function RoleBallot({
       reviewed?.surveyStatus === 'unavailable';
     return (
       <>
+        {inlineReview && (
+          <>
+            <SelectButton
+              label={r('voteFor', { action: titles.get(action) ?? action })}
+              value={entry.choice}
+              disabled={changing}
+              options={(['yes', 'no', 'abstain'] as const).map((value) => ({
+                value,
+                label: t(`choice.${value}`),
+              }))}
+              onValueChange={(choice) => {
+                if (choice !== 'yes' && choice !== 'no' && choice !== 'abstain')
+                  return;
+                ballot.save({ action, value: { ...entry, choice } });
+              }}
+            />
+            <p className="type-caption text-text-secondary">
+              {t(entry.rationale ? 'batch.anchored' : 'batch.noAnchor')}
+            </p>
+          </>
+        )}
         {!unavailableForPool && (
           <Checkbox
             label={t('batch.includeSurvey')}
@@ -685,6 +709,10 @@ export function RoleBallot({
       {label}
     </Button>
   );
+  const continueFromBallot = (target: HTMLElement) => {
+    setReviewedBallot(ballotKey);
+    go('fee', target);
+  };
   const renderBody = () => {
     if (ballot.isPending) return <p role="status">{t('ballot.loading')}</p>;
     if (ballot.isError)
@@ -721,6 +749,7 @@ export function RoleBallot({
                 index={i}
                 total={groups.length}
                 estimated={plan.isFetching}
+                editable={inlineReview}
                 titles={titles}
                 renderControls={controls}
               />
@@ -735,18 +764,17 @@ export function RoleBallot({
                   {controls(entry.action)}
                 </div>
               ))}
-            <div>
-              <Button
-                type="button"
-                disabled={changing}
-                onClick={(event) => {
-                  setReviewedBallot(ballotKey);
-                  go('fee', event.currentTarget);
-                }}
-              >
-                {t('roleBallot.steps.continue')}
-              </Button>
-            </div>
+            {!inlineReview && (
+              <div>
+                <Button
+                  type="button"
+                  disabled={changing}
+                  onClick={(event) => continueFromBallot(event.currentTarget)}
+                >
+                  {t('roleBallot.steps.continue')}
+                </Button>
+              </div>
+            )}
           </>
         ),
       },
@@ -1021,7 +1049,26 @@ export function RoleBallot({
     </p>
   );
   const content = (
-    <div className="grid min-w-0 gap-4 wrap-anywhere">
+    <div
+      className="grid min-w-0 gap-4 wrap-anywhere"
+      data-role-steps={inlineReview ? '' : undefined}
+    >
+      {inlineReview && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id={`${reviewId}-title`} className="type-title-md">
+            {t('builder')}
+          </h2>
+          {votes.length > 0 && current === 'ballot' && (
+            <Button
+              type="button"
+              disabled={changing || connecting || ballot.isError}
+              onClick={(event) => continueFromBallot(event.currentTarget)}
+            >
+              {t('ballot.signReview')}
+            </Button>
+          )}
+        </div>
+      )}
       {renderBody()}
       {renderNotices()}
       {saveError}
@@ -1035,7 +1082,10 @@ export function RoleBallot({
         <Button
           variant="secondary"
           disabled={changing || connecting}
-          onClick={() => setReadView(true)}
+          onClick={() => {
+            setOpen(false);
+            setReadView(true);
+          }}
         >
           {t('read.view')}
         </Button>
@@ -1062,9 +1112,26 @@ export function RoleBallot({
       data-ballot-page
     >
       <VotingCenterCrumbs />
-      <h1 className="type-title-xl">{t('title')}</h1>
+      <div
+        className={
+          inlineReview
+            ? 'flex flex-wrap items-center justify-between gap-3'
+            : 'contents'
+        }
+      >
+        <h1 className="type-title-xl">{t('title')}</h1>
+        {inlineReview && onRead && (
+          <Button
+            variant="secondary"
+            disabled={changing || connecting}
+            onClick={onRead}
+          >
+            {t('read.view')}
+          </Button>
+        )}
+      </div>
       {viewControls}
-      {onRead && (
+      {onRead && !inlineReview && (
         <div>
           <Button
             variant="secondary"
@@ -1075,110 +1142,126 @@ export function RoleBallot({
           </Button>
         </div>
       )}
-      <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_432px]">
-        <div className="grid min-w-0 content-start gap-4">
-          {actionRef && eligibility.data === false && (
-            <Alert kind="info" title={r('ineligible')}>
-              {r('ineligibleBody')}
-            </Alert>
-          )}
-          {(queue.isPending || (actionRef && eligibility.isPending)) && (
-            <p role="status">{t('loading')}</p>
-          )}
-          {(queue.isError || eligibility.isError) && (
+      {inlineReview && (
+        <>
+          <div className="justify-self-end">
+            <Button
+              aria-controls={reviewId}
+              aria-expanded={open}
+              onClick={() => setOpen(!open)}
+            >
+              {r('review')} ({votes.length}){' '}
+              <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+            </Button>
+          </div>
+          <div id={reviewId} hidden={!open}>
+            <section
+              aria-labelledby={`${reviewId}-title`}
+              data-ballot-builder=""
+              className="border-border-subtle bg-surface-raised rounded-large min-w-0 border p-5"
+            >
+              {content}
+            </section>
+          </div>
+          {!open && (
             <>
-              <Alert kind="danger" title={t('failed.title')}>
-                {t('failed.body')}
-              </Alert>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  void queue.refetch();
-                  if (actionRef) void eligibility.refetch();
-                }}
-              >
-                {t('failed.retry')}
-              </Button>
+              {renderNotices()}
+              {saveError}
+              {ballot.isError && <p role="alert">{t('ballot.loadFailed')}</p>}
             </>
           )}
-          {!rows?.length && queue.isSuccess && !actionRef && (
-            <p>{t('empty.title')}</p>
-          )}
-          {role === 'drep' && saved.data && (
-            <div>
+        </>
+      )}
+      <div className="grid min-w-0 content-start gap-4">
+        {actionRef && eligibility.data === false && (
+          <Alert kind="info" title={r('ineligible')}>
+            {r('ineligibleBody')}
+          </Alert>
+        )}
+        {(queue.isPending || (actionRef && eligibility.isPending)) && (
+          <p role="status">{t('loading')}</p>
+        )}
+        {(queue.isError || eligibility.isError) && (
+          <>
+            <Alert kind="danger" title={t('failed.title')}>
+              {t('failed.body')}
+            </Alert>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                void queue.refetch();
+                if (actionRef) void eligibility.refetch();
+              }}
+            >
+              {t('failed.retry')}
+            </Button>
+          </>
+        )}
+        {!rows?.length && queue.isSuccess && !actionRef && (
+          <p>{t('empty.title')}</p>
+        )}
+        {role === 'drep' && saved.data && (
+          <div>
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => {
+                if (saved.data) reopen(saved.data);
+              }}
+            >
+              {s('reopened')}
+            </Button>
+          </div>
+        )}
+        {role !== 'drep' && recovery.isPending && (
+          <p role="status">{s('loading')}</p>
+        )}
+        {role !== 'drep' && recovery.isError && (
+          <Alert kind="warning" title={s('failed')}>
+            <Button variant="text" onClick={() => void recovery.refetch()}>
+              {s('retry')}
+            </Button>
+          </Alert>
+        )}
+        {role !== 'drep' &&
+          recovery.isSuccess &&
+          recovery.data.map((item, index) => (
+            <div key={item.batchId}>
               <Button
                 variant="secondary"
                 disabled={busy}
-                onClick={() => {
-                  if (saved.data) reopen(saved.data);
-                }}
+                onClick={() => reopen(item.batchId)}
               >
-                {s('reopened')}
+                {s('resumeBatch', {
+                  number: index + 1,
+                  count: item.transactionCount,
+                })}
               </Button>
             </div>
-          )}
-          {role !== 'drep' && recovery.isPending && (
-            <p role="status">{s('loading')}</p>
-          )}
-          {role !== 'drep' && recovery.isError && (
-            <Alert kind="warning" title={s('failed')}>
-              <Button variant="text" onClick={() => void recovery.refetch()}>
-                {s('retry')}
-              </Button>
-            </Alert>
-          )}
-          {role !== 'drep' &&
-            recovery.isSuccess &&
-            recovery.data.map((item, index) => (
-              <div key={item.batchId}>
-                <Button
-                  variant="secondary"
-                  disabled={busy}
-                  onClick={() => reopen(item.batchId)}
-                >
-                  {s('resumeBatch', {
-                    number: index + 1,
-                    count: item.transactionCount,
-                  })}
-                </Button>
-              </div>
-            ))}
-          {rows?.length &&
-          queue.isSuccess &&
-          (!actionRef || eligibility.data === true) ? (
-            <SigningBallot.Provider value={ballot}>
-              <DrepQueue
-                session={session}
-                signing={{
-                  role,
-                  actions: rows,
-                  locked: changing,
-                  detail: !!actionRef,
-                }}
-              />
-              {showNoSurvey && (
-                <p className="type-body-small text-text-secondary">
-                  {t('roleBallot.voteWithoutSurvey')}
-                </p>
-              )}
-            </SigningBallot.Provider>
-          ) : null}
-        </div>
-        <div
-          className={
-            !actionRef ? 'ballot-layout-queue' : 'ballot-layout-detail'
-          }
-        >
-          {!actionRef && (
-            <aside
-              ref={column}
-              aria-label={t('ballot.title')}
-              className="ballot-column border-border-subtle bg-surface-raised rounded-large flex-col gap-4 border p-5"
-            >
-              <h2 className="type-title-md">{t('ballot.title')}</h2>
-              {content}
-            </aside>
-          )}
+          ))}
+        {rows?.length &&
+        queue.isSuccess &&
+        (!actionRef || eligibility.data === true) ? (
+          <SigningBallot.Provider value={ballot}>
+            <DrepQueue
+              session={session}
+              signing={{
+                role,
+                actions: rows,
+                locked: changing,
+                detail: !!actionRef,
+              }}
+            />
+            {showNoSurvey && (
+              <p className="type-body-small text-text-secondary">
+                {t('roleBallot.voteWithoutSurvey')}
+              </p>
+            )}
+          </SigningBallot.Provider>
+        ) : null}
+      </div>
+      {actionRef && (
+        <div className="ballot-layout-detail">
           {(votes.length > 0 || open) && (
             <div
               className="ballot-dock border-border-subtle bg-surface-raised fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-between gap-3 border-t p-4"
@@ -1225,7 +1308,7 @@ export function RoleBallot({
             </div>
           )}
         </div>
-      </div>
+      )}
     </section>
   );
 }

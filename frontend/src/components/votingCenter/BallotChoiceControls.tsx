@@ -106,13 +106,14 @@ export function BallotChoiceControls({
           })}
         </p>
       )}
-      {entry?.inBallot && !signing && (
+      {entry?.inBallot && (!signing || segmented) && (
         <Button
           variant="text"
           disabled={disabled}
-          onClick={() =>
-            ballot.save({ action, value: { ...entry, inBallot: false } })
-          }
+          onClick={() => {
+            if (signing) ballot.remove({ action, value: entry });
+            else ballot.save({ action, value: { ...entry, inBallot: false } });
+          }}
         >
           {t('ballot.remove')}
         </Button>
