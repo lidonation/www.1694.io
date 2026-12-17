@@ -5481,6 +5481,20 @@
     }
   },
   "votingCenter": {
+    "castCard": {
+      "proposedBy": "Imependekezwa na",
+      "requested": "zilizoombwa",
+      "limit": "Kikomo cha mabadiliko halisi (NCL): {amount}",
+      "related": "Mapendekezo mengine ya {name} kwenye karatasi yako ya kura",
+      "combined": "Jumla ya fedha zilizoombwa ikijumuisha ombi hili",
+      "share": "{share} ya NCL",
+      "signals": "{count, plural, one {Ishara # kutoka kwa mkabidhi} other {Ishara # kutoka kwa wakabidhi}}",
+      "breakdown": "Ndiyo {yes, number} · Hapana {no, number} · Kujizuia {abstain, number}",
+      "vote": "Kura yako",
+      "add": "Ongeza sababu yangu",
+      "left": "{days, plural, one {Imesalia siku #} other {Zimesalia siku #}}",
+      "today": "Upigaji kura unafungwa leo"
+    },
     "committeeReview": {
       "title": "Kura za wajumbe wa kamati",
       "loading": "Inapakia kura za kamati",

@@ -5481,6 +5481,20 @@
     }
   },
   "votingCenter": {
+    "castCard": {
+      "proposedBy": "Đề xuất bởi",
+      "requested": "được đề nghị cấp",
+      "limit": "Giới hạn thay đổi ròng (NCL): {amount}",
+      "related": "Các đề xuất khác của {name} trên lá phiếu của bạn",
+      "combined": "Tổng số tiền đề nghị cấp, bao gồm cả yêu cầu này",
+      "share": "{share} của NCL",
+      "signals": "{count, plural, other {# tín hiệu từ người ủy quyền}}",
+      "breakdown": "{yes, number} đồng ý · {no, number} phản đối · {abstain, number} phiếu trắng",
+      "vote": "Lá phiếu của bạn",
+      "add": "Thêm lý do bỏ phiếu của tôi",
+      "left": "{days, plural, other {Còn # ngày}}",
+      "today": "Kết thúc hôm nay"
+    },
     "committeeReview": {
       "title": "Phiếu bầu của các thành viên ủy ban",
       "loading": "Đang tải phiếu bầu của ủy ban",

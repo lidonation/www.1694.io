@@ -27,6 +27,7 @@ import {
   VotingCenterAction,
 } from '@/components/votingCenter/VotingCenter';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
+import VotePage from '@/app/[locale]/voting-center/vote/page';
 import { VotingCenterEntry } from '@/components/votingCenter/VotingCenterEntry';
 import { RoleSignInHost } from '@/components/roles/RoleSignInModal';
 import {
@@ -479,13 +480,25 @@ test('a visitor can read public actions before selecting a voting role', async (
   expect(
     screen.queryByRole('button', { name: 'Choose your role' }),
   ).not.toBeInTheDocument();
-  expect(screen.getByRole('button', { name: /Public action/ })).toHaveClass(
-    'cursor-pointer',
-  );
   expect(
-    screen.getByRole('button', { name: 'What it asks for' }),
-  ).toHaveAttribute('aria-expanded', 'false');
-  expect(screen.getByRole('button', { name: 'Cast votes' })).toBeEnabled();
+    within(screen.getByRole('table')).getAllByRole('columnheader'),
+  ).toHaveLength(2);
+  expect(
+    screen.queryByRole('button', { name: 'What it asks for' }),
+  ).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Cast votes' }));
+  expect(api.push).toHaveBeenCalledWith('/en/voting-center/vote');
+  expect(api.post).not.toHaveBeenCalled();
+});
+
+test('direct vote entry asks visitors to choose a role and lets them return to read view', async () => {
+  renderPage(<VotePage />);
+  expect(
+    await screen.findByRole('button', { name: 'Choose your role' }),
+  ).toBeVisible();
+  expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Read view' }));
+  expect(api.push).toHaveBeenCalledWith('/en/voting-center');
   expect(api.post).not.toHaveBeenCalled();
 });
 
@@ -494,15 +507,21 @@ test('a DRep with a matching site wallet can still use the browser-wallet ballot
   api.session = { role: 'drep', credential };
   api.owner = credential;
   api.account = { stake, method: AuthMethod.HOT_WALLET, wallet: {} };
-  renderPage(<VotingCenterEntry />);
-  const tiles = await screen.findByRole('navigation', {
+  const { rerender } = renderPage(<VotingCenterEntry />);
+  const table = await screen.findByRole('table', {
     name: 'Live actions you can vote on',
   });
-  expect(within(tiles).getAllByRole('button')).toHaveLength(3);
-  expect(within(tiles).getByText('Action 3')).toBeVisible();
+  expect(within(table).getAllByRole('columnheader')).toHaveLength(4);
+  expect(within(table).getAllByRole('rowheader')).toHaveLength(3);
+  expect(within(table).getByRole('link', { name: 'Action 3' })).toHaveAttribute(
+    'href',
+    `/en/cardano-governance-actions/${canonicalGovernanceActionId(queue.actions[2].action)}`,
+  );
   expect(screen.getByText('96 of 412 signalled')).toBeVisible();
   expect(screen.queryByRole('radio')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Cast votes' }));
+  expect(api.push).toHaveBeenCalledWith('/en/voting-center/vote');
+  rerender(<VotePage />);
   expect(
     await screen.findByRole('navigation', {
       name: 'Live actions you can vote on',
@@ -510,6 +529,8 @@ test('a DRep with a matching site wallet can still use the browser-wallet ballot
   ).toBeVisible();
   expect((await screen.findAllByRole('radio')).length).toBeGreaterThan(0);
   fireEvent.click(screen.getByRole('button', { name: 'Read view' }));
+  expect(api.push).toHaveBeenCalledWith('/en/voting-center');
+  rerender(<VotingCenterEntry />);
   expect(
     await screen.findByRole('button', { name: 'Cast votes' }),
   ).toBeVisible();
@@ -519,18 +540,22 @@ test('a DRep with a matching site wallet can still use the browser-wallet ballot
 test('a DRep-only session can read live actions and open Cast votes even if its read queue fails', async () => {
   api.session = { role: 'drep', credential: drep };
   api.queueFailure = true;
-  renderPage(<VotingCenterEntry />);
+  const { rerender } = renderPage(<VotingCenterEntry />);
   await screen.findByText(en.votingCenter.failed.title);
   expect(
     await screen.findByRole('link', { name: 'Public action' }),
   ).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Cast votes' }));
+  expect(api.push).toHaveBeenCalledWith('/en/voting-center/vote');
+  rerender(<VotePage />);
   expect(
     (await screen.findAllByRole('combobox', { name: /Vote on/ })).length,
   ).toBeGreaterThan(0);
   expect(api.get).toHaveBeenCalledWith('/voting-center/role-votes/queue');
   expect(api.requestSignIn).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Read view' }));
+  expect(api.push).toHaveBeenCalledWith('/en/voting-center');
+  rerender(<VotingCenterEntry />);
   expect(
     await screen.findByRole('link', { name: 'Public action' }),
   ).toBeVisible();
@@ -538,11 +563,13 @@ test('a DRep-only session can read live actions and open Cast votes even if its 
 
 test('a DRep-only browser wallet can switch to its normal casting flow without site sign-in', async () => {
   api.session = { role: 'drep', credential: drep };
-  renderPage(<VotingCenterEntry />);
-  await screen.findByRole('navigation', {
+  const { rerender } = renderPage(<VotingCenterEntry />);
+  await screen.findByRole('table', {
     name: 'Live actions you can vote on',
   });
   fireEvent.click(screen.getByRole('button', { name: 'Cast votes' }));
+  expect(api.push).toHaveBeenCalledWith('/en/voting-center/vote');
+  rerender(<VotePage />);
   expect(
     (await screen.findAllByRole('combobox', { name: /Vote on/ })).length,
   ).toBeGreaterThan(0);
@@ -576,12 +603,12 @@ test.each([
     api.session = { role: 'drep', credential: drep };
     setSavedChoice(drep, `${hash(2)}#0`, 'yes');
     renderPage(<VotingCenter />);
-    const combined = await screen.findByText(/Combined requests:/);
+    const combined = (
+      await screen.findByText('Combined requests including this one')
+    ).closest('strong');
     if (valid)
-      await vi.waitFor(() =>
-        expect(combined).toHaveTextContent('40% of current NCL'),
-      );
-    else expect(combined).not.toHaveTextContent('current NCL');
+      await vi.waitFor(() => expect(combined).toHaveTextContent('40% of NCL'));
+    else expect(combined).not.toHaveTextContent('of NCL');
   },
 );
 
@@ -626,8 +653,11 @@ test('a DRep session sees the queue closing soonest first with each status', asy
   const rows = within(nav).getAllByRole('button');
   expect(rows).toHaveLength(2);
   expect(within(rows[0]).getByText('Drafting')).toBeInTheDocument();
-  expect(screen.getByText('96 of 412 signalled')).toBeVisible();
-  expect(screen.getByText('Yes leads, 61.5% by headcount')).toBeVisible();
+  const card = within(screen.getByRole('article'));
+  expect(card.getByText('96 delegator signals')).toBeVisible();
+  expect(card.getByText('59 yes · 29 no · 8 abstain')).toBeVisible();
+  expect(card.getByText('Your vote')).toBeVisible();
+  expect(card.getAllByRole('radio')).toHaveLength(3);
   expect(screen.getByRole('link', { name: 'Action 1' })).toHaveAttribute(
     'href',
     `/en/voting-center/actions/${canonicalGovernanceActionId(`${hash(1)}#0`)}`,
@@ -772,7 +802,7 @@ test('switching a mounted site account to a different stake key clears the previ
   api.account = { stake, method: AuthMethod.HOT_WALLET, wallet: {} };
   api.delete.mockResolvedValue({});
   const { rerender } = renderPage(<VotingCenterEntry />);
-  await screen.findByRole('navigation', {
+  await screen.findByRole('table', {
     name: 'Live actions you can vote on',
   });
   api.owner = null;
@@ -786,7 +816,7 @@ test('switching a mounted site account to a different stake key clears the previ
     expect(api.delete).toHaveBeenCalledWith('/auth/governance/session'),
   );
   expect(
-    screen.queryByRole('navigation', { name: 'Live actions you can vote on' }),
+    screen.queryByRole('table', { name: 'Live actions you can vote on' }),
   ).not.toBeInTheDocument();
 });
 
@@ -974,7 +1004,7 @@ test('a site account with no discovered DRep key can verify the DRep role indepe
     within(dialog).getByRole('button', { name: 'Verify signature' }),
   );
   expect(
-    await screen.findByRole('navigation', {
+    await screen.findByRole('table', {
       name: 'Live actions you can vote on',
     }),
   ).toBeVisible();
