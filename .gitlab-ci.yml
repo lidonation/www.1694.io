@@ -487,6 +487,9 @@ test_shared_gateway:
     - python3 ci/tests/migration-gate.test.py
     - python3 ci/tests/acme-enrollment.test.py
     - python3 ci/tests/release.test.py
+    # alpine/helm ships Git, which the tracked-source settings inventory needs.
+    - python3 -B ci/check-app-settings-inventory.py
+    - python3 -B ci/tests/app-settings-inventory.test.py
   rules: *test_rules
 
 # Public MR pipelines run the portable check. Only trusted protected branches
