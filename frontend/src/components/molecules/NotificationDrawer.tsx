@@ -46,15 +46,39 @@ export default function NotificationDrawer() {
     },
   } = useWallet();
   const recipientId = isConnected ? currentSignatureId || '' : '';
-  const { data: session, isError } = useGovernanceSession();
-  const governance = isError ? null : session;
+  const session = useGovernanceSession(true, true);
+  const [open, setOpen] = useState(false);
+  const [rechecking, setRechecking] = useState(false);
+  const checking = rechecking || session.isFetching;
+  const known = session.data;
+  const governance = checking || session.isError ? null : known;
+
+  function recheck() {
+    setRechecking(true);
+    void session
+      .refetch({ cancelRefetch: false })
+      .finally(() => setRechecking(false));
+  }
+
   return (
-    <NotificationDropdown
-      key={`${isConnected}:${recipientId}:${governance?.role}:${governance?.credential}:${governance?.delegatedTo}`}
-      recipientId={recipientId}
-      signedIn={isConnected || Boolean(governance)}
-      governance={governance}
-    />
+    <Popover
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (nextOpen && known && !checking) recheck();
+        setOpen(nextOpen);
+      }}
+    >
+      <NotificationDropdown
+        key={`${isConnected}:${recipientId}:${known?.role}:${known?.credential}:${known?.delegatedTo}`}
+        recipientId={recipientId}
+        signedIn={isConnected || Boolean(governance)}
+        governance={governance}
+        checkingSession={checking}
+        showSubscriptions={open && !checking}
+        sessionError={session.isError}
+        recheckSession={recheck}
+      />
+    </Popover>
   );
 }
 
@@ -62,10 +86,18 @@ function NotificationDropdown({
   recipientId,
   signedIn,
   governance,
+  checkingSession,
+  showSubscriptions,
+  sessionError,
+  recheckSession,
 }: {
   recipientId: string;
   signedIn: boolean;
   governance?: GovernanceSession | null;
+  checkingSession: boolean;
+  showSubscriptions: boolean;
+  sessionError: boolean;
+  recheckSession: () => void;
 }) {
   const t = useTranslations('notificationMenu');
   const { openModal } = useModals();
@@ -89,8 +121,11 @@ function NotificationDropdown({
         Number(a.isRead) - Number(b.isRead) ||
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
     );
-  const waiting = loading || (Boolean(governance) && voting.isPending);
-  const failed = isError || voting.isError;
+  const waiting =
+    loading ||
+    (!recipientId && checkingSession) ||
+    (Boolean(governance) && voting.isPending);
+  const failed = isError || voting.isError || (!recipientId && sessionError);
 
   function refresh() {
     return Promise.all([
@@ -178,8 +213,36 @@ function NotificationDropdown({
     );
   }
 
+  function outage() {
+    return (
+      <div className="px-4 py-6">
+        <p role="alert" className="type-body-strong">
+          {t('error')}
+        </p>
+        <p className="type-body text-text-secondary mt-2 mb-4">
+          {t('errorDetail')}
+        </p>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            if (sessionError) recheckSession();
+            if (!sessionError || isError) void refresh();
+          }}
+        >
+          {t('retry')}
+        </Button>
+      </div>
+    );
+  }
+
   function contents() {
-    if (!signedIn)
+    if (waiting)
+      return (
+        <p role="status" className="type-body px-4 py-6">
+          {t('loading')}
+        </p>
+      );
+    if (!signedIn && !failed)
       return (
         <div className="px-4 py-6">
           <p className="type-body mb-4">{t('signedOut')}</p>
@@ -194,37 +257,13 @@ function NotificationDropdown({
           </PopoverClose>
         </div>
       );
-    if (!recipientId && !governance)
+    if (!recipientId && !governance && !failed)
       return (
         <p role="alert" className="type-body px-4 py-6">
           {t('sessionUnavailable')}
         </p>
       );
-    if (waiting)
-      return (
-        <p role="status" className="type-body px-4 py-6">
-          {t('loading')}
-        </p>
-      );
-    if (failed)
-      return (
-        <div className="px-4 py-6">
-          <p role="alert" className="type-body-strong">
-            {t('error')}
-          </p>
-          <p className="type-body text-text-secondary mt-2 mb-4">
-            {t('errorDetail')}
-          </p>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              void refresh();
-            }}
-          >
-            {t('retry')}
-          </Button>
-        </div>
-      );
+    if (failed) return outage();
     if (items.length === 0) return caughtUp();
     // All read still lists read items, so each keeps its Mark as unread action.
     return (
@@ -258,11 +297,7 @@ function NotificationDropdown({
   }
 
   return (
-    <Popover
-      onOpenChange={(open) => {
-        if (open && governance) void voting.refetch();
-      }}
-    >
+    <>
       <Tooltip type="label">
         <TooltipTrigger
           render={
@@ -299,8 +334,11 @@ function NotificationDropdown({
           {t('title')}
         </PopoverTitle>
         {contents()}
-        <NotificationSubscriptions session={governance} />
+        {showSubscriptions && sessionError && !failed && outage()}
+        {showSubscriptions && !sessionError && (
+          <NotificationSubscriptions session={governance} />
+        )}
       </PopoverContent>
-    </Popover>
+    </>
   );
 }

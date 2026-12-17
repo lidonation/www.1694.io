@@ -5,6 +5,7 @@ import type { GovernanceSession } from '@/auth/governanceSession';
 import { votingCenterKey } from '@/components/votingCenter/useVotingCenter';
 import axiosInstance from '@/services/axiosInstance';
 import {
+  readForNotificationSession,
   requireSameSession,
   sessionBody,
   type SessionEcho,
@@ -24,10 +25,13 @@ export function useNotificationSubscriptions(session: GovernanceSession) {
       session.role,
     ),
     retry: false,
-    queryFn: async ({ signal }) => {
-      const { data } = await axiosInstance.get<SubscriptionsResponse>(path, {
+    queryFn: async ({ client, signal }) => {
+      const { data } = await readForNotificationSession(
+        client,
+        session,
         signal,
-      });
+        () => axiosInstance.get<SubscriptionsResponse>(path, { signal }),
+      );
       const checked = requireSameSession(data, session);
       return { enabled: checked.enabled === true, items: checked.items };
     },
