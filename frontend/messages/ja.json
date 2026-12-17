@@ -4285,6 +4285,8 @@
     "allKinds": "すべての種類",
     "allProfiles": "すべてのプロフィール",
     "nameSort": "名前：AからZ",
+    "proposalsSort": "提案数の多い順",
+    "awardedSort": "授与額の多い順",
     "count": "{count, number}件のエンティティ",
     "filteredCount": "全{total, number}件中{count, number}件のエンティティ",
     "unknownDate": "日付不明",

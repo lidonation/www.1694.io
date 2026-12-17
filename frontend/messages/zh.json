@@ -4285,6 +4285,8 @@
     "allKinds": "所有类型",
     "allProfiles": "所有资料",
     "nameSort": "名称：A到Z",
+    "proposalsSort": "提案数从多到少",
+    "awardedSort": "获批金额从高到低",
     "count": "{count, number}个实体",
     "filteredCount": "共{total, number}个实体，匹配{count, number}个",
     "unknownDate": "日期不可用",

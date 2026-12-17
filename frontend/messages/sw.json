@@ -4285,6 +4285,8 @@
     "allKinds": "Aina zote",
     "allProfiles": "Wasifu wote",
     "nameSort": "Jina: A hadi Z",
+    "proposalsSort": "Mapendekezo mengi kwanza",
+    "awardedSort": "Kiasi kikubwa kilichotolewa kwanza",
     "count": "Mashirika {count, number}",
     "filteredCount": "Mashirika {count, number} kati ya {total, number}",
     "unknownDate": "tarehe haipatikani",

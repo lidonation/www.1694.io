@@ -6,7 +6,7 @@ const page = {
   totalItems: 0,
   totalPages: 0,
   currentPage: 1,
-  itemsPerPage: 24,
+  itemsPerPage: 12,
   readAt: null,
   updatedAt: null,
   epoch: null,
@@ -22,11 +22,12 @@ test('sends canonical URL state with a bounded, uncached public read', async () 
       q: ' Ada & friends ',
       kind: 'company',
       profile: 'claimed',
+      sort: 'awarded',
       page: 1,
     }),
   ).resolves.toEqual(page);
   expect(fetcher.mock.calls[0]).toMatchObject([
-    '/entities?q=Ada+%26+friends&kind=company&profile=claimed',
+    '/entities?q=Ada+%26+friends&kind=company&profile=claimed&sort=awarded',
     {
       cache: 'no-store',
       redirect: 'error',
@@ -64,7 +65,7 @@ test('rejects missing or extra rows even when pagination totals agree', async ()
   for (const payload of [
     { ...page, totalEntities: 1, totalItems: 1, totalPages: 1 },
     { ...page, data: [row] },
-    { ...page, data: [row], totalEntities: 25, totalItems: 25, totalPages: 2 },
+    { ...page, data: [row], totalEntities: 13, totalItems: 13, totalPages: 2 },
   ]) {
     vi.stubGlobal(
       'fetch',
@@ -84,8 +85,8 @@ test('accepts a partial last page and an empty out-of-range page for URL correct
       ...page,
       data,
       currentPage,
-      totalEntities: 25,
-      totalItems: 25,
+      totalEntities: 13,
+      totalItems: 13,
       totalPages: 2,
     };
     vi.stubGlobal(

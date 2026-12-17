@@ -49,7 +49,7 @@ describe('Entities directory (#503)', () => {
     cy.request(root).then(({ body, status }) => {
       expect(status).to.equal(200);
       const doc = new DOMParser().parseFromString(body, 'text/html');
-      expect(doc.querySelectorAll('[data-entity-card]')).to.have.length(24);
+      expect(doc.querySelectorAll('[data-entity-card]')).to.have.length(12);
       expect(doc.body.textContent).not.to.contain(
         'Being listed is not an endorsement',
       );
@@ -67,7 +67,7 @@ describe('Entities directory (#503)', () => {
           visit(root, theme);
           cy.get('[data-entity-card]').should(
             'have.length',
-            Math.min(24, count),
+            Math.min(12, count),
           );
           cy.get('html').should('have.attr', 'data-theme', theme);
           cy.get('[data-entity-grid]').should(($grid) => {
@@ -121,7 +121,7 @@ describe('Entities directory (#503)', () => {
   });
   it('out-of-range pages correct to the last page, including an empty catalogue', () => {
     visit(`${root}?page=999`);
-    cy.location('search').should('equal', '?page=22');
+    cy.location('search').should('equal', '?page=43');
     cy.get('[data-entity-card]').should('have.length', 8);
     fixture(0);
     visit(`${root}?page=999`);
@@ -154,7 +154,7 @@ describe('Entities directory (#503)', () => {
     cy.get('input[type="search"]').should('not.exist');
     fixture();
     cy.contains('button', 'Try again').click();
-    cy.get('[data-entity-card]').should('have.length', 24);
+    cy.get('[data-entity-card]').should('have.length', 12);
     let releaseResponse!: () => void;
     const responseGate = new Cypress.Promise<void>((resolve) => {
       releaseResponse = resolve;
@@ -172,7 +172,7 @@ describe('Entities directory (#503)', () => {
       .should('be.visible')
       .then(() => releaseResponse());
     cy.wait('@loadingEntities');
-    cy.get('[data-entity-card]').should('have.length', 24);
+    cy.get('[data-entity-card]').should('have.length', 12);
   });
   it('keyboard controls and live count are accessible', () => {
     visit();
