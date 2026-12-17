@@ -1,6 +1,28 @@
 {
   "controls": [
     {
+      "id": "intersect-budget-upstreams",
+      "keys": [
+        "EKKLESIA_API_URL",
+        "INTERSECT_PROPOSAL_MODULE_URL"
+      ],
+      "consumers": [
+        "queue-backend/src/budget-upstream/ekklesia-rate-limit.ts",
+        "queue-backend/src/budget-upstream/ekklesia.client.ts",
+        "queue-backend/src/budget-upstream/proposal-module.client.ts",
+        "chart/templates/deployment.queue.yaml"
+      ],
+      "scope": "Queue backend in Preview and Mainnet",
+      "default": "Public Intersect Ekklesia and Hydra proposal module API v0 endpoints.",
+      "unset": "Falls back to the public provider URLs when absent or empty.",
+      "timing": "Queue backend provider initialization",
+      "coupling": "Hydra proposal link validation uses the configured module origin; replicas sharing Ekklesia must share Redis.",
+      "risk": "Changing providers can change proposal identity, cached resource URLs and the rate-limit scope.",
+      "owner": "Intersect budget sync",
+      "disposition": "deploy-managed",
+      "decision": "Keep API origins deployment-managed; do not expose them as runtime settings."
+    },
+    {
       "id": "entity-claim-entry",
       "keys": [
         "NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED"

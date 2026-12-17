@@ -118,6 +118,8 @@ adderStream:
   storageSize: 1Gi
 
 queue:
+  ekklesiaApiUrl: https://intersect.ekklesia.vote/api/v0
+  intersectProposalModuleUrl: https://hydra-voting.intersectmbo.org/api/v0
   replicaCount: 2
   labels:
     service: queue
