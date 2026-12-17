@@ -1,0 +1,55 @@
+{
+  "data": [
+    {
+      "_id": "69fdc9b261c4f060e2fef6c9",
+      "voteId": "69dfeabdc3904a3d239858da",
+      "title": "Dano Finance: DeFi Kernel, American Options, and Orderbook SDK",
+      "summary": "This proposal requests **3,300,000 ADA** for Dano Finance to accelerate the **DeFi Kernel** as an open standard for shared liquidity, on-chain financial intents, and global order-book coordination on Cardano.\n\nCardano DeFi is still fragmented. DEXs, lending protocols, options protocols, marketplaces, and future synthetic asset systems often operate as separate liquidity silos. The DeFi Kernel addresses this by defining a common standard where compatible smart contracts are permissionless, composable, and discoverable: users can write or fill orders without a privileged batcher, contracts publish clear datum/redeemer schemas, and orders can be found through on-chain mechanisms such as CIP-89 beacon tokens, deterministic addresses, or other tagging methods.\n\nDano Finance will support the DeFi Kernel adoption by improving the public **defikernel.org** platform and registry so any Cardano builder can submit a compatible smart contract and make its information visible to the ecosystem. The platform will document script hashes, datum/redeemer schemas, integration steps, supported off-chain libraries, audit/security status, TVL references, and other metadata that wallets, bots, indexers, and protocols need to integrate reliably.\n\nAlongside the DeFi Kernel registry work, Dano Finance will deliver two practical DeFi Kernel-compatible primitives, **Spot Leverage Order Book** and **American Options Market-Making Pools**, plus a **Composable DeFi Transaction Builder SDK** that helps wallets, bots, indexers, and other dApps discover, compose, and settle DeFi Kernel-compatible orders.\n\nThe value to Cardano is a more connected DeFi stack: a stronger DeFi Kernel platform, clearer smart contract metadata, easier integrations, deeper liquidity, better composability, new risk-management markets, and a foundation for future financial applications.",
+      "status": "live",
+      "version": 9,
+      "commentCount": 17,
+      "updatedAt": "2026-05-21T08:29:00.501Z",
+      "metaData": {
+        "totalBudget": 3399000,
+        "proposerDetails": {
+          "name": "Mai Thanh Binh"
+        },
+        "strategyFramework": {
+          "pillars": [
+            "69dfeabd4979ec8c9da0ad44",
+            "69dfeabd4979ec8c9da0ad46",
+            "69dfeabd4979ec8c9da0ad47",
+            "69dfeabd4979ec8c9da0ad43"
+          ]
+        }
+      }
+    },
+    {
+      "_id": "69fdc4a5b05ff80adc7d5c62",
+      "voteId": "69dfeabdc3904a3d239858da",
+      "title": "Cardano Startup Mainnet Runway (CSMR)",
+      "summary": "**Cardano Startup Mainnet Runway** is a milestone-gated program that takes pre-qualified European startups from zero blockchain presence to live Cardano mainnet deployment, measured in on-chain transactions. **We request ₳6.2M total.**\n\nOperated by [NMA.VC](https://nma.vc), a Hamburg-based venture studio sourcing European startups since 2015. We are not a crypto-native team pitching a vision — we are an established ecosystem operator bringing that capability to Cardano. We know Cardano from the inside through the Masumi project since October 2024. The Mainnet Runway takes that experience beyond a single project into ecosystem-wide growth.\n\nThe thesis is simple. Cardano's 2030 targets — 27M monthly transactions, 1M users, $3B TVL — cannot be reached by the crypto-native community alone. They require real companies, with real customers, running real transaction volume on Cardano. Today no systematic mechanism exists to bring such companies onto the chain. This program is that mechanism.\n\nUsing GRID, our platform profiling 25,000+ European startups, we proactively identify companies whose existing product fits Cardano — compliance tooling, regulated fintech, agentic AI, digital infrastructure. No open calls. We approach specific companies, qualify them hard, onboard 10 per cohort.\n\nEach company receives a milestone-gated stipend via Intersect smart contract. Funds release only against verified on-chain output. M1: testnet environment live. M2: verified testnet transactions. M3: live mainnet deployment with minimum 500 transactions from 10+ distinct wallets and at least one paying customer, confirmed by a 60-day retention check. No demo unlocks funding.\n\n**The deliverable is not investment-ready founders or pitch decks. It is 10 non-crypto European companies with live code on Cardano mainnet generating transactions any DRep can verify. That is the value proposition: durable, organic, measurable Cardano adoption.**",
+      "status": "live",
+      "version": 3,
+      "commentCount": 27,
+      "updatedAt": "2026-05-20T21:10:38.390Z",
+      "metaData": {
+        "totalBudget": 6200600,
+        "proposerDetails": {
+          "name": "NMA Venture Capital GmbH"
+        },
+        "strategyFramework": {
+          "pillars": ["69dfeabd4979ec8c9da0ad44", "69dfeabd4979ec8c9da0ad46"]
+        }
+      }
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 2,
+    "total": 69,
+    "totalPages": 35,
+    "hasNextPage": true,
+    "hasPreviousPage": false
+  }
+}
