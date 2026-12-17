@@ -12,12 +12,50 @@ import { lovelaceToAda } from './DRepAnalyticsContent';
 import type { DRepPopulationMode } from './drepAnalytics.types';
 
 const groups = ['active', 'registered'] as const;
+
+export function DRepPopulationControl({
+  mode,
+  onChange,
+}: {
+  mode: DRepPopulationMode;
+  onChange: (value: DRepPopulationMode) => void;
+}) {
+  const t = useTranslations('analytics');
+  return (
+    <RadioGroup
+      className="bg-surface-raised border-border-subtle rounded-pill flex max-w-full flex-wrap border p-1"
+      aria-label={t('dreps.population.title')}
+      value={mode}
+      onValueChange={onChange}
+    >
+      {[...groups, 'compare' as const].map((key) => (
+        <label
+          key={key}
+          className={`type-label flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 ${mode === key ? 'bg-text-primary text-surface-raised' : ''}`}
+        >
+          <Radio
+            value={key}
+            className="flex size-5 items-center justify-center rounded-full border focus-visible:outline-2"
+          >
+            <RadioIndicator className="size-3 rounded-full bg-current" />
+          </Radio>
+          {key === 'compare'
+            ? t('dreps.population.compare')
+            : t(`dreps.${key}`)}
+        </label>
+      ))}
+    </RadioGroup>
+  );
+}
+
 export function DRepPopulation({
   mode: controlled,
   onChange,
+  showModeControl = true,
 }: {
   mode?: DRepPopulationMode;
   onChange?: (value: DRepPopulationMode) => void;
+  showModeControl?: boolean;
 } = {}) {
   const t = useTranslations('analytics');
   const locale = useLocale();
@@ -35,6 +73,11 @@ export function DRepPopulation({
   const data = query.data?.kind === 'complete' ? query.data.data : undefined;
   const indexed = query.data?.kind === 'partial' ? query.data.data : undefined;
   const columns = groups.filter((key) => mode === 'compare' || key === mode);
+  const indexedValues = indexed && {
+    active: indexed.activeInDistribution,
+    registered: indexed.registeredAtEpochStart,
+  };
+  const indexedColumns = controlled ? columns : groups;
   const count = (n: number) => n.toLocaleString(locale);
   const pct = (n: number | null | undefined) =>
     n == null
@@ -68,30 +111,8 @@ export function DRepPopulation({
     <section className="mt-space-6 text-text-primary">
       <div className="gap-space-3 flex flex-wrap items-center justify-between">
         <h2 className="type-title-large">{title}</h2>
-        {(data || controlled) && (
-          <RadioGroup
-            className="bg-surface-raised border-border-subtle flex flex-wrap rounded-full border p-1"
-            aria-label={title}
-            value={mode}
-            onValueChange={setMode}
-          >
-            {[...groups, 'compare' as const].map((key) => (
-              <label
-                key={key}
-                className={`type-label flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 ${mode === key ? 'bg-text-primary text-surface-raised' : ''}`}
-              >
-                <Radio
-                  value={key}
-                  className="flex size-5 items-center justify-center rounded-full border focus-visible:outline-2"
-                >
-                  <RadioIndicator className="size-3 rounded-full bg-current" />
-                </Radio>
-                {key === 'compare'
-                  ? t('dreps.population.compare')
-                  : t(`dreps.${key}`)}
-              </label>
-            ))}
-          </RadioGroup>
+        {showModeControl && (data || controlled) && (
+          <DRepPopulationControl mode={mode} onChange={setMode} />
         )}
       </div>
       {query.isError && (
@@ -115,7 +136,7 @@ export function DRepPopulation({
       >
         {indexed && t('dreps.population.partial', { epoch: indexed.epoch })}
       </p>
-      {indexed && (
+      {indexedValues && (
         <div className="mt-space-3 overflow-x-auto">
           <table
             aria-describedby={partialNotice}
@@ -125,22 +146,18 @@ export function DRepPopulation({
               {t('dreps.population.indexedCounts')}
             </caption>
             <tbody>
-              <tr className="border-t border-current/10">
-                <th className="py-2 text-start font-normal" scope="row">
-                  {t('dreps.population.activeInDistribution')}
-                </th>
-                <td className="ps-3 text-end">
-                  {count(indexed.activeInDistribution)}
-                </td>
-              </tr>
-              <tr className="border-t border-current/10">
-                <th className="py-2 text-start font-normal" scope="row">
-                  {t('dreps.population.registeredAtEpochStart')}
-                </th>
-                <td className="ps-3 text-end">
-                  {count(indexed.registeredAtEpochStart)}
-                </td>
-              </tr>
+              {indexedColumns.map((key) => (
+                <tr key={key} className="border-t border-current/10">
+                  <th className="py-2 text-start font-normal" scope="row">
+                    {t(
+                      key === 'active'
+                        ? 'dreps.population.activeInDistribution'
+                        : 'dreps.population.registeredAtEpochStart',
+                    )}
+                  </th>
+                  <td className="ps-3 text-end">{count(indexedValues[key])}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>

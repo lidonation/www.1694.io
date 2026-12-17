@@ -2,6 +2,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { renderUi, expectUniqueRegionNames } from './ui/helpers';
 import { DRepAnalyticsView } from '@/components/analytics/DRepAnalytics';
+import { DRepPopulationControl } from '@/components/analytics/DRepPopulation';
 import type { DRepPopulationMode } from '@/components/analytics/drepAnalytics.types';
 import { DirectoryFigures } from '@/components/directory/DirectoryFigures';
 import snapshot from '../../../cypress/fixtures/governance-outlook.json';
@@ -116,6 +117,7 @@ function page(response = fixture(), mode: DRepPopulationMode = 'compare') {
   return renderUi(
     <DRepAnalyticsView
       mode={mode}
+      scopeControl={<DRepPopulationControl mode={mode} onChange={vi.fn()} />}
       response={response}
       period={response.period}
       loading={false}
@@ -135,6 +137,11 @@ test.each(['active', 'registered'] as const)(
     expect(container.querySelector('#drep-activity-rate')).toHaveTextContent(
       '67.44%',
     );
+    const figures = within(screen.getByRole('region', { name: 'Key figures' }));
+    expect(
+      figures.getByText(mode === 'active' ? '812' : '1,204'),
+    ).toBeInTheDocument();
+    expect(figures.queryByText('812 / 1,204')).not.toBeInTheDocument();
   },
 );
 test('the activity rate card describes its own unit rather than repeating its title', () => {
@@ -155,15 +162,50 @@ test('six cards have sources, sentences, directory labels and four last-epoch fi
   ).toHaveLength(6);
   expect(screen.getAllByText(/Source: Chain snapshots/)).toHaveLength(6);
 });
-test('current figures agree with the directory rendered from the same metrics', () => {
+test('the scope selector precedes the chart/table toggle and all chart cards use masonry', () => {
+  const { container } = page();
+  const selector = screen.getByRole('radiogroup', { name: 'DRep snapshot' });
+  const toggle = screen.getByRole('button', { name: 'Tables' });
+  expect(selector.closest('[data-analytics-controls]')).toBe(
+    toggle.closest('[data-analytics-controls]'),
+  );
+  expect(
+    selector.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  const chartList = container.querySelector('#drep-counts')?.parentElement;
+  expect(chartList).toHaveClass('shell:columns-2');
+  expect(chartList?.children).toHaveLength(6);
+});
+test('registered history never reuses active-only metrics or the network address total', () => {
+  const { container } = page(fixture(), 'registered');
+  const figures = within(screen.getByRole('region', { name: 'Key figures' }));
+  expect(figures.getAllByText('—')).toHaveLength(3);
+  for (const id of ['voting-power', 'concentration', 'turnout']) {
+    expect(container.querySelector(`#drep-${id}`)).toHaveTextContent(
+      'Historical data for all registered DReps is not available',
+    );
+    expect(
+      container.querySelector(`#drep-${id} [data-chart-card]`),
+    ).not.toBeInTheDocument();
+  }
+  expect(container.querySelector('#drep-addresses')).toHaveTextContent(
+    'Address history is not split by population',
+  );
+});
+test('comparison retains both counts but uses only active delegated stake as voting power', () => {
   const { container } = page();
   renderUi(<DirectoryFigures />);
   const text =
     container.querySelector('#analytics-figures')!.parentElement!.textContent!;
-  for (const value of ['812 / 1,204', '₳ 9.8B', '38%', '64%'])
+  for (const value of ['812 / 1,204', '₳ 5.21B', '38%', '64%'])
     expect(text).toContain(value);
   expect(screen.getAllByText('812 / 1,204')).toHaveLength(2);
-  expect(screen.getAllByText(/₳\s9\.8B/)).toHaveLength(2);
+  expect(screen.getAllByText(/₳\s9\.8B/)).toHaveLength(1);
+  expect(
+    screen.getByText(
+      /Voting power, concentration and turnout history are available for Active DReps only/,
+    ),
+  ).toBeInTheDocument();
 });
 test('partial histories shade the missing interval without suppressing the registered line', () => {
   const { container } = page();
