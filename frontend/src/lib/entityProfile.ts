@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { urls } from '@/constants/urls';
+import { catalystGroupSlug } from '@/lib/catalystProposals';
 import { logoPlate } from '@/lib/fundingGroups';
 import { actionStatuses, actionTypes } from '@/lib/governanceActionParams';
 import { entityKinds } from '@/lib/entityDirectory';
@@ -168,11 +169,7 @@ export const entityProfileSchema = z
       groups: z.array(z.object({ slug: z.string(), name: z.string() })),
       dreps: z.array(z.object({ id: z.string(), network: z.string() })),
     }),
-    catalystGroup: z
-      .string()
-      .regex(/^[a-z0-9]+(?:[-.][a-z0-9]+)*$/)
-      .nullish()
-      .catch(null),
+    catalystGroup: catalystGroupSlug,
     readAt: day,
     stale: z.boolean(),
     proposals: page(entityProposalSchema).optional(),

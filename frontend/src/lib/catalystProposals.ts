@@ -8,6 +8,13 @@ const catalystUrl = z
   .refine((value) => value.startsWith(`${catalystExplorerOrigin}/`));
 const count = z.number().int().nonnegative();
 
+/** The Catalyst Explorer group an entity links to; anything malformed reads as none. */
+export const catalystGroupSlug = z
+  .string()
+  .regex(/^[a-z0-9]+(?:[-.][a-z0-9]+)*$/)
+  .nullish()
+  .catch(null);
+
 export const catalystCompletions = [
   'completed',
   'open',

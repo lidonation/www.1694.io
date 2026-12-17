@@ -162,7 +162,7 @@ export function ProposalContext({
           </Link>
         </div>
       )}
-      {entity && (
+      {entity?.catalystGroup && (
         <CatalystProposalsPanel
           slug={entity.slug}
           name={entity.name}

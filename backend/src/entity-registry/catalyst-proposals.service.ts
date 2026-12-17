@@ -100,7 +100,7 @@ export class CatalystProposalsService {
           'Catalyst Explorer answered in an unexpected shape.',
         );
       // A Catalyst Explorer without the groups filter answers with every proposal.
-      if ((parsed.data.total ?? 0) > PER_PAGE * MAX_PAGES)
+      if (parsed.data.total > PER_PAGE * MAX_PAGES)
         throw new ServiceUnavailableException(
           'Catalyst Explorer did not apply the group filter.',
         );

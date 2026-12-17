@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { catalystGroupSlug } from './catalystProposals';
 
 const logoPath = z
   .string()
@@ -21,5 +22,7 @@ export const entityAttributionSchema = z.object({
     basis: z.enum(['action_metadata', 'public_record', 'lido_nation']),
     recordedOn: z.iso.date(),
   }),
+  /** Set on a governance action's entity, so only linked groups are read. */
+  catalystGroup: catalystGroupSlug,
 });
 export type EntityAttribution = z.infer<typeof entityAttributionSchema>;
