@@ -2853,6 +2853,23 @@
     "didNotVote": "{count, number} 未投票",
     "explicitNo": "明确反对票",
     "participation": {
+      "nonBinding": "不适用批准",
+      "signal": "信息提案的投票表示支持或反对。",
+      "approval": "批准门槛",
+      "approvalEpoch": "批准快照 · 第 {epoch, number} 纪元",
+      "snapshotLabel": "投票快照",
+      "epoch": "第 {epoch, number} 纪元",
+      "cutoff": {
+        "epoch_end": "第 {epoch, number} 纪元结束时",
+        "indexed_tip": "第 {epoch, number} 纪元 · 已索引的链头",
+        "action_closed": "第 {epoch, number} 纪元 · 行动已关闭"
+      },
+      "play": "播放投票率",
+      "pause": "暂停投票率",
+      "chooseEpoch": "投票率纪元",
+      "noEligible": "此截止点没有合格投票者",
+      "met": "已达到门槛",
+      "short": "低于门槛",
       "snapshot": "投票率基于现有的投票快照。历史投票率不可用。",
       "turnout": "投票率",
       "voted": "{total, number} 名合格投票者中有 {voted, number} 名已投票",

@@ -212,6 +212,8 @@ describe('Treasury analytics from the Cardano gateway', () => {
             },
           ]),
           epoch: 1510,
+          // The reader rejects rows newer than the gateway snapshot.
+          updated_at: '2026-12-13T10:30:00Z',
           history: 'unverified',
           next_cursor: params.after ? null : 'next',
         });

@@ -2853,6 +2853,23 @@
     "didNotVote": "未投票 {count, number}",
     "explicitNo": "明示的な反対票",
     "participation": {
+      "nonBinding": "批准は適用されません",
+      "signal": "情報アクションへの投票は賛成または反対の意思を示します。",
+      "approval": "批准のしきい値",
+      "approvalEpoch": "承認スナップショット · エポック {epoch, number}",
+      "snapshotLabel": "投票スナップショット",
+      "epoch": "エポック {epoch, number}",
+      "cutoff": {
+        "epoch_end": "エポック {epoch, number} の終了時",
+        "indexed_tip": "エポック {epoch, number} · インデックス済みの先端",
+        "action_closed": "エポック {epoch, number} · アクション終了"
+      },
+      "play": "投票参加率を再生",
+      "pause": "投票参加率を一時停止",
+      "chooseEpoch": "投票参加率のエポック",
+      "noEligible": "この締め切り時点で投票資格のある投票者はいません",
+      "met": "しきい値を満たしています",
+      "short": "しきい値未満",
       "snapshot": "投票参加率は取得可能な投票スナップショットに基づきます。過去の投票参加率は取得できません。",
       "turnout": "投票参加率",
       "voted": "投票資格のある{total, number}件中{voted, number}件が投票しました",

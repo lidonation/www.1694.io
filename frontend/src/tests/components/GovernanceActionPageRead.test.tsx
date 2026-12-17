@@ -76,11 +76,15 @@ test('stale full page keeps its title and votes through failed and unknown-fresh
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
     record.title!,
   );
-  expect(screen.getByRole('heading', { name: 'Votes cast' })).toBeVisible();
+  expect(
+    screen.getByRole('heading', { level: 2, name: 'Votes' }),
+  ).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
   expect(refresh).toHaveBeenCalled();
   rerender(view({ kind: 'unavailable' }));
-  expect(screen.getByRole('heading', { name: 'Votes cast' })).toBeVisible();
+  expect(
+    screen.getByRole('heading', { level: 2, name: 'Votes' }),
+  ).toBeVisible();
   expect(
     screen.queryByText('We could not load this governance action'),
   ).toBeNull();
