@@ -69,6 +69,20 @@ export async function removeBallotVote(
   return ballot.parse(data);
 }
 
+export async function attachCommitteeRationale(
+  credential: string,
+  action: string,
+  text: string,
+  rationale: NonNullable<BallotChoice['rationale']>,
+) {
+  const { data } = await axiosInstance.put(
+    `${path}/${encodeURIComponent(action)}/rationale`,
+    { text, rationale },
+    { params: identity(credential, 'committee') },
+  );
+  return ballot.parse(data);
+}
+
 export async function writeRationaleDraft(
   credential: string,
   action: string,

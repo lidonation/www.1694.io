@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { ActionSurveysService } from '../action-surveys/action-surveys.service';
 import {
@@ -157,6 +161,26 @@ export class BallotService {
     );
     if (!changed.length)
       throw new NotFoundException('Choose a vote before writing a rationale');
+  }
+
+  async attachRationale(
+    { role, credential }: BallotIdentity,
+    action: string,
+    expectedDraft: string,
+    rationale: NonNullable<BallotChoice['rationale']>,
+  ) {
+    if (!(await this.live()).open.has(action))
+      throw new NotFoundException('Action is not open for voting');
+    const changed: unknown[] = await this.db.query(
+      `WITH changed AS (
+         UPDATE voting_center_ballot SET rationale=$5::jsonb, updated_at=now()
+         WHERE role=$1 AND credential=$2 AND action=$3 AND in_ballot AND rationale_draft=$4
+         RETURNING action)
+       SELECT action FROM changed`,
+      [role, credential, action, expectedDraft, JSON.stringify(rationale)],
+    );
+    if (!changed.length)
+      throw new ConflictException('Ballot or rationale draft changed');
   }
 
   async removeMatching(

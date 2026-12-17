@@ -144,7 +144,7 @@ export function VotingCenter({
   );
 }
 
-/** Role sessions get their ballot; a committee member also sees the read-only member roster. The rationale editor remains DRep-only. */
+/** Committee sessions also get the member roster and a role-scoped rationale editor. */
 export function VotingCenterAction({
   id,
   rationale = false,
@@ -174,9 +174,10 @@ export function VotingCenterAction({
       <>
         <RoleBar session={session.data} />
         <RoleBallot
-          key={`${session.data.role}:${session.data.credential}:${actionRef}`}
+          key={`${session.data.role}:${session.data.credential}:${actionRef}:${rationale}`}
           session={session.data}
           actionRef={actionRef}
+          rationale={rationale}
         />
         {!rationale && (
           <CommitteeActionReview

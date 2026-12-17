@@ -17,12 +17,14 @@ function setup() {
   const require = vi.fn().mockResolvedValue({ credential });
   const review = vi.fn().mockResolvedValue({});
   const upload = vi.fn().mockResolvedValue({ ipfs_hash: cid });
+  const eligibility = vi.fn().mockResolvedValue({ eligible: true });
   const controller = new RationaleController(
     { require } as never,
     { review } as never,
     { uploadAttachmentToIPFS: upload } as never,
+    { eligibility } as never,
   );
-  return { controller, require, review, upload };
+  return { controller, require, review, upload, eligibility };
 }
 
 test('validates CIP-100 rationale only and keeps the original bytes', async () => {
@@ -44,6 +46,31 @@ test('validates CIP-100 rationale only and keeps the original bytes', async () =
         .success,
     ).toBe(false);
   }
+});
+
+test('publishes as a verified committee member only while eligible for that action', async () => {
+  const { controller, require, review, eligibility, upload } = setup();
+  const input = rationalePublication.parse({
+    role: 'committee',
+    credential,
+    metadataText,
+  });
+  await expect(controller.publish(action, input, req)).resolves.toEqual({
+    url: `ipfs://${cid}`,
+  });
+  expect(require).toHaveBeenCalledWith(req, 'committee');
+  expect(eligibility).toHaveBeenCalledWith(req, action);
+  expect(review).not.toHaveBeenCalled();
+  upload.mockClear();
+  await expect(
+    controller.publish(action, { ...input, credential: 'switched' }, req),
+  ).rejects.toMatchObject({ status: 403 });
+  expect(eligibility).toHaveBeenCalledTimes(1);
+  eligibility.mockResolvedValueOnce({ eligible: false });
+  await expect(controller.publish(action, input, req)).rejects.toMatchObject({
+    status: 404,
+  });
+  expect(upload).not.toHaveBeenCalled();
 });
 
 test('refuses missing, wrong-role and switched sessions and closed actions before upload', async () => {

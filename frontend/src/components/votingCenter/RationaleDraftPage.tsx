@@ -1,7 +1,9 @@
 'use client';
 
 import { BallotChoiceControls } from './BallotChoiceControls';
-import { useBallot } from './useBallot';
+import { ballotKey, useBallot } from './useBallot';
+import { useQueryClient } from '@tanstack/react-query';
+import { attachCommitteeRationale } from '@/services/requests/votingCenterBallot';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useAuth } from '@/context/authContext';
@@ -45,6 +47,7 @@ type Problem =
   | 'checklistComments'
   | 'fileFailed'
   | 'uploadFailed'
+  | 'attachmentChanged'
   | 'closed'
   | 'session'
   | 'noteFailed';
@@ -76,7 +79,8 @@ export function RationaleDraftPage({
   backHref,
 }: {
   scope: RationaleScope;
-  action: ActionReview;
+  action: Pick<ActionReview, 'action' | 'title' | 'type'> &
+    Partial<Pick<ActionReview, 'signals'>>;
   backHref: string;
 }) {
   const t = useTranslations('votingCenter.rationale');
@@ -89,6 +93,7 @@ export function RationaleDraftPage({
     auth.accountInfo?.dRepInfo?.dRepIdBech32 ?? '',
   );
   const canUseNotes = Boolean(
+    !scope.role &&
     auth.isAuthenticated &&
     !auth.isAuthenticating &&
     account &&
@@ -98,7 +103,8 @@ export function RationaleDraftPage({
   useLayoutEffect(() => {
     noteAuth.current = canUseNotes;
   }, [canUseNotes]);
-  const ballot = useBallot(scope.credential);
+  const ballot = useBallot(scope.credential, scope.role);
+  const queryClient = useQueryClient();
   const [draft, setDraft] = useState(
     () => readRationaleDraft(scope) ?? emptyDraft,
   );
@@ -139,7 +145,11 @@ export function RationaleDraftPage({
   if (!adopted && ballot.isSuccess) {
     setAdopted(true);
     const server = entry?.rationaleDraft ?? '';
-    if (server && server !== draft.text) {
+    if (scope.role) {
+      const publication = entry?.rationale ?? null;
+      setDraft({ ...draft, text: server || draft.text, publication });
+      setStage(publication ? 'published' : 'write');
+    } else if (server && server !== draft.text) {
       setDraft({ ...draft, text: server, publication: null });
       setStage('write');
     }
@@ -158,7 +168,13 @@ export function RationaleDraftPage({
   useEffect(() => () => clearTimeout(serverTimer.current), []);
   useEffect(() => {
     // A draft written before drafts were kept with the ballot moves there once.
-    if (adopted && entry && !entry.rationaleDraft && draft.text.trim())
+    if (
+      !scope.role &&
+      adopted &&
+      entry &&
+      !entry.rationaleDraft &&
+      draft.text.trim()
+    )
       pushDraft(draft.text);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adopted]);
@@ -172,6 +188,7 @@ export function RationaleDraftPage({
     }
     if (
       entry &&
+      !scope.role &&
       JSON.stringify(entry.rationale) !== JSON.stringify(next.publication)
     ) {
       ballot.save({
@@ -243,9 +260,41 @@ export function RationaleDraftPage({
     });
   };
   const publish = () => {
-    if (!prepared || (draft.privateSource && !ack)) return;
+    if (
+      !prepared ||
+      problem === 'attachmentChanged' ||
+      (draft.privateSource && !ack)
+    )
+      return;
     const { flow } = prepared;
     void run(async (signal) => {
+      if (
+        scope.role &&
+        !flow.anchor() &&
+        draft.text !== entry?.rationaleDraft
+      ) {
+        clearTimeout(serverTimer.current);
+        try {
+          const current = await ballot.saveRationaleDraft(
+            scope.actionRef,
+            draft.text,
+          );
+          if (signal.aborted) return;
+          if (
+            !current.entries.some(
+              (row) => row.action === scope.actionRef && row.inBallot,
+            )
+          ) {
+            setProblem('attachmentChanged');
+            return;
+          }
+          setOnServer(true);
+        } catch (error) {
+          if (!signal.aborted)
+            setProblem(rationalePublicationProblem(responseStatus(error)));
+          return;
+        }
+      }
       publicationStatus.current = undefined;
       await flow.upload();
       if (signal.aborted) return;
@@ -254,7 +303,38 @@ export function RationaleDraftPage({
         setProblem(rationalePublicationProblem(publicationStatus.current));
         return;
       }
-      store({ ...draft, publication: { url: file.url, hash: file.hash } });
+      const next = {
+        ...draft,
+        publication: { url: file.url, hash: file.hash },
+      };
+      if (scope.role) {
+        try {
+          const current = await attachCommitteeRationale(
+            scope.credential,
+            scope.actionRef,
+            next.text,
+            next.publication,
+          );
+          const queryKey = ballotKey(scope.credential, scope.role);
+          await queryClient.cancelQueries({ queryKey, exact: true });
+          queryClient.setQueryData(queryKey, current);
+        } catch (error) {
+          const status = responseStatus(error);
+          if (!signal.aborted)
+            setProblem(
+              status === 409
+                ? 'attachmentChanged'
+                : rationalePublicationProblem(status),
+            );
+          return;
+        }
+        if (signal.aborted) return;
+        setDraft(next);
+        setSaved(saveRationaleDraft(scope, next));
+        setOnServer(true);
+      } else {
+        store(next);
+      }
       setStage('published');
     });
   };
@@ -354,26 +434,28 @@ export function RationaleDraftPage({
               <Button type="submit" pending={pending}>
                 {t('review')}
               </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={pending || (auth.isAuthenticated && !canUseNotes)}
-                onClick={(event) => {
-                  if (!auth.isAuthenticated) auth.requestSignIn();
-                  else if (canUseNotes) {
-                    noteButton.current =
-                      event.currentTarget as HTMLButtonElement;
-                    setPickNote(true);
-                  }
-                }}
-              >
-                {n('useNote')}
-              </Button>
+              {!scope.role && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={pending || (auth.isAuthenticated && !canUseNotes)}
+                  onClick={(event) => {
+                    if (!auth.isAuthenticated) auth.requestSignIn();
+                    else if (canUseNotes) {
+                      noteButton.current =
+                        event.currentTarget as HTMLButtonElement;
+                      setPickNote(true);
+                    }
+                  }}
+                >
+                  {n('useNote')}
+                </Button>
+              )}
               <Button variant="text" href={backHref}>
                 {t('back')}
               </Button>
             </div>
-            {!canUseNotes && (
+            {!scope.role && !canUseNotes && (
               <p className="type-caption text-text-secondary">
                 {t('notesSignIn')}
               </p>
@@ -443,7 +525,11 @@ export function RationaleDraftPage({
               <Button
                 pending={pending}
                 pendingLabel={t('publishing')}
-                disabled={problem === 'closed' || (draft.privateSource && !ack)}
+                disabled={
+                  problem === 'closed' ||
+                  problem === 'attachmentChanged' ||
+                  (draft.privateSource && !ack)
+                }
                 aria-describedby={draft.privateSource ? ackId : undefined}
                 onClick={publish}
               >
@@ -451,7 +537,11 @@ export function RationaleDraftPage({
               </Button>
               <Button
                 variant="secondary"
-                disabled={pending || problem === 'closed'}
+                disabled={
+                  pending ||
+                  problem === 'closed' ||
+                  problem === 'attachmentChanged'
+                }
                 onClick={() => {
                   setProblem(null);
                   setStage('write');
@@ -492,37 +582,41 @@ export function RationaleDraftPage({
           </>
         )}
       </section>
-      <section
-        aria-label={t('signals')}
-        className="xl:sticky-rail border-border-subtle bg-surface-raised rounded-large flex flex-col gap-3 border p-5"
-      >
-        <BallotChoiceControls
-          credential={scope.credential}
-          action={scope.actionRef}
-          rationale={
-            draft.publication ??
-            ballot.entries.find((entry) => entry.action === scope.actionRef)
-              ?.rationale
-          }
-        />
-        <h2 className="type-title-md">{t('signals')}</h2>
-        {action.signals.count ? (
-          <>
-            <p>{t('signalCount', { count: action.signals.count })}</p>
-            <dl className="grid grid-cols-3 gap-3">
-              {(['yes', 'no', 'abstain'] as const).map((choice) => (
-                <div key={choice}>
-                  <dt>{v(`choice.${choice}`)}</dt>
-                  <dd>{t('number', { count: action.signals[choice] })}</dd>
-                </div>
-              ))}
-            </dl>
-            {action.signals.tooClose && <p>{v('tooClose')}</p>}
-          </>
-        ) : (
-          <p>{v('noSignals')}</p>
-        )}
-      </section>
+      {action.signals && (
+        <section
+          aria-label={t('signals')}
+          className="xl:sticky-rail border-border-subtle bg-surface-raised rounded-large flex flex-col gap-3 border p-5"
+        >
+          <BallotChoiceControls
+            credential={scope.credential}
+            action={scope.actionRef}
+            rationale={
+              draft.publication ??
+              ballot.entries.find((entry) => entry.action === scope.actionRef)
+                ?.rationale
+            }
+          />
+          <h2 className="type-title-md">{t('signals')}</h2>
+          {action.signals.count ? (
+            <>
+              <p>{t('signalCount', { count: action.signals.count })}</p>
+              <dl className="grid grid-cols-3 gap-3">
+                {(['yes', 'no', 'abstain'] as const).map((choice) => (
+                  <div key={choice}>
+                    <dt>{v(`choice.${choice}`)}</dt>
+                    <dd>
+                      {t('number', { count: action.signals?.[choice] ?? 0 })}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              {action.signals.tooClose && <p>{v('tooClose')}</p>}
+            </>
+          ) : (
+            <p>{v('noSignals')}</p>
+          )}
+        </section>
+      )}
       {pickNote && canUseNotes && (
         <RationaleNotePicker
           notesOnly
