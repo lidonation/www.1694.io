@@ -97,6 +97,13 @@ backend:
   votingCenterSurveyPublishEnabled: false
   # Enable only after the network-specific Adder feed and Telegram bot are ready.
   adderNotificationsEnabled: false
+  # Runtime settings from the private CMS (#727). Empty keeps env values only.
+  # Set both after the CMS publishes a reviewed baseline revision and allows
+  # this namespace in its runtimeConfig.allowFrom. The Secret holds
+  # RUNTIME_CONFIG_READ_TOKEN, the same value as the CMS read token.
+  runtimeConfig:
+    sourceUrl: ""  # e.g. http://cms-payload.voltaire-cms-preview.svc.cluster.local:3000/runtime-config/current
+    readTokenSecret: ""
   replicaCount: 1
   labels:
     service: backend

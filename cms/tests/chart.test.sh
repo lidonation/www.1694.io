@@ -34,4 +34,18 @@ if render preview --set image=registry.example.test/payload:unpinned > "$scratch
 grep -q 'sha256 digest' "$scratch/bad"
 if render preview --set database.backup.credentialsSecret= > "$scratch/bad" 2>&1; then exit 1; fi
 grep -q 'backup Secret name is required' "$scratch/bad"
-echo 'Payload chart defaults, pinning, namespace separation, backup, network, and probes passed'
+runtime="--set runtimeConfig.network=preview --set runtimeConfig.readTokenSecret=runtime-read --set runtimeConfig.allowFrom.namespace=voltaire-preview --set runtimeConfig.allowFrom.podLabels.app=nestjs --set runtimeConfig.allowFrom.podLabels.service=backend"
+# shellcheck disable=SC2086
+render preview $runtime > "$scratch/runtime"
+! grep -q 'ingress: \[\]' "$scratch/runtime" || exit 1
+grep -q 'kubernetes.io/metadata.name: "voltaire-preview"' "$scratch/runtime"
+grep -q 'matchLabels: {"app":"nestjs","service":"backend"}' "$scratch/runtime"
+[ "$(grep -c 'name: RUNTIME_CONFIG_READ_TOKEN' "$scratch/runtime")" -eq 1 ]
+awk '/- name: payload$/{inside=1} inside && /RUNTIME_CONFIG_NETWORK/{found=1} END{exit !found}' "$scratch/runtime"
+! grep -q 'RUNTIME_CONFIG' "$scratch/preview" || exit 1
+# shellcheck disable=SC2086
+if render preview $runtime --set runtimeConfig.network=staging > "$scratch/bad" 2>&1; then exit 1; fi
+grep -q 'preview or mainnet' "$scratch/bad"
+if render preview --set runtimeConfig.network=preview > "$scratch/bad" 2>&1; then exit 1; fi
+grep -q 'together' "$scratch/bad"
+echo 'Payload chart defaults, pinning, namespace separation, backup, network, runtime reader and probes passed'

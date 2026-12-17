@@ -17,6 +17,13 @@ const port = unsetIfEmpty(
     }),
 );
 const url = unsetIfEmpty(z.url());
+const seconds = (min: number, max: number) =>
+  z
+    .string()
+    .regex(/^\d+$/, 'Expected whole seconds')
+    .refine((v) => Number(v) >= min && Number(v) <= max, {
+      message: `Expected ${min}-${max} seconds`,
+    });
 const text = unsetIfEmpty(z.string().min(1));
 const proxyList = unsetIfEmpty(
   z.string().refine((value) => {
@@ -84,9 +91,24 @@ const envFields = z.looseObject({
   IPFS_GATEWAY_URL: url,
   IPFS_CLUSTER_API_URL: url,
   IPFS_KUBO_GATEWAY_URL: url,
+  /** Private CMS endpoint for runtime settings (#727); unset keeps env values. */
+  RUNTIME_CONFIG_SOURCE_URL: unsetIfEmpty(z.url({ protocol: /^https?$/ })),
+  RUNTIME_CONFIG_READ_TOKEN: unsetIfEmpty(z.string().min(32)),
+  RUNTIME_CONFIG_POLL_SECONDS: unsetIfEmpty(seconds(5, 60)),
+  RUNTIME_CONFIG_STALE_SECONDS: unsetIfEmpty(seconds(30, 3600)),
+  RUNTIME_CONFIG_FAIL_SAFE_SECONDS: unsetIfEmpty(seconds(60, 86400)),
 });
 
-export const envSchema = envFields;
+export const envSchema = envFields.refine(
+  (env) =>
+    (env.RUNTIME_CONFIG_SOURCE_URL === undefined) ===
+    (env.RUNTIME_CONFIG_READ_TOKEN === undefined),
+  {
+    message:
+      'Set RUNTIME_CONFIG_SOURCE_URL and RUNTIME_CONFIG_READ_TOKEN together',
+    path: ['RUNTIME_CONFIG_SOURCE_URL'],
+  },
+);
 
 /** `ConfigModule.forRoot({ validate })` hook. Throws on a malformed value. */
 export const validateEnv = (

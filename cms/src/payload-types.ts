@@ -71,6 +71,7 @@ export interface Config {
     'editorial-drafts': EditorialDraft;
     publications: Publication;
     'operations-settings': OperationsSetting;
+    'runtime-config-revisions': RuntimeConfigRevision;
     'payload-kv': PayloadKv;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -81,6 +82,7 @@ export interface Config {
     'editorial-drafts': EditorialDraftsSelect<false> | EditorialDraftsSelect<true>;
     publications: PublicationsSelect<false> | PublicationsSelect<true>;
     'operations-settings': OperationsSettingsSelect<false> | OperationsSettingsSelect<true>;
+    'runtime-config-revisions': RuntimeConfigRevisionsSelect<false> | RuntimeConfigRevisionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -179,6 +181,35 @@ export interface Publication {
 export interface OperationsSetting {
   id: number;
   handoffNote: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "runtime-config-revisions".
+ */
+export interface RuntimeConfigRevision {
+  id: number;
+  revision?: number | null;
+  /**
+   * The revision these values were edited from. Publishing fails if it is no longer current.
+   */
+  basedOn: number;
+  environment?: string | null;
+  reason: string;
+  /**
+   * Overrides keyed by allowlisted setting id. Omit a setting to inherit its deployment value.
+   */
+  values:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  publishedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -287,6 +318,20 @@ export interface PublicationsSelect<T extends boolean = true> {
  */
 export interface OperationsSettingsSelect<T extends boolean = true> {
   handoffNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "runtime-config-revisions_select".
+ */
+export interface RuntimeConfigRevisionsSelect<T extends boolean = true> {
+  revision?: T;
+  basedOn?: T;
+  environment?: T;
+  reason?: T;
+  values?: T;
+  publishedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }

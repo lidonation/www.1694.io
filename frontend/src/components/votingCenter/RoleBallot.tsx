@@ -12,7 +12,7 @@ import { Checkbox } from '@/components/ui/Checkbox';
 import { Field } from '@/components/ui/Field';
 import { Link } from '@/components/ui/Link';
 import { Modal } from '@/components/ui/Modal';
-import { SelectButton } from '@/components/ui/SelectButton';
+import { SigningBallot } from './BallotChoiceControls';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { actionTypes } from '@/lib/governanceActionParams';
@@ -37,7 +37,7 @@ import { browserWallets } from '@/lib/cardano/browserWallets';
 import type { CardanoApiWallet, CardanoBrowserWallet } from '@/models/wallet';
 import { lovelaceAsAda } from '@/lib/votingCenter';
 import axios from '@/services/axiosInstance';
-import { choice } from '@/services/requests/votingCenter';
+
 import {
   readBallot,
   type BallotRole,
@@ -54,7 +54,7 @@ import { RationaleDraftPage } from './RationaleDraftPage';
 import { StepMarker, type StepMarkerState } from './StepMarker';
 import { useStickyAside } from '@/hooks/useStickyAside';
 import { BallotTransaction } from './BallotTransaction';
-import { VotingCenterCrumbs } from './DrepQueue';
+import { DrepQueue, VotingCenterCrumbs } from './DrepQueue';
 import { useBallot } from './useBallot';
 import type {
   SigningActions,
@@ -162,7 +162,8 @@ export function RoleBallot({
     role === 'spo' ? actionRef : undefined,
   );
   const [readView, setReadView] = useState(true);
-  const canRead = (role === 'spo' || role === 'committee') && !actionRef;
+  const canRead =
+    (role === 'spo' || role === 'committee') && !actionRef && !onRead;
   const editing = !canRead || !readView;
   const ballot = useBallot(session.credential, role);
   const votes = ballot.entries.filter((entry) => entry.inBallot);
@@ -1142,95 +1143,26 @@ export function RoleBallot({
                 </Button>
               </div>
             ))}
-          <ul className="grid min-w-0 gap-3">
-            {(!actionRef || eligibility.data === true) &&
-              rows?.map((row) => {
-                const id = canonicalGovernanceActionId(row.action);
-                const entry = ballot.entries.find(
-                  (item) => item.action === row.action,
-                );
-                return (
-                  <li
-                    key={row.action}
-                    className="border-border-subtle rounded-medium flex min-w-0 flex-wrap items-center justify-between gap-3 border p-4"
-                  >
-                    <div className="min-w-0 flex-1 wrap-anywhere">
-                      {id && !actionRef ? (
-                        <Link href={`/voting-center/actions/${id}`}>
-                          {row.title ?? row.action}
-                        </Link>
-                      ) : (
-                        (row.title ?? row.action)
-                      )}
-                      <p className="type-caption text-text-secondary">
-                        {t('roleBallot.closesEpoch', {
-                          epoch: row.expiryEpoch,
-                        })}
-                      </p>
-                      {entry?.inBallot && (
-                        <p className="type-caption">{t('ballot.inBallot')}</p>
-                      )}
-                    </div>
-                    <SelectButton
-                      label={r('voteFor', {
-                        action: row.title ?? row.action,
-                      })}
-                      value={entry?.choice ?? 'none'}
-                      disabled={changing || ballot.isPending || ballot.isError}
-                      options={[
-                        { value: 'none', label: r('noChoice') },
-                        ...choice.options.map((value) => ({
-                          value,
-                          label: t(`choice.${value}`),
-                        })),
-                      ]}
-                      onValueChange={(value) => {
-                        const option = choice.safeParse(value);
-                        if (option.success)
-                          ballot.save({
-                            action: row.action,
-                            value: {
-                              choice: option.data,
-                              rationale: entry?.rationale ?? null,
-                              includeSurvey: entry?.includeSurvey ?? true,
-                              inBallot: true,
-                            },
-                          });
-                        else if (entry)
-                          ballot.remove({ action: row.action, value: entry });
-                      }}
-                    />
-                    {entry && !entry.inBallot && (
-                      <Button
-                        variant="secondary"
-                        disabled={changing || ballot.isError}
-                        onClick={() =>
-                          ballot.save({
-                            action: row.action,
-                            value: { ...entry, inBallot: true },
-                          })
-                        }
-                      >
-                        {t('ballot.add')}
-                      </Button>
-                    )}
-                    {role === 'committee' &&
-                      actionRef &&
-                      id &&
-                      entry?.inBallot && (
-                        <Link href={`/voting-center/actions/${id}/rationale`}>
-                          {t('ballot.rationaleLabel')}
-                        </Link>
-                      )}
-                    {showNoSurvey && (
-                      <p className="type-body-small text-text-secondary basis-full">
-                        {t('roleBallot.voteWithoutSurvey')}
-                      </p>
-                    )}
-                  </li>
-                );
-              })}
-          </ul>
+          {rows?.length &&
+          queue.isSuccess &&
+          (!actionRef || eligibility.data === true) ? (
+            <SigningBallot.Provider value={ballot}>
+              <DrepQueue
+                session={session}
+                signing={{
+                  role,
+                  actions: rows,
+                  locked: changing,
+                  detail: !!actionRef,
+                }}
+              />
+              {showNoSurvey && (
+                <p className="type-body-small text-text-secondary">
+                  {t('roleBallot.voteWithoutSurvey')}
+                </p>
+              )}
+            </SigningBallot.Provider>
+          ) : null}
         </div>
         <div
           className={

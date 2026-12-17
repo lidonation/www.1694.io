@@ -198,6 +198,11 @@ export async function readCycle(
   return {
     voteId,
     ballotId: ballot?._id ?? null,
+    ballotVoting: ballot && {
+      status: ballot.status,
+      start: ballot.votePeriodStart ?? null,
+      end: ballot.votePeriodEnd ?? null,
+    },
     proposals: [
       ...[...moduleRows.values()].map((row) =>
         project(row, attached.get(row._id)),

@@ -65,7 +65,44 @@ export function VotingCenterCrumbs({ current }: { current?: string }) {
   );
 }
 
-/** Spec 20, section 5: the DRep's live actions, closing soonest first. */
+import { actionTypes } from '@/lib/governanceActionParams';
+import type { BallotRole } from '@/services/requests/votingCenterBallot';
+
+type EligibleAction = {
+  action: string;
+  type: string;
+  title?: string | null;
+  expiryEpoch: number;
+};
+
+// The signing queue determines eligibility. Only enrich matching actions from the DRep read model.
+function eligibleRows(
+  items: EligibleAction[],
+  details: QueueAction[] = [],
+): QueueAction[] {
+  const byId = new Map(details.map((row) => [row.action, row]));
+  return items.map(
+    (item) =>
+      byId.get(item.action) ?? {
+        action: item.action,
+        title: item.title ?? null,
+        expiryEpoch: item.expiryEpoch,
+        type: actionTypes.find((type) => type === item.type) ?? null,
+        submittedAt: null,
+        closesAt: null,
+        vote: null,
+        status: { kind: 'open' },
+        signals: {
+          count: 0,
+          yes: 0,
+          no: 0,
+          abstain: 0,
+          lead: null,
+          tooClose: false,
+        },
+      },
+  );
+}
 export function DrepQueue({
   session,
   onSignOut,
@@ -73,16 +110,24 @@ export function DrepQueue({
   onRead,
   readFallback,
   castMode,
+  signing,
 }: {
+  signing?: {
+    role: BallotRole;
+    actions: EligibleAction[];
+    locked: boolean;
+    detail: boolean;
+  };
   onRead?: () => void;
   onCast?: () => void;
   readFallback?: ReactNode;
   castMode?: ReactNode;
   session: GovernanceSession;
-  onSignOut: () => void;
+  onSignOut?: () => void;
 }) {
   const t = useTranslations('votingCenter');
-  const ballot = useBallot(session.credential);
+  const role = signing?.role ?? 'drep';
+  const ballot = useBallot(session.credential, role);
   const types = useTranslations('governanceReference.type');
   const ada = useAdaFormatter();
   const format = useFormatter();
@@ -97,18 +142,28 @@ export function DrepQueue({
   const query = useQuery({
     queryKey: votingCenterKey(session.credential, 'queue'),
     queryFn: ({ signal }) => getDrepQueue(signal),
+    enabled: role === 'drep',
     retry: false,
     refetchOnWindowFocus: false,
     staleTime: 30_000,
   });
   const rows = useMemo(
     () =>
-      (query.data?.actions ?? []).map((action) => {
-        const rationale = readRationaleDraft({
-          network: CONFIGURED_NETWORK_ID,
-          credential: session.credential,
-          actionRef: action.action,
-        });
+      (signing
+        ? eligibleRows(
+            signing.actions,
+            role === 'drep' ? query.data?.actions : [],
+          )
+        : (query.data?.actions ?? [])
+      ).map((action) => {
+        const rationale =
+          role === 'drep'
+            ? readRationaleDraft({
+                network: CONFIGURED_NETWORK_ID,
+                credential: session.credential,
+                actionRef: action.action,
+              })
+            : null;
         const entry = ballot.entries.find(
           (entry) => entry.action === action.action,
         );
@@ -119,7 +174,7 @@ export function DrepQueue({
           hasRationale: Boolean(rationale?.text.trim() || rationale?.checklist),
         };
       }),
-    [query.data, session.credential, ballot.entries],
+    [query.data, session.credential, ballot.entries, signing, role],
   );
   const counts = countByFilter(rows.map((row) => row.queueStatus));
   const shown = orderQueue(
@@ -177,6 +232,13 @@ export function DrepQueue({
     <CastVoteCard
       key={row.action}
       row={row}
+      role={role}
+      locked={signing?.locked}
+      showSignals={
+        !signing ||
+        (role === 'drep' &&
+          !!query.data?.actions.some((item) => item.action === row.action))
+      }
       credential={session.credential}
       typeLabel={typeLabel(row)}
       epoch={query.data?.epoch}
@@ -187,8 +249,9 @@ export function DrepQueue({
   );
 
   const renderBody = (): ReactNode => {
-    if (query.isPending) return <ActionListLoading label={t('loading')} />;
-    if (query.isError)
+    if (!signing && query.isPending)
+      return <ActionListLoading label={t('loading')} />;
+    if (!signing && query.isError)
       return (
         <div className="flex max-w-[40rem] flex-col items-start gap-4">
           <Alert kind="danger" title={t('failed.title')}>
@@ -244,19 +307,22 @@ export function DrepQueue({
             />
           </div>
         </div>
-        <p className="type-body-small text-text-secondary" role="status">
-          {t('summary', {
-            live: rows.length,
-            closing: rows.filter((row) => row.expiryEpoch === query.data.epoch)
-              .length,
-            open: rows.filter(
-              (row) =>
-                row.queueStatus.kind === 'notStarted' ||
-                row.queueStatus.kind === 'drafting',
-            ).length,
-            changed: counts.changed,
-          })}
-        </p>
+        {query.data && role === 'drep' && (
+          <p className="type-body-small text-text-secondary" role="status">
+            {t('summary', {
+              live: rows.length,
+              closing: rows.filter(
+                (row) => row.expiryEpoch === query.data?.epoch,
+              ).length,
+              open: rows.filter(
+                (row) =>
+                  row.queueStatus.kind === 'notStarted' ||
+                  row.queueStatus.kind === 'drafting',
+              ).length,
+              changed: counts.changed,
+            })}
+          </p>
+        )}
         {shown.length && onCast ? (
           <div
             data-table-scroll
@@ -364,6 +430,17 @@ export function DrepQueue({
       </>
     );
   };
+
+  if (signing?.detail) return rows[0] ? renderRow(rows[0]) : null;
+  if (signing)
+    return (
+      <div className="flex min-w-0 flex-col gap-5">
+        {drep && role === 'drep' && (
+          <p className="type-body text-text-secondary">{drepLead(drep)}</p>
+        )}
+        {renderBody()}
+      </div>
+    );
 
   return (
     <div

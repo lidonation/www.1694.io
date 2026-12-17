@@ -2,6 +2,7 @@ export enum Queues {
   BUDGET_SNAPSHOTS = 'budget-snapshots',
   WALLET_LINK_PROOF = 'wallet-link-proof',
   BUDGET_UPSTREAM_SYNC = 'budget-upstream-sync',
+  BUDGET_UPSTREAM_VOTERS = 'budget-upstream-voters',
 }
 
 export enum JobTypes {

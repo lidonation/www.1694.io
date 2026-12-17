@@ -621,6 +621,7 @@ test('returns to the ballot step when a vote is added from the queue, without mo
   await vi.waitFor(() => expect(next).toBeEnabled());
   fireEvent.click(next);
   expect(step('Transaction fee')).toHaveAttribute('aria-expanded', 'true');
+  fireEvent.click(screen.getByRole('button', { name: /Next/ }));
   const link = screen.getByRole('link', { name: 'Next' });
   link.focus();
   fireEvent.click(screen.getByRole('button', { name: 'Add to ballot' }));

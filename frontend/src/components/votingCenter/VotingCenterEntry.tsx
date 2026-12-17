@@ -146,13 +146,13 @@ export function VotingCenterEntry({ casting = false }: { casting?: boolean }) {
   const { session, stale } = useAccountBoundSession();
   const active = stale || session.isError ? null : session.data;
   const t = useTranslations('votingCenter');
-  if (active?.role === 'spo' || active?.role === 'committee')
+  if (!casting && (active?.role === 'spo' || active?.role === 'committee'))
     return <VotingCenter />;
   return (
     <EntryMode
       key={active ? `${active.role}:${active.credential}` : 'visitor'}
       casting={casting}
-      signedIn={active?.role === 'drep'}
+      signedIn={!!active && active.role !== 'delegator'}
       pending={session.isPending || stale}
       failed={session.isError}
       retry={() => void session.refetch()}
@@ -198,17 +198,7 @@ function EntryMode({
   const wallet = useTranslations('walletSignIn');
   if (signedIn && !casting)
     return <VotingCenter onCast={cast} readFallback={<LiveActions />} />;
-  if (casting && !signedIn)
-    return (
-      <>
-        <div className="base_container py-space-3">
-          <Button variant="text" onClick={read}>
-            {t('read.view')}
-          </Button>
-        </div>
-        <VotingCenter />
-      </>
-    );
+
   if (casting)
     return (
       <VotingCenter

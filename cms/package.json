@@ -11,7 +11,7 @@
     "start": "next start",
     "check": "tsc --noEmit",
     "migrate": "payload migrate",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "account": "tsx src/account.ts"
   },
   "dependencies": {

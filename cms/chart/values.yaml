@@ -5,6 +5,16 @@ environment: ''
 image: ''  # versioned tag plus digest, independent of the public app tag
 sessionSecret: ''  # Kubernetes Secret with PAYLOAD_SECRET
 
+# Runtime settings (#727). Off until all three are set: the app network the
+# revisions apply to, a Secret with RUNTIME_CONFIG_READ_TOKEN (the same value
+# the app backend uses) and the app backend pods allowed to read revisions.
+runtimeConfig:
+  network: ''          # preview or mainnet
+  readTokenSecret: ''
+  allowFrom:
+    namespace: ''      # e.g. voltaire-preview
+    podLabels: {}      # e.g. {app: nestjs, service: backend}
+
 database:
   image: ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie@sha256:04aba475dfd2ee7ad4a8ad22e77a3b5597cba7f48437ba014e9730e87d00ae4b
   instances: 2

@@ -96,7 +96,7 @@ export function VotingCenter({
           session={session.data}
         />
         <div className="base_container flex flex-wrap gap-2">
-          {castMode?.(true)}
+          {session.data.role === 'drep' && castMode?.(true)}
           <Button
             variant="text"
             onClick={() =>
@@ -134,12 +134,19 @@ export function VotingCenter({
   return (
     <>
       {access}
-      {session.data?.role === 'delegator' && (
+      {onRead && (
+        <div className="base_container py-space-3">
+          <Button variant="text" onClick={onRead}>
+            {t('read.view')}
+          </Button>
+        </div>
+      )}
+      {!onRead && session.data?.role === 'delegator' && (
         <div className="base_container pt-space-6">
           <DelegatorTabs />
         </div>
       )}
-      <ChooseRole session={session.data} />
+      <ChooseRole session={onRead ? null : session.data} />
     </>
   );
 }

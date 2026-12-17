@@ -217,9 +217,23 @@ export class BudgetUpstreamSyncStore {
     }
     await tx.query(
       `UPDATE budget_upstream_source SET module_vote_id = $3, ballot_id = $4,
-      etags = $5, last_success_at = clock_timestamp(), last_error = NULL
+      etags = $5, ballot_voting = $6, last_success_at = clock_timestamp(), last_error = NULL,
+      voter_sync = CASE WHEN voter_sync ? 'final' AND (
+        ballot_id IS DISTINCT FROM $4 OR ballot_voting IS DISTINCT FROM $6 OR
+        voter_sync->'final'->'proposalIds' IS DISTINCT FROM (
+          SELECT COALESCE(jsonb_agg(ballot_proposal_id ORDER BY ballot_proposal_id COLLATE "C"), '[]'::jsonb)
+          FROM budget_upstream_proposal WHERE group_slug = $1 AND cycle_slug = $2
+            AND ballot_proposal_id IS NOT NULL AND payload->'ballot' IS NOT NULL
+        )
+      ) THEN voter_sync - 'final' ELSE voter_sync END
       WHERE group_slug = $1 AND cycle_slug = $2`,
-      [...key, read.voteId, read.ballotId, JSON.stringify(read.etags)],
+      [
+        ...key,
+        read.voteId,
+        read.ballotId,
+        JSON.stringify(read.etags),
+        read.ballotVoting ? JSON.stringify(read.ballotVoting) : null,
+      ],
     );
   }
 }
