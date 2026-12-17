@@ -5481,6 +5481,20 @@
     }
   },
   "votingCenter": {
+    "castCard": {
+      "proposedBy": "提案者：",
+      "requested": "の申請",
+      "limit": "純変動額の上限（NCL）：{amount}",
+      "related": "投票対象となっている{name}のその他の提案",
+      "combined": "この申請を含む申請総額",
+      "share": "NCLの{share}",
+      "signals": "{count, plural, other {委任者からの意思表示 #件}}",
+      "breakdown": "賛成 {yes, number} · 反対 {no, number} · 棄権 {abstain, number}",
+      "vote": "あなたの投票",
+      "add": "投票理由を追加",
+      "left": "{days, plural, other {残り#日}}",
+      "today": "本日締め切り"
+    },
     "committeeReview": {
       "title": "委員会メンバーの投票",
       "loading": "委員会の投票を読み込んでいます",

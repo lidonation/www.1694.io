@@ -1,0 +1,293 @@
+@font-face {
+  font-family: 'Cast Source Sans';
+  src: url('./source-sans-3-latin.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+.cast-card {
+  container: cast / inline-size;
+  --cast-line: #d6ddeb;
+  --cast-blue: #0038be;
+  --cast-muted: #505d76;
+  --cast-soft: #f2f6ff;
+  --cast-footer: #fafbfe;
+  --cast-ink: #0c1533;
+  color: var(--cast-ink);
+  background: var(--surface-raised);
+  border: 1px solid var(--cast-line);
+  border-radius: 13px;
+  box-shadow: 0 2px 4px #122a5b06;
+  font:
+    1rem/1.45 'Cast Source Sans',
+    var(--font-family-sans);
+  font-size-adjust: from-font;
+  font-weight: 450;
+}
+[data-theme='dark'] .cast-card {
+  --cast-line: var(--border-control);
+  --cast-blue: var(--action-primary);
+  --cast-muted: var(--text-secondary);
+  --cast-soft: var(--surface-sunken);
+  --cast-footer: var(--surface-page);
+  --cast-ink: var(--text-primary);
+}
+@supports not (font-size-adjust: from-font) {
+  .cast-card {
+    line-height: 1.45;
+  }
+}
+.cast-body {
+  padding: 21px 24px;
+}
+.cast-pair,
+.cast-time,
+.cast-by,
+.cast-by a,
+.cast-amount,
+.cast-signals,
+.cast-vote-field,
+.cast-note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.cast-pair {
+  justify-content: space-between;
+}
+.cast-body > .cast-pair,
+.cast-by,
+.cast-funds,
+.cast-signals {
+  font-size: 0.875rem;
+}
+.cast-tag {
+  padding: 4px 10px;
+  background: #e4f4f6;
+  color: #086374;
+  border-radius: 6px;
+  font-weight: 650;
+}
+.cast-time {
+  color: #9e4a0b;
+}
+[data-theme='dark'] .cast-time {
+  color: var(--status-warning);
+}
+.cast-card h2 {
+  font:
+    700 1.625rem/1.24 'Times New Roman',
+    Times,
+    serif;
+  font-size-adjust: none;
+  position: relative;
+  inset-block-start: -1px;
+  margin: 14px 0 5px;
+}
+.cast-card h2 a {
+  color: inherit;
+}
+.cast-by,
+.cast-limit,
+.cast-signals {
+  color: var(--cast-muted);
+}
+.cast-by a,
+.cast-note {
+  font-size: 0.9375rem;
+  font-weight: 650;
+  color: var(--cast-blue);
+  padding-block: 6px;
+  cursor: pointer;
+}
+.cast-by a {
+  gap: 6px;
+}
+.cast-avatar {
+  display: grid;
+  place-items: center;
+  inline-size: 25px;
+  block-size: 25px;
+  border-radius: 50%;
+  background: #2049b3;
+  color: white;
+  font-size: 0.75rem;
+}
+.cast-funds {
+  margin-block: 10px;
+  padding: 12px 16px;
+  border-radius: 9px;
+  background: var(--cast-soft);
+  font-variant-numeric: tabular-nums;
+}
+.cast-funds .cast-pair {
+  gap: 4px 12px;
+}
+.cast-amount,
+.cast-signals {
+  gap: 7px;
+}
+.cast-amount strong {
+  font-size: 1.3125rem;
+}
+.cast-related:not(:first-child) {
+  margin-block-start: 9px;
+  padding-block-start: 9px;
+  border-block-start: 1px solid var(--cast-line);
+}
+.cast-related > .cast-pair {
+  margin-block-start: 6.75px;
+}
+.cast-related details[open] {
+  inline-size: 100%;
+}
+.cast-related summary,
+.cast-related a,
+.cast-ask button {
+  color: var(--cast-blue);
+  font-weight: 600;
+  cursor: pointer;
+}
+.cast-related summary {
+  list-style: none;
+  padding-block: 5px;
+}
+.cast-related summary::-webkit-details-marker {
+  display: none;
+}
+.cast-related summary::before,
+.cast-ask button span {
+  content: '';
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-block: 0.25em solid transparent;
+  border-inline-start: 0.5em solid currentColor;
+  margin-inline-end: 0.35em;
+  vertical-align: 0.05em;
+}
+.cast-related details[open] summary::before,
+.cast-ask button[aria-expanded='true'] span {
+  transform: rotate(90deg);
+}
+.cast-total {
+  border-block-start: 1px solid var(--cast-line);
+  padding-block-start: 7px;
+  color: #213e75;
+}
+[data-theme='dark'] .cast-total {
+  color: var(--cast-ink);
+}
+.cast-ask {
+  margin-block: 14px;
+  border-block: 1px solid var(--cast-line);
+}
+.cast-ask button {
+  padding-block: 13.25px;
+  inline-size: 100%;
+  text-align: start;
+}
+.cast-card :is(button, a, summary):hover {
+  text-decoration: underline;
+}
+.cast-chart {
+  display: flex;
+  gap: 2px;
+  inline-size: 110px;
+  block-size: 7px;
+  border-radius: 5px;
+  overflow: clip;
+}
+.cast-chart [data-choice='yes'] {
+  background: #0c9184;
+}
+.cast-chart [data-choice='no'] {
+  background: #d76a59;
+}
+.cast-chart [data-choice='abstain'] {
+  background: #a6b0c5;
+}
+.cast-card footer {
+  position: sticky;
+  bottom: 0;
+  padding: 15px 24px;
+  border-block-start: 1px solid var(--cast-line);
+  background: var(--cast-footer);
+  border-radius: 0 0 13px 13px;
+  gap: 12px;
+}
+.cast-vote-field {
+  font-weight: 700;
+  gap: 18px;
+}
+.cast-card .cast-options {
+  display: flex;
+  min-inline-size: 0;
+  flex-flow: row nowrap;
+}
+.cast-options [data-slot='label'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 15px;
+  font-weight: 650;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  background: var(--surface-raised);
+  border: 1px solid #9faac0;
+  color: var(--cast-ink);
+}
+.cast-options label + label {
+  margin-inline-start: -1px;
+}
+.cast-options label:first-of-type {
+  border-start-start-radius: 9px;
+  border-end-start-radius: 9px;
+}
+.cast-options label:last-of-type {
+  border-start-end-radius: 9px;
+  border-end-end-radius: 9px;
+}
+.cast-card .cast-options label:has([data-checked]) {
+  background: var(--cast-blue);
+  color: var(--action-on-primary);
+  text-decoration: underline;
+}
+.cast-options label:has([data-disabled]) {
+  cursor: not-allowed;
+}
+.cast-options label:has(:focus-visible),
+.cast-card :is(button, a, summary):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+  z-index: 1;
+}
+@container cast (inline-size < 36rem) {
+  .cast-body {
+    padding: 16px;
+  }
+  .cast-card h2 {
+    font-size: 1.375rem;
+  }
+  .cast-card footer {
+    position: static;
+    padding: 12px 16px;
+  }
+  .cast-card .ballot-choice,
+  .cast-options {
+    inline-size: 100%;
+  }
+  .cast-vote-field {
+    gap: 10px;
+  }
+  .cast-options [data-slot='label'] {
+    padding: 9px 5px;
+    flex: 1;
+    min-inline-size: 0;
+    flex-wrap: wrap;
+  }
+  .cast-note {
+    margin-inline-start: auto;
+  }
+}

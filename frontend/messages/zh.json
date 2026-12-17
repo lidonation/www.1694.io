@@ -5481,6 +5481,20 @@
     }
   },
   "votingCenter": {
+    "castCard": {
+      "proposedBy": "提案人：",
+      "requested": "申请金额",
+      "limit": "净变动限额（NCL）：{amount}",
+      "related": "你选票上来自{name}的其他提案",
+      "combined": "申请总额（含本次申请）",
+      "share": "占 NCL 的 {share}",
+      "signals": "{count, plural, other {# 条委托人意向反馈}}",
+      "breakdown": "{yes, number} 赞成 · {no, number} 反对 · {abstain, number} 弃权",
+      "vote": "你的投票",
+      "add": "添加我的投票理由",
+      "left": "{days, plural, other {还剩 # 天}}",
+      "today": "今天截止"
+    },
     "committeeReview": {
       "title": "委员会成员的投票",
       "loading": "正在加载委员会投票",

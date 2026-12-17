@@ -5481,6 +5481,20 @@
     }
   },
   "votingCenter": {
+    "castCard": {
+      "proposedBy": "Proposed by",
+      "requested": "requested",
+      "limit": "Net change limit (NCL): {amount}",
+      "related": "Also on your ballot from {name}",
+      "combined": "Combined requests including this one",
+      "share": "{share} of NCL",
+      "signals": "{count, plural, one {# delegator signal} other {# delegator signals}}",
+      "breakdown": "{yes, number} yes · {no, number} no · {abstain, number} abstain",
+      "vote": "Your vote",
+      "add": "Add my rationale",
+      "left": "{days, plural, one {# day left} other {# days left}}",
+      "today": "Closes today"
+    },
     "committeeReview": {
       "title": "Committee members’ votes",
       "loading": "Loading committee votes",

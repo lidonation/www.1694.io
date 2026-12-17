@@ -7,22 +7,18 @@ import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import { actionTypeKeys } from '@/components/governance/actionPresentation';
 import { getGovernanceActions } from '@/services/requests/governanceActions';
-import { openWalletMenu } from '@/components/roles/roleMenu';
+import { useRouter } from '@/navigation';
 import { VotingCenterCrumbs, useClosesIn } from './DrepQueue';
 import { RoleBar } from './RoleBar';
 import { DelegatorTabs } from './DelegatorTabs';
 import { VotingCenter } from './VotingCenter';
 import { useAccountBoundSession } from './useVotingCenter';
-import { ActionWorkspace } from './ActionWorkspace';
-import { ProposalContext } from './ProposalContext';
 import './ballot.css';
 
 function LiveActions() {
   const t = useTranslations('votingCenter');
   const reference = useTranslations('governanceReference');
   const closes = useClosesIn();
-  const [selected, select] = useState<string>();
-  const [expanded, setExpanded] = useState(false);
   const [page, setPage] = useState(1);
   const query = useQuery({
     queryKey: ['public-live-actions', page],
@@ -52,53 +48,67 @@ function LiveActions() {
       </div>
     );
   const { data, totalPages, totalItems, stale } = query.data;
-  const active = data.find((row) => row.id === selected) ?? data[0];
-  const title = (row: typeof active) =>
-    row.title || `${reference('titleUnavailable')} · ${row.id.slice(-10)}`;
-  const meta = (row: typeof active) => (
-    <>
-      {reference(`type.${actionTypeKeys[row.type]}`)} ·{' '}
-      {row.expirationDate && (
-        <>{t('closesIn', { when: closes(row.expirationDate) })} · </>
-      )}
-      {row.expirationEpoch === null
-        ? t('read.unavailable')
-        : t('epoch', { epoch: row.expirationEpoch })}
-    </>
-  );
   return (
     <>
       <p className="type-label" role="status">
         {t('record.live')} ({totalItems}) · {t('orders.soonest')}
       </p>
       {stale && <p role="status">{t('read.stale')}</p>}
-      {active ? (
-        <ActionWorkspace
-          label={t('record.live')}
-          selected={active.id}
-          onSelect={select}
-          tiles={data.map((row) => ({
-            id: row.id,
-            title: title(row),
-            meta: meta(row),
-          }))}
+      {data.length ? (
+        <div
+          data-table-scroll
+          role="region"
+          tabIndex={0}
+          aria-label={t('record.live')}
+          className="pool-read-table min-w-0"
         >
-          <h2 className="type-title-md">
-            <Link
-              href={`/cardano-governance-actions/${encodeURIComponent(active.id)}`}
-            >
-              {title(active)}
-            </Link>
-          </h2>
-          <p className="type-caption text-text-secondary">{meta(active)}</p>
-          <ProposalContext
-            action={active.id}
-            epoch={query.data.epoch ?? undefined}
-            entries={[]}
-            expanded={expanded}
-            onExpand={setExpanded}
-          />
-        </ActionWorkspace>
+          <table className="type-body-small w-full text-start">
+            <caption className="sr-only">{t('record.live')}</caption>
+            <thead className="type-caption text-text-secondary">
+              <tr>
+                <th scope="col">{t('columns.action')}</th>
+                <th scope="col">{t('read.closes')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.map((row) => (
+                <tr key={row.id}>
+                  <th scope="row" className="wrap-anywhere">
+                    <Link
+                      href={`/cardano-governance-actions/${encodeURIComponent(row.id)}`}
+                    >
+                      {row.title ||
+                        `${reference('titleUnavailable')} · ${row.id.slice(-10)}`}
+                    </Link>
+                    <span className="type-caption text-text-secondary mt-1 block font-normal">
+                      {reference(`type.${actionTypeKeys[row.type]}`)}
+                    </span>
+                  </th>
+                  <td>
+                    {!row.expirationDate && (
+                      <span
+                        className="pool-read-field-label"
+                        aria-hidden="true"
+                      >
+                        {t('read.closes')}
+                      </span>
+                    )}
+                    {row.expirationDate && (
+                      <strong>
+                        {t('closesIn', { when: closes(row.expirationDate) })}
+                      </strong>
+                    )}
+                    <span className="type-caption text-text-secondary block">
+                      {row.expirationEpoch === null
+                        ? t('read.unavailable')
+                        : t('epoch', { epoch: row.expirationEpoch })}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : (
         <p>{page === 1 ? t('empty.title') : t('read.empty')}</p>
       )}
@@ -132,7 +142,7 @@ function LiveActions() {
   );
 }
 
-export function VotingCenterEntry() {
+export function VotingCenterEntry({ casting = false }: { casting?: boolean }) {
   const { session, stale } = useAccountBoundSession();
   const active = stale || session.isError ? null : session.data;
   const t = useTranslations('votingCenter');
@@ -141,6 +151,7 @@ export function VotingCenterEntry() {
   return (
     <EntryMode
       key={active ? `${active.role}:${active.credential}` : 'visitor'}
+      casting={casting}
       signedIn={active?.role === 'drep'}
       pending={session.isPending || stale}
       failed={session.isError}
@@ -163,6 +174,7 @@ export function VotingCenterEntry() {
 }
 
 function EntryMode({
+  casting,
   signedIn,
   pending,
   failed,
@@ -170,6 +182,7 @@ function EntryMode({
   roleBar,
   title,
 }: {
+  casting: boolean;
   signedIn: boolean;
   pending: boolean;
   failed: boolean;
@@ -177,21 +190,29 @@ function EntryMode({
   roleBar: React.ReactNode;
   title: string;
 }) {
-  const [casting, setCasting] = useState(false);
+  const router = useRouter();
+  const cast = () => router.push('/voting-center/vote');
+  const read = () => router.push('/voting-center');
   const [offline, setOffline] = useState<boolean>();
   const t = useTranslations('votingCenter');
   const wallet = useTranslations('walletSignIn');
   if (signedIn && !casting)
+    return <VotingCenter onCast={cast} readFallback={<LiveActions />} />;
+  if (casting && !signedIn)
     return (
-      <VotingCenter
-        onCast={() => setCasting(true)}
-        readFallback={<LiveActions />}
-      />
+      <>
+        <div className="base_container py-space-3">
+          <Button variant="text" onClick={read}>
+            {t('read.view')}
+          </Button>
+        </div>
+        <VotingCenter />
+      </>
     );
-  if (casting && signedIn)
+  if (casting)
     return (
       <VotingCenter
-        onRead={() => setCasting(false)}
+        onRead={read}
         offlineCasting={offline}
         castMode={(usingOffline) => (
           <Button variant="text" onClick={() => setOffline(!usingOffline)}>
@@ -212,7 +233,7 @@ function EntryMode({
             disabled={pending}
             onClick={() => {
               if (failed) retry();
-              else openWalletMenu('roles');
+              else cast();
             }}
           >
             {failed ? t('failed.retry') : t('read.edit')}

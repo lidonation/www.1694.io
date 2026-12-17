@@ -5481,6 +5481,20 @@
     }
   },
   "votingCenter": {
+    "castCard": {
+      "proposedBy": "Vorgeschlagen von",
+      "requested": "beantragt",
+      "limit": "Obergrenze für Nettoänderungen (NCL): {amount}",
+      "related": "Weitere Anträge von {name} auf deinem Stimmzettel",
+      "combined": "Gesamtsumme einschließlich dieses Antrags",
+      "share": "{share} des NCL",
+      "signals": "{count, plural, one {# Delegatorensignal} other {# Delegatorensignale}}",
+      "breakdown": "Ja: {yes, number} · Nein: {no, number} · Enthaltungen: {abstain, number}",
+      "vote": "Deine Stimme",
+      "add": "Meine Begründung hinzufügen",
+      "left": "{days, plural, one {Noch # Tag} other {Noch # Tage}}",
+      "today": "Endet heute"
+    },
     "committeeReview": {
       "title": "Stimmen der Ausschussmitglieder",
       "loading": "Stimmen des Ausschusses werden geladen",
