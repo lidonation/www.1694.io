@@ -63,13 +63,27 @@ class AutoCancelTests(unittest.TestCase):
         self.assertEqual(self.policy(CI_PIPELINE_SOURCE='merge_request_event',
                          CI_MERGE_REQUEST_SOURCE_BRANCH_NAME='main'), 'none')
 
-    def test_release_backmerge_suppression_is_scoped(self):
+    def test_release_backmerge_has_an_authoritative_mr_pipeline(self):
         mr = dict(CI_PIPELINE_SOURCE='merge_request_event',
                   CI_MERGE_REQUEST_SOURCE_BRANCH_NAME='main',
                   CI_MERGE_REQUEST_TARGET_BRANCH_NAME='dev')
-        self.assertEqual(self.policy(**mr), 'suppressed')
-        self.assertNotEqual(self.policy(**{**mr, 'CI_MERGE_REQUEST_TARGET_BRANCH_NAME': 'other'}), 'suppressed')
-        self.assertNotEqual(self.policy(**{**mr, 'CI_MERGE_REQUEST_SOURCE_BRANCH_NAME': 'feature'}), 'suppressed')
+        self.assertEqual(self.policy(**mr), 'none')
+        for name in TEST_JOBS:
+            with self.subTest(job=name):
+                job = self.config[name]
+                rule = next(rule for rule in job['rules'] if matches(rule, mr))
+                self.assertEqual(rule.get('when', job.get('when', 'on_success')), 'on_success')
+                self.assertFalse(rule.get('allow_failure', job.get('allow_failure', False)))
+        # Allowlist: any other job (a new build, deploy or mirror) must not start here.
+        started = set()
+        for name, job in self.config.items():
+            if isinstance(job, dict) and 'script' in job and not name.startswith('.'):
+                rule = next((rule for rule in job.get('rules', []) if matches(rule, mr)), None)
+                if rule is not None and rule.get('when') != 'never':
+                    started.add(name)
+        self.assertEqual(started, TEST_JOBS)
+
+    def test_release_backmerge_push_suppression_is_scoped(self):
         push = dict(CI_COMMIT_BRANCH='dev', CI_COMMIT_MESSAGE='chore(release): merge v2.0.0 back into dev')
         self.assertEqual(self.policy(**push), 'suppressed')
         self.assertNotEqual(self.policy(**{**push, 'CI_COMMIT_BRANCH': 'main'}), 'suppressed')

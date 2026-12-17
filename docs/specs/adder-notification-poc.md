@@ -117,7 +117,7 @@ The feed is the chart's `www-1694-adder` StatefulSet (`chart/templates/statefuls
 Adder v0.47.0, pinned by digest, syncing N2N from the network's own 2lovelaces relay.
 It filters `input.governance,input.rollback` and posts `format: adder` over verified
 TLS to `https://<gateway.api>/notification-events/adder` as user `adder`. Its cursor
-(`/state/cursor.sqlite`) and durable delivery queue (`/state/webhook.sqlite`) share
+(`/state/adder/cursor.sqlite`) and durable delivery queue (`/state/adder/webhook.sqlite`) share
 one `ReadWriteOncePod` Longhorn volume, so only one sender ever owns them. The chart
 refuses to render the feed without the receiver flag or a `<slot>.<blockhash>` start
 point. The start point is used only on the first run. After that the persisted

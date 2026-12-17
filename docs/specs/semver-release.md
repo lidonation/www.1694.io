@@ -24,13 +24,15 @@ pushing to protected branches.
   quote commit subjects, and a quoted `[skip ci]` would skip the release
   commit's pipeline. That pipeline must run so its images carry the new
   `APP_VERSION`.
-- R6: After a release the job opens (or reuses) a `main` → `dev` merge request
-  and merges it without waiting for a pipeline. Workflow rules suppress that MR
-  pipeline and the resulting release back-merge commit's push pipeline; ordinary
-  `dev` pushes and explicitly requested pipelines still run. When the merge is
-  blocked, the job warns and leaves the merge request open for a maintainer.
-  GitLab merge policies (including required successful pipelines) must allow the
-  merge; the hook does not bypass project protections.
+- R6: After a release the job opens (or reuses) a same-project `main` → `dev`
+  merge request. It waits briefly for the current detached MR pipeline and
+  requests SHA-pinned GitLab auto-merge only with the strict pipeline merge gate
+  enabled. The MR pipeline runs the required checks without deploying. A missing,
+  stale, failed or skipped pipeline does not qualify. If the gate is disabled or
+  auto-merge cannot be requested, the hook warns and leaves the MR open for a
+  maintainer to review. The resulting release back-merge push pipeline is still
+  suppressed; ordinary `dev` pushes and explicitly requested pipelines still run.
+  See the [merge gate rollout](frontend-ci-checks.md#maintainer-rollout).
 - R7: The job needs a masked, protected `GITLAB_TOKEN` CI variable: a project
   access token with Maintainer role and `api`, `write_repository` scopes. When
   it is missing the job fails with a message naming the variable.
@@ -49,7 +51,9 @@ Offline tests in `ci/tests/release.test.py`:
   version, keeps its entries under it, and opens an empty `UNRELEASED` section.
 - Preparing bumps the three package versions and leaves every other byte alone.
 - Verifying fails without an `UNRELEASED` heading and passes with one.
-- Back-merge creates and merges a `main` → `dev` merge request against
-  a local fake GitLab API; reuses the open one on `409`; fails without
-  `GITLAB_TOKEN`.
+- Back-merge creates a `main` → `dev` MR against a local fake GitLab API,
+  reuses a same-project MR on `409` (never a fork's), and requests auto-merge
+  only for the current MR pipeline under strict project settings. It fails
+  without `GITLAB_TOKEN`; unreadable settings, unreachable GitLab and rejected
+  auto-merge requests leave the MR open with a warning.
 - CI and semantic-release config satisfy R1, R2, R5 and R8.

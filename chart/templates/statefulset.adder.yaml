@@ -35,10 +35,25 @@ spec:
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
-        fsGroup: 1000
-        fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
+      # Adder refuses a state directory any other user can write, so the volume
+      # root stays root-owned 0755 and the feed owns a private 0700 subdirectory.
+      initContainers:
+        - name: state-dir
+          image: {{ .Values.adderStream.initImage | quote }}
+          command: ["sh", "-c", "chmod 0755 /state && install -d -o 1000 -g 1000 -m 0700 /state/adder"]
+          securityContext:
+            runAsNonRoot: false
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+              add: ["CHOWN", "FOWNER"]
+          volumeMounts:
+            - name: state
+              mountPath: /state
       containers:
         - name: adder
           image: {{ .Values.adderStream.image | quote }}
@@ -49,13 +64,13 @@ spec:
             - "--input-chainsync-address={{ $relay }}"
             # Ignored once the cursor file exists; the feed then resumes from it.
             - "--input-chainsync-intersect-point={{ $start }}"
-            - "--input-chainsync-state-path=/state/cursor.sqlite"
+            - "--input-chainsync-state-path=/state/adder/cursor.sqlite"
             - "--filter-type=input.governance,input.rollback"
             - "--output=webhook"
             - "--output-webhook-format=adder"
             - "--output-webhook-url=https://{{ .Values.gateway.api }}/notification-events/adder"
             - "--output-webhook-username=adder"
-            - "--output-webhook-state-path=/state/webhook.sqlite"
+            - "--output-webhook-state-path=/state/adder/webhook.sqlite"
             - "--api-address=127.0.0.1"
           env:
             - name: OUTPUT_WEBHOOK_PASSWORD
