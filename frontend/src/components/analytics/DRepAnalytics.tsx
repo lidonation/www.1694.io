@@ -20,7 +20,7 @@ import {
   useDRepAnalyticsContent,
   useDRepTranslations,
 } from './DRepAnalyticsContent';
-import { DRepPopulation } from './DRepPopulation';
+import { DRepPopulation, DRepPopulationControl } from './DRepPopulation';
 import { AnalyticsFrame } from './AnalyticsFrame';
 
 export function DRepAnalytics() {
@@ -36,7 +36,8 @@ export function DRepAnalytics() {
   return (
     <DRepAnalyticsView
       mode={mode}
-      snapshot={<DRepPopulation mode={mode} onChange={setMode} />}
+      snapshot={<DRepPopulation mode={mode} showModeControl={false} />}
+      scopeControl={<DRepPopulationControl mode={mode} onChange={setMode} />}
       response={history.data}
       period={period}
       loading={history.isLoading}
@@ -52,6 +53,7 @@ export function DRepAnalytics() {
 export function DRepAnalyticsView({
   mode = 'compare',
   snapshot,
+  scopeControl,
   response,
   period,
   loading,
@@ -61,6 +63,7 @@ export function DRepAnalyticsView({
 }: {
   mode?: DRepPopulationMode;
   snapshot?: React.ReactNode;
+  scopeControl?: React.ReactNode;
   response?: DRepAnalyticsResponse;
   period: AnalyticsPeriod | null;
   loading: boolean;
@@ -105,10 +108,21 @@ export function DRepAnalyticsView({
         data={data}
         refreshing={refreshing}
         onRetry={onRetry}
-        snapshot={snapshot}
+        snapshot={
+          <>
+            {snapshot}
+            {response && mode === 'compare' ? (
+              <p className="type-caption text-text-secondary mt-space-4">
+                {t('compareHistoryNote')}
+              </p>
+            ) : null}
+          </>
+        }
+        scopeControl={scopeControl}
         content={content}
       />
-      {response?.turnout.points.some(
+      {mode !== 'registered' &&
+      response?.turnout.points.some(
         (point) => point.denominator === 'current',
       ) ? (
         <p className="type-caption text-text-secondary pb-space-6">

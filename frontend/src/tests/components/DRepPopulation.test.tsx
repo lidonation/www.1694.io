@@ -95,6 +95,23 @@ test('shows dated indexed counts after a 503 and restores the full table when it
   expect(screen.queryByText('308')).not.toBeInTheDocument();
 });
 
+test('the page cohort also scopes the indexed fallback when the full snapshot is unavailable', async () => {
+  vi.mocked(axiosInstance.get)
+    .mockReset()
+    .mockRejectedValueOnce({ isAxiosError: true, response: { status: 503 } })
+    .mockResolvedValueOnce({ data: indexedCounts });
+  renderUi(
+    <QueryClientProvider client={new QueryClient()}>
+      <DRepPopulation mode="registered" showModeControl={false} />
+    </QueryClientProvider>,
+  );
+  const table = await screen.findByRole('table', {
+    name: 'Indexed DRep counts',
+  });
+  expect(within(table).getByText('1,049')).toBeInTheDocument();
+  expect(within(table).queryByText('308')).not.toBeInTheDocument();
+});
+
 test('a controlled snapshot reports its coverage to assistive tech and hands mode changes up', async () => {
   vi.mocked(axiosInstance.get).mockResolvedValueOnce({ data });
   const onChange = vi.fn();

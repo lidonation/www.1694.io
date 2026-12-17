@@ -45,8 +45,10 @@ export function AnalyticsFrame({
   onRetry,
   content,
   snapshot,
+  scopeControl,
 }: {
   snapshot?: React.ReactNode;
+  scopeControl?: React.ReactNode;
   tabs: readonly AnalyticsTab[];
   calendar: AnalyticsCalendar;
   data: AnalyticsData;
@@ -183,23 +185,28 @@ export function AnalyticsFrame({
       </div>
       <h2 className="sr-only">{t(`tabs.${tab}`)}</h2>
       <AnalyticsNavigation tab={tab} tabs={tabs} query={address.query} />
-      {snapshot}
       {data.status === 'error' ? (
-        <div className="mt-space-5 max-w-[45rem]">
-          <StatePanel
-            headingLevel={2}
-            title={t('loadError')}
-            actions={[
-              {
-                children: t('tryAgain'),
-                onClick: onRetry,
-                disabled: refreshing,
-              },
-            ]}
-          >
-            {t('loadErrorDescription')}
-          </StatePanel>
-        </div>
+        <>
+          {scopeControl && (
+            <div className="mt-space-5 flex justify-end">{scopeControl}</div>
+          )}
+          {snapshot}
+          <div className="mt-space-5 max-w-[45rem]">
+            <StatePanel
+              headingLevel={2}
+              title={t('loadError')}
+              actions={[
+                {
+                  children: t('tryAgain'),
+                  onClick: onRetry,
+                  disabled: refreshing,
+                },
+              ]}
+            >
+              {t('loadErrorDescription')}
+            </StatePanel>
+          </div>
+        </>
       ) : (
         <>
           {stale ? (
@@ -248,7 +255,12 @@ export function AnalyticsFrame({
             ) : null}
           </div>
           <div
-            className="gap-space-4 shell:flex-row shell:justify-between flex flex-col"
+            className={cx(
+              'gap-space-4 shell:justify-between flex',
+              scopeControl
+                ? 'flex-wrap items-center'
+                : 'shell:flex-row flex-col',
+            )}
             data-analytics-controls=""
           >
             <AnalyticsPeriodControl
@@ -257,35 +269,39 @@ export function AnalyticsFrame({
               calendar={calendar}
               onChange={(next) => select({ period: next })}
             />
-            <div className="gap-space-2 flex flex-wrap items-center">
-              <span className="type-label text-text-primary">
-                {t('showAs')}
-              </span>
-              <div
-                role="group"
-                aria-label={t('showAs')}
-                className="border-border-control bg-surface-raised rounded-pill flex max-w-full border p-0.5"
-              >
-                {(['chart', 'table'] as const).map((view) => (
-                  <button
-                    key={view}
-                    type="button"
-                    aria-pressed={view === address.view}
-                    onClick={() => select({ view })}
-                    className={cx(
-                      'type-label text-text-primary rounded-pill ui-hover:bg-state-hover aria-pressed:bg-action-primary aria-pressed:text-action-on-primary flex min-h-11 items-center justify-center gap-1.5 px-3 aria-pressed:font-semibold',
-                      focusRing,
-                    )}
-                  >
-                    {view === address.view ? (
-                      <Icon name="check" size={16} />
-                    ) : null}
-                    {t(view === 'chart' ? 'charts' : 'table')}
-                  </button>
-                ))}
+            <div className="gap-space-3 flex flex-wrap items-center">
+              {scopeControl}
+              <div className="gap-space-2 flex flex-wrap items-center">
+                <span className="type-label text-text-primary">
+                  {t('showAs')}
+                </span>
+                <div
+                  role="group"
+                  aria-label={t('showAs')}
+                  className="border-border-control bg-surface-raised rounded-pill flex max-w-full border p-0.5"
+                >
+                  {(['chart', 'table'] as const).map((view) => (
+                    <button
+                      key={view}
+                      type="button"
+                      aria-pressed={view === address.view}
+                      onClick={() => select({ view })}
+                      className={cx(
+                        'type-label text-text-primary rounded-pill ui-hover:bg-state-hover aria-pressed:bg-action-primary aria-pressed:text-action-on-primary flex min-h-11 items-center justify-center gap-1.5 px-3 aria-pressed:font-semibold',
+                        focusRing,
+                      )}
+                    >
+                      {view === address.view ? (
+                        <Icon name="check" size={16} />
+                      ) : null}
+                      {t(view === 'chart' ? 'charts' : 'table')}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
+          {snapshot}
           <AnalyticsSections
             data={data}
             content={content}
