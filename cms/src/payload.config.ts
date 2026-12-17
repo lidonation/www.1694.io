@@ -1,0 +1,22 @@
+import { postgresAdapter } from '@payloadcms/db-postgres';
+import { buildConfig } from 'payload';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { editorialDrafts, operationsSettings, publications, staff } from './collections';
+
+const directory = path.dirname(fileURLToPath(import.meta.url));
+
+export default buildConfig({
+  admin: { user: staff.slug, importMap: { baseDir: directory, importMapFile: path.join(directory, 'app/(payload)/admin/importMap.ts') } },
+  collections: [staff, editorialDrafts, publications, operationsSettings],
+  cookiePrefix: `1694-cms-${process.env.CMS_ENVIRONMENT ?? 'local'}`,
+  db: postgresAdapter({
+    pool: { connectionString: process.env.CMS_DATABASE_URL, connectionTimeoutMillis: 3000, statement_timeout: 5000 },
+    migrationDir: path.join(directory, 'migrations'),
+    push: false,
+  }),
+  graphQL: { disable: true },
+  secret: process.env.PAYLOAD_SECRET ?? '',
+  telemetry: false,
+  typescript: { outputFile: path.join(directory, 'payload-types.ts') },
+});

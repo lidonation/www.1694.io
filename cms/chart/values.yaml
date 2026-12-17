@@ -1,0 +1,17 @@
+# No public route. Install into a different namespace for each environment.
+# Enable only after provisioning the secrets and verifying the CNI.
+enabled: false
+environment: ''
+image: ''  # versioned tag plus digest, independent of the public app tag
+sessionSecret: ''  # Kubernetes Secret with PAYLOAD_SECRET
+
+database:
+  image: ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie@sha256:04aba475dfd2ee7ad4a8ad22e77a3b5597cba7f48437ba014e9730e87d00ae4b
+  instances: 2
+  storageClass: longhorn
+  size: 10Gi
+  backup:
+    destination: ''  # CMS-only s3:// prefix, with namespace appended by the chart
+    endpoint: ''     # HTTPS endpoint
+    credentialsSecret: '' # ACCESS_KEY_ID, SECRET_ACCESS_KEY, REGION
+    schedule: '0 20 2 * * *'  # CNPG: seconds first
