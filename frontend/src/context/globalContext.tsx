@@ -58,12 +58,10 @@ import {
 } from '@/components/organisms/UserLoginModal';
 import { RoleSignInHost } from '@/components/roles/RoleSignInModal';
 import { continueAfterSignIn } from '@/components/roles/roleMenu';
-import {
-  ActionModal,
-  ActionModalProps,
-} from '@/components/organisms/ActionModal';
+import type { ActionModalProps } from '@/components/organisms/ActionModal';
+import dynamic from 'next/dynamic';
 import GovToolUserNameModal from '@/components/organisms/GovtoolUserNameModal';
-import CardanoTxModal from '@/components/atoms/TxnModal';
+
 import { DelegationConfirmation } from '@/components/organisms/DelegationConfirmation';
 import { DelegationResult } from '@/components/organisms/DelegationResult';
 import { transactionReason } from '@/lib/transactionOutcome';
@@ -84,6 +82,13 @@ import { getSingleDRepViaVoterId } from '@/services/requests/getSingleDrepViaVot
 import SaveJwtModal from '@/components/molecules/SaveJwtTokenModal';
 import { OAuthProviderType } from '@/models/oauth';
 import { useOAuth } from '@/hooks/useOAuth';
+
+const ActionModal = dynamic(() =>
+  import('@/components/organisms/ActionModal').then(
+    (module) => module.ActionModal,
+  ),
+);
+const CardanoTxModal = dynamic(() => import('@/components/atoms/TxnModal'));
 
 function walletFromAccount(accountInfo): WalletState {
   return {

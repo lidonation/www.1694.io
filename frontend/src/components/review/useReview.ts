@@ -3,11 +3,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/context/authContext';
 import { sessionGeneration } from '@/auth/sessionState';
-import {
-  getReviewCounts,
-  reviewNotFound,
-  type ReviewCounts,
-} from '@/services/requests/reviewer';
+import type { ReviewCounts } from '@/services/requests/reviewer';
 
 /** Who is asking: every review query is keyed by it, so another account never sees a cached answer. */
 export function useReviewSession() {
@@ -34,6 +30,8 @@ export function useReviewCounts(enabled = true) {
   return useQuery<ReviewCounts | null>({
     queryKey: reviewKey(identity, 'counts'),
     queryFn: async ({ signal }) => {
+      const { getReviewCounts, reviewNotFound } =
+        await import('@/services/requests/reviewer');
       try {
         return await getReviewCounts(signal);
       } catch (error) {

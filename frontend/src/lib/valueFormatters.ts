@@ -5,6 +5,8 @@ import type {
   InstantValue,
 } from './valueFormatters.types';
 
+const adaFormatters = new Map<string, Intl.NumberFormat>();
+
 export function adaValue(
   value: AmountValue,
   locale: string,
@@ -21,8 +23,24 @@ export function adaValue(
     return '—';
   const compact =
     context === 'headline' || (context === 'list' && preference === 'short');
+  const maximumFractionDigits = context === 'signing' ? 6 : 2;
+  const key = JSON.stringify([locale, compact, maximumFractionDigits]);
+  let formatter = adaFormatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(
+      locale,
+      compact
+        ? { notation: 'compact', maximumFractionDigits: 2 }
+        : { minimumFractionDigits: 2, maximumFractionDigits },
+    );
+    if (adaFormatters.size >= 32) {
+      const oldest = adaFormatters.keys().next().value;
+      if (oldest !== undefined) adaFormatters.delete(oldest);
+    }
+    adaFormatters.set(key, formatter);
+  }
   // Intl preserves decimal strings, unlike an intermediate Number conversion.
-  return `₳\u00a0${new Intl.NumberFormat(locale, compact ? { notation: 'compact', maximumFractionDigits: 2 } : { minimumFractionDigits: 2, maximumFractionDigits: context === 'signing' ? 6 : 2 }).format(value as number | bigint)}`;
+  return `₳\u00a0${formatter.format(value as number | bigint)}`;
 }
 
 export function instant(value: InstantValue): Date | null {
