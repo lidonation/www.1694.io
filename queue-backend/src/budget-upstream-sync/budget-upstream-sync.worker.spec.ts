@@ -6,6 +6,7 @@ import { DelayedError } from 'bullmq';
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { BudgetUpstreamStorage1797001009000 } from '../../../backend/src/migrations/1797001009000-BudgetUpstreamStorage';
+import { BudgetUpstreamVoterSync1797001010000 } from '../../../backend/src/migrations/1797001010000-BudgetUpstreamVoterSync';
 import { BudgetUpstreamSyncStore } from './budget-upstream-sync.store';
 import { ProviderDeferred } from '../blockfrost/request-budget';
 import { EkklesiaClient } from '../budget-upstream/ekklesia.client';
@@ -202,9 +203,48 @@ describe('budget upstream sync', () => {
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
+  it('chains one voter job to the successful hourly proposal job with a retry-stable ID', async () => {
+    const run = vi.fn().mockResolvedValue({ completed: 1 });
+    const add = vi.fn();
+    const worker = new BudgetUpstreamSyncWorker(
+      { run } as never,
+      { add } as never,
+    );
+    const job = { id: 'repeat:proposal:1', progress: 0 } as never;
+    await worker.process(job);
+    await worker.process(job);
+    expect(add).toHaveBeenCalledTimes(2);
+    expect(add).toHaveBeenCalledWith(
+      'budget-upstream-voters',
+      {},
+      { jobId: expect.stringMatching(/^voters-[a-zA-Z0-9_-]+$/) },
+    );
+    expect(add.mock.calls[0]).toEqual(add.mock.calls[1]);
+  });
+
+  it('still queues the voter pass when one cycle succeeds and another fails', async () => {
+    const run = vi.fn(async (completed: Set<string>) => {
+      completed.add('cycle-1');
+      throw new Error('cycle-2 failed');
+    });
+    const add = vi.fn();
+    const worker = new BudgetUpstreamSyncWorker(
+      { run } as never,
+      { add } as never,
+    );
+    await expect(
+      worker.process({ id: 'one-hour', progress: 0 } as never),
+    ).rejects.toThrow('cycle-2 failed');
+    expect(add).toHaveBeenCalledOnce();
+  });
+
   it('delays deferrals without converting ordinary errors to delayed jobs', async () => {
     const run = vi.fn();
-    const worker = new BudgetUpstreamSyncWorker({ run } as never);
+    const add = vi.fn();
+    const worker = new BudgetUpstreamSyncWorker(
+      { run } as never,
+      { add } as never,
+    );
     const moveToDelayed = vi.fn();
     const job = { moveToDelayed, progress: 0 } as never;
     const retryAt = Date.now() + 30_000;
@@ -218,6 +258,7 @@ describe('budget upstream sync', () => {
     run.mockRejectedValueOnce(new Error('page failed'));
     await expect(worker.process(job, 'token')).rejects.toThrow('page failed');
     expect(moveToDelayed).toHaveBeenCalledTimes(1);
+    expect(add).not.toHaveBeenCalled();
   });
 });
 
@@ -246,9 +287,10 @@ describe.skipIf(!databaseUrl)('budget upstream PostgreSQL publication', () => {
     await db.query(`CREATE TABLE funding_cycles (
       group_slug text, slug text, record jsonb, PRIMARY KEY (group_slug, slug)
     )`);
-    await db.transaction((tx) =>
-      new BudgetUpstreamStorage1797001009000().up(tx.queryRunner),
-    );
+    await db.transaction(async (tx) => {
+      await new BudgetUpstreamStorage1797001009000().up(tx.queryRunner);
+      await new BudgetUpstreamVoterSync1797001010000().up(tx.queryRunner);
+    });
     await db.query(`INSERT INTO funding_cycles VALUES
       ('intersect', '2026', '{"state":"open"}'), ('intersect', 'frozen', '{"state":"closed"}')`);
     await db.query(`INSERT INTO budget_upstream_source (group_slug, cycle_slug, module_vote_slug, frozen_at) VALUES

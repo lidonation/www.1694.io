@@ -1,6 +1,6 @@
-import { Processor, WorkerHost } from '@nestjs/bullmq';
+import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
-import { DelayedError, Job } from 'bullmq';
+import { DelayedError, Job, Queue } from 'bullmq';
 import { ProviderDeferred } from '../blockfrost/request-budget';
 import { Queues } from '../queue.types';
 import { BudgetUpstreamSyncStore } from './budget-upstream-sync.store';
@@ -8,7 +8,10 @@ import { BudgetUpstreamSyncStore } from './budget-upstream-sync.store';
 @Injectable()
 @Processor(Queues.BUDGET_UPSTREAM_SYNC)
 export class BudgetUpstreamSyncWorker extends WorkerHost {
-  constructor(private readonly store: BudgetUpstreamSyncStore) {
+  constructor(
+    private readonly store: BudgetUpstreamSyncStore,
+    @InjectQueue(Queues.BUDGET_UPSTREAM_VOTERS) private readonly voters: Queue,
+  ) {
     super();
   }
 
@@ -24,17 +27,37 @@ export class BudgetUpstreamSyncWorker extends WorkerHost {
           )
         : [],
     );
+    let result: Awaited<ReturnType<BudgetUpstreamSyncStore['run']>>;
     try {
-      return await this.store.run(completed, (key) =>
+      result = await this.store.run(completed, (key) =>
         job.updateProgress({ completed: [...completed, key] }),
       );
     } catch (error) {
-      if (!(error instanceof ProviderDeferred) || !token) throw error;
-      await job.moveToDelayed(
-        Math.max(Date.now() + 1000, error.retryAt),
-        token,
-      );
-      throw new DelayedError();
+      if (error instanceof ProviderDeferred) {
+        if (!token) throw error;
+        await job.moveToDelayed(
+          Math.max(Date.now() + 1000, error.retryAt),
+          token,
+        );
+        throw new DelayedError();
+      }
+      // A broken cycle must not starve other cycles that synced successfully.
+      if (completed.size) await this.enqueueVoters(job);
+      throw error;
     }
+    if (result.completed) await this.enqueueVoters(job);
+    return result;
+  }
+
+  private async enqueueVoters(job: Job) {
+    // Repeatable parent IDs contain colons, which BullMQ reserves in custom IDs.
+    const parent = Buffer.from(job.id ?? String(job.timestamp)).toString(
+      'base64url',
+    );
+    await this.voters.add(
+      Queues.BUDGET_UPSTREAM_VOTERS,
+      {},
+      { jobId: `voters-${parent}` },
+    );
   }
 }

@@ -45,6 +45,10 @@ Result `options` contains `results`, optional `resultsByGroup`, and the reported
 
 Run the paced voter pass separately after proposal sync once voting starts. The voter list supplies `lastVoteAt`; the detail response supplies a top-level `votes[]` of ballots, each with `votingPower` and `proposals[]`. Store vote labels and their matching ballot option IDs; voter detail returns labels, not IDs. Normalize DRep aliases with `budgetDrepKey`, keyed by ballot, DRep and proposal. Use the activity watermark for incremental reads, but do not assume it exposes removals: reconcile from successful complete voter responses and run a full voter pass after `votePeriodEnd` before freezing. Missing/failed pages neither imply vote deletion nor advance the pass marker. Never infer voter-level records from aggregate counts.
 
+The proposal job persists the verified ballot window in `budget_upstream_source.ballot_voting` and enqueues `budget-upstream-voters`. The voter job shares the proposal client's quota and reuses validated voter-list ETags. It reads selected voter details fresh, then atomically reconciles those voters and publishes `voter_sync` under the source lock. One complete detail can prove a removed choice; absence from the global list does not. A deferred job can resume its captured prefix without publishing it.
+
+For freeze, `voter_sync.final` carries `ballotId`, `startedAt` and the sorted `proposalIds`. The freeze writer must compare them against the ballot, closing time and full applicable proposal set in its locked transaction; the marker alone does not certify anything. Proposal sync clears the marker if the ballot window or stored proposal membership changes.
+
 | Ekklesia variant        | Yes | No   | Abstain                                                                           |
 | ----------------------- | --- | ---- | --------------------------------------------------------------------------------- |
 | Legacy 2025 (`default`) | `1` | `-1` | `"abstain"`                                                                       |
