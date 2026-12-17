@@ -14,15 +14,26 @@ import type { EpochPeriod } from './drep-analytics.types';
 const ROUTE = 'delegation-count';
 const WINDOW = 100;
 const TTL_SECONDS = 60;
-const SOURCE = 'Cardano gateway / delegation-count';
+/** Also the Delegation service's fallback label when the reader throws. */
+export const DELEGATOR_COUNT_SOURCE =
+  'Cardano gateway / delegation-count (DRep only)';
 type DelegatorCountPoint = { epoch: number; count: number };
+const count = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+/**
+ * `addresses` is the broader count (automatic options included) kept for
+ * other gateway consumers; only `dreps` is published. A row stored before the
+ * gateway projected `dreps` stays a gap.
+ */
 const rows = z
   .array(
-    z.object({
-      epoch: z.number().int().nonnegative(),
-      observed_at: z.iso.datetime(),
-      addresses: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
-    }),
+    z
+      .object({
+        epoch: z.number().int().nonnegative(),
+        observed_at: z.iso.datetime(),
+        addresses: count,
+        dreps: count.nullish().transform((dreps) => dreps ?? null),
+      })
+      .refine((row) => row.dreps === null || row.dreps <= row.addresses),
   )
   .min(1)
   .max(WINDOW);
@@ -54,7 +65,7 @@ export class GatewayDelegationCounts {
       this.config.get<string>('DELEGATION_COUNT_ENABLED') !== 'true'
     )
       return {
-        source: SOURCE,
+        source: DELEGATOR_COUNT_SOURCE,
         status: 'unavailable',
         points: [],
         onRecordFromEpoch: null,
@@ -88,7 +99,7 @@ export class GatewayDelegationCounts {
     if (settledGap) reason = 'gateway_delegation_count_gap';
     if (complete) reason = null;
     return {
-      source: SOURCE,
+      source: DELEGATOR_COUNT_SOURCE,
       status,
       // A bounded response cannot certify the first epoch in the whole projection.
       onRecordFromEpoch: null,
@@ -110,7 +121,7 @@ export class GatewayDelegationCounts {
   }
 
   private async loadWindow(from: number): Promise<Observation[]> {
-    const key = `analytics:delegation-count:v1:${this.config.get<string>('CARDANO_NETWORK')}:${from}`;
+    const key = `analytics:delegation-count:v2:${this.config.get<string>('CARDANO_NETWORK')}:${from}`;
     const cached: Observation[] | null = await this.cache
       .get<Observation[]>(key)
       .catch((): null => null);
@@ -125,7 +136,7 @@ export class GatewayDelegationCounts {
       const seen = new Set<number>();
       observations = rows
         .parse(answer.data)
-        .map((row) => {
+        .flatMap((row) => {
           if (
             row.epoch < from ||
             row.epoch > to ||
@@ -134,11 +145,10 @@ export class GatewayDelegationCounts {
           )
             throw new Error('inconsistent delegation count window');
           seen.add(row.epoch);
-          return {
-            epoch: row.epoch,
-            observedAt: row.observed_at,
-            count: row.addresses,
-          };
+          if (row.dreps === null) return [];
+          return [
+            { epoch: row.epoch, observedAt: row.observed_at, count: row.dreps },
+          ];
         })
         .sort((a, b) => a.epoch - b.epoch);
     } catch (error) {

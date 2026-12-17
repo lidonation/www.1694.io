@@ -2,7 +2,10 @@ import { Logger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { GatewayDelegationStake } from './gateway-delegation-stake';
-import type { GatewayDelegationCounts } from './gateway-delegation-counts';
+import {
+  DELEGATOR_COUNT_SOURCE,
+  type GatewayDelegationCounts,
+} from './gateway-delegation-counts';
 import {
   DELEGATION_UNAVAILABLE,
   DelegationAnalyticsService,
@@ -91,6 +94,7 @@ describe('delegation analytics without synced tables', () => {
     const { service } = setup(vi.fn().mockRejectedValue(new Error('detail')));
     const result = await service.getDelegation(99, 100);
     expect(result.delegators.status).toBe('unavailable');
+    expect(result.delegators.source).toBe(DELEGATOR_COUNT_SOURCE);
     expect(result.delegators.points).toEqual([]);
     expect(JSON.stringify(result)).not.toContain('detail');
     expect(warn).toHaveBeenCalled();

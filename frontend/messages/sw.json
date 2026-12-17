@@ -3935,7 +3935,7 @@
       "powerDefinition": "Nguvu ya kura iliyokabidhiwa DRep na machaguo mawili ya kiotomatiki, Kujizuia kila wakati na Kutokuwa na imani kila wakati.",
       "countDefinition": "DRep walio hai wanaweza kupiga kura katika epoch hii; waliosajiliwa wanajumuisha wasio hai.",
       "concentrationDefinition": "Sehemu inayoshikiliwa na DRep wakubwa 10, 25, 50 na 100, bila Kujizuia kila wakati na Kutokuwa na imani kila wakati.",
-      "addressDefinition": "Anwani tofauti za stake zenye ukabidhishaji wa DRep, ikijumuisha ukabidhishaji kwa machaguo ya kiotomatiki.",
+      "addressDefinition": "Anwani za stake tofauti zinazokabidhi kwa DRep mwanzoni mwa epoch. Ukabidhi kwa chaguo za kiotomatiki hauhesabiwi.",
       "turnoutDefinition": "Sehemu ya nguvu ya kura ya DRep walio hai iliyopiga kura kwenye kila hatua iliyofungwa. Mstari ni wastani wa hatua zilizofungwa katika epoch 6 zilizopita, kila hatua ikihesabiwa mara moja.",
       "powerSentence": "Katika epoch {epoch}, nguvu ya kura ilikuwa {value}.",
       "countSentence": "Katika epoch {epoch}, DRep {active} walikuwa hai na {registered} walikuwa wamesajiliwa.",
