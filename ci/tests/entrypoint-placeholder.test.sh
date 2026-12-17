@@ -123,6 +123,30 @@ for shell in $TEST_SHELLS; do
     check "$shell" 0 "no placeholder token survives"
   fi
 
+  # Only the canonical network IDs start the image (#697): the footer label
+  # matches the literal "1" while wallet checks use Number(), so "01" would
+  # label Preview on a mainnet wallet.
+  for id in 0 1 01 ' 1' mainnet; do
+    setup_tree
+    printf 'data-network-id="__NEXT_PUBLIC_NETWORK_ID__"\n' >> "$tmp/tree/page.html"
+    env -i "PATH=/usr/bin:/bin" "APP_ROOT=$tmp/tree" \
+      NEXT_PUBLIC_GOVTOOL_URL=https://gov.tools \
+      NEXT_PUBLIC_API_URL=https://api.example.test \
+      "NEXT_PUBLIC_NETWORK_ID=$id" \
+      "$shell" "$script" true > "$tmp/report" 2>&1
+    rc=$?
+    case "$id" in
+      0 | 1)
+        check "$shell" "$([ "$rc" -eq 0 ] && grep -Fq "data-network-id=\"$id\"" "$tmp/tree/page.html" && echo 0 || echo 1)" \
+          "network ID '$id' must start and substitute (exit $rc)"
+        ;;
+      *)
+        check "$shell" "$([ "$rc" -ne 0 ] && grep -q NEXT_PUBLIC_NETWORK_ID "$tmp/report" && echo 0 || echo 1)" \
+          "network ID '$id' must be refused by name (exit $rc)"
+        ;;
+    esac
+  done
+
   # Files without a token are left alone. Rewriting all of .next once per key
   # (sed -i swaps the inode) kept a CPU-limited pod past its liveness window.
   setup_tree

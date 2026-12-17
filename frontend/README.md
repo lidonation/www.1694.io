@@ -619,6 +619,32 @@ be free. It starts and stops only its own Next/Chrome/API processes. This is a
 local lab comparison, not a Core Web Vitals result. No new environment variable,
 migration or persistent frontend cache is required in deployment.
 
+### Shared-image footer network check (#697)
+
+The footer on static pages must show the deployment network before React loads.
+The shared image's startup script substitutes the raw `NEXT_PUBLIC_NETWORK_ID`
+in prerendered HTML and browser bundles. Use literal IDs `0` (Preview) and `1`
+(Mainnet), as in deployment.
+
+To verify the shared image locally, build from `frontend/` with
+`NEXT_PUBLIC_NETWORK_ID=__NEXT_PUBLIC_NETWORK_ID__` and
+`NEXT_PUBLIC_BASE_URL_API=__NEXT_PUBLIC_BASE_URL_API__`. For each network, copy
+`.next/standalone`, `.next/static`, and `public` into a fresh temporary standalone
+app (the static files go in `.next/static`). Start it with `sh scripts/entrypoint.sh
+node /path/to/copy/server.js`, using the copy's `.next` as `APP_ROOT`, loopback
+`HOSTNAME`, and the selected network ID. Set `NEXT_PUBLIC_BASE_URL_API` and
+`CYPRESS_BACKEND_URL` to the same unused loopback API origin (browser reads are
+stubbed). Set `CYPRESS_BASE_URL` to the running app and pass the same network ID
+to the Cypress process:
+
+```sh
+pnpm exec cypress run --browser chrome --spec cypress/e2e/SEO/footerNetwork.cy.ts
+```
+
+The spec also runs in ordinary browser CI on Preview. It checks the first label
+with application scripts blocked, then checks hydration and client navigation
+with anonymous and restored wallet sessions.
+
 ### Public SEO response gate (#436)
 
 ```sh
