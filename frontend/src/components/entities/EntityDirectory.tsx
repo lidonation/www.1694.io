@@ -103,9 +103,15 @@ export function EntityDirectory({
   const locale = useLocale();
   const { resolvedTheme } = useTheme();
   const logoTheme = resolvedTheme === 'dark' ? 'dark' : 'light';
-  const active = Boolean(state.q || state.kind || state.profile);
+  const active = Boolean(state.q || state.kind || state.profile || state.sort);
   const reset = () =>
-    onChange({ q: '', kind: undefined, profile: undefined, page: 1 });
+    onChange({
+      q: '',
+      kind: undefined,
+      profile: undefined,
+      sort: undefined,
+      page: 1,
+    });
   const unavailable = failed && !data;
   const read = data?.readAt
     ? format.dateTime(new Date(data.readAt), {
@@ -158,8 +164,20 @@ export function EntityDirectory({
       />
       <SelectButton
         label={t('sort')}
-        value="name"
-        options={[{ value: 'name', label: t('nameSort') }]}
+        value={state.sort ?? 'name'}
+        options={[
+          { value: 'name', label: t('nameSort') },
+          { value: 'proposals', label: t('proposalsSort') },
+          { value: 'awarded', label: t('awardedSort') },
+        ]}
+        onValueChange={(sort) =>
+          onChange({
+            sort:
+              sort === 'name'
+                ? undefined
+                : (sort as EntityDirectoryState['sort']),
+          })
+        }
       />
     </div>
   );

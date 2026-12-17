@@ -1,4 +1,3 @@
-import { logoPlate } from '@/lib/fundingGroups';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import kijani from '../../../cypress/fixtures/entity-profile.json';
 import { urls } from '@/constants/urls';
@@ -138,6 +137,7 @@ describe('entity profile contract', () => {
       light: '/images/funding-groups/intersect.svg',
       dark: '/images/funding-groups/intersect-dark.svg',
       permission: 'Shown with permission',
+      lightTreatment: 'Official white file on fixed dark neutral plate',
     };
     const withLogo = entityProfileFromBody({
       ...kijani,
@@ -149,7 +149,7 @@ describe('entity profile contract', () => {
     expect(withLogo.status === 'found' && entityLogo(withLogo.value)).toEqual({
       light: logo.light,
       dark: logo.dark,
-      plate: logoPlate(logo.lightTreatment),
+      plate: 'dark',
     });
     expect(
       entityProfileFromBody({

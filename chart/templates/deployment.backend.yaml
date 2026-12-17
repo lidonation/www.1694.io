@@ -1,4 +1,5 @@
 {{- $feedback := include (print $.Template.BasePath "/secret.community-feedback.yaml") . | trim -}}
+{{- $network := .Values.cardanoApi.network -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -75,6 +76,20 @@ spec:
               value: {{ .Values.backend.govtoolBudgetArchiveEnabled | quote }}
             - name: VOTING_CENTER_SURVEY_PUBLISH_ENABLED
               value: {{ .Values.backend.votingCenterSurveyPublishEnabled | quote }}
+            - name: ADDER_NOTIFICATIONS_ENABLED
+              value: {{ .Values.backend.adderNotificationsEnabled | quote }}
+            {{- if .Values.backend.adderNotificationsEnabled }}
+            - name: ADDER_NETWORK_MAGIC
+              value: {{ required "Adder notifications require cardanoApi.network preview or mainnet" (get (dict "preview" "2" "mainnet" "764824073") $network) | quote }}
+            {{- $secret := printf "%s-notifications-%s" .Chart.Name $network }}
+            {{- range $key := list "ADDER_NOTIFICATION_WEBHOOK_SECRET" "NOTIFICATION_TELEGRAM_BOT_TOKEN" "NOTIFICATION_TELEGRAM_BOT_USERNAME" "NOTIFICATION_TELEGRAM_WEBHOOK_SECRET" }}
+            - name: {{ $key }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $secret | quote }}
+                  key: {{ $key }}
+            {{- end }}
+            {{- end }}
             {{- with .Values.backend.votingCenterWalletSecret }}
             - name: VOTING_CENTER_PLATFORM_PAYMENT_KEY
               valueFrom:

@@ -104,12 +104,12 @@ export function createEntitiesBrowserFixture() {
     response.writeHead(200, { 'Content-Type': 'application/json' });
     response.end(
       JSON.stringify({
-        data: filtered.slice((page - 1) * 24, page * 24),
+        data: filtered.slice((page - 1) * 12, page * 12),
         totalEntities: count,
         totalItems: filtered.length,
-        totalPages: Math.ceil(filtered.length / 24),
+        totalPages: Math.ceil(filtered.length / 12),
         currentPage: page,
-        itemsPerPage: 24,
+        itemsPerPage: 12,
         readAt: '2026-12-02',
         updatedAt: '2026-12-02T00:00:00Z',
         epoch: null,

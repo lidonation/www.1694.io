@@ -21,6 +21,7 @@ import { useTranslations } from 'next-intl';
 import { Fragment, useEffect, useState } from 'react';
 import { useRouter } from '@/navigation';
 import { Icon } from '@/components/ui/Icon';
+import { IconButton } from '@/components/ui/IconButton';
 import { cx, focusRing } from '@/components/ui/classes';
 import {
   GLOBAL_SEARCH_MIN,
@@ -82,15 +83,18 @@ function useGlobalResults(query: string) {
 }
 
 /**
- * The site-wide search: the field opens a full-page overlay that searches
+ * The site-wide search: a trigger opens a full-page overlay that searches
  * every model with a record page at once, with recent visits before typing.
+ * `field` is the wide homepage trigger; `header` is the header icon button.
  */
 export function GlobalSearch({
   placeholder,
   className,
+  variant = 'field',
 }: {
   placeholder?: string;
   className?: string;
+  variant?: 'field' | 'header';
 }) {
   const t = useTranslations('globalSearch');
   const router = useRouter();
@@ -113,19 +117,30 @@ export function GlobalSearch({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        className={cx(
-          'border-border-strong bg-surface-raised text-text-secondary rounded-pill flex h-12 w-full min-w-0 cursor-text items-center gap-3 border ps-3 pe-4 text-start',
-          focusRing,
-          className,
-        )}
-        data-testid="global-search-trigger"
-      >
-        <Icon name="search" size={20} />
-        <span className="type-body truncate">
-          {query || placeholder || t('placeholder')}
-        </span>
-      </DialogTrigger>
+      {variant === 'header' ? (
+        <DialogTrigger
+          aria-label={t('title')}
+          className={className}
+          data-testid="header-search-button"
+          render={
+            <IconButton icon="search" label={t('title')} tooltipSide="bottom" />
+          }
+        />
+      ) : (
+        <DialogTrigger
+          className={cx(
+            'border-border-strong bg-surface-raised text-text-secondary rounded-pill flex h-12 w-full min-w-0 cursor-text items-center gap-3 border ps-3 pe-4 text-start',
+            focusRing,
+            className,
+          )}
+          data-testid="global-search-trigger"
+        >
+          <Icon name="search" size={20} />
+          <span className="type-body truncate">
+            {query || placeholder || t('placeholder')}
+          </span>
+        </DialogTrigger>
+      )}
       <DialogBackdrop className="bg-surface-page/80 fixed inset-0 z-50 backdrop-blur-sm" />
       <DialogContent
         className="bg-surface-page fixed inset-0 z-50 flex flex-col overflow-hidden outline-none"

@@ -208,36 +208,17 @@ try {
         await delay(250);
       }
       assert.ok(hydrated?.ready, address);
-      const themeLabel = JSON.parse(
-        readFileSync(`messages/${locale}.json`, 'utf8'),
-      ).shell.theme;
-      for (let i = 0; i < 80; i++) {
-        await call('Runtime.evaluate', {
-          expression: `document.querySelector(${JSON.stringify(`[aria-label^="${themeLabel}:"]`)})?.click()`,
-        });
-        const menu = await call('Runtime.evaluate', {
-          expression: `!!document.querySelector('[role="menu"] [role="menuitemradio"]')`,
-          returnByValue: true,
-        });
-        if (menu.result.value) break;
-        await delay(250);
-      }
-      assert.equal(
-        (
+      let headerReady = false;
+      for (let i = 0; i < 80 && !headerReady; i++) {
+        headerReady = (
           await call('Runtime.evaluate', {
-            expression: `!!document.querySelector('[role="menu"] [role="menuitemradio"]')`,
+            expression: `!!document.querySelector('header[data-header-hydrated="true"]')`,
             returnByValue: true,
           })
-        ).result.value,
-        true,
-        `${address}: React menu handler hydrated`,
-      );
-      await call('Input.dispatchKeyEvent', {
-        type: 'keyDown',
-        key: 'Escape',
-        code: 'Escape',
-        windowsVirtualKeyCode: 27,
-      });
+        ).result.value;
+        if (!headerReady) await delay(250);
+      }
+      assert.equal(headerReady, true, `${address}: React header hydrated`);
       hydrated = (
         await call('Runtime.evaluate', {
           expression: snapshot,

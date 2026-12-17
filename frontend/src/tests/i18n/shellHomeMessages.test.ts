@@ -45,7 +45,6 @@ const acceptedEnglish: Record<string, string[]> = {
     'learn.aboutDreps.actions.7.label',
     'shell.offChain',
     'shell.onChain',
-    'shell.system',
     'shell.wallet',
     'ui.labelledValue',
   ],

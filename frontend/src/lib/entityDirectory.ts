@@ -7,9 +7,12 @@ export const entityKinds = [
   'community_group',
   'person',
 ] as const;
-// Mirror the backend's entitiesQuerySchema: q max 512, ENTITIES_PAGE_SIZE 24.
+// Mirror the backend's entitiesQuerySchema: q max 512, ENTITIES_PAGE_SIZE 12.
 export const entitySearchMaxLength = 512;
-export const entityDirectoryPageSize = 24;
+export const entityDirectoryPageSize = 12;
+/** Name A to Z (default), most proposals first, or largest Awarded first. */
+export const entitySorts = ['name', 'proposals', 'awarded'] as const;
+export type EntitySort = (typeof entitySorts)[number];
 
 const isEntityPage = (page: number) =>
   Number.isSafeInteger(page) &&
@@ -20,6 +23,7 @@ export type EntityDirectoryState = {
   q: string;
   kind?: (typeof entityKinds)[number];
   profile?: 'claimed' | 'unclaimed';
+  sort?: Exclude<EntitySort, 'name'>;
   page: number;
 };
 
@@ -47,6 +51,10 @@ export function parseEntityDirectory(params: URLSearchParams) {
         if (value === 'claimed' || value === 'unclaimed') state.profile = value;
         else dropped.add(key);
         break;
+      case 'sort':
+        if (value === 'proposals' || value === 'awarded') state.sort = value;
+        else dropped.add(key);
+        break;
       case 'page': {
         const page = Number(value);
         if (/^[1-9][0-9]*$/.test(value) && isEntityPage(page))
@@ -70,6 +78,7 @@ export function entityDirectoryQuery(state: EntityDirectoryState) {
   if (q) params.set('q', q);
   if (state.kind) params.set('kind', state.kind);
   if (state.profile) params.set('profile', state.profile);
+  if (state.sort) params.set('sort', state.sort);
   if (state.page > 1 && isEntityPage(state.page))
     params.set('page', String(state.page));
   return params.toString();
@@ -80,7 +89,7 @@ export function entityDirectoryNavigation(
   changes: Partial<EntityDirectoryState>,
 ) {
   const { state } = parseEntityDirectory(new URLSearchParams(current));
-  const discoveryChanged = ['q', 'kind', 'profile'].some(
+  const discoveryChanged = ['q', 'kind', 'profile', 'sort'].some(
     (key) => key in changes,
   );
   const next = { ...state, ...changes, ...(discoveryChanged && { page: 1 }) };

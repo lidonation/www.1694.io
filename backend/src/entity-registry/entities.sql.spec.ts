@@ -134,7 +134,7 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       totalEntities: 5,
       totalItems: 5,
       currentPage: 1,
-      itemsPerPage: 24,
+      itemsPerPage: 12,
       totalPages: 1,
     });
     expect(page.data.map((r) => r.name)).toEqual([
@@ -204,26 +204,26 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       await add(`ent_fixture_${String(i).padStart(3, '0')}`, 'Equal name');
     const first = await list(),
       second = await list({ page: 2 }),
-      last = await list({ page: 22 });
+      last = await list({ page: 43 });
     expect(first).toMatchObject({
       totalEntities: 512,
       totalItems: 512,
-      totalPages: 22,
-      itemsPerPage: 24,
+      totalPages: 43,
+      itemsPerPage: 12,
     });
-    expect(first.data).toHaveLength(24);
-    expect(second.data).toHaveLength(24);
+    expect(first.data).toHaveLength(12);
+    expect(second.data).toHaveLength(12);
     expect(last.data).toHaveLength(8);
     expect(
       new Set([...first.data, ...second.data].map((r) => r.slug)).size,
-    ).toBe(48);
+    ).toBe(24);
     expect((await list()).data.map((r) => r.slug)).toEqual(
       first.data.map((r) => r.slug),
     );
-    expect(await list({ page: 23 })).toMatchObject({
+    expect(await list({ page: 44 })).toMatchObject({
       totalEntities: 512,
       totalItems: 512,
-      totalPages: 22,
+      totalPages: 43,
       data: [],
     });
     expect(await list({ q: 'absent', page: 2 })).toMatchObject({
@@ -272,7 +272,7 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       offChainProposalsCount: 3,
     });
   });
-  it('returns permissioned logo paths only, suppressing missing permission and unpermitted identities', async () => {
+  it('returns every published logo that carries its permission, as the profile does, and suppresses one without', async () => {
     const first = await list();
     expect(first.data.every((r) => r.logoAllowed && r.logo?.light)).toBe(true);
     await add('ent_test', 'Ada Person');
@@ -280,11 +280,15 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       FROM entity_details WHERE entity_id='ent_intersect' AND field='logo';
       UPDATE entity_details SET value=value || '{"permission":""}'::jsonb WHERE entity_id='ent_intersect' AND field='logo'`);
     const page = await list();
-    for (const slug of ['ent-test', 'intersect'])
-      expect(page.data.find((r) => r.slug === slug)).toMatchObject({
-        logoAllowed: false,
-        logo: null,
-      });
+    expect(page.data.find((r) => r.slug === 'intersect')).toMatchObject({
+      logoAllowed: false,
+      logo: null,
+    });
+    // The catalogue import guards which identities may carry a logo; the read trusts its permission.
+    expect(page.data.find((r) => r.slug === 'ent-test')).toMatchObject({
+      logoAllowed: true,
+      logo: { light: '/images/funding-groups/intersect-0.png', plate: 'light' },
+    });
     expect(page.data.find((r) => r.slug === 'amaru')?.logoAllowed).toBe(true);
   });
   it('links every group page instead of duplicating its Awarded total', async () => {
@@ -352,6 +356,56 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
     );
     expect((await list({ q: 'Ada' })).data[0].awarded).toEqual(awarded);
     expect(readFunds).toHaveBeenCalledExactlyOnceWith(['ent_test']);
+  });
+  const tieActions = async (id: string, count: number) => {
+    for (let i = 0; i < count; i++)
+      await runner.query(
+        `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
+        VALUES($1,'mainnet',$2,'public_record','2026-12-02','fixture')`,
+        [id, `${id.slice(-1).repeat(64)}#${i}`],
+      );
+  };
+  it('sorts by most proposals first, name breaking ties', async () => {
+    await add('ent_sort_a', 'Sort Alpha');
+    await add('ent_sort_b', 'Sort Bravo');
+    await add('ent_sort_c', 'Sort Charlie');
+    await tieActions('ent_sort_b', 2);
+    await tieActions('ent_sort_c', 2);
+    const page = await list({ q: 'Sort', sort: 'proposals' });
+    expect(page.data.map((r) => r.slug)).toEqual([
+      'ent-sort-b',
+      'ent-sort-c',
+      'ent-sort-a',
+    ]);
+  });
+  it('sorts by largest Awarded first, unshown amounts last', async () => {
+    await add('ent_sort_a', 'Sort Alpha');
+    await add('ent_sort_b', 'Sort Bravo');
+    await add('ent_sort_c', 'Sort Charlie');
+    const amount = (lovelace: string): EntityFunds => ({
+      kind: 'figures',
+      awarded: {
+        kind: 'amount',
+        amount: lovelace,
+        source: { kind: 'on chain', readAt: '2026-12-01' },
+      },
+      distributed: { kind: 'not published' },
+      returned: { kind: 'not published' },
+    });
+    readFunds.mockResolvedValueOnce(
+      new Map<string, EntityFunds>([
+        ['ent_sort_a', amount('5000000')],
+        ['ent_sort_b', { kind: 'on group page', groups: ['b'] }],
+        ['ent_sort_c', amount('90000000')],
+      ]),
+    );
+    const page = await list({ q: 'Sort', sort: 'awarded' });
+    expect(page.data.map((r) => r.slug)).toEqual([
+      'ent-sort-c',
+      'ent-sort-a',
+      'ent-sort-b',
+    ]);
+    expect(page.totalItems).toBe(3);
   });
   it('does not silently replace a failed funds read with an unpublished figure', async () => {
     readFunds.mockResolvedValueOnce(new Map());

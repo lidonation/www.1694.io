@@ -23,6 +23,29 @@ type StoredRow = Omit<EntityListRow, 'logo' | 'logoAllowed' | 'awarded'> & {
   rawLogo: unknown;
 };
 
+/** Lovelace awarded, or -1 when no amount is shown (on a group page, unpublished, shared). */
+function awardedLovelace(funds: EntityFunds | undefined): bigint {
+  if (!funds || funds.kind !== 'figures') return -1n;
+  const awarded = funds.awarded;
+  return awarded.kind === 'amount' || awarded.kind === 'zero'
+    ? BigInt(awarded.amount)
+    : -1n;
+}
+
+/** Largest Awarded first; equal amounts keep the name order the query returned. */
+export function byAwarded<T extends { id: string }>(
+  rows: T[],
+  figures: Map<string, EntityFunds>,
+): T[] {
+  return rows
+    .map((row) => ({ row, amount: awardedLovelace(figures.get(row.id)) }))
+    .sort((a, b) => {
+      if (a.amount === b.amount) return 0;
+      return a.amount > b.amount ? -1 : 1;
+    })
+    .map(({ row }) => row);
+}
+
 @Injectable()
 export class EntitiesService {
   constructor(
@@ -45,16 +68,25 @@ export class EntitiesService {
         query.q ? `%${escapeLikePattern(query.q)}%` : '',
         query.kind ?? null,
         query.profile ?? null,
-        (query.page - 1) * ENTITIES_PAGE_SIZE,
-        ENTITIES_PAGE_SIZE,
+        // Awarded is read from the chain, so that order needs every match before paging.
+        query.sort === 'awarded' ? 0 : (query.page - 1) * ENTITIES_PAGE_SIZE,
+        query.sort === 'awarded' ? null : ENTITIES_PAGE_SIZE,
+        query.sort,
       ]),
     ]);
     const figures = page.data.length
       ? await this.funds.read(page.data.map((row) => row.id))
       : new Map<string, EntityFunds>();
+    const rows =
+      query.sort === 'awarded'
+        ? byAwarded(page.data, figures).slice(
+            (query.page - 1) * ENTITIES_PAGE_SIZE,
+            query.page * ENTITIES_PAGE_SIZE,
+          )
+        : page.data;
     const totalItems = Number(page.total_items);
     return {
-      data: page.data.map(({ id, rawLogo, ...row }) => {
+      data: rows.map(({ id, rawLogo, ...row }) => {
         const funds = figures.get(id);
         if (!funds)
           throw new ServiceUnavailableException(
