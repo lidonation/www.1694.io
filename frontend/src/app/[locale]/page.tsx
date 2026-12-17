@@ -1,3 +1,6 @@
+import { getRouteMessages } from '@/components/providers/RouteMessages';
+import { ScopedMessagesProvider } from '@/components/providers/ScopedMessagesProvider';
+import { pulseNamespaces } from '@/i18n/clientMessages';
 import {
   dehydrate,
   HydrationBoundary,
@@ -42,17 +45,24 @@ export default async function Page({
   ]);
   if (metrics) client.setQueryData(metricsQueryKeyFor('home'), metrics);
   if (page) client.setQueryData(homeActivityQueryKey, page);
+  const messages = await getRouteMessages(locale, [
+    ...pulseNamespaces,
+    'surveyList',
+    'surveySpotlight',
+  ]);
   return (
-    <div className="py-space-8" data-content-reveal>
-      {locale === locales.defaultLocale && (
-        <WebpageJsonLd data={websiteData()} />
-      )}
-      <LegacyCipRedirect />
-      <HydrationBoundary state={dehydrate(client)}>
-        <HomeOpening initialUnavailable={!metrics} />
-        <SurveySpotlight />
-        <HomePanels initialUnavailable={!page} />
-      </HydrationBoundary>
-    </div>
+    <ScopedMessagesProvider messages={messages}>
+      <div className="py-space-8" data-content-reveal>
+        {locale === locales.defaultLocale && (
+          <WebpageJsonLd data={websiteData()} />
+        )}
+        <LegacyCipRedirect />
+        <HydrationBoundary state={dehydrate(client)}>
+          <HomeOpening initialUnavailable={!metrics} />
+          <SurveySpotlight />
+          <HomePanels initialUnavailable={!page} />
+        </HydrationBoundary>
+      </div>
+    </ScopedMessagesProvider>
   );
 }

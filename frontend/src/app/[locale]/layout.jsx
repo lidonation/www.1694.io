@@ -4,6 +4,7 @@ import { locales, isLocale } from '@/constants/locales';
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';
 import { AppContextProvider } from '@/context/context';
 import { IntlProvider } from '@/components/providers/IntlProvider';
+import { pickClientMessages, shellNamespaces } from '@/i18n/clientMessages';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { getFontVariables } from '@/assets/fonts';
 import { notFound } from 'next/navigation';
@@ -37,7 +38,10 @@ async function RootLayout({ children, params }) {
 
   const fontVariables = await getFontVariables(locale);
 
-  const messages = await getMessages();
+  const messages = pickClientMessages(
+    await getMessages({ locale }),
+    shellNamespaces,
+  );
 
   return (
     // Set the document language

@@ -848,6 +848,21 @@ filtering, sorting and pagination to stable public data. No remote service or
 wallet is needed. Penpot visual parity and live source review are separate
 acceptance checks, not implied by passing these fixtures.
 
+### Client translation namespaces
+
+The locale root sends `shellNamespaces` for persistent chrome, wallet and
+system states. Add route-only messages to the nearest segment's
+`routeMessagesLayout([...])`, including client components rendered by loading
+and not-found states. For an index page that shares a segment with other
+pages, scope the page with `getRouteMessages` and `ScopedMessagesProvider`.
+Nested providers inherit the locale, shared messages and formatting; only
+list additional namespaces. Lists used by several segments live beside
+`shellNamespaces` in `src/i18n/clientMessages.ts`. A missing namespace renders
+"Message unavailable" rather than failing, so
+`src/tests/i18n/routeMessageCoverage.test.ts` checks that every client
+component's namespace is sent for each route that renders it. Server
+translations and Weblate still use the full locale catalog.
+
 ### Governance action localization and Weblate review (#425)
 
 All three governance-action routes use draft catalogs in en/de/ja/sw/zh/vi.
