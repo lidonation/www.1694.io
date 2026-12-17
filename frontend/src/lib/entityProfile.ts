@@ -233,13 +233,9 @@ export const entityLogoUrl = (path: string) =>
 export function entityLogo(profile: EntityProfile) {
   const logo = profile.identity.logo?.value;
   if (!logo) return null;
-  const resolve = (path: string) =>
-    path.startsWith('/entity-logos/')
-      ? `${urls.baseServerUrl.replace(/\/$/, '')}${path}`
-      : path;
   return {
-    light: resolve(logo.light),
-    dark: resolve(logo.dark),
+    light: entityLogoUrl(logo.light),
+    dark: entityLogoUrl(logo.dark),
     plate: logoPlate(logo.lightTreatment ?? ''),
   };
 }
