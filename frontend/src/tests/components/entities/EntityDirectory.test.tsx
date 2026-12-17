@@ -52,7 +52,7 @@ function view(props = {}) {
   );
 }
 
-test('default has one heading, announced count, provenance, 24 linked cards and pagination', async () => {
+test('default has one heading, announced count, 24 linked cards and pagination, without the provenance or disclaimer lines', async () => {
   const { container } = render(view());
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
     'Cardano Entities',
@@ -60,10 +60,12 @@ test('default has one heading, announced count, provenance, 24 linked cards and 
   expect(
     screen.getByRole('status', { name: 'Entity results' }),
   ).toHaveTextContent('512 entities');
-  expect(screen.getByText(/Built from the public record/)).toHaveTextContent(
-    'December 2, 2026',
-  );
-  expect(screen.getByText(/Being listed is not an endorsement/)).toBeVisible();
+  expect(
+    screen.queryByText(/Built from the public record/),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByText(/Being listed is not an endorsement/),
+  ).not.toBeInTheDocument();
   expect(screen.getAllByRole('link', { name: /View profile of/ })).toHaveLength(
     24,
   );
@@ -104,7 +106,7 @@ test('failure hides controls and retry acts', () => {
 test('stale data keeps cards and names the last read', () => {
   render(view({ data: { ...response(), stale: true } }));
   expect(screen.getByText('This list may be out of date')).toBeVisible();
-  expect(screen.getAllByText(/December 2, 2026/).length).toBeGreaterThan(1);
+  expect(screen.getByText(/December 2, 2026/)).toBeVisible();
   expect(screen.getAllByRole('article')).toHaveLength(24);
 });
 test('empty catalogue links to governance actions', () => {

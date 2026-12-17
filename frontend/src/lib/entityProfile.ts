@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { urls } from '@/constants/urls';
+import { logoPlate } from '@/lib/fundingGroups';
 import { actionStatuses, actionTypes } from '@/lib/governanceActionParams';
 import { entityKinds } from '@/lib/entityDirectory';
 import { isEntitySlug } from '@/lib/entityRoutes';
@@ -85,11 +86,13 @@ const figure = z.discriminatedUnion('kind', [
     kind: z.literal('amount'),
     amount: lovelace,
     source: figureSource,
+    excludesShared: z.number().int().positive().optional(),
   }),
   z.object({
     kind: z.literal('zero'),
     amount: z.literal('0'),
     source: z.object({ kind: z.literal('on chain'), readAt: day }),
+    excludesShared: z.number().int().positive().optional(),
   }),
   z.object({ kind: z.literal('not published') }),
   z.object({
@@ -101,6 +104,7 @@ const milestones = z.object({
   kind: z.literal('milestones'),
   completed: z.number().int().nonnegative(),
   total: z.number().int().positive(),
+  excludesShared: z.number().int().positive().optional(),
 });
 
 // A link in force from the wallet-link API (#516), shaped for the LinkedWallet row.
@@ -145,7 +149,12 @@ export const entityProfileSchema = z
       ),
       description: sourced(z.string()).nullable(),
       logo: sourced(
-        z.object({ light: logoPath, dark: logoPath, permission: z.string() }),
+        z.object({
+          light: logoPath,
+          dark: logoPath,
+          permission: z.string(),
+          lightTreatment: z.string().optional(),
+        }),
       ).nullable(),
       links: z.array(
         sourced(z.string().regex(/^https?:\/\/[^\s]+$/)).extend({
@@ -214,6 +223,12 @@ export function hasOwnFigures(
   return Boolean(profile.proposals && profile.funds);
 }
 
+/** Uploaded logos are served by the API; catalogue logos ship with the site. */
+export const entityLogoUrl = (path: string) =>
+  path.startsWith('/entity-logos/')
+    ? `${urls.baseServerUrl.replace(/\/$/, '')}${path}`
+    : path;
+
 /** A logo is published only with its permission (spec 17 section 6.1), in both themes. */
 export function entityLogo(profile: EntityProfile) {
   const logo = profile.identity.logo?.value;
@@ -222,7 +237,11 @@ export function entityLogo(profile: EntityProfile) {
     path.startsWith('/entity-logos/')
       ? `${urls.baseServerUrl.replace(/\/$/, '')}${path}`
       : path;
-  return { light: resolve(logo.light), dark: resolve(logo.dark) };
+  return {
+    light: resolve(logo.light),
+    dark: resolve(logo.dark),
+    plate: logoPlate(logo.lightTreatment ?? ''),
+  };
 }
 
 export const entityProfilePreview = 3;

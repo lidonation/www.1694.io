@@ -11,6 +11,7 @@ import {
   adaToLovelace,
   entityFunds,
   proposalPart,
+  sharedPart,
   type FundsPart,
   type PartFigure,
 } from './entity-funds';
@@ -145,6 +146,32 @@ describe('entityFunds: totals of a mix', () => {
     ).toEqual({ kind: 'not attributable', reason: 'return-shared-by-group' });
   });
 
+  it('an action shared with another recipient is left out of the sum and counted beside it', () => {
+    const funds = figures(
+      entityFunds([
+        part({ awarded: chain(10), distributed: chain(4), returned: chain(0) }),
+        sharedPart,
+      ]),
+    );
+    expect(funds.awarded).toMatchObject({
+      kind: 'amount',
+      amount: '10000000',
+      excludesShared: 1,
+    });
+    expect(funds.distributed).toMatchObject({
+      amount: '4000000',
+      excludesShared: 1,
+    });
+    expect(funds.returned).toMatchObject({ kind: 'zero', excludesShared: 1 });
+  });
+
+  it('only shared actions keep the total not attributable', () => {
+    expect(figures(entityFunds([sharedPart, sharedPart])).awarded).toEqual({
+      kind: 'not attributable',
+      reason: 'shared-between-entities',
+    });
+  });
+
   it('a zero the chain has not verified is not a true zero', () => {
     expect(
       figures(entityFunds([part({ returned: chain(0, '2026-12-01', false) })]))
@@ -204,6 +231,20 @@ describe('entityFunds: stablecoin contracts', () => {
         ]),
       ).distributed,
     ).toEqual({ kind: 'not attributable', reason: 'return-shared-by-group' });
+  });
+
+  it('milestones beside an action shared with another recipient count it beside them', () => {
+    expect(
+      figures(
+        entityFunds([part({ distributed: milestones(3, 8) }), sharedPart]),
+      ).distributed,
+    ).toEqual({
+      kind: 'milestones',
+      completed: 3,
+      total: 8,
+      contracts: [contract],
+      excludesShared: 1,
+    });
   });
 
   it('never adds stablecoin milestones to ADA', () => {

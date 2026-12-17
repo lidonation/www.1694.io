@@ -1,3 +1,4 @@
+import { logoPlate } from '@/lib/fundingGroups';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import kijani from '../../../cypress/fixtures/entity-profile.json';
 import { urls } from '@/constants/urls';
@@ -80,6 +81,7 @@ describe('entity profile contract', () => {
         expect(result.status === 'found' && entityLogo(result.value)).toEqual({
           light: `${base.replace(/\/$/, '')}${path}`,
           dark: `${base.replace(/\/$/, '')}${path}`,
+          plate: 'light',
         });
       } finally {
         urls.baseServerUrl = previous;
@@ -147,6 +149,7 @@ describe('entity profile contract', () => {
     expect(withLogo.status === 'found' && entityLogo(withLogo.value)).toEqual({
       light: logo.light,
       dark: logo.dark,
+      plate: logoPlate(logo.lightTreatment),
     });
     expect(
       entityProfileFromBody({

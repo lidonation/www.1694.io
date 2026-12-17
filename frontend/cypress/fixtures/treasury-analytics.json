@@ -324,5 +324,35 @@
       },
       "total": "4000000"
     }
+  },
+  "byRecipient": {
+    "status": "complete",
+    "source": {
+      "name": "Treasury-funded entities (recipient ties)",
+      "latestEpoch": 671,
+      "readAt": "2026-12-02T12:00:00Z",
+      "readAtKind": "successful_sync"
+    },
+    "onRecordFrom": 209,
+    "reasons": [],
+    "data": {
+      "recipients": [
+        {
+          "slug": "input-output",
+          "name": "Input Output",
+          "amount": "2000000",
+          "count": 1
+        }
+      ],
+      "sharedBetweenEntities": {
+        "amount": "1000000",
+        "count": 1
+      },
+      "noRecipientLinked": {
+        "amount": "1000000",
+        "count": 1
+      },
+      "total": "4000000"
+    }
   }
 }

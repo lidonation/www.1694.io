@@ -61,7 +61,11 @@ export function EntityCard({
       className="border-border-subtle bg-surface-raised rounded-medium gap-space-4 p-space-5 focus-within:outline-focus-ring relative flex h-full min-w-0 flex-col border wrap-anywhere focus-within:outline-2 focus-within:outline-offset-2"
     >
       <header className="gap-space-3 flex min-w-0 items-start">
-        <EntityTile name={entity.name} logoUrl={entity.logoUrl} />
+        <EntityTile
+          name={entity.name}
+          logoUrl={entity.logoUrl}
+          plate={entity.logoPlate}
+        />
         <div className="gap-space-1 flex min-w-0 flex-col">
           <Heading id={titleId} className="type-title-sm line-clamp-2">
             {entity.name}

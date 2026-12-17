@@ -12,6 +12,17 @@ import type { EntityFunds, EntityFundsFigure } from '@/lib/entityProfile';
 
 type Metric = 'awarded' | 'distributed' | 'returned';
 
+/** Actions received with another entity are left out of a total and named beside it. */
+function ExcludesShared({ count }: { count?: number }) {
+  const t = useTranslations('entityProfile.funds');
+  if (!count) return null;
+  return (
+    <p className="type-body-small text-text-secondary" data-excludes-shared>
+      {t('excludesShared', { count })}
+    </p>
+  );
+}
+
 function Figure({
   metric,
   figure,
@@ -47,15 +58,18 @@ function Figure({
     chainLabel = entity.name;
   }
   return (
-    <FigureBySource
-      metric={metric}
-      groupName={entity.name}
-      groupReports={false}
-      showSource
-      explainZero={figure.kind === 'zero'}
-      chain={chain}
-      chainLabel={chainLabel}
-    />
+    <>
+      <FigureBySource
+        metric={metric}
+        groupName={entity.name}
+        groupReports={false}
+        showSource
+        explainZero={figure.kind === 'zero'}
+        chain={chain}
+        chainLabel={chainLabel}
+      />
+      <ExcludesShared count={figure.excludesShared} />
+    </>
   );
 }
 
@@ -96,6 +110,7 @@ export function EntityFundsFigures({
                   })}
                 </p>
                 <p className="type-body-small">{t('stablecoin')}</p>
+                <ExcludesShared count={milestones.excludesShared} />
               </>
             ) : (
               <Figure

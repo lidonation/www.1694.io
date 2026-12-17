@@ -24,11 +24,13 @@ const awarded = z.discriminatedUnion('kind', [
     kind: z.literal('amount'),
     amount: z.string().regex(/^[0-9]+$/),
     source,
+    excludesShared: z.number().int().positive().optional(),
   }),
   z.object({
     kind: z.literal('zero'),
     amount: z.literal('0'),
     source: z.object({ kind: z.literal('on chain'), readAt: date }),
+    excludesShared: z.number().int().positive().optional(),
   }),
   z.object({ kind: z.literal('not published') }),
   z.object({ kind: z.literal('not attributable'), reason }),
@@ -36,7 +38,9 @@ const awarded = z.discriminatedUnion('kind', [
 ]);
 const image = z
   .string()
-  .regex(/^\/images\/funding-groups\/[a-z0-9-]+\.(?:png|svg|webp)$/);
+  .regex(
+    /^\/(?:images\/funding-groups\/[a-z0-9-]+\.(?:png|svg|webp)|entity-logos\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/,
+  );
 export const entitiesResponse = z.object({
   data: z
     .array(
@@ -47,7 +51,12 @@ export const entitiesResponse = z.object({
         status: z.enum(['unclaimed', 'claimed', 'claimed_wallet_linked']),
         logoAllowed: z.boolean(),
         logo: z
-          .object({ light: image, dark: image, icon: image.nullable() })
+          .object({
+            light: image,
+            dark: image,
+            icon: image.nullable(),
+            plate: z.enum(['dark', 'light']).default('light'),
+          })
           .nullable(),
         governanceActionsCount: count,
         offChainProposalsCount: count,

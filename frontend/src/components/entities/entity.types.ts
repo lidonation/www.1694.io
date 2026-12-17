@@ -14,6 +14,8 @@ export type EntityReference = {
   logoUrl?: string | null;
   /** The dark-theme variant of logoUrl, under the same permission. */
   darkLogoUrl?: string | null;
+  /** A white logo that needs a dark plate in the light theme. */
+  logoPlate?: 'dark' | 'light';
 };
 
 /** The card's one headline figure (spec 17 section 5). */

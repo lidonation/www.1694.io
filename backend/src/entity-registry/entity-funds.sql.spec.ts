@@ -6,8 +6,12 @@ import { randomUUID } from 'node:crypto';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
 import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityRegistry';
 import { EntitySuppliedFigures1796410000000 } from '../migrations/1796410000000-EntitySuppliedFigures';
+import { EntityMerges1796425500000 } from '../migrations/1796425500000-EntityMerges';
+import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityTieRoles';
+import { TREASURY_RECIPIENTS_SQL } from '../analytics/analytics.sql';
 import type { GatewayAction } from 'src/governance/gateway-actions';
 import { readEntityFunds } from './entity-funds.service';
+import { readActionEntity } from './entity-attribution.reader';
 
 const databaseUrl =
   process.env.ENTITIES_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
@@ -28,6 +32,7 @@ const enacted = `${'a'.repeat(64)}#0`;
 const info = `${'b'.repeat(64)}#0`;
 const sharedAction = `${'d'.repeat(64)}#0`;
 const unindexed = `${'c'.repeat(64)}#0`;
+const administered = `${'f'.repeat(64)}#0`;
 const chainAction = (
   hash: string,
   governance_type: string,
@@ -54,10 +59,12 @@ const chain = [
   chainAction('a', 'treasury_withdrawals', 510),
   chainAction('b', 'info_action', null),
   chainAction('d', 'treasury_withdrawals', 510),
+  chainAction('f', 'treasury_withdrawals', 510),
 ];
 const withdrawn: Record<string, string> = {
   [enacted]: '5000000000',
   [sharedAction]: '7000000',
+  [administered]: '9000000',
 };
 const gateway = {
   findWithPoint: vi.fn((ref: string) => {
@@ -150,11 +157,15 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
       VALUES($1,$2,$3,$4,'public_record','2026-11-19','fixture')`,
       [id, network, group, proposalId],
     );
-  const tieAction = (id: string, ref: string) =>
+  const tieAction = (
+    id: string,
+    ref: string,
+    role: 'recipient' | 'administrator' = 'recipient',
+  ) =>
     db.query(
-      `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
-      VALUES($1,'mainnet',$2,'public_record','2026-11-19','fixture')`,
-      [id, ref],
+      `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence,role)
+      VALUES($1,'mainnet',$2,'public_record','2026-11-19','fixture',$3)`,
+      [id, ref, role],
     );
   const supply = (id: string, figure: string, amount: string, on: string) =>
     db.query(
@@ -248,6 +259,8 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     await new FundingGroups1796175000000().up(r);
     await new EntityRegistry1796400000000().up(r);
     await migration.up(r);
+    await new EntityMerges1796425500000().up(r);
+    await new EntityTieRoles1797001008000().up(r);
     await r.commitTransaction();
     await r.release();
   });
@@ -376,6 +389,51 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     expect(funds.get('ent_solo')).toMatchObject({
       awarded: { kind: 'amount', amount: '50000000' },
     });
+  });
+
+  it('an administrator tie neither counts for its holder nor makes the action shared', async () => {
+    await entity('ent_vendor');
+    await entity('ent_runner');
+    await tieAction('ent_vendor', administered);
+    await tieAction('ent_runner', administered, 'administrator');
+    const funds = await read(['ent_vendor', 'ent_runner']);
+    const vendor = funds.get('ent_vendor');
+    expect(vendor).toMatchObject({
+      awarded: { kind: 'amount', amount: '9000000' },
+    });
+    expect(vendor).not.toHaveProperty('awarded.excludesShared');
+    expect(funds.get('ent_runner')).toMatchObject({
+      awarded: { kind: 'not published' },
+    });
+    // The action page names the one recipient, not the administrator beside it.
+    await db.query(
+      `INSERT INTO entity_details(entity_id,field,value,source,recorded_on,evidence)
+      VALUES('ent_vendor','name','"Vendor"','public_record','2026-11-19','fixture')`,
+    );
+    expect(await readActionEntity(db, 'mainnet', administered)).toMatchObject({
+      slug: 'vendor',
+      name: 'Vendor',
+    });
+  });
+
+  it('treasury recipients read only recipient ties', async () => {
+    await entity('ent_paid');
+    await entity('ent_admin_only');
+    const paid = `${'e'.repeat(64)}#0`;
+    await tieAction('ent_paid', paid);
+    await tieAction('ent_admin_only', paid, 'administrator');
+    const rows = await db.query<{ action: string; slug: string }[]>(
+      TREASURY_RECIPIENTS_SQL,
+      ['mainnet'],
+    );
+    expect(rows.filter((r) => r.action === paid)).toEqual([
+      { action: paid, slug: 'paid', name: 'paid' },
+    ]);
+    // The catalogue's Intersect ties are administrator ties except where Intersect is the vendor.
+    const intersect = rows.filter((r) => r.slug === 'intersect');
+    expect(intersect.map((r) => r.action.slice(-3)).sort()).toEqual(
+      ['#11', '#21', '#35', 'f#3', 'f#4'].sort(),
+    );
   });
 
   it('a non-treasury action never hides a total, and its record is never read', async () => {

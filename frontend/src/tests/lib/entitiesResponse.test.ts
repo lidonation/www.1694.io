@@ -88,5 +88,5 @@ test('matches the backend calendar dates and permissioned local logo paths', () 
         },
       ],
     }).data[0].logo,
-  ).toEqual(logo);
+  ).toEqual({ ...logo, plate: 'light' });
 });

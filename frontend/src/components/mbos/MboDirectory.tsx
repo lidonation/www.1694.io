@@ -97,9 +97,6 @@ export function MboDirectory({
             <p className="type-body-small text-text-secondary">
               {t('count', { count: groups.length })}
             </p>
-            <p className="type-body-small text-text-secondary">
-              {t('coverage')}
-            </p>
           </>
         ) : null,
         resultStatus: !loading ? (

@@ -553,3 +553,35 @@ describe('every part', () => {
     await expectNoAxeViolations(container);
   });
 });
+
+describe('EntityTile plate', () => {
+  test('a white logo sits on a dark plate in either theme', () => {
+    const { container } = render(
+      <EntityTile
+        name="AlphaGrowth"
+        logoUrl="/images/funding-groups/alphagrowth-0.svg"
+        darkLogoUrl="/images/funding-groups/alphagrowth-0.svg"
+        plate="dark"
+      />,
+    );
+    const plate = container.querySelector('[data-logo-plate=dark]');
+    expect(plate).toHaveAttribute('data-theme', 'dark');
+    expect(plate?.querySelector('img')).toHaveAttribute(
+      'src',
+      '/images/funding-groups/alphagrowth-0.svg',
+    );
+  });
+
+  test('a logo with its own light and dark files keeps both and no plate', () => {
+    const { container } = render(
+      <EntityTile
+        name="Amaru"
+        logoUrl="/images/funding-groups/amaru-0.svg"
+        darkLogoUrl="/images/funding-groups/amaru-1.svg"
+        plate="dark"
+      />,
+    );
+    expect(container.querySelector('[data-logo-plate]')).toBeNull();
+    expect(container.querySelectorAll('img')).toHaveLength(2);
+  });
+});
