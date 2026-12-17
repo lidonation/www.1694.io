@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto';
 import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { BudgetUpstreamStorage1797001009000 } from '../migrations/1797001009000-BudgetUpstreamStorage';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
 import { seedFundingCatalogue } from './funding-groups.seed';
 import { FundingGroupsService } from './funding-groups.service';
@@ -45,6 +46,7 @@ describe.skipIf(!process.env.FUNDING_TEST_DATABASE_URL)(
       try {
         await new FundingGroups1796175000000().up(runner);
         await new FundingDirectoryIdentity1796389800000().up(runner);
+        await new BudgetUpstreamStorage1797001009000().up(runner);
         await runner.commitTransaction();
       } catch (e) {
         await runner.rollbackTransaction();
@@ -394,14 +396,117 @@ describe.skipIf(!process.env.FUNDING_TEST_DATABASE_URL)(
         '2025-cardano-budget',
       );
     });
+    it('preserves a stored proposal list when reseeding a cycle without it', async () => {
+      const cycle = {
+        ...catalogue.cycles[0],
+        slug: 'preserve-list',
+        position: 99,
+      };
+      const key = [cycle.groupSlug, cycle.slug];
+      await seedFundingCatalogue(db, { ...catalogue, cycles: [cycle] });
+      const list = { rows: [{ id: 'existing' }] };
+      try {
+        await db.query(
+          `UPDATE funding_cycles SET record=jsonb_set(record,'{proposalList}',$3::jsonb) WHERE group_slug=$1 AND slug=$2`,
+          [...key, JSON.stringify(list)],
+        );
+        await seedFundingCatalogue(db, { ...catalogue, cycles: [cycle] });
+        expect(
+          await db.query(
+            `SELECT record->'proposalList' AS list FROM funding_cycles WHERE group_slug=$1 AND slug=$2`,
+            key,
+          ),
+        ).toEqual([{ list }]);
+      } finally {
+        await db.query(
+          'DELETE FROM funding_cycles WHERE group_slug=$1 AND slug=$2',
+          key,
+        );
+      }
+    });
+    it('mirrors declared links, keeps discovered identities, rejects rebinding and preserves a frozen cycle', async () => {
+      const cycle = {
+        ...catalogue.cycles[0],
+        slug: 'frozen-upstream',
+        position: 99,
+      };
+      const key = [cycle.groupSlug, cycle.slug];
+      const upstream = { moduleVoteSlug: 'budget-2026' };
+      const seed = (input: unknown) =>
+        seedFundingCatalogue(db, { ...catalogue, cycles: [input] });
+      await seed({ ...cycle, upstream });
+      expect(
+        await db.query(
+          'SELECT module_vote_slug, ballot_id FROM budget_upstream_source WHERE group_slug=$1 AND cycle_slug=$2',
+          key,
+        ),
+      ).toEqual([
+        { module_vote_slug: upstream.moduleVoteSlug, ballot_id: null },
+      ]);
+      await db.query(
+        `UPDATE budget_upstream_source SET ballot_id='discovered', module_vote_id='module-id', last_error='retry', etags='{"ballot":"etag"}' WHERE group_slug=$1 AND cycle_slug=$2`,
+        key,
+      );
+      const source = () =>
+        db.query(
+          'SELECT * FROM budget_upstream_source WHERE group_slug=$1 AND cycle_slug=$2',
+          key,
+        );
+      const discovered = await source();
+      await seed({ ...cycle, upstream });
+      await seed(cycle);
+      expect(await source()).toEqual(discovered);
+      await expect(
+        seed({
+          ...cycle,
+          label: 'must roll back',
+          upstream: { ...upstream, ballotId: 'other' },
+        }),
+      ).rejects.toThrow(/conflicting upstream source/);
+      expect(await source()).toEqual(discovered);
+      const cycleRecord = async () => {
+        const [row]: {
+          record: {
+            label: string;
+            state: string;
+            proposalList?: unknown;
+            upstream?: unknown;
+          };
+        }[] = await db.query(
+          'SELECT record FROM funding_cycles WHERE group_slug=$1 AND slug=$2',
+          key,
+        );
+        return row.record;
+      };
+      expect((await cycleRecord()).label).toBe(cycle.label);
+      expect((await cycleRecord()).upstream).toBeUndefined();
+      const list = { rows: [{ id: 'existing' }] };
+      await db.query(
+        `UPDATE funding_cycles SET record=jsonb_set(record,'{proposalList}',$3::jsonb) WHERE group_slug=$1 AND slug=$2`,
+        [...key, JSON.stringify(list)],
+      );
+      await db.query(
+        'UPDATE budget_upstream_source SET frozen_at=now() WHERE group_slug=$1 AND cycle_slug=$2',
+        key,
+      );
+      const frozen = await source();
+      await seed({ ...cycle, upstream, state: 'open' });
+      expect(await cycleRecord()).toMatchObject({
+        state: 'closed',
+        proposalList: list,
+      });
+      expect(await source()).toEqual(frozen);
+    });
     it('migration down removes only owned tables and up recreates the initial catalogue', async () => {
       const r = db.createQueryRunner();
       await r.connect();
       try {
+        await new BudgetUpstreamStorage1797001009000().down(r);
         await new FundingDirectoryIdentity1796389800000().down(r);
         await new FundingGroups1796175000000().down(r);
         await new FundingGroups1796175000000().up(r);
         await new FundingDirectoryIdentity1796389800000().up(r);
+        await new BudgetUpstreamStorage1797001009000().up(r);
       } finally {
         await r.release();
       }
