@@ -23,6 +23,8 @@ export class JobSchedulerService implements OnModuleInit {
     private readonly budgetSnapshotsQueue: ScheduledQueue,
     @InjectQueue(Queues.WALLET_LINK_PROOF)
     private readonly walletLinkProofQueue: ScheduledQueue,
+    @InjectQueue(Queues.BUDGET_UPSTREAM_SYNC)
+    private readonly budgetUpstreamSyncQueue: ScheduledQueue,
     @Inject(RETIRED_QUEUE_OPENER)
     private readonly openRetired: RetiredQueueOpener,
   ) {}
@@ -41,6 +43,7 @@ export class JobSchedulerService implements OnModuleInit {
     const queues: Record<string, ScheduledQueue> = {
       [Queues.BUDGET_SNAPSHOTS]: this.budgetSnapshotsQueue,
       [Queues.WALLET_LINK_PROOF]: this.walletLinkProofQueue,
+      [Queues.BUDGET_UPSTREAM_SYNC]: this.budgetUpstreamSyncQueue,
     };
     for (const job of schedules) {
       const queue = queues[job.queue];
