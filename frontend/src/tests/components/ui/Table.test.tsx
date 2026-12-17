@@ -2,6 +2,7 @@ import { act, fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { Table } from '@/components/ui/Table';
 import type { TableColumn } from '@/components/ui/Table';
+import { EnclosingLandmark } from '@/components/ui/enclosingLandmark';
 import { expectNoAxeViolations, renderUi } from './helpers';
 
 type DRep = { id: string; name?: string; power: string; delegators: string };
@@ -177,4 +178,30 @@ describe('Table', () => {
     const { container } = renderTable(extra);
     await expectNoAxeViolations(container);
   });
+});
+test('a scroller inside a landmark of the same name is not a second region', () => {
+  renderUi(
+    <section aria-label="DReps">
+      <EnclosingLandmark.Provider value="DReps">
+        <Table
+          caption="DReps"
+          columns={columns}
+          rows={rows}
+          getRowKey={(row) => row.id}
+        />
+        <Table
+          caption="Delegators"
+          columns={columns}
+          rows={rows}
+          getRowKey={(row) => row.id}
+        />
+      </EnclosingLandmark.Provider>
+    </section>,
+  );
+  expect(
+    screen.getAllByRole('region').map((n) => n.getAttribute('aria-label')),
+  ).toEqual(['DReps', 'Delegators']);
+  const own = screen.getByRole('table', { name: 'DReps' }).parentElement!;
+  expect(own).not.toHaveAttribute('role');
+  expect(own).toHaveAttribute('tabindex', '0');
 });

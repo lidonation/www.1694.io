@@ -91,9 +91,7 @@ export function DonationRows({ rows, onName, onClaim }: DonationRowsProps) {
   return (
     <div ref={table} className="mt-4 grid min-w-0 gap-3">
       <Table
-        // The enclosing chart section is already named t('donations'); a
-        // distinct caption keeps this table's scroll region a unique landmark.
-        caption={t('donationSeries')}
+        caption={t('donations')}
         density="compact"
         rows={all ? rows : rows.slice(0, PREVIEW_ROWS)}
         getRowKey={(row) => row.reference}

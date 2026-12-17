@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { cx, focusRing } from '@/components/ui/classes';
+import { EnclosingLandmark } from '@/components/ui/enclosingLandmark';
 import type {
   AnalyticsChart,
   AnalyticsContent,
@@ -95,11 +96,13 @@ export function AnalyticsSections(props: Props) {
                       focusRing,
                     )}
                   >
-                    <ChartRegion
-                      {...props}
-                      chart={chart}
-                      fullWidth={chart.fullWidth ?? index === 0}
-                    />
+                    <EnclosingLandmark.Provider value={chart.title}>
+                      <ChartRegion
+                        {...props}
+                        chart={chart}
+                        fullWidth={chart.fullWidth ?? index === 0}
+                      />
+                    </EnclosingLandmark.Provider>
                   </section>
                 ))}
               </div>

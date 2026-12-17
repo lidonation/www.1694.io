@@ -13,7 +13,7 @@ import en from '../../../messages/en.json';
 import { treasuryFixture } from '../fixtures/treasury';
 import { TreasuryAnalytics } from '@/components/analytics/TreasuryAnalytics';
 import { useTreasuryAnalytics } from '@/hooks/useTreasuryAnalytics';
-import { expectNoAxeViolations } from './ui/helpers';
+import { expectNoAxeViolations, expectUniqueRegionNames } from './ui/helpers';
 
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
@@ -213,4 +213,8 @@ test('malformed amounts render as unavailable instead of breaking the tab', () =
   data.netChangeLimit.data!.amount = '';
   const { container } = page(data);
   expect(container.querySelectorAll('[data-chart-card]')).toHaveLength(9);
+});
+test('table view keeps every chart and table region name unique', () => {
+  const { container } = page(treasuryFixture(), 'from=670&to=671&view=table');
+  expectUniqueRegionNames(container);
 });

@@ -1,6 +1,10 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
-import { renderUi, expectNoAxeViolations } from './ui/helpers';
+import {
+  renderUi,
+  expectNoAxeViolations,
+  expectUniqueRegionNames,
+} from './ui/helpers';
 import { DelegationAnalyticsView } from '@/components/analytics/DelegationAnalytics';
 import { delegationAnalyticsResponse } from '@/components/analytics/delegationAnalytics.types';
 import fixture from '../../../cypress/fixtures/delegation-analytics.json';
@@ -320,4 +324,12 @@ test('known zero movements remain available beside unknown categories', () => {
   expect(
     container.querySelectorAll('#delegation-changes [data-chart-svg]'),
   ).toHaveLength(2);
+});
+test('table view keeps every chart and table region name unique', () => {
+  window.history.replaceState(
+    null,
+    '',
+    '/en/analytics/delegation?from=599&to=671&view=table',
+  );
+  expectUniqueRegionNames(page().container);
 });

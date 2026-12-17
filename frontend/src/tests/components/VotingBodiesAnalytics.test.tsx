@@ -1,6 +1,10 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
-import { renderUi, expectNoAxeViolations } from './ui/helpers';
+import {
+  renderUi,
+  expectNoAxeViolations,
+  expectUniqueRegionNames,
+} from './ui/helpers';
 import { VotingBodiesAnalyticsView } from '@/components/analytics/VotingBodiesAnalytics';
 import { votingBodiesAnalyticsResponse } from '@/components/analytics/votingBodiesAnalytics.types';
 import fixture from '../../../cypress/fixtures/voting-bodies-analytics.json';
@@ -266,3 +270,11 @@ test.each([
     expect(screen.getByText(sentence)).toBeInTheDocument();
   },
 );
+test('table view keeps every chart and table region name unique', () => {
+  window.history.replaceState(
+    null,
+    '',
+    '/en/analytics/voting-bodies?from=599&to=671&view=table',
+  );
+  expectUniqueRegionNames(page().container);
+});

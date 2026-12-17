@@ -2,6 +2,7 @@
 import { Button } from '@/components/ui/Button';
 import { cx } from '@/components/ui/classes';
 import type { TableColumn } from '@/components/ui/Table';
+import { useScrollRegion } from '@/components/ui/enclosingLandmark';
 import { useLayoutEffect, useRef, useState } from 'react';
 
 /** The shared table column, limited to what a chart data table renders. */
@@ -30,6 +31,7 @@ export function ChartDataTable<T>({
   preview?: { rows: number; showAllLabel: string };
 }) {
   const wrapper = useRef<HTMLDivElement>(null);
+  const region = useScrollRegion(caption);
   const [blocks, setBlocks] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const collapsed =
@@ -97,7 +99,7 @@ export function ChartDataTable<T>({
           ))}
         </ul>
       ) : (
-        <div data-table-scroll role="region" aria-label={caption} tabIndex={0}>
+        <div data-table-scroll {...region} tabIndex={0}>
           <table className="w-full table-fixed border-collapse">
             <caption className="sr-only">{caption}</caption>
             <thead>

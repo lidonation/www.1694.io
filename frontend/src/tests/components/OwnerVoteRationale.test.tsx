@@ -680,6 +680,13 @@ test('pages ten more notes on demand and focuses the first new radio', async () 
   await waitFor(() => expect(useNote).not.toBeDisabled());
   fireEvent.click(useNote);
   expect(m.notes).toHaveBeenCalledTimes(1);
+  // The dialog moves focus to its title once it opens; paging before that
+  // settles lets the late title focus win over the new radio on slow runners.
+  await waitFor(() =>
+    expect(
+      screen.getByRole('heading', { name: 'Choose a note' }),
+    ).toHaveFocus(),
+  );
   fireEvent.click(screen.getByRole('button', { name: 'Show 10 more notes' }));
   const next = await screen.findByRole('radio', { name: /Budget note 2/ });
   await waitFor(() => expect(next).toHaveFocus());
