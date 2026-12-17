@@ -167,10 +167,41 @@ export const sharedPart: FundsPart = {
 
 const oldest = (dates: string[]) => [...dates].sort()[0];
 
+const isShared = (p: { availability: string; reason?: string }) =>
+  p.availability === 'not attributable' &&
+  p.reason === 'shared-between-entities';
+
+/**
+ * Shared actions cannot be split, so they are left out of the sum and counted beside it.
+ * Only when every part is shared does the total stay "not attributable".
+ */
+function withoutShared<P extends { availability: string; reason?: string }>(
+  parts: P[],
+): { own: P[]; shared: number } {
+  const own = parts.filter((p) => !isShared(p));
+  return { own, shared: parts.length - own.length };
+}
+
+function noteShared<T extends EntityFigure | EntityMilestones>(
+  figure: T,
+  shared: number,
+): T {
+  // A total that is itself missing has nothing beside it to note.
+  if (
+    !shared ||
+    figure.kind === 'not published' ||
+    figure.kind === 'not attributable'
+  )
+    return figure;
+  return { ...figure, excludesShared: shared };
+}
+
 function total(parts: PartFigure[]): EntityFigure {
   if (!parts.length) return { kind: 'not published' };
   if (parts.some((p) => p.availability === 'not published'))
     return { kind: 'not published' };
+  const { own, shared } = withoutShared(parts);
+  if (shared && own.length) return noteShared(total(own), shared);
   const split = parts.find((p) => p.availability === 'not attributable');
   if (split) return { kind: 'not attributable', reason: split.reason };
   const amounts = parts as Extract<PartFigure, { lovelace: bigint }>[];
@@ -208,6 +239,8 @@ function distributedTotal(
   if (!contracts.length) return total(parts as PartFigure[]);
   if (parts.some((p) => p.availability === 'not published'))
     return { kind: 'not published' };
+  const { own, shared } = withoutShared(parts);
+  if (shared && own.length) return noteShared(distributedTotal(own), shared);
   const split = parts.find((p) => p.availability === 'not attributable');
   if (split) return { kind: 'not attributable', reason: split.reason };
   if (contracts.length !== parts.length)

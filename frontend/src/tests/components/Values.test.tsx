@@ -38,6 +38,7 @@ test('defaults and live preferences preserve exact signing amount and datetime',
   vi.useFakeTimers();
   vi.setSystemTime(new Date('2026-07-11T14:02:00Z'));
   const { container } = render(<Values />);
+  expect(screen.getByText('₳ 2,960,000.12')).toBeVisible();
   expect(container.textContent).toContain('₳\u00a02,960,000.123456');
   expect(container.textContent).toContain('July 8, 2026');
   expect(container.textContent).toContain('14:02 UTC');

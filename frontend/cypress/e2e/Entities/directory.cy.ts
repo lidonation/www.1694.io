@@ -45,12 +45,14 @@ describe('Entities directory (#503)', () => {
     cy.intercept('**/epochs/latest/parameters', { epoch: 670 });
     cy.intercept('**/misc/epochs/first', { no: 0, start_time: 1506203091 });
   });
-  it('server renders a public directory with provenance, cards and canonical metadata', () => {
+  it('server renders a public directory with cards and canonical metadata', () => {
     cy.request(root).then(({ body, status }) => {
       expect(status).to.equal(200);
       const doc = new DOMParser().parseFromString(body, 'text/html');
       expect(doc.querySelectorAll('[data-entity-card]')).to.have.length(24);
-      expect(doc.body.textContent).to.contain('Built from the public record');
+      expect(doc.body.textContent).not.to.contain(
+        'Being listed is not an endorsement',
+      );
       expect(
         doc.querySelector('meta[name="robots"]')?.getAttribute('content'),
       ).to.equal('index, follow');

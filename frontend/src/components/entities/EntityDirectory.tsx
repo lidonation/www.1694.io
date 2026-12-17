@@ -25,6 +25,7 @@ import { entityDirectoryPath } from '@/lib/entityRoutes';
 import type { EntitiesPage, EntityListRow } from '@/lib/entitiesResponse';
 import { useTheme } from '@/hooks/useTheme';
 import { EntityCard } from './EntityCard';
+import { entityLogoUrl } from '@/lib/entityProfile';
 import type { EntityCardFigure } from './entity.types';
 
 const grid =
@@ -226,21 +227,13 @@ export function EntityDirectory({
         )}
         {!unavailable && !loading && data && (
           <>
-            <div className="gap-space-2 flex min-w-0 flex-col">
-              <p className="type-body-small text-text-secondary">
-                {t('provenance', { date: read })}
-              </p>
-              <p className="type-body-small text-text-secondary">
-                {t('disclaimer')}
-              </p>
-              {active && (
-                <div>
-                  <Button variant="text" onClick={reset}>
-                    {t('reset')}
-                  </Button>
-                </div>
-              )}
-            </div>
+            {active && (
+              <div>
+                <Button variant="text" onClick={reset}>
+                  {t('reset')}
+                </Button>
+              </div>
+            )}
             {(data.stale || failed) && (
               <Alert kind="warning" title={t('staleTitle')}>
                 {t('staleBody', { date: read })}
@@ -286,8 +279,11 @@ export function EntityDirectory({
                           : row.status,
                       logoUrl:
                         row.logoAllowed && row.logo
-                          ? row.logo[logoTheme]
+                          ? entityLogoUrl(row.logo[logoTheme])
                           : null,
+                      // Only the light theme draws a white logo on its dark plate.
+                      logoPlate:
+                        logoTheme === 'light' ? row.logo?.plate : 'light',
                     }}
                     governanceActions={row.governanceActionsCount}
                     proposals={row.offChainProposalsCount}

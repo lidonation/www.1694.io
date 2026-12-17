@@ -82,6 +82,7 @@ import { EntityProfileProvenance1796412000000 } from '../src/migrations/17964120
 import { EntityRecordTemplates1796424200000 } from '../src/migrations/1796424200000-EntityRecordTemplates';
 import { EntityReviewAudit1796421000000 } from '../src/migrations/1796421000000-EntityReviewAudit';
 import { EntityWalletLinks1796424000000 } from '../src/migrations/1796424000000-EntityWalletLinks';
+import { EntityTieRoles1797001008000 } from '../src/migrations/1797001008000-EntityTieRoles';
 import type {
   EntityProfile,
   EntityPage,
@@ -115,6 +116,7 @@ beforeAll(async () => {
     await new EntityMerges1796425500000().up(r);
     await new EntitySuppliedFigures1796410000000().up(r);
     await migration.up(r);
+    await new EntityTieRoles1797001008000().up(r);
     await r.commitTransaction();
   } catch (e) {
     await r.rollbackTransaction();

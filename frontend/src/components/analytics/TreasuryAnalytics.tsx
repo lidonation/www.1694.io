@@ -34,7 +34,7 @@ export function TreasuryAnalytics() {
       response.withdrawals,
       response.donations,
       response.netChangeLimit,
-      response.byGroup,
+      response.byRecipient,
     ];
     const available = parts.filter((p) => p.status !== 'unavailable');
     const epochs = available.flatMap((p) =>

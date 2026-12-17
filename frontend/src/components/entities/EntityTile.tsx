@@ -26,12 +26,15 @@ export function EntityTile({
   name,
   logoUrl,
   darkLogoUrl,
+  plate = 'light',
   size = 'large',
 }: {
   name: string;
   logoUrl?: string | null;
   /** The logo drawn for the dark theme, where the entity has one. */
   darkLogoUrl?: string | null;
+  /** A white logo needs a dark plate behind it, whatever the page theme. */
+  plate?: 'dark' | 'light';
   size?: keyof typeof sizes;
 }) {
   const [failedLogo, setFailedLogo] = useState<string | null>(null);
@@ -56,6 +59,17 @@ export function EntityTile({
       )}
     />
   );
+  if (
+    logoUrl &&
+    logos !== failedLogo &&
+    plate === 'dark' &&
+    (!darkLogoUrl || darkLogoUrl === logoUrl)
+  )
+    return (
+      <span data-theme="dark" data-logo-plate="dark" className="contents">
+        {logo(logoUrl)}
+      </span>
+    );
   if (logoUrl && logos !== failedLogo)
     return darkLogoUrl && darkLogoUrl !== logoUrl ? (
       <>

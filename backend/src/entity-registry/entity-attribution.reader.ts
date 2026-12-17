@@ -33,8 +33,9 @@ export async function readActionEntity(
   if (!knownNetwork(network)) return null;
   return summary(
     await db.query<{ entity: unknown }[]>(
+      // An administrator's tie is not the action's entity; only its recipient is.
       `SELECT ${projection} FROM entity_governance_actions t ${details}
-     WHERE t.network=$1 AND t.action_ref=$2 LIMIT 2`,
+     WHERE t.network=$1 AND t.action_ref=$2 AND t.role='recipient' LIMIT 2`,
       [network, actionRef],
     ),
   );

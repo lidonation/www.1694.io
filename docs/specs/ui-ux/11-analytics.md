@@ -17,7 +17,7 @@ A visitor arrives from **View analytics** on the home page, or from Analytics in
 
 In scope: the frame of the page (header, tab row, period, chart-or-table switch, key figures, the anatomy of a chart card and of its table, definitions, every state), and the five tabs in full: Treasury and DReps (#272), Governance actions, Voting bodies and Delegation (#489, section 7).
 
-Out of scope: application code; per-DRep rankings, which stay in the directory ([spec 05](05-drep-discovery.md)); budget proposals and off-chain funding, which have their own pages ([spec 09](09-budget-proposals.md), [spec 15](15-mbos-and-groups.md)) and are reached from "Withdrawals by group"; downloads and embeds (not asked for; section 15, item 6).
+Out of scope: application code; per-DRep rankings, which stay in the directory ([spec 05](05-drep-discovery.md)); budget proposals and off-chain funding, which have their own pages ([spec 09](09-budget-proposals.md), [spec 15](15-mbos-and-groups.md)) and are reached from the entity pages that "Withdrawals by recipient" links to; downloads and embeds (not asked for; section 15, item 6).
 
 ## 2. Routes and what the address carries
 
@@ -111,7 +111,7 @@ Moving the pointer over a chart, or focusing it and pressing the Left and Right 
 
 ### 4.4 The table of a chart
 
-The same figures, newest epoch first, full figures, right-aligned in `Source Code Pro`: Epoch, Ended (the date), then one column per series. Six rows show, then "Show all 73 epochs" opens the rest in place. A real `table` with a caption (the card's title) and column headers. Where a half-width card has four series the date column is left out; on a phone a table of more than three columns becomes one block per epoch with each figure on its own line (`Treasury: as tables — 375`). The turnout chart's table lists actions, not epochs: Governance action, Closed, DRep turnout. Cards that are already a list of figures (Requested, enacted and expired; Net Change Limit; Withdrawals by group) are the same in both views.
+The same figures, newest epoch first, full figures, right-aligned in `Source Code Pro`: Epoch, Ended (the date), then one column per series. Six rows show, then "Show all 73 epochs" opens the rest in place. A real `table` with a caption (the card's title) and column headers. Where a half-width card has four series the date column is left out; on a phone a table of more than three columns becomes one block per epoch with each figure on its own line (`Treasury: as tables — 375`). The turnout chart's table lists actions, not epochs: Governance action, Closed, DRep turnout. Cards that are already a list of figures (Requested, enacted and expired; Net Change Limit; Withdrawals by recipient) are the same in both views.
 
 ### 4.5 A wide time series on a phone
 
@@ -131,7 +131,7 @@ Key figures: **In the treasury** (the balance at the last epoch, and its change 
 | 6 | Donations to the treasury | Bars per epoch | Ada donated in each epoch, by the rule of section 5.1 | db-sync: `tx.treasury_donation` summed by the epoch of the transaction's block, plus deposits forfeited to the treasury. Koios `totals` does not carry it (section 8, finding 1) | No | Epoch 507 (Conway) for donations in a transaction; forfeited pool deposits from epoch 209 |
 | 7 | Reserves remaining | Line | The reserves at the end of each epoch | Koios `totals.reserves` | No | Epoch 209 |
 | 8 | Deposits held | Stacked bands | Stake address, DRep and governance action deposits at the end of each epoch | Koios `totals.deposits_stake`, `deposits_drep`, `deposits_proposal` | No | Epoch 209; the last two from epoch 507 |
-| 9 | Withdrawals by group | One bar per group, and "No group linked" | Ada enacted in the period by the group whose published record names the action. Each group's name links to its page | The curated table of group, cycle and action of [UI Build 10.3](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/369) | Not until that lands | Epoch 571 (first enacted withdrawal) |
+| 9 | Withdrawals by recipient | One bar per entity, then "Shared between entities" (only when there is one) and "No recipient linked" | Ada enacted in the period by the one entity the public record ties to the action as its recipient. An administrator's tie (Intersect, AlphaGrowth or Cardano Builder DAO running a budget) never takes the action; an action with several recipients is shown as shared, never split. Each entity's name links to its page | Recipient ties of the treasury-funded entities registry (`entity_governance_actions.role`). The API keeps `byGroup` from the curated table of [UI Build 10.3](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/369) | No | Epoch 571 (first enacted withdrawal) |
 
 The sentence under card 8 says that deposits are returned to their owners and are not treasury money, because the card stands on the Treasury tab.
 

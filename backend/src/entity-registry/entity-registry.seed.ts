@@ -60,8 +60,8 @@ export async function seedEntityCatalogue(db: DataSource, input: unknown) {
         [entity.id, JSON.stringify(entity.details)],
       );
       await manager.query(
-        `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
-        SELECT $1,a.network,a."actionRef",a.basis,a."recordedOn",a.evidence FROM jsonb_to_recordset($2::jsonb) a(network text,"actionRef" text,basis text,"recordedOn" date,evidence text)`,
+        `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence,role)
+        SELECT $1,a.network,a."actionRef",a.basis,a."recordedOn",a.evidence,COALESCE(a.role,'recipient') FROM jsonb_to_recordset($2::jsonb) a(network text,"actionRef" text,basis text,"recordedOn" date,evidence text,role text)`,
         [entity.id, JSON.stringify(entity.actions)],
       );
       await manager.query(

@@ -463,7 +463,12 @@ function Head({ profile }: { profile: Profile }) {
     });
   return (
     <header className="gap-space-4 flex min-w-0 items-start">
-      <EntityTile name={name} logoUrl={logo?.light} darkLogoUrl={logo?.dark} />
+      <EntityTile
+        name={name}
+        logoUrl={logo?.light}
+        darkLogoUrl={logo?.dark}
+        plate={logo?.plate}
+      />
       <div className="gap-space-2 flex min-w-0 flex-1 flex-col">
         <h1 className="type-title-xl wrap-anywhere" translate="no" lang="und">
           {name}

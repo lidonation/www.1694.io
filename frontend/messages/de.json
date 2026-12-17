@@ -823,6 +823,14 @@
     "savedReason": "Die Quelle konnte nicht aktualisiert werden. Das Dokument bleibt verfügbar; der letzte Abruf steht in den Quelldetails.",
     "history": "Geschichte der Diskussion"
   },
+  "surveySpotlight": {
+    "title": "Offene Umfragen",
+    "take": "An Umfrage teilnehmen",
+    "previous": "Vorherige Umfrage",
+    "next": "Nächste Umfrage",
+    "pause": "Anhalten",
+    "play": "Abspielen"
+  },
   "homeOpening": {
     "title": "Cardano Voltaire Governance- & Treasury-Explorer",
     "sentence": "Sehen Sie, wer die DReps sind, was sie gesagt und wie sie abgestimmt haben, bevor Sie delegieren.",
@@ -3812,7 +3820,7 @@
       "donations": "Spenden an das Treasury",
       "reserves": "Verbleibende Reserven",
       "deposits": "Gehaltene Einlagen",
-      "groups": "Abhebungen nach Gruppe",
+      "groups": "Auszahlungen nach Empfänger",
       "keyBalance": "Im Treasury",
       "keyChange": "Veränderung im Zeitraum",
       "keyWithdrawn": "Im Zeitraum abgehoben",
@@ -3842,7 +3850,8 @@
       "stake": "Einlagen für Stake-Adressen",
       "drep": "DRep-Einlagen",
       "proposal": "Einlagen für Governance-Aktionen",
-      "noGroup": "Keine Gruppe verknüpft",
+      "noGroup": "Kein Empfänger verknüpft",
+      "sharedRecipients": "Zwischen Einrichtungen geteilt",
       "amount": "Betrag",
       "actions": "Aktionen",
       "epoch": "Epoche",
@@ -3864,7 +3873,7 @@
       "donationsSentence": "Im Zeitraum wurden {amount} gespendet. Nicht zurückgegebene Einlagen sind enthalten und in den Transaktionszeilen gekennzeichnet.",
       "reservesSentence": "Die Reserven hielten am Ende von Epoche {epoch} {amount}.",
       "depositsSentence": "{amount} wurden am Ende von Epoche {epoch} als Einlagen gehalten. Einlagen werden an ihre Eigentümer zurückgegeben; sie sind kein Treasury-Geld.",
-      "groupsSentence": "{linked} der im Zeitraum umgesetzten {total} entfielen auf Aktionen, die im veröffentlichten Bericht einer Gruppe genannt werden.",
+      "groupsSentence": "{linked} der im Zeitraum umgesetzten {total} gingen an eine Einrichtung, die der öffentliche Bericht als Empfänger nennt. Eine Auszahlung zu verwalten heißt nicht, sie zu empfangen.",
       "withdrawnSoFar": "Bisher abgehoben",
       "limitAmount": "Nettoänderungsgrenze",
       "left": "Unter dem Limit verbleibend",
@@ -4278,9 +4287,7 @@
     "nameSort": "Name: A bis Z",
     "count": "{count, number} Organisationen",
     "filteredCount": "{count, number} von {total, number} Organisationen",
-    "provenance": "Aus öffentlichen Aufzeichnungen · gelesen am {date}",
     "unknownDate": "Datum nicht verfügbar",
-    "disclaimer": "Die Aufnahme ist keine Empfehlung, und die Liste ist nicht vollständig.",
     "loading": "Organisationen werden geladen…",
     "errorTitle": "Die Organisationen konnten nicht geladen werden",
     "errorBody": "Die öffentlichen Aufzeichnungen konnten nicht gelesen werden. Bitte erneut versuchen.",
@@ -4394,7 +4401,8 @@
         "return-shared-by-group": "Die Rückgabe erfolgte für die ganze Gruppe und lässt sich daher nicht auf ihre Vorschläge aufteilen.",
         "mixed-currencies": "Die Beträge lauten auf mehr als eine Währung und lassen sich daher nicht addieren.",
         "shared-between-entities": "Der Betrag wird mit anderen Organisationen geteilt und lässt sich daher nicht aufteilen."
-      }
+      },
+      "excludesShared": "{count, plural, one {Ohne # Aktion, die mit einer anderen Einrichtung geteilt wird.} other {Ohne # Aktionen, die mit anderen Einrichtungen geteilt werden.}}"
     },
     "wallets": {
       "title": "Verknüpfte Wallets",
@@ -4493,7 +4501,6 @@
     },
     "reset": "Filter zurücksetzen",
     "unknownKind": "Diese Art wurde nicht erkannt; alle Arten werden angezeigt.",
-    "coverage": "Die Aufnahme ist keine Empfehlung. Dies ist eine kuratierte Auswahl, keine vollständige Liste der Cardano-Organisationen.",
     "count": "{count, plural, one {# Eintrag} other {# Einträge}}",
     "loading": "Gruppen werden geladen…",
     "retry": "Erneut versuchen",

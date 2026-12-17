@@ -823,6 +823,14 @@
     "savedReason": "Chanzo hakikuweza kusasishwa. Hati bado inapatikana; muda wa mwisho wa kuipakua unaonyeshwa katika maelezo ya chanzo.",
     "history": "Historia ya mazungumzo"
   },
+  "surveySpotlight": {
+    "title": "Tafiti zilizo wazi",
+    "take": "Shiriki katika utafiti",
+    "previous": "Utafiti uliopita",
+    "next": "Utafiti unaofuata",
+    "pause": "Sitisha",
+    "play": "Cheza"
+  },
   "homeOpening": {
     "title": "Kichunguzi cha Utawala na Hazina cha Cardano Voltaire",
     "sentence": "Ona DReps ni akina nani, wamesema nini na wamepiga kura vipi, kabla ya kukabidhi nguvu yako ya kura.",
@@ -3812,7 +3820,7 @@
       "donations": "Michango kwa hazina",
       "reserves": "Hifadhi iliyosalia",
       "deposits": "Amana zinazoshikiliwa",
-      "groups": "Uondoaji kwa kundi",
+      "groups": "Utoaji kwa mpokeaji",
       "keyBalance": "Kwenye hazina",
       "keyChange": "Mabadiliko katika kipindi",
       "keyWithdrawn": "Imeondolewa katika kipindi",
@@ -3842,7 +3850,8 @@
       "stake": "Amana za anwani za stake",
       "drep": "Amana za DRep",
       "proposal": "Amana za hatua ya utawala",
-      "noGroup": "Hakuna kundi lililounganishwa",
+      "noGroup": "Hakuna mpokeaji aliyeunganishwa",
+      "sharedRecipients": "Imegawanywa kati ya taasisi",
       "amount": "Kiasi",
       "actions": "Hatua",
       "epoch": "Epoch",
@@ -3864,7 +3873,7 @@
       "donationsSentence": "{amount} zilichangwa katika kipindi. Amana zisizorudishwa zimejumuishwa na kuainishwa katika safu za miamala.",
       "reservesSentence": "Akiba ilikuwa na {amount} mwishoni mwa epoch {epoch}.",
       "depositsSentence": "{amount} zilishikiliwa kama amana mwishoni mwa epoch {epoch}. Amana hurudishwa kwa wamiliki wake; si pesa za hazina.",
-      "groupsSentence": "{linked} kati ya {total} zilizotekelezwa katika kipindi zilienda kwa hatua zinazotajwa na rekodi iliyochapishwa ya kundi.",
+      "groupsSentence": "{linked} kati ya {total} zilizotekelezwa katika kipindi zilienda kwa taasisi moja ambayo rekodi ya umma inaitaja kama mpokeaji. Kusimamia utoaji si kuupokea.",
       "withdrawnSoFar": "Iliyoondolewa hadi sasa",
       "limitAmount": "Kikomo cha Mabadiliko Halisi",
       "left": "Iliyosalia chini ya kikomo",
@@ -4278,9 +4287,7 @@
     "nameSort": "Jina: A hadi Z",
     "count": "Mashirika {count, number}",
     "filteredCount": "Mashirika {count, number} kati ya {total, number}",
-    "provenance": "Imetokana na rekodi za umma · ilisomwa {date}",
     "unknownDate": "tarehe haipatikani",
-    "disclaimer": "Kuorodheshwa si uungwaji mkono, na orodha haijakamilika.",
     "loading": "Inapakia mashirika…",
     "errorTitle": "Hatukuweza kupakia mashirika",
     "errorBody": "Rekodi za umma hazikuweza kusomwa. Tafadhali jaribu tena.",
@@ -4394,7 +4401,8 @@
         "return-shared-by-group": "Urejeshaji ulifanywa kwa kikundi kizima, kwa hivyo hauwezi kugawanywa kati ya mapendekezo yake.",
         "mixed-currencies": "Kiasi kiko katika sarafu zaidi ya moja, kwa hivyo hakiwezi kujumlishwa.",
         "shared-between-entities": "Kiasi kinashirikiwa na taasisi nyingine, kwa hivyo hakiwezi kugawanywa kati yao."
-      }
+      },
+      "excludesShared": "{count, plural, one {Haijumuishi hatua # inayoshirikiwa na taasisi nyingine.} other {Haijumuishi hatua # zinazoshirikiwa na taasisi nyingine.}}"
     },
     "wallets": {
       "title": "Pochi zilizounganishwa",
@@ -4493,7 +4501,6 @@
     },
     "reset": "Weka upya vichujio",
     "unknownKind": "Hatukuweza kutambua aina hiyo; tunaonyesha aina zote.",
-    "coverage": "Kujumuishwa si kuidhinishwa. Hili ni chaguo lililoratibiwa, si orodha kamili ya mashirika ya Cardano.",
     "count": "{count, plural, one {Ingizo #} other {Maingizo #}}",
     "loading": "Inapakia vikundi…",
     "retry": "Jaribu tena",

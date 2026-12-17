@@ -19,7 +19,7 @@ import { clampedPeriod } from './analytics-period';
 import { GatewayTreasuryDonations } from './gateway-treasury-donations';
 import { GatewayTreasuryFlow } from './gateway-treasury-flow';
 import { MAINNET_NET_CHANGE_LIMIT } from './net-change-limit';
-import { TREASURY_GROUPS_SQL } from './analytics.sql';
+import { TREASURY_GROUPS_SQL, TREASURY_RECIPIENTS_SQL } from './analytics.sql';
 import { ACTIONS_ON_RECORD_FROM, GatewayTreasury } from './gateway-treasury';
 import type { TreasuryQuery } from './analytics.schemas';
 import type {
@@ -28,6 +28,7 @@ import type {
   AmountCount,
   TreasuryAnalytics,
   TreasuryGroupData,
+  TreasuryRecipientData,
   TreasuryWithdrawalData,
 } from './analytics.types';
 
@@ -42,6 +43,7 @@ export type WithdrawalAction = {
   expiration: number | null;
   amount: string;
 };
+type RecipientRow = { action: string; slug: string; name: string };
 type GroupRow = {
   slug: string;
   name: string;
@@ -50,6 +52,8 @@ type GroupRow = {
 const POTS_SOURCE = 'Cardano gateway / treasury';
 const WITHDRAWAL_SOURCE = 'Cardano gateway / proposals';
 const GROUP_SOURCE = 'curated funding groups / Cardano gateway proposals';
+const RECIPIENT_SOURCE =
+  'treasury-funded entities (recipient ties) / Cardano gateway proposals';
 const amountCount = (): AmountCount => ({ amount: '0', count: 0 });
 function add(target: AmountCount, amount: string) {
   target.amount = (BigInt(target.amount) + BigInt(amount)).toString();
@@ -75,6 +79,12 @@ const failed = <T>(name: string, reason: string): AnalyticsPart<T> =>
   );
 const occurred = (epoch: number | null, to: number) =>
   epoch !== null && epoch <= to;
+/** Withdrawals enacted within the period; the by-group and by-recipient cards share it. */
+const enactedIn = (proposals: WithdrawalAction[], from: number, to: number) =>
+  proposals.filter(
+    (p) =>
+      p.enactedEpoch !== null && p.enactedEpoch >= from && p.enactedEpoch <= to,
+  );
 
 /** Buckets each action by its lifecycle as of `to`, never counting later events. */
 export function withdrawalData(
@@ -153,26 +163,27 @@ export class AnalyticsService {
     const clamped = clampedPeriod(query, chainEpoch);
     const { from, to } = clamped;
     const period = { ...clamped, horizonSource: 'chain' as const };
-    const [potRows, withdrawalResult, groupResult, flow, donations] =
-      await Promise.all([
-        this.treasuryReader.pots(from, to),
-        this.actions.listActions({ type: 'treasury_withdrawals' }).then(
-          (value) => ({ ok: true as const, value }),
-          (error: unknown) => {
-            this.sourceFailed(WITHDRAWAL_SOURCE, error);
-            return { ok: false as const };
-          },
-        ),
-        this.db.query<GroupRow[]>(TREASURY_GROUPS_SQL).then(
-          (value) => ({ ok: true as const, value }),
-          (error: unknown) => {
-            this.sourceFailed(GROUP_SOURCE, error);
-            return { ok: false as const };
-          },
-        ),
-        this.treasuryFlow.read(from, to, chainEpoch),
-        this.treasuryDonations.read(from, to),
-      ]);
+    const [
+      potRows,
+      withdrawalResult,
+      groupResult,
+      flow,
+      donations,
+      recipientResult,
+    ] = await Promise.all([
+      this.treasuryReader.pots(from, to),
+      this.settle(
+        WITHDRAWAL_SOURCE,
+        this.actions.listActions({ type: 'treasury_withdrawals' }),
+      ),
+      this.settle(GROUP_SOURCE, this.db.query<GroupRow[]>(TREASURY_GROUPS_SQL)),
+      this.treasuryFlow.read(from, to, chainEpoch),
+      this.treasuryDonations.read(from, to),
+      this.settle(
+        RECIPIENT_SOURCE,
+        this.db.query<RecipientRow[]>(TREASURY_RECIPIENTS_SQL, [network]),
+      ),
+    ]);
 
     const latestPot = potRows.at(-1);
     const potSource: AnalyticsSource = {
@@ -297,6 +308,15 @@ export class AnalyticsService {
         proposalReasons,
         network === 'mainnet' ? 571 : governanceStart,
       ),
+      byRecipient: this.recipients(
+        recipientResult.ok ? recipientResult.value : null,
+        proposals,
+        from,
+        proposalTo,
+        proposalSource,
+        proposalReasons,
+        network === 'mainnet' ? 571 : governanceStart,
+      ),
     };
   }
 
@@ -334,6 +354,17 @@ export class AnalyticsService {
       rows: rows.filter((r): r is WithdrawalAction => r !== null),
       missing,
     };
+  }
+
+  /** A source that fails is logged and reported as unavailable, never thrown. */
+  private settle<T>(source: string, read: Promise<T>) {
+    return read.then(
+      (value) => ({ ok: true as const, value }),
+      (error: unknown) => {
+        this.sourceFailed(source, error);
+        return { ok: false as const };
+      },
+    );
   }
 
   /** Responses carry only a bounded reason; the cause stays in the server log. */
@@ -378,12 +409,7 @@ export class AnalyticsService {
     const noGroupLinked = amountCount();
     let total = 0n;
     let ambiguous = false;
-    for (const p of proposals.filter(
-      (p) =>
-        p.enactedEpoch !== null &&
-        p.enactedEpoch >= from &&
-        p.enactedEpoch <= to,
-    )) {
+    for (const p of enactedIn(proposals, from, to)) {
       const links = [...(groupsByAction.get(p.ref) ?? [])];
       if (links.length === 1) add(groupAmounts.get(links[0]), p.amount);
       else {
@@ -397,6 +423,63 @@ export class AnalyticsService {
       start,
       { groups, noGroupLinked, total: total.toString() },
       [...reasons, ...(ambiguous ? ['ambiguous_group_links'] : [])],
+    );
+  }
+
+  /**
+   * Each enacted withdrawal goes to the one entity tied to it as recipient. An administrator
+   * (Intersect for the budget it runs, for example) never takes an action it does not receive;
+   * an action with several recipients is shown as shared, never split.
+   */
+  private recipients(
+    rows: RecipientRow[] | null,
+    proposals: WithdrawalAction[] | null,
+    from: number,
+    to: number,
+    source: AnalyticsSource,
+    reasons: string[],
+    start: number,
+  ): AnalyticsPart<TreasuryRecipientData> {
+    if (!rows) return failed(RECIPIENT_SOURCE, 'source_read_failed');
+    if (!proposals) return failed(RECIPIENT_SOURCE, 'withdrawals_unavailable');
+    const recipients = new Map<
+      string,
+      TreasuryRecipientData['recipients'][number]
+    >();
+    const byAction = new Map<string, Set<string>>();
+    for (const row of rows) {
+      if (!recipients.has(row.slug))
+        recipients.set(row.slug, {
+          slug: row.slug,
+          name: row.name,
+          ...amountCount(),
+        });
+      const slugs = byAction.get(row.action) ?? new Set<string>();
+      slugs.add(row.slug);
+      byAction.set(row.action, slugs);
+    }
+    const sharedBetweenEntities = amountCount();
+    const noRecipientLinked = amountCount();
+    let total = 0n;
+    for (const p of enactedIn(proposals, from, to)) {
+      const slugs = [...(byAction.get(p.ref) ?? [])];
+      if (slugs.length === 1) add(recipients.get(slugs[0]), p.amount);
+      else
+        add(slugs.length ? sharedBetweenEntities : noRecipientLinked, p.amount);
+      total += BigInt(p.amount);
+    }
+    return part(
+      { ...source, name: RECIPIENT_SOURCE },
+      start,
+      {
+        recipients: [...recipients.values()]
+          .filter((r) => r.count > 0)
+          .sort((a, b) => a.name.localeCompare(b.name)),
+        sharedBetweenEntities,
+        noRecipientLinked,
+        total: total.toString(),
+      },
+      reasons,
     );
   }
 }

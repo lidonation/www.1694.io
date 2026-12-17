@@ -32,6 +32,7 @@ import { EntityMerges1796425500000 } from '../src/migrations/1796425500000-Entit
 import { EntityReviewAudit1796421000000 } from '../src/migrations/1796421000000-EntityReviewAudit';
 import { EntityRecordTemplates1796424200000 } from '../src/migrations/1796424200000-EntityRecordTemplates';
 import { EntityWalletLinks1796424000000 } from '../src/migrations/1796424000000-EntityWalletLinks';
+import { EntityTieRoles1797001008000 } from '../src/migrations/1797001008000-EntityTieRoles';
 import {
   ENTITY_ACTIONS_SQL,
   ENTITY_RECORD_SQL,
@@ -154,6 +155,7 @@ describe.skipIf(!databaseUrl)(
         await new EntityActionTies1796424700000().up(m as never);
         await new EntityActionTies1796424700000().down(m as never);
         await new EntityActionTies1796424700000().up(m as never);
+        await new EntityTieRoles1797001008000().up(m as never);
         await m.query(
           'UPDATE entities SET approved_claim_count=1 WHERE id=$1',
           [id],

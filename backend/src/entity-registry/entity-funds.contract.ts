@@ -27,11 +27,18 @@ export type NotAttributableReason = (typeof NOT_ATTRIBUTABLE_REASONS)[number];
  * so a missing figure can never be read as 0.
  */
 export type EntityFigure =
-  | { kind: 'amount'; amount: Lovelace; source: EntityFigureSource }
+  | {
+      kind: 'amount';
+      amount: Lovelace;
+      source: EntityFigureSource;
+      /** Actions also received by another entity, left out of this amount. */
+      excludesShared?: number;
+    }
   | {
       kind: 'zero';
       amount: '0';
       source: Extract<EntityFigureSource, { kind: 'on chain' }>;
+      excludesShared?: number;
     }
   | { kind: 'not published' }
   | { kind: 'not attributable'; reason: NotAttributableReason };
@@ -47,6 +54,8 @@ export type EntityMilestones = {
   completed: number;
   total: number;
   contracts: MilestoneProgress['contracts'];
+  /** Actions also received by another entity, left out of these milestones. */
+  excludesShared?: number;
 };
 
 export type EntityFunds =
