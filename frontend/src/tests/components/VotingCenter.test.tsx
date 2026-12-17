@@ -479,6 +479,12 @@ test('a visitor can read public actions before selecting a voting role', async (
   expect(
     screen.queryByRole('button', { name: 'Choose your role' }),
   ).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Public action/ })).toHaveClass(
+    'cursor-pointer',
+  );
+  expect(
+    screen.getByRole('button', { name: 'What it asks for' }),
+  ).toHaveAttribute('aria-expanded', 'false');
   expect(screen.getByRole('button', { name: 'Cast votes' })).toBeEnabled();
   expect(api.post).not.toHaveBeenCalled();
 });
@@ -489,12 +495,12 @@ test('a DRep with a matching site wallet can still use the browser-wallet ballot
   api.owner = credential;
   api.account = { stake, method: AuthMethod.HOT_WALLET, wallet: {} };
   renderPage(<VotingCenterEntry />);
-  const table = await screen.findByRole('table', {
+  const tiles = await screen.findByRole('navigation', {
     name: 'Live actions you can vote on',
   });
-  expect(within(table).getAllByRole('columnheader')).toHaveLength(4);
-  expect(within(table).getByText('Action 3')).toBeVisible();
-  expect(within(table).getByText('96 of 412 signalled')).toBeVisible();
+  expect(within(tiles).getAllByRole('button')).toHaveLength(3);
+  expect(within(tiles).getByText('Action 3')).toBeVisible();
+  expect(screen.getByText('96 of 412 signalled')).toBeVisible();
   expect(screen.queryByRole('radio')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Cast votes' }));
   expect(
@@ -533,7 +539,9 @@ test('a DRep-only session can read live actions and open Cast votes even if its 
 test('a DRep-only browser wallet can switch to its normal casting flow without site sign-in', async () => {
   api.session = { role: 'drep', credential: drep };
   renderPage(<VotingCenterEntry />);
-  await screen.findByRole('table', { name: 'Live actions you can vote on' });
+  await screen.findByRole('navigation', {
+    name: 'Live actions you can vote on',
+  });
   fireEvent.click(screen.getByRole('button', { name: 'Cast votes' }));
   expect(
     (await screen.findAllByRole('combobox', { name: /Vote on/ })).length,
@@ -576,6 +584,37 @@ test.each([
     else expect(combined).not.toHaveTextContent('current NCL');
   },
 );
+
+test('the builder omits a recorded vote, includes its replacement and drops a reversal', async () => {
+  api.session = { role: 'drep', credential: drep };
+  setSavedChoice(drep, queue.actions[2].action, 'no');
+  renderPage(<VotingCenter />);
+  await screen.findByRole('navigation', {
+    name: 'Live actions you can vote on',
+  });
+  fireEvent.click(screen.getByRole('combobox', { name: /Status/ }));
+  fireEvent.click(
+    await screen.findByRole('option', { name: /All live actions/ }),
+  );
+  fireEvent.click(screen.getByRole('button', { name: /Action 3/ }));
+  expect(
+    screen.getByRole('button', { name: /Review ballot.*0/ }),
+  ).toBeEnabled();
+  fireEvent.click(screen.getByRole('radio', { name: 'Yes' }));
+  await screen.findByRole('button', { name: /Review ballot.*1/ });
+  await vi.waitFor(() =>
+    expect(screen.getByRole('radio', { name: 'No' })).toBeEnabled(),
+  );
+  fireEvent.click(screen.getByRole('radio', { name: 'No' }));
+  await screen.findByRole('button', { name: /Review ballot.*0/ });
+  expect(
+    api.post.mock.calls
+      .filter(([url]) => url.endsWith('/plan'))
+      .flatMap(([, body]) =>
+        body.votes.map((v: { choice: string }) => v.choice),
+      ),
+  ).not.toContain('no');
+});
 
 test('a DRep session sees the queue closing soonest first with each status', async () => {
   api.session = { role: 'drep', credential: drep };
@@ -733,7 +772,9 @@ test('switching a mounted site account to a different stake key clears the previ
   api.account = { stake, method: AuthMethod.HOT_WALLET, wallet: {} };
   api.delete.mockResolvedValue({});
   const { rerender } = renderPage(<VotingCenterEntry />);
-  await screen.findByRole('table', { name: 'Live actions you can vote on' });
+  await screen.findByRole('navigation', {
+    name: 'Live actions you can vote on',
+  });
   api.owner = null;
   api.account = {
     stake: 'stake_test1different',
@@ -745,7 +786,7 @@ test('switching a mounted site account to a different stake key clears the previ
     expect(api.delete).toHaveBeenCalledWith('/auth/governance/session'),
   );
   expect(
-    screen.queryByRole('table', { name: 'Live actions you can vote on' }),
+    screen.queryByRole('navigation', { name: 'Live actions you can vote on' }),
   ).not.toBeInTheDocument();
 });
 
@@ -933,7 +974,9 @@ test('a site account with no discovered DRep key can verify the DRep role indepe
     within(dialog).getByRole('button', { name: 'Verify signature' }),
   );
   expect(
-    await screen.findByRole('table', { name: 'Live actions you can vote on' }),
+    await screen.findByRole('navigation', {
+      name: 'Live actions you can vote on',
+    }),
   ).toBeVisible();
   expect(api.post).toHaveBeenLastCalledWith(
     '/auth/governance/login',

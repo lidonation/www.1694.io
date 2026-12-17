@@ -5,6 +5,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { pendingVotes } from './pendingVotes';
+import { SelectButton } from '@/components/ui/SelectButton';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { errorCode } from '@/lib/cardano/votingCenterFees';
 import { planDrepBatch } from '@/services/requests/votingCenterBatch';
@@ -20,10 +22,12 @@ export function Ballot({
   credential,
   actions = [],
   queue = false,
+  awaitingQueue = false,
 }: {
   credential: string;
   actions?: QueueAction[];
   queue?: boolean;
+  awaitingQueue?: boolean;
 }) {
   const t = useTranslations('votingCenter');
   const client = useQueryClient();
@@ -36,7 +40,7 @@ export function Ballot({
   const ballot = useBallot(credential);
   const progress = useBatchProgress(credential);
 
-  const votes = ballot.entries.filter((entry) => entry.inBallot);
+  const votes = awaitingQueue ? [] : pendingVotes(ballot.entries, actions);
   const input = votes.map(({ action, choice, rationale, includeSurvey }) => ({
     action,
     choice,
@@ -57,7 +61,14 @@ export function Ballot({
     placeholderData: (previous) => previous,
     staleTime: 10_000,
   });
-  const groups = plan.data ?? lastPlan.data;
+  const candidate = plan.data ?? lastPlan.data;
+  const groups = candidate?.every((group) =>
+    group.votes.every((v) =>
+      votes.some((e) => e.action === v.action && e.choice === v.choice),
+    ),
+  )
+    ? candidate
+    : undefined;
   const estimated =
     ballot.saving || plan.isFetching || plan.isError || plan.isPlaceholderData;
   const feeProblem = errorCode(plan.error);
@@ -94,7 +105,35 @@ export function Ballot({
     const entry = votes.find((entry) => entry.action === action);
     if (!entry) return null;
     return (
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        {queue && (
+          <div className="w-36">
+            <SelectButton
+              label={t('roleAccess.voteFor', {
+                action: titles.get(action) ?? action,
+              })}
+              value={entry.choice}
+              disabled={ballot.saving}
+              options={(['yes', 'no', 'abstain'] as const).map((value) => ({
+                value,
+                label: t(`choice.${value}`),
+              }))}
+              onValueChange={(choice) =>
+                ballot.save({
+                  action,
+                  value: {
+                    ...entry,
+                    choice: choice as typeof entry.choice,
+                    inBallot:
+                      choice !==
+                      actions.find((row) => row.action === action)?.vote
+                        ?.choice,
+                  },
+                })
+              }
+            />
+          </div>
+        )}
         <p className="type-caption text-text-secondary">
           {t(entry.rationale ? 'batch.anchored' : 'batch.noAnchor')}
         </p>
@@ -150,6 +189,7 @@ export function Ballot({
             index={index}
             total={groups.length}
             estimated={estimated}
+            editable={queue}
             titles={titles}
             renderControls={renderControls}
           />
@@ -182,12 +222,15 @@ export function Ballot({
   };
   const content = (hideBallot = false) => (
     <div className="flex min-w-0 flex-col gap-4 wrap-anywhere">
-      <DrepBatch
-        credential={credential}
-        actions={actions}
-        ballotEntries={votes}
-        disabled={!canSign}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {queue && <h2 className="type-title-md">{t('builder')}</h2>}
+        <DrepBatch
+          credential={credential}
+          actions={actions}
+          ballotEntries={votes}
+          disabled={!canSign}
+        />
+      </div>
       {!hideBallot && renderBody()}
       {renderNotices()}
       {ballot.saveError && (
@@ -219,7 +262,6 @@ export function Ballot({
               aria-label={t('ballot.title')}
               className="border-border-subtle bg-surface-raised rounded-large flex flex-col gap-4 border p-5"
             >
-              <h2 className="type-title-md">{t('builder')}</h2>
               {content(!!progress && !votes.length)}
             </aside>
           </div>
