@@ -1,0 +1,52 @@
+{
+  "userId": "drep1y204jqvq0hu4m26gsaskmaas8vju2ls30hh2s0dhpj03t9qafvuzl",
+  "lastVoteDate": "2026-06-11T18:04:20.817Z",
+  "ballotsVoted": 2,
+  "proposalsVoted": 263,
+  "votes": [
+    {
+      "_id": "680d1b63565577986442d123",
+      "title": "2025 Cardano Budget Reconciliation",
+      "votePeriodStart": "2025-04-26T12:00:00.000Z",
+      "votePeriodEnd": "2025-05-05T23:59:00.000Z",
+      "votingPower": 7703022809848,
+      "status": "closed",
+      "proposals": [
+        {
+          "proposalId": "680d1b63565577986442d126",
+          "title": "Blockchain Adoption Map for Brazilian Agribusiness",
+          "voteType": "default",
+          "vote": ["Abstain"]
+        },
+        {
+          "proposalId": "680d1b63565577986442d129",
+          "title": "Cardano Integration Pilot: Increasing Liquidity & Transactions from the on-boarding of traditional business.",
+          "voteType": "default",
+          "vote": ["No"]
+        }
+      ]
+    },
+    {
+      "_id": "6a1512d782978c99456fe6de",
+      "title": "Cardano Budget Process 2026",
+      "votePeriodStart": "2026-05-26T12:00:00.000Z",
+      "votePeriodEnd": "2026-06-12T12:00:00.000Z",
+      "votingPower": 2427905627355,
+      "status": "closed",
+      "proposals": [
+        {
+          "proposalId": "6a1512d73ea9a75799cf8edc",
+          "title": "Dano Finance: DeFi Kernel, American Options, and Orderbook SDK",
+          "voteType": "choice",
+          "vote": ["Abstain"]
+        },
+        {
+          "proposalId": "6a1512d73ea9a75799cf8edd",
+          "title": "Cardano Startup Mainnet Runway (CSMR)",
+          "voteType": "choice",
+          "vote": ["Abstain"]
+        }
+      ]
+    }
+  ]
+}

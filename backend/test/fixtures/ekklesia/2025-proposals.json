@@ -1,0 +1,162 @@
+{
+  "data": [
+    {
+      "_id": "680d1b63565577986442d126",
+      "ballotId": "680d1b63565577986442d123",
+      "title": "Blockchain Adoption Map for Brazilian Agribusiness",
+      "voteType": "default",
+      "voteOptions": [
+        {
+          "id": 1,
+          "label": "Yes"
+        },
+        {
+          "id": -1,
+          "label": "No"
+        },
+        {
+          "id": "abstain",
+          "label": "Abstain"
+        }
+      ],
+      "updatedAt": "2025-05-08T09:15:47.730Z",
+      "result": {
+        "_id": "680d5058a5be33d2c0d18a0f",
+        "proposalId": "680d1b63565577986442d126",
+        "results": [
+          {
+            "id": 1,
+            "label": "Yes",
+            "count": 3,
+            "votingPower": 25284565885155
+          },
+          {
+            "id": -1,
+            "label": "No",
+            "count": 107,
+            "votingPower": 2474443939817697
+          },
+          {
+            "id": "abstain",
+            "label": "Abstain",
+            "count": 10,
+            "votingPower": 604241074061747
+          }
+        ],
+        "resultsByGroup": {
+          "drep": {
+            "results": [
+              {
+                "id": 1,
+                "label": "Yes",
+                "count": 3,
+                "votingPower": 25284565885155
+              },
+              {
+                "id": -1,
+                "label": "No",
+                "count": 107,
+                "votingPower": 2474443939817697
+              },
+              {
+                "id": "abstain",
+                "label": "Abstain",
+                "count": 10,
+                "votingPower": 604241074061747
+              }
+            ],
+            "totalVotes": 120
+          }
+        },
+        "ballotId": "680d1b63565577986442d123",
+        "ballotSource": "legacy",
+        "source": "final",
+        "finalizedAt": null,
+        "createdAt": "2025-04-26T21:30:00.459Z",
+        "updatedAt": "2025-05-08T09:15:47.730Z"
+      }
+    },
+    {
+      "_id": "680d1b63565577986442d129",
+      "ballotId": "680d1b63565577986442d123",
+      "title": "Cardano Integration Pilot: Increasing Liquidity & Transactions from the on-boarding of traditional business.",
+      "voteType": "default",
+      "voteOptions": [
+        {
+          "id": 1,
+          "label": "Yes"
+        },
+        {
+          "id": -1,
+          "label": "No"
+        },
+        {
+          "id": "abstain",
+          "label": "Abstain"
+        }
+      ],
+      "updatedAt": "2025-05-08T09:15:47.746Z",
+      "result": {
+        "_id": "680d5058a5be33d2c0d18a10",
+        "proposalId": "680d1b63565577986442d129",
+        "results": [
+          {
+            "id": 1,
+            "label": "Yes",
+            "count": 2,
+            "votingPower": 194528136414532
+          },
+          {
+            "id": -1,
+            "label": "No",
+            "count": 108,
+            "votingPower": 2696033103511538
+          },
+          {
+            "id": "abstain",
+            "label": "Abstain",
+            "count": 14,
+            "votingPower": 294982516878587
+          }
+        ],
+        "resultsByGroup": {
+          "drep": {
+            "results": [
+              {
+                "id": 1,
+                "label": "Yes",
+                "count": 2,
+                "votingPower": 194528136414532
+              },
+              {
+                "id": -1,
+                "label": "No",
+                "count": 108,
+                "votingPower": 2696033103511538
+              },
+              {
+                "id": "abstain",
+                "label": "Abstain",
+                "count": 14,
+                "votingPower": 294982516878587
+              }
+            ],
+            "totalVotes": 124
+          }
+        },
+        "ballotId": "680d1b63565577986442d123",
+        "ballotSource": "legacy",
+        "source": "final",
+        "finalizedAt": null,
+        "createdAt": "2025-04-26T21:30:00.474Z",
+        "updatedAt": "2025-05-08T09:15:47.746Z"
+      }
+    }
+  ],
+  "pagination": {
+    "total": 194,
+    "page": 1,
+    "limit": 2,
+    "totalPages": 97
+  }
+}

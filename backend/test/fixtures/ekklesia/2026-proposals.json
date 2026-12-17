@@ -1,0 +1,340 @@
+{
+  "data": [
+    {
+      "_id": "6a1512d73ea9a75799cf8edc",
+      "ballotId": "6a1512d782978c99456fe6de",
+      "title": "Dano Finance: DeFi Kernel, American Options, and Orderbook SDK",
+      "voteType": "choice",
+      "voteOptions": [
+        {
+          "id": 1,
+          "label": "Yes"
+        },
+        {
+          "id": 2,
+          "label": "No"
+        }
+      ],
+      "updatedAt": "2026-06-19T15:47:55.719Z",
+      "result": {
+        "_id": "6a15ef8e82978c99456fe7e8",
+        "proposalId": "6a1512d73ea9a75799cf8edc",
+        "ballotId": "6a1512d782978c99456fe6de",
+        "ballotParticipation": {
+          "totalVotingPower": {
+            "drep": 5066963727245464
+          },
+          "voterCount": {
+            "drep": 109
+          }
+        },
+        "ballotSource": "hydra",
+        "certifiedAt": "2026-06-19T15:47:55.674Z",
+        "certifiedResults": [
+          {
+            "id": 1,
+            "label": "Yes",
+            "count": 30,
+            "votingPower": 1556296991432197
+          },
+          {
+            "id": 2,
+            "label": "No",
+            "count": 33,
+            "votingPower": 1057920745411612
+          },
+          {
+            "id": "abstain",
+            "label": "Abstain",
+            "count": 27,
+            "votingPower": 1958920940313756
+          }
+        ],
+        "certifiedResultsByGroup": {
+          "drep": {
+            "results": [
+              {
+                "id": 1,
+                "label": "Yes",
+                "count": 30,
+                "votingPower": 1556296991432197
+              },
+              {
+                "id": 2,
+                "label": "No",
+                "count": 33,
+                "votingPower": 1057920745411612
+              },
+              {
+                "id": "abstain",
+                "label": "Abstain",
+                "count": 27,
+                "votingPower": 1958920940313756
+              }
+            ],
+            "totalVotes": 63
+          }
+        },
+        "certifiedSnapshotId": "6a3564aba86f3df8c124c92c",
+        "certifiedVersion": 1,
+        "createdAt": "2026-05-26T19:07:58.094Z",
+        "finalizedAt": null,
+        "hydraEvidenceCid": null,
+        "hydraEvidenceMerkleRoot": null,
+        "hydraExcludedVoters": [],
+        "hydraFinalizedAt": null,
+        "hydraResultsCid": null,
+        "hydraResultsHash": null,
+        "hydraTotalVoters": null,
+        "proposalParticipation": {
+          "totalVotingPower": {
+            "drep": 2614217736843809
+          },
+          "voterCount": {
+            "drep": 63
+          }
+        },
+        "results": [
+          {
+            "id": 1,
+            "label": "Yes",
+            "count": 30,
+            "votingPower": 1556296991432197
+          },
+          {
+            "id": 2,
+            "label": "No",
+            "count": 33,
+            "votingPower": 1057920745411612
+          },
+          {
+            "id": "abstain",
+            "label": "Abstain",
+            "count": 27,
+            "votingPower": 1958920940313756
+          }
+        ],
+        "resultsByGroup": {
+          "drep": {
+            "results": [
+              {
+                "id": 1,
+                "label": "Yes",
+                "count": 30,
+                "votingPower": 1556296991432197
+              },
+              {
+                "id": 2,
+                "label": "No",
+                "count": 33,
+                "votingPower": 1057920745411612
+              },
+              {
+                "id": "abstain",
+                "label": "Abstain",
+                "count": 27,
+                "votingPower": 1958920940313756
+              }
+            ],
+            "totalVotes": 63
+          }
+        },
+        "source": "certified",
+        "updatedAt": "2026-06-19T15:47:55.719Z",
+        "participatingAbstainers": {
+          "totalVotingPower": {
+            "drep": 1955086252854280
+          },
+          "voterCount": {
+            "drep": 24
+          }
+        }
+      },
+      "summary": "This proposal requests **3,300,000 ADA** for Dano Finance to accelerate the **DeFi Kernel** as an open standard for shared liquidity, on-chain financial intents, and global order-book coordination on Cardano.\n\nCardano DeFi is still fragmented. DEXs, lending protocols, options protocols, marketplaces, and future synthetic asset systems often operate as separate liquidity silos. The DeFi Kernel addresses this by defining a common standard where compatible smart contracts are permissionless, composable, and discoverable: users can write or fill orders without a privileged batcher, contracts publish clear datum/redeemer schemas, and orders can be found through on-chain mechanisms such as CIP-89 beacon tokens, deterministic addresses, or other tagging methods.\n\nDano Finance will support the DeFi Kernel adoption by improving the public **defikernel.org** platform and registry so any Cardano builder can submit a compatible smart contract and make its information visible to the ecosystem. The platform will document script hashes, datum/redeemer schemas, integration steps, supported off-chain libraries, audit/security status, TVL references, and other metadata that wallets, bots, indexers, and protocols need to integrate reliably.\n\nAlongside the DeFi Kernel registry work, Dano Finance will deliver two practical DeFi Kernel-compatible primitives, **Spot Leverage Order Book** and **American Options Market-Making Pools**, plus a **Composable DeFi Transaction Builder SDK** that helps wallets, bots, indexers, and other dApps discover, compose, and settle DeFi Kernel-compatible orders.\n\nThe value to Cardano is a more connected DeFi stack: a stronger DeFi Kernel platform, clearer smart contract metadata, easier integrations, deeper liquidity, better composability, new risk-management markets, and a foundation for future financial applications.",
+      "version": "9",
+      "data": {
+        "upstream": {
+          "contentHash": "953a8a57262b8615e833fd5f717996a3efabc0222fe0b6f899512c92b1ed6fee",
+          "hashAlg": "blake2b-256",
+          "canonicalization": "RFC 8785-style (helper/canonicalJson.js)",
+          "projection": "public-v0",
+          "source": "intersectmbo-hydra-voting",
+          "apiUrl": "https://hydra-voting.intersectmbo.org/api/v0/proposals/69fdc9b261c4f060e2fef6c9",
+          "viewUrl": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69fdc9b261c4f060e2fef6c9",
+          "snapshotAt": "2026-05-26T03:26:14.854Z"
+        }
+      }
+    },
+    {
+      "_id": "6a1512d73ea9a75799cf8edd",
+      "ballotId": "6a1512d782978c99456fe6de",
+      "title": "Cardano Startup Mainnet Runway (CSMR)",
+      "voteType": "choice",
+      "voteOptions": [
+        {
+          "id": 1,
+          "label": "Yes"
+        },
+        {
+          "id": 2,
+          "label": "No"
+        }
+      ],
+      "updatedAt": "2026-06-19T15:47:55.723Z",
+      "result": {
+        "_id": "6a15ef8e82978c99456fe7e9",
+        "proposalId": "6a1512d73ea9a75799cf8edd",
+        "ballotId": "6a1512d782978c99456fe6de",
+        "ballotParticipation": {
+          "totalVotingPower": {
+            "drep": 5066963727245464
+          },
+          "voterCount": {
+            "drep": 109
+          }
+        },
+        "ballotSource": "hydra",
+        "certifiedAt": "2026-06-19T15:47:55.674Z",
+        "certifiedResults": [
+          {
+            "id": 1,
+            "label": "Yes",
+            "count": 14,
+            "votingPower": 930063009563823
+          },
+          {
+            "id": 2,
+            "label": "No",
+            "count": 60,
+            "votingPower": 3177595193571056
+          },
+          {
+            "id": "abstain",
+            "label": "Abstain",
+            "count": 20,
+            "votingPower": 544377235194080
+          }
+        ],
+        "certifiedResultsByGroup": {
+          "drep": {
+            "results": [
+              {
+                "id": 1,
+                "label": "Yes",
+                "count": 14,
+                "votingPower": 930063009563823
+              },
+              {
+                "id": 2,
+                "label": "No",
+                "count": 60,
+                "votingPower": 3177595193571056
+              },
+              {
+                "id": "abstain",
+                "label": "Abstain",
+                "count": 20,
+                "votingPower": 544377235194080
+              }
+            ],
+            "totalVotes": 74
+          }
+        },
+        "certifiedSnapshotId": "6a3564aba86f3df8c124c92c",
+        "certifiedVersion": 1,
+        "createdAt": "2026-05-26T19:07:58.113Z",
+        "finalizedAt": null,
+        "hydraEvidenceCid": null,
+        "hydraEvidenceMerkleRoot": null,
+        "hydraExcludedVoters": [],
+        "hydraFinalizedAt": null,
+        "hydraResultsCid": null,
+        "hydraResultsHash": null,
+        "hydraTotalVoters": null,
+        "proposalParticipation": {
+          "totalVotingPower": {
+            "drep": 4107658203134879
+          },
+          "voterCount": {
+            "drep": 74
+          }
+        },
+        "results": [
+          {
+            "id": 1,
+            "label": "Yes",
+            "count": 14,
+            "votingPower": 930063009563823
+          },
+          {
+            "id": 2,
+            "label": "No",
+            "count": 60,
+            "votingPower": 3177595193571056
+          },
+          {
+            "id": "abstain",
+            "label": "Abstain",
+            "count": 20,
+            "votingPower": 544377235194080
+          }
+        ],
+        "resultsByGroup": {
+          "drep": {
+            "results": [
+              {
+                "id": 1,
+                "label": "Yes",
+                "count": 14,
+                "votingPower": 930063009563823
+              },
+              {
+                "id": 2,
+                "label": "No",
+                "count": 60,
+                "votingPower": 3177595193571056
+              },
+              {
+                "id": "abstain",
+                "label": "Abstain",
+                "count": 20,
+                "votingPower": 544377235194080
+              }
+            ],
+            "totalVotes": 74
+          }
+        },
+        "source": "certified",
+        "updatedAt": "2026-06-19T15:47:55.723Z",
+        "participatingAbstainers": {
+          "totalVotingPower": {
+            "drep": 540542547734604
+          },
+          "voterCount": {
+            "drep": 17
+          }
+        }
+      },
+      "summary": "**Cardano Startup Mainnet Runway** is a milestone-gated program that takes pre-qualified European startups from zero blockchain presence to live Cardano mainnet deployment, measured in on-chain transactions. **We request ₳6.2M total.**\n\nOperated by [NMA.VC](https://nma.vc), a Hamburg-based venture studio sourcing European startups since 2015. We are not a crypto-native team pitching a vision — we are an established ecosystem operator bringing that capability to Cardano. We know Cardano from the inside through the Masumi project since October 2024. The Mainnet Runway takes that experience beyond a single project into ecosystem-wide growth.\n\nThe thesis is simple. Cardano's 2030 targets — 27M monthly transactions, 1M users, $3B TVL — cannot be reached by the crypto-native community alone. They require real companies, with real customers, running real transaction volume on Cardano. Today no systematic mechanism exists to bring such companies onto the chain. This program is that mechanism.\n\nUsing GRID, our platform profiling 25,000+ European startups, we proactively identify companies whose existing product fits Cardano — compliance tooling, regulated fintech, agentic AI, digital infrastructure. No open calls. We approach specific companies, qualify them hard, onboard 10 per cohort.\n\nEach company receives a milestone-gated stipend via Intersect smart contract. Funds release only against verified on-chain output. M1: testnet environment live. M2: verified testnet transactions. M3: live mainnet deployment with minimum 500 transactions from 10+ distinct wallets and at least one paying customer, confirmed by a 60-day retention check. No demo unlocks funding.\n\n**The deliverable is not investment-ready founders or pitch decks. It is 10 non-crypto European companies with live code on Cardano mainnet generating transactions any DRep can verify. That is the value proposition: durable, organic, measurable Cardano adoption.**",
+      "version": "3",
+      "data": {
+        "upstream": {
+          "contentHash": "ee41e0f192b25fd3895ee629b467f19a6db3b76e5e10427020d0f7cb98ab6d03",
+          "hashAlg": "blake2b-256",
+          "canonicalization": "RFC 8785-style (helper/canonicalJson.js)",
+          "projection": "public-v0",
+          "source": "intersectmbo-hydra-voting",
+          "apiUrl": "https://hydra-voting.intersectmbo.org/api/v0/proposals/69fdc4a5b05ff80adc7d5c62",
+          "viewUrl": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69fdc4a5b05ff80adc7d5c62",
+          "snapshotAt": "2026-05-26T03:26:14.854Z"
+        }
+      }
+    }
+  ],
+  "pagination": {
+    "total": 69,
+    "page": 1,
+    "limit": 2,
+    "totalPages": 35
+  }
+}
