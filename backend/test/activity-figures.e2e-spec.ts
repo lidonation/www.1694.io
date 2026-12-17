@@ -1,3 +1,4 @@
+import { runtimeFixture } from '../src/runtime-config/runtime-config.fixture';
 import 'reflect-metadata';
 import type { MockInstance } from 'vitest';
 import {
@@ -102,6 +103,12 @@ describe('Pulse epoch figures over PostgreSQL and HTTP', () => {
         (8,99,'No identity','secret','everyone','2026-11-25T13:00:00Z',now(),null);
     `);
     service = new ActivityService(
+      runtimeFixture(
+        new ConfigService({
+          CARDANO_NETWORK: 'mainnet',
+          CARDANO_EPOCH_ANCHOR_MS: String(anchor),
+        }),
+      ),
       db,
       new ConfigService({
         CARDANO_NETWORK: 'mainnet',

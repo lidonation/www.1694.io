@@ -1,3 +1,4 @@
+import { runtimeFixture } from '../runtime-config/runtime-config.fixture';
 import { ConfigService } from '@nestjs/config';
 import { expect, test, vi } from 'vitest';
 import type { DataSource } from 'typeorm';
@@ -150,6 +151,7 @@ test('the record carries narrative, ballot counts, and snapshot stake for an Inf
   );
   vi.mocked(readActionRecord).mockResolvedValue(action);
   const service = new GovernanceActionRecordService(
+    runtimeFixture(new ConfigService({ CARDANO_NETWORK: '' })),
     { query: vi.fn(async () => []) } as unknown as DataSource,
     { getChainEpoch: async () => 100 } as unknown as GovernanceService,
     new ConfigService({ CARDANO_NETWORK: '' }),
@@ -246,6 +248,7 @@ test.each([
         : new Map(),
     );
     const service = new GovernanceActionRecordService(
+      runtimeFixture(new ConfigService({ CARDANO_NETWORK: network })),
       { query: vi.fn(async () => []) } as unknown as DataSource,
       { getChainEpoch: async () => 100 } as unknown as GovernanceService,
       new ConfigService({ CARDANO_NETWORK: network }),

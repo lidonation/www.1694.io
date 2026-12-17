@@ -1,2 +1,4 @@
-export const entityClaimsEnabled =
-  process.env.NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED === 'true';
+import { isRuntimeSettingEnabled } from '@/lib/runtimeConfig.server';
+
+export const entityClaimsEnabled = () =>
+  isRuntimeSettingEnabled('entity-claim-entry');

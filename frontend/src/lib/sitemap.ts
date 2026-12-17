@@ -22,7 +22,7 @@ type ProfileResult =
   | { status: 'found'; drep: { view?: string | null } }
   | { status: 'not-found' | 'failed' };
 
-export function sitemapEnabled(
+export function sitemapRequestEligible(
   request: Request,
   origin: string,
   env: Record<string, string | undefined> = process.env,
@@ -33,7 +33,6 @@ export function sitemapEnabled(
   const protocol =
     request.headers.get('x-forwarded-proto') ?? incoming.protocol.slice(0, -1);
   return (
-    env.SITEMAP_ENABLED === 'true' &&
     env.NEXT_PUBLIC_NETWORK_ID === '1' &&
     host === configured.host &&
     protocol === 'https'

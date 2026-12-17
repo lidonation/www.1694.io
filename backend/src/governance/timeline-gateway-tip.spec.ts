@@ -1,3 +1,4 @@
+import { runtimeFixture } from '../runtime-config/runtime-config.fixture';
 import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -23,6 +24,7 @@ function setup() {
   const query = vi.fn((_sql: string): Promise<unknown> => Promise.resolve([]));
   const db = { query } as unknown as DataSource;
   const service = new GovernanceService(
+    runtimeFixture(new ConfigService()),
     db,
     new ConfigService(),
     chain as unknown as BlockfrostService,

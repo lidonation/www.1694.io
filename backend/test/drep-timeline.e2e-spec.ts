@@ -1,3 +1,4 @@
+import { runtimeFixture } from '../src/runtime-config/runtime-config.fixture';
 import 'reflect-metadata';
 import {
   afterAll,
@@ -278,6 +279,7 @@ describe('DRep Timeline: gateway chain source, app-owned site source, real sessi
     });
     const chain = gateway.chain as unknown as BlockfrostService;
     const governance = new GovernanceService(
+      runtimeFixture(config),
       db,
       config,
       chain,

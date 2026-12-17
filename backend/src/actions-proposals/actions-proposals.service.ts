@@ -2,6 +2,8 @@ import {
   archiveEligibility,
   GovtoolBudgetArchiveService,
 } from './govtool-budget-archive.service';
+import { EkklesiaResultsReader } from './ekklesia-results.reader';
+import { syncedProposalId } from './synced-proposal.contract';
 import { ProposalRecordService } from './proposal-record.service';
 import { ACTION_REFERENCE } from '../proposals/proposals.service';
 import { CycleProposalsService } from './cycle-proposals.service';
@@ -44,6 +46,7 @@ export class ActionsProposalsService {
     @Optional() private readonly lists?: CycleProposalsService,
     @Optional() private readonly records?: ProposalRecordService,
     @Optional() private readonly archive?: GovtoolBudgetArchiveService,
+    @Optional() private readonly ekklesia?: EkklesiaResultsReader,
   ) {
     this.BASE_URL = this.configService.get<string>('PDF_BASE_URL') || '';
   }
@@ -236,6 +239,13 @@ export class ActionsProposalsService {
     return this.interactions().eligibility(id, session);
   }
   async tally(id: string) {
+    if (syncedProposalId.test(id)) {
+      if (!this.ekklesia)
+        throw new ServiceUnavailableException(
+          'Ekklesia results are unavailable.',
+        );
+      return this.ekklesia.tally(id);
+    }
     if (this.archive && (await this.archive.applies(id)))
       return this.archive.tally(id);
     return this.interactions().tally(id);

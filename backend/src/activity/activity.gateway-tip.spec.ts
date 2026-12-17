@@ -1,3 +1,4 @@
+import { runtimeFixture } from '../runtime-config/runtime-config.fixture';
 import { ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
@@ -91,6 +92,7 @@ function setup(items = [note]) {
   );
   return {
     service: new ActivityService(
+      runtimeFixture(config),
       source,
       config,
       chain,

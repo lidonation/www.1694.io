@@ -16,9 +16,7 @@ vi.mock('@/services/requests/getEntityProfile', () => ({
 }));
 const claims = vi.hoisted(() => ({ enabled: false }));
 vi.mock('@/lib/entityClaimFeature', () => ({
-  get entityClaimsEnabled() {
-    return claims.enabled;
-  },
+  entityClaimsEnabled: async () => claims.enabled,
 }));
 vi.mock('@/components/entities/EntityClaimClient', () => ({
   EntityClaimClient: () => null,

@@ -23,10 +23,10 @@ export default async function EntityRouteStatus({
 }) {
   const query = await searchParams;
   if (
-    entityClaimsEnabled &&
     query.entity &&
     isEntitySlug(query.entity) &&
-    query.tab === 'claim'
+    query.tab === 'claim' &&
+    (await entityClaimsEnabled())
   )
     return (
       <EntityClaimClient
@@ -46,6 +46,7 @@ export default async function EntityRouteStatus({
   if (query.entity && isEntitySlug(query.entity))
     return (
       <EntityProfileClient
+        claimsEnabled={await entityClaimsEnabled()}
         slug={query.entity}
         tab={isEntityProfileTab(query.tab) ? query.tab : 'profile'}
         seed={{ status: query.status === '503' ? 'failed' : 'not-found' }}

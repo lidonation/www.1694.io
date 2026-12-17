@@ -1,4 +1,30 @@
 {
+  "ekklesiaResults": {
+    "ballots": "Intersect 预算投票",
+    "offChain": "链下 · Ekklesia",
+    "empty": "没有该 DRep 参与 Intersect 预算投票的记录。",
+    "period": "投票期间：<start></start> 至 <end></end>",
+    "ballotPower": "投票权重（原始单位）：{power}",
+    "results": "Ekklesia DRep 投票结果",
+    "loading": "正在加载…",
+    "resultsError": "无法加载 Ekklesia 投票结果。",
+    "ballotsError": "无法加载预算投票记录。",
+    "retry": "重试",
+    "certifiedOn": "于 <date></date> 认证",
+    "certified": "已认证",
+    "historical": "历史最终结果 · 未认证",
+    "provisional": "暂定",
+    "Yes": "赞成",
+    "No": "反对",
+    "Abstain": "弃权",
+    "optionValue": "权重 {power}（原始单位） · {count} 票",
+    "participants": "据报参与投票的 DRep：{count}",
+    "abstainers": "据报弃权的 DRep：{count}",
+    "threshold": "门槛：{comparator} 赞成与反对投票总权重的 {percent}",
+    "thresholdUnknown": "无法判定是否达标：赞成和反对的投票总权重为零或未知。",
+    "thresholdMet": "达到门槛",
+    "thresholdNotMet": "未达到门槛"
+  },
   "surveyResponses": {
     "surveyCancelled": "未计入统计：调查已取消",
     "title": "调查答复",
@@ -6269,6 +6295,39 @@
       "empty": "没有符合此筛选条件的行动。",
       "excluded": "{count, plural, other {另有 # 项开放行动未列出，因为权益池无法对其投票。}}",
       "allLive": "查看所有开放行动"
+    },
+    "assist": {
+      "title": "用 AI 起草",
+      "intro": "连接你自己的 OpenRouter 账户，即可起草摘要并回答核对清单。请求费用从你的 OpenRouter 额度中扣除，而不是由 1694.io 支付。",
+      "privacy": "治理行动的文本和所引用的宪法章节会发送给 OpenRouter。你的草稿不会被发送。",
+      "connect": "连接 OpenRouter",
+      "connected": "已连接 OpenRouter。",
+      "manage": "在 OpenRouter 管理密钥",
+      "disconnect": "断开连接",
+      "generate": "生成摘要和核对清单",
+      "generating": "正在起草…",
+      "summaryTitle": "建议的摘要",
+      "insert": "插入理由",
+      "inserted": "摘要已添加到你的理由中。",
+      "filled": "{count, plural, =0 {核对清单中的问题都已有答案，因此未作更改。} other {已填写 # 个未回答的核对清单问题。}}",
+      "check": "AI 的回答可能有误。发布前请对照宪法逐条核对。",
+      "unavailable": "AI 起草功能暂不可用。",
+      "loadFailed": "无法检查你的 OpenRouter 连接。",
+      "connectFailed": "无法打开 OpenRouter，请重试。",
+      "notConnected": "请先连接 OpenRouter。",
+      "unauthorized": "OpenRouter 已不再接受此密钥，请重新连接。",
+      "paymentRequired": "你的 OpenRouter 账户余额不足以完成此请求。",
+      "rateLimited": "OpenRouter 繁忙，请一分钟后重试。",
+      "failed": "起草失败。你的文本未受影响，请重试。",
+      "callback": {
+        "title": "正在连接 OpenRouter",
+        "working": "正在完成连接…",
+        "connected": "已连接 OpenRouter。你可以关闭此窗口。",
+        "declined": "未连接 OpenRouter。",
+        "expired": "此连接请求已过期。请从理由页面重新开始。",
+        "failed": "无法连接 OpenRouter。请从理由页面重新开始。",
+        "back": "返回理由"
+      }
     }
   },
   "entityTies": {
@@ -6817,5 +6876,56 @@
       "mbo": "MBO 与团体",
       "voter": "投票人"
     }
+  },
+  "catalystProposals": {
+    "logo": "Catalyst Explorer",
+    "title": "{name} 的 Project Catalyst 提案",
+    "railTitle": "Project Catalyst 提案",
+    "fundedOf": "{funded}/{total} 获得资助",
+    "filtersLabel": "显示提案",
+    "filters": {
+      "all": "全部 {count}",
+      "completed": "已完成 {count}",
+      "open": "进行中 {count}",
+      "did-not-finish": "未完成 {count}",
+      "not-funded": "未获资助 {count}"
+    },
+    "completionLabel": "完成情况",
+    "completion": {
+      "completed": "已完成",
+      "open": "进行中",
+      "did-not-finish": "未完成",
+      "not-started": "未开始"
+    },
+    "pausedSuffix": "{label} · 已暂停",
+    "notStartedHint": "从未获得资助，因此没有可跟踪的交付",
+    "fundingStatus": {
+      "funded": "已获资助",
+      "not_approved": "未获批准",
+      "over_budget": "超出预算",
+      "pending": "待定",
+      "withdrawn": "已撤回",
+      "canceled": "已取消",
+      "leftover": "剩余资金",
+      "other": "未知"
+    },
+    "awarded": "获批",
+    "requested": "申请金额",
+    "paidOf": "已支付（共 {amount}）",
+    "open": "在 Catalyst Explorer 中打开",
+    "source": "实时数据来自 Catalyst Explorer · 团体",
+    "viewGroup": "查看团体",
+    "showAll": "显示全部 {count} 项",
+    "showFewer": "收起",
+    "allProposals": "全部 {count} 个提案",
+    "summary": "Catalyst 上 <b>{total}</b> 个 · <b>{funded}</b> 个获得资助",
+    "completedCount": "<b>{count}</b> 个已完成",
+    "openCount": "<b>{count}</b> 个进行中",
+    "didNotFinishCount": "<b>{count}</b> 个未完成",
+    "groupLink": "{name} 在 Catalyst Explorer：{total} 个提案，{funded} 个获得资助",
+    "loading": "正在加载 Project Catalyst 提案",
+    "failed": "Catalyst Explorer 暂时没有响应。",
+    "retry": "重试",
+    "emptyFilter": "此筛选条件下没有内容。"
   }
 }

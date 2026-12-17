@@ -15,7 +15,7 @@ try {
       env: {
         ...process.env,
         NEXT_PUBLIC_BASE_URL_API: api.origin,
-        NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED: 'true',
+        ENTITY_CLAIMS_ENABLED: 'true',
       },
       stdio: 'inherit',
     });

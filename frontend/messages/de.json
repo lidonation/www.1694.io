@@ -1,4 +1,30 @@
 {
+  "ekklesiaResults": {
+    "ballots": "Intersect-Haushaltsabstimmungen",
+    "offChain": "Off-Chain · Ekklesia",
+    "empty": "Für diesen DRep sind keine Stimmen zu Intersect-Haushaltsabstimmungen erfasst.",
+    "period": "Abstimmungszeitraum: <start></start> bis <end></end>",
+    "ballotPower": "Stimmgewicht (Quelleinheiten): {power}",
+    "results": "Ekklesia-Ergebnisse der DReps",
+    "loading": "Wird geladen…",
+    "resultsError": "Die Ekklesia-Ergebnisse konnten nicht geladen werden.",
+    "ballotsError": "Die Haushaltsstimmen konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "certifiedOn": "Zertifiziert am <date></date>",
+    "certified": "Zertifiziert",
+    "historical": "Historisches Endergebnis · nicht zertifiziert",
+    "provisional": "Vorläufig",
+    "Yes": "Ja",
+    "No": "Nein",
+    "Abstain": "Enthaltung",
+    "optionValue": "{power} Stimmgewicht (Quelleinheiten) · {count} Stimmen",
+    "participants": "Gemeldete DRep-Beteiligung: {count}",
+    "abstainers": "Gemeldete DRep-Enthaltungen: {count}",
+    "threshold": "Schwelle: {comparator} {percent} des Ja- und Nein-Stimmgewichts",
+    "thresholdUnknown": "Schwelle nicht bewertet: Das Ja- und Nein-Stimmgewicht ist null oder unvollständig.",
+    "thresholdMet": "Schwelle erreicht",
+    "thresholdNotMet": "Schwelle nicht erreicht"
+  },
   "surveyResponses": {
     "surveyCancelled": "Nicht gezählt: Umfrage abgebrochen",
     "title": "Umfrageantworten",
@@ -6269,6 +6295,39 @@
       "empty": "Keine Aktionen entsprechen diesem Filter.",
       "excluded": "{count, plural, one {# weitere offene Aktion wird nicht angezeigt, weil Stake-Pools darüber nicht abstimmen können.} other {# weitere offene Aktionen werden nicht angezeigt, weil Stake-Pools darüber nicht abstimmen können.}}",
       "allLive": "Alle offenen Aktionen ansehen"
+    },
+    "assist": {
+      "title": "Mit KI entwerfen",
+      "intro": "Verbinde dein eigenes OpenRouter-Konto, um eine Zusammenfassung zu entwerfen und die Checkliste zu beantworten. Die Anfragen werden mit deinem OpenRouter-Guthaben bezahlt, nicht von 1694.io.",
+      "privacy": "Der Text der Maßnahme und die zitierten Abschnitte der Verfassung werden an OpenRouter gesendet. Dein Entwurf nicht.",
+      "connect": "OpenRouter verbinden",
+      "connected": "OpenRouter ist verbunden.",
+      "manage": "Schlüssel bei OpenRouter verwalten",
+      "disconnect": "Trennen",
+      "generate": "Zusammenfassung und Checkliste erstellen",
+      "generating": "Wird entworfen…",
+      "summaryTitle": "Vorgeschlagene Zusammenfassung",
+      "insert": "In die Begründung einfügen",
+      "inserted": "Zusammenfassung zu deiner Begründung hinzugefügt.",
+      "filled": "{count, plural, =0 {Alle Fragen der Checkliste waren schon beantwortet, daher wurde nichts geändert.} one {# unbeantwortete Frage der Checkliste wurde ausgefüllt.} other {# unbeantwortete Fragen der Checkliste wurden ausgefüllt.}}",
+      "check": "KI-Antworten können falsch sein. Prüfe jede Antwort anhand der Verfassung, bevor du veröffentlichst.",
+      "unavailable": "Entwerfen mit KI ist gerade nicht verfügbar.",
+      "loadFailed": "Deine OpenRouter-Verbindung konnte nicht geprüft werden.",
+      "connectFailed": "OpenRouter konnte nicht geöffnet werden. Versuche es erneut.",
+      "notConnected": "Verbinde zuerst OpenRouter.",
+      "unauthorized": "OpenRouter akzeptiert diesen Schlüssel nicht mehr. Verbinde dich erneut.",
+      "paymentRequired": "Dein OpenRouter-Konto hat kein Guthaben mehr für diese Anfrage.",
+      "rateLimited": "OpenRouter ist ausgelastet. Versuche es in einer Minute erneut.",
+      "failed": "Entwurf fehlgeschlagen. Dein Text ist unverändert; versuche es erneut.",
+      "callback": {
+        "title": "OpenRouter wird verbunden",
+        "working": "Verbindung wird abgeschlossen…",
+        "connected": "OpenRouter ist verbunden. Du kannst dieses Fenster schließen.",
+        "declined": "OpenRouter wurde nicht verbunden.",
+        "expired": "Diese Verbindungsanfrage ist abgelaufen. Beginne erneut bei der Begründung.",
+        "failed": "OpenRouter konnte nicht verbunden werden. Beginne erneut bei der Begründung.",
+        "back": "Zurück zur Begründung"
+      }
     }
   },
   "entityTies": {
@@ -6817,5 +6876,56 @@
       "mbo": "MBOs & Gruppen",
       "voter": "Wähler"
     }
+  },
+  "catalystProposals": {
+    "logo": "Catalyst Explorer",
+    "title": "Project-Catalyst-Anträge von {name}",
+    "railTitle": "Project-Catalyst-Anträge",
+    "fundedOf": "{funded}/{total} finanziert",
+    "filtersLabel": "Anträge anzeigen",
+    "filters": {
+      "all": "Alle {count}",
+      "completed": "Abgeschlossen {count}",
+      "open": "Laufend {count}",
+      "did-not-finish": "Nicht abgeschlossen {count}",
+      "not-funded": "Nicht finanziert {count}"
+    },
+    "completionLabel": "Umsetzung",
+    "completion": {
+      "completed": "Abgeschlossen",
+      "open": "Laufend",
+      "did-not-finish": "Nicht abgeschlossen",
+      "not-started": "Nicht begonnen"
+    },
+    "pausedSuffix": "{label} · pausiert",
+    "notStartedHint": "Nie finanziert, daher keine Umsetzung zu verfolgen",
+    "fundingStatus": {
+      "funded": "Finanziert",
+      "not_approved": "Nicht angenommen",
+      "over_budget": "Über Budget",
+      "pending": "Ausstehend",
+      "withdrawn": "Zurückgezogen",
+      "canceled": "Abgesagt",
+      "leftover": "Restmittel",
+      "other": "Unbekannt"
+    },
+    "awarded": "bewilligt",
+    "requested": "beantragt",
+    "paidOf": "ausgezahlt von {amount}",
+    "open": "Auf Catalyst Explorer öffnen",
+    "source": "Live von Catalyst Explorer · Gruppe",
+    "viewGroup": "Gruppe ansehen",
+    "showAll": "Alle {count} anzeigen",
+    "showFewer": "Weniger anzeigen",
+    "allProposals": "Alle {count} Anträge",
+    "summary": "<b>{total}</b> bei Catalyst · <b>{funded}</b> finanziert",
+    "completedCount": "<b>{count}</b> abgeschlossen",
+    "openCount": "<b>{count}</b> laufend",
+    "didNotFinishCount": "<b>{count}</b> nicht abgeschlossen",
+    "groupLink": "{name} auf Catalyst Explorer: {total} Anträge, {funded} finanziert",
+    "loading": "Project-Catalyst-Anträge werden geladen",
+    "failed": "Catalyst Explorer antwortet gerade nicht.",
+    "retry": "Erneut versuchen",
+    "emptyFilter": "Für diesen Filter gibt es nichts."
   }
 }

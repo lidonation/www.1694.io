@@ -1,3 +1,4 @@
+import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import { liveStakeFor, loadLiveStake } from './gateway-live-stake';
 import { lovelaceAsAdaOrNull } from './drep-stake.util';
 import { compareDrepMatches, matchForDrep } from './drep-match';
@@ -5,6 +6,7 @@ import type { DrepMatches } from './drep-match.contract';
 import { snapshotDrepAlias } from './delegator-stake.sql';
 import { loadTimelineFigures } from './timeline-figures';
 import {
+  Inject,
   BadRequestException,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -34,6 +36,8 @@ import { isVotingOption } from './drep-stake.util';
 @Injectable()
 export class GovernanceService {
   constructor(
+    @Inject(RuntimeConfigService)
+    private readonly runtime: Pick<RuntimeConfigService, 'isEnabled'>,
     @InjectDataSource('default')
     private governanceDataSource: DataSource,
     private configService: ConfigService,
@@ -262,8 +266,7 @@ export class GovernanceService {
       {
         chain: this.blockfrostService,
         timeline: this.drepTimeline,
-        pollActivity:
-          this.configService.get<string>('CIP179_FEED_ACTIVITY') === 'true',
+        pollActivity: this.runtime.isEnabled('activity-feed-cip179'),
         actions: this.gatewayActions,
       },
       voterId,

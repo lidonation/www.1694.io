@@ -1,5 +1,9 @@
 import { describe, expect, test, vi } from 'vitest';
-import { buildSitemap, sitemapXml, sitemapEnabled } from '@/lib/sitemap';
+import {
+  buildSitemap,
+  sitemapXml,
+  sitemapRequestEligible,
+} from '@/lib/sitemap';
 
 const id = 'a'.repeat(56);
 const view = 'b'.repeat(56);
@@ -107,9 +111,9 @@ describe('public sitemap inventory', () => {
   });
 
   test('escapes XML and enables only explicit same-origin mainnet production', () => {
-    const env = { SITEMAP_ENABLED: 'true', NEXT_PUBLIC_NETWORK_ID: '1' };
+    const env = { NEXT_PUBLIC_NETWORK_ID: '1' };
     expect(
-      sitemapEnabled(
+      sitemapRequestEligible(
         new Request('https://www.1694.io/sitemap.xml'),
         'https://www.1694.io',
         env,
@@ -119,19 +123,19 @@ describe('public sitemap inventory', () => {
       'https://preview.1694.io/sitemap.xml',
       'http://www.1694.io/sitemap.xml',
     ]) {
-      expect(sitemapEnabled(new Request(url), 'https://www.1694.io', env)).toBe(
-        false,
-      );
+      expect(
+        sitemapRequestEligible(new Request(url), 'https://www.1694.io', env),
+      ).toBe(false);
     }
     expect(
-      sitemapEnabled(
+      sitemapRequestEligible(
         new Request('https://www.1694.io/sitemap.xml'),
         'https://www.1694.io',
         {},
       ),
     ).toBe(false);
     expect(
-      sitemapEnabled(
+      sitemapRequestEligible(
         new Request('https://www.1694.io/sitemap.xml'),
         'https://www.1694.io',
         {
@@ -141,7 +145,7 @@ describe('public sitemap inventory', () => {
       ),
     ).toBe(false);
     expect(
-      sitemapEnabled(
+      sitemapRequestEligible(
         new Request('http://127.0.0.1:3000/sitemap.xml', {
           headers: { Host: 'www.1694.io', 'X-Forwarded-Proto': 'https' },
         }),
@@ -150,7 +154,7 @@ describe('public sitemap inventory', () => {
       ),
     ).toBe(true);
     expect(
-      sitemapEnabled(
+      sitemapRequestEligible(
         new Request('http://127.0.0.1:3000/sitemap.xml', {
           headers: { Host: 'preview.1694.io', 'X-Forwarded-Proto': 'https' },
         }),

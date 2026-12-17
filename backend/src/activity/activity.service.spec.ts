@@ -1,3 +1,4 @@
+import { runtimeFixture } from '../runtime-config/runtime-config.fixture';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
@@ -84,6 +85,7 @@ describe('activity chain epoch', () => {
               }),
       } as unknown as BlockfrostService;
       const service = new ActivityService(
+        runtimeFixture(new ConfigService()),
         source,
         new ConfigService(),
         chain,
@@ -118,6 +120,7 @@ describe('activity chain epoch', () => {
 describe('activity head polls', () => {
   it('keep delivering new items when the figures cards cannot be read', async () => {
     const service = new ActivityService(
+      runtimeFixture(new ConfigService({ CARDANO_NETWORK: 'preview' })),
       {} as DataSource,
       new ConfigService({ CARDANO_NETWORK: 'preview' }),
       {} as BlockfrostService,
@@ -169,6 +172,7 @@ describe('activity delegations from the gateway', () => {
       Promise.resolve({ delegations: [delegation], next: null }),
     );
     const service = new ActivityService(
+      runtimeFixture(new ConfigService({ CARDANO_NETWORK: 'preview' })),
       { query } as unknown as DataSource,
       new ConfigService({ CARDANO_NETWORK: 'preview' }),
       {
@@ -214,6 +218,7 @@ describe('activity delegations from the gateway', () => {
   it('reads no delegations under an action filter', async () => {
     const delegations = vi.fn();
     const service = new ActivityService(
+      runtimeFixture(new ConfigService({ CARDANO_NETWORK: 'preview' })),
       {
         query: () =>
           Promise.resolve([

@@ -31,6 +31,10 @@ import { TeamMembershipService } from './team/team-membership.service';
 import { VotingCenterTeamController } from './team/team.controller';
 import { NativeTeamSigningController } from './team/native-team-signing.controller';
 import { NativeTeamSigningStore } from './team/native-team-signing.store';
+import { AiModule } from '../ai/ai.module';
+import { ConstitutionModule } from '../constitution/constitution.module';
+import { RationaleAssistController } from './rationale-assist.controller';
+import { RationaleAssistService } from './rationale-assist.service';
 
 @Module({
   imports: [
@@ -42,6 +46,8 @@ import { NativeTeamSigningStore } from './team/native-team-signing.store';
     BlockfrostModule,
     VotingCenterFeesModule,
     GatewayActionsModule,
+    AiModule,
+    ConstitutionModule,
   ],
   controllers: [
     BallotController,
@@ -50,6 +56,7 @@ import { NativeTeamSigningStore } from './team/native-team-signing.store';
     DrepQueueController,
     DelegatorRecordController,
     RationaleController,
+    RationaleAssistController,
     NoteKeyAnnouncementController,
     DrepVoteController,
     DrepBatchController,
@@ -70,6 +77,7 @@ import { NativeTeamSigningStore } from './team/native-team-signing.store';
     NativeTeamSigningStore,
     TeamMembershipService,
     TeamVoteService,
+    RationaleAssistService,
   ],
 })
 export class VotingCenterModule {}

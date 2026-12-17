@@ -61,6 +61,11 @@ export const entitiesResponse = z.object({
         governanceActionsCount: count,
         offChainProposalsCount: count,
         awarded,
+        catalystGroup: z
+          .string()
+          .regex(/^[a-z0-9]+(?:[-.][a-z0-9]+)*$/)
+          .nullish()
+          .catch(null),
       }),
     )
     .max(entityDirectoryPageSize),

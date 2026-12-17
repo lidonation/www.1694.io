@@ -1,3 +1,4 @@
+import { runtimeFixture } from '../src/runtime-config/runtime-config.fixture';
 import 'reflect-metadata';
 import { bech32 } from 'bech32';
 import {
@@ -79,6 +80,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     ) as [string, unknown[]][];
   const makeService = () =>
     new ActivityService(
+      runtimeFixture(new ConfigService()),
       source,
       new ConfigService(),
       gatewayAtEpoch(650) as unknown as BlockfrostService,
@@ -191,6 +193,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       },
     } as unknown as BlockfrostService;
     service = new ActivityService(
+      runtimeFixture(new ConfigService({ CIP179_FEED_ACTIVITY: 'true' })),
       source,
       new ConfigService({ CIP179_FEED_ACTIVITY: 'true' }),
       chain,
@@ -247,6 +250,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     ];
     const recent = vi.fn(() => Promise.resolve({ rows }));
     service = new ActivityService(
+      runtimeFixture(new ConfigService()),
       source,
       new ConfigService(),
       gatewayAtEpoch(650) as unknown as BlockfrostService,
@@ -306,6 +310,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     // Deliberately keep the seed votes' November timestamps: their supplied epochs must win.
     const log = await seededDrepVotes(source)();
     service = new ActivityService(
+      runtimeFixture(new ConfigService()),
       source,
       new ConfigService(),
       gatewayAtEpoch(1504) as unknown as BlockfrostService,
@@ -930,6 +935,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       ),
     });
     service = new ActivityService(
+      runtimeFixture(config),
       source,
       config,
       gatewayAtEpoch(650) as unknown as BlockfrostService,

@@ -1,3 +1,4 @@
+import { runtimeFixture } from '../runtime-config/runtime-config.fixture';
 import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -64,6 +65,7 @@ describe('activity gateway names', () => {
     } as unknown as BlockfrostService;
     const dreps = new DrepGatewayReads(chain);
     const service = new ActivityService(
+      runtimeFixture(new ConfigService()),
       source,
       new ConfigService(),
       chain,

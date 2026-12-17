@@ -1,3 +1,5 @@
+import { z } from 'zod';
+import { syncedProposalId } from './synced-proposal.contract';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { UploadSizeFilter } from '../attachment/upload-validation';
 import { UPLOAD_MAX_BYTES } from '../attachment/upload-contract';
@@ -171,7 +173,15 @@ export class ActionsProposalsController {
   }
   @Get(':id/poll/tally')
   @Header('Cache-Control', 'public, max-age=0, must-revalidate')
-  tally(@Param('id', new ZodValidationPipe(budgetId)) id: string) {
+  tally(
+    @Param(
+      'id',
+      new ZodValidationPipe(
+        z.union([budgetId, z.string().regex(syncedProposalId)]),
+      ),
+    )
+    id: string,
+  ) {
     return this.actionsProposalsService.tally(id);
   }
 }

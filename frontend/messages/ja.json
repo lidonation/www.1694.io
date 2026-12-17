@@ -1,4 +1,30 @@
 {
+  "ekklesiaResults": {
+    "ballots": "Intersect 予算投票",
+    "offChain": "オフチェーン · Ekklesia",
+    "empty": "この DRep の Intersect 予算投票は記録されていません。",
+    "period": "投票期間：<start></start> ～ <end></end>",
+    "ballotPower": "投票力（元データの単位）：{power}",
+    "results": "Ekklesia の DRep 投票結果",
+    "loading": "読み込み中…",
+    "resultsError": "Ekklesia の結果を読み込めませんでした。",
+    "ballotsError": "予算投票を読み込めませんでした。",
+    "retry": "再試行",
+    "certifiedOn": "<date></date>に認証済み",
+    "certified": "認証済み",
+    "historical": "過去の最終結果 · 未認証",
+    "provisional": "暫定",
+    "Yes": "賛成",
+    "No": "反対",
+    "Abstain": "棄権",
+    "optionValue": "投票力 {power}（元データの単位） · {count} 票",
+    "participants": "報告された DRep の参加数：{count}",
+    "abstainers": "報告された DRep の棄権数：{count}",
+    "threshold": "しきい値：賛成と反対の投票力の合計の {comparator} {percent}",
+    "thresholdUnknown": "賛成・反対の投票力の合計がゼロまたは不明のため、しきい値は未判定です。",
+    "thresholdMet": "しきい値を達成",
+    "thresholdNotMet": "しきい値に未達"
+  },
   "surveyResponses": {
     "surveyCancelled": "集計対象外：アンケートがキャンセルされました",
     "title": "アンケートの回答",
@@ -6269,6 +6295,39 @@
       "empty": "このフィルターに一致するアクションはありません。",
       "excluded": "{count, plural, other {受付中の他の#件は、ステークプールが投票できないため表示されていません。}}",
       "allLive": "受付中のすべてのアクションを表示"
+    },
+    "assist": {
+      "title": "AIで下書き",
+      "intro": "ご自身のOpenRouterアカウントを接続すると、要約の下書きとチェックリストへの回答を作成できます。リクエストは1694.ioではなく、あなたのOpenRouterクレジットに請求されます。",
+      "privacy": "アクションの本文と引用された憲法の条項がOpenRouterに送信されます。あなたの下書きは送信されません。",
+      "connect": "OpenRouterを接続",
+      "connected": "OpenRouterに接続しました。",
+      "manage": "OpenRouterでキーを管理",
+      "disconnect": "接続を解除",
+      "generate": "要約とチェックリストを作成",
+      "generating": "下書き中…",
+      "summaryTitle": "提案された要約",
+      "insert": "理由に挿入",
+      "inserted": "要約を理由に追加しました。",
+      "filled": "{count, plural, =0 {チェックリストの質問はすべて回答済みのため、変更していません。} other {未回答のチェックリスト項目を#件入力しました。}}",
+      "check": "AIの回答は誤っている場合があります。公開する前に、各回答を憲法と照らし合わせて確認してください。",
+      "unavailable": "現在、AIによる下書きは利用できません。",
+      "loadFailed": "OpenRouterの接続状態を確認できませんでした。",
+      "connectFailed": "OpenRouterを開けませんでした。もう一度お試しください。",
+      "notConnected": "先にOpenRouterを接続してください。",
+      "unauthorized": "OpenRouterがこのキーを受け付けなくなりました。もう一度接続してください。",
+      "paymentRequired": "OpenRouterアカウントにこのリクエストに必要なクレジットが残っていません。",
+      "rateLimited": "OpenRouterが混み合っています。1分後にもう一度お試しください。",
+      "failed": "下書きを作成できませんでした。本文はそのままです。もう一度お試しください。",
+      "callback": {
+        "title": "OpenRouterに接続中",
+        "working": "接続を完了しています…",
+        "connected": "OpenRouterに接続しました。このウィンドウを閉じてかまいません。",
+        "declined": "OpenRouterは接続されませんでした。",
+        "expired": "この接続リクエストは期限切れです。理由の画面からやり直してください。",
+        "failed": "OpenRouterに接続できませんでした。理由の画面からやり直してください。",
+        "back": "理由に戻る"
+      }
     }
   },
   "entityTies": {
@@ -6817,5 +6876,56 @@
       "mbo": "MBO・グループ",
       "voter": "投票者"
     }
+  },
+  "catalystProposals": {
+    "logo": "Catalyst Explorer",
+    "title": "{name}のProject Catalyst提案",
+    "railTitle": "Project Catalyst提案",
+    "fundedOf": "{funded}/{total}件が資金獲得",
+    "filtersLabel": "表示する提案",
+    "filters": {
+      "all": "すべて {count}",
+      "completed": "完了 {count}",
+      "open": "進行中 {count}",
+      "did-not-finish": "未完了 {count}",
+      "not-funded": "資金未獲得 {count}"
+    },
+    "completionLabel": "進捗",
+    "completion": {
+      "completed": "完了",
+      "open": "進行中",
+      "did-not-finish": "未完了",
+      "not-started": "未着手"
+    },
+    "pausedSuffix": "{label}・一時停止",
+    "notStartedHint": "資金を獲得していないため、追跡する進捗はありません",
+    "fundingStatus": {
+      "funded": "資金獲得",
+      "not_approved": "不承認",
+      "over_budget": "予算超過",
+      "pending": "保留中",
+      "withdrawn": "取り下げ",
+      "canceled": "中止",
+      "leftover": "残余資金",
+      "other": "不明"
+    },
+    "awarded": "の交付",
+    "requested": "の申請",
+    "paidOf": "{amount}のうち支払済み",
+    "open": "Catalyst Explorerで開く",
+    "source": "Catalyst Explorerからのライブデータ・グループ",
+    "viewGroup": "グループを見る",
+    "showAll": "{count}件をすべて表示",
+    "showFewer": "表示を減らす",
+    "allProposals": "全{count}件の提案",
+    "summary": "Catalystで<b>{total}</b>件・<b>{funded}</b>件が資金獲得",
+    "completedCount": "<b>{count}</b>件完了",
+    "openCount": "<b>{count}</b>件進行中",
+    "didNotFinishCount": "<b>{count}</b>件未完了",
+    "groupLink": "Catalyst Explorerの{name}：提案{total}件、資金獲得{funded}件",
+    "loading": "Project Catalyst提案を読み込んでいます",
+    "failed": "Catalyst Explorerが現在応答していません。",
+    "retry": "再試行",
+    "emptyFilter": "このフィルターに該当するものはありません。"
   }
 }

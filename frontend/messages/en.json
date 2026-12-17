@@ -1,4 +1,30 @@
 {
+  "ekklesiaResults": {
+    "ballots": "Intersect budget ballots",
+    "offChain": "Off-chain · Ekklesia",
+    "empty": "This DRep has no recorded Intersect budget-ballot votes.",
+    "period": "Voting period: <start></start> to <end></end>",
+    "ballotPower": "Voting power (source units): {power}",
+    "results": "Ekklesia DRep results",
+    "loading": "Loading…",
+    "resultsError": "Ekklesia results could not be loaded.",
+    "ballotsError": "Budget-ballot votes could not be loaded.",
+    "retry": "Try again",
+    "certifiedOn": "Certified on <date></date>",
+    "certified": "Certified",
+    "historical": "Historical final · not certified",
+    "provisional": "Provisional",
+    "Yes": "Yes",
+    "No": "No",
+    "Abstain": "Abstain",
+    "optionValue": "{power} power (source units) · {count} votes",
+    "participants": "Reported DRep participation: {count}",
+    "abstainers": "Reported DRep abstainers: {count}",
+    "threshold": "Threshold: {comparator} {percent} of Yes + No voting power",
+    "thresholdUnknown": "Threshold not evaluated: Yes + No voting power is zero or incomplete.",
+    "thresholdMet": "Threshold met",
+    "thresholdNotMet": "Threshold not met"
+  },
   "surveyResponses": {
     "surveyCancelled": "Not counted: survey cancelled",
     "title": "Survey responses",
@@ -6270,6 +6296,39 @@
       "notCounted": "Not counted: {walletsWithoutDrep, number} wallets without DRep delegation and {votingBodyAnswers, number} voting-body answers.",
       "noSurvey": "No survey is ready for this action yet.",
       "differs": "Your vote differs from the network"
+    },
+    "assist": {
+      "title": "Draft with AI",
+      "intro": "Connect your own OpenRouter account to draft a summary and answer the checklist. Requests are billed to your OpenRouter credits, not to 1694.io.",
+      "privacy": "The action text and the cited Constitution sections are sent to OpenRouter. Your draft is not.",
+      "connect": "Connect OpenRouter",
+      "connected": "OpenRouter connected.",
+      "manage": "Manage key on OpenRouter",
+      "disconnect": "Disconnect",
+      "generate": "Generate summary and checklist",
+      "generating": "Drafting…",
+      "summaryTitle": "Suggested summary",
+      "insert": "Insert into rationale",
+      "inserted": "Summary added to your rationale.",
+      "filled": "{count, plural, =0 {Every checklist question already had an answer, so none were changed.} one {# unanswered checklist question was filled.} other {# unanswered checklist questions were filled.}}",
+      "check": "AI answers can be wrong. Check each one against the Constitution before you publish.",
+      "unavailable": "Drafting with AI is not available right now.",
+      "loadFailed": "Could not check your OpenRouter connection.",
+      "connectFailed": "Could not open OpenRouter. Try again.",
+      "notConnected": "Connect OpenRouter first.",
+      "unauthorized": "OpenRouter no longer accepts this key. Connect again.",
+      "paymentRequired": "Your OpenRouter account has no credit left for this request.",
+      "rateLimited": "OpenRouter is busy. Try again in a minute.",
+      "failed": "Could not draft. Your text is intact; try again.",
+      "callback": {
+        "title": "Connecting OpenRouter",
+        "working": "Finishing the connection…",
+        "connected": "OpenRouter connected. You can close this window.",
+        "declined": "OpenRouter was not connected.",
+        "expired": "This connection request expired. Start again from the rationale.",
+        "failed": "Could not connect OpenRouter. Start again from the rationale.",
+        "back": "Back to the rationale"
+      }
     }
   },
   "entityTies": {
@@ -6818,5 +6877,56 @@
       "mbo": "MBOs & groups",
       "voter": "Voters"
     }
+  },
+  "catalystProposals": {
+    "logo": "Catalyst Explorer",
+    "title": "Project Catalyst proposals by {name}",
+    "railTitle": "Project Catalyst proposals",
+    "fundedOf": "{funded}/{total} funded",
+    "filtersLabel": "Show proposals",
+    "filters": {
+      "all": "All {count}",
+      "completed": "Completed {count}",
+      "open": "Open {count}",
+      "did-not-finish": "Did not finish {count}",
+      "not-funded": "Not funded {count}"
+    },
+    "completionLabel": "Completion",
+    "completion": {
+      "completed": "Completed",
+      "open": "Open",
+      "did-not-finish": "Did not finish",
+      "not-started": "Not started"
+    },
+    "pausedSuffix": "{label} · paused",
+    "notStartedHint": "Never funded, so no delivery to track",
+    "fundingStatus": {
+      "funded": "Funded",
+      "not_approved": "Not approved",
+      "over_budget": "Over budget",
+      "pending": "Pending",
+      "withdrawn": "Withdrawn",
+      "canceled": "Cancelled",
+      "leftover": "Leftover",
+      "other": "Unknown"
+    },
+    "awarded": "awarded",
+    "requested": "requested",
+    "paidOf": "paid of {amount}",
+    "open": "Open on Catalyst Explorer",
+    "source": "Live from Catalyst Explorer · group",
+    "viewGroup": "View group",
+    "showAll": "Show all {count}",
+    "showFewer": "Show fewer",
+    "allProposals": "All {count} proposals",
+    "summary": "<b>{total}</b> on Catalyst · <b>{funded}</b> funded",
+    "completedCount": "<b>{count}</b> completed",
+    "openCount": "<b>{count}</b> open",
+    "didNotFinishCount": "<b>{count}</b> did not finish",
+    "groupLink": "{name} on Catalyst Explorer: {total} proposals, {funded} funded",
+    "loading": "Loading Project Catalyst proposals",
+    "failed": "Catalyst Explorer is not answering right now.",
+    "retry": "Try again",
+    "emptyFilter": "Nothing in this filter."
   }
 }

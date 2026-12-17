@@ -24,6 +24,7 @@ import {
 } from '@/lib/drepVotes';
 import { locateDRepGovAction } from '@/services/requests/getDRepGovActionsVotes';
 import { VoteRationaleEntry, VotesOwnerBand } from './OwnerVoteRationale';
+import { BudgetBallotVotes } from './BudgetBallotVotes';
 import { VoteSplitBar } from './VoteSplitBar';
 import { GovernanceReferenceCard } from '@/components/governance/GovernanceReferenceCard';
 import { GovernanceTallyRecovery } from '@/components/governance/GovernanceTallyRecovery';
@@ -74,7 +75,15 @@ export function VotesTab({
           }}
         />
       ) : (
-        <ListVotes key={drepId} drepId={drepId} state={state} opening={seed} />
+        <>
+          <ListVotes
+            key={drepId}
+            drepId={drepId}
+            state={state}
+            opening={seed}
+          />
+          <BudgetBallotVotes drepId={drepId} />
+        </>
       )}
     </div>
   );

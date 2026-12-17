@@ -1,3 +1,4 @@
+import { resetRuntimeConfigCache } from '@/lib/runtimeConfig.server';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { entityRouteResponse } from '@/lib/entityRouteResponse';
 
@@ -254,3 +255,52 @@ test.each(['other', 'wrong_wallet', 'unknown', 'other&subject=wrong_detail'])(
     expect(target.search).not.toContain('secret');
   },
 );
+
+test('direct claim entry follows the revision, without intercepting the confirmation route', async () => {
+  vi.useFakeTimers();
+  vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'http://api.example.test');
+  let revision = 1;
+  let enabled = false;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () =>
+      Response.json({
+        schema: 1,
+        revision,
+        status: 'fresh',
+        overrides: { 'entity-claim-entry': enabled },
+      }),
+    ),
+  );
+  const base =
+    'https://site.test/en/cardano-treasury-funded-entities/kijani-labs';
+  const lookup = vi.fn(async () => ({
+    status: 'found' as const,
+    value: {} as never,
+  }));
+  const request = () =>
+    entityRouteResponse(new URL(`${base}/claim`), { head: true, lookup });
+  try {
+    expect((await request())?.status).toBe(404);
+    expect(lookup).not.toHaveBeenCalled();
+    revision++;
+    enabled = true;
+    vi.advanceTimersByTime(15_001);
+    expect(await request()).toBeNull();
+    expect(lookup).toHaveBeenCalledOnce();
+    revision++;
+    enabled = false;
+    vi.advanceTimersByTime(15_001);
+    expect((await request())?.status).toBe(404);
+    expect(
+      await entityRouteResponse(
+        new URL('https://site.test/en/entity-claims/confirm?token=test'),
+        { lookup },
+      ),
+    ).toBeNull();
+  } finally {
+    resetRuntimeConfigCache();
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
+  }
+});

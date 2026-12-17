@@ -23,6 +23,11 @@ case "${NEXT_PUBLIC_NETWORK_ID-0}" in
     ;;
 esac
 
+# Legacy deployments still supply the old public key. The server alone now
+# reads the baseline, so never substitute its value into built client assets.
+export ENTITY_CLAIMS_ENABLED="${ENTITY_CLAIMS_ENABLED-${NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED-false}}"
+unset NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED
+
 # One sed program for every key, applied once to each file that carries a
 # token. Rewriting the whole tree once per key outran the liveness probe on a
 # CPU-limited pod. Keys sorted by length descending so a shorter key never
