@@ -11,8 +11,11 @@ both networks, without substituting voting power for staked ADA.
   settlement depth (432 Preview, 2160 Mainnet); missing/rolled-back observations
   remain gaps. No network is enabled by this code change.
 - R3: distinct delegating-address history is shared by DRep and Delegation
-  analytics, independent from DRep turnout/distribution requests; automatic
-  options and voting-only addresses are included.
+  analytics, independent from DRep turnout/distribution requests. It counts
+  only addresses delegating to a DRep: automatic options are excluded and
+  voting-only addresses included. The gateway's broader count (automatic
+  options included) stays available to other consumers and is never published.
+  An opening without the DRep-only figure is missing, never zero.
 - R4: size bands require reconciled per-address delegated voting-power snapshots,
   not epoch_stake. Historical snapshots cannot be fabricated from certificates.
 - R5: movements require complete ordered delegation/deregistration history,
@@ -48,13 +51,17 @@ winning over the legacy Preview-only switch. The old switch cannot enable
 Mainnet. Helm and the Preview/production jobs pass independent environment values.
 
 `delegation-count?from=N&to=M` returns a native verified-tip envelope whose data
-is an array of `{epoch, addresses, observed_at, boundary_hash}`. It counts distinct
-addresses whose last valid pre-opening certificate delegates to an ordinary or
-automatic target, including voting-only addresses, excluding deregistrations.
+is an array of `{epoch, addresses, dreps, observed_at, boundary_hash}`.
+`addresses` counts distinct addresses whose last valid pre-opening certificate
+delegates to an ordinary or automatic target, including voting-only addresses,
+excluding deregistrations; `dreps` is the ordinary-DRep subset, or null for an
+opening the gateway has not projected it for
+([infra !648](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/merge_requests/648)).
 The provider owns certificate completeness, independent count reconciliation and
 rollback-aware projection. Each window is at most 100 epochs. The app maps
-`addresses` to `count`, validates safe integers, unique in-window closed epochs
-and current provenance, and shares the cached reader between DRep and Delegation.
+`dreps` to `count`, omits rows without it, validates safe integers, unique
+in-window closed epochs and current provenance, and shares the cached reader
+between DRep and Delegation.
 No per-DRep or tally fanout is needed to read the Delegation page.
 
 `DELEGATION_COUNT_ENABLED` / Helm `analytics.delegationCountEnabled` is false by

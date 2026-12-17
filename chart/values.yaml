@@ -64,6 +64,10 @@ analytics:
   treasuryDRepTurnoutEnabled: true
   # Opt in only after validating the gateway projection on Preview.
   previewDelegationStakeEnabled: false
+  # Publishes the gateway's DRep-only count (automatic options excluded).
+  # Enable per network only after the infrastructure repo's
+  # scripts/koios-analytics/stake-history/reconcile-count.py verifies that
+  # network's `dreps`.
   delegationCountEnabled: false
 
 redis:

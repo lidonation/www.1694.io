@@ -3935,7 +3935,7 @@
       "powerDefinition": "Quyền biểu quyết được ủy quyền cho DRep và hai tùy chọn tự động, Luôn bỏ phiếu trắng và Luôn bất tín nhiệm.",
       "countDefinition": "DRep hoạt động có thể bỏ phiếu trong epoch này; DRep đã đăng ký bao gồm cả những người không hoạt động.",
       "concentrationDefinition": "Tỷ lệ do 10, 25, 50 và 100 DRep lớn nhất nắm giữ, không gồm Luôn bỏ phiếu trắng và Luôn bất tín nhiệm.",
-      "addressDefinition": "Các địa chỉ cổ phần riêng biệt có ủy quyền DRep, gồm cả ủy quyền cho tùy chọn tự động.",
+      "addressDefinition": "Các địa chỉ cổ phần riêng biệt ủy quyền cho một DRep vào đầu epoch. Không tính các ủy quyền cho tùy chọn tự động.",
       "turnoutDefinition": "Tỷ lệ quyền biểu quyết của DRep hoạt động đã bỏ phiếu cho mỗi hành động đã đóng. Đường biểu diễn lấy trung bình các hành động đóng trong 6 epoch gần nhất, mỗi hành động tính một lần.",
       "powerSentence": "Tại epoch {epoch}, quyền biểu quyết là {value}.",
       "countSentence": "Tại epoch {epoch}, có {active} DRep hoạt động và {registered} DRep đã đăng ký.",

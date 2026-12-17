@@ -3935,7 +3935,7 @@
       "powerDefinition": "DRepと2つの自動オプション「常に棄権」「常に不信任」に委任された投票力。",
       "countDefinition": "アクティブなDRepはこのエポックで投票できます。登録済みDRepには非アクティブなDRepも含みます。",
       "concentrationDefinition": "上位10、25、50、100のDRepが保有する割合。「常に棄権」「常に不信任」は除きます。",
-      "addressDefinition": "DRepへの委任がある個別のステークアドレス。自動オプションへの委任も含みます。",
+      "addressDefinition": "エポック開始時点でDRepに委任している個別のステークアドレス。自動オプションへの委任は含みません。",
       "turnoutDefinition": "終了した各アクションに投票したアクティブなDRep投票力の割合。線は直近6エポックで終了したアクションを各1回数えた平均です。",
       "powerSentence": "エポック{epoch}の投票力は{value}でした。",
       "countSentence": "エポック{epoch}には{active}のDRepがアクティブで、{registered}が登録されていました。",
