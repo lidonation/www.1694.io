@@ -8,6 +8,13 @@ import { GatewayActionsModule } from 'src/governance/gateway-actions.module';
 import { AuthModule } from '../auth/auth.module';
 import { VotingCenterNotices } from './voting-center-notices';
 import { VotingCenterNoticesController } from './voting-center-notices.controller';
+import { NotificationSubscriptions } from './notification-subscriptions';
+import { NotificationSubscriptionsController } from './notification-subscriptions.controller';
+import { AdderNotifications } from './adder-notifications';
+import {
+  AdderNotificationsController,
+  NotificationTelegramController,
+} from './adder-notifications.controller';
 
 @Module({
   imports: [
@@ -16,8 +23,19 @@ import { VotingCenterNoticesController } from './voting-center-notices.controlle
     BlockfrostModule,
     GatewayActionsModule,
   ],
-  controllers: [NotificationsController, VotingCenterNoticesController],
-  providers: [NotificationsService, VotingCenterNotices],
+  controllers: [
+    NotificationsController,
+    VotingCenterNoticesController,
+    NotificationSubscriptionsController,
+    AdderNotificationsController,
+    NotificationTelegramController,
+  ],
+  providers: [
+    NotificationsService,
+    VotingCenterNotices,
+    NotificationSubscriptions,
+    AdderNotifications,
+  ],
   exports: [VotingCenterNotices],
 })
 export class NotificationsModule {}
