@@ -2,7 +2,11 @@
 
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { ChartCard } from '@/components/charts/ChartCard';
-import type { ChartCardProps, ChartRow } from '@/components/charts/chart.types';
+import type {
+  ChartCardProps,
+  ChartRow,
+  ChartValue,
+} from '@/components/charts/chart.types';
 import { shortAda, formatCount } from '@/components/metrics/GovernanceFigures';
 import { Link } from '@/navigation';
 import { useAdaFormatter } from '@/components/formatting/Values';
@@ -10,7 +14,11 @@ import { externalUrl } from '@/lib/external/urls';
 import { analyticsCalendar, epochBoundary } from '@/lib/analyticsEpochs';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import type { AnalyticsContent, AnalyticsPeriod } from './analytics.types';
-import type { DRepAnalyticsResponse, DRepSeries } from './drepAnalytics.types';
+import type {
+  DRepAnalyticsResponse,
+  DRepPopulationMode,
+  DRepSeries,
+} from './drepAnalytics.types';
 
 export function useDRepTranslations() {
   return useTranslations('analytics.dreps');
@@ -39,6 +47,7 @@ export function useDRepAnalyticsContent(
   response: DRepAnalyticsResponse | undefined,
   period: AnalyticsPeriod | null,
   onRetry: () => void,
+  mode: DRepPopulationMode = 'compare',
 ): AnalyticsContent {
   const t = useDRepTranslations();
   const directory = useTranslations('directory');
@@ -98,11 +107,14 @@ export function useDRepAnalyticsContent(
       ? turnoutPoints.reduce((sum, point) => sum + (point.percentage ?? 0), 0) /
         turnoutPoints.length
       : null;
-  const percent = (value: number | null | undefined) =>
+  const percent = (
+    value: ChartValue | null | undefined,
+    maximumFractionDigits = 0,
+  ) =>
     typeof value === 'number'
       ? format.number(value / 100, {
           style: 'percent',
-          maximumFractionDigits: 0,
+          maximumFractionDigits,
         })
       : '—';
   const firstEpoch = <T,>(series?: DRepSeries<T>) =>
@@ -240,6 +252,36 @@ export function useDRepAnalyticsContent(
         status: countsStatus,
       }
     : undefined;
+  // One population draws its own count line; compare keeps the merged source.
+  const single = mode === 'compare' ? undefined : mode;
+  const seriesFor = {
+    active: response?.activeDReps,
+    registered: response?.registeredDReps,
+  };
+  const selected = single ? seriesFor[single] : countsSource;
+  const paired =
+    response && countsSource
+      ? {
+          ...countsSource,
+          onRecordFromEpoch: Math.max(
+            firstEpoch(response.activeDReps),
+            firstEpoch(response.registeredDReps),
+          ),
+          latestEpoch:
+            response.activeDReps.latestEpoch == null ||
+            response.registeredDReps.latestEpoch == null
+              ? null
+              : Math.min(
+                  response.activeDReps.latestEpoch,
+                  response.registeredDReps.latestEpoch,
+                ),
+          status:
+            response.activeDReps.status === 'unavailable' ||
+            response.registeredDReps.status === 'unavailable'
+              ? ('unavailable' as const)
+              : countsStatus,
+        }
+      : undefined;
   const cards = [
     {
       ...card(response?.votingPower, {
@@ -268,19 +310,19 @@ export function useDRepAnalyticsContent(
       id: 'drep-voting-power',
     },
     {
-      ...card(countsSource, {
-        title: t('counts'),
+      ...card(selected, {
+        title: single ? t(single) : t('counts'),
         definition: t('countDefinition'),
         unitDescription: t('countUnit'),
         kind: 'line',
         unit: 'count',
-        rows: countRows,
+        rows: countRows.filter((row) => !single || row.values[single] != null),
         series: [
           { key: 'active', label: t('active') },
           { key: 'registered', label: t('registered') },
-        ],
+        ].filter((item) => !single || item.key === single),
         coverage:
-          typeof response?.activeDReps.onRecordFromEpoch === 'number'
+          !single && typeof response?.activeDReps.onRecordFromEpoch === 'number'
             ? [
                 {
                   label: t('active'),
@@ -290,6 +332,8 @@ export function useDRepAnalyticsContent(
             : [],
         sentence: ({ rows, format }) => {
           const point = rows.at(-1);
+          if (single)
+            return `${t(single)} · ${t('epoch')} ${point?.epoch ?? last}: ${format(point?.values[single] ?? null)}`;
           return t('countSentence', {
             epoch: point?.epoch ?? last,
             active: format(point?.values.active ?? null),
@@ -356,6 +400,34 @@ export function useDRepAnalyticsContent(
           : undefined,
       ),
       id: 'drep-addresses',
+    },
+    {
+      ...card(paired, {
+        title: t('activityRate'),
+        definition: t('countDefinition'),
+        unitDescription: t('activityRateUnit'),
+        kind: 'line',
+        unit: 'percent',
+        domain: [0, 100],
+        rows: countRows.map(
+          ({ values: { active: a, registered: r }, ...row }) => ({
+            ...row,
+            values: {
+              rate:
+                a != null && r != null && r > 0 && a <= r
+                  ? (100 * a) / r
+                  : null,
+            },
+          }),
+        ),
+        series: [{ key: 'rate', label: t('activityRate'), derived: true }],
+        sentence: ({ rows }) => {
+          const point = rows.at(-1);
+          const value = point?.values.rate;
+          return `${t('epoch')} ${point?.epoch ?? last} · ${t('activityRate')}: ${percent(value, 2)}`;
+        },
+      }),
+      id: 'drep-activity-rate',
     },
     {
       ...card(response?.turnout, {
@@ -432,6 +504,7 @@ export function useDRepAnalyticsContent(
           ].join(' '),
       }),
       id: 'drep-turnout',
+      fullWidth: true,
     },
   ];
   return {
@@ -442,7 +515,9 @@ export function useDRepAnalyticsContent(
           typeof active === 'number' &&
           typeof registered === 'number' &&
           registered > 0
-            ? t('activeShare', { share: percent((active / registered) * 100) })
+            ? t('activeShare', {
+                share: percent((active / registered) * 100, 2),
+              })
             : undefined,
         value:
           typeof active === 'number' && typeof registered === 'number'
@@ -475,7 +550,22 @@ export function useDRepAnalyticsContent(
             : directory('turnoutNote', { epochs: 6 }),
       },
     ],
-    charts: cards,
+    pairedCharts: true,
+    charts: cards.map((chart) =>
+      chart.id === 'drep-counts' || chart.id === 'drep-activity-rate'
+        ? chart
+        : {
+            ...chart,
+            render: (selection: Parameters<typeof chart.render>[0]) => (
+              <>
+                <p className="type-caption text-text-secondary mb-2">
+                  {t('networkHistory')}
+                </p>
+                {chart.render(selection)}
+              </>
+            ),
+          },
+    ),
     definitions: [
       { term: t('epoch'), description: t('epochDefinition') },
       { term: home('voting'), description: t('powerDefinition') },

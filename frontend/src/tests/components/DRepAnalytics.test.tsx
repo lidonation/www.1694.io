@@ -2,6 +2,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { renderUi, expectUniqueRegionNames } from './ui/helpers';
 import { DRepAnalyticsView } from '@/components/analytics/DRepAnalytics';
+import type { DRepPopulationMode } from '@/components/analytics/drepAnalytics.types';
 import { DirectoryFigures } from '@/components/directory/DirectoryFigures';
 import snapshot from '../../../cypress/fixtures/governance-outlook.json';
 import {
@@ -111,9 +112,10 @@ export function fixture(): DRepAnalyticsResponse {
 beforeEach(() =>
   window.history.replaceState(null, '', '/en/analytics/dreps?from=599&to=671'),
 );
-function page(response = fixture()) {
+function page(response = fixture(), mode: DRepPopulationMode = 'compare') {
   return renderUi(
     <DRepAnalyticsView
+      mode={mode}
       response={response}
       period={response.period}
       loading={false}
@@ -123,17 +125,35 @@ function page(response = fixture()) {
     />,
   );
 }
-test('five cards have sources, sentences, directory labels and four last-epoch figures', () => {
+test.each(['active', 'registered'] as const)(
+  'filters the count line for %s and retains the paired activity rate',
+  (mode) => {
+    const { container } = page(fixture(), mode);
+    expect(container.querySelectorAll('#drep-counts [data-line]')).toHaveLength(
+      1,
+    );
+    expect(container.querySelector('#drep-activity-rate')).toHaveTextContent(
+      '67.44%',
+    );
+  },
+);
+test('the activity rate card describes its own unit rather than repeating its title', () => {
   const { container } = page();
-  expect(container.querySelectorAll('[data-chart-card]')).toHaveLength(5);
+  expect(container.querySelector('#drep-activity-rate')).toHaveTextContent(
+    'Active DReps as a percentage of registered DReps at the start of each epoch',
+  );
+});
+test('six cards have sources, sentences, directory labels and four last-epoch figures', () => {
+  const { container } = page();
+  expect(container.querySelectorAll('[data-chart-card]')).toHaveLength(6);
   const figures = screen.getByRole('region', { name: 'Key figures' });
   expect(within(figures).getByText('812 / 1,204')).toBeInTheDocument();
   expect(within(figures).getByText('38%')).toBeInTheDocument();
   expect(within(figures).getByText('64%')).toBeInTheDocument();
   expect(
     container.querySelectorAll('[data-chart-card] p[id$="sentence"]'),
-  ).toHaveLength(5);
-  expect(screen.getAllByText(/Source: Chain snapshots/)).toHaveLength(5);
+  ).toHaveLength(6);
+  expect(screen.getAllByText(/Source: Chain snapshots/)).toHaveLength(6);
 });
 test('current figures agree with the directory rendered from the same metrics', () => {
   const { container } = page();
@@ -164,10 +184,10 @@ test('period before governance shows no-data recovery on every card', () => {
   page(response);
   expect(
     screen.getAllByRole('heading', { name: 'No data for these epochs' }),
-  ).toHaveLength(5);
+  ).toHaveLength(6);
   expect(
     screen.getAllByRole('button', { name: /Show from epoch/ }),
-  ).toHaveLength(5);
+  ).toHaveLength(6);
 });
 test('historical key figures never silently fall back to current metrics', () => {
   const response = fixture();
@@ -289,7 +309,7 @@ test('one failed source leaves other cards available', () => {
       container.querySelector('#drep-concentration') as HTMLElement,
     ).getByText('This chart could not be loaded'),
   ).toBeInTheDocument();
-  expect(container.querySelectorAll('[data-chart-svg]')).toHaveLength(4);
+  expect(container.querySelectorAll('[data-chart-svg]')).toHaveLength(5);
 });
 
 test('the page provenance comes from history rather than a separate current metrics read', () => {

@@ -61,3 +61,6 @@ export type DRepSeries<T> = Omit<
   DRepAnalyticsResponse['activeDReps'],
   'points'
 > & { points: T[] };
+
+/** Which DRep population the snapshot and the count charts show. */
+export type DRepPopulationMode = 'active' | 'registered' | 'compare';
