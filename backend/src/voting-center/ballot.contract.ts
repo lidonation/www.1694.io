@@ -11,6 +11,14 @@ export const RATIONALE_DRAFT_MAX = 10_000;
 export const rationaleDraftRequest = z
   .object({ text: z.string().max(RATIONALE_DRAFT_MAX) })
   .strict();
+export const rationaleAttachment = z.strictObject({
+  text: z
+    .string()
+    .max(RATIONALE_DRAFT_MAX)
+    .refine((text) => Boolean(text.trim())),
+  rationale: ballotChoice.shape.rationale.unwrap(),
+});
+export type RationaleAttachment = z.infer<typeof rationaleAttachment>;
 export type BallotChoice = z.infer<typeof ballotChoice>;
 export type BallotIdentity = { credential: string; role: string };
 export type BallotEntry = BallotChoice & {

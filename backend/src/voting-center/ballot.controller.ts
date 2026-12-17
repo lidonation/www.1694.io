@@ -16,8 +16,10 @@ import { ZodValidationPipe } from '../common/validation';
 import {
   ballotAction,
   ballotChoice,
+  rationaleAttachment,
   rationaleDraftRequest,
   type BallotChoice,
+  type RationaleAttachment,
 } from './ballot.contract';
 import { BallotService } from './ballot.service';
 
@@ -67,6 +69,21 @@ export class BallotController {
   ) {
     const identity = await this.identity(request);
     await this.ballots.saveRationaleDraft(identity, action, text);
+    return this.ballots.read(identity);
+  }
+
+  @Put(':action/rationale')
+  @Header('Cache-Control', 'no-store')
+  async attachRationale(
+    @Param('action', new ZodValidationPipe(ballotAction)) action: string,
+    @Body(new ZodValidationPipe(rationaleAttachment))
+    { text, rationale }: RationaleAttachment,
+    @Req() request: Request,
+  ) {
+    const identity = await this.identity(request);
+    if (identity.role !== 'committee')
+      throw new ForbiddenException('Committee ballot required');
+    await this.ballots.attachRationale(identity, action, text, rationale);
     return this.ballots.read(identity);
   }
 

@@ -8,6 +8,9 @@ import en from '../../../../messages/en.json';
 
 const api = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn(), post: vi.fn() }));
 vi.mock('@/services/axiosInstance', () => ({ default: api }));
+vi.mock('@/context/authContext', () => ({
+  useAuth: () => ({ isAuthenticated: false }),
+}));
 const batchId = 'c0d95cd4-493b-4cdf-ac35-8acafcf2713d';
 const batchList = '/voting-center/role-votes/batches';
 const action = `${'a'.repeat(64)}#0`;
@@ -32,7 +35,11 @@ const group = () => ({
   voteBytes: [600],
   feeLovelace: '200000',
 });
-function show(actionRef?: string, role: 'spo' | 'committee' = 'spo') {
+function show(
+  actionRef?: string,
+  role: 'spo' | 'committee' = 'spo',
+  rationale = false,
+) {
   const page = render(
     <QueryClientProvider
       client={
@@ -40,7 +47,11 @@ function show(actionRef?: string, role: 'spo' | 'committee' = 'spo') {
       }
     >
       <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
-        <RoleBallot session={{ ...session, role }} actionRef={actionRef} />
+        <RoleBallot
+          session={{ ...session, role }}
+          actionRef={actionRef}
+          rationale={rationale}
+        />
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );
@@ -112,6 +123,123 @@ test.each(['spo', 'committee'] as const)(
     expect(column.style.getPropertyValue('--sticky-aside-top')).toBe('24px');
   },
 );
+
+test('offers a rationale link for an eligible committee vote', async () => {
+  show(action, 'committee');
+  expect(
+    await screen.findByRole('link', {
+      name: en.votingCenter.ballot.rationaleLabel,
+    }),
+  ).toHaveAttribute(
+    'href',
+    expect.stringMatching(/\/voting-center\/actions\/.+\/rationale$/),
+  );
+});
+
+test('does not offer the committee rationale link to a stake pool', async () => {
+  show(action, 'spo');
+  await screen.findByText('A governance action');
+  expect(
+    screen.queryByRole('link', { name: en.votingCenter.ballot.rationaleLabel }),
+  ).not.toBeInTheDocument();
+});
+
+test('opens the role-scoped editor with a saved committee draft', async () => {
+  entries = [{ ...entries[0], rationaleDraft: 'My committee assessment' }];
+  show(action, 'committee', true);
+  expect(
+    await screen.findByRole('heading', {
+      name: en.votingCenter.rationale.title,
+    }),
+  ).toBeVisible();
+  expect(await screen.findByText('My committee assessment')).toBeVisible();
+  expect(
+    screen.queryByText(en.votingCenter.rationale.notesSignIn),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: en.noteRationale.useNote }),
+  ).not.toBeInTheDocument();
+  expect(api.post).not.toHaveBeenCalled();
+});
+
+test('publishes the reviewed rationale and attaches it without building a vote', async () => {
+  entries = [{ ...entries[0], rationaleDraft: 'Review complete' }];
+  const url = `ipfs://bafy${'a'.repeat(55)}`;
+  api.post.mockResolvedValueOnce({ data: { url } });
+  api.put.mockImplementation(
+    async (path: string, value: { rationale: BallotEntry['rationale'] }) => {
+      if (path.endsWith('/rationale')) {
+        entries = [{ ...entries[0], choice: 'no', rationale: value.rationale }];
+      }
+      return { data: { entries } };
+    },
+  );
+  show(action, 'committee', true);
+  await screen.findByText('Review complete');
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: en.votingCenter.rationale.review,
+      exact: true,
+    }),
+  );
+  fireEvent.click(
+    await screen.findByRole('button', {
+      name: en.votingCenter.rationale.publish,
+    }),
+  );
+  expect(
+    await screen.findByText(en.votingCenter.rationale.published),
+  ).toBeVisible();
+  expect(api.post).toHaveBeenCalledExactlyOnceWith(
+    `/voting-center/actions/${encodeURIComponent(action)}/rationale`,
+    expect.objectContaining({
+      role: 'committee',
+      credential: session.credential,
+      metadataText: expect.stringContaining('Review complete'),
+    }),
+    expect.anything(),
+  );
+  expect(entries[0].rationale).toEqual({
+    url,
+    hash: expect.stringMatching(/^[0-9a-f]{64}$/),
+  });
+  expect(entries[0].choice).toBe('no');
+  expect(api.put).toHaveBeenLastCalledWith(
+    `/voting-center/ballot/${encodeURIComponent(action)}/rationale`,
+    { text: 'Review complete', rationale: entries[0].rationale },
+    { params: { credential: session.credential, role: 'committee' } },
+  );
+});
+
+test('restores a published committee rationale from the ballot on a fresh device', async () => {
+  const url = `ipfs://bafy${'a'.repeat(55)}`;
+  entries = [
+    {
+      ...entries[0],
+      rationaleDraft: 'Review complete',
+      rationale: { url, hash: 'b'.repeat(64) },
+    },
+  ];
+  show(action, 'committee', true);
+  expect(await screen.findByText(url)).toBeVisible();
+  expect(screen.getByText(en.votingCenter.rationale.published)).toBeVisible();
+  expect(api.put).not.toHaveBeenCalled();
+  expect(api.post).not.toHaveBeenCalled();
+});
+
+test('does not open a committee rationale from a direct link without a ballot vote', async () => {
+  entries = [];
+  show(action, 'committee', true);
+  await screen.findByRole('link', { name: en.votingCenter.rationale.back });
+  await vi.waitFor(() =>
+    expect(
+      screen.queryByRole('status', { name: en.votingCenter.loading }),
+    ).not.toBeInTheDocument(),
+  );
+  expect(
+    screen.queryByRole('heading', { name: en.votingCenter.rationale.title }),
+  ).not.toBeInTheDocument();
+});
 
 test('loads the role-scoped ballot after remount and shows server transaction bytes and survey destination', async () => {
   const page = show();
