@@ -41,6 +41,7 @@
     "test:action-votes-browser": "node scripts/test-action-votes-browser.mjs",
     "test:poll-response-browser": "node scripts/test-poll-response-browser.mjs",
     "test:comments-browser": "CYPRESS_SPEC=Proposals/comments.cy.ts node ../ci/run-browser-tests.mjs",
+    "test:production-smoke": "cypress run --browser chrome --config-file cypress.production-smoke.config.ts",
     "test:entities-directory-browser": "node scripts/test-entities-directory-browser.mjs",
     "test:mbo-directory": "node scripts/test-mbo-directory.mjs"
   },
