@@ -823,6 +823,14 @@
     "savedReason": "Die Quelle konnte nicht aktualisiert werden. Das Dokument bleibt verfügbar; der letzte Abruf steht in den Quelldetails.",
     "history": "Geschichte der Diskussion"
   },
+  "surveySpotlight": {
+    "title": "Offene Umfragen",
+    "take": "An Umfrage teilnehmen",
+    "previous": "Vorherige Umfrage",
+    "next": "Nächste Umfrage",
+    "pause": "Anhalten",
+    "play": "Abspielen"
+  },
   "homeOpening": {
     "title": "Cardano Voltaire Governance- & Treasury-Explorer",
     "sentence": "Sehen Sie, wer die DReps sind, was sie gesagt und wie sie abgestimmt haben, bevor Sie delegieren.",

@@ -823,6 +823,14 @@
     "savedReason": "无法刷新来源。文档仍可阅读；最后获取时间显示在来源详情中。",
     "history": "讨论历史"
   },
+  "surveySpotlight": {
+    "title": "进行中的调查",
+    "take": "参与调查",
+    "previous": "上一份调查",
+    "next": "下一份调查",
+    "pause": "暂停",
+    "play": "播放"
+  },
   "homeOpening": {
     "title": "Cardano Voltaire 治理与国库浏览器",
     "sentence": "在委托之前，了解 DRep 是谁、说过什么、如何投票。",

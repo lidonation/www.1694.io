@@ -823,6 +823,14 @@
     "savedReason": "Chanzo hakikuweza kusasishwa. Hati bado inapatikana; muda wa mwisho wa kuipakua unaonyeshwa katika maelezo ya chanzo.",
     "history": "Historia ya mazungumzo"
   },
+  "surveySpotlight": {
+    "title": "Tafiti zilizo wazi",
+    "take": "Shiriki katika utafiti",
+    "previous": "Utafiti uliopita",
+    "next": "Utafiti unaofuata",
+    "pause": "Sitisha",
+    "play": "Cheza"
+  },
   "homeOpening": {
     "title": "Kichunguzi cha Utawala na Hazina cha Cardano Voltaire",
     "sentence": "Ona DReps ni akina nani, wamesema nini na wamepiga kura vipi, kabla ya kukabidhi nguvu yako ya kura.",

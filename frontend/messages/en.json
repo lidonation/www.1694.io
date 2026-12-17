@@ -1277,6 +1277,14 @@
     "savedReason": "The source could not be refreshed. The document remains available; its last fetch time is shown in the source details.",
     "history": "History of the conversation"
   },
+  "surveySpotlight": {
+    "title": "Open surveys",
+    "take": "Take survey",
+    "previous": "Previous survey",
+    "next": "Next survey",
+    "pause": "Pause",
+    "play": "Play"
+  },
   "homeOpening": {
     "title": "Cardano Voltaire Governance & Treasury Explorer",
     "sentence": "See who the DReps are, what they have said and how they have voted, before you delegate.",
