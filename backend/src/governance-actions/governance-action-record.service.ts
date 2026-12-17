@@ -16,6 +16,7 @@ import { actionFreshness, isoDate } from './governance-action-freshness';
 import { actionTreasury, readActionFunding } from './governance-action-funding';
 import type { IndexedAction } from './governance-action-record.sql';
 import { readActionRecord } from './action-record';
+import { isMainnetNetChangeLimitAction } from './net-change-limit-actions';
 import { GatewayActions } from 'src/governance/gateway-actions';
 import { GatewayVotes } from 'src/governance/gateway-votes';
 import type { GovernanceActionRecord } from './governance-action-record.types';
@@ -68,6 +69,11 @@ export class GovernanceActionRecordService {
       type: action.type,
       status: action.status,
       isMandate: funding.origin.mandates.length > 0,
+      ...(action.type === 'info' &&
+      this.config.get<string>('CARDANO_NETWORK') === 'mainnet' &&
+      isMainnetNetChangeLimitAction(ref)
+        ? { isNetChangeLimit: true }
+        : {}),
       submissionEpoch: lifecycle.submission.epoch,
       expirationEpoch: action.expiration_epoch,
       submissionDate: lifecycle.submission.date,

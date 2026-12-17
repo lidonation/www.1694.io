@@ -301,6 +301,85 @@ function thresholdFor(
   return values.some((v) => v === null) ? null : Math.max(...values) * 100;
 }
 
+// Koios epoch_params and committee_info: Mainnet epoch 674, Preview epoch 1514.
+// These values are for display only, never for ratification calculations.
+const FALLBACK_THRESHOLDS = {
+  dvt_motion_no_confidence: 0.67,
+  dvt_committee_normal: 0.67,
+  dvt_committee_no_confidence: 0.6,
+  dvt_update_to_constitution: 0.75,
+  dvt_hard_fork_initiation: 0.6,
+  dvt_p_p_network_group: 0.67,
+  dvt_p_p_economic_group: 0.67,
+  dvt_p_p_technical_group: 0.67,
+  dvt_p_p_gov_group: 0.75,
+  dvt_treasury_withdrawal: 0.67,
+  pvt_motion_no_confidence: 0.51,
+  pvt_committee_normal: 0.51,
+  pvt_committee_no_confidence: 0.51,
+  pvt_hard_fork_initiation: 0.51,
+  pvtpp_security_group: 0.51,
+};
+
+export function withDisplayThresholds(
+  tally: GovernanceTally,
+  action: TallyAction,
+  context: TallyContext,
+  network: string | undefined,
+): GovernanceTally {
+  // Protocol 10 activation: don't apply current defaults to bootstrap or history.
+  const start =
+    network === 'mainnet' ? 537 : network === 'preview' ? 743 : null;
+  if (
+    start === null ||
+    context.epoch === null ||
+    context.epoch < start ||
+    tally.tallyState !== 'open' ||
+    tally.bootstrapPhase === true ||
+    action.governance_type === 'info_action'
+  )
+    return tally;
+
+  const parameters = { ...FALLBACK_THRESHOLDS };
+  for (const name of Object.keys(parameters) as (keyof typeof parameters)[]) {
+    parameters[name] = fraction(context.parameters?.[name]) ?? parameters[name];
+  }
+  const defaults = { ...context, parameters };
+  const update = parameterUpdate(action.governance_description);
+  return {
+    ...tally,
+    tallies: tally.tallies.map((row) => {
+      if (row.threshold !== null) return row;
+      let fallbackThreshold: number | null;
+      if (row.body === 'committee') {
+        // A known vacant committee has no quorum to display.
+        fallbackThreshold =
+          context.committeeConfidence === null ? (2 / 3) * 100 : null;
+      } else if (
+        action.governance_type === 'new_committee' &&
+        !defaults.committeeConfidence
+      ) {
+        const normal = thresholdFor(
+          row.body,
+          action,
+          { ...defaults, committeeConfidence: 'normal' },
+          update,
+        );
+        const noConfidence = thresholdFor(
+          row.body,
+          action,
+          { ...defaults, committeeConfidence: 'no_confidence' },
+          update,
+        );
+        fallbackThreshold = normal === noConfidence ? normal : null;
+      } else {
+        fallbackThreshold = thresholdFor(row.body, action, defaults, update);
+      }
+      return fallbackThreshold === null ? row : { ...row, fallbackThreshold };
+    }),
+  };
+}
+
 /** Votes arrive in descending chain order; aliases must never create a second member. */
 function committeeChoices(
   members: CommitteeMember[],

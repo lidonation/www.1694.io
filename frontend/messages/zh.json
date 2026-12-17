@@ -2893,6 +2893,8 @@
       "yesShare": "{value} 计为赞成",
       "supportUnavailable": "赞成比例不可用",
       "required": "需要 {value} 赞成",
+      "requiredFallback": "需要 {value} 赞成（备用值）",
+      "nclThreshold": "净变动上限：必须有超过 {value} 的活跃 DRep 投票权益投赞成票",
       "thresholdUnavailable": "门槛不可用"
     },
     "snapshotNonVoters": "未投票数量仅涵盖权益快照中的活跃 DRep 或权益池；已投票数量包含所有选票。",

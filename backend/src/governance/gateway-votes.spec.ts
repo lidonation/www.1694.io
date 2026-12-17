@@ -797,6 +797,53 @@ describe('action tallies from the Cardano gateway', () => {
     ).toEqual([null, null]);
   });
 
+  it('adds display defaults on an open action without changing the tally', async () => {
+    vi.stubEnv('CARDANO_NETWORK', 'preview');
+    const a = {
+      ...open(0),
+      governance_type: 'hard_fork_initiation',
+      expiration: 1520,
+    };
+    const f = setup([a], [], {
+      tallies: (row) => tally(row, { power_epoch: 1514 }),
+    });
+    f.parameters.mockRejectedValueOnce(new Error('503'));
+    const read = f.read.getMockImplementation();
+    f.read.mockImplementation((route, q) =>
+      route === 'committee' ? Promise.reject(new Error('503')) : read(route, q),
+    );
+    const first = (await f.service.tallies([a.id])).get(a.id);
+    expect(first?.bootstrapPhase).toBeNull();
+    expect(first?.tallies.map((row) => row.fallbackThreshold)).toEqual([
+      60,
+      51,
+      expect.closeTo(66.67, 2),
+    ]);
+    expect(
+      first?.tallies.every(
+        (row) => row.threshold === null && row.yesPercentage === null,
+      ),
+    ).toBe(true);
+    f.parameters.mockImplementation((epoch) =>
+      Promise.resolve({
+        epoch,
+        protocol_major_ver: 11,
+        dvt_hard_fork_initiation: 0.65,
+        pvt_hard_fork_initiation: 0.55,
+      }),
+    );
+    const recovered = (await f.service.tallies([a.id])).get(a.id);
+    expect(recovered?.tallies.slice(0, 2).map((row) => row.threshold)).toEqual([
+      65,
+      expect.closeTo(55),
+    ]);
+    expect(
+      recovered?.tallies
+        .slice(0, 2)
+        .every((row) => row.fallbackThreshold === undefined),
+    ).toBe(true);
+  });
+
   it('uses no-confidence committee-update thresholds, never a guessed confidence', async () => {
     const a = action(0, { governance_type: 'new_committee' });
     const f = setup([a]);

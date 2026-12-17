@@ -29,6 +29,7 @@ export const governanceTally = z.object({
       // Newer fields: a payload cached before they existed reads as unknown.
       explicitNoPercentage: percentage.default(null),
       threshold: percentage,
+      fallbackThreshold: percentage.unwrap().optional(),
       membersSeated: count.nullable(),
       seatedYes: count.nullable(),
       seatedNo: count.nullable(),

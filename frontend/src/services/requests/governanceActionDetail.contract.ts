@@ -15,6 +15,7 @@ export const governanceActionDetailRecord = governanceActionFrameRecord.extend({
   // Only the list reports `pending`; the record resolves its own lifecycle.
   status: z.enum(actionStatuses).exclude(['pending']),
   isMandate: z.boolean(),
+  isNetChangeLimit: z.boolean().optional(),
   submissionEpoch: epoch,
   expirationEpoch: epoch.optional(),
   submissionDate: date,
