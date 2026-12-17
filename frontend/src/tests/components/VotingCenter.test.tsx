@@ -130,10 +130,18 @@ vi.mock('@/services/requests/governanceActions', () => ({
       ],
     },
   }),
-  getGovernanceActionDetail: () =>
+  getGovernanceActionDetail: (id: string) =>
     Promise.resolve({
       kind: 'ok',
       data: {
+        id,
+        identity: { entity: { slug: 'sample', name: 'Sample entity' } },
+        anchor: { state: 'match', abstract: `Ask ${id}` },
+        treasury: {
+          withdrawalsAvailability: 'measured',
+          withdrawals: [{ amountLovelace: '2000000' }],
+        },
+
         votes: {
           votingBodies: ['drep', 'committee'],
           securityRelevant: false,
@@ -485,11 +493,14 @@ test('a DRep with a matching site wallet can still use the browser-wallet ballot
     name: 'Live actions you can vote on',
   });
   expect(within(table).getAllByRole('columnheader')).toHaveLength(4);
+  expect(within(table).getByText('Action 3')).toBeVisible();
   expect(within(table).getByText('96 of 412 signalled')).toBeVisible();
   expect(screen.queryByRole('radio')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Cast votes' }));
   expect(
-    await screen.findByRole('table', { name: 'Live actions you can vote on' }),
+    await screen.findByRole('navigation', {
+      name: 'Live actions you can vote on',
+    }),
   ).toBeVisible();
   expect((await screen.findAllByRole('radio')).length).toBeGreaterThan(0);
   fireEvent.click(screen.getByRole('button', { name: 'Read view' }));
@@ -534,33 +545,84 @@ test('a DRep-only browser wallet can switch to its normal casting flow without s
   expect(api.requestSignIn).not.toHaveBeenCalled();
 });
 
+const limit = vi.hoisted(() => ({
+  amount: '10000000',
+  firstEpoch: 610,
+  lastEpoch: 620,
+  inForce: true,
+}));
+vi.mock('@/services/requests/getTreasuryAnalytics', () => ({
+  getTreasuryAnalytics: async () => ({
+    netChangeLimit: { status: 'complete', data: { ...limit } },
+  }),
+}));
+
+test.each([
+  ['10000000', true],
+  ['Infinity', false],
+  ['0', false],
+] as const)(
+  'combined request shares require a valid limit: %s',
+  async (amount, valid) => {
+    limit.amount = amount;
+    api.session = { role: 'drep', credential: drep };
+    setSavedChoice(drep, `${hash(2)}#0`, 'yes');
+    renderPage(<VotingCenter />);
+    const combined = await screen.findByText(/Combined requests:/);
+    if (valid)
+      await vi.waitFor(() =>
+        expect(combined).toHaveTextContent('40% of current NCL'),
+      );
+    else expect(combined).not.toHaveTextContent('current NCL');
+  },
+);
+
 test('a DRep session sees the queue closing soonest first with each status', async () => {
   api.session = { role: 'drep', credential: drep };
   setSavedChoice(drep, `${hash(1)}#0`, 'yes');
   const { container } = renderPage(<VotingCenter />);
-  const table = await screen.findByRole('table', {
+  const nav = await screen.findByRole('navigation', {
     name: 'Live actions you can vote on',
   });
-  const rows = within(table).getAllByRole('row').slice(1);
-  expect(
-    rows.map((row) => within(row).getAllByRole('link')[0].textContent),
-  ).toEqual(['Action 1', 'Action 2', 'Action 3']);
+  const rows = within(nav).getAllByRole('button');
+  expect(rows).toHaveLength(2);
   expect(within(rows[0]).getByText('Drafting')).toBeInTheDocument();
-  expect(within(rows[0]).getByText('96 of 412 signalled')).toBeInTheDocument();
-  expect(
-    within(rows[0]).getByText('Yes leads, 61.5% by headcount'),
-  ).toBeInTheDocument();
-  expect(within(rows[1]).getByText('Not started')).toBeInTheDocument();
-  expect(within(rows[1]).getByText('No signals yet')).toBeInTheDocument();
-  expect(within(rows[2]).getByText('Changed')).toBeInTheDocument();
-  expect(
-    within(rows[2]).getByText('You voted No. Your delegators now lean Yes.'),
-  ).toBeInTheDocument();
-  expect(
-    within(rows[0]).getByRole('link', { name: 'Action 1' }),
-  ).toHaveAttribute(
+  expect(screen.getByText('96 of 412 signalled')).toBeVisible();
+  expect(screen.getByText('Yes leads, 61.5% by headcount')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Action 1' })).toHaveAttribute(
     'href',
     `/en/voting-center/actions/${canonicalGovernanceActionId(`${hash(1)}#0`)}`,
+  );
+  expect(
+    await screen.findByRole('link', { name: /Sample entity/ }),
+  ).toHaveAttribute('target', '_blank');
+  const ask = () => screen.getByRole('button', { name: 'What it asks for' });
+  expect(ask()).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(ask());
+  fireEvent.click(rows[1]);
+  expect(ask()).toHaveAttribute('aria-expanded', 'true');
+  expect(await screen.findByText(`Ask ${hash(2)}#0`)).toBeVisible();
+  expect(screen.getByText('No signals yet')).toBeVisible();
+  expect(within(rows[1]).getByText('Not started')).toBeVisible();
+  fireEvent.click(ask());
+  fireEvent.click(rows[0]);
+  expect(ask()).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(screen.getByRole('combobox', { name: /Order/ }));
+  fireEvent.click(await screen.findByRole('option', { name: 'Most signals' }));
+  fireEvent.click(screen.getByRole('combobox', { name: /Status/ }));
+  fireEvent.click(
+    await screen.findByRole('option', { name: /All live actions/ }),
+  );
+  const first = within(nav).getAllByRole('button')[0];
+  expect(within(first).getByText('Action 3')).toBeVisible();
+  expect(within(first).getByText('Changed')).toBeVisible();
+  fireEvent.click(first);
+  expect(
+    screen.getByText('You voted No. Your delegators now lean Yes.'),
+  ).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: /Review ballot/ }));
+  expect(screen.getByRole('combobox', { name: /Order/ })).toHaveTextContent(
+    'Most signals',
   );
   expect(
     screen.getByText(/Kijani Governance · 412 delegators/),
@@ -1130,7 +1192,9 @@ test('a queue that fails to load can be read again', async () => {
   refuse = false;
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(
-    await screen.findByRole('table', { name: 'Live actions you can vote on' }),
+    await screen.findByRole('navigation', {
+      name: 'Live actions you can vote on',
+    }),
   ).toBeInTheDocument();
 });
 
@@ -1176,7 +1240,9 @@ test('signing out shows the sign-in; a failed sign-out keeps what the server sti
   api.session = { role: 'drep', credential: drep };
   api.delete.mockRejectedValueOnce(failed(503));
   renderPage(<VotingCenter />);
-  await screen.findByRole('table', { name: 'Live actions you can vote on' });
+  await screen.findByRole('navigation', {
+    name: 'Live actions you can vote on',
+  });
   const sessionReads = () =>
     api.get.mock.calls.filter(([url]) => url === '/auth/governance/session')
       .length;
@@ -1186,7 +1252,7 @@ test('signing out shows the sign-in; a failed sign-out keeps what the server sti
   );
   await vi.waitFor(() => expect(sessionReads()).toBe(2));
   expect(
-    screen.getByRole('table', { name: 'Live actions you can vote on' }),
+    screen.getByRole('navigation', { name: 'Live actions you can vote on' }),
   ).toBeInTheDocument();
   api.delete.mockResolvedValueOnce({});
   fireEvent.click(
@@ -1847,6 +1913,9 @@ test('declining group two preserves five confirmed votes and retries only the fi
   });
   try {
     const { container } = renderPage(<VotingCenter />);
+    fireEvent.click(
+      await screen.findByRole('button', { name: /Review ballot/ }),
+    );
     await screen.findByText('Transaction 2 of 2', {}, { timeout: 10000 });
     expect(
       screen.getByRole('button', { name: 'Review and sign' }),
@@ -1933,6 +2002,9 @@ test('a confirmed transaction reads as confirmed even when the ballot cannot be 
   });
   try {
     renderPage(<VotingCenter />);
+    fireEvent.click(
+      await screen.findByRole('button', { name: /Review ballot/ }),
+    );
     await vi.waitFor(() =>
       expect(
         screen.getByRole('button', { name: 'Review and sign' }),
@@ -1987,6 +2059,9 @@ test('a vote sent elsewhere after review drops out of the unsent batch instead o
   });
   try {
     renderPage(<VotingCenter />);
+    fireEvent.click(
+      await screen.findByRole('button', { name: /Review ballot/ }),
+    );
     await vi.waitFor(() =>
       expect(
         screen.getByRole('button', { name: 'Review and sign' }),
@@ -2232,6 +2307,9 @@ test('a newer server ballot invalidates a reviewed plan before any wallet signat
   setSavedChoice(drep, queue.actions[0].action, 'yes');
   try {
     renderPage(<VotingCenter />);
+    fireEvent.click(
+      await screen.findByRole('button', { name: /Review ballot/ }),
+    );
     await vi.waitFor(() =>
       expect(
         screen.getByRole('button', { name: 'Review and sign' }),
@@ -2365,10 +2443,10 @@ test('leaves out the delegator count while the gateway cannot give it', async ()
   queue.drep = { ...saved, delegators: null as unknown as number };
   try {
     renderPage(<VotingCenter />);
-    const table = await screen.findByRole('table', {
+    const table = await screen.findByRole('navigation', {
       name: 'Live actions you can vote on',
     });
-    const rows = within(table).getAllByRole('row').slice(1);
+    const rows = within(table).getAllByRole('button');
     expect(
       within(rows[0]).getByText('96 delegators signalled'),
     ).toBeInTheDocument();

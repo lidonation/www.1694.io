@@ -13,7 +13,7 @@ import { useBallot } from './useBallot';
 import { BallotTransaction } from './BallotTransaction';
 import { DrepBatch } from './DrepBatch';
 import { BatchTransactions, useBatchProgress } from './BatchTransactions';
-import { useStickyAside } from '@/hooks/useStickyAside';
+
 import './ballot.css';
 
 export function Ballot({
@@ -35,7 +35,7 @@ export function Ballot({
   });
   const ballot = useBallot(credential);
   const progress = useBatchProgress(credential);
-  const column = useStickyAside(queue);
+
   const votes = ballot.entries.filter((entry) => entry.inBallot);
   const input = votes.map(({ action, choice, rationale, includeSurvey }) => ({
     action,
@@ -200,28 +200,46 @@ export function Ballot({
       )}
     </div>
   );
-  return (
-    <div className={queue ? 'ballot-layout-queue' : 'ballot-layout-detail'}>
-      {queue && (
-        <aside
-          ref={column}
-          aria-label={
-            progress && !votes.length
-              ? t('batch.tracker.title')
-              : t('ballot.title')
-          }
-          className={`ballot-column border-border-subtle bg-surface-raised rounded-large flex-col gap-4 border p-5 ${progress ? 'ballot-tracker-visible' : ''}`}
+  if (queue)
+    return (
+      <div className="flex flex-col gap-3">
+        <div className="self-end">
+          <Button aria-expanded={open} onClick={() => setOpen(!open)}>
+            {t('roleAccess.review')} ({votes.length}){' '}
+            <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+          </Button>
+        </div>
+        {progress && <BatchTransactions progress={progress} />}
+        <div
+          inert={!open}
+          className={`grid motion-safe:transition-[grid-template-rows] motion-safe:duration-300 ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
         >
-          {progress && <BatchTransactions progress={progress} />}
-          <div className="ballot-desktop-content flex flex-col gap-4">
-            {(!progress || votes.length > 0) && (
-              <h2 className="type-title-md">{t('ballot.title')}</h2>
-            )}
-            {content(!!progress && !votes.length)}
+          <div className="min-h-0 overflow-hidden">
+            <aside
+              aria-label={t('ballot.title')}
+              className="border-border-subtle bg-surface-raised rounded-large flex flex-col gap-4 border p-5"
+            >
+              <h2 className="type-title-md">{t('builder')}</h2>
+              {content(!!progress && !votes.length)}
+            </aside>
           </div>
-        </aside>
-      )}
-      {!queue && progress && <BatchTransactions progress={progress} />}
+        </div>
+        {!open && (
+          <>
+            {renderNotices()}
+            {ballot.saveError && (
+              <p role="alert">
+                {t('ballot.saveFailed')}{' '}
+                <Button onClick={ballot.retrySave}>{t('failed.retry')}</Button>
+              </p>
+            )}
+          </>
+        )}
+      </div>
+    );
+  return (
+    <div className="ballot-layout-detail">
+      {progress && <BatchTransactions progress={progress} />}
       {!votes.length && (
         <div className="ballot-empty-notices">{renderNotices()}</div>
       )}

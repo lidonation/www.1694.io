@@ -5668,6 +5668,13 @@
     "lead": "{name} · {delegators, number} 位委托人 · 已向你委托 {stake}",
     "leadNoCount": "{name} · 已向你委托 {stake}",
     "unnamed": "你的 DRep",
+    "builder": "交易构建器",
+    "asks": "提案内容",
+    "unverifiedAsk": "暂无已验证的提案文本。",
+    "requestAmount": "申请金额：{amount}",
+    "limitShare": "占当前净变动限额的 {share}",
+    "sameEntity": "选票上来自同一实体的其他提案",
+    "combinedRequests": "申请总额：{amount}",
     "statusLabel": "状态",
     "orderLabel": "排序",
     "filters": {

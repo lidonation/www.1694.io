@@ -5668,6 +5668,13 @@
     "lead": "{name} · {delegators, plural, one {# Delegierende*r} other {# Delegierende}} · {stake} an dich delegiert",
     "leadNoCount": "{name} · {stake} an dich delegiert",
     "unnamed": "Deine DRep",
+    "builder": "Transaktionsplaner",
+    "asks": "Was beantragt wird",
+    "unverifiedAsk": "Verifizierter Antragstext nicht verfügbar.",
+    "requestAmount": "Beantragt: {amount}",
+    "limitShare": "{share} des aktuellen NCL",
+    "sameEntity": "Weitere Anträge dieser Organisation auf deinem Stimmzettel",
+    "combinedRequests": "Anträge insgesamt: {amount}",
     "statusLabel": "Stand",
     "orderLabel": "Reihenfolge",
     "filters": {

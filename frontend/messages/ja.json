@@ -5668,6 +5668,13 @@
     "lead": "{name} · 委任者{delegators, number}人 · {stake} があなたに委任されています",
     "leadNoCount": "{name} · {stake} があなたに委任されています",
     "unnamed": "あなたのDRep",
+    "builder": "トランザクション作成",
+    "asks": "提案の内容",
+    "unverifiedAsk": "検証済みの提案文はありません。",
+    "requestAmount": "申請額：{amount}",
+    "limitShare": "現在のNCLの{share}",
+    "sameEntity": "同じ団体の他の投票項目",
+    "combinedRequests": "合計申請額：{amount}",
     "statusLabel": "ステータス",
     "orderLabel": "並び順",
     "filters": {

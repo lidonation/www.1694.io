@@ -5668,6 +5668,13 @@
     "lead": "{name} · {delegators, plural, one {Anayekabidhi #} other {Wanaokabidhi #}} · {stake} zimekabidhiwa kwako",
     "leadNoCount": "{name} · {stake} zimekabidhiwa kwako",
     "unnamed": "DRep wako",
+    "builder": "Kiunda muamala",
+    "asks": "Kinachoombwa",
+    "unverifiedAsk": "Maandishi yaliyothibitishwa hayapatikani.",
+    "requestAmount": "Kiasi kilichoombwa: {amount}",
+    "limitShare": "{share} ya NCL ya sasa",
+    "sameEntity": "Mapendekezo mengine ya shirika hili kwenye kura yako",
+    "combinedRequests": "Jumla ya maombi: {amount}",
     "statusLabel": "Hali",
     "orderLabel": "Mpangilio",
     "filters": {

@@ -5668,6 +5668,13 @@
     "lead": "{name} · {delegators, plural, one {# delegator} other {# delegators}} · {stake} delegated to you",
     "leadNoCount": "{name} · {stake} delegated to you",
     "unnamed": "Your DRep",
+    "builder": "Transaction builder",
+    "asks": "What it asks for",
+    "unverifiedAsk": "Verified proposal text is unavailable.",
+    "requestAmount": "Requested: {amount}",
+    "limitShare": "{share} of current NCL",
+    "sameEntity": "Also on your ballot from this entity",
+    "combinedRequests": "Combined requests: {amount}",
     "statusLabel": "Status",
     "orderLabel": "Order",
     "filters": {
