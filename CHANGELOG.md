@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Added
+
+- Add an optional private Payload CMS release with isolated storage, editorial and operator roles, and recovery checks.
+
 ## [v2.13.3](https://github.com/lidonation/www.1694.io/releases/tag/v2.13.3) 2026-12-17
 
 ### Added

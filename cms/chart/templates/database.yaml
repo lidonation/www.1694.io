@@ -1,0 +1,69 @@
+{{- if .Values.enabled }}
+{{- $name := include "cms.name" . }}
+{{- $backup := .Values.database.backup }}
+{{- $destination := required "CMS backup destination is required" $backup.destination }}
+{{- $endpoint := required "CMS backup HTTPS endpoint is required" $backup.endpoint }}
+{{- $credentials := required "CMS backup Secret name is required" $backup.credentialsSecret }}
+{{- if not (and (hasPrefix "s3://" $destination) (hasPrefix "https://" $endpoint)) }}
+{{- fail "Use an s3:// destination and an HTTPS backup endpoint" }}
+{{- end }}
+{{- if not (regexMatch `^[^[:space:]]+:[^[:space:]@]+@sha256:[a-f0-9]{64}$` .Values.database.image) }}
+{{- fail "CMS PostgreSQL image must have a concrete tag and a sha256 digest" }}
+{{- end }}
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ $name }}-db
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  imageName: {{ .Values.database.image | quote }}
+  instances: {{ .Values.database.instances }}
+  enableSuperuserAccess: false
+  bootstrap:
+    initdb:
+      database: payload
+      owner: payload
+  storage:
+    storageClass: {{ .Values.database.storageClass | quote }}
+    size: {{ .Values.database.size | quote }}
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: {{ $name }}-backups
+        serverName: {{ $name }}-db
+---
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: {{ $name }}-backups
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  configuration:
+    destinationPath: {{ printf "%s/%s" (trimSuffix "/" $destination) .Release.Namespace | quote }}
+    endpointURL: {{ $endpoint | quote }}
+    s3Credentials:
+      accessKeyId: {name: {{ $credentials | quote }}, key: ACCESS_KEY_ID}
+      secretAccessKey: {name: {{ $credentials | quote }}, key: SECRET_ACCESS_KEY}
+      region: {name: {{ $credentials | quote }}, key: REGION}
+    wal: {compression: gzip}
+    data: {compression: gzip}
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: {{ $name }}-daily
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  schedule: {{ $backup.schedule | quote }}
+  immediate: true
+  cluster: {name: {{ $name }}-db}
+  method: plugin
+  pluginConfiguration: {name: barman-cloud.cloudnative-pg.io}
+{{- end }}
