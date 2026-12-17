@@ -1,6 +1,6 @@
 'use client';
 
-import { menuCopy } from '@/lib/reviewCopy';
+import { menuCopy } from '@/lib/reviewMenuCopy';
 import { useReviewCounts } from './useReview';
 
 /**

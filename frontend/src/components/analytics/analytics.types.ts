@@ -39,6 +39,7 @@ export type AnalyticsChart = {
 };
 
 export type AnalyticsContent = {
+  pairedCharts?: boolean;
   figures?: readonly AnalyticsFigure[];
   charts?: readonly AnalyticsChart[];
   definitions?: readonly { term: string; description: ReactNode }[];

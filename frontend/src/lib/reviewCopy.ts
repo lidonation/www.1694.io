@@ -113,11 +113,7 @@ export const pastTheEnd = {
   title: 'Nothing more is waiting',
   body: 'Everything waiting is on the earlier pages.',
 };
-export const menuCopy = {
-  item: 'Review',
-  waiting: (count: number) => `${count} waiting`,
-  line: 'Only accounts on the reviewers’ list see this.',
-};
+export { menuCopy } from './reviewMenuCopy';
 /** "Claims, 4 waiting": the count is part of the link's name (spec 18 section 10). */
 export const queueName = (section: ReviewSection, count?: number) =>
   count === undefined

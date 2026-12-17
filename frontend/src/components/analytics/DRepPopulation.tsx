@@ -9,12 +9,21 @@ import {
   type Cohort,
 } from '@/services/requests/getDRepPopulation';
 import { lovelaceToAda } from './DRepAnalyticsContent';
+import type { DRepPopulationMode } from './drepAnalytics.types';
 
 const groups = ['active', 'registered'] as const;
-export function DRepPopulation() {
+export function DRepPopulation({
+  mode: controlled,
+  onChange,
+}: {
+  mode?: DRepPopulationMode;
+  onChange?: (value: DRepPopulationMode) => void;
+} = {}) {
   const t = useTranslations('analytics');
   const locale = useLocale();
-  const [mode, setMode] = useState('active');
+  const [local, setLocal] = useState<DRepPopulationMode>('active');
+  const mode = controlled ?? local;
+  const setMode = onChange ?? setLocal;
   const partialNotice = useId();
   const query = useQuery({
     queryKey: ['analytics', 'population', CONFIGURED_NETWORK],
@@ -59,9 +68,9 @@ export function DRepPopulation() {
     <section className="mt-space-6 text-text-primary">
       <div className="gap-space-3 flex flex-wrap items-center justify-between">
         <h2 className="type-title-large">{title}</h2>
-        {data && (
+        {(data || controlled) && (
           <RadioGroup
-            className="gap-space-3 flex flex-wrap"
+            className="bg-surface-raised border-border-subtle flex flex-wrap rounded-full border p-1"
             aria-label={title}
             value={mode}
             onValueChange={setMode}
@@ -69,7 +78,7 @@ export function DRepPopulation() {
             {[...groups, 'compare' as const].map((key) => (
               <label
                 key={key}
-                className="type-label flex min-h-11 cursor-pointer items-center gap-2"
+                className={`type-label flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 ${mode === key ? 'bg-text-primary text-surface-raised' : ''}`}
               >
                 <Radio
                   value={key}
@@ -152,45 +161,188 @@ export function DRepPopulation() {
               UTC
             </time>
           </p>
-          <div
-            data-table-scroll
-            role="region"
-            aria-label={title}
-            tabIndex={0}
-            className="mt-space-3"
-          >
-            <table
-              className={`type-body-small w-full tabular-nums ${mode === 'compare' ? 'min-w-[36rem]' : 'min-w-80'}`}
-            >
-              <caption className="sr-only">{title}</caption>
-              <thead>
-                <tr>
-                  <th scope="col" className="py-2 text-start">
-                    {t('keyFigures')}
-                  </th>
-                  {columns.map((key) => (
-                    <th key={key} scope="col" className="ps-3 text-end">
-                      {t(`dreps.${key}`)}
-                    </th>
+          {columns.map((key) => {
+            const c = data.populations[key];
+            const backed = c.count - c.zeroStake;
+            const coverage = c.count ? (100 * backed) / c.count : null;
+            const tone =
+              key === 'active' ? 'text-primary' : 'text-text-primary';
+            return (
+              <div key={key} className="mt-space-4">
+                <h3 className="type-label">{t(`dreps.${key}`)}</h3>
+                <dl className="bg-surface-raised border-border-subtle rounded-medium shell:grid-cols-4 my-3 grid grid-cols-2 gap-4 border p-5">
+                  {[
+                    ['DReps', count(c.count)],
+                    [
+                      t('dreps.population.stake'),
+                      `₳${Number(lovelaceToAda(c.delegatedLovelace)).toLocaleString(locale, { notation: 'compact', maximumFractionDigits: 2 })}`,
+                    ],
+                    [
+                      t('dreps.population.addresses'),
+                      count(c.delegatingAddresses),
+                    ],
+                    [t('dreps.population.voted'), pct(c.everVotedPercent)],
+                  ].map(([label, value]) => (
+                    <div key={label}>
+                      <dt className="type-caption text-text-secondary">
+                        {label}
+                      </dt>
+                      <dd
+                        className={`type-title-large font-bold tabular-nums ${tone}`}
+                      >
+                        {value}
+                      </dd>
+                    </div>
                   ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(([label, render]) => (
-                  <tr key={label} className="border-t border-current/10">
-                    <th className="py-2 text-start font-normal" scope="row">
-                      {label}
+                </dl>
+                <div className="shell:grid-cols-3 grid gap-3">
+                  <div className="bg-surface-raised border-border-subtle rounded-medium flex items-center justify-evenly gap-3 border p-4">
+                    <svg
+                      className={`size-28 ${tone}`}
+                      viewBox="0 0 120 120"
+                      role="img"
+                      aria-label={`${t('dreps.coverage')}: ${pct(coverage)}`}
+                    >
+                      <circle
+                        cx="60"
+                        cy="60"
+                        r="49"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeOpacity="0.12"
+                        strokeWidth="12"
+                      />
+                      <circle
+                        cx="60"
+                        cy="60"
+                        r="49"
+                        pathLength="100"
+                        strokeDasharray={`${coverage ?? 0} 100`}
+                        transform="rotate(-90 60 60)"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="12"
+                      />
+                      <text
+                        x="60"
+                        y="65"
+                        textAnchor="middle"
+                        fill="currentColor"
+                        fontSize="16"
+                      >
+                        {pct(coverage)}
+                      </text>
+                    </svg>
+                    <div>
+                      {t('dreps.coverage')}
+                      <p className="font-bold">
+                        {count(backed)} / {count(c.count)}
+                      </p>
+                      <p className="type-caption">
+                        {t('dreps.population.zero')}: {count(c.zeroStake)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="bg-surface-raised border-border-subtle rounded-medium border p-4">
+                    <h4 className="type-label">{t('dreps.concentration')}</h4>
+                    {([10, 25, 50, 100] as const).map((n) => {
+                      const value = c.concentration?.[`top${n}`];
+                      return (
+                        <div key={n} className="type-caption mt-2">
+                          <div className="flex justify-between">
+                            <span>{t('dreps.population.top', { n })}</span>
+                            {pct(value)}
+                          </div>
+                          {value != null && (
+                            <svg
+                              aria-hidden="true"
+                              className={`h-1.5 w-full ${tone}`}
+                            >
+                              <rect
+                                width="100%"
+                                height="100%"
+                                fill="currentColor"
+                                opacity=".1"
+                              />
+                              <rect
+                                width={`${value}%`}
+                                height="100%"
+                                fill="currentColor"
+                              />
+                            </svg>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <dl className="bg-surface-raised border-border-subtle rounded-medium flex flex-col justify-center gap-3 border p-4">
+                    {(
+                      [
+                        ['mean', c.meanLovelace],
+                        ['median', c.medianLovelace],
+                      ] as const
+                    ).map(([label, value]) => (
+                      <div key={label}>
+                        <dt className="type-caption text-text-secondary">
+                          {t(`dreps.population.${label}`)}
+                        </dt>
+                        <dd className="type-title-sm wrap-anywhere tabular-nums">
+                          {ada(value)}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </div>
+            );
+          })}
+          <details className="mt-3">
+            <summary className="type-label cursor-pointer py-3">
+              {t('keyFigures')}
+            </summary>
+            <div
+              data-table-scroll
+              role="region"
+              aria-label={title}
+              tabIndex={0}
+              className="mt-space-3"
+            >
+              <table
+                className={`type-body-small w-full tabular-nums ${mode === 'compare' ? 'min-w-[36rem]' : 'min-w-80'}`}
+              >
+                <caption className="sr-only">{title}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" className="py-2 text-start">
+                      {t('keyFigures')}
                     </th>
                     {columns.map((key) => (
-                      <td className="ps-3 text-end whitespace-nowrap" key={key}>
-                        {render(data.populations[key])}
-                      </td>
+                      <th key={key} scope="col" className="ps-3 text-end">
+                        {t(`dreps.${key}`)}
+                      </th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {rows.map(([label, render]) => (
+                    <tr key={label} className="border-t border-current/10">
+                      <th className="py-2 text-start font-normal" scope="row">
+                        {label}
+                      </th>
+                      {columns.map((key) => (
+                        <td
+                          className="ps-3 text-end whitespace-nowrap"
+                          key={key}
+                        >
+                          {render(data.populations[key])}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
         </>
       )}
     </section>

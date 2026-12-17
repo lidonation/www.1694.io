@@ -1,0 +1,28 @@
+import { routeMessagesLayout } from '@/components/providers/RouteMessages';
+
+export default routeMessagesLayout([
+  'analytics',
+  'delegators',
+  'directory',
+  'drepRetirement',
+  'homePanels',
+  'liveStakeObservation',
+  'noteComposer',
+  'noteDelete',
+  'noteDetail',
+  'noteRationale',
+  'noteResponses',
+  'ownerRationale',
+  'profileFrame',
+  'profileHosting',
+  'profileNotes',
+  'profileOwner',
+  'profilePublic',
+  'profileScorecard',
+  'profileStates',
+  'profileVotingPowerHistory',
+  'pulse',
+  'timeline',
+  'votesRecovery',
+  'votesTab',
+]);

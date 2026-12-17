@@ -3,6 +3,27 @@ import { expect, test, vi } from 'vitest';
 import { GlobalProvider, ModalType, useModals } from '@/context/globalContext';
 import { renderUi } from '../components/ui/helpers';
 
+const legacyDialogs = vi.hoisted(() => ({
+  action: vi.fn(),
+  transaction: vi.fn(),
+}));
+vi.mock('@/components/organisms/ActionModal', () => {
+  legacyDialogs.action();
+  return {
+    ActionModal: ({
+      title,
+      handleClose,
+    }: {
+      title: string;
+      handleClose: () => void;
+    }) => <button onClick={handleClose}>{title}</button>,
+  };
+});
+vi.mock('@/components/atoms/TxnModal', () => {
+  legacyDialogs.transaction();
+  return { default: () => null };
+});
+
 vi.mock('@/context/authContext', () => ({
   useAuth: () => ({
     isAuthenticated: false,
@@ -67,3 +88,41 @@ test.each(['Continue', 'Cancel', 'Close'])(
     );
   },
 );
+
+function LegacyAction() {
+  const { openModal } = useModals();
+  return (
+    <button
+      onClick={() =>
+        openModal(ModalType.ACTION, {
+          title: 'Deferred action',
+          severity: 'info',
+          children: 'Details',
+          actionButtons: [],
+          handleClose: () => {},
+        })
+      }
+    >
+      Open action
+    </button>
+  );
+}
+
+test('closed legacy dialogs are not initialized at startup, and action intent loads the dialog', async () => {
+  renderUi(
+    <GlobalProvider>
+      <LegacyAction />
+    </GlobalProvider>,
+  );
+  expect(legacyDialogs.action).not.toHaveBeenCalled();
+  expect(legacyDialogs.transaction).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Open action' }));
+  const action = await screen.findByRole('button', { name: 'Deferred action' });
+  expect(legacyDialogs.action).toHaveBeenCalledTimes(1);
+  fireEvent.click(action);
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('button', { name: 'Deferred action' }),
+    ).not.toBeInTheDocument(),
+  );
+});

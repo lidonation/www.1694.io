@@ -396,12 +396,19 @@ test.each([
       );
   },
 );
-test('the queue ballot column holds a sticky offset so a tall ballot still reaches its end', async () => {
+test('queue review slides open and closes without losing the builder', async () => {
   wrap(<Ballot credential="one" queue />);
   const column = await screen.findByRole('complementary', {
     name: en.votingCenter.ballot.title,
   });
-  expect(column.style.getPropertyValue('--sticky-aside-top')).toMatch(/px$/);
+  const button = screen.getByRole('button', { name: /Review ballot/ });
+  expect(column.closest('[inert]')).not.toBeNull();
+  fireEvent.click(button);
+  expect(button).toHaveAttribute('aria-expanded', 'true');
+  expect(column.closest('[inert]')).toBeNull();
+  expect(within(column).getByText(en.votingCenter.builder)).toBeVisible();
+  fireEvent.click(button);
+  expect(button).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('a vote’s rationale draft is saved to the server and comes back after a reload', async () => {

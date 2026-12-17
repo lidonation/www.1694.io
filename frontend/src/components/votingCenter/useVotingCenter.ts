@@ -3,7 +3,11 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/context/authContext';
 import { authService } from '@/auth/authService';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 import {
   getGovernanceSession,
   endGovernanceSession,
@@ -15,14 +19,12 @@ import { responseStatus } from '@/services/requests/votingCenter';
 export const governanceSessionKey = ['governance-session'] as const;
 
 /** The Voting Center session for this browser; null when signed out or refused. */
-export function useGovernanceSession(enabled = true) {
+export function useGovernanceSession(enabled = true, recheckOnMount = false) {
   const client = useQueryClient();
   useEffect(
     () =>
       authService.onWalletSessionChange(() => {
-        void client.cancelQueries({ queryKey: governanceSessionKey });
-        client.setQueryData(governanceSessionKey, null);
-        client.removeQueries({ queryKey: ['voting-center'] });
+        setGovernanceSession(client, null);
         client.removeQueries({ queryKey: ['survey-answer-roles'] });
       }),
     [client],
@@ -30,27 +32,37 @@ export function useGovernanceSession(enabled = true) {
   return useQuery<GovernanceSession | null>({
     queryKey: governanceSessionKey,
     enabled,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       try {
         return await getGovernanceSession();
       } catch (error) {
+        signal.throwIfAborted();
         const status = responseStatus(error);
-        if (status === 401 || status === 403) return null;
-        throw error;
+        if (status !== 401 && status !== 403) throw error;
+        client.removeQueries({ queryKey: ['voting-center'] });
+        return null;
       }
     },
     retry: false,
+    refetchOnMount: recheckOnMount ? 'always' : true,
     refetchOnWindowFocus: false,
     staleTime: 30_000,
   });
 }
 
+export function setGovernanceSession(
+  client: QueryClient,
+  session: GovernanceSession | null,
+) {
+  void client.cancelQueries({ queryKey: governanceSessionKey });
+  client.setQueryData(governanceSessionKey, session);
+  client.removeQueries({ queryKey: ['voting-center'] });
+}
+
 export function useSetGovernanceSession() {
   const client = useQueryClient();
-  return (session: GovernanceSession | null) => {
-    client.setQueryData(governanceSessionKey, session);
-    client.removeQueries({ queryKey: ['voting-center'] });
-  };
+  return (session: GovernanceSession | null) =>
+    setGovernanceSession(client, session);
 }
 
 /** Every DRep read is keyed by the credential, so another key never sees a cached answer. */

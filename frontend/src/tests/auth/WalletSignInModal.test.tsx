@@ -344,6 +344,54 @@ test('connecting a browser wallet chooses a role before creating or signing any 
   expect(mocks.post).not.toHaveBeenCalled();
 });
 
+test('a role selected before connecting goes straight to verification', async () => {
+  const stake = `e1${'34'.repeat(28)}`;
+  const api = {
+    getNetworkId: async () => 1,
+    getRewardAddresses: async () => [stake],
+    signData: vi.fn(),
+  };
+  window.cardano.eternl.enable = vi.fn().mockResolvedValue(api);
+  const onClose = vi.fn();
+  mount({ roleFirst: 'stakeholder', onClose });
+  fireEvent.click(await screen.findByRole('button', { name: 'Eternl' }));
+  await waitFor(() =>
+    expect(getRoleMenuState()).toMatchObject({
+      signingIn: 'stakeholder',
+      browserProof: {
+        credential: addressHexToBech32(stake),
+        stakeAddress: addressHexToBech32(stake),
+        api,
+      },
+    }),
+  );
+  expect(
+    screen.queryByRole('heading', { name: 'Choose your role' }),
+  ).toBeNull();
+  expect(onClose).toHaveBeenCalledOnce();
+  expect(window.cardano.eternl.enable).toHaveBeenCalledOnce();
+  expect(api.signData).not.toHaveBeenCalled();
+  expect(mocks.connect).not.toHaveBeenCalled();
+});
+
+test('an unavailable preselected role still offers eligible choices', async () => {
+  window.cardano.eternl.enable = vi.fn().mockResolvedValue({
+    getNetworkId: async () => 1,
+    getRewardAddresses: async () => [`e1${'34'.repeat(28)}`],
+    signData: vi.fn(),
+  });
+  mount({ roleFirst: 'drep' });
+  fireEvent.click(await screen.findByRole('button', { name: 'Eternl' }));
+  expect(
+    await screen.findByRole('heading', { name: 'Choose your role' }),
+  ).toBeVisible();
+  expect(screen.getByRole('button', { name: 'DRep' })).toBeDisabled();
+  expect(
+    screen.getByRole('button', { name: 'Cardanizen / Stakeholder' }),
+  ).toBeEnabled();
+  expect(getRoleMenuState().signingIn).toBeNull();
+});
+
 test('a rejected governance extension still offers explicit account-only sign-in', async () => {
   const stake = `e1${'34'.repeat(28)}`;
   const signData = vi.fn();

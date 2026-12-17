@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Constitutional Committee members can draft and publish a rationale for their own Voting Center ballot.
+- Add an opt-in deployed frontend smoke check and asset-cache incident runbook.
 
 ### Changed
 

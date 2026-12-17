@@ -1,3 +1,5 @@
+import { getRouteMessages } from '@/components/providers/RouteMessages';
+import { ScopedMessagesProvider } from '@/components/providers/ScopedMessagesProvider';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -24,10 +26,11 @@ export default async function Page({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = await getTranslations({ locale, namespace: 'learn.aboutDreps' });
+  const messages = await getRouteMessages(locale, ['learn']);
   return (
-    <>
+    <ScopedMessagesProvider messages={messages}>
       <WebpageJsonLd data={aboutDrepsData(locale, [t('home'), t('title')])} />
       <AboutDreps />
-    </>
+    </ScopedMessagesProvider>
   );
 }
