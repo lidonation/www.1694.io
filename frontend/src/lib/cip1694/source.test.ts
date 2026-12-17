@@ -73,6 +73,88 @@ describe('CIP source', () => {
     );
     expect(await loadCip(directory)).toEqual({ kind: 'error' });
   });
+  it('shares the deadline between delayed commit metadata and a stalled document body', async () => {
+    // Native AbortSignal timers aren't controlled by Vitest's fake clock.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const timeout = vi
+      .spyOn(AbortSignal, 'timeout')
+      .mockImplementation((ms) => {
+        const controller = new AbortController();
+        setTimeout(() => controller.abort(), ms);
+        return controller.signal;
+      });
+    const upstream = success();
+    const started = Promise.withResolvers<void>();
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockImplementationOnce(async () => {
+        started.resolve();
+        await new Promise((resolve) => setTimeout(resolve, 2_000));
+        return upstream();
+      })
+      .mockImplementationOnce(async (_url, options) => {
+        const signal = options?.signal;
+        return new Response(
+          new ReadableStream({
+            start(controller) {
+              signal?.addEventListener(
+                'abort',
+                () => controller.error(signal.reason),
+                {
+                  once: true,
+                },
+              );
+            },
+          }),
+        );
+      });
+    vi.stubGlobal('fetch', fetch);
+    try {
+      const cold = loadCip(directory);
+      await started.promise;
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(fetch).toHaveBeenCalledTimes(2);
+      expect(timeout.mock.calls).toEqual([[3_000]]);
+      const signal = fetch.mock.calls[0][1]?.signal;
+      expect(fetch.mock.calls[1][1]?.signal).toBe(signal);
+      expect(signal?.aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(signal?.aborted).toBe(true);
+      expect(await cold).toEqual({ kind: 'error' });
+      await expect(
+        readFile(join(directory, 'last-good.json')),
+      ).rejects.toMatchObject({
+        code: 'ENOENT',
+      });
+
+      vi.stubGlobal('fetch', success());
+      expect(await loadCip(directory)).toMatchObject({
+        kind: 'ready',
+        stale: false,
+        document: { commit: 'a'.repeat(40) },
+      });
+    } finally {
+      timeout.mockRestore();
+    }
+  });
+  it('gives a background refresh of a due copy the longer deadline', async () => {
+    vi.stubGlobal('fetch', success());
+    await loadCip(directory);
+    const timeout = vi.spyOn(AbortSignal, 'timeout');
+    const fetch = success();
+    vi.stubGlobal('fetch', fetch);
+    try {
+      later(2);
+      expect(await loadCip(directory)).toMatchObject({
+        kind: 'ready',
+        stale: false,
+      });
+      await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+      expect(timeout.mock.calls).toEqual([[10_000]]);
+    } finally {
+      timeout.mockRestore();
+    }
+  });
   it('does not replace the saved document with malformed content', async () => {
     vi.stubGlobal('fetch', success());
     await loadCip(directory);

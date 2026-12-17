@@ -203,6 +203,42 @@ test.each(['drep', 'spo', 'committee', 'delegator'])(
   },
 );
 
+test('committee rationale attachment uses the verified ballot and only accepts anchor fields', async () => {
+  const identity = { role: 'committee', credential: 'seat1' };
+  const attachRationale = vi.fn().mockResolvedValue(undefined);
+  const app = await createValidationTestApp(BallotController, [
+    {
+      provide: GovernanceSessionService,
+      useValue: { require: async () => identity },
+    },
+    {
+      provide: BallotService,
+      useValue: { attachRationale, read: async () => ({ entries: [] }) },
+    },
+  ]);
+  try {
+    const path = `/voting-center/ballot/${encodeURIComponent(action)}/rationale?role=committee&credential=seat1`;
+    const server = app.getHttpServer() as Server;
+    const body = {
+      text: 'Because.',
+      rationale: { url: 'ipfs://Qm' + 'a'.repeat(44), hash: 'b'.repeat(64) },
+    };
+    await request(server).put(path).send(body).expect(200);
+    await request(server)
+      .put(path)
+      .send({ ...body, choice: 'yes' })
+      .expect(400);
+    expect(attachRationale).toHaveBeenCalledExactlyOnceWith(
+      identity,
+      action,
+      body.text,
+      body.rationale,
+    );
+  } finally {
+    await app.close();
+  }
+});
+
 test('rationale drafts use the session identity and a bounded text body', async () => {
   const saveRationaleDraft = vi.fn().mockResolvedValue(undefined);
   const app = await createValidationTestApp(BallotController, [

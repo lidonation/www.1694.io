@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Added
+
+- Constitutional Committee members can draft and publish a rationale for their own Voting Center ballot.
+
+### Changed
+
+- Load notification Markdown only when the inbox displays a message, so anonymous public pages download less JavaScript.
+
 ## [v2.13.2](https://github.com/lidonation/www.1694.io/releases/tag/v2.13.2) 2026-12-17
 
 ## [v2.13.1](https://github.com/lidonation/www.1694.io/releases/tag/v2.13.1) 2026-12-17

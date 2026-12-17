@@ -6,6 +6,7 @@ const maxCharacters = 10_000;
 const maxFileBytes = 64 * 1024;
 export const rationalePublication = z.strictObject({
   credential: z.string().min(1).max(128),
+  role: z.enum(['drep', 'committee']).optional(),
   metadataText: z
     .string()
     .max(maxFileBytes)

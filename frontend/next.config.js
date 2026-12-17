@@ -1,6 +1,17 @@
+const path = require('node:path');
 const withNextIntl = require('next-intl/plugin')();
 const nextConfig = {
   output: 'standalone',
+  // Next 16.5.3's vendored Pages contexts load this runtime at request time,
+  // but the standalone trace omits it. Include the real package path.
+  outputFileTracingIncludes: {
+    '/*': [
+      path.relative(
+        __dirname,
+        require.resolve('next/dist/compiled/next-server/pages.runtime.prod.js'),
+      ),
+    ],
+  },
   // Preserve Flight headers so the proxy distinguishes refreshes from documents.
   skipProxyUrlNormalize: true,
   // `*.dev.tsx` routes, like /dev/components, are left out of production builds.

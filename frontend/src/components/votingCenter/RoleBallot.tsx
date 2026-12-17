@@ -15,6 +15,9 @@ import { Modal } from '@/components/ui/Modal';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
+import { actionTypes } from '@/lib/governanceActionParams';
+import { actionTypeKeys } from '@/components/governance/actionPresentation';
+import { CONFIGURED_NETWORK_ID } from '@/constants';
 import {
   Accordion,
   AccordionHeader,
@@ -43,9 +46,11 @@ import {
   planRoleBallot,
   roleBallotInput,
 } from '@/services/requests/roleVotePlan';
-import { usePoolSurveyMissing } from './ActionSentiment';
+import { ActionSentiment, usePoolSurveyMissing } from './ActionSentiment';
+import { getGovernanceActionDetail } from '@/services/requests/governanceActions';
 import { PoolReadQueue } from './PoolReadQueue';
 import { RoleSigning } from './RoleSigning';
+import { RationaleDraftPage } from './RationaleDraftPage';
 import { StepMarker, type StepMarkerState } from './StepMarker';
 import { useStickyAside } from '@/hooks/useStickyAside';
 import { BallotTransaction } from './BallotTransaction';
@@ -120,11 +125,13 @@ function useSigningLock(key: string | undefined) {
 export function RoleBallot({
   session,
   actionRef,
+  rationale = false,
   onRead,
 }: {
   onRead?: () => void;
   session: GovernanceSession;
   actionRef?: string;
+  rationale?: boolean;
 }) {
   const t = useTranslations('votingCenter');
   const r = useTranslations('votingCenter.roleAccess');
@@ -148,6 +155,8 @@ export function RoleBallot({
   const [connecting, setConnecting] = useState(false);
   const [walletVersion, setWalletVersion] = useState(0);
   const role = session.role as BallotRole;
+  const rationaleIdRequested =
+    rationale && role === 'committee' && Boolean(actionRef);
   const poolSurveyMissing = usePoolSurveyMissing(
     session.credential,
     role === 'spo' ? actionRef : undefined,
@@ -176,6 +185,7 @@ export function RoleBallot({
   const queryKey = votingCenterKey(session.credential, session.role);
   const sponsorship = useQuery({
     queryKey: [...queryKey, 'sponsorship'],
+    enabled: !rationaleIdRequested,
     queryFn: async () =>
       (await axios.get<Sponsorship>(`${base}/sponsorship`)).data,
   });
@@ -243,6 +253,17 @@ export function RoleBallot({
       ).data.eligible,
     retry: false,
   });
+  const rationaleId =
+    rationale && role === 'committee' && actionRef
+      ? canonicalGovernanceActionId(actionRef)
+      : null;
+  const rationaleAction = useQuery({
+    queryKey: ['governance-action-detail', rationaleId],
+    enabled: Boolean(rationaleId && eligibility.data),
+    queryFn: () => getGovernanceActionDetail(rationaleId!),
+    select: (result) => (result.kind === 'ok' ? result.data : null),
+    retry: false,
+  });
   const plan = useQuery({
     queryKey: [...queryKey, 'plan', input, feeSelection, mode, walletVersion],
     queryFn: async ({ signal }) => {
@@ -252,6 +273,7 @@ export function RoleBallot({
     },
     enabled:
       editing &&
+      !rationaleIdRequested &&
       !(mode === 'self-pay' && !wallet) &&
       !ballot.isError &&
       !ballot.isPending &&
@@ -284,7 +306,7 @@ export function RoleBallot({
   });
   const recovery = useQuery({
     queryKey: [...queryKey, 'recoverable-batches'],
-    enabled: role !== 'drep' && !batchId && editing,
+    enabled: role !== 'drep' && !batchId && editing && !rationaleIdRequested,
     queryFn: async ({ signal }) => {
       const { data } = await axios.get(`${base}/batches`, { signal });
       return recoverableBatches.parse(data).batches;
@@ -451,6 +473,66 @@ export function RoleBallot({
       .querySelector<HTMLElement>(`[data-step-trigger="${current}"]`)
       ?.focus();
   }, [current, stepScope]);
+  if (rationale && role === 'committee' && actionRef) {
+    const id = rationaleId;
+    const row = queue.data?.find((item) => item.action === actionRef);
+    const href = `/voting-center/actions/${id}`;
+    if (
+      id &&
+      row &&
+      eligibility.isSuccess &&
+      eligibility.data &&
+      ballot.isSuccess &&
+      ballot.entries.some(
+        (entry) => entry.action === actionRef && entry.inBallot,
+      )
+    ) {
+      return (
+        <section className="base_container py-space-6">
+          <RationaleDraftPage
+            scope={{
+              actionRef,
+              credential: session.credential,
+              network: CONFIGURED_NETWORK_ID,
+              role: 'committee',
+            }}
+            action={{
+              action: actionRef,
+              title: rationaleAction.data?.title ?? row.title ?? null,
+              type:
+                actionTypes.find(
+                  (type) =>
+                    actionTypeKeys[type] === row.type || type === row.type,
+                ) ?? null,
+            }}
+            backHref={href}
+          />
+          <ActionSentiment
+            action={actionRef}
+            role="committee"
+            credential={session.credential}
+          />
+        </section>
+      );
+    }
+    return (
+      <section className="base_container py-space-6 grid gap-3">
+        <h1 className="type-title-xl">{t('title')}</h1>
+        {queue.isPending || eligibility.isPending || ballot.isPending ? (
+          <p role="status">{t('loading')}</p>
+        ) : queue.isError || eligibility.isError || ballot.isError ? (
+          <Alert kind="danger" title={t('failed.title')}>
+            {t('failed.body')}
+          </Alert>
+        ) : eligibility.data === false ? (
+          <Alert kind="info" title={r('ineligible')}>
+            {r('ineligibleBody')}
+          </Alert>
+        ) : null}
+        {id && <Link href={href}>{t('rationale.back')}</Link>}
+      </section>
+    );
+  }
   if (batchId) {
     let load: SigningLoad = { state: 'loading' };
     if (lock === false) load = { state: 'locked' };
@@ -1132,6 +1214,14 @@ export function RoleBallot({
                         {t('ballot.add')}
                       </Button>
                     )}
+                    {role === 'committee' &&
+                      actionRef &&
+                      id &&
+                      entry?.inBallot && (
+                        <Link href={`/voting-center/actions/${id}/rationale`}>
+                          {t('ballot.rationaleLabel')}
+                        </Link>
+                      )}
                     {showNoSurvey && (
                       <p className="type-body-small text-text-secondary basis-full">
                         {t('roleBallot.voteWithoutSurvey')}

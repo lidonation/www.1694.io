@@ -16,6 +16,8 @@ export default defineConfig({
   fixturesFolder: './cypress/fixtures',
   expose: {
     backendUrl: process.env.CYPRESS_BACKEND_URL || 'http://backend:8000',
+    footerNetwork:
+      process.env.NEXT_PUBLIC_NETWORK_ID === '1' ? 'mainnet' : 'preview',
     notesLocalePublicSeed: process.env.CYPRESS_NOTES_LOCALE_PUBLIC_SEED === '1',
   },
   e2e: {

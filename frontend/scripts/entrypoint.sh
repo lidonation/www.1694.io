@@ -12,6 +12,17 @@ set -e
 # APP_ROOT overrides the scan root in tests (default /app/.next).
 APP_ROOT="${APP_ROOT:-/app/.next}"
 
+# The footer selects its network label from the literal ID in the markup,
+# while wallet checks read it as a number (#697). Accept only the two
+# canonical values so the label and the wallet network cannot disagree.
+case "${NEXT_PUBLIC_NETWORK_ID-0}" in
+  0 | 1) ;;
+  *)
+    echo "ERROR: NEXT_PUBLIC_NETWORK_ID must be 0 (Preview) or 1 (Mainnet)." >&2
+    exit 1
+    ;;
+esac
+
 # One sed program for every key, applied once to each file that carries a
 # token. Rewriting the whole tree once per key outran the liveness probe on a
 # CPU-limited pod. Keys sorted by length descending so a shorter key never

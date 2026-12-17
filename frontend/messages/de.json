@@ -290,6 +290,12 @@
       "keyholder": "Schlüsselinhaber"
     },
     "yourRole": "Deine Rolle: {role}",
+    "access": "Dein Zugriff",
+    "canAnswer": "Antwort möglich",
+    "viewOnly": "Nur ansehen",
+    "signInToRespond": "Anmelden, um zu antworten",
+    "more": "Weiterlesen",
+    "onChain": "On-Chain-Details und Links",
     "closes": "Endet",
     "endEpoch": "Ende der Epoche {epoch}",
     "answers": "Antworten",

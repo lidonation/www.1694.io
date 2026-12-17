@@ -36,13 +36,33 @@ import {
   surveyStatus,
 } from './surveyPresentation';
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
+function Fact({
+  label,
+  className = '',
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="min-w-0">
+    <div className={`min-w-0 ${className}`}>
       <dt className="type-label text-text-secondary">{label}</dt>
       <dd className="mt-1 wrap-anywhere">{children}</dd>
     </div>
   );
+}
+
+const factValue = 'block text-lg';
+const factNote = 'text-text-secondary text-sm';
+
+// Long descriptions keep their first sentence or line visible; the rest moves under Read more.
+export function splitDescription(description?: string | null) {
+  const text = description?.trim();
+  if (!text || text.length <= 200) return { intro: text || undefined };
+  const lead = text.match(/^.*?(?:[.!?](?=\s)|[。！？]|\n)/u)?.[0];
+  const more = lead && text.slice(lead.length).trim();
+  return more ? { intro: lead.trim(), more } : { intro: text };
 }
 
 function AvailableSurvey({
@@ -200,17 +220,21 @@ function AvailableSurvey({
       );
     }
   }
+  const { intro, more } = splitDescription(description);
+  const access = (() => {
+    if (open && survey.source === 'voting-center' && actionId)
+      return t('votingCenter');
+    if (!answerable) return t('viewOnly');
+    if (session.isPending || session.isError)
+      return t(session.isPending ? 'checkingRole' : 'roleUnavailable');
+    if (!identity) return t('signInToRespond');
+    return eligible && identity.credential ? t('canAnswer') : t('viewOnly');
+  })();
+  const epochLabel =
+    survey.end_epoch === null ? t('unknown') : t('endEpoch', { epoch: ending });
   return (
     <>
-      <h1 className="type-title-xl mt-space-8 wrap-anywhere">
-        {title || <em>{t('untitled')}</em>}
-      </h1>
-      {description && (
-        <p className="text-text-secondary mt-3 wrap-anywhere whitespace-pre-wrap">
-          {description}
-        </p>
-      )}
-      <div className="mt-4">
+      <div className="mt-space-8">
         <Badge
           kind={
             open
@@ -223,55 +247,102 @@ function AvailableSurvey({
           {t(`status.${state}`)}
         </Badge>
       </div>
-      <dl className="my-5 grid gap-4 sm:grid-cols-2">
-        <Fact label={t('who')}>
-          {survey.eligible_roles?.length
-            ? format.list(
-                survey.eligible_roles.map((tag) =>
-                  roles[tag] ? t(`roles.${roles[tag]}`) : t('unknown'),
-                ),
-                { type: 'conjunction' },
-              )
-            : t('unknown')}
-          {surveyRole && (
-            <p>{t('yourRole', { role: t(`roles.${surveyRole}`) })}</p>
-          )}
-        </Fact>
+      <h1 className="type-title-xl mt-3 text-balance wrap-anywhere">
+        {title || <em>{t('untitled')}</em>}
+      </h1>
+      {intro && (
+        <p className="text-text-secondary mt-3 max-w-[72ch] wrap-anywhere whitespace-pre-wrap">
+          {intro}
+        </p>
+      )}
+      <dl className="border-border-subtle bg-surface-raised rounded-medium mt-5 grid grid-cols-2 gap-4 border p-4 md:grid-cols-3 md:gap-6 md:p-6">
         <Fact label={t('closes')}>
-          {survey.end_epoch === null
-            ? t('unknown')
-            : t('endEpoch', { epoch: ending })}
-          {closeDate && (
-            <>
-              {' '}
-              ·{' '}
+          <strong className={factValue}>
+            {closeDate ? (
               <time dateTime={closeDate.toISOString()}>{date(closeDate)}</time>
+            ) : (
+              epochLabel
+            )}
+          </strong>
+          {closeDate && (
+            <p className={factNote}>
+              {epochLabel}
               {open && closeDate > now && (
                 <> · {relativeTime(closeDate, now)}</>
               )}
-            </>
+            </p>
           )}
         </Fact>
-        <Fact label={t('answers')}>
-          {sealed
-            ? answerTiming
-            : survey.submission_mode === 0
-              ? t('public')
+        <Fact label={t('who')} className="border-border-subtle border-s ps-4">
+          <strong className={factValue}>
+            {survey.eligible_roles?.length
+              ? format.list(
+                  survey.eligible_roles.map((tag) =>
+                    roles[tag] ? t(`roles.${roles[tag]}`) : t('unknown'),
+                  ),
+                  { type: 'conjunction' },
+                )
               : t('unknown')}
+          </strong>
+          <p className={factNote}>
+            {t('answers')}:{' '}
+            {sealed
+              ? answerTiming
+              : survey.submission_mode === 0
+                ? t('public')
+                : t('unknown')}
+          </p>
         </Fact>
-        <Fact label={t('owner')}>
-          {survey.owner_name && <p>{survey.owner_name}</p>}
-          <code>{survey.owner?.hash ?? t('unknown')}</code>
-        </Fact>
-        <Fact label={t('recorded')}>
-          <code>{ref}</code>{' '}
-          <Button variant="text" onClick={() => void copy(ref)}>
-            {t('copy')}
-          </Button>
-          <span aria-live="polite">{outcome && t(outcome)}</span>
+        <Fact
+          label={t('access')}
+          className="border-border-subtle col-span-2 border-t pt-4 md:col-span-1 md:border-s md:border-t-0 md:ps-4 md:pt-0"
+        >
+          <strong className={factValue}>{access}</strong>
+          {surveyRole && (
+            <p className={factNote}>
+              {t('yourRole', { role: t(`roles.${surveyRole}`) })}
+            </p>
+          )}
         </Fact>
       </dl>
-      {cancellationAction}
+      <div className="[&_summary]:text-action-primary [&_summary]:type-label my-4 flex flex-wrap gap-x-6 gap-y-2 [&_summary]:cursor-pointer [&_summary]:py-2">
+        {more && (
+          <details className="open:w-full">
+            <summary>{t('more')}</summary>
+            <p className="max-w-[72ch] wrap-anywhere whitespace-pre-wrap">
+              {more}
+            </p>
+          </details>
+        )}
+        <details className="min-w-0 open:w-full">
+          <summary>{t('onChain')}</summary>
+          <dl className="my-4 grid gap-4 sm:grid-cols-2">
+            <Fact label={t('owner')}>
+              {survey.owner_name && <p>{survey.owner_name}</p>}
+              <code>{survey.owner?.hash ?? t('unknown')}</code>
+            </Fact>
+            <Fact label={t('recorded')}>
+              <code>{ref}</code>{' '}
+              <Button variant="text" onClick={() => void copy(ref)}>
+                {t('copy')}
+              </Button>
+              <span aria-live="polite">{outcome && t(outcome)}</span>
+            </Fact>
+          </dl>
+          {!ownsSurvey && cancellationAction}
+          {interpretable && survey.valid && (
+            <div className="mb-6 [&_a]:h-auto [&_a]:min-h-10 [&_a]:max-w-full [&_a]:py-2 [&_a]:whitespace-normal">
+              <Button
+                href={`/cardano-governance-surveys/link?tx=${survey.tx_hash}&index=${survey.survey_index}`}
+                variant="text"
+              >
+                {linkText('viewKit')}
+              </Button>
+            </div>
+          )}
+        </details>
+      </div>
+      {ownsSurvey && cancellationAction}
       <SurveyLinkedActions
         links={survey.linked_actions}
         canAnswer={
@@ -280,16 +351,6 @@ function AvailableSurvey({
             : open && interpretable
         }
       />
-      {interpretable && survey.valid && (
-        <div className="mb-6 [&_a]:h-auto [&_a]:min-h-10 [&_a]:max-w-full [&_a]:py-2 [&_a]:whitespace-normal">
-          <Button
-            href={`/cardano-governance-surveys/link?tx=${survey.tx_hash}&index=${survey.survey_index}`}
-            variant="text"
-          >
-            {linkText('viewKit')}
-          </Button>
-        </div>
-      )}
       {open && (
         <div className="mb-6">
           {survey.source === 'voting-center' ? (
@@ -302,9 +363,8 @@ function AvailableSurvey({
             )
           ) : requiredCustom ? (
             <p>{t('requiredCustom')}</p>
-          ) : !answerable ? null : session.isPending || session.isError ? (
-            <p>{t(session.isPending ? 'checkingRole' : 'roleUnavailable')}</p>
-          ) : (
+          ) : !answerable ? null : session.isPending ||
+            session.isError ? null : (
             <SurveyAnswerAccess
               tags={survey.eligible_roles}
               session={identity}

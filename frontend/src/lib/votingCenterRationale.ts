@@ -19,8 +19,8 @@ const draftSchema = z.object({
     .nullable(),
 });
 
-const draftKey = ({ network, credential, actionRef }: RationaleScope) =>
-  `1694.votingCenter.rationale.v1:${network}:${credential}:${actionRef}`;
+const draftKey = ({ network, credential, actionRef, role }: RationaleScope) =>
+  `1694.votingCenter.rationale.v1:${network}:${role ? `${role}:` : ''}${credential}:${actionRef}`;
 
 export function readRationaleDraft(
   scope: RationaleScope,

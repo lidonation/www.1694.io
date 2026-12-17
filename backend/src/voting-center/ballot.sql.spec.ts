@@ -163,6 +163,41 @@ test.skipIf(!url)(
 );
 
 test.skipIf(!url)(
+  'attaches a committee rationale without replacing a newer vote',
+  async () => {
+    const voter = { role: 'committee', credential: 'rationale-seat' };
+    const anchor = { url: 'ipfs://bafyexample', hash: 'b'.repeat(64) };
+    await service.save(voter, action, {
+      ...value,
+      choice: 'no',
+      includeSurvey: false,
+    });
+    await service.saveRationaleDraft(voter, action, 'Current draft');
+    await expect(
+      service.attachRationale(voter, action, 'Earlier draft', anchor),
+    ).rejects.toMatchObject({ status: 409 });
+    expect((await service.read(voter)).entries[0].rationale).toBeNull();
+    await service.attachRationale(voter, action, 'Current draft', anchor);
+    expect((await service.read(voter)).entries[0]).toMatchObject({
+      choice: 'no',
+      includeSurvey: false,
+      inBallot: true,
+      rationale: anchor,
+    });
+    await service.removeMatching(voter, action, {
+      ...value,
+      choice: 'no',
+      includeSurvey: false,
+      rationale: anchor,
+    });
+    await expect(
+      service.attachRationale(voter, action, 'Current draft', anchor),
+    ).rejects.toMatchObject({ status: 409 });
+    expect((await service.read(voter)).entries[0].inBallot).toBe(false);
+  },
+);
+
+test.skipIf(!url)(
   'keeps a rationale draft with the ballot entry and drops an anchor that no longer matches it',
   async () => {
     const voter = { role: 'drep', credential: 'four' };

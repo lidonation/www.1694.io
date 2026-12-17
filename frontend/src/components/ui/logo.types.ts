@@ -6,4 +6,7 @@ export interface LogoProps {
   size?: number;
   // Omit to inherit the surrounding theme.
   theme?: 'light' | 'dark';
+  // One-colour white version (brand master `*-white.svg`) for the wordmark
+  // and stacked forms; omit for the full-colour artwork.
+  tone?: 'white';
 }

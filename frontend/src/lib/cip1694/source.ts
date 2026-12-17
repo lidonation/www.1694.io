@@ -6,6 +6,10 @@ import { parseCip } from './markdown';
 import type { CipDocument, CipReaderState } from './types';
 
 export const CIP_REVALIDATE_SECONDS = 3600;
+// A reader waits on a cold refresh; nobody waits on a background one, so it
+// keeps a longer budget and a slow upstream does not flag the saved copy.
+const CIP_COLD_TIMEOUT_MS = 3_000;
+const CIP_BACKGROUND_TIMEOUT_MS = 10_000;
 const documentSchema = z.object({
   markdown: z.string().min(1),
   title: z.string().min(1),
@@ -20,10 +24,15 @@ const memory = new Map<string, CipDocument>();
 const refreshing = new Map<string, Promise<CipDocument>>();
 const failed = new Set<string>();
 
-async function fetchDocument(directory: string): Promise<CipDocument> {
+async function fetchDocument(
+  directory: string,
+  timeoutMs: number,
+): Promise<CipDocument> {
+  // Reuse the deadline through both requests and response bodies: the raw
+  // request must not restart the clock for a reader waiting on a cold fetch.
   const options = {
     cache: 'no-store' as const,
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(timeoutMs),
   };
   const response = await fetch(
     'https://api.github.com/repos/cardano-foundation/CIPs/commits?path=CIP-1694/README.md&per_page=1',
@@ -42,7 +51,7 @@ async function fetchDocument(directory: string): Promise<CipDocument> {
   const { sha: commit, commit: metadata } = commits[0];
   const source = await fetch(
     `https://raw.githubusercontent.com/cardano-foundation/CIPs/${commit}/CIP-1694/README.md`,
-    { cache: 'no-store', signal: AbortSignal.timeout(10_000) },
+    options,
   );
   if (!source.ok) throw new Error('GitHub document unavailable');
   const document = {
@@ -67,10 +76,10 @@ async function fetchDocument(directory: string): Promise<CipDocument> {
   return document;
 }
 
-function refresh(directory: string): Promise<CipDocument> {
+function refresh(directory: string, timeoutMs: number): Promise<CipDocument> {
   let pending = refreshing.get(directory);
   if (!pending) {
-    pending = fetchDocument(directory)
+    pending = fetchDocument(directory, timeoutMs)
       .then(
         (document) => {
           failed.delete(directory);
@@ -117,7 +126,7 @@ export async function loadCip(
     try {
       return {
         kind: 'ready',
-        document: await refresh(directory),
+        document: await refresh(directory, CIP_COLD_TIMEOUT_MS),
         stale: false,
       };
     } catch {
@@ -126,7 +135,7 @@ export async function loadCip(
   }
   const due =
     Date.now() - Date.parse(saved.fetchedAt) > CIP_REVALIDATE_SECONDS * 1000;
-  if (due) refresh(directory).catch(() => {});
+  if (due) refresh(directory, CIP_BACKGROUND_TIMEOUT_MS).catch(() => {});
   return {
     kind: 'ready',
     document: saved,

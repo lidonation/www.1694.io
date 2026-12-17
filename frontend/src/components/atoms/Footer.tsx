@@ -52,7 +52,7 @@ const Footer = ({
       <Container>
         <div className="footer-grid">
           <div className="footer-brand">
-            <Logo variant="stacked" size={64} theme="dark" />
+            <Logo variant="stacked" size={64} theme="dark" tone="white" />
             <p className="type-body-small">{t('siteLine')}</p>
           </div>
           <nav className="footer-explore" aria-label={t('explore')}>

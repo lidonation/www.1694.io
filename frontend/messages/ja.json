@@ -290,6 +290,12 @@
       "keyholder": "鍵保有者"
     },
     "yourRole": "あなたの役割：{role}",
+    "access": "アクセス権",
+    "canAnswer": "回答可能",
+    "viewOnly": "閲覧のみ",
+    "signInToRespond": "サインインして回答",
+    "more": "続きを読む",
+    "onChain": "オンチェーンの詳細とリンク",
     "closes": "終了日時",
     "endEpoch": "エポック{epoch}の終了時",
     "answers": "回答",

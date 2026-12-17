@@ -378,12 +378,15 @@ test('opens and dismisses all three actions in reading order with focus returned
   await expectNoAxeViolations(footer);
 });
 
-test('uses the stacked dark logo, site line and exact independent-record wording', () => {
+test('uses the stacked white logo, site line and exact independent-record wording', () => {
   view();
   expect(screen.getByRole('contentinfo')).toHaveAttribute('data-theme', 'dark');
   const logo = screen.getByRole('img', { name: '1694.io' });
   expect(logo).toHaveAttribute('viewBox', '0 0 325.64 338.092');
   expect(logo.parentElement).toHaveAttribute('data-theme', 'dark');
+  expect(logo.parentElement?.style.getPropertyValue('--accent')).toBe(
+    '#FFFFFF',
+  );
   expect(
     screen.getByText('Cardano Voltaire Governance & Treasury Explorer'),
   ).toBeVisible();

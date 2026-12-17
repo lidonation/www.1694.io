@@ -1,5 +1,8 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { getEntitiesPage } from '@/services/requests/getEntitiesPage';
+import {
+  entitiesReadTimeoutMs,
+  getEntitiesPage,
+} from '@/services/requests/getEntitiesPage';
 const page = {
   data: [],
   totalEntities: 0,
@@ -34,6 +37,25 @@ test('sends canonical URL state with a bounded, uncached public read', async () 
       headers: { Accept: 'application/json' },
     },
   ]);
+});
+test('only the amount-awarded ranking gets the longer read budget', async () => {
+  expect(entitiesReadTimeoutMs({ q: '', page: 1 })).toBe(5_000);
+  expect(entitiesReadTimeoutMs({ q: '', sort: 'proposals', page: 1 })).toBe(
+    5_000,
+  );
+  expect(entitiesReadTimeoutMs({ q: '', sort: 'awarded', page: 1 })).toBe(
+    20_000,
+  );
+  const timeout = vi.spyOn(AbortSignal, 'timeout');
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(JSON.stringify(page))),
+  );
+  await getEntitiesPage({ q: '', sort: 'awarded', page: 1 });
+  expect(timeout).toHaveBeenLastCalledWith(20_000);
+  await getEntitiesPage({ q: '', page: 1 });
+  expect(timeout).toHaveBeenLastCalledWith(5_000);
+  timeout.mockRestore();
 });
 test('failure and malformed pagination never become an empty successful list', async () => {
   for (const response of [

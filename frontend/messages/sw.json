@@ -290,6 +290,12 @@
       "keyholder": "Mmiliki wa ufunguo"
     },
     "yourRole": "Jukumu lako: {role}",
+    "access": "Ruhusa yako",
+    "canAnswer": "Unaweza kujibu",
+    "viewOnly": "Kutazama tu",
+    "signInToRespond": "Ingia ili kujibu",
+    "more": "Soma zaidi",
+    "onChain": "Maelezo na viungo vya mnyororo",
     "closes": "Unafungwa",
     "endEpoch": "Mwisho wa epoch {epoch}",
     "answers": "Majibu",

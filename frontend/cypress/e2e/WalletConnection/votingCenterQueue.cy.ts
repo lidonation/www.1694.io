@@ -76,6 +76,99 @@ function signedIn(role: 'drep' | 'delegator' | null) {
   });
 }
 
+const liveAction = {
+  id,
+  txHash: '0'.repeat(64),
+  certIndex: 0,
+  title: 'A live governance action',
+  type: 'info',
+  status: 'voting',
+  statusEpoch: null,
+  statusDate: null,
+  expirationEpoch: 640,
+  expirationDate: null,
+  submissionEpoch: null,
+  submissionDate: null,
+  withdrawalTotalLovelace: null,
+  group: null,
+  cycle: null,
+  isMandate: null,
+};
+
+for (const [width, height] of [
+  [1280, 900],
+  [375, 812],
+]) {
+  for (const result of ['populated', 'empty', 'error'] as const) {
+    it(`keeps the footer below the first viewport during a ${result} read at ${width}px`, () => {
+      signedIn(null);
+      cy.viewport(width, height);
+      let release!: () => void;
+      const responseGate = new Cypress.Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const data =
+        result === 'populated'
+          ? Array.from({ length: 10 }, (_, index) => ({
+              ...liveAction,
+              id: index === 0 ? id : `${id}-${index}`,
+            }))
+          : [];
+      cy.intercept('GET', `${backend()}/governance-actions?*`, (request) =>
+        responseGate.then(() => {
+          request.reply(
+            result === 'error'
+              ? { statusCode: 503 }
+              : {
+                  body: {
+                    data,
+                    totalItems: data.length,
+                    currentPage: 1,
+                    itemsPerPage: 10,
+                    totalPages: data.length ? 1 : 0,
+                    updatedAt: null,
+                    epoch: null,
+                    chainEpoch: null,
+                    stale: false,
+                  },
+                },
+          );
+        }),
+      ).as('liveActions');
+      cy.visit('/en/voting-center');
+      cy.contains('h1', 'Voting Center');
+      cy.contains('[role=status]', 'Loading the live actions…');
+      cy.get('footer').then(([footer]) => {
+        expect(
+          footer.getBoundingClientRect().top,
+          'pending footer',
+        ).to.be.at.least(height);
+      });
+      cy.then(() => release());
+      cy.wait('@liveActions');
+      if (result === 'populated') {
+        cy.contains('table a', liveAction.title).should(
+          'have.attr',
+          'href',
+          `/en/cardano-governance-actions/${id}`,
+        );
+        cy.get('table tbody tr').should('have.length', 10);
+      } else if (result === 'empty') {
+        cy.contains('No live actions').should('be.visible');
+      } else {
+        cy.contains('[role=alert]', 'We could not load the live actions');
+        cy.contains('button', 'Try again').should('be.enabled');
+      }
+      cy.get('footer').should(([footer]) => {
+        expect(
+          footer.getBoundingClientRect().top,
+          'settled footer',
+        ).to.be.at.least(height);
+      });
+    });
+  }
+}
+
 it('refuses a delegator session at a DRep-only address and sends it to the Voting Center', () => {
   signedIn('delegator');
   cy.visit(`/en/voting-center/actions/${id}`);

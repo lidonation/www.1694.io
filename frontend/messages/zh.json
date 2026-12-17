@@ -290,6 +290,12 @@
       "keyholder": "密钥持有者"
     },
     "yourRole": "您的角色：{role}",
+    "access": "您的权限",
+    "canAnswer": "可以回答",
+    "viewOnly": "仅可查看",
+    "signInToRespond": "登录后可回答",
+    "more": "阅读更多",
+    "onChain": "链上详情和链接",
     "closes": "截止时间",
     "endEpoch": "第 {epoch} 个 epoch 结束时",
     "answers": "回答",

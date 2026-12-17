@@ -4,6 +4,7 @@ import {
   Controller,
   ForbiddenException,
   Header,
+  NotFoundException,
   Param,
   Post,
   Req,
@@ -14,6 +15,7 @@ import { GovernanceSessionService } from '../auth/governance-session.service';
 import { ZodValidationPipe } from '../common/validation';
 import { IpfsService } from '../ipfs/ipfs.service';
 import { DrepQueueService } from './drep-queue.service';
+import { RoleVoteService } from './role-votes/role-vote.service';
 import {
   rationalePublication,
   type RationalePublication,
@@ -25,6 +27,7 @@ export class RationaleController {
     private readonly sessions: GovernanceSessionService,
     private readonly queue: DrepQueueService,
     private readonly ipfs: IpfsService,
+    private readonly roleVotes: RoleVoteService,
   ) {}
 
   @Post(':action/rationale')
@@ -35,10 +38,17 @@ export class RationaleController {
     input: RationalePublication,
     @Req() request: Request,
   ) {
-    const { credential } = await this.sessions.require(request, 'drep');
+    const role = input.role ?? 'drep';
+    const { credential } = await this.sessions.require(request, role);
     if (credential !== input.credential)
       throw new ForbiddenException('Voting Center account changed');
-    await this.queue.review(credential, action);
+    if (role === 'committee') {
+      const { eligible } = await this.roleVotes.eligibility(request, action);
+      if (!eligible)
+        throw new NotFoundException('Action is not open for this role');
+    } else {
+      await this.queue.review(credential, action);
+    }
     const { ipfs_hash: cid } = await this.ipfs.uploadAttachmentToIPFS(
       Buffer.from(input.metadataText, 'utf8'),
     );

@@ -1,16 +1,21 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { bech32 } from 'bech32';
 import { z } from 'zod';
 import Footer from '@/components/atoms/Footer';
 import { Button } from '@/components/ui/Button';
-import { CONFIGURED_NETWORK, urls } from '@/constants/urls';
+import {
+  CONFIGURED_NETWORK,
+  CONFIGURED_NETWORK_ID_RAW,
+  urls,
+} from '@/constants/urls';
 import type { FooterContributions, FooterMetric } from './footerContributions';
 
-type Network = 'mainnet' | 'preview';
+const networkIds = { mainnet: '1', preview: '0' } as const;
+type Network = keyof typeof networkIds;
 const decimal = z.string().regex(/^[0-9]{1,39}$/);
 const cached = <T extends z.ZodType>(value: T) =>
   z.union([
@@ -108,7 +113,7 @@ function DonationDetails({
 }
 
 export function FooterWithWallet({
-  network = CONFIGURED_NETWORK,
+  network,
   showTranslationVolunteers = false,
   contributions,
 }: {
@@ -116,10 +121,12 @@ export function FooterWithWallet({
   showTranslationVolunteers?: boolean;
   contributions?: FooterContributions;
 }) {
+  const selectedNetwork = network ?? CONFIGURED_NETWORK;
   return (
     <NetworkFooter
-      key={network}
-      network={network}
+      key={selectedNetwork}
+      network={selectedNetwork}
+      networkId={network ? networkIds[network] : CONFIGURED_NETWORK_ID_RAW}
       showTranslationVolunteers={showTranslationVolunteers}
       contributions={contributions}
     />
@@ -129,9 +136,11 @@ export function FooterWithWallet({
 function NetworkFooter({
   showTranslationVolunteers,
   network,
+  networkId,
   contributions,
 }: {
   network: Network;
+  networkId: string | undefined;
   showTranslationVolunteers: boolean;
   contributions?: FooterContributions;
 }) {
@@ -176,11 +185,11 @@ function NetworkFooter({
     query.isFetchedAfterMount && !query.isError
       ? verifiedAddress(query.data?.address, network)
       : null;
-  function metric<T>(
-    label: string,
+  function metric<T, Label extends ReactNode>(
+    label: Label,
     entry: z.infer<ReturnType<typeof cached<z.ZodType<T>>>> | undefined,
     format: (value: T) => string | null,
-  ): FooterMetric {
+  ): FooterMetric<Label> {
     if (!entry) return { label, state: fallback };
     if (entry.state === 'loading' || entry.state === 'unavailable')
       return { label, state: entry.state };
@@ -194,16 +203,26 @@ function NetworkFooter({
       observedAt: entry.observedAt,
     };
   }
+  // Keep the network ID token in the prerendered markup so the shared image's
+  // entrypoint can select the same translated label before and after hydration.
+  const balanceLabel = (
+    <span className="group/footer-network" data-network-id={networkId}>
+      <span className="group-data-[network-id=1]/footer-network:hidden">
+        {t('currentBalance', { network: t('preview') })}
+      </span>
+      <span className="hidden group-data-[network-id=1]/footer-network:inline">
+        {t('currentBalance', { network: t('mainnet') })}
+      </span>
+    </span>
+  );
   return (
     <Footer
       showTranslationVolunteers={showTranslationVolunteers}
       contributions={{
         ...contributions,
         sponsorship: {
-          headline: metric(
-            t('currentBalance', { network: networkLabel }),
-            balance,
-            (value) => formatAda(value, locale),
+          headline: metric(balanceLabel, balance, (value) =>
+            formatAda(value, locale),
           ),
           groups: [
             {

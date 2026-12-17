@@ -16,7 +16,7 @@ import { getSurveyResponses } from '@/services/requests/getSurveyResponses';
 import { CONFIGURED_NETWORK_ID } from '@/constants/urls';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, test, vi } from 'vitest';
-import { SurveyPage } from './SurveyPage';
+import { SurveyPage, splitDescription } from './SurveyPage';
 import { surveyDetail } from '@/services/requests/surveyDetail';
 import messages from '../../../messages/en.json';
 import { definitionReasons } from './surveyPresentation';
@@ -195,7 +195,10 @@ test.each([
     expect(
       Boolean(screen.queryByRole('button', { name: 'Cancel survey' })),
     ).toBe(allowed);
-    if (reason) expect(screen.getByText(reason)).toBeVisible();
+    if (reason) {
+      fireEvent.click(screen.getByText('On-chain details and links'));
+      expect(screen.getByText(reason)).toBeVisible();
+    }
   },
 );
 
@@ -346,6 +349,50 @@ test('gateway cancellation keeps the response visible without counting it', asyn
       await screen.findByRole('table', { name: 'Survey responses' }),
     ).findByText('Not counted: survey cancelled'),
   ).toBeVisible();
+});
+
+test('keeps access visible while collapsing long instructions and on-chain data', () => {
+  const instructions = 'Answer only one question. '.repeat(15).trim();
+  show({
+    eligible_roles: [0],
+    description: `Survey overview. ${instructions}`,
+  });
+  expect(screen.getByText('Survey overview.')).toBeVisible();
+  expect(screen.getByText('View only')).toBeVisible();
+  expect(screen.getByText('End of epoch 614')).toBeVisible();
+  expect(screen.getByText(instructions)).not.toBeVisible();
+  fireEvent.click(screen.getByText('Read more'));
+  expect(screen.getByText(instructions)).toBeVisible();
+  expect(screen.getByText('Copy survey reference')).not.toBeVisible();
+  fireEvent.click(screen.getByText('On-chain details and links'));
+  expect(screen.getByText('Copy survey reference')).toBeVisible();
+});
+
+test('tells signed-out visitors to sign in instead of showing view only', () => {
+  session.read.mockReturnValue({});
+  show({ eligible_roles: [0] });
+  expect(screen.getByText('Sign in to respond')).toBeVisible();
+  expect(screen.queryByText('View only')).toBeNull();
+});
+
+test.each([
+  ['short text stays whole', '  Short survey.  ', 'Short survey.', undefined],
+  [
+    'a leading blank line never becomes an empty intro',
+    `\n\nHeading line\n${'Body sentence here. '.repeat(12)}`,
+    'Heading line',
+    'Body sentence here. '.repeat(12).trim(),
+  ],
+  [
+    'a single long sentence stays whole',
+    `${'word '.repeat(60)}end.`,
+    `${'word '.repeat(60)}end.`,
+    undefined,
+  ],
+])('splitDescription: %s', (_, input, intro, more) => {
+  expect(splitDescription(input)).toEqual(
+    more === undefined ? { intro } : { intro, more },
+  );
 });
 
 test('shows numbered read-only questions and does not interpret survey text as markup or links', () => {

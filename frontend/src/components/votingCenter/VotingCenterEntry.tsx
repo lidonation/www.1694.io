@@ -213,7 +213,8 @@ function EntryMode({
   return (
     <>
       {roleBar}
-      <section className="base_container py-space-6 grid min-w-0 gap-4">
+      {/* Keep the footer out of the first viewport even with no action rows. */}
+      <section className="base_container py-space-6 grid min-h-svh min-w-0 content-start gap-4">
         <VotingCenterCrumbs />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="type-title-xl">{title}</h1>

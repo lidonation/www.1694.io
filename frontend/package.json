@@ -14,6 +14,7 @@
     "lint:fix": "eslint . --fix",
     "test:cov": "vitest run --coverage",
     "typecheck": "tsc --noEmit && tsc --project cypress/tsconfig.json --noEmit",
+    "test:notification-bundle": "node scripts/check-notification-bundle.mjs",
     "test:icons-bundle": "node scripts/check-icon-bundle.mjs",
     "test:feedback-browser": "node scripts/test-feedback-browser.mjs",
     "test:directory-browser": "node scripts/test-directory-browser.mjs",

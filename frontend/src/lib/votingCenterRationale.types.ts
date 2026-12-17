@@ -6,6 +6,7 @@ export type RationaleScope = {
   credential: string;
   actionRef: string;
   network: number;
+  role?: 'committee';
 };
 
 export type RationaleDraft = {
