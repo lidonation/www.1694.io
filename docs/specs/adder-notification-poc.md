@@ -27,9 +27,9 @@ Signed-in governance users can subscribe to DRep vote notices in the notificatio
 Adder and Telegram credentials are configured by operators; no secrets are stored in the repository. This proof of concept does not deploy services or configure a live bot. Chain events are not copied as a general-purpose index: only the minimum delivery and rollback metadata needed for user notifications is retained.
 
 
-## Implementation status (16 December 2026)
+## Implementation behavior
 
-Implemented locally, not deployed. The notification widget saves explicitly selected DRep
+The notification widget saves explicitly selected DRep
 subscriptions for its verified governance role and credential. Expected identity on all
 mutation requests is a stale-screen guard: the verified cookie remains the authority, and
 an account/role mismatch is rejected with HTTP 409. Subscription responses include the
@@ -60,7 +60,7 @@ unsuccessful attempts park the job; its authenticated owner can retry it, except
 claim is in flight, which status reports as pending. Successful delivery requires Telegram's `ok: true`.
 No external Telegram send has been performed or verified in this work.
 
-### Local configuration contract (no deployment performed)
+### Configuration contract
 
 Apply the two new migrations after the existing voting-center-notice migration. Leave
 `ADDER_NOTIFICATIONS_ENABLED` unset/false until an operator deliberately enables this POC.
@@ -93,6 +93,42 @@ The two webhook routes bypass browser Origin enforcement only when their respect
 authentication header exists; their controllers still fail closed on missing/wrong secrets.
 All browser mutations retain Origin and verified-session checks. Webhook bodies are capped
 at 512 KiB; an oversized event is refused, not acknowledged silently.
+
+### Hosted rollout (Preview and Mainnet)
+
+The deploy jobs keep delivery off until explicitly opted in. Use protected GitLab
+variables scoped to the exact environment and create each Kubernetes Secret through
+platform secret management, outside Helm and git. Do not copy credentials across networks.
+
+| GitLab environment | Enable variable (`true`) | Namespace / Secret | Magic | Webhook host |
+| --- | --- | --- | --- | --- |
+| `preview` | `PREVIEW_ADDER_NOTIFICATIONS_ENABLED` | `voltaire-preview` / `www-1694-notifications-preview` | `2` | `preview-api.1694.io` |
+| `production` | `MAINNET_ADDER_NOTIFICATIONS_ENABLED` | `voltaire` / `www-1694-notifications-mainnet` | `764824073` | `api.1694.io` |
+
+Each Secret needs these nonempty keys: `ADDER_NOTIFICATION_WEBHOOK_SECRET`,
+`NOTIFICATION_TELEGRAM_BOT_TOKEN`, `NOTIFICATION_TELEGRAM_BOT_USERNAME`, and
+`NOTIFICATION_TELEGRAM_WEBHOOK_SECRET`. Only the backend app container gets those
+references. Kubernetes requires all four keys for an enabled rollout; verify the
+values, bot identity and egress before deploying. Use a separate bot per network:
+Telegram allows one webhook URL per bot.
+
+1. Prepare one dedicated ordered durable Adder stream for Preview with its own
+   cursor/queue and the governance/rollback filter above. Do not repoint the shadow
+   ingestion experiment or replay its queue into the application. Start at an agreed
+   test point and hold delivery until the new backend is ready.
+2. Provision the Preview Secret, set the Preview flag and run the normal Preview
+   deploy. Once ready, register the Preview bot webhook and start the Preview feed.
+   Verify the signed-in widget reports enabled, then subscribe an internal test
+   account to a test DRep. Observe one matching Preview vote in both the inbox and
+   the linked private test chat. Confirm replay does not add a second inbox entry
+   and check Adder retries and Telegram failures.
+3. Keep Mainnet off until Preview passes and operators approve the feed, starting
+   cursor, Telegram bot, and production limits below. Repeat with a separate
+   Mainnet stream/queue and Secret, then run the normal manual production deploy.
+   Confirm the Mainnet smoke test without sending to an unapproved test recipient.
+4. To disable one environment, pause its sender, set only its flag to `false` and
+   redeploy. Keep the durable queue/cursor and review any pending Adder or Telegram
+   work before re-enabling; disabling does not purge it or recall a message.
 
 ### Provenance and delivery limits
 

@@ -91,6 +91,8 @@ backend:
   # Set per deployment only after the owner confirms the fee-wallet receiving address.
   votingCenterVerifiedDonationDestination: ""
   votingCenterSurveyPublishEnabled: false
+  # Enable only after the network-specific Adder feed and Telegram bot are ready.
+  adderNotificationsEnabled: false
   replicaCount: 1
   labels:
     service: backend

@@ -212,6 +212,7 @@ app-preview:
         --set backend.actionTurnoutEnabled="${PREVIEW_GATEWAY_ACTION_TURNOUT:-true}" \
         --set-string backend.votingCenterWalletSecret="${VOTING_CENTER_WALLET_SECRET:-}" \
         --set backend.votingCenterSurveyPublishEnabled="${VOTING_CENTER_SURVEY_PUBLISH_ENABLED:-false}" \
+        --set backend.adderNotificationsEnabled="${PREVIEW_ADDER_NOTIFICATIONS_ENABLED:-false}" \
         --set backend.replicaCount=1 \
         --set frontend.replicaCount=1 \
         --set queue.replicaCount=1 \
@@ -286,6 +287,7 @@ production:
         --set-string backend.votingCenterWalletSecret="${VOTING_CENTER_WALLET_SECRET:-}" \
         --set backend.votingCenterSurveyPublishEnabled="${VOTING_CENTER_SURVEY_PUBLISH_ENABLED:-false}" \
         --set backend.actionTurnoutEnabled="${GATEWAY_ACTION_TURNOUT:-true}" \
+        --set backend.adderNotificationsEnabled="${MAINNET_ADDER_NOTIFICATIONS_ENABLED:-false}" \
         --set backend.replicaCount=1 \
         --set frontend.replicaCount=2 \
         --set queue.replicaCount=2 \
@@ -330,6 +332,7 @@ test_deploy_config:
     - sh ci/tests/chart-claim-mail.test.sh
     - sh ci/tests/community-feedback-env.test.sh
     - sh ci/tests/chart-voting-center-wallet.test.sh
+    - sh ci/tests/chart-adder-notifications.test.sh
     - sh ci/tests/chart-govtool-archive.test.sh
     - sh ci/tests/chart-action-sentiment.test.sh
     - sh ci/tests/check-cardano-settings.test.sh
