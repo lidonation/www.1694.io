@@ -13,6 +13,7 @@ import {
   imports: [
     BullModule.registerQueue({ name: Queues.BUDGET_SNAPSHOTS }),
     BullModule.registerQueue({ name: Queues.WALLET_LINK_PROOF }),
+    BullModule.registerQueue({ name: Queues.BUDGET_UPSTREAM_SYNC }),
   ],
   providers: [
     JobSchedulerService,

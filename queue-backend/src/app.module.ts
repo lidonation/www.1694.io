@@ -1,3 +1,6 @@
+import { BudgetUpstreamModule } from './budget-upstream/budget-upstream.module';
+import { BudgetUpstreamSyncStore } from './budget-upstream-sync/budget-upstream-sync.store';
+import { BudgetUpstreamSyncWorker } from './budget-upstream-sync/budget-upstream-sync.worker';
 import { BudgetSnapshotWorker } from './budget-snapshots/budget-snapshot.worker';
 import { Module } from '@nestjs/common';
 import { HttpModule } from '@nestjs/axios';
@@ -30,6 +33,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     }),
     JobSchedulerModule,
     BlockfrostModule,
+    BudgetUpstreamModule,
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
@@ -49,6 +53,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     }),
     BullModule.registerQueue({ name: Queues.BUDGET_SNAPSHOTS }),
     BullModule.registerQueue({ name: Queues.WALLET_LINK_PROOF }),
+    BullModule.registerQueue({ name: Queues.BUDGET_UPSTREAM_SYNC }),
     BullBoardModule.forRoot({
       route: '/queues',
       adapter: ExpressAdapter,
@@ -82,6 +87,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       }),
     }),
   ],
-  providers: [AppService, BudgetSnapshotWorker, WalletLinkProofWorker],
+  providers: [
+    AppService,
+    BudgetSnapshotWorker,
+    WalletLinkProofWorker,
+    BudgetUpstreamSyncStore,
+    BudgetUpstreamSyncWorker,
+  ],
 })
 export class AppModule {}

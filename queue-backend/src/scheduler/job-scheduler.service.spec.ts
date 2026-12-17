@@ -27,9 +27,11 @@ describe('recurring jobs', () => {
   it('upserts only the app-owned schedulers, idempotently', async () => {
     const budgetSnapshots = queue();
     const walletLinkProof = queue();
+    const budgetUpstreamSync = queue();
     const service = new JobSchedulerService(
       budgetSnapshots,
       walletLinkProof,
+      budgetUpstreamSync,
       opener().open,
     );
     await service.scheduleRecurringJobs();
@@ -46,6 +48,12 @@ describe('recurring jobs', () => {
         'wallet-link-proof-recurring',
         '*/2 * * * *',
         'wallet-link-proof-job',
+      ],
+      [
+        budgetUpstreamSync,
+        'budget-upstream-sync-recurring',
+        '0 * * * *',
+        'budget-upstream-sync-job',
       ],
     ] as const) {
       expect(mock.upsertJobScheduler).toHaveBeenCalledTimes(2);
@@ -64,7 +72,7 @@ describe('recurring jobs', () => {
 
   it('removes the scheduler of every retired chain-sync queue and closes it', async () => {
     const { open, opened } = opener();
-    const service = new JobSchedulerService(queue(), queue(), open);
+    const service = new JobSchedulerService(queue(), queue(), queue(), open);
     await service.retireChainSyncSchedulers();
     expect([...opened.keys()]).toEqual([...RETIRED_QUEUES]);
     for (const [name, q] of opened) {
@@ -76,6 +84,7 @@ describe('recurring jobs', () => {
   it('schedules the app jobs and keeps retiring the rest when one retired queue fails', async () => {
     const budgetSnapshots = queue();
     const walletLinkProof = queue();
+    const budgetUpstreamSync = queue();
     const { open, opened } = opener((name) => {
       const q = queue();
       if (name === RETIRED_QUEUES[0])
@@ -85,11 +94,13 @@ describe('recurring jobs', () => {
     const service = new JobSchedulerService(
       budgetSnapshots,
       walletLinkProof,
+      budgetUpstreamSync,
       open,
     );
     await service.onModuleInit();
     expect(budgetSnapshots.upsertJobScheduler).toHaveBeenCalledTimes(1);
     expect(walletLinkProof.upsertJobScheduler).toHaveBeenCalledTimes(1);
+    expect(budgetUpstreamSync.upsertJobScheduler).toHaveBeenCalledTimes(1);
     expect([...opened.keys()]).toEqual([...RETIRED_QUEUES]);
     for (const q of opened.values()) expect(q.close).toHaveBeenCalled();
   });
