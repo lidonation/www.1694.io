@@ -42,9 +42,13 @@ export type RationaleAssistItem = {
 export const aiRole = (scope: Pick<RationaleScope, 'role'>): AiRole =>
   scope.role ?? 'drep';
 
-export async function getAiConnections(role: AiRole, signal?: AbortSignal) {
+export async function getAiConnections(
+  role: AiRole,
+  credential: string,
+  signal?: AbortSignal,
+) {
   const { data } = await axiosInstance.get('/voting-center/ai/connections', {
-    params: { role },
+    params: { role, credential },
     signal,
   });
   return connections.parse(data);
@@ -54,6 +58,7 @@ export async function authorizeAiProvider(
   provider: AiProviderId,
   input: {
     role: AiRole;
+    credential: string;
     callbackUrl: string;
     codeChallenge: string;
     state: string;
@@ -68,7 +73,12 @@ export async function authorizeAiProvider(
 
 export async function connectAiProvider(
   provider: AiProviderId,
-  input: { role: AiRole; code: string; codeVerifier: string },
+  input: {
+    role: AiRole;
+    credential: string;
+    code: string;
+    codeVerifier: string;
+  },
 ) {
   const { data } = await axiosInstance.post(
     `/voting-center/ai/${provider}/connect`,
@@ -80,9 +90,10 @@ export async function connectAiProvider(
 export async function disconnectAiProvider(
   provider: AiProviderId,
   role: AiRole,
+  credential: string,
 ) {
   await axiosInstance.delete(`/voting-center/ai/${provider}/connection`, {
-    params: { role },
+    params: { role, credential },
   });
 }
 

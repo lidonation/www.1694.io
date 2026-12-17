@@ -5,10 +5,13 @@ export const ASSIST_SUMMARY_LIMIT = 1_500;
 export const ASSIST_COMMENT_LIMIT = 200;
 const role = z.enum(['drep', 'committee']).default('drep');
 
-export const aiConnectionQuery = z.object({ role });
-
-export const aiAuthorization = z.object({
+export const aiConnectionQuery = z.object({
   role,
+  credential: z.string().min(1).max(200),
+});
+export type AiOwner = z.infer<typeof aiConnectionQuery>;
+
+export const aiAuthorization = aiConnectionQuery.extend({
   callbackUrl: z.string().url().max(2_000),
   /** base64url SHA-256 of the verifier: 43 characters. */
   codeChallenge: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
@@ -16,16 +19,13 @@ export const aiAuthorization = z.object({
 });
 export type AiAuthorization = z.infer<typeof aiAuthorization>;
 
-export const aiConnect = z.object({
-  role,
+export const aiConnect = aiConnectionQuery.extend({
   code: z.string().min(1).max(2_000),
   codeVerifier: z.string().regex(/^[A-Za-z0-9._~-]{43,128}$/),
 });
 export type AiConnect = z.infer<typeof aiConnect>;
 
-export const rationaleAssistRequest = z.object({
-  role,
-  credential: z.string().min(1).max(200),
+export const rationaleAssistRequest = aiConnectionQuery.extend({
   provider: aiProviderId,
   /** BCP 47 tag of the language to write in. */
   locale: z.string().regex(/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/),
@@ -59,7 +59,7 @@ export const assistMark = z.enum(['yes', 'no', 'unsure']);
 
 /** What the model must return; the service checks it again before anyone sees it. */
 export const rationaleAssistReply = z.object({
-  summary: z.string().min(1),
+  summary: z.string().trim().min(1),
   checklist: z.array(
     z.object({ id: z.string(), mark: assistMark, comment: z.string() }),
   ),

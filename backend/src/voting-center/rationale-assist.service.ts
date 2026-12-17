@@ -97,6 +97,13 @@ export function actionBrief(action: IndexedAction): string {
     .join('\n');
 }
 
+// Source documents must not introduce their own prompt delimiters.
+const escapeData = (value: string) =>
+  value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+
 const SYSTEM = [
   'You help a Cardano governance voter prepare a vote rationale.',
   'Use only the governance action and the Constitution excerpts you are given. Never invent facts, figures or quotes.',
@@ -156,15 +163,15 @@ export class RationaleAssistService {
     const prompt = [
       `Write in the language with BCP 47 tag "${input.locale}". Keep the summary under ${ASSIST_SUMMARY_LIMIT} characters.`,
       '<governance_action>',
-      actionBrief(action),
+      escapeData(actionBrief(action)),
       '</governance_action>',
       '<constitution_excerpts>',
-      citedSections(constitution, slugs) || '(no excerpts)',
+      escapeData(citedSections(constitution, slugs)) || '(no excerpts)',
       '</constitution_excerpts>',
       '<checklist>',
       ...input.items.map(
         (item) =>
-          `- id: ${item.id}\n  question: ${item.question}\n  sections: ${item.sections.join(', ') || 'none'}`,
+          `- id: ${item.id}\n  question: ${escapeData(item.question)}\n  sections: ${item.sections.join(', ') || 'none'}`,
       ),
       '</checklist>',
     ].join('\n');
@@ -180,7 +187,7 @@ export class RationaleAssistService {
     } catch (error) {
       if (!(error instanceof AiProviderError)) throw error;
       if (error.failure === 'unauthorized')
-        await this.connections.remove(owner, input.provider);
+        await this.connections.removeRejected(owner, input.provider, key);
       return refuse(`ai_${error.failure}`, failureStatus[error.failure]);
     }
     return this.accept(reply, input);
