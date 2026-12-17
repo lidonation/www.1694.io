@@ -353,6 +353,7 @@ test_deploy_config:
     - sh ci/tests/check-ipfs-settings.test.sh
     - sh ci/tests/chart-ipfs.test.sh
     - sh ci/tests/chart-cardano-api.test.sh
+    - sh ci/tests/chart-budget-upstream.test.sh
     - sh ci/tests/chart-claim-mail.test.sh
     - sh ci/tests/community-feedback-env.test.sh
     - sh ci/tests/chart-voting-center-wallet.test.sh

@@ -82,6 +82,10 @@ spec:
             {{- include "www-1694.databaseEnv" . | nindent 12 }}
             - name: DATABASE_URL
               value: "postgresql://$(DATABASE_USERNAME):$(DATABASE_PASSWORD)@www-1694-cnpg-pooler:5432/$(DATABASE_NAME)"
+            - name: EKKLESIA_API_URL
+              value: {{ .Values.queue.ekklesiaApiUrl | quote }}
+            - name: INTERSECT_PROPOSAL_MODULE_URL
+              value: {{ .Values.queue.intersectProposalModuleUrl | quote }}
             - name: REDIS_HOST
               value: www-1694-redis-cluster
             - name: REDIS_PORT
