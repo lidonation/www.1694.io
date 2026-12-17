@@ -71,10 +71,11 @@ export async function readEntityFunds(
       db.query<
         Array<{ entity_id: string; action_ref: string; shared: boolean }>
       >(
+        // Only the recipient's tie carries money; an administrator's tie neither counts nor shares.
         `SELECT t.entity_id,t.action_ref,EXISTS(SELECT 1 FROM entity_governance_actions o
-        WHERE o.network=t.network AND o.action_ref=t.action_ref AND o.entity_id<>t.entity_id) AS shared
+        WHERE o.network=t.network AND o.action_ref=t.action_ref AND o.entity_id<>t.entity_id AND o.role='recipient') AS shared
       FROM entity_governance_actions t
-      WHERE t.entity_id=ANY($1::text[]) AND t.network=$2 ORDER BY t.entity_id,t.action_ref`,
+      WHERE t.entity_id=ANY($1::text[]) AND t.network=$2 AND t.role='recipient' ORDER BY t.entity_id,t.action_ref`,
         [ids, network],
       ),
     () =>

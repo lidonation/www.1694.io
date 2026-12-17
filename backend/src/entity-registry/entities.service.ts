@@ -6,20 +6,18 @@ import { GovernanceService } from 'src/governance/governance.service';
 import { actionFreshness } from 'src/governance-actions/governance-action-freshness';
 import type { EntityFunds } from './entity-funds.contract';
 import { EntityFundsService } from './entity-funds.service';
-import initial from './data/public-record-2026-11-19.json';
-import { entityCatalogueSchema } from './entity-registry.schema';
+import { publicEntityLogoSchema } from './entity-registry.schema';
 import { ENTITIES_PAGE_SIZE, type EntitiesQuery } from './entities.schemas';
 import { entitiesSql } from './entities.sql';
 import type { EntitiesPage, EntityListRow } from './entities.types';
 
-const logoSchema =
-  entityCatalogueSchema.shape.entities.element.shape.details.element.shape.value
-    .options[1];
-const permissionedIdentities = new Set(
-  initial.entities
-    .filter((e) => e.details.some((d) => d.field === 'logo'))
-    .map((e) => e.id),
-);
+/**
+ * Catalogue treatments are editorial prose ("Official white file on fixed dark
+ * neutral plate"); a light-theme logo that needs a dark plate says so there.
+ */
+export function logoPlate(treatment: string): 'dark' | 'light' {
+  return /\bdark\b[^.]*\b(plate|tile)\b/i.test(treatment) ? 'dark' : 'light';
+}
 type StoredRow = Omit<EntityListRow, 'logo' | 'logoAllowed' | 'awarded'> & {
   id: string;
   rawLogo: unknown;
@@ -62,15 +60,18 @@ export class EntitiesService {
           throw new ServiceUnavailableException(
             'Entity figures are unavailable.',
           );
-        const parsed = logoSchema.safeParse(rawLogo);
-        const logo =
-          permissionedIdentities.has(id) && parsed.success
-            ? {
-                light: parsed.data.light,
-                dark: parsed.data.dark,
-                icon: parsed.data.icon,
-              }
-            : null;
+        // Every published logo carries its permission (spec 17 section 6.1), as on the profile.
+        const parsed = rawLogo
+          ? publicEntityLogoSchema.safeParse(rawLogo)
+          : null;
+        const logo = parsed?.success
+          ? {
+              light: parsed.data.light,
+              dark: parsed.data.dark,
+              icon: parsed.data.icon,
+              plate: logoPlate(parsed.data.lightTreatment),
+            }
+          : null;
         return {
           ...row,
           logoAllowed: logo !== null,

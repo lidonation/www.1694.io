@@ -10,6 +10,7 @@ import {
 import { EntityRecordsRepository } from './entity-records.repository';
 import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityRegistry';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
+import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityTieRoles';
 
 const databaseUrl =
   process.env.ENTITIES_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
@@ -19,6 +20,7 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
   let originalRelations: unknown, originalFunctions: unknown;
   const schema = `entities_${randomUUID().replaceAll('-', '')}`;
   const migration = new EntityRegistry1796400000000();
+  const tieRoles = new EntityTieRoles1797001008000();
   beforeAll(async () => {
     admin = await new DataSource({
       type: 'postgres',
@@ -45,6 +47,7 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
       await r.startTransaction();
       try {
         await migration.up(r);
+        await tieRoles.up(r);
         await r.commitTransaction();
       } catch (e) {
         await r.rollbackTransaction();
@@ -60,6 +63,26 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
       await admin.query(`DROP SCHEMA "${schema}" CASCADE`);
       await admin.destroy();
     }
+  });
+  // Runs first: later tests add their own ties, which take the default role.
+  it('backfills administrator ties except where Intersect is the vendor', async () => {
+    expect(
+      await db.query(
+        `SELECT entity_id,role,count(*)::int AS n FROM entity_governance_actions
+        GROUP BY entity_id,role ORDER BY entity_id,role`,
+      ),
+    ).toEqual([
+      { entity_id: 'ent_alphagrowth', role: 'administrator', n: 1 },
+      { entity_id: 'ent_amaru', role: 'recipient', n: 3 },
+      { entity_id: 'ent_cardano_builder_dao', role: 'administrator', n: 2 },
+      { entity_id: 'ent_intersect', role: 'administrator', n: 73 },
+      { entity_id: 'ent_intersect', role: 'recipient', n: 5 },
+    ]);
+    await expect(
+      db.query(
+        `UPDATE entity_governance_actions SET role='vendor' WHERE entity_id='ent_amaru'`,
+      ),
+    ).rejects.toThrow(/check/);
   });
   it('loads four canonical entities, sourced details, groups and one initial Record each', async () => {
     expect(
@@ -260,6 +283,7 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
     e.id = 'ent_fifth';
     e.slug = 'fifth';
     e.details = e.details.filter((d) => d.field !== 'logo');
+    (e.actions[0] as { role?: string }).role = 'administrator';
     e.details[0].value = 'Fifth entity';
     const c = {
       version: 'fifth-import',
@@ -304,6 +328,14 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
         "SELECT count(*)::int AS n FROM entity_governance_actions WHERE entity_id='ent_fifth'",
       ),
     ).toEqual([{ n: 78 }]);
+    expect(
+      await db.query(
+        "SELECT role,count(*)::int AS n FROM entity_governance_actions WHERE entity_id='ent_fifth' GROUP BY role ORDER BY role",
+      ),
+    ).toEqual([
+      { role: 'administrator', n: 1 },
+      { role: 'recipient', n: 77 },
+    ]);
     expect(
       await db.query(
         "SELECT count(*)::int AS n FROM entity_proposals WHERE entity_id='ent_fifth'",
@@ -437,6 +469,7 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
     const r = db.createQueryRunner();
     await r.connect();
     try {
+      await tieRoles.down(r);
       await migration.down(r);
     } finally {
       await r.release();

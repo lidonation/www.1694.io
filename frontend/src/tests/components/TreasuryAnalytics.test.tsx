@@ -65,12 +65,24 @@ test('nine cards, four response figures, six definitions and no sample badge', a
       /Deposits are returned to their owners/,
     ),
   ).toBeInTheDocument();
-  const group = screen.getByRole('region', { name: 'Withdrawals by group' });
+  const group = screen.getByRole('region', {
+    name: 'Withdrawals by recipient',
+  });
   expect(
-    within(group).getByRole('link', { name: 'Intersect' }),
-  ).toHaveAttribute('href', '/en/cardano-mbos-groups/intersect');
+    within(group).getByRole('link', { name: 'Input Output' }),
+  ).toHaveAttribute(
+    'href',
+    '/en/cardano-treasury-funded-entities/input-output',
+  );
+  // An administrator is never a recipient row; shared and unlinked are plain text.
   expect(
-    within(group).queryByRole('link', { name: 'No group linked' }),
+    within(group).queryByRole('link', { name: 'Intersect' }),
+  ).not.toBeInTheDocument();
+  expect(
+    within(group).getByText('Shared between entities'),
+  ).toBeInTheDocument();
+  expect(
+    within(group).queryByRole('link', { name: 'No recipient linked' }),
   ).not.toBeInTheDocument();
   await expectNoAxeViolations(
     container.querySelector('[aria-labelledby=analytics-charts]')!,
@@ -196,7 +208,7 @@ test('the NCL links only to an http(s) action and shows a formatted read date', 
 });
 test('malformed amounts render as unavailable instead of breaking the tab', () => {
   const data = treasuryFixture();
-  data.byGroup.data!.groups[0].amount = '1.5';
+  data.byRecipient.data!.recipients[0].amount = '1.5';
   data.withdrawals.data!.requested.amount = 'oops';
   data.netChangeLimit.data!.amount = '';
   const { container } = page(data);

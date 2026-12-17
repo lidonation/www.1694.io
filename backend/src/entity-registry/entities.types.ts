@@ -9,7 +9,13 @@ export interface EntityListRow {
   kind: EntityCatalogue['entities'][number]['kind'];
   status: EntityStatus;
   logoAllowed: boolean;
-  logo: { light: string; dark: string; icon: string | null } | null;
+  logo: {
+    light: string;
+    dark: string;
+    icon: string | null;
+    /** The plate the light-theme logo needs behind it. */
+    plate: 'dark' | 'light';
+  } | null;
   governanceActionsCount: number;
   offChainProposalsCount: number;
   awarded: EntityFigure | Extract<EntityFunds, { kind: 'on group page' }>;

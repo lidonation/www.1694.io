@@ -13,7 +13,7 @@ import { GatewayTreasuryDonations } from './gateway-treasury-donations';
 import { GatewayTreasuryFlow } from './gateway-treasury-flow';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
-import { TREASURY_GROUPS_SQL } from './analytics.sql';
+import { TREASURY_GROUPS_SQL, TREASURY_RECIPIENTS_SQL } from './analytics.sql';
 import type { GatewayPot, GatewayTreasury } from './gateway-treasury';
 
 const hash = (c: string) => c.repeat(64);
@@ -157,7 +157,7 @@ describe('Treasury analytics from the Cardano gateway', () => {
       ['f', ['60']],
     ] as const)
       amounts.set(id, [...value]);
-    db.query.mockResolvedValue([
+    const groups = [
       {
         slug: 'intersect',
         name: 'Intersect',
@@ -169,7 +169,20 @@ describe('Treasury analytics from the Cardano gateway', () => {
           },
         ],
       },
-    ]);
+    ];
+    // Intersect administers `a`; Input Output receives it. `b` is received jointly.
+    const recipients = [
+      { action: `${hash('a')}#0`, slug: 'input-output', name: 'Input Output' },
+      {
+        action: `${hash('b')}#0`,
+        slug: 'cardano-foundation',
+        name: 'Cardano Foundation',
+      },
+      { action: `${hash('b')}#0`, slug: 'input-output', name: 'Input Output' },
+    ];
+    db.query.mockImplementation((sql: string) =>
+      Promise.resolve(sql === TREASURY_RECIPIENTS_SQL ? recipients : groups),
+    );
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -337,7 +350,26 @@ describe('Treasury analytics from the Cardano gateway', () => {
       count: 1,
     });
     expect(r.byGroup.data?.noGroupLinked).toEqual({ amount: '30', count: 2 });
-    expect(db.query).toHaveBeenCalledExactlyOnceWith(TREASURY_GROUPS_SQL);
+    expect(db.query).toHaveBeenCalledWith(TREASURY_GROUPS_SQL);
+    expect(r.byRecipient.data?.recipients).toEqual([
+      {
+        slug: 'input-output',
+        name: 'Input Output',
+        amount: '9007199254741000',
+        count: 1,
+      },
+    ]);
+    expect(r.byRecipient.data?.sharedBetweenEntities).toEqual({
+      amount: '20',
+      count: 1,
+    });
+    expect(r.byRecipient.data?.noRecipientLinked).toEqual({
+      amount: '10',
+      count: 1,
+    });
+    expect(db.query).toHaveBeenCalledWith(TREASURY_RECIPIENTS_SQL, ['mainnet']);
+    // One read each for groups and recipients, never one per action.
+    expect(db.query).toHaveBeenCalledTimes(2);
   });
 
   it('reports parts the gateway cannot supply as unavailable, never zero', async () => {

@@ -395,6 +395,41 @@ describe('entity profile', () => {
     ).toBeVisible();
   });
 
+  test('funds: actions shared with other recipients are named beside each total', () => {
+    profile({
+      ...kijani,
+      funds: {
+        kind: 'figures',
+        awarded: {
+          kind: 'amount',
+          amount: '5000000',
+          source: { kind: 'on chain', readAt: '2026-12-02' },
+          excludesShared: 2,
+        },
+        distributed: {
+          kind: 'milestones',
+          completed: 3,
+          total: 8,
+          excludesShared: 1,
+        },
+        returned: { kind: 'not published' },
+      },
+    });
+    const funds = document.querySelector(
+      '[data-entity-section="funds"]',
+    ) as HTMLElement;
+    expect(
+      within(funds).getByText(
+        'Leaves out 2 actions shared with other entities.',
+      ),
+    ).toBeVisible();
+    expect(
+      within(funds).getByText(
+        'Leaves out 1 action shared with another entity.',
+      ),
+    ).toBeVisible();
+  });
+
   test.each([
     [
       'unclaimed',

@@ -97,6 +97,14 @@ export interface TreasuryLimitData {
   throughEpoch: number;
 }
 
+/** Enacted withdrawals by the entity the public record names as receiving them. */
+export interface TreasuryRecipientData {
+  recipients: ({ slug: string; name: string } & AmountCount)[];
+  sharedBetweenEntities: AmountCount;
+  noRecipientLinked: AmountCount;
+  total: string;
+}
+
 export interface TreasuryGroupData {
   groups: ({
     slug: string;
@@ -129,6 +137,7 @@ export interface TreasuryAnalytics {
   withdrawals: AnalyticsPart<TreasuryWithdrawalData>;
   netChangeLimit: AnalyticsPart<TreasuryLimitData>;
   byGroup: AnalyticsPart<TreasuryGroupData>;
+  byRecipient: AnalyticsPart<TreasuryRecipientData>;
 }
 
 export type TreasuryDonorWallet = TreasuryDonation['wallets'][number];

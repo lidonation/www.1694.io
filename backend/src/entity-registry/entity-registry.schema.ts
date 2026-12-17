@@ -63,9 +63,12 @@ const tie = {
   recordedOn: date,
   evidence: text,
 };
+/** Administering a withdrawal is not receiving it; only a recipient tie carries money. */
+export const entityTieRoleSchema = z.enum(['recipient', 'administrator']);
 const action = z.strictObject({
   ...tie,
   actionRef: z.string().regex(/^[a-f0-9]{64}#(?:0|[1-9][0-9]*)$/),
+  role: entityTieRoleSchema.optional(),
 });
 const proposal = z.strictObject({
   ...tie,
@@ -73,6 +76,28 @@ const proposal = z.strictObject({
   proposalId: text,
 });
 const drep = z.strictObject({ network, drepId: text });
+/** Entities whose official logo Lido Nation approved for the public record (spec 17 section 6.1). */
+export const PUBLIC_RECORD_LOGO_ENTITIES = [
+  'ent_intersect',
+  'ent_amaru',
+  'ent_cardano_builder_dao',
+  'ent_alphagrowth',
+  // Approved 2026-12-17.
+  'ent_cardano_foundation',
+  'ent_input_output',
+  'ent_txpipe',
+  'ent_blink_labs',
+  'ent_hlabs',
+  'ent_mlabs',
+  'ent_vacuumlabs',
+  'ent_tweag',
+  'ent_lantr',
+  'ent_eternl',
+  'ent_opshin',
+  'ent_pycardano',
+  'ent_bloxbean',
+  'ent_zkfold',
+];
 export const entityCatalogueSchema = z
   .strictObject({
     version: text,
@@ -121,12 +146,7 @@ export const entityCatalogueSchema = z
         ctx.addIssue({ code: 'custom', message: `${e.slug}: name required` });
       if (
         e.details.some((d) => d.field === 'logo') &&
-        ![
-          'ent_intersect',
-          'ent_amaru',
-          'ent_cardano_builder_dao',
-          'ent_alphagrowth',
-        ].includes(e.id)
+        !PUBLIC_RECORD_LOGO_ENTITIES.includes(e.id)
       )
         ctx.addIssue({
           code: 'custom',

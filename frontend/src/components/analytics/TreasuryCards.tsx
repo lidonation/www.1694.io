@@ -15,7 +15,7 @@ import { InfoBubble } from '@/components/ui/InfoBubble';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Link } from '@/components/ui/Link';
-import { PATHS } from '@/constants/paths';
+import { entityPath } from '@/lib/entityRoutes';
 import { recordHandoff } from '@/lib/external/recordHandoff';
 import { adaValue, lovelaceAdaValue } from '@/lib/valueFormatters';
 import type { AnalyticsContent, AnalyticsView } from './analytics.types';
@@ -541,14 +541,24 @@ export function TreasuryCard({
       </FigureCard>
     );
   }
-  const group = data.byGroup.data;
+  // Withdrawals go to the entity that receives them; an administrator never takes them.
+  const group = data.byRecipient.data;
   const linked = group
-    ? lovelaceTotal(group.groups.map((g) => g.amount))
+    ? lovelaceTotal(group.recipients.map((g) => g.amount))
     : null;
   const groups = group
     ? [
-        ...group.groups,
-        { slug: '', name: t('noGroup'), ...group.noGroupLinked },
+        ...group.recipients,
+        ...(group.sharedBetweenEntities.count
+          ? [
+              {
+                slug: '',
+                name: t('sharedRecipients'),
+                ...group.sharedBetweenEntities,
+              },
+            ]
+          : []),
+        { slug: '', name: t('noGroup'), ...group.noRecipientLinked },
       ]
     : [];
   const maximum = String(
@@ -562,7 +572,7 @@ export function TreasuryCard({
       title={t(id)}
       unit={t('groupUnit')}
       definition={t('d2b')}
-      part={data.byGroup}
+      part={data.byRecipient}
       curated
       retry={retry}
       sentence={
@@ -576,10 +586,10 @@ export function TreasuryCard({
     >
       <ul className="my-4 grid gap-5">
         {groups.map((g) => (
-          <li key={g.slug} className="grid gap-2">
+          <li key={g.slug || g.name} className="grid gap-2">
             <div className="type-body-small flex flex-wrap justify-between gap-2">
               {g.slug ? (
-                <Link href={PATHS.mbosGroup(g.slug)}>{g.name}</Link>
+                <Link href={entityPath(g.slug)}>{g.name}</Link>
               ) : (
                 <span>{g.name}</span>
               )}
