@@ -548,9 +548,7 @@ test('a DRep-only session can read live actions and open Cast votes even if its 
   fireEvent.click(screen.getByRole('button', { name: 'Cast votes' }));
   expect(api.push).toHaveBeenCalledWith('/en/voting-center/vote');
   rerender(<VotePage />);
-  expect(
-    (await screen.findAllByRole('combobox', { name: /Vote on/ })).length,
-  ).toBeGreaterThan(0);
+  expect(await screen.findByRole('radio', { name: 'Yes' })).toBeInTheDocument();
   expect(api.get).toHaveBeenCalledWith('/voting-center/role-votes/queue');
   expect(api.requestSignIn).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Read view' }));
@@ -570,9 +568,7 @@ test('a DRep-only browser wallet can switch to its normal casting flow without s
   fireEvent.click(screen.getByRole('button', { name: 'Cast votes' }));
   expect(api.push).toHaveBeenCalledWith('/en/voting-center/vote');
   rerender(<VotePage />);
-  expect(
-    (await screen.findAllByRole('combobox', { name: /Vote on/ })).length,
-  ).toBeGreaterThan(0);
+  expect(await screen.findByRole('radio', { name: 'Yes' })).toBeInTheDocument();
   fireEvent.click(
     screen.getByRole('button', { name: 'Sign with your browser wallet' }),
   );
@@ -1049,9 +1045,7 @@ test('a Cardano Signer account can verify a DRep key offline without a browser w
   fireEvent.click(
     within(dialog).getByRole('button', { name: 'Verify signature' }),
   );
-  expect(
-    (await screen.findAllByRole('combobox', { name: /Vote on/ })).length,
-  ).toBeGreaterThan(0);
+  expect(await screen.findByRole('radio', { name: 'Yes' })).toBeInTheDocument();
   expect(api.get).toHaveBeenCalledWith('/voting-center/role-votes/queue');
   expect(api.post).toHaveBeenLastCalledWith('/auth/governance/login', {
     role: 'drep',
@@ -2551,9 +2545,40 @@ test('stake-pool read view uses the eligible queue, votes and pool sentiment wit
     screen.queryByRole('combobox', { name: /Vote on/ }),
   ).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Cast votes' }));
-  expect(
-    (await screen.findAllByRole('combobox', { name: /Vote on/ })).length,
-  ).toBeGreaterThan(0);
+  expect(await screen.findByRole('radio', { name: 'Yes' })).toBeInTheDocument();
+});
+
+test.each(['committee', 'spo'] as const)(
+  'direct cast route opens the shared ballot for %s',
+  async (role) => {
+    api.session = {
+      role,
+      credential: role === 'spo' ? 'pool1fixture' : 'cc_hot1fixture',
+    };
+    renderPage(<VotePage />);
+    expect(
+      await screen.findByRole('radio', { name: 'Yes' }),
+    ).toBeInTheDocument();
+    expect(
+      api.get.mock.calls.some(([url]) => url === '/voting-center/queue'),
+    ).toBe(false);
+    expect(
+      screen.queryByRole('button', { name: 'Sign with your browser wallet' }),
+    ).not.toBeInTheDocument();
+  },
+);
+
+test.each([
+  null,
+  { role: 'delegator' as const, credential: 'stake_test1fixture' },
+])('cast route prompts for a voting role for %j', async (session) => {
+  api.session = session;
+  renderPage(<VotePage />);
+  expect(await screen.findByTestId('choose-role')).toBeVisible();
+  expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+  expect(api.get.mock.calls.some(([url]) => url.endsWith('/queue'))).toBe(
+    false,
+  );
 });
 
 test('the committee read queue uses network sentiment rather than pool delegators', async () => {
