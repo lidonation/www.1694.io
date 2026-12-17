@@ -90,10 +90,10 @@ same suite as the local command, without skipping any files:
 pnpm --dir frontend test --maxWorkers=2 --shard="${CI_NODE_INDEX:?}/${CI_NODE_TOTAL:?}"
 ```
 
-`test_frontend` runs formatting, lint and typechecks automatically in ordinary
-merge request pipelines targeting `dev` or `release/2.0.0`, and in push pipelines
-on those branches. It runs from a fresh clone without restoring a pnpm store and
-skips the Cypress desktop download. Lint errors fail the job; warnings do not.
+`test_frontend` runs formatting, lint and typechecks in merge request pipelines
+and non-`main` push pipelines, subject to the workflow rules. It runs from a fresh
+clone without restoring a pnpm store and skips the Cypress desktop download.
+Lint errors fail the job; warnings do not.
 The unit and browser shards remain separate, required jobs with their own caches.
 The offline guard for this job contract is `python3 ci/tests/frontend-checks.test.py`.
 
@@ -337,19 +337,16 @@ specs can be restored from git history if a regression shows they are needed.
 
 ### Selection and evidence
 
-The job runs on `merge_request_event` targeting `release/2.0.0` or `dev`, and on
-pushes to those two branches only. It has a 20-minute timeout, no Docker-in-Docker
-or deployment dependencies, a frozen pnpm install, lockfile-keyed pnpm/Cypress
-caches and a fully versioned Cypress/Node/Chrome image. The tags select the
-Linux Kubernetes runner, not an ARM Mac runner. Failed runs retain videos and
-screenshots for one week. The job is **not** allowed to fail, but the project's
-**Pipelines must succeed** setting remains off by decision: a failed pipeline
-still permits merging, so the person merging must read it.
+The job uses the same CI rules as the static and unit checks: merge request
+pipelines and non-`main` push pipelines, subject to the workflow rules. It has a
+30-minute timeout, no Docker-in-Docker or deployment dependencies, a frozen pnpm
+install, a lockfile-keyed pnpm store cache and a fully versioned Cypress/Node/Chrome
+image. The tags select the Linux Kubernetes runner, not an ARM Mac runner. Failed
+runs retain videos and screenshots for one week.
 
-The definition is delivered to `release/2.0.0` first. A separate branch-compatible
-port into `dev` is still required; a rule mentioning `dev` does not install the
-job on that branch. Frontend formatting, lint, typecheck and Vitest run separately
-in `test_frontend` (#368); see [Running tests](#running-tests).
+All four browser shards must pass alongside the static checks and three Vitest
+shards. See [Clean dependency preflight](#clean-dependency-preflight) for the
+merge review and project gate rollout.
 
 ### Quarantine
 
