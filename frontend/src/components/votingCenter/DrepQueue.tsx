@@ -81,27 +81,29 @@ function eligibleRows(
   details: QueueAction[] = [],
 ): QueueAction[] {
   const byId = new Map(details.map((row) => [row.action, row]));
-  return items.map(
-    (item) =>
-      byId.get(item.action) ?? {
-        action: item.action,
-        title: item.title ?? null,
-        expiryEpoch: item.expiryEpoch,
-        type: actionTypes.find((type) => type === item.type) ?? null,
-        submittedAt: null,
-        closesAt: null,
-        vote: null,
-        status: { kind: 'open' },
-        signals: {
-          count: 0,
-          yes: 0,
-          no: 0,
-          abstain: 0,
-          lead: null,
-          tooClose: false,
-        },
+  return items.map((item) => {
+    const detail = byId.get(item.action);
+    const title = detail?.title?.trim() || item.title?.trim() || item.action;
+    if (detail) return { ...detail, title };
+    return {
+      action: item.action,
+      title,
+      expiryEpoch: item.expiryEpoch,
+      type: actionTypes.find((type) => type === item.type) ?? null,
+      submittedAt: null,
+      closesAt: null,
+      vote: null,
+      status: { kind: 'open' },
+      signals: {
+        count: 0,
+        yes: 0,
+        no: 0,
+        abstain: 0,
+        lead: null,
+        tooClose: false,
       },
-  );
+    };
+  });
 }
 export function DrepQueue({
   session,

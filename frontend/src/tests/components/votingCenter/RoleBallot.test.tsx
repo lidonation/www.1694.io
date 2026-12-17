@@ -590,6 +590,18 @@ test('paying the fee yourself asks for a payment wallet, then allows a donation 
   );
 });
 
+test('identifies untitled eligible actions by ID on the cast card', async () => {
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation(async (url: string, ...rest: unknown[]) =>
+    url.endsWith('/queue')
+      ? { data: { actions: [{ action, type: 'info', expiryEpoch: 614 }] } }
+      : get(url, ...rest),
+  );
+  show();
+  const card = await screen.findByRole('article');
+  expect(within(card).getByRole('link', { name: action })).toBeVisible();
+});
+
 test('returns to the ballot step when a vote is added from the queue, without moving focus', async () => {
   const second = `${'c'.repeat(64)}#0`;
   entries = [entries[0], { ...entries[0], action: second, inBallot: false }];
