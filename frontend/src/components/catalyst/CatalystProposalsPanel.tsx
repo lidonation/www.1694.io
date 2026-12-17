@@ -279,6 +279,8 @@ export function CatalystProposalsPanel({
   const t = useCatalystTranslations();
   const titleId = useId();
   const query = useCatalystProposals(slug);
+  // The rail sits inside another card, so its states add no heading to the page outline.
+  const Heading = variant === 'section' ? 'h2' : 'span';
   if (!slug || query.data?.status === 'none') return null;
   const frame = (children: React.ReactNode, state: string) => (
     <section
@@ -300,9 +302,9 @@ export function CatalystProposalsPanel({
   if (query.isPending)
     return frame(
       <div className="flex flex-col gap-3 p-5">
-        <h2 id={titleId} className="sr-only">
+        <Heading id={titleId} className="sr-only">
           {t('loading')}
-        </h2>
+        </Heading>
         <CatalystLogo size="lg" />
         <Skeleton className="h-24 w-full" />
       </div>,
@@ -312,9 +314,9 @@ export function CatalystProposalsPanel({
     return frame(
       <div className="flex flex-wrap items-center gap-3.5 p-5">
         <CatalystLogo size="lg" />
-        <h2 id={titleId} className="type-body-small text-text-secondary">
+        <Heading id={titleId} className="type-body-small text-text-secondary">
           {t('failed')}
-        </h2>
+        </Heading>
         <span className="ms-auto">
           <Button variant="secondary" onClick={() => query.refetch()}>
             {t('retry')}

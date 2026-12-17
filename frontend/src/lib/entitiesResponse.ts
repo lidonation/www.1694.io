@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { catalystGroupSlug } from './catalystProposals';
 import { entityKinds, entityDirectoryPageSize } from './entityDirectory';
 
 const instant = z.iso.datetime({ offset: true });
@@ -61,11 +62,7 @@ export const entitiesResponse = z.object({
         governanceActionsCount: count,
         offChainProposalsCount: count,
         awarded,
-        catalystGroup: z
-          .string()
-          .regex(/^[a-z0-9]+(?:[-.][a-z0-9]+)*$/)
-          .nullish()
-          .catch(null),
+        catalystGroup: catalystGroupSlug,
       }),
     )
     .max(entityDirectoryPageSize),

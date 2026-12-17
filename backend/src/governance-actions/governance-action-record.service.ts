@@ -1,6 +1,7 @@
 import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import { ConfigService } from '@nestjs/config';
 import { readActionEntity } from '../entity-registry/entity-attribution.reader';
+import { catalystGroupFor } from '../entity-registry/catalyst-groups';
 import {
   Inject,
   BadRequestException,
@@ -122,7 +123,10 @@ export class GovernanceActionRecordService {
         depositLovelace: action.deposit_lovelace,
         depositState: depositState(action),
         depositReturnAddress: action.return_stake_address,
-        entity,
+        entity: entity && {
+          ...entity,
+          catalystGroup: catalystGroupFor(entity.slug)?.slug ?? null,
+        },
       },
       ...actionFreshness(action, chainEpoch),
     };

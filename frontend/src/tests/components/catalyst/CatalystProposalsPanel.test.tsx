@@ -184,6 +184,15 @@ describe('CatalystProposalsPanel', () => {
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
   });
 
+  test('the rail adds no heading to the card it sits in, even when Catalyst Explorer fails', async () => {
+    respond(503, { message: 'down' });
+    view(<CatalystProposalsPanel slug="txpipe" name="TxPipe" variant="rail" />);
+    expect(
+      await screen.findByText('Catalyst Explorer is not answering right now.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading')).toBeNull();
+  });
+
   test('rejects a proposal link that leaves Catalyst Explorer', () => {
     const tampered = {
       ...body,

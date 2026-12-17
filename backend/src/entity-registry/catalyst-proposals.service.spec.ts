@@ -122,6 +122,7 @@ describe('CatalystProposalsService', () => {
       {
         data: [row({ id: 'a', fund: { title: 'Fund 9' } })],
         next_page_url: 'https://ce.test/api/proposals?page=2',
+        total: 3,
       },
       {
         data: [
@@ -135,6 +136,7 @@ describe('CatalystProposalsService', () => {
           }),
         ],
         next_page_url: null,
+        total: 3,
       },
     ]);
     const result = await service.read('blink-labs');
@@ -161,7 +163,9 @@ describe('CatalystProposalsService', () => {
   });
 
   it('serves a repeat read from memory for 15 minutes', async () => {
-    const { service, get } = setup([{ data: [row()], next_page_url: null }]);
+    const { service, get } = setup([
+      { data: [row()], next_page_url: null, total: 1 },
+    ]);
     await service.read('txpipe');
     await service.read('txpipe');
     expect(get).toHaveBeenCalledTimes(1);
@@ -188,8 +192,19 @@ describe('CatalystProposalsService', () => {
     );
   });
 
+  it('refuses a page without a total, which could hide an ignored group filter', async () => {
+    const { service } = setup([{ data: [row()], next_page_url: null }]);
+    await expect(service.read('txpipe')).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+  });
+
   it('stops at the page cap instead of following next links forever', async () => {
-    const loop = { data: [row()], next_page_url: 'https://ce.test/next' };
+    const loop = {
+      data: [row()],
+      next_page_url: 'https://ce.test/next',
+      total: 1,
+    };
     const { service, get } = setup(Array.from({ length: 20 }, () => loop));
     await service.read('mlabs');
     expect(get).toHaveBeenCalledTimes(5);
