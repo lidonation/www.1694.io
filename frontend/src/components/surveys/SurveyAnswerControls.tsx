@@ -11,6 +11,7 @@ import {
   type AnswerRule,
   type QuestionDraft,
 } from './surveyAnswerDraft';
+import { SurveySlider } from './SurveySlider';
 
 const pageSize = BigInt(24);
 const one = BigInt(1);
@@ -110,6 +111,50 @@ function Ranking({
     const atEdge = target === 0 || target === items.length - 1;
     update(items, option, atEdge ? 'remove' : action);
   }
+  const [target, setTarget] = useState<number | null>(null);
+  const drag = useRef<number | null>(null);
+  function handle(option: number) {
+    return (
+      <span
+        aria-hidden="true"
+        className="text-text-secondary grid size-11 shrink-0 cursor-grab touch-none place-items-center text-xl select-none"
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          drag.current = option;
+        }}
+        onPointerMove={(e) => {
+          if (drag.current !== option) return;
+          const rows = list.current?.querySelectorAll('[data-ranked]');
+          if (!rows) return;
+          setTarget(
+            Array.from(rows).filter((row) => {
+              const box = row.getBoundingClientRect();
+              return e.clientY > box.top + box.height / 2;
+            }).length,
+          );
+        }}
+        onLostPointerCapture={() => {
+          drag.current = null;
+          setTarget(null);
+        }}
+        onPointerUp={() => {
+          if (drag.current !== option || target === null) return;
+          const items = choices.filter((x) => x !== option);
+          const old = choices.indexOf(option);
+          items.splice(
+            old >= 0 && old < target ? target - 1 : target,
+            0,
+            option,
+          );
+          setTarget(null);
+          update(items, option, 'remove');
+        }}
+      >
+        ⠿
+      </span>
+    );
+  }
   const ranked = new Set(choices);
   const unranked = labels.flatMap((_, index) =>
     ranked.has(index) ? [] : [index],
@@ -117,10 +162,20 @@ function Ranking({
   return (
     <div ref={list} className="grid gap-3">
       <h4 className="type-label">{t('yourRanking')}</h4>
-      <ol className="list-decimal ps-5">
+      <ol
+        className={`grid gap-2 ${target === choices.length ? 'border-action-primary border-b-2' : ''}`}
+      >
         {choices.map((option, position) => (
-          <li key={option}>
-            <span>{labels[option]}</span>
+          <li
+            data-ranked
+            key={option}
+            className={`bg-surface-sunken flex flex-wrap items-center rounded-lg border p-1 ${target === position ? 'border-action-primary border-t-2' : 'border-border-subtle'}`}
+          >
+            {handle(option)}
+            <span className="text-action-primary me-3 font-semibold">
+              {position + 1}
+            </span>
+            <span className="min-w-32 flex-1">{labels[option]}</span>
             <div className="flex flex-wrap gap-1">
               <Button
                 type="button"
@@ -171,18 +226,22 @@ function Ranking({
             {page.map((position) => {
               const option = unranked[Number(position)]!;
               return (
-                <li key={option}>
-                  {labels[option]}{' '}
+                <li
+                  key={option}
+                  className="border-border-subtle hover:border-action-primary mb-2 flex items-center rounded-lg border"
+                >
+                  {handle(option)}
                   <Button
                     type="button"
                     variant="text"
+                    fullWidth
                     data-rank-focus={`${option}-add`}
                     aria-label={t('addOption', { option: labels[option]! })}
                     onClick={() =>
                       update([...choices, option], option, 'remove')
                     }
                   >
-                    {t('add')}
+                    {labels[option]} <span aria-hidden="true">＋</span>
                   </Button>
                 </li>
               );
@@ -297,6 +356,14 @@ export function SurveyAnswerControls({
       }
       return (
         <div className="flex flex-wrap items-start gap-2">
+          <SurveySlider
+            label={label}
+            min={min}
+            max={last}
+            step={increment}
+            value={draft.number}
+            onChange={(number) => onChange({ ...draft, number })}
+          />
           <Field
             label={label}
             error={error}
@@ -341,22 +408,32 @@ export function SurveyAnswerControls({
               const value = values[index] ?? '';
               const parsed = exactInteger(value);
               return (
-                <Field
+                <div
                   key={index}
-                  label={labels[index]}
-                  type="number"
-                  min="0"
-                  step="1"
-                  error={
-                    value && (parsed === null || parsed < 0)
-                      ? t('positivePoints')
-                      : undefined
-                  }
-                  value={value}
-                  onChange={(event) =>
-                    changeValue(index, event.currentTarget.value)
-                  }
-                />
+                  className="border-border-subtle rounded-lg border p-3"
+                >
+                  <Field
+                    label={labels[index]}
+                    type="number"
+                    min="0"
+                    step="1"
+                    error={
+                      value && (parsed === null || parsed < 0)
+                        ? t('positivePoints')
+                        : undefined
+                    }
+                    value={value}
+                    onChange={(event) =>
+                      changeValue(index, event.currentTarget.value)
+                    }
+                  />
+                  <SurveySlider
+                    label={labels[index]!}
+                    max={rule.budget}
+                    value={value}
+                    onChange={(next) => changeValue(index, next)}
+                  />
+                </div>
               );
             }}
           </OptionsPage>
@@ -378,7 +455,10 @@ export function SurveyAnswerControls({
             {(position) => {
               const index = Number(position);
               return (
-                <div key={index}>
+                <div
+                  key={index}
+                  className="border-border-subtle rounded-lg border p-3"
+                >
                   <OptionsPage
                     count={(max - min) / step + one}
                     renderPage={(page) => (
