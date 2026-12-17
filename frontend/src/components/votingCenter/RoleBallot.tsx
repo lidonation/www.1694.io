@@ -193,6 +193,8 @@ export function RoleBallot({
   });
   const fallback = feeFallback ?? sponsorshipFallback(sponsorship.data);
   const mode = fallback && wallet ? 'self-pay' : feeSelection.mode;
+  // A sponsored plan the server will refuse is not tried; the fee step offers paying yourself.
+  const sponsorBlocked = mode === 'sponsored' && Boolean(fallback);
   const connectPaymentWallet = () => {
     setWalletError(false);
     setWallets(browserWallets().map(([, extension]) => extension));
@@ -277,6 +279,8 @@ export function RoleBallot({
       editing &&
       !rationaleIdRequested &&
       !(mode === 'self-pay' && !wallet) &&
+      !sponsorBlocked &&
+      !(mode === 'sponsored' && sponsorship.isPending) &&
       !ballot.isError &&
       !ballot.isPending &&
       !ballot.saving &&
@@ -966,7 +970,7 @@ export function RoleBallot({
           {t('roleBallot.steps.hint')}
         </p>
         {plan.isFetching && <p role="status">{t('ballot.planning')}</p>}
-        {plan.isError && (
+        {plan.isError && !sponsorBlocked && (
           <>
             <p role="alert">{t('ballot.planFailed')}</p>
             <div>

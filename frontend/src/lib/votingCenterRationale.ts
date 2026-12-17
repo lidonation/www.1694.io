@@ -14,6 +14,7 @@ const draftSchema = z.object({
   text: z.string(),
   privateSource: z.boolean(),
   checklist: checklistDraftSchema.optional().catch(undefined),
+  unsynced: z.boolean().optional().catch(undefined),
   publication: z
     .object({ url: ipfsRationaleUrl, hash: z.string().regex(/^[0-9a-f]{64}$/) })
     .nullable(),

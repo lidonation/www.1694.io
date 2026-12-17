@@ -74,7 +74,7 @@
 [data-theme='dark'] .cast-time {
   color: var(--status-warning);
 }
-.cast-card h2 {
+.cast-body h2 {
   font:
     700 1.625rem/1.24 'Times New Roman',
     Times,
@@ -84,7 +84,7 @@
   inset-block-start: -1px;
   margin: 14px 0 5px;
 }
-.cast-card h2 a {
+.cast-body h2 a {
   color: inherit;
 }
 .cast-by,
@@ -267,7 +267,7 @@
   .cast-body {
     padding: 16px;
   }
-  .cast-card h2 {
+  .cast-body h2 {
     font-size: 1.375rem;
   }
   .cast-card footer {

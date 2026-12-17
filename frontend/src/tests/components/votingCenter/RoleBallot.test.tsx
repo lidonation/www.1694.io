@@ -172,23 +172,23 @@ test('reviews a DRep offline ballot inline without replacing the voting card', a
   ).not.toBeInTheDocument();
 });
 
-test('offers a rationale link for an eligible committee vote', async () => {
+test('opens the rationale editor over the ballot for an eligible committee vote', async () => {
   show(action, 'committee');
-  expect(
-    await screen.findByRole('link', {
+  fireEvent.click(
+    await screen.findByRole('button', {
       name: en.votingCenter.ballot.rationaleLabel,
     }),
-  ).toHaveAttribute(
-    'href',
-    expect.stringMatching(/\/voting-center\/actions\/.+\/rationale$/),
   );
+  expect(await screen.findByRole('dialog')).toBeInTheDocument();
 });
 
 test('does not offer the committee rationale link to a stake pool', async () => {
   show(action, 'spo');
   await screen.findByText('A governance action');
   expect(
-    screen.queryByRole('link', { name: en.votingCenter.ballot.rationaleLabel }),
+    screen.queryByRole('button', {
+      name: en.votingCenter.ballot.rationaleLabel,
+    }),
   ).not.toBeInTheDocument();
 });
 
@@ -328,6 +328,28 @@ test.each(['sponsorship_limit_reached', 'sponsorship_unavailable'] as const)(
     ).toBeEnabled();
   },
 );
+test('does not ask for a sponsored plan the server has said it cannot fund', async () => {
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation(async (url: string) =>
+    url.endsWith('/sponsorship')
+      ? { data: { available: false, used: 0, limit: 10 } }
+      : get(url),
+  );
+  show();
+  const ballot = builderRegion();
+  fireEvent.click(
+    await within(ballot).findByRole('button', { name: 'Review and sign' }),
+  );
+  expect(
+    await within(ballot).findByText(en.votingFees.sponsorship_unavailable),
+  ).toBeInTheDocument();
+  expect(
+    api.post.mock.calls.filter(([url]) => String(url).endsWith('/plan')),
+  ).toHaveLength(0);
+  expect(
+    within(ballot).queryByText(en.votingCenter.ballot.planFailed),
+  ).not.toBeInTheDocument();
+});
 test('removal preserves a newer choice saved in another tab', async () => {
   show();
   await screen.findByText('Transaction 1 of 1');
