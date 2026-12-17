@@ -1,22 +1,20 @@
-'use client';
+import { routeMessagesLayout } from '@/components/providers/RouteMessages';
+import DirectoryLayout from '@/components/directory/DirectoryLayout';
+import type { ComponentProps } from 'react';
 
-import { useSearchParams } from 'next/navigation';
-import type { ReactNode } from 'react';
-import { DirectoryFrame } from '@/components/directory/DirectoryFrame';
-import { DirectoryMatchProvider } from '@/components/directory/DirectoryMatchProvider';
-import { parseDirectoryState } from '@/lib/directory';
+const MessagesLayout = routeMessagesLayout([
+  'delegators',
+  'directory',
+  'liveStakeObservation',
+]);
 
-export default function DirectoryLayout({ children }: { children: ReactNode }) {
-  const search = useSearchParams();
-  const state = parseDirectoryState(
-    Object.fromEntries(
-      [...new Set(search.keys())].map((key) => [key, search.get(key)!]),
-    ),
-    true,
-  );
+export default function Layout({
+  children,
+  params,
+}: ComponentProps<typeof MessagesLayout>) {
   return (
-    <DirectoryMatchProvider state={state}>
-      <DirectoryFrame>{children}</DirectoryFrame>
-    </DirectoryMatchProvider>
+    <MessagesLayout params={params}>
+      <DirectoryLayout>{children}</DirectoryLayout>
+    </MessagesLayout>
   );
 }

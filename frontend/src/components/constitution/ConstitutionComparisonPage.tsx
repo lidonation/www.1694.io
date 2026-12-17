@@ -315,7 +315,7 @@ export function ConstitutionComparisonPage({
       lead={t('compareLead')}
       breadcrumbs={[
         { label: translate('shell.home'), href: '/' },
-        { label: translate('cipReader.learn') },
+        { label: translate('shell.learn') },
         { label: translate('shell.constitution'), href: constitutionPath },
         { label: t('compareCrumb') },
       ]}

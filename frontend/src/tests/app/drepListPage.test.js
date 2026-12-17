@@ -2,7 +2,7 @@ import { beforeEach, test, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider, createTranslator } from 'next-intl';
 import DRepListPage, { generateMetadata } from '@/app/[locale]/dreps/list/page';
-import DirectoryLayout from '@/app/[locale]/dreps/list/layout';
+import DirectoryLayout from '@/components/directory/DirectoryLayout';
 import en from '../../../messages/en.json';
 import de from '../../../messages/de.json';
 
