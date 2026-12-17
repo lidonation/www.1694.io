@@ -272,7 +272,7 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       offChainProposalsCount: 3,
     });
   });
-  it('returns permissioned logo paths only, suppressing missing permission and unpermitted identities', async () => {
+  it('returns every published logo that carries its permission, as the profile does, and suppresses one without', async () => {
     const first = await list();
     expect(first.data.every((r) => r.logoAllowed && r.logo?.light)).toBe(true);
     await add('ent_test', 'Ada Person');
@@ -280,11 +280,15 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       FROM entity_details WHERE entity_id='ent_intersect' AND field='logo';
       UPDATE entity_details SET value=value || '{"permission":""}'::jsonb WHERE entity_id='ent_intersect' AND field='logo'`);
     const page = await list();
-    for (const slug of ['ent-test', 'intersect'])
-      expect(page.data.find((r) => r.slug === slug)).toMatchObject({
-        logoAllowed: false,
-        logo: null,
-      });
+    expect(page.data.find((r) => r.slug === 'intersect')).toMatchObject({
+      logoAllowed: false,
+      logo: null,
+    });
+    // The catalogue import guards which identities may carry a logo; the read trusts its permission.
+    expect(page.data.find((r) => r.slug === 'ent-test')).toMatchObject({
+      logoAllowed: true,
+      logo: { light: '/images/funding-groups/intersect-0.png', plate: 'light' },
+    });
     expect(page.data.find((r) => r.slug === 'amaru')?.logoAllowed).toBe(true);
   });
   it('links every group page instead of duplicating its Awarded total', async () => {
