@@ -29,15 +29,58 @@ expect_absent() {
 cp -R "$chart_src" "$tmp/chart"
 printf 'APP_URL=https://example.test\n' > "$tmp/chart/backend_env"
 printf 'QUEUE_NAME=jobs\n' > "$tmp/chart/queue_env"
-printf 'NEXT_PUBLIC_BASE_URL_API=https://api.example.test\n' > "$tmp/chart/frontend_env"
 printf 'DATABASE_URL=postgres://u:p@db:5432/x\n' > "$tmp/chart/global_env"
 
-"$helm" template www-1694 "$tmp/chart" \
-  --set-string ipfs.clusterApiUrl=http://ipfs.test:9094 \
-  --set-string ipfs.clusterApiUser=tester \
-  --set-string ipfs.clusterApiPassword=test-password \
-  --set-string ipfs.gatewayUrl=https://ipfs.test \
-  --set analytics.treasuryDRepTurnoutEnabled=false > "$tmp/rendered" || exit 1
+render() {
+  printf "NEXT_PUBLIC_BASE_URL_API=https://api.example.test\nUNRELATED_SETTING=%s\nNEXT_PUBLIC_FATHOM_ENVIRONMENT_ID=%s\n" "${2:-'keep quotes'}" "$1" > "$tmp/chart/frontend_env"
+  "$helm" template www-1694 "$tmp/chart" \
+    --set-string ipfs.clusterApiUrl=http://ipfs.test:9094 \
+    --set-string ipfs.clusterApiUser=tester \
+    --set-string ipfs.clusterApiPassword=test-password \
+    --set-string ipfs.gatewayUrl=https://ipfs.test \
+    --set analytics.treasuryDRepTurnoutEnabled=false
+}
+
+fathom_checksum() {
+  awk '/^# Source: www-1694\/templates\/deployment.frontend.yaml$/{p=1; next} /^---$/{p=0} p && /^        checksum\/fathom-site-id: /{print $2}' "$1"
+}
+
+for value in ABCDEFGH "'ABCDEFGH'" '"ABCDEFGH"'; do
+  render "$value" > "$tmp/rendered" || exit 1
+  if grep -Fq 'NEXT_PUBLIC_FATHOM_ENVIRONMENT_ID: QUJDREVGR0g=' "$tmp/rendered"; then
+    pass
+  else
+    fail "Fathom site ID is not normalized: $value"
+  fi
+  checksum=$(fathom_checksum "$tmp/rendered")
+  if [ -n "$checksum" ] && [ "$checksum" = "${original_checksum:-$checksum}" ]; then
+    pass
+  else
+    fail "equivalent Fathom IDs must have the same rollout checksum"
+  fi
+  original_checksum=$checksum
+done
+
+if grep -Fq "UNRELATED_SETTING: $(printf "'keep quotes'" | base64)" "$tmp/rendered"; then
+  pass
+else
+  fail "unrelated frontend env values must be preserved verbatim"
+fi
+
+render ABCDEFGH 'different value' > "$tmp/unrelated" || exit 1
+if [ "$(fathom_checksum "$tmp/unrelated")" = "$original_checksum" ]; then
+  pass
+else
+  fail "unrelated frontend env changes must not affect the Fathom checksum"
+fi
+
+render IJKLMNOP > "$tmp/changed" || exit 1
+changed_checksum=$(fathom_checksum "$tmp/changed")
+if [ -n "$changed_checksum" ] && [ "$changed_checksum" != "$original_checksum" ]; then
+  pass
+else
+  fail "changing the Fathom site ID must trigger a rollout"
+fi
 
 awk '/^# Source: www-1694\/templates\/deployment.frontend.yaml$/{p=1; next} /^---$/{if(p) exit} p' \
   "$tmp/rendered" > "$tmp/frontend-deployment"
