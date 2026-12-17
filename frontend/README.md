@@ -79,6 +79,7 @@ CYPRESS_INSTALL_BINARY=0 pnpm --dir frontend install --frozen-lockfile
 pnpm --dir frontend format
 pnpm --dir frontend lint
 pnpm --dir frontend typecheck
+pnpm --dir frontend test:notification-bundle
 pnpm --dir frontend test --maxWorkers=2
 ```
 
@@ -90,7 +91,8 @@ same suite as the local command, without skipping any files:
 pnpm --dir frontend test --maxWorkers=2 --shard="${CI_NODE_INDEX:?}/${CI_NODE_TOTAL:?}"
 ```
 
-`test_frontend` runs formatting, lint and typechecks in merge request pipelines
+`test_frontend` runs formatting, lint, type checks and the notification bundle
+guard in merge request pipelines
 and non-`main` push pipelines, subject to the workflow rules. It runs from a fresh
 clone without restoring a pnpm store and skips the Cypress desktop download.
 Lint errors fail the job; warnings do not.
@@ -294,6 +296,27 @@ Update the registry test and production bundle expectation with it.
 asserts exactly which Lucide icon modules survive, and prints its minified size
 (React is external). Run it alongside `pnpm test --maxWorkers=6` and
 `pnpm typecheck`, which also verifies the rejected 18 px and styling props.
+
+### Anonymous shell bundle checks
+
+`pnpm test:notification-bundle` verifies that the drawer's Markdown renderer is
+reachable only through an async chunk. The guard checks emitted modules, not
+source syntax, and runs in `test_frontend`. It isolates the drawer; it does not
+assert that routes with their own Markdown UI defer the same dependency.
+
+To measure a shell change, make matching `pnpm build` builds before and after the
+change, with identical env, fixture APIs and Chrome settings. Enable
+`productionBrowserSourceMaps` locally for attribution, not in the shipped
+config. Use three fresh browser contexts per route on `/en`, `/en/analytics`,
+`/en/cardano-governance-actions`, `/en/cardano-governance-pulse`, `/en/dreps`,
+`/en/dreps/list`, `/en/learn/cip-1694` and `/en/voting-center`; do not interact.
+Sample Resource Timing after load and hydration. Repeat with Next.js Flight
+requests (`_rsc`) blocked to isolate document startup from link prefetch. Within
+each build, intersect
+same-origin `/_next/static/` JavaScript URLs across the 24 samples, then sum
+`encodedBodySize` and `decodedBodySize` once per shared URL. Use that build's
+source maps to attribute modules; don't treat the whole size of a mixed chunk
+as the size of one dependency.
 
 ## Production browser tests (CI job `ui-chrome-tests`)
 

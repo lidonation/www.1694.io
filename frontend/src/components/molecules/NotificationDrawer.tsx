@@ -2,7 +2,7 @@
 import { DateValue } from '@/components/formatting/Values';
 import { NotificationSubscriptions } from './NotificationSubscriptions';
 
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useGovernanceSession } from '@/components/votingCenter/useVotingCenter';
 import {
   markVotingCenterNotification,
@@ -10,7 +10,6 @@ import {
 } from '@/hooks/useVotingCenterNotifications';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { useTranslations } from 'next-intl';
-import ReactMarkdown from 'react-markdown';
 import {
   Popover,
   PopoverContent,
@@ -30,6 +29,14 @@ import {
 import { ModalType, useModals, useWallet } from '@/context/globalContext';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import type { Notification } from '../../../types/commonTypes';
+
+function PlainMessage({ children }: { children?: string }) {
+  return <p className="whitespace-pre-wrap">{children}</p>;
+}
+
+const NotificationMarkdown = lazy(() =>
+  import('react-markdown').catch(() => ({ default: PlainMessage })),
+);
 
 export default function NotificationDrawer() {
   const {
@@ -130,7 +137,9 @@ function NotificationDropdown({
       >
         <p className="type-body-strong break-words">{item.title}</p>
         <div className="type-body text-text-secondary break-words [&_a]:underline">
-          <ReactMarkdown>{item.message}</ReactMarkdown>
+          <Suspense fallback={<PlainMessage>{item.message}</PlainMessage>}>
+            <NotificationMarkdown>{item.message}</NotificationMarkdown>
+          </Suspense>
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <span className="type-caption text-text-secondary">
