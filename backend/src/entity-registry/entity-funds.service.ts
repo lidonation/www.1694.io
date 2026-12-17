@@ -49,6 +49,17 @@ const unknownPart: FundsPart = {
   returned: { availability: 'not published' },
 };
 
+/**
+ * Every directory page reads each tied treasury action from the gateway. Successful reads are
+ * kept briefly so a busy page does not spend the gateway budget, and at most a few run at once.
+ */
+const PART_TTL_MS = 5 * 60 * 1000;
+const PART_CONCURRENCY = 6;
+export type EntityFundsCache = Map<
+  string,
+  { at: number; part: FundsPart | null }
+>;
+
 /** Reads Awarded, Distributed and Returned for each entity; unknown ids are absent. */
 export async function readEntityFunds(
   db: Pick<DataSource, 'query'>,
@@ -56,6 +67,8 @@ export async function readEntityFunds(
   entityIds: string[],
   network: EntityNetwork,
   chainEpoch: number | null,
+  /** Recent action reads, kept by the service; a direct call reads everything. */
+  partCache: EntityFundsCache = new Map(),
 ): Promise<Map<string, EntityFunds>> {
   const ids = [...new Set(entityIds)];
   const result = new Map<string, EntityFunds>();
@@ -135,25 +148,40 @@ export async function readEntityFunds(
         .map((t) => t.action_ref),
     ),
   ];
-  const tied = refs.length
-    ? await gatewayRead(() => gateway.byIds(refs))
+  const now = Date.now();
+  const cacheKey = (ref: string) => `${network}:${chainEpoch}:${ref}`;
+  const actionParts = new Map<string, FundsPart | null>();
+  for (const ref of refs) {
+    const hit = partCache.get(cacheKey(ref));
+    if (hit && now - hit.at < PART_TTL_MS) actionParts.set(ref, hit.part);
+  }
+  const missing = refs.filter((ref) => !actionParts.has(ref));
+  const tied = missing.length
+    ? await gatewayRead(() => gateway.byIds(missing))
     : new Map<string, GatewayAction>();
-  const readPart = (ref: string) =>
-    readActionPart(
+  const readPart = async (ref: string): Promise<FundsPart | null> => {
+    const part = await readActionPart(
       db,
       gateway,
       ref,
       tied.get(ref.toLowerCase()) ?? null,
       chainEpoch,
     );
-  const actionParts = new Map<string, FundsPart | null>();
+    // An action the gateway could not place is read again next time.
+    if (part !== unknownPart)
+      partCache.set(cacheKey(ref), { at: Date.now(), part });
+    return part;
+  };
   if (db instanceof DataSource) {
-    const parts = await Promise.all(
-      refs.map(async (ref) => [ref, await readPart(ref)] as const),
-    );
-    for (const [ref, part] of parts) actionParts.set(ref, part);
+    for (let i = 0; i < missing.length; i += PART_CONCURRENCY) {
+      const batch = missing.slice(i, i + PART_CONCURRENCY);
+      const parts = await Promise.all(
+        batch.map(async (ref) => [ref, await readPart(ref)] as const),
+      );
+      for (const [ref, part] of parts) actionParts.set(ref, part);
+    }
   } else {
-    for (const ref of refs) actionParts.set(ref, await readPart(ref));
+    for (const ref of missing) actionParts.set(ref, await readPart(ref));
   }
   const actionTiesOf = groupBy(actionTies);
   const proposalTiesOf = groupBy(proposalTies);
@@ -262,6 +290,8 @@ async function readActionPart(
 
 @Injectable()
 export class EntityFundsService {
+  private readonly partCache: EntityFundsCache = new Map();
+
   constructor(
     @InjectDataSource() private readonly db: DataSource,
     private readonly governance: GovernanceService,
@@ -279,6 +309,7 @@ export class EntityFundsService {
       entityIds,
       network,
       snapshot ? snapshot.chainEpoch : await this.governance.getChainEpoch(),
+      this.partCache,
     );
   }
 }
