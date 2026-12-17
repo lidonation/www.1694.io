@@ -6295,6 +6295,39 @@
       "empty": "Hakuna hatua zinazolingana na kichujio hiki.",
       "excluded": "{count, plural, one {Hatua nyingine # iliyo wazi haijaorodheshwa kwa sababu vikundi vya staking haviwezi kuipigia kura.} other {Hatua nyingine # zilizo wazi hazijaorodheshwa kwa sababu vikundi vya staking haviwezi kuzipigia kura.}}",
       "allLive": "Tazama hatua zote zilizo wazi"
+    },
+    "assist": {
+      "title": "Andaa rasimu kwa AI",
+      "intro": "Unganisha akaunti yako ya OpenRouter ili kuandaa muhtasari na kujibu orodha ya ukaguzi. Maombi hulipwa kwa salio lako la OpenRouter, si na 1694.io.",
+      "privacy": "Maandishi ya hatua na sehemu za Katiba zilizotajwa hutumwa kwa OpenRouter. Rasimu yako haitumwi.",
+      "connect": "Unganisha OpenRouter",
+      "connected": "OpenRouter imeunganishwa.",
+      "manage": "Dhibiti ufunguo kwenye OpenRouter",
+      "disconnect": "Tenganisha",
+      "generate": "Tengeneza muhtasari na orodha ya ukaguzi",
+      "generating": "Inaandaa rasimu…",
+      "summaryTitle": "Muhtasari unaopendekezwa",
+      "insert": "Weka kwenye sababu",
+      "inserted": "Muhtasari umeongezwa kwenye sababu yako.",
+      "filled": "{count, plural, =0 {Kila swali la orodha ya ukaguzi tayari lilikuwa na jibu, kwa hiyo hakuna lililobadilishwa.} one {Swali # lisilojibiwa la orodha ya ukaguzi limejazwa.} other {Maswali # yasiyojibiwa ya orodha ya ukaguzi yamejazwa.}}",
+      "check": "Majibu ya AI yanaweza kuwa na makosa. Kagua kila jibu dhidi ya Katiba kabla ya kuchapisha.",
+      "unavailable": "Kuandaa rasimu kwa AI hakupatikani kwa sasa.",
+      "loadFailed": "Imeshindwa kukagua muunganisho wako wa OpenRouter.",
+      "connectFailed": "Imeshindwa kufungua OpenRouter. Jaribu tena.",
+      "notConnected": "Unganisha OpenRouter kwanza.",
+      "unauthorized": "OpenRouter haikubali tena ufunguo huu. Unganisha tena.",
+      "paymentRequired": "Akaunti yako ya OpenRouter haina salio la kutosha kwa ombi hili.",
+      "rateLimited": "OpenRouter ina shughuli nyingi. Jaribu tena baada ya dakika moja.",
+      "failed": "Imeshindwa kuandaa rasimu. Maandishi yako hayajabadilika; jaribu tena.",
+      "callback": {
+        "title": "Inaunganisha OpenRouter",
+        "working": "Inakamilisha muunganisho…",
+        "connected": "OpenRouter imeunganishwa. Unaweza kufunga dirisha hili.",
+        "declined": "OpenRouter haikuunganishwa.",
+        "expired": "Ombi hili la muunganisho limeisha muda. Anza tena kutoka kwenye sababu.",
+        "failed": "Imeshindwa kuunganisha OpenRouter. Anza tena kutoka kwenye sababu.",
+        "back": "Rudi kwenye sababu"
+      }
     }
   },
   "entityTies": {

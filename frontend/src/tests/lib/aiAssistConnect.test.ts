@@ -1,0 +1,135 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import {
+  aiCallbackPath,
+  codeChallenge,
+  finishAiConnect,
+  onAiConnected,
+  startAiConnect,
+} from '@/lib/aiAssist/connect';
+
+const api = vi.hoisted(() => ({ post: vi.fn() }));
+vi.mock('@/services/axiosInstance', () => ({ default: api }));
+
+const KEY = 'voting-center-ai-connect';
+const pending = (overrides: Record<string, unknown> = {}) =>
+  localStorage.setItem(
+    KEY,
+    JSON.stringify({
+      provider: 'openrouter',
+      role: 'committee',
+      verifier: 'v'.repeat(43),
+      state: 's'.repeat(43),
+      returnTo: `${window.location.origin}/en/voting-center/vote`,
+      startedAt: Date.now(),
+      ...overrides,
+    }),
+  );
+const params = (query: string) => new URLSearchParams(query);
+
+beforeEach(() => {
+  localStorage.clear();
+  api.post.mockReset();
+});
+afterEach(() => vi.restoreAllMocks());
+
+test('derives the S256 challenge the way OpenRouter checks it', async () => {
+  // Expected value from Python's hashlib and base64.urlsafe_b64encode.
+  await expect(
+    codeChallenge('dBjftJeZ4CVP-mJ0kRfS6GzK9HZqAhKFePlh2yX5Yt8'),
+  ).resolves.toBe('87O9nkxg_ZpIYEur7qTWDGHsXFjMTL5BqCBB6vuTMz8');
+  expect(aiCallbackPath('en', 'openrouter')).toBe(
+    '/en/voting-center/connect/openrouter',
+  );
+});
+
+test('starts in a popup with a fresh verifier kept only in this browser', async () => {
+  const popup = { closed: false, close: vi.fn(), location: { href: '' } };
+  vi.spyOn(window, 'open').mockReturnValue(popup as never);
+  api.post.mockResolvedValue({
+    data: { url: 'https://openrouter.ai/auth?x=1' },
+  });
+  await startAiConnect('openrouter', 'drep', 'de');
+  expect(popup.location.href).toBe('https://openrouter.ai/auth?x=1');
+  const stored = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+  const [url, body] = api.post.mock.calls[0];
+  expect(url).toBe('/voting-center/ai/openrouter/authorize');
+  expect(body).toEqual({
+    role: 'drep',
+    callbackUrl: `${window.location.origin}/de/voting-center/connect/openrouter`,
+    codeChallenge: await codeChallenge(stored.verifier),
+    state: stored.state,
+  });
+  expect(JSON.stringify(body)).not.toContain(stored.verifier);
+  expect(stored.verifier).toMatch(/^[A-Za-z0-9_-]{43}$/);
+
+  api.post.mockRejectedValueOnce(new Error('offline'));
+  await expect(startAiConnect('openrouter', 'drep', 'de')).rejects.toThrow();
+  expect(popup.close).toHaveBeenCalled();
+  expect(localStorage.getItem(KEY)).toBeNull();
+});
+
+test('connects with the saved verifier only when the state matches, then tells the dialog', async () => {
+  const heard = vi.fn();
+  const stop = onAiConnected(heard);
+  api.post.mockResolvedValue({
+    data: {
+      provider: 'openrouter',
+      keyHash: 'f'.repeat(64),
+      connectedAt: 'now',
+    },
+  });
+  pending();
+  await expect(
+    finishAiConnect('openrouter', params(`code=abc&state=${'s'.repeat(43)}`)),
+  ).resolves.toEqual({
+    status: 'connected',
+    returnTo: `${window.location.origin}/en/voting-center/vote`,
+  });
+  expect(api.post).toHaveBeenCalledWith(
+    '/voting-center/ai/openrouter/connect',
+    {
+      role: 'committee',
+      code: 'abc',
+      codeVerifier: 'v'.repeat(43),
+    },
+  );
+  expect(localStorage.getItem(KEY)).toBeNull();
+  await vi.waitFor(() =>
+    expect(heard).toHaveBeenCalledWith({
+      provider: 'openrouter',
+      role: 'committee',
+    }),
+  );
+  stop();
+});
+
+test.each([
+  ['a declined approval', () => pending(), '', 'declined'],
+  ['a mismatched state', () => pending(), 'code=abc&state=other', 'expired'],
+  ['no saved request', () => {}, 'code=abc&state=x', 'expired'],
+  [
+    'a stale request',
+    () => pending({ startedAt: Date.now() - 11 * 60_000 }),
+    `code=abc&state=${'s'.repeat(43)}`,
+    'expired',
+  ],
+] as const)(
+  'does not spend the code on %s',
+  async (_, setup, query, status) => {
+    setup();
+    await expect(
+      finishAiConnect('openrouter', params(query)),
+    ).resolves.toMatchObject({
+      status,
+    });
+    expect(api.post).not.toHaveBeenCalled();
+  },
+);
+
+test('never sends the person back to another site', async () => {
+  pending({ returnTo: 'https://evil.example/' });
+  await expect(finishAiConnect('openrouter', params(''))).resolves.toEqual({
+    status: 'declined',
+    returnTo: null,
+  });
+});

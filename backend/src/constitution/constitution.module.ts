@@ -18,5 +18,6 @@ import { ConstitutionTexts } from './constitution-texts.service';
     ConstitutionTexts,
     MetadataFetcher,
   ],
+  exports: [ConstitutionService],
 })
 export class ConstitutionModule {}

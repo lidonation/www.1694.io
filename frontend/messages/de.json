@@ -6295,6 +6295,39 @@
       "empty": "Keine Aktionen entsprechen diesem Filter.",
       "excluded": "{count, plural, one {# weitere offene Aktion wird nicht angezeigt, weil Stake-Pools darüber nicht abstimmen können.} other {# weitere offene Aktionen werden nicht angezeigt, weil Stake-Pools darüber nicht abstimmen können.}}",
       "allLive": "Alle offenen Aktionen ansehen"
+    },
+    "assist": {
+      "title": "Mit KI entwerfen",
+      "intro": "Verbinde dein eigenes OpenRouter-Konto, um eine Zusammenfassung zu entwerfen und die Checkliste zu beantworten. Die Anfragen werden mit deinem OpenRouter-Guthaben bezahlt, nicht von 1694.io.",
+      "privacy": "Der Text der Maßnahme und die zitierten Abschnitte der Verfassung werden an OpenRouter gesendet. Dein Entwurf nicht.",
+      "connect": "OpenRouter verbinden",
+      "connected": "OpenRouter ist verbunden.",
+      "manage": "Schlüssel bei OpenRouter verwalten",
+      "disconnect": "Trennen",
+      "generate": "Zusammenfassung und Checkliste erstellen",
+      "generating": "Wird entworfen…",
+      "summaryTitle": "Vorgeschlagene Zusammenfassung",
+      "insert": "In die Begründung einfügen",
+      "inserted": "Zusammenfassung zu deiner Begründung hinzugefügt.",
+      "filled": "{count, plural, =0 {Alle Fragen der Checkliste waren schon beantwortet, daher wurde nichts geändert.} one {# unbeantwortete Frage der Checkliste wurde ausgefüllt.} other {# unbeantwortete Fragen der Checkliste wurden ausgefüllt.}}",
+      "check": "KI-Antworten können falsch sein. Prüfe jede Antwort anhand der Verfassung, bevor du veröffentlichst.",
+      "unavailable": "Entwerfen mit KI ist gerade nicht verfügbar.",
+      "loadFailed": "Deine OpenRouter-Verbindung konnte nicht geprüft werden.",
+      "connectFailed": "OpenRouter konnte nicht geöffnet werden. Versuche es erneut.",
+      "notConnected": "Verbinde zuerst OpenRouter.",
+      "unauthorized": "OpenRouter akzeptiert diesen Schlüssel nicht mehr. Verbinde dich erneut.",
+      "paymentRequired": "Dein OpenRouter-Konto hat kein Guthaben mehr für diese Anfrage.",
+      "rateLimited": "OpenRouter ist ausgelastet. Versuche es in einer Minute erneut.",
+      "failed": "Entwurf fehlgeschlagen. Dein Text ist unverändert; versuche es erneut.",
+      "callback": {
+        "title": "OpenRouter wird verbunden",
+        "working": "Verbindung wird abgeschlossen…",
+        "connected": "OpenRouter ist verbunden. Du kannst dieses Fenster schließen.",
+        "declined": "OpenRouter wurde nicht verbunden.",
+        "expired": "Diese Verbindungsanfrage ist abgelaufen. Beginne erneut bei der Begründung.",
+        "failed": "OpenRouter konnte nicht verbunden werden. Beginne erneut bei der Begründung.",
+        "back": "Zurück zur Begründung"
+      }
     }
   },
   "entityTies": {

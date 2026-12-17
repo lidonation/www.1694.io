@@ -725,6 +725,7 @@
       "decision": "Transport credentials, account identifiers, signing keys and fixed destinations; not app toggles.",
       "keys": [
         "ADDER_NOTIFICATION_WEBHOOK_SECRET",
+        "AI_CONNECTION_ENCRYPTION_KEY",
         "CLAIM_MAIL_CONFIRM_URL",
         "CLAIM_MAIL_FROM_ADDRESS",
         "CLAIM_MAIL_SMTP_CREDENTIALS",
@@ -741,6 +742,7 @@
         "NOTIFICATION_TELEGRAM_BOT_TOKEN",
         "NOTIFICATION_TELEGRAM_BOT_USERNAME",
         "NOTIFICATION_TELEGRAM_WEBHOOK_SECRET",
+        "OPENROUTER_MODEL",
         "OUTPUT_WEBHOOK_PASSWORD",
         "VOTING_CENTER_PLATFORM_PAYMENT_KEY",
         "VOTING_CENTER_VERIFIED_DONATION_DESTINATION",
