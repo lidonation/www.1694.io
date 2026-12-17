@@ -14,6 +14,9 @@ import './castVote.css';
 
 export function CastVoteCard({
   row,
+  role = 'drep',
+  locked,
+  showSignals = true,
   credential,
   typeLabel,
   epoch,
@@ -22,6 +25,9 @@ export function CastVoteCard({
   onExpand,
 }: {
   row: QueueAction & { hasEntry: boolean; hasRationale: boolean };
+  role?: import('@/services/requests/votingCenterBallot').BallotRole;
+  locked?: boolean;
+  showSignals?: boolean;
   credential: string;
   typeLabel: string | null;
   epoch?: number;
@@ -75,61 +81,75 @@ export function CastVoteCard({
           expanded={expanded}
           onExpand={onExpand}
         />
-        <div className="cast-signals">
-          {signals.count ? (
-            <>
-              <span>{t('castCard.signals', { count: signals.count })}</span>
-              <span className="cast-chart" aria-hidden>
-                {(['yes', 'no', 'abstain'] as const).map(
-                  (choice) =>
-                    signals[choice] > 0 && (
-                      <i
-                        key={choice}
-                        data-choice={choice}
-                        style={{ flex: signals[choice] }}
-                      />
-                    ),
-                )}
-              </span>
-              <span>
-                {t('castCard.breakdown', {
-                  yes: signals.yes,
-                  no: signals.no,
-                  abstain: signals.abstain,
-                })}
-              </span>
-            </>
-          ) : (
-            t('noSignals')
-          )}
-        </div>
+        {showSignals && (
+          <div className="cast-signals">
+            {signals.count ? (
+              <>
+                <span>{t('castCard.signals', { count: signals.count })}</span>
+                <span className="cast-chart" aria-hidden>
+                  {(['yes', 'no', 'abstain'] as const).map(
+                    (choice) =>
+                      signals[choice] > 0 && (
+                        <i
+                          key={choice}
+                          data-choice={choice}
+                          style={{ flex: signals[choice] }}
+                        />
+                      ),
+                  )}
+                </span>
+                <span>
+                  {t('castCard.breakdown', {
+                    yes: signals.yes,
+                    no: signals.no,
+                    abstain: signals.abstain,
+                  })}
+                </span>
+              </>
+            ) : (
+              t('noSignals')
+            )}
+          </div>
+        )}
       </div>
       <footer className="cast-pair">
         <BallotChoiceControls
           segmented
+          role={role}
+          locked={locked}
           credential={credential}
           action={row.action}
           previousChoice={row.vote?.choice}
         />
-        {row.hasEntry ? (
-          <Modal
-            size="rationale"
-            title={t('ballot.rationaleLabel')}
-            trigger={
-              <Button className="cast-note">
-                <CastIcon name="pen" />
-                {t('ballot.rationaleLabel')}
-              </Button>
-            }
-          >
-            <BallotRationaleDraft credential={credential} action={row.action} />
-          </Modal>
-        ) : (
+        {role === 'committee' && row.hasEntry && (
           <Link className="cast-note" href={`${href}/rationale`}>
             <CastIcon name="pen" />
-            {t(row.hasRationale ? 'rationale.draftLabel' : 'castCard.add')}
+            {t('ballot.rationaleLabel')}
           </Link>
         )}
+        {role === 'drep' &&
+          (row.hasEntry ? (
+            <Modal
+              size="rationale"
+              title={t('ballot.rationaleLabel')}
+              trigger={
+                <Button className="cast-note">
+                  <CastIcon name="pen" />
+                  {t('ballot.rationaleLabel')}
+                </Button>
+              }
+            >
+              <BallotRationaleDraft
+                credential={credential}
+                action={row.action}
+              />
+            </Modal>
+          ) : (
+            <Link className="cast-note" href={`${href}/rationale`}>
+              <CastIcon name="pen" />
+              {t(row.hasRationale ? 'rationale.draftLabel' : 'castCard.add')}
+            </Link>
+          ))}
       </footer>
     </article>
   );

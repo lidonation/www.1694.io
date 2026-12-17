@@ -1,5 +1,6 @@
 'use client';
 
+import { createContext, useContext } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { RadioGroup } from '@/components/ui/RadioGroup';
@@ -9,13 +10,22 @@ import { Field, FieldLabel } from '@ui-sdk/react/field';
 import { Radio, RadioGroup as Segments } from '@ui-sdk/react/radio';
 import { CastIcon } from './CastIcon';
 
+// Role signing owns retry and blocks preparation until the pending edit succeeds.
+export const SigningBallot = createContext<ReturnType<typeof useBallot> | null>(
+  null,
+);
+
 export function BallotChoiceControls({
   credential,
   action,
   rationale,
   previousChoice,
   segmented = false,
+  role = 'drep',
+  locked = false,
 }: {
+  role?: import('@/services/requests/votingCenterBallot').BallotRole;
+  locked?: boolean;
   segmented?: boolean;
   credential: string;
   action: string;
@@ -23,10 +33,13 @@ export function BallotChoiceControls({
   previousChoice?: BallotChoice['choice'];
 }) {
   const t = useTranslations('votingCenter');
-  const ballot = useBallot(credential);
+  const signing = useContext(SigningBallot);
+  const local = useBallot(credential, role);
+  const ballot = signing ?? local;
   const saved = ballot.entries.find((entry) => entry.action === action);
   const entry = saved?.choice === previousChoice ? undefined : saved;
-  const disabled = ballot.isPending || ballot.isError || ballot.saving;
+  const disabled =
+    locked || ballot.isPending || ballot.isError || ballot.saving;
   const options = (['yes', 'no', 'abstain'] as const).map((value) => ({
     value,
     label: t(`choice.${value}`),
@@ -93,7 +106,7 @@ export function BallotChoiceControls({
           })}
         </p>
       )}
-      {entry?.inBallot && (
+      {entry?.inBallot && !signing && (
         <Button
           variant="text"
           disabled={disabled}
@@ -105,7 +118,7 @@ export function BallotChoiceControls({
         </Button>
       )}
       {ballot.savingHere && <p role="status">{t('ballot.saving')}</p>}
-      {ballot.saveError && (
+      {!signing && ballot.saveError && (
         <p role="alert">
           {t('ballot.saveFailed')}{' '}
           <Button variant="text" onClick={ballot.retrySave}>
