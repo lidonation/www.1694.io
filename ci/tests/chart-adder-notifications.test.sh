@@ -33,6 +33,75 @@ check_network() {
 check_network preview 2 -f chart/values.contabo.yaml
 check_network mainnet 764824073 -f chart/values.prod.yaml -f chart/values.contabo.yaml
 
+point=1000.$(printf 'ab%.0s' $(seq 32))
+
+check_stream() {
+  network=$1 magic=$2 api=$3 relay=$4
+  shift 4
+  render "$@" --set backend.adderNotificationsEnabled=true > "$scratch/no-stream"
+  if grep -q 'kind: StatefulSet' "$scratch/no-stream"; then
+    echo "The $network feed must stay off until adderStream.enabled" >&2
+    exit 1
+  fi
+
+  render "$@" --set backend.adderNotificationsEnabled=true,adderStream.enabled=true \
+    --set-string adderStream.startPoint="$point",gateway.api="$api" > "$scratch/stream"
+  awk '/^# Source: www-1694\/templates\/statefulset.adder.yaml/{on=1; next} /^# Source: /{on=0} on' "$scratch/stream" > "$scratch/sts"
+  grep -q 'kind: StatefulSet' "$scratch/sts"
+  grep -q 'replicas: 1$' "$scratch/sts"
+  for arg in \
+    --input=chainsync \
+    "--input-chainsync-network=$network" \
+    "--input-chainsync-network-magic=$magic" \
+    "--input-chainsync-address=$relay" \
+    "--input-chainsync-intersect-point=$point" \
+    --input-chainsync-state-path=/state/cursor.sqlite \
+    --filter-type=input.governance,input.rollback \
+    --output=webhook \
+    --output-webhook-format=adder \
+    "--output-webhook-url=https://$api/notification-events/adder" \
+    --output-webhook-username=adder \
+    --output-webhook-state-path=/state/webhook.sqlite; do
+    grep -Fq -- "- \"$arg\"" "$scratch/sts" || { echo "$network feed is missing $arg" >&2; exit 1; }
+  done
+  if grep -Eq 'tls-skip-verify|intersect-tip=true|password=' "$scratch/sts"; then
+    echo "The $network feed must verify TLS, start at the agreed point and keep its password out of args" >&2
+    exit 1
+  fi
+  grep -A4 'name: OUTPUT_WEBHOOK_PASSWORD' "$scratch/sts" | grep -q "name: \"www-1694-notifications-$network\""
+  grep -A4 'name: OUTPUT_WEBHOOK_PASSWORD' "$scratch/sts" | grep -q 'key: ADDER_NOTIFICATION_WEBHOOK_SECRET'
+  grep -q 'ReadWriteOncePod' "$scratch/sts"
+  if grep -q 'NOTIFICATION_TELEGRAM_' "$scratch/sts"; then
+    echo "The $network feed must not receive Telegram credentials" >&2
+    exit 1
+  fi
+}
+
+check_stream preview 2 preview-api.1694.io \
+  lidolovelace-cardano-relay-1-service.lidolovelace-test.svc.cluster.local:3010 \
+  -f chart/values.contabo.yaml
+check_stream mainnet 764824073 api.1694.io \
+  lidolovelace-cardano-relay-1-service.lidolovelace.svc.cluster.local:3011 \
+  -f chart/values.prod.yaml -f chart/values.contabo.yaml
+
+grep -q 'name: SHELLEY_TRANS_EPOCH' "$scratch/sts" && { echo 'Mainnet keeps Adder genesis defaults' >&2; exit 1; }
+render -f chart/values.contabo.yaml --set backend.adderNotificationsEnabled=true,adderStream.enabled=true \
+  --set-string adderStream.startPoint="$point" > "$scratch/preview"
+grep -A1 'name: SHELLEY_TRANS_EPOCH' "$scratch/preview" | grep -q 'value: "0"'
+
+refuse() {
+  reason=$1
+  shift
+  if render -f chart/values.contabo.yaml "$@" > "$scratch/bad" 2>&1; then
+    echo "$reason" >&2
+    exit 1
+  fi
+}
+refuse 'The feed must require the backend receiver' --set adderStream.enabled=true --set-string adderStream.startPoint="$point"
+refuse 'The feed must require an agreed start point' --set backend.adderNotificationsEnabled=true,adderStream.enabled=true
+refuse 'The start point must be <slot>.<hash>' --set backend.adderNotificationsEnabled=true,adderStream.enabled=true --set-string adderStream.startPoint=tip
+grep -q startPoint "$scratch/bad"
+
 if render --set backend.adderNotificationsEnabled=typo > "$scratch/bad" 2>&1; then
   echo 'The notification toggle must be boolean' >&2
   exit 1
@@ -48,6 +117,9 @@ for job in app-preview production; do
   job_text=$(awk -v job="$job:" '$0==job{active=1; next} active && /^[^[:space:]#]/{exit} active{print}' .gitlab-ci.yml)
   [ "$(printf '%s\n' "$job_text" | grep -c 'backend.adderNotificationsEnabled')" = 1 ]
   printf '%s\n' "$job_text" | grep -Fq 'backend.adderNotificationsEnabled="${'"$flag"':-false}"'
+  stream=${flag%NOTIFICATIONS_ENABLED}STREAM_ENABLED start=${flag%NOTIFICATIONS_ENABLED}START_POINT
+  printf '%s\n' "$job_text" | grep -Fq 'adderStream.enabled="${'"$stream"':-false}"'
+  printf '%s\n' "$job_text" | grep -Fq 'adderStream.startPoint="${'"$start"':-}"'
 done
 
 echo 'Adder notification rollout chart and CI checks passed'
