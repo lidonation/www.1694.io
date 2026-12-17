@@ -123,6 +123,9 @@ export class OpenRouterProvider implements AiProvider {
     } catch {
       throw new AiProviderError('unavailable');
     }
+    // A completion can be forbidden by moderation or policy with a valid key.
+    if (key && response.status === 403)
+      throw new AiProviderError('unavailable');
     if (!response.ok) throw failure(response.status);
     return response.json().catch(() => null);
   }

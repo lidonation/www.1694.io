@@ -17,6 +17,7 @@ const pending = (overrides: Record<string, unknown> = {}) =>
     JSON.stringify({
       provider: 'openrouter',
       role: 'committee',
+      credential: 'cc1me',
       verifier: 'v'.repeat(43),
       state: 's'.repeat(43),
       returnTo: `${window.location.origin}/en/voting-center/vote`,
@@ -48,13 +49,15 @@ test('starts in a popup with a fresh verifier kept only in this browser', async 
   api.post.mockResolvedValue({
     data: { url: 'https://openrouter.ai/auth?x=1' },
   });
-  await startAiConnect('openrouter', 'drep', 'de');
+  await startAiConnect('openrouter', 'drep', 'de', 'drep1me');
+  expect(popup).toHaveProperty('opener', null);
   expect(popup.location.href).toBe('https://openrouter.ai/auth?x=1');
   const stored = JSON.parse(localStorage.getItem(KEY) ?? '{}');
   const [url, body] = api.post.mock.calls[0];
   expect(url).toBe('/voting-center/ai/openrouter/authorize');
   expect(body).toEqual({
     role: 'drep',
+    credential: 'drep1me',
     callbackUrl: `${window.location.origin}/de/voting-center/connect/openrouter`,
     codeChallenge: await codeChallenge(stored.verifier),
     state: stored.state,
@@ -63,7 +66,9 @@ test('starts in a popup with a fresh verifier kept only in this browser', async 
   expect(stored.verifier).toMatch(/^[A-Za-z0-9_-]{43}$/);
 
   api.post.mockRejectedValueOnce(new Error('offline'));
-  await expect(startAiConnect('openrouter', 'drep', 'de')).rejects.toThrow();
+  await expect(
+    startAiConnect('openrouter', 'drep', 'de', 'drep1me'),
+  ).rejects.toThrow();
   expect(popup.close).toHaveBeenCalled();
   expect(localStorage.getItem(KEY)).toBeNull();
 });
@@ -89,6 +94,7 @@ test('connects with the saved verifier only when the state matches, then tells t
     '/voting-center/ai/openrouter/connect',
     {
       role: 'committee',
+      credential: 'cc1me',
       code: 'abc',
       codeVerifier: 'v'.repeat(43),
     },
@@ -126,9 +132,17 @@ test.each([
   },
 );
 
+test('a stale callback cannot consume a newer approval', async () => {
+  pending();
+  await finishAiConnect('openrouter', params('code=abc&state=other'));
+  expect(localStorage.getItem(KEY)).not.toBeNull();
+});
+
 test('never sends the person back to another site', async () => {
   pending({ returnTo: 'https://evil.example/' });
-  await expect(finishAiConnect('openrouter', params(''))).resolves.toEqual({
+  await expect(
+    finishAiConnect('openrouter', params(`state=${'s'.repeat(43)}`)),
+  ).resolves.toEqual({
     status: 'declined',
     returnTo: null,
   });

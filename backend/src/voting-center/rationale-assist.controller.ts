@@ -33,12 +33,11 @@ import {
   rationaleAssistRequest,
   type AiAuthorization,
   type AiConnect,
+  type AiOwner,
   type RationaleAssistRequest,
 } from './rationale-assist.contract';
 import { RationaleAssistService } from './rationale-assist.service';
 import { RoleVoteService } from './role-votes/role-vote.service';
-
-type Role = 'drep' | 'committee';
 
 /** Voters connect their own AI provider account, which then pays for drafting help. */
 @Controller('voting-center')
@@ -62,18 +61,23 @@ export class RationaleAssistController {
     );
   }
 
-  private async owner(request: Request, role: Role) {
+  private async owner(
+    request: Request,
+    { role, credential: expected }: AiOwner,
+  ) {
     const { credential } = await this.sessions.require(request, role);
+    if (credential !== expected)
+      throw new ForbiddenException('Voting Center account changed');
     return { role, credential };
   }
 
   @Get('ai/connections')
   @Header('Cache-Control', 'no-store')
   async list(
-    @Query(new ZodValidationPipe(aiConnectionQuery)) { role }: { role: Role },
+    @Query(new ZodValidationPipe(aiConnectionQuery)) input: AiOwner,
     @Req() request: Request,
   ) {
-    const owner = await this.owner(request, role);
+    const owner = await this.owner(request, input);
     if (!this.connections.enabled) return { available: false, providers: [] };
     const connected = await this.connections.list(owner);
     return {
@@ -94,9 +98,17 @@ export class RationaleAssistController {
     @Body(new ZodValidationPipe(aiAuthorization)) input: AiAuthorization,
     @Req() request: Request,
   ) {
-    await this.owner(request, input.role);
+    await this.owner(request, input);
+    if (!this.connections.enabled)
+      throw new HttpException('ai_assist_unavailable', 503);
     // The provider returns the code to this URL, so it must be one of our own pages.
-    if (!this.origins.has(new URL(input.callbackUrl).origin))
+    const callback = new URL(input.callbackUrl);
+    if (
+      !['https:', 'http:'].includes(callback.protocol) ||
+      callback.username ||
+      callback.password ||
+      !this.origins.has(callback.origin)
+    )
       throw new ForbiddenException('Callback must be on this site');
     return {
       url: this.providers.get(provider).authorizationUrl(input),
@@ -112,7 +124,7 @@ export class RationaleAssistController {
     @Body(new ZodValidationPipe(aiConnect)) input: AiConnect,
     @Req() request: Request,
   ) {
-    const owner = await this.owner(request, input.role);
+    const owner = await this.owner(request, input);
     if (!this.connections.enabled)
       throw new HttpException(
         { code: 'ai_assist_unavailable', message: 'ai_assist_unavailable' },
@@ -140,10 +152,10 @@ export class RationaleAssistController {
   async disconnect(
     @Param('provider', new ZodValidationPipe(aiProviderId))
     provider: AiProviderId,
-    @Query(new ZodValidationPipe(aiConnectionQuery)) { role }: { role: Role },
+    @Query(new ZodValidationPipe(aiConnectionQuery)) input: AiOwner,
     @Req() request: Request,
   ) {
-    const owner = await this.owner(request, role);
+    const owner = await this.owner(request, input);
     await this.connections.remove(owner, provider);
   }
 
@@ -156,9 +168,7 @@ export class RationaleAssistController {
     input: RationaleAssistRequest,
     @Req() request: Request,
   ) {
-    const owner = await this.owner(request, input.role);
-    if (owner.credential !== input.credential)
-      throw new ForbiddenException('Voting Center account changed');
+    const owner = await this.owner(request, input);
     if (input.role === 'committee') {
       const { eligible } = await this.roleVotes.eligibility(request, action);
       if (!eligible)

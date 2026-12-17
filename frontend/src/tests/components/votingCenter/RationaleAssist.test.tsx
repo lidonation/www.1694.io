@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -49,7 +55,7 @@ function show({
 }: { checklist?: ChecklistDraft; role?: 'committee' } = {}) {
   const onSummary = vi.fn();
   const onChecklist = vi.fn();
-  render(
+  const { unmount } = render(
     <QueryClientProvider
       client={
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -66,7 +72,7 @@ function show({
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );
-  return { onSummary, onChecklist };
+  return { onSummary, onChecklist, unmount };
 }
 
 beforeEach(() => {
@@ -91,7 +97,7 @@ test('offers to connect OpenRouter, says who pays, and checks the signed-in role
   ).toBeVisible();
   expect(screen.getByText(/Your draft is not/)).toBeVisible();
   expect(api.get).toHaveBeenCalledWith('/voting-center/ai/connections', {
-    params: { role: 'committee' },
+    params: { role: 'committee', credential: 'drep1me' },
     signal: expect.any(AbortSignal),
   });
   expect(screen.queryByRole('button', { name: /Generate/ })).toBeNull();
@@ -254,13 +260,34 @@ test('merges a slow draft into the checklist as it is when the reply arrives', a
   );
 });
 
+test('does not save a late reply after leaving the draft', async () => {
+  let resolve: (value: unknown) => void = () => {};
+  api.post.mockReturnValue(
+    new Promise((done) => {
+      resolve = done;
+    }),
+  );
+  const { unmount, onChecklist } = show();
+  fireEvent.click(
+    await screen.findByRole('button', {
+      name: 'Generate summary and checklist',
+    }),
+  );
+  expect(api.post).toHaveBeenCalled();
+  unmount();
+  await act(async () => {
+    resolve({ data: draftReply });
+  });
+  expect(onChecklist).not.toHaveBeenCalled();
+});
+
 test('disconnects the key for this role', async () => {
   show();
   fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
   await waitFor(() =>
     expect(api.delete).toHaveBeenCalledWith(
       '/voting-center/ai/openrouter/connection',
-      { params: { role: 'drep' } },
+      { params: { role: 'drep', credential: 'drep1me' } },
     ),
   );
 });
