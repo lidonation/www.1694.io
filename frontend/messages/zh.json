@@ -6295,6 +6295,39 @@
       "empty": "没有符合此筛选条件的行动。",
       "excluded": "{count, plural, other {另有 # 项开放行动未列出，因为权益池无法对其投票。}}",
       "allLive": "查看所有开放行动"
+    },
+    "assist": {
+      "title": "用 AI 起草",
+      "intro": "连接你自己的 OpenRouter 账户，即可起草摘要并回答核对清单。请求费用从你的 OpenRouter 额度中扣除，而不是由 1694.io 支付。",
+      "privacy": "治理行动的文本和所引用的宪法章节会发送给 OpenRouter。你的草稿不会被发送。",
+      "connect": "连接 OpenRouter",
+      "connected": "已连接 OpenRouter。",
+      "manage": "在 OpenRouter 管理密钥",
+      "disconnect": "断开连接",
+      "generate": "生成摘要和核对清单",
+      "generating": "正在起草…",
+      "summaryTitle": "建议的摘要",
+      "insert": "插入理由",
+      "inserted": "摘要已添加到你的理由中。",
+      "filled": "{count, plural, =0 {核对清单中的问题都已有答案，因此未作更改。} other {已填写 # 个未回答的核对清单问题。}}",
+      "check": "AI 的回答可能有误。发布前请对照宪法逐条核对。",
+      "unavailable": "AI 起草功能暂不可用。",
+      "loadFailed": "无法检查你的 OpenRouter 连接。",
+      "connectFailed": "无法打开 OpenRouter，请重试。",
+      "notConnected": "请先连接 OpenRouter。",
+      "unauthorized": "OpenRouter 已不再接受此密钥，请重新连接。",
+      "paymentRequired": "你的 OpenRouter 账户余额不足以完成此请求。",
+      "rateLimited": "OpenRouter 繁忙，请一分钟后重试。",
+      "failed": "起草失败。你的文本未受影响，请重试。",
+      "callback": {
+        "title": "正在连接 OpenRouter",
+        "working": "正在完成连接…",
+        "connected": "已连接 OpenRouter。你可以关闭此窗口。",
+        "declined": "未连接 OpenRouter。",
+        "expired": "此连接请求已过期。请从理由页面重新开始。",
+        "failed": "无法连接 OpenRouter。请从理由页面重新开始。",
+        "back": "返回理由"
+      }
     }
   },
   "entityTies": {

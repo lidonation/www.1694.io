@@ -6295,6 +6295,39 @@
       "empty": "このフィルターに一致するアクションはありません。",
       "excluded": "{count, plural, other {受付中の他の#件は、ステークプールが投票できないため表示されていません。}}",
       "allLive": "受付中のすべてのアクションを表示"
+    },
+    "assist": {
+      "title": "AIで下書き",
+      "intro": "ご自身のOpenRouterアカウントを接続すると、要約の下書きとチェックリストへの回答を作成できます。リクエストは1694.ioではなく、あなたのOpenRouterクレジットに請求されます。",
+      "privacy": "アクションの本文と引用された憲法の条項がOpenRouterに送信されます。あなたの下書きは送信されません。",
+      "connect": "OpenRouterを接続",
+      "connected": "OpenRouterに接続しました。",
+      "manage": "OpenRouterでキーを管理",
+      "disconnect": "接続を解除",
+      "generate": "要約とチェックリストを作成",
+      "generating": "下書き中…",
+      "summaryTitle": "提案された要約",
+      "insert": "理由に挿入",
+      "inserted": "要約を理由に追加しました。",
+      "filled": "{count, plural, =0 {チェックリストの質問はすべて回答済みのため、変更していません。} other {未回答のチェックリスト項目を#件入力しました。}}",
+      "check": "AIの回答は誤っている場合があります。公開する前に、各回答を憲法と照らし合わせて確認してください。",
+      "unavailable": "現在、AIによる下書きは利用できません。",
+      "loadFailed": "OpenRouterの接続状態を確認できませんでした。",
+      "connectFailed": "OpenRouterを開けませんでした。もう一度お試しください。",
+      "notConnected": "先にOpenRouterを接続してください。",
+      "unauthorized": "OpenRouterがこのキーを受け付けなくなりました。もう一度接続してください。",
+      "paymentRequired": "OpenRouterアカウントにこのリクエストに必要なクレジットが残っていません。",
+      "rateLimited": "OpenRouterが混み合っています。1分後にもう一度お試しください。",
+      "failed": "下書きを作成できませんでした。本文はそのままです。もう一度お試しください。",
+      "callback": {
+        "title": "OpenRouterに接続中",
+        "working": "接続を完了しています…",
+        "connected": "OpenRouterに接続しました。このウィンドウを閉じてかまいません。",
+        "declined": "OpenRouterは接続されませんでした。",
+        "expired": "この接続リクエストは期限切れです。理由の画面からやり直してください。",
+        "failed": "OpenRouterに接続できませんでした。理由の画面からやり直してください。",
+        "back": "理由に戻る"
+      }
     }
   },
   "entityTies": {

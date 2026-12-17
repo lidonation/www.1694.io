@@ -6295,6 +6295,39 @@
       "empty": "Không có hành động nào khớp với bộ lọc này.",
       "excluded": "{count, plural, other {# hành động đang mở khác không được liệt kê vì các nhóm cổ phần không thể bỏ phiếu cho các hành động đó.}}",
       "allLive": "Xem tất cả hành động đang mở"
+    },
+    "assist": {
+      "title": "Soạn nháp bằng AI",
+      "intro": "Kết nối tài khoản OpenRouter của bạn để soạn bản tóm tắt và trả lời danh sách kiểm tra. Các yêu cầu được tính vào tín dụng OpenRouter của bạn, không phải của 1694.io.",
+      "privacy": "Nội dung hành động và các phần Hiến pháp được trích dẫn sẽ được gửi tới OpenRouter. Bản nháp của bạn thì không.",
+      "connect": "Kết nối OpenRouter",
+      "connected": "Đã kết nối OpenRouter.",
+      "manage": "Quản lý khóa trên OpenRouter",
+      "disconnect": "Ngắt kết nối",
+      "generate": "Tạo bản tóm tắt và danh sách kiểm tra",
+      "generating": "Đang soạn nháp…",
+      "summaryTitle": "Bản tóm tắt đề xuất",
+      "insert": "Chèn vào lý do",
+      "inserted": "Đã thêm bản tóm tắt vào lý do của bạn.",
+      "filled": "{count, plural, =0 {Mọi câu hỏi trong danh sách kiểm tra đều đã có câu trả lời nên không có gì thay đổi.} other {Đã điền # câu hỏi chưa trả lời trong danh sách kiểm tra.}}",
+      "check": "Câu trả lời của AI có thể sai. Hãy đối chiếu từng câu với Hiến pháp trước khi công bố.",
+      "unavailable": "Hiện không thể soạn nháp bằng AI.",
+      "loadFailed": "Không thể kiểm tra kết nối OpenRouter của bạn.",
+      "connectFailed": "Không thể mở OpenRouter. Hãy thử lại.",
+      "notConnected": "Hãy kết nối OpenRouter trước.",
+      "unauthorized": "OpenRouter không còn chấp nhận khóa này. Hãy kết nối lại.",
+      "paymentRequired": "Tài khoản OpenRouter của bạn không còn đủ tín dụng cho yêu cầu này.",
+      "rateLimited": "OpenRouter đang bận. Hãy thử lại sau một phút.",
+      "failed": "Không thể soạn nháp. Nội dung của bạn vẫn nguyên vẹn; hãy thử lại.",
+      "callback": {
+        "title": "Đang kết nối OpenRouter",
+        "working": "Đang hoàn tất kết nối…",
+        "connected": "Đã kết nối OpenRouter. Bạn có thể đóng cửa sổ này.",
+        "declined": "OpenRouter chưa được kết nối.",
+        "expired": "Yêu cầu kết nối này đã hết hạn. Hãy bắt đầu lại từ phần lý do.",
+        "failed": "Không thể kết nối OpenRouter. Hãy bắt đầu lại từ phần lý do.",
+        "back": "Quay lại phần lý do"
+      }
     }
   },
   "entityTies": {

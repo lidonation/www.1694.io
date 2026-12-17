@@ -6296,6 +6296,39 @@
       "notCounted": "Not counted: {walletsWithoutDrep, number} wallets without DRep delegation and {votingBodyAnswers, number} voting-body answers.",
       "noSurvey": "No survey is ready for this action yet.",
       "differs": "Your vote differs from the network"
+    },
+    "assist": {
+      "title": "Draft with AI",
+      "intro": "Connect your own OpenRouter account to draft a summary and answer the checklist. Requests are billed to your OpenRouter credits, not to 1694.io.",
+      "privacy": "The action text and the cited Constitution sections are sent to OpenRouter. Your draft is not.",
+      "connect": "Connect OpenRouter",
+      "connected": "OpenRouter connected.",
+      "manage": "Manage key on OpenRouter",
+      "disconnect": "Disconnect",
+      "generate": "Generate summary and checklist",
+      "generating": "Drafting…",
+      "summaryTitle": "Suggested summary",
+      "insert": "Insert into rationale",
+      "inserted": "Summary added to your rationale.",
+      "filled": "{count, plural, =0 {Every checklist question already had an answer, so none were changed.} one {# unanswered checklist question was filled.} other {# unanswered checklist questions were filled.}}",
+      "check": "AI answers can be wrong. Check each one against the Constitution before you publish.",
+      "unavailable": "Drafting with AI is not available right now.",
+      "loadFailed": "Could not check your OpenRouter connection.",
+      "connectFailed": "Could not open OpenRouter. Try again.",
+      "notConnected": "Connect OpenRouter first.",
+      "unauthorized": "OpenRouter no longer accepts this key. Connect again.",
+      "paymentRequired": "Your OpenRouter account has no credit left for this request.",
+      "rateLimited": "OpenRouter is busy. Try again in a minute.",
+      "failed": "Could not draft. Your text is intact; try again.",
+      "callback": {
+        "title": "Connecting OpenRouter",
+        "working": "Finishing the connection…",
+        "connected": "OpenRouter connected. You can close this window.",
+        "declined": "OpenRouter was not connected.",
+        "expired": "This connection request expired. Start again from the rationale.",
+        "failed": "Could not connect OpenRouter. Start again from the rationale.",
+        "back": "Back to the rationale"
+      }
     }
   },
   "entityTies": {

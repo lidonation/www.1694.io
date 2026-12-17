@@ -13,12 +13,16 @@ import { RationaleTextEditor } from '@/components/votes/RationaleTextEditor';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
-import { CHECKLIST_COMMENT_LIMIT } from '@/lib/votingCenter/constitutionChecklist.types';
+import {
+  CHECKLIST_COMMENT_LIMIT,
+  type ChecklistDraft,
+} from '@/lib/votingCenter/constitutionChecklist.types';
 import { markedChecklistItems } from '@/lib/votingCenter/constitutionChecklist';
 import {
   checklistRationale,
   ConstitutionChecklist,
 } from './ConstitutionChecklist';
+import { RationaleAssist } from './RationaleAssist';
 import { profileLookupId } from '@/lib/profileRoute';
 import type { ProfileHosting } from '@/lib/profileHosting';
 import {
@@ -214,6 +218,17 @@ export function RationaleDraftPage({
   const rationaleText = checklistText
     ? `${draft.text.trimEnd()}\n\n${checklistText}`
     : draft.text;
+  const changeChecklist = (next: ChecklistDraft) => {
+    setProblem(null);
+    store({
+      ...draft,
+      checklist: next,
+      publication:
+        checklistText === checklistRationale(checklist, next)
+          ? draft.publication
+          : null,
+    });
+  };
   const review = () => {
     if (
       draft.checklist?.include &&
@@ -460,21 +475,28 @@ export function RationaleDraftPage({
                 {t('notesSignIn')}
               </p>
             )}
+            <RationaleAssist
+              scope={scope}
+              actionType={action.type}
+              checklist={draft.checklist}
+              disabled={pending}
+              onSummary={(summary) => {
+                setProblem(null);
+                store({
+                  ...draft,
+                  text: draft.text.trim()
+                    ? `${summary}\n\n${draft.text}`
+                    : summary,
+                  publication: null,
+                });
+              }}
+              onChecklist={changeChecklist}
+            />
             <ConstitutionChecklist
               type={action.type}
               draft={draft.checklist}
               pending={pending}
-              onChange={(next) => {
-                setProblem(null);
-                store({
-                  ...draft,
-                  checklist: next,
-                  publication:
-                    checklistText === checklistRationale(checklist, next)
-                      ? draft.publication
-                      : null,
-                });
-              }}
+              onChange={changeChecklist}
             />
           </form>
         )}
