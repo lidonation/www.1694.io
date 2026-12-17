@@ -42,6 +42,7 @@ import { HistoryModule } from './cip-history/history.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { EntitiesModule } from './entity-registry/entities.module';
 import { FundingGroupsModule } from './funding-groups/funding-groups.module';
+import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
 
 @Module({
   imports: [
@@ -79,6 +80,7 @@ import { FundingGroupsModule } from './funding-groups/funding-groups.module';
     EntitiesModule,
     HistoryModule,
     DbModule,
+    RuntimeConfigModule,
     RepositoryModule,
     GovernanceModule,
     DrepModule,

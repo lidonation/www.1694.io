@@ -90,6 +90,17 @@ spec:
                   key: {{ $key }}
             {{- end }}
             {{- end }}
+            {{- with .Values.backend.runtimeConfig }}
+            {{- if or .sourceUrl .readTokenSecret }}
+            - name: RUNTIME_CONFIG_SOURCE_URL
+              value: {{ required "backend.runtimeConfig.sourceUrl is required with readTokenSecret" .sourceUrl | quote }}
+            - name: RUNTIME_CONFIG_READ_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "backend.runtimeConfig.readTokenSecret is required with sourceUrl" .readTokenSecret | quote }}
+                  key: RUNTIME_CONFIG_READ_TOKEN
+            {{- end }}
+            {{- end }}
             {{- with .Values.backend.votingCenterWalletSecret }}
             - name: VOTING_CENTER_PLATFORM_PAYMENT_KEY
               valueFrom:

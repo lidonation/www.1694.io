@@ -28,7 +28,8 @@
         "NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED"
       ],
       "consumers": [
-        "frontend/src/lib/entityClaimFeature.ts"
+        "frontend/src/lib/entityClaimFeature.ts",
+        "backend/src/runtime-config/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Off in source.",
@@ -50,7 +51,8 @@
         "SITEMAP_ENABLED"
       ],
       "consumers": [
-        "frontend/src/lib/sitemap.ts"
+        "frontend/src/lib/sitemap.ts",
+        "backend/src/runtime-config/runtime-settings.contract.ts"
       ],
       "scope": "Canonical HTTPS Mainnet only",
       "default": "Off in source.",
@@ -73,7 +75,8 @@
       ],
       "consumers": [
         "backend/src/analytics/drep-voting-power-history.service.ts",
-        "frontend/src/app/[locale]/analytics/dreps/page.tsx"
+        "frontend/src/app/[locale]/analytics/dreps/page.tsx",
+        "backend/src/runtime-config/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Base Helm true; local opt-in.",
@@ -95,7 +98,8 @@
         "DELEGATION_COUNT_ENABLED"
       ],
       "consumers": [
-        "backend/src/analytics/gateway-delegation-counts.ts"
+        "backend/src/analytics/gateway-delegation-counts.ts",
+        "backend/src/runtime-config/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Helm and CI false.",
@@ -118,7 +122,8 @@
         "PREVIEW_DELEGATION_STAKE_ENABLED"
       ],
       "consumers": [
-        "backend/src/analytics/gateway-delegation-stake.ts"
+        "backend/src/analytics/gateway-delegation-stake.ts",
+        "backend/src/runtime-config/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "CI defaults false; Preview CI uses the legacy key if the primary is empty/unset.",
@@ -141,7 +146,8 @@
         "PREVIEW_GATEWAY_ACTION_TURNOUT"
       ],
       "consumers": [
-        "backend/src/governance-actions/governance-action-record.service.ts"
+        "backend/src/governance-actions/governance-action-record.service.ts",
+        "backend/src/runtime-config/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "CI defaults true in both; bare Helm defaults false.",
@@ -164,7 +170,8 @@
       ],
       "consumers": [
         "backend/src/activity/activity.service.ts",
-        "backend/src/governance/governance.service.ts"
+        "backend/src/governance/governance.service.ts",
+        "backend/src/runtime-config/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Off in source.",
@@ -187,7 +194,8 @@
         "PREVIEW_ACTION_SENTIMENT_READ_ENABLED"
       ],
       "consumers": [
-        "backend/src/voting-center/action-sentiment-read/sentiment-read.service.ts"
+        "backend/src/voting-center/action-sentiment-read/sentiment-read.service.ts",
+        "backend/src/runtime-config/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Preview CI true; base Helm false, used by production.",
@@ -210,7 +218,8 @@
       ],
       "consumers": [
         "backend/src/actions-proposals/govtool-budget-archive.service.ts",
-        "backend/src/common/validation/env.schema.ts"
+        "backend/src/common/validation/env.schema.ts",
+        "backend/src/runtime-config/runtime-settings.contract.ts"
       ],
       "scope": "Preview only",
       "default": "Preview CI forces true; base Helm false.",
@@ -233,7 +242,8 @@
       ],
       "consumers": [
         "backend/src/community-feedback/community-feedback.service.ts",
-        "backend/src/community-feedback/feedback-contact.service.ts"
+        "backend/src/community-feedback/feedback-contact.service.ts",
+        "backend/src/runtime-config/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "CI defaults false.",
@@ -255,7 +265,8 @@
         "COMMUNITY_FEEDBACK_MAIL_ENABLED"
       ],
       "consumers": [
-        "backend/src/community-feedback/feedback-contact.service.ts"
+        "backend/src/community-feedback/feedback-contact.service.ts",
+        "backend/src/runtime-config/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Off without explicit enable and approved version.",
@@ -295,7 +306,8 @@
         "TRANSLATION_VOLUNTEERS_ENABLED"
       ],
       "consumers": [
-        "backend/src/translation-volunteers/translation-volunteers.module.ts"
+        "backend/src/translation-volunteers/translation-volunteers.module.ts",
+        "backend/src/runtime-config/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Off in source.",
@@ -320,7 +332,8 @@
       ],
       "consumers": [
         "backend/src/notifications/adder-notifications.ts",
-        "backend/src/notifications/notification-subscriptions.controller.ts"
+        "backend/src/notifications/notification-subscriptions.controller.ts",
+        "backend/src/runtime-config/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Both CI inputs default false.",
@@ -342,7 +355,8 @@
         "ENTITY_MAIL_ENABLED"
       ],
       "consumers": [
-        "backend/src/entity-messages/entity-message-delivery.service.ts"
+        "backend/src/entity-messages/entity-message-delivery.service.ts",
+        "backend/src/runtime-config/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Off unless enable and layout approval are present.",
@@ -383,7 +397,8 @@
         "CLAIM_MAIL_ENABLED"
       ],
       "consumers": [
-        "backend/src/entity-claims/claim-mail.service.ts"
+        "backend/src/entity-claims/claim-mail.service.ts",
+        "backend/src/runtime-config/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Deployment enables mail only in a provisioned mode; otherwise off.",
@@ -802,6 +817,7 @@
         "CI_COMMIT_MESSAGE",
         "CI_COMMIT_REF_PROTECTED",
         "CI_COMMIT_REF_SLUG",
+        "CI_COMMIT_SHA",
         "CI_COMMIT_TAG",
         "CI_DEFAULT_BRANCH",
         "CI_ENVIRONMENT_NAME",
@@ -839,6 +855,8 @@
         "KUBE_CONTEXT",
         "KUBE_NAMESPACE",
         "PGSSLMODE",
+        "POSTGRES_PASSWORD",
+        "POSTGRES_USER",
         "SMOKE_BASE_URL",
         "SOURCE_DB",
         "SOURCE_HOST",
@@ -851,6 +869,18 @@
         "WEBLATE_API_URL",
         "WEBLATE_CAPTURE",
         "WEBLATE_TOKEN"
+      ]
+    },
+    {
+      "id": "runtime-config-bootstrap",
+      "owner": "Platform Operations",
+      "decision": "Runtime settings source, read token and refresh bounds (#727); deployment-owned bootstrap, never editable in the CMS.",
+      "keys": [
+        "RUNTIME_CONFIG_FAIL_SAFE_SECONDS",
+        "RUNTIME_CONFIG_POLL_SECONDS",
+        "RUNTIME_CONFIG_READ_TOKEN",
+        "RUNTIME_CONFIG_SOURCE_URL",
+        "RUNTIME_CONFIG_STALE_SECONDS"
       ]
     }
   ]

@@ -9,6 +9,34 @@ const gateway = {
 };
 
 describe('validateEnv', () => {
+  it('requires the runtime config source and token together, with bounded timings', () => {
+    const source = {
+      RUNTIME_CONFIG_SOURCE_URL:
+        'http://cms-payload.voltaire-cms-preview.svc:3000/runtime-config/current',
+      RUNTIME_CONFIG_READ_TOKEN: 'r'.repeat(32),
+    };
+    expect(() => validateEnv({ ...gateway, ...source })).not.toThrow();
+    expect(() =>
+      validateEnv({ ...gateway, ...source, RUNTIME_CONFIG_READ_TOKEN: '' }),
+    ).toThrow(/together/);
+    expect(() =>
+      validateEnv({ ...gateway, RUNTIME_CONFIG_READ_TOKEN: 'r'.repeat(32) }),
+    ).toThrow(/together/);
+    expect(() =>
+      validateEnv({
+        ...gateway,
+        ...source,
+        RUNTIME_CONFIG_READ_TOKEN: 'short',
+      }),
+    ).toThrow(/RUNTIME_CONFIG_READ_TOKEN/);
+    expect(() =>
+      validateEnv({ ...gateway, RUNTIME_CONFIG_POLL_SECONDS: '1' }),
+    ).toThrow(/RUNTIME_CONFIG_POLL_SECONDS/);
+    expect(() =>
+      validateEnv({ ...gateway, RUNTIME_CONFIG_FAIL_SAFE_SECONDS: '600' }),
+    ).not.toThrow();
+  });
+
   it('accepts a typical environment and returns it unchanged', () => {
     const env = {
       ...gateway,
