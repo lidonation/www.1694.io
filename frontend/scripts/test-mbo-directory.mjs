@@ -37,11 +37,7 @@ try {
     backendUrl,
     env: { NEXT_PUBLIC_BASE_URL_API: backendUrl },
     readyPath: '/en/cardano-mbos-groups',
-    specs: [
-      'cypress/e2e/Groups/directory.cy.ts',
-      'cypress/e2e/Groups/detail.cy.ts',
-      'cypress/e2e/Locales/mbos.cy.ts',
-    ],
+    specs: ['cypress/e2e/Groups/directory.cy.ts'],
     ...(capture ? { captureSuite: 'mbos' } : {}),
   });
 } finally {

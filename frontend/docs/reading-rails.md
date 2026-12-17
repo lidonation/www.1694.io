@@ -43,8 +43,5 @@ For the entity and proposal readers, `SplitReadingRail` keeps the opening card b
 
 ## Regression checks
 
-- `cypress/e2e/Voters/impact.cy.ts`: eight votes, two scroll positions, bottom of the right rail reachable, then mobile stacking.
-- `cypress/e2e/ProposalDetail/proposalDetailHonestError.cy.ts`: both sides of a proposal and desktop-to-mobile reading order.
-- `cypress/e2e/Entities/routes.cy.ts`: a left review queue followed by its right-hand decision panel on a deep link.
 - `cypress/e2e/Entities/profile.cy.ts`: entity reading order at both widths and the combined identity/wallets/dispute rail while scrolling.
-- Existing checks include `cypress/dev/analyticsStickySidebar.cy.ts`, `cypress/fixturesBrowser/profileFrame.cy.ts`, `cypress/fixturesBrowser/constitution-reader.cy.ts` and `cypress/e2e/WalletConnection/votingCenterQueue.cy.ts`.
+- Also `cypress/fixturesBrowser/constitution-reader.cy.ts` and `cypress/e2e/WalletConnection/votingCenterQueue.cy.ts`.

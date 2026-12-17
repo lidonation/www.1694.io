@@ -7,6 +7,17 @@ import {
 import { votesPage, votesRow } from '../../src/tests/fixtures/votes';
 import { PROFILE_LIMITS } from '../../src/tests/fixtures/profileLimits';
 const api = () => Cypress.expose('backendUrl');
+// Dialogs fade in; axe must read settled colours, not a blend.
+function motion(value: string) {
+  cy.wrap(
+    Cypress.automation('remote:debugger:protocol', {
+      command: 'Emulation.setEmulatedMedia',
+      params: { features: [{ name: 'prefers-reduced-motion', value }] },
+    }),
+  );
+}
+beforeEach(() => motion('reduce'));
+afterEach(() => motion('no-preference'));
 const id = () => Cypress.expose('votesId');
 function open(theme = 'light', write = true) {
   const action = { ...votesRow(3), rationale: null };
@@ -59,7 +70,8 @@ function open(theme = 'light', write = true) {
       setThemePreference(win, theme);
     },
   });
-  cy.contains('button', 'Add rationale').click();
+  // The owner check and vote page load after the first paint.
+  cy.contains('button', 'Add rationale', { timeout: 15000 }).click();
   if (write) cy.contains('button', 'Write text').click();
 }
 const text =

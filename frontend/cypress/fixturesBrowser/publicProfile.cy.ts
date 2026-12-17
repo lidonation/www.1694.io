@@ -109,6 +109,9 @@ describe('Public profile (#305)', () => {
       .focus();
     cy.get('[role="tooltip"]')
       .filter(':visible')
-      .should('contain', 'delegated to the DRep now');
+      .should(
+        'contain',
+        'delegated to the DRep at the last successful refresh',
+      );
   });
 });

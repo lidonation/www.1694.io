@@ -172,7 +172,7 @@ test("build, await production server, run Chrome and stop the server", async () 
 });
 
 test("a parallel CI job runs only its shard of the specs", async () => {
-  const result = await exercise({ CI_NODE_INDEX: "1", CI_NODE_TOTAL: "6" });
+  const result = await exercise({ CI_NODE_INDEX: "1", CI_NODE_TOTAL: "4" });
   assert.equal(result.code, 0, result.output);
   const frontendRoot = fileURLToPath(
     new URL("../../frontend/", import.meta.url),
@@ -181,7 +181,7 @@ test("a parallel CI job runs only its shard of the specs", async () => {
     loadInventory(frontendRoot).active,
     loadTimings(frontendRoot),
     1,
-    6,
+    4,
     RESPONSE_FIXTURE_SHARD_OVERHEADS,
   );
   const executed = result.calls
@@ -251,8 +251,8 @@ test("fixture overhead moves production work off its shard without changing cove
   const overheads = RESPONSE_FIXTURE_SHARD_OVERHEADS;
   assert.equal(overheads[fixture], 155);
   const split = (extra) =>
-    Array.from({ length: 6 }, (_, i) =>
-      shardSpecs(active, timings, i + 1, 6, extra),
+    Array.from({ length: 4 }, (_, i) =>
+      shardSpecs(active, timings, i + 1, 4, extra),
     );
   const before = split();
   const after = split(overheads);
@@ -340,7 +340,7 @@ test("every checked-in spec is accounted for and quarantine has restoring ticket
   const inventory = loadInventory(
     fileURLToPath(new URL("../../frontend/", import.meta.url)),
   );
-  assert.ok(inventory.active.includes("GetDReps/drepNavList.cy.ts"));
+  assert.ok(inventory.active.includes("GetDReps/getDReps.cy.ts"));
   const specs = (
     await readdir(new URL("../../frontend/cypress/e2e/", import.meta.url), {
       recursive: true,

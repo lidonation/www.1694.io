@@ -37,8 +37,8 @@ for (const width of capture ? [375, 1280] : [375]) {
         messages.votingCenter.roleAccess.menu,
       ).click();
       cy.contains(
-        '[role="menuitem"][data-role="delegator"]',
-        messages.votingCenter.roleAccess.delegator,
+        '[role="menuitem"][data-role="stakeholder"]',
+        messages.votingCenter.roleAccess.stakeholder,
       ).click();
       cy.contains(
         '[role="dialog"]',

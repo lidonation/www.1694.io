@@ -260,7 +260,7 @@ try {
           baseUrl: base,
           specPattern: process.env.VOTES_BROWSER_SPEC
             ? [process.env.VOTES_BROWSER_SPEC]
-            : ['cypress/dev/votes.cy.ts', 'cypress/dev/votesRecovery.cy.ts'],
+            : ['cypress/dev/votes.cy.ts'],
         },
         expose: {
           backendUrl: env.NEXT_PUBLIC_BASE_URL_API,

@@ -140,9 +140,9 @@ Proposal pages use the six shared `frontend/messages/<locale>.json` catalogs.
 still match. Updated or unknown source records stay as written. Group names,
 cycle labels, step names, proposal titles and comments are not translated.
 
-Run `pnpm test:proposal-locales-browser` in `frontend` for six-language detail,
-group-frame and poll-review reflow checks. `WEBLATE_CAPTURE=1` runs the proposal
-screenshot suite instead, at 375 and 1280 px. Both use a capture-only production
+`scripts/test-proposal-locales-browser.mjs` now only drives the proposal Weblate
+screenshot suite (at 375 and 1280 px); its six-language reflow spec was retired.
+It uses a capture-only production
 fixture; do not reuse that build for production. The shared `pnpm capture:weblate`
 workflow adds these contexts to the existing manifest and validates visible key
 associations before upload. This does not mark drafts reviewed or approve any

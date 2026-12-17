@@ -33,9 +33,10 @@ for (const width of [375, 1280]) {
       });
       it('shows full replacement/deposit details, title focus, reflow and Escape dismissal without sending', () => {
         cy.contains('button', 'deposit').click();
+        // The exact amount is repeated for its tooltip, so match the visible start.
         cy.contains(
           '[role="dialog"]',
-          'A refundable deposit of ₳ 3.5 is added',
+          /A refundable deposit of ₳\s3\.50/,
         ).should('be.visible');
         cy.get('[role="dialog"]')
           .should('contain.text', 'replacing your delegation to Grace Hopper')

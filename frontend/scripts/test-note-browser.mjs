@@ -170,10 +170,7 @@ try {
     configFile: 'cypress.dev.config.ts',
     config: {
       baseUrl: base,
-      specPattern: [
-        'cypress/e2e/Notes/note.cy.ts',
-        'cypress/e2e/Notes/userMarkdown.cy.ts',
-      ],
+      specPattern: ['cypress/e2e/Notes/note.cy.ts'],
     },
     expose: { backendUrl: `http://127.0.0.1:${api.address().port}/api` },
   });

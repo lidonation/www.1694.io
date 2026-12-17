@@ -214,7 +214,7 @@ describe('full governance action states (#421)', () => {
           'true',
         );
         cy.contains('Data may be stale').should('be.visible');
-        cy.contains('Votes cast').should('be.visible');
+        cy.contains('Turnout by voting body').should('be.visible');
         cy.injectAxe();
         cy.checkA11y('[data-governance-action-detail]');
         cy.screenshot(`421-stale-${width}-${theme}`);
@@ -230,7 +230,7 @@ describe('full governance action states (#421)', () => {
             'text/x-component',
           );
         });
-        cy.contains('Votes cast').should('be.visible');
+        cy.contains('Turnout by voting body').should('be.visible');
         cy.contains('Data may be stale').should('be.visible');
         cy.contains('We could not load this governance action').should(
           'not.exist',

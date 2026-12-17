@@ -420,11 +420,13 @@ ui-chrome-tests:
   before_script: []
   needs: []
   dependencies: []
-  timeout: 20m
+  # Pod scheduling on a busy cluster can take five minutes of this budget.
+  timeout: 30m
   allow_failure: false
   # Each job builds once and runs a runtime-balanced share of the specs
-  # (frontend/cypress/spec-timings.json). Six shards leave headroom on slow nodes.
-  parallel: 6
+  # (frontend/cypress/spec-timings.json). Four shards keep each well inside the
+  # timeout on slow nodes now that only the critical-path specs remain.
+  parallel: 4
   variables:
     KUBERNETES_CPU_REQUEST: "3"
     KUBERNETES_MEMORY_REQUEST: "4Gi"

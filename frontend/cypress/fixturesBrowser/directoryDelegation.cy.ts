@@ -7,6 +7,17 @@ import {
 } from '../support/accountFixtures';
 
 const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
+// The results fade in from 60% opacity; axe must read settled colours.
+function motion(value: string) {
+  cy.wrap(
+    Cypress.automation('remote:debugger:protocol', {
+      command: 'Emulation.setEmulatedMedia',
+      params: { features: [{ name: 'prefers-reduced-motion', value }] },
+    }),
+  );
+}
+beforeEach(() => motion('reduce'));
+afterEach(() => motion('no-preference'));
 const entries = () =>
   cy
     .get('[data-directory-slot="directory-results"] [data-testid^="drep-id-"]')

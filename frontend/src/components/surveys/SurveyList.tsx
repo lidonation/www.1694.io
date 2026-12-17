@@ -387,6 +387,8 @@ export function SurveyList({ state: observed, initial }: Props) {
     return (
       <Table
         caption={t('results')}
+        // The enclosing results section is already this landmark.
+        scrollRegion={false}
         columns={columns}
         rows={rows}
         getRowKey={surveyRowKey}

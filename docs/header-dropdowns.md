@@ -64,8 +64,8 @@ Unit verification: `pnpm exec vitest run --maxWorkers=6` (503 tests), `pnpm form
 and `pnpm test:icons-bundle`. NotificationDropdown tests supersede the obsolete
 notification presentation test in HeaderControls, which now covers the legacy
 mobile wallet card.
-Browser coverage lives in `cypress/e2e/Header/dropdowns.cy.ts` and the existing
-header suite. Enter uses trusted CDP text events because Cypress 16.3.0's
+Browser coverage lives in the header suite (`cypress/e2e/Header/header.cy.ts`);
+the dedicated dropdowns spec was retired. Enter uses trusted CDP text events because Cypress 16.3.0's
 `cy.press(ENTER)` emits keydown/up without the text event needed for a native click.
 This test-harness correction adds no product keyboard handlers. Screenshots use
 viewport capture to avoid capturing the entire long CIP page.

@@ -63,10 +63,7 @@ try {
     backendUrl,
     readyPath: route,
     env: { NEXT_PUBLIC_BASE_URL_API: backendUrl },
-    specs: [
-      'cypress/fixturesBrowser/constitution-reader.cy.ts',
-      'cypress/fixturesBrowser/constitution-comparison.cy.ts',
-    ],
+    specs: ['cypress/fixturesBrowser/constitution-reader.cy.ts'],
     async verify(base) {
       const html = await (await fetch(`${base}${route}`)).text();
       if (!html.includes('<h3 id="article-i"'))

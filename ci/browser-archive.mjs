@@ -84,7 +84,7 @@ export async function startArchiveFixture(origin) {
     ),
   ).data[0];
   const onchainProposalPath = `/actions-proposals/records/${encodeURIComponent(onchainProposal.id)}`;
-  // Every shard serves the #420 record cases, so cards.cy.ts passes in CI as well as alone.
+  // Every shard serves the #420 record cases used by the governance action specs.
   const actionCards = JSON.parse(
     await readFile(
       new URL(

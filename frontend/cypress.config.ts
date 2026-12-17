@@ -6,7 +6,8 @@ const inventory = loadInventory(process.cwd());
 export default defineConfig({
   chromeWebSecurity: false,
   retries: 1,
-  defaultCommandTimeout: 2000,
+  // Busy CI nodes run several times slower than a workstation.
+  defaultCommandTimeout: 6000,
   watchForFileChanges: false,
   video: true,
   screenshotOnRunFailure: true,

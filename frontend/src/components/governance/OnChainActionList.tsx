@@ -298,6 +298,8 @@ export function OnChainActionList({
     return (
       <Table
         caption={t('results')}
+        // The enclosing results section is already this landmark.
+        scrollRegion={false}
         columns={columns}
         rows={data.data}
         getRowKey={(row) => row.id}

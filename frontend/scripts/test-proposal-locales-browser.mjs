@@ -3,8 +3,10 @@ import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { runProductionCypress } from './run-production-cypress.mjs';
 
+// Weblate capture driver only; the proposal locale browser spec was retired.
+if (process.env.WEBLATE_CAPTURE !== '1')
+  throw new Error('Run through pnpm capture:weblate (WEBLATE_CAPTURE=1)');
 delete process.env.WEBLATE_TOKEN;
-const capture = process.env.WEBLATE_CAPTURE === '1';
 const listener = createServer().listen(0, '127.0.0.1');
 await once(listener, 'listening');
 const port = listener.address().port;
@@ -25,6 +27,6 @@ await runProductionCypress({
   backendUrl: `http://127.0.0.1:${port}/api`,
   env,
   readyPath: '/en/dev/weblate/proposals',
-  specs: ['cypress/dev/proposalLocales.cy.ts'],
-  ...(capture ? { captureSuite: 'proposals' } : {}),
+  specs: ['cypress/weblate/proposals.cy.ts'],
+  captureSuite: 'proposals',
 });

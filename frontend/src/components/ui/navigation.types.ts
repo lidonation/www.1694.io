@@ -121,6 +121,11 @@ export type TableProps<Row> = {
   getRowTestId?: (row: Row) => string;
   getRowClassName?: (row: Row) => string;
   renderCard?: (row: Row) => ReactNode;
+  /**
+   * Name the scroll wrapper as a region (default). Turn off when an enclosing
+   * landmark already carries the caption, or the two duplicate each other.
+   */
+  scrollRegion?: boolean;
 };
 
 export type ModalProps = {
