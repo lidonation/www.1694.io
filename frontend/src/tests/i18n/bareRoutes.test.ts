@@ -61,6 +61,7 @@ describe('bare page route contract', () => {
     '/review/entities',
     '/review/entities/kijani-labs',
     '/dreps/workflow/profile/update/step1',
+    '/voting-center/connect/openrouter',
   ])('recognizes %s', (path) => {
     expect(isBarePagePath(path)).toBe(true);
   });
@@ -82,6 +83,7 @@ describe('bare page route contract', () => {
     '/review/entities/kijani-labs/merge',
     '/review/claims/id/extra',
     '/learn/cip-1694/extra',
+    '/voting-center/connect/openrouter/extra',
   ])('rejects unknown path %s', (path) => {
     expect(isBarePagePath(path)).toBe(false);
   });
