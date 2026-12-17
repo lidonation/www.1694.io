@@ -11,7 +11,8 @@ import type { GovernanceSession } from '@/auth/governanceSession';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { actionTypeKeys } from '@/components/governance/actionPresentation';
 import { Modal } from '@/components/ui/Modal';
-import { Button as QueueButton } from '@ui-sdk/react/button';
+import { pendingVotes } from './pendingVotes';
+import { ActionWorkspace } from './ActionWorkspace';
 import { ProposalContext } from './ProposalContext';
 import { Link } from '@/components/ui/Link';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
@@ -176,13 +177,10 @@ export function DrepQueue({
   };
 
   const renderRow = (row: (typeof rows)[number]) => (
-    <article
-      key={row.action}
-      className="border-border-subtle rounded-large bg-surface-raised flex min-w-0 flex-col gap-4 border p-5"
-    >
+    <div key={row.action} className="contents">
       <h2 className="type-title-md">
         <Link
-          href={`/voting-center/actions/${canonicalGovernanceActionId(row.action) ?? ''}`}
+          href={`${onCast ? '/cardano-governance-actions' : '/voting-center/actions'}/${canonicalGovernanceActionId(row.action) ?? ''}`}
         >
           {row.title ?? t('review.untitled')}
         </Link>
@@ -200,37 +198,44 @@ export function DrepQueue({
       <ProposalContext
         action={row.action}
         epoch={query.data?.epoch}
-        entries={ballot.entries}
+        entries={onCast ? [] : pendingVotes(ballot.entries, rows)}
         expanded={expanded}
         onExpand={setExpanded}
-      />
-      {renderSignals(row)}
-      <QueueStatusBadge status={row.queueStatus} />
-      <BallotChoiceControls
-        credential={session.credential}
-        action={row.action}
-        previousChoice={row.vote?.choice}
-      />
-      {row.hasEntry && (
-        <Modal
-          size="rationale"
-          title={t('ballot.rationaleLabel')}
-          trigger={
-            <Button variant="secondary">{t('ballot.rationaleLabel')}</Button>
-          }
-        >
-          <BallotRationaleDraft
-            credential={session.credential}
-            action={row.action}
-          />
-        </Modal>
-      )}
-      {row.hasRationale && !row.hasEntry && (
-        <span className="type-caption text-text-secondary">
-          {t('rationale.draftLabel')}
-        </span>
-      )}
-    </article>
+      >
+        {renderSignals(row)}
+        <QueueStatusBadge status={row.queueStatus} />
+        {!onCast && (
+          <>
+            <BallotChoiceControls
+              credential={session.credential}
+              action={row.action}
+              previousChoice={row.vote?.choice}
+            />
+            {row.hasEntry && (
+              <Modal
+                size="rationale"
+                title={t('ballot.rationaleLabel')}
+                trigger={
+                  <Button variant="secondary">
+                    {t('ballot.rationaleLabel')}
+                  </Button>
+                }
+              >
+                <BallotRationaleDraft
+                  credential={session.credential}
+                  action={row.action}
+                />
+              </Modal>
+            )}
+            {row.hasRationale && !row.hasEntry && (
+              <span className="type-caption text-text-secondary">
+                {t('rationale.draftLabel')}
+              </span>
+            )}
+          </>
+        )}
+      </ProposalContext>
+    </div>
   );
 
   const renderBody = (): ReactNode => {
@@ -304,117 +309,36 @@ export function DrepQueue({
             changed: counts.changed,
           })}
         </p>
-        {shown.length && onCast ? (
-          <div
-            data-table-scroll
-            role="region"
-            tabIndex={0}
-            aria-label={t('caption')}
-            className="pool-read-table min-w-0"
+        {shown.length ? (
+          <ActionWorkspace
+            label={t('caption')}
+            selected={active.action}
+            onSelect={select}
+            tiles={shown.map((row) => ({
+              id: row.action,
+              title: row.title ?? t('review.untitled'),
+              meta: (
+                <>
+                  {typeLabel(row)} ·{' '}
+                  {row.closesAt
+                    ? closesIn(row.closesAt)
+                    : t('epoch', { epoch: row.expiryEpoch })}
+                </>
+              ),
+              footer: (
+                <span className="flex flex-wrap items-center gap-2">
+                  <QueueStatusBadge status={row.queueStatus} withLine={false} />
+                  {row.signals.count > 0 && (
+                    <span className="type-caption">
+                      {t('signalledCount', { count: row.signals.count })}
+                    </span>
+                  )}
+                </span>
+              ),
+            }))}
           >
-            <table className="type-body-small w-full text-start">
-              <caption className="sr-only">{t('caption')}</caption>
-              <thead className="type-caption text-text-secondary">
-                <tr>
-                  <th scope="col">{t('columns.action')}</th>
-                  <th scope="col">{t('read.closes')}</th>
-                  <th scope="col">{t('rationale.signals')}</th>
-                  <th scope="col">{t('columns.status')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {shown.map((row) => {
-                  const id = canonicalGovernanceActionId(row.action);
-                  const title = row.title ?? t('review.untitled');
-                  return (
-                    <tr key={row.action}>
-                      <th scope="row" className="wrap-anywhere">
-                        {id ? (
-                          <Link href={`/cardano-governance-actions/${id}`}>
-                            {title}
-                          </Link>
-                        ) : (
-                          title
-                        )}
-                        <span className="type-caption text-text-secondary mt-1 block font-normal">
-                          {typeLabel(row)}
-                        </span>
-                      </th>
-                      <td>
-                        {row.closesAt && (
-                          <strong>
-                            {t('closesIn', { when: closesIn(row.closesAt) })}
-                          </strong>
-                        )}
-                        <span className="type-caption text-text-secondary block">
-                          {t('epoch', { epoch: row.expiryEpoch })}
-                        </span>
-                      </td>
-                      <td>
-                        <span
-                          className="pool-read-field-label"
-                          aria-hidden="true"
-                        >
-                          {t('rationale.signals')}
-                        </span>
-                        {renderSignals(row)}
-                      </td>
-                      <td>
-                        <span
-                          className="pool-read-field-label"
-                          aria-hidden="true"
-                        >
-                          {t('columns.status')}
-                        </span>
-                        <QueueStatusBadge status={row.queueStatus} />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : shown.length ? (
-          <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-            <nav
-              aria-label={t('caption')}
-              className="flex min-w-0 gap-3 overflow-auto p-1 lg:sticky lg:top-24 lg:max-h-[75dvh] lg:flex-col"
-            >
-              {shown.map((row) => (
-                <QueueButton
-                  key={row.action}
-                  aria-pressed={active.action === row.action}
-                  onClick={() => select(row.action)}
-                  className="border-border-subtle bg-surface-raised rounded-large aria-pressed:border-action-primary aria-pressed:bg-action-primary/10 flex w-4/5 shrink-0 flex-col gap-2 border p-4 text-start lg:w-full"
-                >
-                  <span className="type-caption text-text-secondary">
-                    {typeLabel(row)} ·{' '}
-                    {row.closesAt
-                      ? closesIn(row.closesAt)
-                      : t('epoch', { epoch: row.expiryEpoch })}
-                  </span>
-                  <strong className="wrap-anywhere">
-                    {active.action === row.action && (
-                      <span aria-hidden="true">▸ </span>
-                    )}
-                    {row.title ?? t('review.untitled')}
-                  </strong>
-                  <span className="flex flex-wrap items-center gap-2">
-                    <QueueStatusBadge
-                      status={row.queueStatus}
-                      withLine={false}
-                    />
-                    {row.signals.count > 0 && (
-                      <span className="type-caption">
-                        {t('signalledCount', { count: row.signals.count })}
-                      </span>
-                    )}
-                  </span>
-                </QueueButton>
-              ))}
-            </nav>
             {renderRow(active)}
-          </div>
+          </ActionWorkspace>
         ) : (
           <StatePanel headingLevel={2} title={t('filteredEmpty')}>
             {t('legend')}
@@ -461,6 +385,7 @@ export function DrepQueue({
           <Ballot
             credential={session.credential}
             actions={query.data?.actions ?? []}
+            awaitingQueue={!query.data}
             queue
           />
           {renderBody()}

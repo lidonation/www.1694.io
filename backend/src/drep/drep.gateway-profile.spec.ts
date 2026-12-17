@@ -52,6 +52,7 @@ function setup({ indexedProfile = true } = {}) {
   );
   const gateway = {
     readGatewayDrepProfile: read,
+    readGatewayGovernance: vi.fn(),
     getDRepInfo: vi.fn().mockResolvedValue(detail),
     getDRepDelegators: vi.fn(),
   };
@@ -81,7 +82,10 @@ function providerError(status: number) {
 
 describe('gateway-backed public DRep profile', () => {
   it('prefers gateway fields, preserves app data and coalesces canonical and legacy lookups', async () => {
-    const { service, read } = setup();
+    const { service, read, gateway } = setup();
+    gateway.readGatewayGovernance.mockResolvedValue({
+      data: [{ drep_id: id, delegating_addresses: 2178 }],
+    });
     const [profile, content] = await Promise.all([
       service.getSingleDrepViaVoterID(legacyId),
       service.getMetadata(id),
@@ -94,13 +98,19 @@ describe('gateway-backed public DRep profile', () => {
       epoch_no: null,
       live_stake: null,
       drep_id: 7,
-      delegation_vote_count: null,
+      delegation_vote_count: 2178,
       governance_vote_count: null,
       given_name: 'Gateway name',
       metadata_url: metadata.url,
       metadata: { json_metadata: metadata.json_metadata },
     });
     expect(content).toEqual(metadata.json_metadata);
+    expect(gateway.readGatewayGovernance).toHaveBeenCalledWith(
+      'drep-directory',
+      { drep: id },
+      expect.any(AbortSignal),
+    );
+    expect(gateway.getDRepDelegators).not.toHaveBeenCalled();
     expect(read.mock.calls.map(([id, field]) => [id, field])).toEqual([
       [id, 'detail'],
       [id, 'metadata'],
@@ -130,8 +140,11 @@ describe('gateway-backed public DRep profile', () => {
     expect(gateway.getDRepDelegators).not.toHaveBeenCalled();
   });
 
-  it('does not request metadata for an automatic voting option', async () => {
-    const { service, read } = setup({ indexedProfile: false });
+  it('preserves a zero count for an automatic option without requesting metadata', async () => {
+    const { service, read, gateway } = setup({ indexedProfile: false });
+    gateway.readGatewayGovernance.mockResolvedValue({
+      data: [{ drep_id: option, delegating_addresses: 0 }],
+    });
     read.mockResolvedValueOnce({
       ...detail,
       drep_id: option,
@@ -141,10 +154,38 @@ describe('gateway-backed public DRep profile', () => {
     });
     await expect(
       service.getSingleDrepViaVoterID(option),
-    ).resolves.toMatchObject({ view: option, type: 'voting_option' });
+    ).resolves.toMatchObject({
+      view: option,
+      type: 'voting_option',
+      delegation_vote_count: 0,
+    });
     expect(read.mock.calls.map(([id, field]) => [id, field])).toEqual([
       [option, 'detail'],
     ]);
+  });
+
+  it.each([
+    { data: [] },
+    { data: [{ drep_id: scriptId, delegating_addresses: 4 }] },
+    { data: [{ drep_id: id, delegating_addresses: -1 }] },
+  ])(
+    'does not infer a count from an unusable directory response: %j',
+    async (response) => {
+      const { service, gateway } = setup();
+      gateway.readGatewayGovernance.mockResolvedValue(response);
+      await expect(service.getSingleDrepViaVoterID(id)).resolves.toMatchObject({
+        delegation_vote_count: null,
+      });
+    },
+  );
+
+  it('keeps the profile available when the directory lookup fails', async () => {
+    const { service, gateway } = setup();
+    gateway.readGatewayGovernance.mockRejectedValue(providerError(503));
+    await expect(service.getSingleDrepViaVoterID(id)).resolves.toMatchObject({
+      delegation_vote_count: null,
+      given_name: 'Gateway name',
+    });
   });
 
   it('reports a returned detail for the wrong credential type as unavailable, never the indexed record', async () => {

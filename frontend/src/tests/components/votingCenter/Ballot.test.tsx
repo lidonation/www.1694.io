@@ -22,6 +22,13 @@ vi.mock('@/auth/governanceSession', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/auth/governanceSession')>()),
   readGovernanceIdentity: vi.fn().mockResolvedValue({ credential: 'one' }),
 }));
+const chainFixture = () => ({
+  data: {
+    drep: { id: 'one', name: null, delegators: null, stakeLovelace: null },
+    epoch: 612,
+    actions: [],
+  },
+});
 const originalLocks = Object.getOwnPropertyDescriptor(navigator, 'locks');
 function mockLocks(lock: object | null) {
   Object.defineProperty(navigator, 'locks', {
@@ -76,7 +83,11 @@ function groups(votes: BallotEntry[]) {
 }
 beforeEach(() => {
   api.entries = [];
-  api.get.mockImplementation(async () => ({ data: { entries: api.entries } }));
+  api.get.mockImplementation(async (url: string) =>
+    url === '/voting-center/queue'
+      ? chainFixture()
+      : { data: { entries: api.entries } },
+  );
   api.put.mockImplementation(async (url: string, value: BallotEntry) => {
     const draft = url.match(/\/([^/]+)\/rationale-draft$/);
     if (draft) {
@@ -337,6 +348,7 @@ test.each([
     const hashes = ['a'.repeat(64), 'b'.repeat(64)];
     const order: string[] = [];
     api.get.mockImplementation(async (url: string) => {
+      if (url === '/voting-center/queue') return chainFixture();
       if (!url.includes('/fees/')) return { data: { entries: api.entries } };
       const txHash = url.split('/').at(-1)!;
       order.push(`confirmed ${txHash[0]}`);

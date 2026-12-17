@@ -1,4 +1,5 @@
 import { readDrepRetirement } from './drep-retirement';
+import { readProfileDelegatorCount } from './profile-delegator-count';
 import { liveStakeFor, loadLiveStake } from '../governance/gateway-live-stake';
 import {
   formatLovelaceAsAda,
@@ -134,13 +135,14 @@ export class DrepService {
       throw new ServiceUnavailableException(
         'DRep lookup is temporarily unavailable',
       );
-    const [profileMetrics, live] = await Promise.all([
+    const [profileMetrics, live, delegatorCount] = await Promise.all([
       getProfileMetrics(
         this.blockfrostService,
         profile.detail.drep_id,
         profile.detail.retired,
       ),
       loadLiveStake(this.blockfrostService),
+      readProfileDelegatorCount(this.blockfrostService, profile.detail.drep_id),
     ]);
     const stake = liveStakeFor(live, profile.detail.drep_id);
     const previous =
@@ -165,6 +167,7 @@ export class DrepService {
             : {}),
         },
       }),
+      delegation_vote_count: delegatorCount,
       ...(stake
         ? {
             live_stake: formatLovelaceAsAda(BigInt(stake.lovelace)),

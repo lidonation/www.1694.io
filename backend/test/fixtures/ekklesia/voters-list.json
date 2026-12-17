@@ -1,0 +1,20 @@
+{
+  "data": [
+    {
+      "userId": "drep1yglrf4el8gghum239fggvfrau25k2576y4dvcz65r2ukj8sqpsc2k",
+      "lastVoteAt": "2026-06-29T13:21:26.982Z",
+      "votes": 266
+    },
+    {
+      "userId": "drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w",
+      "lastVoteAt": "2026-06-29T07:14:41.313Z",
+      "votes": 265
+    }
+  ],
+  "pagination": {
+    "total": 227,
+    "page": 1,
+    "limit": 2,
+    "totalPages": 114
+  }
+}

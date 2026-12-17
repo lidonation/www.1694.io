@@ -1,0 +1,19 @@
+{
+  "_id": "680d1b63565577986442d123",
+  "title": "2025 Cardano Budget Reconciliation",
+  "source": "legacy",
+  "status": "closed",
+  "votePeriodStart": "2025-04-26T12:00:00.000Z",
+  "votePeriodEnd": "2025-05-05T23:59:00.000Z",
+  "votingPowerByGroup": {
+    "drep": 4279576588127518
+  },
+  "proposalSource": {
+    "moduleId": null,
+    "moduleUrl": null,
+    "externalBallotId": null,
+    "version": null,
+    "importedAt": null,
+    "importMethod": null
+  }
+}

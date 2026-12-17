@@ -1,0 +1,20 @@
+{
+  "_id": "6a1512d782978c99456fe6de",
+  "title": "Cardano Budget Process 2026",
+  "source": "hydra",
+  "status": "closed",
+  "votePeriodStart": "2026-05-26T12:00:00.000Z",
+  "votePeriodEnd": "2026-06-12T12:00:00.000Z",
+  "votingPowerByGroup": {
+    "drep": 5062114882015713,
+    "stake": 31703770718
+  },
+  "proposalSource": {
+    "moduleId": "intersectmbo-hydra-voting",
+    "moduleUrl": "https://hydra-voting.intersectmbo.org",
+    "externalBallotId": "69dfeabdc3904a3d239858da",
+    "version": "snapshot-2026-05-26",
+    "importedAt": "2026-05-26T03:26:15.686Z",
+    "importMethod": "push"
+  }
+}

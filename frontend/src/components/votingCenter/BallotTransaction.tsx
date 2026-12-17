@@ -16,6 +16,7 @@ export function BallotTransaction({
   index,
   total,
   estimated = false,
+  editable = false,
   titles,
   renderControls,
   review,
@@ -24,6 +25,7 @@ export function BallotTransaction({
   index: number;
   total: number;
   estimated?: boolean;
+  editable?: boolean;
   titles: Map<string, string>;
   renderControls?: (action: string, index: number) => ReactNode;
   review?: { details: ReactNode; confirmed: boolean };
@@ -86,9 +88,11 @@ export function BallotTransaction({
           <li
             key={vote.action}
             className={
-              review
-                ? 'min-w-0 py-2.5 last:pb-0'
-                : 'flex min-w-0 flex-col gap-2'
+              editable
+                ? 'border-border-subtle flex flex-wrap items-center justify-between gap-3 border-t py-3 [&>div:first-child]:flex-[1_1_16rem]'
+                : review
+                  ? 'min-w-0 py-2.5 last:pb-0'
+                  : 'flex min-w-0 flex-col gap-2'
             }
           >
             <div
@@ -102,14 +106,16 @@ export function BallotTransaction({
               <span className="min-w-0 flex-1 wrap-anywhere">
                 {titles.get(vote.action) ?? vote.action}
               </span>
-              <strong className="flex shrink-0 items-center gap-1.5 self-start whitespace-nowrap">
-                {review?.confirmed && (
-                  <span className="ballot-vote-check inline-flex">
-                    <Icon name="check" size={16} />
-                  </span>
-                )}
-                {t(`choice.${vote.choice}`)}
-              </strong>
+              {!editable && (
+                <strong className="flex shrink-0 items-center gap-1.5 self-start whitespace-nowrap">
+                  {review?.confirmed && (
+                    <span className="ballot-vote-check inline-flex">
+                      <Icon name="check" size={16} />
+                    </span>
+                  )}
+                  {t(`choice.${vote.choice}`)}
+                </strong>
+              )}
             </div>
             {renderControls?.(vote.action, i)}
           </li>

@@ -1,0 +1,48 @@
+{
+  "_id": "69dfeabdc3904a3d239858da",
+  "slug": "cardano-budget-2026",
+  "title": "Cardano Budget Process 2026",
+  "submissionStartDate": "2026-04-16T12:00:00.000Z",
+  "submissionEndDate": "2026-05-08T12:00:00.000Z",
+  "reviewStartDate": "2026-05-08T12:00:00.000Z",
+  "reviewEndDate": "2026-05-22T12:00:00.000Z",
+  "votingStartDate": "2026-05-26T12:00:00.000Z",
+  "votingEndDate": "2026-06-12T12:00:00.000Z",
+  "votingUrl": "https://intersect.ekklesia.vote/ballots/6a1512d782978c99456fe6de",
+  "metaData": {
+    "strategyFramework": {
+      "pillars": [
+        {
+          "_id": "69dfeabd4979ec8c9da0ad43",
+          "title": "Pillar 1: Infrastructure & Research Excellence",
+          "description": "Keep Cardano secure, fast, and interoperable so it can host more economic activity.",
+          "sortOrder": 1
+        },
+        {
+          "_id": "69dfeabd4979ec8c9da0ad44",
+          "title": "Pillar 2: Adoption & Utility",
+          "description": "Driving widespread, non-speculative utility by focusing on high-value industry verticals, superior user experience (UX), and enterprise-grade security",
+          "sortOrder": 2
+        },
+        {
+          "_id": "69dfeabd4979ec8c9da0ad45",
+          "title": "Pillar 3: Governance",
+          "description": "Cardano governance must be hard to capture, easy to use, and paced. This builds directly on Cardano’s tripartite model of DReps, Constitutional Committee, and SPOs.",
+          "sortOrder": 3
+        },
+        {
+          "_id": "69dfeabd4979ec8c9da0ad46",
+          "title": "Pillar 4: Community & Ecosystem Growth",
+          "description": "Driving global engagement through a market-centric approach, cultivating a skilled developer base, and proactively demonstrating ecosystem value.",
+          "sortOrder": 4
+        },
+        {
+          "_id": "69dfeabd4979ec8c9da0ad47",
+          "title": "Pillar 5: Ecosystem Sustainability & Resilience",
+          "description": "Ensuring the long-term financial health and operational integrity of the network infrastructure.",
+          "sortOrder": 5
+        }
+      ]
+    }
+  }
+}
