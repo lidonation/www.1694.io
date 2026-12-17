@@ -13,7 +13,7 @@
 {{- $_ := required "CMS session Secret name is required" .Values.sessionSecret }}
 {{- $runtime := .Values.runtimeConfig | default dict }}
 {{- $reader := $runtime.allowFrom | default dict }}
-{{- if or $runtime.network $runtime.readTokenSecret $reader.namespace $reader.podLabels }}
+{{- if or $runtime.network $runtime.readTokenSecret $reader.namespace $reader.podLabels $runtime.observerService $runtime.promotionKeySecret }}
 {{- if not (has $runtime.network (list "preview" "mainnet")) }}
 {{- fail "runtimeConfig.network must be preview or mainnet" }}
 {{- end }}
@@ -126,4 +126,13 @@ spec:
             matchLabels: {cnpg.io/cluster: {{ $name }}-db}
       ports:
         - {port: 5432, protocol: TCP}
+    {{- if $runtime.observerService }}
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: {{ $reader.namespace | quote }}}
+          podSelector:
+            matchLabels: {{ toJson $reader.podLabels }}
+      ports:
+        - {port: 8000, protocol: TCP}
+    {{- end }}
 {{- end }}

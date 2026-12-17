@@ -11,6 +11,8 @@ sessionSecret: ''  # Kubernetes Secret with PAYLOAD_SECRET
 runtimeConfig:
   network: ''          # preview or mainnet
   readTokenSecret: ''
+  observerService: ''   # backend Service name in allowFrom.namespace
+  promotionKeySecret: '' # Preview: PRIVATE_KEY; production: PUBLIC_KEY (see CMS README)
   allowFrom:
     namespace: ''      # e.g. voltaire-preview
     podLabels: {}      # e.g. {app: nestjs, service: backend}

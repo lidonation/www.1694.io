@@ -50,6 +50,7 @@ ready() {
 }
 ready "$CMS_TEST_URL" "$scratch/preview.log"
 CMS_TEST_EMPTY=1 npm test
+printf '%s\n' "$CMS_TEST_PASSWORD" | ./node_modules/.bin/tsx src/account.ts grant approver@example.test operator
 for role in editor publisher operator; do
   printf '%s\n' "$CMS_TEST_PASSWORD" | ./node_modules/.bin/tsx src/account.ts grant "$role@example.test" "$role"
 done

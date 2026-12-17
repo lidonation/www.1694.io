@@ -1,0 +1,261 @@
+[
+  {
+    "id": "intersect-budget-upstreams",
+    "owner": "Intersect budget sync",
+    "scope": "Queue backend in Preview and Mainnet",
+    "status": "deploy-managed",
+    "reason": "Keep API origins deployment-managed; do not expose them as runtime settings."
+  },
+  {
+    "id": "entity-claim-entry",
+    "owner": "Entity registry",
+    "scope": "Preview and Mainnet",
+    "status": "live",
+    "reason": "Move public entry visibility only."
+  },
+  {
+    "id": "sitemap",
+    "owner": "Platform Operations",
+    "scope": "Canonical HTTPS Mainnet only",
+    "status": "live",
+    "reason": "Move sitemap emission only, not the edge policy."
+  },
+  {
+    "id": "treasury-drep-turnout",
+    "owner": "Analytics",
+    "scope": "Preview and Mainnet",
+    "status": "live",
+    "reason": "Move both readers atomically."
+  },
+  {
+    "id": "delegation-count",
+    "owner": "Analytics",
+    "scope": "Preview and Mainnet",
+    "status": "live",
+    "reason": "Move read-only gateway guard."
+  },
+  {
+    "id": "delegation-stake",
+    "owner": "Analytics",
+    "scope": "Preview and Mainnet",
+    "status": "live",
+    "reason": "Migrate one key; retain parity before removing alias."
+  },
+  {
+    "id": "action-turnout-source",
+    "owner": "Governance data",
+    "scope": "Preview and Mainnet",
+    "status": "live",
+    "reason": "Pilot Preview only until verified."
+  },
+  {
+    "id": "activity-feed-cip179",
+    "owner": "Governance data",
+    "scope": "Preview and Mainnet",
+    "status": "live",
+    "reason": "Candidate subject to feed parity."
+  },
+  {
+    "id": "action-sentiment-read",
+    "owner": "Voting Center",
+    "scope": "Preview and Mainnet",
+    "status": "live",
+    "reason": "Require operator gate and dependency checks."
+  },
+  {
+    "id": "govtool-budget-archive",
+    "owner": "Governance data",
+    "scope": "Preview only",
+    "status": "live",
+    "reason": "Keep Preview-only and operator-gated."
+  },
+  {
+    "id": "feedback-intake",
+    "owner": "Community",
+    "scope": "Preview and Mainnet",
+    "status": "live",
+    "reason": "Pause only after credential parity; keep protected deploy eligibility independent."
+  },
+  {
+    "id": "feedback-mail",
+    "owner": "Community",
+    "scope": "Preview and Mainnet",
+    "status": "live",
+    "reason": "Candidate for a separate pause-only override; never bypass deployment eligibility."
+  },
+  {
+    "id": "feedback-mail-prerequisites",
+    "owner": "Community",
+    "scope": "Preview and Mainnet",
+    "status": "deploy-managed",
+    "reason": "Keep release-approved content and transport mode deployment-managed. Runtime pause must not bypass these prerequisites."
+  },
+  {
+    "id": "translation-intake",
+    "owner": "Community",
+    "scope": "Preview and Mainnet",
+    "status": "live",
+    "reason": "Pause-only candidate; never move credentials."
+  },
+  {
+    "id": "adder-notifications",
+    "owner": "Notifications",
+    "scope": "Preview and Mainnet",
+    "status": "live",
+    "reason": "Pause-only candidate; leave stream and credentials deployment-owned."
+  },
+  {
+    "id": "entity-mail",
+    "owner": "Entity registry",
+    "scope": "Preview and Mainnet",
+    "status": "live",
+    "reason": "Candidate for a separate pause-only override; never bypass deployment eligibility."
+  },
+  {
+    "id": "entity-mail-prerequisites",
+    "owner": "Entity registry",
+    "scope": "Preview and Mainnet",
+    "status": "deploy-managed",
+    "reason": "Keep release-approved content and transport mode deployment-managed. Runtime pause must not bypass these prerequisites."
+  },
+  {
+    "id": "claim-mail",
+    "owner": "Entity registry",
+    "scope": "Preview and Mainnet",
+    "status": "live",
+    "reason": "Candidate for a separate pause-only override; never bypass deployment eligibility."
+  },
+  {
+    "id": "claim-mail-prerequisites",
+    "owner": "Entity registry",
+    "scope": "Preview and Mainnet",
+    "status": "deploy-managed",
+    "reason": "Keep release-approved content and transport mode deployment-managed. Runtime pause must not bypass these prerequisites."
+  },
+  {
+    "id": "survey-publish",
+    "owner": "Voting Center",
+    "scope": "Preview and Mainnet",
+    "status": "deploy-managed",
+    "reason": "Keep deployment-managed pending a separately approved pause-only design."
+  },
+  {
+    "id": "note-key-publication",
+    "owner": "Voting Center",
+    "scope": "Preview and Mainnet",
+    "status": "deploy-managed",
+    "reason": "Keep deployment-managed pending approved pause-only design."
+  },
+  {
+    "id": "adder-stream",
+    "owner": "Notifications",
+    "scope": "Preview and Mainnet",
+    "status": "deploy-managed",
+    "reason": "Retain deployment control."
+  },
+  {
+    "id": "committee-snapshot",
+    "owner": "Governance data",
+    "scope": "Preview and Mainnet",
+    "status": "deploy-managed",
+    "reason": "Retain deployment control."
+  },
+  {
+    "id": "wallet-link-confirmation",
+    "owner": "Voting Center",
+    "scope": "Mainnet proof workers",
+    "status": "deploy-managed",
+    "reason": "Retain deployment control."
+  },
+  {
+    "id": "gateway-quota",
+    "owner": "Platform Operations",
+    "scope": "Preview and Mainnet",
+    "status": "deploy-managed",
+    "reason": "Retain deployment control."
+  },
+  {
+    "id": "ipfs-gateway-fallback",
+    "owner": "Platform Operations",
+    "scope": "Preview and Mainnet",
+    "status": "deploy-managed",
+    "reason": "Retain deployment control."
+  },
+  {
+    "id": "search-indexing",
+    "owner": "Platform Operations",
+    "scope": "Preview and Mainnet",
+    "status": "deploy-managed",
+    "reason": "Retain deployment control."
+  },
+  {
+    "id": "deploy-website",
+    "owner": "Platform Operations",
+    "scope": "Preview and Mainnet",
+    "status": "deploy-managed",
+    "reason": "Retain deployment control."
+  },
+  {
+    "id": "retired-gateway-routes",
+    "owner": "Governance data",
+    "scope": "Preview and Mainnet",
+    "status": "retired",
+    "reason": "Retired; remove filters only after Ops verifies no stale keys remain."
+  },
+  {
+    "id": "retired-drep-snapshot",
+    "owner": "Governance data",
+    "scope": "Preview and Mainnet",
+    "status": "retired",
+    "reason": "Confirm no other deploy consumer, then remove example keys."
+  },
+  {
+    "id": "validation-only-tallies",
+    "owner": "Governance data",
+    "scope": "Preview and Mainnet",
+    "status": "retired",
+    "reason": "Confirm no deploy consumers before removing validator and example setting."
+  },
+  {
+    "id": "legacy-ipfs-example",
+    "owner": "Platform Operations",
+    "scope": "Preview and Mainnet",
+    "status": "retired",
+    "reason": "Confirm no external consumers, then remove example key."
+  },
+  {
+    "id": "network-and-auth",
+    "owner": "Platform Operations",
+    "scope": "Deployment or tooling",
+    "status": "excluded",
+    "reason": "Network identity, authorization and proof trust boundaries; never CMS controlled."
+  },
+  {
+    "id": "workflow-secrets-and-destinations",
+    "owner": "Platform Operations",
+    "scope": "Deployment or tooling",
+    "status": "excluded",
+    "reason": "Transport credentials, account identifiers, signing keys and fixed destinations; not app toggles."
+  },
+  {
+    "id": "service-connections",
+    "owner": "Platform Operations",
+    "scope": "Deployment or tooling",
+    "status": "excluded",
+    "reason": "Provider endpoints, credentials, origins and public integration identifiers; deployment/bootstrap only."
+  },
+  {
+    "id": "delivery-and-tooling",
+    "owner": "Platform Operations",
+    "scope": "Deployment or tooling",
+    "status": "excluded",
+    "reason": "Pipeline internals, chart infrastructure, image setup or local/test tooling; not an app setting."
+  },
+  {
+    "id": "runtime-config-bootstrap",
+    "owner": "Platform Operations",
+    "scope": "Deployment or tooling",
+    "status": "excluded",
+    "reason": "Runtime settings source, read token and refresh bounds (#727); deployment-owned bootstrap, never editable in the CMS."
+  }
+]
