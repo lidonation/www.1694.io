@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { isNumericProposalId } from '@/lib/cycleProposalList';
 import { urls } from '@/constants/urls';
 import {
   canonicalProposalId,
@@ -31,7 +32,7 @@ export async function getProposalDetail(
   id: string,
 ): Promise<ProposalDetailResult> {
   const encoded = encodeURIComponent(canonicalProposalId(id));
-  const numeric = /^\d+$/.test(id);
+  const numeric = isNumericProposalId(id);
   const primary = await read(
     `actions-proposals/${numeric ? '' : 'records/'}${encoded}`,
   );

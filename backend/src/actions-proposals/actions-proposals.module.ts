@@ -4,6 +4,7 @@ import { AttachmentModule } from '../attachment/attachment.module';
 import { ProposalRecordService } from './proposal-record.service';
 import { ProposalsModule } from '../proposals/proposals.module';
 import { CycleProposalsService } from './cycle-proposals.service';
+import { SyncedProposalsReader } from './synced-proposals.reader';
 import { FundingGroupsModule } from '../funding-groups/funding-groups.module';
 import { BUDGET_POLL_REGISTRY } from './budget-registry.contract';
 import { LocalBudgetPollRegistry } from './budget-poll-registry';
@@ -27,6 +28,7 @@ import { ActionsProposalsController } from './actions-proposals.controller';
     GovtoolBudgetArchiveService,
     ProposalRecordService,
     CycleProposalsService,
+    SyncedProposalsReader,
     BudgetInteractionService,
     LocalBudgetPollRegistry,
     { provide: BUDGET_POLL_REGISTRY, useExisting: LocalBudgetPollRegistry },

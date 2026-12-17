@@ -3254,6 +3254,11 @@
     "snapshotPending": "Picha ya nguvu ya kupiga kura haijarekodiwa. Sehemu za mwisho zinasubiri."
   },
   "proposalToolbar": {
+    "upstreamLastRead": "Husasishwa kila saa kutoka Intersect. Ilisomwa mwisho: <date></date>.",
+    "upstreamFinalRead": "Rekodi ya mwisho ya Intersect. Ilisomwa mwisho: <date></date>.",
+    "upstreamStale": "Usawazishaji wa mwisho uliofaulu kutoka Intersect ulikuwa zaidi ya saa mbili zilizopita.",
+    "upstreamNotSynced": "Mzunguko huu bado haujasawazishwa kwa mafanikio kutoka Intersect.",
+    "offchainOnly": "{count, plural, one {Pendekezo # lililosawazishwa bila hatua kwenye mnyororo} other {Mapendekezo # yaliyosawazishwa bila hatua kwenye mnyororo}}",
     "search": "Tafuta mapendekezo",
     "searchPlaceholder": "Tafuta kwa jina",
     "onchain": "Kwenye mnyororo",
@@ -3314,6 +3319,15 @@
     "countsRegion": "Idadi za mzunguko na upakuaji"
   },
   "proposalCards": {
+    "withdrawn": "Imeondolewa",
+    "ekklesiaSource": "Nje ya mnyororo · Ekklesia",
+    "intersectSource": "Nje ya mnyororo · Intersect",
+    "upstreamYesShare": "Ndiyo: {share, number, percent} ya nguvu za kura za Ndiyo na Hapana",
+    "upstreamResponses": "{count, plural, one {Jibu #} other {Majibu #}}",
+    "upstreamCertified": "Imethibitishwa",
+    "upstreamCertifiedOn": "Imethibitishwa <date></date>",
+    "upstreamHistorical": "Matokeo ya mwisho ya awali",
+    "upstreamProvisional": "Ya muda",
     "notOnChain": "Si kwenye mnyororo",
     "actionInternal": "Kwenye mnyororo · {type} · {status}",
     "actionExternal": "Kwenye mnyororo · {type} · {destination}",
@@ -3424,6 +3438,11 @@
     "undatedNoEpoch": "Tarehe haipatikani · Epoch haipatikani"
   },
   "proposalDetail": {
+    "upstreamSource": "Pendekezo la Intersect nje ya mnyororo",
+    "upstreamWithdrawn": "Imeondolewa",
+    "upstreamSummary": "Muhtasari",
+    "upstreamRationale": "Sababu",
+    "viewAtIntersect": "Tazama kwenye Intersect",
     "archiveNotice": "Ya kusoma tu. Pendekezo hili na majadiliano yake yanatoka kwenye kumbukumbu ya GovTool ya mtandao mkuu wa Cardano ya 2025, si Preview.",
     "archivePoll": "Matokeo ya mwisho ya kura iliyohifadhiwa",
     "archiveCounts": "Ndiyo: kura {yes, number}. Hapana: kura {no, number}.",

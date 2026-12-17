@@ -3254,6 +3254,11 @@
     "snapshotPending": "Der Snapshot der Stimmkraft wurde noch nicht erfasst. Die endgültigen Anteile stehen noch aus."
   },
   "proposalToolbar": {
+    "upstreamLastRead": "Stündlich von Intersect aktualisiert. Zuletzt gelesen: <date></date>.",
+    "upstreamFinalRead": "Finaler Intersect-Datensatz. Zuletzt gelesen: <date></date>.",
+    "upstreamStale": "Die letzte erfolgreiche Intersect-Synchronisierung liegt mehr als zwei Stunden zurück.",
+    "upstreamNotSynced": "Dieser Zyklus wurde noch nicht erfolgreich mit Intersect synchronisiert.",
+    "offchainOnly": "{count, plural, one {# synchronisierter Vorschlag ohne On-chain-Aktion} other {# synchronisierte Vorschläge ohne On-chain-Aktion}}",
     "search": "Vorschläge durchsuchen",
     "searchPlaceholder": "Nach Namen suchen",
     "onchain": "On-Chain",
@@ -3314,6 +3319,15 @@
     "countsRegion": "Zyklusanzahlen und Download"
   },
   "proposalCards": {
+    "withdrawn": "Zurückgezogen",
+    "ekklesiaSource": "Off-Chain · Ekklesia",
+    "intersectSource": "Off-Chain · Intersect",
+    "upstreamYesShare": "Ja: {share, number, percent} der Ja- und Nein-Stimmkraft",
+    "upstreamResponses": "{count, plural, one {# Antwort} other {# Antworten}}",
+    "upstreamCertified": "Zertifiziert",
+    "upstreamCertifiedOn": "Zertifiziert am <date></date>",
+    "upstreamHistorical": "Historisches Endergebnis",
+    "upstreamProvisional": "Vorläufig",
     "notOnChain": "Nicht On-Chain",
     "actionInternal": "On-Chain · {type} · {status}",
     "actionExternal": "On-Chain · {type} · {destination}",
@@ -3424,6 +3438,11 @@
     "undatedNoEpoch": "Datum nicht verfügbar · Epoche nicht verfügbar"
   },
   "proposalDetail": {
+    "upstreamSource": "Off-chain-Vorschlag von Intersect",
+    "upstreamWithdrawn": "Zurückgezogen",
+    "upstreamSummary": "Zusammenfassung",
+    "upstreamRationale": "Begründung",
+    "viewAtIntersect": "Bei Intersect ansehen",
     "archiveNotice": "Schreibgeschützt. Dieser Vorschlag und seine Diskussion stammen aus dem Cardano-Mainnet-Archiv 2025 von GovTool, nicht aus Preview.",
     "archivePoll": "Endergebnis der archivierten Abstimmung",
     "archiveCounts": "Ja: {yes, number} Stimmen. Nein: {no, number} Stimmen.",

@@ -3716,6 +3716,11 @@
     "snapshotPending": "The voting-power snapshot has not been recorded. Final shares are pending."
   },
   "proposalToolbar": {
+    "upstreamLastRead": "Updated hourly from Intersect. Last read: <date></date>.",
+    "upstreamFinalRead": "Final Intersect record. Last read: <date></date>.",
+    "upstreamStale": "The last successful Intersect sync was more than two hours ago.",
+    "upstreamNotSynced": "This cycle has not synced successfully from Intersect yet.",
+    "offchainOnly": "{count, plural, one {# synced proposal without an on-chain action} other {# synced proposals without an on-chain action}}",
     "search": "Search proposals",
     "searchPlaceholder": "Search by name",
     "onchain": "On chain",
@@ -3776,6 +3781,15 @@
     "countsRegion": "Cycle counts and download"
   },
   "proposalCards": {
+    "withdrawn": "Withdrawn",
+    "ekklesiaSource": "Off-chain · Ekklesia",
+    "intersectSource": "Off-chain · Intersect",
+    "upstreamYesShare": "Yes: {share, number, percent} of Yes and No voting power",
+    "upstreamResponses": "{count, plural, one {# response} other {# responses}}",
+    "upstreamCertified": "Certified",
+    "upstreamCertifiedOn": "Certified <date></date>",
+    "upstreamHistorical": "Historical final result",
+    "upstreamProvisional": "Provisional",
     "notOnChain": "Not on chain",
     "actionInternal": "On chain · {type} · {status}",
     "actionExternal": "On chain · {type} · {destination}",
@@ -3886,6 +3900,11 @@
     "undatedNoEpoch": "Date unavailable · Epoch unavailable"
   },
   "proposalDetail": {
+    "upstreamSource": "Off-chain proposal from Intersect",
+    "upstreamWithdrawn": "Withdrawn",
+    "upstreamSummary": "Summary",
+    "upstreamRationale": "Rationale",
+    "viewAtIntersect": "View at Intersect",
     "archiveNotice": "Read-only. This proposal and its discussion are from GovTool’s 2025 Cardano mainnet archive, not Preview.",
     "archivePoll": "Final archived poll",
     "archiveCounts": "Yes: {yes, number} votes. No: {no, number} votes.",

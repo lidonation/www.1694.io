@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { awardAttributionSchema } from '../funding-groups/directory-identity.contract';
 import { proposalDetailInputSchema } from './proposal-detail.contract';
+import {
+  syncedProposalMetadata,
+  syncedProposalPoll,
+} from './synced-proposal.contract';
 
 const text = z.string().min(1);
 const source = z.object({ name: text, url: z.url(), readAt: z.iso.date() });
@@ -62,6 +66,8 @@ export const proposalListRowSchema = z.object({
       responses: z.int().nonnegative(),
     })
     .nullable(),
+  upstream: syncedProposalMetadata.optional(),
+  upstreamPoll: syncedProposalPoll.nullable().optional(),
   commentsCount: z.int().nonnegative().nullable().optional(),
   updatedAt: z.iso.datetime().nullable(),
 });

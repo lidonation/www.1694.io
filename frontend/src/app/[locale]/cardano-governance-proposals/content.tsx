@@ -156,6 +156,7 @@ function ProposalsPage({
           final: boolean;
           stale: boolean;
           readAt: string | null;
+          basis: string;
         }>('/actions-proposals/freshness', {
           params: { group: scopeGroup, cycle: scopeCycle },
         })
@@ -367,22 +368,39 @@ function ProposalsPage({
           seed={figuresSeed}
         />
       </div>
-      {selectedState === 'closed' && !cycleDetail.data?.cycle && (
-        <p className="type-body-small">{tt('finalRecord')}</p>
+      {selectedState === 'closed' &&
+        !cycleDetail.data?.cycle &&
+        freshness.data?.basis !== 'upstream-sync' && (
+          <p className="type-body-small">{tt('finalRecord')}</p>
+        )}
+      {freshness.data?.basis === 'upstream-sync' && freshness.data.readAt && (
+        <p className="type-body-small text-text-secondary">
+          {tt.rich(
+            freshness.data.final ? 'upstreamFinalRead' : 'upstreamLastRead',
+            {
+              date: () => <DateValue value={freshness.data?.readAt ?? ''} />,
+            },
+          )}
+        </p>
       )}
-      {selectedState === 'open' &&
+      {(selectedState === 'open' ||
+        freshness.data?.basis === 'upstream-sync') &&
         freshness.data?.stale &&
         !freshness.data.final && (
           <Alert kind="warning" title={tt('staleTitle')}>
-            {tt.rich('staleBody', {
-              date: () =>
-                freshness.data.readAt ? (
-                  <DateValue value={freshness.data.readAt} />
-                ) : (
-                  tt('unknownDate')
-                ),
-              source: sourceNames,
-            })}
+            {freshness.data.basis === 'upstream-sync'
+              ? tt(
+                  freshness.data.readAt ? 'upstreamStale' : 'upstreamNotSynced',
+                )
+              : tt.rich('staleBody', {
+                  date: () =>
+                    freshness.data.readAt ? (
+                      <DateValue value={freshness.data.readAt} />
+                    ) : (
+                      tt('unknownDate')
+                    ),
+                  source: sourceNames,
+                })}
           </Alert>
         )}
       {freshness.isError && (
@@ -417,7 +435,10 @@ function ProposalsPage({
                 <>
                   <p>
                     {tt(
-                      countsOnchainRecords(result) ? 'onchainCount' : 'count',
+                      result.cycleTotals.offchainOnly === undefined &&
+                        countsOnchainRecords(result)
+                        ? 'onchainCount'
+                        : 'count',
                       {
                         count: result.total,
                       },
@@ -427,17 +448,25 @@ function ProposalsPage({
                     !noRecords &&
                     result.recordState !== 'no-cycle' &&
                     !programme && <p>{tt('noMatches')}</p>}
-                  {countsOnchainRecords(result) && (
+                  {result.cycleTotals.offchainOnly !== undefined && (
                     <p className="text-text-secondary">
-                      {result.cycleTotals.submittedNotImported.value ===
-                      undefined
-                        ? tt('notImportedUnknown')
-                        : tt('notImported', {
-                            count:
-                              result.cycleTotals.submittedNotImported.value,
-                          })}
+                      {tt('offchainOnly', {
+                        count: result.cycleTotals.offchainOnly,
+                      })}
                     </p>
                   )}
+                  {result.cycleTotals.offchainOnly === undefined &&
+                    countsOnchainRecords(result) && (
+                      <p className="text-text-secondary">
+                        {result.cycleTotals.submittedNotImported.value ===
+                        undefined
+                          ? tt('notImportedUnknown')
+                          : tt('notImported', {
+                              count:
+                                result.cycleTotals.submittedNotImported.value,
+                            })}
+                      </p>
+                    )}
                   {result.current_page > 1 && (
                     <p>{tt('pageLoaded', { page: result.current_page })}</p>
                   )}

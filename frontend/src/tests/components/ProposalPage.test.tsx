@@ -223,3 +223,49 @@ test('the decision slot does not wrap the decision card in a second region', () 
     screen.queryByRole('region', { name: 'Group decision' }),
   ).not.toBeInTheDocument();
 });
+
+test('renders synced Markdown and the Intersect link without rendering raw HTML', () => {
+  const id = '69fdc9b261c4f060e2fef6c9';
+  const viewUrl = `https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/${id}`;
+  const value = detailFromEnvelope({
+    record: {
+      ...envelope.record,
+      id,
+      upstreamText: {
+        summary: '**Verified summary**\n\n<script>unsafe</script>',
+        rationale: '*More useful detail*',
+        viewUrl,
+        withdrawn: true,
+      },
+      upstreamPoll: {
+        yesShare: 59.53,
+        responses: 90,
+        state: 'certified',
+        certifiedAt: '2026-06-19T15:47:55.719Z',
+      },
+    },
+  });
+  expect(value?.record?.upstreamText?.viewUrl).toBe(viewUrl);
+  const { container } = renderUi(
+    <ProposalPage
+      id={id}
+      result={{ status: 'found', value: value! }}
+      onRetry={vi.fn()}
+      pollState="none"
+    />,
+  );
+  const section = within(
+    screen.getByRole('region', { name: 'Off-chain proposal from Intersect' }),
+  );
+  expect(section.getByText('Verified summary').tagName).toBe('STRONG');
+  expect(section.getByText('More useful detail').tagName).toBe('EM');
+  expect(section.getByText('Withdrawn')).toBeInTheDocument();
+  expect(section.getByText('90 responses')).toBeInTheDocument();
+  expect(section.getByText('90 responses').parentElement?.textContent).toMatch(
+    /Certified .*2026/,
+  );
+  expect(
+    section.getByRole('link', { name: /View at Intersect/ }),
+  ).toHaveAttribute('href', viewUrl);
+  expect(container.querySelector('script')).toBeNull();
+});
