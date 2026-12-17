@@ -290,6 +290,12 @@
       "keyholder": "Người giữ khóa"
     },
     "yourRole": "Vai trò của bạn: {role}",
+    "access": "Quyền của bạn",
+    "canAnswer": "Có thể trả lời",
+    "viewOnly": "Chỉ xem",
+    "signInToRespond": "Đăng nhập để trả lời",
+    "more": "Đọc thêm",
+    "onChain": "Chi tiết trên chuỗi và liên kết",
     "closes": "Thời điểm đóng",
     "endEpoch": "Cuối epoch {epoch}",
     "answers": "Câu trả lời",

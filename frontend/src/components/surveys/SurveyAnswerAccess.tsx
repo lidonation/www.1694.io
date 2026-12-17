@@ -124,7 +124,9 @@ export function SurveyAnswerAccess({
           </Button>
         </>
       ) : (
-        <p>{t(session ? 'notEligible' : 'signIn')}</p>
+        <p className={session ? 'sr-only' : undefined}>
+          {t(session ? 'notEligible' : 'signIn')}
+        </p>
       )}
       {!active &&
         verifiedRoles.map((role) => (
