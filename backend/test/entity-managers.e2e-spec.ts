@@ -1,3 +1,4 @@
+import { RuntimeConfigService } from '../src/runtime-config/runtime-config.service';
 import { EntityActionTies1796424700000 } from '../src/migrations/1796424700000-EntityActionTies';
 import 'reflect-metadata';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -332,7 +333,11 @@ describe.skipIf(!databaseUrl)(
           }),
         )
         .useMocker((token) =>
-          token === getDataSourceToken() ? source : undefined,
+          token === getDataSourceToken()
+            ? source
+            : token === RuntimeConfigService
+              ? { isEnabled: () => true }
+              : undefined,
         )
         .compile();
       app = module.createNestApplication({ logger: false });

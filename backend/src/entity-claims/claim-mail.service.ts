@@ -1,4 +1,9 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
+import {
+  Inject,
+  Injectable,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   sendEntityMail,
@@ -12,7 +17,11 @@ import {
 
 @Injectable()
 export class ClaimMailService {
-  constructor(private readonly config: ConfigService) {}
+  constructor(
+    private readonly config: ConfigService,
+    @Inject(RuntimeConfigService)
+    private readonly runtimeConfig: Pick<RuntimeConfigService, 'isEnabled'>,
+  ) {}
 
   async send(
     to: string,
@@ -28,7 +37,7 @@ export class ClaimMailService {
         .map((entry) => entry.trim()),
     );
     if (
-      get('CLAIM_MAIL_ENABLED') !== 'true' ||
+      !this.runtimeConfig.isEnabled('claim-mail') ||
       !approvals.has(claimConfirmationCopy.en.version)
     )
       throw new ServiceUnavailableException(

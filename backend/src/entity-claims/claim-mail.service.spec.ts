@@ -18,10 +18,19 @@ const settings = {
   CLAIM_MAIL_CONFIRM_URL: 'https://preview.1694.io/entities/claim/confirm',
   CLAIM_MAIL_FROM_ADDRESS: '1694@postmaster.2lovelaces.io',
 };
-const mail = (patch = {}) =>
-  new ClaimMailService(new ConfigService({ ...settings, ...patch }));
-const send = (patch = {}) =>
-  mail(patch).send('person@example.org', 'Example', 'claim-id', 'a'.repeat(64));
+const mail = (patch = {}, paused = false) => {
+  const config = new ConfigService({ ...settings, ...patch });
+  return new ClaimMailService(config, {
+    isEnabled: () => !paused && config.get('CLAIM_MAIL_ENABLED') === 'true',
+  });
+};
+const send = (patch = {}, paused = false) =>
+  mail(patch, paused).send(
+    'person@example.org',
+    'Example',
+    'claim-id',
+    'a'.repeat(64),
+  );
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(createTransport).mockReturnValue({ sendMail, close } as never);
@@ -129,4 +138,9 @@ it('uses only approved copy, falling back to English until the requested locale 
       subject: 'Confirm your email for an entity claim on 1694.io',
     }),
   );
+});
+
+it('does not reach SMTP while runtime has paused claim mail', async () => {
+  await expect(send({}, true)).rejects.toThrow('not enabled');
+  expect(createTransport).not.toHaveBeenCalled();
 });

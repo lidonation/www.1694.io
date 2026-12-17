@@ -1,3 +1,4 @@
+import { RuntimeConfigService } from '../src/runtime-config/runtime-config.service';
 import { EntityActionTies1796424700000 } from '../src/migrations/1796424700000-EntityActionTies';
 import { EntityClaimEnded1796424600000 } from '../src/migrations/1796424600000-EntityClaimEnded';
 import 'reflect-metadata';
@@ -161,7 +162,11 @@ describe.skipIf(!databaseUrl)('the review queues’ counts', () => {
         }),
       )
       .useMocker((token) =>
-        token === getDataSourceToken() ? source : undefined,
+        token === getDataSourceToken()
+          ? source
+          : token === RuntimeConfigService
+            ? { isEnabled: () => true }
+            : undefined,
       )
       .compile();
     app = module.createNestApplication({ logger: false });

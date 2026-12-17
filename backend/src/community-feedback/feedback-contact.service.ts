@@ -1,4 +1,6 @@
+import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import {
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -44,7 +46,16 @@ export class FeedbackContactService {
   constructor(
     @InjectDataSource() private readonly db: DataSource,
     private readonly config: ConfigService,
+    @Inject(RuntimeConfigService)
+    private readonly runtimeConfig: Pick<RuntimeConfigService, 'isEnabled'>,
   ) {}
+
+  private mailActive() {
+    return (
+      this.runtimeConfig.isEnabled('feedback-intake') &&
+      this.runtimeConfig.isEnabled('feedback-mail')
+    );
+  }
 
   private settings() {
     const get = (key: string) => this.config.get<string>(key);
@@ -52,8 +63,7 @@ export class FeedbackContactService {
     const webhook = get('COMMUNITY_FEEDBACK_MAIL_WEBHOOK_SECRET');
     const project = get('COMMUNITY_FEEDBACK_GITLAB_PROJECT');
     if (
-      get('COMMUNITY_FEEDBACK_ENABLED') !== 'true' ||
-      get('COMMUNITY_FEEDBACK_MAIL_ENABLED') !== 'true' ||
+      !this.mailActive() ||
       get('COMMUNITY_FEEDBACK_MAIL_TEXT_APPROVED') !== feedbackMailVersion ||
       !secret ||
       secret.length < 32 ||
@@ -155,6 +165,7 @@ export class FeedbackContactService {
       const settings = this.settings();
       if (!settings) return;
       await this.sendStatusUpdates(settings);
+      if (!this.mailActive()) return;
       const candidates: Contact[] = await this.db.query(
         `SELECT c.project, c.id, c.email FROM community_feedback_contact c
         JOIN community_feedback_receipt r USING (project, id)
@@ -166,6 +177,7 @@ export class FeedbackContactService {
         candidates.map(async ({ project, id, email }) => {
           const token = randomBytes(32).toString('hex');
           const claimed = await this.db.transaction(async (m) => {
+            if (!this.mailActive()) return false;
             const rows: unknown[] = await m.query(
               `WITH claimed AS (UPDATE community_feedback_contact
             SET queued = false, attempts = attempts + 1, sent_at = statement_timestamp()
@@ -212,16 +224,23 @@ export class FeedbackContactService {
   }
 
   async event(secret: string | undefined, payload: unknown) {
-    const settings = this.settings();
+    const webhook = this.config.get<string>(
+      'COMMUNITY_FEEDBACK_MAIL_WEBHOOK_SECRET',
+    );
     if (
-      !settings ||
+      !webhook ||
+      webhook.length < 32 ||
       !secret ||
       !timingSafeEqual(
         Buffer.from(digest(secret)),
-        Buffer.from(digest(settings.webhook)),
+        Buffer.from(digest(webhook)),
       )
     )
       throw new NotFoundException();
+    // Paused or a CMS outage: acknowledge without recording, so GitLab does
+    // not mark the hook as failing and auto-disable it.
+    const settings = this.settings();
+    if (!settings) return;
     const event = feedbackIssueEvent.safeParse(payload);
     if (
       !event.success ||
@@ -253,6 +272,7 @@ export class FeedbackContactService {
   private async sendStatusUpdates(
     settings: NonNullable<ReturnType<FeedbackContactService['settings']>>,
   ) {
+    if (!this.mailActive()) return;
     // Commit the claim before SMTP: an ambiguous delivery is not safe to retry.
     const claimed: { id: string; action: 'close' | 'reopen' }[] =
       await this.db.query(
@@ -300,6 +320,7 @@ export class FeedbackContactService {
     to: string,
     copy: { subject: string; text: string },
   ) {
+    if (!this.mailActive()) return;
     try {
       await sendEntityMail(smtp, { to, ...copy });
     } catch {

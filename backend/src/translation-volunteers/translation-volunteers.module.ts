@@ -1,4 +1,6 @@
+import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import {
+  Inject,
   Body,
   Controller,
   Get,
@@ -32,6 +34,8 @@ export class TranslationVolunteersController {
     @InjectDataSource() private readonly db: DataSource,
     private readonly config: ConfigService,
     private readonly metrics: WeblateReviewerMetrics,
+    @Inject(RuntimeConfigService)
+    private readonly runtimeConfig: Pick<RuntimeConfigService, 'isEnabled'>,
   ) {}
 
   @Get('metrics')
@@ -50,7 +54,7 @@ export class TranslationVolunteersController {
     const unavailable = () =>
       new ServiceUnavailableException('Signup is temporarily unavailable');
     const secret = this.config.get<string>('JWT_SECRET');
-    if (!secret || this.config.get('TRANSLATION_VOLUNTEERS_ENABLED') !== 'true')
+    if (!secret || !this.runtimeConfig.isEnabled('translation-intake'))
       throw unavailable();
     let bucket: string;
     try {
@@ -80,6 +84,8 @@ export class TranslationVolunteersController {
           RETURNING 1`,
           [bucket],
         );
+        if (!this.runtimeConfig.isEnabled('translation-intake'))
+          throw unavailable();
         if (!rate.length) return false;
         await m.query(
           `INSERT INTO translation_volunteer_requests (username, locale)

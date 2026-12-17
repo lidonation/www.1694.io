@@ -74,14 +74,14 @@
     "owner": "Community",
     "scope": "Preview and Mainnet",
     "status": "live",
-    "reason": "Pause only after credential parity; keep protected deploy eligibility independent."
+    "reason": "Runtime pause at submission and GitLab issue creation; protected deployment still controls credential eligibility."
   },
   {
     "id": "feedback-mail",
     "owner": "Community",
     "scope": "Preview and Mainnet",
     "status": "live",
-    "reason": "Candidate for a separate pause-only override; never bypass deployment eligibility."
+    "reason": "Runtime pause before enqueue and SMTP; intake must also be on. Approved copy, webhook and transport remain deploy-managed."
   },
   {
     "id": "feedback-mail-prerequisites",
@@ -95,21 +95,21 @@
     "owner": "Community",
     "scope": "Preview and Mainnet",
     "status": "live",
-    "reason": "Pause-only candidate; never move credentials."
+    "reason": "Runtime pause at volunteer submission; deployment still controls eligibility and credentials."
   },
   {
     "id": "adder-notifications",
     "owner": "Notifications",
     "scope": "Preview and Mainnet",
     "status": "live",
-    "reason": "Pause-only candidate; leave stream and credentials deployment-owned."
+    "reason": "Runtime pause at webhook ingress and Telegram delivery; leave producer, stream and credentials deployment-owned."
   },
   {
     "id": "entity-mail",
     "owner": "Entity registry",
     "scope": "Preview and Mainnet",
     "status": "live",
-    "reason": "Candidate for a separate pause-only override; never bypass deployment eligibility."
+    "reason": "Runtime pause at SMTP; authorized decisions still record their messages. Approval and transport remain deploy-managed."
   },
   {
     "id": "entity-mail-prerequisites",
@@ -123,7 +123,7 @@
     "owner": "Entity registry",
     "scope": "Preview and Mainnet",
     "status": "live",
-    "reason": "Candidate for a separate pause-only override; never bypass deployment eligibility."
+    "reason": "Runtime pause at direct confirmation send; approval, mode, confirmation URL and SMTP remain deploy-managed."
   },
   {
     "id": "claim-mail-prerequisites",
@@ -137,14 +137,14 @@
     "owner": "Voting Center",
     "scope": "Preview and Mainnet",
     "status": "deploy-managed",
-    "reason": "Keep deployment-managed pending a separately approved pause-only design."
+    "reason": "Deploy-managed: platform-funded on-chain publish needs a separately approved pause, signing and submission design."
   },
   {
     "id": "note-key-publication",
     "owner": "Voting Center",
     "scope": "Preview and Mainnet",
     "status": "deploy-managed",
-    "reason": "Keep deployment-managed pending approved pause-only design."
+    "reason": "Deploy-managed: changing a public encryption-key registry needs a separately approved pause that accounts for wallet-built transactions."
   },
   {
     "id": "adder-stream",

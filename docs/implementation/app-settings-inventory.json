@@ -250,12 +250,12 @@
       "scope": "Preview and Mainnet",
       "default": "CI defaults false.",
       "unset": "CI treats unset/empty as false; runtime requires exact true.",
-      "timing": "Deploy preparation and backend request",
+      "timing": "Backend submission and GitLab write",
       "coupling": "Protected pipeline provisions bot identity; also gates feedback contact mail.",
       "risk": "Writes to GitLab; stale enable could reopen intake.",
       "owner": "Community",
       "disposition": "live",
-      "decision": "Pause only after credential parity; keep protected deploy eligibility independent.",
+      "decision": "Runtime pause at submission and GitLab issue creation; protected deployment still controls credential eligibility.",
       "migration": {
         "issue": 730,
         "acceptance": "Test runtime pause before GitLab write, authorization, outage and resume without duplicates."
@@ -273,12 +273,12 @@
       "scope": "Preview and Mainnet",
       "default": "Off without explicit enable and approved version.",
       "unset": "Missing/empty fails the opt-in or version check.",
-      "timing": "Backend request; env fixed for process lifetime",
+      "timing": "Backend enqueue and delivery",
       "coupling": "Intake switch, approval version, mail destination and transport.",
       "risk": "Unapproved or duplicate outbound mail.",
       "owner": "Community",
       "disposition": "live",
-      "decision": "Candidate for a separate pause-only override; never bypass deployment eligibility.",
+      "decision": "Runtime pause before enqueue and SMTP; intake must also be on. Approved copy, webhook and transport remain deploy-managed.",
       "migration": {
         "issue": 730,
         "acceptance": "Test pause before enqueue and delivery, approval remains required, and outages do not resume mail."
@@ -314,12 +314,12 @@
       "scope": "Preview and Mainnet",
       "default": "Off in source.",
       "unset": "Off unless exactly true (empty is off at the consumer).",
-      "timing": "Backend request; env fixed for process lifetime",
+      "timing": "Backend volunteer submission",
       "coupling": "Requires the independently provisioned transport secret and existing validation.",
       "risk": "Unauthorized volunteer intake or mail.",
       "owner": "Community",
       "disposition": "live",
-      "decision": "Pause-only candidate; never move credentials.",
+      "decision": "Runtime pause at volunteer submission; deployment still controls eligibility and credentials.",
       "migration": {
         "issue": 730,
         "acceptance": "Verify boundary blocks side effects while paused, with direct API and outage cases."
@@ -340,12 +340,12 @@
       "scope": "Preview and Mainnet",
       "default": "Both CI inputs default false.",
       "unset": "Off unless exactly true (empty is off at the consumer).",
-      "timing": "Backend request; env fixed for process lifetime",
+      "timing": "Backend ingress and delivery",
       "coupling": "Network-scoped CI inputs map to one backend gate; separate stream and webhook/Telegram credentials.",
       "risk": "Duplicate or unwanted external notifications.",
       "owner": "Notifications",
       "disposition": "live",
-      "decision": "Pause-only candidate; leave stream and credentials deployment-owned.",
+      "decision": "Runtime pause at webhook ingress and Telegram delivery; leave producer, stream and credentials deployment-owned.",
       "migration": {
         "issue": 730,
         "acceptance": "Verify API and delivery pause, no duplicate replay, and outage cannot restore enabled."
@@ -363,12 +363,12 @@
       "scope": "Preview and Mainnet",
       "default": "Off unless enable and layout approval are present.",
       "unset": "Unset/empty enable or layout disables; unapproved text is not used.",
-      "timing": "Backend request; env fixed for process lifetime",
+      "timing": "Backend outbox delivery",
       "coupling": "Approval versions and claim mail transport are separate prerequisites.",
       "risk": "Outbound delivery and approved-copy integrity.",
       "owner": "Entity registry",
       "disposition": "live",
-      "decision": "Candidate for a separate pause-only override; never bypass deployment eligibility.",
+      "decision": "Runtime pause at SMTP; authorized decisions still record their messages. Approval and transport remain deploy-managed.",
       "migration": {
         "issue": 730,
         "acceptance": "Test pause at send boundary, approvals, and no duplicates on resume."
@@ -405,12 +405,12 @@
       "scope": "Preview and Mainnet",
       "default": "Deployment enables mail only in a provisioned mode; otherwise off.",
       "unset": "Runtime requires exact true, approved text and valid transport/URL.",
-      "timing": "Backend request; env fixed for process lifetime",
+      "timing": "Backend confirmation send",
       "coupling": "SMTP provisioning, confirmation URL and approved template.",
       "risk": "Redirect or unintended mail delivery.",
       "owner": "Entity registry",
       "disposition": "live",
-      "decision": "Candidate for a separate pause-only override; never bypass deployment eligibility.",
+      "decision": "Runtime pause at direct confirmation send; approval, mode, confirmation URL and SMTP remain deploy-managed.",
       "migration": {
         "issue": 730,
         "acceptance": "Verify sandbox/live isolation and direct send boundary; no CMS edit of mode, template approval or SMTP."
@@ -451,7 +451,7 @@
       "risk": "On-chain write; fail closed.",
       "owner": "Voting Center",
       "disposition": "deploy-managed",
-      "decision": "Keep deployment-managed pending a separately approved pause-only design."
+      "decision": "Deploy-managed: platform-funded on-chain publish needs a separately approved pause, signing and submission design."
     },
     {
       "id": "note-key-publication",
@@ -469,7 +469,7 @@
       "risk": "Changes public key registry; fail closed.",
       "owner": "Voting Center",
       "disposition": "deploy-managed",
-      "decision": "Keep deployment-managed pending approved pause-only design."
+      "decision": "Deploy-managed: changing a public encryption-key registry needs a separately approved pause that accounts for wallet-built transactions."
     },
     {
       "id": "adder-stream",

@@ -1,3 +1,4 @@
+import { RuntimeConfigService } from '../src/runtime-config/runtime-config.service';
 import 'reflect-metadata';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Test } from '@nestjs/testing';
@@ -367,7 +368,11 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
         }),
       )
       .useMocker((token) =>
-        token === getDataSourceToken() ? source : undefined,
+        token === getDataSourceToken()
+          ? source
+          : token === RuntimeConfigService
+            ? { isEnabled: () => true }
+            : undefined,
       )
       .compile();
     app = module.createNestApplication({ logger: false });

@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Request } from 'express';
-import { ConfigService } from '@nestjs/config';
 import type { GovernanceSessionService } from '../auth/governance-session.service';
 import type { NotificationSubscriptions } from './notification-subscriptions';
 import { NotificationSubscriptionsController } from './notification-subscriptions.controller';
@@ -18,7 +17,7 @@ describe('subscription controller', () => {
     const controller = new NotificationSubscriptionsController(
       sessions as unknown as GovernanceSessionService,
       subscriptions as unknown as NotificationSubscriptions,
-      new ConfigService(),
+      { isEnabled: () => false },
     );
     expect(await controller.list(request)).toEqual({
       role: owner.role,
@@ -39,7 +38,7 @@ describe('subscription controller', () => {
     const controller = new NotificationSubscriptionsController(
       sessions as unknown as GovernanceSessionService,
       subscriptions as unknown as NotificationSubscriptions,
-      new ConfigService(),
+      { isEnabled: () => false },
     );
     await expect(controller.list(request)).rejects.toThrow('unauthorized');
     expect(subscriptions.list).not.toHaveBeenCalled();

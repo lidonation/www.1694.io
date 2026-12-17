@@ -1,3 +1,4 @@
+import { RuntimeConfigService } from '../src/runtime-config/runtime-config.service';
 import 'reflect-metadata';
 import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -22,6 +23,7 @@ describe.skipIf(!url)(
   () => {
     const schema = `volunteers_${randomUUID().replaceAll('-', '')}`;
     let admin: DataSource, db: DataSource, app: INestApplication;
+    let paused = false;
     const metrics = {
       read: vi.fn().mockResolvedValue({ state: 'unavailable' }),
     };
@@ -43,6 +45,8 @@ describe.skipIf(!url)(
       })
         .useMocker((token) => {
           if (token === getDataSourceToken()) return db;
+          if (token === RuntimeConfigService)
+            return { isEnabled: () => !paused };
           if (token === ConfigService)
             return new ConfigService({
               JWT_SECRET: 'test-secret',
@@ -117,6 +121,34 @@ describe.skipIf(!url)(
       await http().get(path).expect(404);
       await http().get(`${path}/metrics`).expect(200, { state: 'unavailable' });
       expect(metrics.read).toHaveBeenCalledOnce();
+    });
+
+    it('rejects direct intake while paused without writing a request or quota', async () => {
+      const applicant = { username: 'PauseTest', locale: 'ja' };
+      await db.query('TRUNCATE translation_volunteer_quota');
+      paused = true;
+      try {
+        await http().post(path).send(applicant).expect(503);
+        expect(
+          await db.query(
+            'SELECT username FROM translation_volunteer_requests WHERE username = $1',
+            [applicant.username],
+          ),
+        ).toEqual([]);
+        expect(
+          await db.query('SELECT bucket FROM translation_volunteer_quota'),
+        ).toEqual([]);
+      } finally {
+        paused = false;
+      }
+      await http().post(path).send(applicant).expect(202);
+      await http().post(path).send(applicant).expect(202);
+      expect(
+        await db.query(
+          'SELECT username FROM translation_volunteer_requests WHERE username = $1',
+          [applicant.username],
+        ),
+      ).toEqual([{ username: applicant.username }]);
     });
 
     it('rolls back a storage failure, hides driver details, and accepts a retry', async () => {
