@@ -464,6 +464,27 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     );
   });
 
+  it('a service cache answers a repeated read without the gateway', async () => {
+    await entity('ent_cached');
+    await tieAction('ent_cached', enacted);
+    const cache = new Map();
+    const cached = () =>
+      readEntityFunds(
+        db,
+        gateway as never,
+        ['ent_cached'],
+        'mainnet',
+        600,
+        cache,
+      );
+    const first = await cached();
+    gateway.byIds.mockClear();
+    gateway.withdrawals.mockClear();
+    expect(await cached()).toEqual(first);
+    expect(gateway.byIds).not.toHaveBeenCalled();
+    expect(gateway.withdrawals).not.toHaveBeenCalled();
+  });
+
   it('a proposal carried by a tied non-treasury action keeps its own figures', async () => {
     await entity('ent_voted');
     await tieAction('ent_voted', info);
