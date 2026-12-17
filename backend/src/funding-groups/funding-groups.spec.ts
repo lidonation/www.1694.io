@@ -6,6 +6,32 @@ import deferred from './data/deferred-cycles.json';
 import { FundingGroupsService } from './funding-groups.service';
 import { validateCatalogue } from './funding-groups.seed';
 
+describe('catalogue upstream links', () => {
+  const cycle = catalogue.cycles[0];
+  it.each([{ moduleVoteSlug: 'budget-2026' }, { ballotId: 'legacy-id' }])(
+    'retains a valid source declaration %o',
+    (upstream) => {
+      expect(
+        validateCatalogue({ ...catalogue, cycles: [{ ...cycle, upstream }] })
+          .cycles[0],
+      ).toMatchObject({ upstream });
+    },
+  );
+  it('rejects an empty source or a source on a non-DRep-poll group', () => {
+    expect(() =>
+      validateCatalogue({ ...catalogue, cycles: [{ ...cycle, upstream: {} }] }),
+    ).toThrow(/at least one/i);
+    expect(() =>
+      validateCatalogue({
+        ...catalogue,
+        cycles: [
+          { ...cycle, groupSlug: 'amaru', upstream: { ballotId: 'ballot' } },
+        ],
+      }),
+    ).toThrow(/drep-poll/);
+  });
+});
+
 describe('reviewed funding catalogue', () => {
   it('validates five agreed identities and keeps the previous research names out', () => {
     const parsed = catalogueSchema.parse(catalogue);

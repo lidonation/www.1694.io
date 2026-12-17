@@ -15,6 +15,7 @@ import { Test } from '@nestjs/testing';
 import { Logger, type INestApplication } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import request from 'supertest';
+import { BudgetUpstreamStorage1797001009000 } from '../migrations/1797001009000-BudgetUpstreamStorage';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
 import { FundingDirectoryIdentity1796389800000 } from '../migrations/1796389800000-FundingDirectoryIdentity';
 import { FundingDirectoryController } from './funding-directory.controller';
@@ -55,6 +56,7 @@ describe.skipIf(!process.env.FUNDING_TEST_DATABASE_URL)(
       try {
         await new FundingGroups1796175000000().up(runner);
         await new FundingDirectoryIdentity1796389800000().up(runner);
+        await new BudgetUpstreamStorage1797001009000().up(runner);
       } finally {
         await runner.release();
       }
