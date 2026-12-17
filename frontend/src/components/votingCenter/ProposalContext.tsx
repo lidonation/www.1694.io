@@ -6,6 +6,7 @@ import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { governanceActionPath } from '@/lib/governanceActionRoute';
 import { entityPath } from '@/lib/entityRoutes';
 import { CatalystProposalsPanel } from '@/components/catalyst/CatalystProposalsPanel';
+import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { CastIcon } from './CastIcon';
 import { lovelaceAsAda } from '@/lib/votingCenter';
 import { getGovernanceActionDetail } from '@/services/requests/governanceActions';
@@ -130,12 +131,13 @@ export function ProposalContext({
       ? related.reduce((sum, r) => sum + (r.amount ?? BigInt(0)), amount)
       : null;
   const anchor = record?.anchor;
-  const verifiedText =
+  const verifiedSections =
     anchor?.state === 'match'
-      ? [anchor.abstract, anchor.motivation, anchor.rationale]
-          .filter(Boolean)
-          .join('\n\n')
-      : '';
+      ? (['abstract', 'motivation', 'rationale'] as const).flatMap((field) => {
+          const source = anchor[field];
+          return source?.trim() ? [{ field, source }] : [];
+        })
+      : [];
   return (
     <>
       {entity && (
@@ -191,9 +193,12 @@ export function ProposalContext({
                 <div key={r.record.id} className="cast-pair">
                   <details>
                     <summary>{r.record.title ?? t('review.untitled')}</summary>
-                    {r.record.anchor.state === 'match' && (
-                      <p>{r.record.anchor.abstract}</p>
-                    )}
+                    {r.record.anchor.state === 'match' &&
+                      r.record.anchor.abstract && (
+                        <div lang="und" translate="no">
+                          <UserMarkdown source={r.record.anchor.abstract} />
+                        </div>
+                      )}
                     <Link
                       target="_blank"
                       rel="noopener noreferrer"
@@ -229,10 +234,21 @@ export function ProposalContext({
           {t('asks')}
         </Button>
         {expanded && (
-          <div className="flex flex-col gap-3 p-2 wrap-anywhere whitespace-pre-wrap">
+          <div className="flex min-w-0 flex-col gap-3 p-2 wrap-anywhere">
             {query.isPending
               ? t('loading')
-              : verifiedText || t('unverifiedAsk')}
+              : verifiedSections.length
+                ? verifiedSections.map(({ field, source }) => (
+                    <div
+                      key={field}
+                      className="min-w-0"
+                      lang="und"
+                      translate="no"
+                    >
+                      <UserMarkdown source={source} />
+                    </div>
+                  ))
+                : t('unverifiedAsk')}
           </div>
         )}
       </div>
