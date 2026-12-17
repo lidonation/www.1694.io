@@ -2,13 +2,22 @@ import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig } from 'payload';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { editorialDrafts, operationsSettings, publications, runtimeConfigRevisions, staff } from './collections';
+import { appSettingsEndpoints } from './app-settings';
+import { editorialDrafts, operationsSettings, publications, runtimeConfigProposals, runtimeConfigRevisions, staff } from './collections';
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
 
 export default buildConfig({
-  admin: { user: staff.slug, importMap: { baseDir: directory, importMapFile: path.join(directory, 'app/(payload)/admin/importMap.ts') } },
-  collections: [staff, editorialDrafts, publications, operationsSettings, runtimeConfigRevisions],
+  admin: {
+    user: staff.slug,
+    importMap: { baseDir: directory, importMapFile: path.join(directory, 'app/(payload)/admin/importMap.ts') },
+    components: {
+      afterNavLinks: ['/admin-settings/AppSettingsNav#AppSettingsNav'],
+      views: { appSettings: { path: '/app-settings', Component: '/admin-settings/AppSettingsView#AppSettingsView' } },
+    },
+  },
+  collections: [staff, editorialDrafts, publications, operationsSettings, runtimeConfigRevisions, runtimeConfigProposals],
+  endpoints: appSettingsEndpoints,
   cookiePrefix: `1694-cms-${process.env.CMS_ENVIRONMENT ?? 'local'}`,
   db: postgresAdapter({
     pool: { connectionString: process.env.CMS_DATABASE_URL, connectionTimeoutMillis: 3000, statement_timeout: 5000 },

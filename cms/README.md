@@ -32,6 +32,14 @@ kubectl -n voltaire-cms-preview exec deploy/cms-payload -c payload -- \
   npm run account -- revoke <staff-email>
 ```
 
+## App settings
+
+Sign in as an operator and open **App settings** from the admin navigation. Review the current scope and published overrides, choose only registered controls, write a reason (never include credentials), and confirm the deployment. Saving creates an immutable proposal, not a live change. Review its before/after diff, confirm the scope again, and publish. A different operator must approve any proposal affecting a pause-only workflow or claim entry, and every production promotion. An intervening publish makes old proposals stale. To restore, enter an earlier revision number and review and publish the resulting proposal; rollback never rewrites history.
+
+To observe propagation, set `runtimeConfig.observerService` to the backend Service name in `runtimeConfig.allowFrom.namespace`. The CMS samples one backend replica using the existing read token, with a two-second timeout. The page labels unobserved, stale, and pending state explicitly. The sample reports runtime resolver values, **not** behavior of consumers still on env, frontend-only settings, browser caches, or all replicas. Check those as part of the rollout. This observation path is optional and does not gate publishing.
+
+To enable explicit promotion, generate an Ed25519 key pair through approved secret management. Set `runtimeConfig.promotionKeySecret` to a Preview Secret with `RUNTIME_CONFIG_PROMOTION_PRIVATE_KEY` and, separately, a production Secret containing **only** `RUNTIME_CONFIG_PROMOTION_PUBLIC_KEY`. Use PEM values. Do not copy the Preview signing key or its read token into production. Export the current published Preview change and import the signed text in production within 24 hours. Export refuses a change that touches any setting not available in production. Import applies only the keys that change touched onto the current production base; review the production diff before a different operator approves it. A Preview revision can only be promoted once. There is no cross-environment database or automatic inheritance.
+
 ## Backup and recovery
 
 - CNPG and Barman archive WAL and run a daily base backup to the CMS-only object-store path. Verify that the first scheduled backup succeeds and that WAL is archiving before allowing meaningful writes. Record the backup ID and recovery timestamp before migration or disaster recovery. A code rollback is safe only when the old image supports the current schema; never run destructive down migrations in place as a shortcut.

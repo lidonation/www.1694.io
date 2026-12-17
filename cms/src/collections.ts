@@ -1,7 +1,30 @@
-import { APIError, Forbidden, type CollectionConfig, type Field } from 'payload';
+import { APIError, Forbidden, type CollectionConfig, type Field, type PayloadRequest } from 'payload';
 import { accountProvisioning, allow, deny, roles, staffRole } from './policy';
 import { runtimeNetwork } from './runtime-config';
 import { validateRuntimeValues } from './runtime-settings.contract';
+
+// The Local API context is process-local; HTTP clients cannot supply this symbol.
+export const settingsWrite = Symbol('trusted settings workflow');
+function requireSettingsWrite(req: PayloadRequest) {
+  if ((req.context as Record<symbol, unknown>)[settingsWrite] !== true || staffRole(req.user) !== 'operator') throw new Forbidden(req.t);
+}
+
+export const runtimeConfigProposals: CollectionConfig = {
+  slug: 'runtime-config-proposals',
+  lockDocuments: false,
+  admin: { hidden: true },
+  access: { read: deny, create: deny, update: deny, delete: deny },
+  fields: [
+    { name: 'basedOn', type: 'number', required: true, min: 0, index: true },
+    { name: 'environment', type: 'text', required: true },
+    { name: 'proposal', type: 'json', required: true },
+  ],
+  hooks: { beforeChange: [({ data, operation, req }) => {
+    if (operation !== 'create') throw new Forbidden(req.t);
+    requireSettingsWrite(req);
+    return data;
+  }] },
+};
 
 const closedAuthPaths = ['/register-first-user', '/forgot-password', '/reset-password'] as const;
 
@@ -75,8 +98,8 @@ export const operationsSettings: CollectionConfig = {
 export const runtimeConfigRevisions: CollectionConfig = {
   slug: 'runtime-config-revisions',
   lockDocuments: false,
-  admin: { useAsTitle: 'reason', defaultColumns: ['revision', 'reason', 'publishedBy', 'createdAt'] },
-  access: { read: allow('operator'), create: allow('operator'), update: deny, delete: deny },
+  admin: { hidden: true },
+  access: { read: allow('operator'), create: deny, update: deny, delete: deny },
   fields: [
     { name: 'revision', type: 'number', unique: true, index: true, admin: { readOnly: true } },
     { name: 'basedOn', type: 'number', required: true, min: 0,
@@ -86,10 +109,13 @@ export const runtimeConfigRevisions: CollectionConfig = {
     { name: 'values', type: 'json', required: true,
       admin: { description: 'Overrides keyed by allowlisted setting id. Omit a setting to inherit its deployment value.' } },
     { name: 'publishedBy', type: 'text', admin: { readOnly: true } },
+    { name: 'audit', type: 'json' },
+    { name: 'promotedPreviewRevision', type: 'number', unique: true },
   ],
   hooks: {
     beforeChange: [async ({ data, operation, req }) => {
       if (operation !== 'create') throw new Forbidden(req.t);
+      requireSettingsWrite(req);
       const network = runtimeNetwork();
       if (!network) throw new APIError('Runtime settings are not enabled in this environment.', 400, undefined, true);
       if (typeof data.reason !== 'string' || data.reason.trim() === '')
