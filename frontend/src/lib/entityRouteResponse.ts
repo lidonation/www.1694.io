@@ -16,7 +16,7 @@ export const entityStatusPath = '/entity-route-status';
 
 // The profile is answered from its lookup: found renders, a retired alias
 // moves, unknown is a real 404 and a failed read a 503. The claim form stays a
-// 404 until the build enables it (NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED).
+// 404 while public claim entry is disabled.
 // Like proposalDetailRoute, this keeps the status outside streaming layouts.
 export async function entityRouteResponse(
   url: URL,
@@ -48,7 +48,7 @@ export async function entityRouteResponse(
   const tab =
     child !== 'profile' &&
     (child === 'dispute' ||
-      (child === 'claim' && entityClaimsEnabled) ||
+      (child === 'claim' && (await entityClaimsEnabled())) ||
       isEntityProfileTab(child))
       ? child
       : 'profile';

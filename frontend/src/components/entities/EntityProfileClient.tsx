@@ -18,9 +18,11 @@ export function EntityProfileClient({
   slug,
   seed,
   tab = 'profile',
+  claimsEnabled = false,
 }: {
   slug: string;
   tab?: EntityProfileTab;
+  claimsEnabled?: boolean;
   seed: Exclude<EntityProfileResult, { status: 'moved' }>;
 }) {
   const client = useQueryClient();
@@ -74,6 +76,7 @@ export function EntityProfileClient({
     <EntityOwnershipProvider
       key={result.value.slug}
       slug={result.value.slug}
+      claimsEnabled={claimsEnabled}
       claimed={entityStatus(result.value) !== 'unclaimed'}
     >
       {content}

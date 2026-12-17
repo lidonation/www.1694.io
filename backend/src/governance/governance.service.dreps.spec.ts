@@ -1,3 +1,4 @@
+import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import {
   BadRequestException,
   ServiceUnavailableException,
@@ -124,6 +125,7 @@ describe('GovernanceService DRep list', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         GovernanceService,
+        { provide: RuntimeConfigService, useValue: { isEnabled: () => false } },
         {
           provide: getDataSourceToken('default'),
           useValue: {

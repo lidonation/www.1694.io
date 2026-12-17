@@ -147,6 +147,25 @@ for shell in $TEST_SHELLS; do
     esac
   done
 
+  # The legacy claim key feeds the server baseline only; an explicit new
+  # value takes precedence, and the old key is not passed to the app.
+  for claim_override in inherit false; do
+    setup_tree
+    if [ "$claim_override" = inherit ]; then
+      set --
+      expected_claim=true
+    else
+      set -- "ENTITY_CLAIMS_ENABLED=$claim_override"
+      expected_claim=false
+    fi
+    env -i "PATH=/usr/bin:/bin" "APP_ROOT=$tmp/tree" \
+      NEXT_PUBLIC_API_URL=https://api.example.test NEXT_PUBLIC_GOVTOOL_URL=https://gov.tools NEXT_PUBLIC_NETWORK_ID=0 \
+      NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED=true "$@" \
+      "$shell" "$script" "$shell" -c 'printf "%s:%s" "$ENTITY_CLAIMS_ENABLED" "${NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED-unset}"' > "$tmp/report" 2>&1
+    check "$shell" "$(grep -Fxq "$expected_claim:unset" "$tmp/report" && echo 0 || echo 1)" \
+      "claim baseline $claim_override is server-only and retains precedence"
+  done
+
   # Files without a token are left alone. Rewriting all of .next once per key
   # (sed -i swaps the inode) kept a CPU-limited pod past its liveness window.
   setup_tree

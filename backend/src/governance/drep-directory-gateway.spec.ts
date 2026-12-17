@@ -1,3 +1,4 @@
+import { runtimeFixture } from '../runtime-config/runtime-config.fixture';
 import {
   BadRequestException,
   ServiceUnavailableException,
@@ -95,6 +96,7 @@ function setup({
     gatewayDrepDirectorySnapshotNetwork: network,
   };
   const service = new GovernanceService(
+    runtimeFixture(new ConfigService()),
     db,
     new ConfigService(),
     gateway as unknown as BlockfrostService,

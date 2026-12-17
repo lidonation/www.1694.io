@@ -1,3 +1,4 @@
+import { runtimeFixture } from '../runtime-config/runtime-config.fixture';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
@@ -260,6 +261,7 @@ describe('canonical tally across API consumers', () => {
       { load: vi.fn() } as never,
     ).getGovActions('drep1', 1, 5);
     const timeline = await new GovernanceService(
+      runtimeFixture(new ConfigService()),
       db,
       new ConfigService(),
       chain,

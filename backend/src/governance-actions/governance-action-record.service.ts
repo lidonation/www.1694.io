@@ -1,6 +1,8 @@
+import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import { ConfigService } from '@nestjs/config';
 import { readActionEntity } from '../entity-registry/entity-attribution.reader';
 import {
+  Inject,
   BadRequestException,
   Injectable,
   NotFoundException,
@@ -26,6 +28,8 @@ import type { TallyEnvelope } from 'src/governance/governance-tally-source';
 @Injectable()
 export class GovernanceActionRecordService {
   constructor(
+    @Inject(RuntimeConfigService)
+    private readonly runtime: Pick<RuntimeConfigService, 'isEnabled'>,
     @InjectDataSource('default') private readonly db: DataSource,
     private readonly governance: GovernanceService,
     private readonly config: ConfigService,
@@ -57,7 +61,7 @@ export class GovernanceActionRecordService {
         this.config.get<string>('CARDANO_NETWORK'),
         ref,
       ),
-      this.config.get<string>('GATEWAY_ACTION_TURNOUT') === 'true'
+      this.runtime.isEnabled('action-turnout-source')
         ? this.votes.turnout(action).catch(() => null)
         : null,
     ]);

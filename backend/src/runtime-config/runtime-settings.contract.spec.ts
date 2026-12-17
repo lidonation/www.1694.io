@@ -184,11 +184,11 @@ describe('baseline parity with the current env readers', () => {
   });
 
   test('frontend-only baselines are never seeded or parity-checked from the backend env', () => {
-    // The backend env has no NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED or
+    // The backend env has no ENTITY_CLAIMS_ENABLED or
     // SITEMAP_ENABLED, so it would read both as false and pin them off.
     const backendEnv = { CLAIM_MAIL_ENABLED: 'true' };
     const frontendEnv = {
-      NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED: 'true',
+      ENTITY_CLAIMS_ENABLED: 'true',
       SITEMAP_ENABLED: 'true',
     };
     const seeded = baselineValues(backendEnv, 'mainnet', 'backend');
@@ -286,7 +286,7 @@ describe('public projection', () => {
 
   test('resolves against the frontend env exactly like the backend rule', () => {
     const frontendEnv = {
-      NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED: 'true',
+      ENTITY_CLAIMS_ENABLED: 'true',
       SITEMAP_ENABLED: 'true',
       TREASURY_DREP_TURNOUT_ENABLED: 'true',
     };
@@ -392,4 +392,56 @@ describe('resolution', () => {
       ),
     ).toBe(false);
   });
+});
+
+test('Mainnet retains deployment baselines for both Preview-only runtime pilots', () => {
+  for (const id of ['delegation-stake', 'action-turnout-source'] as const) {
+    const setting = runtimeSetting(id);
+    const env = {
+      DELEGATION_STAKE_ENABLED: 'true',
+      GATEWAY_ACTION_TURNOUT: 'true',
+    };
+    const snapshot = {
+      revision: {
+        schema: 1 as const,
+        environment: 'mainnet' as const,
+        revision: 1,
+        basedOn: 0,
+        publishedAt: '2026-12-17T20:00:00.000Z',
+        reason: 'parity',
+        values: { [id]: false },
+      },
+      neverPublished: false,
+      ageMs: 0,
+      staleAfterMs: 120000,
+      failSafeAfterMs: 600000,
+      sourceConfigured: true,
+    };
+    expect(resolveRuntimeSetting(setting, snapshot, env, 'mainnet')).toBe(true);
+    expect(resolveRuntimeSetting(setting, snapshot, env, 'preview')).toBe(
+      false,
+    );
+  }
+});
+
+test('Mainnet health does not report an inert Preview-only pilot value as divergent', () => {
+  const env = {
+    DELEGATION_STAKE_ENABLED: 'true',
+    GATEWAY_ACTION_TURNOUT: 'true',
+  };
+  const values = {
+    'delegation-stake': false,
+    'action-turnout-source': false,
+  };
+  expect(
+    divergentFromBaseline(
+      revision(values, { environment: 'mainnet' }),
+      env,
+      'mainnet',
+      'backend',
+    ),
+  ).toEqual([]);
+  expect(
+    divergentFromBaseline(revision(values), env, 'preview', 'backend'),
+  ).toEqual(['delegation-stake', 'action-turnout-source']);
 });

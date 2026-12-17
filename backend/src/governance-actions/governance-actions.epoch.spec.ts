@@ -1,3 +1,4 @@
+import { runtimeFixture } from '../runtime-config/runtime-config.fixture';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
@@ -8,9 +9,14 @@ import { useGatewayNetwork } from '../../test/helpers/gateway-tip';
 
 const tip = (epoch: unknown) => ({ epoch, data: { network: 'preview' } });
 const create = (readGatewayGovernance: () => Promise<unknown>) =>
-  new GovernanceService({} as DataSource, new ConfigService(), {
-    readGatewayGovernance,
-  } as unknown as BlockfrostService);
+  new GovernanceService(
+    runtimeFixture(new ConfigService()),
+    {} as DataSource,
+    new ConfigService(),
+    {
+      readGatewayGovernance,
+    } as unknown as BlockfrostService,
+  );
 beforeEach(() => useGatewayNetwork());
 afterEach(() => {
   vi.useRealTimers();

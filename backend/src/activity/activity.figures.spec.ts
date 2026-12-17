@@ -1,3 +1,4 @@
+import { runtimeFixture } from '../runtime-config/runtime-config.fixture';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
@@ -5,7 +6,7 @@ import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { GatewayActions } from '../governance/gateway-actions';
 import type { GatewayActivity } from '../governance/gateway-activity';
 import { ActivityService } from './activity.service';
-import type { ActivityFigures } from './activity.schemas';
+import { activityQuerySchema, type ActivityFigures } from './activity.schemas';
 import { ACTIVITY_CACHE_MS } from './activity.types';
 import { MAINNET_CALENDAR } from '../common/epoch-calendar';
 
@@ -49,6 +50,12 @@ describe('figures request races', () => {
       .mockReturnValueOnce(old)
       .mockResolvedValue([{ figures: empty(1) }]);
     const service = new ActivityService(
+      runtimeFixture(
+        new ConfigService({
+          CARDANO_NETWORK: 'mainnet',
+          CARDANO_EPOCH_ANCHOR_MS: '0',
+        }),
+      ),
       {
         getMetadata: () => ({ tableName: 'drep_timeline_event' }),
         query,
@@ -77,6 +84,12 @@ describe('figures votes from the Cardano gateway', () => {
     vi.spyOn(Date, 'now').mockReturnValue(MAINNET_CALENDAR[1] + 10);
     const query = vi.fn().mockResolvedValue([{ figures: empty(1) }]);
     const service = new ActivityService(
+      runtimeFixture(
+        new ConfigService({
+          CARDANO_NETWORK: 'mainnet',
+          CARDANO_EPOCH_ANCHOR_MS: '0',
+        }),
+      ),
       {
         getMetadata: () => ({ tableName: 'drep_timeline_event' }),
         query,
@@ -136,6 +149,12 @@ describe('first-page cache expiry', () => {
   afterEach(() => vi.restoreAllMocks());
   const service = () =>
     new ActivityService(
+      runtimeFixture(
+        new ConfigService({
+          CARDANO_NETWORK: 'mainnet',
+          CARDANO_EPOCH_ANCHOR_MS: '0',
+        }),
+      ),
       {
         getMetadata: () => ({ tableName: 'drep_timeline_event' }),
       } as unknown as DataSource,
@@ -179,6 +198,12 @@ describe('epoch vote counts', () => {
     });
     const epochs = Array.from({ length: 30 }, (_, i) => i);
     const service = new ActivityService(
+      runtimeFixture(
+        new ConfigService({
+          CARDANO_NETWORK: 'mainnet',
+          CARDANO_EPOCH_ANCHOR_MS: '0',
+        }),
+      ),
       {
         getMetadata: () => ({ tableName: 'drep_timeline_event' }),
         query: vi
@@ -205,5 +230,45 @@ describe('epoch vote counts', () => {
     expect(summaries.every((summary) => summary.count === 3)).toBe(true);
     expect(gateway.mocks.epochVotes).toHaveBeenCalledTimes(30);
     expect(most).toBeLessThanOrEqual(6);
+  });
+});
+
+describe('first-page cache and the CIP-179 feed switch', () => {
+  afterEach(() => vi.restoreAllMocks());
+  it('never serves a first page cached under the other feed setting', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    const runtime = { isEnabled: vi.fn(() => false) };
+    const service = new ActivityService(
+      runtime,
+      {
+        getMetadata: () => ({ tableName: 'drep_timeline_event' }),
+      } as unknown as DataSource,
+      new ConfigService({
+        CARDANO_NETWORK: 'mainnet',
+        CARDANO_EPOCH_ANCHOR_MS: '0',
+      }),
+      {} as BlockfrostService,
+      activity(),
+      {} as GatewayActions,
+    );
+    const loadFirstPage = vi
+      .spyOn(
+        service as unknown as {
+          loadFirstPage: (...args: unknown[]) => Promise<unknown>;
+        },
+        'loadFirstPage',
+      )
+      .mockImplementation(async (_query, _scope, cip179) => ({
+        items: [],
+        cip179,
+      }));
+    const query = activityQuerySchema.parse({});
+    expect(await service.getActivity(query)).toMatchObject({ cip179: false });
+    runtime.isEnabled.mockReturnValue(true);
+    expect(await service.getActivity(query)).toMatchObject({ cip179: true });
+    runtime.isEnabled.mockReturnValue(false);
+    expect(await service.getActivity(query)).toMatchObject({ cip179: false });
+    expect(loadFirstPage).toHaveBeenCalledTimes(2);
+    expect(runtime.isEnabled).toHaveBeenCalledWith('activity-feed-cip179');
   });
 });

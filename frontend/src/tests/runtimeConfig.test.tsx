@@ -51,7 +51,7 @@ describe('parsePublicRuntimeConfig', () => {
 
 describe('resolveRuntimeSettings', () => {
   const frontendEnv = {
-    NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED: 'true',
+    ENTITY_CLAIMS_ENABLED: 'true',
     SITEMAP_ENABLED: 'true',
     TREASURY_DREP_TURNOUT_ENABLED: 'TRUE',
   };
