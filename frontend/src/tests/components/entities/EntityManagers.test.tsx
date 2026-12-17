@@ -22,7 +22,6 @@ vi.mock('@/auth/sessionState', () => ({
   sessionGeneration: () => 1,
   endSession: vi.fn(),
 }));
-vi.mock('@/lib/entityClaimFeature', () => ({ entityClaimsEnabled: true }));
 vi.mock('@/hooks/usePreferences', () => ({
   usePreferences: () => ({
     preferences: {
@@ -140,6 +139,7 @@ const view = () => {
         >
           <UnsavedChangesProvider>
             <EntityProfileClient
+              claimsEnabled
               slug="kijani-labs"
               tab="edit"
               seed={{ status: 'found', value: seed() }}

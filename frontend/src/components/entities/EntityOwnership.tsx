@@ -1,5 +1,4 @@
 'use client';
-import { entityClaimsEnabled } from '@/lib/entityClaimFeature';
 
 import { createContext, useContext, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
@@ -15,19 +14,27 @@ import type { EntityOwnership } from '@/hooks/entityOwnership.types';
 import { entityPath } from '@/lib/entityRoutes';
 import { useEntityDate } from './useEntityDate';
 
-const Context = createContext<EntityOwnership | null>(null);
+const Context = createContext<
+  (EntityOwnership & { claimsEnabled: boolean }) | null
+>(null);
 export const useEntityAccess = () => useContext(Context);
 export function EntityOwnershipProvider({
   slug,
   claimed,
+  claimsEnabled = false,
   children,
 }: {
   slug: string;
   claimed: boolean;
+  claimsEnabled?: boolean;
   children: ReactNode;
 }) {
   const access = useEntityOwnership(slug, claimed);
-  return <Context.Provider value={access}>{children}</Context.Provider>;
+  return (
+    <Context.Provider value={{ ...access, claimsEnabled }}>
+      {children}
+    </Context.Provider>
+  );
 }
 export function EntityOwnerAccess({
   children,
@@ -178,7 +185,7 @@ export function EntityOwnershipBand({
   else if (state === 'visitor' || state === 'declined')
     actions = (
       <>
-        {entityClaimsEnabled && (
+        {access.claimsEnabled && (
           <Button href={entityPath(slug, 'claim')}>
             {t(state === 'declined' ? 'newClaim' : 'claim')}
           </Button>
@@ -194,13 +201,13 @@ export function EntityOwnershipBand({
       </>
     );
   else if (state === 'not-manager')
-    actions = entityClaimsEnabled && (
+    actions = access.claimsEnabled && (
       <Button variant="secondary" href={entityPath(slug, 'claim')}>
         {t('askToManage')}
       </Button>
     );
   else if (state === 'submitted' || state === 'in_review')
-    actions = entityClaimsEnabled && (
+    actions = access.claimsEnabled && (
       <Button variant="secondary" href={entityPath(slug, 'claim')}>
         {t('viewClaim')}
       </Button>

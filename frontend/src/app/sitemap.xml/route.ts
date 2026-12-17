@@ -1,11 +1,16 @@
-import { sitemapEnabled, sitemapXml } from '@/lib/sitemap';
+import { sitemapRequestEligible, sitemapXml } from '@/lib/sitemap';
 import { publicSitemapInventory, sitemapOrigin } from '@/lib/sitemapInventory';
+
+import { isRuntimeSettingEnabled } from '@/lib/runtimeConfig.server';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request): Promise<Response> {
   const origin = sitemapOrigin();
-  if (!sitemapEnabled(request, origin)) {
+  if (
+    !sitemapRequestEligible(request, origin) ||
+    !(await isRuntimeSettingEnabled('sitemap'))
+  ) {
     return new Response(null, {
       status: 404,
       headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' },
@@ -15,7 +20,7 @@ export async function GET(request: Request): Promise<Response> {
     return new Response(sitemapXml(await publicSitemapInventory(origin)), {
       headers: {
         'Content-Type': 'application/xml; charset=utf-8',
-        'Cache-Control': 'public, max-age=300',
+        'Cache-Control': 'no-store',
       },
     });
   } catch {

@@ -1,11 +1,15 @@
-import { sitemapEnabled } from '@/lib/sitemap';
+import { sitemapRequestEligible } from '@/lib/sitemap';
 import { sitemapOrigin } from '@/lib/sitemapInventory';
+
+import { isRuntimeSettingEnabled } from '@/lib/runtimeConfig.server';
 
 export const dynamic = 'force-dynamic';
 
-export function GET(request: Request): Response {
+export async function GET(request: Request): Promise<Response> {
   const origin = sitemapOrigin();
-  const enabled = sitemapEnabled(request, origin);
+  const enabled =
+    sitemapRequestEligible(request, origin) &&
+    (await isRuntimeSettingEnabled('sitemap'));
   // Cloudflare adds its managed content signals/training-bot groups separately.
   // Do not replicate or override those controls at the origin.
   return new Response(

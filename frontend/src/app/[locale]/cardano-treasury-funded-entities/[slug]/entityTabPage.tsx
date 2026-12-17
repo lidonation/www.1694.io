@@ -13,6 +13,7 @@ import {
   publicRouteMetadata,
   type PublicMetadataPath,
 } from '@/lib/publicMetadata';
+import { entityClaimsEnabled } from '@/lib/entityClaimFeature';
 import type { Locale } from '@/constants/locales';
 
 export type EntityTabParams = Promise<{ locale: string; slug: string }>;
@@ -70,5 +71,12 @@ export async function renderEntityTab(
   const result = await loadEntityProfile(slug);
   if (result.status === 'moved')
     permanentRedirect(`/${locale}${entityPath(result.slug, tab)}`);
-  return <EntityProfileClient slug={slug} seed={result} tab={tab} />;
+  return (
+    <EntityProfileClient
+      slug={slug}
+      seed={result}
+      tab={tab}
+      claimsEnabled={await entityClaimsEnabled()}
+    />
+  );
 }

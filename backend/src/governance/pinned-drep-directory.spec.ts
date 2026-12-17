@@ -1,3 +1,4 @@
+import { runtimeFixture } from '../runtime-config/runtime-config.fixture';
 import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { bech32 } from 'bech32';
@@ -167,7 +168,12 @@ function setup(
     readGatewayGovernance: read,
     getLatestBlock: vi.fn().mockResolvedValue({ epoch: 1201 }),
   } as unknown as BlockfrostService;
-  const service = new GovernanceService(db, new ConfigService(), chain);
+  const service = new GovernanceService(
+    runtimeFixture(new ConfigService()),
+    db,
+    new ConfigService(),
+    chain,
+  );
   const misc = new MiscellaneousService(
     db,
     chain,

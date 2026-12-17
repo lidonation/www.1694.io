@@ -1,3 +1,5 @@
+import { runtimeFixture } from '../runtime-config/runtime-config.fixture';
+import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
@@ -48,6 +50,11 @@ async function setup(extra: Record<string, string> = {}, gateway = true) {
     controllers: [DRepVotingPowerHistoryController],
     providers: [
       DRepVotingPowerHistoryService,
+      {
+        provide: RuntimeConfigService,
+        useFactory: runtimeFixture,
+        inject: [ConfigService],
+      },
       { provide: HttpService, useValue: { get } },
       { provide: RequestBudget, useValue: budget },
       {

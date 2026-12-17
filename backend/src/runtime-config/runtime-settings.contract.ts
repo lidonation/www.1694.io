@@ -39,6 +39,11 @@ export interface RuntimeSettingDefinition {
   readonly networks: readonly RuntimeNetwork[];
   /** Exposed to the frontend and browsers through the public projection. */
   readonly public: boolean;
+  /**
+   * Networks where a published value may override the deployment baseline.
+   * Unset means every network in `networks`.
+   */
+  readonly overrideNetworks?: readonly RuntimeNetwork[];
   readonly owner: string;
   readonly description: string;
   /** The deployment value, read exactly as the current consumer reads it. */
@@ -68,7 +73,7 @@ export const runtimeSettings = [
     owner: 'Entity registry',
     description:
       'Public claim entry and ownership UI. Confirmation access is separate.',
-    baseline: exactlyTrue('NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED'),
+    baseline: exactlyTrue('ENTITY_CLAIMS_ENABLED'),
     baselineApp: 'frontend',
   },
   {
@@ -112,6 +117,7 @@ export const runtimeSettings = [
     public: false,
     owner: 'Analytics',
     description: 'Gateway delegation stake series.',
+    overrideNetworks: ['preview'],
     // The Preview alias applies only when the primary key is nullish.
     baseline: (env, network) =>
       (env.DELEGATION_STAKE_ENABLED ??
@@ -127,6 +133,7 @@ export const runtimeSettings = [
     public: false,
     owner: 'Governance actions',
     description: 'Gateway turnout enrichment for governance actions.',
+    overrideNetworks: ['preview'],
     baseline: exactlyTrue('GATEWAY_ACTION_TURNOUT'),
   },
   {
@@ -283,6 +290,14 @@ export function baselineIn(
   return (setting.baselineApp ?? 'backend') === app;
 }
 
+/** False where a published value is kept for history but has no effect. */
+export function overridableOn(
+  setting: RuntimeSettingDefinition,
+  network: RuntimeNetwork,
+): boolean {
+  return (setting.overrideNetworks ?? setting.networks).includes(network);
+}
+
 export function isRuntimeNetwork(value: unknown): value is RuntimeNetwork {
   return runtimeNetworks.includes(value as RuntimeNetwork);
 }
@@ -412,7 +427,8 @@ export function resolveRuntimeSetting(
 ): boolean {
   if (!setting.networks.includes(network)) return false;
   const baseline = setting.baseline(env, network);
-  if (!resolution.sourceConfigured) return baseline;
+  if (!resolution.sourceConfigured || !overridableOn(setting, network))
+    return baseline;
 
   const confirmed =
     resolution.ageMs !== null && resolution.ageMs <= resolution.failSafeAfterMs;
@@ -458,7 +474,8 @@ export function resolvePublicRuntimeSetting(
 
 /**
  * Settings whose published value differs from `app`'s deployment baseline.
- * Settings whose baseline lives in the other app's env are not compared.
+ * Settings whose baseline lives in the other app's env, or whose published
+ * value has no effect on this network, are not compared.
  */
 export function divergentFromBaseline(
   revision: RuntimeConfigRevision | null,
@@ -473,7 +490,7 @@ export function divergentFromBaseline(
       return (
         override !== undefined &&
         baselineIn(setting, app) &&
-        (setting.networks as readonly RuntimeNetwork[]).includes(network) &&
+        overridableOn(setting, network) &&
         override !== setting.baseline(env, network)
       );
     })

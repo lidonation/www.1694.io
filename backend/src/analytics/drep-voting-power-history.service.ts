@@ -1,5 +1,7 @@
+import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import { HttpService } from '@nestjs/axios';
 import {
+  Inject,
   BadRequestException,
   Injectable,
   NotFoundException,
@@ -183,6 +185,8 @@ export class DRepVotingPowerHistoryService {
   >();
 
   constructor(
+    @Inject(RuntimeConfigService)
+    private readonly runtime: Pick<RuntimeConfigService, 'isEnabled'>,
     private readonly config: ConfigService,
     private readonly http: HttpService,
     private readonly budget: RequestBudget,
@@ -235,7 +239,7 @@ export class DRepVotingPowerHistoryService {
     const network = this.config.get<string>('CARDANO_NETWORK');
     if (
       (network !== 'preview' && network !== 'mainnet') ||
-      this.config.get<string>('TREASURY_DREP_TURNOUT_ENABLED') !== 'true'
+      !this.runtime.isEnabled('treasury-drep-turnout')
     )
       throw new NotFoundException();
     const parsed = turnoutQuery.safeParse(input);

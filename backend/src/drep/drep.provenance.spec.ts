@@ -1,3 +1,4 @@
+import { runtimeFixture } from '../runtime-config/runtime-config.fixture';
 import { ForbiddenException } from '@nestjs/common';
 import { GOVERNANCE_COOKIE } from '../auth/governance-session.contract';
 import { GovernanceSessionService } from 'src/auth/governance-session.service';
@@ -42,6 +43,7 @@ describe('public directory provenance over HTTP', () => {
         getRepository: () => ({ find: async () => [] }),
       };
       const governance = new GovernanceService(
+        runtimeFixture(new ConfigService()),
         db as any,
         new ConfigService(),
         pinnedDirectoryGateway(
@@ -98,18 +100,28 @@ describe('public directory provenance over HTTP', () => {
   it.each([undefined, '600', -1, NaN])(
     'never replaces an unknown tip epoch with a clock estimate (%s)',
     async (epoch) => {
-      const service = new GovernanceService({} as any, new ConfigService(), {
-        readGatewayGovernance: vi.fn().mockResolvedValue(tip(epoch)),
-      } as any);
+      const service = new GovernanceService(
+        runtimeFixture(new ConfigService()),
+        {} as any,
+        new ConfigService(),
+        {
+          readGatewayGovernance: vi.fn().mockResolvedValue(tip(epoch)),
+        } as any,
+      );
       expect(await service.getChainEpoch()).toBeNull();
     },
   );
   it('keeps a failed tip unknown for the list', async () => {
-    const service = new GovernanceService({} as any, new ConfigService(), {
-      readGatewayGovernance: vi
-        .fn()
-        .mockRejectedValue(new Error('unavailable')),
-    } as any);
+    const service = new GovernanceService(
+      runtimeFixture(new ConfigService()),
+      {} as any,
+      new ConfigService(),
+      {
+        readGatewayGovernance: vi
+          .fn()
+          .mockRejectedValue(new Error('unavailable')),
+      } as any,
+    );
     expect(await service.getChainEpoch()).toBeNull();
   });
 });
@@ -117,9 +129,14 @@ describe('public directory provenance over HTTP', () => {
 describe('directory chain epoch request budget', () => {
   it('coalesces concurrent cold requests', async () => {
     const readGatewayGovernance = vi.fn().mockResolvedValue(tip(600));
-    const service = new GovernanceService({} as any, new ConfigService(), {
-      readGatewayGovernance,
-    } as any);
+    const service = new GovernanceService(
+      runtimeFixture(new ConfigService()),
+      {} as any,
+      new ConfigService(),
+      {
+        readGatewayGovernance,
+      } as any,
+    );
     expect(
       await Promise.all(
         Array.from({ length: 10 }, () => service.getChainEpoch()),
@@ -138,9 +155,14 @@ describe('directory chain epoch request budget', () => {
             ? vi.fn().mockRejectedValueOnce(response)
             : vi.fn().mockResolvedValueOnce(response);
         readGatewayGovernance.mockResolvedValue(tip(601));
-        const service = new GovernanceService({} as any, new ConfigService(), {
-          readGatewayGovernance,
-        } as any);
+        const service = new GovernanceService(
+          runtimeFixture(new ConfigService()),
+          {} as any,
+          new ConfigService(),
+          {
+            readGatewayGovernance,
+          } as any,
+        );
         expect(await service.getChainEpoch()).toBeNull();
         vi.advanceTimersByTime(FAILED_TIP_MS - 1);
         expect(await service.getChainEpoch()).toBeNull();
@@ -167,6 +189,7 @@ it('keeps private scores out of public requests and refuses match ranking withou
     ids.map((drep_id, i) => ({ drep_id, amount: String(4 - i) })),
   );
   const governance = new GovernanceService(
+    runtimeFixture(new ConfigService()),
     db as never,
     new ConfigService(),
     chain as never,
@@ -250,6 +273,7 @@ it('ignores list filter values it does not know instead of forwarding them to th
     { drep_id: ids[1], amount: '1', active: false },
   ]);
   const governance = new GovernanceService(
+    runtimeFixture(new ConfigService()),
     {
       query: vi.fn().mockResolvedValue([]),
       getRepository: () => ({ find: async () => [] }),

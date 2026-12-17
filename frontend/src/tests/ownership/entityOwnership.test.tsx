@@ -35,7 +35,6 @@ const auth = vi.hoisted(() => ({
 }));
 const generation = vi.hoisted(() => ({ value: 1 }));
 vi.mock('@/context/authContext', () => ({ useAuth: () => auth }));
-vi.mock('@/lib/entityClaimFeature', () => ({ entityClaimsEnabled: true }));
 vi.mock('@/auth/sessionState', () => ({
   sessionGeneration: () => generation.value,
   endSession: vi.fn(),
@@ -110,9 +109,13 @@ afterEach(() => {
   auth.accountInfo = { stakeKeyBech32: 'alice', addressBech32: 'addr_alice' };
   generation.value = 1;
 });
-function profile() {
+function profile(claimsEnabled = true) {
   return render(
-    <EntityOwnershipProvider slug="kijani-labs" claimed={false}>
+    <EntityOwnershipProvider
+      claimsEnabled={claimsEnabled}
+      slug="kijani-labs"
+      claimed={false}
+    >
       <EntityOwnerAccess
         fallback={
           <EntityProfile
@@ -179,7 +182,7 @@ const removal = {
 };
 function claimedProfile(claimed = true) {
   return render(
-    <EntityOwnershipProvider slug="kijani-labs" claimed={claimed}>
+    <EntityOwnershipProvider claimsEnabled slug="kijani-labs" claimed={claimed}>
       <EntityProfile
         slug="kijani-labs"
         result={{ status: 'found', value: fixture as Profile }}
@@ -243,6 +246,12 @@ test('a removed last manager also gets the visitor band with Claim this profile'
   expect(screen.queryByRole('form')).toBeNull();
   expect(tabs()).toHaveLength(2);
 });
+test('the visitor band offers no claim entry while public claim entry is off', async () => {
+  reply(removal);
+  profile(false);
+  await screen.findByRole('heading', { name: 'Is this you?' });
+  expect(screen.queryByRole('link', { name: 'Claim this profile' })).toBeNull();
+});
 test('a manager is told the date another account asked, never who, and who was approved with them', async () => {
   reply({
     ...manager,
@@ -287,7 +296,7 @@ test('approved server answer alone mounts owner children', async () => {
 test('manager gets four tabs and both actions on the profile', async () => {
   reply(manager);
   render(
-    <EntityOwnershipProvider slug="kijani-labs" claimed>
+    <EntityOwnershipProvider claimsEnabled slug="kijani-labs" claimed>
       <EntityProfile
         slug="kijani-labs"
         result={{ status: 'found', value: fixture as Profile }}
@@ -314,7 +323,7 @@ test('failed recheck hides manager actions; retry is agent-operable and announce
     }),
   );
   const { container } = render(
-    <EntityOwnershipProvider slug="kijani-labs" claimed>
+    <EntityOwnershipProvider claimsEnabled slug="kijani-labs" claimed>
       <EntityProfile
         slug="kijani-labs"
         result={{ status: 'found', value: fixture as Profile }}
@@ -497,7 +506,7 @@ test('anonymous pending band is neutral and claimed visitors have no band in the
   auth.isAuthenticated = false;
   reply({ state: 'not_signed_in', claimPending: true });
   const { container, rerender } = render(
-    <EntityOwnershipProvider slug="kijani-labs" claimed={false}>
+    <EntityOwnershipProvider claimsEnabled slug="kijani-labs" claimed={false}>
       <EntityProfile
         slug="kijani-labs"
         result={{ status: 'found', value: fixture as Profile }}
@@ -513,7 +522,7 @@ test('anonymous pending band is neutral and claimed visitors have no band in the
   expect(screen.queryByText(/private@example/)).toBeNull();
   expect(screen.queryByRole('link', { name: 'Claim this profile' })).toBeNull();
   rerender(
-    <EntityOwnershipProvider slug="kijani-labs" claimed>
+    <EntityOwnershipProvider claimsEnabled slug="kijani-labs" claimed>
       <EntityProfile
         slug="kijani-labs"
         result={{ status: 'found', value: fixture as Profile }}

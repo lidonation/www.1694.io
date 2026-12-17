@@ -1,3 +1,4 @@
+import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
@@ -46,6 +47,8 @@ export class GatewayDelegationCounts {
   private nextWarningAt = 0;
 
   constructor(
+    @Inject(RuntimeConfigService)
+    private readonly runtime: Pick<RuntimeConfigService, 'isEnabled'>,
     @Inject(ConfigService) private readonly config: ConfigService,
     @Inject(BlockfrostService) private readonly chain: BlockfrostService,
     @Inject(CHAIN_CACHE) private readonly cache: ChainCache,
@@ -62,7 +65,7 @@ export class GatewayDelegationCounts {
     const network = this.config.get<string>('CARDANO_NETWORK');
     if (
       !['preview', 'mainnet'].includes(network ?? '') ||
-      this.config.get<string>('DELEGATION_COUNT_ENABLED') !== 'true'
+      !this.runtime.isEnabled('delegation-count')
     )
       return {
         source: DELEGATOR_COUNT_SOURCE,

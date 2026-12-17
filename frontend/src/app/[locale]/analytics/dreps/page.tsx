@@ -5,6 +5,7 @@ import { DRepAnalytics } from '@/components/analytics/DRepAnalytics';
 import { NetworkDRepVotingPowerHistory } from '@/components/analytics/NetworkDRepVotingPowerHistory';
 import { TreasuryDRepTurnout } from '@/components/analytics/TreasuryDRepTurnout';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
+import { isRuntimeSettingEnabled } from '@/lib/runtimeConfig.server';
 import { siteName } from '@/lib/brandMetadata';
 
 export async function generateMetadata({
@@ -32,7 +33,7 @@ export default async function Page() {
       {CONFIGURED_NETWORK === 'preview' ? (
         <NetworkDRepVotingPowerHistory />
       ) : null}
-      {process.env.TREASURY_DREP_TURNOUT_ENABLED === 'true' ? (
+      {(await isRuntimeSettingEnabled('treasury-drep-turnout')) ? (
         <TreasuryDRepTurnout />
       ) : null}
     </>

@@ -1,4 +1,6 @@
+import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import {
+  Inject,
   BadRequestException,
   Injectable,
   Optional,
@@ -158,6 +160,8 @@ export class ActivityService {
     { epoch: number; value: Promise<ActivityFigures> } | undefined;
 
   constructor(
+    @Inject(RuntimeConfigService)
+    private readonly runtime: Pick<RuntimeConfigService, 'isEnabled'>,
     @InjectDataSource('default') private readonly source: DataSource,
     private readonly config: ConfigService,
     private readonly chain: BlockfrostService,
@@ -250,7 +254,8 @@ export class ActivityService {
           );
       } else position = decodeActivityCursor(token, scope);
     }
-    const cacheKey = `${this.currentEpoch().epoch}:${scope}:${query.limit}`;
+    const cip179Enabled = this.runtime.isEnabled('activity-feed-cip179');
+    const cacheKey = `${this.currentEpoch().epoch}:${scope}:${query.limit}:${cip179Enabled}`;
     const cacheable = !head && !token;
     // Without an anchor, both directions open at the newest page.
     if (cacheable) {
@@ -259,7 +264,7 @@ export class ActivityService {
         return structuredClone(cached.value);
       const load =
         this.pending.get(cacheKey) ??
-        this.loadFirstPage(query, scope).finally(() =>
+        this.loadFirstPage(query, scope, cip179Enabled).finally(() =>
           this.pending.delete(cacheKey),
         );
       this.pending.set(cacheKey, load);
@@ -267,10 +272,10 @@ export class ActivityService {
       this.remember(cacheKey, page);
       return structuredClone(page);
     }
-    if (!head) return this.load(query, head, scope, position);
+    if (!head) return this.load(query, head, scope, position, cip179Enabled);
     // Head and figures are independent reads; run them together.
     const [page, figures] = await Promise.all([
-      this.load(query, head, scope, position),
+      this.load(query, head, scope, position, cip179Enabled),
       this.getFigures().catch((): undefined => undefined),
     ]);
     if (figures) page.figures = figures;
@@ -280,9 +285,10 @@ export class ActivityService {
   private async loadFirstPage(
     query: ActivityQuery,
     scope: string,
+    cip179Enabled: boolean,
   ): Promise<ActivityPage> {
     const [page] = await Promise.all([
-      this.load(query, false, scope, undefined),
+      this.load(query, false, scope, undefined, cip179Enabled),
       // Warm the shared snapshot without making the feed depend on the cards' availability.
       this.getFigures().catch(() => undefined),
     ]);
@@ -315,6 +321,7 @@ export class ActivityService {
     head: boolean,
     scope: string,
     position: ActivityPosition | undefined,
+    cip179Enabled: boolean,
   ): Promise<ActivityPage> {
     const chainEpoch = await this.activityChainEpoch();
     const token = query.cursor ?? query.at;
@@ -346,7 +353,7 @@ export class ActivityService {
       newer: window.newer,
     };
     const pollsEnabled =
-      this.config.get<string>('CIP179_FEED_ACTIVITY') === 'true' &&
+      cip179Enabled &&
       !query.action &&
       !query.type &&
       (!query.category || query.category.includes('p'));

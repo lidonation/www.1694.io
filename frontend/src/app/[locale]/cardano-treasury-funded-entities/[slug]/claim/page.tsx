@@ -12,6 +12,8 @@ export async function generateMetadata({
 }: {
   params: EntityTabParams;
 }): Promise<Metadata> {
+  if (!(await entityClaimsEnabled()))
+    return { robots: { index: false, follow: true } };
   return entityFormMetadata(params, 'claim');
 }
 
@@ -21,7 +23,7 @@ export default async function EntityClaimPage({
   params: EntityTabParams;
 }) {
   const { slug, locale } = await params;
-  if (!entityClaimsEnabled) notFound();
+  if (!(await entityClaimsEnabled())) notFound();
   const result = await loadEntityProfile(slug);
   if (result.status === 'moved') {
     permanentRedirect(`/${locale}${entityPath(result.slug, 'claim')}`);

@@ -157,7 +157,7 @@ test('a replica booting with no database answers from deployment values without 
   expect(booting.publicConfig()).toMatchObject({
     status: 'degraded',
     revision: null,
-    overrides: {},
+    overrides: { 'treasury-drep-turnout': true },
   });
   expect(booting.isEnabled('treasury-drep-turnout')).toBe(true);
   expect(booting.isEnabled('claim-mail')).toBe(false);
@@ -195,4 +195,14 @@ test('a newer revision served during a database outage is not replaced by an old
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+test('an unset paired setting projects the same deployment baseline the API uses', async () => {
+  stored = { ...revision(1, false), values: {} };
+  await service.refresh();
+  await api().get('/gated').expect(200);
+  expect((await api().get('/runtime-config').expect(200)).body).toMatchObject({
+    revision: 1,
+    overrides: { 'treasury-drep-turnout': true },
+  });
 });

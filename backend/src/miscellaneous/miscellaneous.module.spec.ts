@@ -1,3 +1,4 @@
+import { RuntimeConfigModule } from '../runtime-config/runtime-config.module';
 import { describe, expect, it } from 'vitest';
 import { Global, Module } from '@nestjs/common';
 import { HttpModule } from '@nestjs/axios';
@@ -25,6 +26,7 @@ describe('MiscellaneousModule', () => {
           ignoreEnvFile: true,
           load: [
             () => ({
+              CARDANO_NETWORK: 'preview',
               CARDANO_API_URL: 'https://gateway.test',
               CARDANO_API_PROJECT_ID: 'project',
             }),
@@ -32,6 +34,7 @@ describe('MiscellaneousModule', () => {
         }),
         HttpModule.register({ global: true }),
         StubDatabaseModule,
+        RuntimeConfigModule,
         MiscellaneousModule,
       ],
     }).compile();

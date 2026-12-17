@@ -1,3 +1,4 @@
+import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
@@ -41,6 +42,8 @@ export class GatewayDelegationStake {
   private nextWarningAt = 0;
 
   constructor(
+    @Inject(RuntimeConfigService)
+    private readonly runtime: Pick<RuntimeConfigService, 'isEnabled'>,
     @Inject(ConfigService) private readonly config: ConfigService,
     @Inject(BlockfrostService) private readonly chain: BlockfrostService,
     @Inject(CHAIN_CACHE) private readonly cache: ChainCache,
@@ -55,12 +58,10 @@ export class GatewayDelegationStake {
     chainEpoch: number,
   ): Promise<DelegationAnalytics['stakedAda'] | null> {
     const network = this.config.get<string>('CARDANO_NETWORK');
-    const enabled =
-      this.config.get<string>('DELEGATION_STAKE_ENABLED') ??
-      (network === 'preview'
-        ? this.config.get<string>('PREVIEW_DELEGATION_STAKE_ENABLED')
-        : undefined);
-    if (!['preview', 'mainnet'].includes(network ?? '') || enabled !== 'true')
+    if (
+      !['preview', 'mainnet'].includes(network ?? '') ||
+      !this.runtime.isEnabled('delegation-stake')
+    )
       return null;
 
     const windows: number[] = [];

@@ -1,3 +1,4 @@
+import { runtimeFixture } from '../runtime-config/runtime-config.fixture';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -29,12 +30,15 @@ function setup(
     storage.set(key, value);
     return Promise.resolve();
   });
+  const config = new ConfigService({
+    CARDANO_NETWORK: network,
+    PREVIEW_DELEGATION_STAKE_ENABLED: enabled,
+    DELEGATION_STAKE_ENABLED: shared,
+  });
+  const runtime = runtimeFixture(config);
   const reader = new GatewayDelegationStake(
-    new ConfigService({
-      CARDANO_NETWORK: network,
-      PREVIEW_DELEGATION_STAKE_ENABLED: enabled,
-      DELEGATION_STAKE_ENABLED: shared,
-    }),
+    runtime,
+    config,
     { readGatewayGovernance } as unknown as BlockfrostService,
     {
       get: <T>(key: string) =>
@@ -42,7 +46,7 @@ function setup(
       set,
     },
   );
-  return { reader, readGatewayGovernance, set, storage };
+  return { reader, readGatewayGovernance, set, storage, runtime };
 }
 
 beforeEach(() =>
@@ -200,4 +204,19 @@ describe('Preview gateway delegation stake', () => {
     });
     expect(readGatewayGovernance).toHaveBeenCalledTimes(3);
   });
+});
+
+it('rechecks the runtime switch before using a cached Preview gateway series', async () => {
+  const { reader, readGatewayGovernance, runtime } = setup('preview', 'false');
+  const decision = vi.spyOn(runtime, 'isEnabled');
+  const period = { from: 1499, to: 1499 };
+  expect(await reader.read(period, 1509)).toBeNull();
+  expect(readGatewayGovernance).not.toHaveBeenCalled();
+  decision.mockReturnValue(true);
+  readGatewayGovernance.mockResolvedValue(envelope([row(1499)]));
+  expect(await reader.read(period, 1509)).toMatchObject({ status: 'complete' });
+  decision.mockReturnValue(false);
+  expect(await reader.read(period, 1509)).toBeNull();
+  expect(readGatewayGovernance).toHaveBeenCalledTimes(1);
+  expect(decision).toHaveBeenCalledWith('delegation-stake');
 });

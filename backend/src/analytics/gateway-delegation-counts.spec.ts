@@ -1,3 +1,4 @@
+import { runtimeFixture } from '../runtime-config/runtime-config.fixture';
 import { ConfigService } from '@nestjs/config';
 import { describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
@@ -18,6 +19,12 @@ function setup(network = 'preview', enabled = 'true') {
   const readGatewayGovernance = vi.fn();
   const storage = new Map<string, unknown>();
   const reader = new GatewayDelegationCounts(
+    runtimeFixture(
+      new ConfigService({
+        CARDANO_NETWORK: network,
+        DELEGATION_COUNT_ENABLED: enabled,
+      }),
+    ),
     new ConfigService({
       CARDANO_NETWORK: network,
       DELEGATION_COUNT_ENABLED: enabled,

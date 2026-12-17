@@ -15,6 +15,7 @@ import {
   divergentFromBaseline,
   isRuntimeNetwork,
   publicRuntimeOverrides,
+  publicRuntimeSettingIds,
   resolveRuntimeSetting,
   runtimeSetting,
   runtimeStatus,
@@ -157,8 +158,26 @@ export class RuntimeConfigService
       schema: RUNTIME_CONFIG_SCHEMA,
       revision: this.revision?.revision ?? null,
       status: runtimeStatus(this.resolution()),
-      overrides: publicRuntimeOverrides(this.revision, this.network),
+      overrides: {
+        ...publicRuntimeOverrides(this.revision, this.network),
+        ...this.backendPublicDecisions(),
+      },
     };
+  }
+
+  /**
+   * A public setting with a backend baseline gates both a page and an API,
+   * so project the effective decision: both readers must agree, even when a
+   * revision inherits the baseline.
+   */
+  private backendPublicDecisions(): PublicRuntimeConfig['overrides'] {
+    const decisions: PublicRuntimeConfig['overrides'] = {};
+    for (const id of publicRuntimeSettingIds) {
+      const setting = runtimeSetting(id);
+      if (setting && baselineIn(setting, 'backend'))
+        decisions[id] = this.isEnabled(id as BackendRuntimeSettingId);
+    }
+    return decisions;
   }
 
   health(): RuntimeConfigHealth {

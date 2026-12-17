@@ -1064,7 +1064,7 @@ is explicitly marked English. No design-only recipient is production seed data.
 ### Private entity claims (#512)
 
 Claim starts stay disabled unless the frontend is built with
-`NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED=true`. Do not enable until #510 and #512
+`ENTITY_CLAIMS_ENABLED=true`. Do not enable until #510 and #512
 are verified on Preview; this flag does not enable backend email sending.
 Existing claim links are hidden while the page is disabled.
 The confirmation destination for the approved backend mail configuration is
