@@ -100,35 +100,48 @@ The deploy jobs keep delivery off until explicitly opted in. Use protected GitLa
 variables scoped to the exact environment and create each Kubernetes Secret through
 platform secret management, outside Helm and git. Do not copy credentials across networks.
 
-| GitLab environment | Enable variable (`true`) | Namespace / Secret | Magic | Webhook host |
-| --- | --- | --- | --- | --- |
-| `preview` | `PREVIEW_ADDER_NOTIFICATIONS_ENABLED` | `voltaire-preview` / `www-1694-notifications-preview` | `2` | `preview-api.1694.io` |
-| `production` | `MAINNET_ADDER_NOTIFICATIONS_ENABLED` | `voltaire` / `www-1694-notifications-mainnet` | `764824073` | `api.1694.io` |
+| GitLab environment | Receiver flag | Feed flag | Start point | Namespace / Secret | Magic | Webhook host | Relay |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `preview` | `PREVIEW_ADDER_NOTIFICATIONS_ENABLED` | `PREVIEW_ADDER_STREAM_ENABLED` | `PREVIEW_ADDER_START_POINT` | `voltaire-preview` / `www-1694-notifications-preview` | `2` | `preview-api.1694.io` | `lidolovelace-test` relay-1 `:3010` |
+| `production` | `MAINNET_ADDER_NOTIFICATIONS_ENABLED` | `MAINNET_ADDER_STREAM_ENABLED` | `MAINNET_ADDER_START_POINT` | `voltaire` / `www-1694-notifications-mainnet` | `764824073` | `api.1694.io` | `lidolovelace` relay-1 `:3011` |
 
 Each Secret needs these nonempty keys: `ADDER_NOTIFICATION_WEBHOOK_SECRET`,
 `NOTIFICATION_TELEGRAM_BOT_TOKEN`, `NOTIFICATION_TELEGRAM_BOT_USERNAME`, and
-`NOTIFICATION_TELEGRAM_WEBHOOK_SECRET`. Only the backend app container gets those
-references. Kubernetes requires all four keys for an enabled rollout; verify the
-values, bot identity and egress before deploying. Use a separate bot per network:
+`NOTIFICATION_TELEGRAM_WEBHOOK_SECRET`. The backend app container gets all four.
+The feed gets only `ADDER_NOTIFICATION_WEBHOOK_SECRET`, as its Basic password.
+Kubernetes requires all four keys for an enabled rollout. Verify the values, bot
+identity and egress before deploying. Use a separate bot per network, because
 Telegram allows one webhook URL per bot.
 
-1. Prepare one dedicated ordered durable Adder stream for Preview with its own
-   cursor/queue and the governance/rollback filter above. Do not repoint the shadow
-   ingestion experiment or replay its queue into the application. Start at an agreed
-   test point and hold delivery until the new backend is ready.
-2. Provision the Preview Secret, set the Preview flag and run the normal Preview
-   deploy. Once ready, register the Preview bot webhook and start the Preview feed.
-   Verify the signed-in widget reports enabled, then subscribe an internal test
-   account to a test DRep. Observe one matching Preview vote in both the inbox and
-   the linked private test chat. Confirm replay does not add a second inbox entry
-   and check Adder retries and Telegram failures.
-3. Keep Mainnet off until Preview passes and operators approve the feed, starting
-   cursor, Telegram bot, and production limits below. Repeat with a separate
-   Mainnet stream/queue and Secret, then run the normal manual production deploy.
-   Confirm the Mainnet smoke test without sending to an unapproved test recipient.
-4. To disable one environment, pause its sender, set only its flag to `false` and
-   redeploy. Keep the durable queue/cursor and review any pending Adder or Telegram
-   work before re-enabling; disabling does not purge it or recall a message.
+The feed is the chart's `www-1694-adder` StatefulSet (`chart/templates/statefulset.adder.yaml`):
+Adder v0.47.0, pinned by digest, syncing N2N from the network's own 2lovelaces relay.
+It filters `input.governance,input.rollback` and posts `format: adder` over verified
+TLS to `https://<gateway.api>/notification-events/adder` as user `adder`. Its cursor
+(`/state/cursor.sqlite`) and durable delivery queue (`/state/webhook.sqlite`) share
+one `ReadWriteOncePod` Longhorn volume, so only one sender ever owns them. The chart
+refuses to render the feed without the receiver flag or a `<slot>.<blockhash>` start
+point. The start point is used only on the first run. After that the persisted
+cursor wins. It has no connection to the shadow `dingo-adder-preview-556` experiment.
+
+1. Provision the network's Secret. Set the receiver flag to `true` and run the
+   normal deploy, with the feed flag still unset. Confirm the backend is ready and
+   that a signed-in `GET /voting-center/telegram` reports `enabled: true`.
+2. Register the bot webhook (`setWebhook` to `https://<api host>/notification-events/telegram`
+   with the Secret's `secret_token`). Check `getWebhookInfo` shows no last error.
+3. Agree the start point, normally a recent block from the gateway's `/tip`
+   (`<abs_slot>.<hash>`). Set the start point and feed flag, then redeploy. The
+   feed starts from that block.
+4. With an approved internal account, subscribe to a test DRep and link the bot.
+   Observe one matching vote in both the inbox and the linked chat. Confirm that a
+   replay adds no second inbox entry, and check Adder retries and Telegram failures.
+5. Keep Mainnet off until Preview passes and operators approve the feed, starting
+   point, Telegram bot and the production limits below. Then repeat steps 1–4 with
+   the production variables in the manual production deploy. Smoke-test only with
+   an approved internal recipient.
+6. To pause one environment's sender, set its feed flag to `false` and redeploy.
+   The StatefulSet is removed, and its volume with the cursor and queue stays.
+   Re-enabling resumes from the cursor. To turn delivery off entirely, also set the
+   receiver flag to `false`. Neither step purges pending work or recalls a message.
 
 ### Provenance and delivery limits
 
