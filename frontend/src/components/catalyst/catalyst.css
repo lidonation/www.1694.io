@@ -1,0 +1,27 @@
+/* Catalyst Explorer's own palette, kept inside the panels that credit it. */
+[data-catalyst] {
+  --cx: #2596be;
+  --cx-strong: #165a72;
+  --cx-tint: #e6f4f9;
+  --cx-ink: #123f50;
+  --cx-on-strong: #ffffff;
+  --cx-border: color-mix(in srgb, var(--cx) 45%, var(--border-subtle));
+  --cx-band-border: color-mix(in srgb, var(--cx) 30%, transparent);
+}
+
+[data-theme='dark'] [data-catalyst],
+[data-theme='dark'][data-catalyst] {
+  --cx: #5cc3e6;
+  --cx-strong: #8cdefa;
+  --cx-tint: #0c2a36;
+  --cx-ink: #bfeaf8;
+  --cx-on-strong: #06222c;
+}
+
+[data-catalyst-tiles] {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+
+[data-catalyst-variant='rail'] [data-catalyst-tiles] {
+  grid-template-columns: minmax(0, 1fr);
+}

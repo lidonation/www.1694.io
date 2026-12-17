@@ -3,6 +3,7 @@
 import { useId } from 'react';
 import { useFormatter } from 'next-intl';
 import { FigureStub } from '@/components/budget/FigureStub';
+import { CatalystSummaryStrip } from '@/components/catalyst/CatalystSummaryStrip';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { Link } from '@/components/ui/Link';
 import { entityPath } from '@/lib/entityRoutes';
@@ -49,6 +50,7 @@ export function EntityCard({
   proposals,
   figure,
   headingLevel = 2,
+  catalystGroup,
 }: EntityCardProps) {
   const t = useEntityTranslations();
   const format = useFormatter();
@@ -91,6 +93,9 @@ export function EntityCard({
         </div>
       </dl>
       {figure && <CardFigure figure={figure} />}
+      {catalystGroup && (
+        <CatalystSummaryStrip slug={entity.slug} name={entity.name} />
+      )}
       <footer className="mt-auto [&>a]:static! [&>a]:min-h-11 [&>a]:after:absolute [&>a]:after:inset-0">
         <Link
           href={entityPath(entity.slug)}

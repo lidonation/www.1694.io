@@ -46,6 +46,7 @@ const invariantValues = new Set([
   'GovTool',
   'AdaStat',
   'Cardanoscan',
+  'Catalyst Explorer',
   'Cexplorer',
   'GitHub',
   'X',

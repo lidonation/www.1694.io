@@ -6798,5 +6798,56 @@
       "mbo": "MBO na vikundi",
       "voter": "Wapiga kura"
     }
+  },
+  "catalystProposals": {
+    "logo": "Catalyst Explorer",
+    "title": "Mapendekezo ya Project Catalyst ya {name}",
+    "railTitle": "Mapendekezo ya Project Catalyst",
+    "fundedOf": "{funded}/{total} yamefadhiliwa",
+    "filtersLabel": "Onyesha mapendekezo",
+    "filters": {
+      "all": "Yote {count}",
+      "completed": "Yamekamilika {count}",
+      "open": "Yanaendelea {count}",
+      "did-not-finish": "Hayakukamilika {count}",
+      "not-funded": "Hayakufadhiliwa {count}"
+    },
+    "completionLabel": "Ukamilishaji",
+    "completion": {
+      "completed": "Limekamilika",
+      "open": "Linaendelea",
+      "did-not-finish": "Halikukamilika",
+      "not-started": "Halijaanza"
+    },
+    "pausedSuffix": "{label} · limesitishwa",
+    "notStartedHint": "Halikufadhiliwa, kwa hiyo hakuna utekelezaji wa kufuatilia",
+    "fundingStatus": {
+      "funded": "Limefadhiliwa",
+      "not_approved": "Halikuidhinishwa",
+      "over_budget": "Limezidi bajeti",
+      "pending": "Linasubiri",
+      "withdrawn": "Limeondolewa",
+      "canceled": "Limeghairiwa",
+      "leftover": "Fedha zilizobaki",
+      "other": "Haijulikani"
+    },
+    "awarded": "zilizotolewa",
+    "requested": "zilizoombwa",
+    "paidOf": "zimelipwa kati ya {amount}",
+    "open": "Fungua kwenye Catalyst Explorer",
+    "source": "Moja kwa moja kutoka Catalyst Explorer · kikundi",
+    "viewGroup": "Tazama kikundi",
+    "showAll": "Onyesha yote {count}",
+    "showFewer": "Onyesha machache",
+    "allProposals": "Mapendekezo yote {count}",
+    "summary": "<b>{total}</b> kwenye Catalyst · <b>{funded}</b> yamefadhiliwa",
+    "completedCount": "<b>{count}</b> yamekamilika",
+    "openCount": "<b>{count}</b> yanaendelea",
+    "didNotFinishCount": "<b>{count}</b> hayakukamilika",
+    "groupLink": "{name} kwenye Catalyst Explorer: mapendekezo {total}, {funded} yamefadhiliwa",
+    "loading": "Inapakia mapendekezo ya Project Catalyst",
+    "failed": "Catalyst Explorer haijibu kwa sasa.",
+    "retry": "Jaribu tena",
+    "emptyFilter": "Hakuna kitu kwenye kichujio hiki."
   }
 }

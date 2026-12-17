@@ -36,6 +36,7 @@ import {
   type EntityProfileResult,
 } from '@/lib/entityProfile';
 import { getEntityList } from '@/services/requests/getEntityProfile';
+import { CatalystProposalsPanel } from '@/components/catalyst/CatalystProposalsPanel';
 import { EntityOwnershipBand, useEntityAccess } from './EntityOwnership';
 import { EntityFundsFigures } from './EntityFunds';
 import { EntityLinkBlock } from './EntityLinkBlock';
@@ -537,6 +538,9 @@ function Loaded({ profile }: { profile: Profile }) {
           </div>
           <div className="gap-space-6 shell:col-start-1 shell:row-start-1 shell:flex shell:flex-col contents min-w-0">
             <Actions profile={profile} />
+            {profile.catalystGroup && (
+              <CatalystProposalsPanel slug={profile.slug} name={name} />
+            )}
             {hasOwnFigures(profile) ? (
               <>
                 <Proposals profile={profile} page={profile.proposals} />

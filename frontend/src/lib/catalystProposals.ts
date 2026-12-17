@@ -1,0 +1,126 @@
+import { z } from 'zod';
+import { urls } from '@/constants/urls';
+
+export const catalystExplorerOrigin = 'https://www.catalystexplorer.com';
+
+const catalystUrl = z
+  .string()
+  .refine((value) => value.startsWith(`${catalystExplorerOrigin}/`));
+const count = z.number().int().nonnegative();
+
+export const catalystCompletions = [
+  'completed',
+  'open',
+  'did-not-finish',
+  'not-started',
+] as const;
+export type CatalystCompletion = (typeof catalystCompletions)[number];
+
+export const catalystFundingStatuses = [
+  'funded',
+  'not_approved',
+  'over_budget',
+  'pending',
+  'withdrawn',
+  'canceled',
+  'leftover',
+  'other',
+] as const;
+
+const proposal = z.object({
+  id: z.string().min(1),
+  title: z.string(),
+  fund: z.string(),
+  campaign: z.string(),
+  fundingStatus: z.enum(catalystFundingStatuses).catch('other'),
+  completion: z.enum(catalystCompletions),
+  paused: z.boolean(),
+  currency: z.enum(['ADA', 'USD']),
+  amount: z.number().nonnegative(),
+  paid: z.number().nonnegative().nullable(),
+  url: catalystUrl,
+});
+export type CatalystProposal = z.infer<typeof proposal>;
+
+export const catalystProposalsSchema = z.object({
+  group: z.object({ slug: z.string().min(1), url: catalystUrl }),
+  summary: z.object({
+    total: count,
+    funded: count,
+    notFunded: count,
+    completed: count,
+    open: count,
+    didNotFinish: count,
+  }),
+  proposals: z.array(proposal),
+  readAt: z.string(),
+});
+export type CatalystProposals = z.infer<typeof catalystProposalsSchema>;
+
+export type CatalystProposalsResult =
+  | { status: 'found'; value: CatalystProposals }
+  | { status: 'none' }
+  | { status: 'failed' };
+
+export const catalystFilters = [
+  'all',
+  'completed',
+  'open',
+  'did-not-finish',
+  'not-funded',
+] as const;
+export type CatalystFilter = (typeof catalystFilters)[number];
+
+/** The campaign without the fund prefix the fund column already shows ("F14: Developers" → "Developers"). */
+export function campaignName(campaign: string): string {
+  return campaign.replace(/^F\d+:\s*/, '');
+}
+
+export function filterCatalystProposals(
+  proposals: CatalystProposal[],
+  filter: CatalystFilter,
+): CatalystProposal[] {
+  if (filter === 'all') return proposals;
+  if (filter === 'not-funded')
+    return proposals.filter((p) => p.fundingStatus !== 'funded');
+  return proposals.filter((p) => p.completion === filter);
+}
+
+export function catalystFilterCount(
+  summary: CatalystProposals['summary'],
+  filter: CatalystFilter,
+): number {
+  return {
+    all: summary.total,
+    completed: summary.completed,
+    open: summary.open,
+    'did-not-finish': summary.didNotFinish,
+    'not-funded': summary.notFunded,
+  }[filter];
+}
+
+/** Catalyst Explorer is read live through the API; a slow upstream gets a longer bound than other reads. */
+export async function getCatalystProposals(
+  slug: string,
+): Promise<CatalystProposalsResult> {
+  try {
+    const response = await fetch(
+      `${urls.baseServerUrl.replace(/\/$/, '')}/entities/${encodeURIComponent(slug)}/catalyst-proposals`,
+      {
+        cache: 'no-store',
+        credentials: 'omit',
+        redirect: 'error',
+        signal: AbortSignal.timeout(20_000),
+        headers: { Accept: 'application/json' },
+      },
+    );
+    if (response.status === 404) return { status: 'none' };
+    if (!response.ok) return { status: 'failed' };
+    const parsed = catalystProposalsSchema.safeParse(await response.json());
+    return parsed.success
+      ? { status: 'found', value: parsed.data }
+      : { status: 'failed' };
+  } catch {
+    return { status: 'failed' };
+  }
+}

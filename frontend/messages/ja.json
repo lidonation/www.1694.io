@@ -6798,5 +6798,56 @@
       "mbo": "MBO・グループ",
       "voter": "投票者"
     }
+  },
+  "catalystProposals": {
+    "logo": "Catalyst Explorer",
+    "title": "{name}のProject Catalyst提案",
+    "railTitle": "Project Catalyst提案",
+    "fundedOf": "{funded}/{total}件が資金獲得",
+    "filtersLabel": "表示する提案",
+    "filters": {
+      "all": "すべて {count}",
+      "completed": "完了 {count}",
+      "open": "進行中 {count}",
+      "did-not-finish": "未完了 {count}",
+      "not-funded": "資金未獲得 {count}"
+    },
+    "completionLabel": "進捗",
+    "completion": {
+      "completed": "完了",
+      "open": "進行中",
+      "did-not-finish": "未完了",
+      "not-started": "未着手"
+    },
+    "pausedSuffix": "{label}・一時停止",
+    "notStartedHint": "資金を獲得していないため、追跡する進捗はありません",
+    "fundingStatus": {
+      "funded": "資金獲得",
+      "not_approved": "不承認",
+      "over_budget": "予算超過",
+      "pending": "保留中",
+      "withdrawn": "取り下げ",
+      "canceled": "中止",
+      "leftover": "残余資金",
+      "other": "不明"
+    },
+    "awarded": "の交付",
+    "requested": "の申請",
+    "paidOf": "{amount}のうち支払済み",
+    "open": "Catalyst Explorerで開く",
+    "source": "Catalyst Explorerからのライブデータ・グループ",
+    "viewGroup": "グループを見る",
+    "showAll": "{count}件をすべて表示",
+    "showFewer": "表示を減らす",
+    "allProposals": "全{count}件の提案",
+    "summary": "Catalystで<b>{total}</b>件・<b>{funded}</b>件が資金獲得",
+    "completedCount": "<b>{count}</b>件完了",
+    "openCount": "<b>{count}</b>件進行中",
+    "didNotFinishCount": "<b>{count}</b>件未完了",
+    "groupLink": "Catalyst Explorerの{name}：提案{total}件、資金獲得{funded}件",
+    "loading": "Project Catalyst提案を読み込んでいます",
+    "failed": "Catalyst Explorerが現在応答していません。",
+    "retry": "再試行",
+    "emptyFilter": "このフィルターに該当するものはありません。"
   }
 }

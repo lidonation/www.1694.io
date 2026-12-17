@@ -19,6 +19,8 @@ export interface EntityListRow {
   governanceActionsCount: number;
   offChainProposalsCount: number;
   awarded: EntityFigure | Extract<EntityFunds, { kind: 'on group page' }>;
+  /** Catalyst Explorer group slug when one is linked; proposals are read live. */
+  catalystGroup: string | null;
 }
 export interface EntitiesPage extends GovernanceActionFreshness {
   data: EntityListRow[];

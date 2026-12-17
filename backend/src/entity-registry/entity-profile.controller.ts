@@ -4,11 +4,15 @@ import {
   entityPageSchema,
   type EntityPageQuery,
 } from './entity-profile.contract';
+import { CatalystProposalsService } from './catalyst-proposals.service';
 import { EntityProfileService } from './entity-profile.service';
 
 @Controller('entities')
 export class EntityProfileController {
-  constructor(private readonly profiles: EntityProfileService) {}
+  constructor(
+    private readonly profiles: EntityProfileService,
+    private readonly catalyst: CatalystProposalsService,
+  ) {}
   @Header('Cache-Control', 'no-store')
   @Get(':slug')
   read(@Param('slug') slug: string) {
@@ -29,6 +33,11 @@ export class EntityProfileController {
     @Query(new ZodValidationPipe(entityPageSchema)) query: EntityPageQuery,
   ) {
     return this.profiles.proposals(slug, query);
+  }
+  @Header('Cache-Control', 'no-store')
+  @Get(':slug/catalyst-proposals')
+  catalystProposals(@Param('slug') slug: string) {
+    return this.catalyst.read(slug);
   }
   @Header('Cache-Control', 'no-store')
   @Get(':slug/record')

@@ -154,10 +154,20 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       governanceActionsCount: 0,
       offChainProposalsCount: 0,
       awarded: { kind: 'not published' },
+      catalystGroup: null,
     });
     expect(query).toHaveBeenCalledTimes(1);
     expect(readFunds).toHaveBeenCalledTimes(1);
     expect(readFunds.mock.calls[0][0]).toHaveLength(5);
+  });
+  it('names the curated Project Catalyst group, which need not share the slug', async () => {
+    await runner.query(`INSERT INTO entities(id,slug,kind) VALUES('ent_blink','blink-labs','company');
+      INSERT INTO entity_slugs(slug,entity_id) VALUES('blink-labs','ent_blink');
+      INSERT INTO entity_details VALUES('ent_blink','name','"Blink Labs"','public_record','2026-11-19','Fixture record')`);
+    const page = await list({ q: 'Blink' });
+    expect(page.data.map((r) => [r.slug, r.catalystGroup])).toEqual([
+      ['blink-labs', 'blinklabs-io'],
+    ]);
   });
   it('counts only listable named entities in the unfiltered total', async () => {
     await runner.query(`INSERT INTO entities(id,slug,kind) VALUES('ent_unnamed','unnamed','person');
