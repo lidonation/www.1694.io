@@ -53,7 +53,16 @@ export interface CatalystProposal {
   amount: number;
   /** Paid out so far, shown for proposals that did not finish. */
   paid: number | null;
+  /** Paid out so far, whatever the completion. */
+  received: number;
   url: string;
+}
+
+/** Funded proposals' totals in one currency; currencies are never added together. */
+export interface CatalystFundingTotal {
+  currency: 'ADA' | 'USD';
+  awarded: number;
+  received: number;
 }
 
 export interface CatalystProposalsSummary {
@@ -63,6 +72,7 @@ export interface CatalystProposalsSummary {
   completed: number;
   open: number;
   didNotFinish: number;
+  funding: CatalystFundingTotal[];
 }
 
 export interface CatalystProposals {
@@ -121,6 +131,7 @@ export function toCatalystProposal(row: UpstreamProposal): CatalystProposal {
     currency: row.currency === 'USD' ? 'USD' : 'ADA',
     amount: row.amount_requested ?? 0,
     paid: completion === 'did-not-finish' ? row.amount_received : null,
+    received: row.amount_received ?? 0,
     url,
   };
 }
@@ -145,5 +156,20 @@ export function summarise(
     completed: count((p) => p.completion === 'completed'),
     open: count((p) => p.completion === 'open'),
     didNotFinish: count((p) => p.completion === 'did-not-finish'),
+    funding: (['ADA', 'USD'] as const).flatMap((currency) => {
+      const rows = proposals.filter(
+        (p) => p.fundingStatus === 'funded' && p.currency === currency,
+      );
+      if (rows.length === 0) return [];
+      const sum = (pick: (p: CatalystProposal) => number) =>
+        rows.reduce((total, p) => total + pick(p), 0);
+      return [
+        {
+          currency,
+          awarded: sum((p) => p.amount),
+          received: sum((p) => p.received),
+        },
+      ];
+    }),
   };
 }
