@@ -638,7 +638,41 @@ test('treasury vote cards keep non-voting pools visible without a turnout or thr
   expect(committee).toHaveTextContent('6 of 8 eligible voters voted');
 });
 
-test('eligible zero turnout is not ineligibility and Info Actions never display a threshold', () => {
+test('shows a labeled fallback threshold without declaring it met', () => {
+  const r = record();
+  r.type = 'treasury-withdrawal';
+  r.votes.votingBodies = ['drep', 'committee'];
+  const drep = r.votes.tallies.find((row) => row.body === 'drep')!;
+  Object.assign(drep, {
+    yesPercentage: 68,
+    noPercentage: 32,
+    threshold: null,
+    fallbackThreshold: 67,
+  });
+  const { container } = show(r);
+  const card = container.querySelector('[data-voting-body="drep"]')!;
+  expect(card).toHaveTextContent('67.00% Yes required (fallback)');
+  expect(card).not.toHaveTextContent(/met|short/i);
+  expect(card.querySelector('[data-vote-threshold]')).not.toBeNull();
+});
+
+test('NCL Info Actions show the constitutional DRep threshold even when votes are unavailable', () => {
+  const r = record();
+  r.type = 'info';
+  r.isNetChangeLimit = true;
+  r.votes.cast = [];
+  r.votes.votingBodies = [];
+  r.votes.tallyState = 'unavailable';
+  const { container } = show(r);
+  const panel = container.querySelector('[data-vote-participation]')!;
+  expect(panel).toHaveTextContent(
+    'Net Change Limit: more than 50% of active DRep voting stake must vote Yes',
+  );
+  expect(panel).toHaveTextContent('Ratification does not apply');
+  expect(panel.querySelector('[data-vote-threshold]')).toBeNull();
+});
+
+test('eligible zero turnout is not ineligibility and ordinary Info Actions never display a threshold', () => {
   const r = record();
   r.type = 'info';
   r.votes.bootstrapPhase = false;

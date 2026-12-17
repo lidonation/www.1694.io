@@ -2893,6 +2893,8 @@
       "yesShare": "{value}を賛成として集計",
       "supportUnavailable": "賛成の割合を取得できません",
       "required": "賛成{value}が必要",
+      "requiredFallback": "賛成{value}が必要（代替値）",
+      "nclThreshold": "純変動上限：アクティブなDRepの投票ステークの{value}を超える賛成が必要",
       "thresholdUnavailable": "しきい値を取得できません"
     },
     "snapshotNonVoters": "未投票数はステークスナップショット内の有効なDRepまたはプールを対象とし、投票数はすべての投票を含みます。",

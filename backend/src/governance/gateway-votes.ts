@@ -23,7 +23,7 @@ import {
   type GatewayAction,
 } from './gateway-actions';
 import { gatewayFailureReason } from './gateway-failure';
-import { calculateTally } from './governance-tally';
+import { calculateTally, withDisplayThresholds } from './governance-tally';
 import {
   epochParameters,
   registerTallySource,
@@ -485,21 +485,30 @@ export class GatewayVotes {
         voting_power_lovelace: null,
         vote_epoch: v.epoch,
       }));
+    const context = {
+      epoch: at,
+      parameters,
+      ...committee,
+      drepDistribution: null,
+      poolDistribution: null,
+      aggregate,
+    };
+    const tally = calculateTally(
+      tallyAction,
+      votes,
+      context,
+      includeCommitteeNonVoters,
+    );
     return {
       ...tallyEnvelope(
-        calculateTally(
-          tallyAction,
-          votes,
-          {
-            epoch: at,
-            parameters,
-            ...committee,
-            drepDistribution: null,
-            poolDistribution: null,
-            aggregate,
-          },
-          includeCommitteeNonVoters,
-        ),
+        counted.open
+          ? withDisplayThresholds(
+              tally,
+              tallyAction,
+              context,
+              process.env.CARDANO_NETWORK,
+            )
+          : tally,
       ),
       notVoted: {
         drep: {

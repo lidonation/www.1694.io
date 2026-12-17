@@ -13,6 +13,8 @@ export interface BodyTally {
   /** The part of noPercentage held by No ballots actually cast; the rest is stake or seats that did not vote, or default/automatic No. */
   explicitNoPercentage: number | null;
   threshold: number | null;
+  /** Display only when the exact threshold is unavailable. Never used for pass/fail. */
+  fallbackThreshold?: number;
   membersSeated: number | null;
   /** Committee only: partition of membersSeated, not votes cast. */
   seatedYes: number | null;

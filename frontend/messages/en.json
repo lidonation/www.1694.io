@@ -3455,6 +3455,8 @@
       "yesShare": "{value} counted as Yes",
       "supportUnavailable": "Yes share unavailable",
       "required": "{value} Yes required",
+      "requiredFallback": "{value} Yes required (fallback)",
+      "nclThreshold": "Net Change Limit: more than {value} of active DRep voting stake must vote Yes",
       "thresholdUnavailable": "Threshold unavailable"
     },
     "snapshotNonVoters": "Non-voter counts cover active DReps or pools in the stake snapshot; cast counts include all ballots.",

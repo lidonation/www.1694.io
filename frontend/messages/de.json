@@ -2893,6 +2893,8 @@
       "yesShare": "{value} als Ja gezählt",
       "supportUnavailable": "Ja-Anteil nicht verfügbar",
       "required": "{value} Ja erforderlich",
+      "requiredFallback": "{value} Ja erforderlich (Ersatzwert)",
+      "nclThreshold": "Nettoänderungslimit: Mehr als {value} des aktiven DRep-Stimmgewichts müssen mit Ja stimmen",
       "thresholdUnavailable": "Schwelle nicht verfügbar"
     },
     "snapshotNonVoters": "Die Zahl der Nichtwählenden umfasst aktive DReps oder Pools im Stake-Snapshot; abgegebene Stimmen umfassen alle Stimmzettel.",

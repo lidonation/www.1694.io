@@ -250,7 +250,8 @@ function YesSupport({ tally }: { tally?: BodyTally }) {
     });
   const yes = tally?.yesPercentage ?? null;
   const no = tally?.noPercentage ?? null;
-  const threshold = tally?.threshold ?? null;
+  const actualThreshold = tally?.threshold ?? null;
+  const threshold = actualThreshold ?? tally?.fallbackThreshold ?? null;
   const observed = yes !== null && no !== null && yes + no > 0;
   const explicit = Math.min(no ?? 0, tally?.explicitNoPercentage ?? no ?? 0);
   return (
@@ -292,9 +293,11 @@ function YesSupport({ tally }: { tally?: BodyTally }) {
       <p className="type-caption text-text-secondary">
         {threshold === null
           ? t('thresholdUnavailable')
-          : t('required', { value: percent(threshold) })}
-        {observed && threshold !== null && (
-          <> · {t(yes >= threshold ? 'met' : 'short')}</>
+          : t(actualThreshold === null ? 'requiredFallback' : 'required', {
+              value: percent(threshold),
+            })}
+        {observed && actualThreshold !== null && (
+          <> · {t(yes >= actualThreshold ? 'met' : 'short')}</>
         )}
       </p>
     </div>
@@ -326,6 +329,7 @@ export function ActionVoteParticipation({
   }, [playing, selected, last]);
 
   const info = record.type === 'info';
+  const ncl = info && record.isNetChangeLimit === true;
   const snapshotEpoch = votes.evaluationEpoch;
   const eligible = (body: Body) =>
     votes.votingBodies.includes(body) &&
@@ -353,23 +357,30 @@ export function ActionVoteParticipation({
     >
       <div className="bg-surface-sunken rounded-medium p-space-4 gap-space-1 flex flex-col">
         <p className="type-body-strong">
-          {info
-            ? t('participation.nonBinding')
-            : allKnown
-              ? t('participation.thresholdsMet', {
-                  met: known.filter(
-                    (row) => row.yesPercentage! >= row.threshold!,
-                  ).length,
-                  total: known.length,
-                })
-              : t('participation.approval')}
+          {ncl
+            ? t('participation.nclThreshold', {
+                // Cardano Constitution, Appendix I, TREASURY-01a: strictly > 50%.
+                value: number(0.5, { style: 'percent' }),
+              })
+            : info
+              ? t('participation.nonBinding')
+              : allKnown
+                ? t('participation.thresholdsMet', {
+                    met: known.filter(
+                      (row) => row.yesPercentage! >= row.threshold!,
+                    ).length,
+                    total: known.length,
+                  })
+                : t('participation.approval')}
         </p>
         <p className="type-caption text-text-secondary">
-          {info
-            ? t('participation.signal')
-            : snapshotEpoch == null
-              ? t('participation.snapshotLabel')
-              : t('participation.approvalEpoch', { epoch: snapshotEpoch })}
+          {ncl
+            ? t('participation.nonBinding')
+            : info
+              ? t('participation.signal')
+              : snapshotEpoch == null
+                ? t('participation.snapshotLabel')
+                : t('participation.approvalEpoch', { epoch: snapshotEpoch })}
         </p>
       </div>
       <div className="gap-space-2 flex flex-wrap items-baseline justify-between">

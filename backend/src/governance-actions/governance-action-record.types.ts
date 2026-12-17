@@ -108,6 +108,7 @@ export interface GovernanceActionRecord extends GovernanceActionFreshness {
   type: GovernanceActionType | null;
   status: GovernanceActionStatus;
   isMandate: boolean;
+  isNetChangeLimit?: boolean;
   submissionEpoch: number | null;
   expirationEpoch: number | null;
   submissionDate: string | null;

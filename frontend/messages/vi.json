@@ -2893,6 +2893,8 @@
       "yesShare": "{value} được tính là Có",
       "supportUnavailable": "Không có tỷ lệ Có",
       "required": "Cần {value} Có",
+      "requiredFallback": "Cần {value} Có (giá trị dự phòng)",
+      "nclThreshold": "Giới hạn thay đổi ròng: hơn {value} tổng lượng stake biểu quyết đang hoạt động của DRep phải bỏ phiếu Có",
       "thresholdUnavailable": "không có dữ liệu ngưỡng"
     },
     "snapshotNonVoters": "Số người chưa bỏ phiếu chỉ tính DRep hoặc pool đang hoạt động trong ảnh chụp stake; số phiếu đã bỏ gồm tất cả phiếu.",
