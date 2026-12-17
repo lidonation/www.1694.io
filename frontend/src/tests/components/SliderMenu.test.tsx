@@ -18,7 +18,6 @@ const state = vi.hoisted(() => ({
   path: '/de',
   connected: false,
   connecting: false,
-  theme: 'system',
   profiles: [] as { claimedDRepBech32: string }[],
   notifications: [] as {
     id: number;
@@ -37,7 +36,6 @@ const state = vi.hoisted(() => ({
   openModal: vi.fn(),
   requestSignIn: vi.fn(),
   disconnect: vi.fn(),
-  setTheme: vi.fn(),
   retry: vi.fn(),
 }));
 vi.mock('next/navigation', async (original) => ({
@@ -76,9 +74,7 @@ vi.mock('@/context/globalContext', () => ({
 }));
 vi.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
-    theme: state.theme,
     isSaved: state.saved,
-    setTheme: state.setTheme,
     retry: state.retry,
   }),
 }));
@@ -232,7 +228,7 @@ test.each([
   },
 );
 
-test('an agent can open the dialog, expand groups, and choose language/theme', async () => {
+test('an agent can open the dialog, expand groups, and choose language', async () => {
   view();
   await open();
   const entries = agent
@@ -253,7 +249,8 @@ test('an agent can open the dialog, expand groups, and choose language/theme', a
   ])
     expect(labels).toContain(label);
   expect(labels).toContain('Language');
-  expect(labels).toContain('Theme');
+  expect(labels).toContain('Preferences');
+  expect(labels).not.toContain('Theme');
   let result;
   const accordion = entries.find((entry) => entry.component === 'accordion');
   expect(accordion).toBeTruthy();
@@ -270,13 +267,6 @@ test('an agent can open the dialog, expand groups, and choose language/theme', a
   });
   expect(result.ok, result.error?.message).toBe(true);
   expect(screen.getByRole('link', { name: 'Off chain' })).toBeVisible();
-  await act(async () => {
-    result = await agent.act({
-      steps: [{ ref: 'Theme', action: 'setValue', args: ['dark'] }],
-    });
-  });
-  expect(result.ok, result.error?.message).toBe(true);
-  expect(state.setTheme).toHaveBeenCalledWith('dark');
   await act(async () => {
     result = await agent.act({
       steps: [{ ref: 'Language', action: 'setValue', args: ['ja'] }],

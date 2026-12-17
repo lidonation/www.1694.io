@@ -40,7 +40,6 @@ import {
   MobileMenuAccount,
   MobileMenuNotifications,
 } from '@/components/layout/MobileMenuAccount';
-import type { ThemePreference } from '@/lib/theme/types';
 
 export function SliderMenu() {
   const t = useTranslations('shell');
@@ -48,7 +47,7 @@ export function SliderMenu() {
   const locale = useLocale();
   const pathname = usePathname();
   const changeLanguage = useShellLanguage();
-  const { theme, setTheme, isSaved, retry } = useTheme();
+  const { isSaved, retry } = useTheme();
   const {
     wallet: { isConnected, isConnecting },
   } = useWallet();
@@ -188,17 +187,6 @@ export function SliderMenu() {
                   setOpen(false);
                   changeLanguage(value);
                 }}
-              />
-            </div>
-            <div className="mobile-menu-choice">
-              <span>{t('theme')}</span>
-              <SelectButton
-                label={t('theme')}
-                value={theme}
-                options={(['light', 'dark', 'system'] as const).map(
-                  (value) => ({ value, label: t(value) }),
-                )}
-                onValueChange={(value) => setTheme(value as ThemePreference)}
               />
             </div>
             <PreferencesEntry mobile />

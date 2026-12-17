@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
+import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { expectNoAxeViolations } from './ui/helpers';
@@ -20,13 +21,11 @@ vi.mock('@/hooks/useMyDonations', () => ({
 
 const state = vi.hoisted(() => ({
   path: '/en',
-  theme: 'system',
   isSaved: true,
   connected: false,
   connecting: false,
   replace: vi.fn(),
   openModal: vi.fn(),
-  setTheme: vi.fn(),
 }));
 vi.mock('next/navigation', async (original) => ({
   ...(await original<object>()),
@@ -48,9 +47,7 @@ vi.mock('@/context/globalContext', () => ({
 }));
 vi.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
-    theme: state.theme,
     isSaved: state.isSaved,
-    setTheme: state.setTheme,
   }),
 }));
 vi.mock('@/hooks/useGetOwnership', () => ({
@@ -116,7 +113,6 @@ beforeEach(() => {
     removeEventListener: vi.fn(),
   });
   vi.clearAllMocks();
-  state.theme = 'system';
   state.isSaved = true;
   state.path = '/en';
   state.connected = false;
@@ -262,16 +258,36 @@ describe('shared header', () => {
     expect(state.replace).toHaveBeenCalled();
     spy.mockRestore();
   });
-  test.each(['Light', 'Dark', 'System'])(
-    'sets %s through the shared theme hook',
-    async (label) => {
-      state.theme = label === 'System' ? 'light' : 'system';
-      view();
-      await open(`Theme: ${label === 'System' ? 'Light' : 'System'}`);
-      fireEvent.click(screen.getByRole('menuitemradio', { name: label }));
-      expect(state.setTheme).toHaveBeenCalledWith(label.toLowerCase());
-    },
-  );
+  test('marks the header hydrated only on the client, for browser checks', () => {
+    const html = renderToString(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <QueryClientProvider client={client}>
+          <AccountMenuProvider>
+            <Header />
+          </AccountMenuProvider>
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+    expect(html).toContain('data-header-hydrated="false"');
+    view();
+    expect(
+      document.querySelector('header[data-header-hydrated="true"]'),
+    ).not.toBeNull();
+  });
+  test('puts global search first in the actions and restores focus on Escape', async () => {
+    state.path = '/en/dreps/list';
+    view();
+    const trigger = screen.getByRole('button', { name: 'Search 1694.io' });
+    expect(trigger.closest('.header-actions')?.firstElementChild).toBe(trigger);
+    expect(screen.queryByRole('button', { name: /^Theme:/ })).toBeNull();
+    await open('Search 1694.io');
+    expect(
+      screen.getByRole('combobox', { name: 'Search 1694.io' }),
+    ).toHaveFocus();
+    await key('Escape');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
   test('retains notification and wallet triggers and mounts the mobile menu', async () => {
     view();
     expect(
@@ -290,7 +306,7 @@ describe('shared header', () => {
   });
 });
 
-test('the named control bridge opens language and theme choices', async () => {
+test('the named control bridge opens language choices and global search', async () => {
   view();
   let result;
   await act(async () => {
@@ -322,7 +338,8 @@ test('the named control bridge opens language and theme choices', async () => {
             .snapshot()
             .find(
               (entry) =>
-                entry.component === 'menu' && entry.label === 'Theme: System',
+                entry.component === 'dialog' &&
+                entry.label === 'Search 1694.io',
             )!.ref,
           action: 'open',
         },
@@ -331,7 +348,7 @@ test('the named control bridge opens language and theme choices', async () => {
   });
   expect(result, JSON.stringify(result)).toMatchObject({ ok: true });
   expect(
-    screen.getByRole('menuitemradio', { name: 'Dark' }),
+    screen.getByRole('combobox', { name: 'Search 1694.io' }),
   ).toBeInTheDocument();
 });
 test('the header and open navigation panel have no automated accessibility violations', async () => {
