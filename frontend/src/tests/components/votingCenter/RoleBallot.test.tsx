@@ -179,7 +179,6 @@ test('publishes the reviewed rationale and attaches it without building a vote',
   fireEvent.click(
     screen.getByRole('button', {
       name: en.votingCenter.rationale.review,
-      exact: true,
     }),
   );
   fireEvent.click(

@@ -10,7 +10,9 @@ import { CONFIGURED_NETWORK_ID } from '@/constants';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { actionTypeKeys } from '@/components/governance/actionPresentation';
-import { Table } from '@/components/ui/Table';
+import { Modal } from '@/components/ui/Modal';
+import { Button as QueueButton } from '@ui-sdk/react/button';
+import { ProposalContext } from './ProposalContext';
 import { Link } from '@/components/ui/Link';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Button } from '@/components/ui/Button';
@@ -87,7 +89,12 @@ export function DrepQueue({
   const ada = useAdaFormatter();
   const format = useFormatter();
   const closesIn = useClosesIn();
-  const [filter, setFilter] = useState<StatusFilter>('all');
+  const [readFilter, setReadFilter] = useState<StatusFilter>('all');
+  const [castFilter, setCastFilter] = useState<StatusFilter>('todo');
+  const filter = onCast ? readFilter : castFilter;
+  const setFilter = onCast ? setReadFilter : setCastFilter;
+  const [selected, select] = useState<string>();
+  const [expanded, setExpanded] = useState(false);
   const [order, setOrder] = useState<QueueOrder>('soonest');
   const query = useQuery({
     queryKey: votingCenterKey(session.credential, 'queue'),
@@ -121,6 +128,7 @@ export function DrepQueue({
     rows.filter((row) => matchesFilter(row.queueStatus, filter)),
     order,
   );
+  const active = shown.find((row) => row.action === selected) ?? shown[0];
   const drep = query.data?.drep;
   const total = drep?.delegators ?? null;
   const typeLabel = (row: QueueAction) =>
@@ -168,12 +176,17 @@ export function DrepQueue({
   };
 
   const renderRow = (row: (typeof rows)[number]) => (
-    <div className="flex min-w-0 flex-col gap-3">
-      <Link
-        href={`/voting-center/actions/${canonicalGovernanceActionId(row.action) ?? ''}`}
-      >
-        {row.title ?? t('review.untitled')}
-      </Link>
+    <article
+      key={row.action}
+      className="border-border-subtle rounded-large bg-surface-raised flex min-w-0 flex-col gap-4 border p-5"
+    >
+      <h2 className="type-title-md">
+        <Link
+          href={`/voting-center/actions/${canonicalGovernanceActionId(row.action) ?? ''}`}
+        >
+          {row.title ?? t('review.untitled')}
+        </Link>
+      </h2>
       <div className="flex flex-wrap justify-between gap-2">
         <span className="type-caption text-text-secondary">
           {typeLabel(row)}
@@ -184,6 +197,13 @@ export function DrepQueue({
             : t('epoch', { epoch: row.expiryEpoch })}
         </span>
       </div>
+      <ProposalContext
+        action={row.action}
+        epoch={query.data?.epoch}
+        entries={ballot.entries}
+        expanded={expanded}
+        onExpand={setExpanded}
+      />
       {renderSignals(row)}
       <QueueStatusBadge status={row.queueStatus} />
       <BallotChoiceControls
@@ -191,16 +211,26 @@ export function DrepQueue({
         action={row.action}
         previousChoice={row.vote?.choice}
       />
-      <BallotRationaleDraft
-        credential={session.credential}
-        action={row.action}
-      />
+      {row.hasEntry && (
+        <Modal
+          size="rationale"
+          title={t('ballot.rationaleLabel')}
+          trigger={
+            <Button variant="secondary">{t('ballot.rationaleLabel')}</Button>
+          }
+        >
+          <BallotRationaleDraft
+            credential={session.credential}
+            action={row.action}
+          />
+        </Modal>
+      )}
       {row.hasRationale && !row.hasEntry && (
         <span className="type-caption text-text-secondary">
           {t('rationale.draftLabel')}
         </span>
       )}
-    </div>
+    </article>
   );
 
   const renderBody = (): ReactNode => {
@@ -345,17 +375,46 @@ export function DrepQueue({
             </table>
           </div>
         ) : shown.length ? (
-          <Table<(typeof rows)[number]>
-            caption={t('caption')}
-            tableFrom="md"
-            rows={shown}
-            getRowKey={(row) => row.action}
-            getRowClassName={() => 'bg-surface-raised'}
-            columns={[
-              { key: 'action', header: t('columns.action'), cell: renderRow },
-            ]}
-            renderCard={renderRow}
-          />
+          <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <nav
+              aria-label={t('caption')}
+              className="flex min-w-0 gap-3 overflow-auto p-1 lg:sticky lg:top-24 lg:max-h-[75dvh] lg:flex-col"
+            >
+              {shown.map((row) => (
+                <QueueButton
+                  key={row.action}
+                  aria-pressed={active.action === row.action}
+                  onClick={() => select(row.action)}
+                  className="border-border-subtle bg-surface-raised rounded-large aria-pressed:border-action-primary aria-pressed:bg-action-primary/10 flex w-4/5 shrink-0 flex-col gap-2 border p-4 text-start lg:w-full"
+                >
+                  <span className="type-caption text-text-secondary">
+                    {typeLabel(row)} ·{' '}
+                    {row.closesAt
+                      ? closesIn(row.closesAt)
+                      : t('epoch', { epoch: row.expiryEpoch })}
+                  </span>
+                  <strong className="wrap-anywhere">
+                    {active.action === row.action && (
+                      <span aria-hidden="true">▸ </span>
+                    )}
+                    {row.title ?? t('review.untitled')}
+                  </strong>
+                  <span className="flex flex-wrap items-center gap-2">
+                    <QueueStatusBadge
+                      status={row.queueStatus}
+                      withLine={false}
+                    />
+                    {row.signals.count > 0 && (
+                      <span className="type-caption">
+                        {t('signalledCount', { count: row.signals.count })}
+                      </span>
+                    )}
+                  </span>
+                </QueueButton>
+              ))}
+            </nav>
+            {renderRow(active)}
+          </div>
         ) : (
           <StatePanel headingLevel={2} title={t('filteredEmpty')}>
             {t('legend')}
@@ -398,13 +457,13 @@ export function DrepQueue({
           {(query.isError || (query.isSuccess && !rows.length)) && readFallback}
         </div>
       ) : (
-        <div className="grid min-w-0 items-start gap-8 min-[1280px]:grid-cols-[minmax(0,1fr)_432px]">
-          <div className="flex min-w-0 flex-col gap-5">{renderBody()}</div>
+        <div className="flex min-w-0 flex-col gap-5">
           <Ballot
             credential={session.credential}
             actions={query.data?.actions ?? []}
             queue
           />
+          {renderBody()}
         </div>
       )}
       <div className="flex flex-wrap gap-2">

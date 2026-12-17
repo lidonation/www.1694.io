@@ -5664,6 +5664,13 @@
     "lead": "{name} · {delegators, number} người ủy quyền · {stake} đã ủy quyền cho bạn",
     "leadNoCount": "{name} · {stake} đã ủy quyền cho bạn",
     "unnamed": "DRep của bạn",
+    "builder": "Tạo giao dịch",
+    "asks": "Nội dung đề xuất",
+    "unverifiedAsk": "Không có nội dung đã xác minh.",
+    "requestAmount": "Yêu cầu: {amount}",
+    "limitShare": "{share} NCL hiện tại",
+    "sameEntity": "Đề xuất cùng tổ chức trên lá phiếu",
+    "combinedRequests": "Tổng yêu cầu: {amount}",
     "statusLabel": "Trạng thái",
     "orderLabel": "Thứ tự",
     "filters": {
