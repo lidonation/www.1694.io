@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { getDRepAnalytics } from '@/services/requests/getDRepAnalytics';
 import { useAnalyticsHistory } from '@/hooks/useAnalyticsHistory';
@@ -11,7 +12,10 @@ import {
   type AnalyticsData,
   type AnalyticsPeriod,
 } from './analytics.types';
-import type { DRepAnalyticsResponse } from './drepAnalytics.types';
+import type {
+  DRepAnalyticsResponse,
+  DRepPopulationMode,
+} from './drepAnalytics.types';
 import {
   useDRepAnalyticsContent,
   useDRepTranslations,
@@ -20,6 +24,7 @@ import { DRepPopulation } from './DRepPopulation';
 import { AnalyticsFrame } from './AnalyticsFrame';
 
 export function DRepAnalytics() {
+  const [mode, setMode] = useState<DRepPopulationMode>('active');
   const search = useSearchParams().toString();
   const address = readAnalyticsAddress(
     '/analytics/dreps',
@@ -30,7 +35,8 @@ export function DRepAnalytics() {
   const history = useAnalyticsHistory('dreps', period, getDRepAnalytics);
   return (
     <DRepAnalyticsView
-      snapshot={<DRepPopulation />}
+      mode={mode}
+      snapshot={<DRepPopulation mode={mode} onChange={setMode} />}
       response={history.data}
       period={period}
       loading={history.isLoading}
@@ -44,6 +50,7 @@ export function DRepAnalytics() {
 }
 
 export function DRepAnalyticsView({
+  mode = 'compare',
   snapshot,
   response,
   period,
@@ -52,6 +59,7 @@ export function DRepAnalyticsView({
   refreshing,
   onRetry,
 }: {
+  mode?: DRepPopulationMode;
   snapshot?: React.ReactNode;
   response?: DRepAnalyticsResponse;
   period: AnalyticsPeriod | null;
@@ -60,7 +68,7 @@ export function DRepAnalyticsView({
   refreshing: boolean;
   onRetry: () => void;
 }) {
-  const content = useDRepAnalyticsContent(response, period, onRetry);
+  const content = useDRepAnalyticsContent(response, period, onRetry, mode);
   const t = useDRepTranslations();
   let data: AnalyticsData = { status: loading ? 'loading' : 'error' };
   if (response) {

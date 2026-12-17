@@ -82,7 +82,13 @@ export function AnalyticsSections(props: Props) {
               <h2 id="analytics-charts" className="sr-only">
                 {t('charts')}
               </h2>
-              <div className="gap-space-5 shell:columns-2">
+              <div
+                className={
+                  content?.pairedCharts
+                    ? 'gap-space-5 shell:grid-cols-2 grid'
+                    : 'gap-space-5 shell:columns-2'
+                }
+              >
                 {charts.map((chart, index) => (
                   <section
                     key={chart.id}
@@ -90,9 +96,13 @@ export function AnalyticsSections(props: Props) {
                     tabIndex={-1}
                     aria-label={chart.title}
                     className={cx(
-                      'mb-space-5 min-w-0 scroll-mt-24 break-inside-avoid',
+                      'min-w-0 scroll-mt-24 break-inside-avoid',
+                      // The grid gap already spaces rows; columns need a margin.
+                      !content?.pairedCharts && 'mb-space-5',
                       (chart.fullWidth ?? index === 0) &&
-                        'shell:[column-span:all]',
+                        (content?.pairedCharts
+                          ? 'shell:col-span-2'
+                          : 'shell:[column-span:all]'),
                       focusRing,
                     )}
                   >
