@@ -112,6 +112,27 @@ test('health reports version and freshness without values', async () => {
   expect(body).not.toHaveProperty('values');
 });
 
+test('private observation authenticates and returns only backend-observed settings', async () => {
+  stored = revision(1, false);
+  await service.refresh();
+  const path = '/runtime-config/observed';
+  await api().get(path).expect(404);
+  await api().get(path).set('Authorization', 'Bearer wrong').expect(404);
+  const response = await api()
+    .get(path)
+    .set('Authorization', `Bearer ${'t'.repeat(40)}`)
+    .expect(200);
+  expect(response.headers['cache-control']).toBe('no-store');
+  expect(response.body).toMatchObject({
+    environment: 'mainnet',
+    revision: 1,
+    status: 'fresh',
+    effective: { 'claim-mail': false, 'treasury-drep-turnout': false },
+  });
+  expect(response.body).not.toHaveProperty('effective.entity-claim-entry');
+  expect(response.body).not.toHaveProperty('effective.sitemap');
+});
+
 test('the server gate follows the current revision, whatever a client rendered', async () => {
   stored = revision(1, true);
   await service.refresh();

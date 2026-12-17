@@ -72,6 +72,7 @@ export interface Config {
     publications: Publication;
     'operations-settings': OperationsSetting;
     'runtime-config-revisions': RuntimeConfigRevision;
+    'runtime-config-proposals': RuntimeConfigProposal;
     'payload-kv': PayloadKv;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -83,6 +84,7 @@ export interface Config {
     publications: PublicationsSelect<false> | PublicationsSelect<true>;
     'operations-settings': OperationsSettingsSelect<false> | OperationsSettingsSelect<true>;
     'runtime-config-revisions': RuntimeConfigRevisionsSelect<false> | RuntimeConfigRevisionsSelect<true>;
+    'runtime-config-proposals': RuntimeConfigProposalsSelect<false> | RuntimeConfigProposalsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -210,6 +212,36 @@ export interface RuntimeConfigRevision {
     | boolean
     | null;
   publishedBy?: string | null;
+  audit?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  promotedPreviewRevision?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "runtime-config-proposals".
+ */
+export interface RuntimeConfigProposal {
+  id: number;
+  basedOn: number;
+  environment: string;
+  proposal:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -332,6 +364,19 @@ export interface RuntimeConfigRevisionsSelect<T extends boolean = true> {
   reason?: T;
   values?: T;
   publishedBy?: T;
+  audit?: T;
+  promotedPreviewRevision?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "runtime-config-proposals_select".
+ */
+export interface RuntimeConfigProposalsSelect<T extends boolean = true> {
+  basedOn?: T;
+  environment?: T;
+  proposal?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -13,6 +13,7 @@ import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Alert } from '@/components/ui/Alert';
 import { AdaAmount, DateValue } from '@/components/formatting/Values';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
+import { UpstreamPollSummary } from '@/components/budget/UpstreamPollSummary';
 import { ActionId } from '@/components/governance/ActionId';
 import { MandateActionCard } from '@/components/budget/MandateActionCard';
 import { FigureStub } from '@/components/budget/FigureStub';
@@ -383,6 +384,33 @@ export function ProposalPage({
             <p className="type-body-small text-text-secondary">
               {t('archiveNotice')}
             </p>
+          )}
+          {record?.upstreamText && (
+            <section
+              aria-label={t('upstreamSource')}
+              className="gap-space-4 flex flex-col"
+            >
+              <h2 className="type-title-md">{t('upstreamSource')}</h2>
+              {record.upstreamText.withdrawn && <p>{t('upstreamWithdrawn')}</p>}
+              {record.upstreamPoll && (
+                <UpstreamPollSummary poll={record.upstreamPoll} />
+              )}
+              {record.upstreamText.summary && (
+                <div>
+                  <h3 className="type-title-sm">{t('upstreamSummary')}</h3>
+                  {text(record.upstreamText.summary)}
+                </div>
+              )}
+              {record.upstreamText.rationale && (
+                <div>
+                  <h3 className="type-title-sm">{t('upstreamRationale')}</h3>
+                  {text(record.upstreamText.rationale)}
+                </div>
+              )}
+              <Link external href={record.upstreamText.viewUrl}>
+                {t('viewAtIntersect')}
+              </Link>
+            </section>
           )}
           {detail.sourceFailed && (
             <>

@@ -8,7 +8,7 @@ const title =
 const survey = { txHash: 'b'.repeat(64), index: 0, source: 'platform' };
 for (const width of [375, 768, 1280, 1536]) {
   for (const theme of ['light', 'dark']) {
-    it(`${width}px ${theme}: role ballot persists, reviews actual bytes and restores sheet focus`, () => {
+    it(`${width}px ${theme}: role ballot reviews inline and preserves choices on the action page`, () => {
       let entries = [
         {
           action,
@@ -136,25 +136,13 @@ for (const width of [375, 768, 1280, 1536]) {
       cy.wait('@plan');
       cy.get('html').should('have.attr', 'data-theme', theme);
       cy.contains('h1', 'Voting Center').should('be.visible');
-      if (width >= 1280) {
-        cy.get('.ballot-column')
-          .should('be.visible')
-          .invoke('outerWidth')
-          .should('eq', 432);
-        cy.get('.ballot-dock').should('not.be.visible');
-      } else {
-        cy.get('.ballot-dock').should('be.visible');
-        cy.get('.ballot-dock button').contains('Review').click();
-        cy.get('[role=dialog]').should('be.visible');
-      }
+      cy.contains('button', 'Review ballot (1)')
+        .should('have.attr', 'aria-expanded', 'false')
+        .click();
+      cy.get('[data-ballot-builder]').should('be.visible');
+      cy.get('.ballot-dock').should('not.exist');
       cy.contains(':visible', '900 of 16,384 bytes').should('exist');
-      cy.get('[data-ballot-transaction] strong:visible').each(($choice) => {
-        expect($choice[0].getBoundingClientRect().height).to.be.at.most(
-          parseFloat(getComputedStyle($choice[0]).lineHeight) + 1,
-        );
-      });
-
-      cy.get(width >= 1280 ? '.ballot-column' : '[role=dialog]')
+      cy.get('[data-ballot-builder]')
         .find('[data-ballot-transaction] [role=checkbox]:visible')
         .click();
       cy.wait('@save');
@@ -166,12 +154,10 @@ for (const width of [375, 768, 1280, 1536]) {
       cy.document().then((doc) =>
         expect(doc.documentElement.scrollWidth).to.be.at.most(width),
       );
-      if (width >= 1280) cy.scrollTo('top');
+      cy.scrollTo('top');
       cy.screenshot(`role-ballot-${width}-${theme}`, { capture: 'viewport' });
-      if (width < 1280) {
-        cy.get('[role=dialog] button').first().click();
-        cy.get('.ballot-dock button').should('be.focused');
-      }
+      cy.contains('button', 'Review ballot (1)').click().should('be.focused');
+      cy.get('[data-ballot-builder]').should('not.be.visible');
       cy.contains('a:visible', title).click();
       cy.location('pathname', { timeout: 60000 }).should(
         'include',

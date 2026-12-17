@@ -3254,6 +3254,11 @@
     "snapshotPending": "投票力のスナップショットが記録されていません。最終的なシェアは確定待ちです。"
   },
   "proposalToolbar": {
+    "upstreamLastRead": "Intersect から毎時更新。最終取得：<date></date>。",
+    "upstreamFinalRead": "Intersect の最終記録。最終取得：<date></date>。",
+    "upstreamStale": "Intersect との最後の同期から2時間以上経過しています。",
+    "upstreamNotSynced": "このサイクルはまだ Intersect と同期されていません。",
+    "offchainOnly": "{count, plural, other {オンチェーンアクションのない同期済み提案 # 件}}",
     "search": "提案を検索",
     "searchPlaceholder": "名前で検索",
     "onchain": "オンチェーン",
@@ -3314,6 +3319,15 @@
     "countsRegion": "サイクルの件数とダウンロード"
   },
   "proposalCards": {
+    "withdrawn": "取り下げ済み",
+    "ekklesiaSource": "オフチェーン · Ekklesia",
+    "intersectSource": "オフチェーン · Intersect",
+    "upstreamYesShare": "賛成：賛成と反対の投票力の {share, number, percent}",
+    "upstreamResponses": "{count, plural, other {回答 # 件}}",
+    "upstreamCertified": "認証済み",
+    "upstreamCertifiedOn": "<date></date> に認証済み",
+    "upstreamHistorical": "過去の最終結果",
+    "upstreamProvisional": "暫定",
     "notOnChain": "オンチェーンなし",
     "actionInternal": "オンチェーン · {type} · {status}",
     "actionExternal": "オンチェーン · {type} · {destination}",
@@ -3424,6 +3438,11 @@
     "undatedNoEpoch": "日付を取得できません · エポックを取得できません"
   },
   "proposalDetail": {
+    "upstreamSource": "Intersect のオフチェーン提案",
+    "upstreamWithdrawn": "取り下げ済み",
+    "upstreamSummary": "概要",
+    "upstreamRationale": "理由",
+    "viewAtIntersect": "Intersect で表示",
     "archiveNotice": "閲覧専用です。この提案と議論は、Preview ではなく GovTool の 2025 年 Cardano メインネットアーカイブに由来します。",
     "archivePoll": "アーカイブされた投票の最終結果",
     "archiveCounts": "賛成：{yes, number} 票。反対：{no, number} 票。",

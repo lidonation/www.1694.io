@@ -3254,6 +3254,11 @@
     "snapshotPending": "Chưa ghi nhận ảnh chụp quyền biểu quyết. Tỷ lệ cuối cùng đang chờ."
   },
   "proposalToolbar": {
+    "upstreamLastRead": "Cập nhật mỗi giờ từ Intersect. Lần đọc gần nhất: <date></date>.",
+    "upstreamFinalRead": "Bản ghi chính thức của Intersect. Lần đọc gần nhất: <date></date>.",
+    "upstreamStale": "Lần đồng bộ thành công gần nhất từ Intersect đã quá hai giờ.",
+    "upstreamNotSynced": "Chu kỳ này chưa được đồng bộ thành công từ Intersect.",
+    "offchainOnly": "{count, plural, other {# đề xuất đã đồng bộ không có hành động trên chuỗi}}",
     "search": "Tìm đề xuất",
     "searchPlaceholder": "Tìm theo tên",
     "onchain": "Trên chuỗi",
@@ -3314,6 +3319,15 @@
     "countsRegion": "Số lượng chu kỳ và tải xuống"
   },
   "proposalCards": {
+    "withdrawn": "Đã rút",
+    "ekklesiaSource": "Ngoài chuỗi · Ekklesia",
+    "intersectSource": "Ngoài chuỗi · Intersect",
+    "upstreamYesShare": "Tán thành: {share, number, percent} tổng quyền biểu quyết Tán thành và Phản đối",
+    "upstreamResponses": "{count, plural, other {# phản hồi}}",
+    "upstreamCertified": "Đã chứng nhận",
+    "upstreamCertifiedOn": "Đã chứng nhận ngày <date></date>",
+    "upstreamHistorical": "Kết quả cuối cùng trong quá khứ",
+    "upstreamProvisional": "Tạm thời",
     "notOnChain": "Chưa lên chuỗi",
     "actionInternal": "Trên chuỗi · {type} · {status}",
     "actionExternal": "Trên chuỗi · {type} · {destination}",
@@ -3424,6 +3438,11 @@
     "undatedNoEpoch": "Không có ngày · Không có epoch"
   },
   "proposalDetail": {
+    "upstreamSource": "Đề xuất ngoài chuỗi từ Intersect",
+    "upstreamWithdrawn": "Đã rút",
+    "upstreamSummary": "Tóm tắt",
+    "upstreamRationale": "Lý do",
+    "viewAtIntersect": "Xem tại Intersect",
     "archiveNotice": "Chỉ đọc. Đề xuất này và phần thảo luận đến từ kho lưu trữ Cardano mainnet năm 2025 của GovTool, không phải Preview.",
     "archivePoll": "Kết quả cuối cùng của cuộc thăm dò đã lưu trữ",
     "archiveCounts": "Có: {yes, number} phiếu. Không: {no, number} phiếu.",

@@ -37,7 +37,7 @@ const group = () => ({
 });
 function show(
   actionRef?: string,
-  role: 'spo' | 'committee' = 'spo',
+  role: 'spo' | 'committee' | 'drep' = 'spo',
   rationale = false,
 ) {
   const page = render(
@@ -55,13 +55,20 @@ function show(
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );
-  if (!actionRef)
+  if (!actionRef && role !== 'drep') {
     fireEvent.click(screen.getByRole('button', { name: 'Cast votes' }));
+    openReview();
+  }
   return page;
 }
+function openReview() {
+  fireEvent.click(screen.getByRole('button', { name: /^Review ballot \(/ }));
+}
+const builderRegion = () =>
+  screen.getByRole('region', { name: 'Transaction builder' });
 async function toPrepare() {
-  const ballot = within(screen.getByRole('complementary'));
-  const next = await ballot.findByRole('button', { name: 'Continue' });
+  const ballot = within(builderRegion());
+  const next = await ballot.findByRole('button', { name: 'Review and sign' });
   await vi.waitFor(() => expect(next).toBeEnabled());
   fireEvent.click(next);
   fireEvent.click(
@@ -117,12 +124,53 @@ test.each(['spo', 'committee'] as const)(
     fireEvent.click(screen.getByRole('button', { name: 'Read view' }));
     expect(container.querySelector('[data-ballot-page]')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Cast votes' }));
-    const page = container.querySelector<HTMLElement>('[data-ballot-page]');
-    const column = screen.getByRole('complementary');
-    expect(page?.style.getPropertyValue('--ballot-dock-height')).toBe('0px');
-    expect(column.style.getPropertyValue('--sticky-aside-top')).toBe('24px');
+    expect(
+      screen.queryByRole('region', { name: 'Transaction builder' }),
+    ).not.toBeInTheDocument();
+    openReview();
+    expect(await screen.findByText('Transaction 1 of 1')).toBeVisible();
+    expect(container.querySelector('.ballot-dock')).toBeNull();
   },
 );
+
+test('reviews a DRep offline ballot inline without replacing the voting card', async () => {
+  const { container } = show(undefined, 'drep');
+  const toggle = await screen.findByRole('button', {
+    name: 'Review ballot (1)',
+  });
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(
+    screen.queryByRole('region', { name: 'Transaction builder' }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('complementary', { name: 'Your ballot' }),
+  ).not.toBeInTheDocument();
+  const choice = await screen.findByRole('radio', { name: 'Yes' });
+  expect(choice.closest('.cast-card footer')).not.toBeNull();
+  expect(container.querySelector('.ballot-dock')).toBeNull();
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  const builder = within(
+    screen.getByRole('region', { name: 'Transaction builder' }),
+  );
+  expect(await builder.findByText('Transaction 1 of 1')).toBeVisible();
+  expect(
+    builder.getByRole('combobox', { name: 'Vote on A governance action' }),
+  ).toBeVisible();
+  expect(choice).toBeVisible();
+  fireEvent.click(builder.getByRole('button', { name: 'Review and sign' }));
+  expect(
+    await builder.findByRole('button', { name: en.votingFees.sponsored }),
+  ).toBeVisible();
+  expect(api.post.mock.calls.map(([url]) => url)).not.toContain(
+    '/voting-center/role-votes/build',
+  );
+  fireEvent.click(toggle);
+  expect(choice).toBeVisible();
+  expect(
+    screen.queryByRole('region', { name: 'Transaction builder' }),
+  ).not.toBeInTheDocument();
+});
 
 test('offers a rationale link for an eligible committee vote', async () => {
   show(action, 'committee');
@@ -265,9 +313,9 @@ test.each(['sponsorship_limit_reached', 'sponsorship_unavailable'] as const)(
   async (code) => {
     api.post.mockRejectedValueOnce({ response: { data: { code } } });
     show();
-    const ballot = screen.getByRole('complementary');
+    const ballot = builderRegion();
     fireEvent.click(
-      await within(ballot).findByRole('button', { name: 'Continue' }),
+      await within(ballot).findByRole('button', { name: 'Review and sign' }),
     );
     expect(
       await within(ballot).findByText(en.votingFees[code]),
@@ -289,7 +337,9 @@ test('removal preserves a newer choice saved in another tab', async () => {
       entries = [{ ...entries[0], inBallot: false }];
     return { data: { entries } };
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Remove from ballot' }));
+  fireEvent.click(
+    within(builderRegion()).getByRole('button', { name: 'Remove from ballot' }),
+  );
   await vi.waitFor(() =>
     expect(api.post).toHaveBeenCalledWith(
       `/voting-center/ballot/${encodeURIComponent(action)}/remove`,
@@ -312,7 +362,7 @@ test('blocks building after a failed survey preference save until retry succeeds
     }),
   );
   const retry = await screen.findByRole('button', { name: 'Try again' });
-  expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Review and sign' })).toBeEnabled();
   const sign = await toPrepare();
   expect(sign).toBeDisabled();
   fireEvent.click(sign);
@@ -321,8 +371,12 @@ test('blocks building after a failed survey preference save until retry succeeds
     expect.anything(),
   );
   fireEvent.click(retry);
-  await vi.waitFor(() => expect(sign).toBeEnabled());
-  fireEvent.click(screen.getByRole('button', { name: /Your ballot/ }));
+  expect(
+    await screen.findByRole('button', { name: 'Review and sign' }),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole('button', { name: 'Sign your votes' }),
+  ).not.toBeInTheDocument();
   expect(
     await screen.findByText('Survey answer not included by your choice.'),
   ).toBeInTheDocument();
@@ -332,10 +386,7 @@ test('shows a retry without a mobile dock when adding the first vote fails', asy
   api.put.mockRejectedValueOnce(new Error('offline'));
   const { container } = show();
   fireEvent.click(await screen.findByRole('button', { name: 'Add to ballot' }));
-  const notices = container.querySelector<HTMLElement>(
-    '.ballot-empty-notices',
-  )!;
-  const retry = await within(notices).findByRole('button', {
+  const retry = await within(builderRegion()).findByRole('button', {
     name: 'Try again',
   });
   expect(container.querySelector('.ballot-dock')).toBeNull();
@@ -377,7 +428,11 @@ test('a changed server plan clears the review and requires review again, never r
   expect(
     screen.queryByRole('button', { name: 'Sign your votes' }),
   ).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Review ballot' }));
+  fireEvent.click(
+    within(builderRegion()).getByRole('button', {
+      name: 'Review ballot',
+    }),
+  );
   expect(
     await screen.findByRole('button', { name: 'Sign your votes' }),
   ).toBeEnabled();
@@ -389,14 +444,14 @@ test('a failed ballot read cannot build or overwrite a saved ballot and offers r
   });
   show();
   expect(
-    await within(screen.getByRole('complementary')).findByText(
+    await within(builderRegion()).findByText(
       'Your ballot could not be loaded.',
     ),
   ).toBeInTheDocument();
   expect(api.post).not.toHaveBeenCalled();
   expect(api.put).not.toHaveBeenCalled();
   expect(
-    within(screen.getByRole('complementary')).getByRole('button', {
+    within(builderRegion()).getByRole('button', {
       name: 'Try again',
     }),
   ).toBeEnabled();
@@ -405,11 +460,11 @@ test('a failed ballot read cannot build or overwrite a saved ballot and offers r
 test('names closed actions outside the hidden desktop ballot when the last vote leaves', async () => {
   entries = [{ ...entries[0], inBallot: false, removedReason: 'closed' }];
   const { container } = show();
-  await vi.waitFor(() =>
-    expect(container.querySelector('.ballot-empty-notices')).toHaveTextContent(
-      'left the ballot: the action is no longer open for voting',
+  expect(
+    await screen.findByText(
+      /left the ballot: the action is no longer open for voting/,
     ),
-  );
+  ).toBeVisible();
   expect(container.querySelector('.ballot-dock')).toBeNull();
 });
 
@@ -513,14 +568,14 @@ test('does not switch to saved signing progress while preparing a new batch', as
 
 test('walks the role ballot one decision at a time and keeps earlier steps editable', async () => {
   show(undefined, 'committee');
-  const ballot = within(screen.getByRole('complementary'));
+  const ballot = within(builderRegion());
   const step = (name: string) =>
     ballot.getByRole('button', { name: new RegExp(name) });
   expect(await ballot.findByText('Transaction 1 of 1')).toBeInTheDocument();
   expect(step('Your ballot')).toHaveAttribute('aria-expanded', 'true');
   expect(step('Prepare transactions')).toHaveAttribute('aria-disabled', 'true');
   expect(step('Your ballot')).not.toHaveFocus();
-  fireEvent.click(ballot.getByRole('button', { name: 'Continue' }));
+  fireEvent.click(ballot.getByRole('button', { name: 'Review and sign' }));
   expect(step('Transaction fee')).toHaveAttribute('aria-expanded', 'true');
   expect(step('Transaction fee')).toHaveFocus();
   expect(
@@ -563,10 +618,12 @@ test('paying the fee yourself asks for a payment wallet, then allows a donation 
     lace: { name: 'Lace', apiVersion: '1', enable: async () => wallet },
   });
   show();
-  const ballot = within(screen.getByRole('complementary'));
+  const ballot = within(builderRegion());
   const step = (name: string) =>
     ballot.getByRole('button', { name: new RegExp(name) });
-  fireEvent.click(await ballot.findByRole('button', { name: 'Continue' }));
+  fireEvent.click(
+    await ballot.findByRole('button', { name: 'Review and sign' }),
+  );
   fireEvent.click(ballot.getByRole('button', { name: en.votingFees.selfPay }));
   expect(step('Payment wallet')).toHaveAttribute('aria-expanded', 'true');
   fireEvent.click(await ballot.findByRole('button', { name: 'Lace' }));
@@ -588,6 +645,18 @@ test('paying the fee yourself asks for a payment wallet, then allows a donation 
       expect.anything(),
     ),
   );
+});
+
+test('identifies untitled eligible actions by ID on the cast card', async () => {
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation(async (url: string, ...rest: unknown[]) =>
+    url.endsWith('/queue')
+      ? { data: { actions: [{ action, type: 'info', expiryEpoch: 614 }] } }
+      : get(url, ...rest),
+  );
+  show();
+  const card = await screen.findByRole('article');
+  expect(within(card).getByRole('link', { name: action })).toBeVisible();
 });
 
 test('returns to the ballot step when a vote is added from the queue, without moving focus', async () => {
@@ -614,10 +683,10 @@ test('returns to the ballot step when a vote is added from the queue, without mo
     return { data: { entries } };
   });
   show();
-  const ballot = within(screen.getByRole('complementary'));
+  const ballot = within(builderRegion());
   const step = (name: string) =>
     ballot.getByRole('button', { name: new RegExp(name) });
-  const next = await ballot.findByRole('button', { name: 'Continue' });
+  const next = await ballot.findByRole('button', { name: 'Review and sign' });
   await vi.waitFor(() => expect(next).toBeEnabled());
   fireEvent.click(next);
   expect(step('Transaction fee')).toHaveAttribute('aria-expanded', 'true');
@@ -630,6 +699,6 @@ test('returns to the ballot step when a vote is added from the queue, without mo
   );
   expect(step('Transaction fee')).toHaveAttribute('aria-disabled', 'true');
   expect(link).toHaveFocus();
-  fireEvent.click(ballot.getByRole('button', { name: 'Continue' }));
+  fireEvent.click(ballot.getByRole('button', { name: 'Review and sign' }));
   expect(step('Transaction fee')).toHaveAttribute('aria-expanded', 'true');
 });

@@ -27,6 +27,18 @@
     secretKeyRef:
       name: {{ .readTokenSecret | quote }}
       key: RUNTIME_CONFIG_READ_TOKEN
+{{- if .observerService }}
+- name: RUNTIME_CONFIG_OBSERVER_URL
+  value: {{ printf "http://%s.%s.svc.cluster.local" .observerService .allowFrom.namespace | quote }}
+{{- end }}
+{{- if .promotionKeySecret }}
+{{- $key := ternary "RUNTIME_CONFIG_PROMOTION_PRIVATE_KEY" "RUNTIME_CONFIG_PROMOTION_PUBLIC_KEY" (eq .network "preview") }}
+- name: {{ $key }}
+  valueFrom:
+    secretKeyRef:
+      name: {{ .promotionKeySecret | quote }}
+      key: {{ $key }}
+{{- end }}
 {{- end }}
 {{- end }}
 {{- end -}}

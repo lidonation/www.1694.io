@@ -48,4 +48,13 @@ if render preview $runtime --set runtimeConfig.network=staging > "$scratch/bad" 
 grep -q 'preview or mainnet' "$scratch/bad"
 if render preview --set runtimeConfig.network=preview > "$scratch/bad" 2>&1; then exit 1; fi
 grep -q 'together' "$scratch/bad"
+# shellcheck disable=SC2086
+render preview $runtime --set runtimeConfig.observerService=app-backend --set runtimeConfig.promotionKeySecret=promotion-signing > "$scratch/observer"
+grep -q 'http://app-backend.voltaire-preview.svc.cluster.local' "$scratch/observer"
+grep -q 'port: 8000, protocol: TCP' "$scratch/observer"
+grep -q 'key: RUNTIME_CONFIG_PROMOTION_PRIVATE_KEY' "$scratch/observer"
+# shellcheck disable=SC2086
+render production $runtime --set runtimeConfig.network=mainnet --set runtimeConfig.promotionKeySecret=promotion-verify > "$scratch/promote"
+grep -q 'key: RUNTIME_CONFIG_PROMOTION_PUBLIC_KEY' "$scratch/promote"
+! grep -q 'PROMOTION_PRIVATE_KEY' "$scratch/promote" || exit 1
 echo 'Payload chart defaults, pinning, namespace separation, backup, network, runtime reader and probes passed'

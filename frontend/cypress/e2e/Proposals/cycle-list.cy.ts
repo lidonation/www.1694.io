@@ -170,3 +170,56 @@ describe('#370 cycle list API integration', () => {
     cy.contains('No records yet').should('not.exist');
   });
 });
+
+it('lists a synced off-chain proposal alongside the on-chain rows', () => {
+  setup();
+  const id = '69fdc9b261c4f060e2fef6c9';
+  const body = {
+    ...fixture,
+    total: 3,
+    cycleTotals: { ...fixture.cycleTotals, offchainOnly: 1 },
+    data: [
+      ...fixture.data,
+      {
+        ...fixture.data[0],
+        id,
+        title: 'Synced Intersect proposal',
+        action: null,
+        poll: null,
+        upstream: { moduleId: id, ekklesiaId: null, withdrawn: true },
+      },
+    ],
+  };
+  cy.intercept({ method: 'GET', pathname: '/actions-proposals' }, body).as(
+    'mixedList',
+  );
+  cy.intercept(
+    { method: 'GET', pathname: '/actions-proposals/freshness' },
+    {
+      basis: 'upstream-sync',
+      final: false,
+      stale: true,
+      readAt: '2026-12-17T17:00:00.000Z',
+    },
+  );
+  cy.visit('/en/cardano-governance-proposals');
+  cy.wait('@mixedList');
+  cy.get('[data-slot=proposal-cards] article').should('have.length', 3);
+  cy.contains('1 synced proposal without an on-chain action').should(
+    'be.visible',
+  );
+  cy.contains('Updated hourly from Intersect').should('be.visible');
+  cy.contains(
+    'The last successful Intersect sync was more than two hours ago.',
+  ).should('be.visible');
+  cy.contains(
+    '[data-slot=proposal-cards] article',
+    'Synced Intersect proposal',
+  ).within(() => {
+    cy.contains('Withdrawn').should('be.visible');
+    cy.contains('Off-chain · Intersect').should('be.visible');
+    cy.contains('a', 'View proposal')
+      .should('have.attr', 'href')
+      .and('include', id);
+  });
+});
