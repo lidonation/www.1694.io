@@ -13,6 +13,10 @@ import {
   timelineFiguresFixture,
 } from '../src/tests/fixtures/timeline.ts';
 const require = createRequire(import.meta.url);
+// Weblate capture driver only; the timeline browser specs were retired.
+if (process.env.WEBLATE_CAPTURE !== '1')
+  throw new Error('Run through pnpm capture:weblate (WEBLATE_CAPTURE=1)');
+
 const requests = [];
 const api = createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
@@ -182,10 +186,7 @@ try {
         configFile: 'cypress.dev.config.ts',
         config: {
           baseUrl: base,
-          specPattern: process.env.TIMELINE_BROWSER_SPEC ?? [
-            'cypress/dev/timeline.cy.ts',
-            'cypress/dev/timelineReflow.cy.ts',
-          ],
+          specPattern: 'cypress/weblate/timeline.cy.ts',
         },
         env: { timelineId: TIMELINE_TEST_ID },
       },

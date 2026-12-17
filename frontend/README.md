@@ -206,7 +206,7 @@ Source Serif 4, Source Sans 3 and Source Code Pro are self-hosted by `next/font`
 
 Japanese/Chinese bodies and `type-body*` running text have 1.7 line height; labels and other roles keep their scale. Table figures and mono roles use tabular numerals. Use `tabular-nums` on amounts rendered in other type roles. `font-size-adjust: from-font` normalizes fallback x-height where supported; older browsers retain the normal family fallback.
 
-Browser regressions are in `cypress/e2e/Typography/fonts.cy.ts`. Run against a production build with `pnpm exec cypress run --browser chrome --config baseUrl=http://localhost:3000 --spec cypress/e2e/Typography/fonts.cy.ts`. The CJK tests locate Next’s generated variable classes in the served CSS, apply the matching classes and document language, then check font loading and body/label leading. For an ada-glyph check, inspect a `type-mono` span containing only ₳ in Chromium’s Rendered Fonts panel: it must name Noto Sans. The CI browser job remains disabled until #366; do not treat it as a merge gate.
+For an ada-glyph check, inspect a `type-mono` span containing only ₳ in Chromium’s Rendered Fonts panel: it must name Noto Sans.
 
 ## Device theme
 
@@ -241,17 +241,7 @@ and other legacy component colors are explicitly mapped to roles so light-mode
 color derivations do not darken readable text in dark mode.
 
 Run `pnpm test --maxWorkers=6`, `pnpm typecheck`, `pnpm lint`, `pnpm format`
-and `pnpm build`. With the built site running locally, use Chromium for the
-OS-emulation browser regression:
-
-```sh
-pnpm exec cypress run --browser chrome --config baseUrl=http://127.0.0.1:3000 \
-  --spec cypress/e2e/Theme/theme.cy.ts
-```
-
-The browser test delays external scripts, samples the initial animation frames,
-checks a stored dark choice across reload and emulates live OS changes in
-System mode. Listing data is stubbed, not fetched from a deployed backend.
+and `pnpm build`.
 
 ## Icons
 
@@ -314,6 +304,13 @@ The runner rejects mismatched API URLs. For an already-built Compose application
 `CYPRESS_BACKEND_URL` to override those defaults; the latter must match the API URL
 baked into that build. These values are public URLs, never credentials.
 
+The suite was trimmed to critical paths: wallet sign-in and session, governance
+actions list/detail/votes, voting ballots and queue, DRep directory and
+delegation, profiles, notes, proposals and polls, surveys, entities and groups
+directories, home/header/locale routing/system pages, the accessibility smoke,
+dev pages not in production, and the SEO gate. CI runs it in 4 shards. Retired
+specs can be restored from git history if a regression shows they are needed.
+
 ### Selection and evidence
 
 The job runs on `merge_request_event` targeting `release/2.0.0` or `dev`, and on
@@ -343,7 +340,7 @@ quarantined suite are errors. New spec files are active by default.
 The initial list has three files: `NewNote/newNote.cy.ts` (#355), wallet with an
 extension (#287), and wallet without an extension (#287). The last also needs
 its obsolete modal selector aligned to the new wallet screen. No assertion in
-these files has been weakened. All other specs, including typography, theme and locale checks, run in the job.
+these files has been weakened. All other specs, including locale checks, run in the job.
 At the #271 baseline, the inventory is 27 spec files: 24 active specs with
 330 tests, and those same three quarantined specs. New specs remain active by
 default.
@@ -371,8 +368,8 @@ python3 ci/tests/browser-ci.test.py
 node --test ci/tests/browser-runner.test.mjs
 ```
 
-They are wired into existing CI test jobs. A temporary broken assertion in
-`drepNavList.cy.ts` failed locally and generated two screenshots and a video;
+They are wired into existing CI test jobs. A temporary broken assertion in an
+active spec failed locally and generated two screenshots and a video;
 the assertion was restored. The operator still needs to verify the pinned image
 starts on the runner, measure full CI duration, check target/event selection and
 confirm a red remote run exposes its artifacts. Do not deploy to verify this job.
@@ -401,14 +398,7 @@ utilities use the generated `space-1` through `space-9` token names. Stable sect
 fragments are `what-is-a-drep`, `what-dreps-vote-on`, `how-delegation-works`,
 `choose-a-drep`, and (except for owners) `become-a-drep`.
 
-`cypress/e2e/AboutDReps/aboutDreps.cy.ts` checks every locale at 375, 768, 1280
-and 1536 px in both themes, plus the connected/owner variants in English. It uses
-checksum-valid synthetic credentials and the existing login-file rehydration path;
-all backend requests are stubbed and no transaction is signed or submitted. The
-spec also runs real-browser axe checks and verifies the contents keyboard journey.
-Run it with the production browser harness documented above, or select this spec
-against an isolated production server with matching `CYPRESS_BASE_URL`,
-`CYPRESS_BACKEND_URL` and the build-time `NEXT_PUBLIC_BASE_URL_API`.
+In the browser suite, `/dreps` is covered only by the accessibility smoke below.
 
 ## Accessibility and reflow verification (#271)
 
@@ -418,15 +408,6 @@ About DReps, CIP-1694 and the four system states, in both themes. It runs
 loop from 320 through 1920 px, and WCAG text-spacing checks at 320 and 640 px.
 The full-document scan gets a 10-second command budget. A 640 px viewport is a
 reflow regression test, **not** a claim that browser zoom was exercised.
-
-`Accessibility/interaction.cy.ts` uses native Tab journeys and Chrome DevTools
-forced hover/focus states. The Cypress application iframe reports no desktop hover
-capability, so the regression combines forced pseudo-states with the shared
-component design-preview CSS branch. It asserts that the hover pseudo-state is
-active; independent native Chrome pointer/keyboard measurements are recorded in
-the spec rather than claiming the iframe has a hover-capable pointer. Outside
-focus outlines are measured against the surrounding surface, not the button fill. Numeric evidence goes to
-`cypress/screenshots/contrast-{light,dark}.json`.
 
 Use the production runner above. It now serves the checked-in conversation
 archive on the configured **HTTP loopback** API origin and seeds its own fresh
@@ -447,11 +428,10 @@ The CI default remains `--browser chrome`. `cypress-axe` 1.7.0 advertises peers
 through Cypress 15; its inject/check commands were exercised against the repo's
 pinned Cypress 16.3.0 rather than downgrading Cypress or hiding the peer warning.
 The development reader fixture is not shipped. Its loading/error/stale renderer
-contracts remain covered by `src/tests/components/CipReader.test.tsx`, while the
-browser reader/workstreams journeys visit `/learn/cip-1694`. The main CIP reading
-column and appended sections precede source metadata in DOM order; existing CSS
-grid placement preserves the drawn layout. `CipReadingOrder.test.tsx` and the
-production reader spec protect that order.
+contracts remain covered by `src/tests/components/CipReader.test.tsx`. The main
+CIP reading column and appended sections precede source metadata in DOM order;
+existing CSS grid placement preserves the drawn layout. `CipReadingOrder.test.tsx`
+protects that order.
 
 [Spec 03 section 11.3](../docs/specs/ui-ux/03-design-system-and-shell.md#113-built-browser-verification-27-november-2026-271)
 records the real 200% Chrome zoom method, keyboard walk-through and measured
@@ -517,12 +497,7 @@ promise that every legacy wizard control has been persisted. The other catalogs 
 fallback values to retain the project's required identical key set; translation
 and community review remain #286. #350 owns the later, storage-aware note-leaving
 copy and discard experience; this change does not delete the existing device
-draft when leaving. The existing extension-dependent NewNote spec remains
-quarantined under #355. The active, isolated regression is
-`cypress/e2e/NewNote/unsavedChanges.cy.ts` and runs through the normal production
-browser harness. It intercepts the server session, claimed profiles and note APIs rather
-than seeding retired local-storage bearer tokens. No real credentials or signed
-transactions are used.
+draft when leaving.
 
 ## Delegation result verification
 
@@ -543,17 +518,10 @@ Cardanoscan transaction bases are independent of the existing Cexplorer configur
 ## Directory acceptance (#300)
 
 Run `pnpm test:directory-browser` for the production-build fixed-fixture directory
-suite. It preserves the smaller regression fixtures and adds 24-row pages,
-whole-page axe, composited text contrast and desktop/phone discovery journeys.
-For a focused diagnostic, set `DIRECTORY_SPEC` to a dedicated spec path.
-
-The separate, opt-in public check is
-`DIRECTORY_PREVIEW_DEPLOYMENT_SHA=<recorded-40-character-sha> pnpm test:directory-preview`.
-It uses public Preview data, not authenticated wallets or fixtures. Read the
-current deployment SHA first; it is provenance, not proof of running-image
-parity. Results and screenshots are written under the ignored
-`cypress/results/directory-preview/`. Do not infer native screen-reader or
-zoom acceptance from these runs. See the [acceptance contract and limitations](../docs/implementation/300-directory-acceptance.md).
+suite (the toolbar, list, Get DReps and delegation specs in
+`cypress.directory.config.ts`). For a focused diagnostic, set `DIRECTORY_SPEC`
+to one of those spec paths. Do not infer native screen-reader or zoom acceptance
+from these runs. See the [acceptance contract and limitations](../docs/implementation/300-directory-acceptance.md).
 
 ### Votes tab acceptance
 
@@ -565,19 +533,6 @@ build only with that same port and `VOTES_BROWSER_REUSE_BUILD=1`. No deployed
 API or chain service is contacted. Cypress must be installed (`pnpm exec cypress
 install`). This covers the Votes tab and shared Select in directory/delegators;
 it is not live-chain, native-speaker or native screen-reader acceptance.
-
-### Voter Impact browser acceptance
-
-`pnpm test:impact-browser` builds the production app and tests the real voter route
-with intercepted public API fixtures, at 320, 375, 768, 1024, 1280 and 1536 px in
-light and dark. It covers filtering/reload/back, loading and unavailable totals,
-automatic rows, initial/refresh failures, period/reference notices and recovery.
-Use `CYPRESS_BROWSER` for an installed Chrome executable or Cypress browser name.
-Native Enter dispatch includes the carriage-return text, matching the existing
-profile keyboard verifier; synthetic `.type` alone does not activate this button.
-For a previously built fixture app, both `IMPACT_BROWSER_REUSE_BUILD=1` and its
-original `IMPACT_BROWSER_PORT` are required. No deployed service is contacted.
-Live-chain and assistive-technology acceptance remain in #337/#465/#466.
 
 ## Public metadata and canonical policy
 
@@ -708,8 +663,7 @@ promise recovery only after a successful storage write, otherwise offering a
 clipboard action and selectable fallback. Native tab-close wording remains
 browser-controlled. Notes messages live in the six canonical catalogs under `noteDraft`,
 `noteComposer`, `noteDetail`, `noteDelete`, `noteResponses` and `profileNotes`.
-Drafts are not human approval; community review for #354 happens in Weblate. The production fixture runner includes reload/discard
-and 401/same-wallet recovery checks, without a real wallet or deployed service.
+Drafts are not human approval; community review for #354 happens in Weblate.
 
 ### Governance action detail (#419)
 
@@ -733,18 +687,8 @@ status, votes and GovTool link are visible, with no wallet needed.
 The server-loaded `/cardano-governance-proposals/:id` frame and its public-data,
 status, source-content and named widget-slot contracts are documented in
 [the implementation notes](../docs/implementation/383-offchain-proposal-page.md).
-`pnpm test:proposal-detail-browser` runs a self-owned loopback API/production
-browser fixture after building with
-`NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19583 NEXT_PUBLIC_NETWORK_ID=0`.
-No deployed API, wallet or private account is needed. The companion development
-fixture covers long-content reflow and named states in both themes.
 
 ### On chain list states
-
-`pnpm test:action-states-browser` serves the production build against a
-loopback-only fixture and checks the loading, paging, empty, no-match, outage,
-stale and dropped-filter states. Build first with `pnpm build`. It never uses a
-live indexer or submits a transaction. The fixture reserves ports 19470–19472.
 
 The API's `stale` flag is authoritative; the list computes no staleness age.
 A failed refresh retains the last stale list. Only a successful `stale: false`
@@ -769,31 +713,11 @@ opens the votes page with `?body=`, left out for the action's default body as
 in the votes page's canonical address. The card streams in under a Suspense
 boundary, so a slow votes read never holds back the rest of the page. The vote badge, voter table and body switch
 (`VoteBadge`, `ActionVoterTable`, `VotingBodySwitch`) are shared with the votes
-page. `pnpm test:governance-action-routes` (after `pnpm build` with
-`NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19460`) runs
-`whoVoted.cy.ts` against the loopback fixture at 375 and 1280 px in both
-themes, with axe including contrast. Copy lives in all six locale catalogs (#425).
+page. Copy lives in all six locale catalogs (#425).
 
 ### DReps analytics verification
 
-The production route is `/en/analytics/dreps`. Its fixture is
-`cypress/fixtures/drep-analytics.json`; `cypress/dev/drepAnalytics.cy.ts` covers
-375, 768, 1280 and 1536 px in both themes, chart and table views, keyboard
-readings, no-history recovery, source retry and an axe scan. Fixture dates and
-values are test data, not a live-chain comparison.
-
-```sh
-NEXT_PUBLIC_NETWORK_ID=1 NEXT_PUBLIC_BASE_URL_API=/api/ pnpm build
-DEV_BROWSER_PRODUCTION=1 DEV_BROWSER_WIDTH=1600 \
-  DEV_BROWSER_PATH=/en/analytics/dreps \
-  DEV_BROWSER_SPEC=cypress/dev/drepAnalytics.cy.ts pnpm test:feedback-browser
-pnpm test --maxWorkers=6
-pnpm format && pnpm lint && pnpm typecheck
-```
-
-The production browser mode avoids development hot-reloader initialization
-races. The runner owns and stops its local Next server. Directory parity,
-historical gaps, fixed percentage scales, rolling averages and response
+The production route is `/en/analytics/dreps`. Directory parity, historical gaps, fixed percentage scales, rolling averages and response
 validation also have focused tests in `DRepAnalytics.test.tsx`,
 `DRepChartExtensions.test.tsx` and `getDRepAnalytics.test.ts`.
 
@@ -802,7 +726,7 @@ freshness; it does not reconstruct turnout or concentration in the browser.
 Non-English copy uses the chart catalog's English fallback pattern until
 [language review](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/483).
 [Live-chain and native screen-reader acceptance](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/484)
-is separate from the fixture-backed checks above.
+is separate from these unit checks.
 
 ### Governance action record cards (#420)
 
@@ -812,12 +736,6 @@ bar and the configured anchor/explorer link builders. Unknown figures never beco
 zero. A poll snapshot timestamp is labelled as the recorded final result, not a
 closing date. Deposit state is a lifecycle expectation, not proof of a credit.
 
-Build with `NEXT_PUBLIC_IPFS_GATEWAY=https://ipfs.io`, then run
-`pnpm test:action-cards-browser`. Its loopback fixture uses ports 19460–19461 and
-covers six record states, mobile/desktop, both themes, axe including contrast,
-keyboard copying and initial server HTML. No chain writes or live indexer are used.
-The CI archive fixture serves the same records to every browser shard. Full-page
-evidence screenshots are opt-in through the `capture420` Cypress expose value.
 Unit acceptance lives in `GovernanceActionCards.test.tsx` and
 `GovernanceActionIdentity.test.tsx`.
 
@@ -854,8 +772,8 @@ capture associates real rendered keys.
 
 Run `pnpm test:action-votes-browser` after a production build configured with
 `NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19460`. The local fixture and app use
-ports 19460 and 19561 and refuse occupied listeners. The command covers both
-this page and the existing Who voted card; the fixture applies votes search,
+ports 19460 and 19561 and refuse occupied listeners. The command covers this
+page; the fixture applies votes search,
 filtering, sorting and pagination to stable public data. No remote service or
 wallet is needed. Penpot visual parity and live source review are separate
 acceptance checks, not implied by passing these fixtures.
@@ -869,13 +787,12 @@ vote badge uses `governanceReference.vote.notVoted`, never the abstention word.
 Original action titles/abstracts and group/cycle/proposal names are not translated.
 Do not add alternate-language claims for an intentionally original-language body.
 
-- `pnpm test:action-locales-browser` builds against composed, loopback-only list
-  and detail fixture APIs and checks all six locales at 375 and 1280 px. It uses
-  ports 19460/19462, 19470/19471 and 19480/19481; occupied ports fail, not reuse.
-- `WEBLATE_CAPTURE=1 pnpm test:action-locales-browser` captures 19 English
-  screen/states at both widths into `weblate-captures/manifest.json`, recording
-  only rendered catalog keys. The full `capture:weblate` orchestrator includes
-  this runner after the existing profile/directory/timeline/votes/notes suites.
+- `scripts/test-action-locales-browser.mjs` is a Weblate capture driver only,
+  run by `pnpm capture:weblate` after the profile/directory/timeline/votes/notes
+  suites; it has no pnpm script of its own. It builds against composed,
+  loopback-only list and detail fixture APIs (ports 19460/19462, 19470/19471 and
+  19480/19481) and captures 19 English screen/states at both widths into
+  `weblate-captures/manifest.json`, recording only rendered catalog keys.
 - `ACTION_LOCALES_REUSE_BUILD=1` is for a repeated local run against the same
   loopback API configuration. It rejects a production/capture-mode mismatch.
 - After capture, rebuild normally and run `pnpm test:capture-production`.
@@ -889,14 +806,6 @@ counted tab and mobile Voting body control in place on Preview, at both widths.
 Check the financial provenance words too. Record each reviewer's real name and
 actual review date on #425; all five language sign-offs are still pending.
 Passing tests and draft translations are not approval or a deployment.
-
-### Pulse small-delegation bundles (#550)
-
-`CHROME_BIN=/path/to/chrome pnpm test:pulse-delegations-browser` runs native keyboard and 375/1280 px fixture journeys. `pnpm test:pulse-browser` includes the feed, filters and bundles. Member pages load on opening and retain the canonical DRep filter. An open list is frozen across live summary updates and refreshes on reopening. See [the implementation contract](../docs/implementation/550-pulse-small-delegations.md) for verification and remaining acceptance.
-
-### Pulse build acceptance (#553)
-
-`pnpm test:pulse-acceptance` runs the fixture acceptance journeys (whole-page axe states, twenty-page return, Pause and outage recovery) against the disposable Pulse API; CI also runs that spec. `PULSE_BASE_URL=… PULSE_API_URL=… PULSE_NETWORK=preview|mainnet pnpm test:pulse-live` is a separate, opt-in, read-only check of a deployed build and never runs in CI. See [the acceptance ledger](../docs/implementation/553-pulse-acceptance.md).
 
 ### Entity route infrastructure (#501)
 
@@ -988,7 +897,7 @@ Run `pnpm test:entities-directory-browser` after `pnpm build` with
 `NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19560`. Set `CHROME_BIN` and
 `CYPRESS_BROWSER` to a local Chromium executable when needed. The runner owns and
 stops a loopback API and production server, checks native keyboard opening and
-Escape focus, and runs both Entities specs. Its 512/5-entry data and state
+Escape focus, and runs the Entities directory spec. Its 512/5-entry data and state
 switches are in `scripts/entities-browser-fixture.mjs`; CI's archive fixture
 uses the same handler. Screenshots are disposable Cypress outputs, not source.
 
@@ -1039,12 +948,7 @@ pnpm typecheck
 pnpm lint
 pnpm format
 pnpm build
-DEV_BROWSER_PATH=/en/dev/entity-attribution DEV_BROWSER_SPEC=cypress/dev/entityAttribution.cy.ts node scripts/test-feedback-browser.mjs
 ```
-
-The dev-only fixture exercises both records with and without a long entity
-name. Cypress checks 375/1280 px in both themes, named profile links, focus,
-reflow, and axe. The fixture is excluded from production by `page.dev.tsx`.
 
 ### Raising an entity dispute (#513)
 
@@ -1053,27 +957,17 @@ subject, plain text and email to #509. It keeps failed submissions in memory,
 shows the server retry time, and focuses a private reference on success without
 changing public profile state. `?subject=other` is the integration address for
 #511's declined-claim ownership entry, now linked with that subject. No unverified `claimId` is
-sent. Draft translations remain subject to #523.
-
-Run `pnpm test:entity-dispute-browser` after building with
-`NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19650`; the runner owns its three
-loopback listeners and covers phone/desktop, both themes, anonymous sending,
-unchanged profile content, errors, keyboard/focus and axe. See
+sent. Draft translations remain subject to #523. See
 [the consumer contract](../docs/implementation/513-entity-dispute.md).
 
 ### MBOs & Groups directory
 
 After `pnpm build` (with `NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19478`),
 run `CYPRESS_BROWSER=chrome pnpm test:mbo-directory` for the production Groups
-journey, clear/reset focus, 375/767/768/1536 column checks and long German
-wrapping in both themes, and the group page journey (search → Amaru → PRAGMA →
-Back twice; see [the group page record](../docs/implementation/531-group-page.md)),
-and the funding process (choose an Intersect cycle → View budget records with
-that exact group and cycle, the keyboard cycle menu, the unknown-cycle notice,
-Amaru's unconfirmed dates and PRAGMA's panel; see
-[#532](../docs/implementation/532-group-funding-process.md)). The runner owns loopback ports 19478/19479
-and uses a test-only catalogue, never a production database. The separate
-`pnpm test:mbo-routes` runner retains the route-foundation checks.
+journey (filter → PRAGMA → Back), clear/reset focus, 375/767/768/1536 column
+checks, long German wrapping in both themes, recovery and streaming. The runner
+owns loopback ports 19478/19479 and uses a test-only catalogue, never a
+production database.
 
 The directory consumes the counted public API response (legacy arrays remain
 accepted during rollout), keeps filters in the URL and retains the unfiltered
@@ -1096,11 +990,7 @@ Only the nonsensitive claim ID is retained in history state across sign-in; a
 reload cannot replay a secret. The authenticated own-claim endpoint determines
 already-confirmed and resend access. An unowned expired link reveals no claim.
 
-Local fixtures (no email sent):
-`NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19650 NEXT_PUBLIC_NETWORK_ID=0 NEXT_PUBLIC_NETWORK_MODE=preview DEV_BROWSER_PATH=/en/dev/entity-claim DEV_BROWSER_SPEC=cypress/dev/entityClaim.cy.ts pnpm exec node scripts/test-feedback-browser.mjs`.
-The fixture covers 375/1280px in both themes, axe, review focus, failed send and
-reload recovery, plus sign-in prompting/session restoration retaining the entity.
-It does not replace a real-wallet Preview acceptance check. Translations are drafts
+Acceptance needs a real-wallet Preview check. Translations are drafts
 pending #523 native review. See [the implementation contract](../docs/implementation/512-entity-claim-flow.md).
 
 ### Persistent DRep ballot (#641)

@@ -8,6 +8,17 @@ import vi from '../../messages/vi.json';
 const catalogs = { en, de, ja, sw, zh, vi };
 const id = () => Cypress.expose('votesId') as string;
 const active = '[data-votes-hydrated=true]:visible';
+// The profile content fades in from 65% opacity; axe must read settled colours.
+function motion(value: string) {
+  cy.wrap(
+    Cypress.automation('remote:debugger:protocol', {
+      command: 'Emulation.setEmulatedMedia',
+      params: { features: [{ name: 'prefers-reduced-motion', value }] },
+    }),
+  );
+}
+beforeEach(() => motion('reduce'));
+afterEach(() => motion('no-preference'));
 const route = (locale = 'en') => `/${locale}/dreps/${id()}/votes`;
 const open = (url: string, theme = 'light') =>
   cy.visit(url, {

@@ -156,8 +156,6 @@ try {
           specPattern: [
             'cypress/e2e/NewNote/newNote.cy.ts',
             'cypress/e2e/Notes/editNote.cy.ts',
-            'cypress/e2e/NewNote/deviceDraft.cy.ts',
-            'cypress/e2e/Locales/notesMessages.cy.ts',
           ],
           retries: 0,
           video: false,

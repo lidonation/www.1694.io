@@ -121,14 +121,15 @@ export function Table<Row>({
   getRowTestId,
   getRowClassName,
   renderCard,
+  scrollRegion = true,
 }: TableProps<Row>) {
   const listLabel = useId();
   return (
     <>
       <div
         data-table-scroll
-        role="region"
-        aria-label={caption}
+        role={scrollRegion ? 'region' : undefined}
+        aria-label={scrollRegion ? caption : undefined}
         tabIndex={0}
         className={cx(
           'rounded-medium border-border-subtle bg-surface-raised hidden border',

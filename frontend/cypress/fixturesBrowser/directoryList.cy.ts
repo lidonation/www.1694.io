@@ -136,10 +136,10 @@ describe('Responsive DRep list (#294)', () => {
     cy.visit(`/en/dreps/list?${fixtureSearch}`);
     visibleEntries().first().find('button[aria-label^="Copy DRep ID"]').focus();
     cy.press(Cypress.Keyboard.Keys.TAB);
-    cy.focused().should('have.attr', 'aria-label', '₳ 312,400,000');
+    cy.focused().should('have.attr', 'aria-label', '₳\u00a0312,400,000.00');
     cy.get('[role="tooltip"]')
       .filter(':visible')
-      .should('contain.text', '₳ 312,400,000');
+      .should('contain.text', '₳\u00a0312,400,000.00');
     visibleEntries()
       .first()
       .find('[role="img"]')
@@ -151,7 +151,7 @@ describe('Responsive DRep list (#294)', () => {
       });
     cy.get('[role="tooltip"]')
       .filter(':visible')
-      .should('contain.text', '₳ 312,400,000');
+      .should('contain.text', '₳\u00a0312,400,000.00');
   });
 
   it('shared informational tables retain their default layout', () => {

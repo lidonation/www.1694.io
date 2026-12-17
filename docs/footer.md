@@ -36,7 +36,7 @@ the six-language on/off behavior tests in `Footer.test.tsx`.
 From `frontend`, run `pnpm test --maxWorkers=6`, `pnpm typecheck`, `pnpm lint`,
 `pnpm format` and the production browser runner documented in
 [the frontend README](../frontend/README.md#production-browser-tests-ci-job-ui-chrome-tests).
-`cypress/e2e/Footer/footer.cy.ts` covers all six locales, 375/768/1280/1536 px,
+The retired `cypress/e2e/Footer/footer.cy.ts` covered all six locales, 375/768/1280/1536 px,
 both themes, footer-local overflow, equal tracks, logo ordering, the 1440 px
 content cap at 1600 px, scrollbar-aware content at 1536 px, a full-width closing
 line, text fit, 44 px links, visible focus and measured text contrast of at

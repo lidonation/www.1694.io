@@ -6,6 +6,9 @@ import { startActionPageStatesFixture } from './action-page-states-fixture.mjs';
 import { startActionStatesFixture } from './action-states-fixture.mjs';
 import { runProductionCypress } from './run-production-cypress.mjs';
 
+// Weblate capture driver only; the governance-action locale browser spec was retired.
+if (process.env.WEBLATE_CAPTURE !== '1')
+  throw new Error('Run through pnpm capture:weblate (WEBLATE_CAPTURE=1)');
 delete process.env.WEBLATE_TOKEN;
 const list = await startActionStatesFixture();
 let detail;
@@ -59,7 +62,7 @@ try {
     backendUrl,
     env: { NEXT_PUBLIC_BASE_URL_API: backendUrl },
     captureSuite: 'action-locales',
-    specs: ['cypress/e2e/Locales/governanceActions.cy.ts'],
+    specs: ['cypress/weblate/action-locales.cy.ts'],
   });
 } finally {
   if (proxy?.listening) await new Promise((resolve) => proxy.close(resolve));

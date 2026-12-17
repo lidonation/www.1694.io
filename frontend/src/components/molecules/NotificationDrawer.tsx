@@ -1,5 +1,6 @@
 'use client';
 import { DateValue } from '@/components/formatting/Values';
+import { NotificationSubscriptions } from './NotificationSubscriptions';
 
 import { useState } from 'react';
 import { useGovernanceSession } from '@/components/votingCenter/useVotingCenter';
@@ -289,6 +290,7 @@ function NotificationDropdown({
           {t('title')}
         </PopoverTitle>
         {contents()}
+        <NotificationSubscriptions session={governance} />
       </PopoverContent>
     </Popover>
   );

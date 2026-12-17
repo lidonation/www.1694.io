@@ -25,7 +25,7 @@ locales still use Next.js's top-level fallback, outside the locale contract.
 ## Verification
 
 Run the documented frontend format, lint, typecheck and Vitest commands.
-`cypress/e2e/Shell/layout.cy.ts` checks every production page from `routes.json`
+The retired `cypress/e2e/Shell/layout.cy.ts` checked every production page from `routes.json`
 with unavailable API data, the locale not-found, native Tab/Enter, and the
 responsive grid. `shellOwnership.test.ts` fails if a page is added without
 updating that route matrix. Existing successful profile/list/proposal checks

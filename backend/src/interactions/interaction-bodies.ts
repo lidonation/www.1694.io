@@ -7,6 +7,10 @@ import * as bodyParser from 'body-parser';
  * which holds a 50,000-unit source in any script (at most 3 UTF-8 bytes per unit).
  */
 export function configureInteractionBodies(app: INestApplication) {
+  app.use(
+    /^\/notification-events\/(?:adder|telegram)\/?$/i,
+    bodyParser.json({ limit: '512kb' }),
+  );
   const volunteers = /^\/translation-volunteers\/?$/i;
   app.use(volunteers, bodyParser.json({ limit: '2kb' }));
   app.use(

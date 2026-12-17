@@ -23,6 +23,15 @@ const state = vi.hoisted(() => ({
   openModal: vi.fn(),
   alert: vi.fn(),
 }));
+vi.mock('@/hooks/useTelegramNotifications', () => ({
+  useTelegramNotifications: () => ({
+    data: { enabled: false },
+    isPending: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
+  updateTelegramNotifications: vi.fn(),
+}));
 vi.mock('@/context/globalContext', () => ({
   useWallet: () => ({
     wallet: { isConnected: state.signedIn },
@@ -61,6 +70,15 @@ vi.mock('@/hooks/useVotingCenterNotifications', () => ({
     refetch: state.votingRefetch,
   }),
   markVotingCenterNotification: state.votingMark,
+}));
+vi.mock('@/hooks/useNotificationSubscriptions', () => ({
+  useNotificationSubscriptions: () => ({
+    data: { enabled: false, items: [] },
+    isPending: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
+  updateNotificationSubscription: vi.fn(),
 }));
 function item(id: number, read = false, archived = false): Notification {
   return {

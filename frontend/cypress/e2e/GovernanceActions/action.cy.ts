@@ -26,17 +26,13 @@ describe('governance action detail (#419)', () => {
         doc.querySelector('link[rel="canonical"]')?.getAttribute('href'),
       ).to.contain(path);
       expect(doc.querySelector('[data-action-main]')?.textContent)
-        .to.contain('Votes cast')
-        .and.contain('Not voted yet: 1')
+        .to.contain('Turnout by voting body')
+        .and.contain('Not voted yet')
         .and.contain('4 epochs left');
       expect(doc.querySelector('[data-step="voting"]')?.textContent).to.contain(
         'Voting',
       );
-      expect(
-        doc.querySelector(
-          '[data-ballot-bar] [data-ballot-segment="didNotVote"]',
-        ),
-      ).not.to.equal(null);
+      expect(doc.querySelector('[data-voting-body]')).not.to.equal(null);
       expect(
         doc.querySelector(
           '[data-voting-center-cta], [data-voting-center-notice]',
@@ -71,14 +67,18 @@ describe('governance action detail (#419)', () => {
           'data-state',
           'notReached',
         );
-        // Side by side as an arrow bar when the card is wide enough,
+        // Side by side as an arrow bar when the card is wide enough (a
+        // container query, so a narrow column at 1024px still stacks),
         // stacked top to bottom on a phone; always in lifecycle order.
         cy.get('[data-step]').then((steps) => {
           const positions = [...steps].map((step) =>
             step.getBoundingClientRect(),
           );
-          const axis = width >= 768 ? 'left' : 'top';
-          if (width >= 768)
+          const row =
+            getComputedStyle(steps[0].parentElement!).display === 'grid';
+          if (width < 768) expect(row).to.equal(false);
+          const axis = row ? 'left' : 'top';
+          if (row)
             expect(new Set(positions.map(({ top }) => top)).size).to.equal(1);
           else
             expect(new Set(positions.map(({ left }) => left)).size).to.equal(1);
@@ -205,7 +205,10 @@ describe('governance action detail (#419)', () => {
         );
       },
     });
-    cy.get('[data-action-main]').should('contain.text', 'Votes cast');
+    cy.get('[data-action-main]').should(
+      'contain.text',
+      'Turnout by voting body',
+    );
     cy.get('[data-voting-center-cta], [data-voting-center-notice]').should(
       'not.exist',
     );

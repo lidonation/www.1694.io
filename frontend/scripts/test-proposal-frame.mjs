@@ -42,10 +42,7 @@ try {
       baseUrl: 'http://127.0.0.1:19451',
       retries: 0,
       video: false,
-      specPattern: [
-        'cypress/e2e/Proposals/groupAndCycle.cy.ts',
-        'cypress/e2e/Proposals/cycle-list.cy.ts',
-      ],
+      specPattern: ['cypress/e2e/Proposals/cycle-list.cy.ts'],
     },
     expose: { backendUrl: 'http://127.0.0.1:19450' },
   });

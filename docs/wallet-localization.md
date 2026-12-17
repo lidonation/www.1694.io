@@ -53,9 +53,8 @@ From `frontend/`, run `pnpm test --maxWorkers=6` for catalog parity, interpolati
 fee-label consistency and rendered wallet-screen checks. The six-language Cypress
 spec is `cypress/e2e/Locales/walletMessages.cy.ts`; it runs against the built site,
 checks sign-in and local signing at 375 px, and captures screenshots.
-For the delegation gallery, start `pnpm dev` and run
-`pnpm exec cypress run --config-file cypress.dev.config.ts --spec cypress/dev/walletMessages.cy.ts`.
-That fixture walks review, offline signing and four outcomes in each language
+The delegation gallery browser spec (`cypress/dev/walletMessages.cy.ts`) was retired;
+the `/dev` gallery page still walks review, offline signing and four outcomes in each language
 without submitting transactions. Browser-owned file-picker text follows the
 browser language, not the site message catalog.
 

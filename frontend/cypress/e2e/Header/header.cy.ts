@@ -223,7 +223,7 @@ describe('release 2 header', () => {
       .filter(':visible')
       .should('have.length', 1)
       .click();
-    cy.get('[data-role=delegator]').click();
+    cy.get('[data-role=stakeholder]').click();
     cy.get('[data-testid="login-modal"]').should('be.visible');
   });
 });
