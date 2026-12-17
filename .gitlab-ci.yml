@@ -580,6 +580,7 @@ test_frontend: &frontend_job
     - pnpm --dir frontend format
     - pnpm --dir frontend lint
     - pnpm --dir frontend typecheck
+    - pnpm --dir frontend test:notification-bundle
   rules: *test_rules
 
 test_frontend_unit:

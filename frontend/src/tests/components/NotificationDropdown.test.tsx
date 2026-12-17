@@ -229,15 +229,58 @@ test('individual read and unread buttons retain their existing endpoints', async
   });
   expect(state.read).toHaveBeenCalledWith({ notificationId: '1' });
 });
-test('notification messages never execute raw HTML or script URLs', async () => {
+test('preserves message line breaks while loading Markdown and after a chunk failure', async () => {
+  vi.resetModules();
+  const chunk = Promise.withResolvers<typeof import('react-markdown')>();
+  const loadMarkdown = vi.fn(() => chunk.promise);
+  vi.doMock('react-markdown', loadMarkdown);
+
+  try {
+    const { default: DrawerWithPendingMarkdown } =
+      await import('@/components/molecules/NotificationDrawer');
+    const message = 'Proposal update\n\n- Review the draft\n- Cast your vote';
+    state.notifications = [{ ...item(1), message }];
+    renderUi(<DrawerWithPendingMarkdown />);
+    expect(loadMarkdown).not.toHaveBeenCalled();
+    const panel = await open();
+    const fallback = () =>
+      within(panel).getByText(
+        (_, node) => node?.textContent === message && node.tagName === 'P',
+      );
+    const loadingFallback = fallback();
+    expect(loadingFallback).toBeVisible();
+    expect(loadingFallback).toHaveClass('whitespace-pre-wrap');
+    expect(loadMarkdown).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      chunk.reject(new Error('Markdown chunk unavailable'));
+      await chunk.promise.catch(() => undefined);
+    });
+    expect(fallback()).not.toBe(loadingFallback);
+    expect(fallback()).toBeVisible();
+    expect(fallback()).toHaveClass('whitespace-pre-wrap');
+    expect(
+      within(panel).getByRole('button', { name: 'Mark Vote 1 as read' }),
+    ).toBeEnabled();
+  } finally {
+    vi.doUnmock('react-markdown');
+  }
+});
+
+test('opening the inbox renders Markdown without enabling raw HTML or script URLs', async () => {
   state.notifications = [
     {
       ...item(1),
-      message: '<img src=x onerror=alert(1)> [unsafe](javascript:alert(1))',
+      message:
+        '[Read more](/en) <img src=x onerror=alert(1)> [unsafe](javascript:alert(1))',
     },
   ];
   renderUi(<NotificationDrawer />);
+  expect(screen.queryByRole('link', { name: 'Read more' })).toBeNull();
   const panel = await open();
+  expect(
+    await within(panel).findByRole('link', { name: 'Read more' }),
+  ).toHaveAttribute('href', '/en');
   expect(panel.querySelector('img')).toBeNull();
   expect(panel.querySelector('a[href^="javascript:"]')).toBeNull();
 });
