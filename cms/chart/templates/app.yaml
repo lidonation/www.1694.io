@@ -13,6 +13,10 @@
 {{- $_ := required "CMS session Secret name is required" .Values.sessionSecret }}
 {{- $runtime := .Values.runtimeConfig | default dict }}
 {{- $reader := $runtime.allowFrom | default dict }}
+{{- $workstreams := .Values.workstreams.allowFrom | default dict }}
+{{- if and (or $workstreams.namespace $workstreams.podLabels) (not (and $workstreams.namespace $workstreams.podLabels)) }}
+{{- fail "workstreams needs allowFrom namespace and podLabels together" }}
+{{- end }}
 {{- if or $runtime.network $runtime.readTokenSecret $reader.namespace $reader.podLabels $runtime.observerService $runtime.promotionKeySecret }}
 {{- if not (has $runtime.network (list "preview" "mainnet")) }}
 {{- fail "runtimeConfig.network must be preview or mainnet" }}
@@ -98,10 +102,11 @@ spec:
   podSelector:
     matchLabels: {app: {{ $name }}}
   policyTypes: [Ingress, Egress]
-  # Kubernetes RBAC-controlled port-forward, plus (when runtime settings are
-  # on) the app backend pods only. The read endpoint also requires a token.
-  {{- if $reader.namespace }}
+  # Staff use an RBAC-controlled port-forward. Only explicitly configured
+  # app pods may reach the ClusterIP; Payload still enforces staff roles.
+  {{- if or $reader.namespace $workstreams.namespace }}
   ingress:
+    {{- if $reader.namespace }}
     - from:
         - namespaceSelector:
             matchLabels: {kubernetes.io/metadata.name: {{ $reader.namespace | quote }}}
@@ -109,6 +114,16 @@ spec:
             matchLabels: {{ toJson $reader.podLabels }}
       ports:
         - {port: 3000, protocol: TCP}
+    {{- end }}
+    {{- if $workstreams.namespace }}
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: {{ $workstreams.namespace | quote }}}
+          podSelector:
+            matchLabels: {{ toJson $workstreams.podLabels }}
+      ports:
+        - {port: 3000, protocol: TCP}
+    {{- end }}
   {{- else }}
   ingress: []
   {{- end }}

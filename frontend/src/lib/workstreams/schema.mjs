@@ -59,6 +59,29 @@ const schema = z.strictObject({
     .length(sectionNames.length),
 });
 
+// Apply the same read-only identity boundary on both sides of the CMS API.
+export function editorialParser(carriers, bundled) {
+  const identities = new Set(
+    bundled.sections.flatMap(({ items }) =>
+      items.flatMap(({ group }) =>
+        typeof group === 'string' ? [] : [JSON.stringify(group)],
+      ),
+    ),
+  );
+  return (value) => {
+    const content = parseWorkstreams(value, carriers);
+    for (const { items } of content.sections) {
+      for (const { group } of items) {
+        if (typeof group !== 'string' && !identities.has(JSON.stringify(group)))
+          throw new Error(
+            'Use a carrier slug or an existing inline attribution; carrier identities are read-only.',
+          );
+      }
+    }
+    return content;
+  };
+}
+
 export function parseWorkstreams(value, carriers) {
   const groups = z.array(carrierSchema).parse(carriers);
   if (new Set(groups.map((g) => g.slug)).size !== groups.length)

@@ -93,8 +93,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'cip-1694-workstreams': Cip1694Workstream;
+  };
+  globalsSelect: {
+    'cip-1694-workstreams': Cip1694WorkstreamsSelect<false> | Cip1694WorkstreamsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -408,6 +412,39 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cip-1694-workstreams".
+ */
+export interface Cip1694Workstream {
+  id: number;
+  /**
+   * English source content. Save a draft before opening Preview. Carrier slugs and existing inline attributions are read-only; only publishers can publish or restore.
+   */
+  content:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cip-1694-workstreams_select".
+ */
+export interface Cip1694WorkstreamsSelect<T extends boolean = true> {
+  content?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

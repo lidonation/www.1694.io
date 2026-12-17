@@ -130,7 +130,7 @@ build_payload:
       set -eu
       printf '%s' "$CI_REGISTRY_PASSWORD" | docker login --username "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
       image="$CI_REGISTRY_IMAGE/1694-payload:$CI_COMMIT_SHA"
-      docker build --network host --tag "$image" cms
+      docker build --network host --tag "$image" -f cms/Dockerfile .
       docker push "$image"
       digest_ref=$(docker inspect --format '{{index .RepoDigests 0}}' "$image")
       printf '%s@%s\n' "$image" "${digest_ref##*@}"
@@ -386,7 +386,7 @@ test_payload_chart:
     - sh cms/tests/chart.test.sh
   rules: &payload_test_rules
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || ($CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "dev" && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH)'
-      changes: [cms/**/*, .gitlab-ci.yml]
+      changes: [cms/**/*, frontend/content/workstreams.en.json, frontend/content/groups.json, frontend/src/lib/workstreams/schema.mjs, .gitlab-ci.yml]
 
 test_payload:
   stage: test

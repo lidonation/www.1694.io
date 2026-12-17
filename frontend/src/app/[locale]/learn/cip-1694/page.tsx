@@ -6,6 +6,7 @@ import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
 import { cipReaderData } from '@/lib/webpageStructuredData';
 import { OngoingWorkstreams } from '@/components/learn/OngoingWorkstreams';
 import { workstreams, carriers } from '@/lib/workstreams/content';
+import { loadPublishedWorkstreams } from '@/lib/workstreams/published.server';
 import type { Metadata } from 'next';
 import { editorialMetadata } from '@/lib/editorialMetadata';
 import CipReader from '@/components/1694.io/CipReader';
@@ -28,6 +29,15 @@ export async function generateMetadata({
 
 async function Archive({ history }: { history: Promise<HistoryPage | null> }) {
   return <ConversationHistory initial={await history} />;
+}
+
+async function PublishedWorkstreams() {
+  return (
+    <OngoingWorkstreams
+      content={await loadPublishedWorkstreams()}
+      carriers={carriers}
+    />
+  );
 }
 
 export default async function Page({
@@ -53,7 +63,13 @@ export default async function Page({
       <CipReader
         state={state}
         workstreams={
-          <OngoingWorkstreams content={workstreams} carriers={carriers} />
+          <Suspense
+            fallback={
+              <OngoingWorkstreams content={workstreams} carriers={carriers} />
+            }
+          >
+            <PublishedWorkstreams />
+          </Suspense>
         }
         history={
           <Suspense fallback={<ConversationHistoryLoading />}>

@@ -3,6 +3,7 @@ import { buildConfig } from 'payload';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { appSettingsEndpoints } from './app-settings';
+import { workstreamsGlobal } from './workstreams/global';
 import { editorialDrafts, operationsSettings, publications, runtimeConfigProposals, runtimeConfigRevisions, staff } from './collections';
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
@@ -18,6 +19,7 @@ export default buildConfig({
   },
   collections: [staff, editorialDrafts, publications, operationsSettings, runtimeConfigRevisions, runtimeConfigProposals],
   endpoints: appSettingsEndpoints,
+  globals: [workstreamsGlobal],
   cookiePrefix: `1694-cms-${process.env.CMS_ENVIRONMENT ?? 'local'}`,
   db: postgresAdapter({
     pool: { connectionString: process.env.CMS_DATABASE_URL, connectionTimeoutMillis: 3000, statement_timeout: 5000 },

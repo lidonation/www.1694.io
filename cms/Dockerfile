@@ -1,17 +1,20 @@
 FROM node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9 AS build
-WORKDIR /app
+WORKDIR /repo/cms
 ENV NEXT_TELEMETRY_DISABLED=1
-COPY package.json package-lock.json ./
+COPY cms/package.json cms/package-lock.json ./
 RUN npm ci --no-audit --no-fund
-COPY src ./src
-COPY next.config.mjs tsconfig.json ./
+COPY cms/src ./src
+COPY cms/scripts/sync-workstreams.mjs ./scripts/
+COPY cms/next.config.mjs cms/tsconfig.json ./
+COPY frontend/content/workstreams.en.json frontend/content/groups.json /repo/frontend/content/
+COPY frontend/src/lib/workstreams/schema.mjs /repo/frontend/src/lib/workstreams/
 RUN npm run build && npm prune --omit=dev --no-audit --no-fund
 
 FROM node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
-COPY --from=build --chown=node:node /app/ ./
-COPY entrypoint.sh ./
+COPY --from=build --chown=node:node /repo/cms/ ./
+COPY cms/entrypoint.sh ./
 USER node
 EXPOSE 3000
 ENTRYPOINT ["sh", "./entrypoint.sh"]
