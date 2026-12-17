@@ -1,0 +1,102 @@
+{{- if .Values.adderStream.enabled }}
+{{- if not .Values.backend.adderNotificationsEnabled }}
+{{- fail "adderStream.enabled requires backend.adderNotificationsEnabled: the feed needs a live receiver" }}
+{{- end }}
+{{- $network := .Values.cardanoApi.network }}
+{{- $magic := required "The Adder feed requires cardanoApi.network preview or mainnet" (get (dict "preview" "2" "mainnet" "764824073") $network) }}
+{{- $relay := required (printf "adderStream.relay.%s is required" $network) (get .Values.adderStream.relay $network) }}
+{{- $start := required "adderStream.startPoint is required: the agreed first-run <slot>.<blockhash>" .Values.adderStream.startPoint }}
+{{- $name := printf "%s-adder" .Chart.Name }}
+# One ordered sender per network. The StatefulSet never runs two pods against
+# the same cursor and delivery queue, and its volume survives redeploys.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $name | quote }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: adder
+    service: adder
+spec:
+  replicas: 1
+  serviceName: {{ $name | quote }}
+  selector:
+    matchLabels:
+      app: adder
+      service: adder
+  template:
+    metadata:
+      labels:
+        app: adder
+        service: adder
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: adder
+          image: {{ .Values.adderStream.image | quote }}
+          args:
+            - "--input=chainsync"
+            - "--input-chainsync-network={{ $network }}"
+            - "--input-chainsync-network-magic={{ $magic }}"
+            - "--input-chainsync-address={{ $relay }}"
+            # Ignored once the cursor file exists; the feed then resumes from it.
+            - "--input-chainsync-intersect-point={{ $start }}"
+            - "--input-chainsync-state-path=/state/cursor.sqlite"
+            - "--filter-type=input.governance,input.rollback"
+            - "--output=webhook"
+            - "--output-webhook-format=adder"
+            - "--output-webhook-url=https://{{ .Values.gateway.api }}/notification-events/adder"
+            - "--output-webhook-username=adder"
+            - "--output-webhook-state-path=/state/webhook.sqlite"
+            - "--api-address=127.0.0.1"
+          env:
+            - name: OUTPUT_WEBHOOK_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ printf "%s-notifications-%s" .Chart.Name $network | quote }}
+                  key: ADDER_NOTIFICATION_WEBHOOK_SECRET
+            {{- if eq $network "preview" }}
+            {{- range $key, $value := dict "SHELLEY_TRANS_EPOCH" "0" "BYRON_GENESIS_END_SLOT" "0" "BYRON_GENESIS_EPOCH_LENGTH" "21600" "BYRON_GENESIS_BYRON_SLOTS_PER_EPOCH" "21600" "SHELLEY_GENESIS_EPOCH_LENGTH" "86400" }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- end }}
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: state
+              mountPath: /state
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+  volumeClaimTemplates:
+    - metadata:
+        name: state
+      spec:
+        accessModes: ["ReadWriteOncePod"]
+        storageClassName: longhorn
+        resources:
+          requests:
+            storage: {{ .Values.adderStream.storageSize }}
+{{- end }}

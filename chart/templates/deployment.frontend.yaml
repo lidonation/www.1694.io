@@ -22,6 +22,9 @@ spec:
     metadata:
       annotations:
         checksum/analytics: {{ include (print $.Template.BasePath "/configmap.analytics.yaml") . | sha256sum | quote }}
+        {{- /* Roll pods when the public ID from frontend_env changes; the entrypoint bakes it into assets at startup. */}}
+        {{- $frontendSecret := include (print $.Template.BasePath "/secret.frontend.yaml") . | fromYaml }}
+        checksum/fathom-site-id: {{ index ($frontendSecret.data | default dict) "NEXT_PUBLIC_FATHOM_ENVIRONMENT_ID" | default "" | sha256sum | quote }}
       labels:
         app: "nextjs"
         service: "{{ .Values.frontend.labels.service }}"

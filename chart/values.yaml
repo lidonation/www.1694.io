@@ -64,6 +64,10 @@ analytics:
   treasuryDRepTurnoutEnabled: true
   # Opt in only after validating the gateway projection on Preview.
   previewDelegationStakeEnabled: false
+  # Publishes the gateway's DRep-only count (automatic options excluded).
+  # Enable per network only after the infrastructure repo's
+  # scripts/koios-analytics/stake-history/reconcile-count.py verifies that
+  # network's `dreps`.
   delegationCountEnabled: false
 
 redis:
@@ -98,6 +102,19 @@ backend:
     service: backend
   image:
     repository: registry.2lovelaces.io/voltaire/www.1694.io/1694.io-backend
+
+# Ordered Adder governance feed for DRep vote notices (one per network). Turn
+# it on only after the backend receiver and Telegram webhook are live. The
+# start point is the agreed first-run "<slot>.<blockhash>"; the cursor kept on
+# the StatefulSet volume takes over after that. See docs/specs/adder-notification-poc.md.
+adderStream:
+  enabled: false
+  startPoint: ""
+  image: ghcr.io/blinklabs-io/adder:0.47.0@sha256:34a77db6dc605bac42e22a8181a138651270543440a9e640c458142c5b0d0d32
+  relay:
+    preview: lidolovelace-cardano-relay-1-service.lidolovelace-test.svc.cluster.local:3010
+    mainnet: lidolovelace-cardano-relay-1-service.lidolovelace.svc.cluster.local:3011
+  storageSize: 1Gi
 
 queue:
   replicaCount: 2

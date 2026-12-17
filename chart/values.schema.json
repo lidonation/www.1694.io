@@ -212,6 +212,24 @@
       ],
       "description": "noindex excludes Preview responses; page preserves upstream indexing directives."
     },
+    "adderStream": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "startPoint": { "type": "string", "pattern": "^$|^[0-9]+\\.[0-9a-f]{64}$" },
+        "image": { "type": "string", "minLength": 1 },
+        "relay": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "preview": { "type": "string", "pattern": "^[a-z0-9.-]+:[0-9]+$" },
+            "mainnet": { "type": "string", "pattern": "^[a-z0-9.-]+:[0-9]+$" }
+          }
+        },
+        "storageSize": { "type": "string", "pattern": "^[0-9]+(Mi|Gi)$" }
+      }
+    },
     "backend": {
       "type": "object",
       "properties": {
