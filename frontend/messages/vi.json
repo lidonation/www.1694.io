@@ -2859,6 +2859,23 @@
     "didNotVote": "{count, number} không bỏ phiếu",
     "explicitNo": "Phiếu phản đối đã bỏ",
     "participation": {
+      "nonBinding": "Không áp dụng phê chuẩn",
+      "signal": "Phiếu bầu cho Hành động thông tin thể hiện sự ủng hộ hoặc phản đối.",
+      "approval": "Ngưỡng phê chuẩn",
+      "approvalEpoch": "Ảnh chụp phê duyệt · Kỷ nguyên {epoch, number}",
+      "snapshotLabel": "Ảnh chụp bỏ phiếu",
+      "epoch": "Kỷ nguyên {epoch, number}",
+      "cutoff": {
+        "epoch_end": "Cuối kỷ nguyên {epoch, number}",
+        "indexed_tip": "Kỷ nguyên {epoch, number} · Đỉnh đã lập chỉ mục",
+        "action_closed": "Kỷ nguyên {epoch, number} · Hành động đã đóng"
+      },
+      "play": "Phát tỷ lệ tham gia",
+      "pause": "Tạm dừng tỷ lệ tham gia",
+      "chooseEpoch": "Kỷ nguyên của tỷ lệ tham gia",
+      "noEligible": "Không có người đủ điều kiện bỏ phiếu tại mốc này",
+      "met": "Đạt ngưỡng",
+      "short": "Dưới ngưỡng",
       "snapshot": "Tỷ lệ tham gia dựa trên ảnh chụp bỏ phiếu hiện có. Không có dữ liệu tỷ lệ tham gia trong quá khứ.",
       "turnout": "Tỷ lệ tham gia bỏ phiếu",
       "voted": "{voted, number} trên {total, number} người đủ điều kiện đã bỏ phiếu",

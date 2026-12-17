@@ -11,6 +11,8 @@ function visit(url = path, theme = 'light') {
     },
   });
   cy.get('[data-on-chain-list] input[type="search"]').should('be.visible');
+  // Typing before hydration is lost: React never sees the server field's input.
+  cy.get('[data-on-chain-list][data-on-chain-hydrated=true]').should('exist');
 }
 function visibleResults() {
   return cy.get(
@@ -68,6 +70,7 @@ describe('On chain action list (#417)', () => {
       'Amaru',
     );
     cy.reload();
+    cy.get('[data-on-chain-list][data-on-chain-hydrated=true]').should('exist');
     visibleResults().should('have.length', 10);
     choose('Sort by', 'Oldest first');
     cy.location('search')

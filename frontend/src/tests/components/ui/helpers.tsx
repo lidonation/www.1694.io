@@ -13,6 +13,30 @@ export function renderUi(ui: ReactElement) {
   );
 }
 
+// Every region, section and other landmark must have a distinct accessible
+// name, so screen-reader landmark lists never show two identical entries.
+export function expectUniqueRegionNames(container: Element) {
+  const names = [
+    ...container.querySelectorAll(
+      'section[aria-label], section[aria-labelledby], [role=region]',
+    ),
+  ]
+    .map((node) => {
+      const labelledBy = node.getAttribute('aria-labelledby');
+      if (labelledBy)
+        return labelledBy
+          .split(/\s+/)
+          .map((id) => node.ownerDocument.getElementById(id)?.textContent)
+          .join(' ')
+          .trim();
+      return node.getAttribute('aria-label')?.trim();
+    })
+    .filter((name): name is string => Boolean(name));
+  expect(names.filter((name, index) => names.indexOf(name) !== index)).toEqual(
+    [],
+  );
+}
+
 // jsdom has no layout or colours: contrast is checked in the browser instead.
 export async function expectNoAxeViolations(container: Element) {
   const { violations } = await axe.run(container, {

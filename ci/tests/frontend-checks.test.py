@@ -38,10 +38,11 @@ class FrontendChecks(unittest.TestCase):
 
     def test_unit_job_shares_the_static_job_toolchain_and_triggers(self):
         for key in ('stage', 'image', 'services', 'needs', 'dependencies',
-                    'allow_failure', 'timeout', 'cache', 'rules'):
+                    'allow_failure', 'timeout', 'rules'):
             self.assertEqual(self.unit.get(key), self.job.get(key), key)
+        shared = {k: v for k, v in self.job['variables'].items() if k != 'GIT_STRATEGY'}
         self.assertEqual(self.unit.get('variables'), {
-            **self.job['variables'],
+            **shared,
             'KUBERNETES_CPU_REQUEST': '3',
             'KUBERNETES_MEMORY_REQUEST': '4Gi',
         })
@@ -105,8 +106,13 @@ class FrontendChecks(unittest.TestCase):
                          'tsc --noEmit && tsc --project cypress/tsconfig.json --noEmit')
         self.assertEqual(self.manifest['scripts']['test'], 'vitest run')
 
-    def test_project_local_store_cache_tracks_lockfile_and_approvals(self):
-        self.assertEqual(self.job.get('cache'), {
+    def test_static_job_starts_from_a_clean_checkout_without_restoring_cache(self):
+        self.assertEqual(self.job.get('variables', {}).get('GIT_STRATEGY'), 'clone')
+        self.assertEqual(self.job.get('cache'), [])
+
+    def test_unit_job_retains_store_cache_keyed_on_lockfile_and_approvals(self):
+        self.assertNotIn('GIT_STRATEGY', self.unit['variables'])
+        self.assertEqual(self.unit.get('cache'), {
             'key': {'prefix': 'frontend-node26-pnpm12', 'files': [
                 'frontend/pnpm-lock.yaml', 'frontend/pnpm-workspace.yaml']},
             'paths': ['.pnpm-store/'],

@@ -2859,6 +2859,23 @@
     "didNotVote": "{count, number} hawakupiga kura",
     "explicitNo": "Kura za Hapana",
     "participation": {
+      "nonBinding": "Uidhinishaji hautumiki",
+      "signal": "Kura za Hatua ya taarifa zinaonyesha uungaji mkono au upinzani.",
+      "approval": "Viwango vya uidhinishaji",
+      "approvalEpoch": "Snapshot ya idhini · Enzi {epoch, number}",
+      "snapshotLabel": "Snapshot ya upigaji kura",
+      "epoch": "Enzi {epoch, number}",
+      "cutoff": {
+        "epoch_end": "Mwisho wa enzi {epoch, number}",
+        "indexed_tip": "Enzi {epoch, number} · Ncha iliyoorodheshwa",
+        "action_closed": "Enzi {epoch, number} · Hatua imefungwa"
+      },
+      "play": "Cheza ushiriki",
+      "pause": "Sitisha ushiriki",
+      "chooseEpoch": "Enzi ya ushiriki",
+      "noEligible": "Hakuna wapiga kura wanaostahili katika kikomo hiki",
+      "met": "Kiwango kimefikiwa",
+      "short": "Chini ya kiwango",
       "snapshot": "Ushiriki unatokana na snapshot ya upigaji kura inayopatikana. Historia ya ushiriki haipatikani.",
       "turnout": "Ushiriki wa wapiga kura",
       "voted": "{voted, number} kati ya wapiga kura {total, number} wanaostahili walipiga kura",

@@ -332,6 +332,8 @@ export function SurveyResponses({
           {query.data.data.length > 0 ? (
             <Table
               caption={t('title')}
+              // The enclosing responses section is already this landmark.
+              scrollRegion={false}
               tableFrom="md"
               rows={query.data.data}
               columns={columns}

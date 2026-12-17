@@ -54,6 +54,29 @@ describe('release 2 header', () => {
       });
     }
   }
+  for (const locale of locales.variants) {
+    for (const width of [375, 479, 480]) {
+      it(`${locale} fits the header without page overflow at ${width}px`, () => {
+        cy.viewport(width, 900);
+        cy.visit(`/${locale}`);
+        cy.get('header[data-header-hydrated=true]').should('exist');
+        cy.document().then((doc) => doc.fonts.ready);
+        cy.get('.header-logo-badge').should(
+          width < 480 ? 'not.be.visible' : 'be.visible',
+        );
+        cy.get('.header-mobile-trigger button').should(($menu) =>
+          expect($menu[0].getBoundingClientRect().right).to.be.at.most(
+            $menu[0].ownerDocument.documentElement.clientWidth,
+          ),
+        );
+        cy.document().should((doc) =>
+          expect(doc.documentElement.scrollWidth).to.be.at.most(
+            doc.documentElement.clientWidth,
+          ),
+        );
+      });
+    }
+  }
   for (const theme of ['light', 'dark']) {
     for (const width of [375, 768, 1536]) {
       it(`shows the right controls in ${theme} at ${width}px`, () => {

@@ -90,19 +90,43 @@ same suite as the local command, without skipping any files:
 pnpm --dir frontend test --maxWorkers=2 --shard="${CI_NODE_INDEX:?}/${CI_NODE_TOTAL:?}"
 ```
 
-`test_frontend` runs these checks automatically on merge requests targeting
-`release/2.0.0` or `dev`, and pushes to those branches, **once its definition is
-present on that branch**. This MR adds it to `release/2.0.0`; rollout to `dev`
-requires a separate MR adapted to its older Yarn/Jest scripts. The job installs
-once, caches the pnpm store by lockfile and build-approval settings, skips the
-Cypress desktop download and times out after 20 minutes. Lint errors fail the job;
-warnings do not. `typecheck` checks both the application and Cypress projects;
-this is not a Cypress browser run (tracked by #366).
+`test_frontend` runs formatting, lint and typechecks in merge request pipelines
+and non-`main` push pipelines, subject to the workflow rules. It runs from a fresh
+clone without restoring a pnpm store and skips the Cypress desktop download.
+Lint errors fail the job; warnings do not.
+The unit and browser shards remain separate, required jobs with their own caches.
+The offline guard for this job contract is `python3 ci/tests/frontend-checks.test.py`.
 
-The job is not `allow_failure`, but it does not prevent merging while the
-project's "Pipelines must succeed" setting is off. This change does not alter
-that setting. The offline guard is `python3 ci/tests/frontend-checks.test.py`;
-see [the CI contract](../docs/specs/frontend-ci-checks.md).
+### Clean dependency preflight
+
+Before submitting a dependency update, check the exact proposed commit in a
+fresh checkout with no `frontend/node_modules`. Use the pinned Node and pnpm
+versions above. Run this from the checkout root to reproduce the CI cold install
+without modifying or relying on your normal pnpm store:
+
+```sh
+(
+  set -eu
+  store=$(mktemp -d)
+  trap 'rm -rf -- "$store"' EXIT
+  CYPRESS_INSTALL_BINARY=0 pnpm --dir frontend install --frozen-lockfile --store-dir "$store"
+)
+```
+
+A successful warm install is not a substitute. For a `minimumReleaseAge`
+rejection (pnpm 12's built-in 24-hour default; `pnpm-workspace.yaml` does not
+override it), wait until **every** listed package (including optional platform
+binaries) is eligible under the pinned pnpm policy and repeat the same cold
+check. Do not exempt packages or regenerate the lockfile merely to get past the
+age check. To compare with the normal cache, use another fresh checkout of the
+same commit and run the frozen install against your normal store.
+
+Before merging, check the latest MR pipeline for the proposed SHA: `test_frontend`,
+all three `test_frontend_unit` shards and all four `ui-chrome-tests` shards must
+have run and passed. Neither a green branch pipeline nor a skipped or missing
+job is evidence. `allow_failure: false` alone does not enforce this at merge time;
+see [the CI contract](../docs/specs/frontend-ci-checks.md#merge-gate-rollout) for
+maintainer steps and the automated release back-merge constraint.
 
 ## Running using docker compose
 
@@ -313,19 +337,16 @@ specs can be restored from git history if a regression shows they are needed.
 
 ### Selection and evidence
 
-The job runs on `merge_request_event` targeting `release/2.0.0` or `dev`, and on
-pushes to those two branches only. It has a 20-minute timeout, no Docker-in-Docker
-or deployment dependencies, a frozen pnpm install, lockfile-keyed pnpm/Cypress
-caches and a fully versioned Cypress/Node/Chrome image. The tags select the
-Linux Kubernetes runner, not an ARM Mac runner. Failed runs retain videos and
-screenshots for one week. The job is **not** allowed to fail, but the project's
-**Pipelines must succeed** setting remains off by decision: a failed pipeline
-still permits merging, so the person merging must read it.
+The job uses the same CI rules as the static and unit checks: merge request
+pipelines and non-`main` push pipelines, subject to the workflow rules. It has a
+30-minute timeout, no Docker-in-Docker or deployment dependencies, a frozen pnpm
+install, a lockfile-keyed pnpm store cache and a fully versioned Cypress/Node/Chrome
+image. The tags select the Linux Kubernetes runner, not an ARM Mac runner. Failed
+runs retain videos and screenshots for one week.
 
-The definition is delivered to `release/2.0.0` first. A separate branch-compatible
-port into `dev` is still required; a rule mentioning `dev` does not install the
-job on that branch. Frontend formatting, lint, typecheck and Vitest run separately
-in `test_frontend` (#368); see [Running tests](#running-tests).
+All four browser shards must pass alongside the static checks and three Vitest
+shards. See [Clean dependency preflight](#clean-dependency-preflight) for the
+merge review and project gate rollout.
 
 ### Quarantine
 

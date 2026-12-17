@@ -315,7 +315,9 @@ export function TreasuryCard({
           '',
           view === 'table' ? (
             <Table
-              caption={t('out')}
+              // Named after its own columns: "Out" counts only paid withdrawals and
+              // already names the paid table beside this one.
+              caption={`${t('unpaid')} · ${t('legacyTreasuryRewards')}`}
               columns={[
                 { key: 'epoch', header: t('epoch'), cell: (p) => p.epoch },
                 ...(['unpaid', 'legacyTreasuryRewards'] as const).map(

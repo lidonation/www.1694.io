@@ -148,6 +148,8 @@ export function EntityRecordContent({ slug }: { slug: string }) {
           {record.data.length > 0 && !onlyFirstEntry && (
             <Table
               caption={t('title')}
+              // The enclosing record section is already this landmark.
+              scrollRegion={false}
               columns={columns}
               rows={record.data}
               getRowKey={(row) => row.id}

@@ -260,6 +260,8 @@ function DelegatorsList({
         {renderPagingError()}
         <Table
           caption={t('title')}
+          // The enclosing delegators section is already this landmark.
+          scrollRegion={false}
           columns={columns}
           rows={rows}
           getRowKey={(row) => `${row.stakeAddress}:${row.txHash}`}

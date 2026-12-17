@@ -129,14 +129,15 @@ export function GlobalSearch({
       ) : (
         <DialogTrigger
           className={cx(
-            'border-border-strong bg-surface-raised text-text-secondary rounded-pill flex h-12 w-full min-w-0 cursor-text items-center gap-3 border ps-3 pe-4 text-start',
+            'border-border-strong bg-surface-raised text-text-secondary rounded-pill flex min-h-12 w-full min-w-0 cursor-text items-center gap-3 border py-1 ps-3 pe-4 text-start',
             focusRing,
             className,
           )}
           data-testid="global-search-trigger"
         >
           <Icon name="search" size={20} />
-          <span className="type-body truncate">
+          {/* Long localized placeholders wrap at 375px instead of clipping. */}
+          <span className="type-body line-clamp-2 min-w-0 wrap-anywhere">
             {query || placeholder || t('placeholder')}
           </span>
         </DialogTrigger>

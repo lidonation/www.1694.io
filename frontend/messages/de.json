@@ -2859,6 +2859,23 @@
     "didNotVote": "{count, number} nicht abgestimmt",
     "explicitNo": "Ausdrückliches Nein",
     "participation": {
+      "nonBinding": "Ratifizierung entfällt",
+      "signal": "Stimmen zu Info-Aktionen zeigen Zustimmung oder Ablehnung an.",
+      "approval": "Ratifizierungsschwellen",
+      "approvalEpoch": "Zustimmungs-Snapshot · Epoche {epoch, number}",
+      "snapshotLabel": "Abstimmungs-Snapshot",
+      "epoch": "Epoche {epoch, number}",
+      "cutoff": {
+        "epoch_end": "Ende von Epoche {epoch, number}",
+        "indexed_tip": "Epoche {epoch, number} · Indexierte Spitze",
+        "action_closed": "Epoche {epoch, number} · Aktion geschlossen"
+      },
+      "play": "Beteiligung abspielen",
+      "pause": "Beteiligung pausieren",
+      "chooseEpoch": "Epoche der Beteiligung",
+      "noEligible": "Keine stimmberechtigten Wählenden zu diesem Stichtag",
+      "met": "Schwelle erreicht",
+      "short": "Unter der Schwelle",
       "snapshot": "Die Beteiligung basiert auf dem verfügbaren Abstimmungs-Snapshot. Eine historische Beteiligung ist nicht verfügbar.",
       "turnout": "Wahlbeteiligung",
       "voted": "{voted, number} von {total, number} stimmberechtigten Wählenden haben abgestimmt",
