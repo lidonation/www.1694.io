@@ -44,7 +44,7 @@ vi.mock('@/lib/profileRoute', () => ({ profileLookupId: (id: string) => id }));
 vi.mock('@/constants/urls', () => ({
   CONFIGURED_NETWORK_ID: 0,
   CONFIGURED_NETWORK_NAME: 'Preview',
-  urls: { ipfsGateway: 'https://ipfs.example' },
+  urls: { publicIpfsGateway: 'https://ipfs.2lovelaces.com/cid/' },
 }));
 vi.mock('@/context/authContext', () => ({
   useAuth: () => ({ isAuthenticated: true, requestSignIn: vi.fn() }),
@@ -156,7 +156,7 @@ test('a new picture changes only the reviewed picture and its context terms, wit
   expect(actual).toEqual(withProfileImage(reviewed, actual.body.image));
   expect(actual.body.image).toMatchObject({
     '@type': 'ImageObject',
-    contentUrl: 'https://ipfs.example/ipfs/bafyPicture',
+    contentUrl: 'https://ipfs.2lovelaces.com/cid/bafyPicture',
   });
   expect(actual.body.image.sha256).toMatch(/^[0-9a-f]{64}$/);
   expect(s.draft).toBe(stored);
