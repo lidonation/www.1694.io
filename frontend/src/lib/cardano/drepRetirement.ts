@@ -59,7 +59,8 @@ export async function retireDRep({
   // Certify the key the wallet just proved, not the globally connected DRep.
   const certificate = drepDeregistrationCertificate(keyHash, deposit);
   const [first, ...rest] = inputs;
-  const builder = createMeshTxBuilder(protocol);
+  const changeAddress = addressHexToBech32(identity.change);
+  const builder = createMeshTxBuilder(protocol, changeAddress);
   applyGovernanceTxParts(builder, [certificate]);
   // The refund may cover the fee, but the ledger still requires a spending input.
   const unsigned = await builder
@@ -71,7 +72,7 @@ export async function retireDRep({
       first.output.scriptRef ? first.output.scriptRef.length / 2 : 0,
     )
     .selectUtxosFrom(rest)
-    .changeAddress(addressHexToBech32(identity.change))
+    .changeAddress(changeAddress)
     .invalidHereafter(estimateTtlSlot())
     .complete();
   const sameWallet = async () => {
