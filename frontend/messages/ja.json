@@ -6249,7 +6249,8 @@
       "percentFull": "使用率 {percent}%",
       "percentEstimate": "使用率 約 {percent}%",
       "add": "投票用紙に追加",
-      "rationaleLabel": "理由"
+      "rationaleLabel": "理由",
+      "needsRationale": "投票用紙に追加するには理由を書いてください。すべての投票に理由が必要です。"
     },
     "roleBallot": {
       "voteWithoutSurvey": "投票は引き続き可能です。アンケートの回答は含まれません。",
@@ -6342,6 +6343,19 @@
         "failed": "OpenRouterに接続できませんでした。理由の画面からやり直してください。",
         "back": "理由に戻る"
       }
+    },
+    "readiness": {
+      "chooseVote": "投票を選択",
+      "writeRationale": "理由を書く",
+      "ready": "準備完了",
+      "progress": "{done, number}/{total, number}",
+      "yourVote": "あなたの投票",
+      "yourVoteChoice": "あなたの投票・{choice}",
+      "rationale": "理由",
+      "summary": "{step}。あなたの投票：{vote}。理由：{rationale}。",
+      "notChosen": "未選択",
+      "added": "追加済み",
+      "missing": "未記入"
     }
   },
   "entityTies": {

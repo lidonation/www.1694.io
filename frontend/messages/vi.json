@@ -6249,7 +6249,8 @@
       "percentFull": "đầy {percent}%",
       "percentEstimate": "đầy khoảng {percent}%",
       "add": "Thêm vào phiếu bầu",
-      "rationaleLabel": "Lý do"
+      "rationaleLabel": "Lý do",
+      "needsRationale": "Hãy viết lý do để thêm mục này vào phiếu bầu của bạn. Mỗi lá phiếu đều cần có lý do."
     },
     "roleBallot": {
       "voteWithoutSurvey": "Bạn vẫn có thể bỏ phiếu. Phiếu sẽ không kèm câu trả lời khảo sát.",
@@ -6342,6 +6343,19 @@
         "failed": "Không thể kết nối OpenRouter. Hãy bắt đầu lại từ phần lý do.",
         "back": "Quay lại phần lý do"
       }
+    },
+    "readiness": {
+      "chooseVote": "Chọn lá phiếu của bạn",
+      "writeRationale": "Viết lý do",
+      "ready": "Sẵn sàng",
+      "progress": "{done, number}/{total, number}",
+      "yourVote": "Lá phiếu của bạn",
+      "yourVoteChoice": "Lá phiếu của bạn · {choice}",
+      "rationale": "Lý do",
+      "summary": "{step}. Lá phiếu của bạn: {vote}. Lý do: {rationale}.",
+      "notChosen": "chưa chọn",
+      "added": "đã thêm",
+      "missing": "còn thiếu"
     }
   },
   "entityTies": {

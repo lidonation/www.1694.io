@@ -41,7 +41,13 @@ test('expired actions leave the ballot with a reason; unavailable chain data nev
     query: vi
       .fn<(sql: string, parameters: unknown[]) => Promise<BallotEntry[]>>()
       .mockResolvedValue([
-        { action, ...value, rationaleDraft: null, removedReason: null },
+        {
+          action,
+          ...value,
+          rationaleDraft: null,
+          rationaleChecklist: null,
+          removedReason: null,
+        },
       ]),
   };
   const gateway = {
@@ -60,6 +66,7 @@ test('expired actions leave the ballot with a reason; unavailable chain data nev
         ...value,
         inBallot: false,
         rationaleDraft: null,
+        rationaleChecklist: null,
         removedReason: 'closed',
       },
     ],
@@ -270,12 +277,48 @@ test('rationale drafts use the session identity and a bounded text body', async 
       .put(path('drep1'))
       .send({ text: 'x'.repeat(10_001) })
       .expect(400);
-    expect(saveRationaleDraft).toHaveBeenCalledTimes(1);
-    expect(saveRationaleDraft).toHaveBeenCalledWith(
-      { role: 'drep', credential: 'drep1' },
-      action,
-      'Because.',
-    );
+    const checklist = {
+      version: 1,
+      actionType: 'info',
+      include: true,
+      answers: { 'info.scope': { mark: 'yes', comment: 'Fine.' } },
+    };
+    await request(server)
+      .put(path('drep1'))
+      .send({ text: '', checklist })
+      .expect(200);
+    await request(server)
+      .put(path('drep1'))
+      .send({ text: '', checklist: null })
+      .expect(200);
+    for (const bad of [
+      { ...checklist, actionType: 'other' },
+      { ...checklist, extra: true },
+      { ...checklist, answers: { Scope: { mark: 'yes', comment: '' } } },
+      { ...checklist, answers: { scope: { mark: 'maybe', comment: '' } } },
+      {
+        ...checklist,
+        answers: { scope: { mark: null, comment: 'x'.repeat(2_001) } },
+      },
+      {
+        ...checklist,
+        answers: Object.fromEntries(
+          Array.from({ length: 33 }, (_, i) => [
+            `q.${'a'.repeat(i + 1)}`,
+            { mark: null, comment: '' },
+          ]),
+        ),
+      },
+    ])
+      await request(server)
+        .put(path('drep1'))
+        .send({ text: '', checklist: bad })
+        .expect(400);
+    expect(saveRationaleDraft.mock.calls).toEqual([
+      [{ role: 'drep', credential: 'drep1' }, action, 'Because.', undefined],
+      [{ role: 'drep', credential: 'drep1' }, action, '', checklist],
+      [{ role: 'drep', credential: 'drep1' }, action, '', null],
+    ]);
   } finally {
     await app.close();
   }

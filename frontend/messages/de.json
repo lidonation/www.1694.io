@@ -6249,7 +6249,8 @@
       "percentFull": "{percent}% voll",
       "percentEstimate": "etwa {percent}% voll",
       "add": "Zum Stimmzettel hinzufügen",
-      "rationaleLabel": "Begründung"
+      "rationaleLabel": "Begründung",
+      "needsRationale": "Schreibe eine Begründung, um dies zu deinem Stimmzettel hinzuzufügen. Jede Stimme braucht eine Begründung."
     },
     "roleBallot": {
       "voteWithoutSurvey": "Du kannst trotzdem abstimmen. Es wird keine Umfrageantwort beigefügt.",
@@ -6342,6 +6343,19 @@
         "failed": "OpenRouter konnte nicht verbunden werden. Beginne erneut bei der Begründung.",
         "back": "Zurück zur Begründung"
       }
+    },
+    "readiness": {
+      "chooseVote": "Stimme wählen",
+      "writeRationale": "Begründung schreiben",
+      "ready": "Bereit",
+      "progress": "{done, number} von {total, number}",
+      "yourVote": "Deine Stimme",
+      "yourVoteChoice": "Deine Stimme · {choice}",
+      "rationale": "Begründung",
+      "summary": "{step}. Deine Stimme: {vote}. Begründung: {rationale}.",
+      "notChosen": "nicht gewählt",
+      "added": "hinzugefügt",
+      "missing": "fehlt"
     }
   },
   "entityTies": {

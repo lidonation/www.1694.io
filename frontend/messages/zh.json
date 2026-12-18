@@ -6249,7 +6249,8 @@
       "percentFull": "已使用 {percent}%",
       "percentEstimate": "已使用约 {percent}%",
       "add": "添加到选票",
-      "rationaleLabel": "理由"
+      "rationaleLabel": "理由",
+      "needsRationale": "请先撰写理由，再添加到选票。每一票都需要理由。"
     },
     "roleBallot": {
       "voteWithoutSurvey": "您仍可投票。投票将不包含调查答案。",
@@ -6342,6 +6343,19 @@
         "failed": "无法连接 OpenRouter。请从理由页面重新开始。",
         "back": "返回理由"
       }
+    },
+    "readiness": {
+      "chooseVote": "选择你的投票",
+      "writeRationale": "撰写理由",
+      "ready": "已就绪",
+      "progress": "{done, number}/{total, number}",
+      "yourVote": "你的投票",
+      "yourVoteChoice": "你的投票 · {choice}",
+      "rationale": "理由",
+      "summary": "{step}。你的投票：{vote}。理由：{rationale}。",
+      "notChosen": "未选择",
+      "added": "已添加",
+      "missing": "缺失"
     }
   },
   "entityTies": {

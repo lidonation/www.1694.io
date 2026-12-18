@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useId } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { RadioGroup } from '@/components/ui/RadioGroup';
@@ -9,6 +9,7 @@ import { useBallot } from './useBallot';
 import { Field, FieldLabel } from '@ui-sdk/react/field';
 import { Radio, RadioGroup as Segments } from '@ui-sdk/react/radio';
 import { CastIcon } from './CastIcon';
+import { ballotHasRationale } from '@/lib/votingCenter/readiness';
 
 // Role signing owns retry and blocks preparation until the pending edit succeeds.
 export const SigningBallot = createContext<ReturnType<typeof useBallot> | null>(
@@ -40,10 +41,15 @@ export function BallotChoiceControls({
   const entry = saved?.choice === previousChoice ? undefined : saved;
   const disabled =
     locked || ballot.isPending || ballot.isError || ballot.saving;
+  // A DRep vote needs a rationale to enter the ballot; one already there keeps its place.
+  const needsRationale = role === 'drep' && !ballotHasRationale(saved);
+  const reasonId = useId();
   const options = (['yes', 'no', 'abstain'] as const).map((value) => ({
     value,
     label: t(`choice.${value}`),
   }));
+  const nextRationale =
+    rationale === undefined ? (saved?.rationale ?? null) : rationale;
   const props = {
     name: `ballot-${action}`,
     value: entry?.choice ?? previousChoice ?? '',
@@ -53,10 +59,13 @@ export function BallotChoiceControls({
         action,
         value: {
           choice: choice as BallotChoice['choice'],
-          rationale:
-            rationale === undefined ? (saved?.rationale ?? null) : rationale,
+          rationale: nextRationale,
           includeSurvey: saved?.includeSurvey ?? true,
-          inBallot: choice !== previousChoice,
+          inBallot:
+            choice !== previousChoice &&
+            (!needsRationale ||
+              Boolean(nextRationale) ||
+              Boolean(saved?.inBallot)),
         },
       }),
   };
@@ -85,15 +94,26 @@ export function BallotChoiceControls({
         />
       )}
       {entry && !entry.inBallot && (
-        <Button
-          variant="secondary"
-          disabled={disabled}
-          onClick={() =>
-            ballot.save({ action, value: { ...entry, inBallot: true } })
-          }
-        >
-          {t('ballot.add')}
-        </Button>
+        <>
+          <Button
+            variant="secondary"
+            disabled={disabled || needsRationale}
+            aria-describedby={needsRationale ? reasonId : undefined}
+            onClick={() =>
+              ballot.save({ action, value: { ...entry, inBallot: true } })
+            }
+          >
+            {t('ballot.add')}
+          </Button>
+          {needsRationale && (
+            <p
+              id={reasonId}
+              className="type-caption text-status-warning bg-status-warning-bg rounded-medium max-w-[36ch] px-2.5 py-1.5"
+            >
+              {t('ballot.needsRationale')}
+            </p>
+          )}
+        </>
       )}
       {entry?.inBallot && (
         <p className="type-caption">{t('ballot.inBallot')}</p>

@@ -6249,7 +6249,8 @@
       "percentFull": "imejaa kwa {percent}%",
       "percentEstimate": "imejaa kwa takriban {percent}%",
       "add": "Ongeza kwenye kura",
-      "rationaleLabel": "Sababu"
+      "rationaleLabel": "Sababu",
+      "needsRationale": "Andika sababu ili kuongeza hii kwenye kura zako. Kila kura inahitaji sababu."
     },
     "roleBallot": {
       "voteWithoutSurvey": "Bado unaweza kupiga kura. Hakuna jibu la utafiti litakalojumuishwa.",
@@ -6342,6 +6343,19 @@
         "failed": "Imeshindwa kuunganisha OpenRouter. Anza tena kutoka kwenye sababu.",
         "back": "Rudi kwenye sababu"
       }
+    },
+    "readiness": {
+      "chooseVote": "Chagua kura yako",
+      "writeRationale": "Andika sababu",
+      "ready": "Tayari",
+      "progress": "{done, number} kati ya {total, number}",
+      "yourVote": "Kura yako",
+      "yourVoteChoice": "Kura yako · {choice}",
+      "rationale": "Sababu",
+      "summary": "{step}. Kura yako: {vote}. Sababu: {rationale}.",
+      "notChosen": "haijachaguliwa",
+      "added": "imeongezwa",
+      "missing": "haipo"
     }
   },
   "entityTies": {
