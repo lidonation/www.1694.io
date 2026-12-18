@@ -318,6 +318,83 @@ same-origin `/_next/static/` JavaScript URLs across the 24 samples, then sum
 source maps to attribute modules; don't treat the whole size of a mixed chunk
 as the size of one dependency.
 
+## Opt-in Turbopack audit (#706)
+
+`pnpm dev`, `pnpm build`, the default image target, and GitLab CI still use
+Webpack. These commands exercise the pinned Next.js version without changing
+release behavior or Cache Components settings. Use a disposable checkout, the
+Node/pnpm versions in `package.json`, and `pnpm install --frozen-lockfile`.
+
+From `frontend/`:
+
+```sh
+pnpm dev:turbopack --hostname 127.0.0.1 --port 3106
+# Use the Next.js MCP client on http://127.0.0.1:3106/_next/mcp:
+# tools/list must expose get_compilation_issues; call it and inspect issues.
+# Stop the dev server before running the production checks.
+
+pnpm analyze:turbopack --output --snapshot audit-706
+pnpm exec next analyze export --snapshot audit-706 --route '/[locale]' > /tmp/1694-audit-706.jsonl
+```
+
+The export reads the capture without rebuilding. Alternatively, run
+`pnpm analyze:turbopack --port 4106` for the interactive UI, select a route and
+client module (for example `next-intl`), and inspect its import chain. Analyzer
+artifacts can reveal source and paths; keep them local and use fixture values,
+not deployment secrets. Analysis is bundle evidence, not browser timing.
+
+### Production parity
+
+1. Run `node ci/run-browser-tests.mjs` then
+   `FRONTEND_SMOKE_BUNDLER=turbopack node ci/run-browser-tests.mjs` from the repo
+   root, sequentially (both write to `frontend/.next`). Use the same browser and
+   fixture on each pass. The isolated Webpack-only note-response fixture is a
+   control, not a Turbopack route in the shipping app. To iterate on HTTP behavior,
+   run each pass with `CYPRESS_SPEC=SEO/publicResponses.cy.ts` first.
+2. Use a separate clean checkout without `frontend/node_modules`, `.next` or
+   local env files: the Docker build copies the entire frontend directory.
+   Create `frontend/.env.production` with the following
+   **test-only** release placeholders (never copy a deployment environment):
+
+   ```dotenv
+   NEXT_PUBLIC_BASE_URL_API=__NEXT_PUBLIC_BASE_URL_API__
+   NEXT_PUBLIC_NETWORK_ID=__NEXT_PUBLIC_NETWORK_ID__
+   ```
+
+   Build both from the same commit with Docker BuildKit:
+
+   ```sh
+   docker build -f frontend/Dockerfile -t 1694-audit:webpack-16.5.3 .
+   docker build -f frontend/Dockerfile --target runner-turbopack -t 1694-audit:turbopack-16.5.3 .
+   ```
+
+   Run them locally on separate loopback ports (e.g. `-p 127.0.0.1:3107:3000`
+   and `-p 127.0.0.1:3108:3000`) with the same `NEXT_PUBLIC_BASE_URL_API` and
+   `NEXT_PUBLIC_NETWORK_ID` values. Point both at the same disposable fixture
+   API reachable from the containers; use `--rm` and stop both after testing.
+   Compare image size/build time, startup and first-paint network labels for ID
+   `0` and `1` using `SEO/footerNetwork.cy.ts`. From the installed frontend
+   checkout, match the Cypress process environment to each running container
+   (change the port and network ID for each pass):
+
+   ```sh
+   CYPRESS_BASE_URL=http://127.0.0.1:3107 CYPRESS_BACKEND_URL="$NEXT_PUBLIC_BASE_URL_API" \
+     NEXT_PUBLIC_NETWORK_ID=1 pnpm exec cypress run --browser chrome --spec cypress/e2e/SEO/footerNetwork.cy.ts
+   ```
+
+   Check that server requests reach
+   the injected URL, not a build-time token. Compare raw document responses
+   (redirects, 404s and fixture outages) and actual RSC navigation status,
+   redirect chain, content type and freshness. A bare `RSC: 1` probe may first
+   redirect to a hashed `_rsc` URL; record the hop and compare the final response.
+
+3. Record the SHA, cold/warm build conditions, image and smoke results before
+   drawing a conclusion. The original image job took 403.6s, with about 2.8
+   minutes in Webpack compilation; local compile time alone is not comparable.
+   Keep Webpack as the default until #695 is verified and the parity matrix is
+   green. Remove `frontend/.env.production` from the disposable checkout after
+   the check.
+
 ## Production browser tests (CI job `ui-chrome-tests`)
 
 Use Node 26.13.1, pnpm 12.21.0 and an installed Chrome. From this directory:
