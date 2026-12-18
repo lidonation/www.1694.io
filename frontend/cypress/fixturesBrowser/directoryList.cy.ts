@@ -3,6 +3,39 @@ const results = () => cy.get('main [data-directory-slot="directory-results"]');
 const visibleEntries = () =>
   results().find('[data-testid^="drep-id-"]').filter(':visible');
 
+describe('DRep directory loading (#709)', () => {
+  it('shows the directory frame before slow rows on a client navigation from Home', () => {
+    cy.viewport(1280, 900);
+    cy.visit('/en');
+    cy.document().then((homeDocument) => {
+      cy.get('a[href="/en/dreps/list"]').filter(':visible').first().click();
+      cy.location('pathname').should('eq', '/en/dreps/list');
+      cy.document().should('eq', homeDocument);
+    });
+    cy.get('main h1:visible')
+      .should('have.length', 1)
+      .and('have.text', 'DReps');
+    cy.get('main [data-directory-frame] header p')
+      .should('be.visible')
+      .and('contain.text', 'Delegated representatives');
+    cy.get(
+      'main [data-directory-slot="discovery-toolbar"] input[type="search"]',
+    )
+      .should('be.visible')
+      .and('be.enabled');
+    results()
+      .find('[data-directory-loader-row="table"]')
+      .first()
+      .should('be.visible');
+    visibleEntries()
+      .first()
+      .find('a')
+      .should('have.attr', 'href')
+      .and('match', /^\/en\/dreps\/drep1[^/]+\/timeline$/);
+    results().find('[data-directory-loader-row]').should('not.exist');
+  });
+});
+
 describe('Responsive DRep list (#294)', () => {
   for (const width of [320, 375, 767, 768, 800, 1023, 1024, 1280]) {
     for (const theme of ['light', 'dark']) {
