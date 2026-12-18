@@ -4,6 +4,9 @@ const publicProfilePath =
 
 describe('Public profile (#305)', () => {
   beforeEach(() => {
+    cy.intercept('POST', '**/handles/lookup', {
+      body: { results: { [drepId]: null }, pending: [] },
+    });
     cy.intercept('GET', '**/analytics/dreps/*/voting-power*', {
       statusCode: 503,
       body: {},
@@ -115,3 +118,163 @@ describe('Public profile (#305)', () => {
       );
   });
 });
+
+const drepId = publicProfilePath.split('/').at(-1)!;
+const unnamedId = 'drep1ygpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcdzrvzl';
+const stake = `stake_test1${'a'.repeat(53)}`;
+
+function holdHandles(found: Record<string, string>) {
+  const requested = new Set<string>();
+  let release!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  cy.intercept('POST', '**/handles/lookup', async (request) => {
+    const addresses = request.body.addresses as string[];
+    for (const address of addresses) requested.add(address);
+    await ready;
+    request.reply({
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: {
+        results: Object.fromEntries(
+          addresses.map((id) => [
+            id,
+            found[id]
+              ? {
+                  handle: found[id],
+                  kind: id.startsWith('drep') ? 'drep' : 'handle',
+                  checkedAt: '2026-12-18T12:00:00Z',
+                }
+              : null,
+          ]),
+        ),
+        pending: [],
+      },
+    });
+  });
+  return { release, requested };
+}
+
+function box(element: HTMLElement) {
+  const { x, y, width, height } = element.getBoundingClientRect();
+  const { scrollX = 0, scrollY = 0 } = element.ownerDocument.defaultView ?? {};
+  return [x + scrollX, y + scrollY, width, height].map(
+    (value) => Math.round(value * 10) / 10,
+  );
+}
+
+function expectStableLookup(
+  selectors: string,
+  chip: string,
+  release: () => void,
+) {
+  let before: number[][];
+  cy.document().then((doc) => doc.fonts.ready.then(() => undefined));
+  cy.get(selectors)
+    .filter(':visible')
+    .then(($nodes) => {
+      before = Array.from($nodes, box);
+      expect(before.length).to.be.greaterThan(1);
+      release();
+    });
+  cy.get(chip).filter(':visible').should('be.visible');
+  cy.get(selectors)
+    .filter(':visible')
+    .should(($nodes) => {
+      expect(Array.from($nodes, box)).to.deep.equal(before);
+    });
+}
+
+for (const [width, theme] of [
+  [375, 'light'],
+  [1280, 'dark'],
+] as const) {
+  describe(`ADA Handle placement at ${width}px in ${theme}`, () => {
+    const visit = (path: string) => {
+      cy.viewport(width, 900);
+      cy.visit(path, { onBeforeLoad: (win) => setThemePreference(win, theme) });
+      cy.get('html').should('have.attr', 'data-theme', theme);
+    };
+
+    it('does not move the named or unnamed directory rows when handles arrive', () => {
+      const { release, requested } = holdHandles({
+        [drepId]: 'named@drep',
+        [unnamedId]: 'unnamed@drep',
+      });
+      visit('/en/dreps/list');
+      cy.get('[data-testid^="drep-id-"]')
+        .filter(':visible')
+        .should('have.length', 2);
+      const unnamed = () =>
+        cy.get(`[data-testid^="drep-id-${unnamedId}"]`).filter(':visible');
+      unnamed().scrollIntoView({ offset: { top: -250, left: 0 } });
+      unnamed()
+        .find('a')
+        .should('contain.text', 'No name provided')
+        .should(([link]) => {
+          const { left, top, height } = link.getBoundingClientRect();
+          const hit = link.ownerDocument.elementFromPoint(
+            left + 8,
+            top + height / 2,
+          );
+          expect(hit?.closest('a')).to.equal(link);
+        });
+      cy.wrap(requested).should((ids) => {
+        expect(ids.has(unnamedId)).to.eq(true);
+      });
+      expectStableLookup(
+        'main [data-testid^="drep-id-"], main [data-handle-slot], main button[aria-label^="Copy DRep ID"]',
+        'main [title="$unnamed@drep"]',
+        release,
+      );
+      cy.get(`[data-testid^="drep-id-${drepId}"]`)
+        .filter(':visible')
+        .scrollIntoView({ offset: { top: -250, left: 0 } });
+      cy.get('main [title="$named@drep"]')
+        .filter(':visible')
+        .should('have.length', 1);
+      unnamed()
+        .find('[aria-hidden="true"]')
+        .contains('No name provided')
+        .should('not.be.visible');
+    });
+
+    it('does not move the profile or its delegator address and copy control', () => {
+      const { release, requested } = holdHandles({
+        [drepId]: 'named@drep',
+        [stake]: 'holder',
+      });
+      cy.intercept('GET', /\/dreps\/[^/]+\/delegators\?/, {
+        body: {
+          data: [
+            {
+              stakeAddress: stake,
+              votingPower: '10',
+              delegationEpoch: 580,
+              txHash: '0'.repeat(64),
+            },
+          ],
+          nextCursor: null,
+          stakeEpoch: 599,
+          currentEpoch: 600,
+          epoch: 600,
+          updatedAt: '2026-12-18T12:00:00Z',
+        },
+      });
+      visit(`${publicProfilePath}/delegators`);
+      cy.get('main button[aria-label^="Copy stake address"]')
+        .filter(':visible')
+        .scrollIntoView({ offset: { top: -250, left: 0 } });
+      cy.wrap(requested).should((ids) => {
+        expect(ids.has(stake)).to.eq(true);
+      });
+      expectStableLookup(
+        'main h1, main h1 [data-handle-slot], main section[aria-label="Delegators"] [data-handle-slot], main button[aria-label^="Show full stake address"], main button[aria-label^="Copy stake address"]',
+        'main [title="$holder"]',
+        release,
+      );
+      cy.get('main h1').scrollIntoView({ offset: { top: -150, left: 0 } });
+      cy.get('main h1 [title="$named@drep"]').should('be.visible');
+    });
+  });
+}

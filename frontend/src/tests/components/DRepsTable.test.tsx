@@ -1,3 +1,4 @@
+import { handles } from '../utils/visibleHandleMock';
 const metricsMock = vi.hoisted(() => ({
   epoch: undefined as number | undefined,
 }));
@@ -270,6 +271,9 @@ test('identity is name then ID, with initials or a dash, and separate copy contr
   const unnamed = row(mockDReps.data[1].view);
   expect(within(unnamed).getByText('No name provided')).toHaveClass(
     'text-text-secondary',
+  );
+  expect(unnamed.querySelector('[data-handle-slot]')).toHaveClass(
+    'pointer-events-none',
   );
   const copy = within(named).getByRole('button', { name: /Copy DRep ID/ });
   expect(copy.closest('a')).toBeNull();
@@ -843,4 +847,36 @@ test('confirmed ranked rows render while the public fallback is loading', () => 
   } finally {
     queryResult.loading = false;
   }
+});
+
+test('adds one chip beside a name and replaces only the ordinary missing-name fallback', () => {
+  const named = mockDReps.data[2].view;
+  const unnamed = mockDReps.data[1].view;
+  handles.lookup.mockImplementation((id) => {
+    if (id === named) return 'named@drep';
+    if (id === unnamed) return 'unnamed@drep';
+  });
+  render(<DRepsTable />);
+  for (const [id, label] of [
+    [named, '$named@drep'],
+    [unnamed, '$unnamed@drep'],
+  ]) {
+    const scope = within(row(id));
+    const chip = scope.getByTitle(label);
+    expect(chip.closest('a,button')).toBeNull();
+    expect(scope.getAllByTitle(label)).toHaveLength(1);
+    expect(scope.getByRole('button', { name: /Copy DRep ID/ })).toBeVisible();
+    expect(scope.getByRole('link')).toHaveAttribute(
+      'href',
+      expect.stringContaining(id),
+    );
+  }
+  expect(within(row(named)).getByText('YUTA')).toBeVisible();
+  expect(within(row(unnamed)).getByText('No name provided')).toHaveAttribute(
+    'aria-hidden',
+    'true',
+  );
+  expect(
+    handles.lookup.mock.calls.some(([id]) => id === mockDReps.data[0].view),
+  ).toBe(false);
 });
