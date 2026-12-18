@@ -1,5 +1,6 @@
 import { HttpException } from '@nestjs/common';
 import type {
+  CertificatesBuilder,
   GeneralTransactionMetadata,
   VotingBuilder,
 } from '@emurgo/cardano-serialization-lib-nodejs';
@@ -40,6 +41,8 @@ export interface VotingIntent {
   role: GovernanceRole;
   metadata?: GeneralTransactionMetadata;
   votes?: VotingBuilder;
+  /** A DRep update, witnessed by the DRep key the way a DRep vote is. */
+  certificates?: CertificatesBuilder;
   requireExplicitSigner?: boolean;
   offlineWitness?: boolean;
 }

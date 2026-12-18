@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 export function NotificationSettingsPage() {
   const t = useTranslations('notificationMenu.settingsPage');
   const session = useGovernanceSession(true, true);
+  const voting = votingCenterSession(session.data);
 
   function body() {
     // Notification reads reject stale identities while the session is being checked.
@@ -33,9 +34,7 @@ export function NotificationSettingsPage() {
           </div>
         </div>
       );
-    return (
-      <NotificationSubscriptions session={votingCenterSession(session.data)} />
-    );
+    return <NotificationSubscriptions session={voting} />;
   }
 
   return (
@@ -45,7 +44,7 @@ export function NotificationSettingsPage() {
       <p className="type-body text-text-secondary mt-1.5 max-w-[60ch]">
         {t('intro')}
       </p>
-      {(session.data || session.isError) && (
+      {(voting || session.isError) && (
         <div className="mt-3">
           <Button variant="text" href="/voting-center">
             {t('verifyAction')}

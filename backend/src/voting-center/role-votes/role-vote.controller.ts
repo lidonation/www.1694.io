@@ -14,9 +14,11 @@ import { actionRef } from '../../action-surveys/action-surveys.contract';
 import { ZodValidationPipe } from '../../common/validation';
 import { feeSubmissionSchema } from '../../voting-center-fees/fees.contract';
 import {
+  drepUpdateBuildRequest,
   roleVoteBuildRequest,
   roleVotePlanRequest,
   roleVoteSignatureRequest,
+  type DrepUpdateBuildRequest,
   type RoleVoteBuildRequest,
   type RoleVotePlanRequest,
   type RoleVoteSignature,
@@ -74,6 +76,16 @@ export class RoleVoteController {
     @Req() request: Request,
   ) {
     return this.votes.build(request, input);
+  }
+
+  @Post('drep-update')
+  @Header('Cache-Control', 'no-store')
+  drepUpdate(
+    @Body(new ZodValidationPipe(drepUpdateBuildRequest))
+    input: DrepUpdateBuildRequest,
+    @Req() request: Request,
+  ) {
+    return this.votes.drepUpdate(request, input);
   }
 
   @Get()

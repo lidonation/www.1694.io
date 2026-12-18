@@ -30,6 +30,19 @@ const s = vi.hoisted(() => ({
   walletDrep: 'drep1owner' as string | null,
   claimed: [] as { claimedDRepBech32: string }[],
   verified: true,
+  session: null as { role: string; credential: string } | null,
+  post: vi.fn(),
+  get: vi.fn(),
+}));
+vi.mock('@/auth/governanceSession', () => ({
+  getGovernanceSession: async () => {
+    if (!s.session) throw new Error('no session');
+    return s.session;
+  },
+  getRoleWallet: () => undefined,
+}));
+vi.mock('@/services/axiosInstance', () => ({
+  default: { post: s.post, get: s.get },
 }));
 vi.mock('@/services/requests/getEpochParams', () => ({
   default: async () => ({}),
@@ -115,6 +128,7 @@ beforeEach(() => {
   s.walletDrep = 'drep1owner';
   s.claimed = [];
   s.verified = true;
+  s.session = null;
   s.published = {
     hash: 'base',
     json_metadata: {
@@ -226,6 +240,67 @@ test('Continue opens the shared signing flow directly and retains login-file opt
       }),
     }),
   );
+});
+test('a DRep signed in with Cardano Signer signs the update in the shared role signer', async () => {
+  s.session = { role: 'drep', credential: 'drep1owner' };
+  const tx = {
+    txHash: 'a'.repeat(64),
+    expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+    feeLovelace: '180000',
+    walletRequired: false,
+    offlinePaymentAvailable: false,
+    votes: [],
+    state: 'awaiting_signature',
+    file: {
+      name: 'vote-aaaaaaaa.json',
+      envelope: { type: 'Tx ConwayEra', description: '', cborHex: '84a0' },
+    },
+    commands: {
+      sign: `cardano-signer sign --data-hex ${'a'.repeat(64)} --secret-key drep.skey --json`,
+      txid: 'cardano-cli conway transaction txid --tx-file vote-aaaaaaaa.json',
+      witness: 'cardano-cli conway transaction witness',
+    },
+  };
+  s.post.mockResolvedValue({ data: { batchId: 'b1', transactions: [tx] } });
+  await readyToSign();
+  fireEvent.click(screen.getByRole('button', { name: 'Continue to signing' }));
+  expect(
+    await screen.findByRole('heading', { name: 'Sign your profile update' }),
+  ).toBeInTheDocument();
+  expect(s.post).toHaveBeenCalledWith(
+    '/voting-center/role-votes/drep-update',
+    {
+      credential: 'drep1owner',
+      fee: { mode: 'sponsored' },
+      anchor: {
+        url: 'https://ipfs.example/ipfs/bafyMetadata',
+        hash: expect.stringMatching(/^[a-f0-9]{64}$/),
+      },
+    },
+    expect.anything(),
+  );
+  expect(
+    await screen.findByText(tx.commands.sign, { exact: false }),
+  ).toBeInTheDocument();
+  expect(s.build).not.toHaveBeenCalled();
+  expect(s.sign).not.toHaveBeenCalled();
+});
+test('a refused sponsorship asks for a payment address before building again', async () => {
+  s.session = { role: 'drep', credential: 'drep1owner' };
+  s.post.mockRejectedValueOnce({
+    response: { data: { code: 'sponsorship_limit_reached' } },
+  });
+  s.post.mockReturnValue(new Promise(() => {}));
+  await readyToSign();
+  fireEvent.click(screen.getByRole('button', { name: 'Continue to signing' }));
+  fireEvent.change(await screen.findByLabelText('Payment address'), {
+    target: { value: ' ADDR_TEST1PAYER ' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Use this address' }));
+  await waitFor(() => expect(s.post).toHaveBeenCalledTimes(2));
+  expect(s.post.mock.calls[1][1]).toMatchObject({
+    fee: { mode: 'self-pay', offlineAddress: 'addr_test1payer' },
+  });
 });
 test('without a draft there is no prepared file or upload action', () => {
   s.draft = null;

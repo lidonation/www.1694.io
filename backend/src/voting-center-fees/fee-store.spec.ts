@@ -8,6 +8,7 @@ import { ActionSurveys1796425400000 } from '../migrations/1796425400000-ActionSu
 import { RoleVoteSigning1796426200000 } from '../migrations/1796426200000-RoleVoteSigning';
 import { RoleVoteBatches1797000000000 } from '../migrations/1797000000000-RoleVoteBatches';
 import { RoleVoteWalletWitness1797000001000 } from '../migrations/1797000001000-RoleVoteWalletWitness';
+import { HeldDraftPurpose1797001100000 } from '../migrations/1797001100000-HeldDraftPurpose';
 import { VotingCenterNotices } from '../notifications/voting-center-notices';
 import { FeeStore } from './fee-store';
 
@@ -25,6 +26,7 @@ const surveys = new ActionSurveys1796425400000();
 const walletWitness = new RoleVoteWalletWitness1797000001000();
 const batches = new RoleVoteBatches1797000000000();
 const roleVotes = new RoleVoteSigning1796426200000();
+const purpose = new HeldDraftPurpose1797001100000();
 const store = new FeeStore(
   db,
   new VotingCenterNotices(db, new ConfigService()),
@@ -45,6 +47,7 @@ const cleanup = async () => {
   const runner = db.createQueryRunner();
   try {
     await surveys.down(runner);
+    await purpose.down(runner);
     await walletWitness.down(runner);
     await batches.down(runner);
     await roleVotes.down(runner);
@@ -65,6 +68,7 @@ beforeAll(async () => {
     await roleVotes.up(runner);
     await batches.up(runner);
     await walletWitness.up(runner);
+    await purpose.up(runner);
     await runner.query('CREATE TABLE proposals (id text PRIMARY KEY)');
     await surveys.up(runner);
   } finally {
@@ -292,6 +296,31 @@ it.skipIf(!databaseUrl)(
     expect(await store.roleBatch(pool, id)).toHaveLength(1);
     await store.replaceHeld(pool, [held('vote-b', 'beside-input-3')], 10);
     expect(await planOf()).toEqual(['vote-b']);
+  },
+);
+
+it.skipIf(!databaseUrl)(
+  'keeps one DRep profile update beside the vote plan, replacing only its own kind',
+  async () => {
+    const drep = { role: 'drep' as const, credential: 'drep1purpose' };
+    const planOf = async () =>
+      (await store.held(drep, 11)).map((row) => row.tx_hash).sort();
+    const update = (hash: string, input: string) =>
+      store.replaceHeld(
+        drep,
+        [held(hash, input)],
+        10,
+        'platform',
+        true,
+        'drep_update',
+      );
+    await store.replaceHeld(drep, [held('drep-vote-a', 'purpose-input-1')], 10);
+    await update('drep-update-a', 'purpose-input-2');
+    expect(await planOf()).toEqual(['drep-update-a', 'drep-vote-a']);
+    await update('drep-update-b', 'purpose-input-2');
+    expect(await planOf()).toEqual(['drep-update-b', 'drep-vote-a']);
+    await store.replaceHeld(drep, [held('drep-vote-b', 'purpose-input-3')], 10);
+    expect(await planOf()).toEqual(['drep-update-b', 'drep-vote-b']);
   },
 );
 

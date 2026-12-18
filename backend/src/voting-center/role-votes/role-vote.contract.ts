@@ -38,6 +38,26 @@ export const roleVotePlanRequest = voteDraftRequest
       }),
     ]),
   });
+/**
+ * A signed-in DRep republishes its profile anchor. The certificate names the
+ * session's own key, never one from the request; the ledger caps the URL at 128 bytes.
+ */
+export const drepUpdateBuildRequest = roleVotePlanRequest
+  .pick({ credential: true, fee: true })
+  .extend({
+    anchor: z.strictObject({
+      url: z
+        .string()
+        .min(1)
+        .refine(
+          (url) =>
+            new TextEncoder().encode(url).length <= 128 &&
+            /^(?:https:\/\/|ipfs:\/\/)\S+$/.test(url),
+          'Invalid anchor URL',
+        ),
+      hash: hex(32),
+    }),
+  });
 /** The split the voter reviewed; a build whose split differs is refused, never signed. */
 export const roleVoteBuildRequest = roleVotePlanRequest.extend({
   votes: z
@@ -81,6 +101,7 @@ export const roleVoteSignatureRequest = z.discriminatedUnion('method', [
 
 export type RoleVotePlanRequest = z.infer<typeof roleVotePlanRequest>;
 export type RoleVoteBuildRequest = z.infer<typeof roleVoteBuildRequest>;
+export type DrepUpdateBuildRequest = z.infer<typeof drepUpdateBuildRequest>;
 export type RoleVoteSignature = z.infer<typeof roleVoteSignatureRequest>;
 /** The signature itself, without the session check's credential. */
 export type RoleVoteProof =

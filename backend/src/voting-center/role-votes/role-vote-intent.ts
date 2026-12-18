@@ -100,6 +100,31 @@ export function roleVoteIntent(
   };
 }
 
+/** A DRep's profile anchor update, signed away from the browser like its votes. */
+export function drepUpdateIntent(
+  key: C.Ed25519KeyHash,
+  anchor: { url: string; hash: string },
+): VotingIntent {
+  const certificates = C.CertificatesBuilder.new();
+  certificates.add(
+    C.Certificate.new_drep_update(
+      C.DRepUpdate.new_with_anchor(
+        C.Credential.from_keyhash(key),
+        C.Anchor.new(
+          C.URL.new(anchor.url),
+          C.AnchorDataHash.from_hex(anchor.hash),
+        ),
+      ),
+    ),
+  );
+  return {
+    role: 'drep',
+    certificates,
+    offlineWitness: true,
+    requireExplicitSigner: false,
+  };
+}
+
 /** The votes a kept body carries, read back from the body itself for "see what you sign". */
 export function bodyVotes(
   tx: C.FixedTransaction,

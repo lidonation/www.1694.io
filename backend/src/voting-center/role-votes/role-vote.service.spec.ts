@@ -353,6 +353,73 @@ it('builds a kept DRep transaction for the same offline signing page', async () 
   expect(chain.submitTransaction).not.toHaveBeenCalled();
 });
 
+describe('DRep profile update', () => {
+  const drep = {
+    role: 'drep' as const,
+    credential: C.DRep.new_key_hash(poolKey.to_public().hash()).to_bech32(true),
+  };
+  const update = {
+    credential: drep.credential,
+    fee: { mode: 'sponsored' as const },
+    anchor,
+  };
+
+  it('keeps an update for the session key that Cardano Signer can sign', async () => {
+    sessions.require.mockResolvedValue(drep);
+    const {
+      batchId,
+      transactions: [tx],
+    } = await service.drepUpdate(request, update);
+    const body = C.FixedTransaction.from_hex(tx.file.envelope.cborHex).body();
+    const cert = body.certs()?.get(0).as_drep_update();
+    expect(body.certs()?.len()).toBe(1);
+    expect(cert?.voting_credential().to_keyhash()?.to_hex()).toBe(
+      poolKey.to_public().hash().to_hex(),
+    );
+    expect(cert?.anchor()?.url().url()).toBe(anchor.url);
+    expect(cert?.anchor()?.anchor_data_hash().to_hex()).toBe(anchor.hash);
+    expect(body.voting_procedures()).toBeUndefined();
+    expect(tx.votes).toEqual([]);
+    expect(tx.commands.sign).toBe(
+      `cardano-signer sign --data-hex ${tx.txHash} --secret-key drep.skey --json`,
+    );
+    await expect(
+      service.sign(request, tx.txHash, {
+        credential: drep.credential,
+        ...signerOutput(poolKey, tx.txHash),
+      }),
+    ).resolves.toMatchObject({ state: 'ready' });
+    await expect(
+      service.sign(request, tx.txHash, {
+        credential: drep.credential,
+        ...signerOutput(stranger, tx.txHash),
+      }),
+    ).rejects.toMatchObject({ response: { code: 'signed_with_another_key' } });
+    expect(chain.submitTransaction).not.toHaveBeenCalled();
+    await service.sendBatch(request, batchId);
+    expect(chain.submitTransaction).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses another key or another role', async () => {
+    sessions.require.mockResolvedValue(drep);
+    await expect(
+      service.sign(request, 'f'.repeat(64), {
+        credential: drep.credential,
+        ...signerOutput(poolKey, 'f'.repeat(64)),
+      }),
+    ).rejects.toBeInstanceOf(HttpException);
+    await expect(
+      service.drepUpdate(request, { ...update, credential: pool.credential }),
+    ).rejects.toMatchObject({
+      response: { code: 'invalid_governance_signer' },
+    });
+    sessions.require.mockResolvedValue(pool);
+    await expect(
+      service.drepUpdate(request, { ...update, credential: pool.credential }),
+    ).rejects.toMatchObject({ response: { code: 'wrong_governance_role' } });
+  });
+});
+
 describe('planning and building', () => {
   it('keeps a pool vote with the pool as voter, the platform paying, and no wallet signature to collect', async () => {
     const { transactions } = await buildAll(pool, [

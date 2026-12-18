@@ -36,6 +36,7 @@ import { verifyOfflineSignature } from './offline-signature';
 import {
   ROLE_VOTE_VALIDITY_SECONDS,
   type RoleVote,
+  type DrepUpdateBuildRequest,
   type RoleVoteBuildRequest,
   type RoleVotePlanRequest,
   type RoleVoteSignature,
@@ -45,6 +46,7 @@ import {
 } from './role-vote.contract';
 import {
   bodyVotes,
+  drepUpdateIntent,
   heldValidity,
   roleVoteIntent,
   type OfflineBallotRole,
@@ -158,6 +160,9 @@ export function describeKept(
     },
   };
 }
+
+/** A profile update is signed in one sitting; it holds sponsored inputs only this long. */
+const PROFILE_UPDATE_VALIDITY_SECONDS = 2 * 60 * 60;
 
 /**
  * Pool and committee votes (spec 25 §7.4): planned like a DRep's ballot,
@@ -508,6 +513,49 @@ export class RoleVoteService {
           })),
         };
       }),
+    };
+  }
+
+  /**
+   * Builds and keeps a DRep update for the signing page, beside any vote plan
+   * the DRep already holds. The certificate is for the session's own key.
+   */
+  async drepUpdate(request: Request, input: DrepUpdateBuildRequest) {
+    const { role, key } = await this.voter(request, input.credential);
+    if (role !== 'drep') return feeError('wrong_governance_role', 403);
+    const prepared = await this.fees.prepareBuild(
+      request,
+      role,
+      'offlineAddress' in input.fee
+        ? await this.fees.offlineVoteFunding(input.fee.offlineAddress)
+        : input.fee,
+    );
+    const { tip } = prepared;
+    if (tip.time === undefined) return feeError('chain_unavailable', 503);
+    const ttl = tip.slot + PROFILE_UPDATE_VALIDITY_SECONDS;
+    const { url, hash } = input.anchor;
+    const draft = prepared.measure(drepUpdateIntent(key, { url, hash }), {
+      ttl,
+    });
+    // One held update per DRep: a rebuild replaces the last, and votes never do.
+    const batchId = await prepared.keepHeld([draft], true, 'drep_update');
+    return {
+      batchId,
+      transactions: [
+        describeKept(
+          role,
+          {
+            tx_hash: draft.txHash,
+            mode: draft.mode,
+            unsigned_tx: draft.unsignedTx,
+            expires_slot: String(ttl),
+            wallet_signers: draft.walletSigners,
+            state: 'draft',
+            offline_witness: null,
+          },
+          { slot: tip.slot, time: tip.time },
+        ),
+      ],
     };
   }
 

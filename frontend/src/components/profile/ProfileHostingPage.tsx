@@ -29,6 +29,8 @@ import { getSingleDRepViaVoterId } from '@/services/requests/getSingleDrepViaVot
 import { getSessionClaimedProfiles } from '@/services/requests/getSessionClaimedProfiles';
 import { Button } from '@/components/ui/Button';
 import { ProfileHostingView } from './ProfileHostingView';
+import { ProfileRoleSigning } from './ProfileRoleSigning';
+import { getGovernanceSession, getRoleWallet } from '@/auth/governanceSession';
 import getEpochParams from '@/services/requests/getEpochParams';
 import { TRANSACTION_CANCELLED } from '@/lib/transactionReview';
 import {
@@ -254,7 +256,13 @@ function HostingSession({
   const router = useRouter();
   const wallet = useWallet();
   const [failed, setFailed] = useState(false);
+  const [roleSigning, setRoleSigning] = useState<{
+    anchor: ProfileSigningAnchor;
+    credential: string;
+    beforeSend: () => Promise<void>;
+  }>();
   const signingLock = useRef(false);
+  const roleOperation = useRef<ProfileOperation>(undefined);
   const storageKey = `profile-hosting-url:${owner.network}:${owner.stakeAddress}:${id}`;
   const hosting = useMemo(
     () =>
@@ -303,6 +311,43 @@ function HostingSession({
         if (previous?.txHash && unresolvedProfileOperation(previous)) {
           router.push(resultRoute);
           return;
+        }
+        // A DRep signed in by its key (Cardano Signer) signs here like its
+        // votes; a browser wallet that holds the DRep key keeps its own path.
+        const claimInfo = wallet.user.dRepClaimInfo;
+        if (!(
+          claimInfo.isCurrentOwnerOfDRepToClaim &&
+          wallet.activeWallet === AuthMethod.HOT_WALLET
+        )) {
+          const session = await getGovernanceSession().catch(() => null);
+          if (
+            session?.role === 'drep' &&
+            profileLookupId(session.credential) === profileLookupId(id)
+          ) {
+            const check = async () => {
+              await assertOwner();
+              const latest = await currentPublished(id);
+              if (!valid() || latest.hash !== stored.baseHash)
+                throw new Error('sessionChanged');
+            };
+            await check();
+            // The receipt exists before the send, so a sent update is never untracked.
+            const beforeSend = async () => {
+              await check();
+              roleOperation.current ??= beginProfileOperation(
+                scope,
+                anchor,
+                stored.savedAt,
+                stored.revision,
+              );
+            };
+            setRoleSigning({
+              anchor,
+              credential: session.credential,
+              beforeSend,
+            });
+            return;
+          }
         }
         operation = beginProfileOperation(
           scope,
@@ -414,6 +459,35 @@ function HostingSession({
       signingLock.current = false;
     }
   };
+  if (roleSigning)
+    return (
+      <ProfileRoleSigning
+        drepId={id}
+        credential={roleSigning.credential}
+        anchor={roleSigning.anchor}
+        wallet={getRoleWallet({
+          role: 'drep',
+          credential: roleSigning.credential,
+        })}
+        beforeSend={roleSigning.beforeSend}
+        onCancel={() => {
+          roleOperation.current = undefined;
+          setRoleSigning(undefined);
+        }}
+        onSent={(txHash) => {
+          try {
+            if (roleOperation.current)
+              updateProfileOperation(roleOperation.current, {
+                state: 'submitted',
+                txHash,
+              });
+          } catch {
+            /* Keep the last durable receipt. */
+          }
+          router.push(`/${locale}${PATHS.profileOperationResult}`);
+        }}
+      />
+    );
   return (
     <>
       <ProfileHostingView

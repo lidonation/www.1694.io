@@ -147,6 +147,20 @@ for shell in $TEST_SHELLS; do
     esac
   done
 
+  # The Mainnet attribution switch (#683) is always in the build template, so
+  # a deployment that never sets it must start with the tag off, not refuse.
+  for optin in unset true; do
+    setup_tree
+    printf 'optin="__NEXT_PUBLIC_TRANSACTION_ATTRIBUTION_MAINNET__"\n' >> "$tmp/tree/page.html"
+    if [ "$optin" = unset ]; then set --; expected=false; else set -- "NEXT_PUBLIC_TRANSACTION_ATTRIBUTION_MAINNET=true"; expected=true; fi
+    env -i "PATH=/usr/bin:/bin" "APP_ROOT=$tmp/tree" \
+      NEXT_PUBLIC_GOVTOOL_URL=https://gov.tools NEXT_PUBLIC_API_URL=https://api.example.test "$@" \
+      "$shell" "$script" true > "$tmp/report" 2>&1
+    rc=$?
+    check "$shell" "$([ "$rc" -eq 0 ] && grep -Fq "optin=\"$expected\"" "$tmp/tree/page.html" && echo 0 || echo 1)" \
+      "attribution opt-in $optin starts with $expected (exit $rc)"
+  done
+
   # The legacy claim key feeds the server baseline only; an explicit new
   # value takes precedence, and the old key is not passed to the app.
   for claim_override in inherit false; do

@@ -2526,6 +2526,18 @@
       "image-error": "Your picture could not be uploaded. No metadata file is ready. Try again.",
       "file-error": "The metadata file could not be prepared or uploaded. Try again, or return to editing to review your draft.",
       "session": "Your session ended. Sign in again to continue; this is not an unreachable address."
+    },
+    "roleSigning": {
+      "title": "Sign your profile update",
+      "intro": "Sign this DRep update with your DRep key, the same way you sign votes. Nothing is sent until the signature checks.",
+      "drep": "DRep",
+      "anchor": "Metadata URL",
+      "payerTitle": "Choose who pays the network fee",
+      "payerBody": "1694.io cannot cover the fee for this update. Enter a payment address you control; you will sign for its inputs with payment.skey.",
+      "payerAddress": "Payment address",
+      "payerContinue": "Use this address",
+      "buildFailed": "The update could not be prepared. Nothing was sent. Try again.",
+      "back": "Back to hosting"
     }
   },
   "valueFormatting": {

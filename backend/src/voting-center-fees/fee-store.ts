@@ -41,6 +41,9 @@ const quotaRoles = (role: GovernanceIdentity['role']) =>
     ? ['delegator', 'stakeholder']
     : [role];
 
+/** Why a draft is held outside a vote plan. */
+export type HeldPurpose = 'drep_update';
+
 @Injectable()
 export class FeeStore {
   constructor(
@@ -100,12 +103,13 @@ export class FeeStore {
     ttl: number,
     platformKey?: string,
     batch?: { id: string; size: number },
+    purpose?: HeldPurpose,
   ): Promise<{ tx_hash: string }[]> {
     return manager.query<{ tx_hash: string }[]>(
       `
       INSERT INTO voting_center_fee_transaction
-        (tx_hash, role, credential, mode, unsigned_tx, expires_slot, wallet_signers, fee_inputs, platform_key, offline_signer, role_batch_id, role_batch_size)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) ON CONFLICT (tx_hash) DO NOTHING
+        (tx_hash, role, credential, mode, unsigned_tx, expires_slot, wallet_signers, fee_inputs, platform_key, offline_signer, role_batch_id, role_batch_size, held_purpose)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) ON CONFLICT (tx_hash) DO NOTHING
       RETURNING tx_hash
     `,
       [
@@ -121,6 +125,7 @@ export class FeeStore {
         draft.offlineSigner ?? null,
         batch?.id ?? null,
         batch?.size ?? null,
+        purpose ?? null,
       ],
     );
   }
@@ -151,6 +156,8 @@ export class FeeStore {
     platformKey?: string,
     /** False keeps the earlier plan: a survey draft is held beside the votes, not in their place. */
     replace = true,
+    /** A purpose-held draft replaces only its own kind, and a vote plan never replaces it. */
+    purpose?: HeldPurpose,
   ) {
     await this.dropExpiredDrafts(slot);
     return this.db.transaction(async (manager) => {
@@ -160,8 +167,9 @@ export class FeeStore {
           `
         DELETE FROM voting_center_fee_transaction
         WHERE role = $1 AND credential = $2 AND state = 'draft' AND offline_signer IS NOT NULL
+          AND held_purpose IS NOT DISTINCT FROM $3
       `,
-          [identity.role, identity.credential],
+          [identity.role, identity.credential, purpose ?? null],
         );
       const inputs = drafts.flatMap((draft) =>
         draft.mode === 'sponsored' ? draft.feeInputs : [],
@@ -186,6 +194,7 @@ export class FeeStore {
           draft.ttl,
           platformKey,
           { id: batchId, size: drafts.length },
+          purpose,
         );
         if (inserted.length !== 1)
           return feeError('role_vote_plan_changed', 409);

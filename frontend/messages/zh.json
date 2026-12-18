@@ -2036,6 +2036,18 @@
       "image-error": "无法上传图片。尚无就绪的元数据文件。请重试。",
       "file-error": "无法准备或上传元数据文件。请重试，或返回编辑以检查草稿。",
       "session": "会话已结束。请重新登录以继续；这并不表示地址无法访问。"
+    },
+    "roleSigning": {
+      "title": "签署资料更新",
+      "intro": "像签署投票一样，用你的 DRep 密钥签署此 DRep 更新。签名通过检查前不会发送任何内容。",
+      "drep": "DRep",
+      "anchor": "元数据 URL",
+      "payerTitle": "选择由谁支付网络费用",
+      "payerBody": "1694.io 无法承担此次更新的费用。请输入一个你控制的付款地址；你将用 payment.skey 为其输入签名。",
+      "payerAddress": "付款地址",
+      "payerContinue": "使用此地址",
+      "buildFailed": "无法准备此次更新。未发送任何内容。请重试。",
+      "back": "返回托管"
     }
   },
   "valueFormatting": {

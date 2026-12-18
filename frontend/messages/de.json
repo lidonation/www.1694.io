@@ -2036,6 +2036,18 @@
       "image-error": "Dein Bild konnte nicht hochgeladen werden. Es ist keine Metadatendatei bereit. Versuche es erneut.",
       "file-error": "Die Metadatendatei konnte nicht vorbereitet oder hochgeladen werden. Versuche es erneut oder kehre zur Bearbeitung zurück, um deinen Entwurf zu prüfen.",
       "session": "Deine Sitzung ist abgelaufen. Melde dich erneut an, um fortzufahren; die Adresse ist nicht als unerreichbar eingestuft."
+    },
+    "roleSigning": {
+      "title": "Profilaktualisierung signieren",
+      "intro": "Signiere diese DRep-Aktualisierung mit deinem DRep-Schlüssel, so wie du Stimmen signierst. Es wird nichts gesendet, bevor die Signatur geprüft ist.",
+      "drep": "DRep",
+      "anchor": "Metadaten-URL",
+      "payerTitle": "Wähle, wer die Netzwerkgebühr zahlt",
+      "payerBody": "1694.io kann die Gebühr für diese Aktualisierung nicht übernehmen. Gib eine Zahlungsadresse ein, die du kontrollierst; du signierst ihre Inputs mit payment.skey.",
+      "payerAddress": "Zahlungsadresse",
+      "payerContinue": "Diese Adresse verwenden",
+      "buildFailed": "Die Aktualisierung konnte nicht vorbereitet werden. Es wurde nichts gesendet. Versuche es erneut.",
+      "back": "Zurück zum Hosting"
     }
   },
   "valueFormatting": {
