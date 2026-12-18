@@ -14,6 +14,7 @@ const serverSnapshot: PreferencesSnapshot = Object.freeze({
   preferences: Object.freeze(defaultPreferences()),
   resolvedTheme: 'light',
   status: 'saved',
+  hydrated: false,
 });
 let snapshot = serverSnapshot;
 let initialized = false;
@@ -78,6 +79,7 @@ function publish(preferences: Readonly<Preferences>, status: PreferenceStatus) {
       preferences.theme === 'system' ? 'light dark' : preferences.theme,
     );
   if (
+    snapshot.hydrated &&
     snapshot.status === status &&
     snapshot.resolvedTheme === resolvedTheme &&
     keys.every((key) => snapshot.preferences[key] === preferences[key])
@@ -87,6 +89,7 @@ function publish(preferences: Readonly<Preferences>, status: PreferenceStatus) {
     preferences: Object.freeze({ ...preferences }),
     resolvedTheme,
     status,
+    hydrated: true,
   });
   listeners.forEach((listener) => listener());
 }
@@ -191,6 +194,21 @@ export function resetPreferences() {
 
 export function retryPreferencesSave() {
   if (initialize()) persist();
+}
+
+// A queued storage event (or a gap between subscribers) can leave Show stale.
+// Keep subscribed renders in memory; recheck storage at dispatch and remount.
+export function canShowAdaHandles(dispatch = false) {
+  if (!snapshot.hydrated || snapshot.preferences.adaHandles !== 'show')
+    return false;
+  if (!dispatch && listeners.size > 0) return true;
+  try {
+    return (
+      parse(window.localStorage.getItem(PREFERENCES_KEY)).adaHandles === 'show'
+    );
+  } catch {
+    return false;
+  }
 }
 
 export function getPreferencesSnapshot() {
