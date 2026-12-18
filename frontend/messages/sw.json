@@ -809,10 +809,14 @@
         "delegated-drep-vote": "DRep uliyemkabidhi anapiga kura",
         "drep-reply": "DRep wako anajibu jibu lako",
         "new-action": "Hatua mpya ya utawala inafunguliwa",
-        "deadline": "Hatua inakaribia kufungwa na bado hujajibu"
+        "deadline": "Hatua inakaribia kufungwa na bado hujajibu",
+        "note-hidden": "1694.io inaficha mojawapo ya madokezo yako",
+        "report-decided": "Dokezo uliloripoti limekaguliwa",
+        "sponsorship-used-up": "Miamala yako iliyofadhiliwa imekwisha"
       },
       "cell": "{event}: {channel}",
       "unavailable": "Bado haipatikani kwenye {channel}",
+      "alwaysOn": "Huwashwa kila wakati kwenye {channel}",
       "relink": "Unganisha upya",
       "connectHint": "Unganisha Telegram au Discord ili kupokea arifa hizi nje ya 1694.io.",
       "loading": "Inapakia mapendeleo yako…",

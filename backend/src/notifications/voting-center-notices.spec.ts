@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { VotingCenterNoticeEvent } from './voting-center-notice.contract';
 import { idParam } from './voting-center-notices.controller';
-import { renderNotices } from './voting-center-notices';
+import { chatText, renderNotices } from './voting-center-notices';
 
 const at = new Date('2026-12-07T12:31:00Z');
 const action = {
@@ -54,6 +54,35 @@ describe('Voting Center notice events', () => {
     ]);
   });
 
+  it('reminds unfinished participants once more when under a day is left', () => {
+    const notices = rows({
+      kind: 'ActionFinalDay',
+      action,
+      closesAt: new Date('2026-12-21T21:44:51Z'),
+      participants: [
+        { recipient: drep, completed: false },
+        { recipient: user, completed: false },
+        { recipient: other, completed: true },
+      ],
+      at,
+    });
+    expect(notices).toEqual([
+      expect.objectContaining({
+        recipient: 'voting-center:drep:drep1',
+        dedupeKey: `deadline-day:drep:${action.id}`,
+        title: 'Closes in under a day',
+      }),
+      expect.objectContaining({
+        recipient: 'voting-center:delegator:stake1',
+        dedupeKey: `deadline-day:delegator:${action.id}`,
+      }),
+    ]);
+    expect(notices[0].message).toContain(
+      'closes on 2026-12-21 at 21:44 UTC. You have not voted.',
+    );
+    expect(notices[1].message).toContain('You have not answered it.');
+  });
+
   it('chooses voted or voted-against exclusively with one common event key', () => {
     const event = {
       kind: 'DRepVoteSeen',
@@ -86,6 +115,20 @@ describe('Voting Center notice events', () => {
         delegators: [{ recipient: user, answer }],
       })[0].message,
     ).toContain('as you answered');
+  });
+
+  it('bounds an untrusted DRep name in the title', () => {
+    const [vote] = rows({
+      kind: 'DRepVoteSeen',
+      action,
+      at,
+      txId: 'vote1',
+      slot: 1,
+      drepName: 'A'.repeat(5000),
+      vote: 'No',
+      delegators: [{ recipient: user }],
+    });
+    expect(vote.title).toBe(`${'A'.repeat(80)}… voted`);
   });
 
   it('only links a CID through the configured HTTPS gateway', () => {
@@ -179,6 +222,41 @@ describe('Voting Center notice events', () => {
         decision: 'hide',
       })[0].dedupeKey,
     ).toBe('report-decided:report');
+  });
+});
+
+describe('chat text', () => {
+  const notice = {
+    title: 'New action to vote on',
+    message:
+      '“Fund \\*all\\* the things”, a Info Action, closes at the end of epoch 612.\n\n[Open it](/voting-center/actions/abc%230)',
+  };
+  const origin = 'https://preview.1694.io';
+
+  it('gives Telegram plain text with an absolute link', () => {
+    expect(chatText(notice, 'telegram', origin)).toBe(
+      'New action to vote on\n\n“Fund *all* the things”, a Info Action, closes at the end of epoch 612.\n\nOpen it: https://preview.1694.io/voting-center/actions/abc%230',
+    );
+  });
+
+  it('keeps Discord Markdown escaped and makes the link absolute', () => {
+    expect(chatText(notice, 'discord', origin)).toBe(
+      '**New action to vote on**\n“Fund \\*all\\* the things”, a Info Action, closes at the end of epoch 612.\n\n[Open it](<https://preview.1694.io/voting-center/actions/abc%230>)',
+    );
+  });
+
+  it('keeps an absolute HTTPS link and drops links without a site origin', () => {
+    const rationale = {
+      title: 'Ada voted',
+      message:
+        'They voted No.\n\n[Read their rationale](https://ipfs.io/ipfs/cid)',
+    };
+    expect(chatText(rationale, 'telegram', origin)).toContain(
+      'Read their rationale: https://ipfs.io/ipfs/cid',
+    );
+    expect(chatText(notice, 'telegram', undefined)).toBe(
+      'New action to vote on\n\n“Fund *all* the things”, a Info Action, closes at the end of epoch 612.',
+    );
   });
 });
 

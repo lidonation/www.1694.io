@@ -192,11 +192,17 @@ export class ChatDelivery {
         NOTIFICATION_TRY_LOCK,
       );
       if (!locks[0].acquired || !enabled()) return undefined;
-      await db.query(`DELETE FROM ${job} j WHERE sent_at IS NULL AND NOT EXISTS (
-        SELECT 1 FROM ${link} l
-        JOIN notification_subscription s ON s.recipient = l.recipient
-        JOIN notification_adder_vote v ON v.drep = s.drep
-        WHERE l.recipient = j.recipient AND l.${destination} = j.${destination} AND v.id = j.event_id)`);
+      // Vote jobs need the subscription that queued them; notice jobs only the link.
+      await db.query(`DELETE FROM ${job} j WHERE sent_at IS NULL AND (CASE
+        WHEN j.event_id IS NOT NULL THEN NOT EXISTS (
+          SELECT 1 FROM ${link} l
+          JOIN notification_subscription s ON s.recipient = l.recipient
+          JOIN notification_adder_vote v ON v.drep = s.drep
+          WHERE l.recipient = j.recipient AND l.${destination} = j.${destination} AND v.id = j.event_id)
+        ELSE NOT EXISTS (
+          SELECT 1 FROM ${link} l
+          WHERE l.recipient = j.recipient AND l.${destination} = j.${destination})
+        END)`);
       if (!enabled()) return undefined;
       const jobs: ChatJob[] = await db.query(
         `WITH claimed AS (UPDATE ${job}

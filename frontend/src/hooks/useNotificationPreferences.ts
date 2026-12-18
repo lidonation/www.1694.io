@@ -20,12 +20,17 @@ export const notificationEvents = [
   'drep-reply',
   'new-action',
   'deadline',
+  'note-hidden',
+  'report-decided',
+  'sponsorship-used-up',
 ] as const;
 export type NotificationEvent = (typeof notificationEvents)[number];
 export type NotificationPreference = {
   event: NotificationEvent;
   /** `null`: the channel cannot carry this event. */
   channels: Record<NotificationChannel, boolean | null>;
+  /** Channels that always carry this event; shown on, not changeable. */
+  fixed?: NotificationChannel[];
 };
 type PreferencesResponse = SessionEcho & { events: NotificationPreference[] };
 
