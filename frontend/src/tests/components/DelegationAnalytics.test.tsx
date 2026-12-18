@@ -66,6 +66,28 @@ test('five cards, four response figures, source lines and accessible charts', as
   );
   await expectNoAxeViolations(container.querySelector('#analytics-charts')!);
 });
+test('key figures read the newest settled epoch when the period ends at the open one', () => {
+  window.history.replaceState(
+    null,
+    '',
+    '/en/analytics/delegation?from=599&to=672',
+  );
+  const r = response();
+  // Production shape: the period reaches the open epoch, no series has it yet.
+  r.period.to = 672;
+  r.chainEpoch = 672;
+  r.latestSize = null;
+  for (const s of [r.stakedAda, r.delegators, r.sizes]) {
+    s.status = 'partial';
+    s.reason = 'latest_epoch_not_settled';
+  }
+  const { container } = page(r);
+  const figures = container.querySelector('#analytics-figures')!.parentElement!;
+  expect(figures.textContent).toContain('50.0%');
+  expect(figures.textContent).toContain('172');
+  expect(figures.textContent).toContain('72 change over the period');
+  expect(figures.textContent).toContain('5.8%');
+});
 test('staked source down leaves other cards and key figures intact', () => {
   const r = response();
   r.stakedAda.status = 'unavailable';
