@@ -22,6 +22,11 @@ import { MeshTxBuilder } from '@meshsdk/transaction';
 import { bech32 } from 'bech32';
 import type { Protocol } from '@/models/wallet';
 import type { StandardizedUTXO } from '../../../types/api';
+import {
+  ATTRIBUTION_LABEL,
+  ATTRIBUTION_PAYLOAD,
+  attributionEnabled,
+} from '../../../../backend/src/common/transaction-attribution.contract';
 import { applyGovernanceTxParts, GovernanceTxPart } from './governance';
 import { DEFAULT_TXN_TTL } from './constants';
 import { isAdaOnlyUtxo } from './utxo';
@@ -105,14 +110,24 @@ export const createMeshTxBuilder = (
     serializer: new NoEmptyAuxiliaryDataSerializer(),
     params: toMeshProtocol(protocol),
   });
-  // The shared image substitutes network tokens at startup. Literal comparisons
-  // against build-time placeholders would be folded to false by the minifier.
+  // The shared image substitutes these tokens at startup, so they are only
+  // pattern-matched: a literal comparison would be folded by the minifier.
+  const networkId = governanceChangeAddress?.startsWith('addr_test1')
+    ? 0
+    : governanceChangeAddress?.startsWith('addr1')
+      ? 1
+      : -1;
   if (
-    governanceChangeAddress?.startsWith('addr_test1') &&
-    /^preview$/.test(process.env.NEXT_PUBLIC_NETWORK_MODE ?? '') &&
-    /^0$/.test(process.env.NEXT_PUBLIC_NETWORK_ID ?? '')
+    new RegExp(`^${networkId}$`).test(
+      process.env.NEXT_PUBLIC_NETWORK_ID ?? '',
+    ) &&
+    attributionEnabled(
+      process.env.NEXT_PUBLIC_NETWORK_MODE,
+      networkId,
+      process.env.NEXT_PUBLIC_TRANSACTION_ATTRIBUTION_MAINNET,
+    )
   ) {
-    builder.metadataValue(674, { msg: ['Built with 1694.io'] });
+    builder.metadataValue(ATTRIBUTION_LABEL, { ...ATTRIBUTION_PAYLOAD });
   }
   return builder;
 };

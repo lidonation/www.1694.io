@@ -366,7 +366,7 @@ describe('full transactions', () => {
     const source = readFileSync(
       join(process.cwd(), 'src/lib/cardano/transaction.ts'),
       'utf8',
-    ).replace(/process\.env\.(NEXT_PUBLIC_NETWORK_\w+)/g, '"__$1__"');
+    ).replace(/process\.env\.(NEXT_PUBLIC_\w+)/g, '"__$1__"');
     await swc.loadBindings();
     const { code } = await swc.minify(
       ts.transpile(source, {
@@ -377,7 +377,55 @@ describe('full transactions', () => {
     );
     expect(code).toContain('__NEXT_PUBLIC_NETWORK_MODE__');
     expect(code).toContain('__NEXT_PUBLIC_NETWORK_ID__');
-    expect(code).toContain('Built with 1694.io');
+    expect(code).toContain('__NEXT_PUBLIC_TRANSACTION_ATTRIBUTION_MAINNET__');
+    expect(code).toContain('ATTRIBUTION_LABEL');
+  });
+
+  it.each([
+    [undefined, undefined],
+    ['false', undefined],
+    [
+      'true',
+      new Map<string, unknown>([
+        ['app', '1694.io'],
+        ['v', BigInt(1)],
+      ]),
+    ],
+  ])('tags Mainnet only with the opt-in (%s)', async (optIn, expected) => {
+    vi.stubEnv('NEXT_PUBLIC_NETWORK_MODE', 'mainnet');
+    vi.stubEnv('NEXT_PUBLIC_NETWORK_ID', '1');
+    if (optIn) vi.stubEnv('NEXT_PUBLIC_TRANSACTION_ATTRIBUTION_MAINNET', optIn);
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    expect(F.addresses.baseHex.slice(0, 2)).toBe('00');
+    const mainnetChange = bech32.encode(
+      'addr',
+      bech32.toWords(Buffer.from(`01${F.addresses.baseHex.slice(2)}`, 'hex')),
+      1000,
+    );
+    const tx = await buildGovernanceTransaction({
+      protocol,
+      utxos: walletUtxos,
+      changeAddress: mainnetChange,
+      parts: [voteDelegationCertificate(stakeKeyHex, F.keys.targetDrep)],
+      ttlSlot: F.ttl,
+    });
+    const blob = Serialization.Transaction.fromCbor(Serialization.TxCBOR(tx))
+      .auxiliaryData()
+      ?.toCore().blob;
+    expect(blob?.get(BigInt(16940))).toEqual(expected);
+    // A Preview-configured image never tags a Mainnet change address.
+    vi.stubEnv('NEXT_PUBLIC_NETWORK_MODE', 'preview');
+    vi.stubEnv('NEXT_PUBLIC_NETWORK_ID', '0');
+    const preview = await buildGovernanceTransaction({
+      protocol,
+      utxos: walletUtxos,
+      changeAddress: mainnetChange,
+      parts: [voteDelegationCertificate(stakeKeyHex, F.keys.targetDrep)],
+      ttlSlot: F.ttl,
+    });
+    expect(body(preview).auxiliaryDataHash()).toBeUndefined();
   });
 
   it.each(['preview', 'mainnet', 'testnet'])(
@@ -406,9 +454,14 @@ describe('full transactions', () => {
       expect(body(signed).auxiliaryDataHash()).toBe(
         computeAuxiliaryDataHash(decode(signed)?.toCore()),
       );
-      expect(decode(signed)?.toCore().blob?.get(BigInt(674))).toEqual(
+      const blob = decode(signed)?.toCore().blob;
+      expect(blob?.get(BigInt(674))).toBeUndefined();
+      expect(blob?.get(BigInt(16940))).toEqual(
         network === 'preview'
-          ? new Map([['msg', ['Built with 1694.io']]])
+          ? new Map<string, unknown>([
+              ['app', '1694.io'],
+              ['v', BigInt(1)],
+            ])
           : undefined,
       );
       const size = BigInt(signed.length / 2);

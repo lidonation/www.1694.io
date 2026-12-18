@@ -95,7 +95,7 @@ test('balances a sponsored 2-of-3 native vote, bounds ttl, and pays for all witn
     throw new Error('Expected signed transaction');
   const complete = C.Transaction.from_hex(signed.signedTx);
   expect(
-    complete.auxiliary_data()?.metadata()?.get(C.BigNum.from_str('674')),
+    complete.auxiliary_data()?.metadata()?.get(C.BigNum.from_str('16940')),
   ).toBeDefined();
   expect(complete.body().auxiliary_data_hash().to_hex()).toBe(
     C.hash_auxiliary_data(complete.auxiliary_data()).to_hex(),

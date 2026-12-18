@@ -116,6 +116,7 @@ services:
       - ./backend/src/interactions/source-ceiling.ts:/backend/src/interactions/source-ceiling.ts:ro
       - ./backend/src/action-surveys/cip179-answers.contract.ts:/backend/src/action-surveys/cip179-answers.contract.ts:ro
       - ./backend/src/runtime-config/runtime-settings.contract.ts:/backend/src/runtime-config/runtime-settings.contract.ts:ro
+      - ./backend/src/common/transaction-attribution.contract.ts:/backend/src/common/transaction-attribution.contract.ts:ro
       - /app/.next
     depends_on:
       - backend
