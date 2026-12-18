@@ -41,6 +41,44 @@ const handleRecord = z.object({
   drep: z.unknown().optional(),
 });
 const drepSubhandles = z.array(handleRecord);
+const DREP_FEED_PATH = '/handles/drep/subhandles';
+const MAX_DREP_PAGES = 100;
+const MAX_DREP_ROWS = 10_000;
+
+function nextDrepPage(response: Response, current: URL): URL | undefined {
+  const header = response.headers.get('Link');
+  if (!header) return;
+  let next: URL | undefined;
+  for (const link of header.split(/,(?=\s*<)/)) {
+    const entry = /^\s*<([^>]*)>(.*)$/.exec(link);
+    if (!entry) throw new Error('Invalid Link header');
+    // Consume every parameter: skipping a malformed relation can publish a partial feed.
+    const params = entry[2].trim();
+    const parameter =
+      /;\s*([\w*-]+)\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^;\s",]+))\s*/y;
+    let relation: string | undefined;
+    while (parameter.lastIndex < params.length) {
+      const match = parameter.exec(params);
+      if (!match) throw new Error('Invalid Link parameter');
+      if (match[1].toLowerCase() !== 'rel') continue;
+      if (relation !== undefined) throw new Error('Duplicate Link relation');
+      relation = (match[2] ?? match[3]).replace(/\\(.)/g, '$1').toLowerCase();
+    }
+    if (!relation?.trim()) throw new Error('Missing Link relation');
+    if (!relation.split(/\s+/).includes('next')) continue;
+    if (next) throw new Error('Multiple DRep feed continuations');
+    next = new URL(entry[1], current);
+    if (
+      next.origin !== current.origin ||
+      next.pathname !== DREP_FEED_PATH ||
+      next.username ||
+      next.password ||
+      next.hash
+    )
+      throw new Error('Invalid DRep feed continuation');
+  }
+  return next;
+}
 
 type Outcome = HandleFailure | 'found' | 'not_found';
 type Counters = Partial<Record<Outcome, number>>;
@@ -142,8 +180,30 @@ export class HandleClient implements OnModuleInit, OnModuleDestroy {
     );
   }
 
-  getDrepSubhandles(): Promise<HandleResult<z.infer<typeof drepSubhandles>>> {
-    return this.request('/handles/drep/subhandles', drepSubhandles);
+  async getDrepSubhandles(): Promise<
+    HandleResult<z.infer<typeof drepSubhandles>>
+  > {
+    if (!this.enabled || !this.network) return this.unavailable('disabled');
+    let url = new URL(DREP_FEED_PATH, HANDLE_ORIGINS[this.network]);
+    const seen = new Set<string>();
+    const rows: z.infer<typeof drepSubhandles> = [];
+    while (seen.size < MAX_DREP_PAGES && !seen.has(url.href)) {
+      seen.add(url.href);
+      const page = await this.request(
+        url.pathname + url.search,
+        drepSubhandles,
+        (response) => nextDrepPage(response, url),
+      );
+      if (page.kind !== 'found') {
+        return page.kind === 'not_found' ? this.unavailable('upstream') : page;
+      }
+      if (rows.length + page.value.data.length > MAX_DREP_ROWS)
+        return this.unavailable('malformed');
+      rows.push(...page.value.data);
+      if (!page.value.metadata) return { kind: 'found', value: rows };
+      url = page.value.metadata;
+    }
+    return this.unavailable('malformed');
   }
 
   private validAddress(value: string): boolean {
@@ -175,10 +235,20 @@ export class HandleClient implements OnModuleInit, OnModuleDestroy {
     return { kind: 'unavailable', reason };
   }
 
-  private async request<T>(
+  private request<T>(
     path: string,
     schema: z.ZodType<T>,
-  ): Promise<HandleResult<T>> {
+  ): Promise<HandleResult<T>>;
+  private request<T, M>(
+    path: string,
+    schema: z.ZodType<T>,
+    readMetadata: (response: Response) => M,
+  ): Promise<HandleResult<{ data: T; metadata: M }>>;
+  private async request<T, M>(
+    path: string,
+    schema: z.ZodType<T>,
+    readMetadata?: (response: Response) => M,
+  ): Promise<HandleResult<T | { data: T; metadata: M }>> {
     if (!this.enabled || !this.network) return this.unavailable('disabled');
     if (performance.now() < this.localCooldownUntil)
       return this.unavailable('busy');
@@ -226,8 +296,11 @@ export class HandleClient implements OnModuleInit, OnModuleDestroy {
       try {
         const result = schema.safeParse(await readJson(response));
         if (!result.success) return this.unavailable('malformed');
+        const value = readMetadata
+          ? { data: result.data, metadata: readMetadata(response) }
+          : result.data;
         this.count('found');
-        return { kind: 'found', value: result.data };
+        return { kind: 'found', value };
       } catch {
         return this.unavailable(
           controller.signal.aborted ? 'timeout' : 'malformed',

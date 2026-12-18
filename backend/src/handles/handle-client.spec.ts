@@ -113,6 +113,58 @@ describe('Handle client', () => {
     expect(acquire).toHaveBeenCalledOnce();
   });
 
+  it('consumes linked DRep pages using the shared queue', async () => {
+    const { client, fetch, acquire } = setup();
+    const first = { ...holder, name: 'first@drep' };
+    const second = { ...holder, name: 'second@drep' };
+    fetch
+      .mockResolvedValueOnce(
+        Response.json([first], {
+          headers: {
+            Link: '</>; rel="service-doc", <?cursor=two>; rel="next"',
+          },
+        }),
+      )
+      .mockResolvedValueOnce(Response.json([second]));
+    await expect(client.getDrepSubhandles()).resolves.toEqual({
+      kind: 'found',
+      value: [first, second],
+    });
+    expect(fetch.mock.calls[1][0]).toBe(
+      'https://api.handle.me/handles/drep/subhandles?cursor=two',
+    );
+    expect(acquire).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['missing', '<?cursor=two>; rel=next', 2],
+    ['mixed case', '<?cursor=two>; rel="prev Next"', 2],
+    ['unterminated', '<?cursor=two>; rel="next', 1],
+    ['duplicate', '<?cursor=two>; rel=prev; rel=next', 1],
+    [
+      'external',
+      '<https://other.invalid/handles/drep/subhandles>; rel=next',
+      1,
+    ],
+    ['cycle', '</handles/drep/subhandles>; rel=next', 1],
+  ] as const)(
+    'rejects a %s continuation without returning a partial feed',
+    async (_, link, calls) => {
+      const { client, fetch } = setup();
+      fetch
+        .mockResolvedValueOnce(
+          Response.json([{ ...holder, name: 'first@drep' }], {
+            headers: { Link: link },
+          }),
+        )
+        .mockResolvedValueOnce(new Response(null, { status: 404 }));
+      await expect(client.getDrepSubhandles()).resolves.toMatchObject({
+        kind: 'unavailable',
+      });
+      expect(fetch).toHaveBeenCalledTimes(calls);
+    },
+  );
+
   it('distinguishes malformed payloads, authoritative misses, and upstream errors', async () => {
     const { client, fetch } = setup();
     fetch.mockResolvedValueOnce(Response.json({}));
