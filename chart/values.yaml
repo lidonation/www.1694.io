@@ -125,6 +125,7 @@ adderStream:
   storageSize: 1Gi
 
 queue:
+  budgetUpstreamSyncEnabled: false
   ekklesiaApiUrl: https://intersect.ekklesia.vote/api/v0
   intersectProposalModuleUrl: https://hydra-voting.intersectmbo.org/api/v0
   replicaCount: 2
