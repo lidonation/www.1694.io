@@ -45,6 +45,25 @@ async function unusedPort() {
   return port;
 }
 
+test("Turbopack browser checks opt in to the candidate production build", async () => {
+  const { code, calls, output } = await exercise({
+    CYPRESS_SPEC: "SEO/publicResponses.cy.ts",
+    FRONTEND_SMOKE_BUNDLER: "turbopack",
+  });
+  assert.equal(code, 0, output);
+  assert.match(calls, /^build:turbopack\nstart /);
+  assert.match(output, /"bundler":"turbopack"/);
+});
+
+test("unknown browser check bundlers fail before launching pnpm", async () => {
+  const { code, calls, output } = await exercise({
+    FRONTEND_SMOKE_BUNDLER: "turbo",
+  });
+  assert.notEqual(code, 0);
+  assert.equal(calls, "");
+  assert.match(output, /FRONTEND_SMOKE_BUNDLER must be webpack or turbopack/);
+});
+
 async function exercise(overrides = {}) {
   const dir = await mkdtemp(join(tmpdir(), "browser-runner-"));
   const port = await unusedPort();
@@ -57,7 +76,7 @@ async function exercise(overrides = {}) {
 const fs = require('node:fs');
 const args = process.argv.slice(2);
 fs.appendFileSync(process.env.CALL_LOG, args.join(' ') + '\\n');
-if (args[0] === 'build') {
+if (args[0] === 'build' || args[0] === 'build:turbopack') {
   const cache = process.env.CIP1694_CACHE_DIR;
   const snapshot = JSON.parse(fs.readFileSync(require('node:path').join(cache, 'last-good.json')));
   if (!snapshot.markdown.includes('## Abstract') || !snapshot.title || snapshot.commit.length !== 40) process.exit(10);
@@ -94,6 +113,7 @@ else if (args[0] === 'exec') {
         CYPRESS_BASE_URL: url,
         CYPRESS_BACKEND_URL: backend,
         NEXT_PUBLIC_BASE_URL_API: backend,
+        FRONTEND_SMOKE_BUNDLER: undefined,
         ...overrides,
       },
       stdio: ["ignore", "pipe", "pipe"],

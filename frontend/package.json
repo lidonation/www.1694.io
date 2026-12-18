@@ -5,6 +5,9 @@
   "scripts": {
     "dev": "next dev --webpack",
     "build": "node scripts/validate-workstreams.mjs && next build --webpack",
+    "dev:turbopack": "FRONTEND_TURBOPACK=1 next dev --turbopack",
+    "build:turbopack": "node scripts/validate-workstreams.mjs && FRONTEND_TURBOPACK=1 next build --turbopack",
+    "analyze:turbopack": "FRONTEND_TURBOPACK=1 next analyze",
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest run",

@@ -2,6 +2,11 @@ const path = require('node:path');
 const withNextIntl = require('next-intl/plugin')();
 const nextConfig = {
   output: 'standalone',
+  // The Turbopack resolver must see the sibling backend and CMS contracts.
+  // Keep the existing standalone layout on the Webpack path.
+  ...(process.env.FRONTEND_TURBOPACK === '1'
+    ? { turbopack: { root: path.resolve(__dirname, '..') } }
+    : {}),
   // Next 16.5.3's vendored Pages contexts load this runtime at request time,
   // but the standalone trace omits it. Include the real package path.
   outputFileTracingIncludes: {

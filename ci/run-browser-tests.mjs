@@ -88,6 +88,9 @@ async function command(args, childEnv = env) {
 }
 
 try {
+  const bundler = env.FRONTEND_SMOKE_BUNDLER ?? "webpack";
+  if (bundler !== "webpack" && bundler !== "turbopack")
+    throw new Error("FRONTEND_SMOKE_BUNDLER must be webpack or turbopack");
   const inventory = loadInventory(frontend);
   if (env.CYPRESS_SPEC && !inventory.active.includes(env.CYPRESS_SPEC))
     throw new Error(
@@ -123,6 +126,7 @@ try {
     JSON.stringify({
       sourceDirty,
       evidence: "local-production-build",
+      bundler,
       buildSha,
       deploymentSha: null,
       deploymentJob: null,
@@ -159,7 +163,7 @@ try {
   );
   archiveFixture = await startArchiveFixture(env.CYPRESS_BACKEND_URL);
   env.CYPRESS_NOTES_LOCALE_PUBLIC_SEED = "1";
-  await command(["build"]);
+  await command([bundler === "turbopack" ? "build:turbopack" : "build"]);
   // Keep the inventory and sharding identical across server modes. The response
   // component fixture is intentionally excluded from production by *.dev.tsx.
   const total = Number(env.CI_NODE_TOTAL || 1);
