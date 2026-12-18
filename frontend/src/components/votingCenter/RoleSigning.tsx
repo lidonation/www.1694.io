@@ -67,6 +67,38 @@ function PaymentStep({
   );
 }
 
+function OfflinePaymentProof({
+  txHash,
+  disabled,
+  submit,
+}: {
+  txHash: string;
+  disabled: boolean;
+  submit: (proof: SigningProof) => void;
+}) {
+  const t = useTranslations('votingCenter.rolePayment');
+  if (!/^[0-9a-f]{64}$/i.test(txHash)) return null;
+  return (
+    <div className="grid min-w-0 gap-2">
+      <p>{t('offlineInstructions')}</p>
+      <SignerCommand
+        command={`cardano-signer sign --data-hex ${txHash} --secret-key payment.skey --json`}
+      />
+      <SignerJSONInput
+        busy={disabled}
+        pasteLabel={t('pastePayment')}
+        submitLabel={t('verifyPayment')}
+        onSubmit={(json) =>
+          submit({
+            method: 'payment-cardano-signer',
+            ...parseRawSignerJSON(json),
+          })
+        }
+      />
+    </div>
+  );
+}
+
 // Only offer a shell command for the hash shown on this transaction card.
 function matchesSignerCommand(tx: SigningTransaction) {
   return (
@@ -210,7 +242,7 @@ function SigningBatchView({
   const signPayment = actions.signPayment;
   const stateLabel = (state: SigningTransaction['state']) =>
     state === 'awaiting_wallet'
-      ? payment('awaitingWallet')
+      ? payment('awaitingPayment')
       : s(`state.${state}`);
   const states = transactions.map((tx) =>
     tx.state === 'awaiting_signature' &&
@@ -311,8 +343,8 @@ function SigningBatchView({
           />
         </>
       );
-    if (state === 'awaiting_wallet')
-      return (
+    if (state === 'awaiting_wallet') {
+      const browser = (
         <PaymentStep
           disabled={Boolean(busy)}
           onConnect={actions.connectPaymentWallet}
@@ -332,6 +364,35 @@ function SigningBatchView({
           }
         />
       );
+      if (!tx.offlinePaymentAvailable) return browser;
+      const offline = (
+        <OfflinePaymentProof
+          txHash={tx.txHash}
+          disabled={Boolean(busy)}
+          submit={(proof) =>
+            void perform(tx.txHash, async () => {
+              if (transactions.some(isExpired))
+                throw new Error('role_vote_expired');
+              await actions.verify(batch.id, tx.txHash, proof);
+              setChosen(undefined);
+            })
+          }
+        />
+      );
+      return actions.preferOfflinePayment ? (
+        offline
+      ) : (
+        <>
+          {browser}
+          <details className="min-w-0">
+            <summary className="type-label cursor-pointer">
+              {payment('offline')}
+            </summary>
+            <div className="mt-3">{offline}</div>
+          </details>
+        </>
+      );
+    }
     return null;
   }
   if (!transactions.length) return <p role="status">{s('empty')}</p>;

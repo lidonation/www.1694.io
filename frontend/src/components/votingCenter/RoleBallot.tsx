@@ -34,6 +34,7 @@ import {
   type FeeFallback,
   type FeeSelection,
 } from '@/lib/cardano/votingCenterFees';
+import { addressBech32ToHex, addressHexToBech32 } from '@/lib/cardano/address';
 import { browserWallets } from '@/lib/cardano/browserWallets';
 import type { CardanoApiWallet, CardanoBrowserWallet } from '@/models/wallet';
 import { lovelaceAsAda } from '@/lib/votingCenter';
@@ -144,6 +145,10 @@ export function RoleBallot({
   });
   const [feeFallback, setFeeFallback] = useState<FeeFallback>();
   const [wallet, setWallet] = useState<CardanoApiWallet>();
+  const [offlineAddress, setOfflineAddress] = useState('');
+  const [invalidOfflineAddress, setInvalidOfflineAddress] = useState(false);
+  const [funding, setFunding] = useState<'browser' | 'offline'>('browser');
+  const [paymentAddress, setPaymentAddress] = useState<string>();
   const [walletName, setWalletName] = useState('');
   const [step, setStep] = useState<Step>('ballot');
   const [amount, setAmount] = useState('');
@@ -192,7 +197,13 @@ export function RoleBallot({
       (await axios.get<Sponsorship>(`${base}/sponsorship`)).data,
   });
   const fallback = feeFallback ?? sponsorshipFallback(sponsorship.data);
-  const mode = fallback && wallet ? 'self-pay' : feeSelection.mode;
+  const mode =
+    fallback && wallet && funding === 'browser'
+      ? 'self-pay'
+      : feeSelection.mode;
+  const useOffline = mode === 'self-pay' && funding === 'offline';
+  const fundingMissing =
+    mode === 'self-pay' && !(useOffline ? paymentAddress : wallet);
   // A sponsored plan the server will refuse is not tried; the fee step offers paying yourself.
   const sponsorBlocked = mode === 'sponsored' && Boolean(fallback);
   const connectPaymentWallet = () => {
@@ -218,7 +229,9 @@ export function RoleBallot({
   const pickWallet = (onConnected?: () => void) =>
     wallets && (
       <div className="flex flex-col items-start gap-2">
-        {wallets.length === 0 && <p role="status">{t('vote.noWallet')}</p>}
+        {wallets.length === 0 && (
+          <p role="status">{feeText('noPaymentWallet')}</p>
+        )}
         <div className="flex flex-wrap gap-2">
           {wallets.map((extension, index) => (
             <Button
@@ -269,16 +282,28 @@ export function RoleBallot({
     retry: false,
   });
   const plan = useQuery({
-    queryKey: [...queryKey, 'plan', input, feeSelection, mode, walletVersion],
+    queryKey: [
+      ...queryKey,
+      'plan',
+      input,
+      feeSelection,
+      mode,
+      walletVersion,
+      useOffline,
+      paymentAddress,
+    ],
     queryFn: async ({ signal }) => {
-      const fee = await walletFeeChoice(wallet, { ...feeSelection, mode });
+      const fee =
+        useOffline && paymentAddress
+          ? { mode: 'self-pay' as const, offlineAddress: paymentAddress }
+          : await walletFeeChoice(wallet, { ...feeSelection, mode });
       const result = await planRoleBallot({ ...input, fee }, signal);
       return { ...result, fee };
     },
     enabled:
       editing &&
       !rationaleIdRequested &&
-      !(mode === 'self-pay' && !wallet) &&
+      !fundingMissing &&
       !sponsorBlocked &&
       !(mode === 'sponsored' && sponsorship.isPending) &&
       !ballot.isError &&
@@ -351,6 +376,7 @@ export function RoleBallot({
   }, [editing, votes.length, batchId]);
   const actions: SigningActions = {
     connectPaymentWallet,
+    preferOfflinePayment: useOffline && !selection?.reopened,
     signPayment: wallet
       ? (tx) => wallet.signTx(tx.file.envelope.cborHex, true)
       : undefined,
@@ -453,7 +479,7 @@ export function RoleBallot({
     'ballot',
     'fee',
     ...(feeSelection.mode === 'self-pay' ? (['wallet'] as const) : []),
-    'gift',
+    ...(!useOffline ? (['gift'] as const) : []),
     'prepare',
   ];
   const ballotKey = inlineReview
@@ -598,7 +624,7 @@ export function RoleBallot({
   const changing = busy || ballot.saving;
   const canSign =
     !connecting &&
-    !(mode === 'self-pay' && !wallet) &&
+    !fundingMissing &&
     !changing &&
     !ballot.saveError &&
     !ballot.isError &&
@@ -816,11 +842,74 @@ export function RoleBallot({
       {
         id: 'wallet',
         label: t('roleBallot.steps.wallet'),
-        summary: walletName,
+        summary: useOffline ? feeText('offline') : walletName,
         content: (
           <>
             <p>{t('roleBallot.steps.walletBody')}</p>
-            {wallet && !wallets ? (
+            <div className="flex flex-wrap gap-2">
+              {choiceButton(!useOffline, feeText('browser'), () => {
+                setFunding('browser');
+                setPaymentAddress(undefined);
+                if (!wallet) connectPaymentWallet();
+              })}
+              {choiceButton(useOffline, feeText('offline'), () => {
+                setFunding('offline');
+                setWallets(undefined);
+                setFeeSelection({ mode: 'self-pay' });
+              })}
+            </div>
+            {useOffline ? (
+              <>
+                <Field
+                  label={feeText('address')}
+                  description={feeText('addressHelp')}
+                  dir="ltr"
+                  autoComplete="off"
+                  spellCheck={false}
+                  maxLength={200}
+                  value={offlineAddress}
+                  error={
+                    invalidOfflineAddress ||
+                    planError === 'invalid_payment_address'
+                      ? feeText('invalidAddress')
+                      : undefined
+                  }
+                  onChange={(event) => {
+                    setOfflineAddress(event.currentTarget.value);
+                    setInvalidOfflineAddress(false);
+                    setPaymentAddress(undefined);
+                  }}
+                />
+                <div>
+                  <Button
+                    disabled={changing || !offlineAddress.trim()}
+                    onClick={(event) => {
+                      const address = offlineAddress.trim().toLowerCase();
+                      try {
+                        if (!/^addr(_test)?1/.test(address)) throw new Error();
+                        const hex = addressBech32ToHex(address);
+                        const header = Number.parseInt(hex.slice(0, 2), 16);
+                        if (
+                          ![0, 2, 4, 6].includes(header >> 4) ||
+                          (Number.isFinite(CONFIGURED_NETWORK_ID) &&
+                            (header & 15) !== CONFIGURED_NETWORK_ID) ||
+                          addressHexToBech32(hex) !== address
+                        )
+                          throw new Error();
+                      } catch {
+                        setInvalidOfflineAddress(true);
+                        return;
+                      }
+                      setInvalidOfflineAddress(false);
+                      setPaymentAddress(address);
+                      go('prepare', event.currentTarget);
+                    }}
+                  >
+                    {feeText('useAddress')}
+                  </Button>
+                </div>
+              </>
+            ) : wallet && !wallets ? (
               <div className="flex flex-wrap gap-2">
                 {choiceButton(true, walletName, (target) => go('gift', target))}
                 <Button
@@ -926,7 +1015,7 @@ export function RoleBallot({
             )}
             {mode === 'self-pay' && plan.data?.payerAddress && (
               <p className="wrap-anywhere">
-                {feeText('estimate', {
+                {feeText(useOffline ? 'offlineEstimate' : 'estimate', {
                   amount: ada(lovelaceAsAda(totalFee), 'list'),
                   address: plan.data.payerAddress,
                 })}
@@ -972,7 +1061,13 @@ export function RoleBallot({
         {plan.isFetching && <p role="status">{t('ballot.planning')}</p>}
         {plan.isError && !sponsorBlocked && (
           <>
-            <p role="alert">{t('ballot.planFailed')}</p>
+            <p role="alert">
+              {useOffline && planError === 'invalid_payment_address'
+                ? feeText('invalidAddress')
+                : useOffline && planError === 'wallet_funding_insufficient'
+                  ? feeText('unfundedAddress')
+                  : t('ballot.planFailed')}
+            </p>
             <div>
               <Button variant="secondary" onClick={() => void plan.refetch()}>
                 {t('failed.retry')}

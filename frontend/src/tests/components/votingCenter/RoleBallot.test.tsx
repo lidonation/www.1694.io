@@ -2,6 +2,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
+import { CONFIGURED_NETWORK_ID } from '@/constants';
+import { addressHexToBech32 } from '@/lib/cardano/address';
 import { RoleBallot } from '@/components/votingCenter/RoleBallot';
 import type { BallotEntry } from '@/services/requests/votingCenterBallot';
 import en from '../../../../messages/en.json';
@@ -667,6 +669,55 @@ test('paying the fee yourself asks for a payment wallet, then allows a donation 
       expect.anything(),
     ),
   );
+});
+
+test('prepares an offline-funded ballot without a browser wallet', async () => {
+  vi.stubGlobal('cardano', {});
+  show();
+  const ballot = within(builderRegion());
+  fireEvent.click(
+    await ballot.findByRole('button', { name: 'Review and sign' }),
+  );
+  fireEvent.click(ballot.getByRole('button', { name: en.votingFees.selfPay }));
+  expect(ballot.getByText(/No Cardano browser wallet was found/)).toBeVisible();
+  fireEvent.click(ballot.getByRole('button', { name: 'Pay and sign offline' }));
+  const address = addressHexToBech32(
+    `6${CONFIGURED_NETWORK_ID === 1 ? 1 : 0}${'ab'.repeat(28)}`,
+  );
+  const textbox = ballot.getByRole('textbox', {
+    name: 'Public payment address',
+  });
+  const useAddress = ballot.getByRole('button', {
+    name: 'Use this payment address',
+  });
+  api.post.mockClear();
+  fireEvent.change(textbox, { target: { value: 'not a public address' } });
+  fireEvent.click(useAddress);
+  expect(
+    ballot.getByText(/Enter a key-controlled payment address/),
+  ).toBeVisible();
+  expect(api.post).not.toHaveBeenCalled();
+  fireEvent.change(
+    ballot.getByRole('textbox', { name: 'Public payment address' }),
+    {
+      target: { value: address },
+    },
+  );
+  fireEvent.click(
+    ballot.getByRole('button', { name: 'Use this payment address' }),
+  );
+  await vi.waitFor(() =>
+    expect(api.post).toHaveBeenLastCalledWith(
+      '/voting-center/role-votes/plan',
+      expect.objectContaining({
+        fee: { mode: 'self-pay', offlineAddress: address },
+      }),
+      expect.anything(),
+    ),
+  );
+  expect(
+    ballot.queryByRole('button', { name: 'Add a donation' }),
+  ).not.toBeInTheDocument();
 });
 
 test('identifies untitled eligible actions by ID on the cast card', async () => {

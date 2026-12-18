@@ -4,6 +4,7 @@ import {
   surveyReference,
   type SurveyReference,
 } from '../../action-surveys/action-surveys.contract';
+import { feeChoiceSchema } from '../../voting-center-fees/fees.contract';
 import { voteDraftRequest } from '../drep-vote.contract';
 
 const hex = (bytes: number) =>
@@ -27,7 +28,16 @@ const votes = z
 /** A pool or committee member asks how its votes split into transactions. */
 export const roleVotePlanRequest = voteDraftRequest
   .pick({ credential: true, fee: true })
-  .extend({ votes });
+  .extend({
+    votes,
+    fee: z.union([
+      feeChoiceSchema,
+      z.strictObject({
+        mode: z.literal('self-pay'),
+        offlineAddress: z.string().min(1).max(200),
+      }),
+    ]),
+  });
 /** The split the voter reviewed; a build whose split differs is refused, never signed. */
 export const roleVoteBuildRequest = roleVotePlanRequest.extend({
   votes: z
@@ -64,6 +74,9 @@ export const roleVoteSignatureRequest = z.discriminatedUnion('method', [
   cardanoSignerSignature,
   cardanoCliWitness,
   paymentWalletSignature,
+  cardanoSignerSignature.extend({
+    method: z.literal('payment-cardano-signer'),
+  }),
 ]);
 
 export type RoleVotePlanRequest = z.infer<typeof roleVotePlanRequest>;
@@ -113,6 +126,7 @@ export interface RoleVoteTransaction {
   mode: 'sponsored' | 'self-pay';
   feeLovelace: string;
   walletRequired: boolean;
+  offlinePaymentAvailable: boolean;
   expiresSlot: number;
   expiresAt: string;
   votes: {

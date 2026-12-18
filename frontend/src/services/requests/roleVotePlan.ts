@@ -37,6 +37,8 @@ const plan = z.object({
     )
     .min(1),
 });
+export type RoleVoteFee =
+  FeeChoice | { mode: 'self-pay'; offlineAddress: string };
 export type RoleVotePlan = z.infer<typeof plan>;
 export const roleBallotInput = (
   credential: string,
@@ -54,7 +56,7 @@ export const roleBallotInput = (
     })),
 });
 export async function planRoleBallot(
-  input: Omit<ReturnType<typeof roleBallotInput>, 'fee'> & { fee: FeeChoice },
+  input: Omit<ReturnType<typeof roleBallotInput>, 'fee'> & { fee: RoleVoteFee },
   signal?: AbortSignal,
 ) {
   const { data } = await axios.post('/voting-center/role-votes/plan', input, {
