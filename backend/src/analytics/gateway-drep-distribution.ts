@@ -32,6 +32,7 @@ const concentrationSchema = gatewayConcentration.refine(
 export type GatewayDRepEpoch = {
   epoch: number;
   registered: number;
+  registeredLovelace: string;
   active: number;
   votingPower: DRepVotingPowerLovelace;
   /** null when the summary carries no valid concentration. */
@@ -92,7 +93,7 @@ export class GatewayDRepDistribution {
   }
 
   private async load(epoch: number): Promise<GatewayDRepEpoch> {
-    const key = `analytics:drep-distribution:v1:${epoch}`;
+    const key = `analytics:drep-distribution:v2:${epoch}`;
     const cached = await this.cache
       .get<GatewayDRepEpoch>(key)
       .catch(() => null);
@@ -113,6 +114,7 @@ export class GatewayDRepDistribution {
     const point: GatewayDRepEpoch = {
       epoch,
       registered: s.dreps,
+      registeredLovelace: (active + BigInt(s.inactive_lovelace)).toString(),
       active: s.active_dreps,
       votingPower: {
         delegatedToDReps: active.toString(),

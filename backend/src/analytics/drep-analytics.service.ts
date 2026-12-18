@@ -108,6 +108,7 @@ export class DRepAnalyticsService {
       source: string,
       value: (e: GatewayDRepEpoch) => T | null,
     ) => epochSeries(source, epochs, value, period, latest);
+    const { registered: registeredTurnout, ...activeTurnout } = turnout;
     return {
       period,
       chainEpoch,
@@ -116,7 +117,11 @@ export class DRepAnalyticsService {
       registeredDReps: series(SUMMARY_SOURCE, (e) => ({ count: e.registered })),
       activeDReps: series(SUMMARY_SOURCE, (e) => ({ count: e.active })),
       delegatingAddresses,
-      turnout,
+      turnout: activeTurnout,
+      registeredTurnout,
+      registeredStake: series(SUMMARY_SOURCE, (e) => ({
+        lovelace: e.registeredLovelace,
+      })),
     };
   }
 }

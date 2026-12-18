@@ -22,7 +22,12 @@ function source(actions: GatewayAction[]) {
   };
 }
 
-function tally(power_epoch: number, yes: string, not_voted: string) {
+function tally(
+  power_epoch: number,
+  yes: string,
+  not_voted: string,
+  inactive?: string,
+) {
   return {
     open: false,
     power_epoch,
@@ -33,6 +38,7 @@ function tally(power_epoch: number, yes: string, not_voted: string) {
         abstain: '1',
         not_voted,
         always_no_confidence: '10000',
+        inactive,
       },
     },
   };
@@ -52,8 +58,8 @@ describe('DRep turnout from gateway tallies', () => {
     const reader = {
       tally: vi
         .fn()
-        .mockResolvedValueOnce(tally(510, '0', '3'))
-        .mockResolvedValueOnce(tally(515, '2', '1')),
+        .mockResolvedValueOnce(tally(510, '0', '3', '4'))
+        .mockResolvedValueOnce(tally(515, '2', '1', '2')),
     };
     const result = await readGatewayDRepTurnout(inputs, reader, period);
     expect(reader.tally.mock.calls.map(([a]: [GatewayAction]) => a.id)).toEqual(
@@ -72,6 +78,8 @@ describe('DRep turnout from gateway tallies', () => {
         },
       ],
     });
+    expect(result.registered.points[0]?.percentage).toBe(50);
+    expect(result.registered.rollingAverage[0]?.percentage).toBe(31.25);
     expect(result.rollingAverage.slice(0, 2)).toMatchObject([
       { epoch: 515, percentage: 50, actionCount: 2, windowEpochs: 6 },
       { epoch: 516, percentage: 75, actionCount: 1 },
@@ -92,6 +100,7 @@ describe('DRep turnout from gateway tallies', () => {
       period,
     );
     expect(result.status).toBe('partial');
+    expect(result.registered.status).toBe('unavailable');
     expect(result.points.map((point) => point.percentage)).toEqual([
       null,
       null,
