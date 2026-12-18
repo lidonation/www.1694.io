@@ -2034,7 +2034,18 @@
     "handlesHolds": "An ADA Handle is a name that this address holds right now. Handles can be sold and moved, so a handle is not proof of who anyone is.",
     "handlesBeside": "1694.io shows the address's default handle beside the address, never in its place. Copy and explorer links always use the address.",
     "handlesFullAddress": "This address, in full:",
-    "handlesChecked": "Checked <date></date>. You can hide handles in Preferences."
+    "handlesChecked": "Checked <date></date>. You can hide handles in Preferences.",
+    "handleOpenedTitle": "Opened by ADA Handle",
+    "handleOpened": "You opened {handle}. This address holds {handle} now. Handles can move, so links to this page use the address.",
+    "handleScriptTitle": "Held by a script address",
+    "handleScriptHolder": "{handle} is held by a script address. A script address is controlled by a program, not by one person's key. Check the address before you rely on this handle.",
+    "handleNotHeldPage": "Voter: no address holds the handle",
+    "handleNotHeldTitle": "No address holds this handle",
+    "handleNotHeld": "No address holds {handle}.",
+    "handleRules": "An ADA Handle has 1 to 15 lowercase letters, numbers, hyphens, underscores or full stops, after a $ sign.",
+    "handleLookupFailed": "Could not look up this handle",
+    "handleLookupFailedBody": "The ADA Handle service did not answer, so we could not tell which address holds this handle. Try again in a moment.",
+    "searchDReps": "Search DReps"
   },
   "profileStates": {
     "loadingChain": "Loading chain identity and figures",
