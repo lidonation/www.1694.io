@@ -125,16 +125,59 @@ test('unknown typed text is escaped in the pre-hydration fallback and passed saf
   expect(renderUrl.pathname).toBe('/en/governance-action-status');
   expect(renderUrl.searchParams.get('id')).toBe(typed);
 });
-test.each([500, 503, 429])(
-  'an upstream %s lets the page render instead of answering 503',
+test.each([500, 502, 503, 504])(
+  'an explicit upstream %s becomes a retryable 503 document response',
+  async (status) => {
+    vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'http://api.test');
+    const path = `/en/cardano-governance-actions/${id}/votes?q=A%26B`;
+    const fetchMock = vi
+      .fn()
+      .mockImplementation((url) =>
+        String(url).startsWith('http://api.test')
+          ? Promise.resolve(new Response('{}', { status }))
+          : Promise.reject(new Error('renderer unavailable')),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+    const response = await proxy(new NextRequest(`http://app.test${path}`));
+    expect(response.status).toBe(503);
+    expect(response.headers.get('retry-after')).toBe('30');
+    expect(response.headers.get('cache-control')).toBe('private, no-store');
+    expect(response.headers.get('x-robots-tag')).toContain('noindex');
+    const document = new DOMParser().parseFromString(
+      await response.text(),
+      'text/html',
+    );
+    expect(document.querySelector('h1')?.textContent).toBe(
+      'We could not load this governance action',
+    );
+    expect(document.querySelector('a')?.getAttribute('href')).toBe(path);
+    expect(
+      new URL(String(fetchMock.mock.calls[1][0])).searchParams.get('status'),
+    ).toBe('503');
+
+    fetchMock.mockClear();
+    const head = await proxy(
+      new NextRequest(`http://app.test${path}`, { method: 'HEAD' }),
+    );
+    expect(head.status).toBe(503);
+    expect(head.headers.get('retry-after')).toBe('30');
+    expect(await head.text()).toBe('');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  },
+);
+
+test.each([429, undefined])(
+  'rate limits and unconfirmed failures (%s) let the page render',
   async (status) => {
     vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'http://api.test');
     const mock = vi
       .fn()
       .mockImplementation((url) =>
-        String(url).startsWith('http://api.test')
+        String(url).startsWith('http://api.test') && status !== undefined
           ? Promise.resolve(new Response('{}', { status }))
-          : Promise.reject(new Error('no renderer')),
+          : Promise.reject(
+              new DOMException('Request timed out', 'TimeoutError'),
+            ),
       );
     vi.stubGlobal('fetch', mock);
     const response = await proxy(

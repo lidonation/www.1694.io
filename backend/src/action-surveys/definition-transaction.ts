@@ -1,4 +1,5 @@
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
+import { transactionMetadata } from '../common/transaction-attribution';
 import { blake2bHex } from 'blakejs';
 import {
   CHOICES,
@@ -74,7 +75,9 @@ export function signDefinitions(
   const builder = C.TransactionBuilder.new(config);
   builder.set_ttl_bignum(C.BigNum.from_str(String(ttl)));
   builder.add_required_signer(wallet.keyHash);
-  builder.set_metadata(metadata);
+  builder.set_metadata(
+    transactionMetadata(wallet.address.network_id(), metadata) ?? metadata,
+  );
   const used = new Set<string>();
   for (const input of inputs) {
     const ref = inputRef(input.input());

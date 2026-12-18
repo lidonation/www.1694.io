@@ -3,7 +3,7 @@ import { TeamVoteLifecycle1797000400000 } from '../../migrations/1797000400000-T
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { DataSource } from 'typeorm';
 import { VotingCenterTeams1797000100000 } from '../../migrations/1797000100000-VotingCenterTeams';
 import { VotingCenterTeamMembership1797000200000 } from '../../migrations/1797000200000-VotingCenterTeamMembership';
@@ -66,7 +66,9 @@ const options = {
 };
 
 test('balances a sponsored 2-of-3 native vote, bounds ttl, and pays for all witnesses', () => {
+  vi.stubEnv('CARDANO_NETWORK', 'preview');
   const built = buildNativeTeamVote(options);
+  vi.unstubAllEnvs();
   expect(built.ttl).toBe(180);
   const tx = C.FixedTransaction.from_hex(built.unsignedTx);
   expect(tx.body().required_signers()?.len() ?? 0).toBe(0);
@@ -92,6 +94,12 @@ test('balances a sponsored 2-of-3 native vote, bounds ttl, and pays for all witn
   if (signed.state !== 'complete')
     throw new Error('Expected signed transaction');
   const complete = C.Transaction.from_hex(signed.signedTx);
+  expect(
+    complete.auxiliary_data()?.metadata()?.get(C.BigNum.from_str('674')),
+  ).toBeDefined();
+  expect(complete.body().auxiliary_data_hash().to_hex()).toBe(
+    C.hash_auxiliary_data(complete.auxiliary_data()).to_hex(),
+  );
   const fee = C.min_fee(
     complete,
     C.LinearFee.new(C.BigNum.from_str('44'), C.BigNum.from_str('155381')),

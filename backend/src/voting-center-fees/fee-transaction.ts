@@ -1,4 +1,5 @@
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
+import { transactionMetadata } from '../common/transaction-attribution';
 import { z } from 'zod';
 import { isOfflineVoterRole } from '../auth/governance-session.contract';
 import { feeError, MIN_DONATION } from './fees.contract';
@@ -180,7 +181,8 @@ export function buildFeeTransaction(options: BuildOptions) {
   builder.set_ttl_bignum(bn(ttl));
   if (!intent.votes || intent.requireExplicitSigner !== false)
     builder.add_required_signer(signer);
-  if (intent.metadata) builder.set_metadata(intent.metadata);
+  const metadata = transactionMetadata(network, intent.metadata);
+  if (metadata) builder.set_metadata(metadata);
   if (intent.votes) builder.set_voting_builder(intent.votes);
   if (donation !== undefined)
     builder.add_output(makeOutput(platformAddress, donation));

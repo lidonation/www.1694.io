@@ -9,6 +9,7 @@ import {
   pureAda,
   transactionConfig,
 } from '../../voting-center-fees/fee-transaction';
+import { transactionMetadata } from '../../common/transaction-attribution';
 import { feeError } from '../../voting-center-fees/fees.contract';
 import type { VoteDraftRequest } from '../drep-vote.contract';
 import { voteKinds } from '../role-votes/role-vote-intent';
@@ -144,7 +145,11 @@ export function buildNativeTeamVote(options: BuildNativeTeamVoteOptions) {
   builder.set_voting_builder(votes);
   for (const key of named)
     builder.add_required_signer(C.Ed25519KeyHash.from_hex(key));
-  if (answer.metadata) builder.set_metadata(answer.metadata);
+  const metadata = transactionMetadata(
+    platformAddress.network_id(),
+    answer.metadata,
+  );
+  if (metadata) builder.set_metadata(metadata);
 
   const inputs = new Map(
     options.inputs
