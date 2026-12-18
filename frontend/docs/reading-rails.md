@@ -44,4 +44,4 @@ For the entity and proposal readers, `SplitReadingRail` keeps the opening card b
 ## Regression checks
 
 - `cypress/e2e/Entities/profile.cy.ts`: entity reading order at both widths and the combined identity/wallets/dispute rail while scrolling.
-- Also `cypress/fixturesBrowser/constitution-reader.cy.ts` and `cypress/e2e/WalletConnection/votingCenterQueue.cy.ts`.
+- Also `cypress/fixturesBrowser/constitution-reader.cy.ts`.
