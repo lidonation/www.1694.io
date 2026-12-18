@@ -276,29 +276,49 @@ describe('gateway-backed public DRep profile', () => {
     });
   });
 
-  it('answers 503 without starting more gateway reads at the concurrency limit', async () => {
+  it('reads the gateway for more than four distinct DReps at once', async () => {
     const { service, read } = setup();
-    let release: (data: unknown) => void;
-    read.mockReturnValue(
-      new Promise((resolve) => {
-        release = resolve;
-      }),
+    let release: (data: unknown) => void = () => undefined;
+    const held = new Promise((resolve) => {
+      release = resolve;
+    });
+    read.mockImplementation((_id, resource) =>
+      resource === 'detail' ? held : Promise.resolve(metadata),
     );
-    const pending = [1, 2, 3, 4].map((n) =>
-      service.getSingleDrepViaVoterID(anotherCredential(n)),
+    const pending = Array.from({ length: 12 }, (_, n) =>
+      service.getSingleDrepViaVoterID(anotherCredential(n)).then(
+        () => 200,
+        (error: { status: number }) => error.status,
+      ),
     );
-    try {
-      await expect(
-        service.getSingleDrepViaVoterID(anotherCredential(5)),
-      ).rejects.toMatchObject({ status: 503 });
-      expect(detailReads(read)).toBe(4);
-    } finally {
-      release(detail);
-      await Promise.allSettled(pending);
-    }
+    await vi.waitFor(() => expect(detailReads(read)).toBe(12));
+    release(detail);
+    // The shared detail fixture belongs to another credential, so every
+    // lookup completes as unavailable; none is refused before the gateway.
+    expect(await Promise.all(pending)).toHaveLength(12);
+    expect(detailReads(read)).toBe(12);
   });
 
-  it('caps anonymous gateway lookups per instance and reopens the budget in the next hour', async () => {
+  it('shares one in-flight load between concurrent requests for the same DRep', async () => {
+    const { service, read } = setup();
+    let release: (data: unknown) => void = () => undefined;
+    const held = new Promise((resolve) => {
+      release = resolve;
+    });
+    read.mockImplementation((_id, resource) =>
+      resource === 'detail' ? held : Promise.resolve(metadata),
+    );
+    const first = service.getSingleDrepViaVoterID(id);
+    await vi.waitFor(() => expect(detailReads(read)).toBe(1));
+    const rest = Array.from({ length: 7 }, () =>
+      service.getSingleDrepViaVoterID(id),
+    );
+    release(detail);
+    await Promise.all([first, ...rest]);
+    expect(detailReads(read)).toBe(1);
+  });
+
+  it('sends more than 300 lookups an hour to the gateway', async () => {
     vi.useFakeTimers();
     try {
       vi.setSystemTime(new Date('2026-12-01T00:00:00Z'));
@@ -309,15 +329,28 @@ describe('gateway-backed public DRep profile', () => {
           () => 200,
           (error: { status: number }) => error.status,
         );
-      for (let n = 0; n < 300; n++) expect(await status(n)).toBe(404);
-      expect(await status(300)).toBe(503);
-      expect(detailReads(read)).toBe(300);
-      vi.setSystemTime(new Date('2026-12-01T01:00:00Z'));
-      expect(await status(301)).toBe(404);
-      expect(detailReads(read)).toBe(301);
+      for (let n = 0; n < 400; n++) expect(await status(n)).toBe(404);
+      expect(detailReads(read)).toBe(400);
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('keeps the profile cache bounded and evicts the oldest entries', async () => {
+    const { service, read } = setup();
+    read.mockRejectedValue(providerError(404));
+    const status = (n: number) =>
+      service.getSingleDrepViaVoterID(anotherCredential(n)).then(
+        () => 200,
+        (error: { status: number }) => error.status,
+      );
+    for (let n = 0; n < 65; n++) await status(n);
+    expect(detailReads(read)).toBe(65);
+    // The newest results are still cached; the oldest was evicted.
+    await status(64);
+    expect(detailReads(read)).toBe(65);
+    await status(0);
+    expect(detailReads(read)).toBe(66);
   });
 });
 
