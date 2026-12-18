@@ -250,7 +250,7 @@ test('bare malformed profiles reuse the existing 404 guard instead of a successf
   expect(fetch).not.toHaveBeenCalled();
 });
 
-test.each([404, 503])(
+test.each([404])(
   'bare credential profile retains upstream %s before choosing language',
   async (status) => {
     const id = bech32.encode('drep', bech32.toWords(Buffer.alloc(28, 1)), 200);
@@ -267,6 +267,19 @@ test.each([404, 503])(
     expect(await response.text()).not.toContain('<script>');
   },
 );
+
+test('an upstream 503 for a profile renders the page instead of a 503', async () => {
+  const id = bech32.encode('drep', bech32.toWords(Buffer.alloc(28, 1)), 200);
+  vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'http://backend.test');
+  const fetch = vi.fn().mockResolvedValue(new Response('', { status: 503 }));
+  vi.stubGlobal('fetch', fetch);
+  const response = await proxy(
+    new NextRequest(`https://1694.io/en/dreps/${id}`),
+  );
+  expect(response.status).not.toBe(503);
+  expect(response.headers.get('retry-after')).toBeNull();
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
 
 test('a bare profile gets the same guard outcome as its English destination', async () => {
   vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'http://backend.test');

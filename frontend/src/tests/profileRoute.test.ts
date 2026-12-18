@@ -6,7 +6,7 @@ import { profileTabPath, profileTabs } from '@/lib/profileTabs';
 const id = bech32.encode('drep', bech32.toWords(Buffer.alloc(28, 1)), 200);
 afterEach(() => vi.unstubAllGlobals());
 test.each([404, 500, 503, 429])(
-  'HTTP lookup %i has truthful status before rendering',
+  'HTTP lookup %i answers 404 or lets the page render',
   async (status) => {
     vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'http://backend.test');
     vi.stubGlobal(
@@ -16,8 +16,8 @@ test.each([404, 500, 503, 429])(
     const result = await profileRouteResponse(
       new URL(`https://1694.io/en/dreps/${id}`),
     );
-    expect(result?.status).toBe(status === 404 ? 404 : 503);
-    expect(await result?.text()).not.toContain('<script');
+    expect(result?.status ?? null).toBe(status === 404 ? 404 : null);
+    expect((await result?.text()) ?? '').not.toContain('<script');
   },
 );
 test.each([{ retired: false }, { retired: true }, { metadata: null }])(
@@ -54,13 +54,12 @@ test.each(['votes', 'notes'])(
     );
   },
 );
-test('timeout is a service failure, not missing', async () => {
+test('a timeout lets the page render instead of answering 503', async () => {
   vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'http://backend.test');
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('timeout')));
   expect(
-    (await profileRouteResponse(new URL(`https://1694.io/en/dreps/${id}`)))
-      ?.status,
-  ).toBe(503);
+    await profileRouteResponse(new URL(`https://1694.io/en/dreps/${id}`)),
+  ).toBeNull();
 });
 test.each([
   [

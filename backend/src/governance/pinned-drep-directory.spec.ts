@@ -333,7 +333,7 @@ describe('pinned gateway directory', () => {
     },
   );
 
-  it('holds a failed numbered page for a minute and keeps the reason out of the 503', async () => {
+  it('holds a failed numbered page briefly and keeps the reason out of the 503', async () => {
     vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
     const { service, read } = setup({ badPage: true });
     const unavailable = { message: 'The DRep directory is unavailable.' };
@@ -675,6 +675,59 @@ describe('live stake page ordering contract', () => {
       await expect(getPinnedDRepPage(gateway, query)).rejects.toBeInstanceOf(
         ServiceUnavailableException,
       );
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('retries the gateway five seconds after a failure, not a minute', async () => {
+    const { gateway, read, data, query } = pageFor(['123'], 'asc');
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(2_000_000);
+    try {
+      read.mockRejectedValueOnce(
+        new GatewayGovernanceUnavailable('drep-directory', 503),
+      );
+      await expect(getPinnedDRepPage(gateway, query)).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+      clock.mockReturnValue(2_000_000 + 4_999);
+      await expect(getPinnedDRepPage(gateway, query)).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+      expect(read).toHaveBeenCalledTimes(1);
+      clock.mockReturnValue(2_000_000 + 5_000);
+      await expect(getPinnedDRepPage(gateway, query)).resolves.toMatchObject({
+        rows: data,
+      });
+      expect(read).toHaveBeenCalledTimes(2);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('serves every saved filter while a failure holds the gateway', async () => {
+    const { gateway, read, data, query } = pageFor(['123'], 'asc');
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(3_000_000);
+    try {
+      await getPinnedDRepPage(gateway, query);
+      const retiredQuery = {
+        ...query,
+        registration: 'registered_or_retired' as const,
+      };
+      await getPinnedDRepPage(gateway, retiredQuery);
+      expect(read).toHaveBeenCalledTimes(2);
+      // A 429 is transient: the failing query serves its saved page too.
+      read.mockRejectedValue(
+        new GatewayGovernanceUnavailable('drep-directory', 429),
+      );
+      await expect(getPinnedDRepPage(gateway, query)).resolves.toMatchObject({
+        rows: data,
+        freshness: { gatewayStale: true },
+      });
+      await expect(
+        getPinnedDRepPage(gateway, retiredQuery),
+      ).resolves.toMatchObject({ rows: data });
+      expect(read).toHaveBeenCalledTimes(3);
     } finally {
       clock.mockRestore();
     }

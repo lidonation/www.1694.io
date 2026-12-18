@@ -33,6 +33,8 @@ const wire = (data: unknown, network = 'preview') => ({
   data,
 });
 const source = { source: 'dbsync', unit: 'lovelace', epochs: [point] };
+const anotherDrep = (n: number) =>
+  bech32.encode('drep', bech32.toWords(Buffer.alloc(28, n)));
 const route = (id: string, search = 'from=1199&to=1201') =>
   `/analytics/dreps/${id}/voting-power?${search}`;
 
@@ -259,7 +261,7 @@ describe('DRep gateway history API', () => {
       expect.objectContaining({
         params: { from: 1199, to: 1201 },
         maxRedirects: 0,
-        timeout: 2500,
+        timeout: 8000,
         headers: { project_id: 'test-project-id' },
       }),
     );
@@ -289,27 +291,25 @@ describe('DRep gateway history API', () => {
     expect(get).not.toHaveBeenCalled();
   });
 
-  it('rejects excess concurrent history reads without dispatching them to the gateway', async () => {
+  it('dispatches every distinct concurrent read and shares one per key', async () => {
     const { get, api } = await setup();
     const upstream = new Subject<{ data: ReturnType<typeof wire> }>();
     get.mockReturnValue(upstream);
-    const first = api
-      .get(route(legacy))
-      .expect(200)
-      .then(() => undefined);
-    const second = api
-      .get(route(typed(0x23)))
-      .expect(200)
-      .then(() => undefined);
+    const ids = [legacy, typed(0x23), anotherDrep(1), anotherDrep(2)];
+    const reads = [...ids, legacy].map((id) =>
+      api
+        .get(route(id))
+        .expect(200)
+        .then(() => undefined),
+    );
     try {
-      await vi.waitFor(() => expect(get).toHaveBeenCalledTimes(2));
-      await api.get(route(legacy)).expect(503);
-      expect(get).toHaveBeenCalledTimes(2);
+      await vi.waitFor(() => expect(get).toHaveBeenCalledTimes(ids.length));
     } finally {
       upstream.next({ data: wire(source.epochs) });
       upstream.complete();
-      await Promise.all([first, second]);
+      await Promise.all(reads);
     }
+    expect(get).toHaveBeenCalledTimes(ids.length);
   });
 
   it('preserves an empty result but rejects suspicious snapshots and unavailable history without blocking other gateway reads', async () => {
@@ -344,23 +344,10 @@ describe('DRep gateway history API', () => {
     expect(budget.acquire).toHaveBeenCalledTimes(1);
   });
 
-  it('stops spending the shared budget once the hourly history limit is reached', async () => {
-    const { get, budget, api } = await setup({
-      DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT: '2',
-    });
-    await api.get(route(legacy, 'from=1199&to=1201')).expect(200);
-    get.mockReturnValueOnce(throwError(() => ({ response: { status: 503 } })));
-    await api.get(route(legacy, 'from=1198&to=1201')).expect(503);
-    await api.get(route(legacy, 'from=1197&to=1201')).expect(503);
-    expect(get).toHaveBeenCalledTimes(2);
-    expect(budget.acquire).toHaveBeenCalledTimes(2);
-  });
-
-  it('refuses to start with an invalid hourly history limit', async () => {
-    await expect(
-      setup({
-        DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT: 'lots',
-      }),
-    ).rejects.toThrow('DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT');
+  it('keeps reading the gateway past 120 distinct reads an hour', async () => {
+    const { get, api } = await setup();
+    for (let n = 1; n <= 130; n++)
+      await api.get(route(anotherDrep(n))).expect(200);
+    expect(get).toHaveBeenCalledTimes(130);
   });
 });

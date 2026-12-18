@@ -536,8 +536,7 @@
       "keys": [
         "CARDANO_BATCH_DAILY_LIMIT",
         "CARDANO_DAILY_LIMIT",
-        "CARDANO_QUOTA_PRIMARY_SCOPE",
-        "DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT"
+        "CARDANO_QUOTA_PRIMARY_SCOPE"
       ],
       "consumers": [
         "backend/src/analytics/drep-voting-power-history.service.ts",

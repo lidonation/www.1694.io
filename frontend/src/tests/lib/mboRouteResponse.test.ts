@@ -33,7 +33,7 @@ test('found groups render, unknown slugs are true 404s through the site not-foun
   expect(init.credentials).toBe('omit');
   expect(init.headers).toEqual({ Accept: 'text/html' });
 });
-test('HEAD has no body, bare unknown is 404, and failed inventory is 503 rather than not-found', async () => {
+test('HEAD has no body, bare unknown is 404, and a failed inventory lets the page render', async () => {
   const missing = await mboRouteResponse(at('/cardano-mbos-groups/missing'), {
     lookup: async () => groups,
     head: true,
@@ -44,8 +44,7 @@ test('HEAD has no body, bare unknown is 404, and failed inventory is 503 rather 
     lookup: async () => undefined,
     head: true,
   });
-  expect(failed?.status).toBe(503);
-  expect(failed?.headers.get('Retry-After')).toBe('30');
+  expect(failed).toBeNull();
 });
 test('directory, unrelated paths, assets and RSC never perform group lookups', async () => {
   const lookup = vi.fn();
@@ -64,7 +63,7 @@ test('directory, unrelated paths, assets and RSC never perform group lookups', a
   expect(lookup).not.toHaveBeenCalled();
 });
 
-test('document recovery still offers the directory and retry when the shell cannot render', async () => {
+test('document recovery still offers the directory when the shell cannot render', async () => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => new Response(null, { status: 500 })),
@@ -77,22 +76,14 @@ test('document recovery still offers the directory and retry when the shell cann
   );
   expect(missing?.status).toBe(404);
   expect(await missing?.text()).toContain('href="/en/cardano-mbos-groups"');
-  const failed = await mboRouteResponse(at('/en/cardano-mbos-groups/pragma'), {
-    lookup: async () => undefined,
-  });
-  expect(failed?.status).toBe(503);
-  expect(await failed?.text()).toContain('<a href="">Retry</a>');
 });
 
-test('a failed inventory hands the validated group slug to the status page', async () => {
-  vi.stubEnv('PORT', '19461');
+test('a failed inventory never reaches the status page; the group page degrades', async () => {
   const fetcher = vi.fn(async () => new Response('<main>Failed</main>'));
   vi.stubGlobal('fetch', fetcher);
   const failed = await mboRouteResponse(at('/en/cardano-mbos-groups/pragma'), {
     lookup: async () => undefined,
   });
-  expect(failed?.status).toBe(503);
-  const [target] = fetcher.mock.calls[0] as unknown as [URL];
-  expect(target.searchParams.get('group')).toBe('pragma');
-  expect(target.searchParams.get('status')).toBe('503');
+  expect(failed).toBeNull();
+  expect(fetcher).not.toHaveBeenCalled();
 });

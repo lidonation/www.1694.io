@@ -12,7 +12,7 @@ export const governanceActionStatusPath = '/governance-action-status';
 async function failure(
   url: URL,
   locale: Locale,
-  status: 404 | 503,
+  status: 404,
   head: boolean,
   id: string,
 ): Promise<Response> {
@@ -20,7 +20,6 @@ async function failure(
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': 'private, no-store',
     'X-Robots-Tag': 'noindex, follow',
-    ...(status === 503 ? { 'Retry-After': '30' } : {}),
   };
   if (head) return new Response(null, { status, headers });
   // Bare paths keep the language chooser policy, so only localized paths
@@ -37,15 +36,9 @@ async function failure(
   const messages = await getLocaleMessages(locale);
   const t =
     messages.governanceActionStates as typeof english.governanceActionStates;
-  const key = status === 404 ? 'notFound' : 'unavailable';
-  const title = t[key];
-  const backToList = t.backToList;
-  const description =
-    t[status === 404 ? 'notFoundDescription' : 'unavailableDescription'];
-  const recovery =
-    status === 404
-      ? `<p translate="no">${escapeHtml(id)}</p><a href="/${locale}${governanceActionPath}">${escapeHtml(backToList)}</a>`
-      : `<a href="${escapeHtml(url.pathname + url.search)}">${escapeHtml(t.retry)}</a>`;
+  const title = t.notFound;
+  const description = t.notFoundDescription;
+  const recovery = `<p translate="no">${escapeHtml(id)}</p><a href="/${locale}${governanceActionPath}">${escapeHtml(t.backToList)}</a>`;
   return new Response(
     `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escapeHtml(title)} | 1694.io</title></head><body><main><h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p>${recovery}</main></body></html>`,
     { status, headers },
@@ -84,13 +77,9 @@ export async function governanceActionRouteResponse(
   }
   if (!lookup) return null;
   const action = await getGovernanceAction(id);
-  if (action.kind !== 'ok')
-    return failure(
-      url,
-      locale,
-      action.kind === 'not-found' ? 404 : 503,
-      head,
-      input,
-    );
+  // Only a confirmed miss is answered here. A timeout or backend failure lets
+  // the page render, which reads the action again and degrades on its own.
+  if (action.kind === 'not-found')
+    return failure(url, locale, 404, head, input);
   return null;
 }

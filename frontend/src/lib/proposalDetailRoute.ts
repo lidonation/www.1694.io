@@ -27,13 +27,14 @@ export async function proposalDetailRouteResponse(
   const result = id
     ? await getProposalDetail(id)
     : { status: 'not-found' as const };
-  if (result.status === 'found') return null;
-  const status = result.status === 'not-found' ? 404 : 503;
+  // Only a confirmed miss is answered here. A timeout or backend failure lets
+  // the page render: it shows its own retryable failed state.
+  if (result.status !== 'not-found') return null;
+  const status = 404;
   const headers = {
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': 'private, no-store',
     'X-Robots-Tag': 'noindex, follow',
-    ...(status === 503 ? { 'Retry-After': '30' } : {}),
   };
   if (head) return new Response(null, { status, headers });
   if (localized) {
@@ -47,7 +48,7 @@ export async function proposalDetailRouteResponse(
   }
   const messages = await getLocaleMessages(locale as Locale);
   const labels = messages.proposalDetail as Record<string, string>;
-  const title = status === 404 ? labels.notFound : labels.failed;
+  const title = labels.notFound;
   return new Response(
     `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escapeHtml(title)} | 1694.io</title></head><body><main><h1>${escapeHtml(title)}</h1><a href="/${locale}${headerDestinations.offChain}">${escapeHtml(labels.back)}</a></main></body></html>`,
     { status, headers },

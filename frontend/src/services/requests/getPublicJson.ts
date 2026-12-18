@@ -9,6 +9,7 @@ import { urls } from '@/constants/urls';
 export async function fetchPublic(
   path: string,
   params: Record<string, string> = {},
+  timeoutMs = 5000,
 ): Promise<Response> {
   const url = new URL(`${urls.baseServerUrl.replace(/\/$/, '')}/${path}`);
   if (!['http:', 'https:'].includes(url.protocol))
@@ -18,14 +19,14 @@ export async function fetchPublic(
   return fetch(url, {
     cache: 'no-store',
     credentials: 'omit',
-    signal: AbortSignal.timeout(5000),
+    signal: AbortSignal.timeout(timeoutMs),
     headers: { Accept: 'application/json' },
     redirect: 'error',
   });
 }
 
 /**
- * Anonymous server-side read of a public API path: five-second bound, no
+ * Anonymous server-side read of a public API path: five-second default bound, no
  * forwarded credentials, no redirects, no shared cache. Only fields the schema
  * allowlists survive; any failure is `undefined`, never an empty success.
  */
@@ -33,9 +34,10 @@ export async function getPublicJson<T>(
   path: string,
   schema: ZodType,
   params: Record<string, string> = {},
+  timeoutMs?: number,
 ): Promise<T | undefined> {
   try {
-    const response = await fetchPublic(path, params);
+    const response = await fetchPublic(path, params, timeoutMs);
     if (!response.ok) return undefined;
     const parsed = schema.safeParse(await response.json());
     return parsed.success ? (parsed.data as T) : undefined;

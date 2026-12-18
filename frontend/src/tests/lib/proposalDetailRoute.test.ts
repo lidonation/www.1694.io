@@ -9,14 +9,14 @@ vi.mock('@/lib/loopbackStatus', async (original) => ({
   renderLoopbackStatus: () => Promise.resolve(null),
 }));
 afterEach(() => vi.clearAllMocks());
-test.each(['not-found', 'failed'] as const)(
+test.each(['not-found'] as const)(
   'proposal %s keeps its HTTP status, recovery link and noindex',
   async (status) => {
     vi.mocked(getProposalDetail).mockResolvedValue({ status });
     const response = await proposalDetailRouteResponse(
       new URL('https://app.test/en/cardano-governance-proposals/20'),
     );
-    expect(response?.status).toBe(status === 'not-found' ? 404 : 503);
+    expect(response?.status).toBe(404);
     expect(response?.headers.get('x-robots-tag')).toContain('noindex');
     expect(await response?.text()).toContain(
       '/en/cardano-governance-proposals',
@@ -45,20 +45,29 @@ test('HEAD returns no body; prefetch and unrelated paths never read an upstream'
 });
 
 test.each(['en', 'de', 'ja', 'sw', 'zh', 'vi'] as const)(
-  '%s fallback failure keeps localized labels and retryable HTTP status',
+  '%s not-found keeps localized labels and HTTP status',
   async (locale) => {
     const { getLocaleMessages } = await import('@/i18n/messages');
     const messages = await getLocaleMessages(locale);
     const labels = messages.proposalDetail as Record<string, string>;
-    vi.mocked(getProposalDetail).mockResolvedValue({ status: 'failed' });
+    vi.mocked(getProposalDetail).mockResolvedValue({ status: 'not-found' });
     const response = await proposalDetailRouteResponse(
       new URL(`https://app.test/${locale}/cardano-governance-proposals/20`),
     );
-    expect(response?.status).toBe(503);
-    expect(response?.headers.get('retry-after')).toBe('30');
+    expect(response?.status).toBe(404);
+    expect(response?.headers.get('retry-after')).toBeNull();
     const html = await response!.text();
     expect(html).toContain(`<html lang="${locale}">`);
-    expect(html).toContain(labels.failed);
+    expect(html).toContain(labels.notFound);
     expect(html).toContain(labels.back);
   },
 );
+
+test('a failed or timed-out lookup lets the page render instead of a 503', async () => {
+  vi.mocked(getProposalDetail).mockResolvedValue({ status: 'failed' });
+  await expect(
+    proposalDetailRouteResponse(
+      new URL('https://app.test/en/cardano-governance-proposals/20'),
+    ),
+  ).resolves.toBeNull();
+});
