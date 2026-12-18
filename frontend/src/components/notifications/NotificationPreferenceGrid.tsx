@@ -1,0 +1,244 @@
+'use client';
+
+import { useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useQueryClient } from '@tanstack/react-query';
+import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
+import type { GovernanceSession } from '@/auth/governanceSession';
+import { Button } from '@/components/ui/Button';
+import { cx, focusRing } from '@/components/ui/classes';
+import { Icon } from '@/components/ui/Icon';
+import { isSessionRejected } from '@/hooks/notificationSession';
+import {
+  notificationPreferencesKey,
+  updateNotificationPreference,
+  useNotificationPreferences,
+  type NotificationChannel,
+  type NotificationPreference,
+} from '@/hooks/useNotificationPreferences';
+import { useTelegramNotifications } from '@/hooks/useTelegramNotifications';
+import { responseStatus } from '@/services/requests/votingCenter';
+
+const card = 'border-border-subtle bg-surface-raised rounded-large border';
+const cell = 'border-border-subtle border-b px-3 py-2.5 text-center';
+const tile =
+  'rounded-small type-caption-strong flex size-6 items-center justify-center text-white';
+
+export function NotificationPreferenceGrid({
+  session,
+}: {
+  session: GovernanceSession;
+}) {
+  const t = useTranslations('notificationMenu.preferences');
+  // Telegram is a product name, the same in every language.
+  const channelName = (channel: string) =>
+    channel === 'telegram' ? 'Telegram' : t('channel.site');
+  const client = useQueryClient();
+  const query = useNotificationPreferences(session);
+  const telegram = useTelegramNotifications(session).data;
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const locked = useRef(false);
+
+  // A channel becomes a column once it is connected; the inbox always is.
+  const showTelegram = Boolean(telegram?.enabled && telegram.connected);
+  const telegramBroken = showTelegram && (telegram?.failed ?? 0) > 0;
+  const channels: NotificationChannel[] = showTelegram
+    ? ['site', 'telegram']
+    : ['site'];
+
+  async function change(
+    row: NotificationPreference,
+    channel: NotificationChannel,
+    enabled: boolean,
+  ) {
+    if (locked.current) return;
+    locked.current = true;
+    setSaving(true);
+    setError('');
+    const key = notificationPreferencesKey(session);
+    const previous = client.getQueryData<NotificationPreference[]>(key);
+    client.setQueryData<NotificationPreference[]>(key, (rows) =>
+      rows?.map((item) =>
+        item.event === row.event
+          ? { ...item, channels: { ...item.channels, [channel]: enabled } }
+          : item,
+      ),
+    );
+    try {
+      await updateNotificationPreference(
+        { event: row.event, channel, enabled },
+        session,
+      );
+    } catch (cause) {
+      client.setQueryData(key, previous);
+      setError(
+        t(
+          isSessionRejected(responseStatus(cause))
+            ? 'sessionError'
+            : 'updateError',
+        ),
+      );
+    } finally {
+      locked.current = false;
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className={card} aria-labelledby="notification-preferences">
+      <div className="border-border-subtle border-b px-[18px] py-3.5">
+        <h2 id="notification-preferences" className="type-title-sm">
+          {t('title')}
+        </h2>
+      </div>
+      {query.isPending ? (
+        <p role="status" className="type-body-small px-[18px] py-4">
+          {t('loading')}
+        </p>
+      ) : query.isError ? (
+        <div className="px-[18px] py-4">
+          <p role="alert" className="type-body-small">
+            {t('loadError')}
+          </p>
+          <Button
+            variant="text"
+            disabled={query.isFetching}
+            onClick={() => void query.refetch()}
+          >
+            {t('retry')}
+          </Button>
+        </div>
+      ) : (
+        <table
+          className="type-body-small w-full border-collapse"
+          aria-busy={saving}
+        >
+          <thead>
+            <tr>
+              <th
+                scope="col"
+                className={cx(
+                  cell,
+                  'type-caption text-text-secondary pl-[18px] text-start align-bottom font-normal',
+                )}
+              >
+                {t('when')}
+              </th>
+              {channels.map((channel) => (
+                <th
+                  key={channel}
+                  scope="col"
+                  className={cx(
+                    cell,
+                    'w-28 align-bottom font-semibold',
+                    channel === 'telegram' &&
+                      telegramBroken &&
+                      'bg-status-warning-bg',
+                  )}
+                >
+                  <span className="flex flex-col items-center gap-1">
+                    <span
+                      aria-hidden="true"
+                      className={cx(
+                        tile,
+                        channel === 'site'
+                          ? 'bg-text-primary text-surface-raised'
+                          : 'bg-[#229ed9]',
+                      )}
+                    >
+                      {channel === 'site' ? '1' : 'T'}
+                    </span>
+                    {channelName(channel)}
+                    {channel === 'telegram' && telegramBroken && (
+                      <span className="rounded-pill bg-status-warning-bg text-status-warning type-caption-strong border-status-warning border px-2 py-0.5">
+                        {t('relink')}
+                      </span>
+                    )}
+                  </span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="[&>tr:last-child>*]:border-b-0">
+            {query.data.map((row) => (
+              <tr key={row.event}>
+                <th
+                  scope="row"
+                  className={cx(cell, 'pl-[18px] text-start font-normal')}
+                >
+                  {t(`event.${row.event}`)}
+                </th>
+                {channels.map((channel) => {
+                  const value = row.channels[channel];
+                  return (
+                    <td
+                      key={channel}
+                      className={cx(
+                        cell,
+                        channel === 'telegram' &&
+                          telegramBroken &&
+                          'bg-status-warning-bg',
+                      )}
+                    >
+                      {value === null ? (
+                        <span
+                          className="text-text-secondary"
+                          title={t('unavailable', {
+                            channel: channelName(channel),
+                          })}
+                        >
+                          <span aria-hidden="true">–</span>
+                          <span className="sr-only">
+                            {t('unavailable', {
+                              channel: channelName(channel),
+                            })}
+                          </span>
+                        </span>
+                      ) : (
+                        <Checkbox
+                          checked={value}
+                          disabled={saving}
+                          aria-label={t('cell', {
+                            event: t(`event.${row.event}`),
+                            channel: channelName(channel),
+                          })}
+                          onCheckedChange={(next) =>
+                            void change(row, channel, next === true)
+                          }
+                          className={cx(
+                            'border-border-control bg-surface-raised inline-flex size-[22px] items-center justify-center rounded-[5px] border-[1.5px] align-middle',
+                            'data-checked:border-action-primary data-checked:bg-action-primary data-checked:text-action-on-primary',
+                            'cursor-pointer data-disabled:cursor-progress',
+                            focusRing,
+                          )}
+                        >
+                          <CheckboxIndicator className="flex">
+                            <Icon name="check" size={16} />
+                          </CheckboxIndicator>
+                        </Checkbox>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {!query.isPending && !query.isError && !showTelegram && (
+        <p className="type-body-small text-text-secondary border-border-subtle border-t px-[18px] py-3">
+          {t('connectHint')}
+        </p>
+      )}
+      {error && (
+        <p
+          role="alert"
+          className="type-caption text-status-danger border-border-subtle border-t px-[18px] py-3"
+        >
+          {error}
+        </p>
+      )}
+    </section>
+  );
+}

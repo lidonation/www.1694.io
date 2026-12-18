@@ -14,6 +14,7 @@ import { z } from 'zod';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
 import { parseAdderGovernance } from './adder-event';
 import { canonicalSubscribedDrep } from './notification-subscriptions';
+import { preferenceAllows } from './notification-preferences';
 import { noticeRecipient } from './voting-center-notice.contract';
 import {
   NOTIFICATION_LOCK,
@@ -31,6 +32,8 @@ type TelegramJob = {
 };
 // A claimed job counts as pending until its lease ends, even on its final attempt.
 const claimed = 'claimed_until > now()';
+
+const followedVote = "'followed-drep-vote'";
 
 const digest = (text: string) =>
   createHash('sha256').update(text).digest('hex');
@@ -164,6 +167,7 @@ export class AdderNotifications {
         SELECT s.recipient, 'adder:' || v.id, $5, v.message, v.at
         FROM unnest($1::text[], $2::text[], $3::text[], $4::timestamp[]) AS v(id, drep, message, at)
         JOIN notification_subscription s ON s.drep = v.drep
+        WHERE ${preferenceAllows('s.recipient', followedVote, 'site')}
         ON CONFLICT (recipient, "dedupeKey") DO NOTHING`,
         [
           ids,
@@ -179,7 +183,9 @@ export class AdderNotifications {
         FROM unnest($1::text[], $2::text[], $3::text[]) AS v(id, drep, message)
         JOIN notification_subscription s ON s.drep = v.drep
         JOIN notification_telegram_link t ON t.recipient = s.recipient
-        WHERE t.chat_id IS NOT NULL ON CONFLICT DO NOTHING`,
+        WHERE t.chat_id IS NOT NULL
+        AND ${preferenceAllows('s.recipient', followedVote, 'telegram')}
+        ON CONFLICT DO NOTHING`,
         [ids, dreps, messages],
       );
     });

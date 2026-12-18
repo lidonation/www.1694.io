@@ -85,6 +85,11 @@ Relevant authenticated routes:
 
 - `GET/POST /voting-center/subscriptions`, `POST /voting-center/subscriptions/remove`.
   Writes require `{role, credential, drep}`; reads return `{role, credential, enabled, items}`.
+- `GET /voting-center/notification-preferences` returns `{role, credential, events}`. Each
+  event lists `channels: {site, telegram}`: `true`/`false` is the saved choice (on unless
+  switched off) and `null` means the channel cannot carry that event. Only events the
+  session's role can receive are listed. `POST` requires `{role, credential, event, channel,
+  enabled}` and rejects an unavailable combination with HTTP 400.
 - `GET /voting-center/telegram` returns identity, flag, connection state and delivery counts.
 - `POST /voting-center/telegram/link`, `/unlink`, `/retry` require `{role, credential}`.
   Creating a link does **not** mean verification succeeded: query status after using the bot.
@@ -199,3 +204,23 @@ placeholders. Catalog ICU and English-debt guards pass. The catalog suite has 58
 checks and five pre-existing keyset failures: 15 unrelated
 `governanceActionDetail.participation` keys are absent in every non-English locale; the
 same keys are missing on clean base `c76e6a4f0`. No debt exception or test was weakened.
+
+### Per-event preferences
+
+`notification_preference` stores one row per identity, event and channel that the owner has
+changed; no row means on. Events are `followed-drep-vote` (site and Telegram),
+`delegated-drep-vote`, `drep-reply`, `new-action` and `deadline` (site only). Ingestion and
+Voting Center notice delivery skip a recipient who switched the event off for that channel;
+a notice that was skipped is not created later if the preference is switched back on.
+Switching Telegram off cancels that identity's unsent Telegram jobs under the shared advisory
+lock, as unlink does. Account and moderation notices (sponsorship used up, note hidden,
+report reviewed) have no preference and are always delivered. The older note and comment
+notifications addressed to a site sign-in, not a governance identity, are not covered.
+
+### Where the controls live
+
+The bell popover is the inbox only. It folds a run of unread followed-DRep votes by one DRep
+into one expandable row, and an empty inbox with nothing followed offers the DRep the
+session delegates to. Channels, followed DReps and the event-by-channel grid are on
+`/notifications/settings`. A channel becomes a grid column once it is connected; only the
+on-site inbox and Telegram are shown.

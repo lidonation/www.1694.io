@@ -5,6 +5,10 @@ import type { EntityManager } from 'typeorm';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
 import { ipfsGatewayRoot } from '../common/ipfs-gateway';
 import { SPONSORED_LIMIT } from '../voting-center-fees/fees.contract';
+import {
+  preferenceAllows,
+  preferenceEventOf,
+} from './notification-preferences';
 import { noticeRecipient } from './voting-center-notice.contract';
 import type {
   NoticeRollback,
@@ -237,8 +241,9 @@ export class VotingCenterNotices {
       SELECT * FROM jsonb_to_recordset($1::jsonb) AS notice(
         recipient text, "dedupeKey" text, title text, message text, epoch integer, "createdAt" timestamp,
         "sourceResponseId" text, "visibleToDelegatorsOf" text)
+      WHERE $2::text IS NULL OR ${preferenceAllows('notice.recipient', '$2', 'site')}
       ON CONFLICT (recipient, "dedupeKey") DO NOTHING`,
-      [JSON.stringify(notices)],
+      [JSON.stringify(notices), preferenceEventOf(event.kind)],
     );
   }
 

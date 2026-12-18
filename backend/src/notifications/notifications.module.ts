@@ -10,6 +10,8 @@ import { VotingCenterNotices } from './voting-center-notices';
 import { VotingCenterNoticesController } from './voting-center-notices.controller';
 import { NotificationSubscriptions } from './notification-subscriptions';
 import { NotificationSubscriptionsController } from './notification-subscriptions.controller';
+import { NotificationPreferences } from './notification-preferences';
+import { NotificationPreferencesController } from './notification-preferences.controller';
 import { AdderNotifications } from './adder-notifications';
 import {
   AdderNotificationsController,
@@ -27,6 +29,7 @@ import {
     NotificationsController,
     VotingCenterNoticesController,
     NotificationSubscriptionsController,
+    NotificationPreferencesController,
     AdderNotificationsController,
     NotificationTelegramController,
   ],
@@ -34,6 +37,7 @@ import {
     NotificationsService,
     VotingCenterNotices,
     NotificationSubscriptions,
+    NotificationPreferences,
     AdderNotifications,
   ],
   exports: [VotingCenterNotices],
