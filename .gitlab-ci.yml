@@ -43,7 +43,7 @@ variables:
     description: "Build and deploy www.lidonation.com"
   DEPLOY_PAYLOAD:
     value: "false"
-    description: "Also ship the private Payload CMS. Set true once Ops has provisioned the voltaire-cms-* namespaces, their Secrets and PAYLOAD_OPS_VALUES (cms/README.md)."
+    description: "Also ship the private Payload CMS. Set true once Ops has created its Secrets in the app namespaces and PAYLOAD_OPS_VALUES (cms/README.md)."
   CYPRESS_CACHE_FOLDER: "$CI_PROJECT_DIR/frontend/cache/Cypress"
 
 stages:

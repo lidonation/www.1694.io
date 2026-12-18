@@ -627,7 +627,7 @@
       "default": "GitLab YAML false.",
       "unset": "Only true (with DEPLOY_WEBSITE) builds and ships the private CMS; otherwise build_payload stays a hand-started job.",
       "timing": "Pipeline creation",
-      "coupling": "CMS image build, payload-preview rollout and manual payload-production job; needs provisioned voltaire-cms-* namespaces, Secrets and PAYLOAD_OPS_VALUES.",
+      "coupling": "CMS image build, payload-preview rollout and manual payload-production job; needs the CMS Secrets in the app namespaces and PAYLOAD_OPS_VALUES.",
       "risk": "Enabling before provisioning fails the CMS deploy jobs; disabling stops CMS rollouts.",
       "owner": "Platform Operations",
       "disposition": "deploy-managed",

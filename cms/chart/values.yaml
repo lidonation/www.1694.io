@@ -1,4 +1,5 @@
-# No public route. Install into a different namespace for each environment.
+# No public route. Install into each environment's app namespace
+# (preview: voltaire-preview, production: voltaire), beside the app release.
 # Enable only after provisioning the secrets and verifying the CNI.
 enabled: false
 environment: ''

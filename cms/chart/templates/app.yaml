@@ -7,8 +7,11 @@
 {{- if not (regexMatch `^[a-z][a-z0-9-]{0,20}$` .Values.environment) }}
 {{- fail "Set a lowercase CMS environment name (for example preview or production)" }}
 {{- end }}
-{{- if not (hasSuffix (printf "-cms-%s" .Values.environment) .Release.Namespace) }}
-{{- fail "Install the CMS in a dedicated namespace ending in -cms-<environment>" }}
+{{- /* The CMS shares its environment's app namespace. Fixed here, not in values,
+       so an Ops overlay cannot point one environment's release at another. */}}
+{{- $appNamespace := get (dict "preview" "voltaire-preview" "production" "voltaire") .Values.environment }}
+{{- if or (not $appNamespace) (ne .Release.Namespace $appNamespace) }}
+{{- fail "Install the CMS in its environment's app namespace (preview: voltaire-preview, production: voltaire)" }}
 {{- end }}
 {{- $_ := required "CMS session Secret name is required" .Values.sessionSecret }}
 {{- $runtime := .Values.runtimeConfig | default dict }}

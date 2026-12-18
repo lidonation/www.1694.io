@@ -4,10 +4,17 @@ cd "$(dirname "$0")/.."
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 image="registry.example.test/1694-payload:fixture@sha256:$(printf '%064d' 1)"
+# The CMS shares each environment's app namespace.
+namespace_for() {
+  case "$1" in
+    preview) echo voltaire-preview ;;
+    production) echo voltaire ;;
+  esac
+}
 render() {
   env=$1
   shift
-  helm template cms chart -n "voltaire-cms-$env" --set enabled=true --set environment="$env" \
+  helm template cms chart -n "${CMS_NAMESPACE:-$(namespace_for "$env")}" --set enabled=true --set environment="$env" \
     --set image="$image" --set sessionSecret=session --set database.backup.destination=s3://payload \
     --set database.backup.endpoint=https://backup.example.test --set database.backup.credentialsSecret=barman "$@"
 }
@@ -21,7 +28,7 @@ for env in preview production; do
   grep -q 'ingress: \[\]' "$scratch/$env"
   grep -q 'type: ClusterIP' "$scratch/$env"
   grep -q 'enableSuperuserAccess: false' "$scratch/$env"
-  grep -q "destinationPath: \"s3://payload/voltaire-cms-$env\"" "$scratch/$env"
+  grep -q "destinationPath: \"s3://payload/$(namespace_for "$env")\"" "$scratch/$env"
   [ "$(grep -F -c "image: \"$image\"" "$scratch/$env")" -eq 2 ]
   grep -q 'args: \["./node_modules/.bin/payload", "migrate"\]' "$scratch/$env"
   grep -q 'path: /health/live' "$scratch/$env"
@@ -29,7 +36,12 @@ for env in preview production; do
   ! grep -Eq '^kind: (Ingress|HTTPRoute|Secret)$|envFrom:|image: .+:latest' "$scratch/$env" || exit 1
 done
 if render production --set environment=preview > "$scratch/bad" 2>&1; then exit 1; fi
-grep -q 'dedicated namespace' "$scratch/bad"
+grep -q "environment's app namespace" "$scratch/bad"
+if render preview --set environment=production > "$scratch/bad" 2>&1; then exit 1; fi
+grep -q "environment's app namespace" "$scratch/bad"
+if CMS_NAMESPACE=voltaire-cms-preview render preview > "$scratch/bad" 2>&1; then exit 1; fi
+grep -q "environment's app namespace" "$scratch/bad"
+if render preview --set environment=staging > "$scratch/bad" 2>&1; then exit 1; fi
 if render preview --set image=registry.example.test/payload:unpinned > "$scratch/bad" 2>&1; then exit 1; fi
 grep -q 'sha256 digest' "$scratch/bad"
 if render preview --set database.backup.credentialsSecret= > "$scratch/bad" 2>&1; then exit 1; fi
@@ -69,4 +81,4 @@ grep -q 'matchLabels: {"app":"nextjs","service":"frontend"}' "$scratch/workstrea
 grep -q 'matchLabels: {"app":"nestjs","service":"backend"}' "$scratch/workstreams"
 if render preview --set workstreams.allowFrom.namespace=voltaire-preview > "$scratch/bad" 2>&1; then exit 1; fi
 grep -q 'workstreams needs allowFrom namespace and podLabels together' "$scratch/bad"
-echo 'Payload chart defaults, pinning, namespace separation, backup, network readers and probes passed'
+echo 'Payload chart defaults, pinning, app-namespace guard, backup, network readers and probes passed'

@@ -28,7 +28,11 @@ if ! printf '%s\n' "$image" | LC_ALL=C grep -Exq 'registry\.2lovelaces\.io/volta
 fi
 
 chart=$(CDPATH='' cd -- "$(dirname -- "$0")/chart" && pwd)
-namespace="voltaire-cms-$scope"
+# The CMS release sits beside the app release in the same namespace.
+case "$scope" in
+  preview) namespace=voltaire-preview ;;
+  production) namespace=voltaire ;;
+esac
 if [ "$mode" = render ]; then
   exec helm template cms "$chart" --namespace "$namespace" \
     --values "$values" --values "$chart/values.$scope.yaml" --set-string "image=$image"
@@ -45,7 +49,7 @@ if [ "$scope" = production ]; then
 fi
 
 # Record the approval references in helm history. No --create-namespace:
-# a missing namespace stops the rollout because provisioning is separate.
+# the app pipeline owns the namespace.
 description="change $PAYLOAD_CHANGE_REF"
 [ "$scope" = preview ] || description="$description; preview evidence $PAYLOAD_PREVIEW_EVIDENCE"
 exec helm upgrade --install cms "$chart" --kube-context "$KUBE_CONTEXT" --namespace "$namespace" \

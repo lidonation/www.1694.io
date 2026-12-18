@@ -8,7 +8,7 @@ render() {
     --set ipfs.clusterApiUrl=http://ipfs:9094,ipfs.clusterApiUser=fixture,ipfs.clusterApiPassword=fixture,ipfs.gatewayUrl=http://ipfs:8080 \
     "$@"
 }
-source_url=http://cms-payload.voltaire-cms-preview.svc.cluster.local:3000/runtime-config/current
+source_url=http://cms-payload.voltaire-preview.svc.cluster.local:3000/runtime-config/current
 render > "$scratch/default"
 render -f chart/values.prod.yaml > "$scratch/production"
 for file in default production; do

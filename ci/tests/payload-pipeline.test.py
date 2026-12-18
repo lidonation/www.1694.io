@@ -147,7 +147,7 @@ class PayloadPipeline(unittest.TestCase):
             self.assertIn('kubectl config use-context voltaire/cluster-agent:contabo', log)
             self.assertIn('helm template cms', log)
             self.assertRegex(log, r'helm upgrade --install cms \S+ --kube-context voltaire/cluster-agent:contabo '
-                                  r'--namespace voltaire-cms-preview .*--set-string image=' + re.escape(IMAGE)
+                                  r'--namespace voltaire-preview .*--set-string image=' + re.escape(IMAGE)
                              + r' --description change https://gitlab.example.test/-/pipelines/7 --wait')
             self.assertEqual(self.config['payload-preview']['artifacts']['reports']['dotenv'], 'payload-preview.env')
             evidence = dict(line.split('=', 1) for line in (work / 'payload-preview.env').read_text().splitlines())
@@ -159,7 +159,7 @@ class PayloadPipeline(unittest.TestCase):
                                                                    'PAYLOAD_OPS_VALUES': str(values)})
             self.assertEqual(production.returncode, 0, production.stderr)
             self.assertRegex(calls.read_text(), r'helm upgrade --install cms \S+ --kube-context \S+ '
-                                                r'--namespace voltaire-cms-production .*--description change '
+                                                r'--namespace voltaire .*--description change '
                                                 r'https://gitlab.example.test/-/pipelines/7; preview evidence '
                                                 r'https://gitlab.example.test/-/jobs/11 --wait')
 
