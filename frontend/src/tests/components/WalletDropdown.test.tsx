@@ -225,17 +225,9 @@ test.each([
     expect(
       within(menu).queryByRole('menuitem', { name: 'Edit profile' }),
     ).not.toBeInTheDocument();
-    const claim = within(menu).queryByRole('menuitem', {
-      name: 'Claim a DRep profile',
-    });
-    expect(Boolean(claim)).toBe(!loading && !error);
-    if (claim) {
-      fireEvent.click(claim);
-      expect(state.requestSignIn).toHaveBeenCalledWith({
-        kind: 'claim',
-        drepId: 'drep1voter',
-      });
-    }
+    expect(
+      within(menu).queryByRole('menuitem', { name: 'Claim my profile' }),
+    ).not.toBeInTheDocument();
   },
 );
 test('verified owner sees localized destinations, shortened address and the correct signout label', async () => {

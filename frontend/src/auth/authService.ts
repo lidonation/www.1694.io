@@ -20,6 +20,19 @@ import { CardanoApiWallet } from '@/models/wallet';
 import { signerErrorCode } from './cardanoSigner';
 import { userLogin } from '@/services/requests/userLogin';
 import { getAuthSession, logoutSession } from '@/services/requests/authSession';
+import { drepKeyHash } from '@/lib/cardano/address';
+
+function applyLinkedDrep(account: AccountInfo, id: string) {
+  const hash = drepKeyHash(id);
+  if (!hash) return;
+  account.dRepInfo = {
+    ...account.dRepInfo,
+    isDRep: true,
+    dRepId: hash,
+    dRepIdBech32: id,
+    dRepKeyHash: hash,
+  };
+}
 
 function awaitAuthOperation<T>(
   operation: Promise<T>,
@@ -234,7 +247,9 @@ export class AuthenticationService {
         };
       }
       const account = result.accountInfo;
-      if (
+      if (account && loginRes.response.linkedDrepId) {
+        applyLinkedDrep(account, loginRes.response.linkedDrepId);
+      } else if (
         providerName === AuthMethod.CARDANO_SIGNER &&
         account?.stakeKeyBech32 &&
         account.stakeKeyBech32 === loginRes.response.session?.stakeKey
@@ -322,7 +337,10 @@ export class AuthenticationService {
       await this.sessionMutation;
       const serverSession = await getAuthSession();
       if (attempt !== this.authenticationAttempt) return { success: false };
-      const lastProvider = serverSession.loginMethod;
+      const lastProvider =
+        serverSession.loginMethod === 'linked_role'
+          ? AuthMethod.CARDANO_SIGNER
+          : serverSession.loginMethod;
       const provider = this.providers[lastProvider];
       if (!provider?.reconnect) return { success: false };
       const tokenStake = serverSession.stakeKey;
@@ -356,7 +374,13 @@ export class AuthenticationService {
         return { success: false };
       }
       const account = result.accountInfo;
-      if (lastProvider === AuthMethod.CARDANO_SIGNER && tokenStake && account) {
+      if (account && serverSession.linkedDrepId) {
+        applyLinkedDrep(account, serverSession.linkedDrepId);
+      } else if (
+        lastProvider === AuthMethod.CARDANO_SIGNER &&
+        tokenStake &&
+        account
+      ) {
         const { findSignerDrep } = await import('./signerDrep');
         const drep = await findSignerDrep(tokenStake);
         if (drep && attempt === this.authenticationAttempt)

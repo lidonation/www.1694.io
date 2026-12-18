@@ -25,6 +25,8 @@ const m = vi.hoisted(() => ({
   intent: null as SignInIntent | null,
   push: vi.fn(),
   request: vi.fn(),
+  claim: vi.fn(),
+  claimStatus: vi.fn(() => ({ matches: false, canClaim: false, drepId: '' })),
   setUserInfo: vi.fn(),
   take: vi.fn(),
   delegation: {
@@ -36,9 +38,14 @@ const m = vi.hoisted(() => ({
 vi.mock('@/context/authContext', () => ({
   useAuth: () => ({
     requestSignIn: m.request,
+    isAuthenticated: true,
     pendingIntent: m.intent,
     takeIntent: m.take,
   }),
+}));
+vi.mock('@/hooks/useSessionDrepClaim', () => ({
+  useSessionDrepClaim: m.claimStatus,
+  useCompleteDrepClaim: () => ({ mutate: m.claim, isPending: false }),
 }));
 vi.mock('@/hooks/useProfileOwnership', () => ({
   useProfileOwnership: () => ({
@@ -96,6 +103,24 @@ const drep = {
   type: 'drep',
   active: true,
 };
+test('claim replaces Delegate on the matching unclaimed profile', () => {
+  m.claimStatus.mockReturnValueOnce({
+    matches: true,
+    canClaim: true,
+    drepId: drep.view,
+  });
+  renderUi(
+    <DynamicDRepProfileCard
+      drep={{ ...drep, retired: false } as never}
+      voterId={drep.view}
+    />,
+  );
+  expect(
+    screen.queryByRole('button', { name: 'Delegate' }),
+  ).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Claim my profile' }));
+  expect(m.claim).toHaveBeenCalledWith(drep.view);
+});
 test.each([
   'owner-claimed',
   'owner-unclaimed',

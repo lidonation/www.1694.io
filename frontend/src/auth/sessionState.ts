@@ -33,7 +33,7 @@ export function onSessionEnded(listener: () => void) {
 
 export type SignInIntent =
   | { kind: 'delegate'; drepId: string; isRetired?: boolean }
-  | { kind: 'claim'; drepId: string }
+  | { kind: 'claim' | 'link-drep'; drepId: string }
   | { kind: 'write-note' }
   | { kind: 'name-donation'; reference: string }
   | {

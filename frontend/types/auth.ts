@@ -34,7 +34,8 @@ export interface AuthResult {
 
 export interface SessionInfo {
   stakeKey: string;
-  loginMethod: AuthMethod;
+  loginMethod: AuthMethod | 'linked_role';
+  linkedDrepId?: string;
   expiresAt: string;
 }
 

@@ -80,7 +80,7 @@ function remembered(expiresAt?: string) {
  * popup, opened from the wallet menu's role picker.
  */
 export function RoleSignInHost() {
-  const { signingIn, browserProof } = useRoleMenu();
+  const { signingIn, browserProof, claimOptions } = useRoleMenu();
   const { isAuthenticated, activeProvider, accountInfo } = useAuth();
   // A sign-in started from the wallet menu continues to the role picker, or
   // straight to the role that asked for it.
@@ -99,6 +99,7 @@ export function RoleSignInHost() {
       key={`${signingIn}:${accountKey}:${browserProof?.credential ?? ''}`}
       role={signingIn}
       browserProof={browserProof}
+      claimOptions={claimOptions}
     />
   );
 }
@@ -106,9 +107,11 @@ export function RoleSignInHost() {
 function RoleSignInModal({
   role,
   browserProof,
+  claimOptions,
 }: {
   role: GovernanceRole;
   browserProof?: BrowserRoleProof;
+  claimOptions?: { claimEntry: true; rememberMe: boolean };
 }) {
   const t = useTranslations('roleSignIn');
   const errorText = useTranslations('governanceSignIn');
@@ -123,6 +126,7 @@ function RoleSignInModal({
     activeProvider,
     walletApi,
     serverSession,
+    restoreLinkedSession,
   } = useAuth();
   const stakeAddress = isAuthenticated
     ? accountInfo?.stakeKeyBech32
@@ -132,7 +136,8 @@ function RoleSignInModal({
     : undefined;
   const offline =
     !browserProof &&
-    (!isAuthenticated ||
+    (claimOptions?.claimEntry ||
+      !isAuthenticated ||
       activeProvider === AuthMethod.CARDANO_SIGNER ||
       (role === 'drep' && (!drepId || !walletApi?.cip95?.getPubDRepKey)));
   const canSignWalletRole =
@@ -142,12 +147,19 @@ function RoleSignInModal({
       (role === 'drep' || role === 'keyholder' ? walletApi : stakeAddress),
     );
   const knownCredential =
-    role === 'keyholder' ? undefined : role === 'drep' ? drepId : stakeAddress;
+    claimOptions?.claimEntry || role === 'keyholder'
+      ? undefined
+      : role === 'drep'
+        ? drepId
+        : stakeAddress;
   const enterCredential = offline && !knownCredential;
   const walletRole = isWalletRole(role) ? role : null;
 
   const [keepSignedIn, setKeepSignedIn] = useState(
-    () => browserProof?.rememberMe ?? remembered(serverSession?.expiresAt),
+    () =>
+      claimOptions?.rememberMe ??
+      browserProof?.rememberMe ??
+      remembered(serverSession?.expiresAt),
   );
   const [credential, setCredential] = useState('');
   const [roleChallenge, setRoleChallenge] =
@@ -174,6 +186,11 @@ function RoleSignInModal({
   const done = (session: GovernanceSession) => {
     setSession(session);
     endRoleSignIn();
+    if (session.linkedAccount) void restoreLinkedSession();
+    if (claimOptions?.claimEntry && session.role === 'drep') {
+      router.push(routes.profile(session.credential));
+      return;
+    }
     if (
       !isSurveyRole(session.role) &&
       (session.role !== 'stakeholder' || session.delegatedTo) &&

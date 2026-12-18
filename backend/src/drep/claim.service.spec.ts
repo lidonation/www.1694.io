@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -126,6 +127,46 @@ describe('ClaimService (PostgreSQL)', () => {
       expect(await count('claim_challenge')).toBe(0);
     },
   );
+
+  it('links both verified identities without another signature, once', async () => {
+    await expect(claims.sessionClaimStatus(owner.drep)).resolves.toEqual({
+      drepId: owner.drep,
+      claimed: false,
+    });
+    await expect(
+      claims.claimWithSession('stake_owner', owner.drep, stranger.drep),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(
+      claims.claimWithSession('', owner.drep, owner.drep),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(await count('drep')).toBe(0);
+    const link = { id: 1, drepId: owner.drep, stakeKey: 'stake_owner' };
+    await expect(
+      claims.claimWithSession('stake_owner', owner.drep, owner.drep),
+    ).resolves.toMatchObject({ created: true });
+    await expect(
+      claims.claimWithSession('stake_owner', owner.drep, owner.drep),
+    ).resolves.toMatchObject({ created: false });
+    await expect(
+      claims.claimWithSession('stake_other', owner.drep, owner.drep),
+    ).rejects.toBeInstanceOf(ConflictException);
+    await expect(
+      claims.claimWithSession('stake_owner', stranger.drep, stranger.drep),
+    ).rejects.toBeInstanceOf(ConflictException);
+    await expect(
+      claims.linkedAccount({ role: 'drep', credential: owner.drep }),
+    ).resolves.toEqual(link);
+    await expect(
+      claims.linkedAccount({ role: 'stakeholder', credential: 'stake_owner' }),
+    ).resolves.toEqual(link);
+    await expect(claims.sessionClaimStatus(owner.drep)).resolves.toEqual({
+      drepId: owner.drep,
+      claimed: true,
+    });
+    expect(await count('drep_site_event')).toBe(1);
+    expect(await count('signature')).toBe(1);
+    expect(await count('claim_challenge')).toBe(0);
+  });
 
   it('a reused challenge is rejected and writes nothing more', async () => {
     const proof = await proved();

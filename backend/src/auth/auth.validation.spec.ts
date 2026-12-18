@@ -9,6 +9,7 @@ import {
   vi,
 } from 'vitest';
 import { INestApplication } from '@nestjs/common';
+import { GovernanceSessionService } from './governance-session.service';
 import request from 'supertest';
 import { AuthController } from './auth.controller';
 import { CardanoSignerService } from './cardano-signer.service';
@@ -41,6 +42,7 @@ describe('AuthController request validation', () => {
     deleteOAuthProvider: vi.fn(async () => ({})),
   };
   const claimService = {
+    linkedAccount: vi.fn(async () => null),
     verify: vi.fn(() => Promise.resolve({ publicKeyMatch: true })),
   };
   const http = () => request(app.getHttpServer());
@@ -58,6 +60,10 @@ describe('AuthController request validation', () => {
           },
         },
         { provide: AuthService, useValue: authService },
+        {
+          provide: GovernanceSessionService,
+          useValue: { clearLinkedRoles: async () => {} },
+        },
         { provide: ClaimService, useValue: claimService },
         {
           provide: CardanoSignerService,
