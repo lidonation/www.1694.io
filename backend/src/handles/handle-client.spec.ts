@@ -113,6 +113,53 @@ describe('Handle client', () => {
     expect(acquire).toHaveBeenCalledOnce();
   });
 
+  it('consumes linked DRep pages using the shared queue', async () => {
+    const { client, fetch, acquire } = setup();
+    const first = { ...holder, name: 'first@drep' };
+    const second = { ...holder, name: 'second@drep' };
+    fetch
+      .mockResolvedValueOnce(
+        Response.json([first], {
+          headers: {
+            Link: '</>; rel="service-doc", <?cursor=two>; rel="next"',
+          },
+        }),
+      )
+      .mockResolvedValueOnce(Response.json([second]));
+    await expect(client.getDrepSubhandles()).resolves.toEqual({
+      kind: 'found',
+      value: [first, second],
+    });
+    expect(fetch.mock.calls[1][0]).toBe(
+      'https://api.handle.me/handles/drep/subhandles?cursor=two',
+    );
+    expect(acquire).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['missing', 'external', 'cycle'] as const)(
+    'rejects a %s continuation without returning a partial feed',
+    async (failure) => {
+      const { client, fetch } = setup();
+      const url =
+        failure === 'missing'
+          ? '?cursor=two'
+          : failure === 'external'
+            ? 'https://other.invalid/handles/drep/subhandles'
+            : '/handles/drep/subhandles';
+      fetch
+        .mockResolvedValueOnce(
+          Response.json([{ ...holder, name: 'first@drep' }], {
+            headers: { Link: `<${url}>; rel=next` },
+          }),
+        )
+        .mockResolvedValueOnce(new Response(null, { status: 404 }));
+      await expect(client.getDrepSubhandles()).resolves.toMatchObject({
+        kind: 'unavailable',
+      });
+      expect(fetch).toHaveBeenCalledTimes(failure === 'missing' ? 2 : 1);
+    },
+  );
+
   it('distinguishes malformed payloads, authoritative misses, and upstream errors', async () => {
     const { client, fetch } = setup();
     fetch.mockResolvedValueOnce(Response.json({}));
