@@ -1479,7 +1479,7 @@ function withAiConnections() {
   );
 }
 
-test('the rationale dialog offers drafting with AI next to the Constitution checklist', async () => {
+test('the rationale dialog keeps the checklist with the editor and puts AI below the vote choice', async () => {
   api.session = { role: 'drep', credential: drep };
   withAiConnections();
   const ref = `${hash(1)}#0`;
@@ -1497,9 +1497,25 @@ test('the rationale dialog offers drafting with AI next to the Constitution chec
   renderPage(<VotingCenterAction id={canonicalGovernanceActionId(ref)!} />);
   fireEvent.click(await screen.findByRole('button', { name: 'Add rationale' }));
   const dialog = await screen.findByRole('dialog');
-  fireEvent.click(
-    await within(dialog).findByRole('button', { name: 'Draft with AI' }),
+  const editorForm = within(dialog)
+    .getByRole('textbox', { name: 'Rationale' })
+    .closest('form');
+  const checklistHeading = await within(dialog).findByRole('heading', {
+    name: 'Check the action against the Constitution',
+  });
+  const signals = within(dialog).getByRole('region', {
+    name: 'Delegator signals',
+  });
+  const assist = await within(dialog).findByRole('button', {
+    name: 'Draft with AI',
+  });
+  expect(editorForm).toContainElement(checklistHeading);
+  expect(editorForm).not.toContainElement(assist);
+  expect(signals.parentElement).toContainElement(assist);
+  expect(signals.compareDocumentPosition(assist)).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
   );
+  fireEvent.click(assist);
   expect(
     await within(dialog).findByRole('button', { name: 'Connect OpenRouter' }),
   ).toBeEnabled();

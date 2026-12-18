@@ -472,19 +472,41 @@ export function RationaleDraftPage({
   };
   const file = prepared?.flow.snapshot().file;
   const invalid = problem === 'empty' || problem === 'tooLong';
+  const writingInDialog = wide && stage === 'write';
+  const assist = stage === 'write' && (
+    <RationaleAssist
+      scope={scope}
+      resumable={wide}
+      actionType={action.type}
+      checklist={draft.checklist}
+      disabled={pending}
+      onSummary={(summary) => {
+        setProblem(null);
+        store({
+          ...draft,
+          text: draft.text.trim() ? `${summary}\n\n${draft.text}` : summary,
+          publication: null,
+        });
+      }}
+      onChecklist={changeChecklist}
+    />
+  );
   return (
     <div
       className={
         wide
           ? cx(
               'grid min-w-0 items-start gap-8 pb-6',
-              action.signals && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]',
+              (action.signals || writingInDialog) &&
+                'lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]',
+              writingInDialog &&
+                'lg:[@media(min-height:42rem)]:h-full lg:[@media(min-height:42rem)]:items-stretch lg:[@media(min-height:42rem)]:pb-0',
             )
           : 'grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,45rem)_minmax(0,23rem)] xl:justify-between'
       }
     >
-      <section className="flex min-w-0 flex-col gap-5">
-        <header className="flex flex-col gap-2">
+      <section className="flex min-h-0 min-w-0 flex-col gap-5">
+        <header className="flex shrink-0 flex-col gap-2">
           <Heading
             ref={heading}
             tabIndex={-1}
@@ -504,16 +526,17 @@ export function RationaleDraftPage({
               event.preventDefault();
               review();
             }}
-            className={
+            className={cx(
+              'flex min-w-0 flex-col',
               wide
-                ? 'wide:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] grid min-w-0 items-start gap-x-8 gap-y-6'
-                : 'flex min-w-0 flex-col gap-3'
-            }
+                ? 'min-h-0 gap-4 lg:[@media(min-height:42rem)]:flex-1'
+                : 'gap-3',
+            )}
           >
             <div
               className={
                 wide
-                  ? 'wide:sticky wide:top-0 flex min-w-0 flex-col gap-3'
+                  ? 'flex min-w-0 shrink-0 flex-col gap-3 lg:[@media(min-height:42rem)]:max-h-[50dvh] lg:[@media(min-height:42rem)]:overflow-y-auto'
                   : 'contents'
               }
             >
@@ -595,25 +618,15 @@ export function RationaleDraftPage({
                 </p>
               )}
             </div>
-            <div className={wide ? 'flex min-w-0 flex-col gap-4' : 'contents'}>
-              <RationaleAssist
-                scope={scope}
-                resumable={wide}
-                actionType={action.type}
-                checklist={draft.checklist}
-                disabled={pending}
-                onSummary={(summary) => {
-                  setProblem(null);
-                  store({
-                    ...draft,
-                    text: draft.text.trim()
-                      ? `${summary}\n\n${draft.text}`
-                      : summary,
-                    publication: null,
-                  });
-                }}
-                onChecklist={changeChecklist}
-              />
+            {!wide && assist}
+            {/* Let the checklist scroll below the editor without covering focused controls. */}
+            <div
+              className={
+                wide
+                  ? 'min-w-0 lg:[@media(min-height:42rem)]:min-h-0 lg:[@media(min-height:42rem)]:overflow-y-auto'
+                  : 'contents'
+              }
+            >
               <ConstitutionChecklist
                 type={action.type}
                 draft={draft.checklist}
@@ -624,13 +637,7 @@ export function RationaleDraftPage({
           </form>
         )}
         {stage === 'review' && file && prepared && (
-          <div
-            className={
-              wide
-                ? 'wide:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] grid min-w-0 items-start gap-x-8 gap-y-5'
-                : 'contents'
-            }
-          >
+          <>
             <blockquote className="border-border-control bg-surface-sunken min-w-0 border-s-4 p-4">
               <RationalePreview text={prepared.text} />
             </blockquote>
@@ -704,7 +711,7 @@ export function RationaleDraftPage({
                 {!pending && back('text')}
               </div>
             </div>
-          </div>
+          </>
         )}
         {stage === 'published' && draft.publication && (
           <>
@@ -731,43 +738,57 @@ export function RationaleDraftPage({
           </>
         )}
       </section>
-      {action.signals && (
-        <section
-          aria-label={t('signals')}
+      {(action.signals || writingInDialog) && (
+        <div
           className={cx(
-            wide ? 'lg:sticky lg:top-0' : 'xl:sticky-rail',
-            'border-border-subtle bg-surface-raised rounded-large flex flex-col gap-3 border p-5',
+            'flex min-w-0 flex-col gap-4',
+            writingInDialog
+              ? 'min-h-0 lg:[@media(min-height:42rem)]:overflow-y-auto'
+              : wide
+                ? 'lg:sticky lg:top-0'
+                : 'xl:sticky-rail',
           )}
         >
-          <BallotChoiceControls
-            credential={scope.credential}
-            action={scope.actionRef}
-            rationale={
-              draft.publication ??
-              ballot.entries.find((entry) => entry.action === scope.actionRef)
-                ?.rationale
-            }
-          />
-          <h2 className="type-title-md">{t('signals')}</h2>
-          {action.signals.count ? (
-            <>
-              <p>{t('signalCount', { count: action.signals.count })}</p>
-              <dl className="grid grid-cols-3 gap-3">
-                {(['yes', 'no', 'abstain'] as const).map((choice) => (
-                  <div key={choice}>
-                    <dt>{v(`choice.${choice}`)}</dt>
-                    <dd>
-                      {t('number', { count: action.signals?.[choice] ?? 0 })}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              {action.signals.tooClose && <p>{v('tooClose')}</p>}
-            </>
-          ) : (
-            <p>{v('noSignals')}</p>
+          {action.signals && (
+            <section
+              aria-label={t('signals')}
+              className="border-border-subtle bg-surface-raised rounded-large flex flex-col gap-3 border p-5"
+            >
+              <BallotChoiceControls
+                credential={scope.credential}
+                action={scope.actionRef}
+                rationale={
+                  draft.publication ??
+                  ballot.entries.find(
+                    (entry) => entry.action === scope.actionRef,
+                  )?.rationale
+                }
+              />
+              <h2 className="type-title-md">{t('signals')}</h2>
+              {action.signals.count ? (
+                <>
+                  <p>{t('signalCount', { count: action.signals.count })}</p>
+                  <dl className="grid grid-cols-3 gap-3">
+                    {(['yes', 'no', 'abstain'] as const).map((choice) => (
+                      <div key={choice}>
+                        <dt>{v(`choice.${choice}`)}</dt>
+                        <dd>
+                          {t('number', {
+                            count: action.signals?.[choice] ?? 0,
+                          })}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {action.signals.tooClose && <p>{v('tooClose')}</p>}
+                </>
+              ) : (
+                <p>{v('noSignals')}</p>
+              )}
+            </section>
           )}
-        </section>
+          {writingInDialog && assist}
+        </div>
       )}
       {pickNote && canUseNotes && (
         <RationaleNotePicker
