@@ -5,6 +5,7 @@ export type SigningTransaction = {
   expiresAt: string;
   feeLovelace: string;
   walletRequired?: boolean;
+  offlinePaymentAvailable?: boolean;
   votes: { action: string; choice: Choice; title?: string | null }[];
   state:
     | 'awaiting_signature'
@@ -23,7 +24,11 @@ export type SigningTransaction = {
 };
 
 export type SigningProof =
-  | { method: 'cardano-signer'; signature: string; publicKey: string }
+  | {
+      method: 'cardano-signer' | 'payment-cardano-signer';
+      signature: string;
+      publicKey: string;
+    }
   | { method: 'cardano-cli' | 'wallet' | 'payment-wallet'; witness: string };
 
 export type SigningBatch = {
@@ -50,6 +55,7 @@ export type SigningActions = {
   // CIP-30 partial signature for the fee inputs, not for the voting role.
   signPayment?: (tx: SigningTransaction) => Promise<string>;
   connectPaymentWallet?: () => void;
+  preferOfflinePayment?: boolean;
   // Provide only after establishing that the connected wallet holds this role's key.
   signWithWallet?: (tx: SigningTransaction) => Promise<string>;
 };

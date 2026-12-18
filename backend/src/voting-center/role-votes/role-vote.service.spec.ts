@@ -757,11 +757,21 @@ describe('signing and sending', () => {
   });
 
   it.each([
-    [pool, poolKey],
-    [committee, hotKey],
+    [pool, poolKey, false],
+    [
+      {
+        role: 'drep',
+        credential: C.DRep.new_key_hash(poolKey.to_public().hash()).to_bech32(
+          true,
+        ),
+      },
+      poolKey,
+      true,
+    ],
+    [committee, hotKey, false],
   ] as const)(
-    'waits for the payment wallet for %o before sending both witnesses',
-    async (identity, roleKey) => {
+    'requires two matching witnesses for %o before sending',
+    async (identity, roleKey, offline) => {
       sessions.require.mockResolvedValue(identity);
       const wallet = C.PrivateKey.from_normal_bytes(Buffer.alloc(32, 65));
       const walletAddress = C.EnterpriseAddress.new(
@@ -796,10 +806,14 @@ describe('signing and sending', () => {
         ...plan(identity, votes),
         fee: {
           mode: 'self-pay' as const,
-          wallet: {
-            changeAddress: walletAddress.to_bech32(),
-            utxos: [walletUtxo.to_hex()],
-          },
+          ...(offline
+            ? { offlineAddress: walletAddress.to_bech32() }
+            : {
+                wallet: {
+                  changeAddress: walletAddress.to_bech32(),
+                  utxos: [walletUtxo.to_hex()],
+                },
+              }),
         },
       };
       const { groups } = await service.plan(request, selfPay);
@@ -834,6 +848,20 @@ describe('signing and sending', () => {
       await expect(service.sendBatch(request, batchId)).rejects.toMatchObject({
         response: { code: 'invalid_wallet_witness' },
       });
+      if (offline) {
+        for (const [key, hash, code] of [
+          [roleKey, kept.txHash, 'signed_with_another_key'],
+          [wallet, '12'.repeat(32), 'signature_refused'],
+        ] as const) {
+          await expect(
+            service.sign(request, kept.txHash, {
+              credential: identity.credential,
+              ...signerOutput(key, hash),
+              method: 'payment-cardano-signer',
+            }),
+          ).rejects.toMatchObject({ response: { code } });
+        }
+      }
       const walletWitnesses = C.TransactionWitnessSet.new();
       const vkeys = C.Vkeywitnesses.new();
       vkeys.add(
@@ -846,8 +874,15 @@ describe('signing and sending', () => {
       await expect(
         service.sign(request, kept.txHash, {
           credential: identity.credential,
-          method: 'payment-wallet',
-          witness: walletWitnesses.to_hex(),
+          ...(offline
+            ? {
+                ...signerOutput(wallet, kept.txHash),
+                method: 'payment-cardano-signer' as const,
+              }
+            : {
+                method: 'payment-wallet' as const,
+                witness: walletWitnesses.to_hex(),
+              }),
         }),
       ).resolves.toMatchObject({ state: 'ready' });
       expect(chain.submitTransaction).not.toHaveBeenCalled();
@@ -865,6 +900,34 @@ describe('signing and sending', () => {
       expect(sent.witness_set().vkeys()?.len()).toBe(2);
     },
   );
+
+  it('rejects payment bytes encoded with a stake prefix before lookup', async () => {
+    const address = C.EnterpriseAddress.new(
+      0,
+      C.Credential.from_keyhash(poolKey.to_public().hash()),
+    ).to_address();
+    await expect(
+      fees.offlineVoteFunding(address.to_bech32('stake_test')),
+    ).rejects.toMatchObject({ response: { code: 'invalid_payment_address' } });
+    expect(chain.getAddressUtxos).not.toHaveBeenCalled();
+  });
+
+  it('refuses a wrong-network offline address before querying its inputs', async () => {
+    const wrongNetwork = C.EnterpriseAddress.new(
+      1,
+      C.Credential.from_keyhash(poolKey.to_public().hash()),
+    ).to_address();
+    const input = plan(pool, [
+      { action: ref(2), choice: 'yes', rationale: null },
+    ]);
+    await expect(
+      service.plan(request, {
+        ...input,
+        fee: { mode: 'self-pay', offlineAddress: wrongNetwork.to_bech32() },
+      }),
+    ).rejects.toMatchObject({ response: { code: 'invalid_payment_address' } });
+    expect(chain.getAddressUtxos).not.toHaveBeenCalled();
+  });
 
   it('never sends a kept vote without its offline signature', async () => {
     const kept = await keptVote();

@@ -325,6 +325,35 @@ test('requires the payment wallet after the role signature and verifies it witho
   expect(actions.send).not.toHaveBeenCalled();
 });
 
+test('checks a separate offline payment proof without sending', async () => {
+  const tx = transaction(1, {
+    state: 'awaiting_wallet',
+    walletRequired: true,
+    offlinePaymentAvailable: true,
+  });
+  const actions = show(loaded([tx]), { preferOfflinePayment: true });
+  const proof = { signature: '23'.repeat(64), publicKey: 'ab'.repeat(32) };
+  fireEvent.input(
+    screen.getByRole('textbox', { name: 'Paste payment signature JSON' }),
+    {
+      target: { value: JSON.stringify(proof) },
+    },
+  );
+  await act(async () =>
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Check payment signature' }),
+    ),
+  );
+  expect(actions.verify).toHaveBeenCalledWith('one', tx.txHash, {
+    method: 'payment-cardano-signer',
+    ...proof,
+  });
+  expect(actions.send).not.toHaveBeenCalled();
+  expect(
+    screen.queryByRole('button', { name: 'Connect a wallet' }),
+  ).not.toBeInTheDocument();
+});
+
 test('offers a wallet connection when the role signature is present but no payment wallet is connected', () => {
   const connectPaymentWallet = vi.fn();
   show(
