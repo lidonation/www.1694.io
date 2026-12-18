@@ -144,6 +144,8 @@ build_frontend:
       interruptible: false
     - &website_changes
       if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main") && $DEPLOY_WEBSITE == "true"'
+      # Only web inputs. CI-only edits do not rebuild; start a main pipeline
+      # with FORCE_DEPLOY_WEBSITE=true to build and deploy anyway.
       changes:
         - frontend/**/*
         - backend/**/*
@@ -157,7 +159,6 @@ build_frontend:
         - ci/prepare-community-feedback-env.sh
         - ci/select-kube-context.sh
         - .dockerignore
-        - .gitlab-ci.yml
       interruptible: false
 
 # CMS image promotion is independent of the public app images and releases.
@@ -195,7 +196,6 @@ build_payload:
         - frontend/src/lib/workstreams/schema.mjs
         - ci/select-kube-context.sh
         - .dockerignore
-        - .gitlab-ci.yml
       interruptible: false
     - if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main")'
       changes: *payload_paths
@@ -512,8 +512,20 @@ test_deploy_config:
     - &skip_release_sync
       if: &release_sync '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_SOURCE_PROJECT_ID == $CI_MERGE_REQUEST_PROJECT_ID && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev" && ($CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == "main" || $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME =~ /^release-sync-v[0-9]+\.[0-9]+\.[0-9]+$/)'
       when: never
+    # Web checks run only when web inputs or the CI checks themselves change.
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes: &website_test_paths
+        - frontend/**/*
+        - backend/**/*
+        - queue-backend/**/*
+        - chart/**/*
+        - cms/src/site-display.contract.ts
+        - docs/specs/ui-ux/assets/tokens.json
+        - ci/**/*
+        - .dockerignore
+        - .gitlab-ci.yml
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main"'
+      changes: *website_test_paths
 
 # Require CMS checks on its MRs, not in canonical public release pipelines:
 # public image builds wait for the test stage.
@@ -532,7 +544,15 @@ test_payload_chart:
   rules: &payload_test_rules
     - *skip_release_sync
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || ($CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "dev" && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH)'
-      changes: *payload_paths
+      # CMS inputs, plus CI edits that could change how the CMS is checked.
+      changes:
+        - cms/**/*
+        - frontend/content/workstreams.en.json
+        - frontend/content/groups.json
+        - frontend/src/lib/workstreams/schema.mjs
+        - ci/select-kube-context.sh
+        - .dockerignore
+        - .gitlab-ci.yml
 
 test_payload:
   stage: test
@@ -746,6 +766,7 @@ test_survey_gateway_vectors:
     - sh ci/check-survey-vectors.sh
   rules:
     - if: '$CI_PROJECT_PATH == "voltaire/www.1694.io" && $CI_COMMIT_BRANCH == "dev" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_PIPELINE_SOURCE == "push"'
+      changes: *website_test_paths
 
 # Quota regression checks use disposable CI services, never the deployed database/Redis.
 test_cardano_quota:
