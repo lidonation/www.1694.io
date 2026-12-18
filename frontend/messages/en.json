@@ -1887,8 +1887,8 @@
     "what": "What is a DRep?",
     "unavailable": "We could not load the DReps",
     "toolbar": {
-      "searchLabel": "Search DReps",
-      "searchPlaceholder": "Search by name or DRep ID",
+      "searchLabel": "Search DReps by name, ID or ADA Handle",
+      "searchPlaceholder": "Name, DRep ID or $handle",
       "sortLabel": "Sort by",
       "sortOptions": {
         "voting_power-desc": "Voting power, high to low",
@@ -1987,6 +1987,22 @@
       "showFor": "Show full DRep ID {name}",
       "title": "Full DRep ID (CIP-129)",
       "copyFullFor": "Copy DRep ID {name} from full ID panel"
+    },
+    "handleSearch": {
+      "resultLabel": "Handle result for {handle}",
+      "resolving": "Looking up {handle}…",
+      "drepTitle": "{handle} resolves to this DRep",
+      "drepBody": "Looked up just now. Only a valid @drep mapping leads to a DRep.",
+      "addressTitle": "{handle} is held by this address",
+      "addressBody": "Looked up just now. Not a DRep: this is a voter's stake address.",
+      "scriptTitle": "Held by a script address",
+      "scriptBody": "{handle} is held by a script address. A script address is controlled by a program, not by one person's key. Check the address before you rely on this handle.",
+      "openProfile": "Open profile",
+      "openVoter": "Voter page",
+      "missingTitle": "No address holds this handle",
+      "missingBody": "No address holds {handle}. Handles hold 1 to 15 characters of a–z, 0–9, dash, full stop or underscore; subhandles look like $name@root.",
+      "unavailableTitle": "The handle lookup is unavailable",
+      "unavailableBody": "The lookup did not answer. The list below is unchanged; try the search again."
     }
   },
   "voter": {

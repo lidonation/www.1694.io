@@ -11,6 +11,7 @@ import { FilterChip } from '@/components/ui/FilterChip';
 import { SearchField } from '@/components/ui/SearchField';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { useDirectoryUrl } from '@/hooks/useDirectoryUrl';
+import { isExplicitHandleQuery } from '@/lib/handleSearch';
 import {
   appliedDirectoryFilters,
   directoryDiscoveryReset,
@@ -52,7 +53,15 @@ export default function DirectoryToolbar() {
     const query = term.trim();
     if (query !== state.query) write({ s: query });
   };
-  const search = useDebouncedCallback(applySearch, 300);
+  // Explicit `$handle` input skips the debounce: it resolves once on Enter
+  // or blur, so per-keystroke lookups never fire while the reader is typing.
+  const search = useDebouncedCallback(
+    (term: string) => {
+      if (!isExplicitHandleQuery(term)) applySearch(term);
+    },
+    300,
+    { trailing: true },
+  );
   useEffect(() => {
     // A shared URL must not be overwritten by a timer from the previous query.
     search.cancel();
@@ -130,6 +139,16 @@ export default function DirectoryToolbar() {
             const value = event.currentTarget.value;
             setDraft(value);
             if (!composing.current) search(value);
+          }}
+          onBlur={(event) => {
+            // Explicit `$handle` input resolves once on blur as well as on
+            // Enter, including when passive display is hidden. Ordinary text
+            // keeps the debounced write; cancelling first drops a pending one.
+            if (composing.current) return;
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              search.cancel();
+              applySearch(draft);
+            }
           }}
           onCompositionStart={() => {
             composing.current = true;

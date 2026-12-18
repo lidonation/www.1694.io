@@ -54,6 +54,7 @@ import { Pagination } from '../ui/Pagination';
 import { cx, focusRing, tooltipContent } from '../ui/classes';
 import DirectoryDRepId from './DirectoryDRepId';
 import { StableHandleSlot } from './StableHandleSlot';
+import { HandleSearchResult } from '../directory/HandleSearchResult';
 import { parseDisplayHandle } from '../ui/ADAHandleChip';
 import { useVisibleAdaHandle } from '@/hooks/useVisibleAdaHandle';
 import { DirectoryLoading } from '../directory/DirectoryLoading';
@@ -759,6 +760,11 @@ export default function DRepsTable(props: DRepsTableProps) {
             )}
           </div>
         </>
+      )}
+      {hasDirectorySearch(query) && (
+        <div className="mb-space-4 min-w-0 empty:hidden">
+          <HandleSearchResult query={query ?? ''} />
+        </div>
       )}
       {offPageId && (
         <div className="bg-action-primary/10 border-action-primary rounded-medium mb-4 min-w-0 border-s-4 p-4">

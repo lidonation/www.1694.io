@@ -87,8 +87,39 @@ describe('search', () => {
   test('is a labelled field that says what can be searched', () => {
     renderToolbar();
     expect(
-      screen.getByRole('searchbox', { name: 'Search DReps' }),
-    ).toHaveAttribute('placeholder', 'Search by name or DRep ID');
+      screen.getByRole('searchbox', {
+        name: 'Search DReps by name, ID or ADA Handle',
+      }),
+    ).toHaveAttribute('placeholder', 'Name, DRep ID or $handle');
+  });
+
+  test('handle input writes nothing per key, then resolves once on Enter', async () => {
+    renderToolbar();
+    const input = screen.getByRole('searchbox');
+    fireEvent.change(input, { target: { value: '$hop' } });
+    fireEvent.change(input, { target: { value: '$hopper' } });
+    await wait(400);
+    expect(navigation.replace).not.toHaveBeenCalled();
+    fireEvent.submit(input.closest('form')!);
+    expect(navigation.replace).toHaveBeenCalledTimes(1);
+    expect(navigation.replace).toHaveBeenCalledWith(
+      `${path}?s=%24hopper&page=1`,
+      keepScroll,
+    );
+  });
+
+  test('handle input resolves once on blur', async () => {
+    renderToolbar();
+    const input = screen.getByRole('searchbox');
+    fireEvent.change(input, { target: { value: '$hopper' } });
+    await wait(400);
+    expect(navigation.replace).not.toHaveBeenCalled();
+    fireEvent.blur(input);
+    expect(navigation.replace).toHaveBeenCalledTimes(1);
+    expect(navigation.replace).toHaveBeenCalledWith(
+      `${path}?s=%24hopper&page=1`,
+      keepScroll,
+    );
   });
 
   test('typing sets s and page 1 once, after the pause', async () => {
