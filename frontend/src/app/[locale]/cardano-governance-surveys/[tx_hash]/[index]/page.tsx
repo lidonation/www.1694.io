@@ -1,4 +1,6 @@
+import { Suspense } from 'react';
 import { SurveyPage } from '@/components/surveys/SurveyPage';
+import { SurveyDetailLoading } from '@/components/surveys/SurveyDetailLoading';
 import { readSurvey, surveyReference } from '@/services/requests/surveyDetail';
 import { isLocale } from '@/constants/locales';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -13,5 +15,19 @@ export default async function Page({ params }: Props) {
   const canonical = surveyReference(tx_hash, index);
   if (canonical && canonical !== `${tx_hash}/${index}`)
     permanentRedirect(`/${locale}/cardano-governance-surveys/${canonical}`);
-  return <SurveyPage result={await readSurvey(tx_hash, index)} />;
+  return (
+    <Suspense fallback={<SurveyDetailLoading />}>
+      <SurveyDetail txHash={tx_hash} index={index} />
+    </Suspense>
+  );
+}
+
+async function SurveyDetail({
+  txHash,
+  index,
+}: {
+  txHash: string;
+  index: string;
+}) {
+  return <SurveyPage result={await readSurvey(txHash, index)} />;
 }

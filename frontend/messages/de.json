@@ -290,6 +290,7 @@
       "reviewNoOptions": "Keine Optionen ausgewählt",
       "reviewOptionValue": "{option}: {value}"
     },
+    "loading": "Umfrage wird geladen…",
     "home": "Startseite",
     "survey": "Umfrage",
     "untitled": "Unbenannte Umfrage",

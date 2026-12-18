@@ -290,6 +290,7 @@
       "reviewNoOptions": "選択された項目はありません",
       "reviewOptionValue": "{option}: {value}"
     },
+    "loading": "アンケートを読み込み中…",
     "home": "ホーム",
     "survey": "アンケート",
     "untitled": "無題のアンケート",
