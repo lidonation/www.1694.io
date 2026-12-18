@@ -6545,6 +6545,24 @@
       "notChosen": "chưa chọn",
       "added": "đã thêm",
       "missing": "còn thiếu"
+    },
+    "proposalChat": {
+      "title": "Hỏi về đề xuất này",
+      "expand": "Mở trò chuyện toàn chiều rộng",
+      "checking": "Đang kiểm tra kết nối OpenRouter của bạn…",
+      "connectHint": "Kết nối OpenRouter để hỏi về đề xuất. Các yêu cầu sử dụng tín dụng OpenRouter của bạn.",
+      "intro": "Tìm hiểu đề xuất yêu cầu điều gì và vì sao. Hãy bắt đầu bằng một câu hỏi hoặc thử một trong các gợi ý này.",
+      "summary": "Đề xuất này yêu cầu điều gì?",
+      "changes": "Điều gì sẽ thay đổi nếu đề xuất được thông qua?",
+      "transcript": "Cuộc trò chuyện về đề xuất",
+      "you": "Bạn",
+      "answer": "Câu trả lời của AI",
+      "asking": "Đang đọc đề xuất…",
+      "question": "Câu hỏi của bạn",
+      "placeholder": "Đặt câu hỏi…",
+      "send": "Gửi câu hỏi",
+      "privacy": "OpenRouter nhận đề xuất và các tin nhắn gần đây, không nhận bản nháp lý do của bạn. Hãy đối chiếu câu trả lời với đề xuất.",
+      "failed": "Không thể nhận câu trả lời. Hãy thử gửi lại câu hỏi của bạn."
     }
   },
   "entityTies": {

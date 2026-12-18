@@ -6545,6 +6545,24 @@
       "notChosen": "未選択",
       "added": "追加済み",
       "missing": "未記入"
+    },
+    "proposalChat": {
+      "title": "この提案について質問",
+      "expand": "全幅のチャットを開く",
+      "checking": "OpenRouter の接続を確認しています…",
+      "connectHint": "提案について質問するには OpenRouter を接続してください。リクエストにはあなたの OpenRouter クレジットが使われます。",
+      "intro": "提案が何を求めているか、その理由を確かめましょう。質問から始めるか、次の例を試してください。",
+      "summary": "この提案は何を求めていますか？",
+      "changes": "可決された場合、何が変わりますか？",
+      "transcript": "提案についての会話",
+      "you": "あなた",
+      "answer": "AI の回答",
+      "asking": "提案を読んでいます…",
+      "question": "あなたの質問",
+      "placeholder": "質問を入力…",
+      "send": "質問を送信",
+      "privacy": "OpenRouter には提案と最近のメッセージが送られますが、理由の下書きは送られません。回答は提案と照らして確認してください。",
+      "failed": "回答を取得できませんでした。質問をもう一度送信してください。"
     }
   },
   "entityTies": {
