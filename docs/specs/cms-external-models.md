@@ -11,7 +11,7 @@ These views add nothing to the CMS database. They are not Payload collections, b
 
 ### R1. Access
 
-- Every signed-in role (Editor, Publisher, Operator) can open the views. Anonymous requests get `401`, the same as the rest of the admin.
+- Only the Operator role can open the views, and today the only Operator is the project admin. Editors and Publishers get `403`, and anonymous requests get `401`. Opening the views to more roles is a separate decision.
 - The server routes accept only `GET`. Any other method gets `405`.
 - No view shows wallet keys, account data, private notes or anything else the app considers private. Only public chain data and the published off-chain lists are shown.
 
@@ -56,7 +56,7 @@ Chart values: `externalDb.secret`, which names Secret `cms-governance-db-ro` (ke
 
 ## Test cases
 
-1. Each route returns `401` without a session and `200` with an Editor, Publisher or Operator session.
+1. Each route returns `401` without a session, `403` with an Editor or Publisher session and `200` with an Operator session. The admin navigation lists the views only for Operators.
 2. `POST`, `PUT`, `PATCH` and `DELETE` to every route return `405`.
 3. A gateway route sends the `project_id` header from the Secret and builds the upstream URL from `gateway.url` plus the documented path only. User input can't change the host or path (for example `../` or an absolute URL in a parameter).
 4. A gateway timeout, a `5xx` or a malformed envelope each give `503` with `gateway_unavailable` and no data.
