@@ -290,6 +290,7 @@
       "reviewNoOptions": "No options selected",
       "reviewOptionValue": "{option}: {value}"
     },
+    "loading": "Loading the survey…",
     "home": "Home",
     "survey": "Survey",
     "untitled": "Untitled survey",

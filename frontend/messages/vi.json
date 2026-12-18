@@ -290,6 +290,7 @@
       "reviewNoOptions": "Chưa chọn tùy chọn nào",
       "reviewOptionValue": "{option}: {value}"
     },
+    "loading": "Đang tải khảo sát…",
     "home": "Trang chủ",
     "survey": "Khảo sát",
     "untitled": "Khảo sát chưa có tiêu đề",

@@ -290,6 +290,7 @@
       "reviewNoOptions": "未选择任何选项",
       "reviewOptionValue": "{option}: {value}"
     },
+    "loading": "正在加载调查…",
     "home": "首页",
     "survey": "问卷",
     "untitled": "未命名调查",
