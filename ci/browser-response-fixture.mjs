@@ -32,11 +32,12 @@ export async function prepareResponseFixture(frontend) {
       join(root, "node_modules"),
       "dir",
     );
-    await symlink(
-      join(dirname(frontend), "backend"),
-      join(container, "backend"),
-      "dir",
-    );
+    for (const sibling of ["backend", "cms", "docs"])
+      await symlink(
+        join(dirname(frontend), sibling),
+        join(container, sibling),
+        "dir",
+      );
     const route = join(root, "src/app/[locale]/dev/note-responses");
     await rename(join(route, "page.dev.tsx"), join(route, "page.tsx"));
     return root;
