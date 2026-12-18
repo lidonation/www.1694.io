@@ -27,6 +27,7 @@ export const chatBrand: Record<
 export type ChatStatus = SessionEcho & {
   enabled: boolean;
   connected: boolean;
+  consentPending?: boolean;
   pending: number;
   failed: number;
   /** Discord only: a server to join, and a link that adds the bot to a server of your own. */
@@ -62,7 +63,9 @@ export function useChatNotifications(
     queryKey: votingCenterKey(session.credential, channel, session.role),
     retry: false,
     refetchInterval: (query) =>
-      pollUntilConnected && !query.state.data?.connected && !query.state.error
+      pollUntilConnected &&
+      (!query.state.data?.connected || query.state.data.consentPending) &&
+      !query.state.error
         ? CHAT_POLL_MS
         : false,
     queryFn: async ({ client, signal }) => {

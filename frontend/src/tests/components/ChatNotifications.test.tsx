@@ -337,6 +337,62 @@ test('Discord setup ticks off consent live, offers both servers, and proves deli
   }
 });
 
+test('Discord relinking waits for new consent even though the old destination is connected', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const connected = { connected: true, failed: 1 };
+    vi.mocked(axiosInstance.get).mockResolvedValue(status(connected));
+    vi.mocked(axiosInstance.post).mockResolvedValue({
+      data: {
+        url: 'https://discord.com/oauth2/authorize',
+        expiresInSeconds: 600,
+      },
+    });
+    mount('discord');
+    const relink = await screen.findByRole('button', {
+      name: 'Relink Discord',
+    });
+    vi.mocked(axiosInstance.get).mockResolvedValue(
+      status({ ...connected, consentPending: true }),
+    );
+    fireEvent.click(relink);
+    const setup = await screen.findByTestId('discord-setup');
+    expect(
+      within(setup).getByRole('link', { name: /Open Discord authorization/ }),
+    ).toBeVisible();
+    expect(
+      within(setup).queryByRole('button', { name: 'Send a test message' }),
+    ).toBeNull();
+    vi.mocked(axiosInstance.get).mockResolvedValue(
+      status({ ...connected, consentPending: false }),
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3500);
+    });
+    expect(
+      await within(setup).findByRole('button', { name: 'Send a test message' }),
+    ).toBeVisible();
+    expect(screen.queryByText('Waiting for you in Discord')).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('Discord setup discards untrusted links on a status-only recheck', async () => {
+  vi.mocked(axiosInstance.get).mockResolvedValue(
+    status({
+      connected: true,
+      invite: 'https://evil.example',
+      install: 'https://discord.com/other',
+    }),
+  );
+  mount('discord');
+  fireEvent.click(await screen.findByRole('button', { name: 'Test delivery' }));
+  expect(
+    within(await screen.findByTestId('discord-setup')).queryAllByRole('link'),
+  ).toHaveLength(0);
+});
+
 test('a connected Discord account can re-check delivery from the row', async () => {
   vi.mocked(axiosInstance.get).mockResolvedValue(
     status({

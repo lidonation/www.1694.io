@@ -278,7 +278,12 @@ export class AdderNotifications {
     const last = this.discordTests.get(recipient) ?? 0;
     if (Date.now() - last < DISCORD_TEST_COOLDOWN_MS)
       throw new HttpException('Wait before sending another test', 429);
-    this.discordTests.set(recipient, Date.now());
+    const started = Date.now();
+    this.discordTests.set(recipient, started);
+    setTimeout(() => {
+      if (this.discordTests.get(recipient) === started)
+        this.discordTests.delete(recipient);
+    }, DISCORD_TEST_COOLDOWN_MS).unref();
     let delivered = false;
     try {
       delivered = await sendDiscord(
@@ -343,10 +348,11 @@ export class AdderNotifications {
       return false;
     const recipient = noticeRecipient(owner);
     // Consume the state first so a code can never be replayed against a second link.
-    if (!(await this.discord.consume(recipient, digest(state)))) return false;
+    const marker = await this.discord.consume(recipient, digest(state));
+    if (!marker) return false;
     const userId = await exchangeDiscordCode(discord, code);
     if (!userId) return false;
-    return this.discord.verify(null, userId, recipient);
+    return this.discord.verify(marker, userId, recipient);
   }
 
   @Interval(5000)
