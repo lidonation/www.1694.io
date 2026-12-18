@@ -761,6 +761,63 @@
       "owner": "Platform Operations",
       "disposition": "retired",
       "decision": "Confirm no external consumers, then remove example key."
+    },
+    {
+      "id": "ada-handle-directory",
+      "keys": [
+        "ADA_HANDLE_ENABLED",
+        "ADA_HANDLE_REQUESTS_PER_SECOND"
+      ],
+      "consumers": [
+        "backend/src/handles/handle-contract.ts",
+        "backend/src/handles/handle-request-queue.ts"
+      ],
+      "scope": "API in Preview and Mainnet",
+      "default": "Handle lookups off; four requests per second when enabled.",
+      "unset": "Handle lookups stay off; an unset or empty rate uses four requests per second.",
+      "timing": "API start; invalid values stop startup",
+      "coupling": "Handle lookups use the configured Cardano network and share one outbound request queue per process.",
+      "risk": "A higher rate can exhaust the provider allowance; only the integers 1 through 4 are accepted.",
+      "owner": "DRep directory",
+      "disposition": "deploy-managed",
+      "decision": "Keep the provider switch and rate with the deployment; do not expose them as runtime settings."
+    },
+    {
+      "id": "budget-upstream-sync",
+      "keys": [
+        "BUDGET_UPSTREAM_SYNC_ENABLED"
+      ],
+      "consumers": [
+        "queue-backend/src/budget-upstream/sync-enabled.ts",
+        "chart/templates/deployment.queue.yaml"
+      ],
+      "scope": "Queue backend in Preview and Mainnet",
+      "default": "Off.",
+      "unset": "Off unless exactly true.",
+      "timing": "Queue backend start",
+      "coupling": "Gates the Intersect budget upstream sync jobs and their alerts.",
+      "risk": "Turning it on starts upstream reads and writes app-owned budget records.",
+      "owner": "Intersect budget sync",
+      "disposition": "deploy-managed",
+      "decision": "Keep the worker switch deployment-managed; do not expose it as a runtime setting."
+    },
+    {
+      "id": "frontend-turbopack",
+      "keys": [
+        "FRONTEND_TURBOPACK"
+      ],
+      "consumers": [
+        "frontend/next.config.js"
+      ],
+      "scope": "Frontend build only",
+      "default": "Off; the Webpack build is used.",
+      "unset": "Webpack build unless exactly 1.",
+      "timing": "Build time",
+      "coupling": "The opt-in Turbopack audit build needs a common root for the app and sibling contracts.",
+      "risk": "Changes the bundler for the audit build; the production image does not read it at runtime.",
+      "owner": "Platform Operations",
+      "disposition": "deploy-managed",
+      "decision": "Keep as a build-time audit switch; never a runtime setting."
     }
   ],
   "excluded": [
@@ -790,6 +847,7 @@
       "keys": [
         "ADDER_NOTIFICATION_WEBHOOK_SECRET",
         "AI_CONNECTION_ENCRYPTION_KEY",
+        "BUDGET_UPSTREAM_ALERT_SLACK_WEBHOOK_URL",
         "CLAIM_MAIL_CONFIRM_URL",
         "CLAIM_MAIL_FROM_ADDRESS",
         "CLAIM_MAIL_SMTP_CREDENTIALS",
@@ -803,6 +861,11 @@
         "COMMUNITY_FEEDBACK_MAIL_PAGE_URL",
         "COMMUNITY_FEEDBACK_MAIL_SECRET",
         "COMMUNITY_FEEDBACK_MAIL_WEBHOOK_SECRET",
+        "NOTIFICATION_DISCORD_BOT_TOKEN",
+        "NOTIFICATION_DISCORD_CLIENT_ID",
+        "NOTIFICATION_DISCORD_CLIENT_SECRET",
+        "NOTIFICATION_DISCORD_INVITE_URL",
+        "NOTIFICATION_DISCORD_REDIRECT_URI",
         "NOTIFICATION_TELEGRAM_BOT_TOKEN",
         "NOTIFICATION_TELEGRAM_BOT_USERNAME",
         "NOTIFICATION_TELEGRAM_WEBHOOK_SECRET",
