@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Add opt-in Turbopack development, bundle analysis, and production parity checks while retaining Webpack as the default.
+- Add backend verification of the default ADA Handle for stake and payment addresses without changing what the site displays.
 
 ## [v2.22.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.22.0) 2026-12-18
 
