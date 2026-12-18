@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { bech32 } from 'bech32';
 import { parseAdderGovernance } from './adder-event';
-import { DRep, Ed25519KeyHash } from '@emurgo/cardano-serialization-lib-nodejs';
+import {
+  DRep,
+  Ed25519KeyHash,
+  ScriptHash,
+} from '@emurgo/cardano-serialization-lib-nodejs';
 const drepId = DRep.new_key_hash(
   Ed25519KeyHash.from_hex('c'.repeat(56)),
 ).to_bech32(true);
@@ -100,6 +105,50 @@ describe('Adder governance event parsing', () => {
             ],
           },
         },
+        764824073,
+      ),
+    ).toThrow('disagree');
+  });
+
+  // Mainnet vote 77ab0eb7…, 2026-12-18: Adder 0.47 sent this script DRep as
+  // drep1xdpfky… (header 0x33), was refused, and crash-looped replaying it.
+  const scriptHash = '429b12461640cefd3a4a192f7c531d8f6c6d33610b727f481eb22d39';
+  const scriptDrep =
+    'drep1ydpfkyjxzeqvalf6fgvj7lznrk8kcmfnvy9hyl6gr6ez6wgsjaelx';
+  const withHeader = (header: number, hex = scriptHash) =>
+    bech32.encode(
+      'drep',
+      bech32.toWords(Buffer.from(header.toString(16) + hex, 'hex')),
+      128,
+    );
+  const scriptVote = (voterId: string, voterHash = scriptHash) => ({
+    ...event,
+    payload: {
+      ...event.payload,
+      votingProcedures: [
+        { ...event.payload.votingProcedures[0], voterHash, voterId },
+      ],
+    },
+  });
+
+  it('reads script DRep votes in CIP-129 and in the form Adder 0.47 sends', () => {
+    expect(
+      DRep.new_script_hash(ScriptHash.from_hex(scriptHash)).to_bech32(true),
+    ).toBe(scriptDrep);
+    for (const voterId of [scriptDrep, withHeader(0x33)]) {
+      expect(parseAdderGovernance(scriptVote(voterId), 764824073)).toEqual([
+        expect.objectContaining({ drepHash: scriptHash, drepId: scriptDrep }),
+      ]);
+    }
+  });
+
+  it('still refuses unknown headers and Adder script IDs for another hash', () => {
+    expect(() =>
+      parseAdderGovernance(scriptVote(withHeader(0x44)), 764824073),
+    ).toThrow();
+    expect(() =>
+      parseAdderGovernance(
+        scriptVote(withHeader(0x33), 'f'.repeat(56)),
         764824073,
       ),
     ).toThrow('disagree');

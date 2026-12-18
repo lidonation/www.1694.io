@@ -1,5 +1,27 @@
 import { z } from 'zod';
-import { DRep } from '@emurgo/cardano-serialization-lib-nodejs';
+import { bech32 } from 'bech32';
+import { DRep, ScriptHash } from '@emurgo/cardano-serialization-lib-nodejs';
+
+// Adder 0.47 (gouroboros Voter.String) writes script DReps with CIP-129
+// header 0x33 instead of 0x23; the low nibble still marks a script hash.
+const ADDER_SCRIPT_DREP_HEADER = 0x33;
+
+/** The DRep an Adder vote names, read from its CIP-129 voter ID. */
+export function adderDrep(voterId: string): DRep {
+  try {
+    return DRep.from_bech32(voterId);
+  } catch (error) {
+    const decoded = bech32.decode(voterId, 128);
+    const bytes = Buffer.from(bech32.fromWords(decoded.words));
+    if (
+      decoded.prefix !== 'drep' ||
+      bytes.length !== 29 ||
+      bytes[0] !== ADDER_SCRIPT_DREP_HEADER
+    )
+      throw error;
+    return DRep.new_script_hash(ScriptHash.from_bytes(bytes.subarray(1)));
+  }
+}
 
 const hash = (length: number) =>
   z.string().regex(new RegExp(`^[a-f0-9]{${length}}$`));
@@ -38,7 +60,7 @@ export function parseAdderGovernance(input: unknown, expectedNetwork: number) {
     )
     .map((entry) => {
       const item = vote.parse(entry);
-      const credential = DRep.from_bech32(item.voterId);
+      const credential = adderDrep(item.voterId);
       const credentialHash =
         credential.to_key_hash() ?? credential.to_script_hash();
       if (!credentialHash || credentialHash.to_hex() !== item.voterHash)
