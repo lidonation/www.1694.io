@@ -5,8 +5,15 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
-import { cx, raisedPanel } from '@/components/ui/classes';
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from '@ui-sdk/react/collapsible';
+import { Icon } from '@/components/ui/Icon';
+import { cx, focusRing, raisedPanel } from '@/components/ui/classes';
 import { onAiConnected, startAiConnect } from '@/lib/aiAssist/connect';
+import { setAiPanelOpen, useAiPanelOpen } from '@/lib/aiAssist/panelPreference';
 import {
   checklistItems,
   checklistVersion,
@@ -48,6 +55,15 @@ function assistProblem(error: unknown): Problem {
   return 'failed';
 }
 
+function panelStatus(
+  query: { isError: boolean; isSuccess: boolean },
+  connected: boolean,
+) {
+  if (query.isError) return 'loadFailed';
+  if (!query.isSuccess) return null;
+  return connected ? 'connected' : 'hint';
+}
+
 /** Fills only questions the person has not touched, so their own answers always win. */
 export function mergeAssistChecklist(
   base: ChecklistDraft,
@@ -73,6 +89,7 @@ export function RationaleAssist({
   disabled,
   onSummary,
   onChecklist,
+  resumable,
 }: {
   scope: RationaleScope;
   actionType: ChecklistActionType | null;
@@ -80,6 +97,8 @@ export function RationaleAssist({
   disabled?: boolean;
   onSummary: (summary: string) => void;
   onChecklist: (next: ChecklistDraft) => void;
+  /** In the rationale dialog: a full-page approval comes back with the dialog open again. */
+  resumable?: boolean;
 }) {
   const t = useTranslations('votingCenter.assist');
   const questions = useTranslations('votingCenter.checklist.questions');
@@ -87,6 +106,7 @@ export function RationaleAssist({
   const titleId = useId();
   const role = aiRole(scope);
   const queryClient = useQueryClient();
+  const open = useAiPanelOpen();
   const queryKey = ['voting-center-ai', role, scope.credential];
   const connections = useQuery({
     queryKey,
@@ -137,7 +157,13 @@ export function RationaleAssist({
     setPending('connect');
     setProblem(null);
     try {
-      await startAiConnect(PROVIDER, role, locale, scope.credential);
+      await startAiConnect(
+        PROVIDER,
+        role,
+        locale,
+        scope.credential,
+        resumable ? scope.actionRef : undefined,
+      );
     } catch {
       setProblem('connectFailed');
     } finally {
@@ -197,85 +223,107 @@ export function RationaleAssist({
     }
   };
 
+  const status = panelStatus(connections, Boolean(connection));
   return (
     <section
       aria-labelledby={titleId}
       aria-busy={pending === 'draft'}
-      className={cx(raisedPanel, 'flex flex-col gap-3')}
+      className={raisedPanel}
     >
-      <h2 id={titleId} className="type-title-md">
-        {t('title')}
-      </h2>
-      <p>{t('intro')}</p>
-      <p className="type-caption text-text-secondary">{t('privacy')}</p>
-      {connections.isError && <p role="status">{t('loadFailed')}</p>}
-      {connections.isSuccess &&
-        (connection ? (
-          <>
-            <p role="status">{t('connected')}</p>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button
-                type="button"
-                pending={pending === 'draft'}
-                pendingLabel={t('generating')}
-                disabled={busy}
-                onClick={() => void draft()}
-              >
-                {t('generate')}
-              </Button>
-              <Link
-                href={`https://openrouter.ai/keys/${connection.keyHash}`}
-                external
-              >
-                {t('manage')}
-              </Link>
-              <Button
-                type="button"
-                variant="text"
-                disabled={busy}
-                onClick={() => void disconnect()}
-              >
-                {t('disconnect')}
-              </Button>
-            </div>
-          </>
-        ) : (
-          <div>
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={busy}
-              onClick={() => void connect()}
+      <Collapsible
+        open={open}
+        onOpenChange={(next) => setAiPanelOpen(next)}
+        className="flex flex-col gap-3"
+      >
+        <div className="flex flex-col gap-1">
+          <h2 id={titleId} className="type-title-md">
+            <CollapsibleTrigger
+              className={cx(
+                'group rounded-small flex min-h-11 w-full items-center justify-between gap-3 text-start',
+                focusRing,
+              )}
             >
-              {t('connect')}
-            </Button>
-          </div>
-        ))}
-      {problem && <p role="alert">{t(problem)}</p>}
-      {result && (
-        <div className="flex flex-col gap-2">
-          <p role="status">{t('filled', { count: result.filled })}</p>
-          <p className="type-caption text-text-secondary">{t('check')}</p>
-          <h3 className="type-title-sm">{t('summaryTitle')}</h3>
-          <blockquote className="border-border-control bg-surface-sunken border-s-4 p-3 whitespace-pre-wrap">
-            {result.summary}
-          </blockquote>
-          <div>
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={busy || inserted}
-              onClick={() => {
-                onSummary(result.summary);
-                setInserted(true);
-              }}
-            >
-              {t('insert')}
-            </Button>
-          </div>
-          {inserted && <p role="status">{t('inserted')}</p>}
+              {t('title')}
+              <span className="transition-transform group-data-open:rotate-180 motion-reduce:transition-none">
+                <Icon name="chevron-down" size={20} />
+              </span>
+            </CollapsibleTrigger>
+          </h2>
+          <p role="status" className="type-caption text-text-secondary">
+            {status && t(status)}
+          </p>
         </div>
-      )}
+        <CollapsiblePanel className="flex flex-col gap-3">
+          <p>{t('intro')}</p>
+          <p className="type-caption text-text-secondary">{t('privacy')}</p>
+          {connections.isSuccess &&
+            (connection ? (
+              <>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    type="button"
+                    pending={pending === 'draft'}
+                    pendingLabel={t('generating')}
+                    disabled={busy}
+                    onClick={() => void draft()}
+                  >
+                    {t('generate')}
+                  </Button>
+                  <Link
+                    href={`https://openrouter.ai/keys/${connection.keyHash}`}
+                    external
+                  >
+                    {t('manage')}
+                  </Link>
+                  <Button
+                    type="button"
+                    variant="text"
+                    disabled={busy}
+                    onClick={() => void disconnect()}
+                  >
+                    {t('disconnect')}
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => void connect()}
+                >
+                  {t('connect')}
+                </Button>
+              </div>
+            ))}
+          {problem && <p role="alert">{t(problem)}</p>}
+          {result && (
+            <div className="flex flex-col gap-2">
+              <p role="status">{t('filled', { count: result.filled })}</p>
+              <p className="type-caption text-text-secondary">{t('check')}</p>
+              <h3 className="type-title-sm">{t('summaryTitle')}</h3>
+              <blockquote className="border-border-control bg-surface-sunken border-s-4 p-3 whitespace-pre-wrap">
+                {result.summary}
+              </blockquote>
+              <div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={busy || inserted}
+                  onClick={() => {
+                    onSummary(result.summary);
+                    setInserted(true);
+                  }}
+                >
+                  {t('insert')}
+                </Button>
+              </div>
+              {inserted && <p role="status">{t('inserted')}</p>}
+            </div>
+          )}
+        </CollapsiblePanel>
+      </Collapsible>
     </section>
   );
 }

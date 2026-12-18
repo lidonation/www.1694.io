@@ -560,6 +560,7 @@ export function RationaleDraftPage({
             <div className={wide ? 'flex min-w-0 flex-col gap-4' : 'contents'}>
               <RationaleAssist
                 scope={scope}
+                resumable={wide}
                 actionType={action.type}
                 checklist={draft.checklist}
                 disabled={pending}

@@ -6298,6 +6298,7 @@
     },
     "assist": {
       "title": "Andaa rasimu kwa AI",
+      "hint": "Andaa muhtasari na majibu ya orodha ya ukaguzi kwa akaunti yako ya OpenRouter.",
       "intro": "Unganisha akaunti yako ya OpenRouter ili kuandaa muhtasari na kujibu orodha ya ukaguzi. Maombi hulipwa kwa salio lako la OpenRouter, si na 1694.io.",
       "privacy": "Maandishi ya hatua na sehemu za Katiba zilizotajwa hutumwa kwa OpenRouter. Rasimu yako haitumwi.",
       "connect": "Unganisha OpenRouter",
