@@ -51,6 +51,15 @@ class PayloadPipeline(unittest.TestCase):
                 return rule.get('when', 'on_success'), rule.get('allow_failure', False)
         return None
 
+    def test_scripts_parse_in_the_runner_shell(self):
+        # The runner evaluates job scripts with bash in its default (non-POSIX)
+        # mode, which treats a quote inside "${VAR:?message}" as quoting.
+        for name in JOBS:
+            with self.subTest(job=name):
+                result = subprocess.run(['bash', '-n', '-c', script(self.config[name])],
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_ships_on_the_same_pushes_as_the_public_app_once_enabled(self):
         app = {'build_frontend': 'build_payload', 'app-preview': 'payload-preview',
                'production': 'payload-production'}

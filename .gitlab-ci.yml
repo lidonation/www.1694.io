@@ -399,7 +399,7 @@ payload-production:
       set -eu
       values="${PAYLOAD_OPS_VALUES:?missing the payload-production PAYLOAD_OPS_VALUES file variable}"
       export PAYLOAD_CHANGE_REF="$CI_PIPELINE_URL"
-      : "${PAYLOAD_PREVIEW_IMAGE:?production needs this pipeline's Preview apply}"
+      : "${PAYLOAD_PREVIEW_IMAGE:?production needs the Preview apply from this pipeline}"
       sh cms/deploy.sh render production "$values" "$PAYLOAD_IMAGE" > payload-production.yaml
       sh cms/deploy.sh apply production "$values" "$PAYLOAD_IMAGE"
   artifacts:
@@ -613,7 +613,7 @@ test_shared_gateway:
   services: []
   cache: {}
   before_script:
-    - apk add --no-cache python3 py3-yaml py3-jsonschema
+    - apk add --no-cache bash python3 py3-yaml py3-jsonschema
   script:
     - python3 ci/tests/auto-cancel.test.py
     - python3 ci/tests/browser-ci.test.py
