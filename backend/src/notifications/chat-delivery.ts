@@ -57,11 +57,8 @@ export class ChatDelivery {
   }
 
   async status(recipient: string) {
-    const { job, link, destination } = this.table;
-    const rows: { destination: string | null }[] = await this.db.query(
-      `SELECT ${destination} AS destination FROM ${link} WHERE recipient = $1`,
-      [recipient],
-    );
+    const { job } = this.table;
+    const row = await this.readLink(recipient);
     const counts: { pending: number; failed: number }[] = await this.db.query(
       `SELECT
       count(*) FILTER (WHERE sent_at IS NULL AND (attempts < $2 OR ${claimed}))::int AS pending,
@@ -70,7 +67,10 @@ export class ChatDelivery {
       [recipient, CHAT_MAX_ATTEMPTS],
     );
     return {
-      connected: Boolean(rows[0]?.destination),
+      connected: Boolean(row?.destination),
+      ...(this.channel === 'discord' && {
+        consentPending: Boolean(row?.pending),
+      }),
       pending: counts[0]?.pending ?? 0,
       failed: counts[0]?.failed ?? 0,
     };
@@ -78,12 +78,17 @@ export class ChatDelivery {
 
   /** The verified destination of `recipient`, if linked. */
   async destination(recipient: string): Promise<string | null> {
-    const { link, destination } = this.table;
-    const rows: { destination: string | null }[] = await this.db.query(
-      `SELECT ${destination} AS destination FROM ${link} WHERE recipient = $1`,
-      [recipient],
-    );
-    return rows[0]?.destination ?? null;
+    return (await this.readLink(recipient))?.destination ?? null;
+  }
+
+  private async readLink(recipient: string) {
+    const { link, destination, secret } = this.table;
+    const rows: { destination: string | null; pending: boolean }[] =
+      await this.db.query(
+        `SELECT ${destination} AS destination, ${secret} IS NOT NULL AS pending FROM ${link} WHERE recipient = $1`,
+        [recipient],
+      );
+    return rows[0];
   }
 
   async retry(recipient: string) {
@@ -110,34 +115,30 @@ export class ChatDelivery {
   /** Spends an unexpired single-use secret issued to `recipient`, without linking yet. */
   async consume(recipient: string, secretHash: string) {
     const { link, secret } = this.table;
+    // A spent digest cannot be replayed. A new consent replaces the marker,
+    // preventing an older exchange from overwriting the new destination.
+    const marker = `spent:${secretHash}`;
     const rows: { recipient: string }[] = await this.db.query(
-      `WITH used AS (UPDATE ${link} SET ${secret} = NULL, expires_at = NULL
+      `WITH used AS (UPDATE ${link} SET ${secret} = $3
       WHERE recipient = $1 AND ${secret} = $2 AND expires_at > now() RETURNING recipient)
       SELECT recipient FROM used`,
-      [recipient, secretHash],
+      [recipient, secretHash, marker],
     );
-    return rows.length > 0;
+    return rows.length ? marker : null;
   }
 
   /**
-   * Records a verified destination and cancels unsent jobs addressed to an older one. With
-   * a secret, it must be unexpired and is consumed; without one (already spent by `consume`)
-   * the link row of `recipient` must still exist, so an unlink in between wins.
+   * Records a destination only for the current unexpired token or exchange marker
+   * and cancels unsent jobs addressed to an older destination.
    */
-  async verify(
-    secretHash: string | null,
-    destination: string,
-    recipient?: string,
-  ) {
-    if (secretHash === null && !recipient)
-      throw new Error('A spent secret needs its recipient');
+  async verify(secretHash: string, destination: string, recipient?: string) {
     const { job, link, secret } = this.table;
     return this.db.transaction(async (db) => {
       await db.query(NOTIFICATION_LOCK);
       const linked: { recipient: string }[] = await db.query(
         `WITH linked AS (UPDATE ${link}
         SET ${this.table.destination} = $1, ${secret} = NULL, expires_at = NULL
-        WHERE ($2::text IS NULL OR (${secret} = $2 AND expires_at > now()))
+        WHERE ${secret} = $2 AND expires_at > now()
         AND ($3::text IS NULL OR recipient = $3) RETURNING recipient)
         SELECT recipient FROM linked`,
         [destination, secretHash, recipient ?? null],
