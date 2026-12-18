@@ -129,17 +129,23 @@ for (const locale of locales.variants)
     expect(metadata.alternates?.canonical).toBe(
       `https://www.1694.io/${locale}/cardano-governance-actions?q=Ada+%26+%2B&type=info&page=2`,
     );
-    const { container } = render(
-      <NextIntlClientProvider locale={locale} messages={messages}>
-        {await list.default({ params, searchParams: Promise.resolve({}) })}
-      </NextIntlClientProvider>,
+    const view = await list.default({
+      params,
+      searchParams: Promise.resolve({}),
+    });
+    const { container } = await act(async () =>
+      render(
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          {view}
+        </NextIntlClientProvider>,
+      ),
     );
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
+    expect(await screen.findByRole('heading', { level: 2 })).toHaveTextContent(
       t('governanceActionList.unavailable'),
     );
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      t('governanceActionList.unavailable'),
+      t('governanceActionRoutes.listTitle'),
     );
     expect(container.querySelector('[data-coming-later]')).toBeNull();
     if (locale === 'en') await expectNoAxeViolations(container);

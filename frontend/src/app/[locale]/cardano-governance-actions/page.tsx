@@ -1,3 +1,4 @@
+import { Suspense, use } from 'react';
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/constants/locales';
 import { OnChainActionList } from '@/components/governance/OnChainActionList';
@@ -42,38 +43,42 @@ export async function generateMetadata({ params, searchParams }: Props) {
     }),
   };
 }
+
+function ListSource({ read }: { read: ReturnType<typeof readActionList> }) {
+  const result = use(read);
+  if (result.kind !== 'ok') return null;
+  return (
+    <ActionSource
+      network={CONFIGURED_NETWORK}
+      freshness={result.data.stale === true ? null : result.data}
+    />
+  );
+}
+
 export default async function Page({ params, searchParams }: Props) {
-  const { locale } = await params;
-  const t = await getTranslations({
-    locale,
-    namespace: 'governanceActionRoutes',
-  });
-  const input = await searchParams;
+  const [{ locale }, input] = await Promise.all([params, searchParams]);
   const { state, dropped } = parseActionListParams(input);
-  const states = await getTranslations({
-    locale,
-    namespace: 'governanceActionList',
-  });
   // Same key as generateMetadata, so the request-scoped cache reads once.
-  const result = await readActionList(actionListCanonical(state).query);
+  const read = readActionList(actionListCanonical(state).query);
+  const [t, labels] = await Promise.all([
+    getTranslations({ locale, namespace: 'governanceActionRoutes' }),
+    actionFrameLabels(locale),
+  ]);
   return (
     <>
       <GovernanceActionFrame
         kind="list"
-        title={result.kind === 'ok' ? t('listTitle') : states('unavailable')}
-        labels={await actionFrameLabels(locale)}
+        title={t('listTitle')}
+        labels={labels}
         aside={
-          result.kind === 'ok' && (
-            <ActionSource
-              network={CONFIGURED_NETWORK}
-              freshness={result.data.stale === true ? null : result.data}
-            />
-          )
+          <Suspense fallback={null}>
+            <ListSource read={read} />
+          </Suspense>
         }
       />
       <OnChainActionList
         state={state}
-        result={result}
+        result={read}
         dropped={actionListDroppedValues(input, dropped)}
       />
     </>
