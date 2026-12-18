@@ -49,10 +49,20 @@ export class BudgetSyncAlertService implements OnModuleInit, OnModuleDestroy {
         WITH candidates AS (
           SELECT s.group_slug, s.cycle_slug, r.observed_version
           FROM budget_upstream_source s
-          LEFT JOIN budget_upstream_recertification r
-            ON (s.group_slug, s.cycle_slug) = (r.group_slug, r.cycle_slug)
-            AND r.observed_day = (now() AT TIME ZONE 'UTC')::date
-            AND s.frozen_at IS NOT NULL
+          -- A worker may record a re-certification just before midnight UTC
+          -- and report just after. Prefer today, never replay a claimed day.
+          LEFT JOIN LATERAL (
+            SELECT o.observed_version FROM budget_upstream_recertification o
+            WHERE (o.group_slug, o.cycle_slug) = (s.group_slug, s.cycle_slug)
+              AND o.observed_day BETWEEN (now() AT TIME ZONE 'UTC')::date - 1
+                                     AND (now() AT TIME ZONE 'UTC')::date
+              AND NOT EXISTS (
+                SELECT 1 FROM budget_upstream_alert a
+                WHERE (a.group_slug, a.cycle_slug, a.alert_day) =
+                      (o.group_slug, o.cycle_slug, o.observed_day)
+              )
+            ORDER BY o.observed_day DESC LIMIT 1
+          ) r ON s.frozen_at IS NOT NULL
           WHERE (s.frozen_at IS NULL AND s.last_success_at < now() - interval '3 hours')
              OR r.observed_version IS NOT NULL
         ), claimed AS (
@@ -63,15 +73,20 @@ export class BudgetSyncAlertService implements OnModuleInit, OnModuleDestroy {
         )
         SELECT candidates.* FROM candidates JOIN claimed USING (group_slug, cycle_slug)
       `);
-      for (const alert of alerts) {
+      const network = this.config.get<string>('CARDANO_NETWORK') || 'local';
+      // All claims are committed. Log the full batch before any network wait.
+      const deliveries = alerts.map((alert) => {
         const cycle = `${alert.group_slug}/${alert.cycle_slug}`;
-        const network = this.config.get<string>('CARDANO_NETWORK') || 'local';
         const detail =
           alert.observed_version === null
             ? 'last successful sync was over 3 hours ago'
             : `Ekklesia re-certified (version ${alert.observed_version}); frozen data unchanged`;
         const message = `[${network}] Intersect budget sync: ${cycle}: ${detail}`;
         this.logger.error(message);
+        return { message, cycle };
+      });
+      // Serialize requests to the same webhook to avoid bursts.
+      for (const { message, cycle } of deliveries) {
         await this.deliver(message, cycle);
       }
     } catch {

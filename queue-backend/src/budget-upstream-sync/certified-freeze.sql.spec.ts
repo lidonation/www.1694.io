@@ -304,5 +304,19 @@ it.runIf(Boolean(url))(
     );
     await alerts.report();
     expect(logger).toHaveBeenCalledTimes(2);
+
+    // The observation committed just before midnight; the first check ran after.
+    await db.query(`INSERT INTO budget_upstream_recertification
+      (group_slug,cycle_slug,observed_day,observed_version)
+      VALUES ('intersect','frozen',(now() AT TIME ZONE 'UTC')::date - 1,7)`);
+    await Promise.all([alerts.report(), alerts.report()]);
+    expect(logger).toHaveBeenCalledTimes(3);
+    expect(logger).toHaveBeenLastCalledWith(
+      expect.stringContaining(
+        'intersect/frozen: Ekklesia re-certified (version 7)',
+      ),
+    );
+    await alerts.report();
+    expect(logger).toHaveBeenCalledTimes(3);
   },
 );

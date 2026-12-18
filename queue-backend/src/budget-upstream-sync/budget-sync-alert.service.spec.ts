@@ -20,7 +20,7 @@ const setup = (url: string) => {
     .spyOn(service['logger'], 'error')
     .mockImplementation(() => {});
   const warn = vi.spyOn(service['logger'], 'warn').mockImplementation(() => {});
-  return { service, error, warn };
+  return { service, error, warn, query };
 };
 
 afterEach(() => {
@@ -61,6 +61,24 @@ it('sends an alert to the configured endpoint without permitting redirects', asy
   );
   expect(error).toHaveBeenCalledOnce();
   expect(warn).not.toHaveBeenCalled();
+});
+
+it('logs every claimed cycle before waiting on Slack', async () => {
+  const { service, error, query } = setup(webhook);
+  query.mockResolvedValueOnce(
+    ['one', 'two'].map((cycle_slug) => ({
+      group_slug: 'intersect',
+      cycle_slug,
+      observed_version: null,
+    })),
+  );
+  const counts: number[] = [];
+  vi.stubGlobal('fetch', () => {
+    counts.push(error.mock.calls.length);
+    return Promise.resolve(new Response('ok'));
+  });
+  await service.report();
+  expect(counts).toEqual([2, 2]);
 });
 
 it('reports failed delivery without logging the secret or throwing', async () => {
