@@ -9,21 +9,3 @@ allowBuilds:
   # Optional native speed-up for `chacha` (via Mesh/cardano-sdk). Its node-gyp
   # build fails on Node 26, and `chacha` falls back to its JavaScript version.
   chacha-native: false
-# TEMPORARY: pnpm refuses packages published less than a day ago
-# (minimumReleaseAge). Next.js 16.5.3 was published 2026-12-17 05:34 UTC and
-# dev already depends on it, so these exact versions are exempt until they age
-# past the limit on 2026-12-18. Remove this whole block then; the
-# follow-up ticket tracks it. Every other package keeps the one-day limit.
-minimumReleaseAgeExclude:
-  - next@16.5.3
-  - eslint-config-next@16.5.3
-  - '@next/env@16.5.3'
-  - '@next/eslint-plugin-next@16.5.3'
-  - '@next/swc-darwin-arm64@16.5.3'
-  - '@next/swc-darwin-x64@16.5.3'
-  - '@next/swc-linux-arm64-gnu@16.5.3'
-  - '@next/swc-linux-arm64-musl@16.5.3'
-  - '@next/swc-linux-x64-gnu@16.5.3'
-  - '@next/swc-linux-x64-musl@16.5.3'
-  - '@next/swc-win32-arm64-msvc@16.5.3'
-  - '@next/swc-win32-x64-msvc@16.5.3'
