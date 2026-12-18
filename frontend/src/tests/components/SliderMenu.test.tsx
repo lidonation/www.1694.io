@@ -14,6 +14,13 @@ vi.mock('@/components/review/ReviewMenuEntry', async (original) => ({
   useReviewMenu: () => null,
 }));
 
+const claim = vi.hoisted(() => ({
+  value: { matches: false, canClaim: false, drepId: '' },
+}));
+vi.mock('@/hooks/useSessionDrepClaim', () => ({
+  useSessionDrepClaim: () => claim.value,
+}));
+
 const state = vi.hoisted(() => ({
   path: '/de',
   connected: false,
@@ -124,6 +131,7 @@ async function open() {
   return trigger;
 }
 beforeEach(() => {
+  claim.value = { matches: false, canClaim: false, drepId: '' };
   setDraftOwner('stake1wallet', 1);
   vi.clearAllMocks();
   vi.stubGlobal('matchMedia', () => ({
@@ -289,6 +297,7 @@ test('signed out has one Connect wallet action, opens login and dismisses the dr
 });
 
 test('signed in renders unread count, safe notification text, wallet and non-owner actions', async () => {
+  claim.value = { matches: true, canClaim: true, drepId: 'drep1claimable' };
   state.connected = true;
   state.notifications = [
     {
@@ -330,9 +339,7 @@ test('signed in renders unread count, safe notification text, wallet and non-own
     'href',
     '/de/voting-center',
   );
-  expect(
-    screen.getByRole('button', { name: 'Claim a DRep profile' }),
-  ).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Claim my profile' })).toBeVisible();
   expect(
     screen.queryByRole('link', { name: 'Write a note' }),
   ).not.toBeInTheDocument();

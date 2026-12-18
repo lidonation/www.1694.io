@@ -65,7 +65,7 @@ export function AiModelPicker({
             )}
             aria-label={t('modelSearch')}
           >
-            <Icon name="chevron-down" size={18} />
+            <Icon name="chevron-down" size={16} />
           </ComboboxTrigger>
         </div>
       </div>
