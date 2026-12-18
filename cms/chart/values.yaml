@@ -40,3 +40,16 @@ siteDisplay:
   # Optional environment-specific frontend namespace. No public CMS ingress.
   frontendNamespace: ""
   frontendServiceLabel: frontend
+
+# Operator-only, read-only views of models the app does not write
+# (docs/specs/cms-external-models.md). Each block is off until fully set.
+gateway:
+  url: ''              # HTTP(S) origin of this network's Cardano gateway, no path
+  projectIdSecret: ''  # Secret with CARDANO_API_PROJECT_ID, the CMS's own gateway key
+  allowTo:
+    namespace: ''      # the gateway's namespace, for the egress rule
+    podLabels: {}
+    port: 8080
+externalDb:
+  secret: ''   # Secret with host, port, dbname, username, password (read-only login)
+  cluster: ''  # the app's CNPG cluster in this namespace, for the egress rule

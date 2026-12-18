@@ -1,7 +1,7 @@
 import { DRep } from '@emurgo/cardano-serialization-lib-nodejs';
 import { HttpException, Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { gatewayDrepNames } from '../drep/gateway-drep-names';
@@ -10,6 +10,7 @@ import { committeeInForce, seatsHeldBy } from '../governance/committee-gateway';
 import { committeeHotKey, poolKey } from './role-credential';
 import {
   REMEMBERED_SESSION_LIFETIME_SECONDS,
+  sessionCookieOptions,
   singleCookie,
 } from './session-cookie';
 import {
@@ -359,6 +360,57 @@ export class GovernanceSessionService {
     return { token, lifetime, session };
   }
 
+  async clearLinkedRoles(request: Request, response: Response) {
+    const names = [
+      GOVERNANCE_COOKIE,
+      governanceRoleCookie('drep'),
+      governanceRoleCookie('stakeholder'),
+    ];
+    await Promise.all(
+      names.map(async (name) => {
+        const token = singleCookie(request, name);
+        if (!token) return;
+        try {
+          const claims = governanceClaimsSchema.safeParse(
+            await this.jwt.verifyAsync(token, { audience }),
+          );
+          if (claims.success && claims.data.linked)
+            response.clearCookie(name, sessionCookieOptions);
+        } catch {
+          // Missing or expired sessions do not authorize anything.
+        }
+      }),
+    );
+  }
+
+  /** The linked account is resolved by the server, never taken from login input. */
+  async issueLinkedRoles(
+    link: { drepId: string; stakeKey: string },
+    active: 'drep' | 'stakeholder',
+    lifetime: number,
+    response: Response,
+  ) {
+    const networkId = this.signer.configuredNetworkId();
+    const roles = [
+      { role: 'drep', credential: link.drepId },
+      { role: 'stakeholder', credential: link.stakeKey },
+    ] as const;
+    const tokens = await Promise.all(
+      roles.map((identity) =>
+        this.jwt.signAsync(
+          { ...identity, networkId, linked: true },
+          { audience, expiresIn: lifetime },
+        ),
+      ),
+    );
+    const options = { ...sessionCookieOptions, maxAge: lifetime * 1000 };
+    roles.forEach(({ role }, i) => {
+      response.cookie(governanceRoleCookie(role), tokens[i], options);
+      if (role === active)
+        response.cookie(GOVERNANCE_COOKIE, tokens[i], options);
+    });
+  }
+
   /** Use for every role-specific Voting Center operation, not just for rendering. */
   async require(request: Request, expectedRole?: VotingCenterRole) {
     const { session } = await this.sessionFromToken(
@@ -418,6 +470,7 @@ export class GovernanceSessionService {
       undefined,
       false,
       true,
+      true,
     );
     return session.delegatedTo
       ? { ...session, ...(await this.audience(session.delegatedTo, poolId)) }
@@ -429,6 +482,7 @@ export class GovernanceSessionService {
     expectedRole?: GovernanceRole,
     votingCenterOnly = false,
     includeStakeAudience = false,
+    listLinkedRoles = false,
   ) {
     if (!token) return refuse('governance_sign_in_required', 401);
     let payload: unknown;
@@ -457,7 +511,18 @@ export class GovernanceSessionService {
     const { delegatedTo, poolId } = await this.eligible(
       identity,
       votingCenterOnly ? 'required' : stakeAudience,
-    );
+    ).catch((error: unknown) => {
+      // A linked profile can be signed in without gaining ineligible governance actions.
+      if (
+        listLinkedRoles &&
+        claims.data.linked &&
+        role === 'stakeholder' &&
+        error instanceof HttpException &&
+        error.getStatus() === 403
+      )
+        return { delegatedTo: undefined, poolId: null };
+      throw error;
+    });
     return {
       session: {
         role,
@@ -475,7 +540,8 @@ export class GovernanceSessionService {
         const token = singleCookie(request, governanceRoleCookie(role));
         if (!token) return null;
         try {
-          return (await this.sessionFromToken(token, role)).session;
+          return (await this.sessionFromToken(token, role, false, false, true))
+            .session;
         } catch (error) {
           if (
             error instanceof HttpException &&
@@ -495,6 +561,7 @@ export class GovernanceSessionService {
       token,
       role,
       false,
+      true,
       true,
     );
     return {

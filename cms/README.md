@@ -66,9 +66,19 @@ Both `voltaire-preview` and `voltaire` hold the same Secret names, with differen
 | `cms-payload-session` | `PAYLOAD_SECRET` | `sessionSecret` |
 | `cms-payload-runtime-config-read` | `RUNTIME_CONFIG_READ_TOKEN` | `runtimeConfig.readTokenSecret`, shared with the backend's `backend.runtimeConfig.readTokenSecret` |
 | `cms-payload-backup` | `ACCESS_KEY_ID`, `SECRET_ACCESS_KEY`, `REGION` | `database.backup.credentialsSecret` |
-| `cms-governance-db-ro` | `username`, `password`, `host`, `port`, `dbname` | Read-only login (`cms_governance_ro`) on the app database. It can only `SELECT` the off-chain `budget_upstream_*` tables, and its sessions default to read-only with a 5 s statement timeout. It never gets chain tables: chain models come from the gateway ([spec](../docs/specs/cms-external-models.md)). Not wired into the chart yet. |
+| `cms-governance-db-ro` | `username`, `password`, `host`, `port`, `dbname` | Read-only login (`cms_governance_ro`) on the app database. It can only `SELECT` the off-chain `budget_upstream_*` tables, and its sessions default to read-only with a 5 s statement timeout. It never gets chain tables: chain models come from the gateway ([spec](../docs/specs/cms-external-models.md)). Chart value `externalDb.secret`. |
+| `cms-payload-gateway` | `CARDANO_API_PROJECT_ID` | The CMS's own koios-gateway client key, separate from the backend's, so it can be revoked alone. Chart value `gateway.projectIdSecret`. The gateway accepts it once infrastructure MR !657 is deployed and the key is in that network's `koios_gateway_<network>_extra_client_project_ids` vault entry. |
 
 Backups go to `s3://cms-payload-backups/<namespace>` on the in-cluster RustFS (`https://storage.2lovelaces.com`) while the B2 account is suspended. Each environment's RustFS user (`cms-payload-backup-<namespace>`) can write only its own prefix. This is not off-cluster. When B2 returns, provision a scoped B2 key, replace `cms-payload-backup`, and update `destination` and `endpoint` in both `PAYLOAD_OPS_VALUES` variables.
+
+### External model views
+
+Operators can browse models the app does not write, read-only, under **External models** in the admin ([spec](../docs/specs/cms-external-models.md)):
+
+- **Chain:** governance actions, tallies, votes, DReps, delegation history, committee and treasury. They are read live from this network's koios-gateway on every request. Nothing is cached or copied. If the gateway can't answer, the view shows that the data is unavailable (`503 gateway_unavailable`), never old data.
+- **Off-chain sync:** funding-cycle sources, proposals, results, recertifications and upstream votes, read from the app database through `cms_governance_ro`. That login can only `SELECT` the `budget_upstream_*` tables.
+
+Both are optional. In the Ops values, `gateway` needs `url`, `projectIdSecret` and `allowTo` together, and `externalDb` needs `secret` and `cluster` together. Each adds its own egress rule. The production profile refuses a gateway URL that names the other network. The routes accept only `GET`, and only the Operator role can use them.
 
 ### Account lifecycle
 

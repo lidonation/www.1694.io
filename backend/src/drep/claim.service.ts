@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -102,6 +103,85 @@ export class ClaimService {
       this.validate(manager, stakeKey, canonical, proof),
     );
     return { publicKeyMatch: true };
+  }
+
+  async sessionClaimStatus(credential: string) {
+    const drepId = canonicalClaimDrep(credential);
+    const [row] = await this.dataSource.query<{ claimed: boolean }[]>(
+      `SELECT EXISTS (SELECT 1 FROM signature s JOIN drep d ON d.id=s."drepId"
+        WHERE d."deletedAt" IS NULL AND s.drep_bech32=ANY($1::text[])) AS claimed`,
+      [drepAliases(drepId)],
+    );
+    return { drepId, claimed: row.claimed };
+  }
+
+  async linkedAccount(identity: {
+    role: 'drep' | 'stakeholder';
+    credential: string;
+  }) {
+    const byDrep = identity.role === 'drep';
+    const rows = await this.dataSource.query<
+      { id: number; drepId: string; stakeKey: string }[]
+    >(
+      `SELECT s.id, s.drep_bech32 AS "drepId", s."stakeKey"
+        FROM signature s JOIN drep d ON d.id=s."drepId" AND d."deletedAt" IS NULL
+        WHERE s.type='drep_session' AND ${byDrep ? 's.drep_bech32' : 's."stakeKey"'}=$1 LIMIT 2`,
+      [byDrep ? canonicalClaimDrep(identity.credential) : identity.credential],
+    );
+    return rows.length === 1 ? rows[0] : null;
+  }
+
+  async claimWithSession(
+    stakeKey: string,
+    drepId: string,
+    verifiedCredential: string,
+  ) {
+    if (!stakeKey) throw new UnauthorizedException();
+    const canonical = canonicalClaimDrep(drepId);
+    if (canonicalClaimDrep(verifiedCredential) !== canonical)
+      throw new ForbiddenException(
+        'The signed-in DRep does not match this profile',
+      );
+    try {
+      return await claimSiteProfile(
+        this.dataSource,
+        {
+          voter_id: canonical,
+          drep_bech32: canonical,
+          stake_addr: stakeKey,
+          signatures: [],
+        },
+        async (manager) => {
+          const [linked] = await manager.query<{ drepId: string }[]>(
+            `SELECT s.drep_bech32 AS "drepId"
+             FROM signature s JOIN drep d ON d.id=s."drepId" AND d."deletedAt" IS NULL
+             WHERE s.type='drep_session' AND s."stakeKey"=$1`,
+            [stakeKey],
+          );
+          if (linked && linked.drepId !== canonical)
+            throw new ConflictException(
+              'This stake account is already linked to a different DRep',
+            );
+          const [existing] = await manager.query<
+            { type: string; stakeKey: string }[]
+          >(
+            `SELECT s.type, s."stakeKey" FROM signature s JOIN drep d ON d.id=s."drepId"
+             WHERE d."deletedAt" IS NULL AND s.drep_bech32=ANY($1::text[]) LIMIT 1`,
+            [drepAliases(canonical)],
+          );
+          if (
+            existing &&
+            (existing.type !== 'drep_session' || existing.stakeKey !== stakeKey)
+          )
+            throw new ConflictException('This DRep profile is already claimed');
+        },
+        'governance_session',
+      );
+    } catch (error) {
+      if (error instanceof SiteClaimRejectedError)
+        throw new ConflictException(error.message);
+      throw error;
+    }
   }
 
   /** Claims a profile for the session; the proof is the only signature stored. */

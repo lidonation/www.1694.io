@@ -3,6 +3,7 @@
 import { PreferencesEntry } from '@/components/preferences/PreferencesEntry';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useSessionDrepClaim } from '@/hooks/useSessionDrepClaim';
 import {
   Menu,
   MenuContent,
@@ -73,6 +74,7 @@ export function WalletDropdown() {
   // Read only when the menu opens; a page that already holds it shares the cache.
   const governance = useGovernanceSession(menuOpen);
   const activeRole = governance.data ?? null;
+  const claim = useSessionDrepClaim(menuOpen);
   const roles = useQuery({
     queryKey: ['voting-center', 'menu-roles'],
     queryFn: getVerifiedRoles,
@@ -88,10 +90,9 @@ export function WalletDropdown() {
     loginFile: signerSession,
     ownership,
     profiles,
-    canClaimProfile,
   } = useAccountMenu();
   const isOwner = ownership.state === 'owner-claimed';
-  const { isAuthenticated, requestSignIn } = useAuth();
+  const { isAuthenticated } = useAuth();
   const reviewWaiting = useReviewMenu(isAuthenticated);
   function roleLabel(session: GovernanceSession) {
     const { role, delegatedTo } = session;
@@ -213,8 +214,6 @@ export function WalletDropdown() {
           continueAfterSignIn('main');
           return openModal(ModalType.LOGIN);
         }
-        if (value === 'claim')
-          return requestSignIn({ kind: 'claim', drepId: dRepIdBech32 || '' });
         if (value === 'signout') return signOut();
         if (value === 'role-signout')
           return endGovernanceSession().then(
@@ -341,6 +340,13 @@ export function WalletDropdown() {
                   routes.votingCenter,
                 )}
                 {rolesRow}
+                {claim.canClaim &&
+                  claim.drepId &&
+                  destination(
+                    'claim',
+                    t('claimProfile'),
+                    routes.profile(claim.drepId),
+                  )}
                 <MenuItem
                   value="site-signin"
                   className={`${rowClass} data-highlighted:bg-state-hover`}
@@ -402,14 +408,13 @@ export function WalletDropdown() {
                     donationText('title'),
                     routes.myDonations,
                   )}
-                {!isOwner && canClaimProfile && (
-                  <MenuItem
-                    value="claim"
-                    className={`${rowClass} data-highlighted:bg-state-hover`}
-                  >
-                    {t('claimProfile')}
-                  </MenuItem>
-                )}
+                {claim.canClaim &&
+                  claim.drepId &&
+                  destination(
+                    'claim',
+                    t('claimProfile'),
+                    routes.profile(claim.drepId),
+                  )}
                 <MenuSeparator className="border-border-subtle my-2 border-t" />
                 <PreferencesEntry />
                 {roleError && (

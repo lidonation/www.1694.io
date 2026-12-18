@@ -6305,6 +6305,15 @@
       "allLive": "查看所有开放行动"
     },
     "assist": {
+      "modelLabel": "起草模型",
+      "modelDefault": "网站默认模型",
+      "modelHint": "按模型名称或 ID 搜索。",
+      "modelSearch": "搜索模型",
+      "modelEmpty": "没有匹配的模型。",
+      "modelError": "无法加载模型。你仍可使用网站默认模型起草。",
+      "modelRetry": "重试",
+      "modelLoading": "正在加载 OpenRouter 模型…",
+      "modelUnavailable": "此模型已不可用。请选择其他模型或使用网站默认模型。",
       "title": "用 AI 起草",
       "hint": "使用你自己的 OpenRouter 账户起草摘要和核对清单答案。",
       "intro": "连接你自己的 OpenRouter 账户，即可起草摘要并回答核对清单。请求费用从你的 OpenRouter 额度中扣除，而不是由 1694.io 支付。",

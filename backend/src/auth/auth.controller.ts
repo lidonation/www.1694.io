@@ -3,6 +3,7 @@ import {
   governanceRoleCookie,
   governanceRoleSchema,
 } from './governance-session.contract';
+import { GovernanceSessionService } from './governance-session.service';
 import { GovtoolSessionService } from './govtool-session.service';
 import type { GovtoolSession } from './govtool.contract';
 import {
@@ -56,6 +57,7 @@ export class AuthController {
     private cardanoSigner: CardanoSignerService,
     private claimService: ClaimService,
     private govtool: GovtoolSessionService,
+    private governance: GovernanceSessionService,
   ) {}
 
   @Post('cardano-signer/challenge')
@@ -84,12 +86,25 @@ export class AuthController {
     const { access_token, ...body } =
       await this.authService.unifiedLogin(payload);
     await this.govtool.revokeRequest(request);
+    const link = await this.claimService.linkedAccount({
+      role: 'stakeholder',
+      credential: body.session.stakeKey,
+    });
+    const maxAge = Math.max(0, Date.parse(body.session.expiresAt) - Date.now());
+    if (link && maxAge > 0)
+      await this.governance.issueLinkedRoles(
+        link,
+        'stakeholder',
+        Math.ceil(maxAge / 1000),
+        response,
+      );
+    else await this.governance.clearLinkedRoles(request, response);
     response.setHeader('Cache-Control', 'no-store');
     response.cookie(SESSION_COOKIE, access_token, {
       ...sessionCookieOptions,
-      maxAge: Math.max(0, Date.parse(body.session.expiresAt) - Date.now()),
+      maxAge,
     });
-    return body;
+    return { ...body, ...(link ? { linkedDrepId: link.drepId } : {}) };
   }
 
   @Post('logout')
@@ -111,13 +126,22 @@ export class AuthController {
 
   @Get('session')
   @UseGuards(JwtAuthGuard)
-  session(
+  async session(
     @Req() request: Request & { user: SessionInfo },
     @Res({ passthrough: true }) response: Response,
-  ): SessionInfo {
+  ) {
     response.setHeader('Cache-Control', 'no-store');
     const { stakeKey, loginMethod, expiresAt } = request.user;
-    return { stakeKey, loginMethod, expiresAt };
+    const link = await this.claimService.linkedAccount({
+      role: 'stakeholder',
+      credential: stakeKey,
+    });
+    return {
+      stakeKey,
+      loginMethod,
+      expiresAt,
+      ...(link ? { linkedDrepId: link.drepId } : {}),
+    };
   }
 
   @Post('signatures/verify')

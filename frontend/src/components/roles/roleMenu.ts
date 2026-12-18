@@ -36,6 +36,7 @@ type RoleMenuState = {
   /** The role the global role sign-in popup is proving, if open. */
   signingIn: GovernanceRole | null;
   browserProof?: BrowserRoleProof;
+  claimOptions?: { claimEntry: true; rememberMe: boolean };
   /** What follows a site sign-in started from the wallet menu. */
   afterSignIn: WalletMenuView | GovernanceRole | null;
 };
@@ -80,16 +81,18 @@ export function setWalletMenuView(view: WalletMenuView) {
 export function startRoleSignIn(
   role: GovernanceRole,
   browserProof?: BrowserRoleProof,
+  claimOptions?: RoleMenuState['claimOptions'],
 ) {
   set({
     menuOpen: false,
     view: 'main',
     signingIn: menuRole(role),
     browserProof,
+    claimOptions,
   });
 }
 export function endRoleSignIn() {
-  set({ signingIn: null, browserProof: undefined });
+  set({ signingIn: null, browserProof: undefined, claimOptions: undefined });
 }
 export function continueAfterSignIn(next: RoleMenuState['afterSignIn']) {
   set({ afterSignIn: next });

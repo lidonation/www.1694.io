@@ -7,8 +7,9 @@ port=${CMS_TEST_PG_PORT:-5432}
 export PGCONNECT_TIMEOUT=3
 export CMS_TEST_PASSWORD=fixture-password-not-for-real-accounts
 scratch=$(mktemp -d)
-preview_pid= restore_pid=
+preview_pid= restore_pid= gateway_pid=
 cleanup() {
+  [ -z "$gateway_pid" ] || kill "$gateway_pid" 2>/dev/null || true
   [ -z "$preview_pid" ] || kill "$preview_pid" 2>/dev/null || true
   [ -z "$restore_pid" ] || kill "$restore_pid" 2>/dev/null || true
   rm -rf "$scratch"
@@ -32,6 +33,35 @@ if psql -X "postgresql://cms_verify_preview:preview-fixture-password@$CMS_TEST_P
   exit 1
 fi
 grep -q 'permission denied for database' "$scratch/cross-db.log"
+# External model views: a fixture app database with one off-chain table and a
+# SELECT-only login, plus a stub gateway (docs/specs/cms-external-models.md).
+admin <<'SQL'
+CREATE ROLE cms_verify_app_ro LOGIN PASSWORD 'app-ro-fixture-password';
+CREATE DATABASE cms_verify_app;
+SQL
+admin -d cms_verify_app <<'SQL'
+CREATE TABLE budget_upstream_source (group_slug text NOT NULL, cycle_slug text NOT NULL, module_vote_slug text,
+  ballot_id text, last_success_at timestamptz, last_attempt_at timestamptz, last_error text,
+  etags jsonb NOT NULL DEFAULT '{}', frozen_at timestamptz, PRIMARY KEY (group_slug, cycle_slug));
+INSERT INTO budget_upstream_source (group_slug, cycle_slug, ballot_id, last_success_at) VALUES ('catalyst', 'f14', 'b-1', now());
+CREATE TABLE dreps (id text);
+REVOKE ALL ON DATABASE cms_verify_app FROM PUBLIC;
+GRANT CONNECT ON DATABASE cms_verify_app TO cms_verify_app_ro;
+GRANT SELECT ON budget_upstream_source TO cms_verify_app_ro;
+ALTER ROLE cms_verify_app_ro SET default_transaction_read_only = on;
+SQL
+app_ro="postgresql://cms_verify_app_ro:app-ro-fixture-password@$CMS_TEST_PG_HOST:$port/cms_verify_app"
+for statement in "DELETE FROM budget_upstream_source" "SELECT * FROM dreps"; do
+  if psql -X "$app_ro" -c "$statement" >"$scratch/app-ro.log" 2>&1; then
+    echo "The read-only login ran: $statement" >&2
+    exit 1
+  fi
+done
+gateway_port=${CMS_TEST_GATEWAY_PORT:-31028}
+node tests/gateway-stub.mjs "$gateway_port" fixture-gateway-key & gateway_pid=$!
+export CMS_GATEWAY_URL=http://127.0.0.1:$gateway_port CMS_GATEWAY_PROJECT_ID=fixture-gateway-key
+export CMS_EXTERNAL_DB_HOST=$CMS_TEST_PG_HOST CMS_EXTERNAL_DB_PORT=$port CMS_EXTERNAL_DB_NAME=cms_verify_app
+export CMS_EXTERNAL_DB_USER=cms_verify_app_ro CMS_EXTERNAL_DB_PASSWORD=app-ro-fixture-password
 export CMS_DATABASE_URL=$preview CMS_ENVIRONMENT=preview PAYLOAD_SECRET=local-isolated-test-secret-without-production-use
 export RUNTIME_CONFIG_NETWORK=preview RUNTIME_CONFIG_READ_TOKEN=fixture-runtime-read-token-not-for-real-use
 preview_port=${CMS_TEST_PREVIEW_PORT:-31026}

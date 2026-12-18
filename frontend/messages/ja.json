@@ -6305,6 +6305,15 @@
       "allLive": "受付中のすべてのアクションを表示"
     },
     "assist": {
+      "modelLabel": "下書き用モデル",
+      "modelDefault": "サイト既定",
+      "modelHint": "モデル名またはIDで検索できます。",
+      "modelSearch": "モデルを検索",
+      "modelEmpty": "一致するモデルがありません。",
+      "modelError": "モデルを読み込めませんでした。サイト既定のモデルは引き続き使えます。",
+      "modelRetry": "再試行",
+      "modelLoading": "OpenRouterのモデルを読み込み中…",
+      "modelUnavailable": "このモデルは利用できなくなりました。別のモデルかサイト既定のモデルを選んでください。",
       "title": "AIで下書き",
       "hint": "ご自身のOpenRouterアカウントで、要約とチェックリストの回答を下書きします。",
       "intro": "ご自身のOpenRouterアカウントを接続すると、要約の下書きとチェックリストへの回答を作成できます。リクエストは1694.ioではなく、あなたのOpenRouterクレジットに請求されます。",

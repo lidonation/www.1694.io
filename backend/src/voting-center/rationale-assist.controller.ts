@@ -22,6 +22,7 @@ import {
   aiProviderId,
   type AiProviderId,
 } from '../ai/ai-provider';
+import { OpenRouterProvider } from '../ai/openrouter.provider';
 import { AiProviderFactory } from '../ai/ai-provider.factory';
 import { GovernanceSessionService } from '../auth/governance-session.service';
 import { ZodValidationPipe } from '../common/validation';
@@ -87,6 +88,26 @@ export class RationaleAssistController {
         connection: connected.find((row) => row.provider === id) ?? null,
       })),
     };
+  }
+
+  @Get('ai/openrouter/models')
+  @Header('Cache-Control', 'no-store')
+  async models(
+    @Query(new ZodValidationPipe(aiConnectionQuery)) input: AiOwner,
+    @Req() request: Request,
+  ) {
+    await this.owner(request, input);
+    if (!this.connections.enabled)
+      throw new HttpException('ai_assist_unavailable', 503);
+    const provider = this.providers.get('openrouter');
+    if (!(provider instanceof OpenRouterProvider))
+      throw new HttpException('ai_assist_unavailable', 503);
+    try {
+      return await provider.catalog();
+    } catch (error) {
+      if (!(error instanceof AiProviderError)) throw error;
+      throw new HttpException('ai_assist_unavailable', 503);
+    }
   }
 
   @Post('ai/:provider/authorize')

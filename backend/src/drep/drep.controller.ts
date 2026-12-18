@@ -210,6 +210,46 @@ export class DrepController {
     );
   }
 
+  @Get('session-claim')
+  @Header('Cache-Control', 'private, no-store')
+  async sessionClaimStatus(@Req() request: Request) {
+    const { credential } = await this.sessions.require(request, 'drep');
+    return this.claimService.sessionClaimStatus(credential);
+  }
+
+  @Post('session-claim')
+  @UseGuards(JwtAuthGuard)
+  @Header('Cache-Control', 'private, no-store')
+  async sessionClaim(
+    @Body(new ZodValidationPipe(claimChallengeSchema))
+    { drepId }: ClaimChallengeInput,
+    @Req() request: SessionRequest,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const role = await this.sessions.require(request, 'drep');
+    const result = await this.claimService.claimWithSession(
+      request.user.stakeKey,
+      drepId,
+      role.credential,
+    );
+    const expires = Math.min(
+      Date.parse(role.expiresAt),
+      Date.parse(request.user.expiresAt),
+    );
+    const lifetime = Math.floor((expires - Date.now()) / 1000);
+    if (lifetime > 0)
+      await this.sessions.issueLinkedRoles(
+        {
+          drepId: result.signature.drep_bech32,
+          stakeKey: request.user.stakeKey,
+        },
+        'drep',
+        lifetime,
+        response,
+      );
+    return { profileId: result.profileId };
+  }
+
   @UseGuards(JwtAuthGuard)
   @Header('Cache-Control', 'private, no-store')
   @Post('claim-challenge')

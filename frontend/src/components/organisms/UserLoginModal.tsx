@@ -40,6 +40,8 @@ export interface UserLoginModalProps {
   };
   hideCloseButton?: boolean;
   roleFirst?: boolean | GovernanceRole;
+  claimEntry?: boolean;
+  linkStake?: boolean;
   onClose?: (signedIn?: boolean) => void;
   onSignedIn?: (address: string) => void;
 }
@@ -57,10 +59,13 @@ export function UserLoginModal({
   initialNetworkChange,
   hideCloseButton,
   roleFirst = false,
+  claimEntry = false,
+  linkStake = false,
   onClose,
   onSignedIn,
 }: UserLoginModalProps) {
   const t = useTranslations('walletSignIn');
+  const claimText = useTranslations('claimEntry');
   const roleTitles = useTranslations('roleSignIn.title');
   const [accountOnlyFile, setAccountOnlyFile] = useState(false);
   const selectedRole = typeof roleFirst === 'string' ? roleFirst : null;
@@ -121,12 +126,16 @@ export function UserLoginModal({
     credential: string,
   ) {
     onClose?.();
-    startRoleSignIn(role, {
-      api: roles.api,
-      credential,
-      stakeAddress: roles.stakeAddress,
-      rememberMe: keepSignedIn,
-    });
+    startRoleSignIn(
+      role,
+      {
+        api: roles.api,
+        credential,
+        stakeAddress: roles.stakeAddress,
+        rememberMe: keepSignedIn,
+      },
+      claimEntry ? { claimEntry, rememberMe: keepSignedIn } : undefined,
+    );
   }
   const start = async (wallet: GovernanceWallet, accountOnly = false) => {
     if (attempt.current) return;
@@ -311,6 +320,13 @@ export function UserLoginModal({
     </label>
   );
   function renderBody() {
+    if (state === 'roles' && claimEntry)
+      return (
+        <Alert kind="warning" title={claimText('matchingWallet')}>
+          {t('offlineRolesHint')}
+          {probe?.failed && retry}
+        </Alert>
+      );
     if (state === 'roles' && probe && selected)
       return (
         <>
@@ -408,17 +424,26 @@ export function UserLoginModal({
                     <Button
                       onClick={() => {
                         close();
-                        startRoleSignIn(selectedRole);
+                        startRoleSignIn(
+                          selectedRole,
+                          undefined,
+                          claimEntry
+                            ? { claimEntry, rememberMe: keepSignedIn }
+                            : undefined,
+                        );
                       }}
                     >
                       {roleTitles(selectedRole)}
                     </Button>
-                    <Button
-                      variant="secondary"
-                      onClick={() => setAccountOnlyFile(true)}
-                    >
-                      {t('accountOnly')}
-                    </Button>
+                    {!claimEntry && (
+                      <Button
+                        variant="secondary"
+                        onClick={() => setAccountOnlyFile(true)}
+                      >
+                        {t('accountOnly')}
+                      </Button>
+                    )}
+                    {claimEntry && rememberMeControl}
                   </div>
                 ) : tab === 'cardano-signer' ? (
                   <div className="flex flex-col gap-4">
@@ -559,6 +584,7 @@ export function UserLoginModal({
           data-testid="login-modal"
           data-state={state}
         >
+          {linkStake && <p className="mb-4">{claimText('linkStake')}</p>}
           {renderBody()}
         </div>
       </Modal>

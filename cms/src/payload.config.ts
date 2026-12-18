@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { siteDisplay } from './site-display';
 import { appSettingsEndpoints } from './app-settings';
+import { externalModelEndpoints } from './external-models/endpoints';
 import { workstreamsGlobal } from './workstreams/global';
 import { editorialDrafts, operationsSettings, publications, runtimeConfigProposals, runtimeConfigRevisions, staff } from './collections';
 
@@ -14,12 +15,15 @@ export default buildConfig({
     user: staff.slug,
     importMap: { baseDir: directory, importMapFile: path.join(directory, 'app/(payload)/admin/importMap.ts') },
     components: {
-      afterNavLinks: ['/admin-settings/AppSettingsNav#AppSettingsNav'],
-      views: { appSettings: { path: '/app-settings', Component: '/admin-settings/AppSettingsView#AppSettingsView' } },
+      afterNavLinks: ['/admin-settings/AppSettingsNav#AppSettingsNav', '/external-models/ExternalModelsNav#ExternalModelsNav'],
+      views: {
+        appSettings: { path: '/app-settings', Component: '/admin-settings/AppSettingsView#AppSettingsView' },
+        externalModels: { path: '/external-models', Component: '/external-models/ExternalModelsView#ExternalModelsView' },
+      },
     },
   },
   collections: [staff, editorialDrafts, publications, operationsSettings, runtimeConfigRevisions, runtimeConfigProposals],
-  endpoints: appSettingsEndpoints,
+  endpoints: [...appSettingsEndpoints, ...externalModelEndpoints],
   globals: [workstreamsGlobal, siteDisplay],
   cookiePrefix: `1694-cms-${process.env.CMS_ENVIRONMENT ?? 'local'}`,
   db: postgresAdapter({

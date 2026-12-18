@@ -89,6 +89,13 @@ export class AuthService {
     }
   }
 
+  linkedRoleToken(link: { id: number; stakeKey: string }, lifetime: number) {
+    return this.signJWT(
+      { sub: link.id, stakeKey: link.stakeKey, loginMethod: 'linked_role' },
+      lifetime,
+    );
+  }
+
   /**
    * Refresh JWT token
    */

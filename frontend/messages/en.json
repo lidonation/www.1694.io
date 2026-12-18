@@ -636,7 +636,7 @@
     "writeNote": "Write a note",
     "myVoter": "My voter page",
     "votingCenter": "Voting Center",
-    "claimProfile": "Claim a DRep profile",
+    "claimProfile": "Claim my profile",
     "switchWallet": "Sign out / switch wallet",
     "signOut": "Sign out",
     "signingOut": "Signing out",
@@ -2181,6 +2181,10 @@
     "epochHeading": "Epoch"
   },
   "claimEntry": {
+    "linkStake": "Sign in with the stake address you use for your Cardanizen profile. Claiming links it to your DRep key. After that, signing in with either credential opens both roles.",
+    "linkConflict": "This DRep or stake account is already linked. No changes were made.",
+    "linkFailed": "We couldn’t claim your profile. Make sure both your DRep and stake account are signed in, then try again.",
+    "linkExplanation": "Claiming links your DRep and Cardanizen profiles. Either credential will then sign in to both roles.",
     "signOffline": "Sign offline",
     "confirmOffline": "Use the signing key for {drep} to claim this profile. A stake wallet’s delegation does not prove control.",
     "notRegisteredBody": "Only registered, key-based DRep profiles can be claimed.",
@@ -6334,6 +6338,15 @@
       "differs": "Your vote differs from the network"
     },
     "assist": {
+      "modelLabel": "Drafting model",
+      "modelDefault": "Site default",
+      "modelHint": "Search by model name or ID.",
+      "modelSearch": "Search models",
+      "modelEmpty": "No matching models.",
+      "modelError": "Could not load models. You can still draft with the site default.",
+      "modelRetry": "Retry",
+      "modelLoading": "Loading OpenRouter models…",
+      "modelUnavailable": "This model is no longer available. Choose another or use the site default.",
       "title": "Draft with AI",
       "hint": "Draft a summary and checklist answers with your own OpenRouter account.",
       "intro": "Connect your own OpenRouter account to draft a summary and answer the checklist. Requests are billed to your OpenRouter credits, not to 1694.io.",

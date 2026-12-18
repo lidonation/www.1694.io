@@ -196,6 +196,13 @@
     "reason": "Retain deployment control."
   },
   {
+    "id": "deploy-payload",
+    "owner": "Platform Operations",
+    "scope": "Preview and Mainnet",
+    "status": "deploy-managed",
+    "reason": "Retain deployment control; enable after Ops provisioning."
+  },
+  {
     "id": "retired-gateway-routes",
     "owner": "Governance data",
     "scope": "Preview and Mainnet",

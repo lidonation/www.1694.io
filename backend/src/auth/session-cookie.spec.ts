@@ -1,3 +1,4 @@
+import { GovernanceSessionService } from './governance-session.service';
 import { GovtoolSessionService } from './govtool-session.service';
 import { ClaimService } from '../drep/claim.service';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
@@ -61,7 +62,11 @@ beforeAll(async () => {
         },
       },
       { provide: CardanoSignerService, useValue: {} },
-      { provide: ClaimService, useValue: {} },
+      { provide: ClaimService, useValue: { linkedAccount: async () => null } },
+      {
+        provide: GovernanceSessionService,
+        useValue: { clearLinkedRoles: async () => {} },
+      },
       {
         provide: AuthService,
         useValue: {

@@ -3,6 +3,7 @@ import { useStartProfileEdit } from '@/hooks/useStartProfileEdit';
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useSessionDrepClaim } from '@/hooks/useSessionDrepClaim';
 import { Button as UiButton } from '@ui-sdk/react/button';
 import { Link } from '@/navigation';
 import { useWallet } from '@/context/globalContext';
@@ -95,16 +96,10 @@ export function MobileMenuNotifications() {
 export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
   const t = useTranslations('walletMenu');
   const roleText = useTranslations('votingCenter.roleAccess');
-  const { disconnectWallet, wallet } = useWallet();
-  const {
-    profileId,
-    voterId,
-    address,
-    walletName,
-    loginFile,
-    ownership,
-    canClaimProfile,
-  } = useAccountMenu();
+  const { disconnectWallet } = useWallet();
+  const claim = useSessionDrepClaim();
+  const { profileId, voterId, address, walletName, loginFile, ownership } =
+    useAccountMenu();
   const [signOutFailed, setSignOutFailed] = useState(false);
   const shortAddress =
     address.length > 20
@@ -112,7 +107,7 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
       : address;
 
   const startProfileEdit = useStartProfileEdit(profileId);
-  const { isAuthenticated, requestSignIn } = useAuth();
+  const { isAuthenticated } = useAuth();
   const reviewWaiting = useReviewMenu(isAuthenticated);
   function editProfile(event: React.MouseEvent<HTMLAnchorElement>) {
     if (
@@ -193,16 +188,14 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
           </Link>
         </>
       )}
-      {ownership.state !== 'owner-claimed' && canClaimProfile && (
-        <UiButton
-          className="mobile-menu-row w-full"
-          onClick={() => {
-            requestSignIn({ kind: 'claim', drepId: wallet.dRepIdBech32 || '' });
-            onNavigate();
-          }}
+      {claim.canClaim && claim.drepId && (
+        <Link
+          className="mobile-menu-row"
+          href={routes.profile(claim.drepId)}
+          onClick={onNavigate}
         >
           {t('claimProfile')}
-        </UiButton>
+        </Link>
       )}
       {voterId && (
         <Link

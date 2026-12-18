@@ -81,4 +81,32 @@ grep -q 'matchLabels: {"app":"nextjs","service":"frontend"}' "$scratch/workstrea
 grep -q 'matchLabels: {"app":"nestjs","service":"backend"}' "$scratch/workstreams"
 if render preview --set workstreams.allowFrom.namespace=voltaire-preview > "$scratch/bad" 2>&1; then exit 1; fi
 grep -q 'workstreams needs allowFrom namespace and podLabels together' "$scratch/bad"
-echo 'Payload chart defaults, pinning, app-namespace guard, backup, network readers and probes passed'
+# External model views (docs/specs/cms-external-models.md): optional, all-or-nothing.
+! grep -Eq 'CMS_GATEWAY|CMS_EXTERNAL_DB|port: 8080' "$scratch/runtime" || exit 1
+gateway="--set gateway.url=http://koios-gateway-preview-koios-gateway.koios-gateway.svc.cluster.local --set gateway.projectIdSecret=cms-gateway --set gateway.allowTo.namespace=koios-gateway --set gateway.allowTo.podLabels.app\.kubernetes\.io/instance=koios-gateway-preview"
+external="--set externalDb.secret=cms-external-db --set externalDb.cluster=www-1694-cnpg-cluster"
+# shellcheck disable=SC2086
+render preview $runtime $gateway $external > "$scratch/external"
+grep -q 'value: "http://koios-gateway-preview-koios-gateway.koios-gateway.svc.cluster.local"' "$scratch/external"
+awk '/name: CMS_GATEWAY_PROJECT_ID/{found=1} found && /name: "cms-gateway"/{ok=1} END{exit !ok}' "$scratch/external"
+for key in host port dbname username password; do grep -q "key: $key" "$scratch/external"; done
+grep -q 'kubernetes.io/metadata.name: "koios-gateway"' "$scratch/external"
+grep -q 'matchLabels: {"app.kubernetes.io/instance":"koios-gateway-preview"}' "$scratch/external"
+grep -q 'port: 8080, protocol: TCP' "$scratch/external"
+grep -q 'matchLabels: {cnpg.io/cluster: "www-1694-cnpg-cluster"}' "$scratch/external"
+[ "$(awk '/- name: payload$/{inside=1} inside && /CMS_GATEWAY_URL/' "$scratch/external" | wc -l)" -eq 1 ]
+# shellcheck disable=SC2086
+if render preview $runtime --set gateway.url=http://gateway.test > "$scratch/bad" 2>&1; then exit 1; fi
+grep -q 'gateway needs url, projectIdSecret and allowTo namespace and podLabels together' "$scratch/bad"
+# shellcheck disable=SC2086
+if render preview $gateway > "$scratch/bad" 2>&1; then exit 1; fi
+grep -q 'gateway needs runtimeConfig.network' "$scratch/bad"
+# shellcheck disable=SC2086
+if render preview $runtime $gateway --set gateway.url=http://gateway.test/api/v0 > "$scratch/bad" 2>&1; then exit 1; fi
+grep -q 'gateway.url must be an HTTP(S) origin' "$scratch/bad"
+# shellcheck disable=SC2086
+if render production $runtime --set runtimeConfig.network=mainnet $gateway > "$scratch/bad" 2>&1; then exit 1; fi
+grep -q 'gateway.url names a different network' "$scratch/bad"
+if render preview --set externalDb.secret=cms-external-db > "$scratch/bad" 2>&1; then exit 1; fi
+grep -q 'externalDb needs secret and cluster together' "$scratch/bad"
+echo 'Payload chart defaults, pinning, app-namespace guard, backup, network readers, external models and probes passed'
