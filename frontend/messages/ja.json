@@ -727,6 +727,7 @@
     "mbos": "MBO とグループ",
     "entities": "Cardano エンティティ",
     "sourceCode": "ソースコード",
+    "support": "サポート",
     "independence": "独立した公開記録です。GovToolとは提携していません。",
     "contribution": {
       "title": "開発に参加する",
@@ -6297,6 +6298,7 @@
     },
     "assist": {
       "title": "AIで下書き",
+      "hint": "ご自身のOpenRouterアカウントで、要約とチェックリストの回答を下書きします。",
       "intro": "ご自身のOpenRouterアカウントを接続すると、要約の下書きとチェックリストへの回答を作成できます。リクエストは1694.ioではなく、あなたのOpenRouterクレジットに請求されます。",
       "privacy": "アクションの本文と引用された憲法の条項がOpenRouterに送信されます。あなたの下書きは送信されません。",
       "connect": "OpenRouterを接続",

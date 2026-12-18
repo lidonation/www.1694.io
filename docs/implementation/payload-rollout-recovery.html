@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payload rollout and recovery | 1694.io</title>
+<!-- lido-html-doc template v1. Keep <style> and <script> verbatim; build <main> from the parts in the skill. -->
+<style>
+:root,[data-theme="dark"]{
+  /* 2lovelaces Dark: frozen from www.2lovelaces.com tokens via the QM theme file */
+  --bg:#022635;--surface:#073f56;--surface-2:#0a4459;--surface-3:#0d4d68;--line:#3a5170;
+  --text:#ffffff;--text-2:#e2e8f0;--muted:#9fb3bf;--code:#022635;--selection:#54234f;
+  --pink:#ec1d7f;--pink-hover:#f0459a;--amber:#faae45;--amber-2:#fbc06d;--link:#faae45;
+  --green:#4ade80;--red:#ff6b81;--blue:#60a5fa;--cyan:#38bdf8;--magenta:#f472b6;
+  /* text-on-card variants (theme bright ANSI colours) so small text clears WCAG 4.5:1 */
+  --pink-text:#f472b6;--pink-small:#f9a8d4;--red-text:#ff97a6;--blue-text:#93c5fd;
+  --radius:12px;color-scheme:dark;
+}
+[data-theme="light"]{
+  --bg:#f4f7f9;--surface:#ffffff;--surface-2:#eef3f6;--surface-3:#e1eaef;--line:#c5d3dc;
+  --text:#022635;--text-2:#073f56;--muted:#4f6b7a;--code:#f4f7f9;--selection:#f9d3e6;
+  --pink:#d0136e;--pink-hover:#b0105d;--amber:#a35f00;--amber-2:#8a5000;--link:#c0126a;
+  --green:#15803d;--red:#c8243f;--blue:#1d64c8;--cyan:#0369a1;--magenta:#b1307a;
+  --pink-text:#d0136e;--pink-small:#d0136e;--red-text:#c8243f;--blue-text:#1d64c8;color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+::selection{background:var(--selection);color:var(--text)}
+a{color:var(--link)}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{font-size:13px;background:var(--code);border:1px solid var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:8px;padding:4px 12px;font-size:13px;white-space:nowrap}
+.btn:hover{border-color:var(--pink)}
+.btn.primary{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.primary:hover{background:var(--pink-hover)}
+.btn.copied{border-color:var(--green);color:var(--green)}
+.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+/* header */
+.doc-header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.doc-header .inner{max-width:1100px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:16px}
+.brand{font-weight:700;white-space:nowrap}.brand b{color:var(--pink-text)}
+#toc{display:flex;gap:2px;flex-wrap:wrap;flex:1;min-width:0}
+#toc a{color:var(--muted);text-decoration:none;font-size:13px;padding:3px 10px;border-radius:999px}
+#toc a:hover,#toc a.on{color:var(--text);background:var(--surface-2)}
+main{max-width:1100px;margin:0 auto;padding:32px 24px 80px}
+/* hero */
+.kicker{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#022635;background:var(--amber);padding:2px 10px;border-radius:999px;margin-bottom:10px}
+[data-theme="light"] .kicker{color:#fff}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}
+.lede{color:var(--text-2);max-width:780px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;font-size:13px;color:var(--muted)}
+.meta b{color:var(--text-2);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.stat .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.stat.pink .v{color:var(--pink-text)}.stat.amber .v{color:var(--amber)}.stat.green .v{color:var(--green)}.stat.red .v{color:var(--red-text)}
+/* sections */
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-top:24px;scroll-margin-top:70px}
+section.card>h2{margin:0 0 4px;font-size:20px;line-height:1.3}
+section.card>h2 .n{color:var(--pink-text);margin-right:8px;font-variant-numeric:tabular-nums}
+section.card h3{font-size:16px;margin:20px 0 6px}
+.where{color:var(--muted);font-size:13px;margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+/* callouts */
+.callout{border-left:3px solid var(--amber);background:color-mix(in srgb,var(--amber) 10%,transparent);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;font-size:14px}
+.callout.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 10%,transparent)}
+.callout.risk{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.callout.info{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent)}
+/* pills */
+.pill{display:inline-block;font-size:12px;font-weight:600;line-height:1.5;padding:0 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.crit{color:var(--red-text);border-color:color-mix(in srgb,var(--red) 55%,transparent)}
+.pill.high{color:var(--pink-small);border-color:color-mix(in srgb,var(--pink) 55%,transparent)}
+.pill.med,.pill.todo{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 55%,transparent)}
+.pill.low{color:var(--blue-text);border-color:color-mix(in srgb,var(--blue) 55%,transparent)}
+.pill.ok{color:var(--green);border-color:color-mix(in srgb,var(--green) 55%,transparent)}
+/* tables */
+.table-wrap{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+.t th,.t td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.t th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:600}
+.t tbody tr:hover td{background:var(--surface-2)}
+.t td.num{text-align:right;font-variant-numeric:tabular-nums}
+.sub{color:var(--muted);font-size:12px}
+/* copyable fields and code */
+.field,.code{border:1px solid var(--line);border-radius:10px;margin:14px 0;background:var(--surface-2);overflow:hidden}
+.fh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.fh .label{font-weight:600;flex:1;min-width:0}
+.count{font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.count.over{color:var(--red-text);font-weight:700}
+.val{padding:12px 14px;white-space:pre-wrap;font-size:14px;background:var(--code);overflow-wrap:anywhere}
+.note{padding:9px 14px;font-size:13px;color:var(--muted);border-top:1px dashed var(--line)}
+.code pre{margin:0;padding:12px 14px;background:var(--code);font-size:13px;line-height:1.5;overflow-x:auto;white-space:pre}
+/* findings */
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.filters .btn.on{border-color:var(--pink);color:var(--pink-small)}
+.finding{border:1px solid var(--line);border-left:3px solid var(--line);border-radius:10px;margin:12px 0;background:var(--surface-2)}
+.finding[data-sev="crit"]{border-left-color:var(--red)}.finding[data-sev="high"]{border-left-color:var(--pink)}
+.finding[data-sev="med"]{border-left-color:var(--amber)}.finding[data-sev="low"]{border-left-color:var(--blue)}
+.finding[data-sev="ok"]{border-left-color:var(--green)}
+.finding>.fh .label{font-weight:600}
+.finding .body{padding:4px 14px 12px;font-size:14px}
+.finding .body p{margin:8px 0}
+.finding .code{margin:8px 0 4px}
+.finding.hidden{display:none}
+/* checklist */
+.progress{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);margin:6px 0 10px}
+.bar{flex:1;max-width:320px;height:8px;background:var(--surface-3);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--amber));transition:width .3s}
+ul.checklist{list-style:none;padding:0;margin:0}
+.checklist li{border-bottom:1px solid var(--line)}
+.checklist li:last-child{border:0}
+.checklist label{display:flex;gap:12px;padding:12px 0;cursor:pointer}
+.checklist input{width:18px;height:18px;margin-top:3px;accent-color:var(--pink);flex:none}
+.checklist .t{font-weight:600}
+.checklist .d{color:var(--text-2);font-size:14px}
+.checklist li.done .t{text-decoration:line-through;color:var(--muted)}
+/* inputs that fill placeholders */
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.inputs label{font-size:12px;color:var(--muted)}
+.inputs input{display:block;width:100%;margin-top:4px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--code);color:var(--text);font:inherit}
+[data-fill].empty{color:var(--amber)}
+/* collapsibles */
+details.fold{border:1px solid var(--line);border-radius:10px;margin:12px 0;background:var(--surface-2)}
+details.fold>summary{padding:10px 14px;cursor:pointer;font-weight:600}
+details.fold>div{padding:0 14px 12px}
+footer{color:var(--muted);font-size:13px;margin-top:28px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}#toc{display:none}main{padding:22px 14px 60px}section.card{padding:18px 14px}h1{font-size:24px}}
+@media print{.doc-header,.filters,.btn{display:none!important}body{background:#fff;color:#000}section.card{break-inside:avoid;border-color:#ccc}.finding.hidden{display:block}}
+</style>
+</head>
+<body data-doc="1694-payload-rollout-733">
+<header class="doc-header"><div class="inner">
+  <div class="brand"><b>1694.io</b> #733</div>
+  <nav id="toc" aria-label="Sections"></nav>
+  <button class="btn" id="theme-toggle" type="button" title="Switch theme">Light</button>
+</div></header>
+<main>
+<span class="kicker">Operations runbook</span>
+<h1>Payload rollout and recovery</h1>
+<p class="lede">Prove that a live setting and an editorial change can be published and reversed on the same deployment. Run Preview first. Production requires a separate reviewed change window.</p>
+<div class="meta"><span><b>Work item</b> <a href="https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/733">#733</a></span><span><b>Status</b> Live rehearsal pending</span><span><b>Healthy target</b> 60 seconds per publish or restore</span></div>
+
+<section class="card" id="gate" data-nav="Rollout gate">
+  <h2><span class="n">1</span>Rollout gate</h2>
+  <div class="callout risk"><b>Do not start production yet.</b> At the initial check on 18 Dec 2026, the current cluster had no Payload workload in either environment. Preview had one frontend and one backend replica; production had two frontends and one backend. The prerequisite changes were merged into dev, not proof of installation.</div>
+  <div class="progress" data-for="gate-list"><span></span><div class="bar"><i></i></div></div>
+  <ul class="checklist" data-list="gate-list">
+    <li><label><input type="checkbox" data-k="setup"><div><div class="t">Private Preview installation and parity</div><div class="d">Platform Operations reviews the exact GitLab app deployment and CMS image digest, migrations, backup and WAL health, then follows the <a href="https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/dev/cms/README.md">CMS install and access guide</a> and <a href="https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/dev/docs/implementation/runtime-config.md">parity setup</a>. Confirm the read token, source and both editorial origins reference the same environment, with no public CMS ingress. Fresh parity must show no backend divergence; compare frontend-only baseline behavior separately.</div></div></label></li>
+    <li><label><input type="checkbox" data-k="window"><div><div class="t">Window, scope and owners</div><div class="d">Record approver, operator, publisher, on-call, approved test data and exact reversals. Agree 60 seconds with owners before testing. Freeze app deploys, promotions and unrelated edits for the window. Arrange at least two ready replicas per frontend and backend before Preview measurement. Any scaling or initial enablement is a separately approved setup step outside the timed interval. If production remains single-backend, label its backend result single-replica, not proof of cross-replica convergence.</div></div></label></li>
+    <li><label><input type="checkbox" data-k="approve"><div><div class="t">Production review</div><div class="d">Require Preview publish, restore, outage, isolated backup and inventory evidence, an approved production CMS private-access plan, and a known-good rollback. Promote the reviewed CMS digest, use environment-local credentials and verify the production baseline independently. A production smoke only changes the approved read-side setting and public copy. Do not induce a production outage or touch queues or signing.</div></div></label></li>
+  </ul>
+</section>
+
+<section class="card" id="identity" data-nav="Identity">
+  <h2><span class="n">2</span>Deployment identity</h2>
+  <p>Run from the repo root in Bash with an explicitly verified context. Create a private evidence directory outside Git. Set <code>KUBE_CONTEXT</code>, <code>APP_NAMESPACE</code>, <code>CMS_NAMESPACE</code>, <code>EVIDENCE_DIR</code> and <code>PHASE</code> in your shell. The known app namespaces are <code>voltaire-preview</code> and <code>voltaire</code>; confirm actual namespaces and deployment names from the reviewed release. Use phases <code>before</code>, <code>published</code> and <code>restored</code>, with a distinct directory per environment and smoke track. Complete and restore one track before starting the next.</p>
+  <div class="code"><div class="fh"><span class="label">Read-only identity capture</span><button class="btn" data-copy>Copy</button></div><pre>(
+set -euo pipefail
+umask 077
+case "${PHASE:?}" in before|published|restored) ;; *) exit 1 ;; esac
+sample="${EVIDENCE_DIR:?}/$PHASE"
+mkdir -- "$sample"
+kubectl --context "${KUBE_CONTEXT:?}" -n "${APP_NAMESPACE:?}" \
+  --request-timeout=15s get deployments,replicasets,pods -o json \
+  | python3 -B ci/payload-rollout-snapshot.py "$APP_NAMESPACE" \
+      www-1694-frontend www-1694-backend www-1694-queue-backend \
+  &gt; "$sample/app.json"
+kubectl --context "$KUBE_CONTEXT" -n "${CMS_NAMESPACE:?}" \
+  --request-timeout=15s get deployments,replicasets,pods -o json \
+  | python3 -B ci/payload-rollout-snapshot.py "$CMS_NAMESPACE" cms-payload \
+  &gt; "$sample/cms.json"
+touch "$sample/complete"
+)</pre></div>
+  <p>Each phase creates a new directory and marks it complete only after both commands succeed. If capture fails, stop and start a fresh window in a new directory. Never overwrite an earlier phase. The helper keeps only deployment generation, image references, pod UIDs, running image IDs, container IDs and restart counts (plus names and namespace). Record the GitLab environment deployment and pipeline IDs and UTC time for each sample. Inspect deployment/rollout history for the whole interval; matching endpoints alone cannot prove nothing happened between samples.</p>
+  <div class="code"><div class="fh"><span class="label">Compare each phase against baseline</span><button class="btn" data-copy>Copy</button></div><pre>(
+set -euo pipefail
+cd -- "${EVIDENCE_DIR:?}"
+for phase in before published restored; do
+  test -f "$phase/complete"
+  for workload in app cms; do
+    test -s "$phase/$workload.json"
+    diff -u "before/$workload.json" "$phase/$workload.json"
+  done
+done
+echo 'All three identity samples match.'
+)</pre></div>
+  <p>Any difference, pipeline deployment, restart, or unexpected revision invalidates the no-redeploy claim. Abort, restore the approved baseline under on-call direction, and start a new window only once stable. The separate outage drill deliberately changes CMS availability and is not included in the comparison above.</p>
+</section>
+
+<section class="card" id="smoke" data-nav="Smoke">
+  <h2><span class="n">3</span>Publish and restore</h2>
+  <p>Probe every ready replica directly using an approved pod-specific private route, such as a loopback-only pod port-forward; record which pod answered. Also check the normal site through ingress, including canonical host and locale. A Service or the one-replica App settings observation is not per-pod evidence. Use fresh requests without changing CDN or application caches. Start timing at each successful publish or restore response (UTC); sample every few seconds and record the time the last replica and normal site show the expected result. Save each stage's identities and version observations before continuing.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Publish and restore checks"><table class="t"><thead><tr><th scope="col">Track</th><th scope="col">Change</th><th scope="col">Proof and reversal</th></tr></thead><tbody>
+    <tr><th scope="row">App settings</th><td>Candidate: temporarily hide treasury DRep turnout only if enabled at baseline and approved by Analytics. Use a known, valid action ID with working Preview and Mainnet gateway data. Write a reason with the change reference; confirm scope and require a second reviewer for the smoke.</td><td>Read backend <code>/healthz/runtime-config</code> on each replica: matching fresh revision, age, errors and expected divergence. The DRep analytics panel disappears and <code>/analytics/dreps/treasury-turnout</code> returns 404 for the same action (pass <code>action</code> as an encoded query parameter). Other analytics still works. Publish a restoration from the starting revision; expect a <em>new</em> revision, the prior override map, prior panel and API response. Start with a published baseline (not revision zero), because restoring requires an existing revision. Audit: actor, timestamps, scope, reason, before/after, prior/restored revision and approver in change record.</td></tr>
+    <tr><th scope="row">CIP-1694 workstreams</th><td>Save a small editorial correction as a draft. Use disposable copy in Preview and only real, approved copy in production. Review in private Preview, then publish as content publisher.</td><td>Draft does not affect the public learn page or projections. After publish check the approved copy, source links and locale behavior on each frontend and through ingress. Record Payload version, publish time and projection ETag. Restore the prior published version through Versions and republish if needed; verify the baseline copy/ETag and history.</td></tr>
+    <tr><th scope="row">Site display</th><td>Preview only by default: publish a short scheduled notice and an allowlisted help/footer adjustment, then restore the earlier version. Recheck scheduling before republishing; no user-facing production notice without separate approval.</td><td>Check start/end, expiry without reload, locale fallback and draft isolation. Record the Payload version and frontend public projection at <code>/api/site-display</code>, plus a visible browser tab. Budget up to 10 seconds per-replica cache plus a 30-second visible-tab poll, within the 60-second target. Send the intended locale as the locale query parameter.</td></tr>
+  </tbody></table></div>
+  <div class="callout"><b>Stop at drift.</b> A late replica, missed expected behavior, wrong network, unapproved diff or inconclusive audit is a failure, even when the status endpoint is fresh. Never restore the whole prior document or config map over a concurrent unrelated edit. Freeze changes, record the conflict, and have the owners review a reversal containing only the test change.</div>
+</section>
+
+<section class="card" id="inventory" data-nav="Inventory">
+  <h2><span class="n">4</span>Inventory and cleanup</h2>
+  <p>The <a href="https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/dev/docs/implementation/app-settings-inventory.json">full manifest</a> owns IDs, reasons, source readers and owners. The static check covers tracked source. The projection test checks the CMS inventory against the manifest; neither proves what's rendered or effective on a deployed build.</p>
+  <div class="code"><div class="fh"><span class="label">Source and projection checks</span><button class="btn" data-copy>Copy</button></div><pre>python3 -B ci/check-app-settings-inventory.py
+node --test cms/tests/app-settings-inventory.test.mjs
+jq -r '(.controls[], .excluded[]) | [.id, (.disposition // "excluded"), .owner, .decision] | @tsv' \
+  docs/implementation/app-settings-inventory.json</pre></div>
+  <p>Use the manifest from the deployed CMS commit. In both scopes, compare every row against the operator's App settings page and actual consumer behavior. Record ID, effective network and behavior, live or read-only disposition, reason, owner, evidence and approvals. The source comparison after classifying the two editorial CMS origins found 38 projected rows: 15 live candidates, 13 deploy-managed, four retired and six excluded. Verify retired keys are unused before deletion. Redact any credentials, provider URLs, or raw environment values; for Secret-backed env, record only presence/empty/unset and separately reviewed non-secret effective baselines.</p>
+  <ul>
+    <li><b>Preview pilots:</b> action turnout and delegation stake keep their deployment baselines on Mainnet. The dev page currently offers controls based on consumer scope even where an override does not take effect. Do not exercise those controls on Mainnet. Record the mismatch and require a read-only UI/API disposition before final inventory sign-off.</li>
+    <li><b>Deferred migration:</b> sentiment projection (Voting Center) and GovTool budget archive (Governance data) are listed as runtime candidates but their app readers remain deployment-controlled. Record them as unproven, not live, until the owners verify dependencies and network restrictions or approve explicit exclusions. Keep analytics consent, canonical routes, auth, provider endpoints, signing, survey publishing and note key publication under their existing owners.</li>
+    <li><b>Removal gate:</b> remove legacy aliases, startup substitutions or chart/env paths only in a separate reviewed change after the owner has evidence of both-direction parity, outage fallback and rollback with the proposed removal. Keep deploy-managed baselines and pause prerequisites intentionally; an absent runtime override inherits them.</li>
+  </ul>
+</section>
+
+<section class="card" id="recovery" data-nav="Recovery">
+  <h2><span class="n">5</span>Outage and emergency access</h2>
+  <p>Use only disposable fixtures in Preview and approved sandbox destinations. Confirm private editorial/operator boundaries and that public endpoints expose no drafts or versions. Test denial for governance writes and no signing permissions as access checks on isolated fixtures; do not submit a transaction or exercise outbound workflows with production accounts, destinations or queues.</p>
+  <div class="callout risk"><b>Do not switch runtime settings off merely to recover an outage.</b> The source-disabled deployment goes back to env mode; that can re-enable a workflow whose only pause was in Payload. Before any such recovery, confirm deployment-level disables for affected workflows, reconcile pending/in-flight jobs with owners, and use the separately approved Ops change path.</div>
+  <ul>
+    <li><b>Preview outage:</b> Ops makes only the Preview CMS unavailable with a pre-agreed reversal. Read-side flags retain the last validated revision (or the env baseline if none exists). Runtime health becomes stale after the configured threshold (default 120 seconds); pause-only controls fail closed with no state or after the configured fail-safe (default 600 seconds). Verify restart against disposable Preview replicas without discarding the stored state, and verify an existing pause never resumes. Workstreams use bundled copy; Site display uses built-in links and no notice on failed reads. Public and backend health remain independent of CMS.</li>
+    <li><b>Return to service:</b> Bring back the approved CMS service and its existing data. Verify fresh, non-regressing revisions on each backend, correct content and no unauthorized side effects. Inspect queue counts and fixture job identities before resuming; reconcile ambiguous deliveries first, then confirm no completed work replayed and only eligible work resumed.</li>
+    <li><b>Private access:</b> On-call uses a named, time-limited account, approved namespace-scoped port-forward and the least privilege required. Follow the CMS account lifecycle for a distinct operator or publisher. Platform Operations owns escalation, approve/grant/revoke log, and revocation when the incident ends. Never share credentials, expose the admin publicly, or paste tokens in logs.</li>
+    <li><b>Deployment-only exception:</b> Prefer a new audited runtime revision or a content version restore. If they cannot be used, restrict the emergency change to the minimum reviewed chart/secret references or pre-existing workflow disables. Log who approved, affected scope/control, reason, UTC start/expiry, expected and actual effective behavior, and reversal owner. Verify env mode or the effective deployment baseline and behavior after the controlled rollout; note the exception alongside Payload audit in the change record, since it is not a Payload publish. Remove the exception after recovery and verify the current runtime revision is effective again. No raw env editor.</li>
+    <li><b>Data loss:</b> Use the <a href="https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/dev/cms/README.md#backup-and-recovery">isolated CNPG/Barman restore procedure</a>. Verify the chosen backup and WAL point, migration state, published projections/audit and credential isolation in a separate private namespace. Never reconnect the live app to the drill. Do not restore an older runtime head over a newer app revision: consumers reject regressions. For actual cutover, Ops must reconcile app and CMS history and demonstrate a monotonic revision before enabling the source. Never delete app or CMS history to force a match.</li>
+  </ul>
+</section>
+
+<section class="card" id="record" data-nav="Evidence">
+  <h2><span class="n">6</span>Change record</h2>
+  <p>Store the evidence in the approved internal change record, not in this HTML file. Browser checklist ticks are for navigation only, not evidence. Keep only the allowlisted identity snapshots, redacted audit and relevant boolean or public observations. Mark skipped checks as unverified, with an owner and reason.</p>
+  <div class="code"><div class="fh"><span class="label">Evidence fields</span><button class="btn" data-copy>Copy</button></div><pre>Environment / network / approved window / change reference:
+Owner / approver / operator / publisher / rollback owner:
+App deployment and pipeline IDs before / after:
+App and CMS identity snapshots before / published / restored:
+Baseline and expected config revisions, editorial version and ETag:
+Publish or restore UTC; each pod + route + first matching UTC + status/revision/age or public behavior:
+Public ingress check and last converged time (seconds):
+Audit references; inventory exceptions and owner approvals:
+Preview-only denial, outage, queue and isolated restore results:
+Pass / fail / unverified; follow-up owner and evidence link:</pre></div>
+</section>
+<footer>Sources: the CMS install guide, runtime config design, checked settings manifest and #733. These instructions do not report a live rehearsal as passed.</footer>
+</main>
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const KEY='lhd:'+(document.body.dataset.doc||location.pathname)+':';
+const store={get(k){try{return localStorage.getItem(KEY+k)}catch(e){return null}},set(k,v){try{localStorage.setItem(KEY+k,v)}catch(e){}}};
+// Theme: 2lovelaces Dark by default; ?theme=light or the toggle switches it; the choice is remembered.
+const root=document.documentElement,tb=$('#theme-toggle');
+function theme(t){root.dataset.theme=t;tb.textContent=t==='dark'?'Light':'Dark';try{localStorage.setItem('lhd-theme',t)}catch(e){}}
+let q=new URLSearchParams(location.search).get('theme'),saved=null;try{saved=localStorage.getItem('lhd-theme')}catch(e){}
+theme(q==='light'||q==='dark'?q:(saved||'dark'));
+tb.addEventListener('click',()=>theme(root.dataset.theme==='dark'?'light':'dark'));
+// Section nav built from section.card[id] > h2 (or data-nav for a shorter label)
+const toc=$('#toc'),secs=$$('section.card[id]');
+secs.forEach(s=>{const a=document.createElement('a');a.href='#'+s.id;a.textContent=s.dataset.nav||($('h2',s)?.textContent||s.id).replace(/^\s*\d+\s*/,'').trim();toc.appendChild(a)});
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)$$('#toc a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s))}
+// Placeholders: input[data-bind=k] fills every [data-fill=k]; the element's original text is the placeholder.
+$$('[data-fill]').forEach(el=>{el.dataset.ph=el.textContent});
+function fill(){$$('input[data-bind]').forEach(i=>{const v=i.value.trim();$$('[data-fill="'+i.dataset.bind+'"]').forEach(el=>{el.textContent=v||el.dataset.ph;el.classList.toggle('empty',!v)})});counts()}
+$$('input[data-bind]').forEach(i=>{if(i.type!=='password'&&i.dataset.save!=='no'){const v=store.get('in:'+i.dataset.bind);if(v)i.value=v;i.addEventListener('input',()=>store.set('in:'+i.dataset.bind,i.value))}i.addEventListener('input',fill)});
+// Character counters: .count[data-for=id][data-max=n]
+function counts(){$$('.count[data-for]').forEach(c=>{const t=document.getElementById(c.dataset.for);if(!t){c.textContent='?';c.classList.add('over');return}const n=[...t.textContent].length,m=+c.dataset.max;c.textContent=n+' / '+m;c.classList.toggle('over',n>m)})}
+// Copy: [data-copy=id] copies that element; [data-copy] with no value copies the nearest .val or pre in its .field/.code/.finding
+async function copy(text){try{await navigator.clipboard.writeText(text)}catch(e){const a=document.createElement('textarea');a.value=text;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}}
+$$('[data-copy]').forEach(b=>{b.addEventListener('click',async()=>{const id=b.dataset.copy,box=b.closest('.field,.code,.finding');const t=id?document.getElementById(id):box&&$('.val,pre',box);if(!t)return;await copy(t.textContent);const l=b.textContent;b.textContent='Copied';b.classList.add('copied');setTimeout(()=>{b.textContent=l;b.classList.remove('copied')},1400)})});
+// Finding filters: .filters button[data-filter=all|crit|high|med|low|ok]
+$$('.filters').forEach(f=>{const scope=f.parentElement;$$('button[data-filter]',f).forEach(b=>{const k=b.dataset.filter,n=k==='all'?$$('.finding',scope).length:$$('.finding[data-sev="'+k+'"]',scope).length;b.textContent+=' ('+n+')';b.addEventListener('click',()=>{$$('button',f).forEach(x=>x.classList.toggle('on',x===b));$$('.finding',scope).forEach(x=>x.classList.toggle('hidden',k!=='all'&&x.dataset.sev!==k))})})});
+// Checklists: ul.checklist[data-list=name]; ticks saved in this browser; .progress[data-for=name] shows the count
+$$('ul.checklist').forEach(ul=>{const name=ul.dataset.list||'list',boxes=$$('input[type=checkbox]',ul);
+ const prog=()=>{const d=boxes.filter(b=>b.checked).length;boxes.forEach(b=>b.closest('li').classList.toggle('done',b.checked));$$('.progress[data-for="'+name+'"]').forEach(p=>{$('span',p).textContent=d+' of '+boxes.length+' done';$('.bar i',p).style.width=(boxes.length?d/boxes.length*100:0)+'%'})};
+ boxes.forEach((b,i)=>{const k='ck:'+name+':'+(b.dataset.k||i);b.checked=store.get(k)==='1';b.addEventListener('change',()=>{store.set(k,b.checked?'1':'0');prog()})});prog()});
+fill();
+})();
+</script>
+</body>
+</html>

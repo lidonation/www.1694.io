@@ -2,6 +2,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig } from 'payload';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { siteDisplay } from './site-display';
 import { appSettingsEndpoints } from './app-settings';
 import { workstreamsGlobal } from './workstreams/global';
 import { editorialDrafts, operationsSettings, publications, runtimeConfigProposals, runtimeConfigRevisions, staff } from './collections';
@@ -19,7 +20,7 @@ export default buildConfig({
   },
   collections: [staff, editorialDrafts, publications, operationsSettings, runtimeConfigRevisions, runtimeConfigProposals],
   endpoints: appSettingsEndpoints,
-  globals: [workstreamsGlobal],
+  globals: [workstreamsGlobal, siteDisplay],
   cookiePrefix: `1694-cms-${process.env.CMS_ENVIRONMENT ?? 'local'}`,
   db: postgresAdapter({
     pool: { connectionString: process.env.CMS_DATABASE_URL, connectionTimeoutMillis: 3000, statement_timeout: 5000 },

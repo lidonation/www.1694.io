@@ -727,6 +727,7 @@
     "mbos": "MBO và Nhóm",
     "entities": "Các tổ chức Cardano",
     "sourceCode": "Mã nguồn",
+    "support": "Hỗ trợ",
     "independence": "Hồ sơ công khai độc lập. Không liên kết với GovTool.",
     "contribution": {
       "title": "Tham gia đóng góp",
@@ -6297,6 +6298,7 @@
     },
     "assist": {
       "title": "Soạn nháp bằng AI",
+      "hint": "Soạn bản tóm tắt và câu trả lời cho danh sách kiểm tra bằng tài khoản OpenRouter của bạn.",
       "intro": "Kết nối tài khoản OpenRouter của bạn để soạn bản tóm tắt và trả lời danh sách kiểm tra. Các yêu cầu được tính vào tín dụng OpenRouter của bạn, không phải của 1694.io.",
       "privacy": "Nội dung hành động và các phần Hiến pháp được trích dẫn sẽ được gửi tới OpenRouter. Bản nháp của bạn thì không.",
       "connect": "Kết nối OpenRouter",

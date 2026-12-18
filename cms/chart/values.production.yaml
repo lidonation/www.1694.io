@@ -1,0 +1,16 @@
+# Use through cms/deploy.sh with an environment-local Ops values file.
+enabled: true
+environment: production
+runtimeConfig:
+  network: mainnet
+  observerService: www-1694-backend-service
+  allowFrom:
+    namespace: voltaire
+    podLabels: {app: nestjs, service: backend}
+workstreams:
+  allowFrom:
+    namespace: voltaire
+    podLabels: {app: nextjs, service: frontend}
+siteDisplay:
+  frontendNamespace: voltaire
+  frontendServiceLabel: frontend

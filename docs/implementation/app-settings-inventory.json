@@ -886,6 +886,15 @@
         "RUNTIME_CONFIG_SOURCE_URL",
         "RUNTIME_CONFIG_STALE_SECONDS"
       ]
+    },
+    {
+      "id": "editorial-cms-bootstrap",
+      "owner": "Platform Operations",
+      "decision": "Private CMS reader origins for site display and CIP-1694 workstreams; deployment-only, never editable in the CMS.",
+      "keys": [
+        "CMS_SITE_DISPLAY_ORIGIN",
+        "WORKSTREAMS_CMS_ORIGIN"
+      ]
     }
   ]
 }

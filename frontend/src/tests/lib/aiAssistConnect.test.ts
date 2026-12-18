@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import {
   aiCallbackPath,
+  clearRationaleResume,
+  rationaleResumeRequested,
   codeChallenge,
   finishAiConnect,
   onAiConnected,
@@ -71,6 +73,44 @@ test('starts in a popup with a fresh verifier kept only in this browser', async 
   ).rejects.toThrow();
   expect(popup.close).toHaveBeenCalled();
   expect(localStorage.getItem(KEY)).toBeNull();
+});
+
+test('a connection started from the rationale dialog returns to that dialog', async () => {
+  vi.spyOn(window, 'open').mockReturnValue(null);
+  const assign = vi.fn();
+  vi.spyOn(window, 'location', 'get').mockReturnValue({
+    ...window.location,
+    href: `${window.location.origin}/en/voting-center/vote?tab=drep`,
+    origin: window.location.origin,
+    assign,
+  });
+  api.post.mockResolvedValue({
+    data: { url: 'https://openrouter.ai/auth?x=1' },
+  });
+  const ref = `${'a'.repeat(64)}#2`;
+  await startAiConnect('openrouter', 'drep', 'en', 'drep1me', ref);
+  expect(assign).toHaveBeenCalledWith('https://openrouter.ai/auth?x=1');
+  const back = new URL(JSON.parse(localStorage.getItem(KEY) ?? '{}').returnTo);
+  expect(back.pathname).toBe('/en/voting-center/vote');
+  expect(back.searchParams.get('tab')).toBe('drep');
+  expect(back.searchParams.get('rationale')).toBe(ref);
+});
+
+test('a resume request names one action and clears without touching the rest of the address', () => {
+  const ref = `${'a'.repeat(64)}#2`;
+  window.history.replaceState(
+    null,
+    '',
+    `/en/voting-center/vote?tab=drep&rationale=${encodeURIComponent(ref)}#queue`,
+  );
+  expect(rationaleResumeRequested(`${'b'.repeat(64)}#0`)).toBe(false);
+  expect(rationaleResumeRequested(ref)).toBe(true);
+  clearRationaleResume();
+  expect(rationaleResumeRequested(ref)).toBe(false);
+  expect(
+    `${window.location.pathname}${window.location.search}${window.location.hash}`,
+  ).toBe('/en/voting-center/vote?tab=drep#queue');
+  window.history.replaceState(null, '', '/');
 });
 
 test('connects with the saved verifier only when the state matches, then tells the dialog', async () => {

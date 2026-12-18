@@ -57,6 +57,11 @@ grep -q 'key: RUNTIME_CONFIG_PROMOTION_PRIVATE_KEY' "$scratch/observer"
 render production $runtime --set runtimeConfig.network=mainnet --set runtimeConfig.promotionKeySecret=promotion-verify > "$scratch/promote"
 grep -q 'key: RUNTIME_CONFIG_PROMOTION_PUBLIC_KEY' "$scratch/promote"
 ! grep -q 'PROMOTION_PRIVATE_KEY' "$scratch/promote" || exit 1
+render preview --set siteDisplay.frontendNamespace=voltaire-preview > "$scratch/display"
+grep -q 'name: cms-payload-site-display' "$scratch/display"
+grep -q 'kubernetes.io/metadata.name: "voltaire-preview"' "$scratch/display"
+grep -q 'matchLabels: {app: nextjs, service: "frontend"}' "$scratch/display"
+! grep -q 'cms-payload-site-display' "$scratch/preview" || exit 1
 # shellcheck disable=SC2086
 render preview $runtime --set workstreams.allowFrom.namespace=voltaire-preview \
   --set workstreams.allowFrom.podLabels.app=nextjs --set workstreams.allowFrom.podLabels.service=frontend > "$scratch/workstreams"

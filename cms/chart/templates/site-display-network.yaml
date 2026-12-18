@@ -1,0 +1,20 @@
+{{- $reader := .Values.siteDisplay | default dict }}
+{{- if and .Values.enabled $reader.frontendNamespace }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "cms.name" . }}-site-display
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels: {app: {{ include "cms.name" . }}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: {{ $reader.frontendNamespace | quote }}}
+          podSelector:
+            matchLabels: {app: nextjs, service: {{ required "siteDisplay.frontendServiceLabel is required" $reader.frontendServiceLabel | quote }}}
+      ports:
+        - {port: 3000, protocol: TCP}
+{{- end }}

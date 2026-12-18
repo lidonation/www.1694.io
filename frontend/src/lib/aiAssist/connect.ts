@@ -43,12 +43,43 @@ export async function codeChallenge(verifier: string) {
 export const aiCallbackPath = (locale: string, provider: AiProviderId) =>
   `/${encodeURIComponent(locale)}/voting-center/connect/${provider}`;
 
-/** Opens the provider's approval page in a popup so the dialog and its draft stay where they are. */
+const RESUME_PARAM = 'rationale';
+
+/** The page to land on after a full-page approval, reopening the rationale dialog for `resume`. */
+function returnAddress(resume?: string) {
+  const url = new URL(window.location.href);
+  if (resume) url.searchParams.set(RESUME_PARAM, resume);
+  return url.toString();
+}
+
+/** Whether the address asks to reopen this action's rationale dialog after a full-page approval. */
+export function rationaleResumeRequested(actionRef: string) {
+  return (
+    new URL(window.location.href).searchParams.get(RESUME_PARAM) === actionRef
+  );
+}
+
+export function clearRationaleResume() {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has(RESUME_PARAM)) return;
+  url.searchParams.delete(RESUME_PARAM);
+  window.history.replaceState(
+    window.history.state,
+    '',
+    `${url.pathname}${url.search}${url.hash}`,
+  );
+}
+
+/**
+ * Opens the provider's approval page in a popup so the dialog and its draft stay where they are.
+ * Pass `resume` (the action ref) from the rationale dialog so a blocked popup's full-page approval reopens it.
+ */
 export async function startAiConnect(
   provider: AiProviderId,
   role: AiRole,
   locale: string,
   credential: string,
+  resume?: string,
 ) {
   // Opened before any await, so the browser still counts it as the person's click.
   const popup = window.open('', '_blank', 'popup,width=520,height=720');
@@ -63,7 +94,7 @@ export async function startAiConnect(
       credential,
       verifier,
       state,
-      returnTo: window.location.href,
+      returnTo: returnAddress(resume),
       startedAt: Date.now(),
     };
     saved = JSON.stringify(pending);

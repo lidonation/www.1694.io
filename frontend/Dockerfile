@@ -22,6 +22,7 @@ RUN pnpm install --frozen-lockfile
 FROM dependencies AS builder
 
 COPY ./frontend .
+COPY cms/src/site-display.contract.ts /cms/src/site-display.contract.ts
 # Shared, dependency-free feed and timeline contracts; preserve their
 # repository-relative paths (src/tests/build/sharedBackendContract.test.ts).
 COPY backend/src/activity/activity.types.ts /backend/src/activity/activity.types.ts
