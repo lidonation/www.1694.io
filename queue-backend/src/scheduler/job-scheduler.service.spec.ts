@@ -1,9 +1,12 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, afterEach, beforeEach } from 'vitest';
 import {
   JobSchedulerService,
   type RetiredQueueOpener,
 } from './job-scheduler.service';
 import { Queues, RETIRED_QUEUES } from '../queue.types';
+
+beforeEach(() => vi.stubEnv('BUDGET_UPSTREAM_SYNC_ENABLED', 'true'));
+afterEach(() => vi.unstubAllEnvs());
 
 const queue = () => ({
   upsertJobScheduler: vi.fn().mockResolvedValue({ id: 'fixture' }),
@@ -105,3 +108,23 @@ describe('recurring jobs', () => {
     for (const q of opened.values()) expect(q.close).toHaveBeenCalled();
   });
 });
+
+it.each([undefined, 'false', '1'])(
+  'removes the hourly sync scheduler with flag %s',
+  async (value) => {
+    vi.stubEnv('BUDGET_UPSTREAM_SYNC_ENABLED', value);
+    const budget = queue();
+    const wallet = queue();
+    await new JobSchedulerService(
+      queue(),
+      wallet,
+      budget,
+      opener().open,
+    ).scheduleRecurringJobs();
+    expect(budget.removeJobScheduler).toHaveBeenCalledWith(
+      'budget-upstream-sync-recurring',
+    );
+    expect(budget.upsertJobScheduler).not.toHaveBeenCalled();
+    expect(wallet.upsertJobScheduler).toHaveBeenCalledOnce();
+  },
+);

@@ -22,6 +22,14 @@ const turnoutAverage = z.object({
   windowEpochs: z.literal(6),
   denominator: z.enum(['epoch_snapshot', 'current', 'mixed', 'unavailable']),
 });
+const turnout = series(
+  z.object({
+    actionId: z.string().min(1),
+    closedEpoch: epoch,
+    percentage: share.nullable(),
+    denominator: z.enum(['epoch_snapshot', 'current', 'unavailable']),
+  }),
+).extend({ rollingAverage: z.array(turnoutAverage) });
 export const drepAnalyticsResponse = z.object({
   period: z.object({ from: epoch, to: epoch }),
   chainEpoch: epoch,
@@ -46,14 +54,9 @@ export const drepAnalyticsResponse = z.object({
   activeDReps: series(count),
   registeredDReps: series(count),
   delegatingAddresses: series(count).extend({ reason: z.string().nullish() }),
-  turnout: series(
-    z.object({
-      actionId: z.string().min(1),
-      closedEpoch: epoch,
-      percentage: share.nullable(),
-      denominator: z.enum(['epoch_snapshot', 'current', 'unavailable']),
-    }),
-  ).extend({ rollingAverage: z.array(turnoutAverage) }),
+  turnout,
+  registeredTurnout: turnout.optional(),
+  registeredStake: series(z.object({ epoch, lovelace: amount })).optional(),
 });
 export type DRepAnalyticsResponse = z.infer<typeof drepAnalyticsResponse>;
 /** One served series; the shape every DRep history read shares. */
@@ -63,4 +66,6 @@ export type DRepSeries<T> = Omit<
 > & { points: T[] };
 
 /** Which DRep population the snapshot and the count charts show. */
-export type DRepPopulationMode = 'active' | 'registered' | 'compare';
+export const drepCohorts = ['active', 'registered', 'retired'] as const;
+export type DRepCohort = (typeof drepCohorts)[number];
+export type DRepPopulationMode = DRepCohort | 'compare';

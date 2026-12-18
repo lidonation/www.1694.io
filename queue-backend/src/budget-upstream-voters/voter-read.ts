@@ -1,11 +1,15 @@
 import { bech32 } from 'bech32';
+import type { z } from 'zod';
 import type { EkklesiaClient } from '../budget-upstream/ekklesia.client';
+import { voterBallotSchema } from '../budget-upstream/upstream.schemas';
 
 type Summary = Awaited<
   ReturnType<EkklesiaClient['listVoters']>
 >['data'][number];
 type Detail = Awaited<ReturnType<EkklesiaClient['getVoter']>>['data'];
-type Label = Detail['votes'][number]['proposals'][number]['vote'][number];
+type Label = z.infer<
+  typeof voterBallotSchema
+>['proposals'][number]['vote'][number];
 type Option = { id: number | 'abstain'; label: Label };
 export type BallotProposalOptions = {
   voteType: string;
@@ -65,7 +69,9 @@ export function projectVoter(
   const ballots = detail.votes.filter(({ _id }) => _id === ballotId);
   if (ballots.length > 1) throw new Error('Duplicate voter ballot');
   if (!ballots.length) return { drepId, votes: [] };
-  const [{ votingPower, proposals: choices }] = ballots;
+  const { votingPower, proposals: choices } = voterBallotSchema.parse(
+    ballots[0],
+  );
   const seen = new Set<string>();
   const votes: VoterVotes['votes'] = [];
   for (const { proposalId, vote } of choices) {

@@ -81,6 +81,7 @@ describe('DRep analytics from the gateway without a database', () => {
     expect(point).toMatchObject({
       epoch: 510,
       registered: 3,
+      registeredLovelace: '9007199254740998',
       active: 2,
       votingPower: {
         delegatedToDReps: '9007199254740993',
@@ -129,7 +130,7 @@ describe('DRep analytics from the gateway without a database', () => {
         active: 2,
         concentration: null,
       });
-      expect(cache.ttl.get('analytics:drep-distribution:v1:510')).toBe(
+      expect(cache.ttl.get('analytics:drep-distribution:v2:510')).toBe(
         DREP_DISTRIBUTION_CURRENT_TTL,
       );
       expect(warn).toHaveBeenCalledWith(
@@ -150,10 +151,10 @@ describe('DRep analytics from the gateway without a database', () => {
     ]);
     const calls = read.mock.calls.length;
     expect(calls).toBe(5);
-    expect(cache.ttl.get('analytics:drep-distribution:v1:514')).toBe(
+    expect(cache.ttl.get('analytics:drep-distribution:v2:514')).toBe(
       DREP_DISTRIBUTION_CURRENT_TTL,
     );
-    expect(cache.ttl.get('analytics:drep-distribution:v1:513')).toBeUndefined();
+    expect(cache.ttl.get('analytics:drep-distribution:v2:513')).toBeUndefined();
     await distribution.read(510, 514);
     expect(read.mock.calls.length).toBe(calls);
   });

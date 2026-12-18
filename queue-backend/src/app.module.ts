@@ -1,3 +1,4 @@
+import { BudgetSyncAlertService } from './budget-upstream-sync/budget-sync-alert.service';
 import { CertifiedFreezeStore } from './budget-upstream-sync/certified-freeze.store';
 import { ClosePowersReader } from './budget-upstream-sync/close-powers.reader';
 import { BudgetUpstreamModule } from './budget-upstream/budget-upstream.module';
@@ -19,22 +20,19 @@ import {
   MAX_FAILED_JOB_AGE,
   MAX_FAILED_JOBS,
 } from './queue.constants';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigService } from '@nestjs/config';
+import { configModule, databaseModule } from './common/database-options';
 import { WalletLinkProofWorker } from './wallet-link-proof/wallet-link-proof.worker';
 import { JobSchedulerModule } from './scheduler/job-scheduler.module';
 import { BullBoardModule } from '@bull-board/nestjs';
 import { ExpressAdapter } from '@bull-board/express';
 import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
 import { BlockfrostModule } from './blockfrost/blockfrost.module';
-import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Module({
   imports: [
     HttpModule,
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: ['.env', '.env.development', '.env.production'],
-    }),
+    configModule(),
     JobSchedulerModule,
     BlockfrostModule,
     BudgetUpstreamModule,
@@ -76,21 +74,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       name: Queues.WALLET_LINK_PROOF,
       adapter: BullMQAdapter,
     }),
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      name: 'default',
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get('DATABASE_HOST', 'web_db'),
-        port: +configService.get('DATABASE_PORT', 5432),
-        username: configService.get('DATABASE_USERNAME', 'voltaire'),
-        password: configService.get('DATABASE_PASSWORD', 'postgres'),
-        database: configService.get('DATABASE_NAME', '1694'),
-        autoLoadEntities: true,
-        synchronize: false,
-      }),
-    }),
+    databaseModule(),
   ],
   providers: [
     AppService,
@@ -98,6 +82,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     WalletLinkProofWorker,
     BudgetUpstreamSyncStore,
     CertifiedFreezeStore,
+    BudgetSyncAlertService,
     ClosePowersReader,
     BudgetUpstreamSyncWorker,
     BudgetUpstreamVotersStore,

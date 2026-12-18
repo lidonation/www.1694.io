@@ -20,7 +20,12 @@ import {
   useDRepAnalyticsContent,
   useDRepTranslations,
 } from './DRepAnalyticsContent';
-import { DRepPopulation, DRepPopulationControl } from './DRepPopulation';
+import {
+  DRepPopulation,
+  DRepPopulationControl,
+  useDRepPopulationSnapshot,
+} from './DRepPopulation';
+import type { DRepPopulationSnapshot } from '@/services/requests/getDRepPopulation';
 import { AnalyticsFrame } from './AnalyticsFrame';
 
 export function DRepAnalytics() {
@@ -33,9 +38,13 @@ export function DRepAnalytics() {
   );
   const period = address.period;
   const history = useAnalyticsHistory('dreps', period, getDRepAnalytics);
+  const population = useDRepPopulationSnapshot();
   return (
     <DRepAnalyticsView
       mode={mode}
+      cohortSnapshot={
+        population.data?.kind === 'complete' ? population.data.data : undefined
+      }
       snapshot={<DRepPopulation mode={mode} showModeControl={false} />}
       scopeControl={<DRepPopulationControl mode={mode} onChange={setMode} />}
       response={history.data}
@@ -52,6 +61,7 @@ export function DRepAnalytics() {
 
 export function DRepAnalyticsView({
   mode = 'compare',
+  cohortSnapshot,
   snapshot,
   scopeControl,
   response,
@@ -62,6 +72,7 @@ export function DRepAnalyticsView({
   onRetry,
 }: {
   mode?: DRepPopulationMode;
+  cohortSnapshot?: DRepPopulationSnapshot;
   snapshot?: React.ReactNode;
   scopeControl?: React.ReactNode;
   response?: DRepAnalyticsResponse;
@@ -71,18 +82,29 @@ export function DRepAnalyticsView({
   refreshing: boolean;
   onRetry: () => void;
 }) {
-  const content = useDRepAnalyticsContent(response, period, onRetry, mode);
+  const content = useDRepAnalyticsContent(
+    response,
+    period,
+    onRetry,
+    mode,
+    cohortSnapshot,
+  );
   const t = useDRepTranslations();
   let data: AnalyticsData = { status: loading ? 'loading' : 'error' };
   if (response) {
     const sources = [
-      response.votingPower,
-      response.concentration,
-      response.activeDReps,
-      response.registeredDReps,
-      response.delegatingAddresses,
-      response.turnout,
-    ].filter((series) => series.status !== 'unavailable');
+      mode === 'registered' ? response.registeredStake : response.votingPower,
+      ...(mode === 'retired'
+        ? []
+        : [response.activeDReps, response.registeredDReps]),
+      ...(mode === 'active' || mode === 'compare'
+        ? [response.concentration, response.turnout]
+        : []),
+      ...(mode === 'registered' ? [response.registeredTurnout] : []),
+      ...(mode === 'compare' ? [response.delegatingAddresses] : []),
+    ]
+      .filter((series) => series !== undefined)
+      .filter((series) => series.status !== 'unavailable');
     const epochs = sources.flatMap((series) =>
       typeof series.latestEpoch === 'number' ? [series.latestEpoch] : [],
     );
@@ -113,7 +135,9 @@ export function DRepAnalyticsView({
             {snapshot}
             {response ? (
               <p className="type-caption text-text-secondary mt-space-4">
-                {t('historyScopeNote')}
+                {mode === 'compare'
+                  ? t('historyScopeNote')
+                  : t(`cohort.${mode}Note`)}
               </p>
             ) : null}
           </>
@@ -121,7 +145,8 @@ export function DRepAnalyticsView({
         scopeControl={scopeControl}
         content={content}
       />
-      {response?.turnout.points.some(
+      {(mode === 'active' || mode === 'compare') &&
+      response?.turnout.points.some(
         (point) => point.denominator === 'current',
       ) ? (
         <p className="type-caption text-text-secondary pb-space-6">

@@ -33,6 +33,15 @@ export interface ActionTurnoutPoint {
   denominator: 'epoch_snapshot' | 'current' | 'unavailable';
 }
 
+export type DRepTurnoutSeries = AnalyticsSeries<ActionTurnoutPoint> & {
+  rollingAverage: EpochPoint<
+    Pick<
+      DRepTurnout,
+      'percentage' | 'actionCount' | 'windowEpochs' | 'denominator'
+    >
+  >[];
+};
+
 export interface DRepAnalytics {
   period: EpochPeriod;
   chainEpoch: number;
@@ -41,12 +50,7 @@ export interface DRepAnalytics {
   activeDReps: AnalyticsSeries<CountPoint>;
   registeredDReps: AnalyticsSeries<CountPoint>;
   delegatingAddresses: AnalyticsSeries<CountPoint>;
-  turnout: AnalyticsSeries<ActionTurnoutPoint> & {
-    rollingAverage: EpochPoint<
-      Pick<
-        DRepTurnout,
-        'percentage' | 'actionCount' | 'windowEpochs' | 'denominator'
-      >
-    >[];
-  };
+  turnout: DRepTurnoutSeries;
+  registeredTurnout: DRepTurnoutSeries;
+  registeredStake: AnalyticsSeries<EpochPoint<{ lovelace: string }>>;
 }

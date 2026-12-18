@@ -37,15 +37,11 @@ function fixture(id) {
     ).reportedFigures;
   if (id === '209') {
     value.data = null;
-    value.record.historicalPoll = {
-      passed: true,
-      submitted: 194,
-      passedCount: 40,
-      closedAt: '2025-05-05T23:59:00Z',
-      respondingStake: 'More than 3.8 billion ADA',
-      sourceName: 'Sample source for historical state',
-      sourceUrl: 'https://example.com',
-      readAt: '2026-11-19',
+    value.record.upstreamPoll = {
+      yesShare: 75.04,
+      responses: 156,
+      state: 'historical-final',
+      certifiedAt: null,
     };
   }
   return value;

@@ -239,33 +239,29 @@ test.each(['light', 'dark'])(
   },
 );
 
-test('historical imported proposal shows source summary and unimported shares without a wallet link', () => {
-  const { container } = renderUi(
+test('a closed Ekklesia ballot decides the proposal, labelled historical final, without a wallet link', () => {
+  renderUi(
     <DecisionCard
       group={group}
       poll={{
-        status: 'not-imported',
-        summary: {
-          passed: true,
-          submitted: 194,
-          passedCount: 40,
-          closedAt: '2025-05-05T23:59:00Z',
-          respondingStake: 'More than 3.8 billion ADA',
-          sourceName: '2025 budget source',
-          sourceUrl: 'https://example.com/source',
+        status: 'upstream',
+        poll: {
+          yesShare: 4.08,
+          responses: 120,
+          state: 'historical-final',
+          certifiedAt: null,
         },
       }}
     />,
   );
-  expect(screen.getByText('Passed the poll')).toBeInTheDocument();
+  expect(screen.getByText('Historical final result')).toBeInTheDocument();
+  expect(screen.getByText('120 responses')).toBeInTheDocument();
   expect(
-    screen.getByText('194 proposals were in the poll; 40 passed.'),
+    screen.getByText('Yes: 4% of Yes and No voting power'),
   ).toBeInTheDocument();
-  expect(screen.getByText('Not imported yet')).toBeInTheDocument();
   expect(
     screen.queryByRole('link', { name: /wallet/i }),
   ).not.toBeInTheDocument();
-  expect(container.textContent).not.toContain('%');
 });
 test.each([
   'committee',
@@ -319,27 +315,6 @@ test('a failed result is announced as an alert', () => {
   expect(screen.getByRole('alert')).toHaveTextContent(
     'The poll result could not be loaded.',
   );
-});
-test('historical source read date is labelled', () => {
-  renderUi(
-    <DecisionCard
-      group={group}
-      poll={{
-        status: 'not-imported',
-        summary: {
-          passed: true,
-          submitted: 194,
-          passedCount: 40,
-          closedAt: '2025-05-05T23:59:00Z',
-          respondingStake: 'More than 3.8 billion ADA',
-          sourceName: '2025 budget source',
-          sourceUrl: 'https://example.com/source',
-          readAt: '2026-11-19',
-        },
-      }}
-    />,
-  );
-  expect(screen.getByText(/Source read/)).toBeInTheDocument();
 });
 test('numeric DAO figures use locale number formatting', () => {
   renderUi(

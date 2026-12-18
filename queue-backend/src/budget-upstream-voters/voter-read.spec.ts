@@ -1,5 +1,6 @@
 import { bech32 } from 'bech32';
 import { describe, expect, it } from 'vitest';
+import { voterSchema } from '../budget-upstream/upstream.schemas';
 import { projectVoter, selectVoters } from './voter-read';
 
 const hex = 'a'.repeat(56);
@@ -75,5 +76,51 @@ describe('Ekklesia voter projection', () => {
     expect(() => projectVoter(detail, hex, 'ballot', new Map())).toThrow(
       /unknown proposal/i,
     );
+  });
+
+  it('reads the budget ballot from a voter who also voted in elections with candidate labels', () => {
+    const proposal = {
+      voteType: 'default',
+      voteOptions: [
+        { id: 1, label: 'Yes' },
+        { id: -1, label: 'No' },
+        { id: 'abstain', label: 'Abstain' },
+      ],
+    };
+    const budget = {
+      _id: '680d1b63565577986442d123',
+      status: 'closed',
+      votingPower: 7703022809848,
+      proposals: [{ proposalId: 'p1', vote: ['No'] }],
+    };
+    // Observed 2026-12-18: committee elections share the voter record.
+    const election = {
+      _id: '6a3ff13334b52f591a6b4f3d',
+      status: 'closed',
+      votingPower: 7703022809848,
+      proposals: [{ proposalId: 'e1', vote: ['Cardano Curia', 'Jack'] }],
+    };
+    const detail = voterSchema.parse({
+      userId: hex,
+      votes: [election, budget, { _id: 'poll', weighted: true }],
+    });
+    expect(
+      projectVoter(detail, hex, budget._id, new Map([['p1', proposal]])),
+    ).toEqual({
+      drepId: `hex:${hex}`,
+      power: '7703022809848',
+      votes: [{ proposalId: 'p1', options: [{ id: -1, label: 'No' }] }],
+    });
+    // The budget ballot itself is still held to Yes, No and Abstain.
+    const invalid = voterSchema.parse({
+      userId: hex,
+      votes: [{ ...budget, proposals: [{ proposalId: 'p1', vote: ['Jack'] }] }],
+    });
+    expect(() =>
+      projectVoter(invalid, hex, budget._id, new Map([['p1', proposal]])),
+    ).toThrow();
+    expect(() =>
+      voterSchema.parse({ userId: hex, votes: [{ status: 'closed' }] }),
+    ).toThrow();
   });
 });

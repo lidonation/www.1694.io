@@ -57,6 +57,19 @@ As with the app, `DEPLOY_WEBSITE` must also be `true`. `build_payload` passes it
 
 Pressing **payload-production** is the production approval: check the Preview job, the CMS readiness and backups, and the #733 rehearsal steps first. This instance has no protected-environment approvers, so limit who can run it through branch protection on `main`.
 
+#### Current provisioning (December 2026)
+
+Both `voltaire-preview` and `voltaire` hold the same Secret names, with different values per environment:
+
+| Secret | Keys | Use |
+| --- | --- | --- |
+| `cms-payload-session` | `PAYLOAD_SECRET` | `sessionSecret` |
+| `cms-payload-runtime-config-read` | `RUNTIME_CONFIG_READ_TOKEN` | `runtimeConfig.readTokenSecret`, shared with the backend's `backend.runtimeConfig.readTokenSecret` |
+| `cms-payload-backup` | `ACCESS_KEY_ID`, `SECRET_ACCESS_KEY`, `REGION` | `database.backup.credentialsSecret` |
+| `cms-governance-db-ro` | `username`, `password`, `host`, `port`, `dbname` | Read-only login (`cms_governance_ro`) on the app database. It can only `SELECT` the governance tables, and its sessions default to read-only with a 5 s statement timeout. Not wired into the chart yet. |
+
+Backups go to `s3://cms-payload-backups/<namespace>` on the in-cluster RustFS (`https://storage.2lovelaces.com`) while the B2 account is suspended. Each environment's RustFS user (`cms-payload-backup-<namespace>`) can write only its own prefix. This is not off-cluster. When B2 returns, provision a scoped B2 key, replace `cms-payload-backup`, and update `destination` and `endpoint` in both `PAYLOAD_OPS_VALUES` variables.
+
 ### Account lifecycle
 
 Payload signup and password-reset endpoints are disabled. An Ops user with approved `pods/exec` access provisions each staff member, rotates their password or changes their role using the same CLI. Use a password manager and pipe the password on stdin; never pass it in an argument. During revocation, the CLI deletes the account, invalidating sessions; repeat in every environment where the account exists. Audit grant/revoke requests in the operator change log; do not log the password.

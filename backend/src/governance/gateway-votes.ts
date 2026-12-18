@@ -55,6 +55,7 @@ const tallyData = z.object({
         abstain: lovelace,
         not_voted: lovelace,
         always_no_confidence: lovelace,
+        inactive: lovelace.optional(),
       })
       .nullable(),
   }),

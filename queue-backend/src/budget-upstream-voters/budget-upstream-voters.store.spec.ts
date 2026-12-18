@@ -4,7 +4,15 @@ import { ConfigService } from '@nestjs/config';
 import { bech32 } from 'bech32';
 import { DelayedError } from 'bullmq';
 import { DataSource } from 'typeorm';
-import { afterAll, beforeAll, expect, it, vi } from 'vitest';
+import {
+  afterAll,
+  beforeAll,
+  expect,
+  it,
+  vi,
+  afterEach,
+  beforeEach,
+} from 'vitest';
 import { BudgetUpstreamStorage1797001009000 } from '../../../backend/src/migrations/1797001009000-BudgetUpstreamStorage';
 import { BudgetUpstreamVoterSync1797001010000 } from '../../../backend/src/migrations/1797001010000-BudgetUpstreamVoterSync';
 import { ProviderDeferred } from '../blockfrost/request-budget';
@@ -14,6 +22,9 @@ import {
   type VoterPassProgress,
 } from './budget-upstream-voters.store';
 import { BudgetUpstreamVotersWorker } from './budget-upstream-voters.worker';
+
+beforeEach(() => vi.stubEnv('BUDGET_UPSTREAM_SYNC_ENABLED', 'true'));
+afterEach(() => vi.unstubAllEnvs());
 
 const databaseUrl = process.env.BUDGET_TEST_DATABASE_URL;
 const schema = `upstream_voters_${randomUUID().replaceAll('-', '')}`;
@@ -303,4 +314,13 @@ it('surfaces a listing failure without advancing the job', async () => {
   const run = vi.fn().mockRejectedValue(error);
   const worker = new BudgetUpstreamVotersWorker({ run } as never);
   await expect(worker.process({ progress: 0 } as never)).rejects.toBe(error);
+});
+
+it('ignores queued voter work when disabled', async () => {
+  vi.stubEnv('BUDGET_UPSTREAM_SYNC_ENABLED', 'false');
+  const run = vi.fn();
+  await new BudgetUpstreamVotersWorker({ run } as never).process({
+    progress: 0,
+  } as never);
+  expect(run).not.toHaveBeenCalled();
 });

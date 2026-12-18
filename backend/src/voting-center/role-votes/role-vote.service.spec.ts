@@ -817,6 +817,12 @@ describe('signing and sending', () => {
         },
       };
       const { groups } = await service.plan(request, selfPay);
+      expect(groups).toHaveLength(1);
+      const [group] = groups;
+      expect(group.voteBytes).toHaveLength(votes.length);
+      expect(group.voteBytes.every((bytes) => bytes > 0)).toBe(true);
+      expect(group.overheadBytes).toBeGreaterThanOrEqual(0);
+      expect(group.overheadBytes + group.voteBytes[0]).toBe(group.size);
       const {
         batchId,
         transactions: [kept],

@@ -11,6 +11,7 @@ import { errorSummary } from './upstream-error';
 import {
   canonicalJson,
   certification,
+  legacyFinal,
   normalizePowers,
   type CertificationRow,
   type FinalVoterPass,
@@ -152,16 +153,30 @@ export class CertifiedFreezeStore {
     );
     if (source?.ballot_voting?.status !== 'closed' || source.last_error)
       return null;
-    const rows: (CertificationRow & { options: unknown })[] = await db.query(
+    const rows: (CertificationRow & {
+      options: unknown;
+      final: boolean;
+      updated_at: string | null;
+    })[] = await db.query(
       `
       SELECT p.ballot_proposal_id AS id,
         CASE WHEN p.payload->'ballot' IS NOT NULL THEN jsonb_build_object(
           'voteType',p.payload->'ballot'->'voteType','voteOptions',p.payload->'ballot'->'voteOptions') END AS options,
-        CASE WHEN r.state='certified' AND p.payload->'ballot'->>'ballotId'=$3
-          AND p.payload->'ballot'->'result'->>'ballotId'=$3
-          AND p.payload->'ballot'->'result'->>'proposalId'=p.ballot_proposal_id THEN to_char(r.certified_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') END AS at,
-        r.certified_snapshot_id AS snapshot, r.certified_version AS version
+        CASE WHEN r.state='certified' AND l.linked THEN to_char(r.certified_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') END AS at,
+        r.certified_snapshot_id AS snapshot, r.certified_version AS version,
+        -- A final marker alone does not guarantee a complete tally. The reader prefers
+        -- the DRep group when present, so require every declared option there too.
+        COALESCE(r.state='live' AND r.options->>'source'='final' AND l.linked
+          AND r.options->'results' @> l.required
+          AND (r.options->>'resultsByGroup' IS NULL OR r.options#>'{resultsByGroup,drep,results}' @> l.required),
+          false) AS final,
+        p.payload->'ballot'->'result'->>'updatedAt' AS updated_at
       FROM budget_upstream_proposal p LEFT JOIN budget_upstream_result r USING (group_slug,cycle_slug,ballot_proposal_id)
+      CROSS JOIN LATERAL (SELECT COALESCE(p.payload->'ballot'->>'ballotId'=$3
+          AND p.payload->'ballot'->'result'->>'ballotId'=$3
+          AND p.payload->'ballot'->'result'->>'proposalId'=p.ballot_proposal_id, false) AS linked,
+          (SELECT jsonb_agg(jsonb_build_object('id',opt->'id','label',opt->'label'))
+           FROM jsonb_array_elements(p.payload->'ballot'->'voteOptions') opt) AS required) l
       WHERE p.group_slug=$1 AND p.cycle_slug=$2 AND p.ballot_proposal_id IS NOT NULL
       ORDER BY p.ballot_proposal_id COLLATE "C"`,
       [...key, source.ballot_id],
@@ -176,14 +191,27 @@ export class CertifiedFreezeStore {
         ]),
       )
       .digest('hex');
-    const certified = certification(
-      { id: source.ballot_id, ...voting, proposalCount },
+    const ballot = { id: source.ballot_id, ...voting, proposalCount };
+    const pass =
       source.voter_sync?.scope === voterScope
         ? source.voter_sync.final
-        : undefined,
-      rows,
-    );
-    if (!certified) return null;
+        : undefined;
+    const certified =
+      certification(ballot, pass, rows) ??
+      legacyFinal(
+        ballot,
+        pass,
+        rows.map(({ id, final, updated_at }) => ({
+          id,
+          final,
+          updatedAt: updated_at,
+        })),
+      );
+    if (
+      !certified ||
+      (certified.basis === 'legacy-final' && source.state !== 'closed')
+    )
+      return null;
     return {
       certified,
       ballot: source.ballot_id,
@@ -198,7 +226,7 @@ export class CertifiedFreezeStore {
       version: number;
       cache: UpstreamCache;
     })[] = await this.db.query(`
-      SELECT group_slug,cycle_slug,ballot_id,(certification->>'version')::integer AS version, etags->'ballotProposals' AS cache
+      SELECT group_slug,cycle_slug,ballot_id,COALESCE((certification->>'version')::integer,0) AS version, etags->'ballotProposals' AS cache
       FROM budget_upstream_source WHERE frozen_at IS NOT NULL AND certification IS NOT NULL
       ORDER BY group_slug,cycle_slug`);
     for (const cycle of cycles) {
@@ -215,16 +243,12 @@ export class CertifiedFreezeStore {
           cycle.version,
         );
         if (version <= cycle.version) continue;
-        const inserted = await this.db.query<{ observed_version: number }[]>(
+        await this.db.query(
           `INSERT INTO budget_upstream_recertification
           (group_slug,cycle_slug,observed_day,observed_version) VALUES ($1,$2,(now() AT TIME ZONE 'UTC')::date,$3)
-          ON CONFLICT DO NOTHING RETURNING observed_version`,
+          ON CONFLICT DO NOTHING`,
           [cycle.group_slug, cycle.cycle_slug, version],
         );
-        if (inserted.length)
-          this.logger.error(
-            `Ekklesia re-certified ${cycle.group_slug}/${cycle.cycle_slug}: version ${cycle.version} → ${version}; frozen data unchanged`,
-          );
       } catch (error) {
         this.logger.warn(
           `Could not check frozen Ekklesia cycle ${cycle.group_slug}/${cycle.cycle_slug} (${error instanceof Error ? error.name : 'unknown error'})`,

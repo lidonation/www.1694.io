@@ -1,3 +1,5 @@
+import { BudgetSyncAlertService } from './budget-sync-alert.service';
+import { budgetUpstreamSyncEnabled } from '../budget-upstream/sync-enabled';
 import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
 import { DelayedError, Job, Queue } from 'bullmq';
@@ -11,11 +13,13 @@ export class BudgetUpstreamSyncWorker extends WorkerHost {
   constructor(
     private readonly store: BudgetUpstreamSyncStore,
     @InjectQueue(Queues.BUDGET_UPSTREAM_VOTERS) private readonly voters: Queue,
+    private readonly alerts: BudgetSyncAlertService,
   ) {
     super();
   }
 
   async process(job: Job, token?: string) {
+    if (!budgetUpstreamSyncEnabled()) return;
     const progress = job.progress;
     const completed = new Set<string>(
       progress &&
@@ -44,6 +48,8 @@ export class BudgetUpstreamSyncWorker extends WorkerHost {
       // A broken cycle must not starve other cycles that synced successfully.
       if (completed.size) await this.enqueueVoters(job);
       throw error;
+    } finally {
+      await this.alerts.report();
     }
     if (result.completed) await this.enqueueVoters(job);
     return result;

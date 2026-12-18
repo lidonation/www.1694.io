@@ -1,3 +1,4 @@
+import { budgetUpstreamSyncEnabled } from '../budget-upstream/sync-enabled';
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import type { Queue } from 'bullmq';
@@ -8,6 +9,7 @@ export const RETIRED_QUEUE_OPENER = Symbol('RETIRED_QUEUE_OPENER');
 
 /** The slice of a BullMQ queue the scheduler uses. */
 export type ScheduledQueue = Pick<Queue, 'upsertJobScheduler'>;
+type BudgetScheduledQueue = ScheduledQueue & Pick<Queue, 'removeJobScheduler'>;
 export type RetiredQueue = Pick<Queue, 'removeJobScheduler' | 'close'>;
 export type RetiredQueueOpener = (name: string) => RetiredQueue;
 
@@ -24,7 +26,7 @@ export class JobSchedulerService implements OnModuleInit {
     @InjectQueue(Queues.WALLET_LINK_PROOF)
     private readonly walletLinkProofQueue: ScheduledQueue,
     @InjectQueue(Queues.BUDGET_UPSTREAM_SYNC)
-    private readonly budgetUpstreamSyncQueue: ScheduledQueue,
+    private readonly budgetUpstreamSyncQueue: BudgetScheduledQueue,
     @Inject(RETIRED_QUEUE_OPENER)
     private readonly openRetired: RetiredQueueOpener,
   ) {}
@@ -48,6 +50,13 @@ export class JobSchedulerService implements OnModuleInit {
     for (const job of schedules) {
       const queue = queues[job.queue];
       if (!queue) throw new Error(`Unknown recurring queue: ${job.queue}`);
+      if (
+        job.queue === String(Queues.BUDGET_UPSTREAM_SYNC) &&
+        !budgetUpstreamSyncEnabled()
+      ) {
+        await this.budgetUpstreamSyncQueue.removeJobScheduler(job.id);
+        continue;
+      }
       await queue.upsertJobScheduler(
         job.id,
         { pattern: job.pattern },

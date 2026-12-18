@@ -17,6 +17,7 @@
     "queue": {
       "type": "object",
       "properties": {
+        "budgetUpstreamSyncEnabled": { "type": "boolean" },
         "ekklesiaApiUrl": { "type": "string", "pattern": "^https?://[^/]+" },
         "intersectProposalModuleUrl": { "type": "string", "pattern": "^https?://[^/]+" }
       }

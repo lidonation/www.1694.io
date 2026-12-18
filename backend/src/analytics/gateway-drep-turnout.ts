@@ -9,7 +9,7 @@ import type { GatewayTally, GatewayVotes } from '../governance/gateway-votes';
 import { isoDate } from '../governance-actions/governance-action-freshness';
 import type {
   ActionTurnoutPoint,
-  DRepAnalytics,
+  DRepTurnoutSeries,
   EpochPeriod,
 } from './drep-analytics.types';
 import { closedEpoch } from './voting-bodies-analytics.service';
@@ -22,7 +22,7 @@ export async function readGatewayDRepTurnout(
   actions: Pick<GatewayActions, 'listActions'>,
   votes: Pick<GatewayVotes, 'tally'>,
   period: EpochPeriod,
-): Promise<DRepAnalytics['turnout']> {
+): Promise<DRepTurnoutSeries & { registered: DRepTurnoutSeries }> {
   const ledger: ActionList | null = await actions
     .listActions()
     .catch((error: unknown): null => {
@@ -31,10 +31,10 @@ export async function readGatewayDRepTurnout(
       );
       return null;
     });
-  if (!ledger)
-    return {
+  if (!ledger) {
+    const unavailable = {
       source,
-      status: 'unavailable',
+      status: 'unavailable' as const,
       reason: 'proposal_list_unavailable',
       onRecordFromEpoch: null,
       latestEpoch: null,
@@ -42,6 +42,8 @@ export async function readGatewayDRepTurnout(
       points: [],
       rollingAverage: [],
     };
+    return { ...unavailable, registered: unavailable };
+  }
   const closed = ledger.actions.flatMap((action) => {
     const epoch = closedEpoch(action);
     return epoch === null || epoch > ledger.epoch ? [] : [{ action, epoch }];
@@ -59,11 +61,16 @@ export async function readGatewayDRepTurnout(
       .sort(
         (a, b) => a.epoch - b.epoch || a.action.id.localeCompare(b.action.id),
       ),
-    async ({ action, epoch }): Promise<ActionTurnoutPoint> => {
+    async ({ action, epoch }) => {
       const tally: GatewayTally | null = await votes
         .tally(action)
         .catch((): null => null);
-      let percentage: number | null = null;
+      let activePercentage: number | null = null;
+      let registeredPercentage: number | null = null;
+      const share = (cast: bigint, total: bigint) =>
+        total > 0n
+          ? Number((cast * 100_000_000n + total / 2n) / total) / 1_000_000
+          : null;
       if (
         tally &&
         !tally.open &&
@@ -74,25 +81,52 @@ export async function readGatewayDRepTurnout(
         const { yes, no, abstain, not_voted } = tally.drep.lovelace;
         const cast = BigInt(yes) + BigInt(no) + BigInt(abstain);
         const active = cast + BigInt(not_voted);
-        if (active > 0n)
-          percentage =
-            Number((cast * 100_000_000n + active / 2n) / active) / 1_000_000;
+        activePercentage = share(cast, active);
+        const inactive = tally.drep.lovelace.inactive;
+        if (inactive !== undefined)
+          registeredPercentage = share(cast, active + BigInt(inactive));
       }
-      return {
+      const point = (percentage: number | null): ActionTurnoutPoint => ({
         actionId: action.id,
         closedEpoch: epoch,
         percentage,
         denominator: percentage === null ? 'unavailable' : 'epoch_snapshot',
+      });
+      return {
+        active: point(activePercentage),
+        registered: point(registeredPercentage),
       };
     },
   );
+  return {
+    ...summarize(
+      observations.map((point) => point.active),
+      period,
+      ledger,
+      first,
+    ),
+    registered: summarize(
+      observations.map((point) => point.registered),
+      period,
+      ledger,
+      first,
+    ),
+  };
+}
+
+function summarize(
+  observations: ActionTurnoutPoint[],
+  period: EpochPeriod,
+  ledger: ActionList,
+  first: number | null,
+): DRepTurnoutSeries {
   const byEpoch = new Map<number, ActionTurnoutPoint[]>();
   for (const point of observations) {
     const existing = byEpoch.get(point.closedEpoch);
     if (existing) existing.push(point);
     else byEpoch.set(point.closedEpoch, [point]);
   }
-  const rollingAverage: DRepAnalytics['turnout']['rollingAverage'] = [];
+  const rollingAverage: DRepTurnoutSeries['rollingAverage'] = [];
   for (
     let epoch = Math.max(period.from, first ?? Infinity);
     epoch <= Math.min(period.to, ledger.epoch);
@@ -125,7 +159,7 @@ export async function readGatewayDRepTurnout(
   const partial =
     ledger.epoch < period.to ||
     observations.some(({ percentage }) => percentage === null);
-  let status: DRepAnalytics['turnout']['status'] = 'complete';
+  let status: DRepTurnoutSeries['status'] = 'complete';
   if (noTallies) status = 'unavailable';
   else if (partial) status = 'partial';
   return {

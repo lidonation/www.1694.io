@@ -3646,13 +3646,7 @@
     "daoLink": "在 Clarity 上打开该 DAO 的投票",
     "decisions": "目前的决定",
     "notPublished": "未发布",
-    "passed": "通过民意调查",
-    "historical": "民意调查中共有 {submitted} 项提案；{passed} 项通过。",
-    "closedAt": "民意调查关闭时间",
-    "stake": "参与回应的质押量",
-    "historicalShares": "此提案的赞成和反对占比",
-    "unnamedGroup": "该团体",
-    "sourceRead": "来源读取时间"
+    "unnamedGroup": "该团体"
   },
   "pollResponse": {
     "title": "回应民意调查",
