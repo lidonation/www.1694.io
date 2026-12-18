@@ -42,6 +42,36 @@ function view(
     />,
   );
 }
+test('the same search and filter controls stay mounted when streamed results arrive', async () => {
+  const { promise, resolve } =
+    Promise.withResolvers<ActionRead<GovernanceActionsPage>>();
+  await act(async () => {
+    renderUi(
+      <OnChainActionList
+        state={parseActionListParams({ q: 'Amaru', status: 'enacted' }).state}
+        result={promise}
+      />,
+    );
+  });
+  const search = screen.getByRole('searchbox');
+  const filters = screen.getAllByRole('combobox');
+  expect(search).toHaveValue('Amaru');
+  expect(filters).toHaveLength(3);
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Loading governance actions…',
+  );
+  search.focus();
+  await act(async () => resolve({ kind: 'ok', data: empty }));
+  expect(
+    screen.getByRole('heading', { name: 'No governance actions match' }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole('searchbox')).toBe(search);
+  const mounted = screen.getAllByRole('combobox');
+  expect(mounted).toHaveLength(filters.length);
+  filters.forEach((filter, index) => expect(mounted[index]).toBe(filter));
+  expect(search).toHaveFocus();
+});
+
 test('empty has an h2, a sentence and no CTA; no-match has Clear filters', () => {
   const { unmount } = view();
   expect(
@@ -84,6 +114,26 @@ test('failed is an alert with retry, not an empty result or fabricated count/sou
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(navigation.refresh).toHaveBeenCalled();
 });
+test('a failed new search never reuses another query’s stale results', async () => {
+  const { rerender } = view({ kind: 'ok', data: { ...empty, stale: true } });
+  const search = screen.getByRole('searchbox');
+  await act(async () => {
+    rerender(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <OnChainActionList
+          state={parseActionListParams({ q: 'Amaru' }).state}
+          result={Promise.resolve({ kind: 'unavailable' } as const)}
+        />
+      </NextIntlClientProvider>,
+    );
+  });
+  expect(screen.getByRole('searchbox')).toBe(search);
+  expect(screen.queryByText('Data may be stale')).toBeNull();
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'We could not load governance actions',
+  );
+});
+
 test('staleness trusts only the API and survives a failed refresh until fresh success', () => {
   const state = parseActionListParams({}).state;
   const { rerender } = view({ kind: 'ok', data: { ...empty, stale: true } });

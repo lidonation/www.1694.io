@@ -36,12 +36,113 @@ function choose(label: string, option: string) {
     .contains(new RegExp(`^${option}$`))
     .click();
 }
-describe('On chain action list (#417)', () => {
-  beforeEach(() => {
-    cy.intercept('**/auth/session', { statusCode: 401, body: {} });
-    cy.intercept('**/epochs/latest/parameters', { epoch: 670 });
-    cy.intercept('**/misc/epochs/first', { no: 0, start_time: 1506203091 });
+const heading = () => cy.get('[data-action-frame="list"] h1:visible');
+const searchBox = () =>
+  cy.get('[data-on-chain-list] input[type="search"]:visible');
+const configureList = (state: Record<string, unknown> = {}) =>
+  cy.request(
+    'POST',
+    `${Cypress.expose('backendUrl')}/__action-list-fixture`,
+    state,
+  );
+
+describe('Streaming governance action results (#704)', () => {
+  beforeEach(stubListSession);
+  afterEach(() => configureList());
+
+  it('streams a localized heading and URL-selected controls before the server list resolves', () => {
+    visit();
+    configureList({ delay: 4000 });
+    cy.window().then(async (win) => {
+      const response = await win.fetch(
+        '/de/cardano-governance-actions?q=Amaru&status=enacted',
+        { headers: { Accept: 'text/html' } },
+      );
+      expect(response.status).to.equal(200);
+      expect(response.headers.get('x-robots-tag')).to.equal('noindex, follow');
+      const reader = response.body!.getReader();
+      const decoder = new TextDecoder();
+      let shell = '';
+      try {
+        while (
+          !shell.includes('value="Amaru"') ||
+          !shell.includes('role="combobox"')
+        ) {
+          const { value, done } = await reader.read();
+          expect(done, 'search field arrived in the stream').to.equal(false);
+          shell += decoder.decode(value, { stream: true });
+        }
+        expect(shell).to.contain('Governance-Aktionen');
+        expect(shell).not.to.contain('Amaru browser acceptance action 1');
+      } finally {
+        await reader.cancel();
+      }
+    });
   });
+
+  it('keeps focus and controls during delayed search and announces delayed pagination', () => {
+    cy.viewport(1280, 1000);
+    visit();
+    visibleResults().should('have.length', 10);
+    heading().as('listHeading', { type: 'static' });
+    searchBox().as('searchBox', { type: 'static' });
+    configureList({ delay: 1800 });
+    searchBox().type('Amaru{enter}');
+    cy.contains('[role="status"]', 'Loading governance actions…').should(
+      'be.visible',
+    );
+    searchBox().should('have.focus').and('have.value', 'Amaru');
+    cy.get('[data-on-chain-list] [role="combobox"]:visible').should(
+      'have.length',
+      3,
+    );
+    cy.location('search').should('equal', '?q=Amaru');
+    cy.get('@searchBox').should('have.focus').and('have.value', 'Amaru');
+    cy.contains('a', 'Next').click();
+    cy.contains('[role="status"]', 'Loading page 2…').should('be.visible');
+    cy.location('search').should('equal', '?q=Amaru&page=2');
+    visibleResults().first().find('a').first().should('have.focus');
+    cy.get('@listHeading')
+      .should('be.visible')
+      .and('have.text', 'Governance actions');
+  });
+
+  it('keeps the heading and filters when results are empty, stale or unavailable', () => {
+    configureList({ empty: true });
+    visit();
+    cy.contains('h2', 'No governance actions yet').should('be.visible');
+    configureList({ stale: true });
+    choose('Status', 'Enacted');
+    cy.get('[data-action-stale]').should('contain.text', 'Data may be stale');
+    visibleResults().should('have.length', 10);
+    configureList({ status: 503 });
+    cy.contains('button', 'Check again').click();
+    cy.contains(
+      '[role="alert"]',
+      'We could not load governance actions',
+    ).should('be.visible');
+    cy.get('[data-action-stale]').should('be.visible');
+    visibleResults().should('have.length', 10);
+    heading().should('have.text', 'Governance actions');
+    searchBox().should('be.enabled');
+    configureList();
+    cy.contains('button', 'Check again').click();
+    cy.get('[data-action-stale]').should('not.exist');
+    cy.contains(
+      '[role="alert"]',
+      'We could not load governance actions',
+    ).should('not.exist');
+  });
+});
+
+function stubListSession() {
+  cy.intercept('**/auth/session', { statusCode: 401, body: {} });
+  cy.intercept('**/epochs/latest/parameters', { epoch: 670 });
+  cy.intercept('**/misc/epochs/first', { no: 0, start_time: 1506203091 });
+}
+
+describe('On chain action list (#417)', () => {
+  beforeEach(stubListSession);
   it('search/filter/page survive opening an action, Back and reload; clear preserves sort', () => {
     cy.viewport(1280, 1000);
     visit();

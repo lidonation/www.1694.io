@@ -6,7 +6,9 @@ import type {
 
 export type ActionListProps = {
   state: ActionListState;
-  result: ActionRead<GovernanceActionsPage>;
+  result:
+    | ActionRead<GovernanceActionsPage>
+    | Promise<ActionRead<GovernanceActionsPage>>;
   loading?: boolean;
   dropped?: string[];
 };

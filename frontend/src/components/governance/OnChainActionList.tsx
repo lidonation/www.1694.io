@@ -1,6 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState, useTransition } from 'react';
+import {
+  Suspense,
+  use,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useDebouncedCallback } from 'use-debounce';
 import { useRouter } from 'next/navigation';
@@ -39,6 +46,17 @@ const governanceActionPath = headerDestinations.onChain;
 
 type Action = GovernanceActionsPage['data'][number];
 
+function useActionLabels() {
+  const reference = useTranslations('governanceReference');
+  const typeLabel = (type: Action['type']) =>
+    reference(`type.${actionTypeKeys[type]}`);
+  const statusLabel = (status: Action['status']) =>
+    status === 'voting'
+      ? reference('status.votingOpen')
+      : reference(`status.${status}`);
+  return { reference, typeLabel, statusLabel };
+}
+
 export function OnChainActionList({
   state: observedState,
   result,
@@ -46,35 +64,13 @@ export function OnChainActionList({
   dropped = [],
 }: ActionListProps) {
   const t = useTranslations('governanceActionList');
-  const reference = useTranslations('governanceReference');
-  const locale = useLocale();
-  const formatAda = useAdaFormatter();
+  const { typeLabel, statusLabel } = useActionLabels();
   // Browser tests wait for this before typing: keystrokes in the server-rendered
   // search field before hydration never reach React or the URL.
   const hydrated = useIsClient();
   const { refresh } = useRouter();
   const [refreshing, startRefresh] = useTransition();
   const retry = () => startRefresh(() => refresh());
-  const results = useRef<HTMLElement>(null);
-  const previousState = useRef(observedState);
-  useEffect(() => {
-    const previous = previousState.current;
-    previousState.current = observedState;
-    if (
-      previous.page === observedState.page ||
-      previous.q !== observedState.q ||
-      previous.type !== observedState.type ||
-      previous.status !== observedState.status ||
-      previous.sort !== observedState.sort ||
-      result.kind !== 'ok' ||
-      result.data.data.length === 0
-    )
-      return;
-    const selector = window.matchMedia('(min-width: 1024px)').matches
-      ? 'table tbody a'
-      : 'ul li a';
-    results.current?.querySelector<HTMLAnchorElement>(selector)?.focus();
-  }, [observedState, result]);
   const normalized = writeActionListParams(observedState).toString();
   const hasDropped = dropped.length > 0;
   useEffect(() => {
@@ -112,29 +108,210 @@ export function OnChainActionList({
     write({ q: '', type: undefined, status: undefined });
     searchForm.current?.querySelector('input')?.focus();
   };
+  return (
+    <div
+      data-on-chain-list
+      data-on-chain-hydrated={hydrated ? 'true' : undefined}
+      className="gap-space-6 pb-space-9 flex min-w-0 flex-col"
+    >
+      <header className="gap-space-3 flex max-w-[80ch] flex-col items-start">
+        <p className="type-body text-text-secondary">{t('lead')}</p>
+        <Link
+          href={`${headerDestinations.cip1694}#governance-actions`}
+          className={cx(
+            'type-body text-action-primary rounded-small underline underline-offset-4',
+            focusRing,
+          )}
+        >
+          {t('what')}
+        </Link>
+      </header>
+      {hasDropped && (
+        <Alert kind="warning" title={t('droppedTitle')}>
+          {t('droppedHelp', { values: dropped.join(', ') })}
+        </Alert>
+      )}
+      <div className="gap-space-3 grid min-w-0 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <form
+          ref={searchForm}
+          role="search"
+          aria-label={t('search')}
+          className="min-w-0"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!composing.current) {
+              search.cancel();
+              write({ q: draft });
+            }
+          }}
+        >
+          <SearchField
+            label={t('search')}
+            placeholder={t('search')}
+            name="q"
+            maxLength={512}
+            value={draft}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint="search"
+            onChange={(event) => {
+              setDraft(event.currentTarget.value);
+              if (!composing.current) search(event.currentTarget.value);
+            }}
+            onCompositionStart={() => {
+              composing.current = true;
+              search.cancel();
+            }}
+            onCompositionEnd={(event) => {
+              composing.current = false;
+              search(event.currentTarget.value);
+            }}
+            onClear={() => {
+              search.cancel();
+              setDraft('');
+              write({ q: '' });
+            }}
+          />
+        </form>
+        <div className="gap-space-3 flex min-w-0 flex-wrap items-center lg:col-start-1 lg:row-start-2">
+          <SelectButton
+            label={t('columns.type')}
+            showLabel
+            value={state.type ?? 'any'}
+            options={[
+              { value: 'any', label: t('any') },
+              ...actionTypes.map((value) => ({
+                value,
+                label: typeLabel(value),
+              })),
+            ]}
+            onValueChange={(value) =>
+              change({ type: actionTypes.find((type) => type === value) })
+            }
+          />
+          <SelectButton
+            label={t('columns.status')}
+            showLabel
+            value={state.status ?? 'any'}
+            options={[
+              { value: 'any', label: t('any') },
+              ...actionStatuses.map((value) => ({
+                value,
+                label: statusLabel(value),
+              })),
+            ]}
+            onValueChange={(value) =>
+              change({
+                status: actionStatuses.find((status) => status === value),
+              })
+            }
+          />
+          {(draft || state.type || state.status) && (
+            <Button variant="text" onClick={clear}>
+              {t('clear')}
+            </Button>
+          )}
+        </div>
+        <div className="gap-space-3 flex min-w-0 flex-wrap items-center lg:col-start-2 lg:row-start-1 lg:justify-end">
+          <span className="type-label text-text-secondary">{t('sortBy')}</span>
+          <SelectButton
+            label={t('sortBy')}
+            value={state.sort}
+            options={actionListSorts.map((value) => ({
+              value,
+              label: t(`sort.${value}`),
+            }))}
+            onValueChange={(value) =>
+              change({
+                sort:
+                  actionListSorts.find((sort) => sort === value) ?? 'newest',
+              })
+            }
+          />
+        </div>
+      </div>
+      {loading ? (
+        <ActionListLoading label={t('loading')} />
+      ) : (
+        <Suspense fallback={<ActionListLoading label={t('loading')} />}>
+          <ActionListResults
+            read={result}
+            observedState={observedState}
+            pendingPage={state.page}
+            busy={isPending || refreshing}
+            change={change}
+            clear={clear}
+            retry={retry}
+          />
+        </Suspense>
+      )}
+    </div>
+  );
+}
+
+function ActionListResults({
+  read,
+  observedState,
+  pendingPage,
+  busy,
+  change,
+  clear,
+  retry,
+}: {
+  read: ActionListProps['result'];
+  observedState: ActionListState;
+  pendingPage: number;
+  busy: boolean;
+  change: (changes: Partial<ActionListState>) => void;
+  clear: () => void;
+  retry: () => void;
+}) {
+  const result = 'kind' in read ? read : use(read);
+  const t = useTranslations('governanceActionList');
+  const { reference, typeLabel, statusLabel } = useActionLabels();
+  const locale = useLocale();
+  const formatAda = useAdaFormatter();
+  const results = useRef<HTMLElement>(null);
+  const previousState = useRef(observedState);
+  useEffect(() => {
+    const previous = previousState.current;
+    previousState.current = observedState;
+    if (
+      previous.page === observedState.page ||
+      previous.q !== observedState.q ||
+      previous.type !== observedState.type ||
+      previous.status !== observedState.status ||
+      previous.sort !== observedState.sort ||
+      result.kind !== 'ok' ||
+      result.data.data.length === 0
+    )
+      return;
+    const selector = window.matchMedia('(min-width: 1024px)').matches
+      ? 'table tbody a'
+      : 'ul li a';
+    results.current?.querySelector<HTMLAnchorElement>(selector)?.focus();
+  }, [observedState, result]);
+  // Retry may retain stale rows, but never across filters, sorts or pages.
+  const query = writeActionListParams(observedState).toString();
   const [lastRead, setLastRead] = useState({
+    query,
     result,
     stale:
       result.kind === 'ok' && result.data.stale === true ? result.data : null,
   });
-  let retained = lastRead.stale;
-  if (lastRead.result !== result) {
+  let retained = lastRead.query === query ? lastRead.stale : null;
+  if (lastRead.query !== query || lastRead.result !== result) {
     if (result.kind === 'ok') {
       if (result.data.stale === true) retained = result.data;
       else if (result.data.stale === false) retained = null;
     }
-    setLastRead({ result, stale: retained });
+    setLastRead({ query, result, stale: retained });
   }
   const data = result.kind === 'ok' ? result.data : retained;
   const stale = data?.stale === true || retained !== null;
-  const failed = !loading && result.kind !== 'ok';
-  const busy = loading || isPending || refreshing;
-  const typeLabel = (type: Action['type']) =>
-    reference(`type.${actionTypeKeys[type]}`);
-  const statusLabel = (status: Action['status']) =>
-    status === 'voting'
-      ? reference('status.votingOpen')
-      : reference(`status.${status}`);
+  const failed = result.kind !== 'ok';
   const title = (row: Action, card = false) => (
     <Link
       href={`${governanceActionPath}/${encodeURIComponent(row.id)}`}
@@ -261,11 +438,10 @@ export function OnChainActionList({
   let statusText = failed ? '' : count;
   if (busy)
     statusText = t(
-      state.page !== observedState.page ? 'loadingPage' : 'loading',
-      { page: state.page },
+      pendingPage !== observedState.page ? 'loadingPage' : 'loading',
+      { page: pendingPage },
     );
   const renderResults = () => {
-    if (loading) return <ActionListLoading label={t('loading')} />;
     if (!data)
       return (
         <div role="alert">
@@ -327,23 +503,7 @@ export function OnChainActionList({
     );
   };
   return (
-    <div
-      data-on-chain-list
-      data-on-chain-hydrated={hydrated ? 'true' : undefined}
-      className="gap-space-6 pb-space-9 flex min-w-0 flex-col"
-    >
-      <header className="gap-space-3 flex max-w-[80ch] flex-col items-start">
-        <p className="type-body text-text-secondary">{t('lead')}</p>
-        <Link
-          href={`${headerDestinations.cip1694}#governance-actions`}
-          className={cx(
-            'type-body text-action-primary rounded-small underline underline-offset-4',
-            focusRing,
-          )}
-        >
-          {t('what')}
-        </Link>
-      </header>
+    <>
       {data && stale && (
         <div
           className="gap-space-3 flex flex-col items-start"
@@ -361,130 +521,20 @@ export function OnChainActionList({
           </Button>
         </div>
       )}
-      {hasDropped && (
-        <Alert kind="warning" title={t('droppedTitle')}>
-          {t('droppedHelp', { values: dropped.join(', ') })}
-        </Alert>
-      )}
       {failed && data && (
         <Alert kind="danger" title={t('unavailable')}>
           {t('failureHelp')}
         </Alert>
       )}
-      <div className="gap-space-3 grid min-w-0 lg:grid-cols-[minmax(0,1fr)_auto]">
-        <form
-          ref={searchForm}
-          role="search"
-          aria-label={t('search')}
-          className="min-w-0"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!composing.current) {
-              search.cancel();
-              write({ q: draft });
-            }
-          }}
-        >
-          <SearchField
-            label={t('search')}
-            placeholder={t('search')}
-            name="q"
-            maxLength={512}
-            value={draft}
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            enterKeyHint="search"
-            onChange={(event) => {
-              setDraft(event.currentTarget.value);
-              if (!composing.current) search(event.currentTarget.value);
-            }}
-            onCompositionStart={() => {
-              composing.current = true;
-              search.cancel();
-            }}
-            onCompositionEnd={(event) => {
-              composing.current = false;
-              search(event.currentTarget.value);
-            }}
-            onClear={() => {
-              search.cancel();
-              setDraft('');
-              write({ q: '' });
-            }}
-          />
-        </form>
-        <div className="gap-space-3 flex min-w-0 flex-wrap items-center lg:col-start-1 lg:row-start-2">
-          <SelectButton
-            label={t('columns.type')}
-            showLabel
-            value={state.type ?? 'any'}
-            options={[
-              { value: 'any', label: t('any') },
-              ...actionTypes.map((value) => ({
-                value,
-                label: typeLabel(value),
-              })),
-            ]}
-            onValueChange={(value) =>
-              change({ type: actionTypes.find((type) => type === value) })
-            }
-          />
-          <SelectButton
-            label={t('columns.status')}
-            showLabel
-            value={state.status ?? 'any'}
-            options={[
-              { value: 'any', label: t('any') },
-              ...actionStatuses.map((value) => ({
-                value,
-                label: statusLabel(value),
-              })),
-            ]}
-            onValueChange={(value) =>
-              change({
-                status: actionStatuses.find((status) => status === value),
-              })
-            }
-          />
-          {(draft || state.type || state.status) && (
-            <Button variant="text" onClick={clear}>
-              {t('clear')}
-            </Button>
-          )}
-        </div>
-        <div className="gap-space-3 flex min-w-0 flex-wrap items-center lg:col-start-2 lg:row-start-1 lg:justify-end">
-          <span className="type-label text-text-secondary">{t('sortBy')}</span>
-          <SelectButton
-            label={t('sortBy')}
-            value={state.sort}
-            options={actionListSorts.map((value) => ({
-              value,
-              label: t(`sort.${value}`),
-            }))}
-            onValueChange={(value) =>
-              change({
-                sort:
-                  actionListSorts.find((sort) => sort === value) ?? 'newest',
-              })
-            }
-          />
-        </div>
-      </div>
       <section
         ref={results}
         aria-label={t('results')}
         className="gap-space-4 flex min-w-0 flex-col [overflow-anchor:none]"
       >
-        {!loading && (
-          <p role="status" className="type-body-small text-text-secondary">
-            {statusText}
-          </p>
-        )}
-        <div
-          data-content-reveal={!loading && data?.data.length ? '' : undefined}
-        >
+        <p role="status" className="type-body-small text-text-secondary">
+          {statusText}
+        </p>
+        <div data-content-reveal={data?.data.length ? '' : undefined}>
           {renderResults()}
         </div>
         {data && data.totalPages > 1 && (
@@ -499,6 +549,6 @@ export function OnChainActionList({
           />
         )}
       </section>
-    </div>
+    </>
   );
 }

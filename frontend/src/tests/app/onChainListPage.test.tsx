@@ -1,4 +1,5 @@
-import { renderToStaticMarkup } from 'react-dom/server';
+import { PassThrough } from 'node:stream';
+import { renderToPipeableStream } from 'react-dom/server';
 import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { expect, test, vi } from 'vitest';
 import messages from '../../../messages/en.json';
@@ -52,14 +53,26 @@ const data = {
   stale: null,
 };
 const params = Promise.resolve({ locale: 'en' as const });
+async function renderListHtml(query: Record<string, string> = {}) {
+  const element = await Page({ params, searchParams: Promise.resolve(query) });
+  return new Promise<string>((resolve, reject) => {
+    const output = new PassThrough();
+    const chunks: Buffer[] = [];
+    output.on('data', (chunk) => chunks.push(chunk));
+    output.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    output.on('error', reject);
+    const { pipe } = renderToPipeableStream(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        {element}
+      </NextIntlClientProvider>,
+      { onAllReady: () => pipe(output), onError: reject },
+    );
+  });
+}
+
 test('raw server HTML contains named/statused rows, action hrefs and next-page links', async () => {
   vi.mocked(getGovernanceActions).mockResolvedValue({ kind: 'ok', data });
-  const element = await Page({ params, searchParams: Promise.resolve({}) });
-  const html = renderToStaticMarkup(
-    <NextIntlClientProvider locale="en" messages={messages}>
-      {element}
-    </NextIntlClientProvider>,
-  );
+  const html = await renderListHtml();
   expect(html).toContain('Public action in raw HTML');
   expect(html).toContain('Ratified');
   expect(html).toContain(`href="/en/cardano-governance-actions/${id}"`);
@@ -69,9 +82,8 @@ test('raw server HTML contains named/statused rows, action hrefs and next-page l
     html.indexOf('<h1'),
   );
   expect(frame).toContain('<nav');
-  expect(frame).toMatch(
-    /data-breadcrumb-notices[^>]*>.*data-action-source.*Source: Cardano/,
-  );
+  expect(frame).toContain('data-breadcrumb-notices');
+  expect(html).toMatch(/data-action-source[^>]*>.*Source: Cardano/);
   expect(
     (await generateMetadata({ params, searchParams: Promise.resolve({}) }))
       .robots,
@@ -136,12 +148,7 @@ test('empty and out-of-range public pages cannot produce an indexable crawl spac
 });
 
 test('empty, no-match, stale, dropped and outage states are readable before hydration', async () => {
-  const render = async (query: Record<string, string> = {}) =>
-    renderToStaticMarkup(
-      <NextIntlClientProvider locale="en" messages={messages}>
-        {await Page({ params, searchParams: Promise.resolve(query) })}
-      </NextIntlClientProvider>,
-    );
+  const render = renderListHtml;
   vi.mocked(getGovernanceActions).mockResolvedValue({
     kind: 'ok',
     data: { ...data, data: [], totalItems: 0, totalPages: 0 },
@@ -175,7 +182,8 @@ test('empty, no-match, stale, dropped and outage states are readable before hydr
   ).toEqual({ index: false, follow: true });
   vi.mocked(getGovernanceActions).mockResolvedValue({ kind: 'unavailable' });
   const html = await render();
-  expect(html).toMatch(/<h1[^>]*>We could not load governance actions<\/h1>/);
+  expect(html).toMatch(/<h1[^>]*>Governance actions<\/h1>/);
+  expect(html).toMatch(/<h2[^>]*>We could not load governance actions<\/h2>/);
   expect(html).toContain('role="alert"');
   expect(html).not.toContain('data-action-source');
   expect(html).not.toContain('0 governance actions');
