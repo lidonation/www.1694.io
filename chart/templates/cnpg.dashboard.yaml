@@ -1,0 +1,30 @@
+{{- /*
+Dashboard ConfigMap for the rancher-monitoring Grafana sidecar. The sidecar
+watches ONLY the cattle-dashboards namespace and imports every ConfigMap
+labelled grafana_dashboard="1"; a copy of this board in any other namespace
+is silently ignored.
+
+Off by default (cnpg.dashboard.enabled): the CI deployer (gitlab-agent
+ci-voltaire) is bound only in the release namespaces, so creating this object
+fails the whole helm upgrade until infrastructure grants it configmaps
+create/get/patch/update/delete in cattle-dashboards. One board serves both
+environments through its Database picker, so exactly one release may own it:
+enable it in values.prod.yaml only. Enabling it in preview too makes the second
+release fail Helm's ownership check on the shared ConfigMap.
+*/ -}}
+{{- if and .Values.cnpg.enabled .Values.cnpg.dashboard.enabled }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: www-1694-dbs
+  namespace: cattle-dashboards
+  labels:
+    grafana_dashboard: "1"
+    app.kubernetes.io/name: www-1694-dbs
+    app.kubernetes.io/component: dashboard
+    app.kubernetes.io/part-of: {{ $.Chart.Name }}
+data:
+  www-1694-dbs.json: |-
+{{ .Files.Get "dashboards/www-1694-dbs.json" | indent 4 }}
+{{- end }}

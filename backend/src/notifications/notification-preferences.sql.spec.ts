@@ -7,6 +7,7 @@ import { VotingCenterNotices1796426000000 } from '../migrations/1796426000000-Vo
 import { NotificationSubscriptions1797001006000 } from '../migrations/1797001006000-NotificationSubscriptions';
 import { AdderNotifications1797001007000 } from '../migrations/1797001007000-AdderNotifications';
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
+import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
 import { AdderNotifications } from './adder-notifications';
@@ -77,6 +78,7 @@ beforeAll(async () => {
     await new NotificationSubscriptions1797001006000().up(runner);
     await new AdderNotifications1797001007000().up(runner);
     await new DiscordNotifications1797001016754().up(runner);
+    await new GovernanceActionNotices1797001101000().up(runner);
     await new NotificationPreferences1797001015000().up(runner);
   } finally {
     await runner.release();
@@ -96,33 +98,27 @@ afterAll(async () => {
 
 describe.skipIf(!url)('notification preferences (real PostgreSQL)', () => {
   it('defaults every available event on and lists only what the role receives', async () => {
+    const on = { site: true, telegram: true, discord: true };
     expect(await preferences.list(owner)).toEqual([
-      {
-        event: 'followed-drep-vote',
-        channels: { site: true, telegram: true, discord: true },
-      },
-      {
-        event: 'delegated-drep-vote',
-        channels: { site: true, telegram: null, discord: null },
-      },
-      {
-        event: 'drep-reply',
-        channels: { site: true, telegram: null, discord: null },
-      },
-      {
-        event: 'new-action',
-        channels: { site: true, telegram: null, discord: null },
-      },
-      {
-        event: 'deadline',
-        channels: { site: true, telegram: null, discord: null },
-      },
+      { event: 'followed-drep-vote', channels: on, fixed: [] },
+      { event: 'delegated-drep-vote', channels: on, fixed: [] },
+      { event: 'drep-reply', channels: on, fixed: [] },
+      { event: 'new-action', channels: on, fixed: [] },
+      { event: 'deadline', channels: on, fixed: [] },
+      { event: 'note-hidden', channels: on, fixed: ['site'] },
+      { event: 'report-decided', channels: on, fixed: ['site'] },
+      { event: 'sponsorship-used-up', channels: on, fixed: ['site'] },
     ]);
     expect(
       (await preferences.list({ role: 'spo', credential: 'pool1' })).map(
         (row) => row.event,
       ),
-    ).toEqual(['followed-drep-vote']);
+    ).toEqual([
+      'followed-drep-vote',
+      'note-hidden',
+      'report-decided',
+      'sponsorship-used-up',
+    ]);
   });
 
   it('saves a change for one identity only and can switch it back', async () => {
@@ -135,9 +131,9 @@ describe.skipIf(!url)('notification preferences (real PostgreSQL)', () => {
     expect(await telegram(owner)).toBe(true);
   });
 
-  it('refuses a channel that cannot carry the event and an event the role never receives', async () => {
+  it('refuses an always-on channel and an event the role never receives', async () => {
     await expect(
-      preferences.set(owner, 'new-action', 'telegram', false),
+      preferences.set(owner, 'note-hidden', 'site', false),
     ).rejects.toThrow('not available');
     await expect(
       preferences.set(

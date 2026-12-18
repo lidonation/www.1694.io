@@ -1,0 +1,3306 @@
+{
+ "uid": "www-1694-dbs",
+ "title": "INTERNAL::1694",
+ "description": "www.1694.io PostgreSQL (CNPG) on Preview and Mainnet: health, throughput, connections, replication, WAL/backups, storage and workloads. Database picker switches environment (defaults to Mainnet).",
+ "tags": [
+  "www-1694",
+  "cnpg",
+  "postgresql"
+ ],
+ "timezone": "browser",
+ "refresh": "5m",
+ "schemaVersion": 39,
+ "editable": true,
+ "graphTooltip": 1,
+ "time": {
+  "from": "now-24h",
+  "to": "now"
+ },
+ "templating": {
+  "list": [
+   {
+    "name": "namespace",
+    "label": "Database",
+    "type": "custom",
+    "query": "Mainnet : voltaire, Preview : voltaire-preview",
+    "current": {
+     "selected": true,
+     "text": "Mainnet",
+     "value": "voltaire"
+    },
+    "options": [
+     {
+      "selected": true,
+      "text": "Mainnet",
+      "value": "voltaire"
+     },
+     {
+      "selected": false,
+      "text": "Preview",
+      "value": "voltaire-preview"
+     }
+    ],
+    "hide": 0
+   },
+   {
+    "name": "cluster",
+    "type": "constant",
+    "query": "www-1694-cnpg-cluster",
+    "hide": 2,
+    "current": {
+     "text": "www-1694-cnpg-cluster",
+     "value": "www-1694-cnpg-cluster"
+    }
+   },
+   {
+    "name": "pooler",
+    "type": "constant",
+    "query": "www-1694-cnpg-pooler",
+    "hide": 2,
+    "current": {
+     "text": "www-1694-cnpg-pooler",
+     "value": "www-1694-cnpg-pooler"
+    }
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "Database \u2014 at a glance",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 0
+   },
+   "panels": [
+    {
+     "id": 2,
+     "type": "stat",
+     "title": "Primary",
+     "description": "The instance not in recovery. A change here that nobody asked for is a failover.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 4,
+      "w": 4,
+      "x": 0,
+      "y": 1
+     },
+     "options": {
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      },
+      "colorMode": "none",
+      "graphMode": "none",
+      "textMode": "name",
+      "justifyMode": "auto",
+      "orientation": "auto"
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "color": {
+        "mode": "thresholds"
+       }
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "cnpg_pg_replication_in_recovery{job=\"$namespace/$cluster\"} == 0",
+       "legendFormat": "{{pod}}",
+       "instant": true,
+       "range": false
+      }
+     ]
+    },
+    {
+     "id": 3,
+     "type": "stat",
+     "title": "Instances up",
+     "description": "Instances whose exporter reports Postgres up, now. Three is the design.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 4,
+      "w": 3,
+      "x": 4,
+      "y": 5
+     },
+     "options": {
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      },
+      "colorMode": "value",
+      "graphMode": "none",
+      "textMode": "auto",
+      "justifyMode": "auto",
+      "orientation": "auto"
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "red",
+          "value": null
+         },
+         {
+          "color": "orange",
+          "value": 2
+         },
+         {
+          "color": "green",
+          "value": 3
+         }
+        ]
+       },
+       "color": {
+        "mode": "thresholds"
+       }
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "count(cnpg_collector_up{job=\"$namespace/$cluster\"} == 1)",
+       "legendFormat": "",
+       "instant": true,
+       "range": false
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "type": "stat",
+     "title": "Streaming replicas",
+     "description": "Replicas the primary is streaming WAL to.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 4,
+      "w": 3,
+      "x": 7,
+      "y": 9
+     },
+     "options": {
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      },
+      "colorMode": "value",
+      "graphMode": "none",
+      "textMode": "auto",
+      "justifyMode": "auto",
+      "orientation": "auto"
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "red",
+          "value": null
+         },
+         {
+          "color": "orange",
+          "value": 1
+         },
+         {
+          "color": "green",
+          "value": 2
+         }
+        ]
+       },
+       "color": {
+        "mode": "thresholds"
+       }
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "max(cnpg_pg_replication_streaming_replicas{job=\"$namespace/$cluster\"})",
+       "legendFormat": "",
+       "instant": true,
+       "range": false
+      }
+     ]
+    },
+    {
+     "id": 5,
+     "type": "stat",
+     "title": "Max replication lag",
+     "description": "Worst replica's replay lag. A replica on a diverged timeline stops reporting rather than lagging, so read this with Streaming replicas.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 4,
+      "w": 3,
+      "x": 10,
+      "y": 13
+     },
+     "options": {
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      },
+      "colorMode": "value",
+      "graphMode": "none",
+      "textMode": "auto",
+      "justifyMode": "auto",
+      "orientation": "auto"
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "s",
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         },
+         {
+          "color": "orange",
+          "value": 10
+         },
+         {
+          "color": "red",
+          "value": 60
+         }
+        ]
+       },
+       "color": {
+        "mode": "thresholds"
+       }
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "max(cnpg_pg_replication_lag{job=\"$namespace/$cluster\"})",
+       "legendFormat": "",
+       "instant": true,
+       "range": false
+      }
+     ]
+    },
+    {
+     "id": 6,
+     "type": "stat",
+     "title": "Database size",
+     "description": "Application databases only (postgres/template excluded).",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 4,
+      "w": 3,
+      "x": 13,
+      "y": 17
+     },
+     "options": {
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      },
+      "colorMode": "value",
+      "graphMode": "none",
+      "textMode": "auto",
+      "justifyMode": "auto",
+      "orientation": "auto"
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "bytes",
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "color": {
+        "mode": "thresholds"
+       }
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "max(sum by (pod) (cnpg_pg_database_size_bytes{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}))",
+       "legendFormat": "",
+       "instant": true,
+       "range": false
+      }
+     ]
+    },
+    {
+     "id": 7,
+     "type": "stat",
+     "title": "Transactions/s",
+     "description": "Commits plus rollbacks across every instance, replicas' read traffic included.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 4,
+      "w": 3,
+      "x": 16,
+      "y": 21
+     },
+     "options": {
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      },
+      "colorMode": "value",
+      "graphMode": "none",
+      "textMode": "auto",
+      "justifyMode": "auto",
+      "orientation": "auto"
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "ops",
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "color": {
+        "mode": "thresholds"
+       },
+       "decimals": 1
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum((rate(cnpg_pg_stat_database_xact_commit{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_xact_commit{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h])) + (rate(cnpg_pg_stat_database_xact_rollback{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_xact_rollback{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h])))",
+       "legendFormat": "",
+       "instant": true,
+       "range": false
+      }
+     ]
+    },
+    {
+     "id": 8,
+     "type": "stat",
+     "title": "Cache hit",
+     "description": "Share of block reads served from shared_buffers. Below ~98% the working set no longer fits.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 4,
+      "w": 2,
+      "x": 19,
+      "y": 25
+     },
+     "options": {
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      },
+      "colorMode": "value",
+      "graphMode": "none",
+      "textMode": "auto",
+      "justifyMode": "auto",
+      "orientation": "auto"
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "percentunit",
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "red",
+          "value": null
+         },
+         {
+          "color": "orange",
+          "value": 0.9
+         },
+         {
+          "color": "green",
+          "value": 0.98
+         }
+        ]
+       },
+       "color": {
+        "mode": "thresholds"
+       },
+       "decimals": 1
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum((rate(cnpg_pg_stat_database_blks_hit{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_blks_hit{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h]))) / (sum((rate(cnpg_pg_stat_database_blks_hit{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_blks_hit{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h]))) + sum((rate(cnpg_pg_stat_database_blks_read{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_blks_read{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h]))))",
+       "legendFormat": "",
+       "instant": true,
+       "range": false
+      }
+     ]
+    },
+    {
+     "id": 9,
+     "type": "stat",
+     "title": "Oldest transaction",
+     "description": "Longest-running open transaction on any instance. Long ones hold back vacuum and bloat every table.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 4,
+      "w": 3,
+      "x": 21,
+      "y": 29
+     },
+     "options": {
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      },
+      "colorMode": "value",
+      "graphMode": "none",
+      "textMode": "auto",
+      "justifyMode": "auto",
+      "orientation": "auto"
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "s",
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         },
+         {
+          "color": "orange",
+          "value": 300
+         },
+         {
+          "color": "red",
+          "value": 1800
+         }
+        ]
+       },
+       "color": {
+        "mode": "thresholds"
+       }
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "max(cnpg_backends_max_tx_duration_seconds{job=\"$namespace/$cluster\"})",
+       "legendFormat": "",
+       "instant": true,
+       "range": false
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "type": "stat",
+     "title": "Last backup",
+     "description": "Age of the newest base backup in the object store (barman plugin). The ScheduledBackup runs daily, so over ~30h means one was missed.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 4,
+      "w": 4,
+      "x": 0,
+      "y": 33
+     },
+     "options": {
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      },
+      "colorMode": "value",
+      "graphMode": "none",
+      "textMode": "auto",
+      "justifyMode": "auto",
+      "orientation": "auto"
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "s",
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         },
+         {
+          "color": "orange",
+          "value": 108000
+         },
+         {
+          "color": "red",
+          "value": 180000
+         }
+        ]
+       },
+       "color": {
+        "mode": "thresholds"
+       }
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "time() - max(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{job=\"$namespace/$cluster\"})",
+       "legendFormat": "",
+       "instant": true,
+       "range": false
+      }
+     ]
+    },
+    {
+     "id": 11,
+     "type": "stat",
+     "title": "Recovery window",
+     "description": "How far back point-in-time recovery can go: now minus the oldest recoverability point kept by retention.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 4,
+      "w": 3,
+      "x": 4,
+      "y": 37
+     },
+     "options": {
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      },
+      "colorMode": "value",
+      "graphMode": "none",
+      "textMode": "auto",
+      "justifyMode": "auto",
+      "orientation": "auto"
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "s",
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "red",
+          "value": null
+         },
+         {
+          "color": "green",
+          "value": 86400
+         }
+        ]
+       },
+       "color": {
+        "mode": "thresholds"
+       }
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "time() - min(barman_cloud_cloudnative_pg_io_first_recoverability_point{job=\"$namespace/$cluster\"})",
+       "legendFormat": "",
+       "instant": true,
+       "range": false
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "type": "stat",
+     "title": "WAL archived",
+     "description": "Seconds since the primary last archived a WAL segment. archive_timeout forces one every 5 minutes, so a growing number means archiving is broken and pg_wal is filling.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 4,
+      "w": 3,
+      "x": 7,
+      "y": 41
+     },
+     "options": {
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      },
+      "colorMode": "value",
+      "graphMode": "none",
+      "textMode": "auto",
+      "justifyMode": "auto",
+      "orientation": "auto"
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "s",
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         },
+         {
+          "color": "orange",
+          "value": 600
+         },
+         {
+          "color": "red",
+          "value": 1800
+         }
+        ]
+       },
+       "color": {
+        "mode": "thresholds"
+       }
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "min(cnpg_pg_stat_archiver_seconds_since_last_archival{job=\"$namespace/$cluster\"} and on (pod) (cnpg_pg_replication_in_recovery{job=\"$namespace/$cluster\"} == 0))",
+       "legendFormat": "",
+       "instant": true,
+       "range": false
+      }
+     ]
+    },
+    {
+     "id": 13,
+     "type": "stat",
+     "title": "Archive failures (24h)",
+     "description": "Failed archive_command runs in the last 24h.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 4,
+      "w": 3,
+      "x": 10,
+      "y": 45
+     },
+     "options": {
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      },
+      "colorMode": "value",
+      "graphMode": "none",
+      "textMode": "auto",
+      "justifyMode": "auto",
+      "orientation": "auto"
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         },
+         {
+          "color": "orange",
+          "value": 1
+         },
+         {
+          "color": "red",
+          "value": 10
+         }
+        ]
+       },
+       "color": {
+        "mode": "thresholds"
+       },
+       "decimals": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum(increase(cnpg_pg_stat_archiver_failed_count{job=\"$namespace/$cluster\"}[24h]))",
+       "legendFormat": "",
+       "instant": true,
+       "range": false
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "type": "stat",
+     "title": "Deadlocks (24h)",
+     "description": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 4,
+      "w": 3,
+      "x": 13,
+      "y": 49
+     },
+     "options": {
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      },
+      "colorMode": "value",
+      "graphMode": "none",
+      "textMode": "auto",
+      "justifyMode": "auto",
+      "orientation": "auto"
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         },
+         {
+          "color": "orange",
+          "value": 1
+         },
+         {
+          "color": "red",
+          "value": 20
+         }
+        ]
+       },
+       "color": {
+        "mode": "thresholds"
+       },
+       "decimals": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum(increase(cnpg_pg_stat_database_deadlocks{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[24h]))",
+       "legendFormat": "",
+       "instant": true,
+       "range": false
+      }
+     ]
+    },
+    {
+     "id": 15,
+     "type": "stat",
+     "title": "Rollbacks",
+     "description": "Share of transactions that roll back. Rails rolls back on validation failures, so the baseline is not zero; watch the change.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 4,
+      "w": 3,
+      "x": 16,
+      "y": 53
+     },
+     "options": {
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      },
+      "colorMode": "value",
+      "graphMode": "none",
+      "textMode": "auto",
+      "justifyMode": "auto",
+      "orientation": "auto"
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "percentunit",
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         },
+         {
+          "color": "orange",
+          "value": 0.05
+         },
+         {
+          "color": "red",
+          "value": 0.2
+         }
+        ]
+       },
+       "color": {
+        "mode": "thresholds"
+       },
+       "decimals": 2
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum((rate(cnpg_pg_stat_database_xact_rollback{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_xact_rollback{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h]))) / sum((rate(cnpg_pg_stat_database_xact_commit{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_xact_commit{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h])) + (rate(cnpg_pg_stat_database_xact_rollback{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_xact_rollback{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h])))",
+       "legendFormat": "",
+       "instant": true,
+       "range": false
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "type": "stat",
+     "title": "Pooler clients waiting",
+     "description": "Clients queued in PgBouncer for a server connection right now. Sustained non-zero means the pool is too small or queries too slow.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 4,
+      "w": 2,
+      "x": 19,
+      "y": 57
+     },
+     "options": {
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      },
+      "colorMode": "value",
+      "graphMode": "none",
+      "textMode": "auto",
+      "justifyMode": "auto",
+      "orientation": "auto"
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         },
+         {
+          "color": "orange",
+          "value": 1
+         },
+         {
+          "color": "red",
+          "value": 10
+         }
+        ]
+       },
+       "color": {
+        "mode": "thresholds"
+       },
+       "decimals": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum(cnpg_pgbouncer_pools_cl_waiting{job=\"$namespace/$pooler\", database!=\"pgbouncer\"})",
+       "legendFormat": "",
+       "instant": true,
+       "range": false
+      }
+     ]
+    },
+    {
+     "id": 17,
+     "type": "stat",
+     "title": "XID age",
+     "description": "Oldest unfrozen transaction ID. Autovacuum forces a freeze at 200M; at ~2.1B Postgres stops accepting writes.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 4,
+      "w": 3,
+      "x": 21,
+      "y": 61
+     },
+     "options": {
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      },
+      "colorMode": "value",
+      "graphMode": "none",
+      "textMode": "auto",
+      "justifyMode": "auto",
+      "orientation": "auto"
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         },
+         {
+          "color": "orange",
+          "value": 200000000
+         },
+         {
+          "color": "red",
+          "value": 1000000000
+         }
+        ]
+       },
+       "color": {
+        "mode": "thresholds"
+       }
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "max(cnpg_pg_database_xid_age{job=\"$namespace/$cluster\"})",
+       "legendFormat": "",
+       "instant": true,
+       "range": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "type": "row",
+   "title": "Throughput \u2014 what the database is doing",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 66
+   },
+   "panels": [
+    {
+     "id": 19,
+     "type": "timeseries",
+     "title": "Transactions/s",
+     "description": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 0,
+      "y": 67
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "ops",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum by (datname) ((rate(cnpg_pg_stat_database_xact_commit{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_xact_commit{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h])))",
+       "legendFormat": "commit {{datname}}"
+      },
+      {
+       "refId": "B",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum by (datname) ((rate(cnpg_pg_stat_database_xact_rollback{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_xact_rollback{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h])))",
+       "legendFormat": "rollback {{datname}}"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 20,
+     "type": "timeseries",
+     "title": "Rows/s",
+     "description": "returned = rows scanned, fetched = rows actually used. returned far above fetched means sequential scans.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 8,
+      "y": 75
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum((rate(cnpg_pg_stat_database_tup_fetched{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_tup_fetched{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h])))",
+       "legendFormat": "fetched"
+      },
+      {
+       "refId": "B",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum((rate(cnpg_pg_stat_database_tup_returned{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_tup_returned{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h])))",
+       "legendFormat": "returned"
+      },
+      {
+       "refId": "C",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum((rate(cnpg_pg_stat_database_tup_inserted{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_tup_inserted{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h])))",
+       "legendFormat": "inserted"
+      },
+      {
+       "refId": "D",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum((rate(cnpg_pg_stat_database_tup_updated{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_tup_updated{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h])))",
+       "legendFormat": "updated"
+      },
+      {
+       "refId": "E",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum((rate(cnpg_pg_stat_database_tup_deleted{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_tup_deleted{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h])))",
+       "legendFormat": "deleted"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 21,
+     "type": "timeseries",
+     "title": "Cache hit ratio",
+     "description": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 16,
+      "y": 83
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "percentunit",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       }
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum by (pod) ((rate(cnpg_pg_stat_database_blks_hit{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_blks_hit{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h]))) / (sum by (pod) ((rate(cnpg_pg_stat_database_blks_hit{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_blks_hit{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h]))) + sum by (pod) ((rate(cnpg_pg_stat_database_blks_read{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_blks_read{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h]))))",
+       "legendFormat": "{{pod}}"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 22,
+     "type": "timeseries",
+     "title": "Temp files written",
+     "description": "Sorts and hashes that spilled past work_mem to disk.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 0,
+      "y": 91
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "Bps",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum by (pod) ((rate(cnpg_pg_stat_database_temp_bytes{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_temp_bytes{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h])))",
+       "legendFormat": "{{pod}}"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 23,
+     "type": "timeseries",
+     "title": "Deadlocks and conflicts",
+     "description": "Replica conflicts are queries on a replica cancelled because replay needed the rows they were reading.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 8,
+      "y": 99
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum(increase(cnpg_pg_stat_database_deadlocks{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]))",
+       "legendFormat": "deadlocks"
+      },
+      {
+       "refId": "B",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum(increase(cnpg_pg_stat_database_conflicts{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]))",
+       "legendFormat": "replica conflicts"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 24,
+     "type": "timeseries",
+     "title": "Block I/O time",
+     "description": "Milliseconds per second spent waiting on storage (needs track_io_timing; flat zero means it is off).",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 16,
+      "y": 107
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "ms",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum by (pod) ((rate(cnpg_pg_stat_database_blk_read_time{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_blk_read_time{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h])))",
+       "legendFormat": "read {{pod}}"
+      },
+      {
+       "refId": "B",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum by (pod) ((rate(cnpg_pg_stat_database_blk_write_time{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[$__rate_interval]) or rate(cnpg_pg_stat_database_blk_write_time{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"}[4h])))",
+       "legendFormat": "write {{pod}}"
+      }
+     ],
+     "maxDataPoints": 240
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "type": "row",
+   "title": "Connections \u2014 Postgres and PgBouncer",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 116
+   },
+   "panels": [
+    {
+     "id": 26,
+     "type": "timeseries",
+     "title": "Backends by state",
+     "description": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 0,
+      "y": 117
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": [
+       {
+        "matcher": {
+         "id": "byName",
+         "options": "max_connections"
+        },
+        "properties": [
+         {
+          "id": "custom.lineStyle",
+          "value": {
+           "fill": "dash",
+           "dash": [
+            10,
+            10
+           ]
+          }
+         },
+         {
+          "id": "color",
+          "value": {
+           "mode": "fixed",
+           "fixedColor": "red"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum by (state) (cnpg_backends_total{job=\"$namespace/$cluster\"})",
+       "legendFormat": "{{state}}"
+      },
+      {
+       "refId": "B",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "max(cnpg_pg_settings_setting{job=\"$namespace/$cluster\", name=\"max_connections\"})",
+       "legendFormat": "max_connections"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 27,
+     "type": "timeseries",
+     "title": "Backends by user",
+     "description": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 8,
+      "y": 125
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum by (usename) (cnpg_backends_total{job=\"$namespace/$cluster\"})",
+       "legendFormat": "{{usename}}"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 28,
+     "type": "timeseries",
+     "title": "Waiting backends and oldest transaction",
+     "description": "Waiting = blocked on a lock. Oldest tx is in seconds (right axis).",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 16,
+      "y": 133
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": [
+       {
+        "matcher": {
+         "id": "byRegexp",
+         "options": "oldest tx.*"
+        },
+        "properties": [
+         {
+          "id": "unit",
+          "value": "s"
+         },
+         {
+          "id": "custom.axisPlacement",
+          "value": "right"
+         }
+        ]
+       }
+      ]
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum by (pod) (cnpg_backends_waiting_total{job=\"$namespace/$cluster\"})",
+       "legendFormat": "waiting {{pod}}"
+      },
+      {
+       "refId": "B",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "max by (pod) (cnpg_backends_max_tx_duration_seconds{job=\"$namespace/$cluster\"})",
+       "legendFormat": "oldest tx {{pod}}"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 29,
+     "type": "timeseries",
+     "title": "PgBouncer clients",
+     "description": "Client connections into the pooler, summed over pooler pods.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 0,
+      "y": 141
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum by (database) (cnpg_pgbouncer_pools_cl_active{job=\"$namespace/$pooler\", database!=\"pgbouncer\"})",
+       "legendFormat": "active {{database}}"
+      },
+      {
+       "refId": "B",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum by (database) (cnpg_pgbouncer_pools_cl_waiting{job=\"$namespace/$pooler\", database!=\"pgbouncer\"})",
+       "legendFormat": "waiting {{database}}"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 30,
+     "type": "timeseries",
+     "title": "PgBouncer server connections",
+     "description": "Connections the pooler holds open to Postgres.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 8,
+      "y": 149
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum by (database) (cnpg_pgbouncer_pools_sv_active{job=\"$namespace/$pooler\", database!=\"pgbouncer\"})",
+       "legendFormat": "active {{database}}"
+      },
+      {
+       "refId": "B",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum by (database) (cnpg_pgbouncer_pools_sv_idle{job=\"$namespace/$pooler\", database!=\"pgbouncer\"})",
+       "legendFormat": "idle {{database}}"
+      },
+      {
+       "refId": "C",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum by (database) (cnpg_pgbouncer_pools_sv_used{job=\"$namespace/$pooler\", database!=\"pgbouncer\"})",
+       "legendFormat": "used {{database}}"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 31,
+     "type": "timeseries",
+     "title": "PgBouncer wait and query time",
+     "description": "Longest wait of any queued client, and PgBouncer's own average query/transaction time as seen by the pooler.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 16,
+      "y": 157
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "s",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "max(cnpg_pgbouncer_pools_maxwait{job=\"$namespace/$pooler\", database!=\"pgbouncer\"} + cnpg_pgbouncer_pools_maxwait_us{job=\"$namespace/$pooler\", database!=\"pgbouncer\"} / 1e6)",
+       "legendFormat": "longest client wait"
+      },
+      {
+       "refId": "B",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "max(cnpg_pgbouncer_stats_avg_query_time{job=\"$namespace/$pooler\", database!=\"pgbouncer\"}) / 1e6",
+       "legendFormat": "avg query"
+      },
+      {
+       "refId": "C",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "max(cnpg_pgbouncer_stats_avg_xact_time{job=\"$namespace/$pooler\", database!=\"pgbouncer\"}) / 1e6",
+       "legendFormat": "avg transaction"
+      }
+     ],
+     "maxDataPoints": 240
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "type": "row",
+   "title": "Replication and HA",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 166
+   },
+   "panels": [
+    {
+     "id": 33,
+     "type": "timeseries",
+     "title": "Replication lag",
+     "description": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 0,
+      "y": 167
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "s",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        },
+        "thresholdsStyle": {
+         "mode": "line+area"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         },
+         {
+          "color": "red",
+          "value": 60
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "max by (pod) (cnpg_pg_replication_lag{job=\"$namespace/$cluster\"})",
+       "legendFormat": "{{pod}}"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 34,
+     "type": "timeseries",
+     "title": "Replica WAL behind the primary",
+     "description": "Bytes of WAL each replica has not yet flushed / replayed, from the primary's pg_stat_replication.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 8,
+      "y": 175
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "bytes",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "max by (application_name) (cnpg_pg_stat_replication_replay_diff_bytes{job=\"$namespace/$cluster\"})",
+       "legendFormat": "replay {{application_name}}"
+      },
+      {
+       "refId": "B",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "max by (application_name) (cnpg_pg_stat_replication_flush_diff_bytes{job=\"$namespace/$cluster\"})",
+       "legendFormat": "flush {{application_name}}"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 35,
+     "type": "timeseries",
+     "title": "Replication slots retained WAL",
+     "description": "WAL held back by each slot. A slot whose replica is gone keeps growing this until pg_wal fills.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 16,
+      "y": 183
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "bytes",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "max by (slot_name) (cnpg_pg_replication_slots_pg_wal_lsn_diff{job=\"$namespace/$cluster\"})",
+       "legendFormat": "{{slot_name}}"
+      }
+     ],
+     "maxDataPoints": 240
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "type": "row",
+   "title": "WAL and backups",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 192
+   },
+   "panels": [
+    {
+     "id": 37,
+     "type": "timeseries",
+     "title": "WAL generated",
+     "description": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 6,
+      "x": 0,
+      "y": 193
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "Bps",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum((rate(cnpg_collector_wal_bytes{job=\"$namespace/$cluster\"}[$__rate_interval]) or rate(cnpg_collector_wal_bytes{job=\"$namespace/$cluster\"}[4h])) and on (pod) (cnpg_pg_replication_in_recovery{job=\"$namespace/$cluster\"} == 0))",
+       "legendFormat": "primary"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 38,
+     "type": "timeseries",
+     "title": "WAL archiving",
+     "description": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 6,
+      "x": 6,
+      "y": 201
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": [
+       {
+        "matcher": {
+         "id": "byName",
+         "options": "failed"
+        },
+        "properties": [
+         {
+          "id": "color",
+          "value": {
+           "mode": "fixed",
+           "fixedColor": "red"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum(increase(cnpg_pg_stat_archiver_archived_count{job=\"$namespace/$cluster\"}[$__rate_interval]))",
+       "legendFormat": "archived"
+      },
+      {
+       "refId": "B",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum(increase(cnpg_pg_stat_archiver_failed_count{job=\"$namespace/$cluster\"}[$__rate_interval]))",
+       "legendFormat": "failed"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 39,
+     "type": "timeseries",
+     "title": "Since last archival",
+     "description": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 6,
+      "x": 12,
+      "y": 209
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "s",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        },
+        "thresholdsStyle": {
+         "mode": "line+area"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         },
+         {
+          "color": "orange",
+          "value": 600
+         },
+         {
+          "color": "red",
+          "value": 1800
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "min(cnpg_pg_stat_archiver_seconds_since_last_archival{job=\"$namespace/$cluster\"} and on (pod) (cnpg_pg_replication_in_recovery{job=\"$namespace/$cluster\"} == 0))",
+       "legendFormat": "primary"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 40,
+     "type": "timeseries",
+     "title": "Files in pg_wal",
+     "description": "Segments on disk. Climbing without falling back means archiving or a slot is holding them.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 6,
+      "x": 18,
+      "y": 217
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "max by (pod) (cnpg_collector_pg_wal{job=\"$namespace/$cluster\", value=\"count\"})",
+       "legendFormat": "{{pod}}"
+      }
+     ],
+     "maxDataPoints": 240
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "type": "row",
+   "title": "Storage and maintenance",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 226
+   },
+   "panels": [
+    {
+     "id": 42,
+     "type": "timeseries",
+     "title": "Database size",
+     "description": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 0,
+      "y": 227
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "bytes",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "max by (datname) (cnpg_pg_database_size_bytes{job=\"$namespace/$cluster\", datname!~\"postgres|template[01]\"})",
+       "legendFormat": "{{datname}}"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 43,
+     "type": "bargauge",
+     "title": "Volume fill",
+     "description": "Each instance's data (and WAL, if split) volume. A full volume stops Postgres.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 8,
+      "y": 235
+     },
+     "options": {
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      },
+      "orientation": "horizontal",
+      "displayMode": "gradient",
+      "showUnfilled": true
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "percentunit",
+       "min": 0,
+       "max": 1,
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         },
+         {
+          "color": "orange",
+          "value": 0.75
+         },
+         {
+          "color": "red",
+          "value": 0.9
+         }
+        ]
+       }
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "max by (persistentvolumeclaim) (kubelet_volume_stats_used_bytes{namespace=\"$namespace\", persistentvolumeclaim=~\"$cluster-[0-9]+(-wal)?\"} / kubelet_volume_stats_capacity_bytes{namespace=\"$namespace\", persistentvolumeclaim=~\"$cluster-[0-9]+(-wal)?\"})",
+       "legendFormat": "{{persistentvolumeclaim}}",
+       "instant": true,
+       "range": false
+      }
+     ]
+    },
+    {
+     "id": 44,
+     "type": "timeseries",
+     "title": "Transaction ID age",
+     "description": "Wraparound distance. Autovacuum freezes at 200M; Postgres refuses writes near 2.1B.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 16,
+      "y": 243
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        },
+        "thresholdsStyle": {
+         "mode": "line+area"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         },
+         {
+          "color": "orange",
+          "value": 200000000
+         },
+         {
+          "color": "red",
+          "value": 1000000000
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "max by (datname) (cnpg_pg_database_xid_age{job=\"$namespace/$cluster\"})",
+       "legendFormat": "{{datname}}"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 45,
+     "type": "timeseries",
+     "title": "Checkpoints",
+     "description": "Requested checkpoints happen when max_wal_size fills before checkpoint_timeout. Many of them mean write bursts outgrow max_wal_size.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 12,
+      "x": 0,
+      "y": 251
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum(increase(cnpg_pg_stat_checkpointer_checkpoints_timed{job=\"$namespace/$cluster\"}[$__rate_interval]))",
+       "legendFormat": "timed"
+      },
+      {
+       "refId": "B",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum(increase(cnpg_pg_stat_checkpointer_checkpoints_req{job=\"$namespace/$cluster\"}[$__rate_interval]))",
+       "legendFormat": "requested"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 46,
+     "type": "timeseries",
+     "title": "Checkpoint write and sync time",
+     "description": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 12,
+      "x": 12,
+      "y": 259
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "ms",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum((rate(cnpg_pg_stat_checkpointer_write_time{job=\"$namespace/$cluster\"}[$__rate_interval]) or rate(cnpg_pg_stat_checkpointer_write_time{job=\"$namespace/$cluster\"}[4h])))",
+       "legendFormat": "write"
+      },
+      {
+       "refId": "B",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum((rate(cnpg_pg_stat_checkpointer_sync_time{job=\"$namespace/$cluster\"}[$__rate_interval]) or rate(cnpg_pg_stat_checkpointer_sync_time{job=\"$namespace/$cluster\"}[4h])))",
+       "legendFormat": "sync"
+      }
+     ],
+     "maxDataPoints": 240
+    }
+   ]
+  },
+  {
+   "id": 71,
+   "type": "row",
+   "title": "Kubernetes \u2014 instances and pooler",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 268
+   },
+   "panels": [
+    {
+     "id": 72,
+     "type": "timeseries",
+     "title": "CPU",
+     "description": "Cores used.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 0,
+      "y": 269
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum by (pod) ((rate(container_cpu_usage_seconds_total{namespace=\"$namespace\", pod=~\"($cluster|$pooler)-.+\", container!=\"\", container!=\"POD\"}[$__rate_interval]) or rate(container_cpu_usage_seconds_total{namespace=\"$namespace\", pod=~\"($cluster|$pooler)-.+\", container!=\"\", container!=\"POD\"}[4h])))",
+       "legendFormat": "{{pod}}"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 73,
+     "type": "timeseries",
+     "title": "Memory (working set)",
+     "description": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 8,
+      "y": 277
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "bytes",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"$namespace\", pod=~\"($cluster|$pooler)-.+\", container!=\"\", container!=\"POD\"})",
+       "legendFormat": "{{pod}}"
+      }
+     ],
+     "maxDataPoints": 240
+    },
+    {
+     "id": 74,
+     "type": "timeseries",
+     "title": "Container restarts",
+     "description": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "h": 8,
+      "w": 8,
+      "x": 16,
+      "y": 285
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": true,
+       "calcs": []
+      },
+      "tooltip": {
+       "mode": "multi",
+       "sort": "desc"
+      }
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 1,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": false,
+        "stacking": {
+         "mode": "none",
+         "group": "A"
+        }
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       },
+       "min": 0
+      },
+      "overrides": []
+     },
+     "targets": [
+      {
+       "refId": "A",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "expr": "sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=\"$namespace\", pod=~\"($cluster|$pooler)-.+\"}[$__rate_interval]))",
+       "legendFormat": "{{pod}}"
+      }
+     ],
+     "maxDataPoints": 240
+    }
+   ]
+  }
+ ]
+}

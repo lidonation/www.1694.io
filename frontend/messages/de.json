@@ -809,10 +809,14 @@
         "delegated-drep-vote": "Der DRep, an den du delegierst, abstimmt",
         "drep-reply": "Dein DRep auf deine Antwort reagiert",
         "new-action": "Eine neue Governance-Aktion eröffnet wird",
-        "deadline": "Eine Aktion bald endet und du noch nicht reagiert hast"
+        "deadline": "Eine Aktion bald endet und du noch nicht reagiert hast",
+        "note-hidden": "1694.io eine deiner Notizen ausblendet",
+        "report-decided": "Eine von dir gemeldete Notiz geprüft wurde",
+        "sponsorship-used-up": "Deine gesponserten Transaktionen aufgebraucht sind"
       },
       "cell": "{event}: {channel}",
       "unavailable": "Auf {channel} noch nicht verfügbar",
+      "alwaysOn": "Auf {channel} immer an",
       "relink": "Neu verknüpfen",
       "connectHint": "Verbinde Telegram oder Discord, um diese Hinweise außerhalb von 1694.io zu erhalten.",
       "loading": "Deine Einstellungen werden geladen …",
@@ -1544,7 +1548,18 @@
     "handlesHolds": "Ein ADA Handle ist ein Name, den diese Adresse derzeit hält. Handles können verkauft und übertragen werden. Ein Handle ist daher kein Nachweis, wer jemand ist.",
     "handlesBeside": "1694.io zeigt das Standard-Handle der Adresse neben der Adresse, nie an ihrer Stelle. Kopieren und Explorer-Links verwenden immer die Adresse.",
     "handlesFullAddress": "Diese Adresse, vollständig:",
-    "handlesChecked": "Geprüft: <date></date>. Du kannst Handles in den Einstellungen ausblenden."
+    "handlesChecked": "Geprüft: <date></date>. Du kannst Handles in den Einstellungen ausblenden.",
+    "handleOpenedTitle": "Über ADA Handle geöffnet",
+    "handleOpened": "Sie haben {handle} geöffnet. Diese Adresse hält {handle} derzeit. Handles können übertragen werden, daher verweisen Links auf diese Seite auf die Adresse.",
+    "handleScriptTitle": "Von einer Skriptadresse gehalten",
+    "handleScriptHolder": "{handle} wird von einer Skriptadresse gehalten. Eine Skriptadresse wird von einem Programm gesteuert, nicht vom Schlüssel einer einzelnen Person. Prüfen Sie die Adresse, bevor Sie sich auf diesen Handle verlassen.",
+    "handleNotHeldPage": "Wähler: Keine Adresse hält diesen Handle",
+    "handleNotHeldTitle": "Keine Adresse hält diesen Handle",
+    "handleNotHeld": "Keine Adresse hält {handle}.",
+    "handleRules": "Ein ADA Handle besteht nach einem $-Zeichen aus 1 bis 15 Kleinbuchstaben, Ziffern, Bindestrichen, Unterstrichen oder Punkten.",
+    "handleLookupFailed": "Handle konnte nicht nachgeschlagen werden",
+    "handleLookupFailedBody": "Der ADA-Handle-Dienst hat nicht geantwortet, daher wissen wir nicht, welche Adresse diesen Handle hält. Versuchen Sie es gleich noch einmal.",
+    "searchDReps": "DReps suchen"
   },
   "profileStates": {
     "loadingChain": "Blockchain-Identität und Kennzahlen werden geladen",

@@ -809,10 +809,14 @@
         "delegated-drep-vote": "你委托的 DRep 投票时",
         "drep-reply": "你的 DRep 回复你的回答时",
         "new-action": "有新的治理提案开启时",
-        "deadline": "提案即将截止而你尚未回应时"
+        "deadline": "提案即将截止而你尚未回应时",
+        "note-hidden": "1694.io 隐藏了你的一条笔记时",
+        "report-decided": "你举报的笔记已被审核时",
+        "sponsorship-used-up": "你的交易费用补贴已用完时"
       },
       "cell": "{event}: {channel}",
       "unavailable": "{channel} 暂不支持",
+      "alwaysOn": "{channel} 始终开启",
       "relink": "重新关联",
       "connectHint": "关联 Telegram 或 Discord，即可在 1694.io 之外接收这些通知。",
       "loading": "正在加载你的偏好设置…",
@@ -1544,7 +1548,18 @@
     "handlesHolds": "ADA Handle 是此地址当前持有的名称。Handle 可以出售和转移，因此 Handle 不能证明任何人的身份。",
     "handlesBeside": "1694.io 在地址旁显示该地址的默认 Handle，绝不替代地址。复制和浏览器链接始终使用地址。",
     "handlesFullAddress": "此地址的完整内容：",
-    "handlesChecked": "检查时间：<date></date>。你可以在偏好设置中隐藏 Handle。"
+    "handlesChecked": "检查时间：<date></date>。你可以在偏好设置中隐藏 Handle。",
+    "handleOpenedTitle": "通过 ADA Handle 打开",
+    "handleOpened": "你打开了 {handle}。此地址目前持有 {handle}。Handle 可以转移，因此指向本页的链接使用地址。",
+    "handleScriptTitle": "由脚本地址持有",
+    "handleScriptHolder": "{handle} 由脚本地址持有。脚本地址由程序控制，而非某个人的密钥。依赖此 Handle 之前请核对地址。",
+    "handleNotHeldPage": "投票者：没有地址持有该 Handle",
+    "handleNotHeldTitle": "没有地址持有该 Handle",
+    "handleNotHeld": "没有地址持有 {handle}。",
+    "handleRules": "ADA Handle 以 $ 开头，后接 1 到 15 个小写字母、数字、连字符、下划线或句点。",
+    "handleLookupFailed": "无法查询该 Handle",
+    "handleLookupFailedBody": "ADA Handle 服务没有响应，因此无法确定哪个地址持有该 Handle。请稍后重试。",
+    "searchDReps": "搜索 DRep"
   },
   "profileStates": {
     "loadingChain": "正在加载链上身份和指标",

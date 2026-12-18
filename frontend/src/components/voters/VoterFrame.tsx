@@ -29,6 +29,7 @@ import {
 } from '@/components/ui/LoadingPlaceholder';
 import VoterDashboardTabs from './VoterDashboardTabs';
 import VoterWalletStats from './VoterWalletStats';
+import { VoterOpenedByHandle } from './VoterOpenedByHandle';
 import { normalizeStakeAddress, shortenVoterId } from './voterPresentation';
 import type { VoterData } from '../../../types/api';
 
@@ -140,6 +141,7 @@ export function VoterFrame({
       }
     >
       <header ref={head} className="flex min-w-0 flex-col gap-3">
+        {address && !notFound && <VoterOpenedByHandle address={address} />}
         <div
           ref={identity}
           className="gap-space-2 flex min-h-[26px] min-w-0 items-center"

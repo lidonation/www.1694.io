@@ -11,11 +11,11 @@ render() {
 }
 
 check_network() {
-  network=$1 magic=$2
-  shift 2
+  network=$1 magic=$2 site=$3
+  shift 3
   render "$@" > "$scratch/off"
   grep -A1 'name: ADDER_NOTIFICATIONS_ENABLED' "$scratch/off" | grep -q 'value: "false"'
-  if grep -Eq 'ADDER_NETWORK_MAGIC|ADDER_NOTIFICATION_WEBHOOK_SECRET|NOTIFICATION_TELEGRAM_|NOTIFICATION_DISCORD_' "$scratch/off"; then
+  if grep -Eq 'ADDER_NETWORK_MAGIC|NOTIFICATION_SITE_ORIGIN|ADDER_NOTIFICATION_WEBHOOK_SECRET|NOTIFICATION_TELEGRAM_|NOTIFICATION_DISCORD_' "$scratch/off"; then
     echo "Disabled $network must not reference delivery credentials" >&2
     exit 1
   fi
@@ -23,6 +23,7 @@ check_network() {
   render "$@" --set backend.adderNotificationsEnabled=true > "$scratch/on"
   grep -A1 'name: ADDER_NOTIFICATIONS_ENABLED' "$scratch/on" | grep -q 'value: "true"'
   grep -A1 'name: ADDER_NETWORK_MAGIC' "$scratch/on" | grep -q "value: \"$magic\""
+  grep -A1 'name: NOTIFICATION_SITE_ORIGIN' "$scratch/on" | grep -q "value: \"$site\""
   for key in ADDER_NOTIFICATION_WEBHOOK_SECRET NOTIFICATION_TELEGRAM_BOT_TOKEN NOTIFICATION_TELEGRAM_BOT_USERNAME NOTIFICATION_TELEGRAM_WEBHOOK_SECRET; do
     grep -A4 "name: $key" "$scratch/on" | grep -q "name: \"www-1694-notifications-$network\""
     grep -A4 "name: $key" "$scratch/on" | grep -q "key: $key"
@@ -35,8 +36,8 @@ check_network() {
   [ "$(awk '/^# Source: /{source=$3} /name: (ADDER_|NOTIFICATION_TELEGRAM_|NOTIFICATION_DISCORD_)/{print source}' "$scratch/on" | sort -u)" = 'www-1694/templates/deployment.backend.yaml' ]
 }
 
-check_network preview 2 -f chart/values.contabo.yaml
-check_network mainnet 764824073 -f chart/values.prod.yaml -f chart/values.contabo.yaml
+check_network preview 2 https://preview.1694.io -f chart/values.contabo.yaml
+check_network mainnet 764824073 https://www.1694.io -f chart/values.prod.yaml -f chart/values.contabo.yaml
 
 point=1000.$(printf 'ab%.0s' $(seq 32))
 

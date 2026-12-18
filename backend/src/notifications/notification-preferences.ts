@@ -25,38 +25,55 @@ export const notificationEventSchema = z.enum([
   'drep-reply',
   'new-action',
   'deadline',
+  'note-hidden',
+  'report-decided',
+  'sponsorship-used-up',
 ]);
 export type NotificationEvent = z.infer<typeof notificationEventSchema>;
 
-// Which channels can carry an event today, and which roles ever receive it.
-// Chat channels (Telegram, Discord) only carry followed-DRep votes; a role outside `roles` is never sent the event.
+const ALL: readonly NotificationChannel[] = ['site', 'telegram', 'discord'];
+
+// Which channels can carry an event, which roles ever receive it, and which channels
+// cannot be switched off. A role outside `roles` is never sent the event.
 const EVENTS: Record<
   NotificationEvent,
   {
     channels: readonly NotificationChannel[];
     roles?: readonly GovernanceRole[];
+    fixed?: readonly NotificationChannel[];
   }
 > = {
-  'followed-drep-vote': { channels: ['site', 'telegram', 'discord'] },
-  'delegated-drep-vote': { channels: ['site'], roles: ['delegator'] },
-  'drep-reply': { channels: ['site'], roles: ['delegator'] },
-  'new-action': { channels: ['site'], roles: ['drep', 'delegator'] },
-  deadline: { channels: ['site'], roles: ['drep', 'delegator'] },
+  'followed-drep-vote': { channels: ALL },
+  'delegated-drep-vote': { channels: ALL, roles: ['delegator'] },
+  'drep-reply': { channels: ALL, roles: ['delegator'] },
+  'new-action': { channels: ALL, roles: ['drep', 'delegator'] },
+  deadline: { channels: ALL, roles: ['drep', 'delegator'] },
+  // Account and moderation notices: their recipient is always told in the inbox.
+  'note-hidden': { channels: ALL, fixed: ['site'] },
+  'report-decided': { channels: ALL, fixed: ['site'] },
+  'sponsorship-used-up': { channels: ALL, fixed: ['site'] },
 };
 
-// Account and moderation notices (sponsorship used up, note hidden, report reviewed)
-// have no preference: their recipient must always be told.
-const NOTICE_EVENT: Partial<
-  Record<VotingCenterNoticeEvent['kind'], NotificationEvent>
-> = {
-  GovActionIndexed: 'new-action',
-  SurveySettled: 'new-action',
-  EpochStarted: 'deadline',
-  DRepVoteSeen: 'delegated-drep-vote',
-  DRepReplyPosted: 'drep-reply',
-};
+const NOTICE_EVENT: Record<VotingCenterNoticeEvent['kind'], NotificationEvent> =
+  {
+    GovActionIndexed: 'new-action',
+    SurveySettled: 'new-action',
+    EpochStarted: 'deadline',
+    ActionFinalDay: 'deadline',
+    DRepVoteSeen: 'delegated-drep-vote',
+    DRepReplyPosted: 'drep-reply',
+    SponsoredTxConfirmed: 'sponsorship-used-up',
+    NoteHidden: 'note-hidden',
+    ReportDecided: 'report-decided',
+  };
 export const preferenceEventOf = (kind: VotingCenterNoticeEvent['kind']) =>
-  NOTICE_EVENT[kind] ?? null;
+  NOTICE_EVENT[kind];
+
+/** True when `channel` always carries `event` and cannot be switched off. */
+export const isFixed = (
+  event: NotificationEvent,
+  channel: NotificationChannel,
+) => EVENTS[event].fixed?.includes(channel) ?? false;
 
 /** True unless `recipient` (a SQL expression) switched `event` off for `channel`. */
 export const preferenceAllows = (
@@ -71,6 +88,8 @@ export type NotificationPreference = {
   event: NotificationEvent;
   /** `null`: the channel cannot carry this event. */
   channels: Record<NotificationChannel, boolean | null>;
+  /** Channels that always carry this event; shown on and cannot be changed. */
+  fixed: NotificationChannel[];
 };
 
 @Injectable()
@@ -91,10 +110,11 @@ export class NotificationPreferences {
           notificationChannelSchema.options.map((channel) => [
             channel,
             EVENTS[event].channels.includes(channel)
-              ? !disabled.has(`${event}:${channel}`)
+              ? isFixed(event, channel) || !disabled.has(`${event}:${channel}`)
               : null,
           ]),
         ) as NotificationPreference['channels'],
+        fixed: [...(EVENTS[event].fixed ?? [])],
       }));
   }
 
@@ -106,7 +126,8 @@ export class NotificationPreferences {
   ): Promise<void> {
     if (
       !receives(owner.role, event) ||
-      !EVENTS[event].channels.includes(channel)
+      !EVENTS[event].channels.includes(channel) ||
+      isFixed(event, channel)
     )
       throw new BadRequestException('Notification preference is not available');
     const recipient = noticeRecipient(owner);
@@ -119,11 +140,11 @@ export class NotificationPreferences {
         DO UPDATE SET enabled = EXCLUDED.enabled, updated_at = now()`,
         [recipient, event, channel, enabled],
       );
-      // Every chat job is a followed-DRep vote: switching it off cancels unsent ones.
+      // Switching an event off for a chat cancels that event's unsent jobs there.
       if (!enabled && isChatChannel(channel))
         await db.query(
-          `DELETE FROM ${CHAT_CHANNELS[channel].job} WHERE recipient = $1 AND sent_at IS NULL`,
-          [recipient],
+          `DELETE FROM ${CHAT_CHANNELS[channel].job} WHERE recipient = $1 AND event = $2 AND sent_at IS NULL`,
+          [recipient, event],
         );
     });
   }

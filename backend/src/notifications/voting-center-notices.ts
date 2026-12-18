@@ -9,6 +9,9 @@ import {
   preferenceAllows,
   preferenceEventOf,
 } from './notification-preferences';
+import { CHAT_CHANNELS, type ChatChannel } from './chat-channels';
+import { discordConfig } from './discord';
+import { siteOrigin } from './site-origin';
 import { noticeRecipient } from './voting-center-notice.contract';
 import type {
   NoticeRollback,
@@ -60,6 +63,17 @@ function ada(lovelace?: string) {
   return `${amount / 1_000_000n}${fraction ? `.${fraction}` : ''}`;
 }
 
+// Untrusted metadata is bounded so a chat message stays within Discord's 2,000 characters.
+const TITLE_LIMIT = 200;
+const NAME_LIMIT = 80;
+const SNIPPET_LIMIT = 120;
+const clip = (value: string, limit: number) => {
+  const characters = Array.from(plain(value));
+  return characters.length > limit
+    ? `${characters.slice(0, limit).join('')}…`
+    : characters.join('');
+};
+
 export function renderNotices(
   event: VotingCenterNoticeEvent,
   ipfsGateway?: string,
@@ -81,7 +95,8 @@ export function renderNotices(
     sourceResponseId: sourceResponseId ?? null,
     visibleToDelegatorsOf: visibleToDelegatorsOf ?? null,
   });
-  const titleOf = (title: string) => `“${markdownText(title)}”`;
+  const titleOf = (title: string) =>
+    `“${markdownText(clip(title, TITLE_LIMIT))}”`;
   switch (event.kind) {
     case 'GovActionIndexed':
     case 'SurveySettled': {
@@ -97,7 +112,7 @@ export function renderNotices(
             indexed ? 'New action to vote on' : 'New action to answer',
             indexed
               ? withLink(
-                  `${titleOf(title)}, a ${markdownText(type)}, closes at the end of epoch ${expiry}.`,
+                  `${titleOf(title)}, ${/^[aeiou]/i.test(type) ? 'an' : 'a'} ${markdownText(type)}, closes at the end of epoch ${expiry}.`,
                   'Open it',
                   actionLink(id),
                 )
@@ -129,6 +144,25 @@ export function renderNotices(
               );
             }),
         );
+    case 'ActionFinalDay': {
+      const { action } = event;
+      const when = event.closesAt.toISOString();
+      return event.participants
+        .filter(({ completed }) => !completed)
+        .map(({ recipient }) => {
+          const isDrep = recipient.role === 'drep';
+          return row(
+            recipient,
+            `deadline-day:${recipient.role}:${action.id}`,
+            'Closes in under a day',
+            withLink(
+              `${titleOf(action.title)} closes on ${when.slice(0, 10)} at ${when.slice(11, 16)} UTC. ${isDrep ? 'You have not voted.' : 'You have not answered it.'}`,
+              isDrep ? 'Open it' : 'Answer it',
+              isDrep ? actionLink(action.id) : liveAction(action.id),
+            ),
+          );
+        });
+    }
     case 'DRepVoteSeen': {
       const { action, txId, drepName, vote } = event;
       return event.delegators.map(({ recipient, answer }) => {
@@ -143,7 +177,7 @@ export function renderNotices(
         return row(
           recipient,
           voteKey(txId, action.id),
-          `${plain(drepName)} voted${against ? ' against your answer' : ''}`,
+          `${clip(drepName, NAME_LIMIT)} voted${against ? ' against your answer' : ''}`,
           withLink(
             message,
             rationale ? 'Read their rationale' : 'See your record',
@@ -155,15 +189,14 @@ export function renderNotices(
     }
     case 'DRepReplyPosted': {
       const { replyId, action, drepId, drepName } = event;
-      const characters = Array.from(plain(event.text));
-      const snippet = markdownText(characters.slice(0, 120).join(''));
+      const snippet = markdownText(clip(event.text, SNIPPET_LIMIT));
       return event.delegators.map(({ recipient, answer }) =>
         row(
           recipient,
           `reply:${replyId}`,
-          `${plain(drepName)} replied`,
+          `${clip(drepName, NAME_LIMIT)} replied`,
           withLink(
-            `On ${titleOf(action.title)}: “${snippet}${characters.length > 120 ? '…' : ''}”`,
+            `On ${titleOf(action.title)}: “${snippet}”`,
             'Read the reply',
             liveAction(action.id),
           ),
@@ -213,6 +246,38 @@ export function renderNotices(
   }
 }
 
+const link = /\[([^\]]*)\]\(([^)\s]+)\)/g;
+const unescape = (value: string) => value.replace(/\\([!-/:-@[-`{-~])/g, '$1');
+
+/**
+ * A notice as a chat message: plain text for Telegram, Markdown for Discord. Site links
+ * become absolute on `origin`; without one they are left out.
+ */
+export function chatText(
+  notice: { title: string; message: string },
+  channel: ChatChannel,
+  origin?: string,
+) {
+  const absolute = (href: string) =>
+    href.startsWith('https://')
+      ? href
+      : origin && href.startsWith('/')
+        ? `${origin}${href}`
+        : null;
+  const body = notice.message
+    .replace(link, (_, label: string, href: string) => {
+      const url = absolute(href);
+      if (!url) return '';
+      return channel === 'discord'
+        ? `[${label}](<${url}>)`
+        : `${label}: ${url}`;
+    })
+    .trim();
+  return channel === 'discord'
+    ? `**${markdownText(notice.title)}**\n${body}`
+    : `${notice.title}\n\n${unescape(body)}`;
+}
+
 export type NoticeOwner = GovernanceIdentity & { delegatedTo?: string };
 // The bell shows the newest notices; pagination comes with high-volume producers.
 export const INBOX_LIMIT = 100;
@@ -235,33 +300,88 @@ export class VotingCenterNotices {
       this.config.get<string>('IPFS_GATEWAY_URL'),
     );
     if (!notices.length) return;
+    const preference = preferenceEventOf(event.kind);
     await db.query(
       `INSERT INTO notification
       (recipient, "dedupeKey", title, message, epoch, "createdAt", "sourceResponseId", "visibleToDelegatorsOf")
       SELECT * FROM jsonb_to_recordset($1::jsonb) AS notice(
         recipient text, "dedupeKey" text, title text, message text, epoch integer, "createdAt" timestamp,
         "sourceResponseId" text, "visibleToDelegatorsOf" text)
-      WHERE $2::text IS NULL OR ${preferenceAllows('notice.recipient', '$2', 'site')}
+      WHERE ${preferenceAllows('notice.recipient', '$2', 'site')}
       ON CONFLICT (recipient, "dedupeKey") DO NOTHING`,
-      [JSON.stringify(notices), preferenceEventOf(event.kind)],
+      [JSON.stringify(notices), preference],
     );
-  }
-
-  async rollback(event: NoticeRollback) {
-    if (event.kind === 'VoteRolledBack') {
-      await this.db.query(
-        'DELETE FROM notification WHERE "dedupeKey" = $1 AND NOT "isRead"',
-        [voteKey(event.txId, event.actionId)],
-      );
-    } else {
-      await this.db.query(
-        'DELETE FROM notification WHERE "sourceResponseId" = $1 AND NOT "isRead"',
-        [event.responseId],
+    const origin = siteOrigin(this.config);
+    for (const channel of this.chats()) {
+      const { job, link, destination } = CHAT_CHANNELS[channel];
+      // A recipient's chats are told even when they switched the inbox off for this event.
+      await db.query(
+        `INSERT INTO ${job} (recipient, notice_key, source_response_id, event, ${destination}, message)
+        SELECT n.recipient, n.key, n.response, $2, l.${destination}, n.message
+        FROM jsonb_to_recordset($1::jsonb) AS n(recipient text, key text, response text, message text)
+        JOIN ${link} l ON l.recipient = n.recipient
+        WHERE l.${destination} IS NOT NULL
+        AND ${preferenceAllows('n.recipient', '$2', channel)}
+        ON CONFLICT DO NOTHING`,
+        [
+          JSON.stringify(
+            notices.map((notice) => ({
+              recipient: notice.recipient,
+              key: notice.dedupeKey,
+              response: notice.sourceResponseId,
+              message: chatText(notice, channel, origin),
+            })),
+          ),
+          preference,
+        ],
       );
     }
   }
 
+  /** Chats with a configured sender; without one, queued jobs would only grow the table. */
+  private chats(): ChatChannel[] {
+    return [
+      ...(this.config.get<string>('NOTIFICATION_TELEGRAM_BOT_TOKEN')
+        ? (['telegram'] as const)
+        : []),
+      ...(discordConfig(this.config) ? (['discord'] as const) : []),
+    ];
+  }
+
+  /** Remembers a verified identity so action notices can reach it. */
+  async register(owner: GovernanceIdentity) {
+    await this.db.query(
+      `INSERT INTO notification_recipient (recipient, role, credential) VALUES ($1, $2, $3)
+      ON CONFLICT (recipient) DO UPDATE SET seen_at = now()
+      WHERE notification_recipient.seen_at < now() - interval '1 hour'`,
+      [noticeRecipient(owner), owner.role, owner.credential],
+    );
+  }
+
+  async rollback(event: NoticeRollback) {
+    const [column, value] =
+      event.kind === 'VoteRolledBack'
+        ? ['"dedupeKey"', voteKey(event.txId, event.actionId)]
+        : ['"sourceResponseId"', event.responseId];
+    const job =
+      event.kind === 'VoteRolledBack' ? 'notice_key' : 'source_response_id';
+    await this.db.transaction(async (db) => {
+      await db.query(
+        `DELETE FROM notification WHERE ${column} = $1 AND NOT "isRead"`,
+        [value],
+      );
+      // Chat messages already sent cannot be recalled. Unsent ones go too, including
+      // those queued for someone who switched the inbox off for the event.
+      for (const chat of Object.values(CHAT_CHANNELS))
+        await db.query(
+          `DELETE FROM ${chat.job} WHERE ${job} = $1 AND sent_at IS NULL`,
+          [value],
+        );
+    });
+  }
+
   async list(owner: NoticeOwner) {
+    await this.register(owner);
     return this.db.query(
       `SELECT id, title, message, type, "createdAt", "isRead", "isArchived", epoch FROM notification
       WHERE ${visible} ORDER BY "isRead", "createdAt" DESC, id DESC LIMIT $3`,

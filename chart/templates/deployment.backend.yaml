@@ -81,6 +81,8 @@ spec:
             {{- if .Values.backend.adderNotificationsEnabled }}
             - name: ADDER_NETWORK_MAGIC
               value: {{ required "Adder notifications require cardanoApi.network preview or mainnet" (get (dict "preview" "2" "mainnet" "764824073") $network) | quote }}
+            - name: NOTIFICATION_SITE_ORIGIN
+              value: {{ get (dict "preview" "https://preview.1694.io" "mainnet" "https://www.1694.io") $network | quote }}
             {{- $secret := printf "%s-notifications-%s" .Chart.Name $network }}
             {{- range $key := list "ADDER_NOTIFICATION_WEBHOOK_SECRET" "NOTIFICATION_TELEGRAM_BOT_TOKEN" "NOTIFICATION_TELEGRAM_BOT_USERNAME" "NOTIFICATION_TELEGRAM_WEBHOOK_SECRET" }}
             - name: {{ $key }}

@@ -809,10 +809,14 @@
         "delegated-drep-vote": "委任先のDRepが投票したとき",
         "drep-reply": "委任先のDRepがあなたの回答に返信したとき",
         "new-action": "新しいガバナンスアクションが始まったとき",
-        "deadline": "アクションの締め切りが近く、まだ対応していないとき"
+        "deadline": "アクションの締め切りが近く、まだ対応していないとき",
+        "note-hidden": "1694.io があなたのノートを非表示にしたとき",
+        "report-decided": "報告したノートが審査されたとき",
+        "sponsorship-used-up": "手数料が補助される取引を使い切ったとき"
       },
       "cell": "{event}: {channel}",
       "unavailable": "{channel}ではまだ利用できません",
+      "alwaysOn": "{channel}では常にオン",
       "relink": "再連携",
       "connectHint": "1694.ioの外でも受け取るには、TelegramまたはDiscordを連携してください。",
       "loading": "設定を読み込んでいます…",
@@ -1544,7 +1548,18 @@
     "handlesHolds": "ADA Handle は、このアドレスが現在保有している名前です。ハンドルは売買や移転ができるため、本人であることの証明にはなりません。",
     "handlesBeside": "1694.io は、アドレスの既定のハンドルをアドレスの横に表示し、アドレスの代わりには表示しません。コピーとエクスプローラーのリンクには常にアドレスを使います。",
     "handlesFullAddress": "このアドレスの全文:",
-    "handlesChecked": "確認日時: <date></date>。ハンドルは設定で非表示にできます。"
+    "handlesChecked": "確認日時: <date></date>。ハンドルは設定で非表示にできます。",
+    "handleOpenedTitle": "ADA Handleから開きました",
+    "handleOpened": "{handle} を開きました。現在このアドレスが {handle} を保有しています。Handleは移転できるため、このページへのリンクはアドレスを使います。",
+    "handleScriptTitle": "スクリプトアドレスが保有",
+    "handleScriptHolder": "{handle} はスクリプトアドレスが保有しています。スクリプトアドレスは一人の鍵ではなくプログラムによって管理されます。このHandleを信頼する前にアドレスを確認してください。",
+    "handleNotHeldPage": "投票者：このHandleを保有するアドレスはありません",
+    "handleNotHeldTitle": "このHandleを保有するアドレスはありません",
+    "handleNotHeld": "{handle} を保有するアドレスはありません。",
+    "handleRules": "ADA Handleは$記号の後に、1〜15文字の小文字、数字、ハイフン、アンダースコア、ピリオドで構成されます。",
+    "handleLookupFailed": "このHandleを検索できませんでした",
+    "handleLookupFailedBody": "ADA Handleサービスが応答しなかったため、このHandleを保有するアドレスを確認できませんでした。しばらくしてからもう一度お試しください。",
+    "searchDReps": "DRepを検索"
   },
   "profileStates": {
     "loadingChain": "チェーン上の識別情報と指標を読み込み中",

@@ -208,14 +208,16 @@ same keys are missing on clean base `c76e6a4f0`. No debt exception or test was w
 ### Per-event preferences
 
 `notification_preference` stores one row per identity, event and channel that the owner has
-changed; no row means on. Events are `followed-drep-vote` (site and Telegram),
-`delegated-drep-vote`, `drep-reply`, `new-action` and `deadline` (site only). Ingestion and
-Voting Center notice delivery skip a recipient who switched the event off for that channel;
-a notice that was skipped is not created later if the preference is switched back on.
-Switching Telegram off cancels that identity's unsent Telegram jobs under the shared advisory
-lock, as unlink does. Account and moderation notices (sponsorship used up, note hidden,
-report reviewed) have no preference and are always delivered. The older note and comment
-notifications addressed to a site sign-in, not a governance identity, are not covered.
+changed; no row means on. Every event (`followed-drep-vote`, `delegated-drep-vote`,
+`drep-reply`, `new-action`, `deadline`, `note-hidden`, `report-decided`,
+`sponsorship-used-up`) can go to the inbox, Telegram and Discord; see
+[governance action notices](governance-action-notices.md). Ingestion and Voting Center notice
+delivery skip a recipient who switched the event off for that channel; a notice that was
+skipped is not created later if the preference is switched back on. Switching an event off
+for a chat cancels that identity's unsent jobs for that event there, under the shared
+advisory lock. The inbox is always on for the account and moderation notices (sponsorship
+used up, note hidden, report reviewed); their chats can be switched off. The older note and
+comment notifications addressed to a site sign-in, not a governance identity, are not covered.
 
 ### Where the controls live
 

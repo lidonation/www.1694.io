@@ -809,10 +809,14 @@
         "delegated-drep-vote": "DRep bạn ủy quyền bỏ phiếu",
         "drep-reply": "DRep của bạn trả lời câu trả lời của bạn",
         "new-action": "Một hành động quản trị mới được mở",
-        "deadline": "Một hành động sắp đóng và bạn chưa phản hồi"
+        "deadline": "Một hành động sắp đóng và bạn chưa phản hồi",
+        "note-hidden": "1694.io ẩn một ghi chú của bạn",
+        "report-decided": "Ghi chú bạn đã báo cáo được xem xét",
+        "sponsorship-used-up": "Bạn đã dùng hết giao dịch được tài trợ"
       },
       "cell": "{event}: {channel}",
       "unavailable": "Chưa hỗ trợ trên {channel}",
+      "alwaysOn": "Luôn bật trên {channel}",
       "relink": "Liên kết lại",
       "connectHint": "Kết nối Telegram hoặc Discord để nhận các thông báo này bên ngoài 1694.io.",
       "loading": "Đang tải tùy chọn của bạn…",
@@ -1544,7 +1548,18 @@
     "handlesHolds": "ADA Handle là một tên mà địa chỉ này đang nắm giữ. Handle có thể được bán và chuyển đi, nên handle không chứng minh ai là ai.",
     "handlesBeside": "1694.io hiển thị handle mặc định của địa chỉ bên cạnh địa chỉ, không bao giờ thay cho địa chỉ. Sao chép và liên kết explorer luôn dùng địa chỉ.",
     "handlesFullAddress": "Địa chỉ này, đầy đủ:",
-    "handlesChecked": "Đã kiểm tra: <date></date>. Bạn có thể ẩn handle trong Tùy chọn."
+    "handlesChecked": "Đã kiểm tra: <date></date>. Bạn có thể ẩn handle trong Tùy chọn.",
+    "handleOpenedTitle": "Mở bằng ADA Handle",
+    "handleOpened": "Bạn đã mở {handle}. Địa chỉ này hiện đang giữ {handle}. Handle có thể được chuyển đi, vì vậy liên kết tới trang này dùng địa chỉ.",
+    "handleScriptTitle": "Được giữ bởi địa chỉ script",
+    "handleScriptHolder": "{handle} được giữ bởi một địa chỉ script. Địa chỉ script do một chương trình kiểm soát, không phải khóa của một người. Hãy kiểm tra địa chỉ trước khi tin vào handle này.",
+    "handleNotHeldPage": "Người bỏ phiếu: không địa chỉ nào giữ handle này",
+    "handleNotHeldTitle": "Không địa chỉ nào giữ handle này",
+    "handleNotHeld": "Không địa chỉ nào giữ {handle}.",
+    "handleRules": "ADA Handle gồm 1 đến 15 chữ thường, chữ số, dấu gạch ngang, gạch dưới hoặc dấu chấm, sau ký hiệu $.",
+    "handleLookupFailed": "Không thể tra cứu handle này",
+    "handleLookupFailedBody": "Dịch vụ ADA Handle không phản hồi nên chúng tôi không biết địa chỉ nào giữ handle này. Hãy thử lại sau giây lát.",
+    "searchDReps": "Tìm DRep"
   },
   "profileStates": {
     "loadingChain": "Đang tải danh tính và số liệu trên chuỗi",

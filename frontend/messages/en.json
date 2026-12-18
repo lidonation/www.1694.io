@@ -809,10 +809,14 @@
         "delegated-drep-vote": "The DRep you delegate to votes",
         "drep-reply": "Your DRep replies to your answer",
         "new-action": "A new governance action opens",
-        "deadline": "An action closes soon and you have not responded"
+        "deadline": "An action closes soon and you have not responded",
+        "note-hidden": "1694.io hides one of your notes",
+        "report-decided": "A note you reported is reviewed",
+        "sponsorship-used-up": "Your sponsored transactions run out"
       },
       "cell": "{event}: {channel}",
       "unavailable": "Not available on {channel} yet",
+      "alwaysOn": "Always on for {channel}",
       "relink": "Relink",
       "connectHint": "Connect Telegram or Discord to send these outside 1694.io.",
       "loading": "Loading your preferences…",
@@ -1883,8 +1887,8 @@
     "what": "What is a DRep?",
     "unavailable": "We could not load the DReps",
     "toolbar": {
-      "searchLabel": "Search DReps",
-      "searchPlaceholder": "Search by name or DRep ID",
+      "searchLabel": "Search DReps by name, ID or ADA Handle",
+      "searchPlaceholder": "Name, DRep ID or $handle",
       "sortLabel": "Sort by",
       "sortOptions": {
         "voting_power-desc": "Voting power, high to low",
@@ -1983,6 +1987,22 @@
       "showFor": "Show full DRep ID {name}",
       "title": "Full DRep ID (CIP-129)",
       "copyFullFor": "Copy DRep ID {name} from full ID panel"
+    },
+    "handleSearch": {
+      "resultLabel": "Handle result for {handle}",
+      "resolving": "Looking up {handle}…",
+      "drepTitle": "{handle} resolves to this DRep",
+      "drepBody": "Looked up just now. Only a valid @drep mapping leads to a DRep.",
+      "addressTitle": "{handle} is held by this address",
+      "addressBody": "Looked up just now. Not a DRep: this is a voter's stake address.",
+      "scriptTitle": "Held by a script address",
+      "scriptBody": "{handle} is held by a script address. A script address is controlled by a program, not by one person's key. Check the address before you rely on this handle.",
+      "openProfile": "Open profile",
+      "openVoter": "Voter page",
+      "missingTitle": "No address holds this handle",
+      "missingBody": "No address holds {handle}. Handles hold 1 to 15 characters of a–z, 0–9, dash, full stop or underscore; subhandles look like $name@root.",
+      "unavailableTitle": "The handle lookup is unavailable",
+      "unavailableBody": "The lookup did not answer. The list below is unchanged; try the search again."
     }
   },
   "voter": {
@@ -2034,7 +2054,18 @@
     "handlesHolds": "An ADA Handle is a name that this address holds right now. Handles can be sold and moved, so a handle is not proof of who anyone is.",
     "handlesBeside": "1694.io shows the address's default handle beside the address, never in its place. Copy and explorer links always use the address.",
     "handlesFullAddress": "This address, in full:",
-    "handlesChecked": "Checked <date></date>. You can hide handles in Preferences."
+    "handlesChecked": "Checked <date></date>. You can hide handles in Preferences.",
+    "handleOpenedTitle": "Opened by ADA Handle",
+    "handleOpened": "You opened {handle}. This address holds {handle} now. Handles can move, so links to this page use the address.",
+    "handleScriptTitle": "Held by a script address",
+    "handleScriptHolder": "{handle} is held by a script address. A script address is controlled by a program, not by one person's key. Check the address before you rely on this handle.",
+    "handleNotHeldPage": "Voter: no address holds the handle",
+    "handleNotHeldTitle": "No address holds this handle",
+    "handleNotHeld": "No address holds {handle}.",
+    "handleRules": "An ADA Handle has 1 to 15 lowercase letters, numbers, hyphens, underscores or full stops, after a $ sign.",
+    "handleLookupFailed": "Could not look up this handle",
+    "handleLookupFailedBody": "The ADA Handle service did not answer, so we could not tell which address holds this handle. Try again in a moment.",
+    "searchDReps": "Search DReps"
   },
   "profileStates": {
     "loadingChain": "Loading chain identity and figures",

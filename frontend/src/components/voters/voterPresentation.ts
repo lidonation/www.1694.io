@@ -58,3 +58,12 @@ export function automaticTarget(id: string | undefined) {
   if (id === 'drep_always_no_confidence') return 'noConfidence';
   return null;
 }
+
+/** A CIP-19 script stake address (header type 15): a program, not one key. */
+export function isScriptStakeAddress(address: string): boolean {
+  try {
+    return bech32.fromWords(bech32.decode(address, 128).words)[0] >> 4 === 15;
+  } catch {
+    return false;
+  }
+}
