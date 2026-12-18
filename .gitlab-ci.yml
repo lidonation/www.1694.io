@@ -43,10 +43,16 @@ variables:
   KUBERNETES_VERSION: 1.24.9
   DEPLOY_WEBSITE:
     value: "true"
-    description: "Build and deploy www.lidonation.com"
+    description: "Enable automatic web builds and Preview deploys when web inputs change on dev or main."
   DEPLOY_PAYLOAD:
     value: "false"
-    description: "Also ship the private Payload CMS. Set true once Ops has created its Secrets in the app namespaces and PAYLOAD_OPS_VALUES (cms/README.md)."
+    description: "Enable automatic CMS builds and Preview deploys when CMS inputs change on dev or main. Requires configured CMS Secrets and PAYLOAD_OPS_VALUES (cms/README.md)."
+  FORCE_DEPLOY_WEBSITE:
+    value: "false"
+    description: "Set true on a manually started main pipeline to build and deploy web to Preview regardless of changes. Production still requires approval."
+  FORCE_DEPLOY_PAYLOAD:
+    value: "false"
+    description: "Set true on a manually started main pipeline to build and deploy CMS to Preview regardless of changes. Requires CMS provisioning; production still requires approval."
   CYPRESS_CACHE_FOLDER: "$CI_PROJECT_DIR/frontend/cache/Cypress"
 
 stages:
@@ -119,14 +125,30 @@ build_frontend:
       docker buildx build --network host --allow=network.host -f frontend/Dockerfile -t "$IMAGE:$CI_APPLICATION_TAG" \
         --cache-from "type=registry,ref=$IMAGE:buildcache-release-2-0-0" \
         --push .
+  # The app chart deploys frontend, API and queue on the same image tag.
   rules: &image_build_rules
-    - if: &deploy_on_canonical_push '$CI_PIPELINE_SOURCE == "push" && $DEPLOY_WEBSITE == "true" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main")'
+    - &force_website
+      if: '$CI_COMMIT_BRANCH == "main" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && $FORCE_DEPLOY_WEBSITE == "true"'
+      interruptible: false
+    - &website_changes
+      if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main") && $DEPLOY_WEBSITE == "true"'
+      changes:
+        - frontend/**/*
+        - backend/**/*
+        - queue-backend/**/*
+        - chart/**/*
+        - cms/src/site-display.contract.ts
+        - docs/specs/ui-ux/assets/tokens.json
+        - ci/check-ipfs-settings.sh
+        - ci/check-cardano-settings.sh
+        - ci/prepare-cardano-env.sh
+        - ci/prepare-community-feedback-env.sh
+        - ci/select-kube-context.sh
+        - .dockerignore
+        - .gitlab-ci.yml
       interruptible: false
 
-# CMS image promotion is independent of the public app images and releases:
-# neither waits for the other. With DEPLOY_PAYLOAD it ships on the same pushes
-# as the app (payload-preview, payload-production); otherwise it stays a
-# hand-started build.
+# CMS image promotion is independent of the public app images and releases.
 build_payload:
   stage: build
   services: *image_build_services
@@ -149,9 +171,22 @@ build_payload:
     reports:
       dotenv: payload.env
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "push" && $DEPLOY_WEBSITE == "true" && $DEPLOY_PAYLOAD == "true" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main")'
+    - &force_payload
+      if: '$CI_COMMIT_BRANCH == "main" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && $FORCE_DEPLOY_PAYLOAD == "true"'
       interruptible: false
-    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - &payload_changes
+      if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main") && $DEPLOY_PAYLOAD == "true"'
+      changes: &payload_paths
+        - cms/**/*
+        - frontend/content/workstreams.en.json
+        - frontend/content/groups.json
+        - frontend/src/lib/workstreams/schema.mjs
+        - ci/select-kube-context.sh
+        - .dockerignore
+        - .gitlab-ci.yml
+      interruptible: false
+    - if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main")'
+      changes: *payload_paths
       when: manual
       allow_failure: true
 
@@ -277,8 +312,7 @@ app-preview:
     - job: build_queue_backend
   environment:
     name: preview
-  rules:
-    - if: *deploy_on_canonical_push
+  rules: *image_build_rules
 
 
 
@@ -353,7 +387,11 @@ production:
   needs:
     - job: app-preview
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $DEPLOY_WEBSITE == "true"'
+    - if: '$CI_COMMIT_BRANCH != "main"'
+      when: never
+    - <<: *force_website
+      when: manual
+    - <<: *website_changes
       when: manual
 
 # Private Payload CMS, through the reviewed cms/deploy.sh guards. Each
@@ -394,7 +432,8 @@ payload-preview:
     name: payload-preview
     deployment_tier: staging
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "push" && $DEPLOY_WEBSITE == "true" && $DEPLOY_PAYLOAD == "true" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main")'
+    - *force_payload
+    - *payload_changes
 
 payload-production:
   extends: .payload_deploy
@@ -419,7 +458,11 @@ payload-production:
     name: payload-production
     deployment_tier: production
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $DEPLOY_WEBSITE == "true" && $DEPLOY_PAYLOAD == "true"'
+    - if: '$CI_COMMIT_BRANCH != "main"'
+      when: never
+    - <<: *force_payload
+      when: manual
+    - <<: *payload_changes
       when: manual
 
 # Tests for the deploy checks and the chart (lidonation#791). Runs in seconds
@@ -477,7 +520,7 @@ test_payload_chart:
   rules: &payload_test_rules
     - *skip_release_sync
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || ($CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "dev" && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH)'
-      changes: [cms/**/*, frontend/content/workstreams.en.json, frontend/content/groups.json, frontend/src/lib/workstreams/schema.mjs, .gitlab-ci.yml]
+      changes: *payload_paths
 
 test_payload:
   stage: test

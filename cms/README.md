@@ -41,19 +41,21 @@ The profiles restrict ingress to the matching app's reader pods and keep Payload
 
 ### Pipeline deployment
 
-Once the CMS Secrets exist in the app namespaces, the pipeline ships the CMS on the same pushes as the public app, through the same `cms/deploy.sh` guards. It stays off until Ops turns it on:
+Automatic CMS deployment is opt-in and independent of web deployments. It uses the `cms/deploy.sh` guards and runs on `dev` or `main` pushes that change CMS code or a shared CMS input:
 
 1. Create the CMS Secrets (`PAYLOAD_SECRET`, backup credentials and, if used, the runtime-config read token) in `voltaire-preview` and `voltaire`. The pipeline's cluster agent can already deploy there; no infrastructure change is needed.
 2. Create a **file** CI variable `PAYLOAD_OPS_VALUES` for each environment, scoped to `payload-preview` and `payload-production`, holding that environment's reviewed Ops values file (Secret names and backup locations only). Protect the production one.
 3. Set the project variable `DEPLOY_PAYLOAD` to `true`.
 
-| Push | `build_payload` | `payload-preview` | `payload-production` |
+| Pipeline | `build_payload` | `payload-preview` | `payload-production` |
 | --- | --- | --- | --- |
-| `dev` | automatic | automatic | not offered |
-| `main` | automatic | automatic | manual |
-| either, `DEPLOY_PAYLOAD` off | manual (build only) | not offered | not offered |
+| `dev` push with CMS changes | automatic | automatic | not offered |
+| `main` push with CMS changes | automatic | automatic | manual |
+| Either push with CMS changes and `DEPLOY_PAYLOAD` off | manual (build only) | not offered | not offered |
+| Push without CMS changes | not offered | not offered | not offered |
+| Manually started `main` pipeline with `FORCE_DEPLOY_PAYLOAD=true` | automatic | automatic | manual |
 
-As with the app, `DEPLOY_WEBSITE` must also be `true`. `build_payload` passes its digest-pinned image to `payload-preview`. That job saves the rendered manifest as an artifact, applies it with the pipeline URL as `PAYLOAD_CHANGE_REF`, then hands the same image and its own job URL (the Preview evidence) to `payload-production`, which can apply nothing else. Each namespace has its own resource group, so two pipelines never apply to it at once, and neither deploy can be cancelled once started. The CMS and the public app do not wait for each other.
+For a one-off shipment with no code changes, choose `main` in GitLab’s **New pipeline** screen and set `FORCE_DEPLOY_PAYLOAD=true` for that run. It does not require `DEPLOY_WEBSITE` or `DEPLOY_PAYLOAD`, but the provisioning above is still required. `build_payload` passes its digest-pinned image to `payload-preview`. That job saves the rendered manifest as an artifact, applies it with the pipeline URL as `PAYLOAD_CHANGE_REF`, then hands the same image and its own job URL (the Preview evidence) to `payload-production`, which can apply nothing else. Each namespace has its own resource group, so two pipelines never apply to it at once, and neither deploy can be cancelled once started. The CMS and the public app do not wait for each other.
 
 Pressing **payload-production** is the production approval: check the Preview job, the CMS readiness and backups, and the #733 rehearsal steps first. This instance has no protected-environment approvers, so limit who can run it through branch protection on `main`.
 
