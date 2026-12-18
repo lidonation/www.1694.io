@@ -24,6 +24,7 @@ import {
   governanceActionRouteResponse,
 } from '@/lib/governanceActionRoute';
 import { escapeHtml, renderLoopbackStatus } from '@/lib/loopbackStatus';
+import { voterHandleRouteResponse } from '@/lib/voterHandleRoute';
 
 const handleLocale = createMiddleware(routing);
 const legacyProposalPath = new RegExp(
@@ -142,6 +143,13 @@ export default async function proxy(request) {
     { lookup: isDocumentRequest(request), head: request.method === 'HEAD' },
   );
   if (proposalResponse) return proposalResponse;
+  // `/voters/$name` resolves on every request, prefetch included: a handle
+  // can change hands, so the answer is never cached.
+  const voterHandleResponse = await voterHandleRouteResponse(
+    new URL(request.url),
+    { head: request.method === 'HEAD' },
+  );
+  if (voterHandleResponse) return voterHandleResponse;
   if (legacyProposalPath.test(pathname)) {
     const destination = new URL(request.url);
     destination.pathname = pathname.replace(

@@ -1544,7 +1544,18 @@
     "handlesHolds": "ADA Handle ni jina ambalo anwani hii inalishikilia kwa sasa. Handle zinaweza kuuzwa na kuhamishwa, kwa hivyo handle si uthibitisho wa mtu ni nani.",
     "handlesBeside": "1694.io huonyesha handle chaguo-msingi ya anwani kando ya anwani, kamwe si badala yake. Kunakili na viungo vya explorer hutumia anwani kila wakati.",
     "handlesFullAddress": "Anwani hii, kwa ukamilifu:",
-    "handlesChecked": "Ilikaguliwa: <date></date>. Unaweza kuficha handle kwenye Mapendeleo."
+    "handlesChecked": "Ilikaguliwa: <date></date>. Unaweza kuficha handle kwenye Mapendeleo.",
+    "handleOpenedTitle": "Imefunguliwa kwa ADA Handle",
+    "handleOpened": "Umefungua {handle}. Anwani hii inashikilia {handle} sasa. Handles zinaweza kuhamishwa, kwa hivyo viungo vya ukurasa huu vinatumia anwani.",
+    "handleScriptTitle": "Inashikiliwa na anwani ya skripti",
+    "handleScriptHolder": "{handle} inashikiliwa na anwani ya skripti. Anwani ya skripti inadhibitiwa na programu, si ufunguo wa mtu mmoja. Kagua anwani kabla ya kutegemea handle hii.",
+    "handleNotHeldPage": "Mpiga kura: hakuna anwani inayoshikilia handle hii",
+    "handleNotHeldTitle": "Hakuna anwani inayoshikilia handle hii",
+    "handleNotHeld": "Hakuna anwani inayoshikilia {handle}.",
+    "handleRules": "ADA Handle ina herufi ndogo, nambari, vistari, mistari chini au nukta 1 hadi 15, baada ya alama ya $.",
+    "handleLookupFailed": "Imeshindwa kutafuta handle hii",
+    "handleLookupFailedBody": "Huduma ya ADA Handle haikujibu, kwa hivyo hatukuweza kujua anwani inayoshikilia handle hii. Jaribu tena baada ya muda mfupi.",
+    "searchDReps": "Tafuta DReps"
   },
   "profileStates": {
     "loadingChain": "Inapakia utambulisho na takwimu za mnyororo",
