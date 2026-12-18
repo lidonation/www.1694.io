@@ -331,3 +331,35 @@ test('mergeAssistChecklist ignores questions outside the checklist version', () 
   expect(filled).toBe(1);
   expect(Object.keys(next.answers)).toEqual(['common.anchor']);
 });
+
+test('searches model IDs and uses the selected model for the next assist', async () => {
+  api.get.mockImplementation(async (url: string) => ({
+    data: url.endsWith('/models')
+      ? {
+          defaultModel: 'anthropic/claude-sonnet-5.5',
+          models: [
+            { id: 'vendor/fast', name: 'Fast Writer' },
+            { id: 'other/deep', name: 'Deep Writer' },
+          ],
+        }
+      : connected,
+  }));
+  api.post.mockResolvedValue({ data: draftReply });
+  show();
+  const picker = await screen.findByRole('combobox', {
+    name: 'Drafting model',
+  });
+  fireEvent.focus(picker);
+  fireEvent.change(picker, { target: { value: 'vendor/fast' } });
+  const match = await screen.findByRole('option', { name: /Fast Writer/ });
+  expect(screen.queryByRole('option', { name: /Deep Writer/ })).toBeNull();
+  fireEvent.click(match);
+  fireEvent.click(screen.getByRole('button', { name: /Generate/ }));
+  await waitFor(() =>
+    expect(api.post).toHaveBeenCalledWith(
+      expect.stringContaining('/rationale/assist'),
+      expect.objectContaining({ model: 'vendor/fast' }),
+      expect.anything(),
+    ),
+  );
+});

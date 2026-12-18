@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { aiProviderId } from '../ai/ai-provider';
 
+import { openRouterModelId } from '../ai/openrouter-catalog';
+
 export const ASSIST_SUMMARY_LIMIT = 1_500;
 export const ASSIST_COMMENT_LIMIT = 200;
 const role = z.enum(['drep', 'committee']).default('drep');
@@ -27,6 +29,7 @@ export type AiConnect = z.infer<typeof aiConnect>;
 
 export const rationaleAssistRequest = aiConnectionQuery.extend({
   provider: aiProviderId,
+  model: openRouterModelId.optional(),
   /** BCP 47 tag of the language to write in. */
   locale: z.string().regex(/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/),
   /** The checklist's Constitution anchor, so the reply cites the same text. */

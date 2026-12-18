@@ -6305,6 +6305,15 @@
       "allLive": "Tazama hatua zote zilizo wazi"
     },
     "assist": {
+      "modelLabel": "Modeli ya kuandika rasimu",
+      "modelDefault": "Chaguo-msingi la tovuti",
+      "modelHint": "Tafuta kwa jina au kitambulisho cha modeli.",
+      "modelSearch": "Tafuta modeli",
+      "modelEmpty": "Hakuna modeli inayolingana.",
+      "modelError": "Imeshindwa kupakia modeli. Bado unaweza kutumia chaguo-msingi la tovuti.",
+      "modelRetry": "Jaribu tena",
+      "modelLoading": "Inapakia modeli za OpenRouter…",
+      "modelUnavailable": "Modeli hii haipatikani tena. Chagua nyingine au tumia chaguo-msingi la tovuti.",
       "title": "Andaa rasimu kwa AI",
       "hint": "Andaa muhtasari na majibu ya orodha ya ukaguzi kwa akaunti yako ya OpenRouter.",
       "intro": "Unganisha akaunti yako ya OpenRouter ili kuandaa muhtasari na kujibu orodha ya ukaguzi. Maombi hulipwa kwa salio lako la OpenRouter, si na 1694.io.",

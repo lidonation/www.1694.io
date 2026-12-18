@@ -6338,6 +6338,15 @@
       "differs": "Your vote differs from the network"
     },
     "assist": {
+      "modelLabel": "Drafting model",
+      "modelDefault": "Site default",
+      "modelHint": "Search by model name or ID.",
+      "modelSearch": "Search models",
+      "modelEmpty": "No matching models.",
+      "modelError": "Could not load models. You can still draft with the site default.",
+      "modelRetry": "Retry",
+      "modelLoading": "Loading OpenRouter models…",
+      "modelUnavailable": "This model is no longer available. Choose another or use the site default.",
       "title": "Draft with AI",
       "hint": "Draft a summary and checklist answers with your own OpenRouter account.",
       "intro": "Connect your own OpenRouter account to draft a summary and answer the checklist. Requests are billed to your OpenRouter credits, not to 1694.io.",

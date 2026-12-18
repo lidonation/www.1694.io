@@ -148,3 +148,119 @@ test('the factory serves OpenRouter and refuses providers it does not know', () 
     expect.objectContaining({ status: 404 }),
   );
 });
+
+const catalogModel = (
+  id: string,
+  supported_parameters = ['structured_outputs', 'response_format'],
+) => ({
+  id,
+  name: id,
+  supported_parameters,
+  architecture: { input_modalities: ['text'], output_modalities: ['text'] },
+});
+
+test('shares a credential-free catalog refresh and only exposes compatible models', async () => {
+  const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValueOnce(
+    reply(200, {
+      data: [
+        catalogModel('vendor/compatible'),
+        catalogModel('vendor/plain', ['response_format']),
+      ],
+    }),
+  );
+  vi.stubGlobal('fetch', fetch);
+  const openrouter = provider();
+  const both = await Promise.all([openrouter.catalog(), openrouter.catalog()]);
+  expect(both[0]).toEqual(both[1]);
+  expect(both[0].models).toEqual([
+    { id: 'vendor/compatible', name: 'vendor/compatible' },
+  ]);
+  expect(fetch.mock.calls[0][0]).toMatchObject({
+    href: 'https://openrouter.ai/api/v1/models',
+  });
+  expect(fetch.mock.calls[0][1]?.headers).toBeUndefined();
+  await openrouter.catalog();
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+test('uses the exact selected model, rejecting unlisted choices without a completion', async () => {
+  const fetch = vi.fn<typeof globalThis.fetch>();
+  fetch.mockResolvedValueOnce(
+    reply(200, { data: [catalogModel('vendor/compatible')] }),
+  );
+  fetch.mockResolvedValueOnce(
+    reply(200, { choices: [{ message: { content: '{}' } }] }),
+  );
+  vi.stubGlobal('fetch', fetch);
+  const openrouter = provider();
+  await expect(
+    openrouter.complete('key', { ...request, model: 'vendor/unknown' }),
+  ).rejects.toMatchObject({ failure: 'model_unavailable' });
+  expect(fetch).toHaveBeenCalledTimes(1);
+  await expect(
+    openrouter.complete('key', { ...request, model: 'vendor/compatible' }),
+  ).resolves.toBe('{}');
+  const body = fetch.mock.calls[1][1]?.body;
+  if (typeof body !== 'string') throw new Error('Expected JSON request');
+  expect(JSON.parse(body)).toMatchObject({
+    model: 'vendor/compatible',
+    provider: { require_parameters: true },
+  });
+});
+
+test('allows a cold retry after a transient catalog failure', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(reply(503, {}))
+    .mockResolvedValueOnce(reply(200, { data: [catalogModel('vendor/back')] }));
+  vi.stubGlobal('fetch', fetch);
+  const openrouter = provider();
+  await expect(openrouter.catalog()).rejects.toMatchObject({
+    failure: 'unavailable',
+  });
+  await expect(openrouter.catalog()).resolves.toMatchObject({
+    models: [{ id: 'vendor/back' }],
+  });
+});
+
+test('reports missing routes for explicit choices, not default completions', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(reply(200, { data: [catalogModel('vendor/gone')] }))
+    .mockResolvedValueOnce(reply(404, {}))
+    .mockResolvedValueOnce(reply(404, {}));
+  vi.stubGlobal('fetch', fetch);
+  const openrouter = provider();
+  await expect(
+    openrouter.complete('key', { ...request, model: 'vendor/gone' }),
+  ).rejects.toMatchObject({ failure: 'model_unavailable' });
+  await expect(openrouter.complete('key', request)).rejects.toMatchObject({
+    failure: 'unavailable',
+  });
+});
+
+test('refreshes an expired catalog and throttles retries while serving the last good list', async () => {
+  vi.useFakeTimers();
+  try {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        reply(200, { data: [catalogModel('vendor/first')] }),
+      )
+      .mockResolvedValueOnce(reply(503, {}))
+      .mockResolvedValueOnce(
+        reply(200, { data: [catalogModel('vendor/second')] }),
+      );
+    vi.stubGlobal('fetch', fetch);
+    const openrouter = provider();
+    const original = await openrouter.catalog();
+    vi.advanceTimersByTime(15 * 60_000);
+    await expect(openrouter.catalog()).resolves.toEqual(original);
+    await expect(openrouter.catalog()).resolves.toEqual(original);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    vi.advanceTimersByTime(60_000);
+    expect((await openrouter.catalog()).models[0].id).toBe('vendor/second');
+  } finally {
+    vi.useRealTimers();
+  }
+});

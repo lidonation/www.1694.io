@@ -10,6 +10,7 @@ export type AiProviderFailure =
   | 'unauthorized'
   /** Their provider account cannot pay for the request. */
   | 'payment_required'
+  | 'model_unavailable'
   | 'rate_limited'
   | 'unavailable';
 
@@ -25,6 +26,7 @@ export interface AiCompletionRequest {
   /** A JSON Schema the reply must follow; the reply is then JSON text. */
   schema: { name: string; schema: Record<string, unknown> };
   maxTokens: number;
+  model?: string;
 }
 
 export interface AiProvider {

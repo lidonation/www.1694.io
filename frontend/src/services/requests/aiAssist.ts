@@ -21,6 +21,27 @@ const connections = z.object({
 });
 export type AiConnections = z.infer<typeof connections>;
 
+const modelCatalog = z.object({
+  defaultModel: z.string(),
+  models: z.array(z.object({ id: z.string(), name: z.string() })),
+});
+export type AiModelCatalog = z.infer<typeof modelCatalog>;
+
+export async function getAiModels(
+  role: AiRole,
+  credential: string,
+  signal?: AbortSignal,
+) {
+  const { data } = await axiosInstance.get(
+    '/voting-center/ai/openrouter/models',
+    {
+      params: { role, credential },
+      signal,
+    },
+  );
+  return modelCatalog.parse(data);
+}
+
 const assist = z.object({
   summary: z.string(),
   checklist: z.record(
@@ -101,6 +122,7 @@ export async function requestRationaleAssist(
   scope: RationaleScope,
   input: {
     provider: AiProviderId;
+    model?: string;
     locale: string;
     constitutionHash: string;
     items: RationaleAssistItem[];
