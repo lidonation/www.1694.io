@@ -2,7 +2,10 @@ import { setPreference, resetPreferences } from '@/lib/preferences/store';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
-import { HomeOpening } from '@/components/home/HomeOpening';
+import {
+  GovernanceOutlook,
+  HomeOpening as HomeOpeningLayout,
+} from '@/components/home/HomeOpening';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
 
 const state = vi.hoisted(() => ({
@@ -20,6 +23,10 @@ vi.mock('@/navigation', () => ({
     </a>
   ),
 }));
+function HomeOpening() {
+  return <HomeOpeningLayout outlook={<GovernanceOutlook />} />;
+}
+
 vi.mock('@/hooks/useGetMetricsQuery', () => ({
   useGetMetricsQuery: () => ({
     metrics: state.metrics,

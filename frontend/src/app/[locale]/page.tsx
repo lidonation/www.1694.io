@@ -1,6 +1,7 @@
 import { getRouteMessages } from '@/components/providers/RouteMessages';
 import { ScopedMessagesProvider } from '@/components/providers/ScopedMessagesProvider';
 import { pulseNamespaces } from '@/i18n/clientMessages';
+import { Suspense } from 'react';
 import {
   dehydrate,
   HydrationBoundary,
@@ -13,7 +14,15 @@ import { homeActivityQueryKey } from '../../../types/activity';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { LegacyCipRedirect } from '@/components/1694.io/LegacyCipRedirect';
-import { HomeOpening } from '@/components/home/HomeOpening';
+import {
+  GovernanceOutlook,
+  GovernanceOutlookPlaceholder,
+  HomeOpening,
+} from '@/components/home/HomeOpening';
+import {
+  HomeActivity,
+  HomeActivityPlaceholder,
+} from '@/components/home/HomeActivity';
 import { SurveySpotlight } from '@/components/home/SurveySpotlight';
 import { HomePanels } from '@/components/home/HomePanels';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
@@ -30,6 +39,36 @@ export async function generateMetadata({
   return editorialMetadata(locale, 'home');
 }
 
+async function OutlookSnapshot({
+  seed,
+}: {
+  seed: ReturnType<typeof getPublicHomeMetrics>;
+}) {
+  const metrics = await seed;
+  const client = new QueryClient();
+  if (metrics) client.setQueryData(metricsQueryKeyFor('home'), metrics);
+  return (
+    <HydrationBoundary state={dehydrate(client)}>
+      <GovernanceOutlook initialUnavailable={!metrics} />
+    </HydrationBoundary>
+  );
+}
+
+async function ActivitySnapshot({
+  seed,
+}: {
+  seed: ReturnType<typeof getPublicHomeActivity>;
+}) {
+  const activity = await seed;
+  const client = new QueryClient();
+  if (activity) client.setQueryData(homeActivityQueryKey, activity);
+  return (
+    <HydrationBoundary state={dehydrate(client)}>
+      <HomeActivity initialUnavailable={!activity} />
+    </HydrationBoundary>
+  );
+}
+
 export default async function Page({
   params,
 }: {
@@ -38,13 +77,8 @@ export default async function Page({
   const { locale } = await params;
   // Release images receive the public API URL at startup, after the build.
   await connection();
-  const client = new QueryClient();
-  const [metrics, page] = await Promise.all([
-    getPublicHomeMetrics(),
-    getPublicHomeActivity(),
-  ]);
-  if (metrics) client.setQueryData(metricsQueryKeyFor('home'), metrics);
-  if (page) client.setQueryData(homeActivityQueryKey, page);
+  const metrics = getPublicHomeMetrics();
+  const activity = getPublicHomeActivity();
   const messages = await getRouteMessages(locale, [
     ...pulseNamespaces,
     'surveyList',
@@ -57,11 +91,21 @@ export default async function Page({
           <WebpageJsonLd data={websiteData()} />
         )}
         <LegacyCipRedirect />
-        <HydrationBoundary state={dehydrate(client)}>
-          <HomeOpening initialUnavailable={!metrics} />
-          <SurveySpotlight />
-          <HomePanels initialUnavailable={!page} />
-        </HydrationBoundary>
+        <HomeOpening
+          outlook={
+            <Suspense fallback={<GovernanceOutlookPlaceholder />}>
+              <OutlookSnapshot seed={metrics} />
+            </Suspense>
+          }
+        />
+        <SurveySpotlight />
+        <HomePanels
+          activity={
+            <Suspense fallback={<HomeActivityPlaceholder />}>
+              <ActivitySnapshot seed={activity} />
+            </Suspense>
+          }
+        />
       </div>
     </ScopedMessagesProvider>
   );

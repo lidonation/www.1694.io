@@ -1,7 +1,12 @@
 'use client';
 
 import { TimelineSkeleton } from '@/components/ui/ShapedLoader';
-import { useRef } from 'react';
+import {
+  useRef,
+  type FocusEventHandler,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { useTimelineHeadingClearance } from '@/hooks/useTimelineHeadingClearance';
 import { useNow, useTranslations } from 'next-intl';
 import { useGetMetricsQuery } from '@/hooks/useGetMetricsQuery';
@@ -16,6 +21,66 @@ import { homeTimelineEntry, homeVoteReference } from '@/lib/homeActivity';
 import type { ActivityItem } from '../../../types/activity';
 import './panels.css';
 
+function RecentActivitySection({
+  pending = false,
+  sectionRef,
+  headingRef,
+  onFocusCapture,
+  children,
+}: {
+  /** Streaming placeholder: same shape, distinct ids, no live-panel hooks. */
+  pending?: boolean;
+  sectionRef?: Ref<HTMLElement>;
+  headingRef?: Ref<HTMLHeadingElement>;
+  onFocusCapture?: FocusEventHandler<HTMLElement>;
+  children: ReactNode;
+}) {
+  const t = useTranslations('homePanels');
+  const headingId = pending ? 'home-recent-pending' : 'home-recent';
+  return (
+    <section
+      ref={sectionRef}
+      onFocusCapture={onFocusCapture}
+      aria-labelledby={headingId}
+      className="min-w-0"
+      data-home-activity={pending ? undefined : ''}
+      data-home-panel-loading={pending ? 'activity' : undefined}
+    >
+      <h2
+        ref={headingRef}
+        tabIndex={-1}
+        id={headingId}
+        className="home-section-title type-title-lg text-text-primary outline-focus-ring"
+      >
+        {t('recent')}
+      </h2>
+      <p className="type-body text-text-secondary mt-space-2 mb-space-4">
+        {t('recentBody')}
+      </p>
+      {children}
+      <div className="border-border-subtle py-space-5 border-t">
+        <Link href={routes.pulse} arrow>
+          {t('all')}
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Recent activity's own loading shape while its server seed streams. Like the
+ * outlook placeholder it touches no query, so the streamed seed hydrates during
+ * the server render.
+ */
+export function HomeActivityPlaceholder() {
+  const t = useTranslations('homePanels');
+  return (
+    <RecentActivitySection pending>
+      <TimelineSkeleton label={t('loading')} />
+    </RecentActivitySection>
+  );
+}
+
 export function HomeActivity({
   initialUnavailable = false,
 }: {
@@ -24,7 +89,10 @@ export function HomeActivity({
   const t = useTranslations('homePanels');
   const timeline = useTranslations('timeline');
   const now = useNow({ updateInterval: 60000 });
-  const { metrics, isMetricsError } = useGetMetricsQuery('home');
+  // Observe freshness without racing the outlook's still-pending server seed.
+  const { metrics, isMetricsError } = useGetMetricsQuery('home', {
+    enabled: false,
+  });
   const heading = useRef<HTMLHeadingElement>(null);
   const {
     data,
@@ -51,24 +119,11 @@ export function HomeActivity({
     heading.current?.focus();
   };
   return (
-    <section
-      ref={root}
+    <RecentActivitySection
+      sectionRef={root}
+      headingRef={heading}
       onFocusCapture={clearFocusedEntry}
-      aria-labelledby="home-recent"
-      className="min-w-0"
-      data-home-activity=""
     >
-      <h2
-        ref={heading}
-        tabIndex={-1}
-        id="home-recent"
-        className="home-section-title type-title-lg text-text-primary outline-focus-ring"
-      >
-        {t('recent')}
-      </h2>
-      <p className="type-body text-text-secondary mt-space-2 mb-space-4">
-        {t('recentBody')}
-      </p>
       {isLoading ? <TimelineSkeleton label={t('loading')} /> : null}
       {!isLoading && isError && !data?.items.length ? (
         <div className="bg-surface-sunken rounded-large p-5">
@@ -119,11 +174,6 @@ export function HomeActivity({
           })}
         </div>
       ) : null}
-      <div className="border-border-subtle py-space-5 border-t">
-        <Link href={routes.pulse} arrow>
-          {t('all')}
-        </Link>
-      </div>
-    </section>
+    </RecentActivitySection>
   );
 }
