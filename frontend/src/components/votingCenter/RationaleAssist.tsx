@@ -14,6 +14,7 @@ import {
 import { Icon } from '@/components/ui/Icon';
 import { cx, focusRing, raisedPanel } from '@/components/ui/classes';
 import { onAiConnected, startAiConnect } from '@/lib/aiAssist/connect';
+import { useAiModel } from '@/lib/aiAssist/modelPreference';
 import { setAiPanelOpen, useAiPanelOpen } from '@/lib/aiAssist/panelPreference';
 import {
   checklistItems,
@@ -154,7 +155,7 @@ export function RationaleAssist({
   const connection = connections.data?.providers.find(
     (provider) => provider.id === PROVIDER,
   )?.connection;
-  const [model, setModel] = useState<string | null>(null);
+  const [model, setModel] = useAiModel(scope.network, role, scope.credential);
   const catalogKey = ['openrouter-models', role, scope.credential];
   const catalog = useQuery({
     queryKey: catalogKey,
@@ -189,7 +190,6 @@ export function RationaleAssist({
     try {
       await disconnectAiProvider(PROVIDER, role, scope.credential);
       setResult(null);
-      setModel(null);
       await queryClient.invalidateQueries({ queryKey });
     } catch {
       setProblem('failed');
@@ -343,7 +343,11 @@ export function RationaleAssist({
                 </Button>
               </div>
             ))}
-          {problem && <p role="alert">{t(problem)}</p>}
+          {problem && (
+            <p role="alert" className="text-status-danger">
+              {t(problem)}
+            </p>
+          )}
           {result && (
             <div className="flex flex-col gap-2">
               <p role="status">{t('filled', { count: result.filled })}</p>

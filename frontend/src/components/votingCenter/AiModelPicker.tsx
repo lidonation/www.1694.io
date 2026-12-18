@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   Combobox,
@@ -32,13 +32,31 @@ export function AiModelPicker({
 }) {
   const t = useTranslations('votingCenter.assist');
   const hint = useId();
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const defaultName =
+    catalog.models.find((item) => item.id === catalog.defaultModel)?.name ??
+    catalog.defaultModel;
+  const defaultLabel = `${t('modelDefault')} — ${defaultName}`;
+  const selectedLabel = model
+    ? (catalog.models.find((item) => item.id === model)?.name ?? model)
+    : defaultLabel;
   const options = [
-    { id: DEFAULT, name: t('modelDefault'), detail: catalog.defaultModel },
+    { id: DEFAULT, name: defaultLabel, detail: catalog.defaultModel },
     ...catalog.models.map((item) => ({ ...item, detail: item.id })),
   ];
   return (
     <Combobox
       value={model ?? DEFAULT}
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setSearch('');
+      }}
+      query={open ? search : selectedLabel}
+      onQueryChange={(next, details) => {
+        if (details.reason === 'input-change') setSearch(next);
+      }}
       onValueChange={(value) => onChange(value === DEFAULT ? null : value)}
       disabled={disabled}
     >
@@ -56,7 +74,10 @@ export function AiModelPicker({
             aria-describedby={hint}
             placeholder={t('modelSearch')}
             autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
             spellCheck={false}
+            onClick={() => setOpen(true)}
           />
           <ComboboxTrigger
             className={cx(

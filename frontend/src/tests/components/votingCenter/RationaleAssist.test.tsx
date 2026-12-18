@@ -345,15 +345,30 @@ test('searches model IDs and uses the selected model for the next assist', async
       : connected,
   }));
   api.post.mockResolvedValue({ data: draftReply });
-  show();
+  const { unmount } = show();
   const picker = await screen.findByRole('combobox', {
     name: 'Drafting model',
   });
-  fireEvent.focus(picker);
+  expect(picker).toHaveValue('Site default — anthropic/claude-sonnet-5.5');
+  fireEvent.click(picker);
+  expect(picker).toHaveValue('');
+  fireEvent.keyDown(picker, { key: 'Escape' });
+  expect(picker).toHaveValue('Site default — anthropic/claude-sonnet-5.5');
+  fireEvent.click(picker);
   fireEvent.change(picker, { target: { value: 'vendor/fast' } });
   const match = await screen.findByRole('option', { name: /Fast Writer/ });
   expect(screen.queryByRole('option', { name: /Deep Writer/ })).toBeNull();
   fireEvent.click(match);
+  unmount();
+  const other = show({ role: 'committee' });
+  expect(
+    await screen.findByRole('combobox', { name: 'Drafting model' }),
+  ).toHaveValue('Site default — anthropic/claude-sonnet-5.5');
+  other.unmount();
+  const reopened = show();
+  expect(
+    await screen.findByRole('combobox', { name: 'Drafting model' }),
+  ).toHaveValue('Fast Writer');
   fireEvent.click(screen.getByRole('button', { name: /Generate/ }));
   await waitFor(() =>
     expect(api.post).toHaveBeenCalledWith(
@@ -362,4 +377,24 @@ test('searches model IDs and uses the selected model for the next assist', async
       expect.anything(),
     ),
   );
+  const savedPicker = screen.getByRole('combobox', { name: 'Drafting model' });
+  await waitFor(() => expect(savedPicker).toBeEnabled());
+  fireEvent.click(savedPicker);
+  fireEvent.click(await screen.findByRole('option', { name: /Site default/ }));
+  reopened.unmount();
+  show();
+  expect(
+    await screen.findByRole('combobox', { name: 'Drafting model' }),
+  ).toHaveValue('Site default — anthropic/claude-sonnet-5.5');
+});
+
+test('styles a billing failure with the danger text token', async () => {
+  api.post.mockRejectedValue({
+    response: { status: 402, data: { code: 'ai_payment_required' } },
+  });
+  show();
+  fireEvent.click(await screen.findByRole('button', { name: /Generate/ }));
+  const alert = await screen.findByRole('alert');
+  expect(alert).toHaveTextContent(/OpenRouter/);
+  expect(alert).toHaveClass('text-status-danger');
 });
