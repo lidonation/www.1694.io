@@ -1,0 +1,243 @@
+import { Address } from '@emurgo/cardano-serialization-lib-nodejs';
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { z } from 'zod';
+import {
+  HANDLE_ORIGINS,
+  HandleFailure,
+  HandleNetwork,
+  HandleResult,
+  handleRuntime,
+} from './handle-contract';
+import { HandleRequestQueue } from './handle-request-queue';
+
+const TIMEOUT_MS = 750;
+const BACKOFF_MS = 5000;
+const MAX_JSON_BYTES = 4 * 1024 * 1024;
+const HANDLE_NAME = /^[a-z0-9_.-]{1,28}(@[a-z0-9_.-]{1,15})?$/;
+const handleName = z.string().regex(HANDLE_NAME);
+const holderRecord = z
+  .object({
+    address: z.string().min(1),
+    default_handle: handleName.nullish(),
+    total_handles: z.number().int().nonnegative().optional(),
+  })
+  .refine(
+    (value) =>
+      typeof value.default_handle === 'string' || value.total_handles === 0,
+  );
+const handleRecord = z.object({
+  name: handleName,
+  holder: z.string().min(1),
+  handle_type: z.enum(['handle', 'nft_subhandle', 'virtual_subhandle']),
+  updated_slot_number: z.number().int().nonnegative().optional(),
+  drep: z.unknown().optional(),
+});
+const drepSubhandles = z.array(handleRecord);
+
+type Outcome = HandleFailure | 'found' | 'not_found';
+type Counters = Partial<Record<Outcome, number>>;
+
+function retryAfter(value: string | null): number {
+  if (!value) return BACKOFF_MS;
+  const delay = /^\d+$/.test(value)
+    ? Number(value) * 1000
+    : Date.parse(value) - Date.now();
+  if (Number.isNaN(delay)) return BACKOFF_MS;
+  // Allow long provider cooldowns without passing out-of-range numbers to Redis.
+  return Math.min(365 * 24 * 60 * 60 * 1000, Math.max(1000, delay));
+}
+
+async function readJson(response: Response): Promise<unknown> {
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error('Empty Handle response');
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  let bytes = 0;
+  let text = '';
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) return JSON.parse(text + decoder.decode()) as unknown;
+    bytes += value.byteLength;
+    if (bytes > MAX_JSON_BYTES) {
+      void reader.cancel().catch(() => undefined);
+      throw new Error('Handle response exceeded size limit');
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
+@Injectable()
+export class HandleClient implements OnModuleInit, OnModuleDestroy {
+  private readonly network?: HandleNetwork;
+  private readonly enabled: boolean;
+  private readonly logger = new Logger(HandleClient.name);
+  private readonly counters: Counters = {};
+  private interval?: ReturnType<typeof setInterval>;
+  private lastReported: Counters = {};
+  private localCooldownUntil = 0;
+
+  constructor(
+    config: ConfigService,
+    private readonly queue: HandleRequestQueue,
+  ) {
+    ({ enabled: this.enabled, network: this.network } = handleRuntime(config));
+  }
+
+  onModuleInit() {
+    if (!this.enabled || !this.network) return;
+    this.interval = setInterval(() => {
+      const deltas: Counters = {};
+      for (const outcome of Object.keys(this.counters) as Outcome[]) {
+        const delta =
+          (this.counters[outcome] ?? 0) - (this.lastReported[outcome] ?? 0);
+        if (delta) deltas[outcome] = delta;
+      }
+      if (Object.keys(deltas).length) {
+        this.logger.log({
+          event: 'ada_handle_client',
+          network: this.network,
+          outcomes: deltas,
+        });
+        this.lastReported = this.snapshotMetrics();
+      }
+    }, 60_000).unref();
+  }
+
+  onModuleDestroy() {
+    if (this.interval) clearInterval(this.interval);
+  }
+
+  snapshotMetrics(): Counters {
+    return { ...this.counters };
+  }
+
+  getHolder(
+    address: string,
+  ): Promise<HandleResult<z.infer<typeof holderRecord>>> {
+    if (!this.validAddress(address))
+      return Promise.resolve(this.unavailable('invalid_identifier'));
+    return this.request(
+      `/holders/${encodeURIComponent(address)}`,
+      holderRecord.refine((value) => value.address === address),
+    );
+  }
+
+  getHandle(
+    input: string,
+  ): Promise<HandleResult<z.infer<typeof handleRecord>>> {
+    const name = input.toLowerCase().replace(/^\$/, '');
+    if (!HANDLE_NAME.test(name) || name === '.' || name === '..') {
+      return Promise.resolve(this.unavailable('invalid_identifier'));
+    }
+    return this.request(
+      `/handles/${encodeURIComponent(name)}`,
+      handleRecord.refine((value) => value.name === name),
+    );
+  }
+
+  getDrepSubhandles(): Promise<HandleResult<z.infer<typeof drepSubhandles>>> {
+    return this.request('/handles/drep/subhandles', drepSubhandles);
+  }
+
+  private validAddress(value: string): boolean {
+    if (!this.network || !/^(addr|stake)(_test)?1[0-9a-z]{1,118}$/.test(value))
+      return false;
+    try {
+      const address = Address.from_bech32(value);
+      try {
+        return (
+          address.network_id() === (this.network === 'mainnet' ? 1 : 0) &&
+          address.to_bech32() === value
+        );
+      } finally {
+        address.free();
+      }
+    } catch {
+      return false;
+    }
+  }
+
+  private count(outcome: Outcome) {
+    this.counters[outcome] = (this.counters[outcome] ?? 0) + 1;
+  }
+
+  private unavailable(reason: HandleFailure): {
+    kind: 'unavailable';
+    reason: HandleFailure;
+  } {
+    this.count(reason);
+    return { kind: 'unavailable', reason };
+  }
+
+  private async request<T>(
+    path: string,
+    schema: z.ZodType<T>,
+  ): Promise<HandleResult<T>> {
+    if (!this.enabled || !this.network) return this.unavailable('disabled');
+    if (performance.now() < this.localCooldownUntil)
+      return this.unavailable('busy');
+    try {
+      if (!(await this.queue.acquire())) return this.unavailable('busy');
+    } catch {
+      return this.unavailable('queue_unavailable');
+    }
+    if (performance.now() < this.localCooldownUntil)
+      return this.unavailable('busy');
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    try {
+      const response = await fetch(`${HANDLE_ORIGINS[this.network]}${path}`, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        credentials: 'omit',
+        redirect: 'error',
+        signal: controller.signal,
+      });
+      if (response.status !== 200) {
+        void response.body?.cancel().catch(() => undefined);
+        if (response.status === 202 || response.status === 429) {
+          const delay = retryAfter(response.headers.get('Retry-After'));
+          this.localCooldownUntil = Math.max(
+            this.localCooldownUntil,
+            performance.now() + delay,
+          );
+          try {
+            await this.queue.backoff(delay);
+          } catch {
+            this.count('queue_unavailable');
+          }
+          return this.unavailable(
+            response.status === 202 ? 'catching_up' : 'rate_limited',
+          );
+        }
+        if (response.status === 404) {
+          this.count('not_found');
+          return { kind: 'not_found' };
+        }
+        return this.unavailable('upstream');
+      }
+      try {
+        const result = schema.safeParse(await readJson(response));
+        if (!result.success) return this.unavailable('malformed');
+        this.count('found');
+        return { kind: 'found', value: result.data };
+      } catch {
+        return this.unavailable(
+          controller.signal.aborted ? 'timeout' : 'malformed',
+        );
+      }
+    } catch {
+      return this.unavailable(
+        controller.signal.aborted ? 'timeout' : 'upstream',
+      );
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+}
