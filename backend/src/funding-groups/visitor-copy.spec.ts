@@ -7,7 +7,10 @@ const records = readdirSync(data).filter(
   (file) =>
     file.endsWith('.json') &&
     // Immutable source snapshot; not published as a funding group record.
-    file !== 'research-2026-11-19.json',
+    file !== 'research-2026-11-19.json' &&
+    // Verbatim Ekklesia evidence, not editorial funding-group copy. Rewriting it
+    // would invalidate the certified fingerprint; public projections are tested separately.
+    !file.startsWith('upstream-'),
 );
 
 function findResearchWording(value: unknown, path = '$'): string[] {
