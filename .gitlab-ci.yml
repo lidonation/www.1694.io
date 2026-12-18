@@ -501,6 +501,7 @@ test_deploy_config:
     - sh ci/tests/chart-adder-notifications.test.sh
     - sh ci/tests/chart-govtool-archive.test.sh
     - sh ci/tests/chart-action-sentiment.test.sh
+    - sh ci/tests/chart-cnpg-observability.test.sh
     - sh ci/tests/chart-runtime-config.test.sh
     - sh ci/tests/check-cardano-settings.test.sh
     - sh ci/tests/backup-exclusions.test.sh
