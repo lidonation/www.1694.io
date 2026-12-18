@@ -47,7 +47,10 @@ const subscriptions = {
   list: vi.fn().mockResolvedValue([]),
   remove: vi.fn(),
 };
-const sessions = { require: vi.fn().mockResolvedValue(owner) };
+const sessions = {
+  require: vi.fn().mockResolvedValue(owner),
+  verifiedIdentities: vi.fn().mockResolvedValue([owner]),
+};
 
 beforeAll(async () => {
   const module = await Test.createTestingModule({
@@ -81,7 +84,8 @@ afterAll(async () => {
 });
 beforeEach(() => {
   vi.clearAllMocks();
-  sessions.require.mockResolvedValue(owner);
+  sessions.require.mockReset().mockResolvedValue(owner);
+  sessions.verifiedIdentities.mockReset().mockResolvedValue([owner]);
 });
 
 describe('notification route authentication with production middleware', () => {
@@ -223,8 +227,25 @@ describe('Discord consent callback', () => {
     expect(response.text).not.toContain('xyz');
   });
 
+  it('completes a link started for a verified role that is not the active one', async () => {
+    const drep = { role: 'drep', credential: 'drep1owner' } as const;
+    sessions.verifiedIdentities.mockResolvedValue([owner, drep]);
+    notifications.completeDiscordLink.mockImplementation(
+      (identity: { role: string }) => Promise.resolve(identity.role === 'drep'),
+    );
+    await request(app.getHttpServer() as Server)
+      .get(callback)
+      .expect(200);
+    expect(notifications.completeDiscordLink.mock.calls).toEqual([
+      [owner, 'abc', 'xyz'],
+      [drep, 'abc', 'xyz'],
+    ]);
+  });
+
   it('shows a failure page without linking when the session is missing or the state is refused', async () => {
-    sessions.require.mockRejectedValueOnce(new UnauthorizedException());
+    sessions.verifiedIdentities.mockRejectedValueOnce(
+      new UnauthorizedException(),
+    );
     const signedOut = await request(app.getHttpServer() as Server)
       .get(callback)
       .expect(401);

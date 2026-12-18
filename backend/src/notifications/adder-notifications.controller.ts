@@ -17,8 +17,9 @@ import type { Request, Response } from 'express';
 import { GovernanceSessionService } from '../auth/governance-session.service';
 import { AdderNotifications } from './adder-notifications';
 import {
+  expectedNotificationOwner,
   expectedNotificationOwnerSchema,
-  requireExpectedNotificationOwner,
+  notificationOwner,
 } from './notification-owner';
 import { ZodValidationPipe } from '../common/validation';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
@@ -89,7 +90,7 @@ export class NotificationTelegramController {
   @Get()
   @Header('Cache-Control', 'no-store')
   async status(@Req() request: Request) {
-    const owner = await this.sessions.require(request);
+    const owner = await notificationOwner(this.sessions, request);
     return {
       role: owner.role,
       credential: owner.credential,
@@ -104,10 +105,7 @@ export class NotificationTelegramController {
     @Body(expectedOwnerPipe) expected: GovernanceIdentity,
   ) {
     return this.notifications.beginTelegramLink(
-      requireExpectedNotificationOwner(
-        await this.sessions.require(request),
-        expected,
-      ),
+      await expectedNotificationOwner(this.sessions, request, expected),
     );
   }
 
@@ -118,10 +116,7 @@ export class NotificationTelegramController {
     @Body(expectedOwnerPipe) expected: GovernanceIdentity,
   ) {
     return this.notifications.retryTelegram(
-      requireExpectedNotificationOwner(
-        await this.sessions.require(request),
-        expected,
-      ),
+      await expectedNotificationOwner(this.sessions, request, expected),
     );
   }
 
@@ -132,10 +127,7 @@ export class NotificationTelegramController {
     @Body(expectedOwnerPipe) expected: GovernanceIdentity,
   ) {
     await this.notifications.unlinkTelegram(
-      requireExpectedNotificationOwner(
-        await this.sessions.require(request),
-        expected,
-      ),
+      await expectedNotificationOwner(this.sessions, request, expected),
     );
   }
 }
@@ -150,7 +142,7 @@ export class NotificationDiscordController {
   @Get()
   @Header('Cache-Control', 'no-store')
   async status(@Req() request: Request) {
-    const owner = await this.sessions.require(request);
+    const owner = await notificationOwner(this.sessions, request);
     return {
       role: owner.role,
       credential: owner.credential,
@@ -165,10 +157,7 @@ export class NotificationDiscordController {
     @Body(expectedOwnerPipe) expected: GovernanceIdentity,
   ) {
     return this.notifications.beginDiscordLink(
-      requireExpectedNotificationOwner(
-        await this.sessions.require(request),
-        expected,
-      ),
+      await expectedNotificationOwner(this.sessions, request, expected),
     );
   }
 
@@ -179,10 +168,7 @@ export class NotificationDiscordController {
     @Body(expectedOwnerPipe) expected: GovernanceIdentity,
   ) {
     return this.notifications.retryDiscord(
-      requireExpectedNotificationOwner(
-        await this.sessions.require(request),
-        expected,
-      ),
+      await expectedNotificationOwner(this.sessions, request, expected),
     );
   }
 
@@ -193,10 +179,7 @@ export class NotificationDiscordController {
     @Body(expectedOwnerPipe) expected: GovernanceIdentity,
   ) {
     return this.notifications.testDiscord(
-      requireExpectedNotificationOwner(
-        await this.sessions.require(request),
-        expected,
-      ),
+      await expectedNotificationOwner(this.sessions, request, expected),
     );
   }
 
@@ -207,10 +190,7 @@ export class NotificationDiscordController {
     @Body(expectedOwnerPipe) expected: GovernanceIdentity,
   ) {
     await this.notifications.unlinkDiscord(
-      requireExpectedNotificationOwner(
-        await this.sessions.require(request),
-        expected,
-      ),
+      await expectedNotificationOwner(this.sessions, request, expected),
     );
   }
 
@@ -226,12 +206,15 @@ export class NotificationDiscordController {
     let connected = false;
     let status = 400;
     try {
-      const owner = await this.sessions.require(request);
-      connected = await this.notifications.completeDiscordLink(
-        owner,
-        code,
-        state,
-      );
+      // The consent belongs to whichever verified role started it; a state never matches another.
+      for (const owner of await this.sessions.verifiedIdentities(request)) {
+        connected = await this.notifications.completeDiscordLink(
+          owner,
+          code,
+          state,
+        );
+        if (connected) break;
+      }
     } catch (error) {
       status = error instanceof HttpException ? error.getStatus() : 500;
     }

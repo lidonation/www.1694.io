@@ -4,8 +4,9 @@ import { z } from 'zod';
 import { GovernanceSessionService } from '../auth/governance-session.service';
 import { ZodValidationPipe } from '../common/validation';
 import {
+  expectedNotificationOwner,
   expectedNotificationOwnerSchema,
-  requireExpectedNotificationOwner,
+  notificationOwner,
 } from './notification-owner';
 import {
   NotificationPreferences,
@@ -32,7 +33,7 @@ export class NotificationPreferencesController {
   @Get()
   @Header('Cache-Control', 'no-store')
   async list(@Req() request: Request) {
-    const owner = await this.sessions.require(request);
+    const owner = await notificationOwner(this.sessions, request);
     return {
       role: owner.role,
       credential: owner.credential,
@@ -47,10 +48,7 @@ export class NotificationPreferencesController {
     @Body(new ZodValidationPipe(bodySchema)) body: PreferenceBody,
   ) {
     await this.preferences.set(
-      requireExpectedNotificationOwner(
-        await this.sessions.require(request),
-        body,
-      ),
+      await expectedNotificationOwner(this.sessions, request, body),
       body.event,
       body.channel,
       body.enabled,

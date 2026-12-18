@@ -157,12 +157,32 @@ test('rechecks the cookie before opening a previously verified drawer', async ()
 });
 
 test('the inbox never reads DRep subscriptions; settings live on their own page', async () => {
-  get.mockImplementation(async (path) => successfulRead(path));
+  // Only the empty state counts followed DReps, so the inbox here holds a notice.
+  get.mockImplementation(async (path) =>
+    path === inbox
+      ? {
+          data: {
+            ...session,
+            items: [
+              {
+                id: 1,
+                title: 'Vote recorded',
+                message: 'A DRep you follow voted.',
+                type: 'info',
+                createdAt: '2026-12-01T00:00:00Z',
+                isRead: false,
+                isArchived: false,
+                isPersistent: false,
+                recipient: session.credential,
+              },
+            ],
+          },
+        }
+      : successfulRead(path),
+  );
   mount();
   open();
-  await waitFor(() =>
-    expect(get.mock.calls.map(([url]) => url)).toContain(inbox),
-  );
+  expect(await screen.findByText('Vote recorded')).toBeVisible();
   expect(get.mock.calls.map(([url]) => url)).not.toContain(
     '/voting-center/subscriptions',
   );

@@ -795,7 +795,8 @@
       "verifyTitle": "Xác minh phiên quản trị của bạn",
       "verifyAction": "Đến Voting Center",
       "verificationRequired": "Không thể xác minh phiên quản trị của bạn cho các cài đặt này.",
-      "connected": "{count} đã kết nối"
+      "connected": "{count} đã kết nối",
+      "roleLabel": "Cài đặt thông báo cho"
     },
     "preferences": {
       "title": "Thông báo nào gửi đến đâu",

@@ -795,7 +795,8 @@
       "verifyTitle": "ガバナンスセッションを確認してください",
       "verifyAction": "Voting Centerへ移動",
       "verificationRequired": "この設定に必要なガバナンスセッションを確認できませんでした。",
-      "connected": "{count}件接続済み"
+      "connected": "{count}件接続済み",
+      "roleLabel": "通知設定の対象"
     },
     "preferences": {
       "title": "通知の届け先",

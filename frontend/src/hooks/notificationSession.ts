@@ -4,10 +4,17 @@ import type { GovernanceSession } from '@/auth/governanceSession';
 import {
   governanceSessionKey,
   setGovernanceSession,
+  verifiedRolesKey,
   votingCenterSession,
 } from '@/components/votingCenter/useVotingCenter';
+import axiosInstance from '@/services/axiosInstance';
 
 export type SessionEcho = Pick<GovernanceSession, 'role' | 'credential'>;
+
+const sameIdentity = (
+  a: SessionEcho | null | undefined,
+  b: SessionEcho | null | undefined,
+) => Boolean(a && b && a.role === b.role && a.credential === b.credential);
 
 export async function readForNotificationSession<T>(
   client: QueryClient,
@@ -19,13 +26,18 @@ export async function readForNotificationSession<T>(
     governanceSessionKey,
   );
   const cached = state?.data;
-  const current = votingCenterSession(cached);
+  const active = votingCenterSession(cached);
+  const verified = client.getQueryData<GovernanceSession[]>(verifiedRolesKey);
+  // Any verified role may be read, not only the active one.
+  const held =
+    sameIdentity(active, session) ||
+    (verified ?? []).some((role) =>
+      sameIdentity(votingCenterSession(role), session),
+    );
   if (
     state?.fetchStatus === 'fetching' ||
     cached === null ||
-    (cached &&
-      (current?.role !== session?.role ||
-        current?.credential !== session?.credential))
+    (cached && !held)
   ) {
     throw new Error('Governance session is no longer current');
   }
@@ -35,9 +47,7 @@ export async function readForNotificationSession<T>(
     // A delayed refusal must not clear a role verified after the request started.
     if (
       !signal.aborted &&
-      session &&
-      current?.role === session.role &&
-      current.credential === session.credential &&
+      sameIdentity(active, session) &&
       client.getQueryData(governanceSessionKey) === cached &&
       isAxiosError<{ code?: string }>(error) &&
       error.response?.status === 401 &&
@@ -47,6 +57,27 @@ export async function readForNotificationSession<T>(
     }
     throw error;
   }
+}
+
+/** Reads a notification endpoint for this role's own proof, and checks who the API answered for. */
+export async function readNotificationRole<T extends SessionEcho>(
+  client: QueryClient,
+  session: GovernanceSession,
+  signal: AbortSignal,
+  path: string,
+) {
+  const { data } = await readForNotificationSession(
+    client,
+    session,
+    signal,
+    () => axiosInstance.get<T>(path, { signal, params: roleParams(session) }),
+  );
+  return requireSameSession(data, session);
+}
+
+/** Names the role a notification request acts for; the API authorizes it from that role's proof. */
+export function roleParams(session: SessionEcho) {
+  return { role: session.role };
 }
 
 /** Rejects a response the API verified for a different governance role or credential. */

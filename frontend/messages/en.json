@@ -795,7 +795,8 @@
       "verifyTitle": "Verify your governance session",
       "verifyAction": "Go to the Voting Center",
       "verificationRequired": "We could not verify your governance session for these settings.",
-      "connected": "{count} connected"
+      "connected": "{count} connected",
+      "roleLabel": "Notification settings for"
     },
     "preferences": {
       "title": "What goes where",

@@ -10,6 +10,7 @@ import {
 } from '@tanstack/react-query';
 import {
   getGovernanceSession,
+  getVerifiedRoles,
   endGovernanceSession,
   sessionMatchesAccount,
   type GovernanceSession,
@@ -63,6 +64,23 @@ export function useSetGovernanceSession() {
   const client = useQueryClient();
   return (session: GovernanceSession | null) =>
     setGovernanceSession(client, session);
+}
+
+/** Under `voting-center`, so any governance session change drops it with the rest. */
+export const verifiedRolesKey = ['voting-center', 'roles'] as const;
+
+/** Every role this browser holds a verified proof for, active or not. */
+export function useVerifiedRoles(enabled = true) {
+  return useQuery({
+    queryKey: verifiedRolesKey,
+    queryFn: async () => {
+      const roles = await getVerifiedRoles();
+      return Array.isArray(roles) ? roles : [];
+    },
+    enabled,
+    retry: false,
+    staleTime: 30_000,
+  });
 }
 
 /** Every DRep read is keyed by the credential, so another key never sees a cached answer. */

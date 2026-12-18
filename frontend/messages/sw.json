@@ -795,7 +795,8 @@
       "verifyTitle": "Thibitisha kipindi chako cha utawala",
       "verifyAction": "Nenda kwenye Voting Center",
       "verificationRequired": "Hatukuweza kuthibitisha kipindi chako cha utawala kwa mipangilio hii.",
-      "connected": "{count} zimeunganishwa"
+      "connected": "{count} zimeunganishwa",
+      "roleLabel": "Mipangilio ya arifa kwa"
     },
     "preferences": {
       "title": "Kipi kinaenda wapi",

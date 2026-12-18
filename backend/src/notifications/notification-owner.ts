@@ -1,8 +1,11 @@
 import { ConflictException } from '@nestjs/common';
+import type { Request } from 'express';
 import {
   governanceIdentitySchema,
+  requestedVotingRole,
   type GovernanceIdentity,
 } from '../auth/governance-session.contract';
+import type { GovernanceSessionService } from '../auth/governance-session.service';
 
 export const expectedNotificationOwnerSchema =
   governanceIdentitySchema.strict();
@@ -17,4 +20,24 @@ export function requireExpectedNotificationOwner(
       'Governance session changed; refresh before saving',
     );
   return owner;
+}
+
+/** A read for the role the request names (`?role=`), else the active role. */
+export function notificationOwner(
+  sessions: GovernanceSessionService,
+  request: Request,
+) {
+  return sessions.require(request, requestedVotingRole(request.query?.role));
+}
+
+/** A write for the expected owner, authorized by that role's own proof. */
+export async function expectedNotificationOwner(
+  sessions: GovernanceSessionService,
+  request: Request,
+  expected: GovernanceIdentity,
+) {
+  return requireExpectedNotificationOwner(
+    await sessions.require(request, requestedVotingRole(expected.role)),
+    expected,
+  );
 }

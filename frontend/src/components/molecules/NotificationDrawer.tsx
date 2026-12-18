@@ -2,10 +2,8 @@
 import { DateValue } from '@/components/formatting/Values';
 
 import { lazy, Suspense, useState } from 'react';
-import {
-  useGovernanceSession,
-  votingCenterSession,
-} from '@/components/votingCenter/useVotingCenter';
+import { useGovernanceSession } from '@/components/votingCenter/useVotingCenter';
+import { useNotificationRole } from '@/hooks/useNotificationRole';
 import {
   markVotingCenterNotification,
   useVotingCenterNotifications,
@@ -69,10 +67,13 @@ export default function NotificationDrawer() {
   const session = useGovernanceSession(true, true);
   const [open, setOpen] = useState(false);
   const [rechecking, setRechecking] = useState(false);
-  const checking = rechecking || session.isFetching;
+  const notification = useNotificationRole(
+    session.data,
+    !rechecking && !session.isFetching,
+  );
+  const checking = rechecking || session.isFetching || notification.pending;
   const known = session.data;
-  const governance =
-    checking || session.isError ? null : votingCenterSession(known);
+  const governance = checking || session.isError ? null : notification.session;
 
   function recheck() {
     setRechecking(true);
@@ -90,7 +91,7 @@ export default function NotificationDrawer() {
       }}
     >
       <NotificationDropdown
-        key={`${isConnected}:${recipientId}:${known?.role}:${known?.credential}:${known?.delegatedTo}`}
+        key={`${isConnected}:${recipientId}:${known?.role}:${known?.credential}:${known?.delegatedTo}:${notification.session?.role}`}
         recipientId={recipientId}
         signedIn={isConnected || Boolean(governance)}
         governance={governance}
@@ -171,8 +172,8 @@ function NotificationDropdown({
         : postMarkNotificationAsUnread;
       const results = await Promise.allSettled(
         ids.map((id) =>
-          votingIds.has(id)
-            ? markVotingCenterNotification(id, read)
+          governance && votingIds.has(id)
+            ? markVotingCenterNotification(id, read, governance)
             : request({ notificationId: String(id) }),
         ),
       );

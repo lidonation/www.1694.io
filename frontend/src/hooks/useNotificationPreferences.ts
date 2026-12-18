@@ -5,8 +5,7 @@ import type { GovernanceSession } from '@/auth/governanceSession';
 import { votingCenterKey } from '@/components/votingCenter/useVotingCenter';
 import axiosInstance from '@/services/axiosInstance';
 import {
-  readForNotificationSession,
-  requireSameSession,
+  readNotificationRole,
   sessionBody,
   type SessionEcho,
 } from './notificationSession';
@@ -43,14 +42,14 @@ export function useNotificationPreferences(session: GovernanceSession) {
     queryKey: notificationPreferencesKey(session),
     retry: false,
     queryFn: async ({ client, signal }) => {
-      const { data } = await readForNotificationSession(
+      const data = await readNotificationRole<PreferencesResponse>(
         client,
         session,
         signal,
-        () => axiosInstance.get<PreferencesResponse>(path, { signal }),
+        path,
       );
       // An event this build has no label for is left out rather than shown raw.
-      return requireSameSession(data, session).events.filter((row) =>
+      return data.events.filter((row) =>
         notificationEvents.includes(row.event),
       );
     },
