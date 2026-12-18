@@ -616,6 +616,24 @@
       "decision": "Retain deployment control."
     },
     {
+      "id": "deploy-payload",
+      "keys": [
+        "DEPLOY_PAYLOAD"
+      ],
+      "consumers": [
+        ".gitlab-ci.yml"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "GitLab YAML false.",
+      "unset": "Only true (with DEPLOY_WEBSITE) builds and ships the private CMS; otherwise build_payload stays a hand-started job.",
+      "timing": "Pipeline creation",
+      "coupling": "CMS image build, payload-preview rollout and manual payload-production job; needs provisioned voltaire-cms-* namespaces, Secrets and PAYLOAD_OPS_VALUES.",
+      "risk": "Enabling before provisioning fails the CMS deploy jobs; disabling stops CMS rollouts.",
+      "owner": "Platform Operations",
+      "disposition": "deploy-managed",
+      "decision": "Retain deployment control; enable after Ops provisioning."
+    },
+    {
       "id": "retired-gateway-routes",
       "keys": [
         "BLOCKFROST_NETWORK_URL",
@@ -827,6 +845,7 @@
         "CI_ENVIRONMENT_NAME",
         "CI_ENVIRONMENT_SLUG",
         "CI_JOB_TOKEN",
+        "CI_JOB_URL",
         "CI_MERGE_REQUEST_DIFF_BASE_SHA",
         "CI_MERGE_REQUEST_SOURCE_BRANCH_NAME",
         "CI_NODE_INDEX",
@@ -834,6 +853,7 @@
         "CI_OPEN_MERGE_REQUESTS",
         "CI_PIPELINE_ID",
         "CI_PIPELINE_SOURCE",
+        "CI_PIPELINE_URL",
         "CI_PROJECT_DIR",
         "CI_PROJECT_PATH",
         "CI_REGISTRY",
@@ -858,6 +878,9 @@
         "KUBECONFIG",
         "KUBE_CONTEXT",
         "KUBE_NAMESPACE",
+        "PAYLOAD_IMAGE",
+        "PAYLOAD_OPS_VALUES",
+        "PAYLOAD_PREVIEW_IMAGE",
         "PGSSLMODE",
         "POSTGRES_PASSWORD",
         "POSTGRES_USER",
