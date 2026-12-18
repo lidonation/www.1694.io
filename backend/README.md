@@ -52,6 +52,16 @@ attachment serving and concurrent child insertion. See the
 historical notifications that cannot be safely attributed to a note. Do not mark
 this rollout accepted until that historical-data policy is resolved.
 
+## ADA Handle transport
+
+The internal `HandleModule` uses only the [documented Handle API](https://api.handle.me/openapi.json) for `CARDANO_NETWORK` (`mainnet` or `preview`). It does not expose a public route, store results or enable UI lookups. Callers must treat `unavailable` as pending or failed, never as a cacheable miss. Only a provider `404` is a transport-level `not_found`; downstream resolvers still verify ownership and handle type.
+
+- `ADA_HANDLE_ENABLED` defaults to off. Leave it off until rollout is approved. To stop outbound requests, set it to `false` and restart all backend replicas on that network.
+- `ADA_HANDLE_REQUESTS_PER_SECOND` defaults to `4`, accepts `1`–`4`, and must be the same on all replicas for a network. They must use the same Redis primary and database. Do not evict, flush, or reset the short-lived `ada-handle:{network}:*` coordination keys while enabled; disable the client first when changing Redis or the quota. It fails closed if Redis cannot admit a request.
+- The network queue bounds waiting to 750 ms; HTTP has a separate 750 ms timeout, including reading the body. `202` and `429` defer subsequent calls across replicas using `Retry-After` or a five-second fallback. They are never treated as misses or retried inline.
+- Active replicas emit one `ada_handle_client` event per minute with outcome deltas. Sum outcome counts by network across replicas. No identifier, viewer metadata, response body, or request URL is logged.
+- To verify admission against real Redis, start a disposable local instance and run `ADA_HANDLE_TEST_REDIS_PORT=<port> pnpm test src/handles` from `backend/`.
+
 ## Cookie sessions
 
 Set `AUTH_ALLOWED_ORIGINS` in the backend runtime environment to a comma-separated
