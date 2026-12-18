@@ -160,6 +160,17 @@ cnpg:
     instances: 1
     storage:
       size: "50Gi"
+    # Cap the WAL a stalled replica slot can hold back (~30% of the data
+    # volume; the ticket table recommends 15GB for the 50Gi preview volume).
+    # Set only once WAL archiving works: a replica that loses its slot
+    # re-clones from the archive, without it from scratch.
+    maxSlotWalKeepSize: "15GB"
+
+  # INTERNAL::1694 Grafana board (templates/cnpg.dashboard.yaml). Keep false
+  # here: production owns the one shared board, and only once the CI deployer
+  # can write to cattle-dashboards.
+  dashboard:
+    enabled: false
 
   bootstrap:
     database: "1694"

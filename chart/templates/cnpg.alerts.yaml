@@ -1,0 +1,136 @@
+{{- if .Values.cnpg.enabled }}
+{{- $ns := .Values.namespace }}
+{{- $job := "www-1694-cnpg-cluster" }}
+{{- $inst := printf "%s/%s" $ns $job }}
+{{- /* The Pooler PodMonitor is named after the Pooler (cnpg.pooler.yaml), so
+     its job label is <ns>/www-1694-cnpg-pooler, not <ns>/<cluster>-pooler. */}}
+{{- $pool := printf "%s/www-1694-cnpg-pooler" $ns }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: www-1694-cnpg-alerts
+  namespace: {{ $ns }}
+  labels:
+    # rancher-monitoring selects every PrometheusRule in every namespace.
+    app.kubernetes.io/name: www-1694-cnpg-alerts
+    app.kubernetes.io/component: monitoring
+    app.kubernetes.io/part-of: {{ $.Chart.Name }}
+spec:
+  groups:
+    - name: www-1694-cnpg.rules
+      # Job label shape: the CNPG PodMonitor sets job="<namespace>/<cluster>"
+      # (pooler: job="<namespace>/<pooler name>"). Only cnpg_collector_up
+      # carries a `cluster` label; filtering anything else on cluster= matches
+      # nothing and fails silent, so every expression below matches on job.
+      rules:
+        - alert: CNPGInstanceDown
+          expr: cnpg_collector_up{job="{{ $inst }}"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "CNPG instance down ({{ $inst }})"
+            description: "cnpg_collector_up == 0 for 5m on {{ `{{ $labels.pod }}` }}."
+        - alert: CNPGNoPrimary
+          # sum(1 - in_recovery) counts primaries and is 0 when every instance
+          # is a replica; count(x == 0) would return no sample and never fire.
+          expr: sum(1 - cnpg_pg_replication_in_recovery{job="{{ $inst }}"}) < 1
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "CNPG cluster has no primary ({{ $inst }})"
+            description: "No instance reports in_recovery == 0 for 2m."
+        - alert: CNPGReplicaNotStreaming
+          expr: max(cnpg_pg_replication_streaming_replicas{job="{{ $inst }}"}) < (count(cnpg_collector_up{job="{{ $inst }}"}) - 1)
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "CNPG replica not streaming ({{ $inst }})"
+            description: "Fewer streaming replicas than instances minus primary for 10m."
+        - alert: CNPGReplicationLag
+          expr: max(cnpg_pg_replication_lag{job="{{ $inst }}"}) > 60
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "CNPG replication lag above 60s ({{ $inst }})"
+            description: "max(cnpg_pg_replication_lag) > 60 for 10m."
+        {{- if .Values.cnpg.backup.enabled }}
+        # Archive and backup alerts need the barman-cloud plugin (cnpg.backup).
+        - alert: CNPGWalArchivingStalled
+          expr: min(cnpg_pg_stat_archiver_seconds_since_last_archival{job="{{ $inst }}"} and on (pod) (cnpg_pg_replication_in_recovery{job="{{ $inst }}"} == 0)) > 1800
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: "CNPG WAL archiving stalled ({{ $inst }})"
+            description: "Primary has not archived WAL for 30m. Quiet DBs switch only on activity: tune per DB."
+        - alert: CNPGWalArchiveFailures
+          expr: increase(cnpg_pg_stat_archiver_failed_count{job="{{ $inst }}"}[30m]) > 0
+          for: 30m
+          labels:
+            severity: critical
+          annotations:
+            summary: "CNPG WAL archive failures ({{ $inst }})"
+            description: "Archiver failed_count increased in the last 30m."
+        - alert: CNPGBackupTooOld
+          expr: time() - max(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{job="{{ $inst }}"}) > 108000
+          for: 1h
+          labels:
+            severity: critical
+          annotations:
+            summary: "CNPG backup older than 30h ({{ $inst }})"
+            description: "No successful base backup in 30h. The ScheduledBackup cron needs SIX fields or it runs hourly."
+        - alert: CNPGBackupMetricMissing
+          expr: absent(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{job="{{ $inst }}"})
+          for: 2h
+          labels:
+            severity: warning
+          annotations:
+            summary: "CNPG backup metric missing ({{ $inst }})"
+            description: "The barman-cloud plugin exposes no backup timestamp for 2h."
+        {{- end }}
+        - alert: CNPGVolumeFilling
+          expr: kubelet_volume_stats_used_bytes{namespace="{{ $ns }}", persistentvolumeclaim=~"{{ $job }}-[0-9]+(-wal)?"} / kubelet_volume_stats_capacity_bytes{namespace="{{ $ns }}", persistentvolumeclaim=~"{{ $job }}-[0-9]+(-wal)?"} > 0.85
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "CNPG volume over 85% full ({{ $inst }})"
+            description: "Volume fill above 85% for 15m."
+        - alert: CNPGXidWraparound
+          expr: max(cnpg_pg_database_xid_age{job="{{ $inst }}"}) > 1000000000
+          for: 30m
+          labels:
+            severity: critical
+          annotations:
+            summary: "CNPG XID age near wraparound ({{ $inst }})"
+            description: "max(xid_age) above 1e9 for 30m."
+        - alert: CNPGLongTransaction
+          expr: max(cnpg_backends_max_tx_duration_seconds{job="{{ $inst }}"}) > 1800
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "CNPG transaction open over 30m ({{ $inst }})"
+            description: "A backend transaction has been open longer than 1800s for 5m."
+        - alert: CNPGPoolerDown
+          expr: up{job="{{ $pool }}"} == 0 or absent(cnpg_pgbouncer_collections_total{job="{{ $pool }}"})
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "CNPG pooler down ({{ $pool }})"
+            description: "Pooler scrape missing or pgbouncer collections absent for 5m."
+        - alert: CNPGPoolerClientsQueuing
+          expr: sum(cnpg_pgbouncer_pools_cl_waiting{job="{{ $pool }}", database!="pgbouncer"}) > 10
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "CNPG pooler clients queuing ({{ $pool }})"
+            description: "More than 10 clients waiting on the pooler for 10m."
+{{- end }}

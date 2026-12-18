@@ -37,6 +37,16 @@ cnpg:
       # ~100 MB of dump; Longhorn has no room for 200Gi x2 replicas there). A
       # PVC grows in place but never shrinks, so raise this only with disk.
       size: "20Gi"
+    # ~30% of the 20Gi data volume, per the #231 rule (its table assumed a
+    # 200Gi volume and 60GB; the live PVC is 20Gi). Reload-only: patching the
+    # live Cluster applies it with no restart. Set only once WAL archiving
+    # works (see values.yaml).
+    maxSlotWalKeepSize: "6GB"
+  # Production owns the shared INTERNAL::1694 board. Flip to true once the
+  # ci-voltaire agent can write ConfigMaps in cattle-dashboards (see
+  # templates/cnpg.dashboard.yaml); until then the upgrade would fail.
+  dashboard:
+    enabled: false
   migration:
     sourceDatabase: "1694_mainnet"
     sourceUser: "voltaire"
