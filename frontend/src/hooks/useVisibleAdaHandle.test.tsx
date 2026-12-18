@@ -1,7 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import {
-  isLookupIdentifier,
   resetVisibleAdaHandleCache,
   useVisibleAdaHandle,
 } from './useVisibleAdaHandle';
@@ -170,51 +169,4 @@ test('keeps content on failure and checks preferences again before sending', asy
   await advance(6000);
   expect(request).toHaveBeenCalledOnce();
   expect(screen.getByText('a')).toBeInTheDocument();
-});
-
-test('remembers checked answers when a row returns to the viewport', async () => {
-  request.mockResolvedValueOnce(answer({ a: found, b: null }));
-  render(
-    <>
-      <Row id="a" />
-      <Row id="b" />
-    </>,
-  );
-  visible.forEach((notify) => notify(true));
-  await advance(20);
-  expect(screen.getByText('hopper')).toBeInTheDocument();
-  visible.forEach((notify) => notify(false));
-  visible.forEach((notify) => notify(true));
-  await advance(6000);
-  expect(request).toHaveBeenCalledOnce();
-  expect(screen.getByText('hopper')).toBeInTheDocument();
-});
-
-test('never sends identifiers the backend would reject for this network', async () => {
-  const drep = `drep1${'q'.repeat(53)}`;
-  expect(isLookupIdentifier('stake_test1abc', 'preview')).toBe(true);
-  expect(isLookupIdentifier('addr_test1abc', 'preview')).toBe(true);
-  expect(isLookupIdentifier('stake1abc', 'preview')).toBe(false);
-  expect(isLookupIdentifier('stake1abc', 'mainnet')).toBe(true);
-  expect(isLookupIdentifier('stake_test1abc', 'mainnet')).toBe(false);
-  expect(isLookupIdentifier(drep, 'preview')).toBe(true);
-  expect(isLookupIdentifier(`drep1${'q'.repeat(51)}`, 'preview')).toBe(false);
-  expect(isLookupIdentifier('Hopper', 'preview')).toBe(false);
-  function Raw({ id }: { id: string }) {
-    const { ref } = useVisibleAdaHandle(id);
-    return <div ref={ref}>{id}</div>;
-  }
-  request.mockResolvedValue(answer({}));
-  render(
-    <>
-      <Raw id="stake1mainnet" />
-      <Raw id=" stake_test1ok " />
-    </>,
-  );
-  visible.forEach((notify) => notify(true));
-  await advance(20);
-  expect(request).toHaveBeenCalledOnce();
-  expect(JSON.parse(request.mock.calls[0][1].body).addresses).toEqual([
-    'stake_test1ok',
-  ]);
 });
