@@ -6298,6 +6298,7 @@
     },
     "assist": {
       "title": "Draft with AI",
+      "hint": "Draft a summary and checklist answers with your own OpenRouter account.",
       "intro": "Connect your own OpenRouter account to draft a summary and answer the checklist. Requests are billed to your OpenRouter credits, not to 1694.io.",
       "privacy": "The action text and the cited Constitution sections are sent to OpenRouter. Your draft is not.",
       "connect": "Connect OpenRouter",

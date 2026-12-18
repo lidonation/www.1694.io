@@ -6297,6 +6297,7 @@
     },
     "assist": {
       "title": "用 AI 起草",
+      "hint": "使用你自己的 OpenRouter 账户起草摘要和核对清单答案。",
       "intro": "连接你自己的 OpenRouter 账户，即可起草摘要并回答核对清单。请求费用从你的 OpenRouter 额度中扣除，而不是由 1694.io 支付。",
       "privacy": "治理行动的文本和所引用的宪法章节会发送给 OpenRouter。你的草稿不会被发送。",
       "connect": "连接 OpenRouter",

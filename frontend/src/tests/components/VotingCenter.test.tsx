@@ -1400,6 +1400,84 @@ test('text the server never confirmed wins over the older server draft after a r
   expect(box).toHaveValue('Newer text typed before the refresh.');
 });
 
+function withAiConnections() {
+  const base = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url: string, config?: unknown) =>
+    url === '/voting-center/ai/connections'
+      ? Promise.resolve({
+          data: {
+            available: true,
+            providers: [{ id: 'openrouter', connection: null }],
+          },
+        })
+      : base(url, config),
+  );
+}
+
+test('the rationale dialog offers drafting with AI next to the Constitution checklist', async () => {
+  api.session = { role: 'drep', credential: drep };
+  withAiConnections();
+  const ref = `${hash(1)}#0`;
+  api.ballot = [
+    {
+      action: ref,
+      choice: 'yes',
+      rationale: null,
+      includeSurvey: true,
+      inBallot: true,
+      rationaleDraft: '',
+      removedReason: null,
+    },
+  ];
+  renderPage(<VotingCenterAction id={canonicalGovernanceActionId(ref)!} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Add rationale' }));
+  const dialog = await screen.findByRole('dialog');
+  fireEvent.click(
+    await within(dialog).findByRole('button', { name: 'Draft with AI' }),
+  );
+  expect(
+    await within(dialog).findByRole('button', { name: 'Connect OpenRouter' }),
+  ).toBeEnabled();
+  expect(api.get).toHaveBeenCalledWith('/voting-center/ai/connections', {
+    params: { role: 'drep', credential: drep },
+    signal: expect.any(AbortSignal),
+  });
+});
+
+test('coming back from the AI provider reopens that action’s rationale dialog', async () => {
+  api.session = { role: 'drep', credential: drep };
+  withAiConnections();
+  const ref = `${hash(1)}#0`;
+  api.ballot = [
+    {
+      action: ref,
+      choice: 'yes',
+      rationale: null,
+      includeSurvey: true,
+      inBallot: true,
+      rationaleDraft: 'Kept across the redirect.',
+      removedReason: null,
+    },
+  ];
+  window.history.replaceState(
+    null,
+    '',
+    `/en/voting-center/actions/x?rationale=${encodeURIComponent(ref)}`,
+  );
+  try {
+    renderPage(<VotingCenterAction id={canonicalGovernanceActionId(ref)!} />);
+    const dialog = await screen.findByRole('dialog');
+    expect(
+      await within(dialog).findByRole('textbox', { name: 'Rationale' }),
+    ).toHaveValue('Kept across the redirect.');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(window.location.search).toBe('');
+  } finally {
+    window.history.replaceState(null, '', '/');
+  }
+});
+
 test('closing the rationale dialog straight after typing still saves the draft with the ballot', async () => {
   api.session = { role: 'drep', credential: drep };
   const ref = `${hash(1)}#0`;

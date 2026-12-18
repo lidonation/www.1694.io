@@ -1,5 +1,6 @@
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -76,6 +77,8 @@ function show({
 }
 
 beforeEach(() => {
+  localStorage.clear();
+  localStorage.setItem('voting-center-ai-panel-open', 'true');
   api.get.mockReset().mockResolvedValue({ data: connected });
   api.post.mockReset();
   api.delete.mockReset().mockResolvedValue({});
@@ -101,6 +104,31 @@ test('offers to connect OpenRouter, says who pays, and checks the signed-in role
     signal: expect.any(AbortSignal),
   });
   expect(screen.queryByRole('button', { name: /Generate/ })).toBeNull();
+});
+
+test('starts collapsed under its title and remembers when the voter opens it', async () => {
+  localStorage.clear();
+  show();
+  const toggle = await screen.findByRole('button', { name: 'Draft with AI' });
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(await screen.findByText('OpenRouter connected.')).toBeVisible();
+  expect(
+    screen.queryByRole('button', { name: 'Generate summary and checklist' }),
+  ).toBeNull();
+  fireEvent.click(toggle);
+  expect(
+    await screen.findByRole('button', {
+      name: 'Generate summary and checklist',
+    }),
+  ).toBeVisible();
+  expect(localStorage.getItem('voting-center-ai-panel-open')).toBe('true');
+  cleanup();
+  show();
+  expect(
+    await screen.findByRole('button', {
+      name: 'Generate summary and checklist',
+    }),
+  ).toBeVisible();
 });
 
 test('stays out of the way when the site has AI drafting turned off', async () => {

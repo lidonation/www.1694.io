@@ -6297,6 +6297,7 @@
     },
     "assist": {
       "title": "Mit KI entwerfen",
+      "hint": "Entwirf eine Zusammenfassung und Antworten für die Checkliste mit deinem eigenen OpenRouter-Konto.",
       "intro": "Verbinde dein eigenes OpenRouter-Konto, um eine Zusammenfassung zu entwerfen und die Checkliste zu beantworten. Die Anfragen werden mit deinem OpenRouter-Guthaben bezahlt, nicht von 1694.io.",
       "privacy": "Der Text der Maßnahme und die zitierten Abschnitte der Verfassung werden an OpenRouter gesendet. Dein Entwurf nicht.",
       "connect": "OpenRouter verbinden",

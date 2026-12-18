@@ -1,11 +1,17 @@
 'use client';
 
-import { useState, type ReactElement } from 'react';
+import { useState, useSyncExternalStore, type ReactElement } from 'react';
 import { useTranslations } from 'next-intl';
 import { Modal } from '@/components/ui/Modal';
+import {
+  clearRationaleResume,
+  rationaleResumeRequested,
+} from '@/lib/aiAssist/connect';
 import type { RationaleScope } from '@/lib/votingCenterRationale.types';
 import type { ActionReview } from '@/services/requests/votingCenter';
 import { RationaleDraftPage } from './RationaleDraftPage';
+
+const noSubscription = () => () => {};
 
 /** The rationale editor over the current page, so drafting does not leave the action or the queue. */
 export function RationaleDialog({
@@ -22,11 +28,19 @@ export function RationaleDialog({
   onClose?: () => void;
 }) {
   const v = useTranslations('votingCenter');
-  const [open, setOpen] = useState(false);
+  // Null follows the address: back from a full-page AI provider approval started in this dialog.
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  const resumed = useSyncExternalStore(
+    noSubscription,
+    () => rationaleResumeRequested(scope.actionRef),
+    () => false,
+  );
+  const open = chosen ?? resumed;
   const [busy, setBusy] = useState(false);
   const change = (next: boolean) => {
     if (!next && busy) return;
-    setOpen(next);
+    if (!next) clearRationaleResume();
+    setChosen(next);
     if (!next) onClose?.();
   };
   return (
