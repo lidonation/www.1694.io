@@ -1,3 +1,4 @@
+import { handles } from '../utils/visibleHandleMock';
 import {
   act,
   fireEvent,
@@ -224,6 +225,48 @@ test('a DRep name links to the profile; pools and committee members are plain te
   chooseTab('Constitutional committee (6)');
   expect(table().getByText('Member 1')).toBeInTheDocument();
   expect(table().queryAllByRole('link')).toHaveLength(0);
+});
+
+test('a DRep handle sits beside the published name, replaces "No name provided" when unnamed, and pools keep their fallback', () => {
+  handles.lookup.mockImplementation((id) =>
+    id === drepId(1) ? '$alice' : id === drepId(3) ? '$carol' : undefined,
+  );
+  view(ok(dreps, pools, committee));
+  const alice = table().getByRole('link', { name: 'Alice' });
+  // The chip follows the name; it is not part of the profile link.
+  expect(alice.parentElement).toHaveTextContent('Alice' + 'ADA Handle $alice');
+  expect(alice).not.toHaveTextContent('$alice');
+  // Unnamed DRep with a handle: the chip stands in for "No name provided".
+  // It keeps the fallback's box (hidden) so the row does not change height.
+  const hidden = table().getByText('No name provided');
+  expect(hidden).toHaveClass('invisible');
+  expect(hidden).toHaveAttribute('aria-hidden', 'true');
+  const carolRow = table().getByText('ADA Handle $carol').closest('tr')!;
+  // The real ID and its copy control remain visible.
+  expect(
+    within(carolRow).getByRole('button', {
+      name: `Copy the ID of ${shortenDRepId(drepId(3))}`,
+    }),
+  ).toBeInTheDocument();
+  // A failed or empty lookup keeps the current fallback.
+  handles.lookup.mockReturnValue(undefined);
+  chooseTab('Stake pools (563)');
+  expect(table().getByText('Unnamed pool')).toHaveClass('text-text-secondary');
+  expect(table().queryByText(/ADA Handle/)).toBeNull();
+  expect(
+    handles.lookup.mock.calls.every(
+      ([id]) => id === null || id?.startsWith('drep1'),
+    ),
+  ).toBe(true);
+});
+
+test('a DRep without a name or a usable handle keeps "No name provided"', () => {
+  handles.lookup.mockReturnValue(undefined);
+  view(ok(dreps));
+  expect(table().getByText('No name provided')).toHaveClass(
+    'text-text-secondary',
+  );
+  expect(table().queryByText(/ADA Handle/)).toBeNull();
 });
 
 test('a pool known only by its ticker shows the ticker, and a nameless member shows the ID alone', () => {

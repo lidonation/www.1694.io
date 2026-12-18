@@ -1,4 +1,5 @@
 'use client';
+import { AddressHandleIdentity } from '@/components/molecules/AddressHandleIdentity';
 import { useTranslations, useLocale } from 'next-intl';
 import { useRouter } from '@/navigation';
 import { useTransition } from 'react';
@@ -17,6 +18,15 @@ import {
   useActionCardTranslations,
 } from './ActionCard';
 import { actionTypeKeys } from './actionPresentation';
+type IdentityKey =
+  | 'actionId'
+  | 'cip129'
+  | 'type'
+  | 'anchorUrl'
+  | 'anchorHash'
+  | 'deposit'
+  | 'returnAddress';
+
 export function ActionIdentity({
   record,
 }: {
@@ -32,32 +42,37 @@ export function ActionIdentity({
     unreachable: 'warning',
     unchecked: 'warning',
   } as const;
-  const row = (
-    key:
-      | 'actionId'
-      | 'cip129'
-      | 'type'
-      | 'anchorUrl'
-      | 'anchorHash'
-      | 'deposit'
-      | 'returnAddress',
+  const renderValue = (
+    key: IdentityKey,
     value: string | null,
-    copy = value,
-  ) => (
+    copy: string | null,
+  ) => {
+    if (value === null)
+      return (
+        <span className="type-body-small text-text-secondary">
+          {t('unknown')}
+        </span>
+      );
+    // Only the deposit-return address takes a (display-only) handle chip.
+    if (key === 'returnAddress')
+      return (
+        <AddressHandleIdentity address={value}>
+          <ActionCopyValue value={value} label={t(key)} />
+        </AddressHandleIdentity>
+      );
+    return (
+      <ActionCopyValue
+        value={copy ?? value}
+        displayValue={value}
+        label={t(key)}
+      />
+    );
+  };
+  const row = (key: IdentityKey, value: string | null, copy = value) => (
     <div className="gap-space-2 flex min-w-0 flex-col" key={key}>
       <dt className="type-caption-strong">{t(key)}</dt>
       <dd className="gap-space-2 m-0 flex min-w-0 flex-col">
-        {value === null ? (
-          <span className="type-body-small text-text-secondary">
-            {t('unknown')}
-          </span>
-        ) : (
-          <ActionCopyValue
-            value={copy ?? value}
-            displayValue={value}
-            label={t(key)}
-          />
-        )}
+        {renderValue(key, value, copy)}
         {key === 'anchorHash' && (
           <div>
             <Badge kind={anchorBadge[anchor.state ?? 'unchecked']}>

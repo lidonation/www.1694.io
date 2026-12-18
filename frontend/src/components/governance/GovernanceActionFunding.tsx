@@ -1,4 +1,5 @@
 'use client';
+import { AddressHandleIdentity } from '@/components/molecules/AddressHandleIdentity';
 import { AttributedEntityLine } from '@/components/entities/AttributedEntityLine';
 import type { EntityAttribution } from '@/lib/entityAttribution';
 import Image from 'next/image';
@@ -308,7 +309,9 @@ export function ActionTreasury({
         <ul className="gap-space-4 flex min-w-0 flex-col">
           {treasury.withdrawals.map((w) => (
             <li key={w.address} className="gap-space-2 flex min-w-0 flex-col">
-              <ActionCopyValue value={w.address} />
+              <AddressHandleIdentity address={w.address}>
+                <ActionCopyValue value={w.address} />
+              </AddressHandleIdentity>
               <ActionAmount value={w.amountLovelace} />
               {w.isScript && (
                 <span className="type-caption text-text-secondary">
