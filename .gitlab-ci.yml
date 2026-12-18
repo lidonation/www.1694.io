@@ -111,6 +111,11 @@ build_frontend:
       set -xev
 
       cat $ENV_FILE_NEXT_PUBLIC_TEMPLATE > frontend/.env.production
+      # Keys decided per deployment always get a placeholder, so enabling one
+      # never needs a CI variable edit and an image rebuild.
+      for key in NEXT_PUBLIC_TRANSACTION_ATTRIBUTION_MAINNET; do
+        grep -q "^$key=" frontend/.env.production || printf '\n%s=__%s__\n' "$key" "$key" >> frontend/.env.production
+      done
 
       docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
       IMAGE="$CI_APPLICATION_REPOSITORY/1694.io-frontend"

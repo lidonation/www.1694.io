@@ -116,6 +116,18 @@ class ImageBuilds(unittest.TestCase):
         script = '\n'.join(config['build_frontend']['script'])
         self.assertIn('$ENV_FILE_NEXT_PUBLIC_TEMPLATE', script)
         self.assertNotIn('$ENV_FILE_FRONTEND', script)
+        prepare = script[script.index('cat $ENV_FILE_NEXT_PUBLIC_TEMPLATE'):script.index('docker login')]
+        key = 'NEXT_PUBLIC_TRANSACTION_ATTRIBUTION_MAINNET'
+        for template in ('NEXT_PUBLIC_NETWORK_ID=__NEXT_PUBLIC_NETWORK_ID__', f'{key}=__{key}__\n'):
+            with self.subTest(template=template), tempfile.TemporaryDirectory() as tmp:
+                (Path(tmp) / 'frontend').mkdir()
+                (Path(tmp) / 'template').write_text(template)
+                result = subprocess.run(['sh', '-ec', prepare], cwd=tmp, capture_output=True, text=True,
+                                        env={'PATH': '/usr/bin:/bin', 'ENV_FILE_NEXT_PUBLIC_TEMPLATE': 'template'})
+                self.assertEqual(result.returncode, 0, result.stderr)
+                lines = (Path(tmp) / 'frontend/.env.production').read_text().splitlines()
+                self.assertEqual([line for line in lines if line.startswith(key)], [f'{key}=__{key}__'])
+                self.assertEqual(lines[0], template.strip())
         self.assertEqual(config['app-preview']['environment']['name'], 'preview')
         self.assertEqual(config['production']['environment']['name'], 'production')
         for job in ('app-preview', 'production'):
