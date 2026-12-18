@@ -35,6 +35,7 @@ const failureStatus = {
   payment_required: 402,
   rate_limited: 429,
   unavailable: 502,
+  model_unavailable: 422,
 } as const;
 
 const refuse = (code: string, status: number): never => {
@@ -183,6 +184,7 @@ export class RationaleAssistService {
         prompt,
         schema: replySchema,
         maxTokens: MAX_OUTPUT_TOKENS,
+        ...(input.model && { model: input.model }),
       });
     } catch (error) {
       if (!(error instanceof AiProviderError)) throw error;

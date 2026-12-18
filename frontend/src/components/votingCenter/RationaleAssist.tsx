@@ -3,6 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
+import { AiModelPicker } from './AiModelPicker';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import {
@@ -28,6 +29,7 @@ import {
   aiRole,
   disconnectAiProvider,
   getAiConnections,
+  getAiModels,
   requestRationaleAssist,
   type RationaleAssist as Assist,
 } from '@/services/requests/aiAssist';
@@ -40,6 +42,7 @@ type Problem =
   | 'unauthorized'
   | 'paymentRequired'
   | 'rateLimited'
+  | 'modelUnavailable'
   | 'unavailable'
   | 'failed';
 
@@ -49,6 +52,7 @@ function assistProblem(error: unknown): Problem {
   if (code === 'ai_provider_not_connected') return 'notConnected';
   if (code === 'ai_unauthorized') return 'unauthorized';
   if (code === 'ai_assist_unavailable') return 'unavailable';
+  if (code === 'ai_model_unavailable') return 'modelUnavailable';
   if (code === 'ai_payment_required') return 'paymentRequired';
   if (code === 'ai_rate_limited' || responseStatus(error) === 429)
     return 'rateLimited';
@@ -147,10 +151,19 @@ export function RationaleAssist({
 
   const data = checklistVersion(checklist?.version);
   const type = checklist?.actionType ?? actionType;
-  if (!data || !type || connections.data?.available === false) return null;
   const connection = connections.data?.providers.find(
     (provider) => provider.id === PROVIDER,
   )?.connection;
+  const [model, setModel] = useState<string | null>(null);
+  const catalogKey = ['openrouter-models', role, scope.credential];
+  const catalog = useQuery({
+    queryKey: catalogKey,
+    queryFn: ({ signal }) => getAiModels(role, scope.credential, signal),
+    enabled: Boolean(open && connection && data && type),
+    staleTime: 15 * 60_000,
+    retry: false,
+  });
+  if (!data || !type || connections.data?.available === false) return null;
   const busy = disabled || pending !== null;
 
   const connect = async () => {
@@ -176,6 +189,7 @@ export function RationaleAssist({
     try {
       await disconnectAiProvider(PROVIDER, role, scope.credential);
       setResult(null);
+      setModel(null);
       await queryClient.invalidateQueries({ queryKey });
     } catch {
       setProblem('failed');
@@ -192,6 +206,7 @@ export function RationaleAssist({
     try {
       const reply = await requestRationaleAssist(scope, {
         provider: PROVIDER,
+        ...(model && { model }),
         locale,
         constitutionHash: data.anchorHash,
         items: checklistItems(data, type).map((item) => ({
@@ -216,6 +231,8 @@ export function RationaleAssist({
       if (started !== generation.current) return;
       const next = assistProblem(error);
       setProblem(next);
+      if (next === 'modelUnavailable')
+        void queryClient.invalidateQueries({ queryKey: catalogKey });
       if (next === 'unauthorized' || next === 'notConnected')
         void queryClient.invalidateQueries({ queryKey });
     } finally {
@@ -259,6 +276,35 @@ export function RationaleAssist({
           {connections.isSuccess &&
             (connection ? (
               <>
+                {catalog.data ? (
+                  <AiModelPicker
+                    catalog={catalog.data}
+                    model={model}
+                    onChange={(next) => {
+                      setModel(next);
+                      if (problem === 'modelUnavailable') setProblem(null);
+                    }}
+                    disabled={busy}
+                  />
+                ) : catalog.isError ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="type-caption text-text-secondary">
+                      {t('modelError')}
+                    </p>
+                    <Button
+                      type="button"
+                      variant="text"
+                      disabled={busy || catalog.isFetching}
+                      onClick={() => void catalog.refetch()}
+                    >
+                      {t('modelRetry')}
+                    </Button>
+                  </div>
+                ) : (
+                  <p className="type-caption text-text-secondary">
+                    {t('modelLoading')}
+                  </p>
+                )}
                 <div className="flex flex-wrap items-center gap-3">
                   <Button
                     type="button"

@@ -6305,6 +6305,15 @@
       "allLive": "Xem tất cả hành động đang mở"
     },
     "assist": {
+      "modelLabel": "Mô hình soạn thảo",
+      "modelDefault": "Mặc định của trang",
+      "modelHint": "Tìm theo tên hoặc mã mô hình.",
+      "modelSearch": "Tìm mô hình",
+      "modelEmpty": "Không có mô hình phù hợp.",
+      "modelError": "Không tải được mô hình. Bạn vẫn có thể dùng mô hình mặc định.",
+      "modelRetry": "Thử lại",
+      "modelLoading": "Đang tải mô hình OpenRouter…",
+      "modelUnavailable": "Mô hình này không còn khả dụng. Hãy chọn mô hình khác hoặc dùng mặc định.",
       "title": "Soạn nháp bằng AI",
       "hint": "Soạn bản tóm tắt và câu trả lời cho danh sách kiểm tra bằng tài khoản OpenRouter của bạn.",
       "intro": "Kết nối tài khoản OpenRouter của bạn để soạn bản tóm tắt và trả lời danh sách kiểm tra. Các yêu cầu được tính vào tín dụng OpenRouter của bạn, không phải của 1694.io.",

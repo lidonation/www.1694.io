@@ -7,6 +7,8 @@ import {
   type AiProvider,
 } from './ai-provider';
 
+import { OpenRouterCatalog } from './openrouter-catalog';
+
 const BASE_URL = 'https://openrouter.ai';
 export const OPENROUTER_DEFAULT_MODEL = 'anthropic/claude-sonnet-5.5';
 const REQUEST_TIMEOUT_MS = 90_000;
@@ -29,6 +31,7 @@ function failure(status: number): AiProviderError {
 @Injectable()
 export class OpenRouterProvider implements AiProvider {
   readonly id = 'openrouter' as const;
+  private readonly models = new OpenRouterCatalog();
   private readonly model: string;
 
   constructor(config: ConfigService) {
@@ -72,15 +75,25 @@ export class OpenRouterProvider implements AiProvider {
     return parsed.data.key;
   }
 
+  async catalog() {
+    return { defaultModel: this.model, models: await this.models.list() };
+  }
+
   async complete(
     key: string,
-    { system, prompt, schema, maxTokens }: AiCompletionRequest,
+    { system, prompt, schema, maxTokens, model }: AiCompletionRequest,
     signal?: AbortSignal,
   ) {
+    if (
+      model &&
+      !(await this.models.list()).some((option) => option.id === model)
+    )
+      throw new AiProviderError('model_unavailable');
     const response = await this.post(
       '/api/v1/chat/completions',
       {
-        model: this.model,
+        model: model ?? this.model,
+        ...(model && { provider: { require_parameters: true } }),
         max_tokens: maxTokens,
         messages: [
           { role: 'system', content: system },
@@ -93,6 +106,7 @@ export class OpenRouterProvider implements AiProvider {
       },
       key,
       signal,
+      model,
     );
     const parsed = completionResponse.safeParse(response);
     const text = parsed.success ? parsed.data.choices[0].message.content : null;
@@ -105,6 +119,7 @@ export class OpenRouterProvider implements AiProvider {
     body: unknown,
     key?: string,
     signal?: AbortSignal,
+    selectedModel?: string,
   ): Promise<unknown> {
     const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
     let response: Response;
@@ -123,6 +138,8 @@ export class OpenRouterProvider implements AiProvider {
     } catch {
       throw new AiProviderError('unavailable');
     }
+    if (selectedModel && response.status === 404)
+      throw new AiProviderError('model_unavailable');
     // A completion can be forbidden by moderation or policy with a valid key.
     if (key && response.status === 403)
       throw new AiProviderError('unavailable');

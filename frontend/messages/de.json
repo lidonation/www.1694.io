@@ -6305,6 +6305,15 @@
       "allLive": "Alle offenen Aktionen ansehen"
     },
     "assist": {
+      "modelLabel": "Modell für Entwürfe",
+      "modelDefault": "Website-Standard",
+      "modelHint": "Nach Modellname oder ID suchen.",
+      "modelSearch": "Modelle suchen",
+      "modelEmpty": "Keine passenden Modelle.",
+      "modelError": "Die Modelle konnten nicht geladen werden. Der Website-Standard ist weiterhin verfügbar.",
+      "modelRetry": "Erneut versuchen",
+      "modelLoading": "OpenRouter-Modelle werden geladen …",
+      "modelUnavailable": "Dieses Modell ist nicht mehr verfügbar. Wähle ein anderes oder nutze den Website-Standard.",
       "title": "Mit KI entwerfen",
       "hint": "Entwirf eine Zusammenfassung und Antworten für die Checkliste mit deinem eigenen OpenRouter-Konto.",
       "intro": "Verbinde dein eigenes OpenRouter-Konto, um eine Zusammenfassung zu entwerfen und die Checkliste zu beantworten. Die Anfragen werden mit deinem OpenRouter-Guthaben bezahlt, nicht von 1694.io.",
