@@ -35,14 +35,7 @@ export async function recordBudgetCycleClose(
   if (!manager.queryRunner?.isTransactionActive)
     throw new Error('A close transaction is required.');
   const rows: unknown[] = await manager.query(
-    `INSERT INTO budget_cycle_close(id,group_slug,cycle_slug,close_txid,captured_at,epoch,source,threshold,powers)
-     SELECT md5(c.group_slug||'/'||c.slug||'/'||txid_current()::text||'/'||clock_timestamp()::text),
-       c.group_slug,c.slug,txid_current(),clock_timestamp(),$3,$4,c.record->'pollThreshold',$5::jsonb
-     FROM funding_cycles c JOIN funding_groups g ON g.slug=c.group_slug
-     WHERE c.group_slug=$1 AND c.slug=$2 AND c.record->>'state'='closed'
-       AND g.record->'mechanism'->>'kind'='drep-poll'
-       AND NOT EXISTS(SELECT 1 FROM budget_cycle_close x WHERE x.group_slug=c.group_slug AND x.cycle_slug=c.slug)
-     RETURNING id`,
+    'SELECT record_budget_cycle_close($1,$2,$3,$4,$5::jsonb) AS id',
     [
       group,
       cycle,

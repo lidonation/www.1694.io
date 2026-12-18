@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, EntityManager } from 'typeorm';
 import { ProviderDeferred } from '../blockfrost/request-budget';
+import { CertifiedFreezeStore } from '../budget-upstream-sync/certified-freeze.store';
 import { EkklesiaClient } from '../budget-upstream/ekklesia.client';
 import type { UpstreamCache } from '../budget-upstream/upstream-http';
 import {
@@ -53,7 +54,7 @@ function votingPhase(source: Source, at: number) {
   const { start, end, status } = source.ballot_voting;
   if (!start || Date.parse(start) > at || !['open', 'closed'].includes(status))
     return;
-  if (end && Date.parse(end) <= at) return 'final';
+  if (end && Date.parse(end) < at) return 'final';
   if (status === 'open') return 'live';
 }
 
@@ -62,6 +63,7 @@ export class BudgetUpstreamVotersStore {
   constructor(
     @InjectDataSource('default') private readonly db: DataSource,
     private readonly ekklesia: EkklesiaClient,
+    @Optional() private readonly certifiedFreeze?: CertifiedFreezeStore,
   ) {}
 
   async run(
@@ -137,7 +139,10 @@ export class BudgetUpstreamVotersStore {
           if (error instanceof ProviderDeferred) await checkpoint?.(progress);
           throw error;
         }
-        if (await this.publish(cycle, source, phase, progress)) synced++;
+        if (await this.publish(cycle, source, phase, progress)) {
+          synced++;
+          if (phase === 'final') await this.certifiedFreeze?.freeze(cycle);
+        }
       } catch (error) {
         if (error instanceof ProviderDeferred) throw error;
         errors.push(error);

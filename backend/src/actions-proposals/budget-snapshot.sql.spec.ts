@@ -13,6 +13,7 @@ import { randomUUID } from 'node:crypto';
 import { FundingGroupsService } from '../funding-groups/funding-groups.service';
 import { BudgetUpstreamStorage1797001009000 } from '../migrations/1797001009000-BudgetUpstreamStorage';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
+import { BudgetUpstreamFreeze1797001012000 } from '../migrations/1797001012000-BudgetUpstreamFreeze';
 import { BudgetCycleSnapshots1796217000000 } from '../migrations/1796217000000-BudgetCycleSnapshots';
 import { BudgetCloseFromGateway1796425500000 } from '../migrations/1796425500000-BudgetCloseFromGateway';
 import catalogue from '../funding-groups/data/catalogue-v2.json';
@@ -94,6 +95,7 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
         await new BudgetCycleSnapshots1796217000000().up(r);
         await new BudgetCloseFromGateway1796425500000().up(r);
         await new BudgetUpstreamStorage1797001009000().up(r);
+        await new BudgetUpstreamFreeze1797001012000().up(r);
       } finally {
         await r.release();
       }

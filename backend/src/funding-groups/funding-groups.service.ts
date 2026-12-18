@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import { CertifiedBudgetSnapshotReader } from '../actions-proposals/certified-budget-snapshot.reader';
 import { BudgetSnapshotStore } from '../actions-proposals/budget-snapshot.store';
 import type { FundingGroup, FundingCycle } from './funding-groups.schema';
 import type { DirectoryCycle } from './funding-directory.contract';
@@ -28,6 +29,7 @@ export class FundingGroupsService {
   constructor(
     @InjectDataSource() private readonly db: DataSource,
     @Optional() private readonly snapshots?: BudgetSnapshotStore,
+    @Optional() private readonly certified?: CertifiedBudgetSnapshotReader,
   ) {}
 
   async findAll() {
@@ -95,7 +97,9 @@ export class FundingGroupsService {
         actions: c.actions,
         snapshot:
           c.record.state === 'closed'
-            ? ((await this.snapshots?.readCycle(group, cycle)) ?? null)
+            ? ((await this.certified?.readCycle(group, cycle)) ??
+              (await this.snapshots?.readCycle(group, cycle)) ??
+              null)
             : null,
       },
     };

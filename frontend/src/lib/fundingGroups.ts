@@ -127,12 +127,23 @@ export const fundingCycleSchema = z.object({
     endDate: z.iso.date(),
     dateMeaning: text,
     snapshot: z
-      .object({
-        id: text,
-        epoch: z.number().int().nonnegative(),
-        capturedAt: text,
-        source: text,
-      })
+      .union([
+        z.object({
+          id: text,
+          epoch: z.number().int().nonnegative(),
+          capturedAt: text,
+          source: text,
+        }),
+        z.object({
+          id: text,
+          capturedAt: text,
+          source: z.literal('ekklesia'),
+          certifiedAt: z.iso.datetime(),
+          certifiedVersion: z.number().int().positive(),
+          fingerprint: z.string().regex(/^[0-9a-f]{64}$/),
+          powers: z.enum(['captured', 'powers_missing', 'historical']),
+        }),
+      ])
       .nullable()
       .optional(),
     steps: z.array(z.object({ key: text, label: text })).optional(),

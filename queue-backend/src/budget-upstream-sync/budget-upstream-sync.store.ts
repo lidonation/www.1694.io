@@ -1,6 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource, EntityManager, QueryFailedError } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
 import { ProviderDeferred } from '../blockfrost/request-budget';
 import { EkklesiaClient } from '../budget-upstream/ekklesia.client';
 import { ProposalModuleClient } from '../budget-upstream/proposal-module.client';
@@ -9,21 +9,13 @@ import {
   type CycleSource,
   readCycle,
 } from './budget-upstream-sync.read';
+import { CertifiedFreezeStore } from './certified-freeze.store';
+import { errorSummary } from './upstream-error';
 
 type CycleRead = Awaited<ReturnType<typeof readCycle>>;
 type Outcome =
   | { status: 'skipped' | 'synced'; discovered?: string }
   | { status: 'failed'; error: unknown };
-
-function errorSummary(error: unknown) {
-  if (error instanceof ProviderDeferred)
-    return `${error.scope} deferred: ${error.reason}`;
-  if (error instanceof QueryFailedError)
-    return 'Could not publish upstream data to PostgreSQL';
-  return error instanceof Error
-    ? error.message.slice(0, 500)
-    : 'Unknown upstream sync error';
-}
 
 @Injectable()
 export class BudgetUpstreamSyncStore {
@@ -33,6 +25,7 @@ export class BudgetUpstreamSyncStore {
     @InjectDataSource('default') private readonly db: DataSource,
     private readonly moduleClient: ProposalModuleClient,
     private readonly ekklesia: EkklesiaClient,
+    @Optional() private readonly certifiedFreeze?: CertifiedFreezeStore,
   ) {}
 
   async run(
@@ -47,7 +40,8 @@ export class BudgetUpstreamSyncStore {
       const key = JSON.stringify([cycle.group_slug, cycle.cycle_slug]);
       if (completed.has(key)) continue;
       try {
-        await this.syncCycle(cycle);
+        if ((await this.syncCycle(cycle)) === 'synced')
+          await this.certifiedFreeze?.freeze(cycle);
         await onCompleted?.(key);
         completed.add(key);
       } catch (error) {
@@ -55,6 +49,7 @@ export class BudgetUpstreamSyncStore {
         failures.push(errorSummary(error));
       }
     }
+    await this.certifiedFreeze?.checkFrozen();
     if (failures.length)
       throw new Error(
         `Budget upstream sync failed for ${failures.length} cycle(s): ${failures[0]}`,
