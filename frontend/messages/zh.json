@@ -649,7 +649,8 @@
     "retry": "重试",
     "chooseEditProfile": "请从账户菜单中选择要编辑的个人资料。",
     "roleOnly": "你已通过角色登录。请使用权益账户登录，以使用网站账户功能。",
-    "signInSite": "使用权益账户登录"
+    "signInSite": "使用权益账户登录",
+    "address": "地址"
   },
   "notificationMenu": {
     "subscriptions": {
@@ -1536,7 +1537,13 @@
     "neverDelegated": "从未委托",
     "noHistory": "暂无委托历史记录",
     "noHistoryBody": "暂无此地址的委托事件。",
-    "historyFailed": "无法加载委托历史"
+    "historyFailed": "无法加载委托历史",
+    "aboutHandles": "关于 ADA Handle",
+    "handlesTitle": "ADA Handle",
+    "handlesHolds": "ADA Handle 是此地址当前持有的名称。Handle 可以出售和转移，因此 Handle 不能证明任何人的身份。",
+    "handlesBeside": "1694.io 在地址旁显示该地址的默认 Handle，绝不替代地址。复制和浏览器链接始终使用地址。",
+    "handlesFullAddress": "此地址的完整内容：",
+    "handlesChecked": "检查时间：<date></date>。你可以在偏好设置中隐藏 Handle。"
   },
   "profileStates": {
     "loadingChain": "正在加载链上身份和指标",

@@ -95,6 +95,16 @@ function view(params: Record<string, string>, initial?: SurveyListPage) {
   return renderUi(ui);
 }
 
+test('an open row with a closing time names the epoch and its date', () => {
+  view({}, page([{ ...row, closes_at: 1_800_000_000 }]));
+  const [first] = within(screen.getByRole('table'))
+    .getAllByRole('row')
+    .slice(1);
+  expect(first).toHaveTextContent('Closes at the end of epoch 616,');
+  expect(first).not.toHaveTextContent('closesWhen');
+  expect(first?.querySelector('time')).not.toBeNull();
+});
+
 test('rows put roles and question types in words and survey text as plain text', () => {
   const linked = [{ tx_hash: tx, index: 1, valid: true }];
   view(

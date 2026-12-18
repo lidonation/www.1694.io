@@ -649,7 +649,8 @@
     "retry": "Jaribu tena",
     "chooseEditProfile": "Chagua wasifu wa kuhariri kwenye menyu ya akaunti yako.",
     "roleOnly": "Umeingia kwa jukumu. Ingia kwa akaunti yako ya staking ili kutumia vipengele vya akaunti ya tovuti.",
-    "signInSite": "Ingia kwa akaunti ya staking"
+    "signInSite": "Ingia kwa akaunti ya staking",
+    "address": "Anwani"
   },
   "notificationMenu": {
     "subscriptions": {
@@ -1536,7 +1537,13 @@
     "neverDelegated": "Hajawahi kukabidhi",
     "noHistory": "Hakuna historia ya ukabidhi iliyorekodiwa",
     "noHistoryBody": "Hakuna matukio ya ukabidhi yanayopatikana kwa anwani hii.",
-    "historyFailed": "Imeshindikana kupakia historia ya ukabidhi"
+    "historyFailed": "Imeshindikana kupakia historia ya ukabidhi",
+    "aboutHandles": "Kuhusu ADA Handle",
+    "handlesTitle": "ADA Handle",
+    "handlesHolds": "ADA Handle ni jina ambalo anwani hii inalishikilia kwa sasa. Handle zinaweza kuuzwa na kuhamishwa, kwa hivyo handle si uthibitisho wa mtu ni nani.",
+    "handlesBeside": "1694.io huonyesha handle chaguo-msingi ya anwani kando ya anwani, kamwe si badala yake. Kunakili na viungo vya explorer hutumia anwani kila wakati.",
+    "handlesFullAddress": "Anwani hii, kwa ukamilifu:",
+    "handlesChecked": "Ilikaguliwa: <date></date>. Unaweza kuficha handle kwenye Mapendeleo."
   },
   "profileStates": {
     "loadingChain": "Inapakia utambulisho na takwimu za mnyororo",

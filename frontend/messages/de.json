@@ -649,7 +649,8 @@
     "retry": "Erneut versuchen",
     "chooseEditProfile": "Wähle im Kontomenü ein Profil zum Bearbeiten aus.",
     "roleOnly": "Sie sind mit einer Rolle angemeldet. Melden Sie sich mit Ihrem Stake-Konto an, um die Kontofunktionen der Website zu nutzen.",
-    "signInSite": "Mit Stake-Konto anmelden"
+    "signInSite": "Mit Stake-Konto anmelden",
+    "address": "Adresse"
   },
   "notificationMenu": {
     "subscriptions": {
@@ -1536,7 +1537,13 @@
     "neverDelegated": "Noch nie delegiert",
     "noHistory": "Keine Delegationshistorie aufgezeichnet",
     "noHistoryBody": "Für diese Adresse sind keine Delegationsereignisse verfügbar.",
-    "historyFailed": "Delegationshistorie konnte nicht geladen werden"
+    "historyFailed": "Delegationshistorie konnte nicht geladen werden",
+    "aboutHandles": "Über ADA Handles",
+    "handlesTitle": "ADA Handle",
+    "handlesHolds": "Ein ADA Handle ist ein Name, den diese Adresse derzeit hält. Handles können verkauft und übertragen werden. Ein Handle ist daher kein Nachweis, wer jemand ist.",
+    "handlesBeside": "1694.io zeigt das Standard-Handle der Adresse neben der Adresse, nie an ihrer Stelle. Kopieren und Explorer-Links verwenden immer die Adresse.",
+    "handlesFullAddress": "Diese Adresse, vollständig:",
+    "handlesChecked": "Geprüft: <date></date>. Du kannst Handles in den Einstellungen ausblenden."
   },
   "profileStates": {
     "loadingChain": "Blockchain-Identität und Kennzahlen werden geladen",

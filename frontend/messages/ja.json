@@ -649,7 +649,8 @@
     "retry": "再試行",
     "chooseEditProfile": "アカウントメニューから編集するプロフィールを選んでください。",
     "roleOnly": "ロールでサインインしています。サイトのアカウント機能を使うには、ステークアカウントでサインインしてください。",
-    "signInSite": "ステークアカウントでサインイン"
+    "signInSite": "ステークアカウントでサインイン",
+    "address": "アドレス"
   },
   "notificationMenu": {
     "subscriptions": {
@@ -1536,7 +1537,13 @@
     "neverDelegated": "委任したことがありません",
     "noHistory": "委任履歴の記録がありません",
     "noHistoryBody": "このアドレスの委任イベントは利用できません。",
-    "historyFailed": "委任履歴を読み込めませんでした"
+    "historyFailed": "委任履歴を読み込めませんでした",
+    "aboutHandles": "ADA Handle について",
+    "handlesTitle": "ADA Handle",
+    "handlesHolds": "ADA Handle は、このアドレスが現在保有している名前です。ハンドルは売買や移転ができるため、本人であることの証明にはなりません。",
+    "handlesBeside": "1694.io は、アドレスの既定のハンドルをアドレスの横に表示し、アドレスの代わりには表示しません。コピーとエクスプローラーのリンクには常にアドレスを使います。",
+    "handlesFullAddress": "このアドレスの全文:",
+    "handlesChecked": "確認日時: <date></date>。ハンドルは設定で非表示にできます。"
   },
   "profileStates": {
     "loadingChain": "チェーン上の識別情報と指標を読み込み中",

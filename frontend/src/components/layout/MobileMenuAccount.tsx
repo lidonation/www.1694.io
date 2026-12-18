@@ -11,6 +11,7 @@ import { useGetUserNotificationQuery } from '@/hooks/useGetUserNotificationQuery
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
+import { AccountAddressLabel } from '@/components/layout/AccountAddressLabel';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { accountDestinations as routes } from './header.types';
@@ -126,6 +127,7 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
       <div className="border-border-subtle mb-2 flex items-center gap-3 border-b pb-4">
         <Icon name="wallet" size={20} />
         <div className="min-w-0 flex-1">
+          {address && <AccountAddressLabel address={address} />}
           <p className="type-mono-small wrap-anywhere" title={address}>
             {shortAddress}
           </p>
