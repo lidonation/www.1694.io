@@ -809,10 +809,14 @@
         "delegated-drep-vote": "DRep bạn ủy quyền bỏ phiếu",
         "drep-reply": "DRep của bạn trả lời câu trả lời của bạn",
         "new-action": "Một hành động quản trị mới được mở",
-        "deadline": "Một hành động sắp đóng và bạn chưa phản hồi"
+        "deadline": "Một hành động sắp đóng và bạn chưa phản hồi",
+        "note-hidden": "1694.io ẩn một ghi chú của bạn",
+        "report-decided": "Ghi chú bạn đã báo cáo được xem xét",
+        "sponsorship-used-up": "Bạn đã dùng hết giao dịch được tài trợ"
       },
       "cell": "{event}: {channel}",
       "unavailable": "Chưa hỗ trợ trên {channel}",
+      "alwaysOn": "Luôn bật trên {channel}",
       "relink": "Liên kết lại",
       "connectHint": "Kết nối Telegram hoặc Discord để nhận các thông báo này bên ngoài 1694.io.",
       "loading": "Đang tải tùy chọn của bạn…",

@@ -53,6 +53,8 @@ export function NotificationPreferenceGrid({
   const broken = (channel: NotificationChannel) =>
     channel !== 'site' && (chats[channel]?.failed ?? 0) > 0;
   const channels: NotificationChannel[] = ['site', ...linked];
+  const fixed = (row: NotificationPreference, channel: NotificationChannel) =>
+    row.fixed?.includes(channel) ?? false;
 
   async function change(
     row: NotificationPreference,
@@ -176,6 +178,9 @@ export function NotificationPreferenceGrid({
                 </th>
                 {channels.map((channel) => {
                   const value = row.channels[channel];
+                  const alwaysOn = fixed(row, channel)
+                    ? t('alwaysOn', { channel: channelName(channel) })
+                    : undefined;
                   return (
                     <td
                       key={channel}
@@ -201,7 +206,9 @@ export function NotificationPreferenceGrid({
                       ) : (
                         <Checkbox
                           checked={value}
-                          disabled={saving}
+                          disabled={saving || alwaysOn !== undefined}
+                          title={alwaysOn}
+                          aria-description={alwaysOn}
                           aria-label={t('cell', {
                             event: t(`event.${row.event}`),
                             channel: channelName(channel),
@@ -212,7 +219,9 @@ export function NotificationPreferenceGrid({
                           className={cx(
                             'border-border-control bg-surface-raised inline-flex size-[22px] items-center justify-center rounded-[5px] border-[1.5px] align-middle',
                             'data-checked:border-action-primary data-checked:bg-action-primary data-checked:text-action-on-primary',
-                            'cursor-pointer data-disabled:cursor-progress',
+                            alwaysOn
+                              ? 'cursor-default data-disabled:opacity-60'
+                              : 'cursor-pointer data-disabled:cursor-progress',
                             focusRing,
                           )}
                         >

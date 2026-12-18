@@ -26,6 +26,12 @@ export type VotingCenterNoticeEvent = { at: Date; epoch?: number } & (
       })[];
     }
   | ({
+      kind: 'ActionFinalDay';
+      /** When voting on the action ends. */
+      closesAt: Date;
+      participants: { recipient: GovernanceIdentity; completed: boolean }[];
+    } & ActionEvent)
+  | ({
       kind: 'DRepVoteSeen';
       txId: string;
       slot: number;

@@ -809,10 +809,14 @@
         "delegated-drep-vote": "The DRep you delegate to votes",
         "drep-reply": "Your DRep replies to your answer",
         "new-action": "A new governance action opens",
-        "deadline": "An action closes soon and you have not responded"
+        "deadline": "An action closes soon and you have not responded",
+        "note-hidden": "1694.io hides one of your notes",
+        "report-decided": "A note you reported is reviewed",
+        "sponsorship-used-up": "Your sponsored transactions run out"
       },
       "cell": "{event}: {channel}",
       "unavailable": "Not available on {channel} yet",
+      "alwaysOn": "Always on for {channel}",
       "relink": "Relink",
       "connectHint": "Connect Telegram or Discord to send these outside 1694.io.",
       "loading": "Loading your preferences…",

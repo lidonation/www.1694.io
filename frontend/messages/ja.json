@@ -809,10 +809,14 @@
         "delegated-drep-vote": "委任先のDRepが投票したとき",
         "drep-reply": "委任先のDRepがあなたの回答に返信したとき",
         "new-action": "新しいガバナンスアクションが始まったとき",
-        "deadline": "アクションの締め切りが近く、まだ対応していないとき"
+        "deadline": "アクションの締め切りが近く、まだ対応していないとき",
+        "note-hidden": "1694.io があなたのノートを非表示にしたとき",
+        "report-decided": "報告したノートが審査されたとき",
+        "sponsorship-used-up": "手数料が補助される取引を使い切ったとき"
       },
       "cell": "{event}: {channel}",
       "unavailable": "{channel}ではまだ利用できません",
+      "alwaysOn": "{channel}では常にオン",
       "relink": "再連携",
       "connectHint": "1694.ioの外でも受け取るには、TelegramまたはDiscordを連携してください。",
       "loading": "設定を読み込んでいます…",

@@ -8,6 +8,10 @@ import { RoleVoteWalletWitness1797000001000 } from '../migrations/1797000001000-
 import { RoleVoteBatches1797000000000 } from '../migrations/1797000000000-RoleVoteBatches';
 import { RoleVoteSigning1796426200000 } from '../migrations/1796426200000-RoleVoteSigning';
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
+import { NotificationSubscriptions1797001006000 } from '../migrations/1797001006000-NotificationSubscriptions';
+import { AdderNotifications1797001007000 } from '../migrations/1797001007000-AdderNotifications';
+import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
+import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { VotingCenterNotices1796426000000 } from '../migrations/1796426000000-VotingCenterNotices';
 import { FeeStore } from '../voting-center-fees/fee-store';
 import { INBOX_LIMIT, VotingCenterNotices } from './voting-center-notices';
@@ -65,6 +69,10 @@ beforeAll(async () => {
     await new RoleVoteWalletWitness1797000001000().up(runner);
     await new VotingCenterNotices1796426000000().up(runner);
     await new NotificationPreferences1797001015000().up(runner);
+    await new NotificationSubscriptions1797001006000().up(runner);
+    await new AdderNotifications1797001007000().up(runner);
+    await new DiscordNotifications1797001016754().up(runner);
+    await new GovernanceActionNotices1797001101000().up(runner);
   } finally {
     await runner.release();
   }

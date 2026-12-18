@@ -79,6 +79,43 @@ test('shows the saved choice per event and channel, and no control where a chann
   await expectNoAxeViolations(container);
 });
 
+test('keeps an always-on channel checked and unchangeable, but lets its chats switch off', async () => {
+  const hidden = '1694.io hides one of your notes';
+  vi.mocked(axiosInstance.get).mockResolvedValue({
+    data: {
+      ...session,
+      events: [
+        {
+          event: 'note-hidden',
+          channels: { site: true, telegram: true, discord: true },
+          fixed: ['site'],
+        },
+      ],
+    },
+  });
+  const { container } = mount();
+  const site = await box(`${hidden}: On-site`);
+  expect(site).toBeChecked();
+  expect(site).toBeDisabled();
+  expect(site).toHaveAccessibleDescription('Always on for On-site');
+  fireEvent.click(site);
+  const chat = await box(`${hidden}: Telegram`);
+  expect(chat).toBeEnabled();
+  fireEvent.click(chat);
+  await waitFor(() =>
+    expect(axiosInstance.post).toHaveBeenCalledWith(
+      '/voting-center/notification-preferences',
+      expect.objectContaining({
+        event: 'note-hidden',
+        channel: 'telegram',
+        enabled: false,
+      }),
+    ),
+  );
+  expect(axiosInstance.post).toHaveBeenCalledTimes(1);
+  await expectNoAxeViolations(container);
+});
+
 test('saves a change for the verified identity and keeps it on screen', async () => {
   mount();
   fireEvent.click(await box(`${vote}: Telegram`));

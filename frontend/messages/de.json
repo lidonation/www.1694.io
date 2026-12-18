@@ -809,10 +809,14 @@
         "delegated-drep-vote": "Der DRep, an den du delegierst, abstimmt",
         "drep-reply": "Dein DRep auf deine Antwort reagiert",
         "new-action": "Eine neue Governance-Aktion eröffnet wird",
-        "deadline": "Eine Aktion bald endet und du noch nicht reagiert hast"
+        "deadline": "Eine Aktion bald endet und du noch nicht reagiert hast",
+        "note-hidden": "1694.io eine deiner Notizen ausblendet",
+        "report-decided": "Eine von dir gemeldete Notiz geprüft wurde",
+        "sponsorship-used-up": "Deine gesponserten Transaktionen aufgebraucht sind"
       },
       "cell": "{event}: {channel}",
       "unavailable": "Auf {channel} noch nicht verfügbar",
+      "alwaysOn": "Auf {channel} immer an",
       "relink": "Neu verknüpfen",
       "connectHint": "Verbinde Telegram oder Discord, um diese Hinweise außerhalb von 1694.io zu erhalten.",
       "loading": "Deine Einstellungen werden geladen …",
