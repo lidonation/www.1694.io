@@ -1,5 +1,12 @@
-import { describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { bech32 } from 'bech32';
 import { NextIntlClientProvider, createTranslator } from 'next-intl';
 import messages from '../../../messages/en.json';
@@ -24,6 +31,7 @@ import { expectNoAxeViolations } from './ui/helpers';
 import { generateMetadata } from '@/app/[locale]/voters/[voterId]/layout';
 import { normalizeStakeAddress } from '@/components/voters/voterPresentation';
 import { transactionExplorerUrl } from '@/lib/external/urls';
+import { resetVisibleAdaHandleCache } from '@/hooks/useVisibleAdaHandle';
 
 vi.mock('next-intl/server', () => ({
   getTranslations: async () =>
@@ -34,6 +42,16 @@ const mocks = vi.hoisted(() => ({
   query: {} as Record<string, unknown>,
   auth: { isAuthenticated: false, accountInfo: null as unknown },
   path: '',
+  showHandles: true,
+  session: null as number | null,
+}));
+vi.mock('@/hooks/useShowAdaHandles', () => ({
+  useShowAdaHandles: () => mocks.showHandles,
+  getShowAdaHandles: () => mocks.showHandles,
+}));
+vi.mock('@/auth/sessionState', async (original) => ({
+  ...(await original<object>()),
+  sessionGeneration: () => mocks.session,
 }));
 vi.mock('@/hooks/useGetVoterDataByIdentityQuery', () => ({
   useVoterDataByIdentityQuery: () => mocks.query,
@@ -378,4 +396,173 @@ it('retains the active locale route when visiting a legacy hex stake link', () =
     'aria-label',
     address,
   );
+});
+
+describe('ADA Handles on the voter page', () => {
+  // Lookups are only sent for the configured network, Preview under test.
+  const voter = bech32.encode(
+    'stake_test',
+    bech32.toWords(new Uint8Array(29).fill(224)),
+    128,
+  );
+  const named = `drep1${'q'.repeat(53)}`;
+  const unnamed = `drep1${'z'.repeat(53)}`;
+  const checkedAt = '2026-12-18T10:00:00.000Z';
+  const found = (handle: string, kind = 'handle') => ({
+    handle,
+    kind,
+    checkedAt,
+  });
+  const request = vi.fn();
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  function answer(results: Record<string, unknown>) {
+    return Response.json({ results, pending: [] });
+  }
+  function page() {
+    const value = data();
+    value.address = voter;
+    value.stake_address = voter;
+    value.current_delegation = {
+      kind: 'drep',
+      drep_id: named,
+      source: 'blockfrost',
+    };
+    value.delegationHistory = [
+      { ...value.delegationHistory[1], drep_id: unnamed, is_current: false },
+      {
+        ...value.delegationHistory[1],
+        drep_id: named,
+        drep_name: 'Ada Lovelace',
+      },
+    ];
+    mocks.query = {
+      voterData: value,
+      isVoterDataLoading: false,
+      fetchError: null,
+      refetch: vi.fn(),
+      isFetching: false,
+    };
+    mocks.path = `/en/voters/${voter}`;
+    const ui = () => (
+      <VoterFrame voterId={voter}>
+        <Overview />
+      </VoterFrame>
+    );
+    return { ui, view: renderUi(ui(), 'en') };
+  }
+  function expectUsableIdentity() {
+    expect(
+      screen.getByRole('heading', { level: 1, name: voter }),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Copy stake address' }));
+    expect(writeText).toHaveBeenLastCalledWith(voter);
+  }
+  const before = (first: Element, second: Element) =>
+    expect(
+      first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+  beforeEach(() => {
+    resetVisibleAdaHandleCache();
+    mocks.showHandles = true;
+    mocks.session = null;
+    mocks.auth = { isAuthenticated: false, accountInfo: null };
+    writeText.mockClear();
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    vi.stubGlobal('fetch', request.mockReset());
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(private callback: (entries: unknown[]) => void) {}
+        observe(target: Element) {
+          this.callback([{ target, isIntersecting: true }]);
+        }
+        disconnect() {}
+      },
+    );
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('adds the voter handle with About ADA Handles and names delegation targets, keeping every address', async () => {
+    request.mockResolvedValue(
+      answer({
+        [voter]: found('hopper'),
+        [named]: found('ada@drep', 'drep'),
+        [unnamed]: found('bob@drep', 'drep'),
+      }),
+    );
+    page();
+    const chip = await screen.findByTitle('$hopper');
+    const title = screen.getByRole('heading', { level: 1, name: voter });
+    before(screen.getAllByText('Voter')[0], chip);
+    before(chip, title);
+    expect(chip.closest('a, button, [tabindex]')).toBeNull();
+    expectUsableIdentity();
+
+    fireEvent.click(screen.getByRole('button', { name: 'About ADA Handles' }));
+    const bubble = await screen.findByRole('dialog', { name: 'ADA Handles' });
+    expect(bubble).toHaveTextContent('a handle is not proof of who anyone is');
+    expect(bubble).toHaveTextContent(`This address, in full:${voter}`);
+    expect(bubble).toHaveTextContent(/Checked .+\. You can hide handles/);
+    expect(bubble.querySelector('time')).toHaveAttribute('datetime', checkedAt);
+
+    const target = screen.getByRole('region', { name: 'Delegates to' });
+    const name = within(target).getByRole('link', { name: 'Ada Lovelace' });
+    expect(name.getAttribute('href')).toContain(`/en/dreps/${named}`);
+    before(name, within(target).getByTitle('$ada@drep'));
+    const history = screen.getByRole('table');
+    const idLink = within(history).getByRole('link', {
+      name: new RegExp(unnamed),
+    });
+    expect(idLink.getAttribute('href')).toContain(`/en/dreps/${unnamed}`);
+    before(within(history).getByTitle('$bob@drep'), idLink);
+    expect(screen.queryByText('No name provided')).toBeNull();
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['Hide', false],
+    ['a missing handle', true],
+  ])('keeps the heading and copy usable with %s', async (_case, shown) => {
+    mocks.showHandles = shown;
+    request.mockResolvedValue(
+      answer({ [voter]: null, [named]: null, [unnamed]: null }),
+    );
+    page();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 60)));
+    expect(request).toHaveBeenCalledTimes(shown ? 1 : 0);
+    expect(screen.queryByText(/^ADA Handle \$/)).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'About ADA Handles' }),
+    ).toBeNull();
+    expectUsableIdentity();
+    expect(
+      screen
+        .getAllByRole('link', { name: 'Ada Lovelace' })[0]
+        .getAttribute('href'),
+    ).toContain(`/en/dreps/${named}`);
+  });
+
+  it('ignores a lookup answered after the wallet was switched', async () => {
+    let finishFirst!: (response: Response) => void;
+    request
+      .mockReturnValueOnce(
+        new Promise<Response>((resolve) => (finishFirst = resolve)),
+      )
+      .mockResolvedValue(answer({ [voter]: found('second') }));
+    mocks.session = 1;
+    const { ui, view } = page();
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+
+    mocks.session = 2;
+    view.rerender(ui());
+    expect(await screen.findByTitle('$second')).toBeVisible();
+    await act(async () => finishFirst(answer({ [voter]: found('hopper') })));
+    expect(screen.queryByTitle('$hopper')).toBeNull();
+    expect(screen.getByTitle('$second')).toBeVisible();
+    expectUsableIdentity();
+  });
 });

@@ -649,7 +649,8 @@
     "retry": "Thử lại",
     "chooseEditProfile": "Chọn hồ sơ cần chỉnh sửa trong menu tài khoản của bạn.",
     "roleOnly": "Bạn đã đăng nhập bằng một vai trò. Đăng nhập bằng tài khoản cổ phần để sử dụng các tính năng tài khoản trên trang web.",
-    "signInSite": "Đăng nhập bằng tài khoản cổ phần"
+    "signInSite": "Đăng nhập bằng tài khoản cổ phần",
+    "address": "Địa chỉ"
   },
   "notificationMenu": {
     "subscriptions": {
@@ -1536,7 +1537,13 @@
     "neverDelegated": "Chưa từng ủy quyền",
     "noHistory": "Chưa ghi nhận lịch sử ủy quyền",
     "noHistoryBody": "Chưa có sự kiện ủy quyền nào cho địa chỉ này.",
-    "historyFailed": "Không thể tải lịch sử ủy quyền"
+    "historyFailed": "Không thể tải lịch sử ủy quyền",
+    "aboutHandles": "Giới thiệu về ADA Handle",
+    "handlesTitle": "ADA Handle",
+    "handlesHolds": "ADA Handle là một tên mà địa chỉ này đang nắm giữ. Handle có thể được bán và chuyển đi, nên handle không chứng minh ai là ai.",
+    "handlesBeside": "1694.io hiển thị handle mặc định của địa chỉ bên cạnh địa chỉ, không bao giờ thay cho địa chỉ. Sao chép và liên kết explorer luôn dùng địa chỉ.",
+    "handlesFullAddress": "Địa chỉ này, đầy đủ:",
+    "handlesChecked": "Đã kiểm tra: <date></date>. Bạn có thể ẩn handle trong Tùy chọn."
   },
   "profileStates": {
     "loadingChain": "Đang tải danh tính và số liệu trên chuỗi",

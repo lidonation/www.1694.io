@@ -47,6 +47,7 @@ import {
   ReviewMenuText,
   useReviewMenu,
 } from '@/components/review/ReviewMenuEntry';
+import { AccountAddressLabel } from '@/components/layout/AccountAddressLabel';
 import { AccountProfileChoices } from '@/components/layout/AccountProfileChoices';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { useMyDonations } from '@/hooks/useMyDonations';
@@ -303,6 +304,7 @@ export function WalletDropdown() {
             <div className="border-border-subtle mb-2 border-b px-4 py-3">
               {isConnected && (
                 <>
+                  {address && <AccountAddressLabel address={address} />}
                   {address && (
                     <p className="type-body-strong break-all" title={address}>
                       {address.length > 16

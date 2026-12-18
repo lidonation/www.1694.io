@@ -649,7 +649,8 @@
     "editLoading": "Loading this profile…",
     "editLoadError": "We could not load this profile. Try again.",
     "retry": "Try again",
-    "chooseEditProfile": "Choose a profile from your account menu to edit."
+    "chooseEditProfile": "Choose a profile from your account menu to edit.",
+    "address": "Address"
   },
   "notificationMenu": {
     "subscriptions": {
@@ -2026,7 +2027,13 @@
     "neverDelegated": "Never delegated",
     "noHistory": "No recorded delegation history",
     "noHistoryBody": "No delegation events are available for this address.",
-    "historyFailed": "Could not load delegation history"
+    "historyFailed": "Could not load delegation history",
+    "aboutHandles": "About ADA Handles",
+    "handlesTitle": "ADA Handles",
+    "handlesHolds": "An ADA Handle is a name that this address holds right now. Handles can be sold and moved, so a handle is not proof of who anyone is.",
+    "handlesBeside": "1694.io shows the address's default handle beside the address, never in its place. Copy and explorer links always use the address.",
+    "handlesFullAddress": "This address, in full:",
+    "handlesChecked": "Checked <date></date>. You can hide handles in Preferences."
   },
   "profileStates": {
     "loadingChain": "Loading chain identity and figures",
