@@ -224,6 +224,25 @@ describe('Cardano gateway routing', () => {
     ).rejects.toMatchObject({ status: 503 });
   });
 
+  it('lets the caller signal set the governance read deadline', async () => {
+    const { service, http } = setup();
+    http.get.mockReturnValue(of({ data: wire({}) }));
+    const options = () =>
+      http.get.mock.calls.at(-1)?.[1] as {
+        timeout: number;
+        signal?: AbortSignal;
+      };
+    await service.readGatewayGovernance('note-keys').catch(() => undefined);
+    expect(options().timeout).toBe(8_000);
+    const signal = AbortSignal.timeout(20_000);
+    await service
+      .readGatewayGovernance('note-keys', {}, signal)
+      .catch(() => undefined);
+    // Never shorter than the caller's own deadline.
+    expect(options().signal).toBe(signal);
+    expect(options().timeout).toBeGreaterThanOrEqual(20_000);
+  });
+
   it('does not relax verified history on unrelated governance routes', async () => {
     const { service, http } = setup();
     http.get.mockReturnValue(

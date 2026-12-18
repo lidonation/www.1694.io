@@ -15,7 +15,7 @@ async function read(path: string) {
         cache: 'no-store',
         credentials: 'omit',
         redirect: 'error',
-        signal: AbortSignal.timeout(5000),
+        signal: AbortSignal.timeout(10_000),
         headers: { Accept: 'application/json' },
       },
     );

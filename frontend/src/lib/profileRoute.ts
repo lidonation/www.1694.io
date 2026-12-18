@@ -105,12 +105,16 @@ export async function profileRouteResponse(
       },
     );
     if (result.status === 404) return failure(404);
+    // A slow or overloaded backend is not a missing profile: let the page
+    // render, since its layout falls back to a browser lookup.
+    if (result.status >= 500 || result.status === 429) return null;
     if (!result.ok) return failure(503);
     const record = await result.json();
     if (credentialHash(record?.view) !== credentialHash(id))
       return failure(503);
     return null;
   } catch {
-    return failure(503);
+    // Timeout or network failure: render and let the page degrade.
+    return null;
   }
 }

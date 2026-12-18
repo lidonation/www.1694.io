@@ -48,7 +48,7 @@ test('malformed paths are actual noindex 404s before any upstream read, includin
     ),
   ).toBe(true);
 });
-test.each([404, 503])(
+test.each([404])(
   'upstream %s remains a distinct HTTP error with no credentials forwarded',
   async (status) => {
     vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'http://api.test');
@@ -67,9 +67,7 @@ test.each([404, 503])(
     );
     expect(response.status).toBe(status);
     expect(await response.text()).toContain('Rendered error');
-    expect(response.headers.get('retry-after')).toBe(
-      status === 503 ? '30' : null,
-    );
+    expect(response.headers.get('retry-after')).toBeNull();
     expect(mock.mock.calls[0][1].headers).toEqual({
       Accept: 'application/json',
     });
@@ -127,30 +125,29 @@ test('unknown typed text is escaped in the pre-hydration fallback and passed saf
   expect(renderUrl.pathname).toBe('/en/governance-action-status');
   expect(renderUrl.searchParams.get('id')).toBe(typed);
 });
-test('an outage fallback offers a real document retry at the same encoded address', async () => {
-  vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'http://api.test');
-  vi.stubGlobal(
-    'fetch',
-    vi
+test.each([500, 503, 429])(
+  'an upstream %s lets the page render instead of answering 503',
+  async (status) => {
+    vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'http://api.test');
+    const mock = vi
       .fn()
       .mockImplementation((url) =>
         String(url).startsWith('http://api.test')
-          ? Promise.resolve(new Response('{}', { status: 500 }))
+          ? Promise.resolve(new Response('{}', { status }))
           : Promise.reject(new Error('no renderer')),
+      );
+    vi.stubGlobal('fetch', mock);
+    const response = await proxy(
+      new NextRequest(
+        `http://app.test/en/cardano-governance-actions/${id}?q=A%26B`,
       ),
-  );
-  const response = await proxy(
-    new NextRequest(
-      `http://app.test/en/cardano-governance-actions/${id}?q=A%26B`,
-    ),
-  );
-  const html = await response.text();
-  expect(response.status).toBe(503);
-  expect(html).toContain('We could not load this governance action');
-  expect(html).toContain('Try again');
-  expect(html).toContain(`href="/en/cardano-governance-actions/${id}?q=A%26B"`);
-  expect(html).not.toContain('All governance actions');
-});
+    );
+    expect(response.status).not.toBe(503);
+    expect(response.headers.get('retry-after')).toBeNull();
+    // Only the pre-check read; no status page is rendered.
+    expect(mock).toHaveBeenCalledTimes(1);
+  },
+);
 test('a translated locale fallback keeps its catalogued heading and list link', async () => {
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('no renderer')));
   const german = (await import('../../../messages/de.json')).default
@@ -170,11 +167,11 @@ test('a translated locale fallback keeps its catalogued heading and list link', 
 });
 
 test.each(['en', 'de', 'sw', 'vi', 'ja', 'zh'])(
-  '%s minimal 404 and 503 responses localize the description and recovery text without a renderer',
+  '%s minimal 404 response localizes the description and recovery text without a renderer',
   async (locale) => {
     vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'http://api.test');
     const messages = (await import(`../../../messages/${locale}.json`)).default;
-    for (const status of [404, 503]) {
+    for (const status of [404]) {
       vi.stubGlobal(
         'fetch',
         vi
@@ -195,14 +192,10 @@ test.each(['en', 'de', 'sw', 'vi', 'ja', 'zh'])(
       const document = new DOMParser().parseFromString(html, 'text/html');
       expect(document.documentElement.lang).toBe(locale);
       expect(document.querySelector('main > p')?.textContent).toBe(
-        messages.governanceActionStates[
-          status === 404 ? 'notFoundDescription' : 'unavailableDescription'
-        ],
+        messages.governanceActionStates.notFoundDescription,
       );
       expect(document.querySelector('a')?.textContent).toBe(
-        messages.governanceActionStates[
-          status === 503 ? 'retry' : 'backToList'
-        ],
+        messages.governanceActionStates.backToList,
       );
       expect(document.querySelector('[lang="en"]')).toBe(
         locale === 'en' ? document.documentElement : null,
