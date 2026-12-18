@@ -20,6 +20,7 @@ import {
   rationaleDraftRequest,
   type BallotChoice,
   type RationaleAttachment,
+  type RationaleDraftRequest,
 } from './ballot.contract';
 import { BallotService } from './ballot.service';
 
@@ -64,11 +65,11 @@ export class BallotController {
   async saveRationaleDraft(
     @Param('action', new ZodValidationPipe(ballotAction)) action: string,
     @Body(new ZodValidationPipe(rationaleDraftRequest))
-    { text }: { text: string },
+    { text, checklist }: RationaleDraftRequest,
     @Req() request: Request,
   ) {
     const identity = await this.identity(request);
-    await this.ballots.saveRationaleDraft(identity, action, text);
+    await this.ballots.saveRationaleDraft(identity, action, text, checklist);
     return this.ballots.read(identity);
   }
 

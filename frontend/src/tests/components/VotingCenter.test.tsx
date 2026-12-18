@@ -342,13 +342,18 @@ beforeEach(() => {
   api.put.mockImplementation(async (url: string, value: object) => {
     if (url.endsWith('/rationale-draft')) {
       const action = decodeURIComponent(url.split('/').at(-2)!);
-      const { text } = value as { text: string };
+      const { text, checklist } = value as {
+        text: string;
+        checklist?: BallotEntry['rationaleChecklist'];
+      };
       const draft = text.trim() ? text : null;
       api.ballot = api.ballot.map((entry) =>
         entry.action === action
           ? {
               ...entry,
               rationaleDraft: draft,
+              rationaleChecklist:
+                checklist === undefined ? entry.rationaleChecklist : checklist,
               rationale:
                 (entry.rationaleDraft ?? null) === draft
                   ? entry.rationale
@@ -704,6 +709,47 @@ test('a DRep session sees the queue closing soonest first with each status', asy
       screen.getByRole('button', { name: 'Review and sign' }),
     ).toBeEnabled(),
   );
+  await expectNoAxeViolations(container);
+});
+
+test('queue tiles show vote readiness from the ballot on the server, not this browser', async () => {
+  api.session = { role: 'drep', credential: drep };
+  setSavedChoice(drep, `${hash(1)}#0`, 'yes');
+  api.ballot[0] = { ...api.ballot[0], rationaleDraft: 'Because.' };
+  saveRationaleDraft(
+    {
+      credential: drep,
+      actionRef: `${hash(2)}#0`,
+      network: CONFIGURED_NETWORK_ID,
+    },
+    { text: 'Only in this browser', privateSource: false, publication: null },
+  );
+  const { container } = renderPage(<VotingCenter />);
+  const nav = await screen.findByRole('navigation', {
+    name: 'Live actions you can vote on',
+  });
+  const rows = within(nav).getAllByRole('button');
+  await vi.waitFor(() =>
+    expect(rows[0]).toHaveAccessibleName(
+      /Ready\. Your vote: Yes\. Rationale: added\.$/,
+    ),
+  );
+  expect(within(rows[0]).getByText('2 of 2')).toBeVisible();
+  expect(within(rows[0]).getByText('Your vote · Yes')).toBeVisible();
+  expect(rows[1]).toHaveAccessibleName(
+    /Choose your vote\. Your vote: not chosen\. Rationale: missing\.$/,
+  );
+  expect(within(rows[1]).getByText('0 of 2')).toBeVisible();
+
+  fireEvent.click(screen.getByRole('combobox', { name: /Status/ }));
+  fireEvent.click(
+    await screen.findByRole('option', { name: /All live actions/ }),
+  );
+  const changed = within(nav)
+    .getAllByRole('button')
+    .find((row) => within(row).queryByText('Changed'))!;
+  expect(within(changed).queryByText(/of 2$/)).not.toBeInTheDocument();
+  expect(changed).not.toHaveAccessibleName(/Rationale:/);
   await expectNoAxeViolations(container);
 });
 
@@ -1191,6 +1237,15 @@ test.each([
 test('the review shows the action, its survey source and a sticky vote card that persists the choice on the server', async () => {
   api.session = { role: 'drep', credential: drep };
   const id = canonicalGovernanceActionId(`${hash(1)}#0`)!;
+  // Written before voting: it joins the ballot entry when the vote is saved.
+  saveRationaleDraft(
+    {
+      credential: drep,
+      actionRef: `${hash(1)}#0`,
+      network: CONFIGURED_NETWORK_ID,
+    },
+    { text: 'Because.', privateSource: false, publication: null },
+  );
   const { container } = renderPage(<VotingCenterAction id={id} />);
   expect(
     await screen.findByRole('heading', { level: 1, name: 'Action 1' }),
@@ -1218,6 +1273,16 @@ test('the review shows the action, its survey source and a sticky vote card that
   fireEvent.click(screen.getByRole('button', { name: 'Go to your vote' }));
   expect(heading).toHaveFocus();
   fireEvent.click(screen.getByRole('radio', { name: 'No' }));
+  await vi.waitFor(() =>
+    expect(api.ballot[0]).toMatchObject({
+      choice: 'no',
+      inBallot: false,
+      rationaleDraft: 'Because.',
+    }),
+  );
+  const add = screen.getByRole('button', { name: 'Add to ballot' });
+  await vi.waitFor(() => expect(add).toBeEnabled());
+  fireEvent.click(add);
   await vi.waitFor(() => expect(savedChoice(drep, `${hash(1)}#0`)).toBe('no'));
   expect(
     localStorage.getItem(`1694.votingCenter.choice.v1:${drep}:${hash(1)}#0`),
@@ -2419,6 +2484,53 @@ test('marks and clears items, saves them locally, and publishes only the opted-i
       network: CONFIGURED_NETWORK_ID,
     })?.anchorDataHash,
   ).toBe(blake2bHex(body.metadataText as string, undefined, 32));
+});
+
+test('a DRep checklist is kept with the ballot entry and comes back on another device', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const ref = `${hash(1)}#0`;
+  setSavedChoice(drep, ref, 'yes');
+  const page = (
+    <VotingCenterAction id={canonicalGovernanceActionId(ref)!} rationale />
+  );
+  const anchorGroup = async () =>
+    within(
+      await screen.findByRole('region', {
+        name: 'Check the action against the Constitution',
+      }),
+    ).getByRole('group', { name: /links its document/ });
+  const first = renderPage(page);
+  fireEvent.click(
+    within(await anchorGroup()).getByRole('button', { name: 'Yes' }),
+  );
+  fireEvent.click(
+    await screen.findByRole('checkbox', {
+      name: 'Add the checklist to my rationale',
+    }),
+  );
+  await vi.waitFor(
+    () => {
+      const saved = api.ballot[0].rationaleChecklist;
+      expect(saved?.include).toBe(true);
+      expect(Object.values(saved?.answers ?? {})).toContainEqual({
+        mark: 'yes',
+        comment: '',
+      });
+    },
+    { timeout: 3000 },
+  );
+  expect(api.ballot[0].rationaleDraft ?? null).toBeNull();
+  first.unmount();
+  localStorage.clear();
+  renderPage(page);
+  await vi.waitFor(async () =>
+    expect(
+      within(await anchorGroup()).getByRole('button', { name: 'Yes' }),
+    ).toHaveAttribute('aria-pressed', 'true'),
+  );
+  expect(
+    screen.getByRole('checkbox', { name: 'Add the checklist to my rationale' }),
+  ).toBeChecked();
 });
 
 test('allows retrying constitution status, keeps mismatched-version marks and rejects overlong included content', async () => {

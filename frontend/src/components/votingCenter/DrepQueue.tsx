@@ -37,6 +37,8 @@ import {
   type QueueAction,
 } from '@/services/requests/votingCenter';
 import { QueueStatusBadge } from './statusBadge';
+import { VoteReadiness } from './VoteReadiness';
+import { ballotHasRationale } from '@/lib/votingCenter/readiness';
 import { Ballot } from './Ballot';
 import { useBallot } from './useBallot';
 import { votingCenterKey } from './useVotingCenter';
@@ -174,6 +176,10 @@ export function DrepQueue({
           queueStatus: queueStatus(action.status, entry?.choice ?? null),
           hasEntry: Boolean(entry),
           hasRationale: Boolean(rationale?.text.trim() || rationale?.checklist),
+          readiness: {
+            vote: entry?.choice ?? null,
+            rationale: ballotHasRationale(entry),
+          },
         };
       }),
     [query.data, session.credential, ballot.entries, signing, role],
@@ -412,10 +418,20 @@ export function DrepQueue({
                 </>
               ),
               footer: (
-                <span className="flex flex-wrap items-center gap-2">
-                  <QueueStatusBadge status={row.queueStatus} withLine={false} />
-                  {row.signals.count > 0 && renderSignals(row)}
-                </span>
+                <>
+                  <span className="flex flex-wrap items-center gap-2">
+                    <QueueStatusBadge
+                      status={row.queueStatus}
+                      withLine={false}
+                    />
+                    {row.signals.count > 0 && renderSignals(row)}
+                  </span>
+                  {role === 'drep' &&
+                    (row.queueStatus.kind === 'notStarted' ||
+                      row.queueStatus.kind === 'drafting') && (
+                      <VoteReadiness {...row.readiness} />
+                    )}
+                </>
               ),
             }))}
           >

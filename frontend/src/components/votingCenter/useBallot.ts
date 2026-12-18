@@ -6,6 +6,9 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
+import { CONFIGURED_NETWORK_ID } from '@/constants';
+import type { ChecklistDraft } from '@/lib/votingCenter/constitutionChecklist.types';
+import { readRationaleDraft } from '@/lib/votingCenterRationale';
 import {
   readBallot,
   removeBallotVote,
@@ -19,6 +22,11 @@ export const ballotKey = (credential: string, role: BallotRole = 'drep') =>
   ['voting-center', 'ballot', role, credential] as const;
 
 type Edit = { action: string; value: BallotChoice };
+type Draft = {
+  action: string;
+  text: string;
+  checklist?: ChecklistDraft | null;
+};
 
 export function useBallot(credential: string, role: BallotRole = 'drep') {
   const client = useQueryClient();
@@ -46,17 +54,42 @@ export function useBallot(credential: string, role: BallotRole = 'drep') {
             },
             role,
           ),
-    onSuccess: async (data) => {
+    onMutate: ({ action }) => ({
+      created: !client
+        .getQueryData<{ entries: { action: string }[] }>(key)
+        ?.entries.some((entry) => entry.action === action),
+    }),
+    onSuccess: async (data, { action, remove }, context) => {
       await client.cancelQueries({ queryKey: key, exact: true });
       client.setQueryData(key, data);
+      if (role !== 'drep' || remove || !context?.created) return;
+      // A rationale written before the vote existed joins the new entry, as opening it would.
+      const entry = data.entries.find((entry) => entry.action === action);
+      const local = readRationaleDraft({
+        network: CONFIGURED_NETWORK_ID,
+        credential,
+        actionRef: action,
+      });
+      if (
+        entry &&
+        !entry.rationale &&
+        !entry.rationaleDraft &&
+        !entry.rationaleChecklist &&
+        (local?.text.trim() || local?.checklist)
+      )
+        draft.mutate({
+          action,
+          text: local.text,
+          checklist: local.checklist ?? null,
+        });
     },
   });
   // Shares the ballot's scope so a draft never races a choice write.
   const draft = useMutation({
     mutationKey: [...key, 'rationale-draft'],
     scope: { id: key.join(':') },
-    mutationFn: ({ action, text }: { action: string; text: string }) =>
-      writeRationaleDraft(credential, action, text, role),
+    mutationFn: ({ action, text, checklist }: Draft) =>
+      writeRationaleDraft(credential, action, text, role, checklist),
     onSuccess: async (data) => {
       await client.cancelQueries({ queryKey: key, exact: true });
       client.setQueryData(key, data);
@@ -75,7 +108,10 @@ export function useBallot(credential: string, role: BallotRole = 'drep') {
       if (mutation.isError && mutation.variables)
         mutation.mutate(mutation.variables);
     },
-    saveRationaleDraft: (action: string, text: string) =>
-      draft.mutateAsync({ action, text }),
+    saveRationaleDraft: (
+      action: string,
+      text: string,
+      checklist?: ChecklistDraft | null,
+    ) => draft.mutateAsync({ action, text, checklist }),
   };
 }

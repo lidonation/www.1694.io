@@ -2,6 +2,8 @@
 
 Supersedes the device-local draft text in #582 R1. The checklist marks and the
 publication handoff stay as #582 describes.
+[Vote readiness](vote-readiness.md) adds the checklist to the same draft route
+and requires a rationale before a DRep vote enters the ballot.
 
 ## Goal
 

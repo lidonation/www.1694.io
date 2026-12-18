@@ -19,6 +19,7 @@ import {
   type ChecklistDraft,
 } from '@/lib/votingCenter/constitutionChecklist.types';
 import { markedChecklistItems } from '@/lib/votingCenter/constitutionChecklist';
+import { sameChecklist } from '@/lib/votingCenter/readiness';
 import {
   checklistRationale,
   ConstitutionChecklist,
@@ -167,8 +168,11 @@ export function RationaleDraftPage({
   if (!adopted && ballot.isSuccess) {
     setAdopted(true);
     const server = entry?.rationaleDraft ?? '';
+    const serverChecklist = entry?.rationaleChecklist ?? null;
     // Local text the server never confirmed (closed or refreshed mid-save) is newer than the server copy.
-    const keepLocal = Boolean(draft.unsynced && draft.text);
+    const keepLocal = Boolean(
+      draft.unsynced && (draft.text || draft.checklist),
+    );
     if (scope.role) {
       const publication = entry?.rationale ?? null;
       setDraft({
@@ -177,36 +181,64 @@ export function RationaleDraftPage({
         publication,
       });
       setStage(publication ? 'published' : 'write');
-    } else if (!keepLocal && server && server !== draft.text) {
-      setDraft({ ...draft, text: server, publication: null });
-      setStage('write');
+    } else if (!keepLocal) {
+      let next = draft;
+      if (server && server !== draft.text)
+        next = { ...next, text: server, publication: null };
+      if (serverChecklist && !sameChecklist(serverChecklist, draft.checklist))
+        next = {
+          ...next,
+          checklist: serverChecklist,
+          publication:
+            checklistRationale(checklist, serverChecklist) ===
+            checklistRationale(checklist, draft.checklist)
+              ? next.publication
+              : null,
+        };
+      if (next !== draft) {
+        setDraft(next);
+        setStage(next.publication ? 'published' : 'write');
+      }
     }
     if (server) setOnServer(true);
   }
   const serverTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   // Text typed but not yet sent; closing the dialog or leaving the page sends it at once.
-  const unsent = useRef<string | null>(null);
+  const unsent = useRef<{
+    text: string;
+    checklist?: ChecklistDraft | null;
+  } | null>(null);
   const sendDraft = useRef(() => {});
   const saveToServer = ballot.saveRationaleDraft;
   useLayoutEffect(() => {
     sendDraft.current = () => {
       clearTimeout(serverTimer.current);
-      const text = unsent.current;
-      if (text === null) return;
+      const pending = unsent.current;
+      if (pending === null) return;
       unsent.current = null;
-      saveToServer(scope.actionRef, text).then(
+      const { text, checklist } = pending;
+      saveToServer(scope.actionRef, text, checklist).then(
         () => {
           setOnServer(true);
           const local = readRationaleDraft(scope);
-          if (local?.unsynced && local.text === text)
+          if (
+            local?.unsynced &&
+            local.text === text &&
+            (checklist === undefined ||
+              sameChecklist(local.checklist, checklist))
+          )
             saveRationaleDraft(scope, { ...local, unsynced: undefined });
         },
         () => setOnServer(false),
       );
     };
   });
-  const pushDraft = (text: string) => {
-    unsent.current = text;
+  // Committee ballots keep only the text; a DRep's checklist travels with it.
+  const pushDraft = (text: string, checklist?: ChecklistDraft) => {
+    unsent.current = {
+      text,
+      checklist: scope.role ? undefined : (checklist ?? null),
+    };
     clearTimeout(serverTimer.current);
     serverTimer.current = setTimeout(() => sendDraft.current(), 800);
   };
@@ -220,27 +252,33 @@ export function RationaleDraftPage({
   }, []);
   useEffect(() => {
     // A draft written before drafts were kept with the ballot moves there once.
-    if (
-      adopted &&
-      entry &&
+    const textBehind =
       draft.text.trim() &&
-      draft.text !== (entry.rationaleDraft ?? '') &&
-      (draft.unsynced || (!scope.role && !entry.rationaleDraft))
-    )
-      pushDraft(draft.text);
+      draft.text !== (entry?.rationaleDraft ?? '') &&
+      (draft.unsynced || (!scope.role && !entry?.rationaleDraft));
+    const checklistBehind =
+      !scope.role &&
+      draft.checklist &&
+      !sameChecklist(draft.checklist, entry?.rationaleChecklist) &&
+      (draft.unsynced || !entry?.rationaleChecklist);
+    if (adopted && entry && (textBehind || checklistBehind))
+      pushDraft(draft.text, draft.checklist);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adopted]);
 
   const store = (value: RationaleDraft) => {
     const changed = Boolean(
-      entry && value.text !== (entry.rationaleDraft ?? ''),
+      entry &&
+      (value.text !== (entry.rationaleDraft ?? '') ||
+        (!scope.role &&
+          !sameChecklist(value.checklist, entry.rationaleChecklist))),
     );
     const next = { ...value, unsynced: changed || undefined };
     setDraft(next);
     setSaved(saveRationaleDraft(scope, next));
     if (changed) {
       setOnServer(null);
-      pushDraft(next.text);
+      pushDraft(next.text, next.checklist);
     } else {
       // Back to the server's text: nothing left to send.
       unsent.current = null;

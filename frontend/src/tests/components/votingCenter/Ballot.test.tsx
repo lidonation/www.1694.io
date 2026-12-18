@@ -8,6 +8,9 @@ import { Ballot } from '@/components/votingCenter/Ballot';
 import { BallotChoiceControls } from '@/components/votingCenter/BallotChoiceControls';
 import { ballotKey } from '@/components/votingCenter/useBallot';
 import type { BallotEntry } from '@/services/requests/votingCenterBallot';
+import { CONFIGURED_NETWORK_ID } from '@/constants';
+import { expectNoAxeViolations } from '../ui/helpers';
+import { saveRationaleDraft } from '@/lib/votingCenterRationale';
 import en from '../../../../messages/en.json';
 
 const api = vi.hoisted(() => ({
@@ -91,18 +94,33 @@ beforeEach(() => {
     const draft = url.match(/\/([^/]+)\/rationale-draft$/);
     if (draft) {
       const action = decodeURIComponent(draft[1]);
-      const { text } = value as unknown as { text: string };
+      const { text, checklist } = value as unknown as {
+        text: string;
+        checklist?: BallotEntry['rationaleChecklist'];
+      };
       api.entries = api.entries.map((entry) =>
         entry.action === action
-          ? { ...entry, rationaleDraft: text.trim() ? text : null }
+          ? {
+              ...entry,
+              rationaleDraft: text.trim() ? text : null,
+              rationaleChecklist:
+                checklist === undefined ? entry.rationaleChecklist : checklist,
+            }
           : entry,
       );
       return { data: { entries: api.entries } };
     }
     const action = decodeURIComponent(url.split('/').at(-1)!);
+    const kept = api.entries.find((entry) => entry.action === action);
     api.entries = [
       ...api.entries.filter((entry) => entry.action !== action),
-      { ...value, action, removedReason: null },
+      {
+        ...value,
+        action,
+        rationaleDraft: kept?.rationaleDraft ?? null,
+        rationaleChecklist: kept?.rationaleChecklist ?? null,
+        removedReason: null,
+      },
     ];
     return { data: { entries: api.entries } };
   });
@@ -173,6 +191,7 @@ test('choice and remove survive another client: removing preserves the saved cho
     {
       ...vote(1),
       rationale: { url: 'ipfs://anchor', hash: 'a'.repeat(64) },
+      rationaleDraft: 'Because.',
       includeSurvey: false,
     },
   ];
@@ -204,6 +223,162 @@ test('choice and remove survive another client: removing preserves the saved cho
       rationale: { url: 'ipfs://anchor' },
     }),
   );
+});
+const marked = {
+  version: 1,
+  actionType: 'treasury-withdrawal' as const,
+  include: true,
+  answers: { 'common.anchor': { mark: 'no' as const, comment: '' } },
+};
+async function pick(name: string) {
+  await vi.waitFor(() =>
+    expect(screen.getByRole('radio', { name })).not.toHaveAttribute(
+      'aria-disabled',
+      'true',
+    ),
+  );
+  fireEvent.click(screen.getByRole('radio', { name }));
+}
+const reason =
+  'Write a rationale to add this to your ballot. A rationale is required for every vote.';
+test('a DRep vote without a rationale is saved outside the ballot, and Add to ballot says why it waits', async () => {
+  api.entries = [];
+  const { container } = wrap(
+    <BallotChoiceControls credential="one" action={ref(1)} />,
+  );
+  await pick('No');
+  await vi.waitFor(() =>
+    expect(api.entries[0]).toMatchObject({ choice: 'no', inBallot: false }),
+  );
+  const add = await screen.findByRole('button', { name: 'Add to ballot' });
+  expect(add).toBeDisabled();
+  expect(add).toHaveAccessibleDescription(reason);
+  expect(screen.getByText(reason)).toBeVisible();
+  expect(screen.queryByText('In your ballot')).not.toBeInTheDocument();
+  await expectNoAxeViolations(container);
+});
+test.each([
+  ['draft text', { rationaleDraft: 'Because.' }],
+  ['an included, marked checklist', { rationaleChecklist: marked }],
+  [
+    'a published rationale',
+    { rationale: { url: 'ipfs://anchor', hash: 'a'.repeat(64) } },
+  ],
+])('a DRep vote with %s can be added to the ballot', async (_name, extra) => {
+  api.entries = [{ ...vote(1), inBallot: false, ...extra }];
+  wrap(<BallotChoiceControls credential="one" action={ref(1)} />);
+  const add = await screen.findByRole('button', { name: 'Add to ballot' });
+  await vi.waitFor(() => expect(add).toBeEnabled());
+  expect(add).not.toHaveAccessibleDescription();
+  expect(screen.queryByText(reason)).not.toBeInTheDocument();
+  fireEvent.click(add);
+  await vi.waitFor(() => expect(api.entries[0].inBallot).toBe(true));
+});
+test.each([
+  ['whitespace text', { rationaleDraft: '   ' }],
+  [
+    'a checklist left out of the rationale',
+    { rationaleChecklist: { ...marked, include: false } },
+  ],
+  [
+    'an included checklist with no marks',
+    {
+      rationaleChecklist: {
+        ...marked,
+        answers: { 'common.anchor': { mark: null, comment: 'Later' } },
+      },
+    },
+  ],
+])('%s does not count as a rationale', async (_name, extra) => {
+  api.entries = [{ ...vote(1), inBallot: false, ...extra }];
+  wrap(<BallotChoiceControls credential="one" action={ref(1)} />);
+  const add = await screen.findByRole('button', { name: 'Add to ballot' });
+  await vi.waitFor(() =>
+    expect(screen.getByRole('radio', { name: 'Yes' })).toBeChecked(),
+  );
+  expect(add).toBeDisabled();
+});
+test('a vote already in the ballot without a rationale keeps its place when the choice changes', async () => {
+  api.entries = [vote(1)];
+  wrap(<BallotChoiceControls credential="one" action={ref(1)} />);
+  await pick('Abstain');
+  await vi.waitFor(() =>
+    expect(api.entries[0]).toMatchObject({
+      choice: 'abstain',
+      inBallot: true,
+    }),
+  );
+});
+test('committee votes still go straight into the ballot', async () => {
+  api.entries = [];
+  wrap(
+    <BallotChoiceControls credential="one" action={ref(1)} role="committee" />,
+  );
+  await pick('Yes');
+  await vi.waitFor(() =>
+    expect(api.entries[0]).toMatchObject({ choice: 'yes', inBallot: true }),
+  );
+  expect(
+    api.put.mock.calls.some(([url]) =>
+      String(url).endsWith('/rationale-draft'),
+    ),
+  ).toBe(false);
+});
+test('a rationale written before the vote joins the ballot entry when the vote is saved', async () => {
+  api.entries = [];
+  saveRationaleDraft(
+    { credential: 'one', actionRef: ref(1), network: CONFIGURED_NETWORK_ID },
+    {
+      text: 'Written first.',
+      privateSource: false,
+      checklist: marked,
+      publication: null,
+    },
+  );
+  try {
+    wrap(<BallotChoiceControls credential="one" action={ref(1)} />);
+    await pick('Yes');
+    await vi.waitFor(() =>
+      expect(api.entries[0]).toMatchObject({
+        inBallot: false,
+        rationaleDraft: 'Written first.',
+        rationaleChecklist: marked,
+      }),
+    );
+    const add = screen.getByRole('button', { name: 'Add to ballot' });
+    await vi.waitFor(() => expect(add).toBeEnabled());
+  } finally {
+    localStorage.clear();
+  }
+});
+test('changing an existing vote never copies a browser draft over its published rationale', async () => {
+  api.entries = [
+    {
+      ...vote(1),
+      inBallot: false,
+      rationale: { url: 'ipfs://anchor', hash: 'a'.repeat(64) },
+    },
+  ];
+  saveRationaleDraft(
+    { credential: 'one', actionRef: ref(1), network: CONFIGURED_NETWORK_ID },
+    { text: 'Older local text.', privateSource: false, publication: null },
+  );
+  try {
+    wrap(<BallotChoiceControls credential="one" action={ref(1)} />);
+    await pick('No');
+    await vi.waitFor(() => expect(api.entries[0].choice).toBe('no'));
+    expect(
+      api.put.mock.calls.some(([url]) =>
+        String(url).endsWith('/rationale-draft'),
+      ),
+    ).toBe(false);
+    expect(api.entries[0].rationale).toEqual({
+      url: 'ipfs://anchor',
+      hash: 'a'.repeat(64),
+    });
+  } finally {
+    localStorage.clear();
+  }
 });
 test('the sheet takes focus and closing returns it to Review', async () => {
   api.entries = [vote(1)];

@@ -4,6 +4,8 @@ import { DataSource } from 'typeorm';
 import { beforeAll, afterAll, expect, test } from 'vitest';
 import { PersistentBallot1796426100000 } from '../migrations/1796426100000-PersistentBallot';
 import { BallotRationaleDraft1797000600000 } from '../migrations/1797000600000-BallotRationaleDraft';
+import { BallotRationaleChecklist1797001013000 } from '../migrations/1797001013000-BallotRationaleChecklist';
+import { rationaleChecklist } from './ballot.contract';
 import { BallotService } from './ballot.service';
 
 const url = process.env.BALLOT_TEST_DB_URL;
@@ -11,7 +13,7 @@ const schema = `ballot_${randomUUID().replaceAll('-', '')}`;
 let admin: DataSource, db: DataSource, service: BallotService;
 let epoch = 10;
 const action = `${'a'.repeat(64)}#0`;
-const first = { role: 'drep', credential: 'one' };
+const first = { role: 'spo', credential: 'one' };
 const gatewayAction = (n: number, lifecycle: Record<string, number> = {}) => ({
   tx_hash: n.toString(16).padStart(64, 'a'),
   cert_index: 0,
@@ -43,6 +45,7 @@ beforeAll(async () => {
   try {
     await new PersistentBallot1796426100000().up(runner);
     await new BallotRationaleDraft1797000600000().up(runner);
+    await new BallotRationaleChecklist1797001013000().up(runner);
   } finally {
     await runner.release();
   }
@@ -75,10 +78,19 @@ test.skipIf(!url)(
   async () => {
     await service.save(first, action, value);
     expect((await service.read(first)).entries).toEqual([
-      { action, ...value, rationaleDraft: null, removedReason: null },
+      {
+        action,
+        ...value,
+        rationaleDraft: null,
+        rationaleChecklist: null,
+        removedReason: null,
+      },
     ]);
     expect(
       (await service.read({ role: 'pool', credential: 'one' })).entries,
+    ).toEqual([]);
+    expect(
+      (await service.read({ role: 'drep', credential: 'one' })).entries,
     ).toEqual([]);
     expect(
       (await service.read({ role: 'drep', credential: 'two' })).entries,
@@ -115,7 +127,7 @@ test.skipIf(!url)(
 test.skipIf(!url)(
   'never stores a new row for an action that is not open, and names enacted and dropped actions when they leave',
   async () => {
-    const voter = { role: 'drep', credential: 'three' };
+    const voter = { role: 'spo', credential: 'three' };
     const closed = `${'f'.repeat(64)}#0`;
     await expect(
       service.save(voter, closed, { ...value, inBallot: false }),
@@ -229,5 +241,206 @@ test.skipIf(!url)(
         ['x'.repeat(10_001)],
       ),
     ).rejects.toThrow();
+  },
+);
+
+test.skipIf(!url)(
+  'a DRep vote enters the ballot only with a rationale, and one already there keeps its place',
+  async () => {
+    const voter = { role: 'drep', credential: 'five' };
+    const entry = async () => (await service.read(voter)).entries[0];
+    const checklist = (include: boolean, mark: 'yes' | null) => ({
+      version: 1,
+      actionType: 'treasury-withdrawal' as const,
+      include,
+      answers: { 'treasury-withdrawal.purpose': { mark, comment: '' } },
+    });
+    await service.save(voter, action, value);
+    expect(await entry()).toMatchObject({ choice: 'yes', inBallot: false });
+    await service.save(voter, action, value);
+    expect((await entry()).inBallot).toBe(false);
+    await service.saveRationaleDraft(voter, action, '   ');
+    await service.save(voter, action, value);
+    expect((await entry()).inBallot).toBe(false);
+
+    await service.saveRationaleDraft(
+      voter,
+      action,
+      '',
+      checklist(false, 'yes'),
+    );
+    await service.save(voter, action, value);
+    expect((await entry()).inBallot).toBe(false);
+    await service.saveRationaleDraft(voter, action, '', checklist(true, null));
+    await service.save(voter, action, value);
+    expect((await entry()).inBallot).toBe(false);
+    await service.saveRationaleDraft(voter, action, '', checklist(true, 'yes'));
+    await service.save(voter, action, value);
+    expect(await entry()).toMatchObject({
+      inBallot: true,
+      rationaleDraft: null,
+      rationaleChecklist: checklist(true, 'yes'),
+    });
+
+    await service.save(voter, action, { ...value, inBallot: false });
+    await service.saveRationaleDraft(voter, action, '', null);
+    expect((await entry()).rationaleChecklist).toBeNull();
+    await service.save(voter, action, value);
+    expect((await entry()).inBallot).toBe(false);
+    await service.saveRationaleDraft(voter, action, 'Because.');
+    await service.save(voter, action, value);
+    expect(await entry()).toMatchObject({
+      inBallot: true,
+      rationaleDraft: 'Because.',
+    });
+
+    // Entries put in the ballot before rationales were required stay there.
+    const legacy = { role: 'drep', credential: 'six' };
+    await db.query(
+      `INSERT INTO voting_center_ballot (role, credential, action, choice, rationale, include_survey, in_ballot)
+       VALUES ('drep', 'six', $1, 'yes', NULL, true, true)`,
+      [action],
+    );
+    await service.save(legacy, action, { ...value, choice: 'no' });
+    expect((await service.read(legacy)).entries[0]).toMatchObject({
+      choice: 'no',
+      inBallot: true,
+    });
+    await service.save(legacy, action, { ...value, inBallot: false });
+    await service.save(legacy, action, value);
+    expect((await service.read(legacy)).entries[0].inBallot).toBe(false);
+
+    // A published anchor is a rationale, on a new entry or an existing one.
+    const anchor = { url: 'ipfs://bafyexample', hash: 'b'.repeat(64) };
+    const published = { role: 'drep', credential: 'published' };
+    await service.save(published, action, { ...value, rationale: anchor });
+    expect((await service.read(published)).entries[0].inBallot).toBe(true);
+    await service.save(legacy, action, { ...value, rationale: anchor });
+    expect((await service.read(legacy)).entries[0].inBallot).toBe(true);
+
+    await service.save(published, action, {
+      ...value,
+      rationale: anchor,
+      inBallot: false,
+    });
+    await service.save(published, action, value);
+    expect((await service.read(published)).entries[0]).toMatchObject({
+      rationale: null,
+      inBallot: false,
+    });
+
+    const committee = { role: 'committee', credential: 'seat-two' };
+    await service.save(committee, action, value);
+    expect((await service.read(committee)).entries[0].inBallot).toBe(true);
+  },
+);
+
+test.skipIf(!url)(
+  'only marks on questions offered by this checklist count',
+  async () => {
+    const voter = { role: 'drep', credential: 'unknown' };
+    await service.save(voter, action, value);
+    for (const [version, id, expected] of [
+      [1, 'info.scope', false],
+      [1, 'treasury-withdrawal.purpose', false],
+      [99, 'common.anchor', false],
+      [1, 'common.anchor', true],
+    ] as const) {
+      await service.saveRationaleDraft(voter, action, '', {
+        version,
+        actionType: 'info',
+        include: true,
+        answers: { [id]: { mark: 'yes', comment: '' } },
+      });
+      await service.save(voter, action, value);
+      expect((await service.read(voter)).entries[0].inBallot).toBe(expected);
+    }
+  },
+);
+
+test.skipIf(!url)(
+  'keeps the checklist with the draft without touching the published anchor',
+  async () => {
+    const voter = { role: 'drep', credential: 'seven' };
+    const anchor = { url: 'ipfs://bafyexample', hash: 'b'.repeat(64) };
+    const checklist = {
+      version: 2,
+      actionType: 'info' as const,
+      include: true,
+      answers: { 'info.scope': { mark: 'unsure' as const, comment: 'Why?' } },
+    };
+    await service.save(voter, action, { ...value, inBallot: false });
+    await service.saveRationaleDraft(voter, action, 'Because.', checklist);
+    await service.save(voter, action, { ...value, rationale: anchor });
+    await service.saveRationaleDraft(voter, action, 'Because.', {
+      ...checklist,
+      include: false,
+    });
+    expect((await service.read(voter)).entries[0]).toMatchObject({
+      rationale: anchor,
+      rationaleDraft: 'Because.',
+      rationaleChecklist: { ...checklist, include: false },
+    });
+    await service.saveRationaleDraft(voter, action, 'Because.');
+    expect((await service.read(voter)).entries[0].rationaleChecklist).toEqual({
+      ...checklist,
+      include: false,
+    });
+    await expect(
+      db.query(
+        `UPDATE voting_center_ballot SET rationale_checklist=$1::jsonb WHERE credential='seven'`,
+        [JSON.stringify({ text: 'x'.repeat(600_000) })],
+      ),
+    ).rejects.toThrow();
+  },
+);
+
+test.skipIf(!url)(
+  'the checklist migration rolls back and reapplies on a ballot that has rows',
+  async () => {
+    const count = async () => {
+      const [row] = await db.query<{ n: number }[]>(
+        'SELECT count(*)::int AS n FROM voting_center_ballot',
+      );
+      return row.n;
+    };
+    const before = await count();
+    expect(before).toBeGreaterThan(0);
+    const runner = db.createQueryRunner();
+    try {
+      await new BallotRationaleChecklist1797001013000().down(runner);
+      expect(await count()).toBe(before);
+      await new BallotRationaleChecklist1797001013000().up(runner);
+    } finally {
+      await runner.release();
+    }
+    expect(
+      (await service.read({ role: 'drep', credential: 'seven' })).entries[0]
+        .rationaleChecklist,
+    ).toBeNull();
+  },
+);
+
+test.skipIf(!url)(
+  'the largest checklist the API accepts fits the column',
+  async () => {
+    const voter = { role: 'drep', credential: 'largest' };
+    await service.save(voter, action, { ...value, inBallot: false });
+    const answers = Object.fromEntries(
+      Array.from({ length: 32 }, (_, i) => [
+        `q.${String.fromCharCode(97 + (i % 26), 97 + Math.floor(i / 26))}${'a'.repeat(96)}`,
+        // Escapes to six bytes each: the most a code unit costs in the stored text.
+        { mark: 'unsure' as const, comment: '\u0001'.repeat(2_000) },
+      ]),
+    );
+    const checklist = rationaleChecklist.parse({
+      version: 1,
+      actionType: 'info',
+      include: true,
+      answers,
+    });
+    await service.saveRationaleDraft(voter, action, '', checklist);
+    const [stored] = (await service.read(voter)).entries;
+    expect(stored.rationaleChecklist).toEqual(checklist);
   },
 );

@@ -6250,7 +6250,8 @@
       "percentFull": "{percent}% full",
       "percentEstimate": "about {percent}% full",
       "add": "Add to ballot",
-      "rationaleLabel": "Rationale"
+      "rationaleLabel": "Rationale",
+      "needsRationale": "Write a rationale to add this to your ballot. A rationale is required for every vote."
     },
     "roleBallot": {
       "voteWithoutSurvey": "You can still vote. No survey answer will be included.",
@@ -6343,6 +6344,19 @@
         "failed": "Could not connect OpenRouter. Start again from the rationale.",
         "back": "Back to the rationale"
       }
+    },
+    "readiness": {
+      "chooseVote": "Choose your vote",
+      "writeRationale": "Write a rationale",
+      "ready": "Ready",
+      "progress": "{done, number} of {total, number}",
+      "yourVote": "Your vote",
+      "yourVoteChoice": "Your vote · {choice}",
+      "rationale": "Rationale",
+      "summary": "{step}. Your vote: {vote}. Rationale: {rationale}.",
+      "notChosen": "not chosen",
+      "added": "added",
+      "missing": "missing"
     }
   },
   "entityTies": {
