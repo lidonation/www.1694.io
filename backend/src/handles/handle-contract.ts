@@ -5,6 +5,13 @@ export const HANDLE_ORIGINS = {
 
 export type HandleNetwork = keyof typeof HANDLE_ORIGINS;
 
+/** Shelley bech32 shape accepted by the Handle API (no Byron or pointer forms). */
+export const HANDLE_ADDRESS = /^(addr|stake)(_test)?1[0-9a-z]{1,118}$/;
+
+export function handleNetworkId(network: HandleNetwork): 0 | 1 {
+  return network === 'mainnet' ? 1 : 0;
+}
+
 export function isHandleNetwork(value: unknown): value is HandleNetwork {
   return value === 'mainnet' || value === 'preview';
 }
