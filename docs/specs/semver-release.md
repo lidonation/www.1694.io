@@ -21,16 +21,15 @@ pushing to protected branches.
 - R5: semantic-release commits `CHANGELOG.md` and the three `package.json` files
   to `main` as `chore(release): X.Y.Z`, tags `vX.Y.Z`, and creates the GitLab
   Release with generated notes. The commit message is the subject alone: notes
-  quote commit subjects, and a quoted `[skip ci]` would skip the release
-  commit's pipeline. That pipeline must run so its images carry the new
-  `APP_VERSION`.
+  quote commit subjects, so `[skip ci]` is not used. Workflow rules skip the
+  release commit's push pipeline instead: it only bumps versions and the
+  changelog, and the main pipeline before it already built and gates deploys.
 - R6: After a release the job snapshots the exact release commit on `main`
   as `release-sync-vX.Y.Z` and opens or reuses its same-project MR into `dev`.
   The snapshot push and resulting `dev` merge push do not run pipelines.
-  Only `release_sync` runs on the MR; tests and deployments are excluded.
-  The hook requests SHA-pinned auto-merge when the MR pipeline appears,
-  without requiring a project-wide pipeline gate. GitLab removes the snapshot
-  on merge. The separate `main` build still publishes versioned images.
+  The snapshot MR runs no pipeline either. The hook waits until GitLab reports
+  the MR `mergeable` and merges it SHA-pinned; a conflict or other block leaves
+  it open with a warning. GitLab removes the snapshot on merge.
 - R7: The job needs a masked, protected `GITLAB_TOKEN` CI variable: a project
   access token with Maintainer role and `api`, `write_repository` scopes. When
   it is missing the job fails with a message naming the variable.
@@ -50,6 +49,6 @@ Offline tests in `ci/tests/release.test.py`:
 - Preparing bumps the three package versions and leaves every other byte alone.
 - Verifying fails without an `UNRELEASED` heading and passes with one.
 - Back-merge tests exercise snapshot creation, same-project MR reuse on `409`,
-  and SHA-pinned auto-merge against a local fake GitLab API. A changed head,
-  retargeted MR, or missing or failed MR pipeline does not qualify.
+  and a direct SHA-pinned merge against a local fake GitLab API. A changed head,
+  retargeted MR, or conflicting or blocked MR is left open.
 - CI and semantic-release config satisfy R1, R2, R5 and R8.

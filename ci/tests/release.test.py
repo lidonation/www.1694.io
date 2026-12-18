@@ -163,7 +163,7 @@ class BackMerge(unittest.TestCase):
         FakeGitLab.mr_details = [{
             'source_branch': 'release-sync-v2.0.0', 'target_branch': 'dev',
             'sha': 'head-sha', 'state': 'opened', 'source_project_id': 42, 'target_project_id': 42,
-            'head_pipeline': {'sha': 'head-sha', 'source': 'merge_request_event', 'status': 'running'},
+            'detailed_merge_status': 'mergeable',
         }]
         self.server = ThreadingHTTPServer(('127.0.0.1', 0), FakeGitLab)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
@@ -176,7 +176,7 @@ class BackMerge(unittest.TestCase):
             'RELEASE_BACKMERGE_RETRY_SECONDS': '0',
         }
 
-    def test_opens_and_queues_sha_pinned_auto_merge_for_the_running_mr_pipeline(self):
+    def test_opens_and_merges_the_snapshot_directly(self):
         result = run('backmerge', '2.0.0', cwd=ROOT, env=self.env)
         self.assertEqual(result.returncode, 0, result.stderr)
         snapshot, post = FakeGitLab.calls[1:3]
@@ -190,37 +190,25 @@ class BackMerge(unittest.TestCase):
         put = FakeGitLab.calls[-1]
         self.assertEqual(put[:2], ('PUT', '/api/v4/projects/42/merge_requests/7/merge'))
         self.assertEqual(put[2], {'merge_commit_message': 'chore(release): merge v2.0.0 back into dev',
-                                  'auto_merge': True, 'sha': 'head-sha'})
-        self.assertIn('requested auto-merge', result.stdout)
+                                  'sha': 'head-sha'})
+        self.assertIn('merged back-merge https://gitlab.test/mr/7', result.stdout)
 
-    def test_waits_for_the_mr_pipeline_to_appear(self):
-        ready = {**FakeGitLab.mr_details[0], 'head_pipeline': {
-            'sha': 'head-sha', 'source': 'merge_request_event', 'status': 'success',
-        }}
-        FakeGitLab.mr_details = [{**ready, 'head_pipeline': None}, ready]
+    def test_waits_while_gitlab_checks_mergeability(self):
+        ready = FakeGitLab.mr_details[0]
+        FakeGitLab.mr_details = [{**ready, 'detailed_merge_status': 'checking'}, ready]
         result = run('backmerge', '2.0.0', cwd=ROOT, env=self.env)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(methods(), ['GET', 'POST', 'POST', 'GET', 'GET', 'PUT'])
 
-    def test_reports_an_immediate_merge_when_the_pipeline_already_passed(self):
-        FakeGitLab.merged = True
-        result = run('backmerge', '2.0.0', cwd=ROOT, env=self.env)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('merged back-merge https://gitlab.test/mr/7', result.stdout)
-        self.assertNotIn('requested auto-merge', result.stdout)
-
-    def test_refuses_missing_failed_skipped_or_non_authoritative_pipelines(self):
+    def test_leaves_conflicting_or_blocked_mrs_open(self):
         mr = FakeGitLab.mr_details[0]
-        pipeline = mr['head_pipeline']
-        for rejected in [None, {**pipeline, 'status': 'failed'}, {**pipeline, 'status': 'skipped'},
-                         {**pipeline, 'status': 'canceled'},
-                         {**pipeline, 'source': 'push', 'status': 'success'},
-                         {**pipeline, 'sha': 'stale-sha', 'status': 'success'}]:
-            with self.subTest(pipeline=rejected):
+        for status in ['conflict', 'need_rebase', 'not_approved', 'draft_status']:
+            with self.subTest(status=status):
                 FakeGitLab.calls = []
-                FakeGitLab.mr_details = [{**mr, 'head_pipeline': rejected}]
+                FakeGitLab.mr_details = [{**mr, 'detailed_merge_status': status}]
                 result = run('backmerge', '2.0.0', cwd=ROOT, env=self.env)
                 self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(status, result.stderr)
                 self.assertIn('https://gitlab.test/mr/7', result.stderr)
                 self.assertNotIn('PUT', methods())
 
@@ -247,9 +235,7 @@ class BackMerge(unittest.TestCase):
 
     def test_stops_if_the_mr_head_changes_while_waiting(self):
         mr = FakeGitLab.mr_details[0]
-        FakeGitLab.mr_details = [{**mr, 'head_pipeline': None}, {
-            **mr, 'sha': 'new-sha', 'head_pipeline': {**mr['head_pipeline'], 'sha': 'new-sha'},
-        }]
+        FakeGitLab.mr_details = [{**mr, 'detailed_merge_status': 'checking'}, {**mr, 'sha': 'new-sha'}]
         result = run('backmerge', '2.0.0', cwd=ROOT, env=self.env)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('merge request head changed', result.stderr)
