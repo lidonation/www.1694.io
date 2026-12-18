@@ -28,6 +28,29 @@
 {{- fail "runtimeConfig needs network, readTokenSecret and allowFrom namespace and podLabels together" }}
 {{- end }}
 {{- end }}
+{{- $gateway := .Values.gateway | default dict }}
+{{- $gatewayTo := $gateway.allowTo | default dict }}
+{{- if or $gateway.url $gateway.projectIdSecret $gatewayTo.namespace $gatewayTo.podLabels }}
+{{- if not (and $gateway.url $gateway.projectIdSecret $gatewayTo.namespace $gatewayTo.podLabels) }}
+{{- fail "gateway needs url, projectIdSecret and allowTo namespace and podLabels together" }}
+{{- end }}
+{{- if not $runtime.network }}
+{{- fail "gateway needs runtimeConfig.network to check the gateway's answers" }}
+{{- end }}
+{{- if not (regexMatch `^https?://[a-z0-9.-]+(:[0-9]{1,5})?/?$` $gateway.url) }}
+{{- fail "gateway.url must be an HTTP(S) origin without credentials, path, query or fragment" }}
+{{- end }}
+{{- $named := regexFind `(preview|mainnet)` $gateway.url }}
+{{- if and $named (ne $named $runtime.network) }}
+{{- fail "gateway.url names a different network than runtimeConfig.network" }}
+{{- end }}
+{{- end }}
+{{- $externalDb := .Values.externalDb | default dict }}
+{{- if or $externalDb.secret $externalDb.cluster }}
+{{- if not (and $externalDb.secret $externalDb.cluster) }}
+{{- fail "externalDb needs secret and cluster together" }}
+{{- end }}
+{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -152,5 +175,21 @@ spec:
             matchLabels: {{ toJson $reader.podLabels }}
       ports:
         - {port: 8000, protocol: TCP}
+    {{- end }}
+    {{- if $gateway.url }}
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: {{ $gatewayTo.namespace | quote }}}
+          podSelector:
+            matchLabels: {{ toJson $gatewayTo.podLabels }}
+      ports:
+        - {port: {{ $gatewayTo.port | default 8080 | int }}, protocol: TCP}
+    {{- end }}
+    {{- if $externalDb.secret }}
+    - to:
+        - podSelector:
+            matchLabels: {cnpg.io/cluster: {{ $externalDb.cluster | quote }}}
+      ports:
+        - {port: 5432, protocol: TCP}
     {{- end }}
 {{- end }}

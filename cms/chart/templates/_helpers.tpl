@@ -41,4 +41,26 @@
 {{- end }}
 {{- end }}
 {{- end }}
+{{- with .Values.gateway }}
+{{- if .url }}
+- name: CMS_GATEWAY_URL
+  value: {{ .url | trimSuffix "/" | quote }}
+- name: CMS_GATEWAY_PROJECT_ID
+  valueFrom:
+    secretKeyRef:
+      name: {{ .projectIdSecret | quote }}
+      key: CARDANO_API_PROJECT_ID
+{{- end }}
+{{- end }}
+{{- with .Values.externalDb }}
+{{- if .secret }}
+{{- range $env, $key := dict "CMS_EXTERNAL_DB_HOST" "host" "CMS_EXTERNAL_DB_PORT" "port" "CMS_EXTERNAL_DB_NAME" "dbname" "CMS_EXTERNAL_DB_USER" "username" "CMS_EXTERNAL_DB_PASSWORD" "password" }}
+- name: {{ $env }}
+  valueFrom:
+    secretKeyRef:
+      name: {{ $.Values.externalDb.secret | quote }}
+      key: {{ $key }}
+{{- end }}
+{{- end }}
+{{- end }}
 {{- end -}}
