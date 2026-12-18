@@ -161,12 +161,14 @@ export async function readCycle(
   const attached = new Map<string, BallotProposal>();
   const legacy: BallotProposal[] = [];
   const results: ResultProjection[] = [];
+  let proposalCount = 0;
   const hasBallotProposals =
     ballot?.status === 'open' || ballot?.status === 'closed';
   if (hasBallotProposals) {
     const rows = await read('ballotProposals', (cache) =>
       ekklesia.listBallotProposals(ballot._id, cache),
     );
+    proposalCount = rows.length;
     for (const row of rows) {
       if ((row.voteType === 'choice') !== (ballot.source === 'hydra'))
         throw new Error('Proposal does not match the ballot source');
@@ -202,6 +204,7 @@ export async function readCycle(
       status: ballot.status,
       start: ballot.votePeriodStart ?? null,
       end: ballot.votePeriodEnd ?? null,
+      proposalCount,
     },
     proposals: [
       ...[...moduleRows.values()].map((row) =>

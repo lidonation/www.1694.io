@@ -1,3 +1,5 @@
+import { CertifiedFreezeStore } from './budget-upstream-sync/certified-freeze.store';
+import { ClosePowersReader } from './budget-upstream-sync/close-powers.reader';
 import { BudgetUpstreamModule } from './budget-upstream/budget-upstream.module';
 import { BudgetUpstreamSyncStore } from './budget-upstream-sync/budget-upstream-sync.store';
 import { BudgetUpstreamSyncWorker } from './budget-upstream-sync/budget-upstream-sync.worker';
@@ -95,6 +97,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     BudgetSnapshotWorker,
     WalletLinkProofWorker,
     BudgetUpstreamSyncStore,
+    CertifiedFreezeStore,
+    ClosePowersReader,
     BudgetUpstreamSyncWorker,
     BudgetUpstreamVotersStore,
     BudgetUpstreamVotersWorker,
