@@ -76,6 +76,16 @@ export class ChatDelivery {
     };
   }
 
+  /** The verified destination of `recipient`, if linked. */
+  async destination(recipient: string): Promise<string | null> {
+    const { link, destination } = this.table;
+    const rows: { destination: string | null }[] = await this.db.query(
+      `SELECT ${destination} AS destination FROM ${link} WHERE recipient = $1`,
+      [recipient],
+    );
+    return rows[0]?.destination ?? null;
+  }
+
   async retry(recipient: string) {
     const jobs: { id: string }[] = await this.db.query(
       `WITH retried AS (UPDATE ${this.table.job}
