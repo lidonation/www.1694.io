@@ -22,10 +22,24 @@ describe('Queue application (e2e)', () => {
 
   afterAll(() => app?.close());
 
-  it('mounts the queue dashboard', () => {
+  it('mounts the queue dashboard at the root', () => {
     return request(app.getHttpServer())
-      .get('/queues/')
+      .get('/')
       .expect('Content-Type', /html/)
+      .expect(200);
+  });
+
+  it('serves the dashboard assets and API from the root base path', async () => {
+    const server = app.getHttpServer();
+    const page = await request(server).get('/').expect(200);
+    const script = /<script[^>]+src="([^"]+)"/.exec(page.text)?.[1];
+    expect(script).toBeDefined();
+    await request(server)
+      .get(new URL(script ?? '', 'http://board/').pathname)
+      .expect(200);
+    await request(server)
+      .get('/api/queues')
+      .expect('Content-Type', /json/)
       .expect(200);
   });
 

@@ -42,22 +42,22 @@ test('CMS isolates editorial drafts, publication, operator records, history and 
   const [editor, publisher, operator] = await Promise.all(['editor', 'publisher', 'operator'].map(login));
   const slug = `test-${Date.now()}`;
   const content = { slug, title: 'Reviewed title', body: 'Reviewed body' };
-  const admin = await request('/admin');
-  if (admin.status === 307) assert.match(admin.headers.get('location'), /\/admin\/login/);
+  const admin = await request('/');
+  if (admin.status === 307) assert.match(admin.headers.get('location'), /^\/login/);
   else {
     assert.equal(admin.status, 200);
-    assert.match(await admin.text(), /NEXT_REDIRECT;replace;\/admin\/login;/);
+    assert.match(await admin.text(), /NEXT_REDIRECT;replace;\/login;/);
   }
-  assert.equal((await request('/admin/login')).status, 200);
+  assert.equal((await request('/login')).status, 200);
   const loginResponse = await request('/api/staff/login', {
     method: 'POST', data: { email: 'editor@example.test', password: process.env.CMS_TEST_PASSWORD },
   });
-  const signedIn = await fetch(`${base}/admin`, { headers: { Cookie: loginResponse.headers.get('set-cookie').split(';')[0] } });
+  const signedIn = await fetch(`${base}/`, { headers: { Cookie: loginResponse.headers.get('set-cookie').split(';')[0] } });
   assert.equal(signedIn.status, 200);
-  assert.equal(new URL(signedIn.url).pathname, '/admin');
+  assert.equal(new URL(signedIn.url).pathname, '/');
   const dashboard = await signedIn.text();
   assert.match(dashboard, /Editorial Drafts/);
-  assert.doesNotMatch(dashboard, /NEXT_REDIRECT;replace;\/admin\/login;/);
+  assert.doesNotMatch(dashboard, /NEXT_REDIRECT;replace;\/login;/);
 
   await denied('/api/editorial-drafts');
   await denied('/api/editorial-drafts', { token: operator });
