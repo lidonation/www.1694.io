@@ -17,6 +17,13 @@ runtimeConfig:
     namespace: ''      # e.g. voltaire-preview
     podLabels: {}      # e.g. {app: nestjs, service: backend}
 
+# Optional CIP-1694 published reader. Set both selectors together; the
+# frontend points WORKSTREAMS_CMS_ORIGIN at this release's ClusterIP service.
+workstreams:
+  allowFrom:
+    namespace: ''      # same environment's app namespace
+    podLabels: {}      # e.g. {app: nextjs, service: frontend}
+
 database:
   image: ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie@sha256:04aba475dfd2ee7ad4a8ad22e77a3b5597cba7f48437ba014e9730e87d00ae4b
   instances: 2

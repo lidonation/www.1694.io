@@ -5,7 +5,11 @@ import {
   saveRationaleDraft,
 } from '@/lib/votingCenterRationale';
 import { constitutionChecklistV1 } from './constitutionChecklist.v1';
-import { checklistItems, citationFragment } from './constitutionChecklist';
+import {
+  checklistItems,
+  citationFragment,
+  citationRange,
+} from './constitutionChecklist';
 
 const counts = [10, 7, 8, 6, 5, 4, 3];
 test.each(actionTypes.map((type, i) => [type, counts[i]] as const))(
@@ -26,6 +30,27 @@ test.each(actionTypes.map((type, i) => [type, counts[i]] as const))(
     ).toBe(true);
   },
 );
+
+test('a section range widens to its last section; a guardrail range stays in its section', () => {
+  expect(
+    citationRange({ appendix: 'I', section: '2.1', through: '2.5' }),
+  ).toEqual({
+    from: 'appendix-i-2-1',
+    to: 'appendix-i-2-5',
+  });
+  expect(
+    citationRange({
+      appendix: 'I',
+      section: '3',
+      guardrail: 'TREASURY-01a',
+      through: 'TREASURY-02a',
+    }),
+  ).toEqual({ from: 'appendix-i-3', to: undefined });
+  expect(citationRange({ article: 'II', section: 6 })).toEqual({
+    from: 'article-ii-section-6',
+    to: undefined,
+  });
+});
 
 test('keeps a checklist even before any rationale text, isolated to the draft scope', () => {
   const scope = { network: 1, actionRef: 'action', credential: 'drep' };

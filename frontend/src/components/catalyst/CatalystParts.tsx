@@ -106,17 +106,22 @@ export function CompletionBadge({ proposal }: { proposal: CatalystProposal }) {
   );
 }
 
-export function CatalystAmount({ proposal }: { proposal: CatalystProposal }) {
-  const t = useCatalystTranslations();
+function useCatalystMoney() {
   const format = useFormatter();
-  const money = (value: number) =>
-    proposal.currency === 'USD'
+  return (value: number, currency: CatalystProposal['currency']) =>
+    currency === 'USD'
       ? format.number(value, {
           style: 'currency',
           currency: 'USD',
           maximumFractionDigits: 0,
         })
       : `₳${format.number(value, { maximumFractionDigits: 0 })}`;
+}
+
+export function CatalystAmount({ proposal }: { proposal: CatalystProposal }) {
+  const t = useCatalystTranslations();
+  const formatMoney = useCatalystMoney();
+  const money = (value: number) => formatMoney(value, proposal.currency);
   const caption =
     proposal.completion === 'did-not-finish' && proposal.paid !== null
       ? t('paidOf', { amount: money(proposal.amount) })
@@ -160,5 +165,75 @@ export function CompletionCounts({
         {t.rich('didNotFinishCount', { count: summary.didNotFinish, b })}
       </span>
     </span>
+  );
+}
+
+/** What funded proposals were awarded against what they have received, per currency. */
+export function FundingTotals({
+  summary,
+  className,
+}: {
+  summary: CatalystProposals['summary'];
+  className?: string;
+}) {
+  const t = useCatalystTranslations();
+  const format = useFormatter();
+  const money = useCatalystMoney();
+  if (summary.funding.length === 0) return null;
+  const b = (chunks: ReactNode) => (
+    <b className="text-text-primary font-mono font-semibold">{chunks}</b>
+  );
+  return (
+    <div
+      data-catalyst-funding
+      className={cx(
+        'type-caption text-text-secondary flex flex-col gap-2.5',
+        className,
+      )}
+    >
+      <p className="type-caption-strong text-text-primary">
+        {t('fundingTitle', { count: summary.funded })}
+      </p>
+      <ul className="flex flex-col gap-3">
+        {summary.funding.map((total) => {
+          const share = total.awarded > 0 ? total.received / total.awarded : 0;
+          return (
+            <li
+              key={total.currency}
+              data-currency={total.currency}
+              className="flex flex-col gap-1.5"
+            >
+              <span className="flex flex-wrap justify-between gap-x-4 gap-y-1">
+                <span>
+                  {t.rich('awardedTotal', {
+                    amount: money(total.awarded, total.currency),
+                    b,
+                  })}
+                </span>
+                <span>
+                  {t.rich('receivedTotal', {
+                    amount: money(total.received, total.currency),
+                    share: format.number(share, {
+                      style: 'percent',
+                      maximumFractionDigits: 0,
+                    }),
+                    b,
+                  })}
+                </span>
+              </span>
+              <span
+                aria-hidden="true"
+                className="rounded-pill bg-surface-sunken block h-1.5 overflow-hidden"
+              >
+                <span
+                  className="rounded-pill block h-full bg-(--cx)"
+                  style={{ width: `${Math.min(share, 1) * 100}%` }}
+                />
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

@@ -43,6 +43,7 @@ const body: CatalystProposals = {
     completed: 1,
     open: 1,
     didNotFinish: 1,
+    funding: [],
   },
   proposals: [
     proposal('done'),
@@ -241,6 +242,39 @@ test('shows six proposals at first and the rest on request', async () => {
     'aria-expanded',
     'true',
   );
+});
+
+test('totals what funded proposals were awarded against what they received, per currency', async () => {
+  respond(200, {
+    ...body,
+    summary: {
+      ...body.summary,
+      funding: [
+        { currency: 'ADA', awarded: 4986743, received: 4366972 },
+        { currency: 'USD', awarded: 120320, received: 120320 },
+      ],
+    },
+  });
+  view(<CatalystProposalsPanel slug="txpipe" name="TxPipe" />);
+  const region = await screen.findByRole('region', {
+    name: 'Project Catalyst proposals by TxPipe',
+  });
+  expect(region).toHaveTextContent('Funding across 3 funded proposals');
+  const ada = region.querySelector('[data-currency="ADA"]');
+  expect(ada).toHaveTextContent('₳4,986,743 awarded');
+  expect(ada).toHaveTextContent('₳4,366,972 received · 88%');
+  expect(region.querySelector('[data-currency="USD"]')).toHaveTextContent(
+    '$120,320 received · 100%',
+  );
+});
+
+test('leaves the totals out when the API sends none', async () => {
+  respond(200);
+  view(<CatalystProposalsPanel slug="txpipe" name="TxPipe" />);
+  await screen.findByRole('region', {
+    name: 'Project Catalyst proposals by TxPipe',
+  });
+  expect(document.querySelector('[data-catalyst-funding]')).toBeNull();
 });
 
 describe('filterCatalystProposals', () => {

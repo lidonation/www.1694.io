@@ -44,7 +44,7 @@ export function RationaleDialog({
         <RationaleDraftPage
           scope={scope}
           action={action}
-          onClose={() => change(false)}
+          inDialog
           onBusyChange={setBusy}
         />
       )}

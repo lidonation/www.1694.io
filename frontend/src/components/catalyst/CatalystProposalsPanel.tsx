@@ -25,6 +25,7 @@ import {
   CompletionBadge,
   CompletionCounts,
   FundingBadge,
+  FundingTotals,
   useCatalystTranslations,
 } from './CatalystParts';
 import { useCatalystProposals } from './useCatalystProposals';
@@ -206,6 +207,10 @@ function Loaded({
         <div className="max-h-[420px] overflow-y-auto overscroll-contain">
           {rows.length ? tiles : empty}
         </div>
+        <FundingTotals
+          summary={summary}
+          className="border-border-subtle border-t px-4 py-3"
+        />
         <div className="border-border-subtle type-caption text-text-secondary border-t px-4 py-3">
           <ExternalAnchor
             href={data.group.url}
@@ -228,6 +233,10 @@ function Loaded({
         </span>
       </div>
       {rows.length ? tiles : empty}
+      <FundingTotals
+        summary={summary}
+        className="border-t border-(--cx-band-border) bg-(--cx-tint) px-5 py-4"
+      />
       <div className="border-border-subtle type-caption text-text-secondary flex flex-wrap justify-between gap-3 border-t px-5 py-3">
         <span>
           {t('source')}{' '}

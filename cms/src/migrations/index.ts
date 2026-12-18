@@ -1,6 +1,7 @@
 import * as migration_20261217_192045_initial from './20261217_192045_initial';
 import * as migration_20261217_200342_runtime_config_revisions from './20261217_200342_runtime_config_revisions';
 import * as migration_20261217_205843_app_settings from './20261217_205843_app_settings';
+import * as migration_20261217_222744_cip1694_workstreams from './20261217_222744_cip1694_workstreams';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261217_205843_app_settings.up,
     down: migration_20261217_205843_app_settings.down,
-    name: '20261217_205843_app_settings'
+    name: '20261217_205843_app_settings',
+  },
+  {
+    up: migration_20261217_222744_cip1694_workstreams.up,
+    down: migration_20261217_222744_cip1694_workstreams.down,
+    name: '20261217_222744_cip1694_workstreams'
   },
 ];

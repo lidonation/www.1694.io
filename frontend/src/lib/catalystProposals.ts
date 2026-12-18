@@ -58,6 +58,17 @@ export const catalystProposalsSchema = z.object({
     completed: count,
     open: count,
     didNotFinish: count,
+    // Older API builds send no totals; the footer then stays hidden.
+    funding: z
+      .array(
+        z.object({
+          currency: z.enum(['ADA', 'USD']),
+          awarded: z.number().nonnegative(),
+          received: z.number().nonnegative(),
+        }),
+      )
+      .catch([])
+      .default([]),
   }),
   proposals: z.array(proposal),
   readAt: z.string(),

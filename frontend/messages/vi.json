@@ -6235,11 +6235,7 @@
       "percentFull": "đầy {percent}%",
       "percentEstimate": "đầy khoảng {percent}%",
       "add": "Thêm vào phiếu bầu",
-      "rationaleLabel": "Lý do",
-      "rationaleCount": "{characters, number} / {limit, number} ký tự",
-      "rationalePublish": "Xem lại và xuất bản",
-      "rationaleSaving": "Đang lưu lý do của bạn…",
-      "rationaleSaveFailed": "Chưa lưu được lý do của bạn. Hãy thử lại."
+      "rationaleLabel": "Lý do"
     },
     "roleBallot": {
       "voteWithoutSurvey": "Bạn vẫn có thể bỏ phiếu. Phiếu sẽ không kèm câu trả lời khảo sát.",
@@ -6925,6 +6921,9 @@
     "completedCount": "<b>{count}</b> đã hoàn thành",
     "openCount": "<b>{count}</b> đang thực hiện",
     "didNotFinishCount": "<b>{count}</b> không hoàn thành",
+    "fundingTitle": "Tổng tài trợ của {count, plural, other {# đề xuất được tài trợ}}",
+    "awardedTotal": "<b>{amount}</b> được cấp",
+    "receivedTotal": "<b>{amount}</b> đã nhận · {share}",
     "groupLink": "{name} trên Catalyst Explorer: {total} đề xuất, {funded} được tài trợ",
     "loading": "Đang tải các đề xuất Project Catalyst",
     "failed": "Catalyst Explorer hiện không phản hồi.",

@@ -6235,11 +6235,7 @@
       "percentFull": "已使用 {percent}%",
       "percentEstimate": "已使用约 {percent}%",
       "add": "添加到选票",
-      "rationaleLabel": "理由",
-      "rationaleCount": "{characters, number} / {limit, number} 个字符",
-      "rationalePublish": "检查并发布",
-      "rationaleSaving": "正在保存你的理由…",
-      "rationaleSaveFailed": "你的理由未能保存。请重试。"
+      "rationaleLabel": "理由"
     },
     "roleBallot": {
       "voteWithoutSurvey": "您仍可投票。投票将不包含调查答案。",
@@ -6925,6 +6921,9 @@
     "completedCount": "<b>{count}</b> 个已完成",
     "openCount": "<b>{count}</b> 个进行中",
     "didNotFinishCount": "<b>{count}</b> 个未完成",
+    "fundingTitle": "{count, plural, other {# 个获资助提案}}的资金合计",
+    "awardedTotal": "获批 <b>{amount}</b>",
+    "receivedTotal": "已收到 <b>{amount}</b> · {share}",
     "groupLink": "{name} 在 Catalyst Explorer：{total} 个提案，{funded} 个获得资助",
     "loading": "正在加载 Project Catalyst 提案",
     "failed": "Catalyst Explorer 暂时没有响应。",

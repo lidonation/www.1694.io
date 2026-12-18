@@ -57,4 +57,11 @@ grep -q 'key: RUNTIME_CONFIG_PROMOTION_PRIVATE_KEY' "$scratch/observer"
 render production $runtime --set runtimeConfig.network=mainnet --set runtimeConfig.promotionKeySecret=promotion-verify > "$scratch/promote"
 grep -q 'key: RUNTIME_CONFIG_PROMOTION_PUBLIC_KEY' "$scratch/promote"
 ! grep -q 'PROMOTION_PRIVATE_KEY' "$scratch/promote" || exit 1
-echo 'Payload chart defaults, pinning, namespace separation, backup, network, runtime reader and probes passed'
+# shellcheck disable=SC2086
+render preview $runtime --set workstreams.allowFrom.namespace=voltaire-preview \
+  --set workstreams.allowFrom.podLabels.app=nextjs --set workstreams.allowFrom.podLabels.service=frontend > "$scratch/workstreams"
+grep -q 'matchLabels: {"app":"nextjs","service":"frontend"}' "$scratch/workstreams"
+grep -q 'matchLabels: {"app":"nestjs","service":"backend"}' "$scratch/workstreams"
+if render preview --set workstreams.allowFrom.namespace=voltaire-preview > "$scratch/bad" 2>&1; then exit 1; fi
+grep -q 'workstreams needs allowFrom namespace and podLabels together' "$scratch/bad"
+echo 'Payload chart defaults, pinning, namespace separation, backup, network readers and probes passed'

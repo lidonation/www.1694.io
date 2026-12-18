@@ -5,6 +5,7 @@ import { of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   completionOf,
+  summarise,
   toCatalystProposal,
 } from './catalyst-proposals.contract';
 import { CatalystProposalsService } from './catalyst-proposals.service';
@@ -81,8 +82,28 @@ describe('toCatalystProposal', () => {
       currency: 'ADA',
       amount: 100000,
       paid: null,
+      received: 100000,
       url: 'https://www.catalystexplorer.com/en/proposals/pallas-f10',
     });
+  });
+
+  it('totals awarded against received for funded proposals only, one currency at a time', () => {
+    const proposals = [
+      row({ id: 'a', amount_requested: 300000, amount_received: 120000 }),
+      row({ id: 'b', status: 'terminated', amount_received: 25000 }),
+      row({
+        id: 'c',
+        currency: 'USD',
+        amount_requested: 50000,
+        amount_received: null,
+      }),
+      row({ id: 'd', funding_status: 'not_approved', amount_received: 0 }),
+    ].map(toCatalystProposal);
+    expect(summarise(proposals).funding).toEqual([
+      { currency: 'ADA', awarded: 400000, received: 145000 },
+      { currency: 'USD', awarded: 50000, received: 0 },
+    ]);
+    expect(summarise([]).funding).toEqual([]);
   });
 
   it('shows what was paid for a proposal that did not finish', () => {
@@ -126,7 +147,12 @@ describe('CatalystProposalsService', () => {
       },
       {
         data: [
-          row({ id: 'b', fund: { title: 'Fund 13' }, status: 'in_progress' }),
+          row({
+            id: 'b',
+            fund: { title: 'Fund 13' },
+            status: 'in_progress',
+            amount_received: 40000,
+          }),
           row({
             id: 'c',
             funding_status: 'over_budget',
@@ -159,6 +185,7 @@ describe('CatalystProposalsService', () => {
       completed: 1,
       open: 1,
       didNotFinish: 0,
+      funding: [{ currency: 'ADA', awarded: 200000, received: 140000 }],
     });
   });
 

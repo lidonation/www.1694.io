@@ -6235,11 +6235,7 @@
       "percentFull": "使用率 {percent}%",
       "percentEstimate": "使用率 約 {percent}%",
       "add": "投票用紙に追加",
-      "rationaleLabel": "理由",
-      "rationaleCount": "{characters, number} / {limit, number} 文字",
-      "rationalePublish": "確認して公開",
-      "rationaleSaving": "理由を保存しています…",
-      "rationaleSaveFailed": "理由を保存できませんでした。もう一度お試しください。"
+      "rationaleLabel": "理由"
     },
     "roleBallot": {
       "voteWithoutSurvey": "投票は引き続き可能です。アンケートの回答は含まれません。",
@@ -6925,6 +6921,9 @@
     "completedCount": "<b>{count}</b>件完了",
     "openCount": "<b>{count}</b>件進行中",
     "didNotFinishCount": "<b>{count}</b>件未完了",
+    "fundingTitle": "資金獲得した提案{count, plural, other {#件}}の合計",
+    "awardedTotal": "<b>{amount}</b>の交付",
+    "receivedTotal": "<b>{amount}</b>を受領・{share}",
     "groupLink": "Catalyst Explorerの{name}：提案{total}件、資金獲得{funded}件",
     "loading": "Project Catalyst提案を読み込んでいます",
     "failed": "Catalyst Explorerが現在応答していません。",

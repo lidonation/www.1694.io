@@ -6236,11 +6236,7 @@
       "percentFull": "{percent}% full",
       "percentEstimate": "about {percent}% full",
       "add": "Add to ballot",
-      "rationaleLabel": "Rationale",
-      "rationaleCount": "{characters, number} of {limit, number} characters",
-      "rationalePublish": "Review and publish",
-      "rationaleSaving": "Saving your rationale…",
-      "rationaleSaveFailed": "Your rationale was not saved. Try again."
+      "rationaleLabel": "Rationale"
     },
     "roleBallot": {
       "voteWithoutSurvey": "You can still vote. No survey answer will be included.",
@@ -6926,6 +6922,9 @@
     "completedCount": "<b>{count}</b> completed",
     "openCount": "<b>{count}</b> open",
     "didNotFinishCount": "<b>{count}</b> did not finish",
+    "fundingTitle": "Funding across {count, plural, one {# funded proposal} other {# funded proposals}}",
+    "awardedTotal": "<b>{amount}</b> awarded",
+    "receivedTotal": "<b>{amount}</b> received · {share}",
     "groupLink": "{name} on Catalyst Explorer: {total} proposals, {funded} funded",
     "loading": "Loading Project Catalyst proposals",
     "failed": "Catalyst Explorer is not answering right now.",

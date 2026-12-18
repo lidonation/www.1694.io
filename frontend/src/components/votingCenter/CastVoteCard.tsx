@@ -12,6 +12,12 @@ import { RationaleDialog } from './RationaleDialog';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import './castVote.css';
 
+/** The DRep card's rationale button: the ballot draft once voted, else the local draft. */
+function drepRationaleLabel(row: { hasEntry: boolean; hasRationale: boolean }) {
+  if (row.hasEntry) return 'ballot.rationaleLabel';
+  return row.hasRationale ? 'rationale.draftLabel' : 'castCard.add';
+}
+
 export function CastVoteCard({
   row,
   role = 'drep',
@@ -154,13 +160,7 @@ export function CastVoteCard({
             trigger={
               <Button className="cast-note">
                 <CastIcon name="pen" />
-                {row.hasEntry
-                  ? t('ballot.rationaleLabel')
-                  : t(
-                      row.hasRationale
-                        ? 'rationale.draftLabel'
-                        : 'castCard.add',
-                    )}
+                {t(drepRationaleLabel(row))}
               </Button>
             }
           />
