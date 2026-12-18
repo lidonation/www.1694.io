@@ -139,7 +139,7 @@ test('DRep names are independently linked with a full accessible name, no-name a
     name: 'View No name provided (drep1nameless)',
   });
   expect(unnamed).toHaveAttribute('href', '/dreps/drep1nameless/timeline');
-  expect(within(unnamed).getByText('(drep1nameless)')).toHaveClass('font-mono');
+  expect(within(unnamed).getByText('drep1nameless')).toHaveClass('font-mono');
   for (const entry of container.querySelectorAll('[data-entry-id]')) {
     expect(entry.querySelectorAll('time')).toHaveLength(2);
     expect(entry.textContent).toContain('09:00 UTC');

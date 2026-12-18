@@ -151,7 +151,7 @@ describe('public voter page', () => {
     expect(within(target).getByText(label)).toBeInTheDocument();
     expect(within(target).queryByRole('link')).not.toBeInTheDocument();
   });
-  it('marks the explicit non-first current row, uses one mono ID per nameless target and safe explorer links', () => {
+  it('marks the explicit non-first current row, keeps the canonical ID copyable for a nameless target and safe explorer links', () => {
     show();
     const rows = screen.getAllByRole('row');
     const current = rows.filter((r) => within(r).queryByText('Current'));
@@ -160,7 +160,9 @@ describe('public voter page', () => {
     expect(within(profile).getByText(/drep1/)).toHaveClass('font-mono');
     expect(profile).toHaveAttribute('href', `/en/dreps/${drep}/timeline`);
     expect(profile.getAttribute('aria-label')).toContain(profile.textContent);
-    expect(within(current[0]).getAllByText(/drep1/)).toHaveLength(1);
+    expect(
+      within(current[0]).getByRole('button', { name: /Copy DRep ID/ }),
+    ).toBeVisible();
     const tx = within(current[0]).getByRole('link', {
       name: /Cardanoscan.*new tab/,
     });
@@ -338,7 +340,10 @@ it('exposes named actions to UI SDK agents and preserves semantics', async () =>
   });
   expect(result!.ok).toBe(true);
   expect(writeText).toHaveBeenCalledWith(address);
-  expect(screen.getByRole('status')).toHaveTextContent('Stake address copied.');
+  expect(screen.getByText('Stake address copied.')).toHaveAttribute(
+    'role',
+    'status',
+  );
   await expectNoAxeViolations(container);
 });
 
