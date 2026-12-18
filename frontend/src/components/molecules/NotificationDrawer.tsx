@@ -2,7 +2,10 @@
 import { DateValue } from '@/components/formatting/Values';
 
 import { lazy, Suspense, useState } from 'react';
-import { useGovernanceSession } from '@/components/votingCenter/useVotingCenter';
+import {
+  useGovernanceSession,
+  votingCenterSession,
+} from '@/components/votingCenter/useVotingCenter';
 import {
   markVotingCenterNotification,
   useVotingCenterNotifications,
@@ -68,7 +71,8 @@ export default function NotificationDrawer() {
   const [rechecking, setRechecking] = useState(false);
   const checking = rechecking || session.isFetching;
   const known = session.data;
-  const governance = checking || session.isError ? null : known;
+  const governance =
+    checking || session.isError ? null : votingCenterSession(known);
 
   function recheck() {
     setRechecking(true);

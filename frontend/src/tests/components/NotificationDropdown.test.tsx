@@ -62,12 +62,20 @@ vi.mock('@/services/requests/postNotificationRequests', () => ({
   postMarkNotificationAsRead: state.read,
   postMarkNotificationAsUnread: state.unread,
 }));
-vi.mock('@/components/votingCenter/useVotingCenter', () => ({
-  useGovernanceSession: () => ({
-    data: state.governance,
-    refetch: async () => ({ data: state.governance }),
+vi.mock(
+  '@/components/votingCenter/useVotingCenter',
+  async (importOriginal) => ({
+    votingCenterSession: (
+      await importOriginal<
+        typeof import('@/components/votingCenter/useVotingCenter')
+      >()
+    ).votingCenterSession,
+    useGovernanceSession: () => ({
+      data: state.governance,
+      refetch: async () => ({ data: state.governance }),
+    }),
   }),
-}));
+);
 vi.mock('@/hooks/useVotingCenterNotifications', () => ({
   useVotingCenterNotifications: () => ({
     data: state.governance ? state.votingItems : [],

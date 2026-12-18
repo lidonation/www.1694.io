@@ -110,6 +110,51 @@ test('failed deliveries on a connected Telegram ask for a relink', async () => {
   ).toBeVisible();
 });
 
+test('a delegated stakeholder session reads its settings as the delegator the API answers for', async () => {
+  const stakeholder: GovernanceSession = {
+    role: 'stakeholder',
+    credential: 'stake-a',
+    delegatedTo: 'drep1delegated',
+    expiresAt: '2027-01-01T00:00:00Z',
+  };
+  const delegator = { role: 'delegator', credential: 'stake-a' };
+  get.mockImplementation(async (path) => {
+    if (path === '/auth/governance/session') return { data: stakeholder };
+    if (path === '/voting-center/telegram')
+      return { data: { ...telegram(), ...delegator } };
+    if (path === '/voting-center/notification-preferences')
+      return { data: { ...delegator, events: [] } };
+    return {
+      data: { ...delegator, enabled: true, items: [{ drep: 'drep1abc' }] },
+    };
+  });
+  mount();
+  expect(await screen.findByText('drep1abc')).toBeVisible();
+  expect(await screen.findByText('Connected')).toBeVisible();
+  expect(screen.queryByText(/could not load/i)).toBeNull();
+});
+
+test('a stakeholder session without a delegation points to the Voting Center', async () => {
+  get.mockImplementation(async (path) => {
+    if (path === '/auth/governance/session')
+      return {
+        data: {
+          role: 'stakeholder',
+          credential: 'stake-a',
+          expiresAt: '2027-01-01T00:00:00Z',
+        },
+      };
+    return { data: {} };
+  });
+  mount();
+  expect(
+    await screen.findByRole('link', { name: 'Go to the Voting Center' }),
+  ).toBeVisible();
+  expect(get.mock.calls.map(([path]) => path)).toEqual([
+    '/auth/governance/session',
+  ]);
+});
+
 test('without a governance session the page points to the Voting Center', async () => {
   get.mockImplementation(async (path) => {
     if (path === '/auth/governance/session') throw responseError(401);
