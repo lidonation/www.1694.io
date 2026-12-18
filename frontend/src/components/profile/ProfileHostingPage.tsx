@@ -81,6 +81,7 @@ function createHostingSession(
     stored.savedAt,
     stored.revision ?? null,
     stored.baseHash,
+    urls.publicIpfsGateway,
   ]);
   const flow = new ProfileHosting(stored, {
     current: isCurrent,
@@ -143,13 +144,12 @@ function createHostingSession(
       const result = await postAddAttachmentToIPFS({ attachment });
       if (
         !result?.ipfs_hash ||
-        ['failed', 'unpinned', 'gc'].includes(result.state) ||
-        !urls.ipfsGateway
+        ['failed', 'unpinned', 'gc'].includes(result.state)
       )
         throw new Error('Picture hosting failed');
       return {
         '@type': 'ImageObject',
-        contentUrl: `${urls.ipfsGateway}/ipfs/${result.ipfs_hash}`,
+        contentUrl: `${urls.publicIpfsGateway}${result.ipfs_hash}`,
         sha256: sha,
       };
     },

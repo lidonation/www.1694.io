@@ -324,6 +324,28 @@ describe('Review and publish, isolated API', () => {
     cy.get('#advanced-metadata').should('be.focused');
     cy.get('#profileEmail').should('have.value', 'ada@example.org');
   });
+  it('keeps recovery controls inside the viewport when the profile check fails', () => {
+    cy.viewport(320, 900);
+    cy.visit(edit, { onBeforeLoad: setup() });
+    name().should('have.value', 'Ada Lovelace').clear().type('Saved edit');
+    cy.intercept('GET', `${api()}/dreps/*/voter`, { statusCode: 503 });
+    cy.contains('button', 'Review changes').click();
+    cy.contains('h1', 'Could not check the published profile').should(
+      'be.visible',
+    );
+    for (const [selector, label] of [
+      ['button', 'Try again'],
+      ['a', 'Back to editing'],
+    ]) {
+      cy.contains(selector, label).should(($control) => {
+        const box = $control[0].getBoundingClientRect();
+        expect(box.left).to.be.at.least(0);
+        expect(box.right).to.be.at.most(320);
+      });
+    }
+    cy.contains('a', 'Back to editing').click();
+    name().should('have.value', 'Saved edit');
+  });
   it('Continue opens the dedicated hosting page only after review, never a success page', () => {
     cy.visit(edit, { onBeforeLoad: setup() });
     name().should('have.value', 'Ada Lovelace');
@@ -372,6 +394,10 @@ describe('Owner journey to hosting (#318)', () => {
           request.reply({ content: 'bafyFixtureOnly' });
         }).as('prepare');
         cy.contains('button', 'Upload metadata').click();
+        cy.contains(
+          'dd',
+          'https://ipfs.2lovelaces.com/cid/bafyFixtureOnly',
+        ).should('be.visible');
       } else {
         cy.contains('label', 'Use my own URL').click();
         cy.contains('button', 'Prepare metadata file').click();

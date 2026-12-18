@@ -136,7 +136,6 @@ function ProfileReview({ id }: { id: string }) {
   }, [draft.ready, stored, router, editPath]);
   const retry = async () => {
     setBusy(true);
-    setFailed(false);
     try {
       const [next, policy] = await Promise.all([
         readPublished(id),
@@ -145,6 +144,7 @@ function ProfileReview({ id }: { id: string }) {
       if (mounted.current) {
         setPublished(next);
         setLimits(policy);
+        setFailed(false);
       }
     } catch {
       if (mounted.current) setFailed(true);
@@ -155,15 +155,27 @@ function ProfileReview({ id }: { id: string }) {
   if (!draft.ready || !stored) return <p>{t('loadingDraft')}</p>;
   if (failed)
     return (
-      <StatePanel headingLevel={1} title={t('checkFailed')}>
-        <p>{t('checkFailedBody')}</p>
-        <Button onClick={() => void retry()} disabled={busy}>
-          {t('retry')}
-        </Button>
-        <Button href={editLink} variant="secondary">
-          {t('backEditing')}
-        </Button>
-      </StatePanel>
+      <div className="w-full max-w-4xl min-w-0 px-4 py-6">
+        <StatePanel
+          headingLevel={1}
+          title={t('checkFailed')}
+          actions={[
+            {
+              children: t('retry'),
+              onClick: () => void retry(),
+              pending: busy,
+              pendingLabel: t('checking'),
+            },
+            {
+              children: t('backEditing'),
+              href: editLink,
+              variant: 'secondary',
+            },
+          ]}
+        >
+          <p>{t('checkFailedBody')}</p>
+        </StatePanel>
+      </div>
     );
   if (!published || !limits) return <p>{t('checking')}</p>;
   const document = reviewDocument(stored, published.document);
