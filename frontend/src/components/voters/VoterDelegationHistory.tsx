@@ -8,7 +8,9 @@ import { Table, type TableColumn } from '@/components/ui/Table';
 import { StatePanel } from '@/components/ui/StatePanel';
 import type { VoterData } from '../../../types/api';
 import { VoterTarget } from './VoterTarget';
+import { ActivityDRepIdentity } from '@/components/timeline/ActivityHandleIdentity';
 import {
+  automaticTarget,
   isNeverDelegated,
   shortenVoterId,
   type VoterHistoryRow,
@@ -34,7 +36,16 @@ export default function VoterDelegationHistory({
       width: '38%',
       cell: (row) => (
         <div className="flex flex-wrap items-center gap-2">
-          <VoterTarget row={row} />
+          {row.drep_id && !automaticTarget(row.drep_id) ? (
+            <ActivityDRepIdentity
+              id={row.drep_id}
+              name={row.drep_name}
+              fallback=""
+              rowKey={row.event_id ?? row.tx_hash ?? row.drep_id}
+            />
+          ) : (
+            <VoterTarget row={row} />
+          )}
           {row.is_current === true && (
             <Badge kind="success">{t('current')}</Badge>
           )}
