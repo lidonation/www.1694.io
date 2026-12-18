@@ -186,6 +186,20 @@ export class NotificationDiscordController {
     );
   }
 
+  @Post('test')
+  @Header('Cache-Control', 'no-store')
+  async test(
+    @Req() request: Request,
+    @Body(expectedOwnerPipe) expected: GovernanceIdentity,
+  ) {
+    return this.notifications.testDiscord(
+      requireExpectedNotificationOwner(
+        await this.sessions.require(request),
+        expected,
+      ),
+    );
+  }
+
   @Post('unlink')
   @Header('Cache-Control', 'no-store')
   async unlink(

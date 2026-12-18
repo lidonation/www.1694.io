@@ -2,6 +2,8 @@ import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import {
   Inject,
   BadRequestException,
+  ConflictException,
+  HttpException,
   Injectable,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -17,7 +19,16 @@ import { preferenceAllows } from './notification-preferences';
 import { noticeRecipient } from './voting-center-notice.contract';
 import { CHAT_SEND_TIMEOUT_MS, NOTIFICATION_LOCK } from './notification-lock';
 import { ChatDelivery } from './chat-delivery';
-import { discordConfig, exchangeDiscordCode, sendDiscord } from './discord';
+import {
+  discordConfig,
+  discordInstallUrl,
+  exchangeDiscordCode,
+  sendDiscord,
+} from './discord';
+
+const DISCORD_TEST_COOLDOWN_MS = 10_000;
+const DISCORD_TEST_MESSAGE =
+  'Your 1694 notifications are connected. Votes by DReps you follow will arrive here.';
 
 const followedVote = "'followed-drep-vote'";
 
@@ -246,11 +257,42 @@ export class AdderNotifications {
   }
 
   async discordStatus(owner: GovernanceIdentity) {
+    const discord = this.enabled() ? discordConfig(this.config) : null;
     return {
-      enabled: this.enabled() && Boolean(discordConfig(this.config)),
+      enabled: Boolean(discord),
       ...(await this.discord.status(noticeRecipient(owner))),
+      invite: discord?.invite ?? null,
+      install: discord ? discordInstallUrl(discord.clientId) : null,
     };
   }
+
+  /**
+   * Sends a test DM to the linked Discord user, so the person sees at once whether the bot
+   * shares a server with them. Throttled per identity; never queued or retried.
+   */
+  async testDiscord(owner: GovernanceIdentity) {
+    const discord = this.requireDiscord();
+    const recipient = noticeRecipient(owner);
+    const userId = await this.discord.destination(recipient);
+    if (!userId) throw new ConflictException('Discord is not connected');
+    const last = this.discordTests.get(recipient) ?? 0;
+    if (Date.now() - last < DISCORD_TEST_COOLDOWN_MS)
+      throw new HttpException('Wait before sending another test', 429);
+    this.discordTests.set(recipient, Date.now());
+    let delivered = false;
+    try {
+      delivered = await sendDiscord(
+        discord.botToken,
+        userId,
+        DISCORD_TEST_MESSAGE,
+      );
+    } catch {
+      // Never log Discord responses: they may echo request details.
+    }
+    return { delivered };
+  }
+
+  private readonly discordTests = new Map<string, number>();
 
   async retryDiscord(owner: GovernanceIdentity) {
     this.requireDiscord();
@@ -274,6 +316,7 @@ export class AdderNotifications {
       url: url.href,
       expiresInSeconds: 600,
       invite: discord.invite ?? null,
+      install: discordInstallUrl(discord.clientId),
     };
   }
 

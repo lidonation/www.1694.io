@@ -253,3 +253,12 @@ the Adder webhook, exactly like Telegram.
   setting leaves Discord off (`enabled: false`, link `503`) without affecting Telegram or
   the inbox. Preview and Mainnet use separate Discord applications, bots and servers.
 - **Preferences.** `channels` gains `discord`, available for followed-DRep votes only.
+- **Guided setup.** Connecting Discord opens a three-step vertical setup on the settings
+  page: connect the account, let the bot reach you, all set. While a consent link is open
+  the page polls status every three seconds, so approval in the Discord tab ticks the first
+  step off live. Step two offers both ways to share a server with the bot: join the 1694
+  server (`invite`) or add the public bot, with no permissions, to a server the person
+  already uses (`install`, returned by status and link). `POST /voting-center/discord/test`
+  then sends a real test DM and reports `{delivered}`; it needs a linked account (`409`),
+  is throttled to one per ten seconds per identity (`429`) and is never queued or retried.
+  A connected account can reopen the setup from the row with **Test delivery**.

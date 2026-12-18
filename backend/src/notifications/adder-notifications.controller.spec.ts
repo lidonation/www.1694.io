@@ -39,6 +39,7 @@ const notifications = {
   beginDiscordLink: vi.fn(),
   unlinkDiscord: vi.fn(),
   retryDiscord: vi.fn(),
+  testDiscord: vi.fn(),
   completeDiscordLink: vi.fn(),
 };
 const subscriptions = {
@@ -177,8 +178,11 @@ describe('notification route authentication with production middleware', () => {
         .send({ role: 'drep', credential: owner.credential, drep: 'drep1' })
         .expect(409);
     }
-    for (const channel of ['telegram', 'discord'])
-      for (const action of ['link', 'unlink', 'retry']) {
+    for (const [channel, actions] of [
+      ['telegram', ['link', 'unlink', 'retry']],
+      ['discord', ['link', 'unlink', 'retry', 'test']],
+    ] as const)
+      for (const action of actions) {
         await request(app.getHttpServer() as Server)
           .post(`/voting-center/${channel}/${action}`)
           .set('Origin', 'https://1694.io')
@@ -193,6 +197,7 @@ describe('notification route authentication with production middleware', () => {
     expect(notifications.beginDiscordLink).not.toHaveBeenCalled();
     expect(notifications.unlinkDiscord).not.toHaveBeenCalled();
     expect(notifications.retryDiscord).not.toHaveBeenCalled();
+    expect(notifications.testDiscord).not.toHaveBeenCalled();
   });
 });
 
