@@ -7,7 +7,10 @@ workflow:
   auto_cancel:
     on_new_commit: none
   rules:
-    # The release back-merge is checked in its MR pipeline; do not redeploy its push.
+    # A release snapshot gets only an MR pipeline, even before its MR exists.
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^release-sync-v[0-9]+\.[0-9]+\.[0-9]+$/'
+      when: never
+    # Do not redeploy the resulting dev merge.
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "dev" && $CI_COMMIT_MESSAGE =~ /^chore\(release\): merge v[^ ]+ back into dev/'
       when: never
     # Protect canonical refs, including other merge requests originating from main.
@@ -451,6 +454,9 @@ test_deploy_config:
     - sh ci/tests/entrypoint-placeholder.test.sh
     - sh ci/tests/frontend-runtime-env.test.sh
   rules: &test_rules
+    - &skip_release_sync
+      if: &release_sync '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_SOURCE_PROJECT_ID == $CI_MERGE_REQUEST_PROJECT_ID && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev" && ($CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == "main" || $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME =~ /^release-sync-v[0-9]+\.[0-9]+\.[0-9]+$/)'
+      when: never
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main"'
 
@@ -469,6 +475,7 @@ test_payload_chart:
     - sh cms/tests/chart.test.sh
     - sh cms/tests/deploy.test.sh
   rules: &payload_test_rules
+    - *skip_release_sync
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || ($CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "dev" && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH)'
       changes: [cms/**/*, frontend/content/workstreams.en.json, frontend/content/groups.json, frontend/src/lib/workstreams/schema.mjs, .gitlab-ci.yml]
 
@@ -495,6 +502,21 @@ test_payload:
     - npm run check
     - CMS_TEST_PG_HOST=cms-test-db CMS_TEST_PG_USER="$POSTGRES_USER" PGPASSWORD="$POSTGRES_PASSWORD" sh tests/verify.sh
   rules: *payload_test_rules
+
+# Keep a single MR job, with no checkout or application dependencies.
+release_sync:
+  stage: test
+  image: node:26.13.1-bookworm
+  variables:
+    GIT_STRATEGY: none
+  cache: []
+  before_script: []
+  script:
+    # A lookalike branch must not qualify with a non-main commit.
+    - main_sha=$(git ls-remote --exit-code "$CI_REPOSITORY_URL" refs/heads/main)
+    - test "${main_sha%%[[:space:]]*}" = "$CI_COMMIT_SHA"
+  rules:
+    - if: *release_sync
 
 # Tags, changelogs and versions each main release, then back-merges into dev
 # (docs/specs/semver-release.md). One-time setup (maintainer): a project access

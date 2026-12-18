@@ -72,12 +72,17 @@ class AutoCancelTests(unittest.TestCase):
                   CI_MERGE_REQUEST_SOURCE_BRANCH_NAME='main',
                   CI_MERGE_REQUEST_TARGET_BRANCH_NAME='dev')
         self.assertEqual(self.policy(**mr), 'none')
-        for name in TEST_JOBS:
-            with self.subTest(job=name):
-                job = self.config[name]
-                rule = next(rule for rule in job['rules'] if matches(rule, mr))
-                self.assertEqual(rule.get('when', job.get('when', 'on_success')), 'on_success')
-                self.assertFalse(rule.get('allow_failure', job.get('allow_failure', False)))
+        mr.update(CI_MERGE_REQUEST_PROJECT_ID='13', CI_MERGE_REQUEST_SOURCE_PROJECT_ID='13')
+        self.assertEqual(self.started_jobs(mr), {'release_sync'})
+        mr['CI_MERGE_REQUEST_SOURCE_BRANCH_NAME'] = 'release-sync-v2.24.0'
+        self.assertEqual(self.policy(CI_COMMIT_BRANCH='release-sync-v2.24.0'), 'suppressed')
+        self.assertEqual(self.started_jobs(mr), {'release_sync'})
+        for change in [dict(CI_MERGE_REQUEST_SOURCE_PROJECT_ID='99'),
+                       dict(CI_MERGE_REQUEST_TARGET_BRANCH_NAME='main'),
+                       dict(CI_MERGE_REQUEST_SOURCE_BRANCH_NAME='release-sync-v2.24.0-fix')]:
+            self.assertEqual(self.started_jobs({**mr, **change}), TEST_JOBS | CMS_TEST_JOBS)
+
+    def started_jobs(self, mr):
         # Allowlist: any other job (a new build, deploy or mirror) must not start here.
         started = set()
         for name, job in self.config.items():
@@ -85,7 +90,7 @@ class AutoCancelTests(unittest.TestCase):
                 rule = next((rule for rule in job.get('rules', []) if matches(rule, mr)), None)
                 if rule is not None and rule.get('when') != 'never':
                     started.add(name)
-        self.assertEqual(started, TEST_JOBS | CMS_TEST_JOBS)
+        return started
 
     def test_release_backmerge_push_suppression_is_scoped(self):
         push = dict(CI_COMMIT_BRANCH='dev', CI_COMMIT_MESSAGE='chore(release): merge v2.0.0 back into dev')
@@ -104,7 +109,7 @@ class AutoCancelTests(unittest.TestCase):
                   'weblate_screenshots', 'payload-preview', 'payload-production'}
         jobs = {name: job for name, job in self.config.items()
                 if not name.startswith('.') and isinstance(job, dict) and 'script' in job}
-        self.assertEqual(len(jobs), 21)
+        self.assertEqual(len(jobs), 22)
         default_interruptible = self.config['default']['interruptible']
         self.assertIs(default_interruptible, True)
         for name, job in jobs.items():
