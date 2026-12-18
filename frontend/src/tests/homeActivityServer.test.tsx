@@ -7,7 +7,10 @@ import {
   QueryClientProvider,
   dehydrate,
 } from '@tanstack/react-query';
-import { renderToString } from 'react-dom/server';
+import { renderToPipeableStream } from 'react-dom/server';
+import { PassThrough } from 'node:stream';
+import { text } from 'node:stream/consumers';
+import type { ReactNode } from 'react';
 import { NextIntlClientProvider } from 'next-intl';
 import Page from '@/app/[locale]/page';
 import messages from '../../messages/en.json';
@@ -58,6 +61,7 @@ test('public seed requests exactly seven with the delegation floor, no session, 
   );
   expect(options).toMatchObject({
     cache: 'no-store',
+    credentials: 'omit',
     redirect: 'error',
     headers: { Accept: 'application/json' },
   });
@@ -88,12 +92,25 @@ test.each(['non-ok', 'malformed', 'throw', 'group'])(
   },
 );
 
-test('Home renders the hydrated entries and profile links in anonymous HTML without executable scripts', async () => {
+function renderHomeToHTML(page: ReactNode) {
+  const output = new PassThrough();
+  const render = renderToPipeableStream(page, {
+    onAllReady: () => {
+      render.pipe(output);
+    },
+    onError: (error) => {
+      output.destroy(error as Error);
+    },
+  });
+  return text(output);
+}
+
+test('Home emits the seeded entries, profile links and JSON-LD in anonymous HTML', async () => {
   fetcher.mockImplementation(async (url) => ({
     ok: true,
     json: async () => (String(url).includes('/metrics') ? metrics : page),
   }));
-  const html = renderToString(
+  const html = await renderHomeToHTML(
     <QueryClientProvider client={new QueryClient()}>
       <NextIntlClientProvider
         locale="en"
@@ -112,14 +129,11 @@ test('Home renders the hydrated entries and profile links in anonymous HTML with
   expect(html).toContain('A note');
   expect(html).toContain('href="/dreps/alice/timeline"');
   expect(html).toContain('Epoch');
-  expect(html.match(/<script[^>]*>/g)).toEqual([
-    '<script type="application/ld+json">',
-  ]);
+  expect(html.match(/<script type="application\/ld\+json">/g)).toHaveLength(1);
 });
-vi.mock('@/components/home/HomePanels', async () => {
-  const { HomeActivity } = await import('@/components/home/HomeActivity');
-  return { HomePanels: HomeActivity };
-});
+vi.mock('@/components/home/HomePanels', () => ({
+  HomePanels: ({ activity }: { activity: ReactNode }) => activity,
+}));
 vi.mock('@/components/1694.io/LegacyCipRedirect', () => ({
   LegacyCipRedirect: () => null,
 }));
@@ -132,22 +146,27 @@ vi.mock('@/navigation', () => ({
 
 test('server outages are readable errors, not loading skeletons or successful empty snapshots', async () => {
   fetcher.mockRejectedValue(new Error('offline'));
-  const html = renderToString(
+  const html = await renderHomeToHTML(
     <QueryClientProvider client={new QueryClient()}>
       <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>
         {await Page({ params: Promise.resolve({ locale: 'en' }) })}
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );
-  expect(html).toContain('We could not load the governance outlook');
+  // The streamed placeholder may precede the panel; judge the live panel itself.
+  const fromOutlook = html.slice(
+    html.indexOf('aria-labelledby="governance-outlook"'),
+  );
+  const outlook = fromOutlook.slice(0, fromOutlook.indexOf('</section>'));
+  expect(outlook).toContain('We could not load the governance outlook');
+  expect(outlook).not.toContain('Loading governance outlook');
   expect(html).toContain('We could not load recent activity');
-  expect(html).not.toContain('Loading governance outlook');
   expect(html).not.toContain('No recent activity');
   expect(html).toContain('Browse all DReps');
   expect(html).not.toMatch(/₳\s*0\.00/);
 });
 
-test('Home waits for a request before starting both public reads concurrently', async () => {
+test('Home waits for a request and starts both public reads without waiting to return its shell', async () => {
   const request = Promise.withResolvers<void>();
   const pending = Promise.withResolvers<{ ok: boolean }>();
   vi.mocked(connection).mockReturnValue(request.promise);
@@ -161,6 +180,7 @@ test('Home waits for a request before starting both public reads concurrently', 
     expect(
       fetcher.mock.calls.map(([url]) => new URL(url).pathname).sort(),
     ).toEqual(['/base/misc/activity', '/base/misc/metrics']);
+    await result;
   } finally {
     request.resolve();
     pending.resolve({ ok: false });

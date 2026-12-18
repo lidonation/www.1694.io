@@ -1,10 +1,12 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useFormatter, useTranslations, useNow } from 'next-intl';
 import { GlobalSearch } from '@/components/search/GlobalSearch';
 import { headerDestinations as routes } from '@/components/layout/header.types';
 import { useGetMetricsQuery } from '@/hooks/useGetMetricsQuery';
 import { isMetricsStale } from '@/lib/metricsFreshness';
+import type { Metrics } from '../../../types/commonTypes';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import { Alert } from '@/components/ui/Alert';
@@ -25,50 +27,51 @@ function RefetchButton({
 }: {
   label: string;
   fetching: boolean;
-  onRefetch: () => unknown;
+  onRefetch?: () => unknown;
 }) {
   return (
     <Button
       variant="secondary"
       disabled={fetching}
-      onClick={() => void onRefetch()}
+      onClick={() => void onRefetch?.()}
     >
       {label}
     </Button>
   );
 }
 
-export function GovernanceOutlook({
-  initialUnavailable = false,
+function OutlookPanel({
+  data,
+  loading,
+  error,
+  fetching = false,
+  onRefetch,
+  pending = false,
 }: {
-  initialUnavailable?: boolean;
+  data?: Metrics;
+  loading: boolean;
+  error: boolean;
+  fetching?: boolean;
+  onRefetch?: () => unknown;
+  /** Streaming placeholder: same shape, distinct ids, no live-panel hooks. */
+  pending?: boolean;
 }) {
   const format = useFormatter();
   const t = useTranslations('homeOpening');
-  const {
-    metrics,
-    isMetricsLoading: queryLoading,
-    isMetricsError: queryError,
-    isMetricsFetching,
-    refetchMetrics,
-  } = useGetMetricsQuery('home');
   const now = useNow({ updateInterval: 60000 }).getTime();
-  const data = metrics;
-  // A server failure stays an error until a real client response arrives.
-  const error = queryError || (initialUnavailable && !data);
-  const loading = queryLoading && !error;
   // Retained figures after a failed refresh are stale; otherwise use provenance.
   const stale = !loading && (error ? !!data : isMetricsStale(data, now));
   const live = !stale && !loading && !error && (data?.liveProposals ?? 0) > 0;
+  const headingId = pending
+    ? 'governance-outlook-pending'
+    : 'governance-outlook';
   return (
     <section
-      aria-labelledby="governance-outlook"
+      aria-labelledby={headingId}
+      data-home-panel-loading={pending ? 'metrics' : undefined}
       className="bg-surface-raised border-border-subtle rounded-large p-space-5 min-w-0 border"
     >
-      <h2
-        id="governance-outlook"
-        className="type-title-sm text-text-primary mb-space-4"
-      >
+      <h2 id={headingId} className="type-title-sm text-text-primary mb-space-4">
         {t('outlook')}
       </h2>
       {loading ? (
@@ -114,8 +117,8 @@ export function GovernanceOutlook({
           </Alert>
           <RefetchButton
             label={t('tryAgain')}
-            fetching={isMetricsFetching}
-            onRefetch={refetchMetrics}
+            fetching={fetching}
+            onRefetch={onRefetch}
           />
         </div>
       ) : null}
@@ -135,8 +138,8 @@ export function GovernanceOutlook({
           {stale && !error ? (
             <RefetchButton
               label={t('checkAgain')}
-              fetching={isMetricsFetching}
-              onRefetch={refetchMetrics}
+              fetching={fetching}
+              onRefetch={onRefetch}
             />
           ) : null}
           <Button variant="secondary" href={routes.analytics}>
@@ -148,11 +151,41 @@ export function GovernanceOutlook({
   );
 }
 
-export function HomeOpening({
+export function GovernanceOutlook({
   initialUnavailable = false,
 }: {
   initialUnavailable?: boolean;
 }) {
+  const {
+    metrics,
+    isMetricsLoading: queryLoading,
+    isMetricsError: queryError,
+    isMetricsFetching,
+    refetchMetrics,
+  } = useGetMetricsQuery('home');
+  // A server failure stays an error until a real client response arrives.
+  const error = queryError || (initialUnavailable && !metrics);
+  return (
+    <OutlookPanel
+      data={metrics}
+      loading={queryLoading && !error}
+      error={error}
+      fetching={isMetricsFetching}
+      onRefetch={refetchMetrics}
+    />
+  );
+}
+
+/**
+ * The outlook's own loading shape while its server seed streams. It touches no
+ * query: a cache entry created here would make the streamed HydrationBoundary
+ * defer its seed to an effect, so server HTML would lose the figures.
+ */
+export function GovernanceOutlookPlaceholder() {
+  return <OutlookPanel loading error={false} pending />;
+}
+
+export function HomeOpening({ outlook }: { outlook: ReactNode }) {
   const t = useTranslations('homeOpening');
   return (
     <div className="home-opening gap-space-6 grid min-w-0 lg:grid-cols-12">
@@ -174,9 +207,7 @@ export function HomeOpening({
           <Link href={routes.aboutDreps}>{t('about')}</Link>
         </div>
       </section>
-      <div className="lg:sticky-rail min-w-0 lg:col-span-5">
-        <GovernanceOutlook initialUnavailable={initialUnavailable} />
-      </div>
+      <div className="lg:sticky-rail min-w-0 lg:col-span-5">{outlook}</div>
     </div>
   );
 }

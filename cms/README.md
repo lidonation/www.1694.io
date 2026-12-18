@@ -66,7 +66,7 @@ Both `voltaire-preview` and `voltaire` hold the same Secret names, with differen
 | `cms-payload-session` | `PAYLOAD_SECRET` | `sessionSecret` |
 | `cms-payload-runtime-config-read` | `RUNTIME_CONFIG_READ_TOKEN` | `runtimeConfig.readTokenSecret`, shared with the backend's `backend.runtimeConfig.readTokenSecret` |
 | `cms-payload-backup` | `ACCESS_KEY_ID`, `SECRET_ACCESS_KEY`, `REGION` | `database.backup.credentialsSecret` |
-| `cms-governance-db-ro` | `username`, `password`, `host`, `port`, `dbname` | Read-only login (`cms_governance_ro`) on the app database. It can only `SELECT` the governance tables, and its sessions default to read-only with a 5 s statement timeout. Not wired into the chart yet. |
+| `cms-governance-db-ro` | `username`, `password`, `host`, `port`, `dbname` | Read-only login (`cms_governance_ro`) on the app database. It can only `SELECT` the off-chain `budget_upstream_*` tables, and its sessions default to read-only with a 5 s statement timeout. It never gets chain tables: chain models come from the gateway ([spec](../docs/specs/cms-external-models.md)). Not wired into the chart yet. |
 
 Backups go to `s3://cms-payload-backups/<namespace>` on the in-cluster RustFS (`https://storage.2lovelaces.com`) while the B2 account is suspended. Each environment's RustFS user (`cms-payload-backup-<namespace>`) can write only its own prefix. This is not off-cluster. When B2 returns, provision a scoped B2 key, replace `cms-payload-backup`, and update `destination` and `endpoint` in both `PAYLOAD_OPS_VALUES` variables.
 

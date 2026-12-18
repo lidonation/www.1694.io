@@ -612,10 +612,15 @@ when that independent source is unavailable. This is not deployed-host validatio
 Home loads the existing public metrics and seven-item activity page concurrently
 at request time. It skips build-time prerendering because the release image
 receives the API URL at container startup. Both requests use `no-store`, a
-five-second timeout, an allowlisted
-response and no forwarded visitor credentials. The existing query keys hydrate
-inside one boundary. Metrics stay query-fresh for the backend's 60-second cache
-window; Check again/Try again still refresh explicitly. A failed refresh retains
+five-second timeout, an allowlisted response and no forwarded visitor
+credentials. The heading, search and editorial content stream without waiting
+for either read. Each panel hydrates its existing query key in a separate
+Suspense boundary whose fallback is the panel itself with `pending` set: the
+same loading shape, its query disabled, so nothing shifts or fetches while the
+server seed streams. Activity observes metrics freshness without starting a
+competing request; it omits the current-epoch marker until fresh metrics are
+available. Metrics stay query-fresh for the backend's 60-second cache window;
+Check again/Try again still refresh explicitly. A failed refresh retains
 the last successful figures with error/stale treatment, not invented zeroes.
 Server failures render existing unavailable panels while client recovery runs.
 
@@ -635,6 +640,9 @@ startup. For a build-time API URL instead, build with
 
 The fixture checks anonymous script-stripped HTML, fresh/partial/stale/down
 states, public-only hydration data, credential isolation and real-browser refresh.
+It also holds each server request independently until Chromium sees the heading,
+search trigger, editorial content and other panel, then releases or rejects it
+and checks recovery via the existing retry control.
 Set `HOME_SNAPSHOT_BASELINE` to another equivalently built frontend directory to
 compare three alternating cold-browser navigations with warm server processes.
 `HOME_SNAPSHOT_EVIDENCE` optionally saves the result JSON. Ports 19460–19463 must

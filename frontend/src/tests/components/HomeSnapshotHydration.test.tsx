@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import {
   QueryClient,
   QueryClientProvider,
@@ -6,13 +6,25 @@ import {
   dehydrate,
 } from '@tanstack/react-query';
 import { expect, test, vi } from 'vitest';
-import { HomeOpening } from '@/components/home/HomeOpening';
+import {
+  GovernanceOutlook,
+  GovernanceOutlookPlaceholder,
+} from '@/components/home/HomeOpening';
+import {
+  HomeActivity,
+  HomeActivityPlaceholder,
+} from '@/components/home/HomeActivity';
 import { homeMetricsFixture } from '../fixtures/homeMetrics';
+import { homeActivityFixture } from '../fixtures/homeActivity';
 import { metricsQueryKeyFor } from '../../../types/metrics';
 import { renderUi } from './ui/helpers';
 const request = vi.hoisted(() => vi.fn());
+const activityRequest = vi.hoisted(() => vi.fn());
 vi.mock('@/services/requests/getGeneralMetrics', () => ({
   getMetrics: request,
+}));
+vi.mock('@/services/requests/getHomeActivity', () => ({
+  getHomeActivity: activityRequest,
 }));
 vi.mock('@/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
@@ -36,7 +48,7 @@ test.each(['outage', 'malformed'] as const)(
     const { unmount } = renderUi(
       <QueryClientProvider client={client}>
         <HydrationBoundary state={dehydrate(seed)}>
-          <HomeOpening />
+          <GovernanceOutlook />
         </HydrationBoundary>
       </QueryClientProvider>,
     );
@@ -83,7 +95,7 @@ test('a server failure is an error until a real successful client response repla
   });
   const { unmount } = renderUi(
     <QueryClientProvider client={client}>
-      <HomeOpening initialUnavailable />
+      <GovernanceOutlook initialUnavailable />
     </QueryClientProvider>,
   );
   expect(screen.getByRole('alert')).toHaveTextContent('We could not load');
@@ -91,6 +103,66 @@ test('a server failure is an error until a real successful client response repla
   recover(homeMetricsFixture);
   await waitFor(() => expect(screen.getByText('812 / 1,204')).toBeVisible());
   expect(screen.queryByRole('alert')).toBeNull();
+  unmount();
+  client.clear();
+});
+
+test('streaming placeholders render each panel loading shape without touching the query cache', () => {
+  request.mockReset();
+  activityRequest.mockReset();
+  const client = new QueryClient();
+  const { container, unmount } = renderUi(
+    <QueryClientProvider client={client}>
+      <GovernanceOutlookPlaceholder />
+      <HomeActivityPlaceholder />
+    </QueryClientProvider>,
+  );
+  expect(screen.getByText('Loading governance outlook…')).toBeVisible();
+  expect(
+    container.querySelector('[data-home-panel-loading="metrics"]'),
+  ).not.toBeNull();
+  expect(
+    container.querySelector('[data-home-panel-loading="activity"]'),
+  ).not.toBeNull();
+  // Live-panel hooks stay unique to the streamed content.
+  expect(container.querySelector('#governance-outlook')).toBeNull();
+  expect(container.querySelector('[data-home-activity]')).toBeNull();
+  expect(screen.getByRole('link', { name: /See all activity/ })).toBeVisible();
+  expect(screen.queryByRole('alert')).toBeNull();
+  // A cache entry here would defer the streamed seed's hydration to an effect.
+  expect(client.getQueryCache().getAll()).toHaveLength(0);
+  expect(request).not.toHaveBeenCalled();
+  expect(activityRequest).not.toHaveBeenCalled();
+  unmount();
+  client.clear();
+});
+
+test('activity observes home metrics without requesting them before the outlook seed', async () => {
+  request.mockReset();
+  activityRequest.mockReset();
+  activityRequest.mockResolvedValue(homeActivityFixture);
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const { container, unmount } = renderUi(
+    <QueryClientProvider client={client}>
+      <HomeActivity />
+    </QueryClientProvider>,
+  );
+  await waitFor(() =>
+    expect(container.querySelectorAll('[data-entry-id]')).toHaveLength(7),
+  );
+  expect(screen.queryByText('Current epoch')).toBeNull();
+  expect(request).not.toHaveBeenCalled();
+  // The outlook seed arriving later turns on the current-epoch marker.
+  act(() =>
+    client.setQueryData(metricsQueryKeyFor('home'), {
+      ...homeMetricsFixture,
+      updatedAt: new Date(Date.now() - 1000).toISOString(),
+    }),
+  );
+  await waitFor(() => expect(screen.getByText('Current epoch')).toBeVisible());
+  expect(request).not.toHaveBeenCalled();
   unmount();
   client.clear();
 });

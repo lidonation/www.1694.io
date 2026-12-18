@@ -9,9 +9,13 @@ import {
 import { metricsResponse } from '@/lib/metricsResponse';
 import { useQuery } from '@tanstack/react-query';
 
-export const useGetMetricsQuery = (scope?: MetricsScope) => {
+export const useGetMetricsQuery = (
+  scope?: MetricsScope,
+  { enabled = true } = {},
+) => {
   const { data, isLoading, isError, isFetching, refetch } = useQuery<Metrics>({
     queryKey: metricsQueryKeyFor(scope),
+    enabled,
     staleTime: METRICS_REFRESH_AFTER_MS,
     queryFn: async () =>
       metricsResponse.parse(await getMetrics(scope)) as Metrics,
