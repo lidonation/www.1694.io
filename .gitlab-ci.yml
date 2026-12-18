@@ -239,6 +239,8 @@ app-preview:
         --set image.tag=$CI_APPLICATION_TAG \
         --set-string claimMail.mode="$claim_mail_mode" \
         --set analytics.delegationCountEnabled="${DELEGATION_COUNT_ENABLED:-false}" \
+        --set analytics.delegationSizesEnabled="${DELEGATION_SIZES_ENABLED:-false}" \
+        --set analytics.delegationMovementsEnabled="${DELEGATION_MOVEMENTS_ENABLED:-false}" \
         --set analytics.delegationStakeEnabled="${DELEGATION_STAKE_ENABLED:-${PREVIEW_DELEGATION_STAKE_ENABLED:-false}}" \
         --set backend.govtoolBudgetArchiveEnabled=true \
         --set backend.actionSentimentReadEnabled="${PREVIEW_ACTION_SENTIMENT_READ_ENABLED:-true}" \
@@ -318,6 +320,8 @@ production:
         --set image.tag=$CI_APPLICATION_TAG \
         --set-string claimMail.mode=live \
         --set analytics.delegationCountEnabled="${DELEGATION_COUNT_ENABLED:-false}" \
+        --set analytics.delegationSizesEnabled="${DELEGATION_SIZES_ENABLED:-false}" \
+        --set analytics.delegationMovementsEnabled="${DELEGATION_MOVEMENTS_ENABLED:-false}" \
         --set analytics.delegationStakeEnabled="${DELEGATION_STAKE_ENABLED:-false}" \
         --set-string backend.votingCenterWalletSecret="${VOTING_CENTER_WALLET_SECRET:-}" \
         --set backend.votingCenterSurveyPublishEnabled="${VOTING_CENTER_SURVEY_PUBLISH_ENABLED:-false}" \

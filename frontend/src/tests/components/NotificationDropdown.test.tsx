@@ -22,6 +22,8 @@ const state = vi.hoisted(() => ({
   unread: vi.fn(),
   openModal: vi.fn(),
   alert: vi.fn(),
+  follows: [] as { drep: string }[],
+  follow: vi.fn(),
 }));
 vi.mock('@/hooks/useTelegramNotifications', () => ({
   useTelegramNotifications: () => ({
@@ -76,12 +78,12 @@ vi.mock('@/hooks/useVotingCenterNotifications', () => ({
 }));
 vi.mock('@/hooks/useNotificationSubscriptions', () => ({
   useNotificationSubscriptions: () => ({
-    data: { enabled: false, items: [] },
+    data: { enabled: false, items: state.follows },
     isPending: false,
     isError: false,
-    refetch: vi.fn(),
+    refetch: async () => ({}),
   }),
-  updateNotificationSubscription: vi.fn(),
+  updateNotificationSubscription: state.follow,
 }));
 function item(id: number, read = false, archived = false): Notification {
   return {
@@ -113,6 +115,7 @@ beforeEach(() => {
     governance: null,
     votingItems: [],
     votingFetching: false,
+    follows: [],
   });
   state.read.mockResolvedValue(undefined);
   state.unread.mockResolvedValue(undefined);
@@ -367,5 +370,87 @@ test('a background refetch keeps Voting Center notices and the unread badge on s
   expect(within(panel).getByText('Still here')).toBeVisible();
   expect(
     within(panel).queryByText('Loading notifications…'),
+  ).not.toBeInTheDocument();
+});
+
+const lido = `drep1${'a'.repeat(51)}`;
+const delegator = {
+  role: 'delegator',
+  credential: 'stake1owner',
+  delegatedTo: lido,
+  drepName: 'Lido Nation',
+} as GovernanceSession;
+const followedVote = (id: number, choice: string): Notification => ({
+  ...item(id),
+  title: 'A DRep you follow voted',
+  message: `${lido} voted ${choice} on ${String(id).repeat(64)}#0.`,
+});
+
+test('folds a run of votes by one DRep into a named group with each choice and action', async () => {
+  state.signedIn = false;
+  state.governance = delegator;
+  state.votingItems = [followedVote(1, 'Yes'), followedVote(2, 'Abstain')];
+  state.votingMark.mockResolvedValue(undefined);
+  state.votingRefetch.mockResolvedValue({});
+  const { container } = renderUi(<NotificationDrawer />);
+  const panel = await open();
+  const group = within(panel).getByRole('button', {
+    name: /Lido Nation voted on 2 actions/,
+  });
+  expect(group).toHaveAttribute('aria-expanded', 'true');
+  expect(within(panel).queryByText(lido)).not.toBeInTheDocument();
+  expect(
+    within(panel).getByRole('link', { name: '11111111…111111#0' }),
+  ).toHaveAttribute(
+    'href',
+    expect.stringMatching(/\/cardano-governance-actions\/1{64}%230$/),
+  );
+  expect(within(panel).getAllByText('Abstain')).toHaveLength(2);
+  await expectNoAxeViolations(container);
+  await act(async () => {
+    fireEvent.click(
+      within(panel).getAllByRole('button', {
+        name: 'Mark A DRep you follow voted as read',
+      })[0],
+    );
+  });
+  expect(state.votingMark).toHaveBeenCalledWith(1, true);
+  fireEvent.click(group);
+  expect(group).toHaveAttribute('aria-expanded', 'false');
+  expect(
+    within(panel).queryByRole('link', { name: '11111111…111111#0' }),
+  ).not.toBeInTheDocument();
+});
+
+test('an empty inbox with nothing followed offers the delegated DRep and follows it', async () => {
+  state.signedIn = false;
+  state.governance = delegator;
+  state.follow.mockImplementation(async () => {
+    state.follows = [{ drep: lido }];
+  });
+  renderUi(<NotificationDrawer />);
+  const panel = await open();
+  expect(within(panel).getByText('Nothing to show yet')).toBeVisible();
+  await act(async () => {
+    fireEvent.click(
+      within(panel).getByRole('button', { name: 'Follow Lido Nation' }),
+    );
+  });
+  expect(state.follow).toHaveBeenCalledWith(lido, false, delegator);
+  expect(
+    within(panel).getByText('You are following Lido Nation'),
+  ).toBeVisible();
+});
+
+test('an empty inbox with followed DReps says how many are followed', async () => {
+  state.signedIn = false;
+  state.governance = delegator;
+  state.follows = [{ drep: lido }, { drep: `drep1${'b'.repeat(51)}` }];
+  renderUi(<NotificationDrawer />);
+  const panel = await open();
+  expect(within(panel).getByText('You’re all caught up')).toBeVisible();
+  expect(within(panel).getByText(/Following 2 DReps\./)).toBeVisible();
+  expect(
+    within(panel).queryByRole('button', { name: /^Follow/ }),
   ).not.toBeInTheDocument();
 });

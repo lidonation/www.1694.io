@@ -24,6 +24,10 @@ vi.mock('@/hooks/useTelegramNotifications', () => ({
   }),
   updateTelegramNotifications: vi.fn(),
 }));
+// The preference grid has its own tests; here it would answer the same mocked requests.
+vi.mock('@/components/notifications/NotificationPreferenceGrid', () => ({
+  NotificationPreferenceGrid: () => null,
+}));
 vi.mock('@/services/axiosInstance', () => ({
   default: { get: vi.fn(), post: vi.fn() },
 }));
@@ -59,10 +63,13 @@ beforeEach(() => {
 });
 test('requires a verified session and never claims Telegram is connected', () => {
   mount(null);
-  expect(screen.getByText(/Verify your governance session/)).toBeVisible();
   expect(
-    screen.queryByText('Telegram verified and connected.'),
-  ).not.toBeInTheDocument();
+    screen.getByRole('heading', { name: 'Verify your governance session' }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole('link', { name: 'Go to the Voting Center' }),
+  ).toHaveAttribute('href', '/en/voting-center');
+  expect(screen.queryByText('Connected')).not.toBeInTheDocument();
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   expect(axiosInstance.get).not.toHaveBeenCalled();
 });
@@ -89,23 +96,21 @@ test('agent can enter a DRep; submit and remove use verified-session endpoints',
   vi.mocked(axiosInstance.get).mockResolvedValue(
     response(session, [{ drep: followed }]),
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Subscribe on-site' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Follow' }));
   await screen.findByText('On-site subscription preference saved.');
   expect(axiosInstance.post).toHaveBeenCalledWith(
     '/voting-center/subscriptions',
     { drep: followed, role: session.role, credential: session.credential },
   );
   vi.mocked(axiosInstance.get).mockResolvedValue(response());
-  fireEvent.click(
-    screen.getByRole('button', { name: `Unsubscribe from ${followed}` }),
-  );
+  fireEvent.click(screen.getByRole('button', { name: `Unfollow ${followed}` }));
   await screen.findByText('Subscription removed.');
   expect(axiosInstance.post).toHaveBeenCalledWith(
     '/voting-center/subscriptions/remove',
     { drep: followed, role: session.role, credential: session.credential },
   );
   await expectNoAxeViolations(
-    screen.getByRole('heading', { name: 'DRep subscriptions' }).parentElement!,
+    screen.getByRole('heading', { name: 'Following' }).closest('section')!,
   );
 });
 test('refuses another identity response and can retry', async () => {
@@ -132,11 +137,9 @@ test('pending and failed writes do not report saved subscriptions', async () => 
   fireEvent.input(await screen.findByRole('textbox', { name: 'DRep ID' }), {
     target: { value: followed },
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Subscribe on-site' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Follow' }));
   await waitFor(() => expect(axiosInstance.post).toHaveBeenCalledTimes(1));
-  expect(
-    screen.getByRole('button', { name: 'Subscribe on-site' }),
-  ).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Follow' })).toBeDisabled();
   await act(async () => reject(new Error('offline')));
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'We could not save your change. Try again.',

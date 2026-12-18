@@ -43,6 +43,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
 import { EntitiesModule } from './entity-registry/entities.module';
 import { FundingGroupsModule } from './funding-groups/funding-groups.module';
 import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
+import { HandleModule } from './handles/handle.module';
 
 @Module({
   imports: [
@@ -81,6 +82,7 @@ import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
     HistoryModule,
     DbModule,
     RuntimeConfigModule,
+    HandleModule,
     RepositoryModule,
     GovernanceModule,
     DrepModule,

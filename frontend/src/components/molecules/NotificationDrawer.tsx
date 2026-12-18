@@ -1,6 +1,5 @@
 'use client';
 import { DateValue } from '@/components/formatting/Values';
-import { NotificationSubscriptions } from './NotificationSubscriptions';
 
 import { lazy, Suspense, useState } from 'react';
 import { useGovernanceSession } from '@/components/votingCenter/useVotingCenter';
@@ -19,8 +18,22 @@ import {
 } from '@ui-sdk/react/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
 import { Icon } from '@/components/ui/Icon';
-import { tooltipContent } from '@/components/ui/classes';
+import { focusRing, tooltipContent } from '@/components/ui/classes';
 import { Button } from '@/components/ui/Button';
+import { Button as UiButton } from '@ui-sdk/react/button';
+import { cx } from '@/components/ui/classes';
+import { shortenDRepId, drepInitials } from '@/lib/drepListIdentity';
+import {
+  groupInbox,
+  type FollowedVote,
+  type InboxEntry,
+} from '@/components/notifications/inboxVotes';
+import {
+  updateNotificationSubscription,
+  useNotificationSubscriptions,
+} from '@/hooks/useNotificationSubscriptions';
+import { Link as LocaleLink } from '@/navigation';
+import { useTelegramNotifications } from '@/hooks/useTelegramNotifications';
 import { useGetUserNotificationQuery } from '@/hooks/useGetUserNotificationQuery';
 import {
   postMarkNotificationAsRead,
@@ -74,7 +87,7 @@ export default function NotificationDrawer() {
         signedIn={isConnected || Boolean(governance)}
         governance={governance}
         checkingSession={checking}
-        showSubscriptions={open && !checking}
+        sessionSettled={open && !checking}
         sessionError={session.isError}
         recheckSession={recheck}
       />
@@ -87,7 +100,7 @@ function NotificationDropdown({
   signedIn,
   governance,
   checkingSession,
-  showSubscriptions,
+  sessionSettled,
   sessionError,
   recheckSession,
 }: {
@@ -95,7 +108,7 @@ function NotificationDropdown({
   signedIn: boolean;
   governance?: GovernanceSession | null;
   checkingSession: boolean;
-  showSubscriptions: boolean;
+  sessionSettled: boolean;
   sessionError: boolean;
   recheckSession: () => void;
 }) {
@@ -104,6 +117,7 @@ function NotificationDropdown({
   const { addErrorAlert } = useGlobalNotifications();
   const [pending, setPending] = useState(false);
   const [updateError, setUpdateError] = useState(false);
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const {
     notifications = [],
     loading,
@@ -136,6 +150,8 @@ function NotificationDropdown({
   const unread = items.filter((n) => !n.isRead);
   const count = signedIn && !waiting && !failed ? unread.length : 0;
   const label = count ? t('triggerUnread', { count }) : t('title');
+  const showMarkAll =
+    signedIn && !waiting && !failed && items.length > 0 && unread.length > 0;
 
   async function mark(ids: number[], read: boolean) {
     if (pending || !signedIn || (!recipientId && !governance)) return;
@@ -163,53 +179,195 @@ function NotificationDropdown({
     }
   }
 
-  function notification(item: Notification) {
+  const drepLabel = (drep: string) =>
+    governance?.delegatedTo === drep && governance.drepName
+      ? governance.drepName
+      : shortenDRepId(drep);
+
+  function markButton(item: Notification) {
+    return (
+      <UiButton
+        disabled={pending}
+        focusableWhenDisabled
+        aria-label={t(item.isRead ? 'markUnreadItem' : 'markReadItem', {
+          title: item.title,
+        })}
+        title={t(item.isRead ? 'markUnread' : 'markRead')}
+        onClick={() => mark([item.id], !item.isRead)}
+        className={cx(
+          'border-border-subtle bg-surface-raised text-text-secondary ui-hover:text-text-primary rounded-medium absolute top-2 right-2 flex size-8 cursor-pointer items-center justify-center border',
+          'opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 [@media(hover:none)]:opacity-100',
+          focusRing,
+        )}
+      >
+        <Icon name={item.isRead ? 'circle' : 'check'} size={16} />
+      </UiButton>
+    );
+  }
+
+  function when(item: Notification) {
     const date = new Date(item.createdAt);
     return (
-      <li
-        key={item.id}
-        className="border-border-subtle border-b px-4 py-3 last:border-0"
-      >
-        <p className="type-body-strong break-words">{item.title}</p>
-        <div className="type-body text-text-secondary break-words [&_a]:underline">
-          <Suspense fallback={<PlainMessage>{item.message}</PlainMessage>}>
-            <NotificationMarkdown>{item.message}</NotificationMarkdown>
-          </Suspense>
+      <p className="type-caption text-text-secondary mt-1">
+        {!Number.isNaN(date.getTime()) && (
+          <DateValue
+            value={date}
+            epoch={item.epoch}
+            hideEpoch={votingIds.has(item.id) && (item.epoch ?? null) === null}
+          />
+        )}
+        {!item.isRead && <span className="sr-only"> · {t('unread')}</span>}
+      </p>
+    );
+  }
+
+  const unreadDot = (item: Notification) =>
+    !item.isRead && (
+      <span
+        aria-hidden="true"
+        className="bg-action-primary mt-1.5 size-2 shrink-0 rounded-full"
+      />
+    );
+
+  const actionLink = (action: string) => (
+    <PopoverClose
+      render={
+        <LocaleLink
+          href={`/cardano-governance-actions/${encodeURIComponent(action)}`}
+          title={action}
+          className={cx('type-mono-small font-semibold underline', focusRing)}
+        />
+      }
+    >
+      {shortAction(action)}
+    </PopoverClose>
+  );
+
+  function notification(item: Notification, vote: FollowedVote | null) {
+    return (
+      <li key={item.id} className={cx(row, !item.isRead && unreadRow)}>
+        <Avatar name={vote ? drepLabel(vote.drep) : undefined} />
+        <div className="min-w-0 flex-1">
+          {vote ? (
+            <p className="type-body-small break-words">
+              {t.rich('votedOn', {
+                drep: () => (
+                  <strong className="font-semibold">
+                    {drepLabel(vote.drep)}
+                  </strong>
+                ),
+                choice: () => <VoteChip vote={vote.vote} />,
+                action: () => actionLink(vote.action),
+              })}
+            </p>
+          ) : (
+            <>
+              <p className="type-body-small font-semibold break-words">
+                {item.title}
+              </p>
+              <div className="type-body-small text-text-secondary break-words [&_a]:underline">
+                <Suspense
+                  fallback={<PlainMessage>{item.message}</PlainMessage>}
+                >
+                  <NotificationMarkdown>{item.message}</NotificationMarkdown>
+                </Suspense>
+              </div>
+            </>
+          )}
+          {when(item)}
         </div>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="type-caption text-text-secondary">
-            {!Number.isNaN(date.getTime()) && (
-              <DateValue
-                value={date}
-                epoch={item.epoch}
-                hideEpoch={
-                  votingIds.has(item.id) && (item.epoch ?? null) === null
-                }
-              />
-            )}
-            {!item.isRead && <> · {t('unread')}</>}
+        {unreadDot(item)}
+        {markButton(item)}
+      </li>
+    );
+  }
+
+  function burst(entry: Extract<InboxEntry, { kind: 'burst' }>) {
+    // Keyed by the burst, not the DRep: one DRep can have two separate bursts.
+    const key = `burst:${entry.votes[0].item.id}`;
+    const open = !collapsed.has(key);
+    const name = drepLabel(entry.drep);
+    return (
+      <li key={key}>
+        <UiButton
+          aria-expanded={open}
+          onClick={() =>
+            setCollapsed((current) => {
+              const next = new Set(current);
+              if (!next.delete(key)) next.add(key);
+              return next;
+            })
+          }
+          className={cx(
+            row,
+            unreadRow,
+            'ui-hover:bg-state-hover w-full cursor-pointer text-start',
+            focusRing,
+          )}
+        >
+          <Avatar name={name} />
+          <span className="min-w-0 flex-1">
+            <span className="type-body-small block break-words">
+              {t.rich('votedOnMany', {
+                count: entry.votes.length,
+                drep: () => <strong className="font-semibold">{name}</strong>,
+                strong: (chunks) => (
+                  <strong className="font-semibold">{chunks}</strong>
+                ),
+              })}
+            </span>
+            <span className="mt-1 flex flex-wrap gap-1.5">
+              {entry.votes.map(({ item, vote }) => (
+                <VoteChip key={item.id} vote={vote.vote} />
+              ))}
+            </span>
           </span>
-          <Button
-            variant="text"
-            disabled={pending}
-            aria-label={t(item.isRead ? 'markUnreadItem' : 'markReadItem', {
-              title: item.title,
-            })}
-            onClick={() => mark([item.id], !item.isRead)}
+          <span
+            aria-hidden="true"
+            className="bg-action-primary mt-1.5 size-2 shrink-0 rounded-full"
+          />
+          <span
+            className={cx(
+              'text-text-secondary transition-transform',
+              open && 'rotate-180',
+            )}
           >
-            {t(item.isRead ? 'markUnread' : 'markRead')}
-          </Button>
-        </div>
+            <Icon name="chevron-down" size={20} />
+          </span>
+        </UiButton>
+        {open && (
+          <ul
+            className={cx('border-border-subtle border-b pl-[58px]', unreadRow)}
+          >
+            {entry.votes.map(({ item, vote }) => (
+              <li
+                key={item.id}
+                className={cx(row, 'px-0 py-2 pr-4 last:border-0')}
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="type-body-small break-words">
+                    <VoteChip vote={vote.vote} /> {actionLink(vote.action)}
+                  </p>
+                  {when(item)}
+                </div>
+                {unreadDot(item)}
+                {markButton(item)}
+              </li>
+            ))}
+          </ul>
+        )}
       </li>
     );
   }
 
   function caughtUp() {
-    return (
-      <div className="border-border-subtle border-b px-4 py-6 last:border-0">
-        <p className="type-body-strong">{t('empty')}</p>
-        <p className="type-body text-text-secondary mt-2">{t('emptyDetail')}</p>
-      </div>
+    return sessionSettled && governance && !sessionError ? (
+      <EmptyInbox
+        session={governance}
+        fallback={<CaughtUp title={t('empty')} detail={t('emptyDetail')} />}
+      />
+    ) : (
+      <CaughtUp title={t('empty')} detail={t('emptyDetail')} />
     );
   }
 
@@ -269,28 +427,17 @@ function NotificationDropdown({
     return (
       <>
         {unread.length === 0 && caughtUp()}
-        <ul aria-label={t('title')}>{items.map(notification)}</ul>
+        <ul aria-label={t('title')}>
+          {groupInbox(items).map((entry) =>
+            entry.kind === 'burst'
+              ? burst(entry)
+              : notification(entry.item, entry.vote),
+          )}
+        </ul>
         {updateError && (
           <p role="alert" className="type-caption text-status-danger px-4 py-2">
             {t('updateError')}
           </p>
-        )}
-        {unread.length > 0 && (
-          <div className="border-border-subtle border-t p-2">
-            <Button
-              variant="text"
-              disabled={pending}
-              aria-busy={pending || undefined}
-              onClick={() =>
-                mark(
-                  unread.map((n) => n.id),
-                  true,
-                )
-              }
-            >
-              {t('markAll')}
-            </Button>
-          </div>
         )}
       </>
     );
@@ -328,17 +475,255 @@ function NotificationDropdown({
         sideOffset={8}
         collisionPadding={16}
         finalFocus="trigger"
-        className="border-border-control bg-surface-raised text-text-primary rounded-medium z-50 max-h-[var(--available-height,80vh)] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto border shadow-lg"
+        className="border-border-subtle bg-surface-raised text-text-primary rounded-large z-50 max-h-[var(--available-height,80vh)] w-96 max-w-[calc(100vw-2rem)] overflow-y-auto border shadow-lg"
       >
-        <PopoverTitle className="type-body-strong border-border-subtle border-b px-4 py-3">
-          {t('title')}
-        </PopoverTitle>
-        {contents()}
-        {showSubscriptions && sessionError && !failed && outage()}
-        {showSubscriptions && !sessionError && (
-          <NotificationSubscriptions session={governance} />
+        <div className="border-border-subtle flex items-center justify-between border-b py-2 pr-2 pl-4">
+          <PopoverTitle className="type-body-strong">{t('title')}</PopoverTitle>
+          <PopoverClose
+            render={
+              <LocaleLink
+                href="/notifications/settings"
+                aria-label={t('settingsLink')}
+                title={t('settings')}
+                className={cx(
+                  'text-text-secondary ui-hover:bg-state-hover ui-hover:text-text-primary rounded-medium flex size-9 items-center justify-center',
+                  focusRing,
+                )}
+              />
+            }
+          >
+            <Icon name="settings" size={20} />
+          </PopoverClose>
+        </div>
+        {sessionSettled && governance && !sessionError && (
+          <TelegramAlert session={governance} />
         )}
+        {contents()}
+        {sessionSettled && sessionError && !failed && outage()}
+        <div className="border-border-subtle bg-surface-raised sticky bottom-0 flex items-center justify-between gap-2 border-t p-2">
+          {showMarkAll && (
+            <Button
+              variant="text"
+              disabled={pending}
+              aria-busy={pending || undefined}
+              onClick={() =>
+                mark(
+                  unread.map((n) => n.id),
+                  true,
+                )
+              }
+            >
+              {t('markAll')}
+            </Button>
+          )}
+          <PopoverClose
+            render={
+              <LocaleLink
+                href="/notifications/settings"
+                className={`type-label text-action-primary ui-hover:bg-surface-sunken rounded-pill ml-auto inline-flex h-10 items-center gap-1 px-4 ${focusRing}`}
+              />
+            }
+          >
+            {t('settings')}
+            <Icon name="chevron-right" size={16} />
+          </PopoverClose>
+        </div>
       </PopoverContent>
     </>
+  );
+}
+
+// Enough of a transaction hash to tell actions apart in a 384px popover.
+const shortAction = (id: string) =>
+  id.length <= 20 ? id : `${id.slice(0, 8)}…${id.slice(-8)}`;
+const row =
+  'group/row border-border-subtle relative flex items-start gap-2.5 border-b px-4 py-3 last:border-0 [@media(hover:none)]:pr-12';
+const unreadRow = 'bg-action-primary/5';
+const ring = 'mb-1 flex size-12 items-center justify-center rounded-full';
+
+function Avatar({ name }: { name?: string }) {
+  // A shortened ID has no initials worth showing; only a real name does.
+  const initials = name && !name.includes('…') ? drepInitials(name) : null;
+  return (
+    <span
+      aria-hidden="true"
+      className={cx(
+        'type-caption-strong flex size-8 shrink-0 items-center justify-center rounded-full',
+        name
+          ? 'bg-action-primary text-action-on-primary'
+          : 'bg-surface-sunken text-text-secondary',
+      )}
+    >
+      {initials ?? <Icon name={name ? 'users' : 'bell'} size={16} />}
+    </span>
+  );
+}
+
+function VoteChip({ vote }: { vote: FollowedVote['vote'] }) {
+  const t = useTranslations('notificationMenu.vote');
+  return (
+    <span
+      className={cx(
+        'type-caption-strong rounded-pill inline-flex px-2 py-0.5 align-middle',
+        vote === 'Yes' && 'bg-status-success-bg text-status-success',
+        vote === 'No' && 'bg-status-danger-bg text-status-danger',
+        vote === 'Abstain' && 'bg-surface-sunken text-text-secondary',
+      )}
+    >
+      {t(vote)}
+    </span>
+  );
+}
+
+function CaughtUp({
+  title,
+  detail,
+  action,
+}: {
+  title: string;
+  detail: string;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="border-border-subtle flex flex-col items-center gap-2 border-b px-7 py-9 text-center last:border-0">
+      <span
+        aria-hidden="true"
+        className={cx(ring, 'bg-status-success-bg text-status-success')}
+      >
+        <Icon name="check" size={24} />
+      </span>
+      <p className="type-body-strong">{title}</p>
+      <p className="type-body-small text-text-secondary">{detail}</p>
+      {action}
+    </div>
+  );
+}
+
+/** The empty inbox of a verified session: caught up, or nothing followed yet. */
+function EmptyInbox({
+  session,
+  fallback,
+}: {
+  session: GovernanceSession;
+  fallback: React.ReactNode;
+}) {
+  const t = useTranslations('notificationMenu');
+  const query = useNotificationSubscriptions(session);
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [followed, setFollowed] = useState(false);
+  if (!query.data) return fallback;
+  const count = query.data.items.length;
+  const drep = session.delegatedTo?.startsWith('drep1')
+    ? session.delegatedTo
+    : undefined;
+  const name = drep ? session.drepName || shortenDRepId(drep) : '';
+
+  async function follow() {
+    if (!drep || pending) return;
+    setPending(true);
+    setFailed(false);
+    try {
+      await updateNotificationSubscription(drep, false, session);
+      await query.refetch({ throwOnError: true });
+      setFollowed(true);
+    } catch {
+      setFailed(true);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  const settingsLink = (label: string) => (
+    <PopoverClose
+      render={
+        <LocaleLink
+          href="/notifications/settings"
+          className={cx(
+            'type-label text-action-primary ui-hover:bg-surface-sunken rounded-pill inline-flex h-10 items-center px-4',
+            focusRing,
+          )}
+        />
+      }
+    >
+      {label}
+    </PopoverClose>
+  );
+
+  if (count > 0)
+    return (
+      <CaughtUp
+        title={followed ? t('followingNow', { name }) : t('empty')}
+        detail={
+          followed ? t('followingNowDetail') : t('emptyFollowing', { count })
+        }
+        action={followed ? settingsLink(t('alsoSend')) : undefined}
+      />
+    );
+  return (
+    <div className="border-border-subtle flex flex-col items-center gap-2 border-b px-7 py-9 text-center last:border-0">
+      <span
+        aria-hidden="true"
+        className={cx(ring, 'bg-surface-sunken text-text-secondary')}
+      >
+        <Icon name="bell" size={24} />
+      </span>
+      <p className="type-body-strong">{t('firstRun')}</p>
+      <p className="type-body-small text-text-secondary">
+        {t('firstRunDetail')}
+      </p>
+      {drep && (
+        <div className="border-border-subtle rounded-medium mt-2 flex w-full items-center gap-2.5 border px-3 py-2.5 text-start">
+          <Avatar name={name} />
+          <div className="min-w-0 flex-1">
+            <p className="type-body-small truncate font-semibold">{name}</p>
+            <p className="type-caption text-text-secondary">
+              {t('youDelegate')}
+            </p>
+          </div>
+          <Button
+            disabled={pending}
+            aria-label={t('followDrep', { name })}
+            onClick={() => void follow()}
+          >
+            {t('follow')}
+          </Button>
+        </div>
+      )}
+      {failed && (
+        <p role="alert" className="type-caption text-status-danger">
+          {t('followError')}
+        </p>
+      )}
+      {settingsLink(t('findDrep'))}
+    </div>
+  );
+}
+
+function TelegramAlert({ session }: { session: GovernanceSession }) {
+  const t = useTranslations('notificationMenu');
+  const { data } = useTelegramNotifications(session);
+  if (!data?.enabled || !data.connected || data.failed === 0) return null;
+  return (
+    <PopoverClose
+      render={
+        <LocaleLink
+          href="/notifications/settings"
+          className={`bg-status-warning-bg text-text-primary border-border-subtle flex gap-3 border-b px-4 py-3 no-underline ${focusRing}`}
+        />
+      }
+    >
+      <span className="text-status-warning mt-0.5">
+        <Icon name="triangle-alert" size={20} />
+      </span>
+      <span className="type-body-small">
+        <span className="block">
+          {t('telegramAlert', { count: data.failed })}
+        </span>
+        <span className="text-status-warning font-semibold underline">
+          {t('telegramAlertFix')}
+        </span>
+      </span>
+    </PopoverClose>
   );
 }

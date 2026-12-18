@@ -13,7 +13,7 @@ or the season's change record before opening the season.
 | Release operator | After Preview sign-off, run the check and seed on production using the same reviewed revision and live endpoints. The verifier checks the next hourly run there too. |
 | Independent verifier | When voting opens, check that `ballot_id` matches the module's Ekklesia `votingUrl`. If discovery fails, the governance lead records the verified ID as `upstream.ballotId` in a reviewed catalogue change, then the operator rechecks and reseeds. Do not silently replace a conflicting ID. |
 | Independent verifier | After certification and a final voter pass, check that `frozen_at` and the certification fingerprint exist, and the cycle reads `closed`. Compare certified results and votes; a second run must not change them. Later re-certification is an incident to track, not permission to change frozen data. |
-| Release operator | Run the reviewed seed export and load process from [#724](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/724). The governance lead reviews the data file, migration and catalogue update. The verifier confirms a clean rebuild has the same fingerprint. If #724 is unavailable, stop and record the block. |
+| Release operator | [Export the frozen cycle](#write-the-freeze-back-to-the-seed-data). The governance lead reviews the seed file, migration and catalogue update. The verifier checks a clean rebuild. |
 
 A cycle that closed before its source was declared (Intersect 2025 and 2026) is
 read and frozen once by hand instead; see the [Ekklesia backfill](../implementation/722-ekklesia-backfill.md).
@@ -56,6 +56,36 @@ WHERE group_slug = 'intersect'
 ORDER BY cycle_slug;
 ```
 
+## Write the freeze back to the seed data
+
+1. After the verifier confirms the freeze, run the exporter from a writable backend checkout with read-only `DATABASE_*` access to the verified database:
+
+   ```sh
+   pnpm exec ts-node scripts/export-frozen-cycle.ts <group>/<cycle>
+   ```
+
+   Save the printed fingerprint and catalogue patch. The exporter writes to `src/funding-groups/data/`; it will not overwrite a different file for the same date. The date comes from certification, or for the approved 2025 legacy ballot from the last final-result update (ballot end if unavailable). That fallback is a file date, not a certification date.
+
+2. Open one MR with the generated file, a new migration that imports the immutable artifact and calls `loadFrozenCycle`, and the catalogue update. Keep the existing action rows when updating `proposalList.submittedNotImported`; make sure the cycle registration and any action mapping migrate before its artifact. Run `pnpm exec ts-node scripts/seed-funding-groups.ts --check`.
+3. Run the migrations in an empty disposable Preview database. Export the cycle again and compare bytes and fingerprints; check the proposal list and a sample of results and votes. The replay does not query Ekklesia or recapture gateway powers.
+4. **Before deploying to any existing environment**, compare that environment's stored fingerprint if it has already frozen the cycle, and check for unfrozen upstream rows. An identical freeze is unchanged. The migration refuses a different freeze or an unfrozen import already holding rows. Stop on either conflict; record the fingerprints or row counts and have the governance lead reconcile them before deploying. Do not remove live rows or disable immutability to force a replay.
+
+### Checked-in historical freezes (#724)
+
+| Cycle | Basis | Proposals/results | Voter votes | Fingerprint |
+| --- | --- | --- | --- | --- |
+| 2025 | `legacy-final` (not certified) | 194 | 25,035 | `7844c66d2be310a74ac26c19dc8fd346765f0c51e63179c151c42826100daa37` |
+| 2026 | `certified` | 69 | 6,244 | `cd124e2eb7630f4972a6938fc67f85925e8517ec73ac31169bc581bf754e64f8` |
+
+Migration `1797001015000-FrozenIntersectCycles` imports the dated artifacts on
+normal rebuild. Both use `historical` powers: no gateway snapshot is invented.
+The public projection has zero skipped proposals and preserves 39/11 confirmed
+action matches. Raw public Ekklesia payloads remain verbatim evidence, not
+editorial copy; do not rewrite their prose to satisfy visitor-copy rules.
+Migration rollback preserves immutable evidence; re-applying is a no-op. Removing
+it requires a separately reviewed database restore. Local disposable PostgreSQL
+replay is **not** shared Preview sign-off; do that separately under #723.
+
 ## Preview dry run
 
 The independent verifier uses a disposable Preview installation with an isolated
@@ -77,8 +107,7 @@ workers or production at fixtures.
    replay a higher version for the frozen fixture. Verify both alerts reach the
    approved test channel once per cycle that UTC day and the frozen cycle never
    raises a stale alert.
-5. Run #724's export/load into a second empty disposable DB. Compare fingerprints
-   and tear down the disposable installation.
+5. Follow the [seed export and load steps](#write-the-freeze-back-to-the-seed-data) using a second empty disposable DB. Compare fingerprints and tear down the disposable installation.
 
 Record owners, revision, network, UTC checkpoints, proposal and voter counts,
 ballot ID, fingerprints before and after reload, alert evidence and any blocked

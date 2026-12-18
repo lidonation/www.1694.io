@@ -5,8 +5,13 @@ import { useTranslations } from 'next-intl';
 import { Field, FieldLabel, FieldDescription } from '@ui-sdk/react/field';
 import { Input } from '@ui-sdk/react/input';
 import { Button } from '@/components/ui/Button';
+import { cx } from '@/components/ui/classes';
+import { Icon } from '@/components/ui/Icon';
+import { shortenDRepId } from '@/lib/drepListIdentity';
+import { useTelegramNotifications } from '@/hooks/useTelegramNotifications';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { TelegramNotifications } from './TelegramNotifications';
+import { NotificationPreferenceGrid } from '@/components/notifications/NotificationPreferenceGrid';
 import { responseStatus } from '@/services/requests/votingCenter';
 import { isSessionRejected } from '@/hooks/notificationSession';
 import {
@@ -22,25 +27,107 @@ function subscriptionErrorKey(status: number | undefined, saved: boolean) {
   return 'updateError';
 }
 
+const card = 'border-border-subtle bg-surface-raised rounded-large border';
+const cardHead =
+  'border-border-subtle flex items-center justify-between gap-3 border-b px-[18px] py-3.5';
+
 export function NotificationSubscriptions({
   session,
 }: {
   session?: GovernanceSession | null;
 }) {
   const t = useTranslations('notificationMenu.subscriptions');
-  return (
-    <section className="border-border-subtle border-t px-4 py-4">
-      <h2 className="type-body-strong">{t('title')}</h2>
-      <p className="type-caption text-text-secondary mt-2">{t('detail')}</p>
-      {session ? (
-        <div key={`${session.role}:${session.credential}`}>
-          <SubscriptionControls session={session} />
-          <TelegramNotifications session={session} />
+  const s = useTranslations('notificationMenu.settingsPage');
+  if (!session)
+    return (
+      <section className={cx(card, 'mt-5 px-[18px] py-4')}>
+        <h2 className="type-body-strong">{s('verifyTitle')}</h2>
+        <p className="type-body text-text-secondary mt-1">{t('verify')}</p>
+        <div className="mt-3">
+          <Button variant="secondary" href="/voting-center">
+            {s('verifyAction')}
+          </Button>
         </div>
-      ) : (
-        <p className="type-body mt-3">{t('verify')}</p>
-      )}
-    </section>
+      </section>
+    );
+  return (
+    <SettingsCards
+      key={`${session.role}:${session.credential}`}
+      session={session}
+    />
+  );
+}
+
+function SettingsCards({ session }: { session: GovernanceSession }) {
+  const t = useTranslations('notificationMenu.subscriptions');
+  const s = useTranslations('notificationMenu.settingsPage');
+  const [notices, setNotices] = useState<HTMLDivElement | null>(null);
+  const following = useNotificationSubscriptions(session);
+  const telegram = useTelegramNotifications(session);
+  return (
+    <>
+      <div ref={setNotices} className="mt-5 max-w-[640px] empty:hidden" />
+      <div className="desktop:grid-cols-[1.55fr_1fr] mt-5 grid items-start gap-5">
+        <NotificationPreferenceGrid session={session} />
+        <div className="grid min-w-0 gap-5">
+          <section className={card} aria-labelledby="notification-channels">
+            <div className={cardHead}>
+              <h2 id="notification-channels" className="type-title-sm">
+                {s('channels')}
+              </h2>
+              {telegram.data && (
+                <span className="type-caption text-text-secondary">
+                  {s('connected', {
+                    count:
+                      telegram.data.enabled && telegram.data.connected ? 2 : 1,
+                  })}
+                </span>
+              )}
+            </div>
+            <div className="space-y-1 px-[18px] py-2">
+              <div className="border-border-subtle flex min-h-12 items-center gap-3 border-b pb-2">
+                <span
+                  aria-hidden="true"
+                  className="rounded-small type-caption-strong bg-text-primary text-surface-raised flex size-8 shrink-0 items-center justify-center"
+                >
+                  1
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="type-body-strong">{s('inbox')}</h3>
+                  <p className="type-caption text-text-secondary">
+                    {s('alwaysOn')}
+                  </p>
+                </div>
+              </div>
+              <div className="pt-2 pb-2">
+                <TelegramNotifications
+                  session={session}
+                  calloutTarget={notices}
+                />
+              </div>
+            </div>
+          </section>
+          <section className={card} aria-labelledby="notification-following">
+            <div className={cardHead}>
+              <h2 id="notification-following" className="type-title-sm">
+                {t('title')}
+              </h2>
+              {following.data && (
+                <span className="type-caption text-text-secondary">
+                  {t('count', { count: following.data.items.length })}
+                </span>
+              )}
+            </div>
+            <div className="px-[18px] pt-1.5 pb-4">
+              <p className="type-caption text-text-secondary mt-2">
+                {t('detail')}
+              </p>
+              <SubscriptionControls session={session} />
+            </div>
+          </section>
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -97,10 +184,24 @@ function SubscriptionControls({ session }: { session: GovernanceSession }) {
           <p className="type-body-strong mb-3">{t('preview')}</p>
         )}
         {query.data.items.length ? (
-          <ul aria-label={t('list')} className="space-y-3">
+          <ul aria-label={t('list')}>
             {query.data.items.map((item) => (
-              <li key={item.drep}>
-                <p className="type-caption break-all">{item.drep}</p>
+              <li
+                key={item.drep}
+                className="border-border-subtle flex min-h-12 items-center gap-3 border-b py-1.5 last:border-0"
+              >
+                <span
+                  aria-hidden="true"
+                  className="bg-action-primary text-action-on-primary flex size-8 shrink-0 items-center justify-center rounded-full"
+                >
+                  <Icon name="users" size={16} />
+                </span>
+                <p
+                  className="type-mono-small min-w-0 flex-1 truncate"
+                  title={item.drep}
+                >
+                  {shortenDRepId(item.drep)}
+                </p>
                 <Button
                   variant="text"
                   disabled={pending}
@@ -113,37 +214,42 @@ function SubscriptionControls({ session }: { session: GovernanceSession }) {
             ))}
           </ul>
         ) : (
-          <p className="type-body">{t('empty')}</p>
+          <p className="type-body-small text-text-secondary py-2.5">
+            {t('empty')}
+          </p>
         )}
         <form
-          className="mt-3 space-y-3"
+          className="mt-3"
           onSubmit={(event) => {
             event.preventDefault();
             if (drep.trim()) void update(drep.trim(), false);
           }}
         >
           <Field name="drep" disabled={pending}>
-            <FieldLabel className="type-body-strong">{t('drep')}</FieldLabel>
-            <FieldDescription className="type-caption text-text-secondary">
+            <FieldLabel className="sr-only">{t('drep')}</FieldLabel>
+            <div className="flex items-center gap-2">
+              <Input
+                value={drep}
+                onValueChange={setDrep}
+                required
+                maxLength={128}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="drep1…"
+                className="border-border-control bg-surface-raised text-text-primary rounded-medium type-body-small min-h-10 min-w-0 flex-1 border px-3 focus-visible:outline-2 focus-visible:outline-offset-2"
+              />
+              <Button
+                type="submit"
+                variant="secondary"
+                disabled={pending || !drep.trim()}
+              >
+                {t('subscribe')}
+              </Button>
+            </div>
+            <FieldDescription className="type-caption text-text-secondary mt-2">
               {t('hint')}
             </FieldDescription>
-            <Input
-              value={drep}
-              onValueChange={setDrep}
-              required
-              maxLength={128}
-              autoComplete="off"
-              spellCheck={false}
-              className="border-border-control bg-surface-raised text-text-primary rounded-small mt-2 min-h-11 w-full border px-3 focus-visible:outline-2 focus-visible:outline-offset-2"
-            />
           </Field>
-          <Button
-            type="submit"
-            variant="secondary"
-            disabled={pending || !drep.trim()}
-          >
-            {t('subscribe')}
-          </Button>
         </form>
       </>
     );

@@ -19,7 +19,7 @@ RUN pnpm install --frozen-lockfile
 
 # Build on top of the installed dependencies instead of copying node_modules
 # into a fresh stage (that copy alone cost ~90s per build).
-FROM dependencies AS builder
+FROM dependencies AS build-inputs
 
 COPY ./frontend .
 COPY cms/src/site-display.contract.ts /cms/src/site-display.contract.ts
@@ -43,20 +43,42 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # container): "JavaScript heap out of memory".
 ENV NODE_OPTIONS=--max-old-space-size=6144
 
+# Turbopack needs a common root for the app and its sibling contracts.
+FROM build-inputs AS builder-turbopack
+RUN mkdir /project && mv /app /project/frontend && mv /backend /cms /docs /project/
+WORKDIR /project/frontend
+RUN pnpm run build:turbopack
+
+FROM build-inputs AS builder
 RUN pnpm run build
 
-FROM base AS runner
-
-WORKDIR /app
-
+FROM base AS runtime
 ENV NODE_ENV=production
-
 ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN apk add --no-cache bash \
   && addgroup --system --gid 1001 nodejs \
   && adduser --system --uid 1001 nextjs
 
+USER nextjs
+EXPOSE 3000
+ENV HOSTNAME "0.0.0.0"
+ENV PORT 3000
+ENTRYPOINT [ "./scripts/entrypoint.sh" ]
+CMD ["node", "server.js"]
+
+# Opt-in audit image. Preserve the paths relative to Turbopack's tracing root.
+FROM runtime AS runner-turbopack
+WORKDIR /app/frontend
+ENV APP_ROOT=/app/frontend/.next
+COPY --from=builder-turbopack --chown=nextjs:nodejs /project/frontend/.next/standalone /app
+COPY --from=builder-turbopack --chown=nextjs:nodejs /project/frontend/.next/static ./.next/static
+COPY --from=builder-turbopack /project/frontend/public ./public
+COPY --from=builder-turbopack --chmod=755 /project/frontend/scripts/entrypoint.sh ./scripts/entrypoint.sh
+
+# Default target used by CI and deployment.
+FROM runtime AS runner
+WORKDIR /app
 COPY --from=builder /app/public ./public
 
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
@@ -66,15 +88,3 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 # Only the entrypoint runs in the image; the rest of scripts/ is test and
 # Weblate tooling.
 COPY --from=builder --chmod=755 /app/scripts/entrypoint.sh ./scripts/entrypoint.sh
-
-USER nextjs
-
-EXPOSE 3000
-
-ENV HOSTNAME "0.0.0.0"
-
-ENV PORT 3000
-
-ENTRYPOINT [ "./scripts/entrypoint.sh" ]
-
-CMD ["node", "server.js"]
