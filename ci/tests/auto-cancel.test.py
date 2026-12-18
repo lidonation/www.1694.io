@@ -20,7 +20,8 @@ PAYLOAD_DEPLOY_JOBS = {'build_payload', 'payload-preview'}
 MANUAL_JOBS = {'production', 'weblate_screenshots', 'build_payload', 'payload-production'}
 
 
-def matches(rule, env, changed=('.gitlab-ci.yml',)):
+# Default to a change touching both stacks; path-specific cases pass their own.
+def matches(rule, env, changed=('frontend/package.json', 'cms/package.json')):
     # The config uses literal paths and GitLab's recursive directory globs only.
     if 'changes' in rule and not any(
         path.startswith(pattern[:-4]) if pattern.endswith('/**/*') else path == pattern
@@ -201,6 +202,8 @@ class AutoCancelTests(unittest.TestCase):
         deploy_jobs = web | cms | {'production', 'payload-production'}
         path_cases = {
             'README.md': set(),
+            # CI-only edits rebuild nothing; FORCE_DEPLOY_* covers a manual rebuild.
+            '.gitlab-ci.yml': set(),
             'docs/specs/ui-ux/assets/tokens.json': web,
             'frontend/src/app/page.tsx': web,
             'backend/package.json': web,
@@ -242,6 +245,31 @@ class AutoCancelTests(unittest.TestCase):
                                     self.assertTrue(all(need['job'] in wanted for need in job.get('needs', [])))
                             self.assertEqual(actual, {name: 'manual' if name.endswith('production')
                                                       else 'on_success' for name in wanted})
+
+    def test_checks_run_only_for_their_stack(self):
+        web_checks = TEST_JOBS | {GATEWAY_VECTOR_JOB}
+        cases = {
+            'cms/src/collections/Posts.ts': CMS_TEST_JOBS,
+            'frontend/src/app/page.tsx': web_checks,
+            'README.md': set(),
+            '.gitlab-ci.yml': web_checks | CMS_TEST_JOBS,
+        }
+        for source, branch in (('merge_request_event', ''), ('push', 'feature'), ('push', 'dev')):
+            env = dict(CI_PIPELINE_SOURCE=source, CI_COMMIT_BRANCH=branch, CI_DEFAULT_BRANCH='main',
+                       CI_PROJECT_PATH='voltaire/www.1694.io', CI_COMMIT_REF_PROTECTED='true')
+            for path, wanted in cases.items():
+                with self.subTest(path=path, source=source, branch=branch):
+                    if branch == 'dev':
+                        wanted = wanted - CMS_TEST_JOBS  # CMS checks gate MRs, not dev.
+                    else:
+                        wanted = wanted - {GATEWAY_VECTOR_JOB}
+                    actual = set()
+                    for name in web_checks | CMS_TEST_JOBS:
+                        rule = next((r for r in self.config[name]['rules']
+                                     if matches(r, env, (path,))), None)
+                        if rule is not None and rule.get('when') != 'never':
+                            actual.add(name)
+                    self.assertEqual(actual, wanted)
 
     def test_tests_gate_images_and_preview_gates_production(self):
         self.assertEqual(self.config['stages'], ['test', 'build', 'preview', 'production'])
