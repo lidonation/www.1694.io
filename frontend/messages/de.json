@@ -770,6 +770,7 @@
       "retry": "Erneut versuchen",
       "verifyTitle": "Bestätigen Sie Ihre Governance-Sitzung",
       "verifyAction": "Zum Voting Center",
+      "verificationRequired": "Für diese Einstellungen konnten wir deine Governance-Sitzung nicht bestätigen.",
       "connected": "{count} verbunden"
     },
     "preferences": {

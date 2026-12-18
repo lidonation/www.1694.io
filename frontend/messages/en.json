@@ -770,6 +770,7 @@
       "retry": "Try again",
       "verifyTitle": "Verify your governance session",
       "verifyAction": "Go to the Voting Center",
+      "verificationRequired": "We could not verify your governance session for these settings.",
       "connected": "{count} connected"
     },
     "preferences": {

@@ -1,8 +1,13 @@
-import { screen } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { NotificationSettingsPage } from '@/components/notifications/NotificationSettingsPage';
 import type { GovernanceSession } from '@/auth/governanceSession';
+import { governanceSessionKey } from '@/components/votingCenter/useVotingCenter';
+import {
+  getRoleMenuState,
+  resetRoleMenuForTests,
+} from '@/components/roles/roleMenu';
 import axiosInstance from '@/services/axiosInstance';
 import { expectNoAxeViolations, renderUi } from './ui/helpers';
 
@@ -27,20 +32,44 @@ function telegram(overrides = {}) {
     ...overrides,
   };
 }
-function serve(status: object) {
-  get.mockImplementation(async (path) => {
-    if (path === '/auth/governance/session') return { data: session };
-    if (path === '/voting-center/telegram') return { data: status };
-    return { data: { ...echo, enabled: true, items: [{ drep: 'drep1abc' }] } };
+function successfulResponse(path: string, chat = telegram()) {
+  switch (path) {
+    case '/auth/governance/session':
+      return { data: session };
+    case '/voting-center/telegram':
+      return { data: chat };
+    case '/voting-center/discord':
+      return { data: { ...chat, connected: false } };
+    case '/voting-center/notification-preferences':
+      return {
+        data: {
+          ...echo,
+          events: [
+            {
+              event: 'new-action',
+              channels: { site: true, telegram: true, discord: false },
+            },
+          ],
+        },
+      };
+    default:
+      return {
+        data: { ...echo, enabled: true, items: [{ drep: 'drep1abc' }] },
+      };
+  }
+}
+function serve(chat: ReturnType<typeof telegram>) {
+  get.mockImplementation(async (path) => successfulResponse(path, chat));
+}
+function responseError(status: number) {
+  return Object.assign(new Error('request failed'), {
+    isAxiosError: true,
+    response: { status, data: {} },
   });
 }
-function mount() {
+function mount(client = new QueryClient()) {
   return renderUi(
-    <QueryClientProvider
-      client={
-        new QueryClient({ defaultOptions: { queries: { retry: false } } })
-      }
-    >
+    <QueryClientProvider client={client}>
       <main>
         <NotificationSettingsPage />
       </main>
@@ -48,7 +77,10 @@ function mount() {
   );
 }
 
-beforeEach(() => get.mockReset());
+beforeEach(() => {
+  get.mockReset();
+  resetRoleMenuForTests();
+});
 
 test('shows the on-site inbox, Telegram and Discord channels, and followed DReps', async () => {
   serve(telegram());
@@ -80,11 +112,7 @@ test('failed deliveries on a connected Telegram ask for a relink', async () => {
 
 test('without a governance session the page points to the Voting Center', async () => {
   get.mockImplementation(async (path) => {
-    if (path === '/auth/governance/session')
-      throw Object.assign(new Error('refused'), {
-        isAxiosError: true,
-        response: { status: 401, data: {} },
-      });
+    if (path === '/auth/governance/session') throw responseError(401);
     return { data: {} };
   });
   mount();
@@ -94,4 +122,69 @@ test('without a governance session the page points to the Voting Center', async 
   expect(get.mock.calls.map(([path]) => path)).toEqual([
     '/auth/governance/session',
   ]);
+});
+
+test('waits for the session recheck before starting settings reads with a cached session', async () => {
+  const client = new QueryClient();
+  client.setQueryData(governanceSessionKey, session);
+  const recheck = Promise.withResolvers<{ data: GovernanceSession }>();
+  get.mockImplementation(async (path) =>
+    path === '/auth/governance/session'
+      ? recheck.promise
+      : successfulResponse(path),
+  );
+  mount(client);
+  expect(screen.getByText('Checking your governance session…')).toBeVisible();
+  expect(get.mock.calls.map(([path]) => path)).toEqual([
+    '/auth/governance/session',
+  ]);
+  await act(async () => recheck.resolve({ data: session }));
+  expect(
+    await screen.findByRole('checkbox', {
+      name: 'A new governance action opens: On-site',
+    }),
+  ).toBeChecked();
+  expect(await screen.findByText('drep1abc')).toBeVisible();
+});
+
+test.each(['notification-preferences', 'subscriptions', 'telegram', 'discord'])(
+  'offers a way to verify again when %s rejects a current session',
+  async (resource) => {
+    get.mockImplementation(async (path) => {
+      if (path === `/voting-center/${resource}`) throw responseError(403);
+      return successfulResponse(path);
+    });
+    mount();
+    const verify = await screen.findByRole('button', {
+      name: 'Verify your governance session',
+    });
+    fireEvent.click(verify);
+    expect(getRoleMenuState().signingIn).toBe('drep');
+    expect(
+      screen.getByRole('link', { name: 'Go to the Voting Center' }),
+    ).toHaveAttribute('href', '/en/voting-center');
+  },
+);
+
+test('a temporary preferences failure leaves an exit and can be retried without re-verifying', async () => {
+  let attempts = 0;
+  get.mockImplementation(async (path) => {
+    if (path === '/voting-center/notification-preferences' && ++attempts === 1)
+      throw responseError(503);
+    return successfulResponse(path);
+  });
+  mount();
+  expect(
+    await screen.findByText('We could not load your preferences.'),
+  ).toBeVisible();
+  expect(
+    screen.getByRole('link', { name: 'Go to the Voting Center' }),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole('button', { name: 'Verify your governance session' }),
+  ).not.toBeInTheDocument();
+  const grid = within(screen.getByRole('region', { name: 'What goes where' }));
+  fireEvent.click(grid.getByRole('button', { name: 'Try again' }));
+  expect(await grid.findByRole('checkbox', { name: /on-site/i })).toBeChecked();
+  expect(attempts).toBe(2);
 });

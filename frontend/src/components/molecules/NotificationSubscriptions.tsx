@@ -12,6 +12,8 @@ import { useChatNotifications } from '@/hooks/useChatNotifications';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { ChatNotifications } from './ChatNotifications';
 import { NotificationPreferenceGrid } from '@/components/notifications/NotificationPreferenceGrid';
+import { startRoleSignIn } from '@/components/roles/roleMenu';
+import { useNotificationPreferences } from '@/hooks/useNotificationPreferences';
 import { responseStatus } from '@/services/requests/votingCenter';
 import { isSessionRejected } from '@/hooks/notificationSession';
 import {
@@ -63,10 +65,38 @@ function SettingsCards({ session }: { session: GovernanceSession }) {
   const s = useTranslations('notificationMenu.settingsPage');
   const [notices, setNotices] = useState<HTMLDivElement | null>(null);
   const following = useNotificationSubscriptions(session);
-  const telegram = useChatNotifications(session, 'telegram').data;
-  const discord = useChatNotifications(session, 'discord').data;
+  const preferences = useNotificationPreferences(session);
+  const { data: telegram, error: telegramError } = useChatNotifications(
+    session,
+    'telegram',
+  );
+  const { data: discord, error: discordError } = useChatNotifications(
+    session,
+    'discord',
+  );
+  const needsVerification = [
+    preferences.error,
+    following.error,
+    telegramError,
+    discordError,
+  ].some((error) => isSessionRejected(responseStatus(error)));
   return (
     <>
+      {needsVerification && (
+        <section className={cx(card, 'mt-5 px-[18px] py-4')}>
+          <p role="alert" className="type-body">
+            {s('verificationRequired')}
+          </p>
+          <div className="mt-3">
+            <Button
+              variant="secondary"
+              onClick={() => startRoleSignIn(session.role)}
+            >
+              {s('verifyTitle')}
+            </Button>
+          </div>
+        </section>
+      )}
       <div ref={setNotices} className="mt-5 max-w-[640px] empty:hidden" />
       <div className="desktop:grid-cols-[1.55fr_1fr] mt-5 grid items-start gap-5">
         <NotificationPreferenceGrid session={session} />

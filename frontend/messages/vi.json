@@ -770,6 +770,7 @@
       "retry": "Thử lại",
       "verifyTitle": "Xác minh phiên quản trị của bạn",
       "verifyAction": "Đến Voting Center",
+      "verificationRequired": "Không thể xác minh phiên quản trị của bạn cho các cài đặt này.",
       "connected": "{count} đã kết nối"
     },
     "preferences": {
