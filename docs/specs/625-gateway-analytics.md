@@ -127,18 +127,41 @@ points, and the existing per-chart unavailable state renders them.
 | Series                       | Gateway candidate                                                   | Outcome                         | Reason                                                                                                                                                                                                                                                                                                                                                    |
 | ---------------------------- | ------------------------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `stakedAda`                  | `drep-distribution/{epoch}` totals, `spo-distribution/{epoch}` sums | Unavailable                     | `gateway_stake_split_not_equivalent`: the series is each address's `epoch_stake` classified by its latest vote delegation before the epoch. `drep_distr` is voting power (stake plus rewards, whether or not pool-delegated), so DRep plus automatic totals cannot be subtracted from pool stake to give "no governance delegation".                      |
-| `changes`, `changedInPeriod` | `activity/events?category=delegation`, `activity/epochs/{epoch}`    | Unavailable                     | `gateway_delegation_movements_not_reproducible`: events carry no stake amounts, no stake deregistrations (removed), and no previous target; resolving first/changed needs one `stake/{address}/delegations` read per event, outside the request budget. Epoch counts are certificates, not addresses. History is also gated by `activityHistoryComplete`. |
-| `sizes`, `latestSize`        | none                                                                | Unavailable                     | `gateway_size_bands_not_available`: no per-address stake list for the network.                                                                                                                                                                                                                                                                            |
+| `changes`                    | `delegation-movements` (stake writer)                               | From the gateway when enabled   | Each address's governance delegation target at opening E against E+1: first, changed, removed; lovelace at E+1 (removed: at E). Flag `delegation-movements`. |
+| `changedInPeriod`            | none                                                                | Unknown (`null`)                | Per-epoch aggregates cannot count distinct addresses across a period; never summed as if they could.                                              |
+| `sizes`, `latestSize`        | `delegation-sizes` (stake writer)                                   | From the gateway when enabled   | Addresses delegated to an ordinary DRep at each opening, banded by staked lovelace; shares computed here. Flag `delegation-sizes`.                 |
 | `delegators`                 | unchanged                                                           | From the DRep analytics service | Migrated with that service, not here.                                                                                                                                                                                                                                                                                                                     |
 
 The response stays `200` while the chain epoch is known, so the delegator
 chart is unaffected; a missing chain epoch is still `503`.
 
+### Movements and size bands (#625 item 3)
+
+The infrastructure stake writer stores both feeds with each staked-ADA split
+(`docs/plans/delegation-movements-sizes.md` in the infrastructure repository);
+`history.py` fills the published history. The backend reads them like staked
+ADA: fixed 100-epoch windows, a 60-second network-scoped cache including gaps,
+in-process coalescing, and the runtime switches `delegation-sizes`
+(`DELEGATION_SIZES_ENABLED`) and `delegation-movements`
+(`DELEGATION_MOVEMENTS_ENABLED`), both off by default and in Helm/CI. Off, a
+series stays `unavailable` with its previous reason.
+
+- Size bands: each point carries the five bands with addresses, lovelace,
+  `delegatorShare` (addresses / all banded addresses x 100) and `lovelaceShare`
+  (lovelace / banded lovelace x 100, four decimals); both null when the total
+  is 0. `latestSize` is the point for the period's last epoch, else null.
+- Movements: epoch E is settled only once opening E+1 is, so a period ending
+  at or after the open epoch minus one is `partial` with
+  `latest_epoch_not_settled`; a missing settled epoch is
+  `gateway_delegation_movements_gap` (sizes: `gateway_delegation_sizes_gap`).
+- A malformed or inconsistent window (wrong band count or ids, an epoch out of
+  range or not settled, duplicates) is dropped as a gap, never repaired.
+
 ### Preview staked-ADA pilot
 
 After validating the [gateway projection](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/blob/main/wiki/runbooks/gateway-delegation-stake-preview.md) for recent Preview epochs (parity, coverage and the 350 ms SQL cap), add `PREVIEW_DELEGATION_STAKE_ENABLED=true` as a project CI/CD variable scoped to the `preview` environment, then run the manual `app-preview` job. `app-preview` passes `false` whenever the variable is unset, so a one-off pipeline variable is switched off again by the next Preview deployment. Helm controls the switch as `analytics.previewDelegationStakeEnabled`; it defaults to `false` and the backend ignores it outside Preview. Verify `/analytics/delegation` and the chart after deployment. To roll back the reader, set the variable to `false` (or delete it) and rerun `app-preview`.
 
-The pilot reads exact staked ADA, not DRep voting power. Fixed 100-epoch windows reuse the network-scoped Redis cache for 60 seconds, including gaps, so backfills and rollbacks are picked up after expiry. Requests for the same window coalesce in-process; the existing gateway request budget and per-request batching apply. The cold default period needs at most two calls, no more than 2,880/day for a continuously busy default range with a shared healthy cache (plus up to one newly touched window when the range shifts). An arbitrary cold period needs at most 42 calls; Mainnet adds zero. The response exposes only observations inside the selected period, leaves missing epochs as gaps and does not infer a global start. The projection records closed epochs only, so a period that ends at the open epoch is `partial` with reason `latest_epoch_not_settled`; `gateway_delegation_stake_gap` means a closed epoch is missing. This pilot does not restore movements, delegator counts or size bands.
+The pilot reads exact staked ADA, not DRep voting power. Fixed 100-epoch windows reuse the network-scoped Redis cache for 60 seconds, including gaps, so backfills and rollbacks are picked up after expiry. Requests for the same window coalesce in-process; the existing gateway request budget and per-request batching apply. The cold default period needs at most two calls, no more than 2,880/day for a continuously busy default range with a shared healthy cache (plus up to one newly touched window when the range shifts). An arbitrary cold period needs at most 42 calls; Mainnet adds zero. The response exposes only observations inside the selected period, leaves missing epochs as gaps and does not infer a global start. The projection records closed epochs only, so a period that ends at the open epoch is `partial` with reason `latest_epoch_not_settled`; `gateway_delegation_stake_gap` means a closed epoch is missing. Size bands and movements share this windowing and cache (`GatewayEpochSeries`, keys `analytics:<route>:v2:<window>`); see "Movements and size bands" above.
 
 ## Treasury slice
 

@@ -118,6 +118,52 @@
       }
     },
     {
+      "id": "delegation-sizes",
+      "keys": [
+        "DELEGATION_SIZES_ENABLED"
+      ],
+      "consumers": [
+        "backend/src/analytics/gateway-delegation-sizes.ts",
+        "backend/src/runtime-config/runtime-settings.contract.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Helm and CI false.",
+      "unset": "Off unless exactly true (empty is off at the consumer).",
+      "timing": "Published runtime revisions with deployment baseline",
+      "coupling": "Requires the gateway delegation-sizes route and its published history (stake writer, history.py).",
+      "risk": "Stale or misleading analytics.",
+      "owner": "Analytics",
+      "disposition": "live",
+      "decision": "Move read-only gateway guard.",
+      "migration": {
+        "issue": 625,
+        "acceptance": "Test disabled reads and enabled gateway capability on Preview, and preserve empty/failure coverage."
+      }
+    },
+    {
+      "id": "delegation-movements",
+      "keys": [
+        "DELEGATION_MOVEMENTS_ENABLED"
+      ],
+      "consumers": [
+        "backend/src/analytics/gateway-delegation-movements.ts",
+        "backend/src/runtime-config/runtime-settings.contract.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Helm and CI false.",
+      "unset": "Off unless exactly true (empty is off at the consumer).",
+      "timing": "Published runtime revisions with deployment baseline",
+      "coupling": "Requires the gateway delegation-movements route and its published history (stake writer, history.py).",
+      "risk": "Stale or misleading analytics.",
+      "owner": "Analytics",
+      "disposition": "live",
+      "decision": "Move read-only gateway guard.",
+      "migration": {
+        "issue": 625,
+        "acceptance": "Test disabled reads and enabled gateway capability on Preview, and preserve empty/failure coverage."
+      }
+    },
+    {
       "id": "delegation-stake",
       "keys": [
         "DELEGATION_STAKE_ENABLED",

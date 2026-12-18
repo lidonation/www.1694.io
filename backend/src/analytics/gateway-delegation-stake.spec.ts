@@ -129,7 +129,7 @@ describe('Preview gateway delegation stake', () => {
     expect((await reader.read(period, 1509))?.status).toBe('complete');
     expect(readGatewayGovernance).toHaveBeenCalledTimes(1);
     expect(set).toHaveBeenCalledWith(
-      'analytics:delegation-stake:v1:1400',
+      'analytics:delegation-stake:v2:1400',
       expect.any(Array),
       60,
     );
@@ -196,7 +196,7 @@ describe('Preview gateway delegation stake', () => {
     });
     await reader.read(period, 1509);
     expect(readGatewayGovernance).toHaveBeenCalledTimes(2);
-    storage.delete('analytics:delegation-stake:v1:1500');
+    storage.delete('analytics:delegation-stake:v2:1500');
     readGatewayGovernance.mockResolvedValueOnce(envelope([row(1500)]));
     expect(await reader.read(period, 1509)).toMatchObject({
       status: 'complete',

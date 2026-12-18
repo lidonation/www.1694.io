@@ -69,6 +69,11 @@ analytics:
   # scripts/koios-analytics/stake-history/reconcile-count.py verifies that
   # network's `dreps`.
   delegationCountEnabled: false
+  # Gateway delegation size bands and movements (#625 item 3): enable per
+  # network once the stake writer's history.py has filled that network's
+  # history and the gateway routes are switched on.
+  delegationSizesEnabled: false
+  delegationMovementsEnabled: false
 
 redis:
   enabled: true

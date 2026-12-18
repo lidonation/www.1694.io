@@ -12,6 +12,8 @@ On 2026-12-17, `dev` (`8f17aac8152b9353cfdf9b547949c8b67c98cfee`) and the latest
 | `DELEGATION_STAKE_ENABLED` | true | false |
 | `PREVIEW_DELEGATION_STAKE_ENABLED` | false | false |
 | `DELEGATION_COUNT_ENABLED` | true | true |
+| `DELEGATION_SIZES_ENABLED` | true | true |
+| `DELEGATION_MOVEMENTS_ENABLED` | true | true |
 | `ACTION_SENTIMENT_READ_ENABLED` | true | false |
 | `GATEWAY_ACTION_TURNOUT` | true | true |
 | `GOVTOOL_BUDGET_ARCHIVE_ENABLED` | true | false |

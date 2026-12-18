@@ -3,6 +3,8 @@ import { Module } from '@nestjs/common';
 import { GatewayActionsModule } from '../governance/gateway-actions.module';
 import { GatewayDelegationCounts } from './gateway-delegation-counts';
 import { GatewayDelegationStake } from './gateway-delegation-stake';
+import { GatewayDelegationSizes } from './gateway-delegation-sizes';
+import { GatewayDelegationMovements } from './gateway-delegation-movements';
 import { GatewayTreasuryDonations } from './gateway-treasury-donations';
 import { GatewayTreasuryFlow } from './gateway-treasury-flow';
 import { GatewayTreasury } from './gateway-treasury';
@@ -33,6 +35,8 @@ import { DRepPopulationController } from './drep-population.controller';
     GatewayTreasuryFlow,
     GatewayTreasuryDonations,
     GatewayDelegationStake,
+    GatewayDelegationSizes,
+    GatewayDelegationMovements,
     GatewayDelegationCounts,
     GatewayDRepDistribution,
     DelegationAnalyticsService,

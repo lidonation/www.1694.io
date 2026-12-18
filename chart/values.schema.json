@@ -11,7 +11,9 @@
         "treasuryDRepTurnoutEnabled": { "type": "boolean" },
         "previewDelegationStakeEnabled": { "type": "boolean" },
         "delegationStakeEnabled": { "type": "boolean" },
-        "delegationCountEnabled": { "type": "boolean" }
+        "delegationCountEnabled": { "type": "boolean" },
+        "delegationSizesEnabled": { "type": "boolean" },
+        "delegationMovementsEnabled": { "type": "boolean" }
       }
     },
     "queue": {
