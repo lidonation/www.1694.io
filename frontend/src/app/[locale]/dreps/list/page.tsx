@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, use } from 'react';
 import { DirectoryLoading } from '@/components/directory/DirectoryLoading';
 import { DirectoryResults } from '@/components/directory/DirectoryResults';
 import { getTranslations } from 'next-intl/server';
@@ -37,8 +37,15 @@ export default async function DRepListPage({
 }: PageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const search = await searchParams;
-  const state = parseDirectoryState(search);
+  return (
+    <Suspense fallback={<DirectoryLoading />}>
+      <FilteredResults searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+function FilteredResults({ searchParams }: Pick<PageProps, 'searchParams'>) {
+  const state = parseDirectoryState(use(searchParams));
   return (
     <Suspense fallback={<DirectoryLoading page={state.page} />}>
       <DirectoryResults state={state} />

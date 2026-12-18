@@ -17,6 +17,7 @@ import {
   type ChatChannel,
   type ChatLink,
 } from '@/hooks/useChatNotifications';
+import { DiscordSetup } from './DiscordSetup';
 
 function httpsOn(value: string, hosts: string[], path?: string) {
   const url = new URL(value);
@@ -41,6 +42,9 @@ function verifiedLink(channel: ChatChannel, data: ChatLink): ChatLink {
     invite: data.invite
       ? httpsOn(data.invite, ['discord.gg', 'discord.com'])
       : null,
+    install: data.install
+      ? httpsOn(data.install, ['discord.com'], '/oauth2/authorize')
+      : null,
   };
 }
 
@@ -58,8 +62,12 @@ export function ChatNotifications({
   const m = (key: string, values?: Record<string, number>) =>
     t(`${channel}${key}` as 'telegram', values);
   const brand = chatBrand[channel];
-  const query = useChatNotifications(session, channel);
   const [link, setLink] = useState<ChatLink | null>(null);
+  // Discord's consent happens in another tab: poll so the setup ticks off on its own.
+  const query = useChatNotifications(session, channel, {
+    pollUntilConnected: channel === 'discord' && Boolean(link),
+  });
+  const [setupOpen, setSetupOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -157,13 +165,24 @@ export function ChatNotifications({
       );
     if (connected)
       return (
-        <Button
-          variant="text"
-          disabled={busy}
-          onClick={() => void update('unlink')}
-        >
-          {m('Unlink')}
-        </Button>
+        <div className="flex flex-wrap justify-end gap-1">
+          {channel === 'discord' && !setupOpen && (
+            <Button
+              variant="text"
+              disabled={busy}
+              onClick={() => setSetupOpen(true)}
+            >
+              {t('discordCheckDelivery')}
+            </Button>
+          )}
+          <Button
+            variant="text"
+            disabled={busy}
+            onClick={() => void update('unlink')}
+          >
+            {m('Unlink')}
+          </Button>
+        </div>
       );
     return (
       <Button
@@ -178,6 +197,21 @@ export function ChatNotifications({
 
   function callout() {
     if (!status?.enabled || query.isError) return null;
+    if (channel === 'discord' && (link || setupOpen))
+      return (
+        <DiscordSetup
+          session={session}
+          status={status}
+          link={link}
+          busy={pending}
+          onNewLink={() => void update('link')}
+          onClose={() => {
+            setLink(null);
+            setSetupOpen(false);
+            void query.refetch();
+          }}
+        />
+      );
     if (link)
       return (
         <div

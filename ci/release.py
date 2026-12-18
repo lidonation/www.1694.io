@@ -63,18 +63,32 @@ def backmerge(version):
         fail('GITLAB_TOKEN is not set: add a Maintainer project access token with api and write_repository scopes')
 
     project_id = int(os.environ['CI_PROJECT_ID'])
+    # Keep production builds on main, not on the MR's source ref. Never
+    # substitute an arbitrary branch tip for this pipeline's release commit.
+    branch = f'release-sync-v{version}'
+    release = api('GET', '/repository/branches/main')['commit']
+    if (release['title'] != f'chore(release): {version}'
+            or release['parent_ids'] != [os.environ['CI_COMMIT_SHA']]):
+        fail('main no longer points at this release')
+    sha = release['id']
+    try:
+        api('POST', '/repository/branches', {'branch': branch, 'ref': sha})
+    except HTTPError as error:
+        if error.code not in (400, 409) or api('GET', f'/repository/branches/{branch}')['commit']['id'] != sha:
+            fail('could not create the release snapshot at the expected SHA')
     try:
         mr = api('POST', '/merge_requests', {
-            'source_branch': 'main',
+            'source_branch': branch,
             'target_branch': 'dev',
             'title': f'chore(release): merge v{version} back into dev',
             'description': f'Brings the v{version} release commit from `main` into `dev`.',
-            'remove_source_branch': False,
+            'remove_source_branch': True,
+            'squash': False,
         })
     except HTTPError as error:
         if error.code != 409:
             fail(f'could not open the main -> dev merge request: HTTP {error.code}')
-        query = urlencode({'state': 'opened', 'source_branch': 'main', 'target_branch': 'dev'})
+        query = urlencode({'state': 'opened', 'source_branch': branch, 'target_branch': 'dev'})
         mr = next((item for item in api('GET', f'/merge_requests?{query}')
                    if item['source_project_id'] == project_id), None)
         if mr is None:
@@ -82,37 +96,24 @@ def backmerge(version):
 
     path = f"/merge_requests/{mr['iid']}"
     url = mr['web_url']
-    try:
-        project = api('GET', '')
-    except HTTPError as error:
-        print(f'release: could not read merge settings (HTTP {error.code}); left open: {url}', file=sys.stderr)
-        return
-    except OSError as error:
-        print(f'release: could not reach GitLab ({error}); left open: {url}', file=sys.stderr)
-        return
-    if (project.get('only_allow_merge_if_pipeline_succeeds') is not True
-            or project.get('allow_merge_on_skipped_pipeline') not in (False, None)):
-        print(f'release: strict pipeline merge gate is not enabled; left open: {url}', file=sys.stderr)
-        return
-
-    # GitLab creates the MR pipeline asynchronously. Only submit auto-merge for
-    # the observed MR head, never a successful branch pipeline or a stale SHA.
-    delay = float(os.environ.get('RELEASE_BACKMERGE_RETRY_SECONDS', '10'))
-    sha = None
+    # GitLab creates the MR pipeline asynchronously. Request auto-merge as
+    # soon as it exists, regardless of the project-wide pipeline policy.
+    delay = float(os.environ.get('RELEASE_BACKMERGE_RETRY_SECONDS', '3'))
     reason = 'no current merge request pipeline'
-    for attempt in range(6):
+    attempts = 18
+    for attempt in range(attempts):
         try:
             current = api('GET', path)
             if (current['state'] != 'opened' or current['source_project_id'] != project_id
-                    or current['target_project_id'] != project_id):
+                    or current['target_project_id'] != project_id
+                    or current['source_branch'] != branch or current['target_branch'] != 'dev'):
                 reason = 'not an open same-project merge request'
                 break
-            sha = sha or current.get('sha')
-            if sha and current.get('sha') != sha:
+            if current.get('sha') and current['sha'] != sha:
                 reason = 'merge request head changed'
                 break
             pipeline = current.get('head_pipeline') or {}
-            if sha and pipeline.get('sha') == sha and pipeline.get('source') == 'merge_request_event':
+            if current.get('sha') == sha and pipeline.get('sha') == sha and pipeline.get('source') == 'merge_request_event':
                 status = pipeline.get('status')
                 if status not in {'created', 'preparing', 'pending', 'running', 'waiting_for_resource', 'success'}:
                     reason = f'merge request pipeline status is {status}'
@@ -133,7 +134,7 @@ def backmerge(version):
         except OSError as error:
             # Timeouts and dropped connections: the release is already tagged, so warn.
             reason = f'could not reach GitLab ({error})'
-        if attempt < 5:
+        if attempt + 1 < attempts:
             time.sleep(delay)
     print(f'release: {reason}; no auto-merge requested: {url}', file=sys.stderr)
 

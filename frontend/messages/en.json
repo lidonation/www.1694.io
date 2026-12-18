@@ -290,6 +290,7 @@
       "reviewNoOptions": "No options selected",
       "reviewOptionValue": "{option}: {value}"
     },
+    "loading": "Loading the survey…",
     "home": "Home",
     "survey": "Survey",
     "untitled": "Untitled survey",
@@ -733,7 +734,29 @@
       "discordFailedDetail": "They are still in your inbox. Make sure you are still in the 1694 Discord server and allow its direct messages, then retry, or relink Discord.",
       "discordReload": "Refresh status",
       "discordStepJoin": "Join the 1694 Discord server so the bot can message you.",
-      "discordJoin": "Join the server"
+      "discordJoin": "Join the server",
+      "discordSetupTitle": "Set up Discord alerts",
+      "discordStepAccount": "Connect your Discord account",
+      "discordStepAccountDetail": "Approve 1694 in Discord. This page checks automatically and moves on when it sees your approval.",
+      "discordStepAccountWaiting": "Waiting for your approval in Discord…",
+      "discordStepAccountDone": "Discord account connected.",
+      "discordStepReach": "Let the bot message you",
+      "discordStepReachDetail": "Discord only delivers direct messages from bots you share a server with. Join the 1694 server, or add the bot to a server you already use, then send a test.",
+      "discordJoinServer": "Join the 1694 server",
+      "discordInstallBot": "Add the bot to my server",
+      "discordInstallHint": "Adding it needs Manage Server on that server. The bot asks for no permissions and only sends you direct messages.",
+      "discordTest": "Send a test message",
+      "discordTesting": "Sending test…",
+      "discordTestFailed": "Discord did not deliver the test. Join a server the bot is in, allow direct messages from that server, then try again.",
+      "discordTestWait": "Wait a few seconds before sending another test.",
+      "discordTestError": "We could not send the test. Try again.",
+      "discordStepDone": "All set",
+      "discordTestDelivered": "Test delivered. Check your Discord direct messages: votes by DReps you follow will arrive there.",
+      "discordFinish": "Done",
+      "discordStepStateDone": "(completed)",
+      "discordStepStateCurrent": "(current step)",
+      "discordStepStateUpcoming": "(not started)",
+      "discordCheckDelivery": "Test delivery"
     },
     "title": "Notifications",
     "triggerUnread": "Notifications, {count} unread",
@@ -770,6 +793,7 @@
       "retry": "Try again",
       "verifyTitle": "Verify your governance session",
       "verifyAction": "Go to the Voting Center",
+      "verificationRequired": "We could not verify your governance session for these settings.",
       "connected": "{count} connected"
     },
     "preferences": {
@@ -6489,6 +6513,24 @@
         "failed": "Could not connect OpenRouter. Start again from the rationale.",
         "back": "Back to the rationale"
       }
+    },
+    "proposalChat": {
+      "title": "Ask about this proposal",
+      "expand": "Open full-width chat",
+      "checking": "Checking your OpenRouter connection…",
+      "connectHint": "Connect OpenRouter to ask questions about the proposal. Requests use your OpenRouter credits.",
+      "intro": "Explore what the proposal asks for and why. Start with a question or try one of these.",
+      "summary": "What is this proposal asking for?",
+      "changes": "What would change if it passed?",
+      "transcript": "Proposal conversation",
+      "you": "You",
+      "answer": "AI answer",
+      "asking": "Reading the proposal…",
+      "question": "Your question",
+      "placeholder": "Ask a question…",
+      "send": "Send question",
+      "privacy": "OpenRouter receives the proposal and recent messages, not your rationale draft. Verify answers against the proposal.",
+      "failed": "Could not get an answer. Try sending your question again."
     },
     "readiness": {
       "chooseVote": "Choose your vote",

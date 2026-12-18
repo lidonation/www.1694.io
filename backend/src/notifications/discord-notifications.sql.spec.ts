@@ -342,4 +342,39 @@ describe.skipIf(!url)('Discord delivery (real PostgreSQL)', () => {
     await unconfigured.ingest('delivery-1', event());
     expect(await jobs()).toEqual([]);
   });
+
+  it('reports the invite and an install link so people can pick a server', async () => {
+    expect(await service.discordStatus(owner)).toMatchObject({
+      enabled: true,
+      connected: false,
+      invite: settings.NOTIFICATION_DISCORD_INVITE_URL,
+      install: `https://discord.com/oauth2/authorize?client_id=${settings.NOTIFICATION_DISCORD_CLIENT_ID}&scope=bot&permissions=0&integration_type=0`,
+    });
+    expect(await unconfigured.discordStatus(owner)).toMatchObject({
+      enabled: false,
+      invite: null,
+      install: null,
+    });
+  });
+
+  it('sends a test DM only to a linked identity, reports refusal and throttles repeats', async () => {
+    await expect(service.testDiscord(owner)).rejects.toMatchObject({
+      status: 409,
+    });
+    discordApi();
+    await connect();
+    const fetch = discordApi(user, { send: 403 });
+    expect(await service.testDiscord(owner)).toEqual({ delivered: false });
+    expect(JSON.parse(fetch.mock.calls[0][1]?.body as string)).toEqual({
+      recipient_id: user,
+    });
+    await expect(service.testDiscord(owner)).rejects.toMatchObject({
+      status: 429,
+    });
+    discordApi();
+    await connect(other);
+    expect(await service.testDiscord(other)).toEqual({ delivered: true });
+    // A test is never queued as a vote job.
+    expect(await jobs()).toEqual([]);
+  });
 });

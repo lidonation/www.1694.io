@@ -1,4 +1,10 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createAgent } from '@ui-sdk/react/agent';
@@ -248,41 +254,114 @@ test('a single retried delivery is reported in the singular', async () => {
   ).toBeVisible();
 });
 
-test('Discord asks to join the server, then consent, and confirms only after refresh', async () => {
-  vi.mocked(axiosInstance.post).mockResolvedValue({
-    data: {
-      url: 'https://discord.com/oauth2/authorize?client_id=1&state=secret',
-      expiresInSeconds: 600,
+test('Discord setup ticks off consent live, offers both servers, and proves delivery with a test', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const install =
+      'https://discord.com/oauth2/authorize?client_id=1&scope=bot&permissions=0&integration_type=0';
+    vi.mocked(axiosInstance.post).mockImplementation((url: string) =>
+      Promise.resolve({
+        data: url.endsWith('/link')
+          ? {
+              url: 'https://discord.com/oauth2/authorize?client_id=1&state=secret',
+              expiresInSeconds: 600,
+              invite: 'https://discord.gg/example',
+              install,
+            }
+          : { delivered: false },
+      }),
+    );
+    mount('discord');
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Connect Discord' }),
+    );
+    const setup = await screen.findByTestId('discord-setup');
+    expect(
+      within(setup).getByRole('link', { name: /Open Discord authorization/ }),
+    ).toHaveAttribute(
+      'href',
+      'https://discord.com/oauth2/authorize?client_id=1&state=secret',
+    );
+    const [account, reach] = within(setup).getAllByRole('listitem');
+    expect(account).toHaveAttribute('aria-current', 'step');
+    expect(reach).toHaveAttribute('data-step-state', 'upcoming');
+
+    // Consent happens in another tab; polling notices it without any click.
+    vi.mocked(axiosInstance.get).mockResolvedValue(status({ connected: true }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3500);
+    });
+    await waitFor(() =>
+      expect(account).toHaveAttribute('data-step-state', 'done'),
+    );
+    expect(reach).toHaveAttribute('aria-current', 'step');
+    expect(
+      within(setup).getByRole('link', { name: /Join the 1694 server/ }),
+    ).toHaveAttribute('href', 'https://discord.gg/example');
+    expect(
+      within(setup).getByRole('link', { name: /Add the bot to my server/ }),
+    ).toHaveAttribute('href', install);
+
+    fireEvent.click(
+      within(setup).getByRole('button', { name: 'Send a test message' }),
+    );
+    expect(await within(setup).findByRole('alert')).toHaveTextContent(
+      'Discord did not deliver the test.',
+    );
+    expect(axiosInstance.post).toHaveBeenLastCalledWith(
+      '/voting-center/discord/test',
+      identity,
+    );
+
+    vi.mocked(axiosInstance.post).mockResolvedValue({
+      data: { delivered: true },
+    });
+    fireEvent.click(
+      within(setup).getByRole('button', { name: 'Send a test message' }),
+    );
+    await waitFor(() =>
+      expect(within(setup).getAllByRole('listitem')[2]).toHaveTextContent(
+        'Test delivered',
+      ),
+    );
+    // The milestone is also announced to screen readers without moving focus.
+    expect(within(setup).getByRole('status')).toHaveTextContent(
+      'Test delivered',
+    );
+    expect(reach).toHaveAttribute('data-step-state', 'done');
+    await expectNoAxeViolations(setup);
+    fireEvent.click(within(setup).getByRole('button', { name: 'Done' }));
+    expect(screen.queryByTestId('discord-setup')).not.toBeInTheDocument();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('a connected Discord account can re-check delivery from the row', async () => {
+  vi.mocked(axiosInstance.get).mockResolvedValue(
+    status({
+      connected: true,
       invite: 'https://discord.gg/example',
-    },
+      install:
+        'https://discord.com/oauth2/authorize?client_id=1&scope=bot&permissions=0&integration_type=0',
+    }),
+  );
+  vi.mocked(axiosInstance.post).mockRejectedValue({
+    isAxiosError: true,
+    response: { status: 429 },
   });
   mount('discord');
+  fireEvent.click(await screen.findByRole('button', { name: 'Test delivery' }));
+  const setup = await screen.findByTestId('discord-setup');
+  expect(within(setup).getAllByRole('listitem')[0]).toHaveAttribute(
+    'data-step-state',
+    'done',
+  );
   fireEvent.click(
-    await screen.findByRole('button', { name: 'Connect Discord' }),
+    within(setup).getByRole('button', { name: 'Send a test message' }),
   );
-  expect(
-    await screen.findByRole('link', { name: /Join the server/ }),
-  ).toHaveAttribute('href', 'https://discord.gg/example');
-  expect(
-    screen.getByRole('link', { name: /Open Discord authorization/ }),
-  ).toHaveAttribute(
-    'href',
-    'https://discord.com/oauth2/authorize?client_id=1&state=secret',
-  );
-  expect(axiosInstance.post).toHaveBeenCalledWith(
-    '/voting-center/discord/link',
-    identity,
-  );
-  expect(screen.getByText(/until you approve in Discord/)).toBeVisible();
-  vi.mocked(axiosInstance.get).mockResolvedValue(status({ connected: true }));
-  fireEvent.click(
-    screen.getByRole('button', { name: 'I approved, check now' }),
-  );
-  expect(await screen.findByRole('status')).toHaveTextContent('Connected');
-  await expectNoAxeViolations(
-    screen
-      .getByRole('heading', { name: 'Discord' })
-      .closest<HTMLElement>('[data-chat-state]')!,
+  expect(await within(setup).findByRole('alert')).toHaveTextContent(
+    'Wait a few seconds',
   );
 });
 
@@ -294,6 +373,11 @@ test('Discord refuses a consent or invite link on another host', async () => {
       expiresInSeconds: 600,
       invite: 'https://evil.example/invite',
     },
+    {
+      url: 'https://discord.com/oauth2/authorize',
+      expiresInSeconds: 600,
+      install: 'https://evil.example/oauth2/authorize',
+    },
   ]) {
     vi.mocked(axiosInstance.post).mockResolvedValue({ data });
     const view = mount('discord');
@@ -303,7 +387,7 @@ test('Discord refuses a consent or invite link on another host', async () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'We could not update Discord delivery. Try again.',
     );
-    expect(screen.queryByTestId('discord-link-steps')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('discord-setup')).not.toBeInTheDocument();
     view.unmount();
   }
 });

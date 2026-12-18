@@ -1,4 +1,5 @@
 import { bech32 } from 'bech32';
+import { blake2bHex } from 'blakejs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DrepService } from './drep.service';
 import { resetProfileMetricsCache } from '../governance/profile-metrics';
@@ -56,11 +57,14 @@ function setup({ indexedProfile = true } = {}) {
     getDRepInfo: vi.fn().mockResolvedValue(detail),
     getDRepDelegators: vi.fn(),
   };
+  const fetchMetadata =
+    vi.fn<(url: string, timeout: number) => Promise<Buffer>>();
   const service = Object.assign(Object.create(DrepService.prototype), {
     blockfrostService: gateway,
     drepRepository: { getProfileClaim: getIndexedProfile },
+    metadataFetcher: { fetch: fetchMetadata },
   }) as DrepService;
-  return { service, gateway, read };
+  return { service, gateway, read, fetchMetadata };
 }
 
 function anotherCredential(n: number): string {
@@ -236,6 +240,93 @@ describe('gateway-backed public DRep profile', () => {
     });
     await expect(service.getMetadata(id)).rejects.toMatchObject({
       status: 422,
+    });
+  });
+
+  describe('published IPFS metadata recovery', () => {
+    const cid = 'QmfFEyA3CjkH8yf5wJDJ3vEsaZAVwqMfHyBic4LjWwz7m8';
+    const legacyUrl = `https://ipfs.io/ipfs/${cid}`;
+    const nativeUrl = `ipfs://${cid}`;
+    const bytes = Buffer.from('{ "body": { "givenName": "Recovered" } }\n');
+    const published = {
+      ...metadata,
+      url: legacyUrl,
+      hash: blake2bHex(bytes, undefined, 32),
+      json_metadata: null,
+    };
+
+    it.each([legacyUrl, nativeUrl])(
+      'recovers %s without changing its on-chain anchor',
+      async (url) => {
+        const { service, read, fetchMetadata } = setup();
+        read
+          .mockResolvedValueOnce(detail)
+          .mockResolvedValueOnce({ ...published, url });
+        fetchMetadata.mockResolvedValue(bytes);
+        const document = { body: { givenName: 'Recovered' } };
+        await Promise.all([
+          expect(service.getSingleDrepViaVoterID(id)).resolves.toMatchObject({
+            given_name: 'Recovered',
+            metadata: { url, hash: published.hash, json_metadata: document },
+          }),
+          expect(service.getMetadata(id)).resolves.toEqual(document),
+        ]);
+        expect(fetchMetadata).toHaveBeenCalledExactlyOnceWith(nativeUrl, 2500);
+      },
+    );
+
+    it.each([
+      [
+        'hash mismatch',
+        Buffer.from('{"body":{"givenName":"Wrong"}}'),
+        published.hash,
+      ],
+      [
+        'invalid document',
+        Buffer.from('{"body":[]}'),
+        blake2bHex('{"body":[]}', undefined, 32),
+      ],
+    ] as const)(
+      'rejects recovered bytes on %s',
+      async (_label, payload, hash) => {
+        const { service, read, fetchMetadata } = setup();
+        read
+          .mockResolvedValueOnce(detail)
+          .mockResolvedValueOnce({ ...published, hash });
+        fetchMetadata.mockResolvedValue(payload);
+        await expect(service.getMetadata(id)).rejects.toMatchObject({
+          status: 422,
+        });
+        await expect(
+          service.getSingleDrepViaVoterID(id),
+        ).resolves.toMatchObject({
+          metadata: { url: legacyUrl, hash, json_metadata: null },
+        });
+      },
+    );
+
+    it('does not recover arbitrary HTTPS or known-invalid anchors', async () => {
+      for (const [anchor, status] of [
+        [{ ...published, url: `https://example.test/ipfs/${cid}` }, 503],
+        [{ ...published, error: { code: 'HASH_MISMATCH' } }, 422],
+      ] as const) {
+        const { service, read, fetchMetadata } = setup();
+        read.mockResolvedValueOnce(detail).mockResolvedValueOnce(anchor);
+        await expect(service.getMetadata(id)).rejects.toMatchObject({ status });
+        expect(fetchMetadata).not.toHaveBeenCalled();
+      }
+    });
+
+    it('keeps the anchor unavailable if the IPFS request fails', async () => {
+      const { service, read, fetchMetadata } = setup();
+      read.mockResolvedValueOnce(detail).mockResolvedValueOnce(published);
+      fetchMetadata.mockRejectedValue(new Error('offline'));
+      await expect(service.getMetadata(id)).rejects.toMatchObject({
+        status: 503,
+      });
+      await expect(service.getSingleDrepViaVoterID(id)).resolves.toMatchObject({
+        metadata: { url: legacyUrl, hash: published.hash, json_metadata: null },
+      });
     });
   });
 

@@ -39,6 +39,10 @@ export function discordConfig(config: ConfigService): DiscordConfig | null {
   };
 }
 
+/** Lets a person add the bot to a server they already use, with no permissions. */
+export const discordInstallUrl = (clientId: string) =>
+  `https://discord.com/oauth2/authorize?client_id=${clientId}&scope=bot&permissions=0&integration_type=0`;
+
 function httpsUrl(value: string | undefined, hosts?: string[]) {
   if (!value) return false;
   try {

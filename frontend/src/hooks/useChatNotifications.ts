@@ -29,29 +29,42 @@ export type ChatStatus = SessionEcho & {
   connected: boolean;
   pending: number;
   failed: number;
+  /** Discord only: a server to join, and a link that adds the bot to a server of your own. */
+  invite?: string | null;
+  install?: string | null;
 };
 /** `invite`: the server people must share with the Discord bot before it can DM them. */
 export type ChatLink = {
   url: string;
   expiresInSeconds: number;
   invite?: string | null;
+  install?: string | null;
 };
 type ChatResponses = {
   link: ChatLink;
   unlink: undefined;
   retry: { retried: number };
+  test: { delivered: boolean };
 };
 export type ChatAction = keyof ChatResponses;
 
 const pathOf = (channel: ChatChannel) => `/voting-center/${channel}`;
 
+/** Polling every few seconds until connected, so a consent in another tab shows up live. */
+export const CHAT_POLL_MS = 3000;
+
 export function useChatNotifications(
   session: GovernanceSession,
   channel: ChatChannel,
+  { pollUntilConnected = false } = {},
 ) {
-  return useQuery({
+  return useQuery<ChatStatus>({
     queryKey: votingCenterKey(session.credential, channel, session.role),
     retry: false,
+    refetchInterval: (query) =>
+      pollUntilConnected && !query.state.data?.connected && !query.state.error
+        ? CHAT_POLL_MS
+        : false,
     queryFn: async ({ client, signal }) => {
       const { data } = await readForNotificationSession(
         client,

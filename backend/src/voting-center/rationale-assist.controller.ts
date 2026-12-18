@@ -32,6 +32,8 @@ import {
   aiConnect,
   aiConnectionQuery,
   rationaleAssistRequest,
+  proposalChatRequest,
+  type ProposalChatRequest,
   type AiAuthorization,
   type AiConnect,
   type AiOwner,
@@ -189,14 +191,36 @@ export class RationaleAssistController {
     input: RationaleAssistRequest,
     @Req() request: Request,
   ) {
+    const owner = await this.eligibleOwner(request, input, action);
+    return this.assistant.assist(owner, action, input);
+  }
+
+  @Post('actions/:action/rationale/chat')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  async chat(
+    @Param('action', new ZodValidationPipe(actionRef)) action: string,
+    @Body(new ZodValidationPipe(proposalChatRequest))
+    input: ProposalChatRequest,
+    @Req() request: Request,
+  ) {
+    const owner = await this.eligibleOwner(request, input, action);
+    return this.assistant.chat(owner, action, input);
+  }
+
+  private async eligibleOwner(
+    request: Request,
+    input: AiOwner,
+    action: string,
+  ) {
     const owner = await this.owner(request, input);
-    if (input.role === 'committee') {
+    if (owner.role === 'committee') {
       const { eligible } = await this.roleVotes.eligibility(request, action);
       if (!eligible)
         throw new NotFoundException('Action is not open for this role');
     } else {
       await this.queue.review(owner.credential, action);
     }
-    return this.assistant.assist(owner, action, input);
+    return owner;
   }
 }

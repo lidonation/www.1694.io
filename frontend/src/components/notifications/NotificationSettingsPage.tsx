@@ -10,7 +10,8 @@ export function NotificationSettingsPage() {
   const session = useGovernanceSession(true, true);
 
   function body() {
-    if (session.isPending)
+    // Notification reads reject stale identities while the session is being checked.
+    if (session.isPending || session.isFetching)
       return (
         <p role="status" className="type-body mt-5">
           {t('loading')}
@@ -39,6 +40,13 @@ export function NotificationSettingsPage() {
       <p className="type-body text-text-secondary mt-1.5 max-w-[60ch]">
         {t('intro')}
       </p>
+      {(session.data || session.isError) && (
+        <div className="mt-3">
+          <Button variant="text" href="/voting-center">
+            {t('verifyAction')}
+          </Button>
+        </div>
+      )}
       {body()}
     </div>
   );

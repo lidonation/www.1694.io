@@ -25,6 +25,7 @@ import {
   ConstitutionChecklist,
 } from './ConstitutionChecklist';
 import { RationaleAssist } from './RationaleAssist';
+import { ProposalChat } from './ProposalChat';
 import { profileLookupId } from '@/lib/profileRoute';
 import type { ProfileHosting } from '@/lib/profileHosting';
 import {
@@ -473,23 +474,36 @@ export function RationaleDraftPage({
   const file = prepared?.flow.snapshot().file;
   const invalid = problem === 'empty' || problem === 'tooLong';
   const writingInDialog = wide && stage === 'write';
-  const assist = stage === 'write' && (
-    <RationaleAssist
-      scope={scope}
-      resumable={wide}
-      actionType={action.type}
-      checklist={draft.checklist}
-      disabled={pending}
-      onSummary={(summary) => {
-        setProblem(null);
-        store({
-          ...draft,
-          text: draft.text.trim() ? `${summary}\n\n${draft.text}` : summary,
-          publication: null,
-        });
-      }}
-      onChecklist={changeChecklist}
-    />
+  const writingTools = stage === 'write' && (
+    <>
+      <RationaleAssist
+        scope={scope}
+        resumable={wide}
+        actionType={action.type}
+        checklist={draft.checklist}
+        disabled={pending}
+        onSummary={(summary) => {
+          setProblem(null);
+          store({
+            ...draft,
+            text: draft.text.trim() ? `${summary}\n\n${draft.text}` : summary,
+            publication: null,
+          });
+        }}
+        onChecklist={changeChecklist}
+      />
+      <ProposalChat
+        key={JSON.stringify([
+          scope.network,
+          scope.role,
+          scope.credential,
+          scope.actionRef,
+        ])}
+        scope={scope}
+        title={action.title ?? v('review.untitled')}
+        resumable={wide}
+      />
+    </>
   );
   return (
     <div
@@ -618,7 +632,6 @@ export function RationaleDraftPage({
                 </p>
               )}
             </div>
-            {!wide && assist}
             {/* Let the checklist scroll below the editor without covering focused controls. */}
             <div
               className={
@@ -738,7 +751,7 @@ export function RationaleDraftPage({
           </>
         )}
       </section>
-      {(action.signals || writingInDialog) && (
+      {(action.signals || writingTools) && (
         <div
           className={cx(
             'flex min-w-0 flex-col gap-4',
@@ -787,7 +800,7 @@ export function RationaleDraftPage({
               )}
             </section>
           )}
-          {writingInDialog && assist}
+          {writingTools}
         </div>
       )}
       {pickNote && canUseNotes && (

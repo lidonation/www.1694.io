@@ -58,6 +58,25 @@ export const rationaleAssistRequest = aiConnectionQuery.extend({
 });
 export type RationaleAssistRequest = z.infer<typeof rationaleAssistRequest>;
 
+export const PROPOSAL_ANSWER_LIMIT = 4_000;
+const proposalQuestion = z.string().trim().min(1).max(800);
+export const proposalChatReply = z.object({ answer: z.string().trim().min(1) });
+export const proposalChatRequest = aiConnectionQuery.extend({
+  provider: aiProviderId,
+  model: openRouterModelId.optional(),
+  locale: rationaleAssistRequest.shape.locale,
+  question: proposalQuestion,
+  history: z
+    .array(
+      z.object({
+        question: proposalQuestion,
+        answer: z.string().trim().min(1).max(PROPOSAL_ANSWER_LIMIT),
+      }),
+    )
+    .max(6),
+});
+export type ProposalChatRequest = z.infer<typeof proposalChatRequest>;
+
 export const assistMark = z.enum(['yes', 'no', 'unsure']);
 
 /** What the model must return; the service checks it again before anyone sees it. */

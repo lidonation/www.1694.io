@@ -5,6 +5,7 @@ import { AiProviderError } from '../ai/ai-provider';
 import {
   aiAuthorization,
   aiConnect,
+  proposalChatRequest,
   rationaleAssistRequest,
 } from './rationale-assist.contract';
 import { RationaleAssistController } from './rationale-assist.controller';
@@ -33,13 +34,14 @@ function setup({ enabled = true } = {}) {
     remove: vi.fn().mockResolvedValue(undefined),
   };
   const assist = vi.fn().mockResolvedValue({ summary: 's', checklist: {} });
+  const chat = vi.fn().mockResolvedValue({ answer: 'Proposal answer' });
   const review = vi.fn().mockResolvedValue({});
   const eligibility = vi.fn().mockResolvedValue({ eligible: true });
   const controller = new RationaleAssistController(
     { require } as never,
     { ids: () => ['openrouter'], get: () => provider } as never,
     connections as never,
-    { assist } as never,
+    { assist, chat } as never,
     { review } as never,
     { eligibility } as never,
     new ConfigService({
@@ -52,6 +54,7 @@ function setup({ enabled = true } = {}) {
     provider,
     connections,
     assist,
+    chat,
     review,
     eligibility,
   };
@@ -220,4 +223,32 @@ test('drafts only for the signed-in voter while the action is open to their role
     { status: 404 },
   );
   expect(assist).toHaveBeenCalledTimes(2);
+});
+
+test('chat uses the same eligibility gate and rejects a switched credential', async () => {
+  const { controller, chat, eligibility, review } = setup();
+  const input = proposalChatRequest.parse({
+    credential,
+    provider: 'openrouter',
+    locale: 'en',
+    question: 'What changes?',
+    history: [],
+  });
+  await expect(controller.chat(action, input, req)).resolves.toEqual({
+    answer: 'Proposal answer',
+  });
+  expect(review).toHaveBeenCalledWith(credential, action);
+  expect(chat).toHaveBeenCalledWith(
+    { role: 'drep', credential },
+    action,
+    input,
+  );
+  await expect(
+    controller.chat(action, { ...input, credential: 'switched' }, req),
+  ).rejects.toMatchObject({ status: 403 });
+  eligibility.mockResolvedValueOnce({ eligible: false });
+  await expect(
+    controller.chat(action, { ...input, role: 'committee' }, req),
+  ).rejects.toMatchObject({ status: 404 });
+  expect(chat).toHaveBeenCalledTimes(1);
 });

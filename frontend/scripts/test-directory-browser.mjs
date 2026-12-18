@@ -91,6 +91,7 @@ for (const row of [
 }
 const requests = [];
 let outage = false;
+let slowUnfiltered = false;
 const api = createHttpServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
   res.setHeader('Access-Control-Allow-Credentials', 'true');
@@ -168,6 +169,7 @@ const api = createHttpServer((req, res) => {
     const send = () =>
       res.end(JSON.stringify(failed ? { error: 'unavailable' } : body));
     if (state === 'slow') setTimeout(send, 1500);
+    else if (slowUnfiltered && !search) setTimeout(send, 2500);
     else send();
   } else if (
     [id, lookupId].some((alias) => url.pathname === `/api/dreps/${alias}/voter`)
@@ -295,7 +297,8 @@ try {
   while (!(
     firstPaint.includes('>Loading DReps…</p>') &&
     firstPaint.includes('data-directory-frame') &&
-    firstPaint.includes('type="search"')
+    firstPaint.includes('type="search"') &&
+    firstPaint.includes('data-directory-loader-row="table"')
   )) {
     const chunk = await reader.read();
     assert.ok(
@@ -304,9 +307,29 @@ try {
     );
     firstPaint += new TextDecoder().decode(chunk.value);
   }
-  assert.ok(firstPaint.includes('data-directory-frame'));
-  assert.ok(firstPaint.includes('type="search"'));
+  assert.equal(streamed.status, 200);
+  const early = new JSDOM(firstPaint);
+  const frame = early.window.document.querySelector('[data-directory-frame]');
+  assert.deepEqual(
+    [...frame.querySelectorAll('h1')].map((node) => node.textContent),
+    ['DReps'],
+  );
+  assert.ok(
+    frame
+      .querySelector('header p')
+      .textContent.includes('Delegated representatives'),
+  );
+  assert.equal(
+    frame.querySelector('input[type="search"]').value,
+    'directory-state-slow',
+  );
+  assert.ok(
+    frame.querySelector(
+      '[data-directory-slot="directory-results"] [data-directory-loader-row]',
+    ),
+  );
   assert.ok(!firstPaint.includes('Ada Lovelace'));
+  early.window.close();
   while (!(await reader.read()).done) {}
   console.log(
     'PASS streamed first paint: title and usable discovery controls precede slow rows',
@@ -439,6 +462,7 @@ try {
   console.log(
     'PASS script-stripped public GET: English/German names, profile links, metadata, honest outage, and canonical/robots per list variant with its state in the HTML',
   );
+  slowUnfiltered = true;
   const result = await require('cypress').run(
     captureOptions(
       'directory',

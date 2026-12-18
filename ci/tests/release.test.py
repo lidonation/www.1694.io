@@ -100,8 +100,7 @@ class FakeGitLab(BaseHTTPRequestHandler):
     calls = []
     existing = False
     merge_status = 200
-    gate = None
-    gate_status = 200
+    release = None
     open_mrs = None
     mr_details = None
     merged = False
@@ -124,15 +123,17 @@ class FakeGitLab(BaseHTTPRequestHandler):
 
     def do_POST(self):
         FakeGitLab.calls.append(('POST', self.path, self.body(), self.headers.get('PRIVATE-TOKEN')))
-        if FakeGitLab.existing:
+        if self.path.endswith('/repository/branches'):
+            self.reply(400 if self.existing else 201, {})
+        elif FakeGitLab.existing:
             self.reply(409, {'message': ['Another open merge request already exists']})
         else:
             self.reply(201, {'iid': 7, 'web_url': 'https://gitlab.test/mr/7'})
 
     def do_GET(self):
         FakeGitLab.calls.append(('GET', self.path, None, self.headers.get('PRIVATE-TOKEN')))
-        if self.path.endswith('/projects/42'):
-            self.reply(self.gate_status, self.gate)
+        if '/repository/branches/' in self.path:
+            self.reply(200, {'commit': self.release})
         elif '?state=opened' in self.path:
             self.reply(200, self.open_mrs)
         elif self.drop_details:
@@ -155,12 +156,12 @@ class BackMerge(unittest.TestCase):
         FakeGitLab.calls = []
         FakeGitLab.existing = False
         FakeGitLab.merge_status = 200
-        FakeGitLab.gate_status = 200
+        FakeGitLab.release = {'id': 'head-sha', 'parent_ids': ['base'], 'title': 'chore(release): 2.0.0'}
         FakeGitLab.merged = False
         FakeGitLab.drop_details = False
         FakeGitLab.open_mrs = [{'iid': 9, 'web_url': 'https://gitlab.test/mr/9', 'source_project_id': 42}]
-        FakeGitLab.gate = {'only_allow_merge_if_pipeline_succeeds': True, 'allow_merge_on_skipped_pipeline': None}
         FakeGitLab.mr_details = [{
+            'source_branch': 'release-sync-v2.0.0', 'target_branch': 'dev',
             'sha': 'head-sha', 'state': 'opened', 'source_project_id': 42, 'target_project_id': 42,
             'head_pipeline': {'sha': 'head-sha', 'source': 'merge_request_event', 'status': 'running'},
         }]
@@ -170,7 +171,7 @@ class BackMerge(unittest.TestCase):
         self.addCleanup(self.server.shutdown)
         self.env = {
             'CI_API_V4_URL': f'http://127.0.0.1:{self.server.server_port}/api/v4',
-            'CI_PROJECT_ID': '42',
+            'CI_PROJECT_ID': '42', 'CI_COMMIT_SHA': 'base',
             'GITLAB_TOKEN': 'dummy-token',
             'RELEASE_BACKMERGE_RETRY_SECONDS': '0',
         }
@@ -178,9 +179,12 @@ class BackMerge(unittest.TestCase):
     def test_opens_and_queues_sha_pinned_auto_merge_for_the_running_mr_pipeline(self):
         result = run('backmerge', '2.0.0', cwd=ROOT, env=self.env)
         self.assertEqual(result.returncode, 0, result.stderr)
-        post = FakeGitLab.calls[0]
+        snapshot, post = FakeGitLab.calls[1:3]
+        self.assertEqual(snapshot[2], {'branch': 'release-sync-v2.0.0', 'ref': 'head-sha'})
+        self.assertTrue(post[2]['remove_source_branch'])
+        self.assertFalse(post[2]['squash'])
         self.assertEqual(post[:2], ('POST', '/api/v4/projects/42/merge_requests'))
-        self.assertEqual((post[2]['source_branch'], post[2]['target_branch']), ('main', 'dev'))
+        self.assertEqual((post[2]['source_branch'], post[2]['target_branch']), ('release-sync-v2.0.0', 'dev'))
         self.assertIn('2.0.0', post[2]['title'])
         self.assertEqual(post[3], 'dummy-token')
         put = FakeGitLab.calls[-1]
@@ -196,7 +200,7 @@ class BackMerge(unittest.TestCase):
         FakeGitLab.mr_details = [{**ready, 'head_pipeline': None}, ready]
         result = run('backmerge', '2.0.0', cwd=ROOT, env=self.env)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(methods(), ['POST', 'GET', 'GET', 'GET', 'PUT'])
+        self.assertEqual(methods(), ['GET', 'POST', 'POST', 'GET', 'GET', 'PUT'])
 
     def test_reports_an_immediate_merge_when_the_pipeline_already_passed(self):
         FakeGitLab.merged = True
@@ -220,22 +224,16 @@ class BackMerge(unittest.TestCase):
                 self.assertIn('https://gitlab.test/mr/7', result.stderr)
                 self.assertNotIn('PUT', methods())
 
-    def test_does_not_auto_merge_without_strict_project_settings(self):
-        for gate in [{'only_allow_merge_if_pipeline_succeeds': False},
-                     {'only_allow_merge_if_pipeline_succeeds': True, 'allow_merge_on_skipped_pipeline': True}]:
-            with self.subTest(gate=gate):
-                FakeGitLab.calls = []
-                FakeGitLab.gate = gate
-                result = run('backmerge', '2.0.0', cwd=ROOT, env=self.env)
-                self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertIn('https://gitlab.test/mr/7', result.stderr)
-                self.assertNotIn('PUT', methods())
+    def test_refuses_a_different_release_on_main(self):
+        FakeGitLab.release['parent_ids'] = ['different-base']
+        result = run('backmerge', '2.0.0', cwd=ROOT, env=self.env)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(methods(), ['GET'])
 
-    def test_leaves_the_mr_open_when_merge_settings_cannot_be_read(self):
-        FakeGitLab.gate_status = 403
+    def test_refuses_retargeted_snapshot(self):
+        FakeGitLab.mr_details[0]['target_branch'] = 'main'
         result = run('backmerge', '2.0.0', cwd=ROOT, env=self.env)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('could not read merge settings (HTTP 403)', result.stderr)
         self.assertNotIn('PUT', methods())
 
     def test_connection_errors_while_waiting_leave_the_mr_open(self):
