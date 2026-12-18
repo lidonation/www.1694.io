@@ -20,7 +20,13 @@ PAYLOAD_DEPLOY_JOBS = {'build_payload', 'payload-preview'}
 MANUAL_JOBS = {'production', 'weblate_screenshots', 'build_payload', 'payload-production'}
 
 
-def matches(rule, env):
+def matches(rule, env, changed=('.gitlab-ci.yml',)):
+    # The config uses literal paths and GitLab's recursive directory globs only.
+    if 'changes' in rule and not any(
+        path.startswith(pattern[:-4]) if pattern.endswith('/**/*') else path == pattern
+        for path in changed for pattern in rule['changes']
+    ):
+        return False
     # Evaluate the narrow subset of GitLab rules used by this config.
     expression = re.sub(r'\$(\w+) =~ /([^/]+)/',
                         lambda m: repr(bool(re.search(m[2], env.get(m[1], '')))),
@@ -140,7 +146,6 @@ class AutoCancelTests(unittest.TestCase):
         dev_jobs = TEST_JOBS | {'mirror_to_github'}
         trusted_dev_jobs = dev_jobs | {GATEWAY_VECTOR_JOB}
         # Default to the canonical project and a protected ref; vary each gateway condition independently.
-        # On dev and main the CMS image can always be built by hand (DEPLOY_PAYLOAD off).
         cms_build = {'build_payload'}
         payload_on = dict(DEPLOY_PAYLOAD='true')
         expected = [
@@ -155,16 +160,16 @@ class AutoCancelTests(unittest.TestCase):
             ('push', 'main', True, IMAGE_JOBS | {'app-preview', 'production', 'release', 'mirror_to_github'}
              | PAYLOAD_DEPLOY_JOBS | {'payload-production'}, payload_on),
             ('push', 'dev', False, trusted_dev_jobs | cms_build),
-            ('push', 'dev', False, trusted_dev_jobs | cms_build, payload_on),
+            ('push', 'dev', False, trusted_dev_jobs | PAYLOAD_DEPLOY_JOBS, payload_on),
             ('push', 'dev', False, dev_jobs | cms_build, dict(CI_COMMIT_REF_PROTECTED='false')),
             ('push', 'dev', False, dev_jobs | cms_build, dict(CI_PROJECT_PATH='fork/www.1694.io')),
             ('push', 'main', False, {'release', 'mirror_to_github'} | cms_build),
             ('push', '', True, set(), dict(CI_COMMIT_TAG='v2.0.0')),
-            ('web', 'main', True, {'mirror_to_github'} | cms_build),
-            ('web', 'dev', True, {'mirror_to_github'} | cms_build),
+            ('web', 'main', True, {'mirror_to_github'}),
+            ('web', 'dev', True, {'mirror_to_github'}),
             ('web', 'release/2.0.0', True, {'weblate_screenshots'}),
-            ('api', 'dev', True, cms_build),
-            ('schedule', 'dev', True, cms_build),
+            ('api', 'dev', True, set()),
+            ('schedule', 'dev', True, set()),
         ]
         jobs = {name: job for name, job in self.config.items()
                 if not name.startswith('.') and isinstance(job, dict) and 'script' in job}
@@ -184,6 +189,54 @@ class AutoCancelTests(unittest.TestCase):
                 self.assertEqual(actual, {name: 'manual' if name in manual
                                           else 'on_success' for name in wanted})
 
+    def test_component_paths_and_main_overrides(self):
+        web = IMAGE_JOBS | {'app-preview'}
+        cms = PAYLOAD_DEPLOY_JOBS
+        deploy_jobs = web | cms | {'production', 'payload-production'}
+        path_cases = {
+            'README.md': set(),
+            'docs/specs/ui-ux/assets/tokens.json': web,
+            'frontend/src/app/page.tsx': web,
+            'backend/package.json': web,
+            'queue-backend/src/jobs/job.ts': web,
+            'chart/values.prod.yaml': web,
+            'ci/check-ipfs-settings.sh': web,
+            'cms/chart/values.yaml': cms,
+            'cms/src/site-display.contract.ts': web | cms,
+            'frontend/content/groups.json': web | cms,
+            '.dockerignore': web | cms,
+            'ci/select-kube-context.sh': web | cms,
+        }
+        for branch in ('dev', 'main'):
+            for source in ('push', 'web', 'api', 'schedule'):
+                for force_web, force_cms in (('false', 'false'), ('true', 'false'),
+                                             ('false', 'true'), ('true', 'true')):
+                    env = dict(CI_COMMIT_BRANCH=branch, CI_PIPELINE_SOURCE=source,
+                               DEPLOY_WEBSITE='true', DEPLOY_PAYLOAD='true',
+                               FORCE_DEPLOY_WEBSITE=force_web, FORCE_DEPLOY_PAYLOAD=force_cms)
+                    for path, changed_jobs in path_cases.items():
+                        with self.subTest(path=path, **env):
+                            wanted = changed_jobs.copy() if source == 'push' else set()
+                            if branch == 'main' and source in ('web', 'api'):
+                                if force_web == 'true':
+                                    wanted |= web
+                                if force_cms == 'true':
+                                    wanted |= cms
+                            if branch == 'main':
+                                if web <= wanted:
+                                    wanted.add('production')
+                                if cms <= wanted:
+                                    wanted.add('payload-production')
+                            actual = {}
+                            for name in deploy_jobs:
+                                job = self.config[name]
+                                rule = next((r for r in job['rules'] if matches(r, env, (path,))), {})
+                                if rule and rule.get('when') != 'never':
+                                    actual[name] = rule.get('when', 'on_success')
+                                    self.assertTrue(all(need['job'] in wanted for need in job.get('needs', [])))
+                            self.assertEqual(actual, {name: 'manual' if name.endswith('production')
+                                                      else 'on_success' for name in wanted})
+
     def test_tests_gate_images_and_preview_gates_production(self):
         self.assertEqual(self.config['stages'], ['test', 'build', 'preview', 'production'])
         for name in TEST_JOBS | {GATEWAY_VECTOR_JOB}:
@@ -196,8 +249,8 @@ class AutoCancelTests(unittest.TestCase):
             job = self.config[name]
             self.assertEqual(job['stage'], 'build')
             self.assertNotIn('needs', job)  # Keep GitLab's preceding-stage success gate.
-            self.assertEqual(len(job['rules']), 1)
-            self.assertIs(job['rules'][0]['interruptible'], False)
+            for rule in job['rules']:
+                self.assertIs(rule['interruptible'], False)
             self.assertNotIn(':latest', '\n'.join(job['script']))
         preview = self.config['app-preview']
         self.assertEqual({need['job'] for need in preview['needs']}, IMAGE_JOBS)

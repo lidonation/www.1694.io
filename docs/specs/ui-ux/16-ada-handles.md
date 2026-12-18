@@ -4,9 +4,9 @@ Design specification for [#363](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 
 | | |
 | --- | --- |
-| Status | Placement updated 18 December 2026 by Darlington in [#742](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/742). The component and every kind of place it goes are drawn on 134 boards. The 14 choices of section 14.2 were **accepted by Darlington on 5 December 2026** ("defaults are good"). Still open: the Handle team's limits and terms, and the in-place pass over existing boards with the library component (section 13.2) |
+| Status | Placement updated 18 December 2026 by Darlington in [#742](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/742) and [#746](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/746), including a reserved chip slot. The component and every kind of place it goes are drawn on 134 boards. The 14 choices of section 14.2 were **accepted by Darlington on 5 December 2026** ("defaults are good"). Still open: the Handle team's limits and terms, and the in-place pass over existing boards with the library component (section 13.2) |
 | Target | Current implementation targets **`dev`** |
-| Code baseline | 18 December update: `dev` at `613ecf62`. The original December 5 design baseline was `787b96ca`. |
+| Code baseline | 18 December DRep placement update: `dev` at `ca80d7ff1`. The original December 5 design baseline was `787b96ca`. |
 | ADA Handle facts | Read from the public API description (version 1.14.8) and docs.handle.me, and by calling the public API, on **5 December 2026** (section 3) |
 | Decided by Darlington | 19 and 20 November 2026, recorded in the ticket: section 14.1. 5 December 2026: the 14 choices of section 14.2 accepted |
 | Design source | New Penpot file **`1694.io — 16 ADA Handles (optimized)`** (`a8717060-910c-81f7-8009-0c94340b80b4`), page **`16 ADA Handles`** (`91e87e49-4491-552b-8c88-b24dcff0d7fd`), revision 48, linked to `1694.io — Shared design library (optimized clean)`. Section 13 |
@@ -66,7 +66,7 @@ One branded chip, shared by the DRep and stake identity layouts. The **18 Decemb
 | --- | --- |
 | Has a handle | Role-specific order above; keep the identifier and Copy |
 | Has none (most addresses) | Keep the current identity and fallback. Nothing says "no handle" |
-| Lookup not answered yet, slow, or failed | Identical to "has none": no placeholder, no spinner, no error in the reader's face (decided: lazy loaded) |
+| Lookup not answered yet, slow, or failed | Identical to "has none": no visible placeholder, spinner or error (decided: lazy loaded) |
 | Handles hidden in Preferences | Identical to "has none" |
 | Virtual SubHandle, handle on the other network, or the lookup found another holder | Not shown |
 
@@ -98,10 +98,10 @@ One branded chip, shared by the DRep and stake identity layouts. The **18 Decemb
 | 03 | Home, Recent activity: delegation rows (drawn in the timeline presentation since 29 November 2026) | Stake address | Inline | Same row as the timeline: `Timeline` |
 | 04 | Account menu head, all variants | Own stake address | Label line ("Address") | `Account menu` |
 | 04 | Preferences | — | The new "ADA Handles" group | `Account menu: Preferences` |
-| 05 | DReps list, ID line under the name | DRep ID | Inline | `DReps` |
+| 05 | DReps list, name line in table and cards | DRep ID | Beside the published name or instead of the name fallback | `DReps` |
 | 05 | DReps search | `$name`, `$name@drep` | Section 7 | `Search by handle` |
 | 06 | DRep profile head | DRep ID | Label line (beside the published name or instead of the name fallback) | `DReps` (lower half) |
-| 06 | Delegators tab, table from 768 px and cards below | Stake address | Inline | `Delegators` |
+| 06 | Delegators tab, table from 768 px and cards below | Row’s stake address | Before the address; on the same line where space allows | `Delegators` |
 | 06, 07 | Voter page head | Stake address | Label line ("Voter") with the About ADA Handles button | `Voter` |
 | 06, 07 | Voter page, "Delegates to" card and delegation history | DRep ID | Inline | `Voter` |
 | 06 | Profile metadata, Payment address | Payment address | Inline | `Payment addresses` |
@@ -185,7 +185,7 @@ Boards `Account menu: Preferences` and `Account menu: Preferences, handles hidde
 
 ## 11. Responsive behaviour, accessibility and localisation
 
-- **Stable height.** Keep the DRep name line and stake identity line the same height whether the chip is shown or hidden. An inline chip can move its stake address and Copy horizontally; it does not add a line or move the following rows. The historical prototype check uses the older trailing-chip layout.
+- **Stable height.** Keep the DRep name line and delegator identity the same size whether the chip is shown or hidden. Reserve the chip’s footprint from the first render so resolving it does not move names, IDs, addresses, Copy buttons or following rows. The historical prototype check uses the older trailing-chip layout.
 - **The writer's own handle** is looked up at sign-in and kept with the session, so the response box line is decided before the box is drawn and does not change under the writer's eyes.
 - **768 px table.** The delegators table columns become `1fr · 120 · 112 · 96` so a 15-character handle fits uncut next to the address and copy (drawn).
 - **Screen readers.** Read the chip in the role-specific DOM order in section 4, with the full text (e.g. "ADA Handle $hopper") even when visually shortened. The chip is not a live region or a tab stop.
@@ -203,8 +203,8 @@ Short notes; each is carried into the build tickets, and the specs are amended w
 | 04, section 10 (account menu) | The head shows the signed-in person's handle on the "Address" label line, in every variant |
 | 04, section 15 (Preferences) | An eighth group, "ADA Handles": Show (default), Hide (section 8 here) |
 | 04, sections 4, 5, 9 (signing) | Unchanged: no handle in any signing or transaction step (section 6.2) |
-| 05, section 4 and search | The ID line of a DRep row carries a DRep handle inline; the search accepts `$name` and `$name@drep` (section 7) |
-| 06, sections 4 and 5 | Profile head: the DRep handle on the name line. Delegators: inline before the stake address; 768 px columns `1fr · 120 · 112 · 96`. Voter head: the handle on the "Voter" label line with About ADA Handles. Payment address field: inline. The rule "a valid receiving address (or an ADA Handle)" of the metadata table is untouched: what is stored is the address |
+| 05, section 4 and search | The name line of a DRep row carries the handle beside the published name or instead of its fallback; the search accepts `$name` and `$name@drep` (section 7) |
+| 06, sections 4 and 5 | Profile head: the DRep handle on the name line. Delegators: before the stake address, inline where the address column or card has room. Voter head: the handle on the "Voter" label line with About ADA Handles. Payment address field: inline. The rule "a valid receiving address (or an ADA Handle)" of the metadata table is untouched: what is stored is the address |
 | 07, sections 3 and 4 | Voter page `h1` stays the shortened address. Delegation entries: inline. `/voters/$name` redirects (section 7) |
 | 08, section 6.3 and rule 11 | The writer line: inline. The box line names the writer's handle (section 5, item 14). The DRep badge stays tied to a claimed profile |
 | 09 | Wherever a poll response or comment names a person by stake address or DRep ID: inline |
@@ -249,7 +249,7 @@ Asked to accept or change the fourteen choices below, Darlington answered on 5 D
 7. Look-alikes: mono face and the address beside; no blocking or flagging of copied names.
 8. Search by `$name` / `$name@drep` in the DReps search; `/voters/$name` redirects to the address.
 9. Shown on Preview from the Preview API.
-10. No placeholder, spinner or error for a lookup.
+10. No visible loading placeholder, spinner or error for a lookup. DRep directory, profile and delegator identities reserve a silent chip-shaped slot before lookup so showing a chip does not move the row or its controls.
 11. The About ADA Handles bubble on the voter page, with the whole address and "Checked …".
 12. The writer's own handle in the account menu and in the response box line.
 13. Not shown in breadcrumbs, signing steps and donor naming (section 6.2).

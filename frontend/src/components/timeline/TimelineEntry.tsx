@@ -49,6 +49,10 @@ import type { GovernanceReference } from '@/lib/governanceReference.types';
 import { Link as LocaleLink } from '@/navigation';
 import dynamic from 'next/dynamic';
 import { SignedAdaAmount } from './SignedAdaAmount';
+import {
+  ActivityDRepIdentity,
+  ActivityStakeIdentity,
+} from './ActivityHandleIdentity';
 
 const NoteRationaleEntry = dynamic(
   () =>
@@ -96,20 +100,33 @@ const PROFILE_TITLES = new Map([
 export function DelegationContext({
   target,
   leaving,
+  rowKey = '',
 }: {
   target?: DelegationTarget;
   leaving: boolean;
+  rowKey?: string;
 }) {
   const t = useTranslations('timeline');
   if (!target || target.kind === 'unknown') return null;
   if (target.kind === 'none') return <p>{t(leaving ? 'stopped' : 'first')}</p>;
   if (!('id' in target)) return null;
-  let name = t(target.kind === 'always_abstain' ? 'abstain' : 'noConfidence');
-  if (target.kind === 'drep') name = target.name || short(target.id);
+  const direction = t(leaving ? 'to' : 'from');
+  if (target.kind === 'drep')
+    return (
+      <div>
+        <p>{direction}</p>
+        <ActivityDRepIdentity
+          id={target.id}
+          name={target.name}
+          fallback={short(target.id)}
+          rowKey={rowKey}
+        />
+      </div>
+    );
+  const name = t(target.kind === 'always_abstain' ? 'abstain' : 'noConfidence');
   return (
     <p>
-      {t(leaving ? 'to' : 'from')}{' '}
-      <Link href={drepLinkPath(target.id)}>{name}</Link>
+      {direction} <Link href={drepLinkPath(target.id)}>{name}</Link>
     </p>
   );
 }
@@ -159,6 +176,7 @@ function DelegationBody({
       <DelegationContext
         target={leaving ? entry.to : entry.from}
         leaving={leaving}
+        rowKey={entry.id}
       />
     );
   let addressLine = null;
@@ -175,7 +193,9 @@ function DelegationBody({
       );
     addressLine = (
       <>
-        <p className="font-mono">{text}</p>
+        <ActivityStakeIdentity address={address} rowKey={entry.id}>
+          {compact ? <p className="font-mono">{text}</p> : null}
+        </ActivityStakeIdentity>
         <p>
           <TimelineSignedAmount entry={entry} />
         </p>
@@ -341,25 +361,30 @@ export function TimelineDelegationBundle({
         className="border-border-subtle divide-border-subtle flex flex-col divide-y border-s ps-4"
       >
         {siteWide
-          ? group.items.map((member) => {
+          ? (visible > 0 ? group.items : []).map((member) => {
               const automaticName = automaticDrepName(member.drep.id);
-              const name = automaticName || member.drep.name?.trim();
               return (
                 <li
                   key={member.id}
                   className="flex min-w-0 flex-col gap-2 py-3 wrap-anywhere"
                 >
-                  <Link href={drepLinkPath(member.drep.id)}>
-                    {name || pulse('noDrepName')}
-                  </Link>
                   {automaticName ? (
-                    <span className="self-start">
-                      <Badge kind="info">{profile('automatic')}</Badge>
-                    </span>
-                  ) : null}
-                  {!name ? (
-                    <p className="type-caption font-mono">{member.drep.id}</p>
-                  ) : null}
+                    <>
+                      <Link href={drepLinkPath(member.drep.id)}>
+                        {automaticName}
+                      </Link>
+                      <span className="self-start">
+                        <Badge kind="info">{profile('automatic')}</Badge>
+                      </span>
+                    </>
+                  ) : (
+                    <ActivityDRepIdentity
+                      id={member.drep.id}
+                      name={member.drep.name}
+                      fallback={pulse('noDrepName')}
+                      rowKey={member.id}
+                    />
+                  )}
                   <DelegationBody entry={homeTimelineEntry(member)} compact />
                 </li>
               );
@@ -646,36 +671,25 @@ export function TimelineEntry({
               <TimeOfDay value={entry.timestamp} />
             ) : null}
           </p>
-          {drep ? (
+          {drep && !automaticName ? (
+            <div className="mb-2">
+              <ActivityDRepIdentity
+                id={drep.id}
+                name={drep.name}
+                fallback={labels('noName')}
+                linkLabel={t('viewDrep', { name: drepName, id: drep.id })}
+                rowKey={entry.id}
+              />
+            </div>
+          ) : drep ? (
             <p className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <LocaleLink
+              <Link
                 href={drepLinkPath(drep.id)}
                 aria-label={t('viewDrep', { name: drepName, id: drep.id })}
-                className={cx(
-                  'type-label text-action-primary hover:text-action-primary-hover rounded-small inline-flex min-h-11 max-w-full flex-col justify-center no-underline hover:underline focus-visible:underline',
-                  focusRing,
-                )}
               >
-                <span
-                  className={cx(
-                    'line-clamp-2 wrap-anywhere',
-                    !name && 'text-text-secondary',
-                  )}
-                >
-                  {drepName}
-                </span>
-                {!name ? (
-                  <>
-                    {' '}
-                    <span className="text-text-secondary max-w-full truncate font-mono">
-                      ({drep.id})
-                    </span>
-                  </>
-                ) : null}
-              </LocaleLink>
-              {automaticName ? (
-                <Badge kind="info">{profile('automatic')}</Badge>
-              ) : null}
+                {automaticName}
+              </Link>
+              <Badge kind="info">{profile('automatic')}</Badge>
             </p>
           ) : null}
           {body()}

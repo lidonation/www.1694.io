@@ -1,3 +1,4 @@
+import { handles } from '../utils/visibleHandleMock';
 vi.mock('@/hooks/useGetSingleDRepQuery', () => ({
   useGetSingleDRepQuery: () => ({ dRep: { voting_power: 1000000000 } }),
 }));
@@ -394,4 +395,41 @@ test('the wide share column is not sortable and Epoch has its own duration cell'
   expect(
     table.querySelectorAll('tbody tr')[0].querySelectorAll('td')[4],
   ).toHaveTextContent('571 · 23 epochs');
+});
+
+test('each page uses its own holder and puts the chip before the address and copy in both layouts', async () => {
+  const [first, second] = query.rows;
+  query.pages = [{ data: [first] }, { data: [second] }];
+  handles.lookup.mockImplementation((id) => {
+    if (id === first.stakeAddress) return 'first';
+    if (id === second.stakeAddress) return 'second';
+  });
+  view();
+  async function check(holder: Delegator, label: string) {
+    const chips = screen.getAllByTitle(label);
+    const ids = screen.getAllByRole('button', {
+      name: /show full stake address/i,
+    });
+    const copies = screen.getAllByRole('button', {
+      name: /copy stake address/i,
+    });
+    expect(chips).toHaveLength(2);
+    for (const [i, chip] of chips.entries()) {
+      expect(chip.closest('a,button')).toBeNull();
+      expect(chip.compareDocumentPosition(ids[i])).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      expect(ids[i].compareDocumentPosition(copies[i])).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      await act(async () => fireEvent.click(copies[i]));
+      expect(writeText).toHaveBeenLastCalledWith(holder.stakeAddress);
+    }
+  }
+  await check(first, '$first');
+  await act(async () =>
+    fireEvent.click(screen.getByRole('button', { name: 'Next' })),
+  );
+  expect(screen.queryByTitle('$first')).not.toBeInTheDocument();
+  await check(second, '$second');
 });

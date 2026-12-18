@@ -14,6 +14,7 @@ communicate with prospective and current delegators, and showcase their onchain 
 - [Getting started](#getting-started)
 - [Running locally](#running-locally)
 - [Running using docker compose](#running-using-docker-compose)
+- [Deploying](#deploying)
 
 ## Introduction
 
@@ -25,6 +26,12 @@ This document serves as a comprehensive guide for setting up the full stack of o
 - Release 2 dependency status, strict lint patterns and pre-deployment scheduler conversion: [upgrade notes](docs/dependency-upgrades-2.0.md).
 
 - Docker installed - [Download link](https://docs.docker.com/engine/install/).
+
+## Deploying
+
+On `dev` and `main` pushes, GitLab builds the web stack (frontend, API, and queue) and deploys it to Preview only when web inputs change and `DEPLOY_WEBSITE=true`. [CMS deployment](cms/README.md#pipeline-deployment) is gated separately. Changes to shared build or deploy inputs can run both.
+
+To ship without a new code change, choose `main` in GitLab’s **New pipeline** screen and set `FORCE_DEPLOY_WEBSITE=true` for web or `FORCE_DEPLOY_PAYLOAD=true` for CMS (or both). This rebuilds and deploys the selected stack to Preview even if its automatic deploy flag is off. After Preview succeeds, run the matching manual production job: `production` for web or `payload-production` for CMS.
 
 ## Tech stack:
 

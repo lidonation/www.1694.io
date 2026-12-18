@@ -229,6 +229,31 @@ describe.skipIf(!url)('Discord delivery (real PostgreSQL)', () => {
     expect((await service.discordStatus(owner)).connected).toBe(false);
   });
 
+  it('keeps the existing destination while waiting for fresh consent and rejects superseded exchanges', async () => {
+    discordApi();
+    await connect();
+    const state = await stateOf(owner);
+    expect(await service.discordStatus(owner)).toMatchObject({
+      connected: true,
+      consentPending: true,
+    });
+    let next = '';
+    discordApi().mockImplementationOnce(async () => {
+      next = await stateOf(owner);
+      return json({ access_token: 'unit-access', scope: 'identify' });
+    });
+    expect(await service.completeDiscordLink(owner, 'unitcode', state)).toBe(
+      false,
+    );
+    expect(await service.completeDiscordLink(owner, 'unitcode', next)).toBe(
+      true,
+    );
+    expect(await service.discordStatus(owner)).toMatchObject({
+      connected: true,
+      consentPending: false,
+    });
+  });
+
   it('lets an unlink that lands during the code exchange win', async () => {
     const state = await stateOf(owner);
     vi.stubGlobal(

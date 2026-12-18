@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import type { GovernanceSession } from '@/auth/governanceSession';
@@ -30,6 +30,17 @@ function httpsOn(value: string, hosts: string[], path?: string) {
   return url.href;
 }
 
+function serverLinks(data: Pick<ChatLink, 'invite' | 'install'>) {
+  return {
+    invite: data.invite
+      ? httpsOn(data.invite, ['discord.gg', 'discord.com'])
+      : null,
+    install: data.install
+      ? httpsOn(data.install, ['discord.com'], '/oauth2/authorize')
+      : null,
+  };
+}
+
 function verifiedLink(channel: ChatChannel, data: ChatLink): ChatLink {
   if (channel === 'telegram')
     return {
@@ -39,12 +50,7 @@ function verifiedLink(channel: ChatChannel, data: ChatLink): ChatLink {
   return {
     url: httpsOn(data.url, ['discord.com'], '/oauth2/authorize'),
     expiresInSeconds: data.expiresInSeconds,
-    invite: data.invite
-      ? httpsOn(data.invite, ['discord.gg', 'discord.com'])
-      : null,
-    install: data.install
-      ? httpsOn(data.install, ['discord.com'], '/oauth2/authorize')
-      : null,
+    ...serverLinks(data),
   };
 }
 
@@ -101,7 +107,10 @@ export function ChatNotifications({
     setPending(true);
     setError('');
     setMessage('');
-    if (action === 'link') setLink(null);
+    if (action === 'link') {
+      setSetupOpen(false);
+      setLink(null);
+    }
     let saved = false;
     try {
       const notice = await send(action);
@@ -122,7 +131,11 @@ export function ChatNotifications({
     setError('');
     setMessage('');
     const result = await query.refetch();
-    if (result.data?.connected) {
+    if (
+      !result.isError &&
+      result.data?.connected &&
+      !result.data.consentPending
+    ) {
       setLink(null);
       setMessage(m('Connected'));
     }
@@ -132,7 +145,19 @@ export function ChatNotifications({
   const busy = pending || query.isFetching;
   const connected = Boolean(status?.enabled && status.connected);
   const failing = connected && (status?.failed ?? 0) > 0;
-  const linking = Boolean(status?.enabled && link);
+  const waiting =
+    channel === 'discord' &&
+    Boolean(link) &&
+    (pending || !connected || status?.consentPending);
+  const linking = Boolean(
+    status?.enabled && link && (channel !== 'discord' || waiting),
+  );
+
+  useEffect(() => {
+    if (!waiting || !link) return;
+    const timer = setTimeout(() => setLink(null), link.expiresInSeconds * 1000);
+    return () => clearTimeout(timer);
+  }, [link, waiting]);
 
   function caption() {
     if (query.isPending) return m('Loading');
@@ -152,7 +177,11 @@ export function ChatNotifications({
           {m('Reload')}
         </Button>
       );
-    if (linking) return null;
+    if (
+      linking ||
+      (channel === 'discord' && (link || (setupOpen && connected)))
+    )
+      return null;
     if (failing)
       return (
         <Button
@@ -197,11 +226,17 @@ export function ChatNotifications({
 
   function callout() {
     if (!status?.enabled || query.isError) return null;
-    if (channel === 'discord' && (link || setupOpen))
+    if (channel === 'discord' && (link || (setupOpen && connected))) {
+      let links;
+      try {
+        links = serverLinks(status);
+      } catch {
+        links = { invite: null, install: null };
+      }
       return (
         <DiscordSetup
           session={session}
-          status={status}
+          status={{ ...status, ...links, connected: connected && !waiting }}
           link={link}
           busy={pending}
           onNewLink={() => void update('link')}
@@ -212,6 +247,7 @@ export function ChatNotifications({
           }}
         />
       );
+    }
     if (link)
       return (
         <div

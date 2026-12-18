@@ -13,6 +13,7 @@ const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
 const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
 const down = 'drep1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqua9udh';
+const mismatch = 'drep1qszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgvg8kth';
 const option = 'drep_always_abstain';
 // The API is asked by the CIP-105 form of an ID.
 const records = {
@@ -63,6 +64,32 @@ const api = createHttpServer((req, res) => {
   res.setHeader('Access-Control-Allow-Headers', '*');
   res.setHeader('Content-Type', 'application/json');
   const { pathname, searchParams } = new URL(req.url, 'http://localhost');
+  if (req.method === 'OPTIONS') {
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.statusCode = 204;
+    return res.end();
+  }
+  if (pathname === '/api/dreps') {
+    const data = [
+      { view: id, given_name: 'Ada Lovelace', type: 'drep', active: true },
+      {
+        view: 'drep1ygpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcdzrvzl',
+        given_name: null,
+        type: 'drep',
+        active: true,
+      },
+    ];
+    return res.end(
+      JSON.stringify({
+        data,
+        totalItems: data.length,
+        totalPages: 1,
+        currentPage: 1,
+        epoch: 600,
+        updatedAt: new Date().toISOString(),
+      }),
+    );
+  }
   requests.push({
     pathname,
     cookie: req.headers.cookie,
@@ -70,6 +97,7 @@ const api = createHttpServer((req, res) => {
     browser: Boolean(req.headers.origin),
   });
   const voter = pathname.match(/^\/api\/dreps\/([^/]+)\/voter$/)?.[1];
+  if (voter === mismatch) return res.end(JSON.stringify({ view: id }));
   if (voter && records[voter]) {
     let record = records[voter];
     if (notesState === 'long' && record.metadata)
@@ -389,8 +417,13 @@ try {
     }
   }
 
-  const failed = await page(`/en/dreps/${down}`);
-  // #306: a direct request the API cannot answer is a 503, never a 404.
+  // An upstream outage allows client recovery; a different credential must not.
+  const retryable = await page(`/en/dreps/${down}`);
+  assert.equal(retryable.status, 200);
+  assert.ok(!retryable.doc.body.textContent.includes('No DRep with this ID'));
+  retryable.close();
+
+  const failed = await page(`/en/dreps/${mismatch}`);
   assert.equal(failed.status, 503, 'a failed lookup is not a 404');
   assert.ok(failed.robots.includes('noindex'));
   assert.ok(!failed.doc.body.textContent.includes('No DRep with this ID'));

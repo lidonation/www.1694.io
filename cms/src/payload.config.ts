@@ -11,9 +11,11 @@ import { editorialDrafts, operationsSettings, publications, runtimeConfigProposa
 const directory = path.dirname(fileURLToPath(import.meta.url));
 
 export default buildConfig({
+  // Each CMS origin serves only the admin, so it lives at the root.
+  routes: { admin: '/' },
   admin: {
     user: staff.slug,
-    importMap: { baseDir: directory, importMapFile: path.join(directory, 'app/(payload)/admin/importMap.ts') },
+    importMap: { baseDir: directory, importMapFile: path.join(directory, 'app/(payload)/importMap.ts') },
     components: {
       afterNavLinks: ['/admin-settings/AppSettingsNav#AppSettingsNav', '/external-models/ExternalModelsNav#ExternalModelsNav'],
       views: {

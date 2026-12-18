@@ -818,6 +818,27 @@
       "owner": "Platform Operations",
       "disposition": "deploy-managed",
       "decision": "Keep as a build-time audit switch; never a runtime setting."
+    },
+    {
+      "id": "transaction-attribution-mainnet",
+      "keys": [
+        "TRANSACTION_ATTRIBUTION_MAINNET",
+        "NEXT_PUBLIC_TRANSACTION_ATTRIBUTION_MAINNET"
+      ],
+      "consumers": [
+        "backend/src/common/transaction-attribution.ts",
+        "frontend/src/lib/cardano/transaction.ts",
+        "backend/src/common/transaction-attribution.contract.ts"
+      ],
+      "scope": "Mainnet backend and frontend transaction builders",
+      "default": "Unset: Mainnet transactions carry no app tag. Preview always tags.",
+      "unset": "Off unless exactly true.",
+      "timing": "Backend reads per transaction build; the frontend value is substituted at container start and needs the key in the NEXT_PUBLIC build template.",
+      "coupling": "Set both keys together so wallet-built (DRep registration, retirement) and backend-built (votes, team votes, surveys) transactions are attributed alike.",
+      "risk": "Adds 16940 metadata (app and schema version only) to Mainnet transactions, a few bytes of extra fee each.",
+      "owner": "Governance transactions",
+      "disposition": "deploy-managed",
+      "decision": "Keep deployment-managed: Mainnet tagging changes signed transaction bytes and starts only after a confirmed Preview transaction carries the tag."
     }
   ],
   "excluded": [
@@ -956,7 +977,10 @@
         "CI_JOB_TOKEN",
         "CI_JOB_URL",
         "CI_MERGE_REQUEST_DIFF_BASE_SHA",
+        "CI_MERGE_REQUEST_PROJECT_ID",
         "CI_MERGE_REQUEST_SOURCE_BRANCH_NAME",
+        "CI_MERGE_REQUEST_SOURCE_PROJECT_ID",
+        "CI_MERGE_REQUEST_TARGET_BRANCH_NAME",
         "CI_NODE_INDEX",
         "CI_NODE_TOTAL",
         "CI_OPEN_MERGE_REQUESTS",
@@ -969,6 +993,7 @@
         "CI_REGISTRY_IMAGE",
         "CI_REGISTRY_PASSWORD",
         "CI_REGISTRY_USER",
+        "CI_REPOSITORY_URL",
         "CI_TEMPLATE_REGISTRY_HOST",
         "CNPG_SUPERUSER_PASSWORD",
         "CYPRESS_BACKEND_URL",
@@ -980,6 +1005,8 @@
         "ENV_FILE_FRONTEND",
         "ENV_FILE_NEXT_PUBLIC_TEMPLATE",
         "ENV_FILE_QUEUE",
+        "FORCE_DEPLOY_PAYLOAD",
+        "FORCE_DEPLOY_WEBSITE",
         "GITHUB_MIRROR_TOKEN",
         "GITLAB_TOKEN",
         "GLOBAL_ENV_FILE",

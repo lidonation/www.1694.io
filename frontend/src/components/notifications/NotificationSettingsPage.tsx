@@ -1,7 +1,10 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useGovernanceSession } from '@/components/votingCenter/useVotingCenter';
+import {
+  useGovernanceSession,
+  votingCenterSession,
+} from '@/components/votingCenter/useVotingCenter';
 import { NotificationSubscriptions } from '@/components/molecules/NotificationSubscriptions';
 import { Button } from '@/components/ui/Button';
 
@@ -30,7 +33,9 @@ export function NotificationSettingsPage() {
           </div>
         </div>
       );
-    return <NotificationSubscriptions session={session.data} />;
+    return (
+      <NotificationSubscriptions session={votingCenterSession(session.data)} />
+    );
   }
 
   return (

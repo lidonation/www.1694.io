@@ -35,6 +35,20 @@
     "reason": "Move read-only gateway guard."
   },
   {
+    "id": "delegation-sizes",
+    "owner": "Analytics",
+    "scope": "Preview and Mainnet",
+    "status": "live",
+    "reason": "Move read-only gateway guard."
+  },
+  {
+    "id": "delegation-movements",
+    "owner": "Analytics",
+    "scope": "Preview and Mainnet",
+    "status": "live",
+    "reason": "Move read-only gateway guard."
+  },
+  {
     "id": "delegation-stake",
     "owner": "Analytics",
     "scope": "Preview and Mainnet",
@@ -229,6 +243,27 @@
     "scope": "Preview and Mainnet",
     "status": "retired",
     "reason": "Confirm no external consumers, then remove example key."
+  },
+  {
+    "id": "ada-handle-directory",
+    "owner": "DRep directory",
+    "scope": "API in Preview and Mainnet",
+    "status": "deploy-managed",
+    "reason": "Keep the provider switch and rate with the deployment; do not expose them as runtime settings."
+  },
+  {
+    "id": "budget-upstream-sync",
+    "owner": "Intersect budget sync",
+    "scope": "Queue backend in Preview and Mainnet",
+    "status": "deploy-managed",
+    "reason": "Keep the worker switch deployment-managed; do not expose it as a runtime setting."
+  },
+  {
+    "id": "frontend-turbopack",
+    "owner": "Platform Operations",
+    "scope": "Frontend build only",
+    "status": "deploy-managed",
+    "reason": "Keep as a build-time audit switch; never a runtime setting."
   },
   {
     "id": "network-and-auth",

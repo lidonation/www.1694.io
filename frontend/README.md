@@ -458,10 +458,7 @@ The config prints every discovered file as `ACTIVE` or `QUARANTINED` with reason
 and ticket. Missing/duplicate entries, missing reasons/tickets and an entirely
 quarantined suite are errors. New spec files are active by default.
 
-The initial list has three files: `NewNote/newNote.cy.ts` (#355), wallet with an
-extension (#287), and wallet without an extension (#287). The last also needs
-its obsolete modal selector aligned to the new wallet screen. No assertion in
-these files has been weakened. All other specs, including locale checks, run in the job.
+The quarantine list is currently empty, so every spec, including the locale checks, runs in the job.
 At the #271 baseline, the inventory is 27 spec files: 24 active specs with
 330 tests, and those same three quarantined specs. New specs remain active by
 default.

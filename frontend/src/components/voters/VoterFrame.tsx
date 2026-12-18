@@ -1,6 +1,12 @@
 'use client';
 import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { isAxiosError } from 'axios';
 import { useTranslations } from 'next-intl';
 import { useVoterDataByIdentityQuery } from '@/hooks/useGetVoterDataByIdentityQuery';
@@ -9,6 +15,13 @@ import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { BreadcrumbNoticeFrame } from '@/components/ui/BreadcrumbRow';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
+import { InfoBubble } from '@/components/ui/InfoBubble';
+import {
+  ADAHandleChip,
+  parseDisplayHandle,
+} from '@/components/ui/ADAHandleChip';
+import { DateValue } from '@/components/formatting/Values';
+import { useVisibleAdaHandle } from '@/hooks/useVisibleAdaHandle';
 import { StatePanel } from '@/components/ui/StatePanel';
 import {
   LoadingPlaceholder,
@@ -56,6 +69,11 @@ export function VoterFrame({
     (!query.isVoterDataLoading &&
       !query.fetchError &&
       query.voterData === null);
+  const head = useRef<HTMLElement>(null);
+  const { ref: identity, result: checked } = useVisibleAdaHandle(
+    notFound ? null : address,
+  );
+  const handle = parseDisplayHandle(checked?.handle);
   const ownPage =
     address && isAuthenticated && accountInfo?.stakeKeyBech32 === address;
   let content;
@@ -121,8 +139,47 @@ export function VoterFrame({
         />
       }
     >
-      <header className="flex min-w-0 flex-col gap-3">
-        <p className="type-body-small text-text-secondary">{t('voter')}</p>
+      <header ref={head} className="flex min-w-0 flex-col gap-3">
+        <div
+          ref={identity}
+          className="gap-space-2 flex min-h-[26px] min-w-0 items-center"
+        >
+          <p className="type-body-small text-text-secondary shrink-0">
+            {t('voter')}
+          </p>
+          {handle && checked && (
+            <>
+              <ADAHandleChip handle={handle} size="label" />
+              <InfoBubble
+                label={t('aboutHandles')}
+                title={t('handlesTitle')}
+                cardRef={head}
+              >
+                <span className="flex flex-col gap-3">
+                  <span>{t('handlesHolds')}</span>
+                  <span>{t('handlesBeside')}</span>
+                  <span>
+                    {t('handlesFullAddress')}
+                    <span
+                      dir="ltr"
+                      translate="no"
+                      className="type-mono-small text-text-primary block wrap-anywhere select-all"
+                    >
+                      {address}
+                    </span>
+                  </span>
+                  <span>
+                    {t.rich('handlesChecked', {
+                      date: () => (
+                        <DateValue value={checked.checkedAt} hideEpoch />
+                      ),
+                    })}
+                  </span>
+                </span>
+              </InfoBubble>
+            </>
+          )}
+        </div>
         <div className="flex min-w-0 flex-wrap items-center gap-3">
           <h1
             aria-label={title}

@@ -1,6 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../messages/en.json';
 import { createAgent } from '@ui-sdk/react/agent';
@@ -15,6 +21,7 @@ import {
   resetRoleMenuForTests,
 } from '@/components/roles/roleMenu';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
+import { resetVisibleAdaHandleCache } from '@/hooks/useVisibleAdaHandle';
 
 const state = vi.hoisted(() => ({
   roles: vi.fn(),
@@ -35,6 +42,12 @@ const state = vi.hoisted(() => ({
   requestSignIn: vi.fn(),
   ownership: vi.fn(),
   profiles: [{ claimedDRepBech32: 'drep1profile' }],
+  stake: 'stake1u9abcdefghijk4f9a',
+  showHandles: true,
+}));
+vi.mock('@/hooks/useShowAdaHandles', () => ({
+  useShowAdaHandles: () => state.showHandles,
+  getShowAdaHandles: () => state.showHandles,
 }));
 vi.mock('@/auth/governanceSession', () => ({
   getVerifiedRoles: state.roles,
@@ -66,7 +79,7 @@ vi.mock('@/context/globalContext', () => ({
     wallet: {
       isConnected: state.connected,
       isConnecting: state.connecting,
-      stakeKeyBech32: 'stake1u9abcdefghijk4f9a',
+      stakeKeyBech32: state.stake,
       dRepIdBech32: state.hasDrepKey ? 'drep1voter' : undefined,
     },
     user: { dRepProfilesClaimed: [{ claimedDRepBech32: 'drep1profile' }] },
@@ -158,6 +171,8 @@ beforeEach(() => {
     owner: false,
     loading: false,
     error: false,
+    stake: 'stake1u9abcdefghijk4f9a',
+    showHandles: true,
   });
   state.profiles = [{ claimedDRepBech32: 'drep1profile' }];
   localStorage.setItem('wallet_data_name', JSON.stringify('eternl'));
@@ -802,4 +817,109 @@ test('a verified voting role gets a signed-in menu without granting site account
   );
   expect(state.openModal).toHaveBeenCalledExactlyOnceWith('login');
   expect(getRoleMenuState().afterSignIn).toBe('main');
+});
+
+describe('own ADA Handle in the account menus', () => {
+  // Lookups are only sent for the configured network, Preview under test.
+  const first =
+    'stake_test1uqfirstwallet0000000000000000000000000000000000000000';
+  const second =
+    'stake_test1uqsecondwallet000000000000000000000000000000000000000';
+  const lookups = vi.fn();
+  const found = (handle: string) => ({
+    handle,
+    kind: 'handle',
+    checkedAt: '2026-12-18T10:00:00.000Z',
+  });
+  const answer = (results: Record<string, unknown>) =>
+    Response.json({ results, pending: [] });
+  const menus = () => (
+    <MenuTestProviders>
+      <Dropdown />
+      <MobileMenuAccount onNavigate={vi.fn()} />
+    </MenuTestProviders>
+  );
+  const rerendered = () => (
+    <NextIntlClientProvider locale="en" messages={messages}>
+      {menus()}
+    </NextIntlClientProvider>
+  );
+  beforeEach(() => {
+    resetVisibleAdaHandleCache();
+    Object.assign(state, { connected: true, stake: first });
+    lookups.mockReset();
+    vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) =>
+      String(input).endsWith('/handles/lookup')
+        ? lookups(JSON.parse(String(init?.body)).addresses)
+        : reviewApi(input, init),
+    );
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(private callback: (entries: unknown[]) => void) {}
+        observe(target: Element) {
+          this.callback([{ target, isIntersecting: true }]);
+        }
+        disconnect() {}
+      },
+    );
+  });
+
+  test('desktop and mobile heads show the handle on the Address line above the address', async () => {
+    lookups.mockResolvedValue(answer({ [first]: found('hopper') }));
+    renderUi(menus());
+    const menu = await open();
+    const chip = await within(menu).findByTitle('$hopper');
+    const address = within(menu).getByTitle(first);
+    expect(
+      within(menu).getByText('Address').compareDocumentPosition(chip) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      chip.compareDocumentPosition(address) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(chip.closest('a, button, [role=menuitem]')).toBeNull();
+    expect(screen.getAllByTitle('$hopper')).toHaveLength(2);
+    expect(screen.getAllByTitle(first)).toHaveLength(2);
+    expect(lookups).toHaveBeenCalledTimes(1);
+    expect(lookups).toHaveBeenCalledWith([first]);
+    expect(
+      within(menu).getByRole('menuitem', { name: 'My voter page' }),
+    ).toHaveAttribute('href', '/en/voters/drep1voter');
+  });
+
+  test.each([
+    ['Hide', false],
+    ['a missing handle', true],
+  ])('keeps the address and its label with %s', async (_case, shown) => {
+    state.showHandles = shown;
+    lookups.mockResolvedValue(answer({ [first]: null }));
+    renderUi(menus());
+    const menu = await open();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 60)));
+    expect(lookups).toHaveBeenCalledTimes(shown ? 1 : 0);
+    expect(screen.queryByText(/^ADA Handle \$/)).toBeNull();
+    expect(within(menu).getByText('Address')).toBeVisible();
+    expect(within(menu).getByTitle(first)).toBeVisible();
+  });
+
+  test('a wallet switched during the lookup never shows the earlier wallet handle', async () => {
+    let finishFirst!: (response: Response) => void;
+    lookups
+      .mockReturnValueOnce(
+        new Promise<Response>((resolve) => (finishFirst = resolve)),
+      )
+      .mockResolvedValue(answer({ [second]: found('second') }));
+    const view = renderUi(menus());
+    await open();
+    await waitFor(() => expect(lookups).toHaveBeenCalledWith([first]));
+
+    state.stake = second;
+    view.rerender(rerendered());
+    expect((await screen.findAllByTitle('$second'))[0]).toBeVisible();
+    await act(async () => finishFirst(answer({ [first]: found('hopper') })));
+    expect(screen.queryByTitle('$hopper')).toBeNull();
+    expect(screen.getAllByTitle(second)[0]).toBeVisible();
+    expect(lookups).toHaveBeenLastCalledWith([second]);
+  });
 });

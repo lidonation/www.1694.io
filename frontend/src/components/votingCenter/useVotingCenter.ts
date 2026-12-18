@@ -114,14 +114,23 @@ export function useAccountBoundSession() {
     // setSession is recreated each render; the stale flag drives this effect.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stale, refetch]);
-  const votingSession = !data
-    ? data
-    : data.role === 'stakeholder'
-      ? data.delegatedTo
-        ? { ...data, role: 'delegator' as const }
-        : null
-      : data.role === 'keyholder'
-        ? null
-        : data;
-  return { session: { ...session, data: votingSession }, setSession, stale };
+  return {
+    session: { ...session, data: votingCenterSession(data) },
+    setSession,
+    stale,
+  };
+}
+
+/**
+ * The role the Voting Center API acts for: a delegated stakeholder votes and is
+ * notified as a delegator, and a keyholder or undelegated stakeholder has no
+ * Voting Center role.
+ */
+export function votingCenterSession<
+  T extends GovernanceSession | null | undefined,
+>(data: T): T | null {
+  if (!data) return data;
+  if (data.role === 'stakeholder')
+    return data.delegatedTo ? { ...data, role: 'delegator' as const } : null;
+  return data.role === 'keyholder' ? null : data;
 }

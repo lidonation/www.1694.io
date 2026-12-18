@@ -4,6 +4,7 @@ import type { GovernanceSession } from '@/auth/governanceSession';
 import {
   governanceSessionKey,
   setGovernanceSession,
+  votingCenterSession,
 } from '@/components/votingCenter/useVotingCenter';
 
 export type SessionEcho = Pick<GovernanceSession, 'role' | 'credential'>;
@@ -18,12 +19,13 @@ export async function readForNotificationSession<T>(
     governanceSessionKey,
   );
   const cached = state?.data;
+  const current = votingCenterSession(cached);
   if (
     state?.fetchStatus === 'fetching' ||
     cached === null ||
     (cached &&
-      (cached.role !== session?.role ||
-        cached.credential !== session?.credential))
+      (current?.role !== session?.role ||
+        current?.credential !== session?.credential))
   ) {
     throw new Error('Governance session is no longer current');
   }
@@ -34,8 +36,8 @@ export async function readForNotificationSession<T>(
     if (
       !signal.aborted &&
       session &&
-      cached?.role === session.role &&
-      cached.credential === session.credential &&
+      current?.role === session.role &&
+      current.credential === session.credential &&
       client.getQueryData(governanceSessionKey) === cached &&
       isAxiosError<{ code?: string }>(error) &&
       error.response?.status === 401 &&

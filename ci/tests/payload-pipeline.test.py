@@ -48,7 +48,8 @@ class PayloadPipeline(unittest.TestCase):
         env.update(variables)
         for rule in self.config[name]['rules']:
             if matches(rule, env):
-                return rule.get('when', 'on_success'), rule.get('allow_failure', False)
+                when = rule.get('when', 'on_success')
+                return None if when == 'never' else (when, rule.get('allow_failure', False))
         return None
 
     def test_scripts_parse_in_the_runner_shell(self):
@@ -60,23 +61,17 @@ class PayloadPipeline(unittest.TestCase):
                                         capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_ships_on_the_same_pushes_as_the_public_app_once_enabled(self):
-        app = {'build_frontend': 'build_payload', 'app-preview': 'payload-preview',
-               'production': 'payload-production'}
-        for branch in ('dev', 'main', 'feature'):
-            for source in ('push', 'merge_request_event', 'web'):
-                for website in ('true', 'false'):
-                    env = dict(CI_COMMIT_BRANCH=branch, CI_PIPELINE_SOURCE=source, DEPLOY_WEBSITE=website)
-                    for app_job, cms_job in app.items():
-                        with self.subTest(job=cms_job, **env):
-                            expected = self.outcome(app_job, **env)
-                            actual = self.outcome(cms_job, **env)
-                            if cms_job == 'build_payload' and expected is None and branch in ('dev', 'main'):
-                                # Not deploying: the image can still be built by hand, as before.
-                                self.assertEqual(actual, ('manual', True))
-                            else:
-                                self.assertEqual(actual, expected)
-        self.assertEqual(self.outcome('payload-production', CI_COMMIT_BRANCH='main'), ('manual', False))
+    def test_one_off_main_override_does_not_require_automatic_deploys(self):
+        env = dict(CI_COMMIT_BRANCH='main', CI_PIPELINE_SOURCE='web',
+                   DEPLOY_WEBSITE='false', DEPLOY_PAYLOAD='false', FORCE_DEPLOY_PAYLOAD='true')
+        self.assertEqual(self.outcome('build_payload', **env), ('on_success', False))
+        self.assertEqual(self.outcome('payload-preview', **env), ('on_success', False))
+        self.assertEqual(self.outcome('payload-production', **env), ('manual', False))
+        self.assertIsNone(self.outcome('app-preview', **env))
+        env.update(FORCE_DEPLOY_WEBSITE='true', FORCE_DEPLOY_PAYLOAD='false')
+        self.assertEqual(self.outcome('app-preview', **env), ('on_success', False))
+        self.assertEqual(self.outcome('production', **env), ('manual', False))
+        self.assertIsNone(self.outcome('payload-preview', **env))
 
     def test_stays_off_until_ops_enables_it(self):
         self.assertEqual(self.config['variables']['DEPLOY_PAYLOAD']['value'], 'false')

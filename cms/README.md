@@ -18,7 +18,7 @@ A publisher reviews the draft and saves the published copy under the same slug i
 1. Ops confirms Cilium NetworkPolicy enforcement, DNS labels, CNPG and Barman Cloud plugin CRDs and the image registry pull configuration. The CMS installs as its own Helm release (`cms`) in the app's namespace: `voltaire-preview` for Preview and `voltaire` for production. The chart refuses any other namespace for an environment. Its objects are all named `cms-payload*`, its database is a separate CNPG cluster (`cms-payload-db`) with its own credentials, and its NetworkPolicy selects only the CMS pods, so it does not change the app's pods or policies. Confirm CNPG image, storage class, backup endpoint and bucket policy with Ops. Give each environment a dedicated bucket or scoped prefix, credentials restricted to its own prefix, off-cluster retention and alerts on stale/missing base backups or WAL. The chart appends the namespace to the configured destination.
 2. Provision a namespaced session Secret with key `PAYLOAD_SECRET` (unique random value, at least 32 characters) and a backup Secret with `ACCESS_KEY_ID`, `SECRET_ACCESS_KEY`, `REGION`. Use the platform secret manager; never put secret values in Helm values, app env files or CI logs. CNPG creates a separate app-owner credential (`<release>-payload-db-app`) for the database `payload`; it does not use or inherit governance access.
 3. Run the independent `build_payload` manual job from an approved `dev` or `main` commit (or let the pipeline ship it, see [Pipeline deployment](#pipeline-deployment)). Retain the immutable `:<commit>@sha256:<digest>` image reference along with the approved chart commit. Render and review the Preview profile using the commands below, then have Ops apply it. The app uses one replica and a Recreate strategy because its init container runs committed migrations before accepting traffic. A migration failure leaves only the CMS unavailable. Check init container logs, readiness and Barman backup success; do not override the migration gate.
-4. Allow authorized staff only through a Kubernetes RBAC-scoped, loopback-only `kubectl -n voltaire-preview port-forward svc/cms-payload 3000:3000`; use `http://localhost:3000/admin`. Port-forward permission in the app namespace also reaches the app's own pods, so grant it only to staff already trusted with that namespace, never Secret reads or exec. The default chart has no ingress and denies all ordinary pod ingress to CMS except the configured app readers. Verify it from an unauthorized pod. For an approved private proxy later, require TLS, MFA and allowlisted ingress, and test that there is no direct network bypass. Do not bind a port-forward to a public interface.
+4. Allow authorized staff only through a Kubernetes RBAC-scoped, loopback-only `kubectl -n voltaire-preview port-forward svc/cms-payload 3000:3000`; use `http://localhost:3000/`. Port-forward permission in the app namespace also reaches the app's own pods, so grant it only to staff already trusted with that namespace, never Secret reads or exec. The default chart has no ingress and denies all ordinary pod ingress to CMS except the configured app readers. Verify it from an unauthorized pod. For an approved private proxy later, require TLS, MFA and allowlisted ingress, and test that there is no direct network bypass. Do not bind a port-forward to a public interface.
 5. Ops must confirm the hosting and organizational identity integration before any production install. The current fallback is individually provisioned local Payload accounts over private access, not organizational SSO. Approve an identity integration or explicitly approve a temporary local-account exception with an offboarding owner before enabling production. Never use public signup. Repeat Preview isolation and recovery checks before promoting the exact image digest.
 
 ### Reviewed Helm deployment
@@ -41,19 +41,21 @@ The profiles restrict ingress to the matching app's reader pods and keep Payload
 
 ### Pipeline deployment
 
-Once the CMS Secrets exist in the app namespaces, the pipeline ships the CMS on the same pushes as the public app, through the same `cms/deploy.sh` guards. It stays off until Ops turns it on:
+Automatic CMS deployment is opt-in and independent of web deployments. It uses the `cms/deploy.sh` guards and runs on `dev` or `main` pushes that change CMS code or a shared CMS input:
 
 1. Create the CMS Secrets (`PAYLOAD_SECRET`, backup credentials and, if used, the runtime-config read token) in `voltaire-preview` and `voltaire`. The pipeline's cluster agent can already deploy there; no infrastructure change is needed.
 2. Create a **file** CI variable `PAYLOAD_OPS_VALUES` for each environment, scoped to `payload-preview` and `payload-production`, holding that environment's reviewed Ops values file (Secret names and backup locations only). Protect the production one.
 3. Set the project variable `DEPLOY_PAYLOAD` to `true`.
 
-| Push | `build_payload` | `payload-preview` | `payload-production` |
+| Pipeline | `build_payload` | `payload-preview` | `payload-production` |
 | --- | --- | --- | --- |
-| `dev` | automatic | automatic | not offered |
-| `main` | automatic | automatic | manual |
-| either, `DEPLOY_PAYLOAD` off | manual (build only) | not offered | not offered |
+| `dev` push with CMS changes | automatic | automatic | not offered |
+| `main` push with CMS changes | automatic | automatic | manual |
+| Either push with CMS changes and `DEPLOY_PAYLOAD` off | manual (build only) | not offered | not offered |
+| Push without CMS changes | not offered | not offered | not offered |
+| Manually started `main` pipeline with `FORCE_DEPLOY_PAYLOAD=true` | automatic | automatic | manual |
 
-As with the app, `DEPLOY_WEBSITE` must also be `true`. `build_payload` passes its digest-pinned image to `payload-preview`. That job saves the rendered manifest as an artifact, applies it with the pipeline URL as `PAYLOAD_CHANGE_REF`, then hands the same image and its own job URL (the Preview evidence) to `payload-production`, which can apply nothing else. Each namespace has its own resource group, so two pipelines never apply to it at once, and neither deploy can be cancelled once started. The CMS and the public app do not wait for each other.
+For a one-off shipment with no code changes, choose `main` in GitLab’s **New pipeline** screen and set `FORCE_DEPLOY_PAYLOAD=true` for that run. It does not require `DEPLOY_WEBSITE` or `DEPLOY_PAYLOAD`, but the provisioning above is still required. `build_payload` passes its digest-pinned image to `payload-preview`. That job saves the rendered manifest as an artifact, applies it with the pipeline URL as `PAYLOAD_CHANGE_REF`, then hands the same image and its own job URL (the Preview evidence) to `payload-production`, which can apply nothing else. Each namespace has its own resource group, so two pipelines never apply to it at once, and neither deploy can be cancelled once started. The CMS and the public app do not wait for each other.
 
 Pressing **payload-production** is the production approval: check the Preview job, the CMS readiness and backups, and the #733 rehearsal steps first. This instance has no protected-environment approvers, so limit who can run it through branch protection on `main`.
 

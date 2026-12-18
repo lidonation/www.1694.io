@@ -9,7 +9,6 @@ import { BudgetUpstreamVotersWorker } from './budget-upstream-voters/budget-upst
 import { BudgetSnapshotWorker } from './budget-snapshots/budget-snapshot.worker';
 import { Module } from '@nestjs/common';
 import { HttpModule } from '@nestjs/axios';
-import { AppService } from './app.service';
 import { BullModule } from '@nestjs/bullmq';
 import { Queues } from './queue.types';
 import { redisConnection } from './common/redis-connection';
@@ -58,7 +57,7 @@ import { BlockfrostModule } from './blockfrost/blockfrost.module';
     BullModule.registerQueue({ name: Queues.BUDGET_UPSTREAM_SYNC }),
     BullModule.registerQueue({ name: Queues.BUDGET_UPSTREAM_VOTERS }),
     BullBoardModule.forRoot({
-      route: '/queues',
+      route: '/',
       adapter: ExpressAdapter,
       boardOptions: {
         uiConfig: {
@@ -77,7 +76,6 @@ import { BlockfrostModule } from './blockfrost/blockfrost.module';
     databaseModule(),
   ],
   providers: [
-    AppService,
     BudgetSnapshotWorker,
     WalletLinkProofWorker,
     BudgetUpstreamSyncStore,

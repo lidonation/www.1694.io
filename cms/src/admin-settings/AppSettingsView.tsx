@@ -105,7 +105,7 @@ export function AppSettingsView() {
   const writable = !busy && !readError;
 
   return <Gutter>
-    <p><a href="/admin">Back to admin dashboard</a></p>
+    <p><a href="/">Back to admin dashboard</a></p>
     <h1>App settings</h1>
     {readError && <p role="alert">{readError}</p>}
     {error && <p role="alert">{error}</p>}

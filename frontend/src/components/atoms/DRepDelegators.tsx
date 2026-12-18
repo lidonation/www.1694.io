@@ -15,6 +15,9 @@ import {
 } from '@/lib/delegators';
 import type { Delegator } from '../../../types/api';
 import DirectoryDRepId from '../molecules/DirectoryDRepId';
+import { StableHandleSlot } from '../molecules/StableHandleSlot';
+import { parseDisplayHandle } from '../ui/ADAHandleChip';
+import { useVisibleAdaHandle } from '@/hooks/useVisibleAdaHandle';
 import { Table, type TableColumn } from '../ui/Table';
 import { Button } from '../ui/Button';
 import { Pagination } from '../ui/Pagination';
@@ -22,6 +25,24 @@ import { SelectButton } from '../ui/SelectButton';
 import { Link } from '../ui/Link';
 import { StatePanel } from '../ui/StatePanel';
 import { Skeleton } from '../ui/LoadingPlaceholder';
+
+function DelegatorIdentity({
+  address,
+  pageKey,
+}: {
+  address: string;
+  pageKey: string;
+}) {
+  const { ref, result } = useVisibleAdaHandle(address, { pageKey });
+  return (
+    <div ref={ref} className="@container min-w-0">
+      <div className="flex min-w-0 flex-col items-start @min-[22rem]:flex-row @min-[22rem]:items-center @min-[22rem]:gap-2">
+        <StableHandleSlot handle={parseDisplayHandle(result?.handle)} />
+        <DirectoryDRepId id={address} kind="stake" />
+      </div>
+    </div>
+  );
+}
 
 export default function DRepDelegators({ voterId }: { voterId: string }) {
   const params = useSearchParams();
@@ -101,7 +122,10 @@ function DelegatorsList({
       : unavailable;
   const amount = (row: Delegator) => <AdaAmount value={row.votingPower} />;
   const identity = (row: Delegator) => (
-    <DirectoryDRepId id={row.stakeAddress} kind="stake" />
+    <DelegatorIdentity
+      address={row.stakeAddress}
+      pageKey={`${voterId}:${order}:${page}`}
+    />
   );
   const voterLink = (row: Delegator) => (
     <Link href={`/voters/${encodeURIComponent(row.stakeAddress)}`}>
