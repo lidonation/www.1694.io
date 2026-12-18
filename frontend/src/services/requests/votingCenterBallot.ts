@@ -19,8 +19,6 @@ export type BallotChoice = Omit<
   BallotEntry,
   'action' | 'removedReason' | 'rationaleDraft'
 >;
-/** Measured in UTF-16 code units, the same limit as a published rationale. */
-export const RATIONALE_DRAFT_MAX = 10_000;
 export type BallotRole = 'drep' | 'spo' | 'committee';
 const path = '/voting-center/ballot';
 const identity = (credential: string, role: BallotRole) =>

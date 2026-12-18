@@ -6235,11 +6235,7 @@
       "percentFull": "imejaa kwa {percent}%",
       "percentEstimate": "imejaa kwa takriban {percent}%",
       "add": "Ongeza kwenye kura",
-      "rationaleLabel": "Sababu",
-      "rationaleCount": "Herufi {characters, number} kati ya {limit, number}",
-      "rationalePublish": "Kagua na uchapishe",
-      "rationaleSaving": "Inahifadhi sababu yako…",
-      "rationaleSaveFailed": "Sababu yako haikuhifadhiwa. Jaribu tena."
+      "rationaleLabel": "Sababu"
     },
     "roleBallot": {
       "voteWithoutSurvey": "Bado unaweza kupiga kura. Hakuna jibu la utafiti litakalojumuishwa.",

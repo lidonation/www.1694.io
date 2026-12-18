@@ -6235,11 +6235,7 @@
       "percentFull": "使用率 {percent}%",
       "percentEstimate": "使用率 約 {percent}%",
       "add": "投票用紙に追加",
-      "rationaleLabel": "理由",
-      "rationaleCount": "{characters, number} / {limit, number} 文字",
-      "rationalePublish": "確認して公開",
-      "rationaleSaving": "理由を保存しています…",
-      "rationaleSaveFailed": "理由を保存できませんでした。もう一度お試しください。"
+      "rationaleLabel": "理由"
     },
     "roleBallot": {
       "voteWithoutSurvey": "投票は引き続き可能です。アンケートの回答は含まれません。",

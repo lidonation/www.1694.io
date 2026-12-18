@@ -9,25 +9,45 @@ const response = z
   .object({ id: z.string() })
   .extend(constitutionTextFields.shape);
 
+export type ConstitutionVersionText = {
+  text: ConstitutionDocument;
+  /** `mismatch`: the file at the anchor no longer matches the hash recorded on chain. */
+  textCheck: 'match' | 'mismatch';
+};
+
 /**
- * The cited sections of one Constitution version, read from the browser. `from` and
- * `to` are section slugs (the reader's anchors); `to` widens a "2.1 through 2.5" cite.
- * Each part keeps its title so a section reads with its article heading.
+ * One Constitution version's text, read from the browser. Text the server could not
+ * re-read from its anchor is unavailable, as in the full reader.
  */
-export async function getConstitutionSection(
+export async function getConstitutionVersionText(
   versionId: string,
-  from: string,
-  to: string | undefined,
   signal: AbortSignal,
-): Promise<ConstitutionDocument> {
+): Promise<ConstitutionVersionText> {
   const { data } = await axiosInstance.get(
     `/constitution/versions/${encodeURIComponent(versionId)}`,
     { signal, timeout: 5000 },
   );
   const version = response.parse(data);
-  if (version.id !== versionId || !version.text)
+  if (
+    version.id !== versionId ||
+    !version.text ||
+    version.textCheck === 'unreachable'
+  )
     throw new Error('Constitution text unavailable');
-  for (const part of version.text.parts) {
+  return { text: version.text, textCheck: version.textCheck };
+}
+
+/**
+ * The cited sections of a Constitution text. `from` and `to` are section slugs (the
+ * reader's anchors); `to` widens a "2.1 through 2.5" cite. Each part keeps its title so
+ * a section reads with its article heading. Null when the text has no such section.
+ */
+export function constitutionSection(
+  text: ConstitutionDocument,
+  from: string,
+  to?: string,
+): ConstitutionDocument | null {
+  for (const part of text.parts) {
     const start = part.sections.findIndex(({ slug }) => slug === from);
     if (start < 0) continue;
     const end = to ? part.sections.findIndex(({ slug }) => slug === to) : start;
@@ -41,5 +61,5 @@ export async function getConstitutionSection(
       ],
     };
   }
-  throw new Error('Constitution section not found');
+  return null;
 }

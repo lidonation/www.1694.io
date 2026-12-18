@@ -6235,11 +6235,7 @@
       "percentFull": "đầy {percent}%",
       "percentEstimate": "đầy khoảng {percent}%",
       "add": "Thêm vào phiếu bầu",
-      "rationaleLabel": "Lý do",
-      "rationaleCount": "{characters, number} / {limit, number} ký tự",
-      "rationalePublish": "Xem lại và xuất bản",
-      "rationaleSaving": "Đang lưu lý do của bạn…",
-      "rationaleSaveFailed": "Chưa lưu được lý do của bạn. Hãy thử lại."
+      "rationaleLabel": "Lý do"
     },
     "roleBallot": {
       "voteWithoutSurvey": "Bạn vẫn có thể bỏ phiếu. Phiếu sẽ không kèm câu trả lời khảo sát.",
