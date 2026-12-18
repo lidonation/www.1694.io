@@ -8,10 +8,12 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 import {
+  HANDLE_ADDRESS,
   HANDLE_ORIGINS,
   HandleFailure,
   HandleNetwork,
   HandleResult,
+  handleNetworkId,
   handleRuntime,
 } from './handle-contract';
 import { HandleRequestQueue } from './handle-request-queue';
@@ -145,13 +147,12 @@ export class HandleClient implements OnModuleInit, OnModuleDestroy {
   }
 
   private validAddress(value: string): boolean {
-    if (!this.network || !/^(addr|stake)(_test)?1[0-9a-z]{1,118}$/.test(value))
-      return false;
+    if (!this.network || !HANDLE_ADDRESS.test(value)) return false;
     try {
       const address = Address.from_bech32(value);
       try {
         return (
-          address.network_id() === (this.network === 'mainnet' ? 1 : 0) &&
+          address.network_id() === handleNetworkId(this.network) &&
           address.to_bech32() === value
         );
       } finally {
