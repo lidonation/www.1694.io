@@ -1,5 +1,5 @@
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   BATCH_TX_SIZE_MARGIN,
   buildFeeTransaction,
@@ -248,6 +248,7 @@ describe('DRep vote with survey response', () => {
 });
 
 it('packs and measures actual signed CBOR with individual vote anchors and CIP-179 answers', () => {
+  vi.stubEnv('CARDANO_NETWORK', 'preview');
   const key = role.to_public().hash();
   const hash = (n: number) => n.toString(16).padStart(64, '0');
   const votes: ResolvedBatchVote[] = Array.from({ length: 20 }, (_, i) => ({
@@ -273,12 +274,27 @@ it('packs and measures actual signed CBOR with individual vote anchors and CIP-1
       sizeMargin: BATCH_TX_SIZE_MARGIN,
     }),
   );
+  vi.unstubAllEnvs();
   expect(groups.length).toBeGreaterThan(1);
   expect(groups.flatMap((group) => group.votes)).toEqual(votes);
   for (const group of groups) {
     const tx = C.FixedTransaction.from_hex(group.unsignedTx);
     tx.sign_and_add_vkey_signature(role);
     tx.sign_and_add_vkey_signature(platform);
+    const aux = tx.auxiliary_data();
+    expect(
+      aux
+        .metadata()
+        .get(C.BigNum.from_str('674'))
+        .as_map()
+        .get_str('msg')
+        .as_list()
+        .get(0)
+        .as_text(),
+    ).toBe('Built with 1694.io');
+    expect(tx.body().auxiliary_data_hash().to_hex()).toBe(
+      C.hash_auxiliary_data(aux).to_hex(),
+    );
     expect(tx.to_bytes().length).toBe(group.size);
     expect(group.size + BATCH_TX_SIZE_MARGIN).toBeLessThanOrEqual(maxTxSize);
     const procedure = tx.body().voting_procedures();

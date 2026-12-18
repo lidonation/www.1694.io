@@ -14,11 +14,11 @@
  * because the asm.js build fails coin selection under Node 26 (it throws a raw
  * pointer); both builds come from the same Rust source.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { bech32 } from 'bech32';
-import { Serialization } from '@meshsdk/core-cst';
+import { computeAuxiliaryDataHash, Serialization } from '@meshsdk/core-cst';
 import F from './cslFixtures.json';
 import {
   addressBech32ToHex,
@@ -330,6 +330,10 @@ describe('full transactions', () => {
   ] as const)(
     '%s matches CSL apart from the fee padding',
     async (name, parts) => {
+      vi.stubEnv('NEXT_PUBLIC_NETWORK_MODE', 'mainnet');
+      onTestFinished(() => {
+        vi.unstubAllEnvs();
+      });
       const tx = await build([...parts()]);
       const mesh = body(tx);
       const csl = fixtureBody(name);
@@ -356,22 +360,63 @@ describe('full transactions', () => {
     },
   );
 
-  it('pays at least the minimum fee for the signed transaction', async () => {
-    const tx = await build([
-      drepDeregistrationCertificate(F.keys.drepIdHex, '500000000'),
-      voteDelegationCertificate(stakeKeyHex, F.keys.targetDrep),
-    ]);
-    // payment + stake + DRep vkey witnesses: 3 × (32-byte key + 64-byte sig)
-    const witness = `825820${'00'.repeat(32)}5840${'00'.repeat(64)}`;
-    const signed = assembleSignedTransaction(
-      tx,
-      `a100d9010283${witness}${witness}${witness}`,
+  it('keeps both deployment tokens in the minified shared image', async () => {
+    const swc = await import('next/dist/build/swc');
+    const ts = await import('typescript');
+    const source = readFileSync(
+      join(process.cwd(), 'src/lib/cardano/transaction.ts'),
+      'utf8',
+    ).replace(/process\.env\.(NEXT_PUBLIC_NETWORK_\w+)/g, '"__$1__"');
+    await swc.loadBindings();
+    const { code } = await swc.minify(
+      ts.transpile(source, {
+        target: ts.ScriptTarget.ES2022,
+        module: ts.ModuleKind.CommonJS,
+      }),
+      { compress: true, mangle: true },
     );
-    const size = BigInt(signed.length / 2);
-    const minFee =
-      size * BigInt(F.protocol.min_fee_a) + BigInt(F.protocol.min_fee_b);
-    expect(body(tx).fee()).toBeGreaterThanOrEqual(minFee);
+    expect(code).toContain('__NEXT_PUBLIC_NETWORK_MODE__');
+    expect(code).toContain('__NEXT_PUBLIC_NETWORK_ID__');
+    expect(code).toContain('Built with 1694.io');
   });
+
+  it.each(['preview', 'mainnet', 'testnet'])(
+    'balances the signed transaction on %s',
+    async (network) => {
+      vi.stubEnv('NEXT_PUBLIC_NETWORK_MODE', network);
+      vi.stubEnv('NEXT_PUBLIC_NETWORK_ID', network === 'mainnet' ? '1' : '0');
+      onTestFinished(() => {
+        vi.unstubAllEnvs();
+      });
+      const tx = await build([
+        drepDeregistrationCertificate(F.keys.drepIdHex, '500000000'),
+        voteDelegationCertificate(stakeKeyHex, F.keys.targetDrep),
+      ]);
+      // payment + stake + DRep vkey witnesses: 3 × (32-byte key + 64-byte sig)
+      const witness = `825820${'00'.repeat(32)}5840${'00'.repeat(64)}`;
+      const signed = assembleSignedTransaction(
+        tx,
+        `a100d9010283${witness}${witness}${witness}`,
+      );
+      const decode = (hex: string) =>
+        Serialization.Transaction.fromCbor(
+          Serialization.TxCBOR(hex),
+        ).auxiliaryData();
+      expect(decode(signed)?.toCbor()).toBe(decode(tx)?.toCbor());
+      expect(body(signed).auxiliaryDataHash()).toBe(
+        computeAuxiliaryDataHash(decode(signed)?.toCore()),
+      );
+      expect(decode(signed)?.toCore().blob?.get(BigInt(674))).toEqual(
+        network === 'preview'
+          ? new Map([['msg', ['Built with 1694.io']]])
+          : undefined,
+      );
+      const size = BigInt(signed.length / 2);
+      const minFee =
+        size * BigInt(F.protocol.min_fee_a) + BigInt(F.protocol.min_fee_b);
+      expect(body(tx).fee()).toBeGreaterThanOrEqual(minFee);
+    },
+  );
 
   it('refuses to build without ADA-only UTxOs', async () => {
     await expect(

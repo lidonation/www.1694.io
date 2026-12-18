@@ -98,7 +98,8 @@ export async function prepareRegistration(
   const deposit = BigInt(params.deposit);
   if (!inputs.length || balance < deposit + BigInt(params.protocol.min_fee_b))
     throw new RegistrationError('insufficient');
-  const builder = createMeshTxBuilder(params.protocol);
+  const changeAddress = addressHexToBech32(identity.change);
+  const builder = createMeshTxBuilder(params.protocol, changeAddress);
   applyGovernanceTxParts(builder, [
     drepRegistrationCertificate(identity.keyHash, params.deposit, anchor),
   ]);
@@ -106,7 +107,7 @@ export async function prepareRegistration(
   try {
     transaction = await builder
       .selectUtxosFrom(inputs)
-      .changeAddress(addressHexToBech32(identity.change))
+      .changeAddress(changeAddress)
       .invalidHereafter(estimateTtlSlot())
       .complete();
   } catch (error) {

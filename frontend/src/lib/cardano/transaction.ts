@@ -97,11 +97,25 @@ export class NoEmptyAuxiliaryDataSerializer extends CardanoSDKSerializer {
   }
 }
 
-export const createMeshTxBuilder = (protocol: Protocol): MeshTxBuilder =>
-  new MeshTxBuilder({
+export const createMeshTxBuilder = (
+  protocol: Protocol,
+  governanceChangeAddress?: string,
+): MeshTxBuilder => {
+  const builder = new MeshTxBuilder({
     serializer: new NoEmptyAuxiliaryDataSerializer(),
     params: toMeshProtocol(protocol),
   });
+  // The shared image substitutes network tokens at startup. Literal comparisons
+  // against build-time placeholders would be folded to false by the minifier.
+  if (
+    governanceChangeAddress?.startsWith('addr_test1') &&
+    /^preview$/.test(process.env.NEXT_PUBLIC_NETWORK_MODE ?? '') &&
+    /^0$/.test(process.env.NEXT_PUBLIC_NETWORK_ID ?? '')
+  ) {
+    builder.metadataValue(674, { msg: ['Built with 1694.io'] });
+  }
+  return builder;
+};
 
 /** CIP-30 `getUtxos()` entry (CBOR hex) to a Mesh UTxO. */
 export const utxoFromCbor = (utxoCborHex: string): UTxO =>
@@ -187,7 +201,7 @@ export const buildGovernanceTransaction = async ({
       'No ADA-only UTxOs available; move some ADA to an output without tokens',
     );
   }
-  const builder = createMeshTxBuilder(protocol);
+  const builder = createMeshTxBuilder(protocol, changeAddress);
   applyGovernanceTxParts(builder, parts);
   return builder
     .selectUtxosFrom(adaOnlyUtxos)

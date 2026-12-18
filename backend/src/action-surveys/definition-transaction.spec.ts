@@ -1,6 +1,6 @@
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import { blake2bHex } from 'blakejs';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import {
   definitionMetadata,
   presentation,
@@ -18,6 +18,7 @@ const protocol = {
 };
 
 test('one signed transaction preserves definition indices and hashes the exact IPFS bytes', () => {
+  vi.stubEnv('CARDANO_NETWORK', 'preview');
   const key = C.PrivateKey.generate_ed25519();
   const keyHash = key.to_public().hash();
   const address = C.EnterpriseAddress.new(
@@ -46,6 +47,13 @@ test('one signed transaction preserves definition indices and hashes the exact I
     keyHash.to_hex(),
   ]);
   expect(tx.body().outputs().get(0).address().to_hex()).toBe(address.to_hex());
+  vi.unstubAllEnvs();
+  expect(
+    tx.auxiliary_data()?.metadata()?.get(C.BigNum.from_str('674')),
+  ).toBeDefined();
+  expect(tx.body().auxiliary_data_hash().to_hex()).toBe(
+    C.hash_auxiliary_data(tx.auxiliary_data()).to_hex(),
+  );
   expect(tx.witness_set().vkeys()?.len()).toBe(1);
   const label = tx
     .auxiliary_data()
