@@ -58,3 +58,21 @@ Build the image from the repository root with `docker build -f cms/Dockerfile .`
 ## Local verification
 
 Use Node `26.13.1`, Helm, `curl` and PostgreSQL client tools (not older than the disposable PostgreSQL test server). Run `npm ci`, `npm run build`, `npm run check`, and `sh tests/chart.test.sh`. With access to a **disposable** PostgreSQL fixture server, set `CMS_TEST_PG_HOST`, `CMS_TEST_PG_USER` and optional `CMS_TEST_PG_PORT`/`PGPASSWORD`, then run `sh tests/verify.sh` from `cms/`. The script provisions two fresh fixture databases, never overwrites existing ones, and verifies both HTTP auth and a logical backup restore. Tear down the fixture server when done. A live Kubernetes/Barman exercise is still required; a logical restore is not a test of WAL retention or object-store permissions.
+
+## Site display
+
+Sign in as a **publisher** and open **Site display**. Save Draft leaves the current public version unchanged; Publish takes effect on the existing deployment. Use the date-and-time fields and confirm the intended times in Preview. The notice starts at the start instant and disappears at the end instant. Supply English copy; incomplete translations fall back as a whole (including the link label), and the rendered notice identifies the fallback language. Notices contain plain text and may point only to the approved help or CIP-1694 page. No HTML, arbitrary notice URLs, or editable route paths are accepted.
+
+Footer changes are limited to the named HTTPS fields and their approved hosts. Plain paths only; no queries, fragments, credentials or ports. Source code is limited to this project's approved pages. Blank fields inherit the built-in footer links; blank Support hides that optional link. GovTool, localized internal routes, auth, redirects, provider endpoints and chain settings are unchanged. Disable the notice and publish to remove only the notice; unpublish to remove all CMS overrides. Use version history to restore a previous document and publish it again after checking dates.
+
+Ops enables the integration independently in each environment: set `siteDisplay.frontendNamespace` (and `frontendServiceLabel` if needed) in the private CMS release. In the matching app release’s existing `frontend_env`, set the server-only `CMS_SITE_DISPLAY_ORIGIN` (for example `http://cms-payload.voltaire-cms-preview.svc.cluster.local:3000`). The public frontend reads only the fixed `/site-display` CMS projection server-to-server. Do not expose the CMS through public ingress or grant the app CMS account credentials. Neither chart enables this connection by default. Validate service names and namespace isolation in Preview before enabling production.
+
+The frontend coalesces reads for up to 10 seconds per locale and replica; visible tabs poll every 30 seconds. Expect a healthy publish or rollback within roughly 40 seconds in a visible tab. An already rendered notice is removed at expiry without waiting for a poll. If the read fails, the site falls back to no notice and built-in links; public rendering and governance stay independent of CMS. Confirm the healthy target, unpublished isolation, same-deployment rollback, outage/recovery and unchanged pod/image identity in [#733](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/733).
+
+### Deferred display settings inventory
+
+| Setting | Owner and current consumer | Why it remains deploy-managed |
+| --- | --- | --- |
+| Public analytics enablement and public Fathom ID | Analytics / Privacy; analytics ConfigMap, frontend startup and `ClientAnalyticsWrapper` / `AnalyticsLoader` | A follow-up needs a validated provider ID, consent-gated loading on every transition, and disable/outage behavior that does not start tracking. This change does not alter analytics or consent. |
+| Navigation labels and order | Frontend / Translations; localized navigation in the site header and footer | Follow-up needs a stable allowlist of route IDs, locale fallback, accessible ordering across widths and safe static defaults on invalid data. Routes themselves remain code-owned. |
+| Operational caps | Ops / service owners; deployment and existing runtime controls, e.g. analytics history and chain-provider quotas | Not editorial. A follow-up must identify each runtime consumer and safe limits, accounting/scope, rollout and outage behavior before moving a cap. |

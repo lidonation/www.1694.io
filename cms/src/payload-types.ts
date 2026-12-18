@@ -74,6 +74,7 @@ export interface Config {
     'runtime-config-revisions': RuntimeConfigRevision;
     'runtime-config-proposals': RuntimeConfigProposal;
     'payload-kv': PayloadKv;
+    'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
@@ -86,6 +87,7 @@ export interface Config {
     'runtime-config-revisions': RuntimeConfigRevisionsSelect<false> | RuntimeConfigRevisionsSelect<true>;
     'runtime-config-proposals': RuntimeConfigProposalsSelect<false> | RuntimeConfigProposalsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
@@ -95,9 +97,11 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     'cip-1694-workstreams': Cip1694Workstream;
+    'site-display': SiteDisplay;
   };
   globalsSelect: {
     'cip-1694-workstreams': Cip1694WorkstreamsSelect<false> | Cip1694WorkstreamsSelect<true>;
+    'site-display': SiteDisplaySelect<false> | SiteDisplaySelect<true>;
   };
   locale: null;
   widgets: {
@@ -268,6 +272,20 @@ export interface PayloadKv {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-locked-documents".
+ */
+export interface PayloadLockedDocument {
+  id: number;
+  globalSlug?: string | null;
+  user: {
+    relationTo: 'staff';
+    value: number | Staff;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
@@ -394,6 +412,16 @@ export interface PayloadKvSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-locked-documents_select".
+ */
+export interface PayloadLockedDocumentsSelect<T extends boolean = true> {
+  globalSlug?: T;
+  user?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-preferences_select".
  */
 export interface PayloadPreferencesSelect<T extends boolean = true> {
@@ -437,10 +465,146 @@ export interface Cip1694Workstream {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-display".
+ */
+export interface SiteDisplay {
+  id: number;
+  noticeEnabled?: boolean | null;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  noticeTarget?: ('help' | 'cip1694') | null;
+  /**
+   * If a translation is missing or incomplete, the entire notice uses English.
+   */
+  copy?: {
+    en?: {
+      message?: string | null;
+      linkLabel?: string | null;
+    };
+    de?: {
+      message?: string | null;
+      linkLabel?: string | null;
+    };
+    ja?: {
+      message?: string | null;
+      linkLabel?: string | null;
+    };
+    sw?: {
+      message?: string | null;
+      linkLabel?: string | null;
+    };
+    zh?: {
+      message?: string | null;
+      linkLabel?: string | null;
+    };
+    vi?: {
+      message?: string | null;
+      linkLabel?: string | null;
+    };
+  };
+  /**
+   * Blank fields keep the site defaults. A blank Support field hides that link.
+   */
+  footerLinks?: {
+    /**
+     * HTTPS on cardano.org only. No query or fragment.
+     */
+    cardano?: string | null;
+    /**
+     * HTTPS on www.intersectmbo.org only. No query or fragment.
+     */
+    intersect?: string | null;
+    /**
+     * HTTPS on catalystexplorer.com only. No query or fragment.
+     */
+    catalystExplorer?: string | null;
+    /**
+     * HTTPS on www.lidonation.com only. No query or fragment.
+     */
+    lidoNation?: string | null;
+    /**
+     * HTTPS on gitlab.2lovelaces.io only. No query or fragment.
+     */
+    sourceCode?: string | null;
+    /**
+     * HTTPS on www.lidonation.com or www.intersectmbo.org only. No query or fragment.
+     */
+    support?: string | null;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "cip-1694-workstreams_select".
  */
 export interface Cip1694WorkstreamsSelect<T extends boolean = true> {
   content?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-display_select".
+ */
+export interface SiteDisplaySelect<T extends boolean = true> {
+  noticeEnabled?: T;
+  startsAt?: T;
+  endsAt?: T;
+  noticeTarget?: T;
+  copy?:
+    | T
+    | {
+        en?:
+          | T
+          | {
+              message?: T;
+              linkLabel?: T;
+            };
+        de?:
+          | T
+          | {
+              message?: T;
+              linkLabel?: T;
+            };
+        ja?:
+          | T
+          | {
+              message?: T;
+              linkLabel?: T;
+            };
+        sw?:
+          | T
+          | {
+              message?: T;
+              linkLabel?: T;
+            };
+        zh?:
+          | T
+          | {
+              message?: T;
+              linkLabel?: T;
+            };
+        vi?:
+          | T
+          | {
+              message?: T;
+              linkLabel?: T;
+            };
+      };
+  footerLinks?:
+    | T
+    | {
+        cardano?: T;
+        intersect?: T;
+        catalystExplorer?: T;
+        lidoNation?: T;
+        sourceCode?: T;
+        support?: T;
+      };
   _status?: T;
   updatedAt?: T;
   createdAt?: T;

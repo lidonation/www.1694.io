@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from 'react';
 import { Background } from '@/components/atoms/Background';
 import { Header } from '@/components/atoms/Header';
+import { SiteNotice } from './SiteDisplay';
 import { FooterWithFeedback } from './FooterWithFeedback';
 import { ActionPageNavigation } from '@/components/governance/ActionPageNavigation';
 import { Container } from './Container';
@@ -28,6 +29,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <Header />
         </Suspense>
+        <SiteNotice />
         <main
           id="content"
           tabIndex={-1}

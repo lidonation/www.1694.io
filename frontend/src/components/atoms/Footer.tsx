@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/navigation';
 import { Logo } from '@/components/ui/Logo';
 import { Container } from '@/components/layout/Container';
+import { useSiteDisplay } from '@/components/layout/SiteDisplay';
 import { FooterContributionRow } from '@/components/layout/FooterContributionRow';
 import { TranslationFooterContributions } from '@/components/layout/TranslationFooterContributions';
 import type { FooterContributions } from '@/components/layout/footerContributions';
@@ -22,27 +23,30 @@ const Footer = ({
   showTranslationVolunteers?: boolean;
 }) => {
   const t = useTranslations('footer');
+  const { footerLinks } = useSiteDisplay();
+  const destinations = { ...footerExternalUrls, ...footerLinks };
   const externalGroups = [
     {
       key: 'elsewhere',
       links: [
         { label: 'GovTool', href: externalUrl('govtoolHome') },
-        { label: 'Cardano', href: footerExternalUrls.cardano },
-        { label: 'Intersect', href: footerExternalUrls.intersect },
+        { label: 'Cardano', href: destinations.cardano },
+        { label: 'Intersect', href: destinations.intersect },
         {
           label: 'Catalyst Explorer',
-          href: footerExternalUrls.catalystExplorer,
+          href: destinations.catalystExplorer,
         },
       ],
     },
     {
       key: 'project',
       links: [
-        { label: 'Lido Nation', href: footerExternalUrls.lidoNation },
+        { label: 'Lido Nation', href: destinations.lidoNation },
         {
           label: t('sourceCode'),
-          href: footerExternalUrls.sourceCode,
+          href: destinations.sourceCode,
         },
+        { label: t('support'), href: destinations.support },
       ],
     },
   ] as const;

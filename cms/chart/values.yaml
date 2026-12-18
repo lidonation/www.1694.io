@@ -34,3 +34,8 @@ database:
     endpoint: ''     # HTTPS endpoint
     credentialsSecret: '' # ACCESS_KEY_ID, SECRET_ACCESS_KEY, REGION
     schedule: '0 20 2 * * *'  # CNPG: seconds first
+
+siteDisplay:
+  # Optional environment-specific frontend namespace. No public CMS ingress.
+  frontendNamespace: ""
+  frontendServiceLabel: frontend
