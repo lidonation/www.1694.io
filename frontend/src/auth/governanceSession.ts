@@ -25,6 +25,7 @@ export type SessionPool = {
 };
 export type GovernanceSession = GovernanceIdentity & {
   expiresAt: string;
+  linkedAccount?: boolean;
   delegatedTo?: string;
   /** A delegator's DRep by name, null when it has none. */
   drepName?: string | null;

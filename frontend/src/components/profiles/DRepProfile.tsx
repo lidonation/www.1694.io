@@ -93,6 +93,7 @@ export function DRepProfile({
   onDelegate,
   delegating,
   isDelegated = false,
+  claimAction,
   ownerContent,
   participation,
   participationData,
@@ -108,6 +109,7 @@ export function DRepProfile({
   onDelegate: () => void;
   delegating?: boolean;
   isDelegated?: boolean;
+  claimAction?: ReactNode;
   ownerContent?: ReactNode;
   participation?: ReactNode;
   participationData?: DRepParticipation;
@@ -222,21 +224,22 @@ export function DRepProfile({
               </p>
             )}
           </div>
-          {!isDelegated && (
-            <div className="tablet:items-start flex min-w-0 flex-col gap-2 lg:items-end lg:text-end">
-              <Button
-                data-profile-delegate=""
-                pending={delegating}
-                pendingLabel={t('preparing')}
-                onClick={onDelegate}
-              >
-                {t('delegate')}
-              </Button>
-              <p className="type-caption text-text-secondary">
-                {publicText('delegationExplanation')}
-              </p>
-            </div>
-          )}
+          {claimAction ??
+            (!isDelegated && (
+              <div className="tablet:items-start flex min-w-0 flex-col gap-2 lg:items-end lg:text-end">
+                <Button
+                  data-profile-delegate=""
+                  pending={delegating}
+                  pendingLabel={t('preparing')}
+                  onClick={onDelegate}
+                >
+                  {t('delegate')}
+                </Button>
+                <p className="type-caption text-text-secondary">
+                  {publicText('delegationExplanation')}
+                </p>
+              </div>
+            ))}
         </div>
       </header>
       <div className="border-border-subtle before:bg-accent relative min-w-0 border-t pt-4 before:absolute before:start-0 before:-top-0.5 before:h-0.75 before:w-10">

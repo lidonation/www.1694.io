@@ -3,6 +3,14 @@ import { ClaimService } from '../drep/claim.service';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import type { Server } from 'node:http';
 import type { INestApplication } from '@nestjs/common';
+import { GovernanceSessionService } from './governance-session.service';
+import { GovernanceSessionController } from './governance-session.controller';
+import {
+  GOVERNANCE_COOKIE,
+  governanceRoleCookie,
+} from './governance-session.contract';
+import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { claimSigner } from '../../test/fixtures/claim-proof';
 import { Test } from '@nestjs/testing';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
@@ -23,12 +31,15 @@ const stakeKey = 'stake_test1test';
 const origin = 'https://preview.1694.io';
 const identity = { id: 42, stakeKey };
 const day = 24 * 60 * 60;
+const challengeId = '21ad55eb-5d15-4ae3-a447-35451321e033';
 let app: INestApplication<Server>;
 let jwt: JwtService;
+const linkedAccount = vi.fn();
+const drepId = claimSigner(7).drep;
 beforeAll(async () => {
   const module = await Test.createTestingModule({
     imports: [JwtModule.register({ secret: 'test-only-secret' })],
-    controllers: [AuthController],
+    controllers: [AuthController, GovernanceSessionController],
     providers: [
       {
         provide: GovtoolSessionService,
@@ -49,12 +60,26 @@ beforeAll(async () => {
           findByStakeKeyAndSignatureKey: () => Promise.resolve(identity),
         },
       },
-      { provide: ClaimService, useValue: {} },
+      { provide: ClaimService, useValue: { linkedAccount } },
+      GovernanceSessionService,
+      {
+        provide: BlockfrostService,
+        useValue: {
+          getDRepInfo: async () => ({ retired: false }),
+          getStakeAddressInfo: async () => null,
+        },
+      },
       {
         provide: CardanoSignerService,
         useValue: {
           verifyAndConsume: () => Promise.resolve(stakeKey),
           verifyBrowserWallet: () => Promise.resolve(stakeKey),
+          configuredNetworkId: () => 0,
+          verifyGovernanceChallenge: async () => ({
+            role: 'drep',
+            credential: drepId,
+            networkId: 0,
+          }),
         },
       },
     ],
@@ -64,7 +89,10 @@ beforeAll(async () => {
   configureSessionSecurity(app, origin);
   await app.init();
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  linkedAccount.mockReset();
+});
 afterAll(() => app.close());
 
 it.each(['hot_wallet', 'cardano_signer'])(
@@ -83,7 +111,7 @@ it.each(['hot_wallet', 'cardano_signer'])(
           signature: '84',
           signatureKey: 'a4',
           method,
-          challengeId: '21ad55eb-5d15-4ae3-a447-35451321e033',
+          challengeId,
           ...(rememberMe === undefined ? {} : { rememberMe }),
           expiresIn: '100y',
           duration: 999999999,
@@ -124,5 +152,61 @@ it.each(['hot_wallet', 'cardano_signer'])(
       vi.setSystemTime(now + lifetime * 1000);
       await session().expect(401);
     }
+  },
+);
+
+it.each(['hot_wallet', 'cardano_signer', 'drep'])(
+  'linked %s sign-in restores the site account and both roles',
+  async (method) => {
+    linkedAccount.mockResolvedValue({ ...identity, drepId });
+    const fromDrep = method === 'drep';
+    const response = await request(app.getHttpServer())
+      .post(fromDrep ? '/auth/governance/login' : '/auth/login')
+      .set('Origin', origin)
+      .send({
+        ...(fromDrep
+          ? { role: 'drep', credential: drepId }
+          : { method, stakeKey }),
+        challengeId,
+        signature: '84',
+        signatureKey: 'a4',
+      })
+      .expect(201);
+    expect(linkedAccount).toHaveBeenCalledWith(
+      fromDrep
+        ? { role: 'drep', credential: drepId }
+        : { role: 'stakeholder', credential: stakeKey },
+    );
+    const setCookies: unknown = response.headers['set-cookie'];
+    if (!Array.isArray(setCookies))
+      throw new Error('Expected Set-Cookie headers');
+    const cookies = setCookies.map((part) => String(part).split(';')[0]);
+    for (const name of [
+      SESSION_COOKIE,
+      GOVERNANCE_COOKIE,
+      governanceRoleCookie('drep'),
+      governanceRoleCookie('stakeholder'),
+    ])
+      expect(cookies.some((value) => value.startsWith(`${name}=`))).toBe(true);
+    const read = (path: string) =>
+      request(app.getHttpServer()).get(path).set('Cookie', cookies.join('; '));
+    await read('/auth/session')
+      .expect(200)
+      .expect(({ body }) =>
+        expect(body).toMatchObject({ stakeKey, linkedDrepId: drepId }),
+      );
+    await read('/auth/governance/roles')
+      .expect(200)
+      .expect(({ body }) =>
+        expect(body).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ role: 'drep', credential: drepId }),
+            expect.objectContaining({
+              role: 'stakeholder',
+              credential: stakeKey,
+            }),
+          ]),
+        ),
+      );
   },
 );

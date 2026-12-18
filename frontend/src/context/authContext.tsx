@@ -28,7 +28,7 @@ interface AuthContextType {
   sessionEnded: boolean;
   dismissSessionEnded: () => void;
   signInRequested: boolean;
-  claimLogin: number | null;
+  restoreLinkedSession: () => Promise<void>;
   requestSignIn: (intent?: SignInIntent) => void;
   cancelSignIn: () => void;
   pendingIntent: SignInIntent | null;
@@ -56,7 +56,7 @@ const AuthContext = createContext<AuthContextType>({
   sessionEnded: false,
   dismissSessionEnded: () => {},
   signInRequested: false,
-  claimLogin: null,
+  restoreLinkedSession: async () => {},
   requestSignIn: () => {},
   cancelSignIn: () => {},
   pendingIntent: null,
@@ -89,7 +89,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
 }) => {
   const [sessionEnded, setSessionEnded] = useState(false);
   const [serverSession, setServerSession] = useState<SessionInfo | null>(null);
-  const [claimLogin, setClaimLogin] = useState<number | null>(null);
   const [signInRequested, setSignInRequested] = useState(false);
   const [pendingIntent, setPendingIntent] = useState<SignInIntent | null>(null);
   const intentRef = useRef<SignInIntent | null>(null);
@@ -104,10 +103,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
       intentRef.current = intent ?? null;
       setPendingIntent(intent ?? null);
       setSessionEnded(false);
-      if (isAuthenticated && intent?.kind === 'claim' && intent.drepId) return;
       setSignInRequested(true);
     },
-    [isAuthenticated, sessionEnded],
+    [sessionEnded],
   );
   const cancelSignIn = useCallback(() => {
     intentRef.current = null;
@@ -210,30 +208,27 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
     checkAuthStatus();
   }, [service]);
 
-  useEffect(() => {
-    const tryReconnect = async () => {
-      if (hasReconnected.current) return;
-      const attempt = authenticationAttempt.current;
-      try {
-        const result = await service.reconnect();
-        if (result.success && attempt === authenticationAttempt.current) {
-          if (result.session) startSession(result.session);
-          setServerSession(result.session ?? null);
-          setIsAuthenticated(true);
-          setActiveProvider(service.getActiveProviderName());
-          setAccountInfo(result.accountInfo || null);
-          hasReconnected.current = true;
-          if (result.walletApi) {
-            setWalletApi(result.walletApi);
-          }
-        }
-      } catch (error) {
-        console.error('Reconnection error:', error);
+  const restoreLinkedSession = useCallback(async () => {
+    const attempt = authenticationAttempt.current;
+    try {
+      const result = await service.reconnect();
+      if (result.success && attempt === authenticationAttempt.current) {
+        if (result.session) startSession(result.session);
+        setServerSession(result.session ?? null);
+        setIsAuthenticated(true);
+        setActiveProvider(service.getActiveProviderName());
+        setAccountInfo(result.accountInfo || null);
+        setWalletApi(result.walletApi);
+        hasReconnected.current = true;
       }
-    };
-
-    tryReconnect();
+    } catch (error) {
+      console.error('Reconnection error:', error);
+    }
   }, [service]);
+
+  useEffect(() => {
+    if (!hasReconnected.current) void restoreLinkedSession();
+  }, [restoreLinkedSession]);
 
   /**
    * Authenticate with a specific method
@@ -263,7 +258,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
         setSessionChange(null);
         setSessionEnded(false);
         setSignInRequested(false);
-        setClaimLogin(result.session ? startSession(result.session) : null);
+        if (result.session) startSession(result.session);
         setServerSession(result.session ?? null);
         setIsAuthenticated(true);
         setAccountInfo(result.accountInfo || null);
@@ -324,7 +319,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
     sessionEnded,
     dismissSessionEnded: () => setSessionEnded(false),
     signInRequested,
-    claimLogin,
+    restoreLinkedSession,
     requestSignIn,
     cancelSignIn,
     pendingIntent,

@@ -72,10 +72,6 @@ function AccountMenuSession({ children }: { children: ReactNode }) {
         loginFile,
         profiles,
         ownership,
-        canClaimProfile:
-          ownership.state === 'owner-unclaimed' ||
-          ownership.state === 'not-owner' ||
-          (!profileId && !isClaimedProfilesLoading && !fetchError),
         selectProfile: (id) => {
           if (profiles.some((profile) => profile.claimedDRepBech32 === id))
             setSelectedId(id);

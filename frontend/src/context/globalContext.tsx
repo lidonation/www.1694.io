@@ -519,6 +519,7 @@ const AccountGlobalProvider: React.FC<
     dismissSessionEnded,
     requestSignIn,
     signInRequested,
+    pendingIntent,
     cancelSignIn,
   } = useAuth();
 
@@ -1352,8 +1353,14 @@ const AccountGlobalProvider: React.FC<
           <UserLoginModal
             finalFocus={returnFocus}
             roleFirst={
-              signInRequested ? false : modalState.loginModal.roleFirst
+              signInRequested
+                ? pendingIntent?.kind === 'claim'
+                  ? 'drep'
+                  : false
+                : modalState.loginModal.roleFirst
             }
+            claimEntry={signInRequested && pendingIntent?.kind === 'claim'}
+            linkStake={signInRequested && pendingIntent?.kind === 'link-drep'}
             hideCloseButton={modalState.loginModal.hideCloseButton}
             onClose={(signedIn) => {
               if (!signedIn) {

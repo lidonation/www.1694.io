@@ -3,6 +3,7 @@ import axiosInstance from '../axiosInstance';
 
 interface UserLoginResponse {
   session: SessionInfo;
+  linkedDrepId?: string;
   user: {
     stakeKey: string;
     key: string;

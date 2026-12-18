@@ -115,20 +115,6 @@ test('stale/error claims never supply profile choices; login file has no wallet 
   expect(result.current.walletName).toBe('');
 });
 
-test('does not offer a claim while session claims are unavailable', () => {
-  state.drepId = '';
-  state.claims = [];
-  state.loading = true;
-  const { result, rerender } = renderHook(() => useAccountMenu(), {
-    wrapper: AccountMenuProvider,
-  });
-  expect(result.current.canClaimProfile).toBe(false);
-  state.loading = false;
-  state.error = new Error('offline');
-  rerender();
-  expect(result.current.canClaimProfile).toBe(false);
-});
-
 test('multiple signatures for one claimed DRep do not create duplicate radio values', () => {
   state.claims = [{ claimedDRepBech32: 'one' }, { claimedDRepBech32: 'one' }];
   const { result } = renderHook(() => useAccountMenu(), {

@@ -32,6 +32,7 @@ export const governanceClaimsSchema = z.object({
   role: governanceRoleSchema,
   credential,
   exp: z.number().int().positive(),
+  linked: z.boolean().optional(),
   networkId: z.union([z.literal(0), z.literal(1)]),
 });
 export type GovernanceRole = z.infer<typeof governanceRoleSchema>;

@@ -45,13 +45,16 @@ export async function claimSiteProfile(
   db: DataSource,
   input: SiteClaimInput,
   authorize?: (manager: EntityManager) => Promise<void>,
+  evidence: 'signature' | 'governance_session' = 'signature',
 ): Promise<SiteClaimResult> {
   if (
     !input.voter_id ||
     !input.drep_bech32 ||
     !input.stake_addr ||
-    !input.signatures?.length ||
-    input.signatures.some((s) => !s.key || !s.signature)
+    (evidence === 'signature' && !input.signatures?.length) ||
+    (evidence === 'governance_session' &&
+      (!authorize || input.signatures?.length !== 0)) ||
+    input.signatures?.some((s) => !s.key || !s.signature)
   )
     throw new SiteClaimRejectedError('A complete claim proof is required');
 
@@ -96,6 +99,12 @@ export async function claimSiteProfile(
       'INSERT INTO drep DEFAULT VALUES RETURNING id',
     );
     let actor: SiteClaimResult['signature'];
+    if (evidence === 'governance_session') {
+      [actor] = await manager.query<SiteClaimResult['signature'][]>(
+        `INSERT INTO signature ("drepId","voterId",drep_bech32,"stakeKey",type,"lastSignedIn") VALUES ($1,$2,$3,$4,'drep_session',clock_timestamp()) RETURNING id,drep_bech32,"stakeKey"`,
+        [profile.id, input.voter_id, input.drep_bech32, input.stake_addr],
+      );
+    }
     for (const proof of input.signatures) {
       const [existing] = await manager.query<
         { id: number; drepId: number | null }[]

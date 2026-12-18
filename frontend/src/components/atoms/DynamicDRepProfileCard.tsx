@@ -2,6 +2,12 @@
 import { useAuth } from '@/context/authContext';
 import { PATHS } from '@/constants/paths';
 import React, { useRef } from 'react';
+import { useTranslations } from 'next-intl';
+import {
+  useCompleteDrepClaim,
+  useSessionDrepClaim,
+} from '@/hooks/useSessionDrepClaim';
+import { Button } from '@/components/ui/Button';
 import { compareDRepIDs } from '@/lib';
 import { ProfileDraftNotice } from '@/components/profiles/ProfileDraftNotice';
 import { OwnershipBand } from '@/components/ownership/OwnershipBand';
@@ -37,7 +43,8 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
   frame,
   content,
 }) => {
-  const { requestSignIn } = useAuth();
+  const { requestSignIn, isAuthenticated } = useAuth();
+  const claimProfile = useCompleteDrepClaim();
   const {
     wallet: { stakeKey },
     setUserInfo,
@@ -71,6 +78,12 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
   const ownerControls = useRef<HTMLDivElement>(null);
   const canOwn = profileKind(drep) === 'drep';
   const ownership = useProfileOwnership(drep?.view || voterId || '');
+  const claim = useSessionDrepClaim(
+    canOwn && !loading && drep.retired === false,
+    drep?.view || voterId,
+  );
+  const walletText = useTranslations('walletMenu');
+  const claimText = useTranslations('claimEntry');
   const activeMetadata = drep?.metadata?.json_metadata ?? metadata;
 
   const metadataState = profileMetadataState({
@@ -101,7 +114,8 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
         onSignIn={() =>
           requestSignIn({ kind: 'claim', drepId: drep?.view || voterId })
         }
-        offerOfflineClaim={canOwn && drep?.retired === false}
+        offerOfflineClaim={canOwn && drep?.retired === false && !claim.matches}
+        hideClaim={claim.matches}
         onRetry={ownership.retry}
         onEdit={handleEditProfile}
         editHref={editHref}
@@ -142,6 +156,30 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
       onDelegate={handleDelegate}
       delegating={!!isDelegating}
       isDelegated={isDelegated}
+      claimAction={
+        claim.canClaim ? (
+          <div className="flex min-w-0 flex-col items-start gap-2 lg:items-end lg:text-end">
+            <Button
+              data-profile-claim=""
+              type="button"
+              onClick={() => {
+                if (!claim.drepId) return;
+                if (!isAuthenticated)
+                  requestSignIn({ kind: 'link-drep', drepId: claim.drepId });
+                else claimProfile.mutate(claim.drepId);
+              }}
+              pending={claimProfile.isPending}
+            >
+              {walletText('claimProfile')}
+            </Button>
+            <p className="type-caption text-text-secondary">
+              {claimText('linkExplanation')}
+            </p>
+          </div>
+        ) : claim.matches ? (
+          false
+        ) : undefined
+      }
       ownerContent={ownerContent}
       participationData={participationData}
       rationale={rationale}

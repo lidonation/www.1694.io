@@ -374,6 +374,26 @@ test('a role selected before connecting goes straight to verification', async ()
   expect(mocks.connect).not.toHaveBeenCalled();
 });
 
+test('claim entry never offers stake sign-in in place of a missing DRep key', async () => {
+  window.cardano.eternl.enable = vi.fn().mockResolvedValue({
+    getNetworkId: async () => 1,
+    getRewardAddresses: async () => [`e1${'34'.repeat(28)}`],
+    signData: vi.fn(),
+  });
+  mount({ roleFirst: 'drep', claimEntry: true });
+  fireEvent.click(await screen.findByRole('button', { name: 'Eternl' }));
+  expect(
+    await screen.findByText(messages.claimEntry.matchingWallet),
+  ).toBeVisible();
+  expect(screen.queryByText(messages.walletSignIn.accountOnly)).toBeNull();
+  expect(screen.queryByText('Cardanizen / Stakeholder')).toBeNull();
+  fireEvent.click(screen.getByText(messages.walletSignIn.chooseAnother));
+  expect(
+    await screen.findByRole('tab', { name: 'CardanoSigner' }),
+  ).toBeVisible();
+  expect(mocks.connect).not.toHaveBeenCalled();
+});
+
 test('an unavailable preselected role still offers eligible choices', async () => {
   window.cardano.eternl.enable = vi.fn().mockResolvedValue({
     getNetworkId: async () => 1,

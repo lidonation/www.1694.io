@@ -76,7 +76,7 @@ export type UnifiedLoginDto = z.infer<typeof unifiedLoginSchema>;
 export class JwtPayload {
   jti?: string;
   browserWalletChallengeVerified?: true;
-  loginMethod?: LoginMethod;
+  loginMethod?: LoginMethod | 'linked_role';
   iat?: number;
   exp?: number;
   sub?: number; // signature.id
@@ -84,7 +84,7 @@ export class JwtPayload {
   voterId?: string;
   drepId?: string;
   drep_bech32?: string;
-  signatureKey: string;
+  signatureKey?: string;
 }
 
 export const cardanoSignerChallengeSchema = z.object({
