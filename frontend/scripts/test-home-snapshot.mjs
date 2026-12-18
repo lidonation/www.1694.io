@@ -24,6 +24,8 @@ const apiPlaceholder = '__NEXT_PUBLIC_BASE_URL_API__';
 const children = [];
 const requests = [];
 let mode = 'fresh';
+let gate;
+let unavailablePanel;
 let count = 812;
 let socket;
 const metrics = JSON.parse(
@@ -46,29 +48,34 @@ const api = createServer((req, res) => {
     authorization: req.headers.authorization,
   });
   const currentMode = mode;
-  const body = path.endsWith('/metrics')
-    ? {
-        ...metrics,
-        totalActiveDReps: count,
-        updatedAt:
-          currentMode === 'stale'
-            ? '2020-01-01T00:00:00Z'
-            : new Date(Date.now() - 1000).toISOString(),
-        ...(currentMode === 'partial'
-          ? {
-              liveProposals: null,
-              treasury: { balance: null, withdrawn: null, epoch: null },
-            }
-          : {}),
-        privateAccount: 'PRIVATE_SENTINEL',
-      }
-    : { ...homeActivityFixture, privateAccount: 'PRIVATE_SENTINEL' };
-  setTimeout(() => {
-    if (currentMode === 'down') {
+  const panel = path.endsWith('/metrics') ? 'metrics' : 'activity';
+  const unavailable = currentMode === 'down' || panel === unavailablePanel;
+  const body =
+    panel === 'metrics'
+      ? {
+          ...metrics,
+          totalActiveDReps: count,
+          updatedAt:
+            currentMode === 'stale'
+              ? '2020-01-01T00:00:00Z'
+              : new Date(Date.now() - 1000).toISOString(),
+          ...(currentMode === 'partial'
+            ? {
+                liveProposals: null,
+                treasury: { balance: null, withdrawn: null, epoch: null },
+              }
+            : {}),
+          privateAccount: 'PRIVATE_SENTINEL',
+        }
+      : { ...homeActivityFixture, privateAccount: 'PRIVATE_SENTINEL' };
+  const respond = () => {
+    if (unavailable) {
       res.statusCode = 503;
       res.end('{}');
     } else res.end(JSON.stringify(body));
-  }, 150);
+  };
+  if (gate?.panels.includes(panel)) void gate.promise.then(respond);
+  else setTimeout(respond, 150);
 });
 async function ready(url) {
   for (let n = 0; n < 120; n++) {
@@ -245,7 +252,7 @@ try {
       );
       assert.ok(outlook.querySelector('time[datetime]'));
       assert.equal(doc.querySelectorAll('[data-entry-id]').length, 7);
-      assert.ok(doc.querySelector('a[href="/en/dreps/drep1alice"]'));
+      assert.ok(doc.querySelector('a[href="/en/dreps/drep1alice/timeline"]'));
       if (fixture === 'partial') assert.doesNotMatch(text, /₳\s*0\.00/);
       if (fixture === 'stale') {
         assert.match(text, /Data may be stale/);
@@ -260,6 +267,125 @@ try {
     assert.match(response.headers.get('cache-control') ?? '', /\bno-store\b/);
     records.push({ fixture, rawHTML: 'passed' });
     dom.window.close();
+  }
+  mode = 'fresh';
+  const visible = (selector) =>
+    `[...document.querySelectorAll(${JSON.stringify(selector)})].some(el => el.getClientRects().length > 0)`;
+  const panels = {
+    metrics: {
+      content: '[aria-labelledby="governance-outlook"]',
+      figure: '[aria-labelledby="governance-outlook"] dl',
+      error: 'We could not load the governance outlook',
+    },
+    activity: {
+      content: '[data-home-activity]',
+      figure: '[data-home-activity] [data-entry-id]',
+      error: 'We could not load recent activity',
+    },
+  };
+  // Read the initial HTML while neither live API response is available.
+  const shellGate = Promise.withResolvers();
+  gate = { panels: Object.keys(panels), promise: shellGate.promise };
+  try {
+    const response = await fetch('http://127.0.0.1:19461/en', {
+      signal: AbortSignal.timeout(4500),
+    });
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('cache-control') ?? '', /\bno-store\b/);
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    const markers = [
+      'id="home-title"',
+      'data-testid="global-search-trigger"',
+      'data-home-panel-loading="metrics"',
+      'data-home-panel-loading="activity"',
+    ];
+    let html = '';
+    while (!markers.every((marker) => html.includes(marker))) {
+      const { value, done } = await reader.read();
+      assert.ok(
+        !done,
+        'Home stream ended without the heading and both fallbacks',
+      );
+      html += decoder.decode(value, { stream: true });
+    }
+    gate = undefined;
+    shellGate.resolve();
+    while (!(await reader.read()).done) {
+      /* Drain before the next navigation. */
+    }
+    records.push({ panels: 'both held', initialHTML: 'passed' });
+  } finally {
+    gate = undefined;
+    shellGate.resolve();
+  }
+  for (const [panel, other] of [
+    ['metrics', 'activity'],
+    ['activity', 'metrics'],
+  ]) {
+    const loading = `[data-home-panel-loading="${panel}"]`;
+    for (const reject of [false, true]) {
+      await call('Page.navigate', { url: 'about:blank' });
+      const before = requests.length;
+      const { promise, resolve: release } = Promise.withResolvers();
+      gate = { panels: [panel], promise };
+      unavailablePanel = reject ? panel : undefined;
+      try {
+        await call('Page.navigate', { url: 'http://127.0.0.1:19461/en' });
+        await until(
+          [
+            visible('#home-title'),
+            visible('[data-testid="global-search-trigger"]'),
+            visible('#home-drep-band'),
+            visible(loading),
+            visible(panels[other].figure),
+          ].join(' && '),
+        );
+        assert.equal(await evaluate(visible(panels[panel].content)), false);
+        assert.equal(
+          requests.slice(before).filter((r) => r.path.endsWith(`/${panel}`))
+            .length,
+          1,
+          `No browser ${panel} fetch while its server seed is pending`,
+        );
+      } finally {
+        gate = undefined;
+        release();
+      }
+      if (reject) {
+        const { content, error } = panels[panel];
+        await until(
+          `${visible(content)} && document.querySelector(${JSON.stringify(content)}).textContent.includes(${JSON.stringify(error)})`,
+        );
+        // Retry through the real client query, without reloading the document.
+        const retryButton = `[...document.querySelector(${JSON.stringify(content)}).querySelectorAll('button')].find(el => /try again|retry/i.test(el.textContent))`;
+        await until(
+          `document.querySelector('header[data-header-hydrated="true"]') && (${retryButton})?.disabled === false`,
+        );
+        unavailablePanel = undefined;
+        await evaluate(`(${retryButton}).click()`);
+      }
+      try {
+        await until(
+          `${visible(panels[panel].figure)} && !(${visible(loading)}) && !document.querySelector(${JSON.stringify(panels[panel].content)})?.textContent.includes(${JSON.stringify(panels[panel].error)})`,
+        );
+      } catch (error) {
+        const content = await evaluate(
+          `document.querySelector(${JSON.stringify(panels[panel].content)})?.textContent`,
+        );
+        const paths = requests.slice(before).map((request) => request.path);
+        throw new Error(
+          `${panel} did not ${reject ? 'recover on retry' : 'render on release'}: ${content}; API paths: ${paths.join(', ')}`,
+          { cause: error },
+        );
+      }
+      assert.ok(await evaluate(visible(panels[other].figure)));
+      records.push({
+        panel,
+        result: reject ? 'rejected and retried' : 'released',
+        shellBeforePanel: 'passed',
+      });
+    }
   }
   mode = 'stale';
   const before = requests.length;
