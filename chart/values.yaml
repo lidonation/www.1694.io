@@ -218,6 +218,13 @@ gateway:
   api: preview-api.1694.io
   redirectApex: false
   apexHost: ''
+  # Staff admins, each on its own host behind Authentik. The authentik release
+  # copies the gates and host pins named after each slug into this namespace
+  # and owns the callback ReferenceGrant. An empty host drops the route.
+  admin:
+    cms: {host: preview-cms.1694.io, slug: 1694-cms-preview}
+    queues: {host: preview-queues.1694.io, slug: 1694-queues-preview}
+  authentik: {namespace: authentik, service: authentik-server, port: 9000}
 
 # One-off routing upgrade without CI *_env files: server-side lookup preserves
 # only this exact release's nonempty Opaque Secrets. Normal CI must set false.

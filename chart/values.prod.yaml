@@ -48,3 +48,6 @@ gateway:
   api: api.1694.io
   redirectApex: true
   apexHost: 1694.io
+  admin:
+    cms: {host: cms.1694.io, slug: 1694-cms}
+    queues: {host: queues.1694.io, slug: 1694-queues}

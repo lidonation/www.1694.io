@@ -31,7 +31,7 @@
 {{- printf "%s-domain" .Release.Name -}}
 {{- end }}
 
-{{/* Derive listeners from exactly the frontend/API/apex routes being emitted. */}}
+{{/* Derive listeners from exactly the frontend/API/apex/admin routes being emitted. */}}
 {{- define "www-1694.listenerSetHosts" -}}
 {{- $hosts := .Values.gateway.hosts | default (list) }}
 {{- if .Values.gateway.api }}
@@ -39,6 +39,11 @@
 {{- end }}
 {{- if .Values.gateway.redirectApex }}
 {{- $hosts = append $hosts (required "gateway.apexHost is required when gateway.redirectApex is true" .Values.gateway.apexHost) }}
+{{- end }}
+{{- range $admin := list "cms" "queues" }}
+{{- with (index ($.Values.gateway.admin | default dict) $admin | default dict).host }}
+{{- $hosts = append $hosts . }}
+{{- end }}
 {{- end }}
 {{- toJson (uniq $hosts) }}
 {{- end }}
