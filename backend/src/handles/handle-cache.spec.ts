@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
+import Redis from 'ioredis';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HandleCache } from './handle-cache';
 
@@ -90,6 +91,16 @@ describe.skipIf(!host || !port)('Handle cache (Redis)', () => {
     expect(await cache.lookup(id, original)).toMatchObject({
       kind: 'unavailable',
     });
+  });
+  it('treats an unreadable row as absent instead of failing every lookup', async () => {
+    const cache = worker(),
+      id = randomUUID();
+    const raw = new Redis({ host, port: Number(port), lazyConnect: true });
+    await raw.set(`ada-handle:{preview}:lookup:${id}`, 'not-json', 'PX', 60000);
+    raw.disconnect();
+    const load = vi.fn().mockResolvedValue(hit);
+    expect(await cache.lookup(id, load)).toMatchObject(hit);
+    expect(load).toHaveBeenCalledTimes(1);
   });
   it('fences old reads and removes negative entries only for swapped credentials', async () => {
     const a = worker(),

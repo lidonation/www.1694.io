@@ -18,7 +18,12 @@ type Answer =
       checkedAt: number;
       expiresAt: number;
     });
-const TTL = { found: 43200000, not_found: 86400000, unavailable: 600000 };
+const MINUTE = 60_000;
+const TTL = {
+  found: 12 * 60 * MINUTE,
+  not_found: 24 * 60 * MINUTE,
+  unavailable: 10 * MINUTE,
+};
 const BUSY = { kind: 'unavailable', reason: 'busy' } as const;
 
 // A lease replaces the old row during refresh. DEL on index swap also
@@ -27,8 +32,9 @@ const CLAIM = `
 local current = redis.call('GET', KEYS[1])
 if current then
   if string.sub(current,1,1) == ':' then return 0 end
-  local row = cjson.decode(current)
-  if row.expiresAt > tonumber(ARGV[2]) and (ARGV[3] == 'read' or row.kind == 'unavailable') then
+  -- An unreadable row counts as absent so it cannot block lookups until expiry.
+  local ok, row = pcall(cjson.decode, current)
+  if ok and type(row) == 'table' and tonumber(row.expiresAt) and row.expiresAt > tonumber(ARGV[2]) and (ARGV[3] == 'read' or row.kind == 'unavailable') then
     return current
   end
 end
@@ -38,6 +44,9 @@ const PUBLISH = `
 if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
 redis.call('SET', KEYS[1], ARGV[2], 'PX', ARGV[3])
 return 1`;
+
+const errorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : 'unknown error';
 
 @Injectable()
 export class HandleCache implements OnModuleDestroy {
@@ -112,8 +121,8 @@ export class HandleCache implements OnModuleDestroy {
         await sleep(50);
       } while (performance.now() < deadline);
       return BUSY;
-    } catch {
-      this.logger.warn('Handle cache unavailable');
+    } catch (error) {
+      this.logger.warn(`Handle cache unavailable: ${errorMessage(error)}`);
       return { kind: 'unavailable', reason: 'queue_unavailable' };
     }
   }
@@ -126,8 +135,8 @@ export class HandleCache implements OnModuleDestroy {
     let answer: Result;
     try {
       answer = await load();
-    } catch {
-      this.logger.warn('Handle lookup failed');
+    } catch (error) {
+      this.logger.warn(`Handle lookup failed: ${errorMessage(error)}`);
       answer = { kind: 'unavailable', reason: 'upstream' };
     }
     const checkedAt = Date.now();
