@@ -195,6 +195,24 @@
         },
         "apexHost": {
           "type": "string"
+        },
+        "admin": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cms": { "type": "object", "additionalProperties": false, "required": ["host", "slug"], "properties": { "host": { "type": "string" }, "slug": { "type": "string", "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$" } } },
+            "queues": { "type": "object", "additionalProperties": false, "required": ["host", "slug"], "properties": { "host": { "type": "string" }, "slug": { "type": "string", "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$" } } }
+          }
+        },
+        "authentik": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["namespace", "service", "port"],
+          "properties": {
+            "namespace": { "type": "string", "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$" },
+            "service": { "type": "string", "minLength": 1 },
+            "port": { "type": "integer" }
+          }
         }
       }
     },

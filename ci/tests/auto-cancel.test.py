@@ -82,7 +82,13 @@ class AutoCancelTests(unittest.TestCase):
         self.assertEqual(self.started_jobs(mr), {'release_sync'})
         mr['CI_MERGE_REQUEST_SOURCE_BRANCH_NAME'] = 'release-sync-v2.24.0'
         self.assertEqual(self.policy(CI_COMMIT_BRANCH='release-sync-v2.24.0'), 'suppressed')
-        self.assertEqual(self.started_jobs(mr), {'release_sync'})
+        # release.py merges the snapshot itself; its MR runs no pipeline.
+        self.assertEqual(self.policy(**mr), 'suppressed')
+        # The release commit on main rebuilds nothing; the previous main pipeline deploys.
+        self.assertEqual(self.policy(CI_PIPELINE_SOURCE='push', CI_COMMIT_BRANCH='main',
+                         CI_COMMIT_MESSAGE='chore(release): 2.26.0'), 'suppressed')
+        self.assertEqual(self.policy(CI_PIPELINE_SOURCE='push', CI_COMMIT_BRANCH='main',
+                         CI_COMMIT_MESSAGE="Merge branch 'dev' into 'main'"), 'none')
         for change in [dict(CI_MERGE_REQUEST_SOURCE_PROJECT_ID='99'),
                        dict(CI_MERGE_REQUEST_TARGET_BRANCH_NAME='main'),
                        dict(CI_MERGE_REQUEST_SOURCE_BRANCH_NAME='release-sync-v2.24.0-fix')]:

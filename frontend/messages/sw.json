@@ -6545,6 +6545,24 @@
       "notChosen": "haijachaguliwa",
       "added": "imeongezwa",
       "missing": "haipo"
+    },
+    "proposalChat": {
+      "title": "Uliza kuhusu pendekezo hili",
+      "expand": "Fungua mazungumzo kwa upana kamili",
+      "checking": "Inakagua muunganisho wako wa OpenRouter…",
+      "connectHint": "Unganisha OpenRouter ili uulize maswali kuhusu pendekezo. Maombi hutumia mikopo yako ya OpenRouter.",
+      "intro": "Chunguza pendekezo linaomba nini na kwa nini. Anza na swali au jaribu mojawapo ya haya.",
+      "summary": "Pendekezo hili linaomba nini?",
+      "changes": "Nini kingebadilika likipitishwa?",
+      "transcript": "Mazungumzo ya pendekezo",
+      "you": "Wewe",
+      "answer": "Jibu la AI",
+      "asking": "Inasoma pendekezo…",
+      "question": "Swali lako",
+      "placeholder": "Uliza swali…",
+      "send": "Tuma swali",
+      "privacy": "OpenRouter hupokea pendekezo na ujumbe wa hivi karibuni, si rasimu yako ya sababu. Thibitisha majibu dhidi ya pendekezo.",
+      "failed": "Haikuwezekana kupata jibu. Jaribu kutuma swali lako tena."
     }
   },
   "entityTies": {

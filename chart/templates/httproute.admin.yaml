@@ -1,0 +1,91 @@
+{{- /*
+Staff admins, each on its own host behind Authentik. The authentik release
+owns the gates (authentik, authentik-pin-<slug>, authentik-401-<slug>-url,
+authentik-401-<slug>) in this namespace and the callback ReferenceGrant in its
+own; this chart only routes. Order per rule: host pin first, then the gate.
+*/}}
+{{- if (.Values.httpRoute | default dict).enabled }}
+{{- $auth := .Values.gateway.authentik }}
+{{- $backends := dict
+  "cms" (dict "service" "cms-payload" "port" 3000)
+  "queues" (dict "service" (printf "%s-queue-service" .Chart.Name) "port" 80) }}
+{{- range $name := list "cms" "queues" }}
+{{- $admin := index ($.Values.gateway.admin | default dict) $name | default dict }}
+{{- if $admin.host }}
+{{- $backend := index $backends $name }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: "{{ $.Chart.Name }}-admin-{{ $name }}"
+  namespace: {{ $.Values.namespace }}
+  labels:
+    app: "{{ $name }}-admin"
+    release: "{{ $.Release.Name }}"
+spec:
+  parentRefs: {{- include "www-1694.gateway.parentRefs" (dict "root" $) | nindent 4 }}
+  hostnames:
+    - {{ $admin.host | quote }}
+  rules:
+    # Sign-in callback, ungated.
+    - matches:
+        - path: {type: PathPrefix, value: /outpost.goauthentik.io/}
+      backendRefs:
+        - name: {{ $auth.service }}
+          namespace: {{ $auth.namespace }}
+          port: {{ $auth.port }}
+    # Browser navigation: redirect to sign in.
+    - matches:
+        - path: {type: PathPrefix, value: /}
+          headers:
+            - name: Sec-Fetch-Mode
+              value: navigate
+      filters:
+        - type: ExtensionRef
+          extensionRef: {group: traefik.io, kind: Middleware, name: "authentik-pin-{{ $admin.slug }}"}
+        - type: ExtensionRef
+          extensionRef: {group: traefik.io, kind: Middleware, name: authentik}
+      backendRefs:
+        - name: {{ $backend.service | quote }}
+          port: {{ $backend.port }}
+    # XHR and assets: a plain 401. The -url header must precede its gate.
+    - matches:
+        - path: {type: PathPrefix, value: /}
+      filters:
+        - type: ExtensionRef
+          extensionRef: {group: traefik.io, kind: Middleware, name: "authentik-pin-{{ $admin.slug }}"}
+        - type: ExtensionRef
+          extensionRef: {group: traefik.io, kind: Middleware, name: "authentik-401-{{ $admin.slug }}-url"}
+        - type: ExtensionRef
+          extensionRef: {group: traefik.io, kind: Middleware, name: "authentik-401-{{ $admin.slug }}"}
+      backendRefs:
+        - name: {{ $backend.service | quote }}
+          port: {{ $backend.port }}
+{{- if eq $name "cms" }}
+---
+# The CMS denies ordinary pod ingress; this admits Traefik on the Payload port.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cms-payload-from-traefik
+  namespace: {{ $.Values.namespace }}
+spec:
+  podSelector:
+    matchLabels: {app: cms-payload}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $.Values.httpRoute.gateway.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+              app.kubernetes.io/instance: traefik-traefik
+      ports:
+        - port: {{ $backend.port }}
+          protocol: TCP
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

@@ -27,8 +27,8 @@ NORMAL = ['/', '/en', '/en/proposals', '/api/v1/x', '/robots.txt', '/sitemap.xml
 
 # (production?, namespace, release, hostnames served by the chart's own routes)
 ENVIRONMENTS = [
-    (True, 'voltaire', 'www-1694.production', {'www.1694.io', 'api.1694.io', '1694.io'}),
-    (False, 'voltaire-preview', 'www-1694.preview', {'preview.1694.io', 'preview-api.1694.io'}),
+    (True, 'voltaire', 'www-1694.production', {'www.1694.io', 'api.1694.io', '1694.io', 'cms.1694.io', 'queues.1694.io'}),
+    (False, 'voltaire-preview', 'www-1694.preview', {'preview.1694.io', 'preview-api.1694.io', 'preview-cms.1694.io', 'preview-queues.1694.io'}),
 ]
 
 

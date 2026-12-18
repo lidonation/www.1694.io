@@ -6545,6 +6545,24 @@
       "notChosen": "nicht gewählt",
       "added": "hinzugefügt",
       "missing": "fehlt"
+    },
+    "proposalChat": {
+      "title": "Fragen zu diesem Vorschlag",
+      "expand": "Chat in voller Breite öffnen",
+      "checking": "Deine OpenRouter-Verbindung wird geprüft…",
+      "connectHint": "Verbinde OpenRouter, um Fragen zum Vorschlag zu stellen. Anfragen verbrauchen deine OpenRouter-Credits.",
+      "intro": "Finde heraus, was der Vorschlag verlangt und warum. Beginne mit einer Frage oder wähle eine der folgenden.",
+      "summary": "Was verlangt dieser Vorschlag?",
+      "changes": "Was würde sich ändern, wenn er angenommen wird?",
+      "transcript": "Gespräch zum Vorschlag",
+      "you": "Du",
+      "answer": "KI-Antwort",
+      "asking": "Der Vorschlag wird gelesen…",
+      "question": "Deine Frage",
+      "placeholder": "Stelle eine Frage…",
+      "send": "Frage senden",
+      "privacy": "OpenRouter erhält den Vorschlag und die letzten Nachrichten, nicht deinen Begründungsentwurf. Prüfe Antworten anhand des Vorschlags.",
+      "failed": "Es konnte keine Antwort abgerufen werden. Sende deine Frage erneut."
     }
   },
   "entityTies": {

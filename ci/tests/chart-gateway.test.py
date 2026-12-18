@@ -174,7 +174,7 @@ class SharedGateway(unittest.TestCase):
                 self.assertFalse(any(d['kind'] in ('Gateway', 'Certificate', 'Ingress') for d in docs))
 
     def test_listener_set_deduplicates_wildcards_and_disabled_api(self):
-        docs = render(True, extra=['httpRoute.listenerSet.enabled=true', 'gateway.api=', 'gateway.hosts[0]=*.example.net', 'gateway.hosts[1]=*.example.net'])
+        docs = render(True, extra=['httpRoute.listenerSet.enabled=true', 'gateway.api=', 'gateway.admin.cms.host=', 'gateway.admin.queues.host=', 'gateway.hosts[0]=*.example.net', 'gateway.hosts[1]=*.example.net'])
         listener = next(d for d in docs if d['kind'] == 'ListenerSet')
         self.validate_listener(listener)
         self.assertEqual([item['hostname'] for item in listener['spec']['listeners']], ['*.example.net', '1694.io'])
@@ -194,13 +194,13 @@ class SharedGateway(unittest.TestCase):
                 docs = render(production)
                 self.assertFalse(any(d['kind'] in ('Gateway', 'Certificate', 'Ingress') for d in docs))
                 routes = [d for d in docs if d['kind'] == 'HTTPRoute']
-                self.assertEqual(len(routes), 4 if production else 3)  # includes probe-guard
+                self.assertEqual(len(routes), 6 if production else 5)  # includes probe-guard and the two staff admins
                 for route in routes:
                     self.assertEqual(route['spec']['parentRefs'], [{'name': 'public', 'namespace': 'traefik'}])
                     self.assertNotIn('http-redirect', route['metadata']['name'])
 
     def test_headers_and_backend_contract_is_retained(self):
-        for route in (d for d in render(True) if d['kind'] == 'HTTPRoute' and d['metadata']['name'] != 'probe-guard'):
+        for route in (d for d in render(True) if d['kind'] == 'HTTPRoute' and d['metadata']['name'] != 'probe-guard' and '-admin-' not in d['metadata']['name']):
             rule, = route['spec']['rules']
             if 'apex' in route['metadata']['name']:
                 self.assertNotIn('backendRefs', rule)
@@ -210,6 +210,50 @@ class SharedGateway(unittest.TestCase):
                 response = next(f['responseHeaderModifier'] for f in rule['filters'] if f['type'] == 'ResponseHeaderModifier')
                 self.assertEqual(response['set'], [{'name': 'X-Frame-Options', 'value': 'SAMEORIGIN'}, {'name': 'X-XSS-Protection', 'value': '1; mode=block'}])
                 self.assertEqual(rule['backendRefs'][0]['port'], 80)
+
+    def test_staff_admins_are_authentik_gated_on_their_own_hosts(self):
+        expected = {
+            True: {'cms': ('cms.1694.io', '1694-cms', 'cms-payload', 3000),
+                   'queues': ('queues.1694.io', '1694-queues', 'www-1694-queue-service', 80)},
+            False: {'cms': ('preview-cms.1694.io', '1694-cms-preview', 'cms-payload', 3000),
+                    'queues': ('preview-queues.1694.io', '1694-queues-preview', 'www-1694-queue-service', 80)},
+        }
+        ref = lambda name: {'type': 'ExtensionRef', 'extensionRef': {'group': 'traefik.io', 'kind': 'Middleware', 'name': name}}
+        for production, admins in expected.items():
+            docs = render(production)
+            for name, (host, slug, service, port) in admins.items():
+                with self.subTest(production=production, admin=name):
+                    route = next(d for d in docs if d['kind'] == 'HTTPRoute' and d['metadata']['name'] == f'www-1694-admin-{name}')
+                    self.assertEqual(route['metadata']['namespace'], 'test-app')
+                    self.assertEqual(route['spec']['hostnames'], [host])
+                    callback, navigate, other = route['spec']['rules']
+                    self.assertEqual(callback, {
+                        'matches': [{'path': {'type': 'PathPrefix', 'value': '/outpost.goauthentik.io/'}}],
+                        'backendRefs': [{'name': 'authentik-server', 'namespace': 'authentik', 'port': 9000}]})
+                    backend = [{'name': service, 'port': port}]
+                    self.assertEqual(navigate['matches'], [{'path': {'type': 'PathPrefix', 'value': '/'},
+                                                            'headers': [{'name': 'Sec-Fetch-Mode', 'value': 'navigate'}]}])
+                    self.assertEqual(navigate['filters'], [ref(f'authentik-pin-{slug}'), ref('authentik')])
+                    self.assertEqual(navigate['backendRefs'], backend)
+                    self.assertEqual(other['matches'], [{'path': {'type': 'PathPrefix', 'value': '/'}}])
+                    self.assertEqual(other['filters'], [ref(f'authentik-pin-{slug}'), ref(f'authentik-401-{slug}-url'), ref(f'authentik-401-{slug}')])
+                    self.assertEqual(other['backendRefs'], backend)
+            policy = next(d for d in docs if d['kind'] == 'NetworkPolicy' and d['metadata']['name'] == 'cms-payload-from-traefik')
+            self.assertEqual(policy['spec'], {
+                'podSelector': {'matchLabels': {'app': 'cms-payload'}},
+                'policyTypes': ['Ingress'],
+                'ingress': [{'from': [{
+                    'namespaceSelector': {'matchLabels': {'kubernetes.io/metadata.name': 'traefik'}},
+                    'podSelector': {'matchLabels': {'app.kubernetes.io/name': 'traefik', 'app.kubernetes.io/instance': 'traefik-traefik'}},
+                }], 'ports': [{'port': 3000, 'protocol': 'TCP'}]}]})
+
+    def test_staff_admin_hosts_join_the_listener_and_can_be_disabled(self):
+        docs = render(True, extra=['httpRoute.listenerSet.enabled=true'])
+        listener = next(d for d in docs if d['kind'] == 'ListenerSet')
+        self.assertTrue({'cms.1694.io', 'queues.1694.io'} <= {item['hostname'] for item in listener['spec']['listeners']})
+        docs = render(True, extra=['gateway.admin.cms.host=', 'gateway.admin.queues.host='])
+        self.assertFalse(any('-admin-' in d['metadata']['name'] for d in docs if d['kind'] == 'HTTPRoute'))
+        self.assertFalse(any(d['kind'] == 'NetworkPolicy' and d['metadata']['name'] == 'cms-payload-from-traefik' for d in docs))
 
     def test_explicit_legacy_ingress(self):
         docs = render(extra=['httpRoute.enabled=false', 'ingress.enabled=true'])

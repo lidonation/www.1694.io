@@ -11,6 +11,9 @@ import { shortenDRepId } from '@/lib/drepListIdentity';
 import { drepLinkPath } from '@/lib/profileTabs';
 import type { VoterBody } from '@/lib/actionVoters';
 import type { GovernanceActionVote } from '@/services/requests/governanceActions.contract';
+import { useVisibleAdaHandle } from '@/hooks/useVisibleAdaHandle';
+import { parseDisplayHandle } from '@/components/ui/ADAHandleChip';
+import { StableHandleSlot } from '@/components/molecules/StableHandleSlot';
 import { ActionId } from './ActionId';
 import { VoteBadge } from './VoteBadge';
 
@@ -36,19 +39,48 @@ function Voter({
   const ui = useTranslations('ui');
   const name = voterName(body, row);
   const shortId = shortenDRepId(row.voterId);
+  // Only a DRep row takes a handle; pool and committee fallbacks stay as they are.
+  const { ref, result } = useVisibleAdaHandle(
+    body === 'dreps' ? row.voterId : null,
+  );
+  const handle = body === 'dreps' ? parseDisplayHandle(result?.handle) : null;
   let label: ReactNode = null;
   if (name && body === 'dreps')
     label = (
-      <Link
-        href={drepLinkPath(row.voterId)}
-        prefetch={false}
-        className={cx(
-          'type-body-strong text-action-primary rounded-small ui-hover:text-action-primary-hover wrap-anywhere underline decoration-1 underline-offset-4',
-          focusRing,
-        )}
-      >
-        <span {...published}>{name}</span>
-      </Link>
+      <span className="gap-space-2 flex min-w-0 items-center">
+        <Link
+          href={drepLinkPath(row.voterId)}
+          prefetch={false}
+          className={cx(
+            'type-body-strong text-action-primary rounded-small ui-hover:text-action-primary-hover wrap-anywhere underline decoration-1 underline-offset-4',
+            focusRing,
+          )}
+        >
+          <span {...published}>{name}</span>
+        </Link>
+        <StableHandleSlot handle={handle} size="label" compact />
+      </span>
+    );
+  else if (body === 'dreps')
+    // Unnamed DRep: the chip takes the place of "No name provided" in the
+    // same reserved box; without a usable handle the fallback stays.
+    label = (
+      <span className="grid min-w-0 items-center">
+        <span
+          aria-hidden={handle ? true : undefined}
+          className={cx(
+            'type-body text-text-secondary col-start-1 row-start-1',
+            handle && 'invisible',
+          )}
+        >
+          {ui('noNameProvided')}
+        </span>
+        <StableHandleSlot
+          handle={handle}
+          size="label"
+          className="col-start-1 row-start-1"
+        />
+      </span>
     );
   else if (name)
     label = (
@@ -58,12 +90,14 @@ function Voter({
     );
   else if (body !== 'committee')
     label = (
-      <span className="type-body text-text-secondary">
-        {body === 'dreps' ? ui('noNameProvided') : t('unnamedPool')}
-      </span>
+      <span className="type-body text-text-secondary">{t('unnamedPool')}</span>
     );
   return (
-    <div className="gap-space-1 flex min-w-0 flex-col" data-voter={body}>
+    <div
+      ref={ref}
+      className="gap-space-1 flex min-w-0 flex-col"
+      data-voter={body}
+    >
       {label}
       <div className="gap-space-2 flex min-w-0 flex-wrap items-center">
         <ActionId

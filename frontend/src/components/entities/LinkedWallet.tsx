@@ -8,6 +8,7 @@ import { Link } from '@/components/ui/Link';
 import { shortenVoterId } from '@/components/voters/voterPresentation';
 import { useExternalLinks } from '@/hooks/useExternalLinks';
 import { dateValue, instant, isCalendarDate } from '@/lib/valueFormatters';
+import { AddressHandleIdentity } from '@/components/molecules/AddressHandleIdentity';
 import type { LinkedWalletProps } from './entity.types';
 import { useEntityTranslations } from './useEntityTranslations';
 
@@ -31,6 +32,7 @@ export function LinkedWallet({
   method,
   provedAt,
   otherActions,
+  showHandle = false,
 }: LinkedWalletProps) {
   const t = useEntityTranslations();
   const locale = useLocale();
@@ -46,6 +48,14 @@ export function LinkedWallet({
   );
   const stale = isLastConfirmed(proved, now);
   const short = shortenVoterId(stakeAddress);
+  const address = (
+    <ActionId
+      id={stakeAddress}
+      displayId={short}
+      copyLabel={t('wallet.copyAddress', { address: stakeAddress })}
+      copiedMessage={t('wallet.copied')}
+    />
+  );
   const methodText = t(methods[method]);
   const statement = t('wallet.statement');
   const disclaimer = t('wallet.disclaimer');
@@ -84,12 +94,14 @@ export function LinkedWallet({
           {when}
         </Badge>
       )}
-      <ActionId
-        id={stakeAddress}
-        displayId={short}
-        copyLabel={t('wallet.copyAddress', { address: stakeAddress })}
-        copiedMessage={t('wallet.copied')}
-      />
+      {/* Proof, signing and review flows keep the bare address and layout. */}
+      {showHandle ? (
+        <AddressHandleIdentity address={stakeAddress}>
+          {address}
+        </AddressHandleIdentity>
+      ) : (
+        address
+      )}
       <p className="type-body-strong">{statement}</p>
       <span className="inline-flex min-w-0 [&>a]:min-h-11">
         <Link href={action.href}>{action.title}</Link>

@@ -59,6 +59,7 @@ const invariant = new Set([
   'voter.drep',
   'profileReview.drep',
   'profileHosting.drep',
+  'profileHosting.roleSigning.drep',
 ]);
 const germanInvariant = new Set([
   'profileEdit.links',

@@ -6545,6 +6545,24 @@
       "notChosen": "未选择",
       "added": "已添加",
       "missing": "缺失"
+    },
+    "proposalChat": {
+      "title": "询问此提案",
+      "expand": "打开全宽聊天",
+      "checking": "正在检查你的 OpenRouter 连接…",
+      "connectHint": "连接 OpenRouter 后即可询问有关提案的问题。请求会使用你的 OpenRouter 额度。",
+      "intro": "了解提案的诉求及原因。可以从一个问题开始，或试试下面的示例。",
+      "summary": "这项提案要求什么？",
+      "changes": "如果通过，会有什么变化？",
+      "transcript": "提案对话",
+      "you": "你",
+      "answer": "AI 回答",
+      "asking": "正在阅读提案…",
+      "question": "你的问题",
+      "placeholder": "提出问题…",
+      "send": "发送问题",
+      "privacy": "OpenRouter 会收到提案和最近的消息，不会收到你的理由草稿。请对照提案核实回答。",
+      "failed": "无法获取回答。请重新发送你的问题。"
     }
   },
   "entityTies": {

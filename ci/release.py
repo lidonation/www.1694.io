@@ -96,10 +96,10 @@ def backmerge(version):
 
     path = f"/merge_requests/{mr['iid']}"
     url = mr['web_url']
-    # GitLab creates the MR pipeline asynchronously. Request auto-merge as
-    # soon as it exists, regardless of the project-wide pipeline policy.
+    # The back-merge runs no pipeline (workflow rules skip release-sync refs),
+    # so merge directly once GitLab has finished preparing the MR.
     delay = float(os.environ.get('RELEASE_BACKMERGE_RETRY_SECONDS', '3'))
-    reason = 'no current merge request pipeline'
+    reason = 'merge request never became mergeable'
     attempts = 18
     for attempt in range(attempts):
         try:
@@ -112,23 +112,17 @@ def backmerge(version):
             if current.get('sha') and current['sha'] != sha:
                 reason = 'merge request head changed'
                 break
-            pipeline = current.get('head_pipeline') or {}
-            if current.get('sha') == sha and pipeline.get('sha') == sha and pipeline.get('source') == 'merge_request_event':
-                status = pipeline.get('status')
-                if status not in {'created', 'preparing', 'pending', 'running', 'waiting_for_resource', 'success'}:
-                    reason = f'merge request pipeline status is {status}'
-                    break
-                merged = api('PUT', f'{path}/merge', {
+            status = current.get('detailed_merge_status')
+            if current.get('sha') == sha and status == 'mergeable':
+                api('PUT', f'{path}/merge', {
                     'merge_commit_message': f'chore(release): merge v{version} back into dev',
-                    'auto_merge': True,
                     'sha': sha,
                 })
-                # A pipeline that already passed merges immediately.
-                if merged.get('state') == 'merged':
-                    print(f'release: merged back-merge {url}')
-                else:
-                    print(f'release: requested auto-merge for {url}')
+                print(f'release: merged back-merge {url}')
                 return
+            if status not in (None, 'unchecked', 'checking', 'preparing', 'approvals_syncing'):
+                reason = f'merge request is not mergeable ({status})'
+                break
         except HTTPError as error:
             reason = f'GitLab returned HTTP {error.code}'
         except OSError as error:
@@ -136,7 +130,7 @@ def backmerge(version):
             reason = f'could not reach GitLab ({error})'
         if attempt + 1 < attempts:
             time.sleep(delay)
-    print(f'release: {reason}; no auto-merge requested: {url}', file=sys.stderr)
+    print(f'release: {reason}; merge it by hand: {url}', file=sys.stderr)
 
 
 def main():

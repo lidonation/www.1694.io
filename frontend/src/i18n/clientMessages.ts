@@ -44,6 +44,7 @@ export const shellNamespaces = [
 
 // Route groups shared by more than one segment; keep each list alphabetical.
 export const pulseNamespaces = [
+  'delegators',
   'directory',
   'homePanels',
   'noteRationale',

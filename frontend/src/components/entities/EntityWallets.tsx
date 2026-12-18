@@ -150,6 +150,7 @@ function WalletRow({
     >
       {active ? (
         <LinkedWallet
+          showHandle
           stakeAddress={row.stakeAddress}
           action={{
             title: row.action.title || row.action.id,

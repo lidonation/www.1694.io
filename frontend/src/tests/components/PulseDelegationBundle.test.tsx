@@ -51,6 +51,12 @@ const ui = (item = group, drep?: string) => (
     />
   </NextIntlClientProvider>
 );
+function delegationStatus() {
+  return screen
+    .getAllByRole('status')
+    .find((node) => /delegations/i.test(node.textContent ?? ''))!;
+}
+
 afterEach(() => vi.unstubAllGlobals());
 const automaticOptions = [
   ['drep_always_abstain', 'Always Abstain'],
@@ -95,8 +101,8 @@ test('expanded bundles distinguish automatic options from unnamed DReps', async 
     expect(screen.queryByText(id)).not.toBeInTheDocument();
   }
   expect(screen.getAllByText('Automatic option')).toHaveLength(2);
-  expect(screen.getByRole('link', { name: 'No name provided' })).toBeVisible();
-  expect(screen.getByText('unnamed-drep')).toBeVisible();
+  expect(screen.getByText('No name provided')).toBeVisible();
+  expect(screen.getByRole('link', { name: /unnamed-drep/ })).toBeVisible();
 });
 
 test.each(['vote', 'note', 'delegation', 'delegation_group'] as const)(
@@ -171,7 +177,7 @@ test('lazy pages retain DRep scope, retry in place, freeze open members across s
     screen.getByRole('button', { name: 'Show more delegations' }),
   );
   expect(await screen.findByText('No name provided')).toBeVisible();
-  expect(screen.getByText('alice')).toBeVisible();
+  expect(screen.getAllByText('alice')[0]).toBeVisible();
   expect(
     new URL(fetch.mock.calls[2][0], 'https://test').searchParams.get('cursor'),
   ).toBe('older');
@@ -182,10 +188,10 @@ test('lazy pages retain DRep scope, retry in place, freeze open members across s
   ).toBeVisible();
   expect(trigger).toHaveFocus();
   expect(fetch).toHaveBeenCalledTimes(3);
-  expect(screen.getByText('stake_1')).toBeVisible();
+  expect(screen.getAllByText('stake_1')[0]).toBeVisible();
   fireEvent.click(trigger);
   fireEvent.click(trigger);
-  expect(await screen.findByText('stake_new')).toBeVisible();
+  expect((await screen.findAllByText('stake_new'))[0]).toBeVisible();
   expect(screen.queryByText('stake_1')).toBeNull();
 });
 test('closing a pending list cancels the request and ignores its late result', async () => {
@@ -246,14 +252,14 @@ test('keyboard focus stays on Show more while loading and returns to the trigger
   fireEvent.click(more);
   await waitFor(() => expect(more).toHaveAttribute('aria-disabled', 'true'));
   expect(more).toHaveFocus();
-  expect(screen.getByRole('status')).toHaveTextContent('Loading delegations…');
+  expect(delegationStatus()).toHaveTextContent('Loading delegations…');
   await act(async () =>
     finish({
       ok: true,
       json: async () => ({ items: [member('2')], nextCursor: null }),
     }),
   );
-  expect(await screen.findByText('stake_2')).toBeVisible();
+  expect((await screen.findAllByText('stake_2'))[0]).toBeVisible();
   expect(
     screen.queryByRole('button', { name: 'Show more delegations' }),
   ).toBeNull();
@@ -277,10 +283,8 @@ test('a failed later page moves focus from Show more to Try again and announces 
   fireEvent.click(more);
   const retry = await screen.findByRole('button', { name: 'Try again' });
   await waitFor(() => expect(retry).toHaveFocus());
-  expect(screen.getByRole('status')).toHaveTextContent(
-    'Could not load delegations.',
-  );
-  expect(screen.getByText('stake_1')).toBeVisible();
+  expect(delegationStatus()).toHaveTextContent('Could not load delegations.');
+  expect(screen.getAllByText('stake_1')[0]).toBeVisible();
 });
 test('reopening never shows the previous session members while the fresh read is pending', async () => {
   const fetch = vi
@@ -294,7 +298,7 @@ test('reopening never shows the previous session members while the fresh read is
   render(ui());
   const trigger = screen.getByRole('button', { name: /Show all 14 small/ });
   fireEvent.click(trigger);
-  expect(await screen.findByText('stake_1')).toBeVisible();
+  expect((await screen.findAllByText('stake_1'))[0]).toBeVisible();
   fireEvent.click(trigger);
   fireEvent.click(trigger);
   expect(screen.queryByText('stake_1')).toBeNull();
