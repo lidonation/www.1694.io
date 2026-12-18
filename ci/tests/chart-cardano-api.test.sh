@@ -127,3 +127,15 @@ done
 if render --set-string analytics.delegationCountEnabled=true > "$tmp/out" 2>&1; then
   echo 'Accepted non-boolean delegation count setting' >&2; exit 1
 fi
+for setting in delegationSizesEnabled:DELEGATION_SIZES_ENABLED delegationMovementsEnabled:DELEGATION_MOVEMENTS_ENABLED; do
+  value=${setting%%:*} key=${setting#*:}
+  for flag in true false; do
+    render --set analytics."$value"="$flag" > "$tmp/out"
+    document "$tmp/out" configmap.analytics.yaml | grep -Fx "  $key: \"$flag\"" >/dev/null
+  done
+  render > "$tmp/out"
+  document "$tmp/out" configmap.analytics.yaml | grep -Fx "  $key: \"false\"" >/dev/null
+  if render --set-string analytics."$value"=true > "$tmp/out" 2>&1; then
+    echo "Accepted non-boolean $value" >&2; exit 1
+  fi
+done

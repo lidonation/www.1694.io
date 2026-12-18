@@ -8,6 +8,8 @@ import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { cachedChainEpoch } from '../governance/profile-metrics';
 import { analyticsPeriod } from './analytics-period';
 import { GatewayDelegationStake } from './gateway-delegation-stake';
+import { GatewayDelegationSizes } from './gateway-delegation-sizes';
+import { GatewayDelegationMovements } from './gateway-delegation-movements';
 import {
   DELEGATOR_COUNT_SOURCE,
   GatewayDelegationCounts,
@@ -19,9 +21,8 @@ import {
 } from './delegation-analytics.types';
 
 /**
- * Series whose synced-table writers were removed with chain sync and which the
- * Cardano gateway cannot reproduce exactly (docs/specs/625-gateway-analytics.md,
- * "Delegation"). They stay unavailable rather than approximated.
+ * What each gateway series reports while its reader is off or failing
+ * (docs/specs/625-gateway-analytics.md, "Delegation"). Never approximated.
  */
 export const DELEGATION_UNAVAILABLE = {
   stakedAda: {
@@ -62,7 +63,21 @@ export class DelegationAnalyticsService {
     private readonly counts: GatewayDelegationCounts,
     @Inject(GatewayDelegationStake)
     private readonly stake: GatewayDelegationStake,
+    @Inject(GatewayDelegationSizes)
+    private readonly sizes: GatewayDelegationSizes,
+    @Inject(GatewayDelegationMovements)
+    private readonly movements: GatewayDelegationMovements,
   ) {}
+
+  /** A reader's series, or null after logging why it could not answer. */
+  private settle<T>(label: string, read: Promise<T>): Promise<T | null> {
+    return read.catch((error: unknown): null => {
+      this.logger.warn(
+        `Delegation analytics source unavailable: ${label} (${error instanceof Error ? error.message : 'unknown error'})`,
+      );
+      return null;
+    });
+  }
 
   /** Reads gateway-backed series without querying synced delegation tables. */
   async getDelegation(
@@ -76,14 +91,18 @@ export class DelegationAnalyticsService {
       );
     const period = analyticsPeriod(from, to, chainEpoch);
     // Started early to overlap the delegator read; a rejection must not go unobserved.
-    const stakedAda = this.stake
-      .read(period, chainEpoch)
-      .catch((error: unknown): null => {
-        this.logger.warn(
-          `Delegation analytics source unavailable: staked ADA (${error instanceof Error ? error.message : 'unknown error'})`,
-        );
-        return null;
-      });
+    const stakedAda = this.settle(
+      'staked ADA',
+      this.stake.read(period, chainEpoch),
+    );
+    const sizes = this.settle(
+      'size bands',
+      this.sizes.read(period, chainEpoch),
+    );
+    const changes = this.settle(
+      'movements',
+      this.movements.read(period, chainEpoch),
+    );
     let delegators: DelegationAnalytics['delegators'] | null = null;
     try {
       delegators = await this.counts.read(period, chainEpoch);
@@ -93,12 +112,13 @@ export class DelegationAnalyticsService {
         `Delegation analytics source unavailable: delegator counts (${reason})`,
       );
     }
+    const sizeSeries = (await sizes) ?? unavailable('sizes');
     return {
       period,
       chainEpoch,
       sizeBands: DELEGATION_SIZE_BANDS,
       stakedAda: (await stakedAda) ?? unavailable('stakedAda'),
-      changes: unavailable('changes'),
+      changes: (await changes) ?? unavailable('changes'),
       delegators: delegators ?? {
         source: DELEGATOR_COUNT_SOURCE,
         status: 'unavailable',
@@ -107,8 +127,9 @@ export class DelegationAnalyticsService {
         updatedAt: null,
         points: [],
       },
-      sizes: unavailable('sizes'),
-      latestSize: null,
+      sizes: sizeSeries,
+      latestSize:
+        sizeSeries.points.find(({ epoch }) => epoch === period.to) ?? null,
       changedInPeriod: { addresses: null, lovelace: null },
     };
   }

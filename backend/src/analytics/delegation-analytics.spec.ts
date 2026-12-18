@@ -2,6 +2,8 @@ import { Logger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { GatewayDelegationStake } from './gateway-delegation-stake';
+import type { GatewayDelegationSizes } from './gateway-delegation-sizes';
+import type { GatewayDelegationMovements } from './gateway-delegation-movements';
 import {
   DELEGATOR_COUNT_SOURCE,
   type GatewayDelegationCounts,
@@ -34,12 +36,23 @@ const delegators = {
 const setup = (readCounts = vi.fn().mockResolvedValue(delegators)) => {
   const readGatewayGovernance = vi.fn(() => tip(100));
   const read = vi.fn().mockResolvedValue(null);
+  const readSizes = vi.fn().mockResolvedValue(null);
+  const readMovements = vi.fn().mockResolvedValue(null);
   const service = new DelegationAnalyticsService(
     { readGatewayGovernance } as unknown as BlockfrostService,
     { read: readCounts } as unknown as GatewayDelegationCounts,
     { read } as unknown as GatewayDelegationStake,
+    { read: readSizes } as unknown as GatewayDelegationSizes,
+    { read: readMovements } as unknown as GatewayDelegationMovements,
   );
-  return { service, readCounts, readGatewayGovernance, read };
+  return {
+    service,
+    readCounts,
+    readGatewayGovernance,
+    read,
+    readSizes,
+    readMovements,
+  };
 };
 
 beforeEach(() => {
@@ -87,6 +100,36 @@ describe('delegation analytics without synced tables', () => {
     expect(result.changes.status).toBe('unavailable');
   });
 
+  it('serves the gateway size bands and movements when their switches are on', async () => {
+    const { service, readSizes, readMovements } = setup();
+    const point = (epoch: number) => ({ epoch, bands: [] });
+    const sizes = { status: 'complete', points: [point(99), point(100)] };
+    const changes = { status: 'partial', points: [{ epoch: 99 }] };
+    readSizes.mockResolvedValue(sizes);
+    readMovements.mockResolvedValue(changes);
+    const result = await service.getDelegation(99, 100);
+    expect(readSizes).toHaveBeenCalledWith({ from: 99, to: 100 }, 100);
+    expect(readMovements).toHaveBeenCalledWith({ from: 99, to: 100 }, 100);
+    expect(result.sizes).toBe(sizes);
+    expect(result.changes).toBe(changes);
+    // The period's final epoch only; per-epoch aggregates never give distinct period totals.
+    expect(result.latestSize).toEqual(point(100));
+    expect(result.changedInPeriod).toEqual({ addresses: null, lovelace: null });
+    readSizes.mockResolvedValue({ status: 'partial', points: [point(99)] });
+    expect((await service.getDelegation(99, 100)).latestSize).toBeNull();
+  });
+
+  it('keeps the response when a size or movement reader rejects', async () => {
+    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+    const { service, readSizes, readMovements } = setup();
+    readSizes.mockRejectedValue(new Error('detail'));
+    readMovements.mockRejectedValue(new Error('detail'));
+    const result = await service.getDelegation(99, 100);
+    expect(result.sizes.reason).toBe(DELEGATION_UNAVAILABLE.sizes.reason);
+    expect(result.changes.reason).toBe(DELEGATION_UNAVAILABLE.changes.reason);
+    expect(JSON.stringify(result)).not.toContain('detail');
+  });
+
   it('keeps the response when the delegator counts fail, without leaking the cause', async () => {
     const warn = vi
       .spyOn(Logger.prototype, 'warn')
@@ -126,6 +169,8 @@ describe('delegation analytics without synced tables', () => {
       } as unknown as BlockfrostService,
       { read: vi.fn() } as unknown as GatewayDelegationCounts,
       { read: vi.fn() } as unknown as GatewayDelegationStake,
+      { read: vi.fn() } as unknown as GatewayDelegationSizes,
+      { read: vi.fn() } as unknown as GatewayDelegationMovements,
     );
     vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
     await expect(down.getDelegation(99, 100)).rejects.toThrow(

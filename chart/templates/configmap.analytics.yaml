@@ -11,3 +11,5 @@ data:
   DELEGATION_STAKE_ENABLED: {{ $analytics.delegationStakeEnabled | quote }}
   {{- end }}
   DELEGATION_COUNT_ENABLED: {{ dig "delegationCountEnabled" false $analytics | quote }}
+  DELEGATION_SIZES_ENABLED: {{ dig "delegationSizesEnabled" false $analytics | quote }}
+  DELEGATION_MOVEMENTS_ENABLED: {{ dig "delegationMovementsEnabled" false $analytics | quote }}
