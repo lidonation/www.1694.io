@@ -1,10 +1,20 @@
+import { bech32 } from 'bech32';
 import { test, expect, vi } from 'vitest';
 import { screen, fireEvent, within } from '@testing-library/react';
 import { createAgent } from '@ui-sdk/react/agent';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
+import { shortenDRepId } from '@/lib/drepListIdentity';
 import { DecisionCard } from '@/components/proposals/DecisionCard';
 import type { ProposalPollTally } from '@/hooks/useProposalPollTally';
 
+const handleControl = vi.hoisted(() => ({ value: null as string | null }));
+vi.mock('@/hooks/useVisibleAdaHandle', () => ({
+  useVisibleAdaHandle: (id: string | null) => ({
+    ref: () => {},
+    result: id && handleControl.value ? { handle: handleControl.value } : null,
+    status: 'settled',
+  }),
+}));
 const group = {
   name: 'Intersect',
   mechanism: { kind: 'drep-poll', title: 'DRep poll' },
@@ -161,7 +171,9 @@ test('API retained withdrawn rows are marked without changing totals; deleted ro
   );
   const table = screen.getByRole('list', { name: 'Responses by DRep' });
   expect(within(table).getByText('Withdrawn')).toBeInTheDocument();
-  expect(within(table).getByText('drep-withdrawn')).toBeInTheDocument();
+  expect(within(table).getAllByText('drep-withdrawn').length).toBeGreaterThan(
+    0,
+  );
   expect(screen.queryByText('drep-deleted')).not.toBeInTheDocument();
   expect(screen.getByText(/10 DReps/)).toBeInTheDocument();
 });
@@ -335,4 +347,31 @@ test('numeric DAO figures use locale number formatting', () => {
     />,
   );
   expect(screen.getByText('1,234')).toBeInTheDocument();
+});
+
+test('poll responder keeps its underlying ID visible beside its handle', () => {
+  handleControl.value = 'ada@drep';
+  const id = bech32.encode(
+    'drep',
+    bech32.toWords(new Uint8Array(28).fill(1)),
+    200,
+  );
+  const validTally = {
+    ...tally,
+    responders: [{ ...tally.responders[0], drepId: id }],
+  };
+  const view = renderUi(
+    <DecisionCard
+      group={group}
+      poll={{ status: 'ready', tally: validTally }}
+      showResponses
+    />,
+  );
+  expect(screen.getByText('ADA Handle $ada@drep')).toBeInTheDocument();
+  // The ID stays as the profile link and its copy control.
+  expect(
+    screen.getByRole('link', { name: new RegExp(shortenDRepId(id)) }),
+  ).toBeInTheDocument();
+  view.unmount();
+  handleControl.value = null;
 });

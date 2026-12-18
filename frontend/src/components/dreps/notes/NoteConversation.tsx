@@ -5,6 +5,9 @@ import { useAuth } from '@/context/authContext';
 import { sessionGeneration } from '@/auth/sessionState';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { ActivityStakeIdentity } from '@/components/timeline/ActivityHandleIdentity';
+import { isLookupIdentifier } from '@/hooks/useVisibleAdaHandle';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { shortenDRepId } from '@/lib/drepListIdentity';
 import { noteAuthorFromDRep } from '@/lib/noteAuthor';
@@ -76,13 +79,25 @@ function ResponseRow({
       className={`border-border-subtle min-w-0 space-y-3 border-t py-4 ${reply ? 'ms-4 border-s ps-4' : ''}`}
     >
       <header className="flex min-w-0 flex-wrap items-center gap-2">
-        <span
-          className="type-label wrap-anywhere"
-          title={response.voter}
-          translate="no"
-        >
-          {name || shortenDRepId(response.voter)}
-        </span>
+        {name && (
+          <span className="type-label wrap-anywhere" translate="no">
+            {name}
+          </span>
+        )}
+        {isLookupIdentifier(response.voter, CONFIGURED_NETWORK) ? (
+          <ActivityStakeIdentity
+            address={response.voter}
+            rowKey={`response:${response.id}`}
+          />
+        ) : !name ? (
+          <span
+            className="type-label wrap-anywhere"
+            title={response.voter}
+            translate="no"
+          >
+            {shortenDRepId(response.voter)}
+          </span>
+        ) : null}
         {claim && <Badge kind="neutral">{t('drep')}</Badge>}
         {response.identity?.isAuthor && (
           <Badge kind="neutral">{t('author')}</Badge>

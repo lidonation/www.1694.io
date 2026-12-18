@@ -2895,6 +2895,7 @@
     "imageQuota": "Bạn đã đạt giới hạn tải lên. Hãy thử lại sau.",
     "imageFailed": "Không thể tải ảnh lên. Văn bản của bạn vẫn trong ô nhập.",
     "privacy": "Bất kỳ ai đọc được ghi chú này đều có thể đọc phản hồi của bạn. Phản hồi hiển thị kèm địa chỉ cổ phần của bạn và bạn có thể xóa sau.",
+    "privacyHandle": "ADA Handle {handle} của bạn cũng được hiển thị.",
     "send": "Gửi phản hồi",
     "sending": "Đang gửi…",
     "preview": "Xem trước",

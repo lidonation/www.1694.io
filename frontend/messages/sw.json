@@ -2895,6 +2895,7 @@
     "imageQuota": "Umefikia kikomo cha kupakia. Jaribu tena baadaye.",
     "imageFailed": "Picha haikuweza kupakiwa. Maandishi yako bado yako kwenye kisanduku.",
     "privacy": "Mtu yeyote anayeweza kusoma dokezo hili anaweza kusoma jibu lako. Linaonyeshwa pamoja na anwani yako ya stake, na unaweza kuliondoa baadaye.",
+    "privacyHandle": "ADA Handle yako {handle} pia inaonyeshwa.",
     "send": "Tuma jibu",
     "sending": "Inatuma…",
     "preview": "Hakiki",
