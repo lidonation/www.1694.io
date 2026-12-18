@@ -104,14 +104,7 @@ describe('full governance action states (#421)', () => {
     cy.intercept('**/auth/session', { statusCode: 401, body: {} });
     cy.intercept('**/epochs/latest/parameters', { epoch: 670 });
   });
-  let releaseRead: (() => void) | undefined;
-  afterEach(() => {
-    cy.then(() => {
-      releaseRead?.();
-      releaseRead = undefined;
-    });
-    configure();
-  });
+  afterEach(() => configure());
   it('distinguishes an actual API 500 from not found and retries the same document successfully', () => {
     configure({ status: 500 });
     cy.request({ url: actionPath, failOnStatusCode: false }).then(
@@ -149,7 +142,7 @@ describe('full governance action states (#421)', () => {
             );
           },
         });
-      it(`${width}px ${theme}: loads with skeletons without a streaming server boundary`, () => {
+      it(`${width}px ${theme}: opens from the list as one document request with no loading boundary`, () => {
         cy.viewport(width, 900);
         cy.visit(base, {
           onBeforeLoad(win) {
@@ -163,27 +156,16 @@ describe('full governance action states (#421)', () => {
           {
             method: 'GET',
             url: `**/cardano-governance-actions/${fixture.record.id}*`,
-            headers: { rsc: '1' },
             times: 1,
           },
-          () =>
-            new Promise<void>((resolve) => {
-              releaseRead = resolve;
-            }),
+          (request) => {
+            expect(
+              request.headers,
+              'no RSC probe before the document',
+            ).not.to.have.property('rsc');
+          },
         ).as('enterAction');
         cy.get(`a[href="${actionPath}"]`).filter(':visible').first().click();
-        cy.contains('Loading the governance action…').should('be.visible');
-        cy.get('[data-action-page-loading] [data-skeleton]').should(
-          'have.length',
-          4,
-        );
-        cy.injectAxe();
-        cy.checkA11y('[data-action-page-loading]');
-        cy.then(() => {
-          expect(releaseRead).to.be.a('function');
-          releaseRead?.();
-          releaseRead = undefined;
-        });
         cy.wait('@enterAction');
         cy.get('main h1', { timeout: 15000 })
           .should('have.text', fixture.record.title)
