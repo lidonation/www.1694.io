@@ -28,6 +28,10 @@ esac
 export ENTITY_CLAIMS_ENABLED="${ENTITY_CLAIMS_ENABLED-${NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED-false}}"
 unset NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED
 
+# The build template always carries the Mainnet attribution token (#683).
+# Default it to off so deployments that never set it still start.
+export NEXT_PUBLIC_TRANSACTION_ATTRIBUTION_MAINNET="${NEXT_PUBLIC_TRANSACTION_ATTRIBUTION_MAINNET-false}"
+
 # One sed program for every key, applied once to each file that carries a
 # token. Rewriting the whole tree once per key outran the liveness probe on a
 # CPU-limited pod. Keys sorted by length descending so a shorter key never

@@ -828,12 +828,13 @@
       "consumers": [
         "backend/src/common/transaction-attribution.ts",
         "frontend/src/lib/cardano/transaction.ts",
+        "frontend/scripts/entrypoint.sh",
         "backend/src/common/transaction-attribution.contract.ts"
       ],
       "scope": "Mainnet backend and frontend transaction builders",
       "default": "Unset: Mainnet transactions carry no app tag. Preview always tags.",
       "unset": "Off unless exactly true.",
-      "timing": "Backend reads per transaction build; the frontend value is substituted at container start and needs the key in the NEXT_PUBLIC build template.",
+      "timing": "Backend reads per transaction build; the frontend value is substituted at container start (build_frontend always adds its token; the entrypoint defaults it to false).",
       "coupling": "Set both keys together so wallet-built (DRep registration, retirement) and backend-built (votes, team votes, surveys) transactions are attributed alike.",
       "risk": "Adds 16940 metadata (app and schema version only) to Mainnet transactions, a few bytes of extra fee each.",
       "owner": "Governance transactions",
