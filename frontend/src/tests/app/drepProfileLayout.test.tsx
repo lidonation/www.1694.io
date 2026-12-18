@@ -1,3 +1,4 @@
+import { handles } from '../utils/visibleHandleMock';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
@@ -461,3 +462,24 @@ test.each(['timeline', 'votes', 'delegators'])(
     expect(document.querySelector('[data-profile-band]')).toBeNull();
   },
 );
+
+test('profile heading shows a chip beside the name without changing the breadcrumb', () => {
+  handles.lookup.mockImplementation((id) =>
+    id === idA ? 'ada@drep' : undefined,
+  );
+  view();
+  const title = screen.getByRole('heading', { level: 1 });
+  expect(within(title).getByText('Ada Lovelace')).toBeVisible();
+  expect(within(title).getByTitle('$ada@drep')).toBeVisible();
+  expect(screen.getAllByTitle('$ada@drep')).toHaveLength(1);
+});
+
+test('profile heading uses the handle instead of a missing name', () => {
+  handles.lookup.mockImplementation((id) =>
+    id === idA ? 'ada@drep' : undefined,
+  );
+  view({ drep: record(idA, null) });
+  expect(
+    screen.getByRole('heading', { level: 1, name: 'ADA Handle $ada@drep' }),
+  ).toBeVisible();
+});

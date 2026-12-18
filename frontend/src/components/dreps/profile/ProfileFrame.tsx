@@ -18,7 +18,15 @@ import { useGetDRepMetadataQuery } from '@/hooks/useGetDRepMetadataQuery';
 import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
 import { useDirectoryReturn } from '@/hooks/useDirectoryReturn';
 import { profileKind } from '@/components/profiles/profileStates';
-import { profileNameLanguage, publicProfileName } from '@/lib/profileIdentity';
+import {
+  authoredProfileName,
+  profileNameLanguage,
+  publicProfileName,
+} from '@/lib/profileIdentity';
+import { isVotingOptionView } from '@/lib/drepDisplay';
+import { StableHandleSlot } from '@/components/molecules/StableHandleSlot';
+import { parseDisplayHandle } from '@/components/ui/ADAHandleChip';
+import { useVisibleAdaHandle } from '@/hooks/useVisibleAdaHandle';
 import { profileTabFromPath } from '@/lib/profileTabs';
 import { Link } from '@/navigation';
 import type { SingleDRep } from '../../../../types/api';
@@ -61,6 +69,11 @@ export function ProfileFrame({
   // either link back restores the person's place in it.
   const directory = useDirectoryReturn(drepId);
 
+  const lookup = Boolean(dRep && !isVotingOptionView(dRep.view));
+  const { ref, result } = useVisibleAdaHandle(lookup ? dRep?.view : null, {
+    pageKey: drepId,
+  });
+
   if (!dRep && isDRepLoading)
     return <RouteSkeleton shape="profile" label={system('loadingDReps')} />;
   if (!dRep && fetchError?.response?.status === 404)
@@ -76,13 +89,39 @@ export function ProfileFrame({
     abstain: directoryText('abstain'),
     noConfidence: directoryText('noConfidence'),
   });
+  const handle = parseDisplayHandle(result?.handle);
+  const replaceName = lookup && !authoredProfileName(resolvedDRep);
   const heading = (
     <h1
-      className="type-title-xl max-w-full wrap-anywhere"
+      ref={ref}
+      className={cx(
+        'type-title-xl max-w-full min-w-0 wrap-anywhere',
+        replaceName
+          ? 'grid w-full items-center'
+          : lookup && 'flex w-full items-center gap-2',
+      )}
       translate={language === undefined ? undefined : 'no'}
       lang={language}
     >
-      {name}
+      <span
+        translate={language === undefined ? undefined : 'no'}
+        aria-hidden={replaceName && handle ? true : undefined}
+        className={cx(
+          'min-w-0',
+          replaceName && 'col-start-1 row-start-1',
+          replaceName && handle && 'invisible',
+        )}
+      >
+        {name}
+      </span>
+      {lookup && (
+        <StableHandleSlot
+          handle={handle}
+          size="label"
+          compact={!replaceName}
+          className={replaceName ? 'col-start-1 row-start-1' : undefined}
+        />
+      )}
     </h1>
   );
   const navigation = <ProfileNav drepId={drepId} current={tab} />;

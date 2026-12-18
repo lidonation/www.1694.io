@@ -53,6 +53,9 @@ import { Table, type TableColumn } from '../ui/Table';
 import { Pagination } from '../ui/Pagination';
 import { cx, focusRing, tooltipContent } from '../ui/classes';
 import DirectoryDRepId from './DirectoryDRepId';
+import { StableHandleSlot } from './StableHandleSlot';
+import { parseDisplayHandle } from '../ui/ADAHandleChip';
+import { useVisibleAdaHandle } from '@/hooks/useVisibleAdaHandle';
 import { DirectoryLoading } from '../directory/DirectoryLoading';
 import { StatePanel } from '../ui/StatePanel';
 import { Alert } from '../ui/Alert';
@@ -167,6 +170,107 @@ function StakeFigure({ drep }: { drep: DirectoryDRep }) {
           {formatPercentChange(change, locale)}
         </div>
       )}
+    </div>
+  );
+}
+
+function DirectoryIdentity({
+  drep,
+  card,
+  pageKey,
+  optionName,
+  status,
+}: {
+  drep: DirectoryDRep;
+  card: boolean;
+  pageKey: string;
+  optionName?: string;
+  status: ReactNode;
+}) {
+  const t = useTranslations('directory.list');
+  const option = optionName !== undefined;
+  const unavailable = drep.metadataStatus === 'unavailable';
+  const givenName = unavailable ? null : drepListName(drep.given_name);
+  const lookup = !option && !unavailable;
+  const { ref, result } = useVisibleAdaHandle(lookup ? drep.view : null, {
+    pageKey,
+  });
+  const handle = parseDisplayHandle(result?.handle);
+  const name =
+    optionName ?? givenName ?? t(unavailable ? 'nameNotLoaded' : 'noName');
+  const original = !option && Boolean(givenName);
+  const titleClass = cx(
+    'type-body-strong min-w-0',
+    card ? 'line-clamp-2' : 'block truncate',
+    !option && !givenName && 'text-text-secondary',
+  );
+  const linkProps = {
+    href: drepLinkPath(drep.view),
+    prefetch: false as const,
+    ...directoryProfileLink(drep.view),
+  };
+  const unnamed = lookup && !givenName;
+  const title = unnamed ? (
+    <span className="grid min-w-0 items-center">
+      <Link
+        {...linkProps}
+        dir="auto"
+        aria-label={handle ? `${t('openProfile')}: ${drep.view}` : undefined}
+        className={cx(
+          'rounded-small hover:underline',
+          focusRing,
+          handle
+            ? 'absolute start-0 top-0 size-10 rounded-full'
+            : cx(titleClass, 'col-start-1 row-start-1'),
+        )}
+      >
+        {!handle && name}
+      </Link>
+      {handle && (
+        <span
+          aria-hidden="true"
+          className={cx(titleClass, 'invisible col-start-1 row-start-1')}
+        >
+          {name}
+        </span>
+      )}
+      <StableHandleSlot
+        className={cx(
+          'col-start-1 row-start-1',
+          !handle && 'pointer-events-none',
+        )}
+        handle={handle}
+        size="label"
+      />
+    </span>
+  ) : (
+    <span className="flex min-w-0 items-center gap-2">
+      <Link
+        {...linkProps}
+        dir="auto"
+        lang={original ? '' : undefined}
+        translate={original ? 'no' : undefined}
+        className={cx(titleClass, 'rounded-small hover:underline', focusRing)}
+      >
+        {name}
+      </Link>
+      {lookup && <StableHandleSlot handle={handle} size="label" compact />}
+    </span>
+  );
+  return (
+    <div ref={ref} className="relative flex min-w-0 items-start gap-3">
+      <Avatar drep={drep} />
+      <div className="min-w-0 flex-1">
+        {card ? <h3>{title}</h3> : title}
+        {option ? (
+          <p className="type-caption text-text-secondary mt-1">
+            {t('notPerson')}
+          </p>
+        ) : (
+          <DirectoryDRepId id={drep.view} name={givenName} />
+        )}
+        <div className={cx('mt-1', !card && 'lg:hidden')}>{status}</div>
+      </div>
     </div>
   );
 }
@@ -362,49 +466,16 @@ export default function DRepsTable(props: DRepsTableProps) {
     );
   }
 
-  function identity(drep: DirectoryDRep, card = false) {
-    const option = automatic(drep);
-    const unavailable = drep.metadataStatus === 'unavailable';
-    const givenName = unavailable ? '' : drepListName(drep.given_name);
-    const missingName = unavailable ? t('nameNotLoaded') : t('noName');
-    const name = option ? automaticName(drep.view) : givenName || missingName;
-    // A DRep-authored name keeps its unknown source language; UI copy does not.
-    const original = !option && Boolean(givenName);
-    const nameLink = (
-      <Link
-        href={drepLinkPath(drep.view)}
-        prefetch={false}
-        dir="auto"
-        lang={original ? '' : undefined}
-        translate={original ? 'no' : undefined}
-        {...directoryProfileLink(drep.view)}
-        className={cx(
-          'type-body-strong rounded-small min-w-0 hover:underline',
-          card ? 'line-clamp-2' : 'block truncate',
-          !option && !givenName && 'text-text-secondary',
-          focusRing,
-        )}
-      >
-        {name}
-      </Link>
-    );
-    return (
-      <div className="flex min-w-0 items-start gap-3">
-        <Avatar drep={drep} />
-        <div className="min-w-0 flex-1">
-          {card ? <h3>{nameLink}</h3> : nameLink}
-          {option ? (
-            <p className="type-caption text-text-secondary mt-1">
-              {t('notPerson')}
-            </p>
-          ) : (
-            <DirectoryDRepId id={drep.view} name={givenName} />
-          )}
-          <div className={cx('mt-1', !card && 'lg:hidden')}>{status(drep)}</div>
-        </div>
-      </div>
-    );
-  }
+  const lookupPageKey = `${page ?? 1}:${currentQuery}:${sort}:${order}`;
+  const identity = (drep: DirectoryDRep, card = false) => (
+    <DirectoryIdentity
+      drep={drep}
+      card={card}
+      pageKey={lookupPageKey}
+      optionName={automatic(drep) ? automaticName(drep.view) : undefined}
+      status={status(drep)}
+    />
+  );
 
   const votes = (drep: DirectoryDRep) =>
     automatic(drep) ? '—' : countValue(drep.governance_vote_count);
