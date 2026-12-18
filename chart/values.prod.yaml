@@ -31,6 +31,7 @@ cnpg:
     database: "1694_mainnet"
     owner: "voltaire"
   cluster:
+    instances: 2
     storage:
       # 20Gi since the 2026-10-15 restore onto the new cluster (the database is
       # ~100 MB of dump; Longhorn has no room for 200Gi x2 replicas there). A

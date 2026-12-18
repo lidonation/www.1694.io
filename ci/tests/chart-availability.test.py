@@ -44,6 +44,12 @@ class ChartAvailability(unittest.TestCase):
                     self.assertEqual(budget['spec'], {'minAvailable': 1, 'selector': spec['selector']})
                     self.assertTrue(spec['selector']['matchLabels'])
 
+    def test_database_runs_one_instance_on_preview_and_two_on_production(self):
+        for environment, instances in [('preview', 1), ('production', 2)]:
+            with self.subTest(environment=environment):
+                cluster, = [d for d in render(environment, 1) if d['kind'] == 'Cluster' and d['metadata']['name'] == 'www-1694-cnpg-cluster']
+                self.assertEqual(cluster['spec']['instances'], instances)
+
     def test_no_app_budgets_when_scaled_to_zero(self):
         docs = render('preview', frontend_replicas=0, backend_replicas=0)
         budgets = {d['metadata']['name'] for d in docs if d['kind'] == 'PodDisruptionBudget'}

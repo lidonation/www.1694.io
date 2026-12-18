@@ -25,7 +25,7 @@ spec:
   affinity:
     nodeSelector:
       worker: "true"
-  instances: 2
+  instances: {{ .Values.cnpg.cluster.instances }}
   {{- with $.Values.cnpgResourcesUpdateStrategy }}
   # CNPG >= 1.31: `inPlace` resizes a running Pod when only container resources
   # change, instead of a rolling restart (recreate when it cannot).

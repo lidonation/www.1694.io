@@ -36,7 +36,7 @@ The CMS gets its own gateway client key per environment, in Secret `cms-payload-
 
 ### R3. Off-chain synced models (app database)
 
-Chart values: `externalDb.secret`, which names Secret `cms-governance-db-ro` (keys `username`, `password`, `host`, `port`, `dbname`). The CMS NetworkPolicy allows egress to the app's CNPG read-only service on 5432 in the same namespace.
+Chart values: `externalDb.secret`, which names Secret `cms-governance-db-ro` (keys `username`, `password`, `host`, `port`, `dbname`). The CMS NetworkPolicy allows egress to the app's CNPG instances on 5432 in the same namespace. Production reads a replica through `-ro`; Preview runs a single instance, so its Secret names `-r`.
 
 | View | Tables |
 | --- | --- |
