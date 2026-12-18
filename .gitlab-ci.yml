@@ -555,6 +555,7 @@ test_shared_gateway:
     # alpine/helm ships Git, which the tracked-source settings inventory needs.
     - python3 -B ci/check-app-settings-inventory.py
     - python3 -B ci/tests/app-settings-inventory.test.py
+    - python3 -B ci/tests/payload-rollout-snapshot.test.py
   rules: *test_rules
 
 # Public MR pipelines run the portable check. Only trusted protected branches
