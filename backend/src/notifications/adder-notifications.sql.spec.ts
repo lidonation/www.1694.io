@@ -17,6 +17,7 @@ import {
 } from 'vitest';
 import { NotificationSubscriptions1797001006000 } from '../migrations/1797001006000-NotificationSubscriptions';
 import { AdderNotifications1797001007000 } from '../migrations/1797001007000-AdderNotifications';
+import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
 import { AdderNotifications } from './adder-notifications';
 import { VotingCenterNotices1796426000000 } from '../migrations/1796426000000-VotingCenterNotices';
 import { VotingCenterNotices } from './voting-center-notices';
@@ -132,6 +133,7 @@ beforeAll(async () => {
     await new VotingCenterNotices1796426000000().up(runner);
     await new NotificationSubscriptions1797001006000().up(runner);
     await new AdderNotifications1797001007000().up(runner);
+    await new NotificationPreferences1797001015000().up(runner);
   } finally {
     await runner.release();
   }

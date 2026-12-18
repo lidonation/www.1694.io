@@ -7,6 +7,7 @@ import { VotingCenterFees1796425300000 } from '../migrations/1796425300000-Votin
 import { RoleVoteWalletWitness1797000001000 } from '../migrations/1797000001000-RoleVoteWalletWitness';
 import { RoleVoteBatches1797000000000 } from '../migrations/1797000000000-RoleVoteBatches';
 import { RoleVoteSigning1796426200000 } from '../migrations/1796426200000-RoleVoteSigning';
+import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
 import { VotingCenterNotices1796426000000 } from '../migrations/1796426000000-VotingCenterNotices';
 import { FeeStore } from '../voting-center-fees/fee-store';
 import { INBOX_LIMIT, VotingCenterNotices } from './voting-center-notices';
@@ -63,6 +64,7 @@ beforeAll(async () => {
     await new RoleVoteBatches1797000000000().up(runner);
     await new RoleVoteWalletWitness1797000001000().up(runner);
     await new VotingCenterNotices1796426000000().up(runner);
+    await new NotificationPreferences1797001015000().up(runner);
   } finally {
     await runner.release();
   }

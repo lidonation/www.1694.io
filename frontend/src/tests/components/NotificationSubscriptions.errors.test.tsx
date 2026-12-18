@@ -15,6 +15,10 @@ vi.mock('@/hooks/useTelegramNotifications', () => ({
   }),
   updateTelegramNotifications: vi.fn(),
 }));
+// The preference grid has its own tests; here it would answer the same mocked requests.
+vi.mock('@/components/notifications/NotificationPreferenceGrid', () => ({
+  NotificationPreferenceGrid: () => null,
+}));
 vi.mock('@/services/axiosInstance', () => ({
   default: { get: vi.fn(), post: vi.fn() },
 }));
@@ -46,7 +50,7 @@ test.each([401, 403, 409])(
       target: { value: 'drep1example' },
     });
     expect(screen.queryByText(/Preview: delivery/)).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Subscribe on-site' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Follow' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Your governance session expired or changed.',
     );
@@ -72,7 +76,7 @@ test('saved changes with failed refresh are not mislabeled as failed writes', as
   fireEvent.input(await screen.findByRole('textbox'), {
     target: { value: 'drep1example' },
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Subscribe on-site' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Follow' }));
   expect(
     await screen.findByText(
       'Your change was saved, but we could not refresh the list. Retry subscriptions.',
@@ -92,7 +96,7 @@ test('a refused new DRep at the subscription limit explains the limit', async ()
   fireEvent.input(await screen.findByRole('textbox'), {
     target: { value: 'drep1example' },
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Subscribe on-site' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Follow' }));
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'You have reached the DRep subscription limit.',
   );

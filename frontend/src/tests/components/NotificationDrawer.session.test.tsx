@@ -81,8 +81,8 @@ test.each([true, false])(
   },
 );
 
-test.each([inbox, '/voting-center/subscriptions', '/voting-center/telegram'])(
-  '%s refuses the session: clear its cached data and keep the verify prompt open',
+test.each([inbox, '/voting-center/telegram'])(
+  '%s refuses the session: clear its cached data and keep the sign-in prompt open',
   async (path) => {
     const reply = Promise.withResolvers<never>();
     get.mockImplementation(async (requested) =>
@@ -99,7 +99,7 @@ test.each([inbox, '/voting-center/subscriptions', '/voting-center/telegram'])(
     );
     expect(screen.getByRole('dialog', { name: 'Notifications' })).toBeVisible();
     expect(
-      await screen.findByText(/verify your governance session/i),
+      await screen.findByText(/connect your wallet to see notifications/i),
     ).toBeVisible();
     expect(screen.queryByText('We could not load notifications')).toBeNull();
     expect(
@@ -126,7 +126,7 @@ test('does not send protected reads while rechecking a cached session on mount',
     expect(client.getQueryData(governanceSessionKey)).toBeNull(),
   );
   expect(
-    await screen.findByText(/verify your governance session/i),
+    await screen.findByText(/connect your wallet to see notifications/i),
   ).toBeVisible();
   expect(get.mock.calls.every(([path]) => path === sessionPath)).toBe(true);
 });
@@ -151,9 +151,27 @@ test('rechecks the cookie before opening a previously verified drawer', async ()
     expect(client.getQueryData(governanceSessionKey)).toBeNull(),
   );
   expect(
-    await screen.findByText(/verify your governance session/i),
+    await screen.findByText(/connect your wallet to see notifications/i),
   ).toBeVisible();
   expect(get.mock.calls.map(([path]) => path)).toEqual([sessionPath]);
+});
+
+test('the inbox never reads DRep subscriptions; settings live on their own page', async () => {
+  get.mockImplementation(async (path) => successfulRead(path));
+  mount();
+  open();
+  await waitFor(() =>
+    expect(get.mock.calls.map(([url]) => url)).toContain(inbox),
+  );
+  expect(get.mock.calls.map(([url]) => url)).not.toContain(
+    '/voting-center/subscriptions',
+  );
+  expect(
+    screen.getByRole('link', { name: 'Open notification settings' }),
+  ).toHaveAttribute('href', '/en/notifications/settings');
+  expect(
+    screen.getByRole('link', { name: /^Notification settings/ }),
+  ).toHaveAttribute('href', '/en/notifications/settings');
 });
 
 test('a 503 still shows retry copy and keeps the verified session', async () => {

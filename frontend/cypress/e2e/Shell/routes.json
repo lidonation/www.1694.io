@@ -53,6 +53,7 @@
   "learn/cip-1694/page.tsx",
   "mbo-route-status/page.tsx",
   "my-donations/page.tsx",
+  "notifications/settings/page.tsx",
   "page.tsx",
   "profile-status/page.tsx",
   "proposal-detail-status/page.tsx",
