@@ -27,6 +27,13 @@ const modalWidths = {
   full: 'w-[calc(100vw-16px)] max-w-none md:w-[calc(100vw-48px)]',
 } satisfies Record<NonNullable<ModalProps['size']>, string>;
 
+const centredHeight =
+  'rounded-large inset-0 m-auto h-fit max-h-[calc(100dvh-24px)]';
+const modalHeights: Partial<Record<NonNullable<ModalProps['size']>, string>> = {
+  ballot: 'h-fit max-h-[85dvh]',
+  full: 'rounded-large inset-0 m-auto h-[calc(100dvh-16px)] md:h-[calc(100dvh-48px)]',
+};
+
 export function Modal({
   dismissible = true,
   finalFocus,
@@ -47,11 +54,17 @@ export function Modal({
   const t = useTranslations('common');
   const titleRef = useRef<HTMLHeadingElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  // Editor-sized dialogs: a large focusable title and a focusable, scrollable body.
+  const editor = size === 'rationale' || size === 'full';
+  const titleClass = cx(
+    editor ? 'type-title-lg outline-none' : 'type-title-sm',
+    'pt-3',
+  );
   useEffect(() => {
     if (!focusTitle || open === false) return;
     const heading = titleRef.current;
     const dialog = heading?.closest<HTMLElement>('[role="dialog"]');
-    if (size === 'rationale' || size === 'ballot' || size === 'full') {
+    if (editor || size === 'ballot') {
       if (bodyRef.current) bodyRef.current.scrollTop = 0;
       // Short viewports scroll the dialog rather than its body.
       if (dialog) dialog.scrollTop = 0;
@@ -64,7 +77,7 @@ export function Modal({
     ) {
       heading.focus({ preventScroll: true });
     }
-  }, [focusTitle, open, title, size]);
+  }, [focusTitle, open, title, size, editor]);
   return (
     <Dialog
       dismissible={dismissible}
@@ -81,11 +94,7 @@ export function Modal({
           'border-border-subtle bg-surface-raised text-text-primary fixed grid grid-rows-[auto_minmax(0,1fr)_auto] border',
           // On short viewports, the header and actions must not squeeze the body scrollport.
           '[@media(max-height:30rem)]:block [@media(max-height:30rem)]:scroll-py-2 [@media(max-height:30rem)]:overflow-y-auto [@media(max-height:30rem)]:overscroll-contain',
-          size === 'ballot'
-            ? 'h-fit max-h-[85dvh]'
-            : size === 'full'
-              ? 'rounded-large inset-0 m-auto h-[calc(100dvh-16px)] md:h-[calc(100dvh-48px)]'
-              : 'rounded-large inset-0 m-auto h-fit max-h-[calc(100dvh-24px)]',
+          modalHeights[size] ?? centredHeight,
           modalWidths[size],
           largeTargets &&
             '[&_button:not([role=checkbox])]:min-h-11 [&_button:not([role=checkbox])]:min-w-11',
@@ -99,12 +108,7 @@ export function Modal({
               <DialogTitle
                 ref={titleRef}
                 tabIndex={focusTitle ? -1 : undefined}
-                className={cx(
-                  size === 'rationale' || size === 'full'
-                    ? 'type-title-lg outline-none'
-                    : 'type-title-sm',
-                  'pt-3',
-                )}
+                className={titleClass}
               >
                 {title}
               </DialogTitle>
@@ -114,12 +118,7 @@ export function Modal({
             <DialogTitle
               ref={titleRef}
               tabIndex={focusTitle ? -1 : undefined}
-              className={cx(
-                size === 'rationale' || size === 'full'
-                  ? 'type-title-lg outline-none'
-                  : 'type-title-sm',
-                'pt-3',
-              )}
+              className={titleClass}
             >
               {title}
             </DialogTitle>
@@ -130,11 +129,11 @@ export function Modal({
         </div>
         <div
           ref={bodyRef}
-          tabIndex={size === 'rationale' || size === 'full' ? 0 : undefined}
+          tabIndex={editor ? 0 : undefined}
           className={cx(
             'min-w-0 overflow-y-auto overscroll-contain px-6 pt-3 [@media(max-height:30rem)]:overflow-visible',
             size === 'full' ? 'md:px-8' : 'type-body-small',
-            (size === 'rationale' || size === 'full') &&
+            editor &&
               'ui-focus:outline-2 ui-focus:outline-offset-[-2px] ui-focus:outline-focus-ring',
           )}
         >

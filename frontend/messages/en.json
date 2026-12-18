@@ -6236,11 +6236,7 @@
       "percentFull": "{percent}% full",
       "percentEstimate": "about {percent}% full",
       "add": "Add to ballot",
-      "rationaleLabel": "Rationale",
-      "rationaleCount": "{characters, number} of {limit, number} characters",
-      "rationalePublish": "Review and publish",
-      "rationaleSaving": "Saving your rationale…",
-      "rationaleSaveFailed": "Your rationale was not saved. Try again."
+      "rationaleLabel": "Rationale"
     },
     "roleBallot": {
       "voteWithoutSurvey": "You can still vote. No survey answer will be included.",

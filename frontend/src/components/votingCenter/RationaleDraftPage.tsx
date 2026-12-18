@@ -82,24 +82,25 @@ export function RationaleDraftPage({
   scope,
   action,
   backHref,
-  onClose,
+  inDialog,
   onBusyChange,
 }: {
   scope: RationaleScope;
   action: Pick<ActionReview, 'action' | 'title' | 'type'> &
     Partial<Pick<ActionReview, 'signals'>>;
-  backHref?: string;
-  /** Set when the editor sits in a full-width dialog: back closes it, and wide screens get columns. */
-  onClose?: () => void;
   /** Publishing is under way; the dialog must not close and abort it. */
   onBusyChange?: (busy: boolean) => void;
-}) {
+} & (
+  | { backHref: string; inDialog?: never }
+  /** In a full-width dialog: its own close button leaves, and wide screens get columns. */
+  | { backHref?: never; inDialog: true }
+)) {
   const t = useTranslations('votingCenter.rationale');
-  const wide = Boolean(onClose);
+  const wide = Boolean(inDialog);
   const Heading = wide ? 'h2' : 'h1';
   // In the dialog its own close button leaves; the page links back to the action.
   const back = (variant?: 'text') =>
-    onClose ? null : (
+    wide ? null : (
       <Button variant={variant} href={backHref}>
         {t('back')}
       </Button>

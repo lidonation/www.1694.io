@@ -6235,11 +6235,7 @@
       "percentFull": "{percent}% voll",
       "percentEstimate": "etwa {percent}% voll",
       "add": "Zum Stimmzettel hinzufügen",
-      "rationaleLabel": "Begründung",
-      "rationaleCount": "{characters, number} von {limit, number} Zeichen",
-      "rationalePublish": "Prüfen und veröffentlichen",
-      "rationaleSaving": "Deine Begründung wird gespeichert…",
-      "rationaleSaveFailed": "Deine Begründung wurde nicht gespeichert. Versuche es erneut."
+      "rationaleLabel": "Begründung"
     },
     "roleBallot": {
       "voteWithoutSurvey": "Du kannst trotzdem abstimmen. Es wird keine Umfrageantwort beigefügt.",
