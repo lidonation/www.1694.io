@@ -14,6 +14,10 @@ TEST_JOBS = {'test_deploy_config', 'test_shared_gateway', 'test_cardano_quota',
              'test_frontend', 'test_frontend_unit', 'ui-chrome-tests', 'test_survey_vectors'}
 GATEWAY_VECTOR_JOB = 'test_survey_gateway_vectors'
 IMAGE_JOBS = {'build_frontend', 'build_backend', 'build_queue_backend'}
+# CMS checks run only on MRs and feature pushes that touch it (rules: changes).
+CMS_TEST_JOBS = {'test_payload_chart', 'test_payload'}
+PAYLOAD_DEPLOY_JOBS = {'build_payload', 'payload-preview'}
+MANUAL_JOBS = {'production', 'weblate_screenshots', 'build_payload', 'payload-production'}
 
 
 def matches(rule, env):
@@ -64,7 +68,7 @@ class AutoCancelTests(unittest.TestCase):
                          CI_MERGE_REQUEST_SOURCE_BRANCH_NAME='main'), 'none')
 
     def test_release_backmerge_has_an_authoritative_mr_pipeline(self):
-        mr = dict(CI_PIPELINE_SOURCE='merge_request_event',
+        mr = dict(CI_PIPELINE_SOURCE='merge_request_event', CI_DEFAULT_BRANCH='main',
                   CI_MERGE_REQUEST_SOURCE_BRANCH_NAME='main',
                   CI_MERGE_REQUEST_TARGET_BRANCH_NAME='dev')
         self.assertEqual(self.policy(**mr), 'none')
@@ -81,7 +85,7 @@ class AutoCancelTests(unittest.TestCase):
                 rule = next((rule for rule in job.get('rules', []) if matches(rule, mr)), None)
                 if rule is not None and rule.get('when') != 'never':
                     started.add(name)
-        self.assertEqual(started, TEST_JOBS)
+        self.assertEqual(started, TEST_JOBS | CMS_TEST_JOBS)
 
     def test_release_backmerge_push_suppression_is_scoped(self):
         push = dict(CI_COMMIT_BRANCH='dev', CI_COMMIT_MESSAGE='chore(release): merge v2.0.0 back into dev')
@@ -97,10 +101,10 @@ class AutoCancelTests(unittest.TestCase):
 
     def test_job_cancellation_safety(self):
         unsafe = {'app-preview', 'production', 'release', 'mirror_to_github',
-                  'weblate_screenshots'}
+                  'weblate_screenshots', 'payload-preview', 'payload-production'}
         jobs = {name: job for name, job in self.config.items()
                 if not name.startswith('.') and isinstance(job, dict) and 'script' in job}
-        self.assertEqual(len(jobs), 16)
+        self.assertEqual(len(jobs), 21)
         default_interruptible = self.config['default']['interruptible']
         self.assertIs(default_interruptible, True)
         for name, job in jobs.items():
@@ -131,27 +135,36 @@ class AutoCancelTests(unittest.TestCase):
         dev_jobs = TEST_JOBS | {'mirror_to_github'}
         trusted_dev_jobs = dev_jobs | {GATEWAY_VECTOR_JOB}
         # Default to the canonical project and a protected ref; vary each gateway condition independently.
+        # On dev and main the CMS image can always be built by hand (DEPLOY_PAYLOAD off).
+        cms_build = {'build_payload'}
+        payload_on = dict(DEPLOY_PAYLOAD='true')
         expected = [
-            ('push', 'feature', True, TEST_JOBS),
-            ('push', 'release/2.0.0', True, TEST_JOBS),
-            ('merge_request_event', '', True, TEST_JOBS),
-            ('push', 'dev', True, trusted_dev_jobs | IMAGE_JOBS | {'app-preview'}),
-            ('push', 'main', True, IMAGE_JOBS | {'app-preview', 'production', 'release', 'mirror_to_github'}),
-            ('push', 'dev', False, trusted_dev_jobs),
-            ('push', 'dev', False, dev_jobs, dict(CI_COMMIT_REF_PROTECTED='false')),
-            ('push', 'dev', False, dev_jobs, dict(CI_PROJECT_PATH='fork/www.1694.io')),
-            ('push', 'main', False, {'release', 'mirror_to_github'}),
+            ('push', 'feature', True, TEST_JOBS | CMS_TEST_JOBS),
+            ('push', 'release/2.0.0', True, TEST_JOBS | CMS_TEST_JOBS),
+            ('merge_request_event', '', True, TEST_JOBS | CMS_TEST_JOBS),
+            ('push', 'dev', True, trusted_dev_jobs | IMAGE_JOBS | {'app-preview'} | cms_build),
+            ('push', 'main', True, IMAGE_JOBS | {'app-preview', 'production', 'release', 'mirror_to_github'}
+             | cms_build),
+            ('push', 'dev', True, trusted_dev_jobs | IMAGE_JOBS | {'app-preview'} | PAYLOAD_DEPLOY_JOBS,
+             payload_on),
+            ('push', 'main', True, IMAGE_JOBS | {'app-preview', 'production', 'release', 'mirror_to_github'}
+             | PAYLOAD_DEPLOY_JOBS | {'payload-production'}, payload_on),
+            ('push', 'dev', False, trusted_dev_jobs | cms_build),
+            ('push', 'dev', False, trusted_dev_jobs | cms_build, payload_on),
+            ('push', 'dev', False, dev_jobs | cms_build, dict(CI_COMMIT_REF_PROTECTED='false')),
+            ('push', 'dev', False, dev_jobs | cms_build, dict(CI_PROJECT_PATH='fork/www.1694.io')),
+            ('push', 'main', False, {'release', 'mirror_to_github'} | cms_build),
             ('push', '', True, set(), dict(CI_COMMIT_TAG='v2.0.0')),
-            ('web', 'main', True, {'mirror_to_github'}),
-            ('web', 'dev', True, {'mirror_to_github'}),
+            ('web', 'main', True, {'mirror_to_github'} | cms_build),
+            ('web', 'dev', True, {'mirror_to_github'} | cms_build),
             ('web', 'release/2.0.0', True, {'weblate_screenshots'}),
-            ('api', 'dev', True, set()),
-            ('schedule', 'dev', True, set()),
+            ('api', 'dev', True, cms_build),
+            ('schedule', 'dev', True, cms_build),
         ]
         jobs = {name: job for name, job in self.config.items()
                 if not name.startswith('.') and isinstance(job, dict) and 'script' in job}
         for source, branch, deploy, wanted, *overrides in expected:
-            env = dict(CI_PIPELINE_SOURCE=source, CI_COMMIT_BRANCH=branch,
+            env = dict(CI_PIPELINE_SOURCE=source, CI_COMMIT_BRANCH=branch, CI_DEFAULT_BRANCH='main',
                        CI_PROJECT_PATH='voltaire/www.1694.io', CI_COMMIT_REF_PROTECTED='true',
                        DEPLOY_WEBSITE=str(deploy).lower())
             if overrides:
@@ -162,7 +175,8 @@ class AutoCancelTests(unittest.TestCase):
                     rule = next((rule for rule in job['rules'] if matches(rule, env)), {})
                     if rule and rule.get('when') != 'never':
                         actual[name] = rule.get('when', 'on_success')
-                self.assertEqual(actual, {name: 'manual' if name in {'production', 'weblate_screenshots'}
+                manual = MANUAL_JOBS - ({'build_payload'} if 'payload-preview' in wanted else set())
+                self.assertEqual(actual, {name: 'manual' if name in manual
                                           else 'on_success' for name in wanted})
 
     def test_tests_gate_images_and_preview_gates_production(self):
