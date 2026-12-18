@@ -15,14 +15,15 @@ import { expectNoAxeViolations } from './ui/helpers';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import axiosInstance from '@/services/axiosInstance';
 
-vi.mock('@/hooks/useTelegramNotifications', () => ({
-  useTelegramNotifications: () => ({
+vi.mock('@/hooks/useChatNotifications', async (original) => ({
+  ...(await original<typeof import('@/hooks/useChatNotifications')>()),
+  useChatNotifications: () => ({
     data: { enabled: false },
     isPending: false,
     isError: false,
     refetch: vi.fn(),
   }),
-  updateTelegramNotifications: vi.fn(),
+  updateChatNotifications: vi.fn(),
 }));
 // The preference grid has its own tests; here it would answer the same mocked requests.
 vi.mock('@/components/notifications/NotificationPreferenceGrid', () => ({

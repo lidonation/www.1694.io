@@ -13,7 +13,7 @@ import {
 
 const path = '/voting-center/notification-preferences';
 
-export const notificationChannels = ['site', 'telegram'] as const;
+export const notificationChannels = ['site', 'telegram', 'discord'] as const;
 export type NotificationChannel = (typeof notificationChannels)[number];
 export const notificationEvents = [
   'followed-drep-vote',

@@ -3,7 +3,6 @@ import {
   Inject,
   BadRequestException,
   Injectable,
-  Logger,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -16,22 +15,9 @@ import { parseAdderGovernance } from './adder-event';
 import { canonicalSubscribedDrep } from './notification-subscriptions';
 import { preferenceAllows } from './notification-preferences';
 import { noticeRecipient } from './voting-center-notice.contract';
-import {
-  NOTIFICATION_LOCK,
-  NOTIFICATION_TRY_LOCK,
-  TELEGRAM_CLAIM_SECONDS,
-  TELEGRAM_MAX_ATTEMPTS,
-  TELEGRAM_SEND_TIMEOUT_MS,
-} from './notification-lock';
-
-type TelegramJob = {
-  id: string;
-  chat_id: string;
-  message: string;
-  attempts: number;
-};
-// A claimed job counts as pending until its lease ends, even on its final attempt.
-const claimed = 'claimed_until > now()';
+import { CHAT_SEND_TIMEOUT_MS, NOTIFICATION_LOCK } from './notification-lock';
+import { ChatDelivery } from './chat-delivery';
+import { discordConfig, exchangeDiscordCode, sendDiscord } from './discord';
 
 const followedVote = "'followed-drep-vote'";
 
@@ -54,14 +40,18 @@ const telegramUpdate = z.object({
 
 @Injectable()
 export class AdderNotifications {
-  private readonly logger = new Logger(AdderNotifications.name);
-
   constructor(
     private readonly db: DataSource,
     private readonly config: ConfigService,
     @Inject(RuntimeConfigService)
     private readonly runtimeConfig: Pick<RuntimeConfigService, 'isEnabled'>,
-  ) {}
+  ) {
+    this.telegram = new ChatDelivery(db, 'telegram');
+    this.discord = new ChatDelivery(db, 'discord');
+  }
+
+  private readonly telegram: ChatDelivery;
+  private readonly discord: ChatDelivery;
 
   enabled() {
     return this.runtimeConfig.isEnabled('adder-notifications');
@@ -177,50 +167,24 @@ export class AdderNotifications {
           'A DRep you follow voted',
         ],
       );
-      await db.query(
-        `INSERT INTO notification_telegram_job (recipient, event_id, chat_id, message)
-        SELECT s.recipient, v.id, t.chat_id, v.message
-        FROM unnest($1::text[], $2::text[], $3::text[]) AS v(id, drep, message)
-        JOIN notification_subscription s ON s.drep = v.drep
-        JOIN notification_telegram_link t ON t.recipient = s.recipient
-        WHERE t.chat_id IS NOT NULL
-        AND ${preferenceAllows('s.recipient', followedVote, 'telegram')}
-        ON CONFLICT DO NOTHING`,
-        [ids, dreps, messages],
-      );
+      await this.telegram.queue(db, ids, dreps, messages);
+      // Without a full Discord configuration no worker sends or parks Discord jobs, so
+      // queueing them would only grow the table.
+      if (discordConfig(this.config))
+        await this.discord.queue(db, ids, dreps, messages);
     });
   }
 
   async telegramStatus(owner: GovernanceIdentity) {
-    const rows: { chat_id: string | null }[] = await this.db.query(
-      'SELECT chat_id FROM notification_telegram_link WHERE recipient = $1',
-      [noticeRecipient(owner)],
-    );
-    const counts: { pending: number; failed: number }[] = await this.db.query(
-      `SELECT
-      count(*) FILTER (WHERE sent_at IS NULL AND (attempts < $2 OR ${claimed}))::int AS pending,
-      count(*) FILTER (WHERE sent_at IS NULL AND attempts >= $2 AND NOT coalesce(${claimed}, false))::int AS failed
-      FROM notification_telegram_job WHERE recipient = $1`,
-      [noticeRecipient(owner), TELEGRAM_MAX_ATTEMPTS],
-    );
     return {
       enabled: this.enabled(),
-      connected: Boolean(rows[0]?.chat_id),
-      pending: counts[0]?.pending ?? 0,
-      failed: counts[0]?.failed ?? 0,
+      ...(await this.telegram.status(noticeRecipient(owner))),
     };
   }
 
   async retryTelegram(owner: GovernanceIdentity) {
     this.requireEnabled();
-    const jobs: { id: string }[] = await this.db.query(
-      `WITH retried AS (UPDATE notification_telegram_job
-      SET attempts = 0, last_error = NULL, next_attempt_at = now(), claimed_until = NULL
-      WHERE recipient = $1 AND sent_at IS NULL AND attempts >= $2
-      AND NOT coalesce(${claimed}, false) RETURNING id) SELECT id FROM retried`,
-      [noticeRecipient(owner), TELEGRAM_MAX_ATTEMPTS],
-    );
-    return { retried: jobs.length };
+    return this.telegram.retry(noticeRecipient(owner));
   }
 
   async beginTelegramLink(owner: GovernanceIdentity) {
@@ -235,27 +199,12 @@ export class AdderNotifications {
       throw new ServiceUnavailableException('Telegram is not configured');
     }
     const token = randomBytes(24).toString('base64url');
-    await this.db.query(
-      `INSERT INTO notification_telegram_link (recipient, token_hash, expires_at)
-      VALUES ($1,$2,now() + interval '10 minutes') ON CONFLICT (recipient)
-      DO UPDATE SET token_hash = EXCLUDED.token_hash, expires_at = EXCLUDED.expires_at`,
-      [noticeRecipient(owner), digest(token)],
-    );
+    await this.telegram.begin(noticeRecipient(owner), digest(token));
     return { url: `https://t.me/${bot}?start=${token}`, expiresInSeconds: 600 };
   }
 
-  async unlinkTelegram(owner: GovernanceIdentity) {
-    await this.db.transaction(async (db) => {
-      await db.query(NOTIFICATION_LOCK);
-      await db.query(
-        'DELETE FROM notification_telegram_job WHERE recipient = $1 AND sent_at IS NULL',
-        [noticeRecipient(owner)],
-      );
-      await db.query(
-        'DELETE FROM notification_telegram_link WHERE recipient = $1',
-        [noticeRecipient(owner)],
-      );
-    });
+  unlinkTelegram(owner: GovernanceIdentity) {
+    return this.telegram.unlink(noticeRecipient(owner));
   }
 
   async verifyTelegram(input: unknown) {
@@ -267,127 +216,112 @@ export class AdderNotifications {
     if (message.from.id !== message.chat.id) return;
     const token = message.text.match(/^\/start ([A-Za-z0-9_-]{32})$/)?.[1];
     if (!token) return;
-    await this.db.transaction(async (db) => {
-      await db.query(NOTIFICATION_LOCK);
-      const links: { recipient: string }[] = await db.query(
-        `WITH linked AS (UPDATE notification_telegram_link
-        SET chat_id = $1, token_hash = NULL, expires_at = NULL
-        WHERE token_hash = $2 AND expires_at > now() RETURNING recipient) SELECT recipient FROM linked`,
-        [String(message.chat.id), digest(token)],
-      );
-      if (links.length)
-        await db.query(
-          'DELETE FROM notification_telegram_job WHERE recipient = $1 AND chat_id <> $2 AND sent_at IS NULL',
-          [links[0].recipient, String(message.chat.id)],
-        );
-    });
+    await this.telegram.verify(digest(token), String(message.chat.id));
   }
-
-  private delivering = false;
 
   @Interval(5000)
   async deliverTelegram() {
-    if (!this.enabled() || this.delivering) return;
+    if (!this.enabled()) return;
     const token = this.config.get<string>('NOTIFICATION_TELEGRAM_BOT_TOKEN');
     if (!token) return;
-    this.delivering = true;
-    try {
-      const job = await this.claimTelegramJob();
-      if (job) await this.sendTelegramJob(token, job);
-    } finally {
-      this.delivering = false;
-    }
-  }
-
-  // A short transaction under the shared lock: drop jobs whose destination or
-  // subscription is gone, then lease one job. The attempt counts at claim time, so a
-  // worker that dies mid-send still moves the job towards parking.
-  private async claimTelegramJob(): Promise<TelegramJob | undefined> {
-    return this.db.transaction(async (db) => {
-      // Skip busy ticks across processes rather than accumulating pool waiters.
-      const locks: { acquired: boolean }[] = await db.query(
-        NOTIFICATION_TRY_LOCK,
-      );
-      if (!locks[0].acquired || !this.enabled()) return undefined;
-      await db.query(`DELETE FROM notification_telegram_job j WHERE sent_at IS NULL AND NOT EXISTS (
-        SELECT 1 FROM notification_telegram_link t
-        JOIN notification_subscription s ON s.recipient = t.recipient
-        JOIN notification_adder_vote v ON v.drep = s.drep
-        WHERE t.recipient = j.recipient AND t.chat_id = j.chat_id AND v.id = j.event_id)`);
-      if (!this.enabled()) return undefined;
-      const jobs: TelegramJob[] = await db.query(
-        `WITH claimed AS (UPDATE notification_telegram_job
-        SET attempts = attempts + 1, claimed_until = now() + ($2 * interval '1 second')
-        WHERE id = (SELECT id FROM notification_telegram_job
-          WHERE sent_at IS NULL AND next_attempt_at <= now() AND attempts < $1
-          AND (claimed_until IS NULL OR claimed_until <= now())
-          ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED)
-        RETURNING id, chat_id, message, attempts)
-        SELECT id, chat_id, message, attempts FROM claimed`,
-        [TELEGRAM_MAX_ATTEMPTS, TELEGRAM_CLAIM_SECONDS],
-      );
-      return jobs[0];
-    });
-  }
-
-  // Runs with no transaction or lock held. Unsubscribe and unlink cancel jobs while a
-  // send is in flight; the result then finds no row. The attempt number is the claim
-  // token, so a result that arrives after the lease passed to another worker is ignored.
-  private async sendTelegramJob(token: string, job: TelegramJob) {
-    if (!this.enabled()) {
-      // This lease has not reached Telegram. Release only this attempt, never
-      // one that was reclaimed or cancelled by another worker.
-      await this.db.query(
-        `UPDATE notification_telegram_job
-         SET attempts = attempts - 1, claimed_until = NULL
-         WHERE id = $1 AND attempts = $2 AND sent_at IS NULL
-           AND claimed_until > now()`,
-        [job.id, job.attempts],
-      );
-      return;
-    }
-    let delivered = false;
-    try {
-      const response = await fetch(
-        `https://api.telegram.org/bot${token}/sendMessage`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: job.chat_id, text: job.message }),
-          signal: AbortSignal.timeout(TELEGRAM_SEND_TIMEOUT_MS),
-        },
-      );
-      const result: unknown = await response.json();
-      delivered =
-        response.ok &&
-        z.object({ ok: z.literal(true) }).safeParse(result).success;
-    } catch {
-      // Never persist or log response bodies or request URLs: they may contain credentials.
-    }
-    if (delivered) {
-      await this.db.query(
-        `UPDATE notification_telegram_job SET sent_at = now(), last_error = NULL, claimed_until = NULL
-        WHERE id = $1 AND attempts = $2 AND sent_at IS NULL`,
-        [job.id, job.attempts],
-      );
-      return;
-    }
-    const failed: { id: string }[] = await this.db.query(
-      `WITH failed AS (UPDATE notification_telegram_job
-      SET last_error = 'Telegram delivery failed', claimed_until = NULL,
-      next_attempt_at = now() + ($3 * interval '1 second')
-      WHERE id = $1 AND attempts = $2 AND sent_at IS NULL RETURNING id)
-      SELECT id FROM failed`,
-      [job.id, job.attempts, Math.min(3600, 5 * 2 ** (job.attempts - 1))],
+    await this.telegram.deliver(
+      () => this.enabled(),
+      async (chatId, text) => {
+        const response = await fetch(
+          `https://api.telegram.org/bot${token}/sendMessage`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: chatId, text }),
+            signal: AbortSignal.timeout(CHAT_SEND_TIMEOUT_MS),
+          },
+        );
+        const result: unknown = await response.json();
+        return (
+          response.ok &&
+          z.object({ ok: z.literal(true) }).safeParse(result).success
+        );
+      },
     );
-    if (!failed.length) return;
-    if (job.attempts >= TELEGRAM_MAX_ATTEMPTS)
-      this.logger.error(
-        `Telegram job ${job.id} parked after ${job.attempts} failed attempts`,
-      );
-    else
-      this.logger.warn(
-        `Telegram job ${job.id} failed (attempt ${job.attempts}/${TELEGRAM_MAX_ATTEMPTS})`,
-      );
+  }
+
+  async discordStatus(owner: GovernanceIdentity) {
+    return {
+      enabled: this.enabled() && Boolean(discordConfig(this.config)),
+      ...(await this.discord.status(noticeRecipient(owner))),
+    };
+  }
+
+  async retryDiscord(owner: GovernanceIdentity) {
+    this.requireDiscord();
+    return this.discord.retry(noticeRecipient(owner));
+  }
+
+  async beginDiscordLink(owner: GovernanceIdentity) {
+    const discord = this.requireDiscord();
+    const state = randomBytes(24).toString('base64url');
+    await this.discord.begin(noticeRecipient(owner), digest(state));
+    const url = new URL('https://discord.com/oauth2/authorize');
+    url.search = new URLSearchParams({
+      response_type: 'code',
+      client_id: discord.clientId,
+      scope: 'identify',
+      redirect_uri: discord.redirectUri,
+      state,
+      prompt: 'consent',
+    }).toString();
+    return {
+      url: url.href,
+      expiresInSeconds: 600,
+      invite: discord.invite ?? null,
+    };
+  }
+
+  unlinkDiscord(owner: GovernanceIdentity) {
+    return this.discord.unlink(noticeRecipient(owner));
+  }
+
+  /**
+   * Finishes the OAuth2 consent started by `beginDiscordLink`. The state must be unexpired,
+   * unused and issued to this same governance identity. Only the Discord user ID is kept.
+   */
+  async completeDiscordLink(
+    owner: GovernanceIdentity,
+    code: unknown,
+    state: unknown,
+  ): Promise<boolean> {
+    const discord = this.requireDiscord();
+    if (
+      typeof code !== 'string' ||
+      typeof state !== 'string' ||
+      !/^[A-Za-z0-9]{1,128}$/.test(code) ||
+      !/^[A-Za-z0-9_-]{32}$/.test(state)
+    )
+      return false;
+    const recipient = noticeRecipient(owner);
+    // Consume the state first so a code can never be replayed against a second link.
+    if (!(await this.discord.consume(recipient, digest(state)))) return false;
+    const userId = await exchangeDiscordCode(discord, code);
+    if (!userId) return false;
+    return this.discord.verify(null, userId, recipient);
+  }
+
+  @Interval(5000)
+  async deliverDiscord() {
+    if (!this.enabled()) return;
+    const discord = discordConfig(this.config);
+    if (!discord) return;
+    await this.discord.deliver(
+      () => this.enabled(),
+      (userId, text) => sendDiscord(discord.botToken, userId, text),
+    );
+  }
+
+  private requireDiscord() {
+    this.requireEnabled();
+    const discord = discordConfig(this.config);
+    if (!discord)
+      throw new ServiceUnavailableException('Discord is not configured');
+    return discord;
   }
 }

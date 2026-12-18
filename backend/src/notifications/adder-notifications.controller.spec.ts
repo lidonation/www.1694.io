@@ -20,6 +20,7 @@ import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import { AdderNotifications } from './adder-notifications';
 import {
   AdderNotificationsController,
+  NotificationDiscordController,
   NotificationTelegramController,
 } from './adder-notifications.controller';
 import { NotificationSubscriptionsController } from './notification-subscriptions.controller';
@@ -34,6 +35,11 @@ const notifications = {
   beginTelegramLink: vi.fn(),
   unlinkTelegram: vi.fn(),
   retryTelegram: vi.fn(),
+  discordStatus: vi.fn(),
+  beginDiscordLink: vi.fn(),
+  unlinkDiscord: vi.fn(),
+  retryDiscord: vi.fn(),
+  completeDiscordLink: vi.fn(),
 };
 const subscriptions = {
   add: vi.fn(),
@@ -47,6 +53,7 @@ beforeAll(async () => {
     controllers: [
       AdderNotificationsController,
       NotificationTelegramController,
+      NotificationDiscordController,
       NotificationSubscriptionsController,
     ],
     providers: [
@@ -170,17 +177,65 @@ describe('notification route authentication with production middleware', () => {
         .send({ role: 'drep', credential: owner.credential, drep: 'drep1' })
         .expect(409);
     }
-    for (const action of ['link', 'unlink', 'retry']) {
-      await request(app.getHttpServer() as Server)
-        .post(`/voting-center/telegram/${action}`)
-        .set('Origin', 'https://1694.io')
-        .send({ ...owner, credential: 'other' })
-        .expect(409);
-    }
+    for (const channel of ['telegram', 'discord'])
+      for (const action of ['link', 'unlink', 'retry']) {
+        await request(app.getHttpServer() as Server)
+          .post(`/voting-center/${channel}/${action}`)
+          .set('Origin', 'https://1694.io')
+          .send({ ...owner, credential: 'other' })
+          .expect(409);
+      }
     expect(subscriptions.add).not.toHaveBeenCalled();
     expect(subscriptions.remove).not.toHaveBeenCalled();
     expect(notifications.beginTelegramLink).not.toHaveBeenCalled();
     expect(notifications.unlinkTelegram).not.toHaveBeenCalled();
     expect(notifications.retryTelegram).not.toHaveBeenCalled();
+    expect(notifications.beginDiscordLink).not.toHaveBeenCalled();
+    expect(notifications.unlinkDiscord).not.toHaveBeenCalled();
+    expect(notifications.retryDiscord).not.toHaveBeenCalled();
+  });
+});
+
+describe('Discord consent callback', () => {
+  const callback = '/voting-center/discord/callback?code=abc&state=xyz';
+
+  it('completes the link for the session that started it and returns a locked-down page', async () => {
+    notifications.completeDiscordLink.mockResolvedValue(true);
+    const response = await request(app.getHttpServer() as Server)
+      .get(callback)
+      .expect(200);
+    expect(notifications.completeDiscordLink).toHaveBeenCalledWith(
+      owner,
+      'abc',
+      'xyz',
+    );
+    expect(response.headers['content-type']).toContain('text/html');
+    expect(response.headers['cache-control']).toBe('no-store');
+    expect(response.headers['content-security-policy']).toContain(
+      "default-src 'none'",
+    );
+    expect(response.text).toContain('Discord is connected');
+    expect(response.text).not.toContain('xyz');
+  });
+
+  it('shows a failure page without linking when the session is missing or the state is refused', async () => {
+    sessions.require.mockRejectedValueOnce(new UnauthorizedException());
+    const signedOut = await request(app.getHttpServer() as Server)
+      .get(callback)
+      .expect(401);
+    expect(signedOut.text).toContain('Discord was not connected');
+    expect(notifications.completeDiscordLink).not.toHaveBeenCalled();
+    notifications.completeDiscordLink.mockResolvedValue(false);
+    await request(app.getHttpServer() as Server)
+      .get(callback)
+      .expect(400);
+  });
+
+  it('requires a verified session for status', async () => {
+    sessions.require.mockRejectedValueOnce(new UnauthorizedException());
+    await request(app.getHttpServer() as Server)
+      .get('/voting-center/discord')
+      .expect(401);
+    expect(notifications.discordStatus).not.toHaveBeenCalled();
   });
 });

@@ -8,9 +8,9 @@ import { Button } from '@/components/ui/Button';
 import { cx } from '@/components/ui/classes';
 import { Icon } from '@/components/ui/Icon';
 import { shortenDRepId } from '@/lib/drepListIdentity';
-import { useTelegramNotifications } from '@/hooks/useTelegramNotifications';
+import { useChatNotifications } from '@/hooks/useChatNotifications';
 import type { GovernanceSession } from '@/auth/governanceSession';
-import { TelegramNotifications } from './TelegramNotifications';
+import { ChatNotifications } from './ChatNotifications';
 import { NotificationPreferenceGrid } from '@/components/notifications/NotificationPreferenceGrid';
 import { responseStatus } from '@/services/requests/votingCenter';
 import { isSessionRejected } from '@/hooks/notificationSession';
@@ -63,7 +63,8 @@ function SettingsCards({ session }: { session: GovernanceSession }) {
   const s = useTranslations('notificationMenu.settingsPage');
   const [notices, setNotices] = useState<HTMLDivElement | null>(null);
   const following = useNotificationSubscriptions(session);
-  const telegram = useTelegramNotifications(session);
+  const telegram = useChatNotifications(session, 'telegram').data;
+  const discord = useChatNotifications(session, 'discord').data;
   return (
     <>
       <div ref={setNotices} className="mt-5 max-w-[640px] empty:hidden" />
@@ -75,11 +76,14 @@ function SettingsCards({ session }: { session: GovernanceSession }) {
               <h2 id="notification-channels" className="type-title-sm">
                 {s('channels')}
               </h2>
-              {telegram.data && (
+              {(telegram || discord) && (
                 <span className="type-caption text-text-secondary">
                   {s('connected', {
                     count:
-                      telegram.data.enabled && telegram.data.connected ? 2 : 1,
+                      1 +
+                      [telegram, discord].filter(
+                        (chat) => chat?.enabled && chat.connected,
+                      ).length,
                   })}
                 </span>
               )}
@@ -99,8 +103,16 @@ function SettingsCards({ session }: { session: GovernanceSession }) {
                   </p>
                 </div>
               </div>
+              <div className="border-border-subtle border-b pt-2 pb-2">
+                <ChatNotifications
+                  channel="telegram"
+                  session={session}
+                  calloutTarget={notices}
+                />
+              </div>
               <div className="pt-2 pb-2">
-                <TelegramNotifications
+                <ChatNotifications
+                  channel="discord"
                   session={session}
                   calloutTarget={notices}
                 />

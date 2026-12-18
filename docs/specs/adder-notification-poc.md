@@ -222,5 +222,34 @@ notifications addressed to a site sign-in, not a governance identity, are not co
 The bell popover is the inbox only. It folds a run of unread followed-DRep votes by one DRep
 into one expandable row, and an empty inbox with nothing followed offers the DRep the
 session delegates to. Channels, followed DReps and the event-by-channel grid are on
-`/notifications/settings`. A channel becomes a grid column once it is connected; only the
-on-site inbox and Telegram are shown.
+`/notifications/settings`. A channel becomes a grid column once it is connected; the
+on-site inbox, Telegram and Discord are shown.
+
+### Discord delivery (#754)
+
+Discord is a second personal chat channel for followed-DRep votes. Adder's native `discord`
+output only posts to one fixed channel, so per-person delivery stays in the backend after
+the Adder webhook, exactly like Telegram.
+
+- **Linking.** `POST /voting-center/discord/link` (same `{role, credential}` guard) returns
+  an identify-only Discord OAuth2 consent URL, `expiresInSeconds` and an optional server
+  `invite`. The `state` is random, stored only as a SHA-256 hash, single-use and valid for
+  ten minutes. Discord redirects to `GET /voting-center/discord/callback`; the lax
+  governance cookie travels with that top-level navigation, and the link completes only
+  when the state was issued to the same identity. The state is spent before the code
+  exchange, the access token is revoked after reading the user ID, and only the Discord
+  user ID is stored. An unlink that lands during the exchange wins. The callback answers
+  with a small no-store HTML page (`default-src 'none'`) and never echoes the state.
+- **Delivery.** Telegram's queue moved into a shared `ChatDelivery`, so Discord keeps the
+  same lease, attempt-at-claim, backoff, parking after eight attempts, owner retry and
+  cancellation on unlink, unsubscribe and preference change. A send opens the bot's DM
+  channel and posts the message with `allowed_mentions: {parse: []}`. Discord only lets a
+  bot DM people who share a server with it, so the UI asks people to join the configured
+  server first; a refused DM backs off and eventually parks like a Telegram failure.
+- **Configuration.** `NOTIFICATION_DISCORD_CLIENT_ID`, `_CLIENT_SECRET`, `_BOT_TOKEN`,
+  `_REDIRECT_URI` (https, registered on the Discord application) and optional
+  `_INVITE_URL` (discord.gg or discord.com) come from the per-network
+  `www-1694-notifications-<network>` Secret as optional keys. Any missing or malformed
+  setting leaves Discord off (`enabled: false`, link `503`) without affecting Telegram or
+  the inbox. Preview and Mainnet use separate Discord applications, bots and servers.
+- **Preferences.** `channels` gains `discord`, available for followed-DRep votes only.

@@ -11,8 +11,13 @@ import { expectNoAxeViolations } from './ui/helpers';
 const telegram = vi.hoisted(() => ({
   data: { enabled: true, connected: true, pending: 0, failed: 0 },
 }));
-vi.mock('@/hooks/useTelegramNotifications', () => ({
-  useTelegramNotifications: () => telegram,
+const discord = vi.hoisted(() => ({
+  data: { enabled: true, connected: false, pending: 0, failed: 0 },
+}));
+vi.mock('@/hooks/useChatNotifications', async (original) => ({
+  ...(await original<typeof import('@/hooks/useChatNotifications')>()),
+  useChatNotifications: (_: unknown, channel: 'telegram' | 'discord') =>
+    channel === 'telegram' ? telegram : discord,
 }));
 vi.mock('@/services/axiosInstance', () => ({
   default: { get: vi.fn(), post: vi.fn() },
@@ -23,8 +28,14 @@ const session = {
   credential: 'owner-a',
 } as GovernanceSession;
 const events = [
-  { event: 'followed-drep-vote', channels: { site: true, telegram: true } },
-  { event: 'new-action', channels: { site: false, telegram: null } },
+  {
+    event: 'followed-drep-vote',
+    channels: { site: true, telegram: true, discord: true },
+  },
+  {
+    event: 'new-action',
+    channels: { site: false, telegram: null, discord: null },
+  },
 ];
 const vote = 'A DRep you follow votes';
 const action = 'A new governance action opens';
@@ -46,6 +57,7 @@ const box = (name: string) => screen.findByRole('checkbox', { name });
 beforeEach(() => {
   vi.clearAllMocks();
   telegram.data = { enabled: true, connected: true, pending: 0, failed: 0 };
+  discord.data = { enabled: true, connected: false, pending: 0, failed: 0 };
   vi.mocked(axiosInstance.get).mockResolvedValue({
     data: { ...session, events },
   });
@@ -117,13 +129,15 @@ test('asks for the governance session again when the API refuses it', async () =
   );
 });
 
-test('offers only the inbox column until Telegram is connected', async () => {
+test('offers only the inbox column until a chat channel is connected', async () => {
   telegram.data = { enabled: true, connected: false, pending: 0, failed: 0 };
   mount();
   await box(`${vote}: On-site`);
   expect(screen.queryByRole('columnheader', { name: /Telegram/ })).toBeNull();
   expect(
-    screen.getByText('Connect Telegram to send these outside 1694.io.'),
+    screen.getByText(
+      'Connect Telegram or Discord to send these outside 1694.io.',
+    ),
   ).toBeInTheDocument();
 });
 
@@ -144,4 +158,24 @@ test('reports a load failure and retries on request', async () => {
   );
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(await box(`${vote}: On-site`)).toBeChecked();
+});
+
+test('adds a Discord column once Discord is connected and saves it', async () => {
+  telegram.data = { enabled: true, connected: false, pending: 0, failed: 0 };
+  discord.data = { enabled: true, connected: true, pending: 0, failed: 0 };
+  mount();
+  fireEvent.click(await box(`${vote}: Discord`));
+  await waitFor(() =>
+    expect(axiosInstance.post).toHaveBeenCalledWith(
+      '/voting-center/notification-preferences',
+      expect.objectContaining({
+        event: 'followed-drep-vote',
+        channel: 'discord',
+        enabled: false,
+      }),
+    ),
+  );
+  expect(
+    screen.queryByRole('columnheader', { name: /Telegram/ }),
+  ).not.toBeInTheDocument();
 });

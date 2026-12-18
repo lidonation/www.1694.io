@@ -6,12 +6,17 @@ import type {
   GovernanceRole,
 } from '../auth/governance-session.contract';
 import { NOTIFICATION_LOCK } from './notification-lock';
+import { CHAT_CHANNELS, isChatChannel } from './chat-channels';
 import {
   noticeRecipient,
   type VotingCenterNoticeEvent,
 } from './voting-center-notice.contract';
 
-export const notificationChannelSchema = z.enum(['site', 'telegram']);
+export const notificationChannelSchema = z.enum([
+  'site',
+  'telegram',
+  'discord',
+]);
 export type NotificationChannel = z.infer<typeof notificationChannelSchema>;
 
 export const notificationEventSchema = z.enum([
@@ -24,7 +29,7 @@ export const notificationEventSchema = z.enum([
 export type NotificationEvent = z.infer<typeof notificationEventSchema>;
 
 // Which channels can carry an event today, and which roles ever receive it.
-// Telegram only carries followed-DRep votes; a role outside `roles` is never sent the event.
+// Chat channels (Telegram, Discord) only carry followed-DRep votes; a role outside `roles` is never sent the event.
 const EVENTS: Record<
   NotificationEvent,
   {
@@ -32,7 +37,7 @@ const EVENTS: Record<
     roles?: readonly GovernanceRole[];
   }
 > = {
-  'followed-drep-vote': { channels: ['site', 'telegram'] },
+  'followed-drep-vote': { channels: ['site', 'telegram', 'discord'] },
   'delegated-drep-vote': { channels: ['site'], roles: ['delegator'] },
   'drep-reply': { channels: ['site'], roles: ['delegator'] },
   'new-action': { channels: ['site'], roles: ['drep', 'delegator'] },
@@ -114,10 +119,10 @@ export class NotificationPreferences {
         DO UPDATE SET enabled = EXCLUDED.enabled, updated_at = now()`,
         [recipient, event, channel, enabled],
       );
-      // Every Telegram job is a followed-DRep vote: switching it off cancels unsent ones.
-      if (!enabled && channel === 'telegram')
+      // Every chat job is a followed-DRep vote: switching it off cancels unsent ones.
+      if (!enabled && isChatChannel(channel))
         await db.query(
-          'DELETE FROM notification_telegram_job WHERE recipient = $1 AND sent_at IS NULL',
+          `DELETE FROM ${CHAT_CHANNELS[channel].job} WHERE recipient = $1 AND sent_at IS NULL`,
           [recipient],
         );
     });
