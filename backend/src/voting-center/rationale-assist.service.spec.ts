@@ -203,6 +203,14 @@ test('refuses without a connection and forgets a key the provider no longer acce
     response: { code: 'ai_payment_required' },
   });
   expect(connections.removeRejected).toHaveBeenCalledTimes(1);
+
+  complete.mockRejectedValueOnce(
+    new AiProviderError('payment_required', 'Insufficient credits'),
+  );
+  await expect(service.assist(owner, ref, input)).rejects.toMatchObject({
+    status: 402,
+    response: { code: 'ai_payment_required', detail: 'Insufficient credits' },
+  });
 });
 
 test.each([

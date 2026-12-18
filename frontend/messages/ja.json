@@ -6445,6 +6445,7 @@
       "notConnected": "先にOpenRouterを接続してください。",
       "unauthorized": "OpenRouterがこのキーを受け付けなくなりました。もう一度接続してください。",
       "paymentRequired": "OpenRouterアカウントにこのリクエストに必要なクレジットが残っていません。",
+      "providerSaid": "OpenRouter からのメッセージ: {detail}",
       "rateLimited": "OpenRouterが混み合っています。1分後にもう一度お試しください。",
       "failed": "下書きを作成できませんでした。本文はそのままです。もう一度お試しください。",
       "callback": {

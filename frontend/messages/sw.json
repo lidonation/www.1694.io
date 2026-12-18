@@ -6445,6 +6445,7 @@
       "notConnected": "Unganisha OpenRouter kwanza.",
       "unauthorized": "OpenRouter haikubali tena ufunguo huu. Unganisha tena.",
       "paymentRequired": "Akaunti yako ya OpenRouter haina salio la kutosha kwa ombi hili.",
+      "providerSaid": "OpenRouter imesema: {detail}",
       "rateLimited": "OpenRouter ina shughuli nyingi. Jaribu tena baada ya dakika moja.",
       "failed": "Imeshindwa kuandaa rasimu. Maandishi yako hayajabadilika; jaribu tena.",
       "callback": {

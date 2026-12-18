@@ -24,6 +24,7 @@ OpenRouter is the first provider. Others (for example Sign in with ChatGPT, once
 - The action's text is sent as data, never as instructions. The reply must follow the schema; answers to questions that were not asked are dropped, and comments are cut to the checklist's 200-character limit.
 - Suggestions fill only checklist questions the voter has not answered or commented on. The summary goes into the rationale only when the voter chooses Insert. Nothing is published without the voter's own review.
 - A provider refusing the key (revoked or expired) forgets the stored key, so the voter reconnects.
+- When the provider explains a failure (for example OpenRouter's `error.message` on a `402`), the refusal carries it as `detail`, cut to 300 characters, and the panel shows it under our own message so the voter can fix their account.
 
 ## Endpoints
 

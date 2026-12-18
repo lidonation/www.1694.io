@@ -6445,6 +6445,7 @@
       "notConnected": "Verbinde zuerst OpenRouter.",
       "unauthorized": "OpenRouter akzeptiert diesen Schlüssel nicht mehr. Verbinde dich erneut.",
       "paymentRequired": "Dein OpenRouter-Konto hat kein Guthaben mehr für diese Anfrage.",
+      "providerSaid": "OpenRouter meldet: {detail}",
       "rateLimited": "OpenRouter ist ausgelastet. Versuche es in einer Minute erneut.",
       "failed": "Entwurf fehlgeschlagen. Dein Text ist unverändert; versuche es erneut.",
       "callback": {

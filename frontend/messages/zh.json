@@ -6445,6 +6445,7 @@
       "notConnected": "请先连接 OpenRouter。",
       "unauthorized": "OpenRouter 已不再接受此密钥，请重新连接。",
       "paymentRequired": "你的 OpenRouter 账户余额不足以完成此请求。",
+      "providerSaid": "OpenRouter 返回：{detail}",
       "rateLimited": "OpenRouter 繁忙，请一分钟后重试。",
       "failed": "起草失败。你的文本未受影响，请重试。",
       "callback": {

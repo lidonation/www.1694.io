@@ -213,6 +213,13 @@ test('drafts with the checklist questions and their cited sections, fills only u
 
 test.each([
   [{ status: 402, data: { code: 'ai_payment_required' } }, 'no credit left'],
+  [
+    {
+      status: 402,
+      data: { code: 'ai_payment_required', detail: 'Insufficient credits' },
+    },
+    'OpenRouter said: Insufficient credits',
+  ],
   [{ status: 429, data: { code: 'ai_rate_limited' } }, 'OpenRouter is busy'],
   [
     { status: 409, data: { code: 'ai_unauthorized' } },

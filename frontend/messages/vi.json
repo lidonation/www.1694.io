@@ -6445,6 +6445,7 @@
       "notConnected": "Hãy kết nối OpenRouter trước.",
       "unauthorized": "OpenRouter không còn chấp nhận khóa này. Hãy kết nối lại.",
       "paymentRequired": "Tài khoản OpenRouter của bạn không còn đủ tín dụng cho yêu cầu này.",
+      "providerSaid": "OpenRouter cho biết: {detail}",
       "rateLimited": "OpenRouter đang bận. Hãy thử lại sau một phút.",
       "failed": "Không thể soạn nháp. Nội dung của bạn vẫn nguyên vẹn; hãy thử lại.",
       "callback": {

@@ -15,7 +15,11 @@ export type AiProviderFailure =
   | 'unavailable';
 
 export class AiProviderError extends Error {
-  constructor(readonly failure: AiProviderFailure) {
+  constructor(
+    readonly failure: AiProviderFailure,
+    /** The provider's own explanation, shown to the person so they can fix their account. */
+    readonly detail?: string,
+  ) {
     super(`AI provider request failed: ${failure}`);
   }
 }

@@ -6445,6 +6445,7 @@
       "notConnected": "Connect OpenRouter first.",
       "unauthorized": "OpenRouter no longer accepts this key. Connect again.",
       "paymentRequired": "Your OpenRouter account has no credit left for this request.",
+      "providerSaid": "OpenRouter said: {detail}",
       "rateLimited": "OpenRouter is busy. Try again in a minute.",
       "failed": "Could not draft. Your text is intact; try again.",
       "callback": {
