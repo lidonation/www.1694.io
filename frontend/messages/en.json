@@ -6490,6 +6490,24 @@
         "back": "Back to the rationale"
       }
     },
+    "proposalChat": {
+      "title": "Ask about this proposal",
+      "expand": "Open full-width chat",
+      "checking": "Checking your OpenRouter connection…",
+      "connectHint": "Connect OpenRouter to ask questions about the proposal. Requests use your OpenRouter credits.",
+      "intro": "Explore what the proposal asks for and why. Start with a question or try one of these.",
+      "summary": "What is this proposal asking for?",
+      "changes": "What would change if it passed?",
+      "transcript": "Proposal conversation",
+      "you": "You",
+      "answer": "AI answer",
+      "asking": "Reading the proposal…",
+      "question": "Your question",
+      "placeholder": "Ask a question…",
+      "send": "Send question",
+      "privacy": "OpenRouter receives the proposal and recent messages, not your rationale draft. Verify answers against the proposal.",
+      "failed": "Could not get an answer. Try sending your question again."
+    },
     "readiness": {
       "chooseVote": "Choose your vote",
       "writeRationale": "Write a rationale",
