@@ -16,6 +16,7 @@ import {
 import { postProposalVote } from '@/services/requests/postProposalVote';
 import { supportsPoll } from '@/lib/proposalScope';
 import {
+  closedUpstreamPoll,
   proposalSourceId,
   proposalTitle,
   type ProposalDetail,
@@ -38,7 +39,7 @@ export function ProposalResponse({
 }) {
   const record = detail.record;
   const sourceId = record?.poll?.proposalId ?? proposalSourceId(detail, id);
-  if (!supportsPoll(record?.group) || record?.historicalPoll || !sourceId)
+  if (!supportsPoll(record?.group) || closedUpstreamPoll(record) || !sourceId)
     return null;
   return (
     <CurrentProposalResponse key={sourceId} id={sourceId} detail={detail} />

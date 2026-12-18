@@ -242,16 +242,12 @@ describe('proposal page record (#372)', () => {
   });
 });
 
-it('exposes historical provenance separately from a later imported poll identity', async () => {
+it('serves no hard-coded historical poll; the frozen Ekklesia record supplies 2025 results', async () => {
   const { service, row } = setup();
   row.poll = null;
-  expect((await service.findOne(row.id))?.historicalPoll).toMatchObject({
-    submitted: 194,
-    passedCount: 40,
-  });
+  expect(await service.findOne(row.id)).not.toHaveProperty('historicalPoll');
   row.poll = { proposalId: '20', yesShare: 60, responses: 10 };
   expect(await service.findOne(row.id)).toMatchObject({
     poll: { proposalId: '20' },
-    historicalPoll: null,
   });
 });

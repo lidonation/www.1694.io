@@ -138,10 +138,20 @@ export const fundingCycleSchema = z.object({
           id: text,
           capturedAt: text,
           source: z.literal('ekklesia'),
+          basis: z.literal('certified').optional(),
           certifiedAt: z.iso.datetime(),
           certifiedVersion: z.number().int().positive(),
           fingerprint: z.string().regex(/^[0-9a-f]{64}$/),
           powers: z.enum(['captured', 'powers_missing', 'historical']),
+        }),
+        // A legacy ballot Ekklesia closed with final results but never certified.
+        z.object({
+          capturedAt: text,
+          source: z.literal('ekklesia'),
+          basis: z.literal('legacy-final'),
+          resultsUpdatedAt: z.iso.datetime().nullable(),
+          fingerprint: z.string().regex(/^[0-9a-f]{64}$/),
+          powers: z.literal('historical'),
         }),
       ])
       .nullable()

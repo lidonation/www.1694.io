@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { z } from 'zod';
+import actionLinks from '../funding-groups/data/budget-action-links-2026-12-18.json';
 import type { FundingCycle } from '../funding-groups/funding-groups.schema';
 import {
   proposalListRowSchema,
@@ -80,9 +81,17 @@ const moduleOrigin = 'https://hydra-voting.intersectmbo.org';
 const ballotOrigin = 'https://intersect.ekklesia.vote';
 
 // Only reviewed, cycle-scoped provider ID -> treasury withdrawal action ID pairs belong here.
-const confirmedActions: Readonly<
+// Each pair is proven by the action's own CIP-108 anchor, which references the proposal.
+export const confirmedActions: Readonly<
   Record<string, Readonly<Record<string, string>>>
-> = {};
+> = Object.fromEntries(
+  Object.entries(actionLinks.cycles).map(([cycle, links]) => [
+    cycle,
+    Object.fromEntries(
+      links.map(({ upstreamId, actionId }) => [upstreamId, actionId]),
+    ),
+  ]),
+);
 
 function pollFrom(record: StoredProposal) {
   if (!record.options) return null;

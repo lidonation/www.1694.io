@@ -1,0 +1,313 @@
+{
+  "readAt": "2026-12-18",
+  "source": {
+    "name": "Koios public API proposal_list (CIP-108 anchor references)",
+    "url": "https://api.koios.rest/api/v1/proposal_list"
+  },
+  "cycles": {
+    "intersect/2025-cardano-budget": [
+      {
+        "upstreamId": "680d1b64565577986442d276",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#0",
+        "anchor": "ipfs://bafkreidjnukg5c7u5zlkxaciy4hkxfixvtquhx6uzlqpydvrxormfqpdm4",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b64565577986442d276"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d23a",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#1",
+        "anchor": "ipfs://bafkreigt5xy56qjxd7dl2s7u6jxec2cfxevynppvgnnjifc2wawr7md5ha",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d23a"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d14a",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#2",
+        "anchor": "ipfs://bafkreidgiirfod3axto3xf3nducsao5w4rp6vqrijeh5m6mqgdxotaafbq",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d14a"
+      },
+      {
+        "upstreamId": "680d1b64565577986442d2aa",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#3",
+        "anchor": "ipfs://bafkreicmz5a6ylplflowjdj7vjzp6glt45k2r6mnhwlmzq7kjkl3fvuzeu",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b64565577986442d2aa"
+      },
+      {
+        "upstreamId": "680d1b64565577986442d296",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#4",
+        "anchor": "ipfs://bafkreigm5xreg7ezyedhowwecyy2qnue3bfhbw5dex5odmvunddeg5jsem",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b64565577986442d296"
+      },
+      {
+        "upstreamId": "680d1b64565577986442d298",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#5",
+        "anchor": "ipfs://bafkreibcranrq3y5eh7pcjuvq2tcmlapfw2pc7x3nazwp5lonx6docoayu",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b64565577986442d298"
+      },
+      {
+        "upstreamId": "680d1b64565577986442d280",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#6",
+        "anchor": "ipfs://bafkreigfhg7nn4pshyogcokcuo7ohpjpw6gaatnm74hum5vungrqwvpxs4",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b64565577986442d280"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d1c4",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#7",
+        "anchor": "ipfs://bafkreigjofgwm4qtwn7r3e6nczaxo7jp4fmhzphozrpcuvnx5k2khlbtty",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d1c4"
+      },
+      {
+        "upstreamId": "680d1b64565577986442d29a",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#8",
+        "anchor": "ipfs://bafkreihqhuiuwdjyukw4ul5obxz656ndyz5najokjhdw7mbdscskyaalfu",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b64565577986442d29a"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d202",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#9",
+        "anchor": "ipfs://bafkreibwg74hpx5vyyixzggxdkunrqy6kdkx2mpp57r6fknkqe7z263omm",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d202"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d236",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#10",
+        "anchor": "ipfs://bafkreicc2dbqlrkqhahasq2qqho3lry2axt4adrfnamro43m56v5sib7hi",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d236"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d262",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#11",
+        "anchor": "ipfs://bafkreiedjhlwerulq5qg5tku2qqremf2cf2dguxvktttnjddei3fxct37a",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d262"
+      },
+      {
+        "upstreamId": "680d1b64565577986442d27e",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#12",
+        "anchor": "ipfs://bafkreig7hi75t33nvu5t6y4hqf26thdpwvwvqcuzo3o3ehccslrwtf6bwe",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b64565577986442d27e"
+      },
+      {
+        "upstreamId": "680d1b64565577986442d28a",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#13",
+        "anchor": "ipfs://bafkreienjc55atyjxfy7ij2mthoud6m2um5snifhjvurflfujf4s2sa3le",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b64565577986442d28a"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d24e",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#14",
+        "anchor": "ipfs://bafkreidlgy2mljdxjknsxzpy6im5xkgsw4ticvwqmgedecs53dzdqhgdlu",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d24e"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d172",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#15",
+        "anchor": "ipfs://bafkreians5wdbxjgttbajinzfrhdxd7q7mzpfahsyyjntcq4xekts4qasu",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d172"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d234",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#16",
+        "anchor": "ipfs://bafkreiechnwimuhwdwovwscljcsypzjlidrmktcbcssoovbgwgxkm4g4d4",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d234"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d1f6",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#17",
+        "anchor": "ipfs://bafkreiceukwtpmes66twb3axkdmftpg3p5vyfolgcyhkentlbuilc274fq",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d1f6"
+      },
+      {
+        "upstreamId": "680d1b64565577986442d27c",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#18",
+        "anchor": "ipfs://bafkreicrrim5wicmsnrjpw7gp52jmebn7a2ly6j4eopjkvdsol6adyboqu",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b64565577986442d27c"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d1d8",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#19",
+        "anchor": "ipfs://bafkreihd2hqcfvssop4aqxxqoch63ds6mkpapsfm7j7onyvemzayiby4ua",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d1d8"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d256",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#20",
+        "anchor": "ipfs://bafkreigivcba5jtrmzvr4ilvokyyzbryry63cz6ctow7tjmmkjxpvgfbsq",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d256"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d1ec",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#21",
+        "anchor": "ipfs://bafkreidy6xsjjpdccodhiurbdcvtcf5tqzkyfgx3ruuhso2ijjuovycuny",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d1ec"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d192",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#22",
+        "anchor": "ipfs://bafkreigltrp3abb6s667vrtnyspriii2j4wg25cieulbn26s3v36d4qsay",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d192"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d244",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#23",
+        "anchor": "ipfs://bafkreid2pq5icpp77nfvdvnb5ipy3fqs77tpnls4ngxy6semzkdq7d2z7y",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d244"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d14c",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#24",
+        "anchor": "ipfs://bafkreidcvqu57gic4bigicuk6ssiykrkrfzi7c3jlwgiyxuskggqnyvcim",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d14c"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d222",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#25",
+        "anchor": "ipfs://bafkreihhdmx6eumwipv4zlhlrbbkz6uj52y6xpzpjgwfnkzzzamtqgmq4u",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d222"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d150",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#26",
+        "anchor": "ipfs://bafkreidlb2fusg7asmfcnugcrzmfkhk6sb32b4st5ieji2q3oxmbhm6sma",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d150"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d162",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#27",
+        "anchor": "ipfs://bafkreicek47fmmvljbc2bjosg23x7hj5h7ijg7on447oy5gfuii7opgm6y",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d162"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d170",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#28",
+        "anchor": "ipfs://bafkreidb56gwlzeuzav2xfubcbqa7txllbl2byiadnlxjdr2dgaqgb7z4m",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d170"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d25c",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#29",
+        "anchor": "ipfs://bafkreicewinu7ogkkxho7ubwpi6q4iy2xqs2pv4lhvueyz6qe3rkc2icru",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d25c"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d186",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#30",
+        "anchor": "ipfs://bafkreidccjzvdy7np2uybq22w4n52cqu2qguoaws4o3j3wvu2rk4n27npq",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d186"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d1a2",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#31",
+        "anchor": "ipfs://bafkreihki45xehzrcyk6e7onyjc3u4mjg3vbd72oi5wfg2h6blemtr65yq",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d1a2"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d20e",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#32",
+        "anchor": "ipfs://bafkreigq3zbxymon7of3x4jtn7zrzjk2merntcd54yhvmgsjsduq6h3zwa",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d20e"
+      },
+      {
+        "upstreamId": "680d1b64565577986442d26c",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#33",
+        "anchor": "ipfs://bafkreialtiknfumaxc23xjqxs2r4g5qjca3tikopmottieu5iq2sr77b3i",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b64565577986442d26c"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d184",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#34",
+        "anchor": "ipfs://bafkreigrw7v6q2wcnbgjd22ev6eepitgaegtkkmhzwmsccfxmejkc3okbm",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d184"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d204",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#35",
+        "anchor": "ipfs://bafkreicjt5d4y7phbqwyhfkmtz75u2nck3is5cuywkcisnmtsuibdrm3li",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d204"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d1a6",
+        "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#36",
+        "anchor": "ipfs://bafkreig4bosl5dfpmtqguybf4yaffkwo5hcaxxy2k7wlbwdl57twojfk2i",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d1a6"
+      },
+      {
+        "upstreamId": "680d1b64565577986442d294",
+        "actionId": "3cf29192a0ee1a77985054072edcdb566ac14707730637c4635d8fb6813cb4c9#0",
+        "anchor": "ipfs://bafkreihj3ddbz7c52l2s3klalsf4ux5xqkawktom5v5apfral37hs6kpki",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b64565577986442d294"
+      },
+      {
+        "upstreamId": "680d1b63565577986442d214",
+        "actionId": "2c7f900b7ff68f317a7b0e42231d4aed36227660baf2ee9a4be7e880eb977313#0",
+        "anchor": "ipfs://bafkreibelpp2qzjcpeizeobf57tmhl4q6kauutytdve3mqzzjxzp2jqjxm",
+        "reference": "https://2025budget.intersectmbo.org/ballots/680d1b63565577986442d123/proposals/680d1b63565577986442d214"
+      }
+    ],
+    "intersect/cardano-budget-2026": [
+      {
+        "upstreamId": "69f9d441f86410919eef6bd5",
+        "actionId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#0",
+        "anchor": "ipfs://bafkreie2tzzdv7w4b2rplt3ng47abfyutra2agiyqdlxvgexpljdvkaezm",
+        "reference": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69f9d441f86410919eef6bd5"
+      },
+      {
+        "upstreamId": "69f9ca0e4b815ecdc8d91a17",
+        "actionId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#1",
+        "anchor": "ipfs://bafkreie3kt3363c47zgywymkz6sb5ae7b7i5ljepn3pmhjdjlpwuwptngi",
+        "reference": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69f9ca0e4b815ecdc8d91a17"
+      },
+      {
+        "upstreamId": "69e8b481b637aef81b4fadd7",
+        "actionId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#2",
+        "anchor": "ipfs://bafkreidws5xwzccvn6lqlqroqmkdhob4uop6k7mvrrjbs5gaxskevkerbe",
+        "reference": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e8b481b637aef81b4fadd7"
+      },
+      {
+        "upstreamId": "69f38e85985067f4ae957a5e",
+        "actionId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#3",
+        "anchor": "ipfs://bafkreifcdcyszxluac2norfjt7shba7uycplnwrkzr2ebkbpdxvpwo6unq",
+        "reference": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69f38e85985067f4ae957a5e"
+      },
+      {
+        "upstreamId": "69e7a834d6a29288536b1200",
+        "actionId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#4",
+        "anchor": "ipfs://bafkreibk6uedirxck6snc6lozidgc77gu322rvdn572xjfpt6iyql4qe6i",
+        "reference": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e7a834d6a29288536b1200"
+      },
+      {
+        "upstreamId": "69f3529e1e63d3708e0dadb6",
+        "actionId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#5",
+        "anchor": "ipfs://bafkreibk6hukcc2ou2aabwau6a6xcaqn7mwo2vj2wzpk723yxlmdn2dcra",
+        "reference": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69f3529e1e63d3708e0dadb6"
+      },
+      {
+        "upstreamId": "69fae404f9ebc26d057f51bf",
+        "actionId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#6",
+        "anchor": "ipfs://bafkreidixjkquc6xtimbbdwet2klabcdzbt6kduktlca2ywl3slpqlgx2q",
+        "reference": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69fae404f9ebc26d057f51bf"
+      },
+      {
+        "upstreamId": "69f9dabb92f043aa2df1a282",
+        "actionId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#7",
+        "anchor": "ipfs://bafkreicf3r76m64xzy4jqhfbbhmzwpjz2qcw7q27hzjm3r7eo24lbxr7li",
+        "reference": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69f9dabb92f043aa2df1a282"
+      },
+      {
+        "upstreamId": "69f8c6dec9c351b28aa8d7b8",
+        "actionId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#8",
+        "anchor": "ipfs://bafkreicg6l7ug42xjsai4p7smkwqt4ly4zuzy65weenhiwehgub7mcbg4i",
+        "reference": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69f8c6dec9c351b28aa8d7b8"
+      },
+      {
+        "upstreamId": "69fc5a8785ddd26899aaf208",
+        "actionId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#9",
+        "anchor": "ipfs://bafkreidzymldukq7tuixvvwpwdqizfuz3pgtuon4b46pwjdciuxsordbue",
+        "reference": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69fc5a8785ddd26899aaf208"
+      },
+      {
+        "upstreamId": "69f9d3db0a4abf2b3c1da737",
+        "actionId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#10",
+        "anchor": "ipfs://bafkreie4xwthsxjris2oc6sbmhspo757t6zdnyiyd6o4d7zyxs6vh5bzmy",
+        "reference": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69f9d3db0a4abf2b3c1da737"
+      }
+    ]
+  }
+}

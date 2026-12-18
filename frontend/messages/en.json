@@ -4136,13 +4136,7 @@
     "daoLink": "Open the DAO’s vote on Clarity",
     "decisions": "Decisions so far",
     "notPublished": "Not published",
-    "passed": "Passed the poll",
-    "historical": "{submitted} proposals were in the poll; {passed} passed.",
-    "closedAt": "Poll closed",
-    "stake": "Responding stake",
-    "historicalShares": "This proposal’s Yes and No shares",
-    "unnamedGroup": "This group",
-    "sourceRead": "Source read"
+    "unnamedGroup": "This group"
   },
   "pollResponse": {
     "title": "Respond to the poll",

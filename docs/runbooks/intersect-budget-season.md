@@ -7,13 +7,16 @@ or the season's change record before opening the season.
 | Owner | Action |
 | --- | --- |
 | Governance lead | Watch the [module vote list](https://hydra-voting.intersectmbo.org/api/v0/votes). Record the new vote's `slug` and `_id`. |
-| Governance lead | Add the cycle to [`catalogue-v2.json`](../../backend/src/funding-groups/data/catalogue-v2.json) with dates, `state: open`, `pollThreshold` and `upstream.moduleVoteSlug` (the `slug`, not `_id`). Do not copy a previous ballot, proposal list or result. Open an MR for review. |
+| Governance lead | Add the cycle to [`catalogue-v3.json`](../../backend/src/funding-groups/data/catalogue-v3.json), the editorial catalogue (`catalogue-v2.json` is a frozen migration input), with dates, `state: open`, `pollThreshold` and `upstream.moduleVoteSlug` (the `slug`, not `_id`). Do not copy a previous ballot, proposal list or result. Open an MR for review. |
 | Release operator | Run the catalogue check and seed on Preview. Verify the migration is applied and opt in all Preview queue workers with the intended endpoints. |
 | Independent verifier | Confirm the next hourly run populates proposals, advances `last_success_at` and clears `last_error`. Compare proposal counts with the source. |
 | Release operator | After Preview sign-off, run the check and seed on production using the same reviewed revision and live endpoints. The verifier checks the next hourly run there too. |
 | Independent verifier | When voting opens, check that `ballot_id` matches the module's Ekklesia `votingUrl`. If discovery fails, the governance lead records the verified ID as `upstream.ballotId` in a reviewed catalogue change, then the operator rechecks and reseeds. Do not silently replace a conflicting ID. |
 | Independent verifier | After certification and a final voter pass, check that `frozen_at` and the certification fingerprint exist, and the cycle reads `closed`. Compare certified results and votes; a second run must not change them. Later re-certification is an incident to track, not permission to change frozen data. |
 | Release operator | Run the reviewed seed export and load process from [#724](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/724). The governance lead reviews the data file, migration and catalogue update. The verifier confirms a clean rebuild has the same fingerprint. If #724 is unavailable, stop and record the block. |
+
+A cycle that closed before its source was declared (Intersect 2025 and 2026) is
+read and frozen once by hand instead; see the [Ekklesia backfill](../implementation/722-ekklesia-backfill.md).
 
 ## Settings and checks
 

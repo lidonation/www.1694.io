@@ -3646,13 +3646,7 @@
     "daoLink": "Mở phiếu bầu của DAO trên Clarity",
     "decisions": "Các quyết định đến nay",
     "notPublished": "Chưa công bố",
-    "passed": "Đã vượt qua thăm dò",
-    "historical": "{submitted} đề xuất nằm trong cuộc thăm dò; {passed} đã vượt qua.",
-    "closedAt": "Thăm dò đã đóng",
-    "stake": "Cổ phần đã phản hồi",
-    "historicalShares": "Tỷ lệ Có và Không của đề xuất này",
-    "unnamedGroup": "Nhóm này",
-    "sourceRead": "Nguồn đã đọc"
+    "unnamedGroup": "Nhóm này"
   },
   "pollResponse": {
     "title": "Phản hồi cuộc thăm dò",

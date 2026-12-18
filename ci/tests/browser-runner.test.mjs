@@ -899,7 +899,7 @@ test("every shard serves the #385 mechanism and result-state fixture routes", as
     const historic = await (
       await fetch(`${fixture.origin}/actions-proposals/209`)
     ).json();
-    assert.equal(historic.record.historicalPoll.passed, true);
+    assert.equal(historic.record.upstreamPoll.state, "historical-final");
   } finally {
     await fixture.close();
   }

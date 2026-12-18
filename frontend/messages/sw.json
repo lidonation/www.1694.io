@@ -3646,13 +3646,7 @@
     "daoLink": "Fungua kura ya DAO kwenye Clarity",
     "decisions": "Maamuzi hadi sasa",
     "notPublished": "Haijachapishwa",
-    "passed": "Zilizopita kwenye kura ya maoni",
-    "historical": "Mapendekezo {submitted} yalikuwa kwenye kura ya maoni; {passed} yalipita.",
-    "closedAt": "Kura ya maoni ilifungwa",
-    "stake": "Stake iliyojibu",
-    "historicalShares": "Sehemu za Ndiyo na Hapana za pendekezo hili",
-    "unnamedGroup": "Kikundi hiki",
-    "sourceRead": "Chanzo kilichosomwa"
+    "unnamedGroup": "Kikundi hiki"
   },
   "pollResponse": {
     "title": "Jibu kura ya maoni",

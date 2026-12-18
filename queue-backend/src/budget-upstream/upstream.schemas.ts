@@ -188,19 +188,21 @@ export const voterSummarySchema = z.looseObject({
   userId: id,
   lastVoteAt: date.nullish(),
 });
+/** One ballot's entry in a voter record; `projectVoter` applies it to the budget ballot only. */
+export const voterBallotSchema = z.looseObject({
+  _id: id,
+  status: ballotStatus,
+  votingPower: power,
+  proposals: z.array(
+    z.looseObject({ proposalId: id, vote: z.array(voteLabel) }),
+  ),
+});
 export const voterSchema = z.looseObject({
   userId: id,
   lastVoteDate: date.nullish(),
-  votes: z.array(
-    z.looseObject({
-      _id: id,
-      status: ballotStatus,
-      votingPower: power,
-      proposals: z.array(
-        z.looseObject({ proposalId: id, vote: z.array(voteLabel) }),
-      ),
-    }),
-  ),
+  // A voter record also lists other Ekklesia ballots, such as elections whose
+  // labels are candidate names. Their entries are not read.
+  votes: z.array(z.looseObject({ _id: id })),
 });
 
 export const voteSchema = z.looseObject({

@@ -2,13 +2,23 @@ import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 
-type Certification = {
-  snapshot: string;
-  at: string;
-  version: number;
-  fingerprint: string;
-  powers: 'captured' | 'powers_missing' | 'historical';
-};
+type Powers = 'captured' | 'powers_missing' | 'historical';
+type Certification =
+  | {
+      basis?: 'certified';
+      snapshot: string;
+      at: string;
+      version: number;
+      fingerprint: string;
+      powers: Powers;
+    }
+  | {
+      basis: 'legacy-final';
+      source: 'final';
+      resultsUpdatedAt: string | null;
+      fingerprint: string;
+      powers: Powers;
+    };
 
 @Injectable()
 export class CertifiedBudgetSnapshotReader {
@@ -23,15 +33,26 @@ export class CertifiedBudgetSnapshotReader {
       [group, cycle],
     );
     if (!row) return null;
-    const { snapshot, at, version, fingerprint, powers } = row.certification;
-    return {
+    const { certification } = row;
+    const common = {
       source: 'ekklesia' as const,
-      id: snapshot,
       capturedAt: row.frozen_at.toISOString(),
-      certifiedAt: at,
-      certifiedVersion: version,
-      fingerprint,
-      powers,
+      fingerprint: certification.fingerprint,
+      powers: certification.powers,
+    };
+    // Ekklesia published final results for this legacy ballot but never certified them.
+    if (certification.basis === 'legacy-final')
+      return {
+        ...common,
+        basis: 'legacy-final' as const,
+        resultsUpdatedAt: certification.resultsUpdatedAt,
+      };
+    return {
+      ...common,
+      basis: 'certified' as const,
+      id: certification.snapshot,
+      certifiedAt: certification.at,
+      certifiedVersion: certification.version,
     };
   }
 }

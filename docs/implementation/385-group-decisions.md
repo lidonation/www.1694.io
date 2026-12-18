@@ -36,13 +36,11 @@ renders counts but no percentages, powers or bar, even for malformed/stale field
 The response list uses only returned rows, marking retained withdrawn responses
 in words. It neither creates nor stores a tombstone for a deleted response.
 
-The API record adds `poll.proposalId` and optional `historicalPoll`. Historical
-summary projection reads the immutable 19 November research: exact Intersect
-2025 action membership, 194 submitted, 40 passed, recorded close, responding
-stake statement and source/read date. It does not import historical per-proposal
-shares, treat on-chain governance votes as poll shares, or change seeded records.
-A provider poll identity supersedes the historical stub. Other groups/cycles/actions
-cannot acquire this summary by title or date matching.
+The API record adds `poll.proposalId`. The historical 2025 summary that read the
+19 November research (`historicalPoll`) was retired by #722: the frozen Ekklesia
+record now gives each 2025 proposal its own final result, and a closed Ekklesia
+result decides a proposal that has no 1694 poll of its own
+([722](722-ekklesia-backfill.md)).
 
 ## Verification
 

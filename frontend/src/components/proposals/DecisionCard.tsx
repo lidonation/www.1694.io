@@ -1,6 +1,7 @@
 'use client';
 import { useFundingGroupCopy } from '@/hooks/useFundingGroupCopy';
 import { useId } from 'react';
+import type { z } from 'zod';
 import { useFormatter } from 'next-intl';
 import {
   Collapsible,
@@ -13,6 +14,7 @@ import { ExternalLink } from '@/components/ui/ExternalLink';
 import { focusRing } from '@/components/ui/classes';
 import { AdaAmount, DateValue } from '@/components/formatting/Values';
 import { FigureStub } from '@/components/budget/FigureStub';
+import { UpstreamPollSummary } from '@/components/budget/UpstreamPollSummary';
 import { recordHandoff } from '@/lib/external/recordHandoff';
 import { supportsPoll } from '@/lib/proposalScope';
 import type {
@@ -20,6 +22,7 @@ import type {
   DecisionFigure,
 } from '@/lib/decisionMechanism';
 import type { ProposalPollTally } from '@/hooks/useProposalPollTally';
+import type { syncedProposalPoll } from '@/lib/syncedProposal';
 import { useDecisionTranslations } from './useDecisionTranslations';
 
 export type PollResult =
@@ -27,17 +30,8 @@ export type PollResult =
   | { status: 'none' }
   | { status: 'failed'; retry: () => unknown }
   | { status: 'ready'; tally: ProposalPollTally }
-  | { status: 'not-imported'; summary: HistoricalPollSummary };
-export type HistoricalPollSummary = {
-  passed: boolean;
-  submitted: number;
-  passedCount: number;
-  closedAt: string;
-  respondingStake: string;
-  readAt?: string;
-  sourceName: string;
-  sourceUrl: string;
-};
+  // Ekklesia's final or certified result decides a synced budget proposal.
+  | { status: 'upstream'; poll: z.infer<typeof syncedProposalPoll> };
 type DecisionGroup = {
   name: string;
   slug?: string;
@@ -179,31 +173,8 @@ function PollResultContent({
         </Button>
       </div>
     );
-  if (poll.status === 'not-imported') {
-    const s = poll.summary;
-    const handoff = recordHandoff(s.sourceUrl, s.sourceName);
-    return (
-      <div className="space-y-space-3">
-        {s.passed && <Badge kind="success">{t('passed')}</Badge>}
-        <p>
-          {t('historical', { submitted: s.submitted, passed: s.passedCount })}
-        </p>
-        <p>
-          {t('closedAt')}: <DateValue value={s.closedAt} />
-        </p>
-        <p>
-          {t('stake')}: {s.respondingStake}
-        </p>
-        <FigureStub metric={t('historicalShares')} state="not-imported" />
-        {handoff && <ExternalLink handoff={handoff} label={s.sourceName} />}
-        {s.readAt && (
-          <p>
-            {t('sourceRead')}: <DateValue value={s.readAt} />
-          </p>
-        )}
-      </div>
-    );
-  }
+  if (poll.status === 'upstream')
+    return <UpstreamPollSummary poll={poll.poll} />;
   const { tally } = poll;
   const pending = tally.state === 'pending';
   const final = tally.state === 'final';
