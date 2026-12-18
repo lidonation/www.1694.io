@@ -6,7 +6,10 @@ import { HandleCache } from './handle-cache';
 import { HandleClient } from './handle-client';
 import { HandleRequestQueue } from './handle-request-queue';
 
+import { HandleController } from './handle.controller';
+
 @Module({
+  controllers: [HandleController],
   imports: [ConfigModule],
   providers: [
     HandleClient,

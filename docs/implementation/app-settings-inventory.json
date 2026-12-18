@@ -769,6 +769,7 @@
       "owner": "Platform Operations",
       "decision": "Network identity, authorization and proof trust boundaries; never CMS controlled.",
       "keys": [
+        "ADA_HANDLE_TRUSTED_PROXIES",
         "ADDER_NETWORK_MAGIC",
         "AUTH_ALLOWED_ORIGINS",
         "AUTH_LOGIN_DOMAIN",

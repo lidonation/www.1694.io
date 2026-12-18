@@ -21,7 +21,10 @@ export type VerifiedDefaultHandle = {
   checkedAt: string;
 };
 
-function holderAddress(input: string, networkId: number): string | undefined {
+export function holderAddress(
+  input: string,
+  networkId: number,
+): string | undefined {
   if (!HANDLE_ADDRESS.test(input)) return;
 
   let address: Address | undefined;
