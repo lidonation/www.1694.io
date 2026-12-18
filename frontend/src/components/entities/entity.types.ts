@@ -61,4 +61,6 @@ export type LinkedWalletProps = {
   /** How many other governance actions return their deposit to this address. */
   /** Null when the gateway could not count them. */
   otherActions: number | null;
+  /** Public and manager views only: never inside signing, proof or review. */
+  showHandle?: boolean;
 };
