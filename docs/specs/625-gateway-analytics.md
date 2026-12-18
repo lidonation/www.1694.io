@@ -156,6 +156,11 @@ series stays `unavailable` with its previous reason.
   `gateway_delegation_movements_gap` (sizes: `gateway_delegation_sizes_gap`).
 - A malformed or inconsistent window (wrong band count or ids, an epoch out of
   range or not settled, duplicates) is dropped as a gap, never repaired.
+- Key figures (Delegation tab): staked ADA, delegators and the under-500 band
+  read their series at the period's last epoch. When the series is `partial`
+  with `latest_epoch_not_settled` (every settled epoch present, only the open
+  tail missing), they read the newest settled epoch instead. Any other missing
+  last epoch stays `—`, never an earlier value.
 
 ### Preview staked-ADA pilot
 

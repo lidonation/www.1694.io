@@ -79,10 +79,22 @@ export function useDelegationContent(
   const money = (v: string | null | undefined) =>
     v === null || v === undefined ? '—' : formatAda(ada(v), 'headline');
   const last = response?.period.to ?? 0;
-  const staked =
-    response?.stakedAda.status === 'unavailable'
-      ? undefined
-      : response?.stakedAda.points.find((p) => p.epoch === last);
+  // Key figures read each series at the period's last epoch. When that epoch is
+  // only not settled yet (the backend reports no gap before it), they read the
+  // newest settled epoch instead; a missing settled epoch stays missing.
+  const newest = <T extends { epoch: number }>(
+    series: { status: string; reason?: string | null; points: T[] } | undefined,
+  ) => {
+    if (!series || series.status === 'unavailable') return undefined;
+    if (series.reason !== 'latest_epoch_not_settled')
+      return series.points.find((p) => p.epoch === last);
+    return series.points.reduce<T | undefined>(
+      (found, p) =>
+        p.epoch <= last && (!found || p.epoch > found.epoch) ? p : found,
+      undefined,
+    );
+  };
+  const staked = newest(response?.stakedAda);
   const withDelegation = staked
     ? BigInt(staked.delegatedToDReps) + BigInt(staked.automaticOptions)
     : null;
@@ -94,15 +106,17 @@ export function useDelegationContent(
     response?.delegators.status === 'unavailable'
       ? []
       : (response?.delegators.points ?? []);
-  const latestDelegators = delegates.find((p) => p.epoch === last)?.count;
+  const latestDelegators = newest(response?.delegators)?.count;
   const firstDelegators = delegates.find(
     (p) => p.epoch === response?.period.from,
   )?.count;
   const size =
-    response?.sizes.status !== 'unavailable' &&
-    response?.latestSize?.epoch === last
-      ? response.latestSize
-      : undefined;
+    response?.sizes.reason === 'latest_epoch_not_settled'
+      ? newest(response.sizes)
+      : response?.sizes.status !== 'unavailable' &&
+          response?.latestSize?.epoch === last
+        ? response.latestSize
+        : undefined;
   const small = size?.bands.find((b) => b.id === 'under500');
   const changes =
     response?.changes.status === 'unavailable'
