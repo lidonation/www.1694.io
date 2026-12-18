@@ -1,0 +1,16 @@
+# Use through cms/deploy.sh with an environment-local Ops values file.
+enabled: true
+environment: preview
+runtimeConfig:
+  network: preview
+  observerService: www-1694-backend-service
+  allowFrom:
+    namespace: voltaire-preview
+    podLabels: {app: nestjs, service: backend}
+workstreams:
+  allowFrom:
+    namespace: voltaire-preview
+    podLabels: {app: nextjs, service: frontend}
+siteDisplay:
+  frontendNamespace: voltaire-preview
+  frontendServiceLabel: frontend
