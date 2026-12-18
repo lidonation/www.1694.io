@@ -3646,13 +3646,7 @@
     "daoLink": "ClarityでDAOの投票を開く",
     "decisions": "これまでの決定",
     "notPublished": "未公開",
-    "passed": "ポールを通過",
-    "historical": "{submitted}件の提案がポールに含まれ、{passed}件が通過しました。",
-    "closedAt": "ポール終了",
-    "stake": "回答したステーク",
-    "historicalShares": "この提案の賛成と反対の割合",
-    "unnamedGroup": "このグループ",
-    "sourceRead": "ソース取得"
+    "unnamedGroup": "このグループ"
   },
   "pollResponse": {
     "title": "ポールに回答する",

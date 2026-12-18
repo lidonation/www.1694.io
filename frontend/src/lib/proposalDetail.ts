@@ -93,18 +93,6 @@ const recordSchema = z.object({
         .optional(),
     })
     .nullish(),
-  historicalPoll: z
-    .object({
-      passed: z.boolean(),
-      submitted: z.number().int().nonnegative(),
-      passedCount: z.number().int().nonnegative(),
-      closedAt: z.iso.datetime(),
-      readAt: z.string().optional(),
-      respondingStake: z.string(),
-      sourceName: z.string(),
-      sourceUrl: z.string(),
-    })
-    .nullish(),
   roundReportedFigures: z.array(decisionFigureSchema).optional(),
   requested: figure,
   action: z
@@ -221,6 +209,18 @@ export function proposalSourceId(
   if (!document) return undefined;
   const id = document.id === undefined ? routeId : String(document.id);
   return /^[1-9]\d{0,14}$/.test(id) ? id : undefined;
+}
+/**
+ * Ekklesia's final or certified result for a synced budget proposal that has no 1694
+ * poll of its own. Once the ballot has closed, that record decides the proposal.
+ */
+export function closedUpstreamPoll(
+  record: ProposalDetail['record'] | undefined,
+) {
+  const poll = record?.upstreamPoll;
+  return poll && poll.state !== 'live' && !record.poll?.proposalId
+    ? poll
+    : null;
 }
 // The app route can receive the on-chain separator still URL-escaped.
 export function normalizeProposalRouteId(id: string) {

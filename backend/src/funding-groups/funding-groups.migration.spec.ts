@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import catalogue from './data/catalogue.json';
-import current from './data/catalogue-v2.json';
+import current from './data/catalogue-v3.json';
 import { historicalCatalogueSchema } from './funding-groups.schema';
 import {
   validateCatalogue,
@@ -30,6 +30,24 @@ describe('initial funding migration inputs', () => {
     expect(createHash('sha256').update(bytes).digest('hex')).toBe(
       '19dcc3ee98efa952946467a49e350ea2d07ffde2a6ff10adf0e159096e5aff31',
     );
+  });
+  it('current catalogue declares exactly the reviewed Intersect upstream sources', () => {
+    const sources = new Map(
+      current.cycles.flatMap((cycle) =>
+        'upstream' in cycle
+          ? [[`${cycle.groupSlug}/${cycle.slug}`, cycle.upstream]]
+          : [],
+      ),
+    );
+    expect(Object.fromEntries(sources)).toEqual({
+      'intersect/2025-cardano-budget': {
+        ballotId: '680d1b63565577986442d123',
+      },
+      'intersect/cardano-budget-2026': {
+        moduleVoteSlug: 'cardano-budget-2026',
+        ballotId: '6a1512d782978c99456fe6de',
+      },
+    });
   });
   it('current catalogue round-trips exactly, with independent PRAGMA and unverified Amaru roles', () => {
     const parsed = validateCatalogue(current);

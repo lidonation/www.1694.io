@@ -46,6 +46,8 @@ historical source material, not directly imported directory records.
 The original catalogue and `1796175000000-FundingGroups` remain byte-identical.
 `catalogue-v2.json` is the reviewed, frozen forward catalogue; tests pin both
 versions. Future editorial updates need a new version, not edits to these files.
+`catalogue-v3.json` (#722) started as v2 plus the two Intersect upstream sources.
+It is the editorial catalogue `seed-funding-groups.ts` imports; no migration pins it.
 
 `1796389800000-FundingDirectoryIdentity` runs in TypeORM's migration transaction,
 using the existing catalogue advisory lock. It snapshots the affected **existing**

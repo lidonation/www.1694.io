@@ -66,14 +66,26 @@ export class BudgetUpstreamVotersStore {
     @Optional() private readonly certifiedFreeze?: CertifiedFreezeStore,
   ) {}
 
+  /** `only` limits a hand-run pass, such as a backfill, to the named cycles. */
   async run(
     resume?: VoterPassProgress,
     checkpoint?: (value: VoterPassProgress) => Promise<void>,
+    only?: readonly CycleKey[],
   ) {
-    const cycles: CycleKey[] = await this.db.query(`
+    const cycles = (
+      await this.db.query<CycleKey[]>(`
       SELECT group_slug, cycle_slug FROM budget_upstream_source
       WHERE frozen_at IS NULL AND ballot_id IS NOT NULL AND ballot_voting IS NOT NULL
-      ORDER BY group_slug, cycle_slug`);
+      ORDER BY group_slug, cycle_slug`)
+    ).filter(
+      (cycle) =>
+        !only ||
+        only.some(
+          (key) =>
+            key.group_slug === cycle.group_slug &&
+            key.cycle_slug === cycle.cycle_slug,
+        ),
+    );
     let list: Awaited<ReturnType<EkklesiaClient['listVoters']>> | undefined;
     let listStartedAt: number | undefined;
     const errors: unknown[] = [];

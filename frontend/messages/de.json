@@ -3646,13 +3646,7 @@
     "daoLink": "Abstimmung der DAO auf Clarity öffnen",
     "decisions": "Bisherige Entscheidungen",
     "notPublished": "Nicht veröffentlicht",
-    "passed": "Umfrage bestanden",
-    "historical": "{submitted} Vorschläge waren in der Umfrage; {passed} haben bestanden.",
-    "closedAt": "Umfrage geschlossen",
-    "stake": "Stake der Antwortenden",
-    "historicalShares": "Ja- und Nein-Anteile dieses Vorschlags",
-    "unnamedGroup": "Diese Gruppe",
-    "sourceRead": "Quelle gelesen"
+    "unnamedGroup": "Diese Gruppe"
   },
   "pollResponse": {
     "title": "Auf die Umfrage antworten",

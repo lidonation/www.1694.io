@@ -79,3 +79,40 @@ test('open cycle never calls a result final', () => {
   expect(container.textContent).not.toMatch(/final/i);
   expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
 });
+test('a closed Ekklesia ballot decides a synced proposal; no 1694 or GovTool tally is read', async () => {
+  const detail = detailFromEnvelope(envelope)!;
+  detail.record!.cycle.state = 'closed';
+  detail.record!.upstreamPoll = {
+    yesShare: 75.04,
+    responses: 104,
+    state: 'historical-final',
+    certifiedAt: null,
+  };
+  const { container } = renderUi(<ProposalDecision id="20" detail={detail} />);
+  expect(hook).toHaveBeenCalledWith(undefined);
+  expect(screen.getByText('Historical final result')).toBeInTheDocument();
+  await expectNoAxeViolations(container);
+});
+test('a live upstream tally does not replace the 1694 poll while voting is open', () => {
+  const detail = detailFromEnvelope(envelope)!;
+  detail.record!.upstreamPoll = {
+    yesShare: 50,
+    responses: 2,
+    state: 'live',
+    certifiedAt: null,
+  };
+  renderUi(<ProposalDecision id="20" detail={detail} />);
+  expect(hook).toHaveBeenCalledWith('20');
+});
+test('a proposal with its own 1694 poll keeps it, even after Ekklesia certifies', () => {
+  const detail = detailFromEnvelope(envelope)!;
+  detail.record!.poll = { proposalId: '20' };
+  detail.record!.upstreamPoll = {
+    yesShare: 50,
+    responses: 2,
+    state: 'certified',
+    certifiedAt: '2026-06-19T15:47:55.674Z',
+  };
+  renderUi(<ProposalDecision id="20" detail={detail} />);
+  expect(hook).toHaveBeenCalledWith('20');
+});

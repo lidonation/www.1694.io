@@ -12,7 +12,6 @@ import {
 } from './synced-proposals.reader';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-import { historicalPollSummary } from './historical-poll';
 import { FundingGroupsService } from '../funding-groups/funding-groups.service';
 import {
   CycleMandateService,
@@ -270,9 +269,6 @@ export class ProposalRecordService {
       awarded: row.awarded,
       paid,
       poll: row.poll ? { proposalId: row.poll.proposalId } : null,
-      historicalPoll: row.poll?.proposalId
-        ? null
-        : historicalPollSummary(group.slug, cycle.slug, row.action?.id),
       reportedFigures: row.reportedFigures ?? null,
       overallReportedFigures: group.reportedFigures,
       roundReportedFigures: [

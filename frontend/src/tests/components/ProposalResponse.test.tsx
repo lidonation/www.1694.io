@@ -307,3 +307,19 @@ test('withdrawal rereads the public tally and poll once each, not twice', async 
   expect(poll).toHaveBeenCalledTimes(2);
   observers.forEach((unsubscribe) => unsubscribe());
 });
+test('a proposal decided by a closed Ekklesia ballot takes no 1694 response', () => {
+  const detail = detailFromEnvelope(envelope)!;
+  detail.record!.upstreamPoll = {
+    yesShare: 75.04,
+    responses: 104,
+    state: 'certified',
+    certifiedAt: '2026-06-20T00:00:00.000Z',
+  };
+  const { container } = renderUi(
+    <QueryClientProvider client={new QueryClient()}>
+      <ProposalResponse id="20" detail={detail} />
+    </QueryClientProvider>,
+  );
+  expect(container).toBeEmptyDOMElement();
+  expect(get).not.toHaveBeenCalled();
+});

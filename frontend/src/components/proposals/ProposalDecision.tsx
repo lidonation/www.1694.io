@@ -5,7 +5,11 @@ import {
   useProposalPollTally,
 } from '@/hooks/useProposalPollTally';
 import { supportsPoll } from '@/lib/proposalScope';
-import { proposalSourceId, type ProposalDetail } from '@/lib/proposalDetail';
+import {
+  closedUpstreamPoll,
+  proposalSourceId,
+  type ProposalDetail,
+} from '@/lib/proposalDetail';
 import { DecisionCard, type PollResult } from './DecisionCard';
 
 export function ProposalDecision({
@@ -19,13 +23,14 @@ export function ProposalDecision({
   const group = record?.group ?? { name: '', mechanism: undefined };
   const enabled = supportsPoll(group);
   const sourceId = record?.poll?.proposalId ?? proposalSourceId(detail, id);
+  // A closed Ekklesia record is the authority; it is not mixed with a 1694 or GovTool tally.
+  const upstream = closedUpstreamPoll(record);
   const tally = useProposalPollTally(
-    enabled && !record?.historicalPoll ? sourceId : undefined,
+    enabled && !upstream ? sourceId : undefined,
   );
   const search = useSearchParams();
   let poll: PollResult = { status: 'loading' };
-  if (record?.historicalPoll)
-    poll = { status: 'not-imported', summary: record.historicalPoll };
+  if (upstream) poll = { status: 'upstream', poll: upstream };
   else if (!sourceId || isNoPollError(tally.error)) poll = { status: 'none' };
   else if (tally.isError)
     poll = { status: 'failed', retry: () => tally.refetch() };

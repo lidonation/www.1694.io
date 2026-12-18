@@ -139,13 +139,21 @@ describe('Ekklesia client', () => {
     expect(detail.votes[0].votingPower).toBe('9007199254740993');
   });
 
-  it('rejects unknown voter labels', async () => {
+  it('leaves other ballots in a voter record to the budget projection, but requires their IDs', async () => {
     const detail = structuredClone(voter);
     detail.votes[0].proposals[0].vote = ['Maybe'];
     const client = new EkklesiaClient(config, limit, () =>
       Promise.resolve(json(detail)),
     );
-    await expect(client.getVoter(voter.userId)).rejects.toThrow();
+    // projectVoter rejects an unknown label on the budget ballot it reads.
+    const { data } = await client.getVoter(voter.userId);
+    expect(data.votes[0]).toMatchObject({
+      proposals: [{ vote: ['Maybe'] }, { vote: ['No'] }],
+    });
+    const unidentified = new EkklesiaClient(config, limit, () =>
+      Promise.resolve(json({ ...voter, votes: [{ status: 'closed' }] })),
+    );
+    await expect(unidentified.getVoter(voter.userId)).rejects.toThrow();
   });
 
   it('rejects fractional voting power that rounds to an integer', async () => {

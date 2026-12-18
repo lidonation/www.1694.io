@@ -1,5 +1,10 @@
 import { expect, it } from 'vitest';
-import { canonicalJson, certification } from './certified-freeze.contract';
+import {
+  canonicalJson,
+  certification,
+  LEGACY_FINAL_BALLOTS,
+  legacyFinal,
+} from './certified-freeze.contract';
 
 const result = {
   id: 'a',
@@ -48,6 +53,50 @@ it('requires a complete certification and a matching post-vote voter pass', () =
   expect(() =>
     certification(ballot, pass, [result, { ...result, id: 'b', version: 2 }]),
   ).toThrow('Mixed Ekklesia certification');
+});
+
+it('freezes final legacy results only for the approved 2025 ballot', () => {
+  const legacy = { ...ballot, id: '680d1b63565577986442d123' };
+  const legacyPass = { ...pass, ballotId: legacy.id };
+  const final = [
+    { id: 'a', final: true, updatedAt: '2025-05-08T09:15:47.730Z' },
+    { id: 'b', final: true, updatedAt: '2025-05-07T00:00:00.000Z' },
+  ];
+  expect([...LEGACY_FINAL_BALLOTS]).toEqual([legacy.id]);
+  // The observed 2025 shape still fails the default certified gate.
+  expect(
+    certification(legacy, legacyPass, [
+      { id: 'a', snapshot: null, version: null, at: null },
+      { id: 'b', snapshot: null, version: null, at: null },
+    ]),
+  ).toBeNull();
+  expect(legacyFinal(legacy, legacyPass, final)).toEqual({
+    basis: 'legacy-final',
+    source: 'final',
+    resultsUpdatedAt: '2025-05-08T09:15:47.730Z',
+  });
+  expect(
+    legacyFinal(
+      legacy,
+      legacyPass,
+      final.map((row) => ({ ...row, updatedAt: null })),
+    ),
+  ).toMatchObject({ resultsUpdatedAt: null });
+  expect(legacyFinal(ballot, pass, final)).toBeNull();
+  expect(
+    legacyFinal({ ...legacy, status: 'open' }, legacyPass, final),
+  ).toBeNull();
+  expect(legacyFinal(legacy, legacyPass, final.slice(1))).toBeNull();
+  expect(
+    legacyFinal(legacy, legacyPass, [final[0], { ...final[1], final: false }]),
+  ).toBeNull();
+  expect(legacyFinal(legacy, undefined, final)).toBeNull();
+  expect(
+    legacyFinal(legacy, { ...legacyPass, startedAt: legacy.end }, final),
+  ).toBeNull();
+  expect(
+    legacyFinal(legacy, { ...legacyPass, proposalIds: ['a'] }, final),
+  ).toBeNull();
 });
 
 it('serializes object keys in canonical order, including integer-like names', () => {
