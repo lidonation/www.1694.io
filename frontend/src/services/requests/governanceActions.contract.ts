@@ -103,4 +103,6 @@ export type GovernanceActionVotesPage = z.infer<
 >;
 export type GovernanceActionVote = GovernanceActionVotesPage['items'][number];
 export type ActionRead<T> =
-  { kind: 'ok'; data: T } | { kind: 'not-found' } | { kind: 'unavailable' };
+  | { kind: 'ok'; data: T }
+  | { kind: 'not-found' }
+  | { kind: 'unavailable'; upstreamStatus?: number };

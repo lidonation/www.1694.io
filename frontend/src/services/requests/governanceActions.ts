@@ -10,6 +10,7 @@ import {
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import {
   type ActionRead,
+  type GovernanceActionFrameRecord,
   governanceActionsPage,
   governanceActionFrameRecord,
   governanceActionVotesPage,
@@ -23,6 +24,7 @@ async function read<T>(
   schema: z.ZodType<T>,
   params = new URLSearchParams(),
   signal?: AbortSignal,
+  includeUpstreamStatus = false,
 ): Promise<ActionRead<T>> {
   try {
     const base = process.env.NEXT_PUBLIC_BASE_URL_API?.replace(/\/$/, '');
@@ -41,7 +43,10 @@ async function read<T>(
         : AbortSignal.timeout(READ_TIMEOUT_MS),
     });
     if (response.status === 404) return { kind: 'not-found' };
-    if (!response.ok) return { kind: 'unavailable' };
+    if (!response.ok)
+      return includeUpstreamStatus
+        ? { kind: 'unavailable', upstreamStatus: response.status }
+        : { kind: 'unavailable' };
     const parsed = schema.safeParse(await response.json());
     return parsed.success
       ? { kind: 'ok', data: parsed.data }
@@ -60,7 +65,11 @@ export function getGovernanceActions(
   return read('/governance-actions', governanceActionsPage, params, signal);
 }
 
-export async function getGovernanceAction(id: string, signal?: AbortSignal) {
+export async function getGovernanceAction(
+  id: string,
+  signal?: AbortSignal,
+  { includeUpstreamStatus = false } = {},
+): Promise<ActionRead<GovernanceActionFrameRecord>> {
   const canonical = canonicalGovernanceActionId(id);
   if (!canonical) return { kind: 'not-found' } as const;
   const result = await read(
@@ -68,6 +77,7 @@ export async function getGovernanceAction(id: string, signal?: AbortSignal) {
     governanceActionFrameRecord,
     undefined,
     signal,
+    includeUpstreamStatus,
   );
   return result.kind === 'ok' && result.data.id !== canonical
     ? ({ kind: 'unavailable' } as const)
