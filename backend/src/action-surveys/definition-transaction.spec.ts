@@ -49,7 +49,7 @@ test('one signed transaction preserves definition indices and hashes the exact I
   expect(tx.body().outputs().get(0).address().to_hex()).toBe(address.to_hex());
   vi.unstubAllEnvs();
   expect(
-    tx.auxiliary_data()?.metadata()?.get(C.BigNum.from_str('674')),
+    tx.auxiliary_data()?.metadata()?.get(C.BigNum.from_str('16940')),
   ).toBeDefined();
   expect(tx.body().auxiliary_data_hash().to_hex()).toBe(
     C.hash_auxiliary_data(tx.auxiliary_data()).to_hex(),

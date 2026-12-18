@@ -283,15 +283,13 @@ it('packs and measures actual signed CBOR with individual vote anchors and CIP-1
     tx.sign_and_add_vkey_signature(platform);
     const aux = tx.auxiliary_data();
     expect(
-      aux
-        .metadata()
-        .get(C.BigNum.from_str('674'))
-        .as_map()
-        .get_str('msg')
-        .as_list()
-        .get(0)
-        .as_text(),
-    ).toBe('Built with 1694.io');
+      JSON.parse(
+        C.decode_metadatum_to_json_str(
+          aux.metadata().get(C.BigNum.from_str('16940')),
+          C.MetadataJsonSchema.BasicConversions,
+        ),
+      ),
+    ).toEqual({ app: '1694.io', v: 1 });
     expect(tx.body().auxiliary_data_hash().to_hex()).toBe(
       C.hash_auxiliary_data(aux).to_hex(),
     );
