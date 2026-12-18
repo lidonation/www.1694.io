@@ -15,6 +15,7 @@ import { NotificationPreferencesController } from './notification-preferences.co
 import { AdderNotifications } from './adder-notifications';
 import {
   AdderNotificationsController,
+  NotificationDiscordController,
   NotificationTelegramController,
 } from './adder-notifications.controller';
 
@@ -32,6 +33,7 @@ import {
     NotificationPreferencesController,
     AdderNotificationsController,
     NotificationTelegramController,
+    NotificationDiscordController,
   ],
   providers: [
     NotificationsService,

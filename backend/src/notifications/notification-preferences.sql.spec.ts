@@ -6,6 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { VotingCenterNotices1796426000000 } from '../migrations/1796426000000-VotingCenterNotices';
 import { NotificationSubscriptions1797001006000 } from '../migrations/1797001006000-NotificationSubscriptions';
 import { AdderNotifications1797001007000 } from '../migrations/1797001007000-AdderNotifications';
+import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
 import { AdderNotifications } from './adder-notifications';
@@ -75,6 +76,7 @@ beforeAll(async () => {
     await new VotingCenterNotices1796426000000().up(runner);
     await new NotificationSubscriptions1797001006000().up(runner);
     await new AdderNotifications1797001007000().up(runner);
+    await new DiscordNotifications1797001016754().up(runner);
     await new NotificationPreferences1797001015000().up(runner);
   } finally {
     await runner.release();
@@ -83,7 +85,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   if (db.isInitialized)
     await db.query(
-      'TRUNCATE notification, notification_subscription, notification_preference, notification_adder_delivery, notification_adder_vote, notification_telegram_link, notification_telegram_job CASCADE',
+      'TRUNCATE notification, notification_subscription, notification_preference, notification_adder_delivery, notification_adder_vote, notification_telegram_link, notification_telegram_job, notification_discord_link, notification_discord_job CASCADE',
     );
 });
 afterAll(async () => {
@@ -95,14 +97,26 @@ afterAll(async () => {
 describe.skipIf(!url)('notification preferences (real PostgreSQL)', () => {
   it('defaults every available event on and lists only what the role receives', async () => {
     expect(await preferences.list(owner)).toEqual([
-      { event: 'followed-drep-vote', channels: { site: true, telegram: true } },
+      {
+        event: 'followed-drep-vote',
+        channels: { site: true, telegram: true, discord: true },
+      },
       {
         event: 'delegated-drep-vote',
-        channels: { site: true, telegram: null },
+        channels: { site: true, telegram: null, discord: null },
       },
-      { event: 'drep-reply', channels: { site: true, telegram: null } },
-      { event: 'new-action', channels: { site: true, telegram: null } },
-      { event: 'deadline', channels: { site: true, telegram: null } },
+      {
+        event: 'drep-reply',
+        channels: { site: true, telegram: null, discord: null },
+      },
+      {
+        event: 'new-action',
+        channels: { site: true, telegram: null, discord: null },
+      },
+      {
+        event: 'deadline',
+        channels: { site: true, telegram: null, discord: null },
+      },
     ]);
     expect(
       (await preferences.list({ role: 'spo', credential: 'pool1' })).map(

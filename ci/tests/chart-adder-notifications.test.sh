@@ -15,7 +15,7 @@ check_network() {
   shift 2
   render "$@" > "$scratch/off"
   grep -A1 'name: ADDER_NOTIFICATIONS_ENABLED' "$scratch/off" | grep -q 'value: "false"'
-  if grep -Eq 'ADDER_NETWORK_MAGIC|ADDER_NOTIFICATION_WEBHOOK_SECRET|NOTIFICATION_TELEGRAM_' "$scratch/off"; then
+  if grep -Eq 'ADDER_NETWORK_MAGIC|ADDER_NOTIFICATION_WEBHOOK_SECRET|NOTIFICATION_TELEGRAM_|NOTIFICATION_DISCORD_' "$scratch/off"; then
     echo "Disabled $network must not reference delivery credentials" >&2
     exit 1
   fi
@@ -27,7 +27,12 @@ check_network() {
     grep -A4 "name: $key" "$scratch/on" | grep -q "name: \"www-1694-notifications-$network\""
     grep -A4 "name: $key" "$scratch/on" | grep -q "key: $key"
   done
-  [ "$(awk '/^# Source: /{source=$3} /name: (ADDER_|NOTIFICATION_TELEGRAM_)/{print source}' "$scratch/on" | sort -u)" = 'www-1694/templates/deployment.backend.yaml' ]
+  # Discord keys are optional so a network without a Discord app still starts.
+  for key in NOTIFICATION_DISCORD_CLIENT_ID NOTIFICATION_DISCORD_CLIENT_SECRET NOTIFICATION_DISCORD_BOT_TOKEN NOTIFICATION_DISCORD_REDIRECT_URI NOTIFICATION_DISCORD_INVITE_URL; do
+    grep -A5 "name: $key" "$scratch/on" | grep -q "name: \"www-1694-notifications-$network\""
+    grep -A5 "name: $key" "$scratch/on" | grep -q 'optional: true'
+  done
+  [ "$(awk '/^# Source: /{source=$3} /name: (ADDER_|NOTIFICATION_TELEGRAM_|NOTIFICATION_DISCORD_)/{print source}' "$scratch/on" | sort -u)" = 'www-1694/templates/deployment.backend.yaml' ]
 }
 
 check_network preview 2 -f chart/values.contabo.yaml

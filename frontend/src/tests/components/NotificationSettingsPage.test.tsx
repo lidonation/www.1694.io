@@ -50,7 +50,7 @@ function mount() {
 
 beforeEach(() => get.mockReset());
 
-test('shows only the on-site inbox and Telegram channels, and followed DReps', async () => {
+test('shows the on-site inbox, Telegram and Discord channels, and followed DReps', async () => {
   serve(telegram());
   mount();
   expect(
@@ -60,7 +60,7 @@ test('shows only the on-site inbox and Telegram channels, and followed DReps', a
   const channels = screen.getByRole('region', { name: 'Channels' });
   expect(
     [...channels.querySelectorAll('h3')].map((h) => h.textContent),
-  ).toEqual(['On-site inbox', 'Telegram']);
+  ).toEqual(['On-site inbox', 'Telegram', 'Discord']);
   expect(await screen.findByText('Connected')).toBeVisible();
   expect(screen.queryByTestId('telegram-relink')).toBeNull();
   await expectNoAxeViolations(document.body);
