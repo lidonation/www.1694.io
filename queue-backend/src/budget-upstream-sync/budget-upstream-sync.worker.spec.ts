@@ -4,7 +4,16 @@ import { resolve } from 'node:path';
 import type { ConfigService } from '@nestjs/config';
 import { DelayedError } from 'bullmq';
 import { DataSource } from 'typeorm';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+  afterEach,
+  beforeEach,
+} from 'vitest';
 import { BudgetUpstreamStorage1797001009000 } from '../../../backend/src/migrations/1797001009000-BudgetUpstreamStorage';
 import { BudgetUpstreamVoterSync1797001010000 } from '../../../backend/src/migrations/1797001010000-BudgetUpstreamVoterSync';
 import { BudgetUpstreamSyncStore } from './budget-upstream-sync.store';
@@ -13,6 +22,9 @@ import { EkklesiaClient } from '../budget-upstream/ekklesia.client';
 import { ProposalModuleClient } from '../budget-upstream/proposal-module.client';
 import { readCycle } from './budget-upstream-sync.read';
 import { BudgetUpstreamSyncWorker } from './budget-upstream-sync.worker';
+
+beforeEach(() => vi.stubEnv('BUDGET_UPSTREAM_SYNC_ENABLED', 'true'));
+afterEach(() => vi.unstubAllEnvs());
 
 const fixture = (name: string) =>
   JSON.parse(
@@ -209,6 +221,7 @@ describe('budget upstream sync', () => {
     const worker = new BudgetUpstreamSyncWorker(
       { run } as never,
       { add } as never,
+      { report: vi.fn() } as never,
     );
     const job = { id: 'repeat:proposal:1', progress: 0 } as never;
     await worker.process(job);
@@ -231,6 +244,7 @@ describe('budget upstream sync', () => {
     const worker = new BudgetUpstreamSyncWorker(
       { run } as never,
       { add } as never,
+      { report: vi.fn() } as never,
     );
     await expect(
       worker.process({ id: 'one-hour', progress: 0 } as never),
@@ -244,6 +258,7 @@ describe('budget upstream sync', () => {
     const worker = new BudgetUpstreamSyncWorker(
       { run } as never,
       { add } as never,
+      { report: vi.fn() } as never,
     );
     const moveToDelayed = vi.fn();
     const job = { moveToDelayed, progress: 0 } as never;
@@ -430,4 +445,19 @@ describe.skipIf(!databaseUrl)('budget upstream PostgreSQL publication', () => {
       )[0].record.state,
     ).toBe('open');
   });
+});
+
+it('ignores queued proposal work when unset', async () => {
+  vi.stubEnv('BUDGET_UPSTREAM_SYNC_ENABLED', undefined);
+  const run = vi.fn(),
+    add = vi.fn(),
+    report = vi.fn();
+  await new BudgetUpstreamSyncWorker(
+    { run } as never,
+    { add } as never,
+    { report } as never,
+  ).process({ progress: 0 } as never);
+  expect(run).not.toHaveBeenCalled();
+  expect(add).not.toHaveBeenCalled();
+  expect(report).not.toHaveBeenCalled();
 });

@@ -82,6 +82,8 @@ spec:
             {{- include "www-1694.databaseEnv" . | nindent 12 }}
             - name: DATABASE_URL
               value: "postgresql://$(DATABASE_USERNAME):$(DATABASE_PASSWORD)@www-1694-cnpg-pooler:5432/$(DATABASE_NAME)"
+            - name: BUDGET_UPSTREAM_SYNC_ENABLED
+              value: {{ .Values.queue.budgetUpstreamSyncEnabled | default false | quote }}
             - name: EKKLESIA_API_URL
               value: {{ .Values.queue.ekklesiaApiUrl | quote }}
             - name: INTERSECT_PROPOSAL_MODULE_URL

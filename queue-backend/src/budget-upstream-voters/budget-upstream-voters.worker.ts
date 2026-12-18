@@ -1,3 +1,4 @@
+import { budgetUpstreamSyncEnabled } from '../budget-upstream/sync-enabled';
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
 import { DelayedError, Job } from 'bullmq';
@@ -19,6 +20,7 @@ export class BudgetUpstreamVotersWorker extends WorkerHost {
   }
 
   async process(job: Job, token?: string) {
+    if (!budgetUpstreamSyncEnabled()) return;
     const progress =
       typeof job.progress === 'object' && 'revision' in job.progress
         ? (job.progress as VoterPassProgress)

@@ -122,3 +122,4 @@ image-build-backend:
 db-stats:
 	@echo "📊 App database statistics:"
 	@docker exec -it voltaire_db psql -U voltaire -d 1694 -c "SELECT 'drep profiles' AS table_name, COUNT(*) AS count FROM drep UNION ALL SELECT 'signatures', COUNT(*) FROM signature UNION ALL SELECT 'entities', COUNT(*) FROM entities UNION ALL SELECT 'funding cycles', COUNT(*) FROM funding_cycles ORDER BY table_name;"
+	@docker exec -it voltaire_db psql -U voltaire -d 1694 -c "SELECT group_slug, cycle_slug, last_success_at, last_error, frozen_at FROM budget_upstream_source ORDER BY group_slug, cycle_slug;"

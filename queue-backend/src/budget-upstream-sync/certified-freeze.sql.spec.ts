@@ -12,6 +12,8 @@ import { BudgetCloseFromGateway1796425500000 } from '../../../backend/src/migrat
 import { BudgetUpstreamStorage1797001009000 } from '../../../backend/src/migrations/1797001009000-BudgetUpstreamStorage';
 import { BudgetUpstreamVoterSync1797001010000 } from '../../../backend/src/migrations/1797001010000-BudgetUpstreamVoterSync';
 import { BudgetUpstreamFreeze1797001012000 } from '../../../backend/src/migrations/1797001012000-BudgetUpstreamFreeze';
+import { BudgetUpstreamAlerts1797001014000 } from '../../../backend/src/migrations/1797001014000-BudgetUpstreamAlerts';
+import { BudgetSyncAlertService } from './budget-sync-alert.service';
 import ballot from '../../../backend/test/fixtures/ekklesia/2026-ballot.json';
 import proposals from '../../../backend/test/fixtures/ekklesia/2026-proposals.json';
 import moduleProposals from '../../../backend/test/fixtures/ekklesia/module-proposals.json';
@@ -24,6 +26,9 @@ import { BudgetUpstreamSyncStore } from './budget-upstream-sync.store';
 import { CertifiedFreezeStore } from './certified-freeze.store';
 import { ClosePowersReader } from './close-powers.reader';
 
+const alertConfig = new ConfigService({
+  BUDGET_UPSTREAM_ALERT_SLACK_WEBHOOK_URL: '',
+});
 const url = process.env.BUDGET_TEST_DATABASE_URL;
 const schema = `upstream_freeze_${randomUUID().replaceAll('-', '')}`;
 const admin = new DataSource({ type: 'postgres', url });
@@ -48,6 +53,10 @@ beforeAll(async () => {
     await migration.up(queryRunner);
     await migration.down(queryRunner);
     await migration.up(queryRunner);
+    const alerts = new BudgetUpstreamAlerts1797001014000();
+    await alerts.up(queryRunner);
+    await alerts.down(queryRunner);
+    await alerts.up(queryRunner);
   });
 });
 
@@ -244,13 +253,19 @@ it.runIf(Boolean(url))(
       );
     }
     expect(await freeze.freeze(key)).toBe(false);
-    phase = 'recertified';
+    const alerts = new BudgetSyncAlertService(db, alertConfig);
     const logger = vi
-      .spyOn(freeze['logger'], 'error')
+      .spyOn(alerts['logger'], 'error')
       .mockImplementation(() => {});
+    await alerts.report();
+    expect(logger).not.toHaveBeenCalled();
+    phase = 'recertified';
     await sync.run();
     await sync.run();
-    expect(logger).toHaveBeenCalledOnce();
+    await Promise.all([alerts.report(), alerts.report()]);
+    expect(logger).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('re-certified'),
+    );
     expect(
       await db.query(
         `SELECT observed_version FROM budget_upstream_recertification`,
@@ -262,5 +277,32 @@ it.runIf(Boolean(url))(
       ),
     ).toEqual([frozen]);
     expect(await results.tally(proposals.data[0]._id)).toEqual(tally);
+  },
+);
+
+it.runIf(Boolean(url))(
+  'claims only a four-hour-stale alert, once per cycle per UTC day across replicas',
+  async () => {
+    await db.query(`INSERT INTO funding_cycles (group_slug,slug,position,start_date,end_date,record)
+    SELECT 'intersect', slug, position, DATE '2026-01-01', DATE '2026-12-31', '{}'::jsonb
+    FROM (VALUES ('stale',100), ('fresh',101), ('never',102), ('frozen',103)) AS fixtures(slug,position)`);
+    await db.query(`INSERT INTO budget_upstream_source (group_slug,cycle_slug,module_vote_slug,last_success_at,frozen_at)
+    VALUES ('intersect','stale','stale',now()-interval '4 hours',NULL),
+    ('intersect','fresh','fresh',now()-interval '2 hours',NULL),
+    ('intersect','frozen','frozen',now()-interval '4 hours',now()),
+    ('intersect','never','never',NULL,NULL)`);
+    const alerts = new BudgetSyncAlertService(db, alertConfig);
+    const logger = vi
+      .spyOn(alerts['logger'], 'error')
+      .mockImplementation(() => {});
+    await Promise.all([alerts.report(), alerts.report()]);
+    expect(logger).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('intersect/stale'),
+    );
+    await db.query(
+      `UPDATE budget_upstream_alert SET alert_day = alert_day - 1 WHERE cycle_slug = 'stale'`,
+    );
+    await alerts.report();
+    expect(logger).toHaveBeenCalledTimes(2);
   },
 );

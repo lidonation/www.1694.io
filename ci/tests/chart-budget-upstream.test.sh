@@ -8,9 +8,15 @@ render() {
 assert_env() {
   printf '%s\n' "$1" | grep -A1 -F -- "- name: $2" | grep -Fq -- "value: \"$3\""
 }
-rendered=$(render)
-assert_env "$rendered" EKKLESIA_API_URL https://intersect.ekklesia.vote/api/v0
-assert_env "$rendered" INTERSECT_PROPOSAL_MODULE_URL https://hydra-voting.intersectmbo.org/api/v0
+check_network() {
+  rendered=$(render "$@")
+  assert_env "$rendered" EKKLESIA_API_URL https://intersect.ekklesia.vote/api/v0
+  assert_env "$rendered" INTERSECT_PROPOSAL_MODULE_URL https://hydra-voting.intersectmbo.org/api/v0
+  assert_env "$rendered" BUDGET_UPSTREAM_SYNC_ENABLED false
+}
+check_network -f chart/values.contabo.yaml
+check_network -f chart/values.prod.yaml -f chart/values.contabo.yaml
+assert_env "$(render --set queue.budgetUpstreamSyncEnabled=true)" BUDGET_UPSTREAM_SYNC_ENABLED true
 rendered=$(render --set-string queue.ekklesiaApiUrl=https://ekklesia.invalid/api/v0,queue.intersectProposalModuleUrl=https://module.invalid/api/v0)
 assert_env "$rendered" EKKLESIA_API_URL https://ekklesia.invalid/api/v0
 assert_env "$rendered" INTERSECT_PROPOSAL_MODULE_URL https://module.invalid/api/v0

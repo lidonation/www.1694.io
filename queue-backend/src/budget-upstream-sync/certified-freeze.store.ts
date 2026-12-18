@@ -215,16 +215,12 @@ export class CertifiedFreezeStore {
           cycle.version,
         );
         if (version <= cycle.version) continue;
-        const inserted = await this.db.query<{ observed_version: number }[]>(
+        await this.db.query(
           `INSERT INTO budget_upstream_recertification
           (group_slug,cycle_slug,observed_day,observed_version) VALUES ($1,$2,(now() AT TIME ZONE 'UTC')::date,$3)
-          ON CONFLICT DO NOTHING RETURNING observed_version`,
+          ON CONFLICT DO NOTHING`,
           [cycle.group_slug, cycle.cycle_slug, version],
         );
-        if (inserted.length)
-          this.logger.error(
-            `Ekklesia re-certified ${cycle.group_slug}/${cycle.cycle_slug}: version ${cycle.version} → ${version}; frozen data unchanged`,
-          );
       } catch (error) {
         this.logger.warn(
           `Could not check frozen Ekklesia cycle ${cycle.group_slug}/${cycle.cycle_slug} (${error instanceof Error ? error.name : 'unknown error'})`,
