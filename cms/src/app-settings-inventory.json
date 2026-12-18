@@ -257,5 +257,12 @@
     "scope": "Deployment or tooling",
     "status": "excluded",
     "reason": "Runtime settings source, read token and refresh bounds (#727); deployment-owned bootstrap, never editable in the CMS."
+  },
+  {
+    "id": "editorial-cms-bootstrap",
+    "owner": "Platform Operations",
+    "scope": "Deployment or tooling",
+    "status": "excluded",
+    "reason": "Private CMS reader origins for site display and CIP-1694 workstreams; deployment-only, never editable in the CMS."
   }
 ]

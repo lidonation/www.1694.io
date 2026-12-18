@@ -41,7 +41,7 @@ Enable the source with a parity revision before changing any live value. #729 wi
 4. App values: `backend.runtimeConfig.sourceUrl` (`http://<release>-payload.<cms-namespace>.svc.cluster.local:3000/runtime-config/current`) and `backend.runtimeConfig.readTokenSecret`. Deploy.
 5. Check `/healthz/runtime-config` until it shows `status: fresh`, `revision: 1`, `divergentFromBaseline: []`. That is the parity proof required before any reader switches. It compares backend-env settings only; before #729 switches a frontend-only setting, confirm its id is still absent from the published revision. Stop the CMS (Preview only, with approval) and confirm the public site and backend health are unaffected and the status turns `stale`.
 
-To turn runtime settings off, clear the two backend values. The app returns to `env` status and deployment values; stored revisions stay as history.
+To turn runtime settings off, clear the two backend values in a reviewed rollout. The app returns to `env` status and deployment values; stored revisions stay as history. **Source-disabled is not the outage fail-safe.** Before disabling the source, make sure an affected workflow cannot resume from its deployment baseline while its Payload pause is bypassed. See the [Payload rollout and recovery runbook](payload-rollout-recovery.html) for the approval and reversal steps.
 
 
 ## Read-side rollout (#729)
