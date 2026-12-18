@@ -10,6 +10,7 @@ export const preferenceOptions = {
   adaAmounts: ['full', 'short'],
   dates: ['date', 'relative'],
   timeOfDay: ['utc', 'local'],
+  adaHandles: ['show', 'hide'],
 } as const;
 
 export type Preferences = {
@@ -20,6 +21,7 @@ export interface PreferencesSnapshot {
   readonly preferences: Readonly<Preferences>;
   readonly resolvedTheme: Exclude<Preferences['theme'], 'system'>;
   readonly status: PreferenceStatus;
+  readonly hydrated: boolean;
 }
 
 export function defaultPreferences(
@@ -33,5 +35,6 @@ export function defaultPreferences(
     adaAmounts: preferenceOptions.adaAmounts[0],
     dates: preferenceOptions.dates[0],
     timeOfDay: preferenceOptions.timeOfDay[0],
+    adaHandles: preferenceOptions.adaHandles[0],
   };
 }

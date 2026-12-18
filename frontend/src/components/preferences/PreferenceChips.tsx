@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Field, FieldLabel } from '@ui-sdk/react/field';
 import { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/react/radio';
 import { Icon } from '@/components/ui/Icon';
@@ -19,7 +19,7 @@ export function PreferenceChips<T extends string>({
   options: ReadonlyArray<{ value: T; label: string }>;
   value: T;
   onChange: (value: T) => void;
-  example?: string;
+  example?: ReactNode;
 }) {
   const descriptionId = useId();
   return (

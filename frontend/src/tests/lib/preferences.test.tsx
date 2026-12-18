@@ -29,7 +29,7 @@ function saved() {
   return JSON.parse(localStorage.getItem(PREFERENCES_KEY) || 'null');
 }
 
-test('seven browser defaults are data and no entry is written on mount', () => {
+test('browser defaults include Show and no entry is written on mount', () => {
   const write = vi.spyOn(Storage.prototype, 'setItem');
   const { result } = renderHook(usePreferences);
   expect(result.current.preferences).toEqual(defaultPreferences('de'));
@@ -40,7 +40,7 @@ test('seven browser defaults are data and no entry is written on mount', () => {
     'cexplorer',
     'adastat',
   ]);
-  expect(Object.keys(result.current.preferences)).toHaveLength(7);
+  expect(result.current.preferences.adaHandles).toBe('show');
 });
 
 test.each(['fr-FR', ''])(
@@ -146,6 +146,7 @@ test('sparse writes apply all choices at once across hook consumers', () => {
       adaAmounts: 'short',
       dates: 'relative',
       timeOfDay: 'local',
+      adaHandles: 'hide',
     }),
   );
   expect(second.result.current.preferences).toEqual(

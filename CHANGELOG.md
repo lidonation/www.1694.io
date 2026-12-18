@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Added
+
+- Add a Show or Hide preference for automatic ADA Handle display and lookups.
+
 ## [v2.23.1](https://github.com/lidonation/www.1694.io/releases/tag/v2.23.1) 2026-12-18
 
 ## [v2.23.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.23.0) 2026-12-18

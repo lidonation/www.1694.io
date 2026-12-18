@@ -64,7 +64,7 @@ async function choose(group: string, choice: string) {
   return radio;
 }
 
-test('seven ordered groups, privacy, labelled chips and examples; no save button or route', async () => {
+test('eight ordered groups, privacy, labelled chips and examples; no save button or route', async () => {
   const { dialog } = await open();
   expect(
     within(dialog)
@@ -82,6 +82,7 @@ test('seven ordered groups, privacy, labelled chips and examples; no save button
     'Ada amounts',
     'Dates',
     'Time of day',
+    'ADA Handles',
   ]);
   expect(
     within(dialog).getByRole('combobox', { name: 'Language' }),
@@ -93,7 +94,7 @@ test('seven ordered groups, privacy, labelled chips and examples; no save button
     within(dialog).queryByRole('button', { name: /^Save$/ }),
   ).not.toBeInTheDocument();
   expect(window.location.href).toMatch(/\/en\/dreps\/list\?search=ada#votes$/);
-  expect(within(dialog).getAllByText(/^Example:/)).toHaveLength(3);
+  expect(within(dialog).getAllByText(/^Example:/)).toHaveLength(4);
   await expectNoAxeViolations(dialog);
 });
 
@@ -168,7 +169,24 @@ test('availability follows the shared governance-page signal when no override is
   }
 });
 
-test('reset restores seven defaults, removes storage and Undo restores all values; Undo ends on close', async () => {
+test('Handle Hide saves immediately and reset and Undo update the example', async () => {
+  const { dialog } = await open();
+  expect(within(dialog).getByRole('radio', { name: 'Show' })).toBeChecked();
+  expect(within(dialog).getByText('$hopper')).toBeVisible();
+  expect(await choose('ADA Handles', 'Hide')).toBeChecked();
+  expect(JSON.parse(localStorage.getItem(PREFERENCES_KEY)!)).toMatchObject({
+    v: 1,
+    adaHandles: 'hide',
+  });
+  expect(within(dialog).queryByText('$hopper')).not.toBeInTheDocument();
+  expect(within(dialog).getByText(/stake1u8k4…q2m7/)).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }));
+  expect(within(dialog).getByText('$hopper')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+  expect(within(dialog).queryByText('$hopper')).not.toBeInTheDocument();
+});
+
+test('reset restores defaults, removes storage and Undo restores all values; Undo ends on close', async () => {
   const { opener } = await open();
   act(() => {
     updatePreferences({
