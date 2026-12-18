@@ -23,6 +23,7 @@ import { hostedMetadataSchema } from './metadata-document.schema';
 import {
   gatewayDrepProfile,
   publicGatewayProfile,
+  recoverGatewayDrepMetadata,
 } from './gateway-drep-profile';
 import {
   ForbiddenException,
@@ -135,7 +136,7 @@ export class DrepService {
       throw new ServiceUnavailableException(
         'DRep lookup is temporarily unavailable',
       );
-    const [profileMetrics, live, delegatorCount] = await Promise.all([
+    const [profileMetrics, live, delegatorCount, metadata] = await Promise.all([
       getProfileMetrics(
         this.blockfrostService,
         profile.detail.drep_id,
@@ -143,6 +144,7 @@ export class DrepService {
       ),
       loadLiveStake(this.blockfrostService),
       readProfileDelegatorCount(this.blockfrostService, profile.detail.drep_id),
+      recoverGatewayDrepMetadata(profile, this.metadataFetcher),
     ]);
     const stake = liveStakeFor(live, profile.detail.drep_id);
     const previous =
@@ -151,22 +153,25 @@ export class DrepService {
         ? stake?.previous_epoch
         : undefined;
     return {
-      ...publicGatewayProfile(profile, {
-        ...claim,
-        view: drepVoterId,
-        profile_metrics: {
-          ...profileMetrics,
-          ...(previous
-            ? {
-                previous_epoch: {
-                  ...profileMetrics.previous_epoch,
-                  live_stake: lovelaceAsAdaOrNull(previous.lovelace),
-                  live_stake_as_of: previous.as_of,
-                },
-              }
-            : {}),
+      ...publicGatewayProfile(
+        { ...profile, metadata },
+        {
+          ...claim,
+          view: drepVoterId,
+          profile_metrics: {
+            ...profileMetrics,
+            ...(previous
+              ? {
+                  previous_epoch: {
+                    ...profileMetrics.previous_epoch,
+                    live_stake: lovelaceAsAdaOrNull(previous.lovelace),
+                    live_stake_as_of: previous.as_of,
+                  },
+                }
+              : {}),
+          },
         },
-      }),
+      ),
       delegation_vote_count: delegatorCount,
       ...(stake
         ? {
@@ -426,9 +431,13 @@ export class DrepService {
     if (profile.status === 'not-found') return null;
     if (profile.status !== 'found')
       throw new ServiceUnavailableException('Profile details could not load');
-    switch (profile.metadata.status) {
+    const metadata = await recoverGatewayDrepMetadata(
+      profile,
+      this.metadataFetcher,
+    );
+    switch (metadata.status) {
       case 'loaded':
-        return profile.metadata.document;
+        return metadata.document;
       case 'none':
       case 'missing':
         return null;

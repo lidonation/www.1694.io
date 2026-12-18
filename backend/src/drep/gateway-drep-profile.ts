@@ -1,10 +1,12 @@
 import { bech32 } from 'bech32';
+import { blake2bHex } from 'blakejs';
 import { z } from 'zod';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { MAX_ADA_SUPPLY_LOVELACE } from '../common/ada-supply';
 import { drepProfileFields } from '../common/drep-profile-fields';
 import { METADATA_MAX_BYTES } from '../common/metadata-limits';
 import { snapshotDrepAlias } from '../governance/delegator-stake.sql';
+import type { MetadataFetcher } from './metadata-fetcher';
 import {
   formatLovelaceAsAda,
   isVotingOption,
@@ -207,6 +209,49 @@ export function gatewayDrepProfile(
   };
   void result.then(settle, () => settle());
   return result;
+}
+
+// Share the fallback between the profile endpoints for the lifetime of the
+// partial gateway result. The next gateway refresh can retry transient failures.
+const recoveredMetadata = new WeakMap<FoundProfile, Promise<Metadata>>();
+const ipfsAnchor =
+  /^(?:ipfs:\/\/|https:\/\/ipfs\.io\/ipfs\/)(Qm[1-9A-HJ-NP-Za-km-z]{44}|b[a-z2-7]{20,})(\/[^?#]*)?$/;
+
+export function recoverGatewayDrepMetadata(
+  profile: FoundProfile,
+  fetcher: MetadataFetcher,
+): Promise<Metadata> {
+  const { metadata } = profile;
+  if (metadata.status !== 'unavailable' || !metadata.anchor)
+    return Promise.resolve(metadata);
+  const { anchor } = metadata;
+  const match = ipfsAnchor.exec(anchor.url);
+  if (!match) return Promise.resolve(metadata);
+  const cached = recoveredMetadata.get(profile);
+  if (cached !== undefined) return cached;
+
+  const recovery = (async (): Promise<Metadata> => {
+    let bytes: Buffer;
+    try {
+      bytes = await fetcher.fetch(
+        `ipfs://${match[1]}${match[2] ?? ''}`,
+        profileTimeoutMs,
+      );
+    } catch {
+      return metadata;
+    }
+    if (blake2bHex(bytes, undefined, 32) !== anchor.hash)
+      return { status: 'invalid', anchor };
+    try {
+      const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      const document = documentSchema.parse(JSON.parse(text));
+      return { status: 'loaded', anchor, document };
+    } catch {
+      return { status: 'invalid', anchor };
+    }
+  })();
+  recoveredMetadata.set(profile, recovery);
+  return recovery;
 }
 
 export function publicGatewayMetadata(source: Metadata) {
