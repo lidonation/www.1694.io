@@ -58,6 +58,8 @@ export const pulseNamespaces = [
 
 export const proposalDetailNamespaces = [
   'budgetFigures',
+  'delegators',
+  'directory',
   'ekklesiaResults',
   'entityParts',
   'mandateAction',
@@ -70,6 +72,8 @@ export const proposalDetailNamespaces = [
 ] as const satisfies readonly ClientNamespace[];
 
 export const noteThreadNamespaces = [
+  'delegators',
+  'directory',
   'homePanels',
   'noteComposer',
   'noteDelete',

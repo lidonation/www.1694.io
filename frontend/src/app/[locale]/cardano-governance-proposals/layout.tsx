@@ -4,6 +4,8 @@ export default routeMessagesLayout([
   'budgetFigures',
   'cycleFigures',
   'cycleSummary',
+  'delegators',
+  'directory',
   'ekklesiaResults',
   'entityParts',
   'mandateAction',

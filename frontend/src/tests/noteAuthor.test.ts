@@ -37,3 +37,12 @@ test('author pictures load through the API media proxy, never the DRep-chosen ho
   );
   expect(picture(undefined)).toBeUndefined();
 });
+
+test('marks only a name published on the validated DRep as a published name', () => {
+  const base = { view: id, drep_id: 7 } as SingleDRep;
+  expect(noteAuthorFromDRep(id, base)?.publishedName).toBeNull();
+  expect(
+    noteAuthorFromDRep(id, { ...base, drep_name: ' Ada ' })?.publishedName,
+  ).toBe('Ada');
+  expect(noteAuthorFromDRep(other, { ...base, drep_name: 'Ada' })).toBeNull();
+});

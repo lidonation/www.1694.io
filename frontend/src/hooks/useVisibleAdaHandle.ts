@@ -5,6 +5,7 @@ import { sessionGeneration } from '@/auth/sessionState';
 import { parseDisplayHandle } from '@/components/ui/ADAHandleChip';
 import { CONFIGURED_NETWORK, urls } from '@/constants/urls';
 import { useAuth } from '@/context/authContext';
+import { handleDRepId } from '@/lib/handleDRepId';
 import { getShowAdaHandles, useShowAdaHandles } from './useShowAdaHandles';
 import type {
   CheckedAdaHandle,
@@ -87,6 +88,7 @@ async function lookup(entries: Entry[], retry = false) {
       `${urls.baseServerUrl.replace(/\/$/, '')}/handles/lookup`,
       {
         method: 'POST',
+        signal: AbortSignal.timeout(15000),
         credentials: 'omit',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ addresses }),
@@ -177,7 +179,12 @@ export function useVisibleAdaHandle(
   const show = useShowAdaHandles();
   const { isAuthenticated } = useAuth();
   const session = sessionGeneration();
-  const id = address?.trim() ?? '';
+  const trimmed = address?.trim() ?? '';
+  // Callers pass CIP-105 or CIP-129 DRep IDs; the endpoint takes CIP-129
+  // only. Anything else still has to pass isLookupIdentifier below.
+  const id = trimmed.startsWith('drep')
+    ? (handleDRepId(trimmed) ?? trimmed)
+    : trimmed;
   // Each deployment has exactly one network. Never send foreign identities
   // to the configured endpoint, even during a network transition.
   const enabled =

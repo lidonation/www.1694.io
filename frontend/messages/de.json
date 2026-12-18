@@ -2895,6 +2895,7 @@
     "imageQuota": "Du hast das Upload-Limit erreicht. Versuche es später erneut.",
     "imageFailed": "Das Bild konnte nicht hochgeladen werden. Dein Text ist noch im Eingabefeld.",
     "privacy": "Alle, die diese Notiz lesen können, können deine Antwort lesen. Sie wird mit deiner Stake-Adresse angezeigt und du kannst sie später entfernen.",
+    "privacyHandle": "Dein ADA Handle {handle} wird ebenfalls angezeigt.",
     "send": "Antwort senden",
     "sending": "Wird gesendet…",
     "preview": "Vorschau",

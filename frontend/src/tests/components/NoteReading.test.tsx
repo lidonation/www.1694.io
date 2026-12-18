@@ -1,11 +1,23 @@
-import { render, screen } from '@testing-library/react';
+import { bech32 } from 'bech32';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
 import messagesCatalog from '../../../messages/en.json';
-import { NoteReading } from '@/components/dreps/notes/NoteReading';
+import {
+  NoteAuthorRow,
+  NoteReading,
+} from '@/components/dreps/notes/NoteReading';
 import { urls } from '@/constants/urls';
 import type { ReadableNote } from '@/services/requests/getNoteDetail';
 const messages = messagesCatalog.noteDetail;
+const handleState = vi.hoisted(() => ({ handle: null as string | null }));
+vi.mock('@/hooks/useVisibleAdaHandle', () => ({
+  useVisibleAdaHandle: (id: string | null) => ({
+    ref: () => {},
+    result: id && handleState.handle ? { handle: handleState.handle } : null,
+    status: 'settled',
+  }),
+}));
 vi.mock('@/navigation', () => ({
   Link: ({ children, href, ...props }) => (
     <a href={href} {...props}>
@@ -56,7 +68,11 @@ function view(sharing: ReadableNote['visibility'] = 'everyone') {
     <NextIntlClientProvider
       locale="en"
       timeZone="UTC"
-      messages={{ noteDetail: messages, ui: messagesCatalog.ui }}
+      messages={{
+        noteDetail: messages,
+        ui: messagesCatalog.ui,
+        directory: messagesCatalog.directory,
+      }}
     >
       <NoteReading author={author} note={{ ...note, visibility: sharing }} />
     </NextIntlClientProvider>,
@@ -107,7 +123,11 @@ test('small files keep a meaningful localized size instead of 0 MB', () => {
     <NextIntlClientProvider
       locale="en"
       timeZone="UTC"
-      messages={{ noteDetail: messages, ui: messagesCatalog.ui }}
+      messages={{
+        noteDetail: messages,
+        ui: messagesCatalog.ui,
+        directory: messagesCatalog.directory,
+      }}
     >
       <NoteReading
         author={author}
@@ -147,4 +167,52 @@ test('audience precedes conversation in source order; private notes have no conv
   expect(
     screen.queryByRole('button', { name: /sign in to respond/i }),
   ).toBeNull();
+});
+
+test('an unnamed verified author shows the handle without changing the profile link', () => {
+  handleState.handle = 'ada@drep';
+  const id = bech32.encode(
+    'drep',
+    bech32.toWords(new Uint8Array(28).fill(1)),
+    200,
+  );
+  const result = render(
+    <NextIntlClientProvider
+      locale="en"
+      messages={{
+        noteDetail: messages,
+        ui: messagesCatalog.ui,
+        directory: messagesCatalog.directory,
+      }}
+    >
+      <NoteAuthorRow author={{ ...author, id, publishedName: null }} />
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByText('ADA Handle $ada@drep')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'View profile' })).toHaveAttribute(
+    'href',
+    `/dreps/${id}/timeline`,
+  );
+  result.unmount();
+  handleState.handle = null;
+});
+
+test('author ID copy control copies only the full ID', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+  render(
+    <NextIntlClientProvider
+      locale="en"
+      messages={{
+        noteDetail: messages,
+        ui: messagesCatalog.ui,
+        directory: messagesCatalog.directory,
+      }}
+    >
+      <NoteAuthorRow author={author} />
+    </NextIntlClientProvider>,
+  );
+  fireEvent.click(screen.getByRole('button', { name: /Copy DRep ID/ }));
+  await waitFor(() => expect(writeText).toHaveBeenCalledWith(author.id));
+  vi.unstubAllGlobals();
 });

@@ -9,6 +9,8 @@ import {
   CollapsibleTrigger,
 } from '@ui-sdk/react/collapsible';
 import { Badge } from '@/components/ui/Badge';
+import { shortenDRepId } from '@/lib/drepListIdentity';
+import { ActivityDRepIdentity } from '@/components/timeline/ActivityHandleIdentity';
 import { Button } from '@/components/ui/Button';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { focusRing } from '@/components/ui/classes';
@@ -311,9 +313,11 @@ function PollResultContent({
                     key={row.id}
                     className="border-border-subtle rounded-small p-space-3 space-y-space-2 min-w-0 border"
                   >
-                    <p className="type-label wrap-anywhere" translate="no">
-                      {row.drepId}
-                    </p>
+                    <ActivityDRepIdentity
+                      id={row.drepId}
+                      fallback={shortenDRepId(row.drepId)}
+                      rowKey={`poll:${row.id}`}
+                    />
                     <dl className="space-y-space-2">
                       <div>
                         <dt className="text-text-secondary">{t('response')}</dt>
