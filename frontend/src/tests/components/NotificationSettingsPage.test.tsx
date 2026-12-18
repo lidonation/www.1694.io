@@ -9,6 +9,7 @@ import {
   resetRoleMenuForTests,
 } from '@/components/roles/roleMenu';
 import axiosInstance from '@/services/axiosInstance';
+import { resetNotificationRoleForTests } from '@/hooks/useNotificationRole';
 import { expectNoAxeViolations, renderUi } from './ui/helpers';
 
 vi.mock('@/services/axiosInstance', () => ({
@@ -77,7 +78,11 @@ function mount(client = new QueryClient()) {
   );
 }
 
+const settingsReads = () =>
+  get.mock.calls.filter(([path]) => String(path).startsWith('/voting-center/'));
+
 beforeEach(() => {
+  resetNotificationRoleForTests();
   get.mockReset();
   resetRoleMenuForTests();
 });
@@ -150,9 +155,7 @@ test('a stakeholder session without a delegation points to the Voting Center', a
   expect(
     await screen.findByRole('link', { name: 'Go to the Voting Center' }),
   ).toBeVisible();
-  expect(get.mock.calls.map(([path]) => path)).toEqual([
-    '/auth/governance/session',
-  ]);
+  expect(settingsReads()).toEqual([]);
 });
 
 test('without a governance session the page points to the Voting Center', async () => {
@@ -180,9 +183,7 @@ test('waits for the session recheck before starting settings reads with a cached
   );
   mount(client);
   expect(screen.getByText('Checking your governance session…')).toBeVisible();
-  expect(get.mock.calls.map(([path]) => path)).toEqual([
-    '/auth/governance/session',
-  ]);
+  expect(settingsReads()).toEqual([]);
   await act(async () => recheck.resolve({ data: session }));
   expect(
     await screen.findByRole('checkbox', {
@@ -232,4 +233,92 @@ test('a temporary preferences failure leaves an exit and can be retried without 
   fireEvent.click(grid.getByRole('button', { name: 'Try again' }));
   expect(await grid.findByRole('checkbox', { name: /on-site/i })).toBeChecked();
   expect(attempts).toBe(2);
+});
+
+const stakeAccount: GovernanceSession = {
+  role: 'stakeholder',
+  credential: 'stake-a',
+  expiresAt: '2027-01-01T00:00:00Z',
+  linkedAccount: true,
+};
+const linkedDrep: GovernanceSession = {
+  role: 'drep',
+  credential: 'drep-linked',
+  expiresAt: '2027-01-01T00:00:00Z',
+};
+type Config = { params?: { role?: string } } | undefined;
+function serveRoles(roles: GovernanceSession[], active = stakeAccount) {
+  get.mockImplementation(async (path, config?: Config) => {
+    if (path === '/auth/governance/session') return { data: active };
+    if (path === '/auth/governance/roles') return { data: roles };
+    const role = config?.params?.role;
+    const owner =
+      role === 'drep'
+        ? { role: 'drep', credential: linkedDrep.credential }
+        : { role: 'delegator', credential: stakeAccount.credential };
+    if (path === '/voting-center/telegram' || path === '/voting-center/discord')
+      return { data: { ...telegram(), ...owner } };
+    if (path === '/voting-center/notification-preferences')
+      return { data: { ...owner, events: [] } };
+    return {
+      data: { ...owner, enabled: true, items: [{ drep: `${role}-follow` }] },
+    };
+  });
+}
+
+test('a stake-account sign-in with a claimed DRep reads settings as the DRep, with no delegation', async () => {
+  serveRoles([linkedDrep, stakeAccount]);
+  mount();
+  expect(await screen.findByText('drep-follow')).toBeVisible();
+  expect(screen.queryByText(/could not load/i)).toBeNull();
+  expect(settingsReads().length).toBeGreaterThan(0);
+  for (const [, config] of settingsReads())
+    expect(config).toMatchObject({ params: { role: 'drep' } });
+});
+
+test('with DRep and delegator roles verified, a picker switches which role the settings are for', async () => {
+  serveRoles([linkedDrep, { ...stakeAccount, delegatedTo: 'drep1someone' }], {
+    ...stakeAccount,
+    delegatedTo: 'drep1someone',
+  });
+  mount();
+  expect(await screen.findByText('drep-follow')).toBeVisible();
+  const picker = screen.getByRole('radiogroup', {
+    name: 'Notification settings for',
+  });
+  fireEvent.click(
+    within(picker).getByRole('radio', { name: 'Cardanizen / Stakeholder' }),
+  );
+  expect(await screen.findByText('delegator-follow')).toBeVisible();
+  expect(
+    within(picker).getByRole('radio', { name: 'Cardanizen / Stakeholder' }),
+  ).toBeChecked();
+});
+
+test('a role picked in another tab is followed here', async () => {
+  serveRoles([linkedDrep, { ...stakeAccount, delegatedTo: 'drep1someone' }], {
+    ...stakeAccount,
+    delegatedTo: 'drep1someone',
+  });
+  mount();
+  expect(await screen.findByText('drep-follow')).toBeVisible();
+  act(() => {
+    localStorage.setItem('notification-role', 'delegator');
+    window.dispatchEvent(
+      new StorageEvent('storage', {
+        key: 'notification-role',
+        newValue: 'delegator',
+      }),
+    );
+  });
+  expect(await screen.findByText('delegator-follow')).toBeVisible();
+});
+
+test('a single verified role shows no picker', async () => {
+  serveRoles([linkedDrep], linkedDrep);
+  mount();
+  expect(await screen.findByText('drep-follow')).toBeVisible();
+  expect(
+    screen.queryByRole('radiogroup', { name: 'Notification settings for' }),
+  ).toBeNull();
 });

@@ -59,4 +59,41 @@ describe('notification preference controller', () => {
     expect(preferences.list).not.toHaveBeenCalled();
     expect(preferences.set).not.toHaveBeenCalled();
   });
+
+  it('acts for the role the request names, not the active role', async () => {
+    const drep = { role: 'drep', credential: 'drep1owner' } as const;
+    const require = vi.fn().mockResolvedValue(drep);
+    const preferences = { list: vi.fn().mockResolvedValue([]), set: vi.fn() };
+    const controller = build({ require }, preferences);
+    const named = { query: { role: 'drep' } } as unknown as Request;
+    expect(await controller.list(named)).toEqual({ ...drep, events: [] });
+    expect(require).toHaveBeenLastCalledWith(named, 'drep');
+    await controller.set(request, { ...drep, ...change });
+    expect(require).toHaveBeenLastCalledWith(request, 'drep');
+    await controller.list(request);
+    expect(require).toHaveBeenLastCalledWith(request, undefined);
+  });
+
+  it('acts for a stakeholder write as the delegator it is verified as', async () => {
+    const require = vi.fn().mockResolvedValue(owner);
+    const controller = build({ require }, { set: vi.fn() });
+    await expect(
+      controller.set(request, { ...owner, role: 'stakeholder', ...change }),
+    ).rejects.toThrow('Governance session changed');
+    expect(require).toHaveBeenLastCalledWith(request, 'delegator');
+  });
+
+  it('rejects an unknown role before reading the session', async () => {
+    const require = vi.fn();
+    const controller = build({ require }, { list: vi.fn() });
+    await expect(
+      controller.list({ query: { role: 'keyholder' } } as unknown as Request),
+    ).rejects.toMatchObject({ status: 400 });
+    await expect(
+      controller.list({
+        query: { role: ['drep', 'spo'] },
+      } as unknown as Request),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(require).not.toHaveBeenCalled();
+  });
 });

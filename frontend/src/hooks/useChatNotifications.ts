@@ -5,8 +5,7 @@ import type { GovernanceSession } from '@/auth/governanceSession';
 import { votingCenterKey } from '@/components/votingCenter/useVotingCenter';
 import axiosInstance from '@/services/axiosInstance';
 import {
-  readForNotificationSession,
-  requireSameSession,
+  readNotificationRole,
   sessionBody,
   type SessionEcho,
 } from './notificationSession';
@@ -68,15 +67,13 @@ export function useChatNotifications(
       !query.state.error
         ? CHAT_POLL_MS
         : false,
-    queryFn: async ({ client, signal }) => {
-      const { data } = await readForNotificationSession(
+    queryFn: ({ client, signal }) =>
+      readNotificationRole<ChatStatus>(
         client,
         session,
         signal,
-        () => axiosInstance.get<ChatStatus>(pathOf(channel), { signal }),
-      );
-      return requireSameSession(data, session);
-    },
+        pathOf(channel),
+      ),
   });
 }
 

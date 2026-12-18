@@ -17,10 +17,8 @@ import { Icon } from '@/components/ui/Icon';
 import { tooltipContent } from '@/components/ui/classes';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
 import { Link, useRouter } from '@/navigation';
-import { useQuery } from '@tanstack/react-query';
 import {
   endGovernanceSession,
-  getVerifiedRoles,
   type GovernanceSession,
   switchGovernanceRole,
   type GovernanceRole,
@@ -28,6 +26,7 @@ import {
 import {
   useGovernanceSession,
   useSetGovernanceSession,
+  useVerifiedRoles,
 } from '@/components/votingCenter/useVotingCenter';
 import { RolePicker } from '@/components/roles/RolePicker';
 import {
@@ -76,13 +75,8 @@ export function WalletDropdown() {
   const governance = useGovernanceSession(menuOpen);
   const activeRole = governance.data ?? null;
   const claim = useSessionDrepClaim(menuOpen);
-  const roles = useQuery({
-    queryKey: ['voting-center', 'menu-roles'],
-    queryFn: getVerifiedRoles,
-    enabled: menuOpen,
-    retry: false,
-  });
-  const verifiedRoles = Array.isArray(roles.data) ? roles.data : [];
+  const roles = useVerifiedRoles(menuOpen);
+  const verifiedRoles = roles.data ?? [];
   const {
     profileId,
     voterId,

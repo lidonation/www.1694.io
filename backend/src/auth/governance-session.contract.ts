@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import { z } from 'zod';
 
 export const votingCenterRoleSchema = z.enum([
@@ -12,6 +13,22 @@ export const governanceRoleSchema = z.enum([
   'keyholder',
 ]);
 export type VotingCenterRole = z.infer<typeof votingCenterRoleSchema>;
+
+/**
+ * The Voting Center role a request names (a query parameter or the expected
+ * owner of a write), for `require`. A stakeholder acts as a delegator. Absent
+ * means the active role; anything else is a 400.
+ */
+export function requestedVotingRole(
+  value: unknown,
+): VotingCenterRole | undefined {
+  if (value === undefined) return undefined;
+  const role = votingCenterRoleSchema.safeParse(
+    value === 'stakeholder' ? 'delegator' : value,
+  );
+  if (!role.success) throw new BadRequestException('Unknown governance role');
+  return role.data;
+}
 const credential = z.string().min(1).max(128);
 export const governanceIdentitySchema = z.object({
   role: governanceRoleSchema,

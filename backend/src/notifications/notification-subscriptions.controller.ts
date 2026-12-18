@@ -14,8 +14,9 @@ import { GovernanceSessionService } from '../auth/governance-session.service';
 import { ZodValidationPipe } from '../common/validation';
 import { NotificationSubscriptions } from './notification-subscriptions';
 import {
+  expectedNotificationOwner,
   expectedNotificationOwnerSchema,
-  requireExpectedNotificationOwner,
+  notificationOwner,
 } from './notification-owner';
 
 const bodySchema = expectedNotificationOwnerSchema
@@ -36,7 +37,7 @@ export class NotificationSubscriptionsController {
   @Get()
   @Header('Cache-Control', 'no-store')
   async list(@Req() request: Request) {
-    const owner = await this.sessions.require(request);
+    const owner = await notificationOwner(this.sessions, request);
     return {
       role: owner.role,
       credential: owner.credential,
@@ -49,10 +50,7 @@ export class NotificationSubscriptionsController {
   @Header('Cache-Control', 'no-store')
   async add(@Req() request: Request, @Body(bodyPipe) body: SubscriptionBody) {
     await this.subscriptions.add(
-      requireExpectedNotificationOwner(
-        await this.sessions.require(request),
-        body,
-      ),
+      await expectedNotificationOwner(this.sessions, request, body),
       body.drep,
     );
   }
@@ -64,10 +62,7 @@ export class NotificationSubscriptionsController {
     @Body(bodyPipe) body: SubscriptionBody,
   ) {
     await this.subscriptions.remove(
-      requireExpectedNotificationOwner(
-        await this.sessions.require(request),
-        body,
-      ),
+      await expectedNotificationOwner(this.sessions, request, body),
       body.drep,
     );
   }

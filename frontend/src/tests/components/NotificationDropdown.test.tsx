@@ -70,6 +70,7 @@ vi.mock(
         typeof import('@/components/votingCenter/useVotingCenter')
       >()
     ).votingCenterSession,
+    useVerifiedRoles: () => ({ data: [], isPending: false }),
     useGovernanceSession: () => ({
       data: state.governance,
       refetch: async () => ({ data: state.governance }),
@@ -360,7 +361,11 @@ test('a Voting Center session alone sees its notice and uses its own mark-read e
       }),
     );
   });
-  expect(state.votingMark).toHaveBeenCalledWith(99, true);
+  expect(state.votingMark).toHaveBeenCalledWith(
+    99,
+    true,
+    expect.objectContaining({ role: state.governance?.role }),
+  );
   expect(state.read).not.toHaveBeenCalled();
   expect(state.votingRefetch).toHaveBeenCalled();
 });
@@ -423,7 +428,11 @@ test('folds a run of votes by one DRep into a named group with each choice and a
       })[0],
     );
   });
-  expect(state.votingMark).toHaveBeenCalledWith(1, true);
+  expect(state.votingMark).toHaveBeenCalledWith(
+    1,
+    true,
+    expect.objectContaining({ role: state.governance?.role }),
+  );
   fireEvent.click(group);
   expect(group).toHaveAttribute('aria-expanded', 'false');
   expect(

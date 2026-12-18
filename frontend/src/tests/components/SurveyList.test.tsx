@@ -351,7 +351,7 @@ test('Created by me shows only to a browser with a verified role', async () => {
 
 test('a shared mine link hides the role control until verification and drops old results on sign-out', async () => {
   const client = new QueryClient();
-  const rolesKey = ['voting-center', 'menu-roles'];
+  const rolesKey = ['voting-center', 'roles'];
   fetchMock.mockImplementation(() => json(page([row])));
   renderUi(
     <QueryClientProvider client={client}>

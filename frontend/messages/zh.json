@@ -795,7 +795,8 @@
       "verifyTitle": "验证你的治理会话",
       "verifyAction": "前往 Voting Center",
       "verificationRequired": "无法验证这些设置所需的治理会话。",
-      "connected": "已连接 {count} 个"
+      "connected": "已连接 {count} 个",
+      "roleLabel": "通知设置适用于"
     },
     "preferences": {
       "title": "通知发送到哪里",

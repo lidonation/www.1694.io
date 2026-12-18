@@ -2,7 +2,10 @@
 
 import { useEffect, useEffectEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { governanceSessionKey } from '@/components/votingCenter/useVotingCenter';
+import {
+  governanceSessionKey,
+  verifiedRolesKey,
+} from '@/components/votingCenter/useVotingCenter';
 import { useAuth } from '@/context/authContext';
 import { useModals } from '@/context/globalContext';
 import { useCompleteDrepClaim } from '@/hooks/useSessionDrepClaim';
@@ -20,9 +23,7 @@ export function DRepClaimAfterLogin() {
   useEffect(() => {
     if (!serverSession) return;
     void client.invalidateQueries({ queryKey: governanceSessionKey });
-    void client.invalidateQueries({
-      queryKey: ['voting-center', 'menu-roles'],
-    });
+    void client.invalidateQueries({ queryKey: verifiedRolesKey });
   }, [client, serverSession]);
   const { loginModal } = useModals();
   const linking = pendingIntent?.kind === 'link-drep';

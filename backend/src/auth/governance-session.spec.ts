@@ -2,11 +2,12 @@ import { DRep, PrivateKey } from '@emurgo/cardano-serialization-lib-nodejs';
 import { bech32 } from 'bech32';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
-import { HttpException } from '@nestjs/common';
+import { BadRequestException, HttpException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   GOVERNANCE_COOKIE,
   governanceRoleCookie,
+  requestedVotingRole,
   type GovernanceIdentity,
   type GovernanceLogin,
   type GovernanceSignIn,
@@ -610,4 +611,150 @@ it('keeps a verified role for two weeks only when the person asked to stay signe
   await expect(
     service.require(request(remembered.token), 'drep'),
   ).resolves.toMatchObject(drep);
+});
+
+describe('verified roles act independently of the active role', () => {
+  const cookies = (entries: [string, string][]) =>
+    ({
+      headers: { cookie: entries.map(([k, v]) => `${k}=${v}`).join('; ') },
+    }) as Request;
+  const stakeholder: GovernanceIdentity = {
+    role: 'stakeholder',
+    credential: delegator.credential,
+  };
+  const linked = (identity: GovernanceIdentity) =>
+    jwt.signAsync(
+      { ...identity, networkId: 0, linked: true },
+      { audience: '1694-voting-center', expiresIn: 3600 },
+    );
+  beforeEach(() =>
+    chain.getStakeAddressInfo.mockResolvedValue({
+      active: true,
+      pool_id: poolId,
+      drep_id: drepId,
+    }),
+  );
+
+  it('authorizes a linked DRep while the stakeholder role is active', async () => {
+    const drepToken = await linked(drep);
+    const stakeToken = await linked(stakeholder);
+    const req = cookies([
+      [GOVERNANCE_COOKIE, stakeToken],
+      [governanceRoleCookie('drep'), drepToken],
+      [governanceRoleCookie('stakeholder'), stakeToken],
+    ]);
+    await expect(service.require(req, 'drep')).resolves.toMatchObject(drep);
+    await expect(service.require(req, 'delegator')).resolves.toMatchObject({
+      role: 'delegator',
+      credential: delegator.credential,
+    });
+    await expect(service.require(req)).resolves.toMatchObject({
+      role: 'delegator',
+    });
+  });
+
+  it('grants the DRep role from the claim link without any delegation', async () => {
+    chain.getStakeAddressInfo.mockResolvedValue({
+      active: true,
+      pool_id: poolId,
+      drep_id: null,
+    });
+    const stakeToken = await linked(stakeholder);
+    const req = cookies([
+      [GOVERNANCE_COOKIE, stakeToken],
+      [governanceRoleCookie('drep'), await linked(drep)],
+      [governanceRoleCookie('stakeholder'), stakeToken],
+    ]);
+    await expect(service.require(req, 'drep')).resolves.toMatchObject(drep);
+    await expect(service.require(req, 'delegator')).rejects.toMatchObject({
+      response: { code: 'wrong_governance_role' },
+    });
+  });
+
+  it('satisfies a delegator requirement from the stakeholder role cookie alone', async () => {
+    const req = cookies([
+      [governanceRoleCookie('stakeholder'), await roleToken(stakeholder)],
+    ]);
+    await expect(service.require(req, 'delegator')).resolves.toMatchObject({
+      role: 'delegator',
+      credential: delegator.credential,
+    });
+  });
+
+  it('falls back to the active cookie only for the role it holds', async () => {
+    const req = cookies([[GOVERNANCE_COOKIE, await roleToken(drep)]]);
+    await expect(service.require(req, 'drep')).resolves.toMatchObject(drep);
+    await expect(service.require(req, 'delegator')).rejects.toMatchObject({
+      response: { code: 'wrong_governance_role' },
+    });
+  });
+
+  it('refuses a role the browser never proved', async () => {
+    const stakeToken = await roleToken(stakeholder);
+    const req = cookies([
+      [GOVERNANCE_COOKIE, stakeToken],
+      [governanceRoleCookie('stakeholder'), stakeToken],
+    ]);
+    await expect(service.require(req, 'drep')).rejects.toMatchObject({
+      response: { code: 'wrong_governance_role' },
+    });
+  });
+});
+
+describe('shared role selection', () => {
+  it('maps a named role to the Voting Center role it acts as', () => {
+    expect(requestedVotingRole(undefined)).toBeUndefined();
+    expect(requestedVotingRole('drep')).toBe('drep');
+    expect(requestedVotingRole('stakeholder')).toBe('delegator');
+    for (const value of ['keyholder', 'admin', ['drep'], 1])
+      expect(() => requestedVotingRole(value)).toThrow(BadRequestException);
+  });
+
+  it('lists every verified identity once, active first, and throws when none is valid', async () => {
+    chain.getStakeAddressInfo.mockResolvedValue({
+      active: true,
+      pool_id: poolId,
+      drep_id: drepId,
+    });
+    const stake = await roleToken({
+      role: 'stakeholder',
+      credential: delegator.credential,
+    });
+    const req = {
+      headers: {
+        cookie: [
+          `${GOVERNANCE_COOKIE}=${stake}`,
+          `${governanceRoleCookie('stakeholder')}=${stake}`,
+          `${governanceRoleCookie('drep')}=${await roleToken(drep)}`,
+        ].join('; '),
+      },
+    } as Request;
+    await expect(service.verifiedIdentities(req)).resolves.toMatchObject([
+      { role: 'delegator', credential: delegator.credential },
+      drep,
+    ]);
+    await expect(
+      service.verifiedIdentities({ headers: {} } as Request),
+    ).rejects.toMatchObject({
+      response: { code: 'governance_sign_in_required' },
+    });
+  });
+
+  it('lists a delegated stakeholder role with its delegation', async () => {
+    chain.getStakeAddressInfo.mockResolvedValue({
+      active: true,
+      pool_id: poolId,
+      drep_id: drepId,
+    });
+    const stake = await roleToken({
+      role: 'stakeholder',
+      credential: delegator.credential,
+    });
+    const req = {
+      headers: { cookie: `${governanceRoleCookie('stakeholder')}=${stake}` },
+    } as Request;
+    await expect(service.roles(req)).resolves.toMatchObject([
+      { role: 'stakeholder', delegatedTo: drepId },
+    ]);
+  });
 });
