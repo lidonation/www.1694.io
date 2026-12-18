@@ -46,6 +46,28 @@ const auth = vi.hoisted(() => ({
   takeIntent: vi.fn(),
 }));
 vi.mock('@/context/authContext', () => ({ useAuth: () => auth }));
+const handleState = vi.hoisted(() => ({
+  value: null as string | null,
+  show: true,
+}));
+vi.mock('@/hooks/useVisibleAdaHandle', async (original) => {
+  const actual = await original<typeof import('@/hooks/useVisibleAdaHandle')>();
+  return {
+    ...actual,
+    useVisibleAdaHandle: (id: string | null | undefined) => ({
+      ref: () => {},
+      result:
+        id &&
+        actual.isLookupIdentifier(id, 'preview') &&
+        handleState.show &&
+        handleState.value
+          ? { handle: handleState.value }
+          : null,
+      status: 'settled',
+    }),
+  };
+});
+
 vi.mock('@/services/requests/noteInteractions', async (original) => ({
   ...(await original<typeof api>()),
   getNoteResponses: vi.fn(),
@@ -81,6 +103,8 @@ function wrap(element: React.ReactNode) {
       messages={{
         noteResponses: messages,
         noteDetail: detailMessages,
+        delegators: detailMessagesCatalog.delegators,
+        directory: detailMessagesCatalog.directory,
         common: { loading: 'Loading…', close: 'Close' },
         ui: { opensInNewTab: 'opens in a new tab' },
       }}
@@ -96,6 +120,8 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(getPublicDRep).mockResolvedValue({ status: 'not-found' });
   auth.isAuthenticated = true;
+  handleState.value = null;
+  handleState.show = true;
   auth.pendingIntent = null;
   auth.accountInfo.stakeKeyBech32 = 'stake_reader';
   clearSession();
@@ -903,4 +929,35 @@ test('the conversation region is named by its live heading', async () => {
     'aria-labelledby',
     heading.id,
   );
+});
+
+test('writer visibility line includes their handle only while handles are shown', () => {
+  handleState.value = 'hopper';
+  auth.accountInfo.stakeKeyBech32 = 'stake_test1abc';
+  const view = render(wrap(<ResponseComposer noteId={8} onSent={vi.fn()} />));
+  const box = screen.getByRole('textbox', { name: messages.write });
+  expect(box).toHaveAccessibleDescription(/\$hopper/);
+  handleState.show = false;
+  view.rerender(wrap(<ResponseComposer noteId={8} onSent={vi.fn()} />));
+  expect(box).toHaveAccessibleDescription(
+    `Markdown works here: headings, bold, italic, lists and links. Use "Add an image" for pictures. ${messages.privacy}`,
+  );
+});
+
+test('response identity copies the full stake address, not the handle', async () => {
+  const id = 'stake_test1abc';
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+  vi.mocked(api.getNoteResponses).mockResolvedValue({
+    comments: [row(11, { voter: id, identity: undefined })],
+    total: 1,
+    nextOffset: null,
+  });
+  show();
+  const copy = await screen.findByRole('button', {
+    name: /Copy stake address/,
+  });
+  fireEvent.click(copy);
+  await waitFor(() => expect(writeText).toHaveBeenCalledWith(id));
+  vi.unstubAllGlobals();
 });

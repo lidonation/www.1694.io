@@ -5,6 +5,7 @@ import { NoteConversation } from './NoteConversation';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Link } from '@/navigation';
 import { Badge } from '@/components/ui/Badge';
+import { ActivityDRepIdentity } from '@/components/timeline/ActivityHandleIdentity';
 import { cx, focusRing } from '@/components/ui/classes';
 import {
   noteFileUrl,
@@ -13,7 +14,7 @@ import {
   type ReadableNote,
 } from '@/services/requests/getNoteDetail';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
-import { drepInitials, shortenDRepId } from '@/lib/drepListIdentity';
+import { drepInitials } from '@/lib/drepListIdentity';
 import { drepLinkPath } from '@/lib/profileTabs';
 import type { NoteAuthorProfile } from '@/lib/noteAuthor';
 
@@ -38,11 +39,13 @@ export function NoteAuthorRow({ author }: { author: NoteAuthorProfile }) {
           {drepInitials(author.name)}
         </span>
       )}
-      <div className="min-w-0 flex-1" translate="no">
-        <p className="type-label wrap-anywhere">{author.name}</p>
-        <p className="type-caption text-text-secondary" title={author.id}>
-          {shortenDRepId(author.id)}
-        </p>
+      <div className="type-label min-w-0 flex-1" translate="no">
+        <ActivityDRepIdentity
+          id={author.id}
+          name={author.publishedName}
+          fallback={author.name}
+          rowKey={`note-author:${author.id}`}
+        />
       </div>
       <Link
         href={drepLinkPath(author.id)}

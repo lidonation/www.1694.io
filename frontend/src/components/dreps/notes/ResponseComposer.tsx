@@ -5,6 +5,9 @@ import { Field, FieldLabel, FieldDescription } from '@ui-sdk/react/field';
 import { Textarea } from '@ui-sdk/react/textarea';
 import { FileInputDropzone } from '@ui-sdk/react/file-input';
 import { sessionGeneration } from '@/auth/sessionState';
+import { useAuth } from '@/context/authContext';
+import { useVisibleAdaHandle } from '@/hooks/useVisibleAdaHandle';
+import { parseDisplayHandle } from '@/components/ui/ADAHandleChip';
 import { ComposerImageUpload } from '@/components/molecules/ComposerImageUpload';
 import { uploadNoteResponseImage } from '@/services/requests/uploadNoteResponseImage';
 import { Button } from '@/components/ui/Button';
@@ -44,6 +47,12 @@ function ResponseDraft({
   draftKey,
 }: Props & { draftKey: string | null }) {
   const t = useTranslations('noteResponses');
+  const { isAuthenticated, accountInfo } = useAuth();
+  const signedIn = isAuthenticated && sessionGeneration() !== null;
+  const { ref: handleRef, result: ownHandle } = useVisibleAdaHandle(
+    signedIn ? accountInfo?.stakeKeyBech32 : null,
+  );
+  const handle = signedIn ? parseDisplayHandle(ownHandle?.handle) : null;
   const [text, setText] = useState(() => {
     try {
       return draftKey && typeof window !== 'undefined'
@@ -194,7 +203,21 @@ function ResponseDraft({
             </div>
             {!preview && (
               <FieldDescription className="type-body-small text-text-secondary">
-                {t('hint', { addImage: t('addImage') })} {t('privacy')}
+                <span ref={handleRef} className="grid">
+                  <span
+                    aria-hidden="true"
+                    className="invisible col-start-1 row-start-1 min-w-0 wrap-anywhere"
+                  >
+                    {t('hint', { addImage: t('addImage') })} {t('privacy')}{' '}
+                    {t('privacyHandle', { handle: `$${'W'.repeat(28)}` })}
+                  </span>
+                  <span className="col-start-1 row-start-1 min-w-0 wrap-anywhere">
+                    {t('hint', { addImage: t('addImage') })} {t('privacy')}
+                    {handle && (
+                      <> {t('privacyHandle', { handle: handle.full })}</>
+                    )}
+                  </span>
+                </span>
               </FieldDescription>
             )}
           </Field>

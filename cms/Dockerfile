@@ -8,7 +8,8 @@ COPY cms/scripts/sync-workstreams.mjs ./scripts/
 COPY cms/next.config.mjs cms/tsconfig.json ./
 COPY frontend/content/workstreams.en.json frontend/content/groups.json /repo/frontend/content/
 COPY frontend/src/lib/workstreams/schema.mjs /repo/frontend/src/lib/workstreams/
-RUN npm run build && npm prune --omit=dev --no-audit --no-fund
+# Webpack's build cache is not used by next start or Payload tooling.
+RUN npm run build && rm -rf .next/cache/webpack && npm prune --omit=dev --no-audit --no-fund
 
 FROM node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9
 WORKDIR /app

@@ -795,7 +795,8 @@
       "verifyTitle": "验证你的治理会话",
       "verifyAction": "前往 Voting Center",
       "verificationRequired": "无法验证这些设置所需的治理会话。",
-      "connected": "已连接 {count} 个"
+      "connected": "已连接 {count} 个",
+      "roleLabel": "通知设置适用于"
     },
     "preferences": {
       "title": "通知发送到哪里",
@@ -2895,6 +2896,7 @@
     "imageQuota": "你已达到上传上限。请稍后重试。",
     "imageFailed": "无法上传图片。你的文本仍保留在输入框中。",
     "privacy": "任何可以阅读此笔记的人都可以阅读你的回复。回复会与你的权益地址一同显示，你之后可以将其移除。",
+    "privacyHandle": "你的 ADA Handle {handle} 也会显示。",
     "send": "发送回复",
     "sending": "正在发送…",
     "preview": "预览",

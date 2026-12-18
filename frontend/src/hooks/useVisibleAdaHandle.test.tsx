@@ -146,6 +146,27 @@ test.each(['hide', 'page', 'logout', 'network', 'address'])(
   },
 );
 
+test('looks up a CIP-105 DRep ID by its CIP-129 form', async () => {
+  const { bech32 } = await import('bech32');
+  const key = new Uint8Array(28).fill(7);
+  const cip105 = bech32.encode('drep', bech32.toWords(key), 200);
+  const cip129 = bech32.encode('drep', bech32.toWords([0x22, ...key]), 200);
+  request.mockResolvedValueOnce(
+    Response.json({ results: { [cip129]: found }, pending: [] }),
+  );
+  function DRepRow() {
+    const { ref, result } = useVisibleAdaHandle(cip105);
+    return <div ref={ref}>{result?.handle ?? 'none'}</div>;
+  }
+  render(<DRepRow />);
+  visible.forEach((notify) => notify(true));
+  await advance(20);
+  expect(JSON.parse(request.mock.calls[0][1].body)).toEqual({
+    addresses: [cip129],
+  });
+  expect(screen.getByText('hopper')).toBeInTheDocument();
+});
+
 test('withdraws pending work when the row leaves the viewport', async () => {
   request.mockResolvedValueOnce(answer({}, ['a']));
   render(<Row id="a" />);
@@ -169,4 +190,15 @@ test('keeps content on failure and checks preferences again before sending', asy
   await advance(6000);
   expect(request).toHaveBeenCalledOnce();
   expect(screen.getByText('a')).toBeInTheDocument();
+});
+
+test('does not request a handle for an anonymous or redacted identity', async () => {
+  function AnonymousRow() {
+    const { ref } = useVisibleAdaHandle('anonymous');
+    return <div ref={ref}>Anonymous</div>;
+  }
+  render(<AnonymousRow />);
+  visible.forEach((notify) => notify(true));
+  await advance(10000);
+  expect(request).not.toHaveBeenCalled();
 });

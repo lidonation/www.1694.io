@@ -795,7 +795,8 @@
       "verifyTitle": "ガバナンスセッションを確認してください",
       "verifyAction": "Voting Centerへ移動",
       "verificationRequired": "この設定に必要なガバナンスセッションを確認できませんでした。",
-      "connected": "{count}件接続済み"
+      "connected": "{count}件接続済み",
+      "roleLabel": "通知設定の対象"
     },
     "preferences": {
       "title": "通知の届け先",
@@ -2895,6 +2896,7 @@
     "imageQuota": "アップロードの上限に達しました。後でもう一度お試しください。",
     "imageFailed": "画像をアップロードできませんでした。テキストは入力欄に保持されています。",
     "privacy": "このノートを閲覧できる人は誰でも返信を読めます。返信にはあなたのステークアドレスが表示され、後から削除できます。",
+    "privacyHandle": "ADA Handle {handle} も表示されます。",
     "send": "返信を送信",
     "sending": "送信中…",
     "preview": "プレビュー",

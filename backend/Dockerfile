@@ -40,6 +40,15 @@ COPY --chown=node:node ./backend .
 RUN pnpm run build:prod
 
 
+FROM pnpm AS runtime-dependencies
+
+RUN apk add --no-cache libc6-compat
+WORKDIR /usr/src/app
+
+COPY backend/package.json backend/pnpm-lock.yaml backend/pnpm-workspace.yaml ./
+RUN pnpm install --prod --frozen-lockfile
+
+
 ###################
 # PRODUCTION RUNTIME
 ###################
@@ -51,7 +60,7 @@ ENV NODE_ENV production
 
 WORKDIR /usr/src/app
 
-COPY --chown=node:node --from=build /usr/src/app/node_modules ./node_modules
+COPY --chown=node:node --from=runtime-dependencies /usr/src/app/node_modules ./node_modules
 COPY --chown=node:node --from=build /usr/src/app/dist ./
 
 COPY --chown=node:node backend/package.json ./

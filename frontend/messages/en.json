@@ -795,7 +795,8 @@
       "verifyTitle": "Verify your governance session",
       "verifyAction": "Go to the Voting Center",
       "verificationRequired": "We could not verify your governance session for these settings.",
-      "connected": "{count} connected"
+      "connected": "{count} connected",
+      "roleLabel": "Notification settings for"
     },
     "preferences": {
       "title": "What goes where",
@@ -3385,6 +3386,7 @@
     "imageQuota": "You have reached the upload limit. Try again later.",
     "imageFailed": "The image could not be uploaded. Your text is still in the box.",
     "privacy": "Anyone who can read this note can read your response. It is shown with your stake address, and you can remove it later.",
+    "privacyHandle": "Your ADA Handle {handle} is also shown.",
     "send": "Send response",
     "sending": "Sending…",
     "preview": "Preview",

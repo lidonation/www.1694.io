@@ -2,6 +2,9 @@ import { useId, type MouseEventHandler, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Link } from '@/navigation';
 import { cx, focusRing } from '@/components/ui/classes';
+import { useVisibleAdaHandle } from '@/hooks/useVisibleAdaHandle';
+import { parseDisplayHandle } from '@/components/ui/ADAHandleChip';
+import { StableHandleSlot } from '@/components/molecules/StableHandleSlot';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import type { ProfileNoteCard } from '@/services/requests/getProfileNotes';
 
@@ -69,28 +72,7 @@ export function NoteListCard({
         focusRing,
       )}
     >
-      {authorIdentity && (
-        <header className="border-border-subtle border-b pb-3">
-          <Link
-            href={authorIdentity.href}
-            prefetch={false}
-            className={cx(
-              'type-body-strong text-text-primary inline-flex min-h-11 max-w-full flex-col justify-center hover:underline',
-              focusRing,
-            )}
-          >
-            <span className="wrap-anywhere">
-              {authorIdentity.name || authorIdentity.id}
-            </span>
-            {authorIdentity.name &&
-              authorIdentity.name !== authorIdentity.id && (
-                <span className="type-mono-small text-text-secondary wrap-anywhere">
-                  {authorIdentity.id}
-                </span>
-              )}
-          </Link>
-        </header>
-      )}
+      {authorIdentity && <NoteListAuthor author={authorIdentity} />}
       <div className="type-caption text-text-secondary flex flex-wrap items-center gap-x-3 gap-y-2">
         {date(note.createdAt)}
         {edited && (
@@ -191,5 +173,49 @@ export function NoteListCard({
         {actions}
       </div>
     </article>
+  );
+}
+
+function NoteListAuthor({
+  author,
+}: {
+  author: NonNullable<Props['authorIdentity']>;
+}) {
+  // The hook normalises DRep IDs and ignores anything that is not one.
+  const { ref, result } = useVisibleAdaHandle(author.id);
+  const name = author.name.trim();
+  const publishedName = name === author.id ? '' : name;
+  return (
+    <header ref={ref} className="border-border-subtle border-b pb-3">
+      <div className="flex h-[26px] min-w-0 items-center gap-2">
+        {publishedName && (
+          <Link
+            href={author.href}
+            prefetch={false}
+            className={cx(
+              'type-body-strong text-text-primary min-w-0 truncate hover:underline',
+              focusRing,
+            )}
+          >
+            {publishedName}
+          </Link>
+        )}
+        <StableHandleSlot
+          handle={parseDisplayHandle(result?.handle)}
+          size="label"
+          compact={Boolean(publishedName)}
+        />
+      </div>
+      <Link
+        href={author.href}
+        prefetch={false}
+        className={cx(
+          'type-mono-small text-text-secondary wrap-anywhere hover:underline',
+          focusRing,
+        )}
+      >
+        {author.id}
+      </Link>
+    </header>
   );
 }

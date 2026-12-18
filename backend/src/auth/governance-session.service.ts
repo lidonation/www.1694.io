@@ -411,10 +411,14 @@ export class GovernanceSessionService {
     });
   }
 
-  /** Use for every role-specific Voting Center operation, not just for rendering. */
+  /**
+   * Use for every role-specific Voting Center operation, not just for rendering.
+   * A named role is authorized by its own proof, whichever role is active.
+   */
   async require(request: Request, expectedRole?: VotingCenterRole) {
     const { session } = await this.sessionFromToken(
-      singleCookie(request, GOVERNANCE_COOKIE),
+      (expectedRole && this.roleProof(request, expectedRole)) ??
+        singleCookie(request, GOVERNANCE_COOKIE),
       expectedRole,
       true,
     );
@@ -423,6 +427,47 @@ export class GovernanceSessionService {
     );
     if (!role.success) return refuse('wrong_governance_role');
     return { ...session, role: role.data };
+  }
+
+  /**
+   * Every Voting Center identity this browser holds a valid proof for, active
+   * role first. Refused roles are left out; with none, the active role's
+   * refusal is thrown.
+   */
+  async verifiedIdentities(request: Request) {
+    // Read in parallel; a role without its own proof re-reads the active one, so results are de-duplicated.
+    const results = await Promise.allSettled(
+      [undefined, ...votingCenterRoleSchema.options].map((role) =>
+        this.require(request, role),
+      ),
+    );
+    const identities: Awaited<ReturnType<typeof this.require>>[] = [];
+    let refusal: unknown;
+    for (const result of results) {
+      if (result.status === 'rejected') {
+        if (!(result.reason instanceof HttpException)) throw result.reason;
+        refusal ??= result.reason;
+        continue;
+      }
+      const identity = result.value;
+      if (
+        !identities.some(
+          (seen) =>
+            seen.role === identity.role &&
+            seen.credential === identity.credential,
+        )
+      )
+        identities.push(identity);
+    }
+    if (!identities.length) throw refusal;
+    return identities;
+  }
+
+  /** A stakeholder proof acts as a delegator, so it backs a delegator action too. */
+  private roleProof(request: Request, role: VotingCenterRole) {
+    const own = singleCookie(request, governanceRoleCookie(role));
+    if (own || role !== 'delegator') return own;
+    return singleCookie(request, governanceRoleCookie('stakeholder'));
   }
 
   /** Settlement only: fee rows are scoped to this verified role and credential. */
@@ -540,7 +585,8 @@ export class GovernanceSessionService {
         const token = singleCookie(request, governanceRoleCookie(role));
         if (!token) return null;
         try {
-          return (await this.sessionFromToken(token, role, false, false, true))
+          // A stakeholder lists its delegation, so a client can tell whether it acts as a delegator.
+          return (await this.sessionFromToken(token, role, false, true, true))
             .session;
         } catch (error) {
           if (

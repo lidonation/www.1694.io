@@ -266,6 +266,13 @@
     "reason": "Keep as a build-time audit switch; never a runtime setting."
   },
   {
+    "id": "transaction-attribution-mainnet",
+    "owner": "Governance transactions",
+    "scope": "Mainnet backend and frontend transaction builders",
+    "status": "deploy-managed",
+    "reason": "Keep deployment-managed: Mainnet tagging changes signed transaction bytes and starts only after a confirmed Preview transaction carries the tag."
+  },
+  {
     "id": "network-and-auth",
     "owner": "Platform Operations",
     "scope": "Deployment or tooling",

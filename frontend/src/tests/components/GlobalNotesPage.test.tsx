@@ -1,3 +1,4 @@
+import { bech32 } from 'bech32';
 import {
   act,
   fireEvent,
@@ -25,6 +26,14 @@ const controls = vi.hoisted(() => ({
   endSession: vi.fn(),
   fetch: vi.fn(),
   signIn: vi.fn(),
+  handle: null as string | null,
+}));
+vi.mock('@/hooks/useVisibleAdaHandle', () => ({
+  useVisibleAdaHandle: (id: string | null) => ({
+    ref: () => {},
+    result: id && controls.handle ? { handle: controls.handle } : null,
+    status: 'settled',
+  }),
 }));
 vi.mock('@/context/authContext', () => ({
   useAuth: () => ({
@@ -98,6 +107,7 @@ afterEach(() => {
   controls.authenticated = false;
   controls.generation = null;
   controls.ownership = 'visitor';
+  controls.handle = null;
   window.history.replaceState(null, '', '/');
   vi.resetAllMocks();
 });
@@ -141,6 +151,23 @@ test('global frame has exact source/reader copy, one h1, readable count and cano
     expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
   expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
   await expectNoAxeViolations(container);
+});
+test('an unnamed DRep handle is outside the unchanged profile link', () => {
+  controls.handle = 'ada@drep';
+  const data = opening();
+  const id = bech32.encode(
+    'drep',
+    bech32.toWords(new Uint8Array(28).fill(1)),
+    200,
+  );
+  data.notes[1].author.voterId = id;
+  data.notes[1].author.displayName = id;
+  render(view({ list: data }));
+  const card = screen.getAllByRole('article')[1];
+  const chip = within(card).getByText('ADA Handle $ada@drep');
+  const link = within(card).getByRole('link', { name: id });
+  expect(link).toHaveAttribute('href', `/en/dreps/${id}/notes`);
+  expect(link).not.toContainElement(chip);
 });
 test('signed-in sentence is the same for every signed-in reader; only a confirmed claimed owner has Write a note', () => {
   const { rerender } = render(view({ signedIn: true }));

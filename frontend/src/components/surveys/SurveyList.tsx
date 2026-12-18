@@ -10,7 +10,8 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
 import { useDebouncedCallback } from 'use-debounce';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { useVerifiedRoles } from '@/components/votingCenter/useVotingCenter';
 import { Link } from '@/navigation';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -24,7 +25,6 @@ import { cx, focusRing } from '@/components/ui/classes';
 import { DateValue } from '@/components/formatting/Values';
 import { ActionListLoading } from '@/components/governance/ActionListLoading';
 import { longDateValue } from '@/lib/valueFormatters';
-import { getVerifiedRoles } from '@/auth/governanceSession';
 import {
   DEFAULT_SURVEY_ORDER,
   parseSurveyListParams,
@@ -104,11 +104,7 @@ export function SurveyList({ state: observed, initial }: Props) {
   const locale = useLocale();
   const { state, write, isPending } = useSurveyListUrl(observed);
   const key = writeSurveyListParams(observed).toString();
-  const roles = useQuery({
-    queryKey: ['voting-center', 'menu-roles'],
-    queryFn: getVerifiedRoles,
-    retry: false,
-  });
+  const roles = useVerifiedRoles();
   const signedIn =
     roles.isSuccess && Array.isArray(roles.data) && roles.data.length > 0;
   // A role refresh with unchanged owners must preserve the loaded pages.
