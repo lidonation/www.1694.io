@@ -8,6 +8,10 @@ const metadata = z.object({
   cip_105: z.string().optional(),
   cip_129: z.string().optional(),
   type: z.literal('drep').optional(),
+  hex: z
+    .string()
+    .regex(/^[a-f0-9]{56}$/i)
+    .optional(),
   cred: z.enum(['key', 'script']).optional(),
 });
 
@@ -22,6 +26,7 @@ function parseDrepId(value: string) {
     ) {
       return {
         encoding: 129,
+        hex: Buffer.from(bytes.slice(1)).toString('hex'),
         id: value.toLowerCase(),
         script: bytes[0] === SCRIPT,
       };
@@ -34,6 +39,7 @@ function parseDrepId(value: string) {
     const script = prefix === 'drep_script';
     return {
       encoding: 105,
+      hex: Buffer.from(bytes).toString('hex'),
       id: bech32.encode(
         'drep',
         bech32.toWords([script ? SCRIPT : KEY, ...bytes]),
@@ -68,7 +74,7 @@ export function buildDrepHandleMappings(
       continue;
     const result = metadata.safeParse(row.drep);
     if (!result.success) continue;
-    const { cip_105, cip_129, cred } = result.data;
+    const { cip_105, cip_129, cred, hex } = result.data;
     const current = cip_129 === undefined ? undefined : parseDrepId(cip_129);
     const legacy = cip_105 === undefined ? undefined : parseDrepId(cip_105);
     if (
@@ -78,7 +84,11 @@ export function buildDrepHandleMappings(
     )
       continue;
     const credential = current ?? legacy;
-    if (!credential || (cred && credential.script !== (cred === 'script')))
+    if (
+      !credential ||
+      (hex && hex.toLowerCase() !== credential.hex) ||
+      (cred && credential.script !== (cred === 'script'))
+    )
       continue;
     const winner = winners.get(credential.id);
     if (

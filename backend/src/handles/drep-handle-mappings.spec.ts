@@ -31,7 +31,12 @@ describe('DRep Handle mappings', () => {
 
   it('selects the most recent valid @drep mapping regardless of feed order', () => {
     const rows = [
-      row('new@drep', 20, { cip_129: key, cip_105: legacy }),
+      row('new@drep', 20, {
+        cip_129: key,
+        cip_105: legacy,
+        hex: '11'.repeat(28),
+      }),
+      row('conflict@drep', 90, { cip_129: key, hex: '22'.repeat(28) }),
       row('old@drep', 10, { cip_105: legacy }),
       row('mismatch@drep', 30, { cip_129: key, cip_105: legacyScript }),
       row('not-a-drep@other', 40, { cip_129: key }),

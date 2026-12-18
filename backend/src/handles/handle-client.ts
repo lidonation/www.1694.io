@@ -50,8 +50,20 @@ function nextDrepPage(response: Response, current: URL): URL | undefined {
   for (const link of header.split(/,(?=\s*<)/)) {
     const entry = /^\s*<([^>]*)>(.*)$/.exec(link);
     if (!entry) throw new Error('Invalid Link header');
-    const rel = /;\s*rel\s*=\s*(?:"([^"]*)"|([^;\s]+))/i.exec(entry[2]);
-    if (!(rel?.[1] ?? rel?.[2])?.split(/\s+/).includes('next')) continue;
+    // Consume every parameter: skipping a malformed relation can publish a partial feed.
+    const params = entry[2].trim();
+    const parameter =
+      /;\s*([\w*-]+)\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^;\s",]+))\s*/y;
+    let relation: string | undefined;
+    while (parameter.lastIndex < params.length) {
+      const match = parameter.exec(params);
+      if (!match) throw new Error('Invalid Link parameter');
+      if (match[1].toLowerCase() !== 'rel') continue;
+      if (relation !== undefined) throw new Error('Duplicate Link relation');
+      relation = (match[2] ?? match[3]).replace(/\\(.)/g, '$1').toLowerCase();
+    }
+    if (!relation?.trim()) throw new Error('Missing Link relation');
+    if (!relation.split(/\s+/).includes('next')) continue;
     if (next) throw new Error('Multiple DRep feed continuations');
     next = new URL(entry[1], current);
     if (
