@@ -384,6 +384,7 @@ test_payload_chart:
   needs: []
   script:
     - sh cms/tests/chart.test.sh
+    - sh cms/tests/deploy.test.sh
   rules: &payload_test_rules
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || ($CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "dev" && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH)'
       changes: [cms/**/*, frontend/content/workstreams.en.json, frontend/content/groups.json, frontend/src/lib/workstreams/schema.mjs, .gitlab-ci.yml]
