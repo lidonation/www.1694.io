@@ -6,9 +6,16 @@ import { loadFrozenCycle } from '../funding-groups/frozen-cycle-seed';
 // registers migrations.
 export class FrozenIntersectCycles1797001015000 implements MigrationInterface {
   async up(q: QueryRunner): Promise<void> {
+    const json = { with: { type: 'json' } } as const;
     const seeds = [
-      await import('../funding-groups/data/upstream-intersect-2025-cardano-budget-2025-05-08.json'),
-      await import('../funding-groups/data/upstream-intersect-cardano-budget-2026-2026-06-19.json'),
+      await import(
+        '../funding-groups/data/upstream-intersect-2025-cardano-budget-2025-05-08.json',
+        json
+      ),
+      await import(
+        '../funding-groups/data/upstream-intersect-cardano-budget-2026-2026-06-19.json',
+        json
+      ),
     ];
     for (const seed of seeds) {
       await loadFrozenCycle(q.manager, seed.default);
