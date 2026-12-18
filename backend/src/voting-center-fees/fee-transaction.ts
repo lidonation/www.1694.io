@@ -107,6 +107,14 @@ function voterKey(voter: C.Voter, role: VotingIntent['role']) {
   return undefined;
 }
 
+/** A certificate intent may only update the signing DRep, and nothing else. */
+function updatesOnlyDrep(tx: C.FixedTransaction, signer: C.Ed25519KeyHash) {
+  const certs = tx.body().certs();
+  if (certs?.len() !== 1) return false;
+  const update = certs.get(0).as_drep_update();
+  return update?.voting_credential().to_keyhash()?.to_hex() === signer.to_hex();
+}
+
 export function buildFeeTransaction(options: BuildOptions) {
   const {
     mode,
@@ -124,7 +132,8 @@ export function buildFeeTransaction(options: BuildOptions) {
     return feeError('sponsorship_unavailable', 409);
   if ((!sponsored || donation !== undefined) && !walletAddress)
     return feeError('wallet_funding_required');
-  if (!intent.metadata && !intent.votes) return feeError('empty_voting_intent');
+  if (!intent.metadata && !intent.votes && !intent.certificates)
+    return feeError('empty_voting_intent');
   const { config, coinsPerByte, maxTxSize } = transactionConfig(
     options.protocol,
     options.sizeMargin !== undefined,
@@ -179,11 +188,15 @@ export function buildFeeTransaction(options: BuildOptions) {
   const walletSigners = new Set(offline ? [] : [signer.to_hex()]);
   const builder = C.TransactionBuilder.new(config);
   builder.set_ttl_bignum(bn(ttl));
-  if (!intent.votes || intent.requireExplicitSigner !== false)
+  if (
+    (!intent.votes && !intent.certificates) ||
+    intent.requireExplicitSigner !== false
+  )
     builder.add_required_signer(signer);
   const metadata = transactionMetadata(network, intent.metadata);
   if (metadata) builder.set_metadata(metadata);
   if (intent.votes) builder.set_voting_builder(intent.votes);
+  if (intent.certificates) builder.set_certs_builder(intent.certificates);
   if (donation !== undefined)
     builder.add_output(makeOutput(platformAddress, donation));
 
@@ -258,6 +271,8 @@ export function buildFeeTransaction(options: BuildOptions) {
     ) {
       return feeError('invalid_voting_intent');
     }
+    if (intent.certificates && !updatesOnlyDrep(tx, signer))
+      return feeError('invalid_voting_intent');
     return {
       mode,
       txHash: tx.transaction_hash().to_hex(),

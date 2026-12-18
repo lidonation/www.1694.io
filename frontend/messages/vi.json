@@ -2036,6 +2036,18 @@
       "image-error": "Không thể tải ảnh lên. Chưa có tệp siêu dữ liệu sẵn sàng. Hãy thử lại.",
       "file-error": "Không thể chuẩn bị hoặc tải lên tệp siêu dữ liệu. Hãy thử lại hoặc quay về chỉnh sửa để xem lại bản nháp.",
       "session": "Phiên đã kết thúc. Đăng nhập lại để tiếp tục; đây không phải lỗi không truy cập được địa chỉ."
+    },
+    "roleSigning": {
+      "title": "Ký bản cập nhật hồ sơ",
+      "intro": "Ký bản cập nhật DRep này bằng khóa DRep của bạn, giống như khi bạn ký phiếu bầu. Không có gì được gửi cho đến khi chữ ký được kiểm tra.",
+      "drep": "DRep",
+      "anchor": "URL siêu dữ liệu",
+      "payerTitle": "Chọn người trả phí mạng",
+      "payerBody": "1694.io không thể chi trả phí cho bản cập nhật này. Nhập một địa chỉ thanh toán bạn kiểm soát; bạn sẽ ký các đầu vào của nó bằng payment.skey.",
+      "payerAddress": "Địa chỉ thanh toán",
+      "payerContinue": "Dùng địa chỉ này",
+      "buildFailed": "Không thể chuẩn bị bản cập nhật. Chưa có gì được gửi. Hãy thử lại.",
+      "back": "Quay lại lưu trữ"
     }
   },
   "valueFormatting": {

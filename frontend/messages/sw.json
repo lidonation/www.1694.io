@@ -2036,6 +2036,18 @@
       "image-error": "Picha yako haikuweza kupakiwa. Hakuna faili ya metadata iliyo tayari. Jaribu tena.",
       "file-error": "Faili ya metadata haikuweza kuandaliwa au kupakiwa. Jaribu tena, au rudi kuhariri ili ukague rasimu yako.",
       "session": "Kipindi chako kimeisha. Ingia tena ili uendelee; hii si anwani isiyofikika."
+    },
+    "roleSigning": {
+      "title": "Saini sasisho la wasifu wako",
+      "intro": "Saini sasisho hili la DRep kwa ufunguo wako wa DRep, kama unavyosaini kura. Hakuna kitakachotumwa hadi saini ithibitishwe.",
+      "drep": "DRep",
+      "anchor": "URL ya metadata",
+      "payerTitle": "Chagua atakayelipa ada ya mtandao",
+      "payerBody": "1694.io haiwezi kulipa ada ya sasisho hili. Weka anwani ya malipo unayoidhibiti; utasaini ingizo zake kwa payment.skey.",
+      "payerAddress": "Anwani ya malipo",
+      "payerContinue": "Tumia anwani hii",
+      "buildFailed": "Sasisho halikuweza kuandaliwa. Hakuna kilichotumwa. Jaribu tena.",
+      "back": "Rudi kwenye uhifadhi"
     }
   },
   "valueFormatting": {

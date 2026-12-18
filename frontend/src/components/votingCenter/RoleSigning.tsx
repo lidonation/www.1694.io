@@ -529,14 +529,17 @@ function SigningBatchView({
 export function RoleSigning({
   load,
   actions,
+  title,
 }: {
   load: SigningLoad;
   actions: SigningActions;
+  /** What is being signed; votes unless the host signs something else. */
+  title?: string;
 }) {
   const t = useTranslations('votingCenter.roleSigning');
   return (
     <div className="base_container py-space-6 flex min-w-0 flex-col items-start gap-4">
-      <h1 className="type-title-xl">{t('title')}</h1>
+      <h1 className="type-title-xl">{title ?? t('title')}</h1>
       {load.state === 'loading' && <p role="status">{t('loading')}</p>}
       {load.state === 'locked' && (
         <Alert kind="warning" title={t('locked')}>

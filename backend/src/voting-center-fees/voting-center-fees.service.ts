@@ -17,7 +17,7 @@ import {
   BlockfrostService,
 } from '../blockfrost/blockfrost.service';
 import { ProviderDeferred } from '../blockfrost/request-budget';
-import { FeeStore } from './fee-store';
+import { FeeStore, type HeldPurpose } from './fee-store';
 import {
   BATCH_TX_SIZE_MARGIN,
   buildFeeTransaction,
@@ -283,6 +283,7 @@ export class VotingCenterFeesService {
     const keepHeld = async (
       drafts: ReturnType<typeof measure>[],
       replace = true,
+      purpose?: HeldPurpose,
     ) => {
       const held = drafts.map(({ offlineSigner, ...draft }) =>
         offlineSigner
@@ -297,6 +298,7 @@ export class VotingCenterFeesService {
         slot,
         sponsored ? platform?.keyHash.to_hex() : undefined,
         replace,
+        purpose,
       );
     };
     return {
