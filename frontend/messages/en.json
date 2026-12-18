@@ -6149,6 +6149,19 @@
     },
     "rolePayment": {
       "connect": "Connect a wallet",
+      "browser": "Connect a payment wallet",
+      "offline": "Pay and sign offline",
+      "noPaymentWallet": "No Cardano browser wallet was found. Install or enable a compatible wallet and try again, or pay and sign offline.",
+      "address": "Public payment address",
+      "addressHelp": "Use a funded Cardano address on this network. Any change goes back to this address. Never enter a signing key or recovery phrase.",
+      "useAddress": "Use this payment address",
+      "invalidAddress": "Enter a key-controlled payment address on this network, not a DRep ID or reward address.",
+      "unfundedAddress": "This address has insufficient confirmed ADA-only inputs for the ballot. Use another address or connect a payment wallet.",
+      "offlineEstimate": "About {amount} from {address}. Change returns to this address. You’ll sign with the payment key offline.",
+      "awaitingPayment": "Voting signature checked. Payment signature needed.",
+      "offlineInstructions": "Review the downloaded transaction before signing the hash with your payment key. Bring back only the signature JSON, never your signing key or recovery phrase.",
+      "pastePayment": "Paste payment signature JSON",
+      "verifyPayment": "Check payment signature",
       "walletRequired": "Not available without a connected browser wallet. The voting key signs for the vote, not for the fee.",
       "connectionFailed": "Wallet connection failed. Try again.",
       "sponsoredCount": "Sponsored transaction {next} of {limit} for this voting credential.",
@@ -6237,7 +6250,8 @@
       "percentFull": "{percent}% full",
       "percentEstimate": "about {percent}% full",
       "add": "Add to ballot",
-      "rationaleLabel": "Rationale"
+      "rationaleLabel": "Rationale",
+      "needsRationale": "Write a rationale to add this to your ballot. A rationale is required for every vote."
     },
     "roleBallot": {
       "voteWithoutSurvey": "You can still vote. No survey answer will be included.",
@@ -6248,8 +6262,8 @@
         "hint": "Choose an option to continue. Reopen a step to change it.",
         "continue": "Continue",
         "wallet": "Payment wallet",
-        "walletBody": "Choose the wallet that pays the fee. It signs only for the fee, in this browser.",
-        "feeWallet": "Paying yourself needs a browser wallet. The voting key signs for the vote, not for the fee.",
+        "walletBody": "Choose how to pay the transaction fee. Your voting key authorizes the vote, not the payment.",
+        "feeWallet": "Pay with a compatible Cardano browser wallet or a funded offline payment address. Your voting key stays offline.",
         "otherWallet": "Use another wallet",
         "noDonation": "No donation",
         "useAmount": "Use this amount",
@@ -6330,6 +6344,19 @@
         "failed": "Could not connect OpenRouter. Start again from the rationale.",
         "back": "Back to the rationale"
       }
+    },
+    "readiness": {
+      "chooseVote": "Choose your vote",
+      "writeRationale": "Write a rationale",
+      "ready": "Ready",
+      "progress": "{done, number} of {total, number}",
+      "yourVote": "Your vote",
+      "yourVoteChoice": "Your vote · {choice}",
+      "rationale": "Rationale",
+      "summary": "{step}. Your vote: {vote}. Rationale: {rationale}.",
+      "notChosen": "not chosen",
+      "added": "added",
+      "missing": "missing"
     }
   },
   "entityTies": {

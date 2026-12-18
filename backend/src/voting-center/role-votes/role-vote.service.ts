@@ -113,6 +113,7 @@ export function describeKept(
     state: stateOf(row, tip),
     mode: row.mode,
     walletRequired: row.wallet_signers.length > 0,
+    offlinePaymentAvailable: row.wallet_signers.length === 1,
     feeLovelace: tx.body().fee().to_str(),
     expiresSlot,
     expiresAt: new Date(
@@ -333,7 +334,9 @@ export class RoleVoteService {
     const prepared = await this.fees.prepareBuild(
       request,
       role,
-      input.fee,
+      'offlineAddress' in input.fee
+        ? await this.fees.offlineVoteFunding(input.fee.offlineAddress)
+        : input.fee,
       true,
       true,
     );
@@ -513,12 +516,32 @@ export class RoleVoteService {
     if (Number(row.expires_slot) <= tip.slot)
       return feeError('role_vote_expired', 409);
     const tx = C.FixedTransaction.from_hex(row.unsigned_tx);
-    if (input.method === 'payment-wallet') {
+    if (
+      input.method === 'payment-wallet' ||
+      input.method === 'payment-cardano-signer'
+    ) {
       if (!row.role_batch_id || !row.wallet_signers.length)
         return feeError('invalid_wallet_witness', 409);
-      verifyWalletWitnesses(tx, row.wallet_signers, input.witness);
+      let payment: string;
+      if (input.method === 'payment-cardano-signer') {
+        if (row.wallet_signers.length !== 1)
+          return feeError('invalid_wallet_witness', 409);
+        const keys = C.Vkeywitnesses.new();
+        keys.add(
+          verifyOfflineSignature(tx, row.wallet_signers[0], {
+            ...input,
+            method: 'cardano-signer',
+          }),
+        );
+        const set = C.TransactionWitnessSet.new();
+        set.set_vkeys(keys);
+        payment = set.to_hex();
+      } else {
+        verifyWalletWitnesses(tx, row.wallet_signers, input.witness);
+        payment = input.witness;
+      }
       if (!row.wallet_witness)
-        await this.fees.keepWalletWitness(identity, txHash, input.witness);
+        await this.fees.keepWalletWitness(identity, txHash, payment);
     } else {
       const witness = verifyOfflineSignature(
         tx,

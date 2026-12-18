@@ -113,6 +113,29 @@ export class VotingCenterFeesService {
     return this.prepareForIdentity(identity, rawChoice, batch, replacesHeld);
   }
 
+  async offlineVoteFunding(address: string) {
+    let parsed: C.Address;
+    try {
+      parsed = C.Address.from_bech32(address);
+    } catch {
+      return feeError('invalid_payment_address');
+    }
+    paymentAddress(parsed, this.network.configuredNetworkId());
+    const changeAddress = parsed.to_bech32();
+    if (address.toLowerCase() !== changeAddress)
+      return feeError('invalid_payment_address');
+    const inputs = new Map<string, string>();
+    for await (const input of this.confirmedInputs(parsed)) {
+      inputs.set(inputRef(input.input()), input.to_hex());
+      if (inputs.size === 100) break;
+    }
+    if (!inputs.size) return feeError('wallet_funding_insufficient', 409);
+    return {
+      mode: 'self-pay' as const,
+      wallet: { changeAddress, utxos: [...inputs.values()] },
+    };
+  }
+
   async prepareSurveyBuild(
     request: Request,
     rawChoice: unknown,
@@ -363,6 +386,16 @@ export class VotingCenterFeesService {
 
   private async addressInputs(address: C.Address, wanted: Set<string>) {
     const confirmed = new Map<string, string>();
+    for await (const input of this.confirmedInputs(address)) {
+      const ref = inputRef(input.input());
+      if (wanted.has(ref))
+        confirmed.set(ref, input.output().amount().coin().to_str());
+      if (confirmed.size === wanted.size) break;
+    }
+    return confirmed;
+  }
+
+  private async *confirmedInputs(address: C.Address) {
     for (let page = 1; page <= WALLET_UTXO_PAGES; page++) {
       let raw: unknown;
       try {
@@ -371,18 +404,9 @@ export class VotingCenterFeesService {
         if (error instanceof HttpException && error.getStatus() === 404) break;
         throw error;
       }
-      for (const input of providerInputs(raw, address)) {
-        const ref = inputRef(input.input());
-        if (wanted.has(ref))
-          confirmed.set(ref, input.output().amount().coin().to_str());
-      }
-      if (
-        confirmed.size === wanted.size ||
-        (raw as unknown[]).length < ADDRESS_UTXO_PAGE_SIZE
-      )
-        break;
+      yield* providerInputs(raw, address);
+      if (Array.isArray(raw) && raw.length < ADDRESS_UTXO_PAGE_SIZE) break;
     }
-    return confirmed;
   }
 
   async submit(request: Request, form: FeeSubmission) {

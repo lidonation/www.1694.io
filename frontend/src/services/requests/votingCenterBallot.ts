@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import axiosInstance from '@/services/axiosInstance';
 import { choice } from './votingCenter';
+import {
+  checklistDraftSchema,
+  type ChecklistDraft,
+} from '@/lib/votingCenter/constitutionChecklist.types';
 
 const entry = z.object({
   action: z.string(),
@@ -9,6 +13,7 @@ const entry = z.object({
   includeSurvey: z.boolean(),
   inBallot: z.boolean(),
   rationaleDraft: z.string().nullish(),
+  rationaleChecklist: checklistDraftSchema.nullish().catch(null),
   removedReason: z
     .enum(['closed', 'enacted', 'dropped', 'draft_deleted'])
     .nullable(),
@@ -17,7 +22,7 @@ const ballot = z.object({ entries: z.array(entry) });
 export type BallotEntry = z.infer<typeof entry>;
 export type BallotChoice = Omit<
   BallotEntry,
-  'action' | 'removedReason' | 'rationaleDraft'
+  'action' | 'removedReason' | 'rationaleDraft' | 'rationaleChecklist'
 >;
 export type BallotRole = 'drep' | 'spo' | 'committee';
 const path = '/voting-center/ballot';
@@ -81,15 +86,17 @@ export async function attachCommitteeRationale(
   return ballot.parse(data);
 }
 
+/** Leaving `checklist` out keeps the stored checklist; `null` clears it. */
 export async function writeRationaleDraft(
   credential: string,
   action: string,
   text: string,
   role: BallotRole = 'drep',
+  checklist?: ChecklistDraft | null,
 ) {
   const { data } = await axiosInstance.put(
     `${path}/${encodeURIComponent(action)}/rationale-draft`,
-    { text },
+    checklist === undefined ? { text } : { text, checklist },
     { params: identity(credential, role) },
   );
   return ballot.parse(data);

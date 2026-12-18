@@ -11,12 +11,15 @@ import {
 } from '../governance/drep-stake.util';
 
 const profileTimeoutMs = 2_500;
+// Settled profiles kept per process. A document is at most METADATA_MAX_BYTES
+// (1 MiB), so this bounds the cache to 64 MiB in the worst case.
 const maxCachedProfiles = 64;
-const maxConcurrentProfiles = 4;
-// Anonymous profile loads use the same daily budget as wallet and indexer reads.
-const maxProfileLoadsPerHour = 300;
-const hourMs = 60 * 60_000;
-const profileCacheMs = 60_000;
+// A DRep's detail (stake, active, retired) changes at most once per block and
+// its voting power is only recalculated per epoch; its metadata anchor changes
+// only with an update certificate. Five minutes of staleness is invisible to
+// readers and keeps one busy DRep page to about 12 gateway loads an hour.
+const profileCacheMs = 5 * 60_000;
+// Failed or partial loads are retried soon, but not on every request.
 const retryCacheMs = 10_000;
 
 const detailSchema = z.object({
@@ -57,10 +60,12 @@ type Profile = FoundProfile | { status: 'not-found' | 'unavailable' };
 
 type Entry = { expiresAt: number; result: Promise<Profile> };
 type Cache = {
+  // Settled results only, oldest first; never larger than maxCachedProfiles.
   entries: Map<string, Entry>;
-  active: number;
-  hour: number;
-  loads: number;
+  // Loads in progress, so concurrent requests for one DRep share a single
+  // load. Each entry is removed when its load settles, which the shared
+  // profileTimeoutMs deadline bounds, so in-flight loads never pin the cache.
+  inFlight: Map<string, Promise<Profile>>;
 };
 const caches = new WeakMap<BlockfrostService, Cache>();
 
@@ -79,7 +84,7 @@ function profileCredential(id: string): string | null {
       return bech32.encode(prefix, words);
     }
   } catch {
-    // Unsupported IDs must not spend the shared gateway budget.
+    // Unsupported IDs never reach the gateway.
   }
   return null;
 }
@@ -158,55 +163,50 @@ async function loadProfile(
   }
 }
 
-/** A DRep's on-chain profile, read from the Cardano gateway. */
+/**
+ * A DRep's on-chain profile, read from the Cardano gateway.
+ *
+ * There is deliberately no app-side load budget or concurrency cap here: the
+ * gateway enforces its own per-route budgets, and a local cap only turned
+ * ordinary traffic into 503s for every uncached DRep page.
+ */
 export function gatewayDrepProfile(
   chain: BlockfrostService,
   voterId: string,
 ): Promise<Profile> {
   const id = profileCredential(voterId);
   if (!id) return Promise.resolve({ status: 'not-found' });
-  const now = Date.now();
-  const hour = Math.floor(now / hourMs);
   let cache = caches.get(chain);
   if (!cache) {
-    cache = { entries: new Map(), active: 0, hour, loads: 0 };
+    cache = { entries: new Map(), inFlight: new Map() };
     caches.set(chain, cache);
   }
-  const existing = cache.entries.get(id);
-  if (existing && now < existing.expiresAt) return existing.result;
-  if (cache.hour !== hour) {
-    cache.hour = hour;
-    cache.loads = 0;
-  }
-  if (
-    cache.active >= maxConcurrentProfiles ||
-    cache.loads >= maxProfileLoadsPerHour
-  ) {
-    return Promise.resolve({ status: 'unavailable' });
-  }
-  cache.entries.delete(id);
-  if (cache.entries.size >= maxCachedProfiles) {
-    for (const [key, entry] of cache.entries) {
-      if (entry.expiresAt !== Infinity) {
-        cache.entries.delete(key);
-        break;
-      }
-    }
-  }
-  cache.active++;
-  cache.loads++;
-  const entry = { expiresAt: Infinity, result: loadProfile(chain, id) };
-  cache.entries.set(id, entry);
+  const cached = cache.entries.get(id);
+  if (cached && Date.now() < cached.expiresAt) return cached.result;
+  const pending = cache.inFlight.get(id);
+  if (pending !== undefined) return pending;
+
+  const result = loadProfile(chain, id);
+  cache.inFlight.set(id, result);
   const current = cache;
-  // Settle on rejection too, or the slot and entry would be held for good.
+  // Settle on rejection too, or the in-flight entry would be held for good.
   const settle = (profile?: Profile) => {
-    current.active--;
+    current.inFlight.delete(id);
     const complete =
       profile?.status === 'found' && profile.metadata.status !== 'unavailable';
-    entry.expiresAt = Date.now() + (complete ? profileCacheMs : retryCacheMs);
+    // Re-insert so the map stays ordered oldest first, then evict from the front.
+    current.entries.delete(id);
+    current.entries.set(id, {
+      expiresAt: Date.now() + (complete ? profileCacheMs : retryCacheMs),
+      result,
+    });
+    while (current.entries.size > maxCachedProfiles) {
+      const oldest = current.entries.keys().next().value as string;
+      current.entries.delete(oldest);
+    }
   };
-  void entry.result.then(settle, () => settle());
-  return entry.result;
+  void result.then(settle, () => settle());
+  return result;
 }
 
 export function publicGatewayMetadata(source: Metadata) {

@@ -36,32 +36,41 @@ describe('bounded public figures cache', () => {
       ),
     ).toBe('recovered');
   });
-  it('separates networks/revisions and bounds pending work instead of evicting it', async () => {
+  it('separates networks/revisions and never rejects distinct pending work', async () => {
     const cache = new TimelineFiguresCache<string>(100, 2);
     const pending = deferred();
     const first = cache.get('mainnet:canonical:1', () => pending.promise);
     const second = cache.get('preview:canonical:1', () => pending.promise);
-    await expect(
-      cache.get('mainnet:canonical:2', () => Promise.resolve('wrong')),
-    ).rejects.toThrow('busy');
+    const third = cache.get('mainnet:canonical:2', () =>
+      Promise.resolve('rollback-revision'),
+    );
+    expect(await third).toBe('rollback-revision');
     pending.resolve('old');
-    await Promise.all([first, second]);
-    expect(
-      await cache.get('mainnet:canonical:2', () =>
-        Promise.resolve('rollback-revision'),
-      ),
-    ).toBe('rollback-revision');
+    expect(await Promise.all([first, second])).toEqual(['old', 'old']);
+    // Settled values stay within capacity; the oldest is evicted first.
     expect(cache.size).toBe(2);
+    expect(
+      await cache.get('mainnet:canonical:2', () => Promise.resolve('reload')),
+    ).toBe('reload');
   });
-  it('bounds distinct in-flight computations independently of retained cache size', async () => {
-    const cache = new TimelineFiguresCache<string>(100, 256, 1);
+  it('starts every distinct load without a concurrency limit', async () => {
+    const cache = new TimelineFiguresCache<string>(100, 256);
     const pending = deferred();
-    const first = cache.get('a', () => pending.promise);
-    await expect(
-      cache.get('b', () => Promise.resolve('no work')),
-    ).rejects.toThrow('busy');
+    const load = vi.fn(() => pending.promise);
+    const reads = Array.from({ length: 50 }, (_, n) =>
+      cache.get(`key-${n}`, load),
+    );
+    expect(load).toHaveBeenCalledTimes(50);
     pending.resolve('done');
-    await first;
-    expect(await cache.get('b', () => Promise.resolve('next'))).toBe('next');
+    expect(await Promise.all(reads)).toHaveLength(50);
+  });
+  it('shares one in-flight load per key', async () => {
+    const cache = new TimelineFiguresCache<string>(100, 256);
+    const pending = deferred();
+    const load = vi.fn(() => pending.promise);
+    const reads = [cache.get('a', load), cache.get('a', load)];
+    expect(load).toHaveBeenCalledTimes(1);
+    pending.resolve('done');
+    expect(await Promise.all(reads)).toEqual(['done', 'done']);
   });
 });

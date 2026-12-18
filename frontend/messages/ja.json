@@ -6148,6 +6148,19 @@
     },
     "rolePayment": {
       "connect": "ウォレットを接続",
+      "browser": "支払いウォレットを接続",
+      "offline": "オフラインで支払いと署名",
+      "noPaymentWallet": "Cardanoのブラウザーウォレットが見つかりません。対応ウォレットをインストールまたは有効化して再試行するか、オフラインで支払いと署名を行ってください。",
+      "address": "公開支払いアドレス",
+      "addressHelp": "このネットワークで残高のあるCardanoアドレスを使用してください。お釣りはこのアドレスに戻ります。署名鍵やリカバリーフレーズは入力しないでください。",
+      "useAddress": "この支払いアドレスを使用",
+      "invalidAddress": "DRep IDや報酬アドレスではなく、このネットワークの鍵で管理する支払いアドレスを入力してください。",
+      "unfundedAddress": "投票に必要な、ADAのみを含む確定済みの入力が不足しています。別のアドレスを使うか、支払いウォレットを接続してください。",
+      "offlineEstimate": "{address} から約 {amount} を支払います。お釣りはこのアドレスに戻ります。支払い鍵でオフライン署名します。",
+      "awaitingPayment": "投票の署名を確認しました。支払いの署名が必要です。",
+      "offlineInstructions": "支払い鍵でハッシュに署名する前に、ダウンロードしたトランザクションを確認してください。戻すのは署名のJSONだけです。署名鍵やリカバリーフレーズは共有しないでください。",
+      "pastePayment": "支払い署名のJSONを貼り付け",
+      "verifyPayment": "支払い署名を確認",
       "walletRequired": "ブラウザウォレットが未接続の場合は利用できません。投票鍵は投票に署名し、手数料の支払いには署名しません。",
       "connectionFailed": "ウォレットに接続できませんでした。もう一度お試しください。",
       "sponsoredCount": "この投票資格のスポンサー付き取引：{limit} 件中 {next} 件目。",
@@ -6236,7 +6249,8 @@
       "percentFull": "使用率 {percent}%",
       "percentEstimate": "使用率 約 {percent}%",
       "add": "投票用紙に追加",
-      "rationaleLabel": "理由"
+      "rationaleLabel": "理由",
+      "needsRationale": "投票用紙に追加するには理由を書いてください。すべての投票に理由が必要です。"
     },
     "roleBallot": {
       "voteWithoutSurvey": "投票は引き続き可能です。アンケートの回答は含まれません。",
@@ -6247,8 +6261,8 @@
         "hint": "選択すると次に進みます。ステップを開き直すと変更できます。",
         "continue": "続ける",
         "wallet": "支払いウォレット",
-        "walletBody": "手数料を支払うウォレットを選んでください。このブラウザーで手数料分のみ署名します。",
-        "feeWallet": "自分で支払うにはブラウザウォレットが必要です。投票鍵は投票に署名し、手数料の支払いには署名しません。",
+        "walletBody": "トランザクション手数料の支払い方法を選択してください。投票鍵は投票を承認し、支払いは承認しません。",
+        "feeWallet": "対応するCardanoブラウザーウォレットか、残高のあるオフライン支払いアドレスで支払います。投票鍵はオフラインのままです。",
         "otherWallet": "別のウォレットを使う",
         "noDonation": "寄付しない",
         "useAmount": "この金額を使う",
@@ -6329,6 +6343,19 @@
         "failed": "OpenRouterに接続できませんでした。理由の画面からやり直してください。",
         "back": "理由に戻る"
       }
+    },
+    "readiness": {
+      "chooseVote": "投票を選択",
+      "writeRationale": "理由を書く",
+      "ready": "準備完了",
+      "progress": "{done, number}/{total, number}",
+      "yourVote": "あなたの投票",
+      "yourVoteChoice": "あなたの投票・{choice}",
+      "rationale": "理由",
+      "summary": "{step}。あなたの投票：{vote}。理由：{rationale}。",
+      "notChosen": "未選択",
+      "added": "追加済み",
+      "missing": "未記入"
     }
   },
   "entityTies": {

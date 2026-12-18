@@ -156,7 +156,7 @@ footer{color:var(--muted);font-size:13px;margin-top:28px}
 
 <section class="card" id="identity" data-nav="Identity">
   <h2><span class="n">2</span>Deployment identity</h2>
-  <p>Run from the repo root in Bash with an explicitly verified context. Create a private evidence directory outside Git. Set <code>KUBE_CONTEXT</code>, <code>APP_NAMESPACE</code>, <code>CMS_NAMESPACE</code>, <code>EVIDENCE_DIR</code> and <code>PHASE</code> in your shell. The known app namespaces are <code>voltaire-preview</code> and <code>voltaire</code>; confirm actual namespaces and deployment names from the reviewed release. Use phases <code>before</code>, <code>published</code> and <code>restored</code>, with a distinct directory per environment and smoke track. Complete and restore one track before starting the next.</p>
+  <p>Run from the repo root in Bash with an explicitly verified context. Create a private evidence directory outside Git. Set <code>KUBE_CONTEXT</code>, <code>APP_NAMESPACE</code>, <code>CMS_NAMESPACE</code>, <code>EVIDENCE_DIR</code> and <code>PHASE</code> in your shell. The known app namespaces are <code>voltaire-preview</code> and <code>voltaire</code>, and the CMS release shares them, so <code>CMS_NAMESPACE</code> equals <code>APP_NAMESPACE</code>; confirm actual namespaces and deployment names from the reviewed release. Use phases <code>before</code>, <code>published</code> and <code>restored</code>, with a distinct directory per environment and smoke track. Complete and restore one track before starting the next.</p>
   <div class="code"><div class="fh"><span class="label">Read-only identity capture</span><button class="btn" data-copy>Copy</button></div><pre>(
 set -euo pipefail
 umask 077

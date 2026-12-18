@@ -15,6 +15,9 @@ import {
   governanceActionVotesPage,
 } from './governanceActions.contract';
 
+// Page-critical reads; long enough for a loaded backend to answer.
+const READ_TIMEOUT_MS = 10_000;
+
 async function read<T>(
   path: string,
   schema: z.ZodType<T>,
@@ -34,8 +37,8 @@ async function read<T>(
       redirect: 'error',
       headers: { Accept: 'application/json' },
       signal: signal
-        ? AbortSignal.any([signal, AbortSignal.timeout(5000)])
-        : AbortSignal.timeout(5000),
+        ? AbortSignal.any([signal, AbortSignal.timeout(READ_TIMEOUT_MS)])
+        : AbortSignal.timeout(READ_TIMEOUT_MS),
     });
     if (response.status === 404) return { kind: 'not-found' };
     if (!response.ok) return { kind: 'unavailable' };

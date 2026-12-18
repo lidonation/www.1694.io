@@ -22,7 +22,10 @@ import {
 
 const readTimeoutMs = 3_500;
 const cacheMs = 5 * 60_000;
-const retryMs = 60_000;
+// After a failed page read, new reads wait this long before trying the gateway
+// again; saved pages keep serving meanwhile. It only spaces out retries, so it
+// is kept short: a 60s hold turned one slow read into a minute-long outage.
+const retryMs = 5_000;
 const route = 'drep-directory';
 const logger = new Logger('PinnedDRepDirectory');
 
@@ -344,12 +347,12 @@ const registrationBackoff = new WeakMap<
   BlockfrostService,
   Partial<Record<PinnedPageQuery['registration'], number>>
 >();
-const pageBackoff = new WeakMap<
-  BlockfrostService,
-  { until: number; canFallback: boolean }
->();
+const pageBackoff = new WeakMap<BlockfrostService, number>();
 
-/** A transient failure can only fall back to the same validated numbered page. */
+/**
+ * A failure falls back only to the same validated numbered page, saved within
+ * savedPageMs. A gateway 4xx other than 429 is not hidden by a saved page.
+ */
 export async function getPinnedDRepPage(
   gateway: BlockfrostService,
   query: PinnedPageQuery,
@@ -382,14 +385,16 @@ export async function getPinnedDRepPage(
     pages.delete(key);
     throw new ServiceUnavailableException(DIRECTORY_UNAVAILABLE);
   };
+  const now = Date.now();
   const blockedUntil = registrationBackoff.get(gateway)?.[query.registration];
-  if (blockedUntil && Date.now() < blockedUntil)
-    throw new ServiceUnavailableException(DIRECTORY_UNAVAILABLE);
-  const backoff = pageBackoff.get(gateway);
-  if (backoff && Date.now() < backoff.until) {
-    if (backoff.canFallback) return getLastGood();
-    throw new ServiceUnavailableException(DIRECTORY_UNAVAILABLE);
-  }
+  const backoffUntil = pageBackoff.get(gateway);
+  // While held, serve any page saved for this exact query. A key whose read
+  // was rejected with a 4xx had its saved page dropped, so it stays a 503.
+  if (
+    (blockedUntil && now < blockedUntil) ||
+    (backoffUntil && now < backoffUntil)
+  )
+    return getLastGood();
   try {
     const value = numberedPage.parse(
       await gateway.readGatewayGovernance(
@@ -447,27 +452,32 @@ export async function getPinnedDRepPage(
     logger.warn(
       `Pinned DRep page unavailable (${gatewayFailureReason(error)})`,
     );
-    const canFallback =
+    const transient =
       (error instanceof GatewayGovernanceUnavailable &&
-        (error.status === null || error.status >= 500)) ||
+        (error.status === null ||
+          error.status === 429 ||
+          error.status >= 500)) ||
       (error instanceof Error && error.name === 'TimeoutError');
+    // The gateway refused this exact request (auth, route or a withdrawn
+    // capture). A saved page would mask that, so it is dropped, not served.
+    const rejected =
+      error instanceof GatewayGovernanceUnavailable && !transient;
+    if (rejected) pages.delete(key);
     const until = Date.now() + retryMs;
     // A rejected capture does not imply the live directory is unavailable.
-    if (query.snapshot !== undefined && !canFallback) {
-      pages.delete(key);
-      throw new ServiceUnavailableException(DIRECTORY_UNAVAILABLE);
+    if (query.snapshot === undefined || transient) {
+      if (error instanceof RegistrationMismatch) {
+        registrationBackoff.set(gateway, {
+          ...registrationBackoff.get(gateway),
+          [query.registration]: until,
+        });
+      } else {
+        pageBackoff.set(gateway, until);
+      }
     }
-    if (error instanceof RegistrationMismatch) {
-      registrationBackoff.set(gateway, {
-        ...registrationBackoff.get(gateway),
-        [query.registration]: until,
-      });
-    } else {
-      pageBackoff.set(gateway, { until, canFallback });
-    }
-    if (canFallback) return getLastGood();
-    pages.delete(key);
-    throw new ServiceUnavailableException(DIRECTORY_UNAVAILABLE);
+    // Timeouts, 5xx, 429 and pages that failed validation fall back to the
+    // page last validated for this exact query, if one was saved recently.
+    return getLastGood();
   }
 }
 

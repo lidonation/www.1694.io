@@ -32,8 +32,10 @@ for scope in preview production; do
     production) app=voltaire; network=mainnet ;;
   esac
   sh cms/deploy.sh render "$scope" "$values" "$image" > "$scratch/$scope"
-  grep -Fxq "  namespace: voltaire-cms-$scope" "$scratch/$scope"
-  grep -Fq "destinationPath: \"s3://payload-fixture/voltaire-cms-$scope\"" "$scratch/$scope"
+  # The CMS shares the environment's app namespace.
+  grep -Fxq "  namespace: $app" "$scratch/$scope"
+  ! grep -q 'voltaire-cms-' "$scratch/$scope" || exit 1
+  grep -Fq "destinationPath: \"s3://payload-fixture/$app\"" "$scratch/$scope"
   grep -A1 'name: RUNTIME_CONFIG_NETWORK' "$scratch/$scope" | grep -Fq "value: \"$network\""
   [ "$(grep -Fc "kubernetes.io/metadata.name: \"$app\"" "$scratch/$scope")" -eq 4 ]
   grep -Fq "http://www-1694-backend-service.$app.svc.cluster.local" "$scratch/$scope"
@@ -77,7 +79,11 @@ PAYLOAD_CHANGE_REF='' reject apply production "$values" "$image"
 for scope in preview production; do
   sh cms/deploy.sh apply "$scope" "$values" "$image"
   [ "$(wc -l < "$HELM_CALLS")" -eq 1 ]
-  grep -Eq '^upgrade --install cms .*--kube-context reviewed-ops --namespace voltaire-cms-'"$scope"' .*--wait --timeout 15m$' "$HELM_CALLS"
+  case "$scope" in
+    preview) app=voltaire-preview ;;
+    production) app=voltaire ;;
+  esac
+  grep -Eq '^upgrade --install cms .*--kube-context reviewed-ops --namespace '"$app"' .*--wait --timeout 15m$' "$HELM_CALLS"
   case "$scope" in
     preview) grep -Fq -- '--description change change-123 --wait' "$HELM_CALLS" ;;
     production) grep -Fq -- '--description change change-123; preview evidence preview-rehearsal-123 --wait' "$HELM_CALLS" ;;

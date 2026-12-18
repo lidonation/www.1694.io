@@ -41,6 +41,9 @@ variables:
   DEPLOY_WEBSITE:
     value: "true"
     description: "Build and deploy www.lidonation.com"
+  DEPLOY_PAYLOAD:
+    value: "false"
+    description: "Also ship the private Payload CMS. Set true once Ops has created its Secrets in the app namespaces and PAYLOAD_OPS_VALUES (cms/README.md)."
   CYPRESS_CACHE_FOLDER: "$CI_PROJECT_DIR/frontend/cache/Cypress"
 
 stages:
@@ -117,7 +120,10 @@ build_frontend:
     - if: &deploy_on_canonical_push '$CI_PIPELINE_SOURCE == "push" && $DEPLOY_WEBSITE == "true" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main")'
       interruptible: false
 
-# CMS image promotion is independent of the public app images and releases.
+# CMS image promotion is independent of the public app images and releases:
+# neither waits for the other. With DEPLOY_PAYLOAD it ships on the same pushes
+# as the app (payload-preview, payload-production); otherwise it stays a
+# hand-started build.
 build_payload:
   stage: build
   services: *image_build_services
@@ -134,7 +140,14 @@ build_payload:
       docker push "$image"
       digest_ref=$(docker inspect --format '{{index .RepoDigests 0}}' "$image")
       printf '%s@%s\n' "$image" "${digest_ref##*@}"
+      # The deploy jobs apply exactly this digest-pinned reference.
+      printf 'PAYLOAD_IMAGE=%s@%s\n' "$image" "${digest_ref##*@}" > payload.env
+  artifacts:
+    reports:
+      dotenv: payload.env
   rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $DEPLOY_WEBSITE == "true" && $DEPLOY_PAYLOAD == "true" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main")'
+      interruptible: false
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: manual
       allow_failure: true
@@ -334,6 +347,72 @@ production:
     - job: app-preview
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $DEPLOY_WEBSITE == "true"'
+      when: manual
+
+# Private Payload CMS, through the reviewed cms/deploy.sh guards. Each
+# environment's PAYLOAD_OPS_VALUES is a file variable scoped to it (Secret names
+# and backup locations only, never secret values). The namespaces, their
+# Secrets and the agent's RoleBindings are provisioned outside the pipeline.
+.payload_deploy:
+  image: "${CI_TEMPLATE_REGISTRY_HOST}/gitlab-org/cluster-integration/auto-deploy-image:${AUTO_DEPLOY_IMAGE_VERSION}"
+  interruptible: false  # Helm apply runs the CMS migrations in its init container.
+  retry: 0
+  cache: {}
+  before_script: []
+
+payload-preview:
+  extends: .payload_deploy
+  stage: preview
+  resource_group: payload-preview  # dev and main apply to the same namespace.
+  script:
+    - sh ci/select-kube-context.sh
+    - |
+      set -eu
+      values="${PAYLOAD_OPS_VALUES:?missing the payload-preview PAYLOAD_OPS_VALUES file variable}"
+      export PAYLOAD_CHANGE_REF="$CI_PIPELINE_URL"
+      sh cms/deploy.sh render preview "$values" "$PAYLOAD_IMAGE" > payload-preview.yaml
+      sh cms/deploy.sh apply preview "$values" "$PAYLOAD_IMAGE"
+      # Production may apply only this image, citing this job as its Preview evidence.
+      printf 'PAYLOAD_IMAGE=%s\nPAYLOAD_PREVIEW_IMAGE=%s\nPAYLOAD_PREVIEW_EVIDENCE=%s\n' \
+        "$PAYLOAD_IMAGE" "$PAYLOAD_IMAGE" "$CI_JOB_URL" > payload-preview.env
+  artifacts:
+    access: developer  # Names internal Secrets and backup locations.
+    paths: [payload-preview.yaml]
+    reports:
+      dotenv: payload-preview.env
+  needs:
+    - job: build_payload
+      artifacts: true
+  environment:
+    name: payload-preview
+    deployment_tier: staging
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $DEPLOY_WEBSITE == "true" && $DEPLOY_PAYLOAD == "true" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main")'
+
+payload-production:
+  extends: .payload_deploy
+  stage: production
+  resource_group: payload-production
+  script:
+    - sh ci/select-kube-context.sh
+    - |
+      set -eu
+      values="${PAYLOAD_OPS_VALUES:?missing the payload-production PAYLOAD_OPS_VALUES file variable}"
+      export PAYLOAD_CHANGE_REF="$CI_PIPELINE_URL"
+      : "${PAYLOAD_PREVIEW_IMAGE:?production needs this pipeline's Preview apply}"
+      sh cms/deploy.sh render production "$values" "$PAYLOAD_IMAGE" > payload-production.yaml
+      sh cms/deploy.sh apply production "$values" "$PAYLOAD_IMAGE"
+  artifacts:
+    access: developer  # Names internal Secrets and backup locations.
+    paths: [payload-production.yaml]
+  needs:
+    - job: payload-preview
+      artifacts: true
+  environment:
+    name: payload-production
+    deployment_tier: production
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $DEPLOY_WEBSITE == "true" && $DEPLOY_PAYLOAD == "true"'
       when: manual
 
 # Tests for the deploy checks and the chart (lidonation#791). Runs in seconds
@@ -557,6 +636,7 @@ test_shared_gateway:
     - python3 -B ci/check-app-settings-inventory.py
     - python3 -B ci/tests/app-settings-inventory.test.py
     - python3 -B ci/tests/payload-rollout-snapshot.test.py
+    - python3 -B ci/tests/payload-pipeline.test.py
   rules: *test_rules
 
 # Public MR pipelines run the portable check. Only trusted protected branches

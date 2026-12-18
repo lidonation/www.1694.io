@@ -35,7 +35,7 @@ The expected time from publish to user-visible change is at most 15 s poll + 15 
 
 Enable the source with a parity revision before changing any live value. #729 wires the read-side consumers; #730 covers pause settings.
 
-1. Create one random token (at least 32 characters) as `RUNTIME_CONFIG_READ_TOKEN` in a Secret in **both** the CMS namespace and the app namespace. Use the platform secret manager.
+1. Create one random token (at least 32 characters) as `RUNTIME_CONFIG_READ_TOKEN` in a Secret in the app namespace, which the CMS release shares; both read the same Secret. Use the platform secret manager.
 2. CMS values: `runtimeConfig.network` (`preview` or `mainnet`), `runtimeConfig.readTokenSecret`, and `runtimeConfig.allowFrom` set to the app namespace with backend pod labels `{app: nestjs, service: backend}`. Upgrade the CMS release. Its NetworkPolicy then admits only those pods.
 3. Print the baseline in a backend pod with `node dist/src/runtime-config/print-baseline.js` (ids and booleans only). The setting owners review it. In App settings, create and review a proposal for revision 1 with a reason that names the reviewed image tag. Use Inherit deployment for settings that should continue to follow env. A different operator approves a proposal that includes a high-risk override. It leaves out `entity-claim-entry` and `sitemap`: their baselines exist only in the frontend env (`baselineApp: 'frontend'`), so revision 1 must not set them and they keep inheriting the frontend's deployment values.
 4. App values: `backend.runtimeConfig.sourceUrl` (`http://<release>-payload.<cms-namespace>.svc.cluster.local:3000/runtime-config/current`) and `backend.runtimeConfig.readTokenSecret`. Deploy.

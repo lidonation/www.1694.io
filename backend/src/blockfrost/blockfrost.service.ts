@@ -14,6 +14,11 @@ import { BlockfrostUTXO } from 'src/miscellaneous/misc.types';
 export const DREP_DIRECTORY_PAGE_SIZE = 100;
 /** Blockfrost's default page size for address UTxOs. */
 export const ADDRESS_UTXO_PAGE_SIZE = 100;
+// Governance reads take their deadline from the caller's signal. Without one
+// they get a default; with one, only a generous ceiling applies, so a caller's
+// longer deadline (such as search's 8s) is never cut short.
+const GATEWAY_GOVERNANCE_DEFAULT_TIMEOUT_MS = 8_000;
+const GATEWAY_GOVERNANCE_MAX_TIMEOUT_MS = 30_000;
 
 interface BlockfrostConfig {
   url: string;
@@ -182,7 +187,9 @@ export class BlockfrostService {
       const response = await lastValueFrom(
         this.httpService.get<unknown>(url.href, {
           headers: { project_id: this.primaryConfig.projectId },
-          timeout: 3000,
+          timeout: signal
+            ? GATEWAY_GOVERNANCE_MAX_TIMEOUT_MS
+            : GATEWAY_GOVERNANCE_DEFAULT_TIMEOUT_MS,
           signal,
           maxRedirects: 0,
           maxContentLength: 8 * 1024 * 1024,

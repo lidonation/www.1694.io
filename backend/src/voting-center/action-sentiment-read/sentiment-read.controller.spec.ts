@@ -25,9 +25,7 @@ function setup() {
 describe('sentiment routes', () => {
   it('lets visitors read the network aggregate without resolving a session', async () => {
     const { controller, require, readNetwork, read } = setup();
-    await expect(
-      controller.readNetwork({ ip: '192.0.2.1' } as Request, action),
-    ).resolves.toEqual({
+    await expect(controller.readNetwork(action)).resolves.toEqual({
       action,
       network: null,
     });
@@ -36,17 +34,12 @@ describe('sentiment routes', () => {
     expect(read).not.toHaveBeenCalled();
   });
 
-  it('limits requests before gateway access and separates clients', async () => {
+  it('does not rate-limit network aggregate reads in the app', async () => {
     const { controller, readNetwork } = setup();
-    const req = { ip: '192.0.2.1' } as Request;
-    for (let i = 0; i < 60; i++) await controller.readNetwork(req, action);
-    expect(() => controller.readNetwork(req, action)).toThrow(
-      'Too many sentiment requests',
-    );
-    expect(readNetwork).toHaveBeenCalledTimes(60);
-    await controller.readNetwork({ ip: '192.0.2.2' } as Request, action);
-    expect(readNetwork).toHaveBeenCalledTimes(61);
+    for (let i = 0; i < 1500; i++) await controller.readNetwork(action);
+    expect(readNetwork).toHaveBeenCalledTimes(1500);
   });
+
   it('keeps the existing sentiment route authenticated', async () => {
     const { controller, require, read } = setup();
     const request = { headers: {} } as Request;

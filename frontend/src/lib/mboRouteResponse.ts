@@ -26,13 +26,14 @@ export async function mboRouteResponse(
     return null;
   const groups =
     parts.length === 2 && isMboSlug(parts[1]) ? await lookup() : [];
-  if (groups?.some((group) => group.slug === parts[1])) return null;
-  const status = groups ? 404 : 503;
+  // Only a confirmed miss is answered here. When the group list cannot be
+  // read, the page renders and shows its own failed state instead of a 503.
+  if (!groups || groups.some((group) => group.slug === parts[1])) return null;
+  const status = 404;
   const headers = {
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': 'private, no-store',
     'X-Robots-Tag': 'noindex, follow',
-    ...(status === 503 && { 'Retry-After': '30' }),
   };
   if (head) return new Response(null, { status, headers });
   if (localized) {
@@ -41,8 +42,6 @@ export async function mboRouteResponse(
       {
         path: url.pathname,
         status: String(status),
-        // A 503 is only answered after the slug passed isMboSlug.
-        ...(status === 503 && { group: parts[1] }),
       },
       status,
       headers,
@@ -52,14 +51,9 @@ export async function mboRouteResponse(
   const messages = await getLocaleMessages(locale as Locale);
   const system = messages.system as Record<string, string>;
   const labels = messages.mboRoutes as Record<string, string>;
-  const detail = messages.mboDetail as Record<string, string>;
-  const title = status === 503 ? detail.groupLoadFailed : system.notFound;
-  const retry =
-    status === 503
-      ? `<p>${escapeHtml(parts[1])}</p><p>${escapeHtml(detail.groupLoadFailedBody)}</p><a href="">${escapeHtml(labels.retry)}</a> `
-      : '';
+  const title = system.notFound;
   return new Response(
-    `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escapeHtml(title)} · 1694.io</title></head><body><main><h1>${escapeHtml(title)}</h1>${retry}<a href="/${locale}${mboDirectoryPath}">${escapeHtml(labels.allGroups)}</a></main></body></html>`,
+    `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escapeHtml(title)} · 1694.io</title></head><body><main><h1>${escapeHtml(title)}</h1><a href="/${locale}${mboDirectoryPath}">${escapeHtml(labels.allGroups)}</a></main></body></html>`,
     { status, headers },
   );
 }

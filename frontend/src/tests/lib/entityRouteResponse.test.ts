@@ -95,7 +95,7 @@ describe('the profile route answers from its lookup', () => {
       'https://site.test/sw/cardano-treasury-funded-entities/kijani-labs?ref=list',
     );
   });
-  test('unknown is a 404 and a failed read a 503, both rendering the profile state', async () => {
+  test('unknown is a 404 rendering the profile state; a failed read renders the page', async () => {
     vi.stubEnv('PORT', '19461');
     const fetcher = vi.fn(async () => new Response('<main>state</main>'));
     vi.stubGlobal('fetch', fetcher);
@@ -108,9 +108,7 @@ describe('the profile route answers from its lookup', () => {
       at('/ja/cardano-treasury-funded-entities/kijani-labs'),
       { lookup: async () => ({ status: 'failed' }) },
     );
-    expect(failed?.status).toBe(503);
-    expect(failed?.headers.get('Retry-After')).toBe('30');
-    expect(failed?.headers.get('X-Robots-Tag')).toBe('noindex, follow');
+    expect(failed).toBeNull();
     const targets = fetcher.mock.calls.map(
       (call) => (call as unknown as [URL])[0],
     );
@@ -120,10 +118,7 @@ describe('the profile route answers from its lookup', () => {
         t.searchParams.get('entity'),
         t.searchParams.get('status'),
       ]),
-    ).toEqual([
-      ['/en/entity-route-status', 'nobody', '404'],
-      ['/ja/entity-route-status', 'kijani-labs', '503'],
-    ]);
+    ).toEqual([['/en/entity-route-status', 'nobody', '404']]);
     const head = await entityRouteResponse(
       at('/en/cardano-treasury-funded-entities/nobody'),
       { head: true, lookup: async () => ({ status: 'not-found' }) },
@@ -207,7 +202,7 @@ test.each(['edit', 'wallets'])(
   },
 );
 
-test('dispute route is public for a found entity, preserves subject on aliases and guards absent/failed entities', async () => {
+test('dispute route is public for a found entity, preserves subject on aliases and guards absent entities', async () => {
   const url = new URL(
     'https://site.test/de/cardano-treasury-funded-entities/old/dispute?subject=other',
   );
@@ -222,21 +217,23 @@ test('dispute route is public for a found entity, preserves subject on aliases a
   expect(moved?.headers.get('location')).toBe(
     'https://site.test/de/cardano-treasury-funded-entities/kijani-labs/dispute?subject=other',
   );
-  for (const [status, code] of [
-    ['not-found', 404],
-    ['failed', 503],
-  ] as const) {
-    const response = await entityRouteResponse(url, {
+  const absent = await entityRouteResponse(url, {
+    head: true,
+    lookup: async () => ({ status: 'not-found' }),
+  });
+  expect(absent?.status).toBe(404);
+  expect(absent?.headers.get('x-robots-tag')).toContain('noindex');
+  // A failed lookup renders the page, which shows its own failed state.
+  expect(
+    await entityRouteResponse(url, {
       head: true,
-      lookup: async () => ({ status }),
-    });
-    expect(response?.status).toBe(code);
-    expect(response?.headers.get('x-robots-tag')).toContain('noindex');
-  }
+      lookup: async () => ({ status: 'failed' }),
+    }),
+  ).toBeNull();
 });
 
 test.each(['other', 'wrong_wallet', 'unknown', 'other&subject=wrong_detail'])(
-  '503 recovery forwards only one validated dispute subject: %s',
+  '404 recovery forwards only one validated dispute subject: %s',
   async (subject) => {
     vi.stubEnv('PORT', '19461');
     const fetcher = vi.fn(async () => new Response('<main>state</main>'));
@@ -245,9 +242,9 @@ test.each(['other', 'wrong_wallet', 'unknown', 'other&subject=wrong_detail'])(
       new URL(
         `https://site.test/en/cardano-treasury-funded-entities/broken/dispute?subject=${subject}&private=secret`,
       ),
-      { lookup: async () => ({ status: 'failed' }) },
+      { lookup: async () => ({ status: 'not-found' }) },
     );
-    expect(response?.status).toBe(503);
+    expect(response?.status).toBe(404);
     const target = (fetcher.mock.calls[0] as unknown as [URL])[0];
     expect(target.searchParams.get('subject')).toBe(
       subject === 'other' || subject === 'wrong_wallet' ? subject : null,

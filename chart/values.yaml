@@ -102,7 +102,7 @@ backend:
   # this namespace in its runtimeConfig.allowFrom. The Secret holds
   # RUNTIME_CONFIG_READ_TOKEN, the same value as the CMS read token.
   runtimeConfig:
-    sourceUrl: ""  # e.g. http://cms-payload.voltaire-cms-preview.svc.cluster.local:3000/runtime-config/current
+    sourceUrl: ""  # e.g. http://cms-payload.voltaire-preview.svc.cluster.local:3000/runtime-config/current
     readTokenSecret: ""
   replicaCount: 1
   labels:

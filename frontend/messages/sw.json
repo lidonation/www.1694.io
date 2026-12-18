@@ -6148,6 +6148,19 @@
     },
     "rolePayment": {
       "connect": "Unganisha pochi",
+      "browser": "Unganisha pochi ya malipo",
+      "offline": "Lipa na utie saini nje ya mtandao",
+      "noPaymentWallet": "Hakuna pochi ya Cardano iliyopatikana kwenye kivinjari. Sakinisha au washa pochi inayooana na ujaribu tena, au lipa na utie saini nje ya mtandao.",
+      "address": "Anwani ya umma ya malipo",
+      "addressHelp": "Tumia anwani ya Cardano yenye salio kwenye mtandao huu. Salio lolote litarudi kwenye anwani hii. Usiweke ufunguo wa kutia saini au maneno ya kurejesha pochi.",
+      "useAddress": "Tumia anwani hii ya malipo",
+      "invalidAddress": "Weka anwani ya malipo inayodhibitiwa kwa ufunguo kwenye mtandao huu, si kitambulisho cha DRep wala anwani ya zawadi.",
+      "unfundedAddress": "Anwani hii haina ingizo za kutosha za ADA pekee zilizothibitishwa. Tumia anwani nyingine au unganisha pochi ya malipo.",
+      "offlineEstimate": "Takribani {amount} kutoka {address}. Salio litarudi kwenye anwani hii. Utatumia ufunguo wa malipo kutia saini nje ya mtandao.",
+      "awaitingPayment": "Saini ya kura imethibitishwa. Saini ya malipo inahitajika.",
+      "offlineInstructions": "Kagua muamala uliopakua kabla ya kutia saini hashi yake kwa ufunguo wa malipo. Leta JSON ya saini pekee, si ufunguo au maneno ya kurejesha pochi.",
+      "pastePayment": "Bandika JSON ya saini ya malipo",
+      "verifyPayment": "Thibitisha saini ya malipo",
       "walletRequired": "Haipatikani bila pochi ya kivinjari iliyounganishwa. Ufunguo wa kupiga kura unasaini kura, si ada.",
       "connectionFailed": "Imeshindikana kuunganisha pochi. Jaribu tena.",
       "sponsoredCount": "Muamala unaofadhiliwa wa {next} kati ya {limit} kwa kitambulisho hiki cha kupiga kura.",
@@ -6236,7 +6249,8 @@
       "percentFull": "imejaa kwa {percent}%",
       "percentEstimate": "imejaa kwa takriban {percent}%",
       "add": "Ongeza kwenye kura",
-      "rationaleLabel": "Sababu"
+      "rationaleLabel": "Sababu",
+      "needsRationale": "Andika sababu ili kuongeza hii kwenye kura zako. Kila kura inahitaji sababu."
     },
     "roleBallot": {
       "voteWithoutSurvey": "Bado unaweza kupiga kura. Hakuna jibu la utafiti litakalojumuishwa.",
@@ -6247,8 +6261,8 @@
         "hint": "Chagua chaguo ili kuendelea. Fungua hatua tena ili kuibadilisha.",
         "continue": "Endelea",
         "wallet": "Pochi ya malipo",
-        "walletBody": "Chagua pochi itakayolipa ada. Inatia sahihi ada pekee, katika kivinjari hiki.",
-        "feeWallet": "Kulipa mwenyewe kunahitaji pochi ya kivinjari. Ufunguo wa kupiga kura unasaini kura, si ada.",
+        "walletBody": "Chagua njia ya kulipa ada ya muamala. Ufunguo wako wa kura unaidhinisha kura, si malipo.",
+        "feeWallet": "Lipa kwa pochi ya Cardano inayooana kwenye kivinjari au anwani ya malipo ya nje ya mtandao yenye salio. Ufunguo wa kura unabaki nje ya mtandao.",
         "otherWallet": "Tumia pochi nyingine",
         "noDonation": "Bila mchango",
         "useAmount": "Tumia kiasi hiki",
@@ -6329,6 +6343,19 @@
         "failed": "Imeshindwa kuunganisha OpenRouter. Anza tena kutoka kwenye sababu.",
         "back": "Rudi kwenye sababu"
       }
+    },
+    "readiness": {
+      "chooseVote": "Chagua kura yako",
+      "writeRationale": "Andika sababu",
+      "ready": "Tayari",
+      "progress": "{done, number} kati ya {total, number}",
+      "yourVote": "Kura yako",
+      "yourVoteChoice": "Kura yako · {choice}",
+      "rationale": "Sababu",
+      "summary": "{step}. Kura yako: {vote}. Sababu: {rationale}.",
+      "notChosen": "haijachaguliwa",
+      "added": "imeongezwa",
+      "missing": "haipo"
     }
   },
   "entityTies": {

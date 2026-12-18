@@ -15,8 +15,9 @@ import { escapeHtml, renderLoopbackStatus } from './loopbackStatus';
 export const entityStatusPath = '/entity-route-status';
 
 // The profile is answered from its lookup: found renders, a retired alias
-// moves, unknown is a real 404 and a failed read a 503. The claim form stays a
-// 404 while public claim entry is disabled.
+// moves and unknown is a real 404. A failed or timed-out read also renders:
+// the page shows its own retryable failed state instead of a hard 503. The
+// claim form stays a 404 while public claim entry is disabled.
 // Like proposalDetailRoute, this keeps the status outside streaming layouts.
 export async function entityRouteResponse(
   url: URL,
@@ -55,17 +56,16 @@ export async function entityRouteResponse(
   const profile =
     (parts.length === 2 || tab !== 'profile') && isEntitySlug(parts[1]);
   if (profile && !localized) return null;
-  let status = 404;
+  const status = 404;
   const params: Record<string, string> = { path: url.pathname };
   if (profile) {
     const result = await lookup(parts[1]);
-    if (result.status === 'found') return null;
+    if (result.status === 'found' || result.status === 'failed') return null;
     if (result.status === 'moved') {
       const destination = new URL(url);
       destination.pathname = `/${locale}${entityPath(result.slug, tab)}`;
       return Response.redirect(destination, 308);
     }
-    status = result.status === 'failed' ? 503 : 404;
     Object.assign(params, {
       entity: parts[1],
       status: String(status),
@@ -77,7 +77,6 @@ export async function entityRouteResponse(
         subjects.length === 1 ? disputeSubject(subjects[0]) : undefined;
       if (subject) params.subject = subject;
     }
-    if (status === 503) Object.assign(headers, { 'Retry-After': '30' });
   }
   if (head) return new Response(null, { status, headers });
   if (localized) {
@@ -91,11 +90,7 @@ export async function entityRouteResponse(
   }
   const messages = await getLocaleMessages(locale as Locale);
   const labels = messages.system as Record<string, string>;
-  const profileLabels = messages.entityProfile as Record<
-    string,
-    Record<string, string>
-  >;
-  const title = status === 503 ? profileLabels.failed.title : labels.notFound;
+  const title = labels.notFound;
   return new Response(
     `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escapeHtml(title)} | 1694.io</title></head><body><main><h1>${escapeHtml(title)}</h1><a href="/${locale}">${escapeHtml(labels.goHome)}</a></main></body></html>`,
     { status, headers },
