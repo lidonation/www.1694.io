@@ -5,6 +5,7 @@ export default routeMessagesLayout([
   'delegators',
   'directory',
   'drepRetirement',
+  'ekklesiaResults',
   'homePanels',
   'liveStakeObservation',
   'noteComposer',

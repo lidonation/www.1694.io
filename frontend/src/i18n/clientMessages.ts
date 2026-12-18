@@ -57,8 +57,10 @@ export const pulseNamespaces = [
 
 export const proposalDetailNamespaces = [
   'budgetFigures',
+  'ekklesiaResults',
   'entityParts',
   'mandateAction',
+  'proposalCards',
   'proposalDecision',
   'proposalDetail',
   'proposalGroups',

@@ -233,6 +233,55 @@ test('loading leaves the toolbar enabled and never invents a count', () => {
   expect(screen.queryByRole('alert')).toBeNull();
 });
 
+const firstAction = {
+  id: 'first',
+  txHash: 'ab'.repeat(32),
+  certIndex: 0,
+  title: 'First page action',
+  type: 'info' as const,
+  status: 'enacted' as const,
+  statusEpoch: 670,
+  statusDate: null,
+  expirationEpoch: null,
+  expirationDate: null,
+  submissionEpoch: 669,
+  submissionDate: null,
+  withdrawalTotalLovelace: null,
+  group: null,
+  cycle: null,
+  isMandate: null,
+};
+
+test('detail links announce ordinary activation only and reset on history restore', () => {
+  const { container } = view({
+    kind: 'ok',
+    data: { ...empty, data: [firstAction] },
+  });
+  const link = container.querySelector<HTMLAnchorElement>('table tbody a')!;
+  const status = container.querySelector('[data-action-detail-status]');
+  expect(status).toHaveAttribute('role', 'status');
+  expect(link).toHaveAttribute('href', '/en/cardano-governance-actions/first');
+  link.focus();
+  // Cancel the real document load after React handles the event in jsdom.
+  const activate = (options = {}) => {
+    document.addEventListener('click', (event) => event.preventDefault(), {
+      once: true,
+    });
+    fireEvent.click(link, options);
+  };
+  activate({ ctrlKey: true });
+  expect(status).not.toHaveTextContent('Loading the governance action');
+  activate();
+  expect(status).toHaveTextContent('Loading the governance action…');
+  expect(link).toHaveFocus();
+  fireEvent(window, new Event('pageshow'));
+  expect(status).not.toHaveTextContent('Loading the governance action');
+  activate();
+  expect(status).toHaveTextContent('Loading the governance action…');
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(status).not.toHaveTextContent('Loading the governance action');
+});
+
 test('pagination keeps old rows while pending then focuses the first new action', async () => {
   let finish!: () => void;
   navigation.push.mockImplementationOnce(
@@ -241,25 +290,7 @@ test('pagination keeps old rows while pending then focuses the first new action'
         finish = resolve;
       }),
   );
-  const first = {
-    id: 'first',
-    txHash: 'ab'.repeat(32),
-    certIndex: 0,
-    title: 'First page action',
-    type: 'info' as const,
-    status: 'enacted' as const,
-    statusEpoch: 670,
-    statusDate: null,
-    expirationEpoch: null,
-    expirationDate: null,
-    submissionEpoch: 669,
-    submissionDate: null,
-    withdrawalTotalLovelace: null,
-    group: null,
-    cycle: null,
-    isMandate: null,
-  };
-  const data = { ...empty, data: [first], totalItems: 11, totalPages: 2 };
+  const data = { ...empty, data: [firstAction], totalItems: 11, totalPages: 2 };
   const { container, rerender } = view({ kind: 'ok', data });
   fireEvent.click(screen.getByRole('link', { name: 'Next' }));
   await screen.findByText('Loading page 2…');
@@ -272,7 +303,7 @@ test('pagination keeps old rows while pending then focuses the first new action'
   const next = {
     ...data,
     currentPage: 2,
-    data: [{ ...first, id: 'second', title: 'Second page action' }],
+    data: [{ ...firstAction, id: 'second', title: 'Second page action' }],
   };
   rerender(
     <NextIntlClientProvider locale="en" messages={messages}>

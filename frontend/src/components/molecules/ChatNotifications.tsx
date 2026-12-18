@@ -10,57 +10,84 @@ import { cx } from '@/components/ui/classes';
 import { responseStatus } from '@/services/requests/votingCenter';
 import { isSessionRejected } from '@/hooks/notificationSession';
 import {
-  useTelegramNotifications,
-  updateTelegramNotifications,
-  type TelegramAction,
-  type TelegramLink,
-} from '@/hooks/useTelegramNotifications';
+  chatBrand,
+  useChatNotifications,
+  updateChatNotifications,
+  type ChatAction,
+  type ChatChannel,
+  type ChatLink,
+} from '@/hooks/useChatNotifications';
 
-function verifiedTelegramLink(data: TelegramLink): TelegramLink {
-  const url = new URL(data.url);
-  if (url.protocol !== 'https:' || url.hostname !== 't.me')
-    throw new Error('Invalid Telegram link');
-  return { url: url.href, expiresInSeconds: data.expiresInSeconds };
+function httpsOn(value: string, hosts: string[], path?: string) {
+  const url = new URL(value);
+  if (
+    url.protocol !== 'https:' ||
+    !hosts.includes(url.hostname) ||
+    (path && url.pathname !== path)
+  )
+    throw new Error('Invalid chat link');
+  return url.href;
 }
 
-function telegramErrorKey(status: number | undefined, saved: boolean) {
-  if (isSessionRejected(status)) return 'sessionError';
-  if (status === 503) return 'telegram';
-  return saved ? 'telegramRefreshError' : 'telegramUpdateError';
+function verifiedLink(channel: ChatChannel, data: ChatLink): ChatLink {
+  if (channel === 'telegram')
+    return {
+      url: httpsOn(data.url, ['t.me']),
+      expiresInSeconds: data.expiresInSeconds,
+    };
+  return {
+    url: httpsOn(data.url, ['discord.com'], '/oauth2/authorize'),
+    expiresInSeconds: data.expiresInSeconds,
+    invite: data.invite
+      ? httpsOn(data.invite, ['discord.gg', 'discord.com'])
+      : null,
+  };
 }
 
-export function TelegramNotifications({
+export function ChatNotifications({
+  channel,
   session,
   calloutTarget,
 }: {
+  channel: ChatChannel;
   session: GovernanceSession;
   calloutTarget?: HTMLElement | null;
 }) {
   const t = useTranslations('notificationMenu.subscriptions');
-  const query = useTelegramNotifications(session);
-  const [link, setLink] = useState<TelegramLink | null>(null);
+  // Every message has a telegram* and a discord* variant with the same arguments.
+  const m = (key: string, values?: Record<string, number>) =>
+    t(`${channel}${key}` as 'telegram', values);
+  const brand = chatBrand[channel];
+  const query = useChatNotifications(session, channel);
+  const [link, setLink] = useState<ChatLink | null>(null);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const locked = useRef(false);
 
-  async function send(action: TelegramAction): Promise<string> {
+  function errorText(status: number | undefined, saved: boolean) {
+    if (isSessionRejected(status)) return t('sessionError');
+    if (status === 503) return m('');
+    return m(saved ? 'RefreshError' : 'UpdateError');
+  }
+
+  async function send(action: ChatAction): Promise<string> {
     if (action === 'link') {
-      const { data } = await updateTelegramNotifications('link', session);
-      setLink(verifiedTelegramLink(data));
+      const { data } = await updateChatNotifications(channel, 'link', session);
+      setLink(verifiedLink(channel, data));
       return '';
     }
     if (action === 'unlink') {
-      await updateTelegramNotifications('unlink', session);
+      await updateChatNotifications(channel, 'unlink', session);
       setLink(null);
-      return t('telegramUnlinked');
+      return m('Unlinked');
     }
-    const { data } = await updateTelegramNotifications('retry', session);
+    const { data } = await updateChatNotifications(channel, 'retry', session);
     setLink(null);
-    return t('telegramRetried', { count: data.retried });
+    return m('Retried', { count: data.retried });
   }
 
-  async function update(action: TelegramAction) {
+  async function update(action: ChatAction) {
     if (locked.current || query.isError || !query.data?.enabled) return;
     locked.current = true;
     setPending(true);
@@ -76,7 +103,7 @@ export function TelegramNotifications({
     } catch (cause) {
       const status = responseStatus(cause);
       if (isSessionRejected(status)) setLink(null);
-      setError(t(telegramErrorKey(status, saved)));
+      setError(errorText(status, saved));
     } finally {
       locked.current = false;
       setPending(false);
@@ -89,7 +116,7 @@ export function TelegramNotifications({
     const result = await query.refetch();
     if (result.data?.connected) {
       setLink(null);
-      setMessage(t('telegramConnected'));
+      setMessage(m('Connected'));
     }
   }
 
@@ -100,15 +127,13 @@ export function TelegramNotifications({
   const linking = Boolean(status?.enabled && link);
 
   function caption() {
-    if (query.isPending) return t('telegramLoading');
+    if (query.isPending) return m('Loading');
     if (query.isError)
-      return t(
-        responseStatus(query.error) === 503 ? 'telegram' : 'telegramLoadError',
-      );
-    if (!status?.enabled) return t('telegram');
-    if (linking) return t('telegramWaiting');
-    if (failing) return t('telegramNeedsRelink');
-    return t(connected ? 'telegramConnected' : 'telegramNotConnected');
+      return m(responseStatus(query.error) === 503 ? '' : 'LoadError');
+    if (!status?.enabled) return m('');
+    if (linking) return m('Waiting');
+    if (failing) return m('NeedsRelink');
+    return m(connected ? 'Connected' : 'NotConnected');
   }
 
   function rowAction() {
@@ -116,7 +141,7 @@ export function TelegramNotifications({
     if (!status?.enabled || query.isError)
       return (
         <Button variant="text" disabled={busy} onClick={() => void check()}>
-          {t('telegramReload')}
+          {m('Reload')}
         </Button>
       );
     if (linking) return null;
@@ -127,7 +152,7 @@ export function TelegramNotifications({
           disabled={busy}
           onClick={() => void update('link')}
         >
-          {t('telegramRelink')}
+          {m('Relink')}
         </Button>
       );
     if (connected)
@@ -137,7 +162,7 @@ export function TelegramNotifications({
           disabled={busy}
           onClick={() => void update('unlink')}
         >
-          {t('telegramUnlink')}
+          {m('Unlink')}
         </Button>
       );
     return (
@@ -146,7 +171,7 @@ export function TelegramNotifications({
         disabled={busy}
         onClick={() => void update('link')}
       >
-        {t('telegramLink')}
+        {m('Link')}
       </Button>
     );
   }
@@ -156,27 +181,37 @@ export function TelegramNotifications({
     if (link)
       return (
         <div
-          data-testid="telegram-link-steps"
+          data-testid={`${channel}-link-steps`}
           className="bg-status-info-bg text-status-info rounded-medium flex gap-3 p-3"
         >
           <Icon name="info" size={20} />
           <div className="min-w-0 flex-1">
             <p className="type-body-strong">
-              {t(connected ? 'telegramRelinkTitle' : 'telegramLinkTitle')}
+              {m(connected ? 'RelinkTitle' : 'LinkTitle')}
             </p>
             <ol className="type-body-small text-text-primary mt-2 list-decimal space-y-2 pl-5">
+              {link.invite && (
+                <li>
+                  {t('discordStepJoin')}
+                  <div className="mt-2">
+                    <Button variant="secondary" href={link.invite} external>
+                      {t('discordJoin')}
+                    </Button>
+                  </div>
+                </li>
+              )}
               <li>
-                {t('telegramStepOpen')}
+                {m('StepOpen')}
                 <div className="mt-2">
                   <Button variant="secondary" href={link.url} external>
-                    {t('telegramOpen')}
+                    {m('Open')}
                   </Button>
                 </div>
               </li>
-              <li>{t('telegramStepStart')}</li>
+              <li>{m('StepStart')}</li>
             </ol>
             <p className="type-caption text-text-secondary mt-3">
-              {t('telegramVerify', { seconds: link.expiresInSeconds })}
+              {m('Verify', { seconds: link.expiresInSeconds })}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               <Button
@@ -184,21 +219,21 @@ export function TelegramNotifications({
                 disabled={busy}
                 onClick={() => void check()}
               >
-                {t('telegramRefresh')}
+                {m('Refresh')}
               </Button>
               <Button
                 variant="text"
                 disabled={busy}
                 onClick={() => void update('link')}
               >
-                {t('telegramNewLink')}
+                {m('NewLink')}
               </Button>
               <Button
                 variant="text"
                 disabled={busy}
                 onClick={() => setLink(null)}
               >
-                {t('telegramCancel')}
+                {m('Cancel')}
               </Button>
             </div>
           </div>
@@ -207,16 +242,16 @@ export function TelegramNotifications({
     if (failing && status)
       return (
         <div
-          data-testid="telegram-relink"
+          data-testid={`${channel}-relink`}
           className="bg-status-warning-bg text-status-warning rounded-medium flex gap-3 p-3"
         >
           <Icon name="triangle-alert" size={20} />
           <div className="min-w-0 flex-1">
             <p className="type-body-strong">
-              {t('telegramFailedTitle', { count: status.failed })}
+              {m('FailedTitle', { count: status.failed })}
             </p>
             <p className="type-body-small text-text-primary mt-1">
-              {t('telegramFailedDetail')}
+              {m('FailedDetail')}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               <Button
@@ -224,21 +259,21 @@ export function TelegramNotifications({
                 disabled={busy}
                 onClick={() => void update('link')}
               >
-                {t('telegramRelinkAction')}
+                {m('RelinkAction')}
               </Button>
               <Button
                 variant="secondary"
                 disabled={busy}
                 onClick={() => void update('retry')}
               >
-                {t('telegramRetry')}
+                {m('Retry')}
               </Button>
               <Button
                 variant="secondary"
                 disabled={busy}
                 onClick={() => void update('unlink')}
               >
-                {t('telegramUnlink')}
+                {m('Unlink')}
               </Button>
             </div>
           </div>
@@ -251,7 +286,7 @@ export function TelegramNotifications({
     <div
       className="space-y-3"
       aria-busy={busy}
-      data-telegram-state={
+      data-chat-state={
         failing ? 'failing' : linking ? 'linking' : connected ? 'on' : 'off'
       }
     >
@@ -259,13 +294,16 @@ export function TelegramNotifications({
       <div className="flex min-h-12 items-center gap-3">
         <span
           aria-hidden="true"
-          className="rounded-small type-caption-strong flex size-8 shrink-0 items-center justify-center bg-[#229ED9] text-white"
+          className={cx(
+            'rounded-small type-caption-strong flex size-8 shrink-0 items-center justify-center text-white',
+            brand.tile,
+          )}
         >
-          T
+          {brand.letter}
         </span>
         <div className="min-w-0 flex-1">
           <h3 translate="no" className="type-body-strong truncate">
-            Telegram
+            {brand.name}
           </h3>
           <p
             className={cx(
@@ -280,7 +318,7 @@ export function TelegramNotifications({
           </p>
           {status?.enabled && status.pending > 0 && (
             <p className="type-caption text-text-secondary">
-              {t('telegramPending', { count: status.pending })}
+              {m('Pending', { count: status.pending })}
             </p>
           )}
         </div>

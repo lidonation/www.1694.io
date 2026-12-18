@@ -33,7 +33,6 @@ import {
 import { useActionListUrl } from '@/hooks/useActionListUrl';
 import { useIsClient } from '@/hooks/useIsClient';
 import type { GovernanceActionsPage } from '@/services/requests/governanceActions.contract';
-import { ActionPageLinkPending } from './ActionPageNavigation';
 import { ActionId } from './ActionId';
 import { actionStatusBadges, actionTypeKeys } from './actionPresentation';
 import { StatePanel } from '@/components/ui/StatePanel';
@@ -272,6 +271,22 @@ function ActionListResults({
   const t = useTranslations('governanceActionList');
   const { reference, typeLabel, statusLabel } = useActionLabels();
   const locale = useLocale();
+  const actionStates = useTranslations('governanceActionStates');
+  const [openingId, setOpeningId] = useState<string | null>(null);
+  useEffect(() => {
+    // Back/Forward may restore the list document with its React state intact.
+    const reset = () => setOpeningId(null);
+    // Escape stops a pending document load without any page event.
+    const stop = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') reset();
+    };
+    window.addEventListener('pageshow', reset);
+    window.addEventListener('keydown', stop);
+    return () => {
+      window.removeEventListener('pageshow', reset);
+      window.removeEventListener('keydown', stop);
+    };
+  }, []);
   const formatAda = useAdaFormatter();
   const results = useRef<HTMLElement>(null);
   const previousState = useRef(observedState);
@@ -312,23 +327,46 @@ function ActionListResults({
   const data = result.kind === 'ok' ? result.data : retained;
   const stale = data?.stale === true || retained !== null;
   const failed = result.kind !== 'ok';
+  // Crossing root layouts requires a document navigation. Use a native link
+  // so Next does not probe the destination with an RSC request first.
   const title = (row: Action, card = false) => (
-    <Link
-      href={`${governanceActionPath}/${encodeURIComponent(row.id)}`}
-      prefetch={false}
-      title={row.title ?? undefined}
-      className={cx(
-        'type-body-strong rounded-small after:absolute after:inset-0 after:z-0',
-        card ? 'line-clamp-3' : 'line-clamp-2',
-        row.title ? 'text-action-primary' : 'text-text-secondary',
-        focusRing,
+    <>
+      <a
+        data-action-detail-link
+        href={`/${locale}${governanceActionPath}/${encodeURIComponent(row.id)}`}
+        onClick={(event) => {
+          if (
+            event.defaultPrevented ||
+            event.button !== 0 ||
+            event.altKey ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey
+          )
+            return;
+          setOpeningId(row.id);
+        }}
+        title={row.title ?? undefined}
+        className={cx(
+          'type-body-strong rounded-small after:absolute after:inset-0 after:z-0',
+          card ? 'line-clamp-3' : 'line-clamp-2',
+          row.title ? 'text-action-primary' : 'text-text-secondary',
+          focusRing,
+        )}
+      >
+        <span {...(row.title ? { lang: 'und', translate: 'no' as const } : {})}>
+          {row.title ?? reference('titleUnavailable')}
+        </span>
+      </a>
+      {openingId === row.id && (
+        <span
+          aria-hidden="true"
+          className="type-body-small text-text-secondary block"
+        >
+          {actionStates('loading')}
+        </span>
       )}
-    >
-      <span {...(row.title ? { lang: 'und', translate: 'no' as const } : {})}>
-        {row.title ?? reference('titleUnavailable')}
-      </span>
-      <ActionPageLinkPending />
-    </Link>
+    </>
   );
   const identity = (row: Action) => (
     <div className="w-fit max-w-full [&_button]:relative [&_button]:z-10">
@@ -531,8 +569,12 @@ function ActionListResults({
         aria-label={t('results')}
         className="gap-space-4 flex min-w-0 flex-col [overflow-anchor:none]"
       >
-        <p role="status" className="type-body-small text-text-secondary">
-          {statusText}
+        <p
+          role="status"
+          className="type-body-small text-text-secondary"
+          data-action-detail-status={openingId !== null ? 'pending' : 'idle'}
+        >
+          {openingId !== null ? actionStates('loading') : statusText}
         </p>
         <div data-content-reveal={data?.data.length ? '' : undefined}>
           {renderResults()}

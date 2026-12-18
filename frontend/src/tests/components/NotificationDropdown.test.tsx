@@ -25,14 +25,15 @@ const state = vi.hoisted(() => ({
   follows: [] as { drep: string }[],
   follow: vi.fn(),
 }));
-vi.mock('@/hooks/useTelegramNotifications', () => ({
-  useTelegramNotifications: () => ({
+vi.mock('@/hooks/useChatNotifications', async (original) => ({
+  ...(await original<typeof import('@/hooks/useChatNotifications')>()),
+  useChatNotifications: () => ({
     data: { enabled: false },
     isPending: false,
     isError: false,
     refetch: vi.fn(),
   }),
-  updateTelegramNotifications: vi.fn(),
+  updateChatNotifications: vi.fn(),
 }));
 vi.mock('@/context/globalContext', () => ({
   useWallet: () => ({

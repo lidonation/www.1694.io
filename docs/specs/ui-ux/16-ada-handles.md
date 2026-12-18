@@ -1,12 +1,12 @@
 # 16 — ADA Handles beside addresses and DRep IDs
 
-Design specification for [#363](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/363) (UI/UX 16). **Design only:** nothing here is built. No route, endpoint, cache or component described below exists yet.
+Design specification for [#363](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/363) (UI/UX 16). This is a design document; the examples do not describe the current rollout.
 
 | | |
 | --- | --- |
-| Status | Proposed. The component and every kind of place it goes are drawn on 134 boards. The 14 choices of section 14.2 were **accepted by Darlington on 5 December 2026** ("defaults are good"). Still open: the Handle team's limits and terms, and the in-place pass over existing boards with the library component (section 13.2) |
-| Target | Branch from and merge into **`release/2.0.0`** |
-| Code baseline | `release/2.0.0` at `787b96ca68ffb78956cd024fddfc068db384feaa` (5 December 2026). A search of the frontend, backend and queue at this revision still finds no handle lookup, field or package. The places in section 6 are the ticket's code list plus the designed screens |
+| Status | Placement updated 18 December 2026 by Darlington in [#742](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/742). The component and every kind of place it goes are drawn on 134 boards. The 14 choices of section 14.2 were **accepted by Darlington on 5 December 2026** ("defaults are good"). Still open: the Handle team's limits and terms, and the in-place pass over existing boards with the library component (section 13.2) |
+| Target | Current implementation targets **`dev`** |
+| Code baseline | 18 December update: `dev` at `613ecf62`. The original December 5 design baseline was `787b96ca`. |
 | ADA Handle facts | Read from the public API description (version 1.14.8) and docs.handle.me, and by calling the public API, on **5 December 2026** (section 3) |
 | Decided by Darlington | 19 and 20 November 2026, recorded in the ticket: section 14.1. 5 December 2026: the 14 choices of section 14.2 accepted |
 | Design source | New Penpot file **`1694.io — 16 ADA Handles (optimized)`** (`a8717060-910c-81f7-8009-0c94340b80b4`), page **`16 ADA Handles`** (`91e87e49-4491-552b-8c88-b24dcff0d7fd`), revision 48, linked to `1694.io — Shared design library (optimized clean)`. Section 13 |
@@ -38,23 +38,25 @@ Nothing. At `787b96ca` there is no handle lookup, field, package or configuratio
 
 ## 4. The component: Address with ADA Handle
 
-One component, added to the library (section 13.1), in two placements. **The address always leads and the handle follows it; the handle never replaces it** (decided). Board `ADA Handles / Address with ADA Handle — 1536 — light` shows every variant.
+One branded chip, shared by the DRep and stake identity layouts. The **18 December placement decision** supersedes the older placement examples in the prototype and Penpot boards. A chip never replaces the underlying identifier and never proves identity.
+
+| Context | Visual and reading order |
+| --- | --- |
+| Named DRep | `Ada Lovelace` → `$ada@drep` on the name line; `drep1y2x7w0qk…k9qf4` → Copy on the ID line |
+| Unnamed DRep, usable handle | `$ada@drep` alone on the name line; the same DRep ID and Copy below |
+| Unnamed DRep, no usable handle | `No name provided` (or the surface's existing fallback); the same DRep ID and Copy below |
+| Delegator or other non-voting stake identity | `$hopper` → `stake1u9x2…k4m2` → Copy; omit the chip when no handle can be shown |
 
 ### 4.1 Anatomy
 
-1. **The address or ID**, exactly as each place already draws it: shortened, Source Code Pro (`mono` 14/20), the place's own colour.
-2. **Copy** (where the place already has it): the 18 px Lucide `copy` icon in a 32 px button with a 44 px target. It copies the **whole** address or ID, as today.
-3. **The handle chip**, 8 px after the copy button (or 8 px after the address when the place has no copy button; the copy button is also 8 px after the address): `$` in `text.secondary`, the name in `text.primary`, Source Code Pro, a pill of `border.subtle` 1 px on `surface.sunken`. No icon, no colour meaning, no check mark: a handle is never shown as a verification.
-
-| Placement | Where | Chip | Rule |
-| --- | --- | --- | --- |
-| **Inline (S)** | Table rows, cards, timeline rows, response headers, list rows, search results, payment address lines | 20 px high (the height of the line it sits on), `mono-small` 12/16 | After the copy button, on the address's own line. The copy button never moves when the chip arrives |
-| **Label line (M)** | Page heads and the account menu head: the voter page ("Voter"), the account menu ("Address"), the DRep profile head (the status line) | 26 px high, `mono` 14/20 | On the line that already sits above or below the identifier, so the identifier and everything under it stay where they are |
+- Keep the existing identifier, link and Copy control. Copy always copies the whole address or DRep ID. The chip is outside those controls and is never a link or verification badge.
+- Use the ADA Handle `$` mark in `text.secondary`, the name in `text.primary`, Source Code Pro, a 1 px `border.subtle` pill on `surface.sunken` and an 8 px gap. No verification icon or semantic status colour.
+- **Inline (S):** 20 px high, `mono-small` 12/16, before the stake address in non-voting roles. **Label line (M):** 26 px high, `mono` 14/20, beside a DRep name or in place of its fallback.
 
 ### 4.2 Text fit
 
 - A handle (15 characters at most, 16 with `$`) is never cut.
-- A SubHandle can be 29 characters with `$`. In the inline placement the chip shows **at most 24 characters from 1024 px and 16 below**. A SubHandle is cut in its name with one ellipsis and keeps `@root` (`$dorothy.…@hidden_figure`); when fewer than two name characters would remain, two are kept and the root is cut at its end. In the label line the whole handle is shown (29 characters fit at 375 px).
+- A SubHandle can be 29 characters with `$`. Inline, cap it at 24 characters from 1024 px and normally 16 below. Allow up to 18 on narrow screens for a long root; cut the name before `@root` (for example `$dorothy.…@hidden_figure` at the wider cap). The label version has no character cap; if room runs out, cut the name before the root.
 - The chip never wraps to a second line and never pushes a row taller. The full handle is in its tooltip and in its accessible name.
 - Handles are never translated or transliterated (`translate="no"`), and always left to right (`dir="ltr"`).
 
@@ -62,8 +64,8 @@ One component, added to the library (section 13.1), in two placements. **The add
 
 | State | Drawn as |
 | --- | --- |
-| Has a handle | Address, copy, chip |
-| Has none (most addresses) | Address and copy only. Nothing is reserved and nothing says "no handle" |
+| Has a handle | Role-specific order above; keep the identifier and Copy |
+| Has none (most addresses) | Keep the current identity and fallback. Nothing says "no handle" |
 | Lookup not answered yet, slow, or failed | Identical to "has none": no placeholder, no spinner, no error in the reader's face (decided: lazy loaded) |
 | Handles hidden in Preferences | Identical to "has none" |
 | Virtual SubHandle, handle on the other network, or the lookup found another holder | Not shown |
@@ -72,7 +74,7 @@ One component, added to the library (section 13.1), in two placements. **The add
 
 | # | Question | Answer | Why |
 | --- | --- | --- | --- |
-| 1 | In place of, or beside | **Beside** (decided by Darlington, 19 November 2026). Inline after the copy button in rows; on the label line in heads (section 4.1). One component, two placements | The address stays the identity and the thing checked; putting the chip after the copy button means nothing moves when it arrives |
+| 1 | In place of, or beside | **Beside** (decided by Darlington, 19 November 2026). The 18 December role-specific order is in section 4. The chip can replace the missing-name label, never the ID or address | The address stays the canonical identity |
 | 2 | The real address stays reachable | Copy copies the whole address or ID, as today; the explorer link opens the real address under the explorer preference (spec 04, section 15.5). **The handle is not copyable and not a link** | A handle can be sold or moved. A governance site should give a reader the address to check and keep, not a name that may point elsewhere tomorrow |
 | 3 | Which handle | **The holder's default only**, whether the holder chose it (`manually_set: true`) or the Handle protocol picked it. **No count** of the others | One name per address. The picked default follows the order the Handle ecosystem documents, so the site does not invent its own. A count says how many assets an address holds, which says nothing about who it is |
 | 4 | SubHandles | **NFT SubHandles: shown** (they are held like handles). **Virtual SubHandles: never shown**, even if an API ever reported one as a default. Long ones are cut in the name and keep `@root` (section 4.2) | A Virtual SubHandle belongs to the root handle's owner and only points at the address: it says nothing about the address's holder |
@@ -83,7 +85,7 @@ One component, added to the library (section 13.1), in two placements. **The add
 | 9 | Long handles and fit | Section 4.2: 15 characters never cut; SubHandles cut in the name to 24 or 16 characters; never wraps | Measured at 375, 768, 1280 and 1536 px on the boards |
 | 10 | Mainnet and Preview | Shown on both. Each site asks only its own network's Handle API (`api.handle.me`, `preview.api.handle.me`), and the backend refuses an address of the other network by its prefix (`stake`/`stake_test`, `addr`/`addr_test`) | A mainnet handle can never be shown for a Preview address or the reverse |
 | 11 | Loading and failure | Lazy loaded (decided). The address shows at once; the chip appears when the answer comes, without moving anything; slow and failed lookups show nothing. "Checked 2 hours ago" appears only in the About ADA Handles bubble, the one place where stale matters | A reader never needs to know a decoration failed |
-| 12 | Accessibility and localisation | Reading order: address (its full value as the accessible name), Copy ("Copy stake address"), then "ADA Handle `$name`" with the full handle. The chip is not a tab stop. `$` and the handle are never translated, stay LTR. Text contrast: `text.primary` on `surface.sunken`, AA in both themes; the pill border is decorative and carries no meaning | Section 11 |
+| 12 | Accessibility and localisation | Reading order follows section 4; the screen reader gets "ADA Handle `$name`" with the full handle. The chip is not a tab stop. `$` and the handle are never translated, stay LTR. Text contrast: `text.primary` on `surface.sunken`, AA in both themes; the pill border is decorative and carries no meaning | Section 11 |
 | 13 | A Preferences choice | **"ADA Handles: Show / Hide"**, Show by default (both decided), the eighth group of the account menu's Preferences, with an example line drawn with the component itself and "A handle is shown beside an address, never in its place." | Spec 04, section 15 pattern |
 | 14 | A person's own handle | **Yes.** The account menu shows the signed-in person's own handle on the "Address" label line. The response box line becomes "Anyone who can read this note can read your response. It is shown with your stake address and your ADA Handle `$name`, and you can remove it later." when the writer has one | The writer sees what others will see before posting. The sentence keeps its current text when the writer has no handle or hides handles |
 
@@ -98,7 +100,7 @@ One component, added to the library (section 13.1), in two placements. **The add
 | 04 | Preferences | — | The new "ADA Handles" group | `Account menu: Preferences` |
 | 05 | DReps list, ID line under the name | DRep ID | Inline | `DReps` |
 | 05 | DReps search | `$name`, `$name@drep` | Section 7 | `Search by handle` |
-| 06 | DRep profile head | DRep ID | Label line (the status line, after the status badge) | `DReps` (lower half) |
+| 06 | DRep profile head | DRep ID | Label line (beside the published name or instead of the name fallback) | `DReps` (lower half) |
 | 06 | Delegators tab, table from 768 px and cards below | Stake address | Inline | `Delegators` |
 | 06, 07 | Voter page head | Stake address | Label line ("Voter") with the About ADA Handles button | `Voter` |
 | 06, 07 | Voter page, "Delegates to" card and delegation history | DRep ID | Inline | `Voter` |
@@ -176,17 +178,17 @@ Boards `Account menu: Preferences` and `Account menu: Preferences, handles hidde
 | Timeline | four delegation entries, three with handles (short, 15 characters, SubHandle), one without | 4 widths × 2 | five languages at 375 |
 | Responses | own handle in the box line; a stranger's `$adalovelace` beside Ada's own DRep response (the DRep badge comes from her claimed profile only); handles hidden; the date in each response's footer | 4 widths × 2; hidden at 1280 × 2 | five languages at 375 |
 | Account menu | menu; Preferences; Preferences with handles hidden | 1280, 375 × 2 | Preferences in five languages at 375 |
-| DReps | list with a DRep handle; profile head with the DRep handle on the status line | 4 widths × 2 | — |
+| DReps | list with a DRep handle; profile head with the chip on the name line | 4 widths × 2 | — |
 | Search by handle | resolves to a voter; to a DRep; no holder; script holder | 1280, 375 × 2 | — |
 | Payment addresses | profile payment address; entity linked wallet; withdrawal recipient | 1280, 768, 375 × 2 | — |
 | Address with ADA Handle | the variant sheet: none, short, 15 characters, SubHandle at 24 and at 16, DRep ID, payment address, before the answer, hidden, label line, look-alikes, not shown | 1536 × 2 | — |
 
 ## 11. Responsive behaviour, accessibility and localisation
 
-- **No layout movement.** Inline: the chip appears after the copy button on a line that already exists, at that line's height; label line: on a line that already exists (32 px, with or without the chip). Anything that used to follow an address on its line moves off it: the response date goes to the response's footer, and the timeline's **Voter page** goes to the end of the entry's last line. Checked by `checks/handles_prototype.py`: at 375, 768, 1280 and 1536 px, every element outside the chips is at the same position with handles shown and hidden, on every place where handles are lazy loaded.
+- **Stable height.** Keep the DRep name line and stake identity line the same height whether the chip is shown or hidden. An inline chip can move its stake address and Copy horizontally; it does not add a line or move the following rows. The historical prototype check uses the older trailing-chip layout.
 - **The writer's own handle** is looked up at sign-in and kept with the session, so the response box line is decided before the box is drawn and does not change under the writer's eyes.
 - **768 px table.** The delegators table columns become `1fr · 120 · 112 · 96` so a 15-character handle fits uncut next to the address and copy (drawn).
-- **Screen readers.** Address (accessible name: the whole address), "Copy stake address", "ADA Handle $hopper" (full handle even when the chip is cut). The handle is not announced as it arrives (no live region): it is a decoration.
+- **Screen readers.** Read the chip in the role-specific DOM order in section 4, with the full text (e.g. "ADA Handle $hopper") even when visually shortened. The chip is not a live region or a tab stop.
 - **Keyboard.** No new tab stops except the About ADA Handles button on the voter page (Lucide `info` 20 px in a 24 px button with a 44 px target; spec 03 info bubble rules).
 - **Contrast.** Chip text `text.primary` on `surface.sunken`: light `#0b1430` on `#edf0f7`, dark `#eef1f8` on `#070b17`; `$` in `text.secondary` (`#4f5a70`, `#a3aec4`) on the same, all above 4.5:1.
 - **Languages.** New strings in section 15 of the build ticket list are drafted in the five languages on the boards (unreviewed machine drafts, like every earlier pass). "ADA Handle" is kept as the product name in all six.
@@ -197,12 +199,12 @@ Short notes; each is carried into the build tickets, and the specs are amended w
 
 | Spec | Amendment |
 | --- | --- |
-| 03, section 5.4 / 6.3 (Home Recent activity) | Delegation rows carry the component inline after the copy button |
+| 03, section 5.4 / 6.3 (Home Recent activity) | Use the role-specific order in section 4 on each side |
 | 04, section 10 (account menu) | The head shows the signed-in person's handle on the "Address" label line, in every variant |
 | 04, section 15 (Preferences) | An eighth group, "ADA Handles": Show (default), Hide (section 8 here) |
 | 04, sections 4, 5, 9 (signing) | Unchanged: no handle in any signing or transaction step (section 6.2) |
 | 05, section 4 and search | The ID line of a DRep row carries a DRep handle inline; the search accepts `$name` and `$name@drep` (section 7) |
-| 06, sections 4 and 5 | Profile head: the DRep handle on the status line. Delegators: inline after copy; 768 px columns `1fr · 120 · 112 · 96`. Voter head: the handle on the "Voter" label line with About ADA Handles. Payment address field: inline. The rule "a valid receiving address (or an ADA Handle)" of the metadata table is untouched: what is stored is the address |
+| 06, sections 4 and 5 | Profile head: the DRep handle on the name line. Delegators: inline before the stake address; 768 px columns `1fr · 120 · 112 · 96`. Voter head: the handle on the "Voter" label line with About ADA Handles. Payment address field: inline. The rule "a valid receiving address (or an ADA Handle)" of the metadata table is untouched: what is stored is the address |
 | 07, sections 3 and 4 | Voter page `h1` stays the shortened address. Delegation entries: inline. `/voters/$name` redirects (section 7) |
 | 08, section 6.3 and rule 11 | The writer line: inline. The box line names the writer's handle (section 5, item 14). The DRep badge stays tied to a claimed profile |
 | 09 | Wherever a poll response or comment names a person by stake address or DRep ID: inline |
@@ -238,7 +240,7 @@ The ticket asked for every affected board to be updated in place. The inventory 
 
 Asked to accept or change the fourteen choices below, Darlington answered on 5 December 2026: "defaults are good". They stand as written.
 
-1. Address first, handle after; inline after the copy button in rows, on the label line in heads (section 4).
+1. Original December 5 order: address first. Superseded by the role-specific 18 December order in section 4.
 2. The handle is neither copyable nor a link.
 3. The default handle only, chosen or picked alike; no count.
 4. NFT SubHandles shown; Virtual SubHandles never.
@@ -275,7 +277,7 @@ Asked to accept or change the fourteen choices below, Darlington answered on 5 D
 
 ## 16. Acceptance criteria for implementation
 
-1. No row, card or head changes height or moves any element when handles arrive, fail or are hidden (compare before/after screenshots at 375, 768, 1280, 1536 in both themes).
+1. No row, card or head changes height when handles arrive, fail or are hidden (compare before/after screenshots at 375, 768, 1280, 1536 in both themes).
 2. Copy copies the whole address or ID wherever a chip is shown; no handle is ever copied or linked.
 3. A 15-character handle is never cut; a 28-character SubHandle is cut by the rules of section 4.2 and its full form is in the accessible name.
 4. A handle held by another holder than the address, a Virtual SubHandle, or a handle of the other network is never shown.
@@ -283,7 +285,7 @@ Asked to accept or change the fourteen choices below, Darlington answered on 5 D
 6. With handles hidden, the browser sends no lookup request and no chip is drawn.
 7. The backend never exceeds 4 requests per second per network to the Handle API and never caches a failure.
 8. `/voters/$name` redirects to the stake address URL with the notice; unknown handles give 404 with the page drawn.
-9. Screen readers announce address, copy and "ADA Handle $name" in that order; the chip is not a tab stop.
+9. Screen readers read the full "ADA Handle $name" in the order specified in section 4; the chip is not a tab stop.
 10. `$` and handles are unchanged in all six languages and left to right.
 
 ## 17. Evidence and limits

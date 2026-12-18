@@ -1,4 +1,5 @@
 import 'cypress-axe';
+import detailFixture from '../../fixtures/governance-action-route.json';
 const path = '/en/cardano-governance-actions';
 const search = 'Search by title, action ID or transaction hash';
 function visit(url = path, theme = 'light') {
@@ -140,6 +141,101 @@ function stubListSession() {
   cy.intercept('**/epochs/latest/parameters', { epoch: 670 });
   cy.intercept('**/misc/epochs/first', { no: 0, start_time: 1506203091 });
 }
+
+describe('Governance action detail navigation (#707)', () => {
+  beforeEach(stubListSession);
+
+  it('announces keyboard activation and requests one localized document', () => {
+    cy.viewport(1280, 1000);
+    visit('/de/cardano-governance-actions');
+    visibleResults().first().find('a').first().as('actionLink');
+    cy.get('@actionLink')
+      .invoke('attr', 'href')
+      .then((href) => {
+        expect(href).to.match(/^\/de\/cardano-governance-actions\/gov_action1/);
+        cy.intercept({ pathname: href }, (req) => {
+          if (req.headers['sec-fetch-mode'] === 'navigate') {
+            req.continue((res) => {
+              res.setDelay(1500);
+            });
+          }
+        }).as('actionNavigation');
+      });
+    cy.window().then((win) => {
+      const status = win.document.querySelector('[data-action-detail-status]');
+      expect(status, 'persistent live region').not.to.be.null;
+      const observer = new win.MutationObserver(() => {
+        if (status?.getAttribute('data-action-detail-status') !== 'pending')
+          return;
+        win.sessionStorage.setItem(
+          'action-detail-pending-focus',
+          String(
+            win.document.activeElement?.matches('a[data-action-detail-link]'),
+          ),
+        );
+        observer.disconnect();
+      });
+      observer.observe(status!, { attributes: true });
+    });
+    cy.get('@actionLink')
+      .focus()
+      .then(([link]) => {
+        link.addEventListener(
+          'click',
+          () => {
+            link.ownerDocument.defaultView?.sessionStorage.setItem(
+              'action-detail-start',
+              String(Date.now()),
+            );
+          },
+          { once: true },
+        );
+      });
+    cy.press(Cypress.Keyboard.Keys.ENTER);
+    cy.location('pathname').should(
+      'match',
+      /^\/de\/cardano-governance-actions\/gov_action1/,
+    );
+    cy.get('h1:visible')
+      .should('have.text', detailFixture.record.title)
+      .then(([heading]) => {
+        const started = Number(
+          heading.ownerDocument.defaultView?.sessionStorage.getItem(
+            'action-detail-start',
+          ),
+        );
+        expect(started, 'recorded activation').to.be.greaterThan(0);
+        cy.log(
+          `Click-to-heading (with document delay): ${Date.now() - started} ms`,
+        );
+      });
+    cy.get('@actionNavigation.all').should((requests) => {
+      expect(requests).to.have.length(1);
+      expect(requests[0].request.headers['sec-fetch-mode']).to.equal(
+        'navigate',
+      );
+      expect(requests[0].request.headers).not.to.have.property('rsc');
+      expect(requests[0].response?.headers['content-type']).to.match(
+        /^text\/html/,
+      );
+      expect(requests[0].response?.statusCode).to.equal(200);
+      expect(requests[0].response?.headers['x-robots-tag']).to.equal(
+        'noindex, follow',
+      );
+    });
+    cy.window().then((win) => {
+      expect(
+        win.sessionStorage.getItem('action-detail-pending-focus'),
+      ).to.equal('true');
+    });
+    cy.go('back');
+    cy.get('[data-action-detail-status]').should(
+      'have.attr',
+      'data-action-detail-status',
+      'idle',
+    );
+  });
+});
 
 describe('On chain action list (#417)', () => {
   beforeEach(stubListSession);

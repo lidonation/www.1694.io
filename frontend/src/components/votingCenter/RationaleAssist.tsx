@@ -14,6 +14,7 @@ import {
 import { Icon } from '@/components/ui/Icon';
 import { cx, focusRing, raisedPanel } from '@/components/ui/classes';
 import { onAiConnected, startAiConnect } from '@/lib/aiAssist/connect';
+import { useAiModel } from '@/lib/aiAssist/modelPreference';
 import { setAiPanelOpen, useAiPanelOpen } from '@/lib/aiAssist/panelPreference';
 import {
   checklistItems,
@@ -57,6 +58,13 @@ function assistProblem(error: unknown): Problem {
   if (code === 'ai_rate_limited' || responseStatus(error) === 429)
     return 'rateLimited';
   return 'failed';
+}
+
+/** The provider's own explanation, when the backend passed one through. */
+function providerDetail(error: unknown): string | null {
+  const detail = (error as { response?: { data?: { detail?: unknown } } })
+    ?.response?.data?.detail;
+  return typeof detail === 'string' && detail.trim() ? detail.trim() : null;
 }
 
 function panelStatus(
@@ -130,6 +138,7 @@ export function RationaleAssist({
     'connect' | 'draft' | 'disconnect' | null
   >(null);
   const [problem, setProblem] = useState<Problem | null>(null);
+  const [detail, setDetail] = useState<string | null>(null);
   const [result, setResult] = useState<{
     summary: string;
     filled: number;
@@ -154,7 +163,7 @@ export function RationaleAssist({
   const connection = connections.data?.providers.find(
     (provider) => provider.id === PROVIDER,
   )?.connection;
-  const [model, setModel] = useState<string | null>(null);
+  const [model, setModel] = useAiModel(scope.network, role, scope.credential);
   const catalogKey = ['openrouter-models', role, scope.credential];
   const catalog = useQuery({
     queryKey: catalogKey,
@@ -169,6 +178,7 @@ export function RationaleAssist({
   const connect = async () => {
     setPending('connect');
     setProblem(null);
+    setDetail(null);
     try {
       await startAiConnect(
         PROVIDER,
@@ -186,10 +196,10 @@ export function RationaleAssist({
   const disconnect = async () => {
     setPending('disconnect');
     setProblem(null);
+    setDetail(null);
     try {
       await disconnectAiProvider(PROVIDER, role, scope.credential);
       setResult(null);
-      setModel(null);
       await queryClient.invalidateQueries({ queryKey });
     } catch {
       setProblem('failed');
@@ -201,6 +211,7 @@ export function RationaleAssist({
     const started = generation.current;
     setPending('draft');
     setProblem(null);
+    setDetail(null);
     setResult(null);
     setInserted(false);
     try {
@@ -231,6 +242,7 @@ export function RationaleAssist({
       if (started !== generation.current) return;
       const next = assistProblem(error);
       setProblem(next);
+      setDetail(providerDetail(error));
       if (next === 'modelUnavailable')
         void queryClient.invalidateQueries({ queryKey: catalogKey });
       if (next === 'unauthorized' || next === 'notConnected')
@@ -343,7 +355,12 @@ export function RationaleAssist({
                 </Button>
               </div>
             ))}
-          {problem && <p role="alert">{t(problem)}</p>}
+          {problem && (
+            <div role="alert" className="text-status-danger">
+              <p>{t(problem)}</p>
+              {detail && <p>{t('providerSaid', { detail })}</p>}
+            </div>
+          )}
           {result && (
             <div className="flex flex-col gap-2">
               <p role="status">{t('filled', { count: result.filled })}</p>

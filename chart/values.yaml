@@ -155,6 +155,9 @@ cnpg:
   imageName: "ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie@sha256:04aba475dfd2ee7ad4a8ad22e77a3b5597cba7f48437ba014e9730e87d00ae4b"
 
   cluster:
+    # Preview runs the primary alone; production adds a streaming replica,
+    # which also backs the -ro Service the CMS reads through.
+    instances: 1
     storage:
       size: "50Gi"
 

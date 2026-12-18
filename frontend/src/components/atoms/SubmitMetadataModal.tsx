@@ -184,11 +184,7 @@ const LegacySubmitMetadataModal = ({
         console.log('Error saving metadata, hash not received');
         throw new Error('Error saving metadata');
       }
-      if (!urls.ipfsGateway) {
-        console.log('IPFS Gateway not available in environment');
-        throw new Error('Error occured while saving metadata');
-      }
-      const hostedUrl = `${urls.ipfsGateway}/ipfs/${content}`;
+      const hostedUrl = `${urls.publicIpfsGateway}${content}`;
       setIsSubmittingToIPFS(false);
       return hostedUrl;
     } catch (error) {

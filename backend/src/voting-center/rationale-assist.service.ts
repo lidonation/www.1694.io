@@ -38,8 +38,11 @@ const failureStatus = {
   model_unavailable: 422,
 } as const;
 
-const refuse = (code: string, status: number): never => {
-  throw new HttpException({ code, message: code }, status);
+const refuse = (code: string, status: number, detail?: string): never => {
+  throw new HttpException(
+    { code, message: code, ...(detail && { detail }) },
+    status,
+  );
 };
 
 const clip = (text: string, limit: number) =>
@@ -190,7 +193,11 @@ export class RationaleAssistService {
       if (!(error instanceof AiProviderError)) throw error;
       if (error.failure === 'unauthorized')
         await this.connections.removeRejected(owner, input.provider, key);
-      return refuse(`ai_${error.failure}`, failureStatus[error.failure]);
+      return refuse(
+        `ai_${error.failure}`,
+        failureStatus[error.failure],
+        error.detail,
+      );
     }
     return this.accept(reply, input);
   }

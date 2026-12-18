@@ -70,6 +70,16 @@ describe('validateEnv', () => {
       ).toThrow(/ENTITY_DISPUTE_TRUSTED_PROXIES/);
   });
 
+  it('validates the handle trusted-proxy list at boot, not at first use', () => {
+    expect(() =>
+      validateEnv({ ...gateway, ADA_HANDLE_TRUSTED_PROXIES: '10.0.0.0/8,::1' }),
+    ).not.toThrow();
+    for (const bad of ['10.0.0.0/99', '0.0.0.0/0', 'ingress.internal'])
+      expect(() =>
+        validateEnv({ ...gateway, ADA_HANDLE_TRUSTED_PROXIES: bad }),
+      ).toThrow(/ADA_HANDLE_TRUSTED_PROXIES/);
+  });
+
   test.each(Object.keys(gateway))(
     'refuses to boot without %s: chain data comes only from the gateways',
     (key) => {

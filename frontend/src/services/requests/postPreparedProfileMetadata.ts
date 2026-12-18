@@ -12,6 +12,5 @@ export async function postPreparedProfileMetadata(metadataText: string) {
     data.state === 'gc'
   )
     throw new Error('Metadata hosting failed');
-  if (!urls.ipfsGateway) throw new Error('IPFS gateway unavailable');
-  return `${urls.ipfsGateway}/ipfs/${data.content}`;
+  return `${urls.publicIpfsGateway}${data.content}`;
 }

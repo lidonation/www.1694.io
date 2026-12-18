@@ -33,7 +33,11 @@ import {
   useNotificationSubscriptions,
 } from '@/hooks/useNotificationSubscriptions';
 import { Link as LocaleLink } from '@/navigation';
-import { useTelegramNotifications } from '@/hooks/useTelegramNotifications';
+import {
+  chatChannels,
+  useChatNotifications,
+  type ChatChannel,
+} from '@/hooks/useChatNotifications';
 import { useGetUserNotificationQuery } from '@/hooks/useGetUserNotificationQuery';
 import {
   postMarkNotificationAsRead,
@@ -495,9 +499,12 @@ function NotificationDropdown({
             <Icon name="settings" size={20} />
           </PopoverClose>
         </div>
-        {sessionSettled && governance && !sessionError && (
-          <TelegramAlert session={governance} />
-        )}
+        {sessionSettled &&
+          governance &&
+          !sessionError &&
+          chatChannels.map((channel) => (
+            <ChatAlert key={channel} channel={channel} session={governance} />
+          ))}
         {contents()}
         {sessionSettled && sessionError && !failed && outage()}
         <div className="border-border-subtle bg-surface-raised sticky bottom-0 flex items-center justify-between gap-2 border-t p-2">
@@ -700,9 +707,15 @@ function EmptyInbox({
   );
 }
 
-function TelegramAlert({ session }: { session: GovernanceSession }) {
+function ChatAlert({
+  channel,
+  session,
+}: {
+  channel: ChatChannel;
+  session: GovernanceSession;
+}) {
   const t = useTranslations('notificationMenu');
-  const { data } = useTelegramNotifications(session);
+  const { data } = useChatNotifications(session, channel);
   if (!data?.enabled || !data.connected || data.failed === 0) return null;
   return (
     <PopoverClose
@@ -718,7 +731,7 @@ function TelegramAlert({ session }: { session: GovernanceSession }) {
       </span>
       <span className="type-body-small">
         <span className="block">
-          {t('telegramAlert', { count: data.failed })}
+          {t(`${channel}Alert`, { count: data.failed })}
         </span>
         <span className="text-status-warning font-semibold underline">
           {t('telegramAlertFix')}

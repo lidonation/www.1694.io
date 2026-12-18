@@ -121,6 +121,33 @@ test.each([
   expect(error).toMatchObject({ failure });
 });
 
+test("keeps OpenRouter's own explanation of a failure, clipped", async () => {
+  const message =
+    'This request requires more credits, or fewer max_tokens. You requested up to 100 tokens, but can only afford 0.';
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn()
+      .mockResolvedValueOnce(reply(402, { error: { code: 402, message } }))
+      .mockResolvedValueOnce(
+        reply(429, { error: { message: `  ${'x'.repeat(400)} ` } }),
+      )
+      .mockResolvedValueOnce(reply(500, { error: 'not an object' })),
+  );
+  await expect(
+    provider().complete('sk-or-user', request),
+  ).rejects.toMatchObject({ failure: 'payment_required', detail: message });
+  const long = (await provider()
+    .complete('sk-or-user', request)
+    .catch((caught: unknown) => caught)) as AiProviderError;
+  expect(long.detail).toHaveLength(300);
+  expect(long.detail?.endsWith('…')).toBe(true);
+  const bare = (await provider()
+    .complete('sk-or-user', request)
+    .catch((caught: unknown) => caught)) as AiProviderError;
+  expect(bare.detail).toBeUndefined();
+});
+
 test('reports network failures and empty replies as unavailable', async () => {
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
   await expect(

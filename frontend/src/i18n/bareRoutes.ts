@@ -64,6 +64,7 @@ export const bareRoutePatterns = [
   '/voters/[voterId]/impact',
   '/voting-center',
   '/voting-center/record',
+  '/voting-center/vote',
   '/voting-center/connect/[provider]',
   '/voting-center/actions/[id]',
   '/voting-center/actions/[id]/rationale',

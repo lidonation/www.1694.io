@@ -89,6 +89,15 @@ spec:
                   name: {{ $secret | quote }}
                   key: {{ $key }}
             {{- end }}
+            {{- /* Discord DMs stay off until every key exists in the same Secret. */}}
+            {{- range $key := list "NOTIFICATION_DISCORD_CLIENT_ID" "NOTIFICATION_DISCORD_CLIENT_SECRET" "NOTIFICATION_DISCORD_BOT_TOKEN" "NOTIFICATION_DISCORD_REDIRECT_URI" "NOTIFICATION_DISCORD_INVITE_URL" }}
+            - name: {{ $key }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $secret | quote }}
+                  key: {{ $key }}
+                  optional: true
+            {{- end }}
             {{- end }}
             {{- with .Values.backend.runtimeConfig }}
             {{- if or .sourceUrl .readTokenSecret }}

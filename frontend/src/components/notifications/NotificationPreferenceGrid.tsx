@@ -16,7 +16,11 @@ import {
   type NotificationChannel,
   type NotificationPreference,
 } from '@/hooks/useNotificationPreferences';
-import { useTelegramNotifications } from '@/hooks/useTelegramNotifications';
+import {
+  chatBrand,
+  chatChannels,
+  useChatNotifications,
+} from '@/hooks/useChatNotifications';
 import { responseStatus } from '@/services/requests/votingCenter';
 
 const card = 'border-border-subtle bg-surface-raised rounded-large border';
@@ -30,22 +34,25 @@ export function NotificationPreferenceGrid({
   session: GovernanceSession;
 }) {
   const t = useTranslations('notificationMenu.preferences');
-  // Telegram is a product name, the same in every language.
-  const channelName = (channel: string) =>
-    channel === 'telegram' ? 'Telegram' : t('channel.site');
+  const channelName = (channel: NotificationChannel) =>
+    channel === 'site' ? t('channel.site') : chatBrand[channel].name;
   const client = useQueryClient();
   const query = useNotificationPreferences(session);
-  const telegram = useTelegramNotifications(session).data;
+  const chats = {
+    telegram: useChatNotifications(session, 'telegram').data,
+    discord: useChatNotifications(session, 'discord').data,
+  };
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const locked = useRef(false);
 
   // A channel becomes a column once it is connected; the inbox always is.
-  const showTelegram = Boolean(telegram?.enabled && telegram.connected);
-  const telegramBroken = showTelegram && (telegram?.failed ?? 0) > 0;
-  const channels: NotificationChannel[] = showTelegram
-    ? ['site', 'telegram']
-    : ['site'];
+  const linked = chatChannels.filter(
+    (chat) => chats[chat]?.enabled && chats[chat].connected,
+  );
+  const broken = (channel: NotificationChannel) =>
+    channel !== 'site' && (chats[channel]?.failed ?? 0) > 0;
+  const channels: NotificationChannel[] = ['site', ...linked];
 
   async function change(
     row: NotificationPreference,
@@ -132,9 +139,7 @@ export function NotificationPreferenceGrid({
                   className={cx(
                     cell,
                     'w-28 align-bottom font-semibold',
-                    channel === 'telegram' &&
-                      telegramBroken &&
-                      'bg-status-warning-bg',
+                    broken(channel) && 'bg-status-warning-bg',
                   )}
                 >
                   <span className="flex flex-col items-center gap-1">
@@ -144,13 +149,13 @@ export function NotificationPreferenceGrid({
                         tile,
                         channel === 'site'
                           ? 'bg-text-primary text-surface-raised'
-                          : 'bg-[#229ed9]',
+                          : chatBrand[channel].tile,
                       )}
                     >
-                      {channel === 'site' ? '1' : 'T'}
+                      {channel === 'site' ? '1' : chatBrand[channel].letter}
                     </span>
                     {channelName(channel)}
-                    {channel === 'telegram' && telegramBroken && (
+                    {broken(channel) && (
                       <span className="rounded-pill bg-status-warning-bg text-status-warning type-caption-strong border-status-warning border px-2 py-0.5">
                         {t('relink')}
                       </span>
@@ -176,9 +181,7 @@ export function NotificationPreferenceGrid({
                       key={channel}
                       className={cx(
                         cell,
-                        channel === 'telegram' &&
-                          telegramBroken &&
-                          'bg-status-warning-bg',
+                        broken(channel) && 'bg-status-warning-bg',
                       )}
                     >
                       {value === null ? (
@@ -226,7 +229,7 @@ export function NotificationPreferenceGrid({
           </tbody>
         </table>
       )}
-      {!query.isPending && !query.isError && !showTelegram && (
+      {!query.isPending && !query.isError && linked.length === 0 && (
         <p className="type-body-small text-text-secondary border-border-subtle border-t px-[18px] py-3">
           {t('connectHint')}
         </p>

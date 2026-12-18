@@ -12,6 +12,7 @@ import { OpenRouterCatalog } from './openrouter-catalog';
 const BASE_URL = 'https://openrouter.ai';
 export const OPENROUTER_DEFAULT_MODEL = 'anthropic/claude-sonnet-5.5';
 const REQUEST_TIMEOUT_MS = 90_000;
+const DETAIL_LIMIT = 300;
 
 const keyResponse = z.object({ key: z.string().min(1) });
 const completionResponse = z.object({
@@ -20,12 +21,25 @@ const completionResponse = z.object({
     .min(1),
 });
 
-function failure(status: number): AiProviderError {
+const errorResponse = z.object({
+  error: z.object({ message: z.string().trim().min(1) }),
+});
+
+async function failure(response: Response): Promise<AiProviderError> {
+  const parsed = errorResponse.safeParse(
+    await response.json().catch(() => null),
+  );
+  const message = parsed.success ? parsed.data.error.message : undefined;
+  const detail =
+    message && message.length > DETAIL_LIMIT
+      ? `${message.slice(0, DETAIL_LIMIT - 1).trimEnd()}…`
+      : message;
+  const { status } = response;
   if (status === 401 || status === 403)
-    return new AiProviderError('unauthorized');
-  if (status === 402) return new AiProviderError('payment_required');
-  if (status === 429) return new AiProviderError('rate_limited');
-  return new AiProviderError('unavailable');
+    return new AiProviderError('unauthorized', detail);
+  if (status === 402) return new AiProviderError('payment_required', detail);
+  if (status === 429) return new AiProviderError('rate_limited', detail);
+  return new AiProviderError('unavailable', detail);
 }
 
 @Injectable()
@@ -143,7 +157,7 @@ export class OpenRouterProvider implements AiProvider {
     // A completion can be forbidden by moderation or policy with a valid key.
     if (key && response.status === 403)
       throw new AiProviderError('unavailable');
-    if (!response.ok) throw failure(response.status);
+    if (!response.ok) throw await failure(response);
     return response.json().catch(() => null);
   }
 }

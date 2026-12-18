@@ -2,7 +2,8 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createAgent } from '@ui-sdk/react/agent';
-import { TelegramNotifications } from '@/components/molecules/TelegramNotifications';
+import { ChatNotifications } from '@/components/molecules/ChatNotifications';
+import type { ChatChannel } from '@/hooks/useChatNotifications';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import axiosInstance from '@/services/axiosInstance';
@@ -23,14 +24,14 @@ const status = (overrides = {}) => ({
   },
 });
 const agent = createAgent();
-function mount() {
+function mount(channel: ChatChannel = 'telegram') {
   return renderUi(
     <QueryClientProvider
       client={
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <TelegramNotifications session={session} />
+      <ChatNotifications channel={channel} session={session} />
     </QueryClientProvider>,
   );
 }
@@ -88,7 +89,7 @@ test('link creation requires verification; refresh alone confirms connection', a
   await expectNoAxeViolations(
     screen
       .getByRole('heading', { name: 'Telegram' })
-      .closest<HTMLElement>('[data-telegram-state]')!,
+      .closest<HTMLElement>('[data-chat-state]')!,
   );
 });
 test('retry reports queued deliveries, unlink waits for refreshed status', async () => {
@@ -245,4 +246,64 @@ test('a single retried delivery is reported in the singular', async () => {
       'Queued 1 Telegram delivery for retry. This does not confirm delivery.',
     ),
   ).toBeVisible();
+});
+
+test('Discord asks to join the server, then consent, and confirms only after refresh', async () => {
+  vi.mocked(axiosInstance.post).mockResolvedValue({
+    data: {
+      url: 'https://discord.com/oauth2/authorize?client_id=1&state=secret',
+      expiresInSeconds: 600,
+      invite: 'https://discord.gg/example',
+    },
+  });
+  mount('discord');
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Connect Discord' }),
+  );
+  expect(
+    await screen.findByRole('link', { name: /Join the server/ }),
+  ).toHaveAttribute('href', 'https://discord.gg/example');
+  expect(
+    screen.getByRole('link', { name: /Open Discord authorization/ }),
+  ).toHaveAttribute(
+    'href',
+    'https://discord.com/oauth2/authorize?client_id=1&state=secret',
+  );
+  expect(axiosInstance.post).toHaveBeenCalledWith(
+    '/voting-center/discord/link',
+    identity,
+  );
+  expect(screen.getByText(/until you approve in Discord/)).toBeVisible();
+  vi.mocked(axiosInstance.get).mockResolvedValue(status({ connected: true }));
+  fireEvent.click(
+    screen.getByRole('button', { name: 'I approved, check now' }),
+  );
+  expect(await screen.findByRole('status')).toHaveTextContent('Connected');
+  await expectNoAxeViolations(
+    screen
+      .getByRole('heading', { name: 'Discord' })
+      .closest<HTMLElement>('[data-chat-state]')!,
+  );
+});
+
+test('Discord refuses a consent or invite link on another host', async () => {
+  for (const data of [
+    { url: 'https://evil.example/oauth2/authorize', expiresInSeconds: 600 },
+    {
+      url: 'https://discord.com/oauth2/authorize',
+      expiresInSeconds: 600,
+      invite: 'https://evil.example/invite',
+    },
+  ]) {
+    vi.mocked(axiosInstance.post).mockResolvedValue({ data });
+    const view = mount('discord');
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Connect Discord' }),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'We could not update Discord delivery. Try again.',
+    );
+    expect(screen.queryByTestId('discord-link-steps')).not.toBeInTheDocument();
+    view.unmount();
+  }
 });
