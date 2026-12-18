@@ -36,6 +36,11 @@ beforeEach(() => {
   ]) {
     cy.intercept('GET', `${backend}/${route}`, { statusCode: 503, body: {} });
   }
+  // ADA Handle enrichment is passive; a failed lookup leaves rows unchanged.
+  cy.intercept('POST', `${backend}/handles/lookup`, {
+    statusCode: 503,
+    body: {},
+  });
   // The homepage survey Spotlight renders nothing when its read fails; survey
   // specs register their own /surveys fixtures, which take precedence.
   cy.intercept(
