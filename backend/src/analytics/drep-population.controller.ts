@@ -72,7 +72,7 @@ async function snapshot(gateway: BlockfrostService) {
     (await getPinnedDRepPage(gateway, {
       page,
       limit: DREP_DIRECTORY_PAGE_SIZE,
-      registration: 'registered',
+      registration: 'registered_or_retired',
       ...(token ? { snapshot: token } : {}),
     })) ?? unavailable();
   const first = await read(1);
@@ -108,14 +108,17 @@ async function snapshot(gateway: BlockfrostService) {
     return page.rows;
   });
   if (rows.length !== total || keys.size !== total) return unavailable();
-  const registered = summarizePopulation(rows);
-  const active = summarizePopulation(rows.filter((r) => r.active));
+  const current = rows.filter((r) => r.registered);
+  const retired = rows.filter((r) => r.retired);
+  const registered = summarizePopulation(current);
+  const active = summarizePopulation(current.filter((r) => r.active));
   return {
     chainEpoch,
     votingPowerEpoch: epoch,
     updatedAt,
     registered,
     active,
+    retired: { count: retired.length },
     inactive: {
       count: registered.count - active.count,
       delegatedLovelace: (

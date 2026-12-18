@@ -12,6 +12,7 @@ import { Link } from '@/navigation';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { externalUrl } from '@/lib/external/urls';
 import { analyticsCalendar, epochBoundary } from '@/lib/analyticsEpochs';
+import type { DRepPopulationSnapshot } from '@/services/requests/getDRepPopulation';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import type { AnalyticsContent, AnalyticsPeriod } from './analytics.types';
 import type {
@@ -48,6 +49,7 @@ export function useDRepAnalyticsContent(
   period: AnalyticsPeriod | null,
   onRetry: () => void,
   mode: DRepPopulationMode = 'compare',
+  snapshot?: DRepPopulationSnapshot,
 ): AnalyticsContent {
   const t = useDRepTranslations();
   const directory = useTranslations('directory');
@@ -58,18 +60,75 @@ export function useDRepAnalyticsContent(
   // chain epoch and answers a rejected period with its default horizon.
   const shown = response?.period ?? period;
   const last = shown?.to ?? 0;
+  const scoped = mode !== 'compare';
+  const retired = mode === 'retired';
+  const registeredMode = mode === 'registered';
+  const snapshotSeries = <T,>(
+    epoch: number,
+    value: T | null | undefined,
+  ): DRepSeries<T & { epoch: number }> | undefined =>
+    snapshot &&
+    shown &&
+    snapshot.chainEpoch >= shown.from &&
+    snapshot.chainEpoch <= shown.to &&
+    epoch >= shown.from &&
+    epoch <= shown.to &&
+    value !== null &&
+    value !== undefined
+      ? {
+          source: t('cohort.snapshotSource'),
+          status: shown.from === shown.to ? 'complete' : 'partial',
+          onRecordFromEpoch: epoch,
+          latestEpoch: epoch,
+          updatedAt: snapshot.updatedAt,
+          points: [{ ...value, epoch }],
+        }
+      : undefined;
+  const powerSeries = registeredMode
+    ? response?.registeredStake
+    : response && {
+        ...response.votingPower,
+        points: response.votingPower.points.map((point) => ({
+          epoch: point.epoch,
+          lovelace: retired ? '0' : point.delegatedToDReps,
+        })),
+      };
+  const addresses =
+    mode === 'active' || mode === 'registered'
+      ? snapshot?.populations[mode]
+      : undefined;
+  const addressSeries = scoped
+    ? snapshotSeries(
+        snapshot?.chainEpoch ?? 0,
+        addresses && { count: addresses.delegatingAddresses },
+      )
+    : response?.delegatingAddresses;
+  const concentrationSeries = retired
+    ? undefined
+    : registeredMode
+      ? snapshotSeries(
+          snapshot?.votingPowerEpoch ?? 0,
+          snapshot?.votingPowerEpoch != null
+            ? snapshot.populations.registered.concentration
+            : undefined,
+        )
+      : response?.concentration;
+  const retiredCounts = snapshotSeries(
+    snapshot?.chainEpoch ?? 0,
+    snapshot?.retired && { count: snapshot.retired.count },
+  );
   const power =
-    response?.votingPower.status !== 'unavailable'
-      ? at(response?.votingPower.points, last)
+    powerSeries?.status !== 'unavailable'
+      ? at(powerSeries?.points, last)
       : undefined;
   const firstPower =
-    response?.votingPower.status !== 'unavailable' && shown
-      ? at(response?.votingPower.points, shown.from)
+    powerSeries?.status !== 'unavailable' && shown
+      ? at(powerSeries?.points, shown.from)
       : undefined;
   const powerDelta =
-    power && firstPower
-      ? Number(lovelaceToAda(power.delegatedToDReps)) -
-        Number(lovelaceToAda(firstPower.delegatedToDReps))
+    power && firstPower && !retired
+      ? Number(lovelaceToAda(power.lovelace)) -
+        Number(lovelaceToAda(firstPower.lovelace))
       : undefined;
   const active =
     response?.activeDReps.status !== 'unavailable'
@@ -80,10 +139,14 @@ export function useDRepAnalyticsContent(
       ? at(response?.registeredDReps.points, last)?.count
       : undefined;
   const concentration =
-    response?.concentration.status !== 'unavailable'
-      ? at(response?.concentration.points, last)?.top10
+    concentrationSeries?.status !== 'unavailable'
+      ? at(concentrationSeries?.points, last)?.top10
       : undefined;
-  const turnoutSeries = response?.turnout;
+  const turnoutSeries = retired
+    ? undefined
+    : registeredMode
+      ? response?.registeredTurnout
+      : response?.turnout;
   const latestTurnout =
     turnoutSeries?.status !== 'unavailable'
       ? at(turnoutSeries?.rollingAverage, last)
@@ -199,14 +262,15 @@ export function useDRepAnalyticsContent(
         </>
       ),
   });
-  const powerRows = rows(response?.votingPower.points, (point) => ({
-    delegated: lovelaceToAda(point.delegatedToDReps),
+  const powerRows = rows(powerSeries?.points, (point) => ({
+    delegated: lovelaceToAda(point.lovelace),
   }));
   const countEpochs = [
     ...new Set(
       [
         ...(response?.activeDReps.points ?? []),
         ...(response?.registeredDReps.points ?? []),
+        ...(retiredCounts?.points ?? []),
       ].map((point) => point.epoch),
     ),
   ].sort((a, b) => a - b);
@@ -217,6 +281,7 @@ export function useDRepAnalyticsContent(
     values: {
       active: at(response?.activeDReps.points, epoch)?.count ?? null,
       registered: at(response?.registeredDReps.points, epoch)?.count ?? null,
+      retired: at(retiredCounts?.points, epoch)?.count ?? null,
     },
   }));
   let countsStatus: 'complete' | 'partial' | 'unavailable' = 'complete';
@@ -252,10 +317,29 @@ export function useDRepAnalyticsContent(
     : undefined;
   // One population draws its own count line; compare keeps the merged source.
   const single = mode === 'compare' ? undefined : mode;
-  const historyTitle = (title: string) => t('activeHistoryTitle', { title });
+  const historyTitle = (title: string) =>
+    scoped ? title : t('activeHistoryTitle', { title });
+  const powerTitle = registeredMode
+    ? t('cohort.registeredPower')
+    : historyTitle(home('voting'));
+  const powerDefinition = registeredMode
+    ? t('cohort.registeredPowerDefinition')
+    : retired
+      ? t('cohort.retiredPower')
+      : t('scopedPowerDefinition');
+  const turnoutDefinition = registeredMode
+    ? t('cohort.registeredTurnoutDefinition')
+    : t('turnoutDefinition');
+  const addressDefinition = scoped
+    ? t('cohort.addressDefinition')
+    : t('addressDefinition');
+  const concentrationDefinition = registeredMode
+    ? t('cohort.registeredConcentrationDefinition')
+    : t('concentrationDefinition');
   const seriesFor = {
     active: response?.activeDReps,
     registered: response?.registeredDReps,
+    retired: retiredCounts,
   };
   const selected = single ? seriesFor[single] : countsSource;
   const paired =
@@ -281,99 +365,134 @@ export function useDRepAnalyticsContent(
               : countsStatus,
         }
       : undefined;
+  const missingHistory = (series: unknown) =>
+    registeredMode && !series ? t('cohort.historyUnavailable') : undefined;
   const cards = [
     {
-      ...card(response?.votingPower, {
-        title: historyTitle(home('voting')),
-        definition: t('scopedPowerDefinition'),
-        unitDescription: t('powerUnit'),
-        kind: 'line',
-        unit: 'ada',
-        rows: powerRows,
-        series: [{ key: 'delegated', label: home('delegated') }],
-        sentence: ({ rows, format }) => {
-          const point = rows.at(-1);
-          return t('powerSentence', {
-            epoch: point?.epoch ?? last,
-            value: format(point?.values.delegated ?? null),
-          });
+      ...card(
+        powerSeries,
+        {
+          title: powerTitle,
+          definition: powerDefinition,
+          unitDescription: t('powerUnit'),
+          kind: 'line',
+          unit: 'ada',
+          rows: powerRows,
+          series: [{ key: 'delegated', label: home('delegated') }],
+          sentence: ({ rows, format }) => {
+            const point = rows.at(-1);
+            return t(
+              registeredMode
+                ? 'cohort.registeredPowerSentence'
+                : 'powerSentence',
+              {
+                epoch: point?.epoch ?? last,
+                value: format(point?.values.delegated ?? null),
+              },
+            );
+          },
         },
-      }),
+        ChartCard,
+        missingHistory(powerSeries),
+      ),
       id: 'drep-voting-power',
     },
     {
-      ...card(selected, {
-        title: single ? t(single) : t('counts'),
-        definition: t('countDefinition'),
-        unitDescription: t('countUnit'),
-        kind: 'line',
-        unit: 'count',
-        rows: countRows.filter((row) => !single || row.values[single] != null),
-        series: [
-          { key: 'active', label: t('active') },
-          { key: 'registered', label: t('registered') },
-        ].filter((item) => !single || item.key === single),
-        coverage:
-          !single && typeof response?.activeDReps.onRecordFromEpoch === 'number'
-            ? [
-                {
-                  label: t('active'),
-                  epoch: response.activeDReps.onRecordFromEpoch,
-                },
-              ]
-            : [],
-        sentence: ({ rows, format }) => {
-          const point = rows.at(-1);
-          if (single)
-            return `${t(single)} · ${t('epoch')} ${point?.epoch ?? last}: ${format(point?.values[single] ?? null)}`;
-          return t('countSentence', {
-            epoch: point?.epoch ?? last,
-            active: format(point?.values.active ?? null),
-            registered: format(point?.values.registered ?? null),
-          });
+      ...card(
+        selected,
+        {
+          title: single ? t(single) : t('counts'),
+          definition: retired ? t('cohort.retiredNote') : t('countDefinition'),
+          unitDescription: t('countUnit'),
+          kind: 'line',
+          unit: 'count',
+          rows: countRows.filter(
+            (row) => !single || row.values[single] != null,
+          ),
+          series: [
+            { key: 'active', label: t('active') },
+            { key: 'registered', label: t('registered') },
+            ...(retired ? [{ key: 'retired', label: t('retired') }] : []),
+          ].filter((item) => !single || item.key === single),
+          coverage:
+            !single &&
+            typeof response?.activeDReps.onRecordFromEpoch === 'number'
+              ? [
+                  {
+                    label: t('active'),
+                    epoch: response.activeDReps.onRecordFromEpoch,
+                  },
+                ]
+              : [],
+          sentence: ({ rows, format }) => {
+            const point = rows.at(-1);
+            if (single)
+              return `${t(single)} · ${t('epoch')} ${point?.epoch ?? last}: ${format(point?.values[single] ?? null)}`;
+            return t('countSentence', {
+              epoch: point?.epoch ?? last,
+              active: format(point?.values.active ?? null),
+              registered: format(point?.values.registered ?? null),
+            });
+          },
         },
-      }),
+        ChartCard,
+        retired && !selected ? t('cohort.snapshotUnavailable') : undefined,
+      ),
       id: 'drep-counts',
     },
     {
-      ...card(response?.concentration, {
-        title: historyTitle(t('concentration')),
-        definition: t('concentrationDefinition'),
-        unitDescription: t('shareUnit'),
-        kind: 'line',
-        unit: 'percent',
-        domain: [0, 100],
-        rows: rows(response?.concentration.points, (p) => ({
-          top10: p.top10,
-          top25: p.top25,
-          top50: p.top50,
-          top100: p.top100,
-        })),
-        series: ([10, 25, 50, 100] as const).map((n) => ({
-          key: `top${n}`,
-          label: directory('top', { count: n }),
-          derived: true,
-        })),
-        sentence: ({ rows, format }) => {
-          const point = rows.at(-1);
-          return t('concentrationSentence', {
-            epoch: point?.epoch ?? last,
-            value: format(point?.values.top10 ?? null),
-          });
+      ...card(
+        concentrationSeries,
+        {
+          title: historyTitle(t('concentration')),
+          definition: concentrationDefinition,
+          unitDescription: t('shareUnit'),
+          kind: 'line',
+          unit: 'percent',
+          domain: [0, 100],
+          rows: rows(concentrationSeries?.points, (p) => ({
+            top10: p.top10,
+            top25: p.top25,
+            top50: p.top50,
+            top100: p.top100,
+          })),
+          series: ([10, 25, 50, 100] as const).map((n) => ({
+            key: `top${n}`,
+            label: directory('top', { count: n }),
+            derived: true,
+          })),
+          sentence: ({ rows, format }) => {
+            const point = rows.at(-1);
+            return t(
+              registeredMode
+                ? 'cohort.registeredConcentrationSentence'
+                : 'concentrationSentence',
+              {
+                epoch: point?.epoch ?? last,
+                value: format(point?.values.top10 ?? null),
+              },
+            );
+          },
         },
-      }),
+        ChartCard,
+        retired
+          ? t('cohort.retiredConcentration')
+          : registeredMode && !concentrationSeries
+            ? t('cohort.snapshotUnavailable')
+            : undefined,
+      ),
       id: 'drep-concentration',
     },
     {
       ...card(
-        response?.delegatingAddresses,
+        addressSeries,
         {
           title: directory('addresses'),
-          definition: t('addressDefinition'),
-          unitDescription: t('addressUnit'),
+          definition: addressDefinition,
+          unitDescription: t(scoped ? 'cohort.addressUnit' : 'addressUnit'),
           kind: 'line',
           unit: 'count',
-          rows: rows(response?.delegatingAddresses.points, (p) => ({
+          rows: rows(addressSeries?.points, (p) => ({
             addresses: p.count,
           })),
           series: [{ key: 'addresses', label: directory('addresses') }],
@@ -386,10 +505,17 @@ export function useDRepAnalyticsContent(
           },
         },
         DelegatingAddressesChart,
-        response?.delegatingAddresses.status === 'unavailable' &&
-          response.delegatingAddresses.reason === 'delegation_count_disabled'
-          ? t('addressDisabled')
-          : undefined,
+        scoped
+          ? retired
+            ? t('cohort.retiredAddressesUnavailable')
+            : !addressSeries
+              ? t('cohort.snapshotUnavailable')
+              : undefined
+          : response?.delegatingAddresses.status === 'unavailable' &&
+              response.delegatingAddresses.reason ===
+                'delegation_count_disabled'
+            ? t('addressDisabled')
+            : undefined,
       ),
       id: 'drep-addresses',
     },
@@ -422,79 +548,86 @@ export function useDRepAnalyticsContent(
       id: 'drep-activity-rate',
     },
     {
-      ...card(response?.turnout, {
-        title: historyTitle(t('turnout')),
-        definition: t('turnoutDefinition'),
-        unitDescription: t('turnoutUnit'),
-        kind: 'marks',
-        unit: 'percent',
-        domain: [0, 100],
-        rows: turnoutPoints.map((point) => ({
-          id: point.actionId,
-          label: point.actionId,
-          epoch: point.closedEpoch,
-          ended: end(point.closedEpoch),
-          values: { turnout: point.percentage },
-        })),
-        series: [
-          { key: 'turnout', label: directory('turnout'), derived: true },
-        ],
-        rollingAverage: (response?.turnout.rollingAverage ?? []).map(
-          (point) => ({ epoch: point.epoch, value: point.percentage }),
-        ),
-        averageLabel: t('average'),
-        tableColumns: [
-          {
-            key: 'action',
-            header: t('action'),
-            cell: (row) => (
-              <Link
-                className="text-action-primary wrap-anywhere underline"
-                href={externalUrl('internalAction', row.id)}
-                aria-label={row.id}
-                title={row.id}
-              >
-                {row.id.length > 24
-                  ? `${row.id.slice(0, 12)}…${row.id.slice(-8)}`
-                  : row.id}
-              </Link>
-            ),
-          },
-          {
-            key: 'closed',
-            header: t('closed'),
-            cell: (row) => row.epoch,
-            mono: true,
-          },
-          {
-            key: 'turnout',
-            header: directory('turnout'),
-            cell: (row) => percent(row.values.turnout as number | null),
-            mono: true,
-            align: 'end',
-          },
-        ],
-        sentence: ({ rows }) =>
-          [
-            t('turnoutActionCount', { count: rows.length }),
-            periodTurnout === null
-              ? t('turnoutPeriodUnavailable')
-              : t('turnoutPeriodAverage', {
-                  value: format.number(periodTurnout / 100, {
-                    style: 'percent',
-                    maximumFractionDigits: 1,
+      ...card(
+        turnoutSeries,
+        {
+          title: historyTitle(t('turnout')),
+          definition: turnoutDefinition,
+          unitDescription: t(
+            registeredMode ? 'cohort.registeredTurnoutUnit' : 'turnoutUnit',
+          ),
+          kind: 'marks',
+          unit: 'percent',
+          domain: [0, 100],
+          rows: turnoutPoints.map((point) => ({
+            id: point.actionId,
+            label: point.actionId,
+            epoch: point.closedEpoch,
+            ended: end(point.closedEpoch),
+            values: { turnout: point.percentage },
+          })),
+          series: [
+            { key: 'turnout', label: directory('turnout'), derived: true },
+          ],
+          rollingAverage: (turnoutSeries?.rollingAverage ?? []).map(
+            (point) => ({ epoch: point.epoch, value: point.percentage }),
+          ),
+          averageLabel: t('average'),
+          tableColumns: [
+            {
+              key: 'action',
+              header: t('action'),
+              cell: (row) => (
+                <Link
+                  className="text-action-primary wrap-anywhere underline"
+                  href={externalUrl('internalAction', row.id)}
+                  aria-label={row.id}
+                  title={row.id}
+                >
+                  {row.id.length > 24
+                    ? `${row.id.slice(0, 12)}…${row.id.slice(-8)}`
+                    : row.id}
+                </Link>
+              ),
+            },
+            {
+              key: 'closed',
+              header: t('closed'),
+              cell: (row) => row.epoch,
+              mono: true,
+            },
+            {
+              key: 'turnout',
+              header: directory('turnout'),
+              cell: (row) => percent(row.values.turnout as number | null),
+              mono: true,
+              align: 'end',
+            },
+          ],
+          sentence: ({ rows }) =>
+            [
+              t('turnoutActionCount', { count: rows.length }),
+              periodTurnout === null
+                ? t('turnoutPeriodUnavailable')
+                : t('turnoutPeriodAverage', {
+                    value: format.number(periodTurnout / 100, {
+                      style: 'percent',
+                      maximumFractionDigits: 1,
+                    }),
                   }),
-                }),
-            noRecentActions
-              ? t('turnoutRecentEmpty')
-              : turnout == null
-                ? t('turnoutRecentUnavailable')
-                : t('turnoutRecentAverage', {
-                    epoch: last,
-                    value: percent(turnout),
-                  }),
-          ].join(' '),
-      }),
+              noRecentActions
+                ? t('turnoutRecentEmpty')
+                : turnout == null
+                  ? t('turnoutRecentUnavailable')
+                  : t('turnoutRecentAverage', {
+                      epoch: last,
+                      value: percent(turnout),
+                    }),
+            ].join(' '),
+        },
+        ChartCard,
+        retired ? t('cohort.retiredTurnout') : missingHistory(turnoutSeries),
+      ),
       id: 'drep-turnout',
       fullWidth: true,
     },
@@ -513,13 +646,20 @@ export function useDRepAnalyticsContent(
               })
             : undefined,
         value: single
-          ? formatCount(single === 'active' ? active : registered, format)
+          ? formatCount(
+              single === 'active'
+                ? active
+                : single === 'retired'
+                  ? at(retiredCounts?.points, last)?.count
+                  : registered,
+              format,
+            )
           : typeof active === 'number' && typeof registered === 'number'
             ? `${formatCount(active, format)} / ${formatCount(registered, format)}`
             : '—',
       },
       {
-        label: historyTitle(home('voting')),
+        label: powerTitle,
         detail:
           powerDelta !== undefined && shown
             ? t(powerDelta >= 0 ? 'powerIncrease' : 'powerDecrease', {
@@ -528,46 +668,72 @@ export function useDRepAnalyticsContent(
               })
             : undefined,
         value: shortAda(
-          power ? Number(lovelaceToAda(power.delegatedToDReps)) : undefined,
+          power ? Number(lovelaceToAda(power.lovelace)) : undefined,
         ),
       },
       {
         label: historyTitle(t('heldByTop10')),
         value: percent(concentration),
-        detail: t('concentrationDetail'),
+        detail: retired
+          ? undefined
+          : t(
+              registeredMode
+                ? 'cohort.registeredConcentrationDetail'
+                : 'concentrationDetail',
+            ),
       },
       {
         label: historyTitle(directory('turnout')),
         value: percent(turnout ?? previous?.percentage),
-        detail: previous
-          ? t('turnoutPrevious', { epoch: String(previous.epoch) })
-          : noRecentActions
-            ? t('turnoutRecentEmpty')
-            : directory('turnoutNote', { epochs: 6 }),
+        detail: retired
+          ? undefined
+          : previous
+            ? t('turnoutPrevious', { epoch: String(previous.epoch) })
+            : noRecentActions
+              ? t('turnoutRecentEmpty')
+              : directory('turnoutNote', { epochs: 6 }),
       },
     ],
-    charts: cards.map((chart) =>
-      chart.id === 'drep-addresses'
-        ? {
-            ...chart,
-            render: (selection: Parameters<typeof chart.render>[0]) => (
-              <>
-                <p className="type-caption text-text-secondary mb-2">
-                  {t('networkHistory')}
-                </p>
-                {chart.render(selection)}
-              </>
-            ),
-          }
-        : chart,
-    ),
+    charts: cards
+      .filter((chart) => !retired || chart.id !== 'drep-activity-rate')
+      .map((chart) =>
+        !scoped && chart.id === 'drep-addresses'
+          ? {
+              ...chart,
+              render: (selection: Parameters<typeof chart.render>[0]) => (
+                <>
+                  <p className="type-caption text-text-secondary mb-2">
+                    {t('networkHistory')}
+                  </p>
+                  {chart.render(selection)}
+                </>
+              ),
+            }
+          : chart,
+      ),
     definitions: [
       { term: t('epoch'), description: t('epochDefinition') },
-      { term: home('voting'), description: t('scopedPowerDefinition') },
-      { term: t('active'), description: t('countDefinition') },
-      { term: t('concentration'), description: t('concentrationDefinition') },
-      { term: t('delegator'), description: t('addressDefinition') },
-      { term: directory('turnout'), description: t('turnoutDefinition') },
+      { term: powerTitle, description: powerDefinition },
+      {
+        term: retired ? t('retired') : t('active'),
+        description: retired ? t('cohort.retiredNote') : t('countDefinition'),
+      },
+      {
+        term: t('concentration'),
+        description: retired
+          ? t('cohort.retiredConcentration')
+          : concentrationDefinition,
+      },
+      {
+        term: t('delegator'),
+        description: retired
+          ? t('cohort.retiredAddressesUnavailable')
+          : addressDefinition,
+      },
+      {
+        term: directory('turnout'),
+        description: retired ? t('cohort.retiredTurnout') : turnoutDefinition,
+      },
       { term: t('average'), description: t('averageDefinition') },
     ],
   };

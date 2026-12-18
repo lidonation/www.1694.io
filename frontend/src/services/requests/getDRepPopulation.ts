@@ -25,12 +25,14 @@ const comparison = z.object({
   votingPowerEpoch: count.nullable(),
   updatedAt: z.string().datetime(),
   populations: z.object({ active: cohort, registered: cohort }),
+  retired: z.object({ count }).optional(),
   inactive: z.object({
     count,
     delegatedLovelace: amount,
     delegatingAddresses: count,
   }),
 });
+export type DRepPopulationSnapshot = z.infer<typeof comparison>;
 const indexed = z.object({
   epoch: count,
   activeInDistribution: count,

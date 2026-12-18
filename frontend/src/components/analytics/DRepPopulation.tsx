@@ -2,6 +2,7 @@
 import { useId, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/react/radio';
+import { Icon } from '@/components/ui/Icon';
 import { useLocale, useTranslations } from 'next-intl';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import {
@@ -9,7 +10,7 @@ import {
   type Cohort,
 } from '@/services/requests/getDRepPopulation';
 import { lovelaceToAda } from './DRepAnalyticsContent';
-import type { DRepPopulationMode } from './drepAnalytics.types';
+import { drepCohorts, type DRepPopulationMode } from './drepAnalytics.types';
 
 const groups = ['active', 'registered'] as const;
 
@@ -20,32 +21,49 @@ export function DRepPopulationControl({
   mode: DRepPopulationMode;
   onChange: (value: DRepPopulationMode) => void;
 }) {
-  const t = useTranslations('analytics');
+  const t = useTranslations('analytics.dreps.cohort');
+  const labelId = useId();
   return (
-    <RadioGroup
-      className="bg-surface-raised border-border-subtle rounded-pill flex max-w-full flex-wrap border p-1"
-      aria-label={t('dreps.population.title')}
-      value={mode}
-      onValueChange={onChange}
-    >
-      {[...groups, 'compare' as const].map((key) => (
-        <label
-          key={key}
-          className={`type-label flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 ${mode === key ? 'bg-text-primary text-surface-raised' : ''}`}
-        >
+    <div className="gap-space-3 flex flex-wrap items-center">
+      <span className="type-label" id={labelId}>
+        {t('label')}
+      </span>
+      <RadioGroup
+        className="bg-surface-sunken border-border-subtle rounded-pill flex max-w-full border p-1"
+        aria-labelledby={labelId}
+        value={mode}
+        onValueChange={(value) => {
+          const cohort = drepCohorts.find((option) => option === value);
+          if (cohort) onChange(cohort);
+        }}
+      >
+        {drepCohorts.map((key) => (
           <Radio
+            key={key}
             value={key}
-            className="flex size-5 items-center justify-center rounded-full border focus-visible:outline-2"
+            className="type-label text-text-secondary hover:text-text-primary data-checked:bg-action-primary data-checked:text-action-on-primary focus-visible:outline-focus-ring flex min-h-12 cursor-pointer items-center gap-1 rounded-full px-2 focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-3"
           >
-            <RadioIndicator className="size-3 rounded-full bg-current" />
+            <span className="relative inline-flex size-4" aria-hidden="true">
+              <RadioIndicator className="absolute inset-0">
+                <Icon name="check" size={16} />
+              </RadioIndicator>
+            </span>
+            {t(key)}
           </Radio>
-          {key === 'compare'
-            ? t('dreps.population.compare')
-            : t(`dreps.${key}`)}
-        </label>
-      ))}
-    </RadioGroup>
+        ))}
+      </RadioGroup>
+    </div>
   );
+}
+
+export function useDRepPopulationSnapshot() {
+  return useQuery({
+    queryKey: ['analytics', 'population', CONFIGURED_NETWORK],
+    queryFn: ({ signal }) => getDRepPopulation(signal),
+    staleTime: 60000,
+    retry: false,
+    refetchInterval: 60000,
+  });
 }
 
 export function DRepPopulation({
@@ -63,13 +81,7 @@ export function DRepPopulation({
   const mode = controlled ?? local;
   const setMode = onChange ?? setLocal;
   const partialNotice = useId();
-  const query = useQuery({
-    queryKey: ['analytics', 'population', CONFIGURED_NETWORK],
-    queryFn: ({ signal }) => getDRepPopulation(signal),
-    staleTime: 60000,
-    retry: false,
-    refetchInterval: 60000,
-  });
+  const query = useDRepPopulationSnapshot();
   const data = query.data?.kind === 'complete' ? query.data.data : undefined;
   const indexed = query.data?.kind === 'partial' ? query.data.data : undefined;
   const columns = groups.filter((key) => mode === 'compare' || key === mode);
@@ -136,7 +148,7 @@ export function DRepPopulation({
       >
         {indexed && t('dreps.population.partial', { epoch: indexed.epoch })}
       </p>
-      {indexedValues && (
+      {indexedValues && mode !== 'retired' && (
         <div className="mt-space-3 overflow-x-auto">
           <table
             aria-describedby={partialNotice}
@@ -162,7 +174,23 @@ export function DRepPopulation({
           </table>
         </div>
       )}
-      {data && (
+      {mode === 'retired' && data?.retired && (
+        <p className="type-body-small mt-space-3">
+          {t('dreps.cohort.retiredSnapshot', {
+            epoch: data.chainEpoch,
+            count: data.retired.count,
+          })}
+        </p>
+      )}
+      {mode === 'retired' &&
+        !query.isPending &&
+        !query.isError &&
+        !data?.retired && (
+          <p className="type-body-small mt-space-3">
+            {t('dreps.cohort.snapshotUnavailable')}
+          </p>
+        )}
+      {data && mode !== 'retired' && (
         <>
           <p className="type-caption text-text-secondary">
             {t('dreps.population.context', {

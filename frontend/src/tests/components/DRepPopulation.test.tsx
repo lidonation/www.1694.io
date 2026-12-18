@@ -32,7 +32,7 @@ const data = {
   },
   inactive: { count: 1, delegatedLovelace: '0', delegatingAddresses: 0 },
 };
-test('can retry a failed request and compare the same capture without rounding stake', async () => {
+test('can retry a failed request and switch cohorts on the same capture without rounding stake', async () => {
   const get = vi
     .mocked(axiosInstance.get)
     .mockRejectedValueOnce(new Error('503'))
@@ -50,10 +50,8 @@ test('can retry a failed request and compare the same capture without rounding s
   expect(table.parentElement).toBe(scrollRegion);
   expect(screen.getAllByRole('columnheader')).toHaveLength(2);
   expect(within(table).getAllByText('₳9,007,199,254.740993')).toHaveLength(3);
-  fireEvent.click(screen.getByRole('radio', { name: 'Registered DReps' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'Registered' }));
   expect(screen.getByText('1 (50%)')).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('radio', { name: 'Compare' }));
-  expect(screen.getAllByRole('columnheader')).toHaveLength(3);
   expect(get).toHaveBeenCalledTimes(2);
   expect(get).toHaveBeenCalledWith(
     'analytics/dreps/population',
@@ -126,6 +124,6 @@ test('a controlled snapshot reports its coverage to assistive tech and hands mod
   expect(
     screen.queryAllByRole('img', { name: /DReps with stake/ }),
   ).toHaveLength(1);
-  fireEvent.click(screen.getByRole('radio', { name: 'Active DReps' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'Active' }));
   expect(onChange.mock.calls[0]?.[0]).toBe('active');
 });

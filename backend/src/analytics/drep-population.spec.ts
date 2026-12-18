@@ -11,9 +11,11 @@ vi.mock('../governance/pinned-drep-directory', async (original) => ({
   ...(await original<typeof import('../governance/pinned-drep-directory')>()),
   getPinnedDRepPage: vi.fn(),
 }));
-const row = (n: number) => ({
+const row = (n: number, retired = false) => ({
   amount: String(n),
   active: n % 2 === 0,
+  registered: !retired,
+  retired,
   delegating_addresses: n,
   voted_actions: n > 0 ? 1 : 0,
   hex: n.toString(16).padStart(56, '0'),
@@ -33,13 +35,13 @@ function setup(split = false) {
         ? page === 1
           ? Array.from({ length: 100 }, (_, i) => i)
           : [100]
-        : [0, 2, 7]
-      ).map(row) as never,
+        : [0, 2, 7, 11]
+      ).map((n) => row(n, !split && n === 11)) as never,
       snapshot: 'capture-a',
       pagination: {
         page,
         perPage: 100,
-        total: split ? 101 : 3,
+        total: split ? 101 : 4,
         totalPages: split ? 2 : 1,
       },
       freshness: {
@@ -84,6 +86,7 @@ it('uses one capture for all modes, retaining zero stake and separating voters f
     medianLovelace: '2',
     delegatingAddresses: 9,
   });
+  expect(response.retired).toEqual({ count: 1 });
   expect(response.inactive).toEqual({
     count: 1,
     delegatedLovelace: '7',
@@ -105,6 +108,7 @@ it('returns only the newest available indexed counts without reading the directo
     epoch: 659,
     active: 311,
     registered: 1050,
+    registeredLovelace: '1',
     votingPower: {
       delegatedToDReps: '1',
       alwaysAbstain: '0',

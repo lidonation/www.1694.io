@@ -145,6 +145,16 @@ test.each(['active', 'registered'] as const)(
     expect(figures.queryByText('812 / 1,204')).not.toBeInTheDocument();
   },
 );
+test('missing registered history never inherits active turnout warnings or power', () => {
+  const response = fixture();
+  response.turnout.points[0].denominator = 'current';
+  const { container } = page(response, 'registered');
+  expect(screen.queryByText(/Some turnout figures use current/)).toBeNull();
+  expect(container.querySelector('#drep-voting-power')).toHaveTextContent(
+    'Historical data is unavailable for this cohort',
+  );
+});
+
 test('the activity rate card describes its own unit rather than repeating its title', () => {
   const { container } = page();
   expect(container.querySelector('#drep-activity-rate')).toHaveTextContent(
@@ -165,7 +175,7 @@ test('six cards have sources, sentences, directory labels and four last-epoch fi
 });
 test('the scope selector precedes the chart/table toggle and all chart cards use masonry', () => {
   const { container } = page();
-  const selector = screen.getByRole('radiogroup', { name: 'DRep snapshot' });
+  const selector = screen.getByRole('radiogroup', { name: 'DRep cohort' });
   const toggle = screen.getByRole('button', { name: 'Tables' });
   expect(selector.closest('[data-analytics-controls]')).toBe(
     toggle.closest('[data-analytics-controls]'),
@@ -177,13 +187,56 @@ test('the scope selector precedes the chart/table toggle and all chart cards use
   expect(chartList).toHaveClass('shell:columns-2');
   expect(chartList?.children).toHaveLength(6);
 });
-test('switching to Registered keeps available historical charts and figures with their actual scopes', () => {
+test('one cohort selector updates voting power, addresses, concentration and turnout', () => {
   const response = fixture();
+  response.registeredStake = series([
+    { epoch: 671, lovelace: '6000000000000000' },
+  ]);
+  response.registeredTurnout = {
+    ...response.turnout,
+    points: response.turnout.points.map((point) => ({
+      ...point,
+      percentage: 50,
+    })),
+    rollingAverage: response.turnout.rollingAverage.map((point) => ({
+      ...point,
+      percentage: 50,
+    })),
+  };
+  const active = {
+    count: 812,
+    delegatedLovelace: '0',
+    meanLovelace: null,
+    medianLovelace: null,
+    zeroStake: 0,
+    delegatingAddresses: 972,
+    everVoted: 0,
+    everVotedPercent: null,
+    concentration: metrics.votingPowerConcentration,
+  };
+  const cohortSnapshot = {
+    population: 'compare' as const,
+    chainEpoch: 671,
+    votingPowerEpoch: 671,
+    updatedAt: metrics.updatedAt,
+    populations: {
+      active,
+      registered: {
+        ...active,
+        count: 1204,
+        delegatingAddresses: 1040,
+        concentration: { ...active.concentration, top10: 32 },
+      },
+    },
+    inactive: { count: 392, delegatedLovelace: '0', delegatingAddresses: 68 },
+    retired: { count: 25 },
+  };
   function Page() {
     const [mode, setMode] = useState<DRepPopulationMode>('active');
     return (
       <DRepAnalyticsView
         mode={mode}
+        cohortSnapshot={cohortSnapshot}
         scopeControl={<DRepPopulationControl mode={mode} onChange={setMode} />}
         response={response}
         period={response.period}
@@ -195,27 +248,41 @@ test('switching to Registered keeps available historical charts and figures with
     );
   }
   const { container } = renderUi(<Page />);
-  const figures = within(screen.getByRole('region', { name: 'Key figures' }));
-  expect(figures.getByText('812')).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('radio', { name: 'Registered DReps' }));
-  expect(figures.getByText('1,204')).toBeInTheDocument();
-  expect(figures.queryByText('812')).not.toBeInTheDocument();
-  expect(figures.getByText(/₳\s5\.21B/)).toBeInTheDocument();
-  expect(figures.getByText('38%')).toBeInTheDocument();
-  expect(figures.getByText('64%')).toBeInTheDocument();
-  expect(figures.getAllByText(/· Active DReps$/)).toHaveLength(3);
-  for (const id of ['voting-power', 'concentration', 'turnout']) {
-    const chart = within(container.querySelector<HTMLElement>(`#drep-${id}`)!);
-    expect(
-      chart.getByRole('heading', { name: /· Active DReps$/ }),
-    ).toBeInTheDocument();
-  }
-  expect(container.querySelector('#drep-addresses')).toHaveTextContent(
-    'Network history · not split by population',
+  const group = within(screen.getByRole('radiogroup', { name: 'DRep cohort' }));
+  const chart = (id: string) => container.querySelector(`#drep-${id}`);
+  const activeRadio = group.getByRole('radio', {
+    name: 'Active',
+    checked: true,
+  });
+  expect(chart('addresses')).toHaveTextContent('972');
+  expect(chart('concentration')).toHaveTextContent('38.4%');
+  expect(chart('turnout')).toHaveTextContent('64%');
+  activeRadio.focus();
+  fireEvent.keyDown(activeRadio, { key: 'ArrowRight' });
+  expect(
+    group.getByRole('radio', { name: 'Registered', checked: true }),
+  ).toBeVisible();
+  expect(chart('voting-power')).toHaveTextContent('Delegated ADA');
+  expect(chart('addresses')).toHaveTextContent('1,040');
+  expect(chart('concentration')).toHaveTextContent('32%');
+  expect(chart('turnout')).toHaveTextContent('50%');
+  // The stake epoch still falls in the period, but membership is newer.
+  cohortSnapshot.chainEpoch = 672;
+  fireEvent.click(activeRadio);
+  fireEvent.click(group.getByRole('radio', { name: 'Registered' }));
+  expect(chart('concentration')).toHaveTextContent('no data for this chart');
+  expect(chart('addresses')).toHaveTextContent('no data for this chart');
+  cohortSnapshot.chainEpoch = 671;
+  fireEvent.click(group.getByRole('radio', { name: 'Retired' }));
+  expect(chart('counts')).toHaveTextContent('25');
+  expect(chart('activity-rate')).toBeNull();
+  expect(chart('counts')).not.toHaveTextContent('Active DReps can vote');
+  expect(chart('voting-power')).toHaveTextContent(/₳\s*0/);
+  expect(chart('concentration')).toHaveTextContent('Not applicable');
+  expect(chart('turnout')).toHaveTextContent('Not applicable');
+  expect(chart('addresses')).toHaveTextContent(
+    'not addresses still pointing to retired DReps',
   );
-  expect(container.querySelectorAll('[data-chart-svg]')).toHaveLength(6);
-  fireEvent.click(screen.getByRole('radio', { name: 'Compare' }));
-  expect(figures.getByText('812 / 1,204')).toBeInTheDocument();
 });
 test('comparison retains both counts but uses only active delegated stake as voting power', () => {
   const { container } = page();
