@@ -117,3 +117,44 @@ it('filters and pages only responses the gateway matched to the historical DRep'
     false,
   );
 });
+
+it('keeps the timeline when the gateway cannot read the DRep’s poll responses', async () => {
+  const read = vi.fn((route: string) =>
+    route === 'surveys/activity'
+      ? Promise.reject(new Error('index_incomplete'))
+      : Promise.resolve({
+          source: 'dbsync',
+          epoch: 609,
+          slot: 1,
+          block_height: 1,
+          updated_at: '2026-12-01T00:00:00Z',
+          data: [],
+          next_cursor: null,
+        }),
+  );
+  const chain = { readGatewayGovernance: read } as unknown as BlockfrostService;
+  const db = { query: vi.fn().mockResolvedValue([]) } as unknown as DataSource;
+  const sources = {
+    chain,
+    timeline: new GatewayDRepTimeline(chain),
+    pollActivity: true,
+  };
+  const load = (filterValues: string[]) =>
+    loadDRepTimeline(db, sources, 'drep1any', 609, [0, 432_000_000], {
+      sources: 'chain',
+      minItems: 1,
+      filterValues,
+    });
+  for (const filters of [[], ['voting_activity', 'poll_response']]) {
+    const page = await load(filters);
+    expect(page.completeness).toMatchObject({ pollResponses: 'unavailable' });
+  }
+  // Asking for poll responses alone cannot be answered with an empty list.
+  await expect(load(['poll_response'])).rejects.toThrow(
+    'Poll activity is unavailable',
+  );
+  read.mockClear();
+  expect((await load(['voting_activity'])).completeness).not.toHaveProperty(
+    'pollResponses',
+  );
+});

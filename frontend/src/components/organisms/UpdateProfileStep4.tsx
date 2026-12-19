@@ -18,6 +18,7 @@ import { getSingleDRepViaVoterId } from '@/services/requests/getSingleDrepViaVot
 import {
   reviewDocument,
   profileReviewRows,
+  blankReviewValue,
   reviewValue,
   prepareProfileReview,
 } from '@/lib/profileReview';
@@ -202,7 +203,6 @@ function ProfileReview({ id }: { id: string }) {
     );
   const rows = profileReviewRows(published.document, document, !!stored.image);
   const changed = rows.filter((row) => row.changed);
-  const unchanged = rows.filter((row) => !row.changed);
   const conflict = published.hash !== stored.baseHash;
   const label = (key: string) => {
     if (key.startsWith('references.'))
@@ -312,18 +312,20 @@ function ProfileReview({ id }: { id: string }) {
                       {label(row.key)}
                     </dt>
                     <dd className="grid min-w-0 gap-4 sm:grid-cols-2">
-                      <div className="min-w-0">
-                        <span className="type-label text-text-secondary">
-                          {t('before')}
-                        </span>
-                        <p
-                          className="mt-1 wrap-anywhere whitespace-pre-wrap"
-                          translate="no"
-                          lang={sourceLanguage(row.before)}
-                        >
-                          {reviewValue(row.before)}
-                        </p>
-                      </div>
+                      {!blankReviewValue(row.before) && (
+                        <div className="min-w-0">
+                          <span className="type-label text-text-secondary">
+                            {t('before')}
+                          </span>
+                          <p
+                            className="mt-1 wrap-anywhere whitespace-pre-wrap"
+                            translate="no"
+                            lang={sourceLanguage(row.before)}
+                          >
+                            {reviewValue(row.before)}
+                          </p>
+                        </div>
+                      )}
                       <div className="min-w-0">
                         <span className="type-label text-text-secondary">
                           {t('after')}
@@ -331,6 +333,8 @@ function ProfileReview({ id }: { id: string }) {
                         <p className="mt-1 wrap-anywhere whitespace-pre-wrap">
                           {row.key === 'image' && stored.image ? (
                             t('localPicture')
+                          ) : blankReviewValue(row.after) ? (
+                            <em>{t('removed')}</em>
                           ) : (
                             <span
                               translate="no"
@@ -347,16 +351,6 @@ function ProfileReview({ id }: { id: string }) {
               </dl>
             </section>
           ) : null}
-          <section>
-            <h2 className="type-title-sm">{t('unchangedTitle')}</h2>
-            <ul className="mt-2 list-inside list-disc">
-              {unchanged.map((row) => (
-                <li key={row.key}>
-                  {t('unchanged', { field: label(row.key) })}
-                </li>
-              ))}
-            </ul>
-          </section>
           <div className="flex flex-wrap gap-3">
             <Button variant="secondary" href={editLink}>
               {t('backEditing')}

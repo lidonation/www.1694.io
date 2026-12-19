@@ -13,10 +13,13 @@ type Dependencies = {
   image: (blob: Blob) => Promise<Picture>;
   upload: (text: string) => Promise<string>;
   check: (hash: string, url: string) => Promise<unknown>;
-  /** Keeps a hosted file across visits so an unchanged draft is not uploaded twice. */
+  /**
+   * Remembers hosted files by content hash so a file identical to one already
+   * uploaded is reused instead of uploaded again, across visits and re-saves.
+   */
   hosted?: {
-    load: () => { text: string; url: string } | null;
-    save: (text: string, url: string) => void;
+    load: (hash: string) => string | null;
+    save: (hash: string, url: string) => void;
   };
 };
 type Snapshot = {
@@ -43,19 +46,7 @@ export class ProfileHosting {
   constructor(
     private draft: ProfileDraft,
     private deps: Dependencies,
-  ) {
-    const hosted = deps.hosted?.load();
-    if (hosted)
-      this.state = {
-        ...this.state,
-        phase: 'matched',
-        file: Object.freeze({
-          text: hosted.text,
-          hash: blake2bHex(hosted.text, undefined, 32),
-        }),
-        hostedUrl: hosted.url,
-      };
-  }
+  ) {}
 
   snapshot = () => this.state;
   subscribe = (listener: () => void) => {
@@ -108,7 +99,8 @@ export class ProfileHosting {
     if (!this.deps.current()) return null;
     const text = JSON.stringify(document);
     const file = Object.freeze({ text, hash: blake2bHex(text, undefined, 32) });
-    this.update({ file, phase: 'prepared' });
+    const hostedUrl = this.deps.hosted?.load(file.hash) ?? null;
+    this.update({ file, hostedUrl, phase: hostedUrl ? 'matched' : 'prepared' });
     return file;
   }
   async prepare() {
@@ -118,6 +110,22 @@ export class ProfileHosting {
       await this.prepareFile();
     } catch (error) {
       this.failure(error);
+    } finally {
+      this.update({ busy: false });
+    }
+  }
+  /**
+   * Rebuilds the file on return, without uploading, so an earlier upload of
+   * the same bytes is found. Nothing was asked for yet, so a failure leaves
+   * the flow idle instead of showing an error.
+   */
+  async restore() {
+    if (this.state.busy || this.state.file || !this.deps.current()) return;
+    this.update({ busy: true });
+    try {
+      await this.prepareFile();
+    } catch {
+      this.update({ phase: 'idle' });
     } finally {
       this.update({ busy: false });
     }
@@ -132,7 +140,7 @@ export class ProfileHosting {
         this.update({ phase: 'uploading-file' });
         const hostedUrl = await this.deps.upload(file.text);
         if (!this.deps.current()) return;
-        this.deps.hosted?.save(file.text, hostedUrl);
+        this.deps.hosted?.save(file.hash, hostedUrl);
         this.update({ hostedUrl });
       }
       this.update({ phase: 'matched' });

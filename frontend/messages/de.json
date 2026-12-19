@@ -809,6 +809,7 @@
         "delegated-drep-vote": "Der DRep, an den du delegierst, abstimmt",
         "drep-reply": "Dein DRep auf deine Antwort reagiert",
         "new-action": "Eine neue Governance-Aktion eröffnet wird",
+        "new-poll": "Eine neue Abstimmung startet, an der du teilnehmen kannst",
         "deadline": "Eine Aktion bald endet und du noch nicht reagiert hast",
         "note-hidden": "1694.io eine deiner Notizen ausblendet",
         "report-decided": "Eine von dir gemeldete Notiz geprüft wurde",
@@ -1497,6 +1498,22 @@
       "showFor": "Vollständige DRep-ID anzeigen: {name}",
       "title": "Vollständige DRep-ID (CIP-129)",
       "copyFullFor": "DRep-ID von {name} im vollständigen ID-Feld kopieren"
+    },
+    "handleSearch": {
+      "resultLabel": "Handle-Ergebnis für {handle}",
+      "resolving": "{handle} wird gesucht…",
+      "drepTitle": "{handle} verweist auf diesen DRep",
+      "drepBody": "Gerade abgefragt. Nur eine gültige @drep-Zuordnung führt zu einem DRep.",
+      "addressTitle": "{handle} gehört dieser Adresse",
+      "addressBody": "Gerade abgefragt. Kein DRep: Das ist die Stake-Adresse eines Wählers.",
+      "scriptTitle": "Von einer Skriptadresse gehalten",
+      "scriptBody": "{handle} wird von einer Skriptadresse gehalten. Eine Skriptadresse wird von einem Programm kontrolliert, nicht vom Schlüssel einer einzelnen Person. Prüfe die Adresse, bevor du dich auf diesen Handle verlässt.",
+      "openProfile": "Profil öffnen",
+      "openVoter": "Wählerseite",
+      "missingTitle": "Keine Adresse hält diesen Handle",
+      "missingBody": "Keine Adresse hält {handle}. Handles bestehen aus 1 bis 15 Zeichen aus a–z, 0–9, Bindestrich, Punkt oder Unterstrich; Subhandles sehen so aus: $name@root.",
+      "unavailableTitle": "Die Handle-Suche ist nicht verfügbar",
+      "unavailableBody": "Die Abfrage wurde nicht beantwortet. Die Liste unten bleibt unverändert; versuche die Suche erneut."
     }
   },
   "voter": {
@@ -1928,8 +1945,7 @@
     "changesTitle": "Änderungen an deinem Profil",
     "before": "Vorher",
     "after": "Nachher",
-    "unchangedTitle": "Unveränderte Felder",
-    "unchanged": "{field} — unverändert",
+    "removed": "Entfernt",
     "linkNumber": "Link {number}",
     "advanced": "Erweitert in der Bearbeitung öffnen",
     "download": "Vollständiges Dokument herunterladen",
@@ -2340,6 +2356,7 @@
     "sourceFailedHelp": "Ein Teil der Aktivität konnte nicht geladen werden. Fehlende Einträge werden nicht als leere Epochen angezeigt.",
     "sourceLoading": "{source} wird geladen…",
     "delegationsUnavailable": "Delegationsänderungen werden nicht angezeigt: Es gibt noch keine verifizierte On-Chain-Historie dafür.",
+    "pollResponsesUnavailable": "CIP-179-Antworten auf Abstimmungen werden nicht angezeigt: Sie können für diesen DRep gerade nicht gelesen werden.",
     "changesUnavailable": "Nicht verfügbar: Es gibt noch keine verifizierte On-Chain-Historie der Delegationsänderungen."
   },
   "votesTab": {
@@ -4127,6 +4144,7 @@
       "retry": "Erneut versuchen",
       "unknown": "Nicht erfasst",
       "source": "Quelle: {source} · Erfasst ab Epoche {from} · Aktualisiert in Epoche {updated}",
+      "sourceNoStart": "Quelle: {source} · Aktualisiert in Epoche {updated}",
       "about": "Über {title}",
       "definitions": "Definitionen",
       "curated": "Kuratiert",
@@ -6579,7 +6597,20 @@
       "placeholder": "Stelle eine Frage…",
       "send": "Frage senden",
       "privacy": "OpenRouter erhält den Vorschlag und die letzten Nachrichten, nicht deinen Begründungsentwurf. Prüfe Antworten anhand des Vorschlags.",
-      "failed": "Es konnte keine Antwort abgerufen werden. Sende deine Frage erneut."
+      "failed": "Es konnte keine Antwort abgerufen werden. Sende deine Frage erneut.",
+      "clear": "Chat leeren"
+    },
+    "offlineSigning": {
+      "title": "Ohne Wallet signieren",
+      "intro": "1694.io übernimmt die Gebühr und bewahrt die Transaktion auf. Signiere sie mit Cardano Signer oder lade sie herunter und lade einen cardano-cli-Zeugen hoch. Gesendet wird erst, wenn jede Signatur geprüft ist.",
+      "option": "Mit Cardano Signer oder cardano-cli signieren",
+      "optionHint": "Kein Browser-Wallet? Signiere stattdessen mit deinem DRep-Schlüssel über Cardano Signer oder einen cardano-cli-Zeugen.",
+      "signerSession": "Du bist mit Cardano Signer angemeldet und brauchst kein Wallet: Signiere hier mit deinem DRep-Schlüssel.",
+      "sponsoredOnly": "Für eine selbst bezahlte Gebühr oder eine Spende brauchst du ein Browser-Wallet. Wähle die gesponserte Gebühr, um mit Cardano Signer oder cardano-cli zu signieren.",
+      "sponsorRefused": "Die gesponserte Gebühr ist nicht verfügbar",
+      "sponsorRefusedBody": "Ohne Wallet kannst du nur mit der gesponserten Gebühr signieren. Verbinde ein Browser-Wallet, um die Gebühr selbst zu zahlen.",
+      "rebuild": "Neue Transaktion erstellen",
+      "back": "Zurück"
     }
   },
   "entityTies": {

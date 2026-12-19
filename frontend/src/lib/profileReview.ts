@@ -66,8 +66,9 @@ export function profileReviewRows(
     after: newBody[key],
     changed:
       (key === 'image' && localPicture) ||
-      JSON.stringify(comparable(oldBody[key])) !==
-        JSON.stringify(comparable(newBody[key])),
+      (!(blankReviewValue(oldBody[key]) && blankReviewValue(newBody[key])) &&
+        JSON.stringify(comparable(oldBody[key])) !==
+          JSON.stringify(comparable(newBody[key]))),
   }));
   const oldLinks = Array.isArray(oldBody.references) ? oldBody.references : [];
   const newLinks = Array.isArray(newBody.references) ? newBody.references : [];
@@ -77,8 +78,9 @@ export function profileReviewRows(
       before: oldLinks[i],
       after: newLinks[i],
       changed:
+        !(blankReviewValue(oldLinks[i]) && blankReviewValue(newLinks[i])) &&
         JSON.stringify(comparable(oldLinks[i])) !==
-        JSON.stringify(comparable(newLinks[i])),
+          JSON.stringify(comparable(newLinks[i])),
     });
   const oldEnvelope = record(before) ? before : {};
   const newEnvelope = record(after) ? after : {};
@@ -108,6 +110,23 @@ export function profileReviewRows(
       changed: true,
     });
   return rows;
+}
+
+/**
+ * True when a review value has nothing to show (missing, blank text, or empty
+ * list/object). A JSON-LD `@type` alone is not content: an empty link is blank.
+ */
+export function blankReviewValue(value: unknown): boolean {
+  const normalized = comparable(value);
+  if (normalized === undefined || normalized === null) return true;
+  if (typeof normalized === 'string') return !normalized.trim();
+  if (Array.isArray(normalized))
+    return normalized.every((item) => blankReviewValue(item));
+  if (record(normalized))
+    return Object.entries(normalized).every(
+      ([key, item]) => key === '@type' || blankReviewValue(item),
+    );
+  return false;
 }
 
 export function reviewValue(value: unknown): string {

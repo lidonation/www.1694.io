@@ -111,6 +111,68 @@ class ImageBuilds(unittest.TestCase):
             if stage != dependencies:
                 self.assertNotIn('CYPRESS_INSTALL_BINARY', stage)
 
+    def test_services_tag_their_own_images(self):
+        config = yaml.load((ROOT / '.gitlab-ci.yml').read_text(), Loader=Loader)
+        jobs = {
+            'build_frontend': ('1694.io-frontend', 'FRONTEND_IMAGE_TAG', 'frontend-image.env'),
+            'build_backend': ('1694.io-backend', 'BACKEND_IMAGE_TAG', 'backend-image.env'),
+            'build_queue_backend': ('1694.io-queue-backend', 'QUEUE_IMAGE_TAG', 'queue-image.env'),
+        }
+        for job, (image, var, dotenv) in jobs.items():
+            with self.subTest(job=job):
+                script = '\n'.join(config[job]['script'])
+                # Job-local default keeps the raw script self-contained.
+                self.assertIn(': "${' + var + ':=', script)
+                # The image is tagged and pushed with the service tag only.
+                if job == 'build_frontend':
+                    self.assertIn('$IMAGE:$' + var, script)
+                else:
+                    self.assertIn(image + ':$' + var, script)
+                self.assertIn('$' + var, script)
+                self.assertIn(dotenv, script)
+                self.assertEqual(
+                    config[job].get('artifacts', {}).get('reports', {}).get('dotenv'), dotenv)
+
+    def test_deploy_resolves_per_service_tags_with_shared_fallback(self):
+        config = yaml.load((ROOT / '.gitlab-ci.yml').read_text(), Loader=Loader)
+        for job in ('app-preview', 'production'):
+            with self.subTest(job=job):
+                script = '\n'.join(s for s in config[job]['script'] if isinstance(s, str))
+                for var, key in (('BACKEND_IMAGE_TAG', 'backend.image.tag'),
+                                 ('QUEUE_IMAGE_TAG', 'queue.image.tag'),
+                                 ('FRONTEND_IMAGE_TAG', 'frontend.image.tag')):
+                    self.assertIn(f'--set {key}="${{{var}:-$CI_APPLICATION_TAG}}"', script)
+
+    def test_backend_change_rolls_queue_initcontainer(self):
+        docs = None
+        import subprocess
+        proc = subprocess.run(
+            ['helm', 'template', 'test', str(ROOT / 'chart'), '--set', 'namespace=test-app',
+             '--set-string', 'ipfs.clusterApiUrl=dummy', '--set-string', 'ipfs.clusterApiUser=dummy',
+             '--set-string', 'ipfs.clusterApiPassword=dummy', '--set-string', 'ipfs.gatewayUrl=dummy',
+             '--set', 'image.tag=shared-1', '--set', 'backend.image.tag=be-2',
+             '--set', 'queue.image.tag=q-3', '--set', 'frontend.image.tag=fe-4'],
+            capture_output=True, text=True, check=False)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        docs = [d for d in yaml.safe_load_all(proc.stdout) if d]
+        images = {}
+        for d in docs:
+            if d.get('kind') != 'Deployment':
+                continue
+            for container in d['spec']['template']['spec'].get('initContainers', []):
+                images.setdefault(d['metadata']['name'], {})[container['name']] = container['image']
+            for container in d['spec']['template']['spec']['containers']:
+                images.setdefault(d['metadata']['name'], {})[container['name']] = container['image']
+        queue = images.get('www-1694-queue-backend', {})
+        self.assertEqual(queue.get('wait-backend-migrations'),
+                         'registry.2lovelaces.io/voltaire/www.1694.io/1694.io-backend:be-2')
+        self.assertEqual(queue.get('app'),
+                         'registry.2lovelaces.io/voltaire/www.1694.io/1694.io-queue-backend:q-3')
+        backend = images.get('www-1694-backend', {})
+        self.assertTrue(all(image.endswith(':be-2') for image in backend.values()), backend)
+        frontend = images.get('www-1694-frontend', {})
+        self.assertTrue(all(image.endswith(':fe-4') for image in frontend.values()), frontend)
+
     def test_frontend_build_keeps_public_placeholder_template(self):
         config = yaml.load((ROOT / '.gitlab-ci.yml').read_text(), Loader=Loader)
         script = '\n'.join(config['build_frontend']['script'])

@@ -184,6 +184,23 @@ test('delegation changes say they are unavailable when the Delegations filter as
   expect(screen.queryByText('No activity yet.')).toBeNull();
 });
 
+test('says poll responses are missing when the gateway could not list them', () => {
+  show([], {
+    firstPage: {
+      ...timelineFixturePage(),
+      hasActivity: true,
+      matchingEventCount: 0,
+      completeness: { pollResponses: 'unavailable' },
+    },
+  });
+  renderUi(<TimelineFeed drepId="test" />);
+  expect(
+    screen.getByText(
+      'CIP-179 poll responses are not shown: they cannot be read for this DRep right now.',
+    ),
+  ).toBeVisible();
+});
+
 test('an automatic voting option with no readable delegations is not called inactive', () => {
   show([], {
     firstPage: {

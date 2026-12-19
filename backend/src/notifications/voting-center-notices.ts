@@ -144,6 +144,25 @@ export function renderNotices(
               );
             }),
         );
+    case 'PollPublished': {
+      const { txHash, index, title, endEpoch } = event.poll;
+      const ref = `${txHash}#${index}`;
+      const href = /^[a-f0-9]{64}$/.test(txHash)
+        ? `/cardano-governance-surveys/${txHash}/${index}`
+        : '/cardano-governance-surveys';
+      return event.recipients.map((recipient) =>
+        row(
+          recipient,
+          `new-poll:${recipient.role}:${ref}`,
+          'New poll to answer',
+          withLink(
+            `${titleOf(title)} is open${endEpoch === null ? '' : ` until the end of epoch ${endEpoch}`}.`,
+            'Answer it',
+            href,
+          ),
+        ),
+      );
+    }
     case 'ActionFinalDay': {
       const { action } = event;
       const when = event.closesAt.toISOString();

@@ -670,6 +670,11 @@ function TimelineFeedSession({
               {t('delegationsUnavailable')}
             </p>
           ) : null}
+          {ready && page.completeness?.pollResponses === 'unavailable' ? (
+            <p className="type-body-small text-text-secondary mb-4">
+              {t('pollResponsesUnavailable')}
+            </p>
+          ) : null}
           {query.isRefetchError && page && (
             <div className="mb-4">
               <Alert kind="warning" title={t('listError')}>

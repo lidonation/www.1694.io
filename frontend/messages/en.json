@@ -809,6 +809,7 @@
         "delegated-drep-vote": "The DRep you delegate to votes",
         "drep-reply": "Your DRep replies to your answer",
         "new-action": "A new governance action opens",
+        "new-poll": "A new poll you can answer opens",
         "deadline": "An action closes soon and you have not responded",
         "note-hidden": "1694.io hides one of your notes",
         "report-decided": "A note you reported is reviewed",
@@ -1098,6 +1099,7 @@
       "retry": "Try again",
       "unknown": "Not on record",
       "source": "Source: {source} · On record from epoch {from} · Updated in epoch {updated}",
+      "sourceNoStart": "Source: {source} · Updated in epoch {updated}",
       "about": "About {title}",
       "definitions": "Definitions",
       "curated": "Curated",
@@ -2434,8 +2436,7 @@
     "changesTitle": "Changes to your profile",
     "before": "Before",
     "after": "After",
-    "unchangedTitle": "Unchanged fields",
-    "unchanged": "{field} — unchanged",
+    "removed": "Removed",
     "linkNumber": "Link {number}",
     "advanced": "Open Advanced in Edit",
     "download": "Download full document",
@@ -2846,6 +2847,7 @@
     "sourceFailedHelp": "Some activity could not be loaded. Missing entries are not shown as empty epochs.",
     "sourceLoading": "Loading {source}…",
     "delegationsUnavailable": "Delegation changes are not shown: no verified on-chain history of them is available yet.",
+    "pollResponsesUnavailable": "CIP-179 poll responses are not shown: they cannot be read for this DRep right now.",
     "changesUnavailable": "Not available: no verified on-chain history of delegation changes yet."
   },
   "votesTab": {
@@ -6582,7 +6584,8 @@
       "placeholder": "Ask a question…",
       "send": "Send question",
       "privacy": "OpenRouter receives the proposal and recent messages, not your rationale draft. Verify answers against the proposal.",
-      "failed": "Could not get an answer. Try sending your question again."
+      "failed": "Could not get an answer. Try sending your question again.",
+      "clear": "Clear chat"
     },
     "readiness": {
       "chooseVote": "Choose your vote",
@@ -6596,6 +6599,18 @@
       "notChosen": "not chosen",
       "added": "added",
       "missing": "missing"
+    },
+    "offlineSigning": {
+      "title": "Sign without a wallet",
+      "intro": "1694.io covers the fee and keeps the transaction. Sign it with Cardano Signer, or download it and upload a cardano-cli witness. Nothing is sent until every signature checks out.",
+      "option": "Sign with Cardano Signer or cardano-cli",
+      "optionHint": "No browser wallet? Sign with your DRep key using Cardano Signer or a cardano-cli witness instead.",
+      "signerSession": "You signed in with Cardano Signer, so no wallet is needed: sign with your DRep key here.",
+      "sponsoredOnly": "Paying the fee yourself or adding a donation needs a browser wallet. Choose the sponsored fee to sign with Cardano Signer or cardano-cli.",
+      "sponsorRefused": "The sponsored fee is not available",
+      "sponsorRefusedBody": "Signing without a wallet only works with the sponsored fee. Connect a browser wallet to pay the fee yourself.",
+      "rebuild": "Build a new transaction",
+      "back": "Back"
     }
   },
   "entityTies": {

@@ -809,6 +809,7 @@
         "delegated-drep-vote": "DRep bạn ủy quyền bỏ phiếu",
         "drep-reply": "DRep của bạn trả lời câu trả lời của bạn",
         "new-action": "Một hành động quản trị mới được mở",
+        "new-poll": "Một cuộc thăm dò mới mà bạn có thể trả lời được mở",
         "deadline": "Một hành động sắp đóng và bạn chưa phản hồi",
         "note-hidden": "1694.io ẩn một ghi chú của bạn",
         "report-decided": "Ghi chú bạn đã báo cáo được xem xét",
@@ -1497,6 +1498,22 @@
       "showFor": "Hiển thị ID DRep đầy đủ của {name}",
       "title": "ID DRep đầy đủ (CIP-129)",
       "copyFullFor": "Sao chép ID DRep của {name} từ bảng ID đầy đủ"
+    },
+    "handleSearch": {
+      "resultLabel": "Kết quả handle cho {handle}",
+      "resolving": "Đang tra cứu {handle}…",
+      "drepTitle": "{handle} trỏ đến DRep này",
+      "drepBody": "Vừa tra cứu. Chỉ ánh xạ @drep hợp lệ mới dẫn đến một DRep.",
+      "addressTitle": "{handle} do địa chỉ này nắm giữ",
+      "addressBody": "Vừa tra cứu. Không phải DRep: đây là địa chỉ stake của một cử tri.",
+      "scriptTitle": "Do một địa chỉ script nắm giữ",
+      "scriptBody": "{handle} do một địa chỉ script nắm giữ. Địa chỉ script được điều khiển bởi một chương trình, không phải khóa của một người. Hãy kiểm tra địa chỉ trước khi tin cậy handle này.",
+      "openProfile": "Mở hồ sơ",
+      "openVoter": "Trang cử tri",
+      "missingTitle": "Không có địa chỉ nào nắm giữ handle này",
+      "missingBody": "Không có địa chỉ nào nắm giữ {handle}. Handle gồm 1 đến 15 ký tự a–z, 0–9, dấu gạch ngang, dấu chấm hoặc dấu gạch dưới; subhandle có dạng $name@root.",
+      "unavailableTitle": "Không thể tra cứu handle",
+      "unavailableBody": "Yêu cầu tra cứu không được phản hồi. Danh sách bên dưới không đổi; hãy thử tìm lại."
     }
   },
   "voter": {
@@ -1928,8 +1945,7 @@
     "changesTitle": "Thay đổi trong hồ sơ của bạn",
     "before": "Trước",
     "after": "Sau",
-    "unchangedTitle": "Các trường không thay đổi",
-    "unchanged": "{field} — không thay đổi",
+    "removed": "Đã xóa",
     "linkNumber": "Liên kết {number}",
     "advanced": "Mở Nâng cao trong Chỉnh sửa",
     "download": "Tải toàn bộ tài liệu",
@@ -2340,6 +2356,7 @@
     "sourceFailedHelp": "Không thể tải một số hoạt động. Các mục bị thiếu không được hiển thị như kỷ nguyên trống.",
     "sourceLoading": "Đang tải {source}…",
     "delegationsUnavailable": "Không hiển thị thay đổi ủy quyền: chưa có lịch sử trên chuỗi đã được xác minh cho các thay đổi này.",
+    "pollResponsesUnavailable": "Không hiển thị câu trả lời thăm dò CIP-179: hiện không thể đọc chúng cho DRep này.",
     "changesUnavailable": "Không có: chưa có lịch sử trên chuỗi đã được xác minh về thay đổi ủy quyền."
   },
   "votesTab": {
@@ -4127,6 +4144,7 @@
       "retry": "Thử lại",
       "unknown": "Chưa ghi nhận",
       "source": "Nguồn: {source} · Ghi nhận từ epoch {from} · Cập nhật tại epoch {updated}",
+      "sourceNoStart": "Nguồn: {source} · Cập nhật tại epoch {updated}",
       "about": "Về {title}",
       "definitions": "Định nghĩa",
       "curated": "Nhập thủ công",
@@ -6579,7 +6597,20 @@
       "placeholder": "Đặt câu hỏi…",
       "send": "Gửi câu hỏi",
       "privacy": "OpenRouter nhận đề xuất và các tin nhắn gần đây, không nhận bản nháp lý do của bạn. Hãy đối chiếu câu trả lời với đề xuất.",
-      "failed": "Không thể nhận câu trả lời. Hãy thử gửi lại câu hỏi của bạn."
+      "failed": "Không thể nhận câu trả lời. Hãy thử gửi lại câu hỏi của bạn.",
+      "clear": "Xóa cuộc trò chuyện"
+    },
+    "offlineSigning": {
+      "title": "Ký không cần ví",
+      "intro": "1694.io trả phí và giữ giao dịch. Ký bằng Cardano Signer, hoặc tải xuống rồi tải lên bản chứng cardano-cli. Không có gì được gửi cho đến khi mọi chữ ký được kiểm tra.",
+      "option": "Ký bằng Cardano Signer hoặc cardano-cli",
+      "optionHint": "Không có ví trình duyệt? Hãy ký bằng khóa DRep qua Cardano Signer hoặc bản chứng cardano-cli.",
+      "signerSession": "Bạn đã đăng nhập bằng Cardano Signer nên không cần ví: hãy ký bằng khóa DRep tại đây.",
+      "sponsoredOnly": "Tự trả phí hoặc thêm khoản quyên góp cần ví trình duyệt. Chọn phí được tài trợ để ký bằng Cardano Signer hoặc cardano-cli.",
+      "sponsorRefused": "Phí được tài trợ không khả dụng",
+      "sponsorRefusedBody": "Ký không cần ví chỉ dùng được với phí được tài trợ. Hãy kết nối ví trình duyệt để tự trả phí.",
+      "rebuild": "Tạo giao dịch mới",
+      "back": "Quay lại"
     }
   },
   "entityTies": {

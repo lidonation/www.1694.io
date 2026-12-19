@@ -104,6 +104,7 @@ describe.skipIf(!url)('notification preferences (real PostgreSQL)', () => {
       { event: 'delegated-drep-vote', channels: on, fixed: [] },
       { event: 'drep-reply', channels: on, fixed: [] },
       { event: 'new-action', channels: on, fixed: [] },
+      { event: 'new-poll', channels: on, fixed: [] },
       { event: 'deadline', channels: on, fixed: [] },
       { event: 'note-hidden', channels: on, fixed: ['site'] },
       { event: 'report-decided', channels: on, fixed: ['site'] },
@@ -115,6 +116,7 @@ describe.skipIf(!url)('notification preferences (real PostgreSQL)', () => {
       ),
     ).toEqual([
       'followed-drep-vote',
+      'new-poll',
       'note-hidden',
       'report-decided',
       'sponsorship-used-up',

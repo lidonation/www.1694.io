@@ -74,6 +74,12 @@ before_script:
     export APP_VERSION_AND_BUILD="${APP_VERSION}-${CI_PIPELINE_ID}"
     export CI_APPLICATION_REPOSITORY=$CI_REGISTRY_IMAGE
     export CI_APPLICATION_TAG=$APP_VERSION_AND_BUILD
+    # Per-service tags for the split image builds (Refs #758). Each build job
+    # overwrites only its own tag; deploy jobs fall back to the shared tag
+    # for any service that did not rebuild in this pipeline.
+    export FRONTEND_IMAGE_TAG=$APP_VERSION_AND_BUILD
+    export BACKEND_IMAGE_TAG=$APP_VERSION_AND_BUILD
+    export QUEUE_IMAGE_TAG=$APP_VERSION_AND_BUILD
 
 cache:
   key: ${CI_COMMIT_REF_SLUG}
@@ -104,7 +110,123 @@ cache:
   script:
     - sh ci/check-ipfs-settings.sh "$ENV_FILE_BACKEND" "$ENV_FILE_QUEUE" "$ENV_FILE_FRONTEND" ${GLOBAL_ENV_FILE:+"$GLOBAL_ENV_FILE"}
 
+# Per-service image builds (Refs #758): each app image rebuilds only when
+# its own inputs change. Deploy jobs resolve the tag per service and fall
+# back to the shared pipeline tag when a service did not rebuild.
+.frontend_build_rules:
+  rules: &frontend_build_rules
+    - &force_website_frontend
+      if: '$CI_COMMIT_BRANCH == "main" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && $FORCE_DEPLOY_WEBSITE == "true"'
+      interruptible: false
+    - &website_changes_frontend
+      if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main") && $DEPLOY_WEBSITE == "true"'
+      # Only frontend inputs (anything frontend/Dockerfile COPYs). CI-only
+      # edits do not rebuild; start a main pipeline with
+      # FORCE_DEPLOY_WEBSITE=true to build and deploy anyway.
+      changes:
+        - frontend/**/*
+        - chart/**/*
+        - cms/src/site-display.contract.ts
+        - docs/specs/ui-ux/assets/tokens.json
+        - ci/check-ipfs-settings.sh
+        - ci/check-cardano-settings.sh
+        - ci/prepare-cardano-env.sh
+        - ci/prepare-community-feedback-env.sh
+        - ci/select-kube-context.sh
+        - .dockerignore
+        - backend/src/activity/activity.types.ts
+        - backend/src/common/drep-votes.types.ts
+        - backend/src/common/drep-timeline.contract.ts
+        - backend/src/common/transaction-attribution.contract.ts
+        - backend/src/attachment/upload-contract.ts
+        - backend/src/interactions/source-ceiling.ts
+        - backend/src/runtime-config/runtime-settings.contract.ts
+        - backend/src/action-surveys/cip179-answers.contract.ts
+        - backend/src/funding-groups/data/catalogue.json
+        - backend/src/funding-groups/data/catalogue-v2.json
+      interruptible: false
 
+.backend_build_rules:
+  rules: &backend_build_rules
+    - &force_website_backend
+      if: '$CI_COMMIT_BRANCH == "main" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && $FORCE_DEPLOY_WEBSITE == "true"'
+      interruptible: false
+    - &website_changes_backend
+      if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main") && $DEPLOY_WEBSITE == "true"'
+      # Backend inputs. A backend change also rolls the queue Deployment
+      # (its wait-backend-migrations initContainer runs the backend image).
+      changes:
+        - backend/**/*
+        - chart/**/*
+        - cms/src/site-display.contract.ts
+        - docs/specs/ui-ux/assets/tokens.json
+        - ci/check-ipfs-settings.sh
+        - ci/check-cardano-settings.sh
+        - ci/prepare-cardano-env.sh
+        - ci/prepare-community-feedback-env.sh
+        - ci/select-kube-context.sh
+        - .dockerignore
+      interruptible: false
+
+.queue_build_rules:
+  rules: &queue_build_rules
+    - &force_website_queue
+      if: '$CI_COMMIT_BRANCH == "main" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && $FORCE_DEPLOY_WEBSITE == "true"'
+      interruptible: false
+    - &website_changes_queue
+      if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main") && $DEPLOY_WEBSITE == "true"'
+      # Queue inputs, plus backend (its initContainer runs the backend image,
+      # so a backend change re-rolls queue even with no queue-backend/ diff).
+      changes:
+        - queue-backend/**/*
+        - backend/**/*
+        - chart/**/*
+        - cms/src/site-display.contract.ts
+        - docs/specs/ui-ux/assets/tokens.json
+        - ci/check-ipfs-settings.sh
+        - ci/check-cardano-settings.sh
+        - ci/prepare-cardano-env.sh
+        - ci/prepare-community-feedback-env.sh
+        - ci/select-kube-context.sh
+        - .dockerignore
+      interruptible: false
+
+.deploy_rules:
+  rules: &deploy_rules
+    - &force_website_deploy
+      if: '$CI_COMMIT_BRANCH == "main" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && $FORCE_DEPLOY_WEBSITE == "true"'
+      interruptible: false
+    - &website_changes_deploy
+      if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main") && $DEPLOY_WEBSITE == "true"'
+      # Union of every service input: any rebuild must still deploy.
+      # Mirrors the frontend + backend + queue changes above.
+      changes:
+        - frontend/**/*
+        - backend/**/*
+        - queue-backend/**/*
+        - chart/**/*
+        - cms/src/site-display.contract.ts
+        - docs/specs/ui-ux/assets/tokens.json
+        - ci/check-ipfs-settings.sh
+        - ci/check-cardano-settings.sh
+        - ci/prepare-cardano-env.sh
+        - ci/prepare-community-feedback-env.sh
+        - ci/select-kube-context.sh
+        - .dockerignore
+        - backend/src/activity/activity.types.ts
+        - backend/src/common/drep-votes.types.ts
+        - backend/src/common/drep-timeline.contract.ts
+        - backend/src/common/transaction-attribution.contract.ts
+        - backend/src/attachment/upload-contract.ts
+        - backend/src/interactions/source-ceiling.ts
+        - backend/src/runtime-config/runtime-settings.contract.ts
+        - backend/src/action-surveys/cip179-answers.contract.ts
+        - backend/src/funding-groups/data/catalogue.json
+        - backend/src/funding-groups/data/catalogue-v2.json
+      interruptible: false
+
+
+# CMS image promotion is independent of the public app images and releases.
 
 build_frontend:
   stage: build
@@ -126,7 +248,8 @@ build_frontend:
 
       docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
       IMAGE="$CI_APPLICATION_REPOSITORY/1694.io-frontend"
-      echo "Building frontend image $IMAGE:$CI_APPLICATION_TAG"
+      : "${FRONTEND_IMAGE_TAG:=$CI_APPLICATION_TAG}"
+      echo "Building frontend image $IMAGE:$FRONTEND_IMAGE_TAG"
 
       # Each build uses a fresh dind daemon. Reuse the existing read-only
       # registry cache; deploys pull the unique tag for this pipeline.
@@ -134,34 +257,15 @@ build_frontend:
         --buildkitd-flags "--allow-insecure-entitlement network.host"
       # Keep --allow joined: the runner docker wrapper only knows separated
       # values for the options it lists, and would treat network.host as a context.
-      docker buildx build --network host --allow=network.host -f frontend/Dockerfile -t "$IMAGE:$CI_APPLICATION_TAG" \
+      docker buildx build --network host --allow=network.host -f frontend/Dockerfile -t "$IMAGE:$FRONTEND_IMAGE_TAG" \
         --cache-from "type=registry,ref=$IMAGE:buildcache-release-2-0-0" \
         --push .
-  # The app chart deploys frontend, API and queue on the same image tag.
-  rules: &image_build_rules
-    - &force_website
-      if: '$CI_COMMIT_BRANCH == "main" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && $FORCE_DEPLOY_WEBSITE == "true"'
-      interruptible: false
-    - &website_changes
-      if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main") && $DEPLOY_WEBSITE == "true"'
-      # Only web inputs. CI-only edits do not rebuild; start a main pipeline
-      # with FORCE_DEPLOY_WEBSITE=true to build and deploy anyway.
-      changes:
-        - frontend/**/*
-        - backend/**/*
-        - queue-backend/**/*
-        - chart/**/*
-        - cms/src/site-display.contract.ts
-        - docs/specs/ui-ux/assets/tokens.json
-        - ci/check-ipfs-settings.sh
-        - ci/check-cardano-settings.sh
-        - ci/prepare-cardano-env.sh
-        - ci/prepare-community-feedback-env.sh
-        - ci/select-kube-context.sh
-        - .dockerignore
-      interruptible: false
+      printf 'FRONTEND_IMAGE_TAG=%s\n' "$FRONTEND_IMAGE_TAG" > frontend-image.env
+  artifacts:
+    reports:
+      dotenv: frontend-image.env
+  rules: *frontend_build_rules
 
-# CMS image promotion is independent of the public app images and releases.
 build_payload:
   stage: build
   services: *image_build_services
@@ -214,12 +318,17 @@ build_backend:
       set -xev
 
       docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-      echo "Building backend image $CI_APPLICATION_REPOSITORY/1694.io-backend:$CI_APPLICATION_TAG"
+      : "${BACKEND_IMAGE_TAG:=$CI_APPLICATION_TAG}"
+      echo "Building backend image $CI_APPLICATION_REPOSITORY/1694.io-backend:$BACKEND_IMAGE_TAG"
 
       docker build --network host -f backend/Dockerfile \
-        -t "$CI_APPLICATION_REPOSITORY/1694.io-backend:$CI_APPLICATION_TAG" .
-      docker push "$CI_APPLICATION_REPOSITORY/1694.io-backend:$CI_APPLICATION_TAG"
-  rules: *image_build_rules
+        -t "$CI_APPLICATION_REPOSITORY/1694.io-backend:$BACKEND_IMAGE_TAG" .
+      docker push "$CI_APPLICATION_REPOSITORY/1694.io-backend:$BACKEND_IMAGE_TAG"
+      printf 'BACKEND_IMAGE_TAG=%s\n' "$BACKEND_IMAGE_TAG" > backend-image.env
+  artifacts:
+    reports:
+      dotenv: backend-image.env
+  rules: *backend_build_rules
 
 build_queue_backend:
   stage: build
@@ -231,12 +340,17 @@ build_queue_backend:
       set -xev
 
       docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-      echo "Building queue-backend image $CI_APPLICATION_REPOSITORY/1694.io-queue-backend:$CI_APPLICATION_TAG"
+      : "${QUEUE_IMAGE_TAG:=$CI_APPLICATION_TAG}"
+      echo "Building queue-backend image $CI_APPLICATION_REPOSITORY/1694.io-queue-backend:$QUEUE_IMAGE_TAG"
 
       docker build --network host -f queue-backend/Dockerfile \
-        -t "$CI_APPLICATION_REPOSITORY/1694.io-queue-backend:$CI_APPLICATION_TAG" .
-      docker push "$CI_APPLICATION_REPOSITORY/1694.io-queue-backend:$CI_APPLICATION_TAG"
-  rules: *image_build_rules
+        -t "$CI_APPLICATION_REPOSITORY/1694.io-queue-backend:$QUEUE_IMAGE_TAG" .
+      docker push "$CI_APPLICATION_REPOSITORY/1694.io-queue-backend:$QUEUE_IMAGE_TAG"
+      printf 'QUEUE_IMAGE_TAG=%s\n' "$QUEUE_IMAGE_TAG" > queue-image.env
+  artifacts:
+    reports:
+      dotenv: queue-image.env
+  rules: *queue_build_rules
 
 
 
@@ -287,6 +401,9 @@ app-preview:
         --wait \
         --namespace="$KUBE_NAMESPACE" \
         --set image.tag=$CI_APPLICATION_TAG \
+        --set backend.image.tag="${BACKEND_IMAGE_TAG:-$CI_APPLICATION_TAG}" \
+        --set queue.image.tag="${QUEUE_IMAGE_TAG:-$CI_APPLICATION_TAG}" \
+        --set frontend.image.tag="${FRONTEND_IMAGE_TAG:-$CI_APPLICATION_TAG}" \
         --set-string claimMail.mode="$claim_mail_mode" \
         --set analytics.delegationCountEnabled="${DELEGATION_COUNT_ENABLED:-false}" \
         --set analytics.delegationSizesEnabled="${DELEGATION_SIZES_ENABLED:-false}" \
@@ -314,17 +431,31 @@ app-preview:
         --namespace="$KUBE_NAMESPACE" \
         --create-namespace
     - auto-deploy persist_environment_url
+    - |
+      {
+        echo "BACKEND_IMAGE_TAG=${BACKEND_IMAGE_TAG:-$CI_APPLICATION_TAG}"
+        echo "QUEUE_IMAGE_TAG=${QUEUE_IMAGE_TAG:-$CI_APPLICATION_TAG}"
+        echo "FRONTEND_IMAGE_TAG=${FRONTEND_IMAGE_TAG:-$CI_APPLICATION_TAG}"
+      } > service-tags.env
   after_script:
     - rm -f chart/claim_mail_env chart/community_feedback_env
   artifacts:
     paths: [environment_url.txt]
+    reports:
+      dotenv: service-tags.env
   needs:
     - job: build_frontend
+      artifacts: true
+      optional: true
     - job: build_backend
+      artifacts: true
+      optional: true
     - job: build_queue_backend
+      artifacts: true
+      optional: true
   environment:
     name: preview
-  rules: *image_build_rules
+  rules: *deploy_rules
 
 
 
@@ -365,8 +496,10 @@ production:
         -f ./chart/values.contabo.yaml \
         --timeout 600s \
         --wait \
-        --set image.repository=$CI_APPLICATION_REPOSITORY/www.1694.io \
         --set image.tag=$CI_APPLICATION_TAG \
+        --set backend.image.tag="${BACKEND_IMAGE_TAG:-$CI_APPLICATION_TAG}" \
+        --set queue.image.tag="${QUEUE_IMAGE_TAG:-$CI_APPLICATION_TAG}" \
+        --set frontend.image.tag="${FRONTEND_IMAGE_TAG:-$CI_APPLICATION_TAG}" \
         --set-string claimMail.mode=live \
         --set analytics.delegationCountEnabled="${DELEGATION_COUNT_ENABLED:-false}" \
         --set analytics.delegationSizesEnabled="${DELEGATION_SIZES_ENABLED:-false}" \
@@ -398,12 +531,13 @@ production:
     paths: [environment_url.txt]
   needs:
     - job: app-preview
+      artifacts: true
   rules:
     - if: '$CI_COMMIT_BRANCH != "main"'
       when: never
-    - <<: *force_website
+    - <<: *force_website_deploy
       when: manual
-    - <<: *website_changes
+    - <<: *website_changes_deploy
       when: manual
 
 # Private Payload CMS, through the reviewed cms/deploy.sh guards. Each
@@ -676,9 +810,9 @@ ui-chrome-tests:
   timeout: 30m
   allow_failure: false
   # Each job builds once and runs a runtime-balanced share of the specs
-  # (frontend/cypress/spec-timings.json). Four shards keep each well inside the
-  # timeout on slow nodes now that only the critical-path specs remain.
-  parallel: 4
+  # (frontend/cypress/spec-timings.json). Two shards keep each well inside the
+  # timeout on slow nodes now that only the key specs remain.
+  parallel: 2
   variables:
     KUBERNETES_CPU_REQUEST: "3"
     KUBERNETES_MEMORY_REQUEST: "4Gi"

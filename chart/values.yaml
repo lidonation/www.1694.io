@@ -9,10 +9,9 @@
 searchIndexing: noindex
 
 image:
-  # Only tag and pullPolicy are read. Each deployment takes its image from its
-  # own key below (backend.image.repository and so on), so there is no
-  # top-level repository here. The --set image.repository in the production job
-  # of .gitlab-ci.yml has no effect for the same reason.
+  # Shared pipeline tag, used as the fallback for any service that did not
+  # rebuild in this pipeline (Refs #758). Deploy jobs pass per-service tags
+  # that default to this value; see backend.image.tag and friends below.
   tag: latest
   pullPolicy: Always
 
@@ -114,6 +113,9 @@ backend:
     service: backend
   image:
     repository: registry.2lovelaces.io/voltaire/www.1694.io/1694.io-backend
+    # Defaults to the shared pipeline tag; the deploy jobs --set this per
+    # service (Refs #758). Empty mirrors .Values.image.tag.
+    tag: ""
 
 # Ordered Adder governance feed for DRep vote notices (one per network). Turn
 # it on only after the backend receiver and Telegram webhook are live. The
@@ -138,6 +140,9 @@ queue:
     service: queue
   image:
     repository: registry.2lovelaces.io/voltaire/www.1694.io/1694.io-queue-backend
+    # Defaults to the shared pipeline tag; the deploy jobs --set this per
+    # service (Refs #758). Empty mirrors .Values.image.tag.
+    tag: ""
 
 frontend:
   replicaCount: 2
@@ -145,6 +150,9 @@ frontend:
     service: frontend
   image:
       repository: registry.2lovelaces.io/voltaire/www.1694.io/1694.io-frontend
+      # Defaults to the shared pipeline tag; the deploy jobs --set this per
+      # service (Refs #758). Empty mirrors .Values.image.tag.
+      tag: ""
 
 cnpg:
   enabled: true

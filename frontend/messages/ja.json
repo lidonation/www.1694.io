@@ -809,6 +809,7 @@
         "delegated-drep-vote": "委任先のDRepが投票したとき",
         "drep-reply": "委任先のDRepがあなたの回答に返信したとき",
         "new-action": "新しいガバナンスアクションが始まったとき",
+        "new-poll": "回答できる新しい投票が始まったとき",
         "deadline": "アクションの締め切りが近く、まだ対応していないとき",
         "note-hidden": "1694.io があなたのノートを非表示にしたとき",
         "report-decided": "報告したノートが審査されたとき",
@@ -1497,6 +1498,22 @@
       "showFor": "{name} の完全な DRep ID を表示",
       "title": "完全な DRep ID（CIP-129）",
       "copyFullFor": "完全な ID パネルから {name} の DRep ID をコピー"
+    },
+    "handleSearch": {
+      "resultLabel": "{handle} のハンドル検索結果",
+      "resolving": "{handle} を検索しています…",
+      "drepTitle": "{handle} はこの DRep に解決されます",
+      "drepBody": "たった今検索しました。有効な @drep の対応付けだけが DRep につながります。",
+      "addressTitle": "{handle} はこのアドレスが保有しています",
+      "addressBody": "たった今検索しました。DRep ではありません。これは投票者のステークアドレスです。",
+      "scriptTitle": "スクリプトアドレスが保有しています",
+      "scriptBody": "{handle} はスクリプトアドレスが保有しています。スクリプトアドレスは、個人の鍵ではなくプログラムによって管理されます。このハンドルを信頼する前にアドレスを確認してください。",
+      "openProfile": "プロフィールを開く",
+      "openVoter": "投票者ページ",
+      "missingTitle": "このハンドルを保有するアドレスはありません",
+      "missingBody": "{handle} を保有するアドレスはありません。ハンドルは a–z、0–9、ハイフン、ピリオド、アンダースコアの 1〜15 文字で、サブハンドルは $name@root の形式です。",
+      "unavailableTitle": "ハンドル検索を利用できません",
+      "unavailableBody": "検索に応答がありませんでした。下の一覧は変わっていません。もう一度検索してください。"
     }
   },
   "voter": {
@@ -1928,8 +1945,7 @@
     "changesTitle": "プロフィールの変更",
     "before": "変更前",
     "after": "変更後",
-    "unchangedTitle": "変更のない項目",
-    "unchanged": "{field} — 変更なし",
+    "removed": "削除",
     "linkNumber": "リンク {number}",
     "advanced": "編集の詳細設定を開く",
     "download": "文書全体をダウンロード",
@@ -2340,6 +2356,7 @@
     "sourceFailedHelp": "一部のアクティビティを読み込めませんでした。欠けている項目は空のエポックとしては表示されません。",
     "sourceLoading": "{source}を読み込み中…",
     "delegationsUnavailable": "委任の変更は表示されません。検証済みのオンチェーン履歴がまだありません。",
+    "pollResponsesUnavailable": "CIP-179の投票への回答は表示されません。このDRepについて現在読み取れません。",
     "changesUnavailable": "利用できません。委任の変更について検証済みのオンチェーン履歴がまだありません。"
   },
   "votesTab": {
@@ -4127,6 +4144,7 @@
       "retry": "再試行",
       "unknown": "記録なし",
       "source": "出典：{source} · エポック{from}から記録 · エポック{updated}に更新",
+      "sourceNoStart": "出典：{source} · エポック{updated}に更新",
       "about": "{title}について",
       "definitions": "定義",
       "curated": "手入力",
@@ -6579,7 +6597,20 @@
       "placeholder": "質問を入力…",
       "send": "質問を送信",
       "privacy": "OpenRouter には提案と最近のメッセージが送られますが、理由の下書きは送られません。回答は提案と照らして確認してください。",
-      "failed": "回答を取得できませんでした。質問をもう一度送信してください。"
+      "failed": "回答を取得できませんでした。質問をもう一度送信してください。",
+      "clear": "チャットを消去"
+    },
+    "offlineSigning": {
+      "title": "ウォレットなしで署名",
+      "intro": "手数料は1694.ioが負担し、トランザクションを保管します。Cardano Signerで署名するか、ダウンロードしてcardano-cliの証人をアップロードしてください。すべての署名が確認されるまで送信されません。",
+      "option": "Cardano Signerまたはcardano-cliで署名",
+      "optionHint": "ブラウザウォレットがない場合は、Cardano Signerまたはcardano-cliの証人でDRepキーを使って署名できます。",
+      "signerSession": "Cardano Signerでサインインしているため、ウォレットは不要です。ここでDRepキーで署名してください。",
+      "sponsoredOnly": "手数料を自分で支払う場合や寄付を加える場合はブラウザウォレットが必要です。Cardano Signerまたはcardano-cliで署名するにはスポンサー手数料を選んでください。",
+      "sponsorRefused": "スポンサー手数料は利用できません",
+      "sponsorRefusedBody": "ウォレットなしの署名はスポンサー手数料でのみ利用できます。手数料を自分で支払うにはブラウザウォレットを接続してください。",
+      "rebuild": "新しいトランザクションを作成",
+      "back": "戻る"
     }
   },
   "entityTies": {

@@ -54,5 +54,7 @@ export interface DRepTimelinePage {
     stakeChanges?: string;
     unplacedVoteCount?: number;
     delegations?: TimelineDelegationAvailability;
+    /** The gateway could not list this DRep's CIP-179 poll responses. */
+    pollResponses?: 'unavailable';
   };
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { readGovernanceIdentity } from '@/auth/governanceSession';
 import { Alert } from '@/components/ui/Alert';
@@ -67,7 +67,10 @@ import {
   responseStatus,
   type Choice,
 } from '@/services/requests/votingCenter';
+import { useSignerSession } from './useSignerSession';
 import { votingCenterKey } from './useVotingCenter';
+import { DrepOfflineSigning } from './DrepOfflineSigning';
+import { ballotKey } from './useBallot';
 
 const CHECK_WINDOW_MS = 45_000;
 const CHECK_INTERVAL_MS = 2_500;
@@ -121,6 +124,10 @@ export function DrepVoteDialog({
   const triggers = useRef(new Map<Step, HTMLButtonElement>());
   const shownStep = useRef<Step | undefined>(undefined);
   const [open, setOpen] = useState(false);
+  // Cardano Signer or cardano-cli instead of a browser wallet (sponsored fee only).
+  const [offline, setOffline] = useState(false);
+  const signerSession = useSignerSession();
+  const queryClient = useQueryClient();
   const [walletId, setWalletId] = useState('');
   const [walletApi, setWalletApi] = useState<CardanoApiWallet>();
   const wallets = open ? browserWallets() : [];
@@ -237,6 +244,7 @@ export function DrepVoteDialog({
 
   const changeOpen = (next: boolean) => {
     if (lock.current) return;
+    setOffline(false);
     if (!next) {
       setWalletApi(undefined);
       setNextAction(undefined);
@@ -772,6 +780,26 @@ export function DrepVoteDialog({
       summary: wallets.find(([id]) => id === walletId)?.[1].name ?? walletId,
       content: (
         <>
+          {mode === 'sponsored' ? (
+            <div className="flex flex-col items-start gap-2">
+              <p>
+                {t(
+                  signerSession
+                    ? 'offlineSigning.signerSession'
+                    : 'offlineSigning.optionHint',
+                )}
+              </p>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => change(() => setOffline(true))}
+              >
+                {t('offlineSigning.option')}
+              </Button>
+            </div>
+          ) : (
+            signerSession && <p>{t('offlineSigning.sponsoredOnly')}</p>
+          )}
           {!wallets.length ? (
             <p>{t('vote.noWallet')}</p>
           ) : (
@@ -870,6 +898,28 @@ export function DrepVoteDialog({
             {tx('viewTransaction')}
           </Link>
         </div>
+      ) : offline && choice && mode === 'sponsored' ? (
+        <DrepOfflineSigning
+          credential={credential}
+          votes={[
+            {
+              action: actionRef,
+              choice,
+              rationale,
+              includeSurvey: !!survey,
+            },
+          ]}
+          onBack={() => setOffline(false)}
+          // An offline vote has no fee receipt, so refresh the queue and ballot from the server.
+          onSent={() => {
+            void queryClient.invalidateQueries({
+              queryKey: votingCenterKey(credential, 'queue'),
+            });
+            void queryClient.invalidateQueries({
+              queryKey: ballotKey(credential),
+            });
+          }}
+        />
       ) : (
         <div className="flex flex-col gap-3">
           <p className="type-label wrap-anywhere">{title}</p>

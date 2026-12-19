@@ -18,6 +18,11 @@ import { Modal } from '@/components/ui/Modal';
 import { cx, focusRing, inputBase } from '@/components/ui/classes';
 import { onAiConnected, startAiConnect } from '@/lib/aiAssist/connect';
 import { useAiModel } from '@/lib/aiAssist/modelPreference';
+import {
+  clearProposalChat,
+  readProposalChat,
+  saveProposalChat,
+} from '@/lib/votingCenterProposalChat';
 import type { RationaleScope } from '@/lib/votingCenterRationale.types';
 import { aiRole, getAiConnections } from '@/services/requests/aiAssist';
 import {
@@ -83,7 +88,17 @@ export function ProposalChat({
     ({ id, connection }) => id === 'openrouter' && connection,
   );
 
-  useEffect(() => () => request.current?.abort(), []);
+  // Restore this voter's chat for the proposal; switching proposal or credential swaps it.
+  const chatKey = `${scope.network}:${scope.role ?? ''}:${credential}:${scope.actionRef}`;
+  const [loadedChat, setLoadedChat] = useState<string | null>(null);
+  if (connected && loadedChat !== chatKey) {
+    setLoadedChat(chatKey);
+    setTurns(readProposalChat(scope));
+    setAsking(null);
+    setProblem(null);
+  }
+  useEffect(() => () => request.current?.abort(), [chatKey]);
+
   useEffect(() => {
     const log = transcript.current;
     if (log) log.scrollTop = log.scrollHeight;
@@ -128,8 +143,11 @@ export function ProposalChat({
         },
         controller.signal,
       );
-      if (!controller.signal.aborted)
-        setTurns((previous) => [...previous, { question: text, answer }]);
+      if (!controller.signal.aborted) {
+        const next = [...turns, { question: text, answer }];
+        setTurns(next);
+        saveProposalChat(scope, next);
+      }
     } catch (error) {
       if (controller.signal.aborted) return;
       setQuestion(text);
@@ -158,7 +176,7 @@ export function ProposalChat({
   const content = (
     <div
       className={cx(
-        'flex min-h-0 min-w-0 flex-col gap-3',
+        'flex min-h-0 min-w-0 flex-1 flex-col gap-3',
         expanded && 'mx-auto h-full w-full max-w-3xl pb-3',
       )}
     >
@@ -195,10 +213,8 @@ export function ProposalChat({
           <div
             ref={transcript}
             className={cx(
-              'flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain p-1',
-              expanded
-                ? 'flex-1 [@media(max-height:30rem)]:max-h-60'
-                : 'max-h-56',
+              'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-1',
+              expanded && '[@media(max-height:30rem)]:max-h-60',
             )}
           >
             {!turns.length && !asking && (
@@ -301,9 +317,22 @@ export function ProposalChat({
                 <Icon name="arrow-up" size={20} />
               </Button>
             </div>
-            <p id={privacyId} className="type-caption text-text-secondary">
-              {t('privacy')}
-            </p>
+            <div className="flex items-start justify-between gap-2">
+              <p id={privacyId} className="type-caption text-text-secondary">
+                {t('privacy')}
+              </p>
+              {turns.length > 0 && !asking && (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    clearProposalChat(scope);
+                    setTurns([]);
+                  }}
+                >
+                  {t('clear')}
+                </Button>
+              )}
+            </div>
           </form>
         </>
       )}

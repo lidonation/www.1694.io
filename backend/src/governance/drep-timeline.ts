@@ -412,6 +412,15 @@ export async function loadDRepTimeline(
         'throughEpoch must lie beyond the cursor in the load direction',
       );
   }
+  const wantsPolls =
+    sources.pollActivity &&
+    source !== 'site' &&
+    !isVotingOption(voterId) &&
+    (!options.filterValues?.length ||
+      options.filterValues.includes('poll_response'));
+  const onlyPolls =
+    options.filterValues?.length === 1 &&
+    options.filterValues[0] === 'poll_response';
   const [chain, site, polls] = await Promise.all([
     source === 'site'
       ? null
@@ -419,15 +428,18 @@ export async function loadDRepTimeline(
     source === 'chain'
       ? null
       : loadSiteEntries(db, sources.chain, voterId, current, calendar, options),
-    sources.pollActivity &&
-    source !== 'site' &&
-    !isVotingOption(voterId) &&
-    (!options.filterValues?.length ||
-      options.filterValues.includes('poll_response'))
-      ? readPollEvents(sources.chain, { drep: voterId, order: 'desc' })
+    wantsPolls
+      ? readPollEvents(sources.chain, { drep: voterId, order: 'desc' }).catch(
+          (error: unknown) => {
+            // Poll responses alone cannot be answered with an empty list; anywhere
+            // else the rest of the timeline is served and the gap is reported.
+            if (onlyPolls) throw error;
+            return null;
+          },
+        )
       : ([] as PollEvent[]),
   ]);
-  const responses: Placed[] = polls
+  const responses: Placed[] = (polls ?? [])
     .filter((row) => row.epoch <= current)
     .map((row) => ({
       filter: 'poll_response',
@@ -521,6 +533,7 @@ export async function loadDRepTimeline(
       stakeChanges: 'unavailable' as const,
       delegations: DELEGATIONS_UNAVAILABLE,
       unplacedVoteCount: 0,
+      ...(polls === null && { pollResponses: 'unavailable' as const }),
     },
   };
 }
