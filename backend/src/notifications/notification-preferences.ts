@@ -33,7 +33,12 @@ export const notificationEventSchema = z.enum([
 ]);
 export type NotificationEvent = z.infer<typeof notificationEventSchema>;
 
-const ALL: readonly NotificationChannel[] = ['site', 'telegram', 'discord'];
+export const NOTIFICATION_CHANNELS: readonly NotificationChannel[] = [
+  'site',
+  'telegram',
+  'discord',
+];
+const ALL = NOTIFICATION_CHANNELS;
 
 // Which channels can carry an event, which roles ever receive it, and which channels
 // cannot be switched off. A role outside `roles` is never sent the event.

@@ -11,6 +11,7 @@ import {
 } from '../governance/gateway-drep-delegations';
 import { gatewayFailureReason } from '../governance/gateway-failure';
 import { NOTIFICATION_LOCK } from '../notifications/notification-lock';
+import { NOTIFICATION_CHANNELS } from '../notifications/notification-preferences';
 import type { DelegationTally } from '../notifications/voting-center-notice.contract';
 import { VotingCenterNotices } from '../notifications/voting-center-notices';
 import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
@@ -123,10 +124,16 @@ export class DRepDelegationNotices {
       cursor.through_epoch,
       Math.max(cursor.through_epoch, epoch),
     );
-    if (read.truncated)
-      throw new Error('more movements than one batch reads; cursor held');
     if (read.throughSlot <= after) return;
-    const events = read.events.filter((event) => event.slot > after);
+    // A cut walk can never be read whole later either (the range only grows),
+    // so holding the cursor would stall this DRep for good. Skip the batch.
+    if (read.truncated)
+      this.logger.warn(
+        `DRep delegation notice skipped for ${id}: more movements than one batch reads`,
+      );
+    const events = read.truncated
+      ? []
+      : read.events.filter((event) => event.slot > after);
     await this.db.transaction(async (db) => {
       await db.query(NOTIFICATION_LOCK);
       const claimed: unknown[] = await db.query(
@@ -157,13 +164,15 @@ export class DRepDelegationNotices {
 
   /** Signed-in DReps that left the event on for at least one channel. */
   private async recipients(): Promise<Drep[]> {
+    // A DRep is skipped only when every channel is switched off.
     const rows: { role: string; credential: string }[] = await this.db.query(
       `SELECT r.role, r.credential FROM notification_recipient r
       WHERE r.role = 'drep' AND (
         SELECT count(*) FROM notification_preference p
         WHERE p.recipient = r.recipient AND p.event = 'drep-delegation' AND NOT p.enabled
-      ) < 3
+      ) < $1
       ORDER BY r.recipient`,
+      [NOTIFICATION_CHANNELS.length],
     );
     return rows.filter(
       (r): r is Drep => r.role === 'drep' && validDrep(r.credential),
