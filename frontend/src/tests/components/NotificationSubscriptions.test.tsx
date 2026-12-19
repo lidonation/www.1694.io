@@ -34,7 +34,10 @@ vi.mock('@/services/axiosInstance', () => ({
 }));
 const session = { role: 'drep', credential: 'owner-a' } as GovernanceSession;
 const followed = 'drep1example';
-function response(owner = session, items: { drep: string }[] = []) {
+function response(
+  owner = session,
+  items: { drep: string; name?: string | null }[] = [],
+) {
   return {
     data: {
       role: owner.role,
@@ -162,4 +165,18 @@ test('changing identities or signing out hides previous subscriptions immediatel
   view.rerender(view.tree(null));
   expect(screen.queryByText(followed)).not.toBeInTheDocument();
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+});
+
+test('shows each followed DRep by given name above its ID', async () => {
+  vi.mocked(axiosInstance.get).mockResolvedValue(
+    response(session, [
+      { drep: followed, name: 'Lido Nation' },
+      { drep: 'drep1unnamed', name: null },
+    ]),
+  );
+  mount();
+  const list = await screen.findByRole('list', { name: 'Subscribed DReps' });
+  expect(list).toHaveTextContent('Lido Nation');
+  expect(list).toHaveTextContent(followed);
+  expect(list).toHaveTextContent('drep1unnamed');
 });

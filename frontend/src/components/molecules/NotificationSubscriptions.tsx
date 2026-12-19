@@ -238,12 +238,23 @@ function SubscriptionControls({ session }: { session: GovernanceSession }) {
                 >
                   <Icon name="users" size={16} />
                 </span>
-                <p
-                  className="type-mono-small min-w-0 flex-1 truncate"
-                  title={item.drep}
-                >
-                  {shortenDRepId(item.drep)}
-                </p>
+                <div className="min-w-0 flex-1">
+                  {item.name?.trim() && (
+                    <p
+                      className="type-body-strong truncate"
+                      lang="und"
+                      translate="no"
+                    >
+                      {item.name.trim()}
+                    </p>
+                  )}
+                  <p
+                    className="type-mono-small text-text-secondary truncate"
+                    title={item.drep}
+                  >
+                    {shortenDRepId(item.drep)}
+                  </p>
+                </div>
                 <Button
                   variant="text"
                   disabled={pending}

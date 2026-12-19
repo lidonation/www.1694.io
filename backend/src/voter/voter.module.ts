@@ -10,6 +10,6 @@ import { GatewayActionsModule } from '../governance/gateway-actions.module';
   imports: [BlockfrostModule, GatewayActionsModule],
   controllers: [VoterController],
   providers: [VoterService, DrepGatewayReads, ImpactAggregateStore],
-  exports: [VoterService],
+  exports: [VoterService, DrepGatewayReads],
 })
 export class VoterModule {}

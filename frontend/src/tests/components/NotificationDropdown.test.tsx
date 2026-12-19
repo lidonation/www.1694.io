@@ -22,7 +22,7 @@ const state = vi.hoisted(() => ({
   unread: vi.fn(),
   openModal: vi.fn(),
   alert: vi.fn(),
-  follows: [] as { drep: string }[],
+  follows: [] as { drep: string; name?: string | null }[],
   follow: vi.fn(),
 }));
 vi.mock('@/hooks/useChatNotifications', async (original) => ({
@@ -471,4 +471,22 @@ test('an empty inbox with followed DReps says how many are followed', async () =
   expect(
     within(panel).queryByRole('button', { name: /^Follow/ }),
   ).not.toBeInTheDocument();
+});
+
+test('names a followed DRep you are not delegated to by its given name', async () => {
+  const other = `drep1${'c'.repeat(51)}`;
+  state.signedIn = false;
+  state.governance = delegator;
+  state.follows = [{ drep: other, name: 'Ada Ballot' }];
+  state.votingItems = [
+    {
+      ...item(7),
+      title: 'A DRep you follow voted',
+      message: `${other} voted Yes on ${'7'.repeat(64)}#0.`,
+    },
+  ];
+  renderUi(<NotificationDrawer />);
+  const panel = await open();
+  expect(within(panel).getAllByText('Ada Ballot').length).toBeGreaterThan(0);
+  expect(within(panel).queryByText(/drep1cccc/)).not.toBeInTheDocument();
 });

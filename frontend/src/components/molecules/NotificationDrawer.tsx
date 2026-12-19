@@ -25,6 +25,7 @@ import { Button as UiButton } from '@ui-sdk/react/button';
 import { cx } from '@/components/ui/classes';
 import { shortenDRepId, drepInitials } from '@/lib/drepListIdentity';
 import {
+  followedVote,
   groupInbox,
   type FollowedVote,
   type InboxEntry,
@@ -188,10 +189,19 @@ function NotificationDropdown({
     }
   }
 
+  // Only a followed DRep's vote needs its name, so a plain inbox never reads subscriptions.
+  const hasFollowedVote = items.some((item) => followedVote(item) !== null);
+  const followed = useNotificationSubscriptions(
+    hasFollowedVote ? governance : null,
+  );
+  const followedNames = new Map(
+    (followed.data?.items ?? []).map((item) => [item.drep, item.name?.trim()]),
+  );
   const drepLabel = (drep: string) =>
-    governance?.delegatedTo === drep && governance.drepName
+    followedNames.get(drep) ||
+    (governance?.delegatedTo === drep && governance.drepName
       ? governance.drepName
-      : shortenDRepId(drep);
+      : shortenDRepId(drep));
 
   function markButton(item: Notification) {
     return (
