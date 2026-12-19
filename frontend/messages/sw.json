@@ -1497,6 +1497,22 @@
       "showFor": "Onyesha kitambulisho kamili cha DRep {name}",
       "title": "Kitambulisho kamili cha DRep (CIP-129)",
       "copyFullFor": "Nakili kitambulisho cha DRep {name} kutoka kwenye paneli ya kitambulisho kamili"
+    },
+    "handleSearch": {
+      "resultLabel": "Matokeo ya handle kwa {handle}",
+      "resolving": "Inatafuta {handle}…",
+      "drepTitle": "{handle} inaelekeza kwa DRep huyu",
+      "drepBody": "Imetafutwa sasa hivi. Ni uwiano halali wa @drep pekee unaoongoza kwa DRep.",
+      "addressTitle": "{handle} inashikiliwa na anwani hii",
+      "addressBody": "Imetafutwa sasa hivi. Si DRep: hii ni anwani ya hisa ya mpigakura.",
+      "scriptTitle": "Inashikiliwa na anwani ya hati",
+      "scriptBody": "{handle} inashikiliwa na anwani ya hati. Anwani ya hati inadhibitiwa na programu, si na ufunguo wa mtu mmoja. Kagua anwani kabla ya kutegemea handle hii.",
+      "openProfile": "Fungua wasifu",
+      "openVoter": "Ukurasa wa mpigakura",
+      "missingTitle": "Hakuna anwani inayoshikilia handle hii",
+      "missingBody": "Hakuna anwani inayoshikilia {handle}. Handle ina herufi 1 hadi 15 za a–z, 0–9, kistari, nukta au mstari wa chini; handle ndogo zinaonekana kama $name@root.",
+      "unavailableTitle": "Utafutaji wa handle haupatikani",
+      "unavailableBody": "Utafutaji haukujibu. Orodha iliyo hapa chini haijabadilika; jaribu kutafuta tena."
     }
   },
   "voter": {

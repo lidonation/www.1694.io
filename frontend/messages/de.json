@@ -1497,6 +1497,22 @@
       "showFor": "Vollständige DRep-ID anzeigen: {name}",
       "title": "Vollständige DRep-ID (CIP-129)",
       "copyFullFor": "DRep-ID von {name} im vollständigen ID-Feld kopieren"
+    },
+    "handleSearch": {
+      "resultLabel": "Handle-Ergebnis für {handle}",
+      "resolving": "{handle} wird gesucht…",
+      "drepTitle": "{handle} verweist auf diesen DRep",
+      "drepBody": "Gerade abgefragt. Nur eine gültige @drep-Zuordnung führt zu einem DRep.",
+      "addressTitle": "{handle} gehört dieser Adresse",
+      "addressBody": "Gerade abgefragt. Kein DRep: Das ist die Stake-Adresse eines Wählers.",
+      "scriptTitle": "Von einer Skriptadresse gehalten",
+      "scriptBody": "{handle} wird von einer Skriptadresse gehalten. Eine Skriptadresse wird von einem Programm kontrolliert, nicht vom Schlüssel einer einzelnen Person. Prüfe die Adresse, bevor du dich auf diesen Handle verlässt.",
+      "openProfile": "Profil öffnen",
+      "openVoter": "Wählerseite",
+      "missingTitle": "Keine Adresse hält diesen Handle",
+      "missingBody": "Keine Adresse hält {handle}. Handles bestehen aus 1 bis 15 Zeichen aus a–z, 0–9, Bindestrich, Punkt oder Unterstrich; Subhandles sehen so aus: $name@root.",
+      "unavailableTitle": "Die Handle-Suche ist nicht verfügbar",
+      "unavailableBody": "Die Abfrage wurde nicht beantwortet. Die Liste unten bleibt unverändert; versuche die Suche erneut."
     }
   },
   "voter": {

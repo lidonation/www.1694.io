@@ -1497,6 +1497,22 @@
       "showFor": "{name} の完全な DRep ID を表示",
       "title": "完全な DRep ID（CIP-129）",
       "copyFullFor": "完全な ID パネルから {name} の DRep ID をコピー"
+    },
+    "handleSearch": {
+      "resultLabel": "{handle} のハンドル検索結果",
+      "resolving": "{handle} を検索しています…",
+      "drepTitle": "{handle} はこの DRep に解決されます",
+      "drepBody": "たった今検索しました。有効な @drep の対応付けだけが DRep につながります。",
+      "addressTitle": "{handle} はこのアドレスが保有しています",
+      "addressBody": "たった今検索しました。DRep ではありません。これは投票者のステークアドレスです。",
+      "scriptTitle": "スクリプトアドレスが保有しています",
+      "scriptBody": "{handle} はスクリプトアドレスが保有しています。スクリプトアドレスは、個人の鍵ではなくプログラムによって管理されます。このハンドルを信頼する前にアドレスを確認してください。",
+      "openProfile": "プロフィールを開く",
+      "openVoter": "投票者ページ",
+      "missingTitle": "このハンドルを保有するアドレスはありません",
+      "missingBody": "{handle} を保有するアドレスはありません。ハンドルは a–z、0–9、ハイフン、ピリオド、アンダースコアの 1〜15 文字で、サブハンドルは $name@root の形式です。",
+      "unavailableTitle": "ハンドル検索を利用できません",
+      "unavailableBody": "検索に応答がありませんでした。下の一覧は変わっていません。もう一度検索してください。"
     }
   },
   "voter": {

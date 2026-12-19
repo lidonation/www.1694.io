@@ -1497,6 +1497,22 @@
       "showFor": "显示 {name} 的完整 DRep ID",
       "title": "完整 DRep ID（CIP-129）",
       "copyFullFor": "从完整 ID 面板复制 {name} 的 DRep ID"
+    },
+    "handleSearch": {
+      "resultLabel": "{handle} 的 Handle 结果",
+      "resolving": "正在查询 {handle}…",
+      "drepTitle": "{handle} 指向这位 DRep",
+      "drepBody": "刚刚查询。只有有效的 @drep 映射才会指向 DRep。",
+      "addressTitle": "{handle} 由此地址持有",
+      "addressBody": "刚刚查询。不是 DRep：这是投票人的质押地址。",
+      "scriptTitle": "由脚本地址持有",
+      "scriptBody": "{handle} 由脚本地址持有。脚本地址由程序控制，而不是某个人的密钥。依赖此 Handle 之前，请先核对地址。",
+      "openProfile": "打开资料",
+      "openVoter": "投票人页面",
+      "missingTitle": "没有地址持有此 Handle",
+      "missingBody": "没有地址持有 {handle}。Handle 由 1 到 15 个字符组成，可用 a–z、0–9、连字符、句点或下划线；子 Handle 形如 $name@root。",
+      "unavailableTitle": "Handle 查询不可用",
+      "unavailableBody": "查询没有响应。下方列表未改变，请再次搜索。"
     }
   },
   "voter": {

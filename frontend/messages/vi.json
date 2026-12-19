@@ -1497,6 +1497,22 @@
       "showFor": "Hiển thị ID DRep đầy đủ của {name}",
       "title": "ID DRep đầy đủ (CIP-129)",
       "copyFullFor": "Sao chép ID DRep của {name} từ bảng ID đầy đủ"
+    },
+    "handleSearch": {
+      "resultLabel": "Kết quả handle cho {handle}",
+      "resolving": "Đang tra cứu {handle}…",
+      "drepTitle": "{handle} trỏ đến DRep này",
+      "drepBody": "Vừa tra cứu. Chỉ ánh xạ @drep hợp lệ mới dẫn đến một DRep.",
+      "addressTitle": "{handle} do địa chỉ này nắm giữ",
+      "addressBody": "Vừa tra cứu. Không phải DRep: đây là địa chỉ stake của một cử tri.",
+      "scriptTitle": "Do một địa chỉ script nắm giữ",
+      "scriptBody": "{handle} do một địa chỉ script nắm giữ. Địa chỉ script được điều khiển bởi một chương trình, không phải khóa của một người. Hãy kiểm tra địa chỉ trước khi tin cậy handle này.",
+      "openProfile": "Mở hồ sơ",
+      "openVoter": "Trang cử tri",
+      "missingTitle": "Không có địa chỉ nào nắm giữ handle này",
+      "missingBody": "Không có địa chỉ nào nắm giữ {handle}. Handle gồm 1 đến 15 ký tự a–z, 0–9, dấu gạch ngang, dấu chấm hoặc dấu gạch dưới; subhandle có dạng $name@root.",
+      "unavailableTitle": "Không thể tra cứu handle",
+      "unavailableBody": "Yêu cầu tra cứu không được phản hồi. Danh sách bên dưới không đổi; hãy thử tìm lại."
     }
   },
   "voter": {
