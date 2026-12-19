@@ -74,12 +74,9 @@ before_script:
     export APP_VERSION_AND_BUILD="${APP_VERSION}-${CI_PIPELINE_ID}"
     export CI_APPLICATION_REPOSITORY=$CI_REGISTRY_IMAGE
     export CI_APPLICATION_TAG=$APP_VERSION_AND_BUILD
-    # Per-service tags for the split image builds (Refs #758). Each build job
-    # overwrites only its own tag; deploy jobs fall back to the shared tag
-    # for any service that did not rebuild in this pipeline.
-    export FRONTEND_IMAGE_TAG=$APP_VERSION_AND_BUILD
-    export BACKEND_IMAGE_TAG=$APP_VERSION_AND_BUILD
-    export QUEUE_IMAGE_TAG=$APP_VERSION_AND_BUILD
+    # Per-service *_IMAGE_TAG values come only from the build jobs' dotenv
+    # reports (Refs #758). Exporting them here would shadow that and point
+    # deploys at tags this pipeline never pushed.
 
 cache:
   key: ${CI_COMMIT_REF_SLUG}
@@ -111,8 +108,8 @@ cache:
     - sh ci/check-ipfs-settings.sh "$ENV_FILE_BACKEND" "$ENV_FILE_QUEUE" "$ENV_FILE_FRONTEND" ${GLOBAL_ENV_FILE:+"$GLOBAL_ENV_FILE"}
 
 # Per-service image builds (Refs #758): each app image rebuilds only when
-# its own inputs change. Deploy jobs resolve the tag per service and fall
-# back to the shared pipeline tag when a service did not rebuild.
+# its own inputs change. Deploy jobs keep the live image of any service that
+# did not rebuild (ci/resolve-service-tags.sh).
 .frontend_build_rules:
   rules: &frontend_build_rules
     - &force_website_frontend
@@ -212,6 +209,7 @@ cache:
         - ci/prepare-cardano-env.sh
         - ci/prepare-community-feedback-env.sh
         - ci/select-kube-context.sh
+        - ci/resolve-service-tags.sh
         - .dockerignore
         - backend/src/activity/activity.types.ts
         - backend/src/common/drep-votes.types.ts
@@ -388,6 +386,8 @@ app-preview:
 
       if [ -n "$GLOBAL_ENV_FILE" ]; then cp "$GLOBAL_ENV_FILE" ./chart/global_env; else touch ./chart/global_env; fi
 
+      . ci/resolve-service-tags.sh "$KUBE_NAMESPACE"
+
       # No registry pull secrets are created — the cluster nodes authenticate
       # pulls at the node level (k3s registries.yaml + long-lived read_registry
       # token). A per-deploy secret would only shadow the node creds.
@@ -489,6 +489,8 @@ production:
       cp queue-backend/.env.production ./chart/queue_env
 
       if [ -n "$GLOBAL_ENV_FILE" ]; then cp "$GLOBAL_ENV_FILE" ./chart/global_env; else touch ./chart/global_env; fi
+
+      . ci/resolve-service-tags.sh "$KUBE_NAMESPACE"
 
       helm upgrade $DEPLOYMENT_NAME ./chart --install \
         -f ./chart/values.yaml \
@@ -643,6 +645,7 @@ test_deploy_config:
     - sh ci/tests/backup-exclusions.test.sh
     - sh ci/tests/ci-config-ipfs.test.sh
     - sh ci/tests/select-kube-context.test.sh
+    - sh ci/tests/resolve-service-tags.test.sh
     - sh ci/tests/entrypoint-placeholder.test.sh
     - sh ci/tests/frontend-runtime-env.test.sh
   rules: &test_rules

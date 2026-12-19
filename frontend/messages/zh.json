@@ -23,7 +23,9 @@
     "threshold": "门槛：{comparator} 赞成与反对投票总权重的 {percent}",
     "thresholdUnknown": "无法判定是否达标：赞成和反对的投票总权重为零或未知。",
     "thresholdMet": "达到门槛",
-    "thresholdNotMet": "未达到门槛"
+    "thresholdNotMet": "未达到门槛",
+    "votedOn": "已对 {count} 项提案投票",
+    "showProposals": "显示 {count} 项提案投票"
   },
   "surveyResponses": {
     "surveyCancelled": "未计入统计：调查已取消",
@@ -1093,6 +1095,37 @@
     "takePart": "参与治理",
     "takePartBody": "注册成为 DRep，或在投票中心就治理行动投票。",
     "openVotingCenter": "打开投票中心"
+  },
+  "homeOpenActions": {
+    "public": {
+      "title": "治理行动",
+      "body": "正在投票 · 按投票截止时间排序",
+      "cta": "您是 DRep 吗？连接钱包即可查看仍在等待您投票的行动。",
+      "button": "前往 Voting Center",
+      "emptyTitle": "目前没有正在投票的行动",
+      "emptyBody": "新的治理行动提交后会显示在这里。"
+    },
+    "drep": {
+      "title": "您待投的票",
+      "body": "您尚未投票的行动 · 按投票截止时间排序",
+      "cta": "在一个地方查看理由并投票。",
+      "button": "在 Voting Center 投票",
+      "emptyTitle": "您已全部完成",
+      "emptyBody": "您已对所有正在投票的治理行动投票。"
+    },
+    "column": {
+      "action": "行动",
+      "type": "类型",
+      "tally": "DRep 投票",
+      "closes": "投票截止"
+    },
+    "tally": "赞成 {yes} · 反对 {no} · 弃权 {abstain}",
+    "epoch": "纪元 {epoch}",
+    "untitled": "无标题行动",
+    "all": "查看所有行动",
+    "loading": "正在加载治理行动…",
+    "error": "无法加载治理行动",
+    "errorBody": "页面其他部分仍可使用。可在治理行动页面查看所有行动。"
   },
   "walletSignIn": {
     "roleChoiceDescription": "请选择可用的角色登录。连接钱包并不意味着已登录。",
@@ -2362,7 +2395,12 @@
     "delegationsBehind": "尚未显示第 {epoch, number} 个纪元之后的委托变更：经过验证的链上历史仅到该纪元。",
     "delegationsPartial": "未显示第 {epoch, number} 个纪元之前的委托变更：该 DRep 的历史超出了一次时间线读取的上限。",
     "pollResponsesUnavailable": "未显示 CIP-179 投票回复：目前无法读取该 DRep 的回复。",
-    "changesUnavailable": "不可用：目前还没有经过验证的链上委托变更历史。"
+    "changesUnavailable": "不可用：目前还没有经过验证的链上委托变更历史。",
+    "budgetBallots": "预算投票",
+    "budgetBallotOrigin": "Intersect 预算投票",
+    "budgetBallotVoted": "已对 {total} 项提案中的 {voted} 项投票",
+    "budgetBallotProposals": "显示 {count} 项提案投票",
+    "budgetBallotsUnavailable": "未显示预算投票：目前无法读取。"
   },
   "votesTab": {
     "title": "投票",
@@ -2402,7 +2440,12 @@
     "empty": "没有可显示的治理行动",
     "emptyDetail": "没有符合当前视图的治理行动。请更改筛选条件以查看记录。",
     "recordUnavailable": "已结束行动的记录不可用。未推断任何数量。",
-    "noClosedActions": "此DRep注册期间没有已结束的行动。"
+    "noClosedActions": "此DRep注册期间没有已结束的行动。",
+    "source": "来源",
+    "allSources": "所有来源",
+    "onChain": "链上",
+    "offChain": "链下 · Ekklesia",
+    "offChainCount": "{count} 个链下投票"
   },
   "votesRecovery": {
     "empty": "没有符合资格的治理行动",
@@ -3050,7 +3093,13 @@
     "committeeUnknown": "此行动的委员会成员尚不明确，因此无法列出他们的投票。",
     "unavailable": "无法加载投票",
     "unavailableHelp": "数据源没有响应。投票本身没有任何问题。",
-    "retry": "重试"
+    "retry": "重试",
+    "loading": "正在加载投票…",
+    "offChain": "链下 · Ekklesia",
+    "offChainVotes": "{count, plural, other {# 位 DRep 在 Ekklesia 投票}}，按投票权从高到低排列。这些是 Ekklesia 报告的链下投票；上方结果为经认证的计票。",
+    "noOffChainVotes": "Ekklesia 未记录任何 DRep 投票。",
+    "noOffChainVotesHelp": "Ekklesia 的投票者记录中没有针对此提案的 DRep 投票。",
+    "pages": "投票者分页"
   },
   "governanceActionDetail": {
     "copyLink": "复制链接",
@@ -3106,7 +3155,7 @@
       "short": "低于门槛",
       "snapshot": "投票率基于现有的投票快照。历史投票率不可用。",
       "turnout": "投票率",
-      "voted": "{total, number} 名合格投票者中有 {voted, number} 名已投票",
+      "voted": "{total, number} 名{body, select, drep {活跃 DRep} committee {在任委员} other {合格投票者}}中有 {voted, number} 名已投票",
       "turnoutUnavailable": "此快照的投票率不可用",
       "ineligible": "不对此行动投票",
       "eligibilityUnknown": "无法确定投票资格",

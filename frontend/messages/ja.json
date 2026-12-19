@@ -23,7 +23,9 @@
     "threshold": "しきい値：賛成と反対の投票力の合計の {comparator} {percent}",
     "thresholdUnknown": "賛成・反対の投票力の合計がゼロまたは不明のため、しきい値は未判定です。",
     "thresholdMet": "しきい値を達成",
-    "thresholdNotMet": "しきい値に未達"
+    "thresholdNotMet": "しきい値に未達",
+    "votedOn": "{count} 件の提案に投票",
+    "showProposals": "提案への投票 {count} 件を表示"
   },
   "surveyResponses": {
     "surveyCancelled": "集計対象外：アンケートがキャンセルされました",
@@ -1093,6 +1095,37 @@
     "takePart": "参加する",
     "takePartBody": "DRep として登録するか、投票センターでガバナンスアクションに投票できます。",
     "openVotingCenter": "投票センターを開く"
+  },
+  "homeOpenActions": {
+    "public": {
+      "title": "ガバナンスアクション",
+      "body": "投票受付中 · 投票締切の早い順",
+      "cta": "DRepの方はウォレットを接続すると、まだ投票していないアクションが表示されます。",
+      "button": "Voting Centerへ",
+      "emptyTitle": "投票受付中のアクションはありません",
+      "emptyBody": "新しいガバナンスアクションが提出されるとここに表示されます。"
+    },
+    "drep": {
+      "title": "未投票のアクション",
+      "body": "まだ投票していないアクション · 投票締切の早い順",
+      "cta": "根拠を確認し、まとめて投票できます。",
+      "button": "Voting Centerで投票",
+      "emptyTitle": "すべて投票済みです",
+      "emptyBody": "受付中のすべてのガバナンスアクションに投票済みです。"
+    },
+    "column": {
+      "action": "アクション",
+      "type": "種類",
+      "tally": "DRepの投票",
+      "closes": "投票締切"
+    },
+    "tally": "賛成 {yes} · 反対 {no} · 棄権 {abstain}",
+    "epoch": "エポック {epoch}",
+    "untitled": "無題のアクション",
+    "all": "すべてのアクションを見る",
+    "loading": "ガバナンスアクションを読み込み中…",
+    "error": "ガバナンスアクションを読み込めませんでした",
+    "errorBody": "ページの他の部分は引き続き利用できます。すべてのアクションはガバナンスアクションのページで確認できます。"
   },
   "walletSignIn": {
     "roleChoiceDescription": "利用可能なロールを選んでサインインしてください。ウォレットを接続しただけではサインインされません。",
@@ -2362,7 +2395,12 @@
     "delegationsBehind": "エポック {epoch, number} より後の委任の変更はまだ表示されません。検証済みのオンチェーン履歴はそのエポックまでです。",
     "delegationsPartial": "エポック {epoch, number} より前の委任の変更は表示されません。このDRepの履歴は1回のタイムライン読み込みの上限を超えています。",
     "pollResponsesUnavailable": "CIP-179の投票への回答は表示されません。このDRepについて現在読み取れません。",
-    "changesUnavailable": "利用できません。委任の変更について検証済みのオンチェーン履歴がまだありません。"
+    "changesUnavailable": "利用できません。委任の変更について検証済みのオンチェーン履歴がまだありません。",
+    "budgetBallots": "予算投票",
+    "budgetBallotOrigin": "Intersect 予算投票",
+    "budgetBallotVoted": "{total} 件中 {voted} 件の提案に投票",
+    "budgetBallotProposals": "提案への投票 {count} 件を表示",
+    "budgetBallotsUnavailable": "予算投票の票は表示されていません。現在読み込めません。"
   },
   "votesTab": {
     "title": "投票",
@@ -2402,7 +2440,12 @@
     "empty": "表示するガバナンスアクションはありません",
     "emptyDetail": "この表示に一致するガバナンスアクションはありません。絞り込みを変更して履歴を確認してください。",
     "recordUnavailable": "終了したアクションの履歴を取得できません。件数は推定していません。",
-    "noClosedActions": "このDRepの登録期間中に終了したアクションはありません。"
+    "noClosedActions": "このDRepの登録期間中に終了したアクションはありません。",
+    "source": "ソース",
+    "allSources": "すべてのソース",
+    "onChain": "オンチェーン",
+    "offChain": "オフチェーン · Ekklesia",
+    "offChainCount": "オフチェーン投票 {count} 件"
   },
   "votesRecovery": {
     "empty": "対象となるガバナンスアクションはありません",
@@ -3050,7 +3093,13 @@
     "committeeUnknown": "このアクションの委員会の委員がまだ判明していないため、投票を一覧表示できません。",
     "unavailable": "投票を読み込めませんでした",
     "unavailableHelp": "データソースから応答がありませんでした。投票自体に問題はありません。",
-    "retry": "再試行"
+    "retry": "再試行",
+    "loading": "投票を読み込み中…",
+    "offChain": "オフチェーン · Ekklesia",
+    "offChainVotes": "{count, plural, other {# 人の DRep が Ekklesia で投票}}しました（投票力の大きい順）。Ekklesia が報告したオフチェーン投票です。上の結果は認証済みの集計です。",
+    "noOffChainVotes": "Ekklesia に記録された DRep の投票はありません。",
+    "noOffChainVotesHelp": "Ekklesia の投票者記録には、この提案への DRep の投票がありません。",
+    "pages": "投票者のページ"
   },
   "governanceActionDetail": {
     "copyLink": "リンクをコピー",
@@ -3106,7 +3155,7 @@
       "short": "しきい値未満",
       "snapshot": "投票参加率は取得可能な投票スナップショットに基づきます。過去の投票参加率は取得できません。",
       "turnout": "投票参加率",
-      "voted": "投票資格のある{total, number}件中{voted, number}件が投票しました",
+      "voted": "{body, select, drep {アクティブな DRep} committee {在任中の委員} other {投票資格のある投票者}}{total, number}件中{voted, number}件が投票しました",
       "turnoutUnavailable": "このスナップショットの投票参加率を取得できません",
       "ineligible": "このアクションには投票しません",
       "eligibilityUnknown": "投票資格を判定できませんでした",

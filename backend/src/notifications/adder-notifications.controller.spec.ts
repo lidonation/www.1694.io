@@ -21,7 +21,7 @@ import { AdderNotifications } from './adder-notifications';
 import {
   AdderNotificationsController,
   NotificationDiscordController,
-  NotificationTelegramController,
+  chatChannelControllers,
 } from './adder-notifications.controller';
 import { NotificationSubscriptionsController } from './notification-subscriptions.controller';
 import { NotificationSubscriptions } from './notification-subscriptions';
@@ -42,6 +42,21 @@ const notifications = {
   retryDiscord: vi.fn(),
   testDiscord: vi.fn(),
   completeDiscordLink: vi.fn(),
+  adapter: (channel: 'telegram' | 'discord') =>
+    channel === 'telegram'
+      ? {
+          status: notifications.telegramStatus,
+          beginLink: notifications.beginTelegramLink,
+          retry: notifications.retryTelegram,
+          unlink: notifications.unlinkTelegram,
+        }
+      : {
+          status: notifications.discordStatus,
+          beginLink: notifications.beginDiscordLink,
+          retry: notifications.retryDiscord,
+          unlink: notifications.unlinkDiscord,
+          test: notifications.testDiscord,
+        },
 };
 const subscriptions = {
   add: vi.fn(),
@@ -57,8 +72,8 @@ beforeAll(async () => {
   const module = await Test.createTestingModule({
     controllers: [
       AdderNotificationsController,
-      NotificationTelegramController,
       NotificationDiscordController,
+      ...chatChannelControllers,
       NotificationSubscriptionsController,
     ],
     providers: [
@@ -207,6 +222,35 @@ describe('notification route authentication with production middleware', () => {
     expect(notifications.unlinkDiscord).not.toHaveBeenCalled();
     expect(notifications.retryDiscord).not.toHaveBeenCalled();
     expect(notifications.testDiscord).not.toHaveBeenCalled();
+  });
+});
+
+describe('registry-driven chat channel routes', () => {
+  const post = (path: string) =>
+    request(app.getHttpServer() as Server)
+      .post(path)
+      .set('Origin', 'https://1694.io')
+      .send(owner);
+
+  it('dispatches each action to the channel adapter for the verified owner', async () => {
+    notifications.beginTelegramLink.mockResolvedValue({ url: 'u' });
+    notifications.testDiscord.mockResolvedValue({ delivered: true });
+    const link = await post('/voting-center/telegram/link').expect(201);
+    expect(link.body).toEqual({ url: 'u' });
+    expect(notifications.beginTelegramLink).toHaveBeenCalledWith(owner);
+    const test = await post('/voting-center/discord/test').expect(201);
+    expect(test.body).toEqual({ delivered: true });
+    await post('/voting-center/discord/unlink').expect(201);
+    expect(notifications.unlinkDiscord).toHaveBeenCalledWith(owner);
+  });
+
+  it('refuses unknown channels, unknown actions and a test the channel lacks', async () => {
+    await post('/voting-center/email/link').expect(404);
+    await post('/voting-center/telegram/test').expect(404);
+    await post('/voting-center/discord/constructor').expect(404);
+    await request(app.getHttpServer() as Server)
+      .get('/voting-center/email')
+      .expect(404);
   });
 });
 

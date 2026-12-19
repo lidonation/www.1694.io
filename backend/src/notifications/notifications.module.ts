@@ -14,10 +14,11 @@ import { VoterModule } from '../voter/voter.module';
 import { NotificationPreferences } from './notification-preferences';
 import { NotificationPreferencesController } from './notification-preferences.controller';
 import { AdderNotifications } from './adder-notifications';
+import { VoteLabels } from './vote-labels';
 import {
   AdderNotificationsController,
   NotificationDiscordController,
-  NotificationTelegramController,
+  chatChannelControllers,
 } from './adder-notifications.controller';
 
 @Module({
@@ -34,8 +35,8 @@ import {
     NotificationSubscriptionsController,
     NotificationPreferencesController,
     AdderNotificationsController,
-    NotificationTelegramController,
     NotificationDiscordController,
+    ...chatChannelControllers,
   ],
   providers: [
     NotificationsService,
@@ -43,6 +44,7 @@ import {
     NotificationSubscriptions,
     NotificationPreferences,
     AdderNotifications,
+    VoteLabels,
   ],
   exports: [VotingCenterNotices],
 })

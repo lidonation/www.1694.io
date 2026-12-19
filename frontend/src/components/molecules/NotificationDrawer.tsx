@@ -197,8 +197,9 @@ function NotificationDropdown({
   const followedNames = new Map(
     (followed.data?.items ?? []).map((item) => [item.drep, item.name?.trim()]),
   );
-  const drepLabel = (drep: string) =>
+  const drepLabel = (drep: string, name?: string) =>
     followedNames.get(drep) ||
+    name ||
     (governance?.delegatedTo === drep && governance.drepName
       ? governance.drepName
       : shortenDRepId(drep));
@@ -248,35 +249,39 @@ function NotificationDropdown({
       />
     );
 
-  const actionLink = (action: string) => (
+  const actionLink = (action: string, title?: string) => (
     <PopoverClose
       render={
         <LocaleLink
           href={`/cardano-governance-actions/${encodeURIComponent(action)}`}
           title={action}
-          className={cx('type-mono-small font-semibold underline', focusRing)}
+          className={cx(
+            title ? 'font-semibold' : 'type-mono-small font-semibold',
+            'underline',
+            focusRing,
+          )}
         />
       }
     >
-      {shortAction(action)}
+      {title ?? shortAction(action)}
     </PopoverClose>
   );
 
   function notification(item: Notification, vote: FollowedVote | null) {
     return (
       <li key={item.id} className={cx(row, !item.isRead && unreadRow)}>
-        <Avatar name={vote ? drepLabel(vote.drep) : undefined} />
+        <Avatar name={vote ? drepLabel(vote.drep, vote.name) : undefined} />
         <div className="min-w-0 flex-1">
           {vote ? (
             <p className="type-body-small break-words">
               {t.rich('votedOn', {
                 drep: () => (
                   <strong className="font-semibold">
-                    {drepLabel(vote.drep)}
+                    {drepLabel(vote.drep, vote.name)}
                   </strong>
                 ),
                 choice: () => <VoteChip vote={vote.vote} />,
-                action: () => actionLink(vote.action),
+                action: () => actionLink(vote.action, vote.title),
               })}
             </p>
           ) : (
@@ -305,7 +310,7 @@ function NotificationDropdown({
     // Keyed by the burst, not the DRep: one DRep can have two separate bursts.
     const key = `burst:${entry.votes[0].item.id}`;
     const open = !collapsed.has(key);
-    const name = drepLabel(entry.drep);
+    const name = drepLabel(entry.drep, entry.votes[0].vote.name);
     return (
       <li key={key}>
         <UiButton
@@ -365,7 +370,8 @@ function NotificationDropdown({
               >
                 <div className="min-w-0 flex-1">
                   <p className="type-body-small break-words">
-                    <VoteChip vote={vote.vote} /> {actionLink(vote.action)}
+                    <VoteChip vote={vote.vote} />{' '}
+                    {actionLink(vote.action, vote.title)}
                   </p>
                   {when(item)}
                 </div>

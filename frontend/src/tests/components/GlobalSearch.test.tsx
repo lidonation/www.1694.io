@@ -107,6 +107,66 @@ test('searches every model and links each group to its own list page', async () 
   );
 });
 
+test('shows DRep pictures and permitted entity logos, else initials', async () => {
+  const saved = { dreps: bodies.dreps, entities: bodies.entities };
+  bodies.dreps = {
+    data: [
+      {
+        view: 'drep1alice',
+        given_name: 'Alice Ada',
+        metadata: {
+          json_metadata: {
+            body: { image: { contentUrl: 'ipfs://alice' } },
+          },
+        },
+      },
+      { view: 'drep1bob', given_name: 'Bob', metadata: 'broken' },
+    ],
+    totalItems: 2,
+  };
+  bodies.entities = {
+    data: [
+      {
+        slug: 'intersect',
+        name: 'Intersect',
+        logoAllowed: true,
+        logo: { light: '/entity-logos/intersect.png' },
+      },
+      { slug: 'hidden', name: 'Hidden Co', logoAllowed: false, logo: null },
+    ],
+    totalItems: 2,
+  };
+  try {
+    const input = await open();
+    fireEvent.change(input, { target: { value: 'ada' } });
+    await act(() => vi.advanceTimersByTimeAsync(300));
+
+    const dreps = await screen.findByTestId('global-search-group-drep');
+    const [alice, bob] = within(dreps).getAllByTestId('global-search-avatar');
+    expect(alice.querySelector('img')?.getAttribute('src')).toMatch(
+      /\/dreps\/media\?assetUrl=ipfs%3A%2F%2Falice$/,
+    );
+    expect(bob.querySelector('img')).toBeNull();
+    expect(bob).toHaveTextContent('B');
+
+    const entities = screen.getByTestId('global-search-group-entity');
+    const [logo, hidden] = within(entities).getAllByTestId(
+      'global-search-avatar',
+    );
+    expect(logo.querySelector('img')?.getAttribute('src')).toMatch(
+      /\/entity-logos\/intersect\.png$/,
+    );
+    expect(hidden.querySelector('img')).toBeNull();
+    expect(hidden).toHaveTextContent('HC');
+
+    fireEvent.error(alice.querySelector('img')!);
+    expect(alice.querySelector('img')).toBeNull();
+    expect(alice).toHaveTextContent('AA');
+  } finally {
+    Object.assign(bodies, saved);
+  }
+});
+
 test('hides results from the previous query during the debounce', async () => {
   const input = await open();
   fireEvent.change(input, { target: { value: 'ada' } });

@@ -23,7 +23,9 @@
     "threshold": "Kiwango: {comparator} {percent} ya uzito wa Ndiyo na Hapana",
     "thresholdUnknown": "Kiwango hakijatathminiwa: jumla ya uzito wa Ndiyo na Hapana ni sifuri au haijulikani.",
     "thresholdMet": "Kiwango kimefikiwa",
-    "thresholdNotMet": "Kiwango hakijafikiwa"
+    "thresholdNotMet": "Kiwango hakijafikiwa",
+    "votedOn": "Alipiga kura kwa {count, plural, one {pendekezo #} other {mapendekezo #}}",
+    "showProposals": "Onyesha {count, plural, one {kura # ya pendekezo} other {kura # za mapendekezo}}"
   },
   "surveyResponses": {
     "surveyCancelled": "Halijahesabiwa: utafiti umeghairiwa",
@@ -1093,6 +1095,37 @@
     "takePart": "Shiriki",
     "takePartBody": "Jisajili kama DRep au piga kura kuhusu hatua za utawala katika Kituo cha Kupigia Kura.",
     "openVotingCenter": "Fungua Kituo cha Kupigia Kura"
+  },
+  "homeOpenActions": {
+    "public": {
+      "title": "Hatua za utawala",
+      "body": "Wazi kwa kupiga kura · zimepangwa kwa muda wa kufunga kura",
+      "cta": "Je, wewe ni DRep? Unganisha pochi yako kuona hatua ambazo bado zinasubiri kura yako.",
+      "button": "Nenda kwenye Voting Center",
+      "emptyTitle": "Hakuna hatua zilizo wazi kwa kura",
+      "emptyBody": "Hatua mpya za utawala zitaonekana hapa zikiwasilishwa."
+    },
+    "drep": {
+      "title": "Kura zako zilizosalia",
+      "body": "Hatua ambazo hujazipigia kura · zimepangwa kwa muda wa kufunga kura",
+      "cta": "Pitia sababu na upige kura zako mahali pamoja.",
+      "button": "Piga kura kwenye Voting Center",
+      "emptyTitle": "Umekamilisha",
+      "emptyBody": "Umepiga kura kwenye kila hatua ya utawala iliyo wazi."
+    },
+    "column": {
+      "action": "Hatua",
+      "type": "Aina",
+      "tally": "Kura za DRep",
+      "closes": "Kura zinafungwa"
+    },
+    "tally": "{yes} ndiyo · {no} hapana · {abstain} hakuna msimamo",
+    "epoch": "Enzi {epoch}",
+    "untitled": "Hatua isiyo na kichwa",
+    "all": "Tazama hatua zote",
+    "loading": "Inapakia hatua za utawala…",
+    "error": "Hatukuweza kupakia hatua za utawala",
+    "errorBody": "Sehemu nyingine ya ukurasa bado inatumika. Tazama hatua zote kwenye ukurasa wa hatua za utawala."
   },
   "walletSignIn": {
     "roleChoiceDescription": "Chagua jukumu linalopatikana ili uingie. Kuunganisha pochi yako hakujakuingiza.",
@@ -2362,7 +2395,12 @@
     "delegationsBehind": "Mabadiliko ya ukabidhi baada ya epoch {epoch, number} bado hayaonyeshwi: historia iliyothibitishwa ya kwenye mnyororo inafika epoch hiyo tu.",
     "delegationsPartial": "Mabadiliko ya ukabidhi kabla ya epoch {epoch, number} hayaonyeshwi: DRep huyu ana historia ndefu kuliko usomaji mmoja wa Mfuatano wa matukio unavyoruhusu.",
     "pollResponsesUnavailable": "Majibu ya kura za CIP-179 hayaonyeshwi: hayawezi kusomwa kwa DRep huyu kwa sasa.",
-    "changesUnavailable": "Haipatikani: bado hakuna historia iliyothibitishwa ya kwenye mnyororo ya mabadiliko ya ukabidhi."
+    "changesUnavailable": "Haipatikani: bado hakuna historia iliyothibitishwa ya kwenye mnyororo ya mabadiliko ya ukabidhi.",
+    "budgetBallots": "Kura za bajeti",
+    "budgetBallotOrigin": "Kura ya bajeti ya Intersect",
+    "budgetBallotVoted": "Alipiga kura kwa mapendekezo {voted} kati ya {total}",
+    "budgetBallotProposals": "Onyesha {count, plural, one {kura # ya pendekezo} other {kura # za mapendekezo}}",
+    "budgetBallotsUnavailable": "Kura za bajeti hazionyeshwi: haziwezi kusomwa kwa sasa."
   },
   "votesTab": {
     "title": "Kura",
@@ -2402,7 +2440,12 @@
     "empty": "Hakuna hatua za utawala za kuonyesha",
     "emptyDetail": "Hakuna hatua za utawala zinazolingana na mwonekano huu. Badilisha vichujio kuchunguza rekodi.",
     "recordUnavailable": "Rekodi ya hatua zilizofungwa haipatikani. Hakuna takwimu zilizokisiwa.",
-    "noClosedActions": "Hakuna hatua zilizofungwa wakati DRep huyu alikuwa amesajiliwa."
+    "noClosedActions": "Hakuna hatua zilizofungwa wakati DRep huyu alikuwa amesajiliwa.",
+    "source": "Chanzo",
+    "allSources": "Vyanzo vyote",
+    "onChain": "Kwenye mnyororo",
+    "offChain": "Nje ya mnyororo · Ekklesia",
+    "offChainCount": "{count, plural, one {kura # nje ya mnyororo} other {kura # nje ya mnyororo}}"
   },
   "votesRecovery": {
     "empty": "Hakuna hatua za utawala zinazostahiki",
@@ -3050,7 +3093,13 @@
     "committeeUnknown": "Wajumbe wa kamati kwa hatua hii bado hawajulikani, kwa hiyo kura zao haziwezi kuorodheshwa.",
     "unavailable": "Hatukuweza kupakia kura",
     "unavailableHelp": "Chanzo cha data hakikujibu. Hakuna tatizo kwenye kura zenyewe.",
-    "retry": "Jaribu tena"
+    "retry": "Jaribu tena",
+    "loading": "Inapakia kura…",
+    "offChain": "Nje ya mnyororo · Ekklesia",
+    "offChainVotes": "{count, plural, one {DRep # alipiga kura kwenye Ekklesia} other {DRep # walipiga kura kwenye Ekklesia}}, nguvu kubwa ya kura kwanza. Kura za nje ya mnyororo kama Ekklesia inavyoziripoti; matokeo hapo juu ni hesabu iliyothibitishwa.",
+    "noOffChainVotes": "Hakuna kura za DRep zilizorekodiwa kwenye Ekklesia.",
+    "noOffChainVotesHelp": "Rekodi za wapiga kura za Ekklesia hazina kura ya DRep kwa pendekezo hili.",
+    "pages": "Kurasa za wapiga kura"
   },
   "governanceActionDetail": {
     "copyLink": "Nakili kiungo",
@@ -3106,7 +3155,7 @@
       "short": "Chini ya kiwango",
       "snapshot": "Ushiriki unatokana na snapshot ya upigaji kura inayopatikana. Historia ya ushiriki haipatikani.",
       "turnout": "Ushiriki wa wapiga kura",
-      "voted": "{voted, number} kati ya wapiga kura {total, number} wanaostahili walipiga kura",
+      "voted": "{voted, number} kati ya {body, select, drep {DRep hai} committee {wajumbe walioko madarakani} other {wapiga kura wanaostahili}} {total, number} walipiga kura",
       "turnoutUnavailable": "Ushiriki haupatikani kwa snapshot hii",
       "ineligible": "Haipigi kura kwa hatua hii",
       "eligibilityUnknown": "Ustahiki wa kupiga kura haukuweza kubainishwa",

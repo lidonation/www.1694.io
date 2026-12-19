@@ -12,6 +12,7 @@ import { BudgetInteractionService } from './budget-interaction.service';
 import { BudgetSnapshotsModule } from './budget-snapshots.module';
 import { EkklesiaResultsReader } from './ekklesia-results.reader';
 import { DrepBudgetBallotsController } from './drep-budget-ballots.controller';
+import { BudgetBallotVotersController } from './budget-ballot-voters.controller';
 import { Module } from '@nestjs/common';
 import { ActionsProposalsService } from './actions-proposals.service';
 import { ActionsProposalsController } from './actions-proposals.controller';
@@ -24,7 +25,11 @@ import { ActionsProposalsController } from './actions-proposals.controller';
     ProposalsModule,
     BudgetSnapshotsModule,
   ],
-  controllers: [ActionsProposalsController, DrepBudgetBallotsController],
+  controllers: [
+    ActionsProposalsController,
+    DrepBudgetBallotsController,
+    BudgetBallotVotersController,
+  ],
   providers: [
     ActionsProposalsService,
     GovtoolBudgetArchiveService,

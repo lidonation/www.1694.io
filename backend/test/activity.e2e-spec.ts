@@ -42,6 +42,7 @@ import {
 } from '../src/activity/activity.cursor';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import type { BudgetBallotActivityReader } from '../src/actions-proposals/budget-ballot-activity';
 import { createValidationTestApp } from './helpers/validation-test-app';
 import { gatewayAtEpoch, useGatewayNetwork } from './helpers/gateway-tip';
 
@@ -301,6 +302,91 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       ),
     ).toBe(false);
     expect(recent).toHaveBeenCalledTimes(reads);
+  });
+
+  it('merges frozen Ekklesia ballot entries as one item per DRep per ballot, filtered by the b chip', async () => {
+    const ballot = (drepId: string, at: string) => ({
+      id: `ballot2025:${drepId}`,
+      drepId,
+      ballotId: 'ballot2025',
+      title: '2025 Cardano Budget',
+      closesAt: at,
+      voted: 142,
+      total: 194,
+      cycleHref:
+        '/cardano-governance-proposals?group=intersect&cycle=2025-cardano-budget',
+    });
+    const rows = [
+      ballot('drep1', '2026-11-25T12:00:00.000Z'),
+      ballot('drep2', '2026-11-25T12:00:00.000Z'),
+    ];
+    const read = vi.fn((drep: string | undefined) =>
+      Promise.resolve(
+        rows.filter((row) => drep === undefined || row.drepId === drep),
+      ),
+    );
+    service = new ActivityService(
+      runtimeFixture(new ConfigService()),
+      source,
+      new ConfigService(),
+      gatewayAtEpoch(650) as unknown as BlockfrostService,
+      fakeActivity(seededDrepVotes(source), seededDelegations(source)),
+      seededGateway(source),
+      seededDrepNames(source),
+      undefined,
+      { read } as unknown as BudgetBallotActivityReader,
+    );
+    const page = await feed({ limit: '1' });
+    expect(page.items[0]).toMatchObject({
+      kind: 'budget_ballot_vote',
+      id: 'ballot2025:drep2',
+      timestamp: '2026-11-25T12:00:00.000000Z',
+      drep: { id: 'drep2' },
+      ballot: {
+        id: 'ballot2025',
+        title: '2025 Cardano Budget',
+        voted: 142,
+        total: 194,
+      },
+    });
+    // The epoch comes from the calendar, and the whole-epoch total counts both entries.
+    const epoch = page.items[0].epoch;
+    expect(
+      page.epochs?.find((row) => row.epoch === epoch)?.count,
+    ).toBeGreaterThanOrEqual(2);
+    const next = await feed({ limit: '1', cursor: page.nextCursor });
+    expect(ids(next.items)).toEqual(['budget_ballot_vote:ballot2025:drep1']);
+    expect(next.items[0].drep).toEqual({ id: 'drep1', name: 'Alice' });
+    expect(
+      (await feed({ category: 'b' })).items.map(({ kind }) => kind),
+    ).toEqual(['budget_ballot_vote', 'budget_ballot_vote']);
+    expect(
+      (await feed({ category: 'va,d,n,p' })).items.some(
+        ({ kind }) => kind === 'budget_ballot_vote',
+      ),
+    ).toBe(false);
+    expect(ids((await feed({ drep: 'drep1', category: 'b' })).items)).toEqual([
+      'budget_ballot_vote:ballot2025:drep1',
+    ]);
+    expect(
+      (await feed({ action: ACTION })).items.some(
+        ({ kind }) => kind === 'budget_ballot_vote',
+      ),
+    ).toBe(false);
+    read.mockRejectedValue(new Error('ballot tables unavailable'));
+    service = new ActivityService(
+      runtimeFixture(new ConfigService()),
+      source,
+      new ConfigService(),
+      gatewayAtEpoch(650) as unknown as BlockfrostService,
+      fakeActivity(seededDrepVotes(source), seededDelegations(source)),
+      seededGateway(source),
+      seededDrepNames(source),
+      undefined,
+      { read } as unknown as BudgetBallotActivityReader,
+    );
+    const degraded = await feed({ category: 'b,n' });
+    expect(degraded.items.map(({ kind }) => kind)).toEqual(['note']);
   });
 
   it('uses block epochs for votes and Preview midnight for timestamp-only notes', async () => {

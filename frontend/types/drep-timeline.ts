@@ -13,6 +13,14 @@ export interface TimelineApiEntry {
   preview?: string;
   txHash?: string | null;
   poll?: { txHash: string; index: number; title: string };
+  /** An Ekklesia budget ballot: one entry per DRep per frozen ballot. */
+  ballot?: {
+    id: string;
+    title: string;
+    href: string;
+    voted: number;
+    total: number;
+  };
   donationLovelace?: string;
   total_stake?: string | null;
   stake_address?: string;
@@ -56,5 +64,7 @@ export interface DRepTimelinePage {
     delegations?: TimelineDelegationAvailability;
     /** The gateway could not list this DRep's CIP-179 poll responses. */
     pollResponses?: 'unavailable';
+    /** Frozen Ekklesia ballot entries could not be read. */
+    budgetBallots?: 'unavailable';
   };
 }

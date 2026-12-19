@@ -8,7 +8,9 @@ import {
 } from '@/components/timeline/TimelineEntry';
 import { TimelineEpochGroup } from '@/components/timeline/TimelineEpochGroup';
 import type { TimelineApiEntry } from '../../../types/drep-timeline';
+import axios from '@/services/axiosInstance';
 
+vi.mock('@/services/axiosInstance', () => ({ default: { get: vi.fn() } }));
 vi.mock('@/navigation', () => ({
   Link: ({ children, ...props }: React.ComponentProps<'a'>) => (
     <a {...props}>{children}</a>
@@ -47,6 +49,63 @@ describe('Timeline entries', () => {
       await expectNoAxeViolations(container);
     },
   );
+  test('a budget ballot entry summarises the ballot and expands to the per-proposal votes', async () => {
+    const cycleHref =
+      '/cardano-governance-proposals?group=intersect&cycle=2025-cardano-budget';
+    vi.mocked(axios.get).mockResolvedValue({
+      data: [
+        {
+          ballotId: 'ballot2025',
+          title: '2025 Cardano Budget',
+          cycleHref,
+          startsAt: null,
+          endsAt: null,
+          votingPower: null,
+          proposals: [
+            {
+              id: 'c'.repeat(24),
+              title: 'A budget proposal',
+              votes: ['No'],
+              resultState: 'historical-final',
+            },
+          ],
+        },
+      ],
+    });
+    const { container } = show({
+      id: 'budget_ballot_vote:ballot2025:hex:ab',
+      type: 'budget_ballot_vote',
+      ...at,
+      ballot: {
+        id: 'ballot2025',
+        title: '2025 Cardano Budget',
+        href: cycleHref,
+        voted: 142,
+        total: 194,
+      },
+    });
+    expect(screen.getByText('Intersect budget ballot')).toBeVisible();
+    expect(
+      screen.getByRole('link', { name: '2025 Cardano Budget' }),
+    ).toHaveAttribute('href', cycleHref);
+    expect(screen.getByText('Voted on 142 of 194 proposals')).toBeVisible();
+    // Nothing is read until the entry is expanded.
+    expect(axios.get).not.toHaveBeenCalled();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Show 142 proposal votes' }),
+    );
+    expect(
+      await screen.findByRole('link', { name: 'A budget proposal' }),
+    ).toHaveAttribute(
+      'href',
+      `/cardano-governance-proposals/${'c'.repeat(24)}`,
+    );
+    expect(axios.get).toHaveBeenCalledWith(
+      '/dreps/drep-test/budget-ballot-votes',
+      expect.anything(),
+    );
+    await expectNoAxeViolations(container);
+  });
   test('shows treasury donations as chain activity with an exact amount and a transaction link', async () => {
     const { container } = show({
       id: 'treasury_donation:test',

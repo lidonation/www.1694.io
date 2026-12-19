@@ -1,3 +1,4 @@
+import { BudgetBallotActivityReader } from '../actions-proposals/budget-ballot-activity';
 import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import { liveStakeFor, loadLiveStake } from './gateway-live-stake';
 import { lovelaceAsAdaOrNull } from './drep-stake.util';
@@ -49,6 +50,7 @@ export class GovernanceService {
     @Optional() private gatewayActions?: GatewayActions,
     @Optional()
     private drepDelegations = new GatewayDRepDelegations(blockfrostService),
+    @Optional() private budgetBallots?: BudgetBallotActivityReader,
   ) {}
 
   async getAllDReps(
@@ -272,6 +274,7 @@ export class GovernanceService {
         pollActivity: this.runtime.isEnabled('activity-feed-cip179'),
         actions: this.gatewayActions,
         delegations: this.drepDelegations,
+        ballots: this.budgetBallots,
       },
       voterId,
       epoch,

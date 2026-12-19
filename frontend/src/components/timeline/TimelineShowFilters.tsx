@@ -8,6 +8,7 @@ const labels = {
   d: 'delegations',
   n: 'notes',
   p: 'polls',
+  b: 'budgetBallots',
 } as const;
 export function TimelineShowFilters({
   selected,

@@ -9,11 +9,16 @@ import {
   sessionBody,
   type SessionEcho,
 } from './notificationSession';
+import { chatChannels, type ChatChannel } from './useChatNotifications';
 
 const path = '/voting-center/notification-preferences';
 
-export const notificationChannels = ['site', 'telegram', 'discord'] as const;
-export type NotificationChannel = (typeof notificationChannels)[number];
+/** The inbox, then every registered chat channel. */
+export type NotificationChannel = 'site' | ChatChannel;
+export const notificationChannels: readonly NotificationChannel[] = [
+  'site',
+  ...chatChannels,
+];
 export const notificationEvents = [
   'followed-drep-vote',
   'delegated-drep-vote',

@@ -365,14 +365,14 @@ test('Show changes replace URL state, discard the anchor, reset to latest and an
   fireEvent.click(screen.getByRole('button', { name: 'Notes' }));
   expect(replace).toHaveBeenCalledWith(null, '', expect.any(URL));
   expect(new URL(location.href).searchParams.has('at')).toBe(false);
-  expect(new URL(location.href).searchParams.get('category')).toBe('va,d,p');
+  expect(new URL(location.href).searchParams.get('category')).toBe('va,d,p,b');
   expect(screen.getAllByRole('status')[0]).toHaveTextContent(
     'Filters changed. Showing the newest matching events.',
   );
   expect(await screen.findByRole('heading', { name: 'Note 2' })).toBeVisible();
   expect(s.get).toHaveBeenCalledWith(
     expect.objectContaining({
-      filters: { category: 'd,p,va' },
+      filters: { category: 'b,d,p,va' },
       at: undefined,
       cursor: undefined,
     }),

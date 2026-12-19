@@ -1,4 +1,7 @@
-import { ACTIVITY_KINDS } from '../../../backend/src/activity/activity.types';
+import {
+  ACTIVITY_CATEGORIES,
+  ACTIVITY_KINDS,
+} from '../../../backend/src/activity/activity.types';
 import type { ActivityItem, ActivityPage } from '../../types/activity';
 import type { PulseFilters } from '@/components/pulse/types';
 import { GOVERNANCE_ACTION_TYPES } from '../../../backend/src/common/drep-votes.types';
@@ -11,7 +14,9 @@ export function pulseFilters(
   const categories = params.get('category')?.split(',');
   if (
     categories?.length &&
-    categories.every((x) => ['va', 'd', 'n', 'p'].includes(x))
+    categories.every((x) =>
+      (ACTIVITY_CATEGORIES as readonly string[]).includes(x),
+    )
   )
     filters.category = [...new Set(categories)].sort().join(',');
   const type = params.get('type');
