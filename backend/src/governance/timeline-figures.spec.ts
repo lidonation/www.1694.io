@@ -110,10 +110,10 @@ describe('delegation changes in the figures', () => {
   ])('is unavailable, never zero, when %s', async (_, answer) => {
     const figures = await loadTimelineFigures(
       zero,
-      `preview-${String(_)}`,
+      `preview-${_}`,
       DREP,
       1508,
-      { read: answer as never },
+      { read: answer },
     );
     expect(figures.summary.delegationChanges).toBeNull();
     expect(figures.summary.votes?.total).toBe(0);
