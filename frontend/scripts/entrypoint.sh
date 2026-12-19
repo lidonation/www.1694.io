@@ -33,7 +33,7 @@ unset NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED
 # cache as immutable (#735). A token for one of them in a static asset means a
 # client module reads it with a literal process.env access; refuse to start
 # rather than bake a value that a later redeploy can never replace.
-document_keys='NEXT_PUBLIC_BASE_URL_API|NEXT_PUBLIC_BASE_URL_GOVTOOL_API|NEXT_PUBLIC_IPFS_GATEWAY|NEXT_PUBLIC_PDF_BASE_URL'
+document_keys='NEXT_PUBLIC_ADA_HANDLE_ENABLED|NEXT_PUBLIC_BASE_URL_API|NEXT_PUBLIC_BASE_URL_GOVTOOL_API|NEXT_PUBLIC_IPFS_GATEWAY|NEXT_PUBLIC_PDF_BASE_URL'
 if [ -d "$APP_ROOT/static" ]; then
   baked_file=$(grep -rlE "__(${document_keys})__|[\"'](${document_keys})[\"']" "$APP_ROOT/static" 2>/dev/null | head -n 1 || true)
   if [ -n "$baked_file" ]; then

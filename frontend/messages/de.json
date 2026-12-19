@@ -1400,6 +1400,8 @@
     "toolbar": {
       "searchLabel": "DReps suchen",
       "searchPlaceholder": "Nach Name oder DRep-ID suchen",
+      "searchLabelPlain": "DReps suchen",
+      "searchPlaceholderPlain": "Nach Name oder DRep-ID suchen",
       "sortLabel": "Sortieren nach",
       "sortOptions": {
         "voting_power-desc": "Stimmgewicht, absteigend",

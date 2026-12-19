@@ -57,8 +57,12 @@ describe('document public config (#735)', () => {
     // The entrypoint rewrites quoted key names and the build inlines
     // process.env.<key>; either would bake a value into an immutable chunk.
     const pattern =
-      /NEXT_PUBLIC_(BASE_URL_API|BASE_URL_GOVTOOL_API|IPFS_GATEWAY|PDF_BASE_URL)/;
-    for (const file of ['lib/publicEnv.ts', 'constants/urls.ts'])
+      /NEXT_PUBLIC_(ADA_HANDLE_ENABLED|BASE_URL_API|BASE_URL_GOVTOOL_API|IPFS_GATEWAY|PDF_BASE_URL)/;
+    for (const file of [
+      'lib/publicEnv.ts',
+      'lib/adaHandleSwitch.ts',
+      'constants/urls.ts',
+    ])
       expect(
         readFileSync(join(__dirname, '../..', file), 'utf8').replace(
           /^\s*(\*|\/\/).*$/gm,

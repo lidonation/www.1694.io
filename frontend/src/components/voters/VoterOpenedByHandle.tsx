@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Alert } from '@/components/ui/Alert';
 import { urls } from '@/constants/urls';
+import { adaHandlesEnabled } from '@/lib/adaHandleSwitch';
 import {
   fetchHandleResolution,
   openedHandleParam,
@@ -26,7 +27,7 @@ async function currentHolder(name: string): Promise<string | null> {
 export function VoterOpenedByHandle({ address }: { address: string }) {
   const t = useTranslations('voter');
   const raw = useSearchParams()?.get(openedHandleParam);
-  const name = raw ? voterHandleName(`$${raw}`) : null;
+  const name = raw && adaHandlesEnabled() ? voterHandleName(`$${raw}`) : null;
   const [checked, setChecked] = useState<{
     name: string;
     holder: string | null;

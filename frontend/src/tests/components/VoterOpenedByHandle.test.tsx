@@ -25,7 +25,21 @@ const ui = (node: React.ReactNode) =>
       {node}
     </NextIntlClientProvider>,
   );
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+test('with ADA Handles switched off, an old opened-by link shows nothing and asks nothing', async () => {
+  vi.stubEnv('NEXT_PUBLIC_ADA_HANDLE_ENABLED', 'false');
+  params.value = new URLSearchParams('handle=hopper');
+  const fetch = vi.fn().mockResolvedValue(Response.json({ holder: wallet }));
+  vi.stubGlobal('fetch', fetch);
+  const { container } = ui(<VoterOpenedByHandle address={wallet} />);
+  await new Promise((done) => setTimeout(done, 20));
+  expect(container).toBeEmptyDOMElement();
+  expect(fetch).not.toHaveBeenCalled();
+});
 
 test('the notice appears only once this address is confirmed as holder', async () => {
   params.value = new URLSearchParams('handle=hopper');

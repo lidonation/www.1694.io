@@ -19,6 +19,9 @@ if (typeof globalThis.TextDecoder === 'undefined') {
   });
 }
 
+// Tests describe a site with ADA Handles on unless a case switches them off.
+process.env.NEXT_PUBLIC_ADA_HANDLE_ENABLED ??= 'true';
+
 declare global {
   var __UI_SDK_STRICT__: boolean | undefined;
 }

@@ -8,7 +8,7 @@ import {
   within,
 } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import DirectoryToolbar from '@/components/molecules/DirectoryToolbar';
 import messages from '../../../messages/en.json';
 import { expectNoAxeViolations } from './ui/helpers';
@@ -81,6 +81,9 @@ beforeEach(() => {
   navigation.replace.mockClear();
   getDRepsTotal.mockReset();
   getDRepsTotal.mockResolvedValue(37);
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
 describe('search', () => {
@@ -161,6 +164,20 @@ describe('search', () => {
   test('has no clear button without a query', () => {
     renderToolbar();
     expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+  });
+
+  test('with ADA Handles switched off, $ input is ordinary debounced text', async () => {
+    vi.stubEnv('NEXT_PUBLIC_ADA_HANDLE_ENABLED', 'false');
+    renderToolbar();
+    const input = screen.getByRole('searchbox', { name: 'Search DReps' });
+    expect(input).toHaveAttribute('placeholder', 'Search by name or DRep ID');
+    fireEvent.change(input, { target: { value: '$hopper' } });
+    await wait(350);
+    expect(navigation.replace).toHaveBeenCalledTimes(1);
+    expect(navigation.replace).toHaveBeenCalledWith(
+      `${path}?s=%24hopper&page=1`,
+      keepScroll,
+    );
   });
 });
 

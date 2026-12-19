@@ -1400,6 +1400,8 @@
     "toolbar": {
       "searchLabel": "Tìm DRep",
       "searchPlaceholder": "Tìm theo tên hoặc ID DRep",
+      "searchLabelPlain": "Tìm DRep",
+      "searchPlaceholderPlain": "Tìm theo tên hoặc ID DRep",
       "sortLabel": "Sắp xếp theo",
       "sortOptions": {
         "voting_power-desc": "Quyền biểu quyết, cao đến thấp",

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { HandleSearchResult } from '@/components/directory/HandleSearchResult';
 import axiosInstance from '@/services/axiosInstance';
 import messages from '../../../messages/en.json';
@@ -35,7 +35,18 @@ function expectBefore(first: Element, second: Element) {
   ).toBeTruthy();
 }
 
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
 describe('HandleSearchResult', () => {
+  test('with ADA Handles switched off, a $handle query mounts no card and asks nothing', () => {
+    vi.stubEnv('NEXT_PUBLIC_ADA_HANDLE_ENABLED', 'false');
+    const { container } = renderCard('$hopper');
+    expect(container).toBeEmptyDOMElement();
+    expect(axiosInstance.get).not.toHaveBeenCalled();
+  });
+
   test('ordinary text search mounts no card', () => {
     const { container } = renderCard('ada lovelace');
     expect(container).toBeEmptyDOMElement();
