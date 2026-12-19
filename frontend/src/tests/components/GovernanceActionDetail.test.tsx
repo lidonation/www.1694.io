@@ -711,6 +711,47 @@ test('NCL Info Actions show the constitutional DRep threshold even when votes ar
   expect(panel.querySelector('[data-vote-threshold]')).toBeNull();
 });
 
+test('NCL Info Actions mark 50% of non-abstaining DRep stake on the ballot chart', () => {
+  const r = record();
+  r.type = 'info';
+  r.isNetChangeLimit = true;
+  r.votes.bootstrapPhase = false;
+  r.votes.votingBodies = ['drep', 'spo', 'committee'];
+  r.votes.cast = [
+    {
+      body: 'drep',
+      yes: 1,
+      no: 1,
+      abstain: 1,
+      didNotVote: 1,
+      yesStakeLovelace: '100',
+      noStakeLovelace: '200',
+      abstainStakeLovelace: '200',
+      didNotVoteStakeLovelace: '500',
+    },
+    {
+      body: 'spo',
+      yes: 1,
+      no: 0,
+      abstain: 0,
+      didNotVote: 1,
+      yesStakeLovelace: '100',
+      noStakeLovelace: '0',
+      abstainStakeLovelace: '0',
+      didNotVoteStakeLovelace: '100',
+    },
+  ] as typeof r.votes.cast;
+  const { container } = show(r);
+  const marker = container.querySelector<HTMLElement>(
+    '[data-voting-body="drep"] [data-ballot-threshold]',
+  )!;
+  // 50% of the 800 non-abstaining lovelace, drawn on a 1000-lovelace bar.
+  expect(marker.style.insetInlineStart).toContain('40%');
+  expect(
+    container.querySelector('[data-voting-body="spo"] [data-ballot-threshold]'),
+  ).toBeNull();
+});
+
 test('eligible zero turnout is not ineligibility and ordinary Info Actions never display a threshold', () => {
   const r = record();
   r.type = 'info';
