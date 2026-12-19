@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQueries, useQuery } from '@tanstack/react-query';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { votingCenterKey } from '@/components/votingCenter/useVotingCenter';
 import axiosInstance from '@/services/axiosInstance';
@@ -10,18 +10,48 @@ import {
   type SessionEcho,
 } from './notificationSession';
 
-/** Personal chat destinations for followed-DRep votes. */
-export const chatChannels = ['telegram', 'discord'] as const;
-export type ChatChannel = (typeof chatChannels)[number];
+/**
+ * Personal chat destinations for followed-DRep votes, in display order. This registry drives
+ * the preference grid columns, the Channels card, the drawer and the link flow; a new channel
+ * needs an entry here (plus its backend adapter and `<channel>*` copy), nothing else.
+ * Product names and brand tiles are the same in every language.
+ */
+export const chatChannelConfig = {
+  telegram: {
+    name: 'Telegram',
+    letter: 'T',
+    tile: 'bg-[#229ED9]',
+    /** Where the one-time link may point. */
+    link: { hosts: ['t.me'] },
+  },
+  discord: {
+    name: 'Discord',
+    letter: 'D',
+    tile: 'bg-[#5865F2]',
+    link: { hosts: ['discord.com'], path: '/oauth2/authorize' },
+    /** Consent completes elsewhere; run the guided connect, verify live, test flow. */
+    guided: true,
+    /** Server invite/install links the person may need before the bot can reach them. */
+    servers: {
+      invite: { hosts: ['discord.gg', 'discord.com'] },
+      install: { hosts: ['discord.com'], path: '/oauth2/authorize' },
+    },
+  },
+} as const satisfies Record<string, ChatChannelConfig>;
 
-// Product names and brand tiles are the same in every language.
-export const chatBrand: Record<
-  ChatChannel,
-  { name: string; letter: string; tile: string }
-> = {
-  telegram: { name: 'Telegram', letter: 'T', tile: 'bg-[#229ED9]' },
-  discord: { name: 'Discord', letter: 'D', tile: 'bg-[#5865F2]' },
+export type ChatLinkRule = { hosts: readonly string[]; path?: string };
+export type ChatChannelConfig = {
+  name: string;
+  letter: string;
+  tile: string;
+  link: ChatLinkRule;
+  guided?: boolean;
+  servers?: { invite: ChatLinkRule; install: ChatLinkRule };
 };
+export type ChatChannel = keyof typeof chatChannelConfig;
+export const chatChannels = Object.keys(chatChannelConfig) as ChatChannel[];
+export const chatConfig = (channel: ChatChannel): ChatChannelConfig =>
+  chatChannelConfig[channel];
 
 export type ChatStatus = SessionEcho & {
   enabled: boolean;
@@ -29,11 +59,11 @@ export type ChatStatus = SessionEcho & {
   consentPending?: boolean;
   pending: number;
   failed: number;
-  /** Discord only: a server to join, and a link that adds the bot to a server of your own. */
+  /** Channels with `servers`: a server to join, and a link that adds the bot to your own. */
   invite?: string | null;
   install?: string | null;
 };
-/** `invite`: the server people must share with the Discord bot before it can DM them. */
+/** `invite`: for channels with `servers`, the server people must share with the bot. */
 export type ChatLink = {
   url: string;
   expiresInSeconds: number;
@@ -53,12 +83,12 @@ const pathOf = (channel: ChatChannel) => `/voting-center/${channel}`;
 /** Polling every few seconds until connected, so a consent in another tab shows up live. */
 export const CHAT_POLL_MS = 3000;
 
-export function useChatNotifications(
+function chatStatusQuery(
   session: GovernanceSession,
   channel: ChatChannel,
-  { pollUntilConnected = false } = {},
+  pollUntilConnected = false,
 ) {
-  return useQuery<ChatStatus>({
+  return queryOptions<ChatStatus>({
     queryKey: votingCenterKey(session.credential, channel, session.role),
     retry: false,
     refetchInterval: (query) =>
@@ -75,6 +105,26 @@ export function useChatNotifications(
         pathOf(channel),
       ),
   });
+}
+
+export function useChatNotifications(
+  session: GovernanceSession,
+  channel: ChatChannel,
+  { pollUntilConnected = false } = {},
+) {
+  return useQuery(chatStatusQuery(session, channel, pollUntilConnected));
+}
+
+/** The status of every registered chat channel, in registry order. */
+export function useChatChannelStatuses(session: GovernanceSession) {
+  const results = useQueries({
+    queries: chatChannels.map((channel) => chatStatusQuery(session, channel)),
+  });
+  return chatChannels.map((channel, index) => ({
+    channel,
+    data: results[index].data,
+    error: results[index].error,
+  }));
 }
 
 export function updateChatNotifications<A extends ChatAction>(
