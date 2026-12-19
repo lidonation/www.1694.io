@@ -6,6 +6,7 @@ import {
   activityPageSchema,
   activityScope,
   activityGroupDaySchema,
+  activityItemSchema,
 } from './activity.schemas';
 import { encodeActivityCursor, decodeActivityCursor } from './activity.cursor';
 
@@ -150,7 +151,15 @@ describe('Pulse filter scope', () => {
         }),
       ),
     );
-    expect(activityScope(parse({ category: 'va,d,n,p' }))).toBe(
+    expect(activityScope(parse({ category: 'va,d,n,p,b' }))).toBe(
+      activityScope(parse({})),
+    );
+    // Polls alone and budget ballots alone are distinct views.
+    expect(parse({ category: 'b,p' }).category).toEqual(['b', 'p']);
+    expect(activityScope(parse({ category: 'b' }))).not.toBe(
+      activityScope(parse({ category: 'p' })),
+    );
+    expect(activityScope(parse({ category: 'va,d,n,p' }))).not.toBe(
       activityScope(parse({})),
     );
     for (const input of [
@@ -208,6 +217,36 @@ describe('activity epoch figures contract', () => {
   ])('rejects invalid or inconsistent figures %j', (change) => {
     expect(
       activityFiguresSchema.safeParse({ ...figures, ...change }).success,
+    ).toBe(false);
+  });
+});
+
+describe('budget ballot activity items', () => {
+  const item = {
+    time: '1749729600000000',
+    kind: 'budget_ballot_vote',
+    id: `ballot2025:hex:${'ab'.repeat(28)}`,
+    cursor: 'c',
+    timestamp: '2025-06-12T12:00:00.000000Z',
+    epoch: 556,
+    drep: { id: 'drep1x', name: null },
+    ballot: {
+      id: 'ballot2025',
+      title: '2025 Cardano Budget',
+      href: '/cardano-governance-proposals?group=intersect&cycle=2025',
+      voted: 142,
+      total: 194,
+    },
+  };
+  it('validates the new kind with its ballot summary', () => {
+    expect(activityItemSchema.parse(item)).toEqual(item);
+  });
+  it('rejects a negative proposal count', () => {
+    expect(
+      activityItemSchema.safeParse({
+        ...item,
+        ballot: { ...item.ballot, voted: -1 },
+      }).success,
     ).toBe(false);
   });
 });

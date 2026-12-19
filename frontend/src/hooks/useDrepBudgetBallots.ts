@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import axios from '@/services/axiosInstance';
 import { budgetBallotsSchema } from '@/lib/ekklesiaResults';
 
-export function useDrepBudgetBallots(id: string) {
+export function useDrepBudgetBallots(id: string, enabled = true) {
   return useQuery({
     queryKey: ['drepBudgetBallots', id],
     queryFn: async ({ signal }) =>
@@ -15,6 +15,6 @@ export function useDrepBudgetBallots(id: string) {
           )
         ).data,
       ),
-    enabled: Boolean(id),
+    enabled: Boolean(id) && enabled,
   });
 }

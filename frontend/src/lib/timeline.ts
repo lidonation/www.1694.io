@@ -3,7 +3,7 @@ import type {
   TimelineApiEpoch,
 } from '../../types/drep-timeline';
 
-export const TIMELINE_CATEGORIES = ['va', 'd', 'n', 'p'] as const;
+export const TIMELINE_CATEGORIES = ['va', 'd', 'n', 'p', 'b'] as const;
 export type TimelineCategory = (typeof TIMELINE_CATEGORIES)[number];
 /** True when every Show chip is on, which the URL records as no category. */
 export function allTimelineCategories(selected: readonly TimelineCategory[]) {

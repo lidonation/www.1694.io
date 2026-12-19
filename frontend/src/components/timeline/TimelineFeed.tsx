@@ -147,6 +147,7 @@ function TimelineFeedSession({
           if (automatic) return delegation;
           if (item.type === 'voting_activity') return selected.includes('va');
           if (item.type === 'poll_response') return selected.includes('p');
+          if (item.type === 'budget_ballot_vote') return selected.includes('b');
           if (item.type === 'note') return selected.includes('n');
           if (delegation) return selected.includes('d');
           // Profile events answer to no chip, so every filtered view keeps them.
@@ -689,6 +690,11 @@ function TimelineFeedSession({
             delegationGap.fromEpoch !== undefined) ? (
             <p className="type-body-small text-text-secondary mb-4">
               {t('delegationsPartial', { epoch: delegationGap.fromEpoch })}
+            </p>
+          ) : null}
+          {ready && page.completeness?.budgetBallots === 'unavailable' ? (
+            <p className="type-body-small text-text-secondary mb-4">
+              {t('budgetBallotsUnavailable')}
             </p>
           ) : null}
           {ready && page.completeness?.pollResponses === 'unavailable' ? (

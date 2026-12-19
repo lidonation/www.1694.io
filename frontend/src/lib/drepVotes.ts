@@ -1,6 +1,7 @@
 import type { DRepVotesFilters } from '../../types/drep-votes';
-import type { VotesState } from '../../types/votes-tab';
+import type { VotesSource, VotesState } from '../../types/votes-tab';
 
+export const VOTES_SOURCES = ['onchain', 'offchain'] as const;
 export const VOTE_FILTERS = ['yes', 'no', 'abstain', 'did_not_vote'] as const;
 export const ACTION_TYPES = [
   'hard_fork_initiation',
@@ -35,9 +36,11 @@ export function readVotesState(params: URLSearchParams): VotesState {
   if (vote) filters.vote = vote;
   if (actionType) filters.actionType = actionType;
   if (status) filters.status = status;
+  const source = VOTES_SOURCES.find((v) => v === single(params, 'source'));
   return {
     page: Number.isSafeInteger(n) && n > 0 ? n : 1,
     filters,
+    ...(source ? { source } : {}),
     action: single(params, 'action') || undefined,
   };
 }
@@ -46,6 +49,7 @@ export function votesRequest(state: VotesState): string {
   if (state.action) return `action=${encodeURIComponent(state.action)}`;
   return new URLSearchParams({
     ...state.filters,
+    ...(state.source ? { source: state.source } : {}),
     page: String(state.page),
   }).toString();
 }
@@ -53,9 +57,20 @@ export function votesRequest(state: VotesState): string {
 export function votesHref(
   path: string,
   state: VotesState,
-  change: { page?: number; filters?: DRepVotesFilters } = {},
+  change: {
+    page?: number;
+    filters?: DRepVotesFilters;
+    source?: VotesSource | null;
+  } = {},
 ): string {
-  return `${path}?${votesRequest({ page: change.filters ? 1 : (change.page ?? state.page), filters: change.filters ?? state.filters })}`;
+  const reset = change.filters !== undefined || change.source !== undefined;
+  const source =
+    change.source === undefined ? state.source : (change.source ?? undefined);
+  return `${path}?${votesRequest({
+    page: reset ? 1 : (change.page ?? state.page),
+    filters: change.filters ?? state.filters,
+    ...(source ? { source } : {}),
+  })}`;
 }
 
 export const rationaleKey = (url: string, hash: string) =>

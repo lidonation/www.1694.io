@@ -23,7 +23,9 @@
     "threshold": "Ngưỡng: {comparator} {percent} quyền biểu quyết Đồng ý và Không đồng ý",
     "thresholdUnknown": "Chưa đánh giá ngưỡng: tổng quyền biểu quyết Đồng ý và Không đồng ý bằng 0 hoặc chưa xác định.",
     "thresholdMet": "Đạt ngưỡng",
-    "thresholdNotMet": "Không đạt ngưỡng"
+    "thresholdNotMet": "Không đạt ngưỡng",
+    "votedOn": "Đã bỏ phiếu cho {count} đề xuất",
+    "showProposals": "Hiện {count} phiếu cho đề xuất"
   },
   "surveyResponses": {
     "surveyCancelled": "Không được tính: khảo sát đã hủy",
@@ -2362,7 +2364,12 @@
     "delegationsBehind": "Chưa hiển thị thay đổi ủy quyền sau epoch {epoch, number}: lịch sử trên chuỗi đã được xác minh chỉ đến epoch đó.",
     "delegationsPartial": "Không hiển thị thay đổi ủy quyền trước epoch {epoch, number}: DRep này có lịch sử dài hơn mức một lần đọc Dòng thời gian cho phép.",
     "pollResponsesUnavailable": "Không hiển thị câu trả lời thăm dò CIP-179: hiện không thể đọc chúng cho DRep này.",
-    "changesUnavailable": "Không có: chưa có lịch sử trên chuỗi đã được xác minh về thay đổi ủy quyền."
+    "changesUnavailable": "Không có: chưa có lịch sử trên chuỗi đã được xác minh về thay đổi ủy quyền.",
+    "budgetBallots": "Phiếu ngân sách",
+    "budgetBallotOrigin": "Phiếu ngân sách Intersect",
+    "budgetBallotVoted": "Đã bỏ phiếu cho {voted} trên {total} đề xuất",
+    "budgetBallotProposals": "Hiện {count} phiếu cho đề xuất",
+    "budgetBallotsUnavailable": "Không hiển thị phiếu ngân sách: hiện không thể đọc được."
   },
   "votesTab": {
     "title": "Phiếu bầu",
@@ -2402,7 +2409,12 @@
     "empty": "Không có hành động quản trị để hiển thị",
     "emptyDetail": "Không có hành động quản trị phù hợp với chế độ xem này. Thay đổi bộ lọc để khám phá hồ sơ.",
     "recordUnavailable": "Hồ sơ hành động đã kết thúc không khả dụng. Không có số liệu nào được suy đoán.",
-    "noClosedActions": "Không có hành động nào kết thúc trong thời gian DRep này được đăng ký."
+    "noClosedActions": "Không có hành động nào kết thúc trong thời gian DRep này được đăng ký.",
+    "source": "Nguồn",
+    "allSources": "Tất cả nguồn",
+    "onChain": "Trên chuỗi",
+    "offChain": "Ngoài chuỗi · Ekklesia",
+    "offChainCount": "{count} phiếu ngoài chuỗi"
   },
   "votesRecovery": {
     "empty": "Không có hành động quản trị đủ điều kiện",

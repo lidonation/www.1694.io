@@ -46,6 +46,7 @@ export const shellNamespaces = [
 export const pulseNamespaces = [
   'delegators',
   'directory',
+  'ekklesiaResults',
   'homePanels',
   'noteRationale',
   'ownerRationale',

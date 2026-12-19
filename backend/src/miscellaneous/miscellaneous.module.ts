@@ -9,6 +9,7 @@ import { KoiosModule } from 'src/koios/koios.module';
 import { GatewayActionsModule } from 'src/governance/gateway-actions.module';
 import { IpfsService } from 'src/ipfs/ipfs.service';
 import { DrepGatewayReads } from '../voter/drep-gateway-reads';
+import { BudgetBallotActivityReader } from '../actions-proposals/budget-ballot-activity';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { DrepGatewayReads } from '../voter/drep-gateway-reads';
     IpfsService,
     ActivityService,
     DrepGatewayReads,
+    BudgetBallotActivityReader,
   ],
 })
 export class MiscellaneousModule {}
