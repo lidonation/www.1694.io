@@ -1,0 +1,1220 @@
+{
+  "workItem": 411,
+  "observedDateUtc": "2026-12-01",
+  "baselineRevision": 1933,
+  "baselineDocsCommit": "5469617cf6cce76dd548b483e8a9f315585bcc65",
+  "docsBaseCommit": "c8d7c4b5ee2df44fc45989f37b296972f7ca8fdb",
+  "fileId": "567e025f-9099-812e-8008-f346ae1e37b3",
+  "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+  "pageName": "17 Notes",
+  "observedLiveFileRevision": 3089,
+  "pageReadback": {
+    "method": "Authenticated Penpot get-page JSON; page response does not carry a revision; attributed to the live get-file metadata observed in the same session.",
+    "sha256": "3b5d8bca1d077c76d1efc43ccaabc3868e23c82bb1b0ab2d1adc7863d5a83caf",
+    "canonicalPreviewAndSavedBoardIdMatches": 16,
+    "doesNotEstablish": "Board geometry/content or interaction parity with revision 1933."
+  },
+  "baselineSnapshot": {
+    "status": "blocked",
+    "reason": "Live get-file metadata reported revision 3089; authenticated get-file-snapshots returned []. The archived Files bundle was not retrieved."
+  },
+  "preflight": {
+    "status": "blocked",
+    "mode": "Penpot native viewer, Interactions (renderer not confirmed; no frame painted)",
+    "targetBoardId": "fa10098f-e53a-51f9-9d13-40f81543ad0b",
+    "actualAction": "Opened viewer directly; it showed a sign-in prompt. No hotspot or browser Back exercised.",
+    "viewportPx": [
+      1920,
+      1243
+    ],
+    "evidence": null
+  },
+  "independentReview": {
+    "status": "not-run",
+    "reviewer": null,
+    "testedRevision": null
+  },
+  "historicalAcceptedCounts": {
+    "preferencesNative": 4,
+    "notesSvgForward": 1,
+    "newNotesPasses": 0
+  },
+  "transitions": [
+    {
+      "transition": "preview",
+      "action": "Preview",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 375,
+      "theme": "light",
+      "sourceBoardName": "Note: signed in — 375 — light",
+      "sourceBoardId": "38916fae-71a5-5e38-9670-d9186755c744",
+      "expectedBoardName": "Note: response preview — 375 — light",
+      "expectedBoardId": "4208d9e1-b2f9-5096-9b20-13d80da201d7",
+      "declaredTargets": [
+        {
+          "hotspotId": "5bfd5b9c-4a67-4d30-8d88-dd8815f5e252",
+          "layerName": "Link",
+          "targetBoardId": "4208d9e1-b2f9-5096-9b20-13d80da201d7",
+          "targetBoardName": "Note: response preview — 375 — light"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "edit-response",
+      "action": "Edit",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 375,
+      "theme": "light",
+      "sourceBoardName": "Note: response preview — 375 — light",
+      "sourceBoardId": "4208d9e1-b2f9-5096-9b20-13d80da201d7",
+      "expectedBoardName": "Note: signed in — 375 — light",
+      "expectedBoardId": "38916fae-71a5-5e38-9670-d9186755c744",
+      "declaredTargets": [
+        {
+          "hotspotId": "f3c4a64a-dc19-59cc-9bba-8dfe67cf053a",
+          "layerName": "Link",
+          "targetBoardId": "38916fae-71a5-5e38-9670-d9186755c744",
+          "targetBoardName": "Note: signed in — 375 — light"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "choose-only-me",
+      "action": "Only me",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 375,
+      "theme": "light",
+      "sourceBoardName": "Write a note: draft — 375 — light",
+      "sourceBoardId": "61b84bb0-9347-5b21-97d0-f36c12b607e5",
+      "expectedBoardName": "Write a note: only me — 375 — light",
+      "expectedBoardId": "50a27531-ab56-5ace-8773-a304bbca2ad3",
+      "declaredTargets": [
+        {
+          "hotspotId": "25bbc74b-c539-433a-b7f6-4a0868bd3a9d",
+          "layerName": "hotspot: vis:m → Write a note: only me — 375 — light",
+          "targetBoardId": "50a27531-ab56-5ace-8773-a304bbca2ad3",
+          "targetBoardName": "Write a note: only me — 375 — light"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "save-only-me",
+      "action": "Save for only me",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 375,
+      "theme": "light",
+      "sourceBoardName": "Write a note: only me — 375 — light",
+      "sourceBoardId": "50a27531-ab56-5ace-8773-a304bbca2ad3",
+      "expectedBoardName": "Note: saved for only me — 375 — light",
+      "expectedBoardId": "0a956246-1cae-53e5-b01b-1ebdd3124a2b",
+      "declaredTargets": [
+        {
+          "hotspotId": "3b12da42-d980-4223-8005-b3cf8188790b",
+          "layerName": "Button",
+          "targetBoardId": "0a956246-1cae-53e5-b01b-1ebdd3124a2b",
+          "targetBoardName": "Note: saved for only me — 375 — light"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "return-to-owner",
+      "action": "On-board Back to Notes",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 375,
+      "theme": "light",
+      "sourceBoardName": "Note: saved for only me — 375 — light",
+      "sourceBoardId": "0a956246-1cae-53e5-b01b-1ebdd3124a2b",
+      "expectedBoardName": "Notes: owner — 375 — light",
+      "expectedBoardId": "6d2fddeb-e8c9-5641-a3e4-9ebf1e746c42",
+      "declaredTargets": [
+        {
+          "hotspotId": "35a1c1a4-f94d-5bdf-bdff-6220030f8170",
+          "layerName": "hotspot: back → Notes: owner — 375 — light",
+          "targetBoardId": "6d2fddeb-e8c9-5641-a3e4-9ebf1e746c42",
+          "targetBoardName": "Notes: owner — 375 — light"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "browser-back-from-preview",
+      "action": "Browser Back after Preview",
+      "actionKind": "browser-history",
+      "boardWidthPx": 375,
+      "theme": "light",
+      "sourceBoardName": "Note: response preview — 375 — light",
+      "sourceBoardId": "4208d9e1-b2f9-5096-9b20-13d80da201d7",
+      "expectedBoardName": "Note: signed in — 375 — light",
+      "expectedBoardId": "38916fae-71a5-5e38-9670-d9186755c744",
+      "declaredTargets": [],
+      "liveStructure": "not-applicable",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "browser-back-from-save",
+      "action": "Browser Back after Save for only me",
+      "actionKind": "browser-history",
+      "boardWidthPx": 375,
+      "theme": "light",
+      "sourceBoardName": "Note: saved for only me — 375 — light",
+      "sourceBoardId": "0a956246-1cae-53e5-b01b-1ebdd3124a2b",
+      "expectedBoardName": "Write a note: only me — 375 — light",
+      "expectedBoardId": "50a27531-ab56-5ace-8773-a304bbca2ad3",
+      "declaredTargets": [],
+      "liveStructure": "not-applicable",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "preview",
+      "action": "Preview",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 375,
+      "theme": "dark",
+      "sourceBoardName": "Note: signed in — 375 — dark",
+      "sourceBoardId": "1afd8f11-5ef5-5041-a6dd-ca62d3185b5e",
+      "expectedBoardName": "Note: response preview — 375 — dark",
+      "expectedBoardId": "4d797693-04c7-5ec2-87b5-f146971514e1",
+      "declaredTargets": [
+        {
+          "hotspotId": "13522dc3-2ddd-47e9-87a6-61e9273ea85e",
+          "layerName": "Link",
+          "targetBoardId": "4d797693-04c7-5ec2-87b5-f146971514e1",
+          "targetBoardName": "Note: response preview — 375 — dark"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "edit-response",
+      "action": "Edit",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 375,
+      "theme": "dark",
+      "sourceBoardName": "Note: response preview — 375 — dark",
+      "sourceBoardId": "4d797693-04c7-5ec2-87b5-f146971514e1",
+      "expectedBoardName": "Note: signed in — 375 — dark",
+      "expectedBoardId": "1afd8f11-5ef5-5041-a6dd-ca62d3185b5e",
+      "declaredTargets": [
+        {
+          "hotspotId": "6a542632-2168-5e72-be32-c66f35682c14",
+          "layerName": "Link",
+          "targetBoardId": "1afd8f11-5ef5-5041-a6dd-ca62d3185b5e",
+          "targetBoardName": "Note: signed in — 375 — dark"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "choose-only-me",
+      "action": "Only me",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 375,
+      "theme": "dark",
+      "sourceBoardName": "Write a note: draft — 375 — dark",
+      "sourceBoardId": "973d284b-bdd1-582e-8fd7-a85a93f051e8",
+      "expectedBoardName": "Write a note: only me — 375 — dark",
+      "expectedBoardId": "b614bd1e-c758-5d9a-b0d9-4e9d6bf6b2b2",
+      "declaredTargets": [
+        {
+          "hotspotId": "25ad2147-8024-4a65-a042-34b7b787996d",
+          "layerName": "hotspot: vis:m → Write a note: only me — 375 — dark",
+          "targetBoardId": "b614bd1e-c758-5d9a-b0d9-4e9d6bf6b2b2",
+          "targetBoardName": "Write a note: only me — 375 — dark"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "save-only-me",
+      "action": "Save for only me",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 375,
+      "theme": "dark",
+      "sourceBoardName": "Write a note: only me — 375 — dark",
+      "sourceBoardId": "b614bd1e-c758-5d9a-b0d9-4e9d6bf6b2b2",
+      "expectedBoardName": "Note: saved for only me — 375 — dark",
+      "expectedBoardId": "6aed2416-f5c9-5a3c-8f7c-9e3a1897a2cf",
+      "declaredTargets": [
+        {
+          "hotspotId": "bda71f81-7164-403b-ab3e-f2cbe9bc0e9f",
+          "layerName": "Button",
+          "targetBoardId": "6aed2416-f5c9-5a3c-8f7c-9e3a1897a2cf",
+          "targetBoardName": "Note: saved for only me — 375 — dark"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "return-to-owner",
+      "action": "On-board Back to Notes",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 375,
+      "theme": "dark",
+      "sourceBoardName": "Note: saved for only me — 375 — dark",
+      "sourceBoardId": "6aed2416-f5c9-5a3c-8f7c-9e3a1897a2cf",
+      "expectedBoardName": "Notes: owner — 375 — dark",
+      "expectedBoardId": "0e265618-a567-5d8e-947b-cc1fb030b32c",
+      "declaredTargets": [
+        {
+          "hotspotId": "d958d347-57b0-5eca-a8c1-a80e6bb8fa11",
+          "layerName": "hotspot: back → Notes: owner — 375 — light",
+          "targetBoardId": "6d2fddeb-e8c9-5641-a3e4-9ebf1e746c42",
+          "targetBoardName": "Notes: owner — 375 — light"
+        }
+      ],
+      "liveStructure": "fail",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "browser-back-from-preview",
+      "action": "Browser Back after Preview",
+      "actionKind": "browser-history",
+      "boardWidthPx": 375,
+      "theme": "dark",
+      "sourceBoardName": "Note: response preview — 375 — dark",
+      "sourceBoardId": "4d797693-04c7-5ec2-87b5-f146971514e1",
+      "expectedBoardName": "Note: signed in — 375 — dark",
+      "expectedBoardId": "1afd8f11-5ef5-5041-a6dd-ca62d3185b5e",
+      "declaredTargets": [],
+      "liveStructure": "not-applicable",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "browser-back-from-save",
+      "action": "Browser Back after Save for only me",
+      "actionKind": "browser-history",
+      "boardWidthPx": 375,
+      "theme": "dark",
+      "sourceBoardName": "Note: saved for only me — 375 — dark",
+      "sourceBoardId": "6aed2416-f5c9-5a3c-8f7c-9e3a1897a2cf",
+      "expectedBoardName": "Write a note: only me — 375 — dark",
+      "expectedBoardId": "b614bd1e-c758-5d9a-b0d9-4e9d6bf6b2b2",
+      "declaredTargets": [],
+      "liveStructure": "not-applicable",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "preview",
+      "action": "Preview",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 768,
+      "theme": "light",
+      "sourceBoardName": "Note: signed in — 768 — light",
+      "sourceBoardId": "325009cb-5f69-5973-9cb2-1ca93f70487c",
+      "expectedBoardName": "Note: response preview — 768 — light",
+      "expectedBoardId": "5197cdb8-c812-5185-946b-025915b16572",
+      "declaredTargets": [
+        {
+          "hotspotId": "62764843-d3d2-47e3-8ebf-66201f23a251",
+          "layerName": "Link",
+          "targetBoardId": "5197cdb8-c812-5185-946b-025915b16572",
+          "targetBoardName": "Note: response preview — 768 — light"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "edit-response",
+      "action": "Edit",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 768,
+      "theme": "light",
+      "sourceBoardName": "Note: response preview — 768 — light",
+      "sourceBoardId": "5197cdb8-c812-5185-946b-025915b16572",
+      "expectedBoardName": "Note: signed in — 768 — light",
+      "expectedBoardId": "325009cb-5f69-5973-9cb2-1ca93f70487c",
+      "declaredTargets": [
+        {
+          "hotspotId": "cceadf00-a941-59d7-9835-d94a81b7ab7f",
+          "layerName": "Link",
+          "targetBoardId": "325009cb-5f69-5973-9cb2-1ca93f70487c",
+          "targetBoardName": "Note: signed in — 768 — light"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "choose-only-me",
+      "action": "Only me",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 768,
+      "theme": "light",
+      "sourceBoardName": "Write a note: draft — 768 — light",
+      "sourceBoardId": "6fd791c2-c0dc-50d4-9ac3-837671399eef",
+      "expectedBoardName": "Write a note: only me — 768 — light",
+      "expectedBoardId": "d3fd6389-8eae-5dc3-af7d-1c7cc7b60b76",
+      "declaredTargets": [
+        {
+          "hotspotId": "d5f498ad-c45f-42a1-a758-7817ad7dbb04",
+          "layerName": "hotspot: vis:m → Write a note: only me — 768 — light",
+          "targetBoardId": "d3fd6389-8eae-5dc3-af7d-1c7cc7b60b76",
+          "targetBoardName": "Write a note: only me — 768 — light"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "save-only-me",
+      "action": "Save for only me",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 768,
+      "theme": "light",
+      "sourceBoardName": "Write a note: only me — 768 — light",
+      "sourceBoardId": "d3fd6389-8eae-5dc3-af7d-1c7cc7b60b76",
+      "expectedBoardName": "Note: saved for only me — 768 — light",
+      "expectedBoardId": "2f12339c-bf66-5973-8727-3cce3537e815",
+      "declaredTargets": [
+        {
+          "hotspotId": "8e102a72-6e5a-4cf6-baa1-19353b517e2a",
+          "layerName": "Button",
+          "targetBoardId": "2f12339c-bf66-5973-8727-3cce3537e815",
+          "targetBoardName": "Note: saved for only me — 768 — light"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "return-to-owner",
+      "action": "On-board Back to Notes",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 768,
+      "theme": "light",
+      "sourceBoardName": "Note: saved for only me — 768 — light",
+      "sourceBoardId": "2f12339c-bf66-5973-8727-3cce3537e815",
+      "expectedBoardName": "Notes: owner — 768 — light",
+      "expectedBoardId": "8982056d-d992-52c7-9644-a67c4dc02be2",
+      "declaredTargets": [],
+      "liveStructure": "fail",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "browser-back-from-preview",
+      "action": "Browser Back after Preview",
+      "actionKind": "browser-history",
+      "boardWidthPx": 768,
+      "theme": "light",
+      "sourceBoardName": "Note: response preview — 768 — light",
+      "sourceBoardId": "5197cdb8-c812-5185-946b-025915b16572",
+      "expectedBoardName": "Note: signed in — 768 — light",
+      "expectedBoardId": "325009cb-5f69-5973-9cb2-1ca93f70487c",
+      "declaredTargets": [],
+      "liveStructure": "not-applicable",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "browser-back-from-save",
+      "action": "Browser Back after Save for only me",
+      "actionKind": "browser-history",
+      "boardWidthPx": 768,
+      "theme": "light",
+      "sourceBoardName": "Note: saved for only me — 768 — light",
+      "sourceBoardId": "2f12339c-bf66-5973-8727-3cce3537e815",
+      "expectedBoardName": "Write a note: only me — 768 — light",
+      "expectedBoardId": "d3fd6389-8eae-5dc3-af7d-1c7cc7b60b76",
+      "declaredTargets": [],
+      "liveStructure": "not-applicable",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "preview",
+      "action": "Preview",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 768,
+      "theme": "dark",
+      "sourceBoardName": "Note: signed in — 768 — dark",
+      "sourceBoardId": null,
+      "expectedBoardName": "Note: response preview — 768 — dark",
+      "expectedBoardId": "09117920-981b-5400-a28b-951c85738b9e",
+      "declaredTargets": [],
+      "liveStructure": "blocked",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "edit-response",
+      "action": "Edit",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 768,
+      "theme": "dark",
+      "sourceBoardName": "Note: response preview — 768 — dark",
+      "sourceBoardId": "09117920-981b-5400-a28b-951c85738b9e",
+      "expectedBoardName": "Note: signed in — 768 — dark",
+      "expectedBoardId": null,
+      "declaredTargets": [
+        {
+          "hotspotId": "64a54c49-f079-5e85-bb41-f51bd3b7d4e2",
+          "layerName": "Link",
+          "targetBoardId": "325009cb-5f69-5973-9cb2-1ca93f70487c",
+          "targetBoardName": "Note: signed in — 768 — light"
+        }
+      ],
+      "liveStructure": "fail",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "choose-only-me",
+      "action": "Only me",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 768,
+      "theme": "dark",
+      "sourceBoardName": "Write a note: draft — 768 — dark",
+      "sourceBoardId": null,
+      "expectedBoardName": "Write a note: only me — 768 — dark",
+      "expectedBoardId": "f2db2a9a-ef02-5596-b404-a5ead779a676",
+      "declaredTargets": [],
+      "liveStructure": "blocked",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "save-only-me",
+      "action": "Save for only me",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 768,
+      "theme": "dark",
+      "sourceBoardName": "Write a note: only me — 768 — dark",
+      "sourceBoardId": "f2db2a9a-ef02-5596-b404-a5ead779a676",
+      "expectedBoardName": "Note: saved for only me — 768 — dark",
+      "expectedBoardId": "2fd05fac-b231-50a3-88b4-5b8cfb9e40d9",
+      "declaredTargets": [
+        {
+          "hotspotId": "1053c0a1-34e8-4a58-824a-421fb3a058e4",
+          "layerName": "Button",
+          "targetBoardId": "2fd05fac-b231-50a3-88b4-5b8cfb9e40d9",
+          "targetBoardName": "Note: saved for only me — 768 — dark"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "return-to-owner",
+      "action": "On-board Back to Notes",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 768,
+      "theme": "dark",
+      "sourceBoardName": "Note: saved for only me — 768 — dark",
+      "sourceBoardId": "2fd05fac-b231-50a3-88b4-5b8cfb9e40d9",
+      "expectedBoardName": "Notes: owner — 768 — dark",
+      "expectedBoardId": null,
+      "declaredTargets": [],
+      "liveStructure": "fail",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "browser-back-from-preview",
+      "action": "Browser Back after Preview",
+      "actionKind": "browser-history",
+      "boardWidthPx": 768,
+      "theme": "dark",
+      "sourceBoardName": "Note: response preview — 768 — dark",
+      "sourceBoardId": "09117920-981b-5400-a28b-951c85738b9e",
+      "expectedBoardName": "Note: signed in — 768 — dark",
+      "expectedBoardId": null,
+      "declaredTargets": [],
+      "liveStructure": "not-applicable",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "browser-back-from-save",
+      "action": "Browser Back after Save for only me",
+      "actionKind": "browser-history",
+      "boardWidthPx": 768,
+      "theme": "dark",
+      "sourceBoardName": "Note: saved for only me — 768 — dark",
+      "sourceBoardId": "2fd05fac-b231-50a3-88b4-5b8cfb9e40d9",
+      "expectedBoardName": "Write a note: only me — 768 — dark",
+      "expectedBoardId": "f2db2a9a-ef02-5596-b404-a5ead779a676",
+      "declaredTargets": [],
+      "liveStructure": "not-applicable",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "preview",
+      "action": "Preview",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1280,
+      "theme": "light",
+      "sourceBoardName": "Note: signed in — 1280 — light",
+      "sourceBoardId": "6c419ea6-9a3a-5479-a599-99b9ed44c3d5",
+      "expectedBoardName": "Note: response preview — 1280 — light",
+      "expectedBoardId": "fa10098f-e53a-51f9-9d13-40f81543ad0b",
+      "declaredTargets": [
+        {
+          "hotspotId": "b39963b5-5207-4cc8-acb4-4edf01129216",
+          "layerName": "Link",
+          "targetBoardId": "fa10098f-e53a-51f9-9d13-40f81543ad0b",
+          "targetBoardName": "Note: response preview — 1280 — light"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "edit-response",
+      "action": "Edit",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1280,
+      "theme": "light",
+      "sourceBoardName": "Note: response preview — 1280 — light",
+      "sourceBoardId": "fa10098f-e53a-51f9-9d13-40f81543ad0b",
+      "expectedBoardName": "Note: signed in — 1280 — light",
+      "expectedBoardId": "6c419ea6-9a3a-5479-a599-99b9ed44c3d5",
+      "declaredTargets": [
+        {
+          "hotspotId": "72563c9d-f55b-5cae-943e-8e6b2d4d86ab",
+          "layerName": "Link",
+          "targetBoardId": "6c419ea6-9a3a-5479-a599-99b9ed44c3d5",
+          "targetBoardName": "Note: signed in — 1280 — light"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "choose-only-me",
+      "action": "Only me",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1280,
+      "theme": "light",
+      "sourceBoardName": "Write a note: draft — 1280 — light",
+      "sourceBoardId": "05927d21-90dd-51ca-adb5-7f3fe2ddc95a",
+      "expectedBoardName": "Write a note: only me — 1280 — light",
+      "expectedBoardId": "5ccea0d3-ef0d-5104-8032-2660674d6875",
+      "declaredTargets": [
+        {
+          "hotspotId": "ecb8cdb6-2cba-4130-9b9c-724721bf0a3d",
+          "layerName": "hotspot: vis:m → Write a note: only me — 1280 — light",
+          "targetBoardId": "5ccea0d3-ef0d-5104-8032-2660674d6875",
+          "targetBoardName": "Write a note: only me — 1280 — light"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "save-only-me",
+      "action": "Save for only me",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1280,
+      "theme": "light",
+      "sourceBoardName": "Write a note: only me — 1280 — light",
+      "sourceBoardId": "5ccea0d3-ef0d-5104-8032-2660674d6875",
+      "expectedBoardName": "Note: saved for only me — 1280 — light",
+      "expectedBoardId": "419c62c0-f750-509f-afe2-3ccc89014ecf",
+      "declaredTargets": [
+        {
+          "hotspotId": "518b14c2-8b49-41b5-b1b4-d7e3d600b0d1",
+          "layerName": "Button",
+          "targetBoardId": "419c62c0-f750-509f-afe2-3ccc89014ecf",
+          "targetBoardName": "Note: saved for only me — 1280 — light"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "return-to-owner",
+      "action": "On-board Back to Notes",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1280,
+      "theme": "light",
+      "sourceBoardName": "Note: saved for only me — 1280 — light",
+      "sourceBoardId": "419c62c0-f750-509f-afe2-3ccc89014ecf",
+      "expectedBoardName": "Notes: owner — 1280 — light",
+      "expectedBoardId": "772a7125-2250-5888-93a8-a7a6c6fc2cfb",
+      "declaredTargets": [
+        {
+          "hotspotId": "36c62c22-54bc-5d31-86b7-e94cba7f31bb",
+          "layerName": "hotspot: back → Notes: owner — 1280 — light",
+          "targetBoardId": "772a7125-2250-5888-93a8-a7a6c6fc2cfb",
+          "targetBoardName": "Notes: owner — 1280 — light"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "browser-back-from-preview",
+      "action": "Browser Back after Preview",
+      "actionKind": "browser-history",
+      "boardWidthPx": 1280,
+      "theme": "light",
+      "sourceBoardName": "Note: response preview — 1280 — light",
+      "sourceBoardId": "fa10098f-e53a-51f9-9d13-40f81543ad0b",
+      "expectedBoardName": "Note: signed in — 1280 — light",
+      "expectedBoardId": "6c419ea6-9a3a-5479-a599-99b9ed44c3d5",
+      "declaredTargets": [],
+      "liveStructure": "not-applicable",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "browser-back-from-save",
+      "action": "Browser Back after Save for only me",
+      "actionKind": "browser-history",
+      "boardWidthPx": 1280,
+      "theme": "light",
+      "sourceBoardName": "Note: saved for only me — 1280 — light",
+      "sourceBoardId": "419c62c0-f750-509f-afe2-3ccc89014ecf",
+      "expectedBoardName": "Write a note: only me — 1280 — light",
+      "expectedBoardId": "5ccea0d3-ef0d-5104-8032-2660674d6875",
+      "declaredTargets": [],
+      "liveStructure": "not-applicable",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "preview",
+      "action": "Preview",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1280,
+      "theme": "dark",
+      "sourceBoardName": "Note: signed in — 1280 — dark",
+      "sourceBoardId": "d21b1ec9-7696-50d7-b042-0ba4f31affc2",
+      "expectedBoardName": "Note: response preview — 1280 — dark",
+      "expectedBoardId": "8de3a55a-51d6-536c-a584-41b72ccbb07a",
+      "declaredTargets": [
+        {
+          "hotspotId": "fc247fea-681c-40fc-829a-53264cbd5e09",
+          "layerName": "Link",
+          "targetBoardId": "8de3a55a-51d6-536c-a584-41b72ccbb07a",
+          "targetBoardName": "Note: response preview — 1280 — dark"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "edit-response",
+      "action": "Edit",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1280,
+      "theme": "dark",
+      "sourceBoardName": "Note: response preview — 1280 — dark",
+      "sourceBoardId": "8de3a55a-51d6-536c-a584-41b72ccbb07a",
+      "expectedBoardName": "Note: signed in — 1280 — dark",
+      "expectedBoardId": "d21b1ec9-7696-50d7-b042-0ba4f31affc2",
+      "declaredTargets": [
+        {
+          "hotspotId": "2002f1f8-f92d-54ab-9648-c30acad2f040",
+          "layerName": "Link",
+          "targetBoardId": "d21b1ec9-7696-50d7-b042-0ba4f31affc2",
+          "targetBoardName": "Note: signed in — 1280 — dark"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "choose-only-me",
+      "action": "Only me",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1280,
+      "theme": "dark",
+      "sourceBoardName": "Write a note: draft — 1280 — dark",
+      "sourceBoardId": "f61a6bf9-3769-5361-85c7-f6fa04d24ed1",
+      "expectedBoardName": "Write a note: only me — 1280 — dark",
+      "expectedBoardId": "3d4e1f8c-1860-5404-97fa-d119c6021b69",
+      "declaredTargets": [
+        {
+          "hotspotId": "af598ff4-3b22-45b7-9474-0cb72ac3df8b",
+          "layerName": "hotspot: vis:m → Write a note: only me — 1280 — dark",
+          "targetBoardId": "3d4e1f8c-1860-5404-97fa-d119c6021b69",
+          "targetBoardName": "Write a note: only me — 1280 — dark"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "save-only-me",
+      "action": "Save for only me",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1280,
+      "theme": "dark",
+      "sourceBoardName": "Write a note: only me — 1280 — dark",
+      "sourceBoardId": "3d4e1f8c-1860-5404-97fa-d119c6021b69",
+      "expectedBoardName": "Note: saved for only me — 1280 — dark",
+      "expectedBoardId": "103557ee-dbbe-5792-9cb3-4b6cf9cc2789",
+      "declaredTargets": [
+        {
+          "hotspotId": "884e84bf-fe2e-4a8f-b495-f260c0141af2",
+          "layerName": "Button",
+          "targetBoardId": "103557ee-dbbe-5792-9cb3-4b6cf9cc2789",
+          "targetBoardName": "Note: saved for only me — 1280 — dark"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "return-to-owner",
+      "action": "On-board Back to Notes",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1280,
+      "theme": "dark",
+      "sourceBoardName": "Note: saved for only me — 1280 — dark",
+      "sourceBoardId": "103557ee-dbbe-5792-9cb3-4b6cf9cc2789",
+      "expectedBoardName": "Notes: owner — 1280 — dark",
+      "expectedBoardId": "06e707d8-df59-52ea-aea7-6548b3151815",
+      "declaredTargets": [
+        {
+          "hotspotId": "a1ab1f5c-24ad-556f-9f0c-37e6fd414c89",
+          "layerName": "hotspot: back → Notes: owner — 1280 — dark",
+          "targetBoardId": "06e707d8-df59-52ea-aea7-6548b3151815",
+          "targetBoardName": "Notes: owner — 1280 — dark"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "browser-back-from-preview",
+      "action": "Browser Back after Preview",
+      "actionKind": "browser-history",
+      "boardWidthPx": 1280,
+      "theme": "dark",
+      "sourceBoardName": "Note: response preview — 1280 — dark",
+      "sourceBoardId": "8de3a55a-51d6-536c-a584-41b72ccbb07a",
+      "expectedBoardName": "Note: signed in — 1280 — dark",
+      "expectedBoardId": "d21b1ec9-7696-50d7-b042-0ba4f31affc2",
+      "declaredTargets": [],
+      "liveStructure": "not-applicable",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "browser-back-from-save",
+      "action": "Browser Back after Save for only me",
+      "actionKind": "browser-history",
+      "boardWidthPx": 1280,
+      "theme": "dark",
+      "sourceBoardName": "Note: saved for only me — 1280 — dark",
+      "sourceBoardId": "103557ee-dbbe-5792-9cb3-4b6cf9cc2789",
+      "expectedBoardName": "Write a note: only me — 1280 — dark",
+      "expectedBoardId": "3d4e1f8c-1860-5404-97fa-d119c6021b69",
+      "declaredTargets": [],
+      "liveStructure": "not-applicable",
+      "selectedForWalkthrough": true,
+      "walkthroughAt1933": "blocked",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "preview",
+      "action": "Preview",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1536,
+      "theme": "light",
+      "sourceBoardName": "Note: signed in — 1536 — light",
+      "sourceBoardId": "95f7da3c-86c9-5a66-9cd2-30ffd669a66a",
+      "expectedBoardName": "Note: response preview — 1536 — light",
+      "expectedBoardId": "0d2c89b0-5710-5a2f-9256-d7d59435bd75",
+      "declaredTargets": [
+        {
+          "hotspotId": "e8fd3d65-d020-5f98-a3f0-1b07088888c0",
+          "layerName": "Link",
+          "targetBoardId": "0d2c89b0-5710-5a2f-9256-d7d59435bd75",
+          "targetBoardName": "Note: response preview — 1536 — light"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "edit-response",
+      "action": "Edit",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1536,
+      "theme": "light",
+      "sourceBoardName": "Note: response preview — 1536 — light",
+      "sourceBoardId": "0d2c89b0-5710-5a2f-9256-d7d59435bd75",
+      "expectedBoardName": "Note: signed in — 1536 — light",
+      "expectedBoardId": "95f7da3c-86c9-5a66-9cd2-30ffd669a66a",
+      "declaredTargets": [
+        {
+          "hotspotId": "e2831db3-1fe7-5f51-b6c1-792d781c93d2",
+          "layerName": "Link",
+          "targetBoardId": "95f7da3c-86c9-5a66-9cd2-30ffd669a66a",
+          "targetBoardName": "Note: signed in — 1536 — light"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "choose-only-me",
+      "action": "Only me",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1536,
+      "theme": "light",
+      "sourceBoardName": "Write a note: draft — 1536 — light",
+      "sourceBoardId": "6aa4df45-4595-5fb2-be4f-b0ea3c8cc678",
+      "expectedBoardName": "Write a note: only me — 1536 — light",
+      "expectedBoardId": "83b5cae2-fb3d-5d0d-a101-4b3de9a78b76",
+      "declaredTargets": [
+        {
+          "hotspotId": "ad76e2de-c472-4590-beea-d4ef7a550126",
+          "layerName": "hotspot: vis:m → Write a note: only me — 1536 — light",
+          "targetBoardId": "83b5cae2-fb3d-5d0d-a101-4b3de9a78b76",
+          "targetBoardName": "Write a note: only me — 1536 — light"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "save-only-me",
+      "action": "Save for only me",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1536,
+      "theme": "light",
+      "sourceBoardName": "Write a note: only me — 1536 — light",
+      "sourceBoardId": "83b5cae2-fb3d-5d0d-a101-4b3de9a78b76",
+      "expectedBoardName": "Note: saved for only me — 1536 — light",
+      "expectedBoardId": "fc027071-c283-5616-ad94-ebd097f8334b",
+      "declaredTargets": [
+        {
+          "hotspotId": "6bc0a71f-858e-46f5-a41e-cd7dd7895bac",
+          "layerName": "Button",
+          "targetBoardId": "fc027071-c283-5616-ad94-ebd097f8334b",
+          "targetBoardName": "Note: saved for only me — 1536 — light"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "return-to-owner",
+      "action": "On-board Back to Notes",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1536,
+      "theme": "light",
+      "sourceBoardName": "Note: saved for only me — 1536 — light",
+      "sourceBoardId": "fc027071-c283-5616-ad94-ebd097f8334b",
+      "expectedBoardName": "Notes: owner — 1536 — light",
+      "expectedBoardId": "cad81295-038a-559f-95ff-b9d78e0c1cec",
+      "declaredTargets": [],
+      "liveStructure": "fail",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "browser-back-from-preview",
+      "action": "Browser Back after Preview",
+      "actionKind": "browser-history",
+      "boardWidthPx": 1536,
+      "theme": "light",
+      "sourceBoardName": "Note: response preview — 1536 — light",
+      "sourceBoardId": "0d2c89b0-5710-5a2f-9256-d7d59435bd75",
+      "expectedBoardName": "Note: signed in — 1536 — light",
+      "expectedBoardId": "95f7da3c-86c9-5a66-9cd2-30ffd669a66a",
+      "declaredTargets": [],
+      "liveStructure": "not-applicable",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "browser-back-from-save",
+      "action": "Browser Back after Save for only me",
+      "actionKind": "browser-history",
+      "boardWidthPx": 1536,
+      "theme": "light",
+      "sourceBoardName": "Note: saved for only me — 1536 — light",
+      "sourceBoardId": "fc027071-c283-5616-ad94-ebd097f8334b",
+      "expectedBoardName": "Write a note: only me — 1536 — light",
+      "expectedBoardId": "83b5cae2-fb3d-5d0d-a101-4b3de9a78b76",
+      "declaredTargets": [],
+      "liveStructure": "not-applicable",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "preview",
+      "action": "Preview",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1536,
+      "theme": "dark",
+      "sourceBoardName": "Note: signed in — 1536 — dark",
+      "sourceBoardId": "fc0e5f69-1a2f-54d5-b7bd-39f0c71c3c82",
+      "expectedBoardName": "Note: response preview — 1536 — dark",
+      "expectedBoardId": "17db1dc9-7b31-5f45-9af7-6453f769c956",
+      "declaredTargets": [
+        {
+          "hotspotId": "fc84eb3f-d19a-5c8e-9571-36d1f3a633f9",
+          "layerName": "Link",
+          "targetBoardId": "17db1dc9-7b31-5f45-9af7-6453f769c956",
+          "targetBoardName": "Note: response preview — 1536 — dark"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "edit-response",
+      "action": "Edit",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1536,
+      "theme": "dark",
+      "sourceBoardName": "Note: response preview — 1536 — dark",
+      "sourceBoardId": "17db1dc9-7b31-5f45-9af7-6453f769c956",
+      "expectedBoardName": "Note: signed in — 1536 — dark",
+      "expectedBoardId": "fc0e5f69-1a2f-54d5-b7bd-39f0c71c3c82",
+      "declaredTargets": [
+        {
+          "hotspotId": "20a1bad3-a0b2-5d66-82be-202030fd3449",
+          "layerName": "Link",
+          "targetBoardId": "fc0e5f69-1a2f-54d5-b7bd-39f0c71c3c82",
+          "targetBoardName": "Note: signed in — 1536 — dark"
+        }
+      ],
+      "liveStructure": "pass",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "choose-only-me",
+      "action": "Only me",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1536,
+      "theme": "dark",
+      "sourceBoardName": "Write a note: draft — 1536 — dark",
+      "sourceBoardId": null,
+      "expectedBoardName": "Write a note: only me — 1536 — dark",
+      "expectedBoardId": null,
+      "declaredTargets": [],
+      "liveStructure": "blocked",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "save-only-me",
+      "action": "Save for only me",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1536,
+      "theme": "dark",
+      "sourceBoardName": "Write a note: only me — 1536 — dark",
+      "sourceBoardId": null,
+      "expectedBoardName": "Note: saved for only me — 1536 — dark",
+      "expectedBoardId": "a8b90444-786d-50e1-a4e4-a4b83255a393",
+      "declaredTargets": [],
+      "liveStructure": "blocked",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "return-to-owner",
+      "action": "On-board Back to Notes",
+      "actionKind": "prototype-hotspot",
+      "boardWidthPx": 1536,
+      "theme": "dark",
+      "sourceBoardName": "Note: saved for only me — 1536 — dark",
+      "sourceBoardId": "a8b90444-786d-50e1-a4e4-a4b83255a393",
+      "expectedBoardName": "Notes: owner — 1536 — dark",
+      "expectedBoardId": null,
+      "declaredTargets": [],
+      "liveStructure": "fail",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "browser-back-from-preview",
+      "action": "Browser Back after Preview",
+      "actionKind": "browser-history",
+      "boardWidthPx": 1536,
+      "theme": "dark",
+      "sourceBoardName": "Note: response preview — 1536 — dark",
+      "sourceBoardId": "17db1dc9-7b31-5f45-9af7-6453f769c956",
+      "expectedBoardName": "Note: signed in — 1536 — dark",
+      "expectedBoardId": "fc0e5f69-1a2f-54d5-b7bd-39f0c71c3c82",
+      "declaredTargets": [],
+      "liveStructure": "not-applicable",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    },
+    {
+      "transition": "browser-back-from-save",
+      "action": "Browser Back after Save for only me",
+      "actionKind": "browser-history",
+      "boardWidthPx": 1536,
+      "theme": "dark",
+      "sourceBoardName": "Note: saved for only me — 1536 — dark",
+      "sourceBoardId": "a8b90444-786d-50e1-a4e4-a4b83255a393",
+      "expectedBoardName": "Write a note: only me — 1536 — dark",
+      "expectedBoardId": null,
+      "declaredTargets": [],
+      "liveStructure": "not-applicable",
+      "selectedForWalkthrough": false,
+      "walkthroughAt1933": "not-run",
+      "actualAction": null,
+      "loadedFrameEvidence": []
+    }
+  ]
+}

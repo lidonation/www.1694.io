@@ -13,18 +13,24 @@ import {
 const path = '/voting-center/subscriptions';
 type SubscriptionsResponse = SessionEcho & {
   enabled?: boolean;
-  items: { drep: string }[];
+  items: NotificationSubscription[];
 };
+/** A followed DRep with its published given name, when one could be read. */
+export type NotificationSubscription = { drep: string; name?: string | null };
 
-export function useNotificationSubscriptions(session: GovernanceSession) {
+export function useNotificationSubscriptions(
+  session: GovernanceSession | null | undefined,
+) {
   return useQuery({
     queryKey: votingCenterKey(
-      session.credential,
+      session?.credential ?? '',
       'subscriptions',
-      session.role,
+      session?.role,
     ),
     retry: false,
+    enabled: Boolean(session),
     queryFn: async ({ client, signal }) => {
+      if (!session) throw new Error('No governance session');
       const checked = await readNotificationRole<SubscriptionsResponse>(
         client,
         session,

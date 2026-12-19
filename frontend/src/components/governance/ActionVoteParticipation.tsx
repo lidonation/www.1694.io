@@ -121,7 +121,16 @@ function TurnoutPlot({
   );
 }
 
-function Ballots({ row, open }: { row: Ballot; open: boolean }) {
+function Ballots({
+  row,
+  open,
+  yesShare,
+}: {
+  row: Ballot;
+  open: boolean;
+  /** Yes share of non-abstaining stake required (0-1), marked on the chart. */
+  yesShare?: number;
+}) {
   const t = useTranslations('governanceActionDetail');
   const choice = useTranslations('votesTab');
   const vote = useTranslations('governanceReference.vote');
@@ -163,28 +172,46 @@ function Ballots({ row, open }: { row: Ballot; open: boolean }) {
     (sum, value) => sum + (value ?? BigInt(0)),
     BigInt(0),
   );
+  // Abstain sits outside active voting stake, so the line moves with it.
+  const abstain = available[2];
+  const marker =
+    yesShare !== undefined && total > BigInt(0) && abstain !== null
+      ? (yesShare * Number(total - abstain) * 100) / Number(total)
+      : null;
   return (
     <>
       {known > BigInt(0) && (
-        <div
-          aria-hidden="true"
-          data-ballot-chart=""
-          className="bg-surface-sunken flex h-3 overflow-hidden rounded-full"
-        >
-          {items.map(([label, , , tone], index) => {
-            const weight = available[index];
-            if (!weight) return null;
-            return (
-              <span
-                key={label}
-                data-ballot-segment={index}
-                className={tone}
-                style={{
-                  width: `${Number((weight * BigInt(1_000_000)) / known) / 10_000}%`,
-                }}
-              />
-            );
-          })}
+        <div className="relative">
+          <div
+            aria-hidden="true"
+            data-ballot-chart=""
+            className="bg-surface-sunken flex h-3 overflow-hidden rounded-full"
+          >
+            {items.map(([label, , , tone], index) => {
+              const weight = available[index];
+              if (!weight) return null;
+              return (
+                <span
+                  key={label}
+                  data-ballot-segment={index}
+                  className={tone}
+                  style={{
+                    width: `${Number((weight * BigInt(1_000_000)) / known) / 10_000}%`,
+                  }}
+                />
+              );
+            })}
+          </div>
+          {marker !== null && (
+            <span
+              aria-hidden="true"
+              data-ballot-threshold=""
+              className="border-text-primary absolute -top-1 -bottom-1 border-s-2"
+              style={{
+                insetInlineStart: `clamp(0px, calc(${marker}% - 1px), calc(100% - 2px))`,
+              }}
+            />
+          )}
         </div>
       )}
       <dl
@@ -521,6 +548,8 @@ export function ActionVoteParticipation({
                           <Ballots
                             row={ballot}
                             open={record.status === 'voting'}
+                            // TREASURY-01a: DReps alone decide an NCL, > 50%.
+                            yesShare={ncl && body === 'drep' ? 0.5 : undefined}
                           />
                         )}
                       </div>

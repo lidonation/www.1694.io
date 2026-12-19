@@ -176,6 +176,14 @@ function TimelineFeedSession({
     !failedSources.includes('chain') &&
     page.completeness?.delegations?.state === 'unavailable' &&
     (automatic || selected.includes('d'));
+  // Verified history with a stated edge: only the epochs past it are noted.
+  const delegationGap =
+    ready &&
+    !pendingSources.includes('chain') &&
+    !failedSources.includes('chain') &&
+    (automatic || !selected.length || selected.includes('d'))
+      ? page.completeness?.delegations
+      : undefined;
   // Only unavailable delegations were asked for: that is unknown, not empty.
   const onlyUnavailable =
     delegationsUnavailable &&
@@ -668,6 +676,18 @@ function TimelineFeedSession({
           {delegationsUnavailable ? (
             <p className="type-body-small text-text-secondary mb-4">
               {t('delegationsUnavailable')}
+            </p>
+          ) : null}
+          {delegationGap?.state === 'behind' ? (
+            <p className="type-body-small text-text-secondary mb-4">
+              {t('delegationsBehind', { epoch: delegationGap.throughEpoch })}
+            </p>
+          ) : null}
+          {delegationGap?.state === 'partial' ||
+          (delegationGap?.state === 'behind' &&
+            delegationGap.fromEpoch !== undefined) ? (
+            <p className="type-body-small text-text-secondary mb-4">
+              {t('delegationsPartial', { epoch: delegationGap.fromEpoch })}
             </p>
           ) : null}
           {ready && page.completeness?.pollResponses === 'unavailable' ? (

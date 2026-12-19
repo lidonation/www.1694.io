@@ -2849,6 +2849,8 @@
     "sourceFailedHelp": "Some activity could not be loaded. Missing entries are not shown as empty epochs.",
     "sourceLoading": "Loading {source}…",
     "delegationsUnavailable": "Delegation changes are not shown: no verified on-chain history of them is available yet.",
+    "delegationsBehind": "Delegation changes after epoch {epoch, number} are not shown yet: the verified on-chain history only reaches that epoch.",
+    "delegationsPartial": "Delegation changes before epoch {epoch, number} are not shown: this DRep has more history than one Timeline read allows.",
     "pollResponsesUnavailable": "CIP-179 poll responses are not shown: they cannot be read for this DRep right now.",
     "changesUnavailable": "Not available: no verified on-chain history of delegation changes yet."
   },

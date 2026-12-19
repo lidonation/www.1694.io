@@ -1,5 +1,9 @@
 # Preview governance read experiment (#558)
 
+**Status**: Retired 2026-12-19. ClickHouse is not used as a gateway analytics store; see
+lidonation `docs/adr/0002-retire-dbsync-clickhouse.md`. The evidence files under
+`experiments/governance-read/` were removed with it and remain in git history.
+
 ## Contract locked before implementation
 
 Target: `release/2.0.0`. Opt-in CLI only, using #557's durable inbox and canonical

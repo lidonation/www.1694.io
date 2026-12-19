@@ -25,6 +25,7 @@ import {
 } from './adder-notifications.controller';
 import { NotificationSubscriptionsController } from './notification-subscriptions.controller';
 import { NotificationSubscriptions } from './notification-subscriptions';
+import { DrepGatewayReads } from '../voter/drep-gateway-reads';
 
 let app: INestApplication;
 const owner = { role: 'delegator', credential: 'stake1owner' } as const;
@@ -72,6 +73,10 @@ beforeAll(async () => {
       { provide: GovernanceSessionService, useValue: sessions },
       { provide: NotificationSubscriptions, useValue: subscriptions },
       { provide: RuntimeConfigService, useValue: { isEnabled: () => false } },
+      {
+        provide: DrepGatewayReads,
+        useValue: { names: () => Promise.resolve(new Map()) },
+      },
     ],
   }).compile();
   app = module.createNestApplication({ bodyParser: false });

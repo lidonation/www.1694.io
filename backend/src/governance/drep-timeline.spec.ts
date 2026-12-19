@@ -106,7 +106,7 @@ describe('timeline epoch contract', () => {
     );
     expect(groups[0].items.map((entry) => entry.id)).toEqual(['new', 'old']);
   });
-  it('bundles a whole UTC day, preserves exact large amounts, and never invents missing stake', () => {
+  it('bundles small and unknown movements per UTC day, keeps ones at the Pulse floor apart, and never invents missing stake', () => {
     const entry = (
       id: string,
       type: string,
@@ -115,27 +115,42 @@ describe('timeline epoch contract', () => {
     ) => ({ id, type, timestamp, epochNo: 609, total_stake });
     const groups = groupTimelineEntries(
       [
-        entry('a', 'delegation', '2026-01-01T01:00:00Z', '9007199254740993'),
+        entry('a', 'delegation', '2026-01-01T01:00:00Z', '499999999'),
         entry('vote', 'voting_activity', '2026-01-01T02:00:00Z', null),
         entry('b', 'undelegation', '2026-01-01T03:00:00Z', '1'),
+        entry('big', 'delegation', '2026-01-01T04:00:00Z', '9007199254740993'),
+        entry('floor', 'undelegation', '2026-01-01T05:00:00Z', '500000000'),
         entry('c', 'delegation', '2026-01-02T01:00:00Z', null),
+        entry('d', 'delegation', '2026-01-02T02:00:00Z', null),
       ],
       609,
       609,
       [0, 432_000_000],
     );
-    const bundle = groups[0].items.find(
+    const bundles = groups[0].items.filter(
       (i) => i.type === 'bundled_delegations',
     );
-    expect(bundle).toMatchObject({
+    expect(bundles.find((i) => i.day === '2026-01-01')).toMatchObject({
       count: 2,
-      joinedLovelace: '9007199254740993',
+      joinedLovelace: '499999999',
       leftLovelace: '1',
-      netLovelace: '9007199254740992',
+      netLovelace: '499999998',
     });
-    expect(groups[0].items).toHaveLength(3);
-    expect(groups[0].items.find((i) => i.id === 'c')).toMatchObject({
-      total_stake: null,
+    // An unknown amount is never summed as zero.
+    expect(bundles.find((i) => i.day === '2026-01-02')).toMatchObject({
+      count: 2,
+      joinedLovelace: null,
+      netLovelace: null,
+    });
+    expect(groups[0].items.map((i) => i.id).sort()).toEqual([
+      'big',
+      'bundle-609-2026-01-01',
+      'bundle-609-2026-01-02',
+      'floor',
+      'vote',
+    ]);
+    expect(groups[0].items.find((i) => i.id === 'big')).toMatchObject({
+      total_stake: '9007199254740993',
     });
   });
 });

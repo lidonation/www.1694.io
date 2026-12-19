@@ -9,7 +9,9 @@ with no wallet, stake address, IP address or other user identifier.
 ## Switches
 
 Both live in the network's CI/CD file variables and reach the pods on the next
-deploy of that environment. Neither is a CMS or runtime setting.
+deploy of that environment, even when no image changed: the chart rolls the
+API pods when any `ADA_HANDLE_*` value changes and the website pods when any
+`NEXT_PUBLIC_*` value changes. Neither is a CMS or runtime setting.
 
 | Variable | File variable | Off | On |
 | --- | --- | --- | --- |
@@ -32,7 +34,7 @@ Supporting backend settings, set once per network:
 - The Handle API allows 5 requests per second per caller. All API replicas of a
   network share one Redis-coordinated budget of 4 per second, so scaling the API
   does not raise outbound traffic.
-- Answers are cached in Redis: found 12 hours, none 24 hours, failures not cached.
+- Answers are cached in Redis: found 12 hours, none 24 hours. A Handle API failure is retried after 10 minutes; `busy` (our own queue was full, no provider call made) after 1 minute.
   A cold cache after a Redis change refills over the first busy hours.
 - Each browser may make 60 lookups per minute; checked answers are remembered for
   10 minutes, so scrolling and remounts do not ask again.
@@ -40,7 +42,7 @@ Supporting backend settings, set once per network:
   minute) for outcome counts: `ok`, `not_found`, `rate_limited`, `catching_up`,
   `timeout`, `upstream`, `malformed`, `busy`. Persistent `rate_limited` or
   `busy` means the budget is saturated: lower traffic or roll back, never raise
-  the rate above 4.
+  the rate above 4. The Handle API's free tier allows 5 per second with no key; more needs the Handle team's agreement or a self-hosted Handle API.
 
 ## Roll out
 

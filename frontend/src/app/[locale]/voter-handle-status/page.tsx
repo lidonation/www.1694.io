@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { VoterHandleStatus } from '@/components/voters/VoterHandleStatus';
 import { isLocale } from '@/constants/locales';
+import { adaHandlesEnabled } from '@/lib/adaHandleSwitch';
 import { siteTitle } from '@/lib/brandMetadata';
 import { voterHandleName } from '@/lib/voterHandle';
 export const dynamic = 'force-dynamic';
@@ -31,6 +32,8 @@ export async function generateMetadata({
 
 /** The loopback page behind `/voters/$name`'s 404 and 503 (voterHandleRoute). */
 export default async function VoterHandleStatusPage({ searchParams }: Props) {
+  // With the site switch off no route leads here; do not echo a handle.
+  if (!adaHandlesEnabled()) notFound();
   const query = await searchParams;
   // Only a valid name is echoed back to the reader.
   const handle = voterHandleName(`$${query.handle ?? ''}`) || '';

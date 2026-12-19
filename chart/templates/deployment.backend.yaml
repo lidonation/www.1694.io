@@ -24,6 +24,16 @@ spec:
       annotations:
         checksum/community-feedback: {{ $feedback | sha256sum | quote }}
         checksum/analytics: {{ include (print $.Template.BasePath "/configmap.analytics.yaml") . | sha256sum | quote }}
+        {{- /* Roll pods when an ADA_HANDLE_* value in backend_env changes: the rollback runbook turns the API switch off with a redeploy (#753), and a Secret update alone never restarts running pods. */}}
+        {{- $backendSecret := include (print $.Template.BasePath "/secret.backend.yaml") . | fromYaml }}
+        {{- $backendData := $backendSecret.data | default dict }}
+        {{- $handleEnv := list }}
+        {{- range $key := keys $backendData | sortAlpha }}
+        {{- if hasPrefix "ADA_HANDLE_" $key }}
+        {{- $handleEnv = append $handleEnv (printf "%s=%s" $key (index $backendData $key)) }}
+        {{- end }}
+        {{- end }}
+        checksum/ada-handle-env: {{ join "\n" $handleEnv | sha256sum | quote }}
       labels:
         app: "nestjs"
         service: "{{ .Values.backend.labels.service }}"
