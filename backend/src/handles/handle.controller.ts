@@ -35,6 +35,7 @@ import {
   canonicalDrepId,
 } from './drep-handle-mappings';
 import type { HandleBatch, ResolvedHandle } from './handle-api';
+import { HandleBackfill } from './handle-backfill';
 import { HandleCache } from './handle-cache';
 import { HandleClient } from './handle-client';
 import { handleNetworkId, handleRuntime } from './handle-contract';
@@ -99,6 +100,7 @@ export class HandleController {
     private readonly resolver: DefaultHandleResolver,
     @Inject(DrepHandleIndex) private readonly index: DrepHandleIndex,
     @Inject(HandleClient) private readonly client: HandleClient,
+    @Inject(HandleBackfill) private readonly backfill: HandleBackfill,
   ) {
     this.runtime = handleRuntime(config);
   }
@@ -129,12 +131,15 @@ export class HandleController {
     const results: HandleBatch['results'] = {};
     const pending = new Set(parsed.data.addresses);
     const jobs = Array.from(groups, async ([key, aliases]) => {
-      const answer = await this.cache.lookup(key, () =>
+      const load = () =>
         key.startsWith('drep1')
           ? this.index.lookup(key)
-          : this.resolver.resolve(key),
-      );
-      if (answer.kind === 'unavailable') return;
+          : this.resolver.resolve(key);
+      const answer = await this.cache.lookup(key, load);
+      if (answer.kind === 'unavailable') {
+        if (answer.reason === 'busy') this.backfill.schedule(key, load);
+        return;
+      }
       for (const alias of aliases) {
         results[alias] =
           answer.kind === 'not_found'
