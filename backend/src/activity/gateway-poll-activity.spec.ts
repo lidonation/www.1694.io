@@ -74,4 +74,27 @@ describe('survey activity gateway contract', () => {
       ),
     ).rejects.toMatchObject({ status: 503 });
   });
+
+  it('asks the gateway for one kind and rejects a row of another', async () => {
+    const published = {
+      ...sample,
+      kind: 'poll_published',
+      survey_tx_hash: sample.tx_hash,
+      survey_index: sample.index,
+    };
+    const source = fixture({ data: [published] });
+    await expect(
+      readPollEvents(chain(source), { order: 'desc', kind: 'poll_published' }),
+    ).resolves.toEqual([published]);
+    expect(source.readGatewayGovernance).toHaveBeenCalledWith(
+      'surveys/activity',
+      { order: 'desc', kind: 'poll_published', limit: 100 },
+    );
+    await expect(
+      readPollEvents(chain(fixture({ data: [sample] })), {
+        order: 'desc',
+        kind: 'poll_published',
+      }),
+    ).rejects.toMatchObject({ status: 503 });
+  });
 });

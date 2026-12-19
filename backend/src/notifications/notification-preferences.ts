@@ -24,6 +24,7 @@ export const notificationEventSchema = z.enum([
   'delegated-drep-vote',
   'drep-reply',
   'new-action',
+  'new-poll',
   'deadline',
   'note-hidden',
   'report-decided',
@@ -47,6 +48,10 @@ const EVENTS: Record<
   'delegated-drep-vote': { channels: ALL, roles: ['delegator'] },
   'drep-reply': { channels: ALL, roles: ['delegator'] },
   'new-action': { channels: ALL, roles: ['drep', 'delegator'] },
+  'new-poll': {
+    channels: ALL,
+    roles: ['drep', 'delegator', 'spo', 'committee'],
+  },
   deadline: { channels: ALL, roles: ['drep', 'delegator'] },
   // Account and moderation notices: their recipient is always told in the inbox.
   'note-hidden': { channels: ALL, fixed: ['site'] },
@@ -58,6 +63,7 @@ const NOTICE_EVENT: Record<VotingCenterNoticeEvent['kind'], NotificationEvent> =
   {
     GovActionIndexed: 'new-action',
     SurveySettled: 'new-action',
+    PollPublished: 'new-poll',
     EpochStarted: 'deadline',
     ActionFinalDay: 'deadline',
     DRepVoteSeen: 'delegated-drep-vote',

@@ -3,7 +3,15 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Interval } from '@nestjs/schedule';
 import { bech32 } from 'bech32';
 import { DataSource } from 'typeorm';
+import {
+  COMMITTEE_MEMBER,
+  DREP,
+  STAKE_POOL,
+  STAKEHOLDER,
+} from '../action-surveys/action-surveys.contract';
 import { ActionSurveysService } from '../action-surveys/action-surveys.service';
+import { surveyKey } from '../action-surveys/gateway-surveys';
+import { readPollEvents } from '../activity/gateway-poll-activity';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { readActionSummaries } from '../governance-actions/action-summaries';
@@ -31,6 +39,17 @@ import {
 export const ACTION_NOTICE_INTERVAL_MS = 5 * 60_000;
 // Written on the first run, so a later run never mistakes an empty backlog for a fresh start.
 const STARTED = { ref: '', stage: 'opened' } as const;
+const POLLS_STARTED = { ref: '', stage: 'poll' } as const;
+/** Polls published within this window are announced; older ones are not looked for. */
+export const POLL_LOOKBACK_SECONDS = 10 * 24 * 60 * 60;
+/** CIP-179 role codes and the Voting Center role that answers for each. */
+const POLL_ROLE: Record<number, GovernanceIdentity['role']> = {
+  [DREP]: 'drep',
+  [STAKE_POOL]: 'spo',
+  [COMMITTEE_MEMBER]: 'committee',
+  [STAKEHOLDER]: 'delegator',
+};
+const ALL_POLL_ROLES = [DREP, STAKE_POOL, COMMITTEE_MEMBER, STAKEHOLDER];
 const REMINDERS: ReadonlySet<ActionStage> = new Set([
   'final-epoch',
   'final-day',
@@ -96,15 +115,98 @@ export class GovernanceActionNotices {
     if (this.running || !this.runtimeConfig.isEnabled('adder-notifications'))
       return;
     this.running = true;
+    const now = new Date();
     try {
-      await this.produce(new Date());
-    } catch (error) {
       // The next tick retries: nothing is recorded for a stage that failed.
-      this.logger.warn(
-        `Action notices skipped (${gatewayFailureReason(error)})`,
-      );
+      for (const [label, run] of [
+        ['Action', () => this.produce(now)],
+        ['Poll', () => this.producePolls(now)],
+      ] as const) {
+        try {
+          await run();
+        } catch (error) {
+          this.logger.warn(
+            `${label} notices skipped (${gatewayFailureReason(error)})`,
+          );
+        }
+      }
     } finally {
       this.running = false;
+    }
+  }
+
+  /**
+   * Invites the roles a new standalone CIP-179 poll asks to answer it. Polls linked to
+   * an action, and the platform's own action surveys, are announced with their action.
+   * Reads the gateway's poll feed only while Pulse may (the `activity-feed-cip179` switch).
+   */
+  async producePolls(now: Date) {
+    if (!this.runtimeConfig.isEnabled('activity-feed-cip179')) return;
+    const since = Math.floor(now.getTime() / 1000) - POLL_LOOKBACK_SECONDS;
+    const [{ epoch }, events] = await Promise.all([
+      this.gateway.point(),
+      readPollEvents(
+        this.chain,
+        { order: 'desc', kind: 'poll_published' },
+        (_, at) => at < since,
+      ),
+    ]);
+    const published = new Map(
+      events.map((e) => [surveyKey(e.tx_hash, e.index), e]),
+    );
+    const [done, firstRun] = await Promise.all([
+      this.receipts([...published.keys()]),
+      this.firstRun(POLLS_STARTED),
+    ]);
+    const fresh = [...published].filter(([ref]) => !done.has(`${ref}:poll`));
+    if (firstRun) {
+      await this.record([
+        ...fresh.map(([ref]) => ({ ref, stage: 'poll' as const })),
+        POLLS_STARTED,
+      ]);
+      return;
+    }
+    if (!fresh.length) return;
+    const source = this.surveys.source();
+    const [details, recipients] = await Promise.all([
+      source.surveys.details(
+        fresh.map(([, e]) => ({ txHash: e.tx_hash, index: e.index })),
+      ),
+      this.pollRecipients(),
+    ]);
+    for (const [ref, e] of fresh) {
+      const poll = details.get(surveyKey(e.tx_hash, e.index));
+      // Not indexed yet: asked again on the next run.
+      if (!poll) continue;
+      const standalone =
+        poll.valid &&
+        !poll.cancellation &&
+        !poll.linked_actions.some((link) => link.valid) &&
+        (!source.owner || poll.owner?.hash !== source.owner) &&
+        (poll.end_epoch === null || poll.end_epoch >= epoch);
+      const asked = new Set(
+        (poll.eligible_roles?.length ? poll.eligible_roles : ALL_POLL_ROLES)
+          .map((code) => POLL_ROLE[code])
+          .filter(Boolean),
+      );
+      await this.emit(
+        ref,
+        'poll',
+        standalone
+          ? {
+              kind: 'PollPublished',
+              poll: {
+                txHash: e.tx_hash,
+                index: e.index,
+                title: poll.title?.trim() || e.title.trim() || 'A poll',
+                endEpoch: poll.end_epoch,
+              },
+              recipients: recipients.filter((r) => asked.has(r.role)),
+              at: now,
+              epoch,
+            }
+          : null,
+      );
     }
   }
 
@@ -227,10 +329,11 @@ export class GovernanceActionNotices {
     }
   }
 
+  /** Records the stage once; its notices, if any, are written in the same transaction. */
   private async emit(
     ref: string,
-    stage: ActionStage,
-    event: VotingCenterNoticeEvent,
+    stage: ActionStage | 'poll',
+    event: VotingCenterNoticeEvent | null,
   ) {
     await this.db.transaction(async (db) => {
       await db.query(NOTIFICATION_LOCK);
@@ -239,11 +342,11 @@ export class GovernanceActionNotices {
         ON CONFLICT DO NOTHING RETURNING action_id`,
         [ref, stage],
       );
-      if (claimed.length) await this.notices.accept(event, db);
+      if (claimed.length && event) await this.notices.accept(event, db);
     });
   }
 
-  private async record(stages: { ref: string; stage: ActionStage }[]) {
+  private async record(stages: { ref: string; stage: ActionStage | 'poll' }[]) {
     await this.db.query(
       `INSERT INTO notification_action_receipt (action_id, stage)
       SELECT * FROM unnest($1::text[], $2::text[]) ON CONFLICT DO NOTHING`,
@@ -259,12 +362,20 @@ export class GovernanceActionNotices {
     return new Set(rows.map((r) => `${r.action_id}:${r.stage}`));
   }
 
-  private async firstRun() {
+  private async firstRun(marker: { ref: string; stage: string } = STARTED) {
     const rows: unknown[] = await this.db.query(
       'SELECT 1 FROM notification_action_receipt WHERE action_id = $1 AND stage = $2',
-      [STARTED.ref, STARTED.stage],
+      [marker.ref, marker.stage],
     );
     return rows.length === 0;
+  }
+
+  private async pollRecipients(): Promise<GovernanceIdentity[]> {
+    return this.db.query(
+      `SELECT role, credential FROM notification_recipient
+      WHERE role = ANY($1::text[]) ORDER BY recipient`,
+      [Object.values(POLL_ROLE)],
+    );
   }
 
   private async recipients() {

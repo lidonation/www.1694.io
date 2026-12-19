@@ -39,7 +39,12 @@ const unavailable = () =>
   new ServiceUnavailableException(
     'Poll activity is unavailable from the Cardano gateway.',
   );
-type Query = { order: 'asc' | 'desc'; at?: number; drep?: string };
+type Query = {
+  order: 'asc' | 'desc';
+  at?: number;
+  drep?: string;
+  kind?: PollEvent['kind'];
+};
 
 /** Each request is verified by BlockfrostService. No responder identity enters this projection. */
 export async function readPollEvents(
@@ -63,6 +68,7 @@ export async function readPollEvents(
         const last = rows.at(-1);
         if (
           (query.drep && row.kind !== 'poll_response') ||
+          (query.kind && row.kind !== query.kind) ||
           ids.has(kindId(row)) ||
           (last &&
             (query.order === 'asc' ? last.at > row.at : last.at < row.at))

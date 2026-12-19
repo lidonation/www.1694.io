@@ -26,6 +26,7 @@ import { AdderNotifications1797001007000 } from '../migrations/1797001007000-Add
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
+import { PollNotices1797001102000 } from '../migrations/1797001102000-PollNotices';
 import { ChatDelivery } from '../notifications/chat-delivery';
 import { NotificationPreferences } from '../notifications/notification-preferences';
 import {
@@ -39,6 +40,15 @@ const reads = vi.hoisted(() => ({
   votes: new Map<string, string[]>(),
   answers: new Map<string, string[]>(),
   broken: new Set<string>(),
+  polls: [] as {
+    kind: 'poll_published' | 'poll_response';
+    tx_hash: string;
+    index: number;
+    title: string;
+  }[],
+  pollFeed: 0,
+  pollQuery: {},
+  surveys: new Map<string, Record<string, unknown>>(),
 }));
 vi.mock('../voting-center/drep-queue.chain', () => ({
   drepVotes: (_: unknown, credential: string, refs: string[]) =>
@@ -65,6 +75,13 @@ vi.mock('../voting-center/delegator-signals', () => ({
             tx_index: 0,
           })),
         }),
+}));
+vi.mock('../activity/gateway-poll-activity', () => ({
+  readPollEvents: (_: unknown, query: Record<string, unknown>) => {
+    reads.pollFeed += 1;
+    reads.pollQuery = query;
+    return Promise.resolve(reads.polls);
+  },
 }));
 vi.mock('../governance-actions/action-summaries', () => ({
   readActionSummaries: (_: unknown, refs: string[]) =>
@@ -130,7 +147,21 @@ const gateway = {
     ),
 } as unknown as GatewayActions;
 const surveys = {
-  source: () => ({}),
+  source: () => ({
+    owner: 'f'.repeat(56),
+    surveys: {
+      details: (wanted: { txHash: string; index: number }[]) =>
+        Promise.resolve(
+          new Map(
+            wanted.flatMap(({ txHash, index }) => {
+              const key = `${txHash}#${index}`;
+              const found = reads.surveys.get(key);
+              return found ? [[key, found]] : [];
+            }),
+          ),
+        ),
+    },
+  }),
   roleAssignments: (_: number, listed: { tx_hash: string }[]) =>
     Promise.resolve(
       new Map(
@@ -148,6 +179,14 @@ const producer = new GovernanceActionNotices(
   surveys,
   notices,
   { isEnabled: () => true },
+);
+const withoutFeed = new GovernanceActionNotices(
+  db,
+  gateway,
+  {} as BlockfrostService,
+  surveys,
+  notices,
+  { isEnabled: (id: string) => id !== 'activity-feed-cip179' },
 );
 
 const inbox = (): Promise<{ recipient: string; dedupeKey: string }[]> =>
@@ -185,6 +224,7 @@ beforeAll(async () => {
     await new NotificationPreferences1797001015000().up(runner);
     await new DiscordNotifications1797001016754().up(runner);
     await new GovernanceActionNotices1797001101000().up(runner);
+    await new PollNotices1797001102000().up(runner);
   } finally {
     await runner.release();
   }
@@ -199,6 +239,10 @@ beforeEach(async () => {
   reads.votes.clear();
   reads.answers.clear();
   reads.broken.clear();
+  reads.polls = [];
+  reads.pollFeed = 0;
+  reads.pollQuery = {};
+  reads.surveys.clear();
   if (db.isInitialized)
     await db.query(
       `TRUNCATE notification, notification_preference, notification_telegram_link,
@@ -535,5 +579,108 @@ describe.skipIf(!url)('Governance action producer (real PostgreSQL)', () => {
         .map((r) => r.recipient)
         .sort(),
     ).toEqual([noticeRecipient(voter), noticeRecipient(idle)].sort());
+  });
+});
+
+describe.skipIf(!url)('Standalone poll notices (real PostgreSQL)', () => {
+  const pool = { role: 'spo', credential: 'pool1test' } as const;
+  const poll = (c: string, detail: Record<string, unknown> = {}) => {
+    const txHash = c.repeat(64);
+    reads.polls.push({
+      kind: 'poll_published',
+      tx_hash: txHash,
+      index: 0,
+      title: `Feed title ${c}`,
+    });
+    reads.surveys.set(`${txHash}#0`, {
+      tx_hash: txHash,
+      survey_index: 0,
+      title: `Poll ${c}`,
+      valid: true,
+      cancellation: null,
+      linked_actions: [],
+      owner: { kind: 0, hash: '1'.repeat(56) },
+      end_epoch: 640,
+      eligible_roles: [0, 3],
+      ...detail,
+    });
+    return `${txHash}#0`;
+  };
+  const invited = async () =>
+    (await inbox())
+      .filter((n) => n.dedupeKey.startsWith('new-poll:'))
+      .map((n) => n.recipient)
+      .sort();
+  const registerAll = () =>
+    Promise.all([voter, answerer, pool].map((o) => notices.register(o)));
+
+  it('records the open polls silently on the first run, then invites only the roles a new poll asks, once', async () => {
+    await registerAll();
+    poll('1');
+    await producer.producePolls(now);
+    expect(await invited()).toEqual([]);
+    const fresh = poll('2');
+    await producer.producePolls(now);
+    await producer.producePolls(now);
+    expect(await invited()).toEqual(
+      [noticeRecipient(voter), noticeRecipient(answerer)].sort(),
+    );
+    expect(await inbox()).toContainEqual({
+      recipient: noticeRecipient(voter),
+      dedupeKey: `new-poll:drep:${fresh}`,
+    });
+  });
+
+  it('asks every role when the poll names none', async () => {
+    await registerAll();
+    await producer.producePolls(now);
+    poll('3', { eligible_roles: null });
+    await producer.producePolls(now);
+    expect(await invited()).toEqual(
+      [voter, answerer, pool].map(noticeRecipient).sort(),
+    );
+  });
+
+  it('leaves action surveys, platform surveys, cancelled, invalid and closed polls to their own notices', async () => {
+    await registerAll();
+    await producer.producePolls(now);
+    poll('4', {
+      linked_actions: [{ tx_hash: 'a'.repeat(64), index: 0, valid: true }],
+    });
+    poll('5', { owner: { kind: 0, hash: 'f'.repeat(56) } });
+    poll('6', { cancellation: { tx: 'x' } });
+    poll('7', { valid: false });
+    poll('8', { end_epoch: 600 });
+    await producer.producePolls(now);
+    expect(await invited()).toEqual([]);
+    const receipts: { count: string }[] = await db.query(
+      "SELECT count(*) FROM notification_action_receipt WHERE stage = 'poll' AND action_id <> ''",
+    );
+    expect(Number(receipts[0].count)).toBe(5);
+  });
+
+  it('asks again later about a poll the gateway has not indexed yet', async () => {
+    await registerAll();
+    await producer.producePolls(now);
+    const late = poll('9');
+    const detail = reads.surveys.get(late) ?? {};
+    reads.surveys.delete(late);
+    await producer.producePolls(now);
+    expect(await invited()).toEqual([]);
+    reads.surveys.set(late, detail);
+    await producer.producePolls(now);
+    expect(await invited()).toHaveLength(2);
+  });
+
+  it('asks the gateway for publications only, newest first', async () => {
+    await producer.producePolls(now);
+    expect(reads.pollQuery).toEqual({ order: 'desc', kind: 'poll_published' });
+  });
+
+  it('reads no poll feed unless the verified feed is switched on', async () => {
+    await registerAll();
+    poll('b');
+    await withoutFeed.producePolls(now);
+    expect(reads.pollFeed).toBe(0);
   });
 });

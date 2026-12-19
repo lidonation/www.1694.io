@@ -8,6 +8,13 @@ export type Action = {
   type: string;
   expiry: number;
 };
+/** A standalone CIP-179 poll, not linked to a governance action. */
+export type Poll = {
+  txHash: string;
+  index: number;
+  title: string;
+  endEpoch: number | null;
+};
 type ActionEvent = { action: Action };
 type Delegator = GovernanceIdentity & { role: 'delegator' };
 
@@ -24,6 +31,12 @@ export type VotingCenterNoticeEvent = { at: Date; epoch?: number } & (
       actions: (ActionEvent & {
         participants: { recipient: GovernanceIdentity; completed: boolean }[];
       })[];
+    }
+  | {
+      kind: 'PollPublished';
+      poll: Poll;
+      /** Only identities whose role the poll asks to answer. */
+      recipients: GovernanceIdentity[];
     }
   | ({
       kind: 'ActionFinalDay';

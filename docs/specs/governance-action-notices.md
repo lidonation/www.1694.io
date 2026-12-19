@@ -34,6 +34,30 @@ producer created those notices, and Telegram and Discord carried only followed-D
   on Mainnet). Telegram gets plain text; Discord gets Markdown with the link's embed
   suppressed. Without a valid HTTPS origin, site links are left out of chat messages.
 
+- R6: When a standalone CIP-179 poll is published (valid, not cancelled, not linked to an
+  action, not one of the platform's own action surveys, and still open), every known
+  identity whose role the poll asks to answer gets "New poll to answer", once, linking to
+  the poll. A poll naming no roles asks every role. Grid row: "A new poll you can answer
+  opens" (`new-poll`), on every channel, for DReps, delegators, SPOs and committee members.
+
+## Polls
+
+The poll path reads the gateway's verified `surveys/activity` feed filtered to
+`kind=poll_published` (newest first, the last ten days) and each poll's survey detail.
+It runs only while the
+`activity-feed-cip179` runtime setting is on (baseline `CIP179_FEED_ACTIVITY`), the same
+switch that lets Pulse read that feed. Each poll is recorded once in
+`notification_action_receipt` (stage `poll`, keyed by the survey reference), with the same
+silent first run as actions. A poll the gateway has not indexed yet is asked about again on
+the next run; a poll that does not qualify is recorded without a notice. Roles map from
+CIP-179 codes: DRep to `drep`, Stakeholder to `delegator`, stake pool to `spo`, committee
+member to `committee`.
+
+Adder could deliver CIP-179 metadata (`input.transaction` carries all metadata labels), but
+it cannot filter by label, so it would stream every transaction, and it does not check survey
+validity or eligibility. Requested upstream as
+[blinklabs-io/adder#1018](https://github.com/blinklabs-io/adder/issues/1018).
+
 ## Known identities
 
 A verified governance identity is recorded in `notification_recipient` whenever it reads
@@ -72,7 +96,8 @@ so announcing an action to many linked recipients takes minutes.
   planned and none twice.
 - `src/governance-action-notices/governance-action-notices.sql.spec.ts` (real PostgreSQL):
   chat fan-out per channel and preference, always-on inbox, per-event cancellation,
-  rollback, delivery of a notice job, registration, and the producer end to end.
+  rollback, delivery of a notice job, registration, the action producer end to end, and
+  polls (asked roles only, skipped kinds, not-yet-indexed retry, feed switch).
 - `src/notifications/voting-center-notices.spec.ts`: the final-day notice and chat text.
 - `frontend/src/tests/components/NotificationPreferenceGrid.test.tsx`: always-on cells.
 - `ci/tests/chart-adder-notifications.test.sh`: `NOTIFICATION_SITE_ORIGIN` per network.
