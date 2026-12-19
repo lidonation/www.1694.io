@@ -25,7 +25,6 @@
     "test:votes-browser": "node scripts/test-votes-browser.mjs",
     "test:rationale-browser": "VOTES_BROWSER_RATIONALE=1 VOTES_BROWSER_SPEC=cypress/dev/rationale.cy.ts node scripts/test-votes-browser.mjs",
     "test:role-signing-browser": "DEV_BROWSER_PATH=/en/dev/role-signing DEV_BROWSER_SPEC=cypress/dev/roleSigning.cy.ts node scripts/test-feedback-browser.mjs",
-    "test:responses-browser": "DEV_BROWSER_PATH=/en/dev/note-responses DEV_BROWSER_SPEC=cypress/e2e/Notes/responses.cy.ts node scripts/test-feedback-browser.mjs",
     "test:comments-browser": "CYPRESS_SPEC=Proposals/comments.cy.ts node ../ci/run-browser-tests.mjs",
     "test:home-snapshot-browser": "node scripts/test-home-snapshot.mjs",
     "capture:weblate": "node scripts/weblate/capture.mjs",
