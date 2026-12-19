@@ -10,6 +10,7 @@ import { VotingCenterNotices } from './voting-center-notices';
 import { VotingCenterNoticesController } from './voting-center-notices.controller';
 import { NotificationSubscriptions } from './notification-subscriptions';
 import { NotificationSubscriptionsController } from './notification-subscriptions.controller';
+import { VoterModule } from '../voter/voter.module';
 import { NotificationPreferences } from './notification-preferences';
 import { NotificationPreferencesController } from './notification-preferences.controller';
 import { AdderNotifications } from './adder-notifications';
@@ -25,6 +26,7 @@ import {
     AuthModule,
     BlockfrostModule,
     GatewayActionsModule,
+    VoterModule,
   ],
   controllers: [
     NotificationsController,
