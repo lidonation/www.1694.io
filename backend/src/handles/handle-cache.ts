@@ -23,6 +23,9 @@ const TTL = {
   found: 12 * 60 * MINUTE,
   not_found: 24 * 60 * MINUTE,
   unavailable: 10 * MINUTE,
+  // Our own shared queue was full and no provider call was made, so a list
+  // page fills in within minutes instead of a few rows per ten minutes.
+  busy: MINUTE,
 };
 const BUSY = { kind: 'unavailable', reason: 'busy' } as const;
 
@@ -140,7 +143,10 @@ export class HandleCache implements OnModuleDestroy {
       answer = { kind: 'unavailable', reason: 'upstream' };
     }
     const checkedAt = Date.now();
-    const ttl = TTL[answer.kind];
+    const ttl =
+      answer.kind === 'unavailable' && answer.reason === 'busy'
+        ? TTL.busy
+        : TTL[answer.kind];
     const row = { ...answer, checkedAt, expiresAt: checkedAt + ttl };
     const published = await this.redis.eval(
       PUBLISH,
