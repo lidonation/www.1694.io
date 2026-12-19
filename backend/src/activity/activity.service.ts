@@ -16,6 +16,7 @@ import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { inBatches } from '../common/in-batches';
 import { cachedChainEpoch } from '../governance/profile-metrics';
 import { GatewayActions } from '../governance/gateway-actions';
+import { HandleWarmup } from '../handles/handle-warmup';
 import {
   activityDelegationParameters,
   activityVoteParameters,
@@ -201,7 +202,19 @@ export class ActivityService {
     @Optional() private readonly dreps?: DrepGatewayReads,
     @Optional() private readonly treasuryDonations?: GatewayTreasuryDonations,
     @Optional() private readonly ballotReader?: BudgetBallotActivityReader,
+    @Optional() private readonly handles?: HandleWarmup,
   ) {}
+
+  /** Fill handles for what this page shows without making the feed wait. */
+  private warmHandles(page: ActivityPage) {
+    if (!this.handles) return;
+    const identifiers = new Set<string>();
+    for (const item of page.items) {
+      if (item.drep?.id) identifiers.add(item.drep.id);
+      if (item.stakeAddress) identifiers.add(item.stakeAddress);
+    }
+    if (identifiers.size) this.handles.warm([...identifiers]);
+  }
 
   private calendar() {
     return epochCalendar(this.config);
@@ -302,15 +315,21 @@ export class ActivityService {
       this.pending.set(cacheKey, load);
       const page = await load;
       if (!page.unavailable) this.remember(cacheKey, page);
+      this.warmHandles(page);
       return structuredClone(page);
     }
-    if (!head) return this.load(query, head, scope, position, cip179Enabled);
+    if (!head) {
+      const page = await this.load(query, head, scope, position, cip179Enabled);
+      this.warmHandles(page);
+      return page;
+    }
     // Head and figures are independent reads; run them together.
     const [page, figures] = await Promise.all([
       this.load(query, head, scope, position, cip179Enabled),
       this.getFigures().catch((): undefined => undefined),
     ]);
     if (figures) page.figures = figures;
+    this.warmHandles(page);
     return page;
   }
 

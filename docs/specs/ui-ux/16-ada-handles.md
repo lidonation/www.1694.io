@@ -150,7 +150,7 @@ Boards `Account menu: Preferences` and `Account menu: Preferences, handles hidde
 | `POST /handles/lookup` | `{ addresses: string[] }`, at most 100, all of the site's network; stake addresses, DRep IDs (CIP-129) and payment addresses | `200 { results: { [address]: { handle, kind: "handle" \| "nft_subhandle" \| "drep", checkedAt } \| null }, pending: string[] }`. `null` = checked, none. `pending` = not answered within **1.5 s**; the client asks once more for those after 5 s, then gives up. An address of the other network is a `400` |
 | `GET /handles/resolve/:name` | A handle with or without `$`, lower-cased | `200 { handle, kind, holder, holderType, drepId?, checkedAt }` or `404`. Used by search and `/voters/$name` |
 
-**Sources** (per network: `https://api.handle.me` or `https://preview.api.handle.me`).
+**Sources** (per network: `https://api.handle.me` or `https://preview.api.handle.me`, unless `ADA_HANDLE_API_URL` names the self-hosted Handle API; see **Limits**).
 
 | Identifier | How | Then |
 | --- | --- | --- |
@@ -161,7 +161,13 @@ Boards `Account menu: Preferences` and `Account menu: Preferences, handles hidde
 
 **Cache.** One row per network and address: handle (or none), kind, `checkedAt`, `expiresAt`. Found: **12 hours**; none: **24 hours**; a failed call is not cached and is retried after 10 minutes. A refresh that finds another holder drops the handle at once.
 
-**Limits.** At most **4 requests per second** per network across all backend workers (under the published 5), queued; a `429` or `202` ("still catching up") backs off and is not cached. If volume needs more, the Handle API is open source (MPL-2.0) and can be self-hosted against the project's own chain data; that is a later decision, not this design.
+**Limits.** Against the public Handle API: at most **4 requests per second** per network across all backend workers (under the published 5), queued; a `429` or `202` ("still catching up") backs off and is not cached.
+
+**Self-hosted Handle API (#786).** The Handle API is open source (MPL-2.0), and infrastructure runs it inside the cluster beside the Koios gateway, reading the Mainnet Ogmios in `lidolovelace` ([infrastructure#132](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/issues/132)). `ADA_HANDLE_API_URL` points the backend at it. The value is an origin only (no path, query, credentials or fragment): either `https://…`, or `http://` to a `*.svc.cluster.local` host. Anything else refuses to start. Unset or empty keeps the public origin. The same paths, response checks, cache lifetimes and `202`/`429` back-off apply to both sources.
+
+With a self-hosted origin the shared rate may be **1 to 100** per second per network, default **50**. Against the public origin it stays **1 to 4**, default **4**, and a higher value refuses to start, so a rollback to the public API can never exceed its limit.
+
+**Feed warm-up.** Only with a self-hosted origin, serving an activity page (Pulse, DRep and group feeds) warms the cache for every stake address and DRep ID on that page, at most **200** per page, without delaying the response. Already-cached identifiers cost one Redis read. An identifier the queue is too busy for goes to the existing background fill. Against the public origin nothing is warmed, so the public budget is spent only on what readers actually see.
 
 **Privacy.** Only public addresses leave 1694.io, never a reader's session, IP or preference.
 

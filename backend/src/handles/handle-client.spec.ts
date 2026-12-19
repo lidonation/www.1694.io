@@ -10,7 +10,10 @@ const holder = {
   handle_type: 'handle',
 };
 
-function setup(network = 'mainnet', enabled = 'true') {
+const SELF_HOSTED =
+  'http://koios-gateway-mainnet-handles-api.koios-gateway.svc.cluster.local:3141';
+
+function setup(network = 'mainnet', enabled = 'true', apiUrl?: string) {
   const fetch = vi.fn<typeof globalThis.fetch>();
   vi.stubGlobal('fetch', fetch);
   const acquire = vi
@@ -23,6 +26,7 @@ function setup(network = 'mainnet', enabled = 'true') {
     new ConfigService({
       CARDANO_NETWORK: network,
       ADA_HANDLE_ENABLED: enabled,
+      ADA_HANDLE_API_URL: apiUrl,
     }),
     { acquire, backoff } as unknown as HandleRequestQueue,
   );
@@ -94,6 +98,28 @@ describe('Handle client', () => {
     expect(fetch.mock.calls[0][0]).toBe(
       `https://preview.api.handle.me/holders/${preview}`,
     );
+  });
+
+  it('sends every read to the self-hosted origin when configured', async () => {
+    const { client, fetch, acquire } = setup('mainnet', 'true', SELF_HOSTED);
+    fetch
+      .mockResolvedValueOnce(Response.json(holder))
+      .mockResolvedValueOnce(
+        Response.json([
+          { ...holder, name: 'some-name@drep', drep: { cip_129: 'drep1test' } },
+        ]),
+      );
+    await expect(client.getHandle('some-name')).resolves.toMatchObject({
+      kind: 'found',
+    });
+    await expect(client.getDrepSubhandles()).resolves.toMatchObject({
+      kind: 'found',
+    });
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      `${SELF_HOSTED}/handles/some-name`,
+      `${SELF_HOSTED}/handles/drep/subhandles`,
+    ]);
+    expect(acquire).toHaveBeenCalledTimes(2);
   });
 
   it('uses the same queue and fixed origin for the documented DRep feed', async () => {

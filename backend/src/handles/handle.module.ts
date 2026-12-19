@@ -6,6 +6,7 @@ import { HandleBackfill } from './handle-backfill';
 import { HandleCache } from './handle-cache';
 import { HandleClient } from './handle-client';
 import { HandleRequestQueue } from './handle-request-queue';
+import { HandleWarmup } from './handle-warmup';
 
 import { HandleController } from './handle.controller';
 
@@ -19,7 +20,14 @@ import { HandleController } from './handle.controller';
     HandleCache,
     HandleBackfill,
     DrepHandleIndex,
+    HandleWarmup,
   ],
-  exports: [HandleClient, DefaultHandleResolver, HandleCache, DrepHandleIndex],
+  exports: [
+    HandleClient,
+    DefaultHandleResolver,
+    HandleCache,
+    DrepHandleIndex,
+    HandleWarmup,
+  ],
 })
 export class HandleModule {}

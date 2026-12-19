@@ -13,6 +13,7 @@ import { ServiceUnavailableException } from '@nestjs/common';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { GatewayActions } from '../governance/gateway-actions';
 import type { GatewayActivity } from '../governance/gateway-activity';
+import type { HandleWarmup } from '../handles/handle-warmup';
 import { resetProfileMetricsCache } from '../governance/profile-metrics';
 import type { BudgetBallotActivityReader } from '../actions-proposals/budget-ballot-activity';
 
@@ -144,6 +145,46 @@ describe('activity head polls', () => {
     const head = await service.getActivity(activityQuerySchema.parse({}), true);
     expect(head.items).toEqual([{ id: 'vote-1' }]);
     expect(head.figures).toBeUndefined();
+  });
+});
+
+describe('activity handle warm-up', () => {
+  it('warms the handles of every stake address and DRep on a served page', async () => {
+    const warm = vi.fn();
+    const service = new ActivityService(
+      runtimeFixture(new ConfigService({ CARDANO_NETWORK: 'preview' })),
+      {} as DataSource,
+      new ConfigService({ CARDANO_NETWORK: 'preview' }),
+      {} as BlockfrostService,
+      {} as GatewayActivity,
+      {} as GatewayActions,
+      undefined,
+      undefined,
+      undefined,
+      { warm } as unknown as HandleWarmup,
+    );
+    const page = {
+      items: [
+        { id: 'vote-1', drep: { id: 'drep1one', name: null } },
+        {
+          id: 'del-1',
+          drep: { id: 'drep1two', name: null },
+          stakeAddress: 'stake1a',
+        },
+        { id: 'note-1', drep: null },
+      ],
+      nextCursor: null,
+    };
+    const internals = service as unknown as {
+      load: () => Promise<typeof page>;
+      getFigures: () => Promise<unknown>;
+    };
+    internals.load = vi.fn().mockResolvedValue(page);
+    internals.getFigures = vi.fn().mockResolvedValue(undefined);
+    await service.getActivity(activityQuerySchema.parse({}));
+    await service.getActivity(activityQuerySchema.parse({}), true);
+    expect(warm).toHaveBeenCalledTimes(2);
+    expect(warm).toHaveBeenCalledWith(['drep1one', 'drep1two', 'stake1a']);
   });
 });
 

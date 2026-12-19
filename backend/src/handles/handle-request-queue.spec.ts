@@ -31,6 +31,34 @@ it.each(['0', '5', 'Infinity', '1.5'])('rejects unsafe quota %s', (rate) => {
   );
 });
 
+describe('self-hosted Handle API quota', () => {
+  const selfHosted = (rate?: string) =>
+    new ConfigService({
+      CARDANO_NETWORK: 'mainnet',
+      ADA_HANDLE_REQUESTS_PER_SECOND: rate,
+      ADA_HANDLE_API_URL:
+        'http://koios-gateway-mainnet-handles-api.koios-gateway.svc.cluster.local:3141',
+    });
+  const spacing = (queue: HandleRequestQueue) =>
+    (queue as unknown as { spacing: number }).spacing;
+
+  it('defaults to 50 per second and allows up to 100', () => {
+    expect(spacing(new HandleRequestQueue(selfHosted()))).toBe(21);
+    expect(spacing(new HandleRequestQueue(selfHosted('100')))).toBe(11);
+    expect(spacing(new HandleRequestQueue(selfHosted('5')))).toBe(210);
+  });
+
+  it.each(['0', '101', '1.5', 'Infinity'])('rejects quota %s', (rate) => {
+    expect(() => new HandleRequestQueue(selfHosted(rate))).toThrow(
+      '1 through 100',
+    );
+  });
+
+  it('keeps 4 per second against the public origin', () => {
+    expect(spacing(new HandleRequestQueue(config('mainnet')))).toBe(263);
+  });
+});
+
 describe.skipIf(!host || !port)('shared Handle queue (Redis)', () => {
   const queues: HandleRequestQueue[] = [];
   function worker(network: string, rate?: string) {
