@@ -50,6 +50,8 @@ import {
 import { ballotKey } from './useBallot';
 import { BallotTransaction } from './BallotTransaction';
 import { votingCenterKey } from './useVotingCenter';
+import { useSignerSession } from './useSignerSession';
+import { DrepOfflineSigning, type OfflineVote } from './DrepOfflineSigning';
 
 import { getDrepQueue } from '@/services/requests/votingCenter';
 import { pendingVotes } from './pendingVotes';
@@ -120,6 +122,9 @@ export function DrepBatch({
     | 'invalidDonation'
   >();
   const [removed, setRemoved] = useState<BallotEntry[]>([]);
+  // Votes taken to Cardano Signer or cardano-cli; frozen so a ballot refresh cannot rebuild them.
+  const [offline, setOffline] = useState<OfflineVote[]>();
+  const signerSession = useSignerSession();
   const locked = useRef(false);
   const wallets = open ? browserWallets() : [];
   const scope = (actionRef: string) => ({
@@ -741,31 +746,59 @@ export function DrepBatch({
       id: 'wallet',
       label: t('batch.wallet'),
       summary: walletOptions.find(({ id }) => id === walletId)?.label ?? '',
-      content:
-        wallets.length > 0 ? (
-          <>
-            <p>{t('batch.chooseWallet')}</p>
-            <div className="flex flex-wrap gap-2">
-              {walletOptions.map(({ id, label }) => (
-                <Button
-                  key={id}
-                  type="button"
-                  variant="secondary"
-                  aria-pressed={walletId === id}
-                  disabled={!editable}
-                  onClick={() => {
-                    setWalletId(id);
-                    void prepare(id);
-                  }}
-                >
-                  {label}
-                </Button>
-              ))}
+      content: (
+        <>
+          {selection.mode === 'sponsored' &&
+          selection.donationAda === undefined ? (
+            <div className="flex flex-col items-start gap-2">
+              <p>
+                {t(
+                  signerSession
+                    ? 'offlineSigning.signerSession'
+                    : 'offlineSigning.optionHint',
+                )}
+              </p>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={!editable || !votes.length}
+                onClick={() => {
+                  setProblem(undefined);
+                  setOffline(votesOf(votes));
+                }}
+              >
+                {t('offlineSigning.option')}
+              </Button>
             </div>
-          </>
-        ) : (
-          <p>{t('batch.noWallet')}</p>
-        ),
+          ) : (
+            signerSession && <p>{t('offlineSigning.sponsoredOnly')}</p>
+          )}
+          {wallets.length > 0 ? (
+            <>
+              <p>{t('batch.chooseWallet')}</p>
+              <div className="flex flex-wrap gap-2">
+                {walletOptions.map(({ id, label }) => (
+                  <Button
+                    key={id}
+                    type="button"
+                    variant="secondary"
+                    aria-pressed={walletId === id}
+                    disabled={!editable}
+                    onClick={() => {
+                      setWalletId(id);
+                      void prepare(id);
+                    }}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p>{t('batch.noWallet')}</p>
+          )}
+        </>
+      ),
     },
     {
       id: 'review',
@@ -794,6 +827,7 @@ export function DrepBatch({
       onOpenChange={(next) => {
         if (locked.current && phase !== 'sending') return;
         setOpen(next);
+        if (!next) setOffline(undefined);
         if (!next && confirmed) {
           setReview(undefined);
           setStep('ballot');
@@ -877,7 +911,14 @@ export function DrepBatch({
             {t('failed.retry')}
           </Button>
         )}
-        {tracking ? (
+        {offline ? (
+          <DrepOfflineSigning
+            credential={credential}
+            votes={offline}
+            onBack={() => setOffline(undefined)}
+            onSent={() => void invalidate()}
+          />
+        ) : tracking ? (
           <div
             ref={tracker}
             tabIndex={-1}

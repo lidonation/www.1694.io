@@ -6595,7 +6595,20 @@
       "placeholder": "Uliza swali…",
       "send": "Tuma swali",
       "privacy": "OpenRouter hupokea pendekezo na ujumbe wa hivi karibuni, si rasimu yako ya sababu. Thibitisha majibu dhidi ya pendekezo.",
-      "failed": "Haikuwezekana kupata jibu. Jaribu kutuma swali lako tena."
+      "failed": "Haikuwezekana kupata jibu. Jaribu kutuma swali lako tena.",
+      "clear": "Futa mazungumzo"
+    },
+    "offlineSigning": {
+      "title": "Saini bila pochi",
+      "intro": "1694.io inalipa ada na kuhifadhi muamala. Usaini kwa Cardano Signer, au uupakue kisha upakie shahidi wa cardano-cli. Hakuna kinachotumwa hadi kila sahihi ihakikiwe.",
+      "option": "Saini kwa Cardano Signer au cardano-cli",
+      "optionHint": "Huna pochi ya kivinjari? Saini kwa ufunguo wako wa DRep ukitumia Cardano Signer au shahidi wa cardano-cli.",
+      "signerSession": "Uliingia kwa Cardano Signer, kwa hivyo huhitaji pochi: saini hapa kwa ufunguo wako wa DRep.",
+      "sponsoredOnly": "Kulipa ada mwenyewe au kuongeza mchango kunahitaji pochi ya kivinjari. Chagua ada inayofadhiliwa ili kusaini kwa Cardano Signer au cardano-cli.",
+      "sponsorRefused": "Ada inayofadhiliwa haipatikani",
+      "sponsorRefusedBody": "Kusaini bila pochi kunawezekana tu kwa ada inayofadhiliwa. Unganisha pochi ya kivinjari ili ulipe ada mwenyewe.",
+      "rebuild": "Unda muamala mpya",
+      "back": "Rudi"
     }
   },
   "entityTies": {

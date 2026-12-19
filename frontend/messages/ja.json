@@ -6595,7 +6595,20 @@
       "placeholder": "質問を入力…",
       "send": "質問を送信",
       "privacy": "OpenRouter には提案と最近のメッセージが送られますが、理由の下書きは送られません。回答は提案と照らして確認してください。",
-      "failed": "回答を取得できませんでした。質問をもう一度送信してください。"
+      "failed": "回答を取得できませんでした。質問をもう一度送信してください。",
+      "clear": "チャットを消去"
+    },
+    "offlineSigning": {
+      "title": "ウォレットなしで署名",
+      "intro": "手数料は1694.ioが負担し、トランザクションを保管します。Cardano Signerで署名するか、ダウンロードしてcardano-cliの証人をアップロードしてください。すべての署名が確認されるまで送信されません。",
+      "option": "Cardano Signerまたはcardano-cliで署名",
+      "optionHint": "ブラウザウォレットがない場合は、Cardano Signerまたはcardano-cliの証人でDRepキーを使って署名できます。",
+      "signerSession": "Cardano Signerでサインインしているため、ウォレットは不要です。ここでDRepキーで署名してください。",
+      "sponsoredOnly": "手数料を自分で支払う場合や寄付を加える場合はブラウザウォレットが必要です。Cardano Signerまたはcardano-cliで署名するにはスポンサー手数料を選んでください。",
+      "sponsorRefused": "スポンサー手数料は利用できません",
+      "sponsorRefusedBody": "ウォレットなしの署名はスポンサー手数料でのみ利用できます。手数料を自分で支払うにはブラウザウォレットを接続してください。",
+      "rebuild": "新しいトランザクションを作成",
+      "back": "戻る"
     }
   },
   "entityTies": {

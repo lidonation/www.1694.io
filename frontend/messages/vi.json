@@ -6595,7 +6595,20 @@
       "placeholder": "Đặt câu hỏi…",
       "send": "Gửi câu hỏi",
       "privacy": "OpenRouter nhận đề xuất và các tin nhắn gần đây, không nhận bản nháp lý do của bạn. Hãy đối chiếu câu trả lời với đề xuất.",
-      "failed": "Không thể nhận câu trả lời. Hãy thử gửi lại câu hỏi của bạn."
+      "failed": "Không thể nhận câu trả lời. Hãy thử gửi lại câu hỏi của bạn.",
+      "clear": "Xóa cuộc trò chuyện"
+    },
+    "offlineSigning": {
+      "title": "Ký không cần ví",
+      "intro": "1694.io trả phí và giữ giao dịch. Ký bằng Cardano Signer, hoặc tải xuống rồi tải lên bản chứng cardano-cli. Không có gì được gửi cho đến khi mọi chữ ký được kiểm tra.",
+      "option": "Ký bằng Cardano Signer hoặc cardano-cli",
+      "optionHint": "Không có ví trình duyệt? Hãy ký bằng khóa DRep qua Cardano Signer hoặc bản chứng cardano-cli.",
+      "signerSession": "Bạn đã đăng nhập bằng Cardano Signer nên không cần ví: hãy ký bằng khóa DRep tại đây.",
+      "sponsoredOnly": "Tự trả phí hoặc thêm khoản quyên góp cần ví trình duyệt. Chọn phí được tài trợ để ký bằng Cardano Signer hoặc cardano-cli.",
+      "sponsorRefused": "Phí được tài trợ không khả dụng",
+      "sponsorRefusedBody": "Ký không cần ví chỉ dùng được với phí được tài trợ. Hãy kết nối ví trình duyệt để tự trả phí.",
+      "rebuild": "Tạo giao dịch mới",
+      "back": "Quay lại"
     }
   },
   "entityTies": {
