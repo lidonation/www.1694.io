@@ -314,7 +314,7 @@ export class ActivityService {
         );
       this.pending.set(cacheKey, load);
       const page = await load;
-      this.remember(cacheKey, page);
+      if (!page.unavailable) this.remember(cacheKey, page);
       this.warmHandles(page);
       return structuredClone(page);
     }
@@ -434,7 +434,14 @@ export class ActivityService {
             delegationFilter,
             { head, since, ...reads },
             delegationView(query),
-          )
+          ).catch((error: unknown): null => {
+            // A busy DRep's delegation page can exceed the gateway's read budget.
+            // Pages still show the other sources; head polls must not move the
+            // watermark past delegations they could not read.
+            if (head || !(error instanceof ServiceUnavailableException))
+              throw error;
+            return null;
+          })
         : [],
       showDonations ? this.treasuryDonations?.recent() : null,
       pollsEnabled
@@ -504,7 +511,7 @@ export class ActivityService {
     const rows = await this.source.query<QueryResult[]>(sql, [
       ...parameters,
       JSON.stringify(await this.describeVotes(windowed, chainEpoch)),
-      delegationRows(delegations),
+      delegationRows(delegations ?? []),
       JSON.stringify(
         donations.map((donation) => ({
           id: donation.transaction,
@@ -544,6 +551,9 @@ export class ActivityService {
       headCursor: watermark
         ? encodeActivityCursor(watermark, `head:${scope}`)
         : null,
+      ...(delegations === null
+        ? { unavailable: ['delegations' as const] }
+        : {}),
     };
     const epochs = [
       ...new Set(

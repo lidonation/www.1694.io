@@ -3444,6 +3444,7 @@
     "allTypes": "Alle Arten",
     "oneIdentity": "Ein DRep oder eine Governance-Aktion",
     "searchHelp": "Nach Name, DRep-ID oder Aktions-ID suchen. Wählen Sie einen Treffer, um ihn anzuwenden.",
+    "searchHelpHandles": "Nach Name, $handle, DRep-ID oder Aktions-ID suchen. Wählen Sie einen Treffer, um ihn anzuwenden.",
     "noSelectionMatches": "Keine Treffer. Die Filter wurden nicht geändert.",
     "searchError": "Treffer konnten nicht geladen werden. Bitte geben Sie die Suche erneut ein.",
     "votesOnly": "Delegationen und Notizen gehören zu keiner Governance-Aktion, daher werden nur Abstimmungen angezeigt.",

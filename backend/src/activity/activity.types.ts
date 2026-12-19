@@ -109,4 +109,6 @@ export interface ActivityPage {
   /** Existing groups changed since the head watermark; not new rows. */
   updatedGroups: ActivityItem[];
   headCursor: string | null;
+  /** Sources the gateway could not read for this page; their events are missing, not absent. */
+  unavailable?: 'delegations'[];
 }

@@ -3650,6 +3650,7 @@
     "allTypes": "All types",
     "oneIdentity": "One DRep or one governance action",
     "searchHelp": "Search by name, DRep ID or action ID. Choose a match to apply it.",
+    "searchHelpHandles": "Search by name, $handle, DRep ID or action ID. Choose a match to apply it.",
     "noSelectionMatches": "No matches. The filters have not changed.",
     "searchError": "Could not load matches. Try typing your search again.",
     "votesOnly": "Delegations and notes do not belong to a governance action, so only votes are shown.",

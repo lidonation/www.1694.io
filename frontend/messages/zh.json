@@ -3444,6 +3444,7 @@
     "allTypes": "所有类型",
     "oneIdentity": "单个 DRep 或单项治理行动",
     "searchHelp": "按名称、DRep ID 或行动 ID 搜索。选择匹配项以应用。",
+    "searchHelpHandles": "按名称、$handle、DRep ID 或行动 ID 搜索。选择匹配项以应用。",
     "noSelectionMatches": "没有匹配项。筛选条件未更改。",
     "searchError": "无法加载匹配项。请重新输入搜索内容。",
     "votesOnly": "委托和笔记不属于任何治理行动，因此仅显示投票。",
