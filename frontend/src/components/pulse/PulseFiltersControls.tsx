@@ -29,6 +29,9 @@ import { cx, inputBase, focusRing } from '@/components/ui/classes';
 import { timelineCategories, toggleTimelineCategory } from '@/lib/timeline';
 import { pulseCategoryUrl } from '@/lib/pulseFilterAddress';
 import { searchPulseSelections } from '@/services/requests/pulseSelections';
+import { searchPulseHandle } from '@/services/requests/pulseHandleSelection';
+import { isExplicitHandleQuery } from '@/lib/handleSearch';
+import { adaHandlesEnabled } from '@/lib/adaHandleSwitch';
 import { GOVERNANCE_ACTION_TYPES } from '../../../../backend/src/common/drep-votes.types';
 import type { PulseFilters } from './types';
 import type { PulseSelection } from './filter.types';
@@ -80,7 +83,10 @@ export function PulseFiltersControls({
     if (!query.trim()) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      searchPulseSelections(query, controller.signal)
+      (isExplicitHandleQuery(query)
+        ? searchPulseHandle(query, controller.signal)
+        : searchPulseSelections(query, controller.signal)
+      )
         .then((result) => {
           if (controller.signal.aborted) return;
           setMatches(result);
@@ -247,7 +253,9 @@ export function PulseFiltersControls({
                     data-filter-focus="identity"
                   />
                   <p id={id} className="type-caption text-text-secondary">
-                    {t('searchHelp')}
+                    {t(
+                      adaHandlesEnabled() ? 'searchHelpHandles' : 'searchHelp',
+                    )}
                   </p>
                 </div>
                 <ComboboxContent className={popup}>

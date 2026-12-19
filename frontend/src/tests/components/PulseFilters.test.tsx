@@ -4,8 +4,16 @@ import { createAgent } from '@ui-sdk/react/agent';
 import { PulseFiltersControls } from '@/components/pulse/PulseFiltersControls';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
 const search = vi.hoisted(() => vi.fn());
+const resolveHandle = vi.hoisted(() => vi.fn());
+const handlesOn = vi.hoisted(() => ({ value: false }));
 vi.mock('@/services/requests/pulseSelections', () => ({
   searchPulseSelections: search,
+}));
+vi.mock('@/services/requests/getHandleResolution', () => ({
+  getHandleResolution: resolveHandle,
+}));
+vi.mock('@/lib/adaHandleSwitch', () => ({
+  adaHandlesEnabled: () => handlesOn.value,
 }));
 const change = vi.fn(),
   announce = vi.fn();
@@ -27,6 +35,7 @@ const show = (
   );
 beforeEach(() => {
   vi.clearAllMocks();
+  handlesOn.value = false;
   search.mockResolvedValue([]);
   history.replaceState(null, '', '/pulse?at=old');
 });
@@ -182,4 +191,75 @@ test('both filter fields start right under their labels so the controls line up'
   expect(
     search.compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
+});
+
+const identity = () =>
+  screen.getByRole('combobox', { name: 'One DRep or one governance action' });
+
+test('names $handle in the search help while ADA Handles are on', () => {
+  handlesOn.value = true;
+  show();
+  expect(identity()).toHaveAccessibleDescription(
+    'Search by name, $handle, DRep ID or action ID. Choose a match to apply it.',
+  );
+});
+
+test('keeps the plain search help while ADA Handles are off', () => {
+  show();
+  expect(identity()).toHaveAccessibleDescription(
+    'Search by name, DRep ID or action ID. Choose a match to apply it.',
+  );
+});
+
+test('a DRep $handle resolves to that DRep and filters the feed by it', async () => {
+  handlesOn.value = true;
+  resolveHandle.mockResolvedValue({
+    handle: 'alice',
+    kind: 'drep',
+    holder: 'drep1alice',
+    holderType: 'script',
+    drepId: 'drep1alice',
+    checkedAt: '2026-12-20T00:00:00Z',
+  });
+  show();
+  fireEvent.change(identity(), { target: { value: '$Alice' } });
+  fireEvent.change(identity(), { target: { value: '$alice' } });
+  fireEvent.click(await screen.findByRole('option', { name: /\$alice/ }));
+  expect(resolveHandle).toHaveBeenCalledWith('alice', expect.any(AbortSignal));
+  expect(search).not.toHaveBeenCalledWith('$alice', expect.anything());
+  expect(change).toHaveBeenCalledWith({ drep: 'drep1alice' }, [
+    { kind: 'drep', id: 'drep1alice', label: '$alice' },
+  ]);
+});
+
+test('a $handle held by a wallet, or unknown, offers no DRep to filter by', async () => {
+  handlesOn.value = true;
+  resolveHandle.mockResolvedValueOnce({
+    handle: 'bob',
+    kind: 'handle',
+    holder: 'stake1bob',
+    holderType: 'wallet',
+    checkedAt: '2026-12-20T00:00:00Z',
+  });
+  show();
+  fireEvent.change(identity(), { target: { value: '$bob' } });
+  expect(
+    await screen.findByText('No matches. The filters have not changed.'),
+  ).toBeVisible();
+  resolveHandle.mockRejectedValueOnce(
+    Object.assign(new Error('Not found'), {
+      isAxiosError: true,
+      response: { status: 404 },
+    }),
+  );
+  fireEvent.change(identity(), { target: { value: '$nobody' } });
+  await waitFor(() =>
+    expect(resolveHandle).toHaveBeenCalledWith(
+      'nobody',
+      expect.any(AbortSignal),
+    ),
+  );
+  expect(
+    await screen.findByText('No matches. The filters have not changed.'),
+  ).toBeVisible();
 });

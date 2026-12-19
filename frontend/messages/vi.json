@@ -3444,6 +3444,7 @@
     "allTypes": "Tất cả các loại",
     "oneIdentity": "Một DRep hoặc một hành động quản trị",
     "searchHelp": "Tìm theo tên, ID DRep hoặc ID hành động. Chọn kết quả để áp dụng.",
+    "searchHelpHandles": "Tìm theo tên, $handle, ID DRep hoặc ID hành động. Chọn kết quả để áp dụng.",
     "noSelectionMatches": "Không có kết quả. Bộ lọc không thay đổi.",
     "searchError": "Không thể tải kết quả. Hãy nhập lại nội dung tìm kiếm.",
     "votesOnly": "Ủy quyền và ghi chú không thuộc hành động quản trị nào, nên chỉ hiển thị phiếu bầu.",

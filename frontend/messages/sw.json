@@ -3444,6 +3444,7 @@
     "allTypes": "Aina zote",
     "oneIdentity": "DRep mmoja au hatua moja ya utawala",
     "searchHelp": "Tafuta kwa jina, kitambulisho cha DRep au cha hatua. Chagua matokeo ili kuyatumia.",
+    "searchHelpHandles": "Tafuta kwa jina, $handle, kitambulisho cha DRep au cha hatua. Chagua matokeo ili kuyatumia.",
     "noSelectionMatches": "Hakuna matokeo. Vichujio havijabadilika.",
     "searchError": "Imeshindwa kupakia matokeo. Andika utafutaji wako tena.",
     "votesOnly": "Ukabidhi na maelezo si sehemu ya hatua ya utawala, kwa hivyo kura pekee ndizo zinaonyeshwa.",

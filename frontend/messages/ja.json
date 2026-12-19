@@ -3444,6 +3444,7 @@
     "allTypes": "すべての種類",
     "oneIdentity": "1人のDRepまたは1件のガバナンスアクション",
     "searchHelp": "名前、DRep ID、アクションIDで検索し、候補を選んで適用してください。",
+    "searchHelpHandles": "名前、$handle、DRep ID、アクションIDで検索し、候補を選んで適用してください。",
     "noSelectionMatches": "候補はありません。フィルターは変更されていません。",
     "searchError": "候補を読み込めませんでした。検索語をもう一度入力してください。",
     "votesOnly": "委任とノートはガバナンスアクションに属さないため、投票のみを表示しています。",
