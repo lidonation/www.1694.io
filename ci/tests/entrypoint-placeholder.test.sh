@@ -123,6 +123,27 @@ for shell in $TEST_SHELLS; do
     check "$shell" 0 "no placeholder token survives"
   fi
 
+  # Deployment URLs must never be baked into immutable static chunks (#735):
+  # a document-only token in static/ fails the start, while the same token in
+  # server-rendered output is still filled in.
+  setup_tree
+  mkdir -p "$tmp/tree/static/chunks"
+  printf 'gw="__NEXT_PUBLIC_IPFS_GATEWAY__"\n' > "$tmp/tree/static/chunks/1-abc.js"
+  rc=$(run_entrypoint "$shell" 0)
+  check "$shell" "$([ "$rc" -ne 0 ] && grep -q '1-abc.js' "$tmp/report" && echo 0 || echo 1)" \
+    "document-only token in a static chunk must fail the start (exit $rc)"
+  setup_tree
+  mkdir -p "$tmp/tree/static/chunks"
+  printf 'net="__NEXT_PUBLIC_GOVTOOL_URL__"\n' > "$tmp/tree/static/chunks/1-abc.js"
+  printf 'window.__1694_PUBLIC_ENV__={"ipfsGateway":"__NEXT_PUBLIC_IPFS_GATEWAY__"}\n' >> "$tmp/tree/page.html"
+  rc=$(env -i "PATH=/usr/bin:/bin" "APP_ROOT=$tmp/tree" \
+    NEXT_PUBLIC_GOVTOOL_URL=https://gov.tools \
+    NEXT_PUBLIC_API_URL=https://api.example.test \
+    NEXT_PUBLIC_IPFS_GATEWAY=https://ipfs.example.test \
+    "$shell" "$script" true > "$tmp/report" 2>&1; printf '%s' "$?")
+  check "$shell" "$([ "$rc" -eq 0 ] && grep -Fq '"ipfsGateway":"https://ipfs.example.test"' "$tmp/tree/page.html" && ! grep -rq 'ipfs.example.test' "$tmp/tree/static" && echo 0 || echo 1)" \
+    "document config fills in the page and never a static chunk (exit $rc)"
+
   # Only the canonical network IDs start the image (#697): the footer label
   # matches the literal "1" while wallet checks use Number(), so "01" would
   # label Preview on a mainnet wallet.

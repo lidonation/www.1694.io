@@ -32,7 +32,7 @@ printf 'QUEUE_NAME=jobs\n' > "$tmp/chart/queue_env"
 printf 'DATABASE_URL=postgres://u:p@db:5432/x\n' > "$tmp/chart/global_env"
 
 render() {
-  printf "NEXT_PUBLIC_BASE_URL_API=https://api.example.test\nUNRELATED_SETTING=%s\nNEXT_PUBLIC_FATHOM_ENVIRONMENT_ID=%s\n" "${2:-'keep quotes'}" "$1" > "$tmp/chart/frontend_env"
+  printf "NEXT_PUBLIC_BASE_URL_API=https://api.example.test\nNEXT_PUBLIC_IPFS_GATEWAY=%s\nUNRELATED_SETTING=%s\nNEXT_PUBLIC_FATHOM_ENVIRONMENT_ID=%s\n" "${3:-https://ipfs.example.test}" "${2:-'keep quotes'}" "$1" > "$tmp/chart/frontend_env"
   "$helm" template www-1694 "$tmp/chart" \
     --set-string ipfs.clusterApiUrl=http://ipfs.test:9094 \
     --set-string ipfs.clusterApiUser=tester \
@@ -42,7 +42,7 @@ render() {
 }
 
 fathom_checksum() {
-  awk '/^# Source: www-1694\/templates\/deployment.frontend.yaml$/{p=1; next} /^---$/{p=0} p && /^        checksum\/fathom-site-id: /{print $2}' "$1"
+  awk '/^# Source: www-1694\/templates\/deployment.frontend.yaml$/{p=1; next} /^---$/{p=0} p && /^        checksum\/frontend-public-env: /{print $2}' "$1"
 }
 
 for value in ABCDEFGH "'ABCDEFGH'" '"ABCDEFGH"'; do
@@ -80,6 +80,15 @@ if [ -n "$changed_checksum" ] && [ "$changed_checksum" != "$original_checksum" ]
   pass
 else
   fail "changing the Fathom site ID must trigger a rollout"
+fi
+
+# Any public setting, not only the Fathom ID, must roll the pods (#735).
+render ABCDEFGH "'keep quotes'" https://gateway.example.test > "$tmp/gateway" || exit 1
+gateway_checksum=$(fathom_checksum "$tmp/gateway")
+if [ -n "$gateway_checksum" ] && [ "$gateway_checksum" != "$original_checksum" ]; then
+  pass
+else
+  fail "changing NEXT_PUBLIC_IPFS_GATEWAY must trigger a rollout"
 fi
 
 awk '/^# Source: www-1694\/templates\/deployment.frontend.yaml$/{p=1; next} /^---$/{if(p) exit} p' \

@@ -1,4 +1,5 @@
 import { CONFIGURED_NETWORK } from '@/constants/urls';
+import { readPublicEnv } from '@/lib/publicEnv';
 import {
   parsePublicRuntimeConfig,
   resolveRuntimeSettings,
@@ -21,7 +22,7 @@ const staleStatus = (
   status === 'env' || status === 'degraded' ? status : 'stale';
 
 async function fetchRuntimeConfig(): Promise<PublicRuntimeConfig> {
-  const base = process.env.NEXT_PUBLIC_BASE_URL_API?.replace(/\/$/, '');
+  const base = readPublicEnv('apiBase').replace(/\/$/, '');
   try {
     if (!base) throw new Error('Backend is not configured');
     const response = await fetch(`${base}/runtime-config`, {

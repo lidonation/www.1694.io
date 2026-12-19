@@ -17,7 +17,8 @@ import { urls } from '@/constants/urls';
 import { FooterContributionRow } from './FooterContributionRow';
 import type { FooterContributions, FooterMetric } from './footerContributions';
 
-const endpoint = `${urls.baseServerUrl.replace(/\/$/, '')}/translation-volunteers`;
+const endpoint = () =>
+  `${urls.baseServerUrl.replace(/\/$/, '')}/translation-volunteers`;
 const targets = locales.variants.filter(
   (locale) => locale !== locales.defaultLocale,
 );
@@ -41,7 +42,7 @@ const receiptSchema = z.strictObject({ received: z.literal(true) });
 
 async function readMetrics(signal: AbortSignal): Promise<Metrics> {
   try {
-    const response = await fetch(`${endpoint}/metrics`, {
+    const response = await fetch(`${endpoint()}/metrics`, {
       credentials: 'omit',
       cache: 'no-store',
       redirect: 'error',
@@ -73,7 +74,7 @@ function VolunteerForm() {
     sending.current = true;
     setState('submitting');
     try {
-      const response = await fetch(endpoint, {
+      const response = await fetch(endpoint(), {
         method: 'POST',
         credentials: 'omit',
         cache: 'no-store',
@@ -102,7 +103,7 @@ function VolunteerForm() {
     <div className="space-y-3">
       <form
         hidden={state === 'received'}
-        action={endpoint}
+        action={endpoint()}
         method="post"
         onSubmit={submit}
         className="space-y-3"

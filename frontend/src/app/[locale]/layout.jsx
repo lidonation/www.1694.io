@@ -12,6 +12,7 @@ import { notFound } from 'next/navigation';
 import '@/assets/styles/globals.css';
 import { AppThemeProvider } from '@/components/providers/AppThemeProvider';
 import { ThemeInitScript } from '@/components/providers/ThemeInitScript';
+import { PublicEnvScript } from '@/components/providers/PublicEnvScript';
 import { brandMetadata, siteName, siteTitle } from '@/lib/brandMetadata';
 import { publicOrigin } from '@/lib/publicMetadata';
 import ClientAnalyticsWrapper from '@/components/analytics/ClientAnalyticsWrapper';
@@ -48,6 +49,7 @@ async function RootLayout({ children, params }) {
     // Set the document language
     <html lang={locale} className={fontVariables} suppressHydrationWarning>
       <head>
+        <PublicEnvScript />
         <meta name="emotion-insertion-point" content="" />
         <meta name="color-scheme" content="light dark" />
         <ThemeInitScript />

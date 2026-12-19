@@ -1,3 +1,4 @@
+import { urls } from '@/constants/urls';
 import { bech32 } from 'bech32';
 import { isLocale } from '@/constants/locales';
 import { isVotingOptionView } from '@/lib/drepDisplay';
@@ -93,7 +94,7 @@ export async function profileRouteResponse(
     });
   }
   if (!lookup) return null;
-  const base = process.env.NEXT_PUBLIC_BASE_URL_API?.replace(/\/$/, '');
+  const base = urls.baseServerUrl.replace(/\/$/, '');
   if (!base) return failure(503);
   try {
     const result = await fetch(

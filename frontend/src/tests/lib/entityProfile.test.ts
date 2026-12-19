@@ -62,7 +62,7 @@ describe('entity profile contract', () => {
     'reads approved uploaded logos and resolves them against API base %s',
     (base) => {
       const previous = urls.baseServerUrl;
-      urls.baseServerUrl = base;
+      (urls as { baseServerUrl: string }).baseServerUrl = base;
       try {
         const path = '/entity-logos/89a9e3b2-e031-4d18-bcb8-c530008f6ae4';
         const result = entityProfileFromBody({
@@ -83,7 +83,7 @@ describe('entity profile contract', () => {
           plate: 'light',
         });
       } finally {
-        urls.baseServerUrl = previous;
+        (urls as { baseServerUrl: string }).baseServerUrl = previous;
       }
     },
   );

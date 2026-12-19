@@ -1,7 +1,8 @@
+import { urls } from '@/constants/urls';
 import { parseHistoryPage } from './history';
 
 export async function loadHistoryPage(page = 1) {
-  const base = process.env.NEXT_PUBLIC_BASE_URL_API?.replace(/\/$/, '');
+  const base = urls.baseServerUrl.replace(/\/$/, '');
   if (!base) throw new Error('Archive backend is not configured');
   const response = await fetch(`${base}/cip1694/history?page=${page}`, {
     cache: 'no-store',
