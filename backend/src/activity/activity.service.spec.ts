@@ -3,7 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
 import { ActivityService } from './activity.service';
-import { activityQuerySchema } from './activity.schemas';
+import {
+  activityHeadSchema,
+  activityQuerySchema,
+  activityScope,
+} from './activity.schemas';
+import { encodeActivityCursor } from './activity.cursor';
+import { ServiceUnavailableException } from '@nestjs/common';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { GatewayActions } from '../governance/gateway-actions';
 import type { GatewayActivity } from '../governance/gateway-activity';
@@ -313,5 +319,92 @@ describe('activity Ekklesia ballots', () => {
     );
     await expect(internals.ballots(reader, 'drep1x')).resolves.toEqual([]);
     expect(read).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('activity when the gateway cannot read delegations', () => {
+  const drep = 'drep1yt8p080ajks6zdnxd9z6a6q60p9sm9j5rl7tc63mfna8r6cnp4wr3';
+  const setup = () => {
+    const query = vi.fn((sql: string, _parameters?: unknown[]) =>
+      Promise.resolve(
+        sql.startsWith('/* activity figures */')
+          ? [{ figures: { epoch: 1, notes: { count: 0, dreps: 0 } } }]
+          : [
+              {
+                items: [],
+                updated_groups: [],
+                count: '0',
+                relocated: false,
+                has_older: false,
+                has_newer: false,
+                head: null,
+              },
+            ],
+      ),
+    );
+    const delegations = vi.fn(() =>
+      Promise.reject(
+        new ServiceUnavailableException('Governance activity is unavailable.'),
+      ),
+    );
+    const service = new ActivityService(
+      runtimeFixture(new ConfigService({ CARDANO_NETWORK: 'preview' })),
+      { query } as unknown as DataSource,
+      new ConfigService({ CARDANO_NETWORK: 'preview' }),
+      {
+        readGatewayGovernance: vi.fn().mockRejectedValue(new Error('offline')),
+      } as unknown as BlockfrostService,
+      {
+        votes: () => Promise.resolve({ votes: [], next: null }),
+        delegations,
+        epochVotes: (epoch: number) =>
+          Promise.resolve({
+            epoch,
+            votes: 0,
+            delegations: 0,
+            closed: false,
+            updatedAt: null,
+          }),
+      } as unknown as GatewayActivity,
+      {} as GatewayActions,
+    );
+    return { service, query, delegations };
+  };
+
+  it('serves a page from the other sources and names delegations as unavailable', async () => {
+    const { service, query } = setup();
+    const page = await service.getActivity(activityQuerySchema.parse({ drep }));
+    expect(page.unavailable).toEqual(['delegations']);
+    const feed = query.mock.calls.find(
+      ([sql]) => !sql.startsWith('/* activity figures */'),
+    );
+    expect(feed?.[1]?.[13]).toBe('[]');
+  });
+
+  it('does not cache a page that is missing delegations', async () => {
+    const { service, delegations } = setup();
+    await service.getActivity(activityQuerySchema.parse({ drep }));
+    await service.getActivity(activityQuerySchema.parse({ drep }));
+    expect(delegations.mock.calls.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('keeps failing head polls so the live watermark never skips unread delegations', async () => {
+    const { service } = setup();
+    const internals = service as unknown as {
+      getFigures: () => Promise<unknown>;
+    };
+    internals.getFigures = vi.fn().mockResolvedValue(undefined);
+    await expect(
+      service.getActivity(
+        activityHeadSchema.parse({
+          drep,
+          cursor: encodeActivityCursor(
+            { time: '1', kind: 'vote', id: 'x' },
+            `head:${activityScope(activityQuerySchema.parse({ drep }))}`,
+          ),
+        }),
+        true,
+      ),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
   });
 });

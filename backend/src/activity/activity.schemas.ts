@@ -227,6 +227,7 @@ export const activityPageSchema = z.object({
   count: z.number().int().nonnegative(),
   updatedGroups: z.array(activityItemSchema),
   headCursor: z.string().nullable(),
+  unavailable: z.array(z.literal('delegations')).optional(),
 });
 
 export const activityGroupDaySchema = z
