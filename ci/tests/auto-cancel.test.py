@@ -159,12 +159,12 @@ class AutoCancelTests(unittest.TestCase):
             ('push', 'feature', True, TEST_JOBS | CMS_TEST_JOBS),
             ('push', 'release/2.0.0', True, TEST_JOBS | CMS_TEST_JOBS),
             ('merge_request_event', '', True, TEST_JOBS | CMS_TEST_JOBS),
-            ('push', 'dev', True, trusted_dev_jobs | IMAGE_JOBS | {'app-preview'} | cms_build),
-            ('push', 'main', True, IMAGE_JOBS | {'app-preview', 'production', 'release', 'mirror_to_github'}
+            ('push', 'dev', True, trusted_dev_jobs | {'build_frontend'} | {'app-preview'} | cms_build),
+            ('push', 'main', True, {'build_frontend'} | {'app-preview', 'production', 'release', 'mirror_to_github'}
              | cms_build),
-            ('push', 'dev', True, trusted_dev_jobs | IMAGE_JOBS | {'app-preview'} | PAYLOAD_DEPLOY_JOBS,
+            ('push', 'dev', True, trusted_dev_jobs | {'build_frontend'} | {'app-preview'} | PAYLOAD_DEPLOY_JOBS,
              payload_on),
-            ('push', 'main', True, IMAGE_JOBS | {'app-preview', 'production', 'release', 'mirror_to_github'}
+            ('push', 'main', True, {'build_frontend'} | {'app-preview', 'production', 'release', 'mirror_to_github'}
              | PAYLOAD_DEPLOY_JOBS | {'payload-production'}, payload_on),
             ('push', 'dev', False, trusted_dev_jobs | cms_build),
             ('push', 'dev', False, trusted_dev_jobs | PAYLOAD_DEPLOY_JOBS, payload_on),
@@ -197,6 +197,14 @@ class AutoCancelTests(unittest.TestCase):
                                           else 'on_success' for name in wanted})
 
     def test_component_paths_and_main_overrides(self):
+        # Per-service builds (Refs #758): frontend rebuilds on frontend inputs
+        # plus every backend/cms/docs file its Dockerfile COPYs; backend on
+        # backend inputs; queue on queue inputs plus backend (its initContainer
+        # runs the backend image). The deploy gate (app-preview) follows the
+        # broad frontend rule so any web change still deploys.
+        frontend_jobs = {'build_frontend', 'app-preview'}
+        backend_jobs = {'build_backend', 'build_queue_backend', 'app-preview'}
+        queue_jobs = {'build_queue_backend', 'app-preview'}
         web = IMAGE_JOBS | {'app-preview'}
         cms = PAYLOAD_DEPLOY_JOBS
         deploy_jobs = web | cms | {'production', 'payload-production'}
@@ -205,14 +213,17 @@ class AutoCancelTests(unittest.TestCase):
             # CI-only edits rebuild nothing; FORCE_DEPLOY_* covers a manual rebuild.
             '.gitlab-ci.yml': set(),
             'docs/specs/ui-ux/assets/tokens.json': web,
-            'frontend/src/app/page.tsx': web,
-            'backend/package.json': web,
-            'queue-backend/src/jobs/job.ts': web,
+            'frontend/src/app/page.tsx': frontend_jobs,
+            'backend/package.json': backend_jobs,
+            'backend/src/activity/activity.types.ts': backend_jobs | frontend_jobs,
+            'backend/src/common/drep-votes.types.ts': backend_jobs | frontend_jobs,
+            'backend/src/funding-groups/data/catalogue.json': backend_jobs | frontend_jobs,
+            'queue-backend/src/jobs/job.ts': queue_jobs,
             'chart/values.prod.yaml': web,
             'ci/check-ipfs-settings.sh': web,
             'cms/chart/values.yaml': cms,
             'cms/src/site-display.contract.ts': web | cms,
-            'frontend/content/groups.json': web | cms,
+            'frontend/content/groups.json': frontend_jobs | cms,
             '.dockerignore': web | cms,
             'ci/select-kube-context.sh': web | cms,
         }
@@ -231,8 +242,12 @@ class AutoCancelTests(unittest.TestCase):
                                     wanted |= web
                                 if force_cms == 'true':
                                     wanted |= cms
+                            if branch == 'dev' and source == 'push' and force_web == 'true':
+                                # Dev force_push: no force rule matches push, but
+                                # document the intent (full rebuild) explicitly.
+                                wanted |= set()
                             if branch == 'main':
-                                if web <= wanted:
+                                if 'app-preview' in wanted:
                                     wanted.add('production')
                                 if cms <= wanted:
                                     wanted.add('payload-production')
@@ -242,7 +257,11 @@ class AutoCancelTests(unittest.TestCase):
                                 rule = next((r for r in job['rules'] if matches(r, env, (path,))), {})
                                 if rule and rule.get('when') != 'never':
                                     actual[name] = rule.get('when', 'on_success')
-                                    self.assertTrue(all(need['job'] in wanted for need in job.get('needs', [])))
+                                    for need in job.get('needs', []):
+                                        if isinstance(need, dict) and need.get('optional'):
+                                            continue
+                                        need_name = need['job'] if isinstance(need, dict) else need
+                                        self.assertIn(need_name, wanted)
                             self.assertEqual(actual, {name: 'manual' if name.endswith('production')
                                                       else 'on_success' for name in wanted})
 
@@ -288,8 +307,13 @@ class AutoCancelTests(unittest.TestCase):
             self.assertNotIn(':latest', '\n'.join(job['script']))
         preview = self.config['app-preview']
         self.assertEqual({need['job'] for need in preview['needs']}, IMAGE_JOBS)
+        for need in preview['needs']:
+            self.assertTrue(need.get('optional'), need)
+            self.assertTrue(need.get('artifacts'), need)
+        # service-tags.env chains the per-service tags to production (Refs #758).
+        self.assertEqual(preview['artifacts']['reports']['dotenv'], 'service-tags.env')
         self.assertEqual(preview['resource_group'], 'preview')
-        self.assertEqual(self.config['production']['needs'], [{'job': 'app-preview'}])
+        self.assertEqual(self.config['production']['needs'], [{'job': 'app-preview', 'artifacts': True}])
 
     def test_frontend_build_pushes_the_pipeline_tag_only(self):
         with tempfile.TemporaryDirectory() as tmp:
