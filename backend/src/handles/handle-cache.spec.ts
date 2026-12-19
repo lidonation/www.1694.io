@@ -13,6 +13,8 @@ const hit = {
 } as const;
 const miss = { kind: 'not_found' } as const;
 const outage = { kind: 'unavailable', reason: 'timeout' } as const;
+// Our own queue was full: no provider call was made, so retry soon.
+const busy = { kind: 'unavailable', reason: 'busy' } as const;
 const workers: HandleCache[] = [];
 function worker(network = 'preview') {
   const cache = new HandleCache(
@@ -46,6 +48,7 @@ describe.skipIf(!host || !port)('Handle cache (Redis)', () => {
     [hit, 720],
     [miss, 1440],
     [outage, 10],
+    [busy, 1],
   ] as const)('expires %j after %i minutes', async (answer, minutes) => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const cache = worker(),
