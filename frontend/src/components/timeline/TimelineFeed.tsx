@@ -683,7 +683,9 @@ function TimelineFeedSession({
               {t('delegationsBehind', { epoch: delegationGap.throughEpoch })}
             </p>
           ) : null}
-          {delegationGap?.state === 'partial' ? (
+          {delegationGap?.state === 'partial' ||
+          (delegationGap?.state === 'behind' &&
+            delegationGap.fromEpoch !== undefined) ? (
             <p className="type-body-small text-text-secondary mb-4">
               {t('delegationsPartial', { epoch: delegationGap.fromEpoch })}
             </p>
