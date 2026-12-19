@@ -808,6 +808,7 @@
         "followed-drep-vote": "你关注的 DRep 投票时",
         "delegated-drep-vote": "你委托的 DRep 投票时",
         "drep-reply": "你的 DRep 回复你的回答时",
+        "drep-delegation": "委托人加入或离开你时",
         "new-action": "有新的治理提案开启时",
         "new-poll": "有你可以回答的新投票开启时",
         "deadline": "提案即将截止而你尚未回应时",

@@ -37,8 +37,13 @@ if current then
   if string.sub(current,1,1) == ':' then return 0 end
   -- An unreadable row counts as absent so it cannot block lookups until expiry.
   local ok, row = pcall(cjson.decode, current)
-  if ok and type(row) == 'table' and tonumber(row.expiresAt) and row.expiresAt > tonumber(ARGV[2]) and (ARGV[3] == 'read' or row.kind == 'unavailable') then
-    return current
+  if ok and type(row) == 'table' and tonumber(row.expiresAt) and row.expiresAt > tonumber(ARGV[2]) then
+    if ARGV[3] == 'retry' then
+      -- Only a busy row is retried early; a provider failure keeps its backoff.
+      if not (row.kind == 'unavailable' and row.reason == 'busy') then return current end
+    elseif ARGV[3] == 'read' or row.kind == 'unavailable' then
+      return current
+    end
   end
 end
 redis.call('SET', KEYS[1], ARGV[1], 'PX', 5000)
@@ -75,12 +80,17 @@ export class HandleCache implements OnModuleDestroy {
 
   /** Use the canonical holder or typed DRep credential, never a display alias. */
   lookup(id: string, load: Load): Promise<Answer> {
-    return this.read(id, load, false);
+    return this.read(id, load, 'read');
   }
 
   /** Recheck verified ownership even when the previous answer is still fresh. */
   refresh(id: string, load: Load): Promise<Answer> {
-    return this.read(id, load, true);
+    return this.read(id, load, 'refresh');
+  }
+
+  /** Reload an address whose last attempt found the shared queue full. */
+  retry(id: string, load: Load): Promise<Answer> {
+    return this.read(id, load, 'retry');
   }
 
   /** After a complete swap, pass added, removed and changed credentials.
@@ -97,7 +107,7 @@ export class HandleCache implements OnModuleDestroy {
   private async read(
     id: string,
     load: Load,
-    refresh: boolean,
+    mode: 'read' | 'refresh' | 'retry',
   ): Promise<Answer> {
     if (!this.redis) return { kind: 'unavailable', reason: 'disabled' };
     const key = this.prefix + id;
@@ -111,7 +121,7 @@ export class HandleCache implements OnModuleDestroy {
           key,
           token,
           Date.now(),
-          refresh ? 'refresh' : 'read',
+          mode,
         );
         if (typeof claim === 'string') {
           const row = JSON.parse(claim) as Answer;
@@ -120,7 +130,7 @@ export class HandleCache implements OnModuleDestroy {
             : row;
         }
         if (claim === 1) return await this.populate(key, token, load);
-        refresh = false;
+        mode = 'read';
         await sleep(50);
       } while (performance.now() < deadline);
       return BUSY;

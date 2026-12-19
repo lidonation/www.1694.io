@@ -17,6 +17,9 @@ export type Poll = {
 };
 type ActionEvent = { action: Action };
 type Delegator = GovernanceIdentity & { role: 'delegator' };
+type Drep = GovernanceIdentity & { role: 'drep' };
+/** Movements of one direction; `lovelace` is null when any amount in it is unknown. */
+export type DelegationTally = { count: number; lovelace: string | null };
 
 // Trusted producers resolve ledger facts at the event's chain point, not at delivery time.
 export type VotingCenterNoticeEvent = { at: Date; epoch?: number } & (
@@ -73,6 +76,17 @@ export type VotingCenterNoticeEvent = { at: Date; epoch?: number } & (
       decisionId: string;
       author: GovernanceIdentity;
     } & ActionEvent)
+  | {
+      kind: 'DelegationChanged';
+      drep: Drep;
+      /** The batch covers slots after `afterSlot` up to `throughSlot`; the pair identifies it on retry. */
+      afterSlot: number;
+      throughSlot: number;
+      fromEpoch: number;
+      toEpoch: number;
+      joined: DelegationTally;
+      left: DelegationTally;
+    }
   | ({
       kind: 'ReportDecided';
       reportId: string;

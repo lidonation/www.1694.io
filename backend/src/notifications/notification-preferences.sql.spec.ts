@@ -121,6 +121,15 @@ describe.skipIf(!url)('notification preferences (real PostgreSQL)', () => {
       'report-decided',
       'sponsorship-used-up',
     ]);
+    // Delegators joining or leaving reach only DReps.
+    expect(
+      (await preferences.list({ role: 'drep', credential: 'drep1x' })).map(
+        (row) => row.event,
+      ),
+    ).toContain('drep-delegation');
+    expect(
+      (await preferences.list(owner)).map((row) => row.event),
+    ).not.toContain('drep-delegation');
   });
 
   it('saves a change for one identity only and can switch it back', async () => {
@@ -144,6 +153,9 @@ describe.skipIf(!url)('notification preferences (real PostgreSQL)', () => {
         'site',
         false,
       ),
+    ).rejects.toThrow('not available');
+    await expect(
+      preferences.set(owner, 'drep-delegation', 'site', false),
     ).rejects.toThrow('not available');
     expect(await db.query('SELECT 1 FROM notification_preference')).toEqual([]);
   });
