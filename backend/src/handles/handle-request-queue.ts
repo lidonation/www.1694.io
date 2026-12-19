@@ -56,14 +56,16 @@ export class HandleRequestQueue implements OnModuleDestroy {
   private waiters = 0;
 
   constructor(config: ConfigService) {
-    const configured = config.get<string>('ADA_HANDLE_REQUESTS_PER_SECOND');
+    const { enabled, network, selfHosted } = handleRuntime(config);
+    // The public API publishes 5 per second; our own instance has no such cap.
+    const [fallback, max] = selfHosted ? [50, 100] : [4, 4];
     const rate =
-      configured === '' || configured === undefined ? '4' : configured;
-    if (!/^[1-4]$/.test(rate)) {
-      throw new Error('ADA_HANDLE_REQUESTS_PER_SECOND must be 1 through 4');
-    }
-    this.spacing = Math.ceil((1000 + DISPATCH_MARGIN_MS) / Number(rate));
-    const { enabled, network } = handleRuntime(config);
+      config.get<string>('ADA_HANDLE_REQUESTS_PER_SECOND') || String(fallback);
+    if (!/^\d+$/.test(rate) || +rate < 1 || +rate > max)
+      throw new Error(
+        `ADA_HANDLE_REQUESTS_PER_SECOND must be 1 through ${max}`,
+      );
+    this.spacing = Math.ceil((1000 + DISPATCH_MARGIN_MS) / +rate);
     if (!enabled || !network) return;
 
     const key = `ada-handle:{${network}}`;

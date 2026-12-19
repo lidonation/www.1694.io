@@ -10,6 +10,7 @@ import { GatewayActionsModule } from 'src/governance/gateway-actions.module';
 import { IpfsService } from 'src/ipfs/ipfs.service';
 import { DrepGatewayReads } from '../voter/drep-gateway-reads';
 import { BudgetBallotActivityReader } from '../actions-proposals/budget-ballot-activity';
+import { HandleModule } from '../handles/handle.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { BudgetBallotActivityReader } from '../actions-proposals/budget-ballot-a
     KoiosModule,
     GatewayActionsModule,
     AnalyticsModule,
+    HandleModule,
   ],
   controllers: [MiscellaneousController, ActivityController],
   providers: [

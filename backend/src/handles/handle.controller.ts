@@ -27,13 +27,11 @@ import {
 } from '../entity-disputes/dispute-client';
 import {
   DefaultHandleResolver,
+  handleKey,
   holderAddress,
 } from './default-handle-resolver';
 import { DrepHandleIndex } from './drep-handle-index';
-import {
-  buildDrepHandleMappings,
-  canonicalDrepId,
-} from './drep-handle-mappings';
+import { buildDrepHandleMappings } from './drep-handle-mappings';
 import type { HandleBatch, ResolvedHandle } from './handle-api';
 import { HandleBackfill } from './handle-backfill';
 import { HandleCache } from './handle-cache';
@@ -119,9 +117,7 @@ export class HandleController {
     const network = this.networkId();
     const groups = new Map<string, string[]>();
     for (const input of new Set(parsed.data.addresses)) {
-      const key =
-        holderAddress(input, network) ??
-        (canonicalDrepId(input) === input ? input : undefined);
+      const key = handleKey(input, network);
       if (!key)
         throw new BadRequestException('Invalid identifier for this network');
       const aliases = groups.get(key) ?? [];

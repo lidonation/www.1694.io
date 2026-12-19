@@ -7,7 +7,9 @@ import { activityQuerySchema } from './activity.schemas';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { GatewayActions } from '../governance/gateway-actions';
 import type { GatewayActivity } from '../governance/gateway-activity';
+import type { HandleWarmup } from '../handles/handle-warmup';
 import { resetProfileMetricsCache } from '../governance/profile-metrics';
+import type { BudgetBallotActivityReader } from '../actions-proposals/budget-ballot-activity';
 
 describe('activity chain epoch', () => {
   beforeEach(() => {
@@ -140,6 +142,46 @@ describe('activity head polls', () => {
   });
 });
 
+describe('activity handle warm-up', () => {
+  it('warms the handles of every stake address and DRep on a served page', async () => {
+    const warm = vi.fn();
+    const service = new ActivityService(
+      runtimeFixture(new ConfigService({ CARDANO_NETWORK: 'preview' })),
+      {} as DataSource,
+      new ConfigService({ CARDANO_NETWORK: 'preview' }),
+      {} as BlockfrostService,
+      {} as GatewayActivity,
+      {} as GatewayActions,
+      undefined,
+      undefined,
+      undefined,
+      { warm } as unknown as HandleWarmup,
+    );
+    const page = {
+      items: [
+        { id: 'vote-1', drep: { id: 'drep1one', name: null } },
+        {
+          id: 'del-1',
+          drep: { id: 'drep1two', name: null },
+          stakeAddress: 'stake1a',
+        },
+        { id: 'note-1', drep: null },
+      ],
+      nextCursor: null,
+    };
+    const internals = service as unknown as {
+      load: () => Promise<typeof page>;
+      getFigures: () => Promise<unknown>;
+    };
+    internals.load = vi.fn().mockResolvedValue(page);
+    internals.getFigures = vi.fn().mockResolvedValue(undefined);
+    await service.getActivity(activityQuerySchema.parse({}));
+    await service.getActivity(activityQuerySchema.parse({}), true);
+    expect(warm).toHaveBeenCalledTimes(2);
+    expect(warm).toHaveBeenCalledWith(['drep1one', 'drep1two', 'stake1a']);
+  });
+});
+
 describe('activity delegations from the gateway', () => {
   it('reads delegations from activity/events and passes them to the feed, reading no chain table', async () => {
     const query = vi.fn((sql: string) =>
@@ -248,5 +290,69 @@ describe('activity delegations from the gateway', () => {
       activityQuerySchema.parse({ action: `${'cd'.repeat(32)}#0` }),
     );
     expect(delegations).not.toHaveBeenCalled();
+  });
+});
+
+describe('activity Ekklesia ballots', () => {
+  it('shares one ballot read between feeds that miss the cache together', async () => {
+    let finish: (rows: unknown[]) => void = () => {};
+    const read = vi.fn(
+      () =>
+        new Promise<unknown[]>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const service = new ActivityService(
+      runtimeFixture(new ConfigService({ CARDANO_NETWORK: 'preview' })),
+      {} as DataSource,
+      new ConfigService({ CARDANO_NETWORK: 'preview' }),
+      {} as BlockfrostService,
+      {} as GatewayActivity,
+      {} as GatewayActions,
+      undefined,
+      undefined,
+      { read } as unknown as BudgetBallotActivityReader,
+    );
+    const internals = service as unknown as {
+      ballots: (
+        reader: BudgetBallotActivityReader,
+        drep: string | undefined,
+      ) => Promise<unknown[]>;
+    };
+    const reader = { read } as unknown as BudgetBallotActivityReader;
+    const first = internals.ballots(reader, undefined);
+    const second = internals.ballots(reader, undefined);
+    finish([]);
+    await expect(Promise.all([first, second])).resolves.toEqual([[], []]);
+    expect(read).toHaveBeenCalledTimes(1);
+    await internals.ballots(reader, undefined);
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets the next feed retry after a failed ballot read', async () => {
+    const read = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('statement timeout'))
+      .mockResolvedValueOnce([]);
+    const service = new ActivityService(
+      runtimeFixture(new ConfigService({ CARDANO_NETWORK: 'preview' })),
+      {} as DataSource,
+      new ConfigService({ CARDANO_NETWORK: 'preview' }),
+      {} as BlockfrostService,
+      {} as GatewayActivity,
+      {} as GatewayActions,
+    );
+    const internals = service as unknown as {
+      ballots: (
+        reader: BudgetBallotActivityReader,
+        drep: string | undefined,
+      ) => Promise<unknown[]>;
+    };
+    const reader = { read } as unknown as BudgetBallotActivityReader;
+    await expect(internals.ballots(reader, 'drep1x')).rejects.toThrow(
+      'statement timeout',
+    );
+    await expect(internals.ballots(reader, 'drep1x')).resolves.toEqual([]);
+    expect(read).toHaveBeenCalledTimes(2);
   });
 });
