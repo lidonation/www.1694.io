@@ -431,14 +431,15 @@ export class VotingCenterNotices {
     );
   }
 
-  async rollback(event: NoticeRollback) {
+  /** Pass `db` to run inside a caller's transaction (Adder rollback). */
+  async rollback(event: NoticeRollback, db?: EntityManager) {
     const [column, value] =
       event.kind === 'VoteRolledBack'
         ? ['"dedupeKey"', voteKey(event.txId, event.actionId)]
         : ['"sourceResponseId"', event.responseId];
     const job =
       event.kind === 'VoteRolledBack' ? 'notice_key' : 'source_response_id';
-    await this.db.transaction(async (db) => {
+    const remove = async (db: EntityManager) => {
       await db.query(
         `DELETE FROM notification WHERE ${column} = $1 AND NOT "isRead"`,
         [value],
@@ -450,7 +451,9 @@ export class VotingCenterNotices {
           `DELETE FROM ${chat.job} WHERE ${job} = $1 AND sent_at IS NULL`,
           [value],
         );
-    });
+    };
+    if (db) await remove(db);
+    else await this.db.transaction(remove);
   }
 
   async list(owner: NoticeOwner) {
