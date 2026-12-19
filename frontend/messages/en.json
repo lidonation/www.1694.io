@@ -3541,7 +3541,13 @@
     "committeeUnknown": "The members of the committee for this action are not known yet, so their votes cannot be listed.",
     "unavailable": "We could not load the votes",
     "unavailableHelp": "The data source did not respond. Nothing is wrong with the votes themselves.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "loading": "Loading votes…",
+    "offChain": "Off-chain · Ekklesia",
+    "offChainVotes": "{count, plural, one {# DRep voted in Ekklesia} other {# DReps voted in Ekklesia}}, highest voting power first. Off-chain votes as Ekklesia reports them; the result above is the certified tally.",
+    "noOffChainVotes": "No DRep votes were recorded in Ekklesia.",
+    "noOffChainVotesHelp": "Ekklesia's voter records list no DRep vote on this proposal.",
+    "pages": "Voter pages"
   },
   "pulse": {
     "treasuryDonation": "Treasury donation",

@@ -3050,7 +3050,13 @@
     "committeeUnknown": "Die Mitglieder des Ausschusses für diese Aktion sind noch nicht bekannt, daher können ihre Stimmen nicht aufgeführt werden.",
     "unavailable": "Die Stimmen konnten nicht geladen werden",
     "unavailableHelp": "Die Datenquelle hat nicht geantwortet. An den Stimmen selbst ist nichts falsch.",
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "loading": "Stimmen werden geladen…",
+    "offChain": "Off-Chain · Ekklesia",
+    "offChainVotes": "{count, plural, one {# DRep hat in Ekklesia abgestimmt} other {# DReps haben in Ekklesia abgestimmt}}, nach Stimmgewicht absteigend. Off-Chain-Stimmen, wie Ekklesia sie meldet; das Ergebnis oben ist die zertifizierte Auszählung.",
+    "noOffChainVotes": "In Ekklesia wurden keine DRep-Stimmen erfasst.",
+    "noOffChainVotesHelp": "Die Wählerdaten von Ekklesia enthalten keine DRep-Stimme zu diesem Vorschlag.",
+    "pages": "Wählerseiten"
   },
   "governanceActionDetail": {
     "copyLink": "Link kopieren",

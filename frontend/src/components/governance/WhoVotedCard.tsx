@@ -5,6 +5,14 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { Link } from '@/components/ui/Link';
 import { StatePanel } from '@/components/ui/StatePanel';
+import { Badge } from '@/components/ui/Badge';
+import { Pagination } from '@/components/ui/Pagination';
+import {
+  BUDGET_VOTERS_PAGE_SIZE,
+  useBudgetBallotVoters,
+} from '@/hooks/useBudgetBallotVoters';
+import type { BudgetBallotVoters } from '@/lib/ekklesiaResults';
+import type { GovernanceActionVote } from '@/services/requests/governanceActions.contract';
 import {
   actionVotesHref,
   type GovernanceActionVoters,
@@ -33,6 +41,57 @@ function VotersPanel({ voters }: { voters: GovernanceActionVoters }) {
   );
 }
 
+function Unavailable({
+  retrying,
+  onRetry,
+}: {
+  retrying: boolean;
+  onRetry: () => void;
+}) {
+  const t = useTranslations('governanceActionVoters');
+  return (
+    <StatePanel
+      headingLevel={3}
+      title={t('unavailable')}
+      actions={[
+        {
+          children: t('retry'),
+          variant: 'secondary',
+          disabled: retrying,
+          onClick: onRetry,
+        },
+      ]}
+    >
+      {t('unavailableHelp')}
+    </StatePanel>
+  );
+}
+
+function WhoVotedFrame({
+  badge,
+  children,
+}: {
+  badge?: ReactNode;
+  children: ReactNode;
+}) {
+  const t = useTranslations('governanceActionVoters');
+  const titleId = useId();
+  return (
+    <section
+      aria-labelledby={titleId}
+      className="rounded-large border-border-subtle bg-surface-raised gap-space-4 p-space-6 flex min-w-0 flex-col border"
+    >
+      <div className="gap-space-2 flex flex-wrap items-center">
+        <h2 id={titleId} className="type-title-md">
+          {t('title')}
+        </h2>
+        {badge}
+      </div>
+      {children}
+    </section>
+  );
+}
+
 /** Who voted on one action: the latest votes cast by each voting body. */
 export function WhoVotedCard({
   actionId,
@@ -42,7 +101,6 @@ export function WhoVotedCard({
   read: WhoVotedRead;
 }) {
   const t = useTranslations('governanceActionVoters');
-  const titleId = useId();
   const { refresh } = useRouter();
   const [refreshing, startRefresh] = useTransition();
   const [chosen, setChosen] = useState<VoterBody | null>(null);
@@ -51,20 +109,10 @@ export function WhoVotedCard({
   let content: ReactNode;
   if (read.kind === 'unavailable') {
     content = (
-      <StatePanel
-        headingLevel={3}
-        title={t('unavailable')}
-        actions={[
-          {
-            children: t('retry'),
-            variant: 'secondary',
-            disabled: refreshing,
-            onClick: () => startRefresh(() => refresh()),
-          },
-        ]}
-      >
-        {t('unavailableHelp')}
-      </StatePanel>
+      <Unavailable
+        retrying={refreshing}
+        onRetry={() => startRefresh(() => refresh())}
+      />
     );
   } else {
     const { bodies } = read;
@@ -101,16 +149,89 @@ export function WhoVotedCard({
         </div>
       );
   }
+  return <WhoVotedFrame>{content}</WhoVotedFrame>;
+}
+
+const castVote = { Yes: 'yes', No: 'no', Abstain: 'abstain' } as const;
+
+/** An Ekklesia voter in the on-chain row shape, so both share one table. */
+function ekklesiaRow(
+  voter: BudgetBallotVoters['items'][number],
+): GovernanceActionVote {
+  return {
+    voterId: voter.drepId ?? voter.label,
+    name: voter.name,
+    ticker: null,
+    isScript: null,
+    // Budget ballots take one choice; the first label is that choice.
+    vote: castVote[voter.votes[0]],
+    votingPowerLovelace: voter.votingPower,
+    powerEpoch: null,
+    powerSource: null,
+    epoch: null,
+    date: null,
+    txHash: null,
+    rationale: null,
+    replacedVote: null,
+  };
+}
+
+/**
+ * Who voted on an Ekklesia budget proposal: DReps' off-chain votes as Ekklesia
+ * reports them, highest power first. There is one voting body, so no switch,
+ * and the tally above stays the certified result.
+ */
+export function EkklesiaWhoVotedCard({ proposalId }: { proposalId: string }) {
+  const t = useTranslations('governanceActionVoters');
+  const [page, setPage] = useState(1);
+  const read = useBudgetBallotVoters(proposalId, page);
+  let content: ReactNode;
+  if (read.isError && !read.data)
+    content = (
+      <Unavailable
+        retrying={read.isFetching}
+        onRetry={() => void read.refetch()}
+      />
+    );
+  else if (!read.data)
+    content = <p className="type-body-small">{t('loading')}</p>;
+  else if (!read.data.meta.totalItems)
+    content = (
+      <div className="gap-space-1 flex flex-col">
+        <p className="type-body-strong">{t('noOffChainVotes')}</p>
+        <p className="type-body-small text-text-secondary">
+          {t('noOffChainVotesHelp')}
+        </p>
+      </div>
+    );
+  else
+    content = (
+      <div className="gap-space-3 flex min-w-0 flex-col">
+        <p className="type-body-small text-text-secondary">
+          {t('offChainVotes', { count: read.data.meta.totalItems })}
+        </p>
+        <ActionVoterTable
+          body="dreps"
+          rows={read.data.items.map(ekklesiaRow)}
+          voted={false}
+        />
+        {read.data.meta.totalPages > 1 && (
+          <Pagination
+            label={t('pages')}
+            page={page}
+            pageCount={read.data.meta.totalPages}
+            pageSize={BUDGET_VOTERS_PAGE_SIZE}
+            onPageChange={setPage}
+            disabled={read.isFetching}
+            compactOnMobile
+          />
+        )}
+      </div>
+    );
   return (
-    <section
-      aria-labelledby={titleId}
-      className="rounded-large border-border-subtle bg-surface-raised gap-space-4 p-space-6 flex min-w-0 flex-col border"
-    >
-      <h2 id={titleId} className="type-title-md">
-        {t('title')}
-      </h2>
+    <WhoVotedFrame badge={<Badge kind="neutral">{t('offChain')}</Badge>}>
       {content}
-    </section>
+    </WhoVotedFrame>
   );
 }
 

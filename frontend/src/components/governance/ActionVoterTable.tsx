@@ -25,7 +25,10 @@ function voterName(body: VoterBody, row: GovernanceActionVote) {
   return name ? `${name} (${row.ticker})` : row.ticker;
 }
 
-/** Name and ID of one voter. Only a DRep has a page on 1694.io. */
+/**
+ * Name and ID of one voter. Only a DRep has a page on 1694.io, and only when
+ * its ID is a DRep ID: an off-chain alias that is not one stays plain text.
+ */
 function Voter({
   body,
   row,
@@ -39,13 +42,18 @@ function Voter({
   const ui = useTranslations('ui');
   const name = voterName(body, row);
   const shortId = shortenDRepId(row.voterId);
+  const drep = body === 'dreps' && /^drep(?:_script)?1/.test(row.voterId);
   // Only a DRep row takes a handle; pool and committee fallbacks stay as they are.
-  const { ref, result } = useVisibleAdaHandle(
-    body === 'dreps' ? row.voterId : null,
-  );
-  const handle = body === 'dreps' ? parseDisplayHandle(result?.handle) : null;
+  const { ref, result } = useVisibleAdaHandle(drep ? row.voterId : null);
+  const handle = drep ? parseDisplayHandle(result?.handle) : null;
   let label: ReactNode = null;
-  if (name && body === 'dreps')
+  if (body === 'dreps' && !drep)
+    label = (
+      <span className="type-body-strong wrap-anywhere" {...published}>
+        {name ?? row.voterId}
+      </span>
+    );
+  else if (name && drep)
     label = (
       <span className="gap-space-2 flex min-w-0 items-center">
         <Link
@@ -61,7 +69,7 @@ function Voter({
         <StableHandleSlot handle={handle} size="label" compact />
       </span>
     );
-  else if (body === 'dreps')
+  else if (drep)
     // Unnamed DRep: the chip takes the place of "No name provided" in the
     // same reserved box; without a usable handle the fallback stays.
     label = (
@@ -100,13 +108,15 @@ function Voter({
     >
       {label}
       <div className="gap-space-2 flex min-w-0 flex-wrap items-center">
-        <ActionId
-          id={row.voterId}
-          displayId={shortId}
-          copyLabel={t('copyId', { voter: name ?? shortId })}
-          copiedMessage={t('idCopied')}
-        />
-        {body === 'dreps' && row.isScript === true && scriptLabel && (
+        {(drep || body !== 'dreps') && (
+          <ActionId
+            id={row.voterId}
+            displayId={shortId}
+            copyLabel={t('copyId', { voter: name ?? shortId })}
+            copiedMessage={t('idCopied')}
+          />
+        )}
+        {drep && row.isScript === true && scriptLabel && (
           <span className="type-caption text-text-secondary">
             {scriptLabel}
           </span>
@@ -124,10 +134,14 @@ function Unknown({ label }: { label: string }) {
   );
 }
 
-/** The columns of a voter row, shared by the Who voted card and the votes page. */
+/**
+ * The columns of a voter row, shared by the Who voted card and the votes page.
+ * Off-chain votes have no epoch, so they drop the Voted column.
+ */
 export function useVoterColumns(
   body: VoterBody,
   scriptLabel?: string,
+  { voted = true }: { voted?: boolean } = {},
 ): TableColumn<GovernanceActionVote>[] {
   const t = useTranslations('governanceActionVoters');
   const formatAda = useAdaFormatter();
@@ -162,29 +176,33 @@ export function useVoterColumns(
         );
       },
     });
-  columns.push({
-    key: 'voted',
-    header: t('columns.voted'),
-    width: committee ? '18%' : '16%',
-    cell: (row) =>
-      row.epoch === null ? (
-        <Unknown label={t('epochUnknown')} />
-      ) : (
-        t('epoch', { epoch: row.epoch })
-      ),
-  });
+  if (voted)
+    columns.push({
+      key: 'voted',
+      header: t('columns.voted'),
+      width: committee ? '18%' : '16%',
+      cell: (row) =>
+        row.epoch === null ? (
+          <Unknown label={t('epochUnknown')} />
+        ) : (
+          t('epoch', { epoch: row.epoch })
+        ),
+    });
   return columns;
 }
 
 export function ActionVoterTable({
   body,
   rows,
+  voted,
 }: {
   body: VoterBody;
   rows: GovernanceActionVote[];
+  /** False for off-chain votes, which have no epoch. */
+  voted?: boolean;
 }) {
   const t = useTranslations('governanceActionVoters');
-  const [voter, ...facts] = useVoterColumns(body);
+  const [voter, ...facts] = useVoterColumns(body, undefined, { voted });
   return (
     <Table
       caption={t('caption', { body })}
