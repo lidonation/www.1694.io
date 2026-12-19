@@ -183,6 +183,10 @@ export class ActivityService {
     string,
     CacheEntry<BudgetBallotActivity[]>
   >();
+  private readonly pendingBallots = new Map<
+    string,
+    Promise<BudgetBallotActivity[]>
+  >();
   private pendingFigures:
     { epoch: number; value: Promise<ActivityFigures> } | undefined;
 
@@ -568,19 +572,27 @@ export class ActivityService {
     const cacheKey = drep ?? '';
     const cached = this.ballotCache.get(cacheKey);
     if (cached && cached.expires > Date.now()) return cached.value;
-    const rows = await reader.read(drep, ACTIVITY_BALLOT_MAX + 1);
-    if (rows.length > ACTIVITY_BALLOT_MAX)
-      throw new ServiceUnavailableException(
-        'More Ekklesia ballot entries than one feed read allows.',
-      );
-    storeBounded(
-      this.ballotCache,
-      cacheKey,
-      rows,
-      ACTIVITY_EPOCH_CACHE_MS,
-      ACTIVITY_EPOCH_CACHE_ENTRIES,
-    );
-    return rows;
+    const pending = this.pendingBallots.get(cacheKey);
+    if (pending !== undefined) return pending;
+    const load = reader
+      .read(drep, ACTIVITY_BALLOT_MAX + 1)
+      .then((rows) => {
+        if (rows.length > ACTIVITY_BALLOT_MAX)
+          throw new ServiceUnavailableException(
+            'More Ekklesia ballot entries than one feed read allows.',
+          );
+        storeBounded(
+          this.ballotCache,
+          cacheKey,
+          rows,
+          ACTIVITY_EPOCH_CACHE_MS,
+          ACTIVITY_EPOCH_CACHE_ENTRIES,
+        );
+        return rows;
+      })
+      .finally(() => this.pendingBallots.delete(cacheKey));
+    this.pendingBallots.set(cacheKey, load);
+    return load;
   }
 
   /** Gateway filter of the feed's delegations, or null when the query shows none. */
