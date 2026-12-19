@@ -245,6 +245,7 @@ export class ChatDelivery {
             `${this.table.label} rate limited; pausing ${limited.retryAfterMs}ms`,
           );
           await this.release(jobs.slice(i), limited.retryAfterMs);
+          await this.defer(limited.retryAfterMs);
           return;
         }
       }
@@ -277,17 +278,21 @@ export class ChatDelivery {
           WHERE l.recipient = j.recipient AND l.${destination} = j.${destination})
         END)`);
       if (!enabled()) return [];
-      // Lock a window of due jobs, then keep the oldest per destination.
+      // One batch is in flight per channel across processes, so provider limits hold
+      // however many processes deliver. Take the oldest due job of each destination
+      // over the whole queue, so one long chat queue never shrinks the batch; the
+      // try-lock serialises claims and the update re-checks each row it leases.
       const jobs: ChatJob[] = await db.query(
-        `WITH due AS (SELECT id, ${destination} AS destination FROM ${job}
-          WHERE sent_at IS NULL AND next_attempt_at <= now() AND attempts < $1
-          AND (claimed_until IS NULL OR claimed_until <= now())
-          ORDER BY id LIMIT $3 * 4 FOR UPDATE SKIP LOCKED),
-        picked AS (SELECT id FROM (SELECT DISTINCT ON (destination) id
-          FROM due ORDER BY destination, id) first ORDER BY id LIMIT $3),
+        `WITH picked AS (SELECT id FROM (SELECT DISTINCT ON (${destination}) id
+          FROM ${job} WHERE sent_at IS NULL AND next_attempt_at <= now()
+          AND attempts < $1 AND (claimed_until IS NULL OR claimed_until <= now())
+          AND NOT EXISTS (SELECT 1 FROM ${job} live
+            WHERE live.sent_at IS NULL AND live.claimed_until > now())
+          ORDER BY ${destination}, id) first ORDER BY id LIMIT $3),
         claimed AS (UPDATE ${job} j
           SET attempts = attempts + 1, claimed_until = now() + ($2 * interval '1 second')
-          FROM picked WHERE j.id = picked.id
+          FROM picked WHERE j.id = picked.id AND j.sent_at IS NULL AND j.attempts < $1
+          AND (j.claimed_until IS NULL OR j.claimed_until <= now())
           RETURNING j.id, j.${destination} AS destination, j.message, j.attempts)
         SELECT id, destination, message, attempts FROM claimed ORDER BY id`,
         [CHAT_MAX_ATTEMPTS, CHAT_CLAIM_SECONDS, this.pace.batch],
@@ -308,6 +313,19 @@ export class ChatDelivery {
        WHERE j.id = r.id AND j.attempts = r.attempts AND j.sent_at IS NULL
          AND j.claimed_until > now()`,
       [jobs.map((j) => j.id), jobs.map((j) => j.attempts), delayMs],
+    );
+  }
+
+  // A provider 429 limits the whole bot, so every unleased pending job waits out the
+  // delay, in every process, not only the batch that hit it.
+  private async defer(delayMs: number) {
+    await this.db.query(
+      `UPDATE ${this.table.job}
+       SET next_attempt_at = now() + ($1 * interval '1 millisecond')
+       WHERE sent_at IS NULL AND attempts < $2
+         AND next_attempt_at < now() + ($1 * interval '1 millisecond')
+         AND (claimed_until IS NULL OR claimed_until <= now())`,
+      [delayMs, CHAT_MAX_ATTEMPTS],
     );
   }
 
