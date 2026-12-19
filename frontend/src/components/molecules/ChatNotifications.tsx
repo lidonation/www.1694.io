@@ -361,7 +361,7 @@ export function ChatNotifications({
       }
     >
       {calloutTarget ? createPortal(callout(), calloutTarget) : callout()}
-      <div className="flex min-h-12 items-center gap-3">
+      <div className="flex min-h-12 flex-wrap items-center gap-3">
         <span
           aria-hidden="true"
           className={cx(
@@ -371,7 +371,7 @@ export function ChatNotifications({
         >
           {brand.letter}
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-32 flex-1">
           <h3 translate="no" className="type-body-strong truncate">
             {brand.name}
           </h3>
@@ -392,7 +392,7 @@ export function ChatNotifications({
             </p>
           )}
         </div>
-        {rowAction()}
+        <div className="ml-auto">{rowAction()}</div>
       </div>
       <p role="status" className="type-caption empty:hidden">
         {message}
