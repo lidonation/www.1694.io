@@ -451,13 +451,17 @@ export function delegationAvailability(
   read: DelegationRead,
   calendar: EpochCalendar,
 ): TimelineDelegationAvailability {
+  const cut = read.truncated && read.events.length > 0;
   if (read.throughSlot < read.slot) {
     const epochSlots = Math.max(1, Math.floor(calendar[1] / 1000));
     const behind = Math.ceil((read.slot - read.throughSlot) / epochSlots);
-    return { state: 'behind', throughEpoch: Math.max(0, read.epoch - behind) };
+    const throughEpoch = Math.max(0, read.epoch - behind);
+    // Both edges can hold at once; dropping the read bound would hide the older gap.
+    return cut
+      ? { state: 'behind', throughEpoch, fromEpoch: readBoundEpoch(read) + 1 }
+      : { state: 'behind', throughEpoch };
   }
-  if (read.truncated && read.events.length)
-    return { state: 'partial', fromEpoch: readBoundEpoch(read) + 1 };
+  if (cut) return { state: 'partial', fromEpoch: readBoundEpoch(read) + 1 };
   return { state: 'available' };
 }
 

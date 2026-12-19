@@ -27,7 +27,7 @@ export type TimelineSource = (typeof TIMELINE_SOURCES)[number];
 export type TimelineDelegationAvailability =
   | { state: 'available' }
   | { state: 'partial'; fromEpoch: number }
-  | { state: 'behind'; throughEpoch: number }
+  | { state: 'behind'; throughEpoch: number; fromEpoch?: number }
   | { state: 'unavailable' };
 export const STAKE_CHANGE_MIN_ADA = 1_000;
 export const STAKE_CHANGE_MIN_PERCENT = 1;

@@ -193,6 +193,10 @@ test.each([
     { state: 'partial', fromEpoch: 580 },
     'Delegation changes before epoch 580 are not shown: this DRep has more history than one Timeline read allows.',
   ],
+  [
+    { state: 'behind', throughEpoch: 606, fromEpoch: 580 },
+    'Delegation changes before epoch 580 are not shown: this DRep has more history than one Timeline read allows.',
+  ],
 ])(
   'verified delegations note only the epochs past their edge',
   (delegations, text) => {

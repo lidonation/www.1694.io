@@ -202,4 +202,16 @@ it('notes only the epochs after a checkpoint behind the tip', () => {
       calendar,
     ),
   ).toEqual({ state: 'partial', fromEpoch: 581 });
+  // Behind the tip and cut at the read bound: both edges are reported.
+  expect(
+    delegationAvailability(
+      {
+        ...read,
+        throughSlot: at(607, 5),
+        truncated: true,
+        events: [{ epoch: 590 }, { epoch: 580 }] as never,
+      },
+      calendar,
+    ),
+  ).toEqual({ state: 'behind', throughEpoch: 606, fromEpoch: 581 });
 });
