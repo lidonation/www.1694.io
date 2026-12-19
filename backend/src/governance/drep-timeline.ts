@@ -39,6 +39,12 @@ import {
 } from '../governance-actions/action-summaries';
 import { canonicalActionId, resolveActionId } from './action-id';
 import { stakeDelegation } from '../note/stake-delegation';
+import type {
+  DelegationRead,
+  GatewayDRepDelegations,
+} from './gateway-drep-delegations';
+import { HOME_DELEGATION_MIN_ADA } from '../activity/activity.types';
+import type { DelegationTarget } from '../common/drep-timeline.contract';
 
 export function parseTimelineCursor(
   cursor: string | undefined,
@@ -90,6 +96,16 @@ const newestFirst = (a: DRepTimelineEntry, b: DRepTimelineEntry): number =>
   b.id.localeCompare(a.id);
 const isDelegation = (entry: DRepTimelineEntry) =>
   ['delegation', 'undelegation', 'stake_change'].includes(entry.type);
+/** As on Pulse: a movement at or above the floor stands alone; smaller or unknown ones fold into the day. */
+const BUNDLE_FLOOR_LOVELACE = BigInt(HOME_DELEGATION_MIN_ADA) * 1_000_000n;
+const bundles = (entry: DRepTimelineEntry) =>
+  isDelegation(entry) &&
+  !(
+    entry.type !== 'stake_change' &&
+    typeof entry.total_stake === 'string' &&
+    /^\d+$/.test(entry.total_stake) &&
+    BigInt(entry.total_stake) >= BUNDLE_FLOOR_LOVELACE
+  );
 const sum = (entries: DRepTimelineEntry[]): string | null => {
   let total = 0n;
   for (const entry of entries) {
@@ -119,14 +135,14 @@ export function groupTimelineEntries(
   for (let epoch = end; epoch >= start; epoch--) {
     const events = byEpoch.get(epoch) ?? [];
     const days = new Map<string, DRepTimelineEntry[]>();
-    for (const entry of events.filter(isDelegation)) {
+    for (const entry of events.filter(bundles)) {
       const day = new Date(entry.timestamp).toISOString().slice(0, 10);
       const members = days.get(day) ?? [];
       members.push(entry);
       days.set(day, members);
     }
     const items: DRepTimelineEntry[] = events.filter(
-      (entry) => !isDelegation(entry),
+      (entry) => !bundles(entry),
     );
     for (const [day, members] of days) {
       members.sort(newestFirst);
@@ -383,12 +399,71 @@ export interface TimelineSources {
   chain: BlockfrostService;
   timeline: GatewayDRepTimeline;
   actions?: GatewayActions;
+  delegations?: GatewayDRepDelegations;
   pollActivity?: boolean;
 }
-/** Neither the gateway nor any app table has a verified delegation-movement history. */
+/** No verified delegation history was read for this answer. */
 const DELEGATIONS_UNAVAILABLE: TimelineDelegationAvailability = {
   state: 'unavailable',
 };
+
+function delegationTarget(id: string | null): DelegationTarget {
+  if (id === null) return { kind: 'unknown' };
+  if (id === 'drep_always_abstain') return { kind: 'always_abstain', id };
+  if (id === 'drep_always_no_confidence')
+    return { kind: 'always_no_confidence', id };
+  if (id.startsWith('drep_always_')) return { kind: 'unknown' };
+  return { kind: 'drep', id, name: null };
+}
+
+/** Delegation movements in the shape the Timeline already renders; amounts are the gateway's historical figure or null. */
+export function delegationTimelineEntries(read: DelegationRead): Placed[] {
+  return read.events.map((event) => {
+    const arriving = event.direction === 'in';
+    return {
+      filter: 'delegation',
+      entry: {
+        id: event.key,
+        type: arriving ? 'delegation' : 'undelegation',
+        eventType: arriving ? 'delegation' : 'undelegation',
+        origin: 'chain',
+        timestamp: new Date(event.block_time).toISOString(),
+        epochNo: event.epoch,
+        epoch: event.epoch,
+        txHash: event.tx_hash,
+        tx_hash: event.tx_hash,
+        stake_address: event.stake_address,
+        total_stake: event.amount,
+        ...(arriving
+          ? { from: delegationTarget(event.previous_drep) }
+          : { to: delegationTarget(event.next_drep) }),
+      },
+    };
+  });
+}
+
+/**
+ * What the read proves. A checkpoint behind the tip hides the epochs after it
+ * (rounded down, so coverage is never overstated); a walk cut at the read bound
+ * hides what is older than its last event.
+ */
+export function delegationAvailability(
+  read: DelegationRead,
+  calendar: EpochCalendar,
+): TimelineDelegationAvailability {
+  if (read.throughSlot < read.slot) {
+    const epochSlots = Math.max(1, Math.floor(calendar[1] / 1000));
+    const behind = Math.ceil((read.slot - read.throughSlot) / epochSlots);
+    return { state: 'behind', throughEpoch: Math.max(0, read.epoch - behind) };
+  }
+  if (read.truncated && read.events.length)
+    return { state: 'partial', fromEpoch: readBoundEpoch(read) + 1 };
+  return { state: 'available' };
+}
+
+/** The oldest epoch a walk cut at the read bound reached; it may be only partly read. */
+const readBoundEpoch = (read: DelegationRead) =>
+  Math.min(...read.events.map((event) => event.epoch));
 
 export async function loadDRepTimeline(
   db: DataSource,
@@ -421,6 +496,16 @@ export async function loadDRepTimeline(
   const onlyPolls =
     options.filterValues?.length === 1 &&
     options.filterValues[0] === 'poll_response';
+  const delegationReader =
+    source !== 'site' &&
+    !isVotingOption(voterId) &&
+    (!options.filterValues?.length ||
+      options.filterValues.includes('delegation'))
+      ? sources.delegations
+      : undefined;
+  // Started with the other sources; a gateway failure leaves the rest of the timeline intact and reports the gap.
+  const delegationRead: Promise<DelegationRead | null> =
+    delegationReader?.read(voterId).catch(() => null) ?? Promise.resolve(null);
   const [chain, site, polls] = await Promise.all([
     source === 'site'
       ? null
@@ -439,6 +524,15 @@ export async function loadDRepTimeline(
         )
       : ([] as PollEvent[]),
   ]);
+  const delegations = await delegationRead;
+  // A walk cut at the read bound never shows its partly read oldest epoch.
+  const cutEpoch =
+    delegations?.truncated && delegations.events.length
+      ? readBoundEpoch(delegations)
+      : -1;
+  const movements: Placed[] = (
+    delegations ? delegationTimelineEntries(delegations) : []
+  ).filter(({ entry }) => entry.epochNo <= current && entry.epochNo > cutEpoch);
   const responses: Placed[] = (polls ?? [])
     .filter((row) => row.epoch <= current)
     .map((row) => ({
@@ -452,7 +546,12 @@ export async function loadDRepTimeline(
         poll: pollRef(row),
       },
     }));
-  const placed = [...(chain?.placed ?? []), ...(site ?? []), ...responses];
+  const placed = [
+    ...(chain?.placed ?? []),
+    ...(site ?? []),
+    ...responses,
+    ...movements,
+  ];
   const registrations = (chain?.read?.events ?? []).filter(
     (event) => event.kind === 'registration',
   );
@@ -531,7 +630,9 @@ export async function loadDRepTimeline(
     entries: [] as DRepTimelineEntry[],
     completeness: {
       stakeChanges: 'unavailable' as const,
-      delegations: DELEGATIONS_UNAVAILABLE,
+      delegations: delegations
+        ? delegationAvailability(delegations, calendar)
+        : DELEGATIONS_UNAVAILABLE,
       unplacedVoteCount: 0,
       ...(polls === null && { pollResponses: 'unavailable' as const }),
     },

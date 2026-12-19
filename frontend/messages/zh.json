@@ -2358,6 +2358,8 @@
     "sourceFailedHelp": "部分活动无法加载。缺失的条目不会显示为空的纪元。",
     "sourceLoading": "正在加载{source}…",
     "delegationsUnavailable": "未显示委托变更：目前还没有经过验证的链上委托变更历史。",
+    "delegationsBehind": "尚未显示第 {epoch, number} 个纪元之后的委托变更：经过验证的链上历史仅到该纪元。",
+    "delegationsPartial": "未显示第 {epoch, number} 个纪元之前的委托变更：该 DRep 的历史超出了一次时间线读取的上限。",
     "pollResponsesUnavailable": "未显示 CIP-179 投票回复：目前无法读取该 DRep 的回复。",
     "changesUnavailable": "不可用：目前还没有经过验证的链上委托变更历史。"
   },

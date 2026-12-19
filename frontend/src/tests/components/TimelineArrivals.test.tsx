@@ -184,6 +184,51 @@ test('delegation changes say they are unavailable when the Delegations filter as
   expect(screen.queryByText('No activity yet.')).toBeNull();
 });
 
+test.each([
+  [
+    { state: 'behind', throughEpoch: 606 },
+    'Delegation changes after epoch 606 are not shown yet: the verified on-chain history only reaches that epoch.',
+  ],
+  [
+    { state: 'partial', fromEpoch: 580 },
+    'Delegation changes before epoch 580 are not shown: this DRep has more history than one Timeline read allows.',
+  ],
+])(
+  'verified delegations note only the epochs past their edge',
+  (delegations, text) => {
+    state.category = 'd';
+    show([vote], {
+      firstPage: {
+        ...timelineFixturePage(),
+        hasActivity: true,
+        matchingEventCount: 1,
+        completeness: { delegations },
+      },
+    });
+    renderUi(<TimelineFeed drepId="test" />);
+    expect(screen.getByText(text)).toBeVisible();
+    expect(
+      screen.queryByText(
+        'Delegation changes are not shown: no verified on-chain history of them is available yet.',
+      ),
+    ).toBeNull();
+  },
+);
+
+test('fully verified delegations add no note', () => {
+  state.category = 'd';
+  show([vote], {
+    firstPage: {
+      ...timelineFixturePage(),
+      hasActivity: true,
+      matchingEventCount: 1,
+      completeness: { delegations: { state: 'available' } },
+    },
+  });
+  renderUi(<TimelineFeed drepId="test" />);
+  expect(screen.queryByText(/Delegation changes/)).toBeNull();
+});
+
 test('says poll responses are missing when the gateway could not list them', () => {
   show([], {
     firstPage: {
