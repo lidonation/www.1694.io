@@ -808,6 +808,7 @@
         "followed-drep-vote": "フォロー中のDRepが投票したとき",
         "delegated-drep-vote": "委任先のDRepが投票したとき",
         "drep-reply": "委任先のDRepがあなたの回答に返信したとき",
+        "drep-delegation": "委任者があなたに委任した、または離れたとき",
         "new-action": "新しいガバナンスアクションが始まったとき",
         "new-poll": "回答できる新しい投票が始まったとき",
         "deadline": "アクションの締め切りが近く、まだ対応していないとき",

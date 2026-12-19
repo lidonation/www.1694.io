@@ -14,19 +14,21 @@ const at = (epoch: number, offset = 0) => epoch * 432_000 + offset;
 const movement = (
   n: number,
   epoch: number,
-  direction: 'in' | 'out',
-  amount: string | null,
+  direction: 'arrived' | 'left',
+  lovelace: string | null,
   extra: Record<string, unknown> = {},
 ) => ({
   direction,
+  cause: 'delegation',
   stake_address: `stake1u${'q'.repeat(n)}`,
-  previous_drep: null,
-  next_drep: null,
+  previous_target: null,
+  new_target: direction === 'arrived' ? 'drep1any' : 'drep1xyz',
+  lovelace,
   tx_hash: hex(n),
+  cert_index: 0,
   slot: at(epoch, n * 3600),
   epoch,
-  block_time: new Date(at(epoch, n * 3600) * 1000).toISOString(),
-  amount,
+  at: new Date(at(epoch, n * 3600) * 1000).toISOString(),
   ...extra,
 });
 const base = (data: unknown, extra: Record<string, unknown> = {}) => ({
@@ -37,11 +39,21 @@ const base = (data: unknown, extra: Record<string, unknown> = {}) => ({
   updated_at: '2026-12-01T00:00:00Z',
   data,
   next_cursor: null,
+  coverage: {
+    through_slot: at(609, 10),
+    through_epoch: 609,
+    through_block_hash: hex(1),
+    from_epoch: 600,
+    to_epoch: 609,
+    covered_to_epoch: 609,
+    complete: false,
+  },
+  epochs: null,
   ...extra,
 });
 
 function setup(delegations: () => Promise<unknown>) {
-  const read = vi.fn((route: string) => {
+  const read = vi.fn((route: string, _query?: Record<string, unknown>) => {
     if (route.endsWith('/delegations')) return delegations();
     // Registered in 600 so the record spans the delegation epochs.
     return Promise.resolve(
@@ -79,15 +91,15 @@ function setup(delegations: () => Promise<unknown>) {
 const items = (page: Awaited<ReturnType<ReturnType<typeof setup>['load']>>) =>
   page.epochs.flatMap((epoch) => epoch.items);
 
-it('shows in and out movements under the Delegations filter, newest first, with historical or unknown amounts', async () => {
+it('shows arrivals and departures under the Delegations filter, newest first, with historical or unknown amounts', async () => {
   const { load } = setup(() =>
     Promise.resolve(
       base(
         [
-          movement(2, 608, 'out', '900000000', {
-            next_drep: 'drep_always_abstain',
+          movement(2, 608, 'left', '900000000', {
+            new_target: 'drep_always_abstain',
           }),
-          movement(1, 607, 'in', null, { previous_drep: 'drep1qqq' }),
+          movement(1, 607, 'arrived', null, { previous_target: 'drep1qqq' }),
         ],
         { delegation_through_slot: at(609, 10) },
       ),
@@ -116,9 +128,9 @@ it('pages delegations with the existing epoch cursors', async () => {
     Promise.resolve(
       base(
         [
-          movement(3, 608, 'in', '600000000'),
-          movement(2, 605, 'in', '700000000'),
-          movement(1, 602, 'out', '800000000'),
+          movement(3, 608, 'arrived', '600000000'),
+          movement(2, 605, 'arrived', '700000000'),
+          movement(1, 602, 'left', '800000000'),
         ],
         { delegation_through_slot: at(609, 10) },
       ),
@@ -158,7 +170,7 @@ it('never shows the partly read oldest epoch of a walk cut at the read bound', a
   const pages = Array.from({ length: 51 }, (_, page) =>
     base(
       Array.from({ length: 100 }, (_, i) =>
-        movement(1, 609 - Math.floor((page * 100 + i) / 1000), 'in', '1', {
+        movement(1, 609 - Math.floor((page * 100 + i) / 1000), 'arrived', '1', {
           tx_hash: hex(page * 100 + i + 1),
           slot: at(609) - page * 100 - i,
         }),
@@ -182,6 +194,7 @@ it('notes only the epochs after a checkpoint behind the tip', () => {
     events: [],
     slot: at(609, 10),
     epoch: 609,
+    throughEpoch: 609,
     truncated: false,
   };
   expect(
@@ -214,4 +227,67 @@ it('notes only the epochs after a checkpoint behind the tip', () => {
       calendar,
     ),
   ).toEqual({ state: 'behind', throughEpoch: 606, fromEpoch: 581 });
+});
+
+it('reads delegation history from the first registration to the current epoch', async () => {
+  const { load, read } = setup(() =>
+    Promise.resolve(base([], { delegation_through_slot: at(609, 10) })),
+  );
+  await load({ filterValues: ['delegation'] });
+  expect(
+    read.mock.calls.filter(([route]) => route.endsWith('/delegations')),
+  ).toEqual([
+    [
+      'dreps/drep1any/delegations',
+      { from_epoch: 600, to_epoch: 609, limit: 100 },
+    ],
+  ]);
+});
+
+it('keeps an unknown amount unknown, including in day bundles, and shows a deregistration as leaving for none', async () => {
+  const { load } = setup(() =>
+    Promise.resolve(
+      base(
+        [
+          movement(3, 608, 'left', null, {
+            cause: 'deregistration',
+            new_target: null,
+          }),
+          movement(2, 608, 'arrived', '5000000'),
+        ],
+        { delegation_through_slot: at(609, 10) },
+      ),
+    ),
+  );
+  const page = await load({ filterValues: ['delegation'], minItems: 20 });
+  const [bundle] = items(page);
+  expect(bundle).toMatchObject({
+    type: 'bundled_delegations',
+    joinedCount: 1,
+    leftCount: 1,
+    joinedLovelace: '5000000',
+    leftLovelace: null,
+    netLovelace: null,
+  });
+  expect(bundle.items?.[0]).toMatchObject({
+    type: 'undelegation',
+    total_stake: null,
+    to: { kind: 'none' },
+  });
+});
+
+it('never shows events past the delegation checkpoint', async () => {
+  const { load } = setup(() =>
+    Promise.resolve(
+      base(
+        [
+          movement(2, 609, 'arrived', '5000000'),
+          movement(1, 607, 'arrived', '5000000'),
+        ],
+        { delegation_through_slot: at(608) },
+      ),
+    ),
+  );
+  const page = await load({ filterValues: ['delegation'], minItems: 20 });
+  expect(items(page).map((e) => e.epochNo)).toEqual([607]);
 });

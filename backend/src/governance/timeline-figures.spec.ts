@@ -36,3 +36,86 @@ describe('loadTimelineFigures', () => {
     expect(figures.summary.votes).toMatchObject({ total: 2, yes: 2 });
   });
 });
+
+const zero = {
+  readGatewayGovernance: vi.fn((_route: string, query: { vote: string }) =>
+    Promise.resolve(envelope(query.vote, 0, 0)),
+  ),
+} as unknown as BlockfrostService;
+const read = (events: object[], extra: object = {}) => ({
+  events: events as never,
+  throughSlot: 100,
+  throughEpoch: 1508,
+  slot: 100,
+  epoch: 1508,
+  truncated: false,
+  ...extra,
+});
+
+describe('delegation changes in the figures', () => {
+  it('counts arrivals and departures over the six figure epochs from the delegation history', async () => {
+    const delegations = {
+      read: vi.fn(() =>
+        Promise.resolve(
+          read([
+            { direction: 'arrived', epoch: 1508, lovelace: '7000000' },
+            { direction: 'arrived', epoch: 1503, lovelace: '2000000' },
+            { direction: 'left', epoch: 1505, lovelace: '4000000' },
+          ]),
+        ),
+      ),
+    };
+    const figures = await loadTimelineFigures(
+      zero,
+      'preview-a',
+      DREP,
+      1508,
+      delegations,
+    );
+    expect(delegations.read).toHaveBeenCalledWith(DREP, 1503, 1508);
+    expect(figures.summary.delegationChanges).toEqual({
+      joined: 2,
+      left: 1,
+      netLovelace: '5000000',
+      fromEpoch: 1503,
+      toEpoch: 1508,
+    });
+  });
+
+  it('keeps the net unknown when an amount is unknown, and stops at the checkpoint epoch', async () => {
+    const figures = await loadTimelineFigures(zero, 'preview-b', DREP, 1508, {
+      read: () =>
+        Promise.resolve(
+          read(
+            [
+              { direction: 'arrived', epoch: 1506, lovelace: null },
+              { direction: 'left', epoch: 1505, lovelace: '1' },
+            ],
+            { throughEpoch: 1506 },
+          ),
+        ),
+    });
+    expect(figures.summary.delegationChanges).toEqual({
+      joined: 1,
+      left: 1,
+      netLovelace: null,
+      fromEpoch: 1503,
+      toEpoch: 1506,
+    });
+  });
+
+  it.each([
+    ['the gateway fails', () => Promise.reject(new Error('503'))],
+    ['the walk was cut', () => Promise.resolve(read([], { truncated: true }))],
+  ])('is unavailable, never zero, when %s', async (_, answer) => {
+    const figures = await loadTimelineFigures(
+      zero,
+      `preview-${String(_)}`,
+      DREP,
+      1508,
+      { read: answer as never },
+    );
+    expect(figures.summary.delegationChanges).toBeNull();
+    expect(figures.summary.votes?.total).toBe(0);
+  });
+});

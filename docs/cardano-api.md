@@ -182,6 +182,27 @@ reuses a successful answer for one minute and holds a failure for 15 seconds.
 The [DRep Timeline](specs/drep-timeline-gateway-tip.md) uses the same tip; if
 it cannot be verified, both Timeline endpoints return `503`.
 
+### Per-DRep delegation history (#781)
+
+`GET /api/v2/governance/dreps/{drep_id}/delegations?from_epoch=&to_epoch=`
+(infrastructure #128, gateway switch `drepDelegations`) lists vote delegations
+arriving at (`arrived`) and leaving (`left`) one DRep, newest first, one row per
+stake credential and certificate, with `cause`, `previous_target`,
+`new_target`, `lovelace`, `tx_hash`, `cert_index`, `epoch`, `slot` and `at`.
+A window is at most 100 epochs; `GatewayDRepDelegations` reads longer ranges as
+consecutive windows and follows `next_cursor` within each, failing on a
+repeated cursor and restarting once on `409`. Only history up to
+`delegation_through_slot` (the `survey_vote_delegation` checkpoint, pinned by
+the first page) is used; without the checkpoint the route answers
+`503 index_incomplete`, which is reported as unavailable, never as empty.
+`lovelace` is the credential's stake in the snapshot opening the event's epoch
+or `null`; it is shown as unknown and never filled from current stake.
+
+Consumers: the DRep Timeline's Delegations filter and the Numbers panel's
+joined/left figures (one read from the DRep's first registration to the current
+epoch, held for a minute), and the `drep-delegation` notices
+([spec](specs/drep-delegation-history.md)).
+
 ## Per-address delegation history and impact totals (#455, #456)
 
 Both read the Cardano gateway at request time. No db-sync connection, source

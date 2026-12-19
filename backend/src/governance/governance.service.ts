@@ -286,6 +286,7 @@ export class GovernanceService {
       timelineCoverageNetwork() ?? 'unknown',
       voterId,
       await this.gatewayEpoch(),
+      this.drepDelegations,
     );
   }
 

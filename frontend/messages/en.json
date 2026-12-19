@@ -808,6 +808,7 @@
         "followed-drep-vote": "A DRep you follow votes",
         "delegated-drep-vote": "The DRep you delegate to votes",
         "drep-reply": "Your DRep replies to your answer",
+        "drep-delegation": "Delegators join or leave you",
         "new-action": "A new governance action opens",
         "new-poll": "A new poll you can answer opens",
         "deadline": "An action closes soon and you have not responded",

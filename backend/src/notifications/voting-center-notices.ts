@@ -63,6 +63,33 @@ function ada(lovelace?: string) {
   return `${amount / 1_000_000n}${fraction ? `.${fraction}` : ''}`;
 }
 
+/** ₳ in short form for a sentence: ₳120k, ₳1.5M, ₳950. Rounded down, so never overstated. */
+export function compactAda(lovelace: string) {
+  const ada = BigInt(lovelace) / 1_000_000n;
+  const units: [bigint, string][] = [
+    [1_000_000_000n, 'B'],
+    [1_000_000n, 'M'],
+    [1_000n, 'k'],
+  ];
+  for (const [size, suffix] of units) {
+    if (ada < size) continue;
+    const tenths = (ada * 10n) / size;
+    const whole = tenths / 10n;
+    const fraction = whole < 100n ? tenths % 10n : 0n;
+    return `₳${whole}${fraction ? `.${fraction}` : ''}${suffix}`;
+  }
+  if (ada === 0n && lovelace !== '0') return '₳<1';
+  return `₳${ada}`;
+}
+
+function movementText(
+  verb: string,
+  { count, lovelace }: { count: number; lovelace: string | null },
+) {
+  const who = count === 1 ? '1 delegator' : `${count} delegators`;
+  return `${who} ${verb} ${lovelace === null ? 'with an unknown amount' : `with ${compactAda(lovelace)}`}`;
+}
+
 // Untrusted metadata is bounded so a chat message stays within Discord's 2,000 characters.
 const TITLE_LIMIT = 200;
 const NAME_LIMIT = 80;
@@ -249,6 +276,33 @@ export function renderNotices(
           ),
         ),
       ];
+    case 'DelegationChanged': {
+      const { drep, joined, left, fromEpoch, toEpoch } = event;
+      const parts = [
+        ...(joined.count ? [movementText('joined', joined)] : []),
+        ...(left.count ? [movementText('left', left)] : []),
+      ];
+      if (!parts.length) return [];
+      const sentence = parts.join(', ');
+      const epochs =
+        fromEpoch === toEpoch
+          ? `in epoch ${toEpoch}`
+          : `in epochs ${fromEpoch}–${toEpoch}`;
+      return [
+        row(
+          drep,
+          `drep-delegation:${event.afterSlot}:${event.throughSlot}`,
+          joined.count && left.count
+            ? 'Delegators joined and left you'
+            : `${(joined.count || left.count) === 1 ? 'A delegator' : 'Delegators'} ${joined.count ? 'joined' : 'left'} you`,
+          withLink(
+            `${sentence} ${epochs}.`,
+            'See your Timeline',
+            `/dreps/${encodeURIComponent(drep.credential)}/timeline?category=d&cursor=${toEpoch}`,
+          ),
+        ),
+      ];
+    }
     case 'ReportDecided':
       return [
         row(

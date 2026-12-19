@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { VotingCenterNoticeEvent } from './voting-center-notice.contract';
 import { idParam } from './voting-center-notices.controller';
-import { chatText, renderNotices } from './voting-center-notices';
+import { chatText, compactAda, renderNotices } from './voting-center-notices';
 
 const at = new Date('2026-12-07T12:31:00Z');
 const action = {
@@ -299,4 +299,70 @@ describe('chat text', () => {
 it('refuses notice IDs beyond the integer column before querying', () => {
   expect(() => idParam.transform('2147483648', { type: 'param' })).toThrow();
   expect(idParam.transform('2147483647', { type: 'param' })).toBe('2147483647');
+});
+
+describe('DRep delegation notices', () => {
+  const changed = (
+    joined: { count: number; lovelace: string | null },
+    left: { count: number; lovelace: string | null },
+  ): VotingCenterNoticeEvent => ({
+    kind: 'DelegationChanged',
+    drep,
+    afterSlot: 10,
+    throughSlot: 20,
+    fromEpoch: 609,
+    toEpoch: 610,
+    joined,
+    left,
+    at,
+  });
+
+  it('batches one notice for the DRep, keyed by the slots it covers, linking the Timeline filtered to Delegations', () => {
+    const [notice, ...rest] = rows(
+      changed(
+        { count: 3, lovelace: '120000000000' },
+        { count: 1, lovelace: '4000000000' },
+      ),
+    );
+    expect(rest).toEqual([]);
+    expect(notice).toMatchObject({
+      recipient: 'voting-center:drep:drep1',
+      dedupeKey: 'drep-delegation:10:20',
+      title: 'Delegators joined and left you',
+    });
+    expect(notice.message).toBe(
+      '3 delegators joined with ₳120k, 1 delegator left with ₳4k in epochs 609–610.\n\n[See your Timeline](/dreps/drep1/timeline?category=d&cursor=610)',
+    );
+  });
+
+  it('says an unknown amount is unknown and sends nothing for an empty batch', () => {
+    expect(
+      rows(changed({ count: 0, lovelace: '0' }, { count: 1, lovelace: null })),
+    ).toEqual([
+      expect.objectContaining({
+        title: 'A delegator left you',
+        message: expect.stringContaining(
+          '1 delegator left with an unknown amount',
+        ),
+      }),
+    ]);
+    expect(
+      rows(changed({ count: 0, lovelace: '0' }, { count: 0, lovelace: '0' })),
+    ).toEqual([]);
+  });
+});
+
+describe('compactAda', () => {
+  it.each([
+    ['0', '₳0'],
+    ['500000', '₳<1'],
+    ['950000000', '₳950'],
+    ['1250000000', '₳1.2k'],
+    ['120000000000', '₳120k'],
+    ['1599999000000', '₳1.5M'],
+    ['250000000000000', '₳250M'],
+    ['3000000000000000', '₳3B'],
+  ])('%s lovelace reads %s', (lovelace, text) => {
+    expect(compactAda(lovelace)).toBe(text);
+  });
 });

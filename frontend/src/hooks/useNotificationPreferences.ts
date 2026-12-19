@@ -18,6 +18,7 @@ export const notificationEvents = [
   'followed-drep-vote',
   'delegated-drep-vote',
   'drep-reply',
+  'drep-delegation',
   'new-action',
   'new-poll',
   'deadline',
