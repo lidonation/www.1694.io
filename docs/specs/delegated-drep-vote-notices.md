@@ -46,9 +46,11 @@ the notice.
 
 ## Design
 
-1. `notification_adder_vote` gains `delegators_done_at timestamptz`. Ingest is unchanged
-   apart from writing the row as today.
-2. A `@Interval(15_000)` worker in `AdderNotifications`, single-flight and behind the
+1. `notification_adder_vote` gains `delegators_done_at timestamptz` and `block_at timestamptz`
+   (the Adder event timestamp, for R6). Ingest only adds `block_at` to the row it writes.
+   Rows stored before the migration are marked done (no backfill).
+2. A `@Interval(15_000)` worker, `DelegatedDrepVoteNotices` in its own module next to
+   `AdderNotifications` (it needs the survey and gateway readers the webhook must not hold), single-flight and behind the
    `adder-notifications` pause switch, takes up to 20 unprocessed votes, oldest first:
    - votes older than 30 minutes (block time) are marked done without notices (R6);
    - known delegators come from `notification_recipient`; their live DRep is read with
@@ -77,3 +79,13 @@ the notice.
 - Vote first processed after 30 minutes: recorded, no notice (R6).
 - Preference off for a channel: no notice or job there.
 - Real PostgreSQL, gateway reads stubbed; renderer covered by `voting-center-notices.spec.ts`.
+
+## Implementation notes
+
+- `sourceResponseId` for an answer is `<survey tx>#<index>:<slot>:<tx index>:<response index>`,
+  the chain position of the counted answer.
+- The rationale anchor is read from the gateway `votes` route only when some recipient answered
+  against the vote; until the gateway has indexed the vote transaction the vote stays pending
+  (R7), so a lagging gateway delays, and past R6's window drops, the notice.
+- One live delegation read per known delegator per run, shared by the whole batch. A failed read
+  holds every pending vote of that run.

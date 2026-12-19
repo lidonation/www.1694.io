@@ -30,6 +30,7 @@ import { MiscellaneousModule } from './miscellaneous/miscellaneous.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { GovernanceActionNoticesModule } from './governance-action-notices/governance-action-notices.module';
 import { DRepDelegationNoticesModule } from './drep-delegation-notices/drep-delegation-notices.module';
+import { DelegatedDrepVoteNoticesModule } from './delegated-drep-vote-notices/delegated-drep-vote-notices.module';
 import { BlockfrostModule } from './blockfrost/blockfrost.module';
 import { ActionsProposalsModule } from './actions-proposals/actions-proposals.module';
 import { MetricsModule } from './proposal-metrics/metrics-module';
@@ -106,6 +107,7 @@ import { HandleModule } from './handles/handle.module';
     NotificationsModule,
     GovernanceActionNoticesModule,
     DRepDelegationNoticesModule,
+    DelegatedDrepVoteNoticesModule,
     BlockfrostModule,
     IpfsModule,
     ActionsProposalsModule,
