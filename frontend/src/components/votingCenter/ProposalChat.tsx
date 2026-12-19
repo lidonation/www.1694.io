@@ -369,7 +369,7 @@ export function ProposalChat({
             side="bottom"
             align="start"
             sideOffset={8}
-            className="border-border-control bg-surface-raised text-text-primary rounded-large flex h-(--available-height) w-[min(24rem,calc(100vw-2rem))] flex-col gap-2 overflow-y-auto overscroll-contain border p-4 shadow-xl"
+            className="border-border-control bg-surface-raised text-text-primary rounded-large flex max-h-(--available-height) w-[min(24rem,calc(100vw-2rem))] flex-col gap-2 overflow-y-auto overscroll-contain border p-4 shadow-xl"
           >
             <div className="flex shrink-0 items-center justify-between gap-2">
               <PopoverTitle className="type-title-sm">
