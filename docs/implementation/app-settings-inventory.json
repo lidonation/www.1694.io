@@ -783,6 +783,25 @@
       "decision": "Keep the provider switch and rate with the deployment; do not expose them as runtime settings."
     },
     {
+      "id": "ada-handle-site-switch",
+      "keys": [
+        "NEXT_PUBLIC_ADA_HANDLE_ENABLED"
+      ],
+      "consumers": [
+        "frontend/src/lib/adaHandleSwitch.ts",
+        "frontend/src/lib/publicEnv.ts"
+      ],
+      "scope": "Website in Preview and Mainnet",
+      "default": "ADA Handles off: no chips, lookups, $handle search or /voters/$handle resolution.",
+      "unset": "ADA Handles stay off; only the exact value true turns them on.",
+      "timing": "Read per request from the website environment; changing it rolls the website pods",
+      "coupling": "Turn on only where the API's ADA_HANDLE_ENABLED is true; turn off together with it during a rollback.",
+      "risk": "On without the API switch shows nothing and sends lookups that answer 503.",
+      "owner": "DRep directory",
+      "disposition": "deploy-managed",
+      "decision": "Keep the site switch with the deployment so a redeploy is the tested way to turn ADA Handles off."
+    },
+    {
       "id": "budget-upstream-sync",
       "keys": [
         "BUDGET_UPSTREAM_SYNC_ENABLED"

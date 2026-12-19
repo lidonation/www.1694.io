@@ -24,6 +24,8 @@ const env = {
   NEXT_PUBLIC_IPFS_GATEWAY: "https://ipfs.io",
   NEXT_PUBLIC_PDF_BASE_URL: "https://pdf.example.invalid",
   NEXT_PUBLIC_BASE_URL_GOVTOOL_API: "https://be.preview.gov.tools",
+  // The specs stub the lookup reply and expect the handle surfaces present.
+  NEXT_PUBLIC_ADA_HANDLE_ENABLED: "true",
   ...process.env,
 };
 env.CYPRESS_BASE_URL ||= "http://127.0.0.1:3000";

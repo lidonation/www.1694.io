@@ -1891,6 +1891,8 @@
     "toolbar": {
       "searchLabel": "Search DReps by name, ID or ADA Handle",
       "searchPlaceholder": "Name, DRep ID or $handle",
+      "searchLabelPlain": "Search DReps",
+      "searchPlaceholderPlain": "Search by name or DRep ID",
       "sortLabel": "Sort by",
       "sortOptions": {
         "voting_power-desc": "Voting power, high to low",

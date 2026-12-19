@@ -14,7 +14,8 @@ import { urls } from '@/constants/urls';
 import type { FooterMetric } from './footerContributions';
 import { FooterWithWallet } from './FooterWithWallet';
 
-const endpoint = `${urls.baseServerUrl.replace(/\/$/, '')}/footer/community-feedback`;
+const endpoint = () =>
+  `${urls.baseServerUrl.replace(/\/$/, '')}/footer/community-feedback`;
 const metricsKey = ['footer-community-feedback'] as const;
 const count = z.int().nonnegative();
 const counts = z
@@ -73,7 +74,7 @@ const fetchOptions = {
 } as const;
 
 async function post(path: string, data: object) {
-  const response = await fetch(`${endpoint}${path}`, {
+  const response = await fetch(`${endpoint()}${path}`, {
     ...fetchOptions,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -242,7 +243,7 @@ function FeedbackForm({
     if (!resend || resendState === 'pending') return;
     setResendState('pending');
     try {
-      const response = await fetch(`${endpoint}/mail/resend`, {
+      const response = await fetch(`${endpoint()}/mail/resend`, {
         ...fetchOptions,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -316,7 +317,7 @@ function FeedbackForm({
     <form
       onSubmit={submit}
       method="post"
-      action={endpoint}
+      action={endpoint()}
       className="space-y-3"
     >
       <p>{t('privacy')}</p>
@@ -420,7 +421,7 @@ export function FooterWithFeedback() {
   const query = useQuery({
     queryKey: metricsKey,
     queryFn: async ({ signal }) => {
-      const response = await fetch(`${endpoint}/metrics`, {
+      const response = await fetch(`${endpoint()}/metrics`, {
         ...fetchOptions,
         signal: AbortSignal.any([signal, AbortSignal.timeout(12_000)]),
       });

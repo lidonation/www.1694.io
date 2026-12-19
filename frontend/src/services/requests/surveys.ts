@@ -1,3 +1,4 @@
+import { urls } from '@/constants/urls';
 import {
   type SurveyListState,
   surveyListRequest,
@@ -42,7 +43,7 @@ async function readSurveys<T>(
   { after, signal, timeoutMs = 10_000 }: ReadOptions = {},
 ): Promise<{ kind: 'ok'; data: T } | { kind: 'unavailable' }> {
   try {
-    const base = process.env.NEXT_PUBLIC_BASE_URL_API?.replace(/\/$/, '');
+    const base = urls.baseServerUrl.replace(/\/$/, '');
     if (!base) return { kind: 'unavailable' };
     const url = new URL(`${base}/${path}`, globalThis.location?.href);
     if (!['http:', 'https:'].includes(url.protocol))

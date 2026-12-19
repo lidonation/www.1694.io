@@ -1400,6 +1400,8 @@
     "toolbar": {
       "searchLabel": "Tafuta DReps",
       "searchPlaceholder": "Tafuta kwa jina au kitambulisho cha DRep",
+      "searchLabelPlain": "Tafuta DReps",
+      "searchPlaceholderPlain": "Tafuta kwa jina au kitambulisho cha DRep",
       "sortLabel": "Panga kwa",
       "sortOptions": {
         "voting_power-desc": "Nguvu ya kura, juu hadi chini",

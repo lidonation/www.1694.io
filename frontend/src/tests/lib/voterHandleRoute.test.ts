@@ -192,3 +192,23 @@ test('the proxy redirects /voters/$name and leaves stake routes alone', async ()
   expect(plain.status).toBe(200);
   expect(fetch).not.toHaveBeenCalled();
 });
+
+test('with ADA Handles switched off, /voters/$name is an ordinary route with no lookup', async () => {
+  vi.stubEnv('NEXT_PUBLIC_ADA_HANDLE_ENABLED', 'false');
+  vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'http://backend.test');
+  const resolve = vi.fn();
+  expect(
+    await voterHandleRouteResponse(
+      new URL('https://1694.io/en/voters/$hopper'),
+      { resolve },
+    ),
+  ).toBeNull();
+  expect(resolve).not.toHaveBeenCalled();
+  const fetch = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  const response = await proxy(
+    new NextRequest('https://1694.io/de/voters/%24hopper'),
+  );
+  expect(response.headers.get('Location')).toBeNull();
+  expect(fetch).not.toHaveBeenCalled();
+});

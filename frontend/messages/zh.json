@@ -1400,6 +1400,8 @@
     "toolbar": {
       "searchLabel": "搜索 DRep",
       "searchPlaceholder": "按名称或 DRep ID 搜索",
+      "searchLabelPlain": "搜索 DRep",
+      "searchPlaceholderPlain": "按名称或 DRep ID 搜索",
       "sortLabel": "排序方式",
       "sortOptions": {
         "voting_power-desc": "投票权，从高到低",

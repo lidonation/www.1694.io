@@ -28,6 +28,20 @@ esac
 export ENTITY_CLAIMS_ENABLED="${ENTITY_CLAIMS_ENABLED-${NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED-false}}"
 unset NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED
 
+# Deployment URLs reach the browser through the document, never through
+# /_next/static, whose file names never change and which browsers and the CDN
+# cache as immutable (#735). A token for one of them in a static asset means a
+# client module reads it with a literal process.env access; refuse to start
+# rather than bake a value that a later redeploy can never replace.
+document_keys='NEXT_PUBLIC_ADA_HANDLE_ENABLED|NEXT_PUBLIC_BASE_URL_API|NEXT_PUBLIC_BASE_URL_GOVTOOL_API|NEXT_PUBLIC_IPFS_GATEWAY|NEXT_PUBLIC_PDF_BASE_URL'
+if [ -d "$APP_ROOT/static" ]; then
+  baked_file=$(grep -rlE "__(${document_keys})__|[\"'](${document_keys})[\"']" "$APP_ROOT/static" 2>/dev/null | head -n 1 || true)
+  if [ -n "$baked_file" ]; then
+    echo "ERROR: $baked_file inlines a document-only public setting; read it through urls (#735)." >&2
+    exit 1
+  fi
+fi
+
 # The build template always carries the Mainnet attribution token (#683).
 # Default it to off so deployments that never set it still start.
 export NEXT_PUBLIC_TRANSACTION_ATTRIBUTION_MAINNET="${NEXT_PUBLIC_TRANSACTION_ATTRIBUTION_MAINNET-false}"

@@ -1,6 +1,8 @@
+import { urls } from '@/constants/urls';
 import { isLocale } from '@/constants/locales';
 import { getLocaleMessages } from '@/i18n/messages';
 import { normalizeStakeAddress } from '@/components/voters/voterPresentation';
+import { adaHandlesEnabled } from './adaHandleSwitch';
 import { escapeHtml, renderLoopbackStatus } from './loopbackStatus';
 
 import {
@@ -25,7 +27,7 @@ type Resolution =
  * clear holder is `unavailable`, so a provider outage is never a 404.
  */
 export async function resolveVoterHandle(name: string): Promise<Resolution> {
-  const base = process.env.NEXT_PUBLIC_BASE_URL_API;
+  const base = urls.baseServerUrl;
   if (!base) return { kind: 'unavailable' };
   try {
     const result = await fetchHandleResolution(base, name, {
@@ -68,6 +70,7 @@ export async function voterHandleRouteResponse(
     resolve?: (name: string) => Promise<Resolution>;
   } = {},
 ): Promise<Response | null> {
+  if (!adaHandlesEnabled()) return null;
   const parts = url.pathname.split('/').filter(Boolean);
   if (!isLocale(parts[0]) || parts[1] !== 'voters' || !parts[2]) return null;
   const name = voterHandleName(parts[2]);

@@ -1,3 +1,4 @@
+import { urls } from '@/constants/urls';
 import { z } from 'zod';
 
 const hash = z.string().regex(/^[0-9a-f]{64}$/);
@@ -104,7 +105,7 @@ export function surveyReference(tx: string, position: string) {
 }
 
 async function get(path: string) {
-  const base = process.env.NEXT_PUBLIC_BASE_URL_API?.replace(/\/$/, '');
+  const base = urls.baseServerUrl.replace(/\/$/, '');
   const url = new URL(`${base}${path}`);
   if (url.protocol !== 'https:' && url.protocol !== 'http:')
     throw new Error('Invalid survey API origin');

@@ -39,6 +39,7 @@ beforeEach(() => {
 afterEach(() => {
   closePreferences();
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 async function open(available?: boolean) {
   const view = renderUi(
@@ -96,6 +97,15 @@ test('eight ordered groups, privacy, labelled chips and examples; no save button
   expect(window.location.href).toMatch(/\/en\/dreps\/list\?search=ada#votes$/);
   expect(within(dialog).getAllByText(/^Example:/)).toHaveLength(4);
   await expectNoAxeViolations(dialog);
+});
+
+test('with ADA Handles switched off for the site, the ADA Handles group is not offered', async () => {
+  vi.stubEnv('NEXT_PUBLIC_ADA_HANDLE_ENABLED', 'false');
+  const { dialog } = await open();
+  expect(
+    within(dialog).queryByRole('radiogroup', { name: 'ADA Handles' }),
+  ).toBeNull();
+  expect(within(dialog).getAllByRole('radiogroup')).toHaveLength(6);
 });
 
 test('choices save immediately, have a check, announce once per interaction and retain focus; keyboard arrows select', async () => {

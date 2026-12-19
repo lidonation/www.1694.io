@@ -11,6 +11,7 @@ import { FilterChip } from '@/components/ui/FilterChip';
 import { SearchField } from '@/components/ui/SearchField';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { useDirectoryUrl } from '@/hooks/useDirectoryUrl';
+import { adaHandlesEnabled } from '@/lib/adaHandleSwitch';
 import { isExplicitHandleQuery } from '@/lib/handleSearch';
 import {
   appliedDirectoryFilters,
@@ -37,6 +38,8 @@ export default function DirectoryToolbar() {
     useDirectoryUrl(allowMatch);
   // Without a search the API serves one order and no campaign filter.
   const searched = hasDirectorySearch(state.query);
+  const handles = adaHandlesEnabled();
+  const searchLabel = t(handles ? 'searchLabel' : 'searchLabelPlain');
   const sortOptions = directorySortChoices(state.query, allowMatch);
   const applied = appliedDirectoryFilters(state);
   const searchForm = useRef<HTMLFormElement>(null);
@@ -116,7 +119,7 @@ export default function DirectoryToolbar() {
         ref={searchForm}
         role="search"
         method="get"
-        aria-label={t('searchLabel')}
+        aria-label={searchLabel}
         className="relative min-w-0 basis-full lg:flex-1 lg:basis-0"
         onSubmit={(event) => {
           event.preventDefault();
@@ -126,8 +129,10 @@ export default function DirectoryToolbar() {
         }}
       >
         <SearchField
-          label={t('searchLabel')}
-          placeholder={t('searchPlaceholder')}
+          label={searchLabel}
+          placeholder={t(
+            handles ? 'searchPlaceholder' : 'searchPlaceholderPlain',
+          )}
           name="s"
           enterKeyHint="search"
           autoComplete="off"
