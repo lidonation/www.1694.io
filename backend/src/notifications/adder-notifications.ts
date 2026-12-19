@@ -18,7 +18,7 @@ import { canonicalSubscribedDrep } from './notification-subscriptions';
 import { preferenceAllows } from './notification-preferences';
 import { noticeRecipient } from './voting-center-notice.contract';
 import { CHAT_SEND_TIMEOUT_MS, NOTIFICATION_LOCK } from './notification-lock';
-import { ChatDelivery } from './chat-delivery';
+import { ChatDelivery, rateLimited } from './chat-delivery';
 import type { ChatChannel, ChatChannelAdapter } from './chat-channels';
 import { VotingCenterNotices } from './voting-center-notices';
 import {
@@ -297,6 +297,8 @@ export class AdderNotifications {
             signal: AbortSignal.timeout(CHAT_SEND_TIMEOUT_MS),
           },
         );
+        const limited = await rateLimited(response);
+        if (limited) return limited;
         const result: unknown = await response.json();
         return (
           response.ok &&
@@ -336,11 +338,10 @@ export class AdderNotifications {
     }, DISCORD_TEST_COOLDOWN_MS).unref();
     let delivered = false;
     try {
-      delivered = await sendDiscord(
-        discord.botToken,
-        userId,
-        DISCORD_TEST_MESSAGE,
-      );
+      // A rate-limited test message was not delivered.
+      delivered =
+        (await sendDiscord(discord.botToken, userId, DISCORD_TEST_MESSAGE)) ===
+        true;
     } catch {
       // Never log Discord responses: they may echo request details.
     }
