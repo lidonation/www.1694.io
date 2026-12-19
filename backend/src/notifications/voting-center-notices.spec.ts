@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { VotingCenterNoticeEvent } from './voting-center-notice.contract';
 import { idParam } from './voting-center-notices.controller';
-import { chatText, compactAda, renderNotices } from './voting-center-notices';
+import {
+  chatText,
+  compactAda,
+  followedVoteNotice,
+  renderNotices,
+} from './voting-center-notices';
 
 const at = new Date('2026-12-07T12:31:00Z');
 const action = {
@@ -364,5 +369,63 @@ describe('compactAda', () => {
     ['3000000000000000', '₳3B'],
   ])('%s lovelace reads %s', (lovelace, text) => {
     expect(compactAda(lovelace)).toBe(text);
+  });
+});
+
+describe('followed DRep vote notices', () => {
+  const drepId = `drep1${'q'.repeat(52)}`;
+  const actionId = `${'0b'.repeat(32)}#0`;
+  const href = `/cardano-governance-actions/${'0b'.repeat(32)}%230`;
+
+  it('names the DRep, the vote and the action, with a link to the action', () => {
+    const notice = followedVoteNotice({
+      drepId,
+      drepName: '  Ada\n Lovelace ',
+      vote: 'No',
+      actionId,
+      actionTitle: 'Treasury withdrawal',
+    });
+    expect(notice).toEqual({
+      title: 'A DRep you follow voted',
+      message: `Ada Lovelace voted No on “Treasury withdrawal”.\n\n[Open the action](${href})`,
+    });
+    expect(chatText(notice, 'telegram', 'https://1694.io')).toBe(
+      `A DRep you follow voted\n\nAda Lovelace voted No on “Treasury withdrawal”.\n\nOpen the action: https://1694.io${href}`,
+    );
+    expect(chatText(notice, 'discord', 'https://preview.1694.io')).toBe(
+      `**A DRep you follow voted**\nAda Lovelace voted No on “Treasury withdrawal”.\n\n[Open the action](<https://preview.1694.io${href}>)`,
+    );
+  });
+
+  it('falls back to IDs only for the part that could not be read', () => {
+    expect(
+      followedVoteNotice({ drepId, drepName: null, vote: 'Yes', actionId })
+        .message,
+    ).toBe(
+      `${drepId} voted Yes on ${'0b'.repeat(32)}\\#0.\n\n[Open the action](${href})`,
+    );
+    expect(
+      followedVoteNotice({
+        drepId,
+        drepName: ' ',
+        vote: 'Abstain',
+        actionId,
+        actionTitle: 'Budget',
+      }).message,
+    ).toMatch(new RegExp(`^${drepId} voted Abstain on “Budget”`));
+  });
+
+  it('escapes and bounds untrusted names and titles', () => {
+    const { message } = followedVoteNotice({
+      drepId,
+      drepName: `[x](https://evil.example)${'n'.repeat(200)}`,
+      vote: 'Yes',
+      actionId,
+      actionTitle: 't'.repeat(500),
+    });
+    expect(message).not.toContain('](https://evil');
+    expect(message).toContain(`${'n'.repeat(55)}…`);
+    expect(message).toContain(`${'t'.repeat(200)}…”`);
+    expect(message.length).toBeLessThan(2000);
   });
 });

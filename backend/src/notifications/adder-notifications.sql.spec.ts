@@ -17,6 +17,7 @@ import {
 } from 'vitest';
 import { NotificationSubscriptions1797001006000 } from '../migrations/1797001006000-NotificationSubscriptions';
 import { AdderNotifications1797001007000 } from '../migrations/1797001007000-AdderNotifications';
+import { FollowedVoteLabels1797001104000 } from '../migrations/1797001104000-FollowedVoteLabels';
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
@@ -36,13 +37,14 @@ const db = new DataSource({
   url,
   extra: { options: `-c search_path=${schema}` },
 });
-const config = new ConfigService({
+const settings = {
   ADDER_NOTIFICATIONS_ENABLED: 'true',
   ADDER_NETWORK_MAGIC: '2',
   NOTIFICATION_TELEGRAM_BOT_USERNAME: 'example_test_bot',
   NOTIFICATION_TELEGRAM_BOT_TOKEN: 'unit-test-not-a-real-token',
   NOTIFICATION_TELEGRAM_WEBHOOK_SECRET: 'test-secret',
-});
+};
+const config = new ConfigService(settings);
 const runtimeConfig = { isEnabled: vi.fn(() => true) };
 const service = new AdderNotifications(db, config, runtimeConfig);
 const subscriptions = new NotificationSubscriptions(db);
@@ -135,6 +137,7 @@ beforeAll(async () => {
     await new VotingCenterNotices1796426000000().up(runner);
     await new NotificationSubscriptions1797001006000().up(runner);
     await new AdderNotifications1797001007000().up(runner);
+    await new FollowedVoteLabels1797001104000().up(runner);
     await new DiscordNotifications1797001016754().up(runner);
     await new GovernanceActionNotices1797001101000().up(runner);
     await new NotificationPreferences1797001015000().up(runner);
@@ -233,6 +236,8 @@ describe.skipIf(!url)(
         expect.objectContaining({
           title: 'A DRep you follow voted',
           isRead: false,
+          followedDrep: drep,
+          followedAction: `${'d'.repeat(64)}#0`,
         }),
       ]);
       await expect(service.ingest('delivery-1', event(11))).rejects.toThrow(
@@ -274,21 +279,103 @@ describe.skipIf(!url)(
       expect(await rows('notification')).toHaveLength(0);
     });
 
-    it('commits no event acknowledgement when inbox insertion fails, and retry recovers', async () => {
+    it('keeps the vote when inbox insertion fails, and the worker retries it once', async () => {
       await subscriptions.add(owner, drep);
       await db.query(
         `ALTER TABLE notification ADD CONSTRAINT force_failure CHECK (false) NOT VALID`,
       );
       try {
-        await expect(service.ingest('delivery-1', event())).rejects.toThrow();
+        await service.ingest('delivery-1', event());
+        await service.notifyFollowersTick();
       } finally {
         await db.query(
           'ALTER TABLE notification DROP CONSTRAINT force_failure',
         );
       }
-      expect(await rows('notification_adder_delivery')).toHaveLength(0);
-      expect(await rows('notification_adder_vote')).toHaveLength(0);
+      expect(await rows('notification_adder_delivery')).toHaveLength(1);
+      expect(await rows('notification')).toHaveLength(0);
+      expect(
+        await db.query('SELECT followers_done_at FROM notification_adder_vote'),
+      ).toEqual([{ followers_done_at: null }]);
       await service.ingest('delivery-1', event());
+      await service.notifyFollowersTick();
+      await service.notifyFollowersTick();
+      expect(await rows('notification')).toHaveLength(1);
+    });
+
+    it('names the DRep and the action on every channel, read outside the webhook transaction', async () => {
+      const read = vi.fn(async () => ({
+        names: new Map([[drep, 'Ada [Lovelace]']]),
+        titles: new Map([[`${'d'.repeat(64)}#0`, 'Fund *Catalyst*']]),
+      }));
+      const labelled = new AdderNotifications(
+        db,
+        new ConfigService({
+          ...settings,
+          NOTIFICATION_SITE_ORIGIN: 'https://preview.1694.io',
+          NOTIFICATION_DISCORD_BOT_TOKEN: 'unit-test-not-a-real-token',
+          NOTIFICATION_DISCORD_CLIENT_ID: '123456789012345678',
+          NOTIFICATION_DISCORD_CLIENT_SECRET: 'unit-test-secret',
+          NOTIFICATION_DISCORD_REDIRECT_URI: 'https://preview.1694.io/discord',
+        }),
+        runtimeConfig,
+        { read },
+      );
+      await subscriptions.add(owner, drep);
+      await labelled.verifyTelegram(
+        update(tokenFrom(await labelled.beginTelegramLink(owner))),
+      );
+      await db.query(
+        `INSERT INTO notification_discord_link (recipient, user_id) VALUES ($1, '42')`,
+        [noticeRecipient(owner)],
+      );
+      await labelled.ingest('labelled', event());
+      expect(read).toHaveBeenCalledWith([drep], [`${'d'.repeat(64)}#0`]);
+      const href = `/cardano-governance-actions/${'d'.repeat(64)}%230`;
+      expect(await db.query('SELECT title, message FROM notification')).toEqual(
+        [
+          {
+            title: 'A DRep you follow voted',
+            message: `Ada \\[Lovelace\\] voted Yes on “Fund \\*Catalyst\\*”.\n\n[Open the action](${href})`,
+          },
+        ],
+      );
+      expect(
+        (await db.query('SELECT message FROM notification_telegram_job'))[0]
+          .message,
+      ).toBe(
+        `A DRep you follow voted\n\nAda [Lovelace] voted Yes on “Fund *Catalyst*”.\n\nOpen the action: https://preview.1694.io${href}`,
+      );
+      expect(
+        await db.query('SELECT message FROM notification_discord_job'),
+      ).toEqual([
+        {
+          message: `**A DRep you follow voted**\nAda \\[Lovelace\\] voted Yes on “Fund \\*Catalyst\\*”.\n\n[Open the action](<https://preview.1694.io${href}>)`,
+        },
+      ]);
+    });
+
+    it('falls back to IDs when the name and title cannot be read', async () => {
+      await subscriptions.add(owner, drep);
+      await service.ingest('ids', event());
+      expect(
+        (await db.query('SELECT message FROM notification'))[0].message,
+      ).toBe(
+        `${drep} voted Yes on ${'d'.repeat(64)}\\#0.\n\n[Open the action](/cardano-governance-actions/${'d'.repeat(64)}%230)`,
+      );
+    });
+
+    it('holds the vote while the label reader fails, then tells followers once', async () => {
+      const read = vi
+        .fn()
+        .mockRejectedValueOnce(new Error('gateway down'))
+        .mockResolvedValue({ names: new Map(), titles: new Map() });
+      const flaky = new AdderNotifications(db, config, runtimeConfig, { read });
+      await subscriptions.add(owner, drep);
+      await flaky.ingest('flaky', event());
+      expect(await rows('notification')).toHaveLength(0);
+      await flaky.notifyFollowersTick();
+      await flaky.notifyFollowersTick();
       expect(await rows('notification')).toHaveLength(1);
     });
 

@@ -6,6 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { VotingCenterNotices1796426000000 } from '../migrations/1796426000000-VotingCenterNotices';
 import { NotificationSubscriptions1797001006000 } from '../migrations/1797001006000-NotificationSubscriptions';
 import { AdderNotifications1797001007000 } from '../migrations/1797001007000-AdderNotifications';
+import { FollowedVoteLabels1797001104000 } from '../migrations/1797001104000-FollowedVoteLabels';
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
@@ -77,6 +78,7 @@ beforeAll(async () => {
     await new VotingCenterNotices1796426000000().up(runner);
     await new NotificationSubscriptions1797001006000().up(runner);
     await new AdderNotifications1797001007000().up(runner);
+    await new FollowedVoteLabels1797001104000().up(runner);
     await new DiscordNotifications1797001016754().up(runner);
     await new GovernanceActionNotices1797001101000().up(runner);
     await new NotificationPreferences1797001015000().up(runner);
