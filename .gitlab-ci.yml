@@ -621,7 +621,9 @@ test_deploy_config:
     entrypoint: [""]
   services: []
   cache: {}
-  before_script: []
+  # chart-cnpg-observability.test.sh parses the rendered dashboard with Python.
+  before_script:
+    - apk add --no-cache python3
   needs: []
   dependencies: []
   script:
