@@ -17,17 +17,20 @@ import {
 import { CHAT_MAX_ATTEMPTS } from './notification-lock';
 
 const url = process.env.ADDER_TEST_DATABASE_URL;
-const schema = `test_chat_${randomUUID().replaceAll('-', '')}`;
+// A database of its own: advisory locks are per database, so this spec's busy ticks
+// never make other notification specs skip theirs.
+const name = `test_chat_${randomUUID().replaceAll('-', '')}`;
+const admin = new DataSource({ type: 'postgres', url });
 const db = new DataSource({
   type: 'postgres',
-  url,
-  extra: { options: `-c search_path=${schema}` },
+  url: url && Object.assign(new URL(url), { pathname: `/${name}` }).toString(),
 });
 
 beforeAll(async () => {
   if (!url) return;
+  await admin.initialize();
+  await admin.query(`CREATE DATABASE ${name}`);
   await db.initialize();
-  await db.query(`CREATE SCHEMA ${schema}`);
   await db.query(`CREATE TABLE notification (id serial PRIMARY KEY, recipient text,
     title text NOT NULL, message text NOT NULL, type text NOT NULL DEFAULT 'info',
     "createdAt" timestamp NOT NULL DEFAULT now(), "isRead" boolean NOT NULL DEFAULT false,
@@ -52,9 +55,10 @@ beforeEach(async () => {
     );
 });
 afterAll(async () => {
-  if (!db.isInitialized) return;
-  await db.query(`DROP SCHEMA ${schema} CASCADE`);
-  await db.destroy();
+  if (db.isInitialized) await db.destroy();
+  if (!admin.isInitialized) return;
+  await admin.query(`DROP DATABASE IF EXISTS ${name}`);
+  await admin.destroy();
 });
 
 /** Links `destinations` chats and queues `perChat` notice jobs for each. */
@@ -85,9 +89,17 @@ const jobs = (): Promise<
     'SELECT chat_id, attempts, sent_at, claimed_until, next_attempt_at FROM notification_telegram_job ORDER BY id',
   );
 
-// Other spec files share the advisory lock, so a busy tick may be skipped.
 async function tick(delivery: ChatDelivery, send: ChatSend) {
   await delivery.deliver(() => true, send);
+}
+
+/** Repeats `step` until `done`, allowing for ticks another process skipped. */
+async function until(done: () => boolean, step: () => Promise<unknown>) {
+  const end = Date.now() + 20_000;
+  while (!done() && Date.now() < end) {
+    await step();
+    if (!done()) await new Promise((resolve) => setTimeout(resolve, 5));
+  }
 }
 
 const fast: ChatPace = { batch: 100, perSecond: 2000 };
@@ -117,13 +129,16 @@ describe.skipIf(!url)('Chat delivery batching (real PostgreSQL)', () => {
     };
     const delivery = new ChatDelivery(db, 'telegram', fast);
     let ticks = 0;
-    while (sent.length < 1000 && ticks < 200) {
-      await tick(delivery, send);
-      ticks++;
-    }
+    await until(
+      () => sent.length >= 1000,
+      () => {
+        ticks++;
+        return tick(delivery, send);
+      },
+    );
     expect(sent).toHaveLength(1000);
     expect(new Set(sent.map((s) => s.chat)).size).toBe(1000);
-    // Ten full batches (plus any ticks skipped while another spec held the lock).
+    // Ten full batches.
     expect(ticks).toBeGreaterThanOrEqual(10);
     const gaps = sent
       .slice(1)
@@ -162,13 +177,16 @@ describe.skipIf(!url)('Chat delivery batching (real PostgreSQL)', () => {
     );
     const delivery = new ChatDelivery(db, 'telegram', fast);
     const calls: string[] = [];
-    for (let i = 0; i < 100 && !calls.length; i++)
-      await tick(delivery, (chat) => {
-        calls.push(chat);
-        return Promise.resolve(
-          calls.length === 2 ? { retryAfterMs: 60_000 } : true,
-        );
-      });
+    await until(
+      () => Boolean(calls.length),
+      () =>
+        tick(delivery, (chat) => {
+          calls.push(chat);
+          return Promise.resolve(
+            calls.length === 2 ? { retryAfterMs: 60_000 } : true,
+          );
+        }),
+    );
     // Sends stop at the rate-limited job; it and the rest of the batch are handed back.
     expect(calls).toEqual(['c1', 'c2']);
     const after = await jobs();
@@ -199,6 +217,88 @@ describe.skipIf(!url)('Chat delivery batching (real PostgreSQL)', () => {
     expect(status).toMatchObject({ pending: 1, failed: 0 });
   });
 
+  it('does not starve other chats behind one chat with a long queue', async () => {
+    await db.query(
+      `INSERT INTO notification_telegram_link (recipient, chat_id)
+       SELECT 'r' || n, 'c' || n FROM generate_series(1, 4) n`,
+    );
+    await db.query(
+      `INSERT INTO notification_telegram_job (recipient, chat_id, message, notice_key, event)
+       SELECT 'r1', 'c1', 'm' || k, 'k1-' || k, 'new-action' FROM generate_series(1, 500) k`,
+    );
+    await db.query(
+      `INSERT INTO notification_telegram_job (recipient, chat_id, message, notice_key, event)
+       SELECT 'r' || n, 'c' || n, 'm', 'k' || n, 'new-action' FROM generate_series(2, 4) n`,
+    );
+    const delivery = new ChatDelivery(db, 'telegram', fast);
+    const batch: string[] = [];
+    await until(
+      () => Boolean(batch.length),
+      () =>
+        tick(delivery, (chat) => {
+          batch.push(chat);
+          return Promise.resolve(true);
+        }),
+    );
+    expect(batch).toEqual(['c1', 'c2', 'c3', 'c4']);
+  });
+
+  it('pauses every process on a 429, not only the claimed batch', async () => {
+    await seed(5);
+    const a = new ChatDelivery(db, 'telegram', { batch: 2, perSecond: 2000 });
+    let limited = false;
+    await until(
+      () => Boolean(limited),
+      () =>
+        tick(a, () => {
+          limited = true;
+          return Promise.resolve({ retryAfterMs: 60_000 });
+        }),
+    );
+    for (const job of await jobs())
+      expect(job.next_attempt_at.getTime()).toBeGreaterThan(
+        Date.now() + 50_000,
+      );
+    const b = new ChatDelivery(db, 'telegram', fast);
+    const sent: string[] = [];
+    await tick(b, (chat) => {
+      sent.push(chat);
+      return Promise.resolve(true);
+    });
+    expect(sent).toEqual([]);
+  });
+
+  it('sends one batch at a time across processes', async () => {
+    await seed(4);
+    const a = new ChatDelivery(db, 'telegram', { batch: 2, perSecond: 2000 });
+    const b = new ChatDelivery(db, 'telegram', fast);
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    let claimed!: () => void;
+    const started = new Promise<void>((resolve) => (claimed = resolve));
+    const inA: string[] = [];
+    const running = until(
+      () => inA.length > 0,
+      () =>
+        tick(a, async (chat) => {
+          inA.push(chat);
+          claimed();
+          await gate;
+          return true;
+        }),
+    );
+    await started;
+    const inB: string[] = [];
+    for (let i = 0; i < 20; i++)
+      await tick(b, (chat) => {
+        inB.push(chat);
+        return Promise.resolve(true);
+      });
+    release();
+    await running;
+    expect(inB).toEqual([]);
+  });
+
   it('never sends a job twice when two processes deliver concurrently', async () => {
     await seed(300);
     const sent: string[] = [];
@@ -208,8 +308,10 @@ describe.skipIf(!url)('Chat delivery batching (real PostgreSQL)', () => {
     };
     const a = new ChatDelivery(db, 'telegram', fast);
     const b = new ChatDelivery(db, 'telegram', fast);
-    for (let i = 0; i < 300 && sent.length < 300; i++)
-      await Promise.all([tick(a, send), tick(b, send)]);
+    await until(
+      () => sent.length >= 300,
+      () => Promise.all([tick(a, send), tick(b, send)]),
+    );
     expect(sent).toHaveLength(300);
     expect(new Set(sent).size).toBe(300);
   });
@@ -221,11 +323,14 @@ describe.skipIf(!url)('Chat delivery batching (real PostgreSQL)', () => {
     ]);
     const delivery = new ChatDelivery(db, 'telegram', fast);
     let calls = 0;
-    for (let i = 0; i < 100 && !calls; i++)
-      await tick(delivery, () => {
-        calls++;
-        return Promise.resolve(false);
-      });
+    await until(
+      () => Boolean(calls),
+      () =>
+        tick(delivery, () => {
+          calls++;
+          return Promise.resolve(false);
+        }),
+    );
     expect(await delivery.status('r1')).toMatchObject({
       pending: 0,
       failed: 1,
