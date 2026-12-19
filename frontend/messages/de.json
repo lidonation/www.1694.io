@@ -1096,6 +1096,37 @@
     "takePartBody": "Registriere dich als DRep oder stimme im Abstimmungszentrum über Governance-Aktionen ab.",
     "openVotingCenter": "Abstimmungszentrum öffnen"
   },
+  "homeOpenActions": {
+    "public": {
+      "title": "Governance-Maßnahmen",
+      "body": "Zur Abstimmung offen · sortiert nach Abstimmungsende",
+      "cta": "Sind Sie DRep? Verbinden Sie Ihr Wallet, um die Maßnahmen zu sehen, die noch auf Ihre Stimme warten.",
+      "button": "Zum Voting Center",
+      "emptyTitle": "Keine Maßnahmen zur Abstimmung offen",
+      "emptyBody": "Neue Governance-Maßnahmen erscheinen hier, sobald sie eingereicht werden."
+    },
+    "drep": {
+      "title": "Ihre offenen Stimmen",
+      "body": "Maßnahmen, über die Sie noch nicht abgestimmt haben · sortiert nach Abstimmungsende",
+      "cta": "Begründungen prüfen und Stimmen an einem Ort abgeben.",
+      "button": "Im Voting Center abstimmen",
+      "emptyTitle": "Sie sind auf dem neuesten Stand",
+      "emptyBody": "Sie haben über jede offene Governance-Maßnahme abgestimmt."
+    },
+    "column": {
+      "action": "Maßnahme",
+      "type": "Typ",
+      "tally": "DRep-Stimmen",
+      "closes": "Abstimmung endet"
+    },
+    "tally": "{yes} ja · {no} nein · {abstain} Enthaltung",
+    "epoch": "Epoche {epoch}",
+    "untitled": "Maßnahme ohne Titel",
+    "all": "Alle Maßnahmen ansehen",
+    "loading": "Governance-Maßnahmen werden geladen…",
+    "error": "Governance-Maßnahmen konnten nicht geladen werden",
+    "errorBody": "Der Rest der Seite ist weiterhin nutzbar. Alle Maßnahmen finden Sie auf der Seite der Governance-Maßnahmen."
+  },
   "walletSignIn": {
     "roleChoiceDescription": "Wähle eine verfügbare Rolle zur Anmeldung. Deine Wallet ist verbunden, aber du bist noch nicht angemeldet.",
     "roleCheckFailed": "Einige Rollen konnten nicht geprüft werden",

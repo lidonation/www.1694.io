@@ -1096,6 +1096,37 @@
     "takePartBody": "注册成为 DRep，或在投票中心就治理行动投票。",
     "openVotingCenter": "打开投票中心"
   },
+  "homeOpenActions": {
+    "public": {
+      "title": "治理行动",
+      "body": "正在投票 · 按投票截止时间排序",
+      "cta": "您是 DRep 吗？连接钱包即可查看仍在等待您投票的行动。",
+      "button": "前往 Voting Center",
+      "emptyTitle": "目前没有正在投票的行动",
+      "emptyBody": "新的治理行动提交后会显示在这里。"
+    },
+    "drep": {
+      "title": "您待投的票",
+      "body": "您尚未投票的行动 · 按投票截止时间排序",
+      "cta": "在一个地方查看理由并投票。",
+      "button": "在 Voting Center 投票",
+      "emptyTitle": "您已全部完成",
+      "emptyBody": "您已对所有正在投票的治理行动投票。"
+    },
+    "column": {
+      "action": "行动",
+      "type": "类型",
+      "tally": "DRep 投票",
+      "closes": "投票截止"
+    },
+    "tally": "赞成 {yes} · 反对 {no} · 弃权 {abstain}",
+    "epoch": "纪元 {epoch}",
+    "untitled": "无标题行动",
+    "all": "查看所有行动",
+    "loading": "正在加载治理行动…",
+    "error": "无法加载治理行动",
+    "errorBody": "页面其他部分仍可使用。可在治理行动页面查看所有行动。"
+  },
   "walletSignIn": {
     "roleChoiceDescription": "请选择可用的角色登录。连接钱包并不意味着已登录。",
     "roleCheckFailed": "无法检查部分角色",

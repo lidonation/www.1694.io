@@ -1096,6 +1096,37 @@
     "takePartBody": "Đăng ký làm DRep hoặc bỏ phiếu cho các hành động quản trị tại Trung tâm bỏ phiếu.",
     "openVotingCenter": "Mở Trung tâm bỏ phiếu"
   },
+  "homeOpenActions": {
+    "public": {
+      "title": "Hành động quản trị",
+      "body": "Đang mở bỏ phiếu · sắp xếp theo thời điểm đóng bỏ phiếu",
+      "cta": "Bạn là DRep? Kết nối ví để xem các hành động vẫn đang chờ phiếu của bạn.",
+      "button": "Đến Voting Center",
+      "emptyTitle": "Không có hành động nào đang mở bỏ phiếu",
+      "emptyBody": "Các hành động quản trị mới sẽ xuất hiện ở đây khi được gửi."
+    },
+    "drep": {
+      "title": "Phiếu bạn chưa bỏ",
+      "body": "Các hành động bạn chưa bỏ phiếu · sắp xếp theo thời điểm đóng bỏ phiếu",
+      "cta": "Xem lý do và bỏ phiếu tại một nơi.",
+      "button": "Bỏ phiếu trong Voting Center",
+      "emptyTitle": "Bạn đã cập nhật đầy đủ",
+      "emptyBody": "Bạn đã bỏ phiếu cho mọi hành động quản trị đang mở."
+    },
+    "column": {
+      "action": "Hành động",
+      "type": "Loại",
+      "tally": "Phiếu DRep",
+      "closes": "Đóng bỏ phiếu"
+    },
+    "tally": "{yes} đồng ý · {no} phản đối · {abstain} phiếu trắng",
+    "epoch": "Kỷ nguyên {epoch}",
+    "untitled": "Hành động không có tiêu đề",
+    "all": "Xem tất cả hành động",
+    "loading": "Đang tải hành động quản trị…",
+    "error": "Không thể tải hành động quản trị",
+    "errorBody": "Phần còn lại của trang vẫn dùng được. Xem tất cả hành động trên trang hành động quản trị."
+  },
   "walletSignIn": {
     "roleChoiceDescription": "Chọn một vai trò khả dụng để đăng nhập. Kết nối ví không đồng nghĩa với đăng nhập.",
     "roleCheckFailed": "Không thể kiểm tra một số vai trò",
