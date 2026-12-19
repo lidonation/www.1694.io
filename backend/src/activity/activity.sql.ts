@@ -39,6 +39,9 @@ const feedDelegations = `jsonb_to_recordset($14::jsonb) AS e(id text,drep_id tex
   timestamp timestamptz,epoch integer,amount_lovelace numeric)`;
 // Treasury Analytics supplies a bounded recent snapshot; no payer fields enter the feed.
 const feedDonations = `jsonb_to_recordset($15::jsonb) AS t(id text,timestamp timestamptz,epoch integer,lovelace text)`;
+/** Frozen Ekklesia ballot entries, read from local data by the caller and already filtered by DRep. */
+const feedBallots = (parameter: number) =>
+  `jsonb_to_recordset($${parameter}::jsonb) AS b(id text,drep_id text,at timestamptz,ballot jsonb)`;
 const votePredicate = `v.block_time IS NOT NULL AND ${kindEnabled('va')}`;
 const notePredicate = `n.visibility = 'everyone' AND n."deletedAt" IS NULL AND ${kindEnabled('n')} AND $10::text IS NULL AND $12::text IS NULL
   AND ($11::text IS NULL OR n."drepId"=ANY(ARRAY(SELECT s."drepId" FROM signature s WHERE COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,''))=$11)))
@@ -118,6 +121,7 @@ export function activitySourceSql(
   window?: ActivityWindow & { grouped: boolean; position: boolean },
   drepFiltered = false,
   includePolls = false,
+  ballotParameter: number | null = null,
 ): string {
   const delegationSince = utcDay(since);
   let windowSql = '';
@@ -194,6 +198,14 @@ export function activitySourceSql(
     FROM jsonb_to_recordset($16::jsonb) AS p(kind text,id text,at bigint,epoch integer,poll jsonb)`
         : ''
     }
+    ${
+      ballotParameter === null
+        ? ''
+        : `UNION ALL
+    SELECT (extract(epoch FROM b.at) * 1000000)::bigint, 'budget_ballot_vote', b.id, b.at,
+      ${epochAt('b.at')}, b.drep_id, jsonb_build_object('ballot',b.ballot), NULL::numeric
+    FROM ${feedBallots(ballotParameter)}`
+    }
   ), filtered AS (
     SELECT * FROM raw_events WHERE kind <> 'delegation' OR $2::numeric IS NULL OR amount IS NULL OR amount >= $2::numeric
   ), groups AS (
@@ -217,6 +229,7 @@ export function activitySourceSql(
 export function activityLatestSql(
   drepFiltered = false,
   includePolls = false,
+  ballotParameter: number | null = null,
 ): string {
   return `SELECT * FROM (
     (SELECT (extract(epoch FROM v.block_time) * 1000000)::bigint AS time, 'vote'::text COLLATE "C" AS kind, v.id::text COLLATE "C" AS id
@@ -236,6 +249,12 @@ export function activityLatestSql(
         ? `UNION ALL
     (SELECT at * 1000000, kind, id FROM jsonb_to_recordset($17::jsonb) AS p(kind text,id text,at bigint))`
         : ''
+    }
+    ${
+      ballotParameter === null
+        ? ''
+        : `UNION ALL
+    (SELECT (extract(epoch FROM b.at) * 1000000)::bigint, 'budget_ballot_vote', b.id FROM ${feedBallots(ballotParameter)})`
     }
   ) latest ORDER BY time DESC, kind DESC, id DESC LIMIT 1`;
 }

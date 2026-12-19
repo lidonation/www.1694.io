@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { GOVERNANCE_ACTION_TYPES } from '../common/drep-votes.types';
 import { intLike } from 'src/common/validation';
 import {
+  ACTIVITY_CATEGORIES,
   ACTIVITY_KINDS,
   ACTIVITY_LIMIT,
   TIMELINE_NOTE_PREVIEW_LENGTH,
@@ -38,7 +39,7 @@ const base = z.object({
     .string()
     .max(16)
     .transform((value) => [...new Set(value.split(','))].sort())
-    .pipe(z.array(z.enum(['va', 'd', 'n', 'p'])).min(1))
+    .pipe(z.array(z.enum(ACTIVITY_CATEGORIES)).min(1))
     .optional(),
   type: z.enum(GOVERNANCE_ACTION_TYPES).optional(),
   drep: z.string().min(1).max(128).optional(),
@@ -72,7 +73,10 @@ export const activityHeadSchema = base
 export type ActivityQuery = z.output<typeof activityQuerySchema>;
 export function activityScope(query: ActivityQuery): string {
   const baseScope = `${query.groupSmallDelegations ? 'grouped' : 'raw'}:${query.minDelegationAda ?? 'all'}`;
-  const category = query.category?.length === 4 ? undefined : query.category;
+  const category =
+    query.category?.length === ACTIVITY_CATEGORIES.length
+      ? undefined
+      : query.category;
   if (!category && !query.type && !query.drep && !query.action)
     return baseScope;
   return `${baseScope}:${createHash('sha256')
@@ -101,6 +105,15 @@ export const activityItemSchema = z.object({
       txHash: z.string().regex(/^[0-9a-f]{64}$/),
       index: z.number().int().nonnegative(),
       title: z.string(),
+    })
+    .optional(),
+  ballot: z
+    .object({
+      id: z.string(),
+      title: z.string(),
+      href: z.string(),
+      voted: z.number().int().nonnegative(),
+      total: z.number().int().nonnegative(),
     })
     .optional(),
   action: z

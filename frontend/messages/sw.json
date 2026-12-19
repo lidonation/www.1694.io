@@ -23,7 +23,9 @@
     "threshold": "Kiwango: {comparator} {percent} ya uzito wa Ndiyo na Hapana",
     "thresholdUnknown": "Kiwango hakijatathminiwa: jumla ya uzito wa Ndiyo na Hapana ni sifuri au haijulikani.",
     "thresholdMet": "Kiwango kimefikiwa",
-    "thresholdNotMet": "Kiwango hakijafikiwa"
+    "thresholdNotMet": "Kiwango hakijafikiwa",
+    "votedOn": "Alipiga kura kwa {count, plural, one {pendekezo #} other {mapendekezo #}}",
+    "showProposals": "Onyesha {count, plural, one {kura # ya pendekezo} other {kura # za mapendekezo}}"
   },
   "surveyResponses": {
     "surveyCancelled": "Halijahesabiwa: utafiti umeghairiwa",
@@ -2362,7 +2364,12 @@
     "delegationsBehind": "Mabadiliko ya ukabidhi baada ya epoch {epoch, number} bado hayaonyeshwi: historia iliyothibitishwa ya kwenye mnyororo inafika epoch hiyo tu.",
     "delegationsPartial": "Mabadiliko ya ukabidhi kabla ya epoch {epoch, number} hayaonyeshwi: DRep huyu ana historia ndefu kuliko usomaji mmoja wa Mfuatano wa matukio unavyoruhusu.",
     "pollResponsesUnavailable": "Majibu ya kura za CIP-179 hayaonyeshwi: hayawezi kusomwa kwa DRep huyu kwa sasa.",
-    "changesUnavailable": "Haipatikani: bado hakuna historia iliyothibitishwa ya kwenye mnyororo ya mabadiliko ya ukabidhi."
+    "changesUnavailable": "Haipatikani: bado hakuna historia iliyothibitishwa ya kwenye mnyororo ya mabadiliko ya ukabidhi.",
+    "budgetBallots": "Kura za bajeti",
+    "budgetBallotOrigin": "Kura ya bajeti ya Intersect",
+    "budgetBallotVoted": "Alipiga kura kwa mapendekezo {voted} kati ya {total}",
+    "budgetBallotProposals": "Onyesha {count, plural, one {kura # ya pendekezo} other {kura # za mapendekezo}}",
+    "budgetBallotsUnavailable": "Kura za bajeti hazionyeshwi: haziwezi kusomwa kwa sasa."
   },
   "votesTab": {
     "title": "Kura",
@@ -2402,7 +2409,12 @@
     "empty": "Hakuna hatua za utawala za kuonyesha",
     "emptyDetail": "Hakuna hatua za utawala zinazolingana na mwonekano huu. Badilisha vichujio kuchunguza rekodi.",
     "recordUnavailable": "Rekodi ya hatua zilizofungwa haipatikani. Hakuna takwimu zilizokisiwa.",
-    "noClosedActions": "Hakuna hatua zilizofungwa wakati DRep huyu alikuwa amesajiliwa."
+    "noClosedActions": "Hakuna hatua zilizofungwa wakati DRep huyu alikuwa amesajiliwa.",
+    "source": "Chanzo",
+    "allSources": "Vyanzo vyote",
+    "onChain": "Kwenye mnyororo",
+    "offChain": "Nje ya mnyororo · Ekklesia",
+    "offChainCount": "{count, plural, one {kura # nje ya mnyororo} other {kura # nje ya mnyororo}}"
   },
   "votesRecovery": {
     "empty": "Hakuna hatua za utawala zinazostahiki",

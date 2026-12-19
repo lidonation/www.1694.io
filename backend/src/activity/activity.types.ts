@@ -16,8 +16,21 @@ export const ACTIVITY_KINDS = [
   'poll_published',
   'poll_response',
   'treasury_donation',
+  'budget_ballot_vote',
 ] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
+/** Feed chips: votes on actions, delegations, notes, polls, Ekklesia budget ballots. */
+export const ACTIVITY_CATEGORIES = ['va', 'd', 'n', 'p', 'b'] as const;
+/** Ekklesia ballot entries one feed read accepts; one per DRep per frozen ballot. */
+export const ACTIVITY_BALLOT_MAX = 10_000;
+/** One DRep's part in one frozen Ekklesia budget ballot. */
+export interface ActivityBallot {
+  id: string;
+  title: string;
+  href: string;
+  voted: number;
+  total: number;
+}
 export interface PollReference {
   txHash: string;
   index: number;
@@ -46,6 +59,7 @@ export interface ActivityItem extends ActivityPosition {
   vote?: 'yes' | 'no' | 'abstain';
   action?: ActivityAction;
   poll?: PollReference;
+  ballot?: ActivityBallot;
   rationale?: ActivityRationale | null;
   /** The same bounded, tag-stripped preview as the DRep Timeline. */
   preview?: string;

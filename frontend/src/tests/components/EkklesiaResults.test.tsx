@@ -1,8 +1,8 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { expect, test, vi } from 'vitest';
 import { EkklesiaResults } from '@/components/budget/EkklesiaResultsCard';
-import { BudgetBallotVotes } from '@/components/votes/BudgetBallotVotes';
+import { BudgetBallotRows } from '@/components/votes/BudgetBallotRows';
 import type { EkklesiaTally } from '@/lib/ekklesiaResults';
 import axios from '@/services/axiosInstance';
 import { expectNoAxeViolations, renderUi } from './ui/helpers';
@@ -16,23 +16,21 @@ const proposalId = 'c'.repeat(24);
 function votes() {
   return renderUi(
     <QueryClientProvider client={new QueryClient()}>
-      <BudgetBallotVotes drepId="drep1test" />
+      <ul>
+        <BudgetBallotRows drepId="drep1test" />
+      </ul>
     </QueryClientProvider>,
   );
 }
 
-test('an empty ballot history is distinct from loading or an error', async () => {
+test('an empty ballot history adds no rows, distinct from loading', async () => {
   vi.mocked(axios.get).mockResolvedValue({ data: [] });
   votes();
-  const section = screen.getByRole('region', {
-    name: 'Intersect budget ballots',
-  });
-  expect(within(section).getByText('Off-chain · Ekklesia')).toBeInTheDocument();
-  expect(
-    await within(section).findByText(
-      /no recorded Intersect budget-ballot votes/,
-    ),
-  ).toBeInTheDocument();
+  expect(screen.getByText('Loading…')).toBeInTheDocument();
+  await waitFor(() =>
+    expect(screen.queryByText('Loading…')).not.toBeInTheDocument(),
+  );
+  expect(screen.queryAllByRole('listitem')).toHaveLength(0);
 });
 
 test('renders ballot links, an exact captured weight, and the vote separately from result state', async () => {
@@ -62,6 +60,9 @@ test('renders ballot links, an exact captured weight, and the vote separately fr
   expect(
     await screen.findByRole('link', { name: 'Cardano Budget 2026' }),
   ).toHaveAttribute('href', cycleHref);
+  expect(screen.getByText('Off-chain · Ekklesia')).toBeInTheDocument();
+  expect(screen.getByText('Voted on 1 proposal')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Show 1 proposal vote' }));
   expect(screen.getByText('Abstain')).toBeInTheDocument();
   expect(screen.getByText('Certified')).toBeInTheDocument();
   expect(screen.getByText(/9,007,199,254,740,993/)).toBeInTheDocument();

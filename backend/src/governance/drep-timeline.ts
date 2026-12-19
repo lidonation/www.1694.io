@@ -44,6 +44,7 @@ import type {
   GatewayDRepDelegations,
 } from './gateway-drep-delegations';
 import { HOME_DELEGATION_MIN_ADA } from '../activity/activity.types';
+import type { BudgetBallotActivityReader } from '../actions-proposals/budget-ballot-activity';
 import type { DelegationTarget } from '../common/drep-timeline.contract';
 
 export function parseTimelineCursor(
@@ -374,6 +375,47 @@ async function loadSiteEntries(
   }));
 }
 
+/**
+ * One entry per frozen Ekklesia ballot the DRep voted in, at ballot close.
+ * Bounded like site events, so one read cannot grow without limit.
+ */
+export async function loadBallotEntries(
+  reader: Pick<BudgetBallotActivityReader, 'read'>,
+  voterId: string,
+  current: number,
+  calendar: EpochCalendar,
+): Promise<Placed[]> {
+  const rows = await reader.read(voterId, TIMELINE_SITE_MAX + 1);
+  if (rows.length > TIMELINE_SITE_MAX)
+    throw new ServiceUnavailableException(
+      'This DRep has more Ekklesia ballot entries than one Timeline read allows.',
+    );
+  return rows.flatMap((row) => {
+    const epochNo = Math.floor(
+      (Date.parse(row.closesAt) - calendar[0]) / calendar[1],
+    );
+    if (epochNo < 0 || epochNo > current) return [];
+    return [
+      {
+        filter: 'budget_ballot' as const,
+        entry: {
+          id: `budget_ballot_vote:${row.id}`,
+          type: 'budget_ballot_vote',
+          timestamp: row.closesAt,
+          epochNo,
+          ballot: {
+            id: row.ballotId,
+            title: row.title,
+            href: row.cycleHref,
+            voted: row.voted,
+            total: row.total,
+          },
+        },
+      },
+    ];
+  });
+}
+
 async function loadChainEntries(
   timeline: GatewayDRepTimeline,
   actions: GatewayActions | undefined,
@@ -401,6 +443,8 @@ export interface TimelineSources {
   actions?: GatewayActions;
   delegations?: GatewayDRepDelegations;
   pollActivity?: boolean;
+  /** Frozen Ekklesia ballot entries from local data; absent where those tables are not served. */
+  ballots?: Pick<BudgetBallotActivityReader, 'read'>;
 }
 /** No verified delegation history was read for this answer. */
 const DELEGATIONS_UNAVAILABLE: TimelineDelegationAvailability = {
@@ -508,6 +552,16 @@ export async function loadDRepTimeline(
   const onlyPolls =
     options.filterValues?.length === 1 &&
     options.filterValues[0] === 'poll_response';
+  const ballotReader =
+    source !== 'chain' &&
+    !isVotingOption(voterId) &&
+    (!options.filterValues?.length ||
+      options.filterValues.includes('budget_ballot'))
+      ? sources.ballots
+      : undefined;
+  const onlyBallots =
+    options.filterValues?.length === 1 &&
+    options.filterValues[0] === 'budget_ballot';
   const delegationReader =
     source !== 'site' &&
     !isVotingOption(voterId) &&
@@ -534,7 +588,7 @@ export async function loadDRepTimeline(
         )
         .catch(() => null)
     : Promise.resolve(null);
-  const [chain, site, polls] = await Promise.all([
+  const [chain, site, polls, ballots] = await Promise.all([
     chainRead,
     source === 'chain'
       ? null
@@ -549,6 +603,14 @@ export async function loadDRepTimeline(
           },
         )
       : ([] as PollEvent[]),
+    ballotReader
+      ? loadBallotEntries(ballotReader, voterId, current, calendar).catch(
+          (error: unknown) => {
+            if (onlyBallots) throw error;
+            return null;
+          },
+        )
+      : ([] as Placed[]),
   ]);
   const delegations = await delegationRead;
   // A walk cut at the read bound never shows its partly read oldest epoch.
@@ -576,6 +638,7 @@ export async function loadDRepTimeline(
     ...(chain?.placed ?? []),
     ...(site ?? []),
     ...responses,
+    ...(ballots ?? []),
     ...movements,
   ];
   const registrations = (chain?.read?.events ?? []).filter(
@@ -661,6 +724,7 @@ export async function loadDRepTimeline(
         : DELEGATIONS_UNAVAILABLE,
       unplacedVoteCount: 0,
       ...(polls === null && { pollResponses: 'unavailable' as const }),
+      ...(ballots === null && { budgetBallots: 'unavailable' as const }),
     },
   };
 }

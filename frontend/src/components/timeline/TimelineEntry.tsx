@@ -17,6 +17,7 @@ import {
   CollapsibleTrigger,
 } from '@ui-sdk/react/collapsible';
 import { usePulseGroup } from '@/hooks/usePulseGroup';
+import { BudgetBallotEntry } from './BudgetBallotEntry';
 import { homeTimelineEntry } from '@/lib/homeActivity';
 import { HOME_DELEGATION_MIN_ADA } from '../../../types/activity';
 import type { SiteWideDelegationSummary } from './delegationBundle.types';
@@ -463,6 +464,7 @@ export function TimelineEntry({
   const delegation = isTimelineDelegation(type);
   const claim = type === 'profile_claim';
   const poll = type === 'poll_published' || type === 'poll_response';
+  const ballot = type === 'budget_ballot_vote' && entry.ballot;
   const profileTitle = t(PROFILE_TITLES.get(type ?? '') ?? 'updatedProfile');
   let originKey = 'profileOrigin';
   if (claim) originKey = 'claimOrigin';
@@ -471,6 +473,7 @@ export function TimelineEntry({
   if (vote) originKey = 'voteOrigin';
   if (poll)
     originKey = type === 'poll_published' ? 'pollPublished' : 'pollResponse';
+  if (ballot) originKey = 'budgetBallotOrigin';
   const origin = t(originKey);
   const reference = vote
     ? (voteReference ??
@@ -479,6 +482,14 @@ export function TimelineEntry({
   const title = entry.title || entry.id;
   const context = reference?.title || reference?.id || entry.id;
   const body = () => {
+    if (ballot)
+      return (
+        <BudgetBallotEntry
+          ballot={ballot}
+          drepId={drepId}
+          headingId={articleProps ? headingId : undefined}
+        />
+      );
     if (poll) {
       const target = entry.poll;
       return (

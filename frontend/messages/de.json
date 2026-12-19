@@ -23,7 +23,9 @@
     "threshold": "Schwelle: {comparator} {percent} des Ja- und Nein-Stimmgewichts",
     "thresholdUnknown": "Schwelle nicht bewertet: Das Ja- und Nein-Stimmgewicht ist null oder unvollständig.",
     "thresholdMet": "Schwelle erreicht",
-    "thresholdNotMet": "Schwelle nicht erreicht"
+    "thresholdNotMet": "Schwelle nicht erreicht",
+    "votedOn": "Über {count, plural, one {# Vorschlag} other {# Vorschläge}} abgestimmt",
+    "showProposals": "{count, plural, one {# Vorschlagsstimme} other {# Vorschlagsstimmen}} anzeigen"
   },
   "surveyResponses": {
     "surveyCancelled": "Nicht gezählt: Umfrage abgebrochen",
@@ -2362,7 +2364,12 @@
     "delegationsBehind": "Delegationsänderungen nach Epoche {epoch, number} werden noch nicht angezeigt: Die verifizierte On-Chain-Historie reicht nur bis zu dieser Epoche.",
     "delegationsPartial": "Delegationsänderungen vor Epoche {epoch, number} werden nicht angezeigt: Dieser DRep hat mehr Historie, als ein Abruf der Zeitleiste erlaubt.",
     "pollResponsesUnavailable": "CIP-179-Antworten auf Abstimmungen werden nicht angezeigt: Sie können für diesen DRep gerade nicht gelesen werden.",
-    "changesUnavailable": "Nicht verfügbar: Es gibt noch keine verifizierte On-Chain-Historie der Delegationsänderungen."
+    "changesUnavailable": "Nicht verfügbar: Es gibt noch keine verifizierte On-Chain-Historie der Delegationsänderungen.",
+    "budgetBallots": "Budget-Abstimmungen",
+    "budgetBallotOrigin": "Intersect-Budgetabstimmung",
+    "budgetBallotVoted": "Über {voted} von {total} Vorschlägen abgestimmt",
+    "budgetBallotProposals": "{count, plural, one {# Vorschlagsstimme} other {# Vorschlagsstimmen}} anzeigen",
+    "budgetBallotsUnavailable": "Stimmen aus Budgetabstimmungen werden nicht angezeigt: Sie können gerade nicht gelesen werden."
   },
   "votesTab": {
     "title": "Abstimmungen",
@@ -2402,7 +2409,12 @@
     "empty": "Keine Governance-Aktionen anzuzeigen",
     "emptyDetail": "Keine Governance-Aktionen entsprechen dieser Ansicht. Ändern Sie die Filter, um den Verlauf zu erkunden.",
     "recordUnavailable": "Der Verlauf abgeschlossener Aktionen ist nicht verfügbar. Es wurden keine Zahlen abgeleitet.",
-    "noClosedActions": "Während der Registrierung dieses DReps wurden keine Aktionen abgeschlossen."
+    "noClosedActions": "Während der Registrierung dieses DReps wurden keine Aktionen abgeschlossen.",
+    "source": "Quelle",
+    "allSources": "Alle Quellen",
+    "onChain": "On-Chain",
+    "offChain": "Off-Chain · Ekklesia",
+    "offChainCount": "{count, plural, one {# Off-Chain-Abstimmung} other {# Off-Chain-Abstimmungen}}"
   },
   "votesRecovery": {
     "empty": "Keine berechtigten Governance-Aktionen",

@@ -4,9 +4,12 @@ import type {
   DRepVotesFilters,
 } from './drep-votes';
 
+/** On-chain action votes, off-chain Ekklesia ballots, or both when absent. */
+export type VotesSource = 'onchain' | 'offchain';
 export interface VotesState {
   page: number;
   filters: DRepVotesFilters;
+  source?: VotesSource;
   action?: string;
 }
 export interface VotesOpening {
