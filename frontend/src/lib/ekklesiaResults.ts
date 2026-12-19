@@ -69,3 +69,28 @@ export const budgetBallotsSchema = z.array(
     ),
   }),
 );
+
+export const budgetBallotVotersSchema = z.object({
+  proposalId: z.string().regex(syncedProposalId),
+  resultState: z.enum(['live', 'historical-final', 'certified']).nullable(),
+  items: z.array(
+    z.object({
+      // Null when the registry key is not a decodable DRep credential.
+      drepId: z
+        .string()
+        .regex(/^drep1[a-z0-9]+$/)
+        .nullable(),
+      label: z.string().min(1),
+      name: z.string().nullable(),
+      votes: z.array(ballotVote).min(1),
+      votingPower: power.nullable(),
+    }),
+  ),
+  meta: z.object({
+    totalItems: z.int().nonnegative(),
+    currentPage: z.int().positive(),
+    itemsPerPage: z.int().positive(),
+    totalPages: z.int().nonnegative(),
+  }),
+});
+export type BudgetBallotVoters = z.infer<typeof budgetBallotVotersSchema>;

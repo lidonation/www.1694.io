@@ -24,7 +24,8 @@ import {
 } from '@/lib/drepVotes';
 import { locateDRepGovAction } from '@/services/requests/getDRepGovActionsVotes';
 import { VoteRationaleEntry, VotesOwnerBand } from './OwnerVoteRationale';
-import { BudgetBallotVotes } from './BudgetBallotVotes';
+import { BudgetBallotRows } from './BudgetBallotRows';
+import { useDrepBudgetBallots } from '@/hooks/useDrepBudgetBallots';
 import { VoteSplitBar } from './VoteSplitBar';
 import { GovernanceReferenceCard } from '@/components/governance/GovernanceReferenceCard';
 import { GovernanceTallyRecovery } from '@/components/governance/GovernanceTallyRecovery';
@@ -75,15 +76,7 @@ export function VotesTab({
           }}
         />
       ) : (
-        <>
-          <ListVotes
-            key={drepId}
-            drepId={drepId}
-            state={state}
-            opening={seed}
-          />
-          <BudgetBallotVotes drepId={drepId} />
-        </>
+        <ListVotes key={drepId} drepId={drepId} state={state} opening={seed} />
       )}
     </div>
   );
@@ -103,7 +96,11 @@ function ListVotes({
     state.page,
     DREP_VOTES_PAGE_SIZE,
     state.filters,
-    { initialData: opening?.page, enabled: !opening?.failed },
+    {
+      initialData: opening?.page,
+      // The off-chain-only view shows ballots alone, so skip the on-chain read.
+      enabled: !opening?.failed && state.source !== 'offchain',
+    },
   );
   return (
     <VotesComposition
@@ -118,6 +115,7 @@ function ListVotes({
       retry={() => void query.retryGovActions({ cancelRefetch: false })}
       rationales={opening?.rationales}
       placeholder={query.isPlaceholderData}
+      offChain
     />
   );
 }
@@ -225,6 +223,8 @@ export interface VotesCompositionProps {
   recovery?: ReactNode;
   onRecordRecovery?: () => void;
   rootRef?: RefObject<HTMLElement | null>;
+  /** Off-chain Ekklesia ballots join the list, with a Source filter. */
+  offChain?: boolean;
 }
 
 // #332 owns the detailed state matrix inside this composition, not a second shell.
@@ -243,6 +243,7 @@ export function VotesComposition({
   recovery,
   onRecordRecovery,
   rootRef,
+  offChain = false,
 }: VotesCompositionProps) {
   const localRoot = useRef<HTMLElement>(null);
   const root = rootRef ?? localRoot;
@@ -280,6 +281,10 @@ export function VotesComposition({
     root.current?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
   const labels = useTranslations('governanceReference');
   const timeline = useTranslations('timeline');
+  const ballots = useDrepBudgetBallots(
+    drepId ?? '',
+    offChain && state.source !== 'onchain',
+  );
   const path = usePathname();
   const router = useRouter();
   const href = (page: number) => votesHref(path, state, { page });
@@ -445,6 +450,24 @@ export function VotesComposition({
         </StatePanel>
       );
   }
+  // Ballots carry no action type or status, and their votes are per proposal.
+  const offChainOnly = offChain && state.source === 'offchain';
+  // The off-chain-only view has no pages, so a stale ?page= must not blank it.
+  const showBallots = Boolean(
+    offChain &&
+    drepId &&
+    state.source !== 'onchain' &&
+    (offChainOnly || state.page === 1) &&
+    !Object.keys(state.filters).length,
+  );
+  if (offChainOnly) {
+    panel = null;
+    countText = ballots.data
+      ? t('offChainCount', { count: ballots.data.length })
+      : t('loading');
+    if (ballots.data && Object.keys(state.filters).length)
+      countText = `${countText} · ${r('noMatches')}`;
+  }
   const warning = data && (busy || error || freshness !== 'current');
   let warningTitle = r('freshnessUnknown');
   if (freshness === 'stale') warningTitle = r('stale');
@@ -483,7 +506,11 @@ export function VotesComposition({
       <div className="wide:gap-12 wide:grid-cols-[minmax(0,1fr)_18.75rem] grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
           <div
-            className="grid min-w-0 gap-3 md:grid-cols-3"
+            className={
+              offChain
+                ? 'grid min-w-0 gap-3 md:grid-cols-2 xl:grid-cols-4'
+                : 'grid min-w-0 gap-3 md:grid-cols-3'
+            }
             data-votes-filters=""
           >
             {fields.map((field) => (
@@ -508,6 +535,32 @@ export function VotesComposition({
                 />
               </div>
             ))}
+            {offChain ? (
+              <div className="min-w-0 [&_[data-slot=trigger]]:w-full">
+                <SelectButton
+                  label={t('source')}
+                  showLabel
+                  labelAboveOnMobile
+                  options={[
+                    { value: 'all', label: t('allSources') },
+                    { value: 'onchain', label: t('onChain') },
+                    { value: 'offchain', label: t('offChain') },
+                  ]}
+                  value={state.source ?? 'all'}
+                  onValueChange={(value) =>
+                    router.push(
+                      votesHref(path, state, {
+                        source:
+                          value === 'onchain' || value === 'offchain'
+                            ? value
+                            : null,
+                      }),
+                      { scroll: false },
+                    )
+                  }
+                />
+              </div>
+            ) : null}
           </div>
           <p
             className="type-body-small text-text-secondary"
@@ -523,7 +576,7 @@ export function VotesComposition({
             data-votes-results=""
           >
             {panel}
-            {!data && busy && !error
+            {!offChainOnly && !data && busy && !error
               ? Array.from({ length: DREP_VOTES_PAGE_SIZE }, (_, index) => (
                   <div
                     key={index}
@@ -541,7 +594,7 @@ export function VotesComposition({
               role="list"
               className="flex min-w-0 list-none flex-col gap-4 p-0"
             >
-              {rows.map((action) => {
+              {(offChainOnly ? [] : rows).map((action) => {
                 const reference = drepVoteReference(action);
                 const muted = reference.vote === 'notVoted';
                 return (
@@ -581,9 +634,15 @@ export function VotesComposition({
                   </li>
                 );
               })}
+              {showBallots && drepId ? (
+                <BudgetBallotRows drepId={drepId} />
+              ) : null}
             </ol>
           </div>
-          {data && data.totalPages > 0 && state.page <= data.totalPages ? (
+          {!offChainOnly &&
+          data &&
+          data.totalPages > 0 &&
+          state.page <= data.totalPages ? (
             <Pagination
               page={state.page}
               pageCount={data.totalPages}

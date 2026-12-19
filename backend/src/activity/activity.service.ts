@@ -3,6 +3,7 @@ import {
   Inject,
   BadRequestException,
   Injectable,
+  Logger,
   Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -47,6 +48,10 @@ import {
   type PollEvent,
 } from './gateway-poll-activity';
 import { activityFiguresSql } from './activity.figures.sql';
+import {
+  BudgetBallotActivityReader,
+  type BudgetBallotActivity,
+} from '../actions-proposals/budget-ballot-activity';
 import { activityFiguresSchema, activityScope } from './activity.schemas';
 import type {
   ActivityFigures,
@@ -54,6 +59,8 @@ import type {
   ActivityGroupQuery,
 } from './activity.schemas';
 import {
+  ACTIVITY_BALLOT_MAX,
+  ACTIVITY_CATEGORIES,
   ACTIVITY_CACHE_MS,
   ACTIVITY_CACHE_ENTRIES,
   ACTIVITY_EPOCH_CACHE_MS,
@@ -138,11 +145,27 @@ const pollRows = (rows: PollEvent[]) =>
       poll: pollRef(row),
     })),
   );
+const ballotRows = (rows: BudgetBallotActivity[]) =>
+  JSON.stringify(
+    rows.map((row) => ({
+      id: row.id,
+      drep_id: row.drepId,
+      at: row.closesAt,
+      ballot: {
+        id: row.ballotId,
+        title: row.title,
+        href: row.cycleHref,
+        voted: row.voted,
+        total: row.total,
+      },
+    })),
+  );
 const key = (alias: string) => `(${alias}.time,${alias}.kind,${alias}.id)`;
 const requested = '($4::bigint,$5::text COLLATE "C",$6::text COLLATE "C")';
 
 @Injectable()
 export class ActivityService {
+  private readonly logger = new Logger(ActivityService.name);
   private readonly cache = new Map<
     string,
     { expires: number; value: ActivityPage }
@@ -156,6 +179,10 @@ export class ActivityService {
     Promise<{ epoch: number; count: string }[]>
   >();
   private figuresCache: CacheEntry<ActivityFigures> | undefined;
+  private readonly ballotCache = new Map<
+    string,
+    CacheEntry<BudgetBallotActivity[]>
+  >();
   private pendingFigures:
     { epoch: number; value: Promise<ActivityFigures> } | undefined;
 
@@ -169,6 +196,7 @@ export class ActivityService {
     private readonly gateway: GatewayActions,
     @Optional() private readonly dreps?: DrepGatewayReads,
     @Optional() private readonly treasuryDonations?: GatewayTreasuryDonations,
+    @Optional() private readonly ballotReader?: BudgetBallotActivityReader,
   ) {}
 
   private calendar() {
@@ -357,41 +385,67 @@ export class ActivityService {
       !query.action &&
       !query.type &&
       (!query.category || query.category.includes('p'));
+    const ballotsEnabled =
+      !query.action &&
+      !query.type &&
+      (!query.category || query.category.includes('b'));
     const showDonations =
       !query.drep &&
       !query.action &&
       !query.type &&
-      (!query.category || query.category.length === 4);
-    const [windowed, delegations, donationSnapshot, polls, latestPolls] =
-      await Promise.all([
-        voteFilter
-          ? readVoteWindow(this.activity, voteFilter, { head, since, ...reads })
-          : [],
-        delegationFilter
-          ? readDelegationWindow(
-              this.activity,
-              delegationFilter,
-              { head, since, ...reads },
-              delegationView(query),
-            )
-          : [],
-        showDonations ? this.treasuryDonations?.recent() : null,
-        pollsEnabled
-          ? readPollWindow(
-              this.chain,
-              query.drep,
-              position,
-              reads.older,
-              reads.newer,
-              head,
-            )
-          : ([] as PollEvent[]),
-        pollsEnabled && !head && position
-          ? readPollWindow(this.chain, query.drep, undefined, 1, null, false)
-          : ([] as PollEvent[]),
-      ]);
+      (!query.category || query.category.length === ACTIVITY_CATEGORIES.length);
+    const [
+      windowed,
+      delegations,
+      donationSnapshot,
+      polls,
+      latestPolls,
+      ballots,
+    ] = await Promise.all([
+      voteFilter
+        ? readVoteWindow(this.activity, voteFilter, { head, since, ...reads })
+        : [],
+      delegationFilter
+        ? readDelegationWindow(
+            this.activity,
+            delegationFilter,
+            { head, since, ...reads },
+            delegationView(query),
+          )
+        : [],
+      showDonations ? this.treasuryDonations?.recent() : null,
+      pollsEnabled
+        ? readPollWindow(
+            this.chain,
+            query.drep,
+            position,
+            reads.older,
+            reads.newer,
+            head,
+          )
+        : ([] as PollEvent[]),
+      pollsEnabled && !head && position
+        ? readPollWindow(this.chain, query.drep, undefined, 1, null, false)
+        : ([] as PollEvent[]),
+      ballotsEnabled && this.ballotReader
+        ? // Off-chain ballots are enrichment; their failure leaves the feed intact.
+          this.ballots(this.ballotReader, query.drep).catch(
+            (error: unknown): null => {
+              const reason = error instanceof Error ? error.message : 'unknown';
+              this.logger.warn(
+                `Pulse served without Ekklesia ballots: ${reason}`,
+              );
+              return null;
+            },
+          )
+        : null,
+    ]);
+    // Ballot rows follow the poll parameters, whose count depends on the page kind.
+    const ballotParameter = ballots
+      ? 16 + (pollsEnabled ? (head ? 1 : 2) : 0)
+      : null;
     const donations = donationSnapshot?.rows ?? [];
-    const sql = `${activitySourceSql(head, window, !!query.drep, pollsEnabled)},
+    const sql = `${activitySourceSql(head, window, !!query.drep, pollsEnabled, ballotParameter)},
       anchor AS (SELECT * FROM feed WHERE ${key('feed')} >= ${requested} ORDER BY time,kind,id LIMIT 1),
       head_batch AS (SELECT * FROM filtered WHERE ${key('filtered')} > ${requested} ORDER BY time,kind,id LIMIT $7),
       head_bound AS (SELECT * FROM head_batch ORDER BY time DESC,kind DESC,id DESC LIMIT 1),
@@ -409,7 +463,7 @@ export class ActivityService {
         ${!!position && !head} AND NOT EXISTS (SELECT 1 FROM feed WHERE ${key('feed')} = ${requested}) AS relocated,
         EXISTS (SELECT 1 FROM feed f, oldest o WHERE ${key('f')} < ${key('o')}) AS has_older,
         EXISTS (SELECT 1 FROM feed f, newest n WHERE ${key('f')} > ${key('n')}) AS has_newer,
-        (SELECT jsonb_build_object('time',time::text,'kind',kind,'id',id) FROM ${head ? 'head_bound' : `(${activityLatestSql(!!query.drep, pollsEnabled)}) latest`}) AS head`;
+        (SELECT jsonb_build_object('time',time::text,'kind',kind,'id',id) FROM ${head ? 'head_bound' : `(${activityLatestSql(!!query.drep, pollsEnabled, ballotParameter)}) latest`}) AS head`;
     const parameters = [
       this.calendar(),
       query.minDelegationAda ?? null,
@@ -442,6 +496,7 @@ export class ActivityService {
             ...(!head ? [pollRows(position ? latestPolls : polls)] : []),
           ]
         : []),
+      ...(ballots ? [ballotRows(ballots)] : []),
     ]);
     const row = rows[0];
     await this.resolveNames([...row.items, ...row.updated_groups]);
@@ -484,18 +539,48 @@ export class ActivityService {
         delegationFilter,
         pollsEnabled ? { drep: query.drep } : null,
       );
-      const donationCounts = new Map<number, number>();
-      for (const { epoch } of donations)
-        donationCounts.set(epoch, (donationCounts.get(epoch) ?? 0) + 1);
+      // Donations and ballots are fed as JSON, outside the SQL epoch summaries.
+      const suppliedCounts = new Map<number, number>();
+      const [anchor, duration] = this.calendar();
+      for (const epoch of [
+        ...donations.map((donation) => donation.epoch),
+        ...(ballots ?? []).map((ballot) =>
+          Math.floor((Date.parse(ballot.closesAt) - anchor) / duration),
+        ),
+      ])
+        suppliedCounts.set(epoch, (suppliedCounts.get(epoch) ?? 0) + 1);
       page.epochs = summaries.map((summary) => ({
         ...summary,
-        count: summary.count + (donationCounts.get(summary.epoch) ?? 0),
+        count: summary.count + (suppliedCounts.get(summary.epoch) ?? 0),
       }));
     } catch (error) {
       // A missing whole-epoch count does not invalidate the page's events.
       if (!(error instanceof ServiceUnavailableException)) throw error;
     }
     return page;
+  }
+
+  /** Frozen ballots change only at a freeze; head polls share one read per DRep view. */
+  private async ballots(
+    reader: BudgetBallotActivityReader,
+    drep: string | undefined,
+  ) {
+    const cacheKey = drep ?? '';
+    const cached = this.ballotCache.get(cacheKey);
+    if (cached && cached.expires > Date.now()) return cached.value;
+    const rows = await reader.read(drep, ACTIVITY_BALLOT_MAX + 1);
+    if (rows.length > ACTIVITY_BALLOT_MAX)
+      throw new ServiceUnavailableException(
+        'More Ekklesia ballot entries than one feed read allows.',
+      );
+    storeBounded(
+      this.ballotCache,
+      cacheKey,
+      rows,
+      ACTIVITY_EPOCH_CACHE_MS,
+      ACTIVITY_EPOCH_CACHE_ENTRIES,
+    );
+    return rows;
   }
 
   /** Gateway filter of the feed's delegations, or null when the query shows none. */

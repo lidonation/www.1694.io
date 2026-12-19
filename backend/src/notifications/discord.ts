@@ -1,6 +1,7 @@
 import type { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 import { CHAT_SEND_TIMEOUT_MS } from './notification-lock';
+import { type RateLimited, rateLimited } from './chat-delivery';
 
 const api = 'https://discord.com/api/v10';
 const snowflake = z.string().regex(/^\d{17,20}$/);
@@ -123,7 +124,7 @@ export async function sendDiscord(
   botToken: string,
   userId: string,
   text: string,
-): Promise<boolean> {
+): Promise<boolean | RateLimited> {
   const headers = {
     Authorization: `Bot ${botToken}`,
     'Content-Type': 'application/json',
@@ -135,7 +136,7 @@ export async function sendDiscord(
     body: JSON.stringify({ recipient_id: userId }),
     signal: timeout(),
   });
-  if (!dm.ok) return false;
+  if (!dm.ok) return (await rateLimited(dm)) ?? false;
   const channel = z.object({ id: snowflake }).safeParse(await dm.json());
   if (!channel.success) return false;
   const sent = await fetch(`${api}/channels/${channel.data.id}/messages`, {
@@ -144,5 +145,5 @@ export async function sendDiscord(
     body: JSON.stringify({ content: text, allowed_mentions: { parse: [] } }),
     signal: timeout(),
   });
-  return sent.ok;
+  return sent.ok || ((await rateLimited(sent)) ?? false);
 }

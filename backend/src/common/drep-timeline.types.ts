@@ -6,6 +6,7 @@ import type {
   TimelineSource,
 } from './drep-timeline.contract';
 import type {
+  ActivityBallot,
   ActivityItem,
   ActivityRationale,
   PollReference,
@@ -35,6 +36,8 @@ export interface DRepTimelineEntry extends TimelineEntry {
   txHash?: string | null;
   action?: TimelineAction;
   poll?: PollReference;
+  /** An Ekklesia budget ballot entry: one per DRep per frozen ballot. */
+  ballot?: ActivityBallot;
   rationale?: ActivityRationale | null;
   total_stake?: string | null;
   deltaLovelace?: StakeChangeFields['deltaLovelace'];

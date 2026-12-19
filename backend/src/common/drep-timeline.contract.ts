@@ -10,6 +10,7 @@ export const TIMELINE_FILTERS = [
   'delegation',
   'note',
   'poll_response',
+  'budget_ballot',
 ] as const;
 export type TimelineFilter = (typeof TIMELINE_FILTERS)[number];
 /**

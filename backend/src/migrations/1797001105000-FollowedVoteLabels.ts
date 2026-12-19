@@ -1,11 +1,11 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class FollowedVoteLabels1797001104000 implements MigrationInterface {
+export class FollowedVoteLabels1797001105000 implements MigrationInterface {
   // Followers are told after the webhook transaction, once DRep names and action
   // titles are read. Votes already stored were notified at ingest and stay done.
+  // The vote's time is block_at, added by DelegatedDrepVoteNotices1797001104000.
   async up(runner: QueryRunner): Promise<void> {
     await runner.query(`ALTER TABLE notification_adder_vote
-      ADD COLUMN voted_at timestamptz,
       ADD COLUMN followers_done_at timestamptz`);
     await runner.query(
       'UPDATE notification_adder_vote SET followers_done_at = now()',
@@ -17,6 +17,6 @@ export class FollowedVoteLabels1797001104000 implements MigrationInterface {
   async down(runner: QueryRunner): Promise<void> {
     await runner.query('DROP INDEX notification_adder_vote_followers_pending');
     await runner.query(`ALTER TABLE notification_adder_vote
-      DROP COLUMN followers_done_at, DROP COLUMN voted_at`);
+      DROP COLUMN followers_done_at`);
   }
 }

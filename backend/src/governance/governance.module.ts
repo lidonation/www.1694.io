@@ -5,6 +5,7 @@ import { GovernanceStakeEpochMember } from '../entities/governance/governance-st
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { GovernanceService } from './governance.service';
+import { BudgetBallotActivityReader } from '../actions-proposals/budget-ballot-activity';
 import { GatewayDRepTimeline } from './gateway-drep-timeline';
 import { GatewayDRepDelegations } from './gateway-drep-delegations';
 import { GatewayActionsModule } from './gateway-actions.module';
@@ -37,7 +38,12 @@ import { BlockfrostModule } from '../blockfrost/blockfrost.module';
       'default',
     ),
   ],
-  providers: [GovernanceService, GatewayDRepTimeline, GatewayDRepDelegations],
+  providers: [
+    GovernanceService,
+    GatewayDRepTimeline,
+    GatewayDRepDelegations,
+    BudgetBallotActivityReader,
+  ],
   exports: [GovernanceService, GatewayActionsModule],
 })
 export class GovernanceModule {}

@@ -88,8 +88,13 @@ function setup(delegations: () => Promise<unknown>) {
       }),
   };
 }
+// Profile events (registration, updates) show under every filter; these
+// specs are about the movements around them.
+const PROFILE = new Set(['registration', 'retirement', 'metadata_update']);
 const items = (page: Awaited<ReturnType<ReturnType<typeof setup>['load']>>) =>
-  page.epochs.flatMap((epoch) => epoch.items);
+  page.epochs
+    .flatMap((epoch) => epoch.items)
+    .filter((item) => !PROFILE.has(item.type));
 
 it('shows arrivals and departures under the Delegations filter, newest first, with historical or unknown amounts', async () => {
   const { load } = setup(() =>
@@ -160,10 +165,13 @@ it('keeps the rest of the timeline when the gateway cannot answer, and states th
   );
   const page = await load({ minItems: 20 });
   expect(page.completeness.delegations).toEqual({ state: 'unavailable' });
-  expect(items(page).map((entry) => entry.type)).toEqual(['registration']);
+  expect(
+    page.epochs.flatMap((e) => e.items).map((entry) => entry.type),
+  ).toEqual(['registration']);
   const only = await load({ filterValues: ['delegation'] });
   expect(only.completeness.delegations).toEqual({ state: 'unavailable' });
-  expect(only.matchingEventCount).toBe(0);
+  // Only the registration, which shows under every filter.
+  expect(only.matchingEventCount).toBe(1);
 });
 
 it('never shows the partly read oldest epoch of a walk cut at the read bound', async () => {
@@ -186,7 +194,8 @@ it('never shows the partly read oldest epoch of a walk cut at the read bound', a
     state: 'partial',
     fromEpoch: 606,
   });
-  expect(result.matchingEventCount).toBe(4_000);
+  // 4,000 movements plus the registration, which shows under every filter.
+  expect(result.matchingEventCount).toBe(4_001);
 });
 
 it('notes only the epochs after a checkpoint behind the tip', () => {

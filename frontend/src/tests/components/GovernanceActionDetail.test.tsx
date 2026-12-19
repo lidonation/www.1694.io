@@ -253,7 +253,7 @@ test('committee abstentions appear in the breakdown and count toward turnout', (
   ];
   show(r);
   const votes = within(screen.getByRole('region', { name: 'Votes' }));
-  expect(votes.getByText('3 of 3 eligible voters voted')).toBeVisible();
+  expect(votes.getByText('3 of 3 seated members voted')).toBeVisible();
   expect(votes.getByText('Abstain').firstChild).toHaveClass(
     'bg-text-secondary',
   );
@@ -674,7 +674,7 @@ test('treasury vote cards keep non-voting pools visible without a turnout or thr
   ).not.toBeNull();
   const committee = panel.querySelector('[data-voting-body="committee"]')!;
   expect(committee).toHaveTextContent('75.00%');
-  expect(committee).toHaveTextContent('6 of 8 eligible voters voted');
+  expect(committee).toHaveTextContent('6 of 8 seated members voted');
 });
 
 test('shows a labeled fallback threshold without declaring it met', () => {
@@ -761,7 +761,7 @@ test('eligible zero turnout is not ineligibility and ordinary Info Actions never
   const { container } = show(r);
   const panel = container.querySelector('[data-vote-participation]')!;
   expect(panel).toHaveTextContent('0.00%');
-  expect(panel).toHaveTextContent('0 of 22 eligible voters voted');
+  expect(panel).toHaveTextContent('0 of 22 active DReps voted');
   expect(
     panel.querySelector('[data-vote-threshold], [data-voting-ineligible]'),
   ).toBeNull();
@@ -861,4 +861,48 @@ test('ballot split draws a chart for every body with known ballots, even without
   expect(committee.querySelector('[data-ballot-segment="0"]')).toHaveStyle({
     width: '100%',
   });
+});
+
+test('committee and SPO ballot charts mark their Yes threshold', () => {
+  const r = record();
+  r.type = 'hard-fork';
+  r.votes.bootstrapPhase = false;
+  r.votes.votingBodies = ['drep', 'spo', 'committee'];
+  r.votes.tallies = [
+    { body: 'spo', threshold: 51, yesPercentage: 50, noPercentage: 50 },
+    { body: 'committee', threshold: null, fallbackThreshold: 66.67 },
+  ] as typeof r.votes.tallies;
+  r.votes.cast = [
+    {
+      body: 'spo',
+      yes: 1,
+      no: 1,
+      abstain: 1,
+      didNotVote: 1,
+      yesStakeLovelace: '100',
+      noStakeLovelace: '100',
+      abstainStakeLovelace: '200',
+      didNotVoteStakeLovelace: '600',
+    },
+    {
+      body: 'committee',
+      yes: 2,
+      no: 1,
+      abstain: 0,
+      didNotVote: null,
+      yesStakeLovelace: null,
+      noStakeLovelace: null,
+      abstainStakeLovelace: null,
+      didNotVoteStakeLovelace: null,
+    },
+  ] as typeof r.votes.cast;
+  const { container } = show(r);
+  const at = (body: string) =>
+    container.querySelector<HTMLElement>(
+      `[data-voting-body="${body}"] [data-ballot-threshold]`,
+    )?.style.insetInlineStart;
+  // 51% of 800 non-abstaining lovelace on a 1000-lovelace bar.
+  expect(at('spo')).toContain('40.8%');
+  // Unknown non-voters: the bar spans the 3 cast votes.
+  expect(at('committee')).toContain('66.67%');
 });

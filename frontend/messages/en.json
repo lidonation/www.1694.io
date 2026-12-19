@@ -23,7 +23,9 @@
     "threshold": "Threshold: {comparator} {percent} of Yes + No voting power",
     "thresholdUnknown": "Threshold not evaluated: Yes + No voting power is zero or incomplete.",
     "thresholdMet": "Threshold met",
-    "thresholdNotMet": "Threshold not met"
+    "thresholdNotMet": "Threshold not met",
+    "votedOn": "Voted on {count, plural, one {# proposal} other {# proposals}}",
+    "showProposals": "Show {count, plural, one {# proposal vote} other {# proposal votes}}"
   },
   "surveyResponses": {
     "surveyCancelled": "Not counted: survey cancelled",
@@ -2853,7 +2855,12 @@
     "delegationsBehind": "Delegation changes after epoch {epoch, number} are not shown yet: the verified on-chain history only reaches that epoch.",
     "delegationsPartial": "Delegation changes before epoch {epoch, number} are not shown: this DRep has more history than one Timeline read allows.",
     "pollResponsesUnavailable": "CIP-179 poll responses are not shown: they cannot be read for this DRep right now.",
-    "changesUnavailable": "Not available: no verified on-chain history of delegation changes yet."
+    "changesUnavailable": "Not available: no verified on-chain history of delegation changes yet.",
+    "budgetBallots": "Budget ballots",
+    "budgetBallotOrigin": "Intersect budget ballot",
+    "budgetBallotVoted": "Voted on {voted} of {total} proposals",
+    "budgetBallotProposals": "Show {count, plural, one {# proposal vote} other {# proposal votes}}",
+    "budgetBallotsUnavailable": "Budget-ballot votes are not shown: they cannot be read right now."
   },
   "votesTab": {
     "title": "Votes",
@@ -2893,7 +2900,12 @@
     "empty": "No governance actions to show",
     "emptyDetail": "No governance actions match this view. Change the filters to explore the record.",
     "recordUnavailable": "The closed-action record is unavailable. No counts have been inferred.",
-    "noClosedActions": "No actions closed while this DRep was registered."
+    "noClosedActions": "No actions closed while this DRep was registered.",
+    "source": "Source",
+    "allSources": "All sources",
+    "onChain": "On-chain",
+    "offChain": "Off-chain · Ekklesia",
+    "offChainCount": "{count, plural, one {# off-chain ballot} other {# off-chain ballots}}"
   },
   "votesRecovery": {
     "empty": "No eligible governance actions",
@@ -3541,7 +3553,13 @@
     "committeeUnknown": "The members of the committee for this action are not known yet, so their votes cannot be listed.",
     "unavailable": "We could not load the votes",
     "unavailableHelp": "The data source did not respond. Nothing is wrong with the votes themselves.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "loading": "Loading votes…",
+    "offChain": "Off-chain · Ekklesia",
+    "offChainVotes": "{count, plural, one {# DRep voted in Ekklesia} other {# DReps voted in Ekklesia}}, highest voting power first. Off-chain votes as Ekklesia reports them; the result above is the certified tally.",
+    "noOffChainVotes": "No DRep votes were recorded in Ekklesia.",
+    "noOffChainVotesHelp": "Ekklesia's voter records list no DRep vote on this proposal.",
+    "pages": "Voter pages"
   },
   "pulse": {
     "treasuryDonation": "Treasury donation",
@@ -3697,7 +3715,7 @@
       "short": "Below threshold",
       "snapshot": "Turnout is based on the available voting snapshot. Historical turnout is not available.",
       "turnout": "Turnout by voting body",
-      "voted": "{voted, number} of {total, number} eligible voters voted",
+      "voted": "{voted, number} of {total, number} {body, select, drep {active DReps} committee {seated members} other {eligible voters}} voted",
       "turnoutUnavailable": "Turnout unavailable for this snapshot",
       "ineligible": "Does not vote on this action",
       "eligibilityUnknown": "Voting eligibility could not be determined",

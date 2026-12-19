@@ -16,8 +16,10 @@ const discord = vi.hoisted(() => ({
 }));
 vi.mock('@/hooks/useChatNotifications', async (original) => ({
   ...(await original<typeof import('@/hooks/useChatNotifications')>()),
-  useChatNotifications: (_: unknown, channel: 'telegram' | 'discord') =>
-    channel === 'telegram' ? telegram : discord,
+  useChatChannelStatuses: () => [
+    { channel: 'telegram', data: telegram.data },
+    { channel: 'discord', data: discord.data },
+  ],
 }));
 vi.mock('@/services/axiosInstance', () => ({
   default: { get: vi.fn(), post: vi.fn() },

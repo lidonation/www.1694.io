@@ -9,6 +9,7 @@ import { cx } from '@/components/ui/classes';
 import { responseStatus } from '@/services/requests/votingCenter';
 import {
   updateChatNotifications,
+  type ChatChannel,
   type ChatLink,
   type ChatStatus,
 } from '@/hooks/useChatNotifications';
@@ -17,10 +18,12 @@ type Test = 'idle' | 'sending' | 'delivered' | 'failed' | 'wait' | 'error';
 type StepState = 'done' | 'current' | 'upcoming';
 
 /**
- * The guided Discord setup: connect the account (verified live by polling status), make
- * sure the bot shares a server with the person, then prove it with a real test DM.
+ * The guided setup for any chat channel with `guided` in the registry: connect the account
+ * (verified live by polling status), make sure the channel can reach the person (Discord:
+ * share a server with the bot), then prove it with a real test message.
  */
-export function DiscordSetup({
+export function ChannelSetup({
+  channel,
   session,
   status,
   link,
@@ -28,6 +31,7 @@ export function DiscordSetup({
   onNewLink,
   onClose,
 }: {
+  channel: ChatChannel;
   session: GovernanceSession;
   status: ChatStatus;
   /** The pending consent link; absent when re-checking an existing connection. */
@@ -37,6 +41,8 @@ export function DiscordSetup({
   onClose: () => void;
 }) {
   const t = useTranslations('notificationMenu.subscriptions');
+  // Each guided channel supplies its own copy under `<channel><Key>` with the same arguments.
+  const m = (key: string) => t(`${channel}${key}` as 'discordTest');
   const [test, setTest] = useState<Test>('idle');
   const connected = status.connected;
   const delivered = test === 'delivered';
@@ -46,11 +52,7 @@ export function DiscordSetup({
   async function sendTest() {
     setTest('sending');
     try {
-      const { data } = await updateChatNotifications(
-        'discord',
-        'test',
-        session,
-      );
+      const { data } = await updateChatNotifications(channel, 'test', session);
       setTest(data.delivered ? 'delivered' : 'failed');
     } catch (cause) {
       setTest(responseStatus(cause) === 429 ? 'wait' : 'error');
@@ -60,19 +62,19 @@ export function DiscordSetup({
   const steps: { state: StepState; title: string; body: ReactNode }[] = [
     {
       state: connected ? 'done' : 'current',
-      title: t('discordStepAccount'),
+      title: m('StepAccount'),
       body: connected ? (
-        <p>{t('discordStepAccountDone')}</p>
+        <p>{m('StepAccountDone')}</p>
       ) : (
         <>
-          <p>{t('discordStepAccountDetail')}</p>
+          <p>{m('StepAccountDetail')}</p>
           {link && (
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <Button variant="primary" href={link.url} external>
-                {t('discordOpen')}
+                {m('Open')}
               </Button>
               <Button variant="text" disabled={busy} onClick={onNewLink}>
-                {t('discordNewLink')}
+                {m('NewLink')}
               </Button>
             </div>
           )}
@@ -81,32 +83,32 @@ export function DiscordSetup({
               aria-hidden="true"
               className="bg-status-info mr-2 inline-block size-2 animate-pulse rounded-full motion-reduce:animate-none"
             />
-            {t('discordStepAccountWaiting')}
+            {m('StepAccountWaiting')}
           </p>
         </>
       ),
     },
     {
       state: !connected ? 'upcoming' : delivered ? 'done' : 'current',
-      title: t('discordStepReach'),
+      title: m('StepReach'),
       body: connected && !delivered && (
         <>
-          <p>{t('discordStepReachDetail')}</p>
+          <p>{m('StepReachDetail')}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {invite && (
               <Button variant="secondary" href={invite} external>
-                {t('discordJoinServer')}
+                {m('JoinServer')}
               </Button>
             )}
             {install && (
               <Button variant="secondary" href={install} external>
-                {t('discordInstallBot')}
+                {m('InstallBot')}
               </Button>
             )}
           </div>
           {install && (
             <p className="type-caption text-text-secondary mt-1">
-              {t('discordInstallHint')}
+              {m('InstallHint')}
             </p>
           )}
           <div className="mt-3">
@@ -116,17 +118,17 @@ export function DiscordSetup({
               aria-busy={test === 'sending' || undefined}
               onClick={() => void sendTest()}
             >
-              {t(test === 'sending' ? 'discordTesting' : 'discordTest')}
+              {m(test === 'sending' ? 'Testing' : 'Test')}
             </Button>
           </div>
           {(test === 'failed' || test === 'wait' || test === 'error') && (
             <p role="alert" className="type-caption text-status-danger mt-2">
-              {t(
+              {m(
                 test === 'failed'
-                  ? 'discordTestFailed'
+                  ? 'TestFailed'
                   : test === 'wait'
-                    ? 'discordTestWait'
-                    : 'discordTestError',
+                    ? 'TestWait'
+                    : 'TestError',
               )}
             </p>
           )}
@@ -135,13 +137,13 @@ export function DiscordSetup({
     },
     {
       state: delivered ? 'current' : 'upcoming',
-      title: t('discordStepDone'),
+      title: m('StepDone'),
       body: delivered && (
         <>
-          <p>{t('discordTestDelivered')}</p>
+          <p>{m('TestDelivered')}</p>
           <div className="mt-2">
             <Button variant="primary" onClick={onClose}>
-              {t('discordFinish')}
+              {m('Finish')}
             </Button>
           </div>
         </>
@@ -151,27 +153,23 @@ export function DiscordSetup({
 
   return (
     <section
-      data-testid="discord-setup"
-      aria-labelledby="discord-setup-title"
+      data-testid={`${channel}-setup`}
+      aria-labelledby={`${channel}-setup-title`}
       className="border-border-subtle bg-surface-raised rounded-medium border p-4"
     >
       <div className="flex items-start justify-between gap-3">
-        <h3 id="discord-setup-title" className="type-body-strong">
-          {t('discordSetupTitle')}
+        <h3 id={`${channel}-setup-title`} className="type-body-strong">
+          {m('SetupTitle')}
         </h3>
         {!delivered && (
           <Button variant="text" onClick={onClose}>
-            {t('discordCancel')}
+            {m('Cancel')}
           </Button>
         )}
       </div>
       {/* Announces each verified milestone without moving focus. */}
       <p role="status" className="sr-only">
-        {delivered
-          ? t('discordTestDelivered')
-          : connected
-            ? t('discordStepAccountDone')
-            : ''}
+        {delivered ? m('TestDelivered') : connected ? m('StepAccountDone') : ''}
       </p>
       <ol className="mt-3">
         {steps.map((step, index) => (
@@ -220,12 +218,12 @@ export function DiscordSetup({
                 {step.title}
                 <span className="sr-only">
                   {' '}
-                  {t(
+                  {m(
                     step.state === 'done'
-                      ? 'discordStepStateDone'
+                      ? 'StepStateDone'
                       : step.state === 'current'
-                        ? 'discordStepStateCurrent'
-                        : 'discordStepStateUpcoming',
+                        ? 'StepStateCurrent'
+                        : 'StepStateUpcoming',
                   )}
                 </span>
               </p>

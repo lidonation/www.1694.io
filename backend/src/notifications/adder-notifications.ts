@@ -19,10 +19,15 @@ import { canonicalSubscribedDrep } from './notification-subscriptions';
 import { preferenceAllows } from './notification-preferences';
 import { noticeRecipient } from './voting-center-notice.contract';
 import { CHAT_SEND_TIMEOUT_MS, NOTIFICATION_LOCK } from './notification-lock';
-import { ChatDelivery } from './chat-delivery';
+import { ChatDelivery, rateLimited } from './chat-delivery';
+import type { ChatChannel, ChatChannelAdapter } from './chat-channels';
 import { siteOrigin } from './site-origin';
 import { noVoteLabels, VoteLabels, type VoteLabelReader } from './vote-labels';
-import { chatText, followedVoteNotice } from './voting-center-notices';
+import {
+  chatText,
+  followedVoteNotice,
+  VotingCenterNotices,
+} from './voting-center-notices';
 import {
   discordConfig,
   discordInstallUrl,
@@ -71,6 +76,9 @@ export class AdderNotifications {
     private readonly config: ConfigService,
     @Inject(RuntimeConfigService)
     private readonly runtimeConfig: Pick<RuntimeConfigService, 'isEnabled'>,
+    // Explicit token: a Pick<> type emits Object, which Nest cannot resolve.
+    @Inject(VotingCenterNotices)
+    private readonly notices: Pick<VotingCenterNotices, 'rollback'>,
     @Optional()
     @Inject(VoteLabels)
     private readonly labels: VoteLabelReader = noVoteLabels,
@@ -142,6 +150,10 @@ export class AdderNotifications {
       );
       if (point) {
         // Telegram messages already accepted by Telegram cannot be recalled here.
+        const removed: { id: string; action_id: string }[] = await db.query(
+          'SELECT id, action_id FROM notification_adder_vote WHERE slot > $1 OR (slot = $1 AND block_hash <> $2)',
+          [point.slotNumber, point.blockHash],
+        );
         await db.query(
           `DELETE FROM notification WHERE "dedupeKey" IN (
           SELECT 'adder:' || id FROM notification_adder_vote
@@ -152,6 +164,21 @@ export class AdderNotifications {
           'DELETE FROM notification_adder_vote WHERE slot > $1 OR (slot = $1 AND block_hash <> $2)',
           [point.slotNumber, point.blockHash],
         );
+        // Delegator notices for a removed vote go too (id is block:tx:drep:action).
+        const removedVotes = new Map(
+          removed.map((vote) => {
+            const txId = vote.id.split(':')[1];
+            return [
+              `${txId}:${vote.action_id}`,
+              { txId, actionId: vote.action_id },
+            ];
+          }),
+        );
+        for (const { txId, actionId } of removedVotes.values())
+          await this.notices.rollback(
+            { kind: 'VoteRolledBack', txId, actionId },
+            db,
+          );
       }
       const projected = new Map(
         votes.map((vote) => {
@@ -163,7 +190,7 @@ export class AdderNotifications {
       const all = [...projected.values()];
       // One statement per table keeps the global lock short for multi-vote transactions.
       const inserted: { id: string }[] = await db.query(
-        `INSERT INTO notification_adder_vote (id, block_hash, slot, drep, action_id, vote, voted_at)
+        `INSERT INTO notification_adder_vote (id, block_hash, slot, drep, action_id, vote, block_at)
         SELECT * FROM unnest($1::text[], $2::text[], $3::bigint[], $4::text[], $5::text[], $6::text[], $7::timestamptz[])
         ON CONFLICT DO NOTHING RETURNING id`,
         [
@@ -193,7 +220,7 @@ export class AdderNotifications {
   async notifyFollowers(): Promise<number> {
     if (!this.enabled()) return 0;
     const pending: PendingVote[] = await this.db.query(
-      `SELECT id, drep, action_id AS "actionId", vote, coalesce(voted_at, now()) AS at
+      `SELECT id, drep, action_id AS "actionId", vote, coalesce(block_at, now()) AS at
       FROM notification_adder_vote WHERE followers_done_at IS NULL
       ORDER BY slot, id LIMIT $1`,
       [FOLLOWER_BATCH],
@@ -268,6 +295,31 @@ export class AdderNotifications {
     }
   }
 
+  /** The owner-facing actions of one registered chat channel. */
+  adapter(channel: ChatChannel): ChatChannelAdapter<GovernanceIdentity> {
+    return this.adapters[channel];
+  }
+
+  // Typed by the registry, so a new channel does not compile until it has an adapter.
+  private readonly adapters: Record<
+    ChatChannel,
+    ChatChannelAdapter<GovernanceIdentity>
+  > = {
+    telegram: {
+      status: (owner) => this.telegramStatus(owner),
+      beginLink: (owner) => this.beginTelegramLink(owner),
+      retry: (owner) => this.retryTelegram(owner),
+      unlink: (owner) => this.unlinkTelegram(owner),
+    },
+    discord: {
+      status: (owner) => this.discordStatus(owner),
+      beginLink: (owner) => this.beginDiscordLink(owner),
+      retry: (owner) => this.retryDiscord(owner),
+      unlink: (owner) => this.unlinkDiscord(owner),
+      test: (owner) => this.testDiscord(owner),
+    },
+  };
+
   async telegramStatus(owner: GovernanceIdentity) {
     return {
       enabled: this.enabled(),
@@ -329,6 +381,8 @@ export class AdderNotifications {
             signal: AbortSignal.timeout(CHAT_SEND_TIMEOUT_MS),
           },
         );
+        const limited = await rateLimited(response);
+        if (limited) return limited;
         const result: unknown = await response.json();
         return (
           response.ok &&
@@ -368,11 +422,10 @@ export class AdderNotifications {
     }, DISCORD_TEST_COOLDOWN_MS).unref();
     let delivered = false;
     try {
-      delivered = await sendDiscord(
-        discord.botToken,
-        userId,
-        DISCORD_TEST_MESSAGE,
-      );
+      // A rate-limited test message was not delivered.
+      delivered =
+        (await sendDiscord(discord.botToken, userId, DISCORD_TEST_MESSAGE)) ===
+        true;
     } catch {
       // Never log Discord responses: they may echo request details.
     }

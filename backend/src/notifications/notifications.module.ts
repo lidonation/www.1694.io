@@ -18,7 +18,7 @@ import { VoteLabels } from './vote-labels';
 import {
   AdderNotificationsController,
   NotificationDiscordController,
-  NotificationTelegramController,
+  chatChannelControllers,
 } from './adder-notifications.controller';
 
 @Module({
@@ -35,8 +35,8 @@ import {
     NotificationSubscriptionsController,
     NotificationPreferencesController,
     AdderNotificationsController,
-    NotificationTelegramController,
     NotificationDiscordController,
+    ...chatChannelControllers,
   ],
   providers: [
     NotificationsService,

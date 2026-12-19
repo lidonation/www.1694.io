@@ -36,6 +36,52 @@ import {
 } from '@/lib/recentVisits';
 
 const DEBOUNCE_MS = 250;
+
+function initials(name: string) {
+  const words = name.split(/\s+/u).filter(Boolean);
+  const ends = words.length > 1 ? [words[0], words[words.length - 1]] : words;
+  return ends
+    .map((word) => Array.from(word)[0] ?? '')
+    .join('')
+    .toLocaleUpperCase();
+}
+
+/** A result's picture, or its initials when it has none or it fails to load. */
+function HitAvatar({
+  title,
+  src,
+  round,
+}: {
+  title: string;
+  src?: string;
+  round: boolean;
+}) {
+  const [failed, setFailed] = useState<string>();
+  const show = src && failed !== src;
+  return (
+    <span
+      aria-hidden="true"
+      data-testid="global-search-avatar"
+      className={cx(
+        'type-caption-strong bg-surface-sunken text-text-secondary border-border-subtle inline-flex size-8 shrink-0 items-center justify-center overflow-hidden border',
+        round ? 'rounded-full' : 'rounded-medium',
+      )}
+    >
+      {show ? (
+        // eslint-disable-next-line @next/next/no-img-element -- Proxied DRep media and entity logos are not on the image optimizer's allow-list.
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          onError={() => setFailed(src)}
+          className={cx('size-full', round ? 'object-cover' : 'object-contain')}
+        />
+      ) : (
+        initials(title)
+      )}
+    </span>
+  );
+}
 const MORE = 'more:';
 const CLEAR = 'clear-recent';
 
@@ -257,6 +303,15 @@ export function GlobalSearch({
                                 label={hit.title}
                                 className={itemClass}
                               >
+                                {hit.image !== undefined ||
+                                group.kind === 'drep' ||
+                                group.kind === 'entity' ? (
+                                  <HitAvatar
+                                    title={hit.title}
+                                    src={hit.image}
+                                    round={group.kind === 'drep'}
+                                  />
+                                ) : null}
                                 <span className="flex min-w-0 flex-1 flex-col">
                                   <span className="type-body truncate">
                                     {hit.title}

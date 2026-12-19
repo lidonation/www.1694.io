@@ -4,17 +4,26 @@ import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
 import { BudgetUpstreamStorage1797001009000 } from '../migrations/1797001009000-BudgetUpstreamStorage';
 import { BudgetUpstreamVoterSync1797001010000 } from '../migrations/1797001010000-BudgetUpstreamVoterSync';
 import { ActionsProposalsController } from './actions-proposals.controller';
 import { ActionsProposalsService } from './actions-proposals.service';
 import { DrepBudgetBallotsController } from './drep-budget-ballots.controller';
+import { BudgetBallotVotersController } from './budget-ballot-voters.controller';
+import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { EkklesiaResultsReader } from './ekklesia-results.reader';
 import { ConfigService } from '@nestjs/config';
 import { HttpService } from '@nestjs/axios';
 import { bech32 } from 'bech32';
+
+const names = vi.hoisted(() => ({
+  read: vi.fn(() => Promise.resolve(new Map<string, string | null>())),
+}));
+vi.mock('../drep/gateway-drep-names', () => ({
+  gatewayDrepNames: names.read,
+}));
 
 const url = process.env.FUNDING_TEST_DATABASE_URL;
 describe.skipIf(!url)('local Ekklesia routes', () => {
@@ -112,8 +121,34 @@ describe.skipIf(!url)('local Ekklesia routes', () => {
           [cycle],
         );
     }
+    // The 2026 cycle is frozen, so extra voters and proposals go in 2025.
+    await db.query(
+      `INSERT INTO budget_upstream_voter_vote (group_slug,cycle_slug,ballot_id,drep_id,proposal_id,vote,voting_power,read_at)
+      VALUES ('intersect','2025-cardano-budget','ballot2025','id:legacy-alias',$1,$2,5,now()),
+        ('intersect','2025-cardano-budget','ballot2025',$3,$1,$4,NULL,now())`,
+      [
+        'a'.repeat(24),
+        JSON.stringify([{ id: 'yes', label: 'Yes' }]),
+        `hex:${'cd'.repeat(28)}`,
+        JSON.stringify([{ id: 'no', label: 'No' }]),
+      ],
+    );
+    await db.query(
+      `INSERT INTO budget_upstream_proposal (group_slug,cycle_slug,ballot_proposal_id,payload,read_at)
+      VALUES ('intersect','2025-cardano-budget',$1,$2,now()), ('intersect','2025-cardano-budget',$3,$4,now())`,
+      [
+        'd'.repeat(24),
+        { draft: true, ballot: { title: 'Draft' } },
+        'e'.repeat(24),
+        { ballot: { title: 'Nobody voted', status: 'active' } },
+      ],
+    );
     const module = await Test.createTestingModule({
-      controllers: [ActionsProposalsController, DrepBudgetBallotsController],
+      controllers: [
+        ActionsProposalsController,
+        DrepBudgetBallotsController,
+        BudgetBallotVotersController,
+      ],
       providers: [
         {
           provide: EkklesiaResultsReader,
@@ -122,6 +157,7 @@ describe.skipIf(!url)('local Ekklesia routes', () => {
         ActionsProposalsService,
         { provide: ConfigService, useValue: new ConfigService() },
         { provide: HttpService, useValue: {} },
+        { provide: BlockfrostService, useValue: {} },
       ],
     }).compile();
     app = module.createNestApplication();
@@ -181,4 +217,81 @@ describe.skipIf(!url)('local Ekklesia routes', () => {
         .expect(404);
     },
   );
+
+  test.each([shortId, moduleId])(
+    'lists the certified 2026 voters for %s from the sealed record',
+    async (id) => {
+      names.read.mockResolvedValueOnce(new Map([[drep, 'Alice']]));
+      const { body } = await request(app.getHttpServer())
+        .get(`/actions-proposals/${id}/budget-ballot-voters`)
+        .expect(200);
+      expect(body).toEqual({
+        proposalId: id,
+        resultState: 'certified',
+        items: [
+          {
+            drepId: drep,
+            label: drep,
+            name: 'Alice',
+            votes: ['Abstain'],
+            votingPower: '9007199254740993',
+          },
+        ],
+        meta: {
+          totalItems: 1,
+          currentPage: 1,
+          itemsPerPage: 10,
+          totalPages: 1,
+        },
+      });
+    },
+  );
+
+  test('sorts 2025 voters by power, pages them and keeps an undecoded alias unlinked', async () => {
+    names.read.mockRejectedValueOnce(new Error('gateway down'));
+    const id = 'a'.repeat(24);
+    const { body } = await request(app.getHttpServer())
+      .get(`/actions-proposals/${id}/budget-ballot-voters?pageSize=2`)
+      .expect(200);
+    expect(body.resultState).toBe('historical-final');
+    expect(body.meta).toEqual({
+      totalItems: 3,
+      currentPage: 1,
+      itemsPerPage: 2,
+      totalPages: 2,
+    });
+    expect(body.items).toEqual([
+      expect.objectContaining({
+        drepId: drep,
+        votingPower: '9007199254740993',
+        name: null,
+      }),
+      {
+        drepId: null,
+        label: 'legacy-alias',
+        name: null,
+        votes: ['Yes'],
+        votingPower: '5',
+      },
+    ]);
+    const next = await request(app.getHttpServer())
+      .get(`/actions-proposals/${id}/budget-ballot-voters?page=2&pageSize=2`)
+      .expect(200);
+    expect(next.body.items).toEqual([
+      expect.objectContaining({ votes: ['No'], votingPower: null }),
+    ]);
+    expect(next.body.items[0].drepId).toMatch(/^drep1/);
+  });
+
+  test('returns an empty page for a proposal nobody voted on and 404 for draft or unknown ones', async () => {
+    const { body } = await request(app.getHttpServer())
+      .get(`/actions-proposals/${'e'.repeat(24)}/budget-ballot-voters`)
+      .expect(200);
+    expect(body.items).toEqual([]);
+    expect(body.meta.totalItems).toBe(0);
+    for (const id of ['d'.repeat(24), 'f'.repeat(24)])
+      await request(app.getHttpServer())
+        .get(`/actions-proposals/${id}/budget-ballot-voters`)
+        .expect(404);
+  });
 });
