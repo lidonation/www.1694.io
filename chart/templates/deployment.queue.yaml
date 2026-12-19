@@ -26,7 +26,7 @@ spec:
       # No imagePullSecrets: pulls authenticate at the node level (k3s registries.yaml).
       initContainers:
         - name: wait-backend-migrations
-          image: "{{ .Values.backend.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ include "www-1694.backendImage" . }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
             {{- include "www-1694.databaseEnv" . | nindent 12 }}
@@ -69,7 +69,7 @@ spec:
               memory: 256Mi
       containers:
         - name: app
-          image: "{{ .Values.queue.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ include "www-1694.queueImage" . }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
             {{- include "www-1694.cardanoApiEnv" . | nindent 12 }}

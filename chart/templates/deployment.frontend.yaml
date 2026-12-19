@@ -32,7 +32,7 @@ spec:
       # No imagePullSecrets: pulls authenticate at the node level (k3s registries.yaml).
       containers:
         - name: app
-          image: "{{ .Values.frontend.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ include "www-1694.frontendImage" . }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           envFrom:
             - secretRef:
