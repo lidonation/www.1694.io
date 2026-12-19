@@ -407,8 +407,9 @@ const DELEGATIONS_UNAVAILABLE: TimelineDelegationAvailability = {
   state: 'unavailable',
 };
 
+/** The gateway's `null` target means there was none: no earlier delegation, or a deregistration. */
 function delegationTarget(id: string | null): DelegationTarget {
-  if (id === null) return { kind: 'unknown' };
+  if (id === null) return { kind: 'none' };
   if (id === 'drep_always_abstain') return { kind: 'always_abstain', id };
   if (id === 'drep_always_no_confidence')
     return { kind: 'always_no_confidence', id };
@@ -419,7 +420,7 @@ function delegationTarget(id: string | null): DelegationTarget {
 /** Delegation movements in the shape the Timeline already renders; amounts are the gateway's historical figure or null. */
 export function delegationTimelineEntries(read: DelegationRead): Placed[] {
   return read.events.map((event) => {
-    const arriving = event.direction === 'in';
+    const arriving = event.direction === 'arrived';
     return {
       filter: 'delegation',
       entry: {
@@ -427,16 +428,16 @@ export function delegationTimelineEntries(read: DelegationRead): Placed[] {
         type: arriving ? 'delegation' : 'undelegation',
         eventType: arriving ? 'delegation' : 'undelegation',
         origin: 'chain',
-        timestamp: new Date(event.block_time).toISOString(),
+        timestamp: new Date(event.at).toISOString(),
         epochNo: event.epoch,
         epoch: event.epoch,
         txHash: event.tx_hash,
         tx_hash: event.tx_hash,
         stake_address: event.stake_address,
-        total_stake: event.amount,
+        total_stake: event.lovelace,
         ...(arriving
-          ? { from: delegationTarget(event.previous_drep) }
-          : { to: delegationTarget(event.next_drep) }),
+          ? { from: delegationTarget(event.previous_target) }
+          : { to: delegationTarget(event.new_target) }),
       },
     };
   });
@@ -464,6 +465,13 @@ export function delegationAvailability(
   if (cut) return { state: 'partial', fromEpoch: readBoundEpoch(read) + 1 };
   return { state: 'available' };
 }
+
+const firstRegistration = (read: ChainTimelineRead | null | undefined) => {
+  const epochs = (read?.events ?? [])
+    .filter((event) => event.kind === 'registration')
+    .map((event) => event.epoch);
+  return epochs.length ? Math.min(...epochs) : null;
+};
 
 /** The oldest epoch a walk cut at the read bound reached; it may be only partly read. */
 const readBoundEpoch = (read: DelegationRead) =>
@@ -507,13 +515,27 @@ export async function loadDRepTimeline(
       options.filterValues.includes('delegation'))
       ? sources.delegations
       : undefined;
-  // Started with the other sources; a gateway failure leaves the rest of the timeline intact and reports the gap.
-  const delegationRead: Promise<DelegationRead | null> =
-    delegationReader?.read(voterId).catch(() => null) ?? Promise.resolve(null);
-  const [chain, site, polls] = await Promise.all([
+  const chainRead =
     source === 'site'
-      ? null
-      : loadChainEntries(sources.timeline, sources.actions, voterId, current),
+      ? Promise.resolve(null)
+      : loadChainEntries(sources.timeline, sources.actions, voterId, current);
+  // History runs from the DRep's first registration (all of it when that is
+  // unknown), so older Timeline pages need no second read. A gateway failure
+  // leaves the rest of the timeline intact and reports the gap.
+  const delegationRead: Promise<DelegationRead | null> = delegationReader
+    ? chainRead
+        .catch(() => null)
+        .then((loaded) =>
+          delegationReader.read(
+            voterId,
+            Math.min(current, firstRegistration(loaded?.read) ?? 0),
+            current,
+          ),
+        )
+        .catch(() => null)
+    : Promise.resolve(null);
+  const [chain, site, polls] = await Promise.all([
+    chainRead,
     source === 'chain'
       ? null
       : loadSiteEntries(db, sources.chain, voterId, current, calendar, options),

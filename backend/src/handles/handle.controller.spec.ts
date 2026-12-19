@@ -11,6 +11,7 @@ import type { Server } from 'node:http';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { HandleModule } from './handle.module';
 import { HandleRateGuard } from './handle.controller';
+import { HandleBackfill } from './handle-backfill';
 import { HandleCache } from './handle-cache';
 import { HandleClient } from './handle-client';
 import { DefaultHandleResolver } from './default-handle-resolver';
@@ -30,6 +31,7 @@ const lookup = vi.fn(async (_key: string, load: () => Promise<object>) => ({
   ...(await load()),
   checkedAt: 0,
 }));
+const schedule = vi.fn<(id: string, load: () => Promise<unknown>) => void>();
 let app: INestApplication;
 let server: Server;
 beforeEach(async () => {
@@ -52,6 +54,8 @@ beforeEach(async () => {
     .useValue({ lookup: index })
     .overrideProvider(HandleCache)
     .useValue({ lookup })
+    .overrideProvider(HandleBackfill)
+    .useValue({ schedule })
     .compile();
   app = module.createNestApplication();
   await app.init();
@@ -185,4 +189,17 @@ it('fails closed without naming another module when the forwarded client is unus
   } as unknown as ExecutionContext;
   expect(() => guard.canActivate(context)).toThrow(ServiceUnavailableException);
   expect(() => guard.canActivate(context)).not.toThrow(/dispute/i);
+});
+
+it('hands addresses the shared queue could not take to the background fill', async () => {
+  resolve.mockResolvedValue({ kind: 'unavailable', reason: 'busy' });
+  index.mockResolvedValue({ kind: 'unavailable', reason: 'timeout' });
+  await batch([stake, drep]).expect(200, {
+    results: {},
+    pending: [stake, drep],
+  });
+  expect(schedule).toHaveBeenCalledTimes(1);
+  expect(schedule).toHaveBeenCalledWith(stake, expect.any(Function));
+  await schedule.mock.calls[0][1]();
+  expect(resolve).toHaveBeenLastCalledWith(stake);
 });

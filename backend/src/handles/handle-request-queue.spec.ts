@@ -1,6 +1,12 @@
 import { setTimeout as sleep } from 'node:timers/promises';
+import type { Server } from 'node:http';
+import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { afterEach, describe, expect, it } from 'vitest';
+import { Test } from '@nestjs/testing';
+import { bech32 } from 'bech32';
+import request from 'supertest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { HandleModule } from './handle.module';
 import { HandleRequestQueue } from './handle-request-queue';
 
 // Only use a disposable Redis instance (standalone or the quota CI service).
@@ -92,4 +98,63 @@ it('rejects an ambiguous enable flag instead of silently disabling the queue', (
         }),
       ),
   ).toThrow('true or false');
+});
+
+// Same file as the quota specs so the shared Redis budget is never contended
+// by another file running in parallel.
+describe.skipIf(!host || !port)('background fill (Redis)', () => {
+  let app: INestApplication | undefined;
+  afterEach(async () => {
+    await app?.close();
+    app = undefined;
+    vi.unstubAllGlobals();
+  });
+  it('answers a cold page of 24 addresses within seconds while staying at 4 calls per second', async () => {
+    const seed = Math.floor(Math.random() * 200);
+    const addresses = Array.from({ length: 24 }, (_, i) =>
+      bech32.encode(
+        'stake',
+        bech32.toWords([0xe1, ...Buffer.alloc(27, seed), i]),
+      ),
+    );
+    const calls: number[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        if (url.includes('/holders/')) calls.push(Date.now());
+        return Promise.resolve(new Response('{}', { status: 404 }));
+      }),
+    );
+    const module = await Test.createTestingModule({ imports: [HandleModule] })
+      .overrideProvider(ConfigService)
+      .useValue(
+        new ConfigService({
+          CARDANO_NETWORK: 'mainnet',
+          ADA_HANDLE_ENABLED: 'true',
+          REDIS_HOST: host,
+          REDIS_PORT: port,
+          REDIS_PASSWORD: '',
+        }),
+      )
+      .compile();
+    app = module.createNestApplication();
+    await app.init();
+    const server = app.getHttpServer() as Server;
+    const ask = () =>
+      request(server)
+        .post('/handles/lookup')
+        .send({ addresses })
+        .expect(200)
+        .then(({ body }) => body as { pending: string[] });
+
+    const first = await ask();
+    expect(first.pending.length).toBeGreaterThan(0);
+    await vi.waitFor(async () => expect((await ask()).pending).toEqual([]), {
+      timeout: 15000,
+      interval: 1000,
+    });
+    expect(calls.length).toBe(24);
+    for (let i = 4; i < calls.length; i++)
+      expect(calls[i] - calls[i - 4]).toBeGreaterThanOrEqual(900);
+  }, 30000);
 });

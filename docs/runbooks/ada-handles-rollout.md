@@ -34,7 +34,7 @@ Supporting backend settings, set once per network:
 - The Handle API allows 5 requests per second per caller. All API replicas of a
   network share one Redis-coordinated budget of 4 per second, so scaling the API
   does not raise outbound traffic.
-- Answers are cached in Redis: found 12 hours, none 24 hours. A Handle API failure is retried after 10 minutes; `busy` (our own queue was full, no provider call made) after 1 minute.
+- Answers are cached in Redis: found 12 hours, none 24 hours. A Handle API failure is retried after 10 minutes; `busy` (our own queue was full, no provider call made) is handed to a background fill on that API pod, which works through those addresses at the shared rate so a cold page is answered within seconds; the reader's 5-second retry picks the answers up.
   A cold cache after a Redis change refills over the first busy hours.
 - Each browser may make 60 lookups per minute; checked answers are remembered for
   10 minutes, so scrolling and remounts do not ask again.

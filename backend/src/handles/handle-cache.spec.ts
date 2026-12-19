@@ -95,6 +95,21 @@ describe.skipIf(!host || !port)('Handle cache (Redis)', () => {
       kind: 'unavailable',
     });
   });
+  it('retry reloads only a busy row, never a fresh answer or a provider failure', async () => {
+    const cache = worker();
+    const busyId = randomUUID(),
+      failedId = randomUUID(),
+      answeredId = randomUUID();
+    await cache.lookup(busyId, () => Promise.resolve(busy));
+    await cache.lookup(failedId, () => Promise.resolve(outage));
+    await cache.lookup(answeredId, () => Promise.resolve(miss));
+    const load = vi.fn().mockResolvedValue(hit);
+    expect(await cache.retry(busyId, load)).toMatchObject(hit);
+    expect(await cache.lookup(busyId, load)).toMatchObject(hit);
+    expect(await cache.retry(failedId, load)).toMatchObject(outage);
+    expect(await cache.retry(answeredId, load)).toMatchObject(miss);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
   it('treats an unreadable row as absent instead of failing every lookup', async () => {
     const cache = worker(),
       id = randomUUID();

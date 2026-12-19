@@ -7,6 +7,10 @@ import type {
   TimelineSummary,
 } from '../common/drep-timeline.contract';
 import { isVotingOption } from './drep-stake.util';
+import type {
+  DelegationRead,
+  GatewayDRepDelegations,
+} from './gateway-drep-delegations';
 import { gatewayFailureReason } from './gateway-failure';
 import { TimelineFiguresCache } from './timeline-figures-cache';
 
@@ -105,15 +109,51 @@ async function stableCastVotes(
 }
 
 /**
+ * Joined and left counts over the figure epochs from the delegation history the
+ * Timeline lists. A walk cut at its read bound cannot prove the counts, so it is
+ * unavailable; an unknown historical amount makes the net unknown, never zero.
+ */
+export function delegationChangesOf(
+  read: DelegationRead,
+  fromEpoch: number,
+  toEpoch: number,
+): TimelineSummary['delegationChanges'] {
+  if (read.truncated) return null;
+  const through = Math.min(toEpoch, read.throughEpoch);
+  if (through < fromEpoch) return null;
+  const events = read.events.filter(
+    (event) => event.epoch >= fromEpoch && event.epoch <= through,
+  );
+  let net: bigint | null = 0n;
+  for (const event of events) {
+    if (event.lovelace === null) net = null;
+    else if (net !== null)
+      net +=
+        event.direction === 'arrived'
+          ? BigInt(event.lovelace)
+          : -BigInt(event.lovelace);
+  }
+  return {
+    joined: events.filter((event) => event.direction === 'arrived').length,
+    left: events.filter((event) => event.direction === 'left').length,
+    netLovelace: net === null ? null : net.toString(),
+    fromEpoch,
+    toEpoch: through,
+  };
+}
+
+/**
  * DRep vote figures from the gateway's DRep voting record, the source of the
- * Votes tab, so the two never disagree. Delegation changes have no verified
- * gateway history and are reported unavailable, never as zero.
+ * Votes tab, so the two never disagree. Delegation changes come from the
+ * gateway's verified delegation history when it answers, and are reported
+ * unavailable, never as zero, when it does not.
  */
 export async function loadTimelineFigures(
   chain: BlockfrostService,
   network: string,
   voterId: string,
   epoch: number,
+  delegations?: Pick<GatewayDRepDelegations, 'read'>,
 ): Promise<TimelineFiguresResponse> {
   let cache = caches.get(chain);
   if (!cache) {
@@ -135,6 +175,12 @@ export async function loadTimelineFigures(
           epoch,
           coverage: 'unknown',
         };
+      const changes = delegations
+        ? delegations
+            .read(voterId, fromEpoch, epoch)
+            .then((read) => delegationChangesOf(read, fromEpoch, epoch))
+            .catch(() => null)
+        : Promise.resolve(null);
       let reads: Awaited<ReturnType<typeof castVotes>>[];
       try {
         reads = await Promise.all(
@@ -150,7 +196,7 @@ export async function loadTimelineFigures(
       const [yes, no, abstain] = reads.map((read) => read.rows);
       const cast = [...yes, ...no, ...abstain];
       const summary: TimelineSummary = {
-        delegationChanges: null,
+        delegationChanges: await changes,
         votes: {
           total: cast.length,
           yes: yes.length,

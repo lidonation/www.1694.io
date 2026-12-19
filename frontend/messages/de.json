@@ -808,6 +808,7 @@
         "followed-drep-vote": "Ein DRep, dem du folgst, abstimmt",
         "delegated-drep-vote": "Der DRep, an den du delegierst, abstimmt",
         "drep-reply": "Dein DRep auf deine Antwort reagiert",
+        "drep-delegation": "Delegierende kommen zu dir oder verlassen dich",
         "new-action": "Eine neue Governance-Aktion eröffnet wird",
         "new-poll": "Eine neue Abstimmung startet, an der du teilnehmen kannst",
         "deadline": "Eine Aktion bald endet und du noch nicht reagiert hast",
