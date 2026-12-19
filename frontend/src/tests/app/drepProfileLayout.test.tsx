@@ -483,3 +483,36 @@ test('profile heading uses the handle instead of a missing name', () => {
     screen.getByRole('heading', { level: 1, name: 'ADA Handle $ada@drep' }),
   ).toBeVisible();
 });
+
+test('the breadcrumb uses the handle instead of a missing name, as plain text (#752)', () => {
+  handles.lookup.mockImplementation((id) =>
+    id === idA ? 'ada@drep' : undefined,
+  );
+  view({ drep: record(idA, null) });
+  const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
+  expect(trail).toHaveTextContent('$ada@drep');
+  expect(trail).not.toHaveTextContent('No name provided');
+  expect(within(trail).queryByTitle('$ada@drep')).toBeNull();
+  expect(within(trail).getByText('$ada@drep')).toHaveAttribute(
+    'translate',
+    'no',
+  );
+});
+
+test('the breadcrumb keeps the published name when a handle also resolves', () => {
+  handles.lookup.mockImplementation((id) =>
+    id === idA ? 'ada@drep' : undefined,
+  );
+  view();
+  const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
+  expect(trail).toHaveTextContent('Ada Lovelace');
+  expect(trail).not.toHaveTextContent('$ada@drep');
+});
+
+test('without a usable handle the breadcrumb keeps the missing-name fallback', () => {
+  handles.lookup.mockImplementation(() => 'not a handle!');
+  view({ drep: record(idA, null) });
+  expect(
+    screen.getByRole('navigation', { name: 'Breadcrumb' }),
+  ).toHaveTextContent('No name provided');
+});

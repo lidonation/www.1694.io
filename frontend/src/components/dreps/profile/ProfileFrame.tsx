@@ -91,6 +91,9 @@ export function ProfileFrame({
   });
   const handle = parseDisplayHandle(result?.handle);
   const replaceName = lookup && !authoredProfileName(resolvedDRep);
+  // A usable handle stands in for a missing name in the breadcrumb too (#752).
+  // Plain text there; the chip lives in the heading.
+  const trailHandle = replaceName && handle ? handle.full : undefined;
   const heading = (
     <h1
       ref={ref}
@@ -142,7 +145,11 @@ export function ProfileFrame({
               href: directory.href,
               onClick: directory.onClick,
             },
-            { label: name, sourceLanguage: language },
+            {
+              label: trailHandle ?? name,
+              // zxx: no linguistic content, so translators leave the handle alone.
+              sourceLanguage: trailHandle === undefined ? language : 'zxx',
+            },
           ]}
         />
       }
