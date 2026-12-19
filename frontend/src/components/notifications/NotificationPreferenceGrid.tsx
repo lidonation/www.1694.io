@@ -17,14 +17,14 @@ import {
   type NotificationPreference,
 } from '@/hooks/useNotificationPreferences';
 import {
-  chatBrand,
-  chatChannels,
-  useChatNotifications,
+  chatConfig,
+  useChatChannelStatuses,
 } from '@/hooks/useChatNotifications';
 import { responseStatus } from '@/services/requests/votingCenter';
 
 const card = 'border-border-subtle bg-surface-raised rounded-large border';
-const cell = 'border-border-subtle border-b px-3 py-2.5 text-center';
+const cell =
+  'border-border-subtle border-b px-1.5 py-2.5 text-center tablet:px-3';
 const tile =
   'rounded-small type-caption-strong flex size-6 items-center justify-center text-white';
 
@@ -35,24 +35,26 @@ export function NotificationPreferenceGrid({
 }) {
   const t = useTranslations('notificationMenu.preferences');
   const channelName = (channel: NotificationChannel) =>
-    channel === 'site' ? t('channel.site') : chatBrand[channel].name;
+    channel === 'site' ? t('channel.site') : chatConfig(channel).name;
   const client = useQueryClient();
   const query = useNotificationPreferences(session);
-  const chats = {
-    telegram: useChatNotifications(session, 'telegram').data,
-    discord: useChatNotifications(session, 'discord').data,
-  };
+  const chats = useChatChannelStatuses(session);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const locked = useRef(false);
 
   // A channel becomes a column once it is connected; the inbox always is.
-  const linked = chatChannels.filter(
-    (chat) => chats[chat]?.enabled && chats[chat].connected,
-  );
+  const linked = chats
+    .filter(({ data }) => data?.enabled && data.connected)
+    .map(({ channel }) => channel);
   const broken = (channel: NotificationChannel) =>
-    channel !== 'site' && (chats[channel]?.failed ?? 0) > 0;
+    chats.some(
+      (chat) => chat.channel === channel && (chat.data?.failed ?? 0) > 0,
+    );
   const channels: NotificationChannel[] = ['site', ...linked];
+  // Past four columns a phone has no room for names: headers keep the brand tile, the name
+  // stays for screen readers and as a tooltip.
+  const compact = channels.length > 4;
   const fixed = (row: NotificationPreference, channel: NotificationChannel) =>
     row.fixed?.includes(channel) ?? false;
 
@@ -140,25 +142,35 @@ export function NotificationPreferenceGrid({
                   scope="col"
                   className={cx(
                     cell,
-                    'w-28 align-bottom font-semibold',
+                    'tablet:w-28 align-bottom font-semibold',
                     broken(channel) && 'bg-status-warning-bg',
                   )}
                 >
-                  <span className="flex flex-col items-center gap-1">
+                  <span
+                    className="flex flex-col items-center gap-1"
+                    title={compact ? channelName(channel) : undefined}
+                  >
                     <span
                       aria-hidden="true"
                       className={cx(
                         tile,
                         channel === 'site'
                           ? 'bg-text-primary text-surface-raised'
-                          : chatBrand[channel].tile,
+                          : chatConfig(channel).tile,
                       )}
                     >
-                      {channel === 'site' ? '1' : chatBrand[channel].letter}
+                      {channel === 'site' ? '1' : chatConfig(channel).letter}
                     </span>
-                    {channelName(channel)}
+                    <span className={cx(compact && 'max-tablet:sr-only')}>
+                      {channelName(channel)}
+                    </span>
                     {broken(channel) && (
-                      <span className="rounded-pill bg-status-warning-bg text-status-warning type-caption-strong border-status-warning border px-2 py-0.5">
+                      <span
+                        className={cx(
+                          compact && 'max-tablet:sr-only',
+                          'rounded-pill bg-status-warning-bg text-status-warning type-caption-strong border-status-warning border px-2 py-0.5',
+                        )}
+                      >
                         {t('relink')}
                       </span>
                     )}

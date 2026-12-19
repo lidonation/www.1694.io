@@ -10,47 +10,45 @@ import { cx } from '@/components/ui/classes';
 import { responseStatus } from '@/services/requests/votingCenter';
 import { isSessionRejected } from '@/hooks/notificationSession';
 import {
-  chatBrand,
+  chatConfig,
   useChatNotifications,
   updateChatNotifications,
   type ChatAction,
   type ChatChannel,
   type ChatLink,
+  type ChatLinkRule,
 } from '@/hooks/useChatNotifications';
-import { DiscordSetup } from './DiscordSetup';
+import { ChannelSetup } from './ChannelSetup';
 
-function httpsOn(value: string, hosts: string[], path?: string) {
+function httpsOn(value: string, rule: ChatLinkRule) {
   const url = new URL(value);
   if (
     url.protocol !== 'https:' ||
-    !hosts.includes(url.hostname) ||
-    (path && url.pathname !== path)
+    !rule.hosts.includes(url.hostname) ||
+    (rule.path && url.pathname !== rule.path)
   )
     throw new Error('Invalid chat link');
   return url.href;
 }
 
-function serverLinks(data: Pick<ChatLink, 'invite' | 'install'>) {
+function serverLinks(
+  channel: ChatChannel,
+  data: Pick<ChatLink, 'invite' | 'install'>,
+) {
+  const servers = chatConfig(channel).servers;
   return {
-    invite: data.invite
-      ? httpsOn(data.invite, ['discord.gg', 'discord.com'])
-      : null,
-    install: data.install
-      ? httpsOn(data.install, ['discord.com'], '/oauth2/authorize')
-      : null,
+    invite:
+      servers && data.invite ? httpsOn(data.invite, servers.invite) : null,
+    install:
+      servers && data.install ? httpsOn(data.install, servers.install) : null,
   };
 }
 
 function verifiedLink(channel: ChatChannel, data: ChatLink): ChatLink {
-  if (channel === 'telegram')
-    return {
-      url: httpsOn(data.url, ['t.me']),
-      expiresInSeconds: data.expiresInSeconds,
-    };
   return {
-    url: httpsOn(data.url, ['discord.com'], '/oauth2/authorize'),
+    url: httpsOn(data.url, chatConfig(channel).link),
     expiresInSeconds: data.expiresInSeconds,
-    ...serverLinks(data),
+    ...(chatConfig(channel).servers && serverLinks(channel, data)),
   };
 }
 
@@ -64,14 +62,15 @@ export function ChatNotifications({
   calloutTarget?: HTMLElement | null;
 }) {
   const t = useTranslations('notificationMenu.subscriptions');
-  // Every message has a telegram* and a discord* variant with the same arguments.
+  // Every channel has its own `<channel><Key>` variant of each message, same arguments.
   const m = (key: string, values?: Record<string, number>) =>
     t(`${channel}${key}` as 'telegram', values);
-  const brand = chatBrand[channel];
+  const brand = chatConfig(channel);
+  const guided = Boolean(brand.guided);
   const [link, setLink] = useState<ChatLink | null>(null);
-  // Discord's consent happens in another tab: poll so the setup ticks off on its own.
+  // A guided channel's consent happens in another tab: poll so the setup ticks off on its own.
   const query = useChatNotifications(session, channel, {
-    pollUntilConnected: channel === 'discord' && Boolean(link),
+    pollUntilConnected: guided && Boolean(link),
   });
   const [setupOpen, setSetupOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -146,12 +145,10 @@ export function ChatNotifications({
   const connected = Boolean(status?.enabled && status.connected);
   const failing = connected && (status?.failed ?? 0) > 0;
   const waiting =
-    channel === 'discord' &&
+    guided &&
     Boolean(link) &&
     (pending || !connected || status?.consentPending);
-  const linking = Boolean(
-    status?.enabled && link && (channel !== 'discord' || waiting),
-  );
+  const linking = Boolean(status?.enabled && link && (!guided || waiting));
 
   useEffect(() => {
     if (!waiting || !link) return;
@@ -177,11 +174,7 @@ export function ChatNotifications({
           {m('Reload')}
         </Button>
       );
-    if (
-      linking ||
-      (channel === 'discord' && (link || (setupOpen && connected)))
-    )
-      return null;
+    if (linking || (guided && (link || (setupOpen && connected)))) return null;
     if (failing)
       return (
         <Button
@@ -195,13 +188,13 @@ export function ChatNotifications({
     if (connected)
       return (
         <div className="flex flex-wrap justify-end gap-1">
-          {channel === 'discord' && !setupOpen && (
+          {guided && !setupOpen && (
             <Button
               variant="text"
               disabled={busy}
               onClick={() => setSetupOpen(true)}
             >
-              {t('discordCheckDelivery')}
+              {m('CheckDelivery')}
             </Button>
           )}
           <Button
@@ -226,15 +219,16 @@ export function ChatNotifications({
 
   function callout() {
     if (!status?.enabled || query.isError) return null;
-    if (channel === 'discord' && (link || (setupOpen && connected))) {
+    if (guided && (link || (setupOpen && connected))) {
       let links;
       try {
-        links = serverLinks(status);
+        links = serverLinks(channel, status);
       } catch {
         links = { invite: null, install: null };
       }
       return (
-        <DiscordSetup
+        <ChannelSetup
+          channel={channel}
           session={session}
           status={{ ...status, ...links, connected: connected && !waiting }}
           link={link}
@@ -262,10 +256,10 @@ export function ChatNotifications({
             <ol className="type-body-small text-text-primary mt-2 list-decimal space-y-2 pl-5">
               {link.invite && (
                 <li>
-                  {t('discordStepJoin')}
+                  {m('StepJoin')}
                   <div className="mt-2">
                     <Button variant="secondary" href={link.invite} external>
-                      {t('discordJoin')}
+                      {m('Join')}
                     </Button>
                   </div>
                 </li>

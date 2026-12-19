@@ -6,17 +6,17 @@ import type {
   GovernanceRole,
 } from '../auth/governance-session.contract';
 import { NOTIFICATION_LOCK } from './notification-lock';
-import { CHAT_CHANNELS, isChatChannel } from './chat-channels';
+import {
+  CHAT_CHANNELS,
+  chatChannelNames,
+  isChatChannel,
+} from './chat-channels';
 import {
   noticeRecipient,
   type VotingCenterNoticeEvent,
 } from './voting-center-notice.contract';
 
-export const notificationChannelSchema = z.enum([
-  'site',
-  'telegram',
-  'discord',
-]);
+export const notificationChannelSchema = z.enum(['site', ...chatChannelNames]);
 export type NotificationChannel = z.infer<typeof notificationChannelSchema>;
 
 export const notificationEventSchema = z.enum([
@@ -33,11 +33,8 @@ export const notificationEventSchema = z.enum([
 ]);
 export type NotificationEvent = z.infer<typeof notificationEventSchema>;
 
-export const NOTIFICATION_CHANNELS: readonly NotificationChannel[] = [
-  'site',
-  'telegram',
-  'discord',
-];
+export const NOTIFICATION_CHANNELS: readonly NotificationChannel[] =
+  notificationChannelSchema.options;
 const ALL = NOTIFICATION_CHANNELS;
 
 // Which channels can carry an event, which roles ever receive it, and which channels

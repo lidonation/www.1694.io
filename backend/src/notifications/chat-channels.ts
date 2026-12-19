@@ -1,5 +1,7 @@
-// Personal chat destinations for followed-DRep votes. Each owns a verified link table and a
-// job queue with the same shape; `destination` names the column holding the verified address and
+// Personal chat destinations for followed-DRep votes. This registry is the single list of chat
+// channels: preference channels, link/test/unlink routes and the frontend columns follow it.
+// Adding a channel means one entry here, its tables, a `ChatChannelAdapter` and its copy.
+// Each owns a verified link table and a job queue with the same shape; `destination` names the column holding the verified address and
 // `secret` the hash of the pending one-time link secret.
 export const CHAT_CHANNELS = {
   telegram: {
@@ -20,5 +22,17 @@ export const CHAT_CHANNELS = {
 
 export type ChatChannel = keyof typeof CHAT_CHANNELS;
 
+export const chatChannelNames = Object.keys(CHAT_CHANNELS) as ChatChannel[];
+
 export const isChatChannel = (channel: string): channel is ChatChannel =>
   Object.hasOwn(CHAT_CHANNELS, channel);
+
+/** What one personal chat channel does for its owner; one per `CHAT_CHANNELS` entry. */
+export interface ChatChannelAdapter<Owner = unknown> {
+  status: (owner: Owner) => Promise<object>;
+  beginLink: (owner: Owner) => Promise<object>;
+  retry: (owner: Owner) => Promise<{ retried: number }>;
+  unlink: (owner: Owner) => Promise<unknown>;
+  /** Present when the channel can send a live test message after linking. */
+  test?: (owner: Owner) => Promise<{ delivered: boolean }>;
+}
