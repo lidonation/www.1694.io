@@ -36,7 +36,9 @@ const DISCORD_TEST_MESSAGE =
 
 const followedVote = "'followed-drep-vote'";
 /** Votes told per run; a busy block drains over the next ticks. */
-const FOLLOWER_BATCH = 50;
+export const FOLLOWER_BATCH = 50;
+/** Batches one tick drains before yielding, so a busy block is told within a tick. */
+const FOLLOWER_ROUNDS = 10;
 type PendingVote = {
   id: string;
   drep: string;
@@ -188,15 +190,15 @@ export class AdderNotifications {
    * and the action. The labels are read with no lock held; the notices and the done
    * mark are written together, so a vote is notified once.
    */
-  async notifyFollowers() {
-    if (!this.enabled()) return;
+  async notifyFollowers(): Promise<number> {
+    if (!this.enabled()) return 0;
     const pending: PendingVote[] = await this.db.query(
       `SELECT id, drep, action_id AS "actionId", vote, coalesce(voted_at, now()) AS at
       FROM notification_adder_vote WHERE followers_done_at IS NULL
       ORDER BY slot, id LIMIT $1`,
       [FOLLOWER_BATCH],
     );
-    if (!pending.length) return;
+    if (!pending.length) return 0;
     const { names, titles } = await this.labels.read(
       pending.map((vote) => vote.drep),
       pending.map((vote) => vote.actionId),
@@ -249,6 +251,7 @@ export class AdderNotifications {
       if (discordConfig(this.config))
         await this.discord.queue(db, voteIds, dreps, chat('discord'));
     });
+    return pending.length;
   }
 
   @Interval(15_000)
@@ -256,7 +259,8 @@ export class AdderNotifications {
     if (this.notifying) return;
     this.notifying = true;
     try {
-      await this.notifyFollowers();
+      for (let round = 0; round < FOLLOWER_ROUNDS; round++)
+        if ((await this.notifyFollowers()) < FOLLOWER_BATCH) break;
     } catch {
       // The votes stay pending for the next tick.
     } finally {

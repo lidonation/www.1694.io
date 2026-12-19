@@ -21,7 +21,7 @@ import { FollowedVoteLabels1797001104000 } from '../migrations/1797001104000-Fol
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
-import { AdderNotifications } from './adder-notifications';
+import { AdderNotifications, FOLLOWER_BATCH } from './adder-notifications';
 import { VotingCenterNotices1796426000000 } from '../migrations/1796426000000-VotingCenterNotices';
 import { VotingCenterNotices } from './voting-center-notices';
 import {
@@ -301,6 +301,17 @@ describe.skipIf(!url)(
       await service.notifyFollowersTick();
       await service.notifyFollowersTick();
       expect(await rows('notification')).toHaveLength(1);
+    });
+
+    it('drains full batches within one tick and stops at a partial one', async () => {
+      const run = vi
+        .spyOn(service, 'notifyFollowers')
+        .mockResolvedValueOnce(FOLLOWER_BATCH)
+        .mockResolvedValueOnce(FOLLOWER_BATCH)
+        .mockResolvedValueOnce(3);
+      await service.notifyFollowersTick();
+      expect(run).toHaveBeenCalledTimes(3);
+      run.mockRestore();
     });
 
     it('names the DRep and the action on every channel, read outside the webhook transaction', async () => {
