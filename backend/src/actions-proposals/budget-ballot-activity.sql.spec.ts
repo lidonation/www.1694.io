@@ -148,4 +148,60 @@ describe.skipIf(!url)('Ekklesia ballot activity', () => {
   test('honours the row limit', async () => {
     expect(await readBudgetBallotActivity(db, undefined, 1)).toHaveLength(1);
   });
+
+  test('reads a full season without grouping every vote by the ballot documents', async () => {
+    const cycle = 'scale-budget';
+    const proposals = 60;
+    const voters = 800;
+    const document = 'x'.repeat(2048);
+    await db.query(
+      `INSERT INTO funding_cycles (group_slug, slug, position, start_date, end_date, record)
+      SELECT 'intersect', $1, 99, '2027-01-01', '2027-12-31',
+        jsonb_build_object('label', 'Scale', 'notes', jsonb_agg($2::text))
+      FROM generate_series(1, 64)`,
+      [cycle, document],
+    );
+    await db.query(
+      `INSERT INTO budget_upstream_source (group_slug,cycle_slug,ballot_id,ballot_voting,etags)
+      SELECT 'intersect', $1, 'ballot-scale', '{"end":"2027-06-12T12:00:00Z"}'::jsonb,
+        jsonb_build_object('ballot', jsonb_object_agg('e' || n, jsonb_build_object('data',
+          jsonb_build_object('_id', CASE WHEN n = 1 THEN 'ballot-scale' ELSE 'other' || n END,
+            'title', 'Scale ballot', 'body', $2::text))))
+      FROM generate_series(1, 256) n`,
+      [cycle, document],
+    );
+    await db.query(
+      `INSERT INTO budget_upstream_proposal (group_slug,cycle_slug,ballot_proposal_id,payload,read_at)
+      SELECT 'intersect', $1, lpad(n::text, 24, '0'),
+        jsonb_build_object('ballot', jsonb_build_object('status', 'active', 'body', $2::text)), now()
+      FROM generate_series(1, $3::int) n`,
+      [cycle, document, proposals],
+    );
+    await db.query(
+      `INSERT INTO budget_upstream_voter_vote (group_slug,cycle_slug,ballot_id,drep_id,proposal_id,vote,voting_power,read_at)
+      SELECT 'intersect', $1, 'ballot-scale', 'hex:' || lpad(to_hex(d), 56, '0'), lpad(p::text, 24, '0'),
+        '[{"id":"yes"}]'::jsonb, 1, now()
+      FROM generate_series(1, $2::int) d, generate_series(1, $3::int) p`,
+      [cycle, voters, proposals],
+    );
+    await db.query(
+      `UPDATE budget_upstream_source SET frozen_at = now() WHERE cycle_slug = $1`,
+      [cycle],
+    );
+    await db.query('ANALYZE');
+
+    const started = performance.now();
+    const rows = await readBudgetBallotActivity(db, undefined, voters + 10);
+    const elapsed = performance.now() - started;
+
+    expect(rows.filter((row) => row.ballotId === 'ballot-scale')).toHaveLength(
+      voters,
+    );
+    expect(rows[0]).toMatchObject({
+      title: 'Scale ballot',
+      voted: proposals,
+      total: proposals,
+    });
+    expect(elapsed).toBeLessThan(1500);
+  }, 120_000);
 });

@@ -16,6 +16,7 @@ import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { inBatches } from '../common/in-batches';
 import { cachedChainEpoch } from '../governance/profile-metrics';
 import { GatewayActions } from '../governance/gateway-actions';
+import { HandleWarmup } from '../handles/handle-warmup';
 import {
   activityDelegationParameters,
   activityVoteParameters,
@@ -183,6 +184,10 @@ export class ActivityService {
     string,
     CacheEntry<BudgetBallotActivity[]>
   >();
+  private readonly pendingBallots = new Map<
+    string,
+    Promise<BudgetBallotActivity[]>
+  >();
   private pendingFigures:
     { epoch: number; value: Promise<ActivityFigures> } | undefined;
 
@@ -197,7 +202,19 @@ export class ActivityService {
     @Optional() private readonly dreps?: DrepGatewayReads,
     @Optional() private readonly treasuryDonations?: GatewayTreasuryDonations,
     @Optional() private readonly ballotReader?: BudgetBallotActivityReader,
+    @Optional() private readonly handles?: HandleWarmup,
   ) {}
+
+  /** Fill handles for what this page shows without making the feed wait. */
+  private warmHandles(page: ActivityPage) {
+    if (!this.handles) return;
+    const identifiers = new Set<string>();
+    for (const item of page.items) {
+      if (item.drep?.id) identifiers.add(item.drep.id);
+      if (item.stakeAddress) identifiers.add(item.stakeAddress);
+    }
+    if (identifiers.size) this.handles.warm([...identifiers]);
+  }
 
   private calendar() {
     return epochCalendar(this.config);
@@ -298,15 +315,21 @@ export class ActivityService {
       this.pending.set(cacheKey, load);
       const page = await load;
       this.remember(cacheKey, page);
+      this.warmHandles(page);
       return structuredClone(page);
     }
-    if (!head) return this.load(query, head, scope, position, cip179Enabled);
+    if (!head) {
+      const page = await this.load(query, head, scope, position, cip179Enabled);
+      this.warmHandles(page);
+      return page;
+    }
     // Head and figures are independent reads; run them together.
     const [page, figures] = await Promise.all([
       this.load(query, head, scope, position, cip179Enabled),
       this.getFigures().catch((): undefined => undefined),
     ]);
     if (figures) page.figures = figures;
+    this.warmHandles(page);
     return page;
   }
 
@@ -568,19 +591,27 @@ export class ActivityService {
     const cacheKey = drep ?? '';
     const cached = this.ballotCache.get(cacheKey);
     if (cached && cached.expires > Date.now()) return cached.value;
-    const rows = await reader.read(drep, ACTIVITY_BALLOT_MAX + 1);
-    if (rows.length > ACTIVITY_BALLOT_MAX)
-      throw new ServiceUnavailableException(
-        'More Ekklesia ballot entries than one feed read allows.',
-      );
-    storeBounded(
-      this.ballotCache,
-      cacheKey,
-      rows,
-      ACTIVITY_EPOCH_CACHE_MS,
-      ACTIVITY_EPOCH_CACHE_ENTRIES,
-    );
-    return rows;
+    const pending = this.pendingBallots.get(cacheKey);
+    if (pending !== undefined) return pending;
+    const load = reader
+      .read(drep, ACTIVITY_BALLOT_MAX + 1)
+      .then((rows) => {
+        if (rows.length > ACTIVITY_BALLOT_MAX)
+          throw new ServiceUnavailableException(
+            'More Ekklesia ballot entries than one feed read allows.',
+          );
+        storeBounded(
+          this.ballotCache,
+          cacheKey,
+          rows,
+          ACTIVITY_EPOCH_CACHE_MS,
+          ACTIVITY_EPOCH_CACHE_ENTRIES,
+        );
+        return rows;
+      })
+      .finally(() => this.pendingBallots.delete(cacheKey));
+    this.pendingBallots.set(cacheKey, load);
+    return load;
   }
 
   /** Gateway filter of the feed's delegations, or null when the query shows none. */

@@ -27,13 +27,27 @@ Supporting backend settings, set once per network:
 | Variable | Value |
 | --- | --- |
 | `ADA_HANDLE_TRUSTED_PROXIES` | The hops between Cloudflare and the API: the cluster pod networks `10.42.0.0/16,fd42:42::/56` followed by the [Cloudflare ranges](https://www.cloudflare.com/ips/) Traefik already trusts (`forwardedHeaders.trustedIPs` on the `traefik` DaemonSet). Without it every visitor shares one 60 lookups per minute quota per API pod. At most 32 entries. |
-| `ADA_HANDLE_REQUESTS_PER_SECOND` | Leave unset (4 per second per network, under the published 5). [#736](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/736) confirmed usage and needs no key. |
+| `ADA_HANDLE_REQUESTS_PER_SECOND` | Leave unset. Against the public API: 4 per second per network, under the published 5 ([#736](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/736) confirmed usage and needs no key); 1 to 4 allowed. Against the self-hosted API: 50 per second; 1 to 100 allowed. |
+| `ADA_HANDLE_API_URL` | Unset uses the public `api.handle.me` (or `preview.api.handle.me`). Set it to the self-hosted Handle API to lift the public limit; see [Self-hosted Handle API](#self-hosted-handle-api). An origin only: `https://…`, or `http://<service>.<namespace>.svc.cluster.local:<port>`. Anything else stops the API from starting. |
+
+## Self-hosted Handle API
+
+Infrastructure runs the Kora Labs Handle API beside the Koios gateway, reading the Mainnet Ogmios in `lidolovelace`, with its own Valkey as the Handle index ([infrastructure#132](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/issues/132), its runbook `wiki/runbooks/handles-api.md`). Mainnet only for now; Preview keeps the public API until a Preview Ogmios exists.
+
+Switch a network over:
+
+1. Confirm the self-hosted API is current: its `/health` reports caught up, and `GET /handles/goose@drep` and `GET /holders/<a stake address with a handle>` return the same as `api.handle.me`. While it returns `202` the backend backs off and caches nothing, so switching early only delays handles.
+2. Check the API pods can reach it: `kubectl -n voltaire exec deploy/www-1694-backend -c app -- node -e 'fetch("http://koios-gateway-mainnet-handles-api.koios-gateway.svc.cluster.local:3141/health").then(r=>console.log(r.status))'` prints `200`.
+3. Add `ADA_HANDLE_API_URL=http://koios-gateway-mainnet-handles-api.koios-gateway.svc.cluster.local:3141` to `ENV_FILE_BACKEND` and leave `ADA_HANDLE_REQUESTS_PER_SECOND` unset (50 per second). Redeploy the environment; the chart rolls the API pods.
+4. Over the next hour the summed `ada_handle_client` `busy` count should fall to about 0, and `found`/`not_found` should look like before. Opening Pulse now warms every address on the page in the background, so a second load shows its handles.
+
+Switch back: remove `ADA_HANDLE_API_URL` (and any `ADA_HANDLE_REQUESTS_PER_SECOND` above 4, which the public origin refuses) and redeploy. Do not flush the `ada-handle:{network}:*` keys in either direction: both sources serve the same chain data, and cached answers expire on their own.
 
 ## Quota
 
-- The Handle API allows 5 requests per second per caller. All API replicas of a
-  network share one Redis-coordinated budget of 4 per second, so scaling the API
-  does not raise outbound traffic.
+- The public Handle API allows 5 requests per second per caller. All API replicas of a
+  network share one Redis-coordinated budget (4 per second against the public API,
+  50 against the self-hosted one), so scaling the API does not raise outbound traffic.
 - Answers are cached in Redis: found 12 hours, none 24 hours. A Handle API failure is retried after 10 minutes; `busy` (our own queue was full, no provider call made) is handed to a background fill on that API pod, which works through those addresses at the shared rate so a cold page is answered within seconds; the reader's 5-second retry picks the answers up.
   A cold cache after a Redis change refills over the first busy hours.
 - Each browser may make 60 lookups per minute; checked answers are remembered for
@@ -41,8 +55,11 @@ Supporting backend settings, set once per network:
 - Sum the `ada_handle_client` events per network across API pods (one per pod per
   minute) for outcome counts: `ok`, `not_found`, `rate_limited`, `catching_up`,
   `timeout`, `upstream`, `malformed`, `busy`. Persistent `rate_limited` or
-  `busy` means the budget is saturated: lower traffic or roll back, never raise
-  the rate above 4. The Handle API's free tier allows 5 per second with no key; more needs the Handle team's agreement or a self-hosted Handle API.
+  `busy` means the budget is saturated. Against the public API, lower traffic,
+  roll back or switch to the self-hosted API; never raise the rate above 4 (the
+  backend refuses it). Against the self-hosted API, raise
+  `ADA_HANDLE_REQUESTS_PER_SECOND` (at most 100) after checking the handles
+  Valkey's latency with infrastructure.
 
 ## Roll out
 

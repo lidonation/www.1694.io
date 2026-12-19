@@ -7,6 +7,7 @@ import {
 } from '@emurgo/cardano-serialization-lib-nodejs';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { canonicalDrepId } from './drep-handle-mappings';
 import { HandleClient } from './handle-client';
 import {
   HANDLE_ADDRESS,
@@ -20,6 +21,14 @@ export type VerifiedDefaultHandle = {
   kind: 'handle' | 'nft_subhandle';
   checkedAt: string;
 };
+
+/** The cache key: a holder's canonical address, or a canonical DRep ID. */
+export function handleKey(input: string, networkId: number) {
+  return (
+    holderAddress(input, networkId) ??
+    (canonicalDrepId(input) === input ? input : undefined)
+  );
+}
 
 export function holderAddress(
   input: string,

@@ -9,7 +9,6 @@ import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 import {
   HANDLE_ADDRESS,
-  HANDLE_ORIGINS,
   HandleFailure,
   HandleNetwork,
   HandleResult,
@@ -114,6 +113,7 @@ async function readJson(response: Response): Promise<unknown> {
 @Injectable()
 export class HandleClient implements OnModuleInit, OnModuleDestroy {
   private readonly network?: HandleNetwork;
+  private readonly origin?: string;
   private readonly enabled: boolean;
   private readonly logger = new Logger(HandleClient.name);
   private readonly counters: Counters = {};
@@ -125,7 +125,11 @@ export class HandleClient implements OnModuleInit, OnModuleDestroy {
     config: ConfigService,
     private readonly queue: HandleRequestQueue,
   ) {
-    ({ enabled: this.enabled, network: this.network } = handleRuntime(config));
+    ({
+      enabled: this.enabled,
+      network: this.network,
+      origin: this.origin,
+    } = handleRuntime(config));
   }
 
   onModuleInit() {
@@ -183,8 +187,8 @@ export class HandleClient implements OnModuleInit, OnModuleDestroy {
   async getDrepSubhandles(): Promise<
     HandleResult<z.infer<typeof drepSubhandles>>
   > {
-    if (!this.enabled || !this.network) return this.unavailable('disabled');
-    let url = new URL(DREP_FEED_PATH, HANDLE_ORIGINS[this.network]);
+    if (!this.enabled || !this.origin) return this.unavailable('disabled');
+    let url = new URL(DREP_FEED_PATH, this.origin);
     const seen = new Set<string>();
     const rows: z.infer<typeof drepSubhandles> = [];
     while (seen.size < MAX_DREP_PAGES && !seen.has(url.href)) {
@@ -249,7 +253,7 @@ export class HandleClient implements OnModuleInit, OnModuleDestroy {
     schema: z.ZodType<T>,
     readMetadata?: (response: Response) => M,
   ): Promise<HandleResult<T | { data: T; metadata: M }>> {
-    if (!this.enabled || !this.network) return this.unavailable('disabled');
+    if (!this.enabled || !this.origin) return this.unavailable('disabled');
     if (performance.now() < this.localCooldownUntil)
       return this.unavailable('busy');
     try {
@@ -263,7 +267,7 @@ export class HandleClient implements OnModuleInit, OnModuleDestroy {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
     try {
-      const response = await fetch(`${HANDLE_ORIGINS[this.network]}${path}`, {
+      const response = await fetch(`${this.origin}${path}`, {
         method: 'GET',
         headers: { Accept: 'application/json' },
         credentials: 'omit',

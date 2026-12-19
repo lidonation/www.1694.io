@@ -16,19 +16,55 @@ export function isHandleNetwork(value: unknown): value is HandleNetwork {
   return value === 'mainnet' || value === 'preview';
 }
 
+/** An origin only: https, or plain http to an in-cluster service (#786). */
+function selfHostedOrigin(value: string): string {
+  let url: URL | undefined;
+  try {
+    url = new URL(value);
+  } catch {
+    url = undefined;
+  }
+  const inCluster =
+    url?.protocol === 'http:' && url.hostname.endsWith('.svc.cluster.local');
+  if (
+    !url ||
+    (url.protocol !== 'https:' && !inCluster) ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash ||
+    url.pathname !== '/' ||
+    value.includes('?') ||
+    value.includes('#')
+  )
+    throw new Error(
+      'ADA_HANDLE_API_URL must be an https origin or an http *.svc.cluster.local origin',
+    );
+  return url.origin;
+}
+
 /** Shared runtime switch so the client and queue can never disagree. */
 export function handleRuntime(config: { get<T>(key: string): T | undefined }): {
   enabled: boolean;
   network?: HandleNetwork;
+  origin?: string;
+  selfHosted: boolean;
 } {
   const enabled = config.get<string>('ADA_HANDLE_ENABLED');
   if (enabled && enabled !== 'true' && enabled !== 'false') {
     throw new Error('ADA_HANDLE_ENABLED must be true or false');
   }
-  const network = config.get<unknown>('CARDANO_NETWORK');
+  const raw = config.get<unknown>('CARDANO_NETWORK');
+  const network = isHandleNetwork(raw) ? raw : undefined;
+  const custom = config.get<string>('ADA_HANDLE_API_URL');
+  const selfHosted = Boolean(custom);
   return {
     enabled: enabled === 'true',
-    network: isHandleNetwork(network) ? network : undefined,
+    network,
+    origin: custom
+      ? selfHostedOrigin(custom)
+      : network && HANDLE_ORIGINS[network],
+    selfHosted,
   };
 }
 
