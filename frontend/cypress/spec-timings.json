@@ -7,7 +7,6 @@
   "Entities/profile.cy.ts": 23,
   "GetDReps/getDReps.cy.ts": 19,
   "GovernanceActions/action.cy.ts": 90,
-  "GovernanceActions/list.cy.ts": 31,
   "GovernanceActions/votes.cy.ts": 34,
   "Groups/directory.cy.ts": 15,
   "Header/header.cy.ts": 15,
@@ -19,10 +18,11 @@
   "Notes/responses.cy.ts": 12,
   "Proposals/comments.cy.ts": 12,
   "Proposals/cycle-list.cy.ts": 15,
+  "SEO/footerNetwork.cy.ts": 15,
   "SEO/publicResponses.cy.ts": 13,
   "Shell/systemPages.cy.ts": 11,
   "Surveys/list.cy.ts": 40,
   "Surveys/states.cy.ts": 11,
   "Voters/overview.cy.ts": 21,
-  "WalletConnection/sessionEnded.cy.ts": 7
+  "WalletConnection/profileSubmission.cy.ts": 18
 }

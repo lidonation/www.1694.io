@@ -38,7 +38,6 @@
     "test:note-delete-browser": "node scripts/test-note-delete-browser.mjs",
     "test:entity-routes": "node scripts/test-entity-routes.mjs",
     "test:governance-action-routes": "node scripts/test-governance-action-routes.mjs",
-    "test:action-list-browser": "node scripts/test-action-list-browser.mjs",
     "test:constitution-browser": "NEXT_PUBLIC_NETWORK_ID=1 NEXT_PUBLIC_NETWORK_MODE=mainnet NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19465 pnpm build && node scripts/test-constitution-browser.mjs",
     "test:action-votes-browser": "node scripts/test-action-votes-browser.mjs",
     "test:poll-response-browser": "node scripts/test-poll-response-browser.mjs",
