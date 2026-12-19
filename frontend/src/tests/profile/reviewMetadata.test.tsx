@@ -109,7 +109,9 @@ test('readable summary precedes consequences and one Continue; no hosting on arr
   expect(screen.getByText('Old')).toHaveAttribute('lang', '');
   expect(screen.getByText('New')).toHaveAttribute('translate', 'no');
   expect(screen.getByText('New')).toBeVisible();
-  expect(screen.getByText(/Name.*unchanged/i)).toBeVisible();
+  // Unchanged and blank fields stay out of the changeset.
+  expect(screen.queryByText(/unchanged/i)).toBeNull();
+  expect(screen.queryByText('Unchanged fields')).toBeNull();
   expect(screen.getAllByRole('button', { name: 'Continue' })).toHaveLength(1);
   expect(screen.queryByTestId('hosting')).not.toBeInTheDocument();
   await expectNoAxeViolations(container);
@@ -312,4 +314,27 @@ test('the review download is the exact document Continue would prepare', async (
   expect(name).toBe('profile-review');
   expect(document.body).toEqual({ givenName: 'Ada', objectives: 'New' });
   expect(document.authors).toEqual([]);
+});
+test('a removed field says so, and an added field shows no empty Before', async () => {
+  s.result = {
+    metadata: {
+      hash: 'base',
+      json_metadata: { body: { givenName: 'Ada', objectives: 'Old' } },
+    },
+  };
+  s.draft = {
+    values: { givenName: 'Ada', objectives: '', bio: 'Fresh bio' },
+    baseHash: 'base',
+    savedAt: 1,
+  };
+  renderUi(<Review />);
+  expect(
+    await screen.findByRole('heading', { name: 'Changes to your profile' }),
+  ).toBeVisible();
+  const objectives = screen.getByText('Objectives').closest('div')!;
+  expect(objectives).toHaveTextContent('Old');
+  expect(objectives).toHaveTextContent('Removed');
+  const bio = screen.getByText('Biography').closest('div')!;
+  expect(bio).toHaveTextContent('Fresh bio');
+  expect(bio).not.toHaveTextContent('Before');
 });

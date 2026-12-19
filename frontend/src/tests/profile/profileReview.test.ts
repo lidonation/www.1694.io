@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import {
+  blankReviewValue,
   profileReviewRows,
   reviewDocument,
   prepareProfileReview,
@@ -114,4 +115,28 @@ test('a local picture is a changed field even if the old document is unchanged',
     profileReviewRows(published, published, true).find((r) => r.key === 'image')
       ?.changed,
   ).toBe(true);
+});
+
+test('blank-to-blank is no change, including an empty typed link', () => {
+  const rows = profileReviewRows(
+    { body: { bio: '', motivations: [], references: [] } },
+    {
+      body: {
+        objectives: { '@value': ' ' },
+        references: [{ '@type': 'Link', label: '', uri: '' }],
+      },
+    },
+  );
+  expect(rows.filter((r) => r.changed)).toEqual([]);
+});
+
+test('blankReviewValue treats only empty content as blank', () => {
+  expect(blankReviewValue(undefined)).toBe(true);
+  expect(blankReviewValue({ '@value': '  ' })).toBe(true);
+  expect(blankReviewValue([{ '@type': 'Link', uri: '' }])).toBe(true);
+  expect(blankReviewValue({ '@type': 'Link', uri: 'https://a.example' })).toBe(
+    false,
+  );
+  expect(blankReviewValue(0)).toBe(false);
+  expect(blankReviewValue(false)).toBe(false);
 });

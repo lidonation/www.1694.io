@@ -425,16 +425,18 @@ test('returning after hosting restores the hosted file without offering upload a
   );
   first.unmount();
   mount();
+  await waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Continue to signing' }),
+    ).toBeEnabled(),
+  );
   expect(screen.queryByRole('button', { name: 'Upload metadata' })).toBeNull();
-  expect(
-    screen.getByRole('button', { name: 'Continue to signing' }),
-  ).toBeEnabled();
   expect(
     screen.getByText('https://ipfs.example/ipfs/bafyMetadata'),
   ).toBeVisible();
   expect(s.upload).toHaveBeenCalledOnce();
 });
-test('a re-saved draft offers upload again', async () => {
+test('re-saving an unchanged draft reuses the earlier upload', async () => {
   const first = mount();
   fireEvent.click(screen.getByRole('button', { name: 'Upload metadata' }));
   await waitFor(() =>
@@ -445,8 +447,36 @@ test('a re-saved draft offers upload again', async () => {
   first.unmount();
   s.draft = { ...s.draft!, savedAt: 2 };
   mount();
-  expect(screen.getByRole('button', { name: 'Upload metadata' })).toBeEnabled();
+  await waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Continue to signing' }),
+    ).toBeEnabled(),
+  );
+  expect(s.upload).toHaveBeenCalledOnce();
+});
+test('a changed draft offers upload again', async () => {
+  const first = mount();
+  fireEvent.click(screen.getByRole('button', { name: 'Upload metadata' }));
+  await waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Continue to signing' }),
+    ).toBeEnabled(),
+  );
+  first.unmount();
+  s.draft = {
+    ...s.draft!,
+    savedAt: 2,
+    values: { ...s.draft!.values, givenName: 'Changed name' },
+  };
+  mount();
+  await waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Upload metadata' }),
+    ).toBeEnabled(),
+  );
   expect(
     screen.getByRole('button', { name: 'Continue to signing' }),
   ).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Upload metadata' }));
+  await waitFor(() => expect(s.upload).toHaveBeenCalledTimes(2));
 });

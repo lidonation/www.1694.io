@@ -9,6 +9,11 @@ import { draftOwner, type DraftOwner } from '@/lib/accountDrafts';
 import { profileDraftSnapshot, type ProfileDraft } from '@/lib/profileDraft';
 import { sessionGeneration } from '@/auth/sessionState';
 import { ProfileHosting } from '@/lib/profileHosting';
+import {
+  readRememberedUploads,
+  rememberUpload,
+  rememberedUpload,
+} from '@/lib/rememberedUploads';
 import type { ProfileSigningAnchor } from '@/lib/profileHosting.types';
 import { profileMetadataIssues } from '@/lib/profileMetadataMerge';
 import { reviewDocument } from '@/lib/profileReview';
@@ -78,38 +83,13 @@ function createHostingSession(
       now.network === owner.network
     );
   };
-  const hostedKey = `profile-hosted-file:${owner.network}:${owner.stakeAddress}:${id}`;
-  const draftIdentity = JSON.stringify([
-    stored.savedAt,
-    stored.revision ?? null,
-    stored.baseHash,
-    urls.publicIpfsGateway,
-  ]);
+  const hostedKey = `profile-hosted-files:${owner.network}:${owner.stakeAddress}:${id}:${urls.publicIpfsGateway}`;
+  const pictureKey = `profile-hosted-pictures:${owner.network}:${owner.stakeAddress}:${urls.publicIpfsGateway}`;
   const flow = new ProfileHosting(stored, {
     current: isCurrent,
     hosted: {
-      load: () => {
-        try {
-          const saved = JSON.parse(sessionStorage.getItem(hostedKey) ?? 'null');
-          return saved?.draft === draftIdentity &&
-            typeof saved.text === 'string' &&
-            typeof saved.url === 'string'
-            ? { text: saved.text, url: saved.url }
-            : null;
-        } catch {
-          return null;
-        }
-      },
-      save: (text, url) => {
-        try {
-          sessionStorage.setItem(
-            hostedKey,
-            JSON.stringify({ draft: draftIdentity, text, url }),
-          );
-        } catch {
-          /* Without session storage the hosted file lasts for this visit. */
-        }
-      },
+      load: (hash) => rememberedUpload(hostedKey, hash),
+      save: (hash, url) => rememberUpload(hostedKey, hash, url),
     },
     preflight: async () => {
       const published = await currentPublished(id);
@@ -137,6 +117,9 @@ function createHostingSession(
         throw new Error('Invalid profile picture');
       const sha = await sha256(blob as File);
       if (!isCurrent()) throw new Error('Account changed');
+      const known = rememberedUpload(pictureKey, sha);
+      if (known)
+        return { '@type': 'ImageObject', contentUrl: known, sha256: sha };
       const attachment = new FormData();
       attachment.append(
         'attachment',
@@ -149,11 +132,9 @@ function createHostingSession(
         ['failed', 'unpinned', 'gc'].includes(result.state)
       )
         throw new Error('Picture hosting failed');
-      return {
-        '@type': 'ImageObject',
-        contentUrl: `${urls.publicIpfsGateway}${result.ipfs_hash}`,
-        sha256: sha,
-      };
+      const contentUrl = `${urls.publicIpfsGateway}${result.ipfs_hash}`;
+      rememberUpload(pictureKey, sha, contentUrl);
+      return { '@type': 'ImageObject', contentUrl, sha256: sha };
     },
     upload: postPreparedProfileMetadata,
     check: async (hash, url) => {
@@ -180,6 +161,17 @@ function createHostingSession(
     start: () => {
       active = true;
       flow.refresh();
+      // Coming back to a draft that was hosted before: rebuild the file (no
+      // upload) and reuse the earlier upload when nothing has changed. The
+      // visitor asked for nothing yet, so a failure here stays quiet.
+      if (!Object.keys(readRememberedUploads(hostedKey)).length) return;
+      void (async () => {
+        if (stored.image) {
+          const sha = await sha256(stored.image as File).catch(() => null);
+          if (!sha || !rememberedUpload(pictureKey, sha)) return;
+        }
+        if (isCurrent()) await flow.restore();
+      })();
     },
     stop: () => {
       active = false;
