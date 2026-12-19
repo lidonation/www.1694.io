@@ -3106,7 +3106,7 @@
       "short": "Chini ya kiwango",
       "snapshot": "Ushiriki unatokana na snapshot ya upigaji kura inayopatikana. Historia ya ushiriki haipatikani.",
       "turnout": "Ushiriki wa wapiga kura",
-      "voted": "{voted, number} kati ya wapiga kura {total, number} wanaostahili walipiga kura",
+      "voted": "{voted, number} kati ya {body, select, drep {DRep hai} committee {wajumbe walioko madarakani} other {wapiga kura wanaostahili}} {total, number} walipiga kura",
       "turnoutUnavailable": "Ushiriki haupatikani kwa snapshot hii",
       "ineligible": "Haipigi kura kwa hatua hii",
       "eligibilityUnknown": "Ustahiki wa kupiga kura haukuweza kubainishwa",

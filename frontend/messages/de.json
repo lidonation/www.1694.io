@@ -3106,7 +3106,7 @@
       "short": "Unter der Schwelle",
       "snapshot": "Die Beteiligung basiert auf dem verfügbaren Abstimmungs-Snapshot. Eine historische Beteiligung ist nicht verfügbar.",
       "turnout": "Wahlbeteiligung",
-      "voted": "{voted, number} von {total, number} stimmberechtigten Wählenden haben abgestimmt",
+      "voted": "{voted, number} von {total, number} {body, select, drep {aktiven DReps} committee {amtierenden Mitgliedern} other {stimmberechtigten Wählenden}} haben abgestimmt",
       "turnoutUnavailable": "Beteiligung für diesen Snapshot nicht verfügbar",
       "ineligible": "Stimmt über diese Aktion nicht ab",
       "eligibilityUnknown": "Die Stimmberechtigung konnte nicht ermittelt werden",

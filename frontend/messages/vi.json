@@ -3106,7 +3106,7 @@
       "short": "Dưới ngưỡng",
       "snapshot": "Tỷ lệ tham gia dựa trên ảnh chụp bỏ phiếu hiện có. Không có dữ liệu tỷ lệ tham gia trong quá khứ.",
       "turnout": "Tỷ lệ tham gia bỏ phiếu",
-      "voted": "{voted, number} trên {total, number} người đủ điều kiện đã bỏ phiếu",
+      "voted": "{voted, number} trên {total, number} {body, select, drep {DRep đang hoạt động} committee {thành viên đương nhiệm} other {người đủ điều kiện}} đã bỏ phiếu",
       "turnoutUnavailable": "Không có tỷ lệ tham gia cho ảnh chụp này",
       "ineligible": "Không bỏ phiếu cho hành động này",
       "eligibilityUnknown": "Không thể xác định quyền bỏ phiếu",

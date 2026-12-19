@@ -174,9 +174,11 @@ function Ballots({
   );
   // Abstain sits outside active voting stake, so the line moves with it.
   const abstain = available[2];
+  // With non-voters unknown (the committee), the bar spans cast votes only.
+  const span = total > BigInt(0) ? total : known;
   const marker =
-    yesShare !== undefined && total > BigInt(0) && abstain !== null
-      ? (yesShare * Number(total - abstain) * 100) / Number(total)
+    yesShare !== undefined && span > BigInt(0) && abstain !== null
+      ? (yesShare * Number(span - abstain) * 100) / Number(span)
       : null;
   return (
     <>
@@ -357,6 +359,15 @@ export function ActionVoteParticipation({
 
   const info = record.type === 'info';
   const ncl = info && record.isNetChangeLimit === true;
+  // The required Yes share each body's ballot chart marks, if any applies.
+  const ballotThreshold = (body: string) => {
+    // TREASURY-01a: DReps alone decide an NCL, > 50%.
+    if (ncl) return body === 'drep' ? 0.5 : undefined;
+    if (info) return undefined;
+    const tally = record.votes.tallies.find((row) => row.body === body);
+    const value = tally?.threshold ?? tally?.fallbackThreshold ?? null;
+    return value === null ? undefined : value / 100;
+  };
   const snapshotEpoch = votes.evaluationEpoch;
   const eligible = (body: Body) =>
     votes.votingBodies.includes(body) &&
@@ -516,6 +527,7 @@ export function ActionVoteParticipation({
                           {t('participation.voted', {
                             voted: turnout.voted,
                             total: turnout.total,
+                            body,
                           })}
                         </p>
                       </div>
@@ -548,8 +560,7 @@ export function ActionVoteParticipation({
                           <Ballots
                             row={ballot}
                             open={record.status === 'voting'}
-                            // TREASURY-01a: DReps alone decide an NCL, > 50%.
-                            yesShare={ncl && body === 'drep' ? 0.5 : undefined}
+                            yesShare={ballotThreshold(body)}
                           />
                         )}
                       </div>
