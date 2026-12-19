@@ -4142,6 +4142,7 @@
       "retry": "Jaribu tena",
       "unknown": "Haijarekodiwa",
       "source": "Chanzo: {source} · Imerekodiwa kuanzia epoch {from} · Imesasishwa katika epoch {updated}",
+      "sourceNoStart": "Chanzo: {source} · Imesasishwa katika epoch {updated}",
       "about": "Kuhusu {title}",
       "definitions": "Fasili",
       "curated": "Imeratibiwa",

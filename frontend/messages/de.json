@@ -4142,6 +4142,7 @@
       "retry": "Erneut versuchen",
       "unknown": "Nicht erfasst",
       "source": "Quelle: {source} · Erfasst ab Epoche {from} · Aktualisiert in Epoche {updated}",
+      "sourceNoStart": "Quelle: {source} · Aktualisiert in Epoche {updated}",
       "about": "Über {title}",
       "definitions": "Definitionen",
       "curated": "Kuratiert",

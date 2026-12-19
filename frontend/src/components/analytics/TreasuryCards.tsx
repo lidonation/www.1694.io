@@ -69,12 +69,16 @@ function useTreasuryMoney() {
     );
 }
 
-function sourceLine(part: Part, t: T) {
-  return t('source', {
-    source: part.source.name,
-    from: part.onRecordFrom ?? t('unknown'),
-    updated: part.source.latestEpoch ?? t('unknown'),
-  });
+/** Omits the "on record from" clause when the series start is unknown. */
+export function sourceLine(part: Part, t: T) {
+  const updated = part.source.latestEpoch ?? t('unknown');
+  return part.onRecordFrom === null || part.onRecordFrom === undefined
+    ? t('sourceNoStart', { source: part.source.name, updated })
+    : t('source', {
+        source: part.source.name,
+        from: part.onRecordFrom,
+        updated,
+      });
 }
 
 export function useTreasuryContent(

@@ -4142,6 +4142,7 @@
       "retry": "Thử lại",
       "unknown": "Chưa ghi nhận",
       "source": "Nguồn: {source} · Ghi nhận từ epoch {from} · Cập nhật tại epoch {updated}",
+      "sourceNoStart": "Nguồn: {source} · Cập nhật tại epoch {updated}",
       "about": "Về {title}",
       "definitions": "Định nghĩa",
       "curated": "Nhập thủ công",

@@ -4142,6 +4142,7 @@
       "retry": "再試行",
       "unknown": "記録なし",
       "source": "出典：{source} · エポック{from}から記録 · エポック{updated}に更新",
+      "sourceNoStart": "出典：{source} · エポック{updated}に更新",
       "about": "{title}について",
       "definitions": "定義",
       "curated": "手入力",

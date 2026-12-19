@@ -1098,6 +1098,7 @@
       "retry": "Try again",
       "unknown": "Not on record",
       "source": "Source: {source} · On record from epoch {from} · Updated in epoch {updated}",
+      "sourceNoStart": "Source: {source} · Updated in epoch {updated}",
       "about": "About {title}",
       "definitions": "Definitions",
       "curated": "Curated",

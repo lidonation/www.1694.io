@@ -4142,6 +4142,7 @@
       "retry": "重试",
       "unknown": "无记录",
       "source": "来源：{source} · 自纪元 {from} 起有记录 · 更新于纪元 {updated}",
+      "sourceNoStart": "来源：{source} · 更新于纪元 {updated}",
       "about": "关于{title}",
       "definitions": "定义",
       "curated": "人工整理",
