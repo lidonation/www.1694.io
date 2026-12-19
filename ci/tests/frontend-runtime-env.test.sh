@@ -113,5 +113,27 @@ else
   pass
 fi
 
+# The ADA Handle API switch is turned off by a redeploy (runbook #753). A Secret
+# update alone never restarts running pods, so its keys must roll the backend.
+backend_checksum() {
+  printf "$1\n" > "$tmp/chart/backend_env"
+  render ABCDEFGH > "$tmp/backend" || exit 1
+  awk '/^# Source: www-1694\/templates\/deployment.backend.yaml$/{p=1; next} /^---$/{p=0} p && /^        checksum\/ada-handle-env: /{print $2}' "$tmp/backend"
+}
+handles_on=$(backend_checksum 'APP_URL=https://example.test\nADA_HANDLE_ENABLED=true')
+handles_off=$(backend_checksum 'APP_URL=https://example.test\nADA_HANDLE_ENABLED=false')
+handles_other=$(backend_checksum 'APP_URL=https://other.test\nADA_HANDLE_ENABLED=true')
+if [ -n "$handles_on" ] && [ "$handles_on" != "$handles_off" ]; then
+  pass
+else
+  fail "changing ADA_HANDLE_ENABLED must roll the backend pods"
+fi
+if [ "$handles_on" = "$handles_other" ]; then
+  pass
+else
+  fail "unrelated backend env changes must not affect the ADA Handle checksum"
+fi
+printf 'APP_URL=https://example.test\n' > "$tmp/chart/backend_env"
+
 echo "frontend-runtime-env: $count checks, $failures failed ($("$helm" version --short 2>/dev/null))"
 [ "$failures" -eq 0 ]
