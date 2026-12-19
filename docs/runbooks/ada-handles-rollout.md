@@ -9,7 +9,9 @@ with no wallet, stake address, IP address or other user identifier.
 ## Switches
 
 Both live in the network's CI/CD file variables and reach the pods on the next
-deploy of that environment. Neither is a CMS or runtime setting.
+deploy of that environment, even when no image changed: the chart rolls the
+API pods when any `ADA_HANDLE_*` value changes and the website pods when any
+`NEXT_PUBLIC_*` value changes. Neither is a CMS or runtime setting.
 
 | Variable | File variable | Off | On |
 | --- | --- | --- | --- |
