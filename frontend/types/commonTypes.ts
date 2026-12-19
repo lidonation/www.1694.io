@@ -56,6 +56,9 @@ export type Notification = {
   deletedAt: Date;
   isPersistent: boolean;
   recipient: string;
+  /** A followed DRep's vote: the DRep ID and `<tx>#<index>` it voted on. */
+  followedDrep?: string | null;
+  followedAction?: string | null;
 };
 /** The freshness fields an analytics frame or source line reads from metrics. */
 export type MetricsFreshness = Pick<

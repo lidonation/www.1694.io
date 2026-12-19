@@ -264,3 +264,24 @@ the Adder webhook, exactly like Telegram.
   then sends a real test DM and reports `{delivered}`; it needs a linked account (`409`),
   is throttled to one per ten seconds per identity (`429`) and is never queued or retried.
   A connected account can reopen the setup from the row with **Test delivery**.
+
+### Readable vote messages (#765)
+
+A followed DRep's vote reads like every other notice: "Ada voted Yes on “Treasury
+withdrawal”." with an **Open the action** link to `/cardano-governance-actions/<tx>#<index>`.
+
+- The webhook transaction only stores the vote (`notification_adder_vote`, now with
+  `voted_at` and `followers_done_at`). DRep names (`gatewayDrepNames`) and action titles
+  (`readActionSummaries`) are read afterwards by `VoteLabels`, with no lock held, so a slow
+  gateway never holds the shared notification lock.
+- `AdderNotifications.notifyFollowers` runs right after a webhook stores a vote and every
+  15 seconds for anything left. It claims the votes and writes the inbox notices and chat
+  jobs in one transaction, so a vote is told once.
+- A name or title that cannot be read falls back to the DRep ID or action ID; the notice
+  is not held for it. A reader that throws leaves the votes pending for the next tick.
+- Messages go through `followedVoteNotice` and `chatText`. Chat links are absolute on
+  `NOTIFICATION_SITE_ORIGIN`, the deployment's own site, so Preview links stay on Preview.
+- The inbox folds a DRep's unread votes by the DRep ID and action ID in the notice key,
+  returned by the list as `followedDrep` and `followedAction`; messages written before
+  this change still fold by their text.
+- The migration marks votes stored before it as done, so nothing is re-sent.

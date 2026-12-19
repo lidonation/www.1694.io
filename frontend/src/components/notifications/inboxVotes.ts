@@ -4,22 +4,48 @@ export type FollowedVote = {
   drep: string;
   vote: 'Yes' | 'No' | 'Abstain';
   action: string;
+  /** The DRep's name and the action's title when they were read for the notice. */
+  name?: string;
+  title?: string;
 };
 
-// The message the API writes for a followed-DRep vote (backend adder-notifications.ts).
-// Anything else, including a reworded message, falls back to the plain row.
-const pattern =
+const drepId = /^drep1[0-9a-z]{20,120}$/;
+const actionId = /^[0-9a-f]{64}#\d{1,5}$/;
+// Messages written before names and titles were read (backend adder-notifications.ts).
+const legacy =
   /^(drep1[0-9a-z]{20,120}) voted (Yes|No|Abstain) on ([0-9a-f]{64}#\d{1,5})\.$/;
+// The message backend `followedVoteNotice` writes. Anything else falls back to the plain row.
+const named =
+  /^(.+?) voted (Yes|No|Abstain) on (.+)\.\n\n\[Open the action\]\([^)\s]+\)$/u;
+const unescape = (value: string) => value.replace(/\\([!-/:-@[-`{-~])/g, '$1');
 
 export function followedVote(item: Notification): FollowedVote | null {
-  const match = pattern.exec(item.message);
-  return match
-    ? {
-        drep: match[1],
-        vote: match[2] as FollowedVote['vote'],
-        action: match[3],
-      }
-    : null;
+  const old = legacy.exec(item.message);
+  if (old)
+    return {
+      drep: old[1],
+      vote: old[2] as FollowedVote['vote'],
+      action: old[3],
+    };
+  const { followedDrep: drep, followedAction: action } = item;
+  const match = named.exec(item.message);
+  if (
+    !match ||
+    !drep ||
+    !action ||
+    !drepId.test(drep) ||
+    !actionId.test(action)
+  )
+    return null;
+  const name = unescape(match[1]);
+  const title = /^“(.+)”$/u.exec(match[3])?.[1];
+  return {
+    drep,
+    vote: match[2] as FollowedVote['vote'],
+    action,
+    ...(name !== drep && { name }),
+    ...(title && { title: unescape(title) }),
+  };
 }
 
 export type InboxEntry =

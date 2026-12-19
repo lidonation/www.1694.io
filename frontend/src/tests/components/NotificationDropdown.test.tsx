@@ -490,3 +490,31 @@ test('names a followed DRep you are not delegated to by its given name', async (
   expect(within(panel).getAllByText('Ada Ballot').length).toBeGreaterThan(0);
   expect(within(panel).queryByText(/drep1cccc/)).not.toBeInTheDocument();
 });
+
+test('shows the DRep name and action title a followed-vote notice was written with', async () => {
+  const other = `drep1${'d'.repeat(51)}`;
+  const ref = `${'8'.repeat(64)}#0`;
+  state.signedIn = false;
+  state.governance = delegator;
+  state.follows = [{ drep: other }];
+  state.votingItems = [
+    {
+      ...item(8),
+      title: 'A DRep you follow voted',
+      message: `Grace Ledger voted No on “Fund the \\*bridge\\*”.\n\n[Open the action](/cardano-governance-actions/${encodeURIComponent(ref)})`,
+      followedDrep: other,
+      followedAction: ref,
+    },
+  ];
+  renderUi(<NotificationDrawer />);
+  const panel = await open();
+  expect(within(panel).getAllByText('Grace Ledger').length).toBeGreaterThan(0);
+  const link = within(panel).getByRole('link', { name: 'Fund the *bridge*' });
+  expect(link).toHaveAttribute(
+    'href',
+    expect.stringContaining(
+      `/cardano-governance-actions/${encodeURIComponent(ref)}`,
+    ),
+  );
+  expect(within(panel).queryByText(/drep1dddd/)).not.toBeInTheDocument();
+});

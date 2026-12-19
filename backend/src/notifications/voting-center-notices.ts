@@ -319,6 +319,39 @@ export function renderNotices(
   }
 }
 
+export const FOLLOWED_VOTE_TITLE = 'A DRep you follow voted';
+
+/**
+ * The notice for a followed DRep's vote, read by the inbox and by `chatText`. The DRep
+ * name and action title fall back to their IDs when they could not be read. The inbox
+ * folds a DRep's votes by the DRep ID and action ID in the notice's dedupe key.
+ */
+export function followedVoteNotice(vote: {
+  drepId: string;
+  drepName?: string | null;
+  vote: string;
+  actionId: string;
+  actionTitle?: string | null;
+}) {
+  const name = vote.drepName?.trim()
+    ? markdownText(clip(vote.drepName, NAME_LIMIT))
+    : vote.drepId;
+  const action = vote.actionTitle?.trim()
+    ? `“${markdownText(clip(vote.actionTitle, TITLE_LIMIT))}”`
+    : markdownText(vote.actionId);
+  const href = validActionId(vote.actionId)
+    ? `/cardano-governance-actions/${encodeURIComponent(vote.actionId)}`
+    : '/cardano-governance-actions';
+  return {
+    title: FOLLOWED_VOTE_TITLE,
+    message: withLink(
+      `${name} voted ${vote.vote} on ${action}.`,
+      'Open the action',
+      href,
+    ),
+  };
+}
+
 const link = /\[([^\]]*)\]\(([^)\s]+)\)/g;
 const unescape = (value: string) => value.replace(/\\([!-/:-@[-`{-~])/g, '$1');
 
@@ -350,6 +383,10 @@ export function chatText(
     ? `**${markdownText(notice.title)}**\n${body}`
     : `${notice.title}\n\n${unescape(body)}`;
 }
+
+// A followed vote's key is `adder:<block>:<tx>:<DRep ID>:<action ID>`; the inbox folds by them.
+const followedVoteParts = `CASE WHEN "dedupeKey" LIKE 'adder:%' THEN split_part("dedupeKey", ':', 4) END AS "followedDrep",
+  CASE WHEN "dedupeKey" LIKE 'adder:%' THEN split_part("dedupeKey", ':', 5) END AS "followedAction"`;
 
 export type NoticeOwner = GovernanceIdentity & { delegatedTo?: string };
 // The bell shows the newest notices; pagination comes with high-volume producers.
@@ -459,7 +496,8 @@ export class VotingCenterNotices {
   async list(owner: NoticeOwner) {
     await this.register(owner);
     return this.db.query(
-      `SELECT id, title, message, type, "createdAt", "isRead", "isArchived", epoch FROM notification
+      `SELECT id, title, message, type, "createdAt", "isRead", "isArchived", epoch,
+      ${followedVoteParts} FROM notification
       WHERE ${visible} ORDER BY "isRead", "createdAt" DESC, id DESC LIMIT $3`,
       [noticeRecipient(owner), owner.delegatedTo ?? null, INBOX_LIMIT],
     );
