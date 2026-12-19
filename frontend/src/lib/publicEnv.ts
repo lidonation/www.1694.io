@@ -13,6 +13,7 @@
  * static chunk. The entrypoint refuses to start if that ever happens.
  */
 const ENV_SUFFIX = {
+  adaHandles: 'ADA_HANDLE_ENABLED',
   apiBase: 'BASE_URL_API',
   govToolApi: 'BASE_URL_GOVTOOL_API',
   ipfsGateway: 'IPFS_GATEWAY',

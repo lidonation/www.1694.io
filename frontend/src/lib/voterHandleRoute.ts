@@ -2,6 +2,7 @@ import { urls } from '@/constants/urls';
 import { isLocale } from '@/constants/locales';
 import { getLocaleMessages } from '@/i18n/messages';
 import { normalizeStakeAddress } from '@/components/voters/voterPresentation';
+import { adaHandlesEnabled } from './adaHandleSwitch';
 import { escapeHtml, renderLoopbackStatus } from './loopbackStatus';
 
 import {
@@ -69,6 +70,7 @@ export async function voterHandleRouteResponse(
     resolve?: (name: string) => Promise<Resolution>;
   } = {},
 ): Promise<Response | null> {
+  if (!adaHandlesEnabled()) return null;
   const parts = url.pathname.split('/').filter(Boolean);
   if (!isLocale(parts[0]) || parts[1] !== 'voters' || !parts[2]) return null;
   const name = voterHandleName(parts[2]);

@@ -1,5 +1,7 @@
 'use client';
 
+import { adaHandlesEnabled } from './adaHandleSwitch';
+
 /** Explicit `$handle` recognition for the DRep directory search. Ordinary
  * text (names, DRep IDs) never takes this path. */
 
@@ -9,7 +11,8 @@ const HANDLE_INPUT = new RegExp(`^\\$?(?:${HANDLE_NAME}|${SUBHANDLE_NAME})$`);
 
 export function isExplicitHandleQuery(query: string): boolean {
   const trimmed = query.trim();
-  if (!trimmed.startsWith('$') || trimmed === '$') return false;
+  if (!adaHandlesEnabled() || !trimmed.startsWith('$') || trimmed === '$')
+    return false;
   const body = trimmed.slice(1);
   if (
     !body ||

@@ -252,6 +252,13 @@
     "reason": "Keep the provider switch and rate with the deployment; do not expose them as runtime settings."
   },
   {
+    "id": "ada-handle-site-switch",
+    "owner": "DRep directory",
+    "scope": "Website in Preview and Mainnet",
+    "status": "deploy-managed",
+    "reason": "Keep the site switch with the deployment so a redeploy is the tested way to turn ADA Handles off."
+  },
+  {
     "id": "budget-upstream-sync",
     "owner": "Intersect budget sync",
     "scope": "Queue backend in Preview and Mainnet",

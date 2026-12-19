@@ -18,6 +18,7 @@ import { isLocale } from '@/constants/locales';
 import { statusClasses } from '@/components/ui/statusClasses';
 import { adaValue, dateValue } from '@/lib/valueFormatters';
 import { createLocaleFormatters } from '@/i18n/formatters';
+import { adaHandlesEnabled } from '@/lib/adaHandleSwitch';
 import { PreferenceChips } from './PreferenceChips';
 import {
   closePreferences,
@@ -258,28 +259,30 @@ export function PreferencesDialog({
           onChange={(value) => change('timeOfDay', value)}
           example={t('example', { value: timeExample })}
         />
-        <PreferenceChips
-          label={t('adaHandles')}
-          description={t('adaHandlesHelp')}
-          options={preferenceOptions.adaHandles.map((value) => ({
-            value,
-            label: t(`choices.${value}`),
-          }))}
-          value={p.adaHandles}
-          onChange={(value) => change('adaHandles', value)}
-          example={t.rich('adaHandlesExample', {
-            identity: () => (
-              <span className="inline-flex flex-wrap items-center gap-x-2">
-                {store.hydrated && p.adaHandles === 'show' && (
-                  <span className="rounded-pill bg-surface-sunken text-text-primary px-2">
-                    $hopper
-                  </span>
-                )}
-                <bdi>stake1u8k4…q2m7</bdi>
-              </span>
-            ),
-          })}
-        />
+        {adaHandlesEnabled() && (
+          <PreferenceChips
+            label={t('adaHandles')}
+            description={t('adaHandlesHelp')}
+            options={preferenceOptions.adaHandles.map((value) => ({
+              value,
+              label: t(`choices.${value}`),
+            }))}
+            value={p.adaHandles}
+            onChange={(value) => change('adaHandles', value)}
+            example={t.rich('adaHandlesExample', {
+              identity: () => (
+                <span className="inline-flex flex-wrap items-center gap-x-2">
+                  {store.hydrated && p.adaHandles === 'show' && (
+                    <span className="rounded-pill bg-surface-sunken text-text-primary px-2">
+                      $hopper
+                    </span>
+                  )}
+                  <bdi>stake1u8k4…q2m7</bdi>
+                </span>
+              ),
+            })}
+          />
+        )}
       </div>
     </Modal>
   );

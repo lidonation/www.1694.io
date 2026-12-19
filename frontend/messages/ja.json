@@ -1400,6 +1400,8 @@
     "toolbar": {
       "searchLabel": "DRepを検索",
       "searchPlaceholder": "名前またはDRep IDで検索",
+      "searchLabelPlain": "DRepを検索",
+      "searchPlaceholderPlain": "名前またはDRep IDで検索",
       "sortLabel": "並べ替え",
       "sortOptions": {
         "voting_power-desc": "投票力（高い順）",

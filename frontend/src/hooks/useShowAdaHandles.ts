@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { adaHandlesEnabled } from '@/lib/adaHandleSwitch';
 import {
   canShowAdaHandles,
   subscribePreferences,
@@ -8,16 +9,18 @@ import {
 
 // Check the live value before dispatching delayed passive lookups or retries.
 export function getShowAdaHandles() {
-  return canShowAdaHandles(true);
+  return adaHandlesEnabled() && canShowAdaHandles(true);
 }
 
+const getClientShowAdaHandles = () =>
+  adaHandlesEnabled() && canShowAdaHandles();
 const getServerShowAdaHandles = () => false;
 
 // Explicit handle searches do not use this passive visibility gate.
 export function useShowAdaHandles() {
   return useSyncExternalStore(
     subscribePreferences,
-    canShowAdaHandles,
+    getClientShowAdaHandles,
     getServerShowAdaHandles,
   );
 }
