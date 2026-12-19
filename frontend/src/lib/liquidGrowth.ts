@@ -1,0 +1,149 @@
+/**
+ * Liquid growth: when a `[data-grow]` region changes height (a placeholder
+ * swaps for content, a page of results arrives), its box eases from the old
+ * height to the new one instead of jumping. Timing comes from the global
+ * `--motion-grow-*` tokens in globals.css so every region moves the same way.
+ */
+
+export const GROW_SELECTOR = '[data-grow]';
+
+/** Smaller changes than this are layout noise, not growth. */
+const MIN_DELTA = 1;
+
+type GrowState = {
+  height: number;
+  width: number;
+  path: string;
+  animation: Animation | null;
+};
+
+/** The height the region wants: its content plus its own borders. */
+export function naturalHeight(el: HTMLElement): number {
+  return el.scrollHeight + (el.offsetHeight - el.clientHeight);
+}
+
+/**
+ * Decide whether a size change should animate. Width changes (resize, rotate)
+ * and route changes land instantly; only same-page height changes flow.
+ */
+export function shouldAnimate(
+  previous: { height: number; width: number; path: string },
+  next: { height: number; width: number; path: string },
+): boolean {
+  if (previous.path !== next.path) return false;
+  if (Math.abs(previous.width - next.width) >= MIN_DELTA) return false;
+  return Math.abs(previous.height - next.height) >= MIN_DELTA;
+}
+
+function readMs(el: Element, name: string, fallback: number): number {
+  const raw = getComputedStyle(el).getPropertyValue(name).trim();
+  const value = Number.parseFloat(raw);
+  if (!Number.isFinite(value)) return fallback;
+  return raw.endsWith('ms') ? value : raw.endsWith('s') ? value * 1000 : value;
+}
+
+function reducedMotion(): boolean {
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Watch every `[data-grow]` region under `root`, now and as routes add more. */
+export function startLiquidGrowth(root: HTMLElement = document.body) {
+  const states = new WeakMap<HTMLElement, GrowState>();
+  const watched = new Set<HTMLElement>();
+
+  const sync = (el: HTMLElement) => {
+    if (!el.isConnected) return;
+    const height = naturalHeight(el);
+    const width = el.clientWidth;
+    const path = window.location.pathname;
+    const state = states.get(el);
+    if (!state) {
+      states.set(el, { height, width, path, animation: null });
+      return;
+    }
+    const next = { height, width, path };
+    if (!shouldAnimate(state, next) || reducedMotion() || !el.animate) {
+      state.animation?.cancel();
+      Object.assign(state, next, { animation: null });
+      return;
+    }
+    // Start from wherever the box is now, mid-flight or settled.
+    const from = state.animation
+      ? el.getBoundingClientRect().height
+      : state.height;
+    state.animation?.cancel();
+    Object.assign(state, next);
+    const animation = el.animate(
+      [
+        { height: `${from}px`, overflow: 'clip' },
+        { height: `${height}px`, overflow: 'clip' },
+      ],
+      {
+        duration: readMs(el, '--motion-grow-duration', 520),
+        easing:
+          getComputedStyle(el).getPropertyValue('--motion-grow-ease').trim() ||
+          'ease-out',
+      },
+    );
+    state.animation = animation;
+    el.dataset.growing = '';
+    animation.onfinish = animation.oncancel = () => {
+      if (state.animation !== animation) return;
+      state.animation = null;
+      delete el.dataset.growing;
+    };
+  };
+
+  const resize = new ResizeObserver((entries) => {
+    const regions = new Set<HTMLElement>();
+    for (const entry of entries) {
+      const target = entry.target as HTMLElement;
+      const region = watched.has(target)
+        ? target
+        : target.parentElement?.closest<HTMLElement>(GROW_SELECTOR);
+      if (region) regions.add(region);
+    }
+    regions.forEach(sync);
+  });
+
+  const observeChildren = (el: HTMLElement) => {
+    for (const child of Array.from(el.children)) resize.observe(child);
+  };
+
+  const scan = () => {
+    for (const el of Array.from(
+      root.querySelectorAll<HTMLElement>(GROW_SELECTOR),
+    )) {
+      if (!watched.has(el)) {
+        watched.add(el);
+        resize.observe(el);
+      }
+      // Content height lives in the children while the box itself is held.
+      observeChildren(el);
+    }
+    for (const el of watched) {
+      if (!el.isConnected) {
+        watched.delete(el);
+        resize.unobserve(el);
+      }
+    }
+  };
+
+  let frame = 0;
+  const mutations = new MutationObserver(() => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      scan();
+    });
+  });
+  mutations.observe(root, { childList: true, subtree: true });
+  scan();
+
+  return () => {
+    cancelAnimationFrame(frame);
+    mutations.disconnect();
+    resize.disconnect();
+    watched.clear();
+  };
+}
