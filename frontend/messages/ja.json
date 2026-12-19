@@ -2355,6 +2355,7 @@
     "sourceFailedHelp": "一部のアクティビティを読み込めませんでした。欠けている項目は空のエポックとしては表示されません。",
     "sourceLoading": "{source}を読み込み中…",
     "delegationsUnavailable": "委任の変更は表示されません。検証済みのオンチェーン履歴がまだありません。",
+    "pollResponsesUnavailable": "CIP-179の投票への回答は表示されません。このDRepについて現在読み取れません。",
     "changesUnavailable": "利用できません。委任の変更について検証済みのオンチェーン履歴がまだありません。"
   },
   "votesTab": {

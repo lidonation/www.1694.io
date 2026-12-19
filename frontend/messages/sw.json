@@ -2355,6 +2355,7 @@
     "sourceFailedHelp": "Baadhi ya shughuli hazikuweza kupakiwa. Maingizo yanayokosekana hayaonyeshwi kama enzi tupu.",
     "sourceLoading": "Inapakia {source}…",
     "delegationsUnavailable": "Mabadiliko ya ukabidhi hayaonyeshwi: bado hakuna historia iliyothibitishwa ya kwenye mnyororo kuhusu mabadiliko hayo.",
+    "pollResponsesUnavailable": "Majibu ya kura za CIP-179 hayaonyeshwi: hayawezi kusomwa kwa DRep huyu kwa sasa.",
     "changesUnavailable": "Haipatikani: bado hakuna historia iliyothibitishwa ya kwenye mnyororo ya mabadiliko ya ukabidhi."
   },
   "votesTab": {

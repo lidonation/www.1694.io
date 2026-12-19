@@ -2355,6 +2355,7 @@
     "sourceFailedHelp": "Không thể tải một số hoạt động. Các mục bị thiếu không được hiển thị như kỷ nguyên trống.",
     "sourceLoading": "Đang tải {source}…",
     "delegationsUnavailable": "Không hiển thị thay đổi ủy quyền: chưa có lịch sử trên chuỗi đã được xác minh cho các thay đổi này.",
+    "pollResponsesUnavailable": "Không hiển thị câu trả lời thăm dò CIP-179: hiện không thể đọc chúng cho DRep này.",
     "changesUnavailable": "Không có: chưa có lịch sử trên chuỗi đã được xác minh về thay đổi ủy quyền."
   },
   "votesTab": {

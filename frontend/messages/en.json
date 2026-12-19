@@ -2846,6 +2846,7 @@
     "sourceFailedHelp": "Some activity could not be loaded. Missing entries are not shown as empty epochs.",
     "sourceLoading": "Loading {source}…",
     "delegationsUnavailable": "Delegation changes are not shown: no verified on-chain history of them is available yet.",
+    "pollResponsesUnavailable": "CIP-179 poll responses are not shown: they cannot be read for this DRep right now.",
     "changesUnavailable": "Not available: no verified on-chain history of delegation changes yet."
   },
   "votesTab": {

@@ -2355,6 +2355,7 @@
     "sourceFailedHelp": "部分活动无法加载。缺失的条目不会显示为空的纪元。",
     "sourceLoading": "正在加载{source}…",
     "delegationsUnavailable": "未显示委托变更：目前还没有经过验证的链上委托变更历史。",
+    "pollResponsesUnavailable": "未显示 CIP-179 投票回复：目前无法读取该 DRep 的回复。",
     "changesUnavailable": "不可用：目前还没有经过验证的链上委托变更历史。"
   },
   "votesTab": {
