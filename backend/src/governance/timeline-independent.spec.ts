@@ -158,3 +158,29 @@ it('keeps the timeline when the gateway cannot read the DRep’s poll responses'
     'pollResponses',
   );
 });
+
+it('keeps profile events when a Show chip is turned off', async () => {
+  const claim = {
+    id: 'claim:1',
+    type: 'claim',
+    origin: 'site',
+    timestamp: '2026-12-01T00:00:00.000Z',
+    epochNo: 609,
+  };
+  const db = {
+    query: vi.fn().mockResolvedValue([{ entry: claim, filter: 'profile' }]),
+  } as unknown as DataSource;
+  const chain = {} as unknown as BlockfrostService;
+  const sources = { chain, timeline: new GatewayDRepTimeline(chain) };
+  const page = await loadDRepTimeline(
+    db,
+    sources,
+    'drep1any',
+    609,
+    [0, 432_000_000],
+    { sources: 'site', minItems: 1, filterValues: ['note', 'poll_response'] },
+  );
+  expect(page.epochs.flatMap((e) => e.items)).toEqual([
+    expect.objectContaining({ id: 'claim:1' }),
+  ]);
+});

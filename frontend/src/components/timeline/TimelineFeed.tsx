@@ -149,7 +149,8 @@ function TimelineFeedSession({
           if (item.type === 'poll_response') return selected.includes('p');
           if (item.type === 'note') return selected.includes('n');
           if (delegation) return selected.includes('d');
-          return allTimelineCategories(selected);
+          // Profile events answer to no chip, so every filtered view keeps them.
+          return true;
         }),
       })),
     [result.epochs, automatic, selected],

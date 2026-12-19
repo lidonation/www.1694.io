@@ -190,7 +190,7 @@ export function groupTimelineEntries(
   return groups;
 }
 
-/** A placed entry with the Show filter it answers to; `null` matches only an unfiltered view. */
+/** A placed entry with the Show filter it answers to; `null` (profile events) matches every view. */
 interface Placed {
   entry: DRepTimelineEntry;
   filter: TimelineFilter | null;
@@ -299,7 +299,7 @@ function windowEntries(
     ({ entry, filter }) =>
       entry.epochNo >= start &&
       entry.epochNo <= current &&
-      (!filters.length || (filter !== null && filters.includes(filter))),
+      (!filters.length || filter === null || filters.includes(filter)),
   );
   const byEpoch = new Map<number, number>();
   for (const { entry } of matching)
