@@ -51,6 +51,8 @@ const gw = {
   through: 1_000,
   rows: [] as Record<string, unknown>[],
   fail: false,
+  /** Every page full with another page after it, so the walk hits its read bound. */
+  endless: false,
   calls: [] as Record<string, unknown>[],
 };
 const move = (
@@ -83,6 +85,34 @@ const chain = {
             'index_incomplete',
           ),
         );
+      if (gw.endless)
+        return Promise.resolve({
+          source: 'dbsync',
+          epoch: gw.epoch,
+          slot: gw.through + 10,
+          block_height: 1,
+          updated_at: '2026-12-19T00:00:00Z',
+          data: Array.from({ length: 100 }, (_, i) =>
+            move(
+              gw.calls.length * 100 + i,
+              gw.through - i,
+              'arrived',
+              '1000000',
+            ),
+          ),
+          next_cursor: `page-${gw.calls.length}`,
+          delegation_through_slot: gw.through,
+          coverage: {
+            through_slot: gw.through,
+            through_epoch: gw.epoch,
+            through_block_hash: hex(1),
+            from_epoch: query.from_epoch,
+            to_epoch: query.to_epoch,
+            covered_to_epoch: query.to_epoch,
+            complete: false,
+          },
+          epochs: null,
+        });
       return Promise.resolve({
         source: 'dbsync',
         epoch: gw.epoch,
@@ -158,7 +188,13 @@ beforeAll(async () => {
   }
 });
 beforeEach(async () => {
-  Object.assign(gw, { epoch: 610, through: 1_000, rows: [], fail: false });
+  Object.assign(gw, {
+    epoch: 610,
+    through: 1_000,
+    rows: [],
+    fail: false,
+    endless: false,
+  });
   gw.calls = [];
   if (db.isInitialized)
     await db.query(
@@ -245,6 +281,22 @@ describe.skipIf(!url)('DRep delegation notices (real PostgreSQL)', () => {
     await producer.produce(now);
     expect(await inbox()).toHaveLength(1);
     expect(await cursor()).toBe(1_200);
+  });
+
+  it('skips a batch too large to read whole instead of holding the cursor for good', async () => {
+    await register(drep);
+    await producer.produce(now);
+    gw.through = 9_000;
+    gw.endless = true;
+    await producer.produce(now);
+    expect(await cursor()).toBe(9_000);
+    expect(await inbox()).toEqual([]);
+    gw.endless = false;
+    gw.rows = [move(1, 9_100, 'left', '2000000')];
+    gw.through = 9_200;
+    await producer.produce(now);
+    const [notice] = await inbox();
+    expect(notice.message).toContain('1 delegator left with ₳2 in epoch 610.');
   });
 
   it('advances quietly when nothing moved and skips a DRep that switched the event off everywhere', async () => {

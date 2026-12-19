@@ -1,4 +1,3 @@
-import { setTimeout as sleep } from 'node:timers/promises';
 import { Inject, Injectable, OnModuleDestroy, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { HandleCache } from './handle-cache';
@@ -9,6 +8,10 @@ type Load = Parameters<HandleCache['retry']>[1];
 export const BACKFILL_WORKERS = Symbol('BACKFILL_WORKERS');
 const MAX_QUEUED = 5000;
 const PAUSE_MS = 250;
+const pause = () =>
+  new Promise<void>((resolve) => setTimeout(resolve, PAUSE_MS));
+// About a minute of retries; the reader's next busy answer schedules it again.
+export const MAX_ATTEMPTS = 240;
 
 /**
  * Addresses the shared request queue was too full to take are looked up here,
@@ -20,6 +23,7 @@ const PAUSE_MS = 250;
 export class HandleBackfill implements OnModuleDestroy {
   private readonly queued = new Map<string, Load>();
   private readonly running = new Set<string>();
+  private readonly attempts = new Map<string, number>();
   private readonly enabled: boolean;
   private workersActive = 0;
   private stopped = false;
@@ -52,6 +56,7 @@ export class HandleBackfill implements OnModuleDestroy {
   onModuleDestroy() {
     this.stopped = true;
     this.queued.clear();
+    this.attempts.clear();
   }
 
   private async work() {
@@ -72,9 +77,13 @@ export class HandleBackfill implements OnModuleDestroy {
         } finally {
           this.running.delete(id);
         }
-        if (busy && !this.stopped) {
+        const tries = (this.attempts.get(id) ?? 0) + 1;
+        if (busy && !this.stopped && tries < MAX_ATTEMPTS) {
+          this.attempts.set(id, tries);
           this.queued.set(id, load);
-          await sleep(PAUSE_MS);
+          await pause();
+        } else {
+          this.attempts.delete(id);
         }
       }
     } finally {

@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { afterEach, expect, it, vi } from 'vitest';
-import { HandleBackfill } from './handle-backfill';
+import { HandleBackfill, MAX_ATTEMPTS } from './handle-backfill';
 import type { HandleCache } from './handle-cache';
 
 const busy = { kind: 'unavailable', reason: 'busy' } as const;
@@ -89,4 +89,18 @@ it('keeps a bounded queue and does nothing while switched off', () => {
   fill.schedule('stake1a', vi.fn());
   expect(fill.size()).toBe(0);
   expect(off).not.toHaveBeenCalled();
+});
+
+it('gives up on an address that stays busy, so a full queue cannot pin a worker forever', async () => {
+  vi.useFakeTimers();
+  try {
+    const retry = vi.fn().mockResolvedValue(busy);
+    fill = new HandleBackfill(config(), { retry } as unknown as HandleCache, 1);
+    fill.schedule('stake1a', vi.fn());
+    await vi.advanceTimersByTimeAsync(MAX_ATTEMPTS * 300);
+    expect(retry).toHaveBeenCalledTimes(MAX_ATTEMPTS);
+    expect(fill.size()).toBe(0);
+  } finally {
+    vi.useRealTimers();
+  }
 });
