@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { loadDRepTimeline } from './drep-timeline';
 import { GatewayDRepTimeline } from './gateway-drep-timeline';
+import { GatewayDRepDelegations } from './gateway-drep-delegations';
 import { GatewayActions } from './gateway-actions';
 import { cachedChainEpoch } from './profile-metrics';
 import { timelineCoverageNetwork } from './timeline-coverage';
@@ -46,6 +47,8 @@ export class GovernanceService {
     private drepTimeline = new GatewayDRepTimeline(blockfrostService),
     /** Action titles are display enrichment; without the reader a vote keeps its ID. */
     @Optional() private gatewayActions?: GatewayActions,
+    @Optional()
+    private drepDelegations = new GatewayDRepDelegations(blockfrostService),
   ) {}
 
   async getAllDReps(
@@ -268,6 +271,7 @@ export class GovernanceService {
         timeline: this.drepTimeline,
         pollActivity: this.runtime.isEnabled('activity-feed-cip179'),
         actions: this.gatewayActions,
+        delegations: this.drepDelegations,
       },
       voterId,
       epoch,

@@ -6,6 +6,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { GovernanceService } from './governance.service';
 import { GatewayDRepTimeline } from './gateway-drep-timeline';
+import { GatewayDRepDelegations } from './gateway-drep-delegations';
 import { GatewayActionsModule } from './gateway-actions.module';
 import { Drep } from '../entities/governance/drep.entity';
 import { DrepDelegator } from '../entities/governance/drep-delegator.entity';
@@ -36,7 +37,7 @@ import { BlockfrostModule } from '../blockfrost/blockfrost.module';
       'default',
     ),
   ],
-  providers: [GovernanceService, GatewayDRepTimeline],
+  providers: [GovernanceService, GatewayDRepTimeline, GatewayDRepDelegations],
   exports: [GovernanceService, GatewayActionsModule],
 })
 export class GovernanceModule {}

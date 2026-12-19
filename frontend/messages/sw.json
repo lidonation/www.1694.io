@@ -2358,6 +2358,8 @@
     "sourceFailedHelp": "Baadhi ya shughuli hazikuweza kupakiwa. Maingizo yanayokosekana hayaonyeshwi kama enzi tupu.",
     "sourceLoading": "Inapakia {source}…",
     "delegationsUnavailable": "Mabadiliko ya ukabidhi hayaonyeshwi: bado hakuna historia iliyothibitishwa ya kwenye mnyororo kuhusu mabadiliko hayo.",
+    "delegationsBehind": "Mabadiliko ya ukabidhi baada ya epoch {epoch, number} bado hayaonyeshwi: historia iliyothibitishwa ya kwenye mnyororo inafika epoch hiyo tu.",
+    "delegationsPartial": "Mabadiliko ya ukabidhi kabla ya epoch {epoch, number} hayaonyeshwi: DRep huyu ana historia ndefu kuliko usomaji mmoja wa Mfuatano wa matukio unavyoruhusu.",
     "pollResponsesUnavailable": "Majibu ya kura za CIP-179 hayaonyeshwi: hayawezi kusomwa kwa DRep huyu kwa sasa.",
     "changesUnavailable": "Haipatikani: bado hakuna historia iliyothibitishwa ya kwenye mnyororo ya mabadiliko ya ukabidhi."
   },

@@ -19,10 +19,15 @@ export type TimelineFilter = (typeof TIMELINE_FILTERS)[number];
  */
 export const TIMELINE_SOURCES = ['chain', 'site'] as const;
 export type TimelineSource = (typeof TIMELINE_SOURCES)[number];
-/** Gateway delegation certificates: read in full, cut at a read bound, or not readable. */
+/**
+ * Gateway delegation history: read in full, cut at a read bound (nothing
+ * before `fromEpoch` shown), verified only through an earlier checkpoint
+ * (nothing after `throughEpoch` shown), or not readable.
+ */
 export type TimelineDelegationAvailability =
   | { state: 'available' }
   | { state: 'partial'; fromEpoch: number }
+  | { state: 'behind'; throughEpoch: number }
   | { state: 'unavailable' };
 export const STAKE_CHANGE_MIN_ADA = 1_000;
 export const STAKE_CHANGE_MIN_PERCENT = 1;

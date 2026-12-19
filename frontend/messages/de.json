@@ -2358,6 +2358,8 @@
     "sourceFailedHelp": "Ein Teil der Aktivität konnte nicht geladen werden. Fehlende Einträge werden nicht als leere Epochen angezeigt.",
     "sourceLoading": "{source} wird geladen…",
     "delegationsUnavailable": "Delegationsänderungen werden nicht angezeigt: Es gibt noch keine verifizierte On-Chain-Historie dafür.",
+    "delegationsBehind": "Delegationsänderungen nach Epoche {epoch, number} werden noch nicht angezeigt: Die verifizierte On-Chain-Historie reicht nur bis zu dieser Epoche.",
+    "delegationsPartial": "Delegationsänderungen vor Epoche {epoch, number} werden nicht angezeigt: Dieser DRep hat mehr Historie, als ein Abruf der Zeitleiste erlaubt.",
     "pollResponsesUnavailable": "CIP-179-Antworten auf Abstimmungen werden nicht angezeigt: Sie können für diesen DRep gerade nicht gelesen werden.",
     "changesUnavailable": "Nicht verfügbar: Es gibt noch keine verifizierte On-Chain-Historie der Delegationsänderungen."
   },
