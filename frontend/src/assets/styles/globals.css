@@ -757,6 +757,37 @@ table.dreps-table .drep_always_no_confidence > td {
   }
 }
 
+/*
+ * Global motion tokens. Placeholders pulse at --motion-pulse-*; any region
+ * marked [data-grow] eases height changes with --motion-grow-* (see
+ * src/lib/liquidGrowth.ts). Reuse these on new pages instead of new timings.
+ */
+:root {
+  --motion-pulse-duration: 1.6s;
+  --motion-pulse-ease: cubic-bezier(0.4, 0, 0.6, 1);
+  --motion-pulse-dim: 0.45;
+  --motion-grow-duration: 520ms;
+  /* A soft overshoot-free settle: fast start, long liquid tail. */
+  --motion-grow-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Margins stay inside the region, so holding its height never shifts them. */
+[data-grow] {
+  display: flow-root;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-skeleton] {
+    animation: skeleton-pulse var(--motion-pulse-duration)
+      var(--motion-pulse-ease) infinite;
+  }
+}
+@keyframes skeleton-pulse {
+  50% {
+    opacity: var(--motion-pulse-dim);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   [data-content-reveal] {
     transition: opacity 180ms ease-out;

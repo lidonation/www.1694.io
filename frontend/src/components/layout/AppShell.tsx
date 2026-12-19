@@ -7,6 +7,7 @@ import { ActionPageNavigation } from '@/components/governance/ActionPageNavigati
 import { Container } from './Container';
 import { RouteCloud } from './RouteCloud';
 import { RecentVisitTracker } from '@/components/search/RecentVisitTracker';
+import { LiquidGrowth } from './LiquidGrowth';
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -41,9 +42,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Suspense fallback={null}>
             <RecentVisitTracker />
           </Suspense>
-          <Container>
-            <ActionPageNavigation>{children}</ActionPageNavigation>
-          </Container>
+          {/* Page growth after first paint eases instead of jumping. */}
+          <div data-grow>
+            <Container>
+              <ActionPageNavigation>{children}</ActionPageNavigation>
+            </Container>
+          </div>
+          <LiquidGrowth />
         </main>
         <FooterWithFeedback />
       </div>
