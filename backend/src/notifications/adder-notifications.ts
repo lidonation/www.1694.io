@@ -19,6 +19,7 @@ import { preferenceAllows } from './notification-preferences';
 import { noticeRecipient } from './voting-center-notice.contract';
 import { CHAT_SEND_TIMEOUT_MS, NOTIFICATION_LOCK } from './notification-lock';
 import { ChatDelivery, rateLimited } from './chat-delivery';
+import type { ChatChannel, ChatChannelAdapter } from './chat-channels';
 import { VotingCenterNotices } from './voting-center-notices';
 import {
   discordConfig,
@@ -209,6 +210,31 @@ export class AdderNotifications {
         await this.discord.queue(db, ids, dreps, messages);
     });
   }
+
+  /** The owner-facing actions of one registered chat channel. */
+  adapter(channel: ChatChannel): ChatChannelAdapter<GovernanceIdentity> {
+    return this.adapters[channel];
+  }
+
+  // Typed by the registry, so a new channel does not compile until it has an adapter.
+  private readonly adapters: Record<
+    ChatChannel,
+    ChatChannelAdapter<GovernanceIdentity>
+  > = {
+    telegram: {
+      status: (owner) => this.telegramStatus(owner),
+      beginLink: (owner) => this.beginTelegramLink(owner),
+      retry: (owner) => this.retryTelegram(owner),
+      unlink: (owner) => this.unlinkTelegram(owner),
+    },
+    discord: {
+      status: (owner) => this.discordStatus(owner),
+      beginLink: (owner) => this.beginDiscordLink(owner),
+      retry: (owner) => this.retryDiscord(owner),
+      unlink: (owner) => this.unlinkDiscord(owner),
+      test: (owner) => this.testDiscord(owner),
+    },
+  };
 
   async telegramStatus(owner: GovernanceIdentity) {
     return {

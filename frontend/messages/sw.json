@@ -3050,7 +3050,13 @@
     "committeeUnknown": "Wajumbe wa kamati kwa hatua hii bado hawajulikani, kwa hiyo kura zao haziwezi kuorodheshwa.",
     "unavailable": "Hatukuweza kupakia kura",
     "unavailableHelp": "Chanzo cha data hakikujibu. Hakuna tatizo kwenye kura zenyewe.",
-    "retry": "Jaribu tena"
+    "retry": "Jaribu tena",
+    "loading": "Inapakia kura…",
+    "offChain": "Nje ya mnyororo · Ekklesia",
+    "offChainVotes": "{count, plural, one {DRep # alipiga kura kwenye Ekklesia} other {DRep # walipiga kura kwenye Ekklesia}}, nguvu kubwa ya kura kwanza. Kura za nje ya mnyororo kama Ekklesia inavyoziripoti; matokeo hapo juu ni hesabu iliyothibitishwa.",
+    "noOffChainVotes": "Hakuna kura za DRep zilizorekodiwa kwenye Ekklesia.",
+    "noOffChainVotesHelp": "Rekodi za wapiga kura za Ekklesia hazina kura ya DRep kwa pendekezo hili.",
+    "pages": "Kurasa za wapiga kura"
   },
   "governanceActionDetail": {
     "copyLink": "Nakili kiungo",

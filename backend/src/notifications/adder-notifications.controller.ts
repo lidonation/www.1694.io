@@ -5,6 +5,8 @@ import {
   Header,
   Headers,
   HttpException,
+  NotFoundException,
+  Param,
   Post,
   Query,
   Req,
@@ -16,6 +18,11 @@ import { timingSafeEqual } from 'node:crypto';
 import type { Request, Response } from 'express';
 import { GovernanceSessionService } from '../auth/governance-session.service';
 import { AdderNotifications } from './adder-notifications';
+import {
+  CHAT_CHANNELS,
+  type ChatChannel,
+  chatChannelNames,
+} from './chat-channels';
 import {
   expectedNotificationOwner,
   expectedNotificationOwnerSchema,
@@ -80,119 +87,72 @@ export class AdderNotificationsController {
   }
 }
 
-@Controller('voting-center/telegram')
-export class NotificationTelegramController {
-  constructor(
-    private readonly sessions: GovernanceSessionService,
-    private readonly notifications: AdderNotifications,
-  ) {}
+/**
+ * The owner routes of one registered chat channel: /voting-center/<channel>[/link|retry|unlink]
+ * plus /test when its adapter has one. A fixed prefix per channel keeps them clear of the
+ * other /voting-center routes.
+ */
+export function chatChannelController(channel: ChatChannel) {
+  @Controller(`voting-center/${channel}`)
+  class NotificationChatController {
+    constructor(
+      readonly sessions: GovernanceSessionService,
+      readonly notifications: AdderNotifications,
+    ) {}
 
-  @Get()
-  @Header('Cache-Control', 'no-store')
-  async status(@Req() request: Request) {
-    const owner = await notificationOwner(this.sessions, request);
-    return {
-      role: owner.role,
-      credential: owner.credential,
-      ...(await this.notifications.telegramStatus(owner)),
-    };
-  }
+    @Get()
+    @Header('Cache-Control', 'no-store')
+    async status(@Req() request: Request) {
+      const owner = await notificationOwner(this.sessions, request);
+      return {
+        role: owner.role,
+        credential: owner.credential,
+        ...(await this.notifications.adapter(channel).status(owner)),
+      };
+    }
 
-  @Post('link')
-  @Header('Cache-Control', 'no-store')
-  async link(
-    @Req() request: Request,
-    @Body(expectedOwnerPipe) expected: GovernanceIdentity,
-  ) {
-    return this.notifications.beginTelegramLink(
-      await expectedNotificationOwner(this.sessions, request, expected),
-    );
+    @Post(':action')
+    @Header('Cache-Control', 'no-store')
+    async act(
+      @Param('action') action: string,
+      @Req() request: Request,
+      @Body(expectedOwnerPipe) expected: GovernanceIdentity,
+    ) {
+      const adapter = this.notifications.adapter(channel);
+      const actions = {
+        link: adapter.beginLink,
+        retry: adapter.retry,
+        test: adapter.test,
+        unlink: async (owner: GovernanceIdentity) => {
+          await adapter.unlink(owner);
+        },
+      };
+      const run = Object.hasOwn(actions, action)
+        ? actions[action as keyof typeof actions]
+        : undefined;
+      if (!run) throw new NotFoundException();
+      return run(
+        await expectedNotificationOwner(this.sessions, request, expected),
+      );
+    }
   }
-
-  @Post('retry')
-  @Header('Cache-Control', 'no-store')
-  async retry(
-    @Req() request: Request,
-    @Body(expectedOwnerPipe) expected: GovernanceIdentity,
-  ) {
-    return this.notifications.retryTelegram(
-      await expectedNotificationOwner(this.sessions, request, expected),
-    );
-  }
-
-  @Post('unlink')
-  @Header('Cache-Control', 'no-store')
-  async unlink(
-    @Req() request: Request,
-    @Body(expectedOwnerPipe) expected: GovernanceIdentity,
-  ) {
-    await this.notifications.unlinkTelegram(
-      await expectedNotificationOwner(this.sessions, request, expected),
-    );
-  }
+  Object.defineProperty(NotificationChatController, 'name', {
+    value: `Notification${CHAT_CHANNELS[channel].label}Controller`,
+  });
+  return NotificationChatController;
 }
 
+export const chatChannelControllers = chatChannelNames.map(
+  chatChannelController,
+);
+
+// Discord's OAuth return page; its owner routes come from chatChannelController.
 @Controller('voting-center/discord')
 export class NotificationDiscordController {
   constructor(
     private readonly sessions: GovernanceSessionService,
     private readonly notifications: AdderNotifications,
   ) {}
-
-  @Get()
-  @Header('Cache-Control', 'no-store')
-  async status(@Req() request: Request) {
-    const owner = await notificationOwner(this.sessions, request);
-    return {
-      role: owner.role,
-      credential: owner.credential,
-      ...(await this.notifications.discordStatus(owner)),
-    };
-  }
-
-  @Post('link')
-  @Header('Cache-Control', 'no-store')
-  async link(
-    @Req() request: Request,
-    @Body(expectedOwnerPipe) expected: GovernanceIdentity,
-  ) {
-    return this.notifications.beginDiscordLink(
-      await expectedNotificationOwner(this.sessions, request, expected),
-    );
-  }
-
-  @Post('retry')
-  @Header('Cache-Control', 'no-store')
-  async retry(
-    @Req() request: Request,
-    @Body(expectedOwnerPipe) expected: GovernanceIdentity,
-  ) {
-    return this.notifications.retryDiscord(
-      await expectedNotificationOwner(this.sessions, request, expected),
-    );
-  }
-
-  @Post('test')
-  @Header('Cache-Control', 'no-store')
-  async test(
-    @Req() request: Request,
-    @Body(expectedOwnerPipe) expected: GovernanceIdentity,
-  ) {
-    return this.notifications.testDiscord(
-      await expectedNotificationOwner(this.sessions, request, expected),
-    );
-  }
-
-  @Post('unlink')
-  @Header('Cache-Control', 'no-store')
-  async unlink(
-    @Req() request: Request,
-    @Body(expectedOwnerPipe) expected: GovernanceIdentity,
-  ) {
-    await this.notifications.unlinkDiscord(
-      await expectedNotificationOwner(this.sessions, request, expected),
-    );
-  }
 
   // Discord redirects the browser here after consent. The lax session cookie travels with
   // this top-level navigation, so the link only completes for the session that started it.

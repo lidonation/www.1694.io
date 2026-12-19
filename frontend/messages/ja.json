@@ -3050,7 +3050,13 @@
     "committeeUnknown": "このアクションの委員会の委員がまだ判明していないため、投票を一覧表示できません。",
     "unavailable": "投票を読み込めませんでした",
     "unavailableHelp": "データソースから応答がありませんでした。投票自体に問題はありません。",
-    "retry": "再試行"
+    "retry": "再試行",
+    "loading": "投票を読み込み中…",
+    "offChain": "オフチェーン · Ekklesia",
+    "offChainVotes": "{count, plural, other {# 人の DRep が Ekklesia で投票}}しました（投票力の大きい順）。Ekklesia が報告したオフチェーン投票です。上の結果は認証済みの集計です。",
+    "noOffChainVotes": "Ekklesia に記録された DRep の投票はありません。",
+    "noOffChainVotesHelp": "Ekklesia の投票者記録には、この提案への DRep の投票がありません。",
+    "pages": "投票者のページ"
   },
   "governanceActionDetail": {
     "copyLink": "リンクをコピー",
@@ -3106,7 +3112,7 @@
       "short": "しきい値未満",
       "snapshot": "投票参加率は取得可能な投票スナップショットに基づきます。過去の投票参加率は取得できません。",
       "turnout": "投票参加率",
-      "voted": "投票資格のある{total, number}件中{voted, number}件が投票しました",
+      "voted": "{body, select, drep {アクティブな DRep} committee {在任中の委員} other {投票資格のある投票者}}{total, number}件中{voted, number}件が投票しました",
       "turnoutUnavailable": "このスナップショットの投票参加率を取得できません",
       "ineligible": "このアクションには投票しません",
       "eligibilityUnknown": "投票資格を判定できませんでした",
