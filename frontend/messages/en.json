@@ -809,6 +809,7 @@
         "delegated-drep-vote": "The DRep you delegate to votes",
         "drep-reply": "Your DRep replies to your answer",
         "new-action": "A new governance action opens",
+        "new-poll": "A new poll you can answer opens",
         "deadline": "An action closes soon and you have not responded",
         "note-hidden": "1694.io hides one of your notes",
         "report-decided": "A note you reported is reviewed",

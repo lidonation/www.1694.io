@@ -83,6 +83,42 @@ describe('Voting Center notice events', () => {
     expect(notices[1].message).toContain('You have not answered it.');
   });
 
+  it('invites each role a poll asks, linking to the poll', () => {
+    const poll = {
+      txHash: 'b'.repeat(64),
+      index: 0,
+      title: 'Treasury *priorities*',
+      endEpoch: 640,
+    };
+    const spo = { role: 'spo', credential: 'pool1' } as const;
+    const notices = rows({
+      kind: 'PollPublished',
+      poll,
+      recipients: [drep, user, spo],
+      at,
+    });
+    expect(notices.map((n) => n.dedupeKey)).toEqual([
+      `new-poll:drep:${poll.txHash}#0`,
+      `new-poll:delegator:${poll.txHash}#0`,
+      `new-poll:spo:${poll.txHash}#0`,
+    ]);
+    expect(notices[0]).toMatchObject({
+      recipient: 'voting-center:drep:drep1',
+      title: 'New poll to answer',
+    });
+    expect(notices[0].message).toBe(
+      `“Treasury \\*priorities\\*” is open until the end of epoch 640.\n\n[Answer it](/cardano-governance-surveys/${poll.txHash}/0)`,
+    );
+    expect(
+      rows({
+        kind: 'PollPublished',
+        poll: { ...poll, endEpoch: null },
+        recipients: [drep],
+        at,
+      })[0].message,
+    ).toMatch(/^“Treasury \\\*priorities\\\*” is open\./);
+  });
+
   it('chooses voted or voted-against exclusively with one common event key', () => {
     const event = {
       kind: 'DRepVoteSeen',
