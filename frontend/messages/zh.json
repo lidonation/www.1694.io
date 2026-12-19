@@ -6595,7 +6595,20 @@
       "placeholder": "提出问题…",
       "send": "发送问题",
       "privacy": "OpenRouter 会收到提案和最近的消息，不会收到你的理由草稿。请对照提案核实回答。",
-      "failed": "无法获取回答。请重新发送你的问题。"
+      "failed": "无法获取回答。请重新发送你的问题。",
+      "clear": "清除聊天"
+    },
+    "offlineSigning": {
+      "title": "无需钱包签名",
+      "intro": "1694.io 支付手续费并保存交易。请用 Cardano Signer 签名，或下载交易后上传 cardano-cli 见证。所有签名验证通过之前不会发送任何内容。",
+      "option": "使用 Cardano Signer 或 cardano-cli 签名",
+      "optionHint": "没有浏览器钱包？可以改用 Cardano Signer 或 cardano-cli 见证，以你的 DRep 密钥签名。",
+      "signerSession": "你已通过 Cardano Signer 登录，无需钱包：请在此用你的 DRep 密钥签名。",
+      "sponsoredOnly": "自行支付手续费或添加捐赠需要浏览器钱包。选择赞助手续费即可使用 Cardano Signer 或 cardano-cli 签名。",
+      "sponsorRefused": "赞助手续费不可用",
+      "sponsorRefusedBody": "无需钱包的签名仅适用于赞助手续费。请连接浏览器钱包以自行支付手续费。",
+      "rebuild": "创建新交易",
+      "back": "返回"
     }
   },
   "entityTies": {

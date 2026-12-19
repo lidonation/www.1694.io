@@ -6582,7 +6582,8 @@
       "placeholder": "Ask a question…",
       "send": "Send question",
       "privacy": "OpenRouter receives the proposal and recent messages, not your rationale draft. Verify answers against the proposal.",
-      "failed": "Could not get an answer. Try sending your question again."
+      "failed": "Could not get an answer. Try sending your question again.",
+      "clear": "Clear chat"
     },
     "readiness": {
       "chooseVote": "Choose your vote",
@@ -6596,6 +6597,18 @@
       "notChosen": "not chosen",
       "added": "added",
       "missing": "missing"
+    },
+    "offlineSigning": {
+      "title": "Sign without a wallet",
+      "intro": "1694.io covers the fee and keeps the transaction. Sign it with Cardano Signer, or download it and upload a cardano-cli witness. Nothing is sent until every signature checks out.",
+      "option": "Sign with Cardano Signer or cardano-cli",
+      "optionHint": "No browser wallet? Sign with your DRep key using Cardano Signer or a cardano-cli witness instead.",
+      "signerSession": "You signed in with Cardano Signer, so no wallet is needed: sign with your DRep key here.",
+      "sponsoredOnly": "Paying the fee yourself or adding a donation needs a browser wallet. Choose the sponsored fee to sign with Cardano Signer or cardano-cli.",
+      "sponsorRefused": "The sponsored fee is not available",
+      "sponsorRefusedBody": "Signing without a wallet only works with the sponsored fee. Connect a browser wallet to pay the fee yourself.",
+      "rebuild": "Build a new transaction",
+      "back": "Back"
     }
   },
   "entityTies": {

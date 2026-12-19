@@ -6595,7 +6595,20 @@
       "placeholder": "Stelle eine Frage…",
       "send": "Frage senden",
       "privacy": "OpenRouter erhält den Vorschlag und die letzten Nachrichten, nicht deinen Begründungsentwurf. Prüfe Antworten anhand des Vorschlags.",
-      "failed": "Es konnte keine Antwort abgerufen werden. Sende deine Frage erneut."
+      "failed": "Es konnte keine Antwort abgerufen werden. Sende deine Frage erneut.",
+      "clear": "Chat leeren"
+    },
+    "offlineSigning": {
+      "title": "Ohne Wallet signieren",
+      "intro": "1694.io übernimmt die Gebühr und bewahrt die Transaktion auf. Signiere sie mit Cardano Signer oder lade sie herunter und lade einen cardano-cli-Zeugen hoch. Gesendet wird erst, wenn jede Signatur geprüft ist.",
+      "option": "Mit Cardano Signer oder cardano-cli signieren",
+      "optionHint": "Kein Browser-Wallet? Signiere stattdessen mit deinem DRep-Schlüssel über Cardano Signer oder einen cardano-cli-Zeugen.",
+      "signerSession": "Du bist mit Cardano Signer angemeldet und brauchst kein Wallet: Signiere hier mit deinem DRep-Schlüssel.",
+      "sponsoredOnly": "Für eine selbst bezahlte Gebühr oder eine Spende brauchst du ein Browser-Wallet. Wähle die gesponserte Gebühr, um mit Cardano Signer oder cardano-cli zu signieren.",
+      "sponsorRefused": "Die gesponserte Gebühr ist nicht verfügbar",
+      "sponsorRefusedBody": "Ohne Wallet kannst du nur mit der gesponserten Gebühr signieren. Verbinde ein Browser-Wallet, um die Gebühr selbst zu zahlen.",
+      "rebuild": "Neue Transaktion erstellen",
+      "back": "Zurück"
     }
   },
   "entityTies": {
