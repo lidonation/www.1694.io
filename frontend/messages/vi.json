@@ -3050,7 +3050,13 @@
     "committeeUnknown": "Chưa biết các thành viên ủy ban cho hành động này, nên chưa thể liệt kê phiếu bầu của họ.",
     "unavailable": "Không thể tải các phiếu bầu",
     "unavailableHelp": "Nguồn dữ liệu không phản hồi. Bản thân các phiếu bầu không có vấn đề gì.",
-    "retry": "Thử lại"
+    "retry": "Thử lại",
+    "loading": "Đang tải phiếu bầu…",
+    "offChain": "Ngoài chuỗi · Ekklesia",
+    "offChainVotes": "{count, plural, other {# DRep đã bỏ phiếu trên Ekklesia}}, quyền biểu quyết cao nhất trước. Phiếu ngoài chuỗi theo báo cáo của Ekklesia; kết quả ở trên là kết quả kiểm phiếu đã được chứng nhận.",
+    "noOffChainVotes": "Ekklesia không ghi nhận phiếu bầu nào của DRep.",
+    "noOffChainVotesHelp": "Hồ sơ cử tri của Ekklesia không có phiếu bầu nào của DRep cho đề xuất này.",
+    "pages": "Các trang cử tri"
   },
   "governanceActionDetail": {
     "copyLink": "Sao chép liên kết",

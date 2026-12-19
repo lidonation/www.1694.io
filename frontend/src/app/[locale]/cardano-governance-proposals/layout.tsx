@@ -8,6 +8,7 @@ export default routeMessagesLayout([
   'directory',
   'ekklesiaResults',
   'entityParts',
+  'governanceActionVoters',
   'mandateAction',
   'noteResponses',
   'pollResponse',

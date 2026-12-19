@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { z } from 'zod';
-import { budgetDrepKey } from './budget-identity';
+import { budgetDrepIdentity, budgetDrepKey } from './budget-identity';
 import {
   pollThreshold,
   storedOptions,
@@ -32,6 +32,13 @@ type VoteRow = {
   vote: unknown;
   state: ResultRow['state'] | null;
   historical: boolean | null;
+};
+
+type VoterRow = {
+  total: number;
+  drep_id: string | null;
+  vote: unknown;
+  voting_power: string | null;
 };
 
 // Freeze seals these same tables in place; there is no separate mutable copy to prefer.
@@ -100,6 +107,77 @@ export class EkklesiaResultsReader {
         'No unambiguous Ekklesia result for this proposal.',
       );
     return projectEkklesiaTally(id, rows[0]);
+  }
+
+  /**
+   * The DRep voters of one published proposal, as Ekklesia's captured voter
+   * records list them. The certified tally is not recounted from these rows.
+   */
+  async voters(id: string, page: number, pageSize: number) {
+    const proposals = await this.db.query<
+      {
+        group_slug: string;
+        cycle_slug: string;
+        ballot_proposal_id: string;
+        state: ResultRow['state'] | null;
+        historical: boolean | null;
+      }[]
+    >(
+      `SELECT p.group_slug, p.cycle_slug, p.ballot_proposal_id,
+      r.state, r.options->>'source' = 'final' AS historical
+      FROM budget_upstream_proposal p
+      LEFT JOIN budget_upstream_result r USING (group_slug, cycle_slug, ballot_proposal_id)
+      WHERE (p.module_proposal_id = $1 OR p.ballot_proposal_id = $1) AND ${published}
+      LIMIT 2`,
+      [id],
+    );
+    if (proposals.length !== 1)
+      throw new NotFoundException('No unambiguous Ekklesia proposal.');
+    const [proposal] = proposals;
+    const rows = await this.db.query<VoterRow[]>(
+      `WITH voters AS (
+        SELECT v.drep_id, v.ballot_id, v.vote, v.voting_power
+        FROM budget_upstream_voter_vote v
+        WHERE (v.group_slug, v.cycle_slug, v.proposal_id) = ($1, $2, $3)
+      )
+      SELECT (SELECT count(*)::integer FROM voters) AS total,
+        page.drep_id, page.vote, trim_scale(page.voting_power)::text AS voting_power
+      FROM (SELECT 1) AS one
+      LEFT JOIN LATERAL (
+        SELECT * FROM voters
+        ORDER BY voting_power DESC NULLS LAST, drep_id, ballot_id
+        LIMIT $4 OFFSET $5
+      ) AS page ON true`,
+      [
+        proposal.group_slug,
+        proposal.cycle_slug,
+        proposal.ballot_proposal_id,
+        pageSize,
+        (page - 1) * pageSize,
+      ],
+    );
+    const total = rows[0]?.total ?? 0;
+    return {
+      proposalId: id,
+      resultState:
+        proposal.state === 'live' && proposal.historical
+          ? ('historical-final' as const)
+          : proposal.state,
+      items: rows
+        .filter((row) => row.drep_id !== null)
+        .map((row) => ({
+          ...budgetDrepIdentity(row.drep_id),
+          name: null,
+          votes: storedVote.parse(row.vote).map(({ label }) => label),
+          votingPower: row.voting_power,
+        })),
+      meta: {
+        totalItems: total,
+        currentPage: page,
+        itemsPerPage: pageSize,
+        totalPages: Math.ceil(total / pageSize),
+      },
+    };
   }
 
   async votes(drepId: string) {

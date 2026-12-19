@@ -15,6 +15,7 @@ import { AdaAmount, DateValue } from '@/components/formatting/Values';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { UpstreamPollSummary } from '@/components/budget/UpstreamPollSummary';
 import { EkklesiaResultsCard } from '@/components/budget/EkklesiaResultsCard';
+import { EkklesiaWhoVotedCard } from '@/components/governance/WhoVotedCard';
 import { ActionId } from '@/components/governance/ActionId';
 import { MandateActionCard } from '@/components/budget/MandateActionCard';
 import { FigureStub } from '@/components/budget/FigureStub';
@@ -394,7 +395,14 @@ export function ProposalPage({
               <h2 className="type-title-md">{t('upstreamSource')}</h2>
               {record.upstreamText.withdrawn && <p>{t('upstreamWithdrawn')}</p>}
               {record.ekklesiaId ? (
-                <EkklesiaResultsCard proposalId={record.ekklesiaId} />
+                <>
+                  <EkklesiaResultsCard proposalId={record.ekklesiaId} />
+                  {/* Keyed so another proposal starts again on page 1. */}
+                  <EkklesiaWhoVotedCard
+                    key={record.ekklesiaId}
+                    proposalId={record.ekklesiaId}
+                  />
+                </>
               ) : (
                 record.upstreamPoll && (
                   <UpstreamPollSummary poll={record.upstreamPoll} />

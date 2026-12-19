@@ -3050,7 +3050,13 @@
     "committeeUnknown": "此行动的委员会成员尚不明确，因此无法列出他们的投票。",
     "unavailable": "无法加载投票",
     "unavailableHelp": "数据源没有响应。投票本身没有任何问题。",
-    "retry": "重试"
+    "retry": "重试",
+    "loading": "正在加载投票…",
+    "offChain": "链下 · Ekklesia",
+    "offChainVotes": "{count, plural, other {# 位 DRep 在 Ekklesia 投票}}，按投票权从高到低排列。这些是 Ekklesia 报告的链下投票；上方结果为经认证的计票。",
+    "noOffChainVotes": "Ekklesia 未记录任何 DRep 投票。",
+    "noOffChainVotesHelp": "Ekklesia 的投票者记录中没有针对此提案的 DRep 投票。",
+    "pages": "投票者分页"
   },
   "governanceActionDetail": {
     "copyLink": "复制链接",
@@ -3106,7 +3112,7 @@
       "short": "低于门槛",
       "snapshot": "投票率基于现有的投票快照。历史投票率不可用。",
       "turnout": "投票率",
-      "voted": "{total, number} 名合格投票者中有 {voted, number} 名已投票",
+      "voted": "{total, number} 名{body, select, drep {活跃 DRep} committee {在任委员} other {合格投票者}}中有 {voted, number} 名已投票",
       "turnoutUnavailable": "此快照的投票率不可用",
       "ineligible": "不对此行动投票",
       "eligibilityUnknown": "无法确定投票资格",
