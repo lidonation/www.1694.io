@@ -3,13 +3,21 @@ import { urls } from '@/constants/urls';
 import { dRepPhraseProcessor } from '@/lib/utils';
 import { filterMboGroups, mboGroupsSchema } from '@/lib/mboGroups';
 import type { VisitKind } from '@/lib/recentVisits';
+import { drepMediaUrl } from '@/lib/drepListIdentity';
+import { entityLogoUrl } from '@/lib/entityProfile';
 
 /** Shortest query the global search sends: one letter matches everything. */
 export const GLOBAL_SEARCH_MIN = 2;
 /** Results each model shows before its "More" link. */
 export const GLOBAL_SEARCH_PER_GROUP = 3;
 
-export type SearchHit = { href: string; title: string; detail?: string };
+export type SearchHit = {
+  href: string;
+  title: string;
+  detail?: string;
+  /** Profile picture or logo, routed the way its own directory loads it. */
+  image?: string;
+};
 export type SearchGroup = {
   kind: Exclude<VisitKind, 'voter'>;
   hits: SearchHit[];
@@ -51,7 +59,13 @@ const total = z.number().int().nonnegative().optional();
 
 const dreps = z.object({
   data: z.array(
-    z.object({ view: z.string(), given_name: z.string().nullish() }),
+    z.object({
+      view: z.string(),
+      given_name: z.string().nullish(),
+      metadataStatus: z.string().nullish(),
+      // Self-declared metadata: a malformed picture must not drop the row.
+      metadata: z.unknown().optional(),
+    }),
   ),
   totalItems: total,
 });
@@ -81,9 +95,29 @@ const surveys = z.object({
   ),
 });
 const entities = z.object({
-  data: z.array(z.object({ slug: z.string(), name: z.string() })),
+  data: z.array(
+    z.object({
+      slug: z.string(),
+      name: z.string(),
+      logoAllowed: z.boolean().nullish(),
+      logo: z
+        .object({ light: z.string().nullish() })
+        .nullish()
+        .catch(undefined),
+    }),
+  ),
   totalItems: total,
 });
+
+/** The DRep's metadata picture, through the API media proxy as in the directory. */
+function drepImage(row: z.infer<typeof dreps>['data'][number]) {
+  if (row.metadataStatus === 'unavailable') return undefined;
+  const meta = row.metadata as
+    | { json_metadata?: { body?: { image?: { contentUrl?: unknown } } } }
+    | null
+    | undefined;
+  return drepMediaUrl(meta?.json_metadata?.body?.image?.contentUrl);
+}
 
 const short = (id: string) =>
   id.length > 24 ? `${id.slice(0, 14)}…${id.slice(-6)}` : id;
@@ -112,6 +146,7 @@ export const searchers: Searcher[] = [
           href: `/dreps/${enc(row.view)}`,
           title: row.given_name?.trim() || short(row.view),
           detail: row.given_name?.trim() ? short(row.view) : undefined,
+          image: drepImage(row),
         })),
       };
     },
@@ -176,6 +211,11 @@ export const searchers: Searcher[] = [
         hits: data.data.map((row) => ({
           href: `/cardano-treasury-funded-entities/${enc(row.slug)}`,
           title: row.name,
+          // A logo is shown only with its permission, as the directory does.
+          image:
+            row.logoAllowed && row.logo?.light
+              ? entityLogoUrl(row.logo.light)
+              : undefined,
         })),
       };
     },
