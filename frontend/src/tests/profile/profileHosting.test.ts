@@ -137,3 +137,57 @@ test('repeated Check starts one request and an account change cannot approve its
   await Promise.all([first, second]);
   expect(flow.anchor('self')).toBeNull();
 });
+
+test('a file already hosted under the same hash is reused, not uploaded again', async () => {
+  const { deps } = setup();
+  const remembered = new Map<string, string>();
+  const hosted = {
+    load: (hash: string) => remembered.get(hash) ?? null,
+    save: (hash: string, url: string) => void remembered.set(hash, url),
+  };
+  const make = (givenName: string) =>
+    new ProfileHosting(
+      { values: { givenName }, baseHash: null, savedAt: Date.now() },
+      { ...deps, hosted },
+    );
+  await make('Ada').upload();
+  expect(deps.upload).toHaveBeenCalledOnce();
+  const again = make('Ada');
+  await again.prepare();
+  expect(again.snapshot().phase).toBe('matched');
+  expect(again.anchor()?.url).toBe('https://ipfs.example/metadata');
+  await again.upload();
+  expect(deps.upload).toHaveBeenCalledOnce();
+  const changed = make('Grace');
+  await changed.prepare();
+  expect(changed.anchor()).toBeNull();
+  await changed.upload();
+  expect(deps.upload).toHaveBeenCalledTimes(2);
+});
+
+test('restoring on return reuses a matching upload and never uploads', async () => {
+  const { deps } = setup();
+  const hosted = {
+    load: () => 'https://ipfs.example/earlier',
+    save: vi.fn(),
+  };
+  const flow = new ProfileHosting(
+    { values: { givenName: 'Ada' }, baseHash: null, savedAt: 1 },
+    { ...deps, hosted },
+  );
+  await flow.restore();
+  expect(flow.snapshot().phase).toBe('matched');
+  expect(flow.anchor()?.url).toBe('https://ipfs.example/earlier');
+  expect(deps.upload).not.toHaveBeenCalled();
+});
+
+test('a failed restore stays quiet and leaves upload available', async () => {
+  const { flow, deps } = setup();
+  deps.build.mockRejectedValueOnce(new Error('offline'));
+  await flow.restore();
+  expect(flow.snapshot()).toMatchObject({ phase: 'idle', busy: false });
+  expect(flow.snapshot().file).toBeNull();
+  await flow.upload();
+  expect(deps.upload).toHaveBeenCalledOnce();
+  expect(flow.snapshot().phase).toBe('matched');
+});
