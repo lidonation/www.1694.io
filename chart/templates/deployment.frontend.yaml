@@ -22,9 +22,16 @@ spec:
     metadata:
       annotations:
         checksum/analytics: {{ include (print $.Template.BasePath "/configmap.analytics.yaml") . | sha256sum | quote }}
-        {{- /* Roll pods when the public ID from frontend_env changes; the entrypoint bakes it into assets at startup. */}}
+        {{- /* Roll pods when any NEXT_PUBLIC_* value in frontend_env changes (#735); a Secret update alone never restarts running pods. */}}
         {{- $frontendSecret := include (print $.Template.BasePath "/secret.frontend.yaml") . | fromYaml }}
-        checksum/fathom-site-id: {{ index ($frontendSecret.data | default dict) "NEXT_PUBLIC_FATHOM_ENVIRONMENT_ID" | default "" | sha256sum | quote }}
+        {{- $frontendData := $frontendSecret.data | default dict }}
+        {{- $publicEnv := list }}
+        {{- range $key := keys $frontendData | sortAlpha }}
+        {{- if hasPrefix "NEXT_PUBLIC_" $key }}
+        {{- $publicEnv = append $publicEnv (printf "%s=%s" $key (index $frontendData $key)) }}
+        {{- end }}
+        {{- end }}
+        checksum/frontend-public-env: {{ join "\n" $publicEnv | sha256sum | quote }}
       labels:
         app: "nextjs"
         service: "{{ .Values.frontend.labels.service }}"

@@ -7,7 +7,6 @@ import {
   NoteAuthorRow,
   NoteReading,
 } from '@/components/dreps/notes/NoteReading';
-import { urls } from '@/constants/urls';
 import type { ReadableNote } from '@/services/requests/getNoteDetail';
 const messages = messagesCatalog.noteDetail;
 const handleState = vi.hoisted(() => ({ handle: null as string | null }));
@@ -61,7 +60,7 @@ const note: ReadableNote = {
   ],
 };
 beforeEach(() => {
-  urls.baseServerUrl = 'https://api.1694.io';
+  window.__1694_PUBLIC_ENV__ = { apiBase: 'https://api.1694.io' };
 });
 function view(sharing: ReadableNote['visibility'] = 'everyone') {
   return render(

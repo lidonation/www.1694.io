@@ -28,15 +28,15 @@ function requiresSession(url = '', method = 'get') {
   );
 }
 
-const baseURL = urls.baseServerUrl;
-
 const axiosInstance = axios.create({
-  baseURL,
   timeout: 30000,
   withCredentials: true,
 });
 
 axiosInstance.interceptors.request.use((config) => {
+  // Read per request: the API base comes from the document config (#735).
+  const baseURL = urls.baseServerUrl;
+  config.baseURL ??= baseURL;
   config.sessionGeneration =
     config.baseURL === baseURL && requiresSession(config.url, config.method)
       ? sessionGeneration()

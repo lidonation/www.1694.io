@@ -1,3 +1,4 @@
+import { urls } from '@/constants/urls';
 import { governanceActionDetailRecord } from './governanceActionDetail.contract';
 import { z } from 'zod';
 import {
@@ -27,7 +28,7 @@ async function read<T>(
   includeUpstreamStatus = false,
 ): Promise<ActionRead<T>> {
   try {
-    const base = process.env.NEXT_PUBLIC_BASE_URL_API?.replace(/\/$/, '');
+    const base = urls.baseServerUrl.replace(/\/$/, '');
     if (!base) return { kind: 'unavailable' };
     const url = new URL(`${base}${path}`);
     if (!['http:', 'https:'].includes(url.protocol))

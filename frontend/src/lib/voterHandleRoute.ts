@@ -1,3 +1,4 @@
+import { urls } from '@/constants/urls';
 import { isLocale } from '@/constants/locales';
 import { getLocaleMessages } from '@/i18n/messages';
 import { normalizeStakeAddress } from '@/components/voters/voterPresentation';
@@ -25,7 +26,7 @@ type Resolution =
  * clear holder is `unavailable`, so a provider outage is never a 404.
  */
 export async function resolveVoterHandle(name: string): Promise<Resolution> {
-  const base = process.env.NEXT_PUBLIC_BASE_URL_API;
+  const base = urls.baseServerUrl;
   if (!base) return { kind: 'unavailable' };
   try {
     const result = await fetchHandleResolution(base, name, {

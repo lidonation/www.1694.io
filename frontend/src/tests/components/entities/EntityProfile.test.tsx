@@ -9,7 +9,6 @@ import {
   entityProfileFromBody,
   type EntityProfile as Profile,
 } from '@/lib/entityProfile';
-import { urls } from '@/constants/urls';
 import fixture from '../../../../cypress/fixtures/entity-profile.json';
 import en from '../../../../messages/en.json';
 import de from '../../../../messages/de.json';
@@ -169,8 +168,8 @@ describe('entity profile', () => {
   });
 
   test('an approved uploaded logo reaches the profile image on the API host', () => {
-    const previous = urls.baseServerUrl;
-    urls.baseServerUrl = 'https://api.test/v1';
+    const previous = window.__1694_PUBLIC_ENV__;
+    window.__1694_PUBLIC_ENV__ = { apiBase: 'https://api.test/v1' };
     try {
       const path = '/entity-logos/89a9e3b2-e031-4d18-bcb8-c530008f6ae4';
       const result = entityProfileFromBody({
@@ -195,7 +194,7 @@ describe('entity profile', () => {
         container.querySelector('[data-entity-tile="logo"]'),
       ).toHaveAttribute('src', `https://api.test/v1${path}`);
     } finally {
-      urls.baseServerUrl = previous;
+      window.__1694_PUBLIC_ENV__ = previous;
     }
   });
 
