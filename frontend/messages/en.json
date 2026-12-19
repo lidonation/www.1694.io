@@ -1587,6 +1587,37 @@
     "takePartBody": "Register as a DRep or vote on governance actions in the Voting Center.",
     "openVotingCenter": "Open the Voting Center"
   },
+  "homeOpenActions": {
+    "public": {
+      "title": "Governance actions",
+      "body": "Open for voting · ordered by when voting closes",
+      "cta": "Are you a DRep? Connect your wallet to see the actions still waiting on your vote.",
+      "button": "Go to the Voting Center",
+      "emptyTitle": "No actions open for voting",
+      "emptyBody": "New governance actions will appear here when they are submitted."
+    },
+    "drep": {
+      "title": "Your open votes",
+      "body": "Actions you haven't voted on · ordered by when voting closes",
+      "cta": "Review rationales and cast your votes in one place.",
+      "button": "Vote in the Voting Center",
+      "emptyTitle": "You're up to date",
+      "emptyBody": "You've voted on every open governance action."
+    },
+    "column": {
+      "action": "Action",
+      "type": "Type",
+      "tally": "DRep votes",
+      "closes": "Voting closes"
+    },
+    "tally": "{yes} yes · {no} no · {abstain} abstain",
+    "epoch": "Epoch {epoch}",
+    "untitled": "Untitled action",
+    "all": "View all actions",
+    "loading": "Loading governance actions…",
+    "error": "We could not load governance actions",
+    "errorBody": "The rest of the page is still usable. See all actions on the governance actions page."
+  },
   "walletSignIn": {
     "roleChoiceDescription": "Choose an available role to sign in with. Connecting your wallet has not signed you in.",
     "roleCheckFailed": "Some roles could not be checked",

@@ -1096,6 +1096,37 @@
     "takePartBody": "DRep として登録するか、投票センターでガバナンスアクションに投票できます。",
     "openVotingCenter": "投票センターを開く"
   },
+  "homeOpenActions": {
+    "public": {
+      "title": "ガバナンスアクション",
+      "body": "投票受付中 · 投票締切の早い順",
+      "cta": "DRepの方はウォレットを接続すると、まだ投票していないアクションが表示されます。",
+      "button": "Voting Centerへ",
+      "emptyTitle": "投票受付中のアクションはありません",
+      "emptyBody": "新しいガバナンスアクションが提出されるとここに表示されます。"
+    },
+    "drep": {
+      "title": "未投票のアクション",
+      "body": "まだ投票していないアクション · 投票締切の早い順",
+      "cta": "根拠を確認し、まとめて投票できます。",
+      "button": "Voting Centerで投票",
+      "emptyTitle": "すべて投票済みです",
+      "emptyBody": "受付中のすべてのガバナンスアクションに投票済みです。"
+    },
+    "column": {
+      "action": "アクション",
+      "type": "種類",
+      "tally": "DRepの投票",
+      "closes": "投票締切"
+    },
+    "tally": "賛成 {yes} · 反対 {no} · 棄権 {abstain}",
+    "epoch": "エポック {epoch}",
+    "untitled": "無題のアクション",
+    "all": "すべてのアクションを見る",
+    "loading": "ガバナンスアクションを読み込み中…",
+    "error": "ガバナンスアクションを読み込めませんでした",
+    "errorBody": "ページの他の部分は引き続き利用できます。すべてのアクションはガバナンスアクションのページで確認できます。"
+  },
   "walletSignIn": {
     "roleChoiceDescription": "利用可能なロールを選んでサインインしてください。ウォレットを接続しただけではサインインされません。",
     "roleCheckFailed": "一部のロールを確認できませんでした",

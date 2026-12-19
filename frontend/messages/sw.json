@@ -1096,6 +1096,37 @@
     "takePartBody": "Jisajili kama DRep au piga kura kuhusu hatua za utawala katika Kituo cha Kupigia Kura.",
     "openVotingCenter": "Fungua Kituo cha Kupigia Kura"
   },
+  "homeOpenActions": {
+    "public": {
+      "title": "Hatua za utawala",
+      "body": "Wazi kwa kupiga kura · zimepangwa kwa muda wa kufunga kura",
+      "cta": "Je, wewe ni DRep? Unganisha pochi yako kuona hatua ambazo bado zinasubiri kura yako.",
+      "button": "Nenda kwenye Voting Center",
+      "emptyTitle": "Hakuna hatua zilizo wazi kwa kura",
+      "emptyBody": "Hatua mpya za utawala zitaonekana hapa zikiwasilishwa."
+    },
+    "drep": {
+      "title": "Kura zako zilizosalia",
+      "body": "Hatua ambazo hujazipigia kura · zimepangwa kwa muda wa kufunga kura",
+      "cta": "Pitia sababu na upige kura zako mahali pamoja.",
+      "button": "Piga kura kwenye Voting Center",
+      "emptyTitle": "Umekamilisha",
+      "emptyBody": "Umepiga kura kwenye kila hatua ya utawala iliyo wazi."
+    },
+    "column": {
+      "action": "Hatua",
+      "type": "Aina",
+      "tally": "Kura za DRep",
+      "closes": "Kura zinafungwa"
+    },
+    "tally": "{yes} ndiyo · {no} hapana · {abstain} hakuna msimamo",
+    "epoch": "Enzi {epoch}",
+    "untitled": "Hatua isiyo na kichwa",
+    "all": "Tazama hatua zote",
+    "loading": "Inapakia hatua za utawala…",
+    "error": "Hatukuweza kupakia hatua za utawala",
+    "errorBody": "Sehemu nyingine ya ukurasa bado inatumika. Tazama hatua zote kwenye ukurasa wa hatua za utawala."
+  },
   "walletSignIn": {
     "roleChoiceDescription": "Chagua jukumu linalopatikana ili uingie. Kuunganisha pochi yako hakujakuingiza.",
     "roleCheckFailed": "Baadhi ya majukumu hayakuweza kukaguliwa",

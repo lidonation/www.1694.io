@@ -81,6 +81,8 @@ export default async function Page({
   const activity = getPublicHomeActivity();
   const messages = await getRouteMessages(locale, [
     ...pulseNamespaces,
+    'governanceReference',
+    'homeOpenActions',
     'surveyList',
     'surveySpotlight',
   ]);
