@@ -158,7 +158,7 @@ export function ProposalChat({
   const content = (
     <div
       className={cx(
-        'flex min-h-0 min-w-0 flex-col gap-3',
+        'flex min-h-0 min-w-0 flex-1 flex-col gap-3',
         expanded && 'mx-auto h-full w-full max-w-3xl pb-3',
       )}
     >
@@ -195,10 +195,8 @@ export function ProposalChat({
           <div
             ref={transcript}
             className={cx(
-              'flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain p-1',
-              expanded
-                ? 'flex-1 [@media(max-height:30rem)]:max-h-60'
-                : 'max-h-56',
+              'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-1',
+              expanded && '[@media(max-height:30rem)]:max-h-60',
             )}
           >
             {!turns.length && !asking && (
@@ -340,7 +338,7 @@ export function ProposalChat({
             side="bottom"
             align="start"
             sideOffset={8}
-            className="border-border-control bg-surface-raised text-text-primary rounded-large flex max-h-(--available-height) w-[min(24rem,calc(100vw-2rem))] flex-col gap-2 overflow-y-auto overscroll-contain border p-4 shadow-xl"
+            className="border-border-control bg-surface-raised text-text-primary rounded-large flex h-(--available-height) w-[min(24rem,calc(100vw-2rem))] flex-col gap-2 overflow-y-auto overscroll-contain border p-4 shadow-xl"
           >
             <div className="flex shrink-0 items-center justify-between gap-2">
               <PopoverTitle className="type-title-sm">
