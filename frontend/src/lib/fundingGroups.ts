@@ -44,7 +44,6 @@ export const fundingGroupSchema = z.object({
       label: text,
       state: cycleState,
       position: z.number(),
-      round: z.enum(['vote', 'grant']).optional(),
       hasRecords: z.boolean(),
     }),
   ),

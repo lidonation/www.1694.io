@@ -54,7 +54,6 @@ export function publishedDetailCycle(input: unknown): GroupDetailCycle | null {
     slug: c.slug,
     label: c.label,
     position: c.position,
-    round: c.round ?? 'vote',
     state: c.state,
     stale: c.stale,
     pollThreshold: cyclePollThreshold(c.groupSlug, c.slug, c.pollThreshold),
@@ -189,10 +188,7 @@ export class GroupDetailService {
       const cycles = rows
         .map((r) => publishedDetailCycle(r.cycle))
         .filter((c): c is GroupDetailCycle => c !== null);
-      const withRecords = cycles.filter((c) => c.hasRecords);
-      const defaultCycle =
-        (withRecords.find((c) => c.round !== 'grant') ?? withRecords[0])
-          ?.slug ?? null;
+      const defaultCycle = cycles.find((c) => c.hasRecords)?.slug ?? null;
       const selectedCycle =
         typeof requested === 'string' &&
         cycles.some((c) => c.slug === requested)

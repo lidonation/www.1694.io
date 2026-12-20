@@ -1,4 +1,3 @@
-import { GrantTrackRecordReader } from '../funding-groups/grant-track-record.reader';
 import { GovtoolBudgetArchiveService } from './govtool-budget-archive.service';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { AttachmentModule } from '../attachment/attachment.module';
@@ -32,7 +31,6 @@ import { ActionsProposalsController } from './actions-proposals.controller';
     BudgetBallotVotersController,
   ],
   providers: [
-    GrantTrackRecordReader,
     ActionsProposalsService,
     GovtoolBudgetArchiveService,
     ProposalRecordService,

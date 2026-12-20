@@ -7336,43 +7336,5 @@
     "failed": "Catalyst Explorer is not answering right now.",
     "retry": "Try again",
     "emptyFilter": "Nothing in this filter."
-  },
-  "grants": {
-    "tag": "Committee grant",
-    "grantee": "Grantee: {grantee}",
-    "programmeCohort": "{programme} · {cohort}",
-    "awarded": "Awarded",
-    "milestones": "Milestones",
-    "milestonesDelivered": "{delivered} of {total} milestones delivered",
-    "noMilestones": "No milestones published",
-    "viewGrant": "View grant",
-    "viewGrantName": "View grant: {title}",
-    "statusTitle": "Grant status",
-    "committee": "Awarded by {committee}",
-    "detailsTitle": "Grant details",
-    "granteeLabel": "Grantee",
-    "programmeLabel": "Programme",
-    "fundedFrom": "Funded from",
-    "call": "Call or RFP",
-    "milestoneState": {
-      "delivered": "Delivered",
-      "in-review": "In review",
-      "pending": "Pending",
-      "unknown": "Not reported"
-    },
-    "evidence": "Evidence {n}",
-    "evidenceName": "{milestone} evidence {n}",
-    "closeOutReport": "Close-out report",
-    "grantPage": "Grant page",
-    "proposal": "Submitted proposal",
-    "source": "Source: {source}, read",
-    "previousRound": "Previous round",
-    "trackRecord": "Track record",
-    "grantCount": "{count, plural, one {# grant} other {# grants}}",
-    "unpublishedAmounts": "{count, plural, one {# amount not published} other {# amounts not published}}",
-    "linkEvidence": "Why this is linked: {evidence}",
-    "priorGrants": "{count, plural, one {# prior Intersect grant} other {# prior Intersect grants}}",
-    "budgetVotes": "Budget votes",
-    "grantRounds": "Grant rounds"
   }
 }

@@ -7336,43 +7336,5 @@
     "failed": "Catalyst Explorer hiện không phản hồi.",
     "retry": "Thử lại",
     "emptyFilter": "Không có mục nào trong bộ lọc này."
-  },
-  "grants": {
-    "tag": "Tài trợ của ủy ban",
-    "grantee": "Bên nhận: {grantee}",
-    "programmeCohort": "{programme} · {cohort}",
-    "awarded": "Đã cấp",
-    "milestones": "Cột mốc",
-    "milestonesDelivered": "Đã hoàn thành {delivered}/{total} cột mốc",
-    "noMilestones": "Chưa công bố cột mốc nào",
-    "viewGrant": "Xem khoản tài trợ",
-    "viewGrantName": "Xem khoản tài trợ: {title}",
-    "statusTitle": "Trạng thái tài trợ",
-    "committee": "Cấp bởi {committee}",
-    "detailsTitle": "Chi tiết tài trợ",
-    "granteeLabel": "Bên nhận",
-    "programmeLabel": "Chương trình",
-    "fundedFrom": "Nguồn tài trợ",
-    "call": "Kêu gọi hoặc RFP",
-    "milestoneState": {
-      "delivered": "Đã hoàn thành",
-      "in-review": "Đang xem xét",
-      "pending": "Đang chờ",
-      "unknown": "Chưa báo cáo"
-    },
-    "evidence": "Bằng chứng {n}",
-    "evidenceName": "Bằng chứng {n} của {milestone}",
-    "closeOutReport": "Báo cáo kết thúc",
-    "grantPage": "Trang tài trợ",
-    "proposal": "Đề xuất đã nộp",
-    "source": "Nguồn: {source}, đọc ngày",
-    "previousRound": "Vòng trước",
-    "trackRecord": "Hồ sơ tài trợ trước đây",
-    "grantCount": "{count, plural, other {# khoản tài trợ}}",
-    "unpublishedAmounts": "{count, plural, other {# số tiền chưa công bố}}",
-    "linkEvidence": "Lý do liên kết: {evidence}",
-    "priorGrants": "{count, plural, other {# khoản tài trợ Intersect trước đây}}",
-    "budgetVotes": "Bỏ phiếu ngân sách",
-    "grantRounds": "Vòng tài trợ"
   }
 }

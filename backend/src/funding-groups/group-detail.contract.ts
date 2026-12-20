@@ -31,7 +31,6 @@ export type GroupDetailCycle = Pick<
   | 'steps'
   | 'sources'
   | 'evidence'
-  | 'round'
 > & { hasRecords: boolean };
 export type GroupProcess =
   | { status: 'no-process'; reason: string }

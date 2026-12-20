@@ -79,7 +79,7 @@ export type SearchFieldProps = Omit<InputProps, 'type' | 'placeholder'> & {
   'data-preview'?: PreviewState;
 };
 
-export type SelectOption = { value: string; label: string; group?: string };
+export type SelectOption = { value: string; label: string };
 
 export type SelectButtonProps = {
   // Visually hidden: the button shows the current value, as drawn.

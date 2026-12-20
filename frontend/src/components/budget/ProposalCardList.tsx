@@ -6,7 +6,6 @@ import type {
 } from '@/services/requests/getActionsProposals';
 import { CycleProposalCard } from '@/components/molecules/CycleProposalCard';
 import { FigureStub } from './FigureStub';
-import { GrantProposalCard } from './GrantProposalCard';
 import { Link } from '@/components/ui/Link';
 import { useProposalCardTranslations } from './useProposalCardTranslations';
 
@@ -51,9 +50,7 @@ export function ProposalCardList({
       <ul className="gap-space-5 tablet:grid-cols-2 desktop:grid-cols-3 grid grid-cols-1">
         {proposals.map((proposal) => (
           <li key={proposal.id} className="min-w-0">
-            {proposal.kind === 'grant' ? (
-              <GrantProposalCard proposal={proposal} />
-            ) : renderCard ? (
+            {renderCard ? (
               renderCard(proposal)
             ) : (
               <CycleProposalCard proposal={proposal} context={context} />

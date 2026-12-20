@@ -7336,43 +7336,5 @@
     "failed": "Catalyst Explorer antwortet gerade nicht.",
     "retry": "Erneut versuchen",
     "emptyFilter": "Für diesen Filter gibt es nichts."
-  },
-  "grants": {
-    "tag": "Ausschuss-Förderung",
-    "grantee": "Empfänger: {grantee}",
-    "programmeCohort": "{programme} · {cohort}",
-    "awarded": "Bewilligt",
-    "milestones": "Meilensteine",
-    "milestonesDelivered": "{delivered} von {total} Meilensteinen geliefert",
-    "noMilestones": "Keine Meilensteine veröffentlicht",
-    "viewGrant": "Förderung ansehen",
-    "viewGrantName": "Förderung ansehen: {title}",
-    "statusTitle": "Förderstatus",
-    "committee": "Bewilligt von {committee}",
-    "detailsTitle": "Förderdetails",
-    "granteeLabel": "Empfänger",
-    "programmeLabel": "Programm",
-    "fundedFrom": "Finanziert aus",
-    "call": "Ausschreibung",
-    "milestoneState": {
-      "delivered": "Geliefert",
-      "in-review": "In Prüfung",
-      "pending": "Ausstehend",
-      "unknown": "Nicht gemeldet"
-    },
-    "evidence": "Nachweis {n}",
-    "evidenceName": "{milestone}, Nachweis {n}",
-    "closeOutReport": "Abschlussbericht",
-    "grantPage": "Förderseite",
-    "proposal": "Eingereichter Antrag",
-    "source": "Quelle: {source}, gelesen",
-    "previousRound": "Vorherige Runde",
-    "trackRecord": "Bisherige Förderungen",
-    "grantCount": "{count, plural, one {# Förderung} other {# Förderungen}}",
-    "unpublishedAmounts": "{count, plural, one {# Betrag nicht veröffentlicht} other {# Beträge nicht veröffentlicht}}",
-    "linkEvidence": "Grund der Verknüpfung: {evidence}",
-    "priorGrants": "{count, plural, one {# frühere Intersect-Förderung} other {# frühere Intersect-Förderungen}}",
-    "budgetVotes": "Budgetabstimmungen",
-    "grantRounds": "Förderrunden"
   }
 }

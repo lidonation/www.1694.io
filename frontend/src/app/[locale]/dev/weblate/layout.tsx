@@ -10,7 +10,6 @@ export default routeMessagesLayout([
   'entityParts',
   'governanceActionDetail',
   'governanceActionVoters',
-  'grants',
   'impact',
   'mandateAction',
   'noteResponses',

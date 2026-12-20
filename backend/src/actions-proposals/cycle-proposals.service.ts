@@ -5,8 +5,6 @@ import {
   Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { GrantTrackRecordReader } from '../funding-groups/grant-track-record.reader';
-import { trackRecord } from '../funding-groups/grant-rounds';
 import { FundingGroupsService } from '../funding-groups/funding-groups.service';
 import {
   proposalListSchema,
@@ -35,7 +33,6 @@ export class CycleProposalsService {
     private readonly groups: FundingGroupsService,
     @Optional() private readonly mandates?: CycleMandateService,
     @Optional() private readonly upstream?: SyncedProposalsReader,
-    @Optional() private readonly tracks?: GrantTrackRecordReader,
   ) {}
 
   private async resolve(query: Query) {
@@ -83,9 +80,7 @@ export class CycleProposalsService {
       );
     const list = parsed?.success ? parsed.data : null;
     const synced =
-      scope.cycle &&
-      scope.group.mechanism.kind === 'drep-poll' &&
-      scope.cycle.round !== 'grant'
+      scope.cycle && scope.group.mechanism.kind === 'drep-poll'
         ? await this.upstream?.read(
             scope.group.slug,
             scope.cycle,
@@ -268,35 +263,13 @@ export class CycleProposalsService {
       cycleLabel: scope.cycle?.label ?? null,
       recordState: scope.cycle ? 'imported' : 'no-cycle',
       readAt,
-      data: await this.withTrackRecords(rows.slice((page - 1) * 12, page * 12)),
+      data: rows.slice((page - 1) * 12, page * 12),
       total: rows.length,
       current_page: page,
       per_page: 12,
       last_page: Math.max(1, Math.ceil(rows.length / 12)),
       cycleTotals,
     };
-  }
-
-  /** Adds a reviewed grant-history summary to linked rows; the detail page carries the full list. */
-  private async withTrackRecords<
-    T extends {
-      id: string;
-      upstream?: { moduleId?: string | null; ekklesiaId?: string | null };
-    },
-  >(rows: T[]) {
-    const tracks = this.tracks;
-    if (!tracks) return rows;
-    const linked = rows.map((row) =>
-      tracks.linked([row.id, row.upstream?.moduleId, row.upstream?.ekklesiaId]),
-    );
-    if (!linked.some(Boolean)) return rows;
-    const rounds = await tracks.rounds();
-    return rows.map((row, i) => {
-      const link = linked[i];
-      if (!link) return row;
-      const record = trackRecord(tracks.group, link, rounds);
-      return { ...row, trackRecord: { ...record, items: undefined } };
-    });
   }
 
   async getFreshness(query: Query) {
