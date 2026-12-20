@@ -44,11 +44,25 @@ function serverLinks(
   };
 }
 
+function linkCode({ code, number }: ChatLink) {
+  if (
+    !code ||
+    !number ||
+    // The backend issues Crockford base32 codes: no I, L, O or U.
+    !/^(?:[0-9A-HJKMNP-TV-Z]{4}-){3}[0-9A-HJKMNP-TV-Z]{4}$/.test(code) ||
+    !/^\+[1-9]\d{6,14}$/.test(number)
+  )
+    throw new Error('Invalid chat link code');
+  return { code, number };
+}
+
 function verifiedLink(channel: ChatChannel, data: ChatLink): ChatLink {
+  const config = chatConfig(channel);
   return {
-    url: httpsOn(data.url, chatConfig(channel).link),
+    url: httpsOn(data.url, config.link),
     expiresInSeconds: data.expiresInSeconds,
-    ...(chatConfig(channel).servers && serverLinks(channel, data)),
+    ...(config.servers && serverLinks(channel, data)),
+    ...(config.code && linkCode(data)),
   };
 }
 

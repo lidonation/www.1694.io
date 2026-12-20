@@ -53,6 +53,30 @@ export const gatewayCachePolicy = (
   return undefined;
 };
 
+/**
+ * Cache rules for governance reads. The gateway stamps `freshness` into the
+ * body, so a cached copy still says `current` and passes requireCurrentTip.
+ * Reads that decide what a voter sees next must never be cached: the chain
+ * tip, vote rows (Voting Center queue, replies, vote notices), an action's
+ * live counts (tally, voters, turnout; GatewayVotes keeps its own short TTL)
+ * and any `latest=true` lookup. Everything else takes the gateway default
+ * unless the caller passes its own rule (Pulse uses 60s).
+ */
+const LIVE_ACTION_ROUTE =
+  /^proposals\/[0-9a-f]{64}\/\d+\/(?:tally|voters|turnout)$/;
+
+export const governanceCachePolicy = (
+  route: string,
+  query: Readonly<Record<string, unknown>> = {},
+): HttpCacheOptions | undefined =>
+  route === 'tip' ||
+  route === 'votes' ||
+  route.startsWith('votes/') ||
+  LIVE_ACTION_ROUTE.test(route) ||
+  query.latest === 'true'
+    ? { bypass: true }
+    : undefined;
+
 interface BlockfrostConfig {
   url: string;
   projectId: string;
@@ -204,7 +228,7 @@ export class BlockfrostService {
     route: string,
     query: Record<string, string | number | readonly string[] | undefined> = {},
     signal?: AbortSignal,
-    /** Per-caller cache rule; omitted uses the gateway default TTL. */
+    /** Per-caller cache rule; omitted uses governanceCachePolicy. */
     cache?: HttpCacheOptions,
   ): Promise<GatewayGovernanceEnvelope<T>> {
     if (!/^[a-z0-9-]+(?:\/[A-Za-z0-9_-]+)*$/.test(route))
@@ -229,7 +253,7 @@ export class BlockfrostService {
             : GATEWAY_GOVERNANCE_DEFAULT_TIMEOUT_MS,
           signal,
           upstream: GATEWAY_UPSTREAM,
-          cache,
+          cache: cache ?? governanceCachePolicy(route, query),
           maxRedirects: 0,
           maxContentLength: 8 * 1024 * 1024,
         }),

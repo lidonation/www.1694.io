@@ -9,6 +9,7 @@ import { AdderNotifications1797001007000 } from '../migrations/1797001007000-Add
 import { DelegatedDrepVoteNotices1797001104000 } from '../migrations/1797001104000-DelegatedDrepVoteNotices';
 import { FollowedVoteLabels1797001105000 } from '../migrations/1797001105000-FollowedVoteLabels';
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
+import { SignalNotifications1797001107000 } from '../migrations/1797001107000-SignalNotifications';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
@@ -88,6 +89,7 @@ beforeAll(async () => {
     await new FollowedVoteLabels1797001105000().up(runner);
     await new DiscordNotifications1797001016754().up(runner);
     await new GovernanceActionNotices1797001101000().up(runner);
+    await new SignalNotifications1797001107000().up(runner);
     await new NotificationPreferences1797001015000().up(runner);
   } finally {
     await runner.release();
@@ -107,7 +109,7 @@ afterAll(async () => {
 
 describe.skipIf(!url)('notification preferences (real PostgreSQL)', () => {
   it('defaults every available event on and lists only what the role receives', async () => {
-    const on = { site: true, telegram: true, discord: true };
+    const on = { site: true, telegram: true, discord: true, signal: true };
     expect(await preferences.list(owner)).toEqual([
       { event: 'followed-drep-vote', channels: on, fixed: [] },
       { event: 'delegated-drep-vote', channels: on, fixed: [] },

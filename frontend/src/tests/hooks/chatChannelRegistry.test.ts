@@ -23,6 +23,8 @@ const serverOnly = [
   'JoinServer',
   'StepJoin',
 ];
+// A channel with `code` links by a one-time code the person sends from the app.
+const codeOnly = ['StepCode', 'CopyCode', 'CodeCopied'];
 const guided = suffixes('discord').filter(
   (key) => !base.includes(key) && !serverOnly.includes(key),
 );
@@ -39,6 +41,7 @@ describe('chat channel registry', () => {
       ...base,
       ...(config.guided ? guided : []),
       ...(config.servers ? serverOnly : []),
+      ...(config.code ? codeOnly : []),
     ];
     expect(needed.filter((key) => !(`${channel}${key}` in copy))).toEqual([]);
   });
@@ -47,5 +50,14 @@ describe('chat channel registry', () => {
     for (const channel of chatChannels)
       expect(chatConfig(channel).link.hosts.length).toBeGreaterThan(0);
     expect(guided.length).toBeGreaterThan(0);
+  });
+
+  test('Signal is a guided, code-linked channel that opens signal.me', () => {
+    expect(chatConfig('signal')).toMatchObject({
+      name: 'Signal',
+      guided: true,
+      code: true,
+      link: { hosts: ['signal.me'], path: '/' },
+    });
   });
 });

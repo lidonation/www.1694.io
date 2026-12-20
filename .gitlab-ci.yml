@@ -424,6 +424,7 @@ app-preview:
         --set backend.votingCenterSurveyPublishEnabled="${VOTING_CENTER_SURVEY_PUBLISH_ENABLED:-false}" \
         --set backend.adderNotificationsEnabled="${PREVIEW_ADDER_NOTIFICATIONS_ENABLED:-false}" \
         --set adderStream.enabled="${PREVIEW_ADDER_STREAM_ENABLED:-false}" \
+        --set signalCli.enabled="${PREVIEW_SIGNAL_ENABLED:-false}" \
         --set-string adderStream.startPoint="${PREVIEW_ADDER_START_POINT:-}" \
         --set backend.replicaCount=1 \
         --set frontend.replicaCount=1 \
@@ -520,6 +521,7 @@ production:
         --set backend.actionTurnoutEnabled="${GATEWAY_ACTION_TURNOUT:-true}" \
         --set backend.adderNotificationsEnabled="${MAINNET_ADDER_NOTIFICATIONS_ENABLED:-false}" \
         --set adderStream.enabled="${MAINNET_ADDER_STREAM_ENABLED:-false}" \
+        --set signalCli.enabled="${MAINNET_SIGNAL_ENABLED:-false}" \
         --set-string adderStream.startPoint="${MAINNET_ADDER_START_POINT:-}" \
         --set backend.replicaCount=1 \
         --set frontend.replicaCount=2 \

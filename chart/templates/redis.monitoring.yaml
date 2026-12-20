@@ -1,0 +1,111 @@
+{{- if and .Values.redis.enabled .Values.redis.ha.enabled .Values.redis.monitoring.enabled }}
+{{- $ns := .Values.namespace }}
+{{- $name := "www-1694-redis-ha" }}
+{{- /* The operator creates <name>-metrics for the exporter sidecars; it is not
+     a chart object, so select it by the labels the operator stamps on it. A
+     ServiceMonitor names its job after the Service, so job="<name>-metrics". */}}
+{{- $job := printf "%s-metrics" $name }}
+{{- $sel := printf "namespace=%q,job=%q" $ns $job }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ $name }}
+  namespace: {{ $ns }}
+  labels:
+    app.kubernetes.io/name: www-1694-redis
+    app.kubernetes.io/component: monitoring
+    app.kubernetes.io/part-of: {{ $.Chart.Name }}
+spec:
+  selector:
+    matchLabels:
+      app: {{ $name }}
+      app.kubernetes.io/component: metrics
+  endpoints:
+    - port: redis-exporter
+      path: /metrics
+      interval: 30s
+      scrapeTimeout: 10s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ $name }}-alerts
+  namespace: {{ $ns }}
+  labels:
+    # rancher-monitoring selects every PrometheusRule in every namespace.
+    app.kubernetes.io/name: www-1694-redis-alerts
+    app.kubernetes.io/component: monitoring
+    app.kubernetes.io/part-of: {{ $.Chart.Name }}
+spec:
+  groups:
+    - name: www-1694-redis.rules
+      rules:
+        - alert: Www1694RedisDown
+          # `or vector(0)` also fires when the scrape target disappears entirely.
+          expr: (sum(redis_up{ {{- $sel -}} }) or vector(0)) < {{ .Values.redis.ha.replicas }}
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Redis instance down ({{ $ns }}/{{ $name }})"
+            description: "Fewer than {{ .Values.redis.ha.replicas }} Redis instances report redis_up == 1 for 5m."
+        - alert: Www1694RedisNoMaster
+          expr: (count(redis_instance_info{ {{- $sel -}} ,role="master"}) or vector(0)) < 1
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Redis has no master ({{ $ns }}/{{ $name }})"
+            description: "No instance reports role=master for 2m; queues, cache and limits are read-only or down."
+        - alert: Www1694RedisFailover
+          # The master pod changed: a Sentinel failover (or a restart of the master).
+          expr: count(count by (pod) (max_over_time(redis_instance_info{ {{- $sel -}} ,role="master"}[15m]))) > 1
+          labels:
+            severity: warning
+          annotations:
+            summary: "Redis failover ({{ $ns }}/{{ $name }})"
+            description: "More than one pod held the master role in the last 15m. Check Sentinel logs and why the old master went away."
+        - alert: Www1694RedisReplicaMissing
+          expr: max(redis_connected_slaves{ {{- $sel -}} }) < {{ sub (int .Values.redis.ha.replicas) 1 }}
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Redis replica not connected ({{ $ns }}/{{ $name }})"
+            description: "The master has fewer than {{ sub (int .Values.redis.ha.replicas) 1 }} connected replicas for 10m. min-replicas-to-write is 1, so losing the last one blocks writes."
+        - alert: Www1694RedisMemoryHigh
+          # noeviction: at maxmemory Redis refuses writes, so queue adds fail.
+          expr: max(redis_memory_used_bytes{ {{- $sel -}} } / (redis_memory_max_bytes{ {{- $sel -}} } > 0)) > 0.80
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Redis memory above 80% of maxmemory ({{ $ns }}/{{ $name }})"
+            description: "maxmemory-policy is noeviction; at 100% Redis rejects writes (BullMQ jobs, cache, limits). Find keys without a TTL or raise redis.maxmemory."
+        - alert: Www1694RedisMemoryCritical
+          expr: max(redis_memory_used_bytes{ {{- $sel -}} } / (redis_memory_max_bytes{ {{- $sel -}} } > 0)) > 0.95
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Redis memory above 95% of maxmemory ({{ $ns }}/{{ $name }})"
+            description: "Writes will soon be refused (noeviction)."
+        - alert: Www1694RedisRejectingWrites
+          expr: sum(increase(redis_errors_total{ {{- $sel -}} ,err=~"OOM|NOREPLICAS|READONLY|MISCONF"}[10m])) > 0
+          labels:
+            severity: critical
+          annotations:
+            summary: "Redis is rejecting writes ({{ $ns }}/{{ $name }})"
+            description: "OOM, NOREPLICAS, READONLY or MISCONF errors in the last 10m."
+        - alert: Www1694RedisKeysWithoutTTL
+          # db0 holds BullMQ (no TTLs by design); cache (db1) and limits (db2)
+          # must always expire, or noeviction lets them fill the instance.
+          expr: max by (db) (redis_db_keys{ {{- $sel -}} ,db=~"db1|db2"} - redis_db_keys_expiring{ {{- $sel -}} ,db=~"db1|db2"}) > 100
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Redis keys without a TTL in {{ `{{ $labels.db }}` }} ({{ $ns }}/{{ $name }})"
+            description: "Cache and limit keys must expire; more than 100 persistent keys for 30m."
+{{- end }}

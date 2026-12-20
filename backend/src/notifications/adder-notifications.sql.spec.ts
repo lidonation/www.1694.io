@@ -20,6 +20,7 @@ import { AdderNotifications1797001007000 } from '../migrations/1797001007000-Add
 import { DelegatedDrepVoteNotices1797001104000 } from '../migrations/1797001104000-DelegatedDrepVoteNotices';
 import { FollowedVoteLabels1797001105000 } from '../migrations/1797001105000-FollowedVoteLabels';
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
+import { SignalNotifications1797001107000 } from '../migrations/1797001107000-SignalNotifications';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
 import { AdderNotifications, FOLLOWER_BATCH } from './adder-notifications';
@@ -147,6 +148,7 @@ beforeAll(async () => {
     await new FollowedVoteLabels1797001105000().up(runner);
     await new DiscordNotifications1797001016754().up(runner);
     await new GovernanceActionNotices1797001101000().up(runner);
+    await new SignalNotifications1797001107000().up(runner);
     await new NotificationPreferences1797001015000().up(runner);
   } finally {
     await runner.release();
