@@ -719,6 +719,63 @@ function advanceReview(sponsored = false, donate = false) {
 }
 
 test.each([false, true])(
+  'lets a DRep sign with Cardano Signer, cardano-cli or a file from a wallet without the DRep key (sponsored: %s)',
+  async (sponsoredFee) => {
+    session.read.mockReturnValue({
+      data: {
+        role: 'drep',
+        credential: drepKeyHashToBech32(ed25519KeyHash('ab'.repeat(32))),
+      },
+    });
+    const enable = vi.fn(async () => wallet);
+    const wallet = {
+      getNetworkId: async () => CONFIGURED_NETWORK_ID,
+      getExtensions: async () => [],
+      getUtxos: async () => ['funding-cbor'],
+      getChangeAddress: async () => 'change-address',
+    };
+    vi.stubGlobal('cardano', {
+      fixture: { name: 'Test wallet', enable },
+    });
+    vi.mocked(buildSurveyAnswer).mockResolvedValueOnce({
+      ...walletDraft,
+      mode: sponsoredFee ? 'sponsored' : 'self-pay',
+      signing: 'offline',
+      batchId: '5f0b7a52-6f1e-4f43-9d4c-0c7cbd1c2f10',
+    } as never);
+    show({ eligible_roles: [0] });
+    fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'First' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+    advanceReview(sponsoredFee);
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Cardano Signer, cardano-cli or a file',
+      }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Use Test wallet' }),
+    );
+    expect(
+      await screen.findByText(
+        /sent once the DRep signature and the fee payment are verified/,
+      ),
+    ).toBeVisible();
+    expect(buildSurveyAnswer).toHaveBeenCalledWith(
+      hash,
+      0,
+      expect.anything(),
+      expect.objectContaining({
+        mode: sponsoredFee ? 'sponsored' : 'self-pay',
+      }),
+      'offline',
+    );
+    expect(enable).toHaveBeenCalledWith(undefined);
+    expect(signVotingFees).not.toHaveBeenCalled();
+  },
+);
+
+test.each([false, true])(
   'reviews the DRep fee and detects indexing separately from confirmation (later page: %s)',
   async (laterPage) => {
     session.read.mockReturnValue({

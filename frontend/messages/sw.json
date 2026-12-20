@@ -225,7 +225,12 @@
       "chainConfirmed": "Muamala umethibitishwa kwenye Cardano",
       "indexing": "Jibu lako litaonekana kwenye Majibu baada ya faharasa ya utafiti kusasishwa.",
       "indexed": "Jibu lako sasa linaonekana kwenye Majibu.",
-      "refreshResponses": "Angalia kama jibu lako limeonekana"
+      "refreshResponses": "Angalia kama jibu lako limeonekana",
+      "signWith": "Utasaini vipi kama DRep?",
+      "signWithWallet": "Kwenye wallet yangu",
+      "signWithOffline": "Cardano Signer, cardano-cli au faili",
+      "offlineHelp": "Utasaini sehemu ya DRep kwa Cardano Signer, cardano-cli au faili lililosainiwa katika hatua inayofuata.",
+      "offlineSent": "Jibu lako litatumwa mara saini ya DRep na malipo ya ada yatakapothibitishwa."
     },
     "answerForm": {
       "answerAs": "Jibu kwa jukumu la",

@@ -651,6 +651,33 @@ describe('public answer', () => {
     expect(ipfs.uploadAttachmentToIPFS).not.toHaveBeenCalled();
   });
 
+  it('keeps a DRep’s answer for Cardano Signer, cardano-cli or file signing when asked', async () => {
+    sessions.requireSurvey.mockResolvedValueOnce(drepIdentity());
+    surveys.detail.mockResolvedValueOnce({ data: survey });
+    const built = await service.answer(scope, tx, 1, {
+      ...input,
+      signing: 'offline',
+    });
+    expect(built).toMatchObject({
+      signing: 'offline',
+      batchId: '5f0b7a52-6f1e-4f43-9d4c-0c7cbd1c2f10',
+    });
+    expect(store.save).not.toHaveBeenCalled();
+    expect(store.replaceHeld).toHaveBeenCalled();
+  });
+
+  it('refuses offline signing for roles without an offline witness route', async () => {
+    await expect(
+      service.answer(scope, tx, 1, {
+        ...input,
+        role: 'stakeholder',
+        signing: 'offline',
+      }),
+    ).rejects.toMatchObject({
+      response: { code: 'offline_signing_unavailable' },
+    });
+  });
+
   it('refuses a session change and a choice outside the live definition', async () => {
     expect(
       await code(

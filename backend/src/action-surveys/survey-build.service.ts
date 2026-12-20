@@ -157,6 +157,10 @@ export class SurveyBuildService {
     index: number,
     input: PublicAnswerRequest,
   ) {
+    // Only the DRep key has an offline witness route; stake and keyholder keys sign in a wallet.
+    const offline = input.signing === 'offline';
+    if (offline && input.role !== 'drep')
+      return feeError('offline_signing_unavailable', 422);
     const choice = feeChoiceSchema.safeParse(input.payment);
     if (!choice.success) return feeError('invalid_fee_choice', 422);
     const prepared = await this.fees.prepareSurveyBuild(request, choice.data);
@@ -200,7 +204,7 @@ export class SurveyBuildService {
       return feeError('survey_response_unavailable', 422);
     const problem = surveyAnswersProblem(input.answers, rules);
     if (problem) return feeError(problem, 422);
-    const ttl = transactionTtl(prepared, epoch);
+    const ttl = transactionTtl(prepared, epoch, offline);
     const answers = publicAnswerItems(input.answers);
     const measure = (rationale?: { uri: string; hash: string }) =>
       prepared.measure(
@@ -215,6 +219,7 @@ export class SurveyBuildService {
               rationale,
             },
           ]),
+          offline,
         ),
         { ttl },
       );
@@ -228,7 +233,7 @@ export class SurveyBuildService {
       const anchor = await uploadCip100Rationale(this.ipfs, input.rationale);
       if (anchor) draft = measure({ uri: anchor.url, hash: anchor.hash });
     }
-    return this.keep(prepared, draft);
+    return this.keep(prepared, draft, offline);
   }
 
   private async plan(
@@ -298,8 +303,9 @@ export class SurveyBuildService {
   private async keep(
     prepared: Prepared,
     draft: ReturnType<Prepared['measure']>,
+    offline = false,
   ) {
-    if (!isOfflineVoterRole(prepared.identity.role)) {
+    if (!offline && !isOfflineVoterRole(prepared.identity.role)) {
       return { ...(await prepared.save(draft)), signing: 'wallet' as const };
     }
     // A pool or committee key signs away from the browser, through the role-vote
@@ -358,10 +364,12 @@ function ownerKey(prepared: Prepared) {
 function intent(
   prepared: Prepared,
   payload: ReturnType<typeof definitionPayload>,
+  offlineWitness = false,
 ): VotingIntent {
   return {
     role: prepared.identity.role,
     metadata: encodeCip179Metadata(payload),
+    ...(offlineWitness ? { offlineWitness } : {}),
   };
 }
 
@@ -374,12 +382,14 @@ function intent(
 function transactionTtl(
   prepared: Prepared,
   epoch: z.infer<typeof epochWindow>,
+  offline = false,
 ) {
   const { slot, time } = prepared.tip;
   if (time === undefined) return feeError('chain_unavailable', 503);
-  const ttl = isOfflineVoterRole(prepared.identity.role)
-    ? slot + (epoch.end_time - time) - 1
-    : batchTtl({ slot, time }, epoch.end_time);
+  const ttl =
+    offline || isOfflineVoterRole(prepared.identity.role)
+      ? slot + (epoch.end_time - time) - 1
+      : batchTtl({ slot, time }, epoch.end_time);
   if (ttl === null || ttl <= slot) return feeError('epoch_ending', 409);
   return ttl;
 }

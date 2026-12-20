@@ -11,6 +11,7 @@ export const publicAnswerRequest = z.strictObject({
   credential: z.string().min(1).max(256),
   payment: z.unknown(),
   rationale: z.string().max(5000).optional(),
+  signing: z.enum(['wallet', 'offline']).optional(),
   answers: z
     .array(
       z.union([

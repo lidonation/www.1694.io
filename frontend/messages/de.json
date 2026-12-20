@@ -225,7 +225,12 @@
       "chainConfirmed": "Transaktion auf Cardano bestätigt",
       "indexing": "Deine Antwort erscheint unter Antworten, sobald der Umfrageindex aktualisiert wurde.",
       "indexed": "Deine Antwort steht jetzt unter Antworten.",
-      "refreshResponses": "Nach deiner Antwort suchen"
+      "refreshResponses": "Nach deiner Antwort suchen",
+      "signWith": "Wie unterschreibst du als DRep?",
+      "signWithWallet": "In meiner Wallet",
+      "signWithOffline": "Cardano Signer, cardano-cli oder eine Datei",
+      "offlineHelp": "Den DRep-Teil unterschreibst du im nächsten Schritt mit Cardano Signer, cardano-cli oder einer signierten Datei.",
+      "offlineSent": "Deine Antwort wird gesendet, sobald die DRep-Signatur und die Gebührenzahlung geprüft sind."
     },
     "answerForm": {
       "answerAs": "Antworten als",
