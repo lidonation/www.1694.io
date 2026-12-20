@@ -123,6 +123,7 @@ export function Table<Row>({
   getRowClassName,
   renderCard,
   scrollRegion = true,
+  fullHeight = false,
 }: TableProps<Row>) {
   const listLabel = useId();
   const region = useScrollRegion(caption, scrollRegion);
@@ -135,6 +136,7 @@ export function Table<Row>({
         className={cx(
           'rounded-medium border-border-subtle bg-surface-raised hidden border',
           tableFrom === 'lg' ? 'lg:block' : 'md:block',
+          fullHeight && 'max-h-none',
         )}
       >
         <table

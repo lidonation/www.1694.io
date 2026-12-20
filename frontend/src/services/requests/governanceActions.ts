@@ -62,7 +62,7 @@ export function getGovernanceActions(
   signal?: AbortSignal,
 ) {
   const params = writeActionListParams(state);
-  params.set('pageSize', '10');
+  params.set('pageSize', '15');
   return read('/governance-actions', governanceActionsPage, params, signal);
 }
 
