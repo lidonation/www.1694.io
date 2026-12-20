@@ -24,6 +24,7 @@ import {
 } from './cycle-summary-evidence';
 import type { FundingCycle, FundingGroup } from './funding-groups.schema';
 import { FundingGroupsService } from './funding-groups.service';
+import { cyclePollThreshold } from '../governance/thresholds';
 
 export const MANDATE_TALLY_READER = Symbol('MANDATE_TALLY_READER');
 export type MandateTallyReader = (
@@ -191,7 +192,11 @@ function openSummary(
     stepDeadline.safeParse(end.value).success
       ? { ...step, value: { key: step.value, endsAt: end.value } }
       : notImported('No current step with a deadline has been imported.');
-  const threshold = cycle.pollThreshold;
+  const threshold = cyclePollThreshold(
+    cycle.groupSlug,
+    cycle.slug,
+    cycle.pollThreshold,
+  );
   const above = count('above_threshold_count');
   return {
     ...base,

@@ -10,6 +10,7 @@ import type {
   VotingBody,
 } from 'src/common/governance-tally.types';
 import { drepIdAliasKey } from './drep-stake.util';
+import { thresholdFor, withDisplayThresholds } from './thresholds';
 
 const BODY_RULES: Readonly<Record<string, readonly VotingBody[]>> = {
   no_confidence: ['drep', 'spo'],
@@ -24,16 +25,17 @@ export const GOVERNANCE_ACTION_TYPES: readonly string[] = Object.freeze(
   Object.keys(BODY_RULES),
 );
 
-const ACTION_THRESHOLDS: Readonly<Record<string, readonly [string, string?]>> =
-  {
-    no_confidence: ['dvt_motion_no_confidence', 'pvt_motion_no_confidence'],
-    new_constitution: ['dvt_update_to_constitution'],
-    hard_fork_initiation: [
-      'dvt_hard_fork_initiation',
-      'pvt_hard_fork_initiation',
-    ],
-    treasury_withdrawals: ['dvt_treasury_withdrawal'],
-  };
+export const ACTION_THRESHOLDS: Readonly<
+  Record<string, readonly [string, string?]>
+> = {
+  no_confidence: ['dvt_motion_no_confidence', 'pvt_motion_no_confidence'],
+  new_constitution: ['dvt_update_to_constitution'],
+  hard_fork_initiation: [
+    'dvt_hard_fork_initiation',
+    'pvt_hard_fork_initiation',
+  ],
+  treasury_withdrawals: ['dvt_treasury_withdrawal'],
+};
 // Conway PParams.hs PPGroup assignments. Aliases cover ledger JSON and Blockfrost.
 const PARAMETER_GROUPS = {
   network: [
@@ -76,7 +78,7 @@ const PARAMETER_GROUPS = {
   ],
 } as const;
 const normalize = (key: string) => key.replace(/_/g, '').toLowerCase();
-const groups = new Map<string, string>();
+export const groups = new Map<string, string>();
 for (const [group, rows] of Object.entries(PARAMETER_GROUPS)) {
   for (const aliases of rows)
     for (const alias of aliases.split('|')) groups.set(normalize(alias), group);
@@ -101,7 +103,7 @@ const object = (value: unknown): Record<string, unknown> | null =>
     ? (value as Record<string, unknown>)
     : null;
 
-function parameterUpdate(description: unknown) {
+export function parameterUpdate(description: unknown) {
   const outer = object(description);
   if (!outer) return null;
   const contents = outer.contents;
@@ -150,7 +152,7 @@ export function lovelaceAmount(value: unknown): bigint | null {
     ? BigInt(value)
     : null;
 }
-function fraction(value: unknown): number | null {
+export function fraction(value: unknown): number | null {
   if (
     typeof value !== 'number' &&
     !(typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value))
@@ -262,124 +264,6 @@ function aggregateRatio(
   };
 }
 
-function thresholdFor(
-  body: VotingBody,
-  action: TallyAction,
-  context: TallyContext,
-  update: string[] | null,
-): number | null {
-  if (action.governance_type === 'info_action') return null;
-  if (body === 'committee') {
-    const f = fraction(context.committeeThreshold);
-    return f === null ? null : f * 100;
-  }
-  const params = context.parameters;
-  if (!params) return null;
-  let names: string[];
-  if (action.governance_type === 'new_committee') {
-    if (!context.committeeConfidence) return null;
-    names = [
-      `${body === 'drep' ? 'dvt' : 'pvt'}_committee_${context.committeeConfidence}`,
-    ];
-  } else if (action.governance_type === 'parameter_change' && body === 'spo') {
-    // Pools only ever vote on security-relevant changes, under one threshold.
-    names = ['pvtpp_security_group'];
-  } else if (action.governance_type === 'parameter_change') {
-    if (!update || update.some((key) => !groups.has(key))) return null;
-    names = [
-      ...new Set(update.map((key) => `dvt_p_p_${groups.get(key)}_group`)),
-    ];
-  } else {
-    const name =
-      ACTION_THRESHOLDS[action.governance_type ?? '']?.[
-        body === 'drep' ? 0 : 1
-      ];
-    if (!name) return null;
-    names = [name];
-  }
-  const values = names.map((name) => fraction(params[name]));
-  return values.some((v) => v === null) ? null : Math.max(...values) * 100;
-}
-
-// Koios epoch_params and committee_info: Mainnet epoch 674, Preview epoch 1514.
-// These values are for display only, never for ratification calculations.
-const FALLBACK_THRESHOLDS = {
-  dvt_motion_no_confidence: 0.67,
-  dvt_committee_normal: 0.67,
-  dvt_committee_no_confidence: 0.6,
-  dvt_update_to_constitution: 0.75,
-  dvt_hard_fork_initiation: 0.6,
-  dvt_p_p_network_group: 0.67,
-  dvt_p_p_economic_group: 0.67,
-  dvt_p_p_technical_group: 0.67,
-  dvt_p_p_gov_group: 0.75,
-  dvt_treasury_withdrawal: 0.67,
-  pvt_motion_no_confidence: 0.51,
-  pvt_committee_normal: 0.51,
-  pvt_committee_no_confidence: 0.51,
-  pvt_hard_fork_initiation: 0.51,
-  pvtpp_security_group: 0.51,
-};
-
-export function withDisplayThresholds(
-  tally: GovernanceTally,
-  action: TallyAction,
-  context: TallyContext,
-  network: string | undefined,
-): GovernanceTally {
-  // Protocol 10 activation: don't apply current defaults to bootstrap or history.
-  const start =
-    network === 'mainnet' ? 537 : network === 'preview' ? 743 : null;
-  if (
-    start === null ||
-    context.epoch === null ||
-    context.epoch < start ||
-    tally.tallyState !== 'open' ||
-    tally.bootstrapPhase === true ||
-    action.governance_type === 'info_action'
-  )
-    return tally;
-
-  const parameters = { ...FALLBACK_THRESHOLDS };
-  for (const name of Object.keys(parameters) as (keyof typeof parameters)[]) {
-    parameters[name] = fraction(context.parameters?.[name]) ?? parameters[name];
-  }
-  const defaults = { ...context, parameters };
-  const update = parameterUpdate(action.governance_description);
-  return {
-    ...tally,
-    tallies: tally.tallies.map((row) => {
-      if (row.threshold !== null) return row;
-      let fallbackThreshold: number | null;
-      if (row.body === 'committee') {
-        // A known vacant committee has no quorum to display.
-        fallbackThreshold =
-          context.committeeConfidence === null ? (2 / 3) * 100 : null;
-      } else if (
-        action.governance_type === 'new_committee' &&
-        !defaults.committeeConfidence
-      ) {
-        const normal = thresholdFor(
-          row.body,
-          action,
-          { ...defaults, committeeConfidence: 'normal' },
-          update,
-        );
-        const noConfidence = thresholdFor(
-          row.body,
-          action,
-          { ...defaults, committeeConfidence: 'no_confidence' },
-          update,
-        );
-        fallbackThreshold = normal === noConfidence ? normal : null;
-      } else {
-        fallbackThreshold = thresholdFor(row.body, action, defaults, update);
-      }
-      return fallbackThreshold === null ? row : { ...row, fallbackThreshold };
-    }),
-  };
-}
-
 /** Votes arrive in descending chain order; aliases must never create a second member. */
 function committeeChoices(
   members: CommitteeMember[],
@@ -407,8 +291,13 @@ export function calculateTally(
   allVotes: TallyVote[],
   context: TallyContext,
   includeCommitteeNonVoters = false,
-): GovernanceTally & { committeeDidNotVote?: number | null } {
+): GovernanceTally & {
+  committeeDidNotVote?: number | null;
+  /** Seated, eligible members (cold credentials) without a counted vote. */
+  committeeNonVoters?: string[] | null;
+} {
   let committeeDidNotVote: number | null = null;
+  let committeeNonVoters: string[] | null = null;
   const type = action.governance_type ?? '';
   const update =
     type === 'parameter_change'
@@ -495,7 +384,34 @@ export function calculateTally(
     } else if (body === 'committee') {
       if (context.committeeMembers && context.epoch !== null) {
         const eligible = context.committeeMembers.filter((m) => m.eligible);
-        const choices = committeeChoices(context.committeeMembers, votes);
+        const counts = aggregate?.committee;
+        const cast = counts ? counts.yes + counts.no + counts.abstain : 0;
+        if (
+          context.committeeVotesUnavailable &&
+          counts &&
+          cast <= eligible.length
+        ) {
+          // No per-member votes: partition the known seats by counted totals.
+          membersSeated = eligible.length;
+          seatedYes = counts.yes;
+          seatedAbstain = counts.abstain;
+          seatedNo = membersSeated - seatedYes - seatedAbstain;
+          seatedNotVoted = membersSeated - cast;
+          if (includeCommitteeNonVoters) committeeDidNotVote = seatedNotVoted;
+          const denominator = BigInt(seatedYes + seatedNo);
+          ratio = {
+            yesPercentage: sharePercentage(BigInt(seatedYes), denominator),
+            noPercentage: sharePercentage(BigInt(seatedNo), denominator),
+            explicitNoPercentage: sharePercentage(
+              BigInt(counts.no),
+              denominator,
+            ),
+          };
+        }
+        const choices =
+          membersSeated === null
+            ? committeeChoices(context.committeeMembers, votes)
+            : null;
         if (choices) {
           membersSeated = eligible.length;
           seatedYes = eligible.filter(
@@ -506,7 +422,12 @@ export function calculateTally(
           ).length;
           seatedNo = membersSeated - seatedYes - seatedAbstain;
           seatedNotVoted = eligible.filter((m) => !choices.has(m.voter)).length;
-          if (includeCommitteeNonVoters) committeeDidNotVote = seatedNotVoted;
+          if (includeCommitteeNonVoters) {
+            committeeDidNotVote = seatedNotVoted;
+            committeeNonVoters = eligible
+              .filter((m) => !choices.has(m.voter))
+              .map((m) => m.voter);
+          }
           const denominator = seatedYes + seatedNo;
           ratio = {
             yesPercentage: sharePercentage(
@@ -579,13 +500,22 @@ export function calculateTally(
     action.expiration_epoch >= context.epoch
   )
     tallyState = 'open';
+  const tally = withDisplayThresholds(
+    {
+      votingBodies,
+      securityRelevant,
+      bootstrapPhase,
+      tallyState,
+      evaluationEpoch: context.epoch,
+      tallies,
+    },
+    action,
+    context,
+  );
   return {
-    votingBodies,
-    securityRelevant,
-    bootstrapPhase,
-    tallyState,
-    evaluationEpoch: context.epoch,
-    tallies,
-    ...(includeCommitteeNonVoters ? { committeeDidNotVote } : {}),
+    ...tally,
+    ...(includeCommitteeNonVoters
+      ? { committeeDidNotVote, committeeNonVoters }
+      : {}),
   };
 }

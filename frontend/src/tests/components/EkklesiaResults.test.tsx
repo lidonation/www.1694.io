@@ -117,3 +117,28 @@ test('shows the dated certification when the result is certified', () => {
     screen.getByText(/Certified on/).querySelector('time'),
   ).toHaveAttribute('datetime', '2026-06-19T15:47:55.674Z');
 });
+
+test('draws the poll threshold line on the Yes share of Yes + No', () => {
+  const { container } = renderUi(
+    <EkklesiaResults
+      result={{
+        ...abstainOnly,
+        options: [
+          { label: 'Yes', count: 3, votingPower: '700' },
+          { label: 'No', count: 1, votingPower: '300' },
+          { label: 'Abstain', count: 7, votingPower: '5000' },
+        ],
+        threshold: { percent: 67, comparison: 'gte', met: true },
+      }}
+    />,
+  );
+  const share = container.querySelector('[data-poll-yes-share]')!;
+  expect(share).toHaveTextContent('Yes share of Yes + No: 70%');
+  expect(
+    share.querySelector<HTMLElement>('[data-poll-threshold]')!.style
+      .insetInlineStart,
+  ).toContain('67%');
+  expect(share.querySelector('.bg-status-success')).toHaveStyle({
+    width: '70%',
+  });
+});

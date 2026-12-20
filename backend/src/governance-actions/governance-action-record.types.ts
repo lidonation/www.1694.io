@@ -137,6 +137,8 @@ export interface GovernanceActionRecord extends GovernanceActionFreshness {
       noStakeLovelace: string | null;
       abstainStakeLovelace: string | null;
       didNotVoteStakeLovelace: string | null;
+      /** Committee only: who held a seat and cast no ballot (names, else cold credential). */
+      didNotVoteMembers?: string[] | null;
     }>;
   };
   treasury: ActionTreasury | null;

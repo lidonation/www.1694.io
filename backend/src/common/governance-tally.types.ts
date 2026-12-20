@@ -73,6 +73,8 @@ export interface TallyContext {
   drepDistribution: StakeMember[] | null;
   poolDistribution: StakeMember[] | null;
   committeeMembers: CommitteeMember[] | null;
+  /** True when individual committee votes could not be read; seats then come from the aggregate counts. */
+  committeeVotesUnavailable?: boolean;
   /** The gateway's counted totals; when present they replace votes and distributions for counts and stake. */
   aggregate?: TallyAggregate;
 }

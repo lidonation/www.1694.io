@@ -20,6 +20,8 @@
     "optionValue": "Quyền biểu quyết {power} (đơn vị gốc) · {count} phiếu",
     "participants": "Số DRep tham gia theo báo cáo: {count}",
     "abstainers": "Số DRep bỏ phiếu trắng theo báo cáo: {count}",
+    "yesShare": "Tỷ lệ Đồng ý trên Đồng ý + Không: {percent}",
+    "yesShareNone": "Chưa có phiếu Đồng ý hay Không",
     "threshold": "Ngưỡng: {comparator} {percent} quyền biểu quyết Đồng ý và Không đồng ý",
     "thresholdUnknown": "Chưa đánh giá ngưỡng: tổng quyền biểu quyết Đồng ý và Không đồng ý bằng 0 hoặc chưa xác định.",
     "thresholdMet": "Đạt ngưỡng",
@@ -2247,6 +2249,11 @@
       "threshold": "ngưỡng {value}",
       "thresholdUnavailable": "không có dữ liệu ngưỡng",
       "infoThreshold": "không có ngưỡng cho hành động thông tin",
+      "infoRule": {
+        "net_change_limit": "giới hạn thay đổi ròng: cần {value} Đồng ý (TREASURY-01a)",
+        "budget": "ngân sách: cần {value} Đồng ý (Hiến pháp Điều IV)",
+        "proposal": "cần {value} Đồng ý, theo nội dung hành động"
+      },
       "unavailable": "Chưa có kết quả biểu quyết",
       "bootstrap": "Không được tính: hành động này được quyết định trong giai đoạn khởi động, trước khi phiếu DRep được tính.",
       "retry": "Thử tải lại kết quả kiểm phiếu",
