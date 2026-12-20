@@ -104,7 +104,7 @@ export function bodyPoint(
     no: cast === null ? null : percent(weights[1], cast),
     abstain: cast === null ? null : percent(weights[2], cast),
     turnout,
-    threshold: tally.threshold,
+    threshold: tally.threshold ?? tally.fallbackThreshold ?? null,
     denominator,
     reasons: [...new Set(reasons)],
   };
@@ -223,11 +223,12 @@ export function committeePoint(
   if (minimumSize === null) reasons.push('committee_minimum_size_unavailable');
   if (typeof tally?.threshold !== 'number')
     reasons.push('committee_threshold_unavailable');
+  // Display falls back to the hardcoded 2/3 quorum; the reason stays recorded.
   return {
     epoch,
     seated: members?.length ?? null,
     minimumSize,
-    threshold: tally?.threshold ?? null,
+    threshold: tally?.threshold ?? tally?.fallbackThreshold ?? null,
     members,
     reasons,
   };

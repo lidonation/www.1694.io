@@ -17,7 +17,7 @@ import { redisConnectionOptions } from '../common/redis-connection';
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        connection: redisConnectionOptions(configService),
+        connection: redisConnectionOptions(configService, 'queue'),
         defaultJobOptions: {
           removeOnComplete: {
             age: MAX_COMPLETED_JOB_AGE,

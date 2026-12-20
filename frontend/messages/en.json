@@ -20,6 +20,8 @@
     "optionValue": "{power} power (source units) · {count} votes",
     "participants": "Reported DRep participation: {count}",
     "abstainers": "Reported DRep abstainers: {count}",
+    "yesShare": "Yes share of Yes + No: {percent}",
+    "yesShareNone": "No Yes or No votes yet",
     "threshold": "Threshold: {comparator} {percent} of Yes + No voting power",
     "thresholdUnknown": "Threshold not evaluated: Yes + No voting power is zero or incomplete.",
     "thresholdMet": "Threshold met",
@@ -2738,6 +2740,11 @@
       "threshold": "threshold {value}",
       "thresholdUnavailable": "threshold unavailable",
       "infoThreshold": "no threshold for info actions",
+      "infoRule": {
+        "net_change_limit": "net change limit: {value} Yes needed (TREASURY-01a)",
+        "budget": "budget: {value} Yes needed (Constitution Art. IV)",
+        "proposal": "{value} Yes needed, as the action states"
+      },
       "unavailable": "Tally unavailable",
       "bootstrap": "Not counted: this action was decided in the bootstrap phase, before DRep votes counted.",
       "retry": "Try tally again",

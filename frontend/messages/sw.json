@@ -20,6 +20,8 @@
     "optionValue": "Uzito {power} (vipimo vya chanzo) · kura {count}",
     "participants": "Ushiriki wa DRep ulioripotiwa: {count}",
     "abstainers": "DRep waliojizuia walioripotiwa: {count}",
+    "yesShare": "Sehemu ya Ndiyo kati ya Ndiyo + Hapana: {percent}",
+    "yesShareNone": "Bado hakuna kura za Ndiyo au Hapana",
     "threshold": "Kiwango: {comparator} {percent} ya uzito wa Ndiyo na Hapana",
     "thresholdUnknown": "Kiwango hakijatathminiwa: jumla ya uzito wa Ndiyo na Hapana ni sifuri au haijulikani.",
     "thresholdMet": "Kiwango kimefikiwa",
@@ -2247,6 +2249,11 @@
       "threshold": "kiwango {value}",
       "thresholdUnavailable": "kiwango hakipatikani",
       "infoThreshold": "hakuna kiwango kwa hatua za taarifa",
+      "infoRule": {
+        "net_change_limit": "kikomo cha mabadiliko halisi: Ndiyo {value} inahitajika (TREASURY-01a)",
+        "budget": "bajeti: Ndiyo {value} inahitajika (Katiba Ibara IV)",
+        "proposal": "Ndiyo {value} inahitajika, kama hatua inavyosema"
+      },
       "unavailable": "Hesabu haipatikani",
       "bootstrap": "Hazijahesabiwa: hatua hii iliamuliwa katika awamu ya bootstrap, kabla kura za DRep hazijaanza kuhesabiwa.",
       "retry": "Jaribu kupata jumla ya kura tena",

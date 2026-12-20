@@ -76,6 +76,17 @@ analytics:
 
 redis:
   enabled: true
+  image: quay.io/opstree/redis:v8.4.0
+  sentinelImage: quay.io/opstree/redis-sentinel:v8.4.0
+  memoryLimit: "1Gi"
+  # Below memoryLimit, so a full Redis refuses writes instead of being killed.
+  maxmemory: "768mb"
+  # One master, replicas on other nodes, Sentinel failover (templates/redis.ha.yaml).
+  # false keeps the single standalone instance (templates/redis.cluster.yaml).
+  ha:
+    enabled: true
+    replicas: 3
+    sentinels: 3
   storage:
     size: "5Gi"
   # Password lives in the <chart>-redis-auth Secret. It is generated once on

@@ -98,6 +98,7 @@ export class BlockfrostService {
             timeout: 30000,
             maxRedirects: 0,
             responseType: options.responseType || 'json',
+            upstream: 'gateway',
           };
           const response = await lastValueFrom(
             options.method === 'GET'
@@ -348,6 +349,7 @@ export class BlockfrostService {
           maxRedirects: 0,
           maxContentLength: MAX_ANCHOR_BYTES,
           responseType: 'arraybuffer',
+          upstream: 'ipfs',
         }),
       );
       return response.data as Buffer;

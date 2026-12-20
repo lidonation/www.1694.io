@@ -1,4 +1,3 @@
-import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { GatewayActionsModule } from '../governance/gateway-actions.module';
 import { GatewayDelegationCounts } from './gateway-delegation-counts';
@@ -22,7 +21,7 @@ import { DRepVotingPowerHistoryService } from './drep-voting-power-history.servi
 import { DRepPopulationController } from './drep-population.controller';
 
 @Module({
-  imports: [BlockfrostModule, HttpModule, GatewayActionsModule],
+  imports: [BlockfrostModule, GatewayActionsModule],
   exports: [GatewayTreasuryDonations],
   controllers: [
     AnalyticsController,

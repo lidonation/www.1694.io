@@ -9,6 +9,7 @@ import {
   type CommitteeEpochSnapshot,
 } from '../common/committee-epoch.types';
 import type { SnapshotNetwork } from './snapshot-network';
+import { hardcodedCommitteeSnapshot } from './committee-roster';
 
 /** `data` of `GET /api/v2/governance/committee?epoch=` (infrastructure !452). */
 export interface GatewayCommittee {
@@ -274,7 +275,7 @@ export async function loadGatewayCommittees(
       logger.warn(
         `Gateway serves ${served}; committee reads expect ${network}`,
       );
-    return result;
+    return withHardcodedRoster(result, network, evaluationEpochs);
   }
   const voteEpochs = [
     ...new Set(
@@ -323,6 +324,20 @@ export async function loadGatewayCommittees(
         `Committee for epoch ${epoch} refused: ${error instanceof Error ? error.message : 'unknown error'}`,
       );
     }
+  }
+  return withHardcodedRoster(result, network, evaluationEpochs);
+}
+
+/** Epochs the gateway left unanswered fall back to the hardcoded roster. */
+function withHardcodedRoster(
+  result: Map<number, CommitteeEpochSnapshot>,
+  network: SnapshotNetwork,
+  epochs: number[],
+): Map<number, CommitteeEpochSnapshot> {
+  for (const epoch of epochs) {
+    if (result.has(epoch)) continue;
+    const roster = hardcodedCommitteeSnapshot(network, epoch);
+    if (roster) result.set(epoch, validateCommitteeSnapshot(roster, network));
   }
   return result;
 }

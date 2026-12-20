@@ -20,6 +20,8 @@
     "optionValue": "投票力 {power}（元データの単位） · {count} 票",
     "participants": "報告された DRep の参加数：{count}",
     "abstainers": "報告された DRep の棄権数：{count}",
+    "yesShare": "賛成＋反対に占める賛成の割合：{percent}",
+    "yesShareNone": "賛成・反対の投票はまだありません",
     "threshold": "しきい値：賛成と反対の投票力の合計の {comparator} {percent}",
     "thresholdUnknown": "賛成・反対の投票力の合計がゼロまたは不明のため、しきい値は未判定です。",
     "thresholdMet": "しきい値を達成",
@@ -2247,6 +2249,11 @@
       "threshold": "しきい値 {value}",
       "thresholdUnavailable": "しきい値を取得できません",
       "infoThreshold": "情報アクションにしきい値はありません",
+      "infoRule": {
+        "net_change_limit": "純変更上限：賛成{value}が必要（TREASURY-01a）",
+        "budget": "予算：賛成{value}が必要（憲法第IV条）",
+        "proposal": "アクションの記載どおり賛成{value}が必要"
+      },
       "unavailable": "集計を取得できません",
       "bootstrap": "集計対象外：このアクションはDRepの票が数えられる前のブートストラップ段階で決定されました。",
       "retry": "集計を再取得",

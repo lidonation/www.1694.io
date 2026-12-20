@@ -1,3 +1,4 @@
+import { outboundFetch } from '../common/http/http-client';
 import {
   Injectable,
   Logger,
@@ -107,7 +108,8 @@ export class BudgetSyncAlertService implements OnModuleInit, OnModuleDestroy {
       ) {
         throw new Error('Invalid Slack incoming webhook');
       }
-      const response = await fetch(webhook, {
+      const response = await outboundFetch(webhook, {
+        upstream: 'slack',
         method: 'POST',
         redirect: 'error',
         signal: AbortSignal.timeout(5000),

@@ -10,6 +10,7 @@ import {
 import { hasGatewayProvenance } from './gateway-provenance';
 import { RequestBudget } from './request-budget';
 import { BlockfrostUTXO } from 'src/miscellaneous/misc.types';
+import type { HttpCacheOptions } from 'src/common/http/http-cache-policy';
 
 export const DREP_DIRECTORY_PAGE_SIZE = 100;
 /** Blockfrost's default page size for address UTxOs. */
@@ -19,6 +20,38 @@ export const ADDRESS_UTXO_PAGE_SIZE = 100;
 // longer deadline (such as search's 8s) is never cut short.
 const GATEWAY_GOVERNANCE_DEFAULT_TIMEOUT_MS = 8_000;
 const GATEWAY_GOVERNANCE_MAX_TIMEOUT_MS = 30_000;
+
+const GATEWAY_UPSTREAM = 'gateway';
+const DAY = 24 * 60 * 60;
+
+/**
+ * Cache rules for the Blockfrost-compatible reads. Wallet, tip and submit
+ * paths must always be live, or a transaction is built from spent UTxOs;
+ * content-addressed records never change; everything else takes the gateway
+ * default from HTTP_CACHE_TTLS.
+ */
+export const gatewayCachePolicy = (
+  endpoint: string,
+  live?: boolean,
+): HttpCacheOptions | undefined => {
+  const path = endpoint.split('?')[0];
+  if (
+    live ||
+    /^\/(?:addresses|accounts)\//.test(path) ||
+    /^\/(?:blocks|epochs)\/latest$/.test(path) ||
+    path === '/tx/submit'
+  )
+    return { bypass: true };
+  if (/^\/epochs\/latest\/parameters$/.test(path)) return { ttl: 5 * 60 };
+  if (
+    /^\/epochs\/\d+\/parameters$/.test(path) ||
+    /^\/scripts\/[^/]+(?:\/json)?$/.test(path) ||
+    /^\/blocks\/[0-9a-f]{64}$/.test(path) ||
+    /^\/txs\//.test(path)
+  )
+    return { ttl: DAY };
+  return undefined;
+};
 
 interface BlockfrostConfig {
   url: string;
@@ -90,6 +123,8 @@ export class BlockfrostService {
             headers: { project_id: config.projectId, ...options.headers },
             timeout: 30000,
             maxRedirects: 0,
+            upstream: GATEWAY_UPSTREAM,
+            cache: gatewayCachePolicy(options.endpoint, options.live),
           };
           const response = await lastValueFrom(
             options.method === 'GET'
@@ -169,6 +204,8 @@ export class BlockfrostService {
     route: string,
     query: Record<string, string | number | readonly string[] | undefined> = {},
     signal?: AbortSignal,
+    /** Per-caller cache rule; omitted uses the gateway default TTL. */
+    cache?: HttpCacheOptions,
   ): Promise<GatewayGovernanceEnvelope<T>> {
     if (!/^[a-z0-9-]+(?:\/[A-Za-z0-9_-]+)*$/.test(route))
       throw new GatewayGovernanceUnavailable(route, null);
@@ -191,6 +228,8 @@ export class BlockfrostService {
             ? GATEWAY_GOVERNANCE_MAX_TIMEOUT_MS
             : GATEWAY_GOVERNANCE_DEFAULT_TIMEOUT_MS,
           signal,
+          upstream: GATEWAY_UPSTREAM,
+          cache,
           maxRedirects: 0,
           maxContentLength: 8 * 1024 * 1024,
         }),
@@ -241,6 +280,9 @@ export class BlockfrostService {
           timeout: 1500,
           signal,
           maxRedirects: 0,
+          upstream: GATEWAY_UPSTREAM,
+          // Live stake is read for its freshness; never answer it from cache.
+          cache: { bypass: true },
           maxContentLength: 4 * 1024 * 1024,
         },
       ),
@@ -278,6 +320,7 @@ export class BlockfrostService {
           headers: { project_id: this.primaryConfig.projectId },
           timeout: 3000,
           maxRedirects: 0,
+          upstream: GATEWAY_UPSTREAM,
           maxContentLength: 2 * 1024 * 1024,
         }),
       );
@@ -356,6 +399,7 @@ export class BlockfrostService {
         signal,
         maxRedirects: 0,
         maxContentLength: 4 * 1024 * 1024,
+        upstream: GATEWAY_UPSTREAM,
       }),
     );
     if (

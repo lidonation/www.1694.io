@@ -46,6 +46,9 @@ type Query = {
   kind?: PollEvent['kind'];
 };
 
+/** Pulse is a live feed: keep its gateway pages a minute, not the 5-minute default. */
+export const PULSE_CACHE = { ttl: 60 } as const;
+
 /** Each request is verified by BlockfrostService. No responder identity enters this projection. */
 export async function readPollEvents(
   chain: BlockfrostService,
@@ -62,6 +65,8 @@ export async function readPollEvents(
       const answer = await chain.readGatewayGovernance<unknown>(
         'surveys/activity',
         { ...query, limit: PAGE, ...(after ? { after, at: undefined } : {}) },
+        undefined,
+        PULSE_CACHE,
       );
       const data = z.array(event).max(PAGE).parse(answer.data);
       for (const row of data) {

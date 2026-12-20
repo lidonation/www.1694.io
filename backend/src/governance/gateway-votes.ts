@@ -14,6 +14,7 @@ import {
   unavailableCommittee,
 } from './committee-epoch';
 import { FAILED_READ_MS, loadGatewayCommittees } from './committee-gateway';
+import { hardcodedCommitteeSnapshot } from './committee-roster';
 import {
   actionRef,
   CHAIN_CACHE,
@@ -23,7 +24,7 @@ import {
   type GatewayAction,
 } from './gateway-actions';
 import { gatewayFailureReason } from './gateway-failure';
-import { calculateTally, withDisplayThresholds } from './governance-tally';
+import { calculateTally } from './governance-tally';
 import {
   epochParameters,
   registerTallySource,
@@ -417,20 +418,28 @@ export class GatewayVotes {
         : null,
       this.part(this.committeeVotes(action)),
     ]);
-    const committee =
-      network && committeeVotes
-        ? committeeContext(
-            (
-              await loadGatewayCommittees(
-                this.chain,
-                network,
-                [at],
-                committeeVotes.map((v) => ({ vote_epoch: v.epoch })),
-              )
-            ).get(at),
+    const rosterNetwork =
+      network ??
+      (process.env.CARDANO_NETWORK === 'mainnet' ? 'mainnet' : undefined);
+    // Seats come from the committee route even when the vote list failed, so
+    // an aggregate-only tally uses the gateway roster before the hardcoded one.
+    const gatewayCommittee = network
+      ? (
+          await loadGatewayCommittees(
+            this.chain,
             network,
-            at,
+            [at],
+            (committeeVotes ?? []).map((v) => ({ vote_epoch: v.epoch })),
           )
+        ).get(at)
+      : undefined;
+    // The gateway's committee wins; the hardcoded roster only fills an outage.
+    const committeeSnapshot =
+      gatewayCommittee ??
+      (rosterNetwork ? hardcodedCommitteeSnapshot(rosterNetwork, at) : null);
+    const committee =
+      rosterNetwork && committeeSnapshot
+        ? committeeContext(committeeSnapshot, rosterNetwork, at)
         : unavailableCommittee();
     const major =
       parameters?.protocol_major_ver ?? parameters?.protocol_major ?? null;
@@ -490,6 +499,7 @@ export class GatewayVotes {
       epoch: at,
       parameters,
       ...committee,
+      committeeVotesUnavailable: committeeVotes === null,
       drepDistribution: null,
       poolDistribution: null,
       aggregate,
@@ -501,16 +511,7 @@ export class GatewayVotes {
       includeCommitteeNonVoters,
     );
     return {
-      ...tallyEnvelope(
-        counted.open
-          ? withDisplayThresholds(
-              tally,
-              tallyAction,
-              context,
-              process.env.CARDANO_NETWORK,
-            )
-          : tally,
-      ),
+      ...tallyEnvelope(tally),
       notVoted: {
         drep: {
           count: counted.drep.not_voted_count ?? null,

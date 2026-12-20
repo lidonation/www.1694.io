@@ -48,6 +48,7 @@ export const governanceActionDetailRecord = governanceActionFrameRecord.extend({
         noStakeLovelace: ballotStake,
         abstainStakeLovelace: ballotStake,
         didNotVoteStakeLovelace: ballotStake,
+        didNotVoteMembers: z.array(z.string()).nullable().optional(),
       }),
     ),
   }),
