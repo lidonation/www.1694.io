@@ -603,7 +603,9 @@
     "loading": "Đang tải…",
     "close": "Đóng",
     "messageUnavailable": "Văn bản này hiện không có sẵn.",
-    "continueInEnglish": "Tiếp tục bằng tiếng Anh"
+    "continueInEnglish": "Tiếp tục bằng tiếng Anh",
+    "drepPictureAlt": "Ảnh hồ sơ của {name}",
+    "drepInitialsAlt": "Chữ viết tắt tên {name}"
   },
   "ui": {
     "opensInNewTab": "mở trong thẻ mới",
@@ -1690,8 +1692,6 @@
     "tableLabel": "Bảng thông tin hồ sơ",
     "noName": "Chưa cung cấp tên",
     "autoFallback": "Lựa chọn tự động",
-    "pictureAlt": "Ảnh hồ sơ của {name}",
-    "initialsAlt": "Chữ viết tắt tên {name}",
     "inactive": "Không hoạt động",
     "active": "Đang hoạt động",
     "retired": "Đã ngừng làm DRep",

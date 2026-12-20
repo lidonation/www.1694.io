@@ -603,7 +603,9 @@
     "loading": "Wird geladen…",
     "close": "Schließen",
     "messageUnavailable": "Dieser Text ist nicht verfügbar.",
-    "continueInEnglish": "Auf Englisch fortfahren"
+    "continueInEnglish": "Auf Englisch fortfahren",
+    "drepPictureAlt": "Profilbild von {name}",
+    "drepInitialsAlt": "Initialen von {name}"
   },
   "ui": {
     "opensInNewTab": "öffnet in einem neuen Tab",
@@ -1690,8 +1692,6 @@
     "tableLabel": "Tabelle der Profildetails",
     "noName": "Kein Name angegeben",
     "autoFallback": "Automatische Option",
-    "pictureAlt": "Profilbild von {name}",
-    "initialsAlt": "Initialen von {name}",
     "inactive": "Inaktiv",
     "active": "Aktiv",
     "retired": "Zurückgetreten",

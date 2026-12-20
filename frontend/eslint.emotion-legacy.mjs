@@ -10,7 +10,6 @@ export default [
   'src/components/Loaders/ProfileSkeletonLoader.tsx',
   'src/components/atoms/ConnectedWalletCard.tsx',
   'src/components/atoms/CopySnippet.tsx',
-  'src/components/atoms/DRepAvatarCard.tsx',
   'src/components/atoms/DotIndicator.tsx',
   'src/components/atoms/DrepInfoCard.tsx',
   'src/components/atoms/EpochTimelineCard.tsx',

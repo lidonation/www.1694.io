@@ -603,7 +603,9 @@
     "loading": "Loading…",
     "close": "Close",
     "messageUnavailable": "This text is unavailable.",
-    "continueInEnglish": "Continue in English"
+    "continueInEnglish": "Continue in English",
+    "drepPictureAlt": "{name} profile picture",
+    "drepInitialsAlt": "{name} initials"
   },
   "ui": {
     "opensInNewTab": "opens in a new tab",
@@ -2181,8 +2183,6 @@
     "tableLabel": "Profile details table",
     "noName": "No name provided",
     "autoFallback": "Automatic option",
-    "pictureAlt": "{name} profile picture",
-    "initialsAlt": "{name} initials",
     "inactive": "Inactive",
     "active": "Active",
     "retired": "Retired",

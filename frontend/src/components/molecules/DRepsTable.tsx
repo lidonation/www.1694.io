@@ -1,5 +1,6 @@
 'use client';
 import '../directory/directory-results.css';
+import { DRepAvatar } from '@/components/dreps/DRepAvatar';
 import { LiveStakeObservation } from '@/components/formatting/LiveStakeObservation';
 import { useDirectoryMatch } from '@/components/directory/DirectoryMatchProvider';
 import { drepLinkPath } from '@/lib/profileTabs';
@@ -11,7 +12,6 @@ import {
 
 import { useRef, useState, useEffect, type ReactNode } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
-import Image from 'next/image';
 import { useTranslations, useNow, useFormatter, useLocale } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useWallet } from '@/context/globalContext';
@@ -27,12 +27,7 @@ import {
   isVotingOptionView,
   liveStakeChangePercent,
 } from '@/lib/drepDisplay';
-import {
-  drepInitials,
-  drepListName,
-  drepMediaUrl,
-  shortenDRepId,
-} from '@/lib/drepListIdentity';
+import { drepListName, shortenDRepId } from '@/lib/drepListIdentity';
 import {
   directoryPageSize,
   directoryQuery,
@@ -112,41 +107,19 @@ const automatic = (drep: DirectoryDRep) =>
 
 function Avatar({ drep }: { drep: DirectoryDRep }) {
   const unavailable = drep.metadataStatus === 'unavailable';
-  const src = unavailable
-    ? undefined
-    : drepMediaUrl(drep.metadata?.json_metadata?.body?.image?.contentUrl);
-  // Keyed by URL, so a different image gets a fresh chance after a refresh.
-  const [failedSrc, setFailedSrc] = useState<string>();
-
   return (
-    <span
-      aria-hidden="true"
-      className={cx(
-        'type-body-strong relative inline-flex size-10 shrink-0 items-center justify-center overflow-hidden',
-        automatic(drep)
-          ? 'border-accent text-accent-text rounded-small border-2'
-          : 'bg-surface-sunken rounded-full',
-      )}
-    >
-      {automatic(drep) ? (
-        '◇'
-      ) : (
-        <>
-          {unavailable ? '—' : drepInitials(drep.given_name)}
-          {src && failedSrc !== src && (
-            <Image
-              unoptimized
-              src={src}
-              alt=""
-              width={40}
-              height={40}
-              className="absolute inset-0 size-10 rounded-full object-cover"
-              onError={() => setFailedSrc(src)}
-            />
-          )}
-        </>
-      )}
-    </span>
+    <DRepAvatar
+      decorative
+      name={drep.given_name}
+      contentUrl={
+        unavailable
+          ? null
+          : drep.metadata?.json_metadata?.body?.image?.contentUrl
+      }
+      kind={
+        automatic(drep) ? 'automatic' : unavailable ? 'unavailable' : 'drep'
+      }
+    />
   );
 }
 
