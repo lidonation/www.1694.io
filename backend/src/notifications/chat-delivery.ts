@@ -38,6 +38,9 @@ export type ChatPace = { batch: number; perSecond: number };
 export const CHAT_PACE: Record<ChatChannel, ChatPace> = {
   telegram: { batch: 100, perSecond: 20 },
   discord: { batch: 40, perSecond: 8 },
+  // Signal publishes no limits and challenges accounts that send in bursts: a few messages
+  // a second, and its rate-limit replies pause the channel for the delay they name.
+  signal: { batch: 50, perSecond: 4 },
 };
 
 // A send may start only while its lease still covers it plus a full timeout (Discord
@@ -117,7 +120,7 @@ export class ChatDelivery {
     );
     return {
       connected: Boolean(row?.destination),
-      ...(this.channel === 'discord' && {
+      ...(this.table.consent && {
         consentPending: Boolean(row?.pending),
       }),
       pending: counts[0]?.pending ?? 0,

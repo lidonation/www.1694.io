@@ -87,7 +87,7 @@ beforeEach(() => {
   resetRoleMenuForTests();
 });
 
-test('shows the on-site inbox, Telegram and Discord channels, and followed DReps', async () => {
+test('shows the on-site inbox, Telegram, Discord and Signal channels, and followed DReps', async () => {
   serve(telegram());
   mount();
   expect(
@@ -97,7 +97,7 @@ test('shows the on-site inbox, Telegram and Discord channels, and followed DReps
   const channels = screen.getByRole('region', { name: 'Channels' });
   expect(
     [...channels.querySelectorAll('h3')].map((h) => h.textContent),
-  ).toEqual(['On-site inbox', 'Telegram', 'Discord']);
+  ).toEqual(['On-site inbox', 'Telegram', 'Discord', 'Signal']);
   expect(await screen.findByText('Connected')).toBeVisible();
   expect(screen.queryByTestId('telegram-relink')).toBeNull();
   await expectNoAxeViolations(document.body);

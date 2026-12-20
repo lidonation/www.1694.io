@@ -11,6 +11,7 @@ import {
 } from './notification-preferences';
 import { CHAT_CHANNELS, type ChatChannel } from './chat-channels';
 import { discordConfig } from './discord';
+import { signalConfig } from './signal';
 import { siteOrigin } from './site-origin';
 import { noticeRecipient } from './voting-center-notice.contract';
 import type {
@@ -455,6 +456,7 @@ export class VotingCenterNotices {
         ? (['telegram'] as const)
         : []),
       ...(discordConfig(this.config) ? (['discord'] as const) : []),
+      ...(signalConfig(this.config) ? (['signal'] as const) : []),
     ];
   }
 

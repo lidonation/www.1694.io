@@ -42,12 +42,24 @@ export function ChannelSetup({
 }) {
   const t = useTranslations('notificationMenu.subscriptions');
   // Each guided channel supplies its own copy under `<channel><Key>` with the same arguments.
-  const m = (key: string) => t(`${channel}${key}` as 'discordTest');
+  const m = (key: string, values?: Record<string, string>) =>
+    t(`${channel}${key}` as 'discordTest', values);
   const [test, setTest] = useState<Test>('idle');
+  // A confirmation belongs to the code it copied; a new code starts without one.
+  const [copied, setCopied] = useState<string | null>(null);
   const connected = status.connected;
   const delivered = test === 'delivered';
   const invite = link?.invite ?? status.invite ?? null;
   const install = link?.install ?? status.install ?? null;
+
+  async function copyCode(code: string) {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(code);
+    } catch {
+      setCopied(null);
+    }
+  }
 
   async function sendTest() {
     setTest('sending');
@@ -68,6 +80,31 @@ export function ChannelSetup({
       ) : (
         <>
           <p>{m('StepAccountDetail')}</p>
+          {link?.code && link.number && (
+            <div className="mt-2">
+              <p>{m('StepCode', { number: link.number })}</p>
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <code
+                  translate="no"
+                  className="type-body-strong bg-surface-sunken rounded-small px-2 py-1 font-mono tracking-widest"
+                >
+                  {link.code}
+                </code>
+                <Button
+                  variant="text"
+                  onClick={() => void copyCode(link.code ?? '')}
+                >
+                  {m('CopyCode')}
+                </Button>
+              </div>
+              <p
+                role="status"
+                className="type-caption text-text-secondary mt-1 empty:hidden"
+              >
+                {copied === link.code ? m('CodeCopied') : ''}
+              </p>
+            </div>
+          )}
           {link && (
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <Button variant="primary" href={link.url} external>

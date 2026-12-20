@@ -175,7 +175,7 @@ test('offers only the inbox column until a chat channel is connected', async () 
   expect(screen.queryByRole('columnheader', { name: /Telegram/ })).toBeNull();
   expect(
     screen.getByText(
-      'Connect Telegram or Discord to send these outside 1694.io.',
+      'Connect Telegram, Discord or Signal to send these outside 1694.io.',
     ),
   ).toBeInTheDocument();
 });
