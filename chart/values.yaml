@@ -81,6 +81,9 @@ redis:
   memoryLimit: "1Gi"
   # Below memoryLimit, so a full Redis refuses writes instead of being killed.
   maxmemory: "768mb"
+  # ServiceMonitor + PrometheusRule for the HA Redis (templates/redis.monitoring.yaml).
+  monitoring:
+    enabled: true
   # One master, replicas on other nodes, Sentinel failover (templates/redis.ha.yaml).
   # false keeps the single standalone instance (templates/redis.cluster.yaml).
   ha:

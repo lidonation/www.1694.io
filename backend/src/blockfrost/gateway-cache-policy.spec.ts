@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { gatewayCachePolicy } from './blockfrost.service';
+import {
+  gatewayCachePolicy,
+  governanceCachePolicy,
+} from './blockfrost.service';
 
 describe('gatewayCachePolicy', () => {
   it.each([
@@ -23,5 +26,30 @@ describe('gatewayCachePolicy', () => {
   it('uses the gateway default elsewhere and honours live', () => {
     expect(gatewayCachePolicy('/governance/dreps/drep1x')).toBeUndefined();
     expect(gatewayCachePolicy('/pools/pool1x', true)).toEqual({ bypass: true });
+  });
+});
+
+describe('governanceCachePolicy', () => {
+  it.each(['tip', 'votes', 'votes/drep1x'])('keeps %s live', (route) => {
+    expect(governanceCachePolicy(route)).toEqual({ bypass: true });
+  });
+  const action = `proposals/${'a'.repeat(64)}/0`;
+  it.each(['tally', 'voters', 'turnout'])('keeps an action %s live', (leaf) => {
+    expect(governanceCachePolicy(`${action}/${leaf}`)).toEqual({
+      bypass: true,
+    });
+  });
+  it('leaves other proposal reads on the gateway default', () => {
+    expect(governanceCachePolicy(`${action}/sentiment`)).toBeUndefined();
+    expect(governanceCachePolicy('proposals')).toBeUndefined();
+  });
+  it('keeps latest lookups live', () => {
+    expect(
+      governanceCachePolicy('note-keys/drep1x', { latest: 'true' }),
+    ).toEqual({ bypass: true });
+  });
+  it('leaves other routes on the gateway default', () => {
+    expect(governanceCachePolicy('committee', { epoch: 600 })).toBeUndefined();
+    expect(governanceCachePolicy('surveys/activity')).toBeUndefined();
   });
 });
