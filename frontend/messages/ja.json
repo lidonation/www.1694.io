@@ -7336,5 +7336,43 @@
     "failed": "Catalyst Explorerが現在応答していません。",
     "retry": "再試行",
     "emptyFilter": "このフィルターに該当するものはありません。"
+  },
+  "grants": {
+    "tag": "委員会助成",
+    "grantee": "受給者: {grantee}",
+    "programmeCohort": "{programme} · {cohort}",
+    "awarded": "交付額",
+    "milestones": "マイルストーン",
+    "milestonesDelivered": "{total} 件中 {delivered} 件のマイルストーンを達成",
+    "noMilestones": "公開されたマイルストーンはありません",
+    "viewGrant": "助成を見る",
+    "viewGrantName": "助成を見る: {title}",
+    "statusTitle": "助成の状況",
+    "committee": "交付元: {committee}",
+    "detailsTitle": "助成の詳細",
+    "granteeLabel": "受給者",
+    "programmeLabel": "プログラム",
+    "fundedFrom": "資金源",
+    "call": "公募・RFP",
+    "milestoneState": {
+      "delivered": "達成",
+      "in-review": "審査中",
+      "pending": "未着手",
+      "unknown": "未報告"
+    },
+    "evidence": "証拠 {n}",
+    "evidenceName": "{milestone} の証拠 {n}",
+    "closeOutReport": "完了報告書",
+    "grantPage": "助成ページ",
+    "proposal": "提出された提案",
+    "source": "出典: {source}、取得日",
+    "previousRound": "前回のラウンド",
+    "trackRecord": "過去の実績",
+    "grantCount": "{count, plural, other {# 件の助成}}",
+    "unpublishedAmounts": "{count, plural, other {# 件の金額は非公開}}",
+    "linkEvidence": "関連付けの理由: {evidence}",
+    "priorGrants": "{count, plural, other {過去の Intersect 助成 # 件}}",
+    "budgetVotes": "予算投票",
+    "grantRounds": "助成ラウンド"
   }
 }

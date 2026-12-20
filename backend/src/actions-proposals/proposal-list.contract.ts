@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { awardAttributionSchema } from '../funding-groups/directory-identity.contract';
+import { grantSchema } from './grant-record.contract';
 import { proposalDetailInputSchema } from './proposal-detail.contract';
 import {
   syncedProposalMetadata,
@@ -22,55 +23,78 @@ export const proposalFigureSchema = z.union([
     reason: text,
   }),
 ]);
-export const proposalListRowSchema = z.object({
-  id: text,
-  attribution: awardAttributionSchema.optional(),
-  detail: proposalDetailInputSchema.optional(),
-  kind: z.enum(['proposal', 'award', 'programme']),
-  title: text,
-  vendor: z.object({ value: text, source, mark: text, note: text }).nullable(),
-  requested: proposalFigureSchema,
-  awarded: proposalFigureSchema,
-  paid: proposalFigureSchema,
-  reportedFigures: z
-    .object({
-      requested: proposalFigureSchema.optional(),
-      awarded: proposalFigureSchema.optional(),
-      paid: proposalFigureSchema.optional(),
-    })
-    .optional(),
-  reachedSteps: z.array(text).min(1),
-  statusEvidence: z.object({ mark: text, note: text }),
-  action: z
-    .object({
-      id: text.regex(/^[a-f0-9]{64}#\d+$/),
-      network: z.enum(['mainnet', 'preview']).optional(),
-      type: text,
-      status: text,
-      drepYesShare: z.number().min(0).max(100).nullable(),
-      source,
-    })
-    .nullable(),
-  recipientAddress: text.nullable(),
-  distributionDate: z.iso.date().nullable().optional(),
-  recipientName: text.nullable().optional(),
-  distributionTransaction: text.regex(/^[a-f0-9]{64}$/).nullable(),
-  filters: z.record(z.string(), z.array(z.string())),
-  poll: z
-    .object({
-      proposalId: z
-        .string()
-        .regex(/^[1-9]\d{0,14}$/)
-        .optional(),
-      yesShare: z.number().min(0).max(100),
-      responses: z.int().nonnegative(),
-    })
-    .nullable(),
-  upstream: syncedProposalMetadata.optional(),
-  upstreamPoll: syncedProposalPoll.nullable().optional(),
-  commentsCount: z.int().nonnegative().nullable().optional(),
-  updatedAt: z.iso.datetime().nullable(),
-});
+export const proposalListRowSchema = z
+  .object({
+    id: text,
+    attribution: awardAttributionSchema.optional(),
+    detail: proposalDetailInputSchema.optional(),
+    kind: z.enum(['proposal', 'award', 'programme', 'grant']),
+    grant: grantSchema.optional(),
+    title: text,
+    vendor: z
+      .object({ value: text, source, mark: text, note: text })
+      .nullable(),
+    requested: proposalFigureSchema,
+    awarded: proposalFigureSchema,
+    paid: proposalFigureSchema,
+    reportedFigures: z
+      .object({
+        requested: proposalFigureSchema.optional(),
+        awarded: proposalFigureSchema.optional(),
+        paid: proposalFigureSchema.optional(),
+      })
+      .optional(),
+    reachedSteps: z.array(text).min(1),
+    statusEvidence: z.object({ mark: text, note: text }),
+    action: z
+      .object({
+        id: text.regex(/^[a-f0-9]{64}#\d+$/),
+        network: z.enum(['mainnet', 'preview']).optional(),
+        type: text,
+        status: text,
+        drepYesShare: z.number().min(0).max(100).nullable(),
+        source,
+      })
+      .nullable(),
+    recipientAddress: text.nullable(),
+    distributionDate: z.iso.date().nullable().optional(),
+    recipientName: text.nullable().optional(),
+    distributionTransaction: text.regex(/^[a-f0-9]{64}$/).nullable(),
+    filters: z.record(z.string(), z.array(z.string())),
+    poll: z
+      .object({
+        proposalId: z
+          .string()
+          .regex(/^[1-9]\d{0,14}$/)
+          .optional(),
+        yesShare: z.number().min(0).max(100),
+        responses: z.int().nonnegative(),
+      })
+      .nullable(),
+    upstream: syncedProposalMetadata.optional(),
+    upstreamPoll: syncedProposalPoll.nullable().optional(),
+    commentsCount: z.int().nonnegative().nullable().optional(),
+    updatedAt: z.iso.datetime().nullable(),
+  })
+  .superRefine((row, ctx) => {
+    if ((row.kind === 'grant') !== Boolean(row.grant))
+      ctx.addIssue({
+        code: 'custom',
+        message: 'A grant block belongs on, and only on, a grant row',
+      });
+    if (
+      row.kind === 'grant' &&
+      (row.action ||
+        row.distributionTransaction ||
+        row.recipientAddress ||
+        row.poll)
+    )
+      ctx.addIssue({
+        code: 'custom',
+        message:
+          'A committee grant is paid off-chain and carries no chain or poll data',
+      });
+  });
 export const proposalListSchema = z.object({
   readAt: z.iso.date(),
   rows: z.array(proposalListRowSchema),

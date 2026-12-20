@@ -7336,5 +7336,43 @@
     "failed": "Catalyst Explorer haijibu kwa sasa.",
     "retry": "Jaribu tena",
     "emptyFilter": "Hakuna kitu kwenye kichujio hiki."
+  },
+  "grants": {
+    "tag": "Ruzuku ya kamati",
+    "grantee": "Mpokeaji: {grantee}",
+    "programmeCohort": "{programme} · {cohort}",
+    "awarded": "Kilichotolewa",
+    "milestones": "Hatua",
+    "milestonesDelivered": "Hatua {delivered} kati ya {total} zimekamilika",
+    "noMilestones": "Hakuna hatua zilizochapishwa",
+    "viewGrant": "Tazama ruzuku",
+    "viewGrantName": "Tazama ruzuku: {title}",
+    "statusTitle": "Hali ya ruzuku",
+    "committee": "Imetolewa na {committee}",
+    "detailsTitle": "Maelezo ya ruzuku",
+    "granteeLabel": "Mpokeaji",
+    "programmeLabel": "Programu",
+    "fundedFrom": "Chanzo cha fedha",
+    "call": "Mwito au RFP",
+    "milestoneState": {
+      "delivered": "Imekamilika",
+      "in-review": "Inakaguliwa",
+      "pending": "Inasubiri",
+      "unknown": "Haijaripotiwa"
+    },
+    "evidence": "Ushahidi {n}",
+    "evidenceName": "Ushahidi {n} wa {milestone}",
+    "closeOutReport": "Ripoti ya kufunga",
+    "grantPage": "Ukurasa wa ruzuku",
+    "proposal": "Pendekezo lililowasilishwa",
+    "source": "Chanzo: {source}, kilisomwa",
+    "previousRound": "Awamu iliyopita",
+    "trackRecord": "Rekodi ya awali",
+    "grantCount": "{count, plural, one {ruzuku #} other {ruzuku #}}",
+    "unpublishedAmounts": "{count, plural, one {kiasi # hakijachapishwa} other {viasi # havijachapishwa}}",
+    "linkEvidence": "Sababu ya kuunganisha: {evidence}",
+    "priorGrants": "{count, plural, one {ruzuku # ya awali ya Intersect} other {ruzuku # za awali za Intersect}}",
+    "budgetVotes": "Kura za bajeti",
+    "grantRounds": "Awamu za ruzuku"
   }
 }

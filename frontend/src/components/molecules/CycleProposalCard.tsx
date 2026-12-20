@@ -35,8 +35,9 @@ import { referenceStatusLabel, referenceType } from '@/lib/governanceReference';
 import { FigureBySource } from '@/components/budget/FigureBySource';
 import { UpstreamPollSummary } from '@/components/budget/UpstreamPollSummary';
 import { useProposalCardTranslations } from '@/components/budget/useProposalCardTranslations';
+import { TrackRecordBadge } from '@/components/budget/TrackRecordCard';
 
-function Amount({
+export function Amount({
   label,
   figure,
   entity,
@@ -387,6 +388,9 @@ export function CycleProposalCard({
           <p className="type-body-small text-text-secondary">
             {t('vendor', { vendor: proposal.vendor.value })}
           </p>
+        )}
+        {proposal.trackRecord && (
+          <TrackRecordBadge trackRecord={proposal.trackRecord} />
         )}
       </header>
       <OnChainLine proposal={proposal} context={context} />
