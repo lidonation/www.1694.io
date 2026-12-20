@@ -35,7 +35,7 @@ import { BlockfrostModule } from './blockfrost/blockfrost.module';
 import { ActionsProposalsModule } from './actions-proposals/actions-proposals.module';
 import { MetricsModule } from './proposal-metrics/metrics-module';
 import { QueueModule } from './queue/queue.module';
-import { HttpModule } from '@nestjs/axios';
+import { HttpClientModule } from './common/http/http-client.module';
 import { RepositoryModule } from './repository/repository.module';
 import { IpfsModule } from './ipfs/ipfs.module';
 import { GovernanceModule } from './governance/governance.module';
@@ -55,11 +55,7 @@ import { HandleModule } from './handles/handle.module';
       envFilePath: ['.env', '.env.development', '.env.production'],
       validate: validateEnv,
     }),
-    HttpModule.register({
-      timeout: 60000,
-      maxRedirects: 5,
-      global: true,
-    }),
+    HttpClientModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

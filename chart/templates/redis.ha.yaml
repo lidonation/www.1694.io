@@ -1,0 +1,130 @@
+{{- if and .Values.redis.enabled .Values.redis.ha.enabled }}
+{{- $name := "www-1694-redis-ha" }}
+# Highly available Redis: one master, replicas on other nodes, and Sentinel
+# to promote a replica when the master is gone. The operator keeps the
+# <name>-master Service on the current master, so clients use a plain host.
+# Same shape as gitlab-redis-ha on this cluster.
+---
+apiVersion: redis.redis.opstreelabs.in/v1beta2
+kind: RedisReplication
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    # Opstree propagates these labels to the PVCs it creates.
+    backup.2lovelaces.io/exclude: "true"
+    app.kubernetes.io/name: www-1694-redis
+    app.kubernetes.io/component: redis
+    app.kubernetes.io/part-of: {{ $.Chart.Name }}
+spec:
+  clusterSize: {{ .Values.redis.ha.replicas }}
+  nodeSelector:
+    worker: "true"
+  affinity:
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchLabels:
+              app: {{ $name }}
+          topologyKey: kubernetes.io/hostname
+  podSecurityContext:
+    runAsUser: 1000
+    fsGroup: 1000
+  kubernetesConfig:
+    image: {{ .Values.redis.image | quote }}
+    imagePullPolicy: IfNotPresent
+    redisSecret:
+      name: {{ .Values.redis.authSecretName }}
+      key: password
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "500m"
+        memory: {{ .Values.redis.memoryLimit | quote }}
+  storage:
+    volumeClaimTemplate:
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: longhorn
+        resources:
+          requests:
+            storage: {{ .Values.redis.storage.size | quote }}
+  redisConfig:
+    # Applied with CONFIG SET by the operator (the only form it honours).
+    # db 0 holds BullMQ jobs, so nothing may be evicted: caches and limiters
+    # in db 1 and db 2 always set a TTL. maxmemory sits below the pod limit so
+    # Redis refuses writes instead of being OOM-killed.
+    dynamicConfig:
+      - maxmemory {{ .Values.redis.maxmemory }}
+      - maxmemory-policy noeviction
+      - appendonly yes
+      - appendfsync everysec
+      - min-replicas-to-write 1
+      - min-replicas-max-lag 10
+      - tcp-keepalive 60
+  redisExporter:
+    enabled: true
+    image: oliver006/redis_exporter:v1.55.0
+    resources:
+      requests:
+        cpu: "25m"
+        memory: "32Mi"
+      limits:
+        cpu: "100m"
+        memory: "64Mi"
+  sentinel:
+    size: {{ .Values.redis.ha.sentinels }}
+    image: {{ .Values.redis.sentinelImage | quote }}
+    imagePullPolicy: IfNotPresent
+    quorum: "2"
+    downAfterMilliseconds: "10000"
+    failoverTimeout: "60000"
+    parallelSyncs: "1"
+    resolveHostnames: "no"
+    announceHostnames: "no"
+    nodeSelector:
+      worker: "true"
+    affinity:
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchLabels:
+                app: {{ $name }}-s
+            topologyKey: kubernetes.io/hostname
+    podSecurityContext:
+      runAsUser: 1000
+      fsGroup: 1000
+    redisSecret:
+      name: {{ .Values.redis.authSecretName }}
+      key: password
+    resources:
+      requests:
+        cpu: "50m"
+        memory: "64Mi"
+      limits:
+        memory: "128Mi"
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Values.namespace }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: {{ $name }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}-s
+  namespace: {{ .Values.namespace }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: {{ $name }}-s
+{{- end }}

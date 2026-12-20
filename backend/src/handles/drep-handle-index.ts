@@ -64,7 +64,7 @@ export class DrepHandleIndex implements OnModuleInit, OnModuleDestroy {
     if (!enabled || !network) return;
     this.snapshot = `ada-handle:{${network}}:drep-index:v1`;
     this.redis = new Redis({
-      ...redisConnectionOptions(config),
+      ...redisConnectionOptions(config, 'cache'),
       connectTimeout: 250,
       commandTimeout: 1000,
       maxRetriesPerRequest: 0,

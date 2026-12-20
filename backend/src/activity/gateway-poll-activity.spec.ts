@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { readPollEvents, pollEventId } from './gateway-poll-activity';
+// Pulse overrides the 5-minute gateway default with a 60s cache (PULSE_CACHE).
 
 const sample = {
   kind: 'poll_response',
@@ -40,6 +41,8 @@ describe('survey activity gateway contract', () => {
     expect(source.readGatewayGovernance).toHaveBeenLastCalledWith(
       'surveys/activity',
       { drep: 'drep1test', order: 'desc', limit: 100, after: 'page-2' },
+      undefined,
+      { ttl: 60 },
     );
   });
 
@@ -89,6 +92,8 @@ describe('survey activity gateway contract', () => {
     expect(source.readGatewayGovernance).toHaveBeenCalledWith(
       'surveys/activity',
       { order: 'desc', kind: 'poll_published', limit: 100 },
+      undefined,
+      { ttl: 60 },
     );
     await expect(
       readPollEvents(chain(fixture({ data: [sample] })), {

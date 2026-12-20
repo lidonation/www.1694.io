@@ -1,3 +1,4 @@
+import { outboundFetch } from '../common/http/http-client';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
@@ -31,7 +32,8 @@ export class ClosePowersReader {
       const url = new URL(`/api/v2/governance/${route}`, base);
       if (route !== 'tip') url.searchParams.set('limit', '100');
       if (cursor) url.searchParams.set('after', cursor);
-      const response = await fetch(url, {
+      const response = await outboundFetch(url, {
+        upstream: 'gateway',
         signal,
         redirect: 'error',
         headers: { project_id: projectId },

@@ -67,7 +67,7 @@ export class HandleCache implements OnModuleDestroy {
     if (!enabled || !network) return;
     this.prefix = `ada-handle:{${network}}:lookup:`;
     this.redis = new Redis({
-      ...redisConnectionOptions(config),
+      ...redisConnectionOptions(config, 'cache'),
       lazyConnect: true,
       connectTimeout: 250,
       commandTimeout: 500,

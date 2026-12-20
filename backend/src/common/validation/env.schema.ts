@@ -69,6 +69,17 @@ const envFields = z.looseObject({
   REDIS_HOST: text,
   REDIS_PORT: port,
   REDIS_PASSWORD: z.string().optional(),
+  REDIS_DB_QUEUE: unsetIfEmpty(z.string().regex(/^(?:\d|1[0-5])$/)),
+  REDIS_DB_CACHE: unsetIfEmpty(z.string().regex(/^(?:\d|1[0-5])$/)),
+  REDIS_DB_LIMITS: unsetIfEmpty(z.string().regex(/^(?:\d|1[0-5])$/)),
+  HTTP_CACHE_ENABLED: unsetIfEmpty(z.enum(['true', 'false'])),
+  HTTP_CACHE_DEFAULT_TTL_SECONDS: unsetIfEmpty(seconds(0, 7 * 24 * 60 * 60)),
+  HTTP_CACHE_MAX_BYTES: unsetIfEmpty(z.string().regex(/^\d+$/)),
+  HTTP_CACHE_TTLS: unsetIfEmpty(
+    z
+      .string()
+      .regex(/^\s*[A-Za-z0-9_.-]+=\d+(?:\s*,\s*[A-Za-z0-9_.-]+=\d+)*\s*$/),
+  ),
   JWT_SECRET: text,
   ENTITY_DISPUTE_TRUSTED_PROXIES: proxyList,
   ADA_HANDLE_TRUSTED_PROXIES: proxyList,

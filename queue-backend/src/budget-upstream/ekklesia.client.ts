@@ -1,3 +1,4 @@
+import { upstreamFetch } from '../common/http/http-client';
 import type { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 import {
@@ -25,7 +26,7 @@ export class EkklesiaClient {
   constructor(
     config: ConfigService,
     pacing: EkklesiaPacing,
-    fetch = globalThis.fetch,
+    fetch: typeof globalThis.fetch = upstreamFetch('ekklesia'),
   ) {
     this.http = new UpstreamHttp(
       upstreamBase(config, 'EKKLESIA_API_URL', EKKLESIA_URL),

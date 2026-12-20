@@ -179,7 +179,7 @@ export class IpfsService {
                 lastValueFrom(
                   this.httpService.get<unknown>(
                     `${this.gatewayUrl}/ipfs/${ipfsHash}`,
-                    requestOptions,
+                    { ...requestOptions, upstream: 'ipfs' },
                   ),
                 ).then((r) => r.data),
             },

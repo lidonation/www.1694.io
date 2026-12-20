@@ -53,7 +53,7 @@ export class EkklesiaRateLimit implements EkklesiaPacing, OnModuleDestroy {
     this.windowKey = `${prefix}:window`;
     this.cooldownKey = `${prefix}:cooldown`;
     this.redis = new Redis({
-      ...redisConnection(config),
+      ...redisConnection(config, 'limits'),
       lazyConnect: true,
       connectTimeout: 5_000,
       commandTimeout: 5_000,

@@ -8,6 +8,7 @@ import {
 } from './ai-provider';
 
 import { OpenRouterCatalog } from './openrouter-catalog';
+import { outboundFetch } from '../common/http/http-client';
 
 const BASE_URL = 'https://openrouter.ai';
 export const OPENROUTER_DEFAULT_MODEL = 'anthropic/claude-sonnet-5.5';
@@ -138,7 +139,8 @@ export class OpenRouterProvider implements AiProvider {
     const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
     let response: Response;
     try {
-      response = await fetch(new URL(path, BASE_URL), {
+      response = await outboundFetch(new URL(path, BASE_URL), {
+        upstream: 'openrouter',
         method: 'POST',
         headers: {
           'content-type': 'application/json',

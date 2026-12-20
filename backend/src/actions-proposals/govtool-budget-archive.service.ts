@@ -91,6 +91,7 @@ export class GovtoolBudgetArchiveService {
           timeout: 3500,
           maxContentLength: 2 * 1024 * 1024,
           headers: { Accept: 'application/json' },
+          upstream: 'govtool-budget-archive',
         }),
       ));
     } catch (error) {

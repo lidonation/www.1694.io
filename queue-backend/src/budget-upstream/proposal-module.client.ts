@@ -1,3 +1,4 @@
+import { upstreamFetch } from '../common/http/http-client';
 import type { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 import { moduleProposalSchema, voteSchema } from './upstream.schemas';
@@ -14,7 +15,10 @@ import {
 export class ProposalModuleClient {
   private readonly http: UpstreamHttp;
 
-  constructor(config: ConfigService, fetch = globalThis.fetch) {
+  constructor(
+    config: ConfigService,
+    fetch: typeof globalThis.fetch = upstreamFetch('intersect-proposal-module'),
+  ) {
     this.http = new UpstreamHttp(
       upstreamBase(config, 'INTERSECT_PROPOSAL_MODULE_URL', MODULE_URL),
       'intersect-proposal-module',

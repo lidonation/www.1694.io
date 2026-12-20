@@ -6,6 +6,7 @@ import {
   type ReviewerCounts,
   type ReviewerMetrics,
 } from './translation-volunteers.contract';
+import { outboundFetch } from '../common/http/http-client';
 
 const base = new URL('https://translate.2lovelaces.com/api/');
 const projectPath = 'projects/1694-io/';
@@ -53,7 +54,8 @@ const pointsTo = (actual: string, expected: string) =>
 
 export async function fetchReviewerCounts(
   token: string,
-  send = fetch,
+  send: typeof fetch = (input, init) =>
+    outboundFetch(input as string | URL, { ...init, upstream: 'weblate' }),
 ): Promise<ReviewerCounts> {
   const signal = AbortSignal.timeout(8_000);
   async function get(path: string): Promise<unknown> {
