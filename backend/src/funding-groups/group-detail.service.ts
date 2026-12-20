@@ -4,6 +4,7 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import { defaultCycleOf } from './grant-rounds';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { z } from 'zod';
@@ -54,6 +55,7 @@ export function publishedDetailCycle(input: unknown): GroupDetailCycle | null {
     slug: c.slug,
     label: c.label,
     position: c.position,
+    round: c.round ?? 'vote',
     state: c.state,
     stale: c.stale,
     pollThreshold: cyclePollThreshold(c.groupSlug, c.slug, c.pollThreshold),
@@ -188,7 +190,8 @@ export class GroupDetailService {
       const cycles = rows
         .map((r) => publishedDetailCycle(r.cycle))
         .filter((c): c is GroupDetailCycle => c !== null);
-      const defaultCycle = cycles.find((c) => c.hasRecords)?.slug ?? null;
+      // Rows come newest first; defaultCycleOf expects position order.
+      const defaultCycle = defaultCycleOf([...cycles].reverse());
       const selectedCycle =
         typeof requested === 'string' &&
         cycles.some((c) => c.slug === requested)

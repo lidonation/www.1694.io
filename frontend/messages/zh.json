@@ -7341,5 +7341,43 @@
     "failed": "Catalyst Explorer 暂时没有响应。",
     "retry": "重试",
     "emptyFilter": "此筛选条件下没有内容。"
+  },
+  "grants": {
+    "tag": "委员会资助",
+    "grantee": "受资助方：{grantee}",
+    "programmeCohort": "{programme} · {cohort}",
+    "awarded": "已授予",
+    "milestones": "里程碑",
+    "milestonesDelivered": "已完成 {delivered}/{total} 个里程碑",
+    "noMilestones": "未公布里程碑",
+    "viewGrant": "查看资助",
+    "viewGrantName": "查看资助：{title}",
+    "statusTitle": "资助状态",
+    "committee": "授予方：{committee}",
+    "detailsTitle": "资助详情",
+    "granteeLabel": "受资助方",
+    "programmeLabel": "计划",
+    "fundedFrom": "资金来源",
+    "call": "征集或 RFP",
+    "milestoneState": {
+      "delivered": "已完成",
+      "in-review": "审核中",
+      "pending": "待完成",
+      "unknown": "未报告"
+    },
+    "evidence": "证据 {n}",
+    "evidenceName": "{milestone} 证据 {n}",
+    "closeOutReport": "结项报告",
+    "grantPage": "资助页面",
+    "proposal": "提交的提案",
+    "source": "来源：{source}，读取于",
+    "previousRound": "上一轮",
+    "trackRecord": "过往记录",
+    "grantCount": "{count, plural, other {# 项资助}}",
+    "unpublishedAmounts": "{count, plural, other {# 项金额未公布}}",
+    "linkEvidence": "关联原因：{evidence}",
+    "priorGrants": "{count, plural, other {# 项过往 Intersect 资助}}",
+    "budgetVotes": "预算投票",
+    "grantRounds": "资助轮次"
   }
 }

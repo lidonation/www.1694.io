@@ -13,6 +13,8 @@ import {
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { FundingGroupsService } from '../funding-groups/funding-groups.service';
+import { GrantTrackRecordReader } from '../funding-groups/grant-track-record.reader';
+import type { TrackRecord } from '../funding-groups/grant-rounds';
 import {
   CycleMandateService,
   readIndexedAction,
@@ -95,6 +97,7 @@ export class ProposalRecordService {
     private readonly mandates: CycleMandateService,
     private readonly config: ConfigService,
     @Optional() private readonly upstream?: SyncedProposalsReader,
+    @Optional() private readonly tracks?: GrantTrackRecordReader,
   ) {}
 
   async findOne(id: string) {
@@ -135,7 +138,7 @@ export class ProposalRecordService {
       );
     const stored = parsed?.data?.rows ?? [];
     const synced =
-      group.mechanism?.kind === 'drep-poll'
+      group.mechanism?.kind === 'drep-poll' && cycle.round !== 'grant'
         ? await this.upstream?.read(group.slug, cycle, stored)
         : undefined;
     const rows = (synced?.rows ?? stored).filter(
@@ -185,7 +188,12 @@ export class ProposalRecordService {
       detail?.contracts ?? [],
       detail?.adaParts,
     );
-    const [action, mandateAction, entity] = await Promise.all([
+    const trackIds = [
+      row.id,
+      row.upstream?.moduleId,
+      row.upstream?.ekklesiaId,
+    ].filter((value): value is string => Boolean(value));
+    const [action, mandateAction, entity, trackRecord] = await Promise.all([
       row.action
         ? readIndexedAction(
             this.actions,
@@ -200,6 +208,9 @@ export class ProposalRecordService {
         proposalEntitySource(group.slug, cycle.slug),
         row.id,
       ),
+      this.tracks
+        ? this.tracks.read(trackIds)
+        : Promise.resolve<TrackRecord | null>(null),
     ]);
     const sources = [...group.sources, ...cycle.sources].map((s) => ({
       name: s.label,
@@ -240,6 +251,8 @@ export class ProposalRecordService {
       id: row.id,
       entity,
       kind: row.kind,
+      grant: row.grant ?? null,
+      trackRecord,
       title: row.title,
       group: {
         slug: group.slug,

@@ -15,6 +15,8 @@ import { AdaAmount, DateValue } from '@/components/formatting/Values';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { UpstreamPollSummary } from '@/components/budget/UpstreamPollSummary';
 import { EkklesiaResultsCard } from '@/components/budget/EkklesiaResultsCard';
+import { GrantDetails, GrantStatus } from '@/components/budget/GrantDetails';
+import { TrackRecordCard } from '@/components/budget/TrackRecordCard';
 import { EkklesiaWhoVotedCard } from '@/components/governance/WhoVotedCard';
 import { ActionId } from '@/components/governance/ActionId';
 import { MandateActionCard } from '@/components/budget/MandateActionCard';
@@ -134,7 +136,8 @@ export function ProposalPage({
   if (pollState === 'none') fallbackPoll = { status: 'none' };
   else if (pollState === 'failed')
     fallbackPoll = { status: 'failed', retry: onRetry };
-  const hasPollMechanism = supportsPoll(record?.group);
+  const grant = record?.kind === 'grant' ? record.grant : null;
+  const hasPollMechanism = !grant && supportsPoll(record?.group);
   const closed = record?.cycle.state === 'closed';
   const responseSlot = closed ? slots.ownResponse : slots.response;
   const sourceId = proposalSourceId(detail, id);
@@ -540,7 +543,9 @@ export function ProposalPage({
                   {hasPollMechanism ? responseSlot : null}
                 </div>
                 <div id="decision" data-slot="decision" className={panel}>
-                  {detail.archive ? (
+                  {grant ? (
+                    <GrantStatus grant={grant} />
+                  ) : detail.archive ? (
                     <>
                       <h2 className="type-title-md">{t('archivePoll')}</h2>
                       {detail.archive.counts ? (
@@ -564,7 +569,9 @@ export function ProposalPage({
                 data-slot="proposal-body"
                 className="space-y-space-7 type-body max-w-[720px] min-w-0 min-[1024px]:col-start-1 min-[1024px]:row-start-1 min-[1536px]:col-start-2"
               >
-                {onchain && record ? (
+                {grant ? (
+                  <GrantDetails grant={grant} />
+                ) : onchain && record ? (
                   <div data-slot="onchain" className="space-y-space-6">
                     {slots.onchain ?? <ProposalOnchain record={record} />}
                   </div>
@@ -667,6 +674,9 @@ export function ProposalPage({
                 )}
               </div>
               <div data-slot="source-stack" className="space-y-space-4 min-w-0">
+                {record?.trackRecord && (
+                  <TrackRecordCard trackRecord={record.trackRecord} />
+                )}
                 {record?.mandateAction && (
                   <div data-slot="mandate">
                     {slots.mandate ?? (

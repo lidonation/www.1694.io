@@ -94,6 +94,8 @@ export const groupSchema = historicalGroupSchema.extend({
 export const cycleSchema = z
   .object({
     proposalList: proposalListSchema.optional(),
+    /** Absent means a budget vote; `grant` marks a committee grant round. */
+    round: z.enum(['vote', 'grant']).optional(),
     upstream: z
       .strictObject({
         moduleVoteSlug: slug.optional(),

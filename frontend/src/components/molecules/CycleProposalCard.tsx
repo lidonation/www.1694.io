@@ -1,7 +1,7 @@
 'use client';
 import { useId, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { headerDestinations } from '@/components/layout/header.types';
+import { proposalCycleHref } from '@/lib/proposalDetail';
 import { Link as ChainIcon, Unlink } from 'lucide-react';
 import {
   Progress,
@@ -35,8 +35,9 @@ import { referenceStatusLabel, referenceType } from '@/lib/governanceReference';
 import { FigureBySource } from '@/components/budget/FigureBySource';
 import { UpstreamPollSummary } from '@/components/budget/UpstreamPollSummary';
 import { useProposalCardTranslations } from '@/components/budget/useProposalCardTranslations';
+import { TrackRecordBadge } from '@/components/budget/TrackRecordCard';
 
-function Amount({
+export function Amount({
   label,
   figure,
   entity,
@@ -365,7 +366,7 @@ export function CycleProposalCard({
 }) {
   const t = useProposalCardTranslations();
   const titleId = useId();
-  const href = `${headerDestinations.offChain}/${encodeURIComponent(proposal.id)}?${new URLSearchParams({ group: proposal.group, cycle: proposal.cycle })}`;
+  const href = proposalCycleHref(proposal.id, proposal.group, proposal.cycle);
   return (
     <article
       aria-labelledby={titleId}
@@ -387,6 +388,9 @@ export function CycleProposalCard({
           <p className="type-body-small text-text-secondary">
             {t('vendor', { vendor: proposal.vendor.value })}
           </p>
+        )}
+        {proposal.trackRecord && (
+          <TrackRecordBadge trackRecord={proposal.trackRecord} />
         )}
       </header>
       <OnChainLine proposal={proposal} context={context} />
