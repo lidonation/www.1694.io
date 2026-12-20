@@ -144,3 +144,7 @@ config/secrets/*
 
 # Firecrawl scrape output (local research artifacts, never commit)
 .firecrawl/
+
+# Generated from packages/* by scripts/sync-shared-packages.mjs; edit the package.
+backend/src/common/http/shared/
+queue-backend/src/common/http/shared/

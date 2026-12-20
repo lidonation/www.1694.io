@@ -13,4 +13,6 @@ COPY . .
 
 EXPOSE 9999
 
-CMD ["pnpm", "exec", "nest", "start", "--watch"]
+# docker-compose mounts packages/ and scripts/ at /packages and /scripts;
+# the shared packages are copied into src/ before Nest starts.
+CMD ["sh", "-c", "node ../scripts/sync-shared-packages.mjs && pnpm exec nest start --watch"]

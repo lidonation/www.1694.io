@@ -10,7 +10,7 @@ import {
 import { hasGatewayProvenance } from './gateway-provenance';
 import { RequestBudget } from './request-budget';
 import { BlockfrostUTXO } from 'src/miscellaneous/misc.types';
-import type { HttpCacheOptions } from 'src/common/http/http-cache-policy';
+import type { HttpCacheOptions } from 'src/common/http/shared/http-cache-policy';
 
 export const DREP_DIRECTORY_PAGE_SIZE = 100;
 /** Blockfrost's default page size for address UTxOs. */

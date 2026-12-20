@@ -36,6 +36,9 @@ COPY --chown=node:node ./backend/pnpm-lock.yaml ./backend/pnpm-workspace.yaml ./
 COPY --chown=node:node --from=dependencies /usr/src/app/node_modules ./node_modules
 
 COPY --chown=node:node ./backend .
+# Shared packages, copied into src/ by the build script (scripts/sync-shared-packages.mjs).
+COPY --chown=node:node ./scripts/sync-shared-packages.mjs ../scripts/
+COPY --chown=node:node ./packages ../packages
 
 RUN pnpm run build:prod
 

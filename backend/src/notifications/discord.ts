@@ -2,7 +2,7 @@ import type { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 import { CHAT_SEND_TIMEOUT_MS } from './notification-lock';
 import { type RateLimited, rateLimited } from './chat-delivery';
-import { outboundFetch } from '../common/http/http-client';
+import { outboundFetch } from '../common/http/shared/http-client';
 
 const api = 'https://discord.com/api/v10';
 const snowflake = z.string().regex(/^\d{17,20}$/);

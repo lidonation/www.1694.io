@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import type { FeedbackInput } from './community-feedback.contract';
-import { outboundFetch } from '../common/http/http-client';
+import { outboundFetch } from '../common/http/shared/http-client';
 
 const origin = 'https://gitlab.2lovelaces.io';
 const issue = z.object({
