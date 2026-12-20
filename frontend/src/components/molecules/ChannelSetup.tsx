@@ -155,7 +155,13 @@ export function ChannelSetup({
               aria-busy={test === 'sending' || undefined}
               onClick={() => void sendTest()}
             >
-              {m(test === 'sending' ? 'Testing' : 'Test')}
+              {m(
+                test === 'sending'
+                  ? 'Testing'
+                  : test === 'idle'
+                    ? 'Test'
+                    : 'TestRetry',
+              )}
             </Button>
           </div>
           {(test === 'failed' || test === 'wait' || test === 'error') && (

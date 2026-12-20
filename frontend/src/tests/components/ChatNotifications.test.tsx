@@ -313,12 +313,14 @@ test('Discord setup ticks off consent live, offers both servers, and proves deli
       identity,
     );
 
+    // A failed test offers the same action as a retry.
+    expect(
+      within(setup).queryByRole('button', { name: 'Send a test message' }),
+    ).not.toBeInTheDocument();
     vi.mocked(axiosInstance.post).mockResolvedValue({
       data: { delivered: true },
     });
-    fireEvent.click(
-      within(setup).getByRole('button', { name: 'Send a test message' }),
-    );
+    fireEvent.click(within(setup).getByRole('button', { name: 'Try again' }));
     await waitFor(() =>
       expect(within(setup).getAllByRole('listitem')[2]).toHaveTextContent(
         'Test delivered',
