@@ -106,12 +106,19 @@ export function ActivityStakeIdentity({
   children?: ReactNode;
 }) {
   const { ref, result } = useVisibleAdaHandle(address, { pageKey: rowKey });
+  const handle = parseDisplayHandle(result?.handle);
+  // The chip sits right beside the ID; the row keeps its height either way.
   return (
     <div
       ref={ref}
-      className="grid min-w-0 grid-cols-[minmax(0,clamp(4rem,30%,11rem))_minmax(0,1fr)] items-center gap-x-2"
+      data-stake-handle={handle ? 'found' : 'none'}
+      className="flex min-h-5 min-w-0 items-center gap-x-2"
     >
-      <HandleSlot handle={parseDisplayHandle(result?.handle)} stake />
+      {handle && (
+        <span className="flex h-5 max-w-[min(11rem,45%)] min-w-0 shrink items-center">
+          <ADAHandleChip handle={handle} size="inline" />
+        </span>
+      )}
       <div className="min-w-0">
         {children}
         <DirectoryDRepId id={address} kind="stake" />

@@ -292,7 +292,14 @@
       "reviewSealedUnavailable": "The reveal time for this sealed survey cannot be verified.",
       "reviewSkipped": "Skipped",
       "reviewNoOptions": "No options selected",
-      "reviewOptionValue": "{option}: {value}"
+      "reviewOptionValue": "{option}: {value}",
+      "progressAutosave": "Your answers save as you go, so you can finish later on any device.",
+      "progressLoading": "Checking for answers you saved…",
+      "progressRestored": "We restored the answers you saved earlier.",
+      "progressSaved": "Progress saved.",
+      "progressSaveFailed": "Could not save your progress. Your answers are still here; keep going and we will try again.",
+      "startOver": "Start over",
+      "progressAutosaveBrowser": "Your answers save in this browser as you go, so you can finish later here."
     },
     "loading": "Loading the survey…",
     "home": "Home",

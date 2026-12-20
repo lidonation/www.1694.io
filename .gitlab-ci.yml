@@ -938,6 +938,8 @@ test_cardano_quota:
     BUDGET_TEST_DATABASE_URL: postgres://postgres@postgres:5432/postgres
     # Constitution text storage and fetch-job suite; it creates and drops its own schema.
     CONSTITUTION_TEST_DATABASE_URL: postgres://postgres@postgres:5432/postgres
+    # Survey answer progress suite; it creates and drops its own schema.
+    SURVEY_PROGRESS_TEST_DB_URL: postgres://postgres@postgres:5432/postgres
     QUOTA_TEST_REDIS_HOST: redis
     QUOTA_TEST_REDIS_PORT: "6379"
   cache: {}
