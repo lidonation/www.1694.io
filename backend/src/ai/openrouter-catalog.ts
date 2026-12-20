@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { AiProviderError } from './ai-provider';
+import { outboundFetch } from '../common/http/http-client';
 
 export const openRouterModelId = z
   .string()
@@ -44,10 +45,11 @@ export class OpenRouterCatalog {
 
   private async fetchModels() {
     try {
-      const response = await fetch(
+      const response = await outboundFetch(
         new URL('https://openrouter.ai/api/v1/models'),
         {
           signal: AbortSignal.timeout(5_000),
+          upstream: 'openrouter-catalog',
         },
       );
       if (!response.ok) throw new AiProviderError('unavailable');

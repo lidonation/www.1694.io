@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import type { FeedbackInput } from './community-feedback.contract';
+import { outboundFetch } from '../common/http/http-client';
 
 const origin = 'https://gitlab.2lovelaces.io';
 const issue = z.object({
@@ -30,11 +31,12 @@ export class FeedbackGitLab {
     return `${origin}/${this.project}/-/work_items/${iid}`;
   }
 
-  private request(query: string, options?: RequestInit) {
-    return fetch(
+  private request(query: string, options?: Omit<RequestInit, 'cache'>) {
+    return outboundFetch(
       `${origin}/api/v4/projects/${encodeURIComponent(this.project)}/issues${query}`,
       {
         ...options,
+        upstream: 'gitlab',
         redirect: 'error',
         signal: options?.signal ?? AbortSignal.timeout(6000),
         headers: {

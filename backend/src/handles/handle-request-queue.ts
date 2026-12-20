@@ -71,7 +71,7 @@ export class HandleRequestQueue implements OnModuleDestroy {
     const key = `ada-handle:{${network}}`;
     this.keys = [`${key}:queue`, `${key}:spacing`, `${key}:cooldown`];
     this.redis = new Redis({
-      ...redisConnectionOptions(config),
+      ...redisConnectionOptions(config, 'limits'),
       lazyConnect: true,
       connectTimeout: 250,
       commandTimeout: 250,

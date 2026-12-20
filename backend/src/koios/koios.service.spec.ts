@@ -28,6 +28,7 @@ describe('network-explicit Koios treasury source', () => {
       {
         params: { _epoch_no: 594 },
         timeout: 5000,
+        upstream: 'koios',
         maxRedirects: 0,
       },
     );

@@ -40,6 +40,7 @@ export class KoiosService {
         params: { _epoch_no: epoch },
         timeout: 5000,
         maxRedirects: 0,
+        upstream: 'koios',
       }),
     );
     const [totals] = z

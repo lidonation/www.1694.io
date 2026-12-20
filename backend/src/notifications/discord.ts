@@ -2,6 +2,7 @@ import type { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 import { CHAT_SEND_TIMEOUT_MS } from './notification-lock';
 import { type RateLimited, rateLimited } from './chat-delivery';
+import { outboundFetch } from '../common/http/http-client';
 
 const api = 'https://discord.com/api/v10';
 const snowflake = z.string().regex(/^\d{17,20}$/);
@@ -74,7 +75,8 @@ export async function exchangeDiscordCode(
     client_secret: discord.clientSecret,
   };
   try {
-    const grant = await fetch(`${api}/oauth2/token`, {
+    const grant = await outboundFetch(`${api}/oauth2/token`, {
+      upstream: 'discord',
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
@@ -93,7 +95,8 @@ export async function exchangeDiscordCode(
       return null;
     const access = token.data.access_token;
     try {
-      const me = await fetch(`${api}/users/@me`, {
+      const me = await outboundFetch(`${api}/users/@me`, {
+        upstream: 'discord',
         headers: { Authorization: `Bearer ${access}` },
         signal: timeout(),
       });
@@ -103,7 +106,8 @@ export async function exchangeDiscordCode(
         .safeParse(await me.json());
       return user.success && !user.data.bot ? user.data.id : null;
     } finally {
-      await fetch(`${api}/oauth2/token/revoke`, {
+      await outboundFetch(`${api}/oauth2/token/revoke`, {
+        upstream: 'discord',
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
@@ -130,7 +134,8 @@ export async function sendDiscord(
     'Content-Type': 'application/json',
     'User-Agent': userAgent,
   };
-  const dm = await fetch(`${api}/users/@me/channels`, {
+  const dm = await outboundFetch(`${api}/users/@me/channels`, {
+    upstream: 'discord',
     method: 'POST',
     headers,
     body: JSON.stringify({ recipient_id: userId }),
@@ -139,11 +144,15 @@ export async function sendDiscord(
   if (!dm.ok) return (await rateLimited(dm)) ?? false;
   const channel = z.object({ id: snowflake }).safeParse(await dm.json());
   if (!channel.success) return false;
-  const sent = await fetch(`${api}/channels/${channel.data.id}/messages`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ content: text, allowed_mentions: { parse: [] } }),
-    signal: timeout(),
-  });
+  const sent = await outboundFetch(
+    `${api}/channels/${channel.data.id}/messages`,
+    {
+      upstream: 'discord',
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ content: text, allowed_mentions: { parse: [] } }),
+      signal: timeout(),
+    },
+  );
   return sent.ok || ((await rateLimited(sent)) ?? false);
 }

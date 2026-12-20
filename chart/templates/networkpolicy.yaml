@@ -67,10 +67,24 @@ metadata:
   namespace: {{ .Values.namespace }}
 spec:
   podSelector:
-    matchLabels:
-      app: www-1694-redis-cluster
+    matchExpressions:
+      - key: app
+        operator: In
+        values: [www-1694-redis-cluster, www-1694-redis-ha, www-1694-redis-ha-s]
   policyTypes: [Ingress]
   ingress:
+    # Replication and Sentinel traffic between the Redis pods themselves.
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values: [www-1694-redis-ha, www-1694-redis-ha-s]
+      ports:
+        - port: 6379
+          protocol: TCP
+        - port: 26379
+          protocol: TCP
     - from:
         - podSelector:
             matchLabels:
@@ -84,6 +98,8 @@ spec:
               kubernetes.io/metadata.name: {{ .Values.networkPolicy.redisOperatorNamespace }}
       ports:
         - port: 6379
+          protocol: TCP
+        - port: 26379
           protocol: TCP
     - from:
         - namespaceSelector:

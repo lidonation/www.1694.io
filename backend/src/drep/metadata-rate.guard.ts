@@ -32,7 +32,7 @@ export class MetadataRateGuard implements CanActivate, OnModuleDestroy {
   private readonly redis: Redis;
   constructor(config: ConfigService) {
     this.redis = new Redis({
-      ...redisConnectionOptions(config),
+      ...redisConnectionOptions(config, 'limits'),
       lazyConnect: true,
       maxRetriesPerRequest: 0,
       connectTimeout: 1000,

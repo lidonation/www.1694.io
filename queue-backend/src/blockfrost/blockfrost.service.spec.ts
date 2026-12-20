@@ -350,6 +350,7 @@ describe('Cluster IPFS gateway', () => {
         maxRedirects: 0,
         maxContentLength: 2 * 1024 * 1024,
         responseType: 'arraybuffer',
+        upstream: 'ipfs',
       },
     );
     expect(budget.acquire).not.toHaveBeenCalled();

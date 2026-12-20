@@ -1,4 +1,3 @@
-import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { MetadataFetcher } from '../drep/metadata-fetcher';
 import { GatewayActionsModule } from '../governance/gateway-actions.module';
@@ -9,7 +8,7 @@ import { ConstitutionService } from './constitution.service';
 import { ConstitutionTexts } from './constitution-texts.service';
 
 @Module({
-  imports: [GatewayActionsModule, HttpModule],
+  imports: [GatewayActionsModule],
   controllers: [ConstitutionController],
   providers: [
     ConstitutionService,

@@ -12,7 +12,7 @@ export class RedisChainCache implements ChainCache, OnModuleDestroy {
 
   constructor(config: ConfigService) {
     this.redis = new Redis({
-      ...redisConnectionOptions(config),
+      ...redisConnectionOptions(config, 'cache'),
       lazyConnect: true,
       maxRetriesPerRequest: 0,
       connectTimeout: 1000,

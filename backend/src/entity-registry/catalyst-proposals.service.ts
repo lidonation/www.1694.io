@@ -83,7 +83,10 @@ export class CatalystProposalsService {
       let body: unknown;
       try {
         const response = await firstValueFrom(
-          this.http.get<unknown>(url.toString(), { timeout: TIMEOUT_MS }),
+          this.http.get<unknown>(url.toString(), {
+            timeout: TIMEOUT_MS,
+            upstream: 'catalyst',
+          }),
         );
         body = response.data;
       } catch (error) {

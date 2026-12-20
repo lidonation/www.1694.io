@@ -8,7 +8,7 @@ import { BudgetUpstreamVotersStore } from './budget-upstream-voters/budget-upstr
 import { BudgetUpstreamVotersWorker } from './budget-upstream-voters/budget-upstream-voters.worker';
 import { BudgetSnapshotWorker } from './budget-snapshots/budget-snapshot.worker';
 import { Module } from '@nestjs/common';
-import { HttpModule } from '@nestjs/axios';
+import { HttpClientModule } from './common/http/http-client.module';
 import { BullModule } from '@nestjs/bullmq';
 import { Queues } from './queue.types';
 import { redisConnection } from './common/redis-connection';
@@ -30,7 +30,7 @@ import { BlockfrostModule } from './blockfrost/blockfrost.module';
 
 @Module({
   imports: [
-    HttpModule,
+    HttpClientModule,
     configModule(),
     JobSchedulerModule,
     BlockfrostModule,

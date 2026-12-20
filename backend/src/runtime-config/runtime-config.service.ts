@@ -29,6 +29,7 @@ import {
   type RuntimeResolution,
   type RuntimeSettingId,
 } from './runtime-settings.contract';
+import { outboundFetch } from '../common/http/http-client';
 
 const SOURCE_TIMEOUT_MS = 3_000;
 const MAX_SOURCE_BYTES = 64 * 1024;
@@ -310,7 +311,8 @@ export class RuntimeConfigService
   > {
     let body: unknown;
     try {
-      const response = await fetch(this.sourceUrl, {
+      const response = await outboundFetch(this.sourceUrl, {
+        upstream: 'runtime-config',
         headers: {
           authorization: `Bearer ${this.token}`,
           accept: 'application/json',

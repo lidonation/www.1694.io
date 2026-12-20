@@ -34,6 +34,7 @@ import {
   exchangeDiscordCode,
   sendDiscord,
 } from './discord';
+import { outboundFetch } from '../common/http/http-client';
 
 const DISCORD_TEST_COOLDOWN_MS = 10_000;
 const DISCORD_TEST_MESSAGE =
@@ -372,9 +373,10 @@ export class AdderNotifications {
     await this.telegram.deliver(
       () => this.enabled(),
       async (chatId, text) => {
-        const response = await fetch(
+        const response = await outboundFetch(
           `https://api.telegram.org/bot${token}/sendMessage`,
           {
+            upstream: 'notifications',
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ chat_id: chatId, text }),

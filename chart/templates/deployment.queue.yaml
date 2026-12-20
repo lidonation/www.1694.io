@@ -89,7 +89,7 @@ spec:
             - name: INTERSECT_PROPOSAL_MODULE_URL
               value: {{ .Values.queue.intersectProposalModuleUrl | quote }}
             - name: REDIS_HOST
-              value: www-1694-redis-cluster
+              value: {{ include "www-1694.redisHost" . | quote }}
             - name: REDIS_PORT
               value: "6379"
             - name: REDIS_PASSWORD

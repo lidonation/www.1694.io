@@ -1,3 +1,4 @@
+import { outboundFetch } from '../common/http/http-client';
 import { Address } from '@emurgo/cardano-serialization-lib-nodejs';
 import {
   Injectable,
@@ -267,7 +268,8 @@ export class HandleClient implements OnModuleInit, OnModuleDestroy {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
     try {
-      const response = await fetch(`${this.origin}${path}`, {
+      const response = await outboundFetch(`${this.origin}${path}`, {
+        upstream: 'handles',
         method: 'GET',
         headers: { Accept: 'application/json' },
         credentials: 'omit',
