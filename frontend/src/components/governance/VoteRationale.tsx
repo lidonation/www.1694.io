@@ -71,6 +71,68 @@ function RationaleContent({
   return <RationalePreview text={rationale.text} />;
 }
 
+// Markdown already puts a line break between blocks, which reads as a space.
+const Inline = ({ children }: { children?: React.ReactNode }) => (
+  <span>{children}</span>
+);
+
+/**
+ * Two clamped lines of the rationale with its markdown read, not shown raw:
+ * blocks run inline so the clamp and its ellipsis still work, and links stay
+ * text until the reader opens the full rationale.
+ */
+const inlineComponents = {
+  p: Inline,
+  h1: Inline,
+  h2: Inline,
+  h3: Inline,
+  h4: Inline,
+  h5: Inline,
+  h6: Inline,
+  blockquote: Inline,
+  pre: Inline,
+  ul: Inline,
+  ol: Inline,
+  li: ({ children }: { children?: React.ReactNode }) => (
+    <span>• {children}</span>
+  ),
+  a: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>,
+  img: ({ alt }: { alt?: string }) => <span>{alt}</span>,
+  br: () => ' ',
+  hr: () => null,
+  table: () => null,
+};
+
+export function RationaleExcerpt({
+  text,
+  className = '',
+  before,
+  after,
+}: {
+  text: string;
+  className?: string;
+  before?: string;
+  after?: string;
+}) {
+  return (
+    <p
+      translate="no"
+      lang={sourceLanguage(text)}
+      className={`type-body-small line-clamp-2 wrap-anywhere ${className}`}
+    >
+      {before}
+      <ReactMarkdown
+        skipHtml
+        remarkPlugins={[remarkGfm]}
+        components={inlineComponents}
+      >
+        {text}
+      </ReactMarkdown>
+      {after}
+    </p>
+  );
+}
+
 export function RationalePreview({ text }: { text: string }) {
   const t = useTranslations('governanceReference');
   const locale = useLocale();
@@ -189,13 +251,7 @@ export function VoteRationale({
         {t('rationaleBy')}
       </p>
       {ready && !expanded ? (
-        <p
-          translate="no"
-          lang={sourceLanguage(rationale.text)}
-          className="type-body-small line-clamp-2 wrap-anywhere"
-        >
-          {rationale.text}
-        </p>
+        <RationaleExcerpt text={rationale.text} />
       ) : (
         <RationaleContent
           rationale={rationale}

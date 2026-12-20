@@ -225,7 +225,12 @@
       "chainConfirmed": "交易已在 Cardano 上确认",
       "indexing": "调查索引更新后，你的答案会显示在回答列表中。",
       "indexed": "你的答案已显示在回答列表中。",
-      "refreshResponses": "查看你的答案"
+      "refreshResponses": "查看你的答案",
+      "signWith": "你将如何以 DRep 身份签名？",
+      "signWithWallet": "在我的钱包中",
+      "signWithOffline": "Cardano Signer、cardano-cli 或文件",
+      "offlineHelp": "你将在下一步使用 Cardano Signer、cardano-cli 或已签名的文件完成 DRep 部分的签名。",
+      "offlineSent": "DRep 签名和手续费支付验证通过后，你的回答就会发送。"
     },
     "answerForm": {
       "answerAs": "回答身份",
@@ -603,7 +608,9 @@
     "loading": "正在加载…",
     "close": "关闭",
     "messageUnavailable": "此文本暂不可用。",
-    "continueInEnglish": "使用英语继续"
+    "continueInEnglish": "使用英语继续",
+    "drepPictureAlt": "{name} 的头像",
+    "drepInitialsAlt": "{name} 的姓名首字母"
   },
   "ui": {
     "opensInNewTab": "在新标签页中打开",
@@ -1690,8 +1697,6 @@
     "tableLabel": "资料详情表",
     "noName": "未提供姓名",
     "autoFallback": "自动选项",
-    "pictureAlt": "{name} 的头像",
-    "initialsAlt": "{name} 的姓名首字母",
     "inactive": "不活跃",
     "active": "活跃",
     "retired": "已退出",

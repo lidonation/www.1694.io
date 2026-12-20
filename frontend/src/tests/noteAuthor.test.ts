@@ -18,7 +18,7 @@ test('detail binds the route credential to a valid public numeric author ID, nev
   expect(noteAuthorFromDRep(other, drep)).toBeNull();
   expect(noteAuthorFromDRep('not-a-drep', drep)).toBeNull();
 });
-test('author pictures load through the API media proxy, never the DRep-chosen host', () => {
+test('author pictures keep the published URL for DRepAvatar to proxy', () => {
   const picture = (contentUrl: unknown) =>
     noteAuthorFromDRep(id, {
       view: id,
@@ -29,12 +29,8 @@ test('author pictures load through the API media proxy, never the DRep-chosen ho
     'https://tracker.example/me.png',
     { '@value': 'https://tracker.example/me.png' },
   ])
-    expect(picture(value)).toMatch(
-      /\/dreps\/media\?assetUrl=https%3A%2F%2Ftracker\.example%2Fme\.png$/,
-    );
-  expect(picture('ipfs://bafyexample')).toMatch(
-    /\/dreps\/media\?assetUrl=ipfs%3A%2F%2Fbafyexample$/,
-  );
+    expect(picture(value)).toBe('https://tracker.example/me.png');
+  expect(picture('ipfs://bafyexample')).toBe('ipfs://bafyexample');
   expect(picture(undefined)).toBeUndefined();
 });
 

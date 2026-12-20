@@ -1,3 +1,5 @@
+import { GatewayActions } from '../governance/gateway-actions';
+import { titleVotesPage } from './drep-votes-titles';
 import { readDrepRetirement } from './drep-retirement';
 import { readProfileDelegatorCount } from './profile-delegator-count';
 import { liveStakeFor, loadLiveStake } from '../governance/gateway-live-stake';
@@ -26,6 +28,7 @@ import {
   recoverGatewayDrepMetadata,
 } from './gateway-drep-profile';
 import {
+  Optional,
   ForbiddenException,
   HttpException,
   HttpStatus,
@@ -77,6 +80,7 @@ export class DrepService {
     private readonly miscService: MiscellaneousService,
     private readonly metadataFetcher: MetadataFetcher,
     private readonly claimService: ClaimService,
+    @Optional() private readonly gatewayActions?: GatewayActions,
   ) {}
 
   async getAllDReps(
@@ -582,7 +586,16 @@ export class DrepService {
 
   async locateDRepGovAction(voterId: string, actionId: string) {
     try {
-      return await this.drepRepository.locateDRepGovAction(voterId, actionId);
+      const located = await this.drepRepository.locateDRepGovAction(
+        voterId,
+        actionId,
+      );
+      return 'page' in located && located.page
+        ? {
+            ...located,
+            page: await titleVotesPage(this.gatewayActions, located.page),
+          }
+        : located;
     } catch (cause) {
       Logger.error(
         'DRep vote locator lookup failed',
@@ -602,11 +615,14 @@ export class DrepService {
     itemsPerPage: number,
     filters: DRepVotesFilters = {},
   ) {
-    return this.drepRepository.getDRepVotedGovActions(
-      voterId,
-      currentPage,
-      itemsPerPage,
-      filters,
+    return titleVotesPage(
+      this.gatewayActions,
+      await this.drepRepository.getDRepVotedGovActions(
+        voterId,
+        currentPage,
+        itemsPerPage,
+        filters,
+      ),
     );
   }
 }

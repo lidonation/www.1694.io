@@ -34,7 +34,10 @@ import {
   type SurveyAnswerTransaction,
 } from '@/services/requests/surveyBuilder';
 import type { Survey } from '@/services/requests/surveyDetail';
-import { SurveyWalletProgress } from './SurveyPublishOutcome';
+import {
+  SurveyOfflineProgress,
+  SurveyWalletProgress,
+} from './SurveyPublishOutcome';
 import type { SurveyAnswerDraft } from './surveyAnswerDraft';
 
 const timeNow = () => Date.now();
@@ -79,8 +82,17 @@ export function SurveyAnswerSubmit({
   const [selection, setSelection] = useState<FeeSelection>({
     mode: 'self-pay',
   });
+  const offlineAvailable = draft.identity.role === 'drep';
+  const [signWith, setSignWith] = useState<'wallet' | 'offline'>('wallet');
+  const offline = offlineAvailable && signWith === 'offline';
+  const [offlineBuild, setOfflineBuild] = useState<{
+    build: Extract<SurveyAnswerTransaction, { signing: 'offline' }>;
+    wallet: CardanoApiWallet;
+  }>();
+  // An offline DRep proves the key with its own signature, so the wallet only funds.
   const requiresCip95 =
-    draft.identity.role === 'drep' || selection.mode === 'sponsored';
+    !offline &&
+    (draft.identity.role === 'drep' || selection.mode === 'sponsored');
   const [fallback, setFallback] = useState<FeeFallback>();
   const [phase, setPhase] = useState<'preparing' | 'signing'>();
   const [problem, setProblem] = useState<
@@ -137,6 +149,7 @@ export function SurveyAnswerSubmit({
     const { role, credential } = draft.identity;
     if (role !== 'drep' && role !== 'stakeholder' && role !== 'keyholder')
       return 'walletMismatch';
+    if (offline) return undefined;
     if (
       requiresCip95 &&
       !(await wallet.getExtensions?.())?.some(({ cip }) => cip === 95)
@@ -180,6 +193,7 @@ export function SurveyAnswerSubmit({
     }
     try {
       const expiresAt = timeNow() + DRAFT_REVIEW_MS;
+      let built: SurveyAnswerTransaction | undefined;
       const result = await prepareVotingFees(wallet, selection, (payment) => {
         if (!active.current) throw new Error('answer_review_closed');
         return buildSurveyAnswer(
@@ -187,11 +201,14 @@ export function SurveyAnswerSubmit({
           survey.survey_index,
           draft,
           payment,
-        );
+          ...(offline ? (['offline'] as const) : []),
+        ).then((answer) => (built = answer));
       });
       if (!active.current) return;
       if (result.status === 'offer-self-pay') offerSelfPay(result.code);
-      else {
+      else if (built?.signing === 'offline') {
+        setOfflineBuild({ build: built, wallet });
+      } else {
         setStep(4);
         setQuote({
           build: { ...result.draft, signing: 'wallet' },
@@ -278,6 +295,24 @@ export function SurveyAnswerSubmit({
       finish();
     }
   }
+
+  if (offlineBuild)
+    return (
+      <SurveyOfflineProgress
+        build={offlineBuild.build}
+        credential={draft.identity.credential}
+        wallet={offlineBuild.wallet}
+        reset={() => {
+          setOfflineBuild(undefined);
+          setStep(3);
+        }}
+        copy={{
+          confirmed: null,
+          submitted: t('submitted'),
+          offline: t('offlineSent'),
+        }}
+      />
+    );
 
   if (sent)
     return (
@@ -444,61 +479,95 @@ export function SurveyAnswerSubmit({
     {
       label: t('walletStep'),
       summary: walletName,
-      content: preferred ? (
+      content: (
         <>
-          <p>
-            {t(
-              draft.rationale
-                ? 'prepareConnectedWithRationale'
-                : 'prepareConnected',
-            )}
-          </p>
-          <Button
-            type="button"
-            disabled={Boolean(phase)}
-            onClick={() => {
-              setWalletName(t('connected'));
-              void prepare(() => Promise.resolve(preferred), preferred);
-            }}
-          >
-            {t('prepareFee')}
-          </Button>
+          {offlineAvailable && (
+            <fieldset className="mb-4 flex flex-col gap-2">
+              <legend className="type-label mb-2">{t('signWith')}</legend>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {(['wallet', 'offline'] as const).map((choice) => (
+                  <Button
+                    key={choice}
+                    type="button"
+                    {...(signWith === choice
+                      ? { variant: 'primary' as const }
+                      : { variant: 'secondary' as const })}
+                    aria-pressed={signWith === choice}
+                    disabled={Boolean(phase)}
+                    onClick={() => setSignWith(choice)}
+                  >
+                    {t(
+                      choice === 'wallet'
+                        ? 'signWithWallet'
+                        : 'signWithOffline',
+                    )}
+                  </Button>
+                ))}
+              </div>
+              {offline && (
+                <p className="text-text-secondary text-sm">
+                  {t('offlineHelp')}
+                </p>
+              )}
+            </fieldset>
+          )}
+          {preferred ? (
+            <>
+              <p>
+                {t(
+                  draft.rationale
+                    ? 'prepareConnectedWithRationale'
+                    : 'prepareConnected',
+                )}
+              </p>
+              <Button
+                type="button"
+                disabled={Boolean(phase)}
+                onClick={() => {
+                  setWalletName(t('connected'));
+                  void prepare(() => Promise.resolve(preferred), preferred);
+                }}
+              >
+                {t('prepareFee')}
+              </Button>
+            </>
+          ) : wallets.length ? (
+            <>
+              <p>{t(draft.rationale ? 'prepareWithRationale' : 'prepare')}</p>
+              <div className="flex flex-wrap gap-2">
+                {wallets.map(([id, extension]) => {
+                  const label = wallets.some(
+                    ([other, w]) => other !== id && w.name === extension.name,
+                  )
+                    ? `${extension.name} (${id})`
+                    : extension.name;
+                  return (
+                    <Button
+                      key={id}
+                      type="button"
+                      variant="secondary"
+                      disabled={Boolean(phase)}
+                      onClick={() => {
+                        setWalletName(label);
+                        void prepare(() =>
+                          extension.enable(
+                            requiresCip95
+                              ? { extensions: [{ cip: 95 }] }
+                              : undefined,
+                          ),
+                        );
+                      }}
+                    >
+                      {t('wallet', { wallet: label })}
+                    </Button>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <p>{t('noWallet')}</p>
+          )}
         </>
-      ) : wallets.length ? (
-        <>
-          <p>{t(draft.rationale ? 'prepareWithRationale' : 'prepare')}</p>
-          <div className="flex flex-wrap gap-2">
-            {wallets.map(([id, extension]) => {
-              const label = wallets.some(
-                ([other, w]) => other !== id && w.name === extension.name,
-              )
-                ? `${extension.name} (${id})`
-                : extension.name;
-              return (
-                <Button
-                  key={id}
-                  type="button"
-                  variant="secondary"
-                  disabled={Boolean(phase)}
-                  onClick={() => {
-                    setWalletName(label);
-                    void prepare(() =>
-                      extension.enable(
-                        requiresCip95
-                          ? { extensions: [{ cip: 95 }] }
-                          : undefined,
-                      ),
-                    );
-                  }}
-                >
-                  {t('wallet', { wallet: label })}
-                </Button>
-              );
-            })}
-          </div>
-        </>
-      ) : (
-        <p>{t('noWallet')}</p>
       ),
     },
     {

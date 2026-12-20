@@ -26,3 +26,21 @@ export function drepMediaUrl(contentUrl: unknown): string | undefined {
   const assetUrl = encodeURIComponent(contentUrl.trim());
   return `${urls.baseServerUrl}/dreps/media?assetUrl=${assetUrl}`;
 }
+
+const ipfsPicture = /^ipfs:\/\/[a-z0-9]+(?:\/\S*)?$/i;
+
+/** The one picture policy: ipfs:// or a credential-free http(s) URL, always through the proxy. */
+export function drepPictureSrc(contentUrl: unknown): string | undefined {
+  if (typeof contentUrl !== 'string') return undefined;
+  const value = contentUrl.trim();
+  if (!value) return undefined;
+  if (ipfsPicture.test(value)) return drepMediaUrl(value);
+  try {
+    const url = new URL(value);
+    if (!['https:', 'http:'].includes(url.protocol)) return undefined;
+    if (url.username || url.password) return undefined;
+    return drepMediaUrl(url.href);
+  } catch {
+    return undefined;
+  }
+}

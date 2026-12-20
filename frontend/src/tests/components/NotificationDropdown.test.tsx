@@ -2,6 +2,7 @@ import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import NotificationDrawer from '@/components/molecules/NotificationDrawer';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import type { Notification } from '../../../types/commonTypes';
@@ -25,6 +26,15 @@ const state = vi.hoisted(() => ({
   follows: [] as { drep: string; name?: string | null }[],
   follow: vi.fn(),
 }));
+vi.mock('@/services/requests/getDRepMetadata', () => ({
+  getDRepMetadata: vi.fn().mockResolvedValue(null),
+}));
+const renderDrawer = () =>
+  renderUi(
+    <QueryClientProvider client={new QueryClient()}>
+      <NotificationDrawer />
+    </QueryClientProvider>,
+  );
 vi.mock('@/hooks/useChatNotifications', async (original) => ({
   ...(await original<typeof import('@/hooks/useChatNotifications')>()),
   useChatNotifications: () => ({
@@ -134,7 +144,7 @@ beforeEach(() => {
 test('signed out ignores cached data and opens the existing login modal', async () => {
   state.signedIn = false;
   state.notifications = [item(1)];
-  renderUi(<NotificationDrawer />);
+  renderDrawer();
   const panel = await open();
   expect(
     within(panel).getByText('Connect your wallet to see notifications.'),
@@ -150,7 +160,7 @@ test.each([
   [false, true, 'We could not load notifications'],
 ])('query state renders truthfully (%s, %s)', async (loading, error, text) => {
   Object.assign(state, { loading, error, notifications: [item(1)] });
-  renderUi(<NotificationDrawer />);
+  renderDrawer();
   const panel = await open();
   expect(within(panel).getByText(text)).toBeVisible();
   expect(within(panel).queryByText('Vote 1')).not.toBeInTheDocument();
@@ -161,7 +171,7 @@ test.each([
 });
 test('an all-read inbox keeps read items reachable so they can be marked unread', async () => {
   state.notifications = [item(1, true), item(2, false, true)];
-  renderUi(<NotificationDrawer />);
+  renderDrawer();
   const panel = await open();
   expect(within(panel).getByText('You’re all caught up')).toBeVisible();
   expect(within(panel).getByText('Vote 1')).toBeVisible();
@@ -180,7 +190,7 @@ test.each([[], [item(1, true)], [item(1, false, true)]])(
   'empty, all-read and archived-only inboxes show the designed empty state',
   async (...args) => {
     state.notifications = args as Notification[];
-    renderUi(<NotificationDrawer />);
+    renderDrawer();
     const panel = await open();
     expect(within(panel).getByText('You’re all caught up')).toBeVisible();
     expect(
@@ -190,7 +200,7 @@ test.each([[], [item(1, true)], [item(1, false, true)]])(
 );
 test('badge counts unread non-archived items and mark-all only writes those records', async () => {
   state.notifications = [item(1), item(2, true), item(3, false, true), item(4)];
-  renderUi(<NotificationDrawer />);
+  renderDrawer();
   const panel = await open();
   expect(
     screen.getByRole('button', { name: 'Notifications, 2 unread' }),
@@ -211,7 +221,7 @@ test('badge counts unread non-archived items and mark-all only writes those reco
 test('a partial mark-all failure refetches successes and exposes a retryable error', async () => {
   state.notifications = [item(1), item(2)];
   state.read.mockRejectedValueOnce(new Error('offline'));
-  renderUi(<NotificationDrawer />);
+  renderDrawer();
   const panel = await open();
   await act(async () => {
     fireEvent.click(
@@ -229,7 +239,7 @@ test('a partial mark-all failure refetches successes and exposes a retryable err
 });
 test('individual read and unread buttons retain their existing endpoints', async () => {
   state.notifications = [item(1), item(2, true)];
-  renderUi(<NotificationDrawer />);
+  renderDrawer();
   const panel = await open();
   await act(async () => {
     fireEvent.click(
@@ -290,7 +300,7 @@ test('opening the inbox renders Markdown without enabling raw HTML or script URL
         '[Read more](/en) <img src=x onerror=alert(1)> [unsafe](javascript:alert(1))',
     },
   ];
-  renderUi(<NotificationDrawer />);
+  renderDrawer();
   expect(screen.queryByRole('link', { name: 'Read more' })).toBeNull();
   const panel = await open();
   expect(
@@ -301,7 +311,7 @@ test('opening the inbox renders Markdown without enabling raw HTML or script URL
 });
 const agent = createAgent();
 test('notification panel is named, agent-operable and has no automated accessibility violations', async () => {
-  renderUi(<NotificationDrawer />);
+  renderDrawer();
   await act(async () => {
     const ref = agent
       .snapshot()
@@ -322,7 +332,7 @@ test('notification panel is named, agent-operable and has no automated accessibi
 test('a connected session without recipient identity cannot query an arbitrary inbox or be shown as signed out', async () => {
   state.recipient = '';
   state.notifications = [item(1)];
-  renderUi(<NotificationDrawer />);
+  renderDrawer();
   const panel = await open();
   expect(within(panel).getByRole('alert')).toHaveTextContent(
     'Notifications are unavailable for this session.',
@@ -351,7 +361,7 @@ test('a Voting Center session alone sees its notice and uses its own mark-read e
       title: 'Your sponsored transactions are used up',
     },
   ];
-  renderUi(<NotificationDrawer />);
+  renderDrawer();
   const panel = await open();
   expect(within(panel).getByText(/epoch 612/i)).toBeVisible();
   await act(async () => {
@@ -379,7 +389,7 @@ test('a background refetch keeps Voting Center notices and the unread badge on s
   };
   state.votingFetching = true;
   state.votingItems = [{ ...item(99), title: 'Still here' }];
-  renderUi(<NotificationDrawer />);
+  renderDrawer();
   const panel = await open();
   expect(within(panel).getByText('Still here')).toBeVisible();
   expect(
@@ -406,7 +416,7 @@ test('folds a run of votes by one DRep into a named group with each choice and a
   state.votingItems = [followedVote(1, 'Yes'), followedVote(2, 'Abstain')];
   state.votingMark.mockResolvedValue(undefined);
   state.votingRefetch.mockResolvedValue({});
-  const { container } = renderUi(<NotificationDrawer />);
+  const { container } = renderDrawer();
   const panel = await open();
   const group = within(panel).getByRole('button', {
     name: /Lido Nation voted on 2 actions/,
@@ -446,7 +456,7 @@ test('an empty inbox with nothing followed offers the delegated DRep and follows
   state.follow.mockImplementation(async () => {
     state.follows = [{ drep: lido }];
   });
-  renderUi(<NotificationDrawer />);
+  renderDrawer();
   const panel = await open();
   expect(within(panel).getByText('Nothing to show yet')).toBeVisible();
   await act(async () => {
@@ -464,7 +474,7 @@ test('an empty inbox with followed DReps says how many are followed', async () =
   state.signedIn = false;
   state.governance = delegator;
   state.follows = [{ drep: lido }, { drep: `drep1${'b'.repeat(51)}` }];
-  renderUi(<NotificationDrawer />);
+  renderDrawer();
   const panel = await open();
   expect(within(panel).getByText('You’re all caught up')).toBeVisible();
   expect(within(panel).getByText(/Following 2 DReps\./)).toBeVisible();
@@ -485,7 +495,7 @@ test('names a followed DRep you are not delegated to by its given name', async (
       message: `${other} voted Yes on ${'7'.repeat(64)}#0.`,
     },
   ];
-  renderUi(<NotificationDrawer />);
+  renderDrawer();
   const panel = await open();
   expect(within(panel).getAllByText('Ada Ballot').length).toBeGreaterThan(0);
   expect(within(panel).queryByText(/drep1cccc/)).not.toBeInTheDocument();
@@ -506,7 +516,7 @@ test('shows the DRep name and action title a followed-vote notice was written wi
       followedAction: ref,
     },
   ];
-  renderUi(<NotificationDrawer />);
+  renderDrawer();
   const panel = await open();
   expect(within(panel).getAllByText('Grace Ledger').length).toBeGreaterThan(0);
   const link = within(panel).getByRole('link', { name: 'Fund the *bridge*' });

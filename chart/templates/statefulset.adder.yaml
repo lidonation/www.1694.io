@@ -68,7 +68,9 @@ spec:
             - "--filter-type=input.governance,input.rollback"
             - "--output=webhook"
             - "--output-webhook-format=adder"
-            - "--output-webhook-url=https://{{ .Values.gateway.api }}/notification-events/adder"
+            # Straight to the backend Service: through the public URL, one node's IPv4 egress
+            # held every response for ~20 s and the feed crash-looped on its 5 s timeout.
+            - "--output-webhook-url=http://{{ .Chart.Name }}-backend-service.{{ .Values.namespace }}.svc.cluster.local/notification-events/adder"
             - "--output-webhook-username=adder"
             - "--output-webhook-state-path=/state/adder/webhook.sqlite"
             - "--api-address=127.0.0.1"

@@ -25,10 +25,14 @@ const feeDraft = z.object({
   unsignedTx: z.string().regex(/^(?:[0-9a-f]{2})+$/i),
   feeLovelace: lovelace,
 });
-const answerTransaction = feeDraft.extend({
-  mode: z.enum(['self-pay', 'sponsored']),
-  signing: z.literal('wallet'),
-});
+const answerTransaction = feeDraft
+  .extend({ mode: z.enum(['self-pay', 'sponsored']) })
+  .and(
+    z.discriminatedUnion('signing', [
+      z.object({ signing: z.literal('wallet') }),
+      z.object({ signing: z.literal('offline'), batchId: z.uuid() }),
+    ]),
+  );
 const transaction = feeDraft
   .extend({ mode: z.literal('self-pay') })
   .and(
@@ -84,6 +88,7 @@ export async function buildSurveyAnswer(
   index: number,
   draft: SurveyAnswerDraft,
   payment: FeeChoice,
+  signing: 'wallet' | 'offline' = 'wallet',
 ) {
   const { data } = await axios.post(`/surveys/${tx}/${index}/answer/build`, {
     role: draft.identity.role,
@@ -91,6 +96,7 @@ export async function buildSurveyAnswer(
     answers: draft.answers,
     rationale: draft.rationale,
     payment,
+    ...(signing === 'offline' ? { signing } : {}),
   });
   const parsed = answerTransaction.parse(data);
   if (parsed.mode !== payment.mode) throw new Error('unexpected_fee_mode');

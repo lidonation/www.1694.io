@@ -126,6 +126,11 @@ export type TableProps<Row> = {
    * landmark already carries the caption, or the two duplicate each other.
    */
   scrollRegion?: boolean;
+  /**
+   * Let the table grow to its rows instead of the shared scroll-height cap,
+   * for paged lists where the page itself should scroll.
+   */
+  fullHeight?: boolean;
 };
 
 export type ModalProps = {

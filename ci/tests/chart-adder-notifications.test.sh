@@ -42,8 +42,8 @@ check_network mainnet 764824073 https://www.1694.io -f chart/values.prod.yaml -f
 point=1000.$(printf 'ab%.0s' $(seq 32))
 
 check_stream() {
-  network=$1 magic=$2 api=$3 relay=$4
-  shift 4
+  network=$1 magic=$2 api=$3 relay=$4 namespace=$5
+  shift 5
   render "$@" --set backend.adderNotificationsEnabled=true > "$scratch/no-stream"
   if grep -q 'kind: StatefulSet' "$scratch/no-stream"; then
     echo "The $network feed must stay off until adderStream.enabled" >&2
@@ -65,11 +65,16 @@ check_stream() {
     --filter-type=input.governance,input.rollback \
     --output=webhook \
     --output-webhook-format=adder \
-    "--output-webhook-url=https://$api/notification-events/adder" \
+    "--output-webhook-url=http://www-1694-backend-service.$namespace.svc.cluster.local/notification-events/adder" \
     --output-webhook-username=adder \
     --output-webhook-state-path=/state/adder/webhook.sqlite; do
     grep -Fq -- "- \"$arg\"" "$scratch/sts" || { echo "$network feed is missing $arg" >&2; exit 1; }
   done
+  # The feed posts to the backend Service in-cluster; the public URL left it at the mercy of node egress.
+  if grep -Fq "$api" "$scratch/sts"; then
+    echo "The $network feed must not post through the public API" >&2
+    exit 1
+  fi
   if grep -Eq 'tls-skip-verify|intersect-tip=true|password=' "$scratch/sts"; then
     echo "The $network feed must verify TLS, start at the agreed point and keep its password out of args" >&2
     exit 1
@@ -92,10 +97,10 @@ check_stream() {
 }
 
 check_stream preview 2 preview-api.1694.io \
-  lidolovelace-cardano-relay-1-service.lidolovelace-test.svc.cluster.local:3010 \
+  lidolovelace-cardano-relay-1-service.lidolovelace-test.svc.cluster.local:3010 voltaire-preview \
   -f chart/values.contabo.yaml
 check_stream mainnet 764824073 api.1694.io \
-  lidolovelace-cardano-relay-1-service.lidolovelace.svc.cluster.local:3011 \
+  lidolovelace-cardano-relay-1-service.lidolovelace.svc.cluster.local:3011 voltaire \
   -f chart/values.prod.yaml -f chart/values.contabo.yaml
 
 grep -q 'name: SHELLEY_TRANS_EPOCH' "$scratch/sts" && { echo 'Mainnet keeps Adder genesis defaults' >&2; exit 1; }
