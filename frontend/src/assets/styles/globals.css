@@ -60,6 +60,11 @@
     }
   }
 
+  /* A table that is the page's main content grows with its rows; the page scrolls. */
+  [data-table-scroll][data-full-height] {
+    max-block-size: none;
+  }
+
   @media print {
     [data-table-scroll] {
       max-block-size: none;

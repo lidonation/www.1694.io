@@ -1,4 +1,5 @@
 'use client';
+import { DRepAvatar } from '@/components/dreps/DRepAvatar';
 
 import {
   Command,
@@ -47,15 +48,7 @@ function initials(name: string) {
 }
 
 /** A result's picture, or its initials when it has none or it fails to load. */
-function HitAvatar({
-  title,
-  src,
-  round,
-}: {
-  title: string;
-  src?: string;
-  round: boolean;
-}) {
+function HitAvatar({ title, src }: { title: string; src?: string }) {
   const [failed, setFailed] = useState<string>();
   const show = src && failed !== src;
   return (
@@ -64,7 +57,7 @@ function HitAvatar({
       data-testid="global-search-avatar"
       className={cx(
         'type-caption-strong bg-surface-sunken text-text-secondary border-border-subtle inline-flex size-8 shrink-0 items-center justify-center overflow-hidden border',
-        round ? 'rounded-full' : 'rounded-medium',
+        'rounded-medium',
       )}
     >
       {show ? (
@@ -74,7 +67,7 @@ function HitAvatar({
           alt=""
           loading="lazy"
           onError={() => setFailed(src)}
-          className={cx('size-full', round ? 'object-cover' : 'object-contain')}
+          className="size-full object-contain"
         />
       ) : (
         initials(title)
@@ -303,13 +296,18 @@ export function GlobalSearch({
                                 label={hit.title}
                                 className={itemClass}
                               >
-                                {hit.image !== undefined ||
-                                group.kind === 'drep' ||
-                                group.kind === 'entity' ? (
+                                {group.kind === 'drep' ? (
+                                  <DRepAvatar
+                                    decorative
+                                    size="sm"
+                                    contentUrl={hit.image ?? null}
+                                    name={hit.title}
+                                  />
+                                ) : hit.image !== undefined ||
+                                  group.kind === 'entity' ? (
                                   <HitAvatar
                                     title={hit.title}
                                     src={hit.image}
-                                    round={group.kind === 'drep'}
                                   />
                                 ) : null}
                                 <span className="flex min-w-0 flex-1 flex-col">

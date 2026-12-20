@@ -190,7 +190,7 @@ export function SurveyOfflineProgress({
   reset,
   copy,
 }: OfflineProps & {
-  build: Extract<SurveyTransaction, { signing: 'offline' }>;
+  build: { batchId: string; txHash: string };
   copy: OutcomeCopy;
 }) {
   const endpoint = `${roleVotes}/batches/${build.batchId}`;

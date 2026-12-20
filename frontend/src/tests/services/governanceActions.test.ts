@@ -90,7 +90,7 @@ test('calls list and votes APIs with shared state and bounded page size, validat
   const url = fetchMock.mock.calls[0][0] as URL;
   expect(url.pathname).toBe('/api/governance-actions');
   expect(url.searchParams.get('q')).toBe('Ada & +');
-  expect(url.searchParams.get('pageSize')).toBe('10');
+  expect(url.searchParams.get('pageSize')).toBe('24');
   const zero = { yes: 0, no: 0, abstain: 0, didNotVote: 0 };
   const votes = {
     id: id(),

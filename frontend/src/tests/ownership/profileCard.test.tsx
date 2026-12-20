@@ -86,7 +86,6 @@ vi.mock('@/lib/indexedDb', () => ({
   deleteItemFromIndexedDB: vi.fn(),
   getItemFromIndexedDB: vi.fn(),
 }));
-vi.mock('@/components/atoms/DRepAvatarCard', () => ({ default: () => null }));
 vi.mock('@/components/atoms/DRepIdHolder', () => ({ default: () => null }));
 vi.mock('@/components/atoms/MetadataEditor', () => ({ default: () => null }));
 vi.mock('@/components/atoms/SubmitMetadataModal', () => ({

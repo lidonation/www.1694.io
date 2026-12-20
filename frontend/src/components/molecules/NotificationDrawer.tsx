@@ -23,7 +23,8 @@ import { focusRing, tooltipContent } from '@/components/ui/classes';
 import { Button } from '@/components/ui/Button';
 import { Button as UiButton } from '@ui-sdk/react/button';
 import { cx } from '@/components/ui/classes';
-import { shortenDRepId, drepInitials } from '@/lib/drepListIdentity';
+import { shortenDRepId } from '@/lib/drepListIdentity';
+import { DRepAvatar } from '@/components/dreps/DRepAvatar';
 import {
   followedVote,
   groupInbox,
@@ -270,7 +271,16 @@ function NotificationDropdown({
   function notification(item: Notification, vote: FollowedVote | null) {
     return (
       <li key={item.id} className={cx(row, !item.isRead && unreadRow)}>
-        <Avatar name={vote ? drepLabel(vote.drep, vote.name) : undefined} />
+        {vote ? (
+          <DRepAvatar
+            decorative
+            size="sm"
+            drepId={vote.drep}
+            name={drepLabel(vote.drep, vote.name)}
+          />
+        ) : (
+          <NoticeIcon />
+        )}
         <div className="min-w-0 flex-1">
           {vote ? (
             <p className="type-body-small break-words">
@@ -329,7 +339,7 @@ function NotificationDropdown({
             focusRing,
           )}
         >
-          <Avatar name={name} />
+          <DRepAvatar decorative size="sm" drepId={entry.drep} name={name} />
           <span className="min-w-0 flex-1">
             <span className="type-body-small block break-words">
               {t.rich('votedOnMany', {
@@ -569,20 +579,13 @@ const row =
 const unreadRow = 'bg-action-primary/5';
 const ring = 'mb-1 flex size-12 items-center justify-center rounded-full';
 
-function Avatar({ name }: { name?: string }) {
-  // A shortened ID has no initials worth showing; only a real name does.
-  const initials = name && !name.includes('…') ? drepInitials(name) : null;
+function NoticeIcon() {
   return (
     <span
       aria-hidden="true"
-      className={cx(
-        'type-caption-strong flex size-8 shrink-0 items-center justify-center rounded-full',
-        name
-          ? 'bg-action-primary text-action-on-primary'
-          : 'bg-surface-sunken text-text-secondary',
-      )}
+      className="bg-surface-sunken text-text-secondary flex size-8 shrink-0 items-center justify-center rounded-full"
     >
-      {initials ?? <Icon name={name ? 'users' : 'bell'} size={16} />}
+      <Icon name="bell" size={16} />
     </span>
   );
 }
@@ -702,7 +705,7 @@ function EmptyInbox({
       </p>
       {drep && (
         <div className="border-border-subtle rounded-medium mt-2 flex w-full items-center gap-2.5 border px-3 py-2.5 text-start">
-          <Avatar name={name} />
+          <DRepAvatar decorative size="sm" drepId={drep} name={name} />
           <div className="min-w-0 flex-1">
             <p className="type-body-small truncate font-semibold">{name}</p>
             <p className="type-caption text-text-secondary">

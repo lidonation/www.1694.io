@@ -1,6 +1,5 @@
 'use client';
 import { useTimeOfDayFormatter } from '@/components/formatting/Values';
-import Image from 'next/image';
 import { useProfileValidationMessage } from '@/hooks/useProfileValidationMessage';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -23,6 +22,7 @@ import { Textarea } from '@ui-sdk/react/textarea';
 import { useRouter } from 'next/navigation';
 import { useWallet } from '@/context/globalContext';
 import { useProfilePicturePreview } from '@/hooks/useProfilePicturePreview';
+import { DRepAvatar } from '@/components/dreps/DRepAvatar';
 import { useProfileDraft } from '@/hooks/useProfileDraft';
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
 import { isJsonEqual } from '@/lib/isJsonEqual';
@@ -528,13 +528,12 @@ function ProfileEditForm({
           >
             <FieldLabel className="type-label">{t('picture')}</FieldLabel>
             {preview && (
-              <Image
-                src={preview}
-                width={96}
-                height={96}
-                unoptimized
+              <DRepAvatar
+                size="preview"
                 alt={t('pictureAlt')}
-                className="h-24 w-24 rounded-full object-cover"
+                {...(preview.startsWith('blob:')
+                  ? { src: preview }
+                  : { contentUrl: preview })}
               />
             )}
             <Input

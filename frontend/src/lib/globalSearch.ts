@@ -3,7 +3,6 @@ import { urls } from '@/constants/urls';
 import { dRepPhraseProcessor } from '@/lib/utils';
 import { filterMboGroups, mboGroupsSchema } from '@/lib/mboGroups';
 import type { VisitKind } from '@/lib/recentVisits';
-import { drepMediaUrl } from '@/lib/drepListIdentity';
 import { entityLogoUrl } from '@/lib/entityProfile';
 
 /** Shortest query the global search sends: one letter matches everything. */
@@ -109,14 +108,15 @@ const entities = z.object({
   totalItems: total,
 });
 
-/** The DRep's metadata picture, through the API media proxy as in the directory. */
+/** The DRep's published picture; DRepAvatar decides whether and how to load it. */
 function drepImage(row: z.infer<typeof dreps>['data'][number]) {
   if (row.metadataStatus === 'unavailable') return undefined;
   const meta = row.metadata as
     | { json_metadata?: { body?: { image?: { contentUrl?: unknown } } } }
     | null
     | undefined;
-  return drepMediaUrl(meta?.json_metadata?.body?.image?.contentUrl);
+  const url = meta?.json_metadata?.body?.image?.contentUrl;
+  return typeof url === 'string' ? url : undefined;
 }
 
 const short = (id: string) =>

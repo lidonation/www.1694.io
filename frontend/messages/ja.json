@@ -225,7 +225,12 @@
       "chainConfirmed": "Cardano でトランザクションが確認されました",
       "indexing": "アンケートのインデックスが更新されると、回答一覧に表示されます。",
       "indexed": "回答一覧に表示されました。",
-      "refreshResponses": "回答を確認"
+      "refreshResponses": "回答を確認",
+      "signWith": "DRepとしてどの方法で署名しますか？",
+      "signWithWallet": "ウォレットで署名",
+      "signWithOffline": "Cardano Signer、cardano-cli、またはファイル",
+      "offlineHelp": "DRepの署名は次のステップでCardano Signer、cardano-cli、または署名済みファイルで行います。",
+      "offlineSent": "DRepの署名と手数料の支払いが確認されると、回答が送信されます。"
     },
     "answerForm": {
       "answerAs": "回答する役割",
@@ -603,7 +608,9 @@
     "loading": "読み込み中…",
     "close": "閉じる",
     "messageUnavailable": "このテキストは利用できません。",
-    "continueInEnglish": "英語で続ける"
+    "continueInEnglish": "英語で続ける",
+    "drepPictureAlt": "{name} のプロフィール画像",
+    "drepInitialsAlt": "{name} のイニシャル"
   },
   "ui": {
     "opensInNewTab": "新しいタブで開きます",
@@ -1690,8 +1697,6 @@
     "tableLabel": "プロフィール詳細表",
     "noName": "名前が未入力です",
     "autoFallback": "自動選択肢",
-    "pictureAlt": "{name} のプロフィール画像",
-    "initialsAlt": "{name} のイニシャル",
     "inactive": "非アクティブ",
     "active": "アクティブ",
     "retired": "退任済み",

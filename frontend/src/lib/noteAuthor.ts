@@ -1,6 +1,5 @@
 import { profileLookupId } from './profileRoute';
 import { profileDisplayName } from './drepDisplay';
-import { drepMediaUrl } from './drepListIdentity';
 import { metadataText } from './profileMetadataMerge';
 import { isRecordId } from '@/services/requests/getNoteDetail';
 import type { SingleDRep } from '../../types/api';
@@ -38,7 +37,6 @@ export function noteAuthorFromDRep(
     profileId: drep.drep_id,
     name: profileDisplayName(drep, drepid),
     publishedName,
-    // DRep-chosen hosts are never contacted by readers' browsers.
-    image: drepMediaUrl(metadataText(image?.contentUrl)),
+    image: metadataText(image?.contentUrl),
   };
 }

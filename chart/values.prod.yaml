@@ -61,3 +61,8 @@ gateway:
   admin:
     cms: {host: cms.1694.io, slug: 1694-cms}
     queues: {host: queues.1694.io, slug: 1694-queues}
+
+backend:
+  # The owner-confirmed address of the voting-center-platform-wallet Secret's key
+  # (2026-12-20). Donations show only while it matches the address derived from that key.
+  votingCenterVerifiedDonationDestination: "mainnet:addr1vxvp5jm0sxgcxu097sv7l2aq8924sq9mec35ayf337e53aqczsy6f"

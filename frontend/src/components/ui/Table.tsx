@@ -123,6 +123,7 @@ export function Table<Row>({
   getRowClassName,
   renderCard,
   scrollRegion = true,
+  fullHeight = false,
 }: TableProps<Row>) {
   const listLabel = useId();
   const region = useScrollRegion(caption, scrollRegion);
@@ -130,6 +131,7 @@ export function Table<Row>({
     <>
       <div
         data-table-scroll
+        data-full-height={fullHeight || undefined}
         {...region}
         tabIndex={0}
         className={cx(

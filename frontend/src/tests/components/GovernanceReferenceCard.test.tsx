@@ -296,7 +296,9 @@ describe('full card', () => {
       name: 'Read full rationale',
     });
     expect(more).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.getByText(/Weil es hilft\./)).toHaveClass('line-clamp-2');
+    expect(screen.getByText(/Weil es hilft\./).closest('p')).toHaveClass(
+      'line-clamp-2',
+    );
     fireEvent.click(more);
     const text = await screen.findByText('Weil es hilft.');
     expect(text.closest('[translate="no"]')).toBeInTheDocument();
@@ -381,9 +383,47 @@ describe('compact card', () => {
         reference={reference({ rationale: anchor })}
       />,
     );
-    const quote = await screen.findByText('“Because it helps.”');
+    const quote = (await screen.findByText('Because it helps.')).closest('p');
+    expect(quote?.textContent?.trim()).toBe('“Because it helps.”');
     expect(quote).toHaveClass('line-clamp-2');
     expect(quote).toHaveAttribute('translate', 'no');
+  });
+
+  test('the quote reads the rationale markdown instead of showing it raw', async () => {
+    get.mockResolvedValue({
+      data: {
+        body: {
+          comment:
+            '## A no for now\n\n* **Big up-front payment**. See [the plan](https://example.org).',
+        },
+      },
+    });
+    show(
+      <GovernanceReferenceCompact
+        drepId="drep1xyz"
+        reference={reference({ rationale: anchor })}
+      />,
+    );
+    const strong = await screen.findByText('Big up-front payment');
+    expect(strong.tagName).toBe('STRONG');
+    const quote = strong.closest('p');
+    expect(quote).toHaveClass('line-clamp-2');
+    expect(quote?.textContent).not.toMatch(/##|\*\*|\[/);
+    expect(quote?.textContent?.startsWith('“')).toBe(true);
+    expect(quote?.textContent?.trim().endsWith('”')).toBe(true);
+    expect(quote?.querySelector('a, h2, ul')).toBeNull();
+  });
+
+  test('the collapsed rationale on the full card reads markdown too', async () => {
+    get.mockResolvedValue({
+      data: { body: { comment: '## Heading\n\n**Bold** reason.' } },
+    });
+    show(
+      <GovernanceReferenceCard reference={reference({ rationale: anchor })} />,
+    );
+    const strong = await screen.findByText('Bold');
+    expect(strong.tagName).toBe('STRONG');
+    expect(strong.closest('p')?.textContent).not.toContain('##');
   });
 
   test('a missing action keeps the vote and ID and links to the vote transaction only', () => {

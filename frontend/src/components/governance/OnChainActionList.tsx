@@ -518,6 +518,7 @@ function ActionListResults({
         caption={t('results')}
         // The enclosing results section is already this landmark.
         scrollRegion={false}
+        fullHeight
         columns={columns}
         rows={data.data}
         getRowKey={(row) => row.id}

@@ -1,8 +1,8 @@
 'use client';
+import { DRepAvatar } from '@/components/dreps/DRepAvatar';
 
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { useState } from 'react';
 import type { SingleDRep } from '../../../types/api';
 import { votingOptionLabel } from '@/lib/drepDisplay';
 import { ProfileTabSection } from '@/components/dreps/profile/ProfileTabSection';
@@ -36,33 +36,6 @@ export type ProfileOverviewChrome = {
   /** Owner band shown above the tab navigation (the Notes tab, spec 08). */
   band?: ReactNode;
 };
-
-function ProfilePicture({ src, name }: { src: string | null; name: string }) {
-  const t = useTranslations('profileStates');
-  const [broken, setBroken] = useState(false);
-  const initials =
-    name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((word) => Array.from(word)[0])
-      .join('')
-      .toUpperCase() || '—';
-  return (
-    <div className="bg-surface-sunken text-text-secondary rounded-pill tablet:size-18 flex size-14 shrink-0 items-center justify-center overflow-hidden text-2xl">
-      {src && !broken ? (
-        <img
-          className="size-full object-cover"
-          src={`${urls.baseServerUrl}/dreps/media?assetUrl=${encodeURIComponent(src)}`}
-          alt={t('pictureAlt', { name })}
-          onError={() => setBroken(true)}
-        />
-      ) : (
-        <span aria-label={t('initialsAlt', { name })}>{initials}</span>
-      )}
-    </div>
-  );
-}
 
 // Both render inside the profile frame, which holds the page's h1 and the
 // DRep's name, so neither draws a page heading of its own.
@@ -136,9 +109,6 @@ export function DRepProfile({
   const imageValue = metadataText(
     (body.image as { contentUrl?: unknown })?.contentUrl,
   );
-  const image = /^ipfs:\/\/[a-z0-9]+(?:\/[^\s]*)?$/i.test(imageValue)
-    ? imageValue
-    : publicMetadataUrl(imageValue);
   const primaryId = drep.chain_id
     ? convertHexToCIP129(scripted, drep.chain_id.slice(-56)) || drep.view
     : drep.view;
@@ -193,9 +163,10 @@ export function DRepProfile({
     >
       <header className="tablet:flex-row tablet:gap-5 flex min-w-0 flex-col items-start gap-4">
         {!automatic && (
-          <ProfilePicture
-            key={`${image || ''}-${name}`}
-            src={image}
+          <DRepAvatar
+            key={`${imageValue}-${name}`}
+            size="xl"
+            contentUrl={imageValue}
             name={authoredName}
           />
         )}
