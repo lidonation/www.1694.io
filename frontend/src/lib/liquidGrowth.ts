@@ -17,14 +17,35 @@ type GrowState = {
   animation: Animation | null;
 };
 
-/** The height the region wants: its content plus its own borders. */
+/**
+ * The height the region's content wants, measured from its children so the
+ * value never depends on the box itself. Reading `scrollHeight` while the box
+ * is held mid-animation returns the held height when content is shorter, so a
+ * shrink fed its own animated height back as the new target and the footer
+ * below shook frame after frame.
+ */
 export function naturalHeight(el: HTMLElement): number {
-  return el.scrollHeight + (el.offsetHeight - el.clientHeight);
+  const box = el.getBoundingClientRect();
+  const style = getComputedStyle(el);
+  let bottom = box.top + (Number.parseFloat(style.paddingTop) || 0);
+  for (const child of Array.from(el.children)) {
+    const rect = child.getBoundingClientRect();
+    const margin = Number.parseFloat(getComputedStyle(child).marginBottom) || 0;
+    bottom = Math.max(bottom, rect.bottom + margin);
+  }
+  return (
+    bottom -
+    box.top +
+    (Number.parseFloat(style.paddingBottom) || 0) +
+    (Number.parseFloat(style.borderBottomWidth) || 0)
+  );
 }
 
 /**
- * Decide whether a size change should animate. Width changes (resize, rotate)
- * and route changes land instantly; only same-page height changes flow.
+ * Decide whether a size change should animate. Width changes (resize, rotate,
+ * the mobile URL bar), route changes and shrinks land instantly; only
+ * same-page growth flows. Easing a shrink drags the footer up under the
+ * reader's thumb, which reads as jitter rather than motion.
  */
 export function shouldAnimate(
   previous: { height: number; width: number; path: string },
@@ -32,7 +53,7 @@ export function shouldAnimate(
 ): boolean {
   if (previous.path !== next.path) return false;
   if (Math.abs(previous.width - next.width) >= MIN_DELTA) return false;
-  return Math.abs(previous.height - next.height) >= MIN_DELTA;
+  return next.height - previous.height >= MIN_DELTA;
 }
 
 function readMs(el: Element, name: string, fallback: number): number {
@@ -62,6 +83,14 @@ export function startLiquidGrowth(root: HTMLElement = document.body) {
       return;
     }
     const next = { height, width, path };
+    // The box resizing under its own animation, or noise: keep going.
+    if (
+      path === state.path &&
+      Math.abs(width - state.width) < MIN_DELTA &&
+      Math.abs(height - state.height) < MIN_DELTA
+    ) {
+      return;
+    }
     if (!shouldAnimate(state, next) || reducedMotion() || !el.animate) {
       state.animation?.cancel();
       Object.assign(state, next, { animation: null });

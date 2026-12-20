@@ -775,6 +775,10 @@ table.dreps-table .drep_always_no_confidence > td {
 [data-grow] {
   display: flow-root;
 }
+/* Do not let scroll anchoring chase a box that is mid-ease. */
+[data-growing] {
+  overflow-anchor: none;
+}
 
 @media (prefers-reduced-motion: no-preference) {
   [data-skeleton] {

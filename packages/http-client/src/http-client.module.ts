@@ -1,5 +1,6 @@
 import { HttpModule, HttpService } from '@nestjs/axios';
 import {
+  type DynamicModule,
   Global,
   Inject,
   Module,
@@ -23,11 +24,19 @@ import {
   registerSharedHttpClient,
 } from './http-client';
 
+export interface HttpClientModuleOptions {
+  /**
+   * The app's per-upstream TTLs in seconds (0 turns caching off for that
+   * upstream). HTTP_CACHE_TTLS overrides them at runtime.
+   */
+  upstreamTtls: Readonly<Record<string, number>>;
+}
+
 /**
  * Registers the app's single outbound HTTP client: one axios instance with
  * shared defaults and the Redis response cache. Global, so feature modules
  * must not import HttpModule themselves (a bare import gets a separate axios
- * with no timeout and no cache).
+ * with no timeout and no cache). Import it once, through forRoot().
  */
 @Global()
 @Module({
@@ -39,16 +48,25 @@ import {
   ],
   providers: [
     { provide: HTTP_CACHE_STORE, useClass: RedisHttpCacheStore },
-    {
-      provide: HTTP_CACHE_SETTINGS,
-      inject: [ConfigService],
-      useFactory: httpCacheSettings,
-    },
     HttpClient,
   ],
   exports: [HttpModule, HttpClient, HTTP_CACHE_STORE, HTTP_CACHE_SETTINGS],
 })
 export class HttpClientModule implements OnModuleInit, OnModuleDestroy {
+  static forRoot(options: HttpClientModuleOptions): DynamicModule {
+    return {
+      module: HttpClientModule,
+      providers: [
+        {
+          provide: HTTP_CACHE_SETTINGS,
+          inject: [ConfigService],
+          useFactory: (config: ConfigService) =>
+            httpCacheSettings(config, options.upstreamTtls),
+        },
+      ],
+    };
+  }
+
   constructor(
     private readonly http: HttpService,
     private readonly client: HttpClient,

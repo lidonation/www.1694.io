@@ -35,7 +35,8 @@ import { BlockfrostModule } from './blockfrost/blockfrost.module';
 import { ActionsProposalsModule } from './actions-proposals/actions-proposals.module';
 import { MetricsModule } from './proposal-metrics/metrics-module';
 import { QueueModule } from './queue/queue.module';
-import { HttpClientModule } from './common/http/http-client.module';
+import { HttpClientModule } from './common/http/shared/http-client.module';
+import { UPSTREAM_TTLS } from './common/http/upstream-ttls';
 import { RepositoryModule } from './repository/repository.module';
 import { IpfsModule } from './ipfs/ipfs.module';
 import { GovernanceModule } from './governance/governance.module';
@@ -55,7 +56,7 @@ import { HandleModule } from './handles/handle.module';
       envFilePath: ['.env', '.env.development', '.env.production'],
       validate: validateEnv,
     }),
-    HttpClientModule,
+    HttpClientModule.forRoot({ upstreamTtls: UPSTREAM_TTLS }),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

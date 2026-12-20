@@ -292,7 +292,14 @@
       "reviewSealedUnavailable": "この封印されたアンケートの公開時刻を確認できません。",
       "reviewSkipped": "スキップ済み",
       "reviewNoOptions": "選択された項目はありません",
-      "reviewOptionValue": "{option}: {value}"
+      "reviewOptionValue": "{option}: {value}",
+      "progressAutosave": "回答は入力ごとに保存されるため、後でどの端末からでも続きを回答できます。",
+      "progressLoading": "保存した回答を確認しています…",
+      "progressRestored": "以前に保存した回答を復元しました。",
+      "progressSaved": "進捗を保存しました。",
+      "progressSaveFailed": "進捗を保存できませんでした。回答はそのまま残っています。続けると再度保存を試みます。",
+      "startOver": "最初からやり直す",
+      "progressAutosaveBrowser": "回答はこのブラウザに随時保存されるため、後でここから続きを回答できます。"
     },
     "loading": "アンケートを読み込み中…",
     "home": "ホーム",

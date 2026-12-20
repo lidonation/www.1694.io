@@ -29,7 +29,7 @@ import {
   type RuntimeResolution,
   type RuntimeSettingId,
 } from './runtime-settings.contract';
-import { outboundFetch } from '../common/http/http-client';
+import { outboundFetch } from '../common/http/shared/http-client';
 
 const SOURCE_TIMEOUT_MS = 3_000;
 const MAX_SOURCE_BYTES = 64 * 1024;

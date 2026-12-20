@@ -34,7 +34,7 @@ import {
   exchangeDiscordCode,
   sendDiscord,
 } from './discord';
-import { outboundFetch } from '../common/http/http-client';
+import { outboundFetch } from '../common/http/shared/http-client';
 
 const DISCORD_TEST_COOLDOWN_MS = 10_000;
 const DISCORD_TEST_MESSAGE =

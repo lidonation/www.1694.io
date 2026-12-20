@@ -4,16 +4,23 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryHttpCacheStore } from './http-cache';
 import {
   cacheDecision,
-  DEFAULT_UPSTREAM_TTLS,
   parseUpstreamTtls,
   type HttpCacheSettings,
 } from './http-cache-policy';
-import { HttpClient, installHttpCache, outboundFetch } from './http-client';
+import {
+  HttpClient,
+  installHttpCache,
+  outboundFetch,
+  upstreamFetch,
+} from './http-client';
+
+/** A stand-in for an app's upstream table (each app passes its own to forRoot). */
+const UPSTREAM_TTLS = { ipfs: 86400, koios: 300, discord: 0 } as const;
 
 const settings: HttpCacheSettings = {
   enabled: true,
   defaultTtl: 300,
-  upstreamTtls: { ...DEFAULT_UPSTREAM_TTLS },
+  upstreamTtls: { ...UPSTREAM_TTLS },
   maxBytes: 1024,
 };
 
@@ -80,7 +87,9 @@ describe('cacheDecision', () => {
     );
   });
   it('parses HTTP_CACHE_TTLS over the defaults', () => {
-    expect(parseUpstreamTtls('koios=0, gateway=30')).toMatchObject({
+    expect(
+      parseUpstreamTtls('koios=0, gateway=30', UPSTREAM_TTLS),
+    ).toMatchObject({
       koios: 0,
       gateway: 30,
       ipfs: 86400,
@@ -209,6 +218,21 @@ describe('HttpClient.fetch', () => {
     });
     await expect(client.fetch('https://c.test/reset')).resolves.toMatchObject({
       status: 205,
+    });
+  });
+  it('upstreamFetch keeps a Request whole and passes the cache mode through', async () => {
+    const fetch = vi.fn(async () => new Response('x'));
+    vi.stubGlobal('fetch', fetch);
+    const bound = upstreamFetch('ekklesia');
+    const request = new Request('https://e.test/r', {
+      method: 'POST',
+      body: 'b',
+    });
+    await bound(request);
+    expect(fetch).toHaveBeenLastCalledWith(request, undefined);
+    await bound('https://e.test/p', { cache: 'no-cache' });
+    expect(fetch).toHaveBeenLastCalledWith('https://e.test/p', {
+      cache: 'no-cache',
     });
   });
 });

@@ -13,6 +13,8 @@ import { GovtoolSurveyProvider } from './govtool-survey-provider';
 import { GovtoolSurveysController } from './govtool-surveys.controller';
 import { SurveyAnchorsController } from './survey-anchors.controller';
 import { SurveyAnchorsService } from './survey-anchors.service';
+import { SurveyAnswerProgressController } from './survey-answer-progress.controller';
+import { SurveyAnswerProgressService } from './survey-answer-progress.service';
 import { SurveyBuildController } from './survey-build.controller';
 import { SurveyBuildService } from './survey-build.service';
 import { SurveyPublisher } from './survey-publisher';
@@ -35,6 +37,7 @@ import { SurveysReadService } from './surveys-read.service';
     SurveyRecordsController,
     SurveyBuildController,
     SurveyAnchorsController,
+    SurveyAnswerProgressController,
   ],
   providers: [
     ActionSurveysService,
@@ -43,6 +46,7 @@ import { SurveysReadService } from './surveys-read.service';
     MetadataFetcher,
     MetadataRateGuard,
     SurveyAnchorsService,
+    SurveyAnswerProgressService,
     SurveyBuildService,
     SurveyPublisher,
     SurveysReadService,

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { AiProviderError } from './ai-provider';
-import { outboundFetch } from '../common/http/http-client';
+import { outboundFetch } from '../common/http/shared/http-client';
 
 export const openRouterModelId = z
   .string()

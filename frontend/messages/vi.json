@@ -292,7 +292,14 @@
       "reviewSealedUnavailable": "Không thể xác minh thời điểm công bố của khảo sát được niêm phong này.",
       "reviewSkipped": "Đã bỏ qua",
       "reviewNoOptions": "Chưa chọn tùy chọn nào",
-      "reviewOptionValue": "{option}: {value}"
+      "reviewOptionValue": "{option}: {value}",
+      "progressAutosave": "Câu trả lời của bạn được lưu khi bạn làm, để bạn có thể hoàn thành sau trên bất kỳ thiết bị nào.",
+      "progressLoading": "Đang kiểm tra câu trả lời bạn đã lưu…",
+      "progressRestored": "Chúng tôi đã khôi phục các câu trả lời bạn lưu trước đó.",
+      "progressSaved": "Đã lưu tiến độ.",
+      "progressSaveFailed": "Không thể lưu tiến độ. Câu trả lời của bạn vẫn còn; hãy tiếp tục và chúng tôi sẽ thử lại.",
+      "startOver": "Bắt đầu lại",
+      "progressAutosaveBrowser": "Câu trả lời của bạn được lưu trong trình duyệt này khi bạn làm, để bạn có thể hoàn thành sau tại đây."
     },
     "loading": "Đang tải khảo sát…",
     "home": "Trang chủ",

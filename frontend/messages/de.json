@@ -292,7 +292,14 @@
       "reviewSealedUnavailable": "Der Offenlegungszeitpunkt dieser versiegelten Umfrage kann nicht überprüft werden.",
       "reviewSkipped": "Übersprungen",
       "reviewNoOptions": "Keine Optionen ausgewählt",
-      "reviewOptionValue": "{option}: {value}"
+      "reviewOptionValue": "{option}: {value}",
+      "progressAutosave": "Deine Antworten werden laufend gespeichert, sodass du sie später auf jedem Gerät abschließen kannst.",
+      "progressLoading": "Gespeicherte Antworten werden gesucht…",
+      "progressRestored": "Wir haben deine zuvor gespeicherten Antworten wiederhergestellt.",
+      "progressSaved": "Fortschritt gespeichert.",
+      "progressSaveFailed": "Dein Fortschritt konnte nicht gespeichert werden. Deine Antworten sind noch da; mach weiter, wir versuchen es erneut.",
+      "startOver": "Neu beginnen",
+      "progressAutosaveBrowser": "Deine Antworten werden laufend in diesem Browser gespeichert, sodass du sie später hier abschließen kannst."
     },
     "loading": "Umfrage wird geladen…",
     "home": "Startseite",

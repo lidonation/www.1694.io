@@ -395,8 +395,18 @@ test.each([
   );
 });
 
+test('opens on Analytics, with Questions third', () => {
+  show();
+  const tabs = screen.getAllByRole('tab');
+  ['Analytics', 'Responses', 'Questions', 'Definition'].forEach((name, i) =>
+    expect(tabs[i]).toBe(screen.getByRole('tab', { name })),
+  );
+  expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
+});
+
 test('shows numbered read-only questions and does not interpret survey text as markup or links', () => {
   show();
+  fireEvent.click(screen.getByRole('tab', { name: 'Questions' }));
   expect(
     screen
       .getByRole('heading', { name: '1. **Text** <a> https://example.com' })
@@ -416,6 +426,7 @@ test.each(['unavailable', 'mismatch', 'verified'] as const)(
       { content_anchor: { url: 'https://example.com/survey', hash } },
       status,
     );
+    fireEvent.click(screen.getByRole('tab', { name: 'Questions' }));
     expect(
       screen.getByText(
         status === 'verified' ? '1. Verified prompt' : 'Question 1',
@@ -433,6 +444,7 @@ test('unsupported versions show CBOR but no question interpretation', () => {
     status: 'unsupported',
     raw_payload: { payload_cbor: 'ca11' },
   });
+  fireEvent.click(screen.getByRole('tab', { name: 'Definition' }));
   expect(
     screen.queryByRole('tab', { name: 'Questions' }),
   ).not.toBeInTheDocument();
@@ -513,6 +525,7 @@ test('count ratings use the same zero-based bounds as the gateway', () => {
       },
     ],
   });
+  fireEvent.click(screen.getByRole('tab', { name: 'Questions' }));
   expect(
     screen.getByText('Rate each option from 0 to 4 Rate every option.'),
   ).toBeVisible();
@@ -540,7 +553,7 @@ test('Definition shows the CIP registry identifier and gateway fields', () => {
   ).toBeVisible();
 });
 
-test('loads the tally only on Results and uses verified presentation labels', async () => {
+test('loads the tally on the default Analytics tab and uses verified presentation labels', async () => {
   const read = vi
     .mocked(getSurveyTally)
     .mockReset()
@@ -573,8 +586,7 @@ test('loads the tally only on Results and uses verified presentation labels', as
     { content_anchor: { url: 'https://example.com/survey', hash } },
     'verified',
   );
-  expect(read).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('tab', { name: 'Analytics' }));
+  // Analytics is the default tab, so the tally loads straight away.
   expect(await screen.findByText('1 · 100%')).toBeVisible();
   expect(
     screen.getByRole('heading', { name: 'Verified prompt' }),

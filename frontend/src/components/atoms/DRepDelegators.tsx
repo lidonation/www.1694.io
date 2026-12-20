@@ -37,7 +37,10 @@ function DelegatorIdentity({
   return (
     <div ref={ref} className="@container min-w-0">
       <div className="flex min-w-0 flex-col items-start @min-[22rem]:flex-row @min-[22rem]:items-center @min-[22rem]:gap-2">
-        <StableHandleSlot handle={parseDisplayHandle(result?.handle)} />
+        <StableHandleSlot
+          handle={parseDisplayHandle(result?.handle)}
+          className="w-auto max-w-36 empty:hidden"
+        />
         <DirectoryDRepId id={address} kind="stake" />
       </div>
     </div>
