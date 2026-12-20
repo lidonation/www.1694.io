@@ -64,6 +64,7 @@ export const proposalDetailNamespaces = [
   'ekklesiaResults',
   'entityParts',
   'governanceActionVoters',
+  'grants',
   'mandateAction',
   'proposalCards',
   'proposalDecision',

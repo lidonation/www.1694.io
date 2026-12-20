@@ -1,5 +1,6 @@
 import { entityAttributionSchema } from './entityAttribution';
 import { z } from 'zod';
+import { grantSchema, trackRecordSchema } from './grantRecord';
 import {
   syncedProposalId,
   syncedProposalPoll,
@@ -74,6 +75,8 @@ const recordSchema = z.object({
   id: z.string(),
   title: z.string().min(1),
   kind: z.string(),
+  grant: grantSchema.nullable().default(null),
+  trackRecord: trackRecordSchema.nullable().default(null),
   group: z.object({
     slug: z.string(),
     name: z.string(),
@@ -232,6 +235,10 @@ export function canonicalProposalId(id: string) {
 }
 export function proposalPath(id: string) {
   return `${headerDestinations.offChain}/${encodeURIComponent(canonicalProposalId(id))}` as const;
+}
+/** Detail page of a proposal inside a specific group cycle. */
+export function proposalCycleHref(id: string, group: string, cycle: string) {
+  return `${proposalPath(id)}?${new URLSearchParams({ group, cycle })}`;
 }
 
 export const catalystRecordSchema = z.object({

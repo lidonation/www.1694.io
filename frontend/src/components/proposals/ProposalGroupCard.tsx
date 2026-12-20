@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import { useFundingGroupCopy } from '@/hooks/useFundingGroupCopy';
 import { useLocale } from 'next-intl';
 import { unbrokenLongDate } from '@/lib/valueFormatters';
@@ -9,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Badge } from '@/components/ui/Badge';
 import { SelectButton } from '@/components/ui/SelectButton';
+import { cycleOptions } from '@/lib/cycleOptions';
 import {
   Popover,
   PopoverTrigger,
@@ -38,6 +40,7 @@ export function ProposalGroupCard({
   onChange: (key: string, value: string) => void;
 }) {
   const t = useFrameTranslations();
+  const grants = useTranslations('grants');
   const copy = useFundingGroupCopy();
   const locale = useLocale();
   const participation = group.participation && {
@@ -109,12 +112,11 @@ export function ProposalGroupCard({
           <SelectButton
             label={t('cycle')}
             showLabel
-            options={[...group.cycles]
-              .sort((a, b) => b.position - a.position)
-              .map((c) => ({
-                value: c.slug,
-                label: `${c.label} · ${t(`state.${c.state}`)}`,
-              }))}
+            options={cycleOptions(group.cycles, {
+              state: (state) => t(`state.${state}`),
+              vote: grants('budgetVotes'),
+              grant: grants('grantRounds'),
+            })}
             value={cycleSlug ?? ''}
             onValueChange={(v) => onChange('cycle', v)}
           />

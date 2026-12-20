@@ -5,6 +5,7 @@ import { CertifiedBudgetSnapshotReader } from '../actions-proposals/certified-bu
 import { BudgetSnapshotStore } from '../actions-proposals/budget-snapshot.store';
 import type { FundingGroup, FundingCycle } from './funding-groups.schema';
 import type { DirectoryCycle } from './funding-directory.contract';
+import { defaultCycleOf } from './grant-rounds';
 
 type GroupRow = {
   slug: string;
@@ -38,7 +39,7 @@ export class FundingGroupsService {
       cycles: DirectoryCycle[];
     })[] = await this.db.query(`
       SELECT g.*, COALESCE((SELECT jsonb_agg(jsonb_build_object(
-        'slug',c.slug,'label',c.record->>'label','state',c.record->>'state','position',c.position,
+        'slug',c.slug,'label',c.record->>'label','state',c.record->>'state','position',c.position,'round',COALESCE(c.record->>'round','vote'),
         'startDate',c.start_date::text,'endDate',c.end_date::text,
         'hasRecords',(COALESCE(jsonb_array_length(c.record->'proposalList'->'rows'),0)>0 OR EXISTS(SELECT 1 FROM funding_cycle_actions a WHERE a.group_slug=c.group_slug AND a.cycle_slug=c.slug))) ORDER BY c.position)
         FROM funding_cycles c WHERE c.group_slug=g.slug),'[]'::jsonb) AS cycles
@@ -49,8 +50,7 @@ export class FundingGroupsService {
       position,
       ...record,
       cycles,
-      defaultCycle:
-        [...cycles].reverse().find((c) => c.hasRecords)?.slug ?? null,
+      defaultCycle: defaultCycleOf(cycles),
     }));
   }
 
