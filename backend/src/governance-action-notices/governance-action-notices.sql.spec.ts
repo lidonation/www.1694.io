@@ -26,6 +26,7 @@ import { AdderNotifications1797001007000 } from '../migrations/1797001007000-Add
 import { DelegatedDrepVoteNotices1797001104000 } from '../migrations/1797001104000-DelegatedDrepVoteNotices';
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
+import { SignalNotifications1797001107000 } from '../migrations/1797001107000-SignalNotifications';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { PollNotices1797001102000 } from '../migrations/1797001102000-PollNotices';
 import { ChatDelivery } from '../notifications/chat-delivery';
@@ -111,6 +112,8 @@ const config = new ConfigService({
   NOTIFICATION_DISCORD_BOT_TOKEN: 'unit-test-not-a-real-token',
   NOTIFICATION_DISCORD_REDIRECT_URI:
     'https://api.example.test/voting-center/discord/callback',
+  NOTIFICATION_SIGNAL_RPC_URL: 'http://signal-cli.test:8080',
+  NOTIFICATION_SIGNAL_NUMBER: '+15550001694',
 });
 const notices = new VotingCenterNotices(db, config);
 const preferences = new NotificationPreferences(db);
@@ -227,6 +230,7 @@ beforeAll(async () => {
     await new DiscordNotifications1797001016754().up(runner);
     await new GovernanceActionNotices1797001101000().up(runner);
     await new PollNotices1797001102000().up(runner);
+    await new SignalNotifications1797001107000().up(runner);
   } finally {
     await runner.release();
   }
@@ -249,7 +253,7 @@ beforeEach(async () => {
     await db.query(
       `TRUNCATE notification, notification_preference, notification_telegram_link,
       notification_telegram_job, notification_discord_link, notification_discord_job,
-      notification_recipient, notification_action_receipt CASCADE`,
+      notification_signal_link, notification_signal_job, notification_recipient, notification_action_receipt CASCADE`,
     );
 });
 afterAll(async () => {
@@ -284,6 +288,10 @@ describe.skipIf(!url)(
         "INSERT INTO notification_discord_link (recipient, user_id) VALUES ($1, '7')",
         [noticeRecipient(voter)],
       );
+      await db.query(
+        "INSERT INTO notification_signal_link (recipient, account_id) VALUES ($1, 'aci-7')",
+        [noticeRecipient(voter)],
+      );
       await notices.accept(opened);
       await notices.accept(opened);
       expect(await inbox()).toHaveLength(2);
@@ -306,6 +314,14 @@ describe.skipIf(!url)(
           message: expect.stringMatching(
             /^\*\*New action to vote on\*\*\n“Fund \\\*it\\\*”/,
           ),
+        }),
+      ]);
+      // Signal reads plain text, like Telegram.
+      expect(await jobs('notification_signal_job')).toEqual([
+        expect.objectContaining({
+          notice_key: `new-action:drep:${action.id}`,
+          event: 'new-action',
+          message: (await jobs())[0].message,
         }),
       ]);
     });
@@ -334,7 +350,7 @@ describe.skipIf(!url)(
       );
       expect(row).toEqual({
         event: 'note-hidden',
-        channels: { site: true, telegram: false, discord: true },
+        channels: { site: true, telegram: false, discord: true, signal: true },
         fixed: ['site'],
       });
       await link(voter);

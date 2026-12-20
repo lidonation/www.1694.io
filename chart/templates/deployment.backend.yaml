@@ -110,6 +110,16 @@ spec:
                   key: {{ $key }}
                   optional: true
             {{- end }}
+            {{- /* Signal stays off until the chart runs signal-cli for this network. */}}
+            {{- if .Values.signalCli.enabled }}
+            - name: NOTIFICATION_SIGNAL_RPC_URL
+              value: {{ printf "http://%s-signal-cli:8080" .Chart.Name | quote }}
+            - name: NOTIFICATION_SIGNAL_NUMBER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $secret | quote }}
+                  key: NOTIFICATION_SIGNAL_NUMBER
+            {{- end }}
             {{- end }}
             {{- with .Values.backend.runtimeConfig }}
             {{- if or .sourceUrl .readTokenSecret }}

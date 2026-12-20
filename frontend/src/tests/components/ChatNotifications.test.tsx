@@ -337,6 +337,138 @@ test('Discord setup ticks off consent live, offers both servers, and proves deli
   }
 });
 
+test('Signal setup shows the code to send, ticks off the link live, and proves delivery with a test', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const writeText = vi.fn(() => Promise.resolve());
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText },
+  });
+  try {
+    vi.mocked(axiosInstance.post).mockImplementation((url: string) =>
+      Promise.resolve({
+        data: url.endsWith('/link')
+          ? {
+              url: 'https://signal.me/#p/+15550001694',
+              number: '+15550001694',
+              code: 'ABCD-EFGH-JKMN-PQRS',
+              expiresInSeconds: 600,
+            }
+          : { delivered: true },
+      }),
+    );
+    mount('signal');
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Connect Signal' }),
+    );
+    const setup = await screen.findByTestId('signal-setup');
+    expect(
+      within(setup).getByRole('link', { name: /Open a chat with 1694/ }),
+    ).toHaveAttribute('href', 'https://signal.me/#p/+15550001694');
+    expect(within(setup).getByText('ABCD-EFGH-JKMN-PQRS')).toBeVisible();
+    expect(within(setup).getByText(/\+15550001694/)).toBeVisible();
+    fireEvent.click(within(setup).getByRole('button', { name: 'Copy code' }));
+    expect(writeText).toHaveBeenCalledWith('ABCD-EFGH-JKMN-PQRS');
+    expect(await within(setup).findByText('Code copied.')).toBeVisible();
+    const [account, reach] = within(setup).getAllByRole('listitem');
+    expect(account).toHaveAttribute('aria-current', 'step');
+
+    // The code arrives on Signal; polling notices the link without any click.
+    vi.mocked(axiosInstance.get).mockResolvedValue(status({ connected: true }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3500);
+    });
+    await waitFor(() =>
+      expect(account).toHaveAttribute('data-step-state', 'done'),
+    );
+    expect(reach).toHaveAttribute('aria-current', 'step');
+    expect(
+      within(setup).queryByText('ABCD-EFGH-JKMN-PQRS'),
+    ).not.toBeInTheDocument();
+    fireEvent.click(
+      within(setup).getByRole('button', { name: 'Send a test message' }),
+    );
+    await waitFor(() =>
+      expect(within(setup).getAllByRole('listitem')[2]).toHaveTextContent(
+        'Test delivered',
+      ),
+    );
+    expect(axiosInstance.post).toHaveBeenLastCalledWith(
+      '/voting-center/signal/test',
+      identity,
+    );
+    await expectNoAxeViolations(setup);
+    fireEvent.click(within(setup).getByRole('button', { name: 'Done' }));
+    expect(screen.queryByTestId('signal-setup')).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Unlink Signal' }),
+    ).toBeVisible();
+  } finally {
+    Reflect.deleteProperty(navigator, 'clipboard');
+    vi.useRealTimers();
+  }
+});
+
+test('a new Signal code clears the earlier copy confirmation', async () => {
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText: vi.fn(() => Promise.resolve()) },
+  });
+  try {
+    const codes = ['ABCD-EFGH-JKMN-PQRS', 'TVWX-YZ01-2345-6789'];
+    vi.mocked(axiosInstance.post).mockImplementation(() =>
+      Promise.resolve({
+        data: {
+          url: 'https://signal.me/#p/+15550001694',
+          number: '+15550001694',
+          code: codes.shift(),
+          expiresInSeconds: 600,
+        },
+      }),
+    );
+    mount('signal');
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Connect Signal' }),
+    );
+    const setup = await screen.findByTestId('signal-setup');
+    fireEvent.click(within(setup).getByRole('button', { name: 'Copy code' }));
+    expect(await within(setup).findByText('Code copied.')).toBeVisible();
+    fireEvent.click(within(setup).getByRole('button', { name: 'New code' }));
+    const renewed = await screen.findByTestId('signal-setup');
+    expect(
+      await within(renewed).findByText('TVWX-YZ01-2345-6789'),
+    ).toBeVisible();
+    expect(within(renewed).queryByText('Code copied.')).not.toBeInTheDocument();
+  } finally {
+    Reflect.deleteProperty(navigator, 'clipboard');
+  }
+});
+
+test.each([
+  ['a link off signal.me', { url: 'https://evil.example/#p/+15550001694' }],
+  ['a malformed code', { code: 'ABCD-EFGH-JKMN-PQRS<script>' }],
+  ['a code outside the Crockford alphabet', { code: 'ABCD-EFGH-IJKL-MNOU' }],
+  ['a malformed number', { number: '15550001694' }],
+])('Signal refuses %s from the server', async (_, override) => {
+  vi.mocked(axiosInstance.post).mockResolvedValue({
+    data: {
+      url: 'https://signal.me/#p/+15550001694',
+      number: '+15550001694',
+      code: 'ABCD-EFGH-JKMN-PQRS',
+      expiresInSeconds: 600,
+      ...override,
+    },
+  });
+  mount('signal');
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Connect Signal' }),
+  );
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'We could not update Signal delivery. Try again.',
+  );
+  expect(screen.queryByTestId('signal-setup')).not.toBeInTheDocument();
+});
+
 test('Discord relinking waits for new consent even though the old destination is connected', async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   try {

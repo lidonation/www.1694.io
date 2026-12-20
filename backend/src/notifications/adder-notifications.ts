@@ -18,9 +18,17 @@ import { parseAdderGovernance } from './adder-event';
 import { canonicalSubscribedDrep } from './notification-subscriptions';
 import { preferenceAllows } from './notification-preferences';
 import { noticeRecipient } from './voting-center-notice.contract';
-import { CHAT_SEND_TIMEOUT_MS, NOTIFICATION_LOCK } from './notification-lock';
+import {
+  CHAT_SEND_TIMEOUT_MS,
+  NOTIFICATION_LOCK,
+  SIGNAL_RECEIVE_LOCK,
+} from './notification-lock';
 import { ChatDelivery, rateLimited } from './chat-delivery';
-import type { ChatChannel, ChatChannelAdapter } from './chat-channels';
+import {
+  CHAT_CHANNELS,
+  type ChatChannel,
+  type ChatChannelAdapter,
+} from './chat-channels';
 import { siteOrigin } from './site-origin';
 import { noVoteLabels, VoteLabels, type VoteLabelReader } from './vote-labels';
 import {
@@ -34,11 +42,22 @@ import {
   exchangeDiscordCode,
   sendDiscord,
 } from './discord';
+import {
+  receiveSignal,
+  sendSignal,
+  signalChatUrl,
+  signalCodeIn,
+  signalConfig,
+  signalLinkCode,
+} from './signal';
 import { outboundFetch } from '../common/http/shared/http-client';
 
-const DISCORD_TEST_COOLDOWN_MS = 10_000;
-const DISCORD_TEST_MESSAGE =
+const CHAT_TEST_COOLDOWN_MS = 10_000;
+const CHAT_TEST_MESSAGE =
   'Your 1694 notifications are connected. Votes by DReps you follow will arrive here.';
+const SIGNAL_LINKED_MESSAGE =
+  'Signal is connected to 1694. Votes by DReps you follow will arrive here. Unlink any time from your 1694 notification settings.';
+const LINK_SECONDS = 600;
 
 const followedVote = "'followed-drep-vote'";
 /** Votes told per run; a busy block drains over the next ticks. */
@@ -86,10 +105,13 @@ export class AdderNotifications {
   ) {
     this.telegram = new ChatDelivery(db, 'telegram');
     this.discord = new ChatDelivery(db, 'discord');
+    this.signal = new ChatDelivery(db, 'signal');
   }
 
   private readonly telegram: ChatDelivery;
   private readonly discord: ChatDelivery;
+  private readonly signal: ChatDelivery;
+  private receiving = false;
   private notifying = false;
 
   enabled() {
@@ -271,13 +293,15 @@ export class AdderNotifications {
           fresh.map(({ vote }) => vote.at),
         ],
       );
-      const chat = (channel: 'telegram' | 'discord') =>
+      const chat = (channel: ChatChannel) =>
         fresh.map(({ notice }) => chatText(notice, channel, origin));
       await this.telegram.queue(db, voteIds, dreps, chat('telegram'));
-      // Without a full Discord configuration no worker sends or parks Discord jobs, so
+      // Without a full configuration no worker sends or parks a channel's jobs, so
       // queueing them would only grow the table.
       if (discordConfig(this.config))
         await this.discord.queue(db, voteIds, dreps, chat('discord'));
+      if (signalConfig(this.config))
+        await this.signal.queue(db, voteIds, dreps, chat('signal'));
     });
     return pending.length;
   }
@@ -319,6 +343,13 @@ export class AdderNotifications {
       unlink: (owner) => this.unlinkDiscord(owner),
       test: (owner) => this.testDiscord(owner),
     },
+    signal: {
+      status: (owner) => this.signalStatus(owner),
+      beginLink: (owner) => this.beginSignalLink(owner),
+      retry: (owner) => this.retrySignal(owner),
+      unlink: (owner) => this.unlinkSignal(owner),
+      test: (owner) => this.testSignal(owner),
+    },
   };
 
   async telegramStatus(owner: GovernanceIdentity) {
@@ -346,7 +377,10 @@ export class AdderNotifications {
     }
     const token = randomBytes(24).toString('base64url');
     await this.telegram.begin(noticeRecipient(owner), digest(token));
-    return { url: `https://t.me/${bot}?start=${token}`, expiresInSeconds: 600 };
+    return {
+      url: `https://t.me/${bot}?start=${token}`,
+      expiresInSeconds: LINK_SECONDS,
+    };
   }
 
   unlinkTelegram(owner: GovernanceIdentity) {
@@ -410,31 +444,46 @@ export class AdderNotifications {
    */
   async testDiscord(owner: GovernanceIdentity) {
     const discord = this.requireDiscord();
+    return this.liveTest(this.discord, owner, (userId) =>
+      sendDiscord(discord.botToken, userId, CHAT_TEST_MESSAGE),
+    );
+  }
+
+  /**
+   * Sends one test message to the linked destination of `owner` on `delivery`. Throttled
+   * per channel and identity; never queued or retried.
+   */
+  private async liveTest(
+    delivery: ChatDelivery,
+    owner: GovernanceIdentity,
+    send: (destination: string) => Promise<unknown>,
+  ) {
     const recipient = noticeRecipient(owner);
-    const userId = await this.discord.destination(recipient);
-    if (!userId) throw new ConflictException('Discord is not connected');
-    const last = this.discordTests.get(recipient) ?? 0;
-    if (Date.now() - last < DISCORD_TEST_COOLDOWN_MS)
+    const destination = await delivery.destination(recipient);
+    if (!destination)
+      throw new ConflictException(
+        `${CHAT_CHANNELS[delivery.channel].label} is not connected`,
+      );
+    const key = `${delivery.channel}:${recipient}`;
+    const last = this.chatTests.get(key) ?? 0;
+    if (Date.now() - last < CHAT_TEST_COOLDOWN_MS)
       throw new HttpException('Wait before sending another test', 429);
     const started = Date.now();
-    this.discordTests.set(recipient, started);
+    this.chatTests.set(key, started);
     setTimeout(() => {
-      if (this.discordTests.get(recipient) === started)
-        this.discordTests.delete(recipient);
-    }, DISCORD_TEST_COOLDOWN_MS).unref();
+      if (this.chatTests.get(key) === started) this.chatTests.delete(key);
+    }, CHAT_TEST_COOLDOWN_MS).unref();
     let delivered = false;
     try {
       // A rate-limited test message was not delivered.
-      delivered =
-        (await sendDiscord(discord.botToken, userId, DISCORD_TEST_MESSAGE)) ===
-        true;
+      delivered = (await send(destination)) === true;
     } catch {
-      // Never log Discord responses: they may echo request details.
+      // Never log provider responses: they may echo request details.
     }
     return { delivered };
   }
 
-  private readonly discordTests = new Map<string, number>();
+  private readonly chatTests = new Map<string, number>();
 
   async retryDiscord(owner: GovernanceIdentity) {
     this.requireDiscord();
@@ -456,7 +505,7 @@ export class AdderNotifications {
     }).toString();
     return {
       url: url.href,
-      expiresInSeconds: 600,
+      expiresInSeconds: LINK_SECONDS,
       invite: discord.invite ?? null,
       install: discordInstallUrl(discord.clientId),
     };
@@ -509,5 +558,99 @@ export class AdderNotifications {
     if (!discord)
       throw new ServiceUnavailableException('Discord is not configured');
     return discord;
+  }
+
+  async signalStatus(owner: GovernanceIdentity) {
+    const signal = this.enabled() ? signalConfig(this.config) : null;
+    return {
+      enabled: Boolean(signal),
+      ...(await this.signal.status(noticeRecipient(owner))),
+    };
+  }
+
+  /**
+   * Issues a one-time code that the person sends to the 1694 number from the Signal account
+   * to link. Only its hash is stored; an earlier code for the same identity stops working.
+   */
+  async beginSignalLink(owner: GovernanceIdentity) {
+    const signal = this.requireSignal();
+    const code = signalLinkCode();
+    await this.signal.begin(noticeRecipient(owner), digest(code));
+    return {
+      url: signalChatUrl(signal.number),
+      number: signal.number,
+      code,
+      expiresInSeconds: LINK_SECONDS,
+    };
+  }
+
+  async retrySignal(owner: GovernanceIdentity) {
+    this.requireSignal();
+    return this.signal.retry(noticeRecipient(owner));
+  }
+
+  unlinkSignal(owner: GovernanceIdentity) {
+    return this.signal.unlink(noticeRecipient(owner));
+  }
+
+  async testSignal(owner: GovernanceIdentity) {
+    const signal = this.requireSignal();
+    return this.liveTest(this.signal, owner, (account) =>
+      sendSignal(signal, account, CHAT_TEST_MESSAGE),
+    );
+  }
+
+  /**
+   * Drains messages sent to the 1694 number and links the sender of each unexpired code.
+   * One process receives at a time; anything that is not a code is dropped unread.
+   */
+  @Interval(3000)
+  async receiveSignalTick() {
+    if (this.receiving || !this.enabled()) return;
+    const signal = signalConfig(this.config);
+    if (!signal) return;
+    this.receiving = true;
+    try {
+      // The lock only serialises draining; links are recorded after it is released so the
+      // tick never holds two pooled connections. A drained message is gone from the daemon.
+      const messages = await this.db.transaction(async (db) => {
+        const locks: { acquired: boolean }[] =
+          await db.query(SIGNAL_RECEIVE_LOCK);
+        return locks[0]?.acquired ? receiveSignal(signal) : [];
+      });
+      for (const { from, text } of messages) {
+        const code = signalCodeIn(text);
+        if (!code) continue;
+        try {
+          if (await this.signal.verify(digest(code), from))
+            await sendSignal(signal, from, SIGNAL_LINKED_MESSAGE);
+        } catch {
+          // The person can ask for a new code; other messages are still handled.
+        }
+      }
+    } catch {
+      // Never log daemon responses; messages the daemon still holds wait for the next tick.
+    } finally {
+      this.receiving = false;
+    }
+  }
+
+  @Interval(5000)
+  async deliverSignal() {
+    if (!this.enabled()) return;
+    const signal = signalConfig(this.config);
+    if (!signal) return;
+    await this.signal.deliver(
+      () => this.enabled(),
+      (account, text) => sendSignal(signal, account, text),
+    );
+  }
+
+  private requireSignal() {
+    this.requireEnabled();
+    const signal = signalConfig(this.config);
+    if (!signal)
+      throw new ServiceUnavailableException('Signal is not configured');
+    return signal;
   }
 }

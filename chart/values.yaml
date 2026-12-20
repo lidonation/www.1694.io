@@ -145,6 +145,18 @@ adderStream:
     mainnet: lidolovelace-cardano-relay-1-service.lidolovelace.svc.cluster.local:3011
   storageSize: 1Gi
 
+# signal-cli JSON-RPC daemon that sends Signal notices from the 1694 number (#772).
+# Needs backend.adderNotificationsEnabled and NOTIFICATION_SIGNAL_NUMBER in the
+# per-network notifications Secret. Turn it on only after the number is
+# registered and its data is on the volume; see docs/runbooks/signal-notifications.md.
+signalCli:
+  enabled: false
+  image: ghcr.io/asamk/signal-cli:0.14.11-native@sha256:39ce1b736bf745eb88251b95a086e0d548ad89cfec84792d02e7753becd7d065
+  initImage: docker.io/library/busybox:1.36.1@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+  # An optional www-1694-signal-backup-<network> Secret holding signal-cli-data.tar.gz
+  # is unpacked onto an empty volume; a running account is never replaced.
+  storageSize: 1Gi
+
 queue:
   budgetUpstreamSyncEnabled: false
   ekklesiaApiUrl: https://intersect.ekklesia.vote/api/v0

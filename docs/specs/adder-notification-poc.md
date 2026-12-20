@@ -210,7 +210,7 @@ same keys are missing on clean base `c76e6a4f0`. No debt exception or test was w
 `notification_preference` stores one row per identity, event and channel that the owner has
 changed; no row means on. Every event (`followed-drep-vote`, `delegated-drep-vote`,
 `drep-reply`, `new-action`, `deadline`, `note-hidden`, `report-decided`,
-`sponsorship-used-up`) can go to the inbox, Telegram and Discord; see
+`sponsorship-used-up`) can go to the inbox, Telegram, Discord and Signal; see
 [governance action notices](governance-action-notices.md). Ingestion and Voting Center notice
 delivery skip a recipient who switched the event off for that channel; a notice that was
 skipped is not created later if the preference is switched back on. Switching an event off
@@ -225,7 +225,7 @@ The bell popover is the inbox only. It folds a run of unread followed-DRep votes
 into one expandable row, and an empty inbox with nothing followed offers the DRep the
 session delegates to. Channels, followed DReps and the event-by-channel grid are on
 `/notifications/settings`. A channel becomes a grid column once it is connected; the
-on-site inbox, Telegram and Discord are shown.
+on-site inbox, Telegram, Discord and Signal are shown.
 
 ### Discord delivery (#754)
 
@@ -264,6 +264,42 @@ the Adder webhook, exactly like Telegram.
   then sends a real test DM and reports `{delivered}`; it needs a linked account (`409`),
   is throttled to one per ten seconds per identity (`429`) and is never queued or retried.
   A connected account can reopen the setup from the row with **Test delivery**.
+
+### Signal delivery (#772)
+
+Signal is a third personal chat channel, sent from a dedicated 1694 number through a
+signal-cli JSON-RPC daemon in the cluster (`daemon --http --receive-mode=manual`). Signal
+groups and public broadcast are out of scope.
+
+- **Linking.** `POST /voting-center/signal/link` (same `{role, credential}` guard) returns a
+  one-time code (`XXXX-XXXX-XXXX-XXXX`, Crockford base32, 80 bits), the 1694 `number`, a
+  `https://signal.me/#p/<number>` chat link and `expiresInSeconds` (600). Only the code's
+  SHA-256 hash is stored; a new code replaces the previous one. The person sends the code
+  to the 1694 number from the Signal account they want alerts on. Every three seconds one
+  backend process (`pg_try_advisory_xact_lock(1694, 772)`) drains the daemon with
+  `receive`; a direct message that is exactly one unexpired code links its sender's Signal
+  account ID (ACI) and gets a short confirmation. Group messages, other text and expired or
+  superseded codes are dropped unread; nothing about them is stored or logged. The phone
+  number of the person is never read or kept.
+- **Status and live verification.** `GET /voting-center/signal` reports `enabled`,
+  `connected`, `consentPending` (a code is waiting), `pending` and `failed`, so the
+  Channels card polls until the code arrives, as for Discord. `POST
+  /voting-center/signal/test` sends one test message to the linked account, throttled to one
+  per ten seconds per identity and channel (shared with Discord).
+- **Delivery.** `notification_signal_job` has the shape of the other chat queues, so
+  Signal keeps the shared lease, attempt-at-claim, backoff, parking after eight attempts,
+  owner retry and cancellation on unlink, relink to another account, unsubscribe and
+  preference change. Messages are plain text, like Telegram. Signal publishes no rate
+  limits: the channel sends at most four messages a second in batches of 50, and a
+  signal-cli rate-limit reply (JSON-RPC error `-5` or a `RATE_LIMIT_FAILURE` result) pauses
+  it for the `retryAfterSeconds` it names, or a minute. Request and response bodies are
+  never logged; logs name job IDs only.
+- **Configuration.** `NOTIFICATION_SIGNAL_RPC_URL` (plain `http(s)` daemon URL) and
+  `NOTIFICATION_SIGNAL_NUMBER` (E.164) together turn Signal on; either one missing or
+  malformed leaves it off and queues nothing. The chart sets both when `signalCli.enabled`
+  is on for a network (`PREVIEW_SIGNAL_ENABLED`, `MAINNET_SIGNAL_ENABLED`). Number
+  registration, key backup and re-registration are in the
+  [Signal runbook](../runbooks/signal-notifications.md).
 
 ### Readable vote messages (#765)
 

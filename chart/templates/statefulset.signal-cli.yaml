@@ -1,0 +1,208 @@
+{{- if .Values.signalCli.enabled }}
+{{- if not .Values.backend.adderNotificationsEnabled }}
+{{- fail "signalCli.enabled requires backend.adderNotificationsEnabled: only the backend sends through it" }}
+{{- end }}
+{{- $network := required "signal-cli requires cardanoApi.network preview or mainnet" (get (dict "preview" "preview" "mainnet" "mainnet") .Values.cardanoApi.network) }}
+{{- $name := printf "%s-signal-cli" .Chart.Name }}
+{{- $secret := printf "%s-notifications-%s" .Chart.Name $network }}
+{{- $backup := printf "%s-signal-backup-%s" .Chart.Name $network }}
+# The 1694 Signal number. One pod owns the account keys on its volume: Signal
+# allows a single primary device per number, so this never runs two replicas.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $name | quote }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: signal-cli
+    service: signal-cli
+spec:
+  replicas: 1
+  serviceName: {{ $name | quote }}
+  selector:
+    matchLabels:
+      app: signal-cli
+      service: signal-cli
+  template:
+    metadata:
+      labels:
+        app: signal-cli
+        service: signal-cli
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      # The optional backup Secret is unpacked only onto an empty volume, so a live
+      # account is never replaced.
+      initContainers:
+        - name: unpack-backup
+          image: {{ .Values.signalCli.initImage | quote }}
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              if [ -n "$(ls -A /state 2>/dev/null | grep -v '^lost+found$')" ]; then exit 0; fi
+              if [ -f /restore/signal-cli-data.tar.gz ]; then
+                tar -xzf /restore/signal-cli-data.tar.gz -C /state
+              fi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: state
+              mountPath: /state
+            - name: restore
+              mountPath: /restore
+              readOnly: true
+      containers:
+        - name: signal-cli
+          image: {{ .Values.signalCli.image | quote }}
+          # The image entrypoint is signal-cli --config=/var/lib/signal-cli. Manual receive
+          # mode leaves incoming link codes queued until the backend asks for them.
+          args:
+            - --account=$(SIGNAL_NUMBER)
+            - daemon
+            - --http=0.0.0.0:8080
+            - --receive-mode=manual
+          env:
+            - name: SIGNAL_NUMBER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $secret | quote }}
+                  key: NOTIFICATION_SIGNAL_NUMBER
+          ports:
+            - name: rpc
+              containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /api/v1/check
+              port: rpc
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/v1/check
+              port: rpc
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: state
+              mountPath: /var/lib/signal-cli
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: restore
+          secret:
+            secretName: {{ $backup | quote }}
+            optional: true
+            items:
+              - key: signal-cli-data.tar.gz
+                path: signal-cli-data.tar.gz
+  volumeClaimTemplates:
+    - metadata:
+        name: state
+      spec:
+        accessModes: ["ReadWriteOncePod"]
+        storageClassName: longhorn
+        resources:
+          requests:
+            storage: {{ .Values.signalCli.storageSize }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name | quote }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: signal-cli
+    service: signal-cli
+spec:
+  type: ClusterIP
+  selector:
+    app: signal-cli
+    service: signal-cli
+  ports:
+    - name: rpc
+      port: 8080
+      targetPort: rpc
+      protocol: TCP
+{{- if .Values.networkPolicy.enabled }}
+---
+# The daemon has no authentication: only the backend may reach it. It needs DNS
+# and the public Signal service, nothing else in-cluster.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name | quote }}
+  namespace: {{ .Values.namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      app: signal-cli
+      service: signal-cli
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: "nestjs"
+              service: "{{ .Values.backend.labels.service }}"
+      ports:
+        - port: 8080
+          protocol: TCP
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 100.64.0.0/10
+              - 169.254.0.0/16
+        - ipBlock:
+            cidr: ::/0
+            except:
+              - fc00::/7
+              - fe80::/10
+      ports:
+        - port: 443
+          protocol: TCP
+{{- end }}
+{{- end }}

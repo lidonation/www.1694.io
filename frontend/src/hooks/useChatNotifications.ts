@@ -37,6 +37,15 @@ export const chatChannelConfig = {
       install: { hosts: ['discord.com'], path: '/oauth2/authorize' },
     },
   },
+  signal: {
+    name: 'Signal',
+    letter: 'S',
+    tile: 'bg-[#3A76F0]',
+    link: { hosts: ['signal.me'], path: '/' },
+    guided: true,
+    /** Links by a one-time code the person sends to the 1694 number from Signal. */
+    code: true,
+  },
 } as const satisfies Record<string, ChatChannelConfig>;
 
 export type ChatLinkRule = { hosts: readonly string[]; path?: string };
@@ -46,6 +55,7 @@ export type ChatChannelConfig = {
   tile: string;
   link: ChatLinkRule;
   guided?: boolean;
+  code?: boolean;
   servers?: { invite: ChatLinkRule; install: ChatLinkRule };
 };
 export type ChatChannel = keyof typeof chatChannelConfig;
@@ -63,12 +73,17 @@ export type ChatStatus = SessionEcho & {
   invite?: string | null;
   install?: string | null;
 };
-/** `invite`: for channels with `servers`, the server people must share with the bot. */
+/**
+ * `invite`: for channels with `servers`, the server people must share with the bot.
+ * `code`, `number`: for channels with `code`, what to send and where.
+ */
 export type ChatLink = {
   url: string;
   expiresInSeconds: number;
   invite?: string | null;
   install?: string | null;
+  code?: string;
+  number?: string;
 };
 type ChatResponses = {
   link: ChatLink;

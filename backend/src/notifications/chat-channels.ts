@@ -2,7 +2,8 @@
 // channels: preference channels, link/test/unlink routes and the frontend columns follow it.
 // Adding a channel means one entry here, its tables, a `ChatChannelAdapter` and its copy.
 // Each owns a verified link table and a job queue with the same shape; `destination` names the column holding the verified address and
-// `secret` the hash of the pending one-time link secret.
+// `secret` the hash of the pending one-time link secret. `consent` channels finish linking
+// outside 1694, so status reports a pending link while the page waits for it.
 export const CHAT_CHANNELS = {
   telegram: {
     label: 'Telegram',
@@ -10,6 +11,7 @@ export const CHAT_CHANNELS = {
     job: 'notification_telegram_job',
     destination: 'chat_id',
     secret: 'token_hash',
+    consent: false,
   },
   discord: {
     label: 'Discord',
@@ -17,6 +19,15 @@ export const CHAT_CHANNELS = {
     job: 'notification_discord_job',
     destination: 'user_id',
     secret: 'state_hash',
+    consent: true,
+  },
+  signal: {
+    label: 'Signal',
+    link: 'notification_signal_link',
+    job: 'notification_signal_job',
+    destination: 'account_id',
+    secret: 'code_hash',
+    consent: true,
   },
 } as const;
 

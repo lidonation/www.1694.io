@@ -539,6 +539,26 @@
       "decision": "Retain deployment control."
     },
     {
+      "id": "signal-cli",
+      "keys": [
+        "PREVIEW_SIGNAL_ENABLED",
+        "MAINNET_SIGNAL_ENABLED"
+      ],
+      "consumers": [
+        "chart/templates/statefulset.signal-cli.yaml",
+        "chart/templates/deployment.backend.yaml"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "CI off in both.",
+      "unset": "Empty/unset enable maps to false.",
+      "timing": "Helm render / deployment",
+      "coupling": "Separate signal-cli workload holding the registered number's keys, plus backend Adder notifications.",
+      "risk": "A second primary device for the number, or an unregistered volume, breaks Signal delivery.",
+      "owner": "Notifications",
+      "disposition": "deploy-managed",
+      "decision": "Retain deployment control."
+    },
+    {
       "id": "committee-snapshot",
       "keys": [
         "COMMITTEE_SNAPSHOT_NETWORK",
@@ -907,12 +927,15 @@
         "NOTIFICATION_DISCORD_CLIENT_SECRET",
         "NOTIFICATION_DISCORD_INVITE_URL",
         "NOTIFICATION_DISCORD_REDIRECT_URI",
+        "NOTIFICATION_SIGNAL_NUMBER",
+        "NOTIFICATION_SIGNAL_RPC_URL",
         "NOTIFICATION_SITE_ORIGIN",
         "NOTIFICATION_TELEGRAM_BOT_TOKEN",
         "NOTIFICATION_TELEGRAM_BOT_USERNAME",
         "NOTIFICATION_TELEGRAM_WEBHOOK_SECRET",
         "OPENROUTER_MODEL",
         "OUTPUT_WEBHOOK_PASSWORD",
+        "SIGNAL_NUMBER",
         "VOTING_CENTER_PLATFORM_PAYMENT_KEY",
         "VOTING_CENTER_VERIFIED_DONATION_DESTINATION",
         "VOTING_CENTER_WALLET_SECRET",

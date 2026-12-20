@@ -122,6 +122,43 @@ if render --set backend.adderNotificationsEnabled=typo > "$scratch/bad" 2>&1; th
 fi
 grep -q adderNotificationsEnabled "$scratch/bad"
 
+check_signal() {
+  network=$1
+  shift
+  render "$@" --set backend.adderNotificationsEnabled=true > "$scratch/no-signal"
+  if grep -Eq 'signal-cli|NOTIFICATION_SIGNAL_' "$scratch/no-signal"; then
+    echo "Signal must stay off on $network until signalCli.enabled" >&2
+    exit 1
+  fi
+  render "$@" --set backend.adderNotificationsEnabled=true,signalCli.enabled=true > "$scratch/signal"
+  awk '/^# Source: www-1694\/templates\/statefulset.signal-cli.yaml/{on=1; next} /^# Source: /{on=0} on' "$scratch/signal" > "$scratch/signal-cli"
+  grep -q 'kind: StatefulSet' "$scratch/signal-cli"
+  grep -q 'replicas: 1$' "$scratch/signal-cli"
+  grep -q 'ReadWriteOncePod' "$scratch/signal-cli"
+  for arg in '--account=$(SIGNAL_NUMBER)' daemon --http=0.0.0.0:8080 --receive-mode=manual; do
+    grep -Fq -- "- $arg" "$scratch/signal-cli" || { echo "$network signal-cli is missing $arg" >&2; exit 1; }
+  done
+  grep -A4 'name: SIGNAL_NUMBER' "$scratch/signal-cli" | grep -q "name: \"www-1694-notifications-$network\""
+  grep -A4 'name: SIGNAL_NUMBER' "$scratch/signal-cli" | grep -q 'key: NOTIFICATION_SIGNAL_NUMBER'
+  # The daemon has no authentication: only the backend may reach it.
+  grep -q 'kind: NetworkPolicy' "$scratch/signal-cli"
+  grep -A6 '  ingress:' "$scratch/signal-cli" | grep -q 'service: "backend"'
+  if grep -Eq 'NOTIFICATION_TELEGRAM_|NOTIFICATION_DISCORD_|ADDER_NOTIFICATION_WEBHOOK_SECRET' "$scratch/signal-cli"; then
+    echo "$network signal-cli must get only its number" >&2
+    exit 1
+  fi
+  grep -A1 'name: NOTIFICATION_SIGNAL_RPC_URL' "$scratch/signal" | grep -q 'value: "http://www-1694-signal-cli:8080"'
+  grep -A4 'name: NOTIFICATION_SIGNAL_NUMBER' "$scratch/signal" | grep -q "name: \"www-1694-notifications-$network\""
+  # A backup Secret, when present, restores the account onto an empty volume only.
+  grep -A3 "secretName: \"www-1694-signal-backup-$network\"" "$scratch/signal-cli" | grep -q 'optional: true'
+  grep -Fq 'tar -xzf /restore/signal-cli-data.tar.gz -C /state' "$scratch/signal-cli"
+}
+
+check_signal preview -f chart/values.contabo.yaml
+check_signal mainnet -f chart/values.prod.yaml -f chart/values.contabo.yaml
+refuse 'signal-cli must require the backend sender' --set signalCli.enabled=true
+grep -q adderNotificationsEnabled "$scratch/bad"
+
 # The Preview and production deploy jobs must not share the opt-in variable.
 for job in app-preview production; do
   case $job in
@@ -134,6 +171,8 @@ for job in app-preview production; do
   stream=${flag%NOTIFICATIONS_ENABLED}STREAM_ENABLED start=${flag%NOTIFICATIONS_ENABLED}START_POINT
   printf '%s\n' "$job_text" | grep -Fq 'adderStream.enabled="${'"$stream"':-false}"'
   printf '%s\n' "$job_text" | grep -Fq 'adderStream.startPoint="${'"$start"':-}"'
+  signal=${flag%ADDER_NOTIFICATIONS_ENABLED}SIGNAL_ENABLED
+  printf '%s\n' "$job_text" | grep -Fq 'signalCli.enabled="${'"$signal"':-false}"'
 done
 
 echo 'Adder notification rollout chart and CI checks passed'
