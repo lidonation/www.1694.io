@@ -3,9 +3,12 @@ import { shouldAnimate } from '@/lib/liquidGrowth';
 
 const base = { height: 400, width: 800, path: '/en' };
 
-test('height changes on the same page flow', () => {
+test('growth on the same page flows', () => {
   expect(shouldAnimate(base, { ...base, height: 900 })).toBe(true);
-  expect(shouldAnimate(base, { ...base, height: 120 })).toBe(true);
+});
+
+test('shrinks land instantly so the footer never trails', () => {
+  expect(shouldAnimate(base, { ...base, height: 120 })).toBe(false);
 });
 
 test('sub-pixel noise does not animate', () => {
