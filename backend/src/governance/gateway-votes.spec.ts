@@ -413,7 +413,7 @@ describe('action tallies from the Cardano gateway', () => {
     expect(f.read.mock.calls.length).toBe(calls);
   });
 
-  it('keeps cast committee counts but no membership when committee votes cannot be read', async () => {
+  it('partitions gateway committee seats from cast counts when committee votes cannot be read', async () => {
     const a = action(0);
     const f = setup([a]);
     const read = f.read.getMockImplementation();
@@ -425,10 +425,13 @@ describe('action tallies from the Cardano gateway', () => {
       ?.tallies.find((t) => t.body === 'committee');
     expect(committee).toMatchObject({
       yes: 1,
-      membersSeated: null,
-      yesPercentage: null,
+      membersSeated: 2,
+      seatedYes: 1,
+      seatedNo: 1,
+      seatedNotVoted: 1,
+      yesPercentage: 50,
     });
-    expect(committee?.availability).toContain(
+    expect(committee?.availability).not.toContain(
       'committee_membership_unavailable',
     );
   });

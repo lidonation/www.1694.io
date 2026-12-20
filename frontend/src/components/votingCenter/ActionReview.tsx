@@ -1,6 +1,7 @@
 'use client';
 
 import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
+import { displayThreshold } from '@/lib/governanceThreshold';
 import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
@@ -384,19 +385,20 @@ function TheAction({
   const percent = (value: number) =>
     format.number(value / 100, { style: 'percent', maximumFractionDigits: 2 });
   const info = data.type === 'info';
-  const thresholds = votes?.tallies.flatMap((row) =>
-    row.threshold === null
+  const thresholds = votes?.tallies.flatMap((row) => {
+    const value = displayThreshold(row);
+    return value === null
       ? []
       : [
           t('review.thresholdPart', {
             body: bodies(row.body),
-            value: percent(row.threshold),
+            value: percent(value),
           }),
-        ],
+        ];
+  });
+  const drepThreshold = displayThreshold(
+    votes?.tallies.find((row) => row.body === 'drep'),
   );
-  const drepThreshold = votes?.tallies.find(
-    (row) => row.body === 'drep',
-  )?.threshold;
   let threshold = t('review.thresholdUnknown');
   if (info) threshold = t('review.infoThreshold');
   else if (thresholds?.length)

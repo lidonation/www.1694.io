@@ -20,6 +20,8 @@
     "optionValue": "{power} Stimmgewicht (Quelleinheiten) · {count} Stimmen",
     "participants": "Gemeldete DRep-Beteiligung: {count}",
     "abstainers": "Gemeldete DRep-Enthaltungen: {count}",
+    "yesShare": "Ja-Anteil an Ja + Nein: {percent}",
+    "yesShareNone": "Noch keine Ja- oder Nein-Stimmen",
     "threshold": "Schwelle: {comparator} {percent} des Ja- und Nein-Stimmgewichts",
     "thresholdUnknown": "Schwelle nicht bewertet: Das Ja- und Nein-Stimmgewicht ist null oder unvollständig.",
     "thresholdMet": "Schwelle erreicht",
@@ -2247,6 +2249,11 @@
       "threshold": "Schwelle {value}",
       "thresholdUnavailable": "Schwelle nicht verfügbar",
       "infoThreshold": "keine Schwelle für Info-Aktionen",
+      "infoRule": {
+        "net_change_limit": "Netto-Änderungslimit: {value} Ja nötig (TREASURY-01a)",
+        "budget": "Budget: {value} Ja nötig (Verfassung Art. IV)",
+        "proposal": "{value} Ja nötig, laut Maßnahme"
+      },
       "unavailable": "Abstimmungsergebnis nicht verfügbar",
       "bootstrap": "Nicht gezählt: Diese Aktion wurde in der Bootstrap-Phase entschieden, bevor DRep-Stimmen zählten.",
       "retry": "Stimmenauszählung erneut laden",

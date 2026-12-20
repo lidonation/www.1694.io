@@ -40,6 +40,51 @@ export function EkklesiaResultsCard({ proposalId }: { proposalId: string }) {
   );
 }
 
+/** Yes over Yes + No, the share the poll threshold measures, with its line. */
+function YesShareBar({ result }: { result: EkklesiaTally }) {
+  const t = useTranslations('ekklesiaResults');
+  const format = useFormatter();
+  const power = (label: 'Yes' | 'No') =>
+    BigInt(result.options.find((o) => o.label === label)?.votingPower ?? '0');
+  const yes = power('Yes');
+  const expressed = yes + power('No');
+  const line = result.threshold?.percent ?? null;
+  if (line === null) return null;
+  const share =
+    expressed === BigInt(0)
+      ? null
+      : Number((yes * BigInt(1_000_000)) / expressed) / 10_000;
+  return (
+    <div className="flex flex-col gap-1" data-poll-yes-share="">
+      <p>
+        {share === null
+          ? t('yesShareNone')
+          : t('yesShare', {
+              percent: format.number(share / 100, {
+                style: 'percent',
+                maximumFractionDigits: 2,
+              }),
+            })}
+      </p>
+      <div aria-hidden="true" className="relative py-1">
+        <div className="bg-border-subtle h-2 overflow-hidden rounded-full">
+          <div
+            className="bg-status-success h-full rounded-full"
+            style={{ width: `${share ?? 0}%` }}
+          />
+        </div>
+        <span
+          data-poll-threshold=""
+          className="border-text-primary absolute top-0 bottom-0 border-s-2"
+          style={{
+            insetInlineStart: `clamp(0px, calc(${line}% - 1px), calc(100% - 2px))`,
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
 function thresholdLabel(met: boolean | null) {
   if (met === null) return 'thresholdUnknown';
   return met ? 'thresholdMet' : 'thresholdNotMet';
@@ -109,7 +154,8 @@ export function EkklesiaResults({ result }: { result: EkklesiaTally }) {
         </p>
       )}
       {result.threshold && (
-        <div className="border-border-subtle type-body-small border-t pt-3">
+        <div className="border-border-subtle type-body-small flex flex-col gap-2 border-t pt-3">
+          <YesShareBar result={result} />
           <p>
             {t('threshold', {
               comparator: result.threshold.comparison === 'gt' ? '>' : '≥',

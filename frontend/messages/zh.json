@@ -20,6 +20,8 @@
     "optionValue": "权重 {power}（原始单位） · {count} 票",
     "participants": "据报参与投票的 DRep：{count}",
     "abstainers": "据报弃权的 DRep：{count}",
+    "yesShare": "赞成占赞成+反对的比例：{percent}",
+    "yesShareNone": "尚无赞成或反对票",
     "threshold": "门槛：{comparator} 赞成与反对投票总权重的 {percent}",
     "thresholdUnknown": "无法判定是否达标：赞成和反对的投票总权重为零或未知。",
     "thresholdMet": "达到门槛",
@@ -2247,6 +2249,11 @@
       "threshold": "门槛 {value}",
       "thresholdUnavailable": "门槛不可用",
       "infoThreshold": "信息行动没有门槛",
+      "infoRule": {
+        "net_change_limit": "净变动上限：需 {value} 赞成（TREASURY-01a）",
+        "budget": "预算：需 {value} 赞成（宪法第四条）",
+        "proposal": "按该行动所述，需 {value} 赞成"
+      },
       "unavailable": "计票不可用",
       "bootstrap": "不计入：此行动在引导阶段决定，当时DRep投票尚未计入。",
       "retry": "重试获取票数统计",

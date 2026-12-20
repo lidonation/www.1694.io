@@ -2,9 +2,9 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { z } from 'zod';
+import { pollThresholdFor } from 'src/governance/thresholds';
 import { budgetDrepIdentity, budgetDrepKey } from './budget-identity';
 import {
-  pollThreshold,
   storedOptions,
   storedParticipation,
   thresholdMet,
@@ -17,6 +17,8 @@ type ResultRow = {
   options: unknown;
   participation: unknown;
   threshold: unknown;
+  group_slug?: string;
+  cycle_slug?: string;
 };
 const storedVote = z.array(z.object({ label: voteLabel })).min(1);
 type VoteRow = {
@@ -61,7 +63,11 @@ export function projectEkklesiaTally(proposalId: string, row: ResultRow) {
   );
   const yes = reported.get('Yes');
   const no = reported.get('No');
-  const threshold = pollThreshold.parse(row.threshold);
+  const threshold = pollThresholdFor(
+    row.group_slug ?? '',
+    row.cycle_slug ?? '',
+    row.threshold,
+  );
   return {
     source: 'ekklesia' as const,
     proposalId,
@@ -94,7 +100,7 @@ export class EkklesiaResultsReader {
   async tally(id: string) {
     const rows = await this.db.query<ResultRow[]>(
       `SELECT r.state, r.certified_at, r.options, r.participation,
-      c.record->'pollThreshold' AS threshold
+      p.group_slug, p.cycle_slug, c.record->'pollThreshold' AS threshold
       FROM budget_upstream_proposal p
       JOIN budget_upstream_result r USING (group_slug, cycle_slug, ballot_proposal_id)
       JOIN funding_cycles c ON c.group_slug = p.group_slug AND c.slug = p.cycle_slug

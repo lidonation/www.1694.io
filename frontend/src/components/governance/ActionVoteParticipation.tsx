@@ -13,6 +13,7 @@ import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import type { ActionTurnout } from '@/services/requests/actionTurnout.contract';
 import type { BodyTally } from '../../../types/governance-tally';
+import { displayThreshold } from '@/lib/governanceThreshold';
 
 const bodies = ['drep', 'spo', 'committee'] as const;
 type Body = (typeof bodies)[number];
@@ -264,6 +265,15 @@ function Ballots({
           );
         })}
       </dl>
+      {row.body === 'committee' && row.didNotVoteMembers?.length ? (
+        <p
+          data-ballot-non-voters=""
+          className="type-caption text-text-secondary wrap-anywhere"
+        >
+          {vote(open ? 'notVotedYet' : 'notVoted')}:{' '}
+          {row.didNotVoteMembers.join(', ')}
+        </p>
+      ) : null}
     </>
   );
 }
@@ -280,7 +290,7 @@ function YesSupport({ tally }: { tally?: BodyTally }) {
   const yes = tally?.yesPercentage ?? null;
   const no = tally?.noPercentage ?? null;
   const actualThreshold = tally?.threshold ?? null;
-  const threshold = actualThreshold ?? tally?.fallbackThreshold ?? null;
+  const threshold = displayThreshold(tally) ?? actualThreshold;
   const observed = yes !== null && no !== null && yes + no > 0;
   const explicit = Math.min(no ?? 0, tally?.explicitNoPercentage ?? no ?? 0);
   return (
@@ -365,7 +375,7 @@ export function ActionVoteParticipation({
     if (ncl) return body === 'drep' ? 0.5 : undefined;
     if (info) return undefined;
     const tally = record.votes.tallies.find((row) => row.body === body);
-    const value = tally?.threshold ?? tally?.fallbackThreshold ?? null;
+    const value = displayThreshold(tally);
     return value === null ? undefined : value / 100;
   };
   const snapshotEpoch = votes.evaluationEpoch;

@@ -14,6 +14,7 @@ import {
 } from './funding-groups.schema';
 import { proposalListRowSchema } from '../actions-proposals/proposal-list.contract';
 import { reasonOf } from './cycle-summary.service';
+import { cyclePollThreshold } from '../governance/thresholds';
 import type {
   GroupDetail,
   GroupDetailCycle,
@@ -55,7 +56,7 @@ export function publishedDetailCycle(input: unknown): GroupDetailCycle | null {
     position: c.position,
     state: c.state,
     stale: c.stale,
-    pollThreshold: c.pollThreshold,
+    pollThreshold: cyclePollThreshold(c.groupSlug, c.slug, c.pollThreshold),
     startDate: c.startDate,
     endDate: c.endDate,
     dateMeaning: c.dateMeaning,

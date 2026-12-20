@@ -1,3 +1,4 @@
+import { committeeMemberName } from 'src/governance/committee-roster';
 import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import { ConfigService } from '@nestjs/config';
 import { readActionEntity } from '../entity-registry/entity-attribution.reader';
@@ -205,7 +206,7 @@ function depositState(
 /** Ballot counts and snapshot stake, separate from the ledger's approval ratio. */
 function castVotes(
   row: BodyTally,
-  { committeeDidNotVote, notVoted }: TallyEnvelope,
+  { committeeDidNotVote, committeeNonVoters, notVoted }: TallyEnvelope,
 ): GovernanceActionRecord['votes']['cast'][number] {
   const { body, yes, no, abstain, seatedYes, seatedNo, seatedAbstain } = row;
   if (body !== 'committee')
@@ -242,5 +243,12 @@ function castVotes(
     no: seatedNo - committeeDidNotVote,
     abstain: seatedAbstain,
     didNotVote: committeeDidNotVote,
+    ...(committeeNonVoters
+      ? {
+          didNotVoteMembers: committeeNonVoters.map(
+            (cold) => committeeMemberName(cold) ?? cold,
+          ),
+        }
+      : {}),
   };
 }

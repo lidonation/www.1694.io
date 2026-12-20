@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import type { BodyTally } from '../../../types/governance-tally';
 import type { GovernanceTallyRowsProps } from './governanceTally.types';
+import { displayThreshold } from '@/lib/governanceThreshold';
 
 export function GovernanceTallyRows({
   tally,
@@ -35,9 +36,14 @@ export function GovernanceTallyRows({
 
   function sentence(row: BodyTally | undefined, committee: boolean) {
     let suffix = t('thresholdUnavailable');
-    if (infoAction) suffix = t('infoThreshold');
-    else if (row?.threshold !== null && row?.threshold !== undefined)
-      suffix = t('threshold', { value: threshold(row.threshold) });
+    const line = displayThreshold(row);
+    const basis = constitutionalBasis(row);
+    if (infoAction && basis && line !== null)
+      suffix = t(`infoRule.${basis}`, {
+        value: threshold(line),
+      });
+    else if (infoAction) suffix = t('infoThreshold');
+    else if (line !== null) suffix = t('threshold', { value: threshold(line) });
     const available =
       row?.yesPercentage !== null &&
       row?.yesPercentage !== undefined &&
@@ -215,6 +221,7 @@ function TallyBar({
 }) {
   const yes = row.yesPercentage!;
   const no = row.noPercentage!;
+  const line = displayThreshold(row);
   // Solid red is No ballots actually cast; the paler rest of the No share is
   // stake or seats that did not vote, or default and automatic No. A muted
   // bar and a row without a split keep one No segment.
@@ -262,15 +269,24 @@ function TallyBar({
           />
         );
       })}
-      {!infoAction && row.threshold !== null && row.threshold !== undefined ? (
+      {line !== null && (!infoAction || constitutionalBasis(row) !== null) ? (
         <span
           data-tally-threshold=""
           className="border-text-primary absolute -top-1 bottom-[-4px] w-0 border-s-2"
           style={{
-            insetInlineStart: `clamp(0px, calc(${row.threshold}% - 1px), calc(100% - 2px))`,
+            insetInlineStart: `clamp(0px, calc(${line}% - 1px), calc(100% - 2px))`,
           }}
         />
       ) : null}
     </div>
   );
+}
+
+/** Info Actions with a pass rule (NCL, budget, or one the action states). */
+function constitutionalBasis(
+  row: BodyTally | undefined,
+): 'net_change_limit' | 'budget' | 'proposal' | null {
+  for (const basis of ['net_change_limit', 'budget', 'proposal'] as const)
+    if (row?.availability?.includes(basis)) return basis;
+  return null;
 }

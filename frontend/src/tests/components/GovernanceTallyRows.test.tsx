@@ -432,3 +432,53 @@ test('a bootstrap DRep row is not offered a tally retry; a genuinely unavailable
     screen.getByRole('button', { name: 'Try tally again' }),
   ).toBeInTheDocument();
 });
+
+test('draws and states the hardcoded fallback threshold when the exact one is missing', () => {
+  const { container } = renderUi(
+    <GovernanceTallyRows
+      tally={tally({
+        tallyState: 'final',
+        votingBodies: ['drep', 'spo'],
+        tallies: [
+          row({ threshold: null, fallbackThreshold: 67 }),
+          row({ body: 'spo', threshold: null, fallbackThreshold: 51 }),
+        ],
+      })}
+    />,
+  );
+  const lines = container.querySelectorAll<HTMLElement>(
+    '[data-tally-threshold]',
+  );
+  expect(lines).toHaveLength(2);
+  expect(lines[0].style.insetInlineStart).toContain('67%');
+  expect(lines[1].style.insetInlineStart).toContain('51%');
+  expect(container.textContent).toContain('67%');
+  expect(container.textContent).toContain('51%');
+  expect(container.textContent).not.toContain(
+    messages.governanceReference.tally.thresholdUnavailable,
+  );
+});
+
+test('draws the constitutional line on NCL and budget Info Actions only', () => {
+  const { container } = renderUi(
+    <GovernanceTallyRows
+      infoAction
+      tally={tally({
+        votingBodies: ['drep', 'spo'],
+        tallies: [
+          row({
+            threshold: null,
+            fallbackThreshold: 50,
+            availability: ['budget'],
+          }),
+          row({ body: 'spo', threshold: null }),
+        ],
+      })}
+    />,
+  );
+  expect(container.querySelectorAll('[data-tally-threshold]')).toHaveLength(1);
+  expect(container.textContent).toContain('budget: 50% Yes needed');
+  expect(container.textContent).toContain(
+    messages.governanceReference.tally.infoThreshold,
+  );
+});
