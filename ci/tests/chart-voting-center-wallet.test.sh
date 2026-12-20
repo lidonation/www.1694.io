@@ -41,4 +41,14 @@ render --set backend.votingCenterSurveyPublishEnabled=true > "$scratch/publisher
 grep -A1 'name: VOTING_CENTER_SURVEY_PUBLISH_ENABLED' "$scratch/publisher" | grep -q 'value: "true"' ||
   fail 'The backend must receive the explicit publication opt-in'
 
+# Mainnet shows donations only for the owner-confirmed platform wallet address.
+render -f chart/values.prod.yaml -f chart/values.contabo.yaml > "$scratch/mainnet"
+grep -A1 'name: VOTING_CENTER_VERIFIED_DONATION_DESTINATION' "$scratch/mainnet" |
+  grep -q 'value: "mainnet:addr1vxvp5jm0sxgcxu097sv7l2aq8924sq9mec35ayf337e53aqczsy6f"' ||
+  fail 'Mainnet must carry its confirmed donation destination'
+render -f chart/values.contabo.yaml > "$scratch/preview"
+if grep -q 'mainnet:addr1' "$scratch/preview"; then
+  fail 'Preview must never receive the mainnet donation destination'
+fi
+
 echo 'voting center wallet and publisher chart checks passed'
