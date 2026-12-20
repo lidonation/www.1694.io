@@ -6,25 +6,27 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/components/ui/Link';
 import { votesTabActionHref } from '@/lib/governanceReference';
 import type { GovernanceReference } from '@/lib/governanceReference.types';
-import { sourceLanguage } from '@/lib/sourceLanguage';
 import { ActionId } from './ActionId';
 import { useReferenceTitle } from './GovernanceReferenceCard';
 import { ReferenceLabels } from './ReferenceLabels';
 import { ReferenceLinks } from './ReferenceLinks';
-import { useRationale } from './VoteRationale';
+import { RationaleExcerpt, useRationale } from './VoteRationale';
 
 function RationaleQuote({ reference }: { reference: GovernanceReference }) {
   const t = useTranslations('governanceReference');
   const rationale = useRationale(reference.rationale);
   if (rationale.state !== 'ready') return null;
+  // The locale's quote marks, wrapped around the rendered markdown.
+  const [before, after] = t('rationaleQuote', { text: '\u0000' }).split(
+    '\u0000',
+  );
   return (
-    <p
-      translate="no"
-      lang={sourceLanguage(rationale.text)}
-      className="reference-excerpt type-body-small text-text-secondary line-clamp-2 wrap-anywhere"
-    >
-      {t('rationaleQuote', { text: rationale.text })}
-    </p>
+    <RationaleExcerpt
+      text={rationale.text}
+      before={before}
+      after={after}
+      className="reference-excerpt text-text-secondary"
+    />
   );
 }
 
