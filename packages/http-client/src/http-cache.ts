@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
-import { redisConnectionOptions } from '../redis-connection';
+import { redisConnectionOptions } from './redis-connection';
 import {
   DEFAULT_HTTP_CACHE_MAX_BYTES,
   DEFAULT_HTTP_CACHE_TTL_SECONDS,
@@ -24,7 +24,10 @@ export interface HttpCacheStore {
   set(key: string, value: CachedResponse, ttlSeconds: number): Promise<void>;
 }
 
-export const httpCacheSettings = (config: ConfigService): HttpCacheSettings => {
+export const httpCacheSettings = (
+  config: ConfigService,
+  upstreamDefaults: Readonly<Record<string, number>> = {},
+): HttpCacheSettings => {
   const seconds = (name: string, fallback: number) => {
     const raw = config.get<string | number>(name);
     if (raw === undefined || raw === '') return fallback;
@@ -40,7 +43,10 @@ export const httpCacheSettings = (config: ConfigService): HttpCacheSettings => {
       'HTTP_CACHE_DEFAULT_TTL_SECONDS',
       DEFAULT_HTTP_CACHE_TTL_SECONDS,
     ),
-    upstreamTtls: parseUpstreamTtls(config.get<string>('HTTP_CACHE_TTLS')),
+    upstreamTtls: parseUpstreamTtls(
+      config.get<string>('HTTP_CACHE_TTLS'),
+      upstreamDefaults,
+    ),
     maxBytes: seconds('HTTP_CACHE_MAX_BYTES', DEFAULT_HTTP_CACHE_MAX_BYTES),
   };
 };

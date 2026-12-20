@@ -1,4 +1,4 @@
-import { upstreamFetch } from '../common/http/http-client';
+import { upstreamFetch } from '../common/http/shared/http-client';
 import type { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 import { moduleProposalSchema, voteSchema } from './upstream.schemas';

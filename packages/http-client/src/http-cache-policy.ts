@@ -30,21 +30,6 @@ export interface HttpCacheSettings {
 export const DEFAULT_HTTP_CACHE_TTL_SECONDS = 5 * 60;
 export const DEFAULT_HTTP_CACHE_MAX_BYTES = 1024 * 1024;
 
-/**
- * Upstream defaults. Content-addressed or slow-moving sources keep answers
- * longer; anything that sends messages or acts for a user never caches.
- */
-export const DEFAULT_UPSTREAM_TTLS: Readonly<Record<string, number>> = {
-  // Workers record snapshots and sync state: those reads must be live, and
-  // UpstreamHttp already keeps its own conditional-request cache.
-  gateway: 0,
-  ekklesia: 0,
-  'intersect-proposal-module': 0,
-  slack: 0,
-  // Content-addressed, so a copy never goes stale.
-  ipfs: 24 * 60 * 60,
-};
-
 /** Headers that change who is asking; with no explicit TTL they skip the cache. */
 const PRIVATE_HEADERS = ['authorization', 'cookie', 'proxy-authorization'];
 /** Credentials that pick an account or project without making the answer private. */
@@ -151,11 +136,15 @@ export const forbidsStore = (cacheControl: unknown): boolean =>
   typeof cacheControl === 'string' &&
   /(?:^|,)\s*(?:no-store|private)\s*(?:,|$)/i.test(cacheControl);
 
-/** Parses `HTTP_CACHE_TTLS` ("ipfs=86400,koios=0") over the built-in defaults. */
+/**
+ * Parses `HTTP_CACHE_TTLS` ("ipfs=86400,koios=0") over the app's own
+ * upstream defaults (each app passes its table to HttpClientModule.forRoot).
+ */
 export const parseUpstreamTtls = (
   raw: string | undefined,
+  defaults: Readonly<Record<string, number>> = {},
 ): Record<string, number> => {
-  const ttls: Record<string, number> = { ...DEFAULT_UPSTREAM_TTLS };
+  const ttls: Record<string, number> = { ...defaults };
   for (const part of (raw ?? '').split(',')) {
     const entry = part.trim();
     if (!entry) continue;

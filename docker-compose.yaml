@@ -20,6 +20,8 @@ services:
       REDIS_PORT: 6379
     volumes:
       - "./backend:/app"
+      - "./packages:/packages:ro"
+      - "./scripts/sync-shared-packages.mjs:/scripts/sync-shared-packages.mjs:ro"
     ports:
       - "8000:8000"
     networks:
@@ -42,6 +44,8 @@ services:
       REDIS_PORT: 6379
     volumes:
       - "./queue-backend:/app"
+      - "./packages:/packages:ro"
+      - "./scripts/sync-shared-packages.mjs:/scripts/sync-shared-packages.mjs:ro"
     ports:
       - "9999:9999"
     env_file:

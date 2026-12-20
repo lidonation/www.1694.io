@@ -6,7 +6,7 @@ import {
   type ReviewerCounts,
   type ReviewerMetrics,
 } from './translation-volunteers.contract';
-import { outboundFetch } from '../common/http/http-client';
+import { outboundFetch } from '../common/http/shared/http-client';
 
 const base = new URL('https://translate.2lovelaces.com/api/');
 const projectPath = 'projects/1694-io/';
