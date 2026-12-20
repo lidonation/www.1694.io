@@ -603,7 +603,9 @@
     "loading": "Inapakia…",
     "close": "Funga",
     "messageUnavailable": "Maandishi haya hayapatikani.",
-    "continueInEnglish": "Endelea kwa Kiingereza"
+    "continueInEnglish": "Endelea kwa Kiingereza",
+    "drepPictureAlt": "Picha ya wasifu wa {name}",
+    "drepInitialsAlt": "Herufi za mwanzo za {name}"
   },
   "ui": {
     "opensInNewTab": "hufunguka kwenye kichupo kipya",
@@ -1690,8 +1692,6 @@
     "tableLabel": "Jedwali la maelezo ya wasifu",
     "noName": "Hakuna jina lililotolewa",
     "autoFallback": "Chaguo la kiotomatiki",
-    "pictureAlt": "Picha ya wasifu wa {name}",
-    "initialsAlt": "Herufi za mwanzo za {name}",
     "inactive": "Haitumiki",
     "active": "Inatumika",
     "retired": "Amejiondoa",

@@ -142,7 +142,9 @@ test('shows DRep pictures and permitted entity logos, else initials', async () =
     await act(() => vi.advanceTimersByTimeAsync(300));
 
     const dreps = await screen.findByTestId('global-search-group-drep');
-    const [alice, bob] = within(dreps).getAllByTestId('global-search-avatar');
+    const [alice, bob] = Array.from(
+      dreps.querySelectorAll<HTMLElement>('[data-drep-avatar]'),
+    );
     expect(alice.querySelector('img')?.getAttribute('src')).toMatch(
       /\/dreps\/media\?assetUrl=ipfs%3A%2F%2Falice$/,
     );

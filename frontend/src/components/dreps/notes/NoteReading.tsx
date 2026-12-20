@@ -14,31 +14,20 @@ import {
   type ReadableNote,
 } from '@/services/requests/getNoteDetail';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
-import { drepInitials } from '@/lib/drepListIdentity';
+import { DRepAvatar } from '@/components/dreps/DRepAvatar';
 import { drepLinkPath } from '@/lib/profileTabs';
 import type { NoteAuthorProfile } from '@/lib/noteAuthor';
 
 export function NoteAuthorRow({ author }: { author: NoteAuthorProfile }) {
   const t = useTranslations('noteDetail');
-  const [failed, setFailed] = useState(false);
   return (
     <div className="border-border-subtle flex min-w-0 flex-wrap items-center gap-3 border-y py-4">
-      {author.image && !failed ? (
-        // eslint-disable-next-line @next/next/no-img-element -- Published author image, not note Markdown; retain the shared identity fallback.
-        <img
-          src={author.image}
-          alt=""
-          onError={() => setFailed(true)}
-          className="size-11 rounded-full object-cover"
-        />
-      ) : (
-        <span
-          aria-hidden="true"
-          className="bg-surface-sunken flex size-11 shrink-0 items-center justify-center rounded-full"
-        >
-          {drepInitials(author.name)}
-        </span>
-      )}
+      <DRepAvatar
+        decorative
+        size="lg"
+        contentUrl={author.image ?? null}
+        name={author.name}
+      />
       <div className="type-label min-w-0 flex-1" translate="no">
         <ActivityDRepIdentity
           id={author.id}

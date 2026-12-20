@@ -603,7 +603,9 @@
     "loading": "正在加载…",
     "close": "关闭",
     "messageUnavailable": "此文本暂不可用。",
-    "continueInEnglish": "使用英语继续"
+    "continueInEnglish": "使用英语继续",
+    "drepPictureAlt": "{name} 的头像",
+    "drepInitialsAlt": "{name} 的姓名首字母"
   },
   "ui": {
     "opensInNewTab": "在新标签页中打开",
@@ -1690,8 +1692,6 @@
     "tableLabel": "资料详情表",
     "noName": "未提供姓名",
     "autoFallback": "自动选项",
-    "pictureAlt": "{name} 的头像",
-    "initialsAlt": "{name} 的姓名首字母",
     "inactive": "不活跃",
     "active": "活跃",
     "retired": "已退出",

@@ -4,7 +4,10 @@ import { useQuery } from '@tanstack/react-query';
 import { getDRepMetadata } from '@/services/requests/getDRepMetadata';
 import { drepLookupId } from '@/lib/drepLookupId';
 
-export const useGetDRepMetadataQuery = (voterId: string) => {
+export const useGetDRepMetadataQuery = (
+  voterId: string,
+  options: { staleTime?: number } = {},
+) => {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: [QUERY_KEYS.getDRepMetadataKey, voterId],
     queryFn: async () => {
@@ -14,6 +17,7 @@ export const useGetDRepMetadataQuery = (voterId: string) => {
     enabled: !!voterId,
     retry: false,
     refetchOnWindowFocus: false,
+    staleTime: options.staleTime,
   });
 
   return {

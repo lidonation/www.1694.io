@@ -6,8 +6,8 @@ import { Field, FieldLabel, FieldDescription } from '@ui-sdk/react/field';
 import { Input } from '@ui-sdk/react/input';
 import { Button } from '@/components/ui/Button';
 import { cx } from '@/components/ui/classes';
-import { Icon } from '@/components/ui/Icon';
 import { shortenDRepId } from '@/lib/drepListIdentity';
+import { DRepAvatar } from '@/components/dreps/DRepAvatar';
 import { useChatChannelStatuses } from '@/hooks/useChatNotifications';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { ChatNotifications } from './ChatNotifications';
@@ -222,12 +222,12 @@ function SubscriptionControls({ session }: { session: GovernanceSession }) {
                 key={item.drep}
                 className="border-border-subtle flex min-h-12 items-center gap-3 border-b py-1.5 last:border-0"
               >
-                <span
-                  aria-hidden="true"
-                  className="bg-action-primary text-action-on-primary flex size-8 shrink-0 items-center justify-center rounded-full"
-                >
-                  <Icon name="users" size={16} />
-                </span>
+                <DRepAvatar
+                  decorative
+                  size="sm"
+                  drepId={item.drep}
+                  name={item.name?.trim() || shortenDRepId(item.drep)}
+                />
                 <div className="min-w-0 flex-1">
                   {item.name?.trim() && (
                     <p
