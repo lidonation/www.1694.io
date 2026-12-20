@@ -205,3 +205,41 @@ test('a scroller inside a landmark of the same name is not a second region', () 
   expect(own).not.toHaveAttribute('role');
   expect(own).toHaveAttribute('tabindex', '0');
 });
+
+test('a full-height table opts out of the scroll box through its own attribute', () => {
+  const { container, rerender } = renderUi(
+    <Table
+      caption="DReps"
+      columns={columns}
+      rows={rows}
+      getRowKey={(r) => r.id}
+      fullHeight
+    />,
+  );
+  expect(container.querySelector('[data-table-scroll]')).toHaveAttribute(
+    'data-full-height',
+    'true',
+  );
+  rerender(
+    <Table
+      caption="DReps"
+      columns={columns}
+      rows={rows}
+      getRowKey={(r) => r.id}
+    />,
+  );
+  expect(container.querySelector('[data-table-scroll]')).not.toHaveAttribute(
+    'data-full-height',
+  );
+});
+
+test('the global stylesheet lifts the height cap for full-height tables', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(
+    `${__dirname}/../../../assets/styles/globals.css`,
+    'utf8',
+  );
+  expect(css).toMatch(
+    /\[data-table-scroll\]\[data-full-height\]\s*\{\s*max-block-size:\s*none;/,
+  );
+});

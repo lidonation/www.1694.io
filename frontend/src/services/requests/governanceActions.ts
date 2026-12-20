@@ -57,12 +57,14 @@ async function read<T>(
   }
 }
 
+export const ACTION_LIST_PAGE_SIZE = 24;
+
 export function getGovernanceActions(
   state: ActionListState,
   signal?: AbortSignal,
 ) {
   const params = writeActionListParams(state);
-  params.set('pageSize', '15');
+  params.set('pageSize', String(ACTION_LIST_PAGE_SIZE));
   return read('/governance-actions', governanceActionsPage, params, signal);
 }
 
