@@ -131,12 +131,12 @@ export function Table<Row>({
     <>
       <div
         data-table-scroll
+        data-full-height={fullHeight || undefined}
         {...region}
         tabIndex={0}
         className={cx(
           'rounded-medium border-border-subtle bg-surface-raised hidden border',
           tableFrom === 'lg' ? 'lg:block' : 'md:block',
-          fullHeight && 'max-h-none',
         )}
       >
         <table
