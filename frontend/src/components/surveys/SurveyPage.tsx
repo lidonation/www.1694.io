@@ -24,6 +24,7 @@ import {
 import { SurveyLinkedActions } from './SurveyLinkedActions';
 import { SurveyAnswerAccess, useScriptDRep } from './SurveyAnswerAccess';
 import { SurveyAnswerForm } from './SurveyAnswerForm';
+import { surveyProgressStore } from '@/services/requests/surveyAnswerProgress';
 import { SurveyAnswerReview } from './SurveyAnswerReview';
 import type { SurveyAnswerDraft } from './surveyAnswerDraft';
 import { SurveyResults } from './SurveyResults';
@@ -81,7 +82,7 @@ function AvailableSurvey({
   const state = surveyStatus(survey, epoch);
   const open = state === 'open' || state === 'sealed';
   const interpretable = canInterpretSurvey(survey);
-  const [tab, setTab] = useState(interpretable ? 'questions' : 'definition');
+  const [tab, setTab] = useState('results');
   const questionHeading = useRef<HTMLHeadingElement>(null);
   const reviewTrigger = useRef<HTMLElement | null>(null);
   const [formKey, setFormKey] = useState<string>();
@@ -107,6 +108,11 @@ function AvailableSurvey({
   const queryClient = useQueryClient();
   const onAnswerConfirmed = useCallback(
     (hash: string) => {
+      // The answer is on chain, so the saved progress has done its job.
+      if (identity)
+        void surveyProgressStore(survey, identity)
+          .clear()
+          .catch(() => undefined);
       setReceipt({ hash, pollUntil: Date.now() + 120_000, indexed: false });
       setReview(undefined);
       setFormKey(undefined);
@@ -122,7 +128,15 @@ function AvailableSurvey({
         queryKey: ['survey-tally', survey.tx_hash, survey.survey_index],
       });
     },
-    [queryClient, survey.tx_hash, survey.survey_index],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      queryClient,
+      survey.tx_hash,
+      survey.survey_index,
+      survey.submission_mode,
+      identity?.role,
+      identity?.credential,
+    ],
   );
   const surveyRole = roles.find((item) => item === role);
   const scriptDRep = useScriptDRep(session.data);
@@ -421,6 +435,48 @@ function AvailableSurvey({
           onValueChange={setTab}
           label={t('tabs')}
           tabs={[
+            {
+              value: 'results',
+              label: t('results'),
+              content:
+                tab === 'results' ? (
+                  <SurveyResults
+                    survey={{
+                      ...survey,
+                      questions: survey.questions.map((question) => {
+                        if (!survey.content_anchor) return question;
+                        const labels =
+                          external?.questions[question.question_index];
+                        return {
+                          ...question,
+                          prompt: labels?.prompt,
+                          options: labels?.options,
+                        };
+                      }),
+                    }}
+                    drandRoundDate={reveals ?? undefined}
+                  />
+                ) : null,
+            },
+            ...(interpretable
+              ? [
+                  {
+                    value: 'responses',
+                    label: t('responses'),
+                    content:
+                      tab === 'responses' ? (
+                        <SurveyResponses
+                          key={`${ref}:${state === 'cancelled'}`}
+                          survey={survey}
+                          revealDate={reveals}
+                          cancelled={state === 'cancelled'}
+                          receipt={receipt}
+                          onIndexed={markIndexed}
+                        />
+                      ) : null,
+                  },
+                ]
+              : []),
             ...(interpretable
               ? [
                   {
@@ -483,48 +539,6 @@ function AvailableSurvey({
                         )}
                       </>
                     ),
-                  },
-                ]
-              : []),
-            {
-              value: 'results',
-              label: t('results'),
-              content:
-                tab === 'results' ? (
-                  <SurveyResults
-                    survey={{
-                      ...survey,
-                      questions: survey.questions.map((question) => {
-                        if (!survey.content_anchor) return question;
-                        const labels =
-                          external?.questions[question.question_index];
-                        return {
-                          ...question,
-                          prompt: labels?.prompt,
-                          options: labels?.options,
-                        };
-                      }),
-                    }}
-                    drandRoundDate={reveals ?? undefined}
-                  />
-                ) : null,
-            },
-            ...(interpretable
-              ? [
-                  {
-                    value: 'responses',
-                    label: t('responses'),
-                    content:
-                      tab === 'responses' ? (
-                        <SurveyResponses
-                          key={`${ref}:${state === 'cancelled'}`}
-                          survey={survey}
-                          revealDate={reveals}
-                          cancelled={state === 'cancelled'}
-                          receipt={receipt}
-                          onIndexed={markIndexed}
-                        />
-                      ) : null,
                   },
                 ]
               : []),

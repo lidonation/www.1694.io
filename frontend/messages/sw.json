@@ -292,7 +292,14 @@
       "reviewSealedUnavailable": "Muda wa kufichua majibu ya utafiti huu uliofungwa hauwezi kuthibitishwa.",
       "reviewSkipped": "Limerukwa",
       "reviewNoOptions": "Hakuna chaguo lililochaguliwa",
-      "reviewOptionValue": "{option}: {value}"
+      "reviewOptionValue": "{option}: {value}",
+      "progressAutosave": "Majibu yako yanahifadhiwa unapoendelea, ili uweze kumaliza baadaye kwenye kifaa chochote.",
+      "progressLoading": "Inatafuta majibu uliyohifadhi…",
+      "progressRestored": "Tumerejesha majibu uliyohifadhi awali.",
+      "progressSaved": "Maendeleo yamehifadhiwa.",
+      "progressSaveFailed": "Imeshindwa kuhifadhi maendeleo yako. Majibu yako bado yapo; endelea na tutajaribu tena.",
+      "startOver": "Anza upya",
+      "progressAutosaveBrowser": "Majibu yako yanahifadhiwa kwenye kivinjari hiki unapoendelea, ili uweze kumaliza baadaye hapa."
     },
     "loading": "Inapakia utafiti…",
     "home": "Mwanzo",

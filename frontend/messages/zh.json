@@ -292,7 +292,14 @@
       "reviewSealedUnavailable": "无法验证此密封问卷的公开时间。",
       "reviewSkipped": "已跳过",
       "reviewNoOptions": "未选择任何选项",
-      "reviewOptionValue": "{option}: {value}"
+      "reviewOptionValue": "{option}: {value}",
+      "progressAutosave": "你的回答会随时保存，之后可在任何设备上继续完成。",
+      "progressLoading": "正在查找你保存的回答…",
+      "progressRestored": "已恢复你之前保存的回答。",
+      "progressSaved": "进度已保存。",
+      "progressSaveFailed": "无法保存进度。你的回答仍在此处；继续作答，我们会再次尝试保存。",
+      "startOver": "重新开始",
+      "progressAutosaveBrowser": "你的回答会随时保存在此浏览器中，之后可在这里继续完成。"
     },
     "loading": "正在加载调查…",
     "home": "首页",

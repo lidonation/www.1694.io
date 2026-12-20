@@ -14,6 +14,10 @@ import { QuestionRule, surveyQuestionText } from './SurveyPanels';
 import { SurveyAnswerControls } from './SurveyAnswerControls';
 import { SurveyOrbit } from './SurveyOrbit';
 import {
+  surveyProgressStore,
+  type SurveyAnswerProgress,
+} from '@/services/requests/surveyAnswerProgress';
+import {
   checkAnswer,
   parseAnswerRule,
   SURVEY_RATIONALE_LIMIT,
@@ -24,6 +28,8 @@ import {
 const empty: QuestionDraft = {};
 // Pause after a pointer selection completes a question before moving on.
 const AUTO_ADVANCE_MS = 1100;
+// Pause after the last edit before saving progress.
+const SAVE_PROGRESS_MS = 800;
 const filled = (draft: QuestionDraft) =>
   Object.values(draft.values ?? {}).filter(Boolean).length;
 
@@ -51,6 +57,102 @@ export function SurveyAnswerForm({
   );
   const [rationaleOpen, setRationaleOpen] = useState(false);
   const [rationale, setRationale] = useState('');
+  const [position, setPosition] = useState(0);
+  const sealed = survey.submission_mode === 1;
+  const store = surveyProgressStore(survey, identity);
+  const [loaded, setLoaded] = useState(false);
+  const [progressNote, setProgressNote] = useState<
+    'restored' | 'saved' | 'failed'
+  >();
+  const touched = useRef(false);
+  const lastSaved = useRef<string | undefined>(undefined);
+  const pending = useRef<{
+    value: string;
+    write: (value: SurveyAnswerProgress) => Promise<unknown>;
+  }>(undefined);
+  const serialized = JSON.stringify({
+    drafts,
+    position,
+    rationale: !sealed && rationaleOpen && rationale ? rationale : null,
+  });
+  useEffect(() => {
+    const controller = new AbortController();
+    store
+      .read(controller.signal)
+      .then((saved) => {
+        if (!saved || touched.current) return;
+        const restored: Partial<Record<number, QuestionDraft>> = {};
+        for (const question of survey.questions) {
+          const draft = saved.drafts[question.question_index];
+          const rule = parseAnswerRule(question);
+          if (!draft || !rule) continue;
+          restored[question.question_index] = {
+            ...draft,
+            ...(draft.choices && {
+              choices: draft.choices.filter((choice) => choice < rule.count),
+            }),
+          };
+        }
+        const note = sealed ? null : saved.rationale;
+        const at = Math.min(
+          Math.max(saved.position, 0),
+          Math.max(survey.questions.length - 1, 0),
+        );
+        setDrafts(restored);
+        setPosition(at);
+        if (note) {
+          setRationale(note);
+          setRationaleOpen(true);
+        }
+        // Match the form's own serialization so restoring does not save again.
+        lastSaved.current = JSON.stringify({
+          drafts: restored,
+          position: at,
+          rationale: note || null,
+        });
+        setProgressNote('restored');
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (!controller.signal.aborted) setLoaded(true);
+      });
+    return () => controller.abort();
+    // Read once per survey and identity; a new attempt remounts the form.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [survey.tx_hash, survey.survey_index, identity.role, identity.credential]);
+  useEffect(() => {
+    if (!loaded) return;
+    if (lastSaved.current === undefined && !touched.current) {
+      lastSaved.current = serialized;
+      return;
+    }
+    if (lastSaved.current === serialized) return;
+    pending.current = { value: serialized, write: store.write };
+    const timeout = window.setTimeout(() => {
+      pending.current = undefined;
+      store
+        .write(JSON.parse(serialized) as SurveyAnswerProgress)
+        .then(() => {
+          lastSaved.current = serialized;
+          setProgressNote('saved');
+        })
+        .catch(() => setProgressNote('failed'));
+    }, SAVE_PROGRESS_MS);
+    return () => window.clearTimeout(timeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serialized, loaded]);
+  // Leaving the form (Review, another tab) inside the save delay still keeps
+  // the last edit.
+  useEffect(
+    () => () => {
+      const last = pending.current;
+      if (last && last.value !== lastSaved.current)
+        last
+          .write(JSON.parse(last.value) as SurveyAnswerProgress)
+          .catch(() => undefined);
+    },
+    [],
+  );
   const rows = survey.questions.map((question) => {
     const index = question.question_index;
     const rule = parseAnswerRule(question);
@@ -70,7 +172,6 @@ export function SurveyAnswerForm({
     rule?.tag === 0 || draft.skipped ? [index] : [],
   );
   const invalid = rows.some(({ check }) => !check || check.error);
-  const [position, setPosition] = useState(0);
   const [all, setAll] = useState(false);
   const [auto, setAuto] = useState(true);
   const [attempted, setAttempted] = useState(false);
@@ -93,13 +194,30 @@ export function SurveyAnswerForm({
       heading.current?.scrollIntoView?.({ block: 'center' });
     });
   }
+  function startOver() {
+    cancel();
+    touched.current = true;
+    pending.current = undefined;
+    setDrafts({});
+    setPosition(0);
+    setRationale('');
+    setRationaleOpen(false);
+    setSubmitted(false);
+    setAttempted(false);
+    lastSaved.current = JSON.stringify({
+      drafts: {},
+      position: 0,
+      rationale: null,
+    });
+    setProgressNote(undefined);
+    store.clear().catch(() => setProgressNote('failed'));
+  }
   function nextQuestion() {
     cancel();
     if (rows[position]?.check && !rows[position]?.check?.error)
       navigate(position + 1);
     else setAttempted(true);
   }
-  const sealed = survey.submission_mode === 1;
   const rationaleTooLong =
     !sealed && rationaleOpen && rationale.length > SURVEY_RATIONALE_LIMIT;
   const formError = invalid
@@ -113,6 +231,9 @@ export function SurveyAnswerForm({
   return (
     <form
       noValidate
+      onChangeCapture={() => {
+        touched.current = true;
+      }}
       onPointerDownCapture={() => {
         keyed.current = false;
         cancel();
@@ -159,6 +280,30 @@ export function SurveyAnswerForm({
         );
       }}
     >
+      {store.where !== 'page' && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <p aria-live="polite" className="text-text-secondary">
+            {progressNote === 'restored'
+              ? a('progressRestored')
+              : progressNote === 'saved'
+                ? a('progressSaved')
+                : progressNote === 'failed'
+                  ? a('progressSaveFailed')
+                  : loaded
+                    ? a(
+                        store.where === 'browser'
+                          ? 'progressAutosaveBrowser'
+                          : 'progressAutosave',
+                      )
+                    : a('progressLoading')}
+          </p>
+          {progressNote && progressNote !== 'failed' && (
+            <Button type="button" variant="text" onClick={startOver}>
+              {a('startOver')}
+            </Button>
+          )}
+        </div>
+      )}
       {rows.length > 1 && (
         <div className="mb-4 grid gap-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -213,6 +358,7 @@ export function SurveyAnswerForm({
           const fieldError = rule?.tag === 1 || rule?.tag === 4;
           const update = (next: QuestionDraft) => {
             cancel();
+            touched.current = true;
             setDrafts((existing) => ({ ...existing, [index]: next }));
             if (
               !rule ||

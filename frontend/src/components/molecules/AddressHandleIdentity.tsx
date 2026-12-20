@@ -2,8 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useVisibleAdaHandle } from '@/hooks/useVisibleAdaHandle';
-import { parseDisplayHandle } from '../ui/ADAHandleChip';
-import { StableHandleSlot } from './StableHandleSlot';
+import { ADAHandleChip, parseDisplayHandle } from '../ui/ADAHandleChip';
 import { cx } from '../ui/classes';
 
 type Props = {
@@ -18,8 +17,8 @@ type Props = {
 /**
  * Passive ADA Handle enrichment for a non-voting role (delegator, treasury
  * recipient, deposit return, linked wallet): the chip sits before the address.
- * The slot is reserved from the first render (spec 16, stable height), so a
- * handle arriving, failing or being hidden never moves the address or Copy.
+ * The chip sits right beside the address; the row keeps the chip's height
+ * from the first render (spec 16, stable height) whether or not one arrives.
  * A chip never proves identity, so it is display only and never replaces the
  * address or its copy value. Never use inside signing, proof or review flows.
  */
@@ -36,12 +35,16 @@ export function AddressHandleIdentity({
       ref={ref}
       data-address-handle={handle ? 'found' : 'none'}
       className={cx(
-        'gap-space-2 flex max-w-full min-w-0 items-center',
+        'gap-space-2 flex min-h-5 max-w-full min-w-0 items-center',
         className,
       )}
     >
-      <StableHandleSlot handle={handle} compact />
-      <div className="min-w-0 flex-1">{children}</div>
+      {handle && (
+        <span className="flex h-5 max-w-[min(9rem,45%)] min-w-0 shrink items-center">
+          <ADAHandleChip handle={handle} />
+        </span>
+      )}
+      <div className="min-w-0">{children}</div>
     </div>
   );
 }
