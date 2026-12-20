@@ -225,7 +225,12 @@
       "chainConfirmed": "Giao dịch đã được xác nhận trên Cardano",
       "indexing": "Câu trả lời của bạn sẽ xuất hiện trong mục Câu trả lời khi chỉ mục khảo sát được cập nhật.",
       "indexed": "Câu trả lời của bạn đã xuất hiện trong mục Câu trả lời.",
-      "refreshResponses": "Kiểm tra câu trả lời của bạn"
+      "refreshResponses": "Kiểm tra câu trả lời của bạn",
+      "signWith": "Bạn sẽ ký với tư cách DRep bằng cách nào?",
+      "signWithWallet": "Trong ví của tôi",
+      "signWithOffline": "Cardano Signer, cardano-cli hoặc một tệp",
+      "offlineHelp": "Bạn ký phần DRep bằng Cardano Signer, cardano-cli hoặc một tệp đã ký ở bước tiếp theo.",
+      "offlineSent": "Câu trả lời của bạn sẽ được gửi khi chữ ký DRep và khoản thanh toán phí được xác minh."
     },
     "answerForm": {
       "answerAs": "Trả lời với vai trò",

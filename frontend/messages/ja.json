@@ -225,7 +225,12 @@
       "chainConfirmed": "Cardano でトランザクションが確認されました",
       "indexing": "アンケートのインデックスが更新されると、回答一覧に表示されます。",
       "indexed": "回答一覧に表示されました。",
-      "refreshResponses": "回答を確認"
+      "refreshResponses": "回答を確認",
+      "signWith": "DRepとしてどの方法で署名しますか？",
+      "signWithWallet": "ウォレットで署名",
+      "signWithOffline": "Cardano Signer、cardano-cli、またはファイル",
+      "offlineHelp": "DRepの署名は次のステップでCardano Signer、cardano-cli、または署名済みファイルで行います。",
+      "offlineSent": "DRepの署名と手数料の支払いが確認されると、回答が送信されます。"
     },
     "answerForm": {
       "answerAs": "回答する役割",
