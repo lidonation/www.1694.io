@@ -148,15 +148,17 @@ export async function weightSurveyTally(
     )
       throw unavailable();
 
-    const { epoch, live, powers } = await readSurveyStake(
+    const { epoch, live, powers, totals } = await readSurveyStake(
       read,
       ids,
       survey.end_epoch,
       tally.epoch,
     );
     const byRole = new Map<StakeRole, Map<number, WeightedAnswer[]>>();
+    const responded = new Map<StakeRole, bigint>();
     for (const { role, id, answers } of rows) {
       const stake = powers[role].get(id) ?? 0n;
+      responded.set(role, (responded.get(role) ?? 0n) + stake);
       const weight = measure === 'sqrt' ? integerSqrt(stake) : stake;
       const questions = byRole.get(role) ?? new Map<number, WeightedAnswer[]>();
       for (const answer of answers) {
@@ -174,9 +176,19 @@ export async function weightSurveyTally(
           const role = row.role;
           if (!isStakeRole(role) || !roles.has(role))
             return { ...row, weighted: false };
+          const total = totals[role];
           return {
             ...row,
             weighted: true,
+            // Turnout by stake (#797): raw stake behind this role's counted
+            // responses at the weighting epoch, against the whole active
+            // stake and how many holders have any (null where unpublished).
+            stake: {
+              epoch,
+              responded_lovelace: String(responded.get(role) ?? 0n),
+              active_lovelace: total ? String(total.lovelace) : null,
+              eligible: total ? total.eligible : null,
+            },
             questions: row.questions.map((question) => {
               if (!supported(question.type_tag)) return question;
               const definition = definitions.get(question.question_index);
