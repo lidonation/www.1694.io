@@ -47,7 +47,14 @@ profile*; figures read from the backend's `GET /dreps/:id/voter`,
 `/activity/figures` and `/governance-participation`, the photo through
 `/dreps/media`; a backend watch of the DRep directory queues a render on a
 metadata or retirement change, held one minute; active DReps swept once per
-epoch, checked hourly; retired DReps frozen after their final render).
+epoch, checked hourly; retired DReps frozen after their final render), `section` (#801: Penpot
+boards *OG — Section — Home* and *— Analytics*; ids `home` and `analytics`;
+headline figures read from `GET /misc/metrics?scope=home`; swept daily just
+after midnight UTC, with the day in the hash so each page gets a fresh card).
+The learn pages (CIP-1694, the Constitution, about DReps) use fixed artwork,
+`frontend/public/og/section-learn.png` (board *OG — Section — Learn*), drawn
+by `renderLearn` in `types/section.ts` and never queued; regenerate it with
+`OG_WRITE_LEARN=1 pnpm vitest run src/og-images/types/section.spec.ts`.
 
 The render queue, the `/og` endpoint allow-list and the frontend metadata helper
 all read the registry; nothing else branches on type. The worker refuses to boot
