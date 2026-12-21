@@ -9,7 +9,7 @@ import {
 import { profileDisplayName } from '@/lib/drepDisplay';
 import { noteAuthorFromDRep, type NoteAuthorProfile } from '@/lib/noteAuthor';
 import { siteTitle } from '@/lib/brandMetadata';
-import { publicOrigin } from '@/lib/publicMetadata';
+import { publicOgMetadata, publicOrigin } from '@/lib/publicMetadata';
 import { createTranslator } from 'next-intl';
 import type { Locale } from '@/constants/locales';
 import { getLocaleMessages } from '@/i18n/messages';
@@ -74,18 +74,13 @@ export async function noteDetailMetadata(
     description,
     alternates: { canonical },
     robots: { index: readable, follow: true },
-    openGraph: {
+    ...publicOgMetadata({
       title: siteTitle(title),
       description,
       url: canonical,
       type: 'article',
-      images: [],
-    },
-    twitter: {
-      card: 'summary',
-      title: siteTitle(title),
-      description,
-      images: [],
-    },
+      image: { type: 'note' },
+      readable,
+    }),
   };
 }
