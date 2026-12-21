@@ -296,7 +296,7 @@ describe('EntityProfileService published details', () => {
 
 describe('EntityProfileService off-chain proposals', () => {
   const MCP = '69fbc8dd85ddd26899aaf207';
-  function proposalSetup(memberships: unknown[]) {
+  function proposalSetup(memberships: unknown[], ids: string[] = [MCP]) {
     const m = {
       query: vi.fn((sql: string) => {
         if (sql.includes('entity_by_slug'))
@@ -315,8 +315,8 @@ describe('EntityProfileService off-chain proposals', () => {
         if (sql === ENTITY_PROPOSALS_SQL)
           return Promise.resolve([
             {
-              total: '1',
-              data: [{ source: 'intersect', id: MCP, matches: [] }],
+              total: String(ids.length),
+              data: ids.map((id) => ({ source: 'intersect', id, matches: [] })),
             },
           ]);
         throw new Error(`Unexpected query: ${sql}`);
@@ -401,6 +401,18 @@ describe('EntityProfileService off-chain proposals', () => {
       'cardano-budget-2026',
     );
     expect(upstream.memberships).toHaveBeenCalledWith(MCP);
+  });
+
+  it('reads each upstream cycle once per page', async () => {
+    const { service, fundingGroups, upstream } = proposalSetup(
+      [{ group_slug: 'intersect', slug: 'cardano-budget-2026' }],
+      [MCP, '6a1512d73ea9a75799cf8efe'],
+    );
+    await expect(
+      service.proposals('lido-nation', { page: 1, pageSize: 3 }),
+    ).resolves.toMatchObject({ data: [{ id: MCP }, { id: MCP }] });
+    expect(fundingGroups.findCycle).toHaveBeenCalledTimes(1);
+    expect(upstream.read).toHaveBeenCalledTimes(1);
   });
 
   it('still refuses a tie that matches neither a stored nor an upstream proposal', async () => {

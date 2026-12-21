@@ -98,11 +98,15 @@ export async function readEntityFunds(
           entity_id: string;
           proposal_id: string;
           shared: boolean;
+          submitted: boolean;
           lists: unknown[];
         }>
       >(
         `SELECT p.entity_id,p.proposal_id,EXISTS(SELECT 1 FROM entity_proposals o WHERE o.network=p.network
         AND o.proposal_source=p.proposal_source AND o.proposal_id=p.proposal_id AND o.entity_id<>p.entity_id) AS shared,
+      EXISTS(SELECT 1 FROM budget_upstream_proposal u WHERE u.group_slug=p.proposal_source
+        AND (u.module_proposal_id=p.proposal_id OR u.ballot_proposal_id=p.proposal_id)
+        AND u.payload->>'draft' IS DISTINCT FROM 'true') AS submitted,
       ARRAY(SELECT c.record->'proposalList' FROM funding_cycles c
         WHERE c.group_slug=p.proposal_source AND EXISTS(
           SELECT 1 FROM jsonb_array_elements(COALESCE(c.record->'proposalList'->'rows','[]'::jsonb)) r
@@ -224,7 +228,9 @@ export async function readEntityFunds(
         );
       const row = rows[0];
       // A budget proposal that was only submitted off-chain asked for funds; it holds no award.
-      if (!row && syncedProposalId.test(tie.proposal_id)) continue;
+      // A tie to an ID nobody submitted is still unknown, so a typo cannot hide a missing award.
+      if (!row && tie.submitted && syncedProposalId.test(tie.proposal_id))
+        continue;
       // A proposal carried by a tied action is counted once, at the action's figure.
       if (row?.action && counted.has(row.action.id)) continue;
       if (tie.shared) parts.push(sharedPart);
