@@ -47,7 +47,12 @@ profile*; figures read from the backend's `GET /dreps/:id/voter`,
 `/activity/figures` and `/governance-participation`, the photo through
 `/dreps/media`; a backend watch of the DRep directory queues a render on a
 metadata or retirement change, held one minute; active DReps swept once per
-epoch, checked hourly; retired DReps frozen after their final render).
+epoch, checked hourly; retired DReps frozen after their final render), `note`
+(#800: Penpot board *OG — Public note*; title, author DRep and date read
+signed out from `GET /notes/:id/single` and the author's `/dreps/:id/voter`;
+the backend queues a render on every publish, edit and delete, held one minute;
+no sweep; only notes visible to everyone get an image, and `removeWhenMissing`
+deletes the stored image once a note is narrowed or deleted).
 
 The render queue, the `/og` endpoint allow-list and the frontend metadata helper
 all read the registry; nothing else branches on type. The worker refuses to boot

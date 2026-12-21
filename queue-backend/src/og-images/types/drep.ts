@@ -147,6 +147,16 @@ const participationFormat = new Intl.NumberFormat('en', {
   maximumFractionDigits: 2,
 });
 
+/** The name the profile page shows: metadata given name, then the gateway name. */
+export function drepDisplayName(record: DRepRecord) {
+  const body = record.metadata?.json_metadata?.body;
+  return (
+    [body?.givenName, body?.dRepName, record.drep_name]
+      .map(nameText)
+      .find(Boolean) ?? NO_NAME
+  );
+}
+
 /** The figure model from the public records, or null for an automatic voting option. */
 export function drepOg(
   id: string,
@@ -156,11 +166,7 @@ export function drepOg(
   photo: string | null,
 ): DRepOg | null {
   if (record.type === 'voting_option') return null;
-  const body = record.metadata?.json_metadata?.body;
-  const name =
-    [body?.givenName, body?.dRepName, record.drep_name]
-      .map(nameText)
-      .find(Boolean) ?? NO_NAME;
+  const name = drepDisplayName(record);
   const changes =
     figures.summary.epochChanges?.epoch === figures.epoch
       ? figures.summary.epochChanges

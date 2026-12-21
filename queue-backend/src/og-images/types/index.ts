@@ -3,6 +3,7 @@ import { budgetProposalType } from './budget-proposal';
 import { drepType } from './drep';
 import { governanceActionType } from './governance-action';
 import { voterType } from './voter';
+import { noteType } from './note';
 
 /**
  * Every OG type the worker renders, one file per type in this folder (#803).
@@ -14,4 +15,5 @@ export const OG_TYPE_DEFINITIONS: readonly OgTypeDefinition<any>[] = [
   budgetProposalType(),
   drepType(),
   voterType(),
+  noteType(),
 ];
