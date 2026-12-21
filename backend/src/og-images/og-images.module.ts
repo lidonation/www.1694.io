@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { BullModule } from '@nestjs/bullmq';
 import { PrivateUploadStore } from '../attachment/private-upload.store';
+import { GatewayActionsModule } from '../governance/gateway-actions.module';
+import { GovernanceActionOgWatch } from './governance-action-og.watch';
 import { DEFAULT_OG_IMAGE_TYPES, OG_IMAGE_TYPES } from './og-images.contract';
 import { OgImagesController } from './og-images.controller';
 import { OgImagesService } from './og-images.service';
@@ -8,11 +10,12 @@ import { OgRenderEnqueuer } from './og-render.enqueuer';
 import { OG_QUEUE } from './queue';
 
 @Module({
-  imports: [BullModule.registerQueue({ name: OG_QUEUE })],
+  imports: [BullModule.registerQueue({ name: OG_QUEUE }), GatewayActionsModule],
   controllers: [OgImagesController],
   providers: [
     OgImagesService,
     OgRenderEnqueuer,
+    GovernanceActionOgWatch,
     PrivateUploadStore,
     { provide: OG_IMAGE_TYPES, useValue: DEFAULT_OG_IMAGE_TYPES },
   ],

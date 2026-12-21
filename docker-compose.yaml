@@ -42,6 +42,8 @@ services:
       NODE_ENV: development
       REDIS_HOST: 1694-redis
       REDIS_PORT: 6379
+      # Public API the OG renderer reads figures from (#794).
+      OG_SOURCE_API_URL: http://backend:8000
     volumes:
       - "./queue-backend:/app"
       - "./packages:/packages:ro"
