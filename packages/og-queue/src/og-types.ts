@@ -13,6 +13,7 @@ export const OG_TYPE_NAMES = [
   'governance-action',
   'budget-proposal',
   'drep',
+  'survey',
 ] as const satisfies readonly string[];
 
 export type OgTypeName = (typeof OG_TYPE_NAMES)[number];
@@ -36,6 +37,12 @@ export const BUDGET_PROPOSAL_OG_THROTTLE_MS = 60 * 60_000;
  * figures themselves refresh once per epoch.
  */
 export const DREP_OG_THROTTLE_MS = 60_000;
+
+/**
+ * Surveys (#797): a new response queues a render that runs after this delay,
+ * so an open survey re-renders at most every 15 minutes.
+ */
+export const SURVEY_OG_THROTTLE_MS = 15 * 60_000;
 
 /** Same shape as the queue's type names and the endpoint's `:type` segment. */
 export const OG_TYPE_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;

@@ -215,7 +215,7 @@ describe('OG component kit', () => {
     const [, , track] = bar.props.children as OgElement[];
     const widths = (track.props.children as OgNode[])
       .filter((node): node is OgElement => Boolean(node))
-      .map((node) => node.props.style.width);
+      .map((node) => (node.props.style as { width: number }).width);
     expect(widths).toEqual([298, 514]);
   });
 

@@ -395,12 +395,10 @@ export function splitBar({
   locale = 'en',
   width = OG_INNER_WIDTH,
 }: OgSplitBar): OgElement {
-  const shown = segments
-    .slice(0, ogSeries.length)
-    .map((segment) => ({
-      ...segment,
-      percentage: Math.min(100, Math.max(0, segment.percentage)),
-    }));
+  const shown = segments.slice(0, ogSeries.length).map((segment) => ({
+    ...segment,
+    percentage: Math.min(100, Math.max(0, segment.percentage)),
+  }));
   const inner = width - 2;
   return h(
     'div',
