@@ -5,6 +5,10 @@ import { BudgetProposalLinks } from './budget-proposal-links';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { GatewayActionsModule } from '../governance/gateway-actions.module';
 import { DRepOgWatch } from './drep-og.watch';
+import {
+  FundedEntityLinks,
+  FundedEntityOgWatch,
+} from './funded-entity-og.watch';
 import { GovernanceActionOgWatch } from './governance-action-og.watch';
 import { DEFAULT_OG_IMAGE_TYPES, OG_IMAGE_TYPES } from './og-images.contract';
 import { OgImagesController } from './og-images.controller';
@@ -25,6 +29,8 @@ import { OG_QUEUE } from './queue';
     GovernanceActionOgWatch,
     BudgetProposalLinks,
     DRepOgWatch,
+    FundedEntityLinks,
+    FundedEntityOgWatch,
     PrivateUploadStore,
     { provide: OG_IMAGE_TYPES, useValue: DEFAULT_OG_IMAGE_TYPES },
   ],
