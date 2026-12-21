@@ -14,6 +14,10 @@ const lookup = vi.hoisted(() => vi.fn());
 vi.mock('@/services/requests/getEntityProfile', () => ({
   loadEntityProfile: lookup,
 }));
+const ogHash = vi.hoisted(() =>
+  vi.fn(async (): Promise<string | null> => null),
+);
+vi.mock('@/services/requests/ogImages', () => ({ getOgImageHash: ogHash }));
 const claims = vi.hoisted(() => ({ enabled: false }));
 vi.mock('@/lib/entityClaimFeature', () => ({
   entityClaimsEnabled: async () => claims.enabled,
@@ -38,6 +42,8 @@ const profilePage = Object.keys(pages).find((path) =>
 )!;
 beforeEach(() => {
   lookup.mockReset();
+  ogHash.mockReset();
+  ogHash.mockResolvedValue(null);
   claims.enabled = false;
 });
 
@@ -88,15 +94,35 @@ test('the profile page renders its read, moves a retired alias, and indexes only
   const params = Promise.resolve({ locale: 'de', slug: 'kijani-labs' });
   lookup.mockResolvedValue({ status: 'found', value: fixture });
   expect(await page.default({ params })).toBeTruthy();
+  const fallback = {
+    url: '/og/1694-default.png',
+    width: 1200,
+    height: 630,
+    alt: '1694.io — Cardano governance, in the open',
+  };
+  const canonical =
+    'https://www.1694.io/de/cardano-treasury-funded-entities/kijani-labs';
   expect(await page.generateMetadata({ params })).toEqual({
     title: { absolute: 'Kijani Labs · Cardano Entities · 1694.io' },
     description: undefined,
-    alternates: {
-      canonical:
-        'https://www.1694.io/de/cardano-treasury-funded-entities/kijani-labs',
-    },
+    alternates: { canonical },
     robots: { index: true, follow: true },
+    openGraph: {
+      title: 'Kijani Labs',
+      description: undefined,
+      url: canonical,
+      type: 'profile',
+      siteName: '1694.io',
+      images: [fallback],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'Kijani Labs',
+      description: undefined,
+      images: [fallback],
+    },
   });
+  expect(ogHash).toHaveBeenCalledWith('funded-entity', 'kijani-labs');
   lookup.mockResolvedValue({ status: 'moved', slug: 'kijani' });
   await expect(page.default({ params })).rejects.toThrow(
     'NEXT_REDIRECT;/de/cardano-treasury-funded-entities/kijani',
@@ -109,6 +135,50 @@ test('the profile page renders its read, moves a retired alias, and indexes only
       follow: true,
     });
   }
+});
+
+test('public tabs link the stored funded entity card; owner tabs and aliases keep the branded one (#798)', async () => {
+  type Card = {
+    openGraph?: { images?: unknown };
+    twitter?: { images?: unknown };
+  };
+  const load = async (suffix: string) =>
+    (await Object.entries(pages).find(([path]) =>
+      path.endsWith(suffix),
+    )![1]()) as {
+      generateMetadata: (props: { params: Promise<object> }) => Promise<Card>;
+    };
+  const params = Promise.resolve({ locale: 'en', slug: 'kijani-labs' });
+  lookup.mockResolvedValue({ status: 'found', value: fixture });
+  ogHash.mockResolvedValue('0123456789abcdef');
+  const card = {
+    url: '/og/funded-entity/kijani-labs/0123456789abcdef.png',
+    width: 1200,
+    height: 630,
+    alt: 'Kijani Labs',
+  };
+  for (const suffix of ['[slug]/page.tsx', '/record/page.tsx']) {
+    const metadata = await (await load(suffix)).generateMetadata({ params });
+    expect(metadata.openGraph?.images).toEqual([card]);
+    expect(metadata.twitter?.images).toEqual([card]);
+  }
+  ogHash.mockClear();
+  const wallets = await (
+    await load('/wallets/page.tsx')
+  ).generateMetadata({ params });
+  expect(wallets.openGraph?.images).toEqual([
+    expect.objectContaining({ url: '/og/1694-default.png' }),
+  ]);
+  expect(ogHash).not.toHaveBeenCalled();
+  // A hash read under another spelling of the slug is not linked.
+  const alias = await (
+    await load('[slug]/page.tsx')
+  ).generateMetadata({
+    params: Promise.resolve({ locale: 'en', slug: 'kijani' }),
+  });
+  expect(alias.openGraph?.images).toEqual([
+    expect.objectContaining({ url: '/og/1694-default.png' }),
+  ]);
 });
 
 test('record page keeps its canonical tab and alias redirect', async () => {

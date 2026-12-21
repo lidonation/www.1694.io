@@ -13,6 +13,7 @@ import { publicOgMetadata, publicOrigin } from '@/lib/publicMetadata';
 import { createTranslator } from 'next-intl';
 import type { Locale } from '@/constants/locales';
 import { getLocaleMessages } from '@/i18n/messages';
+import { getOgImageHash } from '@/services/requests/ogImages';
 
 export type NoteRouteParams = Promise<{
   locale: string;
@@ -59,13 +60,14 @@ export async function noteDetailMetadata(
   noteid: string,
   result: NoteDetail,
 ): Promise<Metadata> {
-  const t = createTranslator({
-    locale,
-    messages: await getLocaleMessages(locale),
-    namespace: 'noteDetail',
-  });
   const readable =
     result.status === 'readable' && result.note.visibility === 'everyone';
+  // Only a public note has its own image (#800); the rest keep the branded card.
+  const [messages, hash] = await Promise.all([
+    getLocaleMessages(locale),
+    readable ? getOgImageHash('note', noteid) : null,
+  ]);
+  const t = createTranslator({ locale, messages, namespace: 'noteDetail' });
   const title = readable ? result.note.title : t('note');
   const description = t('source');
   const canonical = `${publicOrigin()}/${encodeURIComponent(locale)}/dreps/${encodeURIComponent(drepid)}/notes/${encodeURIComponent(noteid)}`;
@@ -79,7 +81,7 @@ export async function noteDetailMetadata(
       description,
       url: canonical,
       type: 'article',
-      image: { type: 'note' },
+      image: { type: 'note', id: noteid, hash, alt: siteTitle(title) },
       readable,
     }),
   };

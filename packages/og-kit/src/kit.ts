@@ -3,6 +3,7 @@ import {
   tallyPercent,
   thresholdGeometry,
   thresholdPercent,
+  wholePercent,
 } from './format';
 import wordmarkSvg from './generated/wordmark-dark';
 import { h, img, type OgElement, type OgNode } from './node';
@@ -14,6 +15,7 @@ import {
   ogColor,
   ogFont,
   ogRadius,
+  ogSeries,
   ogSpace,
 } from './tokens';
 
@@ -365,16 +367,124 @@ export function turnoutBar({
   );
 }
 
+export type OgSplitSegment = {
+  label: string;
+  /** Share of the whole, 0–100. */
+  percentage: number;
+};
+
+export type OgSplitBar = {
+  label: string;
+  /** Line under the label, already formatted, e.g. `412 responses`. */
+  figure: string;
+  /** Largest first; the kit draws at most as many as there are series colours. */
+  segments: readonly OgSplitSegment[];
+  locale?: string;
+  width?: number;
+};
+
+/**
+ * How answers split: one track cut into coloured segments, each sized by its
+ * share, with a swatch legend (`Yes 58%`) underneath. Shared by surveys and
+ * any other object with a categorical split.
+ */
+export function splitBar({
+  label,
+  figure,
+  segments,
+  locale = 'en',
+  width = OG_INNER_WIDTH,
+}: OgSplitBar): OgElement {
+  const shown = segments.slice(0, ogSeries.length).map((segment) => ({
+    ...segment,
+    percentage: Math.min(100, Math.max(0, segment.percentage)),
+  }));
+  const inner = width - 2;
+  return h(
+    'div',
+    { display: 'flex', flexDirection: 'column', width },
+    h('div', text(22, 600, ogColor.muted), truncate(label, 32)),
+    h('div', text(24, 700, ogColor.text), truncate(figure, 40)),
+    h(
+      'div',
+      {
+        display: 'flex',
+        flexDirection: 'row',
+        boxSizing: 'border-box',
+        width,
+        height: 16,
+        marginTop: ogSpace['3'],
+        borderRadius: 8,
+        overflow: 'hidden',
+        border: `1px solid ${ogColor.border}`,
+        backgroundColor: ogColor.raised,
+      },
+      ...shown.map((segment, index) =>
+        segment.percentage > 0
+          ? h('div', {
+              display: 'flex',
+              width: Math.round((inner * segment.percentage) / 100),
+              height: 14,
+              backgroundColor: ogSeries[index],
+            })
+          : null,
+      ),
+    ),
+    h(
+      'div',
+      {
+        display: 'flex',
+        flexDirection: 'row',
+        // Four legend entries outgrow a half-width bar: wrap, never overflow.
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        width,
+        marginTop: ogSpace['3'],
+      },
+      ...shown.map((segment, index) =>
+        h(
+          'div',
+          {
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginRight: ogSpace['5'],
+          },
+          h('div', {
+            display: 'flex',
+            width: 14,
+            height: 14,
+            marginRight: 8,
+            borderRadius: 3,
+            backgroundColor: ogSeries[index],
+          }),
+          h(
+            'div',
+            text(22, 400, ogColor.text),
+            `${truncate(segment.label, 16)} ${wholePercent(segment.percentage, locale)}`,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 /** Image data the kit draws; never a URL satori would fetch. */
 const INLINE_IMAGE = /^data:image\/(?:png|jpeg|webp|gif|svg\+xml);base64,/i;
 
-/** Round avatar: the image when there is one, else the name's initials. */
+/**
+ * Round avatar: the image when there is one, else a fixed glyph (the voter
+ * board's ₳ mark), else the name's initials.
+ */
 export function avatar({
   name,
   src,
+  glyph,
   size = 152,
 }: {
   name: string;
+  /** One symbol drawn in place of initials, in the font that carries ₳. */
+  glyph?: string;
   /**
    * An inline `data:image/...` URI fetched and size-checked by the type's
    * loader. Anything else draws initials: satori would fetch a remote URL
@@ -404,6 +514,18 @@ export function avatar({
         borderRadius: (size - 6) / 2,
         objectFit: 'cover',
       }),
+    );
+  if (glyph)
+    return h(
+      'div',
+      ring,
+      h(
+        'div',
+        text(Math.round(size * 0.42), 700, ogColor.primary, {
+          fontFamily: ogFont.ada,
+        }),
+        glyph,
+      ),
     );
   return h(
     'div',

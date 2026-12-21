@@ -50,7 +50,10 @@ type Identity = {
   kind_recorded_on: Date;
   status_recorded_on: Date;
 };
-type ActionTie = Pick<EntityAction, 'id' | 'basis' | 'recordedOn'>;
+type ActionTie = Pick<
+  EntityAction,
+  'id' | 'basis' | 'role' | 'shared' | 'recordedOn'
+>;
 type Detail = {
   field: string;
   value: unknown;
@@ -119,17 +122,21 @@ export class EntityProfileService {
           chainEpoch,
         )
       : new Map<string, ActionSummary>();
-    const data = row.data.map(({ id, basis, recordedOn }): EntityAction => {
-      const action = summaries.get(id.toLowerCase());
-      return {
-        id,
-        type: action?.type ?? null,
-        status: action?.status ?? null,
-        title: action?.title ?? null,
-        basis,
-        recordedOn,
-      };
-    });
+    const data = row.data.map(
+      ({ id, basis, role, shared, recordedOn }): EntityAction => {
+        const action = summaries.get(id.toLowerCase());
+        return {
+          id,
+          type: action?.type ?? null,
+          status: action?.status ?? null,
+          title: action?.title ?? null,
+          basis,
+          role,
+          shared,
+          recordedOn,
+        };
+      },
+    );
     return entityPage(data, Number(row.total), q);
   }
 

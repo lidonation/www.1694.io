@@ -39,6 +39,7 @@ export const OG_LEARN_IMAGE: OgImage = {
 export type OgImageType =
   | 'section'
   | 'drep'
+  | 'voter'
   | 'governance-action'
   | 'budget-proposal'
   | 'funded-entity'

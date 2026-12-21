@@ -32,6 +32,15 @@ export const ogColor = {
   infoBg: dark('status-info-bg'),
 } as const;
 
+/** The site's categorical data series, in order: one colour per split segment. */
+export const ogSeries = [
+  dark('data-1'),
+  dark('data-2'),
+  dark('data-3'),
+  dark('data-4'),
+  dark('data-5'),
+] as const;
+
 /** The site spacing scale (`space.1`…`space.9`) in pixels. */
 export const ogSpace = Object.fromEntries(
   Object.entries(designTokens.space).map(([step, token]) => [

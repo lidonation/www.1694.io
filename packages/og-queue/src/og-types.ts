@@ -13,6 +13,10 @@ export const OG_TYPE_NAMES = [
   'governance-action',
   'budget-proposal',
   'drep',
+  'survey',
+  'funded-entity',
+  'voter',
+  'note',
   'section',
 ] as const satisfies readonly string[];
 
@@ -37,6 +41,31 @@ export const BUDGET_PROPOSAL_OG_THROTTLE_MS = 60 * 60_000;
  * figures themselves refresh once per epoch.
  */
 export const DREP_OG_THROTTLE_MS = 60_000;
+
+/**
+ * Surveys (#797): a new response queues a render that runs after this delay,
+ * so an open survey re-renders at most every 15 minutes.
+ */
+export const SURVEY_OG_THROTTLE_MS = 15 * 60_000;
+ * Treasury-funded entities and MBO groups (#798): a profile edit or a newly
+ * enacted payout queues a render held five minutes, so an editing session
+ * or a batch of enactments collapses into one render. Payouts are swept daily.
+ */
+export const FUNDED_ENTITY_OG_THROTTLE_MS = 5 * 60_000;
+
+/**
+ * Voter pages (#799): the backend queues a render when it serves a voter
+ * whose delegation changed, held a minute so a burst collapses into one; the
+ * stake figure refreshes with the backend's epoch sweep of stored voters.
+ */
+export const VOTER_OG_THROTTLE_MS = 60_000;
+
+/**
+ * Public DRep notes (#800): a publish, edit, visibility change or deletion
+ * queues a render held a minute, so a burst of saves renders once. There is
+ * no sweep; a note that is no longer public loses its stored image.
+ */
+export const NOTE_OG_THROTTLE_MS = 60_000;
 
 /** Same shape as the queue's type names and the endpoint's `:type` segment. */
 export const OG_TYPE_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;

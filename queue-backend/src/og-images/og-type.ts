@@ -28,6 +28,12 @@ export type OgTypeDefinition<T = unknown> = {
     sweep?: { pattern: string; ids(): Promise<string[]> };
     /** Terminal state: once rendered, sweeps no longer touch the object. */
     frozen?(data: T): boolean;
+    /**
+     * When `load` returns null, delete the stored image so the page falls
+     * back to the branded card (e.g. a note that is no longer public). `load`
+     * must throw, not return null, when its source cannot be read.
+     */
+    removeWhenMissing?: boolean;
   };
   render(data: T): OgNode;
 };
