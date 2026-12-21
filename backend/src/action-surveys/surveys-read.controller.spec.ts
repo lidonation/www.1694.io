@@ -474,6 +474,13 @@ test.each([
           {
             role: 3,
             weighted: true,
+            // Stakeholders have no whole-population total to compare with.
+            stake: {
+              epoch,
+              responded_lovelace: '9007199254740993',
+              active_lovelace: null,
+              eligible: null,
+            },
             questions: [
               {
                 ...question,

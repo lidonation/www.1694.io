@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { BullModule } from '@nestjs/bullmq';
+import { ActionSurveysModule } from '../action-surveys/action-surveys.module';
 import { PrivateUploadStore } from '../attachment/private-upload.store';
 import { BudgetProposalLinks } from './budget-proposal-links';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
@@ -15,6 +16,7 @@ import { OgImagesController } from './og-images.controller';
 import { OgImagesService } from './og-images.service';
 import { OgRenderEnqueuer } from './og-render.enqueuer';
 import { OG_QUEUE } from './queue';
+import { SurveyOgWatch } from './survey-og.watch';
 import { VoterOgWatch } from './voter-og.watch';
 
 @Module({
@@ -22,6 +24,7 @@ import { VoterOgWatch } from './voter-og.watch';
     BullModule.registerQueue({ name: OG_QUEUE }),
     GatewayActionsModule,
     BlockfrostModule,
+    ActionSurveysModule,
   ],
   controllers: [OgImagesController],
   providers: [
@@ -30,6 +33,7 @@ import { VoterOgWatch } from './voter-og.watch';
     GovernanceActionOgWatch,
     BudgetProposalLinks,
     DRepOgWatch,
+    SurveyOgWatch,
     FundedEntityLinks,
     FundedEntityOgWatch,
     VoterOgWatch,

@@ -5,7 +5,7 @@ from, drawn to the Penpot boards under *Rich OG kit* in
 [1694.io — 43 Rich OG templates](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=8321984b-5427-800d-8009-209a9c75b8a1&page-id=8321984b-5427-800d-8009-209a9c75b8a2).
 
 - `kit.ts`: `ogFrame`, `brandHeader`, `title`, `statusChip`, `figureSlot`,
-  `thresholdBar`, `turnoutBar`, `avatar`, `footer`, plus `row`, `column` and
+  `thresholdBar`, `turnoutBar`, `splitBar`, `avatar`, `footer`, plus `row`, `column` and
   `spacer`.
   satori elements built with `h()`; flexbox and inline styles only.
 - `tokens.ts`: dark-theme colours, spacing, radii and font names read from

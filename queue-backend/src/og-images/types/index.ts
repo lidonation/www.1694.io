@@ -3,6 +3,7 @@ import { budgetProposalType } from './budget-proposal';
 import { drepType } from './drep';
 import { fundedEntityType } from './funded-entity';
 import { governanceActionType } from './governance-action';
+import { surveyType } from './survey';
 import { voterType } from './voter';
 import { noteType } from './note';
 
@@ -15,6 +16,7 @@ export const OG_TYPE_DEFINITIONS: readonly OgTypeDefinition<any>[] = [
   governanceActionType(),
   budgetProposalType(),
   drepType(),
+  surveyType(),
   fundedEntityType(),
   voterType(),
   noteType(),

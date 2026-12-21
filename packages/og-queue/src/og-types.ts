@@ -13,6 +13,7 @@ export const OG_TYPE_NAMES = [
   'governance-action',
   'budget-proposal',
   'drep',
+  'survey',
   'funded-entity',
   'voter',
   'note',
@@ -41,6 +42,10 @@ export const BUDGET_PROPOSAL_OG_THROTTLE_MS = 60 * 60_000;
 export const DREP_OG_THROTTLE_MS = 60_000;
 
 /**
+ * Surveys (#797): a new response queues a render that runs after this delay,
+ * so an open survey re-renders at most every 15 minutes.
+ */
+export const SURVEY_OG_THROTTLE_MS = 15 * 60_000;
  * Treasury-funded entities and MBO groups (#798): a profile edit or a newly
  * enacted payout queues a render held five minutes, so an editing session
  * or a batch of enactments collapses into one render. Payouts are swept daily.
