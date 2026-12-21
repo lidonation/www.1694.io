@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import initial from './data/public-record-2026-11-19.json';
 import v2 from './data/public-record-2026-12-21.json';
+import v3 from './data/public-record-2026-12-21-v3.json';
 import {
   validateEntityCatalogue,
   seedEntityCatalogue,
@@ -74,6 +75,22 @@ describe('entity public-record catalogue', () => {
     expect(
       byId.get('ent_2_lovelaces')?.proposals.map((p) => p.proposalId),
     ).toEqual(['69fbc8dd85ddd26899aaf207']);
+  });
+  it('v3 keeps every v2 entity unchanged and adds 24 projects that have no ties', () => {
+    const before = validateEntityCatalogue(v2);
+    const after = validateEntityCatalogue(v3);
+    expect(after.version).not.toBe(before.version);
+    expect(after.entities.slice(0, before.entities.length)).toEqual(
+      before.entities,
+    );
+    const added = after.entities.slice(before.entities.length);
+    expect(added).toHaveLength(24);
+    expect(
+      added.flatMap((e) => [...e.actions, ...e.proposals, ...e.groups]),
+    ).toEqual([]);
+    expect(
+      added.every((e) => e.details.some((d) => d.field === 'website')),
+    ).toBe(true);
   });
   it('v2 creates no entity for a person known only by a first name and initial', () => {
     const names = validateEntityCatalogue(v2).entities.map(

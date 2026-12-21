@@ -14,7 +14,7 @@ async function main() {
     args.find((a) => a !== '--check') ??
     resolve(
       __dirname,
-      '../src/entity-registry/data/public-record-2026-12-21.json',
+      '../src/entity-registry/data/public-record-2026-12-21-v3.json',
     );
   const data = validateEntityCatalogue(JSON.parse(readFileSync(file, 'utf8')));
   if (args.includes('--check')) {

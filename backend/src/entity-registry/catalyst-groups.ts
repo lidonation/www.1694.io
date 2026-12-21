@@ -166,6 +166,69 @@ export const catalystGroups: Readonly<Record<string, CatalystGroupLink>> = {
     evidence:
       'Catalyst Explorer group "Wolfram Blockchain Labs", website https://www.wolframblockchainlabs.com/',
   },
+  charli3: {
+    id: '46d6d3b4-d3d5-404d-b62d-486ea5e546c8',
+    slug: 'charlie3',
+    recordedOn: '2026-12-21',
+    evidence:
+      'Catalyst Explorer group "CHARLi3", website https://charli3.io, the same domain as the entity',
+  },
+  dexhunter: {
+    id: '57ff8d2a-ab78-401a-a1ba-e8d071c1308d',
+    slug: 'dexhunter',
+    recordedOn: '2026-12-21',
+    evidence:
+      'Catalyst Explorer group "DexHunter", website https://www.dexhunter.io/, the same domain as the entity',
+  },
+  directed: {
+    id: '7a371d38-0482-42ef-871f-eccbfc848c9e',
+    slug: 'direct-ed',
+    recordedOn: '2026-12-21',
+    evidence:
+      'Catalyst Explorer group "DirectEd", website https://directed.dev/, the same domain as the entity',
+  },
+  'kora-labs': {
+    id: '584f3add-fe8a-4e13-b859-e6742d47756f',
+    slug: 'adahandle',
+    recordedOn: '2026-12-21',
+    evidence:
+      'Catalyst Explorer group "$handle" (website https://mint.handle.me/) is Ada Handle, the product of Kora Labs; koralabs.io names Handle',
+  },
+  minswap: {
+    id: '6b3de65b-d7a0-4831-bf61-8095f57b7c32',
+    slug: 'minswaplabs',
+    recordedOn: '2026-12-21',
+    evidence:
+      'Catalyst Explorer group "Minswap Labs", website https://minswap.org/, the same domain as the entity',
+  },
+  muesliswap: {
+    id: '12903089-d90b-4431-ad74-9cd6afc9e321',
+    slug: 'muesliswap',
+    recordedOn: '2026-12-21',
+    evidence:
+      'Catalyst Explorer group "muesliswap", website https://muesliswap.com/, the same domain as the entity',
+  },
+  nmkr: {
+    id: '963730e7-a9cd-49e3-9ceb-e13923726b33',
+    slug: 'nft-maker',
+    recordedOn: '2026-12-21',
+    evidence:
+      'Catalyst Explorer group "NMKR", website https://www.nmkr.io/, the same domain as the entity',
+  },
+  'sidan-lab': {
+    id: '01a0ed04-4ba0-70ad-aa2a-c2ff5a5ddcca',
+    slug: 'sidan-lab',
+    recordedOn: '2026-12-21',
+    evidence:
+      'Catalyst Explorer group "SIDAN Lab", website https://sidan.io, the same domain as the entity',
+  },
+  'sustainable-ada': {
+    id: '0280e5a2-73b2-4f94-a686-b86006c4a243',
+    slug: 'sustainable-ada',
+    recordedOn: '2026-12-21',
+    evidence:
+      'Catalyst Explorer group "Sustainable Ada", website https://sustainableada.com/, the same domain as the entity',
+  },
 };
 
 export function catalystGroupFor(slug: string): CatalystGroupLink | null {
