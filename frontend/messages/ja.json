@@ -230,7 +230,12 @@
       "signWithWallet": "ウォレットで署名",
       "signWithOffline": "Cardano Signer、cardano-cli、またはファイル",
       "offlineHelp": "DRepの署名は次のステップでCardano Signer、cardano-cli、または署名済みファイルで行います。",
-      "offlineSent": "DRepの署名と手数料の支払いが確認されると、回答が送信されます。"
+      "offlineSent": "DRepの署名と手数料の支払いが確認されると、回答が送信されます。",
+      "prepareOffline": "署名の準備をする",
+      "offlineSponsoredHelp": "手数料は1694.ioが支払うため、ウォレットは不要です。DRepの署名は次のステップでCardano Signer、cardano-cli、または署名済みファイルで行います。",
+      "offlinePayWallet": "手数料を支払うウォレットを選んでください。DRepの鍵は必要ありません。",
+      "offlineTitle": "アンケートの回答に署名する",
+      "noWalletNeeded": "ウォレット不要"
     },
     "answerForm": {
       "answerAs": "回答する役割",
@@ -7138,7 +7143,8 @@
     "viewSurvey": "アンケートを見る",
     "submitted": "アンケートを送信しました。確認を待っています。",
     "backToReview": "確認に戻る",
-    "offlineSurvey": "アンケートは、署名済みトランザクションがチェーン上で確認されて初めて公開されます。"
+    "offlineSurvey": "アンケートは、署名済みトランザクションがチェーン上で確認されて初めて公開されます。",
+    "offlineSurveyTitle": "アンケートに署名する"
   },
   "surveyList": {
     "title": "CIP 0179 アンケートと投票",

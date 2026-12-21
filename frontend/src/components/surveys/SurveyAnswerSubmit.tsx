@@ -25,6 +25,8 @@ import {
   prepareVotingFees,
   signVotingFees,
   submitFees,
+  walletFeeChoice,
+  type FeeChoice,
   type FeeFallback,
   type FeeSelection,
 } from '@/lib/cardano/votingCenterFees';
@@ -87,8 +89,13 @@ export function SurveyAnswerSubmit({
   const offline = offlineAvailable && signWith === 'offline';
   const [offlineBuild, setOfflineBuild] = useState<{
     build: Extract<SurveyAnswerTransaction, { signing: 'offline' }>;
-    wallet: CardanoApiWallet;
+    wallet?: CardanoApiWallet;
   }>();
+  // 1694.io pays and nothing is donated, so no wallet has anything to fund or sign.
+  const offlineNoWallet =
+    offline &&
+    selection.mode === 'sponsored' &&
+    selection.donationAda === undefined;
   // An offline DRep proves the key with its own signature, so the wallet only funds.
   const requiresCip95 =
     !offline &&
@@ -166,15 +173,15 @@ export function SurveyAnswerSubmit({
   }
 
   async function prepare(
-    connect: () => Promise<CardanoApiWallet>,
+    connect?: () => Promise<CardanoApiWallet>,
     reusing?: CardanoApiWallet,
   ) {
     if (busy.current) return;
     start('preparing');
-    let wallet: CardanoApiWallet;
+    let wallet: CardanoApiWallet | undefined;
     try {
-      wallet = await connect();
-      const issue = await walletProblem(wallet);
+      wallet = connect ? await connect() : undefined;
+      const issue = wallet && (await walletProblem(wallet));
       if (issue) {
         if (active.current) {
           if (reusing) setUnusableWallet(reusing);
@@ -194,7 +201,7 @@ export function SurveyAnswerSubmit({
     try {
       const expiresAt = timeNow() + DRAFT_REVIEW_MS;
       let built: SurveyAnswerTransaction | undefined;
-      const result = await prepareVotingFees(wallet, selection, (payment) => {
+      const build = (payment: FeeChoice) => {
         if (!active.current) throw new Error('answer_review_closed');
         return buildSurveyAnswer(
           survey.tx_hash,
@@ -203,12 +210,18 @@ export function SurveyAnswerSubmit({
           payment,
           ...(offline ? (['offline'] as const) : []),
         ).then((answer) => (built = answer));
-      });
+      };
+      const result = wallet
+        ? await prepareVotingFees(wallet, selection, build)
+        : {
+            status: 'review' as const,
+            draft: await build(await walletFeeChoice(undefined, selection)),
+          };
       if (!active.current) return;
       if (result.status === 'offer-self-pay') offerSelfPay(result.code);
       else if (built?.signing === 'offline') {
         setOfflineBuild({ build: built, wallet });
-      } else {
+      } else if (wallet) {
         setStep(4);
         setQuote({
           build: { ...result.draft, signing: 'wallet' },
@@ -310,6 +323,7 @@ export function SurveyAnswerSubmit({
           confirmed: null,
           submitted: t('submitted'),
           offline: t('offlineSent'),
+          title: t('offlineTitle'),
         }}
       />
     );
@@ -484,7 +498,7 @@ export function SurveyAnswerSubmit({
           {offlineAvailable && (
             <fieldset className="mb-4 flex flex-col gap-2">
               <legend className="type-label mb-2">{t('signWith')}</legend>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="flex flex-col items-start gap-2">
                 {(['wallet', 'offline'] as const).map((choice) => (
                   <Button
                     key={choice}
@@ -506,19 +520,32 @@ export function SurveyAnswerSubmit({
               </div>
               {offline && (
                 <p className="text-text-secondary text-sm">
-                  {t('offlineHelp')}
+                  {t(offlineNoWallet ? 'offlineSponsoredHelp' : 'offlineHelp')}
                 </p>
               )}
             </fieldset>
           )}
-          {preferred ? (
+          {offlineNoWallet ? (
+            <Button
+              type="button"
+              disabled={Boolean(phase)}
+              onClick={() => {
+                setWalletName(t('noWalletNeeded'));
+                void prepare();
+              }}
+            >
+              {t('prepareOffline')}
+            </Button>
+          ) : preferred ? (
             <>
               <p>
-                {t(
-                  draft.rationale
-                    ? 'prepareConnectedWithRationale'
-                    : 'prepareConnected',
-                )}
+                {offline
+                  ? t('offlinePayWallet')
+                  : t(
+                      draft.rationale
+                        ? 'prepareConnectedWithRationale'
+                        : 'prepareConnected',
+                    )}
               </p>
               <Button
                 type="button"
@@ -533,7 +560,11 @@ export function SurveyAnswerSubmit({
             </>
           ) : wallets.length ? (
             <>
-              <p>{t(draft.rationale ? 'prepareWithRationale' : 'prepare')}</p>
+              <p>
+                {offline
+                  ? t('offlinePayWallet')
+                  : t(draft.rationale ? 'prepareWithRationale' : 'prepare')}
+              </p>
               <div className="flex flex-wrap gap-2">
                 {wallets.map(([id, extension]) => {
                   const label = wallets.some(
