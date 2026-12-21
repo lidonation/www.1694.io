@@ -3,12 +3,19 @@ import {
   entityDirectoryNavigation,
   entityDirectoryQuery,
   parseEntityDirectory,
+  entityDirectorySort,
 } from '@/lib/entityDirectory';
 
-test('sort round-trips through the URL and name stays the unwritten default', () => {
+test('sort round-trips through the URL and largest Awarded stays the unwritten default', () => {
+  expect(parseEntityDirectory(new URLSearchParams('sort=name')).state).toEqual({
+    q: '',
+    page: 1,
+    sort: 'name',
+  });
   expect(
-    parseEntityDirectory(new URLSearchParams('sort=awarded')).state,
-  ).toEqual({ q: '', page: 1, sort: 'awarded' });
+    parseEntityDirectory(new URLSearchParams('sort=awarded')).dropped,
+  ).toEqual(['sort']);
+  expect(entityDirectorySort({ q: '', page: 1 })).toBe('awarded');
   expect(
     parseEntityDirectory(new URLSearchParams('sort=money')).dropped,
   ).toEqual(['sort']);
@@ -19,7 +26,7 @@ test('sort round-trips through the URL and name stays the unwritten default', ()
 });
 
 test('changing the sort returns to page one', () => {
-  expect(entityDirectoryNavigation('page=3', { sort: 'awarded' }).query).toBe(
-    'sort=awarded',
+  expect(entityDirectoryNavigation('page=3', { sort: 'name' }).query).toBe(
+    'sort=name',
   );
 });

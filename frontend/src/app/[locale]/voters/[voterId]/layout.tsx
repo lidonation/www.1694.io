@@ -7,12 +7,15 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { Suspense, type ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
+import { isLocale } from '@/constants/locales';
 import { VoterFrame } from '@/components/voters/VoterFrame';
 import {
   normalizeStakeAddress,
   voterQueryKey,
 } from '@/components/voters/voterPresentation';
+import { publicCanonical, publicOgMetadata } from '@/lib/publicMetadata';
 import { getPublicVoter } from '@/services/requests/getPublicVoter';
+import { getOgImageHash } from '@/services/requests/ogImages';
 import Loading from './loading';
 
 export async function generateMetadata({
@@ -20,9 +23,27 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; voterId: string }>;
 }): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'voter' });
-  return { title: t('voter'), robots: { index: false, follow: true } };
+  const { locale, voterId } = await params;
+  // The voter's rendered card (#799) is keyed by its bech32 stake address,
+  // whatever form the address used; read beside the translations.
+  const address = normalizeStakeAddress(voterId);
+  const [t, hash] = await Promise.all([
+    getTranslations({ locale, namespace: 'voter' }),
+    address ? getOgImageHash('voter', address) : null,
+  ]);
+  const title = t('voter');
+  const metadata: Metadata = { title, robots: { index: false, follow: true } };
+  if (!address || !isLocale(locale)) return metadata;
+  // Shared links show the voter's card once one is stored; else the branded one.
+  return {
+    ...metadata,
+    ...publicOgMetadata({
+      title,
+      url: publicCanonical(locale, `/voters/${address}`),
+      type: 'profile',
+      image: { type: 'voter', id: address, hash, alt: address },
+    }),
+  };
 }
 
 export default async function Layout({

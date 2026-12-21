@@ -3184,7 +3184,20 @@
     "offChainVotes": "{count, plural, one {DRep # alipiga kura kwenye Ekklesia} other {DRep # walipiga kura kwenye Ekklesia}}, nguvu kubwa ya kura kwanza. Kura za nje ya mnyororo kama Ekklesia inavyoziripoti; matokeo hapo juu ni hesabu iliyothibitishwa.",
     "noOffChainVotes": "Hakuna kura za DRep zilizorekodiwa kwenye Ekklesia.",
     "noOffChainVotesHelp": "Rekodi za wapiga kura za Ekklesia hazina kura ya DRep kwa pendekezo hili.",
-    "pages": "Kurasa za wapiga kura"
+    "pages": "Kurasa za wapiga kura",
+    "titleWithRationales": "Waliopiga kura na sababu",
+    "viewLabel": "Kura au sababu",
+    "votesTab": "Kura",
+    "rationalesTab": "Sababu",
+    "rationalesTabCount": "Sababu ({count, number})",
+    "rationalesTabCountTruncated": "Sababu ({count, number}+)",
+    "rationalesOrder": "{count, plural, one {Sababu # ya DRep} other {Sababu # za DRep}}, kwa mpangilio kura zilivyowasilishwa.",
+    "rationalesTruncated": "Ni kura 1,000 za kwanza za DRep pekee zinazosomwa.",
+    "rationaleOrder": "{position, number, ::group-off}",
+    "noRationales": "Hakuna DRep aliyechapisha sababu bado.",
+    "noRationalesHelp": "DRep anapopiga kura pamoja na sababu, inaorodheshwa hapa kwa mpangilio ilivyowasilishwa.",
+    "rationalesUnavailable": "Hatukuweza kupakia sababu. Kura haziathiriwi.",
+    "rationalePages": "Kurasa za sababu"
   },
   "governanceActionDetail": {
     "copyLink": "Nakili kiungo",
@@ -6571,6 +6584,15 @@
         "confirmed": "Kwenye mnyororo",
         "rejected": "Imekataliwa"
       }
+    },
+    "sentVotes": {
+      "label": "Kura zimetumwa",
+      "title": "{count, plural, one {Kura # imetumwa} other {Kura # zimetumwa}}",
+      "confirming": "Inathibitishwa kwenye mnyororo. Kura yako inasasishwa kila kura inaporekodiwa.",
+      "onChain": "Kura zako zote ziko kwenye mnyororo.",
+      "failed": "Baadhi ya kura hazikurekodiwa. Kagua kura yako na uzisaini tena.",
+      "view": "Tazama muamala {index} kati ya {total}",
+      "dismiss": "Funga"
     },
     "ballot": {
       "title": "Kura zako",

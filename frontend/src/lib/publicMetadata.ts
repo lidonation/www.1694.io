@@ -4,6 +4,7 @@ import { siteName } from '@/lib/brandMetadata';
 import {
   OG_FALLBACK_IMAGE,
   resolveOgImage,
+  type OgImage,
   type OgImageRequest,
 } from '@/lib/ogImage';
 
@@ -15,9 +16,11 @@ export type PublicMetadataPath =
   | `/dreps/${string}`
   | '/cardano-governance-actions'
   | '/cardano-governance-surveys'
+  | `/cardano-governance-surveys/${string}`
   | '/cardano-governance-proposals'
   | `/cardano-governance-proposals/${string}`
-  | `/cardano-treasury-funded-entities/${string}`;
+  | `/cardano-treasury-funded-entities/${string}`
+  | `/voters/${string}`;
 
 export function publicOrigin(): string {
   const configured = process.env.SITE_ORIGIN ?? 'https://www.1694.io';
@@ -91,6 +94,8 @@ export type PublicOgInput = {
   type?: 'website' | 'article' | 'profile';
   /** The object's image request; ignored unless `readable`. */
   image?: OgImageRequest | null;
+  /** A fixed card (e.g. the learn artwork) used instead of `image`. */
+  card?: OgImage;
   /** False for private or gated content: always the generic card. */
   readable?: boolean;
 };
@@ -102,10 +107,11 @@ export function publicOgMetadata({
   url,
   type = 'website',
   image,
+  card,
   readable = true,
 }: PublicOgInput): Pick<Metadata, 'openGraph' | 'twitter'> {
-  const card = readable ? resolveOgImage(image) : OG_FALLBACK_IMAGE;
-  const images = [{ ...card }];
+  const chosen = readable ? (card ?? resolveOgImage(image)) : OG_FALLBACK_IMAGE;
+  const images = [{ ...chosen }];
   return {
     openGraph: { title, description, url, type, siteName, images },
     twitter: { card: 'summary_large_image', title, description, images },

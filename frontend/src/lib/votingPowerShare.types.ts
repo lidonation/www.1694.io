@@ -1,2 +1,5 @@
-export type VotingPowerAmount = number | string | null | undefined;
-export type VotingPowerSharePrecision = 'directory' | 'delegator';
+// Shared with the OG renderer (#803), next to votingPowerShare itself.
+export type {
+  VotingPowerAmount,
+  VotingPowerSharePrecision,
+} from '../../../packages/og-kit/src/format';

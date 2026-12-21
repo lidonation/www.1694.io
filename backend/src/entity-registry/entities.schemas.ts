@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { pageNumber } from 'src/common/validation';
 import { entityCatalogueSchema } from './entity-registry.schema';
 
-export const ENTITIES_PAGE_SIZE = 12;
+export const ENTITIES_PAGE_SIZE = 24;
 export const entitiesQuerySchema = z
   .object({
     q: z.string().trim().max(512).default(''),
@@ -10,7 +10,7 @@ export const entitiesQuerySchema = z
     profile: z.enum(['claimed', 'unclaimed']).optional(),
     page: pageNumber(1),
     /** Name A to Z, most proposals first, or largest Awarded first. */
-    sort: z.enum(['name', 'proposals', 'awarded']).catch('name'),
+    sort: z.enum(['name', 'proposals', 'awarded']).catch('awarded'),
   })
   .refine(
     (value) => Number.isSafeInteger((value.page - 1) * ENTITIES_PAGE_SIZE),

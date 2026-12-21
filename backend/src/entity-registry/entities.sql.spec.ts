@@ -69,7 +69,7 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
     },
   );
   const list = (input: Record<string, unknown> = {}) =>
-    service.list(entitiesQuerySchema.parse(input));
+    service.list(entitiesQuerySchema.parse({ sort: 'name', ...input }));
   const http = () => request(app.getHttpServer() as Server);
   const add = async (id: string, name: string) => {
     await runner.query(
@@ -134,7 +134,7 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       totalEntities: 5,
       totalItems: 5,
       currentPage: 1,
-      itemsPerPage: 12,
+      itemsPerPage: 24,
       totalPages: 1,
     });
     expect(page.data.map((r) => r.name)).toEqual([
@@ -214,26 +214,26 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       await add(`ent_fixture_${String(i).padStart(3, '0')}`, 'Equal name');
     const first = await list(),
       second = await list({ page: 2 }),
-      last = await list({ page: 43 });
+      last = await list({ page: 22 });
     expect(first).toMatchObject({
       totalEntities: 512,
       totalItems: 512,
-      totalPages: 43,
-      itemsPerPage: 12,
+      totalPages: 22,
+      itemsPerPage: 24,
     });
-    expect(first.data).toHaveLength(12);
-    expect(second.data).toHaveLength(12);
+    expect(first.data).toHaveLength(24);
+    expect(second.data).toHaveLength(24);
     expect(last.data).toHaveLength(8);
     expect(
       new Set([...first.data, ...second.data].map((r) => r.slug)).size,
-    ).toBe(24);
+    ).toBe(48);
     expect((await list()).data.map((r) => r.slug)).toEqual(
       first.data.map((r) => r.slug),
     );
-    expect(await list({ page: 44 })).toMatchObject({
+    expect(await list({ page: 23 })).toMatchObject({
       totalEntities: 512,
       totalItems: 512,
-      totalPages: 43,
+      totalPages: 22,
       data: [],
     });
     expect(await list({ q: 'absent', page: 2 })).toMatchObject({

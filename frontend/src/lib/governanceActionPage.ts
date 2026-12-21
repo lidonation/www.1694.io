@@ -15,6 +15,8 @@ import {
   actionVoterBodies,
   votesCast,
   type GovernanceActionVoters,
+  type RationaleVote,
+  type RationalesRead,
   type WhoVotedRead,
 } from './actionVoters';
 import {
@@ -87,6 +89,40 @@ export function actionFrameMetadata(
 }
 
 const RECENT_VOTES_PAGE_SIZE = 50;
+const RATIONALE_PAGE_SIZE = 100;
+/** Ten 100-row pages: every DRep vote on all but the busiest actions. */
+const RATIONALE_MAX_PAGES = 10;
+
+/** DRep votes with a rationale, oldest first: the order they were submitted. */
+export async function loadDRepRationales(id: string): Promise<RationalesRead> {
+  const state = parseActionVotesParams({ sort: 'oldest' }, 'dreps').state;
+  const readPage = (page: number) =>
+    getGovernanceActionVotes(
+      id,
+      { ...state, page },
+      { pageSize: RATIONALE_PAGE_SIZE },
+    );
+  const first = await readPage(1);
+  if (first.kind !== 'ok') return { kind: 'unavailable' };
+  const totalPages = first.data.meta.totalPages;
+  const last = Math.min(totalPages, RATIONALE_MAX_PAGES);
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, last - 1) }, (_, i) => readPage(i + 2)),
+  );
+  const items = [...first.data.items];
+  for (const page of rest) {
+    if (page.kind !== 'ok') return { kind: 'unavailable' };
+    items.push(...page.data.items);
+  }
+  const seen = new Set<string>();
+  const rows = items.filter((row): row is RationaleVote => {
+    if (!row.rationale || row.vote === null || seen.has(row.voterId))
+      return false;
+    seen.add(row.voterId);
+    return true;
+  });
+  return { kind: 'ok', rows, truncated: totalPages > last };
+}
 
 /** The Who voted card: the latest votes cast by each eligible body. */
 export async function loadWhoVoted(
@@ -99,6 +135,9 @@ export async function loadWhoVoted(
 ): Promise<WhoVotedRead> {
   if (record.votes.tallyState === 'unavailable') return { kind: 'unavailable' };
   const bodies = actionVoterBodies(record.votes);
+  const rationales = bodies.includes('dreps')
+    ? loadDRepRationales(record.id)
+    : Promise.resolve(null);
   const reads = await Promise.all(
     bodies.map((body) =>
       getGovernanceActionVotes(
@@ -120,5 +159,5 @@ export async function loadWhoVoted(
       rows: read.data.items.filter(({ vote }) => vote !== null),
     });
   }
-  return { kind: 'ok', bodies: voters };
+  return { kind: 'ok', bodies: voters, rationales: await rationales };
 }

@@ -109,15 +109,21 @@ async function stakeholderBatch(
   return { epoch, powers };
 }
 
+/** Active stake and how many holders have any, over a whole distribution. */
+export type StakeTotals = { lovelace: bigint; eligible: number };
+
 async function distribution<T>(
   read: Read,
   route: string,
   schema: z.ZodType<T>,
   ids: Set<string>,
   parts: (row: T) => readonly [string, bigint],
+  counts: (id: string) => boolean = () => true,
 ) {
   const powers = new Map<string, bigint>();
-  if (!ids.size) return powers;
+  if (!ids.size) return { powers, totals: null };
+  const all = new Set<string>();
+  const totals: StakeTotals = { lovelace: 0n, eligible: 0 };
   for await (const page of snapshotPages(
     read,
     route,
@@ -125,12 +131,14 @@ async function distribution<T>(
   )) {
     for (const row of page) {
       const [id, power] = parts(row);
-      if (!ids.has(id)) continue;
-      if (powers.has(id)) throw new GatewayGovernanceUnavailable(route, 200);
-      powers.set(id, power);
+      if (all.has(id)) throw new GatewayGovernanceUnavailable(route, 200);
+      all.add(id);
+      totals.lovelace += power;
+      if (power > 0n && counts(id)) totals.eligible++;
+      if (ids.has(id)) powers.set(id, power);
     }
   }
-  return powers;
+  return { powers, totals };
 }
 
 export async function readSurveyStake(
@@ -165,6 +173,9 @@ export async function readSurveyStake(
       drep,
       ids[0],
       (row) => [row.drep_id, row.amount],
+      // The predefined Abstain and No Confidence options hold stake but are
+      // not DReps anyone could ask.
+      (id) => id.startsWith('drep1'),
     ),
     distribution(read, `spo-distribution/${epoch}`, pool, ids[1], (row) => [
       row.pool_id,
@@ -177,5 +188,14 @@ export async function readSurveyStake(
   const stake = head?.powers ?? new Map<string, bigint>();
   for (const { powers } of rest)
     for (const [id, value] of powers) stake.set(id, value);
-  return { epoch, live, powers: { 0: dreps, 1: pools, 3: stake } };
+  return {
+    epoch,
+    live,
+    powers: { 0: dreps.powers, 1: pools.powers, 3: stake },
+    // Stakeholders have no published whole-population total.
+    totals: { 0: dreps.totals, 1: pools.totals, 3: null } as Record<
+      StakeRole,
+      StakeTotals | null
+    >,
+  };
 }

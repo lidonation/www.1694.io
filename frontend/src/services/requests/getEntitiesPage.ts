@@ -4,6 +4,7 @@ import {
   entityDirectoryQuery,
   entityDirectoryPageSize,
   type EntityDirectoryState,
+  entityDirectorySort,
 } from '@/lib/entityDirectory';
 
 /**
@@ -13,7 +14,7 @@ import {
  * than name or proposal order, which the database answers alone.
  */
 export const entitiesReadTimeoutMs = (state: EntityDirectoryState) =>
-  state.sort === 'awarded' ? 20_000 : 5_000;
+  entityDirectorySort(state) === 'awarded' ? 20_000 : 5_000;
 
 export async function getEntitiesPage(
   state: EntityDirectoryState,

@@ -10,6 +10,8 @@ import {
 export type OgRenderStore = {
   latestHash(type: string, id: string): Promise<string | null>;
   save(type: string, id: string, hash: string, png: Buffer): Promise<void>;
+  /** Forget the object's image: its row and every stored PNG; true when one existed. */
+  remove?(type: string, id: string): Promise<boolean>;
 };
 export type OgPngRenderer = { png(node: unknown): Promise<Buffer> };
 
@@ -19,6 +21,7 @@ export type OgRenderResult =
       id: string;
       skipped: 'unknown-type' | 'missing' | 'frozen' | 'unchanged';
       hash?: string;
+      removed?: boolean;
     }
   | { type: string; id: string; rendered: true; hash: string; bytes: number };
 
@@ -35,8 +38,14 @@ export class OgRenderRunner {
     const definition = this.registry.get(type);
     if (!definition) return { type, id, skipped: 'unknown-type' };
     const data = await definition.load(id);
-    if (data === null || data === undefined)
-      return { type, id, skipped: 'missing' };
+    if (data === null || data === undefined) {
+      if (!definition.cadence.removeWhenMissing)
+        return { type, id, skipped: 'missing' };
+      if (!this.store.remove)
+        throw new Error(`OG store cannot remove ${type}/${id}`);
+      const removed = await this.store.remove(type, id);
+      return { type, id, skipped: 'missing', removed };
+    }
     const latest = await this.store.latestHash(type, id);
     if (latest && source === 'sweep' && definition.cadence.frozen?.(data))
       return { type, id, skipped: 'frozen', hash: latest };

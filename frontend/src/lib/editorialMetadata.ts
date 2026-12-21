@@ -2,29 +2,40 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { isLocale } from '@/constants/locales';
+import { getOgImageHash } from '@/services/requests/ogImages';
 import { siteTitle } from './brandMetadata';
-import { publicRouteMetadata } from './publicMetadata';
+import { OG_LEARN_IMAGE } from './ogImage';
+import {
+  publicCanonical,
+  publicOgMetadata,
+  publicRouteMetadata,
+} from './publicMetadata';
 
 const pages = {
   home: {
     path: '/',
     title: 'homeOpening.title',
     description: 'homeOpening.sentence',
+    // The daily-rendered home card (#801); branded card until one is stored.
+    og: 'section',
   },
   aboutDreps: {
     path: '/dreps',
     title: 'learn.aboutDreps.title',
     description: 'learn.aboutDreps.lead',
+    og: 'learn',
   },
   constitution: {
     path: '/learn/cardano-governance-constitution',
     title: 'constitution.reader.title',
     description: 'constitution.reader.lead',
+    og: 'learn',
   },
   cip1694: {
     path: '/learn/cip-1694',
     title: 'learn.cip1694',
     description: 'cipReader.subtitle',
+    og: 'learn',
   },
 } as const;
 
@@ -35,9 +46,22 @@ export async function editorialMetadata(
   if (!isLocale(locale)) notFound();
   const t = await getTranslations({ locale });
   const content = pages[page];
+  const title = siteTitle(t(content.title));
+  const description = t(content.description);
+  const route = publicRouteMetadata(locale, content.path);
+  const hash =
+    content.og === 'section' ? await getOgImageHash('section', page) : null;
   return {
-    title: { absolute: siteTitle(t(content.title)) },
-    description: t(content.description),
-    ...publicRouteMetadata(locale, content.path),
+    title: { absolute: title },
+    description,
+    ...route,
+    ...publicOgMetadata({
+      title,
+      description,
+      url: publicCanonical(locale, content.path),
+      ...(content.og === 'learn'
+        ? { card: OG_LEARN_IMAGE }
+        : { image: { type: 'section', id: page, hash, alt: title } }),
+    }),
   };
 }

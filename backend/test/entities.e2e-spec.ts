@@ -37,7 +37,7 @@ afterAll(async () => {
 
 it('mounts the public entity directory in the real application with seeded registry facts', async () => {
   const response = await request(app.getHttpServer() as Server)
-    .get('/entities?q=%20aMaRu%20')
+    .get('/entities?q=%20aMaRu%20&sort=name')
     .expect(200);
   const page = response.body as EntitiesPage;
   expect(page).toMatchObject({

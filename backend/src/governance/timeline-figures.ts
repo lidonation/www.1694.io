@@ -143,6 +143,19 @@ export function delegationChangesOf(
 }
 
 /**
+ * Delegators who joined and left in `epoch` alone (the DRep OG image, #795);
+ * null unless the history is proven through that epoch, never zero.
+ */
+export function epochChangesOf(
+  read: DelegationRead,
+  epoch: number,
+): TimelineSummary['epochChanges'] {
+  if (read.throughEpoch < epoch) return null;
+  const changes = delegationChangesOf(read, epoch, epoch);
+  return changes ? { epoch, joined: changes.joined, left: changes.left } : null;
+}
+
+/**
  * DRep vote figures from the gateway's DRep voting record, the source of the
  * Votes tab, so the two never disagree. Delegation changes come from the
  * gateway's verified delegation history when it answers, and are reported
@@ -167,7 +180,7 @@ export async function loadTimelineFigures(
     async () => {
       if (isVotingOption(voterId))
         return {
-          summary: { delegationChanges: null },
+          summary: { delegationChanges: null, epochChanges: null },
           network,
           canonicalDrepId,
           sourceRevision: null,
@@ -175,10 +188,14 @@ export async function loadTimelineFigures(
           epoch,
           coverage: 'unknown',
         };
+      // One read covers both windows: the figure epochs and this epoch alone.
       const changes = delegations
         ? delegations
             .read(voterId, fromEpoch, epoch)
-            .then((read) => delegationChangesOf(read, fromEpoch, epoch))
+            .then((read) => ({
+              figures: delegationChangesOf(read, fromEpoch, epoch),
+              epoch: epochChangesOf(read, epoch),
+            }))
             .catch(() => null)
         : Promise.resolve(null);
       let reads: Awaited<ReturnType<typeof castVotes>>[];
@@ -195,8 +212,10 @@ export async function loadTimelineFigures(
       }
       const [yes, no, abstain] = reads.map((read) => read.rows);
       const cast = [...yes, ...no, ...abstain];
+      const read = await changes;
       const summary: TimelineSummary = {
-        delegationChanges: await changes,
+        delegationChanges: read?.figures ?? null,
+        epochChanges: read?.epoch ?? null,
         votes: {
           total: cast.length,
           yes: yes.length,

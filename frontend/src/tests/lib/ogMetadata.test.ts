@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { OG_FALLBACK_IMAGE, resolveOgImage } from '@/lib/ogImage';
+import {
+  OG_FALLBACK_IMAGE,
+  resolveOgImage,
+  type OgImageType,
+} from '@/lib/ogImage';
+import { OG_TYPE_NAMES } from '../../../../packages/og-queue/src/og-types';
 import { defaultOgMetadata, publicOgMetadata } from '@/lib/publicMetadata';
 
 const base = {
@@ -65,4 +70,35 @@ test('the fallback image ships as a 1200x630 PNG', () => {
   );
   expect(png.subarray(1, 4).toString()).toBe('PNG');
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+});
+
+test('a registered type links its own content-addressed image with no per-type code', () => {
+  const request = {
+    type: 'dummy' as OgImageType,
+    id: 'obj#1',
+    hash: 'abc123',
+    alt: 'Dummy object',
+  };
+  expect(resolveOgImage(request, ['dummy'])).toEqual({
+    url: '/og/dummy/obj%231/abc123.png',
+    width: 1200,
+    height: 630,
+    alt: 'Dummy object',
+  });
+  const meta = publicOgMetadata({ ...base, image: request });
+  // Not in the shared registry, so the live helper keeps the fallback.
+  expect(OG_TYPE_NAMES).not.toContain('dummy');
+  expect(meta.openGraph?.images).toEqual([OG_FALLBACK_IMAGE]);
+});
+
+test('an object without an id or hash, or of an unregistered type, keeps the fallback', () => {
+  expect(resolveOgImage({ type: 'drep', hash: 'abc' }, ['drep'])).toEqual(
+    OG_FALLBACK_IMAGE,
+  );
+  expect(resolveOgImage({ type: 'drep', id: 'd1' }, ['drep'])).toEqual(
+    OG_FALLBACK_IMAGE,
+  );
+  expect(
+    resolveOgImage({ type: 'drep', id: 'd1', hash: 'abc' }, ['note']),
+  ).toEqual(OG_FALLBACK_IMAGE);
 });

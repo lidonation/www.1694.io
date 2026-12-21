@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { beforeAll, afterAll, describe, it, expect } from 'vitest';
-import { DataSource } from 'typeorm';
+import { DataSource, type MigrationInterface } from 'typeorm';
 import { randomUUID } from 'node:crypto';
 import initial from './data/public-record-2026-11-19.json';
 import {
@@ -12,6 +12,12 @@ import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityR
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
 import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityTieRoles';
 import { EntityCatalogueV21797001110000 } from '../migrations/1797001110000-EntityCatalogueV2';
+import { EntityCatalogueV31797001111000 } from '../migrations/1797001111000-EntityCatalogueV3';
+import {
+  FUNDED_ENTITY_FINGERPRINTS_SQL,
+  FUNDED_ENTITY_RECIPIENTS_SQL,
+} from '../og-images/funded-entity-og.watch';
+import { ENTITY_ACTIONS_SQL } from './entity-profile.sql';
 
 const databaseUrl =
   process.env.ENTITIES_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
@@ -22,6 +28,20 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
   const schema = `entities_${randomUUID().replaceAll('-', '')}`;
   const migration = new EntityRegistry1796400000000();
   const tieRoles = new EntityTieRoles1797001008000();
+  const runInTransaction = async (m: MigrationInterface) => {
+    const r = db.createQueryRunner();
+    await r.connect();
+    await r.startTransaction();
+    try {
+      await m.up(r);
+      await r.commitTransaction();
+    } catch (e) {
+      await r.rollbackTransaction();
+      throw e;
+    } finally {
+      await r.release();
+    }
+  };
   beforeAll(async () => {
     admin = await new DataSource({
       type: 'postgres',
@@ -84,6 +104,94 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
         `UPDATE entity_governance_actions SET role='vendor' WHERE entity_id='ent_amaru'`,
       ),
     ).rejects.toThrow(/check/);
+  });
+  it('lists each tie with its role and keys funded entity images by what they draw (#798)', async () => {
+    const [page] = await db.query<
+      Array<{
+        total: string;
+        data: Array<{ id: string; role: string; shared: boolean }>;
+      }>
+    >(ENTITY_ACTIONS_SQL, ['ent_intersect', 'mainnet', 100, 0]);
+    const roles = page.data.map((tie) => tie.role);
+    expect(page.data.filter((tie) => tie.shared)).toEqual([]);
+    expect(Number(page.total)).toBe(78);
+    expect(roles.filter((role) => role === 'recipient')).toHaveLength(5);
+    expect(roles.filter((role) => role === 'administrator')).toHaveLength(73);
+    const received = page.data.find((tie) => tie.role === 'recipient').id;
+    const administered = page.data.find(
+      (tie) => tie.role === 'administrator',
+    ).id;
+    const recipients = (ref: string) =>
+      db.query(FUNDED_ENTITY_RECIPIENTS_SQL, ['mainnet', ref]);
+    expect(await recipients(received)).toEqual([{ slug: 'intersect' }]);
+    expect(await recipients(administered)).toEqual([]);
+    expect(
+      await db.query(FUNDED_ENTITY_RECIPIENTS_SQL, ['preview', received]),
+    ).toEqual([]);
+
+    // One connection, so the edits below are seen and then rolled back.
+    const r = db.createQueryRunner();
+    await r.connect();
+    const prints = async () =>
+      new Map(
+        (await r.query(FUNDED_ENTITY_FINGERPRINTS_SQL, ['mainnet'])).map(
+          (row) => [row.slug, row.print],
+        ),
+      );
+    const before = await prints();
+    expect([...before.keys()]).toEqual([
+      'alphagrowth',
+      'amaru',
+      'cardano-builder-dao',
+      'intersect',
+    ]);
+    await r.startTransaction();
+    try {
+      // A description is not drawn; an administered tie is not received.
+      await r.query(
+        `UPDATE entity_details SET value='"Changed"' WHERE entity_id='ent_amaru' AND field='description'`,
+      );
+      await r.query(
+        `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence,role)
+        VALUES('ent_amaru','mainnet',$1,'public_record','2026-12-21','fixture','administrator')`,
+        [`${'f'.repeat(64)}#0`],
+      );
+      expect(await prints()).toEqual(before);
+      await r.query(
+        `UPDATE entity_details SET value='"Amaru Renamed"' WHERE entity_id='ent_amaru' AND field='name'`,
+      );
+      const renamed = await prints();
+      expect(renamed.get('amaru')).not.toBe(before.get('amaru'));
+      expect(renamed.get('intersect')).toBe(before.get('intersect'));
+      await r.query(
+        `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
+        VALUES('ent_intersect','mainnet',$1,'public_record','2026-12-21','fixture')`,
+        [`${'e'.repeat(64)}#0`],
+      );
+      const tied = (await prints()).get('intersect');
+      expect(tied).not.toBe(before.get('intersect'));
+      // A second recipient shares the payout: both images and the tie row change (#499).
+      await r.query(
+        `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
+        VALUES('ent_amaru','mainnet',$1,'public_record','2026-12-21','fixture')`,
+        [`${'e'.repeat(64)}#0`],
+      );
+      expect((await prints()).get('intersect')).not.toBe(tied);
+      const [shared] = await r.query(ENTITY_ACTIONS_SQL, [
+        'ent_intersect',
+        'mainnet',
+        100,
+        0,
+      ]);
+      expect(
+        shared.data
+          .filter((tie: { shared: boolean }) => tie.shared)
+          .map((tie: { id: string }) => tie.id),
+      ).toEqual([`${'e'.repeat(64)}#0`]);
+    } finally {
+      await r.rollbackTransaction();
+      await r.release();
+    }
   });
   it('loads four canonical entities, sourced details, groups and one initial Record each', async () => {
     expect(
@@ -512,27 +620,14 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
     const count = async (sql: string) =>
       (await db.query<Array<{ n: number }>>(sql))[0].n;
     const entities = await count('SELECT count(*)::int AS n FROM entities');
-    const run = async () => {
-      const r = db.createQueryRunner();
-      await r.connect();
-      await r.startTransaction();
-      try {
-        await new EntityCatalogueV21797001110000().up(r);
-        await r.commitTransaction();
-      } catch (e) {
-        await r.rollbackTransaction();
-        throw e;
-      } finally {
-        await r.release();
-      }
-    };
+    const run = () => runInTransaction(new EntityCatalogueV21797001110000());
     await run();
     expect(await count('SELECT count(*)::int AS n FROM entities')).toBe(
-      entities + 96,
+      entities + 100,
     );
     await run();
     expect(await count('SELECT count(*)::int AS n FROM entities')).toBe(
-      entities + 96,
+      entities + 100,
     );
     expect(
       await db.query(
@@ -553,6 +648,22 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
         "SELECT value FROM entity_details WHERE entity_id='ent_intersect' AND field='name'",
       ),
     ).toEqual([{ value: 'Renamed Intersect' }]);
+  });
+  it('the v3 migration adds the 24 INDEX:80 projects after v2 and is a no-op when repeated', async () => {
+    const count = async () =>
+      (
+        await db.query<Array<{ n: number }>>(
+          'SELECT count(*)::int AS n FROM entities',
+        )
+      )[0].n;
+    // v3 repeats v2, so apply v2 first: the count then measures only v3's additions.
+    await runInTransaction(new EntityCatalogueV21797001110000());
+    const before = await count();
+    const run = () => runInTransaction(new EntityCatalogueV31797001111000());
+    await run();
+    expect(await count()).toBe(before + 24);
+    await run();
+    expect(await count()).toBe(before + 24);
   });
   it('reverts only its objects, restoring the pre-existing funding registry', async () => {
     const before: unknown = await db.query(

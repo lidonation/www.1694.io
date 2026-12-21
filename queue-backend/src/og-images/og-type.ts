@@ -1,16 +1,12 @@
-import { DEFAULT_OG_THROTTLE_MS } from './queue';
+import type { OgNode } from './kit/node';
+import {
+  assertOgTypesMatch,
+  DEFAULT_OG_THROTTLE_MS,
+  OG_TYPE_NAMES,
+} from './queue';
 
-/**
- * A satori element. Types build these with plain objects
- * (`{ type: 'div', props: { style, children } }`) or the kit from #803.
- */
-export type OgNode =
-  | string
-  | number
-  | null
-  | undefined
-  | OgNode[]
-  | { type: string; props: Record<string, unknown> & { children?: OgNode } };
+/** A satori element, built with the kit (`./kit`). */
+export type { OgNode } from './kit/node';
 
 /**
  * One public object type that has an OG image. The worker, the sweeps and the
@@ -32,15 +28,36 @@ export type OgTypeDefinition<T = unknown> = {
     sweep?: { pattern: string; ids(): Promise<string[]> };
     /** Terminal state: once rendered, sweeps no longer touch the object. */
     frozen?(data: T): boolean;
+    /**
+     * When `load` returns null, delete the stored image so the page falls
+     * back to the branded card (e.g. a note that is no longer public). `load`
+     * must throw, not return null, when its source cannot be read.
+     */
+    removeWhenMissing?: boolean;
   };
   render(data: T): OgNode;
 };
 
 export const defineOgType = <T>(definition: OgTypeDefinition<T>) => definition;
 
-/** DI token for the registered types; #803 supplies the real list. */
+/** DI token for the registered types (`./types`). */
 export const OG_TYPES = Symbol('OG_TYPES');
-export const DEFAULT_OG_TYPES: readonly OgTypeDefinition<any>[] = [];
+
+/**
+ * The definitions the worker runs, checked against the shared
+ * `OG_TYPE_NAMES` that the /og endpoint and page metadata read, so a type is
+ * never rendered without being served or linked, or the reverse.
+ */
+export function checkedOgTypes(
+  definitions: readonly OgTypeDefinition<any>[],
+  names: readonly string[] = OG_TYPE_NAMES,
+) {
+  assertOgTypesMatch(
+    definitions.map((definition) => definition.type),
+    names,
+  );
+  return definitions;
+}
 
 export const throttleOf = (definition: OgTypeDefinition<any>) =>
   definition.cadence.throttleMs ?? DEFAULT_OG_THROTTLE_MS;

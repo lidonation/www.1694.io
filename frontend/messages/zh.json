@@ -3184,7 +3184,20 @@
     "offChainVotes": "{count, plural, other {# 位 DRep 在 Ekklesia 投票}}，按投票权从高到低排列。这些是 Ekklesia 报告的链下投票；上方结果为经认证的计票。",
     "noOffChainVotes": "Ekklesia 未记录任何 DRep 投票。",
     "noOffChainVotesHelp": "Ekklesia 的投票者记录中没有针对此提案的 DRep 投票。",
-    "pages": "投票者分页"
+    "pages": "投票者分页",
+    "titleWithRationales": "投票者与理由",
+    "viewLabel": "投票或理由",
+    "votesTab": "投票",
+    "rationalesTab": "理由",
+    "rationalesTabCount": "理由 ({count, number})",
+    "rationalesTabCountTruncated": "理由 ({count, number}+)",
+    "rationalesOrder": "{count, plural, other {# 条 DRep 理由}}，按投票提交顺序排列。",
+    "rationalesTruncated": "仅读取前 1,000 张 DRep 投票。",
+    "rationaleOrder": "{position, number, ::group-off}",
+    "noRationales": "尚无 DRep 发布理由。",
+    "noRationalesHelp": "当 DRep 附带理由投票时，会按提交顺序列在这里。",
+    "rationalesUnavailable": "无法加载理由。投票不受影响。",
+    "rationalePages": "理由页"
   },
   "governanceActionDetail": {
     "copyLink": "复制链接",
@@ -6571,6 +6584,15 @@
         "confirmed": "已上链",
         "rejected": "已拒绝"
       }
+    },
+    "sentVotes": {
+      "label": "投票已发送",
+      "title": "{count, plural, other {已发送 # 张投票}}",
+      "confirming": "正在链上确认。每张投票记录后，您的选票会随之更新。",
+      "onChain": "您的所有投票均已上链。",
+      "failed": "部分投票未被记录。请检查您的选票并重新签名。",
+      "view": "查看交易 {index}/{total}",
+      "dismiss": "关闭"
     },
     "ballot": {
       "title": "你的选票",

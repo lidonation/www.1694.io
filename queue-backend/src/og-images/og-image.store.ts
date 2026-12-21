@@ -1,9 +1,14 @@
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  DeleteObjectsCommand,
+  ListObjectsV2Command,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import { DataSource } from 'typeorm';
-import { ogImageKey } from './queue';
+import { OG_KEY_PREFIX, ogImageKey } from './queue';
 
 /**
  * Writes rendered images where the backend /og endpoint (#792) reads them:
@@ -65,6 +70,43 @@ export class OgImageStore implements OnModuleDestroy {
           rendered_at = now()`,
       [type, id, hash, png.length],
     );
+  }
+
+  /**
+   * Pointer first, so the endpoint stops serving at once, then every PNG
+   * stored for the object under any hash. True when a pointer existed.
+   */
+  async remove(type: string, id: string) {
+    const { client, bucket } = this.bucket();
+    // A SELECT around the DELETE: TypeORM returns [rows, count] for a bare DELETE.
+    const [{ removed }]: { removed: number }[] = await this.db.query(
+      `WITH gone AS (
+        DELETE FROM og_images WHERE object_type = $1 AND object_id = $2
+        RETURNING 1
+      ) SELECT count(*)::int AS removed FROM gone`,
+      [type, id],
+    );
+    const Prefix = `${OG_KEY_PREFIX}/${type}/${encodeURIComponent(id)}/`;
+    let ContinuationToken: string | undefined;
+    do {
+      const page = await client.send(
+        new ListObjectsV2Command({ Bucket: bucket, Prefix, ContinuationToken }),
+      );
+      const keys = (page.Contents ?? []).flatMap(({ Key }) =>
+        Key ? [{ Key }] : [],
+      );
+      if (keys.length)
+        await client.send(
+          new DeleteObjectsCommand({
+            Bucket: bucket,
+            Delete: { Objects: keys, Quiet: true },
+          }),
+        );
+      ContinuationToken = page.IsTruncated
+        ? page.NextContinuationToken
+        : undefined;
+    } while (ContinuationToken);
+    return removed > 0;
   }
 
   onModuleDestroy() {

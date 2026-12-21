@@ -80,6 +80,12 @@ describe('delegation changes in the figures', () => {
       fromEpoch: 1503,
       toEpoch: 1508,
     });
+    // The DRep OG image (#795) shows this epoch alone.
+    expect(figures.summary.epochChanges).toEqual({
+      epoch: 1508,
+      joined: 1,
+      left: 0,
+    });
   });
 
   it('keeps the net unknown when an amount is unknown, and stops at the checkpoint epoch', async () => {
@@ -102,6 +108,8 @@ describe('delegation changes in the figures', () => {
       fromEpoch: 1503,
       toEpoch: 1506,
     });
+    // History proven only to 1506 cannot say who joined in 1508.
+    expect(figures.summary.epochChanges).toBeNull();
   });
 
   it.each([
@@ -116,6 +124,7 @@ describe('delegation changes in the figures', () => {
       { read: answer },
     );
     expect(figures.summary.delegationChanges).toBeNull();
+    expect(figures.summary.epochChanges).toBeNull();
     expect(figures.summary.votes?.total).toBe(0);
   });
 });

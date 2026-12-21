@@ -17,6 +17,8 @@ import {
 import {
   entityKinds,
   entityDirectoryPageSize,
+  entityDirectorySort,
+  defaultEntitySort,
   entitySearchMaxLength,
   entityDirectoryQuery,
   type EntityDirectoryState,
@@ -164,16 +166,16 @@ export function EntityDirectory({
       />
       <SelectButton
         label={t('sort')}
-        value={state.sort ?? 'name'}
+        value={entityDirectorySort(state)}
         options={[
+          { value: 'awarded', label: t('awardedSort') },
           { value: 'name', label: t('nameSort') },
           { value: 'proposals', label: t('proposalsSort') },
-          { value: 'awarded', label: t('awardedSort') },
         ]}
         onValueChange={(sort) =>
           onChange({
             sort:
-              sort === 'name'
+              sort === defaultEntitySort
                 ? undefined
                 : (sort as EntityDirectoryState['sort']),
           })

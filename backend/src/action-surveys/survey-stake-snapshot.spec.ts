@@ -59,6 +59,60 @@ test('joins distinct DRep and pool identities, pages, and pins every batch to th
   );
   expect(result.powers[1].get(pool)).toBe(35n);
   expect(result.powers[3].size).toBe(101);
+  expect(result.totals).toEqual({
+    0: { lovelace: 9007199254741004n, eligible: 2 },
+    1: { lovelace: 35n, eligible: 1 },
+    3: null,
+  });
+});
+
+test('totals the whole distribution, not only the responders, for turnout', async () => {
+  const bytes = (fill: number) => Array<number>(28).fill(fill);
+  const responder = encode('drep', [0x22, ...bytes(1)]);
+  const silent = encode('drep', [0x22, ...bytes(2)]);
+  const empty = encode('drep', [0x22, ...bytes(3)]);
+  const read = vi.fn((route: string) => {
+    if (route === 'drep-distribution/8/dreps')
+      return envelope([
+        { drep_id: responder, amount: '30' },
+        { drep_id: silent, amount: '70' },
+        { drep_id: empty, amount: '0' },
+        // Predefined options hold stake but are not DReps to ask.
+        { drep_id: 'drep_always_abstain', amount: '400' },
+        { drep_id: 'drep_always_no_confidence', amount: '500' },
+      ]);
+    throw new Error(`unexpected ${route}`);
+  });
+  const result = await readSurveyStake(
+    read as unknown as Read,
+    { 0: new Set([responder]), 1: new Set(), 3: new Set() },
+    12,
+    9,
+  );
+  expect(result.powers[0]).toEqual(new Map([[responder, 30n]]));
+  expect(result.totals).toEqual({
+    0: { lovelace: 1000n, eligible: 2 },
+    1: null,
+    3: null,
+  });
+});
+
+test('rejects a distribution that lists one holder twice', async () => {
+  const drep = encode('drep', [0x22, ...Array<number>(28).fill(9)]);
+  const read = vi.fn(() =>
+    envelope([
+      { drep_id: drep, amount: '1' },
+      { drep_id: drep, amount: '2' },
+    ]),
+  );
+  await expect(
+    readSurveyStake(
+      read as unknown as Read,
+      { 0: new Set([drep]), 1: new Set(), 3: new Set() },
+      12,
+      9,
+    ),
+  ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
 });
 
 test('treats the end epoch as live until it completes without stakeholder rows', async () => {
