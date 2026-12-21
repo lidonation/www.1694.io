@@ -28,6 +28,7 @@ import { BullBoardModule } from '@bull-board/nestjs';
 import { ExpressAdapter } from '@bull-board/express';
 import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
 import { BlockfrostModule } from './blockfrost/blockfrost.module';
+import { OgImagesModule } from './og-images/og-images.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { BlockfrostModule } from './blockfrost/blockfrost.module';
     JobSchedulerModule,
     BlockfrostModule,
     BudgetUpstreamModule,
+    OgImagesModule,
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({

@@ -65,6 +65,8 @@ COPY --chown=node:node --from=runtime-dependencies /usr/src/app/node_modules ./n
 COPY --chown=node:node --from=build /usr/src/app/dist ./
 
 COPY --chown=node:node queue-backend/package.json ./
+# Fonts the OG renderer embeds (#793); read from ./assets/og-fonts.
+COPY --chown=node:node queue-backend/assets ./assets
 
 EXPOSE 9999
 

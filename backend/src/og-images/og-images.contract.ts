@@ -9,8 +9,7 @@ export const DEFAULT_OG_IMAGE_TYPES: readonly string[] = [];
 
 /** Same-site branded fallback from the metadata helper (#791). */
 export const OG_FALLBACK_PATH = '/og/1694-default.png';
-/** Objects live in the existing RustFS bucket under this prefix. */
-export const OG_KEY_PREFIX = 'og';
+export { OG_KEY_PREFIX, ogImageKey } from './queue';
 
 export const IMMUTABLE_CACHE = 'public, max-age=31536000, immutable';
 export const REDIRECT_CACHE =
@@ -27,9 +26,6 @@ export type OgImageRecord = {
   renderedAt: string;
   size: number;
 };
-
-export const ogImageKey = (type: string, id: string, hash: string) =>
-  `${OG_KEY_PREFIX}/${type}/${encodeURIComponent(id)}/${hash}.png`;
 
 export const ogImagePath = (type: string, id: string, hash: string) =>
   `/og/${type}/${encodeURIComponent(id)}/${hash}.png`;
