@@ -3184,7 +3184,20 @@
     "offChainVotes": "{count, plural, other {# DRep đã bỏ phiếu trên Ekklesia}}, quyền biểu quyết cao nhất trước. Phiếu ngoài chuỗi theo báo cáo của Ekklesia; kết quả ở trên là kết quả kiểm phiếu đã được chứng nhận.",
     "noOffChainVotes": "Ekklesia không ghi nhận phiếu bầu nào của DRep.",
     "noOffChainVotesHelp": "Hồ sơ cử tri của Ekklesia không có phiếu bầu nào của DRep cho đề xuất này.",
-    "pages": "Các trang cử tri"
+    "pages": "Các trang cử tri",
+    "titleWithRationales": "Ai đã bỏ phiếu & lý do",
+    "viewLabel": "Phiếu bầu hoặc lý do",
+    "votesTab": "Phiếu bầu",
+    "rationalesTab": "Lý do",
+    "rationalesTabCount": "Lý do ({count, number})",
+    "rationalesTabCountTruncated": "Lý do ({count, number}+)",
+    "rationalesOrder": "{count, plural, other {# lý do của DRep}}, theo thứ tự các phiếu được gửi.",
+    "rationalesTruncated": "Chỉ đọc 1.000 phiếu DRep đầu tiên.",
+    "rationaleOrder": "{position, number, ::group-off}",
+    "noRationales": "Chưa có DRep nào công bố lý do.",
+    "noRationalesHelp": "Khi một DRep bỏ phiếu kèm lý do, lý do sẽ được liệt kê ở đây theo thứ tự gửi.",
+    "rationalesUnavailable": "Không thể tải lý do. Các phiếu bầu không bị ảnh hưởng.",
+    "rationalePages": "Trang lý do"
   },
   "governanceActionDetail": {
     "copyLink": "Sao chép liên kết",

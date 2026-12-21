@@ -128,7 +128,10 @@ test('requests the first 50 newest votes per body and leaves non-voting seats ou
       tallyState: 'open',
     },
   });
-  const urls = fetchMock.mock.calls.map(([url]) => url);
+  // The DRep rationales read pages oldest-first; this test covers the preview.
+  const urls = fetchMock.mock.calls
+    .map(([url]) => url)
+    .filter((url) => url.searchParams.get('sort') === 'newest');
   expect(
     urls.map((url) => [
       url.pathname,
@@ -149,6 +152,7 @@ test('requests the first 50 newest votes per body and leaves non-voting seats ou
       { body: 'pools', cast: 3, rows: [vote('pools-1')] },
       { body: 'committee', cast: 6, rows: [vote('committee-1')] },
     ],
+    rationales: { kind: 'ok', rows: [], truncated: false },
   });
 });
 
@@ -164,7 +168,7 @@ test.each(['unknown', 'unavailable'] as const)(
     ).toEqual(
       tallyState === 'unavailable'
         ? { kind: 'unavailable' }
-        : { kind: 'ok', bodies: [] },
+        : { kind: 'ok', bodies: [], rationales: null },
     );
     expect(fetcher).not.toHaveBeenCalled();
   },
@@ -186,6 +190,7 @@ test('an unknown committee has no count, and any failed read fails the card', as
       { body: 'dreps', cast: 207, rows: [] },
       { body: 'committee', cast: null, rows: [] },
     ],
+    rationales: { kind: 'ok', rows: [], truncated: false },
   });
   stub((url) =>
     url.searchParams.get('body') === 'committee'
@@ -193,4 +198,86 @@ test('an unknown committee has no count, and any failed read fails the card', as
       : new Response(JSON.stringify(page([]))),
   );
   expect(await loadWhoVoted(record)).toEqual({ kind: 'unavailable' });
+});
+
+const rationale = (url: string) => ({ url, hash: 'cd'.repeat(32) });
+
+function rationalePages(totalPages: number, failPage?: number) {
+  return stub((url) => {
+    const sort = url.searchParams.get('sort');
+    if (sort !== 'oldest') return new Response(JSON.stringify(page([])));
+    const n = Number(url.searchParams.get('page') ?? '1');
+    if (n === failPage) return new Response('{}', { status: 503 });
+    const items = [
+      { ...vote(`drep-${n}`), rationale: rationale(`ipfs://r${n}`) },
+      vote(`silent-${n}`),
+      { ...vote(`drep-${n}`, null), rationale: rationale('ipfs://gone') },
+    ];
+    // A voter repeated across pages (the list shifted) is listed once.
+    if (n === 2)
+      items.push({
+        ...vote('drep-1', 'no'),
+        rationale: rationale('ipfs://dup'),
+      });
+    const body = page(items);
+    return new Response(
+      JSON.stringify({ ...body, meta: { ...body.meta, totalPages } }),
+    );
+  });
+}
+
+const drepRecord = {
+  id,
+  votes: {
+    votingBodies: ['drep' as const],
+    tallyState: 'open' as const,
+    bootstrapPhase: false,
+  },
+};
+
+test('DRep rationales page oldest-first, keep one rationale per voter and skip rows without one', async () => {
+  const fetchMock = rationalePages(2);
+  const read = await loadWhoVoted(drepRecord);
+  const oldest = fetchMock.mock.calls
+    .map(([url]) => url)
+    .filter((url) => url.searchParams.get('sort') === 'oldest')
+    .map((url) => [
+      url.searchParams.get('body'),
+      url.searchParams.get('pageSize'),
+      url.searchParams.get('page') ?? '1',
+    ]);
+  expect(oldest).toEqual([
+    ['dreps', '100', '1'],
+    ['dreps', '100', '2'],
+  ]);
+  expect(read.kind === 'ok' && read.rationales).toEqual({
+    kind: 'ok',
+    rows: [
+      { ...vote('drep-1'), rationale: rationale('ipfs://r1') },
+      { ...vote('drep-2'), rationale: rationale('ipfs://r2') },
+    ],
+    truncated: false,
+  });
+});
+
+test('DRep rationales stop at 10 pages and say the list is truncated', async () => {
+  const fetchMock = rationalePages(12);
+  const read = await loadWhoVoted(drepRecord);
+  const pages = fetchMock.mock.calls.filter(
+    ([url]) => url.searchParams.get('sort') === 'oldest',
+  );
+  expect(pages).toHaveLength(10);
+  expect(read.kind === 'ok' && read.rationales).toMatchObject({
+    kind: 'ok',
+    truncated: true,
+  });
+});
+
+test('a failed rationales page leaves rationales unavailable while the votes still load', async () => {
+  rationalePages(3, 2);
+  expect(await loadWhoVoted(drepRecord)).toEqual({
+    kind: 'ok',
+    bodies: [{ body: 'dreps', cast: 207, rows: [] }],
+    rationales: { kind: 'unavailable' },
+  });
 });
