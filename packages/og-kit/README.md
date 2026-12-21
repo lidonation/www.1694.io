@@ -51,7 +51,9 @@ epoch, checked hourly; retired DReps frozen after their final render), `funded-e
 Penpot board *OG — Funded entity*; keyed by entity slug, and shared by an
 MBO group page linked to that entity; figures read from `GET /entities/:slug`,
 its `/governance-actions` ties and each enacted withdrawal's
-`GET /governance-actions/:id`, counting only actions the entity receives;
+`GET /governance-actions/:id`, counting only actions the entity receives
+and no other entity receives too (shared ones are counted beside the total, as
+on the profile's funds figures);
 a backend registry watch queues a render when the name, kind, funding groups
 or received ties change, and the governance action watch queues the entities
 a withdrawal pays once enacted, both held five minutes; every entity swept
