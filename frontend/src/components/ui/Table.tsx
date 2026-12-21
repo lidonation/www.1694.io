@@ -126,14 +126,16 @@ export function Table<Row>({
   fullHeight = false,
 }: TableProps<Row>) {
   const listLabel = useId();
-  const region = useScrollRegion(caption, scrollRegion);
+  // A full-height box clips instead of scrolling, so it is neither a scroll
+  // region nor a tab stop, and a minimum width would only be clipped away.
+  const region = useScrollRegion(caption, scrollRegion && !fullHeight);
   return (
     <>
       <div
         data-table-scroll
         data-full-height={fullHeight || undefined}
         {...region}
-        tabIndex={0}
+        tabIndex={fullHeight ? undefined : 0}
         className={cx(
           'rounded-medium border-border-subtle bg-surface-raised hidden border',
           tableFrom === 'lg' ? 'lg:block' : 'md:block',
@@ -142,7 +144,7 @@ export function Table<Row>({
         <table
           className={cx(
             'w-full table-fixed border-collapse',
-            columns.length >= 4 && 'min-w-xl',
+            columns.length >= 4 && !fullHeight && 'min-w-xl',
           )}
         >
           <caption className="sr-only">{caption}</caption>

@@ -60,9 +60,12 @@
     }
   }
 
-  /* A table that is the page's main content grows with its rows; the page scrolls. */
+  /* A table that is the page's main content grows with its rows; the page scrolls.
+     Clip rather than scroll, so the box is not a scroll container and the sticky
+     header pins to the page as it scrolls. */
   [data-table-scroll][data-full-height] {
     max-block-size: none;
+    overflow: clip;
   }
 
   @media print {

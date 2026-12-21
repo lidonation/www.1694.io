@@ -233,6 +233,26 @@ test('a full-height table opts out of the scroll box through its own attribute',
   );
 });
 
+test('a full-height table is not a scroll region, tab stop or clipped minimum width', () => {
+  const wide = [...columns, ...columns].map((c, i) => ({
+    ...c,
+    key: `${String(c.key)}-${i}`,
+  }));
+  const { container } = renderUi(
+    <Table
+      caption="DReps"
+      columns={wide}
+      rows={rows}
+      getRowKey={(r) => r.id}
+      fullHeight
+    />,
+  );
+  const box = container.querySelector('[data-table-scroll]');
+  expect(box).not.toHaveAttribute('role');
+  expect(box).not.toHaveAttribute('tabindex');
+  expect(box?.querySelector('table')).not.toHaveClass('min-w-xl');
+});
+
 test('the global stylesheet lifts the height cap for full-height tables', async () => {
   const { readFileSync } = await import('node:fs');
   const css = readFileSync(
@@ -242,4 +262,23 @@ test('the global stylesheet lifts the height cap for full-height tables', async 
   expect(css).toMatch(
     /\[data-table-scroll\]\[data-full-height\]\s*\{\s*max-block-size:\s*none;/,
   );
+  // Clipping (not scrolling) keeps the sticky header pinned to the page.
+  expect(css).toMatch(
+    /\[data-table-scroll\]\[data-full-height\]\s*\{[^}]*overflow:\s*clip;/,
+  );
+});
+
+test('the survey, DRep and governance action lists grow with the page', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const file of [
+    'surveys/SurveyList.tsx',
+    'molecules/DRepsTable.tsx',
+    'governance/OnChainActionList.tsx',
+  ]) {
+    const source = readFileSync(
+      `${__dirname}/../../../components/${file}`,
+      'utf8',
+    );
+    expect(source, file).toMatch(/<Table\b[^>]*?\bfullHeight\b/);
+  }
 });
