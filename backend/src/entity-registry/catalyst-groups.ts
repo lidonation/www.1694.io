@@ -298,6 +298,15 @@ export const catalystGroups: Readonly<
         'Catalyst Explorer group "Sustainable Ada", website https://sustainableada.com/, the same domain as the entity',
     },
   ],
+  hlabs: [
+    {
+      id: '01a29a83-d275-7194-a178-657ea0d81c63',
+      slug: 'hlabs',
+      recordedOn: '2026-12-22',
+      evidence:
+        'Catalyst Explorer group "HLabs (Harmonic Laboratories)", website https://www.harmoniclabs.tech/, the same domain as the entity',
+    },
+  ],
 };
 
 export function catalystGroupsFor(slug: string): readonly CatalystGroupLink[] {
