@@ -1,5 +1,11 @@
 import type { Metadata } from 'next';
 import { locales, type Locale } from '@/constants/locales';
+import { siteName } from '@/lib/brandMetadata';
+import {
+  OG_FALLBACK_IMAGE,
+  resolveOgImage,
+  type OgImageRequest,
+} from '@/lib/ogImage';
 
 export type PublicMetadataPath =
   | '/'
@@ -77,6 +83,47 @@ export function publicRouteMetadata(
     robots: { index: variant.indexable, follow: true },
   };
 }
+
+export type PublicOgInput = {
+  title: string;
+  description?: string;
+  url: string;
+  type?: 'website' | 'article' | 'profile';
+  /** The object's image request; ignored unless `readable`. */
+  image?: OgImageRequest | null;
+  /** False for private or gated content: always the generic card. */
+  readable?: boolean;
+};
+
+/** Full Open Graph and Twitter card metadata for one route. */
+export function publicOgMetadata({
+  title,
+  description,
+  url,
+  type = 'website',
+  image,
+  readable = true,
+}: PublicOgInput): Pick<Metadata, 'openGraph' | 'twitter'> {
+  const card = readable ? resolveOgImage(image) : OG_FALLBACK_IMAGE;
+  const images = [{ ...card }];
+  return {
+    openGraph: { title, description, url, type, siteName, images },
+    twitter: { card: 'summary_large_image', title, description, images },
+  };
+}
+
+/** Site-wide defaults for routes that set no card of their own. */
+export const defaultOgMetadata = {
+  openGraph: {
+    type: 'website',
+    siteName,
+    images: [{ ...OG_FALLBACK_IMAGE }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: [{ ...OG_FALLBACK_IMAGE }],
+  },
+} satisfies Pick<Metadata, 'openGraph' | 'twitter'>;
 
 const META_DESCRIPTION_LIMIT = 160;
 

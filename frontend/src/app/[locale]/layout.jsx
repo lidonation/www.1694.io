@@ -14,7 +14,7 @@ import { AppThemeProvider } from '@/components/providers/AppThemeProvider';
 import { ThemeInitScript } from '@/components/providers/ThemeInitScript';
 import { PublicEnvScript } from '@/components/providers/PublicEnvScript';
 import { brandMetadata, siteName, siteTitle } from '@/lib/brandMetadata';
-import { publicOrigin } from '@/lib/publicMetadata';
+import { defaultOgMetadata, publicOrigin } from '@/lib/publicMetadata';
 import ClientAnalyticsWrapper from '@/components/analytics/ClientAnalyticsWrapper';
 
 export function generateStaticParams() {
@@ -25,6 +25,7 @@ export function generateStaticParams() {
 // Define common metadata for the application.
 export const metadata = {
   ...brandMetadata,
+  ...defaultOgMetadata,
   metadataBase: new URL(publicOrigin()),
   title: {
     default: siteName,
