@@ -21,7 +21,12 @@ import type {
 } from '@/services/requests/surveyBuilder';
 import { SurveyCopy, SurveyLinkKit } from './SurveyLinkKit';
 
-type OutcomeCopy = { confirmed: ReactNode; submitted: string; offline: string };
+type OutcomeCopy = {
+  confirmed: ReactNode;
+  submitted: string;
+  offline: string;
+  title?: string;
+};
 
 const roleVotes = '/voting-center/role-votes';
 type Batch = { transactions: SigningTransaction[] };
@@ -161,7 +166,8 @@ export function SurveyWalletProgress({
 
 type OfflineProps = {
   credential: string;
-  wallet: CardanoApiWallet;
+  /** Absent when 1694.io pays the fee and there is nothing for a wallet to sign. */
+  wallet?: CardanoApiWallet;
   reset: () => void;
 };
 
@@ -178,6 +184,7 @@ export function SurveyOfflineSigning({
         confirmed: <Published build={build} />,
         submitted: t('submitted'),
         offline: t('offlineSurvey'),
+        title: t('offlineSurveyTitle'),
       }}
     />
   );
@@ -210,7 +217,9 @@ export function SurveyOfflineProgress({
     retry: false,
   });
   const actions: SigningActions = {
-    signPayment: (tx) => wallet.signTx(tx.file.envelope.cborHex, true),
+    signPayment: wallet
+      ? (tx) => wallet.signTx(tx.file.envelope.cborHex, true)
+      : undefined,
     async verify(_, txHash, proof) {
       try {
         await axios.post(`${roleVotes}/${txHash}/signature`, {
@@ -248,6 +257,7 @@ export function SurveyOfflineProgress({
   return (
     <>
       <RoleSigning
+        title={copy.title}
         actions={actions}
         load={
           batch.isError

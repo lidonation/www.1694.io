@@ -230,7 +230,12 @@
       "signWithWallet": "In my wallet",
       "signWithOffline": "Cardano Signer, cardano-cli or a file",
       "offlineHelp": "You sign the DRep part with Cardano Signer, cardano-cli or a signed file in the next step.",
-      "offlineSent": "Your answer is sent once the DRep signature and the fee payment are verified."
+      "offlineSent": "Your answer is sent once the DRep signature and the fee payment are verified.",
+      "prepareOffline": "Prepare for signing",
+      "offlineSponsoredHelp": "1694.io pays the fee, so no wallet is needed. You sign the DRep part with Cardano Signer, cardano-cli or a signed file in the next step.",
+      "offlinePayWallet": "Choose the wallet that pays the fee. It does not need your DRep key.",
+      "offlineTitle": "Sign your survey answer",
+      "noWalletNeeded": "No wallet needed"
     },
     "answerForm": {
       "answerAs": "Answer as",
@@ -7138,7 +7143,8 @@
     "viewSurvey": "View survey",
     "submitted": "Survey submitted. Waiting for confirmation.",
     "backToReview": "Back to review",
-    "offlineSurvey": "The survey is published only once the chain confirms the signed transaction."
+    "offlineSurvey": "The survey is published only once the chain confirms the signed transaction.",
+    "offlineSurveyTitle": "Sign your survey"
   },
   "surveyList": {
     "title": "CIP 0179 Surveys & Polls",

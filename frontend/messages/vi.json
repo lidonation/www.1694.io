@@ -230,7 +230,12 @@
       "signWithWallet": "Trong ví của tôi",
       "signWithOffline": "Cardano Signer, cardano-cli hoặc một tệp",
       "offlineHelp": "Bạn ký phần DRep bằng Cardano Signer, cardano-cli hoặc một tệp đã ký ở bước tiếp theo.",
-      "offlineSent": "Câu trả lời của bạn sẽ được gửi khi chữ ký DRep và khoản thanh toán phí được xác minh."
+      "offlineSent": "Câu trả lời của bạn sẽ được gửi khi chữ ký DRep và khoản thanh toán phí được xác minh.",
+      "prepareOffline": "Chuẩn bị để ký",
+      "offlineSponsoredHelp": "1694.io trả phí nên bạn không cần ví. Bạn ký phần DRep bằng Cardano Signer, cardano-cli hoặc một tệp đã ký ở bước tiếp theo.",
+      "offlinePayWallet": "Chọn ví sẽ trả phí. Ví này không cần khóa DRep của bạn.",
+      "offlineTitle": "Ký câu trả lời khảo sát của bạn",
+      "noWalletNeeded": "Không cần ví"
     },
     "answerForm": {
       "answerAs": "Trả lời với vai trò",
@@ -7138,7 +7143,8 @@
     "viewSurvey": "Xem khảo sát",
     "submitted": "Đã gửi khảo sát. Đang chờ xác nhận.",
     "backToReview": "Quay lại xem xét",
-    "offlineSurvey": "Khảo sát chỉ được công bố sau khi chuỗi xác nhận giao dịch đã ký."
+    "offlineSurvey": "Khảo sát chỉ được công bố sau khi chuỗi xác nhận giao dịch đã ký.",
+    "offlineSurveyTitle": "Ký khảo sát của bạn"
   },
   "surveyList": {
     "title": "CIP 0179: Khảo sát & Thăm dò",

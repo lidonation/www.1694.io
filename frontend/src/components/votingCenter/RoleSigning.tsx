@@ -437,14 +437,16 @@ function SigningBatchView({
                       className="flex min-h-11 w-full items-center gap-3 p-4 text-start focus-visible:outline"
                     >
                       <StepMarker state={markerState(i)} number={i + 1} />
-                      <span className="min-w-0 flex-1 wrap-anywhere">
-                        {t('ballot.transaction', {
-                          index: i + 1,
-                          total: transactions.length,
-                        })}
-                      </span>
-                      <span className="type-body-small text-text-secondary text-end font-normal">
-                        {stateLabel(states[i])}
+                      <span className="flex min-w-0 flex-1 flex-col gap-1">
+                        <span>
+                          {t('ballot.transaction', {
+                            index: i + 1,
+                            total: transactions.length,
+                          })}
+                        </span>
+                        <span className="type-body-small text-text-secondary font-normal">
+                          {stateLabel(states[i])}
+                        </span>
                       </span>
                     </AccordionTrigger>
                   </AccordionHeader>

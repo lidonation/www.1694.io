@@ -230,7 +230,12 @@
       "signWithWallet": "Kwenye wallet yangu",
       "signWithOffline": "Cardano Signer, cardano-cli au faili",
       "offlineHelp": "Utasaini sehemu ya DRep kwa Cardano Signer, cardano-cli au faili lililosainiwa katika hatua inayofuata.",
-      "offlineSent": "Jibu lako litatumwa mara saini ya DRep na malipo ya ada yatakapothibitishwa."
+      "offlineSent": "Jibu lako litatumwa mara saini ya DRep na malipo ya ada yatakapothibitishwa.",
+      "prepareOffline": "Andaa kwa kusaini",
+      "offlineSponsoredHelp": "1694.io inalipa ada, kwa hiyo huhitaji wallet. Utasaini sehemu ya DRep kwa Cardano Signer, cardano-cli au faili lililosainiwa katika hatua inayofuata.",
+      "offlinePayWallet": "Chagua wallet itakayolipa ada. Haihitaji ufunguo wako wa DRep.",
+      "offlineTitle": "Saini jibu lako la utafiti",
+      "noWalletNeeded": "Wallet haihitajiki"
     },
     "answerForm": {
       "answerAs": "Jibu kwa jukumu la",
@@ -7138,7 +7143,8 @@
     "viewSurvey": "Tazama tafiti",
     "submitted": "Tafiti imewasilishwa. Inasubiri kuthibitishwa.",
     "backToReview": "Rudi kwenye ukaguzi",
-    "offlineSurvey": "Tafiti huchapishwa tu baada ya mnyororo kuthibitisha muamala uliosainiwa."
+    "offlineSurvey": "Tafiti huchapishwa tu baada ya mnyororo kuthibitisha muamala uliosainiwa.",
+    "offlineSurveyTitle": "Saini utafiti wako"
   },
   "surveyList": {
     "title": "CIP 0179: Tafiti na Kura",
