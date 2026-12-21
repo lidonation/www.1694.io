@@ -155,7 +155,7 @@ cache:
       changes:
         - backend/**/*
         # Shared packages are compiled into the backend image.
-        - packages/http-client/**/*
+        - packages/**/*
         - scripts/sync-shared-packages.mjs
         - chart/**/*
         - cms/src/site-display.contract.ts
@@ -181,7 +181,7 @@ cache:
         - queue-backend/**/*
         - backend/**/*
         # Shared packages are compiled into both images.
-        - packages/http-client/**/*
+        - packages/**/*
         - scripts/sync-shared-packages.mjs
         - chart/**/*
         - cms/src/site-display.contract.ts
@@ -207,7 +207,7 @@ cache:
         - frontend/**/*
         - backend/**/*
         - queue-backend/**/*
-        - packages/http-client/**/*
+        - packages/**/*
         - scripts/sync-shared-packages.mjs
         - chart/**/*
         - cms/src/site-display.contract.ts
@@ -668,7 +668,7 @@ test_deploy_config:
         - frontend/**/*
         - backend/**/*
         - queue-backend/**/*
-        - packages/http-client/**/*
+        - packages/**/*
         - scripts/sync-shared-packages.mjs
         - chart/**/*
         - cms/src/site-display.contract.ts
@@ -960,6 +960,7 @@ test_cardano_quota:
     - pnpm --dir queue-backend build
     - pnpm --dir queue-backend exec ts-node test/quota.integration.ts
     - pnpm --dir queue-backend exec ts-node test/quota-bullmq.integration.ts
+    - pnpm --dir queue-backend exec ts-node test/og-dedupe.integration.ts
   rules: *test_rules
 
 # Frontend checks are independent of image builds and deployment services.

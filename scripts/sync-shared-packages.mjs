@@ -19,6 +19,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 /** Shared package -> path inside each app that receives it. */
 const SHARED = [
   { from: "packages/http-client/src", to: "src/common/http/shared" },
+  { from: "packages/og-queue/src", to: "src/og-images/queue" },
 ];
 
 const app = process.cwd();
