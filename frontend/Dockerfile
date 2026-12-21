@@ -38,6 +38,9 @@ COPY backend/src/funding-groups/data/catalogue.json /backend/src/funding-groups/
 COPY backend/src/funding-groups/data/catalogue-v2.json /backend/src/funding-groups/data/catalogue-v2.json
 # Token contract tests are included in the production TypeScript check.
 COPY docs/specs/ui-ux/assets/tokens.json /docs/specs/ui-ux/assets/tokens.json
+# Formatters and OG type names shared with the OG renderer (#803).
+COPY packages/og-kit/src/format.ts /packages/og-kit/src/format.ts
+COPY packages/og-queue/src/og-types.ts /packages/og-queue/src/og-types.ts
 
 ENV NEXT_TELEMETRY_DISABLED=1
 # next build exhausts Node's default heap (~2GB in a memory-limited build
@@ -46,7 +49,7 @@ ENV NODE_OPTIONS=--max-old-space-size=6144
 
 # Turbopack needs a common root for the app and its sibling contracts.
 FROM build-inputs AS builder-turbopack
-RUN mkdir /project && mv /app /project/frontend && mv /backend /cms /docs /project/
+RUN mkdir /project && mv /app /project/frontend && mv /backend /cms /docs /packages /project/
 WORKDIR /project/frontend
 RUN pnpm run build:turbopack
 

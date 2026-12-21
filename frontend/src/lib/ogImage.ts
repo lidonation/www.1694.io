@@ -1,5 +1,10 @@
 /** Open Graph image resolution: one place decides which preview image a route gets. */
 
+import {
+  OG_TYPE_NAMES,
+  ogImagePath,
+} from '../../../packages/og-queue/src/og-types';
+
 export type OgImage = {
   url: string;
   width: number;
@@ -18,7 +23,7 @@ export const OG_FALLBACK_IMAGE: OgImage = {
   alt: '1694.io — Cardano governance, in the open',
 };
 
-/** Object kinds that will get their own rendered card. */
+/** Object kinds that will get their own rendered card once registered (#794 onwards). */
 export type OgImageType =
   | 'drep'
   | 'governance-action'
@@ -30,22 +35,28 @@ export type OgImageType =
 /** What a page knows about the object it shows; `hash` is the stored image hash, if any. */
 export type OgImageRequest = {
   type: OgImageType;
+  /** The object's id as the OG queue keys it; required for its own image. */
+  id?: string | null;
   hash?: string | null;
   alt?: string;
 };
 
-type OgImageResolver = (request: OgImageRequest & { hash: string }) => OgImage;
-
 /**
- * Per-type resolvers. Empty until the type registry and rendered images
- * land (Rich OG 1.4 and later); every type falls back to the branded card.
+ * The object's own rendered card when its type is in the OG type registry
+ * (#803) and the page has its id and stored hash; else the branded card.
+ * The registry decides which types have images, so there is no per-type
+ * branching here: a new type needs no change to this helper.
  */
-const registry: Partial<Record<OgImageType, OgImageResolver>> = {};
-
-export function resolveOgImage(request?: OgImageRequest | null): OgImage {
-  if (!request?.hash) return OG_FALLBACK_IMAGE;
-  const resolve = registry[request.type];
-  return resolve
-    ? resolve({ ...request, hash: request.hash })
-    : OG_FALLBACK_IMAGE;
+export function resolveOgImage(
+  request?: OgImageRequest | null,
+  registered: readonly string[] = OG_TYPE_NAMES,
+): OgImage {
+  if (!request?.hash || !request.id || !registered.includes(request.type))
+    return OG_FALLBACK_IMAGE;
+  return {
+    url: ogImagePath(request.type, request.id, request.hash),
+    width: OG_IMAGE_WIDTH,
+    height: OG_IMAGE_HEIGHT,
+    alt: request.alt || OG_FALLBACK_IMAGE.alt,
+  };
 }

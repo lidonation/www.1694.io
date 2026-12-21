@@ -1,0 +1,48 @@
+/**
+ * The OG type registry's names (#803): every public object type that has a
+ * rendered preview image. The queue worker renders, the /og endpoint serves
+ * and the page metadata helper links only these. Dependency-free so the
+ * frontend can import this file directly.
+ *
+ * Adding a type: write its definition in
+ * `queue-backend/src/og-images/types/<type>.ts`, list it in that folder's
+ * index, and add its name here. The worker refuses to boot when the two lists
+ * disagree, so a type can never be rendered but not served, or the reverse.
+ */
+export const OG_TYPE_NAMES = [] as const satisfies readonly string[];
+
+export type OgTypeName = (typeof OG_TYPE_NAMES)[number];
+
+/** Same shape as the queue's type names and the endpoint's `:type` segment. */
+export const OG_TYPE_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;
+
+/** Public path of one rendered image; the /og endpoint serves exactly this. */
+export const ogImagePath = (type: string, id: string, hash: string) =>
+  `/og/${type}/${encodeURIComponent(id)}/${hash}.png`;
+
+/**
+ * Check a worker's registered definitions against the shared names: every
+ * definition is named here and every name has a definition, once each.
+ */
+export function assertOgTypesMatch(
+  registered: readonly string[],
+  names: readonly string[] = OG_TYPE_NAMES,
+) {
+  const missing = names.filter((name) => !registered.includes(name));
+  const unlisted = registered.filter((name) => !names.includes(name));
+  const repeated = registered.filter(
+    (name, index) => registered.indexOf(name) !== index,
+  );
+  const malformed = [...names, ...registered].filter(
+    (name, index, all) =>
+      !OG_TYPE_PATTERN.test(name) && all.indexOf(name) === index,
+  );
+  const problems = [
+    malformed.length && `not a valid type name: ${malformed.join(', ')}`,
+    missing.length && `no definition for ${missing.join(', ')}`,
+    unlisted.length && `not in OG_TYPE_NAMES: ${unlisted.join(', ')}`,
+    repeated.length && `registered twice: ${repeated.join(', ')}`,
+  ].filter(Boolean);
+  if (problems.length)
+    throw new Error(`OG type registry mismatch: ${problems.join('; ')}`);
+}

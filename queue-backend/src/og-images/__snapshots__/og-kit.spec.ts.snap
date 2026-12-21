@@ -1,0 +1,933 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`OG component kit > avatar, missing image matches its fixture and renders a 1200×630 PNG 1`] = `
+{
+  "props": {
+    "children": {
+      "props": {
+        "children": "AL",
+        "style": {
+          "color": "#8FB0FF",
+          "display": "flex",
+          "fontFamily": "Source Sans 3",
+          "fontSize": 56,
+          "fontWeight": 700,
+        },
+      },
+      "type": "div",
+    },
+    "style": {
+      "alignItems": "center",
+      "backgroundColor": "#141B31",
+      "border": "3px solid #8FB0FF",
+      "borderRadius": 76,
+      "boxSizing": "border-box",
+      "display": "flex",
+      "flexShrink": 0,
+      "height": 152,
+      "justifyContent": "center",
+      "overflow": "hidden",
+      "width": 152,
+    },
+  },
+  "type": "div",
+}
+`;
+
+exports[`OG component kit > brand header matches its fixture and renders a 1200×630 PNG 1`] = `
+{
+  "props": {
+    "children": [
+      {
+        "props": {
+          "height": 44,
+          "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MjAuODQgMTcxLjU0NiIgd2lkdGg9IjUyMC44NCIgaGVpZ2h0PSIxNzEuNTQ2IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IjE2OTQuaW8iPjx0aXRsZT4xNjk0LmlvPC90aXRsZT4KPHBhdGggZmlsbD0iI0VFRjFGOCIgZD0iTTE0LjY2NCAxMzAuNTQ2IEwxNC42NjQgMTI2LjgxOCBMNDUuNjA4IDEyMi44MjIgTDU0LjM1NiAxMjIuODIyIEw4NS44MzYgMTI2LjgxOCBMODUuODM2IDEzMC41NDYgWiBNMzkuNDgyIDEzMC41NDYgQzM5Ljc5MyAxMjcuMzAzIDQwLjAwMyAxMjMuMjA0IDQwLjExNCAxMTguMjQ3IEM0MC4yMjUgMTEzLjI5IDQwLjMwMiAxMDguMTY3IDQwLjM0NyAxMDIuODc3IEM0MC4zOTIgOTcuNTg3IDQwLjQxNCA5Mi43NjUgNDAuNDE0IDg4LjQxIEw0MC40MTQgMTUuNDQ4IEwxNy4xOSAxNy41ODQgTDE3LjE5IDE0LjEyNCBMNTguNjI0IDEuMzM2IEw2MC43NTIgMy4yIEw1OS45NTIgNDIuOTI4IEw1OS45NTIgODguNDEgQzU5Ljk1MiA5Mi43NjUgNTkuOTg2IDk3LjU4NyA2MC4wNTIgMTAyLjg3NyBDNjAuMTE5IDEwOC4xNjcgNjAuMjE5IDExMy4yOSA2MC4zNTIgMTE4LjI0NyBDNjAuNDg2IDEyMy4yMDQgNjAuNzA4IDEyNy4zMDMgNjEuMDE4IDEzMC41NDYgWiBNMTQ3LjA1OCAxMzMuMjEgQzEzOC41NzEgMTMzLjIxIDEzMS4xMTggMTMxLjA1NCAxMjQuNjk5IDEyNi43NDMgQzExOC4yOCAxMjIuNDMyIDExMy4zMTYgMTE2LjE4NyAxMDkuODA3IDEwOC4wMSBDMTA2LjI5OCA5OS44MzMgMTA0LjU0NCA5MC4wMTEgMTA0LjU0NCA3OC41NDYgQzEwNC41NDQgNjguMzcgMTA2LjI4NyA1OC44MDQgMTA5Ljc3MiA0OS44NDggQzExMy4yNTcgNDAuODkyIDExOC4yODYgMzIuOTAyIDEyNC44NTkgMjUuODc4IEMxMzEuNDMyIDE4Ljg1NCAxMzkuMzkzIDEzLjA4NSAxNDguNzQ0IDguNTcyIEMxNTguMDk1IDQuMDU5IDE2OC42MzUgMS4yMDEgMTgwLjM2NiAwLjAgTDE4MS4xNjYgMy43MjggQzE3MS41MTcgNi4zOTYgMTYzLjIwMiA5LjkzMiAxNTYuMjIxIDE0LjMzNSBDMTQ5LjI0MSAxOC43MzggMTQzLjUwNSAyNC4wODUgMTM5LjAxNSAzMC4zNzYgQzEzNC41MjUgMzYuNjY3IDEzMS4yMDIgNDQuMDMzIDEyOS4wNDYgNTIuNDc2IEMxMjYuODkgNjAuOTE5IDEyNS44MTIgNzAuNTM2IDEyNS44MTIgODEuMzI4IEMxMjUuODEyIDkxLjc3NyAxMjYuNjcgMTAwLjQ5MiAxMjguMzg1IDEwNy40NzMgQzEzMC4xMDEgMTE0LjQ1NCAxMzIuNTk1IDExOS43MTEgMTM1Ljg2OCAxMjMuMjQ2IEMxMzkuMTQxIDEyNi43ODEgMTQyLjk1OSAxMjguNTQ4IDE0Ny4zMjIgMTI4LjU0OCBDMTUxLjQ2MiAxMjguNTQ4IDE1NS4xNDYgMTI3LjE5MiAxNTguMzczIDEyNC40NzkgQzE2MS42IDEyMS43NjYgMTY0LjE0OSAxMTcuNjk5IDE2Ni4wMTkgMTEyLjI3NiBDMTY3Ljg4OSAxMDYuODUzIDE2OC44MjQgMTAwLjE0MyAxNjguODI0IDkyLjE0NiBDMTY4LjgyNCA4MS43NDMgMTY2LjY4NyA3NC4xODUgMTYyLjQxMiA2OS40NzEgQzE1OC4xMzcgNjQuNzU3IDE1Mi45NzMgNjIuNCAxNDYuOTIgNjIuNCBDMTQzLjAwNCA2Mi40IDEzOC43OTkgNjMuNTQ2IDEzNC4zMDQgNjUuODM3IEMxMjkuODEgNjguMTI4IDEyNS42MDYgNzEuNzQzIDEyMS42OTQgNzYuNjgyIEwxMTkuODI0IDc0LjU0NiBMMTIxLjE1OCA3NC41NDYgQzEyNS43OCA2Ni45NTEgMTMwLjgxMyA2MS40NzUgMTM2LjI1NyA1OC4xMTYgQzE0MS43MDIgNTQuNzU3IDE0Ny43ODEgNTMuMDc4IDE1NC40OTQgNTMuMDc4IEMxNjEuMzQ0IDUzLjA3OCAxNjcuMzU3IDU0LjUyNCAxNzIuNTMzIDU3LjQxNiBDMTc3LjcxIDYwLjMwOCAxODEuNzc1IDY0LjU1NSAxODQuNzI4IDcwLjE1NyBDMTg3LjY4MiA3NS43NTkgMTg5LjE1OCA4Mi41NTggMTg5LjE1OCA5MC41NTQgQzE4OS4xNTggOTcuNDgyIDE4OC4wMDQgMTAzLjU3OCAxODUuNjk1IDEwOC44NDMgQzE4My4zODcgMTE0LjEwOCAxODAuMjQ1IDExOC41NjIgMTc2LjI3MSAxMjIuMjA3IEMxNzIuMjk3IDEyNS44NTIgMTY3LjgwMSAxMjguNTk3IDE2Mi43ODIgMTMwLjQ0MiBDMTU3Ljc2MyAxMzIuMjg3IDE1Mi41MjIgMTMzLjIxIDE0Ny4wNTggMTMzLjIxIFogTTIxMC43OTggMTM0LjI4MiBMMjA5Ljk5OCAxMzAuNTU0IEMyMTkuNTU4IDEyNy4yNjEgMjI3Ljc3MyAxMjMuMzY4IDIzNC42NDIgMTE4Ljg3NiBDMjQxLjUxMSAxMTQuMzg0IDI0Ny4xNjkgMTA5LjA0OSAyNTEuNjE1IDEwMi44NzEgQzI1Ni4wNjEgOTYuNjkzIDI1OS4zMjkgODkuNDgzIDI2MS40MTggODEuMjQyIEMyNjMuNTA3IDczLjAwMSAyNjQuNTUyIDYzLjYxNyAyNjQuNTUyIDUzLjA5MiBDMjY0LjU1MiA0Mi4zNzMgMjYzLjcxNyAzMy40MjMgMjYyLjA0NiAyNi4yNDEgQzI2MC4zNzUgMTkuMDU5IDI1Ny45ODEgMTMuNjY3IDI1NC44NjQgMTAuMDY1IEMyNTEuNzQ3IDYuNDYzIDI0Ny45NCA0LjY2MiAyNDMuNDQ0IDQuNjYyIEMyMzkuNDgzIDQuNjYyIDIzNS44MzMgNi4wNDEgMjMyLjQ5MyA4Ljc5OCBDMjI5LjE1NCAxMS41NTUgMjI2LjQ5NCAxNS42MTIgMjI0LjUxMiAyMC45NjkgQzIyMi41MzEgMjYuMzI2IDIyMS41NCAzMi45MzYgMjIxLjU0IDQwLjggQzIyMS41NCA0Ny45NiAyMjIuNTUzIDUzLjc5NiAyMjQuNTc5IDU4LjMwOSBDMjI2LjYwNSA2Mi44MjIgMjI5LjM1NSA2Ni4xMjMgMjMyLjgyOCA2OC4yMTIgQzIzNi4zMDEgNzAuMzAxIDI0MC4xOTcgNzEuMzQ2IDI0NC41MTYgNzEuMzQ2IEMyNDguMzQzIDcxLjM0NiAyNTIuNTAzIDcwLjE2NyAyNTYuOTk4IDY3LjgwOSBDMjYxLjQ5MyA2NS40NTEgMjY1LjY5NiA2MS44NjkgMjY5LjYwOCA1Ny4wNjQgTDI3MS40NzYgNTkuMiBMMjcwLjE0NCA1OS4yIEMyNjUuNjEyIDY2LjY2MSAyNjAuNjAxIDcyLjEwNSAyNTUuMTEyIDc1LjUzIEMyNDkuNjIzIDc4Ljk1NSAyNDMuNTIxIDgwLjY2OCAyMzYuODA4IDgwLjY2OCBDMjMwLjMxNiA4MC42NjggMjI0LjM0OCA3OS4yMDEgMjE4LjkwMyA3Ni4yNjYgQzIxMy40NTggNzMuMzMxIDIwOS4xMjUgNjkuMDE5IDIwNS45MDQgNjMuMzI5IEMyMDIuNjgzIDU3LjYzOSAyMDEuMDcyIDUwLjU3MiAyMDEuMDcyIDQyLjEyOCBDMjAxLjA3MiAzNS41MTIgMjAyLjIyNiAyOS42MDUgMjA0LjUzNSAyNC40MDYgQzIwNi44NDQgMTkuMjA3IDIwOS45NjMgMTQuNzk2IDIxMy44OTMgMTEuMTczIEMyMTcuODIzIDcuNTUgMjIyLjMwOSA0Ljc4MiAyMjcuMzUxIDIuODY5IEMyMzIuMzkzIDAuOTU2IDIzNy42NjkgMC4wIDI0My4xOCAwLjAgQzI1MS43OTcgMC4wIDI1OS4yODIgMi4xMTEgMjY1LjYzMyA2LjMzNCBDMjcxLjk4NSAxMC41NTcgMjc2LjkxNSAxNi43MDIgMjgwLjQyMyAyNC43NjkgQzI4My45MzIgMzIuODM2IDI4NS42ODYgNDIuNjI1IDI4NS42ODYgNTQuMTM2IEMyODUuNjg2IDYzLjU1MyAyODQuMDY2IDcyLjU3MiAyODAuODI2IDgxLjE5MyBDMjc3LjU4NiA4OS44MTQgMjcyLjgzNiA5Ny43MjUgMjY2LjU3NSAxMDQuOTI2IEMyNjAuMzE0IDExMi4xMjcgMjUyLjUyIDExOC4yNjMgMjQzLjE5MSAxMjMuMzM0IEMyMzMuODYyIDEyOC40MDUgMjIzLjA2NSAxMzIuMDU0IDIxMC43OTggMTM0LjI4MiBaIE0zNDguNjc2IDEzMy4yMTYgTDM0OC42NzYgOTUuNDQ3IEwzNDguNjc2IDkxLjMzNCBMMzQ4LjY3NiAxNS4xMDggTDM0NS45NDggMTUuMTA4IEwzNTEuMzMyIDEyLjI1NiBMMzI2LjgzIDUwLjkzNCBMMzAyLjMyOCA4OS42MTIgTDMwNC41MjIgODEuODMgTDMwNC41MjIgODQuNTU2IEwzODYuMSA4NC41NTYgTDM4Ni4xIDEwMC45MTYgTDI5OC4xMzYgMTAwLjkxNiBMMjk4LjEzNiA4Ny4yMTIgTDM1My4wNzIgMS41OTIgTDM2Ny42ODQgMS41OTIgTDM2Ny42ODQgMTMzLjIxNiBaIi8+CjxwYXRoIGZpbGw9IiM4RkIwRkYiIGQ9Ik00MTEuMzUzIDEzMS45ODYgQzQwOS40MyAxMzEuOTg2IDQwNy43NTggMTMxLjI4NCA0MDYuMzM3IDEyOS44ODEgQzQwNC45MTcgMTI4LjQ3NyA0MDQuMjA3IDEyNi42ODggNDA0LjIwNyAxMjQuNTEyIEM0MDQuMjA3IDEyMi4yMDUgNDA0LjkxNyAxMjAuMzU3IDQwNi4zMzcgMTE4Ljk2OSBDNDA3Ljc1OCAxMTcuNTggNDA5LjQzIDExNi44ODUgNDExLjM1MyAxMTYuODg1IEM0MTMuMzU2IDExNi44ODUgNDE1LjA0OCAxMTcuNTggNDE2LjQyOCAxMTguOTY5IEM0MTcuODA5IDEyMC4zNTcgNDE4LjQ5OSAxMjIuMjA1IDQxOC40OTkgMTI0LjUxMiBDNDE4LjQ5OSAxMjYuNjg4IDQxNy44MDkgMTI4LjQ3NyA0MTYuNDI4IDEyOS44ODEgQzQxNS4wNDggMTMxLjI4NCA0MTMuMzU2IDEzMS45ODYgNDExLjM1MyAxMzEuOTg2IFogTTQzNi4xMDcgMTMwLjU0NiBMNDM2LjEwNyA3Mi4yMjkgTDQ0NS45NjMgNzIuMjI5IEw0NDUuOTYzIDEzMC41NDYgWiBNNDQwLjk4MSA2MC4yMjQgQzQzOS4wODggNjAuMjI0IDQzNy41MTggNTkuNjI1IDQzNi4yNzIgNTguNDI4IEM0MzUuMDI2IDU3LjIzIDQzNC40MDQgNTUuNjUzIDQzNC40MDQgNTMuNjk2IEM0MzQuNDA0IDUxLjc5IDQzNS4wMjYgNTAuMjUgNDM2LjI3MiA0OS4wNzggQzQzNy41MTggNDcuOTA2IDQzOS4wODggNDcuMzIgNDQwLjk4MSA0Ny4zMiBDNDQyLjkyNiA0Ny4zMiA0NDQuNTA4IDQ3LjkwNiA0NDUuNzI4IDQ5LjA3OCBDNDQ2Ljk0OSA1MC4yNSA0NDcuNTU5IDUxLjc5IDQ0Ny41NTkgNTMuNjk2IEM0NDcuNTU5IDU1LjY1MyA0NDYuOTQ5IDU3LjIzIDQ0NS43MjggNTguNDI4IEM0NDQuNTA4IDU5LjYyNSA0NDIuOTI2IDYwLjIyNCA0NDAuOTgxIDYwLjIyNCBaIE00ODguMzM4IDEzMS45ODYgQzQ4My41NzIgMTMxLjk4NiA0NzkuMTMxIDEzMC43ODQgNDc1LjAxNiAxMjguMzggQzQ3MC45IDEyNS45NzYgNDY3LjU4NyAxMjIuNDk3IDQ2NS4wNzYgMTE3Ljk0MyBDNDYyLjU2NCAxMTMuMzkgNDYxLjMwOSAxMDcuODk0IDQ2MS4zMDkgMTAxLjQ1NiBDNDYxLjMwOSA5NC45NjggNDYyLjU2NCA4OS40MzQgNDY1LjA3NiA4NC44NTUgQzQ2Ny41ODcgODAuMjc2IDQ3MC45IDc2Ljc4NSA0NzUuMDE2IDc0LjM4MSBDNDc5LjEzMSA3MS45NzcgNDgzLjU3MiA3MC43NzUgNDg4LjMzOCA3MC43NzUgQzQ5My4xMDQgNzAuNzc1IDQ5Ny41MzIgNzEuOTc3IDUwMS42MjMgNzQuMzgxIEM1MDUuNzEzIDc2Ljc4NSA1MDkuMDI2IDgwLjI3NiA1MTEuNTYzIDg0Ljg1NSBDNTE0LjEgODkuNDM0IDUxNS4zNjggOTQuOTY4IDUxNS4zNjggMTAxLjQ1NiBDNTE1LjM2OCAxMDcuODk0IDUxNC4xIDExMy4zOSA1MTEuNTYzIDExNy45NDMgQzUwOS4wMjYgMTIyLjQ5NyA1MDUuNzEzIDEyNS45NzYgNTAxLjYyMyAxMjguMzggQzQ5Ny41MzIgMTMwLjc4NCA0OTMuMTA0IDEzMS45ODYgNDg4LjMzOCAxMzEuOTg2IFogTTQ4OC4zMzggMTIzLjc2OSBDNDkxLjY4MiAxMjMuNzY5IDQ5NC42MjYgMTIyLjg0IDQ5Ny4xNyAxMjAuOTgzIEM0OTkuNzE0IDExOS4xMjUgNTAxLjY4NCAxMTYuNTIxIDUwMy4wNzggMTEzLjE2OCBDNTA0LjQ3MiAxMDkuODE2IDUwNS4xNjkgMTA1LjkxMiA1MDUuMTY5IDEwMS40NTYgQzUwNS4xNjkgOTcuMCA1MDQuNDcyIDkzLjA4NCA1MDMuMDc4IDg5LjcwNiBDNTAxLjY4NCA4Ni4zMjggNDk5LjcxNCA4My42OTggNDk3LjE3IDgxLjgxNiBDNDk0LjYyNiA3OS45MzMgNDkxLjY4MiA3OC45OTIgNDg4LjMzOCA3OC45OTIgQzQ4NC45OTQgNzguOTkyIDQ4Mi4wNjMgNzkuOTMzIDQ3OS41NDQgODEuODE2IEM0NzcuMDI1IDgzLjY5OCA0NzUuMDU2IDg2LjMyOCA0NzMuNjM3IDg5LjcwNiBDNDcyLjIxNyA5My4wODQgNDcxLjUwNyA5Ny4wIDQ3MS41MDcgMTAxLjQ1NiBDNDcxLjUwNyAxMDUuOTEyIDQ3Mi4yMTcgMTA5LjgxNiA0NzMuNjM3IDExMy4xNjggQzQ3NS4wNTYgMTE2LjUyMSA0NzcuMDI1IDExOS4xMjUgNDc5LjU0NCAxMjAuOTgzIEM0ODIuMDYzIDEyMi44NCA0ODQuOTk0IDEyMy43NjkgNDg4LjMzOCAxMjMuNzY5IFoiLz4KPHJlY3QgeD0iMCIgeT0iMTU2LjU0NiIgd2lkdGg9IjEwMC4wIiBoZWlnaHQ9IjE1LjAiIGZpbGw9IiNGRjhBNDciLz4KPHJlY3QgeD0iMTAwLjAiIHk9IjE2MC41NDYiIHdpZHRoPSI0MjAuODQiIGhlaWdodD0iNy4wIiBmaWxsPSIjRUVGMUY4Ii8+Cjwvc3ZnPg==",
+          "style": {
+            "height": 44,
+            "width": 134,
+          },
+          "width": 134,
+        },
+        "type": "img",
+      },
+      {
+        "props": {
+          "children": "Governance action",
+          "style": {
+            "color": "#A3AEC4",
+            "display": "flex",
+            "fontFamily": "Source Sans 3",
+            "fontSize": 24,
+            "fontWeight": 600,
+          },
+        },
+        "type": "div",
+      },
+    ],
+    "style": {
+      "alignItems": "center",
+      "display": "flex",
+      "flexShrink": 0,
+      "height": 44,
+      "justifyContent": "space-between",
+      "width": 1072,
+    },
+  },
+  "type": "div",
+}
+`;
+
+exports[`OG component kit > figure slot, zero values matches its fixture and renders a 1200×630 PNG 1`] = `
+{
+  "props": {
+    "children": [
+      {
+        "props": {
+          "children": [
+            {
+              "props": {
+                "children": "Voting power",
+                "style": {
+                  "color": "#A3AEC4",
+                  "display": "flex",
+                  "fontFamily": "Source Sans 3",
+                  "fontSize": 22,
+                  "fontWeight": 600,
+                },
+              },
+              "type": "div",
+            },
+            {
+              "props": {
+                "children": "₳ 0",
+                "style": {
+                  "color": "#EEF1F8",
+                  "display": "flex",
+                  "fontFamily": "Source Sans 3",
+                  "fontSize": 44,
+                  "fontWeight": 700,
+                  "lineHeight": 1.2,
+                },
+              },
+              "type": "div",
+            },
+          ],
+          "style": {
+            "display": "flex",
+            "flexDirection": "column",
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": [
+            {
+              "props": {
+                "children": "Delegators",
+                "style": {
+                  "color": "#A3AEC4",
+                  "display": "flex",
+                  "fontFamily": "Source Sans 3",
+                  "fontSize": 22,
+                  "fontWeight": 600,
+                },
+              },
+              "type": "div",
+            },
+            {
+              "props": {
+                "children": "0",
+                "style": {
+                  "color": "#EEF1F8",
+                  "display": "flex",
+                  "fontFamily": "Source Sans 3",
+                  "fontSize": 44,
+                  "fontWeight": 700,
+                  "lineHeight": 1.2,
+                },
+              },
+              "type": "div",
+            },
+            {
+              "props": {
+                "children": "+0 this epoch",
+                "style": {
+                  "color": "#A3AEC4",
+                  "display": "flex",
+                  "fontFamily": "Source Sans 3",
+                  "fontSize": 22,
+                  "fontWeight": 600,
+                },
+              },
+              "type": "div",
+            },
+          ],
+          "style": {
+            "display": "flex",
+            "flexDirection": "column",
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": [
+            {
+              "props": {
+                "children": "Participation",
+                "style": {
+                  "color": "#A3AEC4",
+                  "display": "flex",
+                  "fontFamily": "Source Sans 3",
+                  "fontSize": 22,
+                  "fontWeight": 600,
+                },
+              },
+              "type": "div",
+            },
+            {
+              "props": {
+                "children": "94%",
+                "style": {
+                  "color": "#EEF1F8",
+                  "display": "flex",
+                  "fontFamily": "Source Sans 3",
+                  "fontSize": 44,
+                  "fontWeight": 700,
+                  "lineHeight": 1.2,
+                },
+              },
+              "type": "div",
+            },
+            {
+              "props": {
+                "children": "last 100 actions",
+                "style": {
+                  "color": "#A3AEC4",
+                  "display": "flex",
+                  "fontFamily": "Source Sans 3",
+                  "fontSize": 22,
+                  "fontWeight": 400,
+                },
+              },
+              "type": "div",
+            },
+          ],
+          "style": {
+            "display": "flex",
+            "flexDirection": "column",
+          },
+        },
+        "type": "div",
+      },
+    ],
+    "style": {
+      "alignItems": "flex-start",
+      "display": "flex",
+      "flexDirection": "row",
+      "flexShrink": 0,
+      "gap": 40,
+      "width": 1072,
+    },
+  },
+  "type": "div",
+}
+`;
+
+exports[`OG component kit > footer matches its fixture and renders a 1200×630 PNG 1`] = `
+{
+  "props": {
+    "children": [
+      {
+        "props": {
+          "style": {
+            "backgroundColor": "#FF8A47",
+            "display": "flex",
+            "height": 8,
+            "width": 80,
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "style": {
+            "backgroundColor": "#232C45",
+            "display": "flex",
+            "flexGrow": 1,
+            "height": 3,
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": "1694.io · by 2 Lovelaces",
+          "style": {
+            "color": "#A3AEC4",
+            "display": "flex",
+            "fontFamily": "Source Sans 3",
+            "fontSize": 22,
+            "fontWeight": 600,
+            "marginLeft": 24,
+          },
+        },
+        "type": "div",
+      },
+    ],
+    "style": {
+      "alignItems": "center",
+      "display": "flex",
+      "flexShrink": 0,
+      "height": 28,
+      "width": 1072,
+    },
+  },
+  "type": "div",
+}
+`;
+
+exports[`OG component kit > status chips matches its fixture and renders a 1200×630 PNG 1`] = `
+{
+  "props": {
+    "children": [
+      {
+        "props": {
+          "children": {
+            "props": {
+              "children": "Voting open",
+              "style": {
+                "color": "#A0D3E0",
+                "display": "flex",
+                "fontFamily": "Source Sans 3",
+                "fontSize": 22,
+                "fontWeight": 600,
+              },
+            },
+            "type": "div",
+          },
+          "style": {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#082C35",
+            "border": "2px solid #A0D3E0",
+            "borderRadius": 8,
+            "boxSizing": "border-box",
+            "display": "flex",
+            "height": 40,
+            "padding": "0 16px",
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": {
+            "props": {
+              "children": "Ratified",
+              "style": {
+                "color": "#6FDF8E",
+                "display": "flex",
+                "fontFamily": "Source Sans 3",
+                "fontSize": 22,
+                "fontWeight": 600,
+              },
+            },
+            "type": "div",
+          },
+          "style": {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#10291A",
+            "border": "2px solid #6FDF8E",
+            "borderRadius": 8,
+            "boxSizing": "border-box",
+            "display": "flex",
+            "height": 40,
+            "padding": "0 16px",
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": {
+            "props": {
+              "children": "Open",
+              "style": {
+                "color": "#FFC14C",
+                "display": "flex",
+                "fontFamily": "Source Sans 3",
+                "fontSize": 22,
+                "fontWeight": 600,
+              },
+            },
+            "type": "div",
+          },
+          "style": {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#2E2200",
+            "border": "2px solid #FFC14C",
+            "borderRadius": 8,
+            "boxSizing": "border-box",
+            "display": "flex",
+            "height": 40,
+            "padding": "0 16px",
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": {
+            "props": {
+              "children": "Expired",
+              "style": {
+                "color": "#FF8A80",
+                "display": "flex",
+                "fontFamily": "Source Sans 3",
+                "fontSize": 22,
+                "fontWeight": 600,
+              },
+            },
+            "type": "div",
+          },
+          "style": {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#3A1414",
+            "border": "2px solid #FF8A80",
+            "borderRadius": 8,
+            "boxSizing": "border-box",
+            "display": "flex",
+            "height": 40,
+            "padding": "0 16px",
+          },
+        },
+        "type": "div",
+      },
+    ],
+    "style": {
+      "alignItems": "flex-start",
+      "display": "flex",
+      "flexDirection": "row",
+      "flexShrink": 0,
+      "gap": 40,
+      "width": 1072,
+    },
+  },
+  "type": "div",
+}
+`;
+
+exports[`OG component kit > threshold bars, 100%+ and does not vote matches its fixture and renders a 1200×630 PNG 1`] = `
+{
+  "props": {
+    "children": [
+      {
+        "props": {
+          "children": [
+            {
+              "props": {
+                "children": "DReps",
+                "style": {
+                  "color": "#A3AEC4",
+                  "display": "flex",
+                  "fontFamily": "Source Sans 3",
+                  "fontSize": 22,
+                  "fontWeight": 600,
+                },
+              },
+              "type": "div",
+            },
+            {
+              "props": {
+                "children": [
+                  {
+                    "props": {
+                      "children": "62.4% Yes",
+                      "style": {
+                        "color": "#EEF1F8",
+                        "display": "flex",
+                        "fontFamily": "Source Sans 3",
+                        "fontSize": 24,
+                        "fontWeight": 700,
+                      },
+                    },
+                    "type": "div",
+                  },
+                  {
+                    "props": {
+                      "children": "· needs 67%",
+                      "style": {
+                        "color": "#A3AEC4",
+                        "display": "flex",
+                        "fontFamily": "Source Sans 3",
+                        "fontSize": 24,
+                        "fontWeight": 400,
+                        "marginLeft": 6,
+                      },
+                    },
+                    "type": "div",
+                  },
+                ],
+                "style": {
+                  "display": "flex",
+                  "flexDirection": "row",
+                },
+              },
+              "type": "div",
+            },
+            {
+              "props": {
+                "children": [
+                  {
+                    "props": {
+                      "style": {
+                        "backgroundColor": "#7C89A6",
+                        "borderRadius": 7,
+                        "display": "flex",
+                        "height": 14,
+                        "width": 205,
+                      },
+                    },
+                    "type": "div",
+                  },
+                  {
+                    "props": {
+                      "style": {
+                        "backgroundColor": "#EEF1F8",
+                        "borderRadius": 2,
+                        "display": "flex",
+                        "height": 26,
+                        "left": 218,
+                        "position": "absolute",
+                        "top": -6,
+                        "width": 4,
+                      },
+                    },
+                    "type": "div",
+                  },
+                ],
+                "style": {
+                  "backgroundColor": "#141B31",
+                  "border": "1px solid #232C45",
+                  "borderRadius": 8,
+                  "boxSizing": "border-box",
+                  "display": "flex",
+                  "height": 16,
+                  "marginTop": 12,
+                  "position": "relative",
+                  "width": 331,
+                },
+              },
+              "type": "div",
+            },
+          ],
+          "style": {
+            "display": "flex",
+            "flexDirection": "column",
+            "width": 331,
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": [
+            {
+              "props": {
+                "children": "SPOs",
+                "style": {
+                  "color": "#A3AEC4",
+                  "display": "flex",
+                  "fontFamily": "Source Sans 3",
+                  "fontSize": 22,
+                  "fontWeight": 600,
+                },
+              },
+              "type": "div",
+            },
+            {
+              "props": {
+                "children": "Does not vote",
+                "style": {
+                  "color": "#EEF1F8",
+                  "display": "flex",
+                  "fontFamily": "Source Sans 3",
+                  "fontSize": 24,
+                  "fontWeight": 700,
+                },
+              },
+              "type": "div",
+            },
+            {
+              "props": {
+                "style": {
+                  "backgroundColor": "transparent",
+                  "border": "1px dashed #232C45",
+                  "borderRadius": 8,
+                  "boxSizing": "border-box",
+                  "display": "flex",
+                  "height": 16,
+                  "marginTop": 12,
+                  "position": "relative",
+                  "width": 331,
+                },
+              },
+              "type": "div",
+            },
+          ],
+          "style": {
+            "display": "flex",
+            "flexDirection": "column",
+            "width": 331,
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": [
+            {
+              "props": {
+                "children": "Constitutional Committee",
+                "style": {
+                  "color": "#A3AEC4",
+                  "display": "flex",
+                  "fontFamily": "Source Sans 3",
+                  "fontSize": 22,
+                  "fontWeight": 600,
+                },
+              },
+              "type": "div",
+            },
+            {
+              "props": {
+                "children": [
+                  {
+                    "props": {
+                      "children": "5 of 7 Yes",
+                      "style": {
+                        "color": "#EEF1F8",
+                        "display": "flex",
+                        "fontFamily": "Source Sans 3",
+                        "fontSize": 24,
+                        "fontWeight": 700,
+                      },
+                    },
+                    "type": "div",
+                  },
+                  {
+                    "props": {
+                      "children": "· needs 104%",
+                      "style": {
+                        "color": "#A3AEC4",
+                        "display": "flex",
+                        "fontFamily": "Source Sans 3",
+                        "fontSize": 24,
+                        "fontWeight": 400,
+                        "marginLeft": 6,
+                      },
+                    },
+                    "type": "div",
+                  },
+                ],
+                "style": {
+                  "display": "flex",
+                  "flexDirection": "row",
+                },
+              },
+              "type": "div",
+            },
+            {
+              "props": {
+                "children": [
+                  {
+                    "props": {
+                      "style": {
+                        "backgroundColor": "#6FDF8E",
+                        "borderRadius": 7,
+                        "display": "flex",
+                        "height": 14,
+                        "width": 329,
+                      },
+                    },
+                    "type": "div",
+                  },
+                  {
+                    "props": {
+                      "style": {
+                        "backgroundColor": "#EEF1F8",
+                        "borderRadius": 2,
+                        "display": "flex",
+                        "height": 26,
+                        "left": 325,
+                        "position": "absolute",
+                        "top": -6,
+                        "width": 4,
+                      },
+                    },
+                    "type": "div",
+                  },
+                ],
+                "style": {
+                  "backgroundColor": "#141B31",
+                  "border": "1px solid #232C45",
+                  "borderRadius": 8,
+                  "boxSizing": "border-box",
+                  "display": "flex",
+                  "height": 16,
+                  "marginTop": 12,
+                  "position": "relative",
+                  "width": 331,
+                },
+              },
+              "type": "div",
+            },
+          ],
+          "style": {
+            "display": "flex",
+            "flexDirection": "column",
+            "width": 331,
+          },
+        },
+        "type": "div",
+      },
+    ],
+    "style": {
+      "alignItems": "flex-start",
+      "display": "flex",
+      "flexDirection": "row",
+      "flexShrink": 0,
+      "gap": 40,
+      "width": 1072,
+    },
+  },
+  "type": "div",
+}
+`;
+
+exports[`OG component kit > title, long matches its fixture and renders a 1200×630 PNG 1`] = `
+{
+  "props": {
+    "children": [
+      {
+        "props": {
+          "children": "Withdraw ₳ 12,500,000 for the 2027 Cardano developer ecosystem, covering tooling grants, documentation, audits, education and community…",
+          "style": {
+            "color": "#EEF1F8",
+            "display": "block",
+            "fontFamily": "Source Sans 3",
+            "fontSize": 52,
+            "fontWeight": 700,
+            "lineClamp": 2,
+            "lineHeight": 1.15,
+            "maxHeight": 120,
+            "overflow": "hidden",
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": "Treasury withdrawal · expires epoch 612",
+          "style": {
+            "color": "#A3AEC4",
+            "display": "flex",
+            "fontFamily": "Source Sans 3",
+            "fontSize": 28,
+            "fontWeight": 400,
+            "marginTop": 8,
+          },
+        },
+        "type": "div",
+      },
+    ],
+    "style": {
+      "display": "flex",
+      "flexDirection": "column",
+      "flexGrow": 1,
+      "flexShrink": 1,
+      "maxWidth": 1072,
+      "minWidth": 0,
+    },
+  },
+  "type": "div",
+}
+`;
+
+exports[`OG component kit > title, short without kicker matches its fixture and renders a 1200×630 PNG 1`] = `
+{
+  "props": {
+    "children": {
+      "props": {
+        "children": "Hard fork to protocol version 11",
+        "style": {
+          "color": "#EEF1F8",
+          "display": "block",
+          "fontFamily": "Source Sans 3",
+          "fontSize": 52,
+          "fontWeight": 700,
+          "lineClamp": 2,
+          "lineHeight": 1.15,
+          "maxHeight": 120,
+          "overflow": "hidden",
+        },
+      },
+      "type": "div",
+    },
+    "style": {
+      "display": "flex",
+      "flexDirection": "column",
+      "flexGrow": 1,
+      "flexShrink": 1,
+      "maxWidth": 1072,
+      "minWidth": 0,
+    },
+  },
+  "type": "div",
+}
+`;
+
+exports[`OG component kit > turnout bar matches its fixture and renders a 1200×630 PNG 1`] = `
+{
+  "props": {
+    "children": [
+      {
+        "props": {
+          "children": "Turnout",
+          "style": {
+            "color": "#A3AEC4",
+            "display": "flex",
+            "fontFamily": "Source Sans 3",
+            "fontSize": 22,
+            "fontWeight": 600,
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": "412 of 1,318 DReps",
+          "style": {
+            "color": "#EEF1F8",
+            "display": "flex",
+            "fontFamily": "Source Sans 3",
+            "fontSize": 24,
+            "fontWeight": 700,
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": {
+            "props": {
+              "style": {
+                "backgroundColor": "#8FB0FF",
+                "borderRadius": 7,
+                "display": "flex",
+                "height": 14,
+                "width": 334,
+              },
+            },
+            "type": "div",
+          },
+          "style": {
+            "backgroundColor": "#141B31",
+            "border": "1px solid #232C45",
+            "borderRadius": 8,
+            "boxSizing": "border-box",
+            "display": "flex",
+            "height": 16,
+            "marginTop": 12,
+            "position": "relative",
+            "width": 1072,
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": "₳ 2.14B stake behind responses · 31.6% of active stake",
+          "style": {
+            "color": "#A3AEC4",
+            "display": "flex",
+            "fontFamily": "Source Sans 3",
+            "fontSize": 22,
+            "fontWeight": 400,
+            "marginTop": 12,
+          },
+        },
+        "type": "div",
+      },
+    ],
+    "style": {
+      "display": "flex",
+      "flexDirection": "column",
+      "width": 1072,
+    },
+  },
+  "type": "div",
+}
+`;
+
+exports[`OG component kit > turnout bar, zero eligible matches its fixture and renders a 1200×630 PNG 1`] = `
+{
+  "props": {
+    "children": [
+      {
+        "props": {
+          "children": "Turnout",
+          "style": {
+            "color": "#A3AEC4",
+            "display": "flex",
+            "fontFamily": "Source Sans 3",
+            "fontSize": 22,
+            "fontWeight": 600,
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": "0 of 0 responses",
+          "style": {
+            "color": "#EEF1F8",
+            "display": "flex",
+            "fontFamily": "Source Sans 3",
+            "fontSize": 24,
+            "fontWeight": 700,
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "style": {
+            "backgroundColor": "#141B31",
+            "border": "1px solid #232C45",
+            "borderRadius": 8,
+            "boxSizing": "border-box",
+            "display": "flex",
+            "height": 16,
+            "marginTop": 12,
+            "position": "relative",
+            "width": 1072,
+          },
+        },
+        "type": "div",
+      },
+    ],
+    "style": {
+      "display": "flex",
+      "flexDirection": "column",
+      "width": 1072,
+    },
+  },
+  "type": "div",
+}
+`;

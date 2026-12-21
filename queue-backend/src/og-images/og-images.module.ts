@@ -4,7 +4,8 @@ import { BullBoardModule } from '@bull-board/nestjs';
 import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
 import { OgImageStore } from './og-image.store';
 import { OgImagesWorker } from './og-images.worker';
-import { DEFAULT_OG_TYPES, OG_TYPES } from './og-type';
+import { checkedOgTypes, OG_TYPES } from './og-type';
+import { OG_TYPE_DEFINITIONS } from './types';
 import { OG_QUEUE } from './queue';
 
 @Module({
@@ -15,7 +16,10 @@ import { OG_QUEUE } from './queue';
   providers: [
     OgImageStore,
     OgImagesWorker,
-    { provide: OG_TYPES, useValue: DEFAULT_OG_TYPES },
+    {
+      provide: OG_TYPES,
+      useFactory: () => checkedOgTypes(OG_TYPE_DEFINITIONS),
+    },
   ],
 })
 export class OgImagesModule {}

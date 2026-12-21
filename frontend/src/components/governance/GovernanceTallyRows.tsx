@@ -1,11 +1,15 @@
 'use client';
 
 import { useId } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import type { BodyTally } from '../../../types/governance-tally';
 import type { GovernanceTallyRowsProps } from './governanceTally.types';
 import { displayThreshold } from '@/lib/governanceThreshold';
+import {
+  tallyPercent,
+  thresholdPercent,
+} from '../../../../packages/og-kit/src/format';
 
 export function GovernanceTallyRows({
   tally,
@@ -17,20 +21,12 @@ export function GovernanceTallyRows({
   checking = false,
 }: GovernanceTallyRowsProps) {
   const t = useTranslations('governanceReference.tally');
-  const format = useFormatter();
+  const locale = useLocale();
   const labelId = useId();
   // API values are on a 0–100 scale; the locale decides the percent sign.
-  const percentage = (value: number) =>
-    format.number(value / 100, {
-      style: 'percent',
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1,
-    });
-  const threshold = (value: number) =>
-    format.number(value / 100, {
-      style: 'percent',
-      maximumFractionDigits: 2,
-    });
+  // Shared with the OG images (#803), so a preview reads like the page.
+  const percentage = (value: number) => tallyPercent(value, locale);
+  const threshold = (value: number) => thresholdPercent(value, locale);
   const bodies = tally?.votingBodies;
   if (!bodies?.length) return null;
 

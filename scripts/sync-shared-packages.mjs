@@ -10,16 +10,41 @@
 //
 // Run by the apps' build, start, test and lint scripts; run it by hand after
 // switching branches if your editor shows missing ./shared imports.
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** Shared package -> path inside each app that receives it. */
+/**
+ * Shared package -> path inside each app that receives it. `apps` limits an
+ * entry to apps with those package.json names. A `module` entry is a single source
+ * file (JSON or SVG) wrapped as a TypeScript default export, so the app
+ * compiles it like code and needs no runtime asset or JSON loader.
+ */
 const SHARED = [
   { from: "packages/http-client/src", to: "src/common/http/shared" },
   { from: "packages/og-queue/src", to: "src/og-images/queue" },
+  // OG component kit (#803); only the renderer uses it.
+  { from: "packages/og-kit/src", to: "src/og-images/kit", apps: ["queue-backend"] },
+  {
+    from: "docs/specs/ui-ux/assets/tokens.json",
+    module: "src/og-images/kit/generated/design-tokens.ts",
+    apps: ["queue-backend"],
+  },
+  {
+    from: "docs/specs/ui-ux/assets/brand/1694-wordmark-dark.svg",
+    module: "src/og-images/kit/generated/wordmark-dark.ts",
+    apps: ["queue-backend"],
+  },
 ];
 
 const app = process.cwd();
@@ -27,18 +52,38 @@ if (!existsSync(join(app, "package.json")) || !existsSync(join(app, "src"))) {
   console.error(`sync-shared-packages: run from an app directory, not ${app}`);
   process.exit(1);
 }
+// The package name, not the directory: images build the app in /usr/src/app.
+const appName = JSON.parse(readFileSync(join(app, "package.json"), "utf8")).name;
 
-for (const { from, to } of SHARED) {
-  const source = join(root, from);
-  const target = join(app, to);
+const entries = SHARED.filter((entry) => !entry.apps || entry.apps.includes(appName));
+for (const entry of entries) {
+  const source = join(root, entry.from);
   if (!existsSync(source)) {
-    console.error(`sync-shared-packages: ${from} is missing`);
+    console.error(`sync-shared-packages: ${entry.from} is missing`);
     process.exit(1);
   }
+  if (entry.module) continue;
+  const target = join(app, entry.to);
   // Replace the copy outright so a file deleted from the package goes too.
   rmSync(target, { recursive: true, force: true });
   mkdirSync(target, { recursive: true });
   for (const name of readdirSync(source)) {
     cpSync(join(source, name), join(target, name), { recursive: true });
   }
+}
+
+// Wrapped files land inside copied directories, so write them last.
+for (const entry of entries.filter((entry) => entry.module)) {
+  const text = readFileSync(join(root, entry.from), "utf8");
+  const value = entry.from.endsWith(".json")
+    ? JSON.stringify(JSON.parse(text), null, 2)
+    : JSON.stringify(text);
+  const target = join(app, entry.module);
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(
+    target,
+    `// Generated from ${entry.from} by scripts/sync-shared-packages.mjs; do not edit.\n` +
+      "/* eslint-disable */\n" +
+      `const value = ${value} as const;\nexport default value;\n`,
+  );
 }
