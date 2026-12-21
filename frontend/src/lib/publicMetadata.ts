@@ -15,6 +15,7 @@ export type PublicMetadataPath =
   | `/dreps/${string}`
   | '/cardano-governance-actions'
   | '/cardano-governance-surveys'
+  | `/cardano-governance-surveys/${string}`
   | '/cardano-governance-proposals'
   | `/cardano-governance-proposals/${string}`
   | `/cardano-treasury-funded-entities/${string}`;
