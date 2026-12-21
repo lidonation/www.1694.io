@@ -6,6 +6,7 @@ import { ProposalsController } from './proposals.controller';
 import { ProposalsService } from './proposals.service';
 import { VoterController } from 'src/voter/voter.controller';
 import { VoterService } from 'src/voter/voter.service';
+import { VoterOgWatch } from 'src/og-images/voter-og.watch';
 import { MetricsController } from 'src/proposal-metrics/metrics-controller';
 import { MetricsService } from 'src/proposal-metrics/metrics-service';
 import {
@@ -67,6 +68,7 @@ describe('VoterController request validation', () => {
   beforeAll(async () => {
     app = await createValidationTestApp(VoterController, [
       { provide: VoterService, useValue: service },
+      { provide: VoterOgWatch, useValue: { served: vi.fn() } },
     ]);
   });
   afterAll(() => app.close());

@@ -11,6 +11,7 @@ import { OgImagesController } from './og-images.controller';
 import { OgImagesService } from './og-images.service';
 import { OgRenderEnqueuer } from './og-render.enqueuer';
 import { OG_QUEUE } from './queue';
+import { VoterOgWatch } from './voter-og.watch';
 
 @Module({
   imports: [
@@ -25,9 +26,10 @@ import { OG_QUEUE } from './queue';
     GovernanceActionOgWatch,
     BudgetProposalLinks,
     DRepOgWatch,
+    VoterOgWatch,
     PrivateUploadStore,
     { provide: OG_IMAGE_TYPES, useValue: DEFAULT_OG_IMAGE_TYPES },
   ],
-  exports: [OgImagesService, OgRenderEnqueuer],
+  exports: [OgImagesService, OgRenderEnqueuer, VoterOgWatch],
 })
 export class OgImagesModule {}

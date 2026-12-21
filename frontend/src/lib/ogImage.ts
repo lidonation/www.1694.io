@@ -26,6 +26,7 @@ export const OG_FALLBACK_IMAGE: OgImage = {
 /** Object kinds that will get their own rendered card once registered (#794 onwards). */
 export type OgImageType =
   | 'drep'
+  | 'voter'
   | 'governance-action'
   | 'budget-proposal'
   | 'funded-entity'

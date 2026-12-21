@@ -1,4 +1,5 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Headers, Param, Query } from '@nestjs/common';
+import { OG_RENDER_HEADER, VoterOgWatch } from 'src/og-images/voter-og.watch';
 import { VoterService } from './voter.service';
 import { ZodValidationPipe } from 'src/common/validation';
 import {
@@ -9,14 +10,22 @@ import type { VoterGovActionsQuery } from './voter.schemas';
 
 @Controller('voters')
 export class VoterController {
-  constructor(private readonly voterService: VoterService) {}
+  constructor(
+    private readonly voterService: VoterService,
+    private readonly voterOg: VoterOgWatch,
+  ) {}
   //can either be a stakeKey, raw address hex or a drepid
   @Get(':voterIdentity')
-  getVoter(
+  async getVoter(
     @Param('voterIdentity', new ZodValidationPipe(voterIdentityParam))
     voterIdentity: string,
+    @Headers(OG_RENDER_HEADER) ogRender?: string,
   ) {
-    return this.voterService.getVoter(voterIdentity);
+    const voter = await this.voterService.getVoter(voterIdentity);
+    // A new or moved delegation queues the voter's share image (#799); the
+    // render's own read of this record is not a visit.
+    if (!ogRender) this.voterOg.served(voter);
+    return voter;
   }
   @Get(':stakeKey/delegation')
   getAdaHolderCurrentDelegation(
