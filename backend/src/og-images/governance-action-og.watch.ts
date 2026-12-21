@@ -14,9 +14,11 @@ import {
 import { gatewayFailureReason } from 'src/governance/gateway-failure';
 import { GatewayVotes } from 'src/governance/gateway-votes';
 import { BudgetProposalLinks } from './budget-proposal-links';
+import { FUNDED_ENTITY_OG, FundedEntityLinks } from './funded-entity-og.watch';
 import { OgRenderEnqueuer } from './og-render.enqueuer';
 import {
   BUDGET_PROPOSAL_OG_THROTTLE_MS,
+  FUNDED_ENTITY_OG_THROTTLE_MS,
   GOVERNANCE_ACTION_OG_THROTTLE_MS,
 } from './queue';
 
@@ -66,7 +68,12 @@ export function actionOgFingerprint(
   ]);
 }
 
-export type ActionObservation = { fingerprint: string; terminal: boolean };
+export type ActionObservation = {
+  fingerprint: string;
+  terminal: boolean;
+  /** Enacted: its withdrawal is a new payout for the entities it pays (#798). */
+  enacted?: boolean;
+};
 
 /**
  * Which watched actions changed since the last run. The first run only
@@ -106,6 +113,7 @@ export class GovernanceActionOgWatch {
     private readonly votes: GatewayVotes,
     private readonly enqueuer: OgRenderEnqueuer,
     private readonly links: BudgetProposalLinks,
+    private readonly entities: FundedEntityLinks,
   ) {}
 
   @Interval(ACTION_OG_WATCH_INTERVAL_MS)
@@ -113,10 +121,8 @@ export class GovernanceActionOgWatch {
     if (this.running) return;
     this.running = true;
     try {
-      const { changed, next } = planActionOgRenders(
-        this.seen,
-        await this.observe(),
-      );
+      const observed = await this.observe();
+      const { changed, next } = planActionOgRenders(this.seen, observed);
       this.seen = next;
       for (const ref of changed) {
         await this.enqueuer.changed(
@@ -125,6 +131,7 @@ export class GovernanceActionOgWatch {
           GOVERNANCE_ACTION_OG_THROTTLE_MS,
         );
         await this.queueBudgetProposals(ref);
+        if (observed.get(ref)?.enacted) await this.queueFundedEntities(ref);
       }
       return changed;
     } catch (error) {
@@ -153,6 +160,25 @@ export class GovernanceActionOgWatch {
         BUDGET_PROPOSAL_OG,
         id,
         BUDGET_PROPOSAL_OG_THROTTLE_MS,
+      );
+  }
+
+  /** The entities an enacted withdrawal pays; their images show the new payout. */
+  private async queueFundedEntities(ref: string) {
+    let slugs: string[];
+    try {
+      slugs = await this.entities.recipients(ref);
+    } catch (error) {
+      this.logger.warn(
+        `Funded entity OG links for ${ref} skipped (${error instanceof Error ? error.message : 'unknown error'})`,
+      );
+      return;
+    }
+    for (const slug of slugs)
+      await this.enqueuer.changed(
+        FUNDED_ENTITY_OG,
+        slug,
+        FUNDED_ENTITY_OG_THROTTLE_MS,
       );
   }
 
@@ -188,6 +214,7 @@ export class GovernanceActionOgWatch {
       current.set(ref, {
         fingerprint: actionOgFingerprint(status),
         terminal: TERMINAL.has(status),
+        enacted: status === 'enacted',
       });
     }
     return current;

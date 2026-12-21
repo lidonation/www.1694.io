@@ -7,9 +7,11 @@ import {
   planActionOgRenders,
 } from './governance-action-og.watch';
 import type { BudgetProposalLinks } from './budget-proposal-links';
+import type { FundedEntityLinks } from './funded-entity-og.watch';
 import type { OgRenderEnqueuer } from './og-render.enqueuer';
 import {
   BUDGET_PROPOSAL_OG_THROTTLE_MS,
+  FUNDED_ENTITY_OG_THROTTLE_MS,
   GOVERNANCE_ACTION_OG_THROTTLE_MS,
   OG_TYPE_NAMES,
 } from './queue';
@@ -60,13 +62,15 @@ function setup() {
   };
   const enqueuer = { changed: vi.fn(async () => true) };
   const links = { ids: vi.fn(async (): Promise<string[]> => []) };
+  const entities = { recipients: vi.fn(async (): Promise<string[]> => []) };
   const watch = new GovernanceActionOgWatch(
     gateway as unknown as GatewayActions,
     votes as unknown as GatewayVotes,
     enqueuer as unknown as OgRenderEnqueuer,
     links as unknown as BudgetProposalLinks,
+    entities as unknown as FundedEntityLinks,
   );
-  return { state, gateway, votes, enqueuer, links, watch };
+  return { state, gateway, votes, enqueuer, links, entities, watch };
 }
 
 describe('governance action OG change watch', () => {
@@ -175,6 +179,41 @@ describe('governance action OG change watch', () => {
       BUDGET_PROPOSAL_OG_THROTTLE_MS,
     );
     expect(enqueuer.changed).toHaveBeenCalledTimes(3);
+  });
+
+  it('queues the entities a withdrawal pays once it is enacted, never before', async () => {
+    const { state, enqueuer, entities, watch } = setup();
+    entities.recipients.mockResolvedValue(['guild', 'office']);
+    await watch.tick();
+    state.open = [];
+    state.byIds = new Map([[REF, action({ ratified_epoch: 611 })]]);
+    await watch.tick();
+    expect(entities.recipients).not.toHaveBeenCalled();
+    state.byIds = new Map([
+      [REF, action({ ratified_epoch: 611, enacted_epoch: 612 })],
+    ]);
+    await watch.tick();
+    expect(entities.recipients).toHaveBeenCalledWith(REF);
+    expect(enqueuer.changed).toHaveBeenCalledWith(
+      'funded-entity',
+      'guild',
+      FUNDED_ENTITY_OG_THROTTLE_MS,
+    );
+    expect(enqueuer.changed).toHaveBeenCalledWith(
+      'funded-entity',
+      'office',
+      FUNDED_ENTITY_OG_THROTTLE_MS,
+    );
+  });
+
+  it('still queues the action image when its entity links cannot be read', async () => {
+    const { state, enqueuer, entities, watch } = setup();
+    entities.recipients.mockRejectedValueOnce(new Error('network unset'));
+    await watch.tick();
+    state.open = [];
+    state.byIds = new Map([[REF, action({ enacted_epoch: 612 })]]);
+    await expect(watch.tick()).resolves.toEqual([REF]);
+    expect(enqueuer.changed).toHaveBeenCalledTimes(1);
   });
 
   it('still queues the action image when its proposal links cannot be read', async () => {

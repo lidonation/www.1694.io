@@ -13,6 +13,7 @@ export const OG_TYPE_NAMES = [
   'governance-action',
   'budget-proposal',
   'drep',
+  'funded-entity',
   'voter',
   'note',
 ] as const satisfies readonly string[];
@@ -38,6 +39,13 @@ export const BUDGET_PROPOSAL_OG_THROTTLE_MS = 60 * 60_000;
  * figures themselves refresh once per epoch.
  */
 export const DREP_OG_THROTTLE_MS = 60_000;
+
+/**
+ * Treasury-funded entities and MBO groups (#798): a profile edit or a newly
+ * enacted payout queues a render held five minutes, so an editing session
+ * or a batch of enactments collapses into one render. Payouts are swept daily.
+ */
+export const FUNDED_ENTITY_OG_THROTTLE_MS = 5 * 60_000;
 
 /**
  * Voter pages (#799): the backend queues a render when it serves a voter

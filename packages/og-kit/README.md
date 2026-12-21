@@ -47,7 +47,18 @@ profile*; figures read from the backend's `GET /dreps/:id/voter`,
 `/activity/figures` and `/governance-participation`, the photo through
 `/dreps/media`; a backend watch of the DRep directory queues a render on a
 metadata or retirement change, held one minute; active DReps swept once per
-epoch, checked hourly; retired DReps frozen after their final render), `note`
+epoch, checked hourly; retired DReps frozen after their final render), `funded-entity` (#798:
+Penpot board *OG — Funded entity*; keyed by entity slug, and shared by an
+MBO group page linked to that entity; figures read from `GET /entities/:slug`,
+its `/governance-actions` ties and each enacted withdrawal's
+`GET /governance-actions/:id`, counting only actions the entity receives
+and no other entity receives too (shared ones are counted beside the total, as
+on the profile's funds figures);
+a backend registry watch queues a render when the name, kind, funding groups
+or received ties change, and the governance action watch queues the entities
+a withdrawal pays once enacted, both held five minutes; every entity swept
+daily; none frozen),
+`note`
 (#800: Penpot board *OG — Public note*; title, author DRep and date read
 signed out from `GET /notes/:id/single` and the author's `/dreps/:id/voter`;
 the backend queues a render on every publish, edit and delete, held one minute;
