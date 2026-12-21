@@ -4774,10 +4774,6 @@
       "profile": "Wasifu",
       "record": "Kumbukumbu"
     },
-    "stale": {
-      "title": "Wasifu huu huenda umepitwa na wakati",
-      "body": "Tulisoma rekodi mara ya mwisho tarehe {date}. Idadi na takwimu huenda zimebadilika tangu hapo."
-    },
     "loading": "Inapakia wasifu wa taasisi…",
     "failed": {
       "title": "Hatukuweza kupakia wasifu huu",
@@ -4963,7 +4959,7 @@
   "entityOwnership": {
     "visitor": {
       "title": "Je, huyu ni wewe?",
-      "body": "Ikiwa unawakilisha shirika hili, unaweza kuomba kusimamia wasifu huu. Mtu wa Lido Nation hukagua kila ombi kabla halijaanza kutumika."
+      "body": "Ikiwa unawakilisha shirika hili, unaweza kuomba kusimamia wasifu huu na kusahihisha au kusasisha maelezo yoyote hapa chini."
     },
     "pending": {
       "title": "Ombi la kusimamia wasifu huu linakaguliwa.",
