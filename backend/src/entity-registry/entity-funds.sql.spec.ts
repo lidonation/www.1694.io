@@ -332,6 +332,24 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     });
   });
 
+  it('a budget proposal that was only submitted off-chain adds nothing to the totals', async () => {
+    await entity('ent_asked');
+    await tieProposal('ent_asked', await groupOf('ent_asked'), 'p-chain');
+    await tieProposal(
+      'ent_asked',
+      await groupOf('ent_asked'),
+      '69fbc8dd85ddd26899aaf207',
+    );
+    await entity('ent_chain_only');
+    await tieProposal(
+      'ent_chain_only',
+      await groupOf('ent_chain_only'),
+      'p-chain',
+    );
+    const funds = await read(['ent_asked', 'ent_chain_only']);
+    expect(funds.get('ent_asked')).toEqual(funds.get('ent_chain_only'));
+  });
+
   it('a verified zero return reads as the chain’s zero', async () => {
     await entity('ent_zero');
     await tieProposal('ent_zero', await groupOf('ent_zero'), 'p-new');

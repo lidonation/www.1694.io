@@ -9,6 +9,7 @@ export const ENTITY_ACTIONS_SQL = `WITH tied AS MATERIALIZED (
     FROM (SELECT * FROM tied ORDER BY recorded_on DESC,action_ref LIMIT $3 OFFSET $4) t),'[]'::jsonb) AS data`;
 
 // A tie must resolve to exactly one curated proposal; ambiguity is an import error, not a random match.
+// A tie with no stored match is resolved by the service against the synced budget proposals.
 export const ENTITY_PROPOSALS_SQL = `WITH tied AS MATERIALIZED (
   SELECT * FROM entity_proposals WHERE entity_id=$1 AND network=$2
 ), paged AS (
@@ -24,7 +25,7 @@ export const ENTITY_PROPOSALS_SQL = `WITH tied AS MATERIALIZED (
       WHERE c.group_slug=ep.proposal_source AND (row->>'id'=ep.proposal_id OR COALESCE(row->'detail'->'legacyIds','[]'::jsonb) ? ep.proposal_id)) AS matches
   FROM paged ep
 ) SELECT (SELECT count(*)::text FROM tied) AS total,
-  COALESCE((SELECT jsonb_agg(jsonb_build_object('matches',matches) ORDER BY recorded_on DESC,proposal_source,proposal_id) FROM resolved),'[]'::jsonb) AS data`;
+  COALESCE((SELECT jsonb_agg(jsonb_build_object('source',proposal_source,'id',proposal_id,'matches',matches) ORDER BY recorded_on DESC,proposal_source,proposal_id) FROM resolved),'[]'::jsonb) AS data`;
 
 // Only static, code-defined keys enter this SQL fragment.
 const templateKeys = Object.keys(entityRecordTemplates)

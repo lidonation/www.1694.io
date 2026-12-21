@@ -1,0 +1,67 @@
+# Entity catalogue v2: entities for verifiable off-chain grantees and proposers
+
+## Problem
+
+The Cardano Entities directory lists 18 entities. Only 4 come from the committed catalogue, `public-record-2026-11-19.json`. The other 14 were imported on 17 December 2026 with `backend/scripts/seed-entities.ts` from a file that was never committed, so a fresh database does not reproduce production.
+
+Every live entity is tied only by treasury withdrawal actions. No entity is tied to an off-chain proposal. As a result, organisations that appear only in Intersect's grant rounds, budget submissions or Paid Open Source Model rows have no page; Lido Nation is one of them.
+
+Two code gaps keep off-chain ties from working:
+
+1. The profile resolves a proposal tie only against stored funding-cycle rows. Ekklesia and Intersect-module budget proposals that were never enacted live in `budget_upstream_proposal`, so a tie to one of them makes the profile fail with 503.
+2. The profile and funds join ties on the bare group slug (`intersect`), while the proposal page looks the entity up by `group/<group>/cycle/<cycle>`. A tie can satisfy only one of them.
+
+The seeder also skips an existing entity completely, so it cannot add new ties to the 18 live entities.
+
+## Decisions (21 December 2026)
+
+- An entity is created only for an organisation or open-source project with a public website or Catalyst Explorer group that names it. Its own budget proposal citing the domain also counts when the site blocks automated checks.
+- People known only by a first name and initial, city hubs, events and project names used as vendor names get no entity. Aliases and project names map to an existing entity, for example "zkFold ZK Rollup" to zkFold and "Tastenkunst GmbH" to Eternl.
+- A proposal with two named proposers ("2 Lovelaces & Lido Nation") is tied to both.
+- The catalogue goes live through a migration that runs on deploy. Nobody runs the seed script against production.
+
+## Behaviour
+
+### Catalogue
+
+`backend/src/entity-registry/data/public-record-2026-12-21.json`, version `entities-2026-12-21-v2`:
+
+- It holds all 18 live entities, rebuilt from the live profile and governance-action listings read on 21 December 2026, with the same ids, slugs, kinds, details, logos and action ties.
+- Action roles follow migration `1797001008000-EntityTieRoles`: ties held by Intersect, AlphaGrowth and Cardano Builder DAO are `administrator`, except Intersect's five own-budget actions.
+- It adds one entity for each verified organisation, with `name` and `website` details whose evidence says how the organisation was verified.
+- Each off-chain proposal row is tied to the entity named as its vendor or proposer: `proposalSource` is the group slug (`intersect`) and `proposalId` is the row id shown on 1694.io, the stored row id or the canonical Ekklesia id (`module_proposal_id ?? ballot_proposal_id`).
+
+### Seeder
+
+`seedEntityCatalogue` keeps its version and checksum guard and never changes an existing entity's identity, details, status or record. For an entity that already exists, it now adds the catalogue's action, proposal, group and DRep ties that are missing (`ON CONFLICT DO NOTHING`). It never removes a tie. It reports `{ created, tiesAdded }`.
+
+`seedEntityCatalogueWith(manager, input)` runs the same import inside an existing transaction, so a migration can call it.
+
+### Migration
+
+`EntityCatalogueV21797001110000` imports the v2 catalogue with `seedEntityCatalogueWith`. On production it creates the new entities and adds ties to the existing ones. On a fresh database it creates everything. Re-running it is a no-op.
+
+### Profile
+
+When a proposal tie matches no stored cycle row, the profile resolves it through `SyncedProposalsReader`: the proposal's single membership in that group, its cycle (`FundingGroupsService.findCycle`), and the projected row whose id, module id or Ekklesia id equals the tie. Title, group, cycle and status come from that row and cycle, just as on the proposal page. A tie that still resolves to anything other than exactly one row keeps the existing 503.
+
+### Proposal page attribution
+
+`readProposalEntity` accepts several sources. The proposal page passes the group slug and `group/<group>/cycle/<cycle>`, so ties made by the catalogue and by reviewers both name the entity.
+
+### Catalyst groups
+
+`catalyst-groups.ts` adds the Catalyst Explorer group of every new entity whose group was matched by name, with the group's id, slug and website as evidence.
+
+## Out of scope
+
+- Ekklesia proposals with no proposer name (28 rows in the 2025 cycle) stay untied.
+- The four organisations whose sites block automated checks (Cexplorer / Vellum Labs, DigiFT, HoudiniSwap, Hosky) are listed for a person to verify. They are not created.
+- Descriptions and logos for the new entities: they need a person to write or approve them.
+
+## Test cases
+
+- Seeder: a v2 import over a database that already has an entity adds that entity's missing ties, leaves its details untouched, creates new entities, and a second run of the same version is a no-op. A different checksum for a used version still throws.
+- Catalogue: the v2 file validates, keeps every v1 entity with the same id, slug and kind, has unique ids and slugs, and every proposal tie uses the `intersect` source.
+- Profile: a tie to an Ekklesia-only proposal resolves to its title, cycle and status. A tie that matches neither a stored nor a synced row still returns 503.
+- Attribution: `readProposalEntity` finds a tie stored under either source form.
