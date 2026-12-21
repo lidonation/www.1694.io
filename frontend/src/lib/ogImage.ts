@@ -23,8 +23,21 @@ export const OG_FALLBACK_IMAGE: OgImage = {
   alt: '1694.io — Cardano governance, in the open',
 };
 
+/**
+ * Fixed artwork for the learn pages (CIP-1694, the Constitution, about
+ * DReps), drawn to the Penpot board "OG — Section — Learn" (#801). Static:
+ * these pages never change their card, so nothing is queued.
+ */
+export const OG_LEARN_IMAGE: OgImage = {
+  url: '/og/section-learn.png',
+  width: OG_IMAGE_WIDTH,
+  height: OG_IMAGE_HEIGHT,
+  alt: 'Learn Cardano governance: CIP-1694, DReps and the Constitution, explained',
+};
+
 /** Object kinds that will get their own rendered card once registered (#794 onwards). */
 export type OgImageType =
+  | 'section'
   | 'drep'
   | 'governance-action'
   | 'budget-proposal'
