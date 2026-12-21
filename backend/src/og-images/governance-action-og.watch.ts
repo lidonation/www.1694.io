@@ -13,10 +13,15 @@ import {
 } from 'src/governance/gateway-actions';
 import { gatewayFailureReason } from 'src/governance/gateway-failure';
 import { GatewayVotes } from 'src/governance/gateway-votes';
+import { BudgetProposalLinks } from './budget-proposal-links';
 import { OgRenderEnqueuer } from './og-render.enqueuer';
-import { GOVERNANCE_ACTION_OG_THROTTLE_MS } from './queue';
+import {
+  BUDGET_PROPOSAL_OG_THROTTLE_MS,
+  GOVERNANCE_ACTION_OG_THROTTLE_MS,
+} from './queue';
 
 export const GOVERNANCE_ACTION_OG = 'governance-action';
+export const BUDGET_PROPOSAL_OG = 'budget-proposal';
 export const ACTION_OG_WATCH_INTERVAL_MS = 5 * 60_000;
 const TERMINAL: ReadonlySet<ActionStatus> = new Set([
   'enacted',
@@ -84,10 +89,11 @@ export function planActionOgRenders(
 
 /**
  * Queues a governance action OG render (#794) when a live action's tally or
- * status changes. The queue holds each render for 15 minutes and collapses
- * repeats, so an action re-renders at most that often; other replicas
- * watching the same actions add nothing, and a render whose figures did not
- * change is skipped by its content hash.
+ * status changes, and a render of every budget proposal tied to it (#796).
+ * The queue holds an action render for 15 minutes and a budget proposal
+ * render for an hour, and collapses repeats, so each re-renders at most that
+ * often. Other replicas watching the same actions add nothing, and a render
+ * whose figures did not change is skipped by its content hash.
  */
 @Injectable()
 export class GovernanceActionOgWatch {
@@ -99,6 +105,7 @@ export class GovernanceActionOgWatch {
     private readonly gateway: GatewayActions,
     private readonly votes: GatewayVotes,
     private readonly enqueuer: OgRenderEnqueuer,
+    private readonly links: BudgetProposalLinks,
   ) {}
 
   @Interval(ACTION_OG_WATCH_INTERVAL_MS)
@@ -111,12 +118,14 @@ export class GovernanceActionOgWatch {
         await this.observe(),
       );
       this.seen = next;
-      for (const ref of changed)
+      for (const ref of changed) {
         await this.enqueuer.changed(
           GOVERNANCE_ACTION_OG,
           canonicalActionId(ref),
           GOVERNANCE_ACTION_OG_THROTTLE_MS,
         );
+        await this.queueBudgetProposals(ref);
+      }
       return changed;
     } catch (error) {
       this.logger.warn(
@@ -126,6 +135,25 @@ export class GovernanceActionOgWatch {
     } finally {
       this.running = false;
     }
+  }
+
+  /** A failed link read is logged; the daily sweep still covers the proposal. */
+  private async queueBudgetProposals(ref: string) {
+    let ids: string[];
+    try {
+      ids = await this.links.ids(ref);
+    } catch (error) {
+      this.logger.warn(
+        `Budget proposal OG links for ${ref} skipped (${error instanceof Error ? error.message : 'unknown error'})`,
+      );
+      return;
+    }
+    for (const id of ids)
+      await this.enqueuer.changed(
+        BUDGET_PROPOSAL_OG,
+        id,
+        BUDGET_PROPOSAL_OG_THROTTLE_MS,
+      );
   }
 
   /** Open actions with their tallies, plus watched ones that left voting. */

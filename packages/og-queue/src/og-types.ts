@@ -11,6 +11,7 @@
  */
 export const OG_TYPE_NAMES = [
   'governance-action',
+  'budget-proposal',
 ] as const satisfies readonly string[];
 
 export type OgTypeName = (typeof OG_TYPE_NAMES)[number];
@@ -21,6 +22,12 @@ export type OgTypeName = (typeof OG_TYPE_NAMES)[number];
  * The backend change watch and the type's hourly sweep both use it.
  */
 export const GOVERNANCE_ACTION_OG_THROTTLE_MS = 15 * 60_000;
+
+/**
+ * Budget proposals (#796): a ballot or status change on the linked action
+ * queues a render held this long, so an open ballot re-renders at most hourly.
+ */
+export const BUDGET_PROPOSAL_OG_THROTTLE_MS = 60 * 60_000;
 
 /** Same shape as the queue's type names and the endpoint's `:type` segment. */
 export const OG_TYPE_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;

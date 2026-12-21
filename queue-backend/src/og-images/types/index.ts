@@ -1,4 +1,5 @@
 import type { OgTypeDefinition } from '../og-type';
+import { budgetProposalType } from './budget-proposal';
 import { governanceActionType } from './governance-action';
 
 /**
@@ -8,4 +9,5 @@ import { governanceActionType } from './governance-action';
  */
 export const OG_TYPE_DEFINITIONS: readonly OgTypeDefinition<any>[] = [
   governanceActionType(),
+  budgetProposalType(),
 ];

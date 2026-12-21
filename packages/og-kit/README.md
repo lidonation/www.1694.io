@@ -36,7 +36,12 @@ Registered types: `governance-action` (#794: Penpot boards *OG — Governance
 action*; figures read from the backend's `GET /governance-actions/:id` at
 `OG_SOURCE_API_URL`; a backend watch queues a render on tally or status change,
 held 15 minutes; live actions swept hourly; enacted, expired and dropped
-actions frozen after their final render).
+actions frozen after their final render), `budget-proposal` (#796: Penpot
+boards *OG — Budget proposal — open* and *— enacted*; figures read from
+`GET /actions-proposals/records/:id` and its linked treasury action; only a
+proposal tied to an on-chain action gets an image; a change on that action
+queues a render held one hour; open ballots swept daily; enacted, expired and
+dropped proposals frozen).
 
 The render queue, the `/og` endpoint allow-list and the frontend metadata helper
 all read the registry; nothing else branches on type. The worker refuses to boot

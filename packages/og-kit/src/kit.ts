@@ -318,6 +318,11 @@ export type OgTurnoutBar = {
   eligible: number;
   /** Plural noun after the counts: `DReps`, `responses`. */
   unit: string;
+  /**
+   * Headline in place of `count of eligible unit`, already formatted, e.g.
+   * `71.8% of active stake` when the counts are stake rather than voters.
+   */
+  figure?: string | null;
   /** Line under the bar, already formatted, e.g. stake behind responses. */
   note?: string | null;
   locale?: string;
@@ -331,6 +336,7 @@ export function turnoutBar({
   count,
   eligible,
   unit,
+  figure,
   note,
   locale = 'en',
   width = OG_INNER_WIDTH,
@@ -344,7 +350,9 @@ export function turnoutBar({
     h(
       'div',
       text(24, 700, ogColor.text),
-      `${countValue(count, locale)} ${labels.of ?? 'of'} ${countValue(eligible, locale)} ${unit}`,
+      figure
+        ? truncate(figure, 32)
+        : `${countValue(count, locale)} ${labels.of ?? 'of'} ${countValue(eligible, locale)} ${unit}`,
     ),
     track({ width, fill: share, fillColor: ogColor.primary }),
     note

@@ -3,6 +3,7 @@ import ProposalStatus from '@/app/[locale]/proposal-detail-status/page';
 import ProposalDetailPage from '@/app/[locale]/cardano-governance-proposals/[id]/page';
 import { generateMetadata } from '@/app/[locale]/cardano-governance-proposals/[id]/layout';
 import { loadProposalDetail } from '@/services/requests/getProposalDetail';
+import { getOgImageHash } from '@/services/requests/ogImages';
 
 vi.mock('next-intl/server', async () => ({
   getTranslations: async ({ locale, namespace }) => {
@@ -17,6 +18,9 @@ vi.mock('next-intl/server', async () => ({
 }));
 vi.mock('@/services/requests/getProposalDetail', () => ({
   loadProposalDetail: vi.fn(),
+}));
+vi.mock('@/services/requests/ogImages', () => ({
+  getOgImageHash: vi.fn(async () => null),
 }));
 vi.mock('@/components/proposals/ProposalDetailClient', () => ({
   ProposalDetailClient: () => null,
@@ -60,6 +64,29 @@ describe('server proposal route', () => {
     expect(metadata.title).toBe('Libraries');
     expect(metadata.description).toBe('Libraries · Group · Round two');
     expect(metadata.robots.index).toBe(true);
+  });
+  test('a budget proposal page links its stored OG image by content hash (#796)', async () => {
+    const id = `${'b'.repeat(64)}#4`;
+    const hash = 'ab12'.repeat(8);
+    getOgImageHash.mockResolvedValue(hash);
+    loadProposalDetail.mockResolvedValue({
+      status: 'found',
+      value: {
+        record: null,
+        document: { attributes: {} },
+        sourceFailed: false,
+      },
+    });
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ locale: 'en', id: id.replace('#', '%23') }),
+    });
+    expect(getOgImageHash).toHaveBeenCalledWith('budget-proposal', id);
+    expect(metadata.openGraph.images[0].url).toBe(
+      `/og/budget-proposal/${encodeURIComponent(id)}/${hash}.png`,
+    );
+    expect(metadata.twitter.images[0].url).toBe(
+      metadata.openGraph.images[0].url,
+    );
   });
   test.each(['#', '%23'])(
     'metadata, page, and client share the same on-chain ID with %s',
