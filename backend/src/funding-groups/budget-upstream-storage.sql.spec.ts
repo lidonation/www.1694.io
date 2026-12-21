@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { budgetDrepKey } from '../actions-proposals/budget-identity';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
 import { BudgetUpstreamStorage1797001009000 } from '../migrations/1797001009000-BudgetUpstreamStorage';
+import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityRegistry';
 
 import { ConfigService } from '@nestjs/config';
 import { SyncedProposalsReader } from '../actions-proposals/synced-proposals.reader';
@@ -35,9 +36,16 @@ describe.skipIf(!url)('budget upstream PostgreSQL storage', () => {
       extra: { options: `-c search_path=${schema}` },
     }).initialize();
     const r = db.createQueryRunner();
+    // One transaction, as the migration runner uses: EntityRegistry's slug key is deferred.
+    await r.startTransaction();
     try {
       await new FundingGroups1796175000000().up(r);
+      await new EntityRegistry1796400000000().up(r);
       await migration.up(r);
+      await r.commitTransaction();
+    } catch (error) {
+      await r.rollbackTransaction();
+      throw error;
     } finally {
       await r.release();
     }
