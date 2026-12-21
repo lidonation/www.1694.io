@@ -235,7 +235,10 @@
       "offlineSponsoredHelp": "1694.io inalipa ada, kwa hiyo huhitaji wallet. Utasaini sehemu ya DRep kwa Cardano Signer, cardano-cli au faili lililosainiwa katika hatua inayofuata.",
       "offlinePayWallet": "Chagua wallet itakayolipa ada. Haihitaji ufunguo wako wa DRep.",
       "offlineTitle": "Saini jibu lako la utafiti",
-      "noWalletNeeded": "Wallet haihitajiki"
+      "noWalletNeeded": "Wallet haihitajiki",
+      "payOffline": "Lipa ada kwa Cardano Signer badala yake",
+      "payOfflineHelp": "Ada italipwa kutoka anwani hii. Katika hatua inayofuata utathibitisha kwa Cardano Signer na ufunguo wa malipo wa anwani hiyo. Huhitaji wallet ya kivinjari.",
+      "paymentAddress": "Anwani ya malipo"
     },
     "answerForm": {
       "answerAs": "Jibu kwa jukumu la",

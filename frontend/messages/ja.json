@@ -235,7 +235,10 @@
       "offlineSponsoredHelp": "手数料は1694.ioが支払うため、ウォレットは不要です。DRepの署名は次のステップでCardano Signer、cardano-cli、または署名済みファイルで行います。",
       "offlinePayWallet": "手数料を支払うウォレットを選んでください。DRepの鍵は必要ありません。",
       "offlineTitle": "アンケートの回答に署名する",
-      "noWalletNeeded": "ウォレット不要"
+      "noWalletNeeded": "ウォレット不要",
+      "payOffline": "代わりにCardano Signerで手数料を支払う",
+      "payOfflineHelp": "手数料はこのアドレスから支払われます。次のステップで、Cardano Signerとこのアドレスの支払い鍵で証明します。ブラウザウォレットは不要です。",
+      "paymentAddress": "支払いアドレス"
     },
     "answerForm": {
       "answerAs": "回答する役割",

@@ -90,7 +90,9 @@ export function SurveyAnswerSubmit({
   const [offlineBuild, setOfflineBuild] = useState<{
     build: Extract<SurveyAnswerTransaction, { signing: 'offline' }>;
     wallet?: CardanoApiWallet;
+    payOffline?: boolean;
   }>();
+  const [payAddress, setPayAddress] = useState('');
   // 1694.io pays and nothing is donated, so no wallet has anything to fund or sign.
   const offlineNoWallet =
     offline &&
@@ -257,6 +259,40 @@ export function SurveyAnswerSubmit({
     }
   }
 
+  async function prepareFromAddress() {
+    const offlineAddress = payAddress.trim();
+    if (!offlineAddress || busy.current) return;
+    start('preparing');
+    try {
+      const built = await buildSurveyAnswer(
+        survey.tx_hash,
+        survey.survey_index,
+        draft,
+        {
+          offlineAddress,
+          ...(selection.donationAda !== undefined
+            ? { donationLovelace: donationLovelace(selection.donationAda) }
+            : {}),
+        },
+        'offline',
+      );
+      if (!active.current) return;
+      if (built.signing === 'offline')
+        setOfflineBuild({ build: built, payOffline: true });
+      else setProblem('prepareFailed');
+    } catch (error) {
+      if (!active.current) return;
+      const code = errorCode(error);
+      setProblem(
+        code === 'survey_closed' || code === 'survey_already_cancelled'
+          ? 'closed'
+          : 'prepareFailed',
+      );
+    } finally {
+      finish();
+    }
+  }
+
   async function sign() {
     if (!quote || busy.current) return;
     if (timeNow() >= quote.expiresAt) {
@@ -315,6 +351,8 @@ export function SurveyAnswerSubmit({
         build={offlineBuild.build}
         credential={draft.identity.credential}
         wallet={offlineBuild.wallet}
+        preferOfflinePayment={offlineBuild.payOffline}
+        onConfirmed={onConfirmed}
         reset={() => {
           setOfflineBuild(undefined);
           setStep(3);
@@ -345,7 +383,8 @@ export function SurveyAnswerSubmit({
       />
     );
 
-  if (!preferred && !wallets.length && !quote && !problem)
+  // A DRep can still sign and pay offline without any browser wallet.
+  if (!offlineAvailable && !preferred && !wallets.length && !quote && !problem)
     return (
       <>
         {children}
@@ -597,6 +636,40 @@ export function SurveyAnswerSubmit({
             </>
           ) : (
             <p>{t('noWallet')}</p>
+          )}
+          {offline && selection.mode === 'self-pay' && (
+            <details className="mt-3">
+              <summary className="text-action-primary cursor-pointer">
+                {t('payOffline')}
+              </summary>
+              <div className="mt-2 grid gap-2">
+                <p className="text-text-secondary text-sm">
+                  {t('payOfflineHelp')}
+                </p>
+                <label className="grid gap-1">
+                  {t('paymentAddress')}
+                  <input
+                    className="rounded border p-2 font-mono text-sm"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={payAddress}
+                    onChange={(event) => setPayAddress(event.target.value)}
+                  />
+                </label>
+                <div>
+                  <Button
+                    type="button"
+                    disabled={Boolean(phase) || !payAddress.trim()}
+                    onClick={() => {
+                      setWalletName(t('paymentAddress'));
+                      void prepareFromAddress();
+                    }}
+                  >
+                    {t('prepareOffline')}
+                  </Button>
+                </div>
+              </div>
+            </details>
           )}
         </>
       ),

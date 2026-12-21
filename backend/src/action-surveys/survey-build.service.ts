@@ -61,6 +61,11 @@ const cid = /^[a-zA-Z0-9]{32,100}$/;
 /** The size route never uploads: it measures with the longest address a build may get. */
 const PLACEHOLDER_URI = `ipfs://${'b'.repeat(100)}`;
 
+const offlineFunding = z.strictObject({
+  offlineAddress: z.string().min(1).max(200),
+  donationLovelace: feeChoiceSchema.shape.donationLovelace,
+});
+
 type Prepared = Awaited<
   ReturnType<VotingCenterFeesService['prepareSurveyBuild']>
 >;
@@ -161,7 +166,23 @@ export class SurveyBuildService {
     const offline = input.signing === 'offline';
     if (offline && input.role !== 'drep')
       return feeError('offline_signing_unavailable', 422);
-    const choice = feeChoiceSchema.safeParse(input.payment);
+    const funding = offlineFunding.safeParse(input.payment);
+    // An address's key signs with Cardano Signer, so only a held offline batch can collect it.
+    if (funding.success && !offline)
+      return feeError('offline_payment_requires_offline_signing', 422);
+    const choice = funding.success
+      ? {
+          success: true as const,
+          data: {
+            ...(await this.fees.offlineVoteFunding(
+              funding.data.offlineAddress,
+            )),
+            ...(funding.data.donationLovelace
+              ? { donationLovelace: funding.data.donationLovelace }
+              : {}),
+          },
+        }
+      : feeChoiceSchema.safeParse(input.payment);
     if (!choice.success) return feeError('invalid_fee_choice', 422);
     const prepared = await this.fees.prepareSurveyBuild(request, choice.data);
     if (

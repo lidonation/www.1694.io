@@ -87,7 +87,7 @@ export async function buildSurveyAnswer(
   tx: string,
   index: number,
   draft: SurveyAnswerDraft,
-  payment: FeeChoice,
+  payment: FeeChoice | { offlineAddress: string; donationLovelace?: string },
   signing: 'wallet' | 'offline' = 'wallet',
 ) {
   const { data } = await axios.post(`/surveys/${tx}/${index}/answer/build`, {
@@ -99,6 +99,7 @@ export async function buildSurveyAnswer(
     ...(signing === 'offline' ? { signing } : {}),
   });
   const parsed = answerTransaction.parse(data);
-  if (parsed.mode !== payment.mode) throw new Error('unexpected_fee_mode');
+  const mode = 'mode' in payment ? payment.mode : 'self-pay';
+  if (parsed.mode !== mode) throw new Error('unexpected_fee_mode');
   return parsed;
 }
