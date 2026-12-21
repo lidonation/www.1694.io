@@ -606,18 +606,10 @@ describe('entity profile', () => {
     expect(link).toHaveTextContent(url.replace('https://', ''));
   });
 
-  test('stale: a warning with the date of the last read, under the head', () => {
+  test('stale: shows no out-of-date warning', () => {
     profile({ ...kijani, stale: true, readAt: '2026-11-29' });
-    const alert = screen.getByText('This profile may be out of date');
-    expect(
-      screen.getByText(
-        'We last read the record on 29 November 2026. Counts and figures may have changed since.',
-      ),
-    ).toBeVisible();
-    const header = document.querySelector('header')!;
-    expect(
-      header.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(screen.queryByText(/may be out of date/)).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });
 

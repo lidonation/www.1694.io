@@ -4774,10 +4774,6 @@
       "profile": "Profile",
       "record": "Record"
     },
-    "stale": {
-      "title": "This profile may be out of date",
-      "body": "We last read the record on {date}. Counts and figures may have changed since."
-    },
     "loading": "Loading the entity profile…",
     "failed": {
       "title": "We could not load this profile",
@@ -4963,7 +4959,7 @@
   "entityOwnership": {
     "visitor": {
       "title": "Is this you?",
-      "body": "If you represent this entity, you can claim this profile. A person at Lido Nation checks every claim before it takes effect."
+      "body": "If you represent this entity, you can claim this profile and correct or update any details below."
     },
     "pending": {
       "title": "A claim on this profile is being checked.",
