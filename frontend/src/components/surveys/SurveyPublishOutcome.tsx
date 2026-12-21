@@ -196,9 +196,11 @@ export function SurveyOfflineProgress({
   wallet,
   reset,
   copy,
+  preferOfflinePayment,
 }: OfflineProps & {
   build: { batchId: string; txHash: string };
   copy: OutcomeCopy;
+  preferOfflinePayment?: boolean;
 }) {
   const endpoint = `${roleVotes}/batches/${build.batchId}`;
   const batch = useQuery({
@@ -217,6 +219,7 @@ export function SurveyOfflineProgress({
     retry: false,
   });
   const actions: SigningActions = {
+    preferOfflinePayment,
     signPayment: wallet
       ? (tx) => wallet.signTx(tx.file.envelope.cborHex, true)
       : undefined,

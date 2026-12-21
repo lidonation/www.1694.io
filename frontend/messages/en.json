@@ -235,7 +235,10 @@
       "offlineSponsoredHelp": "1694.io pays the fee, so no wallet is needed. You sign the DRep part with Cardano Signer, cardano-cli or a signed file in the next step.",
       "offlinePayWallet": "Choose the wallet that pays the fee. It does not need your DRep key.",
       "offlineTitle": "Sign your survey answer",
-      "noWalletNeeded": "No wallet needed"
+      "noWalletNeeded": "No wallet needed",
+      "payOffline": "Pay the fee with Cardano Signer instead",
+      "payOfflineHelp": "The fee is paid from this address. In the next step you prove it with Cardano Signer and the address’s payment key. No browser wallet is needed.",
+      "paymentAddress": "Payment address"
     },
     "answerForm": {
       "answerAs": "Answer as",

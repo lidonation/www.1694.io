@@ -666,6 +666,33 @@ describe('public answer', () => {
     expect(store.replaceHeld).toHaveBeenCalled();
   });
 
+  it('pays a DRep’s offline answer from an address signed with Cardano Signer', async () => {
+    sessions.requireSurvey.mockResolvedValueOnce(drepIdentity());
+    surveys.detail.mockResolvedValueOnce({ data: survey });
+    const built = await service.answer(scope, tx, 1, {
+      ...input,
+      payment: { offlineAddress: walletAddress, donationLovelace: '2000000' },
+      signing: 'offline',
+    });
+    expect(built).toMatchObject({ signing: 'offline', mode: 'self-pay' });
+    expect(chain.getAddressUtxos).toHaveBeenCalledWith(
+      walletAddress,
+      expect.anything(),
+    );
+    expect(store.replaceHeld).toHaveBeenCalled();
+  });
+
+  it('only funds from an offline address when the answer is signed offline', async () => {
+    await expect(
+      service.answer(scope, tx, 1, {
+        ...input,
+        payment: { offlineAddress: walletAddress },
+      }),
+    ).rejects.toMatchObject({
+      response: { code: 'offline_payment_requires_offline_signing' },
+    });
+  });
+
   it('refuses offline signing for roles without an offline witness route', async () => {
     await expect(
       service.answer(scope, tx, 1, {

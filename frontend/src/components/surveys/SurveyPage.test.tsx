@@ -789,6 +789,51 @@ test.each([
   },
 );
 
+test('lets an offline DRep pay the fee from an address signed with Cardano Signer, without a wallet', async () => {
+  session.read.mockReturnValue({
+    data: {
+      role: 'drep',
+      credential: drepKeyHashToBech32(ed25519KeyHash('ab'.repeat(32))),
+    },
+  });
+  const enable = vi.fn();
+  vi.stubGlobal('cardano', { fixture: { name: 'Test wallet', enable } });
+  vi.mocked(buildSurveyAnswer).mockResolvedValueOnce({
+    ...walletDraft,
+    mode: 'self-pay',
+    signing: 'offline',
+    batchId: '5f0b7a52-6f1e-4f43-9d4c-0c7cbd1c2f10',
+  } as never);
+  show({ eligible_roles: [0] });
+  fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'First' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  advanceReview(false, true);
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'Cardano Signer, cardano-cli or a file',
+    }),
+  );
+  fireEvent.click(screen.getByText('Pay the fee with Cardano Signer instead'));
+  const address =
+    'addr_test1vz2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzerspjrlsz';
+  fireEvent.change(screen.getByLabelText('Payment address'), {
+    target: { value: `  ${address} ` },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Prepare for signing' }));
+  expect(
+    await screen.findByRole('heading', { name: 'Sign your survey answer' }),
+  ).toBeVisible();
+  expect(buildSurveyAnswer).toHaveBeenCalledWith(
+    hash,
+    0,
+    expect.anything(),
+    { offlineAddress: address, donationLovelace: '2000000' },
+    'offline',
+  );
+  expect(enable).not.toHaveBeenCalled();
+});
+
 test.each([false, true])(
   'reviews the DRep fee and detects indexing separately from confirmation (later page: %s)',
   async (laterPage) => {

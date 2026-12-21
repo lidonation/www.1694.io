@@ -58,9 +58,11 @@ function PaymentStep({
       {!onSign && (
         <>
           <p>{payment('walletRequired')}</p>
-          <Button variant="secondary" onClick={onConnect}>
-            {payment('connect')}
-          </Button>
+          {onConnect && (
+            <Button variant="secondary" onClick={onConnect}>
+              {payment('connect')}
+            </Button>
+          )}
         </>
       )}
     </div>
