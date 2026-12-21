@@ -509,6 +509,26 @@ export function row(...children: OgNode[]): OgElement {
   );
 }
 
+/**
+ * Stack pieces top to bottom with the Penpot 16px gap, filling what a `row`
+ * leaves beside it, e.g. a status chip over a title next to an avatar.
+ */
+export function column(...children: OgNode[]): OgElement {
+  return h(
+    'div',
+    {
+      display: 'flex',
+      flexDirection: 'column',
+      flexGrow: 1,
+      flexShrink: 1,
+      minWidth: 0,
+      gap: ogSpace['4'],
+      alignItems: 'flex-start',
+    },
+    ...children,
+  );
+}
+
 /** Push what follows to the bottom of the frame body (figures and bars sit low). */
 export const spacer = (): OgElement =>
   h('div', { display: 'flex', flexGrow: 1 });

@@ -5,7 +5,8 @@ from, drawn to the Penpot boards under *Rich OG kit* in
 [1694.io — 43 Rich OG templates](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=8321984b-5427-800d-8009-209a9c75b8a1&page-id=8321984b-5427-800d-8009-209a9c75b8a2).
 
 - `kit.ts`: `ogFrame`, `brandHeader`, `title`, `statusChip`, `figureSlot`,
-  `thresholdBar`, `turnoutBar`, `avatar`, `footer`, plus `row` and `spacer`.
+  `thresholdBar`, `turnoutBar`, `avatar`, `footer`, plus `row`, `column` and
+  `spacer`.
   satori elements built with `h()`; flexbox and inline styles only.
 - `tokens.ts`: dark-theme colours, spacing, radii and font names read from
   `docs/specs/ui-ux/assets/tokens.json`, the same source as the site's CSS.
@@ -36,7 +37,12 @@ Registered types: `governance-action` (#794: Penpot boards *OG — Governance
 action*; figures read from the backend's `GET /governance-actions/:id` at
 `OG_SOURCE_API_URL`; a backend watch queues a render on tally or status change,
 held 15 minutes; live actions swept hourly; enacted, expired and dropped
-actions frozen after their final render).
+actions frozen after their final render), `drep` (#795: Penpot boards *OG — DRep
+profile*; figures read from the backend's `GET /dreps/:id/voter`,
+`/activity/figures` and `/governance-participation`, the photo through
+`/dreps/media`; a backend watch of the DRep directory queues a render on a
+metadata or retirement change, held one minute; active DReps swept once per
+epoch, checked hourly; retired DReps frozen after their final render).
 
 The render queue, the `/og` endpoint allow-list and the frontend metadata helper
 all read the registry; nothing else branches on type. The worker refuses to boot
