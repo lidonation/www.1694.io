@@ -15,6 +15,7 @@ import {
   ogSpace,
   row,
   spacer,
+  splitBar,
   statusChip,
   tallyPercent,
   thresholdBar,
@@ -129,6 +130,20 @@ const fixtures: Record<string, OgNode> = {
     eligible: 0,
     unit: 'responses',
   }),
+  'split bar': splitBar({
+    label: 'Top answers',
+    figure: '412 responses',
+    segments: [
+      { label: 'Yes', percentage: 58 },
+      { label: 'No', percentage: 27 },
+      { label: 'Unsure', percentage: 15 },
+    ],
+  }),
+  'split bar, empty': splitBar({
+    label: 'Top answers',
+    figure: '0 responses',
+    segments: [],
+  }),
   'avatar, missing image': avatar({ name: 'Ada Lovelace' }),
   'column beside an avatar': row(
     avatar({ name: 'Ada Lovelace Governance Collective' }),
@@ -177,6 +192,31 @@ describe('OG component kit', () => {
         thresholdBar({ label: 'DReps', yesPercentage: 112, threshold: 104 }),
       ),
     ).toEqual(['DReps', '112.0% Yes', '· needs 104%']);
+  });
+
+  it('sizes split segments by share, clamps them, and labels each with a whole percent', () => {
+    const bar = splitBar({
+      label: 'Top answers',
+      figure: '9 responses',
+      width: 516,
+      segments: [
+        { label: 'Yes', percentage: 58 },
+        { label: 'No', percentage: 140 },
+        { label: 'Unsure', percentage: -3 },
+      ],
+    });
+    expect(texts(bar)).toEqual([
+      'Top answers',
+      '9 responses',
+      'Yes 58%',
+      'No 100%',
+      'Unsure 0%',
+    ]);
+    const [, , track] = bar.props.children as OgElement[];
+    const widths = (track.props.children as OgNode[])
+      .filter((node): node is OgElement => Boolean(node))
+      .map((node) => node.props.style.width);
+    expect(widths).toEqual([298, 514]);
   });
 
   it('falls back to initials when an avatar has no image', () => {

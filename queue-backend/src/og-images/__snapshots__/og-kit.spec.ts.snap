@@ -428,6 +428,298 @@ exports[`OG component kit > footer matches its fixture and renders a 1200×630 P
 }
 `;
 
+exports[`OG component kit > split bar matches its fixture and renders a 1200×630 PNG 1`] = `
+{
+  "props": {
+    "children": [
+      {
+        "props": {
+          "children": "Top answers",
+          "style": {
+            "color": "#A3AEC4",
+            "display": "flex",
+            "fontFamily": "Source Sans 3",
+            "fontSize": 22,
+            "fontWeight": 600,
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": "412 responses",
+          "style": {
+            "color": "#EEF1F8",
+            "display": "flex",
+            "fontFamily": "Source Sans 3",
+            "fontSize": 24,
+            "fontWeight": 700,
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": [
+            {
+              "props": {
+                "style": {
+                  "backgroundColor": "#8FB0FF",
+                  "display": "flex",
+                  "height": 14,
+                  "width": 621,
+                },
+              },
+              "type": "div",
+            },
+            {
+              "props": {
+                "style": {
+                  "backgroundColor": "#FF8A47",
+                  "display": "flex",
+                  "height": 14,
+                  "width": 289,
+                },
+              },
+              "type": "div",
+            },
+            {
+              "props": {
+                "style": {
+                  "backgroundColor": "#A0D3E0",
+                  "display": "flex",
+                  "height": 14,
+                  "width": 161,
+                },
+              },
+              "type": "div",
+            },
+          ],
+          "style": {
+            "backgroundColor": "#141B31",
+            "border": "1px solid #232C45",
+            "borderRadius": 8,
+            "boxSizing": "border-box",
+            "display": "flex",
+            "flexDirection": "row",
+            "height": 16,
+            "marginTop": 12,
+            "overflow": "hidden",
+            "width": 1072,
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": [
+            {
+              "props": {
+                "children": [
+                  {
+                    "props": {
+                      "style": {
+                        "backgroundColor": "#8FB0FF",
+                        "borderRadius": 3,
+                        "display": "flex",
+                        "height": 14,
+                        "marginRight": 8,
+                        "width": 14,
+                      },
+                    },
+                    "type": "div",
+                  },
+                  {
+                    "props": {
+                      "children": "Yes 58%",
+                      "style": {
+                        "color": "#EEF1F8",
+                        "display": "flex",
+                        "fontFamily": "Source Sans 3",
+                        "fontSize": 22,
+                        "fontWeight": 400,
+                      },
+                    },
+                    "type": "div",
+                  },
+                ],
+                "style": {
+                  "alignItems": "center",
+                  "display": "flex",
+                  "flexDirection": "row",
+                  "marginRight": 24,
+                },
+              },
+              "type": "div",
+            },
+            {
+              "props": {
+                "children": [
+                  {
+                    "props": {
+                      "style": {
+                        "backgroundColor": "#FF8A47",
+                        "borderRadius": 3,
+                        "display": "flex",
+                        "height": 14,
+                        "marginRight": 8,
+                        "width": 14,
+                      },
+                    },
+                    "type": "div",
+                  },
+                  {
+                    "props": {
+                      "children": "No 27%",
+                      "style": {
+                        "color": "#EEF1F8",
+                        "display": "flex",
+                        "fontFamily": "Source Sans 3",
+                        "fontSize": 22,
+                        "fontWeight": 400,
+                      },
+                    },
+                    "type": "div",
+                  },
+                ],
+                "style": {
+                  "alignItems": "center",
+                  "display": "flex",
+                  "flexDirection": "row",
+                  "marginRight": 24,
+                },
+              },
+              "type": "div",
+            },
+            {
+              "props": {
+                "children": [
+                  {
+                    "props": {
+                      "style": {
+                        "backgroundColor": "#A0D3E0",
+                        "borderRadius": 3,
+                        "display": "flex",
+                        "height": 14,
+                        "marginRight": 8,
+                        "width": 14,
+                      },
+                    },
+                    "type": "div",
+                  },
+                  {
+                    "props": {
+                      "children": "Unsure 15%",
+                      "style": {
+                        "color": "#EEF1F8",
+                        "display": "flex",
+                        "fontFamily": "Source Sans 3",
+                        "fontSize": 22,
+                        "fontWeight": 400,
+                      },
+                    },
+                    "type": "div",
+                  },
+                ],
+                "style": {
+                  "alignItems": "center",
+                  "display": "flex",
+                  "flexDirection": "row",
+                  "marginRight": 24,
+                },
+              },
+              "type": "div",
+            },
+          ],
+          "style": {
+            "alignItems": "center",
+            "display": "flex",
+            "flexDirection": "row",
+            "marginTop": 12,
+          },
+        },
+        "type": "div",
+      },
+    ],
+    "style": {
+      "display": "flex",
+      "flexDirection": "column",
+      "width": 1072,
+    },
+  },
+  "type": "div",
+}
+`;
+
+exports[`OG component kit > split bar, empty matches its fixture and renders a 1200×630 PNG 1`] = `
+{
+  "props": {
+    "children": [
+      {
+        "props": {
+          "children": "Top answers",
+          "style": {
+            "color": "#A3AEC4",
+            "display": "flex",
+            "fontFamily": "Source Sans 3",
+            "fontSize": 22,
+            "fontWeight": 600,
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": "0 responses",
+          "style": {
+            "color": "#EEF1F8",
+            "display": "flex",
+            "fontFamily": "Source Sans 3",
+            "fontSize": 24,
+            "fontWeight": 700,
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "style": {
+            "backgroundColor": "#141B31",
+            "border": "1px solid #232C45",
+            "borderRadius": 8,
+            "boxSizing": "border-box",
+            "display": "flex",
+            "flexDirection": "row",
+            "height": 16,
+            "marginTop": 12,
+            "overflow": "hidden",
+            "width": 1072,
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "style": {
+            "alignItems": "center",
+            "display": "flex",
+            "flexDirection": "row",
+            "marginTop": 12,
+          },
+        },
+        "type": "div",
+      },
+    ],
+    "style": {
+      "display": "flex",
+      "flexDirection": "column",
+      "width": 1072,
+    },
+  },
+  "type": "div",
+}
+`;
+
 exports[`OG component kit > status chips matches its fixture and renders a 1200×630 PNG 1`] = `
 {
   "props": {

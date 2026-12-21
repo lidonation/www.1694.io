@@ -104,6 +104,13 @@ export const thresholdPercent = (value: number, locale: string) =>
     maximumFractionDigits: 2,
   }).format(value / 100);
 
+/** A share of a whole, to the whole percent a split legend prints: `58%`. */
+export const wholePercent = (value: number, locale: string) =>
+  new Intl.NumberFormat(locale, {
+    style: 'percent',
+    maximumFractionDigits: 0,
+  }).format(value / 100);
+
 /** A count with locale grouping: `1,318`; `—` when not a finite number. */
 export const countValue = (value: number | null | undefined, locale: string) =>
   value === null || value === undefined || !Number.isFinite(value)
