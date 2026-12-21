@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { beforeAll, afterAll, describe, it, expect } from 'vitest';
-import { DataSource } from 'typeorm';
+import { DataSource, type MigrationInterface } from 'typeorm';
 import { randomUUID } from 'node:crypto';
 import initial from './data/public-record-2026-11-19.json';
 import {
@@ -12,6 +12,7 @@ import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityR
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
 import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityTieRoles';
 import { EntityCatalogueV21797001110000 } from '../migrations/1797001110000-EntityCatalogueV2';
+import { EntityCatalogueV31797001111000 } from '../migrations/1797001111000-EntityCatalogueV3';
 import {
   FUNDED_ENTITY_FINGERPRINTS_SQL,
   FUNDED_ENTITY_RECIPIENTS_SQL,
@@ -27,6 +28,20 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
   const schema = `entities_${randomUUID().replaceAll('-', '')}`;
   const migration = new EntityRegistry1796400000000();
   const tieRoles = new EntityTieRoles1797001008000();
+  const runInTransaction = async (m: MigrationInterface) => {
+    const r = db.createQueryRunner();
+    await r.connect();
+    await r.startTransaction();
+    try {
+      await m.up(r);
+      await r.commitTransaction();
+    } catch (e) {
+      await r.rollbackTransaction();
+      throw e;
+    } finally {
+      await r.release();
+    }
+  };
   beforeAll(async () => {
     admin = await new DataSource({
       type: 'postgres',
@@ -584,20 +599,7 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
     const count = async (sql: string) =>
       (await db.query<Array<{ n: number }>>(sql))[0].n;
     const entities = await count('SELECT count(*)::int AS n FROM entities');
-    const run = async () => {
-      const r = db.createQueryRunner();
-      await r.connect();
-      await r.startTransaction();
-      try {
-        await new EntityCatalogueV21797001110000().up(r);
-        await r.commitTransaction();
-      } catch (e) {
-        await r.rollbackTransaction();
-        throw e;
-      } finally {
-        await r.release();
-      }
-    };
+    const run = () => runInTransaction(new EntityCatalogueV21797001110000());
     await run();
     expect(await count('SELECT count(*)::int AS n FROM entities')).toBe(
       entities + 100,
@@ -625,6 +627,22 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
         "SELECT value FROM entity_details WHERE entity_id='ent_intersect' AND field='name'",
       ),
     ).toEqual([{ value: 'Renamed Intersect' }]);
+  });
+  it('the v3 migration adds the 24 INDEX:80 projects after v2 and is a no-op when repeated', async () => {
+    const count = async () =>
+      (
+        await db.query<Array<{ n: number }>>(
+          'SELECT count(*)::int AS n FROM entities',
+        )
+      )[0].n;
+    // v3 repeats v2, so apply v2 first: the count then measures only v3's additions.
+    await runInTransaction(new EntityCatalogueV21797001110000());
+    const before = await count();
+    const run = () => runInTransaction(new EntityCatalogueV31797001111000());
+    await run();
+    expect(await count()).toBe(before + 24);
+    await run();
+    expect(await count()).toBe(before + 24);
   });
   it('reverts only its objects, restoring the pre-existing funding registry', async () => {
     const before: unknown = await db.query(
