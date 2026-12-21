@@ -26,7 +26,9 @@ import { sourceApi } from './governance-action';
  *
  * Payouts are the enacted treasury withdrawals of the actions the entity is
  * tied to as recipient, read from the same public records its profile page
- * lists, so an administered withdrawal never counts as received.
+ * lists, so an administered withdrawal never counts as received. A payout
+ * another entity also receives cannot be split, so, as on the profile's funds
+ * figures (#499), it is left out of both figures and counted beside them.
  */
 
 export const FUNDED_ENTITY_OG = 'funded-entity';
@@ -61,6 +63,8 @@ export const entityActionTie = z.object({
   status: z.string().nullable(),
   // Rows from a backend without the role column count as received, as before.
   role: z.enum(['recipient', 'administrator']).default('recipient'),
+  // Received by another entity too; rows from an older backend are unshared.
+  shared: z.boolean().default(false),
 });
 export type EntityActionTie = z.infer<typeof entityActionTie>;
 
@@ -91,6 +95,8 @@ export type FundedEntityOg = {
   /** `₳ 180,000`: the whole ADA paid in the latest payout epoch. */
   latestPayout: string | null;
   latestEpoch: number | null;
+  /** Enacted payouts shared with another entity, left out of both figures. */
+  sharedPayouts: number;
 };
 
 /** A tie that paid this entity: it receives the withdrawal and it was enacted. */
@@ -120,6 +126,7 @@ const wholeAda = (value: bigint) => Number(value / BigInt(1_000_000));
 export function fundedEntityOg(
   entity: FundedEntitySource,
   payouts: readonly Payout[],
+  sharedPayouts = 0,
 ): FundedEntityOg {
   const base = {
     name: entity.identity.name.value.trim(),
@@ -127,6 +134,7 @@ export function fundedEntityOg(
     kind: Object.hasOwn(KIND_LABEL, entity.identity.kind.value)
       ? KIND_LABEL[entity.identity.kind.value]
       : null,
+    sharedPayouts,
   };
   if (!payouts.length)
     return {
@@ -155,6 +163,17 @@ export function fundedEntityOg(
   };
 }
 
+/** The note under Total received: since when, and the shared payouts it leaves out (32 characters fit). */
+function totalNote(data: FundedEntityOg) {
+  const shared = countValue(data.sharedPayouts, 'en');
+  if (data.firstEpoch === null)
+    return data.sharedPayouts
+      ? `${shared} shared ${data.sharedPayouts === 1 ? 'payout' : 'payouts'}, not split`
+      : 'no treasury payout yet';
+  const since = `since epoch ${epochValue(data.firstEpoch)}`;
+  return data.sharedPayouts ? `${since} · +${shared} shared` : since;
+}
+
 export function renderFundedEntity(data: FundedEntityOg) {
   return ogFrame({
     section: 'Funded entity',
@@ -168,10 +187,7 @@ export function renderFundedEntity(data: FundedEntityOg) {
         figureSlot({
           label: 'Total received',
           value: data.totalReceived ?? '—',
-          note:
-            data.firstEpoch === null
-              ? 'no treasury payout yet'
-              : `since epoch ${epochValue(data.firstEpoch)}`,
+          note: totalNote(data),
         }),
         figureSlot({
           label: 'Latest payout',
@@ -267,16 +283,20 @@ export function fundedEntityType(
     async load(slug) {
       const entity = await reader.entity(slug);
       if (!entity) return null;
-      const paid = (await reader.ties(slug)).filter(isReceivedPayout);
+      const received = (await reader.ties(slug)).filter(isReceivedPayout);
+      const paid = received.filter((tie) => !tie.shared);
       // Too many to read in one job: keep the last image rather than undercount.
       if (paid.length > MAX_PAYOUT_ACTIONS) return null;
+      const shared = new Set(
+        received.filter((tie) => tie.shared).map((tie) => tie.id),
+      ).size;
       const payouts: Payout[] = [];
       for (const id of new Set(paid.map((tie) => tie.id))) {
         const action = await reader.action(id);
         const payout = action && payoutOf(action);
         if (payout) payouts.push(payout);
       }
-      return fundedEntityOg(entity, payouts);
+      return fundedEntityOg(entity, payouts, shared);
     },
     hashInput: (data) => data,
     cadence: {

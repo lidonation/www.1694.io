@@ -38,10 +38,12 @@ const tie = (
   ref: string,
   recordedOn: string,
   role: 'recipient' | 'administrator' = 'recipient',
+  shared = false,
 ) => ({
   id: ref,
   basis: 'public_record',
   role,
+  shared,
   recordedOn,
 });
 
@@ -147,10 +149,10 @@ function setup({
 }
 
 describe('EntityProfileService governance actions', () => {
-  it('pages the tied refs and enriches each from the gateway, keeping order and the tie columns, role included', async () => {
+  it('pages the tied refs and enriches each from the gateway, keeping order and the tie columns, role and sharing included', async () => {
     const { service, m } = setup({
       ties: [
-        tie(`${TX(1)}#0`, '2026-12-02'),
+        tie(`${TX(1)}#0`, '2026-12-02', 'recipient', true),
         tie(`${TX(2).toUpperCase()}#0`, '2026-12-01', 'administrator'),
         tie(`${TX(9)}#0`, '2026-11-30'),
       ],
@@ -168,6 +170,7 @@ describe('EntityProfileService governance actions', () => {
           title: 'Fund the node',
           basis: 'public_record',
           role: 'recipient',
+          shared: true,
           recordedOn: '2026-12-02',
         },
         {
@@ -177,6 +180,7 @@ describe('EntityProfileService governance actions', () => {
           title: null,
           basis: 'public_record',
           role: 'administrator',
+          shared: false,
           recordedOn: '2026-12-01',
         },
         {
@@ -186,6 +190,7 @@ describe('EntityProfileService governance actions', () => {
           title: null,
           basis: 'public_record',
           role: 'recipient',
+          shared: false,
           recordedOn: '2026-11-30',
         },
       ],

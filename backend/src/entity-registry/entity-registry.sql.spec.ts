@@ -107,9 +107,13 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
   });
   it('lists each tie with its role and keys funded entity images by what they draw (#798)', async () => {
     const [page] = await db.query<
-      Array<{ total: string; data: Array<{ id: string; role: string }> }>
+      Array<{
+        total: string;
+        data: Array<{ id: string; role: string; shared: boolean }>;
+      }>
     >(ENTITY_ACTIONS_SQL, ['ent_intersect', 'mainnet', 100, 0]);
     const roles = page.data.map((tie) => tie.role);
+    expect(page.data.filter((tie) => tie.shared)).toEqual([]);
     expect(Number(page.total)).toBe(78);
     expect(roles.filter((role) => role === 'recipient')).toHaveLength(5);
     expect(roles.filter((role) => role === 'administrator')).toHaveLength(73);
@@ -164,9 +168,26 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
         VALUES('ent_intersect','mainnet',$1,'public_record','2026-12-21','fixture')`,
         [`${'e'.repeat(64)}#0`],
       );
-      expect((await prints()).get('intersect')).not.toBe(
-        before.get('intersect'),
+      const tied = (await prints()).get('intersect');
+      expect(tied).not.toBe(before.get('intersect'));
+      // A second recipient shares the payout: both images and the tie row change (#499).
+      await r.query(
+        `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
+        VALUES('ent_amaru','mainnet',$1,'public_record','2026-12-21','fixture')`,
+        [`${'e'.repeat(64)}#0`],
       );
+      expect((await prints()).get('intersect')).not.toBe(tied);
+      const [shared] = await r.query(ENTITY_ACTIONS_SQL, [
+        'ent_intersect',
+        'mainnet',
+        100,
+        0,
+      ]);
+      expect(
+        shared.data
+          .filter((tie: { shared: boolean }) => tie.shared)
+          .map((tie: { id: string }) => tie.id),
+      ).toEqual([`${'e'.repeat(64)}#0`]);
     } finally {
       await r.rollbackTransaction();
       await r.release();

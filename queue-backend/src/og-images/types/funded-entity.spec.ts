@@ -44,6 +44,7 @@ const tie = (
   type: 'treasury-withdrawal',
   status: 'enacted',
   role: 'recipient',
+  shared: false,
   ...overrides,
 });
 const action = (
@@ -158,6 +159,37 @@ describe('funded entity OG image', () => {
     });
     // The repeated tie is read once; the others are never read.
     expect(read.action).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves a payout shared with another entity out of both figures and counts it (#499)', async () => {
+    const read = reader(entity(), [
+      tie('a540'),
+      tie('a580', { shared: true }),
+      tie('a609', { shared: true }),
+      tie('a609', { shared: true }),
+      tie('a580', { shared: true, role: 'administrator' }),
+    ]);
+    const data = await fundedEntityType(read).load(SLUG);
+    expect(data).toMatchObject({
+      totalReceived: `₳${NB}1.33M`,
+      latestPayout: `₳${NB}1,330,000`,
+      latestEpoch: 540,
+      sharedPayouts: 2,
+    });
+    // A shared action is never read: its amount is not this entity's alone.
+    expect(read.action).toHaveBeenCalledTimes(1);
+    expect(texts(renderFundedEntity(data))).toContain(
+      'since epoch 540 · +2 shared',
+    );
+  });
+
+  it('draws dashes and names the sharing when every payout is shared', () => {
+    const drawn = texts(renderFundedEntity(fundedEntityOg(entity(), [], 1)));
+    expect(drawn.slice(5, 8)).toEqual([
+      'Total received',
+      '—',
+      '1 shared payout, not split',
+    ]);
   });
 
   it('adds withdrawals enacted in the same epoch into one latest payout', () => {

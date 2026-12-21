@@ -14,13 +14,15 @@ export const FUNDED_ENTITY_OG_WATCH_INTERVAL_MS = 15 * 60_000;
 /**
  * Per entity, a digest of exactly what its image draws from the registry:
  * name, kind, funding groups (the MBO group chip) and the actions it
- * receives. Claim status, links and descriptions are not drawn, so editing
+ * receives, each marked when another entity receives it too. Claim status, links and descriptions are not drawn, so editing
  * them queues nothing.
  */
 export const FUNDED_ENTITY_FINGERPRINTS_SQL = `SELECT e.slug, md5(concat_ws('|', e.kind,
   (SELECT d.value#>>'{}' FROM entity_details d WHERE d.entity_id=e.id AND d.field='name'),
   (SELECT string_agg(g.group_slug, ',' ORDER BY g.group_slug) FROM entity_groups g WHERE g.entity_id=e.id),
-  (SELECT string_agg(t.action_ref, ',' ORDER BY t.action_ref) FROM entity_governance_actions t
+  (SELECT string_agg(t.action_ref || CASE WHEN EXISTS(SELECT 1 FROM entity_governance_actions o
+      WHERE o.network=t.network AND o.action_ref=t.action_ref AND o.entity_id<>t.entity_id AND o.role='recipient')
+      THEN ':shared' ELSE '' END, ',' ORDER BY t.action_ref) FROM entity_governance_actions t
     WHERE t.entity_id=e.id AND t.network=$1 AND t.role='recipient'))) AS print
   FROM entities e ORDER BY e.slug`;
 
