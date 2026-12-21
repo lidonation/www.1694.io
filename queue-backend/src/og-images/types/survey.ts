@@ -294,10 +294,22 @@ export function surveyOg(
   };
 }
 
-/** Cancelled, or closed with its final tally: never changes again. */
+/** Roles whose responses carry stake: DReps, SPOs and stakeholders. */
+const STAKE_ROLES: ReadonlySet<number> = new Set([0, 1, 3]);
+
+/**
+ * Cancelled, or closed with its final tally: never changes again. A final
+ * render that missed its stake figures (weighting briefly unavailable) is not
+ * frozen, so the next render can still add them.
+ */
 export const surveyFrozen = (data: SurveyOg) =>
   data.status === 'cancelled' ||
-  (data.status === 'closed' && data.phase === 'final');
+  (data.status === 'closed' &&
+    data.phase === 'final' &&
+    (!data.turnout ||
+      data.turnout.responses === 0 ||
+      !STAKE_ROLES.has(data.turnout.role) ||
+      data.turnout.stake !== null));
 
 function turnoutPiece(turnout: SurveyTurnout) {
   const note = [

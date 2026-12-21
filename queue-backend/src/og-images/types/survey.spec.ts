@@ -266,6 +266,17 @@ describe('survey OG image', () => {
     expect(frozen('closed', 'provisional')).toBe(false);
     expect(frozen('closed', 'final')).toBe(true);
     expect(frozen('cancelled', 'provisional')).toBe(true);
+    // A final render without its stake figures stays open to a later fix.
+    const countsOnly = surveyOg(
+      detail({ status: 'closed' }),
+      tally([drepRole({ stake: undefined })], 'final'),
+    );
+    expect(definition.cadence.frozen?.(countsOnly)).toBe(false);
+    const committee = surveyOg(
+      detail({ status: 'closed', eligible_roles: [2] }),
+      tally([drepRole({ role: 2, stake: undefined })], 'final'),
+    );
+    expect(definition.cadence.frozen?.(committee)).toBe(true);
   });
 
   it('renders the final tally once on close, then the sweep leaves it', async () => {
