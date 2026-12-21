@@ -5,9 +5,22 @@ import {
   governanceSessionKey,
   setGovernanceSession,
   verifiedRolesKey,
-  votingCenterSession,
 } from '@/components/votingCenter/useVotingCenter';
 import axiosInstance from '@/services/axiosInstance';
+
+/**
+ * The session notifications act for. Unlike the Voting Center, a stake key
+ * delegated to Always Abstain, No Confidence or only a pool still counts as a
+ * delegator: following DReps and hearing about new actions need no DRep.
+ */
+export function notificationSession<
+  T extends GovernanceSession | null | undefined,
+>(data: T): T | null {
+  if (!data) return data;
+  if (data.role === 'stakeholder')
+    return { ...data, role: 'delegator' as const };
+  return data.role === 'keyholder' ? null : data;
+}
 
 export type SessionEcho = Pick<GovernanceSession, 'role' | 'credential'>;
 
@@ -26,13 +39,13 @@ export async function readForNotificationSession<T>(
     governanceSessionKey,
   );
   const cached = state?.data;
-  const active = votingCenterSession(cached);
+  const active = notificationSession(cached);
   const verified = client.getQueryData<GovernanceSession[]>(verifiedRolesKey);
   // Any verified role may be read, not only the active one.
   const held =
     sameIdentity(active, session) ||
     (verified ?? []).some((role) =>
-      sameIdentity(votingCenterSession(role), session),
+      sameIdentity(notificationSession(role), session),
     );
   if (
     state?.fetchStatus === 'fetching' ||

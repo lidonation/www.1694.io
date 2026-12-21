@@ -139,7 +139,8 @@ test('a delegated stakeholder session reads its settings as the delegator the AP
   expect(screen.queryByText(/could not load/i)).toBeNull();
 });
 
-test('a stakeholder session without a delegation points to the Voting Center', async () => {
+test('an Always Abstain stakeholder session reads its settings as a delegator', async () => {
+  const delegator = { role: 'delegator', credential: 'stake-a' };
   get.mockImplementation(async (path) => {
     if (path === '/auth/governance/session')
       return {
@@ -149,24 +150,34 @@ test('a stakeholder session without a delegation points to the Voting Center', a
           expiresAt: '2027-01-01T00:00:00Z',
         },
       };
-    return { data: {} };
+    if (path === '/voting-center/telegram')
+      return { data: { ...telegram(), ...delegator } };
+    if (path === '/voting-center/notification-preferences')
+      return { data: { ...delegator, events: [] } };
+    return {
+      data: { ...delegator, enabled: true, items: [{ drep: 'drep1abc' }] },
+    };
   });
   mount();
+  expect(await screen.findByText('drep1abc')).toBeVisible();
   expect(
-    await screen.findByRole('link', { name: 'Go to the Voting Center' }),
-  ).toBeVisible();
-  expect(settingsReads()).toEqual([]);
+    screen.queryByRole('heading', { name: 'Confirm your wallet' }),
+  ).toBeNull();
+  expect(settingsReads().length).toBeGreaterThan(0);
 });
 
-test('without a governance session the page points to the Voting Center', async () => {
+test('without a governance session the page asks for a wallet signature here', async () => {
   get.mockImplementation(async (path) => {
     if (path === '/auth/governance/session') throw responseError(401);
     return { data: {} };
   });
   mount();
-  expect(
-    await screen.findByRole('link', { name: 'Go to the Voting Center' }),
-  ).toBeVisible();
+  const confirm = await screen.findByRole('button', {
+    name: 'Confirm with wallet',
+  });
+  expect(screen.queryByRole('link', { name: /voting center/i })).toBeNull();
+  fireEvent.click(confirm);
+  expect(getRoleMenuState().signingIn).toBe('stakeholder');
   expect(get.mock.calls.map(([path]) => path)).toEqual([
     '/auth/governance/session',
   ]);
@@ -202,13 +213,10 @@ test.each(['notification-preferences', 'subscriptions', 'telegram', 'discord'])(
     });
     mount();
     const verify = await screen.findByRole('button', {
-      name: 'Verify your governance session',
+      name: 'Confirm your wallet',
     });
     fireEvent.click(verify);
     expect(getRoleMenuState().signingIn).toBe('drep');
-    expect(
-      screen.getByRole('link', { name: 'Go to the Voting Center' }),
-    ).toHaveAttribute('href', '/en/voting-center');
   },
 );
 
@@ -224,10 +232,7 @@ test('a temporary preferences failure leaves an exit and can be retried without 
     await screen.findByText('We could not load your preferences.'),
   ).toBeVisible();
   expect(
-    screen.getByRole('link', { name: 'Go to the Voting Center' }),
-  ).toBeVisible();
-  expect(
-    screen.queryByRole('button', { name: 'Verify your governance session' }),
+    screen.queryByRole('button', { name: 'Confirm your wallet' }),
   ).not.toBeInTheDocument();
   const grid = within(screen.getByRole('region', { name: 'What goes where' }));
   fireEvent.click(grid.getByRole('button', { name: 'Try again' }));

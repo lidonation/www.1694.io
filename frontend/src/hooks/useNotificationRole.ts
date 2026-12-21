@@ -2,10 +2,8 @@
 
 import { useSyncExternalStore } from 'react';
 import type { GovernanceSession } from '@/auth/governanceSession';
-import {
-  useVerifiedRoles,
-  votingCenterSession,
-} from '@/components/votingCenter/useVotingCenter';
+import { useVerifiedRoles } from '@/components/votingCenter/useVotingCenter';
+import { notificationSession } from '@/hooks/notificationSession';
 
 const roleOrder = ['drep', 'committee', 'spo', 'delegator'] as const;
 const storageKey = 'notification-role';
@@ -64,7 +62,7 @@ export function notificationRoles(
 ) {
   const roles: GovernanceSession[] = [];
   for (const candidate of [active, ...verified]) {
-    const role = votingCenterSession(candidate);
+    const role = notificationSession(candidate);
     if (
       role &&
       !roles.some(

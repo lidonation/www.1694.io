@@ -46,7 +46,10 @@ export function NotificationSubscriptions({
         <h2 className="type-body-strong">{s('verifyTitle')}</h2>
         <p className="type-body text-text-secondary mt-1">{t('verify')}</p>
         <div className="mt-3">
-          <Button variant="secondary" href="/voting-center">
+          <Button
+            variant="secondary"
+            onClick={() => startRoleSignIn('stakeholder')}
+          >
             {s('verifyAction')}
           </Button>
         </div>

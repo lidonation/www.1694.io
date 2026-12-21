@@ -68,11 +68,11 @@ beforeEach(() => {
 test('requires a verified session and never claims Telegram is connected', () => {
   mount(null);
   expect(
-    screen.getByRole('heading', { name: 'Verify your governance session' }),
+    screen.getByRole('heading', { name: 'Confirm your wallet' }),
   ).toBeVisible();
   expect(
-    screen.getByRole('link', { name: 'Go to the Voting Center' }),
-  ).toHaveAttribute('href', '/en/voting-center');
+    screen.getByRole('button', { name: 'Confirm with wallet' }),
+  ).toBeVisible();
   expect(screen.queryByText('Connected')).not.toBeInTheDocument();
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   expect(axiosInstance.get).not.toHaveBeenCalled();

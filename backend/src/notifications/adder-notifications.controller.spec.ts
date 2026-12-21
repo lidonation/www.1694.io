@@ -64,7 +64,7 @@ const subscriptions = {
   remove: vi.fn(),
 };
 const sessions = {
-  require: vi.fn().mockResolvedValue(owner),
+  requireNotificationOwner: vi.fn().mockResolvedValue(owner),
   verifiedIdentities: vi.fn().mockResolvedValue([owner]),
 };
 
@@ -104,7 +104,7 @@ afterAll(async () => {
 });
 beforeEach(() => {
   vi.clearAllMocks();
-  sessions.require.mockReset().mockResolvedValue(owner);
+  sessions.requireNotificationOwner.mockReset().mockResolvedValue(owner);
   sessions.verifiedIdentities.mockReset().mockResolvedValue([owner]);
 });
 
@@ -153,7 +153,9 @@ describe('notification route authentication with production middleware', () => {
       .post('/voting-center/subscriptions')
       .send({ ...owner, drep: 'drep1' })
       .expect(403);
-    sessions.require.mockRejectedValue(new UnauthorizedException());
+    sessions.requireNotificationOwner.mockRejectedValue(
+      new UnauthorizedException(),
+    );
     await request(app.getHttpServer() as Server)
       .get('/voting-center/subscriptions')
       .expect(401);
@@ -307,7 +309,9 @@ describe('Discord consent callback', () => {
   });
 
   it('requires a verified session for status', async () => {
-    sessions.require.mockRejectedValueOnce(new UnauthorizedException());
+    sessions.requireNotificationOwner.mockRejectedValueOnce(
+      new UnauthorizedException(),
+    );
     await request(app.getHttpServer() as Server)
       .get('/voting-center/discord')
       .expect(401);
