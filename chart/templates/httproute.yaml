@@ -20,6 +20,14 @@ spec:
     - {{ . | quote }}
   {{- end }}
   rules:
+    # Rendered OG images (/og/<type>/<id>/<hash>.png) come from the backend;
+    # static files directly under /og/ (the branded fallback) stay on the frontend.
+    - matches:
+        - path: {type: RegularExpression, value: "^/og/[a-z][a-z0-9-]*/"}
+      filters: {{- include "www-1694.gateway.securityHeaders" . | nindent 8 }}
+      backendRefs:
+        - name: "{{ $.Chart.Name }}-backend-service"
+          port: 80
     - matches:
         - path: {type: PathPrefix, value: /}
       filters: {{- include "www-1694.gateway.securityHeaders" . | nindent 8 }}
