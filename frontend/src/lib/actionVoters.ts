@@ -62,5 +62,21 @@ export type GovernanceActionVoters = {
   cast: number | null;
   rows: GovernanceActionVote[];
 };
+/**
+ * DRep votes that carry a rationale, in the order they were submitted.
+ * `truncated` is true when more DRep votes exist than the read covers.
+ */
+export type RationaleVote = GovernanceActionVote & {
+  rationale: NonNullable<GovernanceActionVote['rationale']>;
+};
+export type RationalesRead =
+  | { kind: 'ok'; rows: RationaleVote[]; truncated: boolean }
+  | { kind: 'unavailable' };
 export type WhoVotedRead =
-  { kind: 'ok'; bodies: GovernanceActionVoters[] } | { kind: 'unavailable' };
+  | {
+      kind: 'ok';
+      bodies: GovernanceActionVoters[];
+      /** Null or absent when DReps do not vote on the action. */
+      rationales?: RationalesRead | null;
+    }
+  | { kind: 'unavailable' };

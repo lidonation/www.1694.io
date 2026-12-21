@@ -29,7 +29,7 @@ function voterName(body: VoterBody, row: GovernanceActionVote) {
  * Name and ID of one voter. Only a DRep has a page on 1694.io, and only when
  * its ID is a DRep ID: an off-chain alias that is not one stays plain text.
  */
-function Voter({
+export function Voter({
   body,
   row,
   scriptLabel,

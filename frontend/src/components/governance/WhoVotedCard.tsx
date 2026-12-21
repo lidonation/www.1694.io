@@ -21,6 +21,8 @@ import {
 } from '@/lib/actionVoters';
 import { ActionVoterTable } from './ActionVoterTable';
 import { VotingBodySwitch } from './VotingBodySwitch';
+import { DRepRationaleList } from './DRepRationaleList';
+import { Tabs } from '@/components/ui/Tabs';
 
 function VotersPanel({ voters }: { voters: GovernanceActionVoters }) {
   const t = useTranslations('governanceActionVoters');
@@ -69,9 +71,11 @@ function Unavailable({
 
 function WhoVotedFrame({
   badge,
+  title = 'title',
   children,
 }: {
   badge?: ReactNode;
+  title?: 'title' | 'titleWithRationales';
   children: ReactNode;
 }) {
   const t = useTranslations('governanceActionVoters');
@@ -83,7 +87,7 @@ function WhoVotedFrame({
     >
       <div className="gap-space-2 flex flex-wrap items-center">
         <h2 id={titleId} className="type-title-md">
-          {t('title')}
+          {t(title)}
         </h2>
         {badge}
       </div>
@@ -104,6 +108,7 @@ export function WhoVotedCard({
   const { refresh } = useRouter();
   const [refreshing, startRefresh] = useTransition();
   const [chosen, setChosen] = useState<VoterBody | null>(null);
+  const [view, setView] = useState<'votes' | 'rationales'>('votes');
   // Without a known voting body there is no telling whether anyone voted.
   if (read.kind === 'ok' && !read.bodies.length) return null;
   let content: ReactNode;
@@ -149,7 +154,35 @@ export function WhoVotedCard({
         </div>
       );
   }
-  return <WhoVotedFrame>{content}</WhoVotedFrame>;
+  const rationales = read.kind === 'ok' ? read.rationales : null;
+  if (!rationales) return <WhoVotedFrame>{content}</WhoVotedFrame>;
+  return (
+    <WhoVotedFrame title="titleWithRationales">
+      <Tabs
+        label={t('viewLabel')}
+        value={view}
+        onValueChange={(next) =>
+          setView(next === 'rationales' ? 'rationales' : 'votes')
+        }
+        tabs={[
+          { value: 'votes', label: t('votesTab'), content },
+          {
+            value: 'rationales',
+            label:
+              rationales.kind === 'ok'
+                ? t(
+                    rationales.truncated
+                      ? 'rationalesTabCountTruncated'
+                      : 'rationalesTabCount',
+                    { count: rationales.rows.length },
+                  )
+                : t('rationalesTab'),
+            content: <DRepRationaleList read={rationales} />,
+          },
+        ]}
+      />
+    </WhoVotedFrame>
+  );
 }
 
 const castVote = { Yes: 'yes', No: 'no', Abstain: 'abstain' } as const;

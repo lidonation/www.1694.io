@@ -3184,7 +3184,20 @@
     "offChainVotes": "{count, plural, one {# DRep hat in Ekklesia abgestimmt} other {# DReps haben in Ekklesia abgestimmt}}, nach Stimmgewicht absteigend. Off-Chain-Stimmen, wie Ekklesia sie meldet; das Ergebnis oben ist die zertifizierte Auszählung.",
     "noOffChainVotes": "In Ekklesia wurden keine DRep-Stimmen erfasst.",
     "noOffChainVotesHelp": "Die Wählerdaten von Ekklesia enthalten keine DRep-Stimme zu diesem Vorschlag.",
-    "pages": "Wählerseiten"
+    "pages": "Wählerseiten",
+    "titleWithRationales": "Wer abgestimmt hat & Begründungen",
+    "viewLabel": "Stimmen oder Begründungen",
+    "votesTab": "Abstimmungen",
+    "rationalesTab": "Begründungen",
+    "rationalesTabCount": "Begründungen ({count, number})",
+    "rationalesTabCountTruncated": "Begründungen ({count, number}+)",
+    "rationalesOrder": "{count, plural, one {# DRep-Begründung} other {# DRep-Begründungen}}, in der Reihenfolge, in der die Stimmen abgegeben wurden.",
+    "rationalesTruncated": "Nur die ersten 1.000 DRep-Stimmen werden gelesen.",
+    "rationaleOrder": "{position, number, ::group-off}",
+    "noRationales": "Noch keine DRep hat eine Begründung veröffentlicht.",
+    "noRationalesHelp": "Wenn eine DRep mit einer Begründung abstimmt, wird sie hier in der Reihenfolge der Abgabe aufgeführt.",
+    "rationalesUnavailable": "Wir konnten die Begründungen nicht laden. Die Stimmen sind davon nicht betroffen.",
+    "rationalePages": "Begründungsseiten"
   },
   "governanceActionDetail": {
     "copyLink": "Link kopieren",

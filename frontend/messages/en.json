@@ -3675,7 +3675,20 @@
     "offChainVotes": "{count, plural, one {# DRep voted in Ekklesia} other {# DReps voted in Ekklesia}}, highest voting power first. Off-chain votes as Ekklesia reports them; the result above is the certified tally.",
     "noOffChainVotes": "No DRep votes were recorded in Ekklesia.",
     "noOffChainVotesHelp": "Ekklesia's voter records list no DRep vote on this proposal.",
-    "pages": "Voter pages"
+    "pages": "Voter pages",
+    "titleWithRationales": "Who voted & rationales",
+    "viewLabel": "Votes or rationales",
+    "votesTab": "Votes",
+    "rationalesTab": "Rationales",
+    "rationalesTabCount": "Rationales ({count, number})",
+    "rationalesTabCountTruncated": "Rationales ({count, number}+)",
+    "rationalesOrder": "{count, plural, one {# DRep rationale} other {# DRep rationales}}, in the order the votes were submitted.",
+    "rationalesTruncated": "Only the first 1,000 DRep votes are read.",
+    "rationaleOrder": "{position, number, ::group-off}",
+    "noRationales": "No DRep has published a rationale yet.",
+    "noRationalesHelp": "When a DRep votes with a rationale, it is listed here in the order it was submitted.",
+    "rationalesUnavailable": "We could not load the rationales. The votes are not affected.",
+    "rationalePages": "Rationale pages"
   },
   "pulse": {
     "treasuryDonation": "Treasury donation",

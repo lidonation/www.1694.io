@@ -284,8 +284,16 @@ test('record and votes frames derive titles and body-default canonicals from the
   expect(
     vi
       .mocked(getGovernanceActionVotes)
-      .mock.calls.map(([, state]) => state.body),
+      .mock.calls.filter(([, state]) => state.sort === 'newest')
+      .map(([, state]) => state.body),
   ).toEqual(['dreps', 'pools', 'committee']);
+  // DRep rationales are read oldest first: the order they were submitted.
+  expect(
+    vi
+      .mocked(getGovernanceActionVotes)
+      .mock.calls.filter(([, state]) => state.sort === 'oldest')
+      .map(([, state]) => state.body),
+  ).toEqual(['dreps']);
   unmount();
   render(
     <NextIntlClientProvider locale="en" messages={messages}>

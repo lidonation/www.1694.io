@@ -3184,7 +3184,20 @@
     "offChainVotes": "{count, plural, other {# 人の DRep が Ekklesia で投票}}しました（投票力の大きい順）。Ekklesia が報告したオフチェーン投票です。上の結果は認証済みの集計です。",
     "noOffChainVotes": "Ekklesia に記録された DRep の投票はありません。",
     "noOffChainVotesHelp": "Ekklesia の投票者記録には、この提案への DRep の投票がありません。",
-    "pages": "投票者のページ"
+    "pages": "投票者のページ",
+    "titleWithRationales": "投票者と根拠",
+    "viewLabel": "投票または根拠",
+    "votesTab": "投票",
+    "rationalesTab": "根拠",
+    "rationalesTabCount": "根拠 ({count, number})",
+    "rationalesTabCountTruncated": "根拠 ({count, number}+)",
+    "rationalesOrder": "{count, plural, other {# 件のDRepの根拠}}、投票が提出された順。",
+    "rationalesTruncated": "最初の1,000件のDRep投票のみを読み込みます。",
+    "rationaleOrder": "{position, number, ::group-off}",
+    "noRationales": "まだ根拠を公開したDRepはいません。",
+    "noRationalesHelp": "DRepが根拠付きで投票すると、提出された順にここに表示されます。",
+    "rationalesUnavailable": "根拠を読み込めませんでした。投票には影響ありません。",
+    "rationalePages": "根拠のページ"
   },
   "governanceActionDetail": {
     "copyLink": "リンクをコピー",

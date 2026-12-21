@@ -438,3 +438,93 @@ test.each(['light', 'dark'])(
     await expectNoAxeViolations(container);
   },
 );
+
+test('with DRep rationales the card is Who voted & rationales, listing them in submitted order', async () => {
+  const rationale = (n: number) => ({
+    url: `https://example.com/${n}.json`,
+    hash: null,
+  });
+  const rows = Array.from({ length: 30 }, (_, i) =>
+    vote(drepId((i % 9) + 1).slice(0, 57) + String(i % 10), {
+      name: `DRep ${i + 1}`,
+      rationale: rationale(i + 1),
+    }),
+  );
+  const { container } = view({
+    ...ok(dreps),
+    rationales: { kind: 'ok', rows, truncated: false },
+  } as WhoVotedRead);
+  expect(
+    screen.getByRole('heading', { level: 2, name: 'Who voted & rationales' }),
+  ).toBeInTheDocument();
+  expect(tabs()).toEqual(['Votes', 'Rationales (30)', 'DReps (207)']);
+  chooseTab('Rationales (30)');
+  expect(
+    screen.getByText(
+      '30 DRep rationales, in the order the votes were submitted.',
+    ),
+  ).toBeInTheDocument();
+  const items = within(container.querySelector('ol')!).getAllByRole('listitem');
+  expect(items).toHaveLength(24);
+  expect(items[0]).toHaveTextContent('#1');
+  expect(items[0]).toHaveTextContent('DRep 1');
+  expect(items[23]).toHaveTextContent('DRep 24');
+  await expectNoAxeViolations(container);
+});
+
+test('without a rationales read the card keeps its Who voted title and no view tabs', () => {
+  view(ok(dreps));
+  expect(
+    screen.getByRole('heading', { level: 2, name: 'Who voted' }),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole('tab', { name: 'Votes' })).toBeNull();
+});
+
+test('a failed rationales read leaves the votes tab working', () => {
+  view({ ...ok(dreps), rationales: { kind: 'unavailable' } } as WhoVotedRead);
+  chooseTab('Rationales');
+  expect(
+    screen.getByText(
+      'We could not load the rationales. The votes are not affected.',
+    ),
+  ).toBeInTheDocument();
+});
+
+test('a truncated rationales read marks the tab count as a lower bound', () => {
+  const rows = [
+    vote(drepId(1), {
+      name: 'DRep 1',
+      rationale: { url: 'https://example.com/1.json', hash: null },
+    }),
+  ];
+  view({
+    ...ok(dreps),
+    rationales: { kind: 'ok', rows, truncated: true },
+  } as WhoVotedRead);
+  chooseTab('Rationales (1+)');
+  expect(
+    screen.getByText('Only the first 1,000 DRep votes are read.', {
+      exact: false,
+    }),
+  ).toBeInTheDocument();
+});
+
+test('an unhashed rationale with no openable address says so instead of rendering nothing', () => {
+  const rows = [
+    vote(drepId(1), {
+      name: 'DRep 1',
+      rationale: { url: 'ftp://example.com/1.json', hash: null },
+    }),
+  ];
+  view({
+    ...ok(dreps),
+    rationales: { kind: 'ok', rows, truncated: false },
+  } as WhoVotedRead);
+  chooseTab('Rationales (1)');
+  expect(
+    screen.getByText('The rationale file could not be loaded.'),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole('link', { name: /Open the rationale file/ }),
+  ).toBeNull();
+});
