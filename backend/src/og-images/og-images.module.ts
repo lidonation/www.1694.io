@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { BullModule } from '@nestjs/bullmq';
 import { ActionSurveysModule } from '../action-surveys/action-surveys.module';
 import { PrivateUploadStore } from '../attachment/private-upload.store';
@@ -24,7 +24,7 @@ import { VoterOgWatch } from './voter-og.watch';
     BullModule.registerQueue({ name: OG_QUEUE }),
     GatewayActionsModule,
     BlockfrostModule,
-    ActionSurveysModule,
+    forwardRef(() => ActionSurveysModule),
   ],
   controllers: [OgImagesController],
   providers: [
