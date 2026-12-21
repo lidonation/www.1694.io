@@ -1,47 +1,13 @@
 import type {
-  AdaContext,
   FormattingPreferences,
-  AmountValue,
   InstantValue,
 } from './valueFormatters.types';
 
-const adaFormatters = new Map<string, Intl.NumberFormat>();
-
-export function adaValue(
-  value: AmountValue,
-  locale: string,
-  preference: FormattingPreferences['adaAmounts'],
-  context: AdaContext,
-): string {
-  if (
-    value === null ||
-    value === undefined ||
-    (typeof value === 'string' &&
-      !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value)) ||
-    !Number.isFinite(Number(value))
-  )
-    return '—';
-  const compact =
-    context === 'headline' || (context === 'list' && preference === 'short');
-  const maximumFractionDigits = context === 'signing' ? 6 : 2;
-  const key = JSON.stringify([locale, compact, maximumFractionDigits]);
-  let formatter = adaFormatters.get(key);
-  if (!formatter) {
-    formatter = new Intl.NumberFormat(
-      locale,
-      compact
-        ? { notation: 'compact', maximumFractionDigits: 2 }
-        : { minimumFractionDigits: 2, maximumFractionDigits },
-    );
-    if (adaFormatters.size >= 32) {
-      const oldest = adaFormatters.keys().next().value;
-      if (oldest !== undefined) adaFormatters.delete(oldest);
-    }
-    adaFormatters.set(key, formatter);
-  }
-  // Intl preserves decimal strings, unlike an intermediate Number conversion.
-  return `₳\u00a0${formatter.format(value as number | bigint)}`;
-}
+// One implementation for the site and the OG renderer (#803).
+export {
+  adaValue,
+  lovelaceAdaValue,
+} from '../../../packages/og-kit/src/format';
 
 export function instant(value: InstantValue): Date | null {
   if (value === null || value === undefined || value === '') return null;
@@ -124,13 +90,4 @@ export function timeOfDayValue(
     timeZone,
     timeZoneName: 'short',
   }).format(date);
-}
-
-export function lovelaceAdaValue(value: AmountValue): string | null {
-  if (value === null || value === undefined || !/^-?\d+$/.test(String(value)))
-    return null;
-  if (typeof value === 'number' && !Number.isSafeInteger(value)) return null;
-  const raw = BigInt(value);
-  const absolute = raw < BigInt(0) ? -raw : raw;
-  return `${raw < BigInt(0) ? '-' : ''}${absolute / BigInt(1000000)}.${(absolute % BigInt(1000000)).toString().padStart(6, '0')}`;
 }

@@ -141,6 +141,9 @@ cache:
         - backend/src/action-surveys/cip179-answers.contract.ts
         - backend/src/funding-groups/data/catalogue.json
         - backend/src/funding-groups/data/catalogue-v2.json
+        # Shared OG formatters and type names (#803), imported directly.
+        - packages/og-kit/src/format.ts
+        - packages/og-queue/src/og-types.ts
       interruptible: false
 
 .backend_build_rules:
@@ -186,6 +189,7 @@ cache:
         - chart/**/*
         - cms/src/site-display.contract.ts
         - docs/specs/ui-ux/assets/tokens.json
+        - docs/specs/ui-ux/assets/brand/1694-wordmark-dark.svg
         - ci/check-ipfs-settings.sh
         - ci/check-cardano-settings.sh
         - ci/prepare-cardano-env.sh
@@ -212,6 +216,7 @@ cache:
         - chart/**/*
         - cms/src/site-display.contract.ts
         - docs/specs/ui-ux/assets/tokens.json
+        - docs/specs/ui-ux/assets/brand/1694-wordmark-dark.svg
         - ci/check-ipfs-settings.sh
         - ci/check-cardano-settings.sh
         - ci/prepare-cardano-env.sh
@@ -673,6 +678,7 @@ test_deploy_config:
         - chart/**/*
         - cms/src/site-display.contract.ts
         - docs/specs/ui-ux/assets/tokens.json
+        - docs/specs/ui-ux/assets/brand/1694-wordmark-dark.svg
         - ci/**/*
         - .dockerignore
         - .gitlab-ci.yml

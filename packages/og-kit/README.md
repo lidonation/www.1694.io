@@ -1,0 +1,37 @@
+# og-kit
+
+The Rich OG component kit (#803): the pieces every object preview image is built
+from, drawn to the Penpot boards under *Rich OG kit* in
+[1694.io — 43 Rich OG templates](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=8321984b-5427-800d-8009-209a9c75b8a1&page-id=8321984b-5427-800d-8009-209a9c75b8a2).
+
+- `kit.ts`: `ogFrame`, `brandHeader`, `title`, `statusChip`, `figureSlot`,
+  `thresholdBar`, `turnoutBar`, `avatar`, `footer`, plus `row` and `spacer`.
+  satori elements built with `h()`; flexbox and inline styles only.
+- `tokens.ts`: dark-theme colours, spacing, radii and font names read from
+  `docs/specs/ui-ux/assets/tokens.json`, the same source as the site's CSS.
+- `format.ts`: ADA, percentage, count, epoch and threshold formatting. The
+  frontend imports this file directly (`lib/valueFormatters`, `lib/votingPowerShare`,
+  `lib/governanceThreshold` re-export it), so a figure reads the same on the page
+  and in its image. Keep it dependency-free.
+
+Rules:
+
+- Object images use kit pieces only. A new visual piece goes in `kit.ts` with a
+  fixture in `queue-backend/src/og-images/og-kit.spec.ts` first, then a type uses it.
+- satori cannot render the site's React/MUI components; share data, formatters
+  and tokens, never page components.
+
+`scripts/sync-shared-packages.mjs` copies `src/` into
+`queue-backend/src/og-images/kit/` and generates `generated/design-tokens.ts` and
+`generated/wordmark-dark.ts` from the docs assets; edit the sources, not the copies.
+
+## Adding an OG type
+
+1. Write `queue-backend/src/og-images/types/<type>.ts` with `defineOgType({ type,
+   load, hashInput, cadence, render })`, composing `render` from the kit.
+2. Add it to `OG_TYPE_DEFINITIONS` in `queue-backend/src/og-images/types/index.ts`
+   and its name to `OG_TYPE_NAMES` in `packages/og-queue/src/og-types.ts`.
+
+The render queue, the `/og` endpoint allow-list and the frontend metadata helper
+all read the registry; nothing else branches on type. The worker refuses to boot
+if the definitions and the names disagree.
