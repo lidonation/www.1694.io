@@ -352,6 +352,7 @@ export function SurveyAnswerSubmit({
         credential={draft.identity.credential}
         wallet={offlineBuild.wallet}
         preferOfflinePayment={offlineBuild.payOffline}
+        onConfirmed={onConfirmed}
         reset={() => {
           setOfflineBuild(undefined);
           setStep(3);

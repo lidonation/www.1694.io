@@ -33,6 +33,17 @@ type Batch = { transactions: SigningTransaction[] };
 const inProgress = (state?: string) =>
   state === 'pending' || state === 'submitted';
 
+/** Tells the page once a wallet- or offline-signed transaction is on chain. */
+function useReportConfirmed(
+  txHash: string,
+  confirmed: boolean,
+  onConfirmed?: (hash: string) => void,
+) {
+  useEffect(() => {
+    if (confirmed) onConfirmed?.(txHash);
+  }, [txHash, confirmed, onConfirmed]);
+}
+
 function Published({ build }: { build: SurveyBuild }) {
   const t = useTranslations('surveyBuilder');
   const pathname = usePathname();
@@ -148,9 +159,7 @@ export function SurveyWalletProgress({
         : false,
   });
   const confirmed = status.data?.state === 'confirmed';
-  useEffect(() => {
-    if (confirmed) onConfirmed?.(build.txHash);
-  }, [build.txHash, confirmed, onConfirmed]);
+  useReportConfirmed(build.txHash, confirmed, onConfirmed);
   if (confirmed) return copy.confirmed;
   return (
     <Progress
@@ -169,6 +178,7 @@ type OfflineProps = {
   /** Absent when 1694.io pays the fee and there is nothing for a wallet to sign. */
   wallet?: CardanoApiWallet;
   reset: () => void;
+  onConfirmed?: (hash: string) => void;
 };
 
 export function SurveyOfflineSigning({
@@ -197,6 +207,7 @@ export function SurveyOfflineProgress({
   reset,
   copy,
   preferOfflinePayment,
+  onConfirmed,
 }: OfflineProps & {
   build: { batchId: string; txHash: string };
   copy: OutcomeCopy;
@@ -242,7 +253,9 @@ export function SurveyOfflineProgress({
       }
     },
   };
-  if (batch.data?.state === 'confirmed') return copy.confirmed;
+  const confirmed = batch.data?.state === 'confirmed';
+  useReportConfirmed(build.txHash, confirmed, onConfirmed);
+  if (confirmed) return copy.confirmed;
   if (
     batch.data &&
     ['expired', 'rejected', 'pending', 'submitted'].includes(batch.data.state)
