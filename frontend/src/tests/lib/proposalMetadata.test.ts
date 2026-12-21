@@ -1,5 +1,7 @@
 import { cycleProposalListSchema } from '@/lib/cycleProposalList';
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
+import { OG_FALLBACK_IMAGE } from '@/lib/ogImage';
+import type { ProposalDetailResult } from '@/lib/proposalDetail';
 import {
   proposalListMetadata,
   proposalDetailMetadata,
@@ -102,4 +104,46 @@ test('ad-click and campaign tags alone keep a page indexable', () => {
     expect(
       proposalListMetadata('en', { page: '2', [key]: 'x' }).robots,
     ).not.toEqual({ index: false, follow: true });
+});
+
+describe('budget proposal OG card (#796)', () => {
+  const found = {
+    status: 'found',
+    value: { sourceFailed: false, record: null },
+  } as unknown as ProposalDetailResult;
+  const hash = 'ab12'.repeat(8);
+  const id = `${'f'.repeat(64)}#4`;
+
+  test('links the stored content-hashed image of a found proposal', () => {
+    const meta = proposalDetailMetadata('en', id, found, 'Proposal', hash);
+    const image = (meta.openGraph?.images as { url: string }[])[0];
+    expect(image.url).toBe(
+      `/og/budget-proposal/${encodeURIComponent(id)}/${hash}.png`,
+    );
+    expect(meta.twitter).toMatchObject({ card: 'summary_large_image' });
+    expect(meta.openGraph).toMatchObject({
+      type: 'article',
+      url: String(meta.alternates?.canonical),
+    });
+  });
+
+  test('a new hash moves the image URL', () => {
+    const url = (h: string) =>
+      (
+        proposalDetailMetadata('en', id, found, 'Proposal', h).openGraph
+          ?.images as { url: string }[]
+      )[0].url;
+    expect(url('cd34'.repeat(8))).not.toBe(url(hash));
+  });
+
+  test('falls back to the branded card with no stored image, and adds no card when not found', () => {
+    const meta = proposalDetailMetadata('en', id, found, 'Proposal', null);
+    expect((meta.openGraph?.images as { url: string }[])[0].url).toBe(
+      OG_FALLBACK_IMAGE.url,
+    );
+    expect(
+      proposalDetailMetadata('en', id, { status: 'not-found' }, 'P', hash)
+        .openGraph,
+    ).toBeUndefined();
+  });
 });

@@ -27,7 +27,7 @@ export const OG_FALLBACK_IMAGE: OgImage = {
 export type OgImageType =
   | 'drep'
   | 'governance-action'
-  | 'proposal'
+  | 'budget-proposal'
   | 'funded-entity'
   | 'survey'
   | 'note';

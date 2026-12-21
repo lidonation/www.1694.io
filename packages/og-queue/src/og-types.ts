@@ -11,6 +11,7 @@
  */
 export const OG_TYPE_NAMES = [
   'governance-action',
+  'budget-proposal',
   'drep',
 ] as const satisfies readonly string[];
 
@@ -22,6 +23,12 @@ export type OgTypeName = (typeof OG_TYPE_NAMES)[number];
  * The backend change watch and the type's hourly sweep both use it.
  */
 export const GOVERNANCE_ACTION_OG_THROTTLE_MS = 15 * 60_000;
+
+/**
+ * Budget proposals (#796): a ballot or status change on the linked action
+ * queues a render held this long, so an open ballot re-renders at most hourly.
+ */
+export const BUDGET_PROPOSAL_OG_THROTTLE_MS = 60 * 60_000;
 
 /**
  * DRep profiles (#795): a name, photo, metadata or retirement change renders

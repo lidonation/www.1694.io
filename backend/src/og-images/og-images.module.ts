@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { BullModule } from '@nestjs/bullmq';
 import { PrivateUploadStore } from '../attachment/private-upload.store';
+import { BudgetProposalLinks } from './budget-proposal-links';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { GatewayActionsModule } from '../governance/gateway-actions.module';
 import { DRepOgWatch } from './drep-og.watch';
@@ -22,6 +23,7 @@ import { OG_QUEUE } from './queue';
     OgImagesService,
     OgRenderEnqueuer,
     GovernanceActionOgWatch,
+    BudgetProposalLinks,
     DRepOgWatch,
     PrivateUploadStore,
     { provide: OG_IMAGE_TYPES, useValue: DEFAULT_OG_IMAGE_TYPES },

@@ -114,6 +114,15 @@ const fixtures: Record<string, OgNode> = {
     unit: 'DReps',
     note: `${adaValue(2_140_000_000, 'en', 'short', 'headline')} stake behind responses · 31.6% of active stake`,
   }),
+  'turnout bar, stake headline': turnoutBar({
+    label: 'Turnout',
+    count: 71.8,
+    eligible: 100,
+    unit: '',
+    figure: '71.8% of active stake',
+    note: `${adaValue(16_900_000_000, 'en', 'short', 'headline')} stake voted`,
+    width: 331,
+  }),
   'turnout bar, zero eligible': turnoutBar({
     label: 'Turnout',
     count: 0,

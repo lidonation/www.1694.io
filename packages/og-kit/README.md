@@ -37,7 +37,12 @@ Registered types: `governance-action` (#794: Penpot boards *OG — Governance
 action*; figures read from the backend's `GET /governance-actions/:id` at
 `OG_SOURCE_API_URL`; a backend watch queues a render on tally or status change,
 held 15 minutes; live actions swept hourly; enacted, expired and dropped
-actions frozen after their final render), `drep` (#795: Penpot boards *OG — DRep
+actions frozen after their final render), `budget-proposal` (#796: Penpot
+boards *OG — Budget proposal — open* and *— enacted*; figures read from
+`GET /actions-proposals/records/:id` and its linked treasury action; only a
+proposal tied to an on-chain action gets an image; a change on that action
+queues a render held one hour; open ballots swept daily; enacted, expired and
+dropped proposals frozen), `drep` (#795: Penpot boards *OG — DRep
 profile*; figures read from the backend's `GET /dreps/:id/voter`,
 `/activity/figures` and `/governance-participation`, the photo through
 `/dreps/media`; a backend watch of the DRep directory queues a render on a

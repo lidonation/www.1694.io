@@ -6,8 +6,13 @@ import {
   GovernanceActionOgWatch,
   planActionOgRenders,
 } from './governance-action-og.watch';
+import type { BudgetProposalLinks } from './budget-proposal-links';
 import type { OgRenderEnqueuer } from './og-render.enqueuer';
-import { GOVERNANCE_ACTION_OG_THROTTLE_MS, OG_TYPE_NAMES } from './queue';
+import {
+  BUDGET_PROPOSAL_OG_THROTTLE_MS,
+  GOVERNANCE_ACTION_OG_THROTTLE_MS,
+  OG_TYPE_NAMES,
+} from './queue';
 
 const HASH = 'a'.repeat(64);
 const REF = `${HASH}#0`;
@@ -54,12 +59,14 @@ function setup() {
     ),
   };
   const enqueuer = { changed: vi.fn(async () => true) };
+  const links = { ids: vi.fn(async (): Promise<string[]> => []) };
   const watch = new GovernanceActionOgWatch(
     gateway as unknown as GatewayActions,
     votes as unknown as GatewayVotes,
     enqueuer as unknown as OgRenderEnqueuer,
+    links as unknown as BudgetProposalLinks,
   );
-  return { state, gateway, votes, enqueuer, watch };
+  return { state, gateway, votes, enqueuer, links, watch };
 }
 
 describe('governance action OG change watch', () => {
@@ -145,6 +152,43 @@ describe('governance action OG change watch', () => {
     ]);
     await watch.tick();
     expect(enqueuer.changed).toHaveBeenCalledTimes(2);
+  });
+
+  it('queues every budget proposal tied to a changed action, held one hour', async () => {
+    const { state, enqueuer, links, watch } = setup();
+    links.ids.mockResolvedValue(['p1', `${HASH}#0`]);
+    await watch.tick();
+    expect(links.ids).not.toHaveBeenCalled();
+    state.yes = 70;
+    await watch.tick();
+    expect(OG_TYPE_NAMES).toContain('budget-proposal');
+    expect(BUDGET_PROPOSAL_OG_THROTTLE_MS).toBe(60 * 60_000);
+    expect(links.ids).toHaveBeenCalledWith(REF);
+    expect(enqueuer.changed).toHaveBeenCalledWith(
+      'budget-proposal',
+      'p1',
+      BUDGET_PROPOSAL_OG_THROTTLE_MS,
+    );
+    expect(enqueuer.changed).toHaveBeenCalledWith(
+      'budget-proposal',
+      `${HASH}#0`,
+      BUDGET_PROPOSAL_OG_THROTTLE_MS,
+    );
+    expect(enqueuer.changed).toHaveBeenCalledTimes(3);
+  });
+
+  it('still queues the action image when its proposal links cannot be read', async () => {
+    const { state, enqueuer, links, watch } = setup();
+    await watch.tick();
+    links.ids.mockRejectedValueOnce(new Error('snapshot invalid'));
+    state.yes = 70;
+    await expect(watch.tick()).resolves.toEqual([REF]);
+    expect(enqueuer.changed).toHaveBeenCalledTimes(1);
+    expect(enqueuer.changed).toHaveBeenCalledWith(
+      'governance-action',
+      expect.stringMatching(/^gov_action1/),
+      GOVERNANCE_ACTION_OG_THROTTLE_MS,
+    );
   });
 
   it('does not treat a tally the gateway could not read as a change', async () => {
