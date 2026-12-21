@@ -6585,6 +6585,15 @@
         "rejected": "Abgelehnt"
       }
     },
+    "sentVotes": {
+      "label": "Stimmen gesendet",
+      "title": "{count, plural, one {# Stimme gesendet} other {# Stimmen gesendet}}",
+      "confirming": "Wird on-chain bestätigt. Ihr Stimmzettel aktualisiert sich, sobald jede Stimme erfasst ist.",
+      "onChain": "Alle Ihre Stimmen sind on-chain.",
+      "failed": "Einige Stimmen wurden nicht erfasst. Prüfen Sie Ihren Stimmzettel und signieren Sie sie erneut.",
+      "view": "Transaktion {index} von {total} ansehen",
+      "dismiss": "Schließen"
+    },
     "ballot": {
       "title": "Ihr Stimmzettel",
       "remove": "Vom Stimmzettel entfernen",

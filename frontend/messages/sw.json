@@ -6585,6 +6585,15 @@
         "rejected": "Imekataliwa"
       }
     },
+    "sentVotes": {
+      "label": "Kura zimetumwa",
+      "title": "{count, plural, one {Kura # imetumwa} other {Kura # zimetumwa}}",
+      "confirming": "Inathibitishwa kwenye mnyororo. Kura yako inasasishwa kila kura inaporekodiwa.",
+      "onChain": "Kura zako zote ziko kwenye mnyororo.",
+      "failed": "Baadhi ya kura hazikurekodiwa. Kagua kura yako na uzisaini tena.",
+      "view": "Tazama muamala {index} kati ya {total}",
+      "dismiss": "Funga"
+    },
     "ballot": {
       "title": "Kura zako",
       "remove": "Ondoa kwenye kura",

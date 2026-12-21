@@ -6585,6 +6585,15 @@
         "rejected": "Đã bị từ chối"
       }
     },
+    "sentVotes": {
+      "label": "Đã gửi phiếu bầu",
+      "title": "{count, plural, other {Đã gửi # phiếu bầu}}",
+      "confirming": "Đang xác nhận trên chuỗi. Lá phiếu của bạn sẽ cập nhật khi từng phiếu được ghi nhận.",
+      "onChain": "Tất cả phiếu bầu của bạn đã lên chuỗi.",
+      "failed": "Một số phiếu bầu chưa được ghi nhận. Hãy kiểm tra lá phiếu và ký lại.",
+      "view": "Xem giao dịch {index} trên {total}",
+      "dismiss": "Đóng"
+    },
     "ballot": {
       "title": "Phiếu bầu của bạn",
       "remove": "Xóa khỏi phiếu bầu",
