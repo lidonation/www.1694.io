@@ -9,7 +9,8 @@ import {
   toCatalystProposal,
 } from './catalyst-proposals.contract';
 import { CatalystProposalsService } from './catalyst-proposals.service';
-import { catalystGroupFor } from './catalyst-groups';
+import { catalystGroupFor, catalystGroups } from './catalyst-groups';
+import catalogue from './data/public-record-2026-12-21-v3.json';
 
 const row = (overrides: Record<string, unknown> = {}) => ({
   id: 'p1',
@@ -45,6 +46,12 @@ describe('catalystGroupFor', () => {
   it('links curated entities, including a group under a different slug', () => {
     expect(catalystGroupFor('txpipe')?.slug).toBe('txpipe');
     expect(catalystGroupFor('blink-labs')?.slug).toBe('blinklabs-io');
+  });
+  it('links only slugs the current public-record catalogue holds', () => {
+    const slugs = new Set(catalogue.entities.map((e) => e.slug));
+    expect(Object.keys(catalystGroups).filter((s) => !slugs.has(s))).toEqual(
+      [],
+    );
   });
   it.each(['intersect', '__proto__', 'constructor', 'toString'])(
     'has no group for %s',

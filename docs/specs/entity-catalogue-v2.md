@@ -61,6 +61,10 @@ When a proposal tie matches no stored cycle row, the profile resolves it through
 
 The INDEX:80 registry (snapshot `index80-0008.json`, https://index80.com/registry/) is matched to every organisation by name and website domain. Most INDEX:80 listings are themselves marked `review` or `discovered`, so a listing alone verifies nothing. It is used to find an organisation's website, which then passes the same check as the rest, or, when the site blocks automated checks, to confirm the domain of the organisation that the proposal data names. This promotes Se7en Labs (se7enlabs.com), Olympus Insights (oli-tutor.com), Vellum Labs (cexplorer.io) and Hosky (hosky.io): 104 entities and 201 proposal ties in all.
 
+### INDEX:80 treasury-funded projects (21 December 2026)
+
+The 25 projects that INDEX:80 marks as treasury-funded and that no entity covered, mostly Project Catalyst grantees, are added after a website check: 24 new entities, and Ada Handle mapped to Kora Labs. Products are named as INDEX:80 lists them, except Open DJED, which is filed under its maker, Artifi Labs. They hold no off-chain proposal ties; their funding history comes from their Catalyst Explorer group, which the profile reads live. A group is linked only when its website domain is the entity's own (Kora Labs: the $handle group, whose site is Ada Handle's). 18 of them have a logo. v2 had already been merged and its migration pins its checksum, so these go in a new version, `public-record-2026-12-21-v3.json` (`entities-2026-12-21-v3`), which repeats v2 unchanged and adds the 24. Migration `1797001111000-EntityCatalogueV3` imports it on deploy. The catalogue then holds 128 entities.
+
 ### Directory
 
 24 entities to a page (spec 17 section 5), and largest Awarded first by default. The default is never written to the address; `?sort=name` and `?sort=proposals` choose the others.
