@@ -77,6 +77,146 @@ exports[`OG component kit > brand header matches its fixture and renders a 1200�
 }
 `;
 
+exports[`OG component kit > column beside an avatar matches its fixture and renders a 1200×630 PNG 1`] = `
+{
+  "props": {
+    "children": [
+      {
+        "props": {
+          "children": {
+            "props": {
+              "children": "AL",
+              "style": {
+                "color": "#8FB0FF",
+                "display": "flex",
+                "fontFamily": "Source Sans 3",
+                "fontSize": 56,
+                "fontWeight": 700,
+              },
+            },
+            "type": "div",
+          },
+          "style": {
+            "alignItems": "center",
+            "backgroundColor": "#141B31",
+            "border": "3px solid #8FB0FF",
+            "borderRadius": 76,
+            "boxSizing": "border-box",
+            "display": "flex",
+            "flexShrink": 0,
+            "height": 152,
+            "justifyContent": "center",
+            "overflow": "hidden",
+            "width": 152,
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": [
+            {
+              "props": {
+                "children": {
+                  "props": {
+                    "children": "Active",
+                    "style": {
+                      "color": "#6FDF8E",
+                      "display": "flex",
+                      "fontFamily": "Source Sans 3",
+                      "fontSize": 22,
+                      "fontWeight": 600,
+                    },
+                  },
+                  "type": "div",
+                },
+                "style": {
+                  "alignItems": "center",
+                  "alignSelf": "flex-start",
+                  "backgroundColor": "#10291A",
+                  "border": "2px solid #6FDF8E",
+                  "borderRadius": 8,
+                  "boxSizing": "border-box",
+                  "display": "flex",
+                  "height": 40,
+                  "padding": "0 16px",
+                },
+              },
+              "type": "div",
+            },
+            {
+              "props": {
+                "children": [
+                  {
+                    "props": {
+                      "children": "Withdraw ₳ 12,500,000 for the 2027 Cardano developer ecosystem, covering tooling grants, documentation, audits, education and community…",
+                      "style": {
+                        "color": "#EEF1F8",
+                        "display": "block",
+                        "fontFamily": "Source Sans 3",
+                        "fontSize": 52,
+                        "fontWeight": 700,
+                        "lineClamp": 2,
+                        "lineHeight": 1.15,
+                        "maxHeight": 120,
+                        "overflow": "hidden",
+                      },
+                    },
+                    "type": "div",
+                  },
+                  {
+                    "props": {
+                      "children": "drep1x9d4a8vq…2k0lp",
+                      "style": {
+                        "color": "#A3AEC4",
+                        "display": "flex",
+                        "fontFamily": "Source Sans 3",
+                        "fontSize": 28,
+                        "fontWeight": 400,
+                        "marginTop": 8,
+                      },
+                    },
+                    "type": "div",
+                  },
+                ],
+                "style": {
+                  "display": "flex",
+                  "flexDirection": "column",
+                  "flexGrow": 1,
+                  "flexShrink": 1,
+                  "maxWidth": 1072,
+                  "minWidth": 0,
+                },
+              },
+              "type": "div",
+            },
+          ],
+          "style": {
+            "alignItems": "flex-start",
+            "display": "flex",
+            "flexDirection": "column",
+            "flexGrow": 1,
+            "flexShrink": 1,
+            "gap": 16,
+            "minWidth": 0,
+          },
+        },
+        "type": "div",
+      },
+    ],
+    "style": {
+      "alignItems": "flex-start",
+      "display": "flex",
+      "flexDirection": "row",
+      "flexShrink": 0,
+      "gap": 40,
+      "width": 1072,
+    },
+  },
+  "type": "div",
+}
+`;
+
 exports[`OG component kit > figure slot, zero values matches its fixture and renders a 1200×630 PNG 1`] = `
 {
   "props": {

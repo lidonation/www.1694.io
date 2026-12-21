@@ -4,11 +4,13 @@ import { getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 import { isLocale } from '@/constants/locales';
 import { getPublicDRep } from '@/services/requests/getPublicDRep';
+import { getOgImageHash } from '@/services/requests/ogImages';
+import { profileLookupId } from './profileRoute';
 import { publicProfileName } from './profileIdentity';
 import { siteTitle } from './brandMetadata';
 import { profileDisplayName, isVotingOptionView } from './drepDisplay';
 import { profileTabPath, type ProfileTab } from './profileTabs';
-import { publicRouteMetadata } from './publicMetadata';
+import { publicOgMetadata, publicRouteMetadata } from './publicMetadata';
 
 export type ProfileRouteParams = Promise<{ locale: string; drepid: string }>;
 
@@ -29,9 +31,15 @@ export async function profileTabMetadata(
 ): Promise<Metadata> {
   const { locale, drepid } = await params;
   if (!isLocale(locale)) notFound();
-  const [t, result] = await Promise.all([
+  // The DRep's rendered card (#795) is keyed by its CIP-105 ID, whatever form
+  // the address used; automatic voting options have none. Read beside the
+  // record, so the page waits for the slower of the two only.
+  const lookupId = profileLookupId(drepid);
+  const ogId = lookupId && !isVotingOptionView(lookupId) ? lookupId : null;
+  const [t, result, hash] = await Promise.all([
     getTranslations({ locale }),
     loadPublicDRep(drepid),
+    ogId ? getOgImageHash('drep', ogId) : null,
   ]);
   const tabName = t(`profileFrame.tabs.${tab}`);
   if (result.status !== 'found') {
@@ -67,21 +75,26 @@ export async function profileTabMetadata(
     .slice(0, 240)
     .join('')
     .trim();
+  const title = t('profileFrame.metaTitle', { name, tab: tabName });
+  const description =
+    tab === 'profile'
+      ? t('profilePublic.description', { name, summary }).trim()
+      : undefined;
+  const route = publicRouteMetadata(
+    locale,
+    profileTabPath(result.drep.view || drepid, tab),
+  );
   return {
-    ...(tab === 'profile'
-      ? {
-          description: t('profilePublic.description', { name, summary }).trim(),
-        }
-      : {}),
-    title: branded(
-      t('profileFrame.metaTitle', {
-        name,
-        tab: tabName,
-      }),
-    ),
-    ...publicRouteMetadata(
-      locale,
-      profileTabPath(result.drep.view || drepid, tab),
-    ),
+    ...(description ? { description } : {}),
+    title: branded(title),
+    ...route,
+    // Every tab shares the DRep's card once one is stored; else the branded one.
+    ...publicOgMetadata({
+      title,
+      description,
+      url: String(route.alternates?.canonical),
+      type: 'profile',
+      image: { type: 'drep', id: ogId, hash, alt: name },
+    }),
   };
 }

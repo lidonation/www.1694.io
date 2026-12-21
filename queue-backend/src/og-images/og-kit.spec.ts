@@ -5,6 +5,7 @@ import {
   adaValue,
   avatar,
   brandHeader,
+  column,
   countValue,
   figureSlot,
   footer,
@@ -129,6 +130,13 @@ const fixtures: Record<string, OgNode> = {
     unit: 'responses',
   }),
   'avatar, missing image': avatar({ name: 'Ada Lovelace' }),
+  'column beside an avatar': row(
+    avatar({ name: 'Ada Lovelace Governance Collective' }),
+    column(
+      statusChip('Active', 'ok'),
+      title(LONG_TITLE, 'drep1x9d4a8vq…2k0lp'),
+    ),
+  ),
   footer: footer(),
 };
 

@@ -20,11 +20,17 @@ import viMessages from '../../../messages/vi.json';
 import ja from '../../../messages/ja.json';
 import zh from '../../../messages/zh.json';
 import { generateMetadata as voterMetadata } from '@/app/[locale]/voters/[voterId]/layout';
+import { OG_FALLBACK_IMAGE } from '@/lib/ogImage';
+import { profileLookupId } from '@/lib/profileRoute';
 
 const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
 const m = vi.hoisted(() => ({
   lookup: vi.fn(),
   profileNotesFetch: vi.fn(),
+  ogHash: vi.fn(async (): Promise<string | null> => null),
+}));
+vi.mock('@/services/requests/ogImages', () => ({
+  getOgImageHash: m.ogHash,
 }));
 vi.mock('@/hooks/useProfileOwnership', () => ({
   useProfileOwnership: () => ({ state: 'visitor', isOwner: false }),
@@ -74,6 +80,7 @@ const params = (locale = 'en', drepid = id) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  m.ogHash.mockResolvedValue(null);
   m.lookup.mockResolvedValue(found());
 });
 
@@ -97,6 +104,53 @@ test.each([
     expect(meta.robots).toEqual({ index: true, follow: true });
   },
 );
+
+test('every profile tab links the DRep’s rendered OG image by its CIP-105 ID and latest hash, else the branded card', async () => {
+  const hash = 'e'.repeat(32);
+  const ogId = profileLookupId(id)!;
+  expect(ogId).not.toBe(id);
+  m.ogHash.mockResolvedValue(hash);
+  const image = {
+    url: `/og/drep/${encodeURIComponent(ogId)}/${hash}.png`,
+    width: 1200,
+    height: 630,
+    alt: 'Ada Lovelace',
+  };
+  for (const generateMetadata of [profileMetadata, votesMetadata]) {
+    const meta = await generateMetadata({ params: params(), children: null });
+    expect(meta.openGraph).toMatchObject({
+      type: 'profile',
+      url: meta.alternates?.canonical,
+      images: [image],
+    });
+    expect(meta.twitter).toMatchObject({
+      card: 'summary_large_image',
+      images: [image],
+    });
+  }
+  expect(m.ogHash).toHaveBeenCalledWith('drep', ogId);
+  m.ogHash.mockResolvedValue(null);
+  const fallback = await profileMetadata({ params: params(), children: null });
+  expect(fallback.openGraph?.images).toEqual([OG_FALLBACK_IMAGE]);
+});
+
+test('an unknown DRep or an automatic option never links a rendered card', async () => {
+  m.ogHash.mockResolvedValue('e'.repeat(32));
+  m.lookup.mockResolvedValue({ status: 'not-found' });
+  expect(await votesMetadata({ params: params() })).not.toHaveProperty(
+    'openGraph',
+  );
+  m.ogHash.mockClear();
+  m.lookup.mockResolvedValue({
+    status: 'found',
+    drep: { view: 'drep_always_abstain', type: 'voting_option' },
+  });
+  const meta = await timelineMetadata({
+    params: params('en', 'drep_always_abstain'),
+  });
+  expect(m.ogHash).not.toHaveBeenCalled();
+  expect(meta.openGraph?.images).toEqual([OG_FALLBACK_IMAGE]);
+});
 
 test('the canonical uses the record’s own ID, whatever form the address used', async () => {
   const meta = await votesMetadata({ params: params('de', 'abcdef') });

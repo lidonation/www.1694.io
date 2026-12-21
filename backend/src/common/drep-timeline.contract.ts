@@ -46,6 +46,11 @@ export interface TimelineSummary {
     fromEpoch: number;
     toEpoch: number;
   } | null;
+  /**
+   * Delegators who joined and left in the current epoch alone (DRep OG image,
+   * #795). Null when the history is not proven through that epoch.
+   */
+  epochChanges?: { epoch: number; joined: number; left: number } | null;
   votes?: {
     total: number;
     yes: number;
