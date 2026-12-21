@@ -624,8 +624,8 @@ describe.skipIf(!databaseUrl)(
         ).rejects.toThrow('This action was untied');
       const intersect = catalogue.entities.find((e) => e.id === id);
       expect(intersect).toBeDefined();
-      // The import skips entities that already exist, so it cannot re-tie this one; the trigger
-      // checked above is what stops any later reader that writes ties for an existing entity.
+      // The import adds missing ties to an existing entity but skips one a reviewer untied; the
+      // trigger checked above stops any other writer from restoring it.
       const replay = await seedEntityCatalogue(db, {
         version: 'tie-replay',
         entities: [
@@ -643,7 +643,7 @@ describe.skipIf(!databaseUrl)(
           },
         ],
       });
-      expect(replay).toEqual({ created: 0 });
+      expect(replay).toEqual({ created: 0, tiesAdded: 0 });
       expect(await readActionEntity(db, 'preview', tie.actionRef)).toBeNull();
       const [record] = await db.query<Array<{ data: unknown[] }>>(
         ENTITY_RECORD_SQL,

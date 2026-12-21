@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import initial from './data/public-record-2026-11-19.json';
+import v2 from './data/public-record-2026-12-21.json';
 import {
   validateEntityCatalogue,
   seedEntityCatalogue,
@@ -44,6 +45,58 @@ describe('entity public-record catalogue', () => {
     expect(c.entities.map((e) => e.actions.length)).toEqual([78, 3, 2, 1]);
     expect(c.entities.flatMap((e) => e.proposals)).toEqual([]);
     expect(c.entities.flatMap((e) => e.dreps)).toEqual([]);
+  });
+  it('v2 keeps every live identity and ties off-chain proposals only through the group slug', () => {
+    const c = validateEntityCatalogue(v2);
+    const byId = new Map(c.entities.map((e) => [e.id, e]));
+    for (const old of validateEntityCatalogue(initial).entities) {
+      expect(byId.get(old.id)).toMatchObject({
+        slug: old.slug,
+        kind: old.kind,
+      });
+      expect(byId.get(old.id)?.actions).toHaveLength(old.actions.length);
+    }
+    expect(c.entities).toHaveLength(100);
+    const proposals = c.entities.flatMap((e) => e.proposals);
+    expect(proposals).toHaveLength(196);
+    expect(new Set(proposals.map((p) => p.proposalSource))).toEqual(
+      new Set(['intersect']),
+    );
+    expect(new Set(proposals.map((p) => p.network))).toEqual(
+      new Set(['mainnet']),
+    );
+    const lido = byId.get('ent_lido_nation');
+    expect(lido?.proposals.map((p) => p.proposalId)).toEqual([
+      '69fbc8dd85ddd26899aaf207',
+      'intersect-grants-2024-lidonation',
+      'intersect-grants-2024-lidonation-2',
+    ]);
+    expect(
+      byId.get('ent_2_lovelaces')?.proposals.map((p) => p.proposalId),
+    ).toEqual(['69fbc8dd85ddd26899aaf207']);
+  });
+  it('v2 creates no entity for a person known only by a first name and initial', () => {
+    const names = validateEntityCatalogue(v2).entities.map(
+      (e) => e.details.find((d) => d.field === 'name')?.value,
+    );
+    expect(
+      names.filter((n) => typeof n === 'string' && /^\S+ \S\.$/.test(n)),
+    ).toEqual([]);
+  });
+  it('v2 keeps administrator roles where migration 1797001008000 set them', () => {
+    const c = validateEntityCatalogue(v2);
+    const roles = (id: string) =>
+      new Set(c.entities.find((e) => e.id === id)?.actions.map((a) => a.role));
+    expect(roles('ent_alphagrowth')).toEqual(new Set(['administrator']));
+    expect(roles('ent_intersect')).toEqual(
+      new Set(['administrator', 'recipient']),
+    );
+    expect(
+      c.entities
+        .find((e) => e.id === 'ent_intersect')
+        ?.actions.filter((a) => a.role === 'recipient'),
+    ).toHaveLength(5);
+    expect(roles('ent_mlabs')).toEqual(new Set(['recipient']));
   });
   it.each([
     'date',

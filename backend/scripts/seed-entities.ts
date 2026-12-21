@@ -14,7 +14,7 @@ async function main() {
     args.find((a) => a !== '--check') ??
     resolve(
       __dirname,
-      '../src/entity-registry/data/public-record-2026-11-19.json',
+      '../src/entity-registry/data/public-record-2026-12-21.json',
     );
   const data = validateEntityCatalogue(JSON.parse(readFileSync(file, 'utf8')));
   if (args.includes('--check')) {
@@ -32,7 +32,9 @@ async function main() {
   await db.initialize();
   try {
     const result = await seedEntityCatalogue(db, data);
-    console.log(`Created: ${result.created} entities`);
+    console.log(
+      `Created: ${result.created} entities; added ${result.tiesAdded} ties to existing entities`,
+    );
   } finally {
     await db.destroy();
   }

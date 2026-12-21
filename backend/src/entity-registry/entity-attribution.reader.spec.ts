@@ -47,7 +47,7 @@ describe('record attribution (#500)', () => {
         await readActionEntity(db, network, 'a'.repeat(64) + '#0'),
       ).toBeNull();
       expect(
-        await readProposalEntity(db, network, 'group/x/cycle/y', '1'),
+        await readProposalEntity(db, network, ['group/x/cycle/y'], '1'),
       ).toBeNull();
       expect(db.query).not.toHaveBeenCalled();
     },
@@ -84,12 +84,30 @@ describe('record attribution (#500)', () => {
       ]),
     };
     expect(
-      await readProposalEntity(db, 'preprod', 'group/x/cycle/y', 'p-1'),
+      await readProposalEntity(db, 'preprod', ['group/x/cycle/y'], 'p-1'),
     ).toEqual({ ...entity, logo });
     expect(db.query).toHaveBeenCalledWith(expect.stringContaining('LIMIT 2'), [
       'preprod',
-      'group/x/cycle/y',
+      ['group/x/cycle/y'],
       'p-1',
     ]);
+  });
+  it('finds a tie stored under the group slug or the group and cycle', async () => {
+    const db = { query: vi.fn().mockResolvedValue([{ entity }]) };
+    expect(
+      await readProposalEntity(db, 'mainnet', ['x', 'group/x/cycle/y'], 'p-1'),
+    ).toEqual(entity);
+    expect(db.query).toHaveBeenCalledWith(
+      expect.stringContaining('t.proposal_source=ANY($2::text[])'),
+      ['mainnet', ['x', 'group/x/cycle/y'], 'p-1'],
+    );
+  });
+  it('counts one entity tied under both proposal sources once', async () => {
+    const db = { query: vi.fn().mockResolvedValue([{ entity }]) };
+    await readProposalEntity(db, 'mainnet', ['x', 'group/x/cycle/y'], 'p-1');
+    expect(db.query).toHaveBeenCalledWith(
+      expect.stringContaining('DISTINCT ON (t.entity_id)'),
+      expect.any(Array),
+    );
   });
 });

@@ -6,6 +6,8 @@ import { ConfigModule } from '@nestjs/config';
 import { EntityProfileController } from './entity-profile.controller';
 import { CatalystProposalsService } from './catalyst-proposals.service';
 import { EntityProfileService } from './entity-profile.service';
+import { FundingGroupsModule } from '../funding-groups/funding-groups.module';
+import { SyncedProposalsReader } from '../actions-proposals/synced-proposals.reader';
 
 @Module({
   imports: [
@@ -13,8 +15,13 @@ import { EntityProfileService } from './entity-profile.service';
     GatewayActionsModule,
     GovernanceModule,
     EntityFundsModule,
+    FundingGroupsModule,
   ],
   controllers: [EntityProfileController],
-  providers: [EntityProfileService, CatalystProposalsService],
+  providers: [
+    EntityProfileService,
+    CatalystProposalsService,
+    SyncedProposalsReader,
+  ],
 })
 export class EntityProfileModule {}

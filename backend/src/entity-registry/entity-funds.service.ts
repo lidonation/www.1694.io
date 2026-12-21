@@ -1,3 +1,4 @@
+import { syncedProposalId } from '../actions-proposals/synced-proposal.contract';
 import {
   HttpException,
   Injectable,
@@ -222,6 +223,8 @@ export async function readEntityFunds(
           'Proposal membership is ambiguous.',
         );
       const row = rows[0];
+      // A budget proposal that was only submitted off-chain asked for funds; it holds no award.
+      if (!row && syncedProposalId.test(tie.proposal_id)) continue;
       // A proposal carried by a tied action is counted once, at the action's figure.
       if (row?.action && counted.has(row.action.id)) continue;
       if (tie.shared) parts.push(sharedPart);
