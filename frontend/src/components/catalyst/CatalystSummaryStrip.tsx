@@ -23,7 +23,11 @@ export function CatalystSummaryStrip({
   const query = useCatalystProposals(slug);
   if (query.data?.status !== 'found' || query.data.value.summary.total === 0)
     return null;
-  const { summary, group } = query.data.value;
+  // The card links the entity's first group; the profile panel lists them all.
+  const {
+    summary,
+    groups: [group],
+  } = query.data.value;
   const b = (chunks: ReactNode) => (
     <b className="font-mono font-semibold">{chunks}</b>
   );

@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
-import { catalystGroupFor } from './catalyst-groups';
+import { catalystGroupsFor } from './catalyst-groups';
 import {
   byNewestFund,
   CATALYST_EXPLORER_WEB,
@@ -44,28 +44,35 @@ export class CatalystProposalsService {
   }
 
   read(slug: string): Promise<CatalystProposals> {
-    const group = catalystGroupFor(slug);
-    if (!group)
+    const groups = catalystGroupsFor(slug);
+    if (!groups.length)
       return Promise.reject(
         new NotFoundException('This entity has no Project Catalyst group.'),
       );
-    const hit = this.cache.get(group.id);
+    const key = groups.map((g) => g.id).join(',');
+    const hit = this.cache.get(key);
     if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
-    const value = this.fetch(group.id).then((rows) => {
-      const proposals = rows.map(toCatalystProposal).sort(byNewestFund);
-      return {
-        group: {
-          slug: group.slug,
-          url: `${CATALYST_EXPLORER_WEB}/en/groups/${encodeURIComponent(group.slug)}/proposals`,
-        },
-        summary: summarise(proposals),
-        proposals,
-        readAt: new Date().toISOString(),
-      };
-    });
-    this.cache.set(group.id, { at: Date.now(), value });
+    const value = Promise.all(groups.map((g) => this.fetch(g.id))).then(
+      (reads) => {
+        // A proposal filed under two of the entity's groups is counted once.
+        const rows = new Map(reads.flat().map((row) => [row.id, row]));
+        const proposals = [...rows.values()]
+          .map(toCatalystProposal)
+          .sort(byNewestFund);
+        return {
+          groups: groups.map((g) => ({
+            slug: g.slug,
+            url: `${CATALYST_EXPLORER_WEB}/en/groups/${encodeURIComponent(g.slug)}/proposals`,
+          })),
+          summary: summarise(proposals),
+          proposals,
+          readAt: new Date().toISOString(),
+        };
+      },
+    );
+    this.cache.set(key, { at: Date.now(), value });
     // A failed read is not cached, so the next visitor tries again.
-    value.catch(() => this.cache.delete(group.id));
+    value.catch(() => this.cache.delete(key));
     return value;
   }
 

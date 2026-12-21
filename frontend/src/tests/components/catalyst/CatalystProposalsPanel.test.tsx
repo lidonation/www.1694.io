@@ -32,10 +32,12 @@ const proposal = (
 });
 
 const body: CatalystProposals = {
-  group: {
-    slug: 'txpipe',
-    url: 'https://www.catalystexplorer.com/en/groups/txpipe/proposals',
-  },
+  groups: [
+    {
+      slug: 'txpipe',
+      url: 'https://www.catalystexplorer.com/en/groups/txpipe/proposals',
+    },
+  ],
   summary: {
     total: 4,
     funded: 3,
@@ -137,7 +139,7 @@ describe('CatalystProposalsPanel', () => {
 
     expect(
       within(region).getByRole('link', { name: /View group/ }),
-    ).toHaveAttribute('href', body.group.url);
+    ).toHaveAttribute('href', body.groups[0].url);
     await expectNoAxeViolations(container);
   });
 
@@ -211,7 +213,7 @@ describe('CatalystProposalsPanel', () => {
     expect(region).toHaveTextContent('3/4 funded');
     expect(
       within(region).getByRole('link', { name: /All 4 proposals/ }),
-    ).toHaveAttribute('href', body.group.url);
+    ).toHaveAttribute('href', body.groups[0].url);
   });
 });
 
@@ -277,6 +279,50 @@ test('leaves the totals out when the API sends none', async () => {
   expect(document.querySelector('[data-catalyst-funding]')).toBeNull();
 });
 
+describe('an entity with several Catalyst Explorer groups', () => {
+  const groups = ['txpipe', 'txpipe-labs'].map((slug) => ({
+    slug,
+    url: `https://www.catalystexplorer.com/en/groups/${slug}/proposals`,
+  }));
+
+  test('links every group instead of one View group link', async () => {
+    respond(200, { ...body, groups });
+    view(<CatalystProposalsPanel slug="txpipe" name="TxPipe" />);
+    const region = await screen.findByRole('region', {
+      name: 'Project Catalyst proposals by TxPipe',
+    });
+    for (const group of groups)
+      expect(
+        within(region).getByRole('link', {
+          name: `${group.slug}, opens in a new tab`,
+        }),
+      ).toHaveAttribute('href', group.url);
+    expect(
+      within(region).queryByRole('link', { name: /View group/ }),
+    ).toBeNull();
+  });
+
+  test('the rail lists every group too', async () => {
+    respond(200, { ...body, groups });
+    view(<CatalystProposalsPanel slug="txpipe" name="TxPipe" variant="rail" />);
+    for (const group of groups)
+      expect(
+        await screen.findByRole('link', {
+          name: `${group.slug}, opens in a new tab`,
+        }),
+      ).toHaveAttribute('href', group.url);
+  });
+
+  test('reads an older API answer with a single group', () => {
+    const { groups: _groups, ...rest } = body;
+    const parsed = catalystProposalsSchema.parse({
+      ...rest,
+      group: body.groups[0],
+    });
+    expect(parsed.groups).toEqual(body.groups);
+  });
+});
+
 describe('filterCatalystProposals', () => {
   test('not funded means anything but funded, whatever the completion', () => {
     expect(
@@ -293,7 +339,7 @@ describe('CatalystSummaryStrip', () => {
     const strip = await screen.findByRole('link', {
       name: 'TxPipe on Catalyst Explorer: 4 proposals, 3 funded, opens in a new tab',
     });
-    expect(strip).toHaveAttribute('href', body.group.url);
+    expect(strip).toHaveAttribute('href', body.groups[0].url);
     expect(strip).toHaveAttribute('target', '_blank');
     expect(strip).toHaveTextContent('4 on Catalyst · 3 funded');
     expect(strip).toHaveTextContent('1 completed');

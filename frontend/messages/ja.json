@@ -7359,7 +7359,7 @@
     "requested": "の申請",
     "paidOf": "{amount}のうち支払済み",
     "open": "Catalyst Explorerで開く",
-    "source": "Catalyst Explorerからのライブデータ・グループ",
+    "source": "{count, plural, other {Catalyst Explorerからのライブデータ・グループ}}",
     "viewGroup": "グループを見る",
     "showAll": "{count}件をすべて表示",
     "showFewer": "表示を減らす",

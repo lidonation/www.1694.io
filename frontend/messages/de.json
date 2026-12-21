@@ -7359,7 +7359,7 @@
     "requested": "beantragt",
     "paidOf": "ausgezahlt von {amount}",
     "open": "Auf Catalyst Explorer öffnen",
-    "source": "Live von Catalyst Explorer · Gruppe",
+    "source": "{count, plural, one {Live von Catalyst Explorer · Gruppe} other {Live von Catalyst Explorer · Gruppen}}",
     "viewGroup": "Gruppe ansehen",
     "showAll": "Alle {count} anzeigen",
     "showFewer": "Weniger anzeigen",

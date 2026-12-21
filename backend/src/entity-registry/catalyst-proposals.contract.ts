@@ -76,7 +76,8 @@ export interface CatalystProposalsSummary {
 }
 
 export interface CatalystProposals {
-  group: { slug: string; url: string };
+  /** Every Catalyst Explorer group the entity runs; never empty. */
+  groups: { slug: string; url: string }[];
   summary: CatalystProposalsSummary;
   proposals: CatalystProposal[];
   readAt: string;

@@ -7359,7 +7359,7 @@
     "requested": "申请金额",
     "paidOf": "已支付（共 {amount}）",
     "open": "在 Catalyst Explorer 中打开",
-    "source": "实时数据来自 Catalyst Explorer · 团体",
+    "source": "{count, plural, other {实时数据来自 Catalyst Explorer · 团体}}",
     "viewGroup": "查看团体",
     "showAll": "显示全部 {count} 项",
     "showFewer": "收起",

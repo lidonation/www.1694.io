@@ -7359,7 +7359,7 @@
     "requested": "được đề nghị cấp",
     "paidOf": "đã chi trên {amount}",
     "open": "Mở trên Catalyst Explorer",
-    "source": "Dữ liệu trực tiếp từ Catalyst Explorer · nhóm",
+    "source": "{count, plural, other {Dữ liệu trực tiếp từ Catalyst Explorer · nhóm}}",
     "viewGroup": "Xem nhóm",
     "showAll": "Hiển thị cả {count}",
     "showFewer": "Thu gọn",
