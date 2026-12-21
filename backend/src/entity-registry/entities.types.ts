@@ -27,7 +27,7 @@ export interface EntitiesPage extends GovernanceActionFreshness {
   totalEntities: number;
   totalItems: number;
   currentPage: number;
-  itemsPerPage: 12;
+  itemsPerPage: 24;
   totalPages: number;
   /** Oldest public-record observation, not the database import or request date. */
   readAt: string | null;

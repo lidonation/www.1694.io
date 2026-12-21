@@ -56,9 +56,9 @@ describe('entity public-record catalogue', () => {
       });
       expect(byId.get(old.id)?.actions).toHaveLength(old.actions.length);
     }
-    expect(c.entities).toHaveLength(100);
+    expect(c.entities).toHaveLength(104);
     const proposals = c.entities.flatMap((e) => e.proposals);
-    expect(proposals).toHaveLength(196);
+    expect(proposals).toHaveLength(201);
     expect(new Set(proposals.map((p) => p.proposalSource))).toEqual(
       new Set(['intersect']),
     );

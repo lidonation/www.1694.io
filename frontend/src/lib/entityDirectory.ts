@@ -7,12 +7,13 @@ export const entityKinds = [
   'community_group',
   'person',
 ] as const;
-// Mirror the backend's entitiesQuerySchema: q max 512, ENTITIES_PAGE_SIZE 12.
+// Mirror the backend's entitiesQuerySchema: q max 512, ENTITIES_PAGE_SIZE 24.
 export const entitySearchMaxLength = 512;
-export const entityDirectoryPageSize = 12;
-/** Name A to Z (default), most proposals first, or largest Awarded first. */
+export const entityDirectoryPageSize = 24;
+/** Largest Awarded first (default), name A to Z, or most proposals first. */
 export const entitySorts = ['name', 'proposals', 'awarded'] as const;
 export type EntitySort = (typeof entitySorts)[number];
+export const defaultEntitySort: EntitySort = 'awarded';
 
 const isEntityPage = (page: number) =>
   Number.isSafeInteger(page) &&
@@ -23,9 +24,13 @@ export type EntityDirectoryState = {
   q: string;
   kind?: (typeof entityKinds)[number];
   profile?: 'claimed' | 'unclaimed';
-  sort?: Exclude<EntitySort, 'name'>;
+  sort?: Exclude<EntitySort, 'awarded'>;
   page: number;
 };
+
+/** The ranking a state asks for; an unwritten sort is the default. */
+export const entityDirectorySort = (state: EntityDirectoryState): EntitySort =>
+  state.sort ?? defaultEntitySort;
 
 export function parseEntityDirectory(params: URLSearchParams) {
   const state: EntityDirectoryState = { q: '', page: 1 };
@@ -52,7 +57,7 @@ export function parseEntityDirectory(params: URLSearchParams) {
         else dropped.add(key);
         break;
       case 'sort':
-        if (value === 'proposals' || value === 'awarded') state.sort = value;
+        if (value === 'name' || value === 'proposals') state.sort = value;
         else dropped.add(key);
         break;
       case 'page': {
