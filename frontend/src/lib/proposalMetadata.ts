@@ -1,4 +1,5 @@
 import {
+  canonicalProposalId,
   proposalPath,
   proposalTitle,
   type ProposalDetailResult,
@@ -10,7 +11,7 @@ import { correctedProposalAddress, proposalQuery } from './proposalScope';
 import type { Metadata } from 'next';
 import type { Locale } from '@/constants/locales';
 import { headerDestinations } from '@/components/layout/header.types';
-import { publicRouteMetadata } from './publicMetadata';
+import { publicOgMetadata, publicRouteMetadata } from './publicMetadata';
 
 const listPath = headerDestinations.offChain;
 
@@ -73,32 +74,53 @@ export function proposalListMetadata(
   };
 }
 
+/**
+ * `ogHash` is the budget proposal's stored OG image hash (#796); a found
+ * proposal links its own card when there is one, else the branded card.
+ */
 export function proposalDetailMetadata(
   locale: Locale,
   id: string,
   result?: ProposalDetailResult,
   fallbackTitle = english.proposal,
+  ogHash?: string | null,
 ): Metadata {
   const numeric = /^\d+$/.test(id);
+  const title =
+    result?.status === 'found' ? proposalTitle(result.value) : fallbackTitle;
+  const description =
+    result?.status === 'found'
+      ? [
+          proposalTitle(result.value),
+          result.value.record?.group.name,
+          result.value.record?.cycle.label,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : undefined;
+  const route = publicRouteMetadata(locale, proposalPath(id), {
+    query: '',
+    indexable: result
+      ? result.status === 'found' && !result.value.sourceFailed
+      : numeric,
+  });
   return {
-    title:
-      result?.status === 'found' ? proposalTitle(result.value) : fallbackTitle,
+    title,
+    ...(description === undefined ? {} : { description }),
+    ...route,
     ...(result?.status === 'found'
-      ? {
-          description: [
-            proposalTitle(result.value),
-            result.value.record?.group.name,
-            result.value.record?.cycle.label,
-          ]
-            .filter(Boolean)
-            .join(' · '),
-        }
+      ? publicOgMetadata({
+          title,
+          description,
+          url: String(route.alternates?.canonical),
+          type: 'article',
+          image: {
+            type: 'budget-proposal',
+            id: canonicalProposalId(id),
+            hash: ogHash,
+            alt: title,
+          },
+        })
       : {}),
-    ...publicRouteMetadata(locale, proposalPath(id), {
-      query: '',
-      indexable: result
-        ? result.status === 'found' && !result.value.sourceFailed
-        : numeric,
-    }),
   };
 }

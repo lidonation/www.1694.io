@@ -875,6 +875,89 @@ exports[`OG component kit > turnout bar matches its fixture and renders a 1200×
 }
 `;
 
+exports[`OG component kit > turnout bar, stake headline matches its fixture and renders a 1200×630 PNG 1`] = `
+{
+  "props": {
+    "children": [
+      {
+        "props": {
+          "children": "Turnout",
+          "style": {
+            "color": "#A3AEC4",
+            "display": "flex",
+            "fontFamily": "Source Sans 3",
+            "fontSize": 22,
+            "fontWeight": 600,
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": "71.8% of active stake",
+          "style": {
+            "color": "#EEF1F8",
+            "display": "flex",
+            "fontFamily": "Source Sans 3",
+            "fontSize": 24,
+            "fontWeight": 700,
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": {
+            "props": {
+              "style": {
+                "backgroundColor": "#8FB0FF",
+                "borderRadius": 7,
+                "display": "flex",
+                "height": 14,
+                "width": 236,
+              },
+            },
+            "type": "div",
+          },
+          "style": {
+            "backgroundColor": "#141B31",
+            "border": "1px solid #232C45",
+            "borderRadius": 8,
+            "boxSizing": "border-box",
+            "display": "flex",
+            "height": 16,
+            "marginTop": 12,
+            "position": "relative",
+            "width": 331,
+          },
+        },
+        "type": "div",
+      },
+      {
+        "props": {
+          "children": "₳ 16.9B stake voted",
+          "style": {
+            "color": "#A3AEC4",
+            "display": "flex",
+            "fontFamily": "Source Sans 3",
+            "fontSize": 22,
+            "fontWeight": 400,
+            "marginTop": 12,
+          },
+        },
+        "type": "div",
+      },
+    ],
+    "style": {
+      "display": "flex",
+      "flexDirection": "column",
+      "width": 331,
+    },
+  },
+  "type": "div",
+}
+`;
+
 exports[`OG component kit > turnout bar, zero eligible matches its fixture and renders a 1200×630 PNG 1`] = `
 {
   "props": {

@@ -65,14 +65,14 @@ export const LIVE_LIST_STATUSES = ['voting', 'pending', 'ratified'] as const;
 
 const percentage = z.number().nullable().optional();
 const count = z.number().int().nonnegative().nullable().optional();
-const actionStatus = z.enum([
+export const actionStatus = z.enum([
   'voting',
   'ratified',
   'enacted',
   'expired',
   'dropped',
 ]);
-type ActionStatus = z.infer<typeof actionStatus>;
+export type ActionStatus = z.infer<typeof actionStatus>;
 const point = z.object({ epoch: z.number().int().nullable() }).nullable();
 
 /** The slice of `GET /governance-actions/:id` the image shows. */
@@ -240,19 +240,16 @@ export type GovernanceActionReader = {
 };
 
 const READ_TIMEOUT_MS = 15_000;
-const LIST_PAGE_SIZE = 100;
-/** A runaway pager stops here; there are far fewer live actions. */
-const MAX_LIST_PAGES = 20;
 
 /**
- * Reads the backend's public API at `OG_SOURCE_API_URL` (the in-cluster
- * backend Service), so the image shows the same figures as the page.
+ * GET against the backend's public API at `OG_SOURCE_API_URL` (the in-cluster
+ * backend Service): parsed JSON, null on 404, an error on anything else.
  */
-export function backendActionReader(
-  base = () => process.env.OG_SOURCE_API_URL,
+export function sourceApi(
+  base: () => string | undefined = () => process.env.OG_SOURCE_API_URL,
   fetcher: typeof fetch = fetch,
-): GovernanceActionReader {
-  const get = async (path: string) => {
+) {
+  return async (path: string): Promise<unknown> => {
     const root = base()?.replace(/\/$/, '');
     if (!root) throw new Error('OG_SOURCE_API_URL is not configured');
     const response = await fetcher(`${root}${path}`, {
@@ -265,10 +262,47 @@ export function backendActionReader(
       throw new Error(`GET ${path} answered ${response.status}`);
     return response.json() as Promise<unknown>;
   };
-  const page = z.object({
-    data: z.array(z.object({ id: z.string() })),
-    totalPages: z.number().int().nonnegative(),
-  });
+}
+const LIST_PAGE_SIZE = 100;
+/** A runaway pager stops here; there are far fewer live actions. */
+const MAX_LIST_PAGES = 20;
+const actionPage = z.object({
+  data: z.array(z.object({ id: z.string() })),
+  totalPages: z.number().int().nonnegative(),
+});
+
+/**
+ * Ids of live (voting, pending, ratified) actions, paged from
+ * `GET /governance-actions`; `filter` adds query terms such as
+ * `&type=treasury-withdrawal`.
+ */
+export async function liveActionIds(
+  get: (path: string) => Promise<unknown>,
+  filter = '',
+): Promise<string[]> {
+  const ids = new Set<string>();
+  for (const status of LIVE_LIST_STATUSES)
+    for (let current = 1; current <= MAX_LIST_PAGES; current++) {
+      const body = await get(
+        `/governance-actions?status=${status}${filter}&pageSize=${LIST_PAGE_SIZE}&page=${current}`,
+      );
+      if (body === null) break;
+      const parsed = actionPage.parse(body);
+      for (const action of parsed.data) ids.add(action.id);
+      if (current >= parsed.totalPages) break;
+    }
+  return [...ids];
+}
+
+/**
+ * Reads the backend's public API at `OG_SOURCE_API_URL` (the in-cluster
+ * backend Service), so the image shows the same figures as the page.
+ */
+export function backendActionReader(
+  base = () => process.env.OG_SOURCE_API_URL,
+  fetcher: typeof fetch = fetch,
+): GovernanceActionReader {
+  const get = sourceApi(base, fetcher);
   return {
     async record(id) {
       const body = await get(`/governance-actions/${encodeURIComponent(id)}`);
@@ -277,20 +311,7 @@ export function backendActionReader(
       // Another spelling of the id would store a second image for one action.
       return record.id === id ? record : null;
     },
-    async liveIds() {
-      const ids = new Set<string>();
-      for (const status of LIVE_LIST_STATUSES)
-        for (let current = 1; current <= MAX_LIST_PAGES; current++) {
-          const body = await get(
-            `/governance-actions?status=${status}&pageSize=${LIST_PAGE_SIZE}&page=${current}`,
-          );
-          if (body === null) break;
-          const parsed = page.parse(body);
-          for (const action of parsed.data) ids.add(action.id);
-          if (current >= parsed.totalPages) break;
-        }
-      return [...ids];
-    },
+    liveIds: () => liveActionIds(get),
   };
 }
 
