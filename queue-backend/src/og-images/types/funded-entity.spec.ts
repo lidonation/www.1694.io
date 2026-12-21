@@ -128,6 +128,17 @@ describe('funded entity OG image', () => {
       chip: 'Treasury-funded',
       kind: 'Open-source project',
     });
+    const unknown = fundedEntityOg(
+      entity({
+        identity: { name: { value: 'Guild' }, kind: { value: 'cooperative' } },
+      }),
+      [],
+    );
+    expect(unknown.kind).toBeNull();
+    expect(texts(renderFundedEntity(unknown)).slice(2, 4)).toEqual([
+      'MBO group',
+      'Guild',
+    ]);
   });
 
   it('counts only enacted withdrawals the entity receives, never administers', async () => {

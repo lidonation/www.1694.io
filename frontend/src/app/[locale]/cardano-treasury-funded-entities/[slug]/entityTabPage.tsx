@@ -4,6 +4,7 @@ import { EntityProfileClient } from '@/components/entities/EntityProfileClient';
 import {
   entityPageFrame,
   entityPath,
+  isEntitySlug,
   isIndexableEntityPage,
   type EntityProfileTab,
 } from '@/lib/entityRoutes';
@@ -31,7 +32,9 @@ export async function entityTabMetadata(
   const publicTab = isIndexableEntityPage(tab);
   const [result, hash] = await Promise.all([
     loadEntityProfile(slug),
-    publicTab ? getOgImageHash('funded-entity', slug) : null,
+    publicTab && isEntitySlug(slug)
+      ? getOgImageHash('funded-entity', slug)
+      : null,
   ]);
   if (result.status !== 'found') {
     const { metadata } = entityPageFrame(undefined, tab);

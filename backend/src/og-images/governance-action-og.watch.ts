@@ -163,7 +163,7 @@ export class GovernanceActionOgWatch {
       );
   }
 
-  /** Open actions with their tallies, plus watched ones that left voting. */
+  /** The entities an enacted withdrawal pays; their images show the new payout. */
   private async queueFundedEntities(ref: string) {
     let slugs: string[];
     try {
@@ -182,6 +182,7 @@ export class GovernanceActionOgWatch {
       );
   }
 
+  /** Open actions with their tallies, plus watched ones that left voting. */
   async observe(): Promise<Map<string, ActionObservation>> {
     const open = await this.gateway.openActions();
     const refs = open.map(actionRef);

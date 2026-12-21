@@ -32,7 +32,7 @@ import { sourceApi } from './governance-action';
 export const FUNDED_ENTITY_OG = 'funded-entity';
 
 /** The site's labels for an entity's kind (messages `entityDirectory.kinds`). */
-const KIND_LABEL = {
+const KIND_LABEL: Record<string, string> = {
   organisation: 'Organisation',
   company: 'Company',
   open_source_project: 'Open-source project',
@@ -40,17 +40,15 @@ const KIND_LABEL = {
   member_based_organisation: 'Member-based organisation',
   community_group: 'Community group',
   person: 'Person',
-} as const;
-type EntityKind = keyof typeof KIND_LABEL;
+};
 
 /** The slice of `GET /entities/:slug` the image needs. */
 export const fundedEntitySource = z.object({
   slug: z.string(),
   identity: z.object({
     name: z.object({ value: z.string().min(1) }),
-    kind: z.object({
-      value: z.enum(Object.keys(KIND_LABEL) as [EntityKind, ...EntityKind[]]),
-    }),
+    // A kind added later draws no subtitle rather than failing the render.
+    kind: z.object({ value: z.string() }),
   }),
   alsoOn1694: z.object({ groups: z.array(z.object({ slug: z.string() })) }),
 });
@@ -86,7 +84,7 @@ export type FundedEntityOg = {
   name: string;
   /** `MBO group` when a funding group page links the entity, else `Treasury-funded`. */
   chip: string;
-  kind: string;
+  kind: string | null;
   /** `₳ 2.31M`, or null before any payout. */
   totalReceived: string | null;
   firstEpoch: number | null;
@@ -126,7 +124,9 @@ export function fundedEntityOg(
   const base = {
     name: entity.identity.name.value.trim(),
     chip: entity.alsoOn1694.groups.length ? 'MBO group' : 'Treasury-funded',
-    kind: KIND_LABEL[entity.identity.kind.value],
+    kind: Object.hasOwn(KIND_LABEL, entity.identity.kind.value)
+      ? KIND_LABEL[entity.identity.kind.value]
+      : null,
   };
   if (!payouts.length)
     return {
