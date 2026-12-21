@@ -9,7 +9,8 @@ import {
 import { getMboGroups } from '@/services/requests/getMboGroups';
 import { loadMboGroupDetail } from '@/services/requests/getMboGroupDetail';
 import { isMboSlug, mboPageFrame, mboPath } from '@/lib/mboRoutes';
-import { publicOrigin } from '@/lib/publicMetadata';
+import { publicOgMetadata, publicOrigin } from '@/lib/publicMetadata';
+import { getOgImageHash } from '@/services/requests/ogImages';
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
@@ -35,16 +36,37 @@ async function read({ params, searchParams }: Props) {
 export async function generateMetadata(props: Props) {
   const { locale, slug, detail, group, name } = await read(props);
   const known = name ? { slug, name } : undefined;
+  // A group linked to an entity shares that entity's card (#798); a
+  // standalone group has no payouts to draw and keeps the branded card.
+  const entity =
+    detail?.identity.variant === 'entity-linked'
+      ? detail.identity.entity.slug
+      : null;
+  const hash = entity ? await getOgImageHash('funded-entity', entity) : null;
   return {
     ...mboPageFrame(known).metadata,
     robots: {
       index: locale === 'en' && Boolean(detail && group),
       follow: true,
     },
-    ...(known && {
-      alternates: {
-        canonical: `${publicOrigin()}/${locale}${mboPath(known.slug)}`,
-      },
+    ...(known && mboCardMetadata(locale, known, entity, hash)),
+  };
+}
+
+/** Canonical address and share card for a group the page can name. */
+function mboCardMetadata(
+  locale: string,
+  group: { slug: string; name: string },
+  entity: string | null,
+  hash: string | null,
+) {
+  const canonical = `${publicOrigin()}/${locale}${mboPath(group.slug)}`;
+  return {
+    alternates: { canonical },
+    ...publicOgMetadata({
+      title: group.name,
+      url: canonical,
+      image: { type: 'funded-entity', id: entity, hash, alt: group.name },
     }),
   };
 }

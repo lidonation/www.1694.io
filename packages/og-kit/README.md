@@ -47,7 +47,15 @@ profile*; figures read from the backend's `GET /dreps/:id/voter`,
 `/activity/figures` and `/governance-participation`, the photo through
 `/dreps/media`; a backend watch of the DRep directory queues a render on a
 metadata or retirement change, held one minute; active DReps swept once per
-epoch, checked hourly; retired DReps frozen after their final render).
+epoch, checked hourly; retired DReps frozen after their final render), `funded-entity` (#798:
+Penpot board *OG — Funded entity*; keyed by entity slug, and shared by an
+MBO group page linked to that entity; figures read from `GET /entities/:slug`,
+its `/governance-actions` ties and each enacted withdrawal's
+`GET /governance-actions/:id`, counting only actions the entity receives;
+a backend registry watch queues a render when the name, kind, funding groups
+or received ties change, and the governance action watch queues the entities
+a withdrawal pays once enacted, both held five minutes; every entity swept
+daily; none frozen).
 
 The render queue, the `/og` endpoint allow-list and the frontend metadata helper
 all read the registry; nothing else branches on type. The worker refuses to boot

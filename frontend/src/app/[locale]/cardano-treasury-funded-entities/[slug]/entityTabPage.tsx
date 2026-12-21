@@ -8,8 +8,10 @@ import {
   type EntityProfileTab,
 } from '@/lib/entityRoutes';
 import { loadEntityProfile } from '@/services/requests/getEntityProfile';
+import { getOgImageHash } from '@/services/requests/ogImages';
 import {
   metaDescription,
+  publicOgMetadata,
   publicRouteMetadata,
   type PublicMetadataPath,
 } from '@/lib/publicMetadata';
@@ -24,24 +26,46 @@ export async function entityTabMetadata(
   tab: EntityProfileTab,
 ): Promise<Metadata> {
   const { slug, locale } = await params;
-  const result = await loadEntityProfile(slug);
+  // The entity's rendered card (#798) is read beside the profile; owner tabs
+  // keep the branded card, so they never ask.
+  const publicTab = isIndexableEntityPage(tab);
+  const [result, hash] = await Promise.all([
+    loadEntityProfile(slug),
+    publicTab ? getOgImageHash('funded-entity', slug) : null,
+  ]);
   if (result.status !== 'found') {
     const { metadata } = entityPageFrame(undefined, tab);
     return { ...metadata, robots: { index: false, follow: true } };
   }
   const profile = result.value;
+  const name = profile.identity.name.value;
+  const description = metaDescription(
+    profile.identity.description?.value ?? null,
+  );
+  // Owner tabs keep the frame's noindex.
+  const route = publicRouteMetadata(
+    locale as Locale,
+    entityPath(profile.slug, tab) as PublicMetadataPath,
+    { query: '', indexable: publicTab },
+  );
   return {
-    ...entityPageFrame(
-      { slug: profile.slug, name: profile.identity.name.value },
-      tab,
-    ).metadata,
-    description: metaDescription(profile.identity.description?.value ?? null),
-    // Owner tabs keep the frame's noindex.
-    ...publicRouteMetadata(
-      locale as Locale,
-      entityPath(profile.slug, tab) as PublicMetadataPath,
-      { query: '', indexable: isIndexableEntityPage(tab) },
-    ),
+    ...entityPageFrame({ slug: profile.slug, name }, tab).metadata,
+    description,
+    ...route,
+    ...publicOgMetadata({
+      title: name,
+      description,
+      url: String(route.alternates?.canonical),
+      type: 'profile',
+      // A hash read under another spelling of the slug is not this entity's.
+      image: {
+        type: 'funded-entity',
+        id: profile.slug,
+        hash: profile.slug === slug ? hash : null,
+        alt: name,
+      },
+      readable: publicTab,
+    }),
   };
 }
 
