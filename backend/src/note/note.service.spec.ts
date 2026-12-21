@@ -262,3 +262,65 @@ describe('new-note notification audience', () => {
     ]);
   });
 });
+
+describe('note OG image queue (#800)', () => {
+  const stored = {
+    id: 8,
+    tag: null,
+    attachments: [],
+    uploads: [],
+    version: 2,
+  };
+  const setup = (write = vi.fn().mockResolvedValue(stored)) => {
+    const repository = {
+      write,
+      deleteOwnedNote: vi.fn().mockResolvedValue({ deleted: true }),
+    };
+    const og = { changed: vi.fn().mockResolvedValue(true) };
+    const service = new NoteService(
+      repository as never,
+      null!,
+      null!,
+      null!,
+      og as never,
+    );
+    return { service, og, repository };
+  };
+  const session = { id: 1, stakeKey: 'stake1' } as never;
+
+  it('queues the note image on publish, edit and delete, held a minute', async () => {
+    const { service, og } = setup();
+    await service.registerNote({ title: 'T' } as never, session);
+    await service.updateNoteInfo(
+      '8',
+      { visibility: 'myself' } as never,
+      session,
+    );
+    await service.deleteNote(8, session);
+    expect(og.changed.mock.calls).toEqual([
+      ['note', '8', 60_000],
+      ['note', '8', 60_000],
+      ['note', '8', 60_000],
+    ]);
+  });
+
+  it('queues nothing when the write fails', async () => {
+    const { service, og } = setup(vi.fn().mockRejectedValue(new Error('409')));
+    await expect(
+      service.updateNoteInfo('8', {} as never, session),
+    ).rejects.toThrow('409');
+    expect(og.changed).not.toHaveBeenCalled();
+  });
+
+  it('still writes when no queue is wired', async () => {
+    const service = new NoteService(
+      { write: vi.fn().mockResolvedValue(stored) } as never,
+      null!,
+      null!,
+      null!,
+    );
+    await expect(
+      service.registerNote({} as never, session),
+    ).resolves.toMatchObject({ noteAdded: 8 });
+  });
+});
