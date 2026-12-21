@@ -9,9 +9,18 @@
  * index, and add its name here. The worker refuses to boot when the two lists
  * disagree, so a type can never be rendered but not served, or the reverse.
  */
-export const OG_TYPE_NAMES = [] as const satisfies readonly string[];
+export const OG_TYPE_NAMES = [
+  'governance-action',
+] as const satisfies readonly string[];
 
 export type OgTypeName = (typeof OG_TYPE_NAMES)[number];
+
+/**
+ * Governance actions (#794): a tally or status change queues a render that
+ * runs after this delay, so a live action re-renders at most every 15 minutes.
+ * The backend change watch and the type's hourly sweep both use it.
+ */
+export const GOVERNANCE_ACTION_OG_THROTTLE_MS = 15 * 60_000;
 
 /** Same shape as the queue's type names and the endpoint's `:type` segment. */
 export const OG_TYPE_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;

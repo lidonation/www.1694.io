@@ -7,7 +7,12 @@ import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import type { Locale } from '@/constants/locales';
 import { GovernanceActionPageRead } from '@/components/governance/GovernanceActionPageRead';
 import { readActionDetail } from '@/lib/governanceActionDetailPage';
-import { metaDescription, publicOrigin } from '@/lib/publicMetadata';
+import {
+  metaDescription,
+  publicOgMetadata,
+  publicOrigin,
+} from '@/lib/publicMetadata';
+import { getOgImageHash } from '@/services/requests/ogImages';
 import { governanceActionPath } from '@/lib/governanceActionRoute';
 import { GovernanceActionError } from '@/components/governance/GovernanceActionError';
 import {
@@ -28,7 +33,12 @@ export async function generateMetadata({ params }: Props) {
     locale,
     namespace: 'governanceActionStates',
   });
-  const action = await readActionDetail(id);
+  const canonical = canonicalGovernanceActionId(id);
+  // Read beside the record, so the page waits for the slower of the two only.
+  const [action, hash] = await Promise.all([
+    readActionDetail(id),
+    canonical ? getOgImageHash('governance-action', canonical) : null,
+  ]);
   let title = states(action.kind === 'not-found' ? 'notFound' : 'unavailable');
   if (action.kind === 'ok') {
     title = action.data.title || t('actionTitle');
@@ -45,6 +55,18 @@ export async function generateMetadata({ params }: Props) {
     const description = metaDescription(action.data.anchor.abstract);
     if (description) metadata.description = description;
   }
+  // The action's rendered card (#794) once one is stored; else the branded one.
+  if (action.kind === 'ok' && canonical)
+    Object.assign(
+      metadata,
+      publicOgMetadata({
+        title,
+        description: metadata.description ?? undefined,
+        url: String(metadata.alternates?.canonical),
+        type: 'article',
+        image: { type: 'governance-action', id: canonical, hash, alt: title },
+      }),
+    );
 
   return metadata;
 }

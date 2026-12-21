@@ -32,6 +32,12 @@ Rules:
 2. Add it to `OG_TYPE_DEFINITIONS` in `queue-backend/src/og-images/types/index.ts`
    and its name to `OG_TYPE_NAMES` in `packages/og-queue/src/og-types.ts`.
 
+Registered types: `governance-action` (#794: Penpot boards *OG — Governance
+action*; figures read from the backend's `GET /governance-actions/:id` at
+`OG_SOURCE_API_URL`; a backend watch queues a render on tally or status change,
+held 15 minutes; live actions swept hourly; enacted, expired and dropped
+actions frozen after their final render).
+
 The render queue, the `/og` endpoint allow-list and the frontend metadata helper
 all read the registry; nothing else branches on type. The worker refuses to boot
 if the definitions and the names disagree.

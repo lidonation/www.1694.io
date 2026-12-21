@@ -24,8 +24,14 @@ import {
   getGovernanceAction,
   getGovernanceActionVotes,
 } from '@/services/requests/governanceActions';
+import { getOgImageHash } from '@/services/requests/ogImages';
+import { OG_FALLBACK_IMAGE } from '@/lib/ogImage';
 vi.mock('@/components/votingCenter/useVotingCenter', () => ({
   useAccountBoundSession: () => ({ session: { data: null } }),
+}));
+
+vi.mock('@/services/requests/ogImages', () => ({
+  getOgImageHash: vi.fn(async () => null),
 }));
 
 vi.mock('@/services/requests/governanceActions', () => ({
@@ -462,4 +468,44 @@ test('votes page starts its freshness read alongside the action frame read', asy
   expect(getGovernanceActionDetail).toHaveBeenCalledWith(id);
   settle({ kind: 'ok', data: record });
   await page;
+});
+
+test('the action page links its rendered OG image by the latest stored hash, else the branded card', async () => {
+  const hash = 'f'.repeat(32);
+  vi.mocked(getGovernanceActionDetail).mockResolvedValue({
+    kind: 'ok',
+    data: {
+      ...governanceActionDetailRecord.parse(fixture.record),
+      title: record.title,
+    },
+  });
+  vi.mocked(getOgImageHash).mockResolvedValueOnce(hash);
+  const params = Promise.resolve({ locale: 'en' as const, id });
+  const metadata = await action.generateMetadata({ params });
+  expect(getOgImageHash).toHaveBeenCalledWith('governance-action', id);
+  const image = {
+    url: `/og/governance-action/${encodeURIComponent(id)}/${hash}.png`,
+    width: 1200,
+    height: 630,
+    alt: record.title,
+  };
+  expect(metadata.openGraph).toMatchObject({
+    title: record.title,
+    url: `https://www.1694.io/en/cardano-governance-actions/${id}`,
+    images: [image],
+  });
+  expect(metadata.twitter).toMatchObject({
+    card: 'summary_large_image',
+    images: [image],
+  });
+  vi.mocked(getOgImageHash).mockResolvedValueOnce(null);
+  const fallback = await action.generateMetadata({ params });
+  expect(fallback.openGraph?.images).toEqual([OG_FALLBACK_IMAGE]);
+  vi.mocked(getGovernanceActionDetail).mockResolvedValueOnce({
+    kind: 'not-found',
+  });
+  vi.mocked(getOgImageHash).mockResolvedValueOnce(hash);
+  expect(await action.generateMetadata({ params })).not.toHaveProperty(
+    'openGraph',
+  );
 });
