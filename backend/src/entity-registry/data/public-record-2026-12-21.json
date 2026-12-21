@@ -2751,6 +2751,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://adalink.io names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/adalink-0.png",
+            "dark": "/images/funding-groups/adalink-0.png",
+            "icon": null,
+            "sources": [
+              "https://adalink.io/images/favicon/apple-touch-icon.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://adalink.io/images/favicon/apple-touch-icon.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -2793,6 +2811,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://adastat.net names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/adastat-0.png",
+            "dark": "/images/funding-groups/adastat-0.png",
+            "icon": null,
+            "sources": [
+              "https://adastat.net/apple-touch-icon.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://adastat.net/apple-touch-icon.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -2835,6 +2871,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://adaverse.co names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/adaverse-0.png",
+            "dark": "/images/funding-groups/adaverse-0.png",
+            "icon": null,
+            "sources": [
+              "https://adaverse.co/wp-content/uploads/2025/04/cropped-ADAVERSE__6_-removebg-preview-1-180x180.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square, on a fixed dark neutral plate",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square, on a fixed dark neutral plate"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://adaverse.co/wp-content/uploads/2025/04/cropped-ADAVERSE__6_-removebg-preview-1-180x180.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -2877,6 +2931,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.anastasialabs.com names the organisation (checked 2026-12-21); Catalyst Explorer group \"Anastasia Labs\" (anastasia-labs)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/anastasia-labs-0.png",
+            "dark": "/images/funding-groups/anastasia-labs-0.png",
+            "icon": null,
+            "sources": [
+              "https://storage.2lovelaces.com/catalystexplorer/media/8663/anastasia-labs-logo.jpeg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo image of the organisation's Catalyst Explorer group at https://storage.2lovelaces.com/catalystexplorer/media/8663/anastasia-labs-logo.jpeg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -2919,6 +2991,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.andamio.io names the organisation (checked 2026-12-21); Catalyst Explorer group \"Andamio platform by GimbaLabs\" (andamio)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/andamio-0.png",
+            "dark": "/images/funding-groups/andamio-0.png",
+            "icon": null,
+            "sources": [
+              "https://storage.2lovelaces.com/catalystexplorer/media/116/andamio-platform-logo-thumbnail.jpg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo image of the organisation's Catalyst Explorer group at https://storage.2lovelaces.com/catalystexplorer/media/116/andamio-platform-logo-thumbnail.jpg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -2961,6 +3051,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.antler.co names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/antler-0.png",
+            "dark": "/images/funding-groups/antler-0.png",
+            "icon": null,
+            "sources": [
+              "https://www.antler.co/favicon.svg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://www.antler.co/favicon.svg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -2995,6 +3103,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://ada-anvil.io names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/anvil-0.png",
+            "dark": "/images/funding-groups/anvil-0.png",
+            "icon": null,
+            "sources": [
+              "https://ada-anvil.io/favicon-dark.ico"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://ada-anvil.io/favicon-dark.ico, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -3037,6 +3163,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://anzens.com names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/anzens-0.png",
+            "dark": "/images/funding-groups/anzens-0.png",
+            "icon": null,
+            "sources": [
+              "https://anzens.com/favicon.ico"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://anzens.com/favicon.ico, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -3071,6 +3215,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.appold.com names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/appold-0.png",
+            "dark": "/images/funding-groups/appold-0.png",
+            "icon": null,
+            "sources": [
+              "https://images.squarespace-cdn.com/content/v1/5e9f34b4d2f54e61f2061294/eca06ce9-e12f-4edb-8167-691bcfdf655c/favicon.ico?format=300w"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://images.squarespace-cdn.com/content/v1/5e9f34b4d2f54e61f2061294/eca06ce9-e12f-4edb-8167-691bcfdf655c/favicon.ico?format=300w, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -3105,6 +3267,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://areta.io names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/areta-0.png",
+            "dark": "/images/funding-groups/areta-0.png",
+            "icon": null,
+            "sources": [
+              "https://framerusercontent.com/images/pIlNLUhoXBVVP7rDWdNX9gToY.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://framerusercontent.com/images/pIlNLUhoXBVVP7rDWdNX9gToY.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -3139,6 +3319,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://artes-juris.ch names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/artes-juris-0.png",
+            "dark": "/images/funding-groups/artes-juris-0.png",
+            "icon": null,
+            "sources": [
+              "https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=180,h=180,fit=crop,f=png/dWxy199rQ8hexBDY/nouveau-logo-YlevV77QMziWOKKm.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=180,h=180,fit=crop,f=png/dWxy199rQ8hexBDY/nouveau-logo-YlevV77QMziWOKKm.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -3207,6 +3405,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://bloxico.com names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/bloxico-0.png",
+            "dark": "/images/funding-groups/bloxico-0.png",
+            "icon": null,
+            "sources": [
+              "https://bloxico.com/favicon.ico"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://bloxico.com/favicon.ico, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -3275,6 +3491,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://breezing.io names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/breezing-0.png",
+            "dark": "/images/funding-groups/breezing-0.png",
+            "icon": null,
+            "sources": [
+              "https://breezing.io/favicon.svg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://breezing.io/favicon.svg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -3309,6 +3543,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://bricktowers.io names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/brick-towers-0.png",
+            "dark": "/images/funding-groups/brick-towers-0.png",
+            "icon": null,
+            "sources": [
+              "https://www.bricktowers.io/assets/brand/favicon-180.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://www.bricktowers.io/assets/brand/favicon-180.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -3377,6 +3629,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.chainport.io names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/chainport-0.png",
+            "dark": "/images/funding-groups/chainport-0.png",
+            "icon": null,
+            "sources": [
+              "https://cdn.prod.website-files.com/60758ea3c409467c76eb1dfe/6304d9088b84256809ab2404_webclip.svg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://cdn.prod.website-files.com/60758ea3c409467c76eb1dfe/6304d9088b84256809ab2404_webclip.svg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -3411,6 +3681,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.clarity.vote names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/clarity-0.png",
+            "dark": "/images/funding-groups/clarity-0.png",
+            "icon": null,
+            "sources": [
+              "https://www.clarity.vote/apple-touch-icon.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://www.clarity.vote/apple-touch-icon.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -3445,6 +3733,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.cornarolabs.xyz names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/cornaro-labs-0.png",
+            "dark": "/images/funding-groups/cornaro-labs-0.png",
+            "icon": null,
+            "sources": [
+              "https://cornarolabs.xyz/favicon.jpeg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://cornarolabs.xyz/favicon.jpeg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -3479,6 +3785,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.dcspark.io names the organisation (checked 2026-12-21); Catalyst Explorer group \"dcSpark\" (dcspark)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/dcspark-0.png",
+            "dark": "/images/funding-groups/dcspark-0.png",
+            "icon": null,
+            "sources": [
+              "https://storage.2lovelaces.com/catalystexplorer/media/8608/dcspark-logo.jpg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo image of the organisation's Catalyst Explorer group at https://storage.2lovelaces.com/catalystexplorer/media/8608/dcspark-logo.jpg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -3547,6 +3871,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://disruptive-elements.com names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/disruptive-elements-0.png",
+            "dark": "/images/funding-groups/disruptive-elements-0.png",
+            "icon": null,
+            "sources": [
+              "https://disruptive-elements.com/wp-content/uploads/2024/10/cropped-de_logo_favicon-180x180.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://disruptive-elements.com/wp-content/uploads/2024/10/cropped-de_logo_favicon-180x180.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -3589,6 +3931,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://dquadrant.com names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/dquadrant-0.png",
+            "dark": "/images/funding-groups/dquadrant-0.png",
+            "icon": null,
+            "sources": [
+              "https://dquadrant.com/apple-touch-icon.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://dquadrant.com/apple-touch-icon.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -3639,6 +3999,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://dripdropz.io names the organisation (checked 2026-12-21); Catalyst Explorer group \"DripDropz\" (dripdropz)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/dripdropz-0.png",
+            "dark": "/images/funding-groups/dripdropz-0.png",
+            "icon": null,
+            "sources": [
+              "https://storage.2lovelaces.com/catalystexplorer/media/187/dripdropz-logo.jpg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo image of the organisation's Catalyst Explorer group at https://storage.2lovelaces.com/catalystexplorer/media/187/dripdropz-logo.jpg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -3715,6 +4093,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.emurgo.io names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/emurgo-0.png",
+            "dark": "/images/funding-groups/emurgo-0.png",
+            "icon": null,
+            "sources": [
+              "https://www.emurgo.io/favicon/apple-touch-icon.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://www.emurgo.io/favicon/apple-touch-icon.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -3765,6 +4161,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://ensurable.systems names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/ensurable-systems-0.png",
+            "dark": "/images/funding-groups/ensurable-systems-0.png",
+            "icon": null,
+            "sources": [
+              "https://img1.wsimg.com/isteam/ip/79758986-82e3-4f12-ad1a-a507d449375c/blob.png/:/rs=w:57,h:57,m"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://img1.wsimg.com/isteam/ip/79758986-82e3-4f12-ad1a-a507d449375c/blob.png/:/rs=w:57,h:57,m, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -3807,6 +4221,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://eryx.co names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/eryx-0.png",
+            "dark": "/images/funding-groups/eryx-0.png",
+            "icon": null,
+            "sources": [
+              "https://eryx.co/logo192.png?v=2026"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://eryx.co/logo192.png?v=2026, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -3899,6 +4331,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://fivebinaries.com names the organisation (checked 2026-12-21); Catalyst Explorer group \"Five Binaries\" (five-binaries)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/five-binaries-0.png",
+            "dark": "/images/funding-groups/five-binaries-0.png",
+            "icon": null,
+            "sources": [
+              "https://storage.2lovelaces.com/catalystexplorer/media/322/five-binaries-logo.jpg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo image of the organisation's Catalyst Explorer group at https://storage.2lovelaces.com/catalystexplorer/media/322/five-binaries-logo.jpg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -3933,6 +4383,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.flowdesk.co names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/flowdesk-0.png",
+            "dark": "/images/funding-groups/flowdesk-0.png",
+            "icon": null,
+            "sources": [
+              "https://cdn.prod.website-files.com/69807514ef19ea1c45a6ec49/69cb9d0d5b13bf0c45596fab_fav256.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://cdn.prod.website-files.com/69807514ef19ea1c45a6ec49/69cb9d0d5b13bf0c45596fab_fav256.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4001,6 +4469,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://gerowallet.io names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/gero-0.png",
+            "dark": "/images/funding-groups/gero-0.png",
+            "icon": null,
+            "sources": [
+              "https://gerowallet.io/favicon.ico"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://gerowallet.io/favicon.ico, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4035,6 +4521,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.giiyotech.com names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/giiyo-tech-0.png",
+            "dark": "/images/funding-groups/giiyo-tech-0.png",
+            "icon": null,
+            "sources": [
+              "https://giiyotech.com/apple-touch-icon.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://giiyotech.com/apple-touch-icon.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4069,6 +4573,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.gimbalabs.com names the organisation (checked 2026-12-21); Catalyst Explorer group \"Gimbalabs\" (gimbalabs)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/gimbalabs-0.png",
+            "dark": "/images/funding-groups/gimbalabs-0.png",
+            "icon": null,
+            "sources": [
+              "https://storage.2lovelaces.com/catalystexplorer/media/86/gimbalabs-logo-thumbnail.jpg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo image of the organisation's Catalyst Explorer group at https://storage.2lovelaces.com/catalystexplorer/media/86/gimbalabs-logo-thumbnail.jpg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4103,6 +4625,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://indigoprotocol.io names the organisation (checked 2026-12-21); Catalyst Explorer group \"Indigo\" (indigo)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/indigo-foundation-0.png",
+            "dark": "/images/funding-groups/indigo-foundation-0.png",
+            "icon": null,
+            "sources": [
+              "https://storage.2lovelaces.com/catalystexplorer/media/96/indigo-logo-thumbnail.jpg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo image of the organisation's Catalyst Explorer group at https://storage.2lovelaces.com/catalystexplorer/media/96/indigo-logo-thumbnail.jpg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4137,6 +4677,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.koralabs.io names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/kora-labs-0.png",
+            "dark": "/images/funding-groups/kora-labs-0.png",
+            "icon": null,
+            "sources": [
+              "https://www.koralabs.io/favicon.ico"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://www.koralabs.io/favicon.ico, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4171,6 +4729,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.ledger.com names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/ledger-0.png",
+            "dark": "/images/funding-groups/ledger-0.png",
+            "icon": null,
+            "sources": [
+              "https://ledger-wp-website-s3-prd.ledger.com/uploads/2021/11/Ledger_favicon.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://ledger-wp-website-s3-prd.ledger.com/uploads/2021/11/Ledger_favicon.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4255,6 +4831,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://anubis.lidonation.com/.within.website/?redir=https%3A%2F%2Fwww.lidonation.com%2F names the organisation (checked 2026-12-21); Catalyst Explorer group \"LIDO Nation Foundation\" (lidonation)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/lido-nation-0.png",
+            "dark": "/images/funding-groups/lido-nation-0.png",
+            "icon": null,
+            "sources": [
+              "https://storage.2lovelaces.com/catalystexplorer/media/130/lido-logo-social.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo image of the organisation's Catalyst Explorer group at https://storage.2lovelaces.com/catalystexplorer/media/130/lido-logo-social.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4310,6 +4904,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://liqwid.finance names the organisation (checked 2026-12-21); Catalyst Explorer group \"Liqwid\" (liqwid)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/liqwid-labs-0.png",
+            "dark": "/images/funding-groups/liqwid-labs-0.png",
+            "icon": null,
+            "sources": [
+              "https://storage.2lovelaces.com/catalystexplorer/media/319/liqwid-logo.jpg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo image of the organisation's Catalyst Explorer group at https://storage.2lovelaces.com/catalystexplorer/media/319/liqwid-logo.jpg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4378,6 +4990,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://matou.nz cited in its own Intersect budget proposal."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/matou-collective-0.png",
+            "dark": "/images/funding-groups/matou-collective-0.png",
+            "icon": null,
+            "sources": [
+              "https://matou.nz/favicon.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://matou.nz/favicon.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4412,6 +5042,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://mayz.io names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/mayz-0.png",
+            "dark": "/images/funding-groups/mayz-0.png",
+            "icon": null,
+            "sources": [
+              "https://mayz.io/apple-touch-icon.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://mayz.io/apple-touch-icon.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4480,6 +5128,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: Catalyst Explorer group \"NFT-DAO\" (nft-dao)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/nft-dao-0.png",
+            "dark": "/images/funding-groups/nft-dao-0.png",
+            "icon": null,
+            "sources": [
+              "https://storage.2lovelaces.com/catalystexplorer/media/8870/nft-dao-hero.jpg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo image of the organisation's Catalyst Explorer group at https://storage.2lovelaces.com/catalystexplorer/media/8870/nft-dao-hero.jpg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4514,6 +5180,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://nftcdn.io names the organisation (checked 2026-12-21); Catalyst Explorer group \"nftcdn\" (nftcdn)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/nftcdn-0.png",
+            "dark": "/images/funding-groups/nftcdn-0.png",
+            "icon": null,
+            "sources": [
+              "https://storage.2lovelaces.com/catalystexplorer/media/248/nftcdn-logo.jpg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo image of the organisation's Catalyst Explorer group at https://storage.2lovelaces.com/catalystexplorer/media/248/nftcdn-logo.jpg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4582,6 +5266,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://nowitnesslabs.com names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/no-witness-labs-0.png",
+            "dark": "/images/funding-groups/no-witness-labs-0.png",
+            "icon": null,
+            "sources": [
+              "https://framerusercontent.com/images/JUb0le7Ku4Mcy9g0MmuZEQgApRc.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://framerusercontent.com/images/JUb0le7Ku4Mcy9g0MmuZEQgApRc.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4624,6 +5326,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://nu.fi names the organisation (checked 2026-12-21); Catalyst Explorer group \"Nufi\" (nufi)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/nufi-0.png",
+            "dark": "/images/funding-groups/nufi-0.png",
+            "icon": null,
+            "sources": [
+              "https://storage.2lovelaces.com/catalystexplorer/media/243/nufi-logo.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo image of the organisation's Catalyst Explorer group at https://storage.2lovelaces.com/catalystexplorer/media/243/nufi-logo.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4658,6 +5378,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://obsidian.systems names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/obsidian-systems-0.png",
+            "dark": "/images/funding-groups/obsidian-systems-0.png",
+            "icon": null,
+            "sources": [
+              "https://obsidian.systems/static/images/favicon/03jzd9lyg606mn9adzwiy3a4znp8zjdh367fm3b7ch6byaj1429z-apple-touch-icon.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://obsidian.systems/static/images/favicon/03jzd9lyg606mn9adzwiy3a4znp8zjdh367fm3b7ch6byaj1429z-apple-touch-icon.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4692,6 +5430,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://openeden.com names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/openeden-0.png",
+            "dark": "/images/funding-groups/openeden-0.png",
+            "icon": null,
+            "sources": [
+              "https://openeden.com/favicon.svg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://openeden.com/favicon.svg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4726,6 +5482,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://pacific-meta.co.jp names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/pacific-meta-0.png",
+            "dark": "/images/funding-groups/pacific-meta-0.png",
+            "icon": null,
+            "sources": [
+              "https://pacific-meta.co.jp/wp-content/themes/pacific/img/apple-touch-icon03.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://pacific-meta.co.jp/wp-content/themes/pacific/img/apple-touch-icon03.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4794,6 +5568,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.photrek.io names the organisation (checked 2026-12-21); Catalyst Explorer group \"Photrek\" (photrek)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/photrek-0.png",
+            "dark": "/images/funding-groups/photrek-0.png",
+            "icon": null,
+            "sources": [
+              "https://storage.2lovelaces.com/catalystexplorer/media/316/photrek-logo.jpg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo image of the organisation's Catalyst Explorer group at https://storage.2lovelaces.com/catalystexplorer/media/316/photrek-logo.jpg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4828,6 +5620,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://protofire.io names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/protofire-0.png",
+            "dark": "/images/funding-groups/protofire-0.png",
+            "icon": null,
+            "sources": [
+              "https://protofire.io/favicon.ico"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://protofire.io/favicon.ico, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4870,6 +5680,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://rareevo.io names the organisation (checked 2026-12-21); Catalyst Explorer group \"Rare Network\" (rare-network)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/rare-network-0.png",
+            "dark": "/images/funding-groups/rare-network-0.png",
+            "icon": null,
+            "sources": [
+              "https://storage.2lovelaces.com/catalystexplorer/media/8583/rare-evo-logo.jpg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo image of the organisation's Catalyst Explorer group at https://storage.2lovelaces.com/catalystexplorer/media/8583/rare-evo-logo.jpg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4928,6 +5756,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://reitcircles.com names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/reitcircles-0.png",
+            "dark": "/images/funding-groups/reitcircles-0.png",
+            "icon": null,
+            "sources": [
+              "https://reitcircles.com/wp-content/uploads/2025/04/faviconV2reit.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://reitcircles.com/wp-content/uploads/2025/04/faviconV2reit.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -4962,6 +5808,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://scrib3.co names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/scrib3-0.png",
+            "dark": "/images/funding-groups/scrib3-0.png",
+            "icon": null,
+            "sources": [
+              "https://scrib3.co/icon.svg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://scrib3.co/icon.svg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -5020,6 +5884,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://selfdriven.foundation cited in its own Intersect budget proposal."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/selfdriven-0.png",
+            "dark": "/images/funding-groups/selfdriven-0.png",
+            "icon": null,
+            "sources": [
+              "https://selfdriven.foundation/assets/img/webclip.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://selfdriven.foundation/assets/img/webclip.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -5096,6 +5978,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://socious.io names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/socious-0.png",
+            "dark": "/images/funding-groups/socious-0.png",
+            "icon": null,
+            "sources": [
+              "https://socious.io/favicon.svg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://socious.io/favicon.svg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -5130,6 +6030,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://storm.partners names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/storm-partners-0.png",
+            "dark": "/images/funding-groups/storm-partners-0.png",
+            "icon": null,
+            "sources": [
+              "https://storm.partners/wp-content/themes/storm-partners/assets/icons/storm-logo-xs.svg?v=1792153953"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://storm.partners/wp-content/themes/storm-partners/assets/icons/storm-logo-xs.svg?v=1792153953, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -5196,6 +6114,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://strica.io names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/strica-0.png",
+            "dark": "/images/funding-groups/strica-0.png",
+            "icon": null,
+            "sources": [
+              "https://strica.io/meta/apple-icon-57x57.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://strica.io/meta/apple-icon-57x57.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -5230,6 +6166,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://sundae.fi names the organisation (checked 2026-12-21); Catalyst Explorer group \"Sundae Labs\" (sundae-labs)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/sundaeswap-labs-0.png",
+            "dark": "/images/funding-groups/sundaeswap-labs-0.png",
+            "icon": null,
+            "sources": [
+              "https://storage.2lovelaces.com/catalystexplorer/media/100/sundae-labs-logo-thumbnail.jpg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo image of the organisation's Catalyst Explorer group at https://storage.2lovelaces.com/catalystexplorer/media/100/sundae-labs-logo-thumbnail.jpg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -5264,6 +6218,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.syncgovhub.com names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/syncgovhub-0.png",
+            "dark": "/images/funding-groups/syncgovhub-0.png",
+            "icon": null,
+            "sources": [
+              "https://syncgovhub.com/favicon_io/apple-touch-icon.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://syncgovhub.com/favicon_io/apple-touch-icon.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -5298,6 +6270,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://tapdano.com names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/tapdano-0.png",
+            "dark": "/images/funding-groups/tapdano-0.png",
+            "icon": null,
+            "sources": [
+              "https://tapdano.com/assets/logo-D1NxPSKM.svg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square, on a fixed dark neutral plate",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square, on a fixed dark neutral plate"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://tapdano.com/assets/logo-D1NxPSKM.svg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -5366,6 +6356,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://vespr.xyz names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/vespr-0.png",
+            "dark": "/images/funding-groups/vespr-0.png",
+            "icon": null,
+            "sources": [
+              "https://vespr.xyz/apple-touch-icon.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://vespr.xyz/apple-touch-icon.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -5492,6 +6500,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://wachsman.com names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/wachsman-0.png",
+            "dark": "/images/funding-groups/wachsman-0.png",
+            "icon": null,
+            "sources": [
+              "https://wachsman.com/app/uploads/2024/07/cropped-Wachsman-Favicon-180x180.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://wachsman.com/app/uploads/2024/07/cropped-Wachsman-Favicon-180x180.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -5534,6 +6560,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: Catalyst Explorer group \"Wada\" (wada)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/wada-0.png",
+            "dark": "/images/funding-groups/wada-0.png",
+            "icon": null,
+            "sources": [
+              "https://storage.2lovelaces.com/catalystexplorer/media/8606/wada-logo.jpg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo image of the organisation's Catalyst Explorer group at https://storage.2lovelaces.com/catalystexplorer/media/8606/wada-logo.jpg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -5592,6 +6636,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.wanchain.org names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/wanchain-0.png",
+            "dark": "/images/funding-groups/wanchain-0.png",
+            "icon": null,
+            "sources": [
+              "https://www.wanchain.org/icon.svg?icon.2hj72cdu1fpxk.svg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://www.wanchain.org/icon.svg?icon.2hj72cdu1fpxk.svg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -5626,6 +6688,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://we-deliver.io cited in its own Intersect budget proposal."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/wedeliver-0.png",
+            "dark": "/images/funding-groups/wedeliver-0.png",
+            "icon": null,
+            "sources": [
+              "https://mlorbb3l3sc2.i.optimole.com/cb:oWuc~4e09/w:180/h:180/q:mauto/f:best/ig:avif/https://we-deliver.io/wp-content/uploads/2026/11/we-deliver-it-icon-512.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://mlorbb3l3sc2.i.optimole.com/cb:oWuc~4e09/w:180/h:180/q:mauto/f:best/ig:avif/https://we-deliver.io/wp-content/uploads/2026/11/we-deliver-it-icon-512.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -5660,6 +6740,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.wingriders.com names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/wingriders-0.png",
+            "dark": "/images/funding-groups/wingriders-0.png",
+            "icon": null,
+            "sources": [
+              "https://www.wingriders.com/favicon.svg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://www.wingriders.com/favicon.svg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -5694,6 +6792,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.wirexapp.com names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/wirex-0.png",
+            "dark": "/images/funding-groups/wirex-0.png",
+            "icon": null,
+            "sources": [
+              "https://static.wixstatic.com/media/f627bc_f17aeb45d08a43bbbbb1c482eb60a7b8~mv2.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://static.wixstatic.com/media/f627bc_f17aeb45d08a43bbbbb1c482eb60a7b8~mv2.png, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -5728,6 +6844,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://www.wolframblockchainlabs.com names the organisation (checked 2026-12-21); Catalyst Explorer group \"Wolfram Blockchain Labs\" (wolfram-blockchain-labs)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/wolfram-blockchain-labs-0.png",
+            "dark": "/images/funding-groups/wolfram-blockchain-labs-0.png",
+            "icon": null,
+            "sources": [
+              "https://storage.2lovelaces.com/catalystexplorer/media/98/wolfram-blockchain-labs-logo.jpg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo image of the organisation's Catalyst Explorer group at https://storage.2lovelaces.com/catalystexplorer/media/98/wolfram-blockchain-labs-logo.jpg, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -5786,6 +6920,24 @@
           "source": "public_record",
           "recordedOn": "2026-12-21",
           "evidence": "Verified 2026-12-21: website https://wormhole.com names the organisation (checked 2026-12-21)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/wormhole-0.png",
+            "dark": "/images/funding-groups/wormhole-0.png",
+            "icon": null,
+            "sources": [
+              "https://wormhole.com/favicon.ico?favicon.00arheyd-cs4p.ico"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://wormhole.com/favicon.ico?favicon.00arheyd-cs4p.ico, fetched 2026-12-21."
         }
       ],
       "actions": [],
@@ -5831,6 +6983,186 @@
           "proposalSource": "intersect",
           "proposalId": "intersect-grants-2024-xerberus-labs",
           "evidence": "Named as vendor or proposer (\"Xerberus Labs\") on the 1694.io off-chain proposal row in Intersect 2024 Intersect community grants, read 2026-12-21."
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_hosky",
+      "slug": "hosky",
+      "kind": "open_source_project",
+      "details": [
+        {
+          "field": "name",
+          "value": "Hosky",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Hosky."
+        },
+        {
+          "field": "website",
+          "value": "https://hosky.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: INDEX:80 registry snapshot 0008 lists \"HOSKY\" at https://hosky.io; the site blocks automated checks."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-21",
+          "proposalSource": "intersect",
+          "proposalId": "intersect-grants-2024-hosky",
+          "evidence": "Named as vendor or proposer (\"Hosky\") on the 1694.io off-chain proposal row in Intersect 2024 Intersect community grants, read 2026-12-21."
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_olympus_insights",
+      "slug": "olympus-insights",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Olympus Insights",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Olympus Insights."
+        },
+        {
+          "field": "website",
+          "value": "https://oli-tutor.com",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://oli-tutor.com names Olympus Insights Pty Ltd, proposer of OLi AI Tutor (checked 2026-12-21); INDEX:80 registry snapshot 0008 lists \"OLi / Oli Tutor\" at the same domain."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/olympus-insights-0.png",
+            "dark": "/images/funding-groups/olympus-insights-0.png",
+            "icon": null,
+            "sources": [
+              "https://cdn.prod.website-files.com/69e5d1f1ddd5f014219d75b5/6ac378edae5b13938eeeceb4_webclip-256.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo of its OLi product from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo of its OLi product from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://cdn.prod.website-files.com/69e5d1f1ddd5f014219d75b5/6ac378edae5b13938eeeceb4_webclip-256.png, fetched 2026-12-21."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-21",
+          "proposalSource": "intersect",
+          "proposalId": "680d1b64565577986442d282",
+          "evidence": "Named as vendor or proposer (\"Olympus Insights\") on the 1694.io off-chain proposal row in Intersect 2025 Cardano budget, read 2026-12-21."
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-21",
+          "proposalSource": "intersect",
+          "proposalId": "680d1b64565577986442d286",
+          "evidence": "Named as vendor or proposer (\"Olympus Insights\") on the 1694.io off-chain proposal row in Intersect 2025 Cardano budget, read 2026-12-21."
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_se7en_labs",
+      "slug": "se7en-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Se7en Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Se7en Labs."
+        },
+        {
+          "field": "website",
+          "value": "https://se7enlabs.com",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://se7enlabs.com names the organisation (checked 2026-12-21); INDEX:80 registry snapshot 0008 lists \"Se7en Labs\" at the same domain."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/se7en-labs-0.png",
+            "dark": "/images/funding-groups/se7en-labs-0.png",
+            "icon": null,
+            "sources": [
+              "https://se7enlabs.com/android-chrome-512x512.png"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo file published by the organisation at https://se7enlabs.com/android-chrome-512x512.png, fetched 2026-12-21."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-21",
+          "proposalSource": "intersect",
+          "proposalId": "69fd0d5ef9ebc26d057f51d3",
+          "evidence": "Named as vendor or proposer (\"Se7en Labs\") on the 1694.io off-chain proposal row in Intersect Cardano budget 2026, read 2026-12-21."
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_vellum_labs",
+      "slug": "vellum-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Vellum Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Cexplorer.io; Vellum Labs."
+        },
+        {
+          "field": "website",
+          "value": "https://cexplorer.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: INDEX:80 registry snapshot 0008 lists \"CExplorer\" at https://cexplorer.io, the explorer named in its Intersect budget proposals; the site blocks automated checks."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-21",
+          "proposalSource": "intersect",
+          "proposalId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#18",
+          "evidence": "Named as vendor or proposer (\"Cexplorer.io / Vellum Labs\") on the 1694.io off-chain proposal row in Intersect 2025 Cardano budget, read 2026-12-21."
         }
       ],
       "groups": [],

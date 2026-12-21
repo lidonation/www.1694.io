@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { entitiesQuerySchema } from './entities.schemas';
 
 describe('entity directory query', () => {
-  it('defaults to page one, trims name search and strips unsupported controls', () => {
+  it('defaults to page one and largest Awarded first, trims name search and strips unsupported controls', () => {
     expect(entitiesQuerySchema.parse({})).toEqual({
       q: '',
       page: 1,
-      sort: 'name',
+      sort: 'awarded',
     });
     expect(
       entitiesQuerySchema.parse({ q: '  aLPha  ', pageSize: 1, sort: 'money' }),
-    ).toEqual({ q: 'aLPha', page: 1, sort: 'name' });
+    ).toEqual({ q: 'aLPha', page: 1, sort: 'awarded' });
     expect(entitiesQuerySchema.parse({ q: '   ' }).q).toBe('');
   });
   it('accepts each kind, profile, page and their combination', () => {
@@ -38,7 +38,7 @@ describe('entity directory query', () => {
       kind: 'person',
       profile: 'claimed',
       page: 99,
-      sort: 'name',
+      sort: 'awarded',
     });
     for (const sort of ['name', 'proposals', 'awarded'])
       expect(entitiesQuerySchema.parse({ sort }).sort).toBe(sort);

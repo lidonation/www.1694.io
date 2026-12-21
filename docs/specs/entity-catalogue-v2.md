@@ -53,11 +53,23 @@ When a proposal tie matches no stored cycle row, the profile resolves it through
 
 `catalyst-groups.ts` adds the Catalyst Explorer group of every new entity whose group was matched by name, with the group's id, slug and website as evidence.
 
+### Logos (approved 21 December 2026)
+
+66 of the new entities get their official logo, unaltered, as a 256 px PNG at `/images/funding-groups/<slug>-0.png`: the image of their Catalyst Explorer group, else the site's apple-touch-icon, icon or a 48 px or larger favicon. Page banners, framework placeholder icons and icons under 48 px are not used; those entities keep the initials tile. A white logo on transparency is shown on the fixed dark plate. Each id is added to `PUBLIC_RECORD_LOGO_ENTITIES`.
+
+### INDEX:80 as a second source (21 December 2026)
+
+The INDEX:80 registry (snapshot `index80-0008.json`, https://index80.com/registry/) is matched to every organisation by name and website domain. Most INDEX:80 listings are themselves marked `review` or `discovered`, so a listing alone verifies nothing. It is used to find an organisation's website, which then passes the same check as the rest, or, when the site blocks automated checks, to confirm the domain of the organisation that the proposal data names. This promotes Se7en Labs (se7enlabs.com), Olympus Insights (oli-tutor.com), Vellum Labs (cexplorer.io) and Hosky (hosky.io): 104 entities and 201 proposal ties in all.
+
+### Directory
+
+24 entities to a page (spec 17 section 5), and largest Awarded first by default. The default is never written to the address; `?sort=name` and `?sort=proposals` choose the others.
+
 ## Out of scope
 
 - Ekklesia proposals with no proposer name (28 rows in the 2025 cycle) stay untied.
-- The four organisations whose sites block automated checks (Cexplorer / Vellum Labs, DigiFT, HoudiniSwap, Hosky) are listed for a person to verify. They are not created.
-- Descriptions and logos for the new entities: they need a person to write or approve them.
+- DigiFT and HoudiniSwap, whose sites block automated checks and which INDEX:80 does not list, are left for a person to verify. They are not created.
+- Descriptions for the new entities: they need a person to write them.
 
 ## Test cases
 

@@ -209,7 +209,7 @@ describe.skipIf(!url)(
       const paths = [
         '/entities/intersect',
         '/entities/intersect/record',
-        '/entities?q=intersect',
+        '/entities?q=intersect&sort=name',
       ];
       const before = await Promise.all(
         paths.map((p) => http().get(p).expect(200)),

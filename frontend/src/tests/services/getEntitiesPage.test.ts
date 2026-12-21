@@ -9,7 +9,7 @@ const page = {
   totalItems: 0,
   totalPages: 0,
   currentPage: 1,
-  itemsPerPage: 12,
+  itemsPerPage: 24,
   readAt: null,
   updatedAt: null,
   epoch: null,
@@ -25,12 +25,12 @@ test('sends canonical URL state with a bounded, uncached public read', async () 
       q: ' Ada & friends ',
       kind: 'company',
       profile: 'claimed',
-      sort: 'awarded',
+      sort: 'proposals',
       page: 1,
     }),
   ).resolves.toEqual(page);
   expect(fetcher.mock.calls[0]).toMatchObject([
-    '/entities?q=Ada+%26+friends&kind=company&profile=claimed&sort=awarded',
+    '/entities?q=Ada+%26+friends&kind=company&profile=claimed&sort=proposals',
     {
       cache: 'no-store',
       redirect: 'error',
@@ -38,22 +38,20 @@ test('sends canonical URL state with a bounded, uncached public read', async () 
     },
   ]);
 });
-test('only the amount-awarded ranking gets the longer read budget', async () => {
-  expect(entitiesReadTimeoutMs({ q: '', page: 1 })).toBe(5_000);
+test('only the amount-awarded ranking, the default, gets the longer read budget', async () => {
+  expect(entitiesReadTimeoutMs({ q: '', sort: 'name', page: 1 })).toBe(5_000);
   expect(entitiesReadTimeoutMs({ q: '', sort: 'proposals', page: 1 })).toBe(
     5_000,
   );
-  expect(entitiesReadTimeoutMs({ q: '', sort: 'awarded', page: 1 })).toBe(
-    20_000,
-  );
+  expect(entitiesReadTimeoutMs({ q: '', page: 1 })).toBe(20_000);
   const timeout = vi.spyOn(AbortSignal, 'timeout');
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => new Response(JSON.stringify(page))),
   );
-  await getEntitiesPage({ q: '', sort: 'awarded', page: 1 });
-  expect(timeout).toHaveBeenLastCalledWith(20_000);
   await getEntitiesPage({ q: '', page: 1 });
+  expect(timeout).toHaveBeenLastCalledWith(20_000);
+  await getEntitiesPage({ q: '', sort: 'name', page: 1 });
   expect(timeout).toHaveBeenLastCalledWith(5_000);
   timeout.mockRestore();
 });
@@ -87,7 +85,7 @@ test('rejects missing or extra rows even when pagination totals agree', async ()
   for (const payload of [
     { ...page, totalEntities: 1, totalItems: 1, totalPages: 1 },
     { ...page, data: [row] },
-    { ...page, data: [row], totalEntities: 13, totalItems: 13, totalPages: 2 },
+    { ...page, data: [row], totalEntities: 25, totalItems: 25, totalPages: 2 },
   ]) {
     vi.stubGlobal(
       'fetch',
@@ -107,8 +105,8 @@ test('accepts a partial last page and an empty out-of-range page for URL correct
       ...page,
       data,
       currentPage,
-      totalEntities: 13,
-      totalItems: 13,
+      totalEntities: 25,
+      totalItems: 25,
       totalPages: 2,
     };
     vi.stubGlobal(

@@ -528,11 +528,11 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
     };
     await run();
     expect(await count('SELECT count(*)::int AS n FROM entities')).toBe(
-      entities + 96,
+      entities + 100,
     );
     await run();
     expect(await count('SELECT count(*)::int AS n FROM entities')).toBe(
-      entities + 96,
+      entities + 100,
     );
     expect(
       await db.query(
