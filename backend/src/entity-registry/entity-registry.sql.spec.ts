@@ -11,6 +11,7 @@ import { EntityRecordsRepository } from './entity-records.repository';
 import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityRegistry';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
 import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityTieRoles';
+import { EntityCatalogueV21797001110000 } from '../migrations/1797001110000-EntityCatalogueV2';
 
 const databaseUrl =
   process.env.ENTITIES_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
@@ -256,9 +257,15 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
     ).rejects.toThrow();
   });
   it('recognises the migration import and never overwrites later human details', async () => {
-    expect(await seedEntityCatalogue(db, initial)).toEqual({ created: 0 });
+    expect(await seedEntityCatalogue(db, initial)).toEqual({
+      created: 0,
+      tiesAdded: 0,
+    });
     const later = { ...initial, version: 'entities-followup' };
-    expect(await seedEntityCatalogue(db, later)).toEqual({ created: 0 });
+    expect(await seedEntityCatalogue(db, later)).toEqual({
+      created: 0,
+      tiesAdded: 0,
+    });
     expect(
       await db.query(
         "SELECT value FROM entity_details WHERE entity_id='ent_intersect' AND field='name'",
@@ -317,7 +324,10 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
       seedEntityCatalogue(db, c),
     ]);
     expect(results.map((r) => r.created).sort()).toEqual([0, 1]);
-    expect(await seedEntityCatalogue(db, c)).toEqual({ created: 0 });
+    expect(await seedEntityCatalogue(db, c)).toEqual({
+      created: 0,
+      tiesAdded: 0,
+    });
     expect(
       await db.query(
         "SELECT count(*)::int AS n FROM entity_records WHERE entity_id='ent_fifth'",
@@ -461,6 +471,88 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
         );
       }),
     ).rejects.toThrow();
+  });
+  it('adds missing ties to an existing entity once, never touching its details or Record', async () => {
+    const records = (): Promise<unknown> =>
+      db.query('SELECT count(*)::int AS n FROM entity_records');
+    const before = await records();
+    const c = structuredClone(initial);
+    c.version = 'ties-followup';
+    c.entities[0].proposals = [
+      {
+        network: 'mainnet',
+        proposalSource: 'intersect',
+        proposalId: 'tie-followup',
+        basis: 'public_record',
+        recordedOn: '2026-12-21',
+        evidence: 'fixture',
+      },
+    ] as never;
+    expect(await seedEntityCatalogue(db, c)).toEqual({
+      created: 0,
+      tiesAdded: 1,
+    });
+    expect(
+      await db.query(
+        "SELECT network,proposal_source FROM entity_proposals WHERE entity_id='ent_intersect' AND proposal_id='tie-followup'",
+      ),
+    ).toEqual([{ network: 'mainnet', proposal_source: 'intersect' }]);
+    expect(
+      await db.query(
+        "SELECT value FROM entity_details WHERE entity_id='ent_intersect' AND field='name'",
+      ),
+    ).toEqual([{ value: 'Renamed Intersect' }]);
+    expect(await records()).toEqual(before);
+    expect(await seedEntityCatalogue(db, c)).toEqual({
+      created: 0,
+      tiesAdded: 0,
+    });
+  });
+  it('the v2 migration creates the verified entities, ties them, and is a no-op when repeated', async () => {
+    const count = async (sql: string) =>
+      (await db.query<Array<{ n: number }>>(sql))[0].n;
+    const entities = await count('SELECT count(*)::int AS n FROM entities');
+    const run = async () => {
+      const r = db.createQueryRunner();
+      await r.connect();
+      await r.startTransaction();
+      try {
+        await new EntityCatalogueV21797001110000().up(r);
+        await r.commitTransaction();
+      } catch (e) {
+        await r.rollbackTransaction();
+        throw e;
+      } finally {
+        await r.release();
+      }
+    };
+    await run();
+    expect(await count('SELECT count(*)::int AS n FROM entities')).toBe(
+      entities + 96,
+    );
+    await run();
+    expect(await count('SELECT count(*)::int AS n FROM entities')).toBe(
+      entities + 96,
+    );
+    expect(
+      await db.query(
+        "SELECT proposal_id FROM entity_proposals WHERE entity_id='ent_lido_nation' ORDER BY proposal_id",
+      ),
+    ).toEqual([
+      { proposal_id: '69fbc8dd85ddd26899aaf207' },
+      { proposal_id: 'intersect-grants-2024-lidonation' },
+      { proposal_id: 'intersect-grants-2024-lidonation-2' },
+    ]);
+    expect(
+      await count(
+        "SELECT count(*)::int AS n FROM entity_proposals WHERE entity_id='ent_intersect' AND proposal_source='intersect'",
+      ),
+    ).toBeGreaterThan(1);
+    expect(
+      await db.query(
+        "SELECT value FROM entity_details WHERE entity_id='ent_intersect' AND field='name'",
+      ),
+    ).toEqual([{ value: 'Renamed Intersect' }]);
   });
   it('reverts only its objects, restoring the pre-existing funding registry', async () => {
     const before: unknown = await db.query(

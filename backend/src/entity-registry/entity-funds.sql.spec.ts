@@ -332,6 +332,59 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     });
   });
 
+  const submitUpstream = async (group: string, id: string) => {
+    await db.query(
+      `INSERT INTO budget_upstream_source(group_slug,cycle_slug,module_vote_slug) VALUES($1,'c1','c1')
+      ON CONFLICT DO NOTHING`,
+      [group],
+    );
+    await db.query(
+      `INSERT INTO budget_upstream_proposal(group_slug,cycle_slug,module_proposal_id,payload,read_at)
+      VALUES($1,'c1',$2,'{}',now())`,
+      [group, id],
+    );
+  };
+
+  it('a budget proposal that was only submitted off-chain adds nothing to the totals', async () => {
+    await entity('ent_asked');
+    await tieProposal('ent_asked', await groupOf('ent_asked'), 'p-chain');
+    await submitUpstream(
+      await groupOf('ent_asked'),
+      '69fbc8dd85ddd26899aaf207',
+    );
+    await tieProposal(
+      'ent_asked',
+      await groupOf('ent_asked'),
+      '69fbc8dd85ddd26899aaf207',
+    );
+    await entity('ent_chain_only');
+    await tieProposal(
+      'ent_chain_only',
+      await groupOf('ent_chain_only'),
+      'p-chain',
+    );
+    const funds = await read(['ent_asked', 'ent_chain_only']);
+    expect(funds.get('ent_asked')).toEqual(funds.get('ent_chain_only'));
+  });
+
+  it('a synced-format tie nobody submitted stays unknown instead of being skipped', async () => {
+    await entity('ent_typo');
+    await tieProposal('ent_typo', await groupOf('ent_typo'), 'p-chain');
+    await tieProposal(
+      'ent_typo',
+      await groupOf('ent_typo'),
+      '69fbc8dd85ddd26899aaf999',
+    );
+    await entity('ent_typo_chain');
+    await tieProposal(
+      'ent_typo_chain',
+      await groupOf('ent_typo_chain'),
+      'p-chain',
+    );
+    const funds = await read(['ent_typo', 'ent_typo_chain']);
+    expect(funds.get('ent_typo')).not.toEqual(funds.get('ent_typo_chain'));
+  });
+
   it('a verified zero return reads as the chain’s zero', async () => {
     await entity('ent_zero');
     await tieProposal('ent_zero', await groupOf('ent_zero'), 'p-new');

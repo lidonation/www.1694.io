@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import shlex
 import json
+import re
 import jsonschema
 import unittest
 import yaml
@@ -201,15 +202,28 @@ class SharedGateway(unittest.TestCase):
 
     def test_headers_and_backend_contract_is_retained(self):
         for route in (d for d in render(True) if d['kind'] == 'HTTPRoute' and d['metadata']['name'] != 'probe-guard' and '-admin-' not in d['metadata']['name']):
-            rule, = route['spec']['rules']
+            rules = route['spec']['rules']
             if 'apex' in route['metadata']['name']:
+                rule, = rules
                 self.assertNotIn('backendRefs', rule)
                 self.assertEqual(rule['filters'][0]['requestRedirect']['hostname'], 'www.1694.io')
                 self.assertEqual(rule['filters'][0]['type'], 'RequestRedirect')
-            else:
+                continue
+            for rule in rules:
                 response = next(f['responseHeaderModifier'] for f in rule['filters'] if f['type'] == 'ResponseHeaderModifier')
                 self.assertEqual(response['set'], [{'name': 'X-Frame-Options', 'value': 'SAMEORIGIN'}, {'name': 'X-XSS-Protection', 'value': '1; mode=block'}])
                 self.assertEqual(rule['backendRefs'][0]['port'], 80)
+
+    def test_site_host_sends_rendered_og_images_to_the_backend(self):
+        site = next(d for d in render(True) if d['kind'] == 'HTTPRoute' and d['metadata']['name'] == 'www-1694-frontend')
+        og, rest = site['spec']['rules']
+        self.assertEqual(og['matches'], [{'path': {'type': 'RegularExpression', 'value': '^/og/[a-z][a-z0-9-]*/'}}])
+        self.assertEqual(og['backendRefs'][0]['name'], 'www-1694-backend-service')
+        self.assertEqual(rest['matches'], [{'path': {'type': 'PathPrefix', 'value': '/'}}])
+        self.assertEqual(rest['backendRefs'][0]['name'], 'www-1694-frontend-service')
+        pattern = re.compile(og['matches'][0]['path']['value'])
+        self.assertTrue(pattern.match('/og/drep/drep1abc/' + 'a' * 64 + '.png'))
+        self.assertFalse(pattern.match('/og/1694-default.png'))
 
     def test_staff_admins_are_authentik_gated_on_their_own_hosts(self):
         expected = {

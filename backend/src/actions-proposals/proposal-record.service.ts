@@ -205,7 +205,7 @@ export class ProposalRecordService {
       readProposalEntity(
         this.db,
         this.config.get<string>('CARDANO_NETWORK'),
-        proposalEntitySource(group.slug, cycle.slug),
+        [group.slug, proposalEntitySource(group.slug, cycle.slug)],
         row.id,
       ),
       this.tracks

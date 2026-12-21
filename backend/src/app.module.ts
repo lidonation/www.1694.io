@@ -1,6 +1,7 @@
 import { EntityMessageDelivery } from './entity-messages/entity-message-delivery.service';
 import { EntityDetailsModule } from './entity-details/entity-details.module';
 import { DonorNamesModule } from './donor-names/donor-names.module';
+import { OgImagesModule } from './og-images/og-images.module';
 import { EntityClaimsModule } from './entity-claims/entity-claims.module';
 import { EntityWalletLinksModule } from './entity-wallet-links/entity-wallet-links.module';
 import { CommunityFeedbackModule } from './community-feedback/community-feedback.module';
@@ -69,6 +70,7 @@ import { HandleModule } from './handles/handle.module';
     }),
     AnalyticsModule,
     DonorNamesModule,
+    OgImagesModule,
     FundingGroupsModule,
     EntityProfileModule,
     EntityReviewModule,

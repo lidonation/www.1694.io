@@ -2,7 +2,7 @@ import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { describe, expect, it, vi } from 'vitest';
 import type { GatewayAction } from 'src/governance/gateway-actions';
-import { ENTITY_ACTIONS_SQL } from './entity-profile.sql';
+import { ENTITY_ACTIONS_SQL, ENTITY_PROPOSALS_SQL } from './entity-profile.sql';
 import { EntityProfileService } from './entity-profile.service';
 import type { EntityProfile } from './entity-profile.contract';
 
@@ -291,5 +291,143 @@ describe('EntityProfileService published details', () => {
       expect.stringContaining('logo of solo is invalid'),
     );
     warn.mockRestore();
+  });
+});
+
+describe('EntityProfileService off-chain proposals', () => {
+  const MCP = '69fbc8dd85ddd26899aaf207';
+  function proposalSetup(memberships: unknown[], ids: string[] = [MCP]) {
+    const m = {
+      query: vi.fn((sql: string) => {
+        if (sql.includes('entity_by_slug'))
+          return Promise.resolve([
+            {
+              id: 'ent_lido_nation',
+              slug: 'lido-nation',
+              kind: 'organisation',
+              status: 'unclaimed',
+              kind_source: 'public_record',
+              kind_recorded_on: new Date('2026-12-21T00:00:00Z'),
+              status_recorded_on: new Date('2026-12-21T00:00:00Z'),
+            },
+          ]);
+        if (sql.includes('FROM entity_groups eg')) return Promise.resolve([]);
+        if (sql === ENTITY_PROPOSALS_SQL)
+          return Promise.resolve([
+            {
+              total: String(ids.length),
+              data: ids.map((id) => ({ source: 'intersect', id, matches: [] })),
+            },
+          ]);
+        throw new Error(`Unexpected query: ${sql}`);
+      }),
+    };
+    const db = {
+      transaction: vi.fn(
+        (_level: string, run: (manager: typeof m) => unknown) => run(m),
+      ),
+    };
+    const cycle = {
+      slug: 'cardano-budget-2026',
+      label: 'Cardano budget 2026',
+      steps: [
+        { key: 'phase-1', label: 'Public display', position: 1 },
+        { key: 'phase-3', label: 'DRep signalling', position: 3 },
+      ],
+      proposalList: null,
+    };
+    const fundingGroups = {
+      findCycle: vi.fn(() =>
+        Promise.resolve({
+          group: { slug: 'intersect', name: 'Intersect' },
+          cycle,
+        }),
+      ),
+    };
+    const upstream = {
+      memberships: vi.fn(() => Promise.resolve(memberships)),
+      read: vi.fn(() =>
+        Promise.resolve({
+          rows: [
+            {
+              id: MCP,
+              title: 'Cardano MCP by Lido Nation & 2 Lovelaces',
+              reachedSteps: ['phase-3'],
+              upstream: {
+                moduleId: MCP,
+                ekklesiaId: '6a1512d73ea9a75799cf8efe',
+              },
+            },
+          ],
+          source: {
+            last_success_at: null,
+            frozen_at: new Date('2026-06-19T00:00:00Z'),
+          },
+        }),
+      ),
+    };
+    const service = new EntityProfileService(
+      db as never,
+      new ConfigService({ CARDANO_NETWORK: 'mainnet' }),
+      { getChainEpoch: () => Promise.resolve(601) } as never,
+      { read: vi.fn() } as never,
+      {} as never,
+      fundingGroups as never,
+      upstream as never,
+    );
+    return { service, fundingGroups, upstream };
+  }
+
+  it('resolves a tie to a budget proposal that exists only upstream, as the proposal page shows it', async () => {
+    const { service, fundingGroups, upstream } = proposalSetup([
+      { group_slug: 'intersect', slug: 'cardano-budget-2026' },
+    ]);
+    await expect(
+      service.proposals('lido-nation', { page: 1, pageSize: 3 }),
+    ).resolves.toMatchObject({
+      totalItems: 1,
+      data: [
+        {
+          id: MCP,
+          title: 'Cardano MCP by Lido Nation & 2 Lovelaces',
+          group: { slug: 'intersect', name: 'Intersect' },
+          cycle: { slug: 'cardano-budget-2026', label: 'Cardano budget 2026' },
+          status: { key: 'phase-3', label: 'DRep signalling' },
+        },
+      ],
+    });
+    expect(fundingGroups.findCycle).toHaveBeenCalledWith(
+      'intersect',
+      'cardano-budget-2026',
+    );
+    expect(upstream.memberships).toHaveBeenCalledWith(MCP);
+  });
+
+  it('reads each upstream cycle once per page', async () => {
+    const { service, fundingGroups, upstream } = proposalSetup(
+      [{ group_slug: 'intersect', slug: 'cardano-budget-2026' }],
+      [MCP, '6a1512d73ea9a75799cf8efe'],
+    );
+    await expect(
+      service.proposals('lido-nation', { page: 1, pageSize: 3 }),
+    ).resolves.toMatchObject({ data: [{ id: MCP }, { id: MCP }] });
+    expect(fundingGroups.findCycle).toHaveBeenCalledTimes(1);
+    expect(upstream.read).toHaveBeenCalledTimes(1);
+  });
+
+  it('still refuses a tie that matches neither a stored nor an upstream proposal', async () => {
+    const { service } = proposalSetup([]);
+    await expect(
+      service.proposals('lido-nation', { page: 1, pageSize: 3 }),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+  });
+
+  it('refuses an upstream membership in another group instead of guessing', async () => {
+    const { service } = proposalSetup([
+      { group_slug: 'amaru', slug: 'amaru-treasury-withdrawal-2026' },
+    ]);
+    await expect(
+      service.proposals('lido-nation', { page: 1, pageSize: 3 }),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
   });
 });

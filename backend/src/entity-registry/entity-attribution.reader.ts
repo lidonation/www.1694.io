@@ -44,15 +44,17 @@ export async function readActionEntity(
 export async function readProposalEntity(
   db: Pick<DataSource, 'query'>,
   network: string | undefined,
-  source: string,
+  sources: readonly string[],
   id: string,
 ): Promise<EntityAttribution | null> {
   if (!knownNetwork(network)) return null;
   return summary(
     await db.query<{ entity: unknown }[]>(
-      `SELECT ${projection} FROM entity_proposals t ${details}
-     WHERE t.network=$1 AND t.proposal_source=$2 AND t.proposal_id=$3 LIMIT 2`,
-      [network, source, id],
+      // One entity tied under both the group slug and group/cycle is one attribution, not two.
+      `SELECT DISTINCT ON (t.entity_id) ${projection} FROM entity_proposals t ${details}
+     WHERE t.network=$1 AND t.proposal_source=ANY($2::text[]) AND t.proposal_id=$3
+     ORDER BY t.entity_id,t.recorded_on DESC LIMIT 2`,
+      [network, sources, id],
     ),
   );
 }

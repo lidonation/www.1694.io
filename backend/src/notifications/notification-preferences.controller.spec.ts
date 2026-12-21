@@ -21,7 +21,7 @@ describe('notification preference controller', () => {
   it('reads and writes for the verified session only', async () => {
     const preferences = { list: vi.fn().mockResolvedValue([]), set: vi.fn() };
     const controller = build(
-      { require: vi.fn().mockResolvedValue(owner) },
+      { requireNotificationOwner: vi.fn().mockResolvedValue(owner) },
       preferences,
     );
     expect(await controller.list(request)).toEqual({ ...owner, events: [] });
@@ -37,7 +37,7 @@ describe('notification preference controller', () => {
   it('rejects a change made for another identity than the session', async () => {
     const preferences = { set: vi.fn() };
     const controller = build(
-      { require: vi.fn().mockResolvedValue(owner) },
+      { requireNotificationOwner: vi.fn().mockResolvedValue(owner) },
       preferences,
     );
     await expect(
@@ -49,7 +49,11 @@ describe('notification preference controller', () => {
   it('does not touch preferences when the session is rejected', async () => {
     const preferences = { list: vi.fn(), set: vi.fn() };
     const controller = build(
-      { require: vi.fn().mockRejectedValue(new Error('unauthorized')) },
+      {
+        requireNotificationOwner: vi
+          .fn()
+          .mockRejectedValue(new Error('unauthorized')),
+      },
       preferences,
     );
     await expect(controller.list(request)).rejects.toThrow('unauthorized');
@@ -64,7 +68,10 @@ describe('notification preference controller', () => {
     const drep = { role: 'drep', credential: 'drep1owner' } as const;
     const require = vi.fn().mockResolvedValue(drep);
     const preferences = { list: vi.fn().mockResolvedValue([]), set: vi.fn() };
-    const controller = build({ require }, preferences);
+    const controller = build(
+      { requireNotificationOwner: require },
+      preferences,
+    );
     const named = { query: { role: 'drep' } } as unknown as Request;
     expect(await controller.list(named)).toEqual({ ...drep, events: [] });
     expect(require).toHaveBeenLastCalledWith(named, 'drep');
@@ -76,7 +83,10 @@ describe('notification preference controller', () => {
 
   it('acts for a stakeholder write as the delegator it is verified as', async () => {
     const require = vi.fn().mockResolvedValue(owner);
-    const controller = build({ require }, { set: vi.fn() });
+    const controller = build(
+      { requireNotificationOwner: require },
+      { set: vi.fn() },
+    );
     await expect(
       controller.set(request, { ...owner, role: 'stakeholder', ...change }),
     ).rejects.toThrow('Governance session changed');
@@ -85,7 +95,10 @@ describe('notification preference controller', () => {
 
   it('rejects an unknown role before reading the session', async () => {
     const require = vi.fn();
-    const controller = build({ require }, { list: vi.fn() });
+    const controller = build(
+      { requireNotificationOwner: require },
+      { list: vi.fn() },
+    );
     await expect(
       controller.list({ query: { role: 'keyholder' } } as unknown as Request),
     ).rejects.toMatchObject({ status: 400 });

@@ -148,3 +148,5 @@ config/secrets/*
 # Generated from packages/* by scripts/sync-shared-packages.mjs; edit the package.
 backend/src/common/http/shared/
 queue-backend/src/common/http/shared/
+backend/src/og-images/queue/
+queue-backend/src/og-images/queue/

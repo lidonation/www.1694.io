@@ -2,6 +2,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -20,6 +21,9 @@ import {
 } from '../governance-actions/action-summaries';
 import { GatewayActions } from '../governance/gateway-actions';
 import { GovernanceService } from '../governance/governance.service';
+import { FundingGroupsService } from '../funding-groups/funding-groups.service';
+import { SyncedProposalsReader } from '../actions-proposals/synced-proposals.reader';
+import { proposalListSchema } from '../actions-proposals/proposal-list.contract';
 import {
   ENTITY_ACTIONS_SQL,
   ENTITY_PROPOSALS_SQL,
@@ -80,6 +84,8 @@ export class EntityProfileService {
     private readonly governance: GovernanceService,
     private readonly funds: EntityFundsService,
     private readonly gateway: GatewayActions,
+    @Optional() private readonly fundingGroups?: FundingGroupsService,
+    @Optional() private readonly upstream?: SyncedProposalsReader,
   ) {}
 
   private network() {
@@ -129,19 +135,36 @@ export class EntityProfileService {
 
   private async proposalPage(m: EntityManager, id: string, q: EntityPageQuery) {
     const [result] = await m.query<
-      Array<{ total: string; data: Array<{ matches: unknown[] }> }>
+      Array<{
+        total: string;
+        data: Array<{ source: string; id: string; matches: unknown[] }>;
+      }>
     >(ENTITY_PROPOSALS_SQL, [
       id,
       this.network(),
       q.pageSize,
       (q.page - 1) * q.pageSize,
     ]);
-    const data = result.data.map((row) => {
-      if (row.matches.length !== 1)
+    // One read per cycle for the page, however many of its ties resolve upstream.
+    const cycles = new Map<
+      string,
+      ReturnType<EntityProfileService['syncedCycle']>
+    >();
+    const resolved = await Promise.all(
+      result.data.map(async (row) =>
+        row.matches.length
+          ? row.matches
+          : [await this.syncedMatch(row.source, row.id, cycles)].filter(
+              Boolean,
+            ),
+      ),
+    );
+    const data = resolved.map((matches) => {
+      if (matches.length !== 1)
         throw new ServiceUnavailableException(
           'An entity proposal tie is missing or ambiguous.',
         );
-      const parsed = proposalMatch.safeParse(row.matches[0]);
+      const parsed = proposalMatch.safeParse(matches[0]);
       if (!parsed.success)
         throw new ServiceUnavailableException(
           'An entity proposal snapshot is invalid.',
@@ -163,6 +186,59 @@ export class EntityProfileService {
       };
     });
     return entityPage<EntityProposal>(data, Number(result.total), q);
+  }
+
+  /** A budget proposal that was submitted but never stored in its cycle, as the proposal page projects it. */
+  private async syncedMatch(
+    group: string,
+    id: string,
+    cycles: Map<string, ReturnType<EntityProfileService['syncedCycle']>>,
+  ) {
+    if (!this.fundingGroups || !this.upstream) return null;
+    const memberships = await this.upstream.memberships(id);
+    if (memberships.length !== 1 || memberships[0].group_slug !== group)
+      return null;
+    const key = `${group}/${memberships[0].slug}`;
+    if (!cycles.has(key))
+      cycles.set(key, this.syncedCycle(group, memberships[0].slug));
+    const { funding, cycle, rows, source } = await cycles.get(key);
+    const found = rows.filter(
+      (r) =>
+        r.id === id ||
+        r.upstream?.moduleId === id ||
+        r.upstream?.ekklesiaId === id,
+    );
+    if (found.length !== 1) return null;
+    const readAt = source?.last_success_at ?? source?.frozen_at;
+    return {
+      id: found[0].id,
+      title: found[0].title,
+      group: { slug: funding.slug, name: funding.name },
+      cycle: { slug: cycle.slug, label: cycle.label },
+      steps: cycle.steps,
+      reachedSteps: found[0].reachedSteps,
+      readAt: readAt?.toISOString().slice(0, 10),
+    };
+  }
+
+  private async syncedCycle(group: string, slug: string) {
+    const { group: funding, cycle } = await this.fundingGroups.findCycle(
+      group,
+      slug,
+    );
+    const stored = cycle.proposalList
+      ? proposalListSchema.safeParse(cycle.proposalList)
+      : null;
+    if (stored && !stored.success)
+      throw new ServiceUnavailableException(
+        'The cycle proposal snapshot is invalid.',
+      );
+    const { rows, source } = await this.upstream.read(
+      group,
+      cycle,
+      stored?.data.rows ?? [],
+    );
+    return { funding, cycle, rows, source };
   }
 
   private async groups(m: EntityManager, id: string) {

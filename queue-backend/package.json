@@ -23,6 +23,7 @@
     "typecheck": "pnpm shared && tsc --noEmit"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1000.0",
     "@bull-board/api": "9.13.2",
     "@bull-board/express": "9.13.2",
     "@bull-board/nestjs": "9.13.2",
@@ -36,6 +37,7 @@
     "@nestjs/core": "12.5.1",
     "@nestjs/platform-express": "12.5.1",
     "@nestjs/typeorm": "12.0.3",
+    "@resvg/resvg-js": "2.6.2",
     "axios": "1.21.1",
     "bech32": "2.0.0",
     "blakejs": "1.2.1",
@@ -44,6 +46,7 @@
     "pg": "8.23.1",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",
+    "satori": "0.67.1",
     "typeorm": "1.1.3",
     "zod": "4.6.7"
   },

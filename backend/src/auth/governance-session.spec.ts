@@ -159,8 +159,20 @@ it.each([
         response: { code: 'wrong_governance_role' },
       });
       expect(chain.getDRepInfo).not.toHaveBeenCalled();
+      // Notifications need no DRep: the same proof manages them as a delegator.
+      await expect(
+        service.requireNotificationOwner(request(token), 'delegator'),
+      ).resolves.toMatchObject({ ...delegator, delegatedTo: undefined });
+      await expect(
+        service.requireNotificationOwner(request(token), 'drep'),
+      ).rejects.toMatchObject({
+        response: { code: 'wrong_governance_role' },
+      });
     }
     chain.getStakeAddressInfo.mockResolvedValue({ ...account, active: false });
+    await expect(
+      service.requireNotificationOwner(request(token)),
+    ).rejects.toMatchObject({ response: { code: 'not_delegated' } });
     await expect(service.requireSurvey(request(token))).rejects.toMatchObject({
       response: { code: 'not_delegated' },
     });

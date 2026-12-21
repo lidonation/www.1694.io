@@ -27,7 +27,10 @@ export function notificationOwner(
   sessions: GovernanceSessionService,
   request: Request,
 ) {
-  return sessions.require(request, requestedVotingRole(request.query?.role));
+  return sessions.requireNotificationOwner(
+    request,
+    requestedVotingRole(request.query?.role),
+  );
 }
 
 /** A write for the expected owner, authorized by that role's own proof. */
@@ -37,7 +40,10 @@ export async function expectedNotificationOwner(
   expected: GovernanceIdentity,
 ) {
   return requireExpectedNotificationOwner(
-    await sessions.require(request, requestedVotingRole(expected.role)),
+    await sessions.requireNotificationOwner(
+      request,
+      requestedVotingRole(expected.role),
+    ),
     expected,
   );
 }
