@@ -65,6 +65,10 @@ The INDEX:80 registry (snapshot `index80-0008.json`, https://index80.com/registr
 
 The 25 projects that INDEX:80 marks as treasury-funded and that no entity covered, mostly Project Catalyst grantees, are added after a website check: 24 new entities, and Ada Handle mapped to Kora Labs. Products are named as INDEX:80 lists them, except Open DJED, which is filed under its maker, Artifi Labs. They hold no off-chain proposal ties; their funding history comes from their Catalyst Explorer group, which the profile reads live. A group is linked only when its website domain is the entity's own (Kora Labs: the $handle group, whose site is Ada Handle's). 18 of them have a logo. v2 had already been merged and its migration pins its checksum, so these go in a new version, `public-record-2026-12-21-v3.json` (`entities-2026-12-21-v3`), which repeats v2 unchanged and adds the 24. Migration `1797001111000-EntityCatalogueV3` imports it on deploy. The catalogue then holds 128 entities.
 
+### Logo backfill (22 December 2026)
+
+Production imported v2 before most of its logos were committed, and a catalogue import never changes an existing entity's details, so 64 approved logos never reached the database. Migration `1797001112000-EntityCatalogueLogos` reads the v3 catalogue and adds a logo only to an entity that has none, recording "Logo added from the public record" in its history. A logo already published, from the catalogue, a reviewer or the entity, is never replaced, and a second run adds nothing.
+
 ### Directory
 
 24 entities to a page (spec 17 section 5), and largest Awarded first by default. The default is never written to the address; `?sort=name` and `?sort=proposals` choose the others.
@@ -81,3 +85,4 @@ The 25 projects that INDEX:80 marks as treasury-funded and that no entity covere
 - Catalogue: the v2 file validates, keeps every v1 entity with the same id, slug and kind, has unique ids and slugs, and every proposal tie uses the `intersect` source.
 - Profile: a tie to an Ekklesia-only proposal resolves to its title, cycle and status. A tie that matches neither a stored nor a synced row still returns 503.
 - Attribution: `readProposalEntity` finds a tie stored under either source form.
+- Logo backfill: an entity without a logo gains the catalogue logo and one history entry; an entity with its own logo keeps it with no new entry; a repeat run adds nothing.
