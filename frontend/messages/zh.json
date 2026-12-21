@@ -230,7 +230,12 @@
       "signWithWallet": "在我的钱包中",
       "signWithOffline": "Cardano Signer、cardano-cli 或文件",
       "offlineHelp": "你将在下一步使用 Cardano Signer、cardano-cli 或已签名的文件完成 DRep 部分的签名。",
-      "offlineSent": "DRep 签名和手续费支付验证通过后，你的回答就会发送。"
+      "offlineSent": "DRep 签名和手续费支付验证通过后，你的回答就会发送。",
+      "prepareOffline": "准备签名",
+      "offlineSponsoredHelp": "手续费由 1694.io 支付，因此无需钱包。你将在下一步使用 Cardano Signer、cardano-cli 或已签名的文件完成 DRep 部分的签名。",
+      "offlinePayWallet": "请选择支付手续费的钱包。它不需要你的 DRep 密钥。",
+      "offlineTitle": "为你的调查回答签名",
+      "noWalletNeeded": "无需钱包"
     },
     "answerForm": {
       "answerAs": "回答身份",
@@ -7138,7 +7143,8 @@
     "viewSurvey": "查看问卷",
     "submitted": "问卷已提交，正在等待确认。",
     "backToReview": "返回审核",
-    "offlineSurvey": "只有在链上确认已签名的交易后，问卷才算发布。"
+    "offlineSurvey": "只有在链上确认已签名的交易后，问卷才算发布。",
+    "offlineSurveyTitle": "为你的调查签名"
   },
   "surveyList": {
     "title": "CIP 0179 调查和投票",

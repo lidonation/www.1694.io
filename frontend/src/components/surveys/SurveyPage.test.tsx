@@ -718,9 +718,13 @@ function advanceReview(sponsored = false, donate = false) {
   ).toHaveAttribute('aria-expanded', 'true');
 }
 
-test.each([false, true])(
-  'lets a DRep sign with Cardano Signer, cardano-cli or a file from a wallet without the DRep key (sponsored: %s)',
-  async (sponsoredFee) => {
+test.each([
+  { fee: 'self-pay', donate: false, wallet: true },
+  { fee: 'sponsored', donate: false, wallet: false },
+  { fee: 'sponsored', donate: true, wallet: true },
+] as const)(
+  'lets a DRep sign with Cardano Signer, cardano-cli or a file ($fee, donation: $donate)',
+  async ({ fee, donate, wallet: needsWallet }) => {
     session.read.mockReturnValue({
       data: {
         role: 'drep',
@@ -739,7 +743,7 @@ test.each([false, true])(
     });
     vi.mocked(buildSurveyAnswer).mockResolvedValueOnce({
       ...walletDraft,
-      mode: sponsoredFee ? 'sponsored' : 'self-pay',
+      mode: fee,
       signing: 'offline',
       batchId: '5f0b7a52-6f1e-4f43-9d4c-0c7cbd1c2f10',
     } as never);
@@ -747,30 +751,40 @@ test.each([false, true])(
     fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
     fireEvent.click(screen.getByRole('radio', { name: 'First' }));
     fireEvent.click(screen.getByRole('button', { name: 'Review' }));
-    advanceReview(sponsoredFee);
+    advanceReview(fee === 'sponsored', donate);
     fireEvent.click(
       screen.getByRole('button', {
         name: 'Cardano Signer, cardano-cli or a file',
       }),
     );
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Use Test wallet' }),
-    );
+    if (needsWallet) {
+      expect(screen.getByText(/Choose the wallet that pays/)).toBeVisible();
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Use Test wallet' }),
+      );
+    } else {
+      expect(
+        screen.queryByRole('button', { name: 'Use Test wallet' }),
+      ).not.toBeInTheDocument();
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Prepare for signing' }),
+      );
+    }
     expect(
-      await screen.findByText(
-        /sent once the DRep signature and the fee payment are verified/,
-      ),
+      await screen.findByRole('heading', { name: 'Sign your survey answer' }),
     ).toBeVisible();
+    expect(
+      screen.queryByRole('heading', { name: 'Sign your votes' }),
+    ).not.toBeInTheDocument();
     expect(buildSurveyAnswer).toHaveBeenCalledWith(
       hash,
       0,
       expect.anything(),
-      expect.objectContaining({
-        mode: sponsoredFee ? 'sponsored' : 'self-pay',
-      }),
+      expect.objectContaining({ mode: fee }),
       'offline',
     );
-    expect(enable).toHaveBeenCalledWith(undefined);
+    if (needsWallet) expect(enable).toHaveBeenCalledWith(undefined);
+    else expect(enable).not.toHaveBeenCalled();
     expect(signVotingFees).not.toHaveBeenCalled();
   },
 );
