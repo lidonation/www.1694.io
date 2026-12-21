@@ -132,3 +132,37 @@ export async function seedEntityCatalogueWith(
   );
   return { created, tiesAdded };
 }
+
+/**
+ * Gives existing entities the catalogue logo when they have no logo at all. A logo that is
+ * already published, whether from the catalogue, a reviewer or the entity, is never replaced.
+ */
+export async function addCatalogueLogos(
+  manager: EntityManager,
+  input: unknown,
+) {
+  const data = validateEntityCatalogue(input);
+  const logos = data.entities.flatMap((entity) =>
+    entity.details
+      .filter((d) => d.field === 'logo')
+      .map((d) => ({ ...d, entityId: entity.id })),
+  );
+  await manager.query(ENTITY_CATALOGUE_LOCK_SQL);
+  const added = await manager.query<{ entity_id: string }[]>(
+    `INSERT INTO entity_details(entity_id,field,value,source,recorded_on,evidence)
+    SELECT d."entityId",d.field,d.value,d.source,d."recordedOn",d.evidence
+    FROM jsonb_to_recordset($1::jsonb) d("entityId" text,field text,value jsonb,source text,"recordedOn" date,evidence text)
+    WHERE EXISTS(SELECT 1 FROM entities e WHERE e.id=d."entityId")
+    ON CONFLICT (entity_id,field) DO NOTHING
+    RETURNING entity_id`,
+    [JSON.stringify(logos)],
+  );
+  const records = new EntityRecordsRepository(manager);
+  for (const { entity_id } of added)
+    await records.append({
+      entityId: entity_id,
+      change: 'Logo added from the public record',
+      author: 'Public record',
+    });
+  return { added: added.length };
+}

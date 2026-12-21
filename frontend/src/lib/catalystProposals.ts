@@ -49,30 +49,42 @@ const proposal = z.object({
 });
 export type CatalystProposal = z.infer<typeof proposal>;
 
-export const catalystProposalsSchema = z.object({
-  group: z.object({ slug: z.string().min(1), url: catalystUrl }),
-  summary: z.object({
-    total: count,
-    funded: count,
-    notFunded: count,
-    completed: count,
-    open: count,
-    didNotFinish: count,
-    // Older API builds send no totals; the footer then stays hidden.
-    funding: z
-      .array(
-        z.object({
-          currency: z.enum(['ADA', 'USD']),
-          awarded: z.number().nonnegative(),
-          received: z.number().nonnegative(),
-        }),
-      )
-      .catch([])
-      .default([]),
+const catalystGroup = z.object({ slug: z.string().min(1), url: catalystUrl });
+
+export const catalystProposalsSchema = z.preprocess(
+  // Older API builds send one `group`; it reads as a list of one.
+  (value) =>
+    value &&
+    typeof value === 'object' &&
+    'group' in value &&
+    !('groups' in value)
+      ? { ...value, groups: [(value as { group: unknown }).group] }
+      : value,
+  z.object({
+    groups: z.array(catalystGroup).min(1),
+    summary: z.object({
+      total: count,
+      funded: count,
+      notFunded: count,
+      completed: count,
+      open: count,
+      didNotFinish: count,
+      // Older API builds send no totals; the footer then stays hidden.
+      funding: z
+        .array(
+          z.object({
+            currency: z.enum(['ADA', 'USD']),
+            awarded: z.number().nonnegative(),
+            received: z.number().nonnegative(),
+          }),
+        )
+        .catch([])
+        .default([]),
+    }),
+    proposals: z.array(proposal),
+    readAt: z.string(),
   }),
-  proposals: z.array(proposal),
-  readAt: z.string(),
-});
+);
 export type CatalystProposals = z.infer<typeof catalystProposalsSchema>;
 
 export type CatalystProposalsResult =

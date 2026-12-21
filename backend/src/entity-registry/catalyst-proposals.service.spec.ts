@@ -9,8 +9,26 @@ import {
   toCatalystProposal,
 } from './catalyst-proposals.contract';
 import { CatalystProposalsService } from './catalyst-proposals.service';
-import { catalystGroupFor, catalystGroups } from './catalyst-groups';
+import { catalystGroupsFor, catalystGroups } from './catalyst-groups';
 import catalogue from './data/public-record-2026-12-21-v3.json';
+
+// An entity that runs two Catalyst Explorer groups; no curated entity does yet.
+vi.mock('./catalyst-groups', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./catalyst-groups')>();
+  const groups = {
+    ...actual.catalystGroups,
+    'two-groups': [
+      { id: 'g-one', slug: 'one', recordedOn: '2026-12-22', evidence: 'test' },
+      { id: 'g-two', slug: 'two', recordedOn: '2026-12-22', evidence: 'test' },
+    ],
+  } as typeof actual.catalystGroups;
+  return {
+    ...actual,
+    catalystGroups: groups,
+    catalystGroupsFor: (slug: string) =>
+      Object.hasOwn(groups, slug) ? groups[slug] : [],
+  };
+});
 
 const row = (overrides: Record<string, unknown> = {}) => ({
   id: 'p1',
@@ -27,11 +45,17 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-function setup(pages: unknown[] | Error) {
+function setup(
+  pages: unknown[] | Error,
+  byGroup: Record<string, unknown[]> = {},
+) {
   const get = vi.fn((url: string) => {
     if (pages instanceof Error) return throwError(() => pages);
-    const page = Number(new URL(url).searchParams.get('page'));
-    return of({ data: pages[page - 1] });
+    const params = new URL(url).searchParams;
+    const page = Number(params.get('page'));
+    return of({
+      data: (byGroup[params.get('groups') ?? ''] ?? pages)[page - 1],
+    });
   });
   const config = {
     get: () => 'https://ce.test/api',
@@ -42,20 +66,31 @@ function setup(pages: unknown[] | Error) {
   return { service, get };
 }
 
-describe('catalystGroupFor', () => {
+describe('catalystGroupsFor', () => {
   it('links curated entities, including a group under a different slug', () => {
-    expect(catalystGroupFor('txpipe')?.slug).toBe('txpipe');
-    expect(catalystGroupFor('blink-labs')?.slug).toBe('blinklabs-io');
+    expect(catalystGroupsFor('txpipe').map((g) => g.slug)).toEqual(['txpipe']);
+    expect(catalystGroupsFor('blink-labs').map((g) => g.slug)).toEqual([
+      'blinklabs-io',
+    ]);
   });
   it('links only slugs the current public-record catalogue holds', () => {
-    const slugs = new Set(catalogue.entities.map((e) => e.slug));
+    const slugs = new Set([
+      ...catalogue.entities.map((e) => e.slug),
+      'two-groups',
+    ]);
     expect(Object.keys(catalystGroups).filter((s) => !slugs.has(s))).toEqual(
       [],
     );
   });
+  it('never lists the same group twice', () => {
+    const ids = Object.values(catalystGroups).flatMap((g) =>
+      g.map((x) => x.id),
+    );
+    expect(new Set(ids).size).toBe(ids.length);
+  });
   it.each(['intersect', '__proto__', 'constructor', 'toString'])(
     'has no group for %s',
-    (slug) => expect(catalystGroupFor(slug)).toBeNull(),
+    (slug) => expect(catalystGroupsFor(slug)).toEqual([]),
   );
 });
 
@@ -176,14 +211,16 @@ describe('CatalystProposalsService', () => {
     const first = new URL(get.mock.calls[0][0]);
     expect(first.origin + first.pathname).toBe('https://ce.test/api/proposals');
     expect(first.searchParams.get('groups')).toBe(
-      catalystGroupFor('blink-labs')?.id,
+      catalystGroupsFor('blink-labs')[0].id,
     );
     expect(first.searchParams.get('per_page')).toBe('60');
     expect(get).toHaveBeenCalledTimes(2);
-    expect(result.group).toEqual({
-      slug: 'blinklabs-io',
-      url: 'https://www.catalystexplorer.com/en/groups/blinklabs-io/proposals',
-    });
+    expect(result.groups).toEqual([
+      {
+        slug: 'blinklabs-io',
+        url: 'https://www.catalystexplorer.com/en/groups/blinklabs-io/proposals',
+      },
+    ]);
     expect(result.proposals.map((p) => p.id)).toEqual(['c', 'b', 'a']);
     expect(result.summary).toEqual({
       total: 3,
@@ -194,6 +231,52 @@ describe('CatalystProposalsService', () => {
       didNotFinish: 0,
       funding: [{ currency: 'ADA', awarded: 200000, received: 140000 }],
     });
+  });
+
+  it('reads every group of an entity and counts a shared proposal once', async () => {
+    const { service, get } = setup([], {
+      'g-one': [
+        {
+          data: [
+            row({ id: 'a', fund: { title: 'Fund 9' } }),
+            row({ id: 'shared' }),
+          ],
+          next_page_url: null,
+          total: 2,
+        },
+      ],
+      'g-two': [
+        {
+          data: [
+            row({ id: 'shared' }),
+            row({ id: 'b', fund: { title: 'Fund 13' } }),
+          ],
+          next_page_url: null,
+          total: 2,
+        },
+      ],
+    });
+    const result = await service.read('two-groups');
+    expect(
+      get.mock.calls.map(([url]) => new URL(url).searchParams.get('groups')),
+    ).toEqual(['g-one', 'g-two']);
+    expect(result.groups.map((g) => g.slug)).toEqual(['one', 'two']);
+    expect(result.proposals.map((p) => p.id).sort()).toEqual([
+      'a',
+      'b',
+      'shared',
+    ]);
+    expect(result.summary.total).toBe(3);
+  });
+
+  it('answers 503 when any one of the groups cannot be read', async () => {
+    const { service } = setup([], {
+      'g-one': [{ data: [row()], next_page_url: null, total: 1 }],
+      'g-two': [{ nope: true }],
+    });
+    await expect(service.read('two-groups')).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
   });
 
   it('serves a repeat read from memory for 15 minutes', async () => {

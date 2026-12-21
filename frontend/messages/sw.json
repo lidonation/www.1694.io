@@ -7355,7 +7355,7 @@
     "requested": "zilizoombwa",
     "paidOf": "zimelipwa kati ya {amount}",
     "open": "Fungua kwenye Catalyst Explorer",
-    "source": "Moja kwa moja kutoka Catalyst Explorer · kikundi",
+    "source": "{count, plural, one {Moja kwa moja kutoka Catalyst Explorer · kikundi} other {Moja kwa moja kutoka Catalyst Explorer · vikundi}}",
     "viewGroup": "Tazama kikundi",
     "showAll": "Onyesha yote {count}",
     "showFewer": "Onyesha machache",

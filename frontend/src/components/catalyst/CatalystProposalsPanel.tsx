@@ -63,6 +63,21 @@ function ExternalAnchor({
   );
 }
 
+/** One link per Catalyst Explorer group, named by its slug. */
+function GroupLinks({ groups }: { groups: CatalystProposals['groups'] }) {
+  return groups.map((group, i) => (
+    <span key={group.slug}>
+      {i > 0 && ', '}
+      <ExternalAnchor
+        href={group.url}
+        className="type-mono-small inline-flex items-center gap-0.5 text-(--cx-strong) underline underline-offset-2"
+      >
+        <span translate="no">{group.slug}</span>
+      </ExternalAnchor>
+    </span>
+  ));
+}
+
 function Tile({ proposal }: { proposal: CatalystProposal }) {
   const t = useCatalystTranslations();
   const ui = useTranslations('ui');
@@ -212,12 +227,19 @@ function Loaded({
           className="border-border-subtle border-t px-4 py-3"
         />
         <div className="border-border-subtle type-caption text-text-secondary border-t px-4 py-3">
-          <ExternalAnchor
-            href={data.group.url}
-            className="font-semibold text-(--cx-strong) underline underline-offset-2"
-          >
-            {t('allProposals', { count: summary.total })}
-          </ExternalAnchor>
+          {data.groups.length === 1 ? (
+            <ExternalAnchor
+              href={data.groups[0].url}
+              className="font-semibold text-(--cx-strong) underline underline-offset-2"
+            >
+              {t('allProposals', { count: summary.total })}
+            </ExternalAnchor>
+          ) : (
+            <>
+              {t('source', { count: data.groups.length })}{' '}
+              <GroupLinks groups={data.groups} />
+            </>
+          )}
         </div>
       </>
     );
@@ -239,10 +261,14 @@ function Loaded({
       />
       <div className="border-border-subtle type-caption text-text-secondary flex flex-wrap justify-between gap-3 border-t px-5 py-3">
         <span>
-          {t('source')}{' '}
-          <span className="type-mono-small" translate="no">
-            {data.group.slug}
-          </span>
+          {t('source', { count: data.groups.length })}{' '}
+          {data.groups.length === 1 ? (
+            <span className="type-mono-small" translate="no">
+              {data.groups[0].slug}
+            </span>
+          ) : (
+            <GroupLinks groups={data.groups} />
+          )}
         </span>
         <span className="flex flex-wrap items-center gap-4">
           {matching.length > PREVIEW && (
@@ -260,12 +286,14 @@ function Loaded({
                 : t('showAll', { count: matching.length })}
             </button>
           )}
-          <ExternalAnchor
-            href={data.group.url}
-            className="font-semibold text-(--cx-strong) underline underline-offset-2"
-          >
-            {t('viewGroup')}
-          </ExternalAnchor>
+          {data.groups.length === 1 && (
+            <ExternalAnchor
+              href={data.groups[0].url}
+              className="font-semibold text-(--cx-strong) underline underline-offset-2"
+            >
+              {t('viewGroup')}
+            </ExternalAnchor>
+          )}
         </span>
       </div>
     </>
