@@ -5,7 +5,11 @@ import { isLocale } from '@/constants/locales';
 import { getOgImageHash } from '@/services/requests/ogImages';
 import { siteTitle } from './brandMetadata';
 import { OG_LEARN_IMAGE } from './ogImage';
-import { publicOgMetadata, publicRouteMetadata } from './publicMetadata';
+import {
+  publicCanonical,
+  publicOgMetadata,
+  publicRouteMetadata,
+} from './publicMetadata';
 
 const pages = {
   home: {
@@ -54,7 +58,7 @@ export async function editorialMetadata(
     ...publicOgMetadata({
       title,
       description,
-      url: String(route.alternates?.canonical),
+      url: publicCanonical(locale, content.path),
       ...(content.og === 'learn'
         ? { card: OG_LEARN_IMAGE }
         : { image: { type: 'section', id: page, hash, alt: title } }),

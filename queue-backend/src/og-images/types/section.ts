@@ -29,9 +29,6 @@ export type SectionId = (typeof SECTION_IDS)[number];
 /** Daily, just after midnight UTC, so every image carries that day's figures. */
 export const SECTION_SWEEP_PATTERN = '10 0 * * *';
 
-/** The DRep turnout window the backend reports (`drepTurnout.windowEpochs`). */
-const TURNOUT_WINDOW_EPOCHS = 6;
-
 const amount = z.number().nonnegative();
 const count = z.number().int().nonnegative();
 
@@ -51,7 +48,10 @@ export const sectionMetrics = z.object({
     .partial()
     .nullish(),
   drepTurnout: z
-    .object({ percentage: z.number().min(0).max(100).nullable() })
+    .object({
+      percentage: z.number().min(0).max(100).nullable(),
+      windowEpochs: z.number().int().positive(),
+    })
     .partial()
     .nullish(),
 });
@@ -95,6 +95,7 @@ export function sectionOg(
 ): SectionOg {
   const epoch = metrics.epoch ?? metrics.chainEpoch;
   const turnout = metrics.drepTurnout?.percentage;
+  const window = metrics.drepTurnout?.windowEpochs;
   const figures: OgFigure[] =
     section === 'home'
       ? [
@@ -131,7 +132,8 @@ export function sectionOg(
               turnout === null || turnout === undefined
                 ? '—'
                 : tallyPercent(turnout, 'en'),
-            note: `last ${TURNOUT_WINDOW_EPOCHS} epochs`,
+            // The window the backend actually averaged over, never assumed.
+            note: window === undefined ? null : `last ${window} epochs`,
           },
         ];
   return { section, figures, day: now.toISOString().slice(0, 10) };

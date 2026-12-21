@@ -25,7 +25,7 @@ const metrics: SectionMetrics = {
   chainEpoch: 611,
   votingPower: { delegatedToDReps: 6_780_000_000 },
   treasury: { balance: 1_620_000_000, withdrawn: 312_000_000, epoch: 611 },
-  drepTurnout: { percentage: 68 },
+  drepTurnout: { percentage: 68, windowEpochs: 6 },
 };
 const DAY1 = new Date('2026-12-21T00:10:00Z');
 const DAY2 = new Date('2026-12-22T00:10:00Z');
@@ -88,6 +88,20 @@ describe('section OG type (#801)', () => {
     expect(shown.filter((text) => text === '—')).toHaveLength(3);
   });
 
+  it('labels participation with the window the backend reports', () => {
+    const shown = texts(
+      renderSection(
+        sectionOg(
+          'analytics',
+          { ...metrics, drepTurnout: { percentage: 50, windowEpochs: 10 } },
+          DAY1,
+        ),
+      ),
+    );
+    expect(shown).toContain('last 10 epochs');
+    expect(shown).not.toContain('last 6 epochs');
+  });
+
   it('renders a 1200×630 PNG', async () => {
     const png = await new OgRenderer().png(
       renderSection(sectionOg('home', metrics, DAY1)),
@@ -129,9 +143,11 @@ describe('section OG type (#801)', () => {
       __dirname,
       '../../../../frontend/public/og/section-learn.png',
     );
-    if (process.env.OG_WRITE_LEARN)
-      writeFileSync(file, await new OgRenderer().png(renderLearn()));
+    const rendered = await new OgRenderer().png(renderLearn());
+    if (process.env.OG_WRITE_LEARN) writeFileSync(file, rendered);
     const png = readFileSync(file);
+    // The committed artwork must be exactly what renderLearn draws today.
+    expect(png.equals(rendered)).toBe(true);
     expect(png.subarray(1, 4).toString()).toBe('PNG');
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
     expect(texts(renderLearn())).toEqual(
