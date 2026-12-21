@@ -435,7 +435,10 @@ export function splitBar({
       {
         display: 'flex',
         flexDirection: 'row',
+        // Four legend entries outgrow a half-width bar: wrap, never overflow.
+        flexWrap: 'wrap',
         alignItems: 'center',
+        width,
         marginTop: ogSpace['3'],
       },
       ...shown.map((segment, index) =>
