@@ -4774,10 +4774,6 @@
       "profile": "Profil",
       "record": "Protokoll"
     },
-    "stale": {
-      "title": "Dieses Profil ist möglicherweise veraltet",
-      "body": "Wir haben den Bestand zuletzt am {date} gelesen. Zahlen und Beträge können sich seitdem geändert haben."
-    },
     "loading": "Profil der Organisation wird geladen…",
     "failed": {
       "title": "Wir konnten dieses Profil nicht laden",
@@ -4963,7 +4959,7 @@
   "entityOwnership": {
     "visitor": {
       "title": "Bist du das?",
-      "body": "Wenn du diese Organisation vertrittst, kannst du dieses Profil beanspruchen. Eine Person bei Lido Nation prüft jeden Anspruch, bevor er wirksam wird."
+      "body": "Wenn du diese Organisation vertrittst, kannst du dieses Profil beanspruchen und alle Angaben unten korrigieren oder aktualisieren."
     },
     "pending": {
       "title": "Ein Anspruch auf dieses Profil wird geprüft.",
@@ -7359,7 +7355,7 @@
     "requested": "beantragt",
     "paidOf": "ausgezahlt von {amount}",
     "open": "Auf Catalyst Explorer öffnen",
-    "source": "Live von Catalyst Explorer · Gruppe",
+    "source": "{count, plural, one {Live von Catalyst Explorer · Gruppe} other {Live von Catalyst Explorer · Gruppen}}",
     "viewGroup": "Gruppe ansehen",
     "showAll": "Alle {count} anzeigen",
     "showFewer": "Weniger anzeigen",

@@ -101,9 +101,17 @@ export type NoteReader = {
   note(id: string): Promise<PublicNote | null>;
   /** The author's public DRep record; null when the gateway has none. */
   author(voterId: string): Promise<DRepRecord | null>;
+  /** Notes on the signed-out global list, for the backfill. */
+  listedIds(): Promise<string[]>;
 };
 
 const READ_TIMEOUT_MS = 15_000;
+/** The global list's fixed page size is 10: this bounds the backfill at 10,000. */
+const MAX_LIST_PAGES = 1_000;
+const notesPage = z.object({
+  notes: z.array(z.object({ id: z.number().int().positive() })),
+  totalPages: z.number().int().nonnegative(),
+});
 
 /**
  * Reads the backend's public API at `OG_SOURCE_API_URL` with no session, so
@@ -139,6 +147,17 @@ export function backendNoteReader(
       const body = await get(`/dreps/${encodeURIComponent(voterId)}/voter`);
       return body === null ? null : drepRecord.parse(body);
     },
+    async listedIds() {
+      const ids = new Set<string>();
+      for (let page = 1; page <= MAX_LIST_PAGES; page++) {
+        const body = await get(`/notes/all?page=${page}`);
+        if (body === null) break;
+        const parsed = notesPage.parse(body);
+        for (const note of parsed.notes) ids.add(String(note.id));
+        if (page >= parsed.totalPages) break;
+      }
+      return [...ids];
+    },
   };
 }
 
@@ -159,6 +178,7 @@ export function noteType(reader: NoteReader = backendNoteReader()) {
       throttleMs: NOTE_OG_THROTTLE_MS,
       removeWhenMissing: true,
     },
+    backfillIds: () => reader.listedIds(),
     render: renderNote,
   });
 }

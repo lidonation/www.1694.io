@@ -4774,10 +4774,6 @@
       "profile": "Hồ sơ",
       "record": "Nhật ký"
     },
-    "stale": {
-      "title": "Hồ sơ này có thể đã cũ",
-      "body": "Lần cuối chúng tôi đọc hồ sơ là {date}. Số lượng và số liệu có thể đã thay đổi kể từ đó."
-    },
     "loading": "Đang tải hồ sơ tổ chức…",
     "failed": {
       "title": "Chúng tôi không tải được hồ sơ này",
@@ -4963,7 +4959,7 @@
   "entityOwnership": {
     "visitor": {
       "title": "Đây có phải là bạn?",
-      "body": "Nếu đại diện cho tổ chức này, bạn có thể yêu cầu quản lý hồ sơ này. Một người tại Lido Nation kiểm tra từng yêu cầu trước khi yêu cầu có hiệu lực."
+      "body": "Nếu đại diện cho tổ chức này, bạn có thể yêu cầu quản lý hồ sơ này và sửa hoặc cập nhật bất kỳ thông tin nào bên dưới."
     },
     "pending": {
       "title": "Một yêu cầu quản lý hồ sơ này đang được kiểm tra.",
@@ -7359,7 +7355,7 @@
     "requested": "được đề nghị cấp",
     "paidOf": "đã chi trên {amount}",
     "open": "Mở trên Catalyst Explorer",
-    "source": "Dữ liệu trực tiếp từ Catalyst Explorer · nhóm",
+    "source": "{count, plural, other {Dữ liệu trực tiếp từ Catalyst Explorer · nhóm}}",
     "viewGroup": "Xem nhóm",
     "showAll": "Hiển thị cả {count}",
     "showFewer": "Thu gọn",

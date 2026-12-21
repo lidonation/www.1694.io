@@ -1,0 +1,66 @@
+{{- if (.Values.queue.monitoring | default dict).enabled }}
+{{- $ns := .Values.namespace }}
+{{- $sel := printf "namespace=%q" $ns }}
+{{- /* Every queue replica reads the same og-images figures from Redis
+     (queue-backend/src/og-images/og-metrics.ts), so the rules take max, not sum. */}}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: {{ $.Chart.Name }}-queue
+  namespace: {{ $ns }}
+  labels:
+    app.kubernetes.io/name: www-1694-queue
+    app.kubernetes.io/component: monitoring
+    app.kubernetes.io/part-of: {{ $.Chart.Name }}
+spec:
+  selector:
+    matchLabels:
+      service: "{{ .Values.queue.labels.service }}"
+  podMetricsEndpoints:
+    - port: queue
+      path: /metrics
+      interval: 60s
+      scrapeTimeout: 10s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ $.Chart.Name }}-og-images-alerts
+  namespace: {{ $ns }}
+  labels:
+    # rancher-monitoring selects every PrometheusRule in every namespace.
+    app.kubernetes.io/name: www-1694-og-images-alerts
+    app.kubernetes.io/component: monitoring
+    app.kubernetes.io/part-of: {{ $.Chart.Name }}
+spec:
+  groups:
+    - name: www-1694-og-images.rules
+      rules:
+        - alert: Www1694OgImagesRenderFailed
+          expr: max(increase(og_images_failed_total{ {{- $sel -}} }[30m])) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "OG image renders failed ({{ $ns }})"
+            description: "{{ `{{ $value | humanize }}` }} og-images jobs failed every attempt in the last 30m; the pages keep their last image. See the failed tab in the queue dashboard and docs/og-images.md."
+        - alert: Www1694OgImagesQueueLag
+          # Throttled renders wait on purpose; this counts only time past due.
+          # Epoch sweeps (DReps, stored voters) release a burst at once, so
+          # allow half an hour of backlog before calling it lag.
+          expr: max(og_images_lag_seconds{ {{- $sel -}} }) > 1800
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "OG image queue is behind ({{ $ns }})"
+            description: "The oldest due og-images render has waited {{ `{{ $value | humanizeDuration }}` }}; previews show stale figures until the worker catches up."
+        - alert: Www1694OgImagesMetricsMissing
+          expr: absent(og_images_lag_seconds{ {{- $sel -}} })
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No og-images queue metrics ({{ $ns }})"
+            description: "No queue-backend replica has answered /metrics for 15m: the queue-backend is down or cannot read Redis, so OG failures and lag are not watched."
+{{- end }}

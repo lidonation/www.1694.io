@@ -47,7 +47,9 @@ export class OgRenderRunner {
       return { type, id, skipped: 'missing', removed };
     }
     const latest = await this.store.latestHash(type, id);
-    if (latest && source === 'sweep' && definition.cadence.frozen?.(data))
+    // A job with no source is a change event (`OgRenderJob.source` is optional).
+    const scheduled = source === 'sweep' || source === 'backfill';
+    if (latest && scheduled && definition.cadence.frozen?.(data))
       return { type, id, skipped: 'frozen', hash: latest };
     const hash = ogContentHash(
       definition.hashInput(data),

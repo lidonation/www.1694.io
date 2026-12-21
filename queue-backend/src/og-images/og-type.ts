@@ -35,6 +35,12 @@ export type OgTypeDefinition<T = unknown> = {
      */
     removeWhenMissing?: boolean;
   };
+  /**
+   * Every public object of this type, for the one-off backfill (#802), in any
+   * status. Omit it for objects rendered on demand (voters): the backfill
+   * then refreshes only the ones that already have a stored image.
+   */
+  backfillIds?(): Promise<string[]>;
   render(data: T): OgNode;
 };
 

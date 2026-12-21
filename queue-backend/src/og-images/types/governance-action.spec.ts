@@ -71,6 +71,7 @@ const reader = (
 ): GovernanceActionReader => ({
   record: vi.fn(async () => source),
   liveIds: vi.fn(async () => live),
+  allIds: vi.fn(async () => live),
 });
 
 describe('governance action OG image', () => {
@@ -233,6 +234,7 @@ describe('governance action OG image', () => {
         governanceActionType({
           record: async () => current,
           liveIds: async () => [ID],
+          allIds: async () => [ID],
         }),
       ]),
       store,
@@ -333,5 +335,29 @@ describe('backend action reader', () => {
     const read = backendActionReader(() => 'http://backend', fetcher);
     await expect(read.liveIds()).resolves.toEqual(['a', 'b', 'c', 'd', 'e']);
     expect(fetcher).toHaveBeenCalledTimes(4);
+  });
+
+  it('pages through actions of every status for the backfill', async () => {
+    const pages: Record<string, unknown> = {
+      '/governance-actions?pageSize=100&page=1': {
+        data: [{ id: 'a' }, { id: 'b' }],
+        totalPages: 2,
+      },
+      '/governance-actions?pageSize=100&page=2': {
+        data: [{ id: 'c' }],
+        totalPages: 2,
+      },
+    };
+    const fetcher = vi.fn(async (url: string) =>
+      respond(pages[url.replace('http://backend', '')]),
+    );
+    const read = backendActionReader(() => 'http://backend', fetcher);
+    await expect(read.allIds()).resolves.toEqual(['a', 'b', 'c']);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    await expect(governanceActionType(read).backfillIds?.()).resolves.toEqual([
+      'a',
+      'b',
+      'c',
+    ]);
   });
 });

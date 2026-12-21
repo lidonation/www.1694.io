@@ -6,7 +6,7 @@ import { GovernanceService } from 'src/governance/governance.service';
 import { actionFreshness } from 'src/governance-actions/governance-action-freshness';
 import type { EntityFunds } from './entity-funds.contract';
 import { EntityFundsService } from './entity-funds.service';
-import { catalystGroupFor } from './catalyst-groups';
+import { catalystGroupsFor } from './catalyst-groups';
 import { publicEntityLogoSchema } from './entity-registry.schema';
 import { ENTITIES_PAGE_SIZE, type EntitiesQuery } from './entities.schemas';
 import { entitiesSql } from './entities.sql';
@@ -113,7 +113,7 @@ export class EntitiesService {
           logoAllowed: logo !== null,
           logo,
           awarded: funds.kind === 'figures' ? funds.awarded : funds,
-          catalystGroup: catalystGroupFor(row.slug)?.slug ?? null,
+          catalystGroup: catalystGroupsFor(row.slug)[0]?.slug ?? null,
         };
       }),
       totalEntities: Number(page.total_entities),

@@ -497,11 +497,6 @@ export function EntityProfileHeader({ profile }: { profile: Profile }) {
   return (
     <>
       <Head profile={profile} />
-      {profile.stale && (
-        <Alert kind="warning" title={t('stale.title')}>
-          {t('stale.body', { date: date(profile.readAt) })}
-        </Alert>
-      )}
       <EntityOwnershipBand
         slug={profile.slug}
         name={profile.identity.name.value}

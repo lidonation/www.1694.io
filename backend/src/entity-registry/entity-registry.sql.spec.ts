@@ -13,6 +13,7 @@ import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingG
 import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityTieRoles';
 import { EntityCatalogueV21797001110000 } from '../migrations/1797001110000-EntityCatalogueV2';
 import { EntityCatalogueV31797001111000 } from '../migrations/1797001111000-EntityCatalogueV3';
+import { EntityCatalogueLogos1797001112000 } from '../migrations/1797001112000-EntityCatalogueLogos';
 import {
   FUNDED_ENTITY_FINGERPRINTS_SQL,
   FUNDED_ENTITY_RECIPIENTS_SQL,
@@ -664,6 +665,52 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
     expect(await count()).toBe(before + 24);
     await run();
     expect(await count()).toBe(before + 24);
+  });
+  it('the logo migration adds catalogue logos only where an entity has none, and is a no-op when repeated', async () => {
+    const logo = async (id: string) =>
+      (
+        await db.query<Array<{ value: { light: string } }>>(
+          "SELECT value FROM entity_details WHERE entity_id=$1 AND field='logo'",
+          [id],
+        )
+      )[0]?.value.light ?? null;
+    const records = async (id: string) =>
+      (
+        await db.query<Array<{ n: number }>>(
+          'SELECT count(*)::int AS n FROM entity_records WHERE entity_id=$1',
+          [id],
+        )
+      )[0].n;
+    const own = {
+      light: '/images/funding-groups/emurgo-own.png',
+      dark: '/images/funding-groups/emurgo-own.png',
+      icon: null,
+      sources: ['https://emurgo.io/'],
+      fetchedAt: '2026-12-22',
+      permission: 'Approved by the entity.',
+      lightTreatment: 'Uploaded by the entity',
+      darkTreatment: 'Uploaded by the entity',
+    };
+    // Production imported these entities before their catalogue logos were committed.
+    await db.query(
+      "DELETE FROM entity_details WHERE entity_id='ent_adalink' AND field='logo'",
+    );
+    await db.query(
+      "UPDATE entity_details SET value=$1::jsonb WHERE entity_id='ent_emurgo' AND field='logo'",
+      [JSON.stringify(own)],
+    );
+    const adalinkRecords = await records('ent_adalink');
+    const emurgoRecords = await records('ent_emurgo');
+    const run = () => runInTransaction(new EntityCatalogueLogos1797001112000());
+    await run();
+    expect(await logo('ent_adalink')).toBe(
+      '/images/funding-groups/adalink-0.png',
+    );
+    expect(await records('ent_adalink')).toBe(adalinkRecords + 1);
+    expect(await logo('ent_emurgo')).toBe(own.light);
+    expect(await records('ent_emurgo')).toBe(emurgoRecords);
+    await run();
+    expect(await records('ent_adalink')).toBe(adalinkRecords + 1);
   });
   it('reverts only its objects, restoring the pre-existing funding registry', async () => {
     const before: unknown = await db.query(

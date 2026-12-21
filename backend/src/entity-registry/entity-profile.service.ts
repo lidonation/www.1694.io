@@ -9,7 +9,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, type EntityManager } from 'typeorm';
 import { z } from 'zod';
-import { catalystGroupFor } from './catalyst-groups';
+import { catalystGroupsFor } from './catalyst-groups';
 import { EntityFundsService } from './entity-funds.service';
 import { readPublicLinks } from '../entity-wallet-links/entity-wallet-links.public';
 import { entityNetwork } from './entity-network';
@@ -396,7 +396,7 @@ export class EntityProfileService {
           this.gateway,
         ),
         alsoOn1694: { groups, dreps },
-        catalystGroup: catalystGroupFor(e.slug)?.slug ?? null,
+        catalystGroup: catalystGroupsFor(e.slug)[0]?.slug ?? null,
         readAt: new Date(
           Math.min(...dates.map((d) => new Date(d).getTime())),
         ).toISOString(),

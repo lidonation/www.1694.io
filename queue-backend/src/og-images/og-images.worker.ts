@@ -1,6 +1,6 @@
 import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import type { Job, Queue } from 'bullmq';
+import { MetricsTime, type Job, type Queue, type WorkerOptions } from 'bullmq';
 import { OgImageStore } from './og-image.store';
 import { OgRenderRunner } from './og-render';
 import { OgRenderer } from './og-renderer';
@@ -12,6 +12,15 @@ import {
   type OgRenderJob,
   type OgSweepJob,
 } from './queue';
+
+/**
+ * Concurrency 2, and BullMQ queue metrics on: `og_images_failed_total` reads
+ * their failed count (#802).
+ */
+export const OG_WORKER_OPTIONS = {
+  concurrency: 2,
+  metrics: { maxDataPoints: MetricsTime.ONE_WEEK },
+} satisfies Partial<WorkerOptions>;
 
 export const ogSweepSchedulerId = (type: string) => `og-sweep-${type}`;
 
@@ -43,7 +52,7 @@ export async function scheduleOgSweeps(
 
 /** Renders OG images for any registered type (#793); per-type logic lives in the registry. */
 @Injectable()
-@Processor(OG_QUEUE, { concurrency: 2 })
+@Processor(OG_QUEUE, OG_WORKER_OPTIONS)
 export class OgImagesWorker extends WorkerHost implements OnModuleInit {
   private readonly logger = new Logger(OgImagesWorker.name);
   private readonly registry: OgTypeRegistry;

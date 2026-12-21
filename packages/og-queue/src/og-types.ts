@@ -8,6 +8,7 @@
  * `queue-backend/src/og-images/types/<type>.ts`, list it in that folder's
  * index, and add its name here. The worker refuses to boot when the two lists
  * disagree, so a type can never be rendered but not served, or the reverse.
+ * Give it `backfillIds` and a row in docs/og-images.md's cadence table.
  */
 export const OG_TYPE_NAMES = [
   'governance-action',

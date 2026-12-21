@@ -49,6 +49,15 @@ export class OgImageStore implements OnModuleDestroy {
     return rows[0]?.content_hash ?? null;
   }
 
+  /** Every object of `type` with a stored image. */
+  async ids(type: string): Promise<string[]> {
+    const rows: { object_id: string }[] = await this.db.query(
+      'SELECT object_id FROM og_images WHERE object_type = $1 ORDER BY object_id',
+      [type],
+    );
+    return rows.map((row) => row.object_id);
+  }
+
   /** Bytes first, then the pointer, so a stored hash always has an image. */
   async save(type: string, id: string, hash: string, png: Buffer) {
     const { client, bucket } = this.bucket();
