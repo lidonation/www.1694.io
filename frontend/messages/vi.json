@@ -235,7 +235,10 @@
       "offlineSponsoredHelp": "1694.io trả phí nên bạn không cần ví. Bạn ký phần DRep bằng Cardano Signer, cardano-cli hoặc một tệp đã ký ở bước tiếp theo.",
       "offlinePayWallet": "Chọn ví sẽ trả phí. Ví này không cần khóa DRep của bạn.",
       "offlineTitle": "Ký câu trả lời khảo sát của bạn",
-      "noWalletNeeded": "Không cần ví"
+      "noWalletNeeded": "Không cần ví",
+      "payOffline": "Trả phí bằng Cardano Signer thay thế",
+      "payOfflineHelp": "Phí được trả từ địa chỉ này. Ở bước tiếp theo, bạn chứng minh bằng Cardano Signer và khóa thanh toán của địa chỉ. Không cần ví trình duyệt.",
+      "paymentAddress": "Địa chỉ thanh toán"
     },
     "answerForm": {
       "answerAs": "Trả lời với vai trò",

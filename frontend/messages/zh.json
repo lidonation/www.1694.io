@@ -235,7 +235,10 @@
       "offlineSponsoredHelp": "手续费由 1694.io 支付，因此无需钱包。你将在下一步使用 Cardano Signer、cardano-cli 或已签名的文件完成 DRep 部分的签名。",
       "offlinePayWallet": "请选择支付手续费的钱包。它不需要你的 DRep 密钥。",
       "offlineTitle": "为你的调查回答签名",
-      "noWalletNeeded": "无需钱包"
+      "noWalletNeeded": "无需钱包",
+      "payOffline": "改用 Cardano Signer 支付手续费",
+      "payOfflineHelp": "手续费将从此地址支付。下一步你需要用 Cardano Signer 和该地址的支付密钥进行证明。无需浏览器钱包。",
+      "paymentAddress": "支付地址"
     },
     "answerForm": {
       "answerAs": "回答身份",
