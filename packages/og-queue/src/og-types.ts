@@ -70,11 +70,11 @@ export function assertOgTypesMatch(
       !OG_TYPE_PATTERN.test(name) && all.indexOf(name) === index,
   );
   const problems = [
-    malformed.length && `not a valid type name: ${malformed.join(", ")}`,
-    missing.length && `no definition for ${missing.join(", ")}`,
-    unlisted.length && `not in OG_TYPE_NAMES: ${unlisted.join(", ")}`,
-    repeated.length && `registered twice: ${repeated.join(", ")}`,
+    malformed.length && `not a valid type name: ${malformed.join(', ')}`,
+    missing.length && `no definition for ${missing.join(', ')}`,
+    unlisted.length && `not in OG_TYPE_NAMES: ${unlisted.join(', ')}`,
+    repeated.length && `registered twice: ${repeated.join(', ')}`,
   ].filter(Boolean);
   if (problems.length)
-    throw new Error(`OG type registry mismatch: ${problems.join("; ")}`);
+    throw new Error(`OG type registry mismatch: ${problems.join('; ')}`);
 }
