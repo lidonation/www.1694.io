@@ -13,6 +13,7 @@ export const OG_TYPE_NAMES = [
   'governance-action',
   'budget-proposal',
   'drep',
+  'voter',
 ] as const satisfies readonly string[];
 
 export type OgTypeName = (typeof OG_TYPE_NAMES)[number];
@@ -36,6 +37,13 @@ export const BUDGET_PROPOSAL_OG_THROTTLE_MS = 60 * 60_000;
  * figures themselves refresh once per epoch.
  */
 export const DREP_OG_THROTTLE_MS = 60_000;
+
+/**
+ * Voter pages (#799): the backend queues a render when it serves a voter
+ * whose delegation changed, held a minute so a burst collapses into one; the
+ * stake figure refreshes with the backend's epoch sweep of stored voters.
+ */
+export const VOTER_OG_THROTTLE_MS = 60_000;
 
 /** Same shape as the queue's type names and the endpoint's `:type` segment. */
 export const OG_TYPE_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;

@@ -11,6 +11,7 @@ import {
   footer,
   initials,
   ogColor,
+  ogFont,
   ogFrame,
   ogSpace,
   row,
@@ -130,6 +131,7 @@ const fixtures: Record<string, OgNode> = {
     unit: 'responses',
   }),
   'avatar, missing image': avatar({ name: 'Ada Lovelace' }),
+  'avatar, ADA mark': avatar({ name: 'stake1u8kq…v3n7d', glyph: '₳' }),
   'column beside an avatar': row(
     avatar({ name: 'Ada Lovelace Governance Collective' }),
     column(
@@ -183,6 +185,22 @@ describe('OG component kit', () => {
     expect(texts(avatar({ name: 'Ada Lovelace' }))).toEqual(['AL']);
     expect(initials('drep1qx…')).toBe('DR');
     expect(initials('')).toBe('?');
+  });
+
+  it('draws a fixed glyph instead of initials, in the font that carries ₳', () => {
+    const mark = avatar({ name: 'stake1u8kq…v3n7d', glyph: '₳' });
+    expect(texts(mark)).toEqual(['₳']);
+    expect(JSON.stringify(mark)).toContain(ogFont.ada);
+    // A photo still wins over the glyph.
+    expect(
+      texts(
+        avatar({
+          name: 'x',
+          glyph: '₳',
+          src: 'data:image/png;base64,iVBORw0KGgo=',
+        }),
+      ),
+    ).toEqual([]);
   });
 
   it('never hands satori a remote avatar URL to fetch', () => {
