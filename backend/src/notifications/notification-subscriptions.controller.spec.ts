@@ -11,7 +11,9 @@ const owner = { role: 'delegator', credential: 'stake1owner' } as const;
 const request = {} as Request;
 describe('subscription controller', () => {
   it('uses the verified session, never a caller-provided recipient', async () => {
-    const sessions = { require: vi.fn().mockResolvedValue(owner) };
+    const sessions = {
+      requireNotificationOwner: vi.fn().mockResolvedValue(owner),
+    };
     const subscriptions = {
       list: vi.fn().mockResolvedValue([]),
       add: vi.fn(),
@@ -36,7 +38,9 @@ describe('subscription controller', () => {
   });
   it('does not access data if the session is rejected', async () => {
     const sessions = {
-      require: vi.fn().mockRejectedValue(new Error('unauthorized')),
+      requireNotificationOwner: vi
+        .fn()
+        .mockRejectedValue(new Error('unauthorized')),
     };
     const subscriptions = { list: vi.fn() };
     const controller = new NotificationSubscriptionsController(
@@ -49,7 +53,9 @@ describe('subscription controller', () => {
     expect(subscriptions.list).not.toHaveBeenCalled();
   });
   it('labels each followed DRep with its given name, or null', async () => {
-    const sessions = { require: vi.fn().mockResolvedValue(owner) };
+    const sessions = {
+      requireNotificationOwner: vi.fn().mockResolvedValue(owner),
+    };
     const subscriptions = {
       list: vi.fn().mockResolvedValue([{ drep: 'drep1a' }, { drep: 'drep1b' }]),
     };
@@ -68,7 +74,9 @@ describe('subscription controller', () => {
     ]);
   });
   it('still lists followed DReps when names cannot be read', async () => {
-    const sessions = { require: vi.fn().mockResolvedValue(owner) };
+    const sessions = {
+      requireNotificationOwner: vi.fn().mockResolvedValue(owner),
+    };
     const subscriptions = {
       list: vi.fn().mockResolvedValue([{ drep: 'drep1a' }]),
     };
@@ -85,7 +93,9 @@ describe('subscription controller', () => {
   it('lists followed DReps by ID when names are slow to read', async () => {
     vi.useFakeTimers();
     try {
-      const sessions = { require: vi.fn().mockResolvedValue(owner) };
+      const sessions = {
+        requireNotificationOwner: vi.fn().mockResolvedValue(owner),
+      };
       const subscriptions = {
         list: vi.fn().mockResolvedValue([{ drep: 'drep1a' }]),
       };

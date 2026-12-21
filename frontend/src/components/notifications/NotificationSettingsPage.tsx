@@ -66,13 +66,6 @@ export function NotificationSettingsPage() {
       <p className="type-body text-text-secondary mt-1.5 max-w-[60ch]">
         {t('intro')}
       </p>
-      {(voting || session.isError) && (
-        <div className="mt-3">
-          <Button variant="text" href="/voting-center">
-            {t('verifyAction')}
-          </Button>
-        </div>
-      )}
       {body()}
     </div>
   );

@@ -430,6 +430,32 @@ export class GovernanceSessionService {
   }
 
   /**
+   * Like `require`, for notification settings and the inbox: a stake key
+   * delegated to Always Abstain, Always No Confidence or only to a pool still
+   * acts as a delegator, since following DReps and hearing about new actions
+   * need no DRep of its own.
+   */
+  async requireNotificationOwner(
+    request: Request,
+    expectedRole?: VotingCenterRole,
+  ) {
+    const { session } = await this.sessionFromToken(
+      (expectedRole && this.roleProof(request, expectedRole)) ??
+        singleCookie(request, GOVERNANCE_COOKIE),
+      expectedRole,
+      true,
+      false,
+      false,
+      true,
+    );
+    const role = votingCenterRoleSchema.safeParse(
+      session.role === 'stakeholder' ? 'delegator' : session.role,
+    );
+    if (!role.success) return refuse('wrong_governance_role');
+    return { ...session, role: role.data };
+  }
+
+  /**
    * Every Voting Center identity this browser holds a valid proof for, active
    * role first. Refused roles are left out; with none, the active role's
    * refusal is thrown.
@@ -528,6 +554,7 @@ export class GovernanceSessionService {
     votingCenterOnly = false,
     includeStakeAudience = false,
     listLinkedRoles = false,
+    delegationOptional = false,
   ) {
     if (!token) return refuse('governance_sign_in_required', 401);
     let payload: unknown;
@@ -555,7 +582,11 @@ export class GovernanceSessionService {
     const stakeAudience = includeStakeAudience ? 'optional' : 'none';
     const { delegatedTo, poolId } = await this.eligible(
       identity,
-      votingCenterOnly ? 'required' : stakeAudience,
+      votingCenterOnly
+        ? delegationOptional
+          ? 'optional'
+          : 'required'
+        : stakeAudience,
     ).catch((error: unknown) => {
       // A linked profile can be signed in without gaining ineligible governance actions.
       if (
