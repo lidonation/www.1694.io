@@ -5,7 +5,9 @@ import type {
   ProfileNotesQuery,
   ProfileNotesResponse,
 } from './profile-notes.contract';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { OgRenderEnqueuer } from '../og-images/og-render.enqueuer';
+import { NOTE_OG_THROTTLE_MS } from '../og-images/queue';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { getNoteReadDecision, resolveNoteReader } from './note-visibility';
 import type { EntityManager } from 'typeorm';
@@ -24,6 +26,9 @@ import { authorImageUrl } from './author-image-url';
 import type { DelegatorsOf } from './note-writer';
 import { drepIdAliases } from '../governance/timeline-aliases';
 
+/** The OG queue's type name for public notes (`OG_TYPE_NAMES`). */
+export const NOTE_OG = 'note';
+
 @Injectable()
 export class NoteService {
   constructor(
@@ -31,7 +36,22 @@ export class NoteService {
     private readonly reactionsRepository: ReactionRepository,
     private readonly commentRepository: CommentRepository,
     private readonly blockfrostService: BlockfrostService,
+    @Optional() private readonly og?: OgRenderEnqueuer,
   ) {}
+
+  /**
+   * Every write queues the note's OG image (#800); the worker renders a public
+   * note and removes the image of one that is no longer public. A note that
+   * stops being public is queued without the one-minute hold, so its title
+   * leaves the /og endpoint as soon as the worker runs. Never throws.
+   */
+  private async ogChanged(noteId: number, isPublic: boolean) {
+    await this.og?.changed(
+      NOTE_OG,
+      String(noteId),
+      isPublic ? NOTE_OG_THROTTLE_MS : 0,
+    );
+  }
 
   resolveReader(stakeKey?: string, manager?: EntityManager) {
     const delegation = stakeKey
@@ -209,6 +229,7 @@ export class NoteService {
       undefined,
       this.delegatorsOf,
     );
+    await this.ogChanged(note.id, note.visibility === 'everyone');
     return {
       noteAdded: note.id,
       attachments: note.attachments,
@@ -229,9 +250,12 @@ export class NoteService {
       Number(noteId),
       this.delegatorsOf,
     );
+    await this.ogChanged(saved.id, saved.visibility === 'everyone');
     return noteResponse(saved);
   }
-  deleteNote(noteId: number, session?: Signature) {
-    return this.noteRepository.deleteOwnedNote(noteId, session);
+  async deleteNote(noteId: number, session?: Signature) {
+    const result = await this.noteRepository.deleteOwnedNote(noteId, session);
+    await this.ogChanged(noteId, false);
+    return result;
   }
 }

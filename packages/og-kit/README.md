@@ -57,7 +57,13 @@ on the profile's funds figures);
 a backend registry watch queues a render when the name, kind, funding groups
 or received ties change, and the governance action watch queues the entities
 a withdrawal pays once enacted, both held five minutes; every entity swept
-daily; none frozen).
+daily; none frozen),
+`note`
+(#800: Penpot board *OG — Public note*; title, author DRep and date read
+signed out from `GET /notes/:id/single` and the author's `/dreps/:id/voter`;
+the backend queues a render on every publish, edit and delete, held one minute;
+no sweep; only notes visible to everyone get an image, and `removeWhenMissing`
+deletes the stored image once a note is narrowed or deleted).
 
 The render queue, the `/og` endpoint allow-list and the frontend metadata helper
 all read the registry; nothing else branches on type. The worker refuses to boot

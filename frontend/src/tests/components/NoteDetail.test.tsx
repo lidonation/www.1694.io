@@ -27,6 +27,10 @@ const auth = vi.hoisted(() => ({
   requestSignIn: vi.fn(),
 }));
 vi.mock('@/context/authContext', () => ({ useAuth: () => auth }));
+const ogHash = vi.hoisted(() =>
+  vi.fn(async () => 'abcdef0123456789abcdef0123456789'),
+);
+vi.mock('@/services/requests/ogImages', () => ({ getOgImageHash: ogHash }));
 vi.mock('@/services/requests/getNoteDetail', async (original) => ({
   ...(await original<typeof import('@/services/requests/getNoteDetail')>()),
   getNoteDetail: vi.fn(),
@@ -188,6 +192,36 @@ test('restricted server HTML and metadata never contain title/text; private and 
   const unknown = renderToStaticMarkup(element({ status: 'unavailable' }));
   expect(unknown).toContain(messages.unavailable);
   expect(unknown).not.toMatch(/Private title|Private body/);
+});
+
+test('a public note links its own OG image; restricted notes keep the branded card (#800)', async () => {
+  ogHash.mockClear();
+  const shared: Result = {
+    status: 'readable',
+    note: { ...readable.note, visibility: 'everyone' },
+  };
+  const metadata = await noteDetailMetadata('en', author.id, '8', shared);
+  expect(ogHash).toHaveBeenCalledWith('note', '8');
+  expect(metadata.openGraph?.images).toEqual([
+    expect.objectContaining({
+      url: '/og/note/8/abcdef0123456789abcdef0123456789.png',
+      width: 1200,
+      height: 630,
+    }),
+  ]);
+  ogHash.mockClear();
+  for (const result of [readable, gate, { status: 'unavailable' } as const]) {
+    const restricted = await noteDetailMetadata('en', author.id, '8', result);
+    expect(JSON.stringify(restricted.openGraph?.images)).toContain(
+      '/og/1694-default.png',
+    );
+  }
+  expect(ogHash).not.toHaveBeenCalled();
+  ogHash.mockResolvedValueOnce(null as never);
+  const pending = await noteDetailMetadata('en', author.id, '8', shared);
+  expect(JSON.stringify(pending.openGraph?.images)).toContain(
+    '/og/1694-default.png',
+  );
 });
 
 test('explicit global return context is used by both breadcrumb and mobile All notes', () => {
