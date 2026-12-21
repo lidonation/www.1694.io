@@ -8,6 +8,7 @@ import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityR
 import { EntitySuppliedFigures1796410000000 } from '../migrations/1796410000000-EntitySuppliedFigures';
 import { EntityMerges1796425500000 } from '../migrations/1796425500000-EntityMerges';
 import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityTieRoles';
+import { BudgetUpstreamStorage1797001009000 } from '../migrations/1797001009000-BudgetUpstreamStorage';
 import { TREASURY_RECIPIENTS_SQL } from '../analytics/analytics.sql';
 import type { GatewayAction } from 'src/governance/gateway-actions';
 import { readEntityFunds } from './entity-funds.service';
@@ -261,6 +262,7 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     await migration.up(r);
     await new EntityMerges1796425500000().up(r);
     await new EntityTieRoles1797001008000().up(r);
+    await new BudgetUpstreamStorage1797001009000().up(r);
     await r.commitTransaction();
     await r.release();
   });
