@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { isAxiosError } from 'axios';
 import { z } from 'zod';
@@ -14,6 +14,7 @@ import { Link } from '@/components/ui/Link';
 import { Modal } from '@/components/ui/Modal';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { SigningBallot } from './BallotChoiceControls';
+import { SentVotesNotice } from './SentVotesNotice';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { actionTypes } from '@/lib/governanceActionParams';
@@ -56,7 +57,7 @@ import { RationaleDraftPage } from './RationaleDraftPage';
 import { StepMarker, type StepMarkerState } from './StepMarker';
 import { BallotTransaction } from './BallotTransaction';
 import { DrepQueue, VotingCenterCrumbs } from './DrepQueue';
-import { useBallot } from './useBallot';
+import { ballotKey as ballotQueryKey, useBallot } from './useBallot';
 import type {
   SigningActions,
   SigningLoad,
@@ -181,6 +182,9 @@ export function RoleBallot({
     reopened: boolean;
   }>();
   const batchId = selection?.id;
+  // The batch just sent; the ballot shows its progress instead of a dead-end signing page.
+  const [sentBatch, setSentBatch] = useState<string>();
+  const queryClient = useQueryClient();
   const lock = useSigningLock(
     batchId ? `1694:role-sign:${batchId}` : undefined,
   );
@@ -357,6 +361,30 @@ export function RoleBallot({
         : false,
     retry: false,
   });
+  const sent = useQuery({
+    queryKey: [...queryKey, 'batch', sentBatch],
+    enabled: Boolean(sentBatch) && !batchId,
+    queryFn: async () =>
+      (await axios.get<Batch>(`${base}/batches/${sentBatch}`)).data,
+    refetchInterval: (query) =>
+      query.state.data?.transactions.some(
+        (tx) => tx.state === 'pending' || tx.state === 'submitted',
+      )
+        ? 10_000
+        : false,
+    retry: false,
+  });
+  const sentSettled =
+    sent.data?.transactions.every(
+      (tx) => tx.state !== 'pending' && tx.state !== 'submitted',
+    ) ?? false;
+  useEffect(() => {
+    // The notice promises the ballot catches up once the votes land on chain.
+    if (!sentSettled) return;
+    void queryClient.invalidateQueries({
+      queryKey: ballotQueryKey(session.credential, role),
+    });
+  }, [sentSettled, queryClient, session.credential, role]);
   useEffect(() => {
     const element = dock.current;
     if (!editing || !element || !votes.length || batchId) return;
@@ -403,6 +431,28 @@ export function RoleBallot({
         )
       )
         throw new Error('send_unconfirmed');
+      if (role === 'drep') {
+        try {
+          if (localStorage.getItem(storageKey) === id)
+            localStorage.removeItem(storageKey);
+        } catch {
+          /* Nothing stored to clear. */
+        }
+        void saved.refetch();
+      }
+      // Seed the notice from the send response so it shows at once, even if the follow-up read fails.
+      queryClient.setQueryData([...queryKey, 'batch', id], data);
+      setSentBatch(id);
+      setSelection(undefined);
+      setProblem(undefined);
+      void queryClient.invalidateQueries({
+        queryKey: ballotQueryKey(session.credential, role),
+      });
+      void queryClient.invalidateQueries({
+        predicate: ({ queryKey: key }) =>
+          queryKey.every((part, i) => key[i] === part) &&
+          key[queryKey.length] !== 'batch',
+      });
     },
   };
   function reopen(id: string) {
@@ -1272,6 +1322,12 @@ export function RoleBallot({
         </>
       )}
       <div className="grid min-w-0 content-start gap-4">
+        {sentBatch && sent.data && (
+          <SentVotesNotice
+            transactions={sent.data.transactions}
+            onDismiss={() => setSentBatch(undefined)}
+          />
+        )}
         {actionRef && eligibility.data === false && (
           <Alert kind="info" title={r('ineligible')}>
             {r('ineligibleBody')}

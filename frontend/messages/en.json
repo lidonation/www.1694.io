@@ -6585,6 +6585,15 @@
         "rejected": "Rejected"
       }
     },
+    "sentVotes": {
+      "label": "Votes sent",
+      "title": "{count, plural, one {# vote sent} other {# votes sent}}",
+      "confirming": "Confirming on chain. Your ballot updates as each vote is recorded.",
+      "onChain": "All your votes are on chain.",
+      "failed": "Some votes were not recorded. Check your ballot and sign them again.",
+      "view": "View transaction {index} of {total}",
+      "dismiss": "Dismiss"
+    },
     "ballot": {
       "title": "Your ballot",
       "remove": "Remove from ballot",
