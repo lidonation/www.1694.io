@@ -1,14 +1,31 @@
+'use client';
+
+import type { RefObject } from 'react';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
+import { InfoBubble } from '@/components/ui/InfoBubble';
 
 /** Marks a DRep name read from metadata that no longer matches its on-chain hash. */
-export function UnverifiedNameBadge() {
+export function UnverifiedNameBadge({
+  cardRef,
+}: {
+  /** The block the name sits in; the explanation card takes its width on small screens. */
+  cardRef: RefObject<HTMLElement | null>;
+}) {
   const t = useTranslations('common');
-  const help = t('drepNameUnverifiedHelp');
   return (
-    <span title={help} data-unverified-name="" className="shrink-0">
+    <span
+      data-unverified-name=""
+      className="inline-flex shrink-0 items-center gap-1"
+    >
       <Badge kind="warning">{t('drepNameUnverified')}</Badge>
-      <span className="sr-only">{help}</span>
+      <InfoBubble
+        label={t('drepNameUnverifiedLabel')}
+        title={t('drepNameUnverifiedTitle')}
+        cardRef={cardRef}
+      >
+        {t('drepNameUnverifiedHelp')}
+      </InfoBubble>
     </span>
   );
 }

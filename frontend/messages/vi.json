@@ -619,7 +619,9 @@
     "continueInEnglish": "Tiếp tục bằng tiếng Anh",
     "drepPictureAlt": "Ảnh hồ sơ của {name}",
     "drepNameUnverified": "Chưa xác minh",
-    "drepNameUnverifiedHelp": "Tên này lấy từ siêu dữ liệu đã thay đổi sau khi DRep đăng ký trên chuỗi, nên không thể xác minh.",
+    "drepNameUnverifiedLabel": "Vì sao tên này chưa được xác minh",
+    "drepNameUnverifiedTitle": "Tên chưa được xác minh",
+    "drepNameUnverifiedHelp": "Tên này lấy từ siêu dữ liệu mà DRep đã thay đổi sau khi đăng ký trên chuỗi, nên 1694.io không thể xác minh. Chỉ tên được hiển thị. Phần còn lại của hồ sơ sẽ bị ẩn cho đến khi DRep cập nhật siêu dữ liệu trên chuỗi.",
     "drepInitialsAlt": "Chữ viết tắt tên {name}"
   },
   "ui": {

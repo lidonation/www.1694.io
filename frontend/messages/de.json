@@ -619,7 +619,9 @@
     "continueInEnglish": "Auf Englisch fortfahren",
     "drepPictureAlt": "Profilbild von {name}",
     "drepNameUnverified": "Nicht verifiziert",
-    "drepNameUnverifiedHelp": "Dieser Name stammt aus Metadaten, die nach der On-Chain-Registrierung der DRep geändert wurden, und kann daher nicht verifiziert werden.",
+    "drepNameUnverifiedLabel": "Warum dieser Name nicht verifiziert ist",
+    "drepNameUnverifiedTitle": "Name nicht verifiziert",
+    "drepNameUnverifiedHelp": "Dieser Name stammt aus Metadaten, die die DRep nach der On-Chain-Registrierung geändert hat, daher kann 1694.io ihn nicht verifizieren. Nur der Name wird angezeigt. Der Rest des Profils bleibt verborgen, bis die DRep ihre Metadaten on-chain aktualisiert.",
     "drepInitialsAlt": "Initialen von {name}"
   },
   "ui": {
