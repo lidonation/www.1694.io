@@ -145,11 +145,18 @@ export class EntityProfileService {
       q.pageSize,
       (q.page - 1) * q.pageSize,
     ]);
+    // One read per cycle for the page, however many of its ties resolve upstream.
+    const cycles = new Map<
+      string,
+      ReturnType<EntityProfileService['syncedCycle']>
+    >();
     const resolved = await Promise.all(
       result.data.map(async (row) =>
         row.matches.length
           ? row.matches
-          : [await this.syncedMatch(row.source, row.id)].filter(Boolean),
+          : [await this.syncedMatch(row.source, row.id, cycles)].filter(
+              Boolean,
+            ),
       ),
     );
     const data = resolved.map((matches) => {
@@ -182,27 +189,19 @@ export class EntityProfileService {
   }
 
   /** A budget proposal that was submitted but never stored in its cycle, as the proposal page projects it. */
-  private async syncedMatch(group: string, id: string) {
+  private async syncedMatch(
+    group: string,
+    id: string,
+    cycles: Map<string, ReturnType<EntityProfileService['syncedCycle']>>,
+  ) {
     if (!this.fundingGroups || !this.upstream) return null;
     const memberships = await this.upstream.memberships(id);
     if (memberships.length !== 1 || memberships[0].group_slug !== group)
       return null;
-    const { group: funding, cycle } = await this.fundingGroups.findCycle(
-      group,
-      memberships[0].slug,
-    );
-    const stored = cycle.proposalList
-      ? proposalListSchema.safeParse(cycle.proposalList)
-      : null;
-    if (stored && !stored.success)
-      throw new ServiceUnavailableException(
-        'The cycle proposal snapshot is invalid.',
-      );
-    const { rows, source } = await this.upstream.read(
-      group,
-      cycle,
-      stored?.data.rows ?? [],
-    );
+    const key = `${group}/${memberships[0].slug}`;
+    if (!cycles.has(key))
+      cycles.set(key, this.syncedCycle(group, memberships[0].slug));
+    const { funding, cycle, rows, source } = await cycles.get(key);
     const found = rows.filter(
       (r) =>
         r.id === id ||
@@ -220,6 +219,26 @@ export class EntityProfileService {
       reachedSteps: found[0].reachedSteps,
       readAt: readAt?.toISOString().slice(0, 10),
     };
+  }
+
+  private async syncedCycle(group: string, slug: string) {
+    const { group: funding, cycle } = await this.fundingGroups.findCycle(
+      group,
+      slug,
+    );
+    const stored = cycle.proposalList
+      ? proposalListSchema.safeParse(cycle.proposalList)
+      : null;
+    if (stored && !stored.success)
+      throw new ServiceUnavailableException(
+        'The cycle proposal snapshot is invalid.',
+      );
+    const { rows, source } = await this.upstream.read(
+      group,
+      cycle,
+      stored?.data.rows ?? [],
+    );
+    return { funding, cycle, rows, source };
   }
 
   private async groups(m: EntityManager, id: string) {
