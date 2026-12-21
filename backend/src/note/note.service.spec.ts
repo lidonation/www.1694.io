@@ -288,8 +288,12 @@ describe('note OG image queue (#800)', () => {
   };
   const session = { id: 1, stakeKey: 'stake1' } as never;
 
-  it('queues the note image on publish, edit and delete, held a minute', async () => {
-    const { service, og } = setup();
+  it('holds a public note a minute; a narrowed or deleted note goes at once', async () => {
+    const write = vi
+      .fn()
+      .mockResolvedValueOnce({ ...stored, visibility: 'everyone' })
+      .mockResolvedValueOnce({ ...stored, visibility: 'myself' });
+    const { service, og } = setup(write);
     await service.registerNote({ title: 'T' } as never, session);
     await service.updateNoteInfo(
       '8',
@@ -299,8 +303,8 @@ describe('note OG image queue (#800)', () => {
     await service.deleteNote(8, session);
     expect(og.changed.mock.calls).toEqual([
       ['note', '8', 60_000],
-      ['note', '8', 60_000],
-      ['note', '8', 60_000],
+      ['note', '8', 0],
+      ['note', '8', 0],
     ]);
   });
 

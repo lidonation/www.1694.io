@@ -41,10 +41,16 @@ export class NoteService {
 
   /**
    * Every write queues the note's OG image (#800); the worker renders a public
-   * note and removes the image of one that is no longer public. Never throws.
+   * note and removes the image of one that is no longer public. A note that
+   * stops being public is queued without the one-minute hold, so its title
+   * leaves the /og endpoint as soon as the worker runs. Never throws.
    */
-  private async ogChanged(noteId: number) {
-    await this.og?.changed(NOTE_OG, String(noteId), NOTE_OG_THROTTLE_MS);
+  private async ogChanged(noteId: number, isPublic: boolean) {
+    await this.og?.changed(
+      NOTE_OG,
+      String(noteId),
+      isPublic ? NOTE_OG_THROTTLE_MS : 0,
+    );
   }
 
   resolveReader(stakeKey?: string, manager?: EntityManager) {
@@ -223,7 +229,7 @@ export class NoteService {
       undefined,
       this.delegatorsOf,
     );
-    await this.ogChanged(note.id);
+    await this.ogChanged(note.id, note.visibility === 'everyone');
     return {
       noteAdded: note.id,
       attachments: note.attachments,
@@ -244,12 +250,12 @@ export class NoteService {
       Number(noteId),
       this.delegatorsOf,
     );
-    await this.ogChanged(saved.id);
+    await this.ogChanged(saved.id, saved.visibility === 'everyone');
     return noteResponse(saved);
   }
   async deleteNote(noteId: number, session?: Signature) {
     const result = await this.noteRepository.deleteOwnedNote(noteId, session);
-    await this.ogChanged(noteId);
+    await this.ogChanged(noteId, false);
     return result;
   }
 }
