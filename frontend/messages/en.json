@@ -618,6 +618,10 @@
     "messageUnavailable": "This text is unavailable.",
     "continueInEnglish": "Continue in English",
     "drepPictureAlt": "{name} profile picture",
+    "drepNameUnverified": "Unverified",
+    "drepNameUnverifiedLabel": "Why this name is unverified",
+    "drepNameUnverifiedTitle": "Name not verified",
+    "drepNameUnverifiedHelp": "This name comes from metadata the DRep changed after registering it on-chain, so 1694.io can't verify it. Only the name is shown. The rest of the profile stays hidden until the DRep updates its metadata on-chain.",
     "drepInitialsAlt": "{name} initials"
   },
   "ui": {

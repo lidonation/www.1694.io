@@ -146,7 +146,7 @@ check_signal() {
   grep -q 'replicas: 1$' "$scratch/signal-cli"
   grep -q 'ReadWriteOncePod' "$scratch/signal-cli"
   # The native image unpacks libsignal into /tmp at start; 64Mi got the pod evicted every minute.
-  grep -A2 'name: tmp$' "$scratch/signal-cli" | grep -q 'sizeLimit: 512Mi'
+  grep -A2 'name: tmp$' "$scratch/signal-cli" | grep -q 'sizeLimit: 1Gi'
   for arg in '--account=$(SIGNAL_NUMBER)' daemon --http=0.0.0.0:8080 --receive-mode=manual; do
     grep -Fq -- "- $arg" "$scratch/signal-cli" || { echo "$network signal-cli is missing $arg" >&2; exit 1; }
   done

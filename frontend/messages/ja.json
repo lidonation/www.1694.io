@@ -618,6 +618,10 @@
     "messageUnavailable": "このテキストは利用できません。",
     "continueInEnglish": "英語で続ける",
     "drepPictureAlt": "{name} のプロフィール画像",
+    "drepNameUnverified": "未検証",
+    "drepNameUnverifiedLabel": "この名前が未検証の理由",
+    "drepNameUnverifiedTitle": "名前は未検証です",
+    "drepNameUnverifiedHelp": "この名前は、DRep がオンチェーンで登録した後に変更したメタデータに由来するため、1694.io では検証できません。表示されるのは名前だけです。DRep がオンチェーンでメタデータを更新するまで、プロフィールの他の情報は表示されません。",
     "drepInitialsAlt": "{name} のイニシャル"
   },
   "ui": {

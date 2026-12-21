@@ -4,7 +4,7 @@ import { RouteSkeleton } from '@/components/ui/ShapedLoader';
 import DynamicDRepProfileCard from '@/components/atoms/DynamicDRepProfileCard';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { createContext, type ReactNode } from 'react';
+import { createContext, useCallback, useRef, type ReactNode } from 'react';
 import type { ProfileOverviewChrome } from '@/components/profiles/DRepProfile';
 import UnknownDRep from '@/app/[locale]/dreps/[drepid]/not-found';
 import { headerDestinations as routes } from '@/components/layout/header.types';
@@ -31,6 +31,7 @@ import { profileTabFromPath } from '@/lib/profileTabs';
 import { Link } from '@/navigation';
 import type { SingleDRep } from '../../../../types/api';
 import { NotesOwnershipBand } from '../notes/NotesOwnershipBand';
+import { UnverifiedNameBadge } from '../UnverifiedNameBadge';
 import { ProfileNav } from './ProfileNav';
 import { ProfileTabSection } from './ProfileTabSection';
 
@@ -73,6 +74,14 @@ export function ProfileFrame({
   const { ref, result } = useVisibleAdaHandle(lookup ? dRep?.view : null, {
     pageKey: drepId,
   });
+  const headingBlock = useRef<HTMLHeadingElement | null>(null);
+  const headingRef = useCallback(
+    (node: HTMLHeadingElement | null) => {
+      headingBlock.current = node;
+      ref(node);
+    },
+    [ref],
+  );
 
   if (!dRep && isDRepLoading)
     return <RouteSkeleton shape="profile" label={system('loadingDReps')} />;
@@ -85,18 +94,25 @@ export function ProfileFrame({
       ? { ...dRep, metadata: { json_metadata: metadata } }
       : dRep || ({ view: drepId } as SingleDRep);
   const language = profileNameLanguage(resolvedDRep);
-  const name = publicProfileName(resolvedDRep, profileText('noName'), {
-    abstain: directoryText('abstain'),
-    noConfidence: directoryText('noConfidence'),
-  });
+  const authored = authoredProfileName(resolvedDRep);
+  const unverifiedName =
+    lookup && !authored
+      ? dRep?.unverified_name?.trim() || undefined
+      : undefined;
+  const name =
+    unverifiedName ??
+    publicProfileName(resolvedDRep, profileText('noName'), {
+      abstain: directoryText('abstain'),
+      noConfidence: directoryText('noConfidence'),
+    });
   const handle = parseDisplayHandle(result?.handle);
-  const replaceName = lookup && !authoredProfileName(resolvedDRep);
+  const replaceName = lookup && !authored && !unverifiedName;
   // A usable handle stands in for a missing name in the breadcrumb too (#752).
   // Plain text there; the chip lives in the heading.
   const trailHandle = replaceName && handle ? handle.full : undefined;
   const heading = (
     <h1
-      ref={ref}
+      ref={headingRef}
       className={cx(
         'type-title-xl max-w-full min-w-0 wrap-anywhere',
         replaceName
@@ -117,6 +133,7 @@ export function ProfileFrame({
       >
         {name}
       </span>
+      {unverifiedName && <UnverifiedNameBadge cardRef={headingBlock} />}
       {lookup && (
         <StableHandleSlot
           handle={handle}

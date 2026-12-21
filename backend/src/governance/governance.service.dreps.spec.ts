@@ -9,6 +9,8 @@ import { getDataSourceToken } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import { GovernanceService } from './governance.service';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { MetadataFetcher } from '../drep/metadata-fetcher';
+import { clearUnverifiedDrepNames } from '../drep/unverified-drep-name';
 import {
   drepCredential,
   pinnedDirectoryGateway,
@@ -77,7 +79,17 @@ const delegators = [
 
 const gatewayRows = [
   { drep_id: A_ID, amount: '100000000', delegating_addresses: 2 },
-  { drep_id: B_ID, amount: '50000000', delegating_addresses: 1 },
+  {
+    drep_id: B_ID,
+    amount: '50000000',
+    delegating_addresses: 1,
+    metadata: {
+      url: 'https://b.example/drep.json',
+      hash: '0'.repeat(64),
+      json_metadata: null,
+      error: { code: 'HASH_MISMATCH' },
+    },
+  },
   {
     drep_id: 'drep_always_no_confidence',
     amount: '75000000',
@@ -109,8 +121,19 @@ describe('GovernanceService DRep list', () => {
   let query: Mock;
   let find: Mock;
   let gateway: ReturnType<typeof pinnedDirectoryGateway>;
+  let anchors: { fetch: Mock };
 
   beforeEach(async () => {
+    clearUnverifiedDrepNames();
+    anchors = {
+      fetch: vi.fn(() =>
+        Promise.resolve(
+          Buffer.from(
+            JSON.stringify({ body: { givenName: 'B', motivations: 'm' } }),
+          ),
+        ),
+      ),
+    };
     query = vi.fn(async (sql: string) => {
       if (sql.includes('sync_state'))
         return [{ updated_at: '2026-11-19T10:00:00Z', epoch: 599 }];
@@ -146,6 +169,7 @@ describe('GovernanceService DRep list', () => {
           provide: BlockfrostService,
           useValue: gateway,
         },
+        { provide: MetadataFetcher, useValue: anchors },
       ],
     }).compile();
 
@@ -184,6 +208,31 @@ describe('GovernanceService DRep list', () => {
     expect(
       query.mock.calls.some(([sql]) => /drep_delegators|\bdreps\b/.test(sql)),
     ).toBe(false);
+  });
+
+  it('names a DRep whose metadata no longer matches its hash, flagged unverified and name only', async () => {
+    const { data } = await service.getAllDReps();
+    const b = data.find((d) => d.view === B_ID);
+    expect(b).toMatchObject({
+      given_name: 'B',
+      givenName: 'B',
+      metadataStatus: 'unverified',
+      motivations: null,
+      imageUrl: null,
+    });
+    expect(anchors.fetch.mock.calls).toEqual([
+      ['https://b.example/drep.json', 2_500],
+    ]);
+    expect(data.find((d) => d.view === A_ID).metadataStatus).toBe('none');
+  });
+
+  it('keeps a hash-mismatched DRep unavailable when its anchor has no readable name', async () => {
+    anchors.fetch.mockRejectedValue(new Error('gone'));
+    const { data } = await service.getAllDReps();
+    expect(data.find((d) => d.view === B_ID)).toMatchObject({
+      given_name: null,
+      metadataStatus: 'unavailable',
+    });
   });
 
   it('excludes the predefined voting options from numbered DRep pages', async () => {

@@ -112,10 +112,10 @@ spec:
             - name: tmp
               mountPath: /tmp
       volumes:
-        # signal-cli unpacks its native libsignal library here at start; 64Mi was evicted.
+        # signal-cli unpacks ~206Mi of native libraries here per start; 1Gi covers in-place restarts.
         - name: tmp
           emptyDir:
-            sizeLimit: 512Mi
+            sizeLimit: 1Gi
         - name: restore
           secret:
             secretName: {{ $backup | quote }}

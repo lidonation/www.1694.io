@@ -3,6 +3,7 @@ import { blake2bHex } from 'blakejs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DrepService } from './drep.service';
 import { resetProfileMetricsCache } from '../governance/profile-metrics';
+import { clearUnverifiedDrepNames } from './unverified-drep-name';
 
 const hash = 'a'.repeat(56);
 const id = bech32.encode(
@@ -328,6 +329,31 @@ describe('gateway-backed public DRep profile', () => {
         metadata: { url: legacyUrl, hash: published.hash, json_metadata: null },
       });
     });
+  });
+
+  it('serves only the name of a hash-mismatched document, flagged unverified', async () => {
+    clearUnverifiedDrepNames();
+    const { service, read, fetchMetadata } = setup();
+    read.mockResolvedValueOnce(detail).mockResolvedValueOnce({
+      ...metadata,
+      json_metadata: null,
+      error: { code: 'HASH_MISMATCH' },
+    });
+    fetchMetadata.mockResolvedValue(
+      Buffer.from(
+        JSON.stringify({
+          body: { givenName: 'Everstake', objectives: 'Changed later' },
+        }),
+      ),
+    );
+    const profile = await service.getSingleDrepViaVoterID(id);
+    expect(profile).toMatchObject({
+      unverified_name: 'Everstake',
+      given_name: null,
+      objectives: null,
+      metadata: { url: metadata.url, json_metadata: null },
+    });
+    expect(fetchMetadata).toHaveBeenCalledWith(metadata.url, 2_500);
   });
 
   it('starts the metadata read without waiting for a slow detail read', async () => {

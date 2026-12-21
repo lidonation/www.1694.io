@@ -618,6 +618,10 @@
     "messageUnavailable": "Maandishi haya hayapatikani.",
     "continueInEnglish": "Endelea kwa Kiingereza",
     "drepPictureAlt": "Picha ya wasifu wa {name}",
+    "drepNameUnverified": "Haijathibitishwa",
+    "drepNameUnverifiedLabel": "Kwa nini jina hili halijathibitishwa",
+    "drepNameUnverifiedTitle": "Jina halijathibitishwa",
+    "drepNameUnverifiedHelp": "Jina hili linatoka kwenye metadata ambayo DRep ilibadilisha baada ya kuisajili kwenye mnyororo, kwa hivyo 1694.io haiwezi kulithibitisha. Ni jina pekee linaloonyeshwa. Sehemu nyingine ya wasifu inabaki imefichwa hadi DRep isasishe metadata yake kwenye mnyororo.",
     "drepInitialsAlt": "Herufi za mwanzo za {name}"
   },
   "ui": {

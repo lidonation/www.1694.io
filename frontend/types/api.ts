@@ -103,6 +103,8 @@ export type ClaimedProfile = {
 
 export type SingleDRep = {
   profile_metrics?: DRepProfileMetrics;
+  /** Name read from metadata that no longer matches its on-chain hash. */
+  unverified_name?: string;
   drep_deletedAt?: string | null;
   drep_id?: number | null;
   drep_createdAt?: string | null;
