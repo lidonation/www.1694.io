@@ -631,6 +631,7 @@ export default function DRepsTable(props: DRepsTableProps) {
           columns={columns}
           rows={rows}
           density="compact"
+          fullHeight
           getRowKey={(drep) => drep.view}
           getRowTestId={(drep) => `drep-id-${drep.view}`}
           getRowClassName={rowClassName}
