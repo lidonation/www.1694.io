@@ -11,12 +11,19 @@ import { VoterModule } from './voter.module';
 import { VoterService } from './voter.service';
 import { DrepGatewayReads } from './drep-gateway-reads';
 import { CHAIN_CACHE } from '../governance/gateway-actions';
+import { OgImagesModule } from '../og-images/og-images.module';
+import { VoterOgWatch } from '../og-images/voter-og.watch';
 @Global()
 @Module({
   providers: [{ provide: DataSource, useValue: { query: vi.fn() } }],
   exports: [DataSource],
 })
 class TestDatabaseModule {}
+@Module({
+  providers: [{ provide: VoterOgWatch, useValue: {} }],
+  exports: [VoterOgWatch],
+})
+class TestOgImagesModule {}
 describe('voter history dependency wiring', () => {
   it('provides history dependencies and shares the exported voter service with DRep consumers', async () => {
     const module = await Test.createTestingModule({
@@ -26,6 +33,8 @@ describe('voter history dependency wiring', () => {
         VoterModule,
       ],
     })
+      .overrideModule(OgImagesModule)
+      .useModule(TestOgImagesModule)
       .overrideProvider(BlockfrostService)
       .useValue({})
       .overrideProvider(CHAIN_CACHE)
