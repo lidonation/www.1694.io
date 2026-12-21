@@ -13,6 +13,7 @@ export const OG_TYPE_NAMES = [
   'governance-action',
   'budget-proposal',
   'drep',
+  'voter',
   'note',
 ] as const satisfies readonly string[];
 
@@ -37,6 +38,13 @@ export const BUDGET_PROPOSAL_OG_THROTTLE_MS = 60 * 60_000;
  * figures themselves refresh once per epoch.
  */
 export const DREP_OG_THROTTLE_MS = 60_000;
+
+/**
+ * Voter pages (#799): the backend queues a render when it serves a voter
+ * whose delegation changed, held a minute so a burst collapses into one; the
+ * stake figure refreshes with the backend's epoch sweep of stored voters.
+ */
+export const VOTER_OG_THROTTLE_MS = 60_000;
 
 /**
  * Public DRep notes (#800): a publish, edit, visibility change or deletion
