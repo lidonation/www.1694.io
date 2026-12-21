@@ -153,7 +153,7 @@ export async function addCatalogueLogos(
     SELECT d."entityId",d.field,d.value,d.source,d."recordedOn",d.evidence
     FROM jsonb_to_recordset($1::jsonb) d("entityId" text,field text,value jsonb,source text,"recordedOn" date,evidence text)
     WHERE EXISTS(SELECT 1 FROM entities e WHERE e.id=d."entityId")
-    ON CONFLICT DO NOTHING
+    ON CONFLICT (entity_id,field) DO NOTHING
     RETURNING entity_id`,
     [JSON.stringify(logos)],
   );
