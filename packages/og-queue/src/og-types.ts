@@ -17,6 +17,7 @@ export const OG_TYPE_NAMES = [
   'funded-entity',
   'voter',
   'note',
+  'section',
 ] as const satisfies readonly string[];
 
 export type OgTypeName = (typeof OG_TYPE_NAMES)[number];

@@ -6,6 +6,7 @@ import { governanceActionType } from './governance-action';
 import { surveyType } from './survey';
 import { voterType } from './voter';
 import { noteType } from './note';
+import { sectionType } from './section';
 
 /**
  * Every OG type the worker renders, one file per type in this folder (#803).
@@ -20,4 +21,5 @@ export const OG_TYPE_DEFINITIONS: readonly OgTypeDefinition<any>[] = [
   fundedEntityType(),
   voterType(),
   noteType(),
+  sectionType(),
 ];
