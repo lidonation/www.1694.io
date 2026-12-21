@@ -14,11 +14,11 @@ When the gateway reports a hash mismatch, 1694.io fetches the current document i
 - Names are cached per anchor URL for 30 minutes. A failed fetch is cached for 1 minute. Concurrent requests share one fetch, and the cache holds at most 512 entries.
 - **Directory** (`GET /dreps`): a row with `HASH_MISMATCH` gets `given_name` set and `metadataStatus: 'unverified'`. If no name can be read, the row stays `unavailable`.
 - **Profile** (`GET /dreps/:id`): when the metadata is invalid, the response adds `unverified_name`. `given_name` and every other CIP-119 field stay null.
-- **Frontend**: the directory row and the profile heading show the name next to a warning badge (`UnverifiedNameBadge`), which explains the mismatch on hover and to screen readers. Unverified rows never render a picture. A verified name always takes precedence.
+- **Frontend**: the directory row and the profile heading show the name next to a warning badge (`UnverifiedNameBadge`). Beside the badge, an info bubble (the shared `InfoBubble`) opens by tap, click or keyboard. It explains that the DRep changed its metadata after registering it on-chain, that only the name is shown, and that the rest stays hidden until the DRep updates its metadata on-chain. Unverified rows never render a picture. A verified name always takes precedence.
 
 ## Test cases
 
 - The resolver returns only `givenName`, removes bidi and control characters, caps length, returns null for missing, blank or non-text names and for unreadable or unfetchable documents, and makes one fetch per URL.
 - The directory flags a hash-mismatched row as unverified with no other fields, and keeps it unavailable when no name can be read.
 - The profile returns `unverified_name` with every CIP-119 field null.
-- The directory row shows the name, the badge and no picture. The profile heading shows the badge, and an authored name wins over an unverified one.
+- The directory row shows the name, the badge and no picture. The profile heading shows the badge, and an authored name wins over an unverified one. The info bubble opens the explanation and has no accessibility violations.

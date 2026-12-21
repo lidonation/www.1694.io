@@ -163,6 +163,7 @@ function DirectoryIdentity({
   status: ReactNode;
 }) {
   const t = useTranslations('directory.list');
+  const nameBlock = useRef<HTMLDivElement>(null);
   const option = optionName !== undefined;
   const unavailable = drep.metadataStatus === 'unavailable';
   const givenName = unavailable ? null : drepListName(drep.given_name);
@@ -230,7 +231,7 @@ function DirectoryIdentity({
         {name}
       </Link>
       {drep.metadataStatus === 'unverified' && givenName && (
-        <UnverifiedNameBadge />
+        <UnverifiedNameBadge cardRef={nameBlock} />
       )}
       {lookup && <StableHandleSlot handle={handle} size="label" compact />}
     </span>
@@ -238,7 +239,7 @@ function DirectoryIdentity({
   return (
     <div ref={ref} className="relative flex min-w-0 items-start gap-3">
       <Avatar drep={drep} />
-      <div className="min-w-0 flex-1">
+      <div ref={nameBlock} className="min-w-0 flex-1">
         {card ? <h3>{title}</h3> : title}
         {option ? (
           <p className="type-caption text-text-secondary mt-1">

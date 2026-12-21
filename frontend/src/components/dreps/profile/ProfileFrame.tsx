@@ -4,7 +4,7 @@ import { RouteSkeleton } from '@/components/ui/ShapedLoader';
 import DynamicDRepProfileCard from '@/components/atoms/DynamicDRepProfileCard';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { createContext, type ReactNode } from 'react';
+import { createContext, useCallback, useRef, type ReactNode } from 'react';
 import type { ProfileOverviewChrome } from '@/components/profiles/DRepProfile';
 import UnknownDRep from '@/app/[locale]/dreps/[drepid]/not-found';
 import { headerDestinations as routes } from '@/components/layout/header.types';
@@ -74,6 +74,14 @@ export function ProfileFrame({
   const { ref, result } = useVisibleAdaHandle(lookup ? dRep?.view : null, {
     pageKey: drepId,
   });
+  const headingBlock = useRef<HTMLHeadingElement | null>(null);
+  const headingRef = useCallback(
+    (node: HTMLHeadingElement | null) => {
+      headingBlock.current = node;
+      ref(node);
+    },
+    [ref],
+  );
 
   if (!dRep && isDRepLoading)
     return <RouteSkeleton shape="profile" label={system('loadingDReps')} />;
@@ -104,7 +112,7 @@ export function ProfileFrame({
   const trailHandle = replaceName && handle ? handle.full : undefined;
   const heading = (
     <h1
-      ref={ref}
+      ref={headingRef}
       className={cx(
         'type-title-xl max-w-full min-w-0 wrap-anywhere',
         replaceName
@@ -125,7 +133,7 @@ export function ProfileFrame({
       >
         {name}
       </span>
-      {unverifiedName && <UnverifiedNameBadge />}
+      {unverifiedName && <UnverifiedNameBadge cardRef={headingBlock} />}
       {lookup && (
         <StableHandleSlot
           handle={handle}

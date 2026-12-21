@@ -619,7 +619,9 @@
     "continueInEnglish": "使用英语继续",
     "drepPictureAlt": "{name} 的头像",
     "drepNameUnverified": "未验证",
-    "drepNameUnverifiedHelp": "此名称来自 DRep 在链上注册后又被修改的元数据，因此无法验证。",
+    "drepNameUnverifiedLabel": "为什么此名称未验证",
+    "drepNameUnverifiedTitle": "名称未验证",
+    "drepNameUnverifiedHelp": "此名称来自 DRep 在链上注册后又修改过的元数据，因此 1694.io 无法验证。仅显示名称。在 DRep 于链上更新元数据之前，资料的其余部分保持隐藏。",
     "drepInitialsAlt": "{name} 的姓名首字母"
   },
   "ui": {
