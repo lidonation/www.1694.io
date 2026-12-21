@@ -407,7 +407,11 @@ export function backendSurveyReader(
     },
     async liveIds() {
       const ids = new Set<string>();
-      for (const filter of ['status=open', 'status=closed&final=false']) {
+      for (const filter of [
+        'status=open',
+        'status=sealed',
+        'status=closed&final=false',
+      ]) {
         let after: string | null = null;
         for (let page = 0; page < LIST_PAGES; page++) {
           const body = await get(

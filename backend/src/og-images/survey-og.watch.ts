@@ -17,6 +17,8 @@ export const SURVEY_OG = 'survey';
 export const SURVEY_OG_WATCH_INTERVAL_MS = 5 * 60_000;
 /** A runaway listing stops here; there are far fewer open surveys. */
 const MAX_OPEN_PAGES = 20;
+/** Statuses whose responses can still change: sealed surveys take answers too. */
+const LIVE_STATUSES = ['open', 'sealed'] as const;
 
 /** The queue's id for a survey: `<tx hash>#<index>`, as the gateway keys it. */
 const surveyOgId = (survey: Pick<GatewaySurvey, 'tx_hash' | 'survey_index'>) =>
@@ -89,18 +91,23 @@ export class SurveyOgWatch {
     }
   }
 
-  /** Open surveys, plus watched ones that left the open list. */
+  /**
+   * Surveys still taking responses (open, or sealed until they reveal), plus
+   * watched ones that left those lists.
+   */
   async observe(): Promise<Map<string, ActionObservation>> {
-    const { rows } = await this.surveys.listAll(
-      { status: 'open', order: 'newest' },
-      MAX_OPEN_PAGES,
-    );
     const current = new Map<string, ActionObservation>();
-    for (const survey of rows)
-      current.set(surveyOgId(survey), {
-        fingerprint: surveyOgFingerprint(survey),
-        terminal: false,
-      });
+    for (const status of LIVE_STATUSES) {
+      const { rows } = await this.surveys.listAll(
+        { status, order: 'newest' },
+        MAX_OPEN_PAGES,
+      );
+      for (const survey of rows)
+        current.set(surveyOgId(survey), {
+          fingerprint: surveyOgFingerprint(survey),
+          terminal: false,
+        });
+    }
     const left = [...(this.seen?.keys() ?? [])].filter(
       (id) => !current.has(id),
     );

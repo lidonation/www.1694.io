@@ -382,7 +382,7 @@ describe('backend survey reader', () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
-  it('pages open surveys and closed ones awaiting their final tally for the sweep', async () => {
+  it('pages open and sealed surveys and closed ones awaiting their final tally for the sweep', async () => {
     const other = 'cd'.repeat(32);
     const fetcher = vi.fn(async (url: string) => {
       if (url.includes('status=open') && !url.includes('after='))
@@ -406,6 +406,10 @@ describe('backend survey reader', () => {
       `${TX}#1`,
       `${other}#0`,
     ]);
+    expect(fetcher).toHaveBeenCalledWith(
+      'http://backend/surveys?status=sealed',
+      expect.anything(),
+    );
     expect(fetcher).toHaveBeenCalledWith(
       'http://backend/surveys?status=closed&final=false',
       expect.anything(),

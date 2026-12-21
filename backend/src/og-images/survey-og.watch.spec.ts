@@ -69,6 +69,11 @@ describe('survey OG change watch', () => {
       { status: 'open', order: 'newest' },
       20,
     );
+    // Sealed surveys still take responses, so their turnout still moves.
+    expect(gateway.listAll).toHaveBeenCalledWith(
+      { status: 'sealed', order: 'newest' },
+      20,
+    );
     await expect(watch.tick()).resolves.toEqual([]);
     state.open = [survey({ answers_received: 4, answers_counted: 4 })];
     await expect(watch.tick()).resolves.toEqual([ID]);
