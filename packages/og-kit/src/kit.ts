@@ -472,13 +472,19 @@ export function splitBar({
 /** Image data the kit draws; never a URL satori would fetch. */
 const INLINE_IMAGE = /^data:image\/(?:png|jpeg|webp|gif|svg\+xml);base64,/i;
 
-/** Round avatar: the image when there is one, else the name's initials. */
+/**
+ * Round avatar: the image when there is one, else a fixed glyph (the voter
+ * board's ₳ mark), else the name's initials.
+ */
 export function avatar({
   name,
   src,
+  glyph,
   size = 152,
 }: {
   name: string;
+  /** One symbol drawn in place of initials, in the font that carries ₳. */
+  glyph?: string;
   /**
    * An inline `data:image/...` URI fetched and size-checked by the type's
    * loader. Anything else draws initials: satori would fetch a remote URL
@@ -508,6 +514,18 @@ export function avatar({
         borderRadius: (size - 6) / 2,
         objectFit: 'cover',
       }),
+    );
+  if (glyph)
+    return h(
+      'div',
+      ring,
+      h(
+        'div',
+        text(Math.round(size * 0.42), 700, ogColor.primary, {
+          fontFamily: ogFont.ada,
+        }),
+        glyph,
+      ),
     );
   return h(
     'div',

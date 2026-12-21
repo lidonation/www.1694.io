@@ -54,6 +54,10 @@ export type EntityAction = {
   status: GovernanceActionStatus | null;
   title: string | null;
   basis: 'action_metadata' | 'public_record' | 'lido_nation';
+  /** Whether the entity receives the withdrawal or administers it for others. */
+  role: 'recipient' | 'administrator';
+  /** Received by another entity too, so its amount cannot be split between them (#499). */
+  shared: boolean;
   recordedOn: string;
 };
 export type EntityProposal = {

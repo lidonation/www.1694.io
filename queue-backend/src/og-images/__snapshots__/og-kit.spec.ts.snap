@@ -1,5 +1,39 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`OG component kit > avatar, ADA mark matches its fixture and renders a 1200×630 PNG 1`] = `
+{
+  "props": {
+    "children": {
+      "props": {
+        "children": "₳",
+        "style": {
+          "color": "#8FB0FF",
+          "display": "flex",
+          "fontFamily": "Noto Sans",
+          "fontSize": 64,
+          "fontWeight": 700,
+        },
+      },
+      "type": "div",
+    },
+    "style": {
+      "alignItems": "center",
+      "backgroundColor": "#141B31",
+      "border": "3px solid #8FB0FF",
+      "borderRadius": 76,
+      "boxSizing": "border-box",
+      "display": "flex",
+      "flexShrink": 0,
+      "height": 152,
+      "justifyContent": "center",
+      "overflow": "hidden",
+      "width": 152,
+    },
+  },
+  "type": "div",
+}
+`;
+
 exports[`OG component kit > avatar, missing image matches its fixture and renders a 1200×630 PNG 1`] = `
 {
   "props": {

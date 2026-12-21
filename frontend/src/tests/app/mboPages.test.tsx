@@ -8,6 +8,10 @@ import { SiteNotFound } from '@/app/[locale]/not-found';
 import { MboDetailFailure } from '@/components/mbos/MboDetailRecovery';
 const lookup = vi.hoisted(() => vi.fn());
 const detailLookup = vi.hoisted(() => vi.fn());
+const ogHash = vi.hoisted(() =>
+  vi.fn(async (): Promise<string | null> => null),
+);
+vi.mock('@/services/requests/ogImages', () => ({ getOgImageHash: ogHash }));
 vi.mock('@/services/requests/getMboGroups', () => ({ getMboGroups: lookup }));
 vi.mock('@/services/requests/getMboGroupDetail', () => ({
   loadMboGroupDetail: detailLookup,
@@ -24,6 +28,8 @@ vi.mock('next-intl/server', () => ({
 vi.mock('@/components/mbos/MboDirectory', () => ({ MboDirectory: () => null }));
 vi.mock('@/components/mbos/MboDetail', () => ({ MboDetail: () => null }));
 beforeEach(() => {
+  ogHash.mockReset();
+  ogHash.mockResolvedValue(null);
   lookup.mockResolvedValue(fixture);
   detailLookup.mockImplementation(async (slug: string) => {
     const detail = mboDetailFixture(slug);
@@ -81,6 +87,52 @@ test('detail: an API 404 is the site not-found page; a failed read is a failure 
   lookup.mockResolvedValue(undefined);
   expect((await detail.generateMetadata({ params })).title).toEqual({
     absolute: 'MBOs & Groups · 1694.io',
+  });
+});
+test('a group linked to an entity shares its stored card; a standalone group keeps the branded one (#798)', async () => {
+  const params = Promise.resolve({ locale: 'en', slug: 'intersect' });
+  const standalone = await detail.generateMetadata({ params });
+  expect(standalone.openGraph?.images).toEqual([
+    expect.objectContaining({ url: '/og/1694-default.png' }),
+  ]);
+  expect(ogHash).not.toHaveBeenCalled();
+  const base = mboDetailFixture('intersect');
+  const linked = {
+    ...base,
+    identity: {
+      variant: 'entity-linked',
+      slug: base.identity.slug,
+      name: base.identity.name,
+      kind: base.identity.kind,
+      kindLabel: base.identity.kindLabel,
+      identitySource: base.identity.identitySource,
+      entity: {
+        slug: 'intersect-mbo',
+        href: '/cardano-treasury-funded-entities/intersect-mbo',
+      },
+    },
+  };
+  detailLookup.mockResolvedValue({ status: 'ok', detail: linked });
+  const pending = await detail.generateMetadata({ params });
+  expect(ogHash).toHaveBeenCalledWith('funded-entity', 'intersect-mbo');
+  expect(pending.openGraph?.images).toEqual([
+    expect.objectContaining({ url: '/og/1694-default.png' }),
+  ]);
+  ogHash.mockResolvedValue('0123456789abcdef');
+  const metadata = await detail.generateMetadata({ params });
+  const card = {
+    url: '/og/funded-entity/intersect-mbo/0123456789abcdef.png',
+    width: 1200,
+    height: 630,
+    alt: 'Intersect',
+  };
+  expect(metadata.openGraph).toMatchObject({
+    url: 'https://www.1694.io/en/cardano-mbos-groups/intersect',
+    images: [card],
+  });
+  expect(metadata.twitter).toMatchObject({
+    card: 'summary_large_image',
+    images: [card],
   });
 });
 test('detail asks for the cycle in the address once, and only a single value', async () => {
