@@ -214,6 +214,7 @@ export function sectionType(
         ids: () => Promise.resolve([...SECTION_IDS]),
       },
     },
+    backfillIds: () => Promise.resolve([...SECTION_IDS]),
     render: renderSection,
   });
 }

@@ -88,6 +88,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **OG backfill and monitoring (#802, in review)**: `backfill-og-images` queues a spaced render of every public object of every OG type; queue-backend `/metrics` and a PodMonitor feed alerts on failed renders, queue lag and missing metrics. Running the backfill per network and the X, Telegram, Discord, Slack and LinkedIn preview checks remain operator steps. See [OG images](og-images.md).
+
 - **Signal notification delivery (#772, in review)**: Connect, test and unlink Signal from the Channels card by sending a one-time code to the 1694 number; every grid event can go to Signal through the shared chat queue (retries, parking, owner retry, rate-limit pauses, cancellation). An opt-in signal-cli StatefulSet runs per network behind `PREVIEW_SIGNAL_ENABLED` / `MAINNET_SIGNAL_ENABLED`. Numbers are not registered yet. See [spec](specs/adder-notification-poc.md#signal-delivery-772) and [runbook](runbooks/signal-notifications.md).
 
 - **Treasury analytics API (#477)**: `/analytics/treasury` serves exact lovelace series, donation evidence, withdrawal lifecycle and running totals, the curated mainnet limit and reconciled funding-group amounts. Local PostgreSQL/HTTP coverage is included; UI work remains in #479–#481 and live db-sync verification remains a rollout prerequisite. See [API contract](specs/477-treasury-analytics.md).

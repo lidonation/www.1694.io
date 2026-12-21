@@ -21,7 +21,12 @@
       "properties": {
         "budgetUpstreamSyncEnabled": { "type": "boolean" },
         "ekklesiaApiUrl": { "type": "string", "pattern": "^https?://[^/]+" },
-        "intersectProposalModuleUrl": { "type": "string", "pattern": "^https?://[^/]+" }
+        "intersectProposalModuleUrl": { "type": "string", "pattern": "^https?://[^/]+" },
+        "monitoring": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "enabled": { "type": "boolean" } }
+        }
       }
     },
     "claimMail": {

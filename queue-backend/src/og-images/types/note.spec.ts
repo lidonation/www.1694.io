@@ -52,6 +52,7 @@ const pngSize = (png: Buffer) => ({
 const reader = (overrides: Partial<NoteReader> = {}): NoteReader => ({
   note: vi.fn(async () => note()),
   author: vi.fn(async () => author),
+  listedIds: vi.fn(async () => []),
   ...overrides,
 });
 const runnerFor = (source: NoteReader, latest: string | null = null) => {
@@ -222,5 +223,23 @@ describe('backend note reader', () => {
       `http://backend:3000/dreps/${DREP}/voter`,
       expect.anything(),
     );
+  });
+
+  it('lists the notes on the signed-out global list for the backfill', async () => {
+    const fetcher = vi.fn(async (url: string) =>
+      url.endsWith('page=1')
+        ? respond({ notes: [{ id: 7 }, { id: 9 }], totalPages: 2 })
+        : respond({ notes: [{ id: 7 }, { id: 12 }], totalPages: 2 }),
+    );
+    const source = backendNoteReader(() => 'http://backend:3000/', fetcher);
+    await expect(noteType(source).backfillIds?.()).resolves.toEqual([
+      '7',
+      '9',
+      '12',
+    ]);
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      'http://backend:3000/notes/all?page=1',
+      'http://backend:3000/notes/all?page=2',
+    ]);
   });
 });

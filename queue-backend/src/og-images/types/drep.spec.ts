@@ -81,6 +81,7 @@ const reader = (overrides: Partial<DRepReader> = {}): DRepReader => ({
   photo: vi.fn(async () => PHOTO),
   epoch: vi.fn(async () => 611),
   activeIds: vi.fn(async () => [ID]),
+  allIds: vi.fn(async () => [ID]),
   ...overrides,
 });
 
@@ -371,5 +372,16 @@ describe('backend DRep reader', () => {
       'http://b/dreps?onChainStatus=active&perPage=100&page=1',
     );
     expect(await source.epoch()).toBe(612);
+  });
+
+  it('lists every DRep, retired ones included, for the backfill', async () => {
+    const fetcher = vi.fn(async (_url: string) =>
+      respond({ data: [{ drepId: ID }], pagination: { totalPages: 1 } }),
+    );
+    const source = backendDRepReader(() => 'http://b', fetcher);
+    await expect(drepType(source).backfillIds?.()).resolves.toEqual([ID]);
+    expect(fetcher.mock.calls[0][0]).toBe(
+      'http://b/dreps?includeRetired=true&perPage=100&page=1',
+    );
   });
 });

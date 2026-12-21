@@ -24,23 +24,28 @@ export const OG_SWEEP_JOB = 'og-sweep';
 /** Default delay that collapses bursts when a type sets no throttle. */
 export const DEFAULT_OG_THROTTLE_MS = 60_000;
 
-/** Who asked for the render; sweeps leave frozen objects alone. */
-export type OgRenderSource = 'event' | 'sweep';
+/**
+ * Who asked for the render; sweeps and the one-off backfill (#802) leave
+ * frozen objects alone.
+ */
+export type OgRenderSource = 'event' | 'sweep' | 'backfill';
 
 export type OgRenderJob = { type: string; id: string; source?: OgRenderSource };
 export type OgSweepJob = { type: string };
 
 /**
- * Stable per-object key: `og:<type>:<id>` for change events and
- * `og-sweep:<type>:<id>` for sweeps. Sweeps get their own key so a change
- * event is never folded into a pending sweep job, which would skip it as
- * frozen and lose the change.
+ * Stable per-object key: `og:<type>:<id>` for change events,
+ * `og-sweep:<type>:<id>` for sweeps and `og-backfill:<type>:<id>` for the
+ * backfill. Sweeps get their own key so a change event is never folded into a
+ * pending sweep job, which would skip it as frozen and lose the change. The
+ * backfill gets its own so a render it holds for hours never swallows the
+ * scheduled sweeps of that object.
  */
 export const ogRenderJobId = (
   type: string,
   id: string,
   source: OgRenderSource = 'event',
-) => `${source === 'sweep' ? 'og-sweep' : 'og'}:${type}:${id}`;
+) => `${source === 'event' ? 'og' : `og-${source}`}:${type}:${id}`;
 
 /** The slice of a BullMQ queue the enqueue helper needs. */
 export type OgRenderQueue = {

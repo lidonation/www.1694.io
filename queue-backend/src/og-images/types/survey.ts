@@ -369,9 +369,13 @@ export type SurveyReader = {
   ): Promise<SurveyPresentationSource | null>;
   /** Open surveys and closed ones still waiting on their final tally. */
   liveIds(): Promise<string[]>;
+  /** Every survey in any status, for the backfill; invalid ones load as null. */
+  allIds(): Promise<string[]>;
 };
 
 const LIST_PAGES = 20;
+/** A runaway pager stops here, far beyond the surveys on chain. */
+const ALL_PAGES = 200;
 const listPage = z.object({
   data: z.array(z.object({ tx_hash: hash, survey_index: surveyIndex })),
   next_cursor: z.string().nullable(),
@@ -411,23 +415,33 @@ export function backendSurveyReader(
         'status=open',
         'status=sealed',
         'status=closed&final=false',
-      ]) {
-        let after: string | null = null;
-        for (let page = 0; page < LIST_PAGES; page++) {
-          const body = await get(
-            `/surveys?${filter}${after ? `&after=${encodeURIComponent(after)}` : ''}`,
-          );
-          if (body === null) break;
-          const parsed = listPage.parse(body);
-          for (const survey of parsed.data)
-            ids.add(surveyOgId(survey.tx_hash, survey.survey_index));
-          after = parsed.next_cursor;
-          if (!after) break;
-        }
-      }
+      ])
+        await pageIds(filter, LIST_PAGES, ids);
       return [...ids];
     },
+    allIds: async () => [...(await pageIds('', ALL_PAGES))],
   };
+
+  async function pageIds(
+    filter: string,
+    maxPages: number,
+    ids = new Set<string>(),
+  ) {
+    let after: string | null = null;
+    for (let page = 0; page < maxPages; page++) {
+      const query = [filter, after && `after=${encodeURIComponent(after)}`]
+        .filter(Boolean)
+        .join('&');
+      const body = await get(`/surveys${query ? `?${query}` : ''}`);
+      if (body === null) break;
+      const parsed = listPage.parse(body);
+      for (const survey of parsed.data)
+        ids.add(surveyOgId(survey.tx_hash, survey.survey_index));
+      after = parsed.next_cursor;
+      if (!after) break;
+    }
+    return ids;
+  }
 }
 
 export function surveyType(reader: SurveyReader = backendSurveyReader()) {
@@ -457,6 +471,7 @@ export function surveyType(reader: SurveyReader = backendSurveyReader()) {
       sweep: { pattern: '40 3 * * *', ids: () => reader.liveIds() },
       frozen: surveyFrozen,
     },
+    backfillIds: () => reader.allIds(),
     render: renderSurvey,
   });
 }

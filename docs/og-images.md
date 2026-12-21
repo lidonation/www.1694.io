@@ -1,0 +1,124 @@
+# Open Graph images
+
+Shared links to public pages show a 1200×630 image rendered from the page's own
+figures (milestone *Rich Open Graph previews*, #792 to #802). This page is the
+operator's reference: when each image refreshes, how to backfill, what is
+monitored and how to check previews on the platforms people share to.
+
+## How it works
+
+1. The backend notices a change (a watch on the gateway or a write in the app)
+   and queues a render on the `og-images` BullMQ queue. Every enqueue for one
+   object shares a deduplication key, so a burst of changes renders once
+   (`packages/og-queue`).
+2. The queue-backend worker (`queue-backend/src/og-images`) loads the object
+   from the backend's public API at `OG_SOURCE_API_URL`, hashes exactly what the
+   image shows, and renders only when that hash moved. The PNG goes to RustFS
+   under `og/<type>/<id>/<hash>.png`; `og_images` points the object at it.
+3. The backend serves `GET /og/<type>/<id>/<hash>.png`, and page metadata links
+   the current hash. A new hash is a new URL, so platforms that cache by URL
+   fetch the new image.
+
+A render that cannot read its source fails and retries (three attempts); the page
+keeps its last image, or the branded fallback card when there is none.
+
+## Refresh cadence
+
+| Type | Pages | Renders on change | Hold | Recurring refresh | Stops refreshing |
+| --- | --- | --- | --- | --- | --- |
+| `governance-action` | `/cardano-governance-actions/<id>` | Backend watch (every 5 min) sees a tally or status change | 15 min | Hourly (`0 * * * *`): voting, pending and ratified actions | Enacted, expired or dropped, once rendered |
+| `budget-proposal` | `/cardano-governance-proposals/<id>` | Ballot or status change on the linked treasury action | 60 min | Daily 03:20 UTC: proposals of live treasury actions | Linked action enacted, expired or dropped |
+| `drep` | `/dreps/<drep id>` | Backend watch (every 15 min) sees a name, photo, metadata or retirement change | 1 min | Once per epoch (checked hourly at :20): active DReps | Retired, once rendered |
+| `survey` | `/cardano-governance-surveys/<tx>/<index>` | Backend watch (every 5 min) sees a new or counted response, status or final tally | 15 min | Daily 03:40 UTC: open, sealed, and closed awaiting the final tally | Cancelled, or closed with a final tally |
+| `funded-entity` | `/cardano-treasury-funded-entities/<slug>`, `/cardano-mbos-groups/<slug>` | Backend watch (every 15 min) sees a profile edit or newly enacted payout | 5 min | Daily 03:40 UTC: every published entity | Never |
+| `voter` | `/voters/<stake address>` | The voter page is served with a new or changed delegation | 1 min | Once per epoch (checked hourly): voters with a stored image | Never |
+| `note` | `/dreps/<drep id>/notes/<note id>` | Publish, edit, visibility change or deletion | 1 min (none when it stops being public) | None | Image removed when the note is no longer public |
+| `section` | `/`, `/analytics` | – | – | Daily 00:10 UTC, with that day's figures | Never |
+
+The learn pages use a fixed branded image (`OG_LEARN_IMAGE`) and are not
+rendered. A sweep never re-renders an unchanged image: the hash check skips it.
+
+## Backfill
+
+Objects that existed before their type shipped, or that only change rarely
+(terminal actions, retired DReps), have no image until something triggers one.
+`backfill-og-images` queues one render for every public object of every type
+(any status), plus every object that already has a stored image. Voters are
+rendered when their page is first served, so for them it only refreshes the
+stored ones.
+
+Run it in a queue-backend pod, which has the database, Redis and
+`OG_SOURCE_API_URL`; preview first, then mainnet:
+
+```sh
+kubectl -n <namespace> exec deploy/www-1694-queue-backend -- \
+  node src/backfill-og-images.js --dry-run > og-backfill-plan.json
+kubectl -n <namespace> exec deploy/www-1694-queue-backend -- \
+  node src/backfill-og-images.js > og-backfill.json
+```
+
+- `--dry-run` lists the objects per type and queues nothing.
+- `--spacing-ms=<ms>` sets the gap between renders (default 2000, about 30 a
+  minute). The worker renders two at a time, so this leaves room for change
+  events; `lastDelayMs` in the report is when the last render is due.
+- Name types to limit the run, for example `node src/backfill-og-images.js drep note`.
+
+The report lists `objects` per type. A type whose list could not be read carries
+an `error` and is skipped; the command then exits `2`. Run it again for that type
+once the backend answers. Renders behave like sweep jobs: a terminal object that
+already has an image and any object whose figures did not change are skipped, so a
+repeat run costs only the reads. They queue under their own `og-backfill:` key, so
+a render held for hours never drops the scheduled sweeps of the same object.
+
+Note `og_images_failed_total` before the run. The backfill is done once
+`lastDelayMs` from the report has passed and `og_images_lag_seconds` is back
+near 0. It passed when `og_images_failed_total` did not move (the queue
+dashboard's failed tab shows no new `og-render` jobs); otherwise read the failed
+jobs' errors, fix the cause and run the command again for those types.
+
+## Monitoring
+
+The queue-backend serves Prometheus text at `GET /metrics` (port 9999). Every
+replica reads the same figures from Redis.
+
+| Metric | Meaning |
+| --- | --- |
+| `og_images_jobs{state}` | Renders waiting, active, delayed (throttled or spaced) and failed |
+| `og_images_failed_total` | Renders that failed every attempt (BullMQ queue metrics) |
+| `og_images_lag_seconds` | How long the oldest due render has waited to start; an overdue delayed render counts, so a stopped worker shows here |
+
+`chart/templates/queue.monitoring.yaml` scrapes it with a PodMonitor and alerts
+through rancher-monitoring (`queue.monitoring.enabled`, on by default):
+
+| Alert | Fires when | First look |
+| --- | --- | --- |
+| `Www1694OgImagesRenderFailed` | A render failed every attempt in the last 30 min | Failed tab of `og-images` in the queue dashboard: the job's error names the source read or storage call |
+| `Www1694OgImagesQueueLag` | The oldest due render has waited over 30 min, for 15 min (an epoch sweep's burst stays below this) | Worker logs and pod status; a backfill with too small a `--spacing-ms` |
+| `Www1694OgImagesMetricsMissing` | No replica answered `/metrics` for 15 min | queue-backend pods and Redis |
+
+## Platform preview check
+
+After a release that changes an image, and once after the first backfill, check
+one link of every type in each platform's preview tool. Every platform must show
+the large image card (`summary_large_image` on X) with the rendered image, not
+the branded fallback.
+
+| Platform | Tool |
+| --- | --- |
+| X | Post composer preview (the Card Validator is retired) |
+| Telegram | [@WebpageBot](https://t.me/WebpageBot): send the link to refresh its cache |
+| Discord | Paste the link in a private channel or DM |
+| Slack | Paste the link in a DM to yourself |
+| LinkedIn | [Post Inspector](https://www.linkedin.com/post-inspector/) |
+
+Use one object per type: an open governance action, a budget proposal, an active
+DRep, a survey, a funded entity and an MBO group, a voter, a public note, the
+home page and `/analytics`. Record the date, network, link and a screenshot per
+platform on the release ticket.
+
+## Adding a type
+
+Define it in `queue-backend/src/og-images/types/<type>.ts`, list it in that
+folder's index and in `OG_TYPE_NAMES` (`packages/og-queue/src/og-types.ts`), add
+its row to the cadence table above, and give it `backfillIds` unless its images
+are rendered on demand; `og-backfill.spec.ts` lists the types allowed without.
