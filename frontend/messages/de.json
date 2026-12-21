@@ -618,6 +618,8 @@
     "messageUnavailable": "Dieser Text ist nicht verfügbar.",
     "continueInEnglish": "Auf Englisch fortfahren",
     "drepPictureAlt": "Profilbild von {name}",
+    "drepNameUnverified": "Nicht verifiziert",
+    "drepNameUnverifiedHelp": "Dieser Name stammt aus Metadaten, die nach der On-Chain-Registrierung der DRep geändert wurden, und kann daher nicht verifiziert werden.",
     "drepInitialsAlt": "Initialen von {name}"
   },
   "ui": {

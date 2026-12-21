@@ -1,4 +1,5 @@
-export type DirectoryMetadataStatus = 'loaded' | 'unavailable' | 'none';
+export type DirectoryMetadataStatus =
+  'loaded' | 'unavailable' | 'none' | 'unverified';
 
 export function hasUnavailableNames(
   rows: readonly { metadataStatus?: DirectoryMetadataStatus }[],

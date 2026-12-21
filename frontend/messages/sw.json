@@ -618,6 +618,8 @@
     "messageUnavailable": "Maandishi haya hayapatikani.",
     "continueInEnglish": "Endelea kwa Kiingereza",
     "drepPictureAlt": "Picha ya wasifu wa {name}",
+    "drepNameUnverified": "Haijathibitishwa",
+    "drepNameUnverifiedHelp": "Jina hili linatoka kwenye metadata iliyobadilishwa baada ya DRep kuisajili kwenye mnyororo, kwa hivyo haliwezi kuthibitishwa.",
     "drepInitialsAlt": "Herufi za mwanzo za {name}"
   },
   "ui": {

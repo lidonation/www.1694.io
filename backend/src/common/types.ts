@@ -328,7 +328,9 @@ export type GovernanceOutlookMetrics = DRepDatasetFreshness & {
 export type Metrics = GovernanceOutlookMetrics;
 
 /** Public DRep metadata availability, independent of whether a name was published. */
-export type DRepMetadataStatus = 'none' | 'loaded' | 'unavailable';
+/** `unverified`: only the name, read from a document that no longer matches its on-chain hash. */
+export type DRepMetadataStatus =
+  'none' | 'loaded' | 'unavailable' | 'unverified';
 
 export type DRepDatasetFreshness = {
   updatedAt: string | null;

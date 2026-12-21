@@ -17,6 +17,7 @@ import { ProposalVote } from '../entities/governance/proposal-vote.entity';
 
 import { ConfigModule } from '@nestjs/config';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
+import { MetadataFetcher } from '../drep/metadata-fetcher';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { BlockfrostModule } from '../blockfrost/blockfrost.module';
     GatewayDRepTimeline,
     GatewayDRepDelegations,
     BudgetBallotActivityReader,
+    MetadataFetcher,
   ],
   exports: [GovernanceService, GatewayActionsModule],
 })

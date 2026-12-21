@@ -34,6 +34,8 @@ import { epochCalendar } from '../common/epoch-calendar';
 import { ConfigService } from '@nestjs/config';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { isVotingOption } from './drep-stake.util';
+import { MetadataFetcher } from '../drep/metadata-fetcher';
+import { unverifiedDrepName } from '../drep/unverified-drep-name';
 
 @Injectable()
 export class GovernanceService {
@@ -51,6 +53,8 @@ export class GovernanceService {
     @Optional()
     private drepDelegations = new GatewayDRepDelegations(blockfrostService),
     @Optional() private budgetBallots?: BudgetBallotActivityReader,
+    /** Reads the name behind a hash-mismatched anchor; without it the row stays unnamed. */
+    @Optional() private anchors?: MetadataFetcher,
   ) {}
 
   async getAllDReps(
@@ -210,7 +214,7 @@ export class GovernanceService {
         ? consolidatedDReps
         : consolidatedDReps.slice((page - 1) * perPage, page * perPage);
 
-    const [chainEpoch, searchPower, live] = await Promise.all([
+    const [chainEpoch, searchPower, live, unverified] = await Promise.all([
       pinned?.chainEpoch ?? this.getChainEpoch(),
       search
         ? readSearchVotingPower(
@@ -219,6 +223,7 @@ export class GovernanceService {
           )
         : [],
       livePromise,
+      Promise.all(paginated.map(({ drep }) => this.unverifiedName(drep))),
     ]);
     return {
       updatedAt: pinned?.updatedAt ?? null,
@@ -243,6 +248,13 @@ export class GovernanceService {
                   hit.metadata_status === 'available'
                     ? ('loaded' as const)
                     : ('unavailable' as const),
+              }
+            : {}),
+          ...(unverified[i]
+            ? {
+                givenName: unverified[i],
+                given_name: unverified[i],
+                metadataStatus: 'unverified' as const,
               }
             : {}),
           ...(scores ? { match: scores.get(drep.drepId) ?? null } : {}),
@@ -415,6 +427,18 @@ export class GovernanceService {
       updatedAt: drep.updatedAt,
       format: drep.hex.length === 58 ? 'cip129' : 'legacy',
     };
+  }
+
+  private unverifiedName(drep: Drep): Promise<string | null> {
+    const metadata = drep.metadata as {
+      url?: unknown;
+      error?: { code?: unknown } | null;
+    } | null;
+    return this.anchors &&
+      metadata?.error?.code === 'HASH_MISMATCH' &&
+      typeof metadata.url === 'string'
+      ? unverifiedDrepName(this.anchors, metadata.url)
+      : Promise.resolve(null);
   }
 
   private getMetadataStatus(drep: Drep): DRepMetadataStatus {

@@ -223,6 +223,26 @@ test('a DRep with no name has the missing-name label as the h1', () => {
   );
 });
 
+test('an unverified name heads the profile with its flag, and an authored name wins', () => {
+  const { unmount } = view({
+    drep: { ...record(idA, null), unverified_name: 'Everstake' },
+  });
+  const heading = screen.getByRole('heading', { level: 1 });
+  expect(heading).toHaveTextContent('Everstake');
+  expect(within(heading).getByText('Unverified')).toBeInTheDocument();
+  expect(
+    within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByText(
+      'Everstake',
+    ),
+  ).toBeInTheDocument();
+  unmount();
+  view({ drep: { ...record(idA), unverified_name: 'Everstake' } });
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+    'Ada Lovelace',
+  );
+  expect(screen.queryByText('Unverified')).not.toBeInTheDocument();
+});
+
 test('the breadcrumb is Home / DReps / name, and Back to DReps goes to the plain directory when opened directly', () => {
   view();
   const trail = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));

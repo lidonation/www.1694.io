@@ -618,6 +618,8 @@
     "messageUnavailable": "このテキストは利用できません。",
     "continueInEnglish": "英語で続ける",
     "drepPictureAlt": "{name} のプロフィール画像",
+    "drepNameUnverified": "未検証",
+    "drepNameUnverifiedHelp": "この名前は、DRep がオンチェーンで登録した後に変更されたメタデータに由来するため、検証できません。",
     "drepInitialsAlt": "{name} のイニシャル"
   },
   "ui": {

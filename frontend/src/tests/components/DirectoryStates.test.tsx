@@ -234,6 +234,23 @@ test.each(['none', 'loaded'] as const)(
   },
 );
 
+test('an unverified name shows with its flag and no picture', () => {
+  query.DReps = response(2, 0);
+  Object.assign(query.DReps!.data[0], {
+    given_name: 'Everstake',
+    metadataStatus: 'unverified',
+  });
+  render(view());
+  const row = within(screen.getByRole('table')).getByTestId(
+    'drep-id-drep1directorytest0',
+  );
+  expect(within(row).getByRole('link', { name: 'Everstake' })).toBeVisible();
+  expect(within(row).getByText('Unverified')).toBeInTheDocument();
+  expect(row.querySelector('img')).toBeNull();
+  expect(within(row).queryByText('Name not loaded')).not.toBeInTheDocument();
+  expect(hasUnavailableNames(query.DReps!.data)).toBe(false);
+});
+
 test('server outage HTML immediately explains unavailability even while the browser retries', () => {
   query.DReps = undefined;
   query.isDRepsLoading = true;

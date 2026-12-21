@@ -1,6 +1,7 @@
 'use client';
 import '../directory/directory-results.css';
 import { DRepAvatar } from '@/components/dreps/DRepAvatar';
+import { UnverifiedNameBadge } from '@/components/dreps/UnverifiedNameBadge';
 import { LiveStakeObservation } from '@/components/formatting/LiveStakeObservation';
 import { useDirectoryMatch } from '@/components/directory/DirectoryMatchProvider';
 import { drepLinkPath } from '@/lib/profileTabs';
@@ -112,7 +113,7 @@ function Avatar({ drep }: { drep: DirectoryDRep }) {
       decorative
       name={drep.given_name}
       contentUrl={
-        unavailable
+        unavailable || drep.metadataStatus === 'unverified'
           ? null
           : drep.metadata?.json_metadata?.body?.image?.contentUrl
       }
@@ -228,6 +229,9 @@ function DirectoryIdentity({
       >
         {name}
       </Link>
+      {drep.metadataStatus === 'unverified' && givenName && (
+        <UnverifiedNameBadge />
+      )}
       {lookup && <StableHandleSlot handle={handle} size="label" compact />}
     </span>
   );
