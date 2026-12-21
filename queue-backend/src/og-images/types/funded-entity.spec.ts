@@ -1,0 +1,348 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { OgNode } from '../kit';
+import { ogContentHash } from '../og-hash';
+import { OgRenderRunner } from '../og-render';
+import { OgRenderer } from '../og-renderer';
+import { OgTypeRegistry } from '../og-type';
+import { FUNDED_ENTITY_OG_THROTTLE_MS } from '../queue';
+import {
+  backendFundedEntityReader,
+  FUNDED_ENTITY_OG,
+  fundedEntityOg,
+  fundedEntityType,
+  MAX_PAYOUT_ACTIONS,
+  payoutOf,
+  renderFundedEntity,
+  type EntityActionTie,
+  type FundedEntityReader,
+  type FundedEntitySource,
+  type PayoutActionSource,
+} from './funded-entity';
+
+const SLUG = 'cardano-builders-guild-nairobi';
+/** Figures keep the formatter's non-breaking space, in the model and drawn. */
+const NB = '\u00a0';
+const ADA = BigInt(1_000_000);
+
+/** The entity behind the Penpot board "OG — Funded entity" (#790). */
+const entity = (
+  overrides: Partial<FundedEntitySource> = {},
+): FundedEntitySource => ({
+  slug: SLUG,
+  identity: {
+    name: { value: 'Cardano Builders Guild Nairobi' },
+    kind: { value: 'member_based_organisation' },
+  },
+  alsoOn1694: { groups: [{ slug: 'builders-guild' }] },
+  ...overrides,
+});
+const tie = (
+  id: string,
+  overrides: Partial<EntityActionTie> = {},
+): EntityActionTie => ({
+  id,
+  type: 'treasury-withdrawal',
+  status: 'enacted',
+  role: 'recipient',
+  ...overrides,
+});
+const action = (
+  epoch: number | null,
+  ...amounts: bigint[]
+): PayoutActionSource => ({
+  lifecycle: { enactment: epoch === null ? null : { epoch } },
+  treasury: {
+    withdrawals: amounts.map((amount) => ({
+      amountLovelace: String(amount),
+    })),
+  },
+});
+/** ₳ 2.31M received since epoch 540; the latest ₳ 180,000 in epoch 609. */
+const board = {
+  a540: action(540, BigInt(1_330_000) * ADA),
+  a580: action(580, BigInt(500_000) * ADA, BigInt(300_000) * ADA),
+  a609: action(609, BigInt(180_000) * ADA + BigInt(999_999)),
+};
+const ties = [tie('a540'), tie('a580'), tie('a609')];
+
+const texts = (node: OgNode): string[] => {
+  if (node === null || node === undefined || node === false) return [];
+  if (typeof node === 'string' || typeof node === 'number')
+    return [String(node)];
+  if (Array.isArray(node)) return node.flatMap(texts);
+  return texts(node.props.children);
+};
+const pngSize = (png: Buffer) => ({
+  width: png.readUInt32BE(16),
+  height: png.readUInt32BE(20),
+});
+const reader = (
+  record: FundedEntitySource | null = entity(),
+  rows: EntityActionTie[] = ties,
+  actions: Record<string, PayoutActionSource | null> = board,
+  slugs: string[] = [SLUG],
+): FundedEntityReader => ({
+  entity: vi.fn(async () => record),
+  ties: vi.fn(async () => rows),
+  action: vi.fn(async (id: string) => actions[id] ?? null),
+  slugs: vi.fn(async () => slugs),
+});
+
+describe('funded entity OG image', () => {
+  it('draws the Penpot board text, in order, and renders a 1200×630 PNG', async () => {
+    const data = await fundedEntityType(reader()).load(SLUG);
+    expect(data).not.toBeNull();
+    const node = renderFundedEntity(data);
+    expect(texts(node)).toEqual([
+      'Funded entity',
+      'CB',
+      'MBO group',
+      'Cardano Builders Guild Nairobi',
+      'Member-based organisation',
+      'Total received',
+      `₳${NB}2.31M`,
+      'since epoch 540',
+      'Latest payout',
+      `₳${NB}180,000`,
+      'epoch 609',
+      '1694.io · by 2 Lovelaces',
+    ]);
+    expect(node).toMatchSnapshot();
+    const png = await new OgRenderer().png(node);
+    expect(pngSize(png)).toEqual({ width: 1200, height: 630 });
+  });
+
+  it('names an entity with no funding group treasury-funded, and its kind', () => {
+    const data = fundedEntityOg(
+      entity({
+        identity: {
+          name: { value: ' Open Source Office ' },
+          kind: { value: 'open_source_project' },
+        },
+        alsoOn1694: { groups: [] },
+      }),
+      [],
+    );
+    expect(data).toMatchObject({
+      name: 'Open Source Office',
+      chip: 'Treasury-funded',
+      kind: 'Open-source project',
+    });
+  });
+
+  it('counts only enacted withdrawals the entity receives, never administers', async () => {
+    const read = reader(entity(), [
+      tie('a540'),
+      tie('a580', { role: 'administrator' }),
+      tie('a609', { status: 'ratified' }),
+      tie('info', { type: 'info' }),
+      tie('a540'),
+    ]);
+    const data = await fundedEntityType(read).load(SLUG);
+    expect(data).toMatchObject({
+      totalReceived: `₳${NB}1.33M`,
+      firstEpoch: 540,
+      latestPayout: `₳${NB}1,330,000`,
+      latestEpoch: 540,
+    });
+    // The repeated tie is read once; the others are never read.
+    expect(read.action).toHaveBeenCalledTimes(1);
+  });
+
+  it('adds withdrawals enacted in the same epoch into one latest payout', () => {
+    const data = fundedEntityOg(entity(), [
+      { epoch: 600, lovelace: BigInt(10) * ADA },
+      { epoch: 609, lovelace: BigInt(150_000) * ADA },
+      { epoch: 609, lovelace: BigInt(30_000) * ADA },
+    ]);
+    expect(data.latestPayout).toBe(`₳${NB}180,000`);
+    expect(data.latestEpoch).toBe(609);
+  });
+
+  it('draws dashes and no epochs before any payout', () => {
+    const drawn = texts(renderFundedEntity(fundedEntityOg(entity(), [])));
+    expect(drawn.slice(5)).toEqual([
+      'Total received',
+      '—',
+      'no treasury payout yet',
+      'Latest payout',
+      '—',
+      '1694.io · by 2 Lovelaces',
+    ]);
+  });
+
+  it('takes no payout from an action not yet enacted or with no withdrawals', () => {
+    expect(payoutOf(action(null, ADA))).toBeNull();
+    expect(payoutOf(action(600))).toBeNull();
+    expect(
+      payoutOf({ lifecycle: { enactment: { epoch: 600 } }, treasury: null }),
+    ).toBeNull();
+    expect(payoutOf(action(600, ADA, BigInt(2) * ADA))).toEqual({
+      epoch: 600,
+      lovelace: BigInt(3) * ADA,
+    });
+  });
+
+  it('hashes only what the image prints: a new payout or a rename moves it, sub-ADA noise does not', () => {
+    const definition = fundedEntityType(reader());
+    const hash = (record: FundedEntitySource, payouts: PayoutActionSource[]) =>
+      ogContentHash(
+        definition.hashInput(
+          fundedEntityOg(
+            record,
+            payouts.map((p) => payoutOf(p)),
+          ),
+        ),
+      );
+    const base = hash(entity(), Object.values(board));
+    expect(
+      hash(entity(), [
+        board.a540,
+        board.a580,
+        action(609, BigInt(180_000) * ADA + BigInt(1)),
+      ]),
+    ).toBe(base);
+    expect(
+      hash(entity(), [...Object.values(board), action(612, BigInt(5) * ADA)]),
+    ).not.toBe(base);
+    expect(
+      hash(
+        entity({
+          identity: { ...entity().identity, name: { value: 'Renamed Guild' } },
+        }),
+        Object.values(board),
+      ),
+    ).not.toBe(base);
+  });
+
+  it('holds a render five minutes, sweeps every entity daily and freezes none', async () => {
+    const definition = fundedEntityType(
+      reader(entity(), ties, board, ['a', 'b']),
+    );
+    expect(definition.type).toBe(FUNDED_ENTITY_OG);
+    expect(definition.cadence.throttleMs).toBe(FUNDED_ENTITY_OG_THROTTLE_MS);
+    expect(FUNDED_ENTITY_OG_THROTTLE_MS).toBe(5 * 60_000);
+    expect(definition.cadence.sweep?.pattern).toBe('40 3 * * *');
+    await expect(definition.cadence.sweep?.ids()).resolves.toEqual(['a', 'b']);
+    expect(definition.cadence.frozen).toBeUndefined();
+  });
+
+  it('re-renders on a new payout after the throttle, and skips an unchanged sweep', async () => {
+    const saved: string[] = [];
+    let latest: string | null = null;
+    const store = {
+      latestHash: vi.fn(async () => latest),
+      save: vi.fn(async (_t: string, _i: string, hash: string) => {
+        saved.push(hash);
+        latest = hash;
+      }),
+    };
+    const rows = [tie('a540')];
+    const runner = new OgRenderRunner(
+      new OgTypeRegistry([fundedEntityType(reader(entity(), rows))]),
+      store,
+      { png: vi.fn(async () => Buffer.from('png')) },
+      { add: vi.fn() },
+    );
+    const job = (source: 'event' | 'sweep') => ({
+      type: FUNDED_ENTITY_OG,
+      id: SLUG,
+      source,
+    });
+    expect(await runner.render(job('event'))).toMatchObject({ rendered: true });
+    expect(await runner.render(job('sweep'))).toMatchObject({
+      skipped: 'unchanged',
+    });
+    rows.push(tie('a609'));
+    expect(await runner.render(job('event'))).toMatchObject({ rendered: true });
+    expect(saved).toHaveLength(2);
+    expect(saved[0]).not.toBe(saved[1]);
+  });
+
+  it('keeps the last image for a missing entity or one with too many payouts to read', async () => {
+    await expect(fundedEntityType(reader(null)).load(SLUG)).resolves.toBeNull();
+    const many = Array.from({ length: MAX_PAYOUT_ACTIONS + 1 }, (_, i) =>
+      tie(`a${i}`),
+    );
+    const read = reader(entity(), many);
+    await expect(fundedEntityType(read).load(SLUG)).resolves.toBeNull();
+    expect(read.action).not.toHaveBeenCalled();
+  });
+});
+
+describe('backend funded entity reader', () => {
+  const respond = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status });
+
+  it('reads the profile, refusing a retired alias or another spelling of the slug', async () => {
+    const fetcher = vi.fn(async () => respond(entity()));
+    const read = backendFundedEntityReader(() => 'http://backend/', fetcher);
+    await expect(read.entity(SLUG)).resolves.toMatchObject({ slug: SLUG });
+    expect(fetcher).toHaveBeenCalledWith(
+      `http://backend/entities/${SLUG}`,
+      expect.objectContaining({ redirect: 'error' }),
+    );
+    await expect(read.entity('other')).resolves.toBeNull();
+    const moved = backendFundedEntityReader(
+      () => 'http://backend',
+      async () => respond({ slug: 'new-slug', redirected: true }),
+    );
+    await expect(moved.entity(SLUG)).resolves.toBeNull();
+  });
+
+  it('pages every tie, defaulting a missing role to recipient', async () => {
+    const pages: Record<string, unknown> = {
+      [`/entities/${SLUG}/governance-actions?page=1&pageSize=100`]: {
+        data: [{ id: 'a', type: 'treasury-withdrawal', status: 'enacted' }],
+        totalPages: 2,
+      },
+      [`/entities/${SLUG}/governance-actions?page=2&pageSize=100`]: {
+        data: [
+          {
+            id: 'b',
+            type: 'treasury-withdrawal',
+            status: 'enacted',
+            role: 'administrator',
+          },
+        ],
+        totalPages: 2,
+      },
+    };
+    const read = backendFundedEntityReader(
+      () => 'http://backend',
+      async (url) =>
+        respond(pages[String(url).replace('http://backend', '')] ?? {}, 200),
+    );
+    await expect(read.ties(SLUG)).resolves.toMatchObject([
+      { id: 'a', role: 'recipient' },
+      { id: 'b', role: 'administrator' },
+    ]);
+  });
+
+  it('sweeps every directory page and answers null for a missing action', async () => {
+    const read = backendFundedEntityReader(
+      () => 'http://backend',
+      async (url) => {
+        const path = String(url).replace('http://backend', '');
+        if (path === '/entities?page=1')
+          return respond({
+            data: [{ slug: 'a' }, { slug: 'b' }],
+            totalPages: 2,
+          });
+        if (path === '/entities?page=2')
+          return respond({ data: [{ slug: 'c' }], totalPages: 2 });
+        return respond({}, 404);
+      },
+    );
+    await expect(read.slugs()).resolves.toEqual(['a', 'b', 'c']);
+    await expect(read.action('gov_action1x')).resolves.toBeNull();
+  });
+
+  it('throws on other failures so the job retries', async () => {
+    const down = backendFundedEntityReader(
+      () => 'http://backend',
+      async () => respond({}, 503),
+    );
+    await expect(down.entity(SLUG)).rejects.toThrow(/503/);
+  });
+});

@@ -13,6 +13,7 @@ export const OG_TYPE_NAMES = [
   'governance-action',
   'budget-proposal',
   'drep',
+  'funded-entity',
 ] as const satisfies readonly string[];
 
 export type OgTypeName = (typeof OG_TYPE_NAMES)[number];
@@ -36,6 +37,13 @@ export const BUDGET_PROPOSAL_OG_THROTTLE_MS = 60 * 60_000;
  * figures themselves refresh once per epoch.
  */
 export const DREP_OG_THROTTLE_MS = 60_000;
+
+/**
+ * Treasury-funded entities and MBO groups (#798): a profile edit or a newly
+ * enacted payout queues a render held five minutes, so an editing session
+ * or a batch of enactments collapses into one render. Payouts are swept daily.
+ */
+export const FUNDED_ENTITY_OG_THROTTLE_MS = 5 * 60_000;
 
 /** Same shape as the queue's type names and the endpoint's `:type` segment. */
 export const OG_TYPE_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;
@@ -62,11 +70,11 @@ export function assertOgTypesMatch(
       !OG_TYPE_PATTERN.test(name) && all.indexOf(name) === index,
   );
   const problems = [
-    malformed.length && `not a valid type name: ${malformed.join(', ')}`,
-    missing.length && `no definition for ${missing.join(', ')}`,
-    unlisted.length && `not in OG_TYPE_NAMES: ${unlisted.join(', ')}`,
-    repeated.length && `registered twice: ${repeated.join(', ')}`,
+    malformed.length && `not a valid type name: ${malformed.join(", ")}`,
+    missing.length && `no definition for ${missing.join(", ")}`,
+    unlisted.length && `not in OG_TYPE_NAMES: ${unlisted.join(", ")}`,
+    repeated.length && `registered twice: ${repeated.join(", ")}`,
   ].filter(Boolean);
   if (problems.length)
-    throw new Error(`OG type registry mismatch: ${problems.join('; ')}`);
+    throw new Error(`OG type registry mismatch: ${problems.join("; ")}`);
 }

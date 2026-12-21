@@ -1,6 +1,7 @@
 import type { OgTypeDefinition } from '../og-type';
 import { budgetProposalType } from './budget-proposal';
 import { drepType } from './drep';
+import { fundedEntityType } from './funded-entity';
 import { governanceActionType } from './governance-action';
 
 /**
@@ -12,4 +13,5 @@ export const OG_TYPE_DEFINITIONS: readonly OgTypeDefinition<any>[] = [
   governanceActionType(),
   budgetProposalType(),
   drepType(),
+  fundedEntityType(),
 ];
