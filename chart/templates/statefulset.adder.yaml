@@ -72,7 +72,9 @@ spec:
             # held every response for ~20 s and the feed crash-looped on its 5 s timeout.
             - "--output-webhook-url=http://{{ .Chart.Name }}-backend-service.{{ .Values.namespace }}.svc.cluster.local/notification-events/adder"
             - "--output-webhook-username=adder"
-            - "--output-webhook-state-path=/state/adder/webhook.sqlite"
+            # Adder binds this queue to the webhook URL. The public-URL queue (webhook.sqlite)
+            # stays on the volume, undelivered, from before the switch to the in-cluster URL.
+            - "--output-webhook-state-path=/state/adder/webhook-internal.sqlite"
             - "--api-address=127.0.0.1"
           env:
             - name: OUTPUT_WEBHOOK_PASSWORD
