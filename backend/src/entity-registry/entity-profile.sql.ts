@@ -2,9 +2,9 @@ import { entityRecordTemplates } from './entity-record-templates';
 
 /** $1 entity, $2 network: one page of tied action references, newest first; the gateway supplies the rest. */
 export const ENTITY_ACTIONS_SQL = `WITH tied AS MATERIALIZED (
-  SELECT action_ref,basis,recorded_on FROM entity_governance_actions WHERE entity_id=$1 AND network=$2
+  SELECT action_ref,basis,role,recorded_on FROM entity_governance_actions WHERE entity_id=$1 AND network=$2
 ) SELECT (SELECT count(*)::text FROM tied) AS total,
-  COALESCE((SELECT jsonb_agg(jsonb_build_object('id',t.action_ref,'basis',t.basis,'recordedOn',t.recorded_on::text)
+  COALESCE((SELECT jsonb_agg(jsonb_build_object('id',t.action_ref,'basis',t.basis,'role',t.role,'recordedOn',t.recorded_on::text)
     ORDER BY t.recorded_on DESC,t.action_ref)
     FROM (SELECT * FROM tied ORDER BY recorded_on DESC,action_ref LIMIT $3 OFFSET $4) t),'[]'::jsonb) AS data`;
 
