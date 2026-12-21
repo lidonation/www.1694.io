@@ -618,6 +618,8 @@
     "messageUnavailable": "此文本暂不可用。",
     "continueInEnglish": "使用英语继续",
     "drepPictureAlt": "{name} 的头像",
+    "drepNameUnverified": "未验证",
+    "drepNameUnverifiedHelp": "此名称来自 DRep 在链上注册后又被修改的元数据，因此无法验证。",
     "drepInitialsAlt": "{name} 的姓名首字母"
   },
   "ui": {

@@ -618,6 +618,8 @@
     "messageUnavailable": "Văn bản này hiện không có sẵn.",
     "continueInEnglish": "Tiếp tục bằng tiếng Anh",
     "drepPictureAlt": "Ảnh hồ sơ của {name}",
+    "drepNameUnverified": "Chưa xác minh",
+    "drepNameUnverifiedHelp": "Tên này lấy từ siêu dữ liệu đã thay đổi sau khi DRep đăng ký trên chuỗi, nên không thể xác minh.",
     "drepInitialsAlt": "Chữ viết tắt tên {name}"
   },
   "ui": {

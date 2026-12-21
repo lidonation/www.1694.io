@@ -21,6 +21,7 @@ import {
   unavailableParticipation,
 } from 'src/governance/profile-participation';
 import { MetadataFetcher, MetadataFetchError } from './metadata-fetcher';
+import { unverifiedDrepName } from './unverified-drep-name';
 import { hostedMetadataSchema } from './metadata-document.schema';
 import {
   gatewayDrepProfile,
@@ -140,16 +141,31 @@ export class DrepService {
       throw new ServiceUnavailableException(
         'DRep lookup is temporarily unavailable',
       );
-    const [profileMetrics, live, delegatorCount, metadata] = await Promise.all([
-      getProfileMetrics(
-        this.blockfrostService,
-        profile.detail.drep_id,
-        profile.detail.retired,
-      ),
-      loadLiveStake(this.blockfrostService),
-      readProfileDelegatorCount(this.blockfrostService, profile.detail.drep_id),
-      recoverGatewayDrepMetadata(profile, this.metadataFetcher),
-    ]);
+    const [profileMetrics, live, delegatorCount, [metadata, unverifiedName]] =
+      await Promise.all([
+        getProfileMetrics(
+          this.blockfrostService,
+          profile.detail.drep_id,
+          profile.detail.retired,
+        ),
+        loadLiveStake(this.blockfrostService),
+        readProfileDelegatorCount(
+          this.blockfrostService,
+          profile.detail.drep_id,
+        ),
+        recoverGatewayDrepMetadata(profile, this.metadataFetcher).then(
+          async (metadata) =>
+            [
+              metadata,
+              metadata.status === 'invalid' && metadata.anchor
+                ? await unverifiedDrepName(
+                    this.metadataFetcher,
+                    metadata.anchor.url,
+                  )
+                : null,
+            ] as const,
+        ),
+      ]);
     const stake = liveStakeFor(live, profile.detail.drep_id);
     const previous =
       stake?.epoch === profileMetrics.current_epoch &&
@@ -177,6 +193,7 @@ export class DrepService {
         },
       ),
       delegation_vote_count: delegatorCount,
+      ...(unverifiedName ? { unverified_name: unverifiedName } : {}),
       ...(stake
         ? {
             live_stake: formatLovelaceAsAda(BigInt(stake.lovelace)),

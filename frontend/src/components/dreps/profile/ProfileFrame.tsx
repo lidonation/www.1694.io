@@ -31,6 +31,7 @@ import { profileTabFromPath } from '@/lib/profileTabs';
 import { Link } from '@/navigation';
 import type { SingleDRep } from '../../../../types/api';
 import { NotesOwnershipBand } from '../notes/NotesOwnershipBand';
+import { UnverifiedNameBadge } from '../UnverifiedNameBadge';
 import { ProfileNav } from './ProfileNav';
 import { ProfileTabSection } from './ProfileTabSection';
 
@@ -85,12 +86,19 @@ export function ProfileFrame({
       ? { ...dRep, metadata: { json_metadata: metadata } }
       : dRep || ({ view: drepId } as SingleDRep);
   const language = profileNameLanguage(resolvedDRep);
-  const name = publicProfileName(resolvedDRep, profileText('noName'), {
-    abstain: directoryText('abstain'),
-    noConfidence: directoryText('noConfidence'),
-  });
+  const authored = authoredProfileName(resolvedDRep);
+  const unverifiedName =
+    lookup && !authored
+      ? dRep?.unverified_name?.trim() || undefined
+      : undefined;
+  const name =
+    unverifiedName ??
+    publicProfileName(resolvedDRep, profileText('noName'), {
+      abstain: directoryText('abstain'),
+      noConfidence: directoryText('noConfidence'),
+    });
   const handle = parseDisplayHandle(result?.handle);
-  const replaceName = lookup && !authoredProfileName(resolvedDRep);
+  const replaceName = lookup && !authored && !unverifiedName;
   // A usable handle stands in for a missing name in the breadcrumb too (#752).
   // Plain text there; the chip lives in the heading.
   const trailHandle = replaceName && handle ? handle.full : undefined;
@@ -117,6 +125,7 @@ export function ProfileFrame({
       >
         {name}
       </span>
+      {unverifiedName && <UnverifiedNameBadge />}
       {lookup && (
         <StableHandleSlot
           handle={handle}
