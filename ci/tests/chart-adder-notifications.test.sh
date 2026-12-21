@@ -67,10 +67,15 @@ check_stream() {
     --output-webhook-format=adder \
     "--output-webhook-url=http://www-1694-backend-service.$namespace.svc.cluster.local/notification-events/adder" \
     --output-webhook-username=adder \
-    --output-webhook-state-path=/state/adder/webhook.sqlite; do
+    --output-webhook-state-path=/state/adder/webhook-internal.sqlite; do
     grep -Fq -- "- \"$arg\"" "$scratch/sts" || { echo "$network feed is missing $arg" >&2; exit 1; }
   done
   # The feed posts to the backend Service in-cluster; the public URL left it at the mercy of node egress.
+  # Adder binds its webhook queue to one URL; the in-cluster URL needs its own state file.
+  if grep -Fq 'state-path=/state/adder/webhook.sqlite' "$scratch/sts"; then
+    echo "The $network feed must not reuse the public-URL webhook state" >&2
+    exit 1
+  fi
   if grep -Fq "$api" "$scratch/sts"; then
     echo "The $network feed must not post through the public API" >&2
     exit 1
