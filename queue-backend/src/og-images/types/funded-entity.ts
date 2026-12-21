@@ -304,6 +304,7 @@ export function fundedEntityType(
       // Entities keep receiving payouts, so none is ever frozen.
       sweep: { pattern: '40 3 * * *', ids: () => reader.slugs() },
     },
+    backfillIds: () => reader.slugs(),
     render: renderFundedEntity,
   });
 }

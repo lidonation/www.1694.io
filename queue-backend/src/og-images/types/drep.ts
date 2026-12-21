@@ -235,6 +235,8 @@ export type DRepReader = {
   /** The chain epoch, for the epoch-boundary sweep. */
   epoch(): Promise<number>;
   activeIds(): Promise<string[]>;
+  /** Every registered DRep, retired ones included, for the backfill. */
+  allIds(): Promise<string[]>;
 };
 
 const READ_TIMEOUT_MS = 15_000;
@@ -242,7 +244,7 @@ const PHOTO_TIMEOUT_MS = 10_000;
 /** A profile photo bigger than this draws initials instead. */
 export const MAX_PHOTO_BYTES = 1_000_000;
 const LIST_PAGE_SIZE = 100;
-/** A runaway pager stops here: 100 pages is 10,000 active DReps. */
+/** A runaway pager stops here: 100 pages is 10,000 DReps. */
 const MAX_LIST_PAGES = 100;
 
 /** Wider or taller than this draws initials: decoding it would cost far more than its bytes. */
@@ -380,23 +382,27 @@ export function backendDRepReader(
         .parse(await get('/dreps/epochs/latest/parameters'));
       return body.epoch;
     },
-    async activeIds() {
-      const ids = new Set<string>();
-      for (let current = 1; current <= MAX_LIST_PAGES; current++) {
-        const body = await get(
-          `/dreps?onChainStatus=active&perPage=${LIST_PAGE_SIZE}&page=${current}`,
-        );
-        if (body === null) break;
-        const parsed = page.parse(body);
-        for (const row of parsed.data) {
-          const id = canonicalDRepId(row.drepId ?? row.view ?? '');
-          if (id) ids.add(id);
-        }
-        if (current >= parsed.pagination.totalPages) break;
-      }
-      return [...ids];
-    },
+    activeIds: () => listIds('onChainStatus=active'),
+    // Active, inactive and retired: every DRep has a public profile.
+    allIds: () => listIds('includeRetired=true'),
   };
+
+  async function listIds(filter: string) {
+    const ids = new Set<string>();
+    for (let current = 1; current <= MAX_LIST_PAGES; current++) {
+      const body = await get(
+        `/dreps?${filter}&perPage=${LIST_PAGE_SIZE}&page=${current}`,
+      );
+      if (body === null) break;
+      const parsed = page.parse(body);
+      for (const row of parsed.data) {
+        const id = canonicalDRepId(row.drepId ?? row.view ?? '');
+        if (id) ids.add(id);
+      }
+      if (current >= parsed.pagination.totalPages) break;
+    }
+    return [...ids];
+  }
 }
 
 const photoUrl = (record: DRepRecord) =>
@@ -448,6 +454,7 @@ export function drepType(reader: DRepReader = backendDRepReader()) {
       sweep: { pattern: '20 * * * *', ids: epochSweep(reader) },
       frozen: (data) => data.status === 'retired',
     },
+    backfillIds: () => reader.allIds(),
     render: renderDRep,
   });
 }

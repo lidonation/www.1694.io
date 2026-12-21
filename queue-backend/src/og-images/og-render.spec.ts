@@ -155,6 +155,9 @@ describe('OG render runner', () => {
       await h.runner.render({ type: 'fixture', id: 'x', source: 'sweep' }),
     ).toMatchObject({ skipped: 'frozen' });
     expect(
+      await h.runner.render({ type: 'fixture', id: 'x', source: 'backfill' }),
+    ).toMatchObject({ skipped: 'frozen' });
+    expect(
       await h.runner.render({ type: 'fixture', id: 'x', source: 'event' }),
     ).toMatchObject({ rendered: true });
   });

@@ -18,6 +18,7 @@ import {
   governanceActionOg,
   governanceActionSource,
   hasTally,
+  allActionIds,
   liveActionIds,
   sourceApi,
   type ActionStatus,
@@ -239,6 +240,8 @@ export type BudgetProposalReader = {
   action(id: string): Promise<BudgetActionSource | null>;
   /** Proposals tied to a live (voting, pending or ratified) action. */
   liveIds(): Promise<string[]>;
+  /** Proposals tied to a treasury action of any status, for the backfill. */
+  allIds(): Promise<string[]>;
 };
 
 const actionOrigin = z.object({
@@ -270,19 +273,23 @@ export function backendBudgetProposalReader(
       const body = await get(actionPath(id));
       return body === null ? null : budgetActionSource.parse(body);
     },
-    async liveIds() {
-      const actions = await liveActionIds(get, '&type=treasury-withdrawal');
-      const ids = new Set<string>();
-      for (const action of actions) {
-        const body = await get(actionPath(action));
-        if (body === null) continue;
-        for (const proposal of actionOrigin.parse(body).origin?.proposals ?? [])
-          ids.add(proposal.id);
-      }
-      return [...ids];
-    },
+    liveIds: async () => proposalIds(await liveActionIds(get, TREASURY_FILTER)),
+    allIds: async () => proposalIds(await allActionIds(get, TREASURY_FILTER)),
   };
+
+  async function proposalIds(actions: string[]) {
+    const ids = new Set<string>();
+    for (const action of actions) {
+      const body = await get(actionPath(action));
+      if (body === null) continue;
+      for (const proposal of actionOrigin.parse(body).origin?.proposals ?? [])
+        ids.add(proposal.id);
+    }
+    return [...ids];
+  }
 }
+
+const TREASURY_FILTER = '&type=treasury-withdrawal';
 
 export function budgetProposalType(
   reader: BudgetProposalReader = backendBudgetProposalReader(),
@@ -305,6 +312,7 @@ export function budgetProposalType(
       sweep: { pattern: '20 3 * * *', ids: () => reader.liveIds() },
       frozen: (data) => TERMINAL.has(data.status),
     },
+    backfillIds: () => reader.allIds(),
     render: renderBudgetProposal,
   });
 }

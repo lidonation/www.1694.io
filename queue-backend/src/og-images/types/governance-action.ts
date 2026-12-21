@@ -237,6 +237,8 @@ export const hasTally = (record: GovernanceActionSource) =>
 export type GovernanceActionReader = {
   record(id: string): Promise<GovernanceActionSource | null>;
   liveIds(): Promise<string[]>;
+  /** Every action in any status, for the backfill. */
+  allIds(): Promise<string[]>;
 };
 
 const READ_TIMEOUT_MS = 15_000;
@@ -282,16 +284,40 @@ export async function liveActionIds(
 ): Promise<string[]> {
   const ids = new Set<string>();
   for (const status of LIVE_LIST_STATUSES)
-    for (let current = 1; current <= MAX_LIST_PAGES; current++) {
-      const body = await get(
-        `/governance-actions?status=${status}${filter}&pageSize=${LIST_PAGE_SIZE}&page=${current}`,
-      );
-      if (body === null) break;
-      const parsed = actionPage.parse(body);
-      for (const action of parsed.data) ids.add(action.id);
-      if (current >= parsed.totalPages) break;
-    }
+    await pageActionIds(get, `status=${status}${filter}`, MAX_LIST_PAGES, ids);
   return [...ids];
+}
+
+/** A runaway pager stops here: 100 pages is 10,000 actions of every status. */
+const MAX_ALL_PAGES = 100;
+
+/** Ids of every action in any status, for the backfill (#802). */
+export async function allActionIds(
+  get: (path: string) => Promise<unknown>,
+  filter = '',
+): Promise<string[]> {
+  return [
+    ...(await pageActionIds(get, filter.replace(/^&/, ''), MAX_ALL_PAGES)),
+  ];
+}
+
+async function pageActionIds(
+  get: (path: string) => Promise<unknown>,
+  query: string,
+  maxPages: number,
+  ids = new Set<string>(),
+) {
+  const prefix = query ? `${query}&` : '';
+  for (let current = 1; current <= maxPages; current++) {
+    const body = await get(
+      `/governance-actions?${prefix}pageSize=${LIST_PAGE_SIZE}&page=${current}`,
+    );
+    if (body === null) break;
+    const parsed = actionPage.parse(body);
+    for (const action of parsed.data) ids.add(action.id);
+    if (current >= parsed.totalPages) break;
+  }
+  return ids;
 }
 
 /**
@@ -312,6 +338,7 @@ export function backendActionReader(
       return record.id === id ? record : null;
     },
     liveIds: () => liveActionIds(get),
+    allIds: () => allActionIds(get),
   };
 }
 
@@ -333,6 +360,7 @@ export function governanceActionType(
       sweep: { pattern: '0 * * * *', ids: () => reader.liveIds() },
       frozen: (data) => TERMINAL.has(data.status),
     },
+    backfillIds: () => reader.allIds(),
     render: renderGovernanceAction,
   });
 }

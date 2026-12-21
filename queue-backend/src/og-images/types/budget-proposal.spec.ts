@@ -113,6 +113,7 @@ const reader = (
   proposal: vi.fn(async () => record),
   action: vi.fn(async () => linked),
   liveIds: vi.fn(async () => live),
+  allIds: vi.fn(async () => live),
 });
 
 describe('budget proposal OG image', () => {
@@ -252,6 +253,7 @@ describe('budget proposal OG image', () => {
           proposal: async () => proposal(),
           action: async () => linked,
           liveIds: async () => [ID],
+          allIds: async () => [ID],
         }),
       ]),
       store,
@@ -338,5 +340,24 @@ describe('backend budget proposal reader', () => {
     );
     const read = backendBudgetProposalReader(() => 'http://backend', fetcher);
     await expect(read.liveIds()).resolves.toEqual(['p1', 'p2']);
+  });
+
+  it('lists the proposals tied to treasury actions of every status for the backfill', async () => {
+    const answers: Record<string, unknown> = {
+      '/governance-actions?type=treasury-withdrawal&pageSize=100&page=1': {
+        data: [{ id: 'a1' }, { id: 'a2' }],
+        totalPages: 1,
+      },
+      '/governance-actions/a1': { origin: { proposals: [{ id: 'p1' }] } },
+      '/governance-actions/a2': { origin: { proposals: [{ id: 'p9' }] } },
+    };
+    const fetcher = vi.fn(async (url: string) =>
+      respond(answers[url.replace('http://backend', '')]),
+    );
+    const read = backendBudgetProposalReader(() => 'http://backend', fetcher);
+    await expect(budgetProposalType(read).backfillIds?.()).resolves.toEqual([
+      'p1',
+      'p9',
+    ]);
   });
 });

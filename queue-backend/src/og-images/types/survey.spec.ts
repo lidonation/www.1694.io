@@ -96,6 +96,7 @@ const reader = (
   tally: vi.fn(async () => source.tally ?? tally()),
   presentation: vi.fn(async () => null),
   liveIds: vi.fn(async () => [ID]),
+  allIds: vi.fn(async () => [ID]),
   ...overrides,
 });
 
@@ -414,5 +415,29 @@ describe('backend survey reader', () => {
       'http://backend/surveys?status=closed&final=false',
       expect.anything(),
     );
+  });
+
+  it('pages every survey, whatever its status, for the backfill', async () => {
+    const other = 'cd'.repeat(32);
+    const fetcher = vi.fn(async (url: string) =>
+      url.includes('after=')
+        ? respond({
+            data: [{ tx_hash: other, survey_index: 2 }],
+            next_cursor: null,
+          })
+        : respond({
+            data: [{ tx_hash: TX, survey_index: 0 }],
+            next_cursor: 'c1',
+          }),
+    );
+    const read = backendSurveyReader(base, fetcher);
+    await expect(surveyType(read).backfillIds?.()).resolves.toEqual([
+      `${TX}#0`,
+      `${other}#2`,
+    ]);
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      'http://backend/surveys',
+      'http://backend/surveys?after=c1',
+    ]);
   });
 });
