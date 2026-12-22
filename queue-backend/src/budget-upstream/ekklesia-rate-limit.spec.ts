@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
 import { expect, it, vi } from 'vitest';
+import { redisDb } from '../common/redis-connection';
 import { EkklesiaRateLimit } from './ekklesia-rate-limit';
 import { EkklesiaClient } from './ekklesia.client';
 
@@ -18,6 +19,7 @@ it.runIf(Boolean(process.env.QUOTA_TEST_REDIS_HOST))(
     const redis = new Redis({
       host: config.get('REDIS_HOST'),
       port: config.get('REDIS_PORT'),
+      db: redisDb(config, 'limits'),
     });
     const pacing = new EkklesiaRateLimit(config);
     const voters = Array.from({ length: 230 }, (_, i) => ({
@@ -93,6 +95,7 @@ it.runIf(Boolean(process.env.QUOTA_TEST_REDIS_HOST))(
     const inspector = new Redis({
       host: config.get('REDIS_HOST'),
       port: config.get('REDIS_PORT'),
+      db: redisDb(config, 'limits'),
       maxRetriesPerRequest: 1,
     });
     const a = new EkklesiaRateLimit(config);

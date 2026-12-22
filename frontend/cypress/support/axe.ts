@@ -5,3 +5,21 @@ export const wcagAaScan = {
     values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'],
   },
 };
+
+/**
+ * Waits until entrance and growth animations end. A scan taken while content
+ * fades in measures the half-transparent colours and reports false contrast
+ * violations.
+ */
+export function motionSettled() {
+  cy.document().should((doc) => {
+    const moving = doc
+      .getAnimations()
+      .filter(
+        (animation) =>
+          animation.playState === 'running' &&
+          animation.effect?.getComputedTiming().endTime !== Infinity,
+      );
+    expect(moving, 'running animations').to.have.length(0);
+  });
+}

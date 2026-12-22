@@ -35,6 +35,11 @@ own language with `GET /og/<type>/<id>?locale=ja` and links
 in `og_images`, the others in `og_image_translations`. Until a language is
 rendered, its links lead to the English image.
 
+The worker draws the other languages only where `OG_TRANSLATIONS_ENABLED` is
+`true` (chart value `queue.ogTranslationsEnabled`): on for Mainnet
+(`values.prod.yaml`), off elsewhere, so Preview draws English alone and its
+translated pages show the English image. After turning it on, run a backfill.
+
 - The words are in `queue-backend/src/og-images/messages/<locale>.json`, one key
   per phrase in every file. Object titles and names stay as their authors wrote
   them. Correcting a translation changes that language's hashes, so the next

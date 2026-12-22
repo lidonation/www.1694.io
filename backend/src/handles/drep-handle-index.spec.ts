@@ -2,6 +2,7 @@ import { bech32 } from 'bech32';
 import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { redisDb } from '../common/redis-connection';
 import { DrepHandleIndex } from './drep-handle-index';
 import { HandleClient } from './handle-client';
 
@@ -70,7 +71,13 @@ describe.skipIf(!host || !port)('DRep Handle snapshots (Redis)', () => {
     await redis.del(snapshot, lease, preview, `${preview}:refresh`);
   }
   beforeEach(async () => {
-    redis = new Redis({ host, port: Number(port), maxRetriesPerRequest: 0 });
+    redis = new Redis({
+      host,
+      port: Number(port),
+      // The index keeps its snapshots in the cache database, not database 0.
+      db: redisDb(new ConfigService(), 'cache'),
+      maxRetriesPerRequest: 0,
+    });
     await cleanup();
   });
   afterEach(async () => {

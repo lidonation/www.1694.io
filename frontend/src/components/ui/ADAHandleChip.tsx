@@ -58,7 +58,12 @@ export function ADAHandleChip({ handle, size = 'inline' }: ADAHandleChipProps) {
           size === 'inline' && cx(inlineWidth, 'lg:max-w-[24ch]'),
         )}
       >
-        <ADAHandleMark className={cx('shrink-0 self-center', size === 'inline' ? 'h-3.5 w-auto' : 'h-4 w-auto')} />
+        <ADAHandleMark
+          className={cx(
+            'shrink-0 self-center',
+            size === 'inline' ? 'h-3.5 w-auto' : 'h-4 w-auto',
+          )}
+        />
         <span className="min-w-0 truncate">{handle.name}</span>
         {handle.suffix && <span className="shrink-0">{handle.suffix}</span>}
       </span>

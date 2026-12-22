@@ -1,4 +1,5 @@
 import 'cypress-axe';
+import { motionSettled } from '../../support/axe';
 import { bech32 } from 'bech32';
 import { setThemePreference } from '../../support/accountFixtures';
 
@@ -77,6 +78,7 @@ for (const width of [320, 375, 768, 1024, 1280, 1536]) {
           expect(children[0].right).to.be.lessThan(children[1].left);
         else expect(children[1].top).to.be.greaterThan(children[0].bottom);
       });
+      motionSettled();
       cy.injectAxe();
       cy.checkA11y('main');
       if (width === 375)
