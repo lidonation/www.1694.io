@@ -10,7 +10,7 @@ import {
   beforeEach,
   vi,
 } from 'vitest';
-import { INestApplication } from '@nestjs/common';
+import { BadRequestException, INestApplication } from '@nestjs/common';
 import { GUARDS_METADATA } from '@nestjs/common/constants';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import request from 'supertest';
@@ -18,7 +18,7 @@ import { of } from 'rxjs';
 import { DrepController } from './drep.controller';
 import { DrepService } from './drep.service';
 import { VoterService } from 'src/voter/voter.service';
-import { MiscellaneousService } from 'src/miscellaneous/miscellaneous.service';
+import { DrepMediaService } from './drep-media.service';
 import { ClaimService } from './claim.service';
 import {
   createValidationTestApp,
@@ -47,8 +47,11 @@ describe('DrepController request validation', () => {
   const voterService = {
     getAdaHolderCurrentDelegation: vi.fn(async () => null),
   };
-  const miscService = {
-    getMedia: vi.fn(async (res) => res.json({ ok: true })),
+  const media = {
+    read: vi.fn<DrepMediaService['read']>(async () => ({
+      bytes: Buffer.from('webp'),
+      immutable: true,
+    })),
   };
   const claimService = {
     issue: vi.fn(() => Promise.resolve({ challengeId: 'c' })),
@@ -61,7 +64,7 @@ describe('DrepController request validation', () => {
       [
         { provide: DrepService, useValue: drepService },
         { provide: VoterService, useValue: voterService },
-        { provide: MiscellaneousService, useValue: miscService },
+        { provide: DrepMediaService, useValue: media },
         { provide: ClaimService, useValue: claimService },
         { provide: GovernanceSessionService, useValue: {} },
         { provide: DrepMatchService, useValue: {} },
@@ -211,6 +214,30 @@ describe('DrepController request validation', () => {
       .expect(200);
     const res = await http().get('/dreps/media').expect(400);
     expectValidationError(res.body, 'query', 'assetUrl');
+  });
+
+  it('GET /dreps/media serves only inert, cacheable WebP', async () => {
+    const get = () =>
+      http().get('/dreps/media').query({ assetUrl: 'ipfs://bafy' });
+    const pinned = await get().expect(200);
+    expect(pinned.headers).toMatchObject({
+      'content-type': 'image/webp',
+      'cache-control': 'public, max-age=31536000, immutable',
+      'x-content-type-options': 'nosniff',
+      'content-security-policy': "default-src 'none'; sandbox",
+    });
+    media.read.mockResolvedValueOnce({
+      bytes: Buffer.from('webp'),
+      immutable: false,
+    });
+    expect((await get()).headers['cache-control']).toBe(
+      'public, max-age=86400',
+    );
+    media.read.mockRejectedValueOnce(new BadRequestException());
+    const refused = await get().expect(400);
+    expect(refused.headers['cache-control']).toBe('no-store');
+    const invalid = await http().get('/dreps/media').expect(400);
+    expect(invalid.headers['cache-control']).toBe('no-store');
   });
 
   describe('GET /dreps/:voterId/activity', () => {

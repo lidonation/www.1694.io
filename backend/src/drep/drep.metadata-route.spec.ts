@@ -13,7 +13,7 @@ import { blake2bHex } from 'blakejs';
 import { DrepController } from './drep.controller';
 import { DrepService } from './drep.service';
 import { VoterService } from 'src/voter/voter.service';
-import { MiscellaneousService } from 'src/miscellaneous/miscellaneous.service';
+import { DrepMediaService } from './drep-media.service';
 import { JwtStrategy } from 'src/auth/strategies/jwt.strategy';
 import { SESSION_COOKIE } from 'src/auth/session-cookie';
 import { MetadataRateGuard } from './metadata-rate.guard';
@@ -69,7 +69,7 @@ beforeAll(async () => {
       { provide: GovernanceSessionService, useValue: {} },
       { provide: DrepMatchService, useValue: {} },
       { provide: VoterService, useValue: {} },
-      { provide: MiscellaneousService, useValue: {} },
+      { provide: DrepMediaService, useValue: {} },
     ],
   }).compile();
   token = module.get(JwtService).sign({

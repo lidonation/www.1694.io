@@ -5,6 +5,7 @@ import {
   type OnApplicationBootstrap,
 } from '@nestjs/common';
 import { z } from 'zod';
+import { Slots } from '../common/slots';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import {
   CHAIN_CACHE,
@@ -53,8 +54,7 @@ export class GatewayTreasury implements OnApplicationBootstrap {
   private readonly loading = new Map<number, Promise<GatewayPot | null>>();
   private readonly failedUntil = new Map<number, number>();
   private nextWarningAt = 0;
-  private active = 0;
-  private readonly waiting: (() => void)[] = [];
+  private readonly reads = new Slots(CONCURRENCY);
 
   constructor(
     @Inject(BlockfrostService) private readonly chain: BlockfrostService,
@@ -108,7 +108,8 @@ export class GatewayTreasury implements OnApplicationBootstrap {
     if (this.failedUntil.has(epoch)) return Promise.resolve(null);
     const pending = this.loading.get(epoch);
     if (pending !== undefined) return pending;
-    const read = this.withReadSlot(() => this.load(epoch))
+    const read = this.reads
+      .run(() => this.load(epoch))
       .catch((error: unknown) => {
         // Avoid spending the shared chain budget on the same unavailable pot
         // for every visitor. Bound memory even across disjoint requested ranges.
@@ -121,18 +122,6 @@ export class GatewayTreasury implements OnApplicationBootstrap {
       .finally(() => this.loading.delete(epoch));
     this.loading.set(epoch, read);
     return read;
-  }
-
-  private async withReadSlot<T>(load: () => Promise<T>): Promise<T> {
-    if (this.active < CONCURRENCY) this.active++;
-    else await new Promise<void>((ready) => this.waiting.push(ready));
-    try {
-      return await load();
-    } finally {
-      const next = this.waiting.shift();
-      if (next) next();
-      else this.active--;
-    }
   }
 
   private async load(epoch: number): Promise<GatewayPot> {
