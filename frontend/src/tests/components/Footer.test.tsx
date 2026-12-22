@@ -411,6 +411,7 @@ test('Explore has the decided order, destinations and distinct proposal labels',
     'CIP-1694',
     'MBOs & Groups',
     'Cardano Entities',
+    'Sitemap',
   ]);
   const expected = config.footerExploreLinks.filter(
     ({ key }) => key !== 'notes',

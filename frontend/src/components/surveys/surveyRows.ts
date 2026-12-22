@@ -1,5 +1,16 @@
 import type { SurveyListRow } from '@/services/requests/surveys.contract';
 
+/** Surveys still taking answers: valid, open, not final, and not past their close. */
+export function openSurveyRows(rows: SurveyListRow[], now = Date.now()) {
+  return rows.filter(
+    (row) =>
+      row.valid &&
+      row.status === 'open' &&
+      !row.final &&
+      (row.closes_at == null || row.closes_at * 1000 > now),
+  );
+}
+
 /** Drand quicknet (D9): a round every 3 seconds from its genesis. */
 export const QUICKNET_CHAIN_HASH =
   '52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971';

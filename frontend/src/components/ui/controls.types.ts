@@ -129,3 +129,11 @@ export type FilterChipProps = Omit<
   onRemove: () => void;
   'data-preview'?: PreviewState;
 };
+
+export interface SwitchProps {
+  /** Omit when a visible <label> wraps the switch. */
+  label?: string;
+  descriptionId?: string;
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}

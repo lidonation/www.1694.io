@@ -9,11 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A searchable Sitemap page at `/sitemap`, linked from the footer (#817).
+- `sitemap.xml` now lists the Sitemap page and the on-chain and off-chain list pages (#817).
 - Each survey is on one page: results under every question, who answered and the on-chain record, with the closing date and answer button in view on desktop
 - Survey results open by stake when it can be read, with the plain count beside every weighted figure
 - Preferences opens full width, with search, a filter for what you changed and Expand all
 - New preferences: text size, reduce motion, open the AI drafting panel and remember pages you visit
 - Site settings are also kept in one browser database, so they survive cleared local storage
+
+### Fixed
+
+- Turning off "Remember pages you visit" also covers a page opened before preferences have loaded, or while they are being restored from the settings database
+- A switch reached by keyboard in Preferences no longer sits under the sticky search
+- Reduce motion also applies to the link that jumps to a proposal's comments
+- Searching preferences works on devices set to Turkish
 
 ## [v2.45.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.45.0) 2026-12-22
 

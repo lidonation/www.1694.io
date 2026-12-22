@@ -15,19 +15,13 @@ import { Link } from '@/navigation';
 import { parseSurveyListParams } from '@/lib/surveyListParams';
 import { getSurveys } from '@/services/requests/surveys';
 import type { SurveyListRow } from '@/services/requests/surveys.contract';
-import { surveyPath } from '@/components/surveys/surveyRows';
+import { openSurveyRows, surveyPath } from '@/components/surveys/surveyRows';
 
 const control =
   'rounded-medium border border-current px-3 py-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2';
 
 export function spotlightRows(rows: SurveyListRow[], random = Math.random) {
-  const open = rows.filter(
-    (row) =>
-      row.valid &&
-      row.status === 'open' &&
-      !row.final &&
-      (row.closes_at == null || row.closes_at * 1000 > Date.now()),
-  );
+  const open = openSurveyRows(rows);
   for (let i = open.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [open[i], open[j]] = [open[j], open[i]];

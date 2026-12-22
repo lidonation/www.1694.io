@@ -1,31 +1,29 @@
 'use client';
 
-import { Switch, SwitchThumb } from '@ui-sdk/react/switch';
-import { cx, focusRing } from '@/components/ui/classes';
+import { SwitchThumb, Switch as UiSwitch } from '@ui-sdk/react/switch';
+import { cx, focusRing } from './classes';
+import type { SwitchProps } from './controls.types';
 
-export function PreferenceSwitch({
+export type { SwitchProps } from './controls.types';
+
+export function Switch({
   label,
   descriptionId,
   checked,
-  onChange,
-}: {
-  label: string;
-  descriptionId?: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}) {
+  onCheckedChange,
+}: SwitchProps) {
   return (
-    <Switch
+    <UiSwitch
       aria-label={label}
       aria-describedby={descriptionId}
       checked={checked}
-      onCheckedChange={onChange}
+      onCheckedChange={onCheckedChange}
       className={cx(
         'border-border-control bg-surface-sunken data-checked:bg-action-primary rounded-pill relative h-6 w-10 shrink-0 cursor-pointer border',
         focusRing,
       )}
     >
       <SwitchThumb className="bg-text-secondary data-checked:bg-action-on-primary rounded-pill absolute inset-s-0.5 top-0.5 size-4.5 data-checked:inset-s-auto data-checked:inset-e-0.5" />
-    </Switch>
+    </UiSwitch>
   );
 }

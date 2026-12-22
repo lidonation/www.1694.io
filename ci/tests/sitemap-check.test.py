@@ -14,7 +14,9 @@ class SitemapCheck(unittest.TestCase):
         def xml(path):
             return f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{ORIGIN}{path}</loc></url></urlset>'.encode()
         self.assertEqual(check.inventory(xml('/en/dreps/list?page=2'), ORIGIN), [ORIGIN + '/en/dreps/list?page=2'])
-        for path in ['/en/dreps/workflow/profile/new', '/en/dreps/abc/notes', '/en/analytics', '/en/dreps/list?s=private', '/de/learn/cip-1694']:
+        for path in ['/en/sitemap', '/en/learn/cip-1694', '/en/learn/cardano-governance-constitution', '/en/cardano-governance-actions', '/en/cardano-governance-proposals', '/en/cardano-governance-surveys', '/en/cardano-treasury-funded-entities', '/en/cardano-treasury-funded-entities/kijani-labs', '/en/cardano-mbos-groups/intersect']:
+            self.assertEqual(check.inventory(xml(path), ORIGIN), [ORIGIN + path])
+        for path in ['/de/sitemap', '/en/cardano-governance-proposals/1', '/en/cardano-governance-actions?page=2', '/en/cardano-treasury-funded-entities/kijani-labs/edit', '/en/dreps/workflow/profile/new', '/en/dreps/abc/notes', '/en/analytics', '/en/dreps/list?s=private', '/de/learn/cip-1694']:
             with self.assertRaises(ValueError):
                 check.inventory(xml(path), ORIGIN)
         with self.assertRaises(ValueError):

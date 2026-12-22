@@ -62,6 +62,9 @@ export async function buildSitemap({
   urls.add(`${origin}/en/learn/cip-1694`);
   urls.add(`${origin}/en/learn/cardano-governance-constitution`);
   urls.add(`${origin}/en${headerDestinations.surveys}`);
+  urls.add(`${origin}/en${headerDestinations.onChain}`);
+  urls.add(`${origin}/en${headerDestinations.offChain}`);
+  urls.add(`${origin}/en/sitemap`);
   if (entityPages?.directory) urls.add(`${origin}/en${entityDirectoryPath}`);
   // One malformed inventory slug must not take the whole sitemap down.
   for (const slug of entityPages?.profileSlugs ?? [])

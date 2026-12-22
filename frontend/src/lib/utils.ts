@@ -11,6 +11,7 @@ import getEpochParams from '@/services/requests/getEpochParams';
 import { setItemToLocalStorage } from './localStorage';
 import { checkTxExists } from '@/services/requests/checkTxExists';
 import { addressHexToBech32 } from './cardano/address';
+import { prefersReducedMotion } from './motion';
 
 export const sumTestExample = (a, b) => {
   return a + b;
@@ -344,7 +345,7 @@ export const scrollToElement = (e: any, elementId: string) => {
 
     window.scrollTo({
       top: offsetPosition,
-      behavior: 'smooth',
+      behavior: prefersReducedMotion() ? 'instant' : 'smooth',
     });
   }
 };

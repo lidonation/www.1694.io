@@ -25,7 +25,7 @@ const cachedInventory = unstable_cache(
       entityPages: { directory: true, profileSlugs: await getEntitySlugs() },
     });
   },
-  ['public-sitemap-v4'],
+  ['public-sitemap-v5'],
   { revalidate: 3600 },
 );
 

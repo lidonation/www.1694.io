@@ -238,13 +238,15 @@ For an ada-glyph check, inspect a `type-mono` span containing only ₳ in Chromi
 
 `useTheme` from `@/hooks/useTheme` exposes `theme` (`light`, `dark` or
 `system`), `resolvedTheme`, `setTheme`, `isSaved` and `retry`. All consumers
-share one tab-local store. The header theme control and the later Preferences
-dialog must call this hook rather than creating their own state or storage.
-The visible control belongs to the header build ticket, not this foundation.
+share one tab-local store. Anything that shows or changes the theme must use
+this store rather than creating its own state or storage. The visible control is
+the Theme row in Preferences.
 
-The only persisted value is the optional `theme` field in the version-1
-`1694.preferences` local-storage entry. System removes that field, preserving
-sibling preferences, and removes the entry if only `v` remains. Invalid JSON,
+The theme is the optional `theme` field in the version-1 `1694.preferences`
+local-storage entry. Each save also copies the whole entry to the browser's
+settings database (see [Settings database](#settings-database)). Choosing System
+removes that field, preserving sibling preferences, and removes the entry if
+only `v` remains. Invalid JSON,
 unknown versions and invalid theme values fall back to System. No cookie,
 request field or account/session state is used. Storage failures leave the
 choice active in memory for this tab; `isSaved` is false and `retry()` attempts
@@ -259,6 +261,12 @@ serialized as inline JavaScript and must not reference imported helpers. Keep
 Emotion's explicit insertion-point meta in this head: otherwise client module
 initialization can insert an extra meta before the bootstrap and break hydration.
 
+The same bootstrap applies text size (`data-text-size` on `<html>`) and reduced
+motion (`data-motion="reduce"`). CSS animations and transitions follow the
+attribute on their own. JavaScript that animates or scrolls smoothly must ask
+`prefersReducedMotion()` from `@/lib/motion`, which covers both the device
+setting and the preference.
+
 MUI has one CSS-variable palette whose values reference the generated role
 variables. It neither owns `data-theme` nor persists a second preference. Keep
 `storageManager={null}` and `colorSchemeNode={null}` on `AppThemeProvider`.
@@ -268,6 +276,19 @@ color derivations do not darken readable text in dark mode.
 
 Run `pnpm test --maxWorkers=6`, `pnpm typecheck`, `pnpm lint`, `pnpm format`
 and `pnpm build`.
+
+### Settings database
+
+`src/lib/settings` holds the browser's one IndexedDB database for site settings:
+database `1694`, store `settings`, one plain value per key. Never put a draft, a
+signature, a token or account data in it. `createSetting` gives a component one
+validated setting with a fallback; it reads as the fallback until the stored
+value arrives and keeps working for the page when storage is blocked.
+
+Preferences read local storage first, because the first paint needs them
+synchronously. If that entry is missing, the database copy restores it. Cypress
+test isolation does not clear IndexedDB, so `cypress/support/settingsDatabase.ts`
+deletes this database before each test.
 
 ## Icons
 

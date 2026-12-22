@@ -79,6 +79,18 @@ for (const width of [375, 1280]) {
       });
       cy.contains('[role=dialog]', 'Preferences').should('be.visible');
       cy.weblate(`preferences-${mode}-top`);
+      if (mode === 'unavailable') {
+        cy.get('[role=dialog] input[type=search]').type('zzz');
+        cy.contains('[role=dialog]', 'No preference matches').should(
+          'be.visible',
+        );
+        cy.weblate('preferences-no-match');
+        cy.contains('[role=dialog] button', 'Changed (0)').click();
+        cy.get('[role=dialog] input[type=search]').clear();
+        cy.contains('[role=dialog]', 'Nothing changed').should('be.visible');
+        cy.weblate('preferences-nothing-changed');
+        cy.contains('[role=dialog] button', 'Changed (0)').click();
+      }
       cy.contains('[role=dialog] button', 'Expand all').click();
       if (mode === 'available') {
         for (const brand of ['GovTool', 'AdaStat', '1694.io']) {
@@ -118,8 +130,17 @@ for (const width of [375, 1280]) {
           .should('be.visible');
         cy.weblate(`preferences-${mode}-saved`);
       }
-      cy.contains('[role=dialog]', 'Time of day').scrollIntoView();
-      cy.weblate(`preferences-${mode}-bottom`);
+      // Every row is open now, so each needs its own place below the sticky search.
+      for (const [row, state] of [
+        ['Dates', 'dates'],
+        ['Time of day', 'time'],
+        ['Recently visited', 'bottom'],
+      ]) {
+        cy.contains('[role=dialog] h4', row).scrollIntoView({
+          offset: { top: -300, left: 0 },
+        });
+        cy.weblate(`preferences-${mode}-${state}`);
+      }
     });
   }
 }
