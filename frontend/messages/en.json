@@ -196,7 +196,9 @@
     "hideDetails": "Hide answer rate and spread",
     "ratings": "Ratings by option",
     "showRatings": "Show how each option was rated",
-    "hideRatings": "Hide how each option was rated"
+    "hideRatings": "Hide how each option was rated",
+    "answersOf": "{n, number} of {total, number} answers ({share})",
+    "stakeUnavailable": "Stake weighting is not available for this survey right now, so each credential counts once."
   },
   "surveyDetail": {
     "answerSubmission": {

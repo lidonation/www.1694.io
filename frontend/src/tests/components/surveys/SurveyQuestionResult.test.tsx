@@ -104,3 +104,42 @@ test.each(cases)(
     }
   },
 );
+
+test('by stake, rating bars follow the weighted average and the count stays beside it', () => {
+  const average = (option: number, numerator: string) => ({
+    option,
+    average: { numerator, denominator: '100' },
+  });
+  const rated = (mean: number) => ({
+    count: 2,
+    distribution: {},
+    summary: { mean },
+  });
+  render(
+    <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <SurveyQuestionResult
+        question={{
+          question_index: 0,
+          type_tag: 6,
+          answered: 2,
+          abstain: 0,
+          figures: { options: { 0: rated(100), 1: rated(50) } },
+        }}
+        definition={{ question_index: 0, options: ['A', 'B'] }}
+        weighting={{
+          measure: 'stake',
+          epoch: 1,
+          live: true,
+          source: 'drep_voting_power',
+          averages: [average(0, '2500'), average(1, '10000')],
+        }}
+      />
+    </NextIntlClientProvider>,
+  );
+  const [a, b] = screen.getAllByRole('listitem');
+  expect(a).toHaveTextContent(
+    'Weighted average 25 · 2 rated this · Average 100',
+  );
+  expect(a.querySelector('rect')).toHaveAttribute('width', '25');
+  expect(b.querySelector('rect')).toHaveAttribute('width', '100');
+});

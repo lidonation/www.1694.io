@@ -3,7 +3,9 @@ import {
   fraction,
   tallyCount,
   tallyNumber,
+  type SurveyCount,
   type TallyQuestion,
+  type TallyRole,
 } from '@/services/requests/getSurveyTally';
 
 export type ResultDefinition = {
@@ -91,6 +93,31 @@ export function optionIds(
   const known = definition.options?.length ?? (declared <= 100 ? declared : 0);
   for (let i = 0; i < known; i++) ids.add(i);
   return [...ids].sort((a, b) => a - b);
+}
+
+const weightSources = [
+  'drep_voting_power',
+  'pool_active_stake',
+  null,
+  'stakeholder_stake',
+] as const;
+
+export const canWeighRole = (role: number) => Boolean(weightSources[role]);
+
+// The weighted figures for the chosen count, only when their source matches the role.
+export function questionWeighting(
+  row: TallyRole,
+  question: TallyQuestion,
+  count: SurveyCount,
+) {
+  const { weighting } = question;
+  return row.weighted &&
+    weighting &&
+    question.type_tag !== 0 &&
+    weighting.measure === count &&
+    weightSources[row.role] === weighting.source
+    ? weighting
+    : undefined;
 }
 
 function ratingLabels(definition: ResultDefinition): unknown[] {

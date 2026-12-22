@@ -211,18 +211,21 @@ function Ranking({
                   className="border-border-subtle hover:border-action-primary mb-2 flex items-center rounded-lg border"
                 >
                   {handle(option)}
-                  <Button
-                    type="button"
-                    variant="text"
-                    fullWidth
-                    data-rank-focus={`${option}-add`}
-                    aria-label={t('addOption', { option: labels[option]! })}
-                    onClick={() =>
-                      update([...choices, option], option, 'remove')
-                    }
-                  >
-                    {labels[option]} <span aria-hidden="true">＋</span>
-                  </Button>
+                  {/* Long options wrap beside the handle instead of running off a phone. */}
+                  <div className="min-w-0 flex-1 [&_button]:h-auto [&_button]:min-h-10 [&_button]:py-2 [&_button]:wrap-anywhere [&_button]:whitespace-normal">
+                    <Button
+                      type="button"
+                      variant="text"
+                      fullWidth
+                      data-rank-focus={`${option}-add`}
+                      aria-label={t('addOption', { option: labels[option]! })}
+                      onClick={() =>
+                        update([...choices, option], option, 'remove')
+                      }
+                    >
+                      {labels[option]} <span aria-hidden="true">＋</span>
+                    </Button>
+                  </div>
                 </li>
               );
             })}

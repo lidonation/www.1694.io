@@ -196,7 +196,9 @@
     "hideDetails": "Ficha kiwango cha majibu na mtawanyiko",
     "ratings": "Ukadiriaji kwa kila chaguo",
     "showRatings": "Onyesha jinsi kila chaguo lilivyokadiriwa",
-    "hideRatings": "Ficha jinsi kila chaguo lilivyokadiriwa"
+    "hideRatings": "Ficha jinsi kila chaguo lilivyokadiriwa",
+    "answersOf": "majibu {n, number} kati ya {total, number} ({share})",
+    "stakeUnavailable": "Uzani kwa dau haupatikani kwa utafiti huu kwa sasa, kwa hivyo kila kitambulisho kinahesabiwa mara moja."
   },
   "surveyDetail": {
     "answerSubmission": {

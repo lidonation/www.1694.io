@@ -196,7 +196,9 @@
     "hideDetails": "隐藏回答率和分布",
     "ratings": "各选项评分",
     "showRatings": "显示每个选项的评分情况",
-    "hideRatings": "隐藏每个选项的评分情况"
+    "hideRatings": "隐藏每个选项的评分情况",
+    "answersOf": "{total, number} 份回答中的 {n, number} 份（{share}）",
+    "stakeUnavailable": "此调查目前无法按质押量加权，因此每个凭证计为一次。"
   },
   "surveyDetail": {
     "answerSubmission": {

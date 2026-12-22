@@ -196,7 +196,9 @@
     "hideDetails": "回答率と分布を非表示",
     "ratings": "選択肢ごとの評価",
     "showRatings": "各選択肢の評価の内訳を表示",
-    "hideRatings": "各選択肢の評価の内訳を非表示"
+    "hideRatings": "各選択肢の評価の内訳を非表示",
+    "answersOf": "{total, number}件中{n, number}件の回答（{share}）",
+    "stakeUnavailable": "現在このアンケートではステークによる重み付けを利用できないため、認証情報ごとに1票として集計しています。"
   },
   "surveyDetail": {
     "answerSubmission": {

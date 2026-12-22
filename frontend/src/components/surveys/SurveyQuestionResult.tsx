@@ -54,33 +54,34 @@ export function SurveyQuestionResult({
     weighting?.averages?.map(({ option, average }) => [option, average]),
   );
   const weightedShare = (id: number) =>
-    shares.has(id)
-      ? t('weightedShare', { value: ratioText(fractionNumber(shares.get(id))) })
-      : '';
+    t('weightedShare', { value: ratioText(fractionNumber(shares.get(id))) });
   const ratioText = (value: number | null) =>
     value === null ? t('notAvailable') : percent(value);
+  const answers = (n: number, share: string) =>
+    weighting
+      ? t('answersOf', { n, total: question.answered, share })
+      : t('countAndShare', { count: num(n), share });
+  // The bar and the first figure follow the chosen count; the plain count stays beside it.
+  const bar = (id: number, ratio: number, text: (share: string) => string) => ({
+    ratio: weighting ? (fractionNumber(shares.get(id)) ?? 0) : ratio,
+    value: weighting
+      ? `${weightedShare(id)} · ${text(percent(ratio))}`
+      : text(percent(ratio)),
+  });
   const choiceRows = (
     counts: Record<string, number>,
     ranked?: Record<string, number>,
   ): ResultBar[] =>
     optionIds(definition, ranked ?? counts).map((id) => {
       const n = counts[id] ?? 0;
-      const ratio = question.answered ? n / question.answered : 0;
-      const value = t('countAndShare', {
-        count: num(n),
-        share: percent(ratio),
-      });
       return {
         key: String(id),
         label: label(id),
-        ratio,
-        value: [
-          value,
-          ranked && t('rankedBy', { n: ranked[id] ?? 0 }),
-          weightedShare(id),
-        ]
-          .filter(Boolean)
-          .join(' · '),
+        ...bar(id, question.answered ? n / question.answered : 0, (share) =>
+          [answers(n, share), ranked && t('rankedBy', { n: ranked[id] ?? 0 })]
+            .filter(Boolean)
+            .join(' · '),
+        ),
       };
     });
 
@@ -101,11 +102,9 @@ export function SurveyQuestionResult({
         rows.push({
           key: 'none',
           label: t('none'),
-          ratio,
-          value: t('countAndShare', {
-            count: num(parsed.none_selected),
-            share: percent(ratio),
-          }),
+          // The gateway gives no weight for choosing none, so it gets no bar by stake.
+          ratio: weighting ? 0 : ratio,
+          value: answers(parsed.none_selected, percent(ratio)),
         });
       }
       figures = <SurveyResultChart rows={rows} caption={t('choices')} />;
@@ -202,6 +201,14 @@ export function SurveyQuestionResult({
       }));
       figures = (
         <>
+          {weighting && (
+            <p>
+              {t('weightedNumbers', {
+                median: num(weighting.median),
+                mean: num(fractionNumber(weighting.mean)),
+              })}
+            </p>
+          )}
           {parsed.count > 0 && (
             <p>
               {t('numericSummary', {
@@ -210,14 +217,6 @@ export function SurveyQuestionResult({
                 high: num(parsed.highest),
                 q1: num(parsed.q1),
                 q3: num(parsed.q3),
-              })}
-            </p>
-          )}
-          {weighting && (
-            <p>
-              {t('weightedNumbers', {
-                median: num(weighting.median),
-                mean: num(fractionNumber(weighting.mean)),
               })}
             </p>
           )}
@@ -242,17 +241,13 @@ export function SurveyQuestionResult({
         return {
           key: String(id),
           label: label(id),
-          ratio,
-          value: [
+          ...bar(id, ratio, (share) =>
             t('pointsSummary', {
               points: num(n),
-              share: percent(ratio),
+              share,
               givers: parsed.givers[id] ?? 0,
             }),
-            weightedShare(id),
-          ]
-            .filter(Boolean)
-            .join(' · '),
+          ),
         };
       });
       figures = <SurveyResultChart rows={rows} caption={t('points')} />;
@@ -265,12 +260,10 @@ export function SurveyQuestionResult({
           const item = parsed.options[id];
           if (!item?.count) return [];
           const { summary } = item;
-          return [
-            [
-              id,
-              Number('mean' in summary ? summary.mean : summary.median_level),
-            ] as const,
-          ];
+          const level = weighting
+            ? fractionNumber(averages.get(id))
+            : Number('mean' in summary ? summary.mean : summary.median_level);
+          return level === null ? [] : [[id, level] as const];
         }),
       );
       const highest = Math.max(0, ...levels.values());
@@ -283,18 +276,17 @@ export function SurveyQuestionResult({
           ratio:
             level === undefined ? 0 : ratingRatio(definition, level, highest),
           value: [
+            averages.has(id) &&
+              t('weightedAverage', {
+                value: num(fractionNumber(averages.get(id))),
+              }),
             t('rated', { n: item?.count ?? 0 }),
-            item &&
-              level !== undefined &&
+            item?.count &&
               ('mean' in item.summary
                 ? t('average', { value: num(item.summary.mean) })
                 : t('medianRating', {
                     value: levelLabel(item.summary.median_level),
                   })),
-            averages.has(id) &&
-              t('weightedAverage', {
-                value: num(fractionNumber(averages.get(id))),
-              }),
           ]
             .filter(Boolean)
             .join(' · '),

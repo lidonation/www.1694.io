@@ -43,8 +43,8 @@ All 21 were approved as drawn by Darlington on 13 December 2026. The boards and 
 | D3 | Who pays to create | The creator, always. A donation is offered and never pre-ticked | A definition can fill a transaction; sponsoring it invites spam on the platform wallet |
 | D4 | Who pays to answer | The Voting Center rule and counter: the platform wallet pays the first 10 transactions per role and credential (`FeeStore.quota`), counted together with the Voting Center, for DRep, stake pool and committee member answers and for stakeholders delegated to a DRep, whose answers draw on the same stake credential's Voting Center (`delegator`) count. Keyholders, and stakeholders delegated only to a pool, pay their own | One counter is easier to explain and to defend; sponsoring roles that need no DRep delegation would open the wallet to anyone, since a new stake key costs only its deposit |
 | D5 | Which key owns a new survey | The key of the role the creator is signed in with, named on the review: "Only this key can cancel the survey" | The owner must be proven when publishing; using the signed-in key needs no extra step. Native-script owners (teams) are later |
-| D6 | Results shown first | Per role, one per credential, with every question's abstain count: the CIP's output | The CIP says weighting is out of scope and must not be presented as its result |
-| D7 | 1694.io weighting | Offered as a switch on the results: **One per credential** (default), **By stake**, **By square root of stake**. Every weighted view is labelled "1694.io weighting" with its snapshot epoch | The ticket names stake and quadratic; both use the same snapshot and are cheap once stake is read |
+| D6 | The CIP's output | Per role, one per credential, with every question's abstain count. Always shown beside the weighted figure (D7) | The CIP says weighting is out of scope and must not be presented as its result |
+| D7 | 1694.io weighting | Offered as a switch on the results: **One per credential**, **By stake** (the first view, set by Darlington 2026-12-22), **By square root of stake**. Every weighted view is labelled "1694.io weighting" with its snapshot epoch | The ticket names stake and quadratic; both use the same snapshot and are cheap once stake is read |
 | D8 | Results of an open public survey | Shown, labelled "Counted so far · provisional", re-verified at the end epoch | The answers are already public on chain; hiding them only on 1694.io protects nothing |
 | D9 | Sealed surveys: which Drand chain and round | Drand **quicknet** only (chain hash `52db9ba7…4e971`, a round every 3 seconds). The builder sets the reveal round to the first round after the end of the end epoch; the creator may choose a later reveal, never an earlier one | One pinned chain keeps decryption checkable; revealing before the close would leak answers while people can still answer |
 | D10 | A respondent's own sealed answer | Kept in their browser only and shown as "Your sealed answer, kept in this browser" until the reveal | Nobody, not even the respondent, can read the ciphertext before the round; a local copy is the only way to show it |
@@ -223,10 +223,10 @@ Loading; no answers yet ("No answers counted yet"); provisional; final; not yet 
 
 ### 10.4 1694.io weighting
 
-A switch above the results, **Count: One per credential · By stake · By square root of stake** (D7). Choosing a weighted view:
+A switch above the results, **Count: One per credential · By stake · By square root of stake** (D7). It opens **By stake** when a role that may answer can be weighed, otherwise **One per credential**. If stake cannot be read, the page opens on **One per credential** and says so; choosing **By stake** then shows the failure. A weighted view:
 
-- adds a banner: "1694.io weighting, not a CIP-179 result. {measure} at epoch {n}." While open, `n` is the current epoch and "live"; after the close, the end epoch snapshot;
-- shows weighted figures next to, never instead of, the counts. Per type: single choice, multi-select and ranking first preferences as weighted shares; points as points times weight, as shares of the weighted total; numeric range as the weighted median and weighted mean; rating as the weighted average per option; custom not weighted.
+- adds one banner above the questions: "1694.io weighting, not a CIP-179 result. {measure} at epoch {n}." While open, `n` is the current epoch and "live"; after the close, the end epoch snapshot;
+- puts the weighted figure first and draws the bars and the folded findings from it, with the counts beside it, never left out. Per type: single choice, multi-select and ranking first preferences as weighted shares; points as points times weight, as shares of the weighted total; numeric range as the weighted median and weighted mean; rating as the weighted average per option; custom not weighted.
 
 | Role | Measure for "By stake" |
 |---|---|

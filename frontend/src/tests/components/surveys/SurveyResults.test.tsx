@@ -255,7 +255,7 @@ test('does not present a gateway failure as an empty tally', async () => {
   expect(screen.queryByText('No answers counted yet')).not.toBeInTheDocument();
 });
 
-test('displays weighted shares beside counts only with matching snapshot provenance', async () => {
+test('opens by stake, with the bar and finding on the weighted share and the count beside it', async () => {
   const [drep, stakeholder] = tally.data.roles;
   const weighted = {
     epoch: 99,
@@ -272,55 +272,55 @@ test('displays weighted shares beside counts only with matching snapshot provena
       },
     ],
   };
-  read
-    .mockReset()
-    .mockResolvedValueOnce(tally)
-    .mockResolvedValueOnce({
-      ...tally,
-      data: {
-        ...tally.data,
-        roles: [
-          {
-            ...drep,
-            weighted: true,
-            questions: [{ ...drep.questions[0], weighting: weighted }],
+  read.mockReset().mockImplementation(async (_tx, _index, count) =>
+    count !== 'stake'
+      ? tally
+      : {
+          ...tally,
+          data: {
+            ...tally.data,
+            roles: [
+              {
+                ...drep,
+                weighted: true,
+                questions: [{ ...drep.questions[0], weighting: weighted }],
+              },
+              {
+                ...stakeholder,
+                weighted: true,
+                questions: [
+                  { ...stakeholder.questions[0], weighting: weighted },
+                ],
+              },
+            ],
           },
-          {
-            ...stakeholder,
-            weighted: true,
-            questions: [{ ...stakeholder.questions[0], weighting: weighted }],
-          },
-        ],
-      },
-    });
+        },
+  );
   show();
   const tallyLink = { name: /Download tally CSV/i };
   expect(await screen.findByRole('link', tallyLink)).toHaveAttribute(
     'href',
-    expect.stringMatching(/\/tally\.csv$/),
-  );
-  fireEvent.click(await screen.findByRole('radio', { name: 'By stake' }));
-  const all = await screen.findByRole('tabpanel', { name: 'All roles' });
-  expect(screen.getByRole('link', tallyLink)).toHaveAttribute(
-    'href',
     expect.stringMatching(/\/tally\.csv\?count=stake$/),
   );
-  const drepPanel = within(all).getByRole('region', { name: 'DReps' });
-  const stakeholderPanel = within(all).getByRole('region', {
-    name: 'Stakeholders',
-  });
-  expect(read).toHaveBeenLastCalledWith(
+  expect(screen.getByRole('radio', { name: 'By stake' })).toBeChecked();
+  expect(read).toHaveBeenCalledExactlyOnceWith(
     tx,
     0,
     'stake',
     expect.any(AbortSignal),
   );
+  const all = screen.getByRole('tabpanel', { name: 'All roles' });
+  expect(within(all).getAllByText(/By stake at epoch 99/)).toHaveLength(1);
+  const drepPanel = within(all).getByRole('region', { name: 'DReps' });
+  const stakeholderPanel = within(all).getByRole('region', {
+    name: 'Stakeholders',
+  });
+  const width = () =>
+    Number(drepPanel.querySelector('svg rect')!.getAttribute('width'));
   expect(
-    within(drepPanel).getByText(/By stake at epoch 99/),
+    within(drepPanel).getByText('Weighted share: 90% · 2 of 3 answers (66.7%)'),
   ).toBeInTheDocument();
-  expect(
-    within(drepPanel).getByText(/2 · 66.7% · Weighted share: 90%/),
-  ).toBeInTheDocument();
+  expect(width()).toBeCloseTo(90, 0);
   expect(
     within(stakeholderPanel).queryByText(/Weighted share/),
   ).not.toBeInTheDocument();
@@ -329,6 +329,53 @@ test('displays weighted shares beside counts only with matching snapshot provena
       'Weighting is not available for these answers.',
     ),
   ).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '1. Where next?' }));
+  expect(screen.getByText('DReps: East leads with 90%')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: '1. Where next?' }));
+
+  fireEvent.click(screen.getByRole('radio', { name: 'One per credential' }));
+  expect(await screen.findByText('2 · 66.7%')).toBeInTheDocument();
+  expect(screen.queryByText(/By stake at epoch/)).not.toBeInTheDocument();
+  expect(screen.getByRole('link', tallyLink)).toHaveAttribute(
+    'href',
+    expect.stringMatching(/\/tally\.csv$/),
+  );
+});
+
+test('shows the plain count when stake cannot be read, and the failure only when asked for', async () => {
+  read.mockReset().mockImplementation(async (_tx, _index, count) => {
+    if (count === 'stake') throw new Error('503');
+    return tally;
+  });
+  show();
+  expect(
+    await screen.findByText(/Stake weighting is not available/),
+  ).toBeVisible();
+  expect(screen.getByText('2 · 66.7%')).toBeInTheDocument();
+  expect(
+    screen.getByRole('radio', { name: 'One per credential' }),
+  ).toBeChecked();
+  expect(
+    screen.queryByText('Survey results are unavailable'),
+  ).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('radio', { name: 'By stake' }));
+  expect(
+    await screen.findByText('Survey results are unavailable'),
+  ).toBeVisible();
+});
+
+test('starts with one per credential when no role that may answer can be weighed', async () => {
+  read.mockReset().mockResolvedValue(tally);
+  show({ eligible_roles: [2, 4] });
+  expect(
+    await screen.findByRole('radio', { name: 'One per credential' }),
+  ).toBeChecked();
+  expect(read).toHaveBeenCalledExactlyOnceWith(
+    tx,
+    0,
+    'credential',
+    expect.any(AbortSignal),
+  );
 });
 
 test('folds a long survey to one finding per role, and opens every question at once', async () => {

@@ -196,7 +196,9 @@
     "hideDetails": "Antwortquote und Verteilung ausblenden",
     "ratings": "Bewertungen je Option",
     "showRatings": "Bewertungen jeder Option anzeigen",
-    "hideRatings": "Bewertungen jeder Option ausblenden"
+    "hideRatings": "Bewertungen jeder Option ausblenden",
+    "answersOf": "{n, number} von {total, number} Antworten ({share})",
+    "stakeUnavailable": "Die Gewichtung nach Stake ist für diese Umfrage derzeit nicht verfügbar, daher zählt jeder Berechtigungsnachweis einmal."
   },
   "surveyDetail": {
     "answerSubmission": {

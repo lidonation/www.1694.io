@@ -196,7 +196,9 @@
     "hideDetails": "Ẩn tỷ lệ trả lời và phân bố",
     "ratings": "Đánh giá theo lựa chọn",
     "showRatings": "Hiện cách từng lựa chọn được đánh giá",
-    "hideRatings": "Ẩn cách từng lựa chọn được đánh giá"
+    "hideRatings": "Ẩn cách từng lựa chọn được đánh giá",
+    "answersOf": "{n, number} trên {total, number} câu trả lời ({share})",
+    "stakeUnavailable": "Hiện chưa có trọng số theo lượng stake cho khảo sát này, nên mỗi thông tin xác thực được tính một lần."
   },
   "surveyDetail": {
     "answerSubmission": {

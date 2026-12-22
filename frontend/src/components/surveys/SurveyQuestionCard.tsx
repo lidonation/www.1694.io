@@ -5,13 +5,19 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { cx, focusRing } from '@/components/ui/classes';
 import type { TallyQuestion } from '@/services/requests/getSurveyTally';
 import {
+  fractionNumber,
   levelName,
   optionIds,
   resultFigures,
   type ResultDefinition,
 } from './surveyResultFigures';
 
-type Group = { role: number; name: string; question: TallyQuestion };
+type Group = {
+  role: number;
+  name: string;
+  question: TallyQuestion;
+  weighting?: TallyQuestion['weighting'];
+};
 
 // One line per role, so a folded question still says what people answered.
 function useFinding(definition: ResultDefinition) {
@@ -36,8 +42,24 @@ function useFinding(definition: ResultDefinition) {
       ? t('findingTied', { n: top.length })
       : t('findingLead', { option: label(Number(top[0])), value: text(best) });
   }
-  return (question: TallyQuestion) => {
+  return ({ question, weighting }: Group) => {
     if (!question.answered) return null;
+    if (weighting) {
+      const { shares, averages, median, mean } = weighting;
+      if (median != null)
+        return t('weightedNumbers', {
+          median: num(median),
+          mean: num(fractionNumber(mean) ?? median),
+        });
+      const scores: Record<string, number> = {};
+      for (const { option, share } of shares ?? [])
+        if (share) scores[option] = fractionNumber(share) ?? 0;
+      for (const { option, average } of averages ?? [])
+        if (average) scores[option] = fractionNumber(average) ?? 0;
+      return averages || Object.values(scores).some(Boolean)
+        ? leader(scores, averages ? num : percent)
+        : null;
+    }
     let data;
     try {
       data = resultFigures(question);
@@ -102,8 +124,9 @@ export function SurveyQuestionCard({
   const id = useId();
   const finding = useFinding(definition);
   const number = definition.question_index + 1;
-  const findings = groups.flatMap(({ name, role, question }) => {
-    const text = finding(question);
+  const findings = groups.flatMap((group) => {
+    const { name, role } = group;
+    const text = finding(group);
     return text ? [{ role, name, text }] : [];
   });
   return (
