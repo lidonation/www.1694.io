@@ -14,9 +14,12 @@ export function SitemapDirectory() {
   const locale = useLocale();
   const { footerLinks } = useSiteDisplay();
   const [query, setQuery] = useState('');
-  const needle = query.trim().toLocaleLowerCase(locale);
+  // Vietnamese and Japanese input can arrive decomposed; the messages are composed.
+  const fold = (value: string) =>
+    value.normalize('NFC').toLocaleLowerCase(locale);
+  const needle = fold(query.trim());
   const matches = (...values: string[]) =>
-    values.join(' ').toLocaleLowerCase(locale).includes(needle);
+    fold(values.join('\n')).includes(needle);
 
   const label = ({ key, name }: Pick<SitemapLink, 'key' | 'name'>) =>
     name ?? t(`links.${key}`);
@@ -45,6 +48,7 @@ export function SitemapDirectory() {
   const found = groups
     .flatMap((group) => group.links)
     .reduce((sum, link) => sum + 1 + (link.children?.length ?? 0), 0);
+  const result = found ? t('found', { count: found }) : t('none');
 
   const anchor = (link: Pick<SitemapLink, 'key' | 'name' | 'href'>) => (
     <Link href={link.href} external={link.href.startsWith('https://')}>
@@ -65,7 +69,7 @@ export function SitemapDirectory() {
         className="type-body-small text-text-secondary mt-space-2 min-h-6"
         aria-live="polite"
       >
-        {needle ? (found ? t('found', { count: found }) : t('none')) : null}
+        {needle ? result : null}
       </p>
       <div className="mt-4 columns-1 gap-10 sm:columns-2 lg:columns-4">
         {groups.map((group) => (
