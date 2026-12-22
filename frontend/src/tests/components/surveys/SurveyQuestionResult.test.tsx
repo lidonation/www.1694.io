@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { expect, test } from 'vitest';
 import messages from '../../../../messages/en.json';
+import { ratingRatio } from '@/components/surveys/surveyResultFigures';
 import { SurveyQuestionResult } from '@/components/surveys/SurveyQuestionResult';
 
 // Concrete gateway field names with the counts from Spec 26's seven type vectors.
@@ -142,4 +143,16 @@ test('by stake, rating bars follow the weighted average and the count stays besi
   );
   expect(a.querySelector('rect')).toHaveAttribute('width', '25');
   expect(b.querySelector('rect')).toHaveAttribute('width', '100');
+});
+
+test.each([
+  [{ kind: 'numeric', min: 0, max: 10 }, 2, 0.2],
+  [{ kind: 'numeric', min: -5, max: 5 }, -2.5, 0.25],
+  [{ kind: 'count', count: 5 }, 0, 0.2],
+  [{ kind: 'labels', labels: ['Low', 'High'] }, 1, 1],
+  [undefined, 2, 0.5],
+])('draws a rating against its scale: %j', (scale, value, ratio) => {
+  expect(
+    ratingRatio({ question_index: 0, spec: { scale } }, value, 4),
+  ).toBeCloseTo(ratio);
 });

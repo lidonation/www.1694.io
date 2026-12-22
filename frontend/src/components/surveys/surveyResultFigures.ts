@@ -82,6 +82,14 @@ export function resultFigures(question: TallyQuestion) {
   }
 }
 
+export function tryFigures(question: TallyQuestion) {
+  try {
+    return resultFigures(question);
+  } catch {
+    return null;
+  }
+}
+
 export function optionIds(
   definition: ResultDefinition,
   observed: Record<string, unknown>,
@@ -138,15 +146,35 @@ export function levelName(
   return typeof label === 'string' ? label : null;
 }
 
+// The lowest and highest rating a scale allows, when it says so.
+function ratingBounds(definition: ResultDefinition) {
+  const labels = ratingLabels(definition).length;
+  if (labels) return { low: 0, high: labels - 1, step: 1 };
+  const scale = definition.spec?.scale;
+  if (!scale || typeof scale !== 'object') return null;
+  if ('count' in scale) {
+    const count = Number(scale.count);
+    return count >= 2 ? { low: 0, high: count - 1, step: 1 } : null;
+  }
+  if (!('min' in scale && 'max' in scale)) return null;
+  const low = Number(scale.min);
+  const high = Number(scale.max);
+  return Number.isFinite(low) && high > low ? { low, high, step: 0 } : null;
+}
+
 // How full to draw a rating bar: its place on the scale, or against the
-// highest-rated option when the scale has no usable bounds.
+// highest-rated option when the scale has no usable bounds. Level scales start
+// at one step, so the lowest level still shows.
 export function ratingRatio(
   definition: ResultDefinition,
   value: number,
   highest: number,
 ) {
-  const labels = ratingLabels(definition).length;
-  if (labels) return (value + 1) / labels;
+  const bounds = ratingBounds(definition);
+  if (bounds) {
+    const { low, high, step } = bounds;
+    return (value - low + step) / (high - low + step);
+  }
   return highest > 0 ? value / highest : 0;
 }
 

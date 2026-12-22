@@ -18,6 +18,7 @@ import { SurveyCsvLinks } from './SurveyResponses';
 import {
   canWeighRole,
   questionWeighting,
+  tryFigures,
   type ResultDefinition,
 } from './surveyResultFigures';
 
@@ -55,6 +56,8 @@ export function SurveyResults(props: {
   survey: SurveyResultsDetail;
   drandRoundDate?: Date;
   rule?: (questionIndex: number) => ReactNode;
+  // The options as asked, for a question with no figures to list them.
+  options?: (questionIndex: number) => ReactNode;
   // The questions as asked, for every state that has no figures to show.
   questions?: ReactNode;
 }) {
@@ -70,6 +73,7 @@ function ResultsRead({
   survey,
   drandRoundDate,
   rule,
+  options,
   questions,
 }: Parameters<typeof SurveyResults>[0]) {
   const t = useTranslations('surveyResults');
@@ -113,13 +117,13 @@ function ResultsRead({
     retry: false,
   });
   const preferred = useQuery({ ...tallyQuery(requested), enabled: !blocked });
-  // Nobody asked for stake, so when it cannot be read show the plain count
-  // instead of an error. Choosing By stake still reports the failure.
+  // Nobody asked for stake, so when it cannot be read, or read again after an
+  // answer, show the plain count instead of an error. Choosing By stake still
+  // reports the failure.
   const fellBack =
     !chosen &&
     requested !== 'credential' &&
-    !preferred.data &&
-    preferred.errorUpdateCount > 0;
+    (preferred.isError || (!preferred.data && preferred.errorUpdateCount > 0));
   const plain = useQuery({
     ...tallyQuery('credential'),
     enabled: !blocked && fellBack,
@@ -134,7 +138,12 @@ function ResultsRead({
       </div>
     );
   if (result.data?.data === null && !result.isError)
-    return <StatePanel title={t('unsupported')}>{null}</StatePanel>;
+    return (
+      <div className="space-y-6">
+        <StatePanel title={t('unsupported')}>{null}</StatePanel>
+        {questions}
+      </div>
+    );
 
   const data = !result.isError ? result.data?.data : undefined;
   const sealed = knownSealed || data?.phase === 'sealed';
@@ -305,6 +314,11 @@ function ResultsRead({
                   setOpened((state) => ({ ...state, [index]: !open }))
                 }
               >
+                {!groups.some(
+                  ({ question }) =>
+                    (question.answered || question.abstain) &&
+                    tryFigures(question),
+                ) && options?.(index)}
                 {groups.map(({ role, name, question, weighting }) => (
                   <section
                     key={role}
@@ -387,7 +401,7 @@ function ResultsRead({
           />
         </div>
       )}
-      {!sealed && (data || chosen) && (
+      {!sealed && (data || chosen || result.isError) && (
         <RadioGroup
           horizontal
           label={t('count')}

@@ -12,7 +12,7 @@ import {
   levelName,
   optionIds,
   ratingRatio,
-  resultFigures,
+  tryFigures,
   type ResultDefinition,
 } from './surveyResultFigures';
 
@@ -339,12 +339,4 @@ export function SurveyQuestionResult({
       {figures}
     </div>
   );
-}
-
-function tryFigures(question: TallyQuestion) {
-  try {
-    return resultFigures(question);
-  } catch {
-    return null;
-  }
 }

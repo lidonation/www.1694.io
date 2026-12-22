@@ -30,6 +30,7 @@ import type { SurveyAnswerDraft } from './surveyAnswerDraft';
 import { SurveyResults } from './SurveyResults';
 import { SurveyResponses } from './SurveyResponses';
 import {
+  QuestionOptions,
   QuestionRule,
   SurveyDefinition,
   SurveyQuestions,
@@ -386,14 +387,6 @@ function AvailableSurvey({
               )}
             </Fact>
           </dl>
-          <SurveyLinkedActions
-            links={survey.linked_actions}
-            canAnswer={
-              state === 'unknown' || state === 'unsupported'
-                ? null
-                : open && interpretable
-            }
-          />
           {open && (
             <div className="mb-6">
               {survey.source === 'voting-center' && !stakeholderHere ? (
@@ -439,20 +432,27 @@ function AvailableSurvey({
               )}
             </div>
           )}
-
-          {interpretable && (
-            <nav
-              aria-label={t('jump')}
-              className="flex flex-wrap gap-x-5 gap-y-2"
-            >
+          <SurveyLinkedActions
+            links={survey.linked_actions}
+            canAnswer={
+              state === 'unknown' || state === 'unsupported'
+                ? null
+                : open && interpretable
+            }
+          />
+          <nav
+            aria-label={t('jump')}
+            className="flex flex-wrap gap-x-5 gap-y-2"
+          >
+            {interpretable && (
               <a className={jumpLink} href="#survey-responses">
                 {t('whoAnswered')}
               </a>
-              <a className={jumpLink} href="#survey-record">
-                {t('record')}
-              </a>
-            </nav>
-          )}
+            )}
+            <a className={jumpLink} href="#survey-record">
+              {t('record')}
+            </a>
+          </nav>
         </aside>
         <div
           className={cx(
@@ -570,9 +570,29 @@ function AvailableSurvey({
                 )
               );
             }}
+            options={(index) => {
+              const question = survey.questions.find(
+                (item) => item.question_index === index,
+              );
+              return (
+                question && (
+                  <QuestionOptions
+                    survey={survey}
+                    presentation={presentation}
+                    question={question}
+                  />
+                )
+              );
+            }}
             questions={
               interpretable && !editing ? (
-                <SurveyQuestions survey={survey} presentation={presentation} />
+                <section>
+                  <h2 className="sr-only">{t('questions')}</h2>
+                  <SurveyQuestions
+                    survey={survey}
+                    presentation={presentation}
+                  />
+                </section>
               ) : undefined
             }
           />
@@ -580,7 +600,8 @@ function AvailableSurvey({
             <section id="survey-responses" className="scroll-mt-24 space-y-4">
               <h2 className="type-title-md">{t('whoAnswered')}</h2>
               <SurveyResponses
-                key={`${ref}:${state === 'cancelled'}`}
+                // A new answer starts again from the first page with no filters, where its receipt is watched.
+                key={`${ref}:${state === 'cancelled'}:${receipt?.hash}`}
                 survey={survey}
                 revealDate={reveals}
                 cancelled={state === 'cancelled'}

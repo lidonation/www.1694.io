@@ -8,7 +8,7 @@ import {
   fractionNumber,
   levelName,
   optionIds,
-  resultFigures,
+  tryFigures,
   type ResultDefinition,
 } from './surveyResultFigures';
 
@@ -60,12 +60,8 @@ function useFinding(definition: ResultDefinition) {
         ? leader(scores, averages ? num : percent)
         : null;
     }
-    let data;
-    try {
-      data = resultFigures(question);
-    } catch {
-      return null;
-    }
+    const data = tryFigures(question);
+    if (!data) return null;
     const share = (n: number) => percent(n / question.answered);
     switch (data.tag) {
       case 1:

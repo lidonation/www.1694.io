@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { expect, test, vi } from 'vitest';
 import messages from '../../../../messages/en.json';
@@ -72,10 +72,14 @@ function show(
   render(
     <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
       <QueryClientProvider client={client}>
-        <SurveyResults survey={{ ...survey, ...overrides }} />
+        <SurveyResults
+          survey={{ ...survey, ...overrides }}
+          options={(index) => <p>Options as asked: {index}</p>}
+        />
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
+  return client;
 }
 
 test('one tally read supplies separate role figures, abstains and a matching chart/table view', async () => {
@@ -362,6 +366,36 @@ test('shows the plain count when stake cannot be read, and the failure only when
   expect(
     await screen.findByText('Survey results are unavailable'),
   ).toBeVisible();
+});
+
+test('keeps results on screen when stake loads once and a later refresh fails', async () => {
+  read.mockReset().mockResolvedValue(tally);
+  const client = show();
+  expect(await screen.findByRole('radio', { name: 'By stake' })).toBeChecked();
+  read.mockImplementation(async (_tx, _index, count) => {
+    if (count === 'stake') throw new Error('503');
+    return tally;
+  });
+  await act(() => client.invalidateQueries({ queryKey: ['survey-tally'] }));
+  expect(
+    await screen.findByText(/Stake weighting is not available/),
+  ).toBeVisible();
+  expect(
+    screen.getByRole('radio', { name: 'One per credential' }),
+  ).toBeChecked();
+  expect(screen.getByText('2 · 66.7%')).toBeInTheDocument();
+});
+
+test('lists the options of a question nobody has answered', async () => {
+  read.mockReset().mockResolvedValue(tally);
+  show({
+    questions: [
+      survey.questions[0],
+      { question_index: 1, prompt: 'And then?', options: ['North'] },
+    ],
+  });
+  expect(await screen.findByText('Options as asked: 1')).toBeVisible();
+  expect(screen.queryByText('Options as asked: 0')).not.toBeInTheDocument();
 });
 
 test('starts with one per credential when no role that may answer can be weighed', async () => {

@@ -197,6 +197,21 @@ export function surveyQuestionText(
   return { prompt: external?.prompt, options: external?.options };
 }
 
+export function QuestionOptions({
+  survey,
+  presentation,
+  question,
+}: {
+  survey: Pick<Survey, 'content_anchor'>;
+  presentation: SurveyPresentation;
+  question: SurveyQuestion;
+}) {
+  const count = question.option_count ?? 0;
+  if (count <= 0) return null;
+  const { options } = surveyQuestionText(survey, presentation, question);
+  return <SurveyOptions options={options} count={count} />;
+}
+
 export function SurveyQuestions({
   survey,
   presentation,
@@ -210,11 +225,7 @@ export function SurveyQuestions({
       {survey.questions.map((question) => {
         const number = question.question_index + 1;
         const numbered = t('questionNumber', { number });
-        const { prompt, options } = surveyQuestionText(
-          survey,
-          presentation,
-          question,
-        );
+        const { prompt } = surveyQuestionText(survey, presentation, question);
         return (
           <li
             key={question.question_index}
@@ -237,12 +248,11 @@ export function SurveyQuestions({
             <p className="text-text-secondary mt-2">
               <QuestionRule question={question} />
             </p>
-            {(question.option_count ?? 0) > 0 && (
-              <SurveyOptions
-                options={options}
-                count={question.option_count ?? 0}
-              />
-            )}
+            <QuestionOptions
+              survey={survey}
+              presentation={presentation}
+              question={question}
+            />
           </li>
         );
       })}
