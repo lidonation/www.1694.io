@@ -352,6 +352,15 @@ export async function startArchiveFixture(origin) {
       }));
       return;
     }
+    // One action has a rendered preview card; the others use the default card.
+    if (
+      request.method === "GET" &&
+      path.pathname === `/og/governance-action/${actionFixture.record.id}`
+    ) {
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(JSON.stringify({ hash: actionFixture.ogImageHash }));
+      return;
+    }
     if (request.method === "GET" && path.pathname.startsWith("/governance-actions/")) {
       const id = path.pathname.slice("/governance-actions/".length);
       if (id === actionFixture.record.id) {
