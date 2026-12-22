@@ -46,6 +46,7 @@ import { PulseFiltersControls } from './PulseFiltersControls';
 import type { PulseSelection } from './filter.types';
 import { resolvePulseFilters } from '@/services/requests/pulseSelections';
 import './pulse.css';
+import { prefersReducedMotion } from '@/lib/motion';
 const control = cx(
   'type-label min-h-11 cursor-pointer rounded-pill px-3',
   outlinedControl,
@@ -220,9 +221,7 @@ export function PulseFeed({
 function scrollToNewest(feed: HTMLDivElement | null) {
   feed?.querySelector('[data-pulse-cursor]')?.scrollIntoView({
     block: 'start',
-    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? 'instant'
-      : 'smooth',
+    behavior: prefersReducedMotion() ? 'instant' : 'smooth',
   });
 }
 function PulseSession({

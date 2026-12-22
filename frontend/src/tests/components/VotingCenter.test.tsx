@@ -112,15 +112,23 @@ const failed = (status: number) => ({
   isAxiosError: true,
   response: { status },
 });
-vi.mock('@/hooks/usePreferences', () => ({
-  usePreferences: () => ({
-    preferences: {
-      adaAmounts: 'short',
-      dates: 'date',
-      explorer: 'cardanoscan',
+vi.mock('@/hooks/usePreferences', async (importActual) => {
+  const actual = await importActual<typeof import('@/hooks/usePreferences')>();
+  return {
+    usePreferences: () => {
+      const store = actual.usePreferences();
+      return {
+        ...store,
+        preferences: {
+          ...store.preferences,
+          adaAmounts: 'short',
+          dates: 'date',
+          explorer: 'cardanoscan',
+        },
+      };
     },
-  }),
-}));
+  };
+});
 vi.mock('@/services/requests/governanceActions', () => ({
   getGovernanceActions: async () => ({
     kind: 'ok',
