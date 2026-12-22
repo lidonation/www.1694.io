@@ -8,8 +8,10 @@ import { DataSource } from 'typeorm';
 import { z } from 'zod';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { gatewayDrepNames } from '../drep/gateway-drep-names';
+import { mapBounded } from '../governance/gateway-actions';
 import { committeeReadNetwork } from '../governance/committee-epoch';
 import { ActionSurveysService } from './action-surveys.service';
+import { presentationTitle } from './definition-transaction';
 import {
   GatewaySurveys,
   type GatewayListQuery,
@@ -29,7 +31,14 @@ import { weightSurveyTally } from './survey-weighted-tally';
 const failedPresentationTtlMs = 5_000;
 const maxFailedPresentations = 256;
 const maxPresentationFetches = 8;
+/** Naming leaves document slots free for the survey a visitor is opening. */
+const maxNameFetches = maxPresentationFetches / 2;
 const maxWeightedTallies = 2;
+/** The longest a list waits on platform documents to name their actions. */
+const platformNameDeadlineMs = 3_000;
+const namedAction = z.object({
+  governanceActionId: z.string().regex(/^[0-9a-f]{64}#\d{1,5}$/),
+});
 /** A linked-only list reads every matching survey; this bounds that walk. */
 const maxLinkedPages = 10;
 /** How long list close estimates share one read of the current epoch. */
@@ -99,13 +108,13 @@ export class SurveysReadService {
       linked ? this.linkedPage(filters) : this.surveys.list(filters),
       this.closeClock(),
     ]);
-    return {
-      ...page,
-      data: page.data.map((survey) => ({
+    const data = await this.nameActions(
+      page.data.map((survey) => ({
         ...this.classify(survey, platform),
         closes_at: closesAt(survey.end_epoch),
       })),
-    };
+    );
+    return { ...page, data };
   }
 
   private currentEpoch() {
@@ -168,7 +177,8 @@ export class SurveysReadService {
   async detail(tx: string, index: number) {
     const item = await this.surveys.detail(tx, index);
     const survey = this.classify(item.data, this.actionSurveys.source().owner);
-    const [closes_at, owner_name] = await Promise.all([
+    const [[named], closes_at, owner_name] = await Promise.all([
+      this.nameActions([survey]),
       this.closeEstimate(survey.end_epoch, item.epoch),
       survey.source === 'voting-center'
         ? platformName
@@ -177,7 +187,7 @@ export class SurveysReadService {
             survey.epoch ?? item.epoch,
           ),
     ]);
-    return { ...item, data: { ...survey, closes_at, owner_name } };
+    return { ...item, data: { ...named, closes_at, owner_name } };
   }
 
   async tally(tx: string, index: number, measure?: SurveyWeightMeasure) {
@@ -212,7 +222,12 @@ export class SurveysReadService {
     const { data } = await this.surveys.detail(tx, index);
     if (data.spec_version !== SURVEY_VERSION || !data.content_anchor)
       return unavailablePresentation;
-    const anchor = data.content_anchor;
+    return this.readDocument(data.content_anchor);
+  }
+
+  private async readDocument(
+    anchor: NonNullable<GatewaySurvey['content_anchor']>,
+  ): Promise<SurveyPresentation> {
     const key = `${anchor.hash}:${anchor.url}`;
     const pending = this.pendingPresentations.get(key);
     if (pending !== undefined) return pending;
@@ -246,6 +261,40 @@ export class SurveysReadService {
       });
     this.pendingPresentations.set(key, read);
     return read;
+  }
+
+  /**
+   * A platform survey's text lives in its content document, so it has no title
+   * on chain and no action link. Both come from the action the document names.
+   * A document not read in time leaves its row as the gateway gave it.
+   */
+  private async nameActions<T extends GatewaySurvey & { source: SurveyOrigin }>(
+    rows: T[],
+  ): Promise<(T & { action_ref?: string })[]> {
+    const named: (T & { action_ref?: string })[] = [...rows];
+    let timer: NodeJS.Timeout | undefined;
+    const deadline = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, platformNameDeadlineMs);
+    });
+    const platform = rows.flatMap((row, i) =>
+      row.source === 'voting-center' && row.content_anchor
+        ? [{ i, row, anchor: row.content_anchor }]
+        : [],
+    );
+    const reads = mapBounded(
+      platform,
+      async ({ i, row, anchor }) => {
+        const { document } = await this.readDocument(anchor);
+        const parsed = namedAction.safeParse(document);
+        if (!parsed.success) return;
+        const ref = parsed.data.governanceActionId;
+        named[i] = { ...row, title: presentationTitle(ref), action_ref: ref };
+      },
+      maxNameFetches,
+    );
+    await Promise.race([reads, deadline]);
+    clearTimeout(timer);
+    return [...named];
   }
 
   private classify<T extends GatewaySurvey>(

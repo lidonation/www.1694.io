@@ -246,7 +246,7 @@
         "backend/src/runtime-config/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
-      "default": "Preview CI true; base Helm false, used by production.",
+      "default": "Preview CI true; base Helm false, production values true.",
       "unset": "Off unless exactly true (empty is off at the consumer).",
       "timing": "Backend request; env fixed for process lifetime",
       "coupling": "Preview CI alias; gates sentiment read projection, not voting.",

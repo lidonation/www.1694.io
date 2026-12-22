@@ -33,8 +33,9 @@ and the [gateway cutover](../specs/remove-chain-sync.md).
 `GET /voting-center/actions/{tx_hash}#{index}/sentiment` is authenticated and
 `no-store`. It returns `{ action, network, pool }`; `pool` is only requested for
 an authenticated SPO's own pool. It is off unless
-`ACTION_SENTIMENT_READ_ENABLED=true`. Do not enable it until the maintained
-gateway can serve and continuously refresh the stored data below.
+`ACTION_SENTIMENT_READ_ENABLED=true`. Preview CI and `chart/values.prod.yaml`
+set it. The gateway must serve and continuously refresh the stored data below;
+where it does not, the read answers 503 and the page says so.
 
 The app reads the platform surveys for the action from the gateway: the
 surveys the platform key owns whose content hash is the action's presentation

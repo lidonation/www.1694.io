@@ -6657,6 +6657,9 @@
       "privateNotes": "{count, plural, one {# private Notiz wurde nur an DReps gesendet.} other {# private Notizen wurden nur an DReps gesendet.}}",
       "notCounted": "Nicht gezählt: {walletsWithoutDrep, number} Wallets ohne DRep-Delegation und {votingBodyAnswers, number} Antworten der Abstimmungsgremien.",
       "noSurvey": "Für diese Aktion ist noch keine Umfrage bereit.",
+      "share": "Teile deine Meinung",
+      "beFirst": "Noch keine Stimmen von Stake-Berechtigten",
+      "beFirstBody": "Gib als erste Person Ja, Nein oder Enthalten zu dieser Governance-Aktion an.",
       "differs": "Deine Stimme weicht vom Netzwerk ab"
     },
     "read": {
@@ -7019,6 +7022,7 @@
       "endEpoch": "Umfrageende entspricht dem Ablauf der Aktion"
     },
     "surveys": "CIP 0179: Umfragen & Abstimmungen",
+    "stakeholderPoll": "Meinung der Stake-Berechtigten zur Governance-Aktion {action}",
     "noSurveys": "Diese Aktion ist mit keiner Umfrage verknüpft.",
     "loadingSurveys": "Verknüpfte Umfragen werden geladen…",
     "listUnavailable": "Verknüpfte Umfragen sind nicht verfügbar.",

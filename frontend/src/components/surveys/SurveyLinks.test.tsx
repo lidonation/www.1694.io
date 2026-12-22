@@ -7,7 +7,7 @@ import messages from '../../../messages/en.json';
 import {
   checkSurveyAnchor,
   getActionSurveys,
-  getActionSurveySelection,
+  getActionAssignment,
   getLinkKit,
 } from '@/services/requests/surveyLinks';
 import { surveyListRow } from '@/services/requests/surveys.contract';
@@ -29,7 +29,7 @@ vi.mock('@/services/requests/surveyLinks', async (original) => ({
   checkSurveyAnchor: vi.fn(),
   getLinkKit: vi.fn(),
   getActionSurveys: vi.fn(),
-  getActionSurveySelection: vi.fn(),
+  getActionAssignment: vi.fn(),
 }));
 
 const tx = 'a'.repeat(64);
@@ -170,9 +170,14 @@ test.each([
         },
       ].map((row) => surveyListRow.parse(row)),
     );
-    vi.mocked(getActionSurveySelection).mockResolvedValueOnce([
-      { txHash: tx, index: 1 },
-    ]);
+    const platform = { txHash: 'c'.repeat(64), index: 0, source: 'platform' };
+    vi.mocked(getActionAssignment).mockResolvedValueOnce({
+      action: `${action}#1`,
+      drep: { txHash: tx, index: 1 },
+      stakeholder: platform,
+      spo: null,
+      committee: null,
+    });
     wrapper(<ActionSurveys action={`${action}#1`} voting expiry={618} />);
     const selected = await screen.findByText('Used by the Voting Center');
     expect(selected.closest('li')).toHaveTextContent('Second survey');
@@ -183,6 +188,17 @@ test.each([
       .replace('{surveyEpoch}', '617')
       .replace('{actionEpoch}', '618');
     expect(screen.getByText(failure)).toBeVisible();
+    // A survey linked for DReps only leaves stakeholders on our own poll.
+    expect(
+      screen.getByRole('link', {
+        name: `Stakeholders view on gov action ${action}#1`,
+      }),
+    ).toHaveAttribute(
+      'href',
+      expect.stringContaining(
+        `/cardano-governance-surveys/${platform.txHash}/0`,
+      ),
+    );
   },
 );
 

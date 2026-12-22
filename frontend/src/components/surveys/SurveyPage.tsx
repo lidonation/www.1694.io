@@ -149,10 +149,15 @@ function AvailableSurvey({
     !(surveyRole === 'drep' && scriptDRep);
   const identityKey =
     identity && JSON.stringify([identity.role, identity.credential]);
+  // Stakeholders answer our own polls here; the voting bodies use the Voting Center.
+  const stakeholderHere =
+    survey.source === 'voting-center' &&
+    Boolean(survey.eligible_roles?.includes(roles.indexOf('stakeholder'))) &&
+    (!role || role === 'stakeholder' || role === 'keyholder');
   const answerable =
     open &&
     interpretable &&
-    survey.source === 'cip179' &&
+    (survey.source === 'cip179' || stakeholderHere) &&
     !requiredCustom &&
     (survey.submission_mode === 0 || survey.submission_mode === 1);
   const editing = Boolean(
@@ -165,9 +170,12 @@ function AvailableSurvey({
   }
   const external =
     presentation.status === 'verified' ? presentation.document : undefined;
-  const title = survey.content_anchor
-    ? external?.title || survey.title
-    : survey.title;
+  // The read API titles a Voting Center survey by the action it serves, over
+  // whatever wording its published document carries.
+  const title =
+    survey.content_anchor && !survey.action_ref
+      ? external?.title || survey.title
+      : survey.title;
   const description = survey.content_anchor
     ? external?.description || survey.description
     : survey.description;
@@ -178,8 +186,12 @@ function AvailableSurvey({
   const closeDate = close && !Number.isNaN(close.valueOf()) ? close : null;
   const reveals = quicknetDate(survey);
   const link = survey.linked_actions.find((action) => action.valid);
-  const actionId =
-    link && canonicalGovernanceActionId(`${link.tx_hash}#${link.index}`);
+  const servedRef = link ? `${link.tx_hash}#${link.index}` : survey.action_ref;
+  const actionId = servedRef
+    ? canonicalGovernanceActionId(servedRef)
+    : undefined;
+  const forVoters =
+    actionId && survey.eligible_roles?.includes(roles.indexOf('drep'));
   const ref = `${survey.tx_hash}#${survey.survey_index}`;
   const sealed = survey.submission_mode === 1;
   const answerTiming = survey.drand_round
@@ -236,7 +248,12 @@ function AvailableSurvey({
   }
   const { intro, more } = splitDescription(description);
   const access = (() => {
-    if (open && survey.source === 'voting-center' && actionId)
+    if (
+      open &&
+      survey.source === 'voting-center' &&
+      !stakeholderHere &&
+      actionId
+    )
       return t('votingCenter');
     if (!answerable) return t('viewOnly');
     if (session.isPending || session.isError)
@@ -367,7 +384,7 @@ function AvailableSurvey({
       />
       {open && (
         <div className="mb-6">
-          {survey.source === 'voting-center' ? (
+          {survey.source === 'voting-center' && !stakeholderHere ? (
             actionId ? (
               <Button href={`/voting-center/actions/${actionId}`}>
                 {t('votingCenter')}
@@ -380,7 +397,11 @@ function AvailableSurvey({
           ) : !answerable ? null : session.isPending ||
             session.isError ? null : (
             <SurveyAnswerAccess
-              tags={survey.eligible_roles}
+              tags={
+                stakeholderHere
+                  ? [roles.indexOf('stakeholder')]
+                  : survey.eligible_roles
+              }
               session={identity}
               scriptDRep={scriptDRep}
               onAnswer={() => {
@@ -391,6 +412,17 @@ function AvailableSurvey({
                 requestAnimationFrame(() => questionHeading.current?.focus());
               }}
             />
+          )}
+          {/* Signed out, we cannot tell a DRep, who answers with their vote. */}
+          {stakeholderHere && forVoters && !session.isPending && !role && (
+            <div className="mt-3">
+              <Button
+                variant="text"
+                href={`/voting-center/actions/${actionId}`}
+              >
+                {t('votingCenter')}
+              </Button>
+            </div>
           )}
         </div>
       )}

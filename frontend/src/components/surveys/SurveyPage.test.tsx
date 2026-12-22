@@ -1227,3 +1227,43 @@ test.each(['site', 'role'] as const)(
     expect(signVotingFees).not.toHaveBeenCalled();
   },
 );
+
+const actionRef = `${'e'.repeat(64)}#0`;
+const ownPoll = {
+  source: 'voting-center',
+  eligible_roles: [0, 3],
+  content_anchor: { url: 'ipfs://poll', hash },
+  title: `Stakeholders view on gov action ${actionRef}`,
+  action_ref: actionRef,
+};
+test.each([
+  ['stakeholder', true, false],
+  ['delegator', true, false],
+  ['drep', false, true],
+  [undefined, false, true],
+])(
+  'our own poll, signed in as %s: answers here %s, Voting Center %s',
+  (role, answers, votingCenter) => {
+    session.read.mockReturnValue({
+      data: role ? { role, credential: 'fixture-key' } : undefined,
+    });
+    show(ownPoll, 'verified');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      ownPoll.title,
+    );
+    expect(
+      Boolean(
+        screen.queryByRole('button', { name: messages.surveyDetail.answer }),
+      ),
+    ).toBe(answers);
+    const link = screen.queryByRole('link', {
+      name: messages.surveyDetail.votingCenter,
+    });
+    expect(Boolean(link)).toBe(votingCenter);
+    if (link)
+      expect(link).toHaveAttribute(
+        'href',
+        expect.stringContaining('/voting-center/actions/gov_action1'),
+      );
+  },
+);

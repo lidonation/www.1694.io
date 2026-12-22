@@ -6683,6 +6683,9 @@
       "privateNotes": "{count, plural, one {# private note was sent to DReps only.} other {# private notes were sent to DReps only.}}",
       "notCounted": "Not counted: {walletsWithoutDrep, number} wallets without DRep delegation and {votingBodyAnswers, number} voting-body answers.",
       "noSurvey": "No survey is ready for this action yet.",
+      "share": "Share your view",
+      "beFirst": "No stakeholder views yet",
+      "beFirstBody": "Be the first to say Yes, No or Abstain on this governance action.",
       "differs": "Your vote differs from the network"
     },
     "assist": {
@@ -7019,6 +7022,7 @@
       "endEpoch": "Survey close matches action expiry"
     },
     "surveys": "CIP 0179 Surveys & Polls",
+    "stakeholderPoll": "Stakeholders view on gov action {action}",
     "noSurveys": "No surveys are linked to this action.",
     "loadingSurveys": "Loading linked surveys…",
     "listUnavailable": "Linked surveys are unavailable.",

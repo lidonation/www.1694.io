@@ -32,8 +32,9 @@ export const surveyInvalidReasons = [
   'unsupported_version',
 ] as const;
 
-export const surveyPath = (row: SurveyListRow) =>
-  `/cardano-governance-surveys/${row.tx_hash}/${row.survey_index}`;
+export const surveyPath = (
+  row: Pick<SurveyListRow, 'tx_hash' | 'survey_index'>,
+) => `/cardano-governance-surveys/${row.tx_hash}/${row.survey_index}`;
 
 /** Known roles in CIP order, once each; unknown codes are left out. */
 export function surveyRoles(row: SurveyListRow) {

@@ -6657,6 +6657,9 @@
       "privateNotes": "{count, number} 条私密备注仅发送给 DRep。",
       "notCounted": "未计入：{walletsWithoutDrep, number} 个未委托给 DRep 的钱包及 {votingBodyAnswers, number} 条投票机构的回答。",
       "noSurvey": "此行动尚无可用调查。",
+      "share": "分享你的看法",
+      "beFirst": "还没有权益持有者的意见",
+      "beFirstBody": "成为第一个对此治理行动表示赞成、反对或弃权的人。",
       "differs": "你的投票与全网意见不同"
     },
     "read": {
@@ -7019,6 +7022,7 @@
       "endEpoch": "调查结束时间与行动到期时间一致"
     },
     "surveys": "CIP 0179 调查和投票",
+    "stakeholderPoll": "权益持有者对治理行动 {action} 的看法",
     "noSurveys": "此行动没有关联调查。",
     "loadingSurveys": "正在加载关联调查…",
     "listUnavailable": "无法获取关联调查。",
