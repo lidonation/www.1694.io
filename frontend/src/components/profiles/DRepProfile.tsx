@@ -21,11 +21,13 @@ import {
   publicMetadataUrl,
 } from './ProfileDetails';
 import { ProfileFigures } from './ProfileFigures';
-import type { DRepParticipation } from '../../../types/profile-api';
 import { ProfileScorecard } from './ProfileScorecard';
 import type { RationaleRateState } from '../../../types/drep-scorecard';
 import { ProfileTreasury } from './ProfileTreasury';
-import { ProfileParticipation } from '@/components/atoms/ProfileParticipation';
+import {
+  ProfileParticipation,
+  type ParticipationState,
+} from '@/components/atoms/ProfileParticipation';
 import { authoredProfileName } from '@/lib/profileIdentity';
 import { profileKind, type MetadataState } from './profileStates';
 
@@ -69,9 +71,6 @@ export function DRepProfile({
   claimAction,
   ownerContent,
   participation,
-  participationData,
-  participationLoading,
-  participationFailed,
   rationale,
   frame,
   content,
@@ -84,10 +83,7 @@ export function DRepProfile({
   isDelegated?: boolean;
   claimAction?: ReactNode;
   ownerContent?: ReactNode;
-  participation?: ReactNode;
-  participationData?: DRepParticipation;
-  participationLoading?: boolean;
-  participationFailed?: boolean;
+  participation?: ParticipationState;
   rationale?: RationaleRateState;
   frame?: ProfileOverviewChrome;
   content?: ReactNode;
@@ -143,9 +139,7 @@ export function DRepProfile({
         <>
           <ProfileScorecard
             drepId={drep.view || ''}
-            participation={participationData}
-            participationLoading={participationLoading}
-            participationFailed={participationFailed}
+            participation={participation}
             rationale={rationale}
           />
           {!drep.retired && (
@@ -217,9 +211,7 @@ export function DRepProfile({
         <ProfileFigures
           drep={drep}
           automatic={automatic}
-          participation={
-            participation || <ProfileParticipation loading={false} />
-          }
+          participation={<ProfileParticipation {...participation} />}
         />
       </div>
       {frame?.band}
