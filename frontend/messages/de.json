@@ -481,6 +481,7 @@
     "proposals": "Vorschläge",
     "analytics": "Analysen",
     "pulse": "Puls",
+    "learn": "Lernen",
     "offChain": "Off chain",
     "onChain": "On chain",
     "surveys": "Umfragen & Abstimmungen",
@@ -515,7 +516,7 @@
     "exploreMenu": {
       "treasuryAnalytics": "Treasury-Analysen",
       "drepAnalytics": "DRep-Analysen",
-      "actionAnalytics": "Aktions-Analysen",
+      "actionAnalytics": "Aktionsanalysen",
       "votingBodies": "Abstimmungsgremien",
       "governance": "Governance & Abstimmung",
       "records": "Verzeichnisse & Lernen",
