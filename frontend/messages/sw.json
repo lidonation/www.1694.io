@@ -6572,6 +6572,8 @@
       "witnessRefused": "Ushahidi haukusomeka au haulingani na muamala huu.",
       "signatureRefused": "Sahihi haikuweza kuthibitishwa kwa muamala huu.",
       "sendFailed": "Si miamala yote iliyotumwa. Pakia tena ili uhakiki hali ya sasa kabla ya kujaribu tena.",
+      "sendUnknown": "Hatukuweza kuthibitisha kama miamala yako ilitumwa. Bado inaweza kufika kwenye mnyororo. Hakiki tena baada ya dakika chache kabla ya kutia saini tena.",
+      "sendingHelp": "Hii inaweza kuchukua dakika moja au mbili. Acha ukurasa huu ukiwa wazi.",
       "state": {
         "awaiting_signature": "Inasubiri sahihi",
         "ready": "Sahihi imethibitishwa",
