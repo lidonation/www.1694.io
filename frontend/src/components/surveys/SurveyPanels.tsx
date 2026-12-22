@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import type {
   Survey,
@@ -197,6 +197,21 @@ export function surveyQuestionText(
   return { prompt: external?.prompt, options: external?.options };
 }
 
+export function QuestionOptions({
+  survey,
+  presentation,
+  question,
+}: {
+  survey: Pick<Survey, 'content_anchor'>;
+  presentation: SurveyPresentation;
+  question: SurveyQuestion;
+}) {
+  const count = question.option_count ?? 0;
+  if (count <= 0) return null;
+  const { options } = surveyQuestionText(survey, presentation, question);
+  return <SurveyOptions options={options} count={count} />;
+}
+
 export function SurveyQuestions({
   survey,
   presentation,
@@ -210,11 +225,7 @@ export function SurveyQuestions({
       {survey.questions.map((question) => {
         const number = question.question_index + 1;
         const numbered = t('questionNumber', { number });
-        const { prompt, options } = surveyQuestionText(
-          survey,
-          presentation,
-          question,
-        );
+        const { prompt } = surveyQuestionText(survey, presentation, question);
         return (
           <li
             key={question.question_index}
@@ -237,12 +248,11 @@ export function SurveyQuestions({
             <p className="text-text-secondary mt-2">
               <QuestionRule question={question} />
             </p>
-            {(question.option_count ?? 0) > 0 && (
-              <SurveyOptions
-                options={options}
-                count={question.option_count ?? 0}
-              />
-            )}
+            <QuestionOptions
+              survey={survey}
+              presentation={presentation}
+              question={question}
+            />
           </li>
         );
       })}
@@ -253,9 +263,11 @@ export function SurveyQuestions({
 export function SurveyDefinition({
   survey,
   presentation,
+  children,
 }: {
   survey: Survey;
   presentation: SurveyPresentation;
+  children?: ReactNode;
 }) {
   const definition = survey.spec_version === 5 ? survey : survey.raw_payload;
   const t = useTranslations('surveyDetail');
@@ -264,17 +276,18 @@ export function SurveyDefinition({
     <div className="grid min-w-0 gap-4 wrap-anywhere">
       <dl className="grid gap-3">
         <div>
-          <dt>{t('version')}</dt>
+          <dt className="text-text-secondary">{t('version')}</dt>
           <dd>{survey.spec_version ?? t('unknown')}</dd>
         </div>
         <div>
-          <dt>{t('owner')}</dt>
+          <dt className="text-text-secondary">{t('owner')}</dt>
           <dd>
+            {survey.owner_name && <p>{survey.owner_name}</p>}
             <code>{survey.owner?.hash ?? t('unknown')}</code>
           </dd>
         </div>
         <div>
-          <dt>{t('recorded')}</dt>
+          <dt className="text-text-secondary">{t('recorded')}</dt>
           <dd>
             <code>
               {survey.tx_hash}#{survey.survey_index}
@@ -283,7 +296,7 @@ export function SurveyDefinition({
         </div>
         {survey.content_anchor && (
           <div>
-            <dt>{t('anchor')}</dt>
+            <dt className="text-text-secondary">{t('anchor')}</dt>
             <dd>
               {survey.content_anchor.url}
               <br />
@@ -294,9 +307,12 @@ export function SurveyDefinition({
           </div>
         )}
       </dl>
+      {children}
       {survey.spec_version === 5 && survey.questions.length > 0 && (
-        <div>
-          <h3 className="type-title-sm">{t('methods')}</h3>
+        <details>
+          <summary className="type-label text-action-primary cursor-pointer py-2">
+            {t('methods')}
+          </summary>
           <ul>
             {survey.questions.map((q) => (
               <li key={q.question_index}>
@@ -307,20 +323,24 @@ export function SurveyDefinition({
               </li>
             ))}
           </ul>
-        </div>
+        </details>
       )}
-      <div>
-        <h3 className="type-title-sm">{t('json')}</h3>
+      <details>
+        <summary className="type-label text-action-primary cursor-pointer py-2">
+          {t('json')}
+        </summary>
         <pre className="bg-surface-sunken p-3 wrap-anywhere whitespace-pre-wrap">
           {definition ? JSON.stringify(definition, null, 2) : t('unknown')}
         </pre>
-      </div>
-      <div>
-        <h3 className="type-title-sm">{t('cbor')}</h3>
+      </details>
+      <details>
+        <summary className="type-label text-action-primary cursor-pointer py-2">
+          {t('cbor')}
+        </summary>
         <p className="bg-surface-sunken p-3 font-mono wrap-anywhere">
           {cbor ?? t('unknown')}
         </p>
-      </div>
+      </details>
     </div>
   );
 }

@@ -1,6 +1,9 @@
 const hash = 'a'.repeat(64);
 
 beforeEach(() => {
+  // The detail page reads these in the browser; only its server read is timed here.
+  for (const read of ['tally', 'response-records', 'answer-progress'])
+    cy.intercept(`**/surveys/*/*/${read}*`, { statusCode: 503, body: {} });
   cy.intercept('GET', '**/surveys/govtool?*', { data: [], next_cursor: null });
   cy.intercept('GET', '**/surveys?*', (request) => request.continue());
 });

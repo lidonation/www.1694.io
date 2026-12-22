@@ -2,7 +2,7 @@
 
 | Ticket | Status | Code baseline | Design source |
 | --- | --- | --- | --- |
-| [#562](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/562) | Section 6.1 sort order implemented in [!1254](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/1254) | `b6c0d136a` for list ordering; `89738a5` for the original design | [Penpot: 42 Surveys](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=803f9c8d-fdc0-81e3-8009-1768c6825fe5&page-id=7e98148d-9e0c-5b2e-817a-7b5a809b4b28) |
+| [#562](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/562) | Section 6.1 sort order implemented in [!1254](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/1254); the one-page survey (6.2, 10.4, 11) in [!1613](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/1613) | `b6c0d136a` for list ordering; `1ab2b7914` for the one-page survey; `89738a5` for the original design | [Penpot: 42 Surveys](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=803f9c8d-fdc0-81e3-8009-1768c6825fe5&page-id=7e98148d-9e0c-5b2e-817a-7b5a809b4b28) |
 
 Original design: a survey module on [CIP-179](https://cips.cardano.org/cip/CIP-0179) so anyone eligible can read, answer, create, cancel and link any on-chain survey, not only the Yes/No/Abstain signal the Voting Center uses. Written 13 December 2026 against `dev` at `89738a5` and the CIP text at commit [`8e0fe4f3`](https://github.com/cardano-foundation/CIPs/tree/8e0fe4f3f4/CIP-0179) (8 December 2026, schema version 5, status Proposed). No code changed.
 
@@ -43,8 +43,8 @@ All 21 were approved as drawn by Darlington on 13 December 2026. The boards and 
 | D3 | Who pays to create | The creator, always. A donation is offered and never pre-ticked | A definition can fill a transaction; sponsoring it invites spam on the platform wallet |
 | D4 | Who pays to answer | The Voting Center rule and counter: the platform wallet pays the first 10 transactions per role and credential (`FeeStore.quota`), counted together with the Voting Center, for DRep, stake pool and committee member answers and for stakeholders delegated to a DRep, whose answers draw on the same stake credential's Voting Center (`delegator`) count. Keyholders, and stakeholders delegated only to a pool, pay their own | One counter is easier to explain and to defend; sponsoring roles that need no DRep delegation would open the wallet to anyone, since a new stake key costs only its deposit |
 | D5 | Which key owns a new survey | The key of the role the creator is signed in with, named on the review: "Only this key can cancel the survey" | The owner must be proven when publishing; using the signed-in key needs no extra step. Native-script owners (teams) are later |
-| D6 | Results shown first | Per role, one per credential, with every question's abstain count: the CIP's output | The CIP says weighting is out of scope and must not be presented as its result |
-| D7 | 1694.io weighting | Offered as a switch on the results: **One per credential** (default), **By stake**, **By square root of stake**. Every weighted view is labelled "1694.io weighting" with its snapshot epoch | The ticket names stake and quadratic; both use the same snapshot and are cheap once stake is read |
+| D6 | The CIP's output | Per role, one per credential, with every question's abstain count. Always shown beside the weighted figure (D7) | The CIP says weighting is out of scope and must not be presented as its result |
+| D7 | 1694.io weighting | Offered as a switch on the results: **One per credential**, **By stake** (the first view, set by Darlington 2026-12-22), **By square root of stake**. Every weighted view is labelled "1694.io weighting" with its snapshot epoch | The ticket names stake and quadratic; both use the same snapshot and are cheap once stake is read |
 | D8 | Results of an open public survey | Shown, labelled "Counted so far · provisional", re-verified at the end epoch | The answers are already public on chain; hiding them only on 1694.io protects nothing |
 | D9 | Sealed surveys: which Drand chain and round | Drand **quicknet** only (chain hash `52db9ba7…4e971`, a round every 3 seconds). The builder sets the reveal round to the first round after the end of the end epoch; the creator may choose a later reveal, never an earlier one | One pinned chain keeps decryption checkable; revealing before the close would leak answers while people can still answer |
 | D10 | A respondent's own sealed answer | Kept in their browser only and shown as "Your sealed answer, kept in this browser" until the reveal | Nobody, not even the respondent, can read the ciphertext before the round; a local copy is the only way to show it |
@@ -65,7 +65,7 @@ All 21 were approved as drawn by Darlington on 13 December 2026. The boards and 
 | Route | What it is | Who |
 |---|---|---|
 | `/[locale]/cardano-governance-surveys` | The list (section 6.1) | Everyone |
-| `/[locale]/cardano-governance-surveys/{tx_hash}/{index}` | One survey, tabs **Questions · Results · Responses · Definition** (section 6.2) | Everyone; answering needs a sign-in |
+| `/[locale]/cardano-governance-surveys/{tx_hash}/{index}` | One survey on one page: results, **Who answered** and **On-chain record** (section 6.2) | Everyone; answering needs a sign-in |
 | `/[locale]/cardano-governance-surveys/new` | The builder (section 12) | Signed in |
 | `/[locale]/cardano-governance-surveys/link` | The link kit and **Check an anchor** (section 13) | Everyone |
 
@@ -102,7 +102,9 @@ Title **Surveys**, one sentence: "Surveys and polls recorded on Cardano under CI
 
 **Header facts**, always in this order: title; description; status badge; "Who may answer" (roles in words, with "Your role: Stakeholder" when signed in); "Closes" (end epoch, date estimate, time left); "Answers" (**Public** or **Sealed until** date and round); "Owner" (credential, with a DRep, pool or committee name when 1694.io knows one; "1694.io Voting Center" for the platform key); "Linked to" (actions, section 13.4); "Recorded in" (transaction and index, copy). The **Answer this survey** button sits under the facts, or the reason it is not offered.
 
-**Tabs.** **Questions** (read-only, or the form when answering), **Results** (section 10), **Responses** (section 11), **Definition** (spec version, raw JSON and CBOR, the content anchor with its hash check, the owner, the payload's transaction).
+**One page, no section tabs** (design A, chosen by Darlington 2026-12-22). In order: the description in full; the results, one card per question with its rule, result and head-to-head (section 10); **Who answered** (section 11); **On-chain record** (spec version, owner, reference, link kit, question methods, raw JSON and CBOR, and the content anchor with its hash check). On desktop the header facts and the answer button sit in a side rail that stays in view, with links to the last two sections. A survey with more than four questions opens the first card and folds the rest to one line per role ("DReps: East leads with 66.7%"), with **Open all questions**. When there are no figures to show, the questions and their options are listed as asked.
+
+**Answering is unchanged** by this layout. **Answer this survey** opens the form of section 8.2 above the results, at the page width it had before, and the facts return to a row. After the answer is confirmed the form closes and focus moves to the receipt in **Who answered**.
 
 | State | What the page shows |
 |---|---|
@@ -113,7 +115,7 @@ Title **Surveys**, one sentence: "Surveys and polls recorded on Cardano under CI
 | External content does not match | Same as unavailable, with "The text at {URI} does not match the hash recorded on chain, so it is not shown." |
 | Closed | Final results (once the gateway has re-checked roles at the end epoch); no answer button; "Closed at the end of epoch 613" |
 | Closed, not yet final | "Closed. Results are being checked: roles are re-verified at the end of epoch 613" |
-| Cancelled | Badge **Cancelled**, "Cancelled by its owner on {date} (transaction …). None of its answers are counted." Results tab shows no tally, only the count of answers received; Responses still lists them, each "Not counted: survey cancelled" |
+| Cancelled | Badge **Cancelled**, "Cancelled by its owner on {date} (transaction …). None of its answers are counted." The results show no tally; **Who answered** still lists them, each "Not counted: survey cancelled" |
 | Unsupported version | "This survey uses CIP-179 version {n}. 1694.io reads version 5, so it is shown as recorded and not counted." Questions not rendered; Definition shows the raw payload |
 | Not valid | "This survey is not valid under CIP-179: {reason in words}. Answers to it are not counted." Reasons in words for every gateway `invalid_reason` (section 16.3) |
 | Gateway unavailable | As in the list, on the page body; the header is not drawn from cache |
@@ -124,7 +126,7 @@ Every question shows its number, its prompt, a **Required** badge when `required
 
 | Tag | Type | Rule shown under the prompt | Answer control | Errors in the form | Result |
 |---|---|---|---|---|---|
-| 0 | Custom | "Answered in a format defined by {method document}" | None on 1694.io (D14); link to the method document | "1694.io cannot answer this question" | Answer count only, and the raw values in Responses |
+| 0 | Custom | "Answered in a format defined by {method document}" | None on 1694.io (D14); link to the method document | "1694.io cannot answer this question" | Answer count only, and the raw values in Who answered |
 | 1 | Single choice | "Choose one" | Radio list | — | Bar per option: count and share of those who answered; abstain count |
 | 2 | Multi-select | "Choose {min} to {max}" / "Choose up to {max}, or none" when min is 0 | Checkboxes and, when min is 0, **None of these** (a deliberate answer, not abstain) | "Choose at least {min}" · "Choose at most {max}" | Bar per option: share of answering respondents who chose it; **None of these** count; abstain |
 | 3 | Ranking | "Rank {min} to {max}, most preferred first" | Two lists: **Your ranking** (numbered) and **Not ranked**. Each option has **Add**, **Move up**, **Move down**, **Remove** buttons; dragging is an extra, never the only way | "Rank at least {min}" · "Rank at most {max}" | First preferences per option; how many ranked each; a pairwise table ("{A} ranked above {B} by 41 of 63") under **Show head-to-head** |
@@ -189,7 +191,7 @@ Every state of spec 21 section 9, with "answer" for "signal": preparing, waiting
 | `role_lost_at_end_epoch` | — | "Not counted: at the end of epoch {n} this credential was no longer a {role}. The CIP checks every role again when the survey closes" | "Excluded at the close: no longer a {role} at the end of epoch {n}" |
 | `unsupported_version`, `malformed`, `self_reference`, `survey_not_found`, `survey_invalid` | — | — | Listed under **Unreadable answers** with the reason; not linked to a respondent |
 
-A respondent who loses their role at the end epoch is shown, never silently dropped: the row stays in Responses with **Excluded at the close**, and the results header gives the count: "12 answers excluded at the close because the role was no longer held."
+A respondent who loses their role at the end epoch is shown, never silently dropped: the row stays in Who answered with **Excluded at the close**, and the results header gives the count: "12 answers excluded at the close because the role was no longer held."
 
 ## 9. Sealed surveys
 
@@ -207,7 +209,7 @@ A respondent who loses their role at the end epoch is shown, never silently drop
 
 The CIP's output: per role, how many answered, and per question the result and the abstain count. A role tab row (**All roles**, then each eligible role with its count: "DReps 64 · Stakeholders 1,912") sits above the questions. **All roles** shows each role as its own row inside each question; roles are never summed into one figure by default, because the CIP gives them no common unit.
 
-Under the tab row, one line on what is counted: "Latest answer per credential and role · {n} answers counted · {k} not counted (see Responses)". While open: "Counted so far · provisional. Roles are checked again when the survey closes." After the close: "Final · roles re-checked at the end of epoch {n}."
+Under the tab row, one line on what is counted: "Latest answer per credential and role · {n} answers counted · {k} not counted (see Who answered)". While open: "Counted so far · provisional. Roles are checked again when the survey closes." After the close: "Final · roles re-checked at the end of epoch {n}."
 
 Non-participants are never shown as abstaining: abstain is "answered the survey and skipped this question".
 
@@ -221,10 +223,10 @@ Loading; no answers yet ("No answers counted yet"); provisional; final; not yet 
 
 ### 10.4 1694.io weighting
 
-A switch above the results, **Count: One per credential · By stake · By square root of stake** (D7). Choosing a weighted view:
+A switch above the results, **Count: One per credential · By stake · By square root of stake** (D7). It opens **By stake** when a role that may answer can be weighed, otherwise **One per credential**. If stake cannot be read, the page opens on **One per credential** and says so; choosing **By stake** then shows the failure. A weighted view:
 
-- adds a banner: "1694.io weighting, not a CIP-179 result. {measure} at epoch {n}." While open, `n` is the current epoch and "live"; after the close, the end epoch snapshot;
-- shows weighted figures next to, never instead of, the counts. Per type: single choice, multi-select and ranking first preferences as weighted shares; points as points times weight, as shares of the weighted total; numeric range as the weighted median and weighted mean; rating as the weighted average per option; custom not weighted.
+- adds one banner above the questions: "1694.io weighting, not a CIP-179 result. {measure} at epoch {n}." While open, `n` is the current epoch and "live"; after the close, the end epoch snapshot;
+- puts the weighted figure first and draws the bars and the folded findings from it, with the counts beside it, never left out. Per type: single choice, multi-select and ranking first preferences as weighted shares; points as points times weight, as shares of the weighted total; numeric range as the weighted median and weighted mean; rating as the weighted average per option; custom not weighted.
 
 | Role | Measure for "By stake" |
 |---|---|
@@ -240,11 +242,11 @@ Shares (`shares[].share`), means (`mean`) and rating averages (`averages[].avera
 
 ### 10.5 Export
 
-**Download CSV** on Results and Responses. One row per response, including excluded and replaced ones: survey reference, role, credential kind and hash, transaction, slot, position, counted or excluded, exclusion reason (the gateway's name and the words), latest or replaced, phase, and one column per question with the answer as recorded (option indices and labels). Sealed answers before the round: the ciphertext's hash only. A second file, **Tally CSV**, has the per role, per question figures of section 10.2, plus weighted shares when a weighted view is on, with the measure and epoch in the header row.
+**Download responses CSV** in Who answered and **Download tally CSV** under the results. One row per response, including excluded and replaced ones: survey reference, role, credential kind and hash, transaction, slot, position, counted or excluded, exclusion reason (the gateway's name and the words), latest or replaced, phase, and one column per question with the answer as recorded (option indices and labels). Sealed answers before the round: the ciphertext's hash only. A second file, **Tally CSV**, has the per role, per question figures of section 10.2, plus weighted shares when a weighted view is on, with the measure and epoch in the header row.
 
 ## 11. Responses
 
-A table from 768 px, cards on a phone: credential (with a DRep, pool or committee name when 1694.io knows one), role, when, status (**Counted**, **Replaced**, **Not counted: {reason}**, **Sealed**, **Excluded at the close**), the answer in short, the rationale link. Filters: role, status, reason. A count of rows per reason sits above the table. **Unreadable answers** (section 8.4, last row) are a separate list under the table.
+One row per response at every width: name or short credential, role, when, and status (**Counted**, **Replaced**, **Not counted**, **Sealed**, **Excluded at the close**). A row opens to the reason it was not counted, every answer in full, the rationale link, the credential and the transaction. Filters: role, status, reason. A count of rows per reason sits above the list. **Unreadable answers** (section 8.4, last row) are a separate list under it.
 
 ## 12. Creating a survey
 
@@ -297,7 +299,7 @@ Offered only to the owner, signed in with the owner's key, before the end epoch:
 - Version 5 is pinned (D19). The gateway records `spec_version` on every survey and response; 1694.io renders, answers and tallies only version 5.
 - A response uses its survey's version, always. When 1694.io adds a version, it keeps writing version 5 answers to version 5 surveys.
 - **Migration**, when a new version is published: (1) the gateway decodes it and keeps its own reasons; (2) the module adds an adapter per version behind `SurveyProvider`, so pages do not change; (3) the builder writes the new version only after Preview interop with one other tool; (4) older versions stay readable for good. Nothing is stored by 1694.io, so there is no data to migrate.
-- The interop URNs of the CIP's method registry are shown on the Definition tab, never written to metadata.
+- The interop URNs of the CIP's method registry are shown in On-chain record, never written to metadata.
 
 ## 16. Data the build needs
 
@@ -309,7 +311,7 @@ Offered only to the owner, signed in with the owner's key, before the end epoch:
 | Tally | Responses only (`counted`, `latest`) | `surveys/{tx}/{index}/tally`: per role, per question, the figures of section 10.2, plus counts per exclusion reason, as one read at one slot |
 | Sealed answers | Stored, excluded as `sealed_not_revealed`; the survey read gives only mode 0 or 1 | The Drand chain hash, round and padding on the survey read (the page and the browser encryption need them); decrypt after the round (D21), validate, count; a new reason `sealed_unreadable`; `reveal_status` per survey |
 | Stake at an epoch | DRep and pool distributions per epoch exist | Per stake credential at a given epoch, batched, by D20 |
-| Raw payload | Decoded fields only | The definition's CBOR hex for the Definition tab |
+| Raw payload | Decoded fields only | The definition's CBOR hex for On-chain record |
 
 ### 16.2 1694.io
 

@@ -127,13 +127,13 @@ const fixture = {
   ],
 };
 
-function show(
+function page(
   overrides = {},
   presentation: 'unavailable' | 'mismatch' | 'verified' = 'unavailable',
   epoch = 613,
 ) {
   const survey = surveyDetail.parse({ ...fixture, ...overrides });
-  return render(
+  return (
     <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>
       <QueryClientProvider client={new QueryClient()}>
         <SurveyPage
@@ -159,9 +159,11 @@ function show(
           }}
         />
       </QueryClientProvider>
-    </NextIntlClientProvider>,
+    </NextIntlClientProvider>
   );
 }
+
+const show = (...args: Parameters<typeof page>) => render(page(...args));
 
 test.each([
   ['owner', fixture.owner.hash, 614, true, undefined],
@@ -195,10 +197,7 @@ test.each([
     expect(
       Boolean(screen.queryByRole('button', { name: 'Cancel survey' })),
     ).toBe(allowed);
-    if (reason) {
-      fireEvent.click(screen.getByText('On-chain details and links'));
-      expect(screen.getByText(reason)).toBeVisible();
-    }
+    if (reason) expect(screen.getByText(reason)).toBeVisible();
   },
 );
 
@@ -343,29 +342,24 @@ test('gateway cancellation keeps the response visible without counting it', asyn
   expect(
     screen.queryByRole('button', { name: 'Cancel survey' }),
   ).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('tab', { name: 'Responses' }));
   expect(
     await within(
-      await screen.findByRole('table', { name: 'Survey responses' }),
+      await screen.findByRole('list', { name: 'Survey responses' }),
     ).findByText('Not counted: survey cancelled'),
   ).toBeVisible();
 });
 
-test('keeps access visible while collapsing long instructions and on-chain data', () => {
+test('keeps the instructions and access visible, with no tab to open first', () => {
   const instructions = 'Answer only one question. '.repeat(15).trim();
   show({
     eligible_roles: [0],
     description: `Survey overview. ${instructions}`,
   });
-  expect(screen.getByText('Survey overview.')).toBeVisible();
+  expect(screen.getByText(`Survey overview. ${instructions}`)).toBeVisible();
   expect(screen.getByText('View only')).toBeVisible();
   expect(screen.getByText('End of epoch 614')).toBeVisible();
-  expect(screen.getByText(instructions)).not.toBeVisible();
-  fireEvent.click(screen.getByText('Read more'));
-  expect(screen.getByText(instructions)).toBeVisible();
-  expect(screen.getByText('Copy survey reference')).not.toBeVisible();
-  fireEvent.click(screen.getByText('On-chain details and links'));
   expect(screen.getByText('Copy survey reference')).toBeVisible();
+  expect(screen.queryByText('Read more')).toBeNull();
 });
 
 test('tells signed-out visitors to sign in instead of showing view only', () => {
@@ -379,14 +373,14 @@ test.each([
   ['short text stays whole', '  Short survey.  ', 'Short survey.', undefined],
   [
     'a leading blank line never becomes an empty intro',
-    `\n\nHeading line\n${'Body sentence here. '.repeat(12)}`,
+    `\n\nHeading line\n${'Body sentence here. '.repeat(45)}`,
     'Heading line',
-    'Body sentence here. '.repeat(12).trim(),
+    'Body sentence here. '.repeat(45).trim(),
   ],
   [
     'a single long sentence stays whole',
-    `${'word '.repeat(60)}end.`,
-    `${'word '.repeat(60)}end.`,
+    `${'word '.repeat(200)}end.`,
+    `${'word '.repeat(200)}end.`,
     undefined,
   ],
 ])('splitDescription: %s', (_, input, intro, more) => {
@@ -395,18 +389,31 @@ test.each([
   );
 });
 
-test('opens on Analytics, with Questions third', () => {
+test('shows results, responses and the on-chain record on one page', () => {
   show();
-  const tabs = screen.getAllByRole('tab');
-  ['Analytics', 'Responses', 'Questions', 'Definition'].forEach((name, i) =>
-    expect(tabs[i]).toBe(screen.getByRole('tab', { name })),
+  expect(
+    screen.queryByRole('tablist', { name: 'Survey sections' }),
+  ).not.toBeInTheDocument();
+  const [answered, record] = ['Who answered', 'On-chain record'].map((name) =>
+    screen.getByRole('heading', { level: 2, name }),
   );
-  expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
+  expect(
+    answered.compareDocumentPosition(record) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  for (const [name, id] of [
+    ['Who answered', 'survey-responses'],
+    ['On-chain record', 'survey-record'],
+  ]) {
+    expect(screen.getByRole('link', { name })).toHaveAttribute(
+      'href',
+      `#${id}`,
+    );
+    expect(document.getElementById(id)).toBeInTheDocument();
+  }
 });
 
 test('shows numbered read-only questions and does not interpret survey text as markup or links', () => {
   show();
-  fireEvent.click(screen.getByRole('tab', { name: 'Questions' }));
   expect(
     screen
       .getByRole('heading', { name: '1. **Text** <a> https://example.com' })
@@ -426,7 +433,6 @@ test.each(['unavailable', 'mismatch', 'verified'] as const)(
       { content_anchor: { url: 'https://example.com/survey', hash } },
       status,
     );
-    fireEvent.click(screen.getByRole('tab', { name: 'Questions' }));
     expect(
       screen.getByText(
         status === 'verified' ? '1. Verified prompt' : 'Question 1',
@@ -444,10 +450,10 @@ test('unsupported versions show CBOR but no question interpretation', () => {
     status: 'unsupported',
     raw_payload: { payload_cbor: 'ca11' },
   });
-  fireEvent.click(screen.getByRole('tab', { name: 'Definition' }));
   expect(
     screen.queryByRole('tab', { name: 'Questions' }),
   ).not.toBeInTheDocument();
+  fireEvent.click(screen.getByText('Raw CBOR'));
   expect(screen.getByText('ca11')).toBeVisible();
   expect(
     screen.queryByRole('button', { name: 'Answer this survey' }),
@@ -525,7 +531,6 @@ test('count ratings use the same zero-based bounds as the gateway', () => {
       },
     ],
   });
-  fireEvent.click(screen.getByRole('tab', { name: 'Questions' }));
   expect(
     screen.getByText('Rate each option from 0 to 4 Rate every option.'),
   ).toBeVisible();
@@ -544,16 +549,16 @@ test.each(['invalid', 'unsupported'])(
 
 test('Definition shows the CIP registry identifier and gateway fields', () => {
   show({ slot: 98765, owner_proven: true });
-  fireEvent.click(screen.getByRole('tab', { name: 'Definition' }));
   expect(screen.getByText(/"slot": 98765/)).toHaveTextContent(
     '"owner_proven": true',
   );
+  fireEvent.click(screen.getByText('Question methods'));
   expect(
     screen.getByText('urn:cardano:poll-method:single-choice:v2'),
   ).toBeVisible();
 });
 
-test('loads the tally on the default Analytics tab and uses verified presentation labels', async () => {
+test('loads the tally once and uses verified presentation labels', async () => {
   const read = vi
     .mocked(getSurveyTally)
     .mockReset()
@@ -586,40 +591,54 @@ test('loads the tally on the default Analytics tab and uses verified presentatio
     { content_anchor: { url: 'https://example.com/survey', hash } },
     'verified',
   );
-  // Analytics is the default tab, so the tally loads straight away.
   expect(await screen.findByText('1 · 100%')).toBeVisible();
   expect(
-    screen.getByRole('heading', { name: 'Verified prompt' }),
+    screen.getByRole('heading', { name: '1. Verified prompt' }),
   ).toBeVisible();
   expect(read).toHaveBeenCalledTimes(1);
 });
 
 test('does not resurrect a review after switching credentials and back', () => {
-  show();
+  const { rerender } = show();
   fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
   fireEvent.click(screen.getByRole('radio', { name: 'First' }));
   fireEvent.click(screen.getByRole('button', { name: 'Review' }));
   expect(screen.getByText('Your answers are ready for review')).toBeVisible();
   session.credential = 'other-key';
-  fireEvent.click(screen.getByRole('tab', { name: 'Definition' }));
+  rerender(page());
   session.credential = 'fixture-key';
-  fireEvent.click(screen.getByRole('tab', { name: 'Questions' }));
+  rerender(page());
   expect(screen.queryByText('Your answers are ready for review')).toBeNull();
 });
 
-test('opens the form for an eligible session and preserves answers across review and tabs', () => {
+test('opens the form for an eligible session and preserves answers across review', () => {
   show();
   fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
   const radio = screen.getByRole('radio', { name: 'First' });
   fireEvent.click(radio);
   expect(radio).toBeChecked();
-  fireEvent.click(screen.getByRole('tab', { name: 'Definition' }));
-  fireEvent.click(screen.getByRole('tab', { name: 'Questions' }));
   expect(screen.getByRole('radio', { name: 'First' })).toBeChecked();
   fireEvent.click(screen.getByRole('button', { name: 'Review' }));
   expect(screen.getByText('Your answers are ready for review')).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Edit answers' }));
   expect(screen.getByRole('radio', { name: 'First' })).toBeChecked();
+});
+
+test('answering replaces nothing: the form opens above the results at the old page width', async () => {
+  show();
+  const page = screen
+    .getByRole('heading', { name: 'Who answered' })
+    .closest('[class*="max-w-6xl"]')!;
+  expect(page.querySelector('[data-survey-editing]')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+  const editing = page.querySelector('[data-survey-editing]');
+  expect(editing).toContainElement(
+    screen.getByRole('radio', { name: 'First' }),
+  );
+  await waitFor(() =>
+    expect(screen.getByRole('heading', { name: 'Questions' })).toHaveFocus(),
+  );
+  expect(screen.getByRole('heading', { name: 'Who answered' })).toBeVisible();
 });
 
 test('reviews public answer labels, skipped questions, identity and rationale without sending', () => {
@@ -899,10 +918,9 @@ test.each([false, true])(
       walletDraft,
       expect.any(Function),
     );
-    expect(screen.getByRole('tab', { name: 'Responses' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    expect(
+      screen.queryByRole('button', { name: 'Review' }),
+    ).not.toBeInTheDocument();
     expect(
       await screen.findByText(/once the survey index updates/),
     ).toBeVisible();
