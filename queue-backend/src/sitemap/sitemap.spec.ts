@@ -16,8 +16,8 @@ const view = (header: number, fill: number) =>
   );
 // The directory lists CIP-129 IDs; pages are canonical under the CIP-105 one.
 const listed = view(0x22, 1);
-const id = canonicalDRepId(listed)!;
-const script = canonicalDRepId(view(0x23, 2))!;
+const id = canonicalDRepId(listed);
+const script = canonicalDRepId(view(0x23, 2));
 const lists: Record<string, unknown> = {
   '/dreps?includeRetired=true&perPage=100&page=1': {
     data: [{ view: listed }, { view: 'nonsense' }],
@@ -170,7 +170,7 @@ test.skipIf(!url)(
         (await sitemapFiles(read)).map((file) => file.name).sort(),
       );
       expect(
-        first.find((row) => row.name === 'pages-1')!.built_at.getFullYear(),
+        first.find((row) => row.name === 'pages-1').built_at.getFullYear(),
       ).toBeGreaterThan(2020);
       await worker().process();
       expect(await saved()).toEqual(first);
