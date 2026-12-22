@@ -1,6 +1,7 @@
 import { bech32 } from 'bech32';
 import { describe, expect, it, vi } from 'vitest';
 import type { OgNode } from '../kit';
+import { MAX_PHOTO_BYTES, MAX_PHOTO_SIDE } from '../inline-image';
 import { ogContentHash } from '../og-hash';
 import { OgRenderRunner } from '../og-render';
 import { OgRenderer } from '../og-renderer';
@@ -13,8 +14,6 @@ import {
   drepOg,
   drepType,
   epochSweep,
-  MAX_PHOTO_BYTES,
-  MAX_PHOTO_SIDE,
   renderDRep,
   type DRepFigures,
   type DRepParticipation,

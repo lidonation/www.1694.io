@@ -538,6 +538,38 @@ export function avatar({
   );
 }
 
+/**
+ * An organisation's logo, whole and uncropped on a rounded tile as on the
+ * site; without a usable inline image, the initials avatar.
+ */
+export function logoTile({
+  name,
+  src,
+  size = 152,
+}: {
+  name: string;
+  src?: string | null;
+  size?: number;
+}): OgElement {
+  if (!src || !INLINE_IMAGE.test(src)) return avatar({ name, size });
+  const inner = size - 2;
+  return h(
+    'div',
+    {
+      display: 'flex',
+      flexShrink: 0,
+      boxSizing: 'border-box',
+      width: size,
+      height: size,
+      borderRadius: ogRadius.medium,
+      border: `1px solid ${ogColor.border}`,
+      backgroundColor: ogColor.raised,
+      overflow: 'hidden',
+    },
+    img(src, inner, inner, { objectFit: 'contain' }),
+  );
+}
+
 /** Accent stripe, a rule, and the canonical host with the studio credit. */
 export function footer(host = '1694.io'): OgElement {
   return h(
