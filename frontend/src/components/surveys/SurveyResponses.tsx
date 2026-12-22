@@ -94,7 +94,7 @@ function ResponseItem({
         aria-controls={id}
         onClick={() => setOpen(!open)}
         className={cx(
-          'ui-hover:bg-surface-sunken grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto_1rem] items-center gap-x-4 gap-y-1 px-4 py-3 text-start',
+          'ui-hover:bg-surface-sunken grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_1rem] items-center gap-x-4 gap-y-1 px-4 py-3 text-start sm:grid-cols-[minmax(0,1fr)_auto_1rem]',
           focusRing,
         )}
       >
@@ -109,8 +109,14 @@ function ResponseItem({
             {role} · {when}
           </span>
         </span>
-        <Badge kind={kind}>{status}</Badge>
-        <span aria-hidden="true" className="text-action-primary">
+        {/* On a phone a long status sits under the name instead of squeezing it. */}
+        <span className="row-start-2 sm:row-start-auto">
+          <Badge kind={kind}>{status}</Badge>
+        </span>
+        <span
+          aria-hidden="true"
+          className="text-action-primary col-start-2 row-start-1 sm:col-start-auto sm:row-start-auto"
+        >
           {open ? '−' : '+'}
         </span>
       </button>
