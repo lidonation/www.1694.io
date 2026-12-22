@@ -4,6 +4,7 @@
 | --- | --- |
 | Ticket | [#237](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/237) |
 | Status | **Design approval pending.** The [#684](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/684) footer remains a draft pending the variants and walkthrough in section 4.2a.1. The earlier sections are ready for documentation review. Built-browser verification is recorded in section 11.3; VoiceOver and NVDA checks remain open. The original checks at Penpot revision 234 are historical. The #367 pass ended at revision 1736; section 11.2 records its remaining design checks and gaps. Foundation colours, header, icon set and favicon were approved or directed by Darlington on 15 and 16 November 2026. **Action: Darlington:** review components, shell, home, the two Learn pages, the system pages and the shared library |
+| Explore menu amendment | [Section 4.2b](#42b-the-explore-menu), 22 December 2026: replaces the Home icon of section 4.0 and the top navigation and mobile menu of section 4.2. Code baseline: `dev` at `3c531a21c`, built in [!1617](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/1617) |
 | #684 amendment | [Footer contribution design](#42a-global-footer-contribution-row), 15 December 2026: Penpot r48/r21 handoff; rendered and interactive verification incomplete. No application changes. |
 | #551 amendment | Shared activity parts implemented in the optimized library at revision 37; current Home/Timeline relinked in the main file at revision 3345. Design-only MR !851; full-file verification gates remain open. See [the #551 contract](551-pulse-library-contract.md) |
 | #551 code baseline | `release/2.0.0` at `58797401`; design-only authoring/checks. Historical application verification below is not re-run or replaced |
@@ -295,6 +296,8 @@ Open points:
 
 ### 4.0 Home icon in the navigation
 
+**Superseded on 22 December 2026 by section 4.2b**: the Home icon leaves the header and Home is no longer the first phone row. The text below records the November decision.
+
 Asked for by Darlington on 19 November 2026: "Lets add a home icon to the top menu for people that may not know they can click the logo". Drawn at Penpot revision **1240** on every board with the desktop header, and on both Shell boards.
 
 1. From 1024 px the navigation starts with a home icon (Lucide `house`, 20 px, 44 px target) before DReps. It is a link to the home page with the accessible name "Home". The logo stays a link to the home page as well.
@@ -318,6 +321,8 @@ Boards [`Shell — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f
 
 ### 4.2 Navigation: Proposals as a menu, footer links and the mobile menu
 
+**The top navigation and mobile menu rows were amended on 22 December 2026 by section 4.2b.** Proposals stays a menu and the footer rules are unchanged, except that Notes, once its gate opens, is also in Explore and the phone menu.
+
 **Decided by Darlington, 19, 20 and 21 November 2026.** The design was drawn on the budget boards (page 18 and the budget boards of page 12) under [#245](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/245) and on every other page, page `07 Shell` included, under [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367) at Penpot revision **1693** (the last paragraph of this section; section 11.2). Build tickets [#256](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/256) (header) and [#258](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/258) (mobile menu) follow it.
 
 | Part | Decided |
@@ -337,21 +342,6 @@ The header and mobile menu rows of the table in section 4 were written before th
 3. **Mobile menu.** One menu for every page: Home first (section 4.0, item 3), then the top navigation, where Proposals and Learn each open to indented rows, then the footer-only links under the label "More on 1694.io".
 4. **The library variants were not swapped.** The pass redrew every Header and Footer variant in place instead of moving each copy to the variants named ", Proposals menu" and ", 2.0 links", because the swap would have left the older variants with no copy and the writer does not delete components. Each older variant and its newer pair now draw the same thing. No copy in the file is without the Proposals menu or the 2.0 links, and the library holds duplicate variants: removing them is owed to a library pass (section 11.2). **#406 update:** the duplicate-pair debt is now addressed at revision 1873; see [the #406 completion record](406-design-cleanup-completion.md). This paragraph records the earlier pass.
 5. `Navigation: today and with the Proposals menu` (4 boards, page 18) keeps its name and now reads "On every page: the Proposals menu closed, then open".
-
-
-### 4.2b The Explore menu
-
-**Decided by Darlington, 22 December 2026**, from five clickable prototypes: "remove pulse from the main menu and move it to the new mega menu", then the Pulse spotlight version "with all of our on site links", with icons and the bottom shadow reduced by 80%. "The mobile version should be very mobile friendly. Open and close animation should be very smooth." Where this section differs from sections 4, 4.0 and 4.2, this section governs.
-
-| Part | Rule |
-|---|---|
-| Header, from 1024 px | Logo, then DReps, Proposals (menu), Analytics, Explore (menu). Pulse, Learn and the Home icon leave the bar and are in Explore; the logo still goes home |
-| Explore panel | Spans the header it opens from. A Pulse card, then four columns: DReps; Governance & voting; Analytics; Records & learn. A strip below holds Home, Your record and My donations. Every link has an icon. The shadow is `0 24px 48px` black at 8% |
-| Pulse card | The three newest entries of Home's Recent activity (section 5.4), read when the panel opens and shared with Home's cached read, so its ₳ 500 delegation floor applies. Times are always relative. If the read fails the card says so and still opens Pulse |
-| Notes | Follows the footer's `NOTES_FOOTER_ENABLED` gate: absent from Explore until that gate opens |
-| Phone menu | A sheet from the end edge, full width up to 440 px. Pulse first, then the same groups as an accordion with one open at a time, starting at the current page's group. Rows are at least 56 px. Connect wallet stays pinned at the bottom while signed out. Swipe, Escape, the backdrop or Close dismiss it |
-| Motion | The panel fades and settles 10 px in 320 ms and leaves in 160 ms. The sheet and its groups slide. With reduced motion nothing slides |
-| Source | `frontend/src/components/layout/explore.ts` is the one list of destinations, labels and icons for both menus |
 
 ### 4.2a Global footer contribution row
 
@@ -405,6 +395,20 @@ Use the shared Footer, Button, Field, Select, Modal and Alert patterns and the S
 **Open design checks for #684.** Add confirmed-zero and partial-failure rows and failed signup and feedback examples in Penpot. Render the library and Shell examples at all three widths in both themes with long labels. Walk each CTA from the row through success and recovery, including a network switch while Donate is open and a delayed response for the old network. Record the revisions and results before approval.
 
 **Build sequence:** [#685 — responsive footer cards](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/685) owns the shared `Footer` placement and responsive UI; [#686 — translation community](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/686), [#687 — wallet metrics](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/687) and [#688 — feedback](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/688) own the three data and action paths; [#689 — private follow-up](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/689) owns email verification and updates. This design handoff makes no runtime changes.
+
+### 4.2b The Explore menu
+
+**Decided by Darlington, 22 December 2026**, from five clickable prototypes: "remove pulse from the main menu and move it to the new mega menu", then the Pulse spotlight version "with all of our on site links", with icons and the bottom shadow reduced by 80%. "The mobile version should be very mobile friendly. Open and close animation should be very smooth." Where this section differs from sections 4, 4.0 and 4.2, this section governs.
+
+| Part | Rule |
+|---|---|
+| Header, from 1024 px | Logo, then DReps, Proposals (menu), Analytics, Explore (menu). Pulse, Learn and the Home icon leave the bar and are in Explore; the logo still goes home |
+| Explore panel | Spans the header it opens from. A Pulse card, then four columns: DReps; Governance & voting; Analytics; Records & learn. A strip below holds Home, Your record and My donations. Every link has an icon. The shadow is `0 24px 48px` black at 8% |
+| Pulse card | The three newest entries of Home's Recent activity (section 5.4), read when the panel opens and shared with Home's cached read, so its ₳ 500 delegation floor applies. Times are always relative. If the read fails the card says so and still opens Pulse |
+| Notes | Follows the footer's `NOTES_FOOTER_ENABLED` gate: absent from Explore until that gate opens |
+| Phone menu | A sheet from the end edge, full width up to 440 px. Pulse first, then the same groups as an accordion with one open at a time, starting at the current page's group. Rows are at least 56 px. Connect wallet stays pinned at the bottom while signed out. Swipe, Escape, the backdrop or Close dismiss it |
+| Motion | The panel fades and settles 10 px in 320 ms and leaves in 160 ms. The sheet and its groups slide. With reduced motion nothing slides |
+| Source | `frontend/src/components/layout/explore.ts` is the one list of destinations, labels and icons for both menus |
 
 ### 4.3 Wallet dropdown: one Connect wallet button, and "Sign out / switch wallet"
 
