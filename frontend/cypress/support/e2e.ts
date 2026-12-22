@@ -38,6 +38,11 @@ beforeEach(() => {
   ]) {
     cy.intercept('GET', `${backend}/${route}`, { statusCode: 503, body: {} });
   }
+  // Rows without metadata look their picture up; a missing one draws initials.
+  cy.intercept('GET', `${backend}/dreps/*/metadata`, {
+    statusCode: 404,
+    body: {},
+  });
   // ADA Handle enrichment is passive; a failed lookup leaves rows unchanged.
   cy.intercept('POST', `${backend}/handles/lookup`, {
     statusCode: 503,

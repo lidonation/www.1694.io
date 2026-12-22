@@ -94,6 +94,16 @@ beforeEach(() => {
   delegationState.lookup.mockClear();
 });
 
+const metadataLookup = vi.hoisted(() => vi.fn());
+vi.mock('@/hooks/useGetDRepMetadataQuery', () => ({
+  useGetDRepMetadataQuery: (id: string) => {
+    metadataLookup(id);
+    return {
+      metadata: { body: { image: { contentUrl: 'https://x.test/found.png' } } },
+    };
+  },
+}));
+
 const matchState = vi.hoisted(() => ({
   value: null as ReturnType<
     typeof import('@/components/directory/DirectoryMatchProvider').useDirectoryMatch
@@ -465,6 +475,23 @@ test('loading, empty and failed responses stay usable without pagination', () =>
   ).not.toBeInTheDocument();
   mockDReps.data = original;
   queryResult.error = false;
+});
+
+test('a search row without its metadata looks its picture up; other rows do not', () => {
+  metadataLookup.mockClear();
+  const drep = mockDReps.data[2];
+  const saved = { ...drep };
+  Object.assign(drep, { metadata: null, metadataStatus: 'loaded' });
+  try {
+    render(<DRepsTable />);
+    expect(row(drep.view).querySelector('img')).toHaveAttribute('src');
+    expect(new Set(metadataLookup.mock.calls.flat())).toEqual(
+      new Set([drep.view]),
+    );
+  } finally {
+    for (const key of Object.keys(drep)) delete (drep as never)[key];
+    Object.assign(drep, saved);
+  }
 });
 
 test('a broken metadata picture falls back to initials, including non-Latin scripts', () => {
