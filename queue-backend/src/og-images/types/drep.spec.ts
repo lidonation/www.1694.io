@@ -1,4 +1,5 @@
 import { bech32 } from 'bech32';
+import sharp from 'sharp';
 import { describe, expect, it, vi } from 'vitest';
 import type { OgNode } from '../kit';
 import { MAX_PHOTO_BYTES, MAX_PHOTO_SIDE } from '../inline-image';
@@ -398,6 +399,28 @@ describe('backend DRep reader', () => {
       `http://b/dreps/media?assetUrl=${encodeURIComponent('https://x/y.png?a=1')}`,
       expect.anything(),
     );
+  });
+
+  it('draws a WebP photo as a PNG and refuses one it cannot decode', async () => {
+    const photoFrom = (body: Uint8Array) =>
+      backendDRepReader(
+        () => 'http://backend:8000',
+        async () => respond(body),
+      ).photo('ipfs://photo');
+    const webp = (width: number, height: number) =>
+      sharp({
+        create: { width, height, channels: 4, background: '#3366ccff' },
+      })
+        .webp({ lossless: true })
+        .toBuffer();
+    const drawn = await photoFrom(await webp(1600, 900));
+    expect(drawn).toMatch(/^data:image\/png;base64,/);
+    const png = await sharp(
+      Buffer.from(drawn.split(',')[1], 'base64'),
+    ).metadata();
+    expect([png.format, png.width, png.height]).toEqual(['png', 512, 288]);
+    expect(await photoFrom(await webp(MAX_PHOTO_SIDE + 1, 48))).toBeNull();
+    expect(await photoFrom((await webp(64, 48)).subarray(0, 24))).toBeNull();
   });
 
   it('pages through active DReps in CIP-105 spelling for the sweep, and reads the epoch', async () => {

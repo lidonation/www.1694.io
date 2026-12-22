@@ -21,7 +21,8 @@ monitored and how to check previews on the platforms people share to.
 
 Funded entity cards draw the entity's logo: uploaded logos come from the backend,
 catalogue logos from the frontend at `OG_SITE_URL`. A logo that is missing or is
-not a PNG, JPEG or catalogue SVG draws initials instead.
+not a PNG, JPEG, WebP or catalogue SVG draws initials instead. satori cannot draw
+WebP, so a WebP logo or DRep photo is first converted to a PNG of at most 512 px.
 
 A render that cannot read its source fails and retries (three attempts); the page
 keeps its last image, or the branded fallback card when there is none.
