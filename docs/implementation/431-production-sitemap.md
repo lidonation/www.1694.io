@@ -14,10 +14,12 @@ inventory while revalidating. A cold generation failure returns 503 + Retry-Afte
 never a successful empty file. After a confirmed deletion, a cached URL may remain
 until regeneration; this is a discovery snapshot, not an authorization system.
 
-Coverage is intentionally partial: Home/About in six locales, English CIP,
-first two *real* default DRep directory pages in six locales, and up to 48 public
+Coverage is intentionally partial: Home/About in six locales, the English CIP,
+Constitution, Sitemap (#817), on-chain, off-chain and survey list pages, the English
+entity and MBO directories with their published profiles, first two *real* default DRep directory pages in six locales, and up to 48 public
 DRep identities with English Profile/Timeline/Votes/Delegators. Automatic options
-have no Votes. At most 217 URLs: one XML sitemap, no index needed. Increasing this
+have no Votes. At most 224 of these URLs are fixed or DRep pages; published entity and
+group profiles add to them. The checker accepts up to 5,000: one XML sitemap, no index needed. Increasing this
 bound requires measuring public API latency and reviewing discovery completeness.
 Profiles are confirmed by the same anonymous public voter lookup used by rendering;
 malformed IDs, mismatched records and confirmed 404s are excluded. Changing counts
