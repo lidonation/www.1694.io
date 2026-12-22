@@ -100,7 +100,7 @@ export class SurveyPublisher {
     private readonly locks: PlatformInputLocks,
   ) {}
 
-  @Cron('0 * * * * *', { waitForCompletion: true })
+  @Cron('0 */5 * * * *', { waitForCompletion: true })
   async publish() {
     if (this.config.get('VOTING_CENTER_SURVEY_PUBLISH_ENABLED') !== 'true')
       return;
