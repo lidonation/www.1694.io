@@ -351,3 +351,18 @@ test('approved upload images explicitly use credentials across the API origin', 
     'use-credentials',
   );
 });
+
+test.each(['a\\@b.com', 'www\\.a.com', 'http\\://a.com', 'a@b.com'])(
+  'shows the address %s that readers cannot open as words',
+  (address) => {
+    const words = address.replace('\\', '');
+    const { container } = render(
+      <UserMarkdown source={`See ${address} now`} />,
+    );
+    expect(region(container)).toHaveTextContent(`See ${words} now`);
+    expect(region(container).querySelector('a')).toBeNull();
+    expect(userMarkdownPlainText(`See ${address} now`)).toBe(
+      `See ${words} now`,
+    );
+  },
+);

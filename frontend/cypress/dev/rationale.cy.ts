@@ -6,6 +6,7 @@ import {
 } from '../support/accountFixtures';
 import { votesPage, votesRow } from '../../src/tests/fixtures/votes';
 import { PROFILE_LIMITS } from '../../src/tests/fixtures/profileLimits';
+import { markdownView } from '../support/markdownEditor';
 const api = () => Cypress.expose('backendUrl');
 // Dialogs fade in; axe must read settled colours, not a blend.
 function motion(value: string) {
@@ -101,7 +102,7 @@ for (const width of capture ? [375, 1280] : [320, 390, 1280])
       open(theme);
       cy.get('[data-rationale-stage=write]').should('be.visible');
       if (capture) cy.weblate('rationale-write');
-      cy.get('[data-slot=textarea]').type(text, {
+      markdownView('[role=dialog]').type(text, {
         delay: 0,
         parseSpecialCharSequences: false,
       });
@@ -130,13 +131,13 @@ for (const width of capture ? [375, 1280] : [320, 390, 1280])
       if (capture) cy.weblate('rationale-discard');
       cy.contains('button', 'Keep writing').click();
       cy.contains('button', 'Edit text').click();
-      cy.get('[data-slot=textarea]').should('have.value', text);
+      markdownView('[role=dialog]').should('have.value', text);
     });
   }
 it('reveals the focused heading after a rationale step change at high zoom', () => {
   cy.viewport(360, 204);
   open();
-  cy.get('[data-slot=textarea]').type(text, {
+  markdownView('[role=dialog]').type(text, {
     delay: 0,
     parseSpecialCharSequences: false,
   });
@@ -153,17 +154,17 @@ it('reveals the focused heading after a rationale step change at high zoom', () 
       expect(rect.bottom).to.be.at.most(204);
     });
   cy.contains('button', 'Edit text').click();
-  cy.get('[data-slot=textarea]').should('have.value', text);
   cy.get('[role=dialog]').should(($dialog) => {
     expect($dialog[0].scrollTop).to.equal(0);
   });
   cy.get('[role=dialog] h2').should('be.focused');
+  markdownView('[role=dialog]').should('have.value', text);
 });
 
 it('self-hosting downloads exact CIP-100 bytes and validates the same hash', () => {
   cy.viewport(390, 640);
   open();
-  cy.get('[data-slot=textarea]').type('My **unchanged** reason');
+  markdownView('[role=dialog]').type('My **unchanged** reason');
   cy.contains('button', 'Review').click();
   cy.contains('button', 'Publish with my vote').click();
   cy.contains('label', 'Use my own URL').click();
@@ -233,7 +234,7 @@ for (const width of [375, 1280])
         capture: 'viewport',
       });
       cy.contains('button', 'Edit text').click();
-      cy.get('[data-slot=textarea]').should(
+      markdownView('[role=dialog]').should(
         'have.value',
         '## Budget\n\n**Because** it matters',
       );
