@@ -216,6 +216,7 @@ function CurrentProposalComments({
               uploadProposalCommentImage(id, file, signal),
             onPublish: publish,
             onSignIn: signIn,
+            draftScope: `proposal-comment:${id}`,
           }
         : {})}
     />

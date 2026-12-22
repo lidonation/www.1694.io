@@ -109,3 +109,14 @@ test('presentation uploads are kept until their batch reaches the chain', async 
   expect(internals.cids.has('a#0')).toBe(false);
   expect(submitTransaction).toHaveBeenCalledTimes(2);
 });
+
+test('checks for due polls every 5 minutes, one run at a time', () => {
+  const publish = Object.getOwnPropertyDescriptor(
+    SurveyPublisher.prototype,
+    'publish',
+  )?.value as object;
+  expect(Reflect.getMetadata('SCHEDULE_CRON_OPTIONS', publish)).toMatchObject({
+    cronTime: '0 */5 * * * *',
+    waitForCompletion: true,
+  });
+});

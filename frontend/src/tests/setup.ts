@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import { TextDecoder, TextEncoder } from 'node:util';
 
 // Older jsdom environments omit the browser encoders Mesh needs at import time.
@@ -18,6 +18,12 @@ if (typeof globalThis.TextDecoder === 'undefined') {
     value: TextDecoder,
   });
 }
+
+// Forms are tested with their plain text box, which people get until the
+// formatted view loads. MarkdownEditor.test.tsx covers the formatted view.
+vi.mock('@/components/editor/loadRichTextEditor', () => ({
+  loadRichTextEditor: () => new Promise(() => {}),
+}));
 
 // Tests describe a site with ADA Handles on unless a case switches them off.
 process.env.NEXT_PUBLIC_ADA_HANDLE_ENABLED ??= 'true';

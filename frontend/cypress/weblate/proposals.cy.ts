@@ -1,3 +1,4 @@
+import { formattedView } from '../support/markdownEditor';
 import { stubProposalShell } from '../support/proposalLocales';
 import en from '../../messages/en.json';
 const base = '/en/dev/weblate/proposals';
@@ -29,7 +30,7 @@ for (const width of [375, 1280]) {
           });
         cy.weblate(`proposals-${surface}`);
         if (surface === 'comments') {
-          cy.get('textarea').type('Maoni_日本語 **source**');
+          formattedView().type('Maoni_日本語 **source**');
           cy.contains('button', en.proposalComments.preview).click();
           cy.weblate('proposals-comments-preview');
         }

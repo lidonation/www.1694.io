@@ -30,6 +30,14 @@ export function httpsDestination(value: string): string | undefined {
   }
 }
 
+/** Where the site serves one of its own uploads; nothing for other pictures. */
+export function siteUploadAddress(src: string): string | undefined {
+  const base = urls.baseServerUrl || UPLOAD_DEFAULT_API_ORIGIN;
+  return isUploadAddress(src, base) || isLegacyUploadPath(src)
+    ? new URL(src, base).href
+    : undefined;
+}
+
 type ImageResolver = (src: string) => string | undefined;
 
 export function userMarkdownImageResolver(
@@ -80,6 +88,14 @@ export function userMarkdownImageResolver(
   };
 }
 
+function inlineText(node: Inline): string {
+  if (node.type === 'text' || node.type === 'inlineCode') return node.value;
+  if (node.type === 'image') return node.alt || '';
+  if (node.type === 'break') return ' ';
+  if ('children' in node) return node.children.map(inlineText).join('');
+  return '';
+}
+
 function restrictMarkdown(
   tree: Root,
   source: string,
@@ -102,7 +118,12 @@ function restrictMarkdown(
       case 'inlineCode':
         return node;
       case 'link':
-        if (!httpsDestination(node.url)) return literal(node);
+        if (!httpsDestination(node.url))
+          // An address written with escapes is only found after parsing, so it
+          // has no source to quote and is shown as its own words.
+          return node.position
+            ? literal(node)
+            : { type: 'text', value: node.children.map(inlineText).join('') };
         return { ...node, title: null, children: node.children.map(inline) };
       case 'image': {
         const url = resolveImage(node.url);
@@ -177,14 +198,6 @@ export function userMarkdownPlainText(
   source: string,
   uploads?: readonly UploadReceipt[],
 ): string {
-  function inlineText(node: Inline): string {
-    if (node.type === 'text' || node.type === 'inlineCode') return node.value;
-    if (node.type === 'image') return node.alt || '';
-    if (node.type === 'break') return ' ';
-    if ('children' in node) return node.children.map(inlineText).join('');
-    return '';
-  }
-
   function blockText(node: Block): string {
     if (node.type === 'code') return node.value;
     if (node.type === 'blockquote')

@@ -34,6 +34,7 @@ const refusalMessages = {
   signed_with_another_key: 'anotherKey',
   witness_refused: 'witnessRefused',
   role_vote_expired: 'expired',
+  send_unknown: 'sendUnknown',
 } as const;
 
 /** The connected wallet's partial signature for the fee inputs; the voting key never signs here. */
@@ -507,6 +508,8 @@ function SigningBatchView({
       </div>
       {!allSent && !sent && (
         <Button
+          pending={busy === 'send'}
+          pendingLabel={s('sending')}
           disabled={!allReady || sendFailed || Boolean(busy)}
           onClick={() => {
             if (!allReady || sendFailed) return;
@@ -521,6 +524,7 @@ function SigningBatchView({
           {s('send')}
         </Button>
       )}
+      {busy === 'send' && <p>{s('sendingHelp')}</p>}
       {error?.target === 'send' && (
         <Alert kind="danger" title={s('refused')}>
           {error.message}

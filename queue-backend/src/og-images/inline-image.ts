@@ -1,8 +1,13 @@
+import sharp from 'sharp';
+
 /** A photo or logo bigger than this draws initials instead. */
 export const MAX_PHOTO_BYTES = 1_000_000;
 
 /** Wider or taller than this draws initials: decoding it would cost far more than its bytes. */
 export const MAX_PHOTO_SIDE = 2048;
+
+/** A converted photo is drawn far smaller than this, so larger only costs memory. */
+const CONVERTED_SIDE = 512;
 
 /** Pixel size from a PNG IHDR or a JPEG start-of-frame; null when unreadable. */
 export function photoSide(bytes: Uint8Array, mime: string): number | null {
@@ -44,6 +49,33 @@ export function photoMime(bytes: Uint8Array): string | null {
   )
     return 'image/jpeg';
   return null;
+}
+
+function isWebp(bytes: Buffer) {
+  return (
+    bytes.toString('latin1', 0, 4) === 'RIFF' &&
+    bytes.toString('latin1', 8, 12) === 'WEBP'
+  );
+}
+
+/** A WebP photo as a PNG satori can draw; null when it is too wide, too tall or broken. */
+async function webpAsPng(bytes: Buffer): Promise<Buffer | null> {
+  try {
+    const photo = sharp(bytes, {
+      limitInputPixels: MAX_PHOTO_SIDE * MAX_PHOTO_SIDE,
+    });
+    const { width, height } = await photo.metadata();
+    if (Math.max(width, height) > MAX_PHOTO_SIDE) return null;
+    return await photo
+      .resize(CONVERTED_SIDE, CONVERTED_SIDE, {
+        fit: 'inside',
+        withoutEnlargement: true,
+      })
+      .png()
+      .toBuffer();
+  } catch {
+    return null;
+  }
 }
 
 /** Reads a body up to `max` bytes; null when it is larger. */
@@ -95,6 +127,10 @@ export async function inlineImage(
   if (!bytes) return null;
   if (svg && isSvg(bytes))
     return `data:image/svg+xml;base64,${bytes.toString('base64')}`;
+  if (isWebp(bytes)) {
+    const png = await webpAsPng(bytes);
+    return png && `data:image/png;base64,${png.toString('base64')}`;
+  }
   const mime = photoMime(bytes);
   if (!mime) return null;
   const side = photoSide(bytes, mime);

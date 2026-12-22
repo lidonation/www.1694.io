@@ -17,6 +17,7 @@ import {
 } from '@/lib/proposalComments';
 import { expectNoAxeViolations } from './ui/helpers';
 import { createAgent } from '@ui-sdk/react/agent';
+import { setDraftOwner } from '@/lib/accountDrafts';
 vi.mock('@/navigation', () => ({
   Link: ({ children, ...props }) => <a {...props}>{children}</a>,
 }));
@@ -333,4 +334,62 @@ test('error and Preview states keep a labelled field and pass semantic accessibi
   fireEvent.click(screen.getByRole('button', { name: 'Publish comment' }));
   await screen.findByText(/Comment not published/);
   await expectNoAxeViolations(container);
+});
+
+test('an unsent comment is kept for its account and proposal until published', async () => {
+  sessionStorage.clear();
+  const box = () => screen.getByRole('textbox');
+  const open = (draftScope = 'proposal-comment:20') => composer({ draftScope });
+  setDraftOwner('stake_one', 0);
+  let view = open();
+  fireEvent.input(box(), { target: { value: 'Unsent **words**' } });
+  view.unmount();
+  view = open('proposal-comment:21');
+  expect(box()).toHaveValue('');
+  view.unmount();
+  setDraftOwner('stake_two', 0);
+  view = open();
+  expect(box()).toHaveValue('');
+  view.unmount();
+  setDraftOwner('stake_one', 0);
+  view = open();
+  expect(box()).toHaveValue('Unsent **words**');
+  publish.mockRejectedValueOnce(new ProposalCommentError('failed'));
+  fireEvent.submit(screen.getByRole('form'));
+  await screen.findByRole('button', { name: catalog.proposalComments.retry });
+  expect(sessionStorage).toHaveLength(1);
+  fireEvent.submit(screen.getByRole('form'));
+  await waitFor(() => expect(sessionStorage).toHaveLength(0));
+  view.unmount();
+  open();
+  expect(box()).toHaveValue('');
+  setDraftOwner(null, 0);
+});
+
+test('a kept comment still shows its pictures in Preview', async () => {
+  sessionStorage.clear();
+  setDraftOwner('stake_one', 0);
+  const publicId = '11111111-1111-4111-8111-111111111111';
+  const receipt = {
+    id: 7,
+    publicId,
+    url: `/attachments/files/${publicId}`,
+    name: 'chart.png',
+    mediaType: 'image/png',
+  };
+  upload.mockResolvedValueOnce({ kind: 'uploaded', receipt });
+  const view = composer({ draftScope: 'proposal-comment:20' });
+  await act(async () => {
+    fireEvent.change(document.querySelector('input[type=file]')!, {
+      target: { files: [new File(['x'], 'chart.png', { type: 'image/png' })] },
+    });
+  });
+  await waitFor(() => expect(sessionStorage).toHaveLength(2));
+  view.unmount();
+  const { container } = composer({ draftScope: 'proposal-comment:20' });
+  fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+  expect(container.querySelector('[data-user-content] img')).not.toBeNull();
+  fireEvent.submit(screen.getByRole('form'));
+  await waitFor(() => expect(sessionStorage).toHaveLength(0));
+  setDraftOwner(null, 0);
 });

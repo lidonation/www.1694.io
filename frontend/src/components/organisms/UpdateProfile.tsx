@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFieldArray,
   useWatch,
+  Controller,
   useForm,
   type FieldErrors,
   type Resolver,
@@ -46,7 +47,8 @@ import { profileValuesFromMetadata } from '@/lib/metadataProcessor';
 import { downloadProfileDraft } from '@/lib/profileDraft';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
-import { inputBase } from '@/components/ui/classes';
+import { cx, inputBase } from '@/components/ui/classes';
+import { MarkdownEditor } from '@/components/editor/MarkdownEditor';
 
 function errorLinks(
   errors: FieldErrors<ProfileEditInput>,
@@ -345,11 +347,28 @@ function ProfileEditForm({
           {label}
         </FieldLabel>
         {multiline ? (
-          <Textarea
-            id={name}
-            {...register(name)}
-            rows={5}
-            className={`${inputBase} rounded-medium h-auto min-h-32 resize-y px-3 py-2`}
+          <Controller
+            control={control}
+            name={name}
+            render={({ field: input }) => (
+              <MarkdownEditor
+                ref={input.ref}
+                id={name}
+                name={name}
+                label={label}
+                reader="anchor"
+                compact
+                value={String(input.value ?? '')}
+                onValueChange={input.onChange}
+                onBlur={input.onBlur}
+                disabled={isSubmitting}
+                aria-invalid={!!error || undefined}
+                fieldDescription={cx(
+                  description && `${name}-help`,
+                  error && `${name}-problem`,
+                )}
+              />
+            )}
           />
         ) : (
           <Input
@@ -373,12 +392,12 @@ function ProfileEditForm({
         )}
         {description && (
           <FieldDescription className="type-caption text-text-secondary">
-            {description}
+            <span id={`${name}-help`}>{description}</span>
           </FieldDescription>
         )}
         {error && (
           <FieldError match className="type-body-small text-status-danger">
-            {error}
+            <span id={`${name}-problem`}>{error}</span>
           </FieldError>
         )}
       </Field>

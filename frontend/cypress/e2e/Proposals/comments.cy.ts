@@ -5,6 +5,7 @@ import {
   stubAccountReads,
 } from '../../support/accountFixtures';
 import { signedOutEligibility } from '../../support/proposalStubs';
+import { formattedView, markdownView } from '../../support/markdownEditor';
 
 const path = '/en/cardano-governance-proposals/20';
 const comment = (
@@ -115,7 +116,7 @@ describe('Proposal comments on the built proposal page (#388, #390)', () => {
     setup(signedOutEligibility, false);
     visit();
     cy.contains('button', 'Sign in to comment').should('be.visible');
-    cy.get('textarea').should('not.exist');
+    cy.get('[data-editor-text]').should('not.exist');
     cy.contains('button', 'Publish comment').should('not.exist');
     cy.then(() => expect(writes).to.equal(0));
   });
@@ -129,8 +130,7 @@ describe('Proposal comments on the built proposal page (#388, #390)', () => {
       setup(signedIn, true);
       visit(theme);
       signedInComposer();
-      cy.get('textarea')
-        .first()
+      markdownView('form[aria-label="Write a comment"]')
         .should('be.visible')
         .type('## My heading\n#### Smaller\n\n**A draft**', {
           parseSpecialCharSequences: false,
@@ -183,7 +183,7 @@ describe('Proposal comments on the built proposal page (#388, #390)', () => {
       cy.wait('@publish');
       cy.contains('Comment published.').should('be.visible');
       cy.contains('[data-comment-id="2"] button', 'Reply').click();
-      cy.get('form[aria-label="Write a reply"] textarea').type(
+      formattedView('form[aria-label="Write a reply"]').type(
         'A flattened reply',
       );
       cy.intercept('POST', '**/actions-proposals/20/comments', (request) => {
@@ -215,6 +215,7 @@ describe('Proposal comments on the built proposal page (#388, #390)', () => {
     visit();
     signedInComposer();
     const long = 'a'.repeat(50_001);
+    markdownView('form[aria-label="Write a comment"]').should('be.visible');
     fill('form[aria-label="Write a comment"] textarea', long);
     cy.contains('button', 'Publish comment').click();
     cy.contains('A comment cannot exceed 50,000 characters.').should(

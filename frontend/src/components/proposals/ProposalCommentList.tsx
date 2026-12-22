@@ -20,6 +20,7 @@ export function ProposalCommentList({
   upload,
   onPublish,
   onSignIn,
+  draftScope,
   closed = false,
   onSessionSignIn,
   unavailable,
@@ -48,7 +49,7 @@ export function ProposalCommentList({
   const identity = viewer?.username ?? viewerUsername;
   const actions =
     viewer && upload && onPublish && onSignIn
-      ? { viewer, upload, onPublish, onSignIn }
+      ? { viewer, upload, onPublish, onSignIn, draftScope }
       : null;
   const canReply = !!actions && !closed;
   const closeReply = () => {
