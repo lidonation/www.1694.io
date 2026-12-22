@@ -14,13 +14,55 @@ class SitemapCheck(unittest.TestCase):
         def xml(path):
             return f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{ORIGIN}{path}</loc></url></urlset>'.encode()
         self.assertEqual(check.inventory(xml('/en/cardano-governance-actions/gov_action1abc'), ORIGIN), [ORIGIN + '/en/cardano-governance-actions/gov_action1abc'])
-        for path in ['/en/dreps/workflow/profile/new', '/en/dreps/abc/notes', '/en/analytics', '/en/voters/abc', '/en/dreps/list?s=private', '/de/learn/cip-1694']:
+        cycle = '/en/cardano-governance-proposals?group=intersect&amp;cycle=cardano-budget-2026'
+        self.assertEqual(check.inventory(xml(cycle), ORIGIN), [ORIGIN + cycle.replace('&amp;', '&')])
+        for path in ['/en/cardano-governance-proposals', '/en/cardano-governance-proposals?group=intersect', '/en/dreps/workflow/profile/new', '/en/dreps/abc/notes', '/en/analytics', '/en/voters/abc', '/en/dreps/list?s=private', '/de/learn/cip-1694']:
             with self.assertRaises(ValueError):
                 check.inventory(xml(path), ORIGIN)
         with self.assertRaises(ValueError):
             check.inventory(xml('/en').replace(ORIGIN.encode(), b'https://evil.test'), ORIGIN)
         with self.assertRaises(ValueError):
             check.inventory(b'<broken', ORIGIN)
+
+    def test_index_and_sample(self):
+        def xml(*names):
+            return ('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(
+                f'<sitemap><loc>{ORIGIN}/sitemaps/{name}</loc></sitemap>' for name in names) + '</sitemapindex>').encode()
+        self.assertEqual(check.index(xml('dreps-1.xml'), ORIGIN), [ORIGIN + '/sitemaps/dreps-1.xml'])
+        for bad in [xml(), xml('dreps-1.xml', '../secret'), b'<urlset/>']:
+            with self.assertRaises(ValueError):
+                check.index(bad, ORIGIN)
+        self.assertEqual(check.sample([1, 2]), [1, 2])
+        spread = check.sample(list(range(4184)))
+        self.assertEqual((len(set(spread)), spread[0], spread[-1]), (check.SAMPLE, 0, 4183))
+
+    def test_run_samples_every_file(self):
+        files = {'pages-1': ['/en', '/en/sitemap'], 'dreps-1': [f'/en/dreps/drep1{i}' for i in range(500)]}
+        ns = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+        read = []
+
+        def fetch(url):
+            path = url[len(ORIGIN):]
+            if path == '/sitemap.xml':
+                body = f'<sitemapindex {ns}>' + ''.join(f'<sitemap><loc>{ORIGIN}/sitemaps/{n}.xml</loc></sitemap>' for n in files) + '</sitemapindex>'
+            elif path.startswith('/sitemaps/'):
+                body = f'<urlset {ns}>' + ''.join(f'<url><loc>{ORIGIN}{p}</loc></url>' for p in files[path[10:-4]]) + '</urlset>'
+            elif path == '/robots.txt':
+                body = f'User-agent: *\nAllow: /\nSitemap: {ORIGIN}/sitemap.xml\n'
+            else:
+                read.append(path)
+                body = f'<link rel="canonical" href="{url}">'
+            return body.encode(), {}
+
+        with mock.patch.object(check, 'fetch', fetch), \
+                mock.patch.object(pathlib.Path, 'read_text', lambda _: 'User-agent: *\nAllow: /\n'), \
+                mock.patch('sys.argv', ['check', '--baseline-robots', 'saved.txt']):
+            check.run()
+            self.assertIn('/en/sitemap', read)
+            self.assertEqual(len(read), 2 + check.SAMPLE)
+            files['dreps-1'].append('/en')
+            with self.assertRaises(ValueError):
+                check.run()
 
     def test_direct_page_signals(self):
         url = ORIGIN + '/en'
