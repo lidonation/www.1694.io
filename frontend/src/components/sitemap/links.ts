@@ -2,8 +2,14 @@ import {
   accountDestinations as account,
   headerDestinations as routes,
 } from '@/components/layout/header.types';
-import { footerExternalUrls, NOTES_FOOTER_ENABLED } from '../layout/footer';
+import {
+  footerExternalUrls,
+  NOTES_FOOTER_ENABLED,
+  translationSiteUrl,
+} from '@/components/layout/footer';
+import { analyticsHref } from '@/lib/analyticsAddress';
 import { entityDirectoryPath } from '@/lib/entityRoutes';
+import { mboDirectoryPath } from '@/lib/mboRoutes';
 
 export type SitemapLink = {
   key: string;
@@ -50,10 +56,10 @@ export function sitemapGroups(external: External): readonly SitemapGroup[] {
           key: 'overview',
           href: routes.analytics,
           children: [
-            { key: 'analyticsDreps', href: '/analytics/dreps' },
-            { key: 'delegation', href: '/analytics/delegation' },
-            { key: 'actions', href: '/analytics/governance-actions' },
-            { key: 'bodies', href: '/analytics/voting-bodies' },
+            { key: 'analyticsDreps', href: analyticsHref('dreps') },
+            { key: 'delegation', href: analyticsHref('delegation') },
+            { key: 'actions', href: analyticsHref('governance-actions') },
+            { key: 'bodies', href: analyticsHref('voting-bodies') },
           ],
         },
       ],
@@ -61,7 +67,7 @@ export function sitemapGroups(external: External): readonly SitemapGroup[] {
     {
       key: 'organisations',
       links: [
-        { key: 'mbos', href: '/cardano-mbos-groups' },
+        { key: 'mbos', href: mboDirectoryPath },
         { key: 'entities', href: entityDirectoryPath },
       ],
     },
@@ -84,11 +90,8 @@ export function sitemapGroups(external: External): readonly SitemapGroup[] {
           ],
         },
         { key: 'writeNote', href: account.note, wallet: true },
-        {
-          key: 'createProfile',
-          href: '/dreps/workflow/profile/new',
-          wallet: true,
-        },
+        // The claim form needs a DRep ID, so this starts at the directory.
+        { key: 'claimProfile', href: account.claim(), wallet: true },
         { key: 'editProfile', href: account.edit, wallet: true },
         { key: 'createSurvey', href: `${routes.surveys}/new`, wallet: true },
         { key: 'linkSurvey', href: `${routes.surveys}/link`, wallet: true },
@@ -119,7 +122,7 @@ export function sitemapGroups(external: External): readonly SitemapGroup[] {
         { key: 'lido', name: 'Lido Nation', href: external.lidoNation },
         { key: 'source', href: external.sourceCode },
         { key: 'support', href: external.support ?? '' },
-        { key: 'translate', href: 'https://translate.2lovelaces.com/' },
+        { key: 'translate', href: translationSiteUrl },
       ],
     },
   ];
