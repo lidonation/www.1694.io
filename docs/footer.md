@@ -26,8 +26,9 @@ the shorter header labels. There is no Constitution or legacy `/proposals` link.
 
 `NOTES_FOOTER_ENABLED` is the single enablement switch. It remains false until
 both the permission-safe feed in #338 and the reader-journey validation in #410
-land. Notes goes between CIP-1694 and MBOs & Groups. It must not be added to the
-header or mobile menu. The gate regression in `footerContract.test.ts` must be
+land. Notes goes between CIP-1694 and MBOs & Groups. The header's
+Explore menu and the phone menu follow the same switch, so none of them may link
+Notes around it. The gate regression in `footerContract.test.ts` must be
 updated in the enabling change after those prerequisites are verified; retain
 the six-language on/off behavior tests in `Footer.test.tsx`.
 
