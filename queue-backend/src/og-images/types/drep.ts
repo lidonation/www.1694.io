@@ -343,7 +343,7 @@ export function backendDRepReader(
     data: z.array(
       z.object({ drepId: z.string().optional(), view: z.string().optional() }),
     ),
-    pagination: z.object({ totalPages: z.number().int().nonnegative() }),
+    totalPages: z.number().int().nonnegative(),
   });
   return {
     async record(id) {
@@ -399,7 +399,7 @@ export function backendDRepReader(
         const id = canonicalDRepId(row.drepId ?? row.view ?? '');
         if (id) ids.add(id);
       }
-      if (current >= parsed.pagination.totalPages) break;
+      if (current >= parsed.totalPages) break;
     }
     return [...ids];
   }
