@@ -53,6 +53,7 @@ import { ActionSentiment, usePoolSurveyMissing } from './ActionSentiment';
 import { getGovernanceActionDetail } from '@/services/requests/governanceActions';
 import { PoolReadQueue } from './PoolReadQueue';
 import { RoleSigning } from './RoleSigning';
+import { everyState, sendSignedBatch } from './sendSignedBatch';
 import { RationaleDraftPage } from './RationaleDraftPage';
 import { StepMarker, type StepMarkerState } from './StepMarker';
 import { BallotTransaction } from './BallotTransaction';
@@ -423,14 +424,15 @@ export function RoleBallot({
       }
     },
     async send(id) {
-      const { data } = await axios.post<Batch>(`${base}/batches/${id}/send`);
+      const data = await sendSignedBatch(`${base}/batches/${id}`);
       await batch.refetch();
-      if (
-        data.transactions.some(
-          (tx) => tx.state !== 'submitted' && tx.state !== 'confirmed',
-        )
-      )
-        throw new Error('send_unconfirmed');
+      if (!everyState(data, ['submitted', 'confirmed']))
+        // A pending transaction may still reach the chain, so it is not a failure.
+        throw new Error(
+          everyState(data, ['pending', 'submitted', 'confirmed'])
+            ? 'send_unknown'
+            : 'send_unconfirmed',
+        );
       if (role === 'drep') {
         try {
           if (localStorage.getItem(storageKey) === id)
@@ -621,9 +623,8 @@ export function RoleBallot({
     let load: SigningLoad = { state: 'loading' };
     if (lock === false) load = { state: 'locked' };
     else if (lock === true) {
-      if (batch.isError)
-        load = { state: 'failed', retry: () => void batch.refetch() };
-      else if (batch.data)
+      // A failed re-read keeps the loaded batch, and with it the send's outcome.
+      if (batch.data)
         load = {
           state: 'loaded',
           batch: {
@@ -632,6 +633,8 @@ export function RoleBallot({
             reopened: selection.reopened,
           },
         };
+      else if (batch.isError)
+        load = { state: 'failed', retry: () => void batch.refetch() };
     }
     return (
       <>

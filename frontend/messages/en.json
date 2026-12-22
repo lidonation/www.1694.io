@@ -6572,6 +6572,8 @@
       "witnessRefused": "The witness could not be read or does not match this transaction.",
       "signatureRefused": "The signature could not be verified for this transaction.",
       "sendFailed": "Could not send all the transactions. Reload to check their latest status before trying again.",
+      "sendUnknown": "We could not confirm whether your transactions were sent. They may still arrive on chain. Check again in a few minutes before you sign anything again.",
+      "sendingHelp": "This can take a minute or two. Keep this page open.",
       "state": {
         "awaiting_signature": "Waiting for a signature",
         "ready": "Signature verified",

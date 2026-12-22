@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { RoleSigning } from '@/components/votingCenter/RoleSigning';
+import { sendSignedBatch } from '@/components/votingCenter/sendSignedBatch';
 import type {
   SigningActions,
   SigningTransaction,
@@ -247,7 +248,7 @@ export function SurveyOfflineProgress({
     },
     async send() {
       try {
-        await axios.post(`${endpoint}/send`);
+        await sendSignedBatch(endpoint);
       } finally {
         await batch.refetch();
       }
@@ -276,13 +277,14 @@ export function SurveyOfflineProgress({
         title={copy.title}
         actions={actions}
         load={
-          batch.isError
-            ? { state: 'failed', retry: () => void batch.refetch() }
-            : batch.data
-              ? {
-                  state: 'loaded',
-                  batch: { id: build.batchId, transactions: [batch.data] },
-                }
+          // A failed re-read keeps the loaded batch, and with it the send's outcome.
+          batch.data
+            ? {
+                state: 'loaded',
+                batch: { id: build.batchId, transactions: [batch.data] },
+              }
+            : batch.isError
+              ? { state: 'failed', retry: () => void batch.refetch() }
               : { state: 'loading' }
         }
       />

@@ -6572,6 +6572,8 @@
       "witnessRefused": "Không thể đọc dữ liệu làm chứng hoặc dữ liệu không khớp với giao dịch này.",
       "signatureRefused": "Không thể xác minh chữ ký cho giao dịch này.",
       "sendFailed": "Không thể gửi tất cả giao dịch. Tải lại để kiểm tra trạng thái mới nhất trước khi thử lại.",
+      "sendUnknown": "Chúng tôi không thể xác nhận giao dịch của bạn đã được gửi hay chưa. Chúng vẫn có thể được ghi lên chuỗi. Hãy kiểm tra lại sau vài phút trước khi ký lại.",
+      "sendingHelp": "Việc này có thể mất một hoặc hai phút. Hãy giữ trang này mở.",
       "state": {
         "awaiting_signature": "Đang chờ chữ ký",
         "ready": "Đã xác minh chữ ký",

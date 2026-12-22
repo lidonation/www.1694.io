@@ -1,4 +1,5 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -212,9 +213,35 @@ test('a Cardano Signer session signs a sponsored batch without enabling a wallet
   await waitFor(() =>
     expect(api.post).toHaveBeenCalledWith(
       '/voting-center/role-votes/batches/batch-1/send',
+      undefined,
+      { timeout: 120_000 },
     ),
   );
   expect(enable).not.toHaveBeenCalled();
+});
+
+test('a send with no answer is reported as unknown, not as failed', async () => {
+  const dialog = await batchToWallet();
+  fireEvent.click(dialog.getByRole('button', { name: signerOption }));
+  fireEvent.input(await dialog.findByLabelText('Paste signature JSON'), {
+    target: { value: JSON.stringify({ signature, publicKey }) },
+  });
+  fireEvent.click(dialog.getByRole('button', { name: 'Check signature' }));
+  const send = await dialog.findByRole('button', {
+    name: 'Send signed transactions',
+  });
+  await waitFor(() => expect(send).toBeEnabled());
+  api.post.mockRejectedValue(new Error('Network Error'));
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    fireEvent.click(send);
+    await act(() => vi.advanceTimersByTimeAsync(70_000));
+  } finally {
+    vi.useRealTimers();
+  }
+  expect(
+    await dialog.findByText(en.votingCenter.roleSigning.sendUnknown),
+  ).toBeVisible();
 });
 
 test('a wallet session can still download the batch and upload a cardano-cli witness', async () => {
@@ -336,6 +363,8 @@ test('the single vote dialog offers the signer path for a sponsored vote', async
   await waitFor(() =>
     expect(api.post).toHaveBeenCalledWith(
       '/voting-center/role-votes/batches/batch-1/send',
+      undefined,
+      { timeout: 120_000 },
     ),
   );
   await waitFor(() =>

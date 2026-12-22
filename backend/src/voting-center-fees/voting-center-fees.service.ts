@@ -492,6 +492,9 @@ export class VotingCenterFeesService {
         (error instanceof HttpException && error.getStatus() === 425)
       ) {
         await this.store.release(txHash);
+        this.logger.warn(
+          `Voting Center submission deferred: ${txHash} status=${error.getStatus()}`,
+        );
         return feeError('submission_unavailable', 503);
       }
       this.logger.warn(`Unknown Voting Center submission outcome: ${txHash}`);

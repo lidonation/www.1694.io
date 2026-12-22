@@ -9,6 +9,7 @@ import { planRoleBallot } from '@/services/requests/roleVotePlan';
 import type { Choice } from '@/services/requests/votingCenter';
 import axios from '@/services/axiosInstance';
 import { RoleSigning } from './RoleSigning';
+import { sendSignedBatch } from './sendSignedBatch';
 import type {
   SigningActions,
   SigningBatch,
@@ -117,7 +118,7 @@ export function DrepOfflineSigning({
     async send(id) {
       let refused: unknown;
       try {
-        await axios.post(`${base}/batches/${id}/send`);
+        await sendSignedBatch(`${base}/batches/${id}`);
       } catch (error) {
         refused = error;
       }
@@ -131,6 +132,8 @@ export function DrepOfflineSigning({
         }
         return;
       }
+      if (refused instanceof Error && refused.message === 'send_unknown')
+        throw refused;
       const code = refused ? errorCode(refused) : undefined;
       throw new Error(String(code ?? 'send_unconfirmed'));
     },

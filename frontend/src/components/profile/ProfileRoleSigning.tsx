@@ -7,6 +7,7 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { inputBase } from '@/components/ui/classes';
 import { RoleSigning } from '@/components/votingCenter/RoleSigning';
+import { sendSignedBatch } from '@/components/votingCenter/sendSignedBatch';
 import type {
   SigningActions,
   SigningBatch,
@@ -109,7 +110,7 @@ export function ProfileRoleSigning({
       await beforeSend();
       let refused: unknown;
       try {
-        await axios.post(`${base}/batches/${id}/send`);
+        await sendSignedBatch(`${base}/batches/${id}`);
       } catch (error) {
         refused = error;
       }
@@ -128,6 +129,7 @@ export function ProfileRoleSigning({
         return;
       }
       if (refused) throw refused;
+      if (!sent.current) throw new Error('send_unconfirmed');
     },
   };
 

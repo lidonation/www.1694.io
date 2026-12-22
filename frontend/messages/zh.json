@@ -6572,6 +6572,8 @@
       "witnessRefused": "无法读取见证，或见证与此交易不匹配。",
       "signatureRefused": "无法验证此交易的签名。",
       "sendFailed": "未能发送所有交易。请重新加载以查看最新状态，然后再试。",
+      "sendUnknown": "我们无法确认您的交易是否已发送。它们仍可能上链。请过几分钟再次查看，然后再决定是否重新签名。",
+      "sendingHelp": "这可能需要一两分钟。请保持此页面打开。",
       "state": {
         "awaiting_signature": "等待签名",
         "ready": "签名已验证",

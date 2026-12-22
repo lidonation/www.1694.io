@@ -130,7 +130,12 @@ test('gates one batch send on all verifications; shows sending and sent', async 
   expect(send).not.toHaveBeenCalled();
   fireEvent.click(button);
   expect(send).toHaveBeenCalledExactlyOnceWith('one');
-  expect(screen.getByText('Sending your transactions…')).toBeVisible();
+  expect(
+    screen.getByRole('button', { name: 'Sending your transactions…' }),
+  ).toHaveAttribute('aria-busy', 'true');
+  expect(
+    screen.getByText('This can take a minute or two. Keep this page open.'),
+  ).toBeVisible();
   await act(async () => finish());
   expect(screen.getByText('Your transactions were sent.')).toBeVisible();
 });
@@ -294,6 +299,20 @@ test.each([
   expect(screen.getByText(message)).toBeVisible();
   expect(
     screen.queryByLabelText('Paste signature JSON'),
+  ).not.toBeInTheDocument();
+});
+
+test('does not claim a failure when the outcome is unknown', async () => {
+  const send = vi.fn().mockRejectedValue(new Error('send_unknown'));
+  show(loaded([transaction(1, { state: 'ready' })]), { send });
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Send signed transactions' }),
+  );
+  expect(
+    await screen.findByText(/could not confirm whether your transactions/),
+  ).toBeVisible();
+  expect(
+    screen.queryByText(/Could not send all the transactions/),
   ).not.toBeInTheDocument();
 });
 

@@ -6572,6 +6572,8 @@
       "witnessRefused": "Der Witness ist unlesbar oder passt nicht zu dieser Transaktion.",
       "signatureRefused": "Die Signatur konnte für diese Transaktion nicht geprüft werden.",
       "sendFailed": "Nicht alle Transaktionen konnten gesendet werden. Laden Sie vor einem erneuten Versuch den aktuellen Status.",
+      "sendUnknown": "Wir konnten nicht bestätigen, ob Ihre Transaktionen gesendet wurden. Sie können noch auf der Chain eintreffen. Prüfen Sie es in einigen Minuten erneut, bevor Sie noch einmal signieren.",
+      "sendingHelp": "Das kann ein bis zwei Minuten dauern. Lassen Sie diese Seite geöffnet.",
       "state": {
         "awaiting_signature": "Wartet auf eine Signatur",
         "ready": "Signatur geprüft",

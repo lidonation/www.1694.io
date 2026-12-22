@@ -849,6 +849,59 @@ test('returns to the ballot with a sent-votes notice once the batch is sent', as
   ).not.toBeInTheDocument();
 });
 
+test('does not call a send with a pending outcome a failure', async () => {
+  entries = [];
+  let state = 'ready';
+  const tx = () => ({
+    txHash: 'c'.repeat(64),
+    expiresAt: new Date(Date.now() + 3600000).toISOString(),
+    mode: 'sponsored',
+    feeLovelace: '200000',
+    votes: [{ action, choice: 'yes' }],
+    state,
+    file: {
+      name: 'vote.json',
+      envelope: { type: 'Tx', description: '', cborHex: '00' },
+    },
+    commands: { sign: 'sign', txid: 'txid', witness: 'witness' },
+  });
+  api.get.mockImplementation(async (url: string) => {
+    if (url === batchList)
+      return {
+        data: {
+          batches: state === 'ready' ? [{ batchId, transactionCount: 1 }] : [],
+        },
+      };
+    if (url === `${batchList}/${batchId}`)
+      return { data: { batchId, transactions: [tx()] } };
+    return { data: { entries: [], actions: [] } };
+  });
+  api.post.mockImplementation(async (url: string) => {
+    if (url === `${batchList}/${batchId}/send`) {
+      state = 'pending';
+      return { data: { batchId, transactions: [tx()] } };
+    }
+    return { data: { groups: [] } };
+  });
+  show(undefined, 'spo');
+  fireEvent.click(
+    await screen.findByRole('button', {
+      name: 'Resume batch 1 (1 transaction)',
+    }),
+  );
+  const send = await screen.findByRole('button', {
+    name: en.votingCenter.roleSigning.send,
+  });
+  await vi.waitFor(() => expect(send).toBeEnabled());
+  fireEvent.click(send);
+  expect(
+    await screen.findByText(en.votingCenter.roleSigning.sendUnknown),
+  ).toBeVisible();
+  expect(
+    screen.queryByText(en.votingCenter.roleSigning.sendFailed),
+  ).not.toBeInTheDocument();
+});
+
 test('shows the notice from the send response and refreshes the ballot once on chain', async () => {
   entries = [];
   let state = 'ready';
