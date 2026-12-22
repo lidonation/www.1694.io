@@ -82,5 +82,11 @@ for pair in preview:false production:true; do
   if [ "$got" = "$want" ]; then pass; else fail "$env: OG_TRANSLATIONS_ENABLED is '$got', want '$want'"; fi
 done
 
+# Deleting replaced images stays off until it is turned on on purpose.
+for env in preview production; do
+  got=$(sed -n '/name: OG_CLEANUP_DELETES_ENABLED$/{n;s/.*value: "\(.*\)"$/\1/p;}' "$tmp/out-$env.yaml")
+  if [ "$got" = "false" ]; then pass; else fail "$env: OG_CLEANUP_DELETES_ENABLED is '$got', want 'false'"; fi
+done
+
 echo "chart-og-monitoring: $count checks, $failures failures"
 exit "$([ "$failures" -eq 0 ] && echo 0 || echo 1)"

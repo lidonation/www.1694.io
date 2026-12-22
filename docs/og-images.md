@@ -115,6 +115,29 @@ near 0. It passed when `og_images_failed_total` did not move (the queue
 dashboard's failed tab shows no new `og-render` jobs); otherwise read the failed
 jobs' errors, fix the cause and run the command again for those types.
 
+## Cleanup of replaced images
+
+Every change to an object's figures stores a new file named after its content
+hash. The old address redirects to the current image, so the old file is never
+served again. The `og-cleanup` job runs daily at 04:50 UTC and looks for files
+that no `og_images` or `og_image_translations` row names and that are more than
+24 hours old.
+
+It deletes them only when `OG_CLEANUP_DELETES_ENABLED` is `true` (chart value
+`queue.ogCleanupDeletesEnabled`, off by default). Otherwise it only counts them.
+Each run logs one `og_cleanup` line, also kept as the job's result in the queue
+dashboard:
+
+| Field | Meaning |
+| --- | --- |
+| `deletes` | Whether deletion was on |
+| `scanned` | Files found under `og/` |
+| `unused`, `unusedBytes` | Files that can go, and their size |
+| `deleted` | Files deleted; at most 20,000 a run, the rest follow on later days |
+
+A Postgres advisory lock keeps a render from saving while a batch is deleted, so
+a file that becomes current again is never removed.
+
 ## Monitoring
 
 The queue-backend serves Prometheus text at `GET /metrics` (port 9999). Every
@@ -131,7 +154,7 @@ through rancher-monitoring (`queue.monitoring.enabled`, on by default):
 
 | Alert | Fires when | First look |
 | --- | --- | --- |
-| `Www1694OgImagesRenderFailed` | A render failed every attempt in the last 30 min | Failed tab of `og-images` in the queue dashboard: the job's error names the source read or storage call |
+| `Www1694OgImagesRenderFailed` | A render, sweep or cleanup failed every attempt in the last 30 min | Failed tab of `og-images` in the queue dashboard: the job's error names the source read or storage call |
 | `Www1694OgImagesQueueLag` | The oldest due render has waited over 30 min, for 15 min (an epoch sweep's burst stays below this) | Worker logs and pod status; a backfill with too small a `--spacing-ms` |
 | `Www1694OgImagesMetricsMissing` | No replica answered `/metrics` for 15 min | queue-backend pods and Redis |
 

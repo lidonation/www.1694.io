@@ -918,6 +918,24 @@
       "owner": "Platform Operations",
       "disposition": "deploy-managed",
       "decision": "Keep the switch with the deployment (queue.ogTranslationsEnabled)."
+    },
+    {
+      "id": "og-image-cleanup",
+      "keys": [
+        "OG_CLEANUP_DELETES_ENABLED"
+      ],
+      "consumers": [
+        "queue-backend/src/og-images/og-images.worker.ts"
+      ],
+      "scope": "Queue backend",
+      "default": "Off: the daily cleanup only reports replaced Open Graph images.",
+      "unset": "Stays off; only the exact value true lets it delete.",
+      "timing": "Queue backend start; applies from the next daily run",
+      "coupling": "Deletes only files that no og_images or og_image_translations row names.",
+      "risk": "On, replaced images are deleted for good; any object can be rendered again.",
+      "owner": "Platform Operations",
+      "disposition": "deploy-managed",
+      "decision": "Keep the switch with the deployment (queue.ogCleanupDeletesEnabled)."
     }
   ],
   "excluded": [

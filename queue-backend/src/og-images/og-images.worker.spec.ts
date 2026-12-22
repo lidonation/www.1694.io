@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ogTranslations } from './og-images.worker';
+import {
+  OgImagesWorker,
+  ogCleanupDeletes,
+  ogTranslations,
+  scheduleOgCleanup,
+} from './og-images.worker';
 import { OG_LOCALES } from './queue';
 
 describe('OG_TRANSLATIONS_ENABLED', () => {
@@ -19,4 +24,32 @@ describe('OG_TRANSLATIONS_ENABLED', () => {
       expect(ogTranslations()).toEqual([]);
     },
   );
+});
+
+describe('og-cleanup job', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('is scheduled once a day', async () => {
+    const upsertJobScheduler = vi.fn();
+    await scheduleOgCleanup({ upsertJobScheduler });
+    expect(upsertJobScheduler).toHaveBeenCalledExactlyOnceWith(
+      'og-cleanup',
+      { pattern: '50 4 * * *' },
+      expect.objectContaining({ name: 'og-cleanup' }),
+    );
+  });
+
+  it.each([
+    [undefined, false],
+    ['', false],
+    ['1', false],
+    ['true', true],
+  ])('with the switch set to %s, deletes: %s', async (value, deletes) => {
+    vi.stubEnv('OG_CLEANUP_DELETES_ENABLED', value);
+    expect(ogCleanupDeletes()).toBe(deletes);
+    const cleanup = vi.fn().mockResolvedValue({ deletes });
+    const worker = new OgImagesWorker([], {} as never, { cleanup } as never);
+    await worker.process({ name: 'og-cleanup' } as never);
+    expect(cleanup).toHaveBeenCalledExactlyOnceWith({ deletes });
+  });
 });
