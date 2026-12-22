@@ -110,6 +110,7 @@ export function proposalDetailMetadata(
     ...route,
     ...(result?.status === 'found'
       ? publicOgMetadata({
+          locale,
           title,
           description,
           url: String(route.alternates?.canonical),

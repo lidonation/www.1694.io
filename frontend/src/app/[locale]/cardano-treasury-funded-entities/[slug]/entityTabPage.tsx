@@ -56,6 +56,7 @@ export async function entityTabMetadata(
     description,
     ...route,
     ...publicOgMetadata({
+      locale: locale as Locale,
       title: name,
       description,
       url: String(route.alternates?.canonical),

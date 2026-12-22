@@ -10,6 +10,7 @@ import { OG_TYPE_NAMES } from '../../../../packages/og-queue/src/og-types';
 import { defaultOgMetadata, publicOgMetadata } from '@/lib/publicMetadata';
 
 const base = {
+  locale: 'en' as const,
   title: 'Alice | 1694.io',
   description: 'DRep profile',
   url: 'https://www.1694.io/en/dreps/alice',
@@ -56,7 +57,7 @@ test('a private object gets the generic card and never its own image', () => {
 });
 
 test('the site default is the fallback large card', () => {
-  const metadata = defaultOgMetadata;
+  const metadata = defaultOgMetadata('en');
   expect(metadata.openGraph.images).toEqual([OG_FALLBACK_IMAGE]);
   expect(metadata.twitter).toMatchObject({
     card: 'summary_large_image',
@@ -101,4 +102,18 @@ test('an object without an id or hash, or of an unregistered type, keeps the fal
   expect(
     resolveOgImage({ type: 'drep', id: 'd1', hash: 'abc' }, ['note']),
   ).toEqual(OG_FALLBACK_IMAGE);
+});
+
+test.each([
+  ['en', 'en_US'],
+  ['de', 'de_DE'],
+  ['ja', 'ja_JP'],
+  ['sw', 'sw_KE'],
+  ['zh', 'zh_CN'],
+  ['vi', 'vi_VN'],
+] as const)('%s pages declare their language as %s', (locale, tag) => {
+  expect(publicOgMetadata({ ...base, locale }).openGraph).toMatchObject({
+    locale: tag,
+  });
+  expect(defaultOgMetadata(locale).openGraph).toMatchObject({ locale: tag });
 });

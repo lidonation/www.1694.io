@@ -77,6 +77,7 @@ export async function noteDetailMetadata(
     alternates: { canonical },
     robots: { index: readable, follow: true },
     ...publicOgMetadata({
+      locale,
       title: siteTitle(title),
       description,
       url: canonical,

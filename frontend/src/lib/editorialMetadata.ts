@@ -56,6 +56,7 @@ export async function editorialMetadata(
     description,
     ...route,
     ...publicOgMetadata({
+      locale,
       title,
       description,
       url: publicCanonical(locale, content.path),

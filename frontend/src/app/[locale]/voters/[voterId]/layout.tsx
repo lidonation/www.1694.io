@@ -38,6 +38,7 @@ export async function generateMetadata({
   return {
     ...metadata,
     ...publicOgMetadata({
+      locale,
       title,
       url: publicCanonical(locale, `/voters/${address}`),
       type: 'profile',

@@ -47,6 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ...(description && { description }),
     // The survey's rendered card once one is stored; else the branded one.
     ...publicOgMetadata({
+      locale,
       title,
       description,
       url: publicCanonical(locale, `/cardano-governance-surveys/${reference}`),

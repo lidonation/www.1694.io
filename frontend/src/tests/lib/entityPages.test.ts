@@ -112,6 +112,7 @@ test('the profile page renders its read, moves a retired alias, and indexes only
       description: undefined,
       url: canonical,
       type: 'profile',
+      locale: 'de_DE',
       siteName: '1694.io',
       images: [fallback],
     },

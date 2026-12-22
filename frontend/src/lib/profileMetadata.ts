@@ -90,6 +90,7 @@ export async function profileTabMetadata(
     ...route,
     // Every tab shares the DRep's card once one is stored; else the branded one.
     ...publicOgMetadata({
+      locale,
       title,
       description,
       url: String(route.alternates?.canonical),

@@ -60,6 +60,7 @@ export async function generateMetadata({ params }: Props) {
     Object.assign(
       metadata,
       publicOgMetadata({
+        locale,
         title,
         description: metadata.description ?? undefined,
         url: String(metadata.alternates?.canonical),
