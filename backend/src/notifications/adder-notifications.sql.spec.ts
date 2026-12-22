@@ -153,6 +153,10 @@ beforeAll(async () => {
   } finally {
     await runner.release();
   }
+  // No delegator worker runs here; without this, followed-vote messages wait for it.
+  await db.query(
+    'ALTER TABLE notification_adder_vote ALTER delegators_done_at SET DEFAULT now()',
+  );
 });
 beforeEach(async () => {
   runtimeConfig.isEnabled.mockReset().mockReturnValue(true);

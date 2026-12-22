@@ -74,6 +74,10 @@ const isRateLimited = (r: boolean | RateLimited): r is RateLimited =>
 // A claimed job counts as pending until its lease ends, even on its final attempt.
 const claimed = 'claimed_until > now()';
 const followedVote = "'followed-drep-vote'";
+const delegatedVote = "'delegated-drep-vote'";
+// How long a followed-vote message waits for the delegator notice about the same vote,
+// which is written a tick later and says more. Counted from when the message was due.
+const FOLLOWED_VOTE_HOLD_SECONDS = 120;
 
 /** The verified-destination job queue shared by every personal chat channel. */
 export class ChatDelivery {
@@ -257,8 +261,31 @@ export class ChatDelivery {
     }
   }
 
+  // Several identities (a DRep and a delegator role, or two wallets) may link the same
+  // chat. Drops every unsent job that would tell a chat something it was already told or
+  // is about to be: the same vote, the same notice in the same words, or a followed vote
+  // that a delegator notice covers. That notice's key (`voteKey`) names no DRep, so it
+  // covers nothing when another DRep voted on the action in the same transaction.
+  private dropRepeats(db: EntityManager) {
+    const { job, destination } = this.table;
+    return db.query(
+      `DELETE FROM ${job} j WHERE j.sent_at IS NULL
+      AND (j.claimed_until IS NULL OR j.claimed_until <= now())
+      AND EXISTS (SELECT 1 FROM ${job} k
+        WHERE k.${destination} = j.${destination} AND k.id <> j.id
+        AND (k.sent_at IS NOT NULL OR k.attempts < $1)
+        AND (((k.sent_at IS NOT NULL OR k.id < j.id) AND (k.event_id = j.event_id
+            OR (k.notice_key = j.notice_key AND k.message = j.message)))
+          OR (k.notice_key = 'drep-vote:' || split_part(j.event_id, ':', 2) || ':' || split_part(j.event_id, ':', 4)
+            AND NOT EXISTS (SELECT 1 FROM notification_adder_vote v
+              JOIN notification_adder_vote o ON o.slot = v.slot AND o.action_id = v.action_id AND o.drep <> v.drep
+              WHERE v.id = j.event_id AND split_part(o.id, ':', 2) = split_part(v.id, ':', 2)))))`,
+      [CHAT_MAX_ATTEMPTS],
+    );
+  }
+
   // A short transaction under the shared lock: drop jobs whose destination or
-  // subscription is gone, then lease a batch with at most one job per destination.
+  // subscription is gone and repeats of another job, then lease a batch with at most one job per destination.
   // Attempts count at claim time, so a worker that dies mid-send still moves its jobs
   // towards parking.
   private async claim(enabled: () => boolean): Promise<ChatJob[]> {
@@ -280,6 +307,7 @@ export class ChatDelivery {
           SELECT 1 FROM ${link} l
           WHERE l.recipient = j.recipient AND l.${destination} = j.${destination})
         END)`);
+      await this.dropRepeats(db);
       if (!enabled()) return [];
       // One batch is in flight per channel across processes, so provider limits hold
       // however many processes deliver. Take the oldest due job of each destination
@@ -287,10 +315,17 @@ export class ChatDelivery {
       // try-lock serialises claims and the update re-checks each row it leases.
       const jobs: ChatJob[] = await db.query(
         `WITH picked AS (SELECT id FROM (SELECT DISTINCT ON (${destination}) id
-          FROM ${job} WHERE sent_at IS NULL AND next_attempt_at <= now()
+          FROM ${job} due WHERE sent_at IS NULL AND next_attempt_at <= now()
           AND attempts < $1 AND (claimed_until IS NULL OR claimed_until <= now())
           AND NOT EXISTS (SELECT 1 FROM ${job} live
             WHERE live.sent_at IS NULL AND live.claimed_until > now())
+          AND NOT (due.next_attempt_at > now() - ($4 * interval '1 second')
+            AND EXISTS (SELECT 1 FROM notification_adder_vote v
+              WHERE v.id = due.event_id AND v.delegators_done_at IS NULL)
+            AND EXISTS (SELECT 1 FROM ${link} l
+              JOIN notification_recipient r ON r.recipient = l.recipient AND r.role = 'delegator'
+              WHERE l.${destination} = due.${destination}
+              AND ${preferenceAllows('l.recipient', delegatedVote, this.channel)}))
           ORDER BY ${destination}, id) first ORDER BY id LIMIT $3),
         claimed AS (UPDATE ${job} j
           SET attempts = attempts + 1, claimed_until = now() + ($2 * interval '1 second')
@@ -298,7 +333,12 @@ export class ChatDelivery {
           AND (j.claimed_until IS NULL OR j.claimed_until <= now())
           RETURNING j.id, j.${destination} AS destination, j.message, j.attempts)
         SELECT id, destination, message, attempts FROM claimed ORDER BY id`,
-        [CHAT_MAX_ATTEMPTS, CHAT_CLAIM_SECONDS, this.pace.batch],
+        [
+          CHAT_MAX_ATTEMPTS,
+          CHAT_CLAIM_SECONDS,
+          this.pace.batch,
+          FOLLOWED_VOTE_HOLD_SECONDS,
+        ],
       );
       return jobs;
     });
