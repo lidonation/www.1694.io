@@ -19,7 +19,10 @@ export const exploreDestinations = {
 
 export type ExploreDestination = keyof typeof exploreDestinations;
 
-/** Full catalog keys, so the menu reuses the wording each page already has. */
+/**
+ * Full catalog keys, so the menu reuses the wording each page already has.
+ * Only shell namespaces reach every page's client messages.
+ */
 export const exploreLabels = {
   home: 'shell.home',
   pulse: 'shell.pulse',

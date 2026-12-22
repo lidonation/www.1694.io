@@ -494,6 +494,30 @@ describe('Explore', () => {
     expect(screen.getByRole('link', { name: 'Open Pulse' })).toBeVisible();
   });
 
+  test('an unreadable source is not reported as no activity', async () => {
+    activity.read.mockResolvedValue({
+      items: [],
+      unavailable: ['delegations'],
+    });
+    view();
+    await open('Explore');
+    expect(
+      screen.getByText('Recent activity is unavailable right now.'),
+    ).toBeVisible();
+    expect(
+      screen.queryByText('No recent activity yet.'),
+    ).not.toBeInTheDocument();
+  });
+
+  test('a blank DRep name reads as unnamed', async () => {
+    activity.read.mockResolvedValue({
+      items: [entry({ drep: { id: 'drep1a', name: '  ' } })],
+    });
+    view();
+    await open('Explore');
+    expect(screen.getByText('Unnamed DRep')).toBeVisible();
+  });
+
   test.each([
     ['/cardano-governance-pulse', 'Open Pulse', true],
     ['/learn/cip-1694', 'CIP-1694', true],
