@@ -88,7 +88,7 @@ beforeEach(() => {
     body: {},
   });
   cy.intercept('GET', `${backend}/auth/governance/roles`, []);
-  cy.intercept('GET', `${backend}/voting-center/notifications`, {
+  cy.intercept('GET', `${backend}/voting-center/notifications*`, {
     statusCode: 404,
     body: {},
   });
@@ -128,6 +128,14 @@ beforeEach(() => {
 // Home is present in shell journeys too; specs override this empty feed as needed.
 beforeEach(() => {
   const backend = Cypress.expose('backendUrl') as string;
+  cy.intercept(
+    {
+      method: 'GET',
+      url: `${backend}/governance-actions?*`,
+      query: { status: 'voting', sort: 'ending' },
+    },
+    { data: [], page: 1, pageSize: 24, total: 0, totalPages: 0 },
+  );
   cy.intercept('GET', `${backend}/misc/activity/figures`, {
     epoch: outlook.chainEpoch ?? outlook.epoch,
     votes: { total: 0, yes: 0, no: 0, abstain: 0 },

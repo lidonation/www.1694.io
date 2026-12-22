@@ -16,7 +16,7 @@ const migrations = Object.values(migrationModules).flatMap((module) =>
 
 // A fresh database (not just a schema) is needed: older migrations refer to public.
 test.skipIf(!url)(
-  'the full migration chain leaves only the existing budget-poll storage',
+  'the full migration chain leaves only budget-poll storage and saved survey answers',
   async () => {
     if (!url) throw new Error('Missing isolated PostgreSQL URL');
     const database = `survey_schema_${randomUUID().replaceAll('-', '')}`;
@@ -52,6 +52,7 @@ test.skipIf(!url)(
             'budget_poll_registry_response',
             'budget_poll_result',
             'budget_response_weight',
+            'survey_answer_progress',
           ]);
         } finally {
           await app.destroy();

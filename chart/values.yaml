@@ -160,6 +160,8 @@ signalCli:
 queue:
   budgetUpstreamSyncEnabled: false
   ekklesiaApiUrl: https://intersect.ekklesia.vote/api/v0
+  # OG images in every site language; values.prod.yaml turns it on for Mainnet.
+  ogTranslationsEnabled: false
   intersectProposalModuleUrl: https://hydra-voting.intersectmbo.org/api/v0
   replicaCount: 2
   # PodMonitor + og-images PrometheusRule (templates/queue.monitoring.yaml).

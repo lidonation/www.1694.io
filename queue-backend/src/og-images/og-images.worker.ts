@@ -11,6 +11,7 @@ import {
   OG_QUEUE,
   OG_RENDER_JOB,
   OG_SWEEP_JOB,
+  type OgLocale,
   type OgRenderJob,
   type OgSweepJob,
 } from './queue';
@@ -52,6 +53,14 @@ export async function scheduleOgSweeps(
   return scheduled;
 }
 
+/** Languages drawn besides English: all of them when enabled, else none. */
+export const ogTranslations = (
+  enabled = process.env.OG_TRANSLATIONS_ENABLED,
+): OgLocale[] =>
+  enabled === 'true'
+    ? OG_LOCALES.filter((locale) => locale !== OG_DEFAULT_LOCALE)
+    : [];
+
 /** Renders OG images for any registered type (#793); per-type logic lives in the registry. */
 @Injectable()
 @Processor(OG_QUEUE, OG_WORKER_OPTIONS)
@@ -72,7 +81,7 @@ export class OgImagesWorker extends WorkerHost implements OnModuleInit {
       store,
       new OgRenderer(),
       queue as never,
-      OG_LOCALES.filter((locale) => locale !== OG_DEFAULT_LOCALE),
+      ogTranslations(),
     );
   }
 

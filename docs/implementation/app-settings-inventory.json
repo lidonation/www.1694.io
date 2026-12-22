@@ -879,6 +879,45 @@
       "owner": "Governance transactions",
       "disposition": "deploy-managed",
       "decision": "Keep deployment-managed: Mainnet tagging changes signed transaction bytes and starts only after a confirmed Preview transaction carries the tag."
+    },
+    {
+      "id": "http-response-cache",
+      "keys": [
+        "HTTP_CACHE_DEFAULT_TTL_SECONDS",
+        "HTTP_CACHE_ENABLED",
+        "HTTP_CACHE_MAX_BYTES",
+        "HTTP_CACHE_TTLS"
+      ],
+      "consumers": [
+        "backend/src/common/validation/env.schema.ts"
+      ],
+      "scope": "API and queue backend in Preview and Mainnet",
+      "default": "Cache on; five minutes per response, one mebibyte at most, with each app's own times per provider.",
+      "unset": "The defaults apply; only an exact false turns the cache off.",
+      "timing": "Process start; the API rejects invalid values at startup",
+      "coupling": "Responses are kept in the Redis cache database and shared by the replicas.",
+      "risk": "Off or too short multiplies provider calls and can exhaust their allowance; too long serves outdated provider data.",
+      "owner": "Platform Operations",
+      "disposition": "deploy-managed",
+      "decision": "Keep cache tuning with the deployment; do not expose it as runtime settings."
+    },
+    {
+      "id": "og-image-languages",
+      "keys": [
+        "OG_TRANSLATIONS_ENABLED"
+      ],
+      "consumers": [
+        "queue-backend/src/og-images/og-images.worker.ts"
+      ],
+      "scope": "Queue backend; on in Mainnet, off in Preview",
+      "default": "Off: only English Open Graph images are drawn.",
+      "unset": "Stays off; only the exact value true turns the other languages on.",
+      "timing": "Queue backend start; existing objects need a backfill after turning it on",
+      "coupling": "Translated pages show the English image wherever their own is not drawn.",
+      "risk": "On, every object is drawn and stored six times instead of once.",
+      "owner": "Platform Operations",
+      "disposition": "deploy-managed",
+      "decision": "Keep the switch with the deployment (queue.ogTranslationsEnabled)."
     }
   ],
   "excluded": [
@@ -947,6 +986,7 @@
       "owner": "Platform Operations",
       "decision": "Provider endpoints, credentials, origins and public integration identifiers; deployment/bootstrap only.",
       "keys": [
+        "ADA_HANDLE_API_URL",
         "APP_PORT",
         "CARDANO_API_PROJECT_ID",
         "CARDANO_API_URL",
@@ -982,6 +1022,9 @@
         "PDF_BASE_URL",
         "PORT",
         "PUBLIC_API_ORIGIN",
+        "REDIS_DB_CACHE",
+        "REDIS_DB_LIMITS",
+        "REDIS_DB_QUEUE",
         "REDIS_HOST",
         "REDIS_PASSWORD",
         "REDIS_PORT",
