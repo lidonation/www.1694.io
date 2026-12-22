@@ -324,6 +324,8 @@ server checks and Preview acceptance are complete.
 
 Added on 19 November 2026 at Darlington's request: "in the wallet dropdown menu, users should be able to set the site preferences which will be persisted to local storage. explorer preferences, and 4 to 5 others that make sense." Design only. Boards `Preferences`, `Preferences: saved`, `Preferences: could not save` and `Preferences: reset to defaults` on page `13 Wallet and account`, each at 1280 and 375 px in light and dark; flow "Set preferences" in View mode. Penpot revision 768; redrawn with the seventh group at revision 1693 (section 15.11).
 
+> **Changed in December 2026.** Section 15.12 replaces the 560 px dialog, its seven chip groups, the Done button and the GovTool button described below. The choices, defaults, links and language rules of 15.2 to 15.5 still apply.
+
 ### 15.1 Where it opens from
 
 - **Signed in:** a Preferences row in the account menu, in every variant, above Sign out / switch wallet.
@@ -510,3 +512,22 @@ The ids are those the boards had before the pass: each board was replaced in pla
 - No independent design review, and Darlington has not seen these boards.
 
 **Checks.** The build as written passed the whole-file audits with no failure, and the writer verified the read-back against the build ([spec 03](03-design-system-and-shell.md), section 11.2). The checks on the read-back, Penpot's validator, the native renders and the two prototype clicks are in [spec 09](09-budget-proposals.md), section 19.4a: none failed, 1,221 of 1,221 new or changed boards rendered, and both clicks landed. The pass ended at revision 1736 after two further writes, which changed no board of this document (spec 09, section 19.2d).
+
+### 15.12 Full-width list with search, December 2026
+
+Built from the prototype "D. Search and list", which Darlington chose from four alternatives. No Penpot board draws it yet; the `Preferences` boards of 15.11 show the earlier dialog.
+
+- **Layout.** The dialog fills the window less a small margin. Each preference is one row with its current value, under six headings: Appearance, Amounts and dates, Links, Voting Center, Notifications, This device. A row opens to its choices, its example and, when it differs from the default, **Back to default**.
+- **Finding a row.** Search matches the name, section, help text and choices. **Changed (n)** lists the rows that differ from their default. **Expand all / Collapse all** opens or closes every row, and that choice is remembered on the device.
+- **Closing.** Changes save as they are made, so there is no Done button. Close and Escape return the focus as in 15.1.
+- **Added preferences** (default first):
+
+| Preference | Choices | What it changes |
+| --- | --- | --- |
+| Text size | **Standard**, Large (112.5%), Largest (125%) | Everything sized in rem, on top of browser zoom |
+| Reduce motion | **Off**, On | Stops animations, transitions and smooth scrolling, as the device setting does |
+| Open the AI drafting panel | **Off**, On | Whether the panel starts open in the Voting Center; opening or closing the panel changes it too |
+| Remember pages you visit | **On**, Off | Whether opened pages are recorded and listed in search. Off keeps the pages already recorded until **Clear list** |
+
+- **Notifications** is a link to the notification settings page. Those choices are saved to the account, not the browser.
+- **Storage.** Local storage still holds the entry of 15.4 and is read first. Every save is also copied to the browser's settings database (IndexedDB `1694`, store `settings`), which restores the preferences if local storage is cleared. Reset removes both.

@@ -16,7 +16,7 @@ API pods when any `ADA_HANDLE_*` value changes and the website pods when any
 | Variable | File variable | Off | On |
 | --- | --- | --- | --- |
 | `ADA_HANDLE_ENABLED` | `ENV_FILE_BACKEND` | Unset or `false`: `POST /handles/lookup` and `GET /handles/resolve/:name` answer `503`; no request reaches the Handle API and nothing is cached | `true` |
-| `NEXT_PUBLIC_ADA_HANDLE_ENABLED` | `ENV_FILE_FRONTEND` | Unset or anything but `true`: no chip, no lookup request from browsers, `$handle` is ordinary search text with the earlier search label, `/voters/$name` is an ordinary voter route, no ADA Handles group in Preferences | `true` |
+| `NEXT_PUBLIC_ADA_HANDLE_ENABLED` | `ENV_FILE_FRONTEND` | Unset or anything but `true`: no chip, no lookup request from browsers, `$handle` is ordinary search text with the earlier search label, `/voters/$name` is an ordinary voter route, no ADA Handles row in Preferences | `true` |
 
 Turn the website switch on only where the API switch is on, and turn both off
 together. The website reads its switch from the document on every request, so a
