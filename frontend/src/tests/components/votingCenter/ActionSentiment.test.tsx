@@ -276,3 +276,46 @@ test('rejects a response for another action', async () => {
   show('drep');
   expect(await screen.findByText('Sentiment unavailable')).toBeInTheDocument();
 });
+
+const poll = { txHash: 'b'.repeat(64), index: 0, source: 'platform' };
+const invited = (network: unknown) => {
+  api.get.mockImplementation(async (url: string) => ({
+    data: url.endsWith('/survey')
+      ? { action, drep: poll, stakeholder: poll, spo: null, committee: null }
+      : { action, network },
+  }));
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+        <ActionSentiment action={action} networkOnly invite />
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
+  );
+  return screen.findByRole('link', { name: 'Share your view' });
+};
+const none = { yes: 0, no: 0, abstain: 0 };
+const network = (counts: typeof none, walletsWithoutDrep: number) => ({
+  ...panel,
+  counts,
+  notCounted: { walletsWithoutDrep, votingBodyAnswers: 0 },
+});
+test.each([
+  ['no published figures', null, true],
+  ['no answers', network(none, 0), true],
+  ['answers only from wallets without a DRep', network(none, 1), false],
+  ['counted answers', network(panel.counts, 0), false],
+  ['a partial count of zero', { ...snapshot, counts: none }, true],
+  [
+    'unreadable counts',
+    { ...snapshot, stakeLovelace: panel.stakeLovelace },
+    false,
+  ],
+])('the invitation with %s', async (_, value, prominent) => {
+  expect(await invited(value)).toHaveAttribute(
+    'href',
+    expect.stringContaining(`/cardano-governance-surveys/${poll.txHash}/0`),
+  );
+  expect(screen.queryByText('No stakeholder views yet') !== null).toBe(
+    prominent,
+  );
+});

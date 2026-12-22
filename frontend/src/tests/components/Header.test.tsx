@@ -74,6 +74,10 @@ vi.mock('@/hooks/useProfileOwnership', () => ({
 vi.mock('@/components/molecules/NotificationDrawer', () => ({
   default: () => <button>Notifications</button>,
 }));
+const activity = vi.hoisted(() => ({ read: vi.fn() }));
+vi.mock('@/services/requests/getHomeActivity', () => ({
+  getHomeActivity: activity.read,
+}));
 vi.mock('@/components/organisms/SliderMenu', () => ({
   SliderMenu: () => <div>Mobile menu</div>,
 }));
@@ -113,6 +117,7 @@ beforeEach(() => {
     removeEventListener: vi.fn(),
   });
   vi.clearAllMocks();
+  activity.read.mockResolvedValue({ items: [] });
   state.isSaved = true;
   state.path = '/en';
   state.connected = false;
@@ -127,13 +132,14 @@ describe('shared header', () => {
     expect(logo).toHaveAccessibleName('1694.io ベータ');
     expect(within(logo!).getByText('ベータ')).toBeVisible();
   });
-  test('links the wordmark and first navigation icon to localized home', () => {
+  test('links the wordmark home and keeps four entries in the bar', () => {
     view();
     const nav = screen.getByRole('navigation');
-    const first = within(nav).getAllByRole('link')[0];
-    expect(first).toHaveAccessibleName('Home');
-    expect(first).toHaveAttribute('href', '/en');
-    expect(first).toHaveAttribute('aria-current', 'page');
+    expect(
+      [...nav.querySelectorAll('.header-nav-item')].map(
+        (item) => item.textContent,
+      ),
+    ).toEqual(['DReps', 'Proposals', 'Analytics', 'Explore']);
     const logo = screen.getByRole('img', { name: '1694.io' }).closest('a');
     expect(logo).toHaveAttribute('href', '/en');
     expect(logo).toHaveAccessibleName('1694.io Beta');
@@ -145,10 +151,6 @@ describe('shared header', () => {
     expect(
       within(nav).getByRole('link', { name: 'Analytics' }),
     ).toHaveAttribute('href', '/en/analytics');
-    expect(within(nav).getByRole('link', { name: 'Pulse' })).toHaveAttribute(
-      'href',
-      '/en/cardano-governance-pulse',
-    );
   });
   test.each([
     '/cardano-governance-proposals',
@@ -164,7 +166,7 @@ describe('shared header', () => {
       'aria-current',
       'page',
     );
-    expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Explore' })).not.toHaveAttribute(
       'aria-current',
     );
   });
@@ -184,14 +186,6 @@ describe('shared header', () => {
         ['Surveys & Polls', '/cardano-governance-surveys'],
       ],
     ],
-    [
-      'Learn',
-      [
-        ['About DReps', '/dreps'],
-        ['CIP-1694', '/learn/cip-1694'],
-        ['Constitution', '/learn/cardano-governance-constitution'],
-      ],
-    ],
   ] as const)(
     '%s opens localized links and Escape restores its trigger',
     async (name, items) => {
@@ -209,10 +203,6 @@ describe('shared header', () => {
       expect(
         [...menu.querySelectorAll('a')].map((a) => a.getAttribute('href')),
       ).toEqual(items.map(([, href]) => `/en${href}`));
-      for (const a of screen.getAllByRole('link'))
-        expect(a.getAttribute('href')).not.toMatch(
-          /^\/en\/(proposals|dreps\/notes|cardano-mbos-groups|cardano-treasury-funded-entities)(\/|$)/,
-        );
       await key('Escape');
       expect(trigger).toHaveAttribute('aria-expanded', 'false');
       expect(trigger).toHaveFocus();
@@ -296,7 +286,9 @@ describe('shared header', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Wallet' }));
     expect(state.openModal).not.toHaveBeenCalled();
     fireEvent.click(
-      await screen.findByRole('menuitem', { name: /^Voting and survey roles/ }),
+      await screen.findByRole('menuitem', {
+        name: /^Sign into one or more roles/,
+      }),
     );
     fireEvent.click(await screen.findByRole('menuitem', { name: /^DRep/ }));
     expect(state.openModal).toHaveBeenCalledWith('LOGIN', {
@@ -354,7 +346,7 @@ test('the named control bridge opens language choices and global search', async 
 test('the header and open navigation panel have no automated accessibility violations', async () => {
   const { container } = view();
   await expectNoAxeViolations(container);
-  await open('Learn');
+  await open('Explore');
   await expectNoAxeViolations(container);
 });
 
@@ -387,7 +379,7 @@ test.each(['/dreps/list', '/dreps/example', '/dreps/notes'])(
   async (path) => {
     state.path = `/en${path}`;
     view();
-    await open('Learn');
+    await open('Explore');
     expect(
       screen.getByRole('link', { name: 'About DReps' }),
     ).not.toHaveAttribute('aria-current');
@@ -398,10 +390,10 @@ test.each(['/dreps/list', '/dreps/example', '/dreps/notes'])(
   },
 );
 
-test('marks only the Learn overview link current on the DReps overview', async () => {
+test('marks only the Explore overview link current on the DReps overview', async () => {
   state.path = '/en/dreps';
   view();
-  await open('Learn');
+  await open('Explore');
   expect(screen.getByRole('link', { name: 'About DReps' })).toHaveAttribute(
     'aria-current',
     'page',
@@ -421,4 +413,100 @@ test('a failed shared preference save names preferences, not just the theme', ()
     'Theme could not be saved.',
   );
   expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+});
+
+const entry = (over: object) => ({
+  id: 'one',
+  kind: 'vote',
+  vote: 'yes',
+  timestamp: '2026-12-20T10:00:00.000Z',
+  drep: { id: 'drep1a', name: 'Ada' },
+  ...over,
+});
+
+describe('Explore', () => {
+  const panelLinks = () =>
+    [...document.querySelectorAll<HTMLAnchorElement>('.explore-panel a')].map(
+      (a) => a.getAttribute('href'),
+    );
+
+  test('offers every page once and Escape restores the trigger', async () => {
+    view();
+    const trigger = await open('Explore');
+    expect(panelLinks()).toEqual([
+      '/en/cardano-governance-pulse',
+      '/en/dreps/list',
+      '/en/dreps',
+      '/en/dreps/register',
+      '/en/cardano-governance-proposals',
+      '/en/cardano-governance-actions',
+      '/en/cardano-governance-surveys',
+      '/en/voting-center',
+      '/en/analytics',
+      '/en/analytics/dreps',
+      '/en/analytics/governance-actions',
+      '/en/analytics/delegation',
+      '/en/analytics/voting-bodies',
+      '/en/cardano-mbos-groups',
+      '/en/cardano-treasury-funded-entities',
+      '/en/learn/cip-1694',
+      '/en/learn/cardano-governance-constitution',
+      '/en/sitemap',
+      '/en',
+      '/en/voting-center/record',
+      '/en/my-donations',
+    ]);
+    expect(screen.getByRole('link', { name: 'Open Pulse' })).toBeVisible();
+    await key('Escape');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).toHaveFocus();
+  });
+
+  test('reads activity only once opened and shows the three newest events', async () => {
+    activity.read.mockResolvedValue({
+      items: [
+        entry({}),
+        entry({ id: 'two', kind: 'note', drep: { id: 'drep1b', name: null } }),
+        entry({ id: 'three', kind: 'treasury_donation', drep: null }),
+        entry({ id: 'four', drep: { id: 'drep1d', name: 'Fourth' } }),
+      ],
+    });
+    view();
+    expect(activity.read).not.toHaveBeenCalled();
+    await open('Explore');
+    const card = screen.getByRole('region', { name: 'Pulse' });
+    expect(within(card).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(card).getByText('Ada')).toBeVisible();
+    expect(within(card).getByText('Voted Yes')).toBeVisible();
+    expect(within(card).getByText('Unnamed DRep')).toBeVisible();
+    expect(within(card).getByText('Wrote a note')).toBeVisible();
+    expect(within(card).getByText('Treasury donation')).toBeVisible();
+    expect(within(card).queryByText('Fourth')).not.toBeInTheDocument();
+  });
+
+  test('a failed read keeps Pulse reachable and says so', async () => {
+    activity.read.mockRejectedValue(new Error('down'));
+    view();
+    await open('Explore');
+    expect(
+      screen.getByText('Recent activity is unavailable right now.'),
+    ).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Open Pulse' })).toBeVisible();
+  });
+
+  test.each([
+    ['/cardano-governance-pulse', 'Open Pulse', true],
+    ['/learn/cip-1694', 'CIP-1694', true],
+    ['/analytics/voting-bodies', 'Voting bodies', false],
+  ])('on %s marks %s, and the trigger: %s', async (path, name, marked) => {
+    state.path = `/en${path}`;
+    view();
+    const trigger = await open('Explore');
+    expect(trigger.hasAttribute('aria-current')).toBe(marked);
+    expect(
+      [...document.querySelectorAll('.explore-panel [aria-current]')].map(
+        (a) => a.textContent,
+      ),
+    ).toEqual([name]);
+  });
 });

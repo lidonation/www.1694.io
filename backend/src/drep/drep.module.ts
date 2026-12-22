@@ -3,6 +3,7 @@ import { GatewayActionsModule } from '../governance/gateway-actions.module';
 import { AuthModule } from '../auth/auth.module';
 import { DrepMatchService } from './drep-match.service';
 import { MetadataRateGuard } from './metadata-rate.guard';
+import { DrepMediaService } from './drep-media.service';
 import { MetadataFetcher } from './metadata-fetcher';
 import { Module } from '@nestjs/common';
 import { DrepController } from './drep.controller';
@@ -32,6 +33,7 @@ import { ClaimModule } from './claim.module';
     MetadataFetcher,
     DrepService,
     DrepMatchService,
+    DrepMediaService,
     MiscellaneousService,
     IpfsService,
   ],

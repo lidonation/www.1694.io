@@ -15,6 +15,7 @@
 
 // Import commands.js using ES2015 syntax:
 import './commands';
+import './settingsDatabase';
 // Pulls in the Window.cardano typing that the browser-wallet specs rely on.
 import type {} from '@/models/wallet';
 import { stubPublicActionSentiment } from './governanceActionStubs';
@@ -38,6 +39,11 @@ beforeEach(() => {
   ]) {
     cy.intercept('GET', `${backend}/${route}`, { statusCode: 503, body: {} });
   }
+  // Rows without metadata look their picture up; a missing one draws initials.
+  cy.intercept('GET', `${backend}/dreps/*/metadata`, {
+    statusCode: 404,
+    body: {},
+  });
   // ADA Handle enrichment is passive; a failed lookup leaves rows unchanged.
   cy.intercept('POST', `${backend}/handles/lookup`, {
     statusCode: 503,

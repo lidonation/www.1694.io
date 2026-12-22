@@ -12,7 +12,7 @@ import { bech32 } from 'bech32';
 import { DrepController } from './drep.controller';
 import { DrepService } from './drep.service';
 import { VoterService } from 'src/voter/voter.service';
-import { MiscellaneousService } from 'src/miscellaneous/miscellaneous.service';
+import { DrepMediaService } from './drep-media.service';
 
 let app: INestApplication;
 const locate = vi.fn();
@@ -41,7 +41,7 @@ beforeAll(async () => {
       { provide: GovernanceSessionService, useValue: {} },
       { provide: DrepMatchService, useValue: {} },
       { provide: VoterService, useValue: {} },
-      { provide: MiscellaneousService, useValue: {} },
+      { provide: DrepMediaService, useValue: {} },
     ],
   }).compile();
   app = module.createNestApplication({ logger: false });

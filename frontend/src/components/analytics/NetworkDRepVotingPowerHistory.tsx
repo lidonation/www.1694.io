@@ -4,7 +4,10 @@ import { useId, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useNow, useTranslations } from 'next-intl';
 import { ChartCard } from '@/components/charts/ChartCard';
-import { ChartTableSwitch } from '@/components/charts/ChartTableSwitch';
+import {
+  ChartTableSwitch,
+  useChartTable,
+} from '@/components/charts/ChartTableSwitch';
 import { formatChartValue } from '@/components/charts/chartGeometry';
 import type { ChartRow } from '@/components/charts/chart.types';
 import type { TableColumn } from '@/components/ui/Table';
@@ -21,7 +24,7 @@ export function NetworkDRepVotingPowerHistory() {
   const t = useTranslations('networkDRepVotingPowerHistory');
   const chart = useTranslations('analytics.chart');
   const locale = useLocale();
-  const [table, setTable] = useState(false);
+  const [table, setTable] = useChartTable();
   const now = useNow({ updateInterval: 60_000 }).getTime();
   const calendar = analyticsCalendar.preview;
   const to =

@@ -27,7 +27,7 @@ const reasons = [
 ];
 const secretCredential = 'd'.repeat(56);
 
-test('renders the five statuses and reason totals, keeping unreadable rows outside the table', async () => {
+test('renders the five statuses and reason totals, keeping unreadable rows outside the list', async () => {
   const read = vi.mocked(getSurveyResponses);
   read
     .mockResolvedValueOnce({
@@ -71,12 +71,14 @@ test('renders the five statuses and reason totals, keeping unreadable rows outsi
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
-  const table = await screen.findByRole('table', { name: 'Survey responses' });
+  const list = await screen.findByRole('list', { name: 'Survey responses' });
   for (const status of Object.values(messages.surveyResponses.statuses))
-    expect(within(table).getByText(status)).toBeInTheDocument();
-  expect(within(table).getByText('Q1: Yes')).toBeInTheDocument();
+    expect(within(list).getByText(status)).toBeInTheDocument();
+  expect(within(list).queryByText('Q1: Yes')).not.toBeInTheDocument();
+  for (const row of within(list).getAllByRole('button')) fireEvent.click(row);
+  expect(within(list).getByText('Q1: Yes')).toBeInTheDocument();
   expect(
-    within(table).getByText('A newer answer replaced this one'),
+    within(list).getByText('A newer answer replaced this one'),
   ).toBeInTheDocument();
   expect(
     screen.getByText(
@@ -84,7 +86,7 @@ test('renders the five statuses and reason totals, keeping unreadable rows outsi
     ),
   ).toBeInTheDocument();
   expect(
-    within(table).queryByText(/Unsupported version/),
+    within(list).queryByText(/Unsupported version/),
   ).not.toBeInTheDocument();
   expect(screen.getByText(/Unsupported version/)).not.toHaveTextContent(
     secretCredential,

@@ -7,7 +7,6 @@ import { MiscellaneousService } from './miscellaneous.service';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { KoiosModule } from 'src/koios/koios.module';
 import { GatewayActionsModule } from 'src/governance/gateway-actions.module';
-import { IpfsService } from 'src/ipfs/ipfs.service';
 import { DrepGatewayReads } from '../voter/drep-gateway-reads';
 import { BudgetBallotActivityReader } from '../actions-proposals/budget-ballot-activity';
 import { HandleModule } from '../handles/handle.module';
@@ -23,7 +22,6 @@ import { HandleModule } from '../handles/handle.module';
   controllers: [MiscellaneousController, ActivityController],
   providers: [
     MiscellaneousService,
-    IpfsService,
     ActivityService,
     DrepGatewayReads,
     BudgetBallotActivityReader,

@@ -6,7 +6,10 @@ import type {
   GatewayActions,
 } from '../governance/gateway-actions';
 import { activeActions, assignments } from './action-survey.store';
-import { presentation } from './definition-transaction';
+import {
+  formerPresentationTitles,
+  presentation,
+} from './definition-transaction';
 import type {
   GatewaySurvey,
   GatewaySurveys,
@@ -210,5 +213,20 @@ describe('action surveys from the gateway', () => {
     await expect(read(source({ fail: true }))).rejects.toBeInstanceOf(
       GatewayGovernanceUnavailable,
     );
+  });
+});
+
+test('a platform survey published under the former title is still recognised', async () => {
+  const [title] = formerPresentationTitles(ref);
+  const former = owned({
+    content_anchor: {
+      url: 'ipfs://p',
+      hash: blake2bHex(presentation(ref, title), undefined, 32),
+    },
+  });
+  const { actions } = await read(source({ own: [former] }));
+  expect(actions[0]).toMatchObject({
+    published: true,
+    platform: { txHash: former.tx_hash },
   });
 });

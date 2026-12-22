@@ -3,7 +3,9 @@ import {
   fraction,
   tallyCount,
   tallyNumber,
+  type SurveyCount,
   type TallyQuestion,
+  type TallyRole,
 } from '@/services/requests/getSurveyTally';
 
 export type ResultDefinition = {
@@ -80,6 +82,14 @@ export function resultFigures(question: TallyQuestion) {
   }
 }
 
+export function tryFigures(question: TallyQuestion) {
+  try {
+    return resultFigures(question);
+  } catch {
+    return null;
+  }
+}
+
 export function optionIds(
   definition: ResultDefinition,
   observed: Record<string, unknown>,
@@ -91,6 +101,81 @@ export function optionIds(
   const known = definition.options?.length ?? (declared <= 100 ? declared : 0);
   for (let i = 0; i < known; i++) ids.add(i);
   return [...ids].sort((a, b) => a - b);
+}
+
+const weightSources = [
+  'drep_voting_power',
+  'pool_active_stake',
+  null,
+  'stakeholder_stake',
+] as const;
+
+export const canWeighRole = (role: number) => Boolean(weightSources[role]);
+
+// The weighted figures for the chosen count, only when their source matches the role.
+export function questionWeighting(
+  row: TallyRole,
+  question: TallyQuestion,
+  count: SurveyCount,
+) {
+  const { weighting } = question;
+  return row.weighted &&
+    weighting &&
+    question.type_tag !== 0 &&
+    weighting.measure === count &&
+    weightSources[row.role] === weighting.source
+    ? weighting
+    : undefined;
+}
+
+function ratingLabels(definition: ResultDefinition): unknown[] {
+  const scale = definition.spec?.scale;
+  return scale &&
+    typeof scale === 'object' &&
+    'labels' in scale &&
+    Array.isArray(scale.labels)
+    ? scale.labels
+    : [];
+}
+
+export function levelName(
+  definition: ResultDefinition,
+  level: number | string,
+) {
+  const label = ratingLabels(definition)[Number(level)];
+  return typeof label === 'string' ? label : null;
+}
+
+// The lowest and highest rating a scale allows, when it says so.
+function ratingBounds(definition: ResultDefinition) {
+  const labels = ratingLabels(definition).length;
+  if (labels) return { low: 0, high: labels - 1, step: 1 };
+  const scale = definition.spec?.scale;
+  if (!scale || typeof scale !== 'object') return null;
+  if ('count' in scale) {
+    const count = Number(scale.count);
+    return count >= 2 ? { low: 0, high: count - 1, step: 1 } : null;
+  }
+  if (!('min' in scale && 'max' in scale)) return null;
+  const low = Number(scale.min);
+  const high = Number(scale.max);
+  return Number.isFinite(low) && high > low ? { low, high, step: 0 } : null;
+}
+
+// How full to draw a rating bar: its place on the scale, or against the
+// highest-rated option when the scale has no usable bounds. Level scales start
+// at one step, so the lowest level still shows.
+export function ratingRatio(
+  definition: ResultDefinition,
+  value: number,
+  highest: number,
+) {
+  const bounds = ratingBounds(definition);
+  if (bounds) {
+    const { low, high, step } = bounds;
+    return (value - low + step) / (high - low + step);
+  }
+  return highest > 0 ? value / highest : 0;
 }
 
 export function fractionNumber(value: z.infer<typeof fraction> | undefined) {

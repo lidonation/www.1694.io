@@ -300,7 +300,12 @@ export function GlobalSearch({
                                   <DRepAvatar
                                     decorative
                                     size="sm"
-                                    contentUrl={hit.image ?? null}
+                                    drepId={hit.pictureOf}
+                                    contentUrl={
+                                      hit.pictureOf
+                                        ? undefined
+                                        : (hit.image ?? null)
+                                    }
                                     name={hit.title}
                                   />
                                 ) : hit.image !== undefined ||

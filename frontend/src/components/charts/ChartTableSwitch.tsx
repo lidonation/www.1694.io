@@ -1,5 +1,17 @@
 'use client';
 import { Button } from '@/components/ui/Button';
+import { useRememberedView } from '@/hooks/useSettings';
+import { chartViewSetting } from '@/lib/settings/definitions';
+
+/** Whether a chart shows as a table, opening the way the last one was left. */
+export function useChartTable() {
+  const [view, setView] = useRememberedView(chartViewSetting);
+  return [
+    view === 'table',
+    (table: boolean) => setView(table ? 'table' : 'chart'),
+  ] as const;
+}
+
 export function ChartTableSwitch({
   table,
   onChange,

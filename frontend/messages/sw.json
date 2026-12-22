@@ -40,13 +40,9 @@
     "reason": "Sababu",
     "all": "Yote",
     "unknownRole": "Jukumu halijulikani",
-    "when": "Wakati",
     "slot": "Nafasi {slot}",
     "epochSlot": "Enzi {epoch} · nafasi {slot}",
-    "answer": "Jibu",
     "answerItem": "S{question}: {text}",
-    "moreAnswers": "Mengine {n} yapo kwenye CSV",
-    "rationale": "Sababu",
     "openRationale": "Fungua maelezo",
     "loading": "Inapakia majibu…",
     "unavailable": "Majibu hayapatikani",
@@ -93,7 +89,9 @@
       "sealed_unreadable": "Jibu lililofungwa kwa usiri halikuweza kufunguliwa",
       "role_lost_at_end_epoch": "Kitambulisho hakikuwa tena na jukumu hili mwishoni mwa epoch ya kufunga utafiti",
       "unknown": "Lango limeripoti sababu isiyojulikana"
-    }
+    },
+    "transaction": "Muamala",
+    "noCredential": "Hakuna kitambulisho"
   },
   "surveyResults": {
     "analytics": "Uchambuzi wa utafiti",
@@ -120,7 +118,7 @@
     "finalWithoutEpoch": "Ya mwisho · majukumu yalithibitishwa tena wakati wa kufungwa.",
     "provisional": "Yaliyohesabiwa hadi sasa · ya muda. Majukumu yanathibitishwa tena utafiti unapofungwa.",
     "notFinal": "Umefungwa · matokeo bado si ya mwisho. Majukumu bado yanathibitishwa.",
-    "counted": "Jibu la hivi karibuni kwa kila kitambulisho na jukumu · majibu {counted, number} yamehesabiwa · {hidden, number} hayajahesabiwa (angalia Majibu yaliyotolewa)",
+    "counted": "Jibu la hivi karibuni kwa kila kitambulisho na jukumu · majibu {counted, number} yamehesabiwa · {hidden, number} hayajahesabiwa (angalia Waliojibu)",
     "closeExcluded": "{n, plural, one {Jibu # halikuhesabiwa} other {Majibu # hayakuhesabiwa}} wakati wa kufungwa kwa sababu jukumu halikuwa tena linashikiliwa.",
     "empty": "Hakuna majibu yaliyohesabiwa bado",
     "count": "Idadi",
@@ -188,7 +186,19 @@
     "weightedAverage": "Wastani wenye uzani {value}",
     "distribution": "Usambazaji wa makadirio: {option}",
     "answered": "{n, number} walijibu",
-    "abstained": "{n, number} hawakujibu (waliruka swali hili)"
+    "abstained": "{n, number} hawakujibu (waliruka swali hili)",
+    "findingLead": "{option} inaongoza kwa {value}",
+    "findingTied": "Chaguo {n, number} zimefungana kwa wingi",
+    "findingByRole": "{role}: {text}",
+    "unfoldAll": "Fungua maswali yote",
+    "foldAll": "Funga maswali yote",
+    "showDetails": "Onyesha kiwango cha majibu na mtawanyiko",
+    "hideDetails": "Ficha kiwango cha majibu na mtawanyiko",
+    "ratings": "Ukadiriaji kwa kila chaguo",
+    "showRatings": "Onyesha jinsi kila chaguo lilivyokadiriwa",
+    "hideRatings": "Ficha jinsi kila chaguo lilivyokadiriwa",
+    "answersOf": "majibu {n, number} kati ya {total, number} ({share})",
+    "stakeUnavailable": "Uzani kwa dau haupatikani kwa utafiti huu kwa sasa, kwa hivyo kila kitambulisho kinahesabiwa mara moja."
   },
   "surveyDetail": {
     "answerSubmission": {
@@ -346,7 +356,6 @@
     "viewOnly": "Kutazama tu",
     "signInToRespond": "Ingia ili kujibu",
     "more": "Soma zaidi",
-    "onChain": "Maelezo na viungo vya mnyororo",
     "closes": "Unafungwa",
     "endEpoch": "Mwisho wa epoch {epoch}",
     "answers": "Majibu",
@@ -390,11 +399,7 @@
     "presentationTitle": "Maandishi ya utafiti yanahifadhiwa nje ya mnyororo",
     "presentationUnavailable": "Maandishi ya utafiti hayakuweza kupakiwa. Majibu na matokeo bado yanafanya kazi kwa kutumia nambari.",
     "presentationMismatch": "Maandishi katika {uri} hayalingani na hash iliyorekodiwa kwenye mnyororo, kwa hivyo hayaonyeshwi.",
-    "tabs": "Sehemu za utafiti",
     "questions": "Maswali",
-    "results": "Uchambuzi",
-    "responses": "Majibu yaliyotolewa",
-    "definition": "Ufafanuzi",
     "questionNumber": "Swali {number}",
     "optionNumber": "Chaguo {number}",
     "previousOptions": "Chaguo zilizotangulia",
@@ -422,7 +427,11 @@
     },
     "methods": "Mbinu za maswali",
     "json": "JSON ghafi",
-    "cbor": "CBOR ghafi"
+    "cbor": "CBOR ghafi",
+    "facts": "Maelezo ya utafiti",
+    "jump": "Kwenye ukurasa huu",
+    "whoAnswered": "Waliojibu",
+    "record": "Rekodi ya kwenye mnyororo"
   },
   "votingFees": {
     "title": "Ada ya muamala",
@@ -472,7 +481,6 @@
     "proposals": "Mapendekezo",
     "analytics": "Takwimu",
     "pulse": "Mapigo",
-    "learn": "Jifunze",
     "offChain": "Nje ya mnyororo",
     "onChain": "Kwenye mnyororo",
     "surveys": "Tafiti na Kura",
@@ -486,7 +494,6 @@
     "connecting": "Inaunganisha…",
     "preferencesNotSaved": "Mapendeleo yako hayakuhifadhiwa.",
     "retry": "Jaribu tena",
-    "more": "Zaidi kwenye 1694.io",
     "mbos": "MBO na Vikundi",
     "entities": "Mashirika ya Cardano",
     "connectWallet": "Unganisha pochi",
@@ -504,7 +511,30 @@
     "unread": "Haijasomwa",
     "notificationsLoading": "Inapakia arifa…",
     "notificationsEmpty": "Umesoma zote.",
-    "notificationsFailed": "Imeshindikana kupakia arifa."
+    "notificationsFailed": "Imeshindikana kupakia arifa.",
+    "exploreMenu": {
+      "treasuryAnalytics": "Takwimu za hazina",
+      "drepAnalytics": "Takwimu za DRep",
+      "actionAnalytics": "Takwimu za hatua",
+      "votingBodies": "Vyombo vya kupiga kura",
+      "governance": "Utawala na kura",
+      "records": "Rekodi na kujifunza",
+      "yours": "Kurasa zako",
+      "pulseBody": "Kura, maelezo na ukabidhi kadiri zinavyorekodiwa.",
+      "openPulse": "Fungua Mapigo",
+      "loading": "Inapakia shughuli za hivi karibuni…",
+      "failed": "Shughuli za hivi karibuni hazipatikani kwa sasa.",
+      "empty": "Bado hakuna shughuli za hivi karibuni.",
+      "unnamed": "DRep asiye na jina",
+      "events": {
+        "note": "Aliandika maelezo",
+        "delegation": "Alipokea ukabidhi",
+        "poll_published": "Alichapisha kura ya maoni",
+        "poll_response": "Alijibu kura ya maoni",
+        "treasury_donation": "Mchango kwa hazina",
+        "budget_ballot_vote": "Alipiga kura ya bajeti"
+      }
+    }
   },
   "home": {
     "title": "1694.io",
@@ -610,7 +640,45 @@
     "tryAgain": "Jaribu tena",
     "loadingDReps": "Inapakia DReps…",
     "loadingVoter": "Inapakia mpiga kura…",
-    "loadingPage": "Inapakia ukurasa…"
+    "loadingPage": "Inapakia ukurasa…",
+    "goals": {
+      "title": "Ulikuja kufanya nini?",
+      "drepsToExplore": "DRep za kuchunguza",
+      "closingSoon": "Zinafungwa karibuni",
+      "openSurveys": "Tafiti zilizo wazi",
+      "closes": "Upigaji kura unafungwa {date}",
+      "untitledAction": "Hatua isiyo na kichwa",
+      "untitledSurvey": "Utafiti usio na kichwa",
+      "constitution": "Katiba",
+      "constitutionBody": "Kanuni ambazo kila hatua ya utawala hupimwa nazo.",
+      "readConstitution": "Soma Katiba",
+      "delegate": {
+        "title": "Kasimu",
+        "body": "Chagua atakayekupigia kura."
+      },
+      "follow": {
+        "title": "Fuata",
+        "body": "Ona kinachoamuliwa."
+      },
+      "takePart": {
+        "title": "Shiriki",
+        "body": "Toa maoni yako."
+      },
+      "understand": {
+        "title": "Elewa",
+        "body": "Jifunze jinsi utawala wa Cardano unavyofanya kazi."
+      },
+      "link": {
+        "directory": "Orodha ya DRep",
+        "delegation": "Takwimu za ukasimu",
+        "actions": "Hatua za utawala",
+        "proposals": "Mapendekezo",
+        "votingCenter": "Kituo cha Kupiga Kura",
+        "register": "Kuwa DRep",
+        "aboutDreps": "Kuhusu DReps",
+        "cip1694": "CIP-1694"
+      }
+    }
   },
   "common": {
     "loading": "Inapakia…",
@@ -1045,7 +1113,8 @@
         "issueLink": "Tazama suala #{iid}",
         "reportAnother": "Tuma maoni mengine"
       }
-    }
+    },
+    "sitemap": "Ramani ya tovuti"
   },
   "comingLater": {
     "badge": "Ukurasa utajengwa baadaye",
@@ -2090,7 +2159,6 @@
   },
   "preferences": {
     "title": "Mapendeleo",
-    "done": "Nimemaliza",
     "privacy": "Yanahifadhiwa katika kivinjari hiki kwenye kifaa hiki. Hayajaunganishwa na pochi yako, na hakuna kinachotumwa kwa 1694.io.",
     "saved": "Yamehifadhiwa kwenye kifaa hiki",
     "reset": "Rudisha mipangilio chaguomsingi",
@@ -2109,9 +2177,8 @@
       "adastat": "Viungo vya hatua huonyesha ukurasa wa 1694.io kwanza, kisha AdaStat. Panapokuwa na nafasi ya kiungo kimoja tu, hufungua AdaStat."
     },
     "govToolHelp": "Majadiliano ya mapendekezo hufunguka kwenye GovTool bila kujali chaguo lako.",
-    "openGovTool": "Fungua GovTool",
     "theme": "Mandhari",
-    "themeHelp": "Ni mpangilio uleule wa kitufe cha mandhari kwenye kichwa cha ukurasa.",
+    "themeHelp": "Mfumo hufuata kifaa chako.",
     "language": "Lugha",
     "languageHelp": "Ni mpangilio uleule wa kitufe cha lugha kwenye kichwa cha ukurasa. Lugha iliyotajwa katika anwani ya ukurasa ina kipaumbele kila mara.",
     "adaAmounts": "Kiasi cha Ada",
@@ -2122,9 +2189,35 @@
     "adaHandlesExample": "Mfano: <identity></identity>",
     "example": "Mfano: {value}",
     "dateExample": "Mfano: {value} · enzi {epoch}",
+    "search": "Tafuta mapendeleo",
+    "changed": "Yaliyobadilishwa ({count})",
+    "expandAll": "Panua yote",
+    "collapseAll": "Kunja yote",
+    "noMatch": "Hakuna pendeleo linalolingana. Jaribu neno lingine.",
+    "nothingChanged": "Hakuna kilichobadilishwa. Mapendeleo yote yako kwenye chaguomsingi.",
+    "backToDefault": "Rudisha chaguomsingi",
+    "sections": {
+      "appearance": "Mwonekano",
+      "amounts": "Kiasi na tarehe",
+      "links": "Viungo",
+      "votingCenter": "Kituo cha Kupiga Kura",
+      "notifications": "Arifa",
+      "device": "Kifaa hiki"
+    },
+    "textSize": "Ukubwa wa maandishi",
+    "textSizeHelp": "Hubadilisha maandishi kote kwenye 1694.io, pamoja na ukuzaji wa kivinjari chako.",
+    "reduceMotion": "Punguza mwendo",
+    "reduceMotionHelp": "Husimamisha mandharinyuma yanayosogea na mabadiliko ya mwonekano.",
+    "aiPanel": "Fungua paneli ya kuandaa rasimu kwa AI",
+    "aiPanelHelp": "Huonyesha paneli ikiwa wazi unapoandika sababu. Kufungua au kufunga paneli hubadilisha hili pia.",
+    "notificationsHelp": "Chagua matukio yanayokufikia, na wapi. Huhifadhiwa kwenye akaunti yako, si kwenye kivinjari hiki.",
+    "recentVisits": "Kumbuka kurasa unazotembelea",
+    "recentVisitsHelp": "Huorodhesha kurasa zako 8 za mwisho unapofungua utafutaji.",
+    "clearVisitsHelp": "Kurasa zinazokumbukwa kwenye kifaa hiki.",
+    "clearVisitsAction": "Futa orodha",
+    "visitCount": "{count, plural, =0 {Hakuna} one {Ukurasa #} other {Kurasa #}}",
+    "autosave": "Mabadiliko huhifadhiwa papo hapo",
     "choices": {
-      "show": "Onyesha",
-      "hide": "Ficha",
       "system": "Mfumo",
       "light": "Mwanga",
       "dark": "Giza",
@@ -2133,7 +2226,12 @@
       "date": "Tarehe kamili",
       "relative": "Muda uliopita",
       "utc": "UTC",
-      "local": "Ukanda wangu wa saa"
+      "local": "Ukanda wangu wa saa",
+      "on": "Imewashwa",
+      "off": "Imezimwa",
+      "standard": "Kawaida",
+      "large": "Kubwa",
+      "largest": "Kubwa zaidi"
     }
   },
   "profileHosting": {
@@ -6657,6 +6755,9 @@
       "privateNotes": "Maelezo {count, number} ya faragha yalitumwa kwa DRep pekee.",
       "notCounted": "Hazijahesabiwa: pochi {walletsWithoutDrep, number} bila ukabidhi kwa DRep na majibu {votingBodyAnswers, number} ya vyombo vya kupiga kura.",
       "noSurvey": "Hakuna utafiti ulio tayari kwa hatua hii bado.",
+      "share": "Toa maoni yako",
+      "beFirst": "Bado hakuna maoni ya wenye hisa",
+      "beFirstBody": "Kuwa wa kwanza kusema Ndiyo, Hapana au Kutoegemea kwa hatua hii ya utawala.",
       "differs": "Kura yako inatofautiana na maoni ya mtandao"
     },
     "read": {
@@ -7019,6 +7120,7 @@
       "endEpoch": "Mwisho wa utafiti unalingana na muda wa kuisha kwa hatua"
     },
     "surveys": "CIP 0179: Tafiti na Kura",
+    "stakeholderPoll": "Maoni ya wenye hisa kuhusu hatua ya utawala {action}",
     "noSurveys": "Hakuna tafiti zilizounganishwa na hatua hii.",
     "loadingSurveys": "Inapakia tafiti zilizounganishwa…",
     "listUnavailable": "Tafiti zilizounganishwa hazipatikani.",
@@ -7053,6 +7155,7 @@
     "checkAgain": "Kagua tena",
     "signInRequired": "Ingia kwa kutumia jukumu la tafiti ili kuunda tafiti.",
     "signIn": "Ingia",
+    "signInRoles": "Majukumu ya kupiga kura na kujibu tafiti",
     "about": "Kuhusu",
     "eligibility": "Nani anaweza kujibu",
     "questions": "Maswali",
@@ -7450,5 +7553,86 @@
     "showFormatted": "Onyesha uumbizaji",
     "editingMarkdown": "Unahariri Markdown.",
     "unsupported": "Maandishi haya yana Markdown ambayo mwonekano ulioumbizwa ungebadilisha, kwa hivyo unayahariri kama Markdown."
+  },
+  "sitemapPage": {
+    "title": "Ramani ya tovuti",
+    "lead": "Kila ukurasa mkuu kwenye 1694.io, umepangwa kulingana na eneo.",
+    "search": "Tafuta kurasa",
+    "placeholder": "Tafuta kurasa, kwa mfano “kura”",
+    "found": "{count, plural, one {Kiungo # kimepatikana} other {Viungo # vimepatikana}}",
+    "none": "Hakuna kurasa zinazolingana. Jaribu neno lingine.",
+    "wallet": "Pochi",
+    "groups": {
+      "dreps": "DReps",
+      "governance": "Utawala",
+      "analytics": "Takwimu",
+      "organisations": "Mashirika",
+      "learn": "Jifunze",
+      "takePart": "Shiriki",
+      "account": "Akaunti yako",
+      "elsewhere": "Kwingineko"
+    },
+    "links": {
+      "directory": "Orodha ya DRep",
+      "aboutDreps": "Kuhusu DReps",
+      "notes": "Maelezo ya DRep",
+      "register": "Jisajili kama DRep",
+      "onChain": "Hatua kwenye mnyororo",
+      "offChain": "Mapendekezo nje ya mnyororo",
+      "surveys": "Tafiti na Kura",
+      "pulse": "Mapigo",
+      "overview": "Muhtasari",
+      "analyticsDreps": "DReps",
+      "delegation": "Ukabidhi",
+      "actions": "Hatua za utawala",
+      "bodies": "Vyombo vya kupiga kura",
+      "mbos": "MBO na Vikundi",
+      "entities": "Mashirika ya Cardano",
+      "cip1694": "CIP-1694",
+      "constitution": "Katiba",
+      "votingCenter": "Kituo cha Kupiga Kura",
+      "vote": "Piga kura",
+      "record": "Rekodi ya upigaji kura",
+      "writeNote": "Andika dokezo",
+      "claimProfile": "Dai wasifu wako",
+      "editProfile": "Hariri wasifu wako",
+      "createSurvey": "Unda utafiti",
+      "linkSurvey": "Unganisha utafiti",
+      "notifications": "Mipangilio ya arifa",
+      "donations": "Michango yangu",
+      "source": "Msimbo chanzo",
+      "support": "Usaidizi",
+      "translate": "Saidia kutafsiri"
+    },
+    "descriptions": {
+      "directory": "Tafuta na ulinganishe DReps",
+      "aboutDreps": "Kazi ya DRep",
+      "notes": "Wanachoandika DReps",
+      "register": "Jisajili kwenye mnyororo",
+      "onChain": "Hatua na jinsi zilivyopigiwa kura",
+      "offChain": "Mapendekezo ya bajeti kwa kila mzunguko",
+      "surveys": "Maswali ya jumuiya",
+      "pulse": "Shughuli za hivi karibuni za utawala",
+      "overview": "Takwimu kuu",
+      "mbos": "Wanaoendesha michakato ya bajeti",
+      "entities": "Watu na kampuni zinazofadhiliwa na Hazina",
+      "cip1694": "Pendekezo lililo msingi wa utawala kwenye mnyororo",
+      "constitution": "Kanuni zinazotumika",
+      "votingCenter": "Kura zako mahali pamoja",
+      "writeNote": "Chapisha kwa waliokukabidhi kura",
+      "claimProfile": "Dai na ueleze DRep yako",
+      "editProfile": "Sasisha maelezo na viungo",
+      "createSurvey": "Iulize jumuiya",
+      "linkSurvey": "Ambatisha utafiti kwenye hatua",
+      "notifications": "Chagua arifa za kupokea",
+      "donations": "Historia ya ufadhili wako",
+      "govtool": "Zana rasmi ya utawala",
+      "intersect": "Shirika linaloendeshwa na wanachama",
+      "catalyst": "Mapendekezo ya Catalyst",
+      "lido": "Wanaounda 1694.io",
+      "source": "Hazina ya msimbo ya umma",
+      "support": "Pata msaada",
+      "translate": "Kagua tafsiri"
+    }
   }
 }

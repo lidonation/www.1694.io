@@ -6,6 +6,7 @@ import {
   type PointerEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { prefersReducedMotion } from '@/lib/motion';
 
 type Lift = {
   id: number;
@@ -36,12 +37,7 @@ export function useRankDrag(
   function cancel() {
     const lift = active.current;
     const root = lift?.list.parentElement;
-    if (
-      lift &&
-      root &&
-      floating.current &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
+    if (lift && root && floating.current && !prefersReducedMotion()) {
       const positions = new Map<string, DOMRect>();
       root
         .querySelectorAll<HTMLElement>('[data-rank-item]')
@@ -89,11 +85,7 @@ export function useRankDrag(
   }, [view]);
   const lifted = view?.lift;
   useLayoutEffect(() => {
-    if (
-      !lifted ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    )
-      return;
+    if (!lifted || prefersReducedMotion()) return;
     floating.current?.animate?.(
       [
         { scale: '1', opacity: 0.8 },

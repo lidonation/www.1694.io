@@ -34,7 +34,25 @@ export type IconName =
   | 'settings'
   | 'triangle-alert'
   | 'users'
-  | 'x';
+  | 'x'
+  | 'activity'
+  | 'book-open'
+  | 'building'
+  | 'chart-column'
+  | 'chart-line'
+  | 'chart-pie'
+  | 'clipboard-list'
+  | 'history'
+  | 'landmark'
+  | 'lightbulb'
+  | 'link'
+  | 'map'
+  | 'network'
+  | 'notebook-pen'
+  | 'scroll-text'
+  | 'share-2'
+  | 'user-plus'
+  | 'vote';
 
 export type IconSize = 16 | 20 | 24;
 

@@ -40,13 +40,9 @@
     "reason": "Grund",
     "all": "Alle",
     "unknownRole": "Unbekannte Rolle",
-    "when": "Zeitpunkt",
     "slot": "Kettenslot {slot}",
     "epochSlot": "Epoche {epoch} · Slot {slot}",
-    "answer": "Antwort",
     "answerItem": "F{question}: {text}",
-    "moreAnswers": "+{n} weitere in der CSV",
-    "rationale": "Begründung",
     "openRationale": "Begründung öffnen",
     "loading": "Antworten werden geladen…",
     "unavailable": "Antworten sind nicht verfügbar",
@@ -93,7 +89,9 @@
       "sealed_unreadable": "Die versiegelte Antwort konnte nicht geöffnet werden",
       "role_lost_at_end_epoch": "Der Berechtigungsnachweis hatte diese Rolle am Ende der Schlussepoche nicht mehr",
       "unknown": "Das Gateway hat einen unbekannten Grund gemeldet"
-    }
+    },
+    "transaction": "Transaktion",
+    "noCredential": "Kein Berechtigungsnachweis"
   },
   "surveyResults": {
     "analytics": "Umfrageanalyse",
@@ -120,7 +118,7 @@
     "finalWithoutEpoch": "Endgültig · Rollen bei Abschluss erneut überprüft.",
     "provisional": "Bisher gezählt · vorläufig. Die Rollen werden bei Abschluss der Umfrage erneut überprüft.",
     "notFinal": "Geschlossen · noch nicht endgültig. Die Rollen werden noch überprüft.",
-    "counted": "Letzte Antwort pro Berechtigungsnachweis und Rolle · {counted, number} Antworten gezählt · {hidden, number} nicht gezählt (siehe Rückmeldungen)",
+    "counted": "Letzte Antwort pro Berechtigungsnachweis und Rolle · {counted, number} Antworten gezählt · {hidden, number} nicht gezählt (siehe Wer geantwortet hat)",
     "closeExcluded": "{n, plural, one {# Antwort wurde bei Abschluss ausgeschlossen} other {# Antworten wurden bei Abschluss ausgeschlossen}}, weil die Rolle nicht mehr bestand.",
     "empty": "Noch keine Antworten gezählt",
     "count": "Anzahl",
@@ -188,7 +186,19 @@
     "weightedAverage": "Gewichteter Durchschnitt {value}",
     "distribution": "Bewertungsverteilung: {option}",
     "answered": "{n, number} haben geantwortet",
-    "abstained": "{n, number} haben sich enthalten (diese Frage übersprungen)"
+    "abstained": "{n, number} haben sich enthalten (diese Frage übersprungen)",
+    "findingLead": "{option} führt mit {value}",
+    "findingTied": "{n, number} Optionen liegen gleichauf vorn",
+    "findingByRole": "{role}: {text}",
+    "unfoldAll": "Alle Fragen öffnen",
+    "foldAll": "Alle Fragen schließen",
+    "showDetails": "Antwortquote und Verteilung anzeigen",
+    "hideDetails": "Antwortquote und Verteilung ausblenden",
+    "ratings": "Bewertungen je Option",
+    "showRatings": "Bewertungen jeder Option anzeigen",
+    "hideRatings": "Bewertungen jeder Option ausblenden",
+    "answersOf": "{n, number} von {total, number} Antworten ({share})",
+    "stakeUnavailable": "Die Gewichtung nach Stake ist für diese Umfrage derzeit nicht verfügbar, daher zählt jeder Berechtigungsnachweis einmal."
   },
   "surveyDetail": {
     "answerSubmission": {
@@ -346,7 +356,6 @@
     "viewOnly": "Nur ansehen",
     "signInToRespond": "Anmelden, um zu antworten",
     "more": "Weiterlesen",
-    "onChain": "On-Chain-Details und Links",
     "closes": "Endet",
     "endEpoch": "Ende der Epoche {epoch}",
     "answers": "Antworten",
@@ -390,11 +399,7 @@
     "presentationTitle": "Der Umfragetext wird außerhalb der Blockchain gespeichert",
     "presentationUnavailable": "Der Text der Umfrage konnte nicht geladen werden. Antworten und Ergebnisse funktionieren weiterhin anhand ihrer Nummern.",
     "presentationMismatch": "Der Text unter {uri} stimmt nicht mit dem auf der Blockchain gespeicherten Hash überein und wird daher nicht angezeigt.",
-    "tabs": "Umfragebereiche",
     "questions": "Fragen",
-    "results": "Analyse",
-    "responses": "Rückmeldungen",
-    "definition": "Umfragedefinition",
     "questionNumber": "Frage {number}",
     "optionNumber": "Auswahl {number}",
     "previousOptions": "Vorherige Optionen",
@@ -422,7 +427,11 @@
     },
     "methods": "Fragemethoden",
     "json": "JSON-Rohdaten",
-    "cbor": "CBOR-Rohdaten"
+    "cbor": "CBOR-Rohdaten",
+    "facts": "Umfragedetails",
+    "jump": "Auf dieser Seite",
+    "whoAnswered": "Wer geantwortet hat",
+    "record": "On-Chain-Eintrag"
   },
   "votingFees": {
     "title": "Transaktionsgebühr",
@@ -472,7 +481,6 @@
     "proposals": "Vorschläge",
     "analytics": "Analysen",
     "pulse": "Puls",
-    "learn": "Lernen",
     "offChain": "Off chain",
     "onChain": "On chain",
     "surveys": "Umfragen & Abstimmungen",
@@ -486,7 +494,6 @@
     "connecting": "Verbindung wird hergestellt…",
     "preferencesNotSaved": "Ihre Einstellungen konnten nicht gespeichert werden.",
     "retry": "Erneut versuchen",
-    "more": "Mehr auf 1694.io",
     "mbos": "MBOs & Gruppen",
     "entities": "Cardano-Organisationen",
     "connectWallet": "Wallet verbinden",
@@ -504,7 +511,30 @@
     "unread": "Ungelesen",
     "notificationsLoading": "Benachrichtigungen werden geladen…",
     "notificationsEmpty": "Alles gelesen.",
-    "notificationsFailed": "Benachrichtigungen konnten nicht geladen werden."
+    "notificationsFailed": "Benachrichtigungen konnten nicht geladen werden.",
+    "exploreMenu": {
+      "treasuryAnalytics": "Treasury-Analysen",
+      "drepAnalytics": "DRep-Analysen",
+      "actionAnalytics": "Aktions-Analysen",
+      "votingBodies": "Abstimmungsgremien",
+      "governance": "Governance & Abstimmung",
+      "records": "Verzeichnisse & Lernen",
+      "yours": "Ihre Seiten",
+      "pulseBody": "Stimmen, Notizen und Delegationen, sobald sie erfasst werden.",
+      "openPulse": "Puls öffnen",
+      "loading": "Neueste Aktivität wird geladen…",
+      "failed": "Die neueste Aktivität ist derzeit nicht verfügbar.",
+      "empty": "Noch keine neueste Aktivität.",
+      "unnamed": "DRep ohne Namen",
+      "events": {
+        "note": "Hat eine Notiz geschrieben",
+        "delegation": "Delegation erhalten",
+        "poll_published": "Umfrage veröffentlicht",
+        "poll_response": "Umfrage beantwortet",
+        "treasury_donation": "Spende an die Schatzkammer",
+        "budget_ballot_vote": "Bei einer Budgetabstimmung abgestimmt"
+      }
+    }
   },
   "home": {
     "title": "1694.io",
@@ -610,7 +640,45 @@
     "tryAgain": "Erneut versuchen",
     "loadingDReps": "DReps werden geladen…",
     "loadingVoter": "Wähler wird geladen…",
-    "loadingPage": "Seite wird geladen…"
+    "loadingPage": "Seite wird geladen…",
+    "goals": {
+      "title": "Was möchten Sie tun?",
+      "drepsToExplore": "DReps entdecken",
+      "closingSoon": "Endet bald",
+      "openSurveys": "Offene Umfragen",
+      "closes": "Abstimmung endet am {date}",
+      "untitledAction": "Unbenannte Aktion",
+      "untitledSurvey": "Unbenannte Umfrage",
+      "constitution": "Verfassung",
+      "constitutionBody": "Die Regeln, an denen jede Governance-Aktion gemessen wird.",
+      "readConstitution": "Verfassung lesen",
+      "delegate": {
+        "title": "Delegieren",
+        "body": "Wählen Sie, wer für Sie abstimmt."
+      },
+      "follow": {
+        "title": "Folgen",
+        "body": "Sehen Sie, worüber entschieden wird."
+      },
+      "takePart": {
+        "title": "Mitmachen",
+        "body": "Bringen Sie sich ein."
+      },
+      "understand": {
+        "title": "Verstehen",
+        "body": "So funktioniert die Cardano-Governance."
+      },
+      "link": {
+        "directory": "DRep-Verzeichnis",
+        "delegation": "Delegationsanalysen",
+        "actions": "Governance-Aktionen",
+        "proposals": "Vorschläge",
+        "votingCenter": "Abstimmungszentrum",
+        "register": "DRep werden",
+        "aboutDreps": "Über DReps",
+        "cip1694": "CIP-1694"
+      }
+    }
   },
   "common": {
     "loading": "Wird geladen…",
@@ -1045,7 +1113,8 @@
         "issueLink": "Issue Nr. {iid} ansehen",
         "reportAnother": "Etwas anderes melden"
       }
-    }
+    },
+    "sitemap": "Seitenübersicht"
   },
   "comingLater": {
     "badge": "Diese Seite folgt später",
@@ -2090,7 +2159,6 @@
   },
   "preferences": {
     "title": "Einstellungen",
-    "done": "Fertig",
     "privacy": "In diesem Browser auf diesem Gerät gespeichert. Sie sind nicht mit deiner Wallet verknüpft, und es wird nichts an 1694.io gesendet.",
     "saved": "Auf diesem Gerät gespeichert",
     "reset": "Auf Standardwerte zurücksetzen",
@@ -2109,9 +2177,8 @@
       "adastat": "Aktionslinks zeigen zuerst die Seite auf 1694.io, dann AdaStat. Wenn nur Platz für einen Link ist, öffnet er AdaStat."
     },
     "govToolHelp": "Diskussionen zu Vorschlägen öffnen sich unabhängig von deiner Auswahl in GovTool.",
-    "openGovTool": "GovTool öffnen",
     "theme": "Design",
-    "themeHelp": "Dieselbe Einstellung wie bei der Design-Schaltfläche in der Kopfzeile.",
+    "themeHelp": "„Wie auf dem Gerät“ folgt deinem Gerät.",
     "language": "Sprache",
     "languageHelp": "Dieselbe Einstellung wie bei der Sprachschaltfläche in der Kopfzeile. Die Sprache in einer Seitenadresse hat immer Vorrang.",
     "adaAmounts": "Ada-Beträge",
@@ -2122,9 +2189,35 @@
     "adaHandlesExample": "Beispiel: <identity></identity>",
     "example": "Beispiel: {value}",
     "dateExample": "Beispiel: {value} · Epoche {epoch}",
+    "search": "Einstellungen durchsuchen",
+    "changed": "Geändert ({count})",
+    "expandAll": "Alle aufklappen",
+    "collapseAll": "Alle zuklappen",
+    "noMatch": "Keine passende Einstellung. Versuche ein anderes Wort.",
+    "nothingChanged": "Nichts geändert. Alle Einstellungen haben ihren Standardwert.",
+    "backToDefault": "Standardwert wiederherstellen",
+    "sections": {
+      "appearance": "Darstellung",
+      "amounts": "Beträge und Datumsangaben",
+      "links": "Verlinkungen",
+      "votingCenter": "Abstimmungszentrum",
+      "notifications": "Benachrichtigungen",
+      "device": "Dieses Gerät"
+    },
+    "textSize": "Textgröße",
+    "textSizeHelp": "Ändert die Textgröße auf ganz 1694.io, zusätzlich zum Zoom deines Browsers.",
+    "reduceMotion": "Bewegung reduzieren",
+    "reduceMotionHelp": "Stoppt bewegte Hintergründe und Übergänge.",
+    "aiPanel": "KI-Entwurfsbereich öffnen",
+    "aiPanelHelp": "Zeigt den Bereich geöffnet an, wenn du eine Begründung schreibst. Auch das Öffnen oder Schließen des Bereichs ändert diese Einstellung.",
+    "notificationsHelp": "Lege fest, welche Ereignisse dich wo erreichen. Wird in deinem Konto gespeichert, nicht in diesem Browser.",
+    "recentVisits": "Besuchte Seiten merken",
+    "recentVisitsHelp": "Zeigt deine letzten 8 Seiten, wenn du die Suche öffnest.",
+    "clearVisitsHelp": "Die auf diesem Gerät gemerkten Seiten.",
+    "clearVisitsAction": "Liste leeren",
+    "visitCount": "{count, plural, =0 {Keine} one {# Seite} other {# Seiten}}",
+    "autosave": "Änderungen werden sofort gespeichert",
     "choices": {
-      "show": "Anzeigen",
-      "hide": "Ausblenden",
       "system": "Wie auf dem Gerät",
       "light": "Hell",
       "dark": "Dunkel",
@@ -2133,7 +2226,12 @@
       "date": "Datum",
       "relative": "Vergangene Zeit",
       "utc": "UTC",
-      "local": "Meine Zeitzone"
+      "local": "Meine Zeitzone",
+      "on": "Ein",
+      "off": "Aus",
+      "standard": "Normal",
+      "large": "Groß",
+      "largest": "Am größten"
     }
   },
   "profileHosting": {
@@ -6657,6 +6755,9 @@
       "privateNotes": "{count, plural, one {# private Notiz wurde nur an DReps gesendet.} other {# private Notizen wurden nur an DReps gesendet.}}",
       "notCounted": "Nicht gezählt: {walletsWithoutDrep, number} Wallets ohne DRep-Delegation und {votingBodyAnswers, number} Antworten der Abstimmungsgremien.",
       "noSurvey": "Für diese Aktion ist noch keine Umfrage bereit.",
+      "share": "Teile deine Meinung",
+      "beFirst": "Noch keine Stimmen von Stake-Berechtigten",
+      "beFirstBody": "Gib als erste Person Ja, Nein oder Enthalten zu dieser Governance-Aktion an.",
       "differs": "Deine Stimme weicht vom Netzwerk ab"
     },
     "read": {
@@ -7019,6 +7120,7 @@
       "endEpoch": "Umfrageende entspricht dem Ablauf der Aktion"
     },
     "surveys": "CIP 0179: Umfragen & Abstimmungen",
+    "stakeholderPoll": "Meinung der Stake-Berechtigten zur Governance-Aktion {action}",
     "noSurveys": "Diese Aktion ist mit keiner Umfrage verknüpft.",
     "loadingSurveys": "Verknüpfte Umfragen werden geladen…",
     "listUnavailable": "Verknüpfte Umfragen sind nicht verfügbar.",
@@ -7053,6 +7155,7 @@
     "checkAgain": "Erneut prüfen",
     "signInRequired": "Melde dich mit einer Umfragerolle an, um eine Umfrage zu erstellen.",
     "signIn": "Anmelden",
+    "signInRoles": "Rollen für Abstimmungen und Umfragen",
     "about": "Über die Umfrage",
     "eligibility": "Wer antworten darf",
     "questions": "Fragen",
@@ -7450,5 +7553,86 @@
     "showFormatted": "Formatierung anzeigen",
     "editingMarkdown": "Du bearbeitest das Markdown.",
     "unsupported": "Dieser Text enthält Markdown, das die formatierte Ansicht verändern würde. Du bearbeitest ihn deshalb als Markdown."
+  },
+  "sitemapPage": {
+    "title": "Seitenübersicht",
+    "lead": "Alle Hauptseiten auf 1694.io, nach Bereichen gruppiert.",
+    "search": "Seiten suchen",
+    "placeholder": "Seiten suchen, zum Beispiel „abstimmen“",
+    "found": "{count, plural, one {# Link gefunden} other {# Links gefunden}}",
+    "none": "Keine passenden Seiten. Versuche es mit einem anderen Wort.",
+    "wallet": "Wallet nötig",
+    "groups": {
+      "dreps": "DReps",
+      "governance": "Governance-Entscheidungen",
+      "analytics": "Analysen",
+      "organisations": "Organisationen",
+      "learn": "Lernen",
+      "takePart": "Mitmachen",
+      "account": "Dein Konto",
+      "elsewhere": "Anderswo"
+    },
+    "links": {
+      "directory": "DRep-Verzeichnis",
+      "aboutDreps": "Über DReps",
+      "notes": "DRep-Notizen",
+      "register": "Als DRep registrieren",
+      "onChain": "On-Chain-Aktionen",
+      "offChain": "Off-Chain-Vorschläge",
+      "surveys": "Umfragen & Abstimmungen",
+      "pulse": "Puls",
+      "overview": "Übersicht",
+      "analyticsDreps": "DReps",
+      "delegation": "Delegationen",
+      "actions": "Governance-Aktionen",
+      "bodies": "Abstimmungsgremien",
+      "mbos": "MBOs & Gruppen",
+      "entities": "Cardano-Organisationen",
+      "cip1694": "CIP-1694",
+      "constitution": "Verfassung",
+      "votingCenter": "Abstimmungszentrum",
+      "vote": "Abstimmen",
+      "record": "Abstimmungsverlauf",
+      "writeNote": "Notiz schreiben",
+      "claimProfile": "Profil übernehmen",
+      "editProfile": "Profil bearbeiten",
+      "createSurvey": "Umfrage erstellen",
+      "linkSurvey": "Umfrage verknüpfen",
+      "notifications": "Benachrichtigungseinstellungen",
+      "donations": "Meine Spenden",
+      "source": "Quellcode",
+      "support": "Hilfe",
+      "translate": "Beim Übersetzen helfen"
+    },
+    "descriptions": {
+      "directory": "DReps suchen und vergleichen",
+      "aboutDreps": "Was ein DRep macht",
+      "notes": "Was DReps schreiben",
+      "register": "On-Chain registrieren",
+      "onChain": "Aktionen und wie darüber abgestimmt wurde",
+      "offChain": "Budgetvorschläge nach Zyklus",
+      "surveys": "Fragen an die Community",
+      "pulse": "Neueste Governance-Aktivitäten",
+      "overview": "Wichtigste Kennzahlen",
+      "mbos": "Wer die Budgetprozesse durchführt",
+      "entities": "Aus der Treasury finanzierte Personen und Unternehmen",
+      "cip1694": "Der Vorschlag hinter der On-Chain-Governance",
+      "constitution": "Die geltenden Regeln",
+      "votingCenter": "Deine Stimmen an einem Ort",
+      "writeNote": "Für deine Delegierenden veröffentlichen",
+      "claimProfile": "Deinen DRep beanspruchen und beschreiben",
+      "editProfile": "Angaben und Links aktualisieren",
+      "createSurvey": "Die Community fragen",
+      "linkSurvey": "Eine Umfrage an eine Aktion anhängen",
+      "notifications": "Wähle, was dich erreicht",
+      "donations": "Dein Sponsoring-Verlauf",
+      "govtool": "Offizielles Governance-Tool",
+      "intersect": "Mitgliederbasierte Organisation",
+      "catalyst": "Catalyst-Vorschläge",
+      "lido": "Wer 1694.io entwickelt",
+      "source": "Öffentliches Repository",
+      "support": "Hilfe erhalten",
+      "translate": "Übersetzungen prüfen"
+    }
   }
 }

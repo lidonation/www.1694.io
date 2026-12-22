@@ -6,15 +6,16 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/navigation';
+import { governanceActionRef } from '@/lib/governanceActionId';
 import {
+  assignedSurveys,
   getActionSurveys,
-  getActionSurveySelection,
   splitActionSurveys,
 } from '@/services/requests/surveyLinks';
+import { useActionAssignment } from './StakeholderView';
 import { roles } from './surveyPresentation';
+import { surveyPath } from './surveyRows';
 
-const surveyHref = (tx: string, index: number) =>
-  `/cardano-governance-surveys/${tx}/${index}`;
 const reasons = [
   'malformed_link',
   'unsupported_version',
@@ -42,19 +43,15 @@ export function ActionSurveys({
     retry: false,
   });
   const rows = list.data ?? [];
-  const selection = useQuery({
-    queryKey: ['surveys', 'action-selection', action],
-    queryFn: ({ signal }) => getActionSurveySelection(action, signal),
-    enabled:
-      voting &&
-      !list.isError &&
-      rows.some((row) => row.linked_actions.some((link) => link.valid)),
-    retry: false,
-  });
+  const assignment = useActionAssignment(action, voting);
+  const assigned = voting && !assignment.isError ? assignment.data : undefined;
+  // Our own poll has no on-chain link, so the survey read does not list it.
+  const poll =
+    assigned?.stakeholder?.source === 'platform' ? assigned.stakeholder : null;
   const { linked, failed } = splitActionSurveys(
     rows,
     action,
-    voting && !selection.isError ? selection.data : [],
+    assigned && assignedSurveys(assigned),
   );
   const name = (survey: {
     title?: string | null;
@@ -86,8 +83,25 @@ export function ActionSurveys({
         <p role="status">{t('loadingSurveys')}</p>
       ) : (
         <>
-          {linked.length === 0 && (
-            <p className="text-text-secondary">{t('noSurveys')}</p>
+          {poll && (
+            <p>
+              <Link
+                className="text-text-link wrap-anywhere underline"
+                href={surveyPath({
+                  tx_hash: poll.txHash,
+                  survey_index: poll.index,
+                })}
+              >
+                {t('stakeholderPoll', {
+                  action: governanceActionRef(action) ?? action,
+                })}
+              </Link>
+            </p>
+          )}
+          {linked.length === 0 && !poll && (
+            <p role="status" className="text-text-secondary">
+              {t(assignment.isLoading ? 'loadingSurveys' : 'noSurveys')}
+            </p>
           )}
           {linked.length > 0 && (
             <ul className="space-y-2">
@@ -104,7 +118,7 @@ export function ActionSurveys({
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
                         className="text-text-link wrap-anywhere underline"
-                        href={surveyHref(survey.tx_hash, survey.survey_index)}
+                        href={surveyPath(survey)}
                       >
                         {name(survey)}
                       </Link>
@@ -149,7 +163,7 @@ export function ActionSurveys({
               })}
             </ul>
           )}
-          {voting && selection.isError && (
+          {voting && linked.length > 0 && assignment.isError && (
             <p role="status" className="text-text-secondary">
               {t('selectionUnavailable')}
             </p>

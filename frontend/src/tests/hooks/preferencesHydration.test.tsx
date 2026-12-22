@@ -31,6 +31,10 @@ test('hydration starts at server defaults then reads all browser choices without
     dates: 'relative',
     timeOfDay: 'local',
     adaHandles: 'hide',
+    textSize: 'large',
+    reduceMotion: 'on',
+    aiPanel: 'on',
+    recentVisits: 'off',
   };
   localStorage.setItem(
     '1694.preferences',

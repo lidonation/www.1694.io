@@ -747,3 +747,73 @@ test('linked to an action reads every page and keeps only validly linked surveys
   await api().get('/surveys?linked=true').expect(503);
   expect(readGatewayGovernance).toHaveBeenCalledTimes(10);
 });
+
+test('titles Voting Center surveys by the action their document names, in lists and detail', async () => {
+  const action = `${'d'.repeat(64)}#0`;
+  const bytes = Buffer.from(
+    JSON.stringify({
+      title: `Voting Center signal for ${action}`,
+      governanceActionId: action,
+    }),
+  );
+  const row = {
+    ...definition,
+    title: '',
+    content_anchor: {
+      url: 'https://example.test/platform',
+      hash: blake2bHex(bytes, undefined, 32),
+    },
+  };
+  readGatewayGovernance.mockImplementation((route) =>
+    envelope(route === 'surveys' ? [row] : row),
+  );
+  fetch.mockResolvedValue(bytes);
+  const named = {
+    title: `Stakeholders view on gov action ${action}`,
+    action_ref: action,
+  };
+  const list = await api().get('/surveys').expect(200);
+  expect(list.body).toMatchObject({ data: [named] });
+  const detail = await api().get(url).expect(200);
+  expect(detail.body).toMatchObject({ data: named });
+});
+
+test('naming a long list leaves document slots for a survey being opened', async () => {
+  const rows = Array.from({ length: 12 }, (_, survey_index) => ({
+    ...definition,
+    survey_index,
+    title: '',
+    content_anchor: {
+      url: `https://example.test/${survey_index}`,
+      hash: survey_index.toString(16).padStart(64, '0'),
+    },
+  }));
+  const bytes = Buffer.from(JSON.stringify({ title: 'Opened' }));
+  const opened = {
+    ...definition,
+    content_anchor: {
+      url: 'https://example.test/opened',
+      hash: blake2bHex(bytes, undefined, 32),
+    },
+  };
+  readGatewayGovernance.mockImplementation((route) =>
+    envelope(route === 'surveys' ? rows : opened),
+  );
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  fetch.mockImplementation(async (target: string) => {
+    if (target.endsWith('/opened')) return bytes;
+    await held;
+    throw new Error('offline');
+  });
+  const list = api()
+    .get('/surveys')
+    .expect(200)
+    .then((res) => res);
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
+  const document = await api().get(`${url}/presentation`).expect(200);
+  expect(document.body).toMatchObject({ status: 'verified' });
+  release();
+  const { body } = (await list) as { body: { data: { title: string }[] } };
+  expect(body.data.map(({ title }) => title)).toEqual(rows.map(() => ''));
+});

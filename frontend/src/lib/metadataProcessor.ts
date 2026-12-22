@@ -1,9 +1,6 @@
 import { CIP_100, CIP_108, CIP_119 } from './drepActions/jsonContext';
 import { generateJsonld } from './generateJSONLD';
 import { blake2bHex } from 'blakejs';
-import { getExternalMetadata } from '@/services/requests/postExternalMetadataUrl';
-import { renderJsonLdValue } from './utils';
-import { createRowId } from './createRowId';
 import {
   mergeProfileMetadata,
   profileMetadataDocument,
@@ -50,71 +47,6 @@ export const generateMetadataBody = ({
     body[`${standardReference}references`] = references;
   }
   return body;
-};
-
-export const processExternalMetadata = async ({ metadataUrl }) => {
-  const res = await getExternalMetadata({
-    metadataUrl,
-  });
-  const jsonLdData = res;
-  const jsonHash = blake2bHex(JSON.stringify(jsonLdData), undefined, 32);
-  const modifiedJson = renderJSONLDToJSONArr(jsonLdData);
-  return {
-    jsonLdData,
-    modifiedJson,
-    jsonHash,
-  };
-};
-export const renderJSONLDToJSON = (jsonld: any) => {
-  const modifiedJsonArr = renderJSONLDToJSONArr(jsonld);
-  const modifiedMetadata = modifiedJsonArr.reduce((acc, item) => {
-    acc[item.key] = item.value;
-    return acc;
-  }, {});
-  return modifiedMetadata;
-};
-export const renderJSONLDToJSONArr = (jsonld: any) => {
-  const modifiedJsonArr = Object.entries(jsonld.body).map(
-    ([key, value]: any[]) => {
-      const valueString = renderJsonLdValue(value);
-      return {
-        id: createRowId(),
-        key: key,
-        value: valueString,
-      };
-    },
-  );
-  if (jsonld?.body?.image) {
-    const imageJson = {
-      id: createRowId(),
-      key: 'image',
-      value: {
-        contentUrl: jsonld.body.image.contentUrl,
-        sha256: jsonld.body.image.sha256,
-      },
-    };
-    modifiedJsonArr.map((item) => {
-      if (item.key === 'image') {
-        item.value = imageJson.value;
-      }
-    });
-  }
-  if (jsonld?.body?.references) {
-    const referencesJson = jsonld.body.references.map((ref) => {
-      return {
-        id: createRowId(),
-        key: ref.label?.['@value'] || ref.label,
-        value: ref.uri?.['@value'] || ref.uri,
-      };
-    });
-    modifiedJsonArr.map((item) => {
-      if (item.key === 'references') {
-        item.value = referencesJson;
-      }
-    });
-  }
-
-  return modifiedJsonArr;
 };
 
 /** Plain field values of a published document: the starting point of a draft. */

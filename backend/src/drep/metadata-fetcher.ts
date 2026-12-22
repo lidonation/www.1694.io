@@ -50,6 +50,16 @@ export class MetadataFetchError extends Error {
     super(status);
   }
 }
+export type FetchLimits = {
+  maxBytes: number;
+  maxUrlBytes: number;
+  accept: string;
+};
+const metadataLimits: FetchLimits = {
+  maxBytes: METADATA_MAX_BYTES,
+  maxUrlBytes: METADATA_URL_MAX_BYTES,
+  accept: 'application/ld+json, application/json',
+};
 const denied = () => new MetadataFetchError(Status.URL_NOT_ALLOWED);
 
 @Injectable()
@@ -59,6 +69,7 @@ export class MetadataFetcher {
   async fetch(
     input: string,
     timeoutMs = METADATA_FETCH_TIMEOUT_MS,
+    limits = metadataLimits,
   ): Promise<Buffer> {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
@@ -73,7 +84,7 @@ export class MetadataFetcher {
     });
     try {
       return await Promise.race([
-        this.follow(input, controller.signal),
+        this.follow(input, controller.signal, limits),
         deadline,
       ]);
     } finally {
@@ -81,9 +92,12 @@ export class MetadataFetcher {
     }
   }
 
-  private async follow(input: string, signal: AbortSignal): Promise<Buffer> {
-    if (Buffer.byteLength(input, 'utf8') > METADATA_URL_MAX_BYTES)
-      throw denied();
+  private async follow(
+    input: string,
+    signal: AbortSignal,
+    limits: FetchLimits,
+  ): Promise<Buffer> {
+    if (Buffer.byteLength(input, 'utf8') > limits.maxUrlBytes) throw denied();
     let url: URL;
     try {
       url = new URL(input);
@@ -150,7 +164,7 @@ export class MetadataFetcher {
             agent: false,
             signal,
             headers: {
-              Accept: 'application/ld+json, application/json',
+              Accept: limits.accept,
               'Accept-Encoding': 'identity',
             },
             // Pin the validated DNS result; TLS still verifies the original hostname.
@@ -194,7 +208,7 @@ export class MetadataFetcher {
               fail(new MetadataFetchError(Status.INCORRECT_FORMAT));
               return;
             }
-            if (Number(res.headers['content-length']) > METADATA_MAX_BYTES) {
+            if (Number(res.headers['content-length']) > limits.maxBytes) {
               fail(new MetadataFetchError(Status.FILE_TOO_LARGE));
               return;
             }
@@ -202,7 +216,7 @@ export class MetadataFetcher {
             let size = 0;
             res.on('data', (chunk: Buffer) => {
               size += chunk.length;
-              if (size > METADATA_MAX_BYTES) {
+              if (size > limits.maxBytes) {
                 fail(new MetadataFetchError(Status.FILE_TOO_LARGE));
                 return;
               }

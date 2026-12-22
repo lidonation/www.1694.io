@@ -154,11 +154,12 @@ export const CHAIN_CACHE = Symbol('CHAIN_CACHE');
 export async function mapBounded<T, R>(
   items: T[],
   read: (item: T) => Promise<R>,
+  concurrency = READ_CONCURRENCY,
 ): Promise<R[]> {
   const results: R[] = [];
-  for (let i = 0; i < items.length; i += READ_CONCURRENCY)
+  for (let i = 0; i < items.length; i += concurrency)
     results.push(
-      ...(await Promise.all(items.slice(i, i + READ_CONCURRENCY).map(read))),
+      ...(await Promise.all(items.slice(i, i + concurrency).map(read))),
     );
   return results;
 }

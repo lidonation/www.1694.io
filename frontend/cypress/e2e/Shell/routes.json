@@ -58,6 +58,7 @@
   "profile-status/page.tsx",
   "proposal-detail-status/page.tsx",
   "review/[[...parts]]/page.tsx",
+  "sitemap/page.tsx",
   "voter-handle-status/page.tsx",
   "voters/[voterId]/impact/page.tsx",
   "voters/[voterId]/page.tsx",

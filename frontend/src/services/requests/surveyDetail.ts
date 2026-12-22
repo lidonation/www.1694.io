@@ -53,6 +53,8 @@ export const surveyDetail = z.object({
   owner: z.object({ kind: z.number().int(), hash: z.string() }).nullable(),
   owner_name: z.string().nullish(),
   source: z.enum(['cip179', 'voting-center', 'govtool']),
+  /** The action a Voting Center survey's content document names. */
+  action_ref: z.string().nullish(),
   linked_actions: z.array(
     z.object({ tx_hash: hash, index, valid: z.boolean() }),
   ),

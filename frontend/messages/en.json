@@ -40,13 +40,9 @@
     "reason": "Reason",
     "all": "All",
     "unknownRole": "Unknown role",
-    "when": "When",
     "slot": "Slot {slot}",
     "epochSlot": "Epoch {epoch} · slot {slot}",
-    "answer": "Answer",
     "answerItem": "Q{question}: {text}",
-    "moreAnswers": "+{n} more in CSV",
-    "rationale": "Rationale",
     "openRationale": "Open rationale",
     "loading": "Loading responses…",
     "unavailable": "Responses are unavailable",
@@ -93,7 +89,9 @@
       "sealed_unreadable": "The sealed answer could not be opened",
       "role_lost_at_end_epoch": "The credential no longer held this role at the end of the closing epoch",
       "unknown": "The gateway reported an unrecognized reason"
-    }
+    },
+    "transaction": "Transaction",
+    "noCredential": "No credential"
   },
   "surveyResults": {
     "analytics": "Survey analytics",
@@ -120,7 +118,7 @@
     "finalWithoutEpoch": "Final · roles re-checked at the close.",
     "provisional": "Counted so far · provisional. Roles are checked again when the survey closes.",
     "notFinal": "Closed · not yet final. Roles are still being checked.",
-    "counted": "Latest answer per credential and role · {counted, number} answers counted · {hidden, number} not counted (see Responses)",
+    "counted": "Latest answer per credential and role · {counted, number} answers counted · {hidden, number} not counted (see Who answered)",
     "closeExcluded": "{n, plural, one {# answer excluded} other {# answers excluded}} at the close because the role was no longer held.",
     "empty": "No answers counted yet",
     "count": "Count",
@@ -188,7 +186,19 @@
     "weightedAverage": "Weighted average {value}",
     "distribution": "Rating distribution: {option}",
     "answered": "{n, number} answered",
-    "abstained": "{n, number} abstained (skipped this question)"
+    "abstained": "{n, number} abstained (skipped this question)",
+    "findingLead": "{option} leads with {value}",
+    "findingTied": "{n, number} options tied for the most",
+    "findingByRole": "{role}: {text}",
+    "unfoldAll": "Open all questions",
+    "foldAll": "Close all questions",
+    "showDetails": "Show answer rate and spread",
+    "hideDetails": "Hide answer rate and spread",
+    "ratings": "Ratings by option",
+    "showRatings": "Show how each option was rated",
+    "hideRatings": "Hide how each option was rated",
+    "answersOf": "{n, number} of {total, number} answers ({share})",
+    "stakeUnavailable": "Stake weighting is not available for this survey right now, so each credential counts once."
   },
   "surveyDetail": {
     "answerSubmission": {
@@ -244,7 +254,7 @@
       "answerAs": "Answer as",
       "separateRoles": "Each role answers separately; you can answer once as each.",
       "signInAs": "Sign in as {role}",
-      "openRoles": "Choose a role",
+      "openRoles": "Sign into one or more roles",
       "switchFailed": "Could not switch roles. Try again.",
       "scriptDrep": "Script DReps answer only with their vote in the Voting Center.",
       "checkQuestions": "Check the questions below the survey title before reviewing.",
@@ -346,7 +356,6 @@
     "viewOnly": "View only",
     "signInToRespond": "Sign in to respond",
     "more": "Read more",
-    "onChain": "On-chain details and links",
     "closes": "Closes",
     "endEpoch": "End of epoch {epoch}",
     "answers": "Answers",
@@ -390,11 +399,7 @@
     "presentationTitle": "Survey text is stored off chain",
     "presentationUnavailable": "The survey’s text could not be loaded. Answers and results still work, by number.",
     "presentationMismatch": "The text at {uri} does not match the hash recorded on chain, so it is not shown.",
-    "tabs": "Survey sections",
     "questions": "Questions",
-    "results": "Analytics",
-    "responses": "Responses",
-    "definition": "Definition",
     "questionNumber": "Question {number}",
     "optionNumber": "Option {number}",
     "previousOptions": "Previous options",
@@ -422,7 +427,11 @@
     },
     "methods": "Question methods",
     "json": "Raw JSON",
-    "cbor": "Raw CBOR"
+    "cbor": "Raw CBOR",
+    "facts": "Survey details",
+    "jump": "On this page",
+    "whoAnswered": "Who answered",
+    "record": "On-chain record"
   },
   "votingFees": {
     "title": "Transaction fee",
@@ -472,7 +481,6 @@
     "proposals": "Proposals",
     "analytics": "Analytics",
     "pulse": "Pulse",
-    "learn": "Learn",
     "offChain": "Off chain",
     "onChain": "On chain",
     "surveys": "Surveys & Polls",
@@ -486,7 +494,6 @@
     "connecting": "Connecting…",
     "preferencesNotSaved": "We could not save your preferences.",
     "retry": "Retry",
-    "more": "More on 1694.io",
     "mbos": "MBOs & Groups",
     "entities": "Cardano Entities",
     "connectWallet": "Connect wallet",
@@ -504,7 +511,30 @@
     "unread": "Unread",
     "notificationsLoading": "Loading notifications…",
     "notificationsEmpty": "You’re all caught up.",
-    "notificationsFailed": "Could not load notifications."
+    "notificationsFailed": "Could not load notifications.",
+    "exploreMenu": {
+      "treasuryAnalytics": "Treasury analytics",
+      "drepAnalytics": "DRep analytics",
+      "actionAnalytics": "Action analytics",
+      "votingBodies": "Voting bodies",
+      "governance": "Governance & voting",
+      "records": "Records & learn",
+      "yours": "Your pages",
+      "pulseBody": "Votes, notes and delegations as they are recorded.",
+      "openPulse": "Open Pulse",
+      "loading": "Loading recent activity…",
+      "failed": "Recent activity is unavailable right now.",
+      "empty": "No recent activity yet.",
+      "unnamed": "Unnamed DRep",
+      "events": {
+        "note": "Wrote a note",
+        "delegation": "Received a delegation",
+        "poll_published": "Published a poll",
+        "poll_response": "Answered a poll",
+        "treasury_donation": "Treasury donation",
+        "budget_ballot_vote": "Voted in a budget ballot"
+      }
+    }
   },
   "home": {
     "title": "1694.io",
@@ -610,7 +640,45 @@
     "tryAgain": "Try again",
     "loadingDReps": "Loading DReps…",
     "loadingVoter": "Loading voter…",
-    "loadingPage": "Loading page…"
+    "loadingPage": "Loading page…",
+    "goals": {
+      "title": "What did you come to do?",
+      "drepsToExplore": "DReps to explore",
+      "closingSoon": "Closing soon",
+      "openSurveys": "Open surveys",
+      "closes": "Voting closes {date}",
+      "untitledAction": "Untitled action",
+      "untitledSurvey": "Untitled survey",
+      "constitution": "Constitution",
+      "constitutionBody": "The rules every governance action is assessed against.",
+      "readConstitution": "Read the Constitution",
+      "delegate": {
+        "title": "Delegate",
+        "body": "Choose who votes for you."
+      },
+      "follow": {
+        "title": "Follow",
+        "body": "See what is being decided."
+      },
+      "takePart": {
+        "title": "Take part",
+        "body": "Have your say."
+      },
+      "understand": {
+        "title": "Understand",
+        "body": "Learn how Cardano governance works."
+      },
+      "link": {
+        "directory": "DRep directory",
+        "delegation": "Delegation analytics",
+        "actions": "Governance actions",
+        "proposals": "Proposals",
+        "votingCenter": "Voting Center",
+        "register": "Become a DRep",
+        "aboutDreps": "About DReps",
+        "cip1694": "CIP-1694"
+      }
+    }
   },
   "common": {
     "loading": "Loading…",
@@ -1045,7 +1113,8 @@
         "issueLink": "View issue #{iid}",
         "reportAnother": "Report something else"
       }
-    }
+    },
+    "sitemap": "Sitemap"
   },
   "analytics": {
     "intro": "How Cardano’s treasury, DReps and governance have changed from epoch to epoch, and where every number comes from.",
@@ -2581,7 +2650,6 @@
   },
   "preferences": {
     "title": "Preferences",
-    "done": "Done",
     "privacy": "Kept in this browser on this device. They are not linked to your wallet, and nothing is sent to 1694.io.",
     "saved": "Saved on this device",
     "reset": "Reset to defaults",
@@ -2600,9 +2668,8 @@
       "adastat": "Action links show the 1694.io page first, then AdaStat. Where there is room for one link, it opens AdaStat."
     },
     "govToolHelp": "Proposal discussion opens on GovTool, whatever you choose.",
-    "openGovTool": "Open GovTool",
     "theme": "Theme",
-    "themeHelp": "The same setting as the theme button in the header.",
+    "themeHelp": "System follows your device.",
     "language": "Language",
     "languageHelp": "The same setting as the language button in the header. A page address that names a language always wins.",
     "adaAmounts": "Ada amounts",
@@ -2613,9 +2680,35 @@
     "adaHandlesExample": "Example: <identity></identity>",
     "example": "Example: {value}",
     "dateExample": "Example: {value} · epoch {epoch}",
+    "search": "Search preferences",
+    "changed": "Changed ({count})",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "noMatch": "No preference matches. Try another word.",
+    "nothingChanged": "Nothing changed. Every preference is on its default.",
+    "backToDefault": "Back to default",
+    "sections": {
+      "appearance": "Appearance",
+      "amounts": "Amounts and dates",
+      "links": "Links",
+      "votingCenter": "Voting Center",
+      "notifications": "Notifications",
+      "device": "This device"
+    },
+    "textSize": "Text size",
+    "textSizeHelp": "Changes text across 1694.io, on top of your browser zoom.",
+    "reduceMotion": "Reduce motion",
+    "reduceMotionHelp": "Stops moving backgrounds and transitions.",
+    "aiPanel": "Open the AI drafting panel",
+    "aiPanelHelp": "Shows the panel open when you write a rationale. Opening or closing the panel changes this too.",
+    "notificationsHelp": "Choose which events reach you, and where. Saved to your account, not this browser.",
+    "recentVisits": "Remember pages you visit",
+    "recentVisitsHelp": "Lists your last 8 pages when you open search.",
+    "clearVisitsHelp": "The pages remembered on this device.",
+    "clearVisitsAction": "Clear list",
+    "visitCount": "{count, plural, =0 {None} one {# page} other {# pages}}",
+    "autosave": "Changes save as you make them",
     "choices": {
-      "show": "Show",
-      "hide": "Hide",
       "system": "System",
       "light": "Light",
       "dark": "Dark",
@@ -2624,7 +2717,12 @@
       "date": "Date",
       "relative": "Time since",
       "utc": "UTC",
-      "local": "My time zone"
+      "local": "My time zone",
+      "on": "On",
+      "off": "Off",
+      "standard": "Standard",
+      "large": "Large",
+      "largest": "Largest"
     }
   },
   "profileHosting": {
@@ -5981,7 +6079,7 @@
       "empty": "No answers yet",
       "loading": "Loading your record…",
       "signIn": "Sign in as a delegator to see your record.",
-      "signInLink": "Sign in",
+      "signInLink": "Sign into one or more roles",
       "noDelegation": "You do not have an active DRep delegation.",
       "findDrep": "Find a DRep",
       "failed": "Could not load your record",
@@ -6485,7 +6583,7 @@
       "voteFor": "Vote on {action}",
       "noChoice": "No choice",
       "review": "Review ballot",
-      "menu": "Voting and survey roles",
+      "menu": "Sign into one or more roles",
       "votingAs": "Voting as {role}",
       "noneYet": "Choose a role to vote or share your view",
       "pickerBack": "Back",
@@ -6683,6 +6781,9 @@
       "privateNotes": "{count, plural, one {# private note was sent to DReps only.} other {# private notes were sent to DReps only.}}",
       "notCounted": "Not counted: {walletsWithoutDrep, number} wallets without DRep delegation and {votingBodyAnswers, number} voting-body answers.",
       "noSurvey": "No survey is ready for this action yet.",
+      "share": "Share your view",
+      "beFirst": "No stakeholder views yet",
+      "beFirstBody": "Be the first to say Yes, No or Abstain on this governance action.",
       "differs": "Your vote differs from the network"
     },
     "assist": {
@@ -7019,6 +7120,7 @@
       "endEpoch": "Survey close matches action expiry"
     },
     "surveys": "CIP 0179 Surveys & Polls",
+    "stakeholderPoll": "Stakeholders view on gov action {action}",
     "noSurveys": "No surveys are linked to this action.",
     "loadingSurveys": "Loading linked surveys…",
     "listUnavailable": "Linked surveys are unavailable.",
@@ -7053,6 +7155,7 @@
     "checkAgain": "Check again",
     "signInRequired": "Sign in with a survey role to create a survey.",
     "signIn": "Sign in",
+    "signInRoles": "Sign into one or more roles",
     "about": "About",
     "eligibility": "Who may answer",
     "questions": "Questions",
@@ -7450,5 +7553,86 @@
     "showFormatted": "Show formatting",
     "editingMarkdown": "You are editing the Markdown.",
     "unsupported": "This text uses Markdown that the formatted view would change, so you are editing it as Markdown."
+  },
+  "sitemapPage": {
+    "title": "Sitemap",
+    "lead": "Every main page on 1694.io, grouped by area.",
+    "search": "Search pages",
+    "placeholder": "Search pages, for example “vote”",
+    "found": "{count, plural, one {# link found} other {# links found}}",
+    "none": "No pages match. Try another word.",
+    "wallet": "Wallet",
+    "groups": {
+      "dreps": "DReps",
+      "governance": "Governance",
+      "analytics": "Analytics",
+      "organisations": "Organisations",
+      "learn": "Learn",
+      "takePart": "Take part",
+      "account": "Your account",
+      "elsewhere": "Elsewhere"
+    },
+    "links": {
+      "directory": "DRep directory",
+      "aboutDreps": "About DReps",
+      "notes": "DRep notes",
+      "register": "Register as a DRep",
+      "onChain": "On-chain actions",
+      "offChain": "Off-chain proposals",
+      "surveys": "Surveys & Polls",
+      "pulse": "Pulse",
+      "overview": "Overview",
+      "analyticsDreps": "DReps",
+      "delegation": "Delegation",
+      "actions": "Governance actions",
+      "bodies": "Voting bodies",
+      "mbos": "MBOs & Groups",
+      "entities": "Cardano Entities",
+      "cip1694": "CIP-1694",
+      "constitution": "Constitution",
+      "votingCenter": "Voting Center",
+      "vote": "Vote",
+      "record": "Voting record",
+      "writeNote": "Write a note",
+      "claimProfile": "Claim your profile",
+      "editProfile": "Edit your profile",
+      "createSurvey": "Create a survey",
+      "linkSurvey": "Link a survey",
+      "notifications": "Notification settings",
+      "donations": "My donations",
+      "source": "Source code",
+      "support": "Support",
+      "translate": "Help translate"
+    },
+    "descriptions": {
+      "directory": "Search and compare DReps",
+      "aboutDreps": "What a DRep does",
+      "notes": "What DReps are writing",
+      "register": "Register on chain",
+      "onChain": "Actions and how they were voted",
+      "offChain": "Budget proposals by cycle",
+      "surveys": "Community questions",
+      "pulse": "Latest governance activity",
+      "overview": "Headline figures",
+      "mbos": "Who runs the budget processes",
+      "entities": "Treasury-funded people and companies",
+      "cip1694": "The proposal behind on-chain governance",
+      "constitution": "The rules in force",
+      "votingCenter": "Your votes in one place",
+      "writeNote": "Publish to your delegators",
+      "claimProfile": "Claim and describe your DRep",
+      "editProfile": "Update details and links",
+      "createSurvey": "Ask the community",
+      "linkSurvey": "Attach a survey to an action",
+      "notifications": "Choose what reaches you",
+      "donations": "Your sponsorship history",
+      "govtool": "Official governance tool",
+      "intersect": "Member-based organisation",
+      "catalyst": "Catalyst proposals",
+      "lido": "Who builds 1694.io",
+      "source": "Public repository",
+      "support": "Get help",
+      "translate": "Review translations"
+    }
   }
 }

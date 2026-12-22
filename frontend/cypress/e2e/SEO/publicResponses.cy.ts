@@ -1,4 +1,6 @@
 import record from '../../fixtures/publicSeo.json';
+import action from '../../fixtures/governance-action-route.json';
+import actionList from '../../fixtures/governance-action-list.json';
 import german from '../../../messages/de.json';
 import {
   localNavigationPaths,
@@ -317,6 +319,43 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
       }
     });
   }
+  const actionPath = '/cardano-governance-actions';
+  // The mock backend stores a rendered card for the first action only. Rendered
+  // cards are per language; English has no suffix.
+  const cards = (locale: string) => [
+    {
+      name: 'rendered card',
+      path: `${actionPath}/${action.record.id}`,
+      image: `/og/governance-action/${action.record.id}/${action.ogImageHash}${locale === 'en' ? '' : `.${locale}`}.png`,
+    },
+    {
+      name: 'fallback card',
+      path: `${actionPath}/${actionList.data[1].id}`,
+      image: '/og/1694-default.png',
+    },
+    {
+      name: 'votes page card',
+      path: `${actionPath}/${action.record.id}/votes`,
+      image: '/og/1694-default.png',
+    },
+  ];
+  for (const locale of locales)
+    for (const { name, path, image } of cards(locale))
+      it(`links the governance action ${name} on the site origin in ${locale}`, () => {
+        cy.request<string>(`/${locale}${path}`).then(({ body }) => {
+          const document = parse(body);
+          const contents = (selector: string) =>
+            Array.from(document.querySelectorAll(selector), (node) =>
+              node.getAttribute('content'),
+            );
+          const url = `${origin}${image}`;
+          expect(contents('meta[property="og:image"]')).to.deep.equal([url]);
+          expect(contents('meta[name="twitter:image"]')).to.deep.equal([url]);
+          // The site name ends the title exactly once.
+          expect(document.title).to.match(/\S \| 1694\.io$/);
+          expect(document.title.split(' | 1694.io')).to.have.length(2);
+        });
+      });
   for (const locale of ['en', 'de']) {
     it(`checks hydrated metadata and every local global href in ${locale}`, () => {
       const expected: ResponseExpectation = {

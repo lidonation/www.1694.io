@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { urls } from '@/constants/urls';
+import { drepRowPicture } from '@/lib/drepListIdentity';
 import { dRepPhraseProcessor } from '@/lib/utils';
 import { filterMboGroups, mboGroupsSchema } from '@/lib/mboGroups';
 import type { VisitKind } from '@/lib/recentVisits';
@@ -16,6 +17,8 @@ export type SearchHit = {
   detail?: string;
   /** Profile picture or logo, routed the way its own directory loads it. */
   image?: string;
+  /** A DRep whose picture the row left out, for DRepAvatar to look up. */
+  pictureOf?: string;
 };
 export type SearchGroup = {
   kind: Exclude<VisitKind, 'voter'>;
@@ -108,17 +111,6 @@ const entities = z.object({
   totalItems: total,
 });
 
-/** The DRep's published picture; DRepAvatar decides whether and how to load it. */
-function drepImage(row: z.infer<typeof dreps>['data'][number]) {
-  if (row.metadataStatus === 'unavailable') return undefined;
-  const meta = row.metadata as
-    | { json_metadata?: { body?: { image?: { contentUrl?: unknown } } } }
-    | null
-    | undefined;
-  const url = meta?.json_metadata?.body?.image?.contentUrl;
-  return typeof url === 'string' ? url : undefined;
-}
-
 const short = (id: string) =>
   id.length > 24 ? `${id.slice(0, 14)}…${id.slice(-6)}` : id;
 
@@ -142,12 +134,16 @@ export const searchers: Searcher[] = [
       );
       return {
         total: data.totalItems,
-        hits: data.data.map((row) => ({
-          href: `/dreps/${enc(row.view)}`,
-          title: row.given_name?.trim() || short(row.view),
-          detail: row.given_name?.trim() ? short(row.view) : undefined,
-          image: drepImage(row),
-        })),
+        hits: data.data.map((row) => {
+          const picture = drepRowPicture(row);
+          return {
+            href: `/dreps/${enc(row.view)}`,
+            title: row.given_name?.trim() || short(row.view),
+            detail: row.given_name?.trim() ? short(row.view) : undefined,
+            image: typeof picture === 'string' ? picture : undefined,
+            pictureOf: picture === undefined ? row.view : undefined,
+          };
+        }),
       };
     },
   },

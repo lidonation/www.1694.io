@@ -12,7 +12,7 @@ import { DrepController } from './drep.controller';
 import { DrepService } from './drep.service';
 import { GovernanceService } from 'src/governance/governance.service';
 import { VoterService } from 'src/voter/voter.service';
-import { MiscellaneousService } from 'src/miscellaneous/miscellaneous.service';
+import { DrepMediaService } from './drep-media.service';
 import { createValidationTestApp } from '../../test/helpers/validation-test-app';
 import { useGatewayNetwork } from '../../test/helpers/gateway-tip';
 import {
@@ -70,7 +70,7 @@ describe('public directory provenance over HTTP', () => {
         { provide: GovernanceSessionService, useValue: {} },
         { provide: DrepMatchService, useValue: {} },
         { provide: VoterService, useValue: {} },
-        { provide: MiscellaneousService, useValue: {} },
+        { provide: DrepMediaService, useValue: {} },
       ]);
       try {
         const { body } = await request(app.getHttpServer())
@@ -211,7 +211,7 @@ it('keeps private scores out of public requests and refuses match ranking withou
     { provide: DrepService, useValue: drep },
     { provide: ClaimService, useValue: {} },
     { provide: VoterService, useValue: {} },
-    { provide: MiscellaneousService, useValue: {} },
+    { provide: DrepMediaService, useValue: {} },
     {
       provide: GovernanceSessionService,
       useValue: { require: requireSession },
@@ -288,7 +288,7 @@ it('ignores list filter values it does not know instead of forwarding them to th
     { provide: DrepService, useValue: drep },
     { provide: ClaimService, useValue: {} },
     { provide: VoterService, useValue: {} },
-    { provide: MiscellaneousService, useValue: {} },
+    { provide: DrepMediaService, useValue: {} },
     { provide: GovernanceSessionService, useValue: {} },
     { provide: DrepMatchService, useValue: {} },
   ]);

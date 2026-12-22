@@ -12,13 +12,27 @@ import {
   transactionConfig,
 } from '../voting-center-fees/fee-transaction';
 
-export function presentation(action: string) {
+export const presentationTitle = (action: string) =>
+  `Stakeholders view on gov action ${action}`;
+
+/**
+ * Titles of documents already on chain. A platform survey is recognised by its
+ * document's hash, so dropping one would publish that action's survey again.
+ */
+export const formerPresentationTitles = (action: string) => [
+  `Voting Center signal for ${action}`,
+];
+
+export function presentation(
+  action: string,
+  title = presentationTitle(action),
+) {
   return Buffer.from(
     JSON.stringify({
       specVersion: 5,
       kind: 'cardano-survey-presentation',
       governanceActionId: action,
-      title: `Voting Center signal for ${action}`,
+      title,
       description: 'Signal your position on this Cardano governance action.',
       questions: [
         {

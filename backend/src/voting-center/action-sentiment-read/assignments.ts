@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import {
-  presentationHash,
+  presentationHashes,
   type SurveySource,
 } from '../../action-surveys/action-survey.store';
 import { surveyReferenceList } from './contract';
@@ -11,11 +11,11 @@ export async function sentimentAssignments(
   { surveys, owner }: SurveySource,
   action: string,
 ) {
-  const hash = presentationHash(action);
+  const hashes = presentationHashes(action);
   const owned = owner ? (await surveys.owned(owner)).rows : [];
   const refs = surveyReferenceList.parse(
     owned
-      .filter((s) => s.content_anchor?.hash === hash)
+      .filter((s) => s.content_anchor && hashes.includes(s.content_anchor.hash))
       .map((s) => ({
         txHash: s.tx_hash,
         index: s.survey_index,

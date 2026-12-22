@@ -243,7 +243,6 @@ Static inventory of 205 decorated Nest HTTP handlers (205 at the baseline; #628 
 | GET `/misc/activity/head` | 3, 14, 27, 30, 31, 34, 37 | `activity/activity.controller.ts#getHead` |
 | GET `/misc/address/:address/utxos` | — | `miscellaneous/miscellaneous.controller.ts#getAddressUtxos` |
 | GET `/misc/epochs/first` | 23 | `miscellaneous/miscellaneous.controller.ts#getFirstEpoch` |
-| GET `/misc/metadata` | — | `miscellaneous/miscellaneous.controller.ts#getMetadata` |
 | GET `/misc/stake-addr/:address/payment` | — | `miscellaneous/miscellaneous.controller.ts#getRelatedPaymentAddrFromStakeAddr` |
 | POST `/misc/submit-tx` | — | `miscellaneous/miscellaneous.controller.ts#submitTx` |
 | GET `/misc/tx/:hash/exists` | — | `miscellaneous/miscellaneous.controller.ts#getTx` |

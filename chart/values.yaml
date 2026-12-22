@@ -162,6 +162,8 @@ queue:
   ekklesiaApiUrl: https://intersect.ekklesia.vote/api/v0
   # OG images in every site language; values.prod.yaml turns it on for Mainnet.
   ogTranslationsEnabled: false
+  # The daily OG image cleanup deletes replaced images; off, it only reports them.
+  ogCleanupDeletesEnabled: false
   intersectProposalModuleUrl: https://hydra-voting.intersectmbo.org/api/v0
   replicaCount: 2
   # PodMonitor + og-images PrometheusRule (templates/queue.monitoring.yaml).

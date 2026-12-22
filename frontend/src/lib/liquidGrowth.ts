@@ -5,6 +5,8 @@
  * `--motion-grow-*` tokens in globals.css so every region moves the same way.
  */
 
+import { prefersReducedMotion } from './motion';
+
 export const GROW_SELECTOR = '[data-grow]';
 
 /** Smaller changes than this are layout noise, not growth. */
@@ -63,10 +65,6 @@ function readMs(el: Element, name: string, fallback: number): number {
   return raw.endsWith('ms') ? value : raw.endsWith('s') ? value * 1000 : value;
 }
 
-function reducedMotion(): boolean {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-}
-
 /** Watch every `[data-grow]` region under `root`, now and as routes add more. */
 export function startLiquidGrowth(root: HTMLElement = document.body) {
   const states = new WeakMap<HTMLElement, GrowState>();
@@ -91,7 +89,7 @@ export function startLiquidGrowth(root: HTMLElement = document.body) {
     ) {
       return;
     }
-    if (!shouldAnimate(state, next) || reducedMotion() || !el.animate) {
+    if (!shouldAnimate(state, next) || prefersReducedMotion() || !el.animate) {
       state.animation?.cancel();
       Object.assign(state, next, { animation: null });
       return;

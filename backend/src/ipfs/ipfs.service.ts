@@ -168,26 +168,6 @@ export class IpfsService {
     return form;
   }
 
-  async getIPFSContent(hash: string): Promise<any> {
-    const ipfsHash = this.ipfsPath(hash);
-    return this.withChain([
-      ...(this.gatewayUrl
-        ? [
-            {
-              label: 'cluster-gateway',
-              fn: () =>
-                lastValueFrom(
-                  this.httpService.get<unknown>(
-                    `${this.gatewayUrl}/ipfs/${ipfsHash}`,
-                    { ...requestOptions, upstream: 'ipfs' },
-                  ),
-                ).then((r) => r.data),
-            },
-          ]
-        : []),
-    ]);
-  }
-
   async uploadAttachmentToIPFS(
     attachment: Express.Multer.File | Buffer | Uint8Array | Blob | FormData,
   ): Promise<IPFSResponse> {

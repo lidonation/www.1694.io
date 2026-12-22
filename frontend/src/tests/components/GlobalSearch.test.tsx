@@ -9,6 +9,7 @@ import {
   titleFromDocument,
   trackVisit,
 } from '@/lib/recentVisits';
+import { settings } from '@/lib/settings/service';
 import { renderUi } from './ui/helpers';
 
 const state = vi.hoisted(() => ({
@@ -18,6 +19,16 @@ const state = vi.hoisted(() => ({
 vi.mock('@/navigation', () => ({
   useRouter: () => ({ push: state.push }),
   usePathname: () => state.pathname,
+}));
+
+const metadataLookup = vi.hoisted(() => vi.fn());
+vi.mock('@/hooks/useGetDRepMetadataQuery', () => ({
+  useGetDRepMetadataQuery: (id: string) => {
+    metadataLookup(id);
+    return {
+      metadata: { body: { image: { contentUrl: 'https://x.test/found.png' } } },
+    };
+  },
 }));
 
 const hash = 'a'.repeat(64);
@@ -44,7 +55,8 @@ const bodies: Record<string, unknown> = {
 };
 const requested: URL[] = [];
 
-beforeEach(() => {
+beforeEach(async () => {
+  await settings.load();
   vi.useFakeTimers({ shouldAdvanceTime: true });
   requested.length = 0;
   clearRecentVisits();
@@ -164,6 +176,29 @@ test('shows DRep pictures and permitted entity logos, else initials', async () =
     fireEvent.error(alice.querySelector('img')!);
     expect(alice.querySelector('img')).toBeNull();
     expect(alice).toHaveTextContent('AA');
+  } finally {
+    Object.assign(bodies, saved);
+  }
+});
+
+test('looks up the picture of a DRep whose search row carries no metadata', async () => {
+  metadataLookup.mockClear();
+  const saved = { ...bodies };
+  bodies.dreps = {
+    data: [
+      { view: 'drep1alice', given_name: 'Alice', metadataStatus: 'loaded' },
+      { view: 'drep1bob', given_name: null, metadataStatus: 'unavailable' },
+    ],
+  };
+  try {
+    const input = await open();
+    fireEvent.change(input, { target: { value: 'ali' } });
+    await act(() => vi.advanceTimersByTimeAsync(300));
+    const row = screen.getByText('Alice').closest('[cmdk-item],[role=option]')!;
+    expect(row.querySelector('[data-drep-avatar] img')).toHaveAttribute('src');
+    expect(new Set(metadataLookup.mock.calls.flat())).toEqual(
+      new Set(['drep1alice']),
+    );
   } finally {
     Object.assign(bodies, saved);
   }

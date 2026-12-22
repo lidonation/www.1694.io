@@ -10,6 +10,8 @@ import {
 } from 'react';
 import { Textarea } from '@ui-sdk/react/textarea';
 import { cx } from '@/components/ui/classes';
+import { useRememberedView } from '@/hooks/useSettings';
+import { editorViewSetting } from '@/lib/settings/definitions';
 import { loadRichTextEditor } from './loadRichTextEditor';
 import type {
   MarkdownEditorHandle,
@@ -53,7 +55,9 @@ export function MarkdownEditor({
   const fallbackId = useId();
   const fieldId = id ?? fallbackId;
   const [rich, setRich] = useState<RichModule | 'failed' | null>(null);
-  const [view, setView] = useState<View>('formatted');
+  const [remembered, remember] = useRememberedView(editorViewSetting);
+  const [unsupported, setUnsupported] = useState(false);
+  const view: View = unsupported ? 'unsupported' : remembered;
   const frame = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const formatted = useRef<MarkdownEditorHandle>(null);
@@ -72,7 +76,7 @@ export function MarkdownEditor({
         if (!live) return;
         const show = () => {
           const { value: text, reader: rules } = latest.current;
-          if (!loaded.markdownToDocument(text, rules)) setView('unsupported');
+          if (!loaded.markdownToDocument(text, rules)) setUnsupported(true);
           setRich(loaded);
         };
         // Swapping the box under someone who is typing would lose the cursor,
@@ -148,10 +152,14 @@ export function MarkdownEditor({
   const showFormatted = loaded && view === 'formatted';
   const switchTo = (next: 'formatted' | 'markdown') => {
     focusNext.current = true;
-    if (next === 'markdown') return setView('markdown');
+    if (next === 'markdown') {
+      setUnsupported(false);
+      return remember('markdown');
+    }
     const fits = loaded?.markdownToDocument(value, reader);
     focusNext.current = !!fits;
-    setView(fits ? 'formatted' : 'unsupported');
+    setUnsupported(!fits);
+    if (fits) remember('formatted');
   };
   const blocked = field.disabled || field.readOnly;
 
@@ -173,7 +181,7 @@ export function MarkdownEditor({
           label={label}
           value={value}
           onValueChange={onValueChange}
-          onUnsupported={() => setView('unsupported')}
+          onUnsupported={() => setUnsupported(true)}
           onMarkdown={() => switchTo('markdown')}
           onBlur={field.onBlur}
           reader={reader}

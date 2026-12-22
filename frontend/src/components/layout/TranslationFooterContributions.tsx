@@ -14,6 +14,7 @@ import { Field } from '@/components/ui/Field';
 import { RadioGroup } from '@/components/ui/RadioGroup';
 import { locales } from '@/constants/locales';
 import { urls } from '@/constants/urls';
+import { translationSiteUrl } from './footer';
 import { FooterContributionRow } from './FooterContributionRow';
 import type { FooterContributions, FooterMetric } from './footerContributions';
 
@@ -110,7 +111,7 @@ function VolunteerForm() {
       >
         <p>{t('privacy')}</p>
         <p className="flex flex-wrap gap-x-4 gap-y-2">
-          <a className="underline" href="https://translate.2lovelaces.com/">
+          <a className="underline" href={translationSiteUrl}>
             {t('register')}
           </a>
           <a

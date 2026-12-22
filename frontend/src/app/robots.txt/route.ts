@@ -1,12 +1,12 @@
 import { sitemapRequestEligible } from '@/lib/sitemap';
-import { sitemapOrigin } from '@/lib/sitemapInventory';
+import { publicOrigin } from '@/lib/publicMetadata';
 
 import { isRuntimeSettingEnabled } from '@/lib/runtimeConfig.server';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request): Promise<Response> {
-  const origin = sitemapOrigin();
+  const origin = publicOrigin();
   const enabled =
     sitemapRequestEligible(request, origin) &&
     (await isRuntimeSettingEnabled('sitemap'));

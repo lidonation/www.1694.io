@@ -9,7 +9,11 @@ import {
   resetRoleMenuForTests,
 } from '@/components/roles/roleMenu';
 import axiosInstance from '@/services/axiosInstance';
-import { resetNotificationRoleForTests } from '@/hooks/useNotificationRole';
+import {
+  ACCOUNT_SETTINGS,
+  notificationRoleSetting,
+} from '@/lib/settings/definitions';
+import { settings } from '@/lib/settings/service';
 import { expectNoAxeViolations, renderUi } from './ui/helpers';
 
 vi.mock('@/services/axiosInstance', () => ({
@@ -81,8 +85,9 @@ function mount(client = new QueryClient()) {
 const settingsReads = () =>
   get.mock.calls.filter(([path]) => String(path).startsWith('/voting-center/'));
 
-beforeEach(() => {
-  resetNotificationRoleForTests();
+beforeEach(async () => {
+  settings.reset(notificationRoleSetting);
+  await settings.resetAll(ACCOUNT_SETTINGS);
   get.mockReset();
   resetRoleMenuForTests();
 });
@@ -307,16 +312,12 @@ test('a role picked in another tab is followed here', async () => {
   });
   mount();
   expect(await screen.findByText('drep-follow')).toBeVisible();
-  act(() => {
-    localStorage.setItem('notification-role', 'delegator');
-    window.dispatchEvent(
-      new StorageEvent('storage', {
-        key: 'notification-role',
-        newValue: 'delegator',
-      }),
-    );
-  });
+  const stop = settings.start();
+  const otherTab = new BroadcastChannel('1694.settings');
+  otherTab.postMessage({ key: 'notificationRole', value: 'delegator' });
   expect(await screen.findByText('delegator-follow')).toBeVisible();
+  otherTab.close();
+  stop();
 });
 
 test('a single verified role shows no picker', async () => {

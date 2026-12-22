@@ -174,14 +174,7 @@ function setup(
     new ConfigService(),
     chain,
   );
-  const misc = new MiscellaneousService(
-    db,
-    chain,
-    undefined,
-    undefined,
-    undefined,
-    undefined,
-  );
+  const misc = new MiscellaneousService(db, chain, undefined, undefined);
   const indexedMetrics = {
     totalActiveDReps: 10,
     totalLiveStake: 13,

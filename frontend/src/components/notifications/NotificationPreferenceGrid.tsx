@@ -218,7 +218,11 @@ export function NotificationPreferenceGrid({
                       ) : (
                         <Checkbox
                           checked={value}
-                          disabled={saving || alwaysOn !== undefined}
+                          disabled={
+                            saving ||
+                            query.isPlaceholderData ||
+                            alwaysOn !== undefined
+                          }
                           title={alwaysOn}
                           aria-description={alwaysOn}
                           aria-label={t('cell', {

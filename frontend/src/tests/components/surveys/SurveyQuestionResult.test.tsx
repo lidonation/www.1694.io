@@ -1,8 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { expect, test } from 'vitest';
+import { beforeEach, expect, test } from 'vitest';
+import german from '../../../../messages/de.json';
 import messages from '../../../../messages/en.json';
+import { ratingRatio } from '@/components/surveys/surveyResultFigures';
 import { SurveyQuestionResult } from '@/components/surveys/SurveyQuestionResult';
+import { chartViewSetting } from '@/lib/settings/definitions';
+import { settings } from '@/lib/settings/service';
+
+beforeEach(() => settings.reset(chartViewSetting));
 
 // Concrete gateway field names with the counts from Spec 26's seven type vectors.
 const cases = [
@@ -104,3 +110,80 @@ test.each(cases)(
     }
   },
 );
+
+test('by stake, rating bars follow the weighted average and the count stays beside it', () => {
+  const average = (option: number, numerator: string) => ({
+    option,
+    average: { numerator, denominator: '100' },
+  });
+  const rated = (mean: number) => ({
+    count: 2,
+    distribution: {},
+    summary: { mean },
+  });
+  render(
+    <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <SurveyQuestionResult
+        question={{
+          question_index: 0,
+          type_tag: 6,
+          answered: 2,
+          abstain: 0,
+          figures: { options: { 0: rated(100), 1: rated(50) } },
+        }}
+        definition={{ question_index: 0, options: ['A', 'B'] }}
+        weighting={{
+          measure: 'stake',
+          epoch: 1,
+          live: true,
+          source: 'drep_voting_power',
+          averages: [average(0, '2500'), average(1, '10000')],
+        }}
+      />
+    </NextIntlClientProvider>,
+  );
+  const [a, b] = screen.getAllByRole('listitem');
+  expect(a).toHaveTextContent(
+    'Weighted average 25 · 2 rated this · Average 100',
+  );
+  expect(a.querySelector('rect')).toHaveAttribute('width', '25');
+  expect(b.querySelector('rect')).toHaveAttribute('width', '100');
+});
+
+test.each([
+  [{ kind: 'numeric', min: 0, max: 10 }, 2, 0.2],
+  [{ kind: 'numeric', min: -5, max: 5 }, -2.5, 0.25],
+  [{ kind: 'count', count: 5 }, 0, 0.2],
+  [{ kind: 'labels', labels: ['Low', 'High'] }, 1, 1],
+  [undefined, 2, 0.5],
+])('draws a rating against its scale: %j', (scale, value, ratio) => {
+  expect(
+    ratingRatio({ question_index: 0, spec: { scale } }, value, 4),
+  ).toBeCloseTo(ratio);
+});
+
+test('writes a half-step median the way the page language does', () => {
+  render(
+    <NextIntlClientProvider locale="de" messages={german} timeZone="UTC">
+      <SurveyQuestionResult
+        question={{
+          question_index: 0,
+          type_tag: 4,
+          answered: 2,
+          abstain: 0,
+          figures: {
+            count: 2,
+            median: '1000.5',
+            q1: '1000',
+            q3: '1001',
+            lowest: 1000,
+            highest: 1001,
+            histogram: [{ lowest: 1000, highest: 1001, count: 2 }],
+          },
+        }}
+        definition={{ question_index: 0 }}
+      />
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByText(/1\.000,5/)).toBeVisible();
+});

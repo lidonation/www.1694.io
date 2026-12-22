@@ -1,6 +1,5 @@
 'use client';
 
-import { useId, type ReactNode } from 'react';
 import { Field, FieldLabel } from '@ui-sdk/react/field';
 import { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/react/radio';
 import { Icon } from '@/components/ui/Icon';
@@ -8,31 +7,23 @@ import { cx, focusRing } from '@/components/ui/classes';
 
 export function PreferenceChips<T extends string>({
   label,
-  description,
+  descriptionId,
   options,
   value,
   onChange,
-  example,
 }: {
   label: string;
-  description?: string;
+  descriptionId?: string;
   options: ReadonlyArray<{ value: T; label: string }>;
   value: T;
   onChange: (value: T) => void;
-  example?: ReactNode;
 }) {
-  const descriptionId = useId();
   return (
-    <Field className="flex flex-col gap-2">
-      <FieldLabel className="type-label text-text-primary">{label}</FieldLabel>
-      {description && (
-        <p id={descriptionId} className="type-caption text-text-secondary">
-          {description}
-        </p>
-      )}
+    <Field>
+      <FieldLabel className="sr-only">{label}</FieldLabel>
       <RadioGroup
         value={value}
-        aria-describedby={description ? descriptionId : undefined}
+        aria-describedby={descriptionId}
         onValueChange={(next) => {
           const option = options.find((item) => item.value === next);
           if (option) onChange(option.value);
@@ -55,7 +46,6 @@ export function PreferenceChips<T extends string>({
           </Radio>
         ))}
       </RadioGroup>
-      {example && <p className="type-caption text-text-secondary">{example}</p>}
     </Field>
   );
 }

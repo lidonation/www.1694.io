@@ -21,6 +21,11 @@ vi.mock('next/navigation', async (original) => ({
   usePathname: () => '/en/review/entities/open-ledger-tools/merge',
 }));
 
+// Covered by NotFoundGoals.test.tsx.
+vi.mock('@/components/system/NotFoundGoals', () => ({
+  NotFoundGoals: () => null,
+  NotFoundSearch: () => null,
+}));
 const source = reviewEntityDetail.entity;
 const other = {
   ...source,

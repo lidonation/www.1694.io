@@ -28,7 +28,11 @@ import {
   isVotingOptionView,
   liveStakeChangePercent,
 } from '@/lib/drepDisplay';
-import { drepListName, shortenDRepId } from '@/lib/drepListIdentity';
+import {
+  drepListName,
+  drepRowPicture,
+  shortenDRepId,
+} from '@/lib/drepListIdentity';
 import {
   directoryPageSize,
   directoryQuery,
@@ -112,11 +116,8 @@ function Avatar({ drep }: { drep: DirectoryDRep }) {
     <DRepAvatar
       decorative
       name={drep.given_name}
-      contentUrl={
-        unavailable || drep.metadataStatus === 'unverified'
-          ? null
-          : drep.metadata?.json_metadata?.body?.image?.contentUrl
-      }
+      drepId={drep.view}
+      contentUrl={drepRowPicture(drep)}
       kind={
         automatic(drep) ? 'automatic' : unavailable ? 'unavailable' : 'drep'
       }

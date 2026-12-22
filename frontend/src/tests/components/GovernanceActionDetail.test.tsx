@@ -35,6 +35,15 @@ vi.mock('@/services/requests/votingCenter', async (original) => ({
   ...(await original<object>()),
   getActionReview,
 }));
+const { getActionAssignment, getActionSurveys } = vi.hoisted(() => ({
+  getActionAssignment: vi.fn(),
+  getActionSurveys: vi.fn(),
+}));
+vi.mock('@/services/requests/surveyLinks', async (original) => ({
+  ...(await original<object>()),
+  getActionAssignment,
+  getActionSurveys,
+}));
 const { getCommitteeReview, getGovernanceActionVotes } = vi.hoisted(() => ({
   getCommitteeReview: vi.fn(),
   getGovernanceActionVotes: vi.fn(),
@@ -49,6 +58,8 @@ beforeEach(() => {
   resetPreferences();
   useAccountBoundSession.mockReturnValue({ session: { data: null } });
   getActionReview.mockResolvedValue({ vote: null });
+  getActionAssignment.mockReset().mockRejectedValue(new Error('offline'));
+  getActionSurveys.mockResolvedValue([]);
 });
 
 const labels = {
@@ -568,6 +579,26 @@ test.each([
       '[data-voting-center-cta], [data-voting-center-notice]',
     ),
   ).toBeNull();
+});
+
+test.each([
+  ['delegator', true],
+  ['drep', false],
+] as const)('invites a signed-in %s to the poll: %s', async (role, invited) => {
+  signIn(role);
+  getActionAssignment.mockResolvedValue({
+    drep: null,
+    stakeholder: { txHash: 'b'.repeat(64), index: 0, source: 'platform' },
+    spo: null,
+    committee: null,
+  });
+  show(openTreasury());
+  await screen.findByRole('link', { name: /^Stakeholders view on gov action/ });
+  await screen.findByText('Sentiment unavailable');
+  expect(Boolean(screen.queryByRole('link', { name: 'Share your view' }))).toBe(
+    invited,
+  );
+  expect(getActionAssignment).toHaveBeenCalledOnce();
 });
 
 test('labels only the committee member’s own recorded vote', async () => {

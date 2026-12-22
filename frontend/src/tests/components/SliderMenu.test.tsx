@@ -152,7 +152,7 @@ beforeEach(() => {
   localStorage.clear();
 });
 
-test('modal has a Home icon named once, canonical ordered localized links and secondary links', async () => {
+test('the drawer leads with Pulse and offers every page in its groups', async () => {
   view();
   await open();
   const dialog = screen.getByRole('dialog', { name: 'Menu' });
@@ -160,38 +160,44 @@ test('modal has a Home icon named once, canonical ordered localized links and se
   const nav = within(dialog).getByRole('navigation', {
     name: 'Main navigation',
   });
-  fireEvent.click(within(nav).getByRole('button', { name: 'Proposals' }));
-  if (
+  const hrefs = () =>
     within(nav)
-      .getByRole('button', { name: 'Learn' })
-      .getAttribute('aria-expanded') !== 'true'
-  )
-    fireEvent.click(within(nav).getByRole('button', { name: 'Learn' }));
-  await settle();
-  const links = within(nav).getAllByRole('link');
-  expect(links.map((link) => link.getAttribute('href'))).toEqual([
-    '/de',
-    '/de/dreps/list',
-    '/de/cardano-governance-proposals',
-    '/de/cardano-governance-actions',
-    '/de/cardano-governance-surveys',
-    '/de/analytics',
-    '/de/cardano-governance-pulse',
-    '/de/dreps',
-    '/de/learn/cip-1694',
-    '/de/learn/cardano-governance-constitution',
-    '/de/cardano-mbos-groups',
-    '/de/cardano-treasury-funded-entities',
-  ]);
-  const home = within(nav).getByRole('link', { name: 'Home' });
-  expect(home).toHaveAttribute('aria-current', 'page');
-  expect(home.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-  expect(within(nav).getByText('More on 1694.io')).toBeVisible();
-  expect(
-    links.some((link) =>
-      /\/proposals|\/dreps\/notes/.test(link.getAttribute('href')!),
-    ),
-  ).toBe(false);
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href'));
+  const groups = {
+    DReps: ['/dreps/list', '/dreps', '/dreps/register'],
+    'Governance & voting': [
+      '/cardano-governance-proposals',
+      '/cardano-governance-actions',
+      '/cardano-governance-surveys',
+      '/voting-center',
+    ],
+    Analytics: [
+      '/analytics',
+      '/analytics/dreps',
+      '/analytics/governance-actions',
+      '/analytics/delegation',
+      '/analytics/voting-bodies',
+    ],
+    'Records & learn': [
+      '/cardano-mbos-groups',
+      '/cardano-treasury-funded-entities',
+      '/learn/cip-1694',
+      '/learn/cardano-governance-constitution',
+      '/sitemap',
+    ],
+    'Your pages': ['', '/voting-center/record', '/my-donations'],
+  };
+  for (const [name, paths] of Object.entries(groups)) {
+    const heading = within(nav).getByRole('button', { name });
+    if (heading.getAttribute('aria-expanded') !== 'true')
+      fireEvent.click(heading);
+    await settle();
+    expect(hrefs()).toEqual([
+      '/de/cardano-governance-pulse',
+      ...paths.map((path) => `/de${path}`),
+    ]);
+  }
   await expectNoAxeViolations(dialog);
 });
 
@@ -215,11 +221,13 @@ test('Escape and Close return focus, and opening again still closes on the curre
 });
 
 test.each([
-  ['/de/cardano-governance-actions/42', 'On chain'],
+  ['/de', 'Home'],
+  ['/de/cardano-governance-actions/42', 'On-chain actions'],
   ['/de/cardano-governance-surveys', 'Surveys & Polls'],
   ['/de/learn/cardano-governance-constitution', 'Constitution'],
-  ['/de/dreps/list', 'DReps'],
-  ['/de/dreps/drep1owned', 'DReps'],
+  ['/de/dreps/list', 'DRep directory'],
+  ['/de/dreps/drep1owned', 'DRep directory'],
+  ['/de/analytics/delegation', 'Delegation analytics'],
   ['/de/dreps', 'About DReps'],
 ])(
   'opens the current group and marks only the current link at %s',
@@ -244,17 +252,7 @@ test('an agent can open the dialog, expand groups, and choose language', async (
     .filter((entry) => !entry.offPage && entry.component !== 'more');
   for (const entry of entries) expect(entry.label, entry.ref).toBeTruthy();
   const labels = entries.map((entry) => entry.label);
-  for (const label of [
-    'Home',
-    'DReps',
-    'Analytics',
-    'Pulse',
-    'About DReps',
-    'CIP-1694',
-    'Constitution',
-    'MBOs & Groups',
-    'Cardano Entities',
-  ])
+  for (const label of ['Pulse', 'Home', 'Your record'])
     expect(labels).toContain(label);
   expect(labels).toContain('Language');
   expect(labels).toContain('Preferences');
@@ -268,13 +266,15 @@ test('an agent can open the dialog, expand groups, and choose language', async (
         {
           ref: accordion!.ref,
           action: 'setValue',
-          args: [['proposals', 'learn']],
+          args: [['governance']],
         },
       ],
     });
   });
   expect(result.ok, result.error?.message).toBe(true);
-  expect(screen.getByRole('link', { name: 'Off chain' })).toBeVisible();
+  expect(
+    screen.getByRole('link', { name: 'Off-chain proposals' }),
+  ).toBeVisible();
   await act(async () => {
     result = await agent.act({
       steps: [{ ref: 'Language', action: 'setValue', args: ['ja'] }],

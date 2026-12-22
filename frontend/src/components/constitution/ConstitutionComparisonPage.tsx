@@ -9,8 +9,9 @@ import {
 } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useRememberedAddressView } from '@/hooks/useSettings';
+import { constitutionViewSetting } from '@/lib/settings/definitions';
 import { Button as UiButton } from '@ui-sdk/react/button';
-import { Switch, SwitchThumb } from '@ui-sdk/react/switch';
 import { Toggle } from '@ui-sdk/react/toggle';
 import { CipRetryButton } from '@/components/1694.io/CipRetryButton';
 import { ReaderFrame } from '@/components/learn/ReaderFrame';
@@ -41,6 +42,8 @@ import {
 } from './ComparisonText';
 import { comparisonVersionOptions } from './VersionHistory';
 import './constitution-comparison.css';
+import { prefersReducedMotion } from '@/lib/motion';
+import { Switch } from '@/components/ui/Switch';
 
 const wide = '(min-width: 1024px)';
 const desktop = () => window.matchMedia(wide).matches;
@@ -242,6 +245,10 @@ export function ConstitutionComparisonPage({
     desktop,
     serverDesktop,
   );
+  const rememberView = useRememberedAddressView(
+    'view',
+    constitutionViewSetting,
+  );
   const side = isDesktop && search.get('view') === 'side';
   const pairKey = JSON.stringify(pair);
   const [controls, setControls] = useState({ pairKey, active: 0, only: true });
@@ -272,9 +279,7 @@ export function ConstitutionComparisonPage({
   const total = result?.changeCount ?? 0;
   const position = (current: number) => t('diffPosition', { current, total });
   const focus = (target: HTMLElement) => {
-    const motion = window.matchMedia(
-      '(prefers-reduced-motion: no-preference)',
-    ).matches;
+    const motion = !prefersReducedMotion();
     target.focus({ preventScroll: true });
     target.style.scrollMarginBlockStart = `${(toolbar.current?.offsetHeight ?? 0) + 88}px`;
     target.scrollIntoView({
@@ -299,6 +304,7 @@ export function ConstitutionComparisonPage({
     focus(target);
   };
   const setSide = (enabled: boolean) => {
+    rememberView(enabled ? 'side' : 'inline');
     const url = new URL(window.location.href);
     if (enabled) url.searchParams.set('view', 'side');
     else url.searchParams.delete('view');
@@ -368,16 +374,7 @@ export function ConstitutionComparisonPage({
             className="comparison-toolbar rounded-medium border-border-subtle bg-surface-raised mb-6 grid items-center gap-2 border p-2"
           >
             <label className="type-label flex min-h-11 cursor-pointer items-center gap-2">
-              <Switch
-                checked={only}
-                onCheckedChange={setOnly}
-                className={cx(
-                  'border-border-control bg-surface-sunken data-checked:bg-action-primary rounded-pill relative h-6 w-10 shrink-0 border',
-                  focusRing,
-                )}
-              >
-                <SwitchThumb className="bg-text-secondary data-checked:bg-action-on-primary rounded-pill absolute inset-s-0.5 top-0.5 size-4.5 data-checked:inset-s-auto data-checked:inset-e-0.5" />
-              </Switch>
+              <Switch checked={only} onCheckedChange={setOnly} />
               {t('diffOnly')}
             </label>
             <div className="comparison-step grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1">

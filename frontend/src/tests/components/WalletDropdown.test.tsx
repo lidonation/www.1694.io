@@ -283,7 +283,7 @@ test('verified owner sees localized destinations, shortened address and the corr
   );
   await open();
   expect(
-    screen.getByRole('menuitem', { name: /^Voting and survey roles/ }),
+    screen.getByRole('menuitem', { name: /^Sign into one or more roles/ }),
   ).toBeVisible();
 });
 test('CardanoSigner sessions say Sign out, not switch wallet', async () => {
@@ -481,7 +481,7 @@ test.each([
     );
     await open();
     expect(
-      screen.getByRole('menuitem', { name: /^Voting and survey roles/ }),
+      screen.getByRole('menuitem', { name: /^Sign into one or more roles/ }),
     ).toBeVisible();
   },
 );
@@ -540,7 +540,7 @@ test.each([
     if (connected) expect(rows.indexOf(row)).toBe(rows.length - 2);
     else
       expect(rows.map((item) => item.textContent)).toEqual([
-        expect.stringContaining('Voting and survey roles'),
+        expect.stringContaining('Sign into one or more roles'),
         'Preferences',
       ]);
     row.focus();

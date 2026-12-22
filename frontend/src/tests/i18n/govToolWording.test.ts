@@ -20,6 +20,6 @@ for (const [locale, catalog] of Object.entries({ en, de, ja, sw, vi, zh })) {
       expect(body).not.toMatch(/govtool|gov\.tools/i);
     expect(catalog.learn.aboutDreps).not.toHaveProperty('govtoolDisclosure');
     expect(catalog.ownership.notRegistered).not.toHaveProperty('external');
-    expect(catalog.preferences.openGovTool).toMatch(/GovTool/);
+    expect(catalog.preferences.govToolHelp).toMatch(/GovTool/);
   });
 }

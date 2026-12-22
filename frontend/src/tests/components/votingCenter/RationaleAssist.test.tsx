@@ -14,6 +14,10 @@ import {
   RationaleAssist,
 } from '@/components/votingCenter/RationaleAssist';
 import type { ChecklistDraft } from '@/lib/votingCenter/constitutionChecklist.types';
+import {
+  getPreferencesSnapshot,
+  updatePreferences,
+} from '@/lib/preferences/store';
 import en from '../../../../messages/en.json';
 
 const api = vi.hoisted(() => ({
@@ -78,7 +82,7 @@ function show({
 
 beforeEach(() => {
   localStorage.clear();
-  localStorage.setItem('voting-center-ai-panel-open', 'true');
+  updatePreferences({ aiPanel: 'on' });
   api.get.mockReset().mockResolvedValue({ data: connected });
   api.post.mockReset();
   api.delete.mockReset().mockResolvedValue({});
@@ -107,7 +111,7 @@ test('offers to connect OpenRouter, says who pays, and checks the signed-in role
 });
 
 test('starts collapsed under its title and remembers when the voter opens it', async () => {
-  localStorage.clear();
+  updatePreferences({ aiPanel: 'off' });
   show();
   const toggle = await screen.findByRole('button', { name: 'Draft with AI' });
   expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -121,7 +125,7 @@ test('starts collapsed under its title and remembers when the voter opens it', a
       name: 'Generate summary and checklist',
     }),
   ).toBeVisible();
-  expect(localStorage.getItem('voting-center-ai-panel-open')).toBe('true');
+  expect(getPreferencesSnapshot().preferences.aiPanel).toBe('on');
   cleanup();
   show();
   expect(

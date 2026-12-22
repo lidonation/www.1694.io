@@ -238,13 +238,15 @@ For an ada-glyph check, inspect a `type-mono` span containing only ₳ in Chromi
 
 `useTheme` from `@/hooks/useTheme` exposes `theme` (`light`, `dark` or
 `system`), `resolvedTheme`, `setTheme`, `isSaved` and `retry`. All consumers
-share one tab-local store. The header theme control and the later Preferences
-dialog must call this hook rather than creating their own state or storage.
-The visible control belongs to the header build ticket, not this foundation.
+share one tab-local store. Anything that shows or changes the theme must use
+this store rather than creating its own state or storage. The visible control is
+the Theme row in Preferences.
 
-The only persisted value is the optional `theme` field in the version-1
-`1694.preferences` local-storage entry. System removes that field, preserving
-sibling preferences, and removes the entry if only `v` remains. Invalid JSON,
+The theme is the optional `theme` field in the version-1 `1694.preferences`
+local-storage entry. Each save also copies the whole entry to the browser's
+settings database (see [Settings database](#settings-database)). Choosing System
+removes that field, preserving sibling preferences, and removes the entry if
+only `v` remains. Invalid JSON,
 unknown versions and invalid theme values fall back to System. No cookie,
 request field or account/session state is used. Storage failures leave the
 choice active in memory for this tab; `isSaved` is false and `retry()` attempts
@@ -259,6 +261,12 @@ serialized as inline JavaScript and must not reference imported helpers. Keep
 Emotion's explicit insertion-point meta in this head: otherwise client module
 initialization can insert an extra meta before the bootstrap and break hydration.
 
+The same bootstrap applies text size (`data-text-size` on `<html>`) and reduced
+motion (`data-motion="reduce"`). CSS animations and transitions follow the
+attribute on their own. JavaScript that animates or scrolls smoothly must ask
+`prefersReducedMotion()` from `@/lib/motion`, which covers both the device
+setting and the preference.
+
 MUI has one CSS-variable palette whose values reference the generated role
 variables. It neither owns `data-theme` nor persists a second preference. Keep
 `storageManager={null}` and `colorSchemeNode={null}` on `AppThemeProvider`.
@@ -268,6 +276,58 @@ color derivations do not darken readable text in dark mode.
 
 Run `pnpm test --maxWorkers=6`, `pnpm typecheck`, `pnpm lint`, `pnpm format`
 and `pnpm build`.
+
+### Settings database
+
+`src/lib/settings` is the app's one settings service, over one IndexedDB
+database: name `1694`, store `settings`, one plain value per key.
+`SettingsProvider` wraps the whole app in the locale layout. At boot it reads
+every setting into memory once, then follows changes made in other tabs. Until
+that read finishes a setting has its fallback value. When storage is blocked,
+choices last for the page.
+
+A new preference, remembered view or cached server setting goes here, never in
+its own `localStorage` key. Describe it with a key, a fallback and a zod schema
+(shared ones live in `definitions.ts`), then pick the hook from
+`@/hooks/useSettings`:
+
+| Hook                                 | Use it for                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------ |
+| `useSetting(setting)`                | A value that is live in every component and tab                          |
+| `useRememberedView(setting)`         | A view choice that opens as it was last left, without moving other views |
+| `useRememberedAddressView(param, …)` | The same, when the address holds the view; a view in a link still wins   |
+| `useServerSetting(setting, query)`   | Something the server publishes: stored copy first, background refresh    |
+| `useSettings()`                      | The service itself. Outside React, import `settings`                     |
+
+What it holds:
+
+| Key                                                | Value                                                                 |
+| -------------------------------------------------- | --------------------------------------------------------------------- |
+| `1694.preferences`                                 | Copy of Preferences                                                   |
+| `recentVisits`                                     | Last eight record pages                                               |
+| `notificationRole`                                 | Role that notifications act for                                       |
+| `aiModel:<network>:<role>:<credential>`            | AI model picked for a role                                            |
+| `preferences.expandAll`                            | Preferences rows open                                                 |
+| `view.charts`                                      | Charts or tables                                                      |
+| `view.constitutionComparison`                      | Inline or side by side                                                |
+| `view.drepPopulation`                              | DRep group on Analytics                                               |
+| `view.directoryFiguresOpen`                        | All DRep directory figures on a phone                                 |
+| `view.editor`                                      | Formatted or Markdown writing                                         |
+| `view.queueOrder`, `view.roleQueueOrder`           | Voting Center list order                                              |
+| `view.voterNotesByStake`                           | Voter notes by stake or by date                                       |
+| `server.siteDisplay:<locale>`                      | Site notice and footer links                                          |
+| `server.protocolParameters`                        | Network parameters for building transactions, read anew after an hour |
+| `server.account.notifications:<role>:<credential>` | Notification settings, forgotten when the role session ends           |
+
+Drafts, receipts, uploads, sign-in state and tokens stay out. So do filters,
+pages and directory sorting, which belong to the address, and the fee choice on
+a vote, which is made each time.
+
+Preferences still read local storage first: the theme script and the language
+redirect run before any database can answer. If that entry is missing, the
+database copy restores it. `legacy.ts` moves older local storage keys into the
+database. Cypress test isolation does not clear IndexedDB, so
+`cypress/support/settingsDatabase.ts` deletes this database before each test.
 
 ## Icons
 
@@ -1007,13 +1067,9 @@ correction and show its dropped-key notice when the directory UI ships.
 changes; discovery changes reset to page one. The writer omits page one and
 empty defaults. No storage is read or written.
 
-`buildSitemap` accepts an optional `entityPages` inventory containing a
-published-directory flag and published profile slugs. The production inventory
-intentionally does **not** supply it while the pages are 404. The directory and
-profile page tickets must wire their actual public inventory into
-`sitemapInventory.ts` when they ship; do not list nonexistent pages or feed it
-owner, claim, dispute or record-tab paths. English-only is conservative until
-localized page content is verified, following the site's metadata policy.
+The queue lists the directory and every published profile in the sitemap; see
+[Production sitemap](../docs/implementation/431-production-sitemap.md). Owner,
+claim, dispute and record-tab paths are never listed.
 
 ### Entity profile (#504)
 
@@ -1036,10 +1092,6 @@ from …") and the stub of #502. A group-entity (no `proposals`/`funds` keys)
 shows one block in their place and **no group link** until the group pages
 exist (UI/UX 15). The band and claim (#511) and the Record tab (#505) are not
 part of this page yet.
-
-`sitemapInventory.ts` lists every profile slug the directory API returns
-(`getEntitySlugs`, stopping at a failed page); the directory itself stays out
-until it ships.
 
 Verification: `pnpm test:entity-routes` uses the standalone production build,
 checks redirects for GET/HEAD in every locale and bare, checks the six

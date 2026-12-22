@@ -20,7 +20,6 @@ describe('MiscellaneousController request validation', () => {
   let app: INestApplication;
   const miscService = {
     checkTxExists: vi.fn(async () => true),
-    fetchExternalMetadata: vi.fn(async () => ({})),
     submitTx: vi.fn(async () => 'txhash'),
   };
   const http = () => request(app.getHttpServer());
@@ -53,21 +52,11 @@ describe('MiscellaneousController request validation', () => {
       .expect(404);
   });
 
-  it('GET /misc/metadata keeps answering for a missing url', async () => {
-    await http().get('/misc/metadata').expect(200);
-    expect(miscService.fetchExternalMetadata).not.toHaveBeenCalled();
+  it('has no route that downloads a caller-supplied address', async () => {
     await http()
       .get('/misc/metadata')
       .query({ url: 'https://example.org/m.json' })
-      .expect(200);
-    expect(miscService.fetchExternalMetadata).toHaveBeenCalledWith(
-      'https://example.org/m.json',
-    );
-  });
-
-  it('GET /misc/metadata rejects a repeated url', async () => {
-    const res = await http().get('/misc/metadata?url=a&url=b').expect(400);
-    expectValidationError(res.body, 'query', 'url');
+      .expect(404);
   });
 
   it('GET /misc/tx/:hash/exists passes the hash through', async () => {

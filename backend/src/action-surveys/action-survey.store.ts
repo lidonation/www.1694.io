@@ -11,7 +11,11 @@ import {
   STAKE_POOL,
   STAKEHOLDER,
 } from './action-surveys.contract';
-import { presentation } from './definition-transaction';
+import {
+  formerPresentationTitles,
+  presentation,
+  presentationTitle,
+} from './definition-transaction';
 import {
   surveyKey,
   type GatewaySurvey,
@@ -62,8 +66,11 @@ const submittedTime = (action: GatewayAction) =>
     ? Infinity
     : new Date(action.submitted_at).getTime();
 
-export const presentationHash = (ref: string) =>
-  blake2bHex(presentation(ref), undefined, 32);
+/** Every document hash a platform survey of this action may carry. */
+export const presentationHashes = (ref: string) =>
+  [presentationTitle(ref), ...formerPresentationTitles(ref)].map((title) =>
+    blake2bHex(presentation(ref, title), undefined, 32),
+  );
 
 export const usable = (s: GatewaySurvey, expiry: number) =>
   s.valid &&
@@ -197,9 +204,12 @@ export async function activeActions(
       const linked = linkedDetail
         ? await candidateFor(surveys, linkedDetail, expiry)
         : null;
-      const hash = presentationHash(refs[i]);
+      const hashes = presentationHashes(refs[i]);
       const mine = own.filter(
-        (s) => s.content_anchor?.hash === hash && s.end_epoch === expiry,
+        (s) =>
+          s.content_anchor !== null &&
+          hashes.includes(s.content_anchor.hash) &&
+          s.end_epoch === expiry,
       );
       const main = platformSurvey(mine, false, expiry);
       const extension = platformSurvey(mine, true, expiry);

@@ -2,6 +2,10 @@
 
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import {
+  NotFoundGoals,
+  NotFoundSearch,
+} from '@/components/system/NotFoundGoals';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { headerDestinations as routes } from '@/components/layout/header.types';
 
@@ -36,7 +40,9 @@ export function SiteNotFound({
           <p>{t('addressMissing')}</p>
           <p className="type-mono mt-space-2 wrap-anywhere">{pathname}</p>
         </StatePanel>
+        {directory ? null : <NotFoundSearch />}
       </div>
+      {directory ? null : <NotFoundGoals />}
     </div>
   );
 }

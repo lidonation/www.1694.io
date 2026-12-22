@@ -71,7 +71,7 @@ export async function checkSurveyAnchor(input: {
 const assignment = z.object({
   action: z.string(),
   drep: ref.nullable(),
-  stakeholder: ref.nullable(),
+  stakeholder: ref.extend({ source: z.string().optional() }).nullable(),
   spo: ref.nullable(),
   committee: ref.nullable(),
 });
@@ -99,7 +99,8 @@ export async function getActionSurveys(id: string, signal?: AbortSignal) {
   return [...rows.values()];
 }
 
-export async function getActionSurveySelection(
+/** The survey each role answers for an open action. */
+export async function getActionAssignment(
   action: string,
   signal?: AbortSignal,
 ) {
@@ -112,10 +113,16 @@ export async function getActionSurveySelection(
   const result = assignment.parse(data);
   if (result.action !== actionRef)
     throw new Error('Voting Center action reference mismatch');
-  return [result.drep, result.stakeholder, result.spo, result.committee].filter(
-    (entry) => entry !== null,
-  );
+  return result;
 }
+
+export const assignedSurveys = ({
+  drep,
+  stakeholder,
+  spo,
+  committee,
+}: z.infer<typeof assignment>) =>
+  [drep, stakeholder, spo, committee].filter((entry) => entry !== null);
 
 export function splitActionSurveys(
   rows: SurveyListRow[],

@@ -33,6 +33,7 @@ const retiredProvider = {
 };
 const fail = () => throwError(() => new Error('sentinel-secret'));
 const ok = (data: unknown) => of({ data } as AxiosResponse<unknown>);
+const stream = () => ok({ pipe: vi.fn() });
 
 function setup(overrides: Record<string, string> = {}) {
   const config = { ...settings, ...overrides };
@@ -80,8 +81,8 @@ describe('Contabo IPFS contract', () => {
       IPFS_CLUSTER_API_USER: '',
       IPFS_CLUSTER_API_PASSWORD: '',
     });
-    http.get.mockReturnValue(ok({ title: 'metadata' }));
-    expect(await service.getIPFSContent(cid)).toEqual({ title: 'metadata' });
+    http.get.mockReturnValue(stream());
+    await service.getAttachmentFromIPFS(cid, {} as Response);
     expect(http.get).toHaveBeenCalledWith(
       `${gateway}/ipfs/${cid}`,
       expect.objectContaining({ timeout: 30_000 }),
@@ -93,8 +94,8 @@ describe('Contabo IPFS contract', () => {
     const { service, http } = setup({
       IPFS_KUBO_GATEWAY_URL: 'http://retired:8080',
     });
-    http.get.mockReturnValue(ok('data'));
-    await service.getIPFSContent(cid);
+    http.get.mockReturnValue(stream());
+    await service.getAttachmentFromIPFS(cid, {} as Response);
     expect(http.get.mock.calls[0][0]).toBe(`${gateway}/ipfs/${cid}`);
   });
 
@@ -103,21 +104,9 @@ describe('Contabo IPFS contract', () => {
       IPFS_GATEWAY_URL: '',
       IPFS_KUBO_GATEWAY_URL: gateway,
     });
-    http.get.mockReturnValue(ok('data'));
-    await service.getIPFSContent(cid);
+    http.get.mockReturnValue(stream());
+    await service.getAttachmentFromIPFS(cid, {} as Response);
     expect(http.get.mock.calls[0][0]).toBe(`${gateway}/ipfs/${cid}`);
-  });
-
-  it('fails after the cluster gateway without contacting another provider', async () => {
-    const { service, http } = setup(retiredProvider);
-    http.get.mockReturnValue(fail());
-    await expect(service.getIPFSContent(cid)).rejects.toThrow(
-      'All IPFS endpoints failed',
-    );
-    expect(http.get.mock.calls.map((c) => c[0])).toEqual([
-      `${gateway}/ipfs/${cid}`,
-    ]);
-    expect(http.get.mock.calls[0][1]).not.toHaveProperty('headers');
   });
 
   it.each([
@@ -352,9 +341,13 @@ describe('Contabo IPFS contract', () => {
       http.get.mockReturnValue(
         throwError(() => Object.assign(new Error('sentinel-secret'), detail)),
       );
-      await expect(service.getIPFSContent(cid)).rejects.toThrow(HttpException);
+      await expect(service.checkPinStatus(cid)).rejects.toThrow(HttpException);
+      await expect(
+        service.getAttachmentFromIPFS(cid, {} as Response),
+      ).rejects.toThrow(HttpException);
       expect(warn.mock.calls.map((call: unknown[]) => call[0])).toEqual([
-        `IPFS [cluster-gateway] failed: ${reason}`,
+        `IPFS [cluster-status] failed: ${reason}`,
+        `IPFS stream [cluster-gateway] failed: ${reason}`,
       ]);
     },
   );
@@ -363,9 +356,6 @@ describe('Contabo IPFS contract', () => {
     'rejects unsafe IPFS path %p before calling any upstream',
     async (path) => {
       const { service, http } = setup();
-      await expect(service.getIPFSContent(path)).rejects.toThrow(
-        'Invalid IPFS path',
-      );
       await expect(
         service.getAttachmentFromIPFS(path, {} as Response),
       ).rejects.toThrow('Invalid IPFS path');
@@ -375,8 +365,11 @@ describe('Contabo IPFS contract', () => {
 
   it('reads IPFS paths below a CID through the gateway', async () => {
     const { service, http } = setup();
-    http.get.mockReturnValue(ok({ title: 'metadata' }));
-    await service.getIPFSContent(`${cid}/metadata.jsonld`);
+    http.get.mockReturnValue(stream());
+    await service.getAttachmentFromIPFS(
+      `${cid}/metadata.jsonld`,
+      {} as Response,
+    );
     expect(http.get.mock.calls[0][0]).toBe(
       `${gateway}/ipfs/${cid}/metadata.jsonld`,
     );
@@ -385,10 +378,12 @@ describe('Contabo IPFS contract', () => {
   it('sanitizes upstream errors in logs and client responses', async () => {
     const { service, http } = setup();
     http.get.mockReturnValue(fail());
-    await expect(service.getIPFSContent(cid)).rejects.toThrow(HttpException);
-    try {
-      await service.getIPFSContent(cid);
-    } catch (error) {
+    for (const request of [
+      () => service.checkPinStatus(cid),
+      () => service.getAttachmentFromIPFS(cid, {} as Response),
+    ]) {
+      const error: unknown = await request().catch((err: unknown) => err);
+      expect(error).toBeInstanceOf(HttpException);
       expect(JSON.stringify(error)).not.toContain('sentinel-secret');
     }
     expect(JSON.stringify(warn.mock.calls)).not.toContain('sentinel-secret');
