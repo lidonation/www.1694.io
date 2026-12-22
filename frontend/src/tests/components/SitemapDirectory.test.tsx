@@ -6,10 +6,11 @@ import { sitemapGroups } from '@/components/sitemap/links';
 import { SitemapDirectory } from '@/components/sitemap/SitemapDirectory';
 import { isBarePagePath } from '@/i18n/bareRoutes';
 import english from '../../../messages/en.json';
+import vietnamese from '../../../messages/vi.json';
 
-const view = () =>
+const view = (locale: 'en' | 'vi' = 'en', messages: object = english) =>
   render(
-    <IntlProvider locale="en" messages={english}>
+    <IntlProvider locale={locale} messages={messages}>
       <SitemapDirectory />
     </IntlProvider>,
   );
@@ -25,6 +26,8 @@ test('every internal address is a real page', () => {
     .filter((href) => href.startsWith('/'));
   expect(internal.length).toBeGreaterThan(20);
   expect(internal.filter((href) => !isBarePagePath(href))).toEqual([]);
+  // Without a DRep ID the claim form only shows an error.
+  expect(internal).not.toContain('/dreps/workflow/profile/new');
 });
 
 test('search filters links, reports the count and restores on clear', () => {
@@ -51,4 +54,19 @@ test('a group name keeps the whole group, including sub-pages', () => {
   search('analytics');
   expect(link('Overview')).toBeInTheDocument();
   expect(link('Voting bodies')).toBeInTheDocument();
+});
+
+test('claiming a profile starts at the directory', () => {
+  view();
+  expect(link(english.sitemapPage.links.claimProfile)).toHaveAttribute(
+    'href',
+    '/en/dreps/list',
+  );
+});
+
+test('decomposed input finds composed Vietnamese text', () => {
+  view('vi', vietnamese);
+  const name = vietnamese.sitemapPage.links.constitution;
+  search(name.normalize('NFD'));
+  expect(link(name)).toBeInTheDocument();
 });

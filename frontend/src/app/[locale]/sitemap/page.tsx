@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation';
 import { Container } from '@/components/layout/Container';
 import { SitemapDirectory } from '@/components/sitemap/SitemapDirectory';
 import { isLocale } from '@/constants/locales';
-import { siteTitle } from '@/lib/brandMetadata';
 import { publicRouteMetadata } from '@/lib/publicMetadata';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -14,9 +13,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isLocale(locale)) notFound();
   const t = await getTranslations({ locale, namespace: 'sitemapPage' });
   return {
-    title: { absolute: siteTitle(t('title')) },
+    title: t('title'),
     description: t('lead'),
-    ...publicRouteMetadata(locale, '/sitemap'),
+    // The translations are unreviewed, so only English is indexed, as in sitemap.xml.
+    ...publicRouteMetadata(locale, '/sitemap', {
+      query: '',
+      indexable: locale === 'en',
+    }),
   };
 }
 

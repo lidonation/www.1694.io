@@ -16,7 +16,9 @@ class SitemapCheck(unittest.TestCase):
         self.assertEqual(check.inventory(xml('/en/cardano-governance-actions/gov_action1abc'), ORIGIN), [ORIGIN + '/en/cardano-governance-actions/gov_action1abc'])
         cycle = '/en/cardano-governance-proposals?group=intersect&amp;cycle=cardano-budget-2026'
         self.assertEqual(check.inventory(xml(cycle), ORIGIN), [ORIGIN + cycle.replace('&amp;', '&')])
-        for path in ['/en/cardano-governance-proposals', '/en/cardano-governance-proposals?group=intersect', '/en/dreps/workflow/profile/new', '/en/dreps/abc/notes', '/en/analytics', '/en/voters/abc', '/en/dreps/list?s=private', '/de/learn/cip-1694']:
+        for path in ['/en/sitemap', '/en/learn/cip-1694', '/en/learn/cardano-governance-constitution', '/en/cardano-governance-actions', '/en/cardano-governance-proposals/1', '/en/cardano-governance-surveys', '/en/cardano-treasury-funded-entities', '/en/cardano-treasury-funded-entities/kijani-labs', '/en/cardano-mbos-groups/intersect']:
+            self.assertEqual(check.inventory(xml(path), ORIGIN), [ORIGIN + path])
+        for path in ['/de/sitemap', '/en/cardano-governance-actions?page=2', '/en/cardano-treasury-funded-entities/kijani-labs/edit', '/en/cardano-governance-proposals', '/en/cardano-governance-proposals?group=intersect', '/en/dreps/workflow/profile/new', '/en/dreps/abc/notes', '/en/analytics', '/en/voters/abc', '/en/dreps/list?s=private', '/de/learn/cip-1694']:
             with self.assertRaises(ValueError):
                 check.inventory(xml(path), ORIGIN)
         with self.assertRaises(ValueError):

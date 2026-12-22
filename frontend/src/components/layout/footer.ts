@@ -19,6 +19,8 @@ export const footerExploreLinks = [
   { key: 'sitemap', href: '/sitemap' },
 ] as const;
 
+export const translationSiteUrl = 'https://translate.2lovelaces.com/';
+
 export const footerExternalUrls = {
   cardano: 'https://cardano.org',
   intersect: 'https://www.intersectmbo.org',
