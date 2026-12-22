@@ -21,6 +21,7 @@ export const shellNamespaces = [
   'governanceReference',
   'governanceSignIn',
   'homeOpening',
+  'markdownEditor',
   'mboRoutes',
   'myDonations',
   'noteDraft',

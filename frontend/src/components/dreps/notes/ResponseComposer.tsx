@@ -1,8 +1,7 @@
 'use client';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Field, FieldLabel, FieldDescription } from '@ui-sdk/react/field';
-import { Textarea } from '@ui-sdk/react/textarea';
 import { FileInputDropzone } from '@ui-sdk/react/file-input';
 import { sessionGeneration } from '@/auth/sessionState';
 import { useAuth } from '@/context/authContext';
@@ -11,7 +10,9 @@ import { parseDisplayHandle } from '@/components/ui/ADAHandleChip';
 import { ComposerImageUpload } from '@/components/molecules/ComposerImageUpload';
 import { uploadNoteResponseImage } from '@/services/requests/uploadNoteResponseImage';
 import { Button } from '@/components/ui/Button';
-import { cx, inputBase } from '@/components/ui/classes';
+import { cx } from '@/components/ui/classes';
+import { MarkdownEditor } from '@/components/editor/MarkdownEditor';
+import type { MarkdownEditorHandle } from '@/components/editor/MarkdownEditor.types';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
 import {
@@ -68,22 +69,8 @@ function ResponseDraft({
   const [uploads, setUploads] = useState<UploadReceipt[]>([]);
   const busy = useRef(false);
   const alive = useRef(true);
-  const box = useRef<HTMLTextAreaElement>(null);
-  const imageCaret = useRef<number | null>(null);
-  useLayoutEffect(() => {
-    const field = box.current;
-    if (!field || imageCaret.current === null) return;
-    field.setSelectionRange(imageCaret.current, imageCaret.current);
-    imageCaret.current = null;
-    const active = field.ownerDocument.activeElement;
-    if (
-      !preview &&
-      (active === field.ownerDocument.body ||
-        (active?.closest('form') === field.form &&
-          active?.matches('[data-slot="file-input-trigger"]')))
-    )
-      field.focus();
-  }, [text, preview]);
+  const box = useRef<MarkdownEditorHandle>(null);
+  const hintId = useId();
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -99,13 +86,7 @@ function ResponseDraft({
     }
   };
   const insertImage = (receipt: UploadReceipt) => {
-    const field = box.current;
-    if (!field) return;
-    const { value, selectionStart } = field;
-    imageCaret.current = selectionStart + 2;
-    change(
-      `${value.slice(0, selectionStart)}![](${receipt.url})${value.slice(selectionStart)}`,
-    );
+    box.current?.insertImage(receipt.url);
     setUploads((previous) => [...previous, receipt]);
   };
   const send = async (clearImageFeedback: () => void) => {
@@ -176,34 +157,23 @@ function ResponseDraft({
             )}
             <div>
               <FileInputDropzone hidden={preview}>
-                <Textarea
+                <MarkdownEditor
                   ref={box}
-                  render={(props) => (
-                    <textarea
-                      {...props}
-                      aria-describedby={[
-                        descriptionId,
-                        props['aria-describedby'],
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                    />
-                  )}
+                  label={t(replyTo ? 'replyWrite' : 'write')}
+                  reader="site"
+                  compact
                   value={text}
                   onValueChange={change}
-                  rows={5}
+                  fieldDescription={hintId}
+                  aria-describedby={descriptionId}
                   disabled={pending}
-                  className={cx(
-                    inputBase,
-                    'rounded-medium h-auto min-h-32 p-3',
-                  )}
                 />
               </FileInputDropzone>
               {feedback}
             </div>
             {!preview && (
               <FieldDescription className="type-body-small text-text-secondary">
-                <span ref={handleRef} className="grid">
+                <span ref={handleRef} id={hintId} className="grid">
                   <span
                     aria-hidden="true"
                     className="invisible col-start-1 row-start-1 min-w-0 wrap-anywhere"

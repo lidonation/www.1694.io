@@ -1,3 +1,4 @@
+import { formattedView } from '../support/markdownEditor';
 import {
   fixtureDRep,
   notesReads,
@@ -22,14 +23,14 @@ for (const width of [375, 1280]) {
         'have.text',
         'Maoni ya DRep 日本語',
       );
-      cy.get('textarea').should('be.enabled');
+      formattedView().should('be.visible');
       noNotesOverflow();
       cy.weblate('notes-reading');
       cy.get('[data-response-id=11]').contains('button', 'Remove').click();
       cy.get('[role=dialog]').should('contain.text', 'Remove your response?');
       cy.weblate('notes-remove-response');
       cy.contains('[role=dialog] button', 'Cancel').click();
-      cy.get('textarea').type('A response to preview.');
+      formattedView().type('A response to preview.');
       cy.contains('button', /^Preview$/).click();
       cy.weblate('notes-response-preview');
       cy.contains('button', /^Edit$/).click();
@@ -58,7 +59,9 @@ for (const width of [375, 1280]) {
       cy.weblate('notes-add-link');
       cy.get('body').type('{esc}');
       cy.get('#note-title').type('A new authored title');
-      cy.get('#note-text').type('Original authored text for a draft.');
+      cy.get('#note-text[contenteditable=true]').type(
+        'Original authored text for a draft.',
+      );
       cy.get('header a[href="/en"]').first().click();
       cy.get('[role=alertdialog]').should(
         'contain.text',
@@ -67,14 +70,16 @@ for (const width of [375, 1280]) {
       cy.weblate('notes-leave');
       cy.contains('button', 'Keep writing').click();
       cy.intercept('POST', '**/attachments/add', { statusCode: 429, body: {} });
-      cy.get('input[type=file]').selectFile(
-        {
-          contents: Cypress.Buffer.from('GIF89a'),
-          fileName: 'chart.gif',
-          mimeType: 'image/gif',
-        },
-        { force: true },
-      );
+      cy.get('input[type=file]')
+        .last()
+        .selectFile(
+          {
+            contents: Cypress.Buffer.from('GIF89a'),
+            fileName: 'chart.gif',
+            mimeType: 'image/gif',
+          },
+          { force: true },
+        );
       cy.contains('You have reached the upload limit. Try again later.').should(
         'be.visible',
       );
@@ -98,7 +103,9 @@ for (const width of [375, 1280]) {
     it('captures the storage-aware session-ended dialog', () => {
       visitNotes('/en/dreps/workflow/notes/new', true);
       cy.get('#note-title').should('be.enabled').type('Interrupted draft');
-      cy.get('#note-text').type('Original authored text for a draft.');
+      cy.get('#note-text[contenteditable=true]').type(
+        'Original authored text for a draft.',
+      );
       cy.get('header a[href="/en"]').first().click();
       cy.get('[role=alertdialog]').should(
         'contain.text',

@@ -1,12 +1,14 @@
 'use client';
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Field, FieldLabel, FieldDescription } from '@ui-sdk/react/field';
-import { Textarea } from '@ui-sdk/react/textarea';
 import { FileInputDropzone } from '@ui-sdk/react/file-input';
 import { ComposerImageUpload } from '@/components/molecules/ComposerImageUpload';
 import { Button } from '@/components/ui/Button';
-import { cx, inputBase } from '@/components/ui/classes';
+import { cx } from '@/components/ui/classes';
+import { MarkdownEditor } from '@/components/editor/MarkdownEditor';
+import type { MarkdownEditorHandle } from '@/components/editor/MarkdownEditor.types';
+import { useTextDraft } from '@/hooks/useTextDraft';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
 import {
   COMMENT_SOURCE_CEILING,
@@ -29,6 +31,17 @@ export interface CommentActions {
   upload: UploadComposerImage;
   onPublish: (source: string, parentId?: string) => Promise<ProposalComment>;
   onSignIn: (signal: AbortSignal) => Promise<void>;
+  /** Names the draft kept in this tab; nothing is kept without it. */
+  draftScope?: string;
+}
+/** The preview checks each receipt before it shows a picture. */
+function readReceipts(kept: string): UploadReceipt[] {
+  try {
+    const receipts: unknown = JSON.parse(kept || '[]');
+    return Array.isArray(receipts) ? receipts : [];
+  } catch {
+    return [];
+  }
 }
 const networkLabel = {
   mainnet: 'mainnet',
@@ -40,6 +53,7 @@ export function ProposalCommentComposer({
   upload,
   onPublish,
   onSignIn,
+  draftScope,
   parentId,
   onCancel,
   onPublished,
@@ -50,8 +64,11 @@ export function ProposalCommentComposer({
 }) {
   const t = useCommentTranslations();
   const shared = useTranslations('noteResponses');
-  const [text, setText] = useState('');
-  const [uploads, setUploads] = useState<UploadReceipt[]>([]);
+  const thread = draftScope && `${draftScope}:${parentId ?? 'root'}`;
+  const [text, setText] = useTextDraft(thread);
+  // Kept with the draft, so its pictures still show in the preview.
+  const [receipts, setReceipts] = useTextDraft(thread && `${thread}:pictures`);
+  const uploads = useMemo(() => readReceipts(receipts), [receipts]);
   const [preview, setPreview] = useState(false);
   const [pending, setPending] = useState(false);
   const [signing, setSigning] = useState(false);
@@ -60,8 +77,7 @@ export function ProposalCommentComposer({
   >(null);
   const [published, setPublished] = useState(false);
   const busy = useRef(false);
-  const box = useRef<HTMLTextAreaElement>(null);
-  const caret = useRef<number | null>(null);
+  const box = useRef<MarkdownEditorHandle>(null);
   const mounted = useRef(true);
   const signingAttempt = useRef<AbortController | null>(null);
   const hintId = useId();
@@ -73,30 +89,9 @@ export function ProposalCommentComposer({
       signingAttempt.current?.abort();
     };
   }, []);
-  useLayoutEffect(() => {
-    if (caret.current === null || !box.current) return;
-    box.current.setSelectionRange(caret.current, caret.current);
-    caret.current = null;
-    const active = box.current.ownerDocument.activeElement;
-    if (
-      !preview &&
-      (active === box.current.ownerDocument.body ||
-        active === box.current ||
-        (active?.closest('form') === box.current.form &&
-          active?.matches('[data-slot="file-input-trigger"]')))
-    )
-      box.current.focus();
-  }, [text, preview]);
   const insert = (receipt: UploadReceipt) => {
-    const field = box.current;
-    if (!field) return;
-    const start = field.selectionStart;
-    const end = field.selectionEnd;
-    caret.current = start + 2;
-    setText(
-      `${field.value.slice(0, start)}![](${receipt.url})${field.value.slice(end)}`,
-    );
-    setUploads((previous) => [...previous, receipt]);
+    box.current?.insertImage(receipt.url);
+    setReceipts(JSON.stringify([...uploads, receipt]));
   };
   const canPublish =
     viewer.canComment &&
@@ -136,7 +131,7 @@ export function ProposalCommentComposer({
       const comment = await onPublish(text, parentId);
       if (mounted.current) {
         setText('');
-        setUploads([]);
+        setReceipts('');
         setPreview(false);
         clearFeedback();
         setPublished(true);
@@ -180,8 +175,11 @@ export function ProposalCommentComposer({
               {t(parentId ? 'writeReply' : 'write')}
             </FieldLabel>
             <FileInputDropzone hidden={preview}>
-              <Textarea
+              <MarkdownEditor
                 ref={box}
+                label={t(parentId ? 'writeReply' : 'write')}
+                reader="site"
+                compact
                 name="comment_text"
                 value={text}
                 onValueChange={(value) => {
@@ -191,13 +189,11 @@ export function ProposalCommentComposer({
                 }}
                 rows={5}
                 readOnly={pending || signing}
-                aria-describedby={[hintId, errorId, descriptionId]
-                  .filter(Boolean)
-                  .join(' ')}
-                className={cx(
-                  inputBase,
-                  'rounded-medium h-auto min-h-32 resize-y p-3',
-                )}
+                fieldDescription={hintId}
+                aria-describedby={cx(errorId, descriptionId)}
+                aria-invalid={
+                  error === 'tooLong' || error === 'blank' || undefined
+                }
               />
             </FileInputDropzone>
             {preview && (
@@ -210,11 +206,10 @@ export function ProposalCommentComposer({
               </section>
             )}
             {feedback}
-            <FieldDescription
-              id={hintId}
-              className="type-body-small text-text-secondary"
-            >
-              {shared('hint', { addImage: shared('addImage') })}
+            <FieldDescription className="type-body-small text-text-secondary">
+              <span id={hintId}>
+                {shared('hint', { addImage: shared('addImage') })}
+              </span>
             </FieldDescription>
           </Field>
           <div

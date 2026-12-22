@@ -4,10 +4,9 @@ import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import { Field as UiField, FieldLabel, FieldError } from '@ui-sdk/react/field';
-import { Textarea } from '@ui-sdk/react/textarea';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
-import { inputBase } from '@/components/ui/classes';
+import { MarkdownEditor } from '@/components/editor/MarkdownEditor';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import { useProfileValidationMessage } from '@/hooks/useProfileValidationMessage';
 import { getProfileLimits } from '@/lib/profileLimits';
@@ -122,17 +121,23 @@ export function RegistrationProfile({
           <FieldLabel className="type-label text-text-primary">
             {m(field)}
           </FieldLabel>
-          <Textarea
-            className={`${inputBase} rounded-medium h-auto min-h-24 resize-y px-3 py-2`}
+          <MarkdownEditor
+            label={m(field)}
+            reader="anchor"
+            compact
+            minHeight="min-h-24"
             name={field}
             value={values[field]}
-            onChange={(event) =>
-              setValues({ ...values, [field]: event.target.value })
-            }
+            onValueChange={(value) => {
+              setErrors({});
+              setValues({ ...values, [field]: value });
+            }}
+            aria-invalid={!!errors[field] || undefined}
+            fieldDescription={errors[field] ? `${field}-problem` : undefined}
           />
           {errors[field] && (
             <FieldError match className="type-body-small text-status-danger">
-              {errors[field]}
+              <span id={`${field}-problem`}>{errors[field]}</span>
             </FieldError>
           )}
         </UiField>

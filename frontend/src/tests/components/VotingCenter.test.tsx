@@ -1909,7 +1909,7 @@ test('a rationale published in the vote dialog is kept, and a preset donation re
     fireEvent.click(screen.getByRole('button', { name: 'Vote now' }));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(await within(dialog).findByRole('button', { name: 'Yes' }));
-    fireEvent.change(
+    fireEvent.input(
       await within(dialog).findByRole('textbox', {
         name: 'Why did you vote this way?',
       }),

@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { readGovernanceIdentity } from '@/auth/governanceSession';
@@ -23,6 +23,8 @@ import {
 } from '@/lib/votingCenterRationale';
 import { RATIONALE_CHARACTER_LIMIT } from '@/lib/votingCenterRationale.types';
 import { publishVotingCenterRationale } from '@/services/requests/publishVotingCenterRationale';
+import { Field as UiField, FieldLabel } from '@ui-sdk/react/field';
+import { MarkdownEditor } from '@/components/editor/MarkdownEditor';
 import { Field } from '@/components/ui/Field';
 import { Link } from '@/components/ui/Link';
 import { Modal } from '@/components/ui/Modal';
@@ -116,6 +118,8 @@ export function DrepVoteDialog({
   // The latest published rationale: a rationale published here outlives a closed dialog.
   const [saved, setSaved] = useState(existing);
   const [text, setText] = useState('');
+  const reasonTooLong = text.length > RATIONALE_CHARACTER_LIMIT;
+  const reasonProblemId = useId();
   const [publishing, setPublishing] = useState(false);
   const [uploadProblem, setUploadProblem] = useState<
     'closed' | 'session' | 'uploadFailed'
@@ -292,7 +296,7 @@ export function DrepVoteDialog({
 
   const advance = (next: Step) => change(() => setStep(next));
   const publish = async () => {
-    if (lock.current || !text.trim()) return;
+    if (lock.current || !text.trim() || reasonTooLong) return;
     lock.current = true;
     setPublishing(true);
     setUploadProblem(undefined);
@@ -601,16 +605,28 @@ export function DrepVoteDialog({
               </Button>
             </>
           )}
-          <label className="grid gap-2">
-            {t('vote.why')}
-            <textarea
-              className="border-border-control bg-surface-page rounded-medium block w-full border p-3"
+          <UiField className="grid gap-2">
+            <FieldLabel>{t('vote.why')}</FieldLabel>
+            <MarkdownEditor
+              label={t('vote.why')}
+              reader="anchor"
               rows={4}
               maxLength={RATIONALE_CHARACTER_LIMIT}
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onValueChange={setText}
+              aria-invalid={reasonTooLong || undefined}
+              aria-describedby={reasonTooLong ? reasonProblemId : undefined}
             />
-          </label>
+            {reasonTooLong && (
+              <p
+                id={reasonProblemId}
+                role="alert"
+                className="type-body-small text-status-danger"
+              >
+                {t('rationale.tooLong')}
+              </p>
+            )}
+          </UiField>
           <p className="type-body-small text-text-secondary">
             {t('rationale.permanence')}
           </p>
@@ -626,7 +642,7 @@ export function DrepVoteDialog({
               {t('vote.skipReason')}
             </Button>
             <Button
-              disabled={!text.trim() || publishing}
+              disabled={!text.trim() || reasonTooLong || publishing}
               onClick={() => void publish()}
             >
               {t(publishing ? 'rationale.publishing' : 'rationale.publish')}

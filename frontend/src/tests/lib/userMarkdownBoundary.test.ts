@@ -14,7 +14,7 @@ test('note readers, forms and Preview do not use the legacy content processors',
       .filter((name) => /Note.*Form\.tsx$/.test(name))
       .map((name) => `${directory}/${name}`),
   );
-  for (const file of [...readers, ...forms, 'atoms/MarkdownEditor.tsx']) {
+  for (const file of [...readers, ...forms, 'editor/RichTextEditor.tsx']) {
     expect(readFileSync(new URL(file, components), 'utf8'), file).not.toMatch(
       /DisplayParsedContent|processContent|dangerouslySetInnerHTML/,
     );

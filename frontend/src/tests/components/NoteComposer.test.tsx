@@ -32,6 +32,13 @@ const state = vi.hoisted(() => ({
   success: vi.fn(),
   signIn: vi.fn(),
   retry: vi.fn(),
+  formatted: false,
+}));
+vi.mock('@/components/editor/loadRichTextEditor', () => ({
+  loadRichTextEditor: () =>
+    state.formatted
+      ? import('@/components/editor/RichTextEditor')
+      : new Promise(() => {}),
 }));
 vi.mock('@/hooks/useWideLayout', () => ({ useWideLayout: () => state.wide }));
 vi.mock('@/context/authContext', () => ({
@@ -112,7 +119,7 @@ function fill() {
   fireEvent.change(screen.getByLabelText('Title'), {
     target: { value: 'Useful title' },
   });
-  fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
+  fireEvent.input(screen.getByRole('textbox', { name: 'Note' }), {
     target: { value: 'A useful note body' },
   });
 }
@@ -131,6 +138,7 @@ const receipt = {
 beforeEach(async () => {
   vi.clearAllMocks();
   state.wide = false;
+  state.formatted = false;
   state.authenticated = true;
   state.checking = false;
   state.ownership = 'owner-claimed';
@@ -169,7 +177,7 @@ test('new note starts on Everyone, full sharing sentences are accessible, and de
 });
 test('empty title, four body characters and large PDF produce a focused linked three-error summary', async () => {
   await mount();
-  fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
+  fireEvent.input(screen.getByRole('textbox', { name: 'Note' }), {
     target: { value: 'Four' },
   });
   fireEvent.change(uploadInput(), {
@@ -392,7 +400,7 @@ test.each([
 });
 test('Preview uses the shared allow-list without interpreting raw HTML or remote images', async () => {
   await mount();
-  fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
+  fireEvent.input(screen.getByRole('textbox', { name: 'Note' }), {
     target: {
       value:
         '# A heading\n<script>alert(1)</script>\n![bad](https://evil.example/x.png)',
@@ -588,7 +596,7 @@ test('wide preview replaces tabs, updates safely without live announcements and 
   );
   expect(pane).not.toHaveAttribute('aria-live');
   fill();
-  fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
+  fireEvent.input(screen.getByRole('textbox', { name: 'Note' }), {
     target: {
       value: '<script>alert(1)</script>\n![bad](https://evil.example/x.png)',
     },
@@ -621,4 +629,57 @@ test('upload quota uses the shared refusal and preserves the authored draft', as
   expect(screen.getByRole('textbox', { name: 'Note' })).toHaveValue(
     'A useful note body',
   );
+});
+
+test('a picture added in the text goes in at the cursor and is attached once', async () => {
+  state.formatted = true;
+  state.post.mockResolvedValue({
+    data: { ...receipt, name: 'chart.png', mediaType: 'image/png' },
+  });
+  Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+  await mount();
+  const picker = await screen.findByRole('button', { name: 'Add a picture' });
+  const chart = new File(['x'], 'chart.png', { type: 'image/png' });
+  await act(async () => {
+    fireEvent.change(picker.parentElement!.querySelector('input')!, {
+      target: { files: [chart] },
+    });
+  });
+  const text = screen.getByRole('textbox', { name: 'Note' });
+  await waitFor(() => expect(text.querySelector('img')).not.toBeNull());
+  expect(screen.getAllByText('chart.png')).toHaveLength(1);
+  fireEvent.change(screen.getByLabelText('Title'), {
+    target: { value: 'Useful title' },
+  });
+  publish();
+  await waitFor(() => expect(state.submit).toHaveBeenCalled());
+  expect(JSON.stringify(state.submit.mock.calls[0])).toContain(
+    `![](${receipt.url})`,
+  );
+});
+
+test('a picture that finishes uploading during Preview still goes in the text', async () => {
+  state.formatted = true;
+  state.wide = false;
+  let finish!: (value: unknown) => void;
+  state.post.mockReturnValue(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
+  Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+  await mount();
+  const picker = await screen.findByRole('button', { name: 'Add a picture' });
+  await act(async () => {
+    fireEvent.change(picker.parentElement!.querySelector('input')!, {
+      target: { files: [new File(['x'], 'chart.png', { type: 'image/png' })] },
+    });
+  });
+  fireEvent.click(screen.getByRole('tab', { name: composer.preview }));
+  await act(async () =>
+    finish({ data: { ...receipt, name: 'chart.png', mediaType: 'image/png' } }),
+  );
+  fireEvent.click(screen.getByRole('tab', { name: composer.write }));
+  const text = await screen.findByRole('textbox', { name: 'Note' });
+  await waitFor(() => expect(text.querySelector('img')).not.toBeNull());
 });

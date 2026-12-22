@@ -112,7 +112,7 @@ function fill() {
   fireEvent.change(screen.getByLabelText('Title'), {
     target: { value: 'Useful title' },
   });
-  fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
+  fireEvent.input(screen.getByRole('textbox', { name: 'Note' }), {
     target: { value: 'A useful note body' },
   });
 }

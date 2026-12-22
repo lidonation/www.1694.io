@@ -557,6 +557,7 @@ export function RationaleDraftPage({
               <fieldset disabled={pending} className="min-w-0">
                 <RationaleTextEditor
                   text={draft.text}
+                  disabled={pending}
                   invalid={invalid}
                   descriptionId={invalid ? problemId : undefined}
                   onChange={(text) => {

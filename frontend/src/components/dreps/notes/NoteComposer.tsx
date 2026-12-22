@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useForm, type PathValue } from 'react-hook-form';
 import { useTranslations, useFormatter } from 'next-intl';
-import { Textarea } from '@ui-sdk/react/textarea';
 import { Input } from '@ui-sdk/react/input';
 import { FileInput, FileInputTrigger } from '@ui-sdk/react/file-input';
 import { Field, FieldLabel, FieldDescription } from '@ui-sdk/react/field';
@@ -32,6 +31,8 @@ import { Modal } from '@/components/ui/Modal';
 import { RadioGroup } from '@/components/ui/RadioGroup';
 import { Link } from '@/components/ui/Link';
 import { cx, focusRing, inputBase } from '@/components/ui/classes';
+import { MarkdownEditor } from '@/components/editor/MarkdownEditor';
+import type { MarkdownEditorHandle } from '@/components/editor/MarkdownEditor.types';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { isAxiosError } from 'axios';
 import axiosInstance from '@/services/axiosInstance';
@@ -129,6 +130,9 @@ export function NoteComposer({
   const values = watch();
   const [jobs, setJobs] = useState<UploadJob[]>([]);
   const activeUploads = useRef(new Map<string, AbortController>());
+  const noteText = useRef<MarkdownEditorHandle>(null);
+  // Uploads chosen in the text itself, which go in at the cursor when ready.
+  const imagesForText = useRef(new Set<string>());
   const [tagText, setTagText] = useState('');
   const [addingLink, setAddingLink] = useState(false);
   const linkTrigger = useRef<HTMLButtonElement>(null);
@@ -462,6 +466,8 @@ export function NoteComposer({
       )
         throw new Error('Invalid upload receipt');
       change('uploads', [...getValues('uploads'), data]);
+      if (imagesForText.current.delete(id))
+        noteText.current?.insertImage(data.url);
       setJobs((previous) => previous.filter((job) => job.id !== id));
       clearErrors('uploads');
     } catch (error: unknown) {
@@ -477,6 +483,20 @@ export function NoteComposer({
       );
     } finally {
       activeUploads.current.delete(id);
+    }
+  };
+  const attach = (files: readonly File[], inText = false) => {
+    if (
+      getValues('uploads').length + jobs.length + files.length >
+      NOTE_LIMITS.items
+    ) {
+      problem('uploads', t('fileLimit'));
+      return;
+    }
+    for (const file of files) {
+      const id = crypto.randomUUID();
+      if (inText) imagesForText.current.add(id);
+      void upload(file, id);
     }
   };
   const removeJob = (job: UploadJob) => {
@@ -540,21 +560,27 @@ export function NoteComposer({
     statusMessage = edit.editedAt ? 'publishedEdited' : 'publishedStatus';
   let failureMessage = failed === 'rejected' ? 'rejected' : 'failure';
   if (edit) failureMessage = 'saveFailure';
+  const noteField = register('postText', {
+    onBlur: () => leaveField('postText'),
+  });
   const textInput = (
-    <Textarea
+    <MarkdownEditor
+      ref={noteText}
       id={fieldIds.postText}
+      label={t('note')}
+      reader="site"
+      name={noteField.name}
       required
       disabled={locked}
-      {...register('postText', {
-        onBlur: () => leaveField('postText'),
-      })}
+      onBlur={(event) => void noteField.onBlur(event)}
       value={values.postText}
       onValueChange={(value) => change('postText', value)}
+      onImages={(files) => attach(files, true)}
       aria-label={t('note')}
       aria-invalid={!!errors.postText}
-      aria-describedby={`note-hint ${errors.postText ? 'note-text-error' : ''}`}
+      aria-describedby={cx('note-hint', errors.postText && 'note-text-error')}
       rows={10}
-      className={cx(inputBase, 'rounded-medium h-auto min-h-60 resize-y p-3')}
+      minHeight="min-h-60"
     />
   );
   const previewCaption = (
@@ -676,6 +702,8 @@ export function NoteComposer({
                     label: t('write'),
                     disabled: locked,
                     content: textInput,
+                    // Pictures still uploading go in at the cursor.
+                    keepMounted: true,
                   },
                   {
                     value: 'preview',
@@ -703,14 +731,7 @@ export function NoteComposer({
               disabled={locked}
               aria-label={t('attachments')}
               onValueChange={(files) => {
-                if (
-                  getValues('uploads').length + jobs.length + files.length >
-                  NOTE_LIMITS.items
-                ) {
-                  problem('uploads', t('fileLimit'));
-                  return;
-                }
-                for (const file of files) void upload(file);
+                attach(files);
               }}
               onReject={(rejected) => {
                 for (const { file } of rejected) void upload(file);
