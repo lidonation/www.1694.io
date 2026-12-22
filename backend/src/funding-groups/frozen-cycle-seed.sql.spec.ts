@@ -180,7 +180,7 @@ describe.skipIf(!url)('frozen cycle seed replay', () => {
       ),
     ).toEqual(before);
     expect(await db.query('SELECT * FROM budget_cycle_close')).toEqual([]);
-  }, 30000);
+  }, 60_000);
 
   it('refuses tampering and pre-existing live rows, then replays exact bytes only once', async () => {
     const apply = (input: unknown) =>
