@@ -25,20 +25,20 @@ export function SurveyDetailLoading() {
         </p>
         <div
           aria-hidden="true"
-          className="mt-5 grid min-h-96 content-start gap-6"
+          className="mt-5 grid min-h-96 content-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start"
         >
-          <div className="border-border-subtle bg-surface-raised rounded-medium grid grid-cols-2 gap-4 border p-4 md:grid-cols-3 md:p-6">
-            {['access', 'roles', 'close', 'answers', 'owner', 'reference'].map(
-              (fact) => (
-                <div key={fact} className="grid min-w-0 gap-3">
-                  <Skeleton className="h-4 w-2/3" />
-                  <Skeleton className="h-5 w-full" />
-                </div>
-              ),
-            )}
+          <div className="border-border-subtle bg-surface-raised rounded-medium grid grid-cols-2 gap-4 border p-4 md:grid-cols-3 md:p-6 lg:col-start-2 lg:row-start-1 lg:grid-cols-1">
+            {['close', 'roles', 'access'].map((fact) => (
+              <div key={fact} className="grid min-w-0 gap-3">
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-5 w-full" />
+              </div>
+            ))}
           </div>
-          <Skeleton className="h-10 w-2/3" />
-          <Skeleton className="h-36 w-full" />
+          <div className="grid min-w-0 gap-6 lg:col-start-1 lg:row-start-1">
+            <Skeleton className="h-10 w-2/3" />
+            <Skeleton className="h-36 w-full" />
+          </div>
         </div>
       </div>
     </div>
