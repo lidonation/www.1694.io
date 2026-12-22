@@ -87,6 +87,8 @@ export type DRepFigures = z.infer<typeof drepFigures>;
 /** `GET /dreps/:id/governance-participation`; rate on the 0–100 scale. */
 export const drepParticipation = z.object({
   rate: z.number().min(0).max(100).nullable(),
+  /** Why there is no rate, e.g. `history_unverified`. */
+  reason: z.string().nullish(),
 });
 export type DRepParticipation = z.infer<typeof drepParticipation>;
 
@@ -101,8 +103,8 @@ export type DRepOg = {
   epoch: number;
   /** Null when the delegation history is not proven through this epoch. */
   changes: { joined: number; left: number } | null;
-  /** Formatted as the profile page prints it, e.g. `94.12%`. */
-  participation: string | null;
+  /** As the profile page prints it, e.g. `94.12%`, or why there is no rate. */
+  participation: { value: string; note: string };
   /** Inline PNG or JPEG data URI, or null for initials. */
   photo: string | null;
 };
@@ -147,6 +149,29 @@ const participationFormat = new Intl.NumberFormat('en', {
   maximumFractionDigits: 2,
 });
 
+/**
+ * The participation tile. Without a rate it says why, as `ProfileParticipation`
+ * does on the profile page: a bare dash beside a large voting power reads as
+ * "never votes".
+ */
+function participationTile(
+  participation: DRepParticipation | null,
+): DRepOg['participation'] {
+  if (typeof participation?.rate === 'number' && !participation.reason)
+    return {
+      value: participationFormat.format(participation.rate / 100),
+      note: 'since registration',
+    };
+  switch (participation?.reason) {
+    case 'history_unverified':
+      return { value: 'Checking history', note: 'no rate yet' };
+    case 'no_closed_actions':
+      return { value: 'None yet', note: 'no closed actions' };
+    default:
+      return { value: 'Not available', note: 'since registration' };
+  }
+}
+
 /** The name the profile page shows: metadata given name, then the gateway name. */
 export function drepDisplayName(record: DRepRecord) {
   const body = record.metadata?.json_metadata?.body;
@@ -181,10 +206,7 @@ export function drepOg(
     votingPower: adaValue(record.voting_power, 'en', 'short', 'headline'),
     epoch: figures.epoch,
     changes: changes ? { joined: changes.joined, left: changes.left } : null,
-    participation:
-      participation?.rate === null || participation?.rate === undefined
-        ? null
-        : participationFormat.format(participation.rate / 100),
+    participation: participationTile(participation),
     photo,
   };
 }
@@ -217,8 +239,7 @@ export function renderDRep(data: DRepOg) {
         }),
         figureSlot({
           label: 'Participation',
-          value: data.participation ?? '—',
-          note: 'since registration',
+          ...data.participation,
         }),
       ),
     ],
@@ -437,7 +458,6 @@ export function drepType(reader: DRepReader = backendDRepReader()) {
       const url = photoUrl(record);
       const [figures, participation, photo] = await Promise.all([
         reader.figures(id),
-        // A retired DRep's rate is frozen with it; the page shows the same.
         reader.participation(id),
         url ? reader.photo(url) : null,
       ]);
@@ -452,7 +472,8 @@ export function drepType(reader: DRepReader = backendDRepReader()) {
     cadence: {
       throttleMs: DREP_OG_THROTTLE_MS,
       sweep: { pattern: '20 * * * *', ids: epochSweep(reader) },
-      frozen: (data) => data.status === 'retired',
+      // Never `frozen`: the sweep lists active DReps only, and a backfill must
+      // still reach a retired DRep whose rate was unverified when it was drawn.
     },
     backfillIds: () => reader.allIds(),
     render: renderDRep,

@@ -17,6 +17,7 @@ import {
   MAX_PHOTO_SIDE,
   renderDRep,
   type DRepFigures,
+  type DRepParticipation,
   type DRepReader,
   type DRepRecord,
 } from './drep';
@@ -151,9 +152,43 @@ describe('DRep OG image', () => {
       expect(data.changes).toBeNull();
       expect(texts(renderDRep(data))).toContain('—');
     }
-    expect(
-      drepOg(ID, record(), figures(), { rate: null }, null).participation,
-    ).toBeNull();
+  });
+
+  it('says why there is no participation rate instead of a bare dash', async () => {
+    const drawn = (value: DRepParticipation | null) => {
+      const node = renderDRep(drepOg(ID, record(), figures(), value, null));
+      const all = texts(node);
+      expect(all).not.toContain('—');
+      return { node, tile: all.slice(all.indexOf('Participation') + 1, -1) };
+    };
+    const unverified = drawn({ rate: null, reason: 'history_unverified' });
+    expect(unverified.tile).toEqual(['Checking history', 'no rate yet']);
+    expect(unverified.node).toMatchSnapshot();
+    const png = await new OgRenderer().png(unverified.node);
+    expect(pngSize(png)).toEqual({ width: 1200, height: 630 });
+    expect(drawn({ rate: null, reason: 'no_closed_actions' }).tile).toEqual([
+      'None yet',
+      'no closed actions',
+    ]);
+    for (const other of [
+      null,
+      { rate: null },
+      { rate: null, reason: 'registration_unavailable' },
+      { rate: null, reason: 'constructor' },
+    ])
+      expect(drawn(other).tile).toEqual([
+        'Not available',
+        'since registration',
+      ]);
+    // A reason means the totals are not a rate, as on the profile page.
+    expect(drawn({ rate: 98.2, reason: 'history_unverified' }).tile).toEqual([
+      'Checking history',
+      'no rate yet',
+    ]);
+    expect(drawn({ rate: 0, reason: null }).tile).toEqual([
+      '0.00%',
+      'since registration',
+    ]);
   });
 
   it('hashes only what the image prints: a figure or photo change moves it, stake noise does not', () => {
@@ -171,19 +206,29 @@ describe('DRep OG image', () => {
         ),
       ),
     ).not.toBe(base);
+    // A rate that starts flowing re-renders the card on the next sweep.
+    expect(
+      hash(
+        drepOg(
+          ID,
+          record(),
+          figures(),
+          { rate: null, reason: 'history_unverified' },
+          null,
+        ),
+      ),
+    ).not.toBe(base);
     expect(hash(model({}, {}, PHOTO))).not.toBe(base);
     expect(JSON.stringify(hashInput(model({}, {}, PHOTO)))).not.toContain(
       'base64',
     );
   });
 
-  it('collapses change bursts into a minute, sweeps once per epoch and freezes retired DReps', async () => {
+  it('collapses change bursts into a minute, sweeps active DReps once per epoch', async () => {
     const type = drepType(reader());
     expect(type.type).toBe(DREP_OG);
     expect(type.cadence.throttleMs).toBe(DREP_OG_THROTTLE_MS);
     expect(type.cadence.sweep?.pattern).toBe('20 * * * *');
-    expect(type.cadence.frozen?.(model({ retired: true }))).toBe(true);
-    expect(type.cadence.frozen?.(model())).toBe(false);
 
     let epoch = 611;
     const source = {
@@ -208,14 +253,20 @@ describe('DRep OG image', () => {
     expect(await sweep()).toEqual([ID]);
   });
 
-  it('renders a retirement once on its change, then the sweep leaves it', async () => {
+  it('redraws a retired DRep whose rate arrived after its card was drawn', async () => {
     const store = {
       latestHash: vi.fn<() => Promise<string | null>>(async () => null),
       save: vi.fn(async () => undefined),
     };
+    let rate: DRepParticipation = { rate: null, reason: 'history_unverified' };
     const runner = new OgRenderRunner(
       new OgTypeRegistry([
-        drepType(reader({ record: async () => record({ retired: true }) })),
+        drepType(
+          reader({
+            record: async () => record({ retired: true }),
+            participation: async () => rate,
+          }),
+        ),
       ]),
       store,
       { png: async () => Buffer.from('png') },
@@ -228,9 +279,11 @@ describe('DRep OG image', () => {
     });
     expect(first).toMatchObject({ rendered: true });
     store.latestHash.mockResolvedValue((first as { hash: string }).hash);
-    expect(
-      await runner.render({ type: DREP_OG, id: ID, source: 'sweep' }),
-    ).toMatchObject({ skipped: 'frozen' });
+    const backfill = () =>
+      runner.render({ type: DREP_OG, id: ID, source: 'backfill' });
+    expect(await backfill()).toMatchObject({ skipped: 'unchanged' });
+    rate = participation;
+    expect(await backfill()).toMatchObject({ rendered: true });
   });
 
   it('refuses another spelling of the id and DReps the API does not have', async () => {

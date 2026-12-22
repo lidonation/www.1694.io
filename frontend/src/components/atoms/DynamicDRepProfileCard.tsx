@@ -17,7 +17,6 @@ import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCu
 import { useDelegateTodRep } from '@/hooks/useDelegateToDRep';
 import { SingleDRep } from '../../../types/api';
 import { useWallet } from '@/context/globalContext';
-import { ProfileParticipation } from './ProfileParticipation';
 import { useDRepRationaleRate } from '@/hooks/useDRepRationaleRate';
 import { useGetDRepParticipationQuery } from '@/hooks/useGetDRepParticipationQuery';
 import {
@@ -181,17 +180,12 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
         ) : undefined
       }
       ownerContent={ownerContent}
-      participationData={participationData}
+      participation={{
+        data: participationData,
+        loading: isParticipationDataLoading,
+        failed: !!participationDataError,
+      }}
       rationale={rationale}
-      participationLoading={isParticipationDataLoading}
-      participationFailed={!!participationDataError}
-      participation={
-        <ProfileParticipation
-          data={participationData}
-          loading={isParticipationDataLoading}
-          failed={!!participationDataError}
-        />
-      }
     />
   );
 };

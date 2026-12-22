@@ -2,10 +2,12 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/navigation';
 import { profileTabPath } from '@/lib/profileTabs';
-import { availableParticipation } from '@/lib/profileParticipation';
-import { ProfileParticipation } from '@/components/atoms/ProfileParticipation';
+import {
+  ProfileParticipation,
+  type ParticipationState,
+} from '@/components/atoms/ProfileParticipation';
+import { RateBar } from '@/components/atoms/RateBar';
 import { focusRing } from '@/components/ui/classes';
-import type { DRepParticipation } from '../../../types/profile-api';
 import type { RationaleRateState } from '../../../types/drep-scorecard';
 
 function Score({
@@ -25,12 +27,7 @@ function Score({
           value / total,
         )}
       </span>
-      <progress
-        className="bg-border-subtle rounded-pill [&::-moz-progress-bar]:bg-action-primary [&::-webkit-progress-bar]:bg-border-subtle [&::-webkit-progress-value]:bg-action-primary h-2 w-full appearance-none overflow-clip"
-        value={value}
-        max={total}
-        aria-hidden="true"
-      />
+      <RateBar value={value} max={total} />
     </>
   );
 }
@@ -48,15 +45,11 @@ export function ProfileScorecard({
   drepId,
   automatic = false,
   participation,
-  participationLoading = false,
-  participationFailed = false,
   rationale = { kind: 'unavailable' },
 }: {
   drepId: string;
   automatic?: boolean;
-  participation?: DRepParticipation;
-  participationLoading?: boolean;
-  participationFailed?: boolean;
+  participation?: ParticipationState;
   rationale?: RationaleRateState;
 }) {
   const t = useTranslations('profileScorecard');
@@ -74,30 +67,8 @@ export function ProfileScorecard({
           <dl className="flex flex-col gap-4">
             <div>
               <dt className="type-title-sm">{publicText('participation')}</dt>
-              <dd className="mt-1 flex flex-col gap-1">
-                {!participationLoading &&
-                !participationFailed &&
-                availableParticipation(participation) ? (
-                  <>
-                    <Score
-                      value={participation.participation}
-                      total={participation.total_actions}
-                      locale={locale}
-                    />
-                    <span className="type-caption">
-                      {t('participationCount', {
-                        voted: format.format(participation.participation),
-                        total: format.format(participation.total_actions),
-                      })}
-                    </span>
-                  </>
-                ) : (
-                  <ProfileParticipation
-                    loading={participationLoading}
-                    failed={participationFailed}
-                    data={participation}
-                  />
-                )}
+              <dd className="mt-1">
+                <ProfileParticipation {...participation} variant="scorecard" />
               </dd>
             </div>
             <div>

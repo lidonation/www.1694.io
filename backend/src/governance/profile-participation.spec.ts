@@ -93,6 +93,61 @@ describe('profile participation from the gateway voting record', () => {
     },
   );
 
+  it('reads a verified gateway page of a long-registered DRep as a real rate', async () => {
+    // The wire shape the gateway sends (native envelope, data unwrapped). If it
+    // drifts, participation must break here, not turn into history_unverified.
+    await expect(
+      read({
+        history: 'verified',
+        located_page: null,
+        total_items: 167,
+        totals: {
+          yes: 118,
+          no: 33,
+          abstain: 13,
+          didNotVote: 3,
+          votes: 164,
+          actions: 167,
+        },
+        registration_epoch: 507,
+        rationale: { votes: 170, with_rationale: 164 },
+        rows: [
+          {
+            id: 'gov_action1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zygsq6dmejn',
+            tx_hash: '11'.repeat(32),
+            cert_index: 0,
+            vote: 'yes',
+            vote_tx_hash: '22'.repeat(32),
+            vote_time: '2026-12-20T20:56:49Z',
+            vote_epoch: 674,
+            anchor_url: 'https://example.com/vote.jsonld',
+            anchor_hash: '33'.repeat(32),
+            governance_type: 'InfoAction',
+            status: 'expired',
+            expiration_epoch: 674,
+            ratified_epoch: null,
+            enacted_epoch: null,
+            dropped_epoch: 675,
+            expired_epoch: 675,
+            title: null,
+            abstract: null,
+            proposal_rationale: null,
+            proposal_anchor_hash: '44'.repeat(32),
+          },
+        ],
+        epoch: 675,
+        updated_at: '2026-12-22T07:00:00Z',
+      }).result,
+    ).resolves.toEqual({
+      participation: 164,
+      total_actions: 167,
+      non_participation: 3,
+      rate: (164 / 167) * 100,
+      reason: null,
+      window: { kind: 'since_registration', registration_epoch: 507 },
+    });
+  });
+
   it('fails with 503 instead of zero when the gateway cannot answer', async () => {
     await expect(
       read(new HttpException('Gateway voting data is unavailable', 503)).result,

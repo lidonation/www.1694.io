@@ -126,12 +126,14 @@ test('scorecard shows participation and verified rationale counts without guessi
     <ProfileScorecard
       drepId="drep1test"
       participation={{
-        participation: 41,
-        total_actions: 46,
-        non_participation: 5,
-        rate: 89.13,
-        reason: null,
-        window: { kind: 'since_registration', registration_epoch: 500 },
+        data: {
+          participation: 41,
+          total_actions: 46,
+          non_participation: 5,
+          rate: 89.13,
+          reason: null,
+          window: { kind: 'since_registration', registration_epoch: 500 },
+        },
       }}
       rationale={{
         kind: 'ready',
@@ -142,6 +144,8 @@ test('scorecard shows participation and verified rationale counts without guessi
   expect(
     screen.getByText('Voted on 41 of 46 governance actions since registration'),
   ).toBeInTheDocument();
+  // The same printed rate as the profile header and the link-preview card.
+  expect(screen.getByText('89.13%')).toBeInTheDocument();
   expect(
     screen.getByText('Published a rationale with 31 of 41 votes'),
   ).toBeInTheDocument();
@@ -235,26 +239,32 @@ test('an unknown participation reason cannot resolve a prototype property as cop
   expect(screen.getByText(/Not available/)).toBeInTheDocument();
 });
 
-test('unverified participation identifies the coverage limit instead of showing a rate', () => {
-  renderUi(
-    <ProfileParticipation
-      loading={false}
-      data={
-        {
-          participation: null,
-          total_actions: null,
-          non_participation: null,
-          rate: null,
-          reason: 'history_unverified',
-          window: { kind: 'since_registration', registration_epoch: 500 },
-        } as unknown as DRepParticipation
-      }
-    />,
-  );
-  expect(
-    screen.getByText(/Voting history coverage is unverified/),
-  ).toBeInTheDocument();
-  expect(
-    screen.queryByRole('progressbar', { hidden: true }),
-  ).not.toBeInTheDocument();
-});
+test.each([undefined, 'scorecard'] as const)(
+  'unverified participation (%s) says the history is being checked, never a rate or a bare gap',
+  (variant) => {
+    const { container } = renderUi(
+      <ProfileParticipation
+        variant={variant}
+        loading={false}
+        data={
+          {
+            participation: null,
+            total_actions: null,
+            non_participation: null,
+            rate: null,
+            reason: 'history_unverified',
+            window: { kind: 'since_registration', registration_epoch: null },
+          } as unknown as DRepParticipation
+        }
+      />,
+    );
+    expect(screen.getByText('Checking history')).toBeInTheDocument();
+    expect(
+      screen.getByText(/It does not mean they have not voted/),
+    ).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/\d|%|—|Not available/);
+    expect(
+      screen.queryByRole('progressbar', { hidden: true }),
+    ).not.toBeInTheDocument();
+  },
+);
