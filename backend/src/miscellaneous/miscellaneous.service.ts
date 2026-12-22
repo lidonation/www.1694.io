@@ -17,7 +17,6 @@ import {
 import { BlockfrostUTXO, DbSyncUTXO, StandardizedUTXO } from './misc.types';
 import { catchError, firstValueFrom } from 'rxjs';
 import { HttpService } from '@nestjs/axios';
-import { Response } from 'express';
 import { IpfsService } from 'src/ipfs/ipfs.service';
 import { cachedChainEpoch } from 'src/governance/profile-metrics';
 import { sumLovelaceAsAda } from 'src/governance/drep-stake.util';
@@ -96,63 +95,6 @@ export class MiscellaneousService {
       throw new HttpException(
         error?.message || error || 'An error occurred',
         500,
-      );
-    }
-  }
-
-  private async tryIPFSGateways(hash: string, res: Response): Promise<any> {
-    const gateways = [
-      `https://ipfs.io/ipfs/${hash}`,
-      `https://dweb.link/ipfs/${hash}`,
-      `https://cloudflare-ipfs.com/ipfs/${hash}`,
-      `https://gateway.pinata.cloud/ipfs/${hash}`,
-    ];
-
-    const requests = gateways.map((url) =>
-      this.httpService.axiosRef
-        .get(url, {
-          responseType: 'stream',
-          timeout: 3000,
-        })
-        .catch((e) => e),
-    );
-
-    const responses = await Promise.all(requests);
-    const successfulResponse = responses.find((r) => !(r instanceof Error));
-
-    if (successfulResponse) {
-      res.setHeader('Content-Type', successfulResponse.headers['content-type']);
-      return successfulResponse.data.pipe(res);
-    }
-
-    throw new HttpException('All IPFS gateways failed', HttpStatus.BAD_GATEWAY);
-  }
-
-  async getMedia(res: Response, assetUrl?: string) {
-    if (!assetUrl) {
-      throw new HttpException('Asset URL is required', HttpStatus.BAD_REQUEST);
-    }
-
-    try {
-      const { isIPFS, hash } = this.isIPFSUrl(assetUrl);
-
-      if (isIPFS && hash) {
-        return await this.tryIPFSGateways(hash, res);
-      }
-
-      // If not IPFS, proceed with original direct fetch
-      const response = await this.httpService.axiosRef.get(assetUrl, {
-        responseType: 'stream',
-      });
-      const contentType = response.headers['content-type'];
-      if (typeof contentType === 'string')
-        res.setHeader('Content-Type', contentType);
-      return response.data.pipe(res);
-    } catch (error) {
-      console.error('Error fetching media:', error);
-      throw new HttpException(
-        'Failed to fetch media',
-        HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
   }

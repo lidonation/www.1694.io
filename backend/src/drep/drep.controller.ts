@@ -54,7 +54,7 @@ import { Delegation } from 'src/common/types';
 import { lastValueFrom } from 'rxjs';
 import { Response, type Request } from 'express';
 import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt.guard';
-import { MiscellaneousService } from 'src/miscellaneous/miscellaneous.service';
+import { DrepMediaService } from './drep-media.service';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import type { SessionInfo } from 'src/auth/session-cookie';
 import { ClaimService } from './claim.service';
@@ -72,7 +72,7 @@ export class DrepController {
   constructor(
     private drepService: DrepService,
     private voterService: VoterService,
-    private miscService: MiscellaneousService,
+    private readonly media: DrepMediaService,
     private claimService: ClaimService,
     private readonly sessions: GovernanceSessionService,
     private readonly match: DrepMatchService,
@@ -159,12 +159,24 @@ export class DrepController {
   }
 
   @Get('/media')
+  // Holds for errors; replaced once there is a picture to cache.
+  @Header('Cache-Control', 'no-store')
   async getMedia(
     @Res() res: Response,
     @Query(new ZodValidationPipe(mediaQuerySchema))
     { assetUrl }: { assetUrl: string },
   ) {
-    return this.miscService.getMedia(res, assetUrl);
+    const { bytes, immutable } = await this.media.read(assetUrl);
+    res
+      .set({
+        'Content-Type': 'image/webp',
+        'Cache-Control': immutable
+          ? 'public, max-age=31536000, immutable'
+          : 'public, max-age=86400',
+        'Content-Security-Policy': "default-src 'none'; sandbox",
+        'X-Content-Type-Options': 'nosniff',
+      })
+      .send(bytes);
   }
 
   @Get(':voterId/retirement')
