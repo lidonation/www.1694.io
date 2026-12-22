@@ -79,6 +79,7 @@ for (const width of [375, 1280]) {
       });
       cy.contains('[role=dialog]', 'Preferences').should('be.visible');
       cy.weblate(`preferences-${mode}-top`);
+      cy.contains('[role=dialog] button', 'Expand all').click();
       if (mode === 'available') {
         for (const brand of ['GovTool', 'AdaStat', '1694.io']) {
           cy.get('[role=radiogroup]')

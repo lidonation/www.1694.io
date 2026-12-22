@@ -208,6 +208,7 @@ describe('release 2 header', () => {
     cy.get('header[data-header-hydrated=true]').should('exist');
     cy.get('[data-testid="header-wallet-button"]').click();
     cy.get('[data-preferences-entry]').filter(':visible').click();
+    cy.contains('[role="dialog"] h4 button', 'Theme').click();
     for (const choice of ['Dark', 'Light', 'System']) {
       cy.contains('[role="dialog"] [role="radio"]', new RegExp(`^${choice}$`))
         .should('be.visible')

@@ -33,6 +33,6 @@ for (const width of [375, 1280]) {
       .click();
     cy.contains('[role=dialog] button', 'Undo').should('be.visible');
     cy.weblate('preferences-reset');
-    cy.contains('[role=dialog] button', 'Done').click();
+    cy.press(Cypress.Keyboard.Keys.ESC);
   });
 }

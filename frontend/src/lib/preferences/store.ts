@@ -1,7 +1,13 @@
 import { isLocale } from '@/constants/locales';
+import {
+  readSetting,
+  removeSetting,
+  writeSetting,
+} from '@/lib/settings/database';
 import { THEME_MEDIA_QUERY } from '@/lib/theme/types';
 import {
   defaultPreferences,
+  LEGACY_AI_PANEL_KEY,
   preferenceOptions,
   PREFERENCES_KEY,
   PREFERENCES_VERSION,
@@ -19,11 +25,12 @@ const serverSnapshot: PreferencesSnapshot = Object.freeze({
 let snapshot = serverSnapshot;
 let initialized = false;
 let pendingReset = false;
+let changes = 0;
 let media: MediaQueryList | undefined;
 const listeners = new Set<() => void>();
 const keys = Object.keys(preferenceOptions) as (keyof Preferences)[];
 
-function browserDefaults() {
+export function browserDefaults() {
   const language = window.navigator.language.toLowerCase().split('-')[0];
   return defaultPreferences(isLocale(language) ? language : undefined);
 }
@@ -48,20 +55,25 @@ function validated(value: unknown): Partial<Preferences> {
   return result;
 }
 
+function overridesIn(entry: unknown): Partial<Preferences> {
+  return entry &&
+    typeof entry === 'object' &&
+    'v' in entry &&
+    entry.v === PREFERENCES_VERSION
+    ? validated(entry)
+    : {};
+}
+
 function parse(raw: string | null): Preferences {
   let overrides: Partial<Preferences> = {};
   try {
-    const value: unknown = JSON.parse(raw || 'null');
-    if (
-      value &&
-      typeof value === 'object' &&
-      !Array.isArray(value) &&
-      'v' in value &&
-      value.v === PREFERENCES_VERSION
-    ) {
-      overrides = validated(value);
-    }
+    overrides = overridesIn(JSON.parse(raw || 'null'));
   } catch {}
+  if (
+    !overrides.aiPanel &&
+    localStorage.getItem(LEGACY_AI_PANEL_KEY) === 'true'
+  )
+    overrides = { ...overrides, aiPanel: 'on' };
   return { ...browserDefaults(), ...overrides };
 }
 
@@ -72,6 +84,12 @@ function publish(preferences: Readonly<Preferences>, status: PreferenceStatus) {
     resolvedTheme = media?.matches ? 'dark' : 'light';
   document.documentElement.dataset.theme = resolvedTheme;
   document.documentElement.style.colorScheme = resolvedTheme;
+  if (preferences.textSize === 'standard')
+    delete document.documentElement.dataset.textSize;
+  else document.documentElement.dataset.textSize = preferences.textSize;
+  if (preferences.reduceMotion === 'on')
+    document.documentElement.dataset.motion = 'reduce';
+  else delete document.documentElement.dataset.motion;
   document
     .querySelector('meta[name="color-scheme"]')
     ?.setAttribute(
@@ -110,11 +128,51 @@ function load() {
 function initialize() {
   if (typeof window === 'undefined') return false;
   media ??= window.matchMedia(THEME_MEDIA_QUERY);
-  if (!initialized) load();
+  if (!initialized) {
+    load();
+    syncWithDatabase();
+  }
   return true;
 }
 
+// localStorage leads because the first paint has to read it synchronously. The
+// settings database keeps the durable copy and gives it back if that is lost.
+function syncWithDatabase() {
+  let raw: string | null;
+  try {
+    raw = window.localStorage.getItem(PREFERENCES_KEY);
+  } catch {
+    return;
+  }
+  if (raw) {
+    try {
+      saveToDatabase(JSON.parse(raw));
+    } catch {}
+    return;
+  }
+  const before = changes;
+  readSetting(PREFERENCES_KEY)
+    .then((entry) => {
+      const overrides = overridesIn(entry);
+      if (
+        changes === before &&
+        Object.keys(overrides).length > 0 &&
+        window.localStorage.getItem(PREFERENCES_KEY) === null
+      )
+        updatePreferences(overrides);
+    })
+    .catch(() => {});
+}
+
+function saveToDatabase(entry: Record<string, unknown> | null) {
+  (entry
+    ? writeSetting(PREFERENCES_KEY, entry)
+    : removeSetting(PREFERENCES_KEY)
+  ).catch(() => {});
+}
+
 function persist() {
+  changes += 1;
   let status: PreferenceStatus = 'not saved';
   try {
     const entry: Record<string, unknown> = { v: PREFERENCES_VERSION };
@@ -123,9 +181,12 @@ function persist() {
       if (snapshot.preferences[key] !== defaults[key])
         entry[key] = snapshot.preferences[key];
     }
-    if (pendingReset || Object.keys(entry).length === 1)
-      window.localStorage.removeItem(PREFERENCES_KEY);
+    const empty = pendingReset || Object.keys(entry).length === 1;
+    if (empty) window.localStorage.removeItem(PREFERENCES_KEY);
     else window.localStorage.setItem(PREFERENCES_KEY, JSON.stringify(entry));
+    if (window.localStorage.getItem(LEGACY_AI_PANEL_KEY) !== null)
+      window.localStorage.removeItem(LEGACY_AI_PANEL_KEY);
+    saveToDatabase(empty ? null : entry);
     status = pendingReset ? 'reset' : 'saved';
     pendingReset = false;
   } catch {}
@@ -144,6 +205,7 @@ function onStorage(event: StorageEvent) {
   } catch {
     return;
   }
+  changes += 1;
   // Re-read: a queued event may predate a more recent local or remote write.
   load();
 }
@@ -167,11 +229,11 @@ export function subscribePreferences(listener: () => void) {
   };
 }
 
-export function updatePreferences(changes: Partial<Preferences>) {
+export function updatePreferences(next: Partial<Preferences>) {
   if (!initialize()) return;
   // Preserve writes from other tabs even before their storage event arrives.
   if (snapshot.status !== 'not saved') load();
-  const updates = validated(changes);
+  const updates = validated(next);
   if (Object.keys(updates).length === 0) return;
   pendingReset = false;
   publish({ ...snapshot.preferences, ...updates }, 'not saved');

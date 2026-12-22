@@ -44,3 +44,24 @@ export function drepPictureSrc(contentUrl: unknown): string | undefined {
     return undefined;
   }
 }
+
+/**
+ * The picture a DRep row publishes, for DRepAvatar's `contentUrl`: null when it
+ * has none to show, undefined when the row left its metadata out (search hits
+ * do) and the avatar must look it up.
+ */
+export function drepRowPicture(row: {
+  metadataStatus?: string | null;
+  metadata?: unknown;
+}): unknown {
+  if (
+    row.metadataStatus === 'unavailable' ||
+    row.metadataStatus === 'unverified'
+  )
+    return null;
+  if (!row.metadata) return row.metadataStatus === 'loaded' ? undefined : null;
+  const { json_metadata: document } = row.metadata as {
+    json_metadata?: { body?: { image?: { contentUrl?: unknown } } } | null;
+  };
+  return document?.body?.image?.contentUrl ?? null;
+}

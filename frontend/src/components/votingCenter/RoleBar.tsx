@@ -46,7 +46,7 @@ export function ChooseRole({
               data-testid="choose-role"
               onClick={() => openWalletMenu('roles')}
             >
-              {t('choose')}
+              {t('menu')}
             </Button>
           </div>
         </>
