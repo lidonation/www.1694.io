@@ -251,6 +251,10 @@ describe('governance action preference activation (#424)', () => {
         });
         cy.get('[data-wallet-trigger]:visible').click();
         cy.contains('[role=menuitem]', 'Preferences').click();
+        cy.contains(
+          '[role=dialog] h4 button',
+          'Governance action view',
+        ).click();
         cy.get('[role=dialog] [role=radiogroup]')
           .filter(
             (_, el) =>
@@ -264,7 +268,8 @@ describe('governance action preference activation (#424)', () => {
           '[role=dialog]',
           'Action links show the 1694.io page first, then GovTool. Where there is room for one link, it opens GovTool.',
         ).should('be.visible');
-        cy.contains('[role=dialog] button', 'Done').click();
+        cy.press(Cypress.Keyboard.Keys.ESC);
+        cy.get('[role=dialog]').should('not.exist');
         cy.press(Cypress.Keyboard.Keys.ESC);
         cy.get('[role=menu]').should('not.exist');
         cy.contains('article', 'The on-chain mandate title').within(() => {

@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
+import { usePreferences } from '@/hooks/usePreferences';
+import { getPreferencesSnapshot } from '@/lib/preferences/store';
 
 /** Models with a single-record page that the global search can return. */
 export const visitKinds = [
@@ -61,11 +63,12 @@ function write(visits: RecentVisit[]) {
   window.dispatchEvent(new Event(EVENT));
 }
 
-/** Records a visit, newest first, one entry per page, at most eight. */
+/** Records a visit, newest first, one entry per page, at most eight, unless Preferences turns it off. */
 export function trackVisit(
   entry: Omit<RecentVisit, 'visitedAt'>,
   now = Date.now(),
 ) {
+  if (getPreferencesSnapshot().preferences.recentVisits === 'off') return;
   const parsed = visit.safeParse({ ...entry, visitedAt: now });
   if (!parsed.success) return;
   const rest = readRecentVisits().filter((item) => item.href !== entry.href);
@@ -92,8 +95,15 @@ function subscribe(onChange: () => void) {
   };
 }
 
-export function useRecentVisits() {
+/** Every remembered page, even while Preferences keeps the list out of search. */
+export function useStoredVisits() {
   return useSyncExternalStore(subscribe, readRecentVisits, () => empty);
+}
+
+export function useRecentVisits() {
+  const { preferences } = usePreferences();
+  const visits = useStoredVisits();
+  return preferences.recentVisits === 'on' ? visits : empty;
 }
 
 const detailRoutes: { kind: VisitKind; pattern: RegExp }[] = [

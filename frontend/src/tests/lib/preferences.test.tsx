@@ -147,6 +147,10 @@ test('sparse writes apply all choices at once across hook consumers', () => {
       dates: 'relative',
       timeOfDay: 'local',
       adaHandles: 'hide',
+      textSize: 'large',
+      reduceMotion: 'on',
+      aiPanel: 'on',
+      recentVisits: 'off',
     }),
   );
   expect(second.result.current.preferences).toEqual(

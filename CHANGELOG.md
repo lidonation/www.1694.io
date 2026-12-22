@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Added
+
+- Preferences opens full width, with search, a filter for what you changed and Expand all
+- New preferences: text size, reduce motion, open the AI drafting panel and remember pages you visit
+- Site settings are also kept in one browser database, so they survive cleared local storage
+
 ## [v2.45.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.45.0) 2026-12-22
 
 ## [v2.44.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.44.0) 2026-12-22

@@ -1,6 +1,7 @@
 'use client';
 import { motion, useSpring, useTransform } from 'motion/react';
 import { useEffect } from 'react';
+import { prefersReducedMotion } from '@/lib/motion';
 
 interface AnimatedCounterProps {
   value: number;
@@ -47,7 +48,8 @@ export const AnimatedCounter = ({
   );
 
   useEffect(() => {
-    spring.set(value);
+    if (prefersReducedMotion()) spring.jump(value);
+    else spring.set(value);
   }, [spring, value]);
 
   const style = {

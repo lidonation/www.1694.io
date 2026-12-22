@@ -2,6 +2,8 @@ import { locales, type Locale } from '@/constants/locales';
 
 export const PREFERENCES_KEY = '1694.preferences';
 export const PREFERENCES_VERSION = 1;
+/** Where the AI drafting panel kept its own state before it was a preference. */
+export const LEGACY_AI_PANEL_KEY = 'voting-center-ai-panel-open';
 export const preferenceOptions = {
   explorer: ['cardanoscan', 'cexplorer', 'adastat'],
   governanceActionView: ['1694', 'govtool', 'adastat'],
@@ -11,6 +13,10 @@ export const preferenceOptions = {
   dates: ['date', 'relative'],
   timeOfDay: ['utc', 'local'],
   adaHandles: ['show', 'hide'],
+  textSize: ['standard', 'large', 'largest'],
+  reduceMotion: ['off', 'on'],
+  aiPanel: ['off', 'on'],
+  recentVisits: ['on', 'off'],
 } as const;
 
 export type Preferences = {
@@ -36,5 +42,9 @@ export function defaultPreferences(
     dates: preferenceOptions.dates[0],
     timeOfDay: preferenceOptions.timeOfDay[0],
     adaHandles: preferenceOptions.adaHandles[0],
+    textSize: preferenceOptions.textSize[0],
+    reduceMotion: preferenceOptions.reduceMotion[0],
+    aiPanel: preferenceOptions.aiPanel[0],
+    recentVisits: preferenceOptions.recentVisits[0],
   };
 }

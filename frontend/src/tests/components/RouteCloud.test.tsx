@@ -82,7 +82,14 @@ test('restoring before the first frame stays static without delaying the next se
   );
 });
 
-test('reduced motion stays static', () => {
+test('reduced motion stays static, from the device or from Preferences', () => {
   mount(false)('/en/analytics');
   expect(animate).not.toHaveBeenCalled();
+  document.documentElement.dataset.motion = 'reduce';
+  try {
+    mount(true)('/en/analytics');
+    expect(animate).not.toHaveBeenCalled();
+  } finally {
+    delete document.documentElement.dataset.motion;
+  }
 });

@@ -296,7 +296,7 @@ describe('shared header', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Wallet' }));
     expect(state.openModal).not.toHaveBeenCalled();
     fireEvent.click(
-      await screen.findByRole('menuitem', { name: /^Voting and survey roles/ }),
+      await screen.findByRole('menuitem', { name: /^Sign into one or more roles/ }),
     );
     fireEvent.click(await screen.findByRole('menuitem', { name: /^DRep/ }));
     expect(state.openModal).toHaveBeenCalledWith('LOGIN', {

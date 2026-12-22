@@ -10,23 +10,28 @@ import {
 import { beforeEach, afterEach, expect, test, vi } from 'vitest';
 import { PreferencesDialog } from '@/components/preferences/PreferencesDialog';
 import { PreferencesEntry } from '@/components/preferences/PreferencesEntry';
+import { expandAllSetting } from '@/components/preferences/PreferencesList';
 import { closePreferences } from '@/components/preferences/dialogState';
 import {
   getPreferencesSnapshot,
+  resetPreferences,
   updatePreferences,
 } from '@/lib/preferences/store';
 import { defaultPreferences, PREFERENCES_KEY } from '@/lib/preferences/types';
 import { externalConfig } from '@/lib/external/config';
-import { externalUrl } from '@/lib/external/urls';
+import { readRecentVisits, trackVisit } from '@/lib/recentVisits';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
 
 const navigate = vi.hoisted(() => vi.fn());
 vi.mock('@/navigation', () => ({
+  Link: (props: React.ComponentProps<'a'>) => <a {...props} />,
   usePathname: () => '/dreps/list',
   useRouter: () => ({ replace: navigate }),
 }));
 beforeEach(() => {
   localStorage.clear();
+  resetPreferences();
+  expandAllSetting.set(false);
   closePreferences();
   navigate.mockClear();
   window.history.replaceState(null, '', '/en/dreps/list?search=ada#votes');
@@ -54,6 +59,22 @@ async function open(available?: boolean) {
   const dialog = await screen.findByRole('dialog', { name: 'Preferences' });
   return { ...view, dialog, opener };
 }
+async function openAll(available?: boolean) {
+  const view = await open(available);
+  await expandAll();
+  return view;
+}
+async function expandAll() {
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Expand all' }));
+  });
+}
+const row = (name: string) =>
+  screen.getByRole('button', { name: new RegExp(`^${name}`) });
+const rows = () =>
+  screen
+    .getAllByRole('heading', { level: 4 })
+    .map((heading) => within(heading).getByRole('button'));
 async function choose(group: string, choice: string) {
   const radio = within(
     screen.getByRole('radiogroup', { name: group }),
@@ -65,29 +86,42 @@ async function choose(group: string, choice: string) {
   return radio;
 }
 
-test('eight ordered groups, privacy, labelled chips and examples; no save button or route', async () => {
+test('lists every preference by section with its current value, collapsed, and has no save button or route', async () => {
   const { dialog } = await open();
   expect(
     within(dialog)
-      .getAllByRole('radiogroup')
-      .map(
-        (x) =>
-          x.getAttribute('aria-labelledby') &&
-          document.getElementById(x.getAttribute('aria-labelledby')!)
-            ?.textContent,
-      ),
+      .getAllByRole('heading', { level: 3 })
+      .map((heading) => heading.textContent),
   ).toEqual([
-    'Block explorer',
-    'Governance action view',
-    'Theme',
-    'Ada amounts',
-    'Dates',
-    'Time of day',
-    'ADA Handles',
+    'Appearance',
+    'Amounts and dates',
+    'Links',
+    'Voting Center',
+    'Notifications',
+    'This device',
   ]);
-  expect(
-    within(dialog).getByRole('combobox', { name: 'Language' }),
-  ).toBeInTheDocument();
+  for (const name of [
+    'Theme System',
+    'Language English',
+    'Text size Standard',
+    'Reduce motion Off',
+    'Ada amounts Full',
+    'Dates Date',
+    'Time of day UTC',
+    'ADA Handles On',
+    'Block explorer Cardanoscan',
+    'Governance action view 1694.io',
+    'Open the AI drafting panel Off',
+    'What goes where',
+    'Remember pages you visit On',
+    'Recently visited None',
+  ])
+    expect(within(dialog).getByRole('button', { name })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+  expect(rows()).toHaveLength(14);
+  expect(within(dialog).queryByRole('radiogroup')).toBeNull();
   expect(
     within(dialog).getByText(/nothing is sent to 1694.io/),
   ).toBeInTheDocument();
@@ -95,21 +129,129 @@ test('eight ordered groups, privacy, labelled chips and examples; no save button
     within(dialog).queryByRole('button', { name: /^Save$/ }),
   ).not.toBeInTheDocument();
   expect(window.location.href).toMatch(/\/en\/dreps\/list\?search=ada#votes$/);
-  expect(within(dialog).getAllByText(/^Example:/)).toHaveLength(4);
   await expectNoAxeViolations(dialog);
 });
 
-test('with ADA Handles switched off for the site, the ADA Handles group is not offered', async () => {
+test('Expand all opens every row, single rows still close, and Collapse all closes the rest', async () => {
+  const { dialog } = await openAll();
+  expect(within(dialog).getAllByRole('radiogroup')).toHaveLength(7);
+  expect(within(dialog).getAllByRole('switch')).toHaveLength(4);
+  expect(within(dialog).getAllByText(/^Example:/)).toHaveLength(4);
+  await expectNoAxeViolations(dialog);
+  await act(async () => {
+    fireEvent.click(row('Theme'));
+  });
+  expect(row('Theme')).toHaveAttribute('aria-expanded', 'false');
+  expect(row('Dates')).toHaveAttribute('aria-expanded', 'true');
+  await expandAll();
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
+  });
+  for (const button of rows())
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('Expand all is remembered the next time Preferences opens', async () => {
+  const { opener } = await openAll();
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  fireEvent.click(opener);
+  await screen.findByRole('dialog');
+  for (const button of rows())
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('search finds a row by name, section, help or choice, and says when nothing matches', async () => {
+  await open();
+  const search = screen.getByRole('searchbox', { name: 'Search preferences' });
+  const find = (value: string) => {
+    fireEvent.change(search, { target: { value } });
+    return screen
+      .queryAllByRole('heading', { level: 4 })
+      .map((heading) => heading.querySelector('span')?.textContent);
+  };
+  expect(find('  EXPLORER ')).toEqual(['Block explorer']);
+  expect(find('dark')).toEqual(['Theme']);
+  expect(find('deutsch')).toEqual(['Language']);
+  expect(find('browser zoom')).toEqual(['Text size']);
+  expect(find('voting center')).toEqual(['Open the AI drafting panel']);
+  expect(find('zzz')).toEqual([]);
+  expect(screen.getByText(messages.preferences.noMatch)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Expand all' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+  expect(rows()).toHaveLength(14);
+});
+
+test('Changed lists only changed rows, and a row returned to its default stays with the focus', async () => {
+  updatePreferences({ dates: 'relative' });
+  await open();
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Changed (1)' }));
+  });
+  expect(rows()).toEqual([row('Dates')]);
+  await act(async () => {
+    fireEvent.click(row('Dates'));
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Back to default' }));
+  });
+  expect(getPreferencesSnapshot().preferences.dates).toBe('date');
+  expect(row('Dates Date')).toHaveFocus();
+  expect(screen.queryByRole('button', { name: 'Back to default' })).toBeNull();
+  const filter = screen.getByRole('button', { name: 'Changed (0)' });
+  await act(async () => {
+    fireEvent.click(filter);
+  });
+  await act(async () => {
+    fireEvent.click(filter);
+  });
+  expect(screen.getByText(messages.preferences.nothingChanged)).toBeVisible();
+});
+
+test('switches save the text and motion, AI panel and visited page choices', async () => {
+  trackVisit({ kind: 'drep', href: '/dreps/ada', title: 'Ada' });
+  await openAll();
+  expect(row('Recently visited 1 page')).toBeVisible();
+  await choose('Text size', 'Largest');
+  for (const name of [
+    'Reduce motion',
+    'Open the AI drafting panel',
+    'Remember pages you visit',
+  ])
+    await act(async () => {
+      fireEvent.click(screen.getByRole('switch', { name }));
+    });
+  expect(getPreferencesSnapshot().preferences).toMatchObject({
+    textSize: 'largest',
+    reduceMotion: 'on',
+    aiPanel: 'on',
+    recentVisits: 'off',
+  });
+  // Pages already remembered can still be cleared while the list is off.
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Clear list' }));
+  });
+  expect(row('Recently visited None')).toBeVisible();
+  expect(readRecentVisits()).toEqual([]);
+});
+
+test('Notification settings opens its page and closes Preferences', async () => {
+  await openAll();
+  const link = screen.getByRole('link', { name: 'Notification settings' });
+  expect(link).toHaveAttribute('href', '/notifications/settings');
+  fireEvent.click(link);
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+});
+
+test('with ADA Handles switched off for the site, the ADA Handles row is not offered', async () => {
   vi.stubEnv('NEXT_PUBLIC_ADA_HANDLE_ENABLED', 'false');
-  const { dialog } = await open();
-  expect(
-    within(dialog).queryByRole('radiogroup', { name: 'ADA Handles' }),
-  ).toBeNull();
-  expect(within(dialog).getAllByRole('radiogroup')).toHaveLength(6);
+  await open();
+  expect(screen.queryByRole('button', { name: /^ADA Handles/ })).toBeNull();
+  expect(rows()).toHaveLength(13);
 });
 
 test('choices save immediately, have a check, announce once per interaction and retain focus; keyboard arrows select', async () => {
-  await open();
+  await openAll();
   const radio = await choose('Block explorer', 'Cexplorer');
   expect(getPreferencesSnapshot().preferences.explorer).toBe('cexplorer');
   expect(JSON.parse(localStorage.getItem(PREFERENCES_KEY)!).explorer).toBe(
@@ -133,7 +275,7 @@ test('choices save immediately, have a check, announce once per interaction and 
 test.each([false, true])(
   'governance choices save independently and descriptions track availability=%s',
   async (available) => {
-    await open(available);
+    await openAll(available);
     const group = screen.getByRole('radiogroup', {
       name: 'Governance action view',
     });
@@ -157,9 +299,6 @@ test.each([false, true])(
       ).toBe(!available);
       if (available) expect(description).toHaveTextContent(/Action links/);
     }
-    const govTool = screen.getByRole('link', { name: /Open GovTool/ });
-    expect(govTool).toHaveAttribute('target', '_blank');
-    expect(govTool).toHaveAttribute('href', externalUrl('govtoolHome'));
   },
 );
 
@@ -167,7 +306,7 @@ test('availability follows the shared governance-page signal when no override is
   const configured = externalConfig.internalPageAvailable;
   externalConfig.internalPageAvailable = true;
   try {
-    await open();
+    await openAll();
     const group = screen.getByRole('radiogroup', {
       name: 'Governance action view',
     });
@@ -180,10 +319,14 @@ test('availability follows the shared governance-page signal when no override is
 });
 
 test('Handle Hide saves immediately and reset and Undo update the example', async () => {
-  const { dialog } = await open();
-  expect(within(dialog).getByRole('radio', { name: 'Show' })).toBeChecked();
+  const { dialog } = await openAll();
+  const handles = screen.getByRole('switch', { name: 'ADA Handles' });
+  expect(handles).toBeChecked();
   expect(within(dialog).getByText('$hopper')).toBeVisible();
-  expect(await choose('ADA Handles', 'Hide')).toBeChecked();
+  await act(async () => {
+    fireEvent.click(handles);
+  });
+  expect(handles).not.toBeChecked();
   expect(JSON.parse(localStorage.getItem(PREFERENCES_KEY)!)).toMatchObject({
     v: 1,
     adaHandles: 'hide',
@@ -197,7 +340,7 @@ test('Handle Hide saves immediately and reset and Undo update the example', asyn
 });
 
 test('reset restores defaults, removes storage and Undo restores all values; Undo ends on close', async () => {
-  const { opener } = await open();
+  const { opener } = await openAll();
   act(() => {
     updatePreferences({
       explorer: 'adastat',
@@ -221,7 +364,7 @@ test('reset restores defaults, removes storage and Undo restores all values; Und
   fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
   expect(getPreferencesSnapshot().preferences).toEqual(previous);
   expect(navigate).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   await waitFor(() =>
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
   );
@@ -233,7 +376,7 @@ test('reset restores defaults, removes storage and Undo restores all values; Und
 });
 
 test('storage failure explains lifetime, keeps the selected choice and Retry recovers', async () => {
-  await open();
+  await openAll();
   const write = vi
     .spyOn(Storage.prototype, 'setItem')
     .mockImplementation(() => {
@@ -259,7 +402,7 @@ test('storage failure explains lifetime, keeps the selected choice and Retry rec
 });
 
 test('Escape closes without navigation and returns focus', async () => {
-  const { opener } = await open();
+  const { opener } = await openAll();
   fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
   await waitFor(() =>
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
@@ -269,7 +412,7 @@ test('Escape closes without navigation and returns focus', async () => {
 });
 
 test('language preserves same path/query/fragment and the open dialog survives a locale layout remount', async () => {
-  const { unmount } = await open();
+  const { unmount } = await openAll();
   fireEvent.click(screen.getByRole('combobox', { name: 'Language' }));
   await act(async () => {
     fireEvent.click(await screen.findByRole('option', { name: 'Kiswahili' }));
@@ -318,7 +461,7 @@ test('Undo restores an explicit URL locale even when the saved language had anot
 });
 
 test('failed Reset removal retains defaults and Undo while Retry recovers the removal', async () => {
-  await open();
+  await openAll();
   await choose('Governance action view', 'GovTool');
   const remove = vi
     .spyOn(Storage.prototype, 'removeItem')
@@ -344,7 +487,7 @@ test('failed Reset removal retains defaults and Undo while Retry recovers the re
 });
 
 test('Reset Undo remains available through further changes until the dialog closes', async () => {
-  await open();
+  await openAll();
   await choose('Block explorer', 'Cexplorer');
   fireEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }));
   await choose('Governance action view', 'GovTool');
@@ -361,7 +504,7 @@ test('Reset Undo remains available through further changes until the dialog clos
 
 // The catalog guards in messages.test.tsx reject English copies; this checks the rendered dialog.
 const draftedChoices = Object.keys(messages.preferences.choices).filter(
-  (choice) => choice !== 'utc',
+  (choice) => !['utc', 'on', 'off'].includes(choice),
 ) as (keyof typeof messages.preferences.choices)[];
 
 test.each(['de', 'ja'] as const)(
@@ -377,6 +520,16 @@ test.each(['de', 'ja'] as const)(
     );
     fireEvent.click(screen.getByRole('button', { name: p.title }));
     const dialog = await screen.findByRole('dialog', { name: p.title });
+    await act(async () => {
+      fireEvent.click(
+        within(dialog).getByRole('button', { name: p.expandAll }),
+      );
+    });
+    expect(
+      within(dialog).getByRole('button', {
+        name: `${p.reduceMotion} ${p.choices.off}`,
+      }),
+    ).toBeInTheDocument();
     const theme = within(dialog).getByRole('radiogroup', { name: p.theme });
     await act(async () => {
       fireEvent.click(
@@ -399,7 +552,7 @@ test.each(['de', 'ja'] as const)(
 
 test('live default uses exact sentences for every saved choice, never the temporary fallback', async () => {
   expect(externalConfig.internalPageAvailable).toBe(true);
-  await open();
+  await openAll();
   for (const [label, value] of [
     ['1694.io', '1694'],
     ['GovTool', 'govtool'],
@@ -407,8 +560,8 @@ test('live default uses exact sentences for every saved choice, never the tempor
   ] as const) {
     await choose('Governance action view', label);
     expect(
-      screen.getByText(messages.preferences.governanceAvailable[value]),
-    ).toBeVisible();
+      screen.getAllByText(messages.preferences.governanceAvailable[value]),
+    ).not.toHaveLength(0);
     expect(
       screen.queryByText(messages.preferences.governanceUnavailable),
     ).toBeNull();

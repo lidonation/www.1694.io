@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { motion } from 'motion/react';
+import { prefersReducedMotion } from '@/lib/motion';
 
 interface HoverLinkChipProps {
   children?: React.ReactNode;
@@ -25,7 +26,7 @@ const HoverLinkChip = ({
     >
       {isHovered && (
         <MotionDiv
-          initial={{ opacity: 0, y: -10 }}
+          initial={prefersReducedMotion() ? false : { opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.2 }}

@@ -46,6 +46,7 @@ export function RouteCloud() {
         same ||
         back ||
         !motion.matches ||
+        document.documentElement.dataset.motion === 'reduce' ||
         !destinations.has(path) ||
         document.querySelector('main [data-system-page]') ||
         (first &&
