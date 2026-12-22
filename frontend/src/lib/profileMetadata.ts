@@ -39,7 +39,7 @@ export async function profileTabMetadata(
   const [t, result, hash] = await Promise.all([
     getTranslations({ locale }),
     loadPublicDRep(drepid),
-    ogId ? getOgImageHash('drep', ogId) : null,
+    ogId ? getOgImageHash('drep', ogId, locale) : null,
   ]);
   const tabName = t(`profileFrame.tabs.${tab}`);
   if (result.status !== 'found') {

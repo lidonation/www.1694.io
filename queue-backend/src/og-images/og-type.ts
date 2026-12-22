@@ -2,7 +2,9 @@ import type { OgNode } from './kit/node';
 import {
   assertOgTypesMatch,
   DEFAULT_OG_THROTTLE_MS,
+  OG_DEFAULT_LOCALE,
   OG_TYPE_NAMES,
+  type OgLocale,
 } from './queue';
 
 /** A satori element, built with the kit (`./kit`). */
@@ -17,8 +19,13 @@ export type OgTypeDefinition<T = unknown> = {
   type: string;
   /** Bump when the image for this type changes, so every hash moves. */
   version?: number;
-  /** The figure model, or null when the object is gone or not public. */
+  /** The English figure model, or null when the object is gone or not public. */
   load(id: string): Promise<T | null>;
+  /**
+   * Reads the object once and builds its figure model in any language, so all
+   * of an object's images show the same figures. Null like `load`.
+   */
+  source(id: string): Promise<OgModel<T> | null>;
   /** Exactly the values the image shows; the hash covers nothing else. */
   hashInput(data: T): unknown;
   cadence: {
@@ -41,10 +48,30 @@ export type OgTypeDefinition<T = unknown> = {
    * then refreshes only the ones that already have a stored image.
    */
   backfillIds?(): Promise<string[]>;
-  render(data: T): OgNode;
+  render(data: T, locale?: OgLocale): OgNode;
 };
 
-export const defineOgType = <T>(definition: OgTypeDefinition<T>) => definition;
+/** One object's figure model, formatted and worded for a language. */
+export type OgModel<T> = (locale: OgLocale) => T;
+
+type OgTypeInput<T> = Omit<OgTypeDefinition<T>, 'load' | 'source'> &
+  (Pick<OgTypeDefinition<T>, 'source'> | Pick<OgTypeDefinition<T>, 'load'>);
+
+/** A type with one model for every language may give `load` instead of `source`. */
+export function defineOgType<T>(input: OgTypeInput<T>): OgTypeDefinition<T> {
+  if ('source' in input)
+    return {
+      ...input,
+      load: async (id) => (await input.source(id))?.(OG_DEFAULT_LOCALE) ?? null,
+    };
+  return {
+    ...input,
+    async source(id) {
+      const data = await input.load(id);
+      return data === null || data === undefined ? null : () => data;
+    },
+  };
+}
 
 /** DI token for the registered types (`./types`). */
 export const OG_TYPES = Symbol('OG_TYPES');

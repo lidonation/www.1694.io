@@ -65,7 +65,7 @@ export async function noteDetailMetadata(
   // Only a public note has its own image (#800); the rest keep the branded card.
   const [messages, hash] = await Promise.all([
     getLocaleMessages(locale),
-    readable ? getOgImageHash('note', noteid) : null,
+    readable ? getOgImageHash('note', noteid, locale) : null,
   ]);
   const t = createTranslator({ locale, messages, namespace: 'noteDetail' });
   const title = readable ? result.note.title : t('note');

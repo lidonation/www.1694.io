@@ -67,11 +67,19 @@ async function readCapped(response: Response, max: number) {
   return Buffer.concat(chunks);
 }
 
-/** An SVG document by its opening tag; only for files the site ships itself. */
-const isSvg = (bytes: Uint8Array) =>
-  /^\uFEFF?\s*(?:(?:<\?xml|<!DOCTYPE svg)[^>]*>\s*|<!--[\s\S]*?-->\s*)*<svg[\s>]/.test(
-    Buffer.from(bytes).toString('utf8', 0, 1024),
+/**
+ * An SVG document by its opening tag; only for files the site ships itself.
+ * satori throws on one without a size, which would fail the whole card.
+ */
+function isSvg(bytes: Uint8Array) {
+  const tag =
+    /^\uFEFF?\s*(?:(?:<\?xml|<!DOCTYPE svg)[^>]*>\s*|<!--[\s\S]*?-->\s*)*<svg(\s[^>]*)>/.exec(
+      Buffer.from(bytes).toString('utf8', 0, 4096),
+    )?.[1] ?? '';
+  return (
+    /\sviewBox=/.test(tag) || (/\swidth=/.test(tag) && /\sheight=/.test(tag))
   );
+}
 
 /**
  * The response as a `data:` URI the kit can draw, or null when it is missing,

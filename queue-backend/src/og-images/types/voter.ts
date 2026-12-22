@@ -13,8 +13,13 @@ import {
   truncate,
   type OgTone,
 } from '../kit';
+import { ogText, type OgText } from '../og-text';
 import { defineOgType } from '../og-type';
-import { VOTER_OG_THROTTLE_MS } from '../queue';
+import {
+  VOTER_OG_THROTTLE_MS,
+  OG_DEFAULT_LOCALE,
+  type OgLocale,
+} from '../queue';
 
 /**
  * Voter page preview images (#799), drawn to the Penpot board "OG — Voter"
@@ -33,17 +38,12 @@ export const VOTER_OG = 'voter';
 type DelegationKind =
   'drep' | 'always_abstain' | 'always_no_confidence' | 'none';
 
-const STATUS: Record<DelegationKind, { label: string; tone: OgTone }> = {
-  drep: { label: 'Delegated', tone: 'ok' },
-  always_abstain: { label: 'Always abstain', tone: 'info' },
-  always_no_confidence: { label: 'No confidence', tone: 'warn' },
-  none: { label: 'Not delegated', tone: 'bad' },
-};
-
-/** The page's own words for the automatic options (`voter.abstain` / `voter.noConfidence`). */
-const AUTOMATIC: Partial<Record<DelegationKind, string>> = {
-  always_abstain: 'Always Abstain',
-  always_no_confidence: 'Always No Confidence',
+/** Chip colour by delegation; the words are in `../messages`. */
+const TONE: Record<DelegationKind, OgTone> = {
+  drep: 'ok',
+  always_abstain: 'info',
+  always_no_confidence: 'warn',
+  none: 'bad',
 };
 
 /** The slice of `GET /voters/:id` the image shows. */
@@ -108,12 +108,19 @@ const shortDRepId = (id: string) =>
  * the delegation could not be read, so the job retries and the last image
  * stays rather than claiming the voter is not delegated.
  */
-export function voterOg(id: string, record: VoterRecord): VoterOg | null {
+export function voterOg(
+  id: string,
+  record: VoterRecord,
+  locale: OgLocale = OG_DEFAULT_LOCALE,
+): VoterOg | null {
   if (record.stake_address !== id) return null;
   const { kind, drep_id, source } = record.current_delegation;
   if (source === 'unavailable')
     throw new Error(`Delegation of ${id} is unavailable`);
-  let target: string | null = AUTOMATIC[kind] ?? null;
+  let target: string | null =
+    kind === 'always_abstain' || kind === 'always_no_confidence'
+      ? ogText(locale)(`voter.target.${kind}`)
+      : null;
   if (kind === 'drep' && drep_id) {
     const current = record.delegationHistory.find(
       (entry) => entry.is_current && entry.drep_id === drep_id,
@@ -124,35 +131,38 @@ export function voterOg(id: string, record: VoterRecord): VoterOg | null {
     shortAddress: shortStakeAddress(id),
     kind,
     target,
-    stake: adaValue(record.total_stake, 'en', 'short', 'headline'),
+    stake: adaValue(record.total_stake, locale, 'short', 'headline'),
   };
 }
 
-const subtitle = ({ kind, target }: VoterOg) =>
+const subtitle = ({ kind, target }: VoterOg, t: OgText) =>
   kind === 'none' || !target
-    ? 'Not delegated to a DRep'
-    : `Delegated to ${target}`;
+    ? t('voter.notDelegated')
+    : t('voter.delegatedTo', { target });
 
-export function renderVoter(data: VoterOg) {
-  const status = STATUS[data.kind];
+export function renderVoter(
+  data: VoterOg,
+  locale: OgLocale = OG_DEFAULT_LOCALE,
+) {
+  const t = ogText(locale);
   return ogFrame({
-    section: 'Voter',
+    section: t('voter'),
     children: [
       row(
         // The board's ADA mark: a voter has no name or photo to show.
         avatar({ name: data.shortAddress, glyph: '₳' }),
         column(
-          statusChip(status.label, status.tone),
-          title(data.shortAddress, truncate(subtitle(data), 60)),
+          statusChip(t(`voter.status.${data.kind}`), TONE[data.kind]),
+          title(data.shortAddress, truncate(subtitle(data, t), 60)),
         ),
       ),
       spacer(),
       row(
         figureSlot({
-          label: 'Delegation target',
+          label: t('voter.delegationTarget'),
           value: data.target ? truncate(data.target, 24) : '—',
         }),
-        figureSlot({ label: 'Stake', value: data.stake }),
+        figureSlot({ label: t('voter.stake'), value: data.stake }),
       ),
     ],
   });
@@ -195,10 +205,11 @@ export function backendVoterReader(
 export function voterType(reader: VoterReader = backendVoterReader()) {
   return defineOgType<VoterOg>({
     type: VOTER_OG,
-    async load(id) {
+    async source(id) {
       if (canonicalStakeAddress(id) !== id) return null;
       const record = await reader.record(id);
-      return record ? voterOg(id, record) : null;
+      if (!record || !voterOg(id, record)) return null;
+      return (locale) => voterOg(id, record, locale);
     },
     hashInput: (data) => data,
     // The backend queues a render on a delegation change and sweeps stored

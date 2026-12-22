@@ -111,6 +111,7 @@ describe('OG render runner', () => {
       'x',
       expect.stringMatching(/^[0-9a-f]{32}$/),
       Buffer.from('png'),
+      'en',
     );
   });
 

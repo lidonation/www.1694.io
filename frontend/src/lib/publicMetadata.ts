@@ -122,7 +122,9 @@ export function publicOgMetadata({
   card,
   readable = true,
 }: PublicOgInput): Pick<Metadata, 'openGraph' | 'twitter'> {
-  const chosen = readable ? (card ?? resolveOgImage(image)) : OG_FALLBACK_IMAGE;
+  const chosen = readable
+    ? (card ?? resolveOgImage(image, locale))
+    : OG_FALLBACK_IMAGE;
   const images = [{ ...chosen }];
   return {
     openGraph: {

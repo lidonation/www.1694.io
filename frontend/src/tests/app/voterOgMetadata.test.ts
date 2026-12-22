@@ -29,7 +29,7 @@ beforeEach(() => m.ogHash.mockReset().mockResolvedValue(null));
 test('points shared voter links at the stored image under its stake address', async () => {
   m.ogHash.mockResolvedValue(HASH);
   const result = await metadata(ADDRESS);
-  expect(m.ogHash).toHaveBeenCalledWith('voter', ADDRESS);
+  expect(m.ogHash).toHaveBeenCalledWith('voter', ADDRESS, 'en');
   const image = `/og/voter/${ADDRESS}/${HASH}.png`;
   expect(result.openGraph?.images).toEqual([
     { url: image, width: 1200, height: 630, alt: ADDRESS },
@@ -48,7 +48,7 @@ test('points shared voter links at the stored image under its stake address', as
 test('keys a hex address by its bech32 spelling, so one voter has one image', async () => {
   m.ogHash.mockResolvedValue(HASH);
   await metadata(HEX);
-  expect(m.ogHash).toHaveBeenCalledWith('voter', ADDRESS);
+  expect(m.ogHash).toHaveBeenCalledWith('voter', ADDRESS, 'en');
 });
 
 test('uses the branded card until an image is stored', async () => {

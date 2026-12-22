@@ -6,6 +6,8 @@ import { OgRenderRunner } from './og-render';
 import { OgRenderer } from './og-renderer';
 import { OG_TYPES, OgTypeRegistry, type OgTypeDefinition } from './og-type';
 import {
+  OG_DEFAULT_LOCALE,
+  OG_LOCALES,
   OG_QUEUE,
   OG_RENDER_JOB,
   OG_SWEEP_JOB,
@@ -70,6 +72,7 @@ export class OgImagesWorker extends WorkerHost implements OnModuleInit {
       store,
       new OgRenderer(),
       queue as never,
+      OG_LOCALES.filter((locale) => locale !== OG_DEFAULT_LOCALE),
     );
   }
 
@@ -90,7 +93,8 @@ export class OgImagesWorker extends WorkerHost implements OnModuleInit {
       return this.runner.sweep(job.data as OgSweepJob);
     if (job.name !== OG_RENDER_JOB) return { skipped: 'unknown-job' };
     const result = await this.runner.render(job.data as OgRenderJob);
-    if ('rendered' in result)
+    // A backfill of finished objects draws translations only.
+    if ('rendered' in result || result.translated)
       this.logger.log(JSON.stringify({ action: 'og_rendered', ...result }));
     return result;
   }

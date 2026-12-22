@@ -4,6 +4,7 @@ import {
   Header,
   NotFoundException,
   Param,
+  Query,
   Req,
   Res,
 } from '@nestjs/common';
@@ -11,12 +12,15 @@ import type { Request, Response } from 'express';
 import { pipeline } from 'node:stream/promises';
 import {
   IMMUTABLE_CACHE,
+  OG_DEFAULT_LOCALE,
   OG_FALLBACK_PATH,
   REDIRECT_CACHE,
-  ogHashSchema,
   ogIdSchema,
   ogImagePath,
+  ogLocaleSchema,
   ogTypeSchema,
+  parseOgFile,
+  type OgLocale,
 } from './og-images.contract';
 import { OgImagesService } from './og-images.service';
 
@@ -34,14 +38,34 @@ export class OgImagesController {
       throw new NotFoundException();
   }
 
+  /** The image in the asked language, or in the default one until it is drawn. */
+  private async current(type: string, id: string, locale: OgLocale) {
+    const record = await this.images.latest(type, id, locale);
+    return record || locale === OG_DEFAULT_LOCALE
+      ? record
+      : this.images.latest(type, id);
+  }
+
   /** Latest hash for page metadata; 404 until a render exists. */
   @Get(':type/:id')
   @Header('Cache-Control', 'public, max-age=60')
-  async latest(@Param('type') type: string, @Param('id') id: string) {
+  async latest(
+    @Param('type') type: string,
+    @Param('id') id: string,
+    @Query('locale') locale?: string,
+  ) {
     this.object(type, id);
-    const record = await this.images.latest(type, id);
+    const asked = ogLocaleSchema.safeParse(locale);
+    const record = await this.current(
+      type,
+      id,
+      asked.success ? asked.data : OG_DEFAULT_LOCALE,
+    );
     if (!record) throw new NotFoundException();
-    return { ...record, path: ogImagePath(type, id, record.hash) };
+    return {
+      ...record,
+      path: ogImagePath(type, id, record.hash, record.locale),
+    };
   }
 
   @Get(':type/:id/:file')
@@ -53,16 +77,17 @@ export class OgImagesController {
     @Res() response: Response,
   ) {
     this.object(type, id);
-    const hash = file.endsWith('.png') ? file.slice(0, -4) : '';
-    if (!ogHashSchema.safeParse(hash).success) throw new NotFoundException();
-    const record = await this.images.latest(type, id);
+    const asked = parseOgFile(file);
+    if (!asked) throw new NotFoundException();
+    const { hash, locale } = asked;
+    const record = await this.current(type, id, locale);
     const redirect = (location: string) => {
       response.setHeader('Cache-Control', REDIRECT_CACHE);
       response.redirect(302, location);
     };
     if (!record) return redirect(OG_FALLBACK_PATH);
-    if (record.hash !== hash)
-      return redirect(ogImagePath(type, id, record.hash));
+    if (record.hash !== hash || record.locale !== locale)
+      return redirect(ogImagePath(type, id, record.hash, record.locale));
     const etag = `"${hash}"`;
     if (matchesEtag(request.headers['if-none-match'], hash)) {
       response.setHeader('Cache-Control', IMMUTABLE_CACHE);
