@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A searchable Sitemap page at `/sitemap`, linked from the footer (#817).
 - `sitemap.xml` now lists the Sitemap page and the on-chain and off-chain list pages (#817).
+- Each survey is on one page: results under every question, who answered and the on-chain record, with the closing date and answer button in view on desktop
+- Survey results open by stake when it can be read, with the plain count beside every weighted figure
 - Preferences opens full width, with search, a filter for what you changed and Expand all
 - New preferences: text size, reduce motion, open the AI drafting panel and remember pages you visit
 - Site settings are also kept in one browser database, so they survive cleared local storage
