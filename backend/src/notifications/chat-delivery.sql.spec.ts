@@ -509,6 +509,26 @@ describe.skipIf(!url)('One message per vote per chat (real PostgreSQL)', () => {
     ]);
   });
 
+  it('sends the follower message when the delegator notice covering it parks', async () => {
+    await vote(id, 'drep1a', true);
+    await link(delegator, 'shared');
+    await follow(delegator, 'shared', id);
+    await notice(delegator, 'shared', 'your DRep voted');
+    const delivery = new ChatDelivery(db, 'telegram', fast);
+    const sent: string[] = [];
+    for (let i = 0; i < 2 * CHAT_MAX_ATTEMPTS + 2; i++) {
+      await tick(delivery, (_chat, message) => {
+        if (message === 'your DRep voted') return Promise.resolve(false);
+        sent.push(message);
+        return Promise.resolve(true);
+      });
+      await db.query(
+        'UPDATE notification_telegram_job SET next_attempt_at = now(), claimed_until = NULL WHERE sent_at IS NULL',
+      );
+    }
+    expect(sent).toEqual(['followed drep1a']);
+  });
+
   it('still sends from the second identity when the first one is parked', async () => {
     await vote(id, 'drep1a', true);
     await link(drep, 'shared');
