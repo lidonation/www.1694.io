@@ -182,6 +182,22 @@ test('search finds a row by name, section, help or choice, and says when nothing
   expect(rows()).toHaveLength(14);
 });
 
+test('search follows the page language, not the device language', async () => {
+  const lower = String.prototype.toLocaleLowerCase;
+  vi.spyOn(String.prototype, 'toLocaleLowerCase').mockImplementation(function (
+    this: string,
+    locale,
+  ) {
+    return lower.call(this, locale ?? 'tr');
+  });
+  await open();
+  fireEvent.change(
+    screen.getByRole('searchbox', { name: 'Search preferences' }),
+    { target: { value: 'LINKS' } },
+  );
+  expect(rows()).toHaveLength(2);
+});
+
 test('Changed lists only changed rows, and a row returned to its default stays with the focus', async () => {
   updatePreferences({ dates: 'relative' });
   await open();

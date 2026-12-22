@@ -2,7 +2,7 @@
 
 import { useId, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Accordion,
   AccordionHeader,
@@ -33,6 +33,7 @@ export function PreferencesList({
 }: PreferencesDialogProps & { alert?: ReactNode }) {
   const sections = usePreferenceSections(governanceActionsAvailable);
   const t = useTranslations('preferences');
+  const locale = useLocale();
   const baseId = useId();
   const [query, setQuery] = useState('');
   // Rows stay listed after they return to their default, so nothing moves mid-choice.
@@ -44,7 +45,7 @@ export function PreferencesList({
 
   const rows = sections.flatMap((section) => section.rows);
   const changed = rows.filter((row) => row.onDefault).map((row) => row.id);
-  const words = query.trim().toLocaleLowerCase();
+  const words = query.trim().toLocaleLowerCase(locale);
   const shown = sections
     .map((section) => ({
       ...section,
@@ -53,7 +54,7 @@ export function PreferencesList({
           (!changedOnly || changedOnly.has(row.id) || row.onDefault) &&
           [section.title, row.label, row.help, ...(row.keywords ?? [])]
             .join('\n')
-            .toLocaleLowerCase()
+            .toLocaleLowerCase(locale)
             .includes(words),
       ),
     }))
@@ -116,7 +117,11 @@ export function PreferencesList({
         multiple
         value={open}
         onValueChange={setOpened}
-        className="[&_a]:scroll-mt-32 [&_button]:scroll-mt-32"
+        className={
+          alert
+            ? '[&_a]:scroll-mt-80 [&_button]:scroll-mt-80'
+            : '[&_a]:scroll-mt-32 [&_button]:scroll-mt-32'
+        }
       >
         {shown.map((section) => (
           <section

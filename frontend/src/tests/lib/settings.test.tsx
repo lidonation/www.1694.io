@@ -162,6 +162,36 @@ test('blocked database storage keeps settings working for the page', async () =>
   expect(saved()).toEqual({ v: 1, theme: 'dark' });
 });
 
+test('a page opened before any component reads preferences respects visited pages being off', async () => {
+  localStorage.setItem(PREFERENCES_KEY, '{"v":1,"recentVisits":"off"}');
+  await openPage();
+  const visits = await import('@/lib/recentVisits');
+  visits.trackVisit({ kind: 'drep', href: '/dreps/ada', title: 'Ada' });
+  expect(visits.readRecentVisits()).toEqual([]);
+});
+
+test('an in-page link jumps instead of gliding when Preferences reduces motion', async () => {
+  const { scrollToElement } = await import('@/lib/utils');
+  const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  const target = document.body.appendChild(document.createElement('div'));
+  target.id = 'comments';
+  const click = () => scrollToElement(new Event('click'), 'comments');
+  try {
+    click();
+    expect(scroll).toHaveBeenLastCalledWith(
+      expect.objectContaining({ behavior: 'smooth' }),
+    );
+    document.documentElement.dataset.motion = 'reduce';
+    click();
+    expect(scroll).toHaveBeenLastCalledWith(
+      expect.objectContaining({ behavior: 'instant' }),
+    );
+  } finally {
+    delete document.documentElement.dataset.motion;
+    target.remove();
+  }
+});
+
 test('turning off visited pages stops recording and hides the list', async () => {
   const page = await openPage();
   const visits = await import('@/lib/recentVisits');

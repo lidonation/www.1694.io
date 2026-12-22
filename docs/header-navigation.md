@@ -28,7 +28,7 @@ all their pages; it owns those pages and old `/proposals` redirects.
 
 Language choices use their native names. Switching uses next-intl's router
 and the locale-free pathname, preserving query and fragment. It writes only
-`language` through the shared seven-field preferences store, preserves valid
+`language` through the shared preferences store, preserves valid
 sibling choices, discards unknown fields, recovers malformed entries and still
 navigates if storage is denied. No locale cookie is written. Changing the theme
 in Preferences preserves local/system synchronization, storage recovery and

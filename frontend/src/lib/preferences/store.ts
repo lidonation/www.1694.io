@@ -273,6 +273,12 @@ export function canShowAdaHandles(dispatch = false) {
   }
 }
 
+/** For code outside React, which may run before any component subscribes. */
+export function currentPreferences() {
+  initialize();
+  return snapshot.preferences;
+}
+
 export function getPreferencesSnapshot() {
   return snapshot;
 }

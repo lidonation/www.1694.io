@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import { usePreferences } from '@/hooks/usePreferences';
-import { getPreferencesSnapshot } from '@/lib/preferences/store';
+import { currentPreferences } from '@/lib/preferences/store';
 
 /** Models with a single-record page that the global search can return. */
 export const visitKinds = [
@@ -68,7 +68,7 @@ export function trackVisit(
   entry: Omit<RecentVisit, 'visitedAt'>,
   now = Date.now(),
 ) {
-  if (getPreferencesSnapshot().preferences.recentVisits === 'off') return;
+  if (currentPreferences().recentVisits === 'off') return;
   const parsed = visit.safeParse({ ...entry, visitedAt: now });
   if (!parsed.success) return;
   const rest = readRecentVisits().filter((item) => item.href !== entry.href);
