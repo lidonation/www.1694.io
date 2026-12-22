@@ -19,6 +19,11 @@ vi.mock('next/navigation', async (original) => ({
   useParams: () => ({ drepid: state.id }),
   useRouter: () => ({ push: state.push, prefetch: vi.fn() }),
 }));
+// Covered by NotFoundGoals.test.tsx.
+vi.mock('@/components/system/NotFoundGoals', () => ({
+  NotFoundGoals: () => null,
+  NotFoundSearch: () => null,
+}));
 function show(ui: React.ReactElement) {
   return render(
     <NextIntlClientProvider locale="en" messages={en}>

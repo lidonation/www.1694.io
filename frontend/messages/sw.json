@@ -610,7 +610,45 @@
     "tryAgain": "Jaribu tena",
     "loadingDReps": "Inapakia DReps…",
     "loadingVoter": "Inapakia mpiga kura…",
-    "loadingPage": "Inapakia ukurasa…"
+    "loadingPage": "Inapakia ukurasa…",
+    "goals": {
+      "title": "Ulikuja kufanya nini?",
+      "drepsToExplore": "DRep za kuchunguza",
+      "closingSoon": "Zinafungwa karibuni",
+      "openSurveys": "Tafiti zilizo wazi",
+      "closes": "Upigaji kura unafungwa {date}",
+      "untitledAction": "Hatua isiyo na kichwa",
+      "untitledSurvey": "Utafiti usio na kichwa",
+      "constitution": "Katiba",
+      "constitutionBody": "Kanuni ambazo kila hatua ya utawala hupimwa nazo.",
+      "readConstitution": "Soma Katiba",
+      "delegate": {
+        "title": "Kasimu",
+        "body": "Chagua atakayekupigia kura."
+      },
+      "follow": {
+        "title": "Fuata",
+        "body": "Ona kinachoamuliwa."
+      },
+      "takePart": {
+        "title": "Shiriki",
+        "body": "Toa maoni yako."
+      },
+      "understand": {
+        "title": "Elewa",
+        "body": "Jifunze jinsi utawala wa Cardano unavyofanya kazi."
+      },
+      "link": {
+        "directory": "Orodha ya DRep",
+        "delegation": "Takwimu za ukasimu",
+        "actions": "Hatua za utawala",
+        "proposals": "Mapendekezo",
+        "votingCenter": "Kituo cha Kupiga Kura",
+        "register": "Kuwa DRep",
+        "aboutDreps": "Kuhusu DReps",
+        "cip1694": "CIP-1694"
+      }
+    }
   },
   "common": {
     "loading": "Inapakia…",
