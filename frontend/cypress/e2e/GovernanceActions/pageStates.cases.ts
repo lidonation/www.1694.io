@@ -177,7 +177,7 @@ describe('full governance action states (#421)', () => {
         configure({ stale: true });
         cy.request(actionPath).then(({ body, status, headers }) => {
           expect(status).to.equal(200);
-          expect(headers['x-robots-tag']).to.contain('noindex');
+          expect(headers).not.to.have.property('x-robots-tag');
           const doc = new DOMParser().parseFromString(body, 'text/html');
           expect(doc.querySelector('main h1')?.textContent).to.equal(
             fixture.record.title,

@@ -226,6 +226,11 @@ test('record and votes frames derive titles and body-default canonicals from the
   expect(actionMetadata.alternates?.canonical).toBe(
     `https://www.1694.io/en/cardano-governance-actions/${id}`,
   );
+  expect(actionMetadata.robots).toEqual({ index: true, follow: true });
+  const translated = Promise.resolve({ locale: 'de' as const, id });
+  expect(
+    (await action.generateMetadata({ params: translated })).robots,
+  ).toEqual({ index: false, follow: true });
   const parsed = governanceActionDetailRecord.parse(fixture.record);
   vi.mocked(getGovernanceActionDetail).mockResolvedValueOnce({
     kind: 'ok',
@@ -505,7 +510,7 @@ test('the action page links its rendered OG image by the latest stored hash, els
     kind: 'not-found',
   });
   vi.mocked(getOgImageHash).mockResolvedValueOnce(hash);
-  expect(await action.generateMetadata({ params })).not.toHaveProperty(
-    'openGraph',
-  );
+  const missing = await action.generateMetadata({ params });
+  expect(missing).not.toHaveProperty('openGraph');
+  expect(missing.robots).toEqual({ index: false, follow: true });
 });

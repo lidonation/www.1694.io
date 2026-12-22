@@ -73,18 +73,20 @@ test.each([404])(
     });
   },
 );
-test('valid canonical routes have noindex and prefetches do not fan out service reads', async () => {
+test('only the English list and action page are indexable, and prefetches do not fan out service reads', async () => {
   const fetchMock = vi.fn();
   vi.stubGlobal('fetch', fetchMock);
   for (const path of [
     '/en/cardano-governance-actions',
+    `/en/cardano-governance-actions/${id}`,
+    `/de/cardano-governance-actions/${id}`,
     `/en/cardano-governance-actions/${id}/votes`,
   ]) {
     const response = await proxy(
       new NextRequest(`http://app.test${path}`, { headers: { rsc: '1' } }),
     );
     expect(response.status).toBe(200);
-    if (path === '/en/cardano-governance-actions')
+    if (path.startsWith('/en/') && !path.endsWith('/votes'))
       expect(response.headers.get('x-robots-tag')).toBeNull();
     else expect(response.headers.get('x-robots-tag')).toContain('noindex');
   }
