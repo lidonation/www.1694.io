@@ -504,6 +504,10 @@ describe('backend funded entity reader', () => {
       logo('/images/funding-groups/amaru-0.svg', svg).result,
     ).resolves.toMatch(/^data:image\/svg\+xml;base64,/);
     await expect(logo(upload, svg).result).resolves.toBeNull();
+    // satori cannot size this one: initials, not a failed render.
+    await expect(
+      logo('/images/funding-groups/amaru-0.svg', '<svg fill="none"/>').result,
+    ).resolves.toBeNull();
     await expect(logo(LOGO_PATH, 'gone', 404).result).resolves.toBeNull();
     const offline = backendFundedEntityReader(
       () => 'http://backend',

@@ -8,7 +8,12 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3';
 import { DataSource } from 'typeorm';
-import { OG_KEY_PREFIX, ogImageKey } from './queue';
+import {
+  OG_DEFAULT_LOCALE,
+  OG_KEY_PREFIX,
+  ogImageKey,
+  type OgLocale,
+} from './queue';
 
 /**
  * Writes rendered images where the backend /og endpoint (#792) reads them:
@@ -41,11 +46,22 @@ export class OgImageStore implements OnModuleDestroy {
     return { client: this.client, bucket };
   }
 
-  async latestHash(type: string, id: string): Promise<string | null> {
-    const rows: { content_hash: string }[] = await this.db.query(
-      'SELECT content_hash FROM og_images WHERE object_type = $1 AND object_id = $2',
-      [type, id],
-    );
+  async latestHash(
+    type: string,
+    id: string,
+    locale: OgLocale = OG_DEFAULT_LOCALE,
+  ): Promise<string | null> {
+    const rows: { content_hash: string }[] =
+      locale === OG_DEFAULT_LOCALE
+        ? await this.db.query(
+            'SELECT content_hash FROM og_images WHERE object_type = $1 AND object_id = $2',
+            [type, id],
+          )
+        : await this.db.query(
+            `SELECT content_hash FROM og_image_translations
+              WHERE object_type = $1 AND object_id = $2 AND locale = $3`,
+            [type, id, locale],
+          );
     return rows[0]?.content_hash ?? null;
   }
 
@@ -59,7 +75,13 @@ export class OgImageStore implements OnModuleDestroy {
   }
 
   /** Bytes first, then the pointer, so a stored hash always has an image. */
-  async save(type: string, id: string, hash: string, png: Buffer) {
+  async save(
+    type: string,
+    id: string,
+    hash: string,
+    png: Buffer,
+    locale: OgLocale = OG_DEFAULT_LOCALE,
+  ) {
     const { client, bucket } = this.bucket();
     await client.send(
       new PutObjectCommand({
@@ -70,6 +92,19 @@ export class OgImageStore implements OnModuleDestroy {
         ContentType: 'image/png',
       }),
     );
+    if (locale !== OG_DEFAULT_LOCALE) {
+      await this.db.query(
+        `INSERT INTO og_image_translations
+            (object_type, object_id, locale, content_hash, size)
+          VALUES ($1, $2, $3, $4, $5)
+          ON CONFLICT (object_type, object_id, locale) DO UPDATE SET
+            content_hash = EXCLUDED.content_hash,
+            size = EXCLUDED.size,
+            rendered_at = now()`,
+        [type, id, locale, hash, png.length],
+      );
+      return;
+    }
     await this.db.query(
       `INSERT INTO og_images (object_type, object_id, content_hash, size)
         VALUES ($1, $2, $3, $4)
@@ -82,8 +117,9 @@ export class OgImageStore implements OnModuleDestroy {
   }
 
   /**
-   * Pointer first, so the endpoint stops serving at once, then every PNG
-   * stored for the object under any hash. True when a pointer existed.
+   * Pointers first, so the endpoint stops serving at once (translations go
+   * with the row they reference), then every PNG stored for the object under
+   * any hash. True when a pointer existed.
    */
   async remove(type: string, id: string) {
     const { client, bucket } = this.bucket();

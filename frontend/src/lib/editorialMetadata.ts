@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { isLocale } from '@/constants/locales';
 import { getOgImageHash } from '@/services/requests/ogImages';
 import { siteTitle } from './brandMetadata';
-import { OG_LEARN_IMAGE } from './ogImage';
+import { ogLearnImage } from './ogImage';
 import {
   publicCanonical,
   publicOgMetadata,
@@ -50,7 +50,9 @@ export async function editorialMetadata(
   const description = t(content.description);
   const route = publicRouteMetadata(locale, content.path);
   const hash =
-    content.og === 'section' ? await getOgImageHash('section', page) : null;
+    content.og === 'section'
+      ? await getOgImageHash('section', page, locale)
+      : null;
   return {
     title: { absolute: title },
     description,
@@ -61,7 +63,7 @@ export async function editorialMetadata(
       description,
       url: publicCanonical(locale, content.path),
       ...(content.og === 'learn'
-        ? { card: OG_LEARN_IMAGE }
+        ? { card: ogLearnImage(locale, title) }
         : { image: { type: 'section', id: page, hash, alt: title } }),
     }),
   };

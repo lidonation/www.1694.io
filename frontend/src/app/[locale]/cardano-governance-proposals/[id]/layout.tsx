@@ -20,7 +20,7 @@ export async function generateMetadata({
   const [t, detail, hash] = await Promise.all([
     getTranslations({ locale, namespace: 'proposalDetail' }),
     loadProposalDetail(id),
-    getOgImageHash('budget-proposal', canonicalProposalId(id)),
+    getOgImageHash('budget-proposal', canonicalProposalId(id), locale),
   ]);
   return proposalDetailMetadata(locale, id, detail, t('proposal'), hash);
 }

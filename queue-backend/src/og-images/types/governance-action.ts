@@ -10,8 +10,13 @@ import {
   title,
   type OgTone,
 } from '../kit';
+import { isOgMessageKey, ogText, voteLabels } from '../og-text';
 import { defineOgType } from '../og-type';
-import { GOVERNANCE_ACTION_OG_THROTTLE_MS } from '../queue';
+import {
+  GOVERNANCE_ACTION_OG_THROTTLE_MS,
+  OG_DEFAULT_LOCALE,
+  type OgLocale,
+} from '../queue';
 
 /**
  * Governance action preview images (#794), drawn to the Penpot boards
@@ -24,31 +29,14 @@ export const GOVERNANCE_ACTION_OG = 'governance-action';
 
 const BODIES = ['drep', 'spo', 'committee'] as const;
 type Body = (typeof BODIES)[number];
-const BODY_LABEL: Record<Body, string> = {
-  drep: 'DReps',
-  spo: 'SPOs',
-  committee: 'Constitutional Committee',
-};
 
-/** The site's labels (`governanceReference.type` and `.status` in en.json). */
-const TYPE_LABEL: Record<string, string> = {
-  'treasury-withdrawal': 'Treasury withdrawal',
-  'parameter-change': 'Parameter change',
-  'hard-fork': 'Hard fork',
-  'committee-update': 'Committee update',
-  'new-constitution': 'New constitution',
-  'no-confidence': 'No confidence',
-  info: 'Info action',
-};
-const STATUS: Record<
-  ActionStatus,
-  { label: string; tone: OgTone; epoch: string }
-> = {
-  voting: { label: 'Voting open', tone: 'info', epoch: 'expires epoch' },
-  ratified: { label: 'Ratified', tone: 'ok', epoch: 'ratified epoch' },
-  enacted: { label: 'Enacted', tone: 'ok', epoch: 'enacted epoch' },
-  expired: { label: 'Expired', tone: 'bad', epoch: 'expired epoch' },
-  dropped: { label: 'Dropped', tone: 'bad', epoch: 'dropped epoch' },
+/** Chip colour by status; the words are in `../messages`. */
+const TONE: Record<ActionStatus, OgTone> = {
+  voting: 'info',
+  ratified: 'ok',
+  enacted: 'ok',
+  expired: 'bad',
+  dropped: 'bad',
 };
 
 /** Enacted, expired and dropped never change again: rendered once, then frozen. */
@@ -155,7 +143,9 @@ function statusEpoch(record: GovernanceActionSource): number | null {
 /** The figure model from the public action record. */
 export function governanceActionOg(
   record: GovernanceActionSource,
+  locale: OgLocale = OG_DEFAULT_LOCALE,
 ): GovernanceActionOg {
+  const t = ogText(locale);
   const voting = new Set(record.votes.votingBodies);
   const bars = BODIES.map((body): GovernanceActionBar => {
     const tally = record.votes.tallies.find((entry) => entry.body === body);
@@ -175,7 +165,7 @@ export function governanceActionOg(
       tally?.seatedYes !== null &&
       tally?.seatedYes !== undefined &&
       tally.membersSeated
-        ? `${tally.seatedYes} of ${tally.membersSeated} Yes`
+        ? t('vote.seats', { yes: tally.seatedYes, seats: tally.membersSeated })
         : null;
     return {
       body,
@@ -196,30 +186,39 @@ export function governanceActionOg(
   };
 }
 
-export function renderGovernanceAction(data: GovernanceActionOg) {
-  const status = STATUS[data.status];
+export function renderGovernanceAction(
+  data: GovernanceActionOg,
+  locale: OgLocale = OG_DEFAULT_LOCALE,
+) {
+  const t = ogText(locale);
+  // A type added later draws no kicker rather than failing the render.
+  const type = `action.type.${data.type}`;
   const kicker = [
-    (data.type && TYPE_LABEL[data.type]) ?? null,
-    data.epoch === null ? null : `${status.epoch} ${epochValue(data.epoch)}`,
+    isOgMessageKey(type) ? t(type) : null,
+    data.epoch === null
+      ? null
+      : t(`action.epoch.${data.status}`, { epoch: epochValue(data.epoch) }),
   ]
     .filter(Boolean)
     .join(' · ');
   return ogFrame({
-    section: 'Governance action',
+    section: t('action'),
     children: [
-      statusChip(status.label, status.tone),
-      title(data.title?.trim() || 'Governance action', kicker || null),
+      statusChip(t(`action.status.${data.status}`), TONE[data.status]),
+      title(data.title?.trim() || t('action'), kicker || null),
       spacer(),
       row(
         ...data.bars.map((bar) =>
           thresholdBar({
-            label: BODY_LABEL[bar.body],
+            label: t(`body.${bar.body}`),
             yesPercentage: bar.yesPercentage,
             threshold: bar.threshold,
             passing: bar.passing,
             doesNotVote: bar.doesNotVote,
             figure: bar.figure ?? undefined,
             width: 331,
+            locale,
+            labels: voteLabels(t),
           }),
         ),
       ),
@@ -347,11 +346,11 @@ export function governanceActionType(
 ) {
   return defineOgType<GovernanceActionOg>({
     type: GOVERNANCE_ACTION_OG,
-    async load(id) {
+    async source(id) {
       const record = await reader.record(id);
       // Without a tally every body would read "Does not vote": keep the last image.
       if (!record || !hasTally(record)) return null;
-      return governanceActionOg(record);
+      return (locale) => governanceActionOg(record, locale);
     },
     hashInput: (data) => data,
     cadence: {

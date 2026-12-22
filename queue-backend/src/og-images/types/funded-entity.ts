@@ -14,8 +14,13 @@ import {
   title,
 } from '../kit';
 import { inlineImage } from '../inline-image';
+import { isOgMessageKey, ogText } from '../og-text';
 import { defineOgType } from '../og-type';
-import { FUNDED_ENTITY_OG_THROTTLE_MS } from '../queue';
+import {
+  FUNDED_ENTITY_OG_THROTTLE_MS,
+  OG_DEFAULT_LOCALE,
+  type OgLocale,
+} from '../queue';
 import { sourceApi } from './governance-action';
 
 /**
@@ -35,17 +40,6 @@ import { sourceApi } from './governance-action';
  */
 
 export const FUNDED_ENTITY_OG = 'funded-entity';
-
-/** The site's labels for an entity's kind (messages `entityDirectory.kinds`). */
-const KIND_LABEL: Record<string, string> = {
-  organisation: 'Organisation',
-  company: 'Company',
-  open_source_project: 'Open-source project',
-  dao: 'DAO',
-  member_based_organisation: 'Member-based organisation',
-  community_group: 'Community group',
-  person: 'Person',
-};
 
 /** The slice of `GET /entities/:slug` the image needs. */
 export const fundedEntitySource = z.object({
@@ -140,14 +134,19 @@ export function fundedEntityOg(
   payouts: readonly Payout[],
   sharedPayouts = 0,
   logo: string | null = null,
+  locale: OgLocale = OG_DEFAULT_LOCALE,
 ): FundedEntityOg {
+  const t = ogText(locale);
+  const kind = `entity.kind.${entity.identity.kind.value}`;
   const base = {
     name: entity.identity.name.value.trim(),
     logo,
-    chip: entity.alsoOn1694.groups.length ? 'MBO group' : 'Treasury-funded',
-    kind: Object.hasOwn(KIND_LABEL, entity.identity.kind.value)
-      ? KIND_LABEL[entity.identity.kind.value]
-      : null,
+    chip: t(
+      entity.alsoOn1694.groups.length
+        ? 'entity.chip.mbo'
+        : 'entity.chip.funded',
+    ),
+    kind: isOgMessageKey(kind) ? t(kind) : null,
     sharedPayouts,
   };
   if (!payouts.length)
@@ -170,27 +169,37 @@ export function fundedEntityOg(
     .reduce((sum, payout) => sum + payout.lovelace, BigInt(0));
   return {
     ...base,
-    totalReceived: adaValue(wholeAda(total), 'en', 'short', 'headline'),
+    totalReceived: adaValue(wholeAda(total), locale, 'short', 'headline'),
     firstEpoch: Math.min(...epochs),
-    latestPayout: `₳\u00a0${countValue(wholeAda(latest), 'en')}`,
+    latestPayout: `₳\u00a0${countValue(wholeAda(latest), locale)}`,
     latestEpoch,
   };
 }
 
 /** The note under Total received: since when, and the shared payouts it leaves out (32 characters fit). */
-function totalNote(data: FundedEntityOg) {
-  const shared = countValue(data.sharedPayouts, 'en');
-  if (data.firstEpoch === null)
-    return data.sharedPayouts
-      ? `${shared} shared ${data.sharedPayouts === 1 ? 'payout' : 'payouts'}, not split`
-      : 'no treasury payout yet';
-  const since = `since epoch ${epochValue(data.firstEpoch)}`;
-  return data.sharedPayouts ? `${since} · +${shared} shared` : since;
+function totalNote(data: FundedEntityOg, locale: OgLocale) {
+  const t = ogText(locale);
+  const count = countValue(data.sharedPayouts, locale);
+  if (data.firstEpoch === null) {
+    if (!data.sharedPayouts) return t('entity.noPayout');
+    return t(
+      data.sharedPayouts === 1 ? 'entity.sharedOne' : 'entity.sharedMany',
+      { count },
+    );
+  }
+  const since = t('entity.since', { epoch: epochValue(data.firstEpoch) });
+  return data.sharedPayouts
+    ? `${since} · ${t('entity.sharedSuffix', { count })}`
+    : since;
 }
 
-export function renderFundedEntity(data: FundedEntityOg) {
+export function renderFundedEntity(
+  data: FundedEntityOg,
+  locale: OgLocale = OG_DEFAULT_LOCALE,
+) {
+  const t = ogText(locale);
   return ogFrame({
-    section: 'Funded entity',
+    section: t('entity'),
     children: [
       row(
         logoTile({ name: data.name, src: data.logo }),
@@ -199,17 +208,17 @@ export function renderFundedEntity(data: FundedEntityOg) {
       spacer(),
       row(
         figureSlot({
-          label: 'Total received',
+          label: t('entity.totalReceived'),
           value: data.totalReceived ?? '—',
-          note: totalNote(data),
+          note: totalNote(data, locale),
         }),
         figureSlot({
-          label: 'Latest payout',
+          label: t('entity.latestPayout'),
           value: data.latestPayout ?? '—',
           note:
             data.latestEpoch === null
               ? null
-              : `epoch ${epochValue(data.latestEpoch)}`,
+              : t('epoch', { epoch: epochValue(data.latestEpoch) }),
         }),
       ),
     ],
@@ -321,7 +330,7 @@ export function fundedEntityType(
 ) {
   return defineOgType<FundedEntityOg>({
     type: FUNDED_ENTITY_OG,
-    async load(slug) {
+    async source(slug) {
       const entity = await reader.entity(slug);
       if (!entity) return null;
       const received = (await reader.ties(slug)).filter(isReceivedPayout);
@@ -345,7 +354,7 @@ export function fundedEntityType(
         if (path) logo = await reader.logo(path);
         if (logo) break;
       }
-      return fundedEntityOg(entity, payouts, shared, logo);
+      return (locale) => fundedEntityOg(entity, payouts, shared, logo, locale);
     },
     // Hashed by content, so a new file at the same path re-renders.
     hashInput: ({ logo, ...figures }) => ({

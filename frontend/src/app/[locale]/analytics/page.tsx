@@ -18,7 +18,7 @@ export async function generateMetadata({
   const t = await getTranslations({ locale });
   const title = `${t('analytics.tabs.treasury')} · ${t('shell.analytics')} · ${siteName}`;
   // The daily-rendered analytics card (#801); branded card until one is stored.
-  const hash = await getOgImageHash('section', 'analytics');
+  const hash = await getOgImageHash('section', 'analytics', locale);
   return {
     title: { absolute: title },
     robots: { index: false, follow: true },

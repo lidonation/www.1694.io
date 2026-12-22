@@ -29,7 +29,9 @@ export async function generateMetadata({
   const address = normalizeStakeAddress(voterId);
   const [t, hash] = await Promise.all([
     getTranslations({ locale, namespace: 'voter' }),
-    address ? getOgImageHash('voter', address) : null,
+    address && isLocale(locale)
+      ? getOgImageHash('voter', address, locale)
+      : null,
   ]);
   const title = t('voter');
   const metadata: Metadata = { title, robots: { index: false, follow: true } };

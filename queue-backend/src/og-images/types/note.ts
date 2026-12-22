@@ -8,8 +8,13 @@ import {
   statusChip,
   title,
 } from '../kit';
+import { ogText } from '../og-text';
 import { defineOgType } from '../og-type';
-import { NOTE_OG_THROTTLE_MS } from '../queue';
+import {
+  NOTE_OG_THROTTLE_MS,
+  OG_DEFAULT_LOCALE,
+  type OgLocale,
+} from '../queue';
 import {
   canonicalDRepId,
   drepDisplayName,
@@ -51,17 +56,19 @@ export type NoteOg = {
 export const isNoteOgId = (id: string) =>
   /^[1-9]\d{0,9}$/.test(id) && Number(id) <= 2147483647;
 
-const dateFormat = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+const publishedOn = (date: Date, locale: OgLocale) =>
+  new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
 
 /** The figure model, or null for anything that is not a public note. */
 export function noteOg(
   note: PublicNote,
   author: DRepRecord | null,
+  locale: OgLocale = OG_DEFAULT_LOCALE,
 ): NoteOg | null {
   if (note.visibility !== 'everyone') return null;
   const published = new Date(note.createdAt);
@@ -70,23 +77,24 @@ export function noteOg(
     ? canonicalDRepId(note.author.voterId)
     : null;
   let name = 'DRep';
-  if (author) name = drepDisplayName(author);
+  if (author) name = drepDisplayName(author, locale);
   else if (voterId) name = shortDRepId(voterId);
   return {
-    title: note.title.trim() || 'Note',
+    title: note.title.trim() || ogText(locale)('note.chip'),
     author: name,
-    date: dateFormat.format(published),
+    date: publishedOn(published, locale),
   };
 }
 
-export function renderNote(data: NoteOg) {
+export function renderNote(data: NoteOg, locale: OgLocale = OG_DEFAULT_LOCALE) {
+  const t = ogText(locale);
   return ogFrame({
-    section: 'Public note',
+    section: t('note'),
     children: [
       row(
         avatar({ name: data.author, size: 64 }),
         column(
-          statusChip('Note', 'info'),
+          statusChip(t('note.chip'), 'info'),
           title(data.title, `${data.author} · ${data.date}`),
         ),
       ),
@@ -164,14 +172,15 @@ export function backendNoteReader(
 export function noteType(reader: NoteReader = backendNoteReader()) {
   return defineOgType<NoteOg>({
     type: NOTE_OG,
-    async load(id) {
+    async source(id) {
       if (!isNoteOgId(id)) return null;
       const note = await reader.note(id);
       if (!note || note.id !== Number(id) || note.visibility !== 'everyone')
         return null;
       const voterId = note.author.voterId;
       const author = voterId ? await reader.author(voterId) : null;
-      return noteOg(note, author);
+      if (!noteOg(note, author)) return null;
+      return (locale) => noteOg(note, author, locale);
     },
     hashInput: (data) => data,
     cadence: {

@@ -42,7 +42,9 @@ export async function generateMetadata(props: Props) {
     detail?.identity.variant === 'entity-linked'
       ? detail.identity.entity.slug
       : null;
-  const hash = entity ? await getOgImageHash('funded-entity', entity) : null;
+  const hash = entity
+    ? await getOgImageHash('funded-entity', entity, locale)
+    : null;
   return {
     ...mboPageFrame(known).metadata,
     robots: {

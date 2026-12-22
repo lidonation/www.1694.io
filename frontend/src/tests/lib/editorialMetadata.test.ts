@@ -6,7 +6,7 @@ import { editorialMetadata } from '@/lib/editorialMetadata';
 import { siteTitle } from '@/lib/brandMetadata';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { OG_FALLBACK_IMAGE, OG_LEARN_IMAGE } from '@/lib/ogImage';
+import { OG_FALLBACK_IMAGE, ogLearnImage } from '@/lib/ogImage';
 import { getOgImageHash } from '@/services/requests/ogImages';
 
 vi.mock('@/services/requests/ogImages', () => ({
@@ -75,11 +75,14 @@ test('home links its daily-rendered section card; learn pages use the fixed artw
   ]);
   expect(home.twitter).toMatchObject({ card: 'summary_large_image' });
   for (const page of ['cip1694', 'constitution', 'aboutDreps'] as const) {
-    const meta = await editorialMetadata('en', page);
-    expect(meta.openGraph?.images).toEqual([OG_LEARN_IMAGE]);
+    for (const locale of ['en', 'ja'] as const) {
+      const meta = await editorialMetadata(locale, page);
+      const { absolute } = meta.title as { absolute: string };
+      expect(meta.openGraph?.images).toEqual([ogLearnImage(locale, absolute)]);
+    }
   }
   expect(getOgImageHash).toHaveBeenCalledTimes(1);
-  expect(getOgImageHash).toHaveBeenCalledWith('section', 'home');
+  expect(getOgImageHash).toHaveBeenCalledWith('section', 'home', 'en');
 });
 
 test('home falls back to the branded card until its image is rendered', async () => {
@@ -89,6 +92,6 @@ test('home falls back to the branded card until its image is rendered', async ()
 });
 
 test('the learn artwork ships as a static file', () => {
-  const file = join(__dirname, '../../../public', OG_LEARN_IMAGE.url);
+  const file = join(__dirname, '../../../public', ogLearnImage('en', '').url);
   expect(existsSync(file)).toBe(true);
 });

@@ -55,7 +55,7 @@ beforeEach(() => {
 test('links the survey OG image by its latest stored hash', async () => {
   vi.mocked(getOgImageHash).mockResolvedValueOnce(HASH);
   const metadata = await page.generateMetadata(params());
-  expect(getOgImageHash).toHaveBeenCalledWith('survey', ID);
+  expect(getOgImageHash).toHaveBeenCalledWith('survey', ID, 'en');
   const image = {
     url: `/og/survey/${encodeURIComponent(ID)}/${HASH}.png`,
     width: 1200,

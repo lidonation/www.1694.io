@@ -33,7 +33,7 @@ export async function entityTabMetadata(
   const [result, hash] = await Promise.all([
     loadEntityProfile(slug),
     publicTab && isEntitySlug(slug)
-      ? getOgImageHash('funded-entity', slug)
+      ? getOgImageHash('funded-entity', slug, locale as Locale)
       : null,
   ]);
   if (result.status !== 'found') {

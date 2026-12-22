@@ -26,6 +26,28 @@ not a PNG, JPEG or catalogue SVG draws initials instead.
 A render that cannot read its source fails and retries (three attempts); the page
 keeps its last image, or the branded fallback card when there is none.
 
+## Languages
+
+Every image is drawn once per site language (`OG_LOCALES` in `packages/og-queue`),
+in the same job and from the same read of the object. Page metadata asks for its
+own language with `GET /og/<type>/<id>?locale=ja` and links
+`/og/<type>/<id>/<hash>.ja.png`; English links have no suffix. English hashes stay
+in `og_images`, the others in `og_image_translations`. Until a language is
+rendered, its links lead to the English image.
+
+- The words are in `queue-backend/src/og-images/messages/<locale>.json`, one key
+  per phrase in every file. Object titles and names stay as their authors wrote
+  them. Correcting a translation changes that language's hashes, so the next
+  render or backfill replaces its images.
+- Labels have a fixed width; `og-locales.spec.ts` fails when a phrase is cut.
+- Japanese and Chinese use subsets of Noto Sans JP and SC (JIS X 0208 and 0212,
+  GB 2312) in `queue-backend/assets/og-fonts`. A character outside them draws as
+  an empty box. English images with Chinese, Japanese or Korean text are redrawn
+  once by the next backfill, also for finished objects, because they were drawn
+  before these fonts shipped.
+- Objects in a final state are not swept, so a new language reaches them only
+  through a backfill.
+
 ## Refresh cadence
 
 | Type | Pages | Renders on change | Hold | Recurring refresh | Stops refreshing |
@@ -46,7 +68,7 @@ next epoch sweep redraws active DReps once rates flow. The sweep does not list
 retired DReps: run `node src/backfill-og-images.js drep` to redraw those, and to
 refresh the active ones sooner.
 
-The learn pages use a fixed branded image (`OG_LEARN_IMAGE`) and are not
+The learn pages use a fixed branded image per language (`ogLearnImage`) and are not
 rendered. A sweep never re-renders an unchanged image: the hash check skips it.
 
 ## Backfill

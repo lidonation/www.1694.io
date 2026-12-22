@@ -9,6 +9,7 @@ import { OgImagesService } from './og-images.service';
 
 const HASH = 'a'.repeat(64);
 const OLD = 'b'.repeat(64);
+const JA = 'c'.repeat(64);
 const PNG = Buffer.from('89504e470d0a1a0a', 'hex');
 
 let rows: Map<string, OgImageRecord>;
@@ -24,6 +25,18 @@ beforeEach(async () => {
         type: 'dummy',
         id: 'obj#1',
         hash: HASH,
+        locale: 'en',
+        renderedAt: '2026-12-21T00:00:00.000Z',
+        size: PNG.length,
+      },
+    ],
+    [
+      'dummy/obj#1/ja',
+      {
+        type: 'dummy',
+        id: 'obj#1',
+        hash: JA,
+        locale: 'ja',
         renderedAt: '2026-12-21T00:00:00.000Z',
         size: PNG.length,
       },
@@ -32,7 +45,10 @@ beforeEach(async () => {
   missingBytes = false;
   const images: Pick<OgImagesService, 'served' | 'latest' | 'open'> = {
     served: (type) => type === 'dummy',
-    latest: (type, id) => Promise.resolve(rows.get(`${type}/${id}`) ?? null),
+    latest: (type, id, locale = 'en') =>
+      Promise.resolve(
+        rows.get(`${type}/${id}${locale === 'en' ? '' : `/${locale}`}`) ?? null,
+      ),
     open: () => Promise.resolve(missingBytes ? null : Readable.from([PNG])),
   };
   const module = await Test.createTestingModule({
@@ -104,4 +120,41 @@ test('the read endpoint returns the latest hash and path for metadata', async ()
     path: `/og/dummy/obj%231/${HASH}.png`,
   });
   await api().get('/og/dummy/none').expect(404);
+});
+
+test('a translated image is served under its own language', async () => {
+  const res = await api().get(`/og/dummy/obj%231/${JA}.ja.png`).expect(200);
+  expect(res.headers['etag']).toBe(`"${JA}"`);
+  expect(res.headers['cache-control']).toBe(immutable);
+});
+
+test('an outdated translated link leads to the current image in that language', async () => {
+  const res = await api().get(`/og/dummy/obj%231/${OLD}.ja.png`).expect(302);
+  expect(res.headers['location']).toBe(`/og/dummy/obj%231/${JA}.ja.png`);
+  expect(res.headers['cache-control']).toBe(shortCache);
+});
+
+test('a language without its own image leads to the English one', async () => {
+  const link = await api().get(`/og/dummy/obj%231/${HASH}.de.png`).expect(302);
+  expect(link.headers['location']).toBe(`/og/dummy/obj%231/${HASH}.png`);
+  const read = await api().get('/og/dummy/obj%231?locale=de').expect(200);
+  expect(read.body).toMatchObject({ hash: HASH, locale: 'en' });
+});
+
+test('the read endpoint answers in the asked language, English for an unknown one', async () => {
+  const ja = await api().get('/og/dummy/obj%231?locale=ja').expect(200);
+  expect(ja.body).toMatchObject({
+    hash: JA,
+    locale: 'ja',
+    path: `/og/dummy/obj%231/${JA}.ja.png`,
+  });
+  for (const query of ['locale=xx', 'locale=ja&locale=de', 'locale[a]=ja']) {
+    const res = await api().get(`/og/dummy/obj%231?${query}`).expect(200);
+    expect(res.body).toMatchObject({ hash: HASH, locale: 'en' });
+  }
+});
+
+test('each image has one spelling, in a language the site has', async () => {
+  for (const file of [`${HASH}.en.png`, `${HASH}.xx.png`, `${HASH}.ja.de.png`])
+    await api().get(`/og/dummy/obj%231/${file}`).expect(404);
 });

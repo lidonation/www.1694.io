@@ -4,12 +4,14 @@ import { DataSource } from 'typeorm';
 import type { Readable } from 'node:stream';
 import { PrivateUploadStore } from '../attachment/private-upload.store';
 import {
+  OG_DEFAULT_LOCALE,
   OG_IMAGE_TYPES,
   ogHashSchema,
   ogIdSchema,
   ogImageKey,
   ogTypeSchema,
   type OgImageRecord,
+  type OgLocale,
 } from './og-images.contract';
 
 type Row = {
@@ -37,18 +39,32 @@ export class OgImagesService {
     return this.types.has(type);
   }
 
-  async latest(type: string, id: string): Promise<OgImageRecord | null> {
-    const rows: Row[] = await this.db.query(
-      `SELECT object_type, object_id, content_hash, rendered_at, size
-        FROM og_images WHERE object_type = $1 AND object_id = $2`,
-      [type, id],
-    );
+  /** The object's image in one language, or null until that one is rendered. */
+  async latest(
+    type: string,
+    id: string,
+    locale: OgLocale = OG_DEFAULT_LOCALE,
+  ): Promise<OgImageRecord | null> {
+    const rows: Row[] =
+      locale === OG_DEFAULT_LOCALE
+        ? await this.db.query(
+            `SELECT object_type, object_id, content_hash, rendered_at, size
+              FROM og_images WHERE object_type = $1 AND object_id = $2`,
+            [type, id],
+          )
+        : await this.db.query(
+            `SELECT object_type, object_id, content_hash, rendered_at, size
+              FROM og_image_translations
+              WHERE object_type = $1 AND object_id = $2 AND locale = $3`,
+            [type, id, locale],
+          );
     const row = rows[0];
     if (!row) return null;
     return {
       type: row.object_type,
       id: row.object_id,
       hash: row.content_hash,
+      locale,
       renderedAt: new Date(row.rendered_at).toISOString(),
       size: Number(row.size),
     };
