@@ -169,9 +169,11 @@ for alert in CNPGWalArchivingStalled CNPGWalArchiveFailures CNPGBackupTooOld CNP
 done
 if grep -q 'alert: CNPGInstanceDown' "$tmp/alerts"; then pass; else fail "cnpg.backup.enabled=false dropped the instance alerts"; fi
 
-# Disabled CNPG renders none of the four observability objects.
+# Disabled CNPG renders none of the four observability objects. Other
+# components (og-images, Redis) own PrometheusRules that must stay.
 render preview --set cnpg.enabled=false,cnpg.dashboard.enabled=true
-for kind in 'kind: PrometheusRule' 'kind: postgresql.cnpg.io' 'kind: barmancloud.cnpg.io' 'namespace: cattle-dashboards'; do
+if [ -n "$(document preview cnpg.alerts.yaml)" ]; then fail "cnpg.enabled=false still renders the CNPG PrometheusRule"; fi
+for kind in 'alert: CNPG' 'kind: postgresql.cnpg.io' 'kind: barmancloud.cnpg.io' 'namespace: cattle-dashboards'; do
   if grep -q "$kind" "$tmp/out-preview.yaml"; then fail "cnpg.enabled=false still renders $kind"; fi
 done
 pass

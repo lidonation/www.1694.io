@@ -357,9 +357,9 @@ describe('backend DRep reader', () => {
     const pages: Record<string, unknown> = {
       '1': {
         data: [{ drepId: CIP129 }, { view: 'drep_always_abstain' }],
-        pagination: { totalPages: 2 },
+        totalPages: 2,
       },
-      '2': { data: [{ drepId: other }], pagination: { totalPages: 2 } },
+      '2': { data: [{ drepId: other }], totalPages: 2 },
     };
     const fetcher = vi.fn(async (url: string) =>
       url.includes('/parameters')
@@ -376,7 +376,7 @@ describe('backend DRep reader', () => {
 
   it('lists every DRep, retired ones included, for the backfill', async () => {
     const fetcher = vi.fn(async (_url: string) =>
-      respond({ data: [{ drepId: ID }], pagination: { totalPages: 1 } }),
+      respond({ data: [{ drepId: ID }], totalPages: 1 }),
     );
     const source = backendDRepReader(() => 'http://b', fetcher);
     await expect(drepType(source).backfillIds?.()).resolves.toEqual([ID]);

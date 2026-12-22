@@ -9,6 +9,7 @@ import { NotificationPreferences1797001015000 } from '../migrations/179700101500
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
 import { SignalNotifications1797001107000 } from '../migrations/1797001107000-SignalNotifications';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
+import { ChatJobDestinations1797001113000 } from '../migrations/1797001113000-ChatJobDestinations';
 import {
   CHAT_PACE,
   ChatDelivery,
@@ -46,6 +47,7 @@ beforeAll(async () => {
     await new GovernanceActionNotices1797001101000().up(runner);
     await new SignalNotifications1797001107000().up(runner);
     await new NotificationPreferences1797001015000().up(runner);
+    await new ChatJobDestinations1797001113000().up(runner);
   } finally {
     await runner.release();
   }
@@ -339,5 +341,183 @@ describe.skipIf(!url)('Chat delivery batching (real PostgreSQL)', () => {
       pending: 0,
       failed: 1,
     });
+  });
+});
+
+describe.skipIf(!url)('One message per vote per chat (real PostgreSQL)', () => {
+  const action = `${'a'.repeat(64)}#0`;
+  const drep = 'voting-center:drep:d1';
+  const delegator = 'voting-center:delegator:s1';
+
+  beforeEach(() =>
+    db.query(
+      'TRUNCATE notification_adder_vote, notification_subscription, notification_recipient, notification_preference CASCADE',
+    ),
+  );
+
+  /** Stores a vote; `delegatorsDone` says whether its delegator notices were decided. */
+  const vote = async (id: string, voter: string, delegatorsDone: boolean) => {
+    await db.query(
+      `INSERT INTO notification_adder_vote (id, block_hash, slot, drep, action_id, vote, delegators_done_at)
+       VALUES ($1, 'b', 1, $2, $3, 'No', CASE WHEN $4 THEN now() END)`,
+      [id, voter, action, delegatorsDone],
+    );
+  };
+  const link = async (recipient: string, chat: string) => {
+    await db.query(
+      'INSERT INTO notification_telegram_link (recipient, chat_id) VALUES ($1, $2)',
+      [recipient, chat],
+    );
+    await db.query(
+      `INSERT INTO notification_recipient (recipient, role, credential)
+       VALUES ($1, split_part($1, ':', 2), split_part($1, ':', 3))`,
+      [recipient],
+    );
+  };
+  const follow = async (
+    recipient: string,
+    chat: string,
+    event: string,
+    voter = 'drep1a',
+  ) => {
+    await db.query(
+      'INSERT INTO notification_subscription VALUES ($1, $2) ON CONFLICT DO NOTHING',
+      [recipient, voter],
+    );
+    await db.query(
+      `INSERT INTO notification_telegram_job (recipient, chat_id, message, event_id)
+       VALUES ($1, $2, $3, $4)`,
+      [recipient, chat, `followed ${voter}`, event],
+    );
+  };
+  const notice = (recipient: string, chat: string, message: string) =>
+    db.query(
+      `INSERT INTO notification_telegram_job (recipient, chat_id, message, notice_key, event)
+       VALUES ($1, $2, $3, $4, 'delegated-drep-vote')`,
+      [recipient, chat, message, `drep-vote:tx1:${action}`],
+    );
+  const drain = async () => {
+    const sent: string[] = [];
+    const delivery = new ChatDelivery(db, 'telegram', fast);
+    for (let i = 0; i < 5; i++)
+      await tick(delivery, (chat, message) => {
+        sent.push(`${chat}: ${message}`);
+        return Promise.resolve(true);
+      });
+    return sent;
+  };
+  const id = `b1:tx1:drep1a:${action}`;
+
+  it('tells two identities sharing a chat once, and separate chats each', async () => {
+    await vote(id, 'drep1a', true);
+    await link(drep, 'shared');
+    await link(delegator, 'shared');
+    await link('voting-center:spo:p1', 'other');
+    await follow(drep, 'shared', id);
+    await follow(delegator, 'shared', id);
+    await follow('voting-center:spo:p1', 'other', id);
+    expect((await drain()).sort()).toEqual([
+      'other: followed drep1a',
+      'shared: followed drep1a',
+    ]);
+  });
+
+  it('does not repeat a vote queued after the chat was already told', async () => {
+    await vote(id, 'drep1a', true);
+    await link(drep, 'shared');
+    await link(delegator, 'shared');
+    await follow(drep, 'shared', id);
+    expect(await drain()).toHaveLength(1);
+    await follow(delegator, 'shared', id);
+    expect(await drain()).toEqual([]);
+  });
+
+  it('holds the follower message until the delegator notice is decided, then sends only that notice', async () => {
+    await vote(id, 'drep1a', false);
+    await link(drep, 'shared');
+    await link(delegator, 'shared');
+    await follow(drep, 'shared', id);
+    expect(await drain()).toEqual([]);
+    await notice(delegator, 'shared', 'your DRep voted');
+    await db.query(
+      'UPDATE notification_adder_vote SET delegators_done_at = now()',
+    );
+    expect(await drain()).toEqual(['shared: your DRep voted']);
+  });
+
+  it('sends the follower message when no delegator notice came', async () => {
+    await vote(id, 'drep1a', false);
+    await link(delegator, 'shared');
+    await follow(delegator, 'shared', id);
+    expect(await drain()).toEqual([]);
+    await db.query(
+      'UPDATE notification_adder_vote SET delegators_done_at = now()',
+    );
+    expect(await drain()).toEqual(['shared: followed drep1a']);
+  });
+
+  it('stops holding after two minutes', async () => {
+    await vote(id, 'drep1a', false);
+    await link(delegator, 'shared');
+    await follow(delegator, 'shared', id);
+    await db.query(
+      "UPDATE notification_telegram_job SET next_attempt_at = now() - interval '3 minutes'",
+    );
+    expect(await drain()).toEqual(['shared: followed drep1a']);
+  });
+
+  it('holds nothing for a chat that takes no delegator notices', async () => {
+    await vote(id, 'drep1a', false);
+    await link(drep, 'plain');
+    await follow(drep, 'plain', id);
+    await link(delegator, 'muted');
+    await db.query(
+      `INSERT INTO notification_preference (recipient, event, channel, enabled)
+       VALUES ($1, 'delegated-drep-vote', 'telegram', false)`,
+      [delegator],
+    );
+    await follow(delegator, 'muted', id);
+    expect((await drain()).sort()).toEqual([
+      'muted: followed drep1a',
+      'plain: followed drep1a',
+    ]);
+  });
+
+  it('keeps delegator notices that say different things, and drops identical ones', async () => {
+    await vote(id, 'drep1a', true);
+    for (const n of [1, 2, 3])
+      await link(`voting-center:delegator:s${n}`, 'shared');
+    await notice('voting-center:delegator:s1', 'shared', 'as you answered');
+    await notice('voting-center:delegator:s2', 'shared', 'as you answered');
+    await notice('voting-center:delegator:s3', 'shared', 'against your answer');
+    expect(await drain()).toEqual([
+      'shared: as you answered',
+      'shared: against your answer',
+    ]);
+  });
+
+  it('keeps a followed vote when another DRep voted in the same transaction', async () => {
+    const other = `b1:tx1:drep1b:${action}`;
+    await vote(id, 'drep1a', true);
+    await vote(other, 'drep1b', true);
+    await link(delegator, 'shared');
+    await notice(delegator, 'shared', 'your DRep voted');
+    await follow(delegator, 'shared', other, 'drep1b');
+    expect(await drain()).toEqual([
+      'shared: your DRep voted',
+      'shared: followed drep1b',
+    ]);
+  });
+
+  it('still sends from the second identity when the first one is parked', async () => {
+    await vote(id, 'drep1a', true);
+    await link(drep, 'shared');
+    await link(delegator, 'shared');
+    await follow(drep, 'shared', id);
+    await db.query('UPDATE notification_telegram_job SET attempts = $1', [
+      CHAT_MAX_ATTEMPTS,
+    ]);
+    await follow(delegator, 'shared', id);
+    expect(await drain()).toEqual(['shared: followed drep1a']);
   });
 });
