@@ -481,7 +481,6 @@
     "proposals": "Proposals",
     "analytics": "Analytics",
     "pulse": "Pulse",
-    "learn": "Learn",
     "offChain": "Off chain",
     "onChain": "On chain",
     "surveys": "Surveys & Polls",
@@ -495,7 +494,6 @@
     "connecting": "Connecting…",
     "preferencesNotSaved": "We could not save your preferences.",
     "retry": "Retry",
-    "more": "More on 1694.io",
     "mbos": "MBOs & Groups",
     "entities": "Cardano Entities",
     "connectWallet": "Connect wallet",
@@ -513,7 +511,30 @@
     "unread": "Unread",
     "notificationsLoading": "Loading notifications…",
     "notificationsEmpty": "You’re all caught up.",
-    "notificationsFailed": "Could not load notifications."
+    "notificationsFailed": "Could not load notifications.",
+    "exploreMenu": {
+      "treasuryAnalytics": "Treasury analytics",
+      "drepAnalytics": "DRep analytics",
+      "actionAnalytics": "Action analytics",
+      "votingBodies": "Voting bodies",
+      "governance": "Governance & voting",
+      "records": "Records & learn",
+      "yours": "Your pages",
+      "pulseBody": "Votes, notes and delegations as they are recorded.",
+      "openPulse": "Open Pulse",
+      "loading": "Loading recent activity…",
+      "failed": "Recent activity is unavailable right now.",
+      "empty": "No recent activity yet.",
+      "unnamed": "Unnamed DRep",
+      "events": {
+        "note": "Wrote a note",
+        "delegation": "Received a delegation",
+        "poll_published": "Published a poll",
+        "poll_response": "Answered a poll",
+        "treasury_donation": "Treasury donation",
+        "budget_ballot_vote": "Voted in a budget ballot"
+      }
+    }
   },
   "home": {
     "title": "1694.io",

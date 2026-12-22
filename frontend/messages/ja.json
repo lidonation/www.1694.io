@@ -481,7 +481,6 @@
     "proposals": "提案",
     "analytics": "分析",
     "pulse": "パルス",
-    "learn": "学ぶ",
     "offChain": "オフチェーン",
     "onChain": "オンチェーン",
     "surveys": "アンケートと投票",
@@ -495,7 +494,6 @@
     "connecting": "接続中…",
     "preferencesNotSaved": "設定を保存できませんでした。",
     "retry": "再試行",
-    "more": "1694.io のその他",
     "mbos": "MBO とグループ",
     "entities": "Cardano エンティティ",
     "connectWallet": "ウォレットを接続",
@@ -513,7 +511,30 @@
     "unread": "未読",
     "notificationsLoading": "通知を読み込み中…",
     "notificationsEmpty": "未読の通知はありません。",
-    "notificationsFailed": "通知を読み込めませんでした。"
+    "notificationsFailed": "通知を読み込めませんでした。",
+    "exploreMenu": {
+      "treasuryAnalytics": "トレジャリー分析",
+      "drepAnalytics": "DRep 分析",
+      "actionAnalytics": "アクション分析",
+      "votingBodies": "投票機関",
+      "governance": "ガバナンスと投票",
+      "records": "記録と学習",
+      "yours": "あなたのページ",
+      "pulseBody": "投票、ノート、委任を記録順に表示します。",
+      "openPulse": "パルスを開く",
+      "loading": "最近のアクティビティを読み込み中…",
+      "failed": "最近のアクティビティは現在利用できません。",
+      "empty": "最近のアクティビティはまだありません。",
+      "unnamed": "名前のない DRep",
+      "events": {
+        "note": "ノートを書きました",
+        "delegation": "委任を受けました",
+        "poll_published": "アンケートを公開しました",
+        "poll_response": "アンケートに回答しました",
+        "treasury_donation": "トレジャリーへの寄付",
+        "budget_ballot_vote": "予算投票で投票しました"
+      }
+    }
   },
   "home": {
     "title": "1694.io",

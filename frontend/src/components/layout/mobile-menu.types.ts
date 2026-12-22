@@ -7,13 +7,6 @@ export const mobileDestinations = {
   entities: entityDirectoryPath,
 } as const;
 
-export type MobileDestination = keyof typeof mobileDestinations;
-
-export const mobileGroups = {
-  proposals: ['offChain', 'onChain', 'surveys'],
-  learn: ['aboutDreps', 'cip1694', 'constitution'],
-} as const;
-
 export const mobileAccountRoutes = {
   profile: (id: string) => `/dreps/${encodeURIComponent(id)}`,
   editProfile: '/dreps/workflow/profile/update/step1',

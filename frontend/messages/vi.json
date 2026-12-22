@@ -481,7 +481,6 @@
     "proposals": "Đề xuất",
     "analytics": "Phân tích",
     "pulse": "Nhịp đập",
-    "learn": "Tìm hiểu",
     "offChain": "Ngoài chuỗi",
     "onChain": "Trên chuỗi",
     "surveys": "Khảo sát & Thăm dò",
@@ -495,7 +494,6 @@
     "connecting": "Đang kết nối…",
     "preferencesNotSaved": "Không thể lưu tùy chọn của bạn.",
     "retry": "Thử lại",
-    "more": "Thêm trên 1694.io",
     "mbos": "MBO và Nhóm",
     "entities": "Các tổ chức Cardano",
     "connectWallet": "Kết nối ví",
@@ -513,7 +511,30 @@
     "unread": "Chưa đọc",
     "notificationsLoading": "Đang tải thông báo…",
     "notificationsEmpty": "Bạn đã đọc hết.",
-    "notificationsFailed": "Không thể tải thông báo."
+    "notificationsFailed": "Không thể tải thông báo.",
+    "exploreMenu": {
+      "treasuryAnalytics": "Phân tích ngân quỹ",
+      "drepAnalytics": "Phân tích DRep",
+      "actionAnalytics": "Phân tích hành động",
+      "votingBodies": "Cơ quan biểu quyết",
+      "governance": "Quản trị và bỏ phiếu",
+      "records": "Hồ sơ và tìm hiểu",
+      "yours": "Trang của bạn",
+      "pulseBody": "Phiếu bầu, ghi chú và lượt ủy quyền ngay khi được ghi nhận.",
+      "openPulse": "Mở Nhịp đập",
+      "loading": "Đang tải hoạt động gần đây…",
+      "failed": "Hiện không xem được hoạt động gần đây.",
+      "empty": "Chưa có hoạt động gần đây.",
+      "unnamed": "DRep chưa có tên",
+      "events": {
+        "note": "Đã viết ghi chú",
+        "delegation": "Đã nhận ủy quyền",
+        "poll_published": "Đã công bố khảo sát",
+        "poll_response": "Đã trả lời khảo sát",
+        "treasury_donation": "Đóng góp vào ngân quỹ",
+        "budget_ballot_vote": "Đã bỏ phiếu về ngân sách"
+      }
+    }
   },
   "home": {
     "title": "1694.io",
