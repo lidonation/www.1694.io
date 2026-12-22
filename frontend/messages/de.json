@@ -481,7 +481,6 @@
     "proposals": "Vorschläge",
     "analytics": "Analysen",
     "pulse": "Puls",
-    "learn": "Lernen",
     "offChain": "Off chain",
     "onChain": "On chain",
     "surveys": "Umfragen & Abstimmungen",
@@ -495,7 +494,6 @@
     "connecting": "Verbindung wird hergestellt…",
     "preferencesNotSaved": "Ihre Einstellungen konnten nicht gespeichert werden.",
     "retry": "Erneut versuchen",
-    "more": "Mehr auf 1694.io",
     "mbos": "MBOs & Gruppen",
     "entities": "Cardano-Organisationen",
     "connectWallet": "Wallet verbinden",
@@ -513,7 +511,30 @@
     "unread": "Ungelesen",
     "notificationsLoading": "Benachrichtigungen werden geladen…",
     "notificationsEmpty": "Alles gelesen.",
-    "notificationsFailed": "Benachrichtigungen konnten nicht geladen werden."
+    "notificationsFailed": "Benachrichtigungen konnten nicht geladen werden.",
+    "exploreMenu": {
+      "treasuryAnalytics": "Treasury-Analysen",
+      "drepAnalytics": "DRep-Analysen",
+      "actionAnalytics": "Aktions-Analysen",
+      "votingBodies": "Abstimmungsgremien",
+      "governance": "Governance & Abstimmung",
+      "records": "Verzeichnisse & Lernen",
+      "yours": "Ihre Seiten",
+      "pulseBody": "Stimmen, Notizen und Delegationen, sobald sie erfasst werden.",
+      "openPulse": "Puls öffnen",
+      "loading": "Neueste Aktivität wird geladen…",
+      "failed": "Die neueste Aktivität ist derzeit nicht verfügbar.",
+      "empty": "Noch keine neueste Aktivität.",
+      "unnamed": "DRep ohne Namen",
+      "events": {
+        "note": "Hat eine Notiz geschrieben",
+        "delegation": "Delegation erhalten",
+        "poll_published": "Umfrage veröffentlicht",
+        "poll_response": "Umfrage beantwortet",
+        "treasury_donation": "Spende an die Schatzkammer",
+        "budget_ballot_vote": "Bei einer Budgetabstimmung abgestimmt"
+      }
+    }
   },
   "home": {
     "title": "1694.io",

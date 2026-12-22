@@ -338,6 +338,21 @@ The header and mobile menu rows of the table in section 4 were written before th
 4. **The library variants were not swapped.** The pass redrew every Header and Footer variant in place instead of moving each copy to the variants named ", Proposals menu" and ", 2.0 links", because the swap would have left the older variants with no copy and the writer does not delete components. Each older variant and its newer pair now draw the same thing. No copy in the file is without the Proposals menu or the 2.0 links, and the library holds duplicate variants: removing them is owed to a library pass (section 11.2). **#406 update:** the duplicate-pair debt is now addressed at revision 1873; see [the #406 completion record](406-design-cleanup-completion.md). This paragraph records the earlier pass.
 5. `Navigation: today and with the Proposals menu` (4 boards, page 18) keeps its name and now reads "On every page: the Proposals menu closed, then open".
 
+
+### 4.2b The Explore menu
+
+**Decided by Darlington, 22 December 2026**, from five clickable prototypes: "remove pulse from the main menu and move it to the new mega menu", then the Pulse spotlight version "with all of our on site links", with icons and the bottom shadow reduced by 80%. "The mobile version should be very mobile friendly. Open and close animation should be very smooth." Where this section differs from sections 4, 4.0 and 4.2, this section governs.
+
+| Part | Rule |
+|---|---|
+| Header, from 1024 px | Logo, then DReps, Proposals (menu), Analytics, Explore (menu). Pulse, Learn and the Home icon leave the bar and are in Explore; the logo still goes home |
+| Explore panel | Spans the header it opens from. A Pulse card, then four columns: DReps; Governance & voting; Analytics; Records & learn. A strip below holds Home, Your record and My donations. Every link has an icon. The shadow is `0 24px 48px` black at 8% |
+| Pulse card | The three newest entries of Home's Recent activity (section 5.4), read when the panel opens and shared with Home's cached read, so its ₳ 500 delegation floor applies. Times are always relative. If the read fails the card says so and still opens Pulse |
+| Notes | Follows the footer's `NOTES_FOOTER_ENABLED` gate: absent from Explore until that gate opens |
+| Phone menu | A sheet from the end edge, full width up to 440 px. Pulse first, then the same groups as an accordion with one open at a time, starting at the current page's group. Rows are at least 56 px. Connect wallet stays pinned at the bottom while signed out. Swipe, Escape, the backdrop or Close dismiss it |
+| Motion | The panel fades and settles 10 px in 320 ms and leaves in 160 ms. The sheet and its groups slide. With reduced motion nothing slides |
+| Source | `frontend/src/components/layout/explore.ts` is the one list of destinations, labels and icons for both menus |
+
 ### 4.2a Global footer contribution row
 
 **15 December 2026.** On every page, place a second row **after** the logo and navigation and **before** the closing independence statement. Preserve the conditional Notes link, external link behavior, link order and exact independence copy. The three actions below are available signed out, without connecting a wallet or signing in to GitLab. They belong in the shared Footer, not the header, mobile menu or individual page bodies.
@@ -562,8 +577,8 @@ Not drawn, to settle when the reader is built against the real document: images 
 | Page | Route | Reached from |
 | --- | --- | --- |
 | Analytics | `/analytics` | Header, mobile menu, footer, View analytics on the home page |
-| Pulse | `/cardano-governance-pulse` | Header, mobile menu, footer, See all activity on the home page |
-| Learn › Constitution | `/learn/cardano-governance-constitution` | Learn menu, the mobile menu's "Learn · Constitution" row, Read the constitution on the CIP-1694 page |
+| Pulse | `/cardano-governance-pulse` | Explore menu, mobile menu, footer, See all activity on the home page |
+| Learn › Constitution | `/learn/cardano-governance-constitution` | Explore menu, mobile menu, Read the constitution on the CIP-1694 page |
 
 The Constitution route was **decided by Darlington on 21 November 2026**: "Yes, /learn/cardano-governance-constitution." He was asked about `/learn/constitution`, the route the build tickets had assumed; the path he gave is the route. No other route changes with it: the CIP reader stays at `/learn/cip-1694` and About DReps at `/dreps`. The footer has no Constitution link. The placeholder route is built by [#260](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/260) and the page is designed in [#274](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/274). **The Constitution is designed (5 December 2026):** the page, its version history and the comparison of two versions are in [spec 13](13-constitution.md) and in the Penpot file `1694.io — 31 Constitution (optimized)`; the prototype's `Constitution (to build)` board is replaced in place by the page and a `Constitution: compare` board is added.
 
@@ -861,8 +876,8 @@ This is application verification, not new design approval. The browser was **Goo
 #### Written keyboard walk-through
 
 1. Reload Home. The first Tab reveals **Skip to content**. Enter focuses `main#content`; the next Tab reaches the search field. Type a query and press Enter: the locale-aware DRep directory opens with that query. Without taking the skip link, Tab proceeds through the logo and header.
-2. At desktop width, header order is logo, Home, DReps, Proposals, Analytics, Pulse, Learn, Language, Theme, Notifications, Wallet. Open menu triggers with Space or Enter, use arrow keys in the menu, and Escape to dismiss and return focus to the trigger. Language changes retain the current route, query and fragment; theme choices persist. These actions are covered by the existing header/dropdown browser specs.
-3. At 320 px the header order is logo, Notifications, Wallet, mobile-menu trigger, then main content. Open the mobile menu, move through its destinations and nested Proposals options, and use Escape to dismiss. Hidden desktop controls are not keyboard stops. The same menu remains usable at real 200% browser zoom.
+2. At desktop width, header order is logo, DReps, Proposals, Analytics, Explore, Search, Language, Notifications, Wallet. Open menu triggers with Space or Enter, use arrow keys in the menu, and Escape to dismiss and return focus to the trigger. Language changes retain the current route, query and fragment; theme choices persist. These actions are covered by the existing header/dropdown browser specs.
+3. At 320 px the header order is logo, Search, Notifications, Wallet, mobile-menu trigger, then main content. Open the mobile menu, move through Pulse and the grouped destinations, and use Escape to dismiss. Hidden desktop controls are not keyboard stops. The same menu remains usable at real 200% browser zoom.
 4. In Home, tab through search and reading links, Governance Outlook controls and text equivalents, the DRep band, all Recent activity links, both Learn links and GovTool, then the footer. At 1536 px the Recent activity column is traversed before the Learn/GovTool side column. Do not tab row-by-row across the two columns.
 5. On the reading pages, use Contents links and verify the selected section changes. The CIP reader traverses Contents, the document and its appended workstreams/history, then the right-hand source metadata. CSS preserves the drawn source-card positions at every width, without duplicating controls. On system pages, use recovery search, retry or Home actions. Loading announces a status; the error state exposes its warning/status and retry. These are DOM and keyboard checks, not evidence of how VoiceOver or NVDA speaks them.
 

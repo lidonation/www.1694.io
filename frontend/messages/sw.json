@@ -481,7 +481,6 @@
     "proposals": "Mapendekezo",
     "analytics": "Takwimu",
     "pulse": "Mapigo",
-    "learn": "Jifunze",
     "offChain": "Nje ya mnyororo",
     "onChain": "Kwenye mnyororo",
     "surveys": "Tafiti na Kura",
@@ -495,7 +494,6 @@
     "connecting": "Inaunganisha…",
     "preferencesNotSaved": "Mapendeleo yako hayakuhifadhiwa.",
     "retry": "Jaribu tena",
-    "more": "Zaidi kwenye 1694.io",
     "mbos": "MBO na Vikundi",
     "entities": "Mashirika ya Cardano",
     "connectWallet": "Unganisha pochi",
@@ -513,7 +511,30 @@
     "unread": "Haijasomwa",
     "notificationsLoading": "Inapakia arifa…",
     "notificationsEmpty": "Umesoma zote.",
-    "notificationsFailed": "Imeshindikana kupakia arifa."
+    "notificationsFailed": "Imeshindikana kupakia arifa.",
+    "exploreMenu": {
+      "treasuryAnalytics": "Takwimu za hazina",
+      "drepAnalytics": "Takwimu za DRep",
+      "actionAnalytics": "Takwimu za hatua",
+      "votingBodies": "Vyombo vya kupiga kura",
+      "governance": "Utawala na kura",
+      "records": "Rekodi na kujifunza",
+      "yours": "Kurasa zako",
+      "pulseBody": "Kura, maelezo na ukabidhi kadiri zinavyorekodiwa.",
+      "openPulse": "Fungua Mapigo",
+      "loading": "Inapakia shughuli za hivi karibuni…",
+      "failed": "Shughuli za hivi karibuni hazipatikani kwa sasa.",
+      "empty": "Bado hakuna shughuli za hivi karibuni.",
+      "unnamed": "DRep asiye na jina",
+      "events": {
+        "note": "Aliandika maelezo",
+        "delegation": "Alipokea ukabidhi",
+        "poll_published": "Alichapisha kura ya maoni",
+        "poll_response": "Alijibu kura ya maoni",
+        "treasury_donation": "Mchango kwa hazina",
+        "budget_ballot_vote": "Alipiga kura ya bajeti"
+      }
+    }
   },
   "home": {
     "title": "1694.io",

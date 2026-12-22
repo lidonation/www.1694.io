@@ -30,6 +30,7 @@ import { GlobalSearch } from '@/components/search/GlobalSearch';
 import { useTheme } from '@/hooks/useTheme';
 import { locales } from '@/constants/locales';
 import { languageNames, useShellLanguage } from '@/hooks/useShellLanguage';
+import { ExploreMenu } from '@/components/layout/ExploreMenu';
 import { headerDestinations as routes } from '@/components/layout/header.types';
 
 const rowClass =
@@ -54,60 +55,48 @@ const Header = () => {
     pathname === path || (path !== '/' && pathname.startsWith(`${path}/`));
   const proposalsActive =
     active(routes.offChain) || active(routes.onChain) || active(routes.surveys);
-  const learnActive = pathname === routes.aboutDreps || active('/learn');
 
-  function navLink(key: 'home' | 'dreps' | 'analytics' | 'pulse') {
+  function navLink(key: 'dreps' | 'analytics') {
     const href = routes[key];
     const current =
       key === 'dreps'
         ? active(routes.aboutDreps) && pathname !== routes.aboutDreps
         : active(href);
-    const text = t(key);
     return (
       <NavigationMenuItem value={key}>
         <NavigationMenuLink
           render={<Link href={href} />}
           current={current}
           className="header-nav-item"
-          aria-label={key === 'home' ? text : undefined}
-          title={key === 'home' ? text : undefined}
         >
-          {key === 'home' ? <Icon name="house" size={20} /> : text}
+          {t(key)}
         </NavigationMenuLink>
       </NavigationMenuItem>
     );
   }
 
-  function navMenu(
-    key: 'proposals' | 'learn',
-    current: boolean,
-    items: Array<keyof typeof routes>,
-  ) {
+  function proposalsMenu() {
     return (
-      <NavigationMenuItem value={key}>
+      <NavigationMenuItem value="proposals">
         <NavigationMenuTrigger
           className="header-nav-item"
-          aria-current={current ? 'page' : undefined}
+          aria-current={proposalsActive ? 'page' : undefined}
         >
-          {t(key)}
+          {t('proposals')}
           <Icon name="chevron-down" size={16} />
         </NavigationMenuTrigger>
         <NavigationMenuContent
           side="bottom"
           align="start"
           sideOffset={4}
-          className={popupClass}
+          className={`${popupClass} header-nav-popup`}
         >
           <ul>
-            {items.map((item) => (
+            {(['offChain', 'onChain', 'surveys'] as const).map((item) => (
               <li key={item}>
                 <NavigationMenuLink
                   render={<Link href={routes[item]} />}
-                  current={
-                    item === 'aboutDreps'
-                      ? pathname === routes.aboutDreps
-                      : active(routes[item])
-                  }
+                  current={active(routes[item])}
                   className={rowClass}
                 >
                   {t(item)}
@@ -175,6 +164,7 @@ const Header = () => {
   return (
     <header
       className="border-border-subtle bg-surface-raised text-text-primary border-b"
+      data-site-header
       data-header-hydrated={hydrated}
     >
       <div className="shell-container header-bar">
@@ -191,20 +181,10 @@ const Header = () => {
         <div className="header-navigation">
           <NavigationMenu aria-label={t('navigation')} openOnHover={false}>
             <NavigationMenuList className="flex items-center gap-6">
-              {navLink('home')}
               {navLink('dreps')}
-              {navMenu('proposals', proposalsActive, [
-                'offChain',
-                'onChain',
-                'surveys',
-              ])}
+              {proposalsMenu()}
               {navLink('analytics')}
-              {navLink('pulse')}
-              {navMenu('learn', learnActive, [
-                'aboutDreps',
-                'cip1694',
-                'constitution',
-              ])}
+              <ExploreMenu />
             </NavigationMenuList>
           </NavigationMenu>
         </div>

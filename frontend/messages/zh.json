@@ -481,7 +481,6 @@
     "proposals": "提案",
     "analytics": "分析",
     "pulse": "动态",
-    "learn": "学习",
     "offChain": "链下",
     "onChain": "链上",
     "surveys": "调查和投票",
@@ -495,7 +494,6 @@
     "connecting": "正在连接…",
     "preferencesNotSaved": "无法保存您的偏好设置。",
     "retry": "重试",
-    "more": "更多 1694.io 内容",
     "mbos": "MBO 和团体",
     "entities": "Cardano 实体",
     "connectWallet": "连接钱包",
@@ -513,7 +511,30 @@
     "unread": "未读",
     "notificationsLoading": "正在加载通知…",
     "notificationsEmpty": "没有未读通知。",
-    "notificationsFailed": "无法加载通知。"
+    "notificationsFailed": "无法加载通知。",
+    "exploreMenu": {
+      "treasuryAnalytics": "国库分析",
+      "drepAnalytics": "DRep 分析",
+      "actionAnalytics": "行动分析",
+      "votingBodies": "投票机构",
+      "governance": "治理与投票",
+      "records": "记录与学习",
+      "yours": "您的页面",
+      "pulseBody": "实时记录的投票、笔记和委托。",
+      "openPulse": "打开动态",
+      "loading": "正在加载最新动态…",
+      "failed": "最新动态暂时不可用。",
+      "empty": "暂无最新动态。",
+      "unnamed": "未命名的 DRep",
+      "events": {
+        "note": "写了一篇笔记",
+        "delegation": "收到委托",
+        "poll_published": "发布了调查",
+        "poll_response": "回答了调查",
+        "treasury_donation": "国库捐赠",
+        "budget_ballot_vote": "参与了预算投票"
+      }
+    }
   },
   "home": {
     "title": "1694.io",

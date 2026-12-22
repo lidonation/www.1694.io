@@ -117,7 +117,7 @@ describe('release 2 header', () => {
       });
       cy.get('html').should('have.attr', 'data-theme', theme);
       cy.get('header[data-header-hydrated=true]').should('exist');
-      for (const label of ['Proposals', 'Learn']) {
+      for (const label of ['Proposals', 'Explore']) {
         cy.contains('header nav button', label).should('be.visible').focus();
         cy.focused().should('contain.text', label);
         cy.press(Cypress.Keyboard.Keys.DOWN);
@@ -128,15 +128,23 @@ describe('release 2 header', () => {
         );
         cy.get('[data-slot="navigation-menu-content"][data-open]').should(
           ($panel) => {
+            const doc = $panel[0].ownerDocument;
+            const panel = $panel[0].getBoundingClientRect();
+            if (label === 'Explore') {
+              const header = doc
+                .querySelector('[data-site-header]')!
+                .getBoundingClientRect();
+              expect(panel.left).to.equal(header.left);
+              expect(panel.width).to.equal(header.width);
+              expect(Math.abs(panel.top - header.bottom)).to.be.lessThan(1);
+              return;
+            }
             const trigger = Array.from(
-              $panel[0].ownerDocument.querySelectorAll('header nav button'),
+              doc.querySelectorAll('header nav button'),
             ).find((b) => b.textContent === label)!;
-            expect($panel[0].getBoundingClientRect().width).to.equal(220);
+            expect(panel.width).to.equal(220);
             expect(
-              Math.abs(
-                $panel[0].getBoundingClientRect().left -
-                  trigger.getBoundingClientRect().left,
-              ),
+              Math.abs(panel.left - trigger.getBoundingClientRect().left),
             ).to.be.lessThan(1);
           },
         );
@@ -147,6 +155,81 @@ describe('release 2 header', () => {
       }
     });
   }
+  for (const locale of locales.variants) {
+    it(`Explore shows every link whole in ${locale} at 1024px`, () => {
+      cy.viewport(1024, 768);
+      cy.visit(`/${locale}`);
+      cy.get('header[data-header-hydrated=true]').should('exist');
+      cy.get('header nav button').last().click();
+      cy.get('.explore-panel').should(($panel) => {
+        expect($panel[0].scrollHeight).to.equal($panel[0].clientHeight);
+        expect($panel[0].scrollWidth).to.equal($panel[0].clientWidth);
+      });
+    });
+  }
+  it('the phone menu fills the screen, keeps Connect wallet in reach and closes', () => {
+    cy.viewport(375, 700);
+    cy.visit('/en/learn/cip-1694');
+    cy.get('header[data-header-hydrated=true]').should('exist');
+    cy.get('[data-mobile-menu-trigger]')
+      .filter(':visible')
+      .should('have.length', 1)
+      .click();
+    cy.get('.mobile-menu-sheet').should(($sheet) => {
+      const sheet = $sheet[0].getBoundingClientRect();
+      expect(sheet.left).to.equal(0);
+      expect(sheet.height).to.equal(700);
+      expect(
+        $sheet[0].querySelector('.mobile-menu-footer')!.getBoundingClientRect()
+          .bottom,
+      ).to.equal(700);
+      for (const row of $sheet[0].querySelectorAll<HTMLElement>(
+        'nav .mobile-menu-row',
+      ))
+        if (row.offsetHeight) expect(row.offsetHeight).to.be.at.least(56);
+    });
+    cy.press(Cypress.Keyboard.Keys.ESC);
+    cy.get('.mobile-menu-sheet').should('not.exist');
+    cy.get('[data-mobile-menu-trigger]').should('be.focused');
+  });
+  it('the phone menu dims the page and does not slide with Reduce motion on', () => {
+    cy.viewport(768, 900);
+    cy.visit('/en/learn/cip-1694', {
+      onBeforeLoad(win) {
+        win.localStorage.setItem(
+          '1694.preferences',
+          JSON.stringify({ v: 1, reduceMotion: 'on' }),
+        );
+      },
+    });
+    cy.get('header[data-header-hydrated=true]').should('exist');
+    cy.get('[data-mobile-menu-trigger]')
+      .filter(':visible')
+      .should('have.length', 1)
+      .then(($trigger) => {
+        const win = $trigger[0].ownerDocument.defaultView!;
+        const seen = new Set<number>();
+        const record = () => {
+          const sheet = win.document.querySelector('.mobile-menu-sheet');
+          if (sheet) seen.add(Math.round(sheet.getBoundingClientRect().left));
+          if (seen.size < 9) win.requestAnimationFrame(record);
+        };
+        record();
+        cy.wrap($trigger).click();
+        // Both stop at the scrollbar gutter the page keeps while it is locked.
+        cy.get('.mobile-menu-sheet').should(($sheet) => {
+          const backdrop = win.document
+            .querySelector('.mobile-menu-backdrop')!
+            .getBoundingClientRect();
+          expect([backdrop.left, backdrop.height]).to.deep.equal([0, 900]);
+          expect(backdrop.width).to.be.greaterThan(740);
+          expect($sheet[0].getBoundingClientRect().right).to.equal(
+            backdrop.right,
+          );
+        });
+        cy.wait(500).then(() => expect(seen.size).to.be.at.most(3));
+      });
+  });
   it('changes language without losing the list page, query or fragment', () => {
     cy.viewport(1280, 900);
     cy.visit('/en/dreps/list?page=2#votes', {
