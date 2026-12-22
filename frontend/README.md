@@ -1028,13 +1028,9 @@ correction and show its dropped-key notice when the directory UI ships.
 changes; discovery changes reset to page one. The writer omits page one and
 empty defaults. No storage is read or written.
 
-`buildSitemap` accepts an optional `entityPages` inventory containing a
-published-directory flag and published profile slugs. The production inventory
-intentionally does **not** supply it while the pages are 404. The directory and
-profile page tickets must wire their actual public inventory into
-`sitemapInventory.ts` when they ship; do not list nonexistent pages or feed it
-owner, claim, dispute or record-tab paths. English-only is conservative until
-localized page content is verified, following the site's metadata policy.
+The queue lists the directory and every published profile in the sitemap; see
+[Production sitemap](../docs/implementation/431-production-sitemap.md). Owner,
+claim, dispute and record-tab paths are never listed.
 
 ### Entity profile (#504)
 
@@ -1057,10 +1053,6 @@ from …") and the stub of #502. A group-entity (no `proposals`/`funds` keys)
 shows one block in their place and **no group link** until the group pages
 exist (UI/UX 15). The band and claim (#511) and the Record tab (#505) are not
 part of this page yet.
-
-`sitemapInventory.ts` lists every profile slug the directory API returns
-(`getEntitySlugs`, stopping at a failed page); the directory itself stays out
-until it ships.
 
 Verification: `pnpm test:entity-routes` uses the standalone production build,
 checks redirects for GET/HEAD in every locale and bare, checks the six
