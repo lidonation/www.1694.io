@@ -1,9 +1,6 @@
 import { isLocale } from '@/constants/locales';
-import {
-  readSetting,
-  removeSetting,
-  writeSetting,
-} from '@/lib/settings/database';
+import { preferencesCopySetting } from '@/lib/settings/definitions';
+import { settings } from '@/lib/settings/service';
 import { THEME_MEDIA_QUERY } from '@/lib/theme/types';
 import {
   defaultPreferences,
@@ -152,9 +149,10 @@ function syncWithDatabase() {
     return;
   }
   const before = changes;
-  restoring = readSetting(PREFERENCES_KEY)
-    .then((entry) => {
-      const overrides = overridesIn(entry);
+  restoring = settings
+    .load()
+    .then(() => {
+      const overrides = overridesIn(settings.get(preferencesCopySetting));
       if (
         changes === before &&
         Object.keys(overrides).length > 0 &&
@@ -169,10 +167,8 @@ function syncWithDatabase() {
 }
 
 function saveToDatabase(entry: Record<string, unknown> | null) {
-  (entry
-    ? writeSetting(PREFERENCES_KEY, entry)
-    : removeSetting(PREFERENCES_KEY)
-  ).catch(() => {});
+  if (entry) settings.set(preferencesCopySetting, entry);
+  else settings.reset(preferencesCopySetting);
 }
 
 function persist() {

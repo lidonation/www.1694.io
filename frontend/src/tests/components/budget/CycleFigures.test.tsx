@@ -1,12 +1,16 @@
 import { render, screen, within, fireEvent } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
-import { test, expect } from 'vitest';
+import { beforeEach, test, expect } from 'vitest';
 import axe from 'axe-core';
 import { CycleFiguresCards } from '@/components/budget/CycleFigures';
 import type { CycleFiguresSeed } from '@/services/cycleFigures.schema';
 import { chartSample } from '@/tests/fixtures/cycleFigures';
+import { chartViewSetting } from '@/lib/settings/definitions';
+import { settings } from '@/lib/settings/service';
 import messages from '../../../../messages/en.json';
+
+beforeEach(() => settings.reset(chartViewSetting));
 const view = (data = chartSample) => (
   <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
     <CycleFiguresCards

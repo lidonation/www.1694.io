@@ -9,6 +9,8 @@ import {
 } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useRememberedAddressView } from '@/hooks/useSettings';
+import { constitutionViewSetting } from '@/lib/settings/definitions';
 import { Button as UiButton } from '@ui-sdk/react/button';
 import { Toggle } from '@ui-sdk/react/toggle';
 import { CipRetryButton } from '@/components/1694.io/CipRetryButton';
@@ -243,6 +245,10 @@ export function ConstitutionComparisonPage({
     desktop,
     serverDesktop,
   );
+  const rememberView = useRememberedAddressView(
+    'view',
+    constitutionViewSetting,
+  );
   const side = isDesktop && search.get('view') === 'side';
   const pairKey = JSON.stringify(pair);
   const [controls, setControls] = useState({ pairKey, active: 0, only: true });
@@ -298,6 +304,7 @@ export function ConstitutionComparisonPage({
     focus(target);
   };
   const setSide = (enabled: boolean) => {
+    rememberView(enabled ? 'side' : 'inline');
     const url = new URL(window.location.href);
     if (enabled) url.searchParams.set('view', 'side');
     else url.searchParams.delete('view');

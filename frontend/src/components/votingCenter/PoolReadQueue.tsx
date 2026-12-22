@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
+import { useRememberedView } from '@/hooks/useSettings';
+import { roleQueueOrderSetting } from '@/lib/settings/definitions';
 import { z } from 'zod';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { Badge } from '@/components/ui/Badge';
@@ -71,7 +73,7 @@ export function PoolReadQueue({
   const ada = useAdaFormatter();
   const closesIn = useClosesIn();
   const [filter, setFilter] = useState('eligible');
-  const [order, setOrder] = useState('soonest');
+  const [order, setOrder] = useRememberedView(roleQueueOrderSetting);
   const query = useQuery({
     queryKey: votingCenterKey(credential, role, 'queue', 'read'),
     queryFn: async ({ signal }) =>
@@ -149,7 +151,9 @@ export function PoolReadQueue({
         <SelectButton
           label={t('orderLabel')}
           value={order}
-          onValueChange={setOrder}
+          onValueChange={(value) =>
+            setOrder(value === 'latest' ? 'latest' : 'soonest')
+          }
           options={[
             { value: 'soonest', label: t('orders.soonest') },
             { value: 'latest', label: t('read.latest') },

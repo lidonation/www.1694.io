@@ -1,10 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { expect, test } from 'vitest';
+import { beforeEach, expect, test } from 'vitest';
 import german from '../../../../messages/de.json';
 import messages from '../../../../messages/en.json';
 import { ratingRatio } from '@/components/surveys/surveyResultFigures';
 import { SurveyQuestionResult } from '@/components/surveys/SurveyQuestionResult';
+import { chartViewSetting } from '@/lib/settings/definitions';
+import { settings } from '@/lib/settings/service';
+
+beforeEach(() => settings.reset(chartViewSetting));
 
 // Concrete gateway field names with the counts from Spec 26's seven type vectors.
 const cases = [

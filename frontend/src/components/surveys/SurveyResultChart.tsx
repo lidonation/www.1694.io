@@ -1,9 +1,12 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChartDataTable } from '@/components/charts/ChartDataTable';
-import { ChartTableSwitch } from '@/components/charts/ChartTableSwitch';
+import {
+  ChartTableSwitch,
+  useChartTable,
+} from '@/components/charts/ChartTableSwitch';
 
 export type ResultBar = {
   key: string;
@@ -20,7 +23,7 @@ export function SurveyResultChart({
   caption: string;
 }) {
   const t = useTranslations('surveyResults');
-  const [table, setTable] = useState(false);
+  const [table, setTable] = useChartTable();
   const id = useId();
   if (!rows.length) return null;
   return (

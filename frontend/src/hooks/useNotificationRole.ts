@@ -1,58 +1,17 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { useVerifiedRoles } from '@/components/votingCenter/useVotingCenter';
 import { notificationSession } from '@/hooks/notificationSession';
+import { useSetting } from '@/hooks/useSettings';
+import { notificationRoleSetting } from '@/lib/settings/definitions';
+import { settings } from '@/lib/settings/service';
 
 const roleOrder = ['drep', 'committee', 'spo', 'delegator'] as const;
-const storageKey = 'notification-role';
-const listeners = new Set<() => void>();
-let picked: string | null = null;
 
-function readPick() {
-  if (picked) return picked;
-  try {
-    return localStorage.getItem(storageKey);
-  } catch {
-    return null;
-  }
-}
-
-/** A pick made in another tab replaces this tab's, so every tab acts for the same role. */
-function onStorage(event: StorageEvent) {
-  if (event.key !== storageKey && event.key !== null) return;
-  picked = null;
-  listeners.forEach((listener) => listener());
-}
-
-function subscribe(listener: () => void) {
-  if (!listeners.size) window.addEventListener('storage', onStorage);
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-    if (!listeners.size) window.removeEventListener('storage', onStorage);
-  };
-}
-
-/** Kept per browser, so the drawer and the settings page act for the same role. */
+/** Kept per browser, so the drawer, the settings page and every tab act for the same role. */
 export function pickNotificationRole(role: string) {
-  picked = role;
-  try {
-    localStorage.setItem(storageKey, role);
-  } catch {
-    // Storage may be blocked; the choice still holds for this page load.
-  }
-  listeners.forEach((listener) => listener());
-}
-
-export function resetNotificationRoleForTests() {
-  picked = null;
-  try {
-    localStorage.removeItem(storageKey);
-  } catch {
-    // Storage may be blocked; nothing was kept there.
-  }
+  settings.set(notificationRoleSetting, role);
 }
 
 /** Every Voting Center role this browser holds a proof for, once each, DRep first. */
@@ -88,7 +47,7 @@ export function useNotificationRole(
   ready = true,
 ) {
   const verified = useVerifiedRoles(ready && Boolean(active));
-  const pick = useSyncExternalStore(subscribe, readPick, () => null);
+  const [pick] = useSetting(notificationRoleSetting);
   const roles = notificationRoles(active, verified.data ?? []);
   return {
     session: roles.find((role) => role.role === pick) ?? roles[0] ?? null,

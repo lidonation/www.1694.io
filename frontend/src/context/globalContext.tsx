@@ -41,10 +41,10 @@ import {
   fromBech32ToHex,
   getItemFromLocalStorage,
   removeItemFromLocalStorage,
-  setEpochParams,
   setItemToLocalStorage,
 } from '@/lib';
 import { generateAnchor } from '@/lib/generateAnchor';
+import { readProtocolParameters } from '@/lib/protocolParameters';
 import getEpochParams from '@/services/requests/getEpochParams';
 import getFirstEpoch from '@/services/requests/getFIrstEpoch';
 import { ProfileWorkflowStepKey } from '@/lib/enums';
@@ -713,12 +713,7 @@ const AccountGlobalProvider: React.FC<
   };
 
   const initTransactionBuilder = async () => {
-    let protocolParams = getItemFromLocalStorage('protocolParams') as Protocol;
-
-    if (!protocolParams) {
-      protocolParams = await setEpochParams();
-    }
-
+    const protocolParams = await readProtocolParameters();
     // Loaded on demand: Mesh's builder and Cardano core are several MB.
     const { createMeshTxBuilder } = await import('@/lib/cardano/transaction');
     return createMeshTxBuilder(protocolParams);

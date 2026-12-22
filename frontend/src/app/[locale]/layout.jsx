@@ -11,6 +11,7 @@ import { getFontVariables } from '@/assets/fonts';
 import { notFound } from 'next/navigation';
 import '@/assets/styles/globals.css';
 import { AppThemeProvider } from '@/components/providers/AppThemeProvider';
+import { SettingsProvider } from '@/components/providers/SettingsProvider';
 import { ThemeInitScript } from '@/components/providers/ThemeInitScript';
 import { PublicEnvScript } from '@/components/providers/PublicEnvScript';
 import { brandMetadata, siteName, siteTitle } from '@/lib/brandMetadata';
@@ -64,20 +65,22 @@ async function RootLayout({ children, params }) {
       </head>
       {/* Apply font class and suppress hydration warning. */}
       <body suppressHydrationWarning={true}>
-        <IntlProvider locale={locale} messages={messages} timeZone="UTC">
-          <AppRouterCacheProvider>
-            <AppThemeProvider>
-              <AppContextProvider>
-                <UnsavedChangesProvider>
-                  <SiteDisplayProvider>
-                    <AppShell>{children}</AppShell>
-                  </SiteDisplayProvider>
-                </UnsavedChangesProvider>
-                <ClientAnalyticsWrapper />
-              </AppContextProvider>
-            </AppThemeProvider>
-          </AppRouterCacheProvider>
-        </IntlProvider>
+        <SettingsProvider>
+          <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+            <AppRouterCacheProvider>
+              <AppThemeProvider>
+                <AppContextProvider>
+                  <UnsavedChangesProvider>
+                    <SiteDisplayProvider>
+                      <AppShell>{children}</AppShell>
+                    </SiteDisplayProvider>
+                  </UnsavedChangesProvider>
+                  <ClientAnalyticsWrapper />
+                </AppContextProvider>
+              </AppThemeProvider>
+            </AppRouterCacheProvider>
+          </IntlProvider>
+        </SettingsProvider>
       </body>
     </html>
   );

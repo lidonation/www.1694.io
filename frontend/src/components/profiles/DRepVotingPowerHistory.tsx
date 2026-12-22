@@ -4,7 +4,10 @@ import { useId, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNow, useTranslations } from 'next-intl';
 import { ChartCard } from '@/components/charts/ChartCard';
-import { ChartTableSwitch } from '@/components/charts/ChartTableSwitch';
+import {
+  ChartTableSwitch,
+  useChartTable,
+} from '@/components/charts/ChartTableSwitch';
 import {
   analyticsCalendar,
   epochBoundary,
@@ -45,7 +48,7 @@ export function DRepVotingPowerHistory({
 }) {
   const id = useId();
   const t = useTranslations('profileVotingPowerHistory');
-  const [table, setTable] = useState(false);
+  const [table, setTable] = useChartTable();
   const query = useQuery({
     queryKey: ['drep-voting-power-history', credential, period.from, period.to],
     queryFn: ({ signal }) =>

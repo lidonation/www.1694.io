@@ -4,6 +4,8 @@ import { AdaAmount } from '@/components/formatting/Values';
 import { LiveStakeObservation } from '@/components/formatting/LiveStakeObservation';
 import { useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { useRememberedView } from '@/hooks/useSettings';
+import { directoryFiguresSetting } from '@/lib/settings/definitions';
 import { useGetMetricsQuery } from '@/hooks/useGetMetricsQuery';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
@@ -108,7 +110,7 @@ export function DirectoryFigures() {
     isMetricsLoading: loading,
     isMetricsError: error,
   } = useGetMetricsQuery('directory');
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useRememberedView(directoryFiguresSetting);
   const data = error || loading ? undefined : metrics;
   const fold: PhoneFold = open ? 'open' : 'closed';
   const turnout = data?.drepTurnout?.percentage;
@@ -216,7 +218,7 @@ export function DirectoryFigures() {
         <Button
           variant="text"
           aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => setOpen(!open)}
         >
           {t(open ? 'showFewer' : 'showAll')}
         </Button>

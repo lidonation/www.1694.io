@@ -8,6 +8,8 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { z } from 'zod';
+import type { Setting } from '@/lib/settings/service';
 import { LEGACY_AI_PANEL_KEY, PREFERENCES_KEY } from '@/lib/preferences/types';
 
 async function openPage() {
@@ -15,11 +17,15 @@ async function openPage() {
   vi.resetModules();
   const database = await import('@/lib/settings/database');
   const { usePreferences } = await import('@/hooks/usePreferences');
-  const { createSetting } = await import('@/lib/settings/setting');
-  return { ...database, usePreferences, createSetting };
+  const { settings } = await import('@/lib/settings/service');
+  const hooks = await import('@/hooks/useSettings');
+  return { ...database, ...hooks, usePreferences, settings };
 }
-const isBoolean = (value: unknown): value is boolean =>
-  typeof value === 'boolean';
+const openSetting: Setting<boolean> = {
+  key: 'test.open',
+  fallback: false,
+  schema: z.boolean(),
+};
 const saved = () => JSON.parse(localStorage.getItem(PREFERENCES_KEY) ?? 'null');
 
 beforeEach(() => {
@@ -131,24 +137,20 @@ test('text size and reduced motion mark the document and leave it with reset', a
 
 test('a setting is remembered across pages, and an invalid stored value is ignored', async () => {
   let page = await openPage();
-  let setting = page.createSetting('test.open', false, isBoolean);
-  const first = renderHook(setting.use);
-  expect(first.result.current).toBe(false);
-  act(() => setting.set(true));
-  expect(first.result.current).toBe(true);
+  const first = renderHook(() => page.useSetting(openSetting));
+  expect(first.result.current[0]).toBe(false);
+  act(() => first.result.current[1](true));
+  expect(first.result.current[0]).toBe(true);
   await waitFor(async () =>
     expect(await page.readSetting('test.open')).toBe(true),
   );
   page = await openPage();
-  setting = page.createSetting('test.open', false, isBoolean);
-  const second = renderHook(setting.use);
-  await waitFor(() => expect(second.result.current).toBe(true));
+  const second = renderHook(() => page.useSetting(openSetting));
+  await waitFor(() => expect(second.result.current[0]).toBe(true));
   await page.writeSetting('test.open', 'yes');
-  const third = renderHook(
-    page.createSetting('test.open', false, isBoolean).use,
-  );
-  await page.readSetting('test.open');
-  expect(third.result.current).toBe(false);
+  page = await openPage();
+  await page.settings.load();
+  expect(page.settings.get(openSetting)).toBe(false);
 });
 
 test('blocked database storage keeps settings working for the page', async () => {
@@ -156,21 +158,21 @@ test('blocked database storage keeps settings working for the page', async () =>
     throw new DOMException('blocked', 'SecurityError');
   });
   const page = await openPage();
-  const setting = page.createSetting('test.open', false, isBoolean);
-  const open = renderHook(setting.use);
+  const open = renderHook(() => page.useSetting(openSetting));
   const { result } = renderHook(page.usePreferences);
   await act(async () => {
-    setting.set(true);
+    open.result.current[1](true);
     result.current.setPreference('theme', 'dark');
   });
-  expect(open.result.current).toBe(true);
+  expect(open.result.current[0]).toBe(true);
   expect(result.current.status).toBe('saved');
   expect(saved()).toEqual({ v: 1, theme: 'dark' });
 });
 
 test('a page opened before any component reads preferences respects visited pages being off', async () => {
   localStorage.setItem(PREFERENCES_KEY, '{"v":1,"recentVisits":"off"}');
-  await openPage();
+  const page = await openPage();
+  await page.settings.load();
   const visits = await import('@/lib/recentVisits');
   visits.trackVisit({ kind: 'drep', href: '/dreps/ada', title: 'Ada' });
   expect(visits.readRecentVisits()).toEqual([]);
@@ -218,6 +220,7 @@ test('an in-page link jumps instead of gliding when Preferences reduces motion',
 
 test('turning off visited pages stops recording and hides the list', async () => {
   const page = await openPage();
+  await page.settings.load();
   const visits = await import('@/lib/recentVisits');
   const { result } = renderHook(page.usePreferences);
   const recent = renderHook(visits.useRecentVisits);

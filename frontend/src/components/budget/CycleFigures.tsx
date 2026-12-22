@@ -17,7 +17,10 @@ import {
 } from '@/services/cycleFigures.schema';
 import { Button } from '@/components/ui/Button';
 import { cx, outlinedControl } from '@/components/ui/classes';
-import { ChartTableSwitch } from '@/components/charts/ChartTableSwitch';
+import {
+  ChartTableSwitch,
+  useChartTable,
+} from '@/components/charts/ChartTableSwitch';
 import { BudgetBar, formatBudgetValue, type BudgetBarPart } from './BudgetBar';
 import { FigureBySource, FigureSourceGrid } from './FigureBySource';
 import type { FigureSource } from './figures.types';
@@ -99,7 +102,7 @@ function FigureChart({
   const id = useId();
   const t = useCycleFiguresTranslations();
   const locale = useLocale();
-  const [table, setTable] = useState(false);
+  const [table, setTable] = useChartTable();
   const format = (value: string | number) =>
     formatBudgetValue(value, locale, chart.amount);
   const maximum = chart.rows.reduce(

@@ -14,18 +14,13 @@ import { Button } from '@/components/ui/Button';
 import { cx, focusRing } from '@/components/ui/classes';
 import { Icon } from '@/components/ui/Icon';
 import { SearchField } from '@/components/ui/SearchField';
-import { createSetting } from '@/lib/settings/setting';
+import { useSetting } from '@/hooks/useSettings';
+import { expandPreferencesSetting } from '@/lib/settings/definitions';
 import type {
   PreferenceRow,
   PreferencesDialogProps,
 } from './preferences.types';
 import { usePreferenceSections } from './usePreferenceSections';
-
-export const expandAllSetting = createSetting(
-  'preferences.expandAll',
-  false,
-  (value): value is boolean => typeof value === 'boolean',
-);
 
 export function PreferencesList({
   governanceActionsAvailable,
@@ -40,7 +35,7 @@ export function PreferencesList({
   const [changedOnly, setChangedOnly] = useState<ReadonlySet<string> | null>(
     null,
   );
-  const allExpanded = expandAllSetting.use();
+  const [allExpanded, setAllExpanded] = useSetting(expandPreferencesSetting);
   const [opened, setOpened] = useState<string[] | null>(null);
 
   const rows = sections.flatMap((section) => section.rows);
@@ -65,7 +60,7 @@ export function PreferencesList({
     shownIds.length > 0 && shownIds.every((id) => open.includes(id));
 
   function toggleAll() {
-    expandAllSetting.set(!everyShownOpen);
+    setAllExpanded(!everyShownOpen);
     setOpened(everyShownOpen ? [] : rows.map(({ id }) => id));
   }
 

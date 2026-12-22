@@ -7,8 +7,6 @@
 import { bech32 } from 'bech32';
 import { JwtPayload, jwtDecode } from 'jwt-decode';
 import { formHexToBech32, fromBech32ToHex, isCip105 } from './getDrepId';
-import getEpochParams from '@/services/requests/getEpochParams';
-import { setItemToLocalStorage } from './localStorage';
 import { checkTxExists } from '@/services/requests/checkTxExists';
 import { addressHexToBech32 } from './cardano/address';
 import { prefersReducedMotion } from './motion';
@@ -347,16 +345,6 @@ export const scrollToElement = (e: any, elementId: string) => {
       top: offsetPosition,
       behavior: prefersReducedMotion() ? 'instant' : 'smooth',
     });
-  }
-};
-
-export const setEpochParams = async () => {
-  try {
-    const protocol = await getEpochParams();
-    setItemToLocalStorage('protocolParams', protocol);
-    return protocol;
-  } catch (err) {
-    console.log(err);
   }
 };
 
