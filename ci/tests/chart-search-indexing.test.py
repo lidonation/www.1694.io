@@ -35,30 +35,45 @@ class SearchIndexing(unittest.TestCase):
                         for d in docs
                         if d["kind"] == "HTTPRoute" and d["metadata"]["name"] == name
                     )
-                    (rule,) = route["spec"]["rules"]
+                    expected = [("PathPrefix", "/", name)]
+                    if name == "www-1694-frontend":
+                        # Rendered OG images are served by the backend (#792).
+                        expected.insert(
+                            0,
+                            (
+                                "RegularExpression",
+                                "^/og/[a-z][a-z0-9-]*/",
+                                "www-1694-backend",
+                            ),
+                        )
+                    rules = route["spec"]["rules"]
                     self.assertEqual(
-                        rule["matches"],
-                        [{"path": {"type": "PathPrefix", "value": "/"}}],
+                        [(r["matches"], r["backendRefs"]) for r in rules],
+                        [
+                            (
+                                [{"path": {"type": kind, "value": value}}],
+                                [{"name": service + "-service", "port": 80}],
+                            )
+                            for kind, value, service in expected
+                        ],
                     )
-                    self.assertEqual(
-                        rule["backendRefs"], [{"name": name + "-service", "port": 80}]
-                    )
-                    headers = next(
-                        f["responseHeaderModifier"]
-                        for f in rule["filters"]
-                        if f["type"] == "ResponseHeaderModifier"
-                    )
-                    robots = [
-                        h for h in headers["set"] if h["name"].lower() == "x-robots-tag"
-                    ]
-                    self.assertEqual(
-                        robots,
-                        []
-                        if production
-                        else [{"name": "X-Robots-Tag", "value": "noindex"}],
-                    )
-                    self.assertNotIn("remove", headers)
-                    self.assertNotIn("add", headers)
+                    for rule in rules:
+                        headers = next(
+                            f["responseHeaderModifier"]
+                            for f in rule["filters"]
+                            if f["type"] == "ResponseHeaderModifier"
+                        )
+                        robots = [
+                            h for h in headers["set"] if h["name"].lower() == "x-robots-tag"
+                        ]
+                        self.assertEqual(
+                            robots,
+                            []
+                            if production
+                            else [{"name": "X-Robots-Tag", "value": "noindex"}],
+                        )
+                        self.assertNotIn("remove", headers)
+                        self.assertNotIn("add", headers)
 
     def test_actual_deployment_values_and_overlay_preserve_environment_policy(self):
         for production in (False, True):
