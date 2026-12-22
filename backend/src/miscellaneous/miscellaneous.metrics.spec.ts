@@ -2,8 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ServiceUnavailableException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
-import type { IpfsService } from 'src/ipfs/ipfs.service';
-import type { HttpService } from '@nestjs/axios';
 import type { KoiosService } from 'src/koios/koios.service';
 import type {
   GatewayAction,
@@ -84,8 +82,6 @@ function setup() {
   const service = new MiscellaneousService(
     { query } as unknown as DataSource,
     chain as unknown as BlockfrostService,
-    {} as IpfsService,
-    {} as HttpService,
     koios as unknown as KoiosService,
     gateway as unknown as GatewayActions,
   );

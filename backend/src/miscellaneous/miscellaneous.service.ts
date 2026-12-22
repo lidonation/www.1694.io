@@ -15,9 +15,6 @@ import {
 } from 'src/common/types';
 
 import { BlockfrostUTXO, DbSyncUTXO, StandardizedUTXO } from './misc.types';
-import { catchError, firstValueFrom } from 'rxjs';
-import { HttpService } from '@nestjs/axios';
-import { IpfsService } from 'src/ipfs/ipfs.service';
 import { cachedChainEpoch } from 'src/governance/profile-metrics';
 import { sumLovelaceAsAda } from 'src/governance/drep-stake.util';
 import { GatewayActions, mapBounded } from 'src/governance/gateway-actions';
@@ -28,13 +25,10 @@ export class MiscellaneousService {
   private metricsCache?: { value: Metrics; expiresAt: number };
   private metricsInFlight?: Promise<Metrics>;
   private readonly METRICS_CACHE_MS = 300_000;
-  private readonly IPFS_GATEWAYS = ['ipfs.io', 'dweb.link'];
   constructor(
     @InjectDataSource('default')
     private readonly voltaireDb: DataSource,
     private blockfrostService: BlockfrostService,
-    private ipfsService: IpfsService,
-    private httpService: HttpService,
     private koiosService: KoiosService,
     private gatewayActions: GatewayActions,
   ) {}
@@ -57,125 +51,6 @@ export class MiscellaneousService {
     } catch (error) {
       return false;
     }
-  }
-
-  async fetchExternalMetadata(url: string) {
-    try {
-      const urlProtocol = this.getUrlProtocol(url);
-
-      switch (urlProtocol) {
-        case 'ipfs':
-          const ipfsHash = url.replace('ipfs://', '');
-          return await this.ipfsService.getIPFSContent(ipfsHash);
-
-        case 'http':
-        case 'https':
-          const { isIPFS, hash } = this.isIPFSUrl(url);
-          if (isIPFS && hash) {
-            return this.fetchWithIPFSFallback(url);
-          }
-          const { data } = await firstValueFrom(
-            this.httpService.get(url).pipe(
-              catchError((err) => {
-                console.log(err);
-                throw new HttpException('Failed to fetch  metadata', 500);
-              }),
-            ),
-          );
-          return data;
-
-        default:
-          throw new HttpException(
-            `Unsupported URL protocol: ${urlProtocol}`,
-            400,
-          );
-      }
-    } catch (error) {
-      console.log(error);
-      throw new HttpException(
-        error?.message || error || 'An error occurred',
-        500,
-      );
-    }
-  }
-
-  private isIPFSUrl(url: string): { isIPFS: boolean; hash?: string } {
-    try {
-      // Check ipfs:// protocol
-      if (url.startsWith('ipfs://')) {
-        const hash = url.replace('ipfs://', '').split('/')[0];
-        return { isIPFS: true, hash };
-      }
-
-      const urlObj = new URL(url);
-
-      // Check for ipfs.io and dweb.link gateways
-      if (this.IPFS_GATEWAYS.includes(urlObj.hostname)) {
-        const pathParts = urlObj.pathname.split('/');
-        const ipfsIndex = pathParts.findIndex((part) => part === 'ipfs');
-        if (ipfsIndex !== -1 && pathParts[ipfsIndex + 1]) {
-          return { isIPFS: true, hash: pathParts[ipfsIndex + 1] };
-        }
-      }
-
-      return { isIPFS: false };
-    } catch (error) {
-      console.error('Error parsing URL:', error);
-      return { isIPFS: false };
-    }
-  }
-
-  async fetchWithIPFSFallback(url: string): Promise<any> {
-    const { isIPFS, hash } = this.isIPFSUrl(url);
-
-    if (isIPFS && hash) {
-      const gatewayUrls = [
-        `https://ipfs.io/ipfs/${hash}`,
-        `https://dweb.link/ipfs/${hash}`,
-        `https://cloudflare-ipfs.com/ipfs/${hash}`,
-        `https://gateway.pinata.cloud/ipfs/${hash}`,
-      ];
-
-      const requests = gatewayUrls.map((gatewayUrl) =>
-        firstValueFrom(
-          this.httpService.get(gatewayUrl, { timeout: 3000 }).pipe(
-            catchError((error) => {
-              throw new Error(
-                `Failed to fetch from ${gatewayUrl}: ${error.message}`,
-              );
-            }),
-          ),
-        ),
-      );
-
-      try {
-        const results = await Promise.allSettled(requests);
-
-        const firstSuccess = results.find(
-          (result) => result.status === 'fulfilled',
-        );
-
-        if (firstSuccess && firstSuccess.status === 'fulfilled') {
-          return firstSuccess.value.data;
-        }
-
-        const errors = results
-          .filter((result) => result.status === 'rejected')
-          .map((result) => result.reason.message);
-
-        throw new Error(`All IPFS gateways failed: ${errors.join(', ')}`);
-      } catch (error) {
-        throw new Error('All IPFS gateways failed');
-      }
-    }
-  }
-
-  private getUrlProtocol(url: string): string {
-    const protocolMatch = url.match(/^([a-zA-Z]+):\/\//);
-    if (!protocolMatch) {
-      throw new HttpException('Invalid URL format: no protocol specified', 400);
-    }
-    return protocolMatch[1].toLowerCase();
   }
 
   async getDirectoryMetrics() {
