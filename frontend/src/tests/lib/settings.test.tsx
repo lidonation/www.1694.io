@@ -1,6 +1,12 @@
 import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
-import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  render,
+  renderHook,
+  waitFor,
+} from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { LEGACY_AI_PANEL_KEY, PREFERENCES_KEY } from '@/lib/preferences/types';
 
@@ -168,6 +174,24 @@ test('a page opened before any component reads preferences respects visited page
   const visits = await import('@/lib/recentVisits');
   visits.trackVisit({ kind: 'drep', href: '/dreps/ada', title: 'Ada' });
   expect(visits.readRecentVisits()).toEqual([]);
+});
+
+test('a page opened while preferences are being restored waits before it is remembered', async () => {
+  const first = await openPage();
+  await first.writeSetting(PREFERENCES_KEY, { v: 1, recentVisits: 'off' });
+  await openPage();
+  vi.doMock('@/navigation', () => ({ usePathname: () => '/dreps/ada' }));
+  document.title = 'Ada · 1694.io';
+  const { RecentVisitTracker } =
+    await import('@/components/search/RecentVisitTracker');
+  const visits = await import('@/lib/recentVisits');
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  render(<RecentVisitTracker />);
+  act(() => vi.runOnlyPendingTimers());
+  vi.useRealTimers();
+  await waitFor(() => expect(saved()).toEqual({ v: 1, recentVisits: 'off' }));
+  expect(visits.readRecentVisits()).toEqual([]);
+  vi.doUnmock('@/navigation');
 });
 
 test('an in-page link jumps instead of gliding when Preferences reduces motion', async () => {

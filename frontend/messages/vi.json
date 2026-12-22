@@ -610,7 +610,45 @@
     "tryAgain": "Thử lại",
     "loadingDReps": "Đang tải DRep…",
     "loadingVoter": "Đang tải người bỏ phiếu…",
-    "loadingPage": "Đang tải trang…"
+    "loadingPage": "Đang tải trang…",
+    "goals": {
+      "title": "Bạn muốn làm gì?",
+      "drepsToExplore": "Khám phá DRep",
+      "closingSoon": "Sắp đóng",
+      "openSurveys": "Khảo sát đang mở",
+      "closes": "Đóng bỏ phiếu ngày {date}",
+      "untitledAction": "Hành động chưa có tiêu đề",
+      "untitledSurvey": "Khảo sát chưa có tiêu đề",
+      "constitution": "Hiến pháp",
+      "constitutionBody": "Các quy tắc dùng để đánh giá mọi hành động quản trị.",
+      "readConstitution": "Đọc Hiến pháp",
+      "delegate": {
+        "title": "Ủy quyền",
+        "body": "Chọn người bỏ phiếu thay bạn."
+      },
+      "follow": {
+        "title": "Theo dõi",
+        "body": "Xem những gì đang được quyết định."
+      },
+      "takePart": {
+        "title": "Tham gia",
+        "body": "Nêu ý kiến của bạn."
+      },
+      "understand": {
+        "title": "Tìm hiểu",
+        "body": "Tìm hiểu cách quản trị Cardano hoạt động."
+      },
+      "link": {
+        "directory": "Danh bạ DRep",
+        "delegation": "Phân tích ủy quyền",
+        "actions": "Hành động quản trị",
+        "proposals": "Đề xuất",
+        "votingCenter": "Trung tâm bỏ phiếu",
+        "register": "Trở thành DRep",
+        "aboutDreps": "Về DRep",
+        "cip1694": "CIP-1694"
+      }
+    }
   },
   "common": {
     "loading": "Đang tải…",

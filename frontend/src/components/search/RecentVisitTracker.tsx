@@ -7,6 +7,7 @@ import {
   titleFromDocument,
   trackVisit,
 } from '@/lib/recentVisits';
+import { preferencesRestore } from '@/lib/preferences/store';
 
 /**
  * Remembers each record page a person opens, named by the page's own title,
@@ -25,7 +26,11 @@ export function RecentVisitTracker() {
       lastTitle = title;
       // App Router can commit the pathname before streamed metadata. Keep
       // watching so a previous page's title cannot become the saved name.
-      trackVisit({ ...route, title });
+      const visit = () => trackVisit({ ...route, title });
+      // Off may be on its way back from the settings database.
+      const restore = preferencesRestore();
+      if (restore) void restore.then(visit);
+      else visit();
     };
     const observer = new MutationObserver(attempt);
     observer.observe(document.head, {

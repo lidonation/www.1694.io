@@ -610,7 +610,45 @@
     "tryAgain": "Erneut versuchen",
     "loadingDReps": "DReps werden geladen…",
     "loadingVoter": "Wähler wird geladen…",
-    "loadingPage": "Seite wird geladen…"
+    "loadingPage": "Seite wird geladen…",
+    "goals": {
+      "title": "Was möchten Sie tun?",
+      "drepsToExplore": "DReps entdecken",
+      "closingSoon": "Endet bald",
+      "openSurveys": "Offene Umfragen",
+      "closes": "Abstimmung endet am {date}",
+      "untitledAction": "Unbenannte Aktion",
+      "untitledSurvey": "Unbenannte Umfrage",
+      "constitution": "Verfassung",
+      "constitutionBody": "Die Regeln, an denen jede Governance-Aktion gemessen wird.",
+      "readConstitution": "Verfassung lesen",
+      "delegate": {
+        "title": "Delegieren",
+        "body": "Wählen Sie, wer für Sie abstimmt."
+      },
+      "follow": {
+        "title": "Folgen",
+        "body": "Sehen Sie, worüber entschieden wird."
+      },
+      "takePart": {
+        "title": "Mitmachen",
+        "body": "Bringen Sie sich ein."
+      },
+      "understand": {
+        "title": "Verstehen",
+        "body": "So funktioniert die Cardano-Governance."
+      },
+      "link": {
+        "directory": "DRep-Verzeichnis",
+        "delegation": "Delegationsanalysen",
+        "actions": "Governance-Aktionen",
+        "proposals": "Vorschläge",
+        "votingCenter": "Abstimmungszentrum",
+        "register": "DRep werden",
+        "aboutDreps": "Über DReps",
+        "cip1694": "CIP-1694"
+      }
+    }
   },
   "common": {
     "loading": "Wird geladen…",

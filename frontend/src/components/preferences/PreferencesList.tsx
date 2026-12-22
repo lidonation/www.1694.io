@@ -119,8 +119,8 @@ export function PreferencesList({
         onValueChange={setOpened}
         className={
           alert
-            ? '[&_a]:scroll-mt-80 [&_button]:scroll-mt-80'
-            : '[&_a]:scroll-mt-32 [&_button]:scroll-mt-32'
+            ? '[&_:is(a,button,[role=switch])]:scroll-mt-80'
+            : '[&_:is(a,button,[role=switch])]:scroll-mt-32'
         }
       >
         {shown.map((section) => (

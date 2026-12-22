@@ -610,7 +610,45 @@
     "tryAgain": "重试",
     "loadingDReps": "正在加载 DRep…",
     "loadingVoter": "正在加载投票者…",
-    "loadingPage": "正在加载页面…"
+    "loadingPage": "正在加载页面…",
+    "goals": {
+      "title": "您想做什么？",
+      "drepsToExplore": "探索 DRep",
+      "closingSoon": "即将截止",
+      "openSurveys": "进行中的调查",
+      "closes": "投票截止：{date}",
+      "untitledAction": "未命名的行动",
+      "untitledSurvey": "未命名的调查",
+      "constitution": "宪法",
+      "constitutionBody": "每项治理行动都依据这些规则进行评估。",
+      "readConstitution": "阅读宪法",
+      "delegate": {
+        "title": "委托",
+        "body": "选择代您投票的人。"
+      },
+      "follow": {
+        "title": "关注",
+        "body": "查看正在决定的事项。"
+      },
+      "takePart": {
+        "title": "参与治理",
+        "body": "发表您的意见。"
+      },
+      "understand": {
+        "title": "了解",
+        "body": "了解 Cardano 治理如何运作。"
+      },
+      "link": {
+        "directory": "DRep 目录",
+        "delegation": "委托分析",
+        "actions": "治理行动",
+        "proposals": "提案",
+        "votingCenter": "投票中心",
+        "register": "成为 DRep",
+        "aboutDreps": "关于 DRep",
+        "cip1694": "CIP-1694"
+      }
+    }
   },
   "common": {
     "loading": "正在加载…",

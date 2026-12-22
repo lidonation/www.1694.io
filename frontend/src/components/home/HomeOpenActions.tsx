@@ -19,10 +19,10 @@ import {
   getGovernanceActionVotes,
 } from '@/services/requests/governanceActions';
 import { getDrepQueue } from '@/services/requests/votingCenter';
+import { usePublicOpenRows } from '@/hooks/usePublicOpenRows';
 import {
   countdown,
   formatCountdown,
-  publicOpenRows,
   unvotedOpenRows,
   type OpenActionRow,
 } from '@/lib/homeOpenActions';
@@ -32,23 +32,6 @@ export const VOTE_IN_VOTING_CENTER = '/voting-center/vote';
 const unavailable = (): never => {
   throw new Error('unavailable');
 };
-
-function usePublicRows(enabled: boolean) {
-  return useQuery({
-    queryKey: ['home-open-actions', 'public'],
-    enabled,
-    queryFn: async ({ signal }) => {
-      const result = await getGovernanceActions(
-        { q: '', status: 'voting', sort: 'ending', page: 1 },
-        signal,
-      );
-      return result.kind === 'ok' ? publicOpenRows(result.data) : unavailable();
-    },
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
-  });
-}
 
 function Tally({ id }: { id: string }) {
   const t = useTranslations('homeOpenActions');
@@ -191,7 +174,7 @@ export function HomeOpenActions() {
   });
   // A DRep whose queue cannot be read still sees the public list.
   const personal = Boolean(drep) && !queue.isError;
-  const pub = usePublicRows(settled && !personal);
+  const pub = usePublicOpenRows(settled && !personal);
   const rows = personal
     ? queue.data && unvotedOpenRows(queue.data.actions)
     : pub.data;
