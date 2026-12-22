@@ -2,7 +2,7 @@
 
 | Ticket | Status | Code baseline | Design source |
 | --- | --- | --- | --- |
-| [#562](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/562) | Section 6.1 sort order implemented in [!1254](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/1254) | `b6c0d136a` for list ordering; `89738a5` for the original design | [Penpot: 42 Surveys](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=803f9c8d-fdc0-81e3-8009-1768c6825fe5&page-id=7e98148d-9e0c-5b2e-817a-7b5a809b4b28) |
+| [#562](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/562) | Section 6.1 sort order implemented in [!1254](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/1254); the one-page survey (6.2, 10.4, 11) in [!1613](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/1613) | `b6c0d136a` for list ordering; `1ab2b7914` for the one-page survey; `89738a5` for the original design | [Penpot: 42 Surveys](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=803f9c8d-fdc0-81e3-8009-1768c6825fe5&page-id=7e98148d-9e0c-5b2e-817a-7b5a809b4b28) |
 
 Original design: a survey module on [CIP-179](https://cips.cardano.org/cip/CIP-0179) so anyone eligible can read, answer, create, cancel and link any on-chain survey, not only the Yes/No/Abstain signal the Voting Center uses. Written 13 December 2026 against `dev` at `89738a5` and the CIP text at commit [`8e0fe4f3`](https://github.com/cardano-foundation/CIPs/tree/8e0fe4f3f4/CIP-0179) (8 December 2026, schema version 5, status Proposed). No code changed.
 
@@ -65,7 +65,7 @@ All 21 were approved as drawn by Darlington on 13 December 2026. The boards and 
 | Route | What it is | Who |
 |---|---|---|
 | `/[locale]/cardano-governance-surveys` | The list (section 6.1) | Everyone |
-| `/[locale]/cardano-governance-surveys/{tx_hash}/{index}` | One survey, tabs **Questions · Results · Responses · Definition** (section 6.2) | Everyone; answering needs a sign-in |
+| `/[locale]/cardano-governance-surveys/{tx_hash}/{index}` | One survey on one page: results, **Who answered** and **On-chain record** (section 6.2) | Everyone; answering needs a sign-in |
 | `/[locale]/cardano-governance-surveys/new` | The builder (section 12) | Signed in |
 | `/[locale]/cardano-governance-surveys/link` | The link kit and **Check an anchor** (section 13) | Everyone |
 
@@ -115,7 +115,7 @@ Title **Surveys**, one sentence: "Surveys and polls recorded on Cardano under CI
 | External content does not match | Same as unavailable, with "The text at {URI} does not match the hash recorded on chain, so it is not shown." |
 | Closed | Final results (once the gateway has re-checked roles at the end epoch); no answer button; "Closed at the end of epoch 613" |
 | Closed, not yet final | "Closed. Results are being checked: roles are re-verified at the end of epoch 613" |
-| Cancelled | Badge **Cancelled**, "Cancelled by its owner on {date} (transaction …). None of its answers are counted." Results tab shows no tally, only the count of answers received; Responses still lists them, each "Not counted: survey cancelled" |
+| Cancelled | Badge **Cancelled**, "Cancelled by its owner on {date} (transaction …). None of its answers are counted." The results show no tally; **Who answered** still lists them, each "Not counted: survey cancelled" |
 | Unsupported version | "This survey uses CIP-179 version {n}. 1694.io reads version 5, so it is shown as recorded and not counted." Questions not rendered; Definition shows the raw payload |
 | Not valid | "This survey is not valid under CIP-179: {reason in words}. Answers to it are not counted." Reasons in words for every gateway `invalid_reason` (section 16.3) |
 | Gateway unavailable | As in the list, on the page body; the header is not drawn from cache |
@@ -126,7 +126,7 @@ Every question shows its number, its prompt, a **Required** badge when `required
 
 | Tag | Type | Rule shown under the prompt | Answer control | Errors in the form | Result |
 |---|---|---|---|---|---|
-| 0 | Custom | "Answered in a format defined by {method document}" | None on 1694.io (D14); link to the method document | "1694.io cannot answer this question" | Answer count only, and the raw values in Responses |
+| 0 | Custom | "Answered in a format defined by {method document}" | None on 1694.io (D14); link to the method document | "1694.io cannot answer this question" | Answer count only, and the raw values in Who answered |
 | 1 | Single choice | "Choose one" | Radio list | — | Bar per option: count and share of those who answered; abstain count |
 | 2 | Multi-select | "Choose {min} to {max}" / "Choose up to {max}, or none" when min is 0 | Checkboxes and, when min is 0, **None of these** (a deliberate answer, not abstain) | "Choose at least {min}" · "Choose at most {max}" | Bar per option: share of answering respondents who chose it; **None of these** count; abstain |
 | 3 | Ranking | "Rank {min} to {max}, most preferred first" | Two lists: **Your ranking** (numbered) and **Not ranked**. Each option has **Add**, **Move up**, **Move down**, **Remove** buttons; dragging is an extra, never the only way | "Rank at least {min}" · "Rank at most {max}" | First preferences per option; how many ranked each; a pairwise table ("{A} ranked above {B} by 41 of 63") under **Show head-to-head** |
@@ -191,7 +191,7 @@ Every state of spec 21 section 9, with "answer" for "signal": preparing, waiting
 | `role_lost_at_end_epoch` | — | "Not counted: at the end of epoch {n} this credential was no longer a {role}. The CIP checks every role again when the survey closes" | "Excluded at the close: no longer a {role} at the end of epoch {n}" |
 | `unsupported_version`, `malformed`, `self_reference`, `survey_not_found`, `survey_invalid` | — | — | Listed under **Unreadable answers** with the reason; not linked to a respondent |
 
-A respondent who loses their role at the end epoch is shown, never silently dropped: the row stays in Responses with **Excluded at the close**, and the results header gives the count: "12 answers excluded at the close because the role was no longer held."
+A respondent who loses their role at the end epoch is shown, never silently dropped: the row stays in Who answered with **Excluded at the close**, and the results header gives the count: "12 answers excluded at the close because the role was no longer held."
 
 ## 9. Sealed surveys
 
@@ -209,7 +209,7 @@ A respondent who loses their role at the end epoch is shown, never silently drop
 
 The CIP's output: per role, how many answered, and per question the result and the abstain count. A role tab row (**All roles**, then each eligible role with its count: "DReps 64 · Stakeholders 1,912") sits above the questions. **All roles** shows each role as its own row inside each question; roles are never summed into one figure by default, because the CIP gives them no common unit.
 
-Under the tab row, one line on what is counted: "Latest answer per credential and role · {n} answers counted · {k} not counted (see Responses)". While open: "Counted so far · provisional. Roles are checked again when the survey closes." After the close: "Final · roles re-checked at the end of epoch {n}."
+Under the tab row, one line on what is counted: "Latest answer per credential and role · {n} answers counted · {k} not counted (see Who answered)". While open: "Counted so far · provisional. Roles are checked again when the survey closes." After the close: "Final · roles re-checked at the end of epoch {n}."
 
 Non-participants are never shown as abstaining: abstain is "answered the survey and skipped this question".
 
@@ -299,7 +299,7 @@ Offered only to the owner, signed in with the owner's key, before the end epoch:
 - Version 5 is pinned (D19). The gateway records `spec_version` on every survey and response; 1694.io renders, answers and tallies only version 5.
 - A response uses its survey's version, always. When 1694.io adds a version, it keeps writing version 5 answers to version 5 surveys.
 - **Migration**, when a new version is published: (1) the gateway decodes it and keeps its own reasons; (2) the module adds an adapter per version behind `SurveyProvider`, so pages do not change; (3) the builder writes the new version only after Preview interop with one other tool; (4) older versions stay readable for good. Nothing is stored by 1694.io, so there is no data to migrate.
-- The interop URNs of the CIP's method registry are shown on the Definition tab, never written to metadata.
+- The interop URNs of the CIP's method registry are shown in On-chain record, never written to metadata.
 
 ## 16. Data the build needs
 
@@ -311,7 +311,7 @@ Offered only to the owner, signed in with the owner's key, before the end epoch:
 | Tally | Responses only (`counted`, `latest`) | `surveys/{tx}/{index}/tally`: per role, per question, the figures of section 10.2, plus counts per exclusion reason, as one read at one slot |
 | Sealed answers | Stored, excluded as `sealed_not_revealed`; the survey read gives only mode 0 or 1 | The Drand chain hash, round and padding on the survey read (the page and the browser encryption need them); decrypt after the round (D21), validate, count; a new reason `sealed_unreadable`; `reveal_status` per survey |
 | Stake at an epoch | DRep and pool distributions per epoch exist | Per stake credential at a given epoch, batched, by D20 |
-| Raw payload | Decoded fields only | The definition's CBOR hex for the Definition tab |
+| Raw payload | Decoded fields only | The definition's CBOR hex for On-chain record |
 
 ### 16.2 1694.io
 
