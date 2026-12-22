@@ -721,6 +721,15 @@ test("governance action fixture distinguishes known records, missing IDs and ser
     );
     assert.equal(known.status, 200);
     assert.deepEqual(await known.json(), data.record);
+    const card = await fetch(
+      `${fixture.origin}/og/governance-action/${data.record.id}?locale=en`,
+    );
+    assert.equal(card.status, 200);
+    assert.deepEqual(await card.json(), { hash: data.ogImageHash });
+    const uncarded = await fetch(
+      `${fixture.origin}/og/governance-action/${data.unknownId}?locale=en`,
+    );
+    assert.equal(uncarded.status, 404);
     for (const [id, status] of [
       [data.unknownId, 404],
       [data.unavailableId, 503],
