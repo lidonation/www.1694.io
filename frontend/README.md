@@ -279,16 +279,55 @@ and `pnpm build`.
 
 ### Settings database
 
-`src/lib/settings` holds the browser's one IndexedDB database for site settings:
-database `1694`, store `settings`, one plain value per key. Never put a draft, a
-signature, a token or account data in it. `createSetting` gives a component one
-validated setting with a fallback; it reads as the fallback until the stored
-value arrives and keeps working for the page when storage is blocked.
+`src/lib/settings` is the app's one settings service, over one IndexedDB
+database: name `1694`, store `settings`, one plain value per key.
+`SettingsProvider` wraps the whole app in the locale layout. At boot it reads
+every setting into memory once, then follows changes made in other tabs. Until
+that read finishes a setting has its fallback value. When storage is blocked,
+choices last for the page.
 
-Preferences read local storage first, because the first paint needs them
-synchronously. If that entry is missing, the database copy restores it. Cypress
-test isolation does not clear IndexedDB, so `cypress/support/settingsDatabase.ts`
-deletes this database before each test.
+A new preference, remembered view or cached server setting goes here, never in
+its own `localStorage` key. Describe it with a key, a fallback and a zod schema
+(shared ones live in `definitions.ts`), then pick the hook from
+`@/hooks/useSettings`:
+
+| Hook                                 | Use it for                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------ |
+| `useSetting(setting)`                | A value that is live in every component and tab                          |
+| `useRememberedView(setting)`         | A view choice that opens as it was last left, without moving other views |
+| `useRememberedAddressView(param, …)` | The same, when the address holds the view; a view in a link still wins   |
+| `useServerSetting(setting, query)`   | Something the server publishes: stored copy first, background refresh    |
+| `useSettings()`                      | The service itself. Outside React, import `settings`                     |
+
+What it holds:
+
+| Key                                                | Value                                                                 |
+| -------------------------------------------------- | --------------------------------------------------------------------- |
+| `1694.preferences`                                 | Copy of Preferences                                                   |
+| `recentVisits`                                     | Last eight record pages                                               |
+| `notificationRole`                                 | Role that notifications act for                                       |
+| `aiModel:<network>:<role>:<credential>`            | AI model picked for a role                                            |
+| `preferences.expandAll`                            | Preferences rows open                                                 |
+| `view.charts`                                      | Charts or tables                                                      |
+| `view.constitutionComparison`                      | Inline or side by side                                                |
+| `view.drepPopulation`                              | DRep group on Analytics                                               |
+| `view.directoryFiguresOpen`                        | All DRep directory figures on a phone                                 |
+| `view.editor`                                      | Formatted or Markdown writing                                         |
+| `view.queueOrder`, `view.roleQueueOrder`           | Voting Center list order                                              |
+| `view.voterNotesByStake`                           | Voter notes by stake or by date                                       |
+| `server.siteDisplay:<locale>`                      | Site notice and footer links                                          |
+| `server.protocolParameters`                        | Network parameters for building transactions, read anew after an hour |
+| `server.account.notifications:<role>:<credential>` | Notification settings, forgotten when the role session ends           |
+
+Drafts, receipts, uploads, sign-in state and tokens stay out. So do filters,
+pages and directory sorting, which belong to the address, and the fee choice on
+a vote, which is made each time.
+
+Preferences still read local storage first: the theme script and the language
+redirect run before any database can answer. If that entry is missing, the
+database copy restores it. `legacy.ts` moves older local storage keys into the
+database. Cypress test isolation does not clear IndexedDB, so
+`cypress/support/settingsDatabase.ts` deletes this database before each test.
 
 ## Icons
 

@@ -18,7 +18,7 @@ import {
   GovernanceTxParts,
   toGovernanceTxPartList,
 } from '@/lib/cardano/governance';
-import { getItemFromLocalStorage } from '@/lib';
+import { readProtocolParameters } from '@/lib/protocolParameters';
 import { getAddressUtxos } from '@/services/requests/getAddressUtxos';
 import { usePostSubmitTransaction } from './usePostSubmitTransaction';
 import { useVerifySignatures } from './useVerifySignatures';
@@ -311,9 +311,7 @@ export function useTransactionHandler({
       }
 
       const protocolParams =
-        options?.protocolParams ??
-        (getItemFromLocalStorage('protocolParams') as Protocol);
-      if (!protocolParams) throw new Error('No protocol params found');
+        options?.protocolParams ?? (await readProtocolParameters());
 
       const utxos = await getUtxos(walletApi, {
         address: options?.deriveUtxosFrom,

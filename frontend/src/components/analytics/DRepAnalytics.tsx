@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { useRememberedView } from '@/hooks/useSettings';
+import { drepPopulationSetting } from '@/lib/settings/definitions';
 import { getDRepAnalytics } from '@/services/requests/getDRepAnalytics';
 import { useAnalyticsHistory } from '@/hooks/useAnalyticsHistory';
 import { analyticsCalendar } from '@/lib/analyticsEpochs';
@@ -29,7 +31,7 @@ import type { DRepPopulationSnapshot } from '@/services/requests/getDRepPopulati
 import { AnalyticsFrame } from './AnalyticsFrame';
 
 export function DRepAnalytics() {
-  const [mode, setMode] = useState<DRepPopulationMode>('active');
+  const [mode, setMode] = useRememberedView(drepPopulationSetting);
   const search = useSearchParams().toString();
   const address = readAnalyticsAddress(
     '/analytics/dreps',

@@ -10,7 +10,8 @@ import {
 import { beforeEach, afterEach, expect, test, vi } from 'vitest';
 import { PreferencesDialog } from '@/components/preferences/PreferencesDialog';
 import { PreferencesEntry } from '@/components/preferences/PreferencesEntry';
-import { expandAllSetting } from '@/components/preferences/PreferencesList';
+import { expandPreferencesSetting } from '@/lib/settings/definitions';
+import { settings } from '@/lib/settings/service';
 import { closePreferences } from '@/components/preferences/dialogState';
 import {
   getPreferencesSnapshot,
@@ -19,7 +20,11 @@ import {
 } from '@/lib/preferences/store';
 import { defaultPreferences, PREFERENCES_KEY } from '@/lib/preferences/types';
 import { externalConfig } from '@/lib/external/config';
-import { readRecentVisits, trackVisit } from '@/lib/recentVisits';
+import {
+  clearRecentVisits,
+  readRecentVisits,
+  trackVisit,
+} from '@/lib/recentVisits';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
 
 const navigate = vi.hoisted(() => vi.fn());
@@ -28,10 +33,12 @@ vi.mock('@/navigation', () => ({
   usePathname: () => '/dreps/list',
   useRouter: () => ({ replace: navigate }),
 }));
-beforeEach(() => {
+beforeEach(async () => {
   localStorage.clear();
+  await settings.load();
+  clearRecentVisits();
   resetPreferences();
-  expandAllSetting.set(false);
+  settings.set(expandPreferencesSetting, false);
   closePreferences();
   navigate.mockClear();
   window.history.replaceState(null, '', '/en/dreps/list?search=ada#votes');

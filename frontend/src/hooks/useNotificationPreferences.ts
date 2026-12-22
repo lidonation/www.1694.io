@@ -1,14 +1,17 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { z } from 'zod';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { votingCenterKey } from '@/components/votingCenter/useVotingCenter';
+import { ACCOUNT_SETTINGS } from '@/lib/settings/definitions';
+import type { Setting } from '@/lib/settings/service';
 import axiosInstance from '@/services/axiosInstance';
 import {
   readNotificationRole,
   sessionBody,
   type SessionEcho,
 } from './notificationSession';
+import { useServerSetting } from './useSettings';
 import { chatChannels, type ChatChannel } from './useChatNotifications';
 
 const path = '/voting-center/notification-preferences';
@@ -49,8 +52,24 @@ export function notificationPreferencesKey(session: GovernanceSession) {
   );
 }
 
+/** Per role and credential; forgotten when that role signs out. */
+const storedPreferences = ({
+  role,
+  credential,
+}: GovernanceSession): Setting<NotificationPreference[] | null> => ({
+  key: `${ACCOUNT_SETTINGS}notifications:${role}:${credential}`,
+  fallback: null,
+  schema: z.array(
+    z.object({
+      event: z.enum(notificationEvents),
+      channels: z.record(z.enum(notificationChannels), z.boolean().nullable()),
+      fixed: z.array(z.enum(notificationChannels)).optional(),
+    }),
+  ),
+});
+
 export function useNotificationPreferences(session: GovernanceSession) {
-  return useQuery({
+  return useServerSetting(storedPreferences(session), {
     queryKey: notificationPreferencesKey(session),
     retry: false,
     queryFn: async ({ client, signal }) => {

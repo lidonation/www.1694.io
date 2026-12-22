@@ -15,6 +15,8 @@ import {
   sessionMatchesAccount,
   type GovernanceSession,
 } from '@/auth/governanceSession';
+import { ACCOUNT_SETTINGS } from '@/lib/settings/definitions';
+import { settings } from '@/lib/settings/service';
 import { responseStatus } from '@/services/requests/votingCenter';
 
 export const governanceSessionKey = ['governance-session'] as const;
@@ -40,7 +42,7 @@ export function useGovernanceSession(enabled = true, recheckOnMount = false) {
         signal.throwIfAborted();
         const status = responseStatus(error);
         if (status !== 401 && status !== 403) throw error;
-        client.removeQueries({ queryKey: ['voting-center'] });
+        forgetRoleData(client);
         return null;
       }
     },
@@ -51,13 +53,19 @@ export function useGovernanceSession(enabled = true, recheckOnMount = false) {
   });
 }
 
+/** Drops everything read for a role, in memory and in the settings database. */
+function forgetRoleData(client: QueryClient) {
+  client.removeQueries({ queryKey: ['voting-center'] });
+  void settings.resetAll(ACCOUNT_SETTINGS);
+}
+
 export function setGovernanceSession(
   client: QueryClient,
   session: GovernanceSession | null,
 ) {
   void client.cancelQueries({ queryKey: governanceSessionKey });
   client.setQueryData(governanceSessionKey, session);
-  client.removeQueries({ queryKey: ['voting-center'] });
+  forgetRoleData(client);
 }
 
 export function useSetGovernanceSession() {

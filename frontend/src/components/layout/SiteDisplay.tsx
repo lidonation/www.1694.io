@@ -8,7 +8,8 @@ import {
   type ReactNode,
 } from 'react';
 import { useLocale } from 'next-intl';
-import { useQuery } from '@tanstack/react-query';
+import { useServerSetting } from '@/hooks/useSettings';
+import { siteDisplaySetting } from '@/lib/settings/definitions';
 import { Link } from '@/navigation';
 import { emptySiteDisplay, siteDisplaySchema } from '@/lib/siteDisplay';
 import { Container } from './Container';
@@ -19,7 +20,7 @@ export const useSiteDisplay = () => useContext(DisplayContext);
 
 export function SiteDisplayProvider({ children }: { children: ReactNode }) {
   const locale = useLocale();
-  const query = useQuery({
+  const query = useServerSetting(siteDisplaySetting(locale), {
     queryKey: ['site-display', locale],
     queryFn: async ({ signal }) => {
       const response = await fetch(

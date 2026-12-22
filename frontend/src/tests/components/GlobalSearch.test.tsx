@@ -9,6 +9,7 @@ import {
   titleFromDocument,
   trackVisit,
 } from '@/lib/recentVisits';
+import { settings } from '@/lib/settings/service';
 import { renderUi } from './ui/helpers';
 
 const state = vi.hoisted(() => ({
@@ -54,7 +55,8 @@ const bodies: Record<string, unknown> = {
 };
 const requested: URL[] = [];
 
-beforeEach(() => {
+beforeEach(async () => {
+  await settings.load();
   vi.useFakeTimers({ shouldAdvanceTime: true });
   requested.length = 0;
   clearRecentVisits();

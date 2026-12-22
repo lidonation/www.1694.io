@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useRememberedView } from '@/hooks/useSettings';
+import { voterNotesByStakeSetting } from '@/lib/settings/definitions';
 import { z } from 'zod';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { Button } from '@/components/ui/Button';
@@ -41,7 +43,7 @@ export function SentimentNotes({ notes }: { notes: readonly BrowserNote[] }) {
   const ada = useAdaFormatter();
   const [query, setQuery] = useState('');
   const [chosen, setChosen] = useState<ChoiceFilter>('all');
-  const [byStake, setByStake] = useState(false);
+  const [byStake, setByStake] = useRememberedView(voterNotesByStakeSetting);
   const [limit, setLimit] = useState(pageSize);
   const search = query.trim().normalize('NFC').toLocaleLowerCase(locale);
   const matching = notes

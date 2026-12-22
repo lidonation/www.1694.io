@@ -16,9 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Preferences opens full width, with search, a filter for what you changed and Expand all
 - New preferences: text size, reduce motion, open the AI drafting panel and remember pages you visit
 - Site settings are also kept in one browser database, so they survive cleared local storage
+- Views open the way you left them: charts or tables, constitution comparison, DRep group, editor mode and Voting Center order
+- The site notice, footer links, notification settings and network parameters show from the browser's settings database while they refresh
 
 ### Fixed
 
+- Transactions no longer use network parameters saved by an earlier visit and never refreshed
 - Turning off "Remember pages you visit" also covers a page opened before preferences have loaded, or while they are being restored from the settings database
 - A switch reached by keyboard in Preferences no longer sits under the sticky search
 - Reduce motion also applies to the link that jumps to a proposal's comments

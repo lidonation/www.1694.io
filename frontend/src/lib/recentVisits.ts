@@ -1,7 +1,8 @@
-import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import { usePreferences } from '@/hooks/usePreferences';
+import { useSetting } from '@/hooks/useSettings';
 import { currentPreferences } from '@/lib/preferences/store';
+import { settings, type Setting } from '@/lib/settings/service';
 
 /** Models with a single-record page that the global search can return. */
 export const visitKinds = [
@@ -23,45 +24,22 @@ const visit = z.object({
 });
 export type RecentVisit = z.infer<typeof visit>;
 
-export const RECENT_VISITS_KEY = '1694.recent-visits';
 export const RECENT_VISITS_MAX = 8;
-const EVENT = '1694:recent-visits';
 
 const empty: RecentVisit[] = [];
-let cachedRaw: string | null = null;
-let cached: RecentVisit[] = empty;
-
-export function readRecentVisits(): RecentVisit[] {
-  if (typeof window === 'undefined') return empty;
-  let raw: string | null = null;
-  try {
-    raw = window.localStorage.getItem(RECENT_VISITS_KEY);
-  } catch {
-    return empty;
-  }
-  if (raw === cachedRaw) return cached;
-  cachedRaw = raw;
-  try {
-    const parsed = z.array(z.unknown()).parse(JSON.parse(raw ?? '[]'));
-    // One bad entry drops itself, never the whole history.
-    cached = parsed.flatMap((entry) => {
+const recentVisitsSetting: Setting<RecentVisit[]> = {
+  key: 'recentVisits',
+  fallback: empty,
+  // One bad entry drops itself, never the whole history.
+  schema: z.array(z.unknown()).transform((entries) =>
+    entries.flatMap((entry) => {
       const result = visit.safeParse(entry);
       return result.success ? [result.data] : [];
-    });
-  } catch {
-    cached = empty;
-  }
-  return cached;
-}
+    }),
+  ),
+};
 
-function write(visits: RecentVisit[]) {
-  try {
-    window.localStorage.setItem(RECENT_VISITS_KEY, JSON.stringify(visits));
-  } catch {
-    // Private mode or a full quota: history is a convenience, not a record.
-  }
-  window.dispatchEvent(new Event(EVENT));
-}
+export const readRecentVisits = () => settings.get(recentVisitsSetting);
 
 /** Records a visit, newest first, one entry per page, at most eight, unless Preferences turns it off. */
 export function trackVisit(
@@ -71,33 +49,27 @@ export function trackVisit(
   if (currentPreferences().recentVisits === 'off') return;
   const parsed = visit.safeParse({ ...entry, visitedAt: now });
   if (!parsed.success) return;
-  const rest = readRecentVisits().filter((item) => item.href !== entry.href);
-  write([parsed.data, ...rest].slice(0, RECENT_VISITS_MAX));
+  settings.update(recentVisitsSetting, (visits) =>
+    [parsed.data, ...visits.filter((item) => item.href !== entry.href)].slice(
+      0,
+      RECENT_VISITS_MAX,
+    ),
+  );
 }
 
 export function removeRecentVisit(href: string) {
-  write(readRecentVisits().filter((item) => item.href !== href));
+  settings.update(recentVisitsSetting, (visits) =>
+    visits.filter((item) => item.href !== href),
+  );
 }
 
 export function clearRecentVisits() {
-  write([]);
-}
-
-function subscribe(onChange: () => void) {
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === null || event.key === RECENT_VISITS_KEY) onChange();
-  };
-  window.addEventListener(EVENT, onChange);
-  window.addEventListener('storage', onStorage);
-  return () => {
-    window.removeEventListener(EVENT, onChange);
-    window.removeEventListener('storage', onStorage);
-  };
+  settings.reset(recentVisitsSetting);
 }
 
 /** Every remembered page, even while Preferences keeps the list out of search. */
 export function useStoredVisits() {
-  return useSyncExternalStore(subscribe, readRecentVisits, () => empty);
+  return useSetting(recentVisitsSetting)[0];
 }
 
 export function useRecentVisits() {

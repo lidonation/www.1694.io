@@ -4,6 +4,8 @@ import { ActionListLoading } from '@/components/governance/ActionListLoading';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
+import { useRememberedView } from '@/hooks/useSettings';
+import { queueOrderSetting } from '@/lib/settings/definitions';
 import { usePreferences } from '@/hooks/usePreferences';
 import { dateValue } from '@/lib/valueFormatters';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
@@ -142,7 +144,7 @@ export function DrepQueue({
   const setFilter = onCast ? setReadFilter : setCastFilter;
   const [selected, select] = useState<string>();
   const [expanded, setExpanded] = useState(false);
-  const [order, setOrder] = useState<QueueOrder>('soonest');
+  const [order, setOrder] = useRememberedView(queueOrderSetting);
   const query = useQuery({
     queryKey: votingCenterKey(session.credential, 'queue'),
     queryFn: ({ signal }) => getDrepQueue(signal),

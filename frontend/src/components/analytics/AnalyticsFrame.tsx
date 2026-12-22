@@ -25,6 +25,8 @@ import {
   epochPresets,
   type AnalyticsCalendar,
 } from '@/lib/analyticsEpochs';
+import { useRememberedAddressView } from '@/hooks/useSettings';
+import { chartViewSetting } from '@/lib/settings/definitions';
 import { isMetricsStale } from '@/lib/metricsFreshness';
 import { AnalyticsPeriodControl } from './AnalyticsPeriodControl';
 import { AnalyticsSections } from './AnalyticsSections';
@@ -130,10 +132,12 @@ export function AnalyticsFrame({
   const relativeUpdate =
     Number.isFinite(updatedAt) && updatedAt <= now ? new Date(updatedAt) : null;
 
+  const rememberView = useRememberedAddressView('view', chartViewSetting);
   function select(selection: {
     period?: AnalyticsPeriod;
     view?: AnalyticsView;
   }) {
+    if (selection.view) rememberView(selection.view);
     const actual = new URLSearchParams(window.location.search);
     const current = readAnalyticsAddress(path, actual, currentEpoch);
     const query = writeAnalyticsQuery(current.query, selection).toString();
