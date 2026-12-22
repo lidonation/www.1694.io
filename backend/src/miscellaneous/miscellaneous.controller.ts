@@ -1,11 +1,7 @@
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { MiscellaneousService } from './miscellaneous.service';
 import { ZodValidationPipe } from 'src/common/validation';
-import {
-  metadataQuerySchema,
-  miscRouteParam,
-  submitTxSchema,
-} from './miscellaneous.schemas';
+import { miscRouteParam, submitTxSchema } from './miscellaneous.schemas';
 import type { SubmitTxInput } from './miscellaneous.schemas';
 
 @Controller('misc')
@@ -41,14 +37,6 @@ export class MiscellaneousController {
     return this.miscService.getMetrics();
   }
 
-  @Get('metadata')
-  getMetadata(
-    @Query(new ZodValidationPipe(metadataQuerySchema))
-    { url }: { url?: string },
-  ) {
-    if (!url) return null;
-    return this.miscService.fetchExternalMetadata(url);
-  }
   @Post('submit-tx')
   submitTx(@Body(new ZodValidationPipe(submitTxSchema)) { tx }: SubmitTxInput) {
     return this.miscService.submitTx(tx);
