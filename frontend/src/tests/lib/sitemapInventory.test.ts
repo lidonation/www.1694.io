@@ -29,7 +29,7 @@ test('cold requests coalesce and retry after rejection without reading session d
   const first = publicSitemapInventory(origin);
   expect(publicSitemapInventory(origin)).toBe(first);
   const urls = await first;
-  expect(urls).toHaveLength(25);
+  expect(urls).toHaveLength(28);
   expect(urls).toContain('https://www.1694.io/en/cardano-governance-surveys');
   expect(urls).toContain(
     'https://www.1694.io/en/cardano-treasury-funded-entities/kijani-labs',

@@ -26,9 +26,15 @@ describe('public sitemap inventory', () => {
     const doc = new DOMParser().parseFromString(xml, 'application/xml');
     expect(doc.querySelector('parsererror')).toBeNull();
     const urls = [...doc.querySelectorAll('loc')].map((n) => n.textContent);
-    expect(urls).toHaveLength(25);
+    expect(urls).toHaveLength(28);
     expect(urls).toContain('https://www.1694.io/en/cardano-governance-surveys');
     expect(urls).toContain(`https://www.1694.io/en/dreps/${id}`);
+    for (const path of [
+      '/sitemap',
+      '/cardano-governance-actions',
+      '/cardano-governance-proposals',
+    ])
+      expect(urls).toContain(`https://www.1694.io/en${path}`);
     expect(urls).toContain('https://www.1694.io/de/dreps/list');
     expect(urls).toContain('https://www.1694.io/en/learn/cip-1694');
     expect(urls).toContain(
@@ -36,7 +42,7 @@ describe('public sitemap inventory', () => {
     );
     expect(
       urls.some((url) =>
-        /unknown|notes|workflow|analytics|proposals|voters|\?/.test(url!),
+        /unknown|notes|workflow|analytics|voters|\?/.test(url!),
       ),
     ).toBe(false);
     expect(urls).not.toContain('https://www.1694.io/de/learn/cip-1694');
@@ -58,7 +64,7 @@ describe('public sitemap inventory', () => {
       ...options(),
       profile: async () => ({ status: 'not-found' }),
     });
-    expect(absent).toHaveLength(21);
+    expect(absent).toHaveLength(24);
     await expect(
       buildSitemap({
         ...options(),
