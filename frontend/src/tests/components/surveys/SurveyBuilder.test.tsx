@@ -120,7 +120,9 @@ async function toReview(fits: boolean) {
 test('requires a verified governance session before showing the editor', () => {
   mocks.session = null;
   renderBuilder();
-  expect(screen.getByRole('button', { name: 'Sign into one or more roles' })).toBeVisible();
+  expect(
+    screen.getByRole('button', { name: 'Sign into one or more roles' }),
+  ).toBeVisible();
   expect(screen.queryByLabelText('Survey title')).not.toBeInTheDocument();
 });
 
