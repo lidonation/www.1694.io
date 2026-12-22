@@ -6,9 +6,12 @@ import { OgRenderRunner } from './og-render';
 import { OgRenderer } from './og-renderer';
 import { OG_TYPES, OgTypeRegistry, type OgTypeDefinition } from './og-type';
 import {
+  OG_DEFAULT_LOCALE,
+  OG_LOCALES,
   OG_QUEUE,
   OG_RENDER_JOB,
   OG_SWEEP_JOB,
+  type OgLocale,
   type OgRenderJob,
   type OgSweepJob,
 } from './queue';
@@ -50,6 +53,14 @@ export async function scheduleOgSweeps(
   return scheduled;
 }
 
+/** Languages drawn besides English: all of them when enabled, else none. */
+export const ogTranslations = (
+  enabled = process.env.OG_TRANSLATIONS_ENABLED,
+): OgLocale[] =>
+  enabled === 'true'
+    ? OG_LOCALES.filter((locale) => locale !== OG_DEFAULT_LOCALE)
+    : [];
+
 /** Renders OG images for any registered type (#793); per-type logic lives in the registry. */
 @Injectable()
 @Processor(OG_QUEUE, OG_WORKER_OPTIONS)
@@ -70,6 +81,7 @@ export class OgImagesWorker extends WorkerHost implements OnModuleInit {
       store,
       new OgRenderer(),
       queue as never,
+      ogTranslations(),
     );
   }
 
@@ -90,7 +102,8 @@ export class OgImagesWorker extends WorkerHost implements OnModuleInit {
       return this.runner.sweep(job.data as OgSweepJob);
     if (job.name !== OG_RENDER_JOB) return { skipped: 'unknown-job' };
     const result = await this.runner.render(job.data as OgRenderJob);
-    if ('rendered' in result)
+    // A backfill of finished objects draws translations only.
+    if ('rendered' in result || result.translated)
       this.logger.log(JSON.stringify({ action: 'og_rendered', ...result }));
     return result;
   }

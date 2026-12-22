@@ -73,5 +73,14 @@ done
 render preview --set queue.monitoring.enabled=false
 if grep -q 'Www1694OgImages' "$tmp/out-preview.yaml"; then fail "queue.monitoring.enabled=false still renders the og-images alerts"; else pass; fi
 
+# Images in every site language are drawn for Mainnet only.
+render preview
+render production
+for pair in preview:false production:true; do
+  env=${pair%%:*}; want=${pair##*:}
+  got=$(sed -n '/name: OG_TRANSLATIONS_ENABLED$/{n;s/.*value: "\(.*\)"$/\1/p;}' "$tmp/out-$env.yaml")
+  if [ "$got" = "$want" ]; then pass; else fail "$env: OG_TRANSLATIONS_ENABLED is '$got', want '$want'"; fi
+done
+
 echo "chart-og-monitoring: $count checks, $failures failures"
 exit "$([ "$failures" -eq 0 ] && echo 0 || echo 1)"

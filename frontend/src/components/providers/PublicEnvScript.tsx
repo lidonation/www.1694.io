@@ -1,4 +1,5 @@
 import { documentPublicEnv, documentPublicEnvScript } from '@/lib/publicEnv';
+import { ServerInsertedScript } from './ServerInsertedScript';
 
 /**
  * Emits the deployment's public settings into the document head (#735). It
@@ -9,11 +10,9 @@ import { documentPublicEnv, documentPublicEnvScript } from '@/lib/publicEnv';
  */
 export function PublicEnvScript() {
   return (
-    <script
+    <ServerInsertedScript
       id="public-env"
-      dangerouslySetInnerHTML={{
-        __html: documentPublicEnvScript(documentPublicEnv()),
-      }}
+      html={documentPublicEnvScript(documentPublicEnv())}
     />
   );
 }

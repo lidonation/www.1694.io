@@ -54,16 +54,30 @@ export function initials(name: string) {
   return letters.join('').toUpperCase() || '?';
 }
 
+/** Chinese, Japanese and Korean characters, drawn about twice as wide as Latin ones. */
+const WIDE =
+  /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe6f\uff00-\uff60\uffe0-\uffe6\u{20000}-\u{3fffd}]/u;
+/** Whether text holds a Chinese, Japanese or Korean character. */
+export const hasWideText = (value: string) => WIDE.test(value);
+const charWidth = (char: string) => (WIDE.test(char) ? 2 : 1);
+
 /**
  * Cut text at a word boundary so it fits `max` characters, ending with an
- * ellipsis. A backstop for satori's line clamp, which cannot see a 2,000
- * character title before it lays it out.
+ * ellipsis; a wide character counts as two. A backstop for satori's line
+ * clamp, which cannot see a 2,000 character title before it lays it out.
  */
 export function truncate(value: string, max: number) {
   const clean = value.replace(/\s+/g, ' ').trim();
   const chars = [...clean];
-  if (chars.length <= max) return clean;
-  const cut = chars.slice(0, max - 1).join('');
+  let width = 0;
+  // How many characters fit beside the ellipsis.
+  let fits = 0;
+  for (const char of chars) {
+    width += charWidth(char);
+    if (width <= max - 1) fits += 1;
+  }
+  if (width <= max) return clean;
+  const cut = chars.slice(0, fits).join('');
   const space = cut.lastIndexOf(' ');
   return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s.,;:·-]+$/u, '')}…`;
 }
@@ -535,6 +549,38 @@ export function avatar({
       text(Math.round(size * 0.37), 700, ogColor.primary),
       initials(name),
     ),
+  );
+}
+
+/**
+ * An organisation's logo, whole and uncropped on a rounded tile as on the
+ * site; without a usable inline image, the initials avatar.
+ */
+export function logoTile({
+  name,
+  src,
+  size = 152,
+}: {
+  name: string;
+  src?: string | null;
+  size?: number;
+}): OgElement {
+  if (!src || !INLINE_IMAGE.test(src)) return avatar({ name, size });
+  const inner = size - 2;
+  return h(
+    'div',
+    {
+      display: 'flex',
+      flexShrink: 0,
+      boxSizing: 'border-box',
+      width: size,
+      height: size,
+      borderRadius: ogRadius.medium,
+      border: `1px solid ${ogColor.border}`,
+      backgroundColor: ogColor.raised,
+      overflow: 'hidden',
+    },
+    img(src, inner, inner, { objectFit: 'contain' }),
   );
 }
 

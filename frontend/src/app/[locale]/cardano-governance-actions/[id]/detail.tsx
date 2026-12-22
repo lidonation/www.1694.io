@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props) {
   // Read beside the record, so the page waits for the slower of the two only.
   const [action, hash] = await Promise.all([
     readActionDetail(id),
-    canonical ? getOgImageHash('governance-action', canonical) : null,
+    canonical ? getOgImageHash('governance-action', canonical, locale) : null,
   ]);
   let title = states(action.kind === 'not-found' ? 'notFound' : 'unavailable');
   if (action.kind === 'ok') {
@@ -60,6 +60,7 @@ export async function generateMetadata({ params }: Props) {
     Object.assign(
       metadata,
       publicOgMetadata({
+        locale,
         title,
         description: metadata.description ?? undefined,
         url: String(metadata.alternates?.canonical),

@@ -123,37 +123,45 @@ export function startLiquidGrowth(root: HTMLElement = document.body) {
     };
   };
 
+  const observed = new Set<Element>();
   const resize = new ResizeObserver((entries) => {
     const regions = new Set<HTMLElement>();
     for (const entry of entries) {
-      const target = entry.target as HTMLElement;
-      const region = watched.has(target)
-        ? target
-        : target.parentElement?.closest<HTMLElement>(GROW_SELECTOR);
+      const region =
+        entry.target.parentElement?.closest<HTMLElement>(GROW_SELECTOR);
       if (region) regions.add(region);
     }
     regions.forEach(sync);
   });
 
   const observeChildren = (el: HTMLElement) => {
-    for (const child of Array.from(el.children)) resize.observe(child);
+    for (const child of Array.from(el.children)) {
+      if (observed.has(child)) continue;
+      observed.add(child);
+      resize.observe(child);
+    }
   };
 
   const scan = () => {
     for (const el of Array.from(
       root.querySelectorAll<HTMLElement>(GROW_SELECTOR),
     )) {
-      if (!watched.has(el)) {
-        watched.add(el);
-        resize.observe(el);
-      }
-      // Content height lives in the children while the box itself is held.
+      watched.add(el);
+      // A removed child reports no region, so the box is measured here too;
+      // `sync` ignores boxes whose size has not changed.
+      sync(el);
+      // Only the children are observed: they carry every height and width
+      // change, and `sync` resizes the box itself, which would make the
+      // browser report "ResizeObserver loop" errors if the box were observed.
       observeChildren(el);
     }
     for (const el of watched) {
-      if (!el.isConnected) {
-        watched.delete(el);
-        resize.unobserve(el);
+      if (!el.isConnected) watched.delete(el);
+    }
+    for (const child of observed) {
+      if (!child.parentElement?.matches(GROW_SELECTOR)) {
+        observed.delete(child);
+        resize.unobserve(child);
       }
     }
   };
@@ -174,5 +182,6 @@ export function startLiquidGrowth(root: HTMLElement = document.body) {
     mutations.disconnect();
     resize.disconnect();
     watched.clear();
+    observed.clear();
   };
 }

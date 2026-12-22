@@ -80,7 +80,7 @@ describe('server proposal route', () => {
     const metadata = await generateMetadata({
       params: Promise.resolve({ locale: 'en', id: id.replace('#', '%23') }),
     });
-    expect(getOgImageHash).toHaveBeenCalledWith('budget-proposal', id);
+    expect(getOgImageHash).toHaveBeenCalledWith('budget-proposal', id, 'en');
     expect(metadata.openGraph.images[0].url).toBe(
       `/og/budget-proposal/${encodeURIComponent(id)}/${hash}.png`,
     );

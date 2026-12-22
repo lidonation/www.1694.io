@@ -73,9 +73,28 @@ export const NOTE_OG_THROTTLE_MS = 60_000;
 /** Same shape as the queue's type names and the endpoint's `:type` segment. */
 export const OG_TYPE_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;
 
-/** Public path of one rendered image; the /og endpoint serves exactly this. */
-export const ogImagePath = (type: string, id: string, hash: string) =>
-  `/og/${type}/${encodeURIComponent(id)}/${hash}.png`;
+/** Site languages with their own image; the first is the default. */
+export const OG_LOCALES = ['en', 'de', 'ja', 'sw', 'zh', 'vi'] as const;
+export type OgLocale = (typeof OG_LOCALES)[number];
+export const OG_DEFAULT_LOCALE: OgLocale = OG_LOCALES[0];
+
+export const isOgLocale = (value: unknown): value is OgLocale =>
+  OG_LOCALES.some((locale) => locale === value);
+
+/**
+ * Public path of one rendered image; the /og endpoint serves exactly this.
+ * A translated image names its language (`<hash>.ja.png`), so an outdated
+ * link still leads to the current image in the same language.
+ */
+export const ogImagePath = (
+  type: string,
+  id: string,
+  hash: string,
+  locale: OgLocale = OG_DEFAULT_LOCALE,
+) =>
+  `/og/${type}/${encodeURIComponent(id)}/${hash}${
+    locale === OG_DEFAULT_LOCALE ? '' : `.${locale}`
+  }.png`;
 
 /**
  * Check a worker's registered definitions against the shared names: every

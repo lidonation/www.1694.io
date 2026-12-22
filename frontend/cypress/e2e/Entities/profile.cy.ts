@@ -1,5 +1,5 @@
 import 'cypress-axe';
-import { wcagAaScan } from '../../support/axe';
+import { motionSettled, wcagAaScan } from '../../support/axe';
 import { headingViolations } from '../../support/headingHierarchy';
 import {
   setThemePreference,
@@ -86,6 +86,7 @@ describe('entity profile (#504)', () => {
         );
       }
       cy.injectAxe();
+      motionSettled();
       cy.checkA11y('main', wcagAaScan);
     });
   }
@@ -227,6 +228,7 @@ describe('more than one manager (#620)', () => {
         cy.contains('main a', 'Claim this profile').should('not.exist');
         sectionLinks().should('have.length', 2);
         cy.injectAxe();
+        motionSettled();
         cy.checkA11y('main', wcagAaScan);
         fitsAt(width);
 
@@ -257,6 +259,7 @@ describe('more than one manager (#620)', () => {
         cy.contains('h2', 'Your claim was approved').should('be.visible');
         sectionLinks().should('have.length', 4);
         cy.injectAxe();
+        motionSettled();
         cy.checkA11y('main', wcagAaScan);
         fitsAt(width);
         cy.screenshot(`entity-managers-alerts-${width}-${theme}`, {
@@ -282,6 +285,7 @@ describe('more than one manager (#620)', () => {
         cy.contains('h2', 'You do not manage this profile').should('not.exist');
         sectionLinks().should('have.length', 2);
         cy.injectAxe();
+        motionSettled();
         cy.checkA11y('main', wcagAaScan);
         fitsAt(width);
       });
@@ -311,6 +315,7 @@ describe('more than one manager (#620)', () => {
         'You are the only manager',
       );
       cy.injectAxe();
+      motionSettled();
       cy.checkA11y('main', wcagAaScan);
       fitsAt(width);
       cy.contains('button', 'Stop managing this profile').click();
@@ -406,6 +411,7 @@ describe('more than one manager (#620)', () => {
       );
       sectionLinks().should('have.length', 2);
       waitForReveal();
+      motionSettled();
       cy.checkA11y('main', wcagAaScan);
       fitsAt(width);
     });

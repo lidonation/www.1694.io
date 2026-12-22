@@ -19,8 +19,39 @@ monitored and how to check previews on the platforms people share to.
    the current hash. A new hash is a new URL, so platforms that cache by URL
    fetch the new image.
 
+Funded entity cards draw the entity's logo: uploaded logos come from the backend,
+catalogue logos from the frontend at `OG_SITE_URL`. A logo that is missing or is
+not a PNG, JPEG or catalogue SVG draws initials instead.
+
 A render that cannot read its source fails and retries (three attempts); the page
 keeps its last image, or the branded fallback card when there is none.
+
+## Languages
+
+Every image is drawn once per site language (`OG_LOCALES` in `packages/og-queue`),
+in the same job and from the same read of the object. Page metadata asks for its
+own language with `GET /og/<type>/<id>?locale=ja` and links
+`/og/<type>/<id>/<hash>.ja.png`; English links have no suffix. English hashes stay
+in `og_images`, the others in `og_image_translations`. Until a language is
+rendered, its links lead to the English image.
+
+The worker draws the other languages only where `OG_TRANSLATIONS_ENABLED` is
+`true` (chart value `queue.ogTranslationsEnabled`): on for Mainnet
+(`values.prod.yaml`), off elsewhere, so Preview draws English alone and its
+translated pages show the English image. After turning it on, run a backfill.
+
+- The words are in `queue-backend/src/og-images/messages/<locale>.json`, one key
+  per phrase in every file. Object titles and names stay as their authors wrote
+  them. Correcting a translation changes that language's hashes, so the next
+  render or backfill replaces its images.
+- Labels have a fixed width; `og-locales.spec.ts` fails when a phrase is cut.
+- Japanese and Chinese use subsets of Noto Sans JP and SC (JIS X 0208 and 0212,
+  GB 2312) in `queue-backend/assets/og-fonts`. A character outside them draws as
+  an empty box. English images with Chinese, Japanese or Korean text are redrawn
+  once by the next backfill, also for finished objects, because they were drawn
+  before these fonts shipped.
+- Objects in a final state are not swept, so a new language reaches them only
+  through a backfill.
 
 ## Refresh cadence
 
@@ -28,14 +59,21 @@ keeps its last image, or the branded fallback card when there is none.
 | --- | --- | --- | --- | --- | --- |
 | `governance-action` | `/cardano-governance-actions/<id>` | Backend watch (every 5 min) sees a tally or status change | 15 min | Hourly (`0 * * * *`): voting, pending and ratified actions | Enacted, expired or dropped, once rendered |
 | `budget-proposal` | `/cardano-governance-proposals/<id>` | Ballot or status change on the linked treasury action | 60 min | Daily 03:20 UTC: proposals of live treasury actions | Linked action enacted, expired or dropped |
-| `drep` | `/dreps/<drep id>` | Backend watch (every 15 min) sees a name, photo, metadata or retirement change | 1 min | Once per epoch (checked hourly at :20): active DReps | Retired, once rendered |
+| `drep` | `/dreps/<drep id>` | Backend watch (every 15 min) sees a name, photo, metadata or retirement change | 1 min | Once per epoch (checked hourly at :20): active DReps | Retired: only a change event or a backfill redraws it |
 | `survey` | `/cardano-governance-surveys/<tx>/<index>` | Backend watch (every 5 min) sees a new or counted response, status or final tally | 15 min | Daily 03:40 UTC: open, sealed, and closed awaiting the final tally | Cancelled, or closed with a final tally |
 | `funded-entity` | `/cardano-treasury-funded-entities/<slug>`, `/cardano-mbos-groups/<slug>` | Backend watch (every 15 min) sees a profile edit or newly enacted payout | 5 min | Daily 03:40 UTC: every published entity | Never |
 | `voter` | `/voters/<stake address>` | The voter page is served with a new or changed delegation | 1 min | Once per epoch (checked hourly): voters with a stored image | Never |
 | `note` | `/dreps/<drep id>/notes/<note id>` | Publish, edit, visibility change or deletion | 1 min (none when it stops being public) | None | Image removed when the note is no longer public |
 | `section` | `/`, `/analytics` | – | – | Daily 00:10 UTC, with that day's figures | Never |
 
-The learn pages use a fixed branded image (`OG_LEARN_IMAGE`) and are not
+A `drep` image never prints a bare dash for participation. While the gateway has
+not attested vote history (`history_unverified`) the tile reads "Checking
+history", as the profile page does. The tile is part of the content hash, so the
+next epoch sweep redraws active DReps once rates flow. The sweep does not list
+retired DReps: run `node src/backfill-og-images.js drep` to redraw those, and to
+refresh the active ones sooner.
+
+The learn pages use a fixed branded image per language (`ogLearnImage`) and are not
 rendered. A sweep never re-renders an unchanged image: the hash check skips it.
 
 ## Backfill

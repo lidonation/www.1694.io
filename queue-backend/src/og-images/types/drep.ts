@@ -14,8 +14,14 @@ import {
   title,
   type OgTone,
 } from '../kit';
+import { inlineImage } from '../inline-image';
+import { ogText } from '../og-text';
 import { defineOgType } from '../og-type';
-import { DREP_OG_THROTTLE_MS } from '../queue';
+import {
+  DREP_OG_THROTTLE_MS,
+  OG_DEFAULT_LOCALE,
+  type OgLocale,
+} from '../queue';
 
 /**
  * DRep profile preview images (#795), drawn to the Penpot boards "OG — DRep
@@ -28,13 +34,12 @@ import { DREP_OG_THROTTLE_MS } from '../queue';
 export const DREP_OG = 'drep';
 
 type DRepStatus = 'active' | 'inactive' | 'retired';
-const STATUS: Record<DRepStatus, { label: string; tone: OgTone }> = {
-  active: { label: 'Active', tone: 'ok' },
-  inactive: { label: 'Inactive', tone: 'warn' },
-  retired: { label: 'Retired', tone: 'bad' },
+/** Chip colour by status; the words are in `../messages`. */
+const TONE: Record<DRepStatus, OgTone> = {
+  active: 'ok',
+  inactive: 'warn',
+  retired: 'bad',
 };
-/** The page's own fallback (`profilePublic.noName` in en.json). */
-const NO_NAME = 'No name provided';
 
 const nameText = (value: unknown): string => {
   if (typeof value === 'string') return value.trim();
@@ -87,6 +92,8 @@ export type DRepFigures = z.infer<typeof drepFigures>;
 /** `GET /dreps/:id/governance-participation`; rate on the 0–100 scale. */
 export const drepParticipation = z.object({
   rate: z.number().min(0).max(100).nullable(),
+  /** Why there is no rate, e.g. `history_unverified`. */
+  reason: z.string().nullish(),
 });
 export type DRepParticipation = z.infer<typeof drepParticipation>;
 
@@ -101,8 +108,8 @@ export type DRepOg = {
   epoch: number;
   /** Null when the delegation history is not proven through this epoch. */
   changes: { joined: number; left: number } | null;
-  /** Formatted as the profile page prints it, e.g. `94.12%`. */
-  participation: string | null;
+  /** As the profile page prints it, e.g. `94.12%`, or why there is no rate. */
+  participation: { value: string; note: string };
   /** Inline PNG or JPEG data URI, or null for initials. */
   photo: string | null;
 };
@@ -141,19 +148,51 @@ export function canonicalDRepId(id: string): string | null {
 export const shortDRepId = (id: string) =>
   id.length <= 20 ? id : `${id.slice(0, 13)}…${id.slice(-5)}`;
 
-const participationFormat = new Intl.NumberFormat('en', {
-  style: 'percent',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
+const participationPercent = (rate: number, locale: OgLocale) =>
+  new Intl.NumberFormat(locale, {
+    style: 'percent',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(rate / 100);
+
+/**
+ * The participation tile. Without a rate it says why, as `ProfileParticipation`
+ * does on the profile page: a bare dash beside a large voting power reads as
+ * "never votes".
+ */
+function participationTile(
+  participation: DRepParticipation | null,
+  locale: OgLocale,
+): DRepOg['participation'] {
+  const t = ogText(locale);
+  if (typeof participation?.rate === 'number' && !participation.reason)
+    return {
+      value: participationPercent(participation.rate, locale),
+      note: t('drep.sinceRegistration'),
+    };
+  switch (participation?.reason) {
+    case 'history_unverified':
+      return { value: t('drep.checkingHistory'), note: t('drep.noRateYet') };
+    case 'no_closed_actions':
+      return { value: t('drep.noneYet'), note: t('drep.noClosedActions') };
+    default:
+      return {
+        value: t('drep.notAvailable'),
+        note: t('drep.sinceRegistration'),
+      };
+  }
+}
 
 /** The name the profile page shows: metadata given name, then the gateway name. */
-export function drepDisplayName(record: DRepRecord) {
+export function drepDisplayName(
+  record: DRepRecord,
+  locale: OgLocale = OG_DEFAULT_LOCALE,
+) {
   const body = record.metadata?.json_metadata?.body;
   return (
     [body?.givenName, body?.dRepName, record.drep_name]
       .map(nameText)
-      .find(Boolean) ?? NO_NAME
+      .find(Boolean) ?? ogText(locale)('drep.noName')
   );
 }
 
@@ -164,9 +203,10 @@ export function drepOg(
   figures: DRepFigures,
   participation: DRepParticipation | null,
   photo: string | null,
+  locale: OgLocale = OG_DEFAULT_LOCALE,
 ): DRepOg | null {
   if (record.type === 'voting_option') return null;
-  const name = drepDisplayName(record);
+  const name = drepDisplayName(record, locale);
   const changes =
     figures.summary.epochChanges?.epoch === figures.epoch
       ? figures.summary.epochChanges
@@ -178,47 +218,43 @@ export function drepOg(
     name,
     shortId: shortDRepId(id),
     status,
-    votingPower: adaValue(record.voting_power, 'en', 'short', 'headline'),
+    votingPower: adaValue(record.voting_power, locale, 'short', 'headline'),
     epoch: figures.epoch,
     changes: changes ? { joined: changes.joined, left: changes.left } : null,
-    participation:
-      participation?.rate === null || participation?.rate === undefined
-        ? null
-        : participationFormat.format(participation.rate / 100),
+    participation: participationTile(participation, locale),
     photo,
   };
 }
 
-export function renderDRep(data: DRepOg) {
-  const status = STATUS[data.status];
+export function renderDRep(data: DRepOg, locale: OgLocale = OG_DEFAULT_LOCALE) {
+  const t = ogText(locale);
   return ogFrame({
-    section: 'DRep profile',
+    section: t('drep'),
     children: [
       row(
         avatar({ name: data.name, src: data.photo }),
         column(
-          statusChip(status.label, status.tone),
+          statusChip(t(`drep.status.${data.status}`), TONE[data.status]),
           title(data.name, data.shortId),
         ),
       ),
       spacer(),
       row(
         figureSlot({
-          label: 'Voting power',
+          label: t('drep.votingPower'),
           value: data.votingPower,
-          note: `epoch ${epochValue(data.epoch)}`,
+          note: t('epoch', { epoch: epochValue(data.epoch) }),
         }),
         figureSlot({
-          label: 'Delegators this epoch',
+          label: t('drep.delegators'),
           value: data.changes
             ? `+${data.changes.joined} / −${data.changes.left}`
             : '—',
-          note: 'joined / left',
+          note: t('drep.joinedLeft'),
         }),
         figureSlot({
-          label: 'Participation',
-          value: data.participation ?? '—',
-          note: 'since registration',
+          label: t('drep.participation'),
+          ...data.participation,
         }),
       ),
     ],
@@ -241,77 +277,9 @@ export type DRepReader = {
 
 const READ_TIMEOUT_MS = 15_000;
 const PHOTO_TIMEOUT_MS = 10_000;
-/** A profile photo bigger than this draws initials instead. */
-export const MAX_PHOTO_BYTES = 1_000_000;
 const LIST_PAGE_SIZE = 100;
 /** A runaway pager stops here: 100 pages is 10,000 DReps. */
 const MAX_LIST_PAGES = 100;
-
-/** Wider or taller than this draws initials: decoding it would cost far more than its bytes. */
-export const MAX_PHOTO_SIDE = 2048;
-
-/** Pixel size from a PNG IHDR or a JPEG start-of-frame; null when unreadable. */
-export function photoSide(bytes: Uint8Array, mime: string): number | null {
-  const view = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  if (mime === 'image/png')
-    return view.length >= 24
-      ? Math.max(view.readUInt32BE(16), view.readUInt32BE(20))
-      : null;
-  let at = 2;
-  while (at + 9 < view.length) {
-    if (view[at] !== 0xff) return null;
-    const marker = view[at + 1];
-    if (
-      marker >= 0xc0 &&
-      marker <= 0xcf &&
-      ![0xc4, 0xc8, 0xcc].includes(marker)
-    )
-      return Math.max(view.readUInt16BE(at + 5), view.readUInt16BE(at + 7));
-    at += 2 + view.readUInt16BE(at + 2);
-  }
-  return null;
-}
-
-/** PNG or JPEG by its magic bytes; satori draws nothing else reliably. */
-export function photoMime(bytes: Uint8Array): string | null {
-  if (
-    bytes.length > 8 &&
-    bytes[0] === 0x89 &&
-    bytes[1] === 0x50 &&
-    bytes[2] === 0x4e &&
-    bytes[3] === 0x47
-  )
-    return 'image/png';
-  if (
-    bytes.length > 3 &&
-    bytes[0] === 0xff &&
-    bytes[1] === 0xd8 &&
-    bytes[2] === 0xff
-  )
-    return 'image/jpeg';
-  return null;
-}
-
-/** Reads a body up to `max` bytes; null when it is larger. */
-async function readCapped(response: Response, max: number) {
-  const declared = Number(response.headers.get('content-length'));
-  if (Number.isFinite(declared) && declared > max) return null;
-  if (!response.body) return null;
-  const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > max) {
-      await reader.cancel();
-      return null;
-    }
-    chunks.push(value);
-  }
-  return Buffer.concat(chunks);
-}
 
 /**
  * Reads the backend's public API at `OG_SOURCE_API_URL` (the in-cluster
@@ -365,12 +333,7 @@ export function backendDRepReader(
           { redirect: 'error', signal: AbortSignal.timeout(PHOTO_TIMEOUT_MS) },
         );
         if (!response.ok) return null;
-        const bytes = await readCapped(response, MAX_PHOTO_BYTES);
-        const mime = bytes && photoMime(bytes);
-        if (!mime) return null;
-        const side = photoSide(bytes, mime);
-        if (side === null || side < 1 || side > MAX_PHOTO_SIDE) return null;
-        return `data:${mime};base64,${bytes.toString('base64')}`;
+        return await inlineImage(response);
       } catch {
         // A dead or slow photo host draws initials; the figures still render.
         return null;
@@ -429,7 +392,7 @@ export function epochSweep(reader: Pick<DRepReader, 'epoch' | 'activeIds'>) {
 export function drepType(reader: DRepReader = backendDRepReader()) {
   return defineOgType<DRepOg>({
     type: DREP_OG,
-    async load(id) {
+    async source(id) {
       // Another spelling of the id would store a second image for one DRep.
       if (canonicalDRepId(id) !== id) return null;
       const record = await reader.record(id);
@@ -437,12 +400,14 @@ export function drepType(reader: DRepReader = backendDRepReader()) {
       const url = photoUrl(record);
       const [figures, participation, photo] = await Promise.all([
         reader.figures(id),
-        // A retired DRep's rate is frozen with it; the page shows the same.
         reader.participation(id),
         url ? reader.photo(url) : null,
       ]);
       if (!figures) return null;
-      return drepOg(id, record, figures, participation, photo);
+      const model = (locale: OgLocale) =>
+        drepOg(id, record, figures, participation, photo, locale);
+      // Null for an automatic voting option, in every language alike.
+      return model(OG_DEFAULT_LOCALE) && model;
     },
     // The photo is hashed by content, so a new picture at the same URL re-renders.
     hashInput: ({ photo, ...figures }) => ({
@@ -452,7 +417,8 @@ export function drepType(reader: DRepReader = backendDRepReader()) {
     cadence: {
       throttleMs: DREP_OG_THROTTLE_MS,
       sweep: { pattern: '20 * * * *', ids: epochSweep(reader) },
-      frozen: (data) => data.status === 'retired',
+      // Never `frozen`: the sweep lists active DReps only, and a backfill must
+      // still reach a retired DRep whose rate was unverified when it was drawn.
     },
     backfillIds: () => reader.allIds(),
     render: renderDRep,

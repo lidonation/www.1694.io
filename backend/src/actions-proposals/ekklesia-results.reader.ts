@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { z } from 'zod';
-import { pollThresholdFor } from 'src/governance/thresholds';
+import { pollThresholdFor } from '../governance/thresholds';
 import { budgetDrepIdentity, budgetDrepKey } from './budget-identity';
 import {
   storedOptions,

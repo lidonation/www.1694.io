@@ -11,7 +11,9 @@ import {
   title,
   type OgFigure,
 } from '../kit';
+import { ogText } from '../og-text';
 import { defineOgType } from '../og-type';
+import { OG_DEFAULT_LOCALE, type OgLocale } from '../queue';
 
 /**
  * Section page preview images (#801), drawn to the Penpot boards "OG —
@@ -57,20 +59,6 @@ export const sectionMetrics = z.object({
 });
 export type SectionMetrics = z.infer<typeof sectionMetrics>;
 
-type SectionCopy = { header: string; title: string; subtitle: string };
-const COPY: Record<SectionId, SectionCopy> = {
-  home: {
-    header: 'Home',
-    title: 'Cardano governance, for everyone',
-    subtitle: 'DReps, governance actions, budgets and surveys in one place',
-  },
-  analytics: {
-    header: 'Analytics',
-    title: 'Governance analytics, for everyone',
-    subtitle: 'Treasury, voting power and participation, epoch by epoch',
-  },
-};
-
 /** Exactly what the image draws, plus the UTC day so the hash moves daily. */
 export type SectionOg = {
   section: SectionId;
@@ -82,17 +70,20 @@ export type SectionOg = {
 const isSection = (id: string): id is SectionId =>
   (SECTION_IDS as readonly string[]).includes(id);
 
-const ada = (value: number | null | undefined) =>
-  adaValue(value, 'en', 'short', 'headline');
-const epochNote = (epoch: number | null | undefined) =>
-  epoch === null || epoch === undefined ? null : `epoch ${epochValue(epoch)}`;
-
 /** The figure model for one section from the metrics aggregate. */
 export function sectionOg(
   section: SectionId,
   metrics: SectionMetrics,
   now: Date,
+  locale: OgLocale = OG_DEFAULT_LOCALE,
 ): SectionOg {
+  const t = ogText(locale);
+  const ada = (value: number | null | undefined) =>
+    adaValue(value, locale, 'short', 'headline');
+  const epochNote = (value: number | null | undefined) =>
+    value === null || value === undefined
+      ? null
+      : t('epoch', { epoch: epochValue(value) });
   const epoch = metrics.epoch ?? metrics.chainEpoch;
   const turnout = metrics.drepTurnout?.percentage;
   const window = metrics.drepTurnout?.windowEpochs;
@@ -100,51 +91,58 @@ export function sectionOg(
     section === 'home'
       ? [
           {
-            label: 'Active DReps',
-            value: countValue(metrics.totalActiveDReps, 'en'),
+            label: t('section.activeDReps'),
+            value: countValue(metrics.totalActiveDReps, locale),
             note: epochNote(epoch),
           },
           {
-            label: 'Open actions',
-            value: countValue(metrics.liveProposals, 'en'),
-            note: 'voting now',
+            label: t('section.openActions'),
+            value: countValue(metrics.liveProposals, locale),
+            note: t('section.votingNow'),
           },
           {
-            label: 'Delegated stake',
+            label: t('section.delegatedStake'),
             value: ada(metrics.votingPower?.delegatedToDReps),
-            note: 'to DReps',
+            note: t('section.toDReps'),
           },
         ]
       : [
           {
-            label: 'Treasury',
+            label: t('section.treasury'),
             value: ada(metrics.treasury?.balance),
             note: epochNote(metrics.treasury?.epoch),
           },
           {
-            label: 'Withdrawn',
+            label: t('section.withdrawn'),
             value: ada(metrics.treasury?.withdrawn),
-            note: 'enacted to date',
+            note: t('section.enactedToDate'),
           },
           {
-            label: 'DRep participation',
+            label: t('section.participation'),
             value:
               turnout === null || turnout === undefined
                 ? '—'
-                : tallyPercent(turnout, 'en'),
+                : tallyPercent(turnout, locale),
             // The window the backend actually averaged over, never assumed.
-            note: window === undefined ? null : `last ${window} epochs`,
+            note:
+              window === undefined
+                ? null
+                : t('section.lastEpochs', { count: window }),
           },
         ];
   return { section, figures, day: now.toISOString().slice(0, 10) };
 }
 
-export function renderSection(data: SectionOg) {
-  const copy = COPY[data.section];
+export function renderSection(
+  data: SectionOg,
+  locale: OgLocale = OG_DEFAULT_LOCALE,
+) {
+  const t = ogText(locale);
+  const key = `section.${data.section}` as const;
   return ogFrame({
-    section: copy.header,
+    section: t(key),
     children: [
-      title(copy.title, copy.subtitle),
+      title(t(`${key}.title`), t(`${key}.subtitle`)),
       spacer(),
       row(...data.figures.map(figureSlot)),
     ],
@@ -153,20 +151,18 @@ export function renderSection(data: SectionOg) {
 
 /**
  * The learn pages' fixed artwork (Penpot board "OG — Section — Learn"),
- * committed as `frontend/public/og/section-learn.png`. Never queued; after a
- * change here, regenerate the file with
+ * committed as `frontend/public/og/section-learn.png`, with one
+ * `section-learn.<locale>.png` per translation. Never queued; after a
+ * change here, regenerate the files with
  * `OG_WRITE_LEARN=1 pnpm vitest run src/og-images/types/section.spec.ts`.
  */
-export const renderLearn = () =>
-  ogFrame({
-    section: 'Learn',
-    children: [
-      title(
-        'Learn Cardano governance',
-        'CIP-1694, DReps and the Constitution, explained',
-      ),
-    ],
+export function renderLearn(locale: OgLocale = OG_DEFAULT_LOCALE) {
+  const t = ogText(locale);
+  return ogFrame({
+    section: t('learn'),
+    children: [title(t('learn.title'), t('learn.subtitle'))],
   });
+}
 
 /** Where the worker reads the aggregate: the backend API. */
 export type SectionReader = { metrics(): Promise<SectionMetrics | null> };
@@ -201,10 +197,12 @@ export function sectionType(
 ) {
   return defineOgType<SectionOg>({
     type: SECTION_OG,
-    async load(id) {
+    async source(id) {
       if (!isSection(id)) return null;
       const metrics = await reader.metrics();
-      return metrics ? sectionOg(id, metrics, clock()) : null;
+      if (!metrics) return null;
+      const now = clock();
+      return (locale) => sectionOg(id, metrics, now, locale);
     },
     // The day is hashed so each daily sweep publishes a fresh image URL.
     hashInput: (data) => data,

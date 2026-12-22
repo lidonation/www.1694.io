@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { isLocale } from '@/constants/locales';
+import { isLocale, type Locale } from '@/constants/locales';
 import { MboDetail } from '@/components/mbos/MboDetail';
 import {
   MboDetailFailure,
@@ -42,7 +42,9 @@ export async function generateMetadata(props: Props) {
     detail?.identity.variant === 'entity-linked'
       ? detail.identity.entity.slug
       : null;
-  const hash = entity ? await getOgImageHash('funded-entity', entity) : null;
+  const hash = entity
+    ? await getOgImageHash('funded-entity', entity, locale)
+    : null;
   return {
     ...mboPageFrame(known).metadata,
     robots: {
@@ -55,7 +57,7 @@ export async function generateMetadata(props: Props) {
 
 /** Canonical address and share card for a group the page can name. */
 function mboCardMetadata(
-  locale: string,
+  locale: Locale,
   group: { slug: string; name: string },
   entity: string | null,
   hash: string | null,
@@ -64,6 +66,7 @@ function mboCardMetadata(
   return {
     alternates: { canonical },
     ...publicOgMetadata({
+      locale,
       title: group.name,
       url: canonical,
       image: { type: 'funded-entity', id: entity, hash, alt: group.name },

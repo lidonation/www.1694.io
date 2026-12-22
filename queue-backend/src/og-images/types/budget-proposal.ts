@@ -12,8 +12,13 @@ import {
   turnoutBar,
   type OgTone,
 } from '../kit';
+import { ogText, voteLabels } from '../og-text';
 import { defineOgType } from '../og-type';
-import { BUDGET_PROPOSAL_OG_THROTTLE_MS } from '../queue';
+import {
+  BUDGET_PROPOSAL_OG_THROTTLE_MS,
+  OG_DEFAULT_LOCALE,
+  type OgLocale,
+} from '../queue';
 import {
   governanceActionOg,
   governanceActionSource,
@@ -36,17 +41,13 @@ import {
 
 export const BUDGET_PROPOSAL_OG = 'budget-proposal';
 
-const BODY_LABEL: Record<GovernanceActionBar['body'], string> = {
-  drep: 'DReps',
-  spo: 'SPOs',
-  committee: 'Constitutional Committee',
-};
-const STATUS: Record<ActionStatus, { label: string; tone: OgTone }> = {
-  voting: { label: 'Open', tone: 'warn' },
-  ratified: { label: 'Ratified', tone: 'ok' },
-  enacted: { label: 'Enacted', tone: 'ok' },
-  expired: { label: 'Expired', tone: 'bad' },
-  dropped: { label: 'Dropped', tone: 'bad' },
+/** Chip colour by status; the words are in `../messages`. */
+const TONE: Record<ActionStatus, OgTone> = {
+  voting: 'warn',
+  ratified: 'ok',
+  enacted: 'ok',
+  expired: 'bad',
+  dropped: 'bad',
 };
 /**
  * Enacted, expired and dropped never change again: rendered once, then
@@ -141,6 +142,7 @@ const toBig = (value: string | null | undefined) =>
  */
 export function drepTurnout(
   action: BudgetActionSource,
+  locale: OgLocale = OG_DEFAULT_LOCALE,
 ): BudgetProposalTurnout | null {
   const drep = action.votes.cast?.find((entry) => entry.body === 'drep');
   if (!drep || !drep.yesStakeLovelace || !drep.didNotVoteStakeLovelace)
@@ -157,7 +159,7 @@ export function drepTurnout(
     percentage: perMille / 10,
     stakeVoted: adaValue(
       Number(voted / BigInt(1_000_000)),
-      'en',
+      locale,
       'short',
       'headline',
     ),
@@ -168,6 +170,7 @@ export function drepTurnout(
 export function budgetProposalOg(
   proposal: BudgetProposalSource['record'],
   action: BudgetActionSource,
+  locale: OgLocale = OG_DEFAULT_LOCALE,
 ): BudgetProposalOg {
   const requested =
     proposal.requested &&
@@ -184,48 +187,68 @@ export function budgetProposalOg(
         ? (action.lifecycle.enactment?.epoch ?? null)
         : null,
     // A body that does not vote on treasury withdrawals has no bar here.
-    bars: governanceActionOg(action).bars.filter((bar) => !bar.doesNotVote),
-    turnout: drepTurnout(action),
+    bars: governanceActionOg(action, locale).bars.filter(
+      (bar) => !bar.doesNotVote,
+    ),
+    turnout: drepTurnout(action, locale),
   };
 }
 
-export function renderBudgetProposal(data: BudgetProposalOg) {
-  const status = STATUS[data.status];
+export function renderBudgetProposal(
+  data: BudgetProposalOg,
+  locale: OgLocale = OG_DEFAULT_LOCALE,
+) {
+  const t = ogText(locale);
   const subtitle = [
     data.requestedAda === null
       ? null
-      : `Requested ₳\u00a0${countValue(data.requestedAda, 'en')}`,
+      : t('budget.requested', {
+          amount: `₳\u00a0${countValue(data.requestedAda, locale)}`,
+        }),
     data.withdrawnEpoch === null
       ? null
-      : `withdrawn epoch ${data.withdrawnEpoch}`,
+      : t('budget.withdrawn', { epoch: data.withdrawnEpoch }),
   ]
     .filter(Boolean)
     .join(' · ');
   return ogFrame({
-    section: 'Budget proposal',
+    section: t('budget'),
     children: [
-      statusChip(status.label, status.tone),
-      title(data.title || 'Budget proposal', subtitle || null),
+      statusChip(
+        t(
+          data.status === 'voting'
+            ? 'budget.status.voting'
+            : `action.status.${data.status}`,
+        ),
+        TONE[data.status],
+      ),
+      title(data.title || t('budget'), subtitle || null),
       spacer(),
       row(
         ...data.bars.map((bar) =>
           thresholdBar({
-            label: BODY_LABEL[bar.body],
+            label: t(`body.${bar.body}`),
             yesPercentage: bar.yesPercentage,
             threshold: bar.threshold,
             passing: bar.passing,
             figure: bar.figure ?? undefined,
+            locale,
+            labels: voteLabels(t),
             width: BAR_WIDTH,
           }),
         ),
         data.turnout
           ? turnoutBar({
-              label: 'Turnout',
+              label: t('turnout'),
               count: data.turnout.percentage,
               eligible: 100,
               unit: '',
-              figure: `${tallyPercent(data.turnout.percentage, 'en')} of active stake`,
-              note: `${data.turnout.stakeVoted} stake voted`,
+              figure: t('turnout.ofActiveStake', {
+                share: tallyPercent(data.turnout.percentage, locale),
+              }),
+              note: t('turnout.stakeVoted', {
+                stake: data.turnout.stakeVoted,
+              }),
               width: BAR_WIDTH,
             })
           : null,
@@ -296,14 +319,14 @@ export function budgetProposalType(
 ) {
   return defineOgType<BudgetProposalOg>({
     type: BUDGET_PROPOSAL_OG,
-    async load(id) {
+    async source(id) {
       const proposal = await reader.proposal(id);
       const actionId = proposal && linkedActionId(proposal.action);
       if (!proposal || !actionId) return null;
       const action = await reader.action(actionId);
       // Without a tally every bar would be empty: keep the last image.
       if (!action || !hasTally(action)) return null;
-      return budgetProposalOg(proposal, action);
+      return (locale) => budgetProposalOg(proposal, action, locale);
     },
     hashInput: (data) => data,
     cadence: {

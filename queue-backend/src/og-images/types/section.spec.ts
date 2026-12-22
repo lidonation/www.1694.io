@@ -5,6 +5,7 @@ import type { OgNode } from '../kit';
 import { ogContentHash } from '../og-hash';
 import { OgRenderer } from '../og-renderer';
 import { checkedOgTypes } from '../og-type';
+import { OG_LOCALES } from '../queue';
 import { OG_TYPE_DEFINITIONS } from '.';
 import {
   backendSectionReader,
@@ -138,18 +139,23 @@ describe('section OG type (#801)', () => {
     expect(OG_TYPE_DEFINITIONS.map((d) => d.type)).toContain(SECTION_OG);
   });
 
-  it('ships the learn artwork as a fixed 1200×630 file, never queued', async () => {
-    const file = join(
-      __dirname,
-      '../../../../frontend/public/og/section-learn.png',
-    );
-    const rendered = await new OgRenderer().png(renderLearn());
-    if (process.env.OG_WRITE_LEARN) writeFileSync(file, rendered);
-    const png = readFileSync(file);
-    // The committed artwork must be exactly what renderLearn draws today.
-    expect(png.equals(rendered)).toBe(true);
-    expect(png.subarray(1, 4).toString()).toBe('PNG');
-    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+  it.each(OG_LOCALES)(
+    'ships the %s learn artwork as drawn today',
+    async (locale) => {
+      const suffix = locale === 'en' ? '' : `.${locale}`;
+      const file = join(
+        __dirname,
+        `../../../../frontend/public/og/section-learn${suffix}.png`,
+      );
+      const rendered = await new OgRenderer().png(renderLearn(locale), locale);
+      if (process.env.OG_WRITE_LEARN) writeFileSync(file, rendered);
+      const png = readFileSync(file);
+      expect(png.equals(rendered)).toBe(true);
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    },
+  );
+
+  it('never queues the learn artwork', async () => {
     expect(texts(renderLearn())).toEqual(
       expect.arrayContaining([
         'Learn',

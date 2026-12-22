@@ -114,7 +114,7 @@ test('a group linked to an entity shares its stored card; a standalone group kee
   };
   detailLookup.mockResolvedValue({ status: 'ok', detail: linked });
   const pending = await detail.generateMetadata({ params });
-  expect(ogHash).toHaveBeenCalledWith('funded-entity', 'intersect-mbo');
+  expect(ogHash).toHaveBeenCalledWith('funded-entity', 'intersect-mbo', 'en');
   expect(pending.openGraph?.images).toEqual([
     expect.objectContaining({ url: '/og/1694-default.png' }),
   ]);

@@ -87,7 +87,18 @@ export function publicRouteMetadata(
   };
 }
 
+/** Open Graph wants language_TERRITORY; the territory only names the script or main audience. */
+const OG_LOCALES: Record<Locale, string> = {
+  en: 'en_US',
+  de: 'de_DE',
+  ja: 'ja_JP',
+  sw: 'sw_KE',
+  zh: 'zh_CN',
+  vi: 'vi_VN',
+};
+
 export type PublicOgInput = {
+  locale: Locale;
   title: string;
   description?: string;
   url: string;
@@ -102,6 +113,7 @@ export type PublicOgInput = {
 
 /** Full Open Graph and Twitter card metadata for one route. */
 export function publicOgMetadata({
+  locale,
   title,
   description,
   url,
@@ -110,26 +122,38 @@ export function publicOgMetadata({
   card,
   readable = true,
 }: PublicOgInput): Pick<Metadata, 'openGraph' | 'twitter'> {
-  const chosen = readable ? (card ?? resolveOgImage(image)) : OG_FALLBACK_IMAGE;
+  const chosen = readable
+    ? (card ?? resolveOgImage(image, locale))
+    : OG_FALLBACK_IMAGE;
   const images = [{ ...chosen }];
   return {
-    openGraph: { title, description, url, type, siteName, images },
+    openGraph: {
+      title,
+      description,
+      url,
+      type,
+      siteName,
+      locale: OG_LOCALES[locale],
+      images,
+    },
     twitter: { card: 'summary_large_image', title, description, images },
   };
 }
 
 /** Site-wide defaults for routes that set no card of their own. */
-export const defaultOgMetadata = {
-  openGraph: {
-    type: 'website',
-    siteName,
-    images: [{ ...OG_FALLBACK_IMAGE }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    images: [{ ...OG_FALLBACK_IMAGE }],
-  },
-} satisfies Pick<Metadata, 'openGraph' | 'twitter'>;
+export const defaultOgMetadata = (locale: Locale) =>
+  ({
+    openGraph: {
+      type: 'website',
+      siteName,
+      locale: OG_LOCALES[locale],
+      images: [{ ...OG_FALLBACK_IMAGE }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      images: [{ ...OG_FALLBACK_IMAGE }],
+    },
+  }) satisfies Pick<Metadata, 'openGraph' | 'twitter'>;
 
 const META_DESCRIPTION_LIMIT = 160;
 

@@ -23,15 +23,22 @@ export function generateStaticParams() {
 }
 
 // Define common metadata for the application.
-export const metadata = {
+const baseMetadata = {
   ...brandMetadata,
-  ...defaultOgMetadata,
   metadataBase: new URL(publicOrigin()),
   title: {
     default: siteName,
     template: siteTitle('%s'),
   },
 };
+
+export async function generateMetadata({ params }) {
+  const { locale } = await params;
+  return {
+    ...baseMetadata,
+    ...defaultOgMetadata(isLocale(locale) ? locale : locales.defaultLocale),
+  };
+}
 
 async function RootLayout({ children, params }) {
   // Root layout component, sets up locale, loads messages, and wraps the app with providers.

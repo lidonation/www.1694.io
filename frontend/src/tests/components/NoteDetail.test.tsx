@@ -201,7 +201,7 @@ test('a public note links its own OG image; restricted notes keep the branded ca
     note: { ...readable.note, visibility: 'everyone' },
   };
   const metadata = await noteDetailMetadata('en', author.id, '8', shared);
-  expect(ogHash).toHaveBeenCalledWith('note', '8');
+  expect(ogHash).toHaveBeenCalledWith('note', '8', 'en');
   expect(metadata.openGraph?.images).toEqual([
     expect.objectContaining({
       url: '/og/note/8/abcdef0123456789abcdef0123456789.png',

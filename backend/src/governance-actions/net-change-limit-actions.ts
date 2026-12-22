@@ -1,4 +1,4 @@
-import { MAINNET_NET_CHANGE_LIMIT } from 'src/analytics/net-change-limit';
+import { MAINNET_NET_CHANGE_LIMIT } from '../analytics/net-change-limit';
 
 // Verified Mainnet Info Actions that propose setting or extending an NCL.
 // Info Actions have no typed NCL payload; arbitrary anchor titles are not evidence.

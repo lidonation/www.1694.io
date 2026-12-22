@@ -22,7 +22,7 @@ const params = Promise.resolve({ locale: 'en' });
 test('analytics links its daily-rendered section card (#801)', async () => {
   vi.mocked(getOgImageHash).mockResolvedValue('0123456789abcdef');
   const meta = await generateMetadata({ params });
-  expect(getOgImageHash).toHaveBeenCalledWith('section', 'analytics');
+  expect(getOgImageHash).toHaveBeenCalledWith('section', 'analytics', 'en');
   expect(meta.openGraph).toMatchObject({
     url: 'https://www.1694.io/en/analytics',
     images: [

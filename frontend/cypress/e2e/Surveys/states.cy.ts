@@ -13,12 +13,20 @@ function interceptStakeholder() {
   cy.intercept('GET', '**/auth/governance/roles', [session]);
 }
 
+// Live totals and answers saved for signing are passive; the pages under test
+// work without either.
+beforeEach(() => {
+  for (const read of ['tally', 'answer-progress'])
+    cy.intercept(`**/surveys/*/*/${read}*`, { statusCode: 503, body: {} });
+});
+
 describe('Public survey detail', () => {
   it('renders the survey and opens Definition from the keyboard', () => {
     cy.intercept('**/auth/governance/session', { statusCode: 401, body: {} });
     cy.viewport(375, 812);
     cy.visit(`${path}/0`);
     cy.contains('h1', 'Preview fixture').should('be.visible');
+    cy.contains('[role="tab"]', 'Questions').click();
     cy.contains('h3', '1. Should we continue?').should('be.visible');
     cy.contains('button', 'Questions').focus().type('{end}');
     cy.get('[role="tab"][aria-selected="true"]').should(
@@ -35,6 +43,7 @@ describe('Public survey detail', () => {
     cy.contains('does not match the hash recorded on chain').should(
       'be.visible',
     );
+    cy.contains('[role="tab"]', 'Questions').click();
     cy.contains('em', 'Question 1').should('be.visible');
     cy.contains('em', 'Option 2').should('be.visible');
     cy.visit(`${path}/2`);

@@ -72,7 +72,6 @@ test.each(['drep_always_abstain', 'drep_always_no_confidence'])(
     show({
       drep: { ...drep, view, type: 'voting_option' },
       ownerContent: <button>Edit profile</button>,
-      participation: <p>Participation</p>,
     });
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     expect(
@@ -85,6 +84,38 @@ test.each(['drep_always_abstain', 'drep_always_no_confidence'])(
     ).not.toBeInTheDocument();
   },
 );
+test('the header and the scorecard show one participation state', () => {
+  const data = {
+    participation: 41,
+    total_actions: 46,
+    non_participation: 5,
+    rate: 89.13,
+    reason: null,
+    window: { kind: 'since_registration', registration_epoch: 500 },
+  } as const;
+  const ready = show({ participation: { data } });
+  expect(screen.getAllByText('89.13%')).toHaveLength(2);
+  ready.unmount();
+  const loading = show({ participation: { loading: true } });
+  expect(screen.getAllByText('Loading participation…')).toHaveLength(2);
+  loading.unmount();
+  const failed = show({ participation: { failed: true } });
+  expect(screen.getAllByText('Participation could not load.')).toHaveLength(2);
+  failed.unmount();
+  show({
+    participation: {
+      data: {
+        participation: null,
+        total_actions: null,
+        non_participation: null,
+        rate: null,
+        reason: 'history_unverified',
+        window: { kind: 'since_registration', registration_epoch: null },
+      },
+    },
+  });
+  expect(screen.getAllByText('Checking history')).toHaveLength(2);
+});
 test('script kind suppresses all owner content without calling it verified', () => {
   show({
     drep: { ...drep, type: 'scripted' },

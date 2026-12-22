@@ -39,7 +39,7 @@ export async function profileTabMetadata(
   const [t, result, hash] = await Promise.all([
     getTranslations({ locale }),
     loadPublicDRep(drepid),
-    ogId ? getOgImageHash('drep', ogId) : null,
+    ogId ? getOgImageHash('drep', ogId, locale) : null,
   ]);
   const tabName = t(`profileFrame.tabs.${tab}`);
   if (result.status !== 'found') {
@@ -90,6 +90,7 @@ export async function profileTabMetadata(
     ...route,
     // Every tab shares the DRep's card once one is stored; else the branded one.
     ...publicOgMetadata({
+      locale,
       title,
       description,
       url: String(route.alternates?.canonical),

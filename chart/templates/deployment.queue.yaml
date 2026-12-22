@@ -89,6 +89,12 @@ spec:
             # OG images (#794) read figures from the backend's public API in-cluster.
             - name: OG_SOURCE_API_URL
               value: "http://{{ .Chart.Name }}-backend-service.{{ .Values.namespace }}.svc.cluster.local"
+            # Catalogue entity logos are static files of the frontend.
+            - name: OG_SITE_URL
+              value: "http://{{ .Chart.Name }}-frontend-service.{{ .Values.namespace }}.svc.cluster.local"
+            # Draw OG images in every site language; off, only English is drawn.
+            - name: OG_TRANSLATIONS_ENABLED
+              value: {{ .Values.queue.ogTranslationsEnabled | default false | quote }}
             - name: INTERSECT_PROPOSAL_MODULE_URL
               value: {{ .Values.queue.intersectProposalModuleUrl | quote }}
             - name: REDIS_HOST

@@ -128,7 +128,7 @@ test('every profile tab links the DRep’s rendered OG image by its CIP-105 ID a
       images: [image],
     });
   }
-  expect(m.ogHash).toHaveBeenCalledWith('drep', ogId);
+  expect(m.ogHash).toHaveBeenCalledWith('drep', ogId, 'en');
   m.ogHash.mockResolvedValue(null);
   const fallback = await profileMetadata({ params: params(), children: null });
   expect(fallback.openGraph?.images).toEqual([OG_FALLBACK_IMAGE]);

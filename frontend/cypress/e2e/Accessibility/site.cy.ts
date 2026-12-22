@@ -1,4 +1,5 @@
 import 'cypress-axe';
+import { motionSettled } from '../../support/axe';
 
 const id = 'drep1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqua9udh';
 const cases = [
@@ -50,7 +51,7 @@ function noOverflow() {
   });
 }
 function grid(width: number) {
-  cy.get('main > .shell-container').should(($container) => {
+  cy.get('main > [data-grow] > .shell-container').should(($container) => {
     const rect = $container[0].getBoundingClientRect();
     const available = $container[0].ownerDocument.documentElement.clientWidth;
     let margin = 16;
@@ -207,6 +208,7 @@ for (const theme of ['light', 'dark']) {
           cy.get('main h1').should('have.length', 1);
           if ('status' in page)
             cy.get('main [role="status"]').should('contain.text', page.status);
+          motionSettled();
           cy.injectAxe();
           cy.checkA11y(
             undefined,

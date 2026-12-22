@@ -215,6 +215,15 @@ describe('budget proposal OG image', () => {
     expect(hash(enacted())).not.toBe(base);
   });
 
+  it('draws the figures in the language of the page', async () => {
+    const definition = budgetProposalType(reader(proposal(), action()));
+    const model = await definition.source(ID);
+    const drawn = texts(renderBudgetProposal(model('de'), 'de')).join('\n');
+    expect(drawn).toMatch(/\d von \d Ja/);
+    expect(drawn).toMatch(/Mrd\.\sStake abgestimmt/);
+    expect(drawn).not.toMatch(/ of | Yes/);
+  });
+
   it('throttles to one hour, sweeps open ballots daily and freezes terminal proposals', async () => {
     const definition = budgetProposalType(reader(proposal(), action(), ['a']));
     expect(definition.type).toBe(BUDGET_PROPOSAL_OG);

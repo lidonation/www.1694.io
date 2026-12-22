@@ -13,7 +13,7 @@ import type {
   VotingBody,
 } from 'src/common/governance-tally.types';
 import { bech32 } from 'bech32';
-import { isMainnetNetChangeLimitAction } from 'src/governance-actions/net-change-limit-actions';
+import { isMainnetNetChangeLimitAction } from '../governance-actions/net-change-limit-actions';
 import {
   ACTION_THRESHOLDS,
   fraction,

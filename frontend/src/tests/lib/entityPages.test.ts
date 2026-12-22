@@ -112,6 +112,7 @@ test('the profile page renders its read, moves a retired alias, and indexes only
       description: undefined,
       url: canonical,
       type: 'profile',
+      locale: 'de_DE',
       siteName: '1694.io',
       images: [fallback],
     },
@@ -122,7 +123,7 @@ test('the profile page renders its read, moves a retired alias, and indexes only
       images: [fallback],
     },
   });
-  expect(ogHash).toHaveBeenCalledWith('funded-entity', 'kijani-labs');
+  expect(ogHash).toHaveBeenCalledWith('funded-entity', 'kijani-labs', 'de');
   lookup.mockResolvedValue({ status: 'moved', slug: 'kijani' });
   await expect(page.default({ params })).rejects.toThrow(
     'NEXT_REDIRECT;/de/cardano-treasury-funded-entities/kijani',

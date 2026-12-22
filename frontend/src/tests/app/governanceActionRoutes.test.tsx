@@ -482,7 +482,7 @@ test('the action page links its rendered OG image by the latest stored hash, els
   vi.mocked(getOgImageHash).mockResolvedValueOnce(hash);
   const params = Promise.resolve({ locale: 'en' as const, id });
   const metadata = await action.generateMetadata({ params });
-  expect(getOgImageHash).toHaveBeenCalledWith('governance-action', id);
+  expect(getOgImageHash).toHaveBeenCalledWith('governance-action', id, 'en');
   const image = {
     url: `/og/governance-action/${encodeURIComponent(id)}/${hash}.png`,
     width: 1200,

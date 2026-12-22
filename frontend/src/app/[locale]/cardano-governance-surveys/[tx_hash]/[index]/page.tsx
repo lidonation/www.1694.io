@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Read beside the record, so the page waits for the slower of the two only.
   const [read, hash] = await Promise.all([
     readSurveyOnce(tx_hash, index),
-    getOgImageHash('survey', id),
+    getOgImageHash('survey', id, locale),
   ]);
   if (read.kind !== 'ok')
     return { title: t(read.kind === 'not-found' ? 'notFound' : 'unavailable') };
@@ -47,6 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ...(description && { description }),
     // The survey's rendered card once one is stored; else the branded one.
     ...publicOgMetadata({
+      locale,
       title,
       description,
       url: publicCanonical(locale, `/cardano-governance-surveys/${reference}`),

@@ -1,15 +1,21 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
+import { locales } from '@/constants/locales';
 import {
   OG_FALLBACK_IMAGE,
+  ogLearnImage,
   resolveOgImage,
   type OgImageType,
 } from '@/lib/ogImage';
-import { OG_TYPE_NAMES } from '../../../../packages/og-queue/src/og-types';
+import {
+  OG_LOCALES,
+  OG_TYPE_NAMES,
+} from '../../../../packages/og-queue/src/og-types';
 import { defaultOgMetadata, publicOgMetadata } from '@/lib/publicMetadata';
 
 const base = {
+  locale: 'en' as const,
   title: 'Alice | 1694.io',
   description: 'DRep profile',
   url: 'https://www.1694.io/en/dreps/alice',
@@ -27,21 +33,21 @@ test('a readable object gets a large card with the resolved image and canonical 
     url: base.url,
     type: 'profile',
     siteName: '1694.io',
-    images: [resolveOgImage({ type: 'drep', hash: 'abc' })],
+    images: [resolveOgImage({ type: 'drep', hash: 'abc' }, 'en')],
   });
   expect(meta.twitter).toMatchObject({
     card: 'summary_large_image',
     title: base.title,
-    images: [resolveOgImage({ type: 'drep', hash: 'abc' })],
+    images: [resolveOgImage({ type: 'drep', hash: 'abc' }, 'en')],
   });
 });
 
 test('an object with no stored image hash uses the fallback', () => {
-  expect(resolveOgImage({ type: 'drep' })).toEqual(OG_FALLBACK_IMAGE);
-  expect(resolveOgImage({ type: 'drep', hash: null })).toEqual(
+  expect(resolveOgImage({ type: 'drep' }, 'en')).toEqual(OG_FALLBACK_IMAGE);
+  expect(resolveOgImage({ type: 'drep', hash: null }, 'en')).toEqual(
     OG_FALLBACK_IMAGE,
   );
-  expect(resolveOgImage()).toEqual(OG_FALLBACK_IMAGE);
+  expect(resolveOgImage(null, 'en')).toEqual(OG_FALLBACK_IMAGE);
 });
 
 test('a private object gets the generic card and never its own image', () => {
@@ -56,7 +62,7 @@ test('a private object gets the generic card and never its own image', () => {
 });
 
 test('the site default is the fallback large card', () => {
-  const metadata = defaultOgMetadata;
+  const metadata = defaultOgMetadata('en');
   expect(metadata.openGraph.images).toEqual([OG_FALLBACK_IMAGE]);
   expect(metadata.twitter).toMatchObject({
     card: 'summary_large_image',
@@ -79,7 +85,7 @@ test('a registered type links its own content-addressed image with no per-type c
     hash: 'abc123',
     alt: 'Dummy object',
   };
-  expect(resolveOgImage(request, ['dummy'])).toEqual({
+  expect(resolveOgImage(request, 'en', ['dummy'])).toEqual({
     url: '/og/dummy/obj%231/abc123.png',
     width: 1200,
     height: 630,
@@ -92,13 +98,51 @@ test('a registered type links its own content-addressed image with no per-type c
 });
 
 test('an object without an id or hash, or of an unregistered type, keeps the fallback', () => {
-  expect(resolveOgImage({ type: 'drep', hash: 'abc' }, ['drep'])).toEqual(
+  expect(resolveOgImage({ type: 'drep', hash: 'abc' }, 'en', ['drep'])).toEqual(
     OG_FALLBACK_IMAGE,
   );
-  expect(resolveOgImage({ type: 'drep', id: 'd1' }, ['drep'])).toEqual(
+  expect(resolveOgImage({ type: 'drep', id: 'd1' }, 'en', ['drep'])).toEqual(
     OG_FALLBACK_IMAGE,
   );
   expect(
-    resolveOgImage({ type: 'drep', id: 'd1', hash: 'abc' }, ['note']),
+    resolveOgImage({ type: 'drep', id: 'd1', hash: 'abc' }, 'en', ['note']),
   ).toEqual(OG_FALLBACK_IMAGE);
+});
+
+test.each([
+  ['en', 'en_US'],
+  ['de', 'de_DE'],
+  ['ja', 'ja_JP'],
+  ['sw', 'sw_KE'],
+  ['zh', 'zh_CN'],
+  ['vi', 'vi_VN'],
+] as const)('%s pages declare their language as %s', (locale, tag) => {
+  expect(publicOgMetadata({ ...base, locale }).openGraph).toMatchObject({
+    locale: tag,
+  });
+  expect(defaultOgMetadata(locale).openGraph).toMatchObject({ locale: tag });
+});
+
+test('a translated page links the image in its own language', () => {
+  const image = { type: 'drep' as const, id: 'd1', hash: 'abc' };
+  expect(
+    publicOgMetadata({ ...base, locale: 'ja', image }).openGraph?.images,
+  ).toMatchObject([{ url: '/og/drep/d1/abc.ja.png' }]);
+  expect(publicOgMetadata({ ...base, image }).openGraph?.images).toMatchObject([
+    { url: '/og/drep/d1/abc.png' },
+  ]);
+});
+
+test.each(locales.variants)(
+  'the %s learn card ships as a 1200x630 PNG',
+  (locale) => {
+    const png = readFileSync(
+      join(process.cwd(), 'public', ogLearnImage(locale, '').url),
+    );
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+  },
+);
+
+test('every site language has its own images', () => {
+  expect([...OG_LOCALES].sort()).toEqual([...locales.variants].sort());
 });
