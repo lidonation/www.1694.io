@@ -40,13 +40,9 @@
     "reason": "理由",
     "all": "すべて",
     "unknownRole": "不明な役割",
-    "when": "日時",
     "slot": "スロット {slot}",
     "epochSlot": "エポック {epoch} · スロット {slot}",
-    "answer": "回答",
     "answerItem": "質問{question}：{text}",
-    "moreAnswers": "ほか{n}件はCSVに記載",
-    "rationale": "理由",
     "openRationale": "根拠を開く",
     "loading": "回答を読み込み中…",
     "unavailable": "回答を取得できません",
@@ -93,7 +89,9 @@
       "sealed_unreadable": "封印された回答を開けませんでした",
       "role_lost_at_end_epoch": "締切エポックの終了時点では、この認証情報はその役割を失っていました",
       "unknown": "ゲートウェイが不明な理由を返しました"
-    }
+    },
+    "transaction": "トランザクション",
+    "noCredential": "認証情報なし"
   },
   "surveyResults": {
     "analytics": "アンケート分析",
@@ -120,7 +118,7 @@
     "finalWithoutEpoch": "確定 · 終了時点で役割を再検証済み。",
     "provisional": "現在の集計 · 暫定。アンケートの終了時に役割を再検証します。",
     "notFinal": "終了 · 未確定。役割を確認中です。",
-    "counted": "認証情報と役割ごとの最新の回答 · {counted, number}件を集計 · {hidden, number}件は集計対象外（回答一覧を参照）",
+    "counted": "認証情報と役割ごとの最新の回答 · {counted, number}件を集計 · {hidden, number}件は集計対象外（「回答者」を参照）",
     "closeExcluded": "終了時に役割を保持していなかったため、{n, plural, one {#件の回答を集計から除外しました} other {#件の回答を集計から除外しました}}。",
     "empty": "集計された回答はまだありません",
     "count": "件数",
@@ -188,7 +186,17 @@
     "weightedAverage": "加重平均 {value}",
     "distribution": "評価の分布：{option}",
     "answered": "{n, number}人が回答",
-    "abstained": "{n, number}人が棄権（この質問をスキップ）"
+    "abstained": "{n, number}人が棄権（この質問をスキップ）",
+    "findingLead": "{option}が{value}で最多",
+    "findingTied": "{n, number}件の選択肢が同率で最多",
+    "findingByRole": "{role}：{text}",
+    "unfoldAll": "すべての質問を開く",
+    "foldAll": "すべての質問を閉じる",
+    "showDetails": "回答率と分布を表示",
+    "hideDetails": "回答率と分布を非表示",
+    "ratings": "選択肢ごとの評価",
+    "showRatings": "各選択肢の評価の内訳を表示",
+    "hideRatings": "各選択肢の評価の内訳を非表示"
   },
   "surveyDetail": {
     "answerSubmission": {
@@ -346,7 +354,6 @@
     "viewOnly": "閲覧のみ",
     "signInToRespond": "サインインして回答",
     "more": "続きを読む",
-    "onChain": "オンチェーンの詳細とリンク",
     "closes": "終了日時",
     "endEpoch": "エポック{epoch}の終了時",
     "answers": "回答",
@@ -390,11 +397,7 @@
     "presentationTitle": "アンケートの文章はオフチェーンに保存されています",
     "presentationUnavailable": "アンケートの文章を読み込めませんでした。回答と結果は引き続き番号で利用できます。",
     "presentationMismatch": "{uri}の文章がオンチェーンに記録されたハッシュと一致しないため、表示されません。",
-    "tabs": "アンケートのセクション",
     "questions": "質問",
-    "results": "分析",
-    "responses": "回答一覧",
-    "definition": "定義",
     "questionNumber": "質問{number}",
     "optionNumber": "選択肢{number}",
     "previousOptions": "前の選択肢",
@@ -422,7 +425,11 @@
     },
     "methods": "質問の方式",
     "json": "生のJSON",
-    "cbor": "生のCBOR"
+    "cbor": "生のCBOR",
+    "facts": "アンケートの詳細",
+    "jump": "このページの内容",
+    "whoAnswered": "回答者",
+    "record": "オンチェーン記録"
   },
   "votingFees": {
     "title": "取引手数料",

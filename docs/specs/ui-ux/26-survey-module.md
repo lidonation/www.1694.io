@@ -102,7 +102,9 @@ Title **Surveys**, one sentence: "Surveys and polls recorded on Cardano under CI
 
 **Header facts**, always in this order: title; description; status badge; "Who may answer" (roles in words, with "Your role: Stakeholder" when signed in); "Closes" (end epoch, date estimate, time left); "Answers" (**Public** or **Sealed until** date and round); "Owner" (credential, with a DRep, pool or committee name when 1694.io knows one; "1694.io Voting Center" for the platform key); "Linked to" (actions, section 13.4); "Recorded in" (transaction and index, copy). The **Answer this survey** button sits under the facts, or the reason it is not offered.
 
-**Tabs.** **Questions** (read-only, or the form when answering), **Results** (section 10), **Responses** (section 11), **Definition** (spec version, raw JSON and CBOR, the content anchor with its hash check, the owner, the payload's transaction).
+**One page, no section tabs** (design A, chosen by Darlington 2026-12-22). In order: the description in full; the results, one card per question with its rule, result and head-to-head (section 10); **Who answered** (section 11); **On-chain record** (spec version, owner, reference, link kit, question methods, raw JSON and CBOR, and the content anchor with its hash check). On desktop the header facts and the answer button sit in a side rail that stays in view, with links to the last two sections. A survey with more than four questions opens the first card and folds the rest to one line per role ("DReps: East leads with 66.7%"), with **Open all questions**. When there are no figures to show, the questions and their options are listed as asked.
+
+**Answering is unchanged** by this layout. **Answer this survey** opens the form of section 8.2 above the results, at the page width it had before, and the facts return to a row. After the answer is confirmed the form closes and focus moves to the receipt in **Who answered**.
 
 | State | What the page shows |
 |---|---|
@@ -240,11 +242,11 @@ Shares (`shares[].share`), means (`mean`) and rating averages (`averages[].avera
 
 ### 10.5 Export
 
-**Download CSV** on Results and Responses. One row per response, including excluded and replaced ones: survey reference, role, credential kind and hash, transaction, slot, position, counted or excluded, exclusion reason (the gateway's name and the words), latest or replaced, phase, and one column per question with the answer as recorded (option indices and labels). Sealed answers before the round: the ciphertext's hash only. A second file, **Tally CSV**, has the per role, per question figures of section 10.2, plus weighted shares when a weighted view is on, with the measure and epoch in the header row.
+**Download responses CSV** in Who answered and **Download tally CSV** under the results. One row per response, including excluded and replaced ones: survey reference, role, credential kind and hash, transaction, slot, position, counted or excluded, exclusion reason (the gateway's name and the words), latest or replaced, phase, and one column per question with the answer as recorded (option indices and labels). Sealed answers before the round: the ciphertext's hash only. A second file, **Tally CSV**, has the per role, per question figures of section 10.2, plus weighted shares when a weighted view is on, with the measure and epoch in the header row.
 
 ## 11. Responses
 
-A table from 768 px, cards on a phone: credential (with a DRep, pool or committee name when 1694.io knows one), role, when, status (**Counted**, **Replaced**, **Not counted: {reason}**, **Sealed**, **Excluded at the close**), the answer in short, the rationale link. Filters: role, status, reason. A count of rows per reason sits above the table. **Unreadable answers** (section 8.4, last row) are a separate list under the table.
+One row per response at every width: name or short credential, role, when, and status (**Counted**, **Replaced**, **Not counted**, **Sealed**, **Excluded at the close**). A row opens to the reason it was not counted, every answer in full, the rationale link, the credential and the transaction. Filters: role, status, reason. A count of rows per reason sits above the list. **Unreadable answers** (section 8.4, last row) are a separate list under it.
 
 ## 12. Creating a survey
 

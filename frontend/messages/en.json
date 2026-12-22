@@ -40,13 +40,9 @@
     "reason": "Reason",
     "all": "All",
     "unknownRole": "Unknown role",
-    "when": "When",
     "slot": "Slot {slot}",
     "epochSlot": "Epoch {epoch} · slot {slot}",
-    "answer": "Answer",
     "answerItem": "Q{question}: {text}",
-    "moreAnswers": "+{n} more in CSV",
-    "rationale": "Rationale",
     "openRationale": "Open rationale",
     "loading": "Loading responses…",
     "unavailable": "Responses are unavailable",
@@ -93,7 +89,9 @@
       "sealed_unreadable": "The sealed answer could not be opened",
       "role_lost_at_end_epoch": "The credential no longer held this role at the end of the closing epoch",
       "unknown": "The gateway reported an unrecognized reason"
-    }
+    },
+    "transaction": "Transaction",
+    "noCredential": "No credential"
   },
   "surveyResults": {
     "analytics": "Survey analytics",
@@ -120,7 +118,7 @@
     "finalWithoutEpoch": "Final · roles re-checked at the close.",
     "provisional": "Counted so far · provisional. Roles are checked again when the survey closes.",
     "notFinal": "Closed · not yet final. Roles are still being checked.",
-    "counted": "Latest answer per credential and role · {counted, number} answers counted · {hidden, number} not counted (see Responses)",
+    "counted": "Latest answer per credential and role · {counted, number} answers counted · {hidden, number} not counted (see Who answered)",
     "closeExcluded": "{n, plural, one {# answer excluded} other {# answers excluded}} at the close because the role was no longer held.",
     "empty": "No answers counted yet",
     "count": "Count",
@@ -188,7 +186,17 @@
     "weightedAverage": "Weighted average {value}",
     "distribution": "Rating distribution: {option}",
     "answered": "{n, number} answered",
-    "abstained": "{n, number} abstained (skipped this question)"
+    "abstained": "{n, number} abstained (skipped this question)",
+    "findingLead": "{option} leads with {value}",
+    "findingTied": "{n, number} options tied for the most",
+    "findingByRole": "{role}: {text}",
+    "unfoldAll": "Open all questions",
+    "foldAll": "Close all questions",
+    "showDetails": "Show answer rate and spread",
+    "hideDetails": "Hide answer rate and spread",
+    "ratings": "Ratings by option",
+    "showRatings": "Show how each option was rated",
+    "hideRatings": "Hide how each option was rated"
   },
   "surveyDetail": {
     "answerSubmission": {
@@ -346,7 +354,6 @@
     "viewOnly": "View only",
     "signInToRespond": "Sign in to respond",
     "more": "Read more",
-    "onChain": "On-chain details and links",
     "closes": "Closes",
     "endEpoch": "End of epoch {epoch}",
     "answers": "Answers",
@@ -390,11 +397,7 @@
     "presentationTitle": "Survey text is stored off chain",
     "presentationUnavailable": "The survey’s text could not be loaded. Answers and results still work, by number.",
     "presentationMismatch": "The text at {uri} does not match the hash recorded on chain, so it is not shown.",
-    "tabs": "Survey sections",
     "questions": "Questions",
-    "results": "Analytics",
-    "responses": "Responses",
-    "definition": "Definition",
     "questionNumber": "Question {number}",
     "optionNumber": "Option {number}",
     "previousOptions": "Previous options",
@@ -422,7 +425,11 @@
     },
     "methods": "Question methods",
     "json": "Raw JSON",
-    "cbor": "Raw CBOR"
+    "cbor": "Raw CBOR",
+    "facts": "Survey details",
+    "jump": "On this page",
+    "whoAnswered": "Who answered",
+    "record": "On-chain record"
   },
   "votingFees": {
     "title": "Transaction fee",

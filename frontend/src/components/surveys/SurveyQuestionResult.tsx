@@ -9,7 +9,9 @@ import type { TallyQuestion } from '@/services/requests/getSurveyTally';
 import { SurveyResultChart, type ResultBar } from './SurveyResultChart';
 import {
   fractionNumber,
+  levelName,
   optionIds,
+  ratingRatio,
   resultFigures,
   type ResultDefinition,
 } from './surveyResultFigures';
@@ -26,7 +28,9 @@ export function SurveyQuestionResult({
   const t = useTranslations('surveyResults');
   const fmt = useFormatter();
   const pairId = useId();
+  const ratingsId = useId();
   const [headToHead, setHeadToHead] = useState(false);
+  const [ratings, setRatings] = useState(false);
   const [pairOption, setPairOption] = useState<string>();
   const parsed = tryFigures(question);
   if (!parsed) return <p>{t('figuresUnavailable')}</p>;
@@ -41,18 +45,8 @@ export function SurveyQuestionResult({
     fmt.number(ratio, { style: 'percent', maximumFractionDigits: 1 });
   const label = (id: number) =>
     definition.options?.[id] || t('option', { n: id + 1 });
-  const scale = definition.spec?.scale;
-  const ratingLabels =
-    scale &&
-    typeof scale === 'object' &&
-    'labels' in scale &&
-    Array.isArray(scale.labels)
-      ? scale.labels
-      : [];
-  const levelLabel = (level: number | string) => {
-    const label = ratingLabels[Number(level)];
-    return typeof label === 'string' ? label : num(level);
-  };
+  const levelLabel = (level: number | string) =>
+    levelName(definition, level) ?? num(level);
   const shares = new Map(
     weighting?.shares?.map(({ option, share }) => [option, share]),
   );
@@ -264,40 +258,85 @@ export function SurveyQuestionResult({
       figures = <SurveyResultChart rows={rows} caption={t('points')} />;
       break;
     }
-    case 6:
-      figures = optionIds(definition, parsed.options).map((id) => {
+    case 6: {
+      const ids = optionIds(definition, parsed.options);
+      const levels = new Map(
+        ids.flatMap((id) => {
+          const item = parsed.options[id];
+          if (!item?.count) return [];
+          const { summary } = item;
+          return [
+            [
+              id,
+              Number('mean' in summary ? summary.mean : summary.median_level),
+            ] as const,
+          ];
+        }),
+      );
+      const highest = Math.max(0, ...levels.values());
+      const rows = ids.map((id) => {
         const item = parsed.options[id];
-        const rows = Object.entries(item?.distribution ?? {})
-          .sort(([a], [b]) => (BigInt(a) < BigInt(b) ? -1 : 1))
-          .map(([level, count]) => ({
-            key: level,
-            label: levelLabel(level),
-            value: num(count),
-            ratio: count / (item?.count || 1),
-          }));
-        return (
-          <div key={id} className="space-y-2">
-            <h5 className="type-label wrap-anywhere">{label(id)}</h5>
-            <p>
-              {t('rated', { n: item?.count ?? 0 })}
-              {item &&
-                ` · ${'mean' in item.summary ? t('average', { value: num(item.summary.mean) }) : t('medianRating', { value: levelLabel(item.summary.median_level) })}`}
-            </p>
-            {averages.has(id) && (
-              <p>
-                {t('weightedAverage', {
-                  value: num(fractionNumber(averages.get(id))),
-                })}
-              </p>
-            )}
-            <SurveyResultChart
-              rows={rows}
-              caption={t('distribution', { option: label(id) })}
-            />
-          </div>
-        );
+        const level = levels.get(id);
+        return {
+          key: String(id),
+          label: label(id),
+          ratio:
+            level === undefined ? 0 : ratingRatio(definition, level, highest),
+          value: [
+            t('rated', { n: item?.count ?? 0 }),
+            item &&
+              level !== undefined &&
+              ('mean' in item.summary
+                ? t('average', { value: num(item.summary.mean) })
+                : t('medianRating', {
+                    value: levelLabel(item.summary.median_level),
+                  })),
+            averages.has(id) &&
+              t('weightedAverage', {
+                value: num(fractionNumber(averages.get(id))),
+              }),
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        };
       });
+      figures = (
+        <>
+          <SurveyResultChart rows={rows} caption={t('ratings')} />
+          <Button
+            variant="text"
+            aria-controls={ratingsId}
+            aria-expanded={ratings}
+            onClick={() => setRatings(!ratings)}
+          >
+            {t(ratings ? 'hideRatings' : 'showRatings')}
+          </Button>
+          <div id={ratingsId} hidden={!ratings} className="space-y-5">
+            {ratings &&
+              ids.map((id) => {
+                const item = parsed.options[id];
+                return (
+                  <div key={id} className="space-y-2">
+                    <h5 className="type-label wrap-anywhere">{label(id)}</h5>
+                    <SurveyResultChart
+                      rows={Object.entries(item?.distribution ?? {})
+                        .sort(([a], [b]) => (BigInt(a) < BigInt(b) ? -1 : 1))
+                        .map(([level, count]) => ({
+                          key: level,
+                          label: levelLabel(level),
+                          value: num(count),
+                          ratio: count / (item?.count || 1),
+                        }))}
+                      caption={t('distribution', { option: label(id) })}
+                    />
+                  </div>
+                );
+              })}
+          </div>
+        </>
+      );
       break;
+    }
   }
   return (
     <div className="space-y-3">

@@ -9,7 +9,7 @@ export function SurveyDetailLoading() {
   const t = useTranslations('surveyDetail');
   return (
     <div
-      className="pt-space-6 pb-space-9 mx-auto max-w-5xl min-w-0 px-4 md:px-8"
+      className="pt-space-6 pb-space-9 mx-auto max-w-6xl min-w-0 px-4 md:px-8"
       data-survey-detail-loading=""
       aria-busy="true"
     >

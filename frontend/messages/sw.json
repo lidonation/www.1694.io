@@ -40,13 +40,9 @@
     "reason": "Sababu",
     "all": "Yote",
     "unknownRole": "Jukumu halijulikani",
-    "when": "Wakati",
     "slot": "Nafasi {slot}",
     "epochSlot": "Enzi {epoch} · nafasi {slot}",
-    "answer": "Jibu",
     "answerItem": "S{question}: {text}",
-    "moreAnswers": "Mengine {n} yapo kwenye CSV",
-    "rationale": "Sababu",
     "openRationale": "Fungua maelezo",
     "loading": "Inapakia majibu…",
     "unavailable": "Majibu hayapatikani",
@@ -93,7 +89,9 @@
       "sealed_unreadable": "Jibu lililofungwa kwa usiri halikuweza kufunguliwa",
       "role_lost_at_end_epoch": "Kitambulisho hakikuwa tena na jukumu hili mwishoni mwa epoch ya kufunga utafiti",
       "unknown": "Lango limeripoti sababu isiyojulikana"
-    }
+    },
+    "transaction": "Muamala",
+    "noCredential": "Hakuna kitambulisho"
   },
   "surveyResults": {
     "analytics": "Uchambuzi wa utafiti",
@@ -120,7 +118,7 @@
     "finalWithoutEpoch": "Ya mwisho · majukumu yalithibitishwa tena wakati wa kufungwa.",
     "provisional": "Yaliyohesabiwa hadi sasa · ya muda. Majukumu yanathibitishwa tena utafiti unapofungwa.",
     "notFinal": "Umefungwa · matokeo bado si ya mwisho. Majukumu bado yanathibitishwa.",
-    "counted": "Jibu la hivi karibuni kwa kila kitambulisho na jukumu · majibu {counted, number} yamehesabiwa · {hidden, number} hayajahesabiwa (angalia Majibu yaliyotolewa)",
+    "counted": "Jibu la hivi karibuni kwa kila kitambulisho na jukumu · majibu {counted, number} yamehesabiwa · {hidden, number} hayajahesabiwa (angalia Waliojibu)",
     "closeExcluded": "{n, plural, one {Jibu # halikuhesabiwa} other {Majibu # hayakuhesabiwa}} wakati wa kufungwa kwa sababu jukumu halikuwa tena linashikiliwa.",
     "empty": "Hakuna majibu yaliyohesabiwa bado",
     "count": "Idadi",
@@ -188,7 +186,17 @@
     "weightedAverage": "Wastani wenye uzani {value}",
     "distribution": "Usambazaji wa makadirio: {option}",
     "answered": "{n, number} walijibu",
-    "abstained": "{n, number} hawakujibu (waliruka swali hili)"
+    "abstained": "{n, number} hawakujibu (waliruka swali hili)",
+    "findingLead": "{option} inaongoza kwa {value}",
+    "findingTied": "Chaguo {n, number} zimefungana kwa wingi",
+    "findingByRole": "{role}: {text}",
+    "unfoldAll": "Fungua maswali yote",
+    "foldAll": "Funga maswali yote",
+    "showDetails": "Onyesha kiwango cha majibu na mtawanyiko",
+    "hideDetails": "Ficha kiwango cha majibu na mtawanyiko",
+    "ratings": "Ukadiriaji kwa kila chaguo",
+    "showRatings": "Onyesha jinsi kila chaguo lilivyokadiriwa",
+    "hideRatings": "Ficha jinsi kila chaguo lilivyokadiriwa"
   },
   "surveyDetail": {
     "answerSubmission": {
@@ -346,7 +354,6 @@
     "viewOnly": "Kutazama tu",
     "signInToRespond": "Ingia ili kujibu",
     "more": "Soma zaidi",
-    "onChain": "Maelezo na viungo vya mnyororo",
     "closes": "Unafungwa",
     "endEpoch": "Mwisho wa epoch {epoch}",
     "answers": "Majibu",
@@ -390,11 +397,7 @@
     "presentationTitle": "Maandishi ya utafiti yanahifadhiwa nje ya mnyororo",
     "presentationUnavailable": "Maandishi ya utafiti hayakuweza kupakiwa. Majibu na matokeo bado yanafanya kazi kwa kutumia nambari.",
     "presentationMismatch": "Maandishi katika {uri} hayalingani na hash iliyorekodiwa kwenye mnyororo, kwa hivyo hayaonyeshwi.",
-    "tabs": "Sehemu za utafiti",
     "questions": "Maswali",
-    "results": "Uchambuzi",
-    "responses": "Majibu yaliyotolewa",
-    "definition": "Ufafanuzi",
     "questionNumber": "Swali {number}",
     "optionNumber": "Chaguo {number}",
     "previousOptions": "Chaguo zilizotangulia",
@@ -422,7 +425,11 @@
     },
     "methods": "Mbinu za maswali",
     "json": "JSON ghafi",
-    "cbor": "CBOR ghafi"
+    "cbor": "CBOR ghafi",
+    "facts": "Maelezo ya utafiti",
+    "jump": "Kwenye ukurasa huu",
+    "whoAnswered": "Waliojibu",
+    "record": "Rekodi ya kwenye mnyororo"
   },
   "votingFees": {
     "title": "Ada ya muamala",

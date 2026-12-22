@@ -93,6 +93,36 @@ export function optionIds(
   return [...ids].sort((a, b) => a - b);
 }
 
+function ratingLabels(definition: ResultDefinition): unknown[] {
+  const scale = definition.spec?.scale;
+  return scale &&
+    typeof scale === 'object' &&
+    'labels' in scale &&
+    Array.isArray(scale.labels)
+    ? scale.labels
+    : [];
+}
+
+export function levelName(
+  definition: ResultDefinition,
+  level: number | string,
+) {
+  const label = ratingLabels(definition)[Number(level)];
+  return typeof label === 'string' ? label : null;
+}
+
+// How full to draw a rating bar: its place on the scale, or against the
+// highest-rated option when the scale has no usable bounds.
+export function ratingRatio(
+  definition: ResultDefinition,
+  value: number,
+  highest: number,
+) {
+  const labels = ratingLabels(definition).length;
+  if (labels) return (value + 1) / labels;
+  return highest > 0 ? value / highest : 0;
+}
+
 export function fractionNumber(value: z.infer<typeof fraction> | undefined) {
   if (!value) return null;
   const scale = BigInt(1_000_000);

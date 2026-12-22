@@ -1,0 +1,153 @@
+'use client';
+
+import { useId, type ReactNode } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
+import { cx, focusRing } from '@/components/ui/classes';
+import type { TallyQuestion } from '@/services/requests/getSurveyTally';
+import {
+  levelName,
+  optionIds,
+  resultFigures,
+  type ResultDefinition,
+} from './surveyResultFigures';
+
+type Group = { role: number; name: string; question: TallyQuestion };
+
+// One line per role, so a folded question still says what people answered.
+function useFinding(definition: ResultDefinition) {
+  const t = useTranslations('surveyResults');
+  const fmt = useFormatter();
+  const num = (value: number | string) =>
+    typeof value === 'number' || value.includes('.')
+      ? fmt.number(Number(value), { maximumFractionDigits: 2 })
+      : fmt.number(BigInt(value));
+  const percent = (value: number) =>
+    fmt.number(value, { style: 'percent', maximumFractionDigits: 1 });
+  const label = (id: number) =>
+    definition.options?.[id] || t('option', { n: id + 1 });
+  function leader(
+    scores: Record<string, number>,
+    text: (score: number) => string,
+  ) {
+    const best = Math.max(...Object.values(scores));
+    const top = Object.keys(scores).filter((id) => scores[id] === best);
+    if (!top.length || !Number.isFinite(best)) return null;
+    return top.length > 1
+      ? t('findingTied', { n: top.length })
+      : t('findingLead', { option: label(Number(top[0])), value: text(best) });
+  }
+  return (question: TallyQuestion) => {
+    if (!question.answered) return null;
+    let data;
+    try {
+      data = resultFigures(question);
+    } catch {
+      return null;
+    }
+    const share = (n: number) => percent(n / question.answered);
+    switch (data.tag) {
+      case 1:
+      case 2: {
+        const chosen = Object.values(data.option_counts).some(Boolean);
+        return chosen ? leader(data.option_counts, share) : null;
+      }
+      case 3:
+        return leader(data.first_preferences, share);
+      case 4:
+        return data.median === null
+          ? null
+          : t('medianRating', { value: num(data.median) });
+      case 5: {
+        const totals = Object.fromEntries(
+          Object.entries(data.points_total).map(([id, n]) => [id, Number(n)]),
+        );
+        const sum = Object.values(totals).reduce((a, b) => a + b, 0);
+        return sum ? leader(totals, (n) => percent(n / sum)) : null;
+      }
+      case 6: {
+        const { options } = data;
+        const scores: Record<string, number> = {};
+        for (const id of optionIds(definition, options)) {
+          const item = options[id];
+          if (!item?.count) continue;
+          const { summary } = item;
+          scores[id] = Number(
+            'mean' in summary ? summary.mean : summary.median_level,
+          );
+        }
+        return leader(scores, (n) => levelName(definition, n) ?? num(n));
+      }
+      default:
+        return null;
+    }
+  };
+}
+
+export function SurveyQuestionCard({
+  definition,
+  groups,
+  rule,
+  open,
+  onToggle,
+  children,
+}: {
+  definition: ResultDefinition;
+  groups: Group[];
+  rule?: ReactNode;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  const t = useTranslations('surveyResults');
+  const id = useId();
+  const finding = useFinding(definition);
+  const number = definition.question_index + 1;
+  const findings = groups.flatMap(({ name, role, question }) => {
+    const text = finding(question);
+    return text ? [{ role, name, text }] : [];
+  });
+  return (
+    <article className="border-border-subtle bg-surface-raised rounded-lg border">
+      <h3 className="type-title-sm wrap-anywhere">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={onToggle}
+          className={cx(
+            'flex w-full cursor-pointer items-start gap-4 rounded-lg p-4 text-start md:p-5',
+            focusRing,
+          )}
+        >
+          <span className="min-w-0 flex-1">
+            {definition.prompt
+              ? `${number}. ${definition.prompt}`
+              : t('question', { n: number })}
+          </span>
+          <span aria-hidden="true" className="text-action-primary">
+            {open ? '−' : '+'}
+          </span>
+        </button>
+      </h3>
+      {!open && findings.length > 0 && (
+        <ul className="text-text-secondary -mt-2 space-y-1 px-4 pb-4 wrap-anywhere md:px-5 md:pb-5">
+          {findings.map(({ role, name, text }) => (
+            <li key={role}>{t('findingByRole', { role: name, text })}</li>
+          ))}
+        </ul>
+      )}
+      <div
+        id={id}
+        hidden={!open}
+        className="space-y-5 px-4 pb-5 md:px-5 md:pb-6"
+      >
+        {open && (
+          <>
+            {rule && <div className="text-text-secondary -mt-2">{rule}</div>}
+            {children}
+          </>
+        )}
+      </div>
+    </article>
+  );
+}

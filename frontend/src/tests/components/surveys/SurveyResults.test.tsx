@@ -83,6 +83,9 @@ test('one tally read supplies separate role figures, abstains and a matching cha
   show();
   const all = await screen.findByRole('tabpanel', { name: 'All roles' });
   expect(read).toHaveBeenCalledTimes(1);
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Show answer rate and spread' }),
+  );
   expect(within(all).getByText('80%')).toBeVisible();
   expect(within(all).getByText('East 66.7%')).toBeVisible();
   const drep = within(all).getByRole('region', { name: 'DReps' });
@@ -159,7 +162,10 @@ test('omits inconsistent shares without hiding other roles', async () => {
   response.data.roles[0].questions[0].figures.option_counts[0] = 4;
   read.mockReset().mockResolvedValue(response);
   show();
-  expect(await screen.findByText('East 100%')).toBeVisible();
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Show answer rate and spread' }),
+  );
+  expect(screen.getByText('East 100%')).toBeVisible();
   expect(screen.queryByText('East 133.3%')).not.toBeInTheDocument();
 });
 
@@ -183,7 +189,10 @@ test('labels ranked comparisons from the first usable role', async () => {
     .mockReset()
     .mockResolvedValue({ ...tally, data: { ...tally.data, roles } });
   show();
-  expect(await screen.findByText('East 100%')).toBeVisible();
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Show answer rate and spread' }),
+  );
+  expect(screen.getByText('East 100%')).toBeVisible();
   expect(
     screen.getByText(/Response mix by role · First preferences/),
   ).toBeVisible();
@@ -320,4 +329,43 @@ test('displays weighted shares beside counts only with matching snapshot provena
       'Weighting is not available for these answers.',
     ),
   ).toBeInTheDocument();
+});
+
+test('folds a long survey to one finding per role, and opens every question at once', async () => {
+  const questions = [0, 1, 2, 3, 4].map((question_index) => ({
+    ...survey.questions[0],
+    question_index,
+    prompt: `Prompt ${question_index}`,
+  }));
+  read.mockReset().mockResolvedValue({
+    ...tally,
+    data: {
+      ...tally.data,
+      roles: tally.data.roles.map((row) => ({
+        ...row,
+        questions: questions.map(({ question_index }) => ({
+          ...row.questions[0],
+          question_index,
+        })),
+      })),
+    },
+  });
+  show({ questions });
+  const card = (name: string) => screen.getByRole('button', { name });
+  await screen.findByRole('button', { name: '1. Prompt 0' });
+  expect(card('1. Prompt 0')).toHaveAttribute('aria-expanded', 'true');
+  expect(card('2. Prompt 1')).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.getAllByText('DReps: East leads with 66.7%')).toHaveLength(4);
+  expect(
+    screen.getAllByText('Stakeholders: East leads with 100%'),
+  ).toHaveLength(4);
+  fireEvent.click(screen.getByRole('button', { name: 'Open all questions' }));
+  for (let n = 0; n < 5; n++)
+    expect(card(`${n + 1}. Prompt ${n}`)).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+  expect(screen.queryByText(/leads with/)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Close all questions' }));
+  expect(card('1. Prompt 0')).toHaveAttribute('aria-expanded', 'false');
 });

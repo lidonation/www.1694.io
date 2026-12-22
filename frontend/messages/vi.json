@@ -40,13 +40,9 @@
     "reason": "Lý do",
     "all": "Tất cả",
     "unknownRole": "Không rõ vai trò",
-    "when": "Thời điểm",
     "slot": "Khe {slot}",
     "epochSlot": "Kỷ nguyên {epoch} · khe {slot}",
-    "answer": "Câu trả lời",
     "answerItem": "Câu {question}: {text}",
-    "moreAnswers": "Còn {n} câu trong CSV",
-    "rationale": "Lý do",
     "openRationale": "Mở lý giải",
     "loading": "Đang tải phản hồi…",
     "unavailable": "Không thể tải phản hồi",
@@ -93,7 +89,9 @@
       "sealed_unreadable": "Không thể mở câu trả lời đã niêm phong",
       "role_lost_at_end_epoch": "Thông tin xác thực không còn giữ vai trò này khi epoch đóng khảo sát kết thúc",
       "unknown": "Cổng báo một lý do không nhận dạng được"
-    }
+    },
+    "transaction": "Giao dịch",
+    "noCredential": "Không có thông tin xác thực"
   },
   "surveyResults": {
     "analytics": "Phân tích khảo sát",
@@ -120,7 +118,7 @@
     "finalWithoutEpoch": "Chính thức · vai trò đã được xác minh lại khi khảo sát đóng.",
     "provisional": "Đã tính đến hiện tại · tạm thời. Vai trò sẽ được kiểm tra lại khi khảo sát đóng.",
     "notFinal": "Đã đóng · chưa chính thức. Vai trò vẫn đang được kiểm tra.",
-    "counted": "Câu trả lời mới nhất cho mỗi thông tin xác thực và vai trò · {counted, number} câu trả lời được tính · {hidden, number} không được tính (xem Các câu trả lời)",
+    "counted": "Câu trả lời mới nhất cho mỗi thông tin xác thực và vai trò · {counted, number} câu trả lời được tính · {hidden, number} không được tính (xem Ai đã trả lời)",
     "closeExcluded": "{n, plural, one {# câu trả lời bị loại} other {# câu trả lời bị loại}} khi khảo sát đóng vì người trả lời không còn giữ vai trò đó.",
     "empty": "Chưa có câu trả lời nào được tính",
     "count": "Số lượng",
@@ -188,7 +186,17 @@
     "weightedAverage": "Trung bình theo trọng số {value}",
     "distribution": "Phân bố đánh giá: {option}",
     "answered": "{n, number} người đã trả lời",
-    "abstained": "{n, number} người không trả lời (bỏ qua câu hỏi này)"
+    "abstained": "{n, number} người không trả lời (bỏ qua câu hỏi này)",
+    "findingLead": "{option} dẫn đầu với {value}",
+    "findingTied": "{n, number} lựa chọn đồng hạng cao nhất",
+    "findingByRole": "{role}: {text}",
+    "unfoldAll": "Mở tất cả câu hỏi",
+    "foldAll": "Đóng tất cả câu hỏi",
+    "showDetails": "Hiện tỷ lệ trả lời và phân bố",
+    "hideDetails": "Ẩn tỷ lệ trả lời và phân bố",
+    "ratings": "Đánh giá theo lựa chọn",
+    "showRatings": "Hiện cách từng lựa chọn được đánh giá",
+    "hideRatings": "Ẩn cách từng lựa chọn được đánh giá"
   },
   "surveyDetail": {
     "answerSubmission": {
@@ -346,7 +354,6 @@
     "viewOnly": "Chỉ xem",
     "signInToRespond": "Đăng nhập để trả lời",
     "more": "Đọc thêm",
-    "onChain": "Chi tiết trên chuỗi và liên kết",
     "closes": "Thời điểm đóng",
     "endEpoch": "Cuối epoch {epoch}",
     "answers": "Câu trả lời",
@@ -390,11 +397,7 @@
     "presentationTitle": "Nội dung khảo sát được lưu ngoài chuỗi",
     "presentationUnavailable": "Không thể tải nội dung khảo sát. Bạn vẫn có thể trả lời và xem kết quả theo số thứ tự.",
     "presentationMismatch": "Nội dung tại {uri} không khớp với mã băm được ghi trên chuỗi nên không được hiển thị.",
-    "tabs": "Các phần của khảo sát",
     "questions": "Câu hỏi",
-    "results": "Phân tích",
-    "responses": "Các câu trả lời",
-    "definition": "Định nghĩa",
     "questionNumber": "Câu hỏi {number}",
     "optionNumber": "Lựa chọn {number}",
     "previousOptions": "Các lựa chọn trước",
@@ -422,7 +425,11 @@
     },
     "methods": "Phương pháp đặt câu hỏi",
     "json": "JSON thô",
-    "cbor": "CBOR thô"
+    "cbor": "CBOR thô",
+    "facts": "Chi tiết khảo sát",
+    "jump": "Trên trang này",
+    "whoAnswered": "Ai đã trả lời",
+    "record": "Bản ghi trên chuỗi"
   },
   "votingFees": {
     "title": "Phí giao dịch",

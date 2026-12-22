@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/Button';
 import { RadioGroup } from '@/components/ui/RadioGroup';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { Tabs } from '@/components/ui/Tabs';
@@ -13,6 +14,7 @@ import {
   type TallyRole,
 } from '@/services/requests/getSurveyTally';
 import { Metrics, QuestionAnalytics } from './SurveyAnalytics';
+import { SurveyQuestionCard } from './SurveyQuestionCard';
 import { SurveyQuestionResult } from './SurveyQuestionResult';
 import { SurveyCsvLinks } from './SurveyResponses';
 import type { ResultDefinition } from './surveyResultFigures';
@@ -56,6 +58,9 @@ const modes = ['credential', 'stake', 'sqrt'] as const;
 export function SurveyResults(props: {
   survey: SurveyResultsDetail;
   drandRoundDate?: Date;
+  rule?: (questionIndex: number) => ReactNode;
+  // The questions as asked, for every state that has no figures to show.
+  questions?: ReactNode;
 }) {
   return (
     <ResultsRead
@@ -68,14 +73,18 @@ export function SurveyResults(props: {
 function ResultsRead({
   survey,
   drandRoundDate,
-}: {
-  survey: SurveyResultsDetail;
-  drandRoundDate?: Date;
-}) {
+  rule,
+  questions,
+}: Parameters<typeof SurveyResults>[0]) {
   const t = useTranslations('surveyResults');
   const fmt = useFormatter();
   const [count, setCount] = useState<SurveyCount>('credential');
   const [tab, setTab] = useState('all');
+  const [opened, setOpened] = useState<Partial<Record<number, boolean>>>({});
+  const [details, setDetails] = useState<Partial<Record<number, boolean>>>({});
+  const long = survey.questions.length > 4;
+  const isOpen = (index: number, position: number) =>
+    opened[index] ?? (!long || position === 0);
   const blocked =
     survey.spec_version !== 5 || survey.status === 'unsupported'
       ? 'unsupported'
@@ -104,7 +113,13 @@ function ResultsRead({
     enabled: !blocked,
     retry: false,
   });
-  if (blocked) return <StatePanel title={t(blocked)}>{null}</StatePanel>;
+  if (blocked)
+    return (
+      <div className="space-y-6">
+        <StatePanel title={t(blocked)}>{null}</StatePanel>
+        {questions}
+      </div>
+    );
   if (result.data?.data === null && !result.isError)
     return <StatePanel title={t('unsupported')}>{null}</StatePanel>;
 
@@ -126,9 +141,10 @@ function ResultsRead({
             result.data.epoch > survey.end_epoch)
         ? t('notFinal')
         : t('provisional');
-  const definitions = new Map(
-    survey.questions.map((q) => [q.question_index, q]),
-  );
+  const ordered = [
+    ...new Map(survey.questions.map((q) => [q.question_index, q])).values(),
+  ].sort((a, b) => a.question_index - b.question_index);
+  const allOpen = ordered.every((q, i) => isOpen(q.question_index, i));
 
   function renderRoles(selectedRole?: number) {
     const ids = selectedRole === undefined ? roleIds : [selectedRole];
@@ -169,6 +185,7 @@ function ResultsRead({
               ))}
             </ul>
           )}
+          {questions}
         </div>
       );
     if (!data) return null;
@@ -193,51 +210,95 @@ function ResultsRead({
           excludedAtClose > 0 && (
             <p>{t('closeExcluded', { n: excludedAtClose })}</p>
           )}
+        {counted > 0 && long && (
+          <Button
+            variant="text"
+            onClick={() =>
+              setOpened(
+                Object.fromEntries(
+                  ordered.map((q) => [q.question_index, !allOpen]),
+                ),
+              )
+            }
+          >
+            {t(allOpen ? 'foldAll' : 'unfoldAll')}
+          </Button>
+        )}
         {counted === 0 ? (
-          <StatePanel title={t('empty')}>{null}</StatePanel>
+          <>
+            <StatePanel title={t('empty')}>{null}</StatePanel>
+            {questions}
+          </>
         ) : (
-          [...definitions.values()]
-            .sort((a, b) => a.question_index - b.question_index)
-            .map((definition) => {
-              const groups = ids.flatMap((role) => {
-                const row = roleRows.get(role);
-                const question = row?.questions.find(
-                  (q) => q.question_index === definition.question_index,
-                );
-                return row && question
-                  ? [{ role, row, name: roleName(role), question }]
-                  : [];
-              });
-              return (
-                <article
-                  key={definition.question_index}
-                  className="border-border-subtle bg-surface-raised space-y-4 rounded-lg border p-4"
-                >
-                  <h3 className="type-title-sm wrap-anywhere">
-                    {definition.prompt ||
-                      t('question', { n: definition.question_index + 1 })}
-                  </h3>
-                  <QuestionAnalytics definition={definition} groups={groups} />
-                  <div className="grid gap-5 lg:grid-cols-[repeat(auto-fit,minmax(min(100%,24rem),1fr))]">
-                    {groups.map(({ role, row, name, question }) => (
-                      <section
-                        key={role}
-                        aria-label={name}
-                        className="border-border-subtle space-y-2 border-t pt-3"
-                      >
-                        <h4 className="type-label">{name}</h4>
-                        <WeightedQuestion
-                          row={row}
-                          question={question}
-                          definition={definition}
-                          count={count}
-                        />
-                      </section>
-                    ))}
-                  </div>
-                </article>
+          ordered.map((definition, position) => {
+            const groups = ids.flatMap((role) => {
+              const row = roleRows.get(role);
+              const question = row?.questions.find(
+                (q) => q.question_index === definition.question_index,
               );
-            })
+              return row && question
+                ? [{ role, row, name: roleName(role), question }]
+                : [];
+            });
+            const index = definition.question_index;
+            const open = isOpen(index, position);
+            return (
+              <SurveyQuestionCard
+                key={index}
+                definition={definition}
+                groups={groups}
+                rule={rule?.(index)}
+                open={open}
+                onToggle={() =>
+                  setOpened((state) => ({ ...state, [index]: !open }))
+                }
+              >
+                {groups.map(({ role, row, name, question }) => (
+                  <section
+                    key={role}
+                    aria-label={name}
+                    className="border-border-subtle space-y-2 not-first:border-t not-first:pt-4"
+                  >
+                    <h4 className="type-label">{name}</h4>
+                    {question.answered || question.abstain ? (
+                      <WeightedQuestion
+                        row={row}
+                        question={question}
+                        definition={definition}
+                        count={count}
+                      />
+                    ) : (
+                      <p className="text-text-secondary">{t('empty')}</p>
+                    )}
+                  </section>
+                ))}
+                {groups.some(
+                  ({ question }) => question.answered || question.abstain,
+                ) && (
+                  <>
+                    <Button
+                      variant="text"
+                      aria-expanded={Boolean(details[index])}
+                      onClick={() =>
+                        setDetails((state) => ({
+                          ...state,
+                          [index]: !state[index],
+                        }))
+                      }
+                    >
+                      {t(details[index] ? 'hideDetails' : 'showDetails')}
+                    </Button>
+                    {details[index] && (
+                      <QuestionAnalytics
+                        definition={definition}
+                        groups={groups}
+                      />
+                    )}
+                  </>
+                )}
+              </SurveyQuestionCard>
+            );
+          })
         )}
       </div>
     );
@@ -247,7 +308,7 @@ function ResultsRead({
     <div className="min-w-0 space-y-4">
       {data && !sealed && (
         <div className="space-y-4">
-          <h2 className="type-title-sm">{t('analytics')}</h2>
+          <h2 className="type-title-md">{t('analytics')}</h2>
           <Metrics
             items={[
               [t('received'), fmt.number(data.answers_received)],
@@ -262,9 +323,9 @@ function ResultsRead({
           />
         </div>
       )}
-      {data && <SurveyCsvLinks survey={survey} tally={requested} />}
       {!sealed && (data || count !== 'credential') && (
         <RadioGroup
+          horizontal
           label={t('count')}
           options={modes.map((value) => ({ value, label: t(value) }))}
           value={count}
@@ -285,6 +346,7 @@ function ResultsRead({
         </StatePanel>
       )}
       {result.isPending && !sealed && <p role="status">{t('loading')}</p>}
+      {!data && !sealed && questions}
       {(sealed || data) && (
         <Tabs
           label={t('roleTabs')}
@@ -311,6 +373,7 @@ function ResultsRead({
           ]}
         />
       )}
+      {data && <SurveyCsvLinks survey={survey} tally={requested} />}
     </div>
   );
 }

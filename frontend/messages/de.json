@@ -40,13 +40,9 @@
     "reason": "Grund",
     "all": "Alle",
     "unknownRole": "Unbekannte Rolle",
-    "when": "Zeitpunkt",
     "slot": "Kettenslot {slot}",
     "epochSlot": "Epoche {epoch} · Slot {slot}",
-    "answer": "Antwort",
     "answerItem": "F{question}: {text}",
-    "moreAnswers": "+{n} weitere in der CSV",
-    "rationale": "Begründung",
     "openRationale": "Begründung öffnen",
     "loading": "Antworten werden geladen…",
     "unavailable": "Antworten sind nicht verfügbar",
@@ -93,7 +89,9 @@
       "sealed_unreadable": "Die versiegelte Antwort konnte nicht geöffnet werden",
       "role_lost_at_end_epoch": "Der Berechtigungsnachweis hatte diese Rolle am Ende der Schlussepoche nicht mehr",
       "unknown": "Das Gateway hat einen unbekannten Grund gemeldet"
-    }
+    },
+    "transaction": "Transaktion",
+    "noCredential": "Kein Berechtigungsnachweis"
   },
   "surveyResults": {
     "analytics": "Umfrageanalyse",
@@ -120,7 +118,7 @@
     "finalWithoutEpoch": "Endgültig · Rollen bei Abschluss erneut überprüft.",
     "provisional": "Bisher gezählt · vorläufig. Die Rollen werden bei Abschluss der Umfrage erneut überprüft.",
     "notFinal": "Geschlossen · noch nicht endgültig. Die Rollen werden noch überprüft.",
-    "counted": "Letzte Antwort pro Berechtigungsnachweis und Rolle · {counted, number} Antworten gezählt · {hidden, number} nicht gezählt (siehe Rückmeldungen)",
+    "counted": "Letzte Antwort pro Berechtigungsnachweis und Rolle · {counted, number} Antworten gezählt · {hidden, number} nicht gezählt (siehe Wer geantwortet hat)",
     "closeExcluded": "{n, plural, one {# Antwort wurde bei Abschluss ausgeschlossen} other {# Antworten wurden bei Abschluss ausgeschlossen}}, weil die Rolle nicht mehr bestand.",
     "empty": "Noch keine Antworten gezählt",
     "count": "Anzahl",
@@ -188,7 +186,17 @@
     "weightedAverage": "Gewichteter Durchschnitt {value}",
     "distribution": "Bewertungsverteilung: {option}",
     "answered": "{n, number} haben geantwortet",
-    "abstained": "{n, number} haben sich enthalten (diese Frage übersprungen)"
+    "abstained": "{n, number} haben sich enthalten (diese Frage übersprungen)",
+    "findingLead": "{option} führt mit {value}",
+    "findingTied": "{n, number} Optionen liegen gleichauf vorn",
+    "findingByRole": "{role}: {text}",
+    "unfoldAll": "Alle Fragen öffnen",
+    "foldAll": "Alle Fragen schließen",
+    "showDetails": "Antwortquote und Verteilung anzeigen",
+    "hideDetails": "Antwortquote und Verteilung ausblenden",
+    "ratings": "Bewertungen je Option",
+    "showRatings": "Bewertungen jeder Option anzeigen",
+    "hideRatings": "Bewertungen jeder Option ausblenden"
   },
   "surveyDetail": {
     "answerSubmission": {
@@ -346,7 +354,6 @@
     "viewOnly": "Nur ansehen",
     "signInToRespond": "Anmelden, um zu antworten",
     "more": "Weiterlesen",
-    "onChain": "On-Chain-Details und Links",
     "closes": "Endet",
     "endEpoch": "Ende der Epoche {epoch}",
     "answers": "Antworten",
@@ -390,11 +397,7 @@
     "presentationTitle": "Der Umfragetext wird außerhalb der Blockchain gespeichert",
     "presentationUnavailable": "Der Text der Umfrage konnte nicht geladen werden. Antworten und Ergebnisse funktionieren weiterhin anhand ihrer Nummern.",
     "presentationMismatch": "Der Text unter {uri} stimmt nicht mit dem auf der Blockchain gespeicherten Hash überein und wird daher nicht angezeigt.",
-    "tabs": "Umfragebereiche",
     "questions": "Fragen",
-    "results": "Analyse",
-    "responses": "Rückmeldungen",
-    "definition": "Umfragedefinition",
     "questionNumber": "Frage {number}",
     "optionNumber": "Auswahl {number}",
     "previousOptions": "Vorherige Optionen",
@@ -422,7 +425,11 @@
     },
     "methods": "Fragemethoden",
     "json": "JSON-Rohdaten",
-    "cbor": "CBOR-Rohdaten"
+    "cbor": "CBOR-Rohdaten",
+    "facts": "Umfragedetails",
+    "jump": "Auf dieser Seite",
+    "whoAnswered": "Wer geantwortet hat",
+    "record": "On-Chain-Eintrag"
   },
   "votingFees": {
     "title": "Transaktionsgebühr",

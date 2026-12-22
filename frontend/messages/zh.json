@@ -40,13 +40,9 @@
     "reason": "原因",
     "all": "全部",
     "unknownRole": "未知角色",
-    "when": "时间",
     "slot": "时隙 {slot}",
     "epochSlot": "纪元 {epoch} · 时隙 {slot}",
-    "answer": "答复",
     "answerItem": "第 {question} 题：{text}",
-    "moreAnswers": "CSV 中还有 {n} 条",
-    "rationale": "理由",
     "openRationale": "打开理由说明",
     "loading": "正在加载答复…",
     "unavailable": "无法获取答复",
@@ -93,7 +89,9 @@
       "sealed_unreadable": "无法打开封存的回答",
       "role_lost_at_end_epoch": "在问卷关闭所在纪元结束时，该凭证已不再具备此角色",
       "unknown": "网关报告了无法识别的原因"
-    }
+    },
+    "transaction": "交易",
+    "noCredential": "无凭证"
   },
   "surveyResults": {
     "analytics": "问卷分析",
@@ -120,7 +118,7 @@
     "finalWithoutEpoch": "最终结果 · 角色已在调查关闭时重新验证。",
     "provisional": "当前统计 · 临时结果。调查关闭时将重新验证角色。",
     "notFinal": "已关闭 · 尚非最终结果。仍在验证角色。",
-    "counted": "每个凭证和角色的最新回答 · 已计入 {counted, number} 份回答 · {hidden, number} 份未计入（见答复）",
+    "counted": "每个凭证和角色的最新回答 · 已计入 {counted, number} 份回答 · {hidden, number} 份未计入（见“谁已作答”）",
     "closeExcluded": "调查关闭时，{n, plural, one {# 份回答} other {# 份回答}}因回答者不再拥有相应角色而被排除。",
     "empty": "尚无计入统计的回答",
     "count": "数量",
@@ -188,7 +186,17 @@
     "weightedAverage": "加权平均分 {value}",
     "distribution": "评分分布：{option}",
     "answered": "{n, number} 人已回答",
-    "abstained": "{n, number} 人弃答（跳过此问题）"
+    "abstained": "{n, number} 人弃答（跳过此问题）",
+    "findingLead": "{option}以{value}领先",
+    "findingTied": "{n, number}个选项并列最高",
+    "findingByRole": "{role}：{text}",
+    "unfoldAll": "展开所有问题",
+    "foldAll": "收起所有问题",
+    "showDetails": "显示回答率和分布",
+    "hideDetails": "隐藏回答率和分布",
+    "ratings": "各选项评分",
+    "showRatings": "显示每个选项的评分情况",
+    "hideRatings": "隐藏每个选项的评分情况"
   },
   "surveyDetail": {
     "answerSubmission": {
@@ -346,7 +354,6 @@
     "viewOnly": "仅可查看",
     "signInToRespond": "登录后可回答",
     "more": "阅读更多",
-    "onChain": "链上详情和链接",
     "closes": "截止时间",
     "endEpoch": "第 {epoch} 个 epoch 结束时",
     "answers": "回答",
@@ -390,11 +397,7 @@
     "presentationTitle": "调查文本存储在链下",
     "presentationUnavailable": "无法加载调查文本。仍可通过编号回答和查看结果。",
     "presentationMismatch": "{uri} 处的文本与链上记录的哈希不匹配，因此不予显示。",
-    "tabs": "调查栏目",
     "questions": "问题",
-    "results": "分析",
-    "responses": "答复",
-    "definition": "定义",
     "questionNumber": "问题 {number}",
     "optionNumber": "选项 {number}",
     "previousOptions": "上一组选项",
@@ -422,7 +425,11 @@
     },
     "methods": "问题方法",
     "json": "原始 JSON",
-    "cbor": "原始 CBOR"
+    "cbor": "原始 CBOR",
+    "facts": "调查详情",
+    "jump": "本页内容",
+    "whoAnswered": "谁已作答",
+    "record": "链上记录"
   },
   "votingFees": {
     "title": "交易费用",

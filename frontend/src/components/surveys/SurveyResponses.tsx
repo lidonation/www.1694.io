@@ -1,16 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentProps } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { cx, focusRing } from '@/components/ui/classes';
 import { Link } from '@/components/ui/Link';
 import { Pagination } from '@/components/ui/Pagination';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { StatePanel } from '@/components/ui/StatePanel';
-import { Table, type TableColumn } from '@/components/ui/Table';
 import { actionAnchorLink } from '@/lib/governanceActionAnchor';
 import {
   getSurveyResponses,
@@ -35,12 +35,13 @@ export function SurveyCsvLinks({
     surveyCsvHref(survey.tx_hash, survey.survey_index, kind, tally);
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-2">
-      <Link href={href('responses')} external>
-        {t('responsesCsv')}
-      </Link>
-      {tally && (
+      {tally ? (
         <Link href={href('tally')} external>
           {t('tallyCsv')}
+        </Link>
+      ) : (
+        <Link href={href('responses')} external>
+          {t('responsesCsv')}
         </Link>
       )}
     </div>
@@ -52,6 +53,100 @@ const canPollReceipt = (until: number) => Date.now() < until;
 const rowKey = (
   row: Pick<ResponseRow, 'slot' | 'tx_index' | 'response_index'>,
 ) => `${row.slot}:${row.tx_index}:${row.response_index}`;
+
+type BadgeKind = ComponentProps<typeof Badge>['kind'];
+
+function ResponseItem({
+  row,
+  role,
+  status,
+  kind,
+  reason,
+}: {
+  row: ResponseRow;
+  role: string;
+  status: string;
+  kind: BadgeKind;
+  reason?: string | null;
+}) {
+  const t = useTranslations('surveyResponses');
+  const fmt = useFormatter();
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const { credential, credential_name: name, answers, rationale } = row;
+  const slot = fmt.number(row.slot);
+  const when =
+    row.epoch === null
+      ? t('slot', { slot })
+      : t('epochSlot', { epoch: fmt.number(row.epoch), slot });
+  const link = actionAnchorLink(rationale?.url ?? null);
+  const hash = credential?.hash;
+  return (
+    <li className="border-border-subtle not-first:border-t">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(!open)}
+        className={cx(
+          'ui-hover:bg-surface-sunken grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto_1rem] items-center gap-x-4 gap-y-1 px-4 py-3 text-start',
+          focusRing,
+        )}
+      >
+        <span className="min-w-0">
+          <span className={cx('block wrap-anywhere', !name && 'font-mono')}>
+            {name ??
+              (hash
+                ? `${hash.slice(0, 10)}…${hash.slice(-6)}`
+                : t('noCredential'))}
+          </span>
+          <span className="type-body-small text-text-secondary block">
+            {role} · {when}
+          </span>
+        </span>
+        <Badge kind={kind}>{status}</Badge>
+        <span aria-hidden="true" className="text-action-primary">
+          {open ? '−' : '+'}
+        </span>
+      </button>
+      <div id={id} hidden={!open} className="space-y-4 px-4 pt-1 pb-5">
+        {open && (
+          <>
+            {reason && <p>{reason}</p>}
+            {answers?.length ? (
+              <ul className="space-y-2 wrap-anywhere">
+                {answers.map(({ question, text }, i) => (
+                  <li key={`${question}:${i}`}>
+                    {t('answerItem', { question: question + 1, text })}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {link && (
+              <Link href={link.href} external>
+                {t('openRationale')}
+              </Link>
+            )}
+            <dl className="type-body-small grid gap-2 wrap-anywhere">
+              {hash && (
+                <div>
+                  <dt className="text-text-secondary">{t('credential')}</dt>
+                  <dd className="font-mono">{hash}</dd>
+                </div>
+              )}
+              {row.tx_hash && (
+                <div>
+                  <dt className="text-text-secondary">{t('transaction')}</dt>
+                  <dd className="font-mono">{row.tx_hash}</dd>
+                </div>
+              )}
+            </dl>
+          </>
+        )}
+      </div>
+    </li>
+  );
+}
 
 export function SurveyResponses({
   survey,
@@ -152,104 +247,27 @@ export function SurveyResponses({
       label: reasonLabel(reason) ?? t('exclusions.unknown'),
     })),
   };
-  const columns: TableColumn<ResponseRow>[] = [
-    {
-      key: 'credential',
-      header: t('credential'),
-      cell: ({ credential, credential_name }) =>
-        credential && (
-          <div className="max-w-48 min-w-0">
-            {credential_name && (
-              <p className="font-medium wrap-anywhere">{credential_name}</p>
-            )}
-            <p className="font-mono break-all">{credential.hash}</p>
-          </div>
-        ),
-      fallback: '—',
-    },
-    { key: 'role', header: t('role'), cell: ({ role }) => roleName(role) },
-    {
-      key: 'when',
-      header: t('when'),
-      cell: ({ epoch, slot }) =>
-        epoch === null
-          ? t('slot', { slot: fmt.number(slot) })
-          : t('epochSlot', {
-              epoch: fmt.number(epoch),
-              slot: fmt.number(slot),
+  const statusKind = (status: ResponseRow['status']): BadgeKind =>
+    cancelled
+      ? 'warning'
+      : status === 'counted'
+        ? 'success'
+        : status === 'sealed'
+          ? 'info'
+          : status === 'replaced'
+            ? 'neutral'
+            : 'warning';
+  const statusText = (status: ResponseRow['status']) =>
+    cancelled
+      ? t('surveyCancelled')
+      : status === 'sealed' && revealDate
+        ? t('sealedUntil', {
+            date: fmt.dateTime(revealDate, {
+              dateStyle: 'medium',
+              timeZone: 'UTC',
             }),
-    },
-    {
-      key: 'status',
-      header: t('status'),
-      cell: ({ status, reason, reason_text }) =>
-        cancelled ? (
-          <Badge kind="warning">{t('surveyCancelled')}</Badge>
-        ) : (
-          <div className="space-y-1">
-            <Badge
-              kind={
-                status === 'counted'
-                  ? 'success'
-                  : status === 'sealed'
-                    ? 'info'
-                    : status === 'replaced'
-                      ? 'neutral'
-                      : 'warning'
-              }
-            >
-              {status === 'sealed' && revealDate
-                ? t('sealedUntil', {
-                    date: fmt.dateTime(revealDate, {
-                      dateStyle: 'medium',
-                      timeZone: 'UTC',
-                    }),
-                  })
-                : t(`statuses.${status}`)}
-            </Badge>
-            {(reason || reason_text) && (
-              <p>{reasonLabel(reason, reason_text)}</p>
-            )}
-          </div>
-        ),
-    },
-    {
-      key: 'answer',
-      header: t('answer'),
-      cell: ({ answers }) =>
-        answers?.length ? (
-          <ul className="max-w-48 min-w-0 space-y-1 wrap-anywhere">
-            {answers.slice(0, 3).map(({ question, text }, i) => (
-              <li key={`${question}:${i}`}>
-                {t('answerItem', {
-                  question: question + 1,
-                  text: text.slice(0, 120) + (text.length > 120 ? '…' : ''),
-                })}
-              </li>
-            ))}
-            {answers.length > 3 && (
-              <li>{t('moreAnswers', { n: answers.length - 3 })}</li>
-            )}
-          </ul>
-        ) : null,
-      fallback: '—',
-    },
-    {
-      key: 'rationale',
-      header: t('rationale'),
-      cell: ({ rationale }) => {
-        const link = actionAnchorLink(rationale?.url ?? null);
-        return (
-          link && (
-            <Link href={link.href} external>
-              {t('openRationale')}
-            </Link>
-          )
-        );
-      },
-      fallback: '—',
-    },
-  ];
+          })
+        : t(`statuses.${status}`);
   return (
     <section className="min-w-0 space-y-4" aria-label={t('title')}>
       {receipt && (
@@ -330,15 +348,23 @@ export function SurveyResponses({
             </div>
           )}
           {query.data.data.length > 0 ? (
-            <Table
-              caption={t('title')}
-              // The enclosing responses section is already this landmark.
-              scrollRegion={false}
-              tableFrom="md"
-              rows={query.data.data}
-              columns={columns}
-              getRowKey={rowKey}
-            />
+            <ul
+              aria-label={t('title')}
+              className="border-border-subtle bg-surface-raised rounded-lg border"
+            >
+              {query.data.data.map((row) => (
+                <ResponseItem
+                  key={rowKey(row)}
+                  row={row}
+                  role={roleName(row.role)}
+                  status={statusText(row.status)}
+                  kind={statusKind(row.status)}
+                  reason={
+                    cancelled ? null : reasonLabel(row.reason, row.reason_text)
+                  }
+                />
+              ))}
+            </ul>
           ) : (
             <p>{t(query.data.next_cursor ? 'emptyPage' : 'empty')}</p>
           )}

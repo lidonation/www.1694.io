@@ -9,8 +9,8 @@ import { Badge } from '@/components/ui/Badge';
 import { BreadcrumbRow } from '@/components/ui/BreadcrumbRow';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Button } from '@/components/ui/Button';
+import { cx, focusRing } from '@/components/ui/classes';
 import { StatePanel } from '@/components/ui/StatePanel';
-import { Tabs } from '@/components/ui/Tabs';
 import { useGovernanceSession } from '@/components/votingCenter/useVotingCenter';
 import { useCopyOutcome } from '@/hooks/useCopyOutcome';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
@@ -29,7 +29,11 @@ import { SurveyAnswerReview } from './SurveyAnswerReview';
 import type { SurveyAnswerDraft } from './surveyAnswerDraft';
 import { SurveyResults } from './SurveyResults';
 import { SurveyResponses } from './SurveyResponses';
-import { SurveyDefinition, SurveyQuestions } from './SurveyPanels';
+import {
+  QuestionRule,
+  SurveyDefinition,
+  SurveyQuestions,
+} from './SurveyPanels';
 import {
   definitionReasons,
   quicknetDate,
@@ -55,12 +59,18 @@ function Fact({
 }
 
 const factValue = 'block text-lg';
+// In the side rail the facts stack, so their dividers move from the side to the top.
+const rowInRail = 'lg:col-span-1 lg:border-s-0 lg:border-t lg:ps-0 lg:pt-4';
+const jumpLink = cx(
+  'type-label text-action-primary py-1 underline-offset-4 hover:underline',
+  focusRing,
+);
 const factNote = 'text-text-secondary text-sm';
 
-// Long descriptions keep their first sentence or line visible; the rest moves under Read more.
+// Instructions stay on the page. Only a very long description moves its rest under Read more.
 export function splitDescription(description?: string | null) {
   const text = description?.trim();
-  if (!text || text.length <= 200) return { intro: text || undefined };
+  if (!text || text.length <= 800) return { intro: text || undefined };
   const lead = text.match(/^.*?(?:[.!?](?=\s)|[。！？]|\n)/u)?.[0];
   const more = lead && text.slice(lead.length).trim();
   return more ? { intro: lead.trim(), more } : { intro: text };
@@ -82,7 +92,6 @@ function AvailableSurvey({
   const state = surveyStatus(survey, epoch);
   const open = state === 'open' || state === 'sealed';
   const interpretable = canInterpretSurvey(survey);
-  const [tab, setTab] = useState('results');
   const questionHeading = useRef<HTMLHeadingElement>(null);
   const reviewTrigger = useRef<HTMLElement | null>(null);
   const [formKey, setFormKey] = useState<string>();
@@ -116,7 +125,6 @@ function AvailableSurvey({
       setReceipt({ hash, pollUntil: Date.now() + 120_000, indexed: false });
       setReview(undefined);
       setFormKey(undefined);
-      setTab('responses');
       void queryClient.invalidateQueries({
         queryKey: [
           'survey-response-records',
@@ -286,303 +294,324 @@ function AvailableSurvey({
           {intro}
         </p>
       )}
-      <dl className="border-border-subtle bg-surface-raised rounded-medium mt-5 grid grid-cols-2 gap-4 border p-4 md:grid-cols-3 md:gap-6 md:p-6">
-        <Fact label={t('closes')}>
-          <strong className={factValue}>
-            {closeDate ? (
-              <time dateTime={closeDate.toISOString()}>{date(closeDate)}</time>
-            ) : (
-              epochLabel
-            )}
-          </strong>
-          {closeDate && (
-            <p className={factNote}>
-              {epochLabel}
-              {open && closeDate > now && (
-                <> · {relativeTime(closeDate, now)}</>
-              )}
-            </p>
-          )}
-        </Fact>
-        <Fact label={t('who')} className="border-border-subtle border-s ps-4">
-          <strong className={factValue}>
-            {survey.eligible_roles?.length
-              ? format.list(
-                  survey.eligible_roles.map((tag) =>
-                    roles[tag] ? t(`roles.${roles[tag]}`) : t('unknown'),
-                  ),
-                  { type: 'conjunction' },
-                )
-              : t('unknown')}
-          </strong>
-          <p className={factNote}>
-            {t('answers')}:{' '}
-            {sealed
-              ? answerTiming
-              : survey.submission_mode === 0
-                ? t('public')
-                : t('unknown')}
-          </p>
-        </Fact>
-        <Fact
-          label={t('access')}
-          className="border-border-subtle col-span-2 border-t pt-4 md:col-span-1 md:border-s md:border-t-0 md:ps-4 md:pt-0"
-        >
-          <strong className={factValue}>{access}</strong>
-          {surveyRole && (
-            <p className={factNote}>
-              {t('yourRole', { role: t(`roles.${surveyRole}`) })}
-            </p>
-          )}
-        </Fact>
-      </dl>
-      <div className="[&_summary]:text-action-primary [&_summary]:type-label my-4 flex flex-wrap gap-x-6 gap-y-2 [&_summary]:cursor-pointer [&_summary]:py-2">
-        {more && (
+      {more && (
+        <div className="[&_summary]:text-action-primary [&_summary]:type-label mt-2 [&_summary]:cursor-pointer [&_summary]:py-2">
           <details className="open:w-full">
             <summary>{t('more')}</summary>
             <p className="max-w-[72ch] wrap-anywhere whitespace-pre-wrap">
               {more}
             </p>
           </details>
-        )}
-        <details className="min-w-0 open:w-full">
-          <summary>{t('onChain')}</summary>
-          <dl className="my-4 grid gap-4 sm:grid-cols-2">
-            <Fact label={t('owner')}>
-              {survey.owner_name && <p>{survey.owner_name}</p>}
-              <code>{survey.owner?.hash ?? t('unknown')}</code>
-            </Fact>
-            <Fact label={t('recorded')}>
-              <code>{ref}</code>{' '}
-              <Button variant="text" onClick={() => void copy(ref)}>
-                {t('copy')}
-              </Button>
-              <span aria-live="polite">{outcome && t(outcome)}</span>
-            </Fact>
-          </dl>
-          {!ownsSurvey && cancellationAction}
-          {interpretable && survey.valid && (
-            <div className="mb-6 [&_a]:h-auto [&_a]:min-h-10 [&_a]:max-w-full [&_a]:py-2 [&_a]:whitespace-normal">
-              <Button
-                href={`/cardano-governance-surveys/link?tx=${survey.tx_hash}&index=${survey.survey_index}`}
-                variant="text"
-              >
-                {linkText('viewKit')}
-              </Button>
-            </div>
-          )}
-        </details>
-      </div>
-      {ownsSurvey && cancellationAction}
-      <SurveyLinkedActions
-        links={survey.linked_actions}
-        canAnswer={
-          state === 'unknown' || state === 'unsupported'
-            ? null
-            : open && interpretable
-        }
-      />
-      {open && (
-        <div className="mb-6">
-          {survey.source === 'voting-center' && !stakeholderHere ? (
-            actionId ? (
-              <Button href={`/voting-center/actions/${actionId}`}>
-                {t('votingCenter')}
-              </Button>
-            ) : (
-              <p>{t('missingAction')}</p>
-            )
-          ) : requiredCustom ? (
-            <p>{t('requiredCustom')}</p>
-          ) : !answerable ? null : session.isPending ||
-            session.isError ? null : (
-            <SurveyAnswerAccess
-              tags={
-                stakeholderHere
-                  ? [roles.indexOf('stakeholder')]
-                  : survey.eligible_roles
-              }
-              session={identity}
-              scriptDRep={scriptDRep}
-              onAnswer={() => {
-                if (!identityKey) return;
-                setReview(undefined);
-                setFormKey(identityKey);
-                setTab('questions');
-                requestAnimationFrame(() => questionHeading.current?.focus());
-              }}
-            />
-          )}
-          {/* Signed out, we cannot tell a DRep, who answers with their vote. */}
-          {stakeholderHere && forVoters && !session.isPending && !role && (
-            <div className="mt-3">
-              <Button
-                variant="text"
-                href={`/voting-center/actions/${actionId}`}
-              >
-                {t('votingCenter')}
-              </Button>
-            </div>
-          )}
         </div>
       )}
-      {state === 'unsupported' && (
-        <Alert kind="warning" title={t('status.unsupported')}>
-          {t('unsupported', { version: survey.spec_version ?? '' })}
-        </Alert>
-      )}
-      {state === 'invalid' && (
-        <Alert kind="danger" title={t('status.invalid')}>
-          {t('invalid', {
-            reason: t(reason ? `reason.${reason}` : 'reason.unknown'),
-          })}
-        </Alert>
-      )}
-      {state === 'cancelled' && (
-        <Alert kind="warning" title={t('status.cancelled')}>
-          {cancellation}
-        </Alert>
-      )}
-      {state === 'closed' && (
-        <p>
-          {t(survey.final ? 'closed' : 'checkingResults', { epoch: ending })}
-        </p>
-      )}
-      {state === 'unknown' && <p>{t('statusUnavailable')}</p>}
-      {interpretable &&
-        survey.content_anchor &&
-        presentation.status !== 'verified' && (
-          <Alert kind="warning" title={t('presentationTitle')}>
-            {t(
-              presentation.status === 'mismatch'
-                ? 'presentationMismatch'
-                : 'presentationUnavailable',
-              { uri: survey.content_anchor.url },
-            )}
-          </Alert>
+      {/* Answering keeps the full page width; reading gets a side rail. */}
+      <div
+        data-survey-editing={editing || undefined}
+        className={cx(
+          'mt-5 grid min-w-0 gap-x-8 gap-y-6',
+          !editing &&
+            'items-start lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-y-8',
         )}
-      <div className="mt-space-6 min-w-0">
-        <Tabs
-          value={tab}
-          onValueChange={setTab}
-          label={t('tabs')}
-          tabs={[
-            {
-              value: 'results',
-              label: t('results'),
-              content:
-                tab === 'results' ? (
-                  <SurveyResults
-                    survey={{
-                      ...survey,
-                      questions: survey.questions.map((question) => {
-                        if (!survey.content_anchor) return question;
-                        const labels =
-                          external?.questions[question.question_index];
-                        return {
-                          ...question,
-                          prompt: labels?.prompt,
-                          options: labels?.options,
-                        };
-                      }),
-                    }}
-                    drandRoundDate={reveals ?? undefined}
-                  />
-                ) : null,
-            },
-            ...(interpretable
-              ? [
-                  {
-                    value: 'responses',
-                    label: t('responses'),
-                    content:
-                      tab === 'responses' ? (
-                        <SurveyResponses
-                          key={`${ref}:${state === 'cancelled'}`}
-                          survey={survey}
-                          revealDate={reveals}
-                          cancelled={state === 'cancelled'}
-                          receipt={receipt}
-                          onIndexed={markIndexed}
-                        />
-                      ) : null,
-                  },
-                ]
-              : []),
-            ...(interpretable
-              ? [
-                  {
-                    value: 'questions',
-                    keepMounted: editing,
-                    label: t('questions'),
-                    content: (
-                      <>
-                        <h2
-                          className="sr-only"
-                          tabIndex={-1}
-                          ref={questionHeading}
-                        >
-                          {t('questions')}
-                        </h2>
-                        {editing && identity ? (
-                          <>
-                            <SurveyAnswerForm
-                              key={formKey}
-                              survey={survey}
-                              presentation={presentation}
-                              identity={identity}
-                              onReview={(draft, updateChoice) => {
-                                const focused = document.activeElement;
-                                reviewTrigger.current =
-                                  focused instanceof HTMLElement &&
-                                  focused !== document.body
-                                    ? focused
-                                    : null;
-                                setReview({ draft, updateChoice });
-                              }}
-                            />
-                            <SurveyAnswerReview
-                              survey={survey}
-                              presentation={presentation}
-                              draft={review?.draft}
-                              onChoice={(index, choice) => {
-                                if (!review?.updateChoice) return;
-                                review.updateChoice(index, choice);
-                                setReview({
-                                  ...review,
-                                  draft: {
-                                    ...review.draft,
-                                    answers: [[1, index, choice]],
-                                  },
-                                });
-                              }}
-                              finalFocus={() =>
-                                reviewTrigger.current ?? questionHeading.current
-                              }
-                              onEdit={() => setReview(undefined)}
-                              onConfirmed={onAnswerConfirmed}
-                            />
-                          </>
-                        ) : (
-                          <SurveyQuestions
-                            survey={survey}
-                            presentation={presentation}
-                          />
-                        )}
-                      </>
-                    ),
-                  },
-                ]
-              : []),
-            {
-              value: 'definition',
-              label: t('definition'),
-              content: (
-                <SurveyDefinition survey={survey} presentation={presentation} />
-              ),
-            },
-          ]}
-        />
+      >
+        <aside
+          aria-label={t('facts')}
+          className={cx(
+            'min-w-0 space-y-5',
+            !editing && 'lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1',
+          )}
+        >
+          <dl
+            className={cx(
+              'border-border-subtle bg-surface-raised rounded-medium grid grid-cols-2 gap-4 border p-4 md:grid-cols-3 md:gap-6 md:p-6',
+              !editing && 'lg:grid-cols-1 lg:gap-4',
+            )}
+          >
+            <Fact label={t('closes')}>
+              <strong className={factValue}>
+                {closeDate ? (
+                  <time dateTime={closeDate.toISOString()}>
+                    {date(closeDate)}
+                  </time>
+                ) : (
+                  epochLabel
+                )}
+              </strong>
+              {closeDate && (
+                <p className={factNote}>
+                  {epochLabel}
+                  {open && closeDate > now && (
+                    <> · {relativeTime(closeDate, now)}</>
+                  )}
+                </p>
+              )}
+            </Fact>
+            <Fact
+              label={t('who')}
+              className={cx(
+                'border-border-subtle border-s ps-4',
+                !editing && rowInRail,
+              )}
+            >
+              <strong className={factValue}>
+                {survey.eligible_roles?.length
+                  ? format.list(
+                      survey.eligible_roles.map((tag) =>
+                        roles[tag] ? t(`roles.${roles[tag]}`) : t('unknown'),
+                      ),
+                      { type: 'conjunction' },
+                    )
+                  : t('unknown')}
+              </strong>
+              <p className={factNote}>
+                {t('answers')}:{' '}
+                {sealed
+                  ? answerTiming
+                  : survey.submission_mode === 0
+                    ? t('public')
+                    : t('unknown')}
+              </p>
+            </Fact>
+            <Fact
+              label={t('access')}
+              className={cx(
+                'border-border-subtle col-span-2 border-t pt-4 md:col-span-1 md:border-s md:border-t-0 md:ps-4 md:pt-0',
+                !editing && rowInRail,
+              )}
+            >
+              <strong className={factValue}>{access}</strong>
+              {surveyRole && (
+                <p className={factNote}>
+                  {t('yourRole', { role: t(`roles.${surveyRole}`) })}
+                </p>
+              )}
+            </Fact>
+          </dl>
+          <SurveyLinkedActions
+            links={survey.linked_actions}
+            canAnswer={
+              state === 'unknown' || state === 'unsupported'
+                ? null
+                : open && interpretable
+            }
+          />
+          {open && (
+            <div className="mb-6">
+              {survey.source === 'voting-center' && !stakeholderHere ? (
+                actionId ? (
+                  <Button href={`/voting-center/actions/${actionId}`}>
+                    {t('votingCenter')}
+                  </Button>
+                ) : (
+                  <p>{t('missingAction')}</p>
+                )
+              ) : requiredCustom ? (
+                <p>{t('requiredCustom')}</p>
+              ) : !answerable ? null : session.isPending ||
+                session.isError ? null : (
+                <SurveyAnswerAccess
+                  tags={
+                    stakeholderHere
+                      ? [roles.indexOf('stakeholder')]
+                      : survey.eligible_roles
+                  }
+                  session={identity}
+                  scriptDRep={scriptDRep}
+                  onAnswer={() => {
+                    if (!identityKey) return;
+                    setReview(undefined);
+                    setFormKey(identityKey);
+                    requestAnimationFrame(() =>
+                      questionHeading.current?.focus(),
+                    );
+                  }}
+                />
+              )}
+              {/* Signed out, we cannot tell a DRep, who answers with their vote. */}
+              {stakeholderHere && forVoters && !session.isPending && !role && (
+                <div className="mt-3">
+                  <Button
+                    variant="text"
+                    href={`/voting-center/actions/${actionId}`}
+                  >
+                    {t('votingCenter')}
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {interpretable && (
+            <nav
+              aria-label={t('jump')}
+              className="flex flex-wrap gap-x-5 gap-y-2"
+            >
+              <a className={jumpLink} href="#survey-responses">
+                {t('whoAnswered')}
+              </a>
+              <a className={jumpLink} href="#survey-record">
+                {t('record')}
+              </a>
+            </nav>
+          )}
+        </aside>
+        <div
+          className={cx(
+            'space-y-space-8 min-w-0',
+            !editing && 'lg:col-start-1 lg:row-start-1',
+          )}
+        >
+          {ownsSurvey && cancellationAction}
+          {state === 'unsupported' && (
+            <Alert kind="warning" title={t('status.unsupported')}>
+              {t('unsupported', { version: survey.spec_version ?? '' })}
+            </Alert>
+          )}
+          {state === 'invalid' && (
+            <Alert kind="danger" title={t('status.invalid')}>
+              {t('invalid', {
+                reason: t(reason ? `reason.${reason}` : 'reason.unknown'),
+              })}
+            </Alert>
+          )}
+          {state === 'cancelled' && (
+            <Alert kind="warning" title={t('status.cancelled')}>
+              {cancellation}
+            </Alert>
+          )}
+          {state === 'closed' && (
+            <p>
+              {t(survey.final ? 'closed' : 'checkingResults', {
+                epoch: ending,
+              })}
+            </p>
+          )}
+          {state === 'unknown' && <p>{t('statusUnavailable')}</p>}
+          {interpretable &&
+            survey.content_anchor &&
+            presentation.status !== 'verified' && (
+              <Alert kind="warning" title={t('presentationTitle')}>
+                {t(
+                  presentation.status === 'mismatch'
+                    ? 'presentationMismatch'
+                    : 'presentationUnavailable',
+                  { uri: survey.content_anchor.url },
+                )}
+              </Alert>
+            )}
+
+          {editing && identity && (
+            <section>
+              <h2 className="sr-only" tabIndex={-1} ref={questionHeading}>
+                {t('questions')}
+              </h2>
+              <SurveyAnswerForm
+                key={formKey}
+                survey={survey}
+                presentation={presentation}
+                identity={identity}
+                onReview={(draft, updateChoice) => {
+                  const focused = document.activeElement;
+                  reviewTrigger.current =
+                    focused instanceof HTMLElement && focused !== document.body
+                      ? focused
+                      : null;
+                  setReview({ draft, updateChoice });
+                }}
+              />
+              <SurveyAnswerReview
+                survey={survey}
+                presentation={presentation}
+                draft={review?.draft}
+                onChoice={(index, choice) => {
+                  if (!review?.updateChoice) return;
+                  review.updateChoice(index, choice);
+                  setReview({
+                    ...review,
+                    draft: {
+                      ...review.draft,
+                      answers: [[1, index, choice]],
+                    },
+                  });
+                }}
+                finalFocus={() =>
+                  reviewTrigger.current ?? questionHeading.current
+                }
+                onEdit={() => setReview(undefined)}
+                onConfirmed={onAnswerConfirmed}
+              />
+            </section>
+          )}
+          <SurveyResults
+            survey={{
+              ...survey,
+              questions: survey.questions.map((question) => {
+                if (!survey.content_anchor) return question;
+                const labels = external?.questions[question.question_index];
+                return {
+                  ...question,
+                  prompt: labels?.prompt,
+                  options: labels?.options,
+                };
+              }),
+            }}
+            drandRoundDate={reveals ?? undefined}
+            rule={(index) => {
+              const question = survey.questions.find(
+                (item) => item.question_index === index,
+              );
+              return (
+                question && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <QuestionRule question={question} />
+                    {question.required && (
+                      <Badge kind="neutral">{t('required')}</Badge>
+                    )}
+                  </div>
+                )
+              );
+            }}
+            questions={
+              interpretable && !editing ? (
+                <SurveyQuestions survey={survey} presentation={presentation} />
+              ) : undefined
+            }
+          />
+          {interpretable && (
+            <section id="survey-responses" className="scroll-mt-24 space-y-4">
+              <h2 className="type-title-md">{t('whoAnswered')}</h2>
+              <SurveyResponses
+                key={`${ref}:${state === 'cancelled'}`}
+                survey={survey}
+                revealDate={reveals}
+                cancelled={state === 'cancelled'}
+                receipt={receipt}
+                onIndexed={markIndexed}
+              />
+            </section>
+          )}
+          <section id="survey-record" className="scroll-mt-24 space-y-4">
+            <h2 className="type-title-md">{t('record')}</h2>
+            <SurveyDefinition survey={survey} presentation={presentation}>
+              <div>
+                <Button variant="text" onClick={() => void copy(ref)}>
+                  {t('copy')}
+                </Button>
+                <span aria-live="polite">{outcome && t(outcome)}</span>
+              </div>
+              {!ownsSurvey && cancellationAction}
+              {interpretable && survey.valid && (
+                <div className="mb-6 [&_a]:h-auto [&_a]:min-h-10 [&_a]:max-w-full [&_a]:py-2 [&_a]:whitespace-normal">
+                  <Button
+                    href={`/cardano-governance-surveys/link?tx=${survey.tx_hash}&index=${survey.survey_index}`}
+                    variant="text"
+                  >
+                    {linkText('viewKit')}
+                  </Button>
+                </div>
+              )}
+            </SurveyDefinition>
+          </section>
+        </div>
       </div>
     </>
   );
@@ -592,7 +621,7 @@ export function SurveyPage({ result }: { result: SurveyPageRead }) {
   const t = useTranslations('surveyDetail');
   const router = useRouter();
   return (
-    <div className="pt-space-6 pb-space-9 mx-auto max-w-5xl min-w-0 px-4 md:px-8">
+    <div className="pt-space-6 pb-space-9 mx-auto max-w-6xl min-w-0 px-4 has-data-survey-editing:max-w-5xl md:px-8">
       <BreadcrumbRow>
         <Breadcrumbs
           items={[{ label: t('home'), href: '/' }, { label: t('survey') }]}
