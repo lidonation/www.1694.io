@@ -26,7 +26,13 @@ export class SitemapWorker extends WorkerHost implements OnModuleInit {
       await this.queue.add(
         'sitemap-job',
         {},
-        { jobId: 'sitemap-boot', removeOnComplete: true, removeOnFail: true },
+        {
+          // Replicas starting together share one run; a failed one is kept.
+          deduplication: { id: 'sitemap-boot' },
+          backoff: { type: 'exponential', delay: 30_000 },
+          removeOnComplete: 24,
+          removeOnFail: 24,
+        },
       );
     } catch (error) {
       this.logger.error(`Could not queue the first sitemap build: ${error}`);
@@ -35,12 +41,30 @@ export class SitemapWorker extends WorkerHost implements OnModuleInit {
 
   /** Builds everything first, so a failed run keeps the previous files. */
   async process(): Promise<{ files: number; urls: number }> {
+    try {
+      return await this.build();
+    } catch (error) {
+      this.logger.error(`Sitemap build failed, keeping the last one: ${error}`);
+      throw error;
+    }
+  }
+
+  private async build() {
     const files = await sitemapFiles(this.read);
     await this.db.transaction(async (manager) => {
-      await manager.query('DELETE FROM sitemap_files');
+      // Two workers overlap during a rolling deploy; the later save waits.
+      await manager.query(
+        "SELECT pg_advisory_xact_lock(hashtext('sitemap_files'))",
+      );
+      await manager.query('DELETE FROM sitemap_files WHERE name <> ALL($1)', [
+        files.map((file) => file.name),
+      ]);
+      // built_at is the index's lastmod, so it moves only when the list does.
       for (const file of files)
         await manager.query(
-          'INSERT INTO sitemap_files (name, paths) VALUES ($1, $2::jsonb)',
+          `INSERT INTO sitemap_files AS saved (name, paths) VALUES ($1, $2::jsonb)
+           ON CONFLICT (name) DO UPDATE SET paths = EXCLUDED.paths, built_at = now()
+           WHERE saved.paths IS DISTINCT FROM EXCLUDED.paths`,
           [file.name, JSON.stringify(file.paths)],
         );
     });

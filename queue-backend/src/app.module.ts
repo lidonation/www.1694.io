@@ -78,6 +78,10 @@ import { OgImagesModule } from './og-images/og-images.module';
       name: Queues.WALLET_LINK_PROOF,
       adapter: BullMQAdapter,
     }),
+    BullBoardModule.forFeature({
+      name: Queues.SITEMAP,
+      adapter: BullMQAdapter,
+    }),
     databaseModule(),
   ],
   providers: [
