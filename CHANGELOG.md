@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New preferences: text size, reduce motion, open the AI drafting panel and remember pages you visit
 - Site settings are also kept in one browser database, so they survive cleared local storage
 
+### Fixed
+
+- Turning off "Remember pages you visit" also covers a page opened before preferences have loaded
+- Reduce motion also applies to the link that jumps to a proposal's comments
+- Searching preferences works on devices set to Turkish
+
 ## [v2.45.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.45.0) 2026-12-22
 
 ## [v2.44.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.44.0) 2026-12-22

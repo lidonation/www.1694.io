@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useTimeOfDayFormatter } from '@/components/formatting/Values';
 import { Button } from '@/components/ui/Button';
 import { SelectButton } from '@/components/ui/SelectButton';
+import { Switch } from '@/components/ui/Switch';
 import { isLocale } from '@/constants/locales';
 import { usePreferences } from '@/hooks/usePreferences';
 import { languageNames, useShellLanguage } from '@/hooks/useShellLanguage';
@@ -18,7 +19,6 @@ import { adaValue, dateValue } from '@/lib/valueFormatters';
 import { closePreferences, preferencesAction } from './dialogState';
 import { PreferenceChips } from './PreferenceChips';
 import type { PreferenceRow, PreferenceSection } from './preferences.types';
-import { PreferenceSwitch } from './PreferenceSwitch';
 
 const brands = {
   cardanoscan: externalConfig.explorers.cardanoscan.name,
@@ -118,11 +118,11 @@ export function usePreferenceSections(
     return row(key, text, {
       value: t(checked ? 'choices.on' : 'choices.off'),
       control: (descriptionId) => (
-        <PreferenceSwitch
+        <Switch
           label={text.label}
           descriptionId={descriptionId}
           checked={checked}
-          onChange={(next) => change(key, next ? on : off)}
+          onCheckedChange={(next) => change(key, next ? on : off)}
         />
       ),
     });
