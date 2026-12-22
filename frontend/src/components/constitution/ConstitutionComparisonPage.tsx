@@ -55,6 +55,11 @@ const control = cx(
   focusRing,
 );
 
+const stepControl = cx(
+  control,
+  'inline-flex items-center justify-center gap-1',
+);
+
 function ChangedSections({
   sections,
   fromName,
@@ -377,7 +382,7 @@ export function ConstitutionComparisonPage({
             </label>
             <div className="comparison-step grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1">
               <UiButton
-                className={control}
+                className={stepControl}
                 disabled={active <= 1}
                 aria-label={t('diffPrevious')}
                 onClick={() => step(active - 1)}
@@ -391,13 +396,13 @@ export function ConstitutionComparisonPage({
                 {active ? position(active) : t('diffTotal', { total })}
               </span>
               <UiButton
-                className={control}
+                className={stepControl}
                 disabled={active >= total}
                 aria-label={t('diffNext')}
                 onClick={() => step(active + 1)}
               >
-                <Icon name="chevron-right" size={16} />
                 <span className="sr-only md:not-sr-only">{t('diffNext')}</span>
+                <Icon name="chevron-right" size={16} />
               </UiButton>
             </div>
             <div
