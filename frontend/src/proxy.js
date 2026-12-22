@@ -74,9 +74,10 @@ function qualifyAlternates(response, request, parts) {
   response.headers.delete('link');
   if (
     `/${parts[1]}` === governanceActionPath &&
-    (parts.length !== 2 ||
-      parts[0] !== 'en' ||
-      !indexableActionList(request.nextUrl.searchParams))
+    (parts[0] !== 'en' ||
+      parts.length > 3 ||
+      (parts.length === 2 &&
+        !indexableActionList(request.nextUrl.searchParams)))
   )
     response.headers.set('X-Robots-Tag', 'noindex, follow');
   const path = parts.length === 1 ? '/' : `/${parts.slice(1).join('/')}`;
