@@ -89,3 +89,21 @@ the notice.
   (R7), so a lagging gateway delays, and past R6's window drops, the notice.
 - One live delegation read per known delegator per run, shared by the whole batch. A failed read
   holds every pending vote of that run.
+
+## One message per vote per chat (22 December 2026)
+
+Jobs are queued per identity (role and credential), so one Discord, Telegram or Signal account
+linked from two identities got the same vote twice, and a third time when one of them also
+delegated to the DRep. Each delivery tick now drops unsent repeats before claiming:
+
+- the same followed vote, or the same notice in the same words, goes to a chat once, however
+  many identities link it;
+- a delegator notice replaces the followed-vote message for that vote. Delegator notices that
+  differ (two wallets that answered differently) are all sent;
+- a followed-vote message waits up to two minutes for the delegator decision, only when the chat
+  is linked by a delegator who keeps `delegated-drep-vote` on for that channel. If the decision
+  takes longer, both can arrive.
+
+The site inbox stays per identity. A job parked after its last attempt does not count as told.
+When two DReps vote on one action in the same transaction, the delegator notice does not name
+which one it covers, so the followed-vote message is kept.
