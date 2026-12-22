@@ -13,26 +13,26 @@ function interceptStakeholder() {
   cy.intercept('GET', '**/auth/governance/roles', [session]);
 }
 
-// Live totals and answers saved for signing are passive; the pages under test
-// work without either.
+// Live totals, responses and answers saved for signing are passive; the pages
+// under test work without them.
 beforeEach(() => {
-  for (const read of ['tally', 'answer-progress'])
+  for (const read of ['tally', 'response-records', 'answer-progress'])
     cy.intercept(`**/surveys/*/*/${read}*`, { statusCode: 503, body: {} });
 });
 
 describe('Public survey detail', () => {
-  it('renders the survey and opens Definition from the keyboard', () => {
+  it('renders the survey on one page and opens the record from the keyboard', () => {
     cy.intercept('**/auth/governance/session', { statusCode: 401, body: {} });
     cy.viewport(375, 812);
     cy.visit(`${path}/0`);
     cy.contains('h1', 'Preview fixture').should('be.visible');
-    cy.contains('[role="tab"]', 'Questions').click();
     cy.contains('h3', '1. Should we continue?').should('be.visible');
-    cy.contains('button', 'Questions').focus().type('{end}');
-    cy.get('[role="tab"][aria-selected="true"]').should(
-      'contain.text',
-      'Definition',
-    );
+    cy.contains('nav a', 'On-chain record').focus();
+    cy.press(Cypress.Keyboard.Keys.ENTER);
+    cy.location('hash').should('equal', '#survey-record');
+    cy.contains('h2', 'On-chain record').should('be.visible');
+    cy.contains('summary', 'Question methods').focus();
+    cy.press(Cypress.Keyboard.Keys.ENTER);
     cy.contains('urn:cardano:poll-method:single-choice:v2').should(
       'be.visible',
     );
@@ -43,13 +43,12 @@ describe('Public survey detail', () => {
     cy.contains('does not match the hash recorded on chain').should(
       'be.visible',
     );
-    cy.contains('[role="tab"]', 'Questions').click();
     cy.contains('em', 'Question 1').should('be.visible');
     cy.contains('em', 'Option 2').should('be.visible');
     cy.visit(`${path}/2`);
     cy.contains('h1', 'Survey unavailable').should('be.visible');
     cy.contains('Preview fixture').should('not.exist');
-    cy.get('[role="tablist"]').should('not.exist');
+    cy.contains('h2', 'On-chain record').should('not.exist');
   });
 
   it('ranks with keyboard buttons on mobile and keeps focus with the moved option', () => {
@@ -90,7 +89,7 @@ const localized = [
   {
     locale: 'ja',
     list: 'CIP 0179 アンケートと投票',
-    detail: '質問',
+    detail: '回答者',
     answer: 'このアンケートに回答',
     review: '確認する',
     create: 'アンケートを作成',
@@ -99,7 +98,7 @@ const localized = [
   {
     locale: 'sw',
     list: 'CIP 0179: Tafiti na Kura',
-    detail: 'Maswali',
+    detail: 'Waliojibu',
     answer: 'Jibu utafiti huu',
     review: 'Kagua',
     create: 'Unda utafiti',
@@ -155,7 +154,7 @@ for (const copy of localized) {
     cy.get('h1')
       .should('have.text', 'Preview fixture')
       .and('not.have.attr', 'lang');
-    cy.contains('[role="tab"]', copy.detail).should('be.visible');
+    cy.contains('h2', copy.detail).should('be.visible');
     cy.contains('button', copy.answer).click();
     cy.contains('h3', 'Rank the options')
       .should('be.visible')
