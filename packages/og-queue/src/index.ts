@@ -20,6 +20,7 @@ export const OG_QUEUE = 'og-images';
 /** Job names on {@link OG_QUEUE}. */
 export const OG_RENDER_JOB = 'og-render';
 export const OG_SWEEP_JOB = 'og-sweep';
+export const OG_CLEANUP_JOB = 'og-cleanup';
 
 /** Default delay that collapses bursts when a type sets no throttle. */
 export const DEFAULT_OG_THROTTLE_MS = 60_000;

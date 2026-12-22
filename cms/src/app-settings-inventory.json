@@ -301,6 +301,13 @@
     "reason": "Keep the switch with the deployment (queue.ogTranslationsEnabled)."
   },
   {
+    "id": "og-image-cleanup",
+    "owner": "Platform Operations",
+    "scope": "Queue backend",
+    "status": "deploy-managed",
+    "reason": "Keep the switch with the deployment (queue.ogCleanupDeletesEnabled)."
+  },
+  {
     "id": "network-and-auth",
     "owner": "Platform Operations",
     "scope": "Deployment or tooling",

@@ -15,6 +15,24 @@ import {
   type OgLocale,
 } from './queue';
 
+/** Postgres advisory lock: shared by every save, exclusive for a cleanup delete. */
+const OG_STORE_LOCK = 1694802;
+/** Leaves time for links and caches that still name a replaced image. */
+export const OG_CLEANUP_MIN_AGE_MS = 24 * 60 * 60_000;
+/** A larger backlog is finished by the following daily runs. */
+export const OG_CLEANUP_MAX_DELETES = 20_000;
+const IMAGE_KEY = new RegExp(
+  `^${OG_KEY_PREFIX}/[^/]+/[^/]+/([0-9a-f]{32})\\.png$`,
+);
+
+export type OgCleanupReport = {
+  deletes: boolean;
+  scanned: number;
+  unused: number;
+  unusedBytes: number;
+  deleted: number;
+};
+
 /**
  * Writes rendered images where the backend /og endpoint (#792) reads them:
  * the RustFS bucket under `og/…` and the `og_images` row per object.
@@ -74,7 +92,11 @@ export class OgImageStore implements OnModuleDestroy {
     return rows.map((row) => row.object_id);
   }
 
-  /** Bytes first, then the pointer, so a stored hash always has an image. */
+  /**
+   * Bytes first, then the pointer, so a stored hash always has an image. The
+   * shared lock keeps `cleanup` out in between: figures that return to earlier
+   * values reuse a file the cleanup would otherwise see as unused.
+   */
   async save(
     type: string,
     id: string,
@@ -83,37 +105,42 @@ export class OgImageStore implements OnModuleDestroy {
     locale: OgLocale = OG_DEFAULT_LOCALE,
   ) {
     const { client, bucket } = this.bucket();
-    await client.send(
-      new PutObjectCommand({
-        Bucket: bucket,
-        Key: ogImageKey(type, id, hash),
-        Body: png,
-        ContentLength: png.length,
-        ContentType: 'image/png',
-      }),
-    );
-    if (locale !== OG_DEFAULT_LOCALE) {
-      await this.db.query(
-        `INSERT INTO og_image_translations
-            (object_type, object_id, locale, content_hash, size)
-          VALUES ($1, $2, $3, $4, $5)
-          ON CONFLICT (object_type, object_id, locale) DO UPDATE SET
+    await this.db.transaction(async (db) => {
+      await db.query('SELECT pg_advisory_xact_lock_shared($1)', [
+        OG_STORE_LOCK,
+      ]);
+      await client.send(
+        new PutObjectCommand({
+          Bucket: bucket,
+          Key: ogImageKey(type, id, hash),
+          Body: png,
+          ContentLength: png.length,
+          ContentType: 'image/png',
+        }),
+      );
+      if (locale !== OG_DEFAULT_LOCALE) {
+        await db.query(
+          `INSERT INTO og_image_translations
+              (object_type, object_id, locale, content_hash, size)
+            VALUES ($1, $2, $3, $4, $5)
+            ON CONFLICT (object_type, object_id, locale) DO UPDATE SET
+              content_hash = EXCLUDED.content_hash,
+              size = EXCLUDED.size,
+              rendered_at = now()`,
+          [type, id, locale, hash, png.length],
+        );
+        return;
+      }
+      await db.query(
+        `INSERT INTO og_images (object_type, object_id, content_hash, size)
+          VALUES ($1, $2, $3, $4)
+          ON CONFLICT (object_type, object_id) DO UPDATE SET
             content_hash = EXCLUDED.content_hash,
             size = EXCLUDED.size,
             rendered_at = now()`,
-        [type, id, locale, hash, png.length],
+        [type, id, hash, png.length],
       );
-      return;
-    }
-    await this.db.query(
-      `INSERT INTO og_images (object_type, object_id, content_hash, size)
-        VALUES ($1, $2, $3, $4)
-        ON CONFLICT (object_type, object_id) DO UPDATE SET
-          content_hash = EXCLUDED.content_hash,
-          size = EXCLUDED.size,
-          rendered_at = now()`,
-      [type, id, hash, png.length],
-    );
+    });
   }
 
   /**
@@ -152,6 +179,89 @@ export class OgImageStore implements OnModuleDestroy {
         : undefined;
     } while (ContinuationToken);
     return removed > 0;
+  }
+
+  /**
+   * Deletes PNGs that are no object's current image in any language and are
+   * older than `OG_CLEANUP_MIN_AGE_MS`. Without `deletes` it only counts them.
+   */
+  async cleanup({
+    deletes,
+    maxDeletes = OG_CLEANUP_MAX_DELETES,
+    now = Date.now(),
+  }: {
+    deletes: boolean;
+    maxDeletes?: number;
+    now?: number;
+  }): Promise<OgCleanupReport> {
+    const { client, bucket } = this.bucket();
+    const report: OgCleanupReport = {
+      deletes,
+      scanned: 0,
+      unused: 0,
+      unusedBytes: 0,
+      deleted: 0,
+    };
+    let ContinuationToken: string | undefined;
+    do {
+      const page = await client.send(
+        new ListObjectsV2Command({
+          Bucket: bucket,
+          Prefix: `${OG_KEY_PREFIX}/`,
+          ContinuationToken,
+        }),
+      );
+      const files = page.Contents ?? [];
+      report.scanned += files.length;
+      const old = files.flatMap(({ Key, Size, LastModified }) => {
+        const hash = Key && IMAGE_KEY.exec(Key)?.[1];
+        return hash &&
+          LastModified &&
+          now - LastModified.getTime() > OG_CLEANUP_MIN_AGE_MS
+          ? [{ Key, hash, size: Size ?? 0 }]
+          : [];
+      });
+      if (old.length)
+        await this.db.transaction(async (db) => {
+          if (deletes)
+            await db.query('SELECT pg_advisory_xact_lock($1)', [OG_STORE_LOCK]);
+          const rows: { type: string; id: string; hash: string }[] =
+            await db.query(
+              `SELECT object_type AS type, object_id AS id, content_hash AS hash
+                 FROM og_images WHERE content_hash = ANY($1)
+               UNION
+               SELECT object_type, object_id, content_hash
+                 FROM og_image_translations WHERE content_hash = ANY($1)`,
+              [old.map(({ hash }) => hash)],
+            );
+          const current = new Set(
+            rows.map(({ type, id, hash }) => ogImageKey(type, id, hash)),
+          );
+          const unused = old.filter(({ Key }) => !current.has(Key));
+          report.unused += unused.length;
+          report.unusedBytes += unused.reduce((sum, { size }) => sum + size, 0);
+          const batch = unused.slice(0, maxDeletes - report.deleted);
+          if (!deletes || !batch.length) return;
+          const { Errors } = await client.send(
+            new DeleteObjectsCommand({
+              Bucket: bucket,
+              Delete: {
+                Objects: batch.map(({ Key }) => ({ Key })),
+                Quiet: true,
+              },
+            }),
+          );
+          if (Errors?.length)
+            throw new Error(
+              `OG cleanup could not delete ${Errors.length} files: ${Errors[0].Code ?? 'unknown error'}`,
+            );
+          report.deleted += batch.length;
+        });
+      ContinuationToken = page.IsTruncated
+        ? page.NextContinuationToken
+        : undefined;
+    } while (ContinuationToken);
+    return report;
   }
 
   onModuleDestroy() {

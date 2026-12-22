@@ -21,6 +21,7 @@
       "properties": {
         "budgetUpstreamSyncEnabled": { "type": "boolean" },
         "ogTranslationsEnabled": { "type": "boolean" },
+        "ogCleanupDeletesEnabled": { "type": "boolean" },
         "ekklesiaApiUrl": { "type": "string", "pattern": "^https?://[^/]+" },
         "intersectProposalModuleUrl": { "type": "string", "pattern": "^https?://[^/]+" },
         "monitoring": {
