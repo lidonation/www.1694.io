@@ -168,6 +168,13 @@
     "reason": "Retain deployment control."
   },
   {
+    "id": "signal-cli",
+    "owner": "Notifications",
+    "scope": "Preview and Mainnet",
+    "status": "deploy-managed",
+    "reason": "Retain deployment control."
+  },
+  {
     "id": "committee-snapshot",
     "owner": "Governance data",
     "scope": "Preview and Mainnet",
@@ -280,6 +287,20 @@
     "reason": "Keep deployment-managed: Mainnet tagging changes signed transaction bytes and starts only after a confirmed Preview transaction carries the tag."
   },
   {
+    "id": "http-response-cache",
+    "owner": "Platform Operations",
+    "scope": "API and queue backend in Preview and Mainnet",
+    "status": "deploy-managed",
+    "reason": "Keep cache tuning with the deployment; do not expose it as runtime settings."
+  },
+  {
+    "id": "og-image-languages",
+    "owner": "Platform Operations",
+    "scope": "Queue backend; on in Mainnet, off in Preview",
+    "status": "deploy-managed",
+    "reason": "Keep the switch with the deployment (queue.ogTranslationsEnabled)."
+  },
+  {
     "id": "network-and-auth",
     "owner": "Platform Operations",
     "scope": "Deployment or tooling",
@@ -320,19 +341,5 @@
     "scope": "Deployment or tooling",
     "status": "excluded",
     "reason": "Private CMS reader origins for site display and CIP-1694 workstreams; deployment-only, never editable in the CMS."
-  },
-  {
-    "id": "http-response-cache",
-    "owner": "Platform Operations",
-    "scope": "API and queue backend in Preview and Mainnet",
-    "status": "deploy-managed",
-    "reason": "Keep cache tuning with the deployment; do not expose it as runtime settings."
-  },
-  {
-    "id": "og-image-languages",
-    "owner": "Platform Operations",
-    "scope": "Queue backend; on in Mainnet, off in Preview",
-    "status": "deploy-managed",
-    "reason": "Keep the switch with the deployment (queue.ogTranslationsEnabled)."
   }
 ]
