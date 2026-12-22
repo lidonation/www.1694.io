@@ -290,16 +290,17 @@ function ResultsRead({
               const question = row?.questions.find(
                 (q) => q.question_index === definition.question_index,
               );
-              return row && question
-                ? [
-                    {
-                      role,
-                      name: roleName(role),
-                      question,
-                      weighting: questionWeighting(row, question, count),
-                    },
-                  ]
-                : [];
+              if (!row || !question) return [];
+              const weighting = questionWeighting(row, question, count);
+              return [
+                {
+                  role,
+                  name: roleName(role),
+                  question,
+                  weighting,
+                  unweighted: count !== 'credential' && !weighting,
+                },
+              ];
             });
             const index = definition.question_index;
             const open = isOpen(index, position);
@@ -319,37 +320,39 @@ function ResultsRead({
                     (question.answered || question.abstain) &&
                     tryFigures(question),
                 ) && options?.(index)}
-                {groups.map(({ role, name, question, weighting }) => (
-                  <section
-                    key={role}
-                    aria-label={name}
-                    className="border-border-subtle space-y-2 not-first:border-t not-first:pt-4"
-                  >
-                    <h4 className="type-label">{name}</h4>
-                    {question.answered || question.abstain ? (
-                      <>
-                        {count !== 'credential' && !weighting && (
-                          <p>
-                            {t(
-                              !canWeighRole(role)
-                                ? 'notWeightedRoles'
-                                : question.type_tag === 0
-                                  ? 'customNotWeighted'
-                                  : 'weightingUnavailable',
-                            )}
-                          </p>
-                        )}
-                        <SurveyQuestionResult
-                          question={question}
-                          definition={definition}
-                          weighting={weighting}
-                        />
-                      </>
-                    ) : (
-                      <p className="text-text-secondary">{t('empty')}</p>
-                    )}
-                  </section>
-                ))}
+                {groups.map(
+                  ({ role, name, question, weighting, unweighted }) => (
+                    <section
+                      key={role}
+                      aria-label={name}
+                      className="border-border-subtle space-y-2 not-first:border-t not-first:pt-4"
+                    >
+                      <h4 className="type-label">{name}</h4>
+                      {question.answered || question.abstain ? (
+                        <>
+                          {unweighted && (
+                            <p>
+                              {t(
+                                !canWeighRole(role)
+                                  ? 'notWeightedRoles'
+                                  : question.type_tag === 0
+                                    ? 'customNotWeighted'
+                                    : 'weightingUnavailable',
+                              )}
+                            </p>
+                          )}
+                          <SurveyQuestionResult
+                            question={question}
+                            definition={definition}
+                            weighting={weighting}
+                          />
+                        </>
+                      ) : (
+                        <p className="text-text-secondary">{t('empty')}</p>
+                      )}
+                    </section>
+                  ),
+                )}
                 {groups.some(
                   ({ question }) => question.answered || question.abstain,
                 ) && (

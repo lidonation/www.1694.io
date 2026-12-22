@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { Button } from '@/components/ui/Button';
 import { ChartDataTable } from '@/components/charts/ChartDataTable';
@@ -15,6 +15,7 @@ import {
   tryFigures,
   type ResultDefinition,
 } from './surveyResultFigures';
+import { useResultFormat } from './useResultFormat';
 
 export function SurveyQuestionResult({
   question,
@@ -26,7 +27,7 @@ export function SurveyQuestionResult({
   weighting?: TallyQuestion['weighting'];
 }) {
   const t = useTranslations('surveyResults');
-  const fmt = useFormatter();
+  const { num, percent, label } = useResultFormat(definition);
   const pairId = useId();
   const ratingsId = useId();
   const [headToHead, setHeadToHead] = useState(false);
@@ -35,16 +36,6 @@ export function SurveyQuestionResult({
   const parsed = tryFigures(question);
   if (!parsed) return <p>{t('figuresUnavailable')}</p>;
 
-  const num = (value: number | string | bigint | null | undefined) => {
-    if (value == null) return t('notAvailable');
-    if (typeof value !== 'string')
-      return fmt.number(value, { maximumFractionDigits: 2 });
-    return value.includes('.') ? value : fmt.number(BigInt(value));
-  };
-  const percent = (ratio: number) =>
-    fmt.number(ratio, { style: 'percent', maximumFractionDigits: 1 });
-  const label = (id: number) =>
-    definition.options?.[id] || t('option', { n: id + 1 });
   const levelLabel = (level: number | string) =>
     levelName(definition, level) ?? num(level);
   const shares = new Map(

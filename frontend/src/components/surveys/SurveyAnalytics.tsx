@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import type { TallyQuestion } from '@/services/requests/getSurveyTally';
 import {
   optionIds,
-  resultFigures,
+  tryFigures,
   type ResultDefinition,
 } from './surveyResultFigures';
 
@@ -23,14 +23,6 @@ export function Metrics({ items }: { items: [string, string][] }) {
 
 type Group = { role: number; name: string; question: TallyQuestion };
 
-function parse(question: TallyQuestion) {
-  try {
-    return resultFigures(question);
-  } catch {
-    return null;
-  }
-}
-
 export function QuestionAnalytics({
   groups,
   definition,
@@ -48,7 +40,7 @@ export function QuestionAnalytics({
   const rate = answered / (answered + skipped);
   const rows = groups
     .filter((g) => g.question.answered > 0)
-    .map((g) => ({ ...g, data: parse(g.question) }));
+    .map((g) => ({ ...g, data: tryFigures(g.question) }));
   const boxes = rows.flatMap(({ role, name, data }) => {
     if (data?.tag !== 4 || !data.count) return [];
     const values = [data.lowest, data.q1, data.median, data.q3, data.highest];

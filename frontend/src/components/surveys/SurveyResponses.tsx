@@ -55,6 +55,11 @@ const rowKey = (
 ) => `${row.slot}:${row.tx_index}:${row.response_index}`;
 
 type BadgeKind = ComponentProps<typeof Badge>['kind'];
+const statusKinds: Partial<Record<ResponseRow['status'], BadgeKind>> = {
+  counted: 'success',
+  sealed: 'info',
+  replaced: 'neutral',
+};
 
 function ResponseItem({
   row,
@@ -248,15 +253,7 @@ export function SurveyResponses({
     })),
   };
   const statusKind = (status: ResponseRow['status']): BadgeKind =>
-    cancelled
-      ? 'warning'
-      : status === 'counted'
-        ? 'success'
-        : status === 'sealed'
-          ? 'info'
-          : status === 'replaced'
-            ? 'neutral'
-            : 'warning';
+    (!cancelled && statusKinds[status]) || 'warning';
   const statusText = (status: ResponseRow['status']) =>
     cancelled
       ? t('surveyCancelled')

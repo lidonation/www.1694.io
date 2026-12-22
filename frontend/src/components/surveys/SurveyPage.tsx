@@ -256,6 +256,8 @@ function AvailableSurvey({
     }
   }
   const { intro, more } = splitDescription(description);
+  const questionAt = (index: number) =>
+    survey.questions.find((item) => item.question_index === index);
   const access = (() => {
     if (
       open &&
@@ -556,9 +558,7 @@ function AvailableSurvey({
             }}
             drandRoundDate={reveals ?? undefined}
             rule={(index) => {
-              const question = survey.questions.find(
-                (item) => item.question_index === index,
-              );
+              const question = questionAt(index);
               return (
                 question && (
                   <div className="flex flex-wrap items-center gap-2">
@@ -571,9 +571,7 @@ function AvailableSurvey({
               );
             }}
             options={(index) => {
-              const question = survey.questions.find(
-                (item) => item.question_index === index,
-              );
+              const question = questionAt(index);
               return (
                 question && (
                   <QuestionOptions

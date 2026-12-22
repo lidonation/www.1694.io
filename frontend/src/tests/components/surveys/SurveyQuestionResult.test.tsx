@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { expect, test } from 'vitest';
+import german from '../../../../messages/de.json';
 import messages from '../../../../messages/en.json';
 import { ratingRatio } from '@/components/surveys/surveyResultFigures';
 import { SurveyQuestionResult } from '@/components/surveys/SurveyQuestionResult';
@@ -155,4 +156,30 @@ test.each([
   expect(
     ratingRatio({ question_index: 0, spec: { scale } }, value, 4),
   ).toBeCloseTo(ratio);
+});
+
+test('writes a half-step median the way the page language does', () => {
+  render(
+    <NextIntlClientProvider locale="de" messages={german} timeZone="UTC">
+      <SurveyQuestionResult
+        question={{
+          question_index: 0,
+          type_tag: 4,
+          answered: 2,
+          abstain: 0,
+          figures: {
+            count: 2,
+            median: '1000.5',
+            q1: '1000',
+            q3: '1001',
+            lowest: 1000,
+            highest: 1001,
+            histogram: [{ lowest: 1000, highest: 1001, count: 2 }],
+          },
+        }}
+        definition={{ question_index: 0 }}
+      />
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByText(/1\.000,5/)).toBeVisible();
 });

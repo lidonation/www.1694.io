@@ -436,9 +436,18 @@ test('folds a long survey to one finding per role, and opens every question at o
   await screen.findByRole('button', { name: '1. Prompt 0' });
   expect(card('1. Prompt 0')).toHaveAttribute('aria-expanded', 'true');
   expect(card('2. Prompt 1')).toHaveAttribute('aria-expanded', 'false');
-  expect(screen.getAllByText('DReps: East leads with 66.7%')).toHaveLength(4);
+  // By stake is chosen but these answers carry no weights, so the line says so.
   expect(
-    screen.getAllByText('Stakeholders: East leads with 100%'),
+    screen.getAllByText('DReps: East leads with 66.7% · One per credential'),
+  ).toHaveLength(4);
+  expect(
+    screen.getAllByText(
+      'Stakeholders: East leads with 100% · One per credential',
+    ),
+  ).toHaveLength(4);
+  fireEvent.click(screen.getByRole('radio', { name: 'One per credential' }));
+  expect(
+    await screen.findAllByText('DReps: East leads with 66.7%'),
   ).toHaveLength(4);
   fireEvent.click(screen.getByRole('button', { name: 'Open all questions' }));
   for (let n = 0; n < 5; n++)
@@ -449,4 +458,33 @@ test('folds a long survey to one finding per role, and opens every question at o
   expect(screen.queryByText(/leads with/)).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Close all questions' }));
   expect(card('1. Prompt 0')).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('a folded multi-select question says when most people chose none', async () => {
+  const drep = tally.data.roles[0];
+  read.mockReset().mockResolvedValue({
+    ...tally,
+    data: {
+      ...tally.data,
+      roles: [
+        {
+          ...drep,
+          questions: [
+            {
+              ...drep.questions[0],
+              type_tag: 2,
+              figures: { option_counts: { 0: 1, 1: 0 }, none_selected: 2 },
+            },
+          ],
+        },
+      ],
+    },
+  });
+  show({ eligible_roles: [0] });
+  fireEvent.click(
+    await screen.findByRole('button', { name: '1. Where next?' }),
+  );
+  expect(
+    screen.getByText(/DReps: None of these leads with 66.7%/),
+  ).toBeVisible();
 });

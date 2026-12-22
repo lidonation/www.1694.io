@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, type ReactNode } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { cx, focusRing } from '@/components/ui/classes';
 import type { TallyQuestion } from '@/services/requests/getSurveyTally';
 import {
@@ -11,26 +11,21 @@ import {
   tryFigures,
   type ResultDefinition,
 } from './surveyResultFigures';
+import { useResultFormat } from './useResultFormat';
 
 type Group = {
   role: number;
   name: string;
   question: TallyQuestion;
   weighting?: TallyQuestion['weighting'];
+  // A weighted count is chosen, but these answers can only be counted plainly.
+  unweighted?: boolean;
 };
 
 // One line per role, so a folded question still says what people answered.
 function useFinding(definition: ResultDefinition) {
   const t = useTranslations('surveyResults');
-  const fmt = useFormatter();
-  const num = (value: number | string) =>
-    typeof value === 'number' || value.includes('.')
-      ? fmt.number(Number(value), { maximumFractionDigits: 2 })
-      : fmt.number(BigInt(value));
-  const percent = (value: number) =>
-    fmt.number(value, { style: 'percent', maximumFractionDigits: 1 });
-  const label = (id: number) =>
-    definition.options?.[id] || t('option', { n: id + 1 });
+  const { num, percent, label } = useResultFormat(definition);
   function leader(
     scores: Record<string, number>,
     text: (score: number) => string,
@@ -40,7 +35,10 @@ function useFinding(definition: ResultDefinition) {
     if (!top.length || !Number.isFinite(best)) return null;
     return top.length > 1
       ? t('findingTied', { n: top.length })
-      : t('findingLead', { option: label(Number(top[0])), value: text(best) });
+      : t('findingLead', {
+          option: top[0] === 'none' ? t('none') : label(Number(top[0])),
+          value: text(best),
+        });
   }
   return ({ question, weighting }: Group) => {
     if (!question.answered) return null;
@@ -66,8 +64,12 @@ function useFinding(definition: ResultDefinition) {
     switch (data.tag) {
       case 1:
       case 2: {
-        const chosen = Object.values(data.option_counts).some(Boolean);
-        return chosen ? leader(data.option_counts, share) : null;
+        const scores: Record<string, number> = { ...data.option_counts };
+        if (data.tag === 2 && data.none_selected)
+          scores.none = data.none_selected;
+        return Object.values(scores).some(Boolean)
+          ? leader(scores, share)
+          : null;
       }
       case 3:
         return leader(data.first_preferences, share);
@@ -123,7 +125,14 @@ export function SurveyQuestionCard({
   const findings = groups.flatMap((group) => {
     const { name, role } = group;
     const text = finding(group);
-    return text ? [{ role, name, text }] : [];
+    if (!text) return [];
+    return [
+      {
+        role,
+        name,
+        text: group.unweighted ? `${text} · ${t('credential')}` : text,
+      },
+    ];
   });
   return (
     <article className="border-border-subtle bg-surface-raised rounded-lg border">
