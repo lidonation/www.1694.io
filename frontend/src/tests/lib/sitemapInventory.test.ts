@@ -47,7 +47,7 @@ test('cold requests coalesce and retry after rejection without reading session d
   });
   vi.mocked(getDirectoryPage).mockResolvedValueOnce(null);
   await expect(publicSitemapInventory(origin)).rejects.toThrow();
-  expect(await publicSitemapInventory(origin)).toHaveLength(25);
+  expect(await publicSitemapInventory(origin)).toHaveLength(28);
 });
 
 test('the sitemap origin is the shared validated canonical origin', () => {
