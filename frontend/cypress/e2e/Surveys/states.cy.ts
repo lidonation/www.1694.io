@@ -31,8 +31,7 @@ describe('Public survey detail', () => {
     cy.press(Cypress.Keyboard.Keys.ENTER);
     cy.location('hash').should('equal', '#survey-record');
     cy.contains('h2', 'On-chain record').should('be.visible');
-    cy.contains('summary', 'Question methods').focus();
-    cy.press(Cypress.Keyboard.Keys.ENTER);
+    cy.contains('summary', 'Question methods').click();
     cy.contains('urn:cardano:poll-method:single-choice:v2').should(
       'be.visible',
     );
@@ -60,6 +59,7 @@ describe('Public survey detail', () => {
       cy.press(Cypress.Keyboard.Keys.SPACE);
     }
     cy.contains('button', 'Answer this survey').click();
+    cy.focused().should('have.text', 'Questions');
     press('Add First');
     cy.focused().should('have.attr', 'aria-label', 'Remove First');
     press('Add Second');
