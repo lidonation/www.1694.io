@@ -6657,6 +6657,9 @@
       "privateNotes": "{count, number} ghi chú riêng tư chỉ được gửi cho DRep.",
       "notCounted": "Không được tính: {walletsWithoutDrep, number} ví chưa ủy quyền cho DRep và {votingBodyAnswers, number} câu trả lời của các cơ quan bỏ phiếu.",
       "noSurvey": "Chưa có khảo sát cho hành động này.",
+      "share": "Chia sẻ ý kiến của bạn",
+      "beFirst": "Chưa có ý kiến nào từ người nắm giữ cổ phần",
+      "beFirstBody": "Hãy là người đầu tiên chọn Có, Không hoặc Bỏ phiếu trắng cho hành động quản trị này.",
       "differs": "Phiếu bầu của bạn khác với ý kiến toàn mạng"
     },
     "read": {
@@ -7019,6 +7022,7 @@
       "endEpoch": "Thời điểm đóng khảo sát khớp với hạn hành động"
     },
     "surveys": "CIP 0179: Khảo sát & Thăm dò",
+    "stakeholderPoll": "Ý kiến của người nắm giữ cổ phần về hành động quản trị {action}",
     "noSurveys": "Không có khảo sát liên kết với hành động này.",
     "loadingSurveys": "Đang tải khảo sát liên kết…",
     "listUnavailable": "Không thể tải khảo sát liên kết.",

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { ConfigService } from '@nestjs/config';
 import type { ActionSurveysService } from '../../action-surveys/action-surveys.service';
-import { presentationHash } from '../../action-surveys/action-survey.store';
+import { presentationHashes } from '../../action-surveys/action-survey.store';
 import { describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../../blockfrost/blockfrost.service';
 import { canonicalActionId } from '../../governance/action-id';
@@ -13,7 +13,11 @@ const refs = [
   { txHash: 'b'.repeat(64), index: 0, source: 'platform' },
   { txHash: 'c'.repeat(64), index: 1, source: 'platform' },
 ];
-const owned = (tx: string, index: number, hash = presentationHash(action)) => ({
+const owned = (
+  tx: string,
+  index: number,
+  hash = presentationHashes(action)[0],
+) => ({
   tx_hash: tx.repeat(64),
   survey_index: index,
   content_anchor: { url: 'ipfs://p', hash },

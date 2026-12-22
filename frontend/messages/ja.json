@@ -6657,6 +6657,9 @@
       "privateNotes": "非公開メモ {count, number} 件は DRep のみに送信されました。",
       "notCounted": "集計対象外：DRep に委任していないウォレット {walletsWithoutDrep, number} 件と投票機関の回答 {votingBodyAnswers, number} 件。",
       "noSurvey": "このアクションのアンケートはまだ用意されていません。",
+      "share": "意見を伝える",
+      "beFirst": "ステークホルダーの意見はまだありません",
+      "beFirstBody": "このガバナンスアクションに最初に賛成、反対、棄権を伝えましょう。",
       "differs": "あなたの投票はネットワークの意向と異なります"
     },
     "read": {
@@ -7019,6 +7022,7 @@
       "endEpoch": "アンケート終了とアクション期限が一致する"
     },
     "surveys": "CIP 0179 アンケートと投票",
+    "stakeholderPoll": "ガバナンスアクション {action} に対するステークホルダーの意見",
     "noSurveys": "このアクションに関連付けられたアンケートはありません。",
     "loadingSurveys": "関連アンケートを読み込み中…",
     "listUnavailable": "関連アンケートを取得できません。",

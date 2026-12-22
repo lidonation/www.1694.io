@@ -6,6 +6,10 @@ import { useAdaFormatter } from '@/components/formatting/Values';
 import { lovelaceAsAda } from '@/lib/votingCenter';
 import { Trend } from './SentimentPanel';
 import { z } from 'zod';
+import {
+  StakeholderViewCta,
+  useActionAssignment,
+} from '@/components/surveys/StakeholderView';
 import type { GovernanceRole } from '@/auth/governanceSession';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -201,9 +205,13 @@ export function ActionSentiment({
   role,
   credential,
   networkOnly,
-}: { action: string } & Audience) {
+  invite = false,
+}: { action: string; invite?: boolean } & Audience) {
   const t = useTranslations('votingCenter');
   const query = useActionSentiment({ action, role, credential, networkOnly });
+  // The page's survey list shares this read, so its data can be here uninvited.
+  const assignment = useActionAssignment(action, invite).data;
+  const poll = invite && assignment?.stakeholder;
   if (query.isPending)
     return (
       <section aria-busy="true">
@@ -223,9 +231,26 @@ export function ActionSentiment({
             {t('failed.retry')}
           </Button>
         </div>
+        {poll && <StakeholderViewCta poll={poll} prominent={false} />}
       </section>
     );
   const { network, pool } = query.data;
+  // Unreadable counts are not an empty poll, and wallets without a DRep answer
+  // it too, outside the counts.
+  const unanswered =
+    !network ||
+    Boolean(
+      network.counts &&
+      !(network.counts.yes + network.counts.no + network.counts.abstain) &&
+      !('notCounted' in network && network.notCounted.walletsWithoutDrep),
+    );
+  if (poll && unanswered)
+    return (
+      <section className="grid min-w-0 gap-3" data-action-sentiment>
+        <h2 className="type-title-md">{t('actionSentiment.network')}</h2>
+        <StakeholderViewCta poll={poll} prominent />
+      </section>
+    );
   return (
     <div className="grid min-w-0 gap-6" data-action-sentiment>
       {!networkOnly && role === 'spo' && noMatchingSurvey(query.data) && (
@@ -272,6 +297,7 @@ export function ActionSentiment({
             <p>{t('actionSentiment.noSurvey')}</p>
           </>
         )}
+        {poll && <StakeholderViewCta poll={poll} prominent={false} />}
       </section>
     </div>
   );

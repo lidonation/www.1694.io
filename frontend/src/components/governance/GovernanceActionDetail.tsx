@@ -173,7 +173,7 @@ export function GovernanceActionDetail({
               null
             }
           />
-          <PublicSentiment id={record.id} />
+          <PublicSentiment id={record.id} voting={record.status === 'voting'} />
           {whoVoted}
           {record.type === 'treasury-withdrawal' && (
             <ActionTreasury
@@ -210,7 +210,7 @@ export function GovernanceActionDetail({
   );
 }
 
-function PublicSentiment({ id }: { id: string }) {
+function PublicSentiment({ id, voting }: { id: string; voting: boolean }) {
   const action = governanceActionRef(id);
   const { session, stale } = useAccountBoundSession();
   const voter = stale || session.isError ? null : session.data;
@@ -228,7 +228,7 @@ function PublicSentiment({ id }: { id: string }) {
           credential={voter.credential}
         />
       ) : (
-        <ActionSentiment action={action} networkOnly />
+        <ActionSentiment action={action} networkOnly invite={voting} />
       )}
     </div>
   );

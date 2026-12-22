@@ -6657,6 +6657,9 @@
       "privateNotes": "Maelezo {count, number} ya faragha yalitumwa kwa DRep pekee.",
       "notCounted": "Hazijahesabiwa: pochi {walletsWithoutDrep, number} bila ukabidhi kwa DRep na majibu {votingBodyAnswers, number} ya vyombo vya kupiga kura.",
       "noSurvey": "Hakuna utafiti ulio tayari kwa hatua hii bado.",
+      "share": "Toa maoni yako",
+      "beFirst": "Bado hakuna maoni ya wenye hisa",
+      "beFirstBody": "Kuwa wa kwanza kusema Ndiyo, Hapana au Kutoegemea kwa hatua hii ya utawala.",
       "differs": "Kura yako inatofautiana na maoni ya mtandao"
     },
     "read": {
@@ -7019,6 +7022,7 @@
       "endEpoch": "Mwisho wa utafiti unalingana na muda wa kuisha kwa hatua"
     },
     "surveys": "CIP 0179: Tafiti na Kura",
+    "stakeholderPoll": "Maoni ya wenye hisa kuhusu hatua ya utawala {action}",
     "noSurveys": "Hakuna tafiti zilizounganishwa na hatua hii.",
     "loadingSurveys": "Inapakia tafiti zilizounganishwa…",
     "listUnavailable": "Tafiti zilizounganishwa hazipatikani.",
