@@ -610,7 +610,45 @@
     "tryAgain": "再試行",
     "loadingDReps": "DRepを読み込み中…",
     "loadingVoter": "投票者を読み込み中…",
-    "loadingPage": "ページを読み込み中…"
+    "loadingPage": "ページを読み込み中…",
+    "goals": {
+      "title": "何をしに来ましたか？",
+      "drepsToExplore": "注目のDRep",
+      "closingSoon": "まもなく締切",
+      "openSurveys": "受付中のアンケート",
+      "closes": "投票締切 {date}",
+      "untitledAction": "無題のアクション",
+      "untitledSurvey": "無題のアンケート",
+      "constitution": "憲法",
+      "constitutionBody": "すべてのガバナンスアクションを評価する基準です。",
+      "readConstitution": "憲法を読む",
+      "delegate": {
+        "title": "委任する",
+        "body": "あなたに代わって投票する人を選びます。"
+      },
+      "follow": {
+        "title": "フォロー",
+        "body": "何が決められているかを確認します。"
+      },
+      "takePart": {
+        "title": "参加する",
+        "body": "あなたの意見を届けましょう。"
+      },
+      "understand": {
+        "title": "理解する",
+        "body": "Cardanoのガバナンスの仕組みを学びます。"
+      },
+      "link": {
+        "directory": "DRep一覧",
+        "delegation": "委任の分析",
+        "actions": "ガバナンスアクション",
+        "proposals": "提案",
+        "votingCenter": "投票センター",
+        "register": "DRepになる",
+        "aboutDreps": "DRepについて",
+        "cip1694": "CIP-1694"
+      }
+    }
   },
   "common": {
     "loading": "読み込み中…",

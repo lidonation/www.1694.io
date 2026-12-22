@@ -610,7 +610,45 @@
     "tryAgain": "Try again",
     "loadingDReps": "Loading DReps…",
     "loadingVoter": "Loading voter…",
-    "loadingPage": "Loading page…"
+    "loadingPage": "Loading page…",
+    "goals": {
+      "title": "What did you come to do?",
+      "drepsToExplore": "DReps to explore",
+      "closingSoon": "Closing soon",
+      "openSurveys": "Open surveys",
+      "closes": "Voting closes {date}",
+      "untitledAction": "Untitled action",
+      "untitledSurvey": "Untitled survey",
+      "constitution": "Constitution",
+      "constitutionBody": "The rules every governance action is assessed against.",
+      "readConstitution": "Read the Constitution",
+      "delegate": {
+        "title": "Delegate",
+        "body": "Choose who votes for you."
+      },
+      "follow": {
+        "title": "Follow",
+        "body": "See what is being decided."
+      },
+      "takePart": {
+        "title": "Take part",
+        "body": "Have your say."
+      },
+      "understand": {
+        "title": "Understand",
+        "body": "Learn how Cardano governance works."
+      },
+      "link": {
+        "directory": "DRep directory",
+        "delegation": "Delegation analytics",
+        "actions": "Governance actions",
+        "proposals": "Proposals",
+        "votingCenter": "Voting Center",
+        "register": "Become a DRep",
+        "aboutDreps": "About DReps",
+        "cip1694": "CIP-1694"
+      }
+    }
   },
   "common": {
     "loading": "Loading…",
