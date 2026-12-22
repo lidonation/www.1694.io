@@ -266,22 +266,28 @@ export class ChatDelivery {
   // is about to be: the same vote, the same notice in the same words, or a followed vote
   // that a delegator notice covers. That notice's key (`voteKey`) names no DRep, so it
   // covers nothing when another DRep voted on the action in the same transaction.
+  // A job is only dropped once the job covering it was sent; while that one is still
+  // pending, claim() skips the repeat instead, so it goes out if the other one parks.
   private dropRepeats(db: EntityManager) {
-    const { job, destination } = this.table;
+    const { job } = this.table;
     return db.query(
       `DELETE FROM ${job} j WHERE j.sent_at IS NULL
       AND (j.claimed_until IS NULL OR j.claimed_until <= now())
-      AND EXISTS (SELECT 1 FROM ${job} k
-        WHERE k.${destination} = j.${destination} AND k.id <> j.id
-        AND (k.sent_at IS NOT NULL OR k.attempts < $1)
-        AND (((k.sent_at IS NOT NULL OR k.id < j.id) AND (k.event_id = j.event_id
-            OR (k.notice_key = j.notice_key AND k.message = j.message)))
-          OR (k.notice_key = 'drep-vote:' || split_part(j.event_id, ':', 2) || ':' || split_part(j.event_id, ':', 4)
+      AND ${this.coveredBy('j', 'k.sent_at IS NOT NULL')}`,
+    );
+  }
+
+  /** SQL: another job `k` of the same chat, matching `kState`, tells what `j` would. */
+  private coveredBy(j: string, kState: string) {
+    const { job, destination } = this.table;
+    return `EXISTS (SELECT 1 FROM ${job} k
+        WHERE k.${destination} = ${j}.${destination} AND k.id <> ${j}.id AND (${kState})
+        AND (((k.sent_at IS NOT NULL OR k.id < ${j}.id) AND (k.event_id = ${j}.event_id
+            OR (k.notice_key = ${j}.notice_key AND k.message = ${j}.message)))
+          OR (k.notice_key = 'drep-vote:' || split_part(${j}.event_id, ':', 2) || ':' || split_part(${j}.event_id, ':', 4)
             AND NOT EXISTS (SELECT 1 FROM notification_adder_vote v
               JOIN notification_adder_vote o ON o.slot = v.slot AND o.action_id = v.action_id AND o.drep <> v.drep
-              WHERE v.id = j.event_id AND split_part(o.id, ':', 2) = split_part(v.id, ':', 2)))))`,
-      [CHAT_MAX_ATTEMPTS],
-    );
+              WHERE v.id = ${j}.event_id AND split_part(o.id, ':', 2) = split_part(v.id, ':', 2)))))`;
   }
 
   // A short transaction under the shared lock: drop jobs whose destination or
@@ -319,6 +325,7 @@ export class ChatDelivery {
           AND attempts < $1 AND (claimed_until IS NULL OR claimed_until <= now())
           AND NOT EXISTS (SELECT 1 FROM ${job} live
             WHERE live.sent_at IS NULL AND live.claimed_until > now())
+          AND NOT ${this.coveredBy('due', 'k.sent_at IS NULL AND k.attempts < $1')}
           AND NOT (due.next_attempt_at > now() - ($4 * interval '1 second')
             AND EXISTS (SELECT 1 FROM notification_adder_vote v
               WHERE v.id = due.event_id AND v.delegators_done_at IS NULL)
