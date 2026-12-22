@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - A searchable Sitemap page at `/sitemap`, linked from the footer (#817).
-- `sitemap.xml` now lists the Sitemap page and the on-chain and off-chain list pages (#817).
+- `sitemap.xml` is now built hourly by the queue and served from a saved copy. It lists every public DRep, governance action, budget proposal, group and entity page, and governance action pages can be indexed (#818).
 - Preferences opens full width, with search, a filter for what you changed and Expand all
 - New preferences: text size, reduce motion, open the AI drafting panel and remember pages you visit
 - Site settings are also kept in one browser database, so they survive cleared local storage

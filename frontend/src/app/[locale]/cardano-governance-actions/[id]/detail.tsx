@@ -51,6 +51,9 @@ export async function generateMetadata({ params }: Props) {
     }
   }
   const metadata = actionFrameMetadata(locale, title, actionPathSegment(id));
+  // A found action is public content; English is the listed language.
+  if (action.kind === 'ok' && locale === 'en')
+    metadata.robots = { index: true, follow: true };
   if (action.kind === 'ok' && action.data.anchor.state === 'match') {
     const description = metaDescription(action.data.anchor.abstract);
     if (description) metadata.description = description;

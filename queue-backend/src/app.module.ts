@@ -8,6 +8,7 @@ import { BudgetUpstreamVotersStore } from './budget-upstream-voters/budget-upstr
 import { BudgetUpstreamVotersWorker } from './budget-upstream-voters/budget-upstream-voters.worker';
 import { BudgetSnapshotWorker } from './budget-snapshots/budget-snapshot.worker';
 import { Module } from '@nestjs/common';
+import { SitemapWorker } from './sitemap/sitemap.worker';
 import { HttpClientModule } from './common/http/shared/http-client.module';
 import { UPSTREAM_TTLS } from './common/http/upstream-ttls';
 import { BullModule } from '@nestjs/bullmq';
@@ -56,6 +57,7 @@ import { OgImagesModule } from './og-images/og-images.module';
       }),
     }),
     BullModule.registerQueue({ name: Queues.BUDGET_SNAPSHOTS }),
+    BullModule.registerQueue({ name: Queues.SITEMAP }),
     BullModule.registerQueue({ name: Queues.WALLET_LINK_PROOF }),
     BullModule.registerQueue({ name: Queues.BUDGET_UPSTREAM_SYNC }),
     BullModule.registerQueue({ name: Queues.BUDGET_UPSTREAM_VOTERS }),
@@ -80,6 +82,7 @@ import { OgImagesModule } from './og-images/og-images.module';
   ],
   providers: [
     BudgetSnapshotWorker,
+    SitemapWorker,
     WalletLinkProofWorker,
     BudgetUpstreamSyncStore,
     CertifiedFreezeStore,

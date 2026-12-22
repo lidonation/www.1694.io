@@ -11,10 +11,20 @@ from urllib.request import build_opener, HTTPRedirectHandler, Request
 import xml.etree.ElementTree as ET
 
 MAX_BYTES = 4 * 1024 * 1024
-MAX_URLS = 217
+MAX_URLS = 50000
 LOCALES = r'(?:en|de|ja|sw|zh|vi)'
 DREP = r'(?:[a-fA-F0-9]{56}|drep(?:_script)?1[a-z0-9]+|drep_always_(?:abstain|no_confidence))'
-PATH = re.compile(rf'/(?:{LOCALES}(?:/dreps(?:/list(?:\?page=2)?)?)?|en/learn/cip-1694|en/dreps/{DREP}(?:/(?:timeline|votes|delegators))?)$')
+SLUG = r'[a-z0-9]+(?:-[a-z0-9]+)*'
+PATH = re.compile(
+    rf'/(?:{LOCALES}(?:/dreps(?:/list)?)?'
+    r'|en/(?:sitemap|learn/cip-1694|learn/cardano-governance-constitution'
+    r'|cardano-governance-surveys'
+    r'|cardano-governance-actions(?:/gov_action1[a-z0-9]+)?'
+    r'|cardano-governance-proposals(?:/[A-Za-z0-9%_.-]+)?'
+    rf'|cardano-mbos-groups(?:/{SLUG})?'
+    rf'|cardano-treasury-funded-entities(?:/{SLUG})?'
+    rf'|dreps/{DREP}(?:/(?:timeline|votes|delegators))?))$'
+)
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -31,6 +41,18 @@ def fetch(url):
         if len(data) > MAX_BYTES:
             raise ValueError(f'Response exceeds bounded read: {url}')
         return data, dict(response.headers)
+
+
+def index(data, origin):
+    root = ET.fromstring(data)
+    ns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+    if root.tag != ns + 'sitemapindex':
+        raise ValueError('Expected sitemap index')
+    urls = [node.text for node in root.findall(f'{ns}sitemap/{ns}loc')]
+    child = re.compile(re.escape(origin) + r'/sitemaps/[a-z-]+-\d+\.xml')
+    if not urls or not all(url and child.fullmatch(url) for url in urls):
+        raise ValueError('Empty or ineligible sitemap index')
+    return urls
 
 
 def inventory(data, origin):
@@ -99,7 +121,7 @@ def run():
     if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password or parsed.path or parsed.query or parsed.fragment:
         parser.error('origin must be an HTTPS origin without path, credentials or query')
     xml, _ = fetch(args.origin + '/sitemap.xml')
-    urls = inventory(xml, args.origin)
+    urls = [url for child in index(xml, args.origin) for url in inventory(fetch(child)[0], args.origin)]
     robots, _ = fetch(args.origin + '/robots.txt')
     robots_signals(robots.decode('utf-8'), args.origin, args.baseline_robots.read_text())
 
@@ -107,8 +129,9 @@ def run():
         html, headers = fetch(url)
         page_signals(html.decode('utf-8'), headers, url)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        list(pool.map(verify, urls))
-    print(f'PASS: {len(urls)} canonical direct-200 indexable URLs; edge robots controls preserved.')
+        # A spread sample: every address would be a crawl of the whole site.
+        list(pool.map(verify, urls[::max(1, len(urls) // 200)]))
+    print(f'PASS: {len(urls)} listed URLs, sampled ones canonical, direct-200 and indexable; edge robots controls preserved.')
 
 
 def main():

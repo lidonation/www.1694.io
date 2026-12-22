@@ -35,6 +35,7 @@ describe('recurring jobs', () => {
       budgetSnapshots,
       walletLinkProof,
       budgetUpstreamSync,
+      queue(),
       opener().open,
     );
     await service.scheduleRecurringJobs();
@@ -75,7 +76,13 @@ describe('recurring jobs', () => {
 
   it('removes the scheduler of every retired chain-sync queue and closes it', async () => {
     const { open, opened } = opener();
-    const service = new JobSchedulerService(queue(), queue(), queue(), open);
+    const service = new JobSchedulerService(
+      queue(),
+      queue(),
+      queue(),
+      queue(),
+      open,
+    );
     await service.retireChainSyncSchedulers();
     expect([...opened.keys()]).toEqual([...RETIRED_QUEUES]);
     for (const [name, q] of opened) {
@@ -98,6 +105,7 @@ describe('recurring jobs', () => {
       budgetSnapshots,
       walletLinkProof,
       budgetUpstreamSync,
+      queue(),
       open,
     );
     await service.onModuleInit();
@@ -119,6 +127,7 @@ it.each([undefined, 'false', '1'])(
       queue(),
       wallet,
       budget,
+      queue(),
       opener().open,
     ).scheduleRecurringJobs();
     expect(budget.removeJobScheduler).toHaveBeenCalledWith(

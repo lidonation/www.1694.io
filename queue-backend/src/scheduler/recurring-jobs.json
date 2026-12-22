@@ -22,5 +22,13 @@
     "pattern": "0 * * * *",
     "data": {},
     "opts": { "removeOnComplete": 24, "removeOnFail": 24 }
+  },
+  {
+    "queue": "sitemap",
+    "id": "sitemap-recurring",
+    "name": "sitemap-job",
+    "pattern": "25 * * * *",
+    "data": {},
+    "opts": { "removeOnComplete": 24, "removeOnFail": 24 }
   }
 ]

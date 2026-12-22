@@ -13,8 +13,8 @@ class SitemapCheck(unittest.TestCase):
     def test_inventory_and_private_paths(self):
         def xml(path):
             return f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{ORIGIN}{path}</loc></url></urlset>'.encode()
-        self.assertEqual(check.inventory(xml('/en/dreps/list?page=2'), ORIGIN), [ORIGIN + '/en/dreps/list?page=2'])
-        for path in ['/en/dreps/workflow/profile/new', '/en/dreps/abc/notes', '/en/analytics', '/en/dreps/list?s=private', '/de/learn/cip-1694']:
+        self.assertEqual(check.inventory(xml('/en/cardano-governance-actions/gov_action1abc'), ORIGIN), [ORIGIN + '/en/cardano-governance-actions/gov_action1abc'])
+        for path in ['/en/dreps/workflow/profile/new', '/en/dreps/abc/notes', '/en/analytics', '/en/voters/abc', '/en/dreps/list?s=private', '/de/learn/cip-1694']:
             with self.assertRaises(ValueError):
                 check.inventory(xml(path), ORIGIN)
         with self.assertRaises(ValueError):
