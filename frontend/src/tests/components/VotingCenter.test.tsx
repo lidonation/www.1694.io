@@ -490,7 +490,7 @@ test('a visitor can read public actions before selecting a voting role', async (
     expect.stringContaining('/cardano-governance-actions/public-action'),
   );
   expect(
-    screen.queryByRole('button', { name: 'Choose your role' }),
+    screen.queryByRole('button', { name: 'Sign into one or more roles' }),
   ).not.toBeInTheDocument();
   expect(
     within(screen.getByRole('table')).getAllByRole('columnheader'),
@@ -506,7 +506,7 @@ test('a visitor can read public actions before selecting a voting role', async (
 test('direct vote entry asks visitors to choose a role and lets them return to read view', async () => {
   renderPage(<VotePage />);
   expect(
-    await screen.findByRole('button', { name: 'Choose your role' }),
+    await screen.findByRole('button', { name: 'Sign into one or more roles' }),
   ).toBeVisible();
   expect(screen.queryByRole('radio')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Read view' }));
@@ -756,7 +756,7 @@ test('queue tiles show vote readiness from the ballot on the server, not this br
 test('a signed-out visitor is sent to the wallet menu role picker, not an on-page form', async () => {
   renderPage(<VotingCenter />);
   fireEvent.click(
-    await screen.findByRole('button', { name: 'Choose your role' }),
+    await screen.findByRole('button', { name: 'Sign into one or more roles' }),
   );
   expect(getRoleMenuState()).toMatchObject({ menuOpen: true, view: 'roles' });
   expect(screen.queryByLabelText('Role credential')).not.toBeInTheDocument();
@@ -836,7 +836,7 @@ test('a verified role from another account is ended when a different account sig
   api.delete.mockResolvedValue({});
   renderPage(<VotingCenter />);
   expect(
-    await screen.findByRole('button', { name: 'Choose your role' }),
+    await screen.findByRole('button', { name: 'Sign into one or more roles' }),
   ).toBeInTheDocument();
   expect(api.delete).toHaveBeenCalledOnce();
   expect(
@@ -882,7 +882,7 @@ test('a signed-in wallet verifies its role in the global popup without a second 
   };
   stubRoleProof();
   renderWithRolePopup();
-  await screen.findByRole('button', { name: 'Choose your role' });
+  await screen.findByRole('button', { name: 'Sign into one or more roles' });
   act(() => startRoleSignIn('delegator'));
   const dialog = await screen.findByRole('dialog', {
     name: 'Sign in as a Cardanizen / Stakeholder',
@@ -1398,7 +1398,7 @@ test('signing out shows the sign-in; a failed sign-out keeps what the server sti
     screen.getByRole('button', { name: 'Sign out / switch wallet' }),
   );
   expect(
-    await screen.findByRole('button', { name: 'Choose your role' }),
+    await screen.findByRole('button', { name: 'Sign into one or more roles' }),
   ).toBeInTheDocument();
 });
 
