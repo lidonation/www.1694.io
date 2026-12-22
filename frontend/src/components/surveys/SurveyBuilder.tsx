@@ -158,7 +158,7 @@ export function SurveyBuilder() {
       ) : !session.data ? (
         <Alert kind="info" title={t('signInRequired')}>
           <Button type="button" onClick={() => openWalletMenu('roles')}>
-            {t('signIn')}
+            {t('signInRoles')}
           </Button>
         </Alert>
       ) : (
