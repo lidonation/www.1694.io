@@ -24,6 +24,7 @@ const serverSnapshot: PreferencesSnapshot = Object.freeze({
 });
 let snapshot = serverSnapshot;
 let initialized = false;
+let restoring: Promise<void> | undefined;
 let pendingReset = false;
 let changes = 0;
 let media: MediaQueryList | undefined;
@@ -151,7 +152,7 @@ function syncWithDatabase() {
     return;
   }
   const before = changes;
-  readSetting(PREFERENCES_KEY)
+  restoring = readSetting(PREFERENCES_KEY)
     .then((entry) => {
       const overrides = overridesIn(entry);
       if (
@@ -161,7 +162,10 @@ function syncWithDatabase() {
       )
         updatePreferences(overrides);
     })
-    .catch(() => {});
+    .catch(() => {})
+    .finally(() => {
+      restoring = undefined;
+    });
 }
 
 function saveToDatabase(entry: Record<string, unknown> | null) {
@@ -271,6 +275,12 @@ export function canShowAdaHandles(dispatch = false) {
   } catch {
     return false;
   }
+}
+
+/** Pending while the settings database may still give preferences back. */
+export function preferencesRestore() {
+  initialize();
+  return restoring;
 }
 
 /** For code outside React, which may run before any component subscribes. */

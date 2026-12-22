@@ -17,7 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Turning off "Remember pages you visit" also covers a page opened before preferences have loaded
+- Turning off "Remember pages you visit" also covers a page opened before preferences have loaded, or while they are being restored from the settings database
+- A switch reached by keyboard in Preferences no longer sits under the sticky search
 - Reduce motion also applies to the link that jumps to a proposal's comments
 - Searching preferences works on devices set to Turkish
 
