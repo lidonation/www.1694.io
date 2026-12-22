@@ -1,24 +1,27 @@
+import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import {
   adaValue,
-  avatar,
   column,
   countValue,
   epochValue,
   figureSlot,
+  logoTile,
   ogFrame,
   row,
   spacer,
   statusChip,
   title,
 } from '../kit';
+import { inlineImage } from '../inline-image';
 import { defineOgType } from '../og-type';
 import { FUNDED_ENTITY_OG_THROTTLE_MS } from '../queue';
 import { sourceApi } from './governance-action';
 
 /**
  * Treasury-funded entity and MBO group preview images (#798), drawn to the
- * Penpot board "OG — Funded entity" (#790): initials, a chip naming it an MBO
+ * Penpot board "OG — Funded entity" (#790): its logo as on its profile page
+ * (initials without one), a chip naming it an MBO
  * group or a treasury-funded entity, the name over its kind, then the total
  * it has received from the treasury (since its first payout epoch) and its
  * latest payout. An MBO group linked to an entity shares that entity's image;
@@ -51,6 +54,13 @@ export const fundedEntitySource = z.object({
     name: z.object({ value: z.string().min(1) }),
     // A kind added later draws no subtitle rather than failing the render.
     kind: z.object({ value: z.string() }),
+    logo: z
+      .object({
+        value: z
+          .object({ dark: z.string(), icon: z.string().nullish() })
+          .nullish(),
+      })
+      .nullish(),
   }),
   alsoOn1694: z.object({ groups: z.array(z.object({ slug: z.string() })) }),
 });
@@ -86,6 +96,8 @@ export type Payout = { epoch: number; lovelace: bigint };
 /** Exactly what the image draws; the content hash covers this and nothing else. */
 export type FundedEntityOg = {
   name: string;
+  /** The dark-theme logo as an inline image, or null to draw initials. */
+  logo: string | null;
   /** `MBO group` when a funding group page links the entity, else `Treasury-funded`. */
   chip: string;
   kind: string | null;
@@ -127,9 +139,11 @@ export function fundedEntityOg(
   entity: FundedEntitySource,
   payouts: readonly Payout[],
   sharedPayouts = 0,
+  logo: string | null = null,
 ): FundedEntityOg {
   const base = {
     name: entity.identity.name.value.trim(),
+    logo,
     chip: entity.alsoOn1694.groups.length ? 'MBO group' : 'Treasury-funded',
     kind: Object.hasOwn(KIND_LABEL, entity.identity.kind.value)
       ? KIND_LABEL[entity.identity.kind.value]
@@ -179,7 +193,7 @@ export function renderFundedEntity(data: FundedEntityOg) {
     section: 'Funded entity',
     children: [
       row(
-        avatar({ name: data.name }),
+        logoTile({ name: data.name, src: data.logo }),
         column(statusChip(data.chip, 'info'), title(data.name, data.kind)),
       ),
       spacer(),
@@ -209,6 +223,8 @@ export type FundedEntityReader = {
   action(id: string): Promise<PayoutActionSource | null>;
   /** Every published entity slug, for the daily sweep. */
   slugs(): Promise<string[]>;
+  /** The logo at a site path as an inline image; null when it cannot be drawn. */
+  logo(path: string): Promise<string | null>;
 };
 
 const TIE_PAGE_SIZE = 100;
@@ -228,13 +244,38 @@ const directoryPage = z.object({
   totalPages: z.number().int().nonnegative(),
 });
 
+const LOGO_TIMEOUT_MS = 10_000;
+/** The two places the site publishes entity logos (its `entityLogoUrl`). */
+const CATALOGUE_LOGO =
+  /^\/images\/funding-groups\/[a-z0-9-]+\.(?:png|svg|webp)$/;
+const UPLOADED_LOGO =
+  /^\/entity-logos\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+
 export function backendFundedEntityReader(
   base = () => process.env.OG_SOURCE_API_URL,
   fetcher: typeof fetch = fetch,
+  site = () => process.env.OG_SITE_URL,
 ): FundedEntityReader {
   const get = sourceApi(base, fetcher);
   const entityPath = (slug: string) => `/entities/${encodeURIComponent(slug)}`;
   return {
+    async logo(path) {
+      // Uploaded logos come from the API; catalogue logos ship with the site.
+      const catalogue = CATALOGUE_LOGO.test(path);
+      if (!catalogue && !UPLOADED_LOGO.test(path)) return null;
+      const root = (catalogue ? site() : base())?.replace(/\/$/, '');
+      if (!root) return null;
+      try {
+        const response = await fetcher(`${root}${path}`, {
+          redirect: 'error',
+          signal: AbortSignal.timeout(LOGO_TIMEOUT_MS),
+        });
+        return await inlineImage(response, { svg: catalogue });
+      } catch {
+        // A missing logo draws initials; the figures still render.
+        return null;
+      }
+    },
     async entity(slug) {
       const body = await get(entityPath(slug));
       // A retired alias answers `{ slug, redirected }`: its image is the target's.
@@ -296,9 +337,21 @@ export function fundedEntityType(
         const payout = action && payoutOf(action);
         if (payout) payouts.push(payout);
       }
-      return fundedEntityOg(entity, payouts, shared);
+      // The square icon fills the tile better than a wide wordmark.
+      // The wide logo stands in when the icon is in a format the card cannot draw.
+      const mark = entity.identity.logo?.value;
+      let logo: string | null = null;
+      for (const path of new Set([mark?.icon, mark?.dark])) {
+        if (path) logo = await reader.logo(path);
+        if (logo) break;
+      }
+      return fundedEntityOg(entity, payouts, shared, logo);
     },
-    hashInput: (data) => data,
+    // Hashed by content, so a new file at the same path re-renders.
+    hashInput: ({ logo, ...figures }) => ({
+      ...figures,
+      logo: logo ? createHash('sha256').update(logo).digest('hex') : null,
+    }),
     cadence: {
       throttleMs: FUNDED_ENTITY_OG_THROTTLE_MS,
       // Entities keep receiving payouts, so none is ever frozen.

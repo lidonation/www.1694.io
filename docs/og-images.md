@@ -19,6 +19,10 @@ monitored and how to check previews on the platforms people share to.
    the current hash. A new hash is a new URL, so platforms that cache by URL
    fetch the new image.
 
+Funded entity cards draw the entity's logo: uploaded logos come from the backend,
+catalogue logos from the frontend at `OG_SITE_URL`. A logo that is missing or is
+not a PNG, JPEG or catalogue SVG draws initials instead.
+
 A render that cannot read its source fails and retries (three attempts); the page
 keeps its last image, or the branded fallback card when there is none.
 

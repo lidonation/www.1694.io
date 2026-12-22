@@ -22,6 +22,11 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: {{ .Values.networkPolicy.gatewayNamespace }}
+        # The OG worker reads catalogue entity logos from the site (OG_SITE_URL).
+        - podSelector:
+            matchLabels:
+              app: "nestjs"
+              service: "{{ .Values.queue.labels.service }}"
       ports:
         - port: 3000
           protocol: TCP
