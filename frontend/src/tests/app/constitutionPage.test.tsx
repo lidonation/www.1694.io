@@ -818,6 +818,8 @@ test('an incomplete comparison explains how to choose versions with a titled not
     .getByText('Choose a From and a To version to start the comparison.')
     .closest('[role="status"]');
   expect(notice).toHaveTextContent('Choose versions to compare');
+  const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
+  expect(within(crumbs).getByText('Learn')).toBeInTheDocument();
 });
 
 test('a compared hash mismatch keeps both the notice title and original-check instruction', async () => {

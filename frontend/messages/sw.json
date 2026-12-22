@@ -481,6 +481,7 @@
     "proposals": "Mapendekezo",
     "analytics": "Takwimu",
     "pulse": "Mapigo",
+    "learn": "Jifunze",
     "offChain": "Nje ya mnyororo",
     "onChain": "Kwenye mnyororo",
     "surveys": "Tafiti na Kura",
@@ -670,7 +671,7 @@
       },
       "link": {
         "directory": "Orodha ya DRep",
-        "delegation": "Takwimu za ukasimu",
+        "delegation": "Takwimu za ukabidhi",
         "actions": "Hatua za utawala",
         "proposals": "Mapendekezo",
         "votingCenter": "Kituo cha Kupiga Kura",

@@ -13,7 +13,7 @@ export function PulsePreview() {
   const t = useTranslations('shell.exploreMenu');
   const votes = useTranslations('governanceReference.vote');
   const locale = useLocale();
-  const now = useNow();
+  const now = useNow({ updateInterval: 60_000 });
   const { data, isPending } = useGetHomeActivityQuery();
 
   if (isPending)
@@ -39,7 +39,13 @@ export function PulsePreview() {
       return label ? [{ item, label }] : [];
     })
     .slice(0, PREVIEW_ROWS);
-  if (!rows.length) return <p className="explore-pulse-note">{t('empty')}</p>;
+  // An unreadable source means events are missing, not that there are none.
+  if (!rows.length)
+    return (
+      <p className="explore-pulse-note">
+        {t(data.unavailable?.length ? 'failed' : 'empty')}
+      </p>
+    );
 
   return (
     <ul className="explore-pulse-rows">
@@ -48,7 +54,7 @@ export function PulsePreview() {
           <span className="min-w-0">
             {item.drep && (
               <span className="block truncate font-semibold">
-                {item.drep.name ?? t('unnamed')}
+                {item.drep.name?.trim() || t('unnamed')}
               </span>
             )}
             <span className="block truncate">{label}</span>

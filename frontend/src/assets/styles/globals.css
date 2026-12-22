@@ -589,8 +589,11 @@ table.dreps-table .drep_always_no_confidence > td {
 .explore-link-icon {
   display: inline-flex;
   flex-shrink: 0;
-  margin-block-start: 2px;
   color: var(--action-primary);
+}
+/* Panel labels can wrap, so their icon sits on the first line. */
+.explore-link .explore-link-icon {
+  margin-block-start: 2px;
 }
 .explore-own-pages {
   border-top: 1px solid var(--border-subtle);

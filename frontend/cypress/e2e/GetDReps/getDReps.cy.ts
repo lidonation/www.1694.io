@@ -9,10 +9,10 @@ describe('DRep directory public navigation', () => {
       cy.get('[data-testid^="drep-id-"]')
         .filter(':visible')
         .should('have.length.greaterThan', 0);
-      cy.get('header nav a[aria-label]').should(
+      cy.get('header nav a[aria-current="page"]').should(
         'have.attr',
         'href',
-        `/${locale}`,
+        `/${locale}/dreps/list`,
       );
     });
   }
