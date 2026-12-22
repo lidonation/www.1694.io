@@ -11,10 +11,13 @@ from urllib.request import build_opener, HTTPRedirectHandler, Request
 import xml.etree.ElementTree as ET
 
 MAX_BYTES = 4 * 1024 * 1024
-MAX_URLS = 217
+# 224 fixed and DRep addresses plus every published entity and group.
+MAX_URLS = 5000
 LOCALES = r'(?:en|de|ja|sw|zh|vi)'
 DREP = r'(?:[a-fA-F0-9]{56}|drep(?:_script)?1[a-z0-9]+|drep_always_(?:abstain|no_confidence))'
-PATH = re.compile(rf'/(?:{LOCALES}(?:/dreps(?:/list(?:\?page=2)?)?)?|en/learn/cip-1694|en/dreps/{DREP}(?:/(?:timeline|votes|delegators))?)$')
+SLUG = r'[a-z0-9]+(?:-[a-z0-9]+)*'
+ENGLISH = rf'(?:sitemap|learn/(?:cip-1694|cardano-governance-constitution)|cardano-governance-(?:actions|proposals|surveys)|(?:cardano-treasury-funded-entities|cardano-mbos-groups)(?:/{SLUG})?)'
+PATH = re.compile(rf'/(?:{LOCALES}(?:/dreps(?:/list(?:\?page=2)?)?)?|en/{ENGLISH}|en/dreps/{DREP}(?:/(?:timeline|votes|delegators))?)$')
 
 
 class NoRedirect(HTTPRedirectHandler):

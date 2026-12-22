@@ -42,7 +42,7 @@ describe('public sitemap inventory', () => {
     );
     expect(
       urls.some((url) =>
-        /unknown|notes|workflow|analytics|voters|\?/.test(url!),
+        /unknown|notes|workflow|analytics|proposals\/|voters|\?/.test(url!),
       ),
     ).toBe(false);
     expect(urls).not.toContain('https://www.1694.io/de/learn/cip-1694');
