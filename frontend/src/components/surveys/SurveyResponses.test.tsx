@@ -137,3 +137,47 @@ test('uses the reason code, not English service text, on a Japanese page', async
     screen.queryByText(/Unsupported version|Signer is not/),
   ).not.toBeInTheDocument();
 });
+
+test('one question: rows show the answer and point out your own, with filters a click away', async () => {
+  const mine = 'e'.repeat(56);
+  const row = (hash: string, tx_index: number, text: string) => ({
+    tx_hash: null,
+    tx_index,
+    response_index: 0,
+    slot: 899,
+    epoch: 10,
+    status: 'counted' as const,
+    role: 3,
+    credential: { kind: 0 as const, hash },
+    reason: null,
+    reason_text: null,
+    answers: [{ question: 0, text }],
+    rationale: null,
+  });
+  vi.mocked(getSurveyResponses).mockResolvedValue({
+    next_cursor: null,
+    reasons: [],
+    unreadable: [],
+    data: [
+      row(mine, 0, 'No'),
+      { ...row(secretCredential, 1, 'Yes'), status: 'replaced' },
+    ],
+  });
+  render(
+    <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <QueryClientProvider client={new QueryClient()}>
+        <SurveyResponses survey={survey} single mine={mine} />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+  const list = await screen.findByRole('list', { name: 'Survey responses' });
+  const [own, other] = within(list).getAllByRole('listitem');
+  expect(own).toHaveTextContent(/You.*No/);
+  expect(own).not.toHaveTextContent('Counted');
+  expect(other).toHaveTextContent(/Yes.*Replaced/);
+  expect(other).not.toHaveTextContent('You');
+  const role = () => screen.queryByRole('combobox', { name: /Role/ });
+  expect(role()).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Filter' }));
+  expect(role()).toBeVisible();
+});

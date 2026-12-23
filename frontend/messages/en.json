@@ -91,13 +91,12 @@
       "unknown": "The gateway reported an unrecognized reason"
     },
     "transaction": "Transaction",
-    "noCredential": "No credential"
+    "noCredential": "No credential",
+    "filter": "Filter",
+    "you": "You",
+    "none": "Nobody has answered yet."
   },
   "surveyResults": {
-    "analytics": "Survey analytics",
-    "received": "Received",
-    "included": "Counted",
-    "excluded": "Not counted",
     "answerRate": "Answer rate",
     "skipped": "Skipped",
     "responses": "Answered",
@@ -128,9 +127,6 @@
     "gatewayUnavailable": "Survey results are unavailable",
     "retry": "Try again",
     "loading": "Loading survey results…",
-    "roleTabs": "Result roles",
-    "allRoles": "All roles",
-    "roleCount": "{role} {n}",
     "unknownRole": "Role {role, number}",
     "roles": {
       "drep": "DReps",
@@ -198,7 +194,20 @@
     "showRatings": "Show how each option was rated",
     "hideRatings": "Hide how each option was rated",
     "answersOf": "{n, number} of {total, number} answers ({share})",
-    "stakeUnavailable": "Stake weighting is not available for this survey right now, so each credential counts once."
+    "stakeUnavailable": "Stake weighting is not available for this survey right now, so each credential counts once.",
+    "leadOption": "“{option}” leads among {roles}.",
+    "leadTied": "Tied among {roles}.",
+    "leadOnly": "One answer counted: “{option}”.",
+    "emptyRoles": "No answers counted yet from {roles}.",
+    "howCounted": "How answers are counted",
+    "rolesInline": {
+      "drep": "DReps",
+      "pool": "stake pools",
+      "committee": "committee members",
+      "stakeholder": "stakeholders",
+      "keyholder": "keyholders"
+    },
+    "role": "Role"
   },
   "surveyDetail": {
     "answerSubmission": {
@@ -431,9 +440,11 @@
     "json": "Raw JSON",
     "cbor": "Raw CBOR",
     "facts": "Survey details",
-    "jump": "On this page",
     "whoAnswered": "Who answered",
-    "record": "On-chain record"
+    "record": "On-chain record",
+    "about": "About this survey",
+    "closesOn": "Closes {date}",
+    "readAction": "Read the governance action"
   },
   "votingFees": {
     "title": "Transaction fee",

@@ -164,6 +164,8 @@ function page(
 }
 
 const show = (...args: Parameters<typeof page>) => render(page(...args));
+const openRecord = () =>
+  fireEvent.click(screen.getByRole('heading', { name: 'On-chain record' }));
 
 test.each([
   ['owner', fixture.owner.hash, 614, true, undefined],
@@ -197,7 +199,10 @@ test.each([
     expect(
       Boolean(screen.queryByRole('button', { name: 'Cancel survey' })),
     ).toBe(allowed);
-    if (reason) expect(screen.getByText(reason)).toBeVisible();
+    if (reason) {
+      openRecord();
+      expect(screen.getByText(reason)).toBeVisible();
+    }
   },
 );
 
@@ -358,6 +363,7 @@ test('keeps the instructions and access visible, with no tab to open first', () 
   expect(screen.getByText(`Survey overview. ${instructions}`)).toBeVisible();
   expect(screen.getByText('View only')).toBeVisible();
   expect(screen.getByText('End of epoch 614')).toBeVisible();
+  openRecord();
   expect(screen.getByText('Copy survey reference')).toBeVisible();
   expect(screen.queryByText('Read more')).toBeNull();
 });
@@ -400,16 +406,11 @@ test('shows results, responses and the on-chain record on one page', () => {
   expect(
     answered.compareDocumentPosition(record) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
-  for (const [name, id] of [
-    ['Who answered', 'survey-responses'],
-    ['On-chain record', 'survey-record'],
-  ]) {
-    expect(screen.getByRole('link', { name })).toHaveAttribute(
-      'href',
-      `#${id}`,
-    );
-    expect(document.getElementById(id)).toBeInTheDocument();
-  }
+  // Reference material waits, one line each, below what people answered.
+  const cbor = screen.getByText('deadbeef');
+  expect(cbor).not.toBeVisible();
+  openRecord();
+  expect(screen.getByText('Raw CBOR')).toBeVisible();
 });
 
 test('shows numbered read-only questions and does not interpret survey text as markup or links', () => {
@@ -552,6 +553,7 @@ test('Definition shows the CIP registry identifier and gateway fields', () => {
   expect(screen.getByText(/"slot": 98765/)).toHaveTextContent(
     '"owner_proven": true',
   );
+  openRecord();
   fireEvent.click(screen.getByText('Question methods'));
   expect(
     screen.getByText('urn:cardano:poll-method:single-choice:v2'),
@@ -591,9 +593,11 @@ test('loads the tally once and uses verified presentation labels', async () => {
     { content_anchor: { url: 'https://example.com/survey', hash } },
     'verified',
   );
-  expect(await screen.findByText('1 · 100%')).toBeVisible();
   expect(
-    screen.getByRole('heading', { name: '1. Verified prompt' }),
+    await screen.findByText('One answer counted: “Verified option”.'),
+  ).toBeVisible();
+  expect(
+    screen.getByRole('heading', { name: 'Verified prompt' }),
   ).toBeVisible();
   expect(read).toHaveBeenCalledTimes(1);
 });
@@ -1323,3 +1327,20 @@ test.each([
       );
   },
 );
+
+test('names our own poll by its action and links to it, keeping the full title without a name', () => {
+  const heading = () => screen.getByRole('heading', { level: 1 });
+  const { rerender } = show(
+    { ...ownPoll, action_title: 'Fund the treasury' },
+    'verified',
+  );
+  expect(heading()).toHaveTextContent(/^Fund the treasury$/);
+  expect(
+    screen.getByRole('link', { name: 'Read the governance action' }),
+  ).toHaveAttribute(
+    'href',
+    expect.stringContaining('/cardano-governance-actions/gov_action1'),
+  );
+  rerender(page(ownPoll, 'verified'));
+  expect(heading()).toHaveTextContent(ownPoll.title);
+});

@@ -107,6 +107,8 @@ export function SurveyQuestionCard({
   definition,
   groups,
   rule,
+  lead,
+  single,
   open,
   onToggle,
   children,
@@ -114,6 +116,10 @@ export function SurveyQuestionCard({
   definition: ResultDefinition;
   groups: Group[];
   rule?: ReactNode;
+  // The result in one sentence, for a question that has one.
+  lead?: ReactNode;
+  // The survey's only question: always open, with its result as the headline.
+  single?: boolean;
   open: boolean;
   onToggle: () => void;
   children: ReactNode;
@@ -134,6 +140,23 @@ export function SurveyQuestionCard({
       },
     ];
   });
+  if (single)
+    return (
+      <article className="border-border-subtle bg-surface-raised space-y-5 rounded-lg border p-4 md:p-6">
+        <div>
+          <h2 className="text-text-secondary wrap-anywhere">
+            {definition.prompt || t('question', { n: number })}
+          </h2>
+          {lead && (
+            <p className="type-title-lg mt-1 text-balance wrap-anywhere empty:hidden">
+              {lead}
+            </p>
+          )}
+        </div>
+        {rule && <div className="text-text-secondary">{rule}</div>}
+        {children}
+      </article>
+    );
   return (
     <article className="border-border-subtle bg-surface-raised rounded-lg border">
       <h3 className="type-title-sm wrap-anywhere">
@@ -172,6 +195,11 @@ export function SurveyQuestionCard({
         {open && (
           <>
             {rule && <div className="text-text-secondary -mt-2">{rule}</div>}
+            {lead && (
+              <p className="type-body-large wrap-anywhere empty:hidden">
+                {lead}
+              </p>
+            )}
             {children}
           </>
         )}

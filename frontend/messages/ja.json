@@ -91,13 +91,12 @@
       "unknown": "ゲートウェイが不明な理由を返しました"
     },
     "transaction": "トランザクション",
-    "noCredential": "認証情報なし"
+    "noCredential": "認証情報なし",
+    "filter": "絞り込み",
+    "you": "あなた",
+    "none": "まだ誰も回答していません。"
   },
   "surveyResults": {
-    "analytics": "アンケート分析",
-    "received": "受信済み",
-    "included": "集計済み",
-    "excluded": "集計対象外",
     "answerRate": "回答率",
     "skipped": "スキップ",
     "responses": "回答済み",
@@ -128,9 +127,6 @@
     "gatewayUnavailable": "アンケートの結果を利用できません",
     "retry": "再試行",
     "loading": "アンケートの結果を読み込んでいます…",
-    "roleTabs": "結果の役割",
-    "allRoles": "すべての役割",
-    "roleCount": "{role} {n}",
     "unknownRole": "役割{role, number}",
     "roles": {
       "drep": "DRep",
@@ -198,7 +194,20 @@
     "showRatings": "各選択肢の評価の内訳を表示",
     "hideRatings": "各選択肢の評価の内訳を非表示",
     "answersOf": "{total, number}件中{n, number}件の回答（{share}）",
-    "stakeUnavailable": "現在このアンケートではステークによる重み付けを利用できないため、認証情報ごとに1票として集計しています。"
+    "stakeUnavailable": "現在このアンケートではステークによる重み付けを利用できないため、認証情報ごとに1票として集計しています。",
+    "leadOption": "{roles}では「{option}」が最多です。",
+    "leadTied": "{roles}では同数です。",
+    "leadOnly": "集計された回答は1件：「{option}」。",
+    "emptyRoles": "{roles}からの集計済みの回答はまだありません。",
+    "howCounted": "回答の集計方法",
+    "rolesInline": {
+      "drep": "DRep",
+      "pool": "ステークプール",
+      "committee": "委員会メンバー",
+      "stakeholder": "ステークホルダー",
+      "keyholder": "鍵保有者"
+    },
+    "role": "役割"
   },
   "surveyDetail": {
     "answerSubmission": {
@@ -431,9 +440,11 @@
     "json": "生のJSON",
     "cbor": "生のCBOR",
     "facts": "アンケートの詳細",
-    "jump": "このページの内容",
     "whoAnswered": "回答者",
-    "record": "オンチェーン記録"
+    "record": "オンチェーン記録",
+    "about": "このアンケートについて",
+    "closesOn": "{date}に終了",
+    "readAction": "ガバナンスアクションを読む"
   },
   "votingFees": {
     "title": "取引手数料",

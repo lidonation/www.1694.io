@@ -103,6 +103,14 @@ export function optionIds(
   return [...ids].sort((a, b) => a - b);
 }
 
+// The options with the highest score; none when nothing scored.
+export function leaders(scores: Record<string, number>) {
+  const best = Math.max(0, ...Object.values(scores));
+  return best > 0
+    ? Object.keys(scores).filter((id) => scores[id] === best)
+    : [];
+}
+
 const weightSources = [
   'drep_voting_power',
   'pool_active_stake',

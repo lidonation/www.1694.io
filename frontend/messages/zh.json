@@ -91,13 +91,12 @@
       "unknown": "网关报告了无法识别的原因"
     },
     "transaction": "交易",
-    "noCredential": "无凭证"
+    "noCredential": "无凭证",
+    "filter": "筛选",
+    "you": "您",
+    "none": "还没有人作答。"
   },
   "surveyResults": {
-    "analytics": "问卷分析",
-    "received": "已收到",
-    "included": "已计入",
-    "excluded": "未计入",
     "answerRate": "回答率",
     "skipped": "已跳过",
     "responses": "已回答",
@@ -128,9 +127,6 @@
     "gatewayUnavailable": "调查结果不可用",
     "retry": "重试",
     "loading": "正在加载调查结果…",
-    "roleTabs": "结果角色",
-    "allRoles": "所有角色",
-    "roleCount": "{role} {n}",
     "unknownRole": "角色 {role, number}",
     "roles": {
       "drep": "DRep",
@@ -198,7 +194,20 @@
     "showRatings": "显示每个选项的评分情况",
     "hideRatings": "隐藏每个选项的评分情况",
     "answersOf": "{total, number} 份回答中的 {n, number} 份（{share}）",
-    "stakeUnavailable": "此调查目前无法按质押量加权，因此每个凭证计为一次。"
+    "stakeUnavailable": "此调查目前无法按质押量加权，因此每个凭证计为一次。",
+    "leadOption": "在{roles}中，“{option}”领先。",
+    "leadTied": "在{roles}中票数持平。",
+    "leadOnly": "已计入一份回答：“{option}”。",
+    "emptyRoles": "尚无来自{roles}的计入回答。",
+    "howCounted": "回答的统计方式",
+    "rolesInline": {
+      "drep": "DRep",
+      "pool": "权益池",
+      "committee": "委员会成员",
+      "stakeholder": "权益持有者",
+      "keyholder": "密钥持有者"
+    },
+    "role": "角色"
   },
   "surveyDetail": {
     "answerSubmission": {
@@ -431,9 +440,11 @@
     "json": "原始 JSON",
     "cbor": "原始 CBOR",
     "facts": "调查详情",
-    "jump": "本页内容",
     "whoAnswered": "谁已作答",
-    "record": "链上记录"
+    "record": "链上记录",
+    "about": "关于此调查",
+    "closesOn": "{date} 截止",
+    "readAction": "阅读治理行动"
   },
   "votingFees": {
     "title": "交易费用",

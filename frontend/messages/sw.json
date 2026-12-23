@@ -91,13 +91,12 @@
       "unknown": "Lango limeripoti sababu isiyojulikana"
     },
     "transaction": "Muamala",
-    "noCredential": "Hakuna kitambulisho"
+    "noCredential": "Hakuna kitambulisho",
+    "filter": "Chuja",
+    "you": "Wewe",
+    "none": "Hakuna aliyejibu bado."
   },
   "surveyResults": {
-    "analytics": "Uchambuzi wa utafiti",
-    "received": "Yaliyopokelewa",
-    "included": "Yaliyohesabiwa",
-    "excluded": "Yasiyohesabiwa",
     "answerRate": "Kiwango cha kujibu",
     "skipped": "Yaliyorukwa",
     "responses": "Yaliyojibiwa",
@@ -128,9 +127,6 @@
     "gatewayUnavailable": "Matokeo ya utafiti hayapatikani",
     "retry": "Jaribu tena",
     "loading": "Matokeo ya utafiti yanapakiwa…",
-    "roleTabs": "Majukumu ya matokeo",
-    "allRoles": "Majukumu yote",
-    "roleCount": "{role} {n}",
     "unknownRole": "Jukumu {role, number}",
     "roles": {
       "drep": "DReps",
@@ -198,7 +194,20 @@
     "showRatings": "Onyesha jinsi kila chaguo lilivyokadiriwa",
     "hideRatings": "Ficha jinsi kila chaguo lilivyokadiriwa",
     "answersOf": "majibu {n, number} kati ya {total, number} ({share})",
-    "stakeUnavailable": "Uzani kwa dau haupatikani kwa utafiti huu kwa sasa, kwa hivyo kila kitambulisho kinahesabiwa mara moja."
+    "stakeUnavailable": "Uzani kwa dau haupatikani kwa utafiti huu kwa sasa, kwa hivyo kila kitambulisho kinahesabiwa mara moja.",
+    "leadOption": "“{option}” inaongoza miongoni mwa {roles}.",
+    "leadTied": "Sare miongoni mwa {roles}.",
+    "leadOnly": "Jibu moja limehesabiwa: “{option}”.",
+    "emptyRoles": "Hakuna majibu yaliyohesabiwa bado kutoka kwa {roles}.",
+    "howCounted": "Jinsi majibu yanavyohesabiwa",
+    "rolesInline": {
+      "drep": "DReps",
+      "pool": "vikundi vya staking",
+      "committee": "wajumbe wa kamati",
+      "stakeholder": "wenye hisa",
+      "keyholder": "wamiliki wa funguo"
+    },
+    "role": "Jukumu"
   },
   "surveyDetail": {
     "answerSubmission": {
@@ -431,9 +440,11 @@
     "json": "JSON ghafi",
     "cbor": "CBOR ghafi",
     "facts": "Maelezo ya utafiti",
-    "jump": "Kwenye ukurasa huu",
     "whoAnswered": "Waliojibu",
-    "record": "Rekodi ya kwenye mnyororo"
+    "record": "Rekodi ya kwenye mnyororo",
+    "about": "Kuhusu utafiti huu",
+    "closesOn": "Unafungwa {date}",
+    "readAction": "Soma hatua ya utawala"
   },
   "votingFees": {
     "title": "Ada ya muamala",

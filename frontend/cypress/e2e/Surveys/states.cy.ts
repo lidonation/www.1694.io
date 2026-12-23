@@ -27,10 +27,10 @@ describe('Public survey detail', () => {
     cy.visit(`${path}/0`);
     cy.contains('h1', 'Preview fixture').should('be.visible');
     cy.contains('h3', '1. Should we continue?').should('be.visible');
-    cy.contains('nav a', 'On-chain record').focus();
+    cy.contains('dt', 'Recorded in').should('not.be.visible');
+    cy.get('#survey-record > summary').focus();
     cy.press(Cypress.Keyboard.Keys.ENTER);
-    cy.location('hash').should('equal', '#survey-record');
-    cy.contains('h2', 'On-chain record').should('be.visible');
+    cy.contains('dt', 'Recorded in').should('be.visible');
     cy.contains('summary', 'Question methods').click();
     cy.contains('urn:cardano:poll-method:single-choice:v2').should(
       'be.visible',

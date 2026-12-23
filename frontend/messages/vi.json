@@ -91,13 +91,12 @@
       "unknown": "Cổng báo một lý do không nhận dạng được"
     },
     "transaction": "Giao dịch",
-    "noCredential": "Không có thông tin xác thực"
+    "noCredential": "Không có thông tin xác thực",
+    "filter": "Lọc",
+    "you": "Bạn",
+    "none": "Chưa có ai trả lời."
   },
   "surveyResults": {
-    "analytics": "Phân tích khảo sát",
-    "received": "Đã nhận",
-    "included": "Được tính",
-    "excluded": "Không được tính",
     "answerRate": "Tỷ lệ trả lời",
     "skipped": "Đã bỏ qua",
     "responses": "Đã trả lời",
@@ -128,9 +127,6 @@
     "gatewayUnavailable": "Không thể truy cập kết quả khảo sát",
     "retry": "Thử lại",
     "loading": "Đang tải kết quả khảo sát…",
-    "roleTabs": "Vai trò trong kết quả",
-    "allRoles": "Tất cả vai trò",
-    "roleCount": "{role} {n}",
     "unknownRole": "Vai trò {role, number}",
     "roles": {
       "drep": "DRep",
@@ -198,7 +194,20 @@
     "showRatings": "Hiện cách từng lựa chọn được đánh giá",
     "hideRatings": "Ẩn cách từng lựa chọn được đánh giá",
     "answersOf": "{n, number} trên {total, number} câu trả lời ({share})",
-    "stakeUnavailable": "Hiện chưa có trọng số theo lượng stake cho khảo sát này, nên mỗi thông tin xác thực được tính một lần."
+    "stakeUnavailable": "Hiện chưa có trọng số theo lượng stake cho khảo sát này, nên mỗi thông tin xác thực được tính một lần.",
+    "leadOption": "“{option}” dẫn đầu trong nhóm {roles}.",
+    "leadTied": "Đồng hạng trong nhóm {roles}.",
+    "leadOnly": "Một câu trả lời được tính: “{option}”.",
+    "emptyRoles": "Chưa có câu trả lời nào được tính từ {roles}.",
+    "howCounted": "Cách tính câu trả lời",
+    "rolesInline": {
+      "drep": "DRep",
+      "pool": "nhóm cổ phần",
+      "committee": "thành viên ủy ban",
+      "stakeholder": "người nắm giữ cổ phần",
+      "keyholder": "người giữ khóa"
+    },
+    "role": "Vai trò"
   },
   "surveyDetail": {
     "answerSubmission": {
@@ -431,9 +440,11 @@
     "json": "JSON thô",
     "cbor": "CBOR thô",
     "facts": "Chi tiết khảo sát",
-    "jump": "Trên trang này",
     "whoAnswered": "Ai đã trả lời",
-    "record": "Bản ghi trên chuỗi"
+    "record": "Bản ghi trên chuỗi",
+    "about": "Về khảo sát này",
+    "closesOn": "Đóng vào {date}",
+    "readAction": "Đọc hành động quản trị"
   },
   "votingFees": {
     "title": "Phí giao dịch",
