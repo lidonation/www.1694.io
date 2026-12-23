@@ -33,7 +33,7 @@ describe('Public survey detail', () => {
       summary.focus(),
     );
     cy.focused().should('contain.text', 'On-chain record');
-    cy.press(Cypress.Keyboard.Keys.ENTER);
+    cy.press(Cypress.Keyboard.Keys.SPACE);
     cy.contains('dt', 'Recorded in').should('be.visible');
     cy.contains('summary', 'Question methods').click();
     cy.contains('urn:cardano:poll-method:single-choice:v2').should(
