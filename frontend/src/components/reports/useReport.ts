@@ -48,6 +48,8 @@ export function useReport() {
   const client = useQueryClient();
   const [form, setForm] = useState(blank);
   const [phase, setPhase] = useState<Phase>('idle');
+  // Why a locked draft could not be sent again; the phase itself must not change.
+  const [retryProblem, setRetryProblem] = useState<Refusal | null>(null);
   const [checks, setChecks] = useState(0);
   const [busy, setBusy] = useState(false);
   const [resend, setResend] = useState<Resend | null>(null);
@@ -102,6 +104,7 @@ export function useReport() {
 
   function retryVerification() {
     checkFailed.current = false;
+    setRetryProblem(null);
     setPhase((current) =>
       current === 'verification-unavailable' ? 'idle' : current,
     );
@@ -170,11 +173,13 @@ export function useReport() {
     const retrying = phase === 'retry-same';
     if (!token.current) {
       if (checkFailed.current) retryVerification();
-      else if (!retrying) setPhase('verification');
+      else if (retrying) setRetryProblem('verification');
+      else setPhase('verification');
       return;
     }
     running.current = true;
     setPhase('sending');
+    setRetryProblem(null);
     setChecks(0);
     try {
       id.current ??= crypto.randomUUID();
@@ -201,6 +206,7 @@ export function useReport() {
       else if (retrying && value.state === 'refused') {
         // The first attempt may still exist, so its draft stays locked.
         setPhase('retry-same');
+        setRetryProblem(value.code);
         if (value.code === 'form-expired') void loadAccess();
       } else accept(value, false);
     } catch {
@@ -243,6 +249,7 @@ export function useReport() {
   return {
     form,
     phase,
+    retryProblem: phase === 'retry-same' ? retryProblem : null,
     busy,
     checks,
     resend,
@@ -259,6 +266,7 @@ export function useReport() {
     },
     verificationFailed: () => {
       checkFailed.current = true;
+      setRetryProblem('verification-unavailable');
       setPhase((current) =>
         current === 'idle' || current === 'verification'
           ? 'verification-unavailable'

@@ -363,3 +363,56 @@ test('checks an ambiguous attempt by original receipt without sending a second c
     receiptId: writes.mock.calls[0][0].receiptId,
   });
 });
+
+test('says why an unconfirmed report could not be sent again, and keeps its draft', async () => {
+  const send = vi
+    .fn()
+    .mockRejectedValueOnce(new Error('no response'))
+    .mockReturnValueOnce(
+      Response.json({ code: 'verification-unavailable' }, { status: 503 }),
+    )
+    .mockReturnValueOnce(Response.json(receipt));
+  view((path, body) =>
+    path === '/status' ? Response.json({ state: 'missing' }) : send(body),
+  );
+  const dialog = await openForm();
+  fill(dialog);
+  await submit(dialog);
+  await dialog.findByText(/haven't found your report/, {}, { timeout: 3500 });
+  await submit(dialog, 'Send again');
+  const alert = await dialog.findByRole('alert');
+  expect(alert).toHaveTextContent("haven't found your report");
+  expect(alert).toHaveTextContent("couldn't run the check");
+  expect(alert).toHaveFocus();
+  expect(dialog.getByRole('textbox', { name: 'Short summary' })).toHaveValue(
+    'Improve keyboard navigation',
+  );
+  await submit(dialog, 'Send again');
+  expect(await dialog.findByText(/Its number is 42/)).toBeVisible();
+  const ids = send.mock.calls.map(([body]) => body.receiptId);
+  expect(new Set(ids).size).toBe(1);
+});
+
+test('says so when the check itself fails while a report is unconfirmed', async () => {
+  const send = vi.fn(() => {
+    // The next check, asked for after this attempt, does not load.
+    turnstile.fails = true;
+    throw new Error('no response');
+  });
+  view((path) =>
+    path === '/status' ? Response.json({ state: 'missing' }) : send(),
+  );
+  const dialog = await openForm();
+  fill(dialog);
+  await submit(dialog);
+  await dialog.findByText(/haven't found your report/, {}, { timeout: 3500 });
+  expect(await dialog.findByText(/couldn't run the check/)).toBeVisible();
+  turnstile.fails = false;
+  await submit(dialog, 'Send again');
+  await waitFor(() =>
+    expect(
+      dialog.queryByText(/couldn't run the check/),
+    ).not.toBeInTheDocument(),
+  );
+  expect(send).toHaveBeenCalledOnce();
+});

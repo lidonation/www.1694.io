@@ -149,14 +149,14 @@ export function ReportForm({ report }: { report: Report }) {
   const t = useTranslations('footer.contribution.feedback');
   const { data } = useReportTotals();
   const followUpEnabled = data?.followUpEnabled === true;
-  const { form, phase, access, update } = report;
+  const { form, phase, retryProblem, access, update } = report;
   const message = useRef<HTMLDivElement>(null);
   const progress = phase === 'checking' || phase === 'sending';
   const error =
     typeof phase === 'string' && phase !== 'idle' && !progress ? phase : null;
   useEffect(() => {
     if (error) message.current?.focus();
-  }, [error, phase]);
+  }, [error, phase, retryProblem]);
 
   if (typeof phase === 'object') return <ReportReceipt report={report} />;
 
@@ -285,6 +285,7 @@ export function ReportForm({ report }: { report: Report }) {
           )}
         >
           {t(error === 'retry-same' ? 'missing' : error)}
+          {retryProblem && <p className="mt-1">{t(retryProblem)}</p>}
         </div>
       )}
       {access === 'unavailable' && !progress && (
