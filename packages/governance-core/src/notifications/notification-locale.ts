@@ -1,24 +1,9 @@
 import type { DataSource, EntityManager } from 'typeorm';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
-import {
-  messageLocaleSchema,
-  type MessageLocale,
-} from '../entity-messages/entity-message.contract';
+import type { MessageLocale } from '../../notifications/shared/message-locale';
 import { noticeRecipient } from './voting-center-notice.contract';
 
 type Db = DataSource | EntityManager;
-
-/** The language chosen for a recipient's notifications; null until one is saved. */
-export async function notificationLocale(
-  db: Db,
-  recipient: string,
-): Promise<MessageLocale | null> {
-  const [row] = await db.query<{ locale: string | null }[]>(
-    'SELECT locale FROM notification_recipient WHERE recipient = $1',
-    [recipient],
-  );
-  return messageLocaleSchema.safeParse(row?.locale).data ?? null;
-}
 
 export async function setNotificationLocale(
   db: Db,

@@ -1,8 +1,9 @@
-import type { MessageLocale } from '../entity-messages/entity-message.contract';
+import type { MessageLocale } from './message-locale';
 
 // Personal chat destinations for followed-DRep votes. This registry is the single list of chat
 // channels: preference channels, link/test/unlink routes and the frontend columns follow it.
-// Adding a channel means one entry here, its tables, a `ChatChannelAdapter` and its copy.
+// Adding a channel means one entry here, its tables, a `ChatChannelAdapter` and its copy, and
+// in the queue-backend a worker, its queue and its schedule.
 // Each owns a verified link table and a job queue with the same shape; `destination` names the column holding the verified address and
 // `secret` the hash of the pending one-time link secret. `consent` channels finish linking
 // outside 1694, so status reports a pending link while the page waits for it.

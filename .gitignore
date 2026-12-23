@@ -151,11 +151,13 @@ queue-backend/src/common/http/shared/
 backend/src/og-images/queue/
 backend/src/mail/shared/
 queue-backend/src/mail/shared/
+backend/src/notifications/shared/
 backend/src/governance-core/
 queue-backend/src/governance-core/
 queue-backend/src/og-images/queue/
 queue-backend/src/og-images/kit/
 backend/src/runtime-config/shared/
+queue-backend/src/notifications/shared/
 queue-backend/src/runtime-config/shared/
 backend/src/action-surveys/shared/
 queue-backend/src/action-surveys/shared/

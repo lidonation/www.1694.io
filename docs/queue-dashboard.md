@@ -6,6 +6,14 @@ Everyone with dashboard access sees job data, progress, results and errors. Keep
 
 To add a queue, follow the [spec](specs/queue-dashboard-alerts.md#adding-a-queue).
 
+## Chat messages
+
+Telegram, Discord and Signal each have a queue, and **Signal replies** links accounts. What each count and reason means is in the [spec](specs/810-chat-delivery-queue.md#results). When one fails:
+
+- `could not reach the provider`: the provider, the Signal daemon or the network is down. Messages are tried again by themselves, up to eight times over about 10 minutes. For Signal, see the [runbook](runbooks/signal-notifications.md).
+- `used the last attempt`: that message waits for its owner to retry it from notification settings. If many fail, check the bot token.
+- `database error <code>`: check Postgres; the next run tries again.
+
 ## Emails
 
 **Entity emails** and **Feedback emails** send mail, and **Feedback contact clean-up** deletes contact details past their date. What each count and reason means is in the [spec](specs/812-mail-queue.md#results). When one fails:

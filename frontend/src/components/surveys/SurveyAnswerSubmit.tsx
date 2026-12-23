@@ -23,6 +23,7 @@ import {
   donationLovelace,
   errorCode,
   prepareVotingFees,
+  surveyFeeFallback,
   signVotingFees,
   submitFees,
   walletFeeChoice,
@@ -266,22 +267,9 @@ export function SurveyAnswerSubmit({
     } catch (error) {
       const code = errorCode(error);
       if (!active.current) return;
-      if (
-        (selection.mode === 'sponsored' &&
-          [
-            'not_delegated',
-            'always_abstain',
-            'always_no_confidence',
-            'drep_not_registered',
-            'drep_retired',
-          ].some((reason) => code === reason)) ||
-        (selection.donationAda !== undefined &&
-          code === 'sponsorship_unavailable')
-      ) {
-        offerSelfPay('sponsorship_unavailable');
-      } else {
-        prepareProblem(code);
-      }
+      const payYourself = surveyFeeFallback(selection, code);
+      if (payYourself) offerSelfPay(payYourself);
+      else prepareProblem(code);
     } finally {
       finish();
     }

@@ -38,6 +38,12 @@ import {
   FeedbackMailWorker,
 } from './mail/mail.workers';
 import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
+import {
+  DiscordWorker,
+  SignalRepliesWorker,
+  SignalWorker,
+  TelegramWorker,
+} from './notifications/chat.workers';
 
 @Module({
   imports: [
@@ -95,6 +101,10 @@ import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
     BudgetUpstreamSyncWorker,
     BudgetUpstreamVotersStore,
     BudgetUpstreamVotersWorker,
+    TelegramWorker,
+    DiscordWorker,
+    SignalWorker,
+    SignalRepliesWorker,
     EntityMailWorker,
     FeedbackMailWorker,
     FeedbackExpiryWorker,

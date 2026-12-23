@@ -17,7 +17,7 @@ import {
 } from '../governance-core/governance/gateway-actions';
 import { drepIdAliases } from '../governance-core/governance/timeline-aliases';
 import { stakeDelegation } from '../governance-core/note/stake-delegation';
-import { NOTIFICATION_LOCK } from '../governance-core/notifications/notification-lock';
+import { NOTIFICATION_LOCK } from '../notifications/shared/notification-lock';
 import { NOTIFICATION_CHANNELS } from '../governance-core/notifications/notification-preferences';
 import type {
   Choice,

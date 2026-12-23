@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { messageLocaleSchema } from '../entity-messages/entity-message.contract';
-import { chatText } from './chat-text';
+import { chatText } from './shared/chat-text';
 import {
   commentOnNoteNotification,
   notePublicationNotification,
@@ -9,8 +9,8 @@ import {
   reactionToNoteNotification,
   replyToCommentNotification,
 } from './interaction-notifications';
-import en from '../governance-core/notifications/messages/en';
-import { renderNotice, type NoticeContent } from './notice-content';
+import en from './shared/messages/en';
+import { renderNotice, type NoticeContent } from './shared/notice-content';
 import { followedVoteNotice, renderNotices } from './voting-center-notices';
 import type { VotingCenterNoticeEvent } from './voting-center-notice.contract';
 

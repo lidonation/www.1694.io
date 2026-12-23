@@ -20,7 +20,7 @@ import {
   GatewayActions,
   mapBounded,
 } from '../governance-core/governance/gateway-actions';
-import { NOTIFICATION_LOCK } from '../governance-core/notifications/notification-lock';
+import { NOTIFICATION_LOCK } from '../notifications/shared/notification-lock';
 import type {
   Action,
   VotingCenterNoticeEvent,

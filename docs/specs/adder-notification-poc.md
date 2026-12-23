@@ -50,8 +50,9 @@ notices without a second inbox implementation.
 Telegram uses an owner-bound, random, hashed, ten-minute bot-link token. A private-chat
 `/start` update consumes it once. Status reports verified connection and pending/failed
 delivery counts, without exposing the chat ID. Only a verified destination subscribed to
-the event's DRep is queued. The worker drops jobs whose subscription or destination is
-gone, then leases one job for 30 seconds and counts the attempt at claim time. Unlink and
+the event's DRep is queued. The queue-backend sends them ([#810](810-chat-delivery-queue.md)).
+Its worker drops jobs whose subscription or destination is
+gone, then leases a batch for 30 seconds and counts the attempt at claim time. Unlink and
 unsubscribe cancel unsent jobs immediately, without waiting for the worker: a send already
 in flight (bounded to five seconds) may still arrive once, and its late result cannot
 revive the cancelled job. The attempt number is the claim token, so a result that arrives
@@ -190,9 +191,9 @@ resurrect a fork. Rollback envelopes carry no network field; their network is tr
 because the endpoint is bound operationally to the single authenticated stream. Do not mix
 networks or independently ordered senders into this endpoint/database.
 
-This remains a small POC: one Telegram job per five-second interval per backend process
-(about 12/minute before latency). The shared lock covers only the claim, never the send.
-Worker ticks are single-flight and skip a busy cross-process lock rather than exhausting the connection pool. Large subscriber fanout needs a rate-limited dispatcher with more than one job per tick before production. No event-log
+The queue-backend sends one paced batch per channel every five seconds
+([#810](810-chat-delivery-queue.md)). The shared lock covers only the claim, never the send,
+and a run skips a busy lock rather than exhausting the connection pool. No event-log
 retention/pruning, reconciliation scheduler, operator dashboard, confirmation delay, live-node
 feed, browser wallet integration check, or deployment is included. Telegram messages already
 accepted cannot be recalled after rollback. A remote success followed by a database failure
@@ -204,7 +205,8 @@ across upstream pre-append loss requires the separate replay/reconciliation desi
 
 Run with the repo's Node 26.13.1 runtime. Set `ADDER_TEST_DATABASE_URL` and
 `VOTING_FEE_TEST_DATABASE_URL` to a **disposable PostgreSQL database** and execute
-`pnpm exec vitest run src/notifications` from `backend/`. New SQL tests use random isolated
+`pnpm exec vitest run src/notifications` from `backend/`, and from `queue-backend/` for
+delivery. New SQL tests use random isolated
 schemas and clean them afterward. They cover atomic acknowledgement failure, concurrent
 replay, key/script and role isolation, rollback/reapplication, the existing inbox reader,
 single-use/expired/private-chat binding, retry exhaustion/recovery, cancellation and actual
@@ -258,8 +260,8 @@ on-site inbox, Telegram, Discord and Signal are shown.
 ### Discord delivery (#754)
 
 Discord is a second personal chat channel for followed-DRep votes. Adder's native `discord`
-output only posts to one fixed channel, so per-person delivery stays in the backend after
-the Adder webhook, exactly like Telegram.
+output only posts to one fixed channel, so 1694 sends to each person itself after the
+Adder webhook, exactly like Telegram.
 
 - **Linking.** `POST /voting-center/discord/link` (same `{role, credential}` guard) returns
   an identify-only Discord OAuth2 consent URL, `expiresInSeconds` and an optional server
@@ -304,7 +306,7 @@ groups and public broadcast are out of scope.
   `https://signal.me/#p/<number>` chat link and `expiresInSeconds` (600). Only the code's
   SHA-256 hash is stored; a new code replaces the previous one. The person sends the code
   to the 1694 number from the Signal account they want alerts on. Every three seconds one
-  backend process (`pg_try_advisory_xact_lock(1694, 772)`) drains the daemon with
+  queue pod (`pg_try_advisory_xact_lock(1694, 772)`) drains the daemon with
   `receive`; a direct message that is exactly one unexpired code links its sender's Signal
   account ID (ACI) and gets a short confirmation. Group messages, other text and expired or
   superseded codes are dropped unread; nothing about them is stored or logged. The phone

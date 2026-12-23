@@ -3,6 +3,7 @@ import { expect, it, vi } from 'vitest';
 import {
   donationLovelace,
   prepareVotingFees,
+  surveyFeeFallback,
   signVotingFees,
 } from './votingCenterFees';
 
@@ -130,4 +131,28 @@ it('lets the user retry the same draft when the provider refused it before sendi
     status: 'retry',
     hash: draft.txHash,
   });
+});
+
+it.each([
+  'not_delegated',
+  'always_abstain',
+  'always_no_confidence',
+  'drep_not_registered',
+  'drep_retired',
+])(
+  'a sponsored survey answer refused with %s says a DRep is needed',
+  (code) => {
+    expect(surveyFeeFallback({ mode: 'sponsored' }, code)).toBe(
+      'sponsorship_needs_drep',
+    );
+    expect(surveyFeeFallback({ mode: 'self-pay' }, code)).toBeUndefined();
+  },
+);
+
+it('an unavailable donation keeps the general fee message', () => {
+  const choice = { mode: 'self-pay', donationAda: '2' } as const;
+  expect(surveyFeeFallback(choice, 'sponsorship_unavailable')).toBe(
+    'sponsorship_unavailable',
+  );
+  expect(surveyFeeFallback(choice, 'chain_unavailable')).toBeUndefined();
 });

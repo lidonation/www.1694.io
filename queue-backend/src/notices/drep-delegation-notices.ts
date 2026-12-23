@@ -12,7 +12,7 @@ import {
   GatewayDRepDelegations,
   type DelegationEvent,
 } from '../governance-core/governance/gateway-drep-delegations';
-import { NOTIFICATION_LOCK } from '../governance-core/notifications/notification-lock';
+import { NOTIFICATION_LOCK } from '../notifications/shared/notification-lock';
 import { NOTIFICATION_CHANNELS } from '../governance-core/notifications/notification-preferences';
 import type { DelegationTally } from '../governance-core/notifications/voting-center-notice.contract';
 import { VotingCenterNotices } from '../governance-core/notifications/voting-center-notices';

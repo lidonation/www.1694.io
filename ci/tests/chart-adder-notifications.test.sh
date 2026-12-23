@@ -163,6 +163,9 @@ check_signal() {
   fi
   grep -A1 'name: NOTIFICATION_SIGNAL_RPC_URL' "$scratch/signal" | grep -q 'value: "http://www-1694-signal-cli:8080"'
   grep -A4 'name: NOTIFICATION_SIGNAL_NUMBER' "$scratch/signal" | grep -q "name: \"www-1694-notifications-$network\""
+  # The backend links and tests; the queue pods send and read replies (#810).
+  [ "$(awk '/^# Source: /{source=$3} /name: NOTIFICATION_SIGNAL_(RPC_URL|NUMBER)$/{print source}' "$scratch/signal" | sort | uniq -c | xargs)" = \
+    '2 www-1694/templates/deployment.backend.yaml 2 www-1694/templates/deployment.queue.yaml' ]
   # A backup Secret, when present, restores the account onto an empty volume only.
   grep -A3 "secretName: \"www-1694-signal-backup-$network\"" "$scratch/signal-cli" | grep -q 'optional: true'
   grep -Fq 'tar -xzf /restore/signal-cli-data.tar.gz -C /state' "$scratch/signal-cli"

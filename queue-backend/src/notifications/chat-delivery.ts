@@ -1,17 +1,18 @@
 import { Logger } from '@nestjs/common';
 import type { DataSource, EntityManager } from 'typeorm';
-import { CHAT_CHANNELS, type ChatChannel } from './chat-channels';
+import { isChatPaused, pauseChat } from './chat-pause';
+import { CHAT_CHANNELS, type ChatChannel } from './shared/chat-channels';
+import { chatText } from './shared/chat-text';
+import type { MessageLocale } from './shared/message-locale';
+import { renderNotice, type NoticeContent } from './shared/notice-content';
 import {
   CHAT_CLAIM_SECONDS,
   CHAT_MAX_ATTEMPTS,
   CHAT_SEND_TIMEOUT_MS,
-  NOTIFICATION_LOCK,
   NOTIFICATION_TRY_LOCK,
-} from './notification-lock';
-import { preferenceAllows } from './notification-preferences';
-import type { MessageLocale } from '../entity-messages/entity-message.contract';
-import { renderNotice, type NoticeContent } from './notice-content';
-import { chatText } from './chat-text';
+} from './shared/notification-lock';
+import { preferenceAllows } from './shared/preference-allows';
+import { isRateLimited, type RateLimited } from './shared/rate-limited';
 
 type ChatJob = {
   id: string;
@@ -24,15 +25,14 @@ type ChatJob = {
 };
 
 /**
- * Resolves true only when the remote service accepted the message, or
- * `{ retryAfterMs }` when it rate-limited the request (HTTP 429).
+ * Resolves true only when the remote service accepted the message, false when it refused
+ * it, or `{ retryAfterMs }` when it rate-limited the request (HTTP 429). Rejects when the
+ * service could not be reached.
  */
 export type ChatSend = (
   destination: string,
   message: string,
 ) => Promise<boolean | RateLimited>;
-
-export type RateLimited = { retryAfterMs: number };
 
 /** Per-channel throughput: jobs claimed per tick and sends started per second. */
 export type ChatPace = { batch: number; perSecond: number };
@@ -52,231 +52,92 @@ export const CHAT_PACE: Record<ChatChannel, ChatPace> = {
 // A send may start only while its lease still covers it plus a full timeout (Discord
 // makes two timed calls per send), so a live send is never claimed twice.
 const SEND_WINDOW_MS = CHAT_CLAIM_SECONDS * 1000 - 3 * CHAT_SEND_TIMEOUT_MS;
-const MAX_RETRY_AFTER_MS = 3600_000;
 
-/** Reads a provider 429's retry delay from a JSON `retry_after` (seconds) or header. */
-export async function rateLimited(
-  response: Response,
-): Promise<RateLimited | null> {
-  if (response.status !== 429) return null;
-  let seconds = Number(response.headers.get('retry-after'));
-  try {
-    const body = (await response.clone().json()) as {
-      retry_after?: unknown;
-      parameters?: { retry_after?: unknown };
-    };
-    const value = body?.parameters?.retry_after ?? body?.retry_after;
-    if (typeof value === 'number') seconds = value;
-  } catch {
-    // Bodies are never logged; a missing delay falls back below.
-  }
-  const ms = Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 5000;
-  return { retryAfterMs: Math.min(MAX_RETRY_AFTER_MS, Math.ceil(ms)) };
-}
-
-const isRateLimited = (r: boolean | RateLimited): r is RateLimited =>
-  typeof r === 'object' && r !== null;
-
-// A claimed job counts as pending until its lease ends, even on its final attempt.
-const claimed = 'claimed_until > now()';
-const followedVote = "'followed-drep-vote'";
 const delegatedVote = "'delegated-drep-vote'";
 // How long a followed-vote message waits for the delegator notice about the same vote,
 // which is written a tick later and says more. Counted from when the message was due.
 const FOLLOWED_VOTE_HOLD_SECONDS = 120;
 
-/** The verified-destination job queue shared by every personal chat channel. */
+/** Why a run sent nothing although nothing went wrong. */
+export type SkipReason =
+  'switched-off' | 'not-configured' | 'rate-limited' | 'nothing-due' | 'busy';
+
+/** What became of one claimed batch, in counts only: every dashboard user sees it. */
+export type ChatRun = {
+  sent: number;
+  /** Refused by the provider, or it could not be reached; tried again later. */
+  retrying: number;
+  /** Used up the last attempt; its owner can retry it from notification settings. */
+  parked: number;
+  /** How many of the two above could not reach the provider. */
+  unreachable: number;
+  /** Handed back untried: no time left, switched off or rate-limited. */
+  returned: number;
+  reason?: 'rate-limited' | 'switched-off';
+};
+
+/** Sends the messages owed on one chat channel (#810). The job table is the record. */
 export class ChatDelivery {
   private readonly logger: Logger;
   private readonly table: (typeof CHAT_CHANNELS)[ChatChannel];
-  private delivering = false;
-  // Epoch ms before which this channel sends nothing after a provider 429.
-  private pausedUntil = 0;
 
   constructor(
     private readonly db: DataSource,
     readonly channel: ChatChannel,
-    private readonly pace: ChatPace = CHAT_PACE[channel],
     private readonly origin?: string,
+    private readonly pace: ChatPace = CHAT_PACE[channel],
   ) {
     this.table = CHAT_CHANNELS[channel];
     this.logger = new Logger(`${this.table.label}Delivery`);
   }
 
-  /** Queues one job per linked subscriber; runs inside the ingest transaction. */
-  queue(
-    db: EntityManager,
-    ids: string[],
-    dreps: string[],
-    messages: string[],
-    contents: NoticeContent[],
-  ) {
-    const { job, link, destination } = this.table;
-    return db.query(
-      `INSERT INTO ${job} (recipient, event_id, ${destination}, message, content)
-      SELECT s.recipient, v.id, l.${destination}, v.message, v.content
-      FROM unnest($1::text[], $2::text[], $3::text[], $4::jsonb[]) AS v(id, drep, message, content)
-      JOIN notification_subscription s ON s.drep = v.drep
-      JOIN ${link} l ON l.recipient = s.recipient
-      WHERE l.${destination} IS NOT NULL
-      AND ${preferenceAllows('s.recipient', followedVote, this.channel)}
-      ON CONFLICT DO NOTHING`,
-      [ids, dreps, messages, contents.map((c) => JSON.stringify(c))],
-    );
-  }
-
-  async status(recipient: string) {
-    const { job } = this.table;
-    const row = await this.readLink(recipient);
-    const counts: { pending: number; failed: number }[] = await this.db.query(
-      `SELECT
-      count(*) FILTER (WHERE sent_at IS NULL AND (attempts < $2 OR ${claimed}))::int AS pending,
-      count(*) FILTER (WHERE sent_at IS NULL AND attempts >= $2 AND NOT coalesce(${claimed}, false))::int AS failed
-      FROM ${job} WHERE recipient = $1`,
-      [recipient, CHAT_MAX_ATTEMPTS],
-    );
-    return {
-      connected: Boolean(row?.destination),
-      ...(this.table.consent && {
-        consentPending: Boolean(row?.pending),
-      }),
-      pending: counts[0]?.pending ?? 0,
-      failed: counts[0]?.failed ?? 0,
+  /**
+   * Claims up to one batch of due jobs (one per destination) and sends them paced within
+   * the provider's limits. The whole batch is tried before the caller learns of a failure;
+   * only a 429, the end of the lease or the off switch hands the rest back.
+   */
+  async deliver(
+    enabled: () => boolean,
+    send: ChatSend,
+  ): Promise<ChatRun | { skipped: SkipReason }> {
+    const started = Date.now();
+    const jobs = await this.claim(enabled);
+    if (!Array.isArray(jobs)) return jobs;
+    const run: ChatRun = {
+      sent: 0,
+      retrying: 0,
+      parked: 0,
+      unreachable: 0,
+      returned: 0,
     };
-  }
-
-  /** The verified destination of `recipient`, if linked. */
-  async destination(recipient: string): Promise<string | null> {
-    return (await this.readLink(recipient))?.destination ?? null;
-  }
-
-  private async readLink(recipient: string) {
-    const { link, destination, secret } = this.table;
-    const rows: { destination: string | null; pending: boolean }[] =
-      await this.db.query(
-        `SELECT ${destination} AS destination, ${secret} IS NOT NULL AS pending FROM ${link} WHERE recipient = $1`,
-        [recipient],
-      );
-    return rows[0];
-  }
-
-  async retry(recipient: string) {
-    const jobs: { id: string }[] = await this.db.query(
-      `WITH retried AS (UPDATE ${this.table.job}
-      SET attempts = 0, last_error = NULL, next_attempt_at = now(), claimed_until = NULL
-      WHERE recipient = $1 AND sent_at IS NULL AND attempts >= $2
-      AND NOT coalesce(${claimed}, false) RETURNING id) SELECT id FROM retried`,
-      [recipient, CHAT_MAX_ATTEMPTS],
-    );
-    return { retried: jobs.length };
-  }
-
-  /** Starts or replaces a pending verification, keeping any verified destination. */
-  async begin(recipient: string, secretHash: string) {
-    await this.db.query(
-      `INSERT INTO ${this.table.link} (recipient, ${this.table.secret}, expires_at)
-      VALUES ($1,$2,now() + interval '10 minutes') ON CONFLICT (recipient)
-      DO UPDATE SET ${this.table.secret} = EXCLUDED.${this.table.secret}, expires_at = EXCLUDED.expires_at`,
-      [recipient, secretHash],
-    );
-  }
-
-  /** Spends an unexpired single-use secret issued to `recipient`, without linking yet. */
-  async consume(recipient: string, secretHash: string) {
-    const { link, secret } = this.table;
-    // A spent digest cannot be replayed. A new consent replaces the marker,
-    // preventing an older exchange from overwriting the new destination.
-    const marker = `spent:${secretHash}`;
-    const rows: { recipient: string }[] = await this.db.query(
-      `WITH used AS (UPDATE ${link} SET ${secret} = $3
-      WHERE recipient = $1 AND ${secret} = $2 AND expires_at > now() RETURNING recipient)
-      SELECT recipient FROM used`,
-      [recipient, secretHash, marker],
-    );
-    return rows.length ? marker : null;
-  }
-
-  /**
-   * Records a destination only for the current unexpired token or exchange marker
-   * and cancels unsent jobs addressed to an older destination. Returns the linked
-   * recipient, or null when nothing was linked.
-   */
-  async verify(
-    secretHash: string,
-    destination: string,
-    recipient?: string,
-  ): Promise<string | null> {
-    const { job, link, secret } = this.table;
-    return this.db.transaction(async (db) => {
-      await db.query(NOTIFICATION_LOCK);
-      const linked: { recipient: string }[] = await db.query(
-        `WITH linked AS (UPDATE ${link}
-        SET ${this.table.destination} = $1, ${secret} = NULL, expires_at = NULL
-        WHERE ${secret} = $2 AND expires_at > now()
-        AND ($3::text IS NULL OR recipient = $3) RETURNING recipient)
-        SELECT recipient FROM linked`,
-        [destination, secretHash, recipient ?? null],
-      );
-      if (linked.length)
-        await db.query(
-          `DELETE FROM ${job} WHERE recipient = $1 AND ${this.table.destination} <> $2 AND sent_at IS NULL`,
-          [linked[0].recipient, destination],
-        );
-      return linked[0]?.recipient ?? null;
-    });
-  }
-
-  async unlink(recipient: string) {
-    await this.db.transaction(async (db) => {
-      await db.query(NOTIFICATION_LOCK);
-      await this.cancelUnsent(db, recipient);
-      await db.query(`DELETE FROM ${this.table.link} WHERE recipient = $1`, [
-        recipient,
-      ]);
-    });
-  }
-
-  cancelUnsent(db: EntityManager, recipient: string) {
-    return db.query(
-      `DELETE FROM ${this.table.job} WHERE recipient = $1 AND sent_at IS NULL`,
-      [recipient],
-    );
-  }
-
-  /**
-   * Claims up to one batch of due jobs (one per destination) and sends them paced
-   * within the provider's limits. Overlapping ticks in this process are skipped, and a
-   * 429 pauses the whole channel until the provider's retry delay has passed.
-   */
-  async deliver(enabled: () => boolean, send: ChatSend) {
-    if (this.delivering || Date.now() < this.pausedUntil) return;
-    this.delivering = true;
-    try {
-      const started = Date.now();
-      const jobs = await this.claim(enabled);
-      const gap = 1000 / this.pace.perSecond;
-      for (let i = 0; i < jobs.length; i++) {
-        const job = jobs[i];
-        if (i > 0) await sleep(started + i * gap - Date.now());
-        // Out of lease budget or paused: hand the rest back without spending attempts.
-        if (Date.now() - started > SEND_WINDOW_MS || !enabled()) {
-          await this.release(jobs.slice(i));
-          return;
-        }
-        const limited = await this.send(send, job);
-        if (limited) {
-          this.pausedUntil = Date.now() + limited.retryAfterMs;
-          this.logger.warn(
-            `${this.table.label} rate limited; pausing ${limited.retryAfterMs}ms`,
-          );
-          await this.release(jobs.slice(i), limited.retryAfterMs);
-          await this.defer(limited.retryAfterMs);
-          return;
-        }
+    // Each send is due a gap after the last, or now when late: a slow claim or send must not
+    // let a burst catch up.
+    let due = 0;
+    const gap = 1000 / this.pace.perSecond;
+    for (let i = 0; i < jobs.length; i++) {
+      due = Math.max(due + gap, Date.now());
+      await sleep(due - Date.now());
+      const on = enabled();
+      if (!on || Date.now() - started > SEND_WINDOW_MS) {
+        await this.release(jobs.slice(i));
+        run.returned = jobs.length - i;
+        if (!on) run.reason = 'switched-off';
+        break;
       }
-    } finally {
-      this.delivering = false;
+      const limited = await this.send(send, jobs[i], run);
+      if (limited) {
+        this.logger.warn(
+          `${this.table.label} rate limited; pausing ${limited.retryAfterMs}ms`,
+        );
+        // First the pause, so no other pod claims a job handed back here.
+        await pauseChat(this.db, this.channel, limited.retryAfterMs);
+        await this.release(jobs.slice(i));
+        run.returned = jobs.length - i;
+        run.reason = 'rate-limited';
+        break;
+      }
     }
+    return run;
   }
 
   // Several identities (a DRep and a delegator role, or two wallets) may link the same
@@ -313,14 +174,19 @@ export class ChatDelivery {
   // subscription is gone and repeats of another job, then lease a batch with at most one job per destination.
   // Attempts count at claim time, so a worker that dies mid-send still moves its jobs
   // towards parking.
-  private async claim(enabled: () => boolean): Promise<ChatJob[]> {
+  private async claim(
+    enabled: () => boolean,
+  ): Promise<ChatJob[] | { skipped: SkipReason }> {
     const { job, link, destination } = this.table;
     return this.db.transaction(async (db) => {
-      // Skip busy ticks across processes rather than accumulating pool waiters.
+      // Skip busy runs across processes rather than accumulating pool waiters.
       const locks: { acquired: boolean }[] = await db.query(
         NOTIFICATION_TRY_LOCK,
       );
-      if (!locks[0].acquired || !enabled()) return [];
+      if (!locks[0].acquired) return { skipped: 'busy' };
+      if (!enabled()) return { skipped: 'switched-off' };
+      if (await isChatPaused(db, this.channel))
+        return { skipped: 'rate-limited' };
       // Vote jobs need the subscription that queued them; notice jobs only the link.
       await db.query(`DELETE FROM ${job} j WHERE sent_at IS NULL AND (CASE
         WHEN j.event_id IS NOT NULL THEN NOT EXISTS (
@@ -333,7 +199,7 @@ export class ChatDelivery {
           WHERE l.recipient = j.recipient AND l.${destination} = j.${destination})
         END)`);
       await this.dropRepeats(db);
-      if (!enabled()) return [];
+      if (!enabled()) return { skipped: 'switched-off' };
       // One batch is in flight per channel across processes, so provider limits hold
       // however many processes deliver. Take the oldest due job of each destination
       // over the whole queue, so one long chat queue never shrinks the batch; the
@@ -367,35 +233,21 @@ export class ChatDelivery {
           FOLLOWED_VOTE_HOLD_SECONDS,
         ],
       );
-      return jobs;
+      return jobs.length ? jobs : { skipped: 'nothing-due' };
     });
   }
 
   // Returns leases that never reached the remote service, undoing their attempt. Only
   // this worker's live lease is released, never one reclaimed or cancelled elsewhere.
-  private async release(jobs: ChatJob[], delayMs = 0) {
+  private async release(jobs: ChatJob[]) {
     if (!jobs.length) return;
     await this.db.query(
       `UPDATE ${this.table.job} j
-       SET attempts = j.attempts - 1, claimed_until = NULL,
-       next_attempt_at = greatest(j.next_attempt_at, now() + ($3 * interval '1 millisecond'))
+       SET attempts = j.attempts - 1, claimed_until = NULL
        FROM unnest($1::bigint[], $2::int[]) AS r(id, attempts)
        WHERE j.id = r.id AND j.attempts = r.attempts AND j.sent_at IS NULL
          AND j.claimed_until > now()`,
-      [jobs.map((j) => j.id), jobs.map((j) => j.attempts), delayMs],
-    );
-  }
-
-  // A provider 429 limits the whole bot, so every unleased pending job waits out the
-  // delay, in every process, not only the batch that hit it.
-  private async defer(delayMs: number) {
-    await this.db.query(
-      `UPDATE ${this.table.job}
-       SET next_attempt_at = now() + ($1 * interval '1 millisecond')
-       WHERE sent_at IS NULL AND attempts < $2
-         AND next_attempt_at < now() + ($1 * interval '1 millisecond')
-         AND (claimed_until IS NULL OR claimed_until <= now())`,
-      [delayMs, CHAT_MAX_ATTEMPTS],
+      [jobs.map((j) => j.id), jobs.map((j) => j.attempts)],
     );
   }
 
@@ -423,6 +275,7 @@ export class ChatDelivery {
   private async send(
     send: ChatSend,
     job: ChatJob,
+    run: ChatRun,
   ): Promise<RateLimited | undefined> {
     const { job: table, label } = this.table;
     let delivered = false;
@@ -432,8 +285,10 @@ export class ChatDelivery {
       delivered = result;
     } catch {
       // Never persist or log response bodies or request URLs: they may contain credentials.
+      run.unreachable++;
     }
     if (delivered) {
+      run.sent++;
       await this.db.query(
         `UPDATE ${table} SET sent_at = now(), last_error = NULL, claimed_until = NULL
         WHERE id = $1 AND attempts = $2 AND sent_at IS NULL`,
@@ -455,14 +310,17 @@ export class ChatDelivery {
       ],
     );
     if (!failed.length) return;
-    if (job.attempts >= CHAT_MAX_ATTEMPTS)
+    if (job.attempts >= CHAT_MAX_ATTEMPTS) {
+      run.parked++;
       this.logger.error(
         `${label} job ${job.id} parked after ${job.attempts} failed attempts`,
       );
-    else
+    } else {
+      run.retrying++;
       this.logger.warn(
         `${label} job ${job.id} failed (attempt ${job.attempts}/${CHAT_MAX_ATTEMPTS})`,
       );
+    }
   }
 }
 

@@ -383,6 +383,7 @@
       "consumers": [
         "backend/src/notifications/adder-notifications.ts",
         "backend/src/notifications/notification-subscriptions.controller.ts",
+        "queue-backend/src/notifications/chat.workers.ts",
         "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
@@ -530,7 +531,9 @@
       ],
       "consumers": [
         "chart/templates/statefulset.signal-cli.yaml",
-        "chart/templates/deployment.backend.yaml"
+        "chart/templates/_notifications.tpl",
+        "chart/templates/deployment.backend.yaml",
+        "chart/templates/deployment.queue.yaml"
       ],
       "scope": "Preview and Mainnet",
       "default": "CI off in both.",

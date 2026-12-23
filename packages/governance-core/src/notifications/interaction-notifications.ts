@@ -3,7 +3,7 @@ import {
   renderNotice,
   type NoticeContent,
   type NoticeKind,
-} from './notice-content';
+} from '../../notifications/shared/notice-content';
 
 /** Note interaction notifications: the writer's link, never response text. */
 const fiveDays = 5 * 24 * 60 * 60 * 1000;

@@ -22,7 +22,7 @@ import { NotificationPreferences1797001015000 } from '../../../backend/src/migra
 import { DiscordNotifications1797001016754 } from '../../../backend/src/migrations/1797001016754-DiscordNotifications';
 import { SignalNotifications1797001107000 } from '../../../backend/src/migrations/1797001107000-SignalNotifications';
 import { NotificationLanguage1797100001000 } from '../../../backend/src/migrations/1797100001000-NotificationLanguage';
-import { chatChannelNames } from '../governance-core/notifications/chat-channels';
+import { chatChannelNames } from '../notifications/shared/chat-channels';
 import { GovernanceActionNotices1797001101000 } from '../../../backend/src/migrations/1797001101000-GovernanceActionNotices';
 import { DRepDelegationNotices1797001103000 } from '../../../backend/src/migrations/1797001103000-DRepDelegationNotices';
 import { NotificationPreferences } from '../governance-core/notifications/notification-preferences';
