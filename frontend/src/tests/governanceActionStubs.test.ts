@@ -22,20 +22,28 @@ test('public action detail defaults require GET and the exact archive action ide
   const expectedActions = ['ab', '0a', '0b', '0c', '0d', '0e', '0f', '02'].map(
     (hash) => `${hash.repeat(32)}#0`,
   );
-  expect(intercept).toHaveBeenCalledTimes(records.length * 2);
+  expect(intercept).toHaveBeenCalledTimes(records.length * 3);
   for (const [index, record] of records.entries()) {
     const action = governanceActionRef(record.id);
     expect(action).toBe(expectedActions[index]);
-    expect(intercept.mock.calls[index * 2]).toEqual([
+    expect(intercept.mock.calls[index * 3]).toEqual([
       {
         method: 'GET',
         url: `${backend}/voting-center/actions/${encodeURIComponent(action!)}/network-sentiment`,
       },
       { action, network: null },
     ]);
-    expect(intercept.mock.calls[index * 2][0].url).not.toContain('*');
+    expect(intercept.mock.calls[index * 3][0].url).not.toContain('*');
 
-    const [matcher, handle] = intercept.mock.calls[index * 2 + 1];
+    expect(intercept.mock.calls[index * 3 + 1]).toEqual([
+      {
+        method: 'GET',
+        url: `${backend}/voting-center/actions/${encodeURIComponent(action!)}/survey`,
+      },
+      { action, drep: null, stakeholder: null, spo: null, committee: null },
+    ]);
+
+    const [matcher, handle] = intercept.mock.calls[index * 3 + 2];
     expect(matcher).toEqual({
       method: 'GET',
       url: `${backend}/surveys?*`,
