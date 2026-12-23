@@ -18,10 +18,12 @@ import { FollowedVoteLabels1797001105000 } from '../migrations/1797001105000-Fol
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
 import { SignalNotifications1797001107000 } from '../migrations/1797001107000-SignalNotifications';
+import { NotificationLanguage1797100001000 } from '../migrations/1797100001000-NotificationLanguage';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { VotingCenterNotices1796426000000 } from '../migrations/1796426000000-VotingCenterNotices';
 import { AdderNotifications } from './adder-notifications';
 import { NotificationPreferences } from './notification-preferences';
+import { setNotificationLocale } from './notification-locale';
 import { NotificationSubscriptions } from './notification-subscriptions';
 import { CHAT_MAX_ATTEMPTS } from './notification-lock';
 
@@ -150,6 +152,7 @@ beforeAll(async () => {
     await new DiscordNotifications1797001016754().up(runner);
     await new GovernanceActionNotices1797001101000().up(runner);
     await new SignalNotifications1797001107000().up(runner);
+    await new NotificationLanguage1797100001000().up(runner);
   } finally {
     await runner.release();
   }
@@ -159,7 +162,7 @@ beforeEach(async () => {
   vi.unstubAllGlobals();
   if (db.isInitialized)
     await db.query(
-      'TRUNCATE notification, notification_subscription, notification_preference, notification_adder_delivery, notification_adder_vote, notification_discord_link, notification_discord_job CASCADE',
+      'TRUNCATE notification, notification_recipient, notification_subscription, notification_preference, notification_adder_delivery, notification_adder_vote, notification_discord_link, notification_discord_job CASCADE',
     );
 });
 afterAll(async () => {
@@ -170,6 +173,28 @@ afterAll(async () => {
 });
 
 describe.skipIf(!url)('Discord delivery (real PostgreSQL)', () => {
+  it('writes a queued message in the language chosen before it is sent', async () => {
+    discordApi();
+    await connect();
+    await subscriptions.add(owner, drep);
+    await service.ingest('delivery-1', event());
+    await setNotificationLocale(db, owner, 'de');
+    // The hold for a delegator notice about the same vote is covered in chat-delivery.
+    await db.query(
+      'UPDATE notification_adder_vote SET delegators_done_at = now()',
+    );
+    const fetch = discordApi();
+    await deliver(fetch);
+    const body = fetch.mock.calls
+      .map(([, init]) => init?.body)
+      .find((value) => typeof value === 'string' && value.includes('content'));
+    expect(JSON.parse(body as string)).toMatchObject({
+      content: expect.stringMatching(
+        /^\*\*Ein DRep\\, dem du folgst\\, hat abgestimmt\*\*\n.+ hat mit Ja über /u,
+      ),
+    });
+  });
+
   it('builds an identify-only consent URL and stores only a hash of its state', async () => {
     const link = await service.beginDiscordLink(owner);
     const consent = new URL(link.url);

@@ -5,7 +5,13 @@ import type {
   GovernanceIdentity,
   GovernanceRole,
 } from '../auth/governance-session.contract';
+import type { MessageLocale } from '../entity-messages/entity-message.contract';
 import { NOTIFICATION_LOCK } from './notification-lock';
+import {
+  notificationLocale,
+  rememberNotificationLocale,
+  setNotificationLocale,
+} from './notification-locale';
 import {
   CHAT_CHANNELS,
   chatChannelNames,
@@ -134,6 +140,7 @@ export class NotificationPreferences {
     event: NotificationEvent,
     channel: NotificationChannel,
     enabled: boolean,
+    locale?: MessageLocale,
   ): Promise<void> {
     if (
       !receives(owner.role, event) ||
@@ -157,7 +164,16 @@ export class NotificationPreferences {
           `DELETE FROM ${CHAT_CHANNELS[channel].job} WHERE recipient = $1 AND event = $2 AND sent_at IS NULL`,
           [recipient, event],
         );
+      await rememberNotificationLocale(db, owner, locale);
     });
+  }
+
+  locale(owner: GovernanceIdentity) {
+    return notificationLocale(this.db, noticeRecipient(owner));
+  }
+
+  setLocale(owner: GovernanceIdentity, locale: MessageLocale) {
+    return setNotificationLocale(this.db, owner, locale);
   }
 }
 

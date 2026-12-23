@@ -999,7 +999,105 @@
     "findDrep": "Anderen DRep finden",
     "followingNow": "Du folgst {name}",
     "followingNowDetail": "Die nächste Stimme erscheint hier.",
-    "alsoSend": "Auch an Telegram senden"
+    "alsoSend": "Auch an Telegram senden",
+    "notices": {
+      "untitledAction": "{type, select, treasury_withdrawal {Auszahlung aus der Treasury} parameter_change {Parameteränderung} hard_fork {Hard Fork} committee_update {Änderung des Komitees} new_constitution {Neue Verfassung} no_confidence {Misstrauensantrag} info {Info-Aktion} other {Eine Governance-Aktion}}",
+      "untitledPoll": "Eine Umfrage",
+      "chatTest": "Deine 1694-Benachrichtigungen sind verbunden. Stimmen von DReps, denen du folgst, kommen hier an.",
+      "signalLinked": "Signal ist mit 1694 verbunden. Stimmen von DReps, denen du folgst, kommen hier an. Du kannst die Verbindung jederzeit in deinen 1694-Benachrichtigungseinstellungen trennen.",
+      "newAction": {
+        "title": "Neue Aktion zur Abstimmung",
+        "body": "„{title}“, {type, select, treasury_withdrawal {eine Auszahlung aus der Treasury} parameter_change {eine Parameteränderung} hard_fork {ein Hard Fork} committee_update {eine Änderung des Komitees} new_constitution {eine neue Verfassung} no_confidence {ein Misstrauensantrag} info {eine Info-Aktion} other {eine Governance-Aktion}}, endet am Ende von Epoche {epoch}.",
+        "open": "Öffnen"
+      },
+      "newSurvey": {
+        "title": "Neue Aktion zum Beantworten",
+        "body": "„{title}“ ist bis zum Ende von Epoche {epoch} offen.",
+        "open": "Beantworten"
+      },
+      "newPoll": {
+        "title": "Neue Umfrage zum Beantworten",
+        "body": "{ends, select, yes {„{title}“ ist bis zum Ende von Epoche {epoch} offen.} other {„{title}“ ist offen.}}",
+        "open": "Beantworten"
+      },
+      "finalEpoch": {
+        "title": "Endet in weniger als einer Epoche",
+        "body": "„{title}“ endet am Ende von Epoche {epoch}. {role, select, drep {Du hast noch nicht abgestimmt.} other {Du hast noch nicht geantwortet.}}",
+        "open": "{role, select, drep {Öffnen} other {Beantworten}}"
+      },
+      "finalDay": {
+        "title": "Endet in weniger als einem Tag",
+        "body": "„{title}“ endet am {date} um {time} UTC. {role, select, drep {Du hast noch nicht abgestimmt.} other {Du hast noch nicht geantwortet.}}",
+        "open": "{role, select, drep {Öffnen} other {Beantworten}}"
+      },
+      "delegatedVote": {
+        "title": "{stance, select, against {{drep} hat gegen deine Antwort gestimmt} other {{drep} hat abgestimmt}}",
+        "body": "{stance, select, against {Abgegebene Stimme zu „{title}“: {vote}. Deine Antwort war: {answer}.} same {Abgegebene Stimme zu „{title}“: {vote}, wie in deiner Antwort.} other {Abgegebene Stimme zu „{title}“: {vote}.}}",
+        "open": "{rationale, select, yes {Begründung lesen} other {Deine Übersicht ansehen}}"
+      },
+      "drepReply": {
+        "title": "{drep} hat geantwortet",
+        "body": "Zu „{title}“: „{text}“",
+        "open": "Antwort lesen"
+      },
+      "sponsorshipUsedUp": {
+        "title": "Deine gesponserten Transaktionen sind aufgebraucht",
+        "body": "1694.io hat die Gebühren deiner ersten {count} Transaktionen bezahlt. {priced, select, yes {Ab jetzt zahlt deine Wallet, etwa ₳ {fee} pro Transaktion.} other {Ab jetzt zahlt deine Wallet.}}"
+      },
+      "noteHidden": {
+        "title": "Deine Notiz wurde ausgeblendet",
+        "body": "1694.io hat deine Notiz zu „{title}“ ausgeblendet. Die Kopie auf der Blockchain bleibt bestehen.",
+        "open": "Grund ansehen"
+      },
+      "delegation": {
+        "title": "{change, select, both {Delegierende sind dazugekommen und gegangen} joined {{joined, plural, one {Eine delegierende Person ist dazugekommen} other {Delegierende sind dazugekommen}}} other {{left, plural, one {Eine delegierende Person ist gegangen} other {Delegierende sind gegangen}}}}",
+        "body": "{span, select, one {In Epoche {toEpoch}} other {In den Epochen {fromEpoch}–{toEpoch}}}: {change, select, both {{joined, plural, one {# delegierende Person ist {joinedAmount, select, unknown {mit unbekanntem Betrag} other {mit {joinedAmount}}} dazugekommen} other {# Delegierende sind {joinedAmount, select, unknown {mit unbekanntem Betrag} other {mit {joinedAmount}}} dazugekommen}}, {left, plural, one {# delegierende Person ist {leftAmount, select, unknown {mit unbekanntem Betrag} other {mit {leftAmount}}} gegangen} other {# Delegierende sind {leftAmount, select, unknown {mit unbekanntem Betrag} other {mit {leftAmount}}} gegangen}}} joined {{joined, plural, one {# delegierende Person ist {joinedAmount, select, unknown {mit unbekanntem Betrag} other {mit {joinedAmount}}} dazugekommen} other {# Delegierende sind {joinedAmount, select, unknown {mit unbekanntem Betrag} other {mit {joinedAmount}}} dazugekommen}}} other {{left, plural, one {# delegierende Person ist {leftAmount, select, unknown {mit unbekanntem Betrag} other {mit {leftAmount}}} gegangen} other {# Delegierende sind {leftAmount, select, unknown {mit unbekanntem Betrag} other {mit {leftAmount}}} gegangen}}}}.",
+        "open": "Deine Zeitleiste ansehen"
+      },
+      "reportDecided": {
+        "title": "Deine Meldung wurde geprüft",
+        "body": "{decision, select, hide {1694.io hat deine Meldung zu „{title}“ geprüft und die Notiz ausgeblendet.} other {1694.io hat deine Meldung zu „{title}“ geprüft und die Notiz beibehalten.}}",
+        "open": "Notiz ansehen"
+      },
+      "followedVote": {
+        "title": "Ein DRep, dem du folgst, hat abgestimmt",
+        "body": "{titled, select, yes {{drep} hat mit {vote} über „{title}“ abgestimmt.} other {{drep} hat mit {vote} über {action} abgestimmt.}}",
+        "open": "Aktion öffnen"
+      },
+      "noteComment": {
+        "title": "Neuer Kommentar",
+        "body": "Eine <voter>abstimmende Person</voter> hat deine <note>Notiz</note> kommentiert"
+      },
+      "commentReply": {
+        "title": "Neue Antwort",
+        "body": "Eine <voter>abstimmende Person</voter> hat auf deinen Kommentar geantwortet."
+      },
+      "noteReaction": {
+        "title": "Reaktion auf deine Notiz",
+        "body": "Eine <voter>abstimmende Person</voter> hat mit {reaction} auf deine <note>Notiz</note> reagiert"
+      },
+      "commentReaction": {
+        "title": "Reaktion auf deinen Kommentar",
+        "body": "Eine <voter>abstimmende Person</voter> hat mit {reaction} auf deinen Kommentar reagiert"
+      },
+      "newNote": {
+        "title": "Neue Notiz",
+        "body": "Der <drep>DRep</drep>, an den du delegiert hast, hat eine neue Notiz erstellt. <note>Hier ansehen</note>"
+      },
+      "proposalVote": {
+        "title": "Abstimmung über einen Vorschlag",
+        "body": "{titled, select, yes {Der <drep>DRep</drep>, an den du delegiert hast, hat gerade mit {vote} über <action>{title}</action> abgestimmt.} other {Der <drep>DRep</drep>, an den du delegiert hast, hat gerade mit {vote} über diesen <action>Vorschlag</action> abgestimmt.}}"
+      }
+    },
+    "language": {
+      "title": "Sprache",
+      "label": "Sprache der Benachrichtigungen",
+      "help": "Nachrichten über Telegram, Discord und Signal kommen in dieser Sprache an. Dein Posteingang auf der Website folgt der Sprache, in der du die Website nutzt.",
+      "saved": "Sprache der Benachrichtigungen gespeichert: {language}.",
+      "error": "Deine Sprache konnte nicht gespeichert werden. Versuche es noch einmal.",
+      "unsaved": "Noch nicht gespeichert: Nachrichten kommen auf Englisch an, bis du eine Sprache speicherst.",
+      "save": "{language} speichern"
+    }
   },
   "footer": {
     "siteLine": "Cardano Voltaire Governance- & Treasury-Explorer",

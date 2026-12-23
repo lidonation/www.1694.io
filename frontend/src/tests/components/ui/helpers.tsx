@@ -5,9 +5,13 @@ import type { ReactElement } from 'react';
 import { expect } from 'vitest';
 import messages from '../../../../messages/en.json';
 
-export function renderUi(ui: ReactElement) {
+export function renderUi(
+  ui: ReactElement,
+  locale = 'en',
+  catalog: object = messages,
+) {
   return render(
-    <NextIntlClientProvider locale="en" messages={messages}>
+    <NextIntlClientProvider locale={locale} messages={catalog}>
       {ui}
     </NextIntlClientProvider>,
   );

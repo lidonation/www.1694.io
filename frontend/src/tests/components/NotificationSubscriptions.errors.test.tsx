@@ -61,6 +61,7 @@ test.each([401, 403, 409])(
         drep: 'drep1example',
         role: session.role,
         credential: session.credential,
+        locale: 'en',
       },
     );
     expect(

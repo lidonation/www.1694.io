@@ -999,7 +999,105 @@
     "findDrep": "Tìm DRep khác",
     "followingNow": "Bạn đang theo dõi {name}",
     "followingNowDetail": "Phiếu bầu tiếp theo của họ sẽ xuất hiện ở đây.",
-    "alsoSend": "Gửi cả đến Telegram"
+    "alsoSend": "Gửi cả đến Telegram",
+    "notices": {
+      "untitledAction": "{type, select, treasury_withdrawal {Rút tiền từ ngân quỹ} parameter_change {Thay đổi tham số} hard_fork {Phân nhánh cứng} committee_update {Cập nhật ủy ban} new_constitution {Hiến pháp mới} no_confidence {Bất tín nhiệm} info {Hành động thông tin} other {Hành động quản trị}}",
+      "untitledPoll": "Khảo sát",
+      "chatTest": "Thông báo 1694 của bạn đã được kết nối. Phiếu bầu của các DRep bạn theo dõi sẽ được gửi đến đây.",
+      "signalLinked": "Signal đã được kết nối với 1694. Phiếu bầu của các DRep bạn theo dõi sẽ được gửi đến đây. Bạn có thể hủy liên kết bất cứ lúc nào trong phần cài đặt thông báo 1694.",
+      "newAction": {
+        "title": "Hành động mới để bỏ phiếu",
+        "body": "“{title}” ({type, select, treasury_withdrawal {rút tiền từ ngân quỹ} parameter_change {thay đổi tham số} hard_fork {phân nhánh cứng} committee_update {cập nhật ủy ban} new_constitution {hiến pháp mới} no_confidence {kiến nghị bất tín nhiệm} info {hành động thông tin} other {hành động quản trị}}) sẽ đóng vào cuối epoch {epoch}.",
+        "open": "Mở"
+      },
+      "newSurvey": {
+        "title": "Hành động mới để trả lời",
+        "body": "“{title}” mở đến hết epoch {epoch}.",
+        "open": "Trả lời"
+      },
+      "newPoll": {
+        "title": "Khảo sát mới để trả lời",
+        "body": "{ends, select, yes {“{title}” mở đến hết epoch {epoch}.} other {“{title}” đang mở.}}",
+        "open": "Trả lời"
+      },
+      "finalEpoch": {
+        "title": "Sẽ đóng trong chưa đầy một epoch",
+        "body": "“{title}” sẽ đóng vào cuối epoch {epoch}. {role, select, drep {Bạn chưa bỏ phiếu.} other {Bạn chưa trả lời.}}",
+        "open": "{role, select, drep {Mở} other {Trả lời}}"
+      },
+      "finalDay": {
+        "title": "Sẽ đóng trong chưa đầy một ngày",
+        "body": "“{title}” sẽ đóng vào ngày {date} lúc {time} UTC. {role, select, drep {Bạn chưa bỏ phiếu.} other {Bạn chưa trả lời.}}",
+        "open": "{role, select, drep {Mở} other {Trả lời}}"
+      },
+      "delegatedVote": {
+        "title": "{stance, select, against {{drep} đã bỏ phiếu khác với câu trả lời của bạn} other {{drep} đã bỏ phiếu}}",
+        "body": "{stance, select, against {Họ đã bỏ phiếu {vote} cho “{title}”. Bạn đã trả lời {answer}.} same {Họ đã bỏ phiếu {vote} cho “{title}”, giống như câu trả lời của bạn.} other {Họ đã bỏ phiếu {vote} cho “{title}”.}}",
+        "open": "{rationale, select, yes {Đọc lý do của họ} other {Xem hồ sơ của bạn}}"
+      },
+      "drepReply": {
+        "title": "{drep} đã trả lời",
+        "body": "Về “{title}”: “{text}”",
+        "open": "Đọc câu trả lời"
+      },
+      "sponsorshipUsedUp": {
+        "title": "Bạn đã dùng hết giao dịch được tài trợ",
+        "body": "1694.io đã trả phí cho {count} giao dịch đầu tiên của bạn. {priced, select, yes {Từ bây giờ ví của bạn sẽ trả phí, khoảng ₳ {fee} mỗi giao dịch.} other {Từ bây giờ ví của bạn sẽ trả phí.}}"
+      },
+      "noteHidden": {
+        "title": "Ghi chú của bạn đã bị ẩn",
+        "body": "1694.io đã ẩn ghi chú của bạn về “{title}”. Bản sao trên chuỗi vẫn được giữ nguyên.",
+        "open": "Xem lý do"
+      },
+      "delegation": {
+        "title": "{change, select, both {Có người ủy quyền mới và người đã rời đi} joined {{joined, plural, one {Một người ủy quyền đã tham gia} other {Có thêm người ủy quyền}}} other {{left, plural, one {Một người ủy quyền đã rời đi} other {Có người ủy quyền đã rời đi}}}}",
+        "body": "{change, select, both {{joined, plural, one {# người ủy quyền đã tham gia {joinedAmount, select, unknown {với số lượng không xác định} other {với {joinedAmount}}}} other {# người ủy quyền đã tham gia {joinedAmount, select, unknown {với số lượng không xác định} other {với {joinedAmount}}}}}, {left, plural, one {# người ủy quyền đã rời đi {leftAmount, select, unknown {với số lượng không xác định} other {với {leftAmount}}}} other {# người ủy quyền đã rời đi {leftAmount, select, unknown {với số lượng không xác định} other {với {leftAmount}}}}}} joined {{joined, plural, one {# người ủy quyền đã tham gia {joinedAmount, select, unknown {với số lượng không xác định} other {với {joinedAmount}}}} other {# người ủy quyền đã tham gia {joinedAmount, select, unknown {với số lượng không xác định} other {với {joinedAmount}}}}}} other {{left, plural, one {# người ủy quyền đã rời đi {leftAmount, select, unknown {với số lượng không xác định} other {với {leftAmount}}}} other {# người ủy quyền đã rời đi {leftAmount, select, unknown {với số lượng không xác định} other {với {leftAmount}}}}}}} {span, select, one {trong epoch {toEpoch}} other {trong các epoch {fromEpoch}–{toEpoch}}}.",
+        "open": "Xem Dòng thời gian của bạn"
+      },
+      "reportDecided": {
+        "title": "Báo cáo của bạn đã được xem xét",
+        "body": "{decision, select, hide {1694.io đã xem xét báo cáo của bạn về “{title}” và ẩn ghi chú.} other {1694.io đã xem xét báo cáo của bạn về “{title}” và giữ lại ghi chú.}}",
+        "open": "Xem ghi chú"
+      },
+      "followedVote": {
+        "title": "Một DRep bạn theo dõi đã bỏ phiếu",
+        "body": "{titled, select, yes {{drep} đã bỏ phiếu {vote} cho “{title}”.} other {{drep} đã bỏ phiếu {vote} cho {action}.}}",
+        "open": "Mở hành động"
+      },
+      "noteComment": {
+        "title": "Bình luận mới",
+        "body": "Một <voter>cử tri</voter> đã bình luận về <note>ghi chú</note> của bạn"
+      },
+      "commentReply": {
+        "title": "Trả lời mới",
+        "body": "Một <voter>cử tri</voter> đã trả lời bình luận của bạn."
+      },
+      "noteReaction": {
+        "title": "Phản ứng với ghi chú",
+        "body": "Một <voter>cử tri</voter> đã bày tỏ {reaction} với <note>ghi chú</note> của bạn"
+      },
+      "commentReaction": {
+        "title": "Phản ứng với bình luận",
+        "body": "Một <voter>cử tri</voter> đã bày tỏ {reaction} với bình luận của bạn"
+      },
+      "newNote": {
+        "title": "Ghi chú mới",
+        "body": "<drep>DRep</drep> mà bạn ủy quyền đã tạo một ghi chú mới. Xem <note>tại đây</note>"
+      },
+      "proposalVote": {
+        "title": "Phiếu bầu cho đề xuất",
+        "body": "{titled, select, yes {<drep>DRep</drep> mà bạn ủy quyền vừa bỏ phiếu {vote} cho <action>{title}</action>.} other {<drep>DRep</drep> mà bạn ủy quyền vừa bỏ phiếu {vote} cho <action>đề xuất</action> này.}}"
+      }
+    },
+    "language": {
+      "title": "Ngôn ngữ",
+      "label": "Ngôn ngữ thông báo",
+      "help": "Tin nhắn Telegram, Discord và Signal được gửi bằng ngôn ngữ này. Hộp thư trên trang dùng ngôn ngữ bạn đang duyệt.",
+      "saved": "Đã lưu ngôn ngữ thông báo: {language}.",
+      "error": "Không thể lưu ngôn ngữ của bạn. Hãy thử lại.",
+      "unsaved": "Chưa lưu: tin nhắn được gửi bằng tiếng Anh cho đến khi bạn lưu một ngôn ngữ.",
+      "save": "Lưu {language}"
+    }
   },
   "footer": {
     "siteLine": "Trình khám phá Quản trị & Ngân quỹ Cardano Voltaire",

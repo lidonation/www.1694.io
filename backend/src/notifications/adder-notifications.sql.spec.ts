@@ -21,10 +21,12 @@ import { DelegatedDrepVoteNotices1797001104000 } from '../migrations/17970011040
 import { FollowedVoteLabels1797001105000 } from '../migrations/1797001105000-FollowedVoteLabels';
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
 import { SignalNotifications1797001107000 } from '../migrations/1797001107000-SignalNotifications';
+import { NotificationLanguage1797100001000 } from '../migrations/1797100001000-NotificationLanguage';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
 import { AdderNotifications, FOLLOWER_BATCH } from './adder-notifications';
 import { VotingCenterNotices1796426000000 } from '../migrations/1796426000000-VotingCenterNotices';
+import { setNotificationLocale } from './notification-locale';
 import { VotingCenterNotices } from './voting-center-notices';
 import {
   MAX_NOTIFICATION_SUBSCRIPTIONS,
@@ -150,6 +152,7 @@ beforeAll(async () => {
     await new GovernanceActionNotices1797001101000().up(runner);
     await new SignalNotifications1797001107000().up(runner);
     await new NotificationPreferences1797001015000().up(runner);
+    await new NotificationLanguage1797100001000().up(runner);
   } finally {
     await runner.release();
   }
@@ -163,7 +166,7 @@ beforeEach(async () => {
   vi.unstubAllGlobals();
   if (db.isInitialized)
     await db.query(
-      'TRUNCATE notification, notification_subscription, notification_adder_delivery, notification_adder_vote, notification_telegram_link, notification_telegram_job, notification_discord_link, notification_discord_job CASCADE',
+      'TRUNCATE notification, notification_recipient, notification_subscription, notification_adder_delivery, notification_adder_vote, notification_telegram_link, notification_telegram_job, notification_discord_link, notification_discord_job CASCADE',
     );
 });
 afterAll(async () => {
@@ -325,6 +328,26 @@ describe.skipIf(!url)(
       await service.notifyFollowersTick();
       expect(run).toHaveBeenCalledTimes(3);
       run.mockRestore();
+    });
+
+    it('tells followers of a vote whose name or title PostgreSQL could not store as written', async () => {
+      const labelled = new AdderNotifications(
+        db,
+        config,
+        runtimeConfig,
+        new VotingCenterNotices(db, config),
+        {
+          read: async () => ({
+            names: new Map([[drep, 'Ada\ud800']]),
+            titles: new Map([[`${'d'.repeat(64)}#0`, 'Fund\0 it']]),
+          }),
+        },
+      );
+      await subscriptions.add(owner, drep);
+      await labelled.ingest('unstorable', event());
+      expect(await db.query('SELECT message FROM notification')).toEqual([
+        { message: expect.stringMatching(/^Ada voted Yes on “Fund it”\./) },
+      ]);
     });
 
     it('names the DRep and the action on every channel, read outside the webhook transaction', async () => {
@@ -508,6 +531,37 @@ describe.skipIf(!url)(
       expect(
         (await rows('notification_telegram_job'))[0].sent_at,
       ).not.toBeNull();
+    });
+
+    it('sends German to someone who chose it, English without a choice, and an older job as stored', async () => {
+      await subscriptions.add(owner, drep);
+      await service.verifyTelegram(
+        update(tokenFrom(await service.beginTelegramLink(owner))),
+      );
+      const texts: string[] = [];
+      vi.stubGlobal('fetch', (_: string, init: RequestInit) => {
+        texts.push((JSON.parse(init.body as string) as { text: string }).text);
+        return Promise.resolve(new Response(JSON.stringify({ ok: true })));
+      });
+      const send = async (id: string, slot: number) => {
+        const count = texts.length;
+        await service.ingest(id, event(slot, String(slot % 10).repeat(64)));
+        if (id === 'older')
+          await db.query(
+            "UPDATE notification_telegram_job SET content = NULL, message = 'Stored text' WHERE sent_at IS NULL",
+          );
+        for (let i = 0; i < 100 && texts.length === count; i++) {
+          await service.deliverTelegram();
+          await new Promise((resolve) => setTimeout(resolve, 5));
+        }
+        return texts.at(-1);
+      };
+      expect(await send('english', 11)).toMatch(/^A DRep you follow voted\n\n/);
+      await setNotificationLocale(db, owner, 'de');
+      expect(await send('german', 12)).toMatch(
+        /^Ein DRep, dem du folgst, hat abgestimmt\n\n/,
+      );
+      expect(await send('older', 13)).toBe('Stored text');
     });
 
     it('unlink and unsubscribe both prevent future queued sends', async () => {

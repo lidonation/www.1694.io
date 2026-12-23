@@ -1,4 +1,5 @@
 import { BaseImmutableEntity } from '../global';
+import type { NoticeContent } from '../notifications/notice-content';
 import { Column, Entity, Unique } from 'typeorm';
 
 //for reference to the notifications
@@ -15,6 +16,10 @@ export class Notification extends BaseImmutableEntity {
 
   @Column()
   message: string;
+
+  /** Kind, values and links for rendering in another language; null on older rows. */
+  @Column({ type: 'jsonb', nullable: true })
+  content: NoticeContent | null;
 
   @Column({
     type: 'enum',

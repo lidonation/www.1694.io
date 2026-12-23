@@ -190,13 +190,14 @@ export class InteractionService {
           )
         : commentOnNoteNotification(created, recipient.voterId, actor);
     await manager.query(
-      `INSERT INTO notification (title,message,type,recipient,"sourceNoteId") VALUES ($1,$2,$3,$4,$5)`,
+      `INSERT INTO notification (title,message,type,recipient,"sourceNoteId",content) VALUES ($1,$2,$3,$4,$5,$6)`,
       [
         content.title,
         content.message,
         content.type,
         String(recipient.id),
         note.id,
+        JSON.stringify(content.content),
       ],
     );
   }
