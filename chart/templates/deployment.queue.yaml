@@ -1,3 +1,4 @@
+{{- $feedback := include (print $.Template.BasePath "/secret.community-feedback.yaml") . | trim -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -19,6 +20,10 @@ spec:
       maxUnavailable: 0
   template:
     metadata:
+      annotations:
+        {{- /* Mail jobs (#812) read these Secrets at start, so a change must restart the pods. */}}
+        checksum/community-feedback: {{ $feedback | sha256sum | quote }}
+        checksum/claim-mail: {{ include (print $.Template.BasePath "/secret.claim-mail.yaml") . | sha256sum | quote }}
       labels:
         app: "nestjs"
         service: "{{ .Values.queue.labels.service }}"
@@ -84,6 +89,17 @@ spec:
               value: "postgresql://$(DATABASE_USERNAME):$(DATABASE_PASSWORD)@www-1694-cnpg-pooler:5432/$(DATABASE_NAME)"
             {{- /* Live settings (#806). A job's own secrets are added when that job moves here. */}}
             {{- include "www-1694.runtimeSettingsEnv" . | nindent 12 }}
+            {{- if $feedback }}
+            {{- /* Feedback mail (#812): the bot token and Turnstile secret stay in the backend. */}}
+            {{- range $key := list "COMMUNITY_FEEDBACK_ENABLED" "COMMUNITY_FEEDBACK_GITLAB_PROJECT" }}
+            - name: {{ $key }}
+              valueFrom:
+                secretKeyRef:
+                  name: "{{ $.Chart.Name }}-community-feedback-secrets"
+                  key: {{ $key }}
+                  optional: true
+            {{- end }}
+            {{- end }}
             - name: BUDGET_UPSTREAM_SYNC_ENABLED
               value: {{ .Values.queue.budgetUpstreamSyncEnabled | default false | quote }}
             - name: EKKLESIA_API_URL
@@ -121,6 +137,10 @@ spec:
                 name: "{{ $.Chart.Name }}-backend-secrets"
             - secretRef:
                 name: "{{ $.Chart.Name }}-queue-secrets"
+            {{- if ne (include "www-1694.claimMailMode" $) "disabled" }}
+            - secretRef:
+                name: "{{ $.Chart.Name }}-claim-mail-secrets"
+            {{- end }}
           livenessProbe:
             tcpSocket:
               port: 9999
