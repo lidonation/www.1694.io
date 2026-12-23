@@ -221,6 +221,8 @@
       "walletFailed": "Không thể kết nối ví trên mạng này.",
       "cip95Required": "Chọn ví đã bật tính năng ký quản trị CIP-95 cho vai trò này.",
       "prepareFailed": "Không thể chuẩn bị câu trả lời. Hãy kiểm tra ví rồi thử lại.",
+      "fundsInsufficient": "Để trả phí cần có ADA không kèm token, và ví này không có đủ. Hãy tự gửi cho mình riêng 5 ADA, chờ xác nhận rồi thử lại.",
+      "fundsUnconfirmed": "Một phần ADA trong ví này chưa được xác nhận. Hãy chờ khoảng một phút cho giao dịch gần nhất, làm mới ví rồi thử lại.",
       "closed": "Khảo sát này không còn nhận câu trả lời.",
       "declined": "Ví chưa ký. Không có gì được gửi.",
       "signFailed": "Không thể hoàn tất ký hoặc gửi.",

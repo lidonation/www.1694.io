@@ -221,6 +221,8 @@
       "walletFailed": "Imeshindwa kuunganisha pochi kwenye mtandao huu.",
       "cip95Required": "Chagua pochi iliyo na uwezo wa kusaini shughuli za utawala kwa CIP-95 kwa jukumu hili.",
       "prepareFailed": "Imeshindwa kuandaa jibu. Angalia pochi yako na ujaribu tena.",
+      "fundsInsufficient": "Kulipa ada kunahitaji ADA isiyo na tokeni, na pochi hii haina ya kutosha. Jitumie ADA 5 peke yake, subiri ithibitishwe, kisha ujaribu tena.",
+      "fundsUnconfirmed": "Sehemu ya ADA ya pochi hii bado haijathibitishwa. Subiri dakika moja muamala wako wa mwisho ukamilike, onyesha upya pochi, kisha ujaribu tena.",
       "closed": "Utafiti huu haupokei majibu tena.",
       "declined": "Pochi yako haikusaini. Hakuna kilichotumwa.",
       "signFailed": "Imeshindwa kusaini au kutuma.",

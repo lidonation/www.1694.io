@@ -239,6 +239,14 @@
         }
       }
     },
+    "frontend": {
+      "type": "object",
+      "properties": {
+        "sitemapEnabled": {
+          "type": "boolean"
+        }
+      }
+    },
     "searchIndexing": {
       "type": "string",
       "enum": [

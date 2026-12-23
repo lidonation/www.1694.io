@@ -1,3 +1,4 @@
+import { encode } from 'cbor2';
 import { expect, it, vi } from 'vitest';
 import {
   donationLovelace,
@@ -76,6 +77,47 @@ it('sends no more wallet inputs than the fee service accepts', async () => {
   const prepare = vi.fn().mockResolvedValue({ ...draft, mode: 'self-pay' });
   await prepareVotingFees(w, { mode: 'self-pay' }, prepare);
   expect(prepare.mock.calls[0][0].wallet.utxos).toHaveLength(100);
+});
+
+it('sends only the ADA-only inputs the fee service can spend, largest first', async () => {
+  const address = new Uint8Array(29).fill(0x61);
+  const utxo = (index: number, output: unknown) =>
+    Buffer.from(encode([[new Uint8Array(32), index], output])).toString('hex');
+  const tokens = (count: number) =>
+    new Map([
+      [
+        new Uint8Array(28),
+        new Map(
+          Array.from({ length: count }, (_, i) => [
+            new Uint8Array(32).fill(i),
+            1,
+          ]),
+        ),
+      ],
+    ]);
+  const oversized = utxo(0, [address, [9_000_000, tokens(100)]]);
+  expect(oversized.length).toBeGreaterThan(4096);
+  const small = utxo(1, [address, 2_000_000]);
+  const large = utxo(
+    2,
+    new Map<number, unknown>([
+      [0, address],
+      [1, 5_000_000_000_000],
+    ]),
+  );
+  const w = wallet();
+  w.getUtxos.mockResolvedValue([
+    oversized,
+    ...Array.from({ length: 120 }, (_, i) =>
+      utxo(10 + i, [address, [1_500_000, tokens(1)]]),
+    ),
+    small,
+    utxo(3, [address, 8_000_000, new Uint8Array(32)]),
+    large,
+  ]);
+  const prepare = vi.fn().mockResolvedValue({ ...draft, mode: 'self-pay' });
+  await prepareVotingFees(w, { mode: 'self-pay' }, prepare);
+  expect(prepare.mock.calls[0][0].wallet.utxos).toEqual([large, small]);
 });
 
 it('lets the user retry the same draft when the provider refused it before sending', async () => {
