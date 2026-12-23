@@ -453,6 +453,7 @@
     "amount": "Donation amount (ada)",
     "invalidDonation": "Enter at least 2 ada, with no more than six decimal places.",
     "sponsorship_limit_reached": "You’ve used your 10 sponsored transactions. Choose to pay the fee yourself to continue.",
+    "sponsorship_needs_drep": "1694.io pays this fee only when your stake is delegated to a registered DRep. Choose to pay the fee yourself to continue.",
     "sponsorship_unavailable": "1694.io can’t pay this fee right now. Choose to pay the fee yourself to continue. If donations are unavailable, turn off the donation."
   },
   "governanceSignIn": {
