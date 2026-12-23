@@ -85,6 +85,30 @@ export const QUEUE_LIST: readonly QueueInfo[] = [
     jobs: { 'project-activity-job': 'Refresh the building page' },
   },
   {
+    name: Queues.TELEGRAM_MESSAGES,
+    title: 'Telegram messages',
+    description: 'Sends notifications to linked Telegram chats',
+    jobs: { 'telegram-messages-job': 'Send Telegram messages' },
+  },
+  {
+    name: Queues.DISCORD_MESSAGES,
+    title: 'Discord messages',
+    description: 'Sends notifications to linked Discord accounts',
+    jobs: { 'discord-messages-job': 'Send Discord messages' },
+  },
+  {
+    name: Queues.SIGNAL_MESSAGES,
+    title: 'Signal messages',
+    description: 'Sends notifications to linked Signal accounts',
+    jobs: { 'signal-messages-job': 'Send Signal messages' },
+  },
+  {
+    name: Queues.SIGNAL_REPLIES,
+    title: 'Signal replies',
+    description: 'Links the Signal accounts that sent a link code',
+    jobs: { 'signal-replies-job': 'Read Signal replies' },
+  },
+  {
     name: Queues.FOLLOWED_VOTE_NOTICES,
     title: 'Followed DRep votes',
     description: 'Tells people when a DRep they follow votes',

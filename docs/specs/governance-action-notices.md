@@ -86,8 +86,8 @@ producer on does not announce the backlog; reminders for those actions are still
 sentinel receipt marks that first run. Votes are read with the DRep queue's gateway reader
 and answers with the delegator record's CIP-179 reader, only when a reminder is due.
 
-Chat delivery keeps the POC limit of one job per channel every five seconds per process,
-so announcing an action to many linked recipients takes minutes.
+The queue-backend sends chats in paced batches ([#810](810-chat-delivery-queue.md)), so
+announcing an action to many linked recipients takes minutes.
 
 ## Verification
 

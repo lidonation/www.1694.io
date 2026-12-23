@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { describe, expect, it } from 'vitest';
-import { siteOrigin } from './site-origin';
+import { siteOrigin } from './shared/site-origin';
 
 const origin = (value?: string) =>
   siteOrigin(new ConfigService({ NOTIFICATION_SITE_ORIGIN: value }));

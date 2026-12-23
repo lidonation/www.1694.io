@@ -1,4 +1,4 @@
-import { chatText } from './chat-text';
+import { chatText } from './shared/chat-text';
 import { describe, expect, it } from 'vitest';
 import type { VotingCenterNoticeEvent } from './voting-center-notice.contract';
 import { idParam } from './voting-center-notices.controller';

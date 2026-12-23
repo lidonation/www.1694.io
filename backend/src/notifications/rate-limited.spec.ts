@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rateLimited } from './chat-delivery';
+import { rateLimited } from './shared/rate-limited';
 
 const json = (body: unknown, status: number, headers?: HeadersInit) =>
   new Response(JSON.stringify(body), { status, headers });

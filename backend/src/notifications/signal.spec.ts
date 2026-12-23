@@ -7,7 +7,7 @@ import {
   signalCodeIn,
   signalConfig,
   signalLinkCode,
-} from './signal';
+} from './shared/signal';
 
 const complete = {
   NOTIFICATION_SIGNAL_RPC_URL: 'http://drep-signal-cli:8080',
@@ -120,8 +120,19 @@ describe('sendSignal', () => {
     expect(await sendSignal(signal, aci, 'Hello')).toBe(false);
     rpc({ jsonrpc: '2.0', id: 1, error: { code: -1, message: 'Failed' } });
     expect(await sendSignal(signal, aci, 'Hello')).toBe(false);
-    rpc({ unexpected: true }, 500);
-    expect(await sendSignal(signal, aci, 'Hello')).toBe(false);
+  });
+
+  it('rejects when the daemon, or Signal behind it, is out of reach', async () => {
+    for (const [body, status] of [
+      [{ unexpected: true }, 500],
+      [{ jsonrpc: '2.0', id: 1, error: { code: -3, message: 'IO' } }, 200],
+      [{ id: 1, result: { results: [{ type: 'NETWORK_FAILURE' }] } }, 200],
+    ] as const) {
+      rpc(body, status);
+      await expect(sendSignal(signal, aci, 'Hello')).rejects.toThrow(
+        'unavailable',
+      );
+    }
   });
 
   it('turns Signal rate limiting into a pause with its retry delay', async () => {
@@ -193,10 +204,10 @@ describe('receiveSignal', () => {
     });
   });
 
-  it('returns nothing when the daemon answers with an error', async () => {
+  it('rejects when the daemon did not hand over its inbox', async () => {
     rpc({ jsonrpc: '2.0', id: 1, error: { code: -3, message: 'IO' } });
-    expect(await receiveSignal(signal)).toEqual([]);
+    await expect(receiveSignal(signal)).rejects.toThrow();
     rpc({}, 503);
-    expect(await receiveSignal(signal)).toEqual([]);
+    await expect(receiveSignal(signal)).rejects.toThrow();
   });
 });

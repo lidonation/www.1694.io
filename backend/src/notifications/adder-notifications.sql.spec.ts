@@ -109,24 +109,6 @@ const update = (token: string, chat = 123) => ({
     from: { id: chat, is_bot: false },
   },
 });
-// A Telegram call that stays open until the test releases it.
-function hangingSend() {
-  let entered!: () => void;
-  let release!: (response: Response) => void;
-  const started = new Promise<void>((resolve) => {
-    entered = resolve;
-  });
-  const response = new Promise<Response>((resolve) => {
-    release = resolve;
-  });
-  const fetch = vi.fn(() => {
-    entered();
-    return response;
-  });
-  vi.stubGlobal('fetch', fetch);
-  return { entered: started, release, fetch };
-}
-
 const within = (work: Promise<unknown>, ms = 3000) =>
   Promise.race([
     work.then(() => 'done'),
@@ -324,52 +306,22 @@ describe.skipIf(!url)(
       expect((await service.telegramStatus(other)).connected).toBe(false);
     });
 
-    it('rejects paused ingress and delivers an existing job only once after resume', async () => {
+    it('rejects paused ingress and queues an event once after resume', async () => {
       await subscriptions.add(owner, drep);
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
       await ingest('before-pause', event());
-      const send = vi
-        .fn()
-        .mockResolvedValue(new Response(JSON.stringify({ ok: true })));
-      vi.stubGlobal('fetch', send);
-
       runtimeConfig.isEnabled.mockReturnValue(false);
       await expect(ingest('during-pause', event())).rejects.toThrow('disabled');
-      await service.deliverTelegram();
-      expect(send).not.toHaveBeenCalled();
       expect(await rows('notification_adder_delivery')).toHaveLength(1);
-      expect((await rows('notification_telegram_job'))[0]).toMatchObject({
-        attempts: 0,
-        sent_at: null,
-      });
-
-      // Enabled at tick entry and while claiming, but paused before fetch.
-      runtimeConfig.isEnabled
-        .mockReturnValueOnce(true)
-        .mockReturnValueOnce(true)
-        .mockReturnValueOnce(true);
-      await service.deliverTelegram();
-      expect(send).not.toHaveBeenCalled();
-      expect((await rows('notification_telegram_job'))[0]).toMatchObject({
-        attempts: 0,
-        sent_at: null,
-        claimed_until: null,
-      });
 
       runtimeConfig.isEnabled.mockReturnValue(true);
       await ingest('before-pause', event());
-      await service.deliverTelegram();
-      await service.deliverTelegram();
-      expect(send).toHaveBeenCalledTimes(1);
       expect(await rows('notification_telegram_job')).toHaveLength(1);
-      expect(
-        (await rows('notification_telegram_job'))[0].sent_at,
-      ).not.toBeNull();
     });
 
-    it('queues only verified subscribers, retries failure, then records successful delivery', async () => {
+    it('queues a message only for verified subscribers', async () => {
       await subscriptions.add(owner, drep);
       await ingest('unverified', event());
       expect(await rows('notification_telegram_job')).toHaveLength(0);
@@ -377,61 +329,9 @@ describe.skipIf(!url)(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
       await ingest('verified', event(11, 'f'.repeat(64)));
-      const fetch = vi
-        .fn<(url: string, init: RequestInit) => Promise<Response>>()
-        .mockRejectedValueOnce(new Error('timeout'))
-        .mockResolvedValueOnce(
-          new Response(JSON.stringify({ ok: true }), { status: 200 }),
-        );
-      vi.stubGlobal('fetch', fetch);
-      await service.deliverTelegram();
-      expect((await rows('notification_telegram_job'))[0]).toMatchObject({
-        attempts: 1,
-        sent_at: null,
-        last_error: 'Telegram delivery failed',
-      });
-      await db.query(
-        'UPDATE notification_telegram_job SET next_attempt_at = now()',
-      );
-      await Promise.all([service.deliverTelegram(), service.deliverTelegram()]);
-      expect(fetch).toHaveBeenCalledTimes(2);
-      expect(JSON.parse(fetch.mock.calls[1][1]?.body as string)).toMatchObject({
-        chat_id: '123',
-      });
-      expect(
-        (await rows('notification_telegram_job'))[0].sent_at,
-      ).not.toBeNull();
-    });
-
-    it('sends German to someone who chose it, English without a choice, and an older job as stored', async () => {
-      await subscriptions.add(owner, drep);
-      await service.verifyTelegram(
-        update(tokenFrom(await service.beginTelegramLink(owner))),
-      );
-      const texts: string[] = [];
-      vi.stubGlobal('fetch', (_: string, init: RequestInit) => {
-        texts.push((JSON.parse(init.body as string) as { text: string }).text);
-        return Promise.resolve(new Response(JSON.stringify({ ok: true })));
-      });
-      const send = async (id: string, slot: number) => {
-        const count = texts.length;
-        await ingest(id, event(slot, String(slot % 10).repeat(64)));
-        if (id === 'older')
-          await db.query(
-            "UPDATE notification_telegram_job SET content = NULL, message = 'Stored text' WHERE sent_at IS NULL",
-          );
-        for (let i = 0; i < 100 && texts.length === count; i++) {
-          await service.deliverTelegram();
-          await new Promise((resolve) => setTimeout(resolve, 5));
-        }
-        return texts.at(-1);
-      };
-      expect(await send('english', 11)).toMatch(/^A DRep you follow voted\n\n/);
-      await setNotificationLocale(db, owner, 'de');
-      expect(await send('german', 12)).toMatch(
-        /^Ein DRep, dem du folgst, hat abgestimmt\n\n/,
-      );
-      expect(await send('older', 13)).toBe('Stored text');
+      expect(await rows('notification_telegram_job')).toEqual([
+        expect.objectContaining({ chat_id: '123', attempts: 0, sent_at: null }),
+      ]);
     });
 
     it('unlink and unsubscribe both prevent future queued sends', async () => {
@@ -445,12 +345,7 @@ describe.skipIf(!url)(
       await subscriptions.remove(owner, drep);
       // Resubscription must not revive the cancelled backlog.
       await subscriptions.add(owner, drep);
-      const fetch = vi.fn();
-      vi.stubGlobal('fetch', fetch);
-      await service.deliverTelegram();
-      expect(fetch).not.toHaveBeenCalled();
       expect(await rows('notification_telegram_job')).toHaveLength(0);
-      await subscriptions.add(owner, drep);
       await ingest('delivery-2', event(11, 'f'.repeat(64)));
       await service.unlinkTelegram(owner);
       expect(await rows('notification_telegram_job')).toHaveLength(0);
@@ -470,13 +365,8 @@ describe.skipIf(!url)(
       });
       expect(await service.retryTelegram(other)).toEqual({ retried: 0 });
       expect(await service.retryTelegram(owner)).toEqual({ retried: 1 });
-      vi.stubGlobal(
-        'fetch',
-        vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true }))),
-      );
-      await service.deliverTelegram();
       expect(await service.telegramStatus(owner)).toMatchObject({
-        pending: 0,
+        pending: 1,
         failed: 0,
       });
     });
@@ -505,126 +395,6 @@ describe.skipIf(!url)(
         await added;
       }
       expect(await subscriptions.list(owner)).toEqual([{ drep }]);
-    });
-
-    it('holds no lock or transaction while a Telegram send hangs', async () => {
-      await subscriptions.add(owner, drep);
-      await service.verifyTelegram(
-        update(tokenFrom(await service.beginTelegramLink(owner))),
-      );
-      await ingest('delivery-1', event());
-      const send = hangingSend();
-      const delivery = service.deliverTelegram();
-      await send.entered;
-      try {
-        // Neither a repeated tick nor a second process may claim the in-flight job.
-        await service.deliverTelegram();
-        await new AdderNotifications(
-          db,
-          config,
-          runtimeConfig,
-          new VotingCenterNotices(db, config),
-        ).deliverTelegram();
-        expect(send.fetch).toHaveBeenCalledTimes(1);
-        const open: { count: number }[] = await db.query(
-          `SELECT count(*)::int AS count FROM pg_stat_activity
-          WHERE datname = current_database() AND pid <> pg_backend_pid()
-          AND state LIKE 'idle in transaction%'`,
-        );
-        expect(open[0].count).toBe(0);
-        expect(await within(subscriptions.add(other, drep))).toBe('done');
-        expect(
-          await within(ingest('delivery-2', event(11, 'f'.repeat(64)))),
-        ).toBe('done');
-        expect(await within(subscriptions.remove(owner, drep))).toBe('done');
-        expect(await rows('notification_telegram_job')).toHaveLength(0);
-      } finally {
-        send.release(new Response(JSON.stringify({ ok: true })));
-        await delivery;
-      }
-      // The cancelled job stays cancelled: the late result finds no row to mark.
-      expect(await rows('notification_telegram_job')).toHaveLength(0);
-      expect(await subscriptions.list(other)).toEqual([{ drep }]);
-    });
-
-    it('reports a claimed send as pending, keeps it from retry, then records it', async () => {
-      await subscriptions.add(owner, drep);
-      await service.verifyTelegram(
-        update(tokenFrom(await service.beginTelegramLink(owner))),
-      );
-      await ingest('delivery-1', event());
-      await db.query('UPDATE notification_telegram_job SET attempts = 7');
-      const send = hangingSend();
-      const delivery = service.deliverTelegram();
-      await send.entered;
-      try {
-        expect(await service.telegramStatus(owner)).toMatchObject({
-          pending: 1,
-          failed: 0,
-        });
-        expect(await service.retryTelegram(owner)).toEqual({ retried: 0 });
-      } finally {
-        send.release(new Response(JSON.stringify({ ok: true })));
-        await delivery;
-      }
-      const [job] = await rows('notification_telegram_job');
-      expect(job).toMatchObject({
-        attempts: 8,
-        claimed_until: null,
-        last_error: null,
-      });
-      expect(job.sent_at).not.toBeNull();
-    });
-
-    it('ignores a late result after the lease expired and another worker claimed the job', async () => {
-      await subscriptions.add(owner, drep);
-      await service.verifyTelegram(
-        update(tokenFrom(await service.beginTelegramLink(owner))),
-      );
-      await ingest('delivery-1', event());
-      const send = hangingSend();
-      const delivery = service.deliverTelegram();
-      await send.entered;
-      try {
-        await db.query(
-          "UPDATE notification_telegram_job SET attempts = attempts + 1, claimed_until = now() + interval '30 seconds'",
-        );
-      } finally {
-        send.release(new Response('{}', { status: 502 }));
-        await delivery;
-      }
-      const [job] = await rows('notification_telegram_job');
-      expect(job).toMatchObject({
-        attempts: 2,
-        sent_at: null,
-        last_error: null,
-      });
-      expect(job.claimed_until).not.toBeNull();
-    });
-
-    it('reclaims a send whose worker died once its lease expires', async () => {
-      await subscriptions.add(owner, drep);
-      await service.verifyTelegram(
-        update(tokenFrom(await service.beginTelegramLink(owner))),
-      );
-      await ingest('delivery-1', event());
-      await db.query(
-        "UPDATE notification_telegram_job SET attempts = 1, claimed_until = now() + interval '30 seconds'",
-      );
-      const fetch = vi
-        .fn()
-        .mockResolvedValue(new Response(JSON.stringify({ ok: true })));
-      vi.stubGlobal('fetch', fetch);
-      await service.deliverTelegram();
-      expect(fetch).not.toHaveBeenCalled();
-      await db.query(
-        "UPDATE notification_telegram_job SET claimed_until = now() - interval '1 second'",
-      );
-      await service.deliverTelegram();
-      expect(fetch).toHaveBeenCalledTimes(1);
-      const [job] = await rows('notification_telegram_job');
-      expect(job).toMatchObject({ attempts: 2, claimed_until: null });
-      expect(job.sent_at).not.toBeNull();
     });
 
     it('does not conflate multiple key/script DRep votes in a single transaction', async () => {
@@ -682,36 +452,6 @@ describe.skipIf(!url)(
       );
       expect(await rows('notification_telegram_job')).toHaveLength(0);
       expect((await rows('notification_telegram_link'))[0].chat_id).toBe('999');
-    });
-
-    it('skips a busy worker tick instead of queuing an additional database connection', async () => {
-      await subscriptions.add(owner, drep);
-      await service.verifyTelegram(
-        update(tokenFrom(await service.beginTelegramLink(owner))),
-      );
-      await ingest('delivery-1', event());
-      const runner = db.createQueryRunner();
-      await runner.startTransaction();
-      await runner.query('SELECT pg_advisory_xact_lock(1694, 557)');
-      const fetch = vi
-        .fn()
-        .mockResolvedValue(new Response(JSON.stringify({ ok: true })));
-      vi.stubGlobal('fetch', fetch);
-      try {
-        await service.deliverTelegram();
-        await new AdderNotifications(
-          db,
-          config,
-          runtimeConfig,
-          new VotingCenterNotices(db, config),
-        ).deliverTelegram();
-        expect(fetch).not.toHaveBeenCalled();
-      } finally {
-        await runner.rollbackTransaction();
-        await runner.release();
-      }
-      await service.deliverTelegram();
-      expect(fetch).toHaveBeenCalledTimes(1);
     });
   },
 );

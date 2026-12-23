@@ -22,7 +22,7 @@ import {
   CHAT_CHANNELS,
   type ChatChannel,
   chatChannelNames,
-} from './chat-channels';
+} from './shared/chat-channels';
 import {
   expectedNotificationOwner,
   expectedNotificationOwnerSchema,

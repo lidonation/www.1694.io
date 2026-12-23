@@ -13,14 +13,14 @@ Signal is off for a network until all of these hold:
 - The per-network Secret `www-1694-notifications-<network>` has `NOTIFICATION_SIGNAL_NUMBER`,
   the number in E.164 form (`+15550001694`).
 - The CI/CD variable `PREVIEW_SIGNAL_ENABLED` or `MAINNET_SIGNAL_ENABLED` is `true`, which sets
-  `signalCli.enabled` on the next deploy of that environment. The backend then gets
-  `NOTIFICATION_SIGNAL_RPC_URL` and `NOTIFICATION_SIGNAL_NUMBER`; without both it shows Signal
-  as unavailable and queues nothing.
+  `signalCli.enabled` on the next deploy of that environment. The backend and
+  the queue pods then get `NOTIFICATION_SIGNAL_RPC_URL` and `NOTIFICATION_SIGNAL_NUMBER`;
+  without both the backend shows Signal as unavailable and queues nothing.
 
 Preview runs in the `voltaire-preview` namespace and Mainnet in `voltaire`; set
 `NS=voltaire-preview` or `NS=voltaire` before the commands below. Both networks share one
 number: Mainnet holds the primary device and Preview a linked device. Signal delivers every
-message to both, and each backend links only the codes it issued. Never copy one network's
+message to both, and each network links only the codes it issued. Never copy one network's
 data to the other: two copies of the same device take each other's messages.
 
 Signal allows one primary device per number. Never run a second signal-cli, phone app or
@@ -140,8 +140,13 @@ Then:
 
 ## When Signal rate-limits
 
-Signal publishes no limits. The backend sends at most four messages a second and pauses the
-channel for the delay Signal names when it rate-limits (logged as `Signal rate limited; pausing …ms`).
+The queue pods send the messages and read the replies. On the
+[queue dashboard](../queue-dashboard.md), **Signal messages** and **Signal replies** show each
+run, and a run fails when the daemon cannot be reached.
+
+Signal publishes no limits. The queue sends at most four messages a second and pauses the
+channel in every pod for the delay Signal names when it rate-limits (logged as
+`Signal rate limited; pausing …ms`).
 If deliveries keep failing and the daemon reports a proof-required challenge, solve a captcha
 at <https://signalcaptchas.org/challenge/generate.html> and submit it with the challenge
 token from the failure:

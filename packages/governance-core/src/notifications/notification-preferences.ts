@@ -6,9 +6,9 @@ import type {
   GovernanceRole,
 } from '../auth/governance-session.contract';
 import type { MessageLocale } from '../entity-messages/entity-message.contract';
-import { NOTIFICATION_LOCK } from './notification-lock';
+import { NOTIFICATION_LOCK } from '../../notifications/shared/notification-lock';
+import { notificationLocale } from '../../notifications/shared/recipient-locale';
 import {
-  notificationLocale,
   rememberNotificationLocale,
   setNotificationLocale,
 } from './notification-locale';
@@ -16,7 +16,7 @@ import {
   CHAT_CHANNELS,
   chatChannelNames,
   isChatChannel,
-} from './chat-channels';
+} from '../../notifications/shared/chat-channels';
 import {
   noticeRecipient,
   type VotingCenterNoticeEvent,
@@ -91,15 +91,6 @@ export const isFixed = (
   event: NotificationEvent,
   channel: NotificationChannel,
 ) => EVENTS[event].fixed?.includes(channel) ?? false;
-
-/** True unless `recipient` (a SQL expression) switched `event` off for `channel`. */
-export const preferenceAllows = (
-  recipient: string,
-  event: string,
-  channel: NotificationChannel,
-) => `NOT EXISTS (SELECT 1 FROM notification_preference p
-  WHERE p.recipient = ${recipient} AND p.event = ${event}
-  AND p.channel = '${channel}' AND NOT p.enabled)`;
 
 export type NotificationPreference = {
   event: NotificationEvent;

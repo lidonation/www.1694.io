@@ -1,5 +1,5 @@
 import { IntlMessageFormat } from 'intl-messageformat';
-import type { MessageLocale } from '../entity-messages/entity-message.contract';
+import type { MessageLocale } from './message-locale';
 import de from './messages/de';
 import en from './messages/en';
 import ja from './messages/ja';

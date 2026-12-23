@@ -17,7 +17,7 @@ Files here may import only each other and what both apps provide:
   from there; never copy them here.
 - `../../common/http/shared/*` and `../../runtime-config/shared/*`: the other
   shared packages.
-- `notifications/messages/*`: notice wording, generated from `frontend/messages`.
+- `../../notifications/shared/*`: chat channels, links, wording and the send clients (#810).
 
 In a spec, mock the copy (`../governance-core/...`), not the re-export: shared
 files import each other directly.

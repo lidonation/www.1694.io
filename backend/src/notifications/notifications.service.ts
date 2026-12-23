@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import type { NoticeContent } from './notice-content';
+import type { NoticeContent } from './shared/notice-content';
 import { createNotificationDto } from 'src/dto/createNotificationDto';
 import { NotificationRepository } from 'src/repository/voltaire/notifications.repository';
 import { SignatureRepository } from 'src/repository/voltaire/signature.repository';

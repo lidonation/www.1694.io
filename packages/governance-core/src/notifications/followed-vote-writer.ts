@@ -1,13 +1,13 @@
 import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
-import type { ChatChannel } from './chat-channels';
-import { ChatDelivery } from './chat-delivery';
-import { chatText } from './chat-text';
+import type { ChatChannel } from '../../notifications/shared/chat-channels';
+import { ChatLinks } from '../../notifications/shared/chat-links';
+import { chatText } from '../../notifications/shared/chat-text';
 import { discordConfig } from './discord';
-import { NOTIFICATION_LOCK } from './notification-lock';
-import { preferenceAllows } from './notification-preferences';
-import { signalConfig } from './signal';
-import { siteOrigin } from './site-origin';
+import { NOTIFICATION_LOCK } from '../../notifications/shared/notification-lock';
+import { preferenceAllows } from '../../notifications/shared/preference-allows';
+import { signalConfig } from '../../notifications/shared/signal';
+import { siteOrigin } from '../../notifications/shared/site-origin';
 import { followedVoteNotice } from './voting-center-notices';
 
 const followedVote = "'followed-drep-vote'";
@@ -34,20 +34,18 @@ type PendingVote = {
 
 /** Writes the notices followers get about the votes the Adder webhook stored. */
 export class FollowedVoteWriter {
-  private readonly telegram: ChatDelivery;
-  private readonly discord: ChatDelivery;
-  private readonly signal: ChatDelivery;
+  private readonly telegram: ChatLinks;
+  private readonly discord: ChatLinks;
+  private readonly signal: ChatLinks;
 
   constructor(
     private readonly db: DataSource,
     private readonly config: ConfigService,
     private readonly labels: VoteLabelReader,
   ) {
-    const delivery = (channel: ChatChannel) =>
-      new ChatDelivery(db, channel, undefined, siteOrigin(config));
-    this.telegram = delivery('telegram');
-    this.discord = delivery('discord');
-    this.signal = delivery('signal');
+    this.telegram = new ChatLinks(db, 'telegram');
+    this.discord = new ChatLinks(db, 'discord');
+    this.signal = new ChatLinks(db, 'signal');
   }
 
   /**
