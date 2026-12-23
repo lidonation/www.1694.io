@@ -212,16 +212,26 @@ class SearchIndexing(unittest.TestCase):
     def test_only_production_turns_the_sitemap_on(self):
         for production in (False, True):
             with self.subTest(production=production):
+                docs = self.render(production)
+                settings = next(
+                    d
+                    for d in docs
+                    if d["kind"] == "ConfigMap"
+                    and d["metadata"]["name"] == "www-1694-frontend-settings"
+                )
+                self.assertEqual(
+                    settings["data"], {"SITEMAP_ENABLED": str(production).lower()}
+                )
                 frontend = next(
                     d
-                    for d in self.render(production)
+                    for d in docs
                     if d["kind"] == "Deployment"
                     and d["metadata"]["name"] == "www-1694-frontend"
                 )
                 [app] = frontend["spec"]["template"]["spec"]["containers"]
-                self.assertEqual(
-                    [e for e in app.get("env", []) if e["name"] == "SITEMAP_ENABLED"],
-                    [{"name": "SITEMAP_ENABLED", "value": str(production).lower()}],
+                self.assertIn(
+                    {"configMapRef": {"name": "www-1694-frontend-settings"}},
+                    app["envFrom"],
                 )
 
     def test_middleware_is_not_created_for_gateway_mode(self):
