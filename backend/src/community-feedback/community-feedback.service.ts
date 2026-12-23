@@ -304,6 +304,7 @@ export class CommunityFeedbackService {
         bug: 0,
         feature: 0,
       };
+      let missing = false;
       const signal = AbortSignal.timeout(8000);
       for (let offset = 0; offset < rows.length; offset += 100) {
         const batch = rows.slice(offset, offset + 100);
@@ -311,10 +312,6 @@ export class CommunityFeedbackService {
           batch.map(({ iid }) => iid),
           signal,
         );
-        for (const { iid, kind } of batch) {
-          counts[kind]++;
-          counts[states.get(iid)?.state === 'opened' ? 'open' : 'closed']++;
-        }
         await this.db.query(
           `UPDATE community_feedback_receipt SET is_public = NOT is_public
            WHERE project = $1 AND iid = ANY($2::int[]) AND is_public <> (iid = ANY($3::int[]))`,
@@ -324,7 +321,18 @@ export class CommunityFeedbackService {
             [...states].flatMap(([iid, { isPublic }]) => (isPublic ? iid : [])),
           ],
         );
+        for (const { iid, kind } of batch) {
+          const issue = states.get(iid);
+          if (!issue) {
+            missing = true;
+            continue;
+          }
+          counts[kind]++;
+          counts[issue.state === 'opened' ? 'open' : 'closed']++;
+        }
       }
+      // Visibility is saved for the rest, but a partial total is never shown.
+      if (missing) throw new Error('Incomplete issue states');
       this.snapshot = {
         state: 'available',
         counts,

@@ -19,7 +19,7 @@ Feedback submissions and receipts work without email. The footer offers private 
 
 The backend worker claims queued mail at most once. Temporary or ambiguous SMTP failures do not retry status mail because the provider may already have accepted it; they do not affect the report or receipt. Verification can be requested again from the original footer receipt, using the browser's private in-memory resend key. Requests are limited to one every 20 minutes per contact and destination, up to four attempts per contact.
 
-Verification links expire within 24 hours and are consumed once; unverified contacts are purged after 72 hours and verified contacts after 90 days. Stopping updates deletes the contact and pending deliveries immediately; a send already in progress may still arrive. The receipt and metrics are independent of these records. Disable the feature flag to stop new collection and delivery without disabling receipts or opt-out.
+Verification links expire within 24 hours and are consumed once; unverified contacts are purged after 72 hours and verified contacts after 90 days. Stopping updates deletes the contact and pending deliveries immediately; a send already in progress may still arrive. The receipt and metrics are independent of these records. Close an unwanted report instead of deleting its issue: a deleted issue leaves the visitor totals out of date. Disable the feature flag to stop new collection and delivery without disabling receipts or opt-out.
 
 ## Spam protection
 

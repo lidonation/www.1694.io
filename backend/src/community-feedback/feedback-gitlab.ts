@@ -128,6 +128,7 @@ export class FeedbackGitLab {
       : null;
   }
 
+  /** Issues that no longer exist are missing from the answer. */
   async states(iids: number[], signal: AbortSignal) {
     const query = new URLSearchParams({ scope: 'all', per_page: '100' });
     for (const iid of iids) query.append('iids[]', String(iid));
@@ -135,7 +136,7 @@ export class FeedbackGitLab {
     if (!response.ok || response.headers.get('x-next-page'))
       throw new Error('Issue states unavailable');
     const rows = z.array(issue).parse(await response.json());
-    const states = new Map(
+    return new Map(
       rows
         .filter((row) => this.inProject(row))
         .map((row) => [
@@ -143,12 +144,5 @@ export class FeedbackGitLab {
           { state: row.state, isPublic: !row.confidential },
         ]),
     );
-    if (
-      rows.length !== iids.length ||
-      states.size !== iids.length ||
-      !iids.every((iid) => states.has(iid))
-    )
-      throw new Error('Incomplete issue states');
-    return states;
   }
 }

@@ -568,30 +568,66 @@ describe.skipIf(!url)(
       }
     });
 
+    it('still updates which receipts link when one issue is gone from GitLab', async () => {
+      const kept = input();
+      const deleted = input();
+      for (const report of [kept, deleted])
+        await http().post(root).send(report).expect(200);
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 600_000);
+      try {
+        issues[0].confidential = false;
+        issues.pop();
+        const metrics = await http().get(`${root}/metrics`).expect(200);
+        expect(metrics.body).not.toMatchObject({ state: 'available' });
+      } finally {
+        clock.mockRestore();
+      }
+      await http()
+        .post(`${root}/status`)
+        .send({ receiptId: kept.receiptId })
+        .expect(200, { state: 'confirmed', iid: 20, url: publicUrl(20) });
+      await http()
+        .post(`${root}/status`)
+        .send({ receiptId: deleted.receiptId })
+        .expect(200, { state: 'confirmed', iid: 21 });
+    });
+
     const quota = (): Promise<{ attempts: number }[]> =>
       db.query(
         "SELECT attempts FROM community_feedback_quota WHERE bucket LIKE 'writes:%'",
       );
-    const refusals: [string, object, string][] = [
-      ['a filled hidden field', { website: 'https://spam.test' }, 'spam'],
-      ['a missing form token', { formToken: undefined }, 'form-expired'],
+    const refusals: [string, () => object, string][] = [
+      [
+        'a filled hidden field',
+        () => ({ website: 'https://spam.test' }),
+        'spam',
+      ],
+      [
+        'a missing form token',
+        () => ({ formToken: undefined }),
+        'form-expired',
+      ],
       [
         'a forged form token',
-        { formToken: formToken(60_000, 'other') },
+        () => ({ formToken: formToken(60_000, 'other') }),
         'form-expired',
       ],
       [
         'an old form token',
-        { formToken: formToken(2 * 3_600_000 + 1000) },
+        () => ({ formToken: formToken(2 * 3_600_000 + 1000) }),
         'form-expired',
       ],
-      ['an instant submission', { formToken: formToken(0) }, 'too-fast'],
+      [
+        'an instant submission',
+        () => ({ formToken: formToken(0) }),
+        'too-fast',
+      ],
       [
         'too many links',
-        {
+        () => ({
           details: 'http://a.test www.b.test HTTPS://c.test',
           more: 'https://d.test',
-        },
+        }),
         'links',
       ],
     ];
@@ -600,7 +636,7 @@ describe.skipIf(!url)(
       async (_name, patch, code) => {
         await http()
           .post(root)
-          .send({ ...input(), ...patch })
+          .send({ ...input(), ...patch() })
           .expect(422, { code });
         expect(verify).not.toHaveBeenCalled();
         expect(upstream).not.toHaveBeenCalled();
