@@ -4,17 +4,12 @@ export type SubmissionOutcome =
   | { status: 'rejected'; reason: string }
   | { status: 'submitted'; hash: string };
 
-export type TransactionOutcome =
-  | SubmissionOutcome
-  | { status: 'confirmed'; hash: string }
-  | { status: 'timedOut'; hash: string };
+/** Nothing reached the network, so it can be tried again. */
+export type UnsentOutcome = Exclude<SubmissionOutcome, { status: 'submitted' }>;
 
 export interface DelegationResultProps {
-  outcome: TransactionOutcome;
-  targetId: string;
-  targetName: string;
+  outcome: UnsentOutcome;
   currentName: string | null;
   onClose: () => void;
   onRetry: () => void;
-  onCheckAgain: () => void;
 }

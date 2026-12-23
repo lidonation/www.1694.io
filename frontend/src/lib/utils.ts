@@ -7,7 +7,6 @@
 import { bech32 } from 'bech32';
 import { JwtPayload, jwtDecode } from 'jwt-decode';
 import { formHexToBech32, fromBech32ToHex, isCip105 } from './getDrepId';
-import { checkTxExists } from '@/services/requests/checkTxExists';
 import { addressHexToBech32 } from './cardano/address';
 import { prefersReducedMotion } from './motion';
 
@@ -346,26 +345,6 @@ export const scrollToElement = (e: any, elementId: string) => {
       behavior: prefersReducedMotion() ? 'instant' : 'smooth',
     });
   }
-};
-
-export const pollTransaction = async (txHash: string) => {
-  const maxAttempts = 30; // 5 minutes total
-  let attempts = 0;
-
-  while (attempts < maxAttempts) {
-    try {
-      const isTxAvailable = await checkTxExists(txHash);
-      if (isTxAvailable) {
-        return true;
-      }
-    } catch (error) {
-      console.error('Polling error:', error);
-    } finally {
-      attempts++;
-      await new Promise((resolve) => setTimeout(resolve, 10000));
-    }
-  }
-  return false;
 };
 
 export const FRESHNESS_STALE_THRESHOLD_DAYS = 90;

@@ -9,6 +9,7 @@ import { Container } from './Container';
 import { RouteCloud } from './RouteCloud';
 import { RecentVisitTracker } from '@/components/search/RecentVisitTracker';
 import { LiquidGrowth } from './LiquidGrowth';
+import { TransactionTracker } from '@/components/transactions/TransactionTracker';
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -54,6 +55,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </main>
           <FooterWithFeedback />
         </ReportProvider>
+        <Suspense fallback={null}>
+          <TransactionTracker />
+        </Suspense>
       </div>
     </>
   );

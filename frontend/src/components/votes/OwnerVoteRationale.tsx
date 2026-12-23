@@ -15,7 +15,9 @@ import { useWallet } from '@/context/globalContext';
 import { useProfileOwnership } from '@/hooks/useProfileOwnership';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
-import { ExplorerLink } from '@/components/ui/ExternalLink';
+import { useOpenTransaction } from '@/hooks/useOpenTransaction';
+import { transactionPath } from '@/lib/transactions/receipts';
+import { useRouter } from '@/navigation';
 import { RationalePreview } from '@/components/governance/VoteRationale';
 import { ProfileHostingView } from '@/components/profile/ProfileHostingView';
 import { ProfileHosting } from '@/lib/profileHosting';
@@ -25,10 +27,7 @@ import { profileLookupId } from '@/lib/profileRoute';
 import { draftOwner } from '@/lib/accountDrafts';
 import { buildVoteRationaleDocument } from '@/lib/buildVoteRationaleDocument';
 import { RationaleTextEditor } from './RationaleTextEditor';
-import {
-  withProfileSigningLock,
-  PROFILE_CONFIRMATION_WINDOW,
-} from '@/lib/profileOperation';
+import { withProfileSigningLock } from '@/lib/profileOperation';
 import { TRANSACTION_CANCELLED } from '@/lib/transactionReview';
 import {
   rationaleEligibility,
@@ -43,7 +42,6 @@ import { verifyOwnership } from '@/services/requests/verifyOwnership';
 import { locateDRepGovAction } from '@/services/requests/getDRepGovActionsVotes';
 import { postPreparedProfileMetadata } from '@/services/requests/postPreparedProfileMetadata';
 import { postMetadata } from '@/services/requests/postMetadata';
-import { checkTxExists } from '@/services/requests/checkTxExists';
 import getEpochParams from '@/services/requests/getEpochParams';
 import {
   CONFIGURED_NETWORK_ID,
@@ -139,17 +137,23 @@ export function VoteRationaleEntry({
     ((!available && !receipt) || (block && block !== 'identity' && !receipt))
   )
     return null;
+  if (receipt && !open)
+    return (
+      <Button variant="secondary" href={transactionPath(receipt.hash)}>
+        {t('status')}
+      </Button>
+    );
   return (
     <>
       <Button
         variant="secondary"
-        disabled={storageFailed || (!available && !receipt)}
+        disabled={storageFailed || !available}
         onClick={(event) => {
           origin.current = event.currentTarget;
           setSession({ key, stake });
         }}
       >
-        {t(receipt ? 'status' : 'add')}
+        {t('add')}
       </Button>
       {storageFailed && <p>{t('storageFailed')}</p>}
       {session && (
@@ -158,7 +162,6 @@ export function VoteRationaleEntry({
           drepId={drepId}
           action={action}
           receiptKey={session.key}
-          initialReceipt={receipt}
           stake={session.stake}
           finalFocus={() => origin.current}
           onClose={() => setSession(null)}
@@ -176,15 +179,11 @@ type Stage =
   | 'review'
   | 'hosting'
   | 'waiting'
-  | 'submitted'
-  | 'timedOut'
-  | 'published'
   | 'session';
 export function RationaleDialog({
   drepId,
   action,
   receiptKey,
-  initialReceipt,
   stake,
   onClose,
   finalFocus,
@@ -194,7 +193,6 @@ export function RationaleDialog({
   drepId: string;
   action: DRepGovActionVote;
   receiptKey: string;
-  initialReceipt: RationaleReceipt | null;
   stake: string;
   onClose: () => void;
   finalFocus: () => HTMLElement | null;
@@ -206,9 +204,9 @@ export function RationaleDialog({
   const t = useTranslations('ownerRationale');
   const votes = useTranslations('governanceReference');
   const h = useTranslations('profileHosting');
-  const [savedStage, setStage] = useState<Stage>(
-    initialReceipt?.state ?? 'checking',
-  );
+  const openTransaction = useOpenTransaction();
+  const { push } = useRouter();
+  const [savedStage, setStage] = useState<Stage>('checking');
   const [text, setText] = useState('');
   const n = useTranslations('noteRationale');
   const hint = useId();
@@ -258,10 +256,7 @@ export function RationaleDialog({
   const [discard, setDiscard] = useState(false);
   const [flow, setFlow] = useState<ProfileHosting | null>(null);
   const [anchor, setAnchor] = useState<ProfileSigningAnchor | null>(null);
-  const [receipt, setReceipt] = useState(initialReceipt);
-  const stage = !auth.isAuthenticated && !receipt ? 'session' : savedStage;
-  const [checking, setChecking] = useState(false);
-  const [refresh, setRefresh] = useState(0);
+  const stage = auth.isAuthenticated ? savedStage : 'session';
   const alive = useRef(true);
   const signing = useRef(false);
   const [inSigning, setInSigning] = useState(false);
@@ -280,10 +275,6 @@ export function RationaleDialog({
     live.current.accountInfo?.stakeKeyBech32 === stake &&
     live.current.accountInfo?.dRepInfo?.dRepIdBech32 === voterId &&
     draftOwner()?.network === CONFIGURED_NETWORK_ID;
-  const checkpoint = (next: RationaleReceipt | null) => {
-    writeRationaleReceipt(receiptKey, next);
-    setReceipt(next);
-  };
   const ready = async (allowMissingIdentity = false) => {
     if (!current()) throw new Error('session');
     const target = profileLookupId(drepId),
@@ -343,29 +334,22 @@ export function RationaleDialog({
   };
   useEffect(() => {
     alive.current = true;
-    if (!initialReceipt)
-      void Promise.resolve()
-        .then(() => ready(true))
-        .then(() => {
-          if (alive.current) {
-            if (initialNoteId !== undefined) void copy(initialNoteId);
-            else setStage('source');
-          }
-        })
-        .catch(failure);
+    void Promise.resolve()
+      .then(() => ready(true))
+      .then(() => {
+        if (alive.current) {
+          if (initialNoteId !== undefined) void copy(initialNoteId);
+          else setStage('source');
+        }
+      })
+      .catch(failure);
     return () => {
       alive.current = false;
     };
     // The mounted dialog locks the account, action and synced choice for this attempt.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(
-    () =>
-      onSessionEnded(() => {
-        if (!receipt) setStage('session');
-      }),
-    [receipt],
-  );
+  useEffect(() => onSessionEnded(() => setStage('session')), []);
   useEffect(() => {
     const now = auth.accountInfo?.stakeKeyBech32;
     if (
@@ -383,39 +367,9 @@ export function RationaleDialog({
     stake,
     onClose,
   ]);
-  useEffect(() => {
-    if (!receipt || receipt.state === 'published') return;
-    let active = true;
-    let timer: ReturnType<typeof setTimeout>;
-    const poll = async () => {
-      setChecking(true);
-      try {
-        if ((await checkTxExists(receipt.hash)) === true && active) {
-          checkpoint({ ...receipt, state: 'published' });
-          setStage('published');
-          return;
-        }
-      } catch {
-        /* An unavailable indexer is not proof of rejection. */
-      } finally {
-        if (active) setChecking(false);
-      }
-      if (!active) return;
-      if (Date.now() - receipt.startedAt >= PROFILE_CONFIRMATION_WINDOW)
-        setStage('timedOut');
-      else timer = setTimeout(() => void poll(), 2000);
-    };
-    void poll();
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-    // Receipt identity changes only at the shared transaction send checkpoint.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [receipt, refresh]);
   const close = () => {
     if (signing.current) return;
-    if (text.trim() && !receipt) setDiscard(true);
+    if (text.trim()) setDiscard(true);
     else onClose();
   };
   const prepareHosting = () => {
@@ -466,11 +420,24 @@ export function RationaleDialog({
     }
     setStage('hosting');
   };
+  const follow = (sent: RationaleReceipt) => {
+    openTransaction({
+      transactions: [{ hash: sent.hash }],
+      subject: {
+        kind: 'rationale',
+        drepId,
+        action: action.gov_action_proposal_id,
+        title: action.proposal?.title ?? action.gov_action_proposal_id,
+        choice: sent.choice,
+        receiptKey,
+      },
+    });
+    onClose();
+  };
   const sign = async () => {
     if (
       signing.current ||
       !anchor ||
-      receipt ||
       (requiresAcknowledgement && !acknowledged)
     )
       return;
@@ -494,8 +461,9 @@ export function RationaleDialog({
         async () => {
           const previous = readRationaleReceipt(receiptKey);
           if (previous) {
-            setReceipt(previous);
-            setStage(previous.state);
+            // Another tab sent it; follow that one instead of sending again.
+            push(transactionPath(previous.hash));
+            onClose();
             return;
           }
           const row = await ready();
@@ -543,27 +511,30 @@ export function RationaleDialog({
                     startedAt: Date.now(),
                     choice: row.vote as RationaleChoice,
                   };
-                  checkpoint(pendingReceipt);
+                  writeRationaleReceipt(receiptKey, pendingReceipt);
                   sent = pendingReceipt;
-                  setStage('submitted');
                 },
               },
             },
           );
-          if (!alive.current) return;
+          // Sent is sent: it is followed even if the dialog closed meanwhile.
           if (result?.status === 'submitted') {
             if (!sent) throw new Error('Missing send checkpoint');
+            follow(sent);
+          } else if (!alive.current) {
+            return;
           } else if (
             ['declined', 'rejected', 'failed'].includes(result?.status)
           ) {
-            if (sent) checkpoint(null);
+            if (sent) writeRationaleReceipt(receiptKey, null);
             setProblem(result.status === 'declined' ? 'declined' : 'failed');
             setStage('review');
           } else if (!sent) throw new Error('Unexpected transaction result');
         },
       );
     } catch (error) {
-      if (sent) setStage('submitted');
+      // A lost answer says nothing about the outcome, so it is followed too.
+      if (sent) follow(sent);
       else if (
         error instanceof Error &&
         error.message === TRANSACTION_CANCELLED
@@ -584,12 +555,9 @@ export function RationaleDialog({
     write: 'write',
     review: 'reviewTitle',
     hosting: 'hosting',
-    published: 'published',
     session: 'session',
     checking: 'checking',
     waiting: 'waiting',
-    timedOut: 'timedOut',
-    submitted: 'submitted',
   };
   const title = t(titleKey[stage]);
   const toSession = useCallback(() => setStage('session'), []);
@@ -711,27 +679,7 @@ export function RationaleDialog({
           </>
         );
       default:
-        if (!receipt) return null;
-        return (
-          <>
-            {stage === 'timedOut' && (
-              <Button
-                pending={checking}
-                onClick={() => setRefresh((n) => n + 1)}
-              >
-                {t('check')}
-              </Button>
-            )}
-            <Button variant="secondary" disabled={pending} onClick={close}>
-              {t(stage === 'published' ? 'viewVote' : 'close')}
-            </Button>
-            {stage === 'published' && (
-              <Button variant="text" onClick={close}>
-                {t('close')}
-              </Button>
-            )}
-          </>
-        );
+        return null;
     }
   };
   const voteLabel = {
@@ -740,19 +688,6 @@ export function RationaleDialog({
     Abstain: 'vote.abstain',
     'Did not vote': 'vote.notVoted',
   }[vote.vote];
-  const choiceLabels = {
-    Yes: 'choiceYes',
-    No: 'choiceNo',
-    Abstain: 'choiceAbstain',
-  };
-  let receiptMessage = t(
-    stage === 'timedOut' ? 'timeoutBody' : 'submittedBody',
-  );
-  if (stage === 'published' && receipt)
-    receiptMessage = t('anchored', {
-      network: CONFIGURED_NETWORK_NAME,
-      choice: t(choiceLabels[receipt.choice]),
-    });
   if (stage === 'source' && !discard)
     return (
       <RationaleNotePicker
@@ -884,12 +819,6 @@ export function RationaleDialog({
             notice={t('nothingSent')}
           />
         )}
-        {stage === 'published' && source && (
-          <>
-            <p>{n('publishedUnchanged')}</p>
-            <p>{n(`remains.${source.sharing}`)}</p>
-          </>
-        )}
         {stage === 'session' && <p>{h('sessionBody')}</p>}
         {stage === 'waiting' && (
           <p role="status">
@@ -897,17 +826,6 @@ export function RationaleDialog({
               ? t('offline')
               : t('waitingBody')}
           </p>
-        )}
-        {receipt && (
-          <>
-            <p role="status">{receiptMessage}</p>
-            <p className="type-mono wrap-anywhere">{receipt.hash}</p>
-            <ExplorerLink
-              kind="transaction"
-              id={receipt.hash}
-              label={t('transaction')}
-            />
-          </>
         )}
         <p
           className={`min-h-12 ${discard ? '' : 'invisible'}`}

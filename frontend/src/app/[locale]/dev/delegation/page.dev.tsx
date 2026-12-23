@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { DelegationConfirmation } from '@/components/organisms/DelegationConfirmation';
 import { DelegationResult } from '@/components/organisms/DelegationResult';
-import type { TransactionOutcome } from '../../../../../types/transactionOutcome';
+import type { UnsentOutcome } from '../../../../../types/transactionOutcome';
 import { DelegationSigning } from '@/components/organisms/DelegationSigning';
 import type { TransactionReview } from '../../../../../types/transactionReview';
 import type { TxnModalState } from '@/hooks/useTransactionHandler';
@@ -18,8 +18,7 @@ export default function DelegationGallery() {
   const [review, setReview] = useState<TransactionReview>();
   const [calls, setCalls] = useState(0);
   const [expiry, setExpiry] = useState(0);
-  const [outcome, setOutcome] = useState<TransactionOutcome>();
-  const hash = '8c653ee5c9800e6d'.repeat(4);
+  const [outcome, setOutcome] = useState<UnsentOutcome>();
   return (
     <section
       data-delegation-ready={ready}
@@ -39,39 +38,34 @@ export default function DelegationGallery() {
         </button>
       ))}
       {(
-        ['declined', 'rejected', 'submitted', 'confirmed', 'timedOut'] as const
-      ).map((status) => (
+        [
+          { status: 'declined' },
+          {
+            status: 'rejected',
+            reason: 'Not enough ada in the wallet to cover the fee',
+          },
+        ] as const
+      ).map((next) => (
         <button
-          key={status}
+          key={next.status}
           onClick={() => {
             setVariant('');
             setReview(undefined);
-            let next: TransactionOutcome;
-            if (status === 'rejected')
-              next = {
-                status,
-                reason: 'Not enough ada in the wallet to cover the fee',
-              };
-            else if (status === 'declined') next = { status };
-            else next = { status, hash };
             setOutcome(next);
           }}
         >
-          {status}
+          {next.status}
         </button>
       ))}
       {outcome && (
         <DelegationResult
           outcome={outcome}
-          targetId={F.keys.targetDrep}
-          targetName="Ada Lovelace"
           currentName="Grace Hopper"
           onClose={() => setOutcome(undefined)}
           onRetry={() => {
             setOutcome(undefined);
             setVariant('confirm');
           }}
-          onCheckAgain={() => setOutcome({ status: 'submitted', hash })}
         />
       )}
       <output aria-label="Transaction calls">{calls}</output>

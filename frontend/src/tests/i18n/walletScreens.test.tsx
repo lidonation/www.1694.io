@@ -29,7 +29,7 @@ import GovToolUserNameModal from '@/components/organisms/GovtoolUserNameModal';
 import SaveJwtModal from '@/components/molecules/SaveJwtTokenModal';
 import { OwnershipBand } from '@/components/ownership/OwnershipBand';
 import type { WalletAuthOutcome } from '../../../types/auth';
-import type { TransactionOutcome } from '../../../types/transactionOutcome';
+import type { UnsentOutcome } from '../../../types/transactionOutcome';
 
 const mocks = vi.hoisted(() => ({
   connect: vi.fn(),
@@ -321,23 +321,17 @@ describe.each(Object.entries(catalogs))(
       expect(screen.getByText(catalog.delegationReview.badge)).toBeVisible();
       noEnglish();
     });
-    test.each<TransactionOutcome>([
+    test.each<UnsentOutcome>([
       { status: 'declined' },
       { status: 'failed', reason: '' },
       { status: 'rejected', reason: '' },
-      { status: 'submitted', hash: 'abc123' },
-      { status: 'confirmed', hash: 'abc123' },
-      { status: 'timedOut', hash: 'abc123' },
     ])('delegation result %j is localized', (outcome) => {
       mount(
         <DelegationResult
           outcome={outcome}
-          targetId="drep1unchanged"
-          targetName="Ada Lovelace"
           currentName={null}
           onClose={noop}
           onRetry={noop}
-          onCheckAgain={noop}
         />,
       );
       expect(screen.getByRole('dialog')).toBeVisible();

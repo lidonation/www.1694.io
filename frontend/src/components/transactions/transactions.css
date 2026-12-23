@@ -1,0 +1,56 @@
+.tx-bar {
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+}
+
+/* On a ballot page the fixed dock owns the bottom edge. */
+.tx-tracker {
+  margin-bottom: var(--ballot-dock-height, 0px);
+  inset-block-end: var(--ballot-dock-height, 0px);
+}
+
+/* Both sit in the same corner, so the button moves above the tracker. */
+body:has(.tx-tracker) [data-back-to-top] {
+  inset-block-end: calc(11rem + var(--ballot-dock-height, 0px));
+}
+
+/* Without motion the first segment stays lit, so waiting still looks different. */
+.tx-bar[data-chasing] > :first-child {
+  background-color: var(--action-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduce']) .tx-bar[data-chasing] > span {
+    animation: tx-chase 2s infinite;
+    animation-delay: calc(var(--segment) * 0.1s);
+  }
+  html:not([data-motion='reduce']) .tx-slot[data-chasing] > :first-child {
+    animation: tx-slide 2.4s ease-in-out infinite;
+  }
+  html:not([data-motion='reduce']) .tx-block-new {
+    animation: tx-block-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@keyframes tx-chase {
+  0%,
+  60%,
+  100% {
+    background-color: var(--border-subtle);
+  }
+  15% {
+    background-color: var(--action-primary);
+  }
+}
+
+@keyframes tx-slide {
+  50% {
+    transform: translateX(1.5rem);
+  }
+}
+
+@keyframes tx-block-in {
+  from {
+    opacity: 0;
+    transform: translateX(2.25rem);
+  }
+}

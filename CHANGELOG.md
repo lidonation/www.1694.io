@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Added
+
+- Every transaction sent from the site ends on its own confirmation page: poll answers, votes, vote batches, delegation, DRep registration and retirement, surveys, profile updates and rationales. It shows the block, the confirmations up to 20, an explorer link and what to do next (#820)
+- A small tracker follows a sent transaction on every page until it settles, and survives a reload (#820)
+
+### Changed
+
+- Transaction links in the Voting Center open the block explorer chosen in Preferences (#820)
+- A survey the network refused comes back filled in, ready to sign again (#820)
+
 ## [v2.49.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.49.0) 2026-12-23
 
 ## [v2.48.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.48.0) 2026-12-23

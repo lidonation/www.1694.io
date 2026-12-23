@@ -6,7 +6,7 @@ import { draftOwner } from '@/lib/accountDrafts';
 import { retireProfileDraft, type ProfileDraftScope } from '@/lib/profileDraft';
 import type { ProfileOperation } from '@/lib/profileOperation.types';
 import {
-  awaitingProfileOperation,
+  followProfileOperation,
   readProfileOperation,
   reconcileProfileOperation,
   profileOperationSelectionKey,
@@ -16,34 +16,11 @@ import {
   CONFIGURED_NETWORK_ID,
   CONFIGURED_NETWORK_NAME,
 } from '@/constants/urls';
-import { checkTxExists } from '@/services/requests/checkTxExists';
-import { getSingleDRepViaVoterId } from '@/services/requests/getSingleDrepViaVoterId';
+import { publishedProfileSources } from '@/lib/profilePublication';
+import { useRouter } from '@/navigation';
 import { Button } from '@/components/ui/Button';
 import { ExplorerLink } from '@/components/ui/ExternalLink';
 
-async function bounded<T>(work: Promise<T>) {
-  let timer: ReturnType<typeof setTimeout>;
-  try {
-    return await Promise.race([
-      work,
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(
-          () => reject(new Error('Status unavailable')),
-          15000,
-        );
-      }),
-    ]);
-  } finally {
-    clearTimeout(timer!);
-  }
-}
-const sources = {
-  chain: (hash: string) => bounded(checkTxExists(hash)),
-  metadata: async (id: string) => {
-    const data = await bounded(getSingleDRepViaVoterId(id));
-    return typeof data?.metadata?.hash === 'string' ? data.metadata.hash : null;
-  },
-};
 function subscribeOperationSelection(listener: () => void) {
   window.addEventListener('storage', listener);
   window.addEventListener('profile-operation', listener);
@@ -125,27 +102,33 @@ function SubmissionSession({ scope }: { scope: ProfileDraftScope }) {
       window.removeEventListener('profile-operation', read);
     };
   }, [scope]);
-  const awaitingState = awaitingProfileOperation(operation)
-    ? operation.state
-    : null;
+  const { replace } = useRouter();
+  // Until it is on chain, the confirmation page is where to follow it.
   useEffect(() => {
-    if (!awaitingState) return;
+    const page = followProfileOperation(operation);
+    if (page) replace(page);
+  }, [operation, replace]);
+  // On chain: this page waits for the site's own profile data to catch up.
+  const awaiting = operation?.state === 'confirmed';
+  useEffect(() => {
+    if (!awaiting) return;
     let current = true;
     let timer: ReturnType<typeof setTimeout>;
     let delay = 2000;
     const check = async () => {
       try {
-        const next = await reconcileProfileOperation(scope, sources);
+        const next = await reconcileProfileOperation(
+          scope,
+          publishedProfileSources,
+        );
         if (current) setOperation(next);
       } catch {
         if (current) setStorageFailed(true);
       } finally {
         if (current) {
           setChecking(false);
-          if (awaitingState !== 'timedOut') {
-            timer = setTimeout(() => void check(), delay);
-            delay = Math.min(delay * 2, 30000);
-          }
+          timer = setTimeout(() => void check(), delay);
+          delay = Math.min(delay * 2, 30000);
         }
       }
     };
@@ -154,7 +137,7 @@ function SubmissionSession({ scope }: { scope: ProfileDraftScope }) {
       current = false;
       clearTimeout(timer);
     };
-  }, [operation?.id, awaitingState, operation?.txHash, refresh, scope]);
+  }, [operation?.id, awaiting, refresh, scope]);
   useEffect(() => {
     if (operation?.state !== 'published') return;
     let current = true;
@@ -181,7 +164,6 @@ function SubmissionSession({ scope }: { scope: ProfileDraftScope }) {
   const preSend = operation && !operation.txHash;
   const returnToReview =
     operation && (preSend || ['rejected', 'expired'].includes(operation.state));
-  const canCheck = awaitingState !== null;
   let statusMessage = t('empty');
   if (!loaded) statusMessage = t('loading');
   else if (storageFailed) statusMessage = t('storageFailed');
@@ -237,7 +219,7 @@ function SubmissionSession({ scope }: { scope: ProfileDraftScope }) {
           ) : null}
           {retireFailed ? <p>{t('draftKept')}</p> : null}
           <div className="flex max-w-full flex-wrap gap-3">
-            {canCheck ? (
+            {awaiting ? (
               <Button
                 pending={checking}
                 pendingLabel={t('checking')}
@@ -246,7 +228,7 @@ function SubmissionSession({ scope }: { scope: ProfileDraftScope }) {
                   setRefresh((n) => n + 1);
                 }}
               >
-                {t(operation.state === 'confirmed' ? 'refresh' : 'check')}
+                {t('refresh')}
               </Button>
             ) : null}
             <Button href={profile} variant="secondary">

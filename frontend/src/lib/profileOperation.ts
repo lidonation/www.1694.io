@@ -2,6 +2,11 @@ import { z } from 'zod';
 import type { DraftOwner } from './accountDrafts';
 import type { ProfileDraftScope } from './profileDraft';
 import {
+  findReceipt,
+  saveReceipt,
+  transactionPath,
+} from './transactions/receipts';
+import {
   PROFILE_OPERATION_STATES,
   type ProfileOperation,
   type ProfileOperationEvent,
@@ -44,6 +49,28 @@ export const awaitingProfileOperation = (
   op: ProfileOperation | null | undefined,
 ): op is ProfileOperation & { txHash: string } =>
   !!op?.txHash && AWAITING_STATES.includes(op.state);
+/** Sent, and not seen on chain yet. */
+const onItsWay = (
+  op: ProfileOperation | null | undefined,
+): op is ProfileOperation & { txHash: string } =>
+  !!op?.txHash && (op.state === 'submitted' || op.state === 'timedOut');
+
+/**
+ * The confirmation page of an update on its way, with its receipt saved for the
+ * tracker. Undefined once it is on chain, or when it was never sent.
+ */
+export function followProfileOperation(
+  op: ProfileOperation | null | undefined,
+): string | undefined {
+  if (!onItsWay(op)) return undefined;
+  const { txHash, drepId, stakeAddress, network } = op;
+  if (!findReceipt(txHash))
+    saveReceipt({
+      transactions: [{ hash: txHash }],
+      subject: { kind: 'profile', drepId, stakeAddress, network },
+    });
+  return transactionPath(txHash);
+}
 export const profileOperationSelectionKey = (owner: DraftOwner) =>
   `profile-operation-selection:1:${owner.network}:${owner.stakeAddress}`;
 export const profileOperationKey = (scope: ProfileDraftScope) =>

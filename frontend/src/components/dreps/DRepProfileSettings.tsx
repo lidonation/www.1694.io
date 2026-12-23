@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -20,7 +20,13 @@ import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { profileKind } from '@/components/profiles/profileStates';
 import { useProfileOwnership } from '@/hooks/useProfileOwnership';
 import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
-import { checkTxExists } from '@/services/requests/checkTxExists';
+import { useOpenTransaction } from '@/hooks/useOpenTransaction';
+import { useReceipts } from '@/hooks/useReceipts';
+import {
+  pendingReceipt,
+  receiptId,
+  transactionPath,
+} from '@/lib/transactions/receipts';
 
 type State =
   | 'confirm'
@@ -32,8 +38,6 @@ type State =
   | 'signFailed'
   | 'prepareFailed'
   | 'rejected'
-  | 'submitted'
-  | 'timedOut'
   | 'retired';
 
 export function DRepProfileSettings({ drepId }: { drepId: string }) {
@@ -112,7 +116,11 @@ function OwnerSettings({
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState('');
   const [state, setState] = useState<State>('confirm');
-  const [hash, setHash] = useState('');
+  const openTransaction = useOpenTransaction();
+  const pending = pendingReceipt(
+    useReceipts(),
+    (subject) => subject.kind === 'retirement' && subject.drepId === drepId,
+  );
   const active = useRef(false);
   const session = useRef<{ api: typeof walletApi } | null>(null);
   const inputId = useId();
@@ -132,21 +140,18 @@ function OwnerSettings({
     };
   }, [walletApi]);
 
-  const invalidate = useCallback(
-    () =>
-      Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: [QUERY_KEYS.getSingleDRepKey],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: [QUERY_KEYS.getDRepRegStatusKey],
-        }),
-      ]),
-    [queryClient],
-  );
+  const invalidate = () =>
+    Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.getSingleDRepKey],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.getDRepRegStatusKey],
+      }),
+    ]);
 
   const retire = async () => {
-    if (!matches || active.current || retired || hash) return;
+    if (!matches || active.current || retired || pending) return;
     active.current = true;
     const attempt = session.current;
     setState('preparing');
@@ -158,7 +163,13 @@ function OwnerSettings({
         isCurrent: () => attempt !== null && session.current === attempt,
         onPhase: setState,
       });
-      if (outcome.state === 'submitted') setHash(outcome.hash);
+      if (outcome.state === 'submitted') {
+        openTransaction({
+          transactions: [{ hash: outcome.hash }],
+          subject: { kind: 'retirement', drepId },
+        });
+        return;
+      }
       if (outcome.state === 'retired') void invalidate();
       setState(outcome.state);
     } catch {
@@ -167,29 +178,6 @@ function OwnerSettings({
       active.current = false;
     }
   };
-
-  useEffect(() => {
-    if (!hash || state !== 'submitted') return;
-    let stopped = false;
-    let timer: ReturnType<typeof setTimeout>;
-    const deadline = Date.now() + 120_000;
-    const check = () => {
-      timer = setTimeout(async () => {
-        const confirmed = await checkTxExists(hash).catch(() => false);
-        if (stopped) return;
-        if (confirmed === true) {
-          setState('retired');
-          void invalidate();
-        } else if (Date.now() >= deadline) setState('timedOut');
-        else check();
-      }, 3_000);
-    };
-    check();
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-    };
-  }, [hash, state, invalidate]);
 
   return (
     <div className="gap-space-6 grid items-start lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -238,7 +226,7 @@ function OwnerSettings({
           onOpenChange={(next) => {
             if (active.current && !next) return;
             setOpen(next);
-            if (!next && !hash && !retired) {
+            if (!next && !retired) {
               setTyped('');
               setState('confirm');
             }
@@ -249,11 +237,13 @@ function OwnerSettings({
               <h2 className="type-title-sm">{t('retireTitle')}</h2>
               <p>{t('retireBody')}</p>
               <div>
-                <DialogTrigger
-                  render={
-                    <Button>{hash ? t('viewStatus') : t('retireTitle')}</Button>
-                  }
-                />
+                {pending ? (
+                  <Button href={transactionPath(receiptId(pending))}>
+                    {t('viewStatus')}
+                  </Button>
+                ) : (
+                  <DialogTrigger render={<Button>{t('retireTitle')}</Button>} />
+                )}
               </div>
             </section>
           )}
@@ -265,7 +255,7 @@ function OwnerSettings({
             <DialogTitle className="type-title-lg">
               {t('retireTitle')}
             </DialogTitle>
-            {!hash && !retired && (
+            {!retired && (
               <>
                 <ul className="type-body-small text-text-secondary list-disc space-y-2 ps-5">
                   {(['votes', 'delegators', 'deposit', 'fee'] as const).map(
@@ -325,12 +315,7 @@ function OwnerSettings({
             <p role="status" className="wrap-anywhere">
               {state === 'confirm' ? null : t(`state.${state}`)}
             </p>
-            {hash && (
-              <p className="type-body-small wrap-anywhere">
-                {t('transaction', { hash })}
-              </p>
-            )}
-            {(hash || retired) && (
+            {retired && (
               <div className="gap-space-2 flex flex-wrap">
                 <DialogClose
                   render={
@@ -339,11 +324,6 @@ function OwnerSettings({
                     </Button>
                   }
                 />
-                {state === 'timedOut' && (
-                  <Button onClick={() => setState('submitted')}>
-                    {t('checkAgain')}
-                  </Button>
-                )}
               </div>
             )}
           </DialogContent>

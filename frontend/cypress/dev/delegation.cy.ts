@@ -95,13 +95,7 @@ for (const width of [375, 768, 1280]) {
           .invoke('attr', 'data-theme', theme)
           .invoke('addClass', `scheme-${theme}`);
       });
-      for (const state of [
-        'declined',
-        'rejected',
-        'submitted',
-        'confirmed',
-        'timedOut',
-      ]) {
+      for (const state of ['declined', 'rejected']) {
         it(`shows ${state}, reflows, names its actions, and dismisses with Escape`, () => {
           cy.contains('button', new RegExp(`^${state}$`)).click();
           cy.get('[role="dialog"]')
@@ -116,29 +110,10 @@ for (const width of [375, 768, 1280]) {
               );
             });
           cy.focused().should('have.attr', 'tabindex', '-1');
-          if (state === 'timedOut') {
-            cy.contains('button', 'Try again').should('not.exist');
-            cy.contains('button', 'Check again').should('be.visible').click();
-            cy.contains('Signed in your wallet').should('be.visible');
-            cy.get('output').should('have.text', '0');
-          } else if (state === 'submitted') {
-            cy.get('[role="dialog"] li').should('have.length', 3);
-            cy.get('[role="dialog"] a[target="_blank"]')
-              .should('have.attr', 'href')
-              .and('include', 'cardanoscan.io/transaction/');
-          } else if (state === 'confirmed') {
-            cy.contains('You now delegate to Ada Lovelace').should(
-              'be.visible',
-            );
-            cy.contains('a', 'View their timeline')
-              .should('have.attr', 'href')
-              .and('include', '/timeline');
-          } else {
-            cy.contains('You still delegate to Grace Hopper.').should(
-              'be.visible',
-            );
-            cy.contains('button', 'Try again').should('be.visible');
-          }
+          cy.contains('You still delegate to Grace Hopper.').should(
+            'be.visible',
+          );
+          cy.contains('button', 'Try again').should('be.visible');
           cy.screenshot(`delegation-outcome-${state}-${width}-${theme}`, {
             capture: 'viewport',
           });
