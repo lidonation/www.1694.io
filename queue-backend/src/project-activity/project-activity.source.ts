@@ -6,7 +6,8 @@ const origin = 'https://gitlab.2lovelaces.io';
 const day = 86_400_000;
 const summaryDays = 90;
 
-const url = z.url().startsWith(`${origin}/${project}/-/`);
+const projectPages = `${origin}/${project}/-/`;
+const url = z.url().startsWith(projectPages);
 const time = z.iso.datetime({ offset: true });
 const issueRow = z.object({
   iid: z.int().positive(),
@@ -23,7 +24,8 @@ const issueRow = z.object({
       iid: z.int().positive(),
       title: z.string().min(1),
       state: z.string(),
-      web_url: url,
+      // A milestone shared by the group has an address outside the project.
+      web_url: z.url(),
     })
     .nullable(),
 });
@@ -143,7 +145,12 @@ function milestonesOf(issues: z.infer<typeof issueRow>[]) {
     ProjectActivity['page']['milestones'][number]
   >();
   for (const { milestone, state } of issues) {
-    if (milestone?.state !== 'active' || sensitive(milestone.title)) continue;
+    if (
+      milestone?.state !== 'active' ||
+      !milestone.web_url.startsWith(projectPages) ||
+      sensitive(milestone.title)
+    )
+      continue;
     const entry = found.get(milestone.iid) ?? {
       title: milestone.title,
       url: milestone.web_url,

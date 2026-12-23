@@ -34,7 +34,7 @@ Each answers `503` until the first refresh has succeeded.
 
 - **New / Fixed**: merge requests merged into `dev` titled `feat` / `fix`. Everything else is internal.
 - **Status**: `status::In Progress`, `status::In Review`, otherwise Planned.
-- **Milestones**: active ones, counted from the public issues that carry them. GitLab does not list milestones to signed-out readers.
+- **Milestones**: active ones of this project, counted from the public issues that carry them. Group milestones are left out. GitLab does not list milestones to signed-out readers.
 - **Release checks**: finished push pipelines on `main`, passed or failed.
 - Days are UTC. Periods are counted back from the refresh date, so an old copy stays consistent with the date shown.
 
@@ -54,4 +54,4 @@ The visitor's address is not sent to Turnstile's verification endpoint.
 
 See `backend/test/community-feedback.e2e-spec.ts`,
 `queue-backend/src/project-activity/project-activity.spec.ts`,
-`frontend/src/tests/components/{FooterWithFeedback,Footer,ProjectActivityPage}.test.tsx`.
+`frontend/src/tests/components/{FooterWithFeedback,Footer,RoadmapPage}.test.tsx`.

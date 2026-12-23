@@ -158,6 +158,28 @@ describe('public project data', () => {
     }
   });
 
+  test('a milestone shared by the group is left out and does not stop the refresh', async () => {
+    lists.issues.push(
+      issue(8, 'Shared work', {
+        milestone: {
+          ...milestone,
+          web_url:
+            'https://gitlab.2lovelaces.io/groups/voltaire/-/milestones/9',
+        },
+      }),
+    );
+    const { page, work } = await readProject(now);
+    expect(work.map(({ title }) => title)).toContain('Shared work');
+    expect(page.milestones).toEqual([
+      {
+        title: 'Rich previews',
+        url: `${web}/milestones/9`,
+        open: 1,
+        closed: 1,
+      },
+    ]);
+  });
+
   test.each([
     ['a refused read', () => (status = 401)],
     ['an empty list', () => (lists.issues = [])],
