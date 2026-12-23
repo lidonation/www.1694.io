@@ -10,13 +10,15 @@ import {
   IPFSResponse,
 } from 'src/common/types';
 import {
-  ClusterAddResponse,
-  ClusterConfig,
-  ClusterPinStatus,
-} from './cluster.types';
-
-const requestOptions = { timeout: 30_000, maxRedirects: 0 };
-const replication = { 'replication-min': '-1', 'replication-max': '-1' };
+  addToCluster,
+  clusterRequest,
+  IPFS_REPLICATION as replication,
+  IPFS_REQUEST as requestOptions,
+  ipfsBaseUrl,
+  ipfsCluster,
+  type ClusterConfig,
+} from '../action-surveys/shared/ipfs-cluster';
+import { ClusterPinStatus } from './cluster.types';
 
 @Injectable()
 export class IpfsService {
@@ -28,38 +30,11 @@ export class IpfsService {
     private readonly configService: ConfigService,
     private readonly httpService: HttpService,
   ) {
-    const apiUrl = this.configService.get<string>('IPFS_CLUSTER_API_URL') || '';
-    const username =
-      this.configService.get<string>('IPFS_CLUSTER_API_USER') || '';
-    const password =
-      this.configService.get<string>('IPFS_CLUSTER_API_PASSWORD') || '';
-    if ((apiUrl || username || password) && !(apiUrl && username && password)) {
-      throw new Error('IPFS cluster requires URL, user and password together');
-    }
-    this.cluster = apiUrl
-      ? { apiUrl: this.baseUrl(apiUrl, 'cluster'), username, password }
-      : null;
+    this.cluster = ipfsCluster(this.configService);
     const gatewayUrl =
       this.configService.get<string>('IPFS_GATEWAY_URL') ||
       this.configService.get<string>('IPFS_KUBO_GATEWAY_URL');
-    this.gatewayUrl = gatewayUrl ? this.baseUrl(gatewayUrl, 'gateway') : '';
-  }
-
-  private baseUrl(value: string, kind: string): string {
-    try {
-      const url = new URL(value);
-      if (
-        !['http:', 'https:'].includes(url.protocol) ||
-        url.username ||
-        url.password ||
-        url.search ||
-        url.hash
-      )
-        throw new Error();
-      return url.toString().replace(/\/$/, '');
-    } catch {
-      throw new Error(`Invalid IPFS ${kind} URL`);
-    }
+    this.gatewayUrl = gatewayUrl ? ipfsBaseUrl(gatewayUrl, 'gateway') : '';
   }
 
   private ipfsPath(path: string): string {
@@ -107,32 +82,6 @@ export class IpfsService {
     );
   }
 
-  private async clusterRequest<T>(
-    method: 'get' | 'post' | 'delete',
-    path: string,
-    data?: FormData,
-    params?: Record<string, string>,
-  ): Promise<T> {
-    const url = new URL(`${this.cluster.apiUrl}${path}`);
-    for (const [key, value] of Object.entries(params || {}))
-      url.searchParams.set(key, value);
-    const config = {
-      ...requestOptions,
-      timeout:
-        method === 'post' && path === '/add' ? 120_000 : requestOptions.timeout,
-      auth: {
-        username: this.cluster.username,
-        password: this.cluster.password,
-      },
-    };
-    const response = await lastValueFrom(
-      method === 'post'
-        ? this.httpService.post<T>(url.toString(), data, config)
-        : this.httpService[method]<T>(url.toString(), config),
-    );
-    return response.data;
-  }
-
   private multipart(
     attachment: Express.Multer.File | Buffer | Uint8Array | Blob | FormData,
   ): FormData {
@@ -178,31 +127,15 @@ export class IpfsService {
             {
               label: 'cluster-add',
               fn: async () => {
-                const raw = await this.clusterRequest<ClusterAddResponse[]>(
-                  'post',
-                  '/add',
+                const added = await addToCluster(
+                  this.httpService,
+                  this.cluster,
                   form,
-                  {
-                    'stream-channels': 'false',
-                    progress: 'false',
-                    ...replication,
-                  },
                 );
-                const result =
-                  Array.isArray(raw) && raw.length === 1 ? raw[0] : null;
-                if (
-                  !result ||
-                  typeof result.cid !== 'string' ||
-                  !result.cid ||
-                  typeof result.name !== 'string' ||
-                  !Number.isSafeInteger(result.size ?? 0) ||
-                  (result.size ?? 0) < 0
-                )
-                  throw new Error('Invalid cluster add response');
                 return {
-                  ipfs_hash: result.cid,
-                  name: result.name,
-                  size: result.size ?? 0,
+                  ipfs_hash: added.cid,
+                  name: added.name,
+                  size: added.size,
                   state: 'queued' as const,
                 };
               },
@@ -219,7 +152,9 @@ export class IpfsService {
             {
               label: 'cluster-pin',
               fn: async () => {
-                await this.clusterRequest(
+                await clusterRequest(
+                  this.httpService,
+                  this.cluster,
                   'post',
                   `/pins/${encodeURIComponent(hash)}`,
                   undefined,
@@ -240,7 +175,9 @@ export class IpfsService {
             {
               label: 'cluster-status',
               fn: async () => {
-                const raw = await this.clusterRequest<ClusterPinStatus>(
+                const raw = await clusterRequest<ClusterPinStatus>(
+                  this.httpService,
+                  this.cluster,
                   'get',
                   `/pins/${encodeURIComponent(hash)}`,
                 );
@@ -288,7 +225,9 @@ export class IpfsService {
             {
               label: 'cluster-unpin',
               fn: async () => {
-                await this.clusterRequest(
+                await clusterRequest(
+                  this.httpService,
+                  this.cluster,
                   'delete',
                   `/pins/${encodeURIComponent(hash)}`,
                 );

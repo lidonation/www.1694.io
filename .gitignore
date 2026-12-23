@@ -155,3 +155,5 @@ queue-backend/src/og-images/kit/
 backend/src/runtime-config/shared/
 queue-backend/src/notifications/shared/
 queue-backend/src/runtime-config/shared/
+backend/src/action-surveys/shared/
+queue-backend/src/action-surveys/shared/

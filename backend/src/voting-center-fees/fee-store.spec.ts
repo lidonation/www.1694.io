@@ -2,7 +2,7 @@ import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { BatchGuard } from '../action-surveys/survey-publisher';
+import { BatchGuard } from '../action-surveys/shared/survey-batch-guard';
 import { VotingCenterFees1796425300000 } from '../migrations/1796425300000-VotingCenterFees';
 import { ActionSurveys1796425400000 } from '../migrations/1796425400000-ActionSurveys';
 import { RoleVoteSigning1796426200000 } from '../migrations/1796426200000-RoleVoteSigning';

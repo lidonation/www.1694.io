@@ -44,6 +44,13 @@ export const QUEUE_LIST: readonly QueueInfo[] = [
     jobs: { 'wallet-link-proof-job': 'Check wallet link transactions' },
   },
   {
+    name: Queues.SURVEY_PUBLISHER,
+    title: 'Survey publishing',
+    description:
+      'Publishes action surveys on chain, paid from the platform wallet',
+    jobs: { 'survey-publisher-job': 'Publish action surveys' },
+  },
+  {
     name: OG_QUEUE,
     title: 'Share images',
     description: 'Draws the preview images shown when a page is shared',

@@ -38,6 +38,8 @@ const SHARED = [
   { from: "packages/runtime-config/src", to: "src/runtime-config/shared" },
   // Chat channels, wording and links; the queue sends what the backend queues (#810).
   { from: "packages/notifications/src", to: "src/notifications/shared" },
+  // Survey, platform wallet and gateway rules the publisher shares with the API (#809).
+  { from: "packages/action-surveys/src", to: "src/action-surveys/shared" },
   // OG component kit (#803); only the renderer uses it.
   { from: "packages/og-kit/src", to: "src/og-images/kit", apps: ["queue-backend"] },
   {

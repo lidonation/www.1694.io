@@ -9,6 +9,7 @@ export enum Queues {
   DISCORD_MESSAGES = 'discord-messages',
   SIGNAL_MESSAGES = 'signal-messages',
   SIGNAL_REPLIES = 'signal-replies',
+  SURVEY_PUBLISHER = 'survey-publisher',
   OG_WATCH = 'og-watch',
 }
 

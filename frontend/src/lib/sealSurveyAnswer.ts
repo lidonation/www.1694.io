@@ -1,4 +1,4 @@
-import type { Cip179Answer } from '../../../backend/src/action-surveys/cip179-answers.contract';
+import type { Cip179Answer } from '../../../packages/action-surveys/src/cip179-answers.contract';
 import type { Survey } from '@/services/requests/surveyDetail';
 import { encodeCip179AnswerPlaintext } from './cip179AnswerPlaintext';
 

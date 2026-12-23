@@ -290,7 +290,6 @@
         "govtoolBudgetArchiveEnabled": { "type": "boolean" },
         "actionSentimentReadEnabled": { "type": "boolean" },
         "actionTurnoutEnabled": { "type": "boolean" },
-        "votingCenterSurveyPublishEnabled": { "type": "boolean" },
         "adderNotificationsEnabled": { "type": "boolean" },
         "runtimeConfig": {
           "type": "object",

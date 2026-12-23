@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
+import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { MetadataFetcher } from '../drep/metadata-fetcher';
 import { MetadataRateGuard } from '../drep/metadata-rate.guard';
 import { GatewayActionsModule } from '../governance/gateway-actions.module';
@@ -17,7 +18,6 @@ import { SurveyAnswerProgressController } from './survey-answer-progress.control
 import { SurveyAnswerProgressService } from './survey-answer-progress.service';
 import { SurveyBuildController } from './survey-build.controller';
 import { SurveyBuildService } from './survey-build.service';
-import { SurveyPublisher } from './survey-publisher';
 import { SurveyRecordsController } from './survey-records.controller';
 import { SurveysReadController } from './surveys-read.controller';
 import { SurveysReadService } from './surveys-read.service';
@@ -41,14 +41,18 @@ import { SurveysReadService } from './surveys-read.service';
   ],
   providers: [
     ActionSurveysService,
-    GatewaySurveys,
+    {
+      provide: GatewaySurveys,
+      inject: [BlockfrostService, MetadataFetcher],
+      useFactory: (chain: BlockfrostService, fetcher: MetadataFetcher) =>
+        new GatewaySurveys(chain, fetcher),
+    },
     GovtoolSurveyProvider,
     MetadataFetcher,
     MetadataRateGuard,
     SurveyAnchorsService,
     SurveyAnswerProgressService,
     SurveyBuildService,
-    SurveyPublisher,
     SurveysReadService,
   ],
   exports: [ActionSurveysService, GatewaySurveys],

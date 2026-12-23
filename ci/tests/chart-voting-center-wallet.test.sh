@@ -22,11 +22,12 @@ fi
 
 render --set backend.votingCenterWalletSecret=voting-center-wallet > "$scratch/enabled"
 awk '/^# Source: /{source=$3} /VOTING_CENTER_PLATFORM_PAYMENT_KEY/{print source}' "$scratch/enabled" > "$scratch/sources"
-[ "$(sort -u "$scratch/sources")" = 'www-1694/templates/deployment.backend.yaml' ] ||
-  fail 'Only the backend deployment may receive the platform payment key'
-grep -A4 'VOTING_CENTER_PLATFORM_PAYMENT_KEY' "$scratch/enabled" | grep -q 'name: "voting-center-wallet"' ||
+[ "$(cat "$scratch/sources")" = 'www-1694/templates/deployment.backend.yaml
+www-1694/templates/deployment.queue.yaml' ] ||
+  fail 'Only the backend and queue apps may receive the platform payment key, once each'
+[ "$(grep -A4 'VOTING_CENTER_PLATFORM_PAYMENT_KEY' "$scratch/enabled" | grep -c 'name: "voting-center-wallet"')" = 2 ] ||
   fail 'The platform payment key must come from the named Secret'
-grep -A5 'VOTING_CENTER_PLATFORM_PAYMENT_KEY' "$scratch/enabled" | grep -q 'key: payment-key' ||
+[ "$(grep -A5 'VOTING_CENTER_PLATFORM_PAYMENT_KEY' "$scratch/enabled" | grep -c 'key: payment-key')" = 2 ] ||
   fail 'The platform payment key must use the payment-key entry'
 
 if render --set backend.votingCenterWalletSecret=Not_A_Secret > "$scratch/invalid" 2>&1; then
@@ -34,12 +35,6 @@ if render --set backend.votingCenterWalletSecret=Not_A_Secret > "$scratch/invali
 fi
 grep -q 'votingCenterWalletSecret' "$scratch/invalid" ||
   fail 'An invalid Secret name must be reported by name'
-
-grep -A1 'name: VOTING_CENTER_SURVEY_PUBLISH_ENABLED' "$scratch/disabled" | grep -q 'value: "false"' ||
-  fail 'Automatic survey publication must default to off'
-render --set backend.votingCenterSurveyPublishEnabled=true > "$scratch/publisher"
-grep -A1 'name: VOTING_CENTER_SURVEY_PUBLISH_ENABLED' "$scratch/publisher" | grep -q 'value: "true"' ||
-  fail 'The backend must receive the explicit publication opt-in'
 
 # Mainnet shows donations only for the owner-confirmed platform wallet address.
 render -f chart/values.prod.yaml -f chart/values.contabo.yaml > "$scratch/mainnet"
@@ -51,4 +46,4 @@ if grep -q 'mainnet:addr1' "$scratch/preview"; then
   fail 'Preview must never receive the mainnet donation destination'
 fi
 
-echo 'voting center wallet and publisher chart checks passed'
+echo 'voting center wallet chart checks passed'

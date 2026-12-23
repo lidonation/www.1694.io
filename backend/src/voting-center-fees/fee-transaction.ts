@@ -1,28 +1,19 @@
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import { transactionMetadata } from '../common/transaction-attribution';
-import { z } from 'zod';
+import {
+  inputRef,
+  transactionConfig,
+} from '../action-surveys/shared/transaction-config';
 import { isOfflineVoterRole } from '../auth/governance-session.contract';
 import { feeError, MIN_DONATION } from './fees.contract';
 import type { FeeDraft, VotingIntent } from './fees.contract';
 
-const quantity = z
-  .union([z.number().int().nonnegative(), z.string().regex(/^[0-9]{1,16}$/)])
-  .transform(String);
-const protocolSchema = z.object({
-  min_fee_a: quantity,
-  min_fee_b: quantity,
-  key_deposit: quantity,
-  pool_deposit: quantity,
-  coins_per_utxo_size: quantity,
-  max_val_size: quantity,
-  max_tx_size: quantity,
-});
+export { inputRef, transactionConfig };
+
 const bn = (value: string | number | bigint) =>
   C.BigNum.from_str(String(value));
 const coin = (input: C.TransactionUnspentOutput) =>
   BigInt(input.output().amount().coin().to_str());
-export const inputRef = (input: C.TransactionInput) =>
-  `${input.transaction_id().to_hex()}#${input.index()}`;
 export const transactionInputRefs = (tx: C.FixedTransaction) => {
   const inputs = tx.body().inputs();
   return Array.from({ length: inputs.len() }, (_, i) =>
@@ -57,30 +48,6 @@ export function pureAda(input: C.TransactionUnspentOutput) {
 }
 
 export const BATCH_TX_SIZE_MARGIN = 128;
-
-export function transactionConfig(raw: unknown, measureOversize = false) {
-  const protocol = protocolSchema.safeParse(raw);
-  if (!protocol.success) return feeError('chain_unavailable', 503);
-  const p = protocol.data;
-  const maxTxSize = Number(p.max_tx_size);
-  if (
-    !Number.isSafeInteger(maxTxSize) ||
-    maxTxSize <= 0 ||
-    maxTxSize > 0xffff_ffff
-  )
-    return feeError('chain_unavailable', 503);
-  const config = C.TransactionBuilderConfigBuilder.new()
-    .fee_algo(C.LinearFee.new(bn(p.min_fee_a), bn(p.min_fee_b)))
-    .coins_per_utxo_byte(bn(p.coins_per_utxo_size))
-    .key_deposit(bn(p.key_deposit))
-    .pool_deposit(bn(p.pool_deposit))
-    .max_value_size(Number(p.max_val_size))
-    // Sizing trials must balance before we can distinguish an oversized body from insufficient funds.
-    .max_tx_size(measureOversize ? 0xffff_ffff : maxTxSize)
-    .do_not_burn_extra_change(true)
-    .build();
-  return { config, coinsPerByte: bn(p.coins_per_utxo_size), maxTxSize };
-}
 
 interface BuildOptions {
   mode: FeeDraft['mode'];

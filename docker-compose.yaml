@@ -122,11 +122,11 @@ services:
       - ./backend/src/common/drep-timeline.contract.ts:/backend/src/common/drep-timeline.contract.ts:ro
       - ./backend/src/attachment/upload-contract.ts:/backend/src/attachment/upload-contract.ts:ro
       - ./backend/src/interactions/source-ceiling.ts:/backend/src/interactions/source-ceiling.ts:ro
-      - ./backend/src/action-surveys/cip179-answers.contract.ts:/backend/src/action-surveys/cip179-answers.contract.ts:ro
+      - ./packages/action-surveys/src/cip179-answers.contract.ts:/packages/action-surveys/src/cip179-answers.contract.ts:ro
       - ./packages/runtime-config/src/runtime-settings.contract.ts:/packages/runtime-config/src/runtime-settings.contract.ts:ro
       - ./packages/og-kit/src/format.ts:/packages/og-kit/src/format.ts:ro
       - ./packages/og-queue/src/og-types.ts:/packages/og-queue/src/og-types.ts:ro
-      - ./backend/src/common/transaction-attribution.contract.ts:/backend/src/common/transaction-attribution.contract.ts:ro
+      - ./packages/action-surveys/src/transaction-attribution.contract.ts:/packages/action-surveys/src/transaction-attribution.contract.ts:ro
       - /app/.next
     depends_on:
       - backend

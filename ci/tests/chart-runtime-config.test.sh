@@ -41,7 +41,8 @@ check_pods() {
   cmp "$scratch/backend-settings" "$scratch/queue-settings"
   credentials='NOTIFICATION_TELEGRAM_WEBHOOK_SECRET|NOTIFICATION_DISCORD_CLIENT_SECRET|ADDER_NOTIFICATION_WEBHOOK_SECRET|VOTING_CENTER_PLATFORM_PAYMENT_KEY'
   [ "$(app_env backend | grep -Ec "name: ($credentials)\$")" = 4 ]
-  if app_env queue | grep -E "name: ($credentials)\$"; then
+  # The platform payment key moved with the survey publisher (#809).
+  if app_env queue | grep -v VOTING_CENTER_PLATFORM_PAYMENT_KEY | grep -E "name: ($credentials)\$"; then
     echo "$network queue pods must not hold credentials of work that stays in the backend" >&2
     exit 1
   fi
