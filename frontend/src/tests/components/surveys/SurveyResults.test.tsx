@@ -86,29 +86,130 @@ function show(
   return client;
 }
 
-test('one tally read supplies separate role figures, abstains and a matching chart/table view', async () => {
-  read.mockReset().mockResolvedValue(tally);
-  show();
-  const all = await screen.findByRole('tabpanel', { name: 'All roles' });
-  expect(read).toHaveBeenCalledTimes(1);
+const row = (name: RegExp) => within(screen.getByRole('row', { name }));
+const openCounting = () =>
   fireEvent.click(
-    await screen.findByRole('button', { name: 'Show answer rate and spread' }),
+    screen.getByRole('heading', { name: 'How answers are counted' }),
   );
-  expect(within(all).getByText('80%')).toBeVisible();
-  expect(within(all).getByText('East 66.7%')).toBeVisible();
-  const drep = within(all).getByRole('region', { name: 'DReps' });
-  const stakeholder = within(all).getByRole('region', { name: 'Stakeholders' });
-  expect(within(drep).getByText(/2 · 66.7%/)).toBeInTheDocument();
-  expect(within(stakeholder).getByText(/1 abstained/)).toBeInTheDocument();
-  fireEvent.click(within(drep).getByRole('button', { name: 'Show as table' }));
-  expect(within(drep).getByText(/2 · 66.7%/)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('tab', { name: 'Stakeholders 2' }));
-  expect(within(screen.getByRole('tabpanel')).getByText('50%')).toBeVisible();
+
+test('leads with the result in words, then one row per role that answered', async () => {
+  read.mockReset().mockResolvedValue(tally);
+  show({ eligible_roles: [0, 1, 2, 3] });
   expect(
-    within(screen.getByRole('tabpanel')).queryByRole('region', {
-      name: 'DReps',
-    }),
-  ).not.toBeInTheDocument();
+    await screen.findByText('“East” leads among DReps and stakeholders.'),
+  ).toBeVisible();
+  expect(read).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole('heading', { name: 'Where next?' })).toBeVisible();
+  const table = within(screen.getByRole('table', { name: 'Choice results' }));
+  expect(
+    table.getAllByRole('columnheader').map((cell) => cell.textContent),
+  ).toEqual(['Role', 'East', 'West']);
+  expect(row(/^DReps/).getByRole('cell', { name: '66.7% 2' })).toBeVisible();
+  expect(row(/^Stakeholders/).getByText(/1 abstained/)).toBeVisible();
+  expect(table.getAllByRole('rowheader')).toHaveLength(2);
+  expect(
+    screen.getByText(
+      'No answers counted from stake pools and committee members.',
+    ),
+  ).toBeVisible();
+  expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+});
+
+test.each([
+  [
+    [
+      [2, 1],
+      [0, 1],
+    ],
+    '“East” leads among DReps. “West” leads among stakeholders.',
+  ],
+  [
+    [
+      [1, 1],
+      [1, 0],
+    ],
+    'Tied among DReps. “East” leads among stakeholders.',
+  ],
+  [
+    [
+      [0, 0],
+      [0, 1],
+    ],
+    'One answer counted: “West”.',
+  ],
+])('says who leads for %j', async (counts, lead) => {
+  read.mockReset().mockResolvedValue({
+    ...tally,
+    data: {
+      ...tally.data,
+      roles: tally.data.roles.map((role, i) => {
+        const [east, west] = counts[i];
+        return {
+          ...role,
+          questions: [
+            {
+              ...role.questions[0],
+              answered: east + west,
+              abstain: 0,
+              figures: { option_counts: { 0: east, 1: west } },
+            },
+          ],
+        };
+      }),
+    },
+  });
+  show();
+  expect(await screen.findByText(lead)).toBeVisible();
+});
+
+test('names no leader when the answers weigh nothing', async () => {
+  const [drep] = tally.data.roles;
+  const weighting = {
+    epoch: 99,
+    live: true,
+    measure: 'stake' as const,
+    source: 'drep_voting_power' as const,
+    shares: [
+      { option: 0, share: null },
+      { option: 1, share: null },
+    ],
+  };
+  read.mockReset().mockResolvedValue({
+    ...tally,
+    data: {
+      ...tally.data,
+      roles: [
+        {
+          ...drep,
+          weighted: true,
+          questions: [{ ...drep.questions[0], weighting }],
+        },
+      ],
+    },
+  });
+  show({ eligible_roles: [0] });
+  expect(await screen.findByRole('cell', { name: '0% 2 of 3' })).toBeVisible();
+  expect(screen.queryByText(/leads|Tied|No answers/)).not.toBeInTheDocument();
+});
+
+test('keeps the chart when the options would not fit as columns', async () => {
+  read.mockReset().mockResolvedValue(tally);
+  show({
+    questions: [
+      {
+        ...survey.questions[0],
+        options: ['A much longer option than a column can hold', 'West'],
+      },
+    ],
+  });
+  const drep = within(await screen.findByRole('region', { name: 'DReps' }));
+  expect(drep.getByText(/2 · 66.7%/)).toBeVisible();
+  fireEvent.click(drep.getByRole('button', { name: 'Show as table' }));
+  expect(drep.getByText(/2 · 66.7%/)).toBeVisible();
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Show answer rate and spread' }),
+  );
+  expect(screen.getByText('80%')).toBeVisible();
 });
 
 test.each([
@@ -145,12 +246,11 @@ test.each([
     },
   });
   show();
-  const panel = await screen.findByRole('tabpanel', { name: 'All roles' });
-  expect(within(panel).getByText(new RegExp(copy))).toBeInTheDocument();
-  if (phase === 'final')
-    expect(
-      within(panel).getByText(/1 answer excluded at the close/),
-    ).toBeInTheDocument();
+  expect(await screen.findByText(new RegExp(copy))).toBeVisible();
+  if (phase === 'final') {
+    openCounting();
+    expect(screen.getByText(/1 answer excluded at the close/)).toBeVisible();
+  }
 });
 
 test.each([
@@ -213,45 +313,19 @@ test('honours sealed status even without optional reveal metadata', async () => 
   expect(screen.queryByText('Where next?')).not.toBeInTheDocument();
 });
 
-test('shows an empty state for a role without counted answers', async () => {
+test('names the only question and its options before anyone answers', async () => {
   read.mockReset().mockResolvedValue({
     ...tally,
-    data: {
-      ...tally.data,
-      roles: [
-        ...tally.data.roles,
-        { role: 2, answered: 0, sealed_answers_received: 0, questions: [] },
-      ],
-    },
-  });
-  show({ eligible_roles: [0, 3, 2] });
-  fireEvent.click(
-    await screen.findByRole('tab', { name: 'Committee members 0' }),
-  );
-  const panel = within(screen.getByRole('tabpanel'));
-  expect(panel.getByText('No answers counted yet')).toBeVisible();
-  expect(panel.queryByText(/5 answers counted/)).not.toBeInTheDocument();
-});
-
-test('distinguishes loading, absent answers and gateway failure', async () => {
-  read.mockReset().mockResolvedValue({
-    ...tally,
-    data: {
-      ...tally.data,
-      answers_counted: 0,
-      answers_received: 0,
-      roles: [],
-    },
+    data: { ...tally.data, answers_counted: 0, answers_received: 0, roles: [] },
   });
   show();
   expect(screen.getByRole('status')).toHaveTextContent(
     'Loading survey results',
   );
-  expect(
-    within(await screen.findByRole('tabpanel')).getByText(
-      'No answers counted yet',
-    ),
-  ).toBeInTheDocument();
+  expect(await screen.findByText('No answers counted yet')).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Where next?' })).toBeVisible();
+  expect(screen.getByText('Options as asked: 0')).toBeVisible();
+  expect(screen.queryByText(/counted from/)).not.toBeInTheDocument();
 });
 
 test('does not present a gateway failure as an empty tally', async () => {
@@ -317,32 +391,25 @@ test('opens by stake, with the bar and finding on the weighted share and the cou
     'stake',
     expect.any(AbortSignal),
   );
-  const all = screen.getByRole('tabpanel', { name: 'All roles' });
-  expect(within(all).getAllByText(/By stake at epoch 99/)).toHaveLength(1);
-  const drepPanel = within(all).getByRole('region', { name: 'DReps' });
-  const stakeholderPanel = within(all).getByRole('region', {
-    name: 'Stakeholders',
-  });
-  const width = () =>
-    Number(drepPanel.querySelector('svg rect')!.getAttribute('width'));
+  expect(screen.getAllByText(/By stake at epoch 99/)).toHaveLength(1);
+  const drepRow = row(/^DReps/);
+  expect(drepRow.getByRole('cell', { name: '90% 2 of 3' })).toBeVisible();
+  const bar = screen
+    .getByRole('row', { name: /^DReps/ })
+    .querySelector('svg rect')!;
+  expect(Number(bar.getAttribute('width'))).toBeCloseTo(90, 0);
+  const stakeholderRow = row(/^Stakeholders/);
+  expect(stakeholderRow.getByRole('cell', { name: '100% 1' })).toBeVisible();
   expect(
-    within(drepPanel).getByText('Weighted share: 90% · 2 of 3 answers (66.7%)'),
-  ).toBeInTheDocument();
-  expect(width()).toBeCloseTo(90, 0);
-  expect(
-    within(stakeholderPanel).queryByText(/Weighted share/),
-  ).not.toBeInTheDocument();
-  expect(
-    within(stakeholderPanel).getByText(
-      'Weighting is not available for these answers.',
+    screen.getByText(
+      'Stakeholders: Weighting is not available for these answers.',
     ),
-  ).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: '1. Where next?' }));
-  expect(screen.getByText('DReps: East leads with 90%')).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: '1. Where next?' }));
+  ).toBeVisible();
 
   fireEvent.click(screen.getByRole('radio', { name: 'One per credential' }));
-  expect(await screen.findByText('2 · 66.7%')).toBeInTheDocument();
+  expect(
+    await screen.findByRole('cell', { name: '66.7% 2' }),
+  ).toBeInTheDocument();
   expect(screen.queryByText(/By stake at epoch/)).not.toBeInTheDocument();
   expect(screen.getByRole('link', tallyLink)).toHaveAttribute(
     'href',
@@ -356,10 +423,9 @@ test('shows the plain count when stake cannot be read, and the failure only when
     return tally;
   });
   show();
-  expect(
-    await screen.findByText(/Stake weighting is not available/),
-  ).toBeVisible();
-  expect(screen.getByText('2 · 66.7%')).toBeInTheDocument();
+  expect(await screen.findByRole('cell', { name: '66.7% 2' })).toBeVisible();
+  expect(screen.getByText(/Stake weighting is not available/)).toBeVisible();
+  openCounting();
   expect(
     screen.getByRole('radio', { name: 'One per credential' }),
   ).toBeChecked();
@@ -383,11 +449,11 @@ test('keeps results on screen when stake loads once and a later refresh fails', 
   await act(() => client.invalidateQueries({ queryKey: ['survey-tally'] }));
   expect(
     await screen.findByText(/Stake weighting is not available/),
-  ).toBeVisible();
+  ).toBeInTheDocument();
   expect(
     screen.getByRole('radio', { name: 'One per credential' }),
   ).toBeChecked();
-  expect(screen.getByText('2 · 66.7%')).toBeInTheDocument();
+  expect(screen.getByRole('cell', { name: '66.7% 2' })).toBeVisible();
 });
 
 test('lists the options of a question nobody has answered', async () => {
@@ -484,11 +550,57 @@ test('a folded multi-select question says when most people chose none', async ()
       ],
     },
   });
-  show({ eligible_roles: [0] });
+  show({
+    eligible_roles: [0],
+    questions: [
+      survey.questions[0],
+      { question_index: 1, prompt: 'And then?', options: ['North'] },
+    ],
+  });
   fireEvent.click(
     await screen.findByRole('button', { name: '1. Where next?' }),
   );
   expect(
     screen.getByText(/DReps: None of these leads with 66.7%/),
+  ).toBeVisible();
+});
+
+test('does not say nobody answered when everyone skipped the question', async () => {
+  read.mockReset().mockResolvedValue({
+    ...tally,
+    data: {
+      ...tally.data,
+      roles: [
+        {
+          ...tally.data.roles[0],
+          questions: [
+            {
+              ...tally.data.roles[0].questions[0],
+              answered: 0,
+              abstain: 3,
+              figures: { option_counts: {} },
+            },
+          ],
+        },
+      ],
+    },
+  });
+  show();
+  expect(await screen.findByText(/3 abstained/)).toBeVisible();
+  expect(screen.queryByText('No answers counted yet')).not.toBeInTheDocument();
+});
+
+test('puts role headings directly under the only question', async () => {
+  read.mockReset().mockResolvedValue(tally);
+  show({
+    questions: [
+      {
+        ...survey.questions[0],
+        options: ['A much longer option than a column can hold', 'West'],
+      },
+    ],
+  });
+  expect(
+    await screen.findByRole('heading', { name: 'DReps', level: 3 }),
   ).toBeVisible();
 });

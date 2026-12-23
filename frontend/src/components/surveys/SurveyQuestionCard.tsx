@@ -6,6 +6,7 @@ import { cx, focusRing } from '@/components/ui/classes';
 import type { TallyQuestion } from '@/services/requests/getSurveyTally';
 import {
   fractionNumber,
+  leaders,
   levelName,
   optionIds,
   tryFigures,
@@ -30,14 +31,13 @@ function useFinding(definition: ResultDefinition) {
     scores: Record<string, number>,
     text: (score: number) => string,
   ) {
-    const best = Math.max(...Object.values(scores));
-    const top = Object.keys(scores).filter((id) => scores[id] === best);
-    if (!top.length || !Number.isFinite(best)) return null;
+    const top = leaders(scores);
+    if (!top.length) return null;
     return top.length > 1
       ? t('findingTied', { n: top.length })
       : t('findingLead', {
           option: top[0] === 'none' ? t('none') : label(Number(top[0])),
-          value: text(best),
+          value: text(scores[top[0]]),
         });
   }
   return ({ question, weighting }: Group) => {
@@ -107,6 +107,8 @@ export function SurveyQuestionCard({
   definition,
   groups,
   rule,
+  lead,
+  single,
   open,
   onToggle,
   children,
@@ -114,6 +116,10 @@ export function SurveyQuestionCard({
   definition: ResultDefinition;
   groups: Group[];
   rule?: ReactNode;
+  // The result in one sentence, for a question that has one.
+  lead?: ReactNode;
+  // The survey's only question: always open, with its result as the headline.
+  single?: boolean;
   open: boolean;
   onToggle: () => void;
   children: ReactNode;
@@ -134,6 +140,23 @@ export function SurveyQuestionCard({
       },
     ];
   });
+  if (single)
+    return (
+      <article className="border-border-subtle bg-surface-raised space-y-5 rounded-lg border p-4 md:p-6">
+        <div>
+          <h2 className="text-text-secondary wrap-anywhere">
+            {definition.prompt || t('question', { n: number })}
+          </h2>
+          {lead && (
+            <p className="type-title-lg mt-1 text-balance wrap-anywhere empty:hidden">
+              {lead}
+            </p>
+          )}
+        </div>
+        {rule && <div className="text-text-secondary">{rule}</div>}
+        {children}
+      </article>
+    );
   return (
     <article className="border-border-subtle bg-surface-raised rounded-lg border">
       <h3 className="type-title-sm wrap-anywhere">
@@ -172,6 +195,11 @@ export function SurveyQuestionCard({
         {open && (
           <>
             {rule && <div className="text-text-secondary -mt-2">{rule}</div>}
+            {lead && (
+              <p className="type-body-large wrap-anywhere empty:hidden">
+                {lead}
+              </p>
+            )}
             {children}
           </>
         )}

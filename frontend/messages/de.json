@@ -91,13 +91,12 @@
       "unknown": "Das Gateway hat einen unbekannten Grund gemeldet"
     },
     "transaction": "Transaktion",
-    "noCredential": "Kein Berechtigungsnachweis"
+    "noCredential": "Kein Berechtigungsnachweis",
+    "filter": "Filtern",
+    "you": "Du",
+    "none": "Niemand hat auf diese Umfrage geantwortet."
   },
   "surveyResults": {
-    "analytics": "Umfrageanalyse",
-    "received": "Eingegangen",
-    "included": "Gezählt",
-    "excluded": "Nicht gezählt",
     "answerRate": "Antwortquote",
     "skipped": "Übersprungen",
     "responses": "Beantwortet",
@@ -128,9 +127,6 @@
     "gatewayUnavailable": "Umfrageergebnisse sind nicht verfügbar",
     "retry": "Erneut versuchen",
     "loading": "Umfrageergebnisse werden geladen…",
-    "roleTabs": "Ergebnisse nach Rolle",
-    "allRoles": "Alle Rollen",
-    "roleCount": "{role} {n}",
     "unknownRole": "Rolle {role, number}",
     "roles": {
       "drep": "DReps",
@@ -198,7 +194,20 @@
     "showRatings": "Bewertungen jeder Option anzeigen",
     "hideRatings": "Bewertungen jeder Option ausblenden",
     "answersOf": "{n, number} von {total, number} Antworten ({share})",
-    "stakeUnavailable": "Die Gewichtung nach Stake ist für diese Umfrage derzeit nicht verfügbar, daher zählt jeder Berechtigungsnachweis einmal."
+    "stakeUnavailable": "Die Gewichtung nach Stake ist für diese Umfrage derzeit nicht verfügbar, daher zählt jeder Berechtigungsnachweis einmal.",
+    "leadOption": "„{option}“ führt bei: {roles}.",
+    "leadTied": "Gleichstand bei: {roles}.",
+    "leadOnly": "Eine Antwort gezählt: „{option}“.",
+    "emptyRoles": "Keine Antworten gezählt von: {roles}.",
+    "howCounted": "So werden Antworten gezählt",
+    "rolesInline": {
+      "drep": "DReps",
+      "pool": "Stake-Pools",
+      "committee": "Ausschussmitglieder",
+      "stakeholder": "Stake-Berechtigte",
+      "keyholder": "Schlüsselinhaber"
+    },
+    "role": "Rolle"
   },
   "surveyDetail": {
     "answerSubmission": {
@@ -430,9 +439,11 @@
     "json": "JSON-Rohdaten",
     "cbor": "CBOR-Rohdaten",
     "facts": "Umfragedetails",
-    "jump": "Auf dieser Seite",
     "whoAnswered": "Wer geantwortet hat",
-    "record": "On-Chain-Eintrag"
+    "record": "On-Chain-Eintrag",
+    "about": "Über diese Umfrage",
+    "closesOn": "Endet am {date}",
+    "readAction": "Governance-Aktion lesen"
   },
   "votingFees": {
     "title": "Transaktionsgebühr",

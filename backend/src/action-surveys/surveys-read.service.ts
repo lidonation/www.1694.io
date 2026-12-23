@@ -51,6 +51,8 @@ const unavailablePresentation = {
 const platformName = '1694.io Voting Center';
 const pollTitle = (action: string) =>
   `Stakeholders view on gov action [${action}]`;
+/** The action a platform survey serves, and its name once that is read. */
+type NamedAction = { action_ref?: string; action_title?: string };
 const epochEnd = z.object({ end_time: count });
 const epochWindow = epochEnd.extend({ start_time: count, epoch: count });
 const knownName = z.array(z.object({ name: z.string().nullable() }));
@@ -277,8 +279,8 @@ export class SurveysReadService {
    */
   private async nameActions<T extends GatewaySurvey & { source: SurveyOrigin }>(
     rows: T[],
-  ): Promise<(T & { action_ref?: string })[]> {
-    const named: (T & { action_ref?: string })[] = [...rows];
+  ): Promise<(T & NamedAction)[]> {
+    const named: (T & NamedAction)[] = [...rows];
     let timer: NodeJS.Timeout | undefined;
     const deadline = new Promise<void>((resolve) => {
       timer = setTimeout(resolve, platformNameDeadlineMs);
@@ -297,7 +299,12 @@ export class SurveysReadService {
         const ref = parsed.data.governanceActionId;
         named[i] = { ...row, title: pollTitle(ref), action_ref: ref };
         const name = await this.actionName(ref);
-        if (name) named[i] = { ...named[i], title: pollTitle(name) };
+        if (name)
+          named[i] = {
+            ...named[i],
+            title: pollTitle(name),
+            action_title: name,
+          };
       },
       maxNameFetches,
     );

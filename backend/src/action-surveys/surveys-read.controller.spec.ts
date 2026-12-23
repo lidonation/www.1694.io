@@ -793,7 +793,7 @@ test('titles Voting Center surveys by the action their document names, in lists 
     envelope(route === 'surveys' ? [row] : row),
   );
   fetch.mockResolvedValue(bytes);
-  const expectTitle = async (name: string) => {
+  const expectTitle = async (name: string, actionTitle?: string) => {
     const named = {
       title: `Stakeholders view on gov action [${name}]`,
       action_ref: action,
@@ -802,6 +802,9 @@ test('titles Voting Center surveys by the action their document names, in lists 
     expect(list.body).toMatchObject({ data: [named] });
     const detail = await api().get(url).expect(200);
     expect(detail.body).toMatchObject({ data: named });
+    // The ID stands in for the name in the title only, never as the name itself.
+    for (const row of [list.body.data[0], detail.body.data])
+      expect(row.action_title).toBe(actionTitle);
   };
 
   byIds.mockRejectedValue(new GatewayGovernanceUnavailable('proposals', 503));
@@ -816,7 +819,7 @@ test('titles Voting Center surveys by the action their document names, in lists 
     state: 'match',
     document: { body: { title: ' Fund the treasury ' } },
   });
-  await expectTitle('Fund the treasury');
+  await expectTitle('Fund the treasury', 'Fund the treasury');
   expect(byIds).toHaveBeenCalledTimes(3);
 });
 
