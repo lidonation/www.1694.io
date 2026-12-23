@@ -15,9 +15,13 @@ it('provides every queue the scheduler injects, so the app can boot', async () =
   });
   // Overrides only replace registered queues, so a missing one still fails.
   for (const name of Object.values(Queues)) {
-    builder
-      .overrideProvider(getQueueToken(name))
-      .useValue({ upsertJobScheduler: vi.fn(), removeJobScheduler: vi.fn() });
+    builder.overrideProvider(getQueueToken(name)).useValue({
+      getJobSchedulers: vi.fn().mockResolvedValue([]),
+      remove: vi.fn(),
+      removeJobScheduler: vi.fn(),
+      setGlobalConcurrency: vi.fn(),
+      upsertJobScheduler: vi.fn(),
+    });
   }
 
   const module = await builder.compile();

@@ -37,7 +37,7 @@ for scope in preview production; do
   ! grep -q 'voltaire-cms-' "$scratch/$scope" || exit 1
   grep -Fq "destinationPath: \"s3://payload-fixture/$app\"" "$scratch/$scope"
   grep -A1 'name: RUNTIME_CONFIG_NETWORK' "$scratch/$scope" | grep -Fq "value: \"$network\""
-  [ "$(grep -Fc "kubernetes.io/metadata.name: \"$app\"" "$scratch/$scope")" -eq 4 ]
+  [ "$(grep -Fc "kubernetes.io/metadata.name: \"$app\"" "$scratch/$scope")" -eq 5 ]
   grep -Fq "http://www-1694-backend-service.$app.svc.cluster.local" "$scratch/$scope"
   [ "$(grep -Fc "image: \"$image\"" "$scratch/$scope")" -eq 2 ]
   ! grep -Eq '^kind: (Ingress|HTTPRoute|Secret)$|incorrect' "$scratch/$scope" || exit 1

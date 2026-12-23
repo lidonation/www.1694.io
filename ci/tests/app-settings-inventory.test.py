@@ -51,7 +51,7 @@ class InventoryTest(unittest.TestCase):
 
     def test_runtime_contract_is_a_deployment_reader(self):
         content = "baseline: exactlyTrue('ONLY_IN_CONTRACT')"
-        self.assertEqual(inventory.keys_in('backend/src/runtime-config/runtime-settings.contract.ts', content),
+        self.assertEqual(inventory.keys_in('packages/runtime-config/src/runtime-settings.contract.ts', content),
                          {'ONLY_IN_CONTRACT'})
 
     def test_registered_env_key_without_a_reader_is_stale(self):
@@ -74,7 +74,7 @@ class InventoryTest(unittest.TestCase):
         turnout['consumers'] = [p for p in turnout['consumers'] if not p.endswith('/runtime-settings.contract.ts')]
         errors = inventory.validate(manifest, inventory.discover(ROOT), ROOT)
         self.assertEqual(len(errors), 1)
-        self.assertIn('treasury-drep-turnout: unrecorded consumer backend/src/runtime-config/runtime-settings.contract.ts', errors[0])
+        self.assertIn('treasury-drep-turnout: unrecorded consumer packages/runtime-config/src/runtime-settings.contract.ts', errors[0])
 
 
 if __name__ == '__main__':

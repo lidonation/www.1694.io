@@ -6,7 +6,7 @@ import {
   type PublicRuntimeSettingId,
   type RuntimeConfigStatus,
   type RuntimeNetwork,
-} from '../../../backend/src/runtime-config/runtime-settings.contract';
+} from '../../../packages/runtime-config/src/runtime-settings.contract';
 
 export type { PublicRuntimeConfig, PublicRuntimeSettingId };
 

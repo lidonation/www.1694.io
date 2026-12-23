@@ -2,6 +2,8 @@ export const MAX_COMPLETED_JOB_AGE = 3600;
 // Keep failed jobs a week so a crash-looping worker stays visible instead of expiring hourly.
 export const MAX_FAILED_JOB_AGE = 7 * 24 * 3600;
 export const MAX_COMPLETED_JOBS = 1000;
+// Interval schedules can run every few seconds; keep only their latest runs.
+export const INTERVAL_COMPLETED_JOBS = 20;
 export const MAX_FAILED_JOBS = 1000;
 export const DEFAULT_ATTEMPTS = 3;
 
