@@ -1,5 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { expect, test, vi } from 'vitest';
 import messages from '../../../messages/en.json';
@@ -178,6 +184,14 @@ test('one question: rows show the answer and point out your own, with filters a 
   expect(other).not.toHaveTextContent('You');
   const role = () => screen.queryByRole('combobox', { name: /Role/ });
   expect(role()).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Filter' }));
+  const toggle = screen.getByRole('button', { name: 'Filter' });
+  fireEvent.click(toggle);
   expect(role()).toBeVisible();
+  // Folding the filters away keeps them, and the button says how many apply.
+  fireEvent.click(role()!);
+  fireEvent.click(await screen.findByRole('option', { name: 'DRep' }));
+  await waitFor(() => expect(toggle).toHaveTextContent('Filter (1)'));
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(role()).not.toBeInTheDocument();
 });

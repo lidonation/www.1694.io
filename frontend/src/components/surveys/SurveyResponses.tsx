@@ -214,10 +214,8 @@ export function SurveyResponses({
   const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
   const page = cursors.length;
   const after = cursors.at(-1);
-  const filtered = Object.values(filters).some(Boolean);
-  const firstUnfiltered = !after && !filtered;
-  // A filter in use stays in sight.
-  const showFilters = filtering || filtered;
+  const applied = Object.values(filters).filter(Boolean).length;
+  const firstUnfiltered = !after && !applied;
   const queryPrefix = [
     'survey-response-records',
     survey.tx_hash,
@@ -307,11 +305,12 @@ export function SurveyResponses({
         <div className="flex flex-wrap items-center gap-4">
           <Button
             variant="text"
-            aria-expanded={showFilters}
+            aria-expanded={filtering}
             aria-controls={filtersId}
             onClick={() => setFiltering(!filtering)}
           >
             {t('filter')}
+            {applied > 0 && ` (${fmt.number(applied)})`}
           </Button>
           <SurveyCsvLinks survey={survey} />
         </div>
@@ -338,8 +337,8 @@ export function SurveyResponses({
       )}
       <div
         id={filtersId}
-        hidden={!showFilters}
-        className={cx(showFilters && 'flex flex-wrap items-end gap-2')}
+        hidden={!filtering}
+        className={cx(filtering && 'flex flex-wrap items-end gap-2')}
       >
         {kinds.map((kind) => (
           <SelectButton
