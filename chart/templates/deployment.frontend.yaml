@@ -48,6 +48,9 @@ spec:
                 name: "{{ $.Chart.Name }}-frontend-secrets"
             - configMapRef:
                 name: "{{ $.Chart.Name }}-analytics"
+          env:
+            - name: SITEMAP_ENABLED
+              value: {{ .Values.frontend.sitemapEnabled | quote }}
           # HTTP probes: a hung next-server keeps the TCP port open, so a
           # tcpSocket check kept routing traffic to pods that never answered.
           livenessProbe:

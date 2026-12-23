@@ -179,6 +179,8 @@ queue:
 
 frontend:
   replicaCount: 2
+  # Serves /sitemap.xml and names it in robots.txt; production only.
+  sitemapEnabled: false
   labels:
     service: frontend
   image:
