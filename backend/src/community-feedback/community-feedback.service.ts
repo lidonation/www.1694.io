@@ -17,13 +17,14 @@ import {
 } from '../entity-disputes/dispute-client';
 import type {
   FeedbackCounts,
-  FeedbackInput,
+  FeedbackSubmission,
   FeedbackKind,
   FeedbackMetrics,
   FeedbackReceipt,
 } from './community-feedback.contract';
 import { FeedbackGitLab } from './feedback-gitlab';
 import { FeedbackContactService } from './feedback-contact.service';
+import { FeedbackGuard } from './feedback-guard';
 
 const unavailable = () =>
   new ServiceUnavailableException('Feedback temporarily unavailable');
@@ -34,6 +35,7 @@ type ReceiptRow = {
   fingerprint: string;
   state: 'checking' | 'retryable' | 'confirmed';
   iid: number | null;
+  is_public: boolean;
 };
 
 @Injectable()
@@ -46,6 +48,7 @@ export class CommunityFeedbackService {
     @InjectDataSource() private readonly db: DataSource,
     private readonly config: ConfigService,
     private readonly contacts: FeedbackContactService,
+    private readonly guard: FeedbackGuard,
     @Inject(RuntimeConfigService)
     private readonly runtimeConfig: Pick<RuntimeConfigService, 'isEnabled'>,
   ) {}
@@ -115,7 +118,7 @@ export class CommunityFeedbackService {
     id: string,
   ): Promise<FeedbackReceipt> {
     const [row]: ReceiptRow[] = await this.db.query(
-      `SELECT state, iid FROM community_feedback_receipt WHERE project = $1 AND id = $2`,
+      `SELECT state, iid, is_public FROM community_feedback_receipt WHERE project = $1 AND id = $2`,
       [gitlab.project, id],
     );
     if (!row) return { state: 'missing' };
@@ -123,15 +126,19 @@ export class CommunityFeedbackService {
       return {
         state: 'confirmed',
         iid: row.iid,
-        url: gitlab.publicUrl(row.iid),
+        ...(row.is_public && { url: gitlab.publicUrl(row.iid) }),
       };
     return { state: row.state === 'retryable' ? 'retryable' : 'checking' };
   }
 
-  private async confirm(gitlab: FeedbackGitLab, id: string, iid: number) {
+  private async confirm(
+    gitlab: FeedbackGitLab,
+    id: string,
+    { iid, isPublic }: { iid: number; isPublic: boolean },
+  ) {
     await this.db.query(
-      `UPDATE community_feedback_receipt SET state = 'confirmed', iid = $3 WHERE project = $1 AND id = $2 AND state = 'checking'`,
-      [gitlab.project, id, iid],
+      `UPDATE community_feedback_receipt SET state = 'confirmed', iid = $3, is_public = $4 WHERE project = $1 AND id = $2 AND state = 'checking'`,
+      [gitlab.project, id, iid, isPublic],
     );
   }
 
@@ -150,8 +157,8 @@ export class CommunityFeedbackService {
       [gitlab.project, id],
     );
     if (claimed.length) {
-      const iid = await gitlab.find(id).catch((): null => null);
-      if (iid !== null) await this.confirm(gitlab, id, iid);
+      const found = await gitlab.find(id).catch((): null => null);
+      if (found) await this.confirm(gitlab, id, found);
     }
     return this.read(gitlab, id);
   }
@@ -168,13 +175,31 @@ export class CommunityFeedbackService {
     }
   }
 
-  async submit(input: FeedbackInput, req: Request): Promise<FeedbackReceipt> {
+  private open() {
     const gitlab = this.gitlab();
-    if (!gitlab || !this.runtimeConfig.isEnabled('feedback-intake'))
+    if (
+      !gitlab ||
+      !this.guard.configured() ||
+      !this.runtimeConfig.isEnabled('feedback-intake')
+    )
       throw unavailable();
+    return gitlab;
+  }
+
+  form() {
+    this.open();
+    return this.guard.form();
+  }
+
+  async submit(
+    input: FeedbackSubmission,
+    req: Request,
+  ): Promise<FeedbackReceipt> {
+    const gitlab = this.open();
     const id = input.receiptId;
     try {
       await this.limitClient(req, 'submit');
+      await this.guard.check(input);
       const fingerprint = this.hmac(
         JSON.stringify([
           gitlab.project,
@@ -182,6 +207,8 @@ export class CommunityFeedbackService {
           input.kind,
           input.title,
           input.details,
+          input.more,
+          input.page,
         ]),
       );
       const reserved = await this.db.transaction(async (m) => {
@@ -210,12 +237,12 @@ export class CommunityFeedbackService {
         return false;
       });
       if (!reserved) return await this.reconcile(gitlab, id);
-      const { kind, title, details } = input;
+      const { kind, title, details, more, page } = input;
       const paused = !this.runtimeConfig.isEnabled('feedback-intake');
       const created = paused
         ? 'rejected'
         : await gitlab
-            .create({ receiptId: id, kind, title, details })
+            .create({ receiptId: id, kind, title, details, more, page })
             .catch((): null => null);
       if (created === 'rejected') {
         await this.db.query(
@@ -230,7 +257,7 @@ export class CommunityFeedbackService {
         );
         if (paused) throw unavailable();
       } else if (created) {
-        await this.confirm(gitlab, id, created.iid);
+        await this.confirm(gitlab, id, created);
       }
       return await this.read(gitlab, id);
     } catch (error) {
@@ -286,8 +313,17 @@ export class CommunityFeedbackService {
         );
         for (const { iid, kind } of batch) {
           counts[kind]++;
-          counts[states.get(iid) === 'opened' ? 'open' : 'closed']++;
+          counts[states.get(iid)?.state === 'opened' ? 'open' : 'closed']++;
         }
+        await this.db.query(
+          `UPDATE community_feedback_receipt SET is_public = NOT is_public
+           WHERE project = $1 AND iid = ANY($2::int[]) AND is_public <> (iid = ANY($3::int[]))`,
+          [
+            gitlab.project,
+            [...states.keys()],
+            [...states].flatMap(([iid, { isPublic }]) => (isPublic ? iid : [])),
+          ],
+        );
       }
       this.snapshot = {
         state: 'available',

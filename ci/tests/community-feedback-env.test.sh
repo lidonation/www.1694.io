@@ -22,6 +22,7 @@ cmp "$work/expected" "$output"
 
 export CI_PROJECT_PATH=voltaire/www.1694.io CI_COMMIT_REF_PROTECTED=true
 export COMMUNITY_FEEDBACK_ENABLED=true
+export COMMUNITY_FEEDBACK_TURNSTILE_SITE_KEY=0x4fixture-site COMMUNITY_FEEDBACK_TURNSTILE_SECRET=0x4fixture_secret
 for CI_ENVIRONMENT_NAME in preview production; do
   export CI_ENVIRONMENT_NAME
   case "$CI_ENVIRONMENT_NAME" in
@@ -37,16 +38,16 @@ for CI_ENVIRONMENT_NAME in preview production; do
   export COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID COMMUNITY_FEEDBACK_GITLAB_TOKEN
   chmod 644 "$output"
   sh -xv ci/prepare-community-feedback-env.sh "$output" > "$work/log" 2>&1
-  if grep -Fq "$COMMUNITY_FEEDBACK_GITLAB_TOKEN" "$work/log"; then
-    echo 'Bot token appeared in the deploy trace.' >&2
+  if grep -Fq -e "$COMMUNITY_FEEDBACK_GITLAB_TOKEN" -e "$COMMUNITY_FEEDBACK_TURNSTILE_SECRET" "$work/log"; then
+    echo 'A secret appeared in the deploy trace.' >&2
     exit 1
   fi
   [ "$(stat -c '%a' "$output")" = 600 ]
-  printf 'COMMUNITY_FEEDBACK_ENABLED=true\nCOMMUNITY_FEEDBACK_GITLAB_PROJECT=voltaire/www.1694.io\nCOMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID=%s\nCOMMUNITY_FEEDBACK_GITLAB_TOKEN=%s\n' \
+  printf 'COMMUNITY_FEEDBACK_ENABLED=true\nCOMMUNITY_FEEDBACK_GITLAB_PROJECT=voltaire/www.1694.io\nCOMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID=%s\nCOMMUNITY_FEEDBACK_GITLAB_TOKEN=%s\nCOMMUNITY_FEEDBACK_TURNSTILE_SITE_KEY=0x4fixture-site\nCOMMUNITY_FEEDBACK_TURNSTILE_SECRET=0x4fixture_secret\n' \
     "$COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID" "$COMMUNITY_FEEDBACK_GITLAB_TOKEN" > "$work/expected"
   cmp "$work/expected" "$output"
   render
-  for key in COMMUNITY_FEEDBACK_ENABLED COMMUNITY_FEEDBACK_GITLAB_PROJECT COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID COMMUNITY_FEEDBACK_GITLAB_TOKEN; do
+  for key in COMMUNITY_FEEDBACK_ENABLED COMMUNITY_FEEDBACK_GITLAB_PROJECT COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID COMMUNITY_FEEDBACK_GITLAB_TOKEN COMMUNITY_FEEDBACK_TURNSTILE_SITE_KEY COMMUNITY_FEEDBACK_TURNSTILE_SECRET; do
     value=$(sed -n "s/^$key=//p" "$work/expected" | tr -d '\n' | base64 | tr -d '\n')
     [ "$(grep -Fxc "  $key: \"$value\"" "$work/rendered")" = 1 ]
   done
@@ -70,7 +71,7 @@ if cmp -s "$work/checksum-preview" "$work/checksum-production"; then
   exit 1
 fi
 
-for fail_case in unprotected missing-token token-whitespace token-newline token-equals invalid-author unsafe-author unexpected-env; do
+for fail_case in unprotected missing-token token-whitespace token-newline token-equals invalid-author unsafe-author unexpected-env half-turnstile turnstile-newline; do
   if (
     case "$fail_case" in
       unprotected) export CI_COMMIT_REF_PROTECTED=false ;;
@@ -81,6 +82,8 @@ for fail_case in unprotected missing-token token-whitespace token-newline token-
       invalid-author) export COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID=0 ;;
       unsafe-author) export COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID=9007199254740992 ;;
       unexpected-env) export CI_ENVIRONMENT_NAME=review ;;
+      half-turnstile) unset COMMUNITY_FEEDBACK_TURNSTILE_SECRET ;;
+      turnstile-newline) export COMMUNITY_FEEDBACK_TURNSTILE_SECRET="$(printf 'fixture\nTOKEN=extra')" ;;
     esac
     sh ci/prepare-community-feedback-env.sh "$output"
   ) > "$work/log" 2>&1; then
@@ -89,6 +92,16 @@ for fail_case in unprotected missing-token token-whitespace token-newline token-
   fi
   cmp "$work/expected" "$output"
 done
+
+(
+  unset COMMUNITY_FEEDBACK_TURNSTILE_SITE_KEY COMMUNITY_FEEDBACK_TURNSTILE_SECRET
+  sh ci/prepare-community-feedback-env.sh "$output" 2> "$work/log"
+)
+grep -Fq 'reports stay paused' "$work/log"
+if grep -q TURNSTILE "$output"; then
+  echo 'Unset Turnstile keys must not be written.' >&2
+  exit 1
+fi
 
 [ "$(grep -Fc 'sh ci/prepare-community-feedback-env.sh ./chart/community_feedback_env' .gitlab-ci.yml)" = 2 ]
 printf '%s\n' 'Community feedback deployment input checks passed.'
