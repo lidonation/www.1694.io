@@ -11,6 +11,9 @@ test.each([
   [7, 4, true],
   [7, 3, false],
   [0, 0, false],
+  [1, 1, false],
+  [2, 2, false],
+  [3, 3, true],
 ])(
   'names warning at %s rows with %s unavailable',
   (count, missing, expected) => {

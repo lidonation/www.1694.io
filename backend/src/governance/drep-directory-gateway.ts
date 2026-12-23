@@ -90,6 +90,39 @@ export async function readSearchVotingPower(
   });
 }
 
+/**
+ * Puts `named`, matches the gateway's index lacks, ahead of its own results.
+ * Totals and offsets count both lists.
+ */
+async function searchWithNames(
+  gateway: BlockfrostService,
+  { q, filters, range }: Search,
+  named: DRepSearchHit[],
+) {
+  if (!named.length) return searchGovernance(gateway, q, filters, range);
+  const first = range
+    ? named.slice(range.offset, range.offset + range.size)
+    : named;
+  const rest = range ? range.size - first.length : Infinity;
+  const found = await searchGovernance(
+    gateway,
+    q,
+    filters,
+    range && {
+      offset: Math.max(0, range.offset - named.length),
+      size: Math.max(1, rest),
+    },
+  );
+  const ids = new Set(named.map((hit) => hit.id));
+  const others = found.hits.filter((hit) => !ids.has(hit.id));
+  const repeated = found.hits.length - others.length;
+  return {
+    ...found,
+    hits: [...first, ...others.slice(0, rest)],
+    total: found.total + named.length - repeated,
+  };
+}
+
 /** A list request is either one native search or one numbered gateway page. */
 export type DirectorySource =
   { search: Search; page?: never } | { search?: never; page: PinnedPageQuery };
@@ -98,14 +131,13 @@ export async function loadGatewayDirectoryRows(
   gateway: BlockfrostService,
   db: DataSource,
   source: DirectorySource,
+  named: DRepSearchHit[] = [],
 ) {
   // Without a pinned network there is no paged gateway read to answer from.
   if (!gateway.gatewayDrepDirectorySnapshotNetwork)
     throw directoryUnavailable();
   const { search, page: query } = source;
-  const found = search
-    ? await searchGovernance(gateway, search.q, search.filters, search.range)
-    : null;
+  const found = search ? await searchWithNames(gateway, search, named) : null;
   const hits = new Map(found?.hits.map((hit) => [hit.id, hit]));
   const searchedKeys = found?.hits.map(hitCredential);
   const page = query ? await getPinnedDRepPage(gateway, query) : null;

@@ -1,4 +1,4 @@
-import { drepGivenName } from './gateway-drep-names';
+import { drepGivenName } from './drep-given-name';
 import type { MetadataFetcher } from './metadata-fetcher';
 
 // A DRep whose anchor no longer matches its on-chain hash keeps a readable
