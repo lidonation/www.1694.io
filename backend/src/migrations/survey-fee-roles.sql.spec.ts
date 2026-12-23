@@ -44,7 +44,7 @@ test.skipIf(!url)(
       await expect(insert('keyholder', 'sponsored')).rejects.toMatchObject({
         code: '23514',
       });
-      const store = new FeeStore(db, {} as never, {} as never);
+      const store = new FeeStore(db, {} as never);
       for (const role of ['stakeholder', 'delegator'] as const)
         await expect(
           store.quota({ role, credential: 'fixture' }),

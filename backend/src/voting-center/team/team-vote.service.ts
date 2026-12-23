@@ -1,4 +1,3 @@
-import { PlatformInputLocks } from '../../voting-center-fees/platform-input-locks';
 import { ActionSurveysService } from '../../action-surveys/action-surveys.service';
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import {
@@ -77,7 +76,6 @@ export class TeamVoteService {
     private readonly ipfs: IpfsService,
     private readonly config: ConfigService,
     private readonly network: CardanoSignerService,
-    private readonly locks: PlatformInputLocks,
   ) {}
 
   async context(
@@ -192,10 +190,7 @@ export class TeamVoteService {
         `SELECT fee_inputs FROM voting_center_fee_transaction WHERE ${RESERVING_FEE_INPUTS} AND expires_slot>$1`,
         [tip.slot],
       );
-      const held = new Set([
-        ...reserved.flatMap((r) => r.fee_inputs),
-        ...this.locks.busy(tip.slot),
-      ]);
+      const held = new Set(reserved.flatMap((r) => r.fee_inputs));
       const built = buildNativeTeamVote({
         role: context.team.role,
         action,

@@ -9,7 +9,6 @@ import { gatewayFailureReason } from '../governance/gateway-failure';
 import { IpfsService } from '../ipfs/ipfs.service';
 import { inputRef } from '../voting-center-fees/fee-transaction';
 import { RESERVING_FEE_INPUTS } from '../voting-center-fees/fees.contract';
-import { PlatformInputLocks } from '../voting-center-fees/platform-input-locks';
 import {
   platformWallet,
   providerInputs,
@@ -43,21 +42,43 @@ export function batchTtl(
   return ttl > tip.slot ? ttl : null;
 }
 
+type Queries = Pick<DataSource, 'query'>;
+
 /**
- * Keeps one batch in flight without storing it: a batch has landed or can no
+ * Keeps one batch in flight across processes: a batch has landed or can no
  * longer land once the tip is past its TTL, and is visible once the gateway's
- * survey read is too. A new process assumes a batch from the last one.
+ * survey read is too. Until a first batch is stored, a new process assumes one
+ * from a release that kept it in memory.
  */
 export class BatchGuard {
-  private ttl?: number;
+  private startTtl?: number;
 
-  blocks(tipSlot: number, readSlot: number) {
-    this.ttl ??= tipSlot + TTL;
-    return tipSlot <= this.ttl || readSlot <= this.ttl;
+  async blocks(db: Queries, tipSlot: number, readSlot: number) {
+    const [last] = await db.query<{ expires_slot: string }[]>(
+      `SELECT expires_slot FROM voting_center_fee_transaction
+        WHERE role = 'survey_batch' ORDER BY expires_slot DESC LIMIT 1`,
+    );
+    const ttl = last
+      ? Number(last.expires_slot)
+      : (this.startTtl ??= tipSlot + TTL);
+    return tipSlot <= ttl || readSlot <= ttl;
   }
 
-  submitted(ttl: number) {
-    this.ttl = ttl;
+  /**
+   * Call under lock 575, before the batch is submitted. The row stays pending
+   * whatever the submission returns, since the batch may land until its TTL.
+   */
+  async hold(
+    db: Queries,
+    keyHash: string,
+    batch: { hash: string; unsignedTx: string; inputs: string[]; ttl: number },
+  ) {
+    await db.query(
+      `INSERT INTO voting_center_fee_transaction
+        (tx_hash, role, credential, mode, state, unsigned_tx, expires_slot, wallet_signers, fee_inputs, platform_key)
+       VALUES ($1, 'survey_batch', $2, 'sponsored', 'pending', $3, $4, '{}', $5, $2)`,
+      [batch.hash, keyHash, batch.unsignedTx, batch.ttl, batch.inputs],
+    );
   }
 }
 
@@ -97,7 +118,6 @@ export class SurveyPublisher {
     private readonly ipfs: IpfsService,
     private readonly actionSurveys: ActionSurveysService,
     private readonly surveys: GatewaySurveys,
-    private readonly locks: PlatformInputLocks,
   ) {}
 
   @Cron('0 */5 * * * *', { waitForCompletion: true })
@@ -139,7 +159,8 @@ export class SurveyPublisher {
     if (!wallet) throw new Error('Platform wallet is not configured');
     const { epoch, slot } = chainTip.parse(await this.chain.getLatestBlock());
     const owned = await this.surveys.owned(wallet.keyHash.to_hex());
-    if (!owned.current || this.guard.blocks(slot, owned.slot)) return null;
+    if (!owned.current || (await this.guard.blocks(this.db, slot, owned.slot)))
+      return null;
     const actions = (await this.actionSurveys.open(epoch)).filter(
       (a) => !a.grace_open && !a.anchor_pending && a.expiry > epoch,
     );
@@ -180,6 +201,8 @@ export class SurveyPublisher {
     if (ttl === null) return null;
     return this.db.transaction(async (db) => {
       await db.query('SELECT pg_advisory_xact_lock(1694, 575)');
+      // Another process may have sent a batch since the check above.
+      if (await this.guard.blocks(db, latest.slot, owned.slot)) return null;
       const reserved: { fee_inputs: string[] }[] = await db.query(
         `SELECT fee_inputs FROM voting_center_fee_transaction
         WHERE ${RESERVING_FEE_INPUTS} AND expires_slot >= $1 AND fee_inputs && $2::text[]`,
@@ -193,9 +216,7 @@ export class SurveyPublisher {
         definitionMetadata(wallet.keyHash.to_hex(), definitions),
         inputs.filter((input) => !busy.has(inputRef(input.input()))),
       );
-      // Held before fee sponsorship can take lock 575 again; released only by expiry.
-      this.locks.hold(signed.inputs, signed.ttl);
-      this.guard.submitted(signed.ttl);
+      await this.guard.hold(db, wallet.keyHash.to_hex(), signed);
       return { ...signed, refs: due.map(({ action }) => action.ref) };
     });
   }

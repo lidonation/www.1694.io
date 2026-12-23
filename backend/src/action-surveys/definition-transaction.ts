@@ -113,10 +113,12 @@ export function signDefinitions(
       continue;
     }
     const tx = C.FixedTransaction.from_bytes(builder.build_tx().to_bytes());
+    const unsignedTx = tx.to_hex();
     tx.sign_and_add_vkey_signature(wallet.key);
     return {
       hash: tx.transaction_hash().to_hex(),
       cbor: tx.to_hex(),
+      unsignedTx,
       inputs: [...used],
       ttl,
     };

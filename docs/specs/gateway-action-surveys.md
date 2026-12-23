@@ -78,22 +78,28 @@ the role extension (only SPO and CC roles). An action is `published` when any
 owned survey matches it, valid or not, and has a usable platform survey only
 when that survey is `valid` and not cancelled.
 
-### R5. Publisher without stored batches
+### R5. Publisher and its stored batches
 
-`SurveyPublisher` keeps, in process memory only, the last batch it submitted:
-its hash, input references and TTL slot. While that batch is in flight it does
-not build another:
+Each batch is a row in `voting_center_fee_transaction` with role `survey_batch`,
+its input references and its TTL slot (#808). `SurveyPublisher` writes the row
+under advisory lock `1694, 575` and commits it before it submits, so every
+process sees the same batch. While a batch is in flight no process builds
+another:
 
 - in flight until the chain tip passes the TTL slot and the gateway's survey
   reads answer at a slot past it;
-- on process start the publisher waits as if a batch with TTL
-  `boot slot + 300` were in flight, so a batch from a previous process has
-  landed or expired before the next is built.
+- the check runs again under the lock, so two processes cannot both send;
+- the row is kept whatever the submission returns, because the batch may still
+  land until its TTL;
+- until a first batch is stored, a new process waits as if a batch with TTL
+  `boot slot + 300` were in flight. This covers a batch sent by a release that
+  kept it in memory.
 
 A landed batch is then visible as owned surveys (R4), so the next run skips
-those actions. Platform inputs of an in-flight batch are excluded from fee
-sponsorship and team-vote funding through the same in-memory set
-(`PlatformInputLocks`); the backend runs one replica.
+those actions. Fee sponsorship and team votes read the inputs of an in-flight
+batch from the same table as every other reservation, until its TTL. The
+allowance counts by role and credential, so a `survey_batch` row never uses a
+wallet's sponsored transactions.
 
 The gateway survey read must be `current` (not `stale`) for the publisher to
 build. Everything else in #576's publisher (grace window, TTL within the
@@ -142,8 +148,11 @@ checks that later reads are not behind it stay.
 7. Publisher: after a submit, no new batch is built until the tip passes the
    TTL and the gateway survey read is past it; then actions now listed as owned
    are skipped.
-8. Publisher on start waits one TTL before building.
-9. Fee sponsorship excludes inputs of the in-flight survey batch.
+8. Publisher on start waits one TTL before building when no batch is stored. A
+   stored batch blocks a restarted or second process until it expires, also
+   after a crash or failed submission, and two processes at once send one batch.
+9. Fee sponsorship and team votes exclude inputs of a survey batch held by
+   another process; the batch does not reduce anyone's sponsored allowance.
 10. Delegator signals map a counted answer to its action through a linked and
     through a platform survey; an uncounted answer is ignored.
 11. Migration drops every table in R1.
