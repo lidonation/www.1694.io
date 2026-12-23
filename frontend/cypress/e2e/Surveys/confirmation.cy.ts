@@ -20,6 +20,11 @@ beforeEach(() => {
   cy.intercept('GET', '**/auth/governance/roles', [session]);
   for (const read of ['tally', 'response-records'])
     cy.intercept(`**/surveys/*/*/${read}*`, { statusCode: 503, body: {} });
+  // The timeline page is only somewhere to go while the tracker follows along.
+  cy.intercept('GET', `${Cypress.expose('backendUrl')}/voters/**`, {
+    statusCode: 503,
+    body: {},
+  });
   cy.intercept('**/surveys/*/*/answer-progress*', { progress: null });
   cy.intercept('GET', /\/surveys\?/, { data: [], next_cursor: null });
   cy.intercept('POST', `**${survey}/**/build`, {
@@ -80,7 +85,8 @@ function answer() {
   cy.contains('label', 'Yes').click();
   cy.contains('button', /^Review$/).click();
   cy.get('[role=dialog]').within(() => {
-    cy.contains('button', /^Next$|^Continue$/).click();
+    // The review opens on the answers; choosing one moves to the fee step.
+    cy.contains('button', /^Yes$/).click();
     cy.contains('button', 'I’ll pay the fee').click();
     cy.contains('button', 'No donation').click();
     cy.contains('button', 'Use Fixture').click();
