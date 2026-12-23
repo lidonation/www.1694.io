@@ -121,6 +121,27 @@ test('public action falls back to aggregate-only data when the role comparison f
     expect.objectContaining({ withCredentials: false }),
   );
 });
+test.each([
+  [{ walletsWithoutDrep: 1, votingBodyAnswers: 0 }, true],
+  [undefined, false],
+])(
+  'a partial total explains answers it leaves out: %o',
+  async (notCounted, shown) => {
+    api.get.mockResolvedValueOnce({
+      data: {
+        action,
+        network: { ...snapshot, counts: panel.counts, notCounted },
+      },
+    });
+    visitor();
+    await screen.findByRole('table', { name: 'Partial sentiment' });
+    const line = screen.queryByText(
+      'Not counted: 1 wallet not delegated to a registered DRep and 0 voting-body answers.',
+    );
+    if (shown) expect(line).toBeVisible();
+    else expect(line).toBeNull();
+  },
+);
 test('history alone does not invent a current tally', async () => {
   api.get.mockResolvedValueOnce({
     data: {
@@ -189,7 +210,7 @@ test('labels pool and network bases separately and explains excluded wallets and
   ).toBeInTheDocument();
   expect(
     screen.getByText(
-      'Not counted: 2 wallets without DRep delegation and 3 voting-body answers.',
+      'Not counted: 2 wallets not delegated to a registered DRep and 3 voting-body answers.',
     ),
   ).toBeInTheDocument();
 });
@@ -305,6 +326,15 @@ test.each([
   ['answers only from wallets without a DRep', network(none, 1), false],
   ['counted answers', network(panel.counts, 0), false],
   ['a partial count of zero', { ...snapshot, counts: none }, true],
+  [
+    'a partial count of zero that leaves out a wallet',
+    {
+      ...snapshot,
+      counts: none,
+      notCounted: { walletsWithoutDrep: 1, votingBodyAnswers: 0 },
+    },
+    false,
+  ],
   [
     'unreadable counts',
     { ...snapshot, stakeLovelace: panel.stakeLovelace },

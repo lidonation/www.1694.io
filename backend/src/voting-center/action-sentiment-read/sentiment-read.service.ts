@@ -61,6 +61,7 @@ export class SentimentReadService {
       )
         throw unavailable();
       if (capture.state === 'partial') {
+        const { otherRespondents, votingBodyAnswers } = capture.network;
         return {
           action,
           network: {
@@ -69,6 +70,13 @@ export class SentimentReadService {
             counts: capture.network.counts,
             stakeLovelace: capture.network.stakeLovelace,
             trend: capture.networkHistory,
+            ...(otherRespondents !== undefined &&
+              votingBodyAnswers !== undefined && {
+                notCounted: {
+                  walletsWithoutDrep: otherRespondents,
+                  votingBodyAnswers,
+                },
+              }),
           },
         };
       }

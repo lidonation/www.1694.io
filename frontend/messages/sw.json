@@ -6759,7 +6759,7 @@
       "poolBase": "Yamepimwa kati ya wakabidhi {count, number} wa pool yako wanaoweza kutoa ishara.",
       "poolExcluded": "Wakabidhi {count, number} wa pool hawajakabidhi kwa DRep na hawawezi kutoa ishara.",
       "privateNotes": "Maelezo {count, number} ya faragha yalitumwa kwa DRep pekee.",
-      "notCounted": "Hazijahesabiwa: pochi {walletsWithoutDrep, number} bila ukabidhi kwa DRep na majibu {votingBodyAnswers, number} ya vyombo vya kupiga kura.",
+      "notCounted": "Hazijahesabiwa: pochi {walletsWithoutDrep, number} bila ukabidhi kwa DRep aliyesajiliwa na majibu {votingBodyAnswers, number} ya vyombo vya kupiga kura.",
       "noSurvey": "Hakuna utafiti ulio tayari kwa hatua hii bado.",
       "share": "Toa maoni yako",
       "beFirst": "Bado hakuna maoni ya wenye hisa",

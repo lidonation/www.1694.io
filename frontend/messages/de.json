@@ -6759,7 +6759,7 @@
       "poolBase": "Gemessen unter {count, number} Delegierenden deines Pools, die signalisieren dürfen.",
       "poolExcluded": "{count, number} Pool-Delegierende haben nicht an einen DRep delegiert und dürfen nicht signalisieren.",
       "privateNotes": "{count, plural, one {# private Notiz wurde nur an DReps gesendet.} other {# private Notizen wurden nur an DReps gesendet.}}",
-      "notCounted": "Nicht gezählt: {walletsWithoutDrep, number} Wallets ohne DRep-Delegation und {votingBodyAnswers, number} Antworten der Abstimmungsgremien.",
+      "notCounted": "Nicht gezählt: {walletsWithoutDrep, plural, one {# Wallet} other {# Wallets}} ohne Delegation an eine registrierte DRep und {votingBodyAnswers, plural, one {# Antwort} other {# Antworten}} der Abstimmungsgremien.",
       "noSurvey": "Für diese Aktion ist noch keine Umfrage bereit.",
       "share": "Teile deine Meinung",
       "beFirst": "Noch keine Stimmen von Stake-Berechtigten",
