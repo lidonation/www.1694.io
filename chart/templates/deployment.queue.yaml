@@ -100,6 +100,7 @@ spec:
             # Let the daily OG cleanup delete replaced images; off, it only reports them.
             - name: OG_CLEANUP_DELETES_ENABLED
               value: {{ .Values.queue.ogCleanupDeletesEnabled | default false | quote }}
+            {{- include "www-1694.platformWalletEnv" . | nindent 12 }}
             - name: INTERSECT_PROPOSAL_MODULE_URL
               value: {{ .Values.queue.intersectProposalModuleUrl | quote }}
             - name: REDIS_HOST

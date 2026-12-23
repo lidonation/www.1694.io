@@ -51,7 +51,7 @@ function reader(
     readGatewayGovernance,
     surveys: new GatewaySurveys(
       { readGatewayGovernance } as unknown as BlockfrostService,
-      { fetch } as unknown as MetadataFetcher,
+      { fetch },
     ),
   };
 }

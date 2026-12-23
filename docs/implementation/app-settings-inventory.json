@@ -482,24 +482,6 @@
       "decision": "Keep release-approved content and transport mode deployment-managed. Runtime pause must not bypass these prerequisites."
     },
     {
-      "id": "survey-publish",
-      "keys": [
-        "VOTING_CENTER_SURVEY_PUBLISH_ENABLED"
-      ],
-      "consumers": [
-        "backend/src/action-surveys/survey-publisher.ts"
-      ],
-      "scope": "Preview and Mainnet",
-      "default": "Helm and CI false.",
-      "unset": "Off unless exactly true (empty is off at the consumer).",
-      "timing": "Backend request; env fixed for process lifetime",
-      "coupling": "Submission, witness/signing and platform wallet remain separate from admission.",
-      "risk": "On-chain write; fail closed.",
-      "owner": "Voting Center",
-      "disposition": "deploy-managed",
-      "decision": "Deploy-managed: platform-funded on-chain publish needs a separately approved pause, signing and submission design."
-    },
-    {
       "id": "note-key-publication",
       "keys": [
         "VOTING_CENTER_NOTE_KEY_PUBLICATION_ENABLED"
@@ -628,7 +610,7 @@
       "consumers": [
         "backend/src/common/validation/env.schema.ts",
         "backend/src/constitution/constitution-texts.service.ts",
-        "backend/src/drep/metadata-fetcher.ts",
+        "packages/action-surveys/src/metadata-fetcher.ts",
         "backend/src/ipfs/ipfs.service.ts",
         "backend/src/notifications/voting-center-notices.ts",
         "queue-backend/src/blockfrost/blockfrost.service.ts"
@@ -865,10 +847,10 @@
         "NEXT_PUBLIC_TRANSACTION_ATTRIBUTION_MAINNET"
       ],
       "consumers": [
-        "backend/src/common/transaction-attribution.ts",
+        "packages/action-surveys/src/transaction-attribution.ts",
         "frontend/src/lib/cardano/transaction.ts",
         "frontend/scripts/entrypoint.sh",
-        "backend/src/common/transaction-attribution.contract.ts"
+        "packages/action-surveys/src/transaction-attribution.contract.ts"
       ],
       "scope": "Mainnet backend and frontend transaction builders",
       "default": "Unset: Mainnet transactions carry no app tag. Preview always tags.",

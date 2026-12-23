@@ -15,6 +15,17 @@ import { resolveActionId } from './action-id';
 import type { governanceActionTypes } from '../governance-actions/governance-actions.schemas';
 import { gatewayFailureReason } from './gateway-failure';
 import {
+  ACTION_PAGE as PAGE,
+  actionRef,
+  actionRow,
+  actionsUnavailable as unavailable,
+  listActions,
+  mapBounded,
+  type ActionList,
+  type ActionPoint,
+  type GatewayAction,
+} from '../action-surveys/shared/gateway-action-list';
+import {
   gatewayPagination,
   matchesNumberedPage,
   MAX_NUMBERED_PAGE,
@@ -23,6 +34,9 @@ import {
   searchGovernance,
   type SearchFilters,
 } from './gateway-governance-search';
+
+export { actionRef, mapBounded };
+export type { ActionList, ActionPoint, GatewayAction };
 
 /**
  * A whole-list read is shared through the chain cache for this long, so busy
@@ -40,30 +54,9 @@ const IPFS_ANCHOR_DEADLINE_MS = 1_500;
 const IPFS_ANCHOR_TTL_SECONDS = 24 * 60 * 60;
 const MAX_ACTIVE_IPFS_ANCHORS = 12;
 const TIP_MS = 60_000;
-const PAGE = 100;
-const READ_CONCURRENCY = 8;
 /** One numbered browse page; matches the pinned DRep directory's read deadline. */
 const BROWSE_TIMEOUT_MS = 3_500;
 
-const epoch = z.number().int().nonnegative().nullable();
-const actionRow = z.object({
-  id: z.string().min(1),
-  tx_hash: z.string().regex(/^[0-9a-f]{64}$/),
-  cert_index: z.number().int().nonnegative(),
-  governance_type: z.string().min(1),
-  status: z.string().nullable(),
-  deposit: z.string().regex(/^\d+$/).nullable(),
-  return_address: z.string().nullable(),
-  submitted_epoch: epoch,
-  submitted_at: z.string().nullable(),
-  expiration: epoch,
-  ratified_epoch: epoch,
-  enacted_epoch: epoch,
-  dropped_epoch: epoch,
-  expired_epoch: epoch,
-  anchor_url: z.string().nullable(),
-  anchor_hash: z.string().nullable(),
-});
 const proposalPageStatus = z.enum([
   'voting_open',
   'ratified',
@@ -100,7 +93,6 @@ const tipData = z.object({
   epoch_start_time: z.number().int().nonnegative(),
 });
 
-export type GatewayAction = z.infer<typeof actionRow>;
 type Tip = z.infer<typeof tipData> & ActionPoint;
 export type ActionStatus =
   'voting' | 'ratified' | 'enacted' | 'expired' | 'dropped';
@@ -115,11 +107,6 @@ export interface ActionWithdrawal {
   amountLovelace: string;
   isScript: boolean;
 }
-/** The gateway's indexed point a read was answered at. */
-export interface ActionPoint {
-  updatedAt: string;
-  epoch: number;
-}
 export interface ProposalBrowseQuery {
   page: number;
   limit: number;
@@ -130,10 +117,6 @@ export interface ProposalBrowseQuery {
 export interface ProposalBrowsePage extends ActionPoint {
   rows: z.infer<typeof proposalPage>['data'];
   total: number;
-}
-/** Every action a filter matched, read page by page at request time. */
-export interface ActionList extends ActionPoint {
-  actions: GatewayAction[];
 }
 /** Filters for reading every matching action. */
 export interface ActionListFilter {
@@ -150,25 +133,8 @@ export interface ChainCache {
 }
 export const CHAIN_CACHE = Symbol('CHAIN_CACHE');
 
-/** Runs `read` over `items` with bounded concurrency, keeping order. */
-export async function mapBounded<T, R>(
-  items: T[],
-  read: (item: T) => Promise<R>,
-  concurrency = READ_CONCURRENCY,
-): Promise<R[]> {
-  const results: R[] = [];
-  for (let i = 0; i < items.length; i += concurrency)
-    results.push(
-      ...(await Promise.all(items.slice(i, i + concurrency).map(read))),
-    );
-  return results;
-}
-
 const anchorKey = (a: Pick<GatewayAction, 'anchor_hash' | 'anchor_url'>) =>
   `anchor:${a.anchor_hash}:${a.anchor_url}`;
-
-export const actionRef = (a: Pick<GatewayAction, 'tx_hash' | 'cert_index'>) =>
-  `${a.tx_hash}#${a.cert_index}`;
 
 /** Lifecycle status at `at`; a historical read ignores events after it. */
 export function actionStatus(
@@ -203,11 +169,6 @@ function canonicalRef(input: string): string | null {
     throw error;
   }
 }
-
-const unavailable = (reason: string) =>
-  new ServiceUnavailableException(
-    `Governance actions are unavailable (${reason}).`,
-  );
 
 /**
  * Governance actions read from the Cardano gateway at request time: by ID, by
@@ -323,7 +284,7 @@ export class GatewayActions {
 
   /** The open actions as the gateway has them now; never served from a cache. */
   async openActions(): Promise<GatewayAction[]> {
-    return (await this.list({ status: 'voting_open' })).actions;
+    return (await listActions(this.chain, { status: 'voting_open' })).actions;
   }
 
   /**
@@ -352,7 +313,7 @@ export class GatewayActions {
   ): Promise<ActionList> {
     const cached = await this.cached<ActionList>(key);
     if (cached) return cached;
-    const value = await this.list(query);
+    const value = await listActions(this.chain, query);
     await this.store(key, value, ACTION_LIST_TTL_SECONDS);
     return value;
   }
@@ -411,16 +372,6 @@ export class GatewayActions {
     try {
       const { updatedAt, epoch } = await this.readTip();
       return { updatedAt, epoch };
-    } catch (error) {
-      if (error instanceof ServiceUnavailableException) throw error;
-      throw unavailable(gatewayFailureReason(error));
-    }
-  }
-
-  private async list(query: Record<string, string>): Promise<ActionList> {
-    try {
-      const { rows, ...point } = await this.readPages(query);
-      return { actions: rows, ...point };
     } catch (error) {
       if (error instanceof ServiceUnavailableException) throw error;
       throw unavailable(gatewayFailureReason(error));
@@ -673,33 +624,6 @@ export class GatewayActions {
     this.tip = { until: Date.now() + TIP_MS, value };
     value.catch(() => (this.tip = undefined));
     return value;
-  }
-
-  private async readPages(
-    query: Record<string, string | number>,
-  ): Promise<{ rows: GatewayAction[]; updatedAt: string; epoch: number }> {
-    const rows: GatewayAction[] = [];
-    let after: string | null = null;
-    let last: { updated_at: string; epoch: number } | undefined;
-    const seen = new Set<string>();
-    do {
-      if (after !== null) {
-        if (seen.has(after)) throw unavailable('repeated list cursor');
-        seen.add(after);
-      }
-      const page = await this.chain.readGatewayGovernance<unknown>(
-        'proposals',
-        { limit: PAGE, order: 'asc', ...query, ...(after ? { after } : {}) },
-      );
-      rows.push(...z.array(actionRow).parse(page.data));
-      last = page;
-      after = page.next_cursor ?? null;
-    } while (after);
-    return {
-      rows,
-      updatedAt: new Date(last.updated_at).toISOString(),
-      epoch: last.epoch,
-    };
   }
 
   private async cached<T>(key: string): Promise<T | null> {

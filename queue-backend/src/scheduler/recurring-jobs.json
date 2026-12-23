@@ -24,6 +24,14 @@
     "opts": { "removeOnComplete": 24, "removeOnFail": 24 }
   },
   {
+    "queue": "survey-publisher",
+    "id": "survey-publisher-recurring",
+    "name": "survey-publisher-job",
+    "pattern": "*/5 * * * *",
+    "data": {},
+    "opts": { "attempts": 1, "removeOnComplete": 2016 }
+  },
+  {
     "queue": "sitemap",
     "id": "sitemap-recurring",
     "name": "sitemap-job",

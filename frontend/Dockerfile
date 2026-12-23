@@ -30,8 +30,8 @@ COPY backend/src/common/drep-votes.types.ts /backend/src/common/drep-votes.types
 COPY backend/src/common/drep-timeline.contract.ts /backend/src/common/drep-timeline.contract.ts
 COPY backend/src/attachment/upload-contract.ts /backend/src/attachment/upload-contract.ts
 COPY backend/src/interactions/source-ceiling.ts /backend/src/interactions/source-ceiling.ts
-COPY backend/src/action-surveys/cip179-answers.contract.ts /backend/src/action-surveys/cip179-answers.contract.ts
-COPY backend/src/common/transaction-attribution.contract.ts /backend/src/common/transaction-attribution.contract.ts
+COPY packages/action-surveys/src/cip179-answers.contract.ts /packages/action-surveys/src/cip179-answers.contract.ts
+COPY packages/action-surveys/src/transaction-attribution.contract.ts /packages/action-surveys/src/transaction-attribution.contract.ts
 # Proposal contract tests also participate in the production TypeScript check.
 COPY backend/src/funding-groups/data/catalogue.json /backend/src/funding-groups/data/catalogue.json
 COPY backend/src/funding-groups/data/catalogue-v2.json /backend/src/funding-groups/data/catalogue-v2.json

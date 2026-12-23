@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Action surveys are published on chain by the queue pods wherever `VOTING_CENTER_WALLET_SECRET` is set, and every run and transaction shows on the queue dashboard. `VOTING_CENTER_SURVEY_PUBLISH_ENABLED` is gone. After deploying, check that no old backend pod is left within 5 minutes. See [the runbook](docs/runbooks/survey-publishing.md) (#809)
 - Share images are checked for changes by the queue pods that draw them. A change is drawn once whichever pod sees it, changes made during a restart are picked up, and a check that could not run shows as failed on the queue dashboard (#813)
 
 ### Fixed
