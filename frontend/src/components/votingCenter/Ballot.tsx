@@ -312,7 +312,7 @@ export function Ballot({
               )}
             </span>
             <Modal
-              size="ballot"
+              size="drawer"
               focusTitle
               title={t('ballot.title')}
               open={open}

@@ -110,6 +110,8 @@ export type RadioOption = SelectOption & { description?: string };
 
 export type RadioGroupProps = {
   horizontal?: boolean;
+  // Boxes the choices side by side, for a first question with descriptions.
+  cards?: boolean;
   label: string;
   error?: ReactNode;
   required?: boolean;

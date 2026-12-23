@@ -13,7 +13,7 @@ import type {
 
 type MetricValue = FooterMetric<ReactNode>;
 
-const cardOrder = ['translations', 'sponsorship', 'feedback'] as const;
+const cardOrder = ['translations', 'sponsorship'] as const;
 type CardKey = (typeof cardOrder)[number];
 const wrappingButton =
   '[&>button]:h-auto [&>button]:min-h-11 [&>button]:max-w-full [&>button]:py-2 [&>button]:whitespace-normal';
@@ -104,14 +104,12 @@ function ContributionCard({
     card.groups?.some(({ metrics }) => metrics.some(isUnavailable));
   const breakdown = card.groups?.flatMap(({ metrics }) => metrics) ?? [];
   // The wallet balance is fetched separately from the transaction totals.
-  const snapshots =
-    kind === 'feedback' ? [card.headline, ...breakdown] : breakdown;
-  const [first] = snapshots;
+  const [first] = breakdown;
   const timestamp = first ? checkedAt(first) : NaN;
   const sharedCheck =
-    snapshots.length > 1 &&
+    breakdown.length > 1 &&
     Number.isFinite(timestamp) &&
-    snapshots.every(
+    breakdown.every(
       (metric) =>
         metric.state === first.state && checkedAt(metric) === timestamp,
     )
@@ -139,11 +137,7 @@ function ContributionCard({
       <h3 className="type-title-sm text-text-primary">{title}</h3>
       <div className="type-body-small space-y-3">
         <dl>
-          <Metric
-            metric={card.headline}
-            headline
-            showCheckTime={!sharedCheck || kind !== 'feedback'}
-          />
+          <Metric metric={card.headline} headline />
         </dl>
         {card.description && <p>{card.description}</p>}
         {card.groups?.map(({ label, metrics }) => (
@@ -222,7 +216,7 @@ export function FooterContributionRow({
     const card = contributions[kind];
     return card ? [{ kind, card }] : [];
   });
-  if (visible.length === 0) return null;
+  if (visible.length === 0 && !contributions.feedback) return null;
 
   return (
     <section
@@ -236,6 +230,7 @@ export function FooterContributionRow({
         {visible.map(({ kind, card }) => (
           <ContributionCard key={kind} kind={kind} card={card} />
         ))}
+        {contributions.feedback}
       </div>
     </section>
   );

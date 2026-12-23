@@ -17,7 +17,7 @@ import type { ModalProps } from './navigation.types';
 export type { ModalProps } from './navigation.types';
 
 const modalWidths = {
-  ballot:
+  drawer:
     'inset-x-0 bottom-0 m-0 w-full max-w-none rounded-t-large lg:inset-y-0 lg:start-auto lg:end-0 lg:h-dvh lg:max-h-none lg:w-120 lg:rounded-none',
   default: 'w-[calc(100%-24px)] max-w-88',
   rationale: 'w-[calc(100%-16px)] max-w-140',
@@ -30,7 +30,7 @@ const modalWidths = {
 const centredHeight =
   'rounded-large inset-0 m-auto h-fit max-h-[calc(100dvh-24px)]';
 const modalHeights: Partial<Record<NonNullable<ModalProps['size']>, string>> = {
-  ballot: 'h-fit max-h-[85dvh]',
+  drawer: 'h-fit max-h-[85dvh]',
   full: 'rounded-large inset-0 m-auto h-[calc(100dvh-16px)] md:h-[calc(100dvh-48px)]',
 };
 
@@ -64,7 +64,7 @@ export function Modal({
     if (!focusTitle || open === false) return;
     const heading = titleRef.current;
     const dialog = heading?.closest<HTMLElement>('[role="dialog"]');
-    if (editor || size === 'ballot') {
+    if (editor || size === 'drawer') {
       if (bodyRef.current) bodyRef.current.scrollTop = 0;
       // Short viewports scroll the dialog rather than its body.
       if (dialog) dialog.scrollTop = 0;
