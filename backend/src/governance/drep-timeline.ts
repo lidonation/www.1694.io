@@ -45,6 +45,7 @@ import type {
 } from './gateway-drep-delegations';
 import { HOME_DELEGATION_MIN_ADA } from '../activity/activity.types';
 import type { BudgetBallotActivityReader } from '../actions-proposals/budget-ballot-activity';
+import type { DrepGatewayReads } from '../voter/drep-gateway-reads';
 import type { DelegationTarget } from '../common/drep-timeline.contract';
 
 export function parseTimelineCursor(
@@ -442,6 +443,8 @@ export interface TimelineSources {
   timeline: GatewayDRepTimeline;
   actions?: GatewayActions;
   delegations?: GatewayDRepDelegations;
+  /** Published names of the DReps delegators moved to or from. */
+  names?: Pick<DrepGatewayReads, 'names'>;
   pollActivity?: boolean;
   /** Frozen Ekklesia ballot entries from local data; absent where those tables are not served. */
   ballots?: Pick<BudgetBallotActivityReader, 'read'>;
@@ -520,6 +523,21 @@ const firstRegistration = (read: ChainTimelineRead | null | undefined) => {
 /** The oldest epoch a walk cut at the read bound reached; it may be only partly read. */
 const readBoundEpoch = (read: DelegationRead) =>
   Math.min(...read.events.map((event) => event.epoch));
+
+/** Fills in names for the entries on this page only; one that cannot be read stays null. */
+async function nameDelegationTargets(
+  entries: DRepTimelineEntry[],
+  reader: TimelineSources['names'],
+) {
+  const targets = entries.flatMap(({ from, to }) =>
+    [from, to].filter((target) => target?.kind === 'drep'),
+  );
+  if (!reader || !targets.length) return;
+  const names = await reader
+    .names([...new Set(targets.map((target) => target.id))])
+    .catch(() => new Map<string, null>());
+  for (const target of targets) target.name = names.get(target.id) ?? null;
+}
 
 export async function loadDRepTimeline(
   db: DataSource,
@@ -665,11 +683,14 @@ export async function loadDRepTimeline(
     options,
   );
   const { range } = page;
-  const tallies = await loadGovernanceTallies(
-    db,
-    sources.chain,
-    page.entries.flatMap((entry) => (entry.action ? [entry.action.id] : [])),
-  );
+  const [tallies] = await Promise.all([
+    loadGovernanceTallies(
+      db,
+      sources.chain,
+      page.entries.flatMap((entry) => (entry.action ? [entry.action.id] : [])),
+    ),
+    nameDelegationTargets(page.entries, sources.names),
+  ]);
   for (const entry of page.entries) {
     const tally = entry.action && tallies.get(entry.action.id);
     if (tally) Object.assign(entry, tally);

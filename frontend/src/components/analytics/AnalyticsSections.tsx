@@ -96,7 +96,7 @@ export function AnalyticsSections(props: Props) {
                     tabIndex={-1}
                     aria-label={chart.title}
                     className={cx(
-                      'min-w-0 scroll-mt-24 break-inside-avoid',
+                      'min-w-0 scroll-mt-12 break-inside-avoid',
                       // The grid gap already spaces rows; columns need a margin.
                       !content?.pairedCharts && 'mb-space-5',
                       (chart.fullWidth ?? index === 0) &&
@@ -136,7 +136,7 @@ export function AnalyticsSections(props: Props) {
             </p>
           ) : null}
         </div>
-        <aside className="border-border-subtle gap-space-5 ps-space-5 sticky top-6 hidden max-h-[calc(100dvh-3rem)] min-w-0 flex-col self-start overflow-y-auto border-s min-[96rem]:flex">
+        <aside className="border-border-subtle gap-space-5 ps-space-5 sticky top-[calc(var(--sticky-tabs-height,0px)_+_1.5rem)] hidden max-h-[calc(100dvh_-_3rem_-_var(--sticky-tabs-height,0px))] min-w-0 flex-col self-start overflow-y-auto border-s min-[96rem]:flex">
           {charts.length ? (
             <nav aria-labelledby="analytics-jump">
               <h2

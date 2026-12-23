@@ -52,7 +52,10 @@ const base = (data: unknown, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-function setup(delegations: () => Promise<unknown>) {
+function setup(
+  delegations: () => Promise<unknown>,
+  names?: { names(ids: string[]): Promise<Map<string, string | null>> },
+) {
   const read = vi.fn((route: string, _query?: Record<string, unknown>) => {
     if (route.endsWith('/delegations')) return delegations();
     // Registered in 600 so the record spans the delegation epochs.
@@ -78,6 +81,7 @@ function setup(delegations: () => Promise<unknown>) {
     chain,
     timeline: new GatewayDRepTimeline(chain),
     delegations: new GatewayDRepDelegations(chain),
+    names,
   };
   return {
     read,
@@ -299,4 +303,45 @@ it('never shows events past the delegation checkpoint', async () => {
   );
   const page = await load({ filterValues: ['delegation'], minItems: 20 });
   expect(items(page).map((e) => e.epochNo)).toEqual([607]);
+});
+
+const moves = () =>
+  Promise.resolve(
+    base(
+      [
+        movement(3, 608, 'left', '5', { new_target: 'drep1named' }),
+        movement(2, 607, 'left', '5', { new_target: 'drep_always_abstain' }),
+        movement(1, 606, 'arrived', '5', { previous_target: 'drep1unnamed' }),
+      ],
+      { delegation_through_slot: at(609, 10) },
+    ),
+  );
+
+it('names the DReps delegators moved to and from', async () => {
+  const names = vi.fn(() =>
+    Promise.resolve(
+      new Map<string, string | null>([
+        ['drep1named', 'Ada'],
+        ['drep1unnamed', null],
+      ]),
+    ),
+  );
+  const page = await setup(moves, { names }).load({
+    filterValues: ['delegation'],
+    minItems: 20,
+  });
+  expect(items(page)[0]).toMatchObject({ to: { name: 'Ada' } });
+  expect(items(page)[2]).toMatchObject({ from: { name: null } });
+  expect(names).toHaveBeenCalledExactlyOnceWith(['drep1named', 'drep1unnamed']);
+});
+
+it('serves the Timeline without names when they cannot be read', async () => {
+  const names = () => Promise.reject(new Error('gateway down'));
+  const page = await setup(moves, { names }).load({
+    filterValues: ['delegation'],
+    minItems: 20,
+  });
+  expect(items(page)[0]).toMatchObject({
+    to: { kind: 'drep', id: 'drep1named', name: null },
+  });
 });

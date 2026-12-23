@@ -2456,6 +2456,7 @@
     }
   },
   "timeline": {
+    "backToTop": "Rudi mwanzo wa orodha",
     "polls": "Kura za maoni",
     "pollPublished": "Kura ya maoni imechapishwa",
     "pollResponse": "Jibu limewasilishwa",
@@ -3250,6 +3251,8 @@
     "droppedHelp": "Hatukuweza kutumia {values}. Orodha inaonyeshwa bila thamani hizo."
   },
   "governanceActionVoters": {
+    "expandRationales": "Panua yote",
+    "collapseRationales": "Kunja yote",
     "title": "Waliopiga kura",
     "bodyLabel": "Kundi la wapiga kura",
     "body": {

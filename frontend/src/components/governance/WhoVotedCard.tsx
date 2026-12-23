@@ -22,6 +22,8 @@ import {
 import { ActionVoterTable } from './ActionVoterTable';
 import { VotingBodySwitch } from './VotingBodySwitch';
 import { DRepRationaleList } from './DRepRationaleList';
+import { useRememberedView } from '@/hooks/useSettings';
+import { whoVotedViewSetting } from '@/lib/settings/definitions';
 import { Tabs } from '@/components/ui/Tabs';
 
 function VotersPanel({ voters }: { voters: GovernanceActionVoters }) {
@@ -108,7 +110,8 @@ export function WhoVotedCard({
   const { refresh } = useRouter();
   const [refreshing, startRefresh] = useTransition();
   const [chosen, setChosen] = useState<VoterBody | null>(null);
-  const [view, setView] = useState<'votes' | 'rationales'>('votes');
+  const [remembered, remember] = useRememberedView(whoVotedViewSetting);
+  const [picked, setPicked] = useState<typeof remembered>();
   // Without a known voting body there is no telling whether anyone voted.
   if (read.kind === 'ok' && !read.bodies.length) return null;
   let content: ReactNode;
@@ -156,14 +159,19 @@ export function WhoVotedCard({
   }
   const rationales = read.kind === 'ok' ? read.rationales : null;
   if (!rationales) return <WhoVotedFrame>{content}</WhoVotedFrame>;
+  // The remembered tab never opens on an empty list.
+  const listed = rationales.kind === 'ok' && rationales.rows.length > 0;
+  const view = picked ?? (listed ? remembered : 'votes');
   return (
     <WhoVotedFrame title="titleWithRationales">
       <Tabs
         label={t('viewLabel')}
         value={view}
-        onValueChange={(next) =>
-          setView(next === 'rationales' ? 'rationales' : 'votes')
-        }
+        onValueChange={(next) => {
+          const choice = next === 'rationales' ? 'rationales' : 'votes';
+          setPicked(choice);
+          remember(choice);
+        }}
         tabs={[
           { value: 'votes', label: t('votesTab'), content },
           {

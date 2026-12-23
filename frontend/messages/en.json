@@ -2947,6 +2947,7 @@
     }
   },
   "timeline": {
+    "backToTop": "Back to top of list",
     "polls": "Polls",
     "pollPublished": "Poll published",
     "pollResponse": "Poll response submitted",
@@ -3741,6 +3742,8 @@
     "droppedHelp": "We could not use {values}. The list is shown without those values."
   },
   "governanceActionVoters": {
+    "expandRationales": "Expand all",
+    "collapseRationales": "Collapse all",
     "title": "Who voted",
     "bodyLabel": "Voting body",
     "body": {

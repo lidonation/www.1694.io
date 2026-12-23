@@ -8,6 +8,7 @@ import {
   profileTabsFor,
   type ProfileTab,
 } from '@/lib/profileTabs';
+import { useStickyTabs } from '@/hooks/useStickyTabs';
 import { Link, useRouter } from '@/navigation';
 
 // Each destination is its own page, so these are links with aria-current. The
@@ -21,13 +22,19 @@ export function ProfileNav({
 }) {
   const t = useTranslations('profileFrame');
   const router = useRouter();
+  const bar = useStickyTabs<HTMLElement>();
   const tabs = profileTabsFor(drepId).map((tab) => ({
     value: tab,
     label: t(`tabs.${tab}`),
     href: profileTabPath(drepId, tab),
   }));
   return (
-    <nav aria-label={t('sections')} data-profile-nav="">
+    <nav
+      ref={bar}
+      aria-label={t('sections')}
+      data-profile-nav=""
+      className="bg-surface-page tablet:pb-0 sticky top-0 z-20 py-2"
+    >
       <ul className="border-border-subtle tablet:flex hidden max-w-full gap-7 border-b">
         {tabs.map((tab) => (
           <li key={tab.value} className="flex">

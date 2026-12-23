@@ -17,6 +17,7 @@ import type { ReactNode } from 'react';
 import { TIMELINE_DEFAULT_MIN_ITEMS } from '../../../../backend/src/common/drep-timeline.contract';
 import { profileTabPath } from '@/lib/profileTabs';
 import { useGetDRepTimelineQuery } from '@/hooks/useGetDRepTimelineQuery';
+import { BackToTop } from '@/components/ui/BackToTop';
 import { Alert } from '@/components/ui/Alert';
 import { StatePanel } from '@/components/ui/StatePanel';
 import {
@@ -608,7 +609,8 @@ function TimelineFeedSession({
             : 'min-w-0'
         }
       >
-        <div ref={feed} className="min-w-0">
+        <div ref={feed} tabIndex={-1} className="min-w-0 outline-none">
+          <BackToTop list={feed} />
           {position &&
           opening.requested &&
           opening.resolved &&

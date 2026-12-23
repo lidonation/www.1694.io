@@ -8,19 +8,32 @@ import {
 } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { WhoVotedCard } from '@/components/governance/WhoVotedCard';
+import { whoVotedViewSetting } from '@/lib/settings/definitions';
+import { settings } from '@/lib/settings/service';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { shortenDRepId } from '@/lib/drepListIdentity';
 import type { GovernanceActionVoters, WhoVotedRead } from '@/lib/actionVoters';
 import type { GovernanceActionVote } from '@/services/requests/governanceActions.contract';
 import { expectNoAxeViolations, renderUi } from './ui/helpers';
 
+vi.mock('@/hooks/useGetVoteRationale', () => ({
+  useGetVoteRationale: () => ({
+    metadata: { body: { comment: 'Because it helps.' } },
+    isMetadataLoading: false,
+    metadataError: null,
+    retry: () => {},
+  }),
+}));
 const navigation = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock('next/navigation', async (original) => ({
   ...(await original<object>()),
   useRouter: () => navigation,
   usePathname: () => '/en/cardano-governance-actions',
 }));
-afterEach(() => vi.clearAllMocks());
+afterEach(() => {
+  vi.clearAllMocks();
+  settings.set(whoVotedViewSetting, whoVotedViewSetting.fallback);
+});
 
 const actionId = canonicalGovernanceActionId('ab'.repeat(32))!;
 const drepId = (n: number) => `drep1${String(n).repeat(54)}`.slice(0, 58);
@@ -527,4 +540,48 @@ test('an unhashed rationale with no openable address says so instead of renderin
   expect(
     screen.queryByRole('link', { name: /Open the rationale file/ }),
   ).toBeNull();
+});
+
+const withRationales = (count: number) =>
+  ({
+    ...ok(dreps),
+    rationales: {
+      kind: 'ok',
+      rows: Array.from({ length: count }, (_, i) =>
+        vote(drepId(i + 1), {
+          name: `DRep ${i + 1}`,
+          rationale: {
+            url: 'https://example.org/r.json',
+            hash: 'ab'.repeat(32),
+          },
+        }),
+      ),
+      truncated: false,
+    },
+  }) as WhoVotedRead;
+
+test('Expand all opens every rationale and Collapse all closes them', () => {
+  view(withRationales(3));
+  chooseTab('Rationales (3)');
+  const open = () => screen.queryAllByRole('button', { name: 'Show less' });
+  expect(open()).toHaveLength(0);
+  fireEvent.click(screen.getByRole('button', { name: 'Expand all' }));
+  expect(open()).toHaveLength(3);
+  // One can still be closed on its own.
+  fireEvent.click(open()[0]);
+  expect(open()).toHaveLength(2);
+  fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
+  expect(open()).toHaveLength(0);
+});
+
+test('the card opens on the tab chosen last time, unless there are no rationales', async () => {
+  const selected = () => screen.getAllByRole('tab', { selected: true })[0];
+  const first = view(withRationales(2));
+  chooseTab('Rationales (2)');
+  first.unmount();
+  const second = view(withRationales(1));
+  await waitFor(() => expect(selected()).toHaveTextContent('Rationales (1)'));
+  second.unmount();
+  view(withRationales(0));
+  await waitFor(() => expect(selected()).toHaveTextContent('Votes'));
 });

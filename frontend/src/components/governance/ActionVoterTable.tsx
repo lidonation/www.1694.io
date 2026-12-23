@@ -55,7 +55,8 @@ export function Voter({
     );
   else if (name && drep)
     label = (
-      <span className="gap-space-2 flex min-w-0 items-center">
+      // An empty handle slot would take width from the name and wrap it.
+      <span className="gap-space-2 flex min-h-[26px] min-w-0 items-center">
         <Link
           href={drepLinkPath(row.voterId)}
           prefetch={false}
@@ -66,7 +67,7 @@ export function Voter({
         >
           <span {...published}>{name}</span>
         </Link>
-        <StableHandleSlot handle={handle} size="label" compact />
+        {handle && <StableHandleSlot handle={handle} size="label" compact />}
       </span>
     );
   else if (drep)

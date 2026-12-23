@@ -2456,6 +2456,7 @@
     }
   },
   "timeline": {
+    "backToTop": "Zum Anfang der Liste",
     "polls": "Umfragen",
     "pollPublished": "Umfrage veröffentlicht",
     "pollResponse": "Antwort eingereicht",
@@ -3250,6 +3251,8 @@
     "droppedHelp": "{values} konnten nicht verwendet werden. Die Liste wird ohne diese Werte angezeigt."
   },
   "governanceActionVoters": {
+    "expandRationales": "Alle aufklappen",
+    "collapseRationales": "Alle zuklappen",
     "title": "Wer hat abgestimmt",
     "bodyLabel": "Abstimmungsgremium",
     "body": {

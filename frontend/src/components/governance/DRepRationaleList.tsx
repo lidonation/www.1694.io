@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { DateValue } from '@/components/formatting/Values';
+import { Button } from '@/components/ui/Button';
 import { Pagination } from '@/components/ui/Pagination';
 import { Link } from '@/components/ui/Link';
 import type { RationaleVote, RationalesRead } from '@/lib/actionVoters';
@@ -16,9 +17,12 @@ export const RATIONALES_PAGE_SIZE = 24;
 function RationaleItem({
   row,
   position,
+  expandAll,
 }: {
   row: RationaleVote;
   position: number;
+  /** Counts the presses of the list's toggle; every press resets the cards. */
+  expandAll: { open: boolean; press: number };
 }) {
   const t = useTranslations('governanceActionVoters');
   const reference = useTranslations('governanceReference');
@@ -27,11 +31,13 @@ function RationaleItem({
   return (
     <li className="gap-space-3 border-border-subtle pb-space-4 flex min-w-0 flex-col border-b last:border-b-0">
       <div className="gap-space-3 flex min-w-0 flex-wrap items-start justify-between">
-        <div className="gap-space-3 flex min-w-0 items-start">
+        <div className="gap-space-3 flex min-w-0 flex-1 basis-64 items-start">
           <span className="type-caption text-text-secondary pt-space-1 font-mono tabular-nums">
             #{t('rationaleOrder', { position })}
           </span>
-          <Voter body="dreps" row={row} />
+          <div className="min-w-0 flex-1">
+            <Voter body="dreps" row={row} />
+          </div>
         </div>
         <div className="gap-space-2 flex flex-wrap items-center">
           <VoteBadge vote={row.vote} />
@@ -48,6 +54,8 @@ function RationaleItem({
       </div>
       {rationale.hash ? (
         <VoteRationale
+          key={expandAll.press}
+          initiallyExpanded={expandAll.open}
           anchor={{ url: rationale.url, hash: rationale.hash }}
           fileUrl={url}
         />
@@ -68,6 +76,7 @@ function RationaleItem({
 export function DRepRationaleList({ read }: { read: RationalesRead }) {
   const t = useTranslations('governanceActionVoters');
   const [page, setPage] = useState(1);
+  const [expandAll, setExpandAll] = useState({ open: false, press: 0 });
   if (read.kind === 'unavailable')
     return (
       <p className="type-body-small text-text-secondary">
@@ -90,16 +99,32 @@ export function DRepRationaleList({ read }: { read: RationalesRead }) {
   const start = (current - 1) * RATIONALES_PAGE_SIZE;
   return (
     <div className="gap-space-4 flex min-w-0 flex-col">
-      <p className="type-body-small text-text-secondary">
-        {t('rationalesOrder', { count: rows.length })}
-        {truncated && ` ${t('rationalesTruncated')}`}
-      </p>
+      <div className="gap-space-3 flex min-w-0 flex-wrap items-center justify-between">
+        <p className="type-body-small text-text-secondary">
+          {t('rationalesOrder', { count: rows.length })}
+          {truncated && ` ${t('rationalesTruncated')}`}
+        </p>
+        {rows.some(({ rationale }) => rationale.hash) && (
+          <Button
+            variant="text"
+            onClick={() =>
+              setExpandAll(({ open, press }) => ({
+                open: !open,
+                press: press + 1,
+              }))
+            }
+          >
+            {t(expandAll.open ? 'collapseRationales' : 'expandRationales')}
+          </Button>
+        )}
+      </div>
       <ol className="gap-space-4 flex min-w-0 flex-col">
         {rows.slice(start, start + RATIONALES_PAGE_SIZE).map((row, index) => (
           <RationaleItem
             key={row.voterId}
             row={row}
             position={start + index + 1}
+            expandAll={expandAll}
           />
         ))}
       </ol>
