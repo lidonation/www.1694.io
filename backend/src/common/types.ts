@@ -1,4 +1,7 @@
+import { MetadataValidationStatus } from '../action-surveys/shared/metadata-status';
 import type { CurrentDelegation } from './profile-api.types';
+
+export { MetadataValidationStatus };
 export type StakeKeys = {
   stakeKey: string;
   stakeKeyBech32: string;
@@ -19,14 +22,6 @@ export enum MetadataStandard {
   CIP100 = 'CIP100',
 }
 
-export enum MetadataValidationStatus {
-  URL_NOT_FOUND = 'URL_NOT_FOUND',
-  URL_NOT_ALLOWED = 'URL_NOT_ALLOWED',
-  FILE_TOO_LARGE = 'FILE_TOO_LARGE',
-  INVALID_JSONLD = 'INVALID_JSONLD',
-  INVALID_HASH = 'INVALID_HASH',
-  INCORRECT_FORMAT = 'INCORRECT_FORMAT',
-}
 export enum LoggerMessage {
   METADATA_VALIDATION_ERROR = 'Metadata validation error',
   METADATA_DATA = 'Metadata data',

@@ -17,7 +17,7 @@ import { VotingCenterTeamMembership1797000200000 } from '../../migrations/179700
 import { NativeTeamVoteSigning1797000300000 } from '../../migrations/1797000300000-NativeTeamVoteSigning';
 import { TeamVoteLifecycle1797000400000 } from '../../migrations/1797000400000-TeamVoteLifecycle';
 import { SurveyBatchHolds1797200002000 } from '../../migrations/1797200002000-SurveyBatchHolds';
-import { BatchGuard } from '../../action-surveys/survey-publisher';
+import { BatchGuard } from '../../action-surveys/shared/survey-batch-guard';
 import { TeamMembershipService } from './team-membership.service';
 import { TeamDraftStore } from './team-draft.store';
 import { NativeTeamSigningStore } from './native-team-signing.store';

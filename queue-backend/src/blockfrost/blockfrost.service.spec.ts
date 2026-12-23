@@ -45,6 +45,53 @@ function setup(overrides: Record<string, string> = {}) {
   return { service, http, budget };
 }
 
+describe('native governance reads', () => {
+  const page = { ...wire([]), next_cursor: null };
+
+  it('reads a filtered page once, with the gateway key', async () => {
+    const { service, http, budget } = setup();
+    http.get.mockReturnValue(of({ data: page }));
+    await expect(
+      service.readGatewayGovernance('proposals', {
+        status: 'voting_open',
+        after: undefined,
+      }),
+    ).resolves.toEqual(page);
+    expect(budget.acquire).toHaveBeenCalledTimes(1);
+    expect(http.get).toHaveBeenCalledExactlyOnceWith(
+      `${new URL(gateway).origin}/api/v2/governance/proposals?status=voting_open`,
+      expect.objectContaining({
+        headers: { project_id: 'gateway-key' },
+        maxRedirects: 0,
+      }),
+    );
+  });
+
+  it('reports a failure with its code and never defers other Cardano reads', async () => {
+    const { service, http, budget } = setup();
+    http.get.mockReturnValue(
+      throwError(() => ({
+        response: { status: 503, data: { status_code: 503, code: 'busy' } },
+      })),
+    );
+    await expect(
+      service.readGatewayGovernance('surveys'),
+    ).rejects.toMatchObject({ route: 'surveys', status: 503, code: 'busy' });
+    expect(budget.failure).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['another network', { ...page, network: 'mainnet' }],
+    ['a page without its continuation', wire([])],
+  ])('refuses %s', async (_, data) => {
+    const { service, http } = setup();
+    http.get.mockReturnValue(of({ data }));
+    await expect(
+      service.readGatewayGovernance('proposals'),
+    ).rejects.toMatchObject({ route: 'proposals', status: 200 });
+  });
+});
+
 describe('Cardano gateway routing', () => {
   it('defers the failing gateway request but still dispatches the next local read', async () => {
     const config = new ConfigService({
@@ -82,6 +129,8 @@ describe('Cardano gateway routing', () => {
     ['getLatestBlock', [], '/blocks/latest'],
     ['getLatestEpoch', [], '/epochs/latest'],
     ['getEpochParameters', [], '/epochs/latest/parameters'],
+    ['getEpochParameters', [1200], '/epochs/1200/parameters'],
+    ['getEpoch', [1200], '/epochs/1200'],
     ['getAddressUtxos', ['addr_test1'], '/addresses/addr_test1/utxos'],
     ['getDRepInfo', ['drep1'], '/governance/dreps/drep1'],
     [

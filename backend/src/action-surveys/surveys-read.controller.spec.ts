@@ -77,7 +77,12 @@ beforeEach(async () => {
   const module = await Test.createTestingModule({
     controllers: [SurveysReadController, SurveyRecordsController],
     providers: [
-      GatewaySurveys,
+      {
+        provide: GatewaySurveys,
+        inject: [BlockfrostService, MetadataFetcher],
+        useFactory: (chain: BlockfrostService, fetcher: MetadataFetcher) =>
+          new GatewaySurveys(chain, fetcher),
+      },
       SurveysReadService,
       {
         provide: ActionSurveysService,

@@ -85,8 +85,6 @@ spec:
             - name: GOVTOOL_BUDGET_ARCHIVE_ENABLED
               value: {{ .Values.backend.govtoolBudgetArchiveEnabled | quote }}
             {{- include "www-1694.runtimeSettingsEnv" . | nindent 12 }}
-            - name: VOTING_CENTER_SURVEY_PUBLISH_ENABLED
-              value: {{ .Values.backend.votingCenterSurveyPublishEnabled | quote }}
             {{- if .Values.backend.adderNotificationsEnabled }}
             - name: ADDER_NETWORK_MAGIC
               value: {{ required "Adder notifications require cardanoApi.network preview or mainnet" (get (dict "preview" "2" "mainnet" "764824073") $network) | quote }}
@@ -120,13 +118,7 @@ spec:
                   key: NOTIFICATION_SIGNAL_NUMBER
             {{- end }}
             {{- end }}
-            {{- with .Values.backend.votingCenterWalletSecret }}
-            - name: VOTING_CENTER_PLATFORM_PAYMENT_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: {{ . | quote }}
-                  key: payment-key
-            {{- end }}
+            {{- include "www-1694.platformWalletEnv" . | nindent 12 }}
             {{- with .Values.backend.votingCenterVerifiedDonationDestination }}
             - name: VOTING_CENTER_VERIFIED_DONATION_DESTINATION
               value: {{ . | quote }}

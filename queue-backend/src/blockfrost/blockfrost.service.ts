@@ -2,6 +2,13 @@ import { HttpService } from '@nestjs/axios';
 import { HttpException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { lastValueFrom } from 'rxjs';
+import {
+  gatewayEnvelope,
+  governanceFailure,
+  governanceUrl,
+  type GatewayGovernanceEnvelope,
+  type GovernanceQuery,
+} from '../action-surveys/shared/gateway-governance';
 import { hasGatewayProvenance } from './gateway-provenance';
 import { RequestBudget } from './request-budget';
 import { staged, inBatch, batchAdmission } from './sync-run';
@@ -192,12 +199,53 @@ export class BlockfrostService {
     });
   }
 
-  async getEpochParameters() {
+  async getEpochParameters(epoch?: number) {
     return this.request({
       method: 'GET',
       compatibility: 'item',
-      endpoint: '/epochs/latest/parameters',
+      endpoint: `/epochs/${epoch ?? 'latest'}/parameters`,
     });
+  }
+
+  async getEpoch(epoch: number) {
+    return this.request({
+      method: 'GET',
+      compatibility: 'item',
+      endpoint: `/epochs/${epoch}`,
+    });
+  }
+
+  /**
+   * One native `/api/v2/governance` read, answered only from the gateway's
+   * db-sync. A failure is reported as GatewayGovernanceUnavailable and never
+   * recorded as a provider deferral, which would pause every other Cardano read.
+   */
+  async readGatewayGovernance<T>(
+    route: string,
+    query: GovernanceQuery = {},
+  ): Promise<GatewayGovernanceEnvelope<T>> {
+    const url = governanceUrl(this.primaryConfig.url, route, query);
+    await this.budget.acquire(this.budget.scope(), inBatch());
+    let data: unknown;
+    try {
+      const response = await lastValueFrom(
+        this.httpService.get<unknown>(url.href, {
+          headers: { project_id: this.primaryConfig.projectId },
+          timeout: 8_000,
+          maxRedirects: 0,
+          maxContentLength: 8 * 1024 * 1024,
+          upstream: 'gateway',
+        }),
+      );
+      data = response.data;
+    } catch (error: unknown) {
+      throw governanceFailure(route, error);
+    }
+    return gatewayEnvelope<T>(
+      route,
+      data,
+      this.configService.get<string>('CARDANO_NETWORK'),
+    );
   }
 
   async getStakeAddressInfo(stakeAddress: string) {

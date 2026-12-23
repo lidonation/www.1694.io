@@ -41,7 +41,8 @@ check_pods() {
   cmp "$scratch/backend-settings" "$scratch/queue-settings"
   credentials='NOTIFICATION_TELEGRAM_BOT_TOKEN|NOTIFICATION_DISCORD_BOT_TOKEN|NOTIFICATION_SIGNAL_NUMBER|ADDER_NOTIFICATION_WEBHOOK_SECRET|VOTING_CENTER_PLATFORM_PAYMENT_KEY'
   [ "$(app_env backend | grep -Ec "name: ($credentials)\$")" = 5 ]
-  if app_env queue | grep -E "name: ($credentials)\$"; then
+  # The platform payment key moved with the survey publisher (#809).
+  if app_env queue | grep -v VOTING_CENTER_PLATFORM_PAYMENT_KEY | grep -E "name: ($credentials)\$"; then
     echo "$network queue pods must not hold credentials of jobs that have not moved" >&2
     exit 1
   fi

@@ -56,6 +56,7 @@ const scheduler = (
       [Queues.BUDGET_UPSTREAM_SYNC, budgetUpstreamSync],
       [Queues.SITEMAP, sitemap],
       [Queues.PROJECT_ACTIVITY, projectActivity],
+      [Queues.SURVEY_PUBLISHER, queue()],
       [Queues.OG_WATCH, queue()],
       ...others,
     ]),
@@ -178,6 +179,29 @@ describe('recurring jobs', () => {
         expect.objectContaining({ name, data: {} }),
       );
     }
+  });
+
+  it('registers survey publishing one run at a time, without a retry', async () => {
+    const surveys = queue();
+    await scheduler(
+      queue(),
+      queue(),
+      queue(),
+      queue(),
+      queue(),
+      opener().open,
+      [[Queues.SURVEY_PUBLISHER, surveys]],
+    ).scheduleRecurringJobs();
+    expect(surveys.setGlobalConcurrency).toHaveBeenCalledWith(1);
+    expect(surveys.upsertJobScheduler).toHaveBeenCalledExactlyOnceWith(
+      'survey-publisher-recurring',
+      { pattern: '*/5 * * * *' },
+      {
+        name: 'survey-publisher-job',
+        data: {},
+        opts: { attempts: 1, removeOnComplete: 2016 },
+      },
+    );
   });
 
   it('schedules an interval with a short history, one run at a time', async () => {

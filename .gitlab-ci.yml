@@ -134,10 +134,10 @@ cache:
         - backend/src/activity/activity.types.ts
         - backend/src/common/drep-votes.types.ts
         - backend/src/common/drep-timeline.contract.ts
-        - backend/src/common/transaction-attribution.contract.ts
+        - packages/action-surveys/src/transaction-attribution.contract.ts
         - backend/src/attachment/upload-contract.ts
         - backend/src/interactions/source-ceiling.ts
-        - backend/src/action-surveys/cip179-answers.contract.ts
+        - packages/action-surveys/src/cip179-answers.contract.ts
         - backend/src/funding-groups/data/catalogue.json
         - backend/src/funding-groups/data/catalogue-v2.json
         # Shared OG formatters and type names (#803), imported directly.
@@ -230,10 +230,10 @@ cache:
         - backend/src/activity/activity.types.ts
         - backend/src/common/drep-votes.types.ts
         - backend/src/common/drep-timeline.contract.ts
-        - backend/src/common/transaction-attribution.contract.ts
+        - packages/action-surveys/src/transaction-attribution.contract.ts
         - backend/src/attachment/upload-contract.ts
         - backend/src/interactions/source-ceiling.ts
-        - backend/src/action-surveys/cip179-answers.contract.ts
+        - packages/action-surveys/src/cip179-answers.contract.ts
         - backend/src/funding-groups/data/catalogue.json
         - backend/src/funding-groups/data/catalogue-v2.json
       interruptible: false
@@ -428,7 +428,6 @@ app-preview:
         --set backend.actionSentimentReadEnabled="${PREVIEW_ACTION_SENTIMENT_READ_ENABLED:-true}" \
         --set backend.actionTurnoutEnabled="${PREVIEW_GATEWAY_ACTION_TURNOUT:-true}" \
         --set-string backend.votingCenterWalletSecret="${VOTING_CENTER_WALLET_SECRET:-}" \
-        --set backend.votingCenterSurveyPublishEnabled="${VOTING_CENTER_SURVEY_PUBLISH_ENABLED:-false}" \
         --set backend.adderNotificationsEnabled="${PREVIEW_ADDER_NOTIFICATIONS_ENABLED:-false}" \
         --set adderStream.enabled="${PREVIEW_ADDER_STREAM_ENABLED:-false}" \
         --set signalCli.enabled="${PREVIEW_SIGNAL_ENABLED:-false}" \
@@ -524,7 +523,6 @@ production:
         --set analytics.delegationMovementsEnabled="${DELEGATION_MOVEMENTS_ENABLED:-false}" \
         --set analytics.delegationStakeEnabled="${DELEGATION_STAKE_ENABLED:-false}" \
         --set-string backend.votingCenterWalletSecret="${VOTING_CENTER_WALLET_SECRET:-}" \
-        --set backend.votingCenterSurveyPublishEnabled="${VOTING_CENTER_SURVEY_PUBLISH_ENABLED:-false}" \
         --set backend.actionTurnoutEnabled="${GATEWAY_ACTION_TURNOUT:-true}" \
         --set backend.adderNotificationsEnabled="${MAINNET_ADDER_NOTIFICATIONS_ENABLED:-false}" \
         --set adderStream.enabled="${MAINNET_ADDER_STREAM_ENABLED:-false}" \

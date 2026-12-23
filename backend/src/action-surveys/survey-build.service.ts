@@ -25,7 +25,7 @@ import {
   responsePayload,
 } from './cip179-metadata';
 import { GatewaySurveys, type SurveyDetail } from './gateway-surveys';
-import { batchTtl } from './survey-publisher';
+import { batchTtl } from './definition-transaction';
 import { surveyAnswersProblem } from './survey-answer-rules';
 import {
   publicAnswerItems,

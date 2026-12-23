@@ -26,7 +26,7 @@ import {
   ATTRIBUTION_LABEL,
   ATTRIBUTION_PAYLOAD,
   attributionEnabled,
-} from '../../../../backend/src/common/transaction-attribution.contract';
+} from '../../../../packages/action-surveys/src/transaction-attribution.contract';
 import { applyGovernanceTxParts, GovernanceTxPart } from './governance';
 import { DEFAULT_TXN_TTL } from './constants';
 import { isAdaOnlyUtxo } from './utxo';

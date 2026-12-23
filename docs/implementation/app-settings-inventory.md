@@ -17,7 +17,6 @@ On 2026-12-17, `dev` (`8f17aac8152b9353cfdf9b547949c8b67c98cfee`) and the latest
 | `ACTION_SENTIMENT_READ_ENABLED` | true | false |
 | `GATEWAY_ACTION_TURNOUT` | true | true |
 | `GOVTOOL_BUDGET_ARCHIVE_ENABLED` | true | false |
-| `VOTING_CENTER_SURVEY_PUBLISH_ENABLED` | true | false |
 | `ADDER_NOTIFICATIONS_ENABLED` | true | true |
 
 `frontend/scripts/entrypoint.sh` substitutes `NEXT_PUBLIC_*` in built artifacts at container start. A set-but-empty key or an unresolved placeholder prevents startup. Source fallbacks describe the reader given an absent input, not a way to bypass this check. Helm injects the analytics ConfigMap into the frontend and backend. The backend Helm env also maps environment-scoped CI inputs to effective app keys. For example, the Preview delegation stake alias is a fallback at the consumer, while Preview CI folds the alias into the primary value before Helm renders it.

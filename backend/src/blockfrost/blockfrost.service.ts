@@ -5,7 +5,10 @@ import { lastValueFrom } from 'rxjs';
 import {
   gatewayEnvelope,
   GatewayGovernanceUnavailable,
+  governanceFailure,
+  governanceUrl,
   type GatewayGovernanceEnvelope,
+  type GovernanceQuery,
 } from './gateway-governance';
 import { hasGatewayProvenance } from './gateway-provenance';
 import { RequestBudget } from './request-budget';
@@ -226,20 +229,12 @@ export class BlockfrostService {
    */
   async readGatewayGovernance<T>(
     route: string,
-    query: Record<string, string | number | readonly string[] | undefined> = {},
+    query: GovernanceQuery = {},
     signal?: AbortSignal,
     /** Per-caller cache rule; omitted uses governanceCachePolicy. */
     cache?: HttpCacheOptions,
   ): Promise<GatewayGovernanceEnvelope<T>> {
-    if (!/^[a-z0-9-]+(?:\/[A-Za-z0-9_-]+)*$/.test(route))
-      throw new GatewayGovernanceUnavailable(route, null);
-    const endpoint = `/api/v2/governance/${route}`;
-    const url = new URL(endpoint, this.primaryConfig.url);
-    for (const [key, value] of Object.entries(query)) {
-      if (typeof value === 'string' || typeof value === 'number')
-        url.searchParams.set(key, String(value));
-      else for (const item of value ?? []) url.searchParams.append(key, item);
-    }
+    const url = governanceUrl(this.primaryConfig.url, route, query);
     signal?.throwIfAborted();
     await this.budget.acquire(this.budget.scope(), false);
     signal?.throwIfAborted();
@@ -260,25 +255,7 @@ export class BlockfrostService {
       );
       data = response.data;
     } catch (error: unknown) {
-      const response = (
-        error as {
-          response?: {
-            status?: unknown;
-            data?: { status_code?: unknown; code?: unknown };
-          };
-        } | null
-      )?.response;
-      const status = response?.status;
-      const code = response?.data?.code;
-      throw new GatewayGovernanceUnavailable(
-        route,
-        typeof status === 'number' ? status : null,
-        response?.data?.status_code === status &&
-          typeof code === 'string' &&
-          /^[a-z_]{1,64}$/.test(code)
-          ? code
-          : undefined,
-      );
+      throw governanceFailure(route, error);
     }
     return gatewayEnvelope<T>(
       route,
