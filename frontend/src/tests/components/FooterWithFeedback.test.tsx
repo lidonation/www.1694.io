@@ -383,7 +383,7 @@ test('says why an unconfirmed report could not be sent again, and keeps its draf
   const alert = await dialog.findByRole('alert');
   expect(alert).toHaveTextContent("haven't found your report");
   expect(alert).toHaveTextContent("couldn't run the check");
-  expect(alert).toHaveFocus();
+  await waitFor(() => expect(alert).toHaveFocus());
   expect(dialog.getByRole('textbox', { name: 'Short summary' })).toHaveValue(
     'Improve keyboard navigation',
   );
