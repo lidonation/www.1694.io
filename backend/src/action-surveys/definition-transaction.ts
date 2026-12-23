@@ -12,6 +12,10 @@ import {
   transactionConfig,
 } from '../voting-center-fees/fee-transaction';
 
+/**
+ * The title inside the published document. It is part of the hash that marks an
+ * action's survey as published; the site shows its own title, by action name.
+ */
 export const presentationTitle = (action: string) =>
   `Stakeholders view on gov action ${action}`;
 
