@@ -172,6 +172,33 @@ describe.skipIf(!url)(
       );
     });
 
+    it('keeps the pace after a slow claim instead of catching up in a burst', async () => {
+      await seed(5);
+      const delivery = new ChatDelivery(db, 'telegram', undefined, {
+        batch: 5,
+        perSecond: 20,
+      });
+      const claim = delivery['claim'].bind(delivery) as (
+        enabled: () => boolean,
+      ) => Promise<never>;
+      delivery['claim'] = async (enabled) => {
+        const jobs = await claim(enabled);
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        return jobs;
+      };
+      const at: number[] = [];
+      await delivery.deliver(
+        () => true,
+        () => {
+          at.push(performance.now());
+          return Promise.resolve(true);
+        },
+      );
+      expect(at).toHaveLength(5);
+      // Four gaps of 50 ms, allowing for timer slack.
+      expect(at[4] - at[0]).toBeGreaterThan(150);
+    });
+
     it('claims at most one job per destination in a batch', async () => {
       await seed(3, 2);
       const chats: string[][] = [];

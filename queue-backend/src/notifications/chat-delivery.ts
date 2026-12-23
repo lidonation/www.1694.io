@@ -112,9 +112,11 @@ export class ChatDelivery {
       unreachable: 0,
       returned: 0,
     };
+    // Paced from the first send, not the claim, or a slow claim would let a burst catch up.
+    const first = Date.now();
     const gap = 1000 / this.pace.perSecond;
     for (let i = 0; i < jobs.length; i++) {
-      if (i > 0) await sleep(started + i * gap - Date.now());
+      if (i > 0) await sleep(first + i * gap - Date.now());
       const on = enabled();
       if (!on || Date.now() - started > SEND_WINDOW_MS) {
         await this.release(jobs.slice(i));
