@@ -9,8 +9,10 @@ votes.
 ## First deploy on a network
 
 Releases up to v2.50.0 publish from the backend, and two publishers must never run
-together. On its first runs the queue waits out one batch lifetime (300 slots, about
-5 minutes), which covers a normal rollout.
+together: they keep their batch in memory, where the queue cannot see it. While no
+batch is stored in the database, the queue's first runs wait out one batch lifetime
+(300 slots, about 5 minutes), which covers a normal rollout. A backend built from `dev`
+since #808 stores its batches, so the queue sees them and publishes without that wait.
 
 1. Deploy, then check that no backend pod of the earlier release is left:
    `kubectl -n <namespace> get pods -l service=backend`. If one is still running
@@ -32,12 +34,15 @@ together. On its first runs the queue waits out one batch lifetime (300 slots, a
 | `stuck: <count>` | Surveys that landed but the gateway does not count. They are never paid for again; a person must look |
 
 A failed job names the cause. It is not retried: the next scheduled run looks at
-the chain again first. After a failed submission the batch may still land, so runs
-skip with `batch-in-flight` for about 5 minutes.
+the chain again first. One failed run is enough to raise `Www1694QueueJobsFailed`; it
+needs a person only if the next runs fail too. After a failed submission the batch may
+still land, so runs skip with `batch-in-flight` for about 5 minutes.
 
 ## Stop or roll back
 
 Pause the **Survey publishing** queue on the dashboard; resume it to start again.
+While it is paused, expect `Www1694QueueLag` and `Www1694RecurringJobOverdue`
+([alerts](../queue-dashboard.md#alerts)): silence both for this queue until you resume it.
 Removing the wallet Secret name also stops it, but stops sponsored fees and team
 votes too.
 
