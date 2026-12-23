@@ -8,10 +8,10 @@ import { DataSource } from 'typeorm';
 import { z } from 'zod';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { gatewayDrepNames } from '../drep/gateway-drep-names';
-import { mapBounded } from '../governance/gateway-actions';
+import { GatewayActions, mapBounded } from '../governance/gateway-actions';
+import { readActionSummaries } from '../governance-actions/action-summaries';
 import { committeeReadNetwork } from '../governance/committee-epoch';
 import { ActionSurveysService } from './action-surveys.service';
-import { presentationTitle } from './definition-transaction';
 import {
   GatewaySurveys,
   type GatewayListQuery,
@@ -49,6 +49,8 @@ const unavailablePresentation = {
 } as const;
 
 const platformName = '1694.io Voting Center';
+const pollTitle = (action: string) =>
+  `Stakeholders view on gov action [${action}]`;
 const epochEnd = z.object({ end_time: count });
 const epochWindow = epochEnd.extend({ start_time: count, epoch: count });
 const knownName = z.array(z.object({ name: z.string().nullable() }));
@@ -70,8 +72,12 @@ export class SurveysReadService {
     Promise<SurveyPresentation>
   >();
 
+  /** An action's name is pinned by its anchor hash, so one read is enough. */
+  private readonly actionNames = new Map<string, string>();
+
   constructor(
     private readonly surveys: GatewaySurveys,
+    private readonly actions: GatewayActions,
     private readonly actionSurveys: ActionSurveysService,
     private readonly chain: BlockfrostService,
     private readonly db: DataSource,
@@ -265,7 +271,8 @@ export class SurveysReadService {
 
   /**
    * A platform survey's text lives in its content document, so it has no title
-   * on chain and no action link. Both come from the action the document names.
+   * on chain and no action link. Both come from the action the document names;
+   * the action's ID stands in for a name that cannot be read in time.
    * A document not read in time leaves its row as the gateway gave it.
    */
   private async nameActions<T extends GatewaySurvey & { source: SurveyOrigin }>(
@@ -288,13 +295,29 @@ export class SurveysReadService {
         const parsed = namedAction.safeParse(document);
         if (!parsed.success) return;
         const ref = parsed.data.governanceActionId;
-        named[i] = { ...row, title: presentationTitle(ref), action_ref: ref };
+        named[i] = { ...row, title: pollTitle(ref), action_ref: ref };
+        const name = await this.actionName(ref);
+        if (name) named[i] = { ...named[i], title: pollTitle(name) };
       },
       maxNameFetches,
     );
     await Promise.race([reads, deadline]);
     clearTimeout(timer);
     return [...named];
+  }
+
+  private async actionName(ref: string): Promise<string | null> {
+    const known = this.actionNames.get(ref);
+    if (known) return known;
+    try {
+      const summaries = await readActionSummaries(this.actions, [ref], null);
+      const name = summaries.get(ref)?.title?.trim();
+      if (!name) return null;
+      this.actionNames.set(ref, name);
+      return name;
+    } catch {
+      return null;
+    }
   }
 
   private classify<T extends GatewaySurvey>(

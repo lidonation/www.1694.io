@@ -9,6 +9,7 @@ import { GovernanceSessionService } from '../auth/governance-session.service';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import { MetadataFetcher } from '../drep/metadata-fetcher';
+import { GatewayActions } from '../governance/gateway-actions';
 import { ActionSurveysService } from './action-surveys.service';
 import { GatewaySurveys } from './gateway-surveys';
 import { SurveysReadController } from './surveys-read.controller';
@@ -61,6 +62,8 @@ const definition = {
 const readGatewayGovernance =
   vi.fn<(route: string, query?: unknown) => Promise<unknown> | unknown>();
 const getEpoch = vi.fn();
+const byIds = vi.fn();
+const anchor = vi.fn();
 const fetch = vi.fn();
 const query = vi.fn<(sql: string, params: unknown[]) => Promise<unknown>>();
 const roles = vi.fn<() => Promise<{ role: string; credential: string }[]>>();
@@ -85,6 +88,7 @@ beforeEach(async () => {
         useValue: { readGatewayGovernance, getEpoch },
       },
       { provide: MetadataFetcher, useValue: { fetch } },
+      { provide: GatewayActions, useValue: { byIds, anchor } },
       { provide: DataSource, useValue: { query } },
       { provide: GovernanceSessionService, useValue: { roles } },
     ],
@@ -768,14 +772,31 @@ test('titles Voting Center surveys by the action their document names, in lists 
     envelope(route === 'surveys' ? [row] : row),
   );
   fetch.mockResolvedValue(bytes);
-  const named = {
-    title: `Stakeholders view on gov action ${action}`,
-    action_ref: action,
+  const expectTitle = async (name: string) => {
+    const named = {
+      title: `Stakeholders view on gov action [${name}]`,
+      action_ref: action,
+    };
+    const list = await api().get('/surveys').expect(200);
+    expect(list.body).toMatchObject({ data: [named] });
+    const detail = await api().get(url).expect(200);
+    expect(detail.body).toMatchObject({ data: named });
   };
-  const list = await api().get('/surveys').expect(200);
-  expect(list.body).toMatchObject({ data: [named] });
-  const detail = await api().get(url).expect(200);
-  expect(detail.body).toMatchObject({ data: named });
+
+  byIds.mockRejectedValue(new GatewayGovernanceUnavailable('proposals', 503));
+  await expectTitle(action);
+
+  byIds.mockResolvedValue(
+    new Map([
+      [action, { tx_hash: 'd'.repeat(64), cert_index: 0, submitted_at: null }],
+    ]),
+  );
+  anchor.mockResolvedValue({
+    state: 'match',
+    document: { body: { title: ' Fund the treasury ' } },
+  });
+  await expectTitle('Fund the treasury');
+  expect(byIds).toHaveBeenCalledTimes(3);
 });
 
 test('naming a long list leaves document slots for a survey being opened', async () => {
