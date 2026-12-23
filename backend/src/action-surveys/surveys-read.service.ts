@@ -41,7 +41,7 @@ const namedAction = z.object({
 });
 /** A linked-only list reads every matching survey; this bounds that walk. */
 const maxLinkedPages = 10;
-/** How long list close estimates share one read of the current epoch. */
+/** How long close estimates share one read of the current epoch. */
 const epochCacheMs = 60_000;
 const unavailablePresentation = {
   status: 'unavailable',
@@ -58,7 +58,7 @@ const knownName = z.array(z.object({ name: z.string().nullable() }));
 @Injectable()
 export class SurveysReadService {
   private weightedTallies = 0;
-  /** The current epoch for list close estimates, shared for a minute. */
+  /** The current epoch for close estimates, shared for a minute. */
   private epochNow?: {
     until: number;
     value: Promise<z.infer<typeof epochWindow>>;
@@ -341,22 +341,24 @@ export class SurveysReadService {
     };
   }
 
-  /** Unix seconds, using historical epoch boundaries and the current epoch duration for future epochs. */
+  /**
+   * Unix seconds at the end of an epoch: the recorded end for a past epoch,
+   * the current epoch's length for a later one. A failed read leaves the
+   * survey without an estimate instead of failing it.
+   */
   private async closeEstimate(end: number | null, snapshotEpoch: number) {
     if (end === null) return null;
     try {
       if (end <= snapshotEpoch)
         return epochEnd.parse(await this.chain.getEpoch(end)).end_time;
-      const current = epochWindow.parse(await this.chain.getEpoch('latest'));
+      const current = await this.currentEpoch();
       if (end < current.epoch)
         return epochEnd.parse(await this.chain.getEpoch(end)).end_time;
       const duration = current.end_time - current.start_time;
-      if (duration <= 0) throw new Error('Invalid epoch duration');
+      if (duration <= 0) return null;
       return count.parse(current.end_time + (end - current.epoch) * duration);
     } catch {
-      throw new ServiceUnavailableException(
-        'Survey close estimate is unavailable',
-      );
+      return null;
     }
   }
 

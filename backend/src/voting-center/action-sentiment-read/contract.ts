@@ -75,6 +75,8 @@ const partialNetwork = z
     stakeLovelace: totals.shape.stakeLovelace.nullable(),
     delegators: uint.optional(),
     delegatedLovelace: amount.optional(),
+    otherRespondents: uint.optional(),
+    votingBodyAnswers: uint.optional(),
   })
   .refine((value) => hasConsistentStake(value.counts, value.stakeLovelace))
   .refine(

@@ -238,6 +238,46 @@ describe('public network sentiment read', () => {
     },
   );
 
+  it.each([
+    [
+      { otherRespondents: 1, votingBodyAnswers: 2 },
+      { notCounted: { walletsWithoutDrep: 1, votingBodyAnswers: 2 } },
+    ],
+    [{ otherRespondents: 1 }, {}],
+    [{}, {}],
+  ])(
+    'passes on answers outside a partial total only when both are known %#',
+    async (extra, expected) => {
+      const { service, readGatewayGovernance } = setup();
+      const aggregates = {
+        counts: { yes: 0, no: 0, abstain: 0 },
+        stakeLovelace: { yes: '0', no: '0', abstain: '0' },
+      };
+      readGatewayGovernance.mockReset().mockResolvedValue({
+        data: {
+          ...data,
+          state: 'partial',
+          network: { epoch: 5, ...aggregates, ...extra },
+          networkHistory: [],
+          pool: null,
+          poolHistory: [],
+          poolId: null,
+        },
+        epoch: 5,
+      });
+      await expect(service.readNetwork(action)).resolves.toEqual({
+        action,
+        network: {
+          state: 'partial',
+          epoch: 5,
+          ...aggregates,
+          trend: [],
+          ...expected,
+        },
+      });
+    },
+  );
+
   it('does not accept partial captures in the protected sentiment read', async () => {
     const { service, readGatewayGovernance } = setup();
     readGatewayGovernance.mockReset().mockResolvedValue({

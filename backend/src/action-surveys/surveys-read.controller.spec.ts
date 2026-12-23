@@ -242,6 +242,27 @@ test('returns detail fields, estimated epoch end and platform name as plain JSON
   expect(query).not.toHaveBeenCalled();
 });
 
+test.each([5, 99])(
+  'serves the survey without a close estimate when the epoch read fails (end %i)',
+  async (end_epoch) => {
+    readGatewayGovernance.mockResolvedValue(
+      envelope({ ...definition, end_epoch }),
+    );
+    getEpoch.mockRejectedValue(new Error('down'));
+    const res = await api().get(url).expect(200);
+    expect(res.body).toMatchObject({ data: { closes_at: null } });
+  },
+);
+
+test('keeps the close estimate from a shared epoch read when a later one would fail', async () => {
+  readGatewayGovernance.mockResolvedValue(envelope(definition));
+  await api().get(url).expect(200);
+  getEpoch.mockRejectedValue(new Error('down'));
+  const res = await api().get(url).expect(200);
+  expect(res.body).toMatchObject({ data: { closes_at: 4000 } });
+  expect(getEpoch).toHaveBeenCalledExactlyOnceWith('latest');
+});
+
 test('returns a known local owner name and a historical epoch end', async () => {
   readGatewayGovernance.mockImplementation((route: string) => {
     if (route.startsWith('dreps/'))

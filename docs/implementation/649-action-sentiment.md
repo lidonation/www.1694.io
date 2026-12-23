@@ -92,7 +92,10 @@ A gateway may explicitly publish `state: partial` with the same `action`,
 ```
 
 The public response is exactly
-`{ action, network: { state: 'partial', epoch, counts, stakeLovelace, trend } }`.
+`{ action, network: { state: 'partial', epoch, counts, stakeLovelace, trend, notCounted? } }`.
+`notCounted: { walletsWithoutDrep, votingBodyAnswers }` is present only when the
+gateway supplies both optional figures, `otherRespondents` and
+`votingBodyAnswers` ([spec](../specs/partial-sentiment-uncounted.md)).
 Both aggregate triples are required but independently nullable: null is
 unknown, never zero. Counts are nonnegative integers; stake values are canonical
 nonnegative integer lovelace strings. Both can be null when only historical
