@@ -68,6 +68,9 @@ backend:
   # (2026-12-20). Donations show only while it matches the address derived from that key.
   votingCenterVerifiedDonationDestination: "mainnet:addr1vxvp5jm0sxgcxu097sv7l2aq8924sq9mec35ayf337e53aqczsy6f"
 
+frontend:
+  sitemapEnabled: true
+
 queue:
   # Mainnet only: preview draws English OG images alone.
   ogTranslationsEnabled: true

@@ -24,7 +24,9 @@ the `SITE_ORIGIN` host. Preview stays 404, whatever the setting says.
    `curl --fail --max-time 20 https://www.1694.io/robots.txt > /tmp/1694-robots-before.txt`
 2. Deploy (the migration creates `sitemap_files`) and check on the queue
    dashboard that the `sitemap` queue job succeeded.
-3. Turn on the `sitemap` setting on Mainnet (`SITEMAP_ENABLED`).
+3. Turn on the `sitemap` setting on Mainnet: `frontend.sitemapEnabled: true` in
+   `chart/values.prod.yaml`, which sets `SITEMAP_ENABLED` on the website. A
+   published App settings revision that names `sitemap` wins over it.
 4. Run the check:
    `python3 ci/check-production-sitemap.py --baseline-robots /tmp/1694-robots-before.txt`.
    It reads every sitemap file, then up to 50 pages from each, and compares the
