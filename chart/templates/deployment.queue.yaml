@@ -84,6 +84,24 @@ spec:
               value: "postgresql://$(DATABASE_USERNAME):$(DATABASE_PASSWORD)@www-1694-cnpg-pooler:5432/$(DATABASE_NAME)"
             {{- /* Live settings (#806). A job's own secrets are added when that job moves here. */}}
             {{- include "www-1694.runtimeSettingsEnv" . | nindent 12 }}
+            {{- if .Values.backend.adderNotificationsEnabled }}
+            {{- /* Chat delivery (#810): only what sending needs. Linking stays in the backend. */}}
+            {{- $network := .Values.cardanoApi.network }}
+            - name: NOTIFICATION_SITE_ORIGIN
+              value: {{ include "www-1694.notificationSiteOrigin" . | quote }}
+            - name: NOTIFICATION_TELEGRAM_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ printf "%s-notifications-%s" .Chart.Name $network | quote }}
+                  key: NOTIFICATION_TELEGRAM_BOT_TOKEN
+            - name: NOTIFICATION_DISCORD_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ printf "%s-notifications-%s" .Chart.Name $network | quote }}
+                  key: NOTIFICATION_DISCORD_BOT_TOKEN
+                  optional: true
+            {{- include "www-1694.signalEnv" . | nindent 12 }}
+            {{- end }}
             - name: BUDGET_UPSTREAM_SYNC_ENABLED
               value: {{ .Values.queue.budgetUpstreamSyncEnabled | default false | quote }}
             - name: EKKLESIA_API_URL

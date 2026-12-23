@@ -91,7 +91,7 @@ spec:
             - name: ADDER_NETWORK_MAGIC
               value: {{ required "Adder notifications require cardanoApi.network preview or mainnet" (get (dict "preview" "2" "mainnet" "764824073") $network) | quote }}
             - name: NOTIFICATION_SITE_ORIGIN
-              value: {{ get (dict "preview" "https://preview.1694.io" "mainnet" "https://www.1694.io") $network | quote }}
+              value: {{ include "www-1694.notificationSiteOrigin" . | quote }}
             {{- $secret := printf "%s-notifications-%s" .Chart.Name $network }}
             {{- range $key := list "ADDER_NOTIFICATION_WEBHOOK_SECRET" "NOTIFICATION_TELEGRAM_BOT_TOKEN" "NOTIFICATION_TELEGRAM_BOT_USERNAME" "NOTIFICATION_TELEGRAM_WEBHOOK_SECRET" }}
             - name: {{ $key }}
@@ -109,16 +109,7 @@ spec:
                   key: {{ $key }}
                   optional: true
             {{- end }}
-            {{- /* Signal stays off until the chart runs signal-cli for this network. */}}
-            {{- if .Values.signalCli.enabled }}
-            - name: NOTIFICATION_SIGNAL_RPC_URL
-              value: {{ printf "http://%s-signal-cli:8080" .Chart.Name | quote }}
-            - name: NOTIFICATION_SIGNAL_NUMBER
-              valueFrom:
-                secretKeyRef:
-                  name: {{ $secret | quote }}
-                  key: NOTIFICATION_SIGNAL_NUMBER
-            {{- end }}
+            {{- include "www-1694.signalEnv" . | nindent 12 }}
             {{- end }}
             {{- with .Values.backend.votingCenterWalletSecret }}
             - name: VOTING_CENTER_PLATFORM_PAYMENT_KEY

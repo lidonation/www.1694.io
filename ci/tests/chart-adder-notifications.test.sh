@@ -33,8 +33,14 @@ check_network() {
     grep -A5 "name: $key" "$scratch/on" | grep -q "name: \"www-1694-notifications-$network\""
     grep -A5 "name: $key" "$scratch/on" | grep -q 'optional: true'
   done
-  # The on/off switch reaches the queue pods as a live setting (#806); credentials do not.
-  [ "$(awk '/^# Source: /{source=$3} /name: (ADDER_NETWORK|ADDER_NOTIFICATION_WEBHOOK|NOTIFICATION_TELEGRAM_|NOTIFICATION_DISCORD_)/{print source}' "$scratch/on" | sort -u)" = 'www-1694/templates/deployment.backend.yaml' ]
+  # The queue pods send the messages (#810): they hold the bot tokens and the link origin,
+  # and nothing that only linking or the Adder webhook needs.
+  awk '/^# Source: /{on=($3=="www-1694/templates/deployment.queue.yaml")} on' "$scratch/on" > "$scratch/queue"
+  [ "$(grep -Eo 'name: (ADDER_NETWORK|ADDER_NOTIFICATION_WEBHOOK|NOTIFICATION_)[A-Z_]*' "$scratch/queue" | sort | xargs)" = \
+    'name: NOTIFICATION_DISCORD_BOT_TOKEN name: NOTIFICATION_SITE_ORIGIN name: NOTIFICATION_TELEGRAM_BOT_TOKEN' ]
+  grep -A1 'name: NOTIFICATION_SITE_ORIGIN' "$scratch/queue" | grep -q "value: \"$site\""
+  grep -A4 'name: NOTIFICATION_TELEGRAM_BOT_TOKEN' "$scratch/queue" | grep -q "name: \"www-1694-notifications-$network\""
+  grep -A5 'name: NOTIFICATION_DISCORD_BOT_TOKEN' "$scratch/queue" | grep -q 'optional: true'
 }
 
 check_network preview 2 https://preview.1694.io -f chart/values.contabo.yaml
@@ -163,6 +169,9 @@ check_signal() {
   fi
   grep -A1 'name: NOTIFICATION_SIGNAL_RPC_URL' "$scratch/signal" | grep -q 'value: "http://www-1694-signal-cli:8080"'
   grep -A4 'name: NOTIFICATION_SIGNAL_NUMBER' "$scratch/signal" | grep -q "name: \"www-1694-notifications-$network\""
+  # The backend links and tests; the queue pods send and read replies (#810).
+  [ "$(awk '/^# Source: /{source=$3} /name: NOTIFICATION_SIGNAL_(RPC_URL|NUMBER)$/{print source}' "$scratch/signal" | sort | uniq -c | xargs)" = \
+    '2 www-1694/templates/deployment.backend.yaml 2 www-1694/templates/deployment.queue.yaml' ]
   # A backup Secret, when present, restores the account onto an empty volume only.
   grep -A3 "secretName: \"www-1694-signal-backup-$network\"" "$scratch/signal-cli" | grep -q 'optional: true'
   grep -Fq 'tar -xzf /restore/signal-cli-data.tar.gz -C /state' "$scratch/signal-cli"
