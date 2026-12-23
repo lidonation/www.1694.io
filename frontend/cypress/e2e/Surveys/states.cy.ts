@@ -28,7 +28,11 @@ describe('Public survey detail', () => {
     cy.contains('h1', 'Preview fixture').should('be.visible');
     cy.contains('h3', '1. Should we continue?').should('be.visible');
     cy.contains('dt', 'Recorded in').should('not.be.visible');
-    cy.get('#survey-record > summary').focus();
+    // Cypress does not count a summary as focusable, though the browser does.
+    cy.get<HTMLElement>('#survey-record > summary').then(([summary]) =>
+      summary.focus(),
+    );
+    cy.focused().should('contain.text', 'On-chain record');
     cy.press(Cypress.Keyboard.Keys.ENTER);
     cy.contains('dt', 'Recorded in').should('be.visible');
     cy.contains('summary', 'Question methods').click();
