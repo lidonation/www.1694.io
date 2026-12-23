@@ -24,7 +24,7 @@ import {
   donationLovelace,
   DRAFT_REVIEW_MS,
   errorCode,
-  MAX_WALLET_UTXOS,
+  spendableUtxos,
   submitSignedVotingFees,
   type FeeState,
   type FeeSelection,
@@ -279,7 +279,7 @@ export function DrepBatch({
         ]);
         return {
           changeAddress,
-          utxos: (utxos ?? []).slice(0, MAX_WALLET_UTXOS),
+          utxos: spendableUtxos(utxos),
         };
       } catch {
         return undefined;

@@ -221,6 +221,8 @@
       "walletFailed": "Could not connect to the wallet on this network.",
       "cip95Required": "Choose a wallet with CIP-95 governance signing enabled for this role.",
       "prepareFailed": "Could not prepare your answer. Check your wallet and try again.",
+      "fundsInsufficient": "Paying the fee needs ADA held without tokens, and this wallet does not have enough. Send yourself 5 ADA on its own, wait for it to confirm, then try again.",
+      "fundsUnconfirmed": "Some of this wallet’s ADA is not confirmed yet. Wait a minute for your last transaction, refresh your wallet, then try again.",
       "closed": "This survey no longer accepts answers.",
       "declined": "Your wallet did not sign. Nothing was submitted.",
       "signFailed": "Could not complete signing or submission.",
