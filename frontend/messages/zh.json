@@ -1135,7 +1135,8 @@
         "totals": "{total, plural, other {迄今共 <b>#</b> 条报告或建议}}：<b>{open}</b> 条未关闭，<b>{closed}</b> 条已关闭",
         "seeAll": "查看我们正在构建的内容",
         "updated": "更新于 {date}",
-        "figuresUnavailable": "目前无法显示项目数据。"
+        "figuresUnavailable": "目前无法显示项目数据。",
+        "pageInvalid": "请输入不含空格的地址。"
       }
     },
     "sitemap": "网站地图",

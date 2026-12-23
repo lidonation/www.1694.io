@@ -1135,7 +1135,8 @@
         "totals": "{total, plural, one {<b>#</b> report or request so far} other {<b>#</b> reports or requests so far}}: <b>{open}</b> open, <b>{closed}</b> closed",
         "seeAll": "See what we're building",
         "updated": "Updated {date}",
-        "figuresUnavailable": "Project figures are not available right now."
+        "figuresUnavailable": "Project figures are not available right now.",
+        "pageInvalid": "Enter an address without spaces."
       }
     },
     "sitemap": "Sitemap",

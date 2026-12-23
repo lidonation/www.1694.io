@@ -1135,7 +1135,8 @@
         "totals": "{total, plural, one {Ripoti au ombi <b>#</b> hadi sasa} other {Ripoti au maombi <b>#</b> hadi sasa}}: <b>{open}</b> wazi, <b>{closed}</b> zimefungwa",
         "seeAll": "Tazama tunachojenga",
         "updated": "Imesasishwa {date}",
-        "figuresUnavailable": "Takwimu za mradi hazipatikani kwa sasa."
+        "figuresUnavailable": "Takwimu za mradi hazipatikani kwa sasa.",
+        "pageInvalid": "Weka anwani isiyo na nafasi."
       }
     },
     "sitemap": "Ramani ya tovuti",

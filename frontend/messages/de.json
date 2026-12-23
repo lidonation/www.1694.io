@@ -1135,7 +1135,8 @@
         "totals": "{total, plural, one {<b>#</b> Meldung oder Wunsch bisher} other {<b>#</b> Meldungen oder Wünsche bisher}}: <b>{open}</b> offen, <b>{closed}</b> geschlossen",
         "seeAll": "Ansehen, woran wir bauen",
         "updated": "Aktualisiert am {date}",
-        "figuresUnavailable": "Projektzahlen sind gerade nicht verfügbar."
+        "figuresUnavailable": "Projektzahlen sind gerade nicht verfügbar.",
+        "pageInvalid": "Geben Sie eine Adresse ohne Leerzeichen ein."
       }
     },
     "sitemap": "Seitenübersicht",

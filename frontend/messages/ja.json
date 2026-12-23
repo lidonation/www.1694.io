@@ -1135,7 +1135,8 @@
         "totals": "{total, plural, other {これまでの報告・要望 <b>#</b> 件}}：未完了 <b>{open}</b>、完了 <b>{closed}</b>",
         "seeAll": "開発の様子を見る",
         "updated": "{date} 更新",
-        "figuresUnavailable": "現在、プロジェクトの数値を表示できません。"
+        "figuresUnavailable": "現在、プロジェクトの数値を表示できません。",
+        "pageInvalid": "空白を含まないアドレスを入力してください。"
       }
     },
     "sitemap": "サイトマップ",

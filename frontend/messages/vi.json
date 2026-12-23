@@ -1135,7 +1135,8 @@
         "totals": "{total, plural, other {<b>#</b> báo cáo hoặc đề xuất đến nay}}: <b>{open}</b> đang mở, <b>{closed}</b> đã đóng",
         "seeAll": "Xem chúng tôi đang xây dựng gì",
         "updated": "Cập nhật {date}",
-        "figuresUnavailable": "Hiện chưa có số liệu dự án."
+        "figuresUnavailable": "Hiện chưa có số liệu dự án.",
+        "pageInvalid": "Nhập địa chỉ không có khoảng trắng."
       }
     },
     "sitemap": "Sơ đồ trang web",

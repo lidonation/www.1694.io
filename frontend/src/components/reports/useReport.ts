@@ -38,6 +38,8 @@ const emailSchema = z.email();
 export const validEmail = (value: string) =>
   emailSchema.safeParse(value.trim()).success;
 
+export const validPage = (value: string) => !/\s/.test(value.trim());
+
 /**
  * The draft, its receipt and the recovery of an uncertain attempt. Kept outside
  * the drawer, so closing it loses nothing.
@@ -159,6 +161,7 @@ export function useReport() {
     if (
       !form.title.trim() ||
       !form.details.trim() ||
+      !validPage(form.page) ||
       (email && !validEmail(email))
     ) {
       setPhase('invalid');

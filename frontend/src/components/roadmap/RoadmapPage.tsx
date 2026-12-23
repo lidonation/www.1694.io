@@ -352,11 +352,11 @@ export function RoadmapPage() {
         </div>
         <ReportButton />
       </div>
-      {data ? (
+      {data && (
         <Figures data={data.data} today={data.refreshedAt.slice(0, 10)} />
-      ) : isPending ? (
-        <p role="status">{t('loading')}</p>
-      ) : (
+      )}
+      {isPending && <p role="status">{t('loading')}</p>}
+      {!data && !isPending && (
         <StatePanel
           title={t('unavailableTitle')}
           headingLevel={2}

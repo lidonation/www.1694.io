@@ -15,7 +15,7 @@ import { useOpenWork } from '@/components/roadmap/projectActivity';
 import { readTotals, reportTotalsKey, send } from './reportApi';
 import { similarWork } from './similarWork';
 import { Turnstile } from './Turnstile';
-import { validEmail, type Report } from './useReport';
+import { validEmail, validPage, type Report } from './useReport';
 
 export const useReportTotals = () =>
   useQuery({
@@ -132,9 +132,9 @@ function SimilarWork({ summary }: { summary: string }) {
           <p className="type-label text-text-primary">{t('similar')}</p>
           <ul className="list-disc space-y-1 ps-5 pt-1">
             {similar.map(({ title, url }) => (
-              <li key={url} lang="en">
+              <li key={url}>
                 <Link href={url} external>
-                  {title}
+                  <span lang="en">{title}</span>
                 </Link>
               </li>
             ))}
@@ -230,6 +230,7 @@ export function ReportForm({ report }: { report: Report }) {
         autoComplete="off"
         readOnly={locked}
         value={form.page}
+        error={invalid && !validPage(form.page) ? t('pageInvalid') : undefined}
         onChange={(event) => update({ page: event.target.value })}
       />
       {followUpEnabled && (

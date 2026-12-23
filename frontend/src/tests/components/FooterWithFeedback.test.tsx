@@ -224,6 +224,13 @@ test('keeps a refused draft, sends it again with a new check, and links only a p
   view((path, body) => (path === '/status' ? status() : send(body)));
   let dialog = await openForm();
   fill(dialog);
+  type(dialog, 'Page address (optional)', 'the DRep list');
+  await submit(dialog);
+  expect(
+    await dialog.findByText('Enter an address without spaces.'),
+  ).toBeVisible();
+  expect(send).not.toHaveBeenCalled();
+  type(dialog, 'Page address (optional)', '/en/dreps/list');
   await submit(dialog);
   const alert = await dialog.findByRole('alert');
   expect(alert).toHaveTextContent('up to 3 links');

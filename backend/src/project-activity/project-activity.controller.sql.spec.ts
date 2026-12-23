@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { ServiceUnavailableException } from '@nestjs/common';
+import type { Response } from 'express';
 import { DataSource } from 'typeorm';
 import { expect, test, vi } from 'vitest';
 import { ProjectActivity1797200000000 } from '../migrations/1797200000000-ProjectActivity';
@@ -22,15 +23,22 @@ test.skipIf(!url)(
       await runner.query(`CREATE SCHEMA ${schema}`);
       await new ProjectActivity1797200000000().up(runner);
       const api = new ProjectActivityController(db);
-      await expect(api.page()).rejects.toThrow(ServiceUnavailableException);
+      const setHeader = vi.fn();
+      const res = { setHeader } as unknown as Response;
+      await expect(api.page(res)).rejects.toThrow(ServiceUnavailableException);
+      expect(setHeader).not.toHaveBeenCalled();
       await db.query(
         `INSERT INTO project_activity (page, summary, work, refreshed_at)
          VALUES ('{"a":1}', '{"b":2}', '[3]', '2026-12-23T10:00:00Z')`,
       );
       const refreshedAt = new Date('2026-12-23T10:00:00Z');
-      expect(await api.page()).toEqual({ refreshedAt, data: { a: 1 } });
-      expect(await api.summary()).toEqual({ refreshedAt, data: { b: 2 } });
-      expect(await api.work()).toEqual({ refreshedAt, data: [3] });
+      expect(await api.page(res)).toEqual({ refreshedAt, data: { a: 1 } });
+      expect(await api.summary(res)).toEqual({ refreshedAt, data: { b: 2 } });
+      expect(await api.work(res)).toEqual({ refreshedAt, data: [3] });
+      expect(setHeader).toHaveBeenCalledWith(
+        'Cache-Control',
+        'public, max-age=60',
+      );
       expect(fetchMock).not.toHaveBeenCalled();
     } finally {
       vi.unstubAllGlobals();
