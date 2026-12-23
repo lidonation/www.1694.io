@@ -29,6 +29,8 @@ export class JobSchedulerService implements OnModuleInit {
     private readonly budgetUpstreamSyncQueue: BudgetScheduledQueue,
     @InjectQueue(Queues.SITEMAP)
     private readonly sitemapQueue: ScheduledQueue,
+    @InjectQueue(Queues.PROJECT_ACTIVITY)
+    private readonly projectActivityQueue: ScheduledQueue,
     @Inject(RETIRED_QUEUE_OPENER)
     private readonly openRetired: RetiredQueueOpener,
   ) {}
@@ -49,6 +51,7 @@ export class JobSchedulerService implements OnModuleInit {
       [Queues.WALLET_LINK_PROOF]: this.walletLinkProofQueue,
       [Queues.BUDGET_UPSTREAM_SYNC]: this.budgetUpstreamSyncQueue,
       [Queues.SITEMAP]: this.sitemapQueue,
+      [Queues.PROJECT_ACTIVITY]: this.projectActivityQueue,
     };
     for (const job of schedules) {
       const queue = queues[job.queue];

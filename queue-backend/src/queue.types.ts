@@ -1,5 +1,6 @@
 export enum Queues {
   SITEMAP = 'sitemap',
+  PROJECT_ACTIVITY = 'project-activity',
   BUDGET_SNAPSHOTS = 'budget-snapshots',
   WALLET_LINK_PROOF = 'wallet-link-proof',
   BUDGET_UPSTREAM_SYNC = 'budget-upstream-sync',

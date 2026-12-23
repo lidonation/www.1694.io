@@ -1,0 +1,247 @@
+import { randomUUID } from 'node:crypto';
+import { Logger } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { ProjectActivity1797200000000 } from '../../../backend/src/migrations/1797200000000-ProjectActivity';
+import { readProject } from './project-activity.source';
+import { ProjectActivityWorker } from './project-activity.worker';
+
+const web = 'https://gitlab.2lovelaces.io/voltaire/www.1694.io/-';
+const now = new Date('2026-12-23T12:00:00Z');
+const issue = (iid: number, title: string, extra: object = {}) => ({
+  iid,
+  title,
+  web_url: `${web}/issues/${iid}`,
+  state: 'opened',
+  confidential: false,
+  created_at: '2026-12-01T10:00:00Z',
+  closed_at: null as string | null,
+  labels: [] as string[],
+  milestone: null as object | null,
+  ...extra,
+});
+const change = (iid: number, title: string, merged_at: string) => ({
+  iid,
+  title,
+  web_url: `${web}/merge_requests/${iid}`,
+  merged_at,
+});
+const milestone = {
+  iid: 9,
+  title: 'Rich previews',
+  state: 'active',
+  web_url: `${web}/milestones/9`,
+};
+let lists: Record<string, object[]>;
+let status: number;
+const fetchMock = vi.fn((address: string, _options: RequestInit) => {
+  const { pathname, searchParams } = new URL(address);
+  const rows = lists[pathname.split('/').at(-1)];
+  const page = Number(searchParams.get('page'));
+  const last = Math.ceil(rows.length / 2) || 1;
+  return Response.json(rows.slice((page - 1) * 2, page * 2), {
+    status,
+    headers: { 'x-next-page': page < last ? String(page + 1) : '' },
+  });
+});
+
+beforeEach(() => {
+  status = 200;
+  lists = {
+    issues: [
+      issue(1, 'Build a page', { labels: ['status::In Progress'], milestone }),
+      issue(2, 'Private budget line', { confidential: true, milestone }),
+      issue(3, 'No visibility given', { confidential: undefined }),
+      issue(4, 'Fix a security hole in login'),
+      issue(5, 'Closed work', {
+        state: 'closed',
+        closed_at: '2026-12-05T09:00:00Z',
+        milestone,
+      }),
+      issue(6, 'Reviewed work', { labels: ['status::In Review'] }),
+      issue(7, 'Later work'),
+    ],
+    merge_requests: [
+      change(
+        1,
+        'feat(feeds)!: name DReps in moves (#12)',
+        '2026-12-23T09:00:00Z',
+      ),
+      change(2, 'fix: keep the filter', '2026-12-22T09:00:00Z'),
+      change(3, 'chore(release): merge v2 back', '2026-12-22T09:00:00Z'),
+      change(4, 'fix(auth): close a Vulnerability', '2026-12-22T09:00:00Z'),
+      change(5, 'feat: older page', '2026-09-20T09:00:00Z'),
+      change(6, 'feature flags tidy', '2026-12-20T09:00:00Z'),
+      change(7, 'feat: newest page', '2026-12-23T11:00:00Z'),
+    ],
+    releases: [
+      {
+        tag_name: 'v2.49.0',
+        released_at: '2026-12-23T08:00:00Z',
+        upcoming_release: false,
+        _links: { self: `${web}/releases/v2.49.0` },
+      },
+    ],
+    pipelines: [
+      ['success', 'push', 3],
+      ['failed', 'push', 2],
+      ['running', 'push', 4],
+      ['success', 'merge_request_event', 1],
+    ].map(([state, source, id]) => ({
+      id,
+      status: state,
+      source,
+      created_at: '2026-12-23T08:00:00Z',
+      web_url: `${web}/pipelines/${id}`,
+    })),
+  };
+  fetchMock.mockClear();
+  vi.stubGlobal('fetch', fetchMock);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe('public project data', () => {
+  test('keeps only public, visitor-facing records and sends no credentials', async () => {
+    const { page, summary, work } = await readProject(now);
+    expect(page.changes).toEqual([
+      {
+        kind: 'new',
+        title: 'Newest page',
+        url: `${web}/merge_requests/7`,
+        on: '2026-12-23',
+      },
+      {
+        kind: 'new',
+        title: 'Name DReps in moves',
+        url: `${web}/merge_requests/1`,
+        on: '2026-12-23',
+      },
+      expect.objectContaining({ kind: 'fixed', title: 'Keep the filter' }),
+      expect.objectContaining({ title: 'Older page' }),
+    ]);
+    expect(work.map(({ title, status }) => [title, status])).toEqual([
+      ['Build a page', 'progress'],
+      ['Reviewed work', 'review'],
+      ['Later work', 'planned'],
+    ]);
+    expect(page.work).toEqual(work);
+    expect(page.issues).toHaveLength(4);
+    expect(page.milestones).toEqual([
+      {
+        title: 'Rich previews',
+        url: `${web}/milestones/9`,
+        open: 1,
+        closed: 1,
+      },
+    ]);
+    expect(page.releases).toEqual([
+      { name: 'v2.49.0', url: `${web}/releases/v2.49.0`, on: '2026-12-23' },
+    ]);
+    expect(page.checks.map(({ passed }) => passed)).toEqual([true, false]);
+    expect(summary).toMatchObject({ new: 2, fixed: 1, active: 2 });
+    expect(summary.latest).toHaveLength(3);
+    expect(summary.weeks).toHaveLength(13);
+    expect(summary.weeks.at(-1)).toBe(3);
+
+    const stored = JSON.stringify({ page, summary, work });
+    for (const hidden of ['Private', 'visibility', 'security', 'Vulnerability'])
+      expect(stored).not.toContain(hidden);
+    for (const [address, options] of fetchMock.mock.calls) {
+      expect(address).toMatch(
+        /^https:\/\/gitlab\.2lovelaces\.io\/api\/v4\/projects\/voltaire%2Fwww\.1694\.io\//,
+      );
+      const headers = new Headers(options.headers);
+      for (const name of ['private-token', 'authorization', 'cookie'])
+        expect(headers.has(name)).toBe(false);
+      expect(address).not.toMatch(/token/i);
+      expect(options.redirect).toBe('error');
+    }
+  });
+
+  test.each([
+    ['a refused read', () => (status = 401)],
+    ['an empty list', () => (lists.issues = [])],
+    [
+      'an address outside the project',
+      () =>
+        (lists.issues = [
+          issue(1, 'Elsewhere', { web_url: 'https://example.com/1' }),
+        ]),
+    ],
+  ])('%s fails the refresh', async (_name, arrange) => {
+    arrange();
+    await expect(readProject(now)).rejects.toThrow();
+  });
+});
+
+describe('project activity worker', () => {
+  test('a failed refresh fails its job and writes nothing', async () => {
+    const logged = vi.spyOn(Logger.prototype, 'error').mockReturnValue();
+    status = 503;
+    const db = { query: vi.fn() };
+    await expect(
+      new ProjectActivityWorker(db as never, {} as never).process(),
+    ).rejects.toThrow();
+    expect(db.query).not.toHaveBeenCalled();
+    expect(logged).toHaveBeenCalledOnce();
+  });
+
+  test('boot queues one shared run', async () => {
+    const add = vi.fn();
+    await new ProjectActivityWorker(
+      {} as never,
+      { add } as never,
+    ).onModuleInit();
+    expect(add).toHaveBeenCalledWith(
+      'project-activity-job',
+      {},
+      expect.objectContaining({
+        deduplication: { id: 'project-activity-boot' },
+      }),
+    );
+  });
+});
+
+const url = process.env.BUDGET_TEST_DATABASE_URL;
+test.skipIf(!url)(
+  'keeps the last good copy after a failure and never goes back in time',
+  async () => {
+    const schema = `activity_${randomUUID().replaceAll('-', '')}`;
+    const db = await new DataSource({
+      type: 'postgres',
+      url,
+      extra: { options: `-c search_path=${schema}` },
+    }).initialize();
+    const runner = db.createQueryRunner();
+    const saved = (): Promise<{ work: object[]; refreshed_at: Date }[]> =>
+      db.query('SELECT * FROM project_activity');
+    vi.spyOn(Logger.prototype, 'error').mockReturnValue();
+    try {
+      await runner.query(`CREATE SCHEMA ${schema}`);
+      const migration = new ProjectActivity1797200000000();
+      await migration.up(runner);
+      const worker = new ProjectActivityWorker(db, {} as never);
+      await worker.process();
+      const first = await saved();
+      expect(first).toHaveLength(1);
+      expect(first[0].work).toHaveLength(3);
+      status = 500;
+      await expect(worker.process()).rejects.toThrow();
+      expect(await saved()).toEqual(first);
+      status = 200;
+      await worker.process();
+      expect((await saved())[0].refreshed_at.valueOf()).toBeGreaterThan(
+        first[0].refreshed_at.valueOf(),
+      );
+      await db.query("UPDATE project_activity SET refreshed_at = '2999-01-01'");
+      const newer = await saved();
+      await worker.process();
+      expect(await saved()).toEqual(newer);
+      await migration.down(runner);
+    } finally {
+      await runner.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+      await runner.release();
+      await db.destroy();
+    }
+  },
+);
