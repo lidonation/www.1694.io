@@ -961,7 +961,9 @@ test_cardano_quota:
     - node --test ci/tests/browser-runner.test.mjs
     - node --test --test-concurrency=6 ci/tests/scheduler-migration.test.mjs
     - pnpm --dir backend test --maxWorkers=6
-    - pnpm --dir backend exec vitest run --config test/vitest-e2e.config.mts test/entity-claims.e2e-spec.ts test/constitution.e2e-spec.ts
+    # The feedback suite sends through the queue's mail code (#812), so its shared copies come first.
+    - pnpm --dir queue-backend shared
+    - pnpm --dir backend exec vitest run --config test/vitest-e2e.config.mts test/entity-claims.e2e-spec.ts test/constitution.e2e-spec.ts test/community-feedback.e2e-spec.ts
     - pnpm --dir backend exec tsc --project tsconfig.prod.json --noEmit
     # The notice jobs' SQL suites (#811); each creates and drops its own schema.
     - ADDER_TEST_DATABASE_URL=postgres://postgres@postgres:5432/postgres pnpm --dir queue-backend test --maxWorkers=6
