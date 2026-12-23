@@ -354,6 +354,25 @@ describe.skipIf(!url)('mail sent by the queue', () => {
       expect(mail).toHaveBeenCalledTimes(3);
     });
 
+    it('waits for the rest of the batch when one message hits a database error', async () => {
+      for (const n of [1, 2, 3]) await report(`m${n}@example.test`);
+      let finished = 0;
+      mail.mockImplementation(async () => {
+        await new Promise((done) => setTimeout(done, 20));
+        finished++;
+      });
+      const transaction = vi
+        .spyOn(db, 'transaction')
+        .mockRejectedValueOnce(
+          Object.assign(new Error('m1@example.test'), { code: '40001' }),
+        );
+      expect(await failure(feedback().process())).toBe(
+        'Feedback mail: database error 40001',
+      );
+      expect(finished).toBe(2);
+      transaction.mockRestore();
+    });
+
     it('fails when a refused message used its last attempt', async () => {
       mail.mockRejectedValue(new MailRefused());
       await report('first@example.test');
