@@ -233,7 +233,6 @@
       "feeSponsored": "Network fee (1694.io pays): {amount} ADA",
       "changeFee": "Change fee options",
       "sign": "Sign and submit answer",
-      "submitted": "Checking your answer transaction.",
       "chainConfirmed": "Transaction confirmed on Cardano",
       "indexing": "Your answer will appear in Responses once the survey index updates.",
       "indexed": "Your answer is now listed in Responses.",
@@ -2103,16 +2102,7 @@
     "waitingBody": "Approve or decline in your wallet. Nothing is sent until you approve."
   },
   "transactionResult": {
-    "progress": "Transaction progress",
-    "signed": "Signed in your wallet",
-    "sent": "Sent to the network",
-    "waiting": "Waiting for confirmation",
-    "transaction": "Transaction",
     "viewTransaction": "View transaction",
-    "submittedBody": "This usually takes under a minute. You can close this window; we will tell you when it is confirmed.",
-    "timedOutAlert": "We have not seen this transaction confirmed yet",
-    "timedOutBody": "It may still go through. Check it before trying again, so that you do not send it twice.",
-    "checkAgain": "Check again",
     "close": "Close",
     "reason": "Reason given",
     "unknownReason": "No reason was provided.",
@@ -2127,15 +2117,7 @@
     "rejectedAlert": "The network did not accept the transaction",
     "failedAlert": "Nothing was sent",
     "failedBody": "Nothing changed. You still delegate to {name}.",
-    "submittedTitle": "Delegation submitted",
-    "confirmedTitle": "You now delegate to {name}",
-    "confirmedAlert": "Confirmed on {network}",
-    "confirmedBody": "The profile and your voter page may take a few minutes to show it.",
-    "timedOutTitle": "Still waiting for confirmation",
     "tryAgain": "Try again",
-    "timeline": "View their timeline",
-    "confirmedNotice": "You now delegate to {name}. The profile and your voter page may take a few minutes to show it. Transaction: {hash}",
-    "timedOutNotice": "Delegation to {name} is not confirmed yet. It may still go through. Check again before trying again. Transaction: {hash}",
     "declinedNoCurrent": "Nothing was sent. You are not delegated to a DRep.",
     "failedNoCurrent": "Nothing changed. You are not delegated to a DRep."
   },
@@ -2934,7 +2916,6 @@
     "sentNotice": "A transaction was sent or its receipt is being reconciled. Clearing a draft cannot undo it. Do not submit the same update again.",
     "draftKept": "A newer or unsaved draft, or a storage problem, prevented automatic draft retirement. Your work has been kept.",
     "checking": "Checking…",
-    "check": "Check status",
     "refresh": "Refresh",
     "viewProfile": "View profile",
     "tryAgain": "Try again",
@@ -3277,12 +3258,9 @@
     "write": "Write a rationale",
     "reviewTitle": "Review your rationale",
     "hosting": "Host the rationale file",
-    "published": "Rationale published",
     "session": "Sign in to continue",
     "checking": "Checking your vote",
     "waiting": "Waiting for signing",
-    "timedOut": "Not confirmed in time",
-    "submitted": "Transaction submitted",
     "review": "Review",
     "publish": "Publish with my vote",
     "edit": "Edit text",
@@ -3292,8 +3270,6 @@
     "discard": "Discard text",
     "discardBody": "Discard this rationale? Your text will be lost.",
     "resume": "Return to Review",
-    "check": "Check transaction",
-    "viewVote": "View the vote",
     "fee": "Transaction · network fee",
     "rationale": "Rationale",
     "guidance": "Plain text or Markdown. It is shown in the language you write it in.",
@@ -3302,13 +3278,6 @@
     "nothingSent": "No vote transaction has been sent. Hosting makes the file public; the on-chain anchor is the rationale record. The wallet shows the actual network fee before approval.",
     "offline": "Download the unsigned transaction in the shared signing dialog, sign it offline and upload the signed file. Nothing is sent until you approve submission.",
     "waitingBody": "Approve the transaction in the shared signing dialog. You can decline without losing your text.",
-    "anchored": "Anchored on {network} with your {choice} vote",
-    "submittedBody": "The transaction was sent. Waiting for confirmation, not yet Published. Do not send it again.",
-    "timeoutBody": "This transaction has not been confirmed in time. Keep its identity and check again; this is not a rejection.",
-    "transaction": "View transaction",
-    "choiceYes": "Yes",
-    "choiceNo": "No",
-    "choiceAbstain": "Abstain",
     "problems": {
       "owner": "Ownership could not be confirmed. Nothing was sent.",
       "closed": "This action is closed. Your vote can no longer be re-sent. Nothing was sent.",
@@ -3440,7 +3409,6 @@
     "lessText": "Show less text",
     "noText": "This note has no text to copy. Use Edit text to write a rationale.",
     "unchanged": "Your note has not changed.",
-    "publishedUnchanged": "Your note has not changed. You can still edit or delete it under Notes.",
     "ack": "I understand that this text will be public.",
     "ackHint": "Tick “I understand that this text will be public.” to publish.",
     "imagesRemoved": "{count, plural, one {One image in the note is not included.} other {# images in the note are not included.}} A rationale is text only, and the note’s images stay private to its readers.",
@@ -6300,13 +6268,6 @@
       "sign": "Sign and submit",
       "signing": "Waiting for signing…",
       "walletPrompt": "Approve the transaction in your wallet. You can decline without losing your choice or your rationale.",
-      "confirmed": "Your vote is confirmed",
-      "recorded": "Recorded vote: {choice}.",
-      "recordedSurvey": "Recorded vote and survey answer: {choice}.",
-      "next": "Next action in your queue",
-      "queue": "Back to voting queue",
-      "submitted": "Vote submitted",
-      "uncertain": "Checking whether your vote was submitted",
       "viewSubmission": "View vote submission",
       "failed": "The transaction could not be completed",
       "closed": "This action closed while you were reviewing",
@@ -6369,7 +6330,6 @@
       "wallet": "Wallet",
       "noWallet": "Connect a CIP-95 wallet to review your batch.",
       "review": "Review transactions",
-      "transaction": "Transaction {index, number}",
       "size": "{size, number} of {limit, number} bytes",
       "fee": "Estimated fee: {fee}",
       "surveyAnswer": "Survey answer: {choice} ({source})",
@@ -6377,18 +6337,9 @@
       "anchor": "Rationale anchor: {url}",
       "reviewUnsent": "Review unsent votes",
       "back": "Back to setup",
-      "done": "Done",
       "chooseWallet": "Choose a wallet",
       "tracker": {
-        "title": "Batch transactions",
-        "witnesses": "Wallet witnesses: {count, number} of {total, number}",
-        "confirmed": "On chain: {count, number} of {total, number}",
-        "votes": "{count, plural, one {# vote} other {# votes}}",
-        "id": "Transaction ID",
-        "block": "Block hash",
-        "blockHeight": "Block #{height, number}",
-        "explorer": "Block explorer",
-        "open": "View transaction on explorer"
+        "title": "Batch transactions"
       },
       "source": {
         "linked": "Linked by action",
@@ -6397,12 +6348,10 @@
       },
       "outcome": {
         "signed": "Signed",
-        "timedOut": "Not confirmed in time",
         "held": "Signed — waiting for the earlier transaction",
         "notSent": "Not sent — review these votes again",
         "ready": "Not sent",
         "pending": "Waiting for confirmation…",
-        "confirmed": "Confirmed",
         "declined": "Declined — not sent",
         "rejected": "Rejected by the network",
         "failed": "Could not be signed — not sent"
@@ -6809,15 +6758,6 @@
         "rejected": "Rejected"
       }
     },
-    "sentVotes": {
-      "label": "Votes sent",
-      "title": "{count, plural, one {# vote sent} other {# votes sent}}",
-      "confirming": "Confirming on chain. Your ballot updates as each vote is recorded.",
-      "onChain": "All your votes are on chain.",
-      "failed": "Some votes were not recorded. Check your ballot and sign them again.",
-      "view": "View transaction {index} of {total}",
-      "dismiss": "Dismiss"
-    },
     "ballot": {
       "title": "Your ballot",
       "remove": "Remove from ballot",
@@ -7060,10 +7000,7 @@
     "metadata": "Profile metadata",
     "noProfile": "No profile attached",
     "pendingProfile": "Profile not yet published",
-    "txHash": "Transaction ID",
     "sign": "Sign and submit",
-    "checkAgain": "Check confirmation again",
-    "claim": "Claim your profile",
     "profileNotice": "Your profile is optional. Continuing with a profile publishes it publicly to IPFS before you sign. Only include information you want to make public.",
     "publishReview": "Publish profile and review",
     "skip": "Skip profile",
@@ -7093,8 +7030,6 @@
       "sending": "Sending the transaction…",
       "rejected": "The transaction was not accepted.",
       "submitted": "Submitted. Waiting for confirmation on-chain…",
-      "timedOut": "Not confirmed in time. It may still be accepted. Check again rather than sending another transaction.",
-      "registered": "You are registered as a DRep.",
       "eligible": "This wallet is ready.",
       "depositReady": "The deposit is available.",
       "reviewReady": "The transaction is ready to review."
@@ -7135,8 +7070,6 @@
     "mismatch": "This does not match your DRep ID.",
     "cancel": "Cancel",
     "close": "Close",
-    "checkAgain": "Check again",
-    "transaction": "Transaction ID: {hash}",
     "state": {
       "preparing": "Preparing retirement…",
       "waiting": "Waiting for your wallet…",
@@ -7146,8 +7079,6 @@
       "signFailed": "The transaction could not be signed.",
       "prepareFailed": "Retirement could not be prepared. Try again.",
       "rejected": "The network did not accept the transaction.",
-      "submitted": "Submitted. Waiting for the network to confirm.",
-      "timedOut": "Not confirmed in time. Check again rather than submitting another transaction.",
       "retired": "Retired on-chain. The ledger returned your deposit."
     }
   },
@@ -7391,15 +7322,11 @@
     "required": "Required",
     "copied": "Copied.",
     "copyFailed": "Could not copy.",
-    "copyLink": "Copy link",
     "linkKit": "Link kit",
     "copyBody": "Copy body.cip179",
     "copyContext": "Copy @context",
     "submitAnchor": "Then publish your anchor and submit the action with your usual tool (for example GovTool).",
     "kitUnavailable": "The link kit is not available yet. Wait for the survey to be indexed and check again.",
-    "published": "Survey published",
-    "viewSurvey": "View survey",
-    "submitted": "Survey submitted. Waiting for confirmation.",
     "backToReview": "Back to review",
     "offlineSurvey": "The survey is published only once the chain confirms the signed transaction.",
     "offlineSurveyTitle": "Sign your survey"
@@ -7761,6 +7688,281 @@
       "source": "Public repository",
       "support": "Get help",
       "translate": "Review translations"
+    }
+  },
+  "transactionPage": {
+    "metaTitle": "Transaction confirmation",
+    "status": {
+      "checking": "Checking",
+      "waiting": "Waiting",
+      "held": "Sends after the one before it",
+      "slow": "Taking longer",
+      "block": "In a block",
+      "settled": "Settled",
+      "refused": "Not accepted",
+      "dropped": "Not sent",
+      "unknown": "Cannot check"
+    },
+    "body": {
+      "checking": "We are asking the chain about this transaction.",
+      "waiting": "Cardano will pick it up in one of the next blocks, usually in under a minute.",
+      "block": "It is recorded. You can leave now. Each new block makes the record harder to undo.",
+      "settled": "It is {count} blocks deep. Nothing else is needed from you.",
+      "slow": "It may still go through, so please do not send it again. We are still checking.",
+      "refused": "The network did not accept the transaction, so no fee was taken.",
+      "unknown": "This says nothing about the transaction itself. We will keep trying."
+    },
+    "publicBody": {
+      "block": "It is recorded. Each new block makes the record harder to undo.",
+      "settled": "It is {count} blocks deep.",
+      "slow": "It is not in a block yet. We are still checking."
+    },
+    "lastKnown": "Last known: {status}",
+    "kept": {
+      "poll": "Your answers are still here.",
+      "vote": "Your ballot and published rationale are still here.",
+      "batch": "These votes are still in your ballot.",
+      "survey": "Your draft is still here.",
+      "cancellation": "Your survey is still open."
+    },
+    "retry": {
+      "sign": "Review and sign again",
+      "ballot": "Open your ballot"
+    },
+    "progress": "Transaction progress",
+    "settledAt": "Settled at {total}",
+    "blockEarlier": "Earlier block",
+    "blockLater": "Newer block",
+    "blockNumber": "Block {height, number}",
+    "slot": {
+      "waiting": "Waiting for the next block",
+      "slow": "Still waiting for a block",
+      "recorded": "Recorded here",
+      "settled": "Settled here"
+    },
+    "chip": {
+      "public": "This transaction",
+      "poll": "Your answer",
+      "vote": "Your vote",
+      "batch": "Your votes",
+      "delegation": "Your delegation",
+      "registration": "Your registration",
+      "retirement": "Your retirement",
+      "survey": "Your survey",
+      "cancellation": "Your cancellation",
+      "profile": "Your profile update",
+      "rationale": "Your rationale"
+    },
+    "lost": "{count, plural, one {Transaction {list} did not reach the chain. Its votes are still in your ballot.} other {Transactions {list} did not reach the chain. Their votes are still in your ballot.}}",
+    "leave": "You can leave this page. A small tracker follows you until this settles, and this link keeps working.",
+    "heading": {
+      "next": "What next",
+      "while": "While you wait"
+    },
+    "next": {
+      "results": {
+        "label": "See your answer in the results",
+        "hint": "Listed once the survey index updates"
+      },
+      "anotherPoll": {
+        "label": "Answer another open poll",
+        "hint": "Open to your role now"
+      },
+      "timeline": {
+        "label": "Go to your timeline",
+        "hint": "Your votes, polls and delegation"
+      },
+      "nextVote": {
+        "label": "Vote on the next action",
+        "hint": "{count, plural, one {# still needs your vote} other {# still need your vote}}"
+      },
+      "tally": {
+        "label": "See the live tally",
+        "hint": "For this governance action"
+      },
+      "drepTimeline": {
+        "label": "See your DRep timeline",
+        "hint": "Where your delegators will read it"
+      },
+      "ballot": {
+        "label": "Back to your ballot",
+        "hint": "See which actions still need your vote"
+      },
+      "delegateTimeline": {
+        "label": "See how {name} votes",
+        "hint": "Their timeline and rationales"
+      },
+      "voterPage": {
+        "label": "Go to your voter page",
+        "hint": "Your delegation history"
+      },
+      "openActions": {
+        "label": "Follow open governance actions",
+        "hint": "What is up for a vote now"
+      },
+      "drepProfile": {
+        "label": "Open your DRep profile",
+        "hint": "Updates once the DRep index catches up"
+      },
+      "votingCenter": {
+        "label": "Go to the Voting Center",
+        "hint": "See what needs your vote"
+      },
+      "note": {
+        "label": "Write a note",
+        "hint": "Introduce yourself to delegators"
+      },
+      "copySurvey": {
+        "label": "Copy the survey link",
+        "hint": "Share it with the people you want to hear from"
+      },
+      "openSurvey": {
+        "label": "Open the survey",
+        "hint": "Listed once the survey index updates"
+      },
+      "linkSurvey": {
+        "label": "Link it to a governance action",
+        "hint": "So voters find it"
+      },
+      "chooseDrep": {
+        "label": "Choose a DRep to delegate to",
+        "hint": "Compare records and rationales"
+      },
+      "cancelledSurvey": {
+        "label": "Open the cancelled survey",
+        "hint": "Shown as cancelled once the survey index updates"
+      },
+      "allSurveys": {
+        "label": "Browse all surveys",
+        "hint": "See what is open now"
+      },
+      "newSurvey": {
+        "label": "Create a new survey",
+        "hint": "Start again with your changes"
+      },
+      "action": {
+        "label": "Open the governance action",
+        "hint": "Your rationale shows once the vote index updates"
+      }
+    },
+    "receipt": {
+      "title": "Receipt",
+      "survey": "Survey",
+      "answeredAs": "Answered as",
+      "answer": "Your answer",
+      "sealed": "Sealed until the survey opens its answers",
+      "action": "Governance action",
+      "votingAs": "Voting as",
+      "vote": "Your vote",
+      "withRationale": "{choice}, with rationale",
+      "voteCount": "{count, plural, one {# vote} other {# votes}}",
+      "newDrep": "New DRep",
+      "before": "Before",
+      "nobody": "No DRep",
+      "drep": "DRep",
+      "deposit": "Refundable deposit",
+      "questions": "Questions",
+      "network": "Network",
+      "block": "Block",
+      "time": "Time",
+      "transaction": "Transaction",
+      "numbered": "Transaction {index}",
+      "copy": "Copy transaction ID",
+      "copied": "Copied",
+      "copyFailed": "Could not copy",
+      "view": "View on {explorer}"
+    },
+    "role": {
+      "drep": "DRep",
+      "spo": "Stake pool operator",
+      "committee": "Committee member",
+      "stakeholder": "Stakeholder",
+      "keyholder": "Keyholder"
+    },
+    "choice": {
+      "yes": "Yes",
+      "no": "No",
+      "abstain": "Abstain"
+    }
+  },
+  "transactionTracker": {
+    "label": "Transaction tracker",
+    "checking": "Checking the transaction",
+    "slow": "This is taking longer than usual",
+    "unknown": "We cannot check the chain right now",
+    "several": "{count, plural, one {# transaction in progress} other {# transactions in progress}}",
+    "open": "Open confirmation page",
+    "hide": "Hide tracker",
+    "showAll": "Show all transactions",
+    "count": {
+      "waiting": "Waiting for a block",
+      "slow": "Not in a block yet",
+      "block": "{count} of {total} confirmations",
+      "settled": "{total} confirmations, settled",
+      "refused": "Not on chain"
+    },
+    "title": {
+      "public": {
+        "waiting": "Waiting for a block",
+        "block": "This transaction is on chain",
+        "settled": "This transaction is settled"
+      },
+      "poll": {
+        "waiting": "Sending your answer",
+        "block": "Your answer is on chain",
+        "settled": "Your answer is settled",
+        "refused": "Your answer was not recorded"
+      },
+      "vote": {
+        "waiting": "Sending your vote",
+        "block": "Your vote is on chain",
+        "settled": "Your vote is settled",
+        "refused": "Your vote was not recorded"
+      },
+      "batch": {
+        "waiting": "{count, plural, one {Sending your vote} other {Sending your # votes}}",
+        "block": "{count, plural, one {Your vote is on chain} other {Your # votes are on chain}}",
+        "settled": "{count, plural, one {Your vote is settled} other {Your # votes are settled}}",
+        "refused": "Your votes were not recorded",
+        "partial": "Some votes were not recorded"
+      },
+      "delegation": {
+        "waiting": "Sending your delegation",
+        "block": "You now delegate to {name}",
+        "settled": "Your delegation is settled"
+      },
+      "registration": {
+        "waiting": "Sending your registration",
+        "block": "You are a registered DRep",
+        "settled": "Your registration is settled"
+      },
+      "retirement": {
+        "waiting": "Sending your retirement",
+        "block": "You are no longer a registered DRep",
+        "settled": "Your retirement is settled"
+      },
+      "survey": {
+        "waiting": "Publishing your survey",
+        "block": "Your survey is on chain",
+        "settled": "Your survey is settled",
+        "refused": "Your survey was not published"
+      },
+      "cancellation": {
+        "waiting": "Cancelling your survey",
+        "block": "Your survey is cancelled",
+        "settled": "Your cancellation is settled",
+        "refused": "Your survey was not cancelled"
+      },
+      "profile": {
+        "waiting": "Sending your profile update",
+        "block": "Your profile update is on chain",
+        "settled": "Your profile update is settled"
+      },
+      "rationale": {
+        "waiting": "Sending your rationale",
+        "block": "Your rationale is on chain",
+        "settled": "Your rationale is settled"
+      }
     }
   },
   "roadmapPage": {

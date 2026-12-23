@@ -11,6 +11,8 @@ import type { BallotEntry } from '@/services/requests/votingCenterBallot';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import { expectNoAxeViolations } from '../ui/helpers';
 import { saveRationaleDraft } from '@/lib/votingCenterRationale';
+import { findReceipt, updateTransaction } from '@/lib/transactions/receipts';
+import { HELD_FOR_MS } from '@/lib/transactions/status';
 import en from '../../../../messages/en.json';
 
 const api = vi.hoisted(() => ({
@@ -18,6 +20,12 @@ const api = vi.hoisted(() => ({
   put: vi.fn(),
   post: vi.fn(),
   entries: [] as BallotEntry[],
+}));
+const push = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<object>()),
+  useRouter: () => ({ push, replace: vi.fn(), prefetch: vi.fn() }),
+  useParams: () => ({ locale: 'en' }),
 }));
 vi.mock('@/services/axiosInstance', () => ({ default: api }));
 vi.mock('@/auth/governanceSession', async (importOriginal) => ({
@@ -84,6 +92,8 @@ function groups(votes: BallotEntry[]) {
   }));
 }
 beforeEach(() => {
+  localStorage.clear();
+  push.mockClear();
   api.entries = [];
   api.get.mockImplementation(async (url: string) =>
     url === '/voting-center/queue'
@@ -499,89 +509,122 @@ test('refuses to review while the same voter has a lock in another tab', async (
   expect(enable).not.toHaveBeenCalled();
 });
 
-test.each([
-  ['declined', 'Not sent — review these votes again', 0],
-  ['confirmed', 'Confirmed', 2],
-])(
-  'a transaction that spends earlier change is held and is sent only after that one is confirmed (%s)',
-  async (first, expected, submissions) => {
-    const signTx = vi.fn().mockResolvedValue('cafe');
-    if (first === 'declined') signTx.mockRejectedValueOnce({ code: 2 });
-    vi.stubGlobal('cardano', {
-      fixture: {
-        name: 'Fixture',
-        enable: async () => ({
-          signTx,
-          getChangeAddress: async () => 'addr_test',
-          getUtxos: async () => [],
-        }),
-      },
-    });
-    mockLocks({});
-    api.entries = [vote(1), vote(2)];
-    const hashes = ['a'.repeat(64), 'b'.repeat(64)];
-    const order: string[] = [];
-    api.get.mockImplementation(async (url: string) => {
-      if (url === '/voting-center/queue') return chainFixture();
-      if (!url.includes('/fees/')) return { data: { entries: api.entries } };
-      const txHash = url.split('/').at(-1)!;
-      order.push(`confirmed ${txHash[0]}`);
-      return { data: { txHash, state: 'confirmed' } };
-    });
-    api.post.mockImplementation(
-      async (url: string, body: { votes: BallotEntry[]; txHash: string }) => {
-        if (url.endsWith('/fees/submit')) {
-          order.push(`submit ${body.txHash[0]}`);
-          return { data: { txHash: body.txHash, state: 'submitted' } };
-        }
-        if (url.endsWith('/remove')) return { data: { entries: [] } };
-        return {
-          data: {
-            remaining: 0,
-            groups: groups(body.votes).map((group, index) => ({
-              ...group,
-              waitsFor: index === 1 ? 0 : undefined,
-              draft: {
-                mode: 'self-pay',
-                txHash: hashes[index],
-                unsignedTx: 'cafe',
-                feeLovelace: '200000',
-              },
-            })),
-          },
-        };
-      },
-    );
-    wrap(
-      <DrepBatch credential="one" actions={[]} ballotEntries={api.entries} />,
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
-    await walkBatch();
+const chained = ['a'.repeat(64), 'b'.repeat(64)];
+/** Two built transactions, the second spending the change of the first. */
+async function signChained(signTx: unknown, submit = vi.fn()) {
+  vi.stubGlobal('cardano', {
+    fixture: {
+      name: 'Fixture',
+      enable: async () => ({
+        signTx,
+        getChangeAddress: async () => 'addr_test',
+        getUtxos: async () => [],
+      }),
+    },
+  });
+  mockLocks({});
+  api.entries = [vote(1), vote(2)];
+  api.post.mockImplementation(
+    async (url: string, body: { votes: BallotEntry[]; txHash: string }) => {
+      if (url.endsWith('/fees/submit')) {
+        submit(body.txHash);
+        return { data: { txHash: body.txHash, state: 'submitted' } };
+      }
+      return {
+        data: {
+          remaining: 0,
+          groups: groups(body.votes).map((group, index) => ({
+            ...group,
+            waitsFor: index === 1 ? 0 : undefined,
+            draft: {
+              mode: 'self-pay',
+              txHash: chained[index],
+              unsignedTx: 'cafe',
+              feeLovelace: '200000',
+            },
+          })),
+        },
+      };
+    },
+  );
+  wrap(<DrepBatch credential="one" actions={[]} ballotEntries={api.entries} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
+  await walkBatch();
+  expect(
+    await screen.findByText(
+      'Transaction 2 can only be sent after transaction 1 is confirmed.',
+    ),
+  ).toBeInTheDocument();
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Sign all transactions' }),
+  );
+  return submit;
+}
+
+test('a batch that never left stays in the dialog and opens no page', async () => {
+  const signTx = vi
+    .fn()
+    .mockRejectedValueOnce({ code: 2 })
+    .mockResolvedValue('cafe');
+  const submit = await signChained(signTx);
+  await vi.waitFor(() => {
+    const second = document.querySelector('[data-batch-group="2"]');
     expect(
-      await screen.findByText(
-        'Transaction 2 can only be sent after transaction 1 is confirmed.',
+      within(second as HTMLElement).getByText(
+        'Not sent — review these votes again',
       ),
-    ).toBeInTheDocument();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Sign all transactions' }),
-    );
-    await vi.waitFor(() => {
-      const second = document.querySelector('[data-batch-group="2"]');
-      expect(within(second as HTMLElement).getByText(expected)).toBeVisible();
-    });
+    ).toBeVisible();
+  });
+  await vi.waitFor(() =>
+    expect(document.activeElement).toHaveAccessibleName('Batch transactions'),
+  );
+  expect(submit).not.toHaveBeenCalled();
+  expect(push).not.toHaveBeenCalled();
+  expect(findReceipt(chained[0])).toBeUndefined();
+});
+
+test.each([
+  ['landed', chained],
+  ['refused', [chained[0]]],
+] as const)(
+  'a held transaction goes out only once the one before it has %s',
+  async (outcome, sent) => {
+    const submit = await signChained(vi.fn().mockResolvedValue('cafe'));
+    await vi.waitFor(() => expect(push).toHaveBeenCalledOnce());
+    expect(push.mock.calls[0][0]).toBe(`/en/transactions/${chained[0]}`);
+    expect(findReceipt(chained[0])?.transactions).toEqual([
+      { hash: chained[0], actions: [ref(1)] },
+      { hash: chained[1], actions: [ref(2)], unsent: 'held' },
+    ]);
+    expect(submit.mock.calls).toEqual([[chained[0]]]);
+    updateTransaction(chained[0], { handled: outcome });
     await vi.waitFor(() =>
-      expect(document.activeElement).toHaveAccessibleName('Batch transactions'),
+      expect(findReceipt(chained[1])?.transactions[1].unsent).toBe(
+        outcome === 'landed' ? undefined : 'dropped',
+      ),
     );
-    expect(signTx).toHaveBeenCalledTimes(2);
-    expect(order.filter((step) => step.startsWith('submit'))).toHaveLength(
-      submissions,
-    );
-    if (submissions)
-      expect(order.indexOf('submit b')).toBeGreaterThan(
-        order.indexOf('confirmed a'),
-      );
+    expect(submit.mock.calls.flat()).toEqual([...sent]);
   },
 );
+
+test('a held transaction is given up when its 5 minutes are over, not sent late', async () => {
+  const timers = vi.spyOn(globalThis, 'setTimeout');
+  try {
+    const submit = await signChained(vi.fn().mockResolvedValue('cafe'));
+    await vi.waitFor(() => expect(push).toHaveBeenCalledOnce());
+    // Every long timer due by the limit, the way the clock would run them.
+    for (const [run, delay = 0] of [...timers.mock.calls])
+      if (delay > 4 * 60_000 && delay <= HELD_FOR_MS) (run as () => void)();
+    await vi.waitFor(() =>
+      expect(findReceipt(chained[1])?.transactions[1].unsent).toBe('dropped'),
+    );
+    updateTransaction(chained[0], { handled: 'landed' });
+    expect(submit.mock.calls).toEqual([[chained[0]]]);
+  } finally {
+    timers.mockRestore();
+  }
+});
+
 test('queue review slides open and closes without losing the builder', async () => {
   wrap(<Ballot credential="one" queue />);
   const column = await screen.findByRole('complementary', {

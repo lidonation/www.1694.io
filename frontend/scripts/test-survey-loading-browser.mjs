@@ -78,6 +78,7 @@ try {
     specs: [
       'cypress/dev/surveyLoading.cy.ts',
       'cypress/e2e/Surveys/states.cy.ts',
+      'cypress/e2e/Surveys/confirmation.cy.ts',
     ],
     verify: async (base) => {
       const route = `/en/cardano-governance-surveys/${hash}`;

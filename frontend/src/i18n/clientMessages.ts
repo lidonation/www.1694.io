@@ -34,6 +34,7 @@ export const shellNamespaces = [
   'signedMessage',
   'system',
   'transactionResult',
+  'transactionTracker',
   'ui',
   'unsavedChanges',
   'valueFormatting',

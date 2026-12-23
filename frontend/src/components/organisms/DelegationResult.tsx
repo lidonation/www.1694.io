@@ -1,61 +1,31 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import { CONFIGURED_NETWORK } from '@/constants';
-import { drepLinkPath } from '@/lib/profileTabs';
 import type { DelegationResultProps } from '../../../types/transactionOutcome';
 import { TransactionReviewDialog } from './TransactionReviewDialog';
-import { TransactionProgress } from '../molecules/TransactionProgress';
-import { TransactionReference } from '../molecules/TransactionReference';
 import { Alert } from '../ui/Alert';
 import { Button } from '../ui/Button';
 
 export function DelegationResult({
   outcome,
-  targetId,
-  targetName,
   currentName,
   onClose,
   onRetry,
-  onCheckAgain,
 }: DelegationResultProps) {
   const t = useTranslations('delegationResult');
   const tx = useTranslations('transactionResult');
-  const feedback = useTranslations('feedback');
-  const title =
-    outcome.status === 'confirmed'
-      ? t('confirmedTitle', { name: targetName })
-      : t(`${outcome.status}Title`);
-  const canRetry =
-    outcome.status === 'declined' ||
-    outcome.status === 'rejected' ||
-    outcome.status === 'failed';
   return (
     <TransactionReviewDialog
-      title={title}
+      title={t(`${outcome.status}Title`)}
       onClose={onClose}
       actions={
         <>
-          {canRetry && <Button onClick={onRetry}>{t('tryAgain')}</Button>}
-          {outcome.status === 'timedOut' && (
-            <Button onClick={onCheckAgain}>{tx('checkAgain')}</Button>
-          )}
-          {outcome.status === 'confirmed' && (
-            <Button href={drepLinkPath(targetId)} onClick={onClose}>
-              {t('timeline')}
-            </Button>
-          )}
+          <Button onClick={onRetry}>{t('tryAgain')}</Button>
           <Button variant="secondary" onClick={onClose}>
             {tx('close')}
           </Button>
         </>
       }
     >
-      {outcome.status === 'submitted' && (
-        <>
-          <TransactionProgress />
-          <p role="status">{tx('submittedBody')}</p>
-        </>
-      )}
       {outcome.status === 'declined' && (
         <Alert kind="warning" title={t('declinedAlert')}>
           {currentName
@@ -63,17 +33,7 @@ export function DelegationResult({
             : t('declinedNoCurrent')}
         </Alert>
       )}
-      {outcome.status === 'confirmed' && (
-        <Alert
-          kind="success"
-          title={t('confirmedAlert', {
-            network: feedback(CONFIGURED_NETWORK),
-          })}
-        >
-          {t('confirmedBody')}
-        </Alert>
-      )}
-      {(outcome.status === 'failed' || outcome.status === 'rejected') && (
+      {outcome.status !== 'declined' && (
         <>
           <Alert
             kind="danger"
@@ -94,14 +54,6 @@ export function DelegationResult({
             </p>
           </div>
         </>
-      )}
-      {outcome.status === 'timedOut' && (
-        <Alert kind="warning" title={tx('timedOutAlert')}>
-          {tx('timedOutBody')}
-        </Alert>
-      )}
-      {'hash' in outcome && outcome.status !== 'confirmed' && (
-        <TransactionReference hash={outcome.hash} />
       )}
     </TransactionReviewDialog>
   );

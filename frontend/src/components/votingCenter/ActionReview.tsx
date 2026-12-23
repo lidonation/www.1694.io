@@ -3,8 +3,8 @@
 import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
 import { displayThreshold } from '@/lib/governanceThreshold';
 import { useRef, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useQuery } from '@tanstack/react-query';
+import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { longDateValue } from '@/lib/valueFormatters';
@@ -17,9 +17,11 @@ import {
   LoadingPlaceholder,
   Skeleton,
 } from '@/components/ui/LoadingPlaceholder';
+import { ExplorerLink } from '@/components/ui/ExternalLink';
 import { Link } from '@/components/ui/Link';
+import { useReceipts } from '@/hooks/useReceipts';
+import { landedVote } from '@/lib/transactions/receipts';
 import { governanceActionPath } from '@/lib/governanceActionRoute';
-import { transactionExplorerUrl } from '@/lib/external/urls';
 import { lovelaceAsAda, queueStatus } from '@/lib/votingCenter';
 import { getGovernanceActionDetail } from '@/services/requests/governanceActions';
 import {
@@ -40,7 +42,6 @@ import { ActionSentiment } from './ActionSentiment';
 import { BallotChoiceControls } from './BallotChoiceControls';
 import { useBallot } from './useBallot';
 import { DrepReply } from './DrepReply';
-import type { VoteReceipt } from '@/lib/votingCenterVoteReceipt';
 import { votingCenterKey } from './useVotingCenter';
 
 type Detail = Awaited<ReturnType<typeof getGovernanceActionDetail>>;
@@ -58,9 +59,14 @@ export function ActionReview({
   rationale?: boolean;
 }) {
   const t = useTranslations('votingCenter');
-  const client = useQueryClient();
   const [revoting, setRevoting] = useState(false);
-  const [confirmed, setConfirmed] = useState<VoteReceipt>();
+  // On chain, but the vote index may take a while to list it.
+  const confirmed = landedVote(
+    useReceipts(),
+    session.credential,
+    actionRef,
+    useNow().getTime(),
+  );
   // Bumped when the rationale dialog closes so the saved draft below is read again.
   const [, setRationaleSeen] = useState(0);
   const types = useTranslations('governanceReference.type');
@@ -125,7 +131,6 @@ export function ActionReview({
                 rationale={null}
                 label={t('ballot.voteNow')}
                 hidden
-                onConfirmed={setConfirmed}
               />
             )}
             {checklist && !rationale && (
@@ -269,22 +274,6 @@ export function ActionReview({
             }
             label={t('ballot.voteNow')}
             hidden={!!vote && !revoting}
-            onConfirmed={(receipt) => {
-              if (receipt.ballot)
-                ballot.remove({ action: actionRef, value: receipt.ballot });
-              setConfirmed(receipt);
-              setRevoting(false);
-              void client.invalidateQueries({
-                queryKey: votingCenterKey(session.credential, 'queue'),
-              });
-              void client.invalidateQueries({
-                queryKey: votingCenterKey(
-                  session.credential,
-                  'review',
-                  actionRef,
-                ),
-              });
-            }}
           />
           {confirmed && !data.vote && (
             <div className="flex flex-col items-start gap-2">
@@ -506,9 +495,11 @@ function Voted({
       <p className="type-caption font-mono break-all">
         {t('review.transaction', { hash: vote.txHash })}
       </p>
-      <Link href={transactionExplorerUrl(vote.txHash)} external>
-        {t('review.viewTransaction')}
-      </Link>
+      <ExplorerLink
+        kind="transaction"
+        id={vote.txHash}
+        label={t('review.viewTransaction')}
+      />
     </>
   );
 }

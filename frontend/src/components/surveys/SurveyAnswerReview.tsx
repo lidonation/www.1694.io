@@ -19,7 +19,6 @@ export function SurveyAnswerReview({
   onChoice,
   onEdit,
   finalFocus,
-  onConfirmed,
 }: {
   survey: Survey;
   presentation: SurveyPresentation;
@@ -27,7 +26,6 @@ export function SurveyAnswerReview({
   onChoice: (index: number, choice: number) => void;
   onEdit: () => void;
   finalFocus: ModalProps['finalFocus'];
-  onConfirmed: (hash: string) => void;
 }) {
   const t = useTranslations('surveyDetail');
   const a = useTranslations('surveyDetail.answerForm');
@@ -208,7 +206,6 @@ export function SurveyAnswerReview({
               survey={survey}
               draft={draft}
               onBusy={setBusy}
-              onConfirmed={onConfirmed}
               single={single}
               onChoice={onChoice}
               disclosure={disclosure}

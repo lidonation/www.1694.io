@@ -26,7 +26,6 @@ import {
   errorCode,
   spendableUtxos,
   submitSignedVotingFees,
-  type FeeState,
   type FeeSelection,
   type FeeFallback,
 } from '@/lib/cardano/votingCenterFees';
@@ -51,19 +50,29 @@ import { ballotKey } from './useBallot';
 import { BallotTransaction } from './BallotTransaction';
 import { votingCenterKey } from './useVotingCenter';
 import { useSignerSession } from './useSignerSession';
-import { DrepOfflineSigning, type OfflineVote } from './DrepOfflineSigning';
+import {
+  DrepOfflineSigning,
+  sentVotes,
+  type OfflineVote,
+} from './DrepOfflineSigning';
 
 import { getDrepQueue } from '@/services/requests/votingCenter';
 import { pendingVotes } from './pendingVotes';
-import { batchProgressKey } from './BatchTransactions';
-import {
-  writeBatchReceipt,
-  type BatchOutcome as Outcome,
-  type BatchProgress,
-} from '@/lib/votingCenterBatchReceipt';
+import { useOpenTransaction } from '@/hooks/useOpenTransaction';
+import { updateTransaction, whenHandled } from '@/lib/transactions/receipts';
+import { HELD_FOR_MS } from '@/lib/transactions/status';
 
 type Phase = 'building' | 'checking' | 'signing' | 'sending';
 type Step = 'ballot' | 'fee' | 'gift' | 'wallet' | 'review';
+type Outcome =
+  | 'ready'
+  | 'signed'
+  | 'pending'
+  | 'held'
+  | 'declined'
+  | 'failed'
+  | 'rejected'
+  | 'notSent';
 const DONATIONS = ['2', '5', '10'];
 type Review = Awaited<ReturnType<typeof buildDrepBallot>> & {
   wallet: CardanoApiWallet;
@@ -102,6 +111,7 @@ export function DrepBatch({
   const tracker = useRef<HTMLDivElement>(null);
   const shown = useRef<string>(undefined);
   const client = useQueryClient();
+  const openTransaction = useOpenTransaction();
   const [open, setOpen] = useState(false);
   const [walletId, setWalletId] = useState('');
   const [selection, setSelection] = useState<FeeSelection>({
@@ -155,27 +165,10 @@ export function DrepBatch({
       queryKey: votingCenterKey(credential, 'queue'),
     });
   };
-  const progressKey = batchProgressKey(credential);
-  const setOutcome = (
-    index: number,
-    outcome: Outcome,
-    block?: FeeState['block'],
-  ) => {
+  const setOutcome = (index: number, outcome: Outcome) =>
     setOutcomes((previous) =>
       previous.map((state, i) => (i === index ? outcome : state)),
     );
-    const progress = client.setQueryData<BatchProgress>(
-      progressKey,
-      (previous) =>
-        previous && {
-          ...previous,
-          groups: previous.groups.map((group, i) =>
-            i === index ? { ...group, outcome, block } : group,
-          ),
-        },
-    );
-    if (progress) writeBatchReceipt(CONFIGURED_NETWORK, credential, progress);
-  };
   const matching = async (wallet: CardanoApiWallet) => {
     try {
       return (
@@ -316,35 +309,30 @@ export function DrepBatch({
       await build(wallet, fresh.entries);
     });
 
-  async function monitor(group: BallotBuildGroup, index: number) {
-    const deadline = Date.now() + VOTE_RECEIPT_EXPIRY_MS;
-    const { txHash } = group.draft;
-    while (Date.now() < deadline) {
-      const status = await checkVotingFees(txHash).catch(() => undefined);
-      if (status?.txHash === txHash) {
-        if (status.state === 'confirmed') {
-          setOutcome(index, 'confirmed', status.block);
-          await Promise.allSettled(
-            group.votes.map((vote) =>
-              removeBallotVote(credential, vote.action, {
-                ...vote,
-                inBallot: true,
-              }).then(() => writeVoteReceipt(scope(vote.action), null)),
-            ),
-          );
-          void invalidate();
-          return 'confirmed';
-        }
-        if (status.state === 'rejected' || status.state === 'expired') {
-          for (const vote of group.votes)
-            writeVoteReceipt(scope(vote.action), null);
-          return status.state === 'expired' ? 'timedOut' : 'rejected';
-        }
-      }
-      await new Promise((resolve) => setTimeout(resolve, 2500));
-    }
-    // Unknown submission stays receipted; a lost response must not trigger a resend.
-    return 'timedOut';
+  /** Sends one signed group; the vote receipts are written first, so a lost tab never resends. */
+  async function submit(
+    { draft, votes: sent }: BallotBuildGroup,
+    witness: string,
+  ): Promise<Outcome> {
+    for (const vote of sent)
+      writeVoteReceipt(scope(vote.action), {
+        hash: draft.txHash,
+        choice: vote.choice,
+        survey: !!vote.survey,
+        accepted: false,
+        signedAt: Date.now(),
+        ballot: { ...vote, inBallot: true },
+      });
+    const submission = await submitSignedVotingFees(draft, witness);
+    if (
+      submission.status === 'pending' ||
+      submission.status === 'submitted' ||
+      submission.status === 'confirmed'
+    )
+      return 'pending';
+    for (const vote of sent) writeVoteReceipt(scope(vote.action), null);
+    if (submission.status === 'offer-self-pay') setFallback(submission.code);
+    return submission.status === 'rejected' ? 'rejected' : 'notSent';
   }
 
   const sign = () =>
@@ -377,14 +365,6 @@ export function DrepBatch({
         await build(review.wallet, fresh.entries);
         return;
       }
-      client.setQueryData<BatchProgress>(progressKey, {
-        witnesses: 0,
-        groups: review.groups.map(({ draft, votes }) => ({
-          hash: draft.txHash,
-          count: votes.length,
-          outcome: 'ready',
-        })),
-      });
       setPhase('signing');
       // Let the browser render and announce the wallet instructions before opening it.
       await new Promise<void>((resolve) =>
@@ -393,67 +373,78 @@ export function DrepBatch({
       const witnesses = await collectBallotWitnesses(
         review.wallet,
         review.groups.map(({ draft }) => draft.unsignedTx),
-        (count) =>
-          client.setQueryData<BatchProgress>(
-            progressKey,
-            (progress) => progress && { ...progress, witnesses: count },
-          ),
       );
       setPhase('sending');
       witnesses.forEach((result, index) =>
         setOutcome(index, 'witness' in result ? 'signed' : result.outcome),
       );
-      const tasks: Promise<Outcome>[] = [];
-      for (const [index, group] of review.groups.entries()) {
+      const results: Outcome[] = witnesses.map((result) =>
+        'witness' in result ? 'signed' : result.outcome,
+      );
+      const send = async (index: number) => {
         const result = witnesses[index];
+        if (!('witness' in result)) return;
+        setOutcome(index, 'pending');
+        results[index] = await submit(review.groups[index], result.witness);
+        setOutcome(index, results[index]);
+      };
+      const waits = (index: number) =>
+        results[index] === 'signed' &&
+        review.groups[index].waitsFor !== undefined;
+      await Promise.all(
+        review.groups.map((_, index) =>
+          waits(index) ? setOutcome(index, 'held') : send(index),
+        ),
+      );
+      void invalidate();
+      if (!results.includes('pending')) {
+        // Nothing left this browser, so the review stays open to try again.
+        results.forEach((outcome, index) => {
+          if (outcome === 'signed') setOutcome(index, 'notSent');
+        });
+        return;
+      }
+      openTransaction({
+        fees: true,
+        subject: { kind: 'batch', role: 'drep', credential },
+        transactions: review.groups.map(({ draft, votes: sent }, index) => ({
+          hash: draft.txHash,
+          actions: sent.map(({ action }) => action),
+          ...(waits(index)
+            ? { unsent: 'held' as const }
+            : results[index] === 'rejected'
+              ? { handled: 'refused' as const }
+              : results[index] !== 'pending' && { unsent: 'dropped' as const }),
+        })),
+      });
+      // A held transaction spends the change of an earlier one, so it goes out
+      // only after that one is in a block. This runs on while the page moves on.
+      // One deadline for the whole batch, however long its chain is.
+      const deadline = Date.now() + HELD_FOR_MS;
+      const tasks: Promise<Outcome>[] = [];
+      for (const [index, { waitsFor, draft }] of review.groups.entries())
         tasks.push(
-          (async (): Promise<Outcome> => {
-            if (!('witness' in result)) return result.outcome;
-            if (group.waitsFor !== undefined) {
-              setOutcome(index, 'held');
-              if ((await tasks[group.waitsFor]) !== 'confirmed') {
-                setOutcome(index, 'notSent');
-                return 'notSent';
-              }
-            }
-            const { txHash } = group.draft;
-            for (const vote of group.votes)
-              writeVoteReceipt(scope(vote.action), {
-                hash: txHash,
-                choice: vote.choice,
-                survey: !!vote.survey,
-                accepted: false,
-                signedAt: Date.now(),
-                ballot: { ...vote, inBallot: true },
+          (async () => {
+            if (waitsFor === undefined || !waits(index)) return results[index];
+            const parent = review.groups[waitsFor].draft.txHash;
+            const ready =
+              (await tasks[waitsFor]) === 'pending' &&
+              (await whenHandled(parent, deadline - Date.now())) === 'landed';
+            if (ready) await send(index);
+            else results[index] = 'notSent';
+            const outcome = results[index];
+            if (outcome === 'pending')
+              updateTransaction(draft.txHash, { unsent: undefined });
+            else if (outcome === 'rejected')
+              updateTransaction(draft.txHash, {
+                unsent: undefined,
+                handled: 'refused',
               });
-            // The request may reach the server even if this tab closes before the response.
-            setOutcome(index, 'pending');
-            const submission = await submitSignedVotingFees(
-              group.draft,
-              result.witness,
-            );
-            if (
-              submission.status !== 'pending' &&
-              submission.status !== 'submitted' &&
-              submission.status !== 'confirmed'
-            ) {
-              for (const vote of group.votes)
-                writeVoteReceipt(scope(vote.action), null);
-              if (submission.status === 'offer-self-pay')
-                setFallback(submission.code);
-              const outcome =
-                submission.status === 'rejected' ? 'rejected' : 'notSent';
-              setOutcome(index, outcome);
-              return outcome;
-            }
-            const outcome = await monitor(group, index);
-            if (outcome !== 'confirmed') setOutcome(index, outcome);
+            else updateTransaction(draft.txHash, { unsent: 'dropped' });
             return outcome;
           })(),
         );
-      }
       await Promise.all(tasks);
-      void invalidate();
     });
 
   const sponsored =
@@ -475,10 +466,6 @@ export function DrepBatch({
       .catch(() => setProblem('unsupported'));
   };
   const ready = !!review && outcomes.every((outcome) => outcome === 'ready');
-  const confirmed =
-    !!review &&
-    outcomes.length > 0 &&
-    outcomes.every((outcome) => outcome === 'confirmed');
   const tracking = !!review && !ready;
   const current: Step = review && ready ? 'review' : step;
   const votes = ballotEntries.filter((entry) => entry.inBallot);
@@ -556,46 +543,29 @@ export function DrepBatch({
           index={index}
           total={prompts}
           titles={titles}
-          review={{
-            confirmed: outcomes[index] === 'confirmed',
-            details: (
-              <>
-                <div className="type-caption text-text-secondary flex flex-wrap gap-x-3 gap-y-1">
-                  <span>{t(`batch.paymentLabel.${group.draft.mode}`)}</span>
-                  <span>
-                    {t('batch.fee', {
-                      fee: ada(
-                        lovelaceAsAda(group.draft.feeLovelace),
-                        'signing',
-                      ),
-                    })}
-                  </span>
-                </div>
-                {group.waitsFor !== undefined &&
-                  outcomes[index] !== 'confirmed' && (
-                    <p className="type-caption text-text-secondary">
-                      {t('batch.waitsFor', {
-                        index: index + 1,
-                        parent: group.waitsFor + 1,
-                      })}
-                    </p>
-                  )}
-                <p
-                  role="status"
-                  className={
-                    outcomes[index] === 'confirmed'
-                      ? 'type-label text-status-success flex items-center gap-1.5'
-                      : 'type-label'
-                  }
-                >
-                  {outcomes[index] === 'confirmed' && (
-                    <Icon name="check" size={16} />
-                  )}
-                  {t(`batch.outcome.${outcomes[index]}`)}
+          details={
+            <>
+              <div className="type-caption text-text-secondary flex flex-wrap gap-x-3 gap-y-1">
+                <span>{t(`batch.paymentLabel.${group.draft.mode}`)}</span>
+                <span>
+                  {t('batch.fee', {
+                    fee: ada(lovelaceAsAda(group.draft.feeLovelace), 'signing'),
+                  })}
+                </span>
+              </div>
+              {group.waitsFor !== undefined && (
+                <p className="type-caption text-text-secondary">
+                  {t('batch.waitsFor', {
+                    index: index + 1,
+                    parent: group.waitsFor + 1,
+                  })}
                 </p>
-              </>
-            ),
-          }}
+              )}
+              <p role="status" className="type-label">
+                {t(`batch.outcome.${outcomes[index]}`)}
+              </p>
+            </>
+          }
           renderControls={(_, index) => {
             const vote = group.votes[index];
             return (
@@ -828,10 +798,6 @@ export function DrepBatch({
         if (locked.current && phase !== 'sending') return;
         setOpen(next);
         if (!next) setOffline(undefined);
-        if (!next && confirmed) {
-          setReview(undefined);
-          setStep('ballot');
-        }
         if (next && !locked.current) void probeLock();
       }}
       dismissible={!phase || phase === 'sending'}
@@ -842,31 +808,19 @@ export function DrepBatch({
       actions={
         tracking ? (
           <div className="flex flex-wrap gap-2">
-            {confirmed ? (
-              <Button
-                onClick={() => {
-                  setOpen(false);
-                  setReview(undefined);
-                  setStep('ballot');
-                }}
-              >
-                {t('batch.done')}
-              </Button>
-            ) : (
-              <Button
-                disabled={!editable}
-                variant="secondary"
-                onClick={() => {
-                  setReview(undefined);
-                  setProblem(undefined);
-                  setStep('fee');
-                  if (fallback)
-                    setSelection((value) => ({ ...value, mode: 'self-pay' }));
-                }}
-              >
-                {t('batch.reviewUnsent')}
-              </Button>
-            )}
+            <Button
+              disabled={!editable}
+              variant="secondary"
+              onClick={() => {
+                setReview(undefined);
+                setProblem(undefined);
+                setStep('fee');
+                if (fallback)
+                  setSelection((value) => ({ ...value, mode: 'self-pay' }));
+              }}
+            >
+              {t('batch.reviewUnsent')}
+            </Button>
           </div>
         ) : undefined
       }
@@ -916,7 +870,14 @@ export function DrepBatch({
             credential={credential}
             votes={offline}
             onBack={() => setOffline(undefined)}
-            onSent={() => void invalidate()}
+            onSent={(transactions) => {
+              void invalidate();
+              openTransaction({
+                fees: true,
+                subject: { kind: 'batch', role: 'drep', credential },
+                transactions: sentVotes(transactions),
+              });
+            }}
           />
         ) : tracking ? (
           <div

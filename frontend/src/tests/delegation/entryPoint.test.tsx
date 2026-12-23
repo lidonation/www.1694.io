@@ -1,4 +1,4 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -7,6 +7,7 @@ import messages from '../../../messages/en.json';
 import { AuthMethod } from '../../../types/auth';
 import type { SubmissionOutcome } from '../../../types/transactionOutcome';
 import { useDelegateTodRep } from '@/hooks/useDelegateToDRep';
+import { findReceipt, updateTransaction } from '@/lib/transactions/receipts';
 const m = vi.hoisted(() => ({
   open: vi.fn<(...args: any[]) => void>(),
   close: vi.fn(),
@@ -18,9 +19,8 @@ const m = vi.hoisted(() => ({
     ) => Promise<SubmissionOutcome>
   >(async () => ({
     status: 'submitted',
-    hash: 'hash',
+    hash: 'ab'.repeat(32),
   })),
-  poll: vi.fn(async (_: string) => true),
   stake: vi.fn(async () => ({ kind: 'stakeRegistration' })),
   vote: vi.fn(async () => ({ kind: 'voteDelegation' })),
   active: 'hot_wallet',
@@ -58,7 +58,12 @@ vi.mock('@/context/globalNotificationContext', () => ({
 vi.mock('@/hooks/useGetSingleDRepQuery', () => ({
   useGetSingleDRepQuery: () => ({ dRep: m.ownDrep }),
 }));
-vi.mock('@/lib', () => ({ pollTransaction: m.poll }));
+const push = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<object>()),
+  useRouter: () => ({ push, replace: push, prefetch: vi.fn() }),
+  useParams: () => ({ locale: 'en' }),
+}));
 function setup(client = new QueryClient()) {
   return renderHook(() => useDelegateTodRep(), {
     wrapper: ({ children }: { children: ReactNode }) => (
@@ -71,6 +76,7 @@ function setup(client = new QueryClient()) {
   });
 }
 beforeEach(() => {
+  localStorage.clear();
   vi.clearAllMocks();
   m.active = AuthMethod.HOT_WALLET;
   m.wallet = {
@@ -147,17 +153,9 @@ test('the own-DRep retirement disclosed in review is the one that is built', asy
   expect(m.retire).toHaveBeenCalledWith('500000000');
   expect(m.sign.mock.calls[0][1][0]).toEqual({ kind: 'drepRetirement' });
 });
-test('closing then unmounting keeps polling and reports confirmation with scoped invalidation', async () => {
-  let finish!: (value: boolean) => void;
-  m.poll.mockImplementationOnce(
-    () =>
-      new Promise((resolve) => {
-        finish = resolve;
-      }),
-  );
-  const client = new QueryClient();
-  const invalidate = vi.spyOn(client, 'invalidateQueries');
-  const h = setup(client);
+test('a sent delegation opens its page, and a second one follows the first instead of sending', async () => {
+  const sent = 'ab'.repeat(32);
+  const h = setup();
   await act(async () => {
     await h.result.current.delegate('target');
   });
@@ -168,62 +166,39 @@ test('closing then unmounting keeps polling and reports confirmation with scoped
       delegation: { targetName: 'Ada', currentName: 'Grace' },
     });
   });
-  expect(invalidate).not.toHaveBeenCalled();
-  const result = m.open.mock.calls.find(
-    ([type]) => type === 'delegationResult',
-  )![1];
-  act(() => result.onClose());
-  h.unmount();
-  await act(async () => {
-    finish(true);
-  });
-  expect(invalidate).toHaveBeenCalledExactlyOnceWith({
-    queryKey: ['getAdaHolderCurrentDelegationKey', 'hex'],
-  });
-  expect(m.alert).toHaveBeenCalledWith(
-    expect.stringContaining('You now delegate to Ada.'),
-    false,
-  );
-});
-test('a timeout reopens the pending hash, and Check again cannot build or submit twice', async () => {
-  m.poll.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
-  const client = new QueryClient();
-  const invalidate = vi.spyOn(client, 'invalidateQueries');
-  const h = setup(client);
-  await act(async () => {
-    await h.result.current.delegate('target');
+  expect(push.mock.calls.map(([href]) => href)).toEqual([
+    `/en/transactions/${sent}`,
+  ]);
+  expect(findReceipt(sent)).toMatchObject({
+    fees: false,
+    subject: {
+      kind: 'delegation',
+      target: 'target',
+      name: 'Ada',
+      previous: 'Grace',
+      stakeAddress: 'stake',
+    },
   });
   await act(async () => {
-    m.open.mock.calls[0][1].onContinue({
-      expectedStakeAddress: 'stake',
-      summary: null,
-    });
+    await h.result.current.delegate('other');
   });
-  expect(invalidate).not.toHaveBeenCalled();
-  const timedOut = m.open.mock.calls.at(-1)![1];
-  expect(timedOut.outcome).toEqual({ status: 'timedOut', hash: 'hash' });
-  act(() => timedOut.onClose());
-  await act(async () => {
-    await h.result.current.delegate('target');
-  });
-  expect(m.open.mock.calls.at(-1)![1].outcome.status).toBe('timedOut');
-  await act(async () => {
-    timedOut.onCheckAgain();
-    timedOut.onCheckAgain();
-  });
-  await waitFor(() => expect(invalidate).toHaveBeenCalledOnce());
+  expect(push).toHaveBeenCalledTimes(2);
+  expect(push.mock.lastCall?.[0]).toBe(`/en/transactions/${sent}`);
   expect(m.sign).toHaveBeenCalledOnce();
-  expect(m.poll.mock.calls).toEqual([['hash'], ['hash']]);
+  // Once it has landed, delegating again starts a new review.
+  updateTransaction(sent, { handled: 'landed' });
+  await act(async () => {
+    await h.result.current.delegate('other');
+  });
+  expect(m.open.mock.lastCall?.[0]).toBe('delegation');
 });
 test.each<SubmissionOutcome>([
   { status: 'declined' },
   { status: 'rejected', reason: 'refused' },
   { status: 'failed', reason: 'insufficient funds' },
-])('does not invalidate or poll after $status', async (outcome) => {
+])('opens no page after $status', async (outcome) => {
   m.sign.mockResolvedValueOnce(outcome);
-  const client = new QueryClient();
-  const invalidate = vi.spyOn(client, 'invalidateQueries');
-  const h = setup(client);
+  const h = setup();
   await act(async () => {
     await h.result.current.delegate('target');
   });
@@ -236,11 +211,9 @@ test.each<SubmissionOutcome>([
   });
   expect(m.open.mock.calls.at(-1)![1]).toMatchObject({
     outcome,
-    targetName: 'Ada',
     currentName: 'Grace',
   });
-  expect(invalidate).not.toHaveBeenCalled();
-  expect(m.poll).not.toHaveBeenCalled();
+  expect(push).not.toHaveBeenCalled();
 });
 test('Try again reviews with the wallet session current at retry time', async () => {
   m.sign.mockResolvedValueOnce({ status: 'declined' });

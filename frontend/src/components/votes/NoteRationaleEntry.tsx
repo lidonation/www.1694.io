@@ -12,11 +12,12 @@ import {
   rationaleEligibility,
   rationaleVoteKey,
   readRationaleReceipt,
-  type RationaleReceipt,
 } from '@/lib/voteRationale';
 import { profileLookupId } from '@/lib/profileRoute';
 import { CONFIGURED_NETWORK_ID } from '@/constants/urls';
 import type { DRepGovActionVote } from '../../../types/drep-votes';
+import { transactionPath } from '@/lib/transactions/receipts';
+import { useRouter } from '@/navigation';
 import { RationaleDialog } from './OwnerVoteRationale';
 
 /** The votes endpoint's maximum page size, so most DReps need one request. */
@@ -87,6 +88,7 @@ function NoteVoteChooser({
   finalFocus: () => HTMLElement | null;
 }) {
   const auth = useAuth();
+  const { push } = useRouter();
   const t = useTranslations('noteRationale');
   const v = useTranslations('governanceReference');
   const hint = useId();
@@ -97,7 +99,6 @@ function NoteVoteChooser({
   const [selected, setSelected] = useState('');
   const [attempt, setAttempt] = useState<{
     action: DRepGovActionVote;
-    receipt: RationaleReceipt | null;
     key: string;
   } | null>(null);
   const [storageFailed, setStorageFailed] = useState(false);
@@ -145,7 +146,6 @@ function NoteVoteChooser({
         drepId={drepId}
         action={attempt.action}
         receiptKey={attempt.key}
-        initialReceipt={attempt.receipt}
         stake={auth.accountInfo?.stakeKeyBech32 ?? ''}
         initialNoteId={noteId}
         initialNoteTitle={title}
@@ -190,11 +190,11 @@ function NoteVoteChooser({
                     action,
                   );
                   try {
-                    setAttempt({
-                      action,
-                      key,
-                      receipt: readRationaleReceipt(key),
-                    });
+                    const sent = readRationaleReceipt(key);
+                    if (sent) {
+                      push(transactionPath(sent.hash));
+                      onClose();
+                    } else setAttempt({ action, key });
                   } catch {
                     setStorageFailed(true);
                   }

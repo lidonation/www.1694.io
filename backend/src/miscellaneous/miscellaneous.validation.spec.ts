@@ -20,6 +20,7 @@ describe('MiscellaneousController request validation', () => {
   let app: INestApplication;
   const miscService = {
     checkTxExists: vi.fn(async () => true),
+    transactionStatus: vi.fn(async () => ({ state: 'not_found' })),
     submitTx: vi.fn(async () => 'txhash'),
   };
   const http = () => request(app.getHttpServer());
@@ -62,5 +63,14 @@ describe('MiscellaneousController request validation', () => {
   it('GET /misc/tx/:hash/exists passes the hash through', async () => {
     await http().get('/misc/tx/abcd/exists').expect(200);
     expect(miscService.checkTxExists).toHaveBeenCalledWith('abcd');
+  });
+
+  it('GET /misc/tx/:hash/status answers uncached for a whole hash only', async () => {
+    const hash = 'ab'.repeat(32);
+    const res = await http().get(`/misc/tx/${hash}/status`).expect(200);
+    expect(res.headers['cache-control']).toBe('no-store');
+    expect(miscService.transactionStatus).toHaveBeenCalledWith(hash);
+    await http().get('/misc/tx/abcd/status').expect(400);
+    expect(miscService.transactionStatus).toHaveBeenCalledTimes(1);
   });
 });

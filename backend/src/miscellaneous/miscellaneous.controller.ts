@@ -1,7 +1,19 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { MiscellaneousService } from './miscellaneous.service';
 import { ZodValidationPipe } from 'src/common/validation';
-import { miscRouteParam, submitTxSchema } from './miscellaneous.schemas';
+import {
+  miscRouteParam,
+  submitTxSchema,
+  txHashParam,
+} from './miscellaneous.schemas';
 import type { SubmitTxInput } from './miscellaneous.schemas';
 
 @Controller('misc')
@@ -16,6 +28,12 @@ export class MiscellaneousController {
   @Get('tx/:hash/exists')
   getTx(@Param('hash', new ZodValidationPipe(miscRouteParam)) hash: string) {
     return this.miscService.checkTxExists(hash);
+  }
+
+  @Get('tx/:hash/status')
+  @Header('Cache-Control', 'no-store')
+  getTxStatus(@Param('hash', new ZodValidationPipe(txHashParam)) hash: string) {
+    return this.miscService.transactionStatus(hash);
   }
 
   @Get('address/:address/utxos')

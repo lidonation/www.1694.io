@@ -176,12 +176,8 @@ export function SurveyResponses({
   const details = useTranslations('surveyDetail');
   const fmt = useFormatter();
   const answer = useTranslations('surveyDetail.answerSubmission');
-  const receiptHeading = useRef<HTMLSpanElement>(null);
   const receiptHash = receipt?.hash;
   const queryClient = useQueryClient();
-  useEffect(() => {
-    if (receiptHash) receiptHeading.current?.focus();
-  }, [receiptHash]);
   const [filters, setFilters] = useState<
     Partial<Record<(typeof kinds)[number], string>>
   >({});
@@ -276,7 +272,7 @@ export function SurveyResponses({
       {receipt && (
         <>
           <Alert kind="success" title={answer('chainConfirmed')}>
-            <span className="block" ref={receiptHeading} tabIndex={-1}>
+            <span className="block">
               {indexed ? answer('indexed') : answer('indexing')}
             </span>
             <code className="wrap-anywhere">{receipt.hash}</code>

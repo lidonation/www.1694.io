@@ -9,6 +9,7 @@ import { beforeEach, expect, onTestFinished, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { blake2bHex } from 'blakejs';
 import { rationaleVoteKey, writeRationaleReceipt } from '@/lib/voteRationale';
+import { findReceipt } from '@/lib/transactions/receipts';
 import { profileLookupId } from '@/lib/profileRoute';
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../messages/en.json';
@@ -29,7 +30,7 @@ const m = vi.hoisted(() => ({
   sign: vi.fn(),
   upload: vi.fn(),
   check: vi.fn(),
-  exists: vi.fn(),
+  push: vi.fn(),
   signIn: vi.fn(),
 }));
 vi.mock('@/hooks/useProfileOwnership', () => ({
@@ -66,9 +67,6 @@ vi.mock('@/services/requests/postPreparedProfileMetadata', () => ({
   postPreparedProfileMetadata: m.upload,
 }));
 vi.mock('@/services/requests/postMetadata', () => ({ postMetadata: m.check }));
-vi.mock('@/services/requests/checkTxExists', () => ({
-  checkTxExists: m.exists,
-}));
 vi.mock('@/services/requests/getEpochParams', () => ({
   default: async () => ({}),
 }));
@@ -84,17 +82,14 @@ vi.mock('@/lib/profileLimits', () => ({
 }));
 vi.mock('@/constants/urls', () => ({
   CONFIGURED_NETWORK_ID: 0,
+  CONFIGURED_NETWORK: 'preview',
   CONFIGURED_NETWORK_NAME: 'Preview',
 }));
 vi.mock('@/navigation', () => ({
   Link: ({ children, ...p }: React.ComponentProps<'a'>) => (
     <a {...p}>{children}</a>
   ),
-}));
-vi.mock('@/components/ui/ExternalLink', () => ({
-  ExplorerLink: ({ id, label }: { id: string; label: string }) => (
-    <a href={`https://preview.cardanoscan.io/transaction/${id}`}>{label}</a>
-  ),
+  useRouter: () => ({ push: m.push }),
 }));
 const row = () => ({ ...votesRow(3), rationale: null });
 let action = row();
@@ -168,7 +163,7 @@ beforeEach(() => {
   m.sign.mockResolvedValue({ status: 'declined' });
   m.upload.mockResolvedValue('https://public.test/rationale');
   m.check.mockResolvedValue({ valid: true });
-  m.exists.mockResolvedValue(false);
+  localStorage.clear();
 });
 test('entry fails closed for unknown anchor, ownership, closed and unvoted actions', () => {
   action.rationale = undefined as never;
@@ -246,26 +241,61 @@ test('fresh action closure blocks builder before signing', async () => {
   await screen.findByText(/can no longer be re-sent/);
   expect(m.build).not.toHaveBeenCalled();
 });
-test('submitted is not Published; confirmation suppresses entry despite unsynced null', async () => {
+test('a sent rationale opens its page and is never offered again', async () => {
   const hash = 'ef'.repeat(32);
   m.sign.mockImplementation(async (_t, _v, options) => {
     options.review.onSubmitting(hash);
     return { status: 'submitted', hash };
   });
-  m.exists.mockResolvedValue(true);
   show();
   await openReview();
   await host();
   fireEvent.click(screen.getByRole('button', { name: 'Continue to signing' }));
-  await screen.findByText('Anchored on Preview with your Yes vote');
-  expect(
-    screen.getByRole('link', { name: 'View transaction' }),
-  ).toHaveAttribute(
-    'href',
-    `https://preview.cardanoscan.io/transaction/${hash}`,
+  await waitFor(() =>
+    expect(m.push).toHaveBeenCalledExactlyOnceWith(`/transactions/${hash}`),
   );
-  fireEvent.click(screen.getAllByRole('button', { name: 'Close' })[0]);
+  expect(findReceipt(hash)?.subject).toMatchObject({
+    kind: 'rationale',
+    choice: 'Yes',
+  });
   expect(screen.queryByRole('button', { name: 'Add rationale' })).toBeNull();
+  expect(
+    await screen.findByRole('link', { name: 'View transaction status' }),
+  ).toHaveAttribute('href', `/transactions/${hash}`);
+});
+test('a lost answer after the send checkpoint is followed, not reported as a failure', async () => {
+  const hash = 'ef'.repeat(32);
+  m.sign.mockImplementation(async (_t, _v, options) => {
+    options.review.onSubmitting(hash);
+    throw new Error('Connection lost');
+  });
+  show();
+  await openReview();
+  await host();
+  fireEvent.click(screen.getByRole('button', { name: 'Continue to signing' }));
+  await waitFor(() =>
+    expect(m.push).toHaveBeenCalledExactlyOnceWith(`/transactions/${hash}`),
+  );
+});
+test('a rationale sent as its dialog closes is still followed', async () => {
+  const hash = 'ef'.repeat(32);
+  let answer!: (outcome: object) => void;
+  m.sign.mockImplementation((_t, _v, options) => {
+    options.review.onSubmitting(hash);
+    return new Promise((resolve) => {
+      answer = resolve;
+    });
+  });
+  const view = show();
+  await openReview();
+  await host();
+  fireEvent.click(screen.getByRole('button', { name: 'Continue to signing' }));
+  await waitFor(() => expect(answer).toBeDefined());
+  view.unmount();
+  answer({ status: 'submitted', hash });
+  await waitFor(() =>
+    expect(findReceipt(hash)?.subject.kind).toBe('rationale'),
+  );
 });
 test('agent can discover named dialogs and safe actions; focus moves on state changes', async () => {
   show();
@@ -381,67 +411,8 @@ test('beforeSubmit rechecks closure and offline login-file signing uses the shar
   await host();
   fireEvent.click(screen.getByRole('button', { name: 'Continue to signing' }));
   await screen.findByText(/can no longer be re-sent/);
-  expect(m.exists).not.toHaveBeenCalled();
+  expect(m.push).not.toHaveBeenCalled();
 });
-test('uncertain submission survives close/reopen and timeout; no new signing is offered', async () => {
-  const key = rationaleVoteKey(
-    {
-      drepId: profileLookupId(VOTES_DREP)!,
-      stakeAddress: 'stakeA',
-      network: 0,
-    },
-    action,
-  );
-  writeRationaleReceipt(key, {
-    hash: 'ef'.repeat(32),
-    state: 'submitted',
-    choice: 'Yes',
-    startedAt: Date.now() - 6 * 60_000,
-  });
-  show();
-  fireEvent.click(
-    screen.getByRole('button', { name: 'View transaction status' }),
-  );
-  await screen.findByRole('heading', { name: 'Not confirmed in time' });
-  expect(
-    screen.queryByRole('button', { name: 'Publish with my vote' }),
-  ).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Check transaction' }));
-  await waitFor(() => expect(m.exists).toHaveBeenCalledTimes(2));
-  expect(m.sign).not.toHaveBeenCalled();
-});
-test.each(['Yes', 'No', 'Abstain'] as const)(
-  'Published labels retain the synced %s choice, never hard-coded Yes',
-  async (choice) => {
-    action.vote = choice;
-    writeRationaleReceipt(
-      rationaleVoteKey(
-        {
-          drepId: profileLookupId(VOTES_DREP)!,
-          stakeAddress: 'stakeA',
-          network: 0,
-        },
-        action,
-      ),
-      {
-        hash: 'ef'.repeat(32),
-        state: 'published',
-        choice,
-        startedAt: Date.now(),
-      },
-    );
-    show();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'View transaction status' }),
-    );
-    expect(
-      screen.getByText(`Anchored on Preview with your ${choice} vote`),
-    ).toBeVisible();
-    expect(
-      screen.queryByRole('button', { name: 'Publish with my vote' }),
-    ).toBeNull();
-  },
-);
 test('a Published receipt retires once the synced chain anchor arrives', async () => {
   const key = rationaleVoteKey(
     {
@@ -464,6 +435,7 @@ test('a Published receipt retires once the synced chain anchor arrives', async (
   show();
   await waitFor(() => expect(localStorage.getItem(key)).toBeNull());
   expect(screen.queryByRole('button')).toBeNull();
+  expect(screen.queryByRole('link')).toBeNull();
 });
 test('a submitted receipt stays visible after an unrelated synced anchor', () => {
   const key = rationaleVoteKey(
@@ -486,7 +458,7 @@ test('a submitted receipt stays visible after an unrelated synced anchor', () =>
   } as never;
   show();
   expect(
-    screen.getByRole('button', { name: 'View transaction status' }),
+    screen.getByRole('link', { name: 'View transaction status' }),
   ).toBeVisible();
   expect(localStorage.getItem(key)).not.toBeNull();
 });
@@ -526,7 +498,7 @@ test('a failed durable send checkpoint stops before submission and does not clai
   expect(
     screen.queryByRole('heading', { name: 'Transaction submitted' }),
   ).toBeNull();
-  expect(m.exists).not.toHaveBeenCalled();
+  expect(m.push).not.toHaveBeenCalled();
 });
 test('expiry outside hosting still recovers through Review and keeps the source', async () => {
   show();
@@ -557,7 +529,7 @@ test('a signing attempt from an ended session cannot submit after the same accou
   await host();
   fireEvent.click(screen.getByRole('button', { name: 'Continue to signing' }));
   await screen.findByRole('heading', { name: 'Sign in to continue' });
-  expect(m.exists).not.toHaveBeenCalled();
+  expect(m.push).not.toHaveBeenCalled();
 });
 
 const noteCard = (id = 1, sharing = 'myself') => ({
@@ -714,7 +686,6 @@ test('publishing a copied note uses the same transaction, retains sharing and ne
     options.review.onSubmitting(hash);
     return { status: 'submitted', hash };
   });
-  m.exists.mockResolvedValue(true);
   m.notes.mockResolvedValue({ notes: [noteCard()], nextCursor: null });
   show();
   await chooseNote();
@@ -722,15 +693,7 @@ test('publishing a copied note uses the same transaction, retains sharing and ne
   fireEvent.click(screen.getByRole('checkbox'));
   await host();
   fireEvent.click(screen.getByRole('button', { name: 'Continue to signing' }));
-  await screen.findByText('Anchored on Preview with your Yes vote');
-  expect(
-    screen.getByText(
-      'Your note has not changed. You can still edit or delete it under Notes.',
-    ),
-  ).toBeVisible();
-  expect(
-    screen.getByText('The note itself stays private: only you can see it.'),
-  ).toBeVisible();
+  await waitFor(() => expect(m.push).toHaveBeenCalledOnce());
   expect(m.build).toHaveBeenCalledTimes(1);
   expect(m.upload).toHaveBeenCalledTimes(1);
   expect(

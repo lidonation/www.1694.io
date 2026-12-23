@@ -31,7 +31,7 @@ function walkBatch(from: 'ballot' | 'fee' = 'ballot') {
 }
 
 describe('DRep batch voting', () => {
-  it('keeps the first five confirmed when transaction two is declined and retries only the final three', () => {
+  it('follows the first five votes when transaction two is declined and retries only the final three', () => {
     const first = hash(99);
     const second = hash(100);
     let walletRequests = 0;
@@ -116,6 +116,11 @@ describe('DRep batch voting', () => {
         state: 'confirmed',
         block: { hash: hash(900), height: 110020 },
       });
+    cy.intercept('GET', '**/misc/tx/*/status', {
+      state: 'on_chain',
+      block: { hash: hash(900), height: 110020, time: 1_798_000_000 },
+      confirmations: 1,
+    });
     cy.viewport(1280, 900);
     cy.visit('/en/voting-center', {
       onBeforeLoad(win) {
@@ -158,15 +163,10 @@ describe('DRep batch voting', () => {
     cy.screenshot('batch-voting-review');
     cy.contains('button', /^Sign all transactions$/).click();
     cy.wait('@submit').its('request.body.txHash').should('equal', first);
-    cy.get('[data-batch-group="1"]').contains(/^Confirmed$/);
-    cy.get('[data-batch-group="1"] .ballot-vote-check').should(
-      'have.length',
-      5,
-    );
-    cy.get('[data-batch-group="2"] .ballot-vote-check').should('not.exist');
+    cy.location('pathname').should('equal', `/en/transactions/${first}`);
+    cy.contains('h1', 'Some votes were not recorded').should('be.visible');
+    cy.contains('Transaction 2 did not reach the chain').should('be.visible');
     cy.screenshot('batch-voting-partial-success');
-    cy.get('[data-batch-group="2"]').contains('Declined — not sent');
-    cy.get('[data-batch-group="1"]').contains(/^Confirmed$/);
     cy.get('@remove.all').should('have.length', 5);
     cy.then(() =>
       expect(entries.map(({ inBallot }) => inBallot)).to.deep.equal([
@@ -180,8 +180,12 @@ describe('DRep batch voting', () => {
         true,
       ]),
     );
-    cy.contains('button', /^Review unsent votes$/).click();
-    walkBatch('fee');
+    cy.contains('a', 'Back to your ballot').click();
+    cy.contains('button', 'Sign with your browser wallet').click();
+    cy.contains('button', 'Review and sign', { timeout: 15000 })
+      .should('be.enabled')
+      .click();
+    walkBatch();
     cy.contains('button', 'Review transactions').click();
     cy.get('[data-batch-group="1"] li', { timeout: 15000 }).should(
       'have.length',
@@ -189,80 +193,14 @@ describe('DRep batch voting', () => {
     );
     cy.contains('button', /^Sign all transactions$/).click();
     cy.wait('@submit').its('request.body.txHash').should('equal', second);
-    cy.get('[data-batch-group="1"]').contains(/^Confirmed$/);
+    cy.location('pathname').should('equal', `/en/transactions/${second}`);
+    cy.contains('h1', 'Your 3 votes are on chain').should('be.visible');
+    cy.contains('Block 110,020').should('be.visible');
     cy.get('@build.all').should('have.length', 2);
     cy.get('@submit.all').should('have.length', 2);
     cy.get('@remove.all').should('have.length', 8);
-    cy.contains('button', 'Done').click();
-    cy.get('aside')
-      .contains('Wallet witnesses: 1 of 1 · On chain: 1 of 1')
-      .should('be.visible');
-    cy.get('aside').contains('Block #110,020').should('be.visible');
-    cy.get('aside')
-      .contains('View transaction on explorer')
-      .should('have.attr', 'href')
-      .and('include', second);
-    cy.get('aside').contains('Your ballot').should('not.exist');
-    cy.screenshot('batch-voting-tracker');
     cy.reload();
-    cy.contains('button', 'Cast votes').click();
-    cy.contains('button', 'Sign with your browser wallet').click();
-    cy.get('aside').contains('Block #110,020').should('be.visible');
+    cy.contains('h1', 'Your 3 votes are on chain').should('be.visible');
     cy.get('@submit.all').should('have.length', 2);
   });
-});
-
-it('keeps a recovered confirmation after reload while the provider is unavailable', () => {
-  const txHash = hash(999);
-  let lookups = 0;
-  cy.intercept('GET', '**/auth/governance/session', {
-    role: 'drep',
-    credential,
-  });
-  cy.intercept('GET', '**/voting-center/ballot*', { entries: [] });
-  cy.intercept('GET', '**/voting-center/queue', {
-    drep: {
-      id: credential,
-      name: 'Fixture DRep',
-      delegators: 0,
-      stakeLovelace: '0',
-    },
-    epoch: 640,
-    actions: [],
-  });
-  cy.intercept('GET', `**/fees/${txHash}`, (req) => {
-    lookups++;
-    if (lookups > 1) return req.reply({ statusCode: 503, body: {} });
-    req.reply({
-      txHash,
-      state: 'confirmed',
-      block: { hash: hash(900), height: 110020 },
-    });
-  });
-  cy.viewport(1280, 900);
-  cy.visit('/en/voting-center', {
-    onBeforeLoad(win) {
-      win.localStorage.clear();
-      win.localStorage.setItem(
-        `1694.votingCenter.batch.v1:preview:${credential}`,
-        JSON.stringify({
-          savedAt: Date.now(),
-          progress: {
-            witnesses: 1,
-            groups: [{ hash: txHash, count: 1, outcome: 'timedOut' }],
-          },
-        }),
-      );
-    },
-  });
-  cy.contains('button', 'Cast votes').click();
-  // Without a connected DRep wallet the Voting Center defaults to offline signing.
-  cy.contains('button', 'Sign with your browser wallet').click();
-  cy.get('aside').contains('Block #110,020').should('be.visible');
-  cy.reload();
-  cy.contains('button', 'Cast votes').click();
-  // Without a connected DRep wallet the Voting Center defaults to offline signing.
-  cy.contains('button', 'Sign with your browser wallet').click();
-  cy.get('aside').contains('Block #110,020').should('be.visible');
-  cy.then(() => expect(lookups).to.equal(1));
 });

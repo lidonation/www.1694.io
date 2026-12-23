@@ -26,6 +26,8 @@ describe('gatewayCachePolicy', () => {
   it('uses the gateway default elsewhere and honours live', () => {
     expect(gatewayCachePolicy('/governance/dreps/drep1x')).toBeUndefined();
     expect(gatewayCachePolicy('/pools/pool1x', true)).toEqual({ bypass: true });
+    expect(gatewayCachePolicy('/txs/abc')).toEqual({ ttl: 86400 });
+    expect(gatewayCachePolicy('/txs/abc', true)).toEqual({ bypass: true });
   });
 });
 

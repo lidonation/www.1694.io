@@ -18,6 +18,11 @@ const owner = vi.hoisted(() => ({
   state: 'owner-claimed',
   votes: vi.fn(async () => ({ data: [], totalPages: 1 })),
 }));
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<object>()),
+  useRouter: () => ({ push: vi.fn() }),
+  useParams: () => ({ locale: 'en' }),
+}));
 vi.mock('@/hooks/useProfileOwnership', () => ({
   useProfileOwnership: () => ({
     ...owner,

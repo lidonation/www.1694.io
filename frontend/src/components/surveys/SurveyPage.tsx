@@ -1,7 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState, type ReactNode } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useRef, useState, type ReactNode } from 'react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { Alert } from '@/components/ui/Alert';
@@ -13,6 +12,8 @@ import { cx, focusRing } from '@/components/ui/classes';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { useGovernanceSession } from '@/components/votingCenter/useVotingCenter';
 import { useCopyOutcome } from '@/hooks/useCopyOutcome';
+import { useReceipts } from '@/hooks/useReceipts';
+import { surveyAnswerReceipt } from '@/lib/transactions/surveyReceipts';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { governanceKeyHash } from '@/lib/cardano/governanceKeyHash';
 import { SurveyCancellation } from './SurveyCancellation';
@@ -24,7 +25,6 @@ import {
 import { SurveyLinkedActions } from './SurveyLinkedActions';
 import { SurveyAnswerAccess, useScriptDRep } from './SurveyAnswerAccess';
 import { SurveyAnswerForm } from './SurveyAnswerForm';
-import { surveyProgressStore } from '@/services/requests/surveyAnswerProgress';
 import { SurveyAnswerReview } from './SurveyAnswerReview';
 import type { SurveyAnswerDraft } from './surveyAnswerDraft';
 import { SurveyResults } from './SurveyResults';
@@ -105,48 +105,9 @@ function AvailableSurvey({
       ? { ...session.data, role: 'stakeholder' as const }
       : session.data;
   const role = identity?.role;
-  const [receipt, setReceipt] = useState<{
-    hash: string;
-    pollUntil: number;
-    indexed: boolean;
-  }>();
-  const markIndexed = useCallback((hash: string) => {
-    setReceipt((current) =>
-      current?.hash === hash ? { ...current, indexed: true } : current,
-    );
-  }, []);
-  const queryClient = useQueryClient();
-  const onAnswerConfirmed = useCallback(
-    (hash: string) => {
-      // The answer is on chain, so the saved progress has done its job.
-      if (identity)
-        void surveyProgressStore(survey, identity)
-          .clear()
-          .catch(() => undefined);
-      setReceipt({ hash, pollUntil: Date.now() + 120_000, indexed: false });
-      setReview(undefined);
-      setFormKey(undefined);
-      void queryClient.invalidateQueries({
-        queryKey: [
-          'survey-response-records',
-          survey.tx_hash,
-          survey.survey_index,
-        ],
-      });
-      void queryClient.invalidateQueries({
-        queryKey: ['survey-tally', survey.tx_hash, survey.survey_index],
-      });
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      queryClient,
-      survey.tx_hash,
-      survey.survey_index,
-      survey.submission_mode,
-      identity?.role,
-      identity?.credential,
-    ],
-  );
+  const [indexed, setIndexed] = useState<string>();
+  const answer = surveyAnswerReceipt(useReceipts(), survey, now.getTime());
+  const receipt = answer && { ...answer, indexed: answer.hash === indexed };
   const surveyRole = roles.find((item) => item === role);
   const scriptDRep = useScriptDRep(session.data);
   const requiredCustom = survey.questions.some(
@@ -539,7 +500,6 @@ function AvailableSurvey({
                   reviewTrigger.current ?? questionHeading.current
                 }
                 onEdit={() => setReview(undefined)}
-                onConfirmed={onAnswerConfirmed}
               />
             </section>
           )}
@@ -604,7 +564,7 @@ function AvailableSurvey({
                 revealDate={reveals}
                 cancelled={state === 'cancelled'}
                 receipt={receipt}
-                onIndexed={markIndexed}
+                onIndexed={setIndexed}
               />
             </section>
           )}

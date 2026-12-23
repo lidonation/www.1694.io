@@ -233,7 +233,6 @@
       "feeSponsored": "网络手续费（由 1694.io 支付）：{amount} ADA",
       "changeFee": "更改手续费选项",
       "sign": "签名并提交答案",
-      "submitted": "正在检查答案交易。",
       "chainConfirmed": "交易已在 Cardano 上确认",
       "indexing": "调查索引更新后，你的答案会显示在回答列表中。",
       "indexed": "你的答案已显示在回答列表中。",
@@ -1612,16 +1611,7 @@
     "waitingBody": "请在钱包中批准或拒绝。在你批准之前，不会发送任何内容。"
   },
   "transactionResult": {
-    "progress": "交易进度",
-    "signed": "已在钱包中签名",
-    "sent": "已发送到网络",
-    "waiting": "正在等待确认",
-    "transaction": "交易",
     "viewTransaction": "查看交易",
-    "submittedBody": "通常不到一分钟即可完成。你可以关闭此窗口；确认后我们会通知你。",
-    "timedOutAlert": "我们尚未看到此交易得到确认",
-    "timedOutBody": "交易仍可能完成。请在重试前检查，避免重复发送。",
-    "checkAgain": "再次检查",
     "close": "关闭",
     "reason": "提供的原因",
     "unknownReason": "未提供原因。",
@@ -1636,15 +1626,7 @@
     "rejectedAlert": "网络未接受此交易",
     "failedAlert": "没有发送任何内容",
     "failedBody": "没有任何更改。你仍委托给 {name}。",
-    "submittedTitle": "委托已提交",
-    "confirmedTitle": "你现在委托给 {name}",
-    "confirmedAlert": "已在 {network} 上确认",
-    "confirmedBody": "个人资料和你的选民页面可能需要几分钟才能更新。",
-    "timedOutTitle": "仍在等待确认",
     "tryAgain": "重试",
-    "timeline": "查看时间线",
-    "confirmedNotice": "你现在委托给 {name}。个人资料和你的选民页面可能需要几分钟才能更新。交易：{hash}",
-    "timedOutNotice": "对 {name} 的委托尚未确认。交易仍可能完成。请在重试前再次检查。交易：{hash}",
     "declinedNoCurrent": "没有发送任何内容。你尚未委托给任何 DRep。",
     "failedNoCurrent": "没有任何更改。你尚未委托给任何 DRep。"
   },
@@ -2443,7 +2425,6 @@
     "sentNotice": "交易已发送，或正在核对凭据。清除草稿无法撤销交易。请勿重复提交同一更新。",
     "draftKept": "较新的草稿、未保存的更改或存储问题阻止了自动删除。您的工作已保留。",
     "checking": "正在检查…",
-    "check": "检查状态",
     "refresh": "刷新",
     "viewProfile": "查看个人资料",
     "tryAgain": "重试",
@@ -2786,12 +2767,9 @@
     "write": "撰写理由",
     "reviewTitle": "检查你的理由",
     "hosting": "托管理由文件",
-    "published": "理由已发布",
     "session": "登录以继续",
     "checking": "正在检查你的投票",
     "waiting": "等待签名",
-    "timedOut": "未在规定时间内确认",
-    "submitted": "交易已提交",
     "review": "检查",
     "publish": "随我的投票一起发布",
     "edit": "编辑文本",
@@ -2801,8 +2779,6 @@
     "discard": "放弃文本",
     "discardBody": "要放弃这条理由吗？你的文本将会丢失。",
     "resume": "返回检查",
-    "check": "检查交易",
-    "viewVote": "查看投票",
     "fee": "交易 · 网络费用",
     "rationale": "理由",
     "guidance": "纯文本或 Markdown。将以你撰写时使用的语言显示。",
@@ -2811,13 +2787,6 @@
     "nothingSent": "尚未发送任何投票交易。托管会使文件公开；链上锚点即为理由的记录。批准前，钱包会显示实际的网络费用。",
     "offline": "在共用签名对话框中下载未签名的交易，离线签名后上传已签名的文件。在你批准提交之前，不会发送任何内容。",
     "waitingBody": "请在共用签名对话框中批准该交易。你可以拒绝，文本不会丢失。",
-    "anchored": "已锚定在 {network} 上，你投的是{choice}",
-    "submittedBody": "交易已发送。正在等待确认，尚未发布。请勿重复发送。",
-    "timeoutBody": "此交易未在规定时间内确认。请保留其标识并再次检查；这并非被拒绝。",
-    "transaction": "查看交易",
-    "choiceYes": "赞成",
-    "choiceNo": "反对",
-    "choiceAbstain": "弃权",
     "problems": {
       "owner": "无法确认所有权。未发送任何内容。",
       "closed": "此提案已关闭。你的投票无法再重新发送。未发送任何内容。",
@@ -2949,7 +2918,6 @@
     "lessText": "收起文本",
     "noText": "此笔记没有可复制的文本。请使用“编辑文本”撰写理由。",
     "unchanged": "你的笔记没有改变。",
-    "publishedUnchanged": "你的笔记没有改变。你仍可在笔记中编辑或删除它。",
     "ack": "我理解此文本将公开。",
     "ackHint": "勾选“我理解此文本将公开。”以发布。",
     "imagesRemoved": "笔记中的{count}张图片未被包含。理由仅含文本，图片仍仅供笔记读者查看。",
@@ -6300,13 +6268,6 @@
       "sign": "签名并提交",
       "signing": "正在等待签名…",
       "walletPrompt": "请在钱包中批准交易。拒绝不会丢失你的选项或投票理由。",
-      "confirmed": "你的投票已确认",
-      "recorded": "已记录投票：{choice}。",
-      "recordedSurvey": "已记录投票及问卷回答：{choice}。",
-      "next": "队列中的下一项治理行动",
-      "queue": "返回投票队列",
-      "submitted": "投票已提交",
-      "uncertain": "正在检查你的投票是否已提交",
       "viewSubmission": "查看投票提交状态",
       "failed": "无法完成交易",
       "closed": "此治理行动在你检查期间已结束",
@@ -6354,7 +6315,6 @@
       "wallet": "钱包",
       "noWallet": "请连接 CIP-95 钱包以核对批量投票。",
       "review": "核对交易",
-      "transaction": "交易 {index, number}",
       "size": "{size, number} / {limit, number} 字节",
       "fee": "预估手续费：{fee}",
       "surveyAnswer": "调查答案：{choice}（{source}）",
@@ -6369,12 +6329,10 @@
       "outcome": {
         "ready": "未发送",
         "pending": "正在等待确认…",
-        "confirmed": "已确认",
         "declined": "已拒绝 — 未发送",
         "rejected": "网络拒绝了交易",
         "failed": "未发送 — 请重试",
         "signed": "已签署",
-        "timedOut": "未及时确认",
         "held": "已签署 — 等待上一笔交易",
         "notSent": "未发送 — 请重新核对这些投票"
       },
@@ -6404,18 +6362,9 @@
         "sending": "正在发送已签署的交易并检查确认状态…"
       },
       "back": "返回设置",
-      "done": "完成",
       "chooseWallet": "选择钱包",
       "tracker": {
-        "title": "批量交易",
-        "witnesses": "钱包签名见证：{count, number} / {total, number}",
-        "confirmed": "已上链：{count, number} / {total, number}",
-        "votes": "{count, plural, other {# 票}}",
-        "id": "交易标识符",
-        "block": "区块哈希",
-        "blockHeight": "区块编号 {height, number}",
-        "explorer": "区块浏览器",
-        "open": "在浏览器中查看交易"
+        "title": "批量交易"
       }
     },
     "summary": "{live, number} 个进行中的提案 · {closing, number} 个在本纪元截止 · {open, number} 个尚未投票 · {changed, number} 个在你投票后有变化",
@@ -6809,15 +6758,6 @@
         "rejected": "已拒绝"
       }
     },
-    "sentVotes": {
-      "label": "投票已发送",
-      "title": "{count, plural, other {已发送 # 张投票}}",
-      "confirming": "正在链上确认。每张投票记录后，您的选票会随之更新。",
-      "onChain": "您的所有投票均已上链。",
-      "failed": "部分投票未被记录。请检查您的选票并重新签名。",
-      "view": "查看交易 {index}/{total}",
-      "dismiss": "关闭"
-    },
     "ballot": {
       "title": "你的选票",
       "remove": "从选票中移除",
@@ -7060,10 +7000,7 @@
     "metadata": "资料元数据",
     "noProfile": "未附加资料",
     "pendingProfile": "资料尚未发布",
-    "txHash": "交易标识",
     "sign": "签名并提交",
-    "checkAgain": "重新检查确认状态",
-    "claim": "认领你的资料",
     "profileNotice": "资料为可选项。若填写资料并继续，资料将在签名前公开发布到 IPFS。请只填写愿意公开的信息。",
     "publishReview": "发布资料并核对",
     "skip": "跳过资料",
@@ -7093,8 +7030,6 @@
       "sending": "正在发送交易…",
       "rejected": "交易未被接受。",
       "submitted": "已提交，正在等待链上确认…",
-      "timedOut": "未能及时确认。交易仍可能被接受。请重新检查，不要再次提交交易。",
-      "registered": "你已注册为 DRep。",
       "eligible": "此钱包已就绪。",
       "depositReady": "已获取押金。",
       "reviewReady": "交易已准备好核对。"
@@ -7135,8 +7070,6 @@
     "mismatch": "输入内容与 DRep ID 不匹配。",
     "cancel": "取消",
     "close": "关闭",
-    "checkAgain": "再次检查",
-    "transaction": "交易 ID：{hash}",
     "state": {
       "preparing": "正在准备退出…",
       "waiting": "正在等待钱包响应…",
@@ -7146,8 +7079,6 @@
       "signFailed": "无法签署交易。",
       "prepareFailed": "无法准备退出交易。请重试。",
       "rejected": "网络未接受此交易。",
-      "submitted": "交易已提交，正在等待网络确认。",
-      "timedOut": "未能及时确认。请再次检查，不要另发交易。",
       "retired": "已在链上退出。账本已退还押金。"
     }
   },
@@ -7391,15 +7322,11 @@
     "required": "必填",
     "copied": "已复制。",
     "copyFailed": "无法复制。",
-    "copyLink": "复制链接",
     "linkKit": "关联工具包",
     "copyBody": "复制 body.cip179",
     "copyContext": "复制 @context",
     "submitAnchor": "然后发布您的锚点，并使用常用工具（例如 GovTool）提交提案。",
     "kitUnavailable": "关联工具包暂不可用。请等待问卷被索引后重新检查。",
-    "published": "问卷已发布",
-    "viewSurvey": "查看问卷",
-    "submitted": "问卷已提交，正在等待确认。",
     "backToReview": "返回审核",
     "offlineSurvey": "只有在链上确认已签名的交易后，问卷才算发布。",
     "offlineSurveyTitle": "为你的调查签名"
@@ -7761,6 +7688,281 @@
       "source": "公共代码仓库",
       "support": "获取帮助",
       "translate": "审阅翻译"
+    }
+  },
+  "transactionPage": {
+    "metaTitle": "交易确认",
+    "status": {
+      "checking": "正在检查",
+      "waiting": "等待中",
+      "held": "将在前一笔之后发送",
+      "slow": "用时较长",
+      "block": "已进入区块",
+      "settled": "已完成",
+      "refused": "未被接受",
+      "dropped": "未发送",
+      "unknown": "无法检查"
+    },
+    "body": {
+      "checking": "我们正在链上查询此交易。",
+      "waiting": "Cardano 会将其纳入接下来的某个区块，通常不到一分钟。",
+      "block": "交易已记录。你现在可以离开。每增加一个区块，记录就更难被撤销。",
+      "settled": "已达到 {count} 个区块深度。你无需再做任何操作。",
+      "slow": "交易仍可能完成，请不要重复发送。我们仍在检查。",
+      "refused": "网络未接受此交易，因此未收取手续费。",
+      "unknown": "这并不说明交易本身的状态。我们会继续尝试。"
+    },
+    "publicBody": {
+      "block": "交易已记录。每增加一个区块，记录就更难被撤销。",
+      "settled": "已达到 {count} 个区块深度。",
+      "slow": "尚未进入区块。我们仍在检查。"
+    },
+    "lastKnown": "最近已知状态：{status}",
+    "kept": {
+      "poll": "你的答案仍在。",
+      "vote": "你的选票和已发布的理由仍在。",
+      "batch": "这些投票仍在你的选票中。",
+      "survey": "你的草稿仍在。",
+      "cancellation": "你的问卷仍然开放。"
+    },
+    "retry": {
+      "sign": "检查并重新签名",
+      "ballot": "打开你的选票"
+    },
+    "progress": "交易进度",
+    "settledAt": "{total} 次确认后完成",
+    "blockEarlier": "较早的区块",
+    "blockLater": "较新的区块",
+    "blockNumber": "区块 {height, number}",
+    "slot": {
+      "waiting": "等待下一个区块",
+      "slow": "仍在等待区块",
+      "recorded": "记录于此",
+      "settled": "完成于此"
+    },
+    "chip": {
+      "public": "此交易",
+      "poll": "你的答案",
+      "vote": "你的投票",
+      "batch": "你的投票",
+      "delegation": "你的委托",
+      "registration": "你的注册",
+      "retirement": "你的退出",
+      "survey": "你的问卷",
+      "cancellation": "你的取消",
+      "profile": "你的资料更新",
+      "rationale": "你的理由"
+    },
+    "lost": "{count, plural, other {交易 {list} 未能上链。其中的投票仍在你的选票中。}}",
+    "leave": "你可以离开此页面。小型跟踪器会一直跟随，直到交易完成，此链接也会继续有效。",
+    "heading": {
+      "next": "接下来",
+      "while": "等待期间"
+    },
+    "next": {
+      "results": {
+        "label": "在结果中查看你的答案",
+        "hint": "问卷索引更新后显示"
+      },
+      "anotherPoll": {
+        "label": "回答另一个开放的问卷",
+        "hint": "目前对你的角色开放"
+      },
+      "timeline": {
+        "label": "前往你的时间线",
+        "hint": "你的投票、问卷和委托"
+      },
+      "nextVote": {
+        "label": "对下一个提案投票",
+        "hint": "{count, plural, other {还有 # 项需要你投票}}"
+      },
+      "tally": {
+        "label": "查看实时计票",
+        "hint": "针对此治理提案"
+      },
+      "drepTimeline": {
+        "label": "查看你的 DRep 时间线",
+        "hint": "你的委托人会在这里看到"
+      },
+      "ballot": {
+        "label": "返回你的选票",
+        "hint": "查看仍需你投票的提案"
+      },
+      "delegateTimeline": {
+        "label": "查看 {name} 如何投票",
+        "hint": "其时间线和理由"
+      },
+      "voterPage": {
+        "label": "前往你的投票者页面",
+        "hint": "你的委托历史"
+      },
+      "openActions": {
+        "label": "关注开放中的治理提案",
+        "hint": "当前正在投票的内容"
+      },
+      "drepProfile": {
+        "label": "打开你的 DRep 资料",
+        "hint": "DRep 索引更新后刷新"
+      },
+      "votingCenter": {
+        "label": "前往 Voting Center",
+        "hint": "查看需要你投票的内容"
+      },
+      "note": {
+        "label": "写一篇笔记",
+        "hint": "向委托人介绍自己"
+      },
+      "copySurvey": {
+        "label": "复制问卷链接",
+        "hint": "分享给你想听取意见的人"
+      },
+      "openSurvey": {
+        "label": "打开问卷",
+        "hint": "问卷索引更新后显示"
+      },
+      "linkSurvey": {
+        "label": "将其关联到治理提案",
+        "hint": "让投票者能找到它"
+      },
+      "chooseDrep": {
+        "label": "选择要委托的 DRep",
+        "hint": "比较投票记录和理由"
+      },
+      "cancelledSurvey": {
+        "label": "打开已取消的问卷",
+        "hint": "问卷索引更新后显示为已取消"
+      },
+      "allSurveys": {
+        "label": "浏览所有问卷",
+        "hint": "查看当前开放的问卷"
+      },
+      "newSurvey": {
+        "label": "创建新问卷",
+        "hint": "带着你的修改重新开始"
+      },
+      "action": {
+        "label": "打开治理提案",
+        "hint": "投票索引更新后显示你的理由"
+      }
+    },
+    "receipt": {
+      "title": "凭据",
+      "survey": "问卷",
+      "answeredAs": "回答身份",
+      "answer": "你的答案",
+      "sealed": "在问卷公开答案之前保持封存",
+      "action": "治理提案",
+      "votingAs": "投票身份",
+      "vote": "你的投票",
+      "withRationale": "{choice}，附理由",
+      "voteCount": "{count, plural, other {# 票}}",
+      "newDrep": "新 DRep",
+      "before": "之前",
+      "nobody": "无 DRep",
+      "drep": "DRep",
+      "deposit": "可退还押金",
+      "questions": "问题",
+      "network": "网络",
+      "block": "区块",
+      "time": "时间",
+      "transaction": "交易",
+      "numbered": "交易 {index}",
+      "copy": "复制交易 ID",
+      "copied": "已复制",
+      "copyFailed": "无法复制",
+      "view": "在 {explorer} 上查看"
+    },
+    "role": {
+      "drep": "DRep",
+      "spo": "权益池运营者",
+      "committee": "委员会成员",
+      "stakeholder": "权益持有者",
+      "keyholder": "密钥持有者"
+    },
+    "choice": {
+      "yes": "赞成",
+      "no": "反对",
+      "abstain": "弃权"
+    }
+  },
+  "transactionTracker": {
+    "label": "交易跟踪",
+    "checking": "正在检查交易",
+    "slow": "所需时间比平时长",
+    "unknown": "我们目前无法查询链上状态",
+    "several": "{count, plural, other {# 笔交易进行中}}",
+    "open": "打开确认页面",
+    "hide": "隐藏跟踪器",
+    "showAll": "显示所有交易",
+    "count": {
+      "waiting": "等待进入区块",
+      "slow": "尚未进入区块",
+      "block": "{count}/{total} 次确认",
+      "settled": "{total} 次确认，已完成",
+      "refused": "未上链"
+    },
+    "title": {
+      "public": {
+        "waiting": "等待进入区块",
+        "block": "此交易已上链",
+        "settled": "此交易已完成"
+      },
+      "poll": {
+        "waiting": "正在发送你的答案",
+        "block": "你的答案已上链",
+        "settled": "你的答案已完成",
+        "refused": "你的答案未被记录"
+      },
+      "vote": {
+        "waiting": "正在发送你的投票",
+        "block": "你的投票已上链",
+        "settled": "你的投票已完成",
+        "refused": "你的投票未被记录"
+      },
+      "batch": {
+        "waiting": "{count, plural, other {正在发送你的 # 票}}",
+        "block": "{count, plural, other {你的 # 票已上链}}",
+        "settled": "{count, plural, other {你的 # 票已完成}}",
+        "refused": "你的投票未被记录",
+        "partial": "部分投票未被记录"
+      },
+      "delegation": {
+        "waiting": "正在发送你的委托",
+        "block": "你现在委托给 {name}",
+        "settled": "你的委托已完成"
+      },
+      "registration": {
+        "waiting": "正在发送你的注册",
+        "block": "你已是注册 DRep",
+        "settled": "你的注册已完成"
+      },
+      "retirement": {
+        "waiting": "正在发送你的退出申请",
+        "block": "你已不再是注册 DRep",
+        "settled": "你的退出已完成"
+      },
+      "survey": {
+        "waiting": "正在发布你的问卷",
+        "block": "你的问卷已上链",
+        "settled": "你的问卷已完成发布",
+        "refused": "你的问卷未发布"
+      },
+      "cancellation": {
+        "waiting": "正在取消你的问卷",
+        "block": "你的问卷已取消",
+        "settled": "你的取消操作已完成",
+        "refused": "你的问卷未取消"
+      },
+      "profile": {
+        "waiting": "正在发送你的资料更新",
+        "block": "你的资料更新已上链",
+        "settled": "你的资料更新已完成"
+      },
+      "rationale": {
+        "waiting": "正在发送你的理由",
+        "block": "你的理由已上链",
+        "settled": "你的理由已完成"
+      }
     }
   },
   "roadmapPage": {

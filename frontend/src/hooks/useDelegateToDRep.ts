@@ -4,10 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { GovernanceCertificate } from '@/lib/cardano/governance';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { useGetSingleDRepQuery } from './useGetSingleDRepQuery';
-import { useQueryClient } from '@tanstack/react-query';
-import { QUERY_KEYS } from '@/constants/queryKeys';
 import { useWallet, ModalType, useModals } from '@/context/globalContext';
-import { pollTransaction } from '@/lib';
 import { AuthMethod } from '../../types/auth';
 import { useTranslations } from 'next-intl';
 import type {
@@ -16,10 +13,15 @@ import type {
 } from '../../types/transactionReview';
 import { TRANSACTION_CANCELLED } from '@/lib/transactionReview';
 import { transactionReason } from '@/lib/transactionOutcome';
-import { trackTransaction } from '@/lib/trackTransaction';
-import type { TransactionOutcome } from '../../types/transactionOutcome';
-
-const pendingDelegations = new Map<string, { reopen: () => void }>();
+import { useRouter } from '@/navigation';
+import {
+  pendingReceipt,
+  readReceipts,
+  receiptId,
+  transactionPath,
+} from '@/lib/transactions/receipts';
+import { useOpenTransaction } from './useOpenTransaction';
+import type { UnsentOutcome } from '../../types/transactionOutcome';
 
 type DelegateOptions = {
   isRetired?: boolean;
@@ -43,12 +45,11 @@ export const useDelegateTodRep = () => {
     activeWallet,
   } = useWallet();
   const { requestSignIn, pendingIntent, takeIntent } = useAuth();
-  const queryClient = useQueryClient();
+  const openTransaction = useOpenTransaction();
+  const { push } = useRouter();
   const t = useTranslations('delegationReview');
-  const resultText = useTranslations('delegationResult');
   const active = useRef(false);
-  const { addSuccessAlert, addErrorAlert, addWarningAlert } =
-    useGlobalNotifications();
+  const { addErrorAlert } = useGlobalNotifications();
   const { openModal, closeModal } = useModals();
   const { dRep } = useGetSingleDRepQuery(dRepIdBech32);
   const [isDelegating, setIsDelegating] = useState<string | null>(null);
@@ -63,21 +64,12 @@ export const useDelegateTodRep = () => {
   ) => {
     const targetName = review.delegation?.targetName ?? dRepId;
     const currentName = review.delegation?.currentName ?? null;
-    let tracker: ReturnType<typeof trackTransaction> | undefined;
-    const show = (outcome: TransactionOutcome) => {
+    const show = (outcome: UnsentOutcome) => {
       let retried = false;
       openModal(ModalType.DELEGATION_RESULT, {
         outcome,
-        targetId: dRepId,
-        targetName,
         currentName,
-        onClose: () => {
-          tracker?.dismiss();
-          closeModal(ModalType.DELEGATION_RESULT);
-        },
-        onCheckAgain: () => {
-          void tracker?.check();
-        },
+        onClose: () => closeModal(ModalType.DELEGATION_RESULT),
         onRetry: () => {
           if (retried) return;
           retried = true;
@@ -118,27 +110,16 @@ export const useDelegateTodRep = () => {
         },
       );
       if (outcome?.status === 'submitted') {
-        tracker = trackTransaction(outcome.hash, pollTransaction, {
-          show,
-          confirmed: () => {
-            pendingDelegations.delete(review.expectedStakeAddress);
-            void queryClient.invalidateQueries({
-              queryKey: [QUERY_KEYS.getAdaHolderCurrentDelegationKey, stakeKey],
-            });
-          },
-          notice: (result) => {
-            const message = resultText(
-              result.status === 'confirmed'
-                ? 'confirmedNotice'
-                : 'timedOutNotice',
-              { name: targetName, hash: outcome.hash },
-            );
-            if (result.status === 'confirmed') addSuccessAlert(message, false);
-            else addWarningAlert(message, false);
+        openTransaction({
+          transactions: [{ hash: outcome.hash }],
+          subject: {
+            kind: 'delegation',
+            target: dRepId,
+            name: targetName,
+            previous: currentName,
+            stakeAddress: review.expectedStakeAddress,
           },
         });
-        pendingDelegations.set(review.expectedStakeAddress, tracker);
-        await tracker.check();
       } else if (outcome?.status) {
         show(outcome);
       } else {
@@ -170,9 +151,14 @@ export const useDelegateTodRep = () => {
       addErrorAlert(t('walletMismatch'));
       return;
     }
-    const pending = pendingDelegations.get(stakeKeyBech32);
+    const pending = pendingReceipt(
+      readReceipts(),
+      (subject) =>
+        subject.kind === 'delegation' &&
+        subject.stakeAddress === stakeKeyBech32,
+    );
     if (pending) {
-      pending.reopen();
+      push(transactionPath(receiptId(pending)));
       return;
     }
     if (active.current) return;
