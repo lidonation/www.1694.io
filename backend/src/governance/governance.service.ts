@@ -34,6 +34,7 @@ import { epochCalendar } from '../common/epoch-calendar';
 import { ConfigService } from '@nestjs/config';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { isVotingOption } from './drep-stake.util';
+import { DrepGatewayReads } from '../voter/drep-gateway-reads';
 import { MetadataFetcher } from '../drep/metadata-fetcher';
 import { unverifiedDrepName } from '../drep/unverified-drep-name';
 
@@ -55,6 +56,8 @@ export class GovernanceService {
     @Optional() private budgetBallots?: BudgetBallotActivityReader,
     /** Reads the name behind a hash-mismatched anchor; without it the row stays unnamed. */
     @Optional() private anchors?: MetadataFetcher,
+    @Optional()
+    private drepNames = new DrepGatewayReads(blockfrostService),
   ) {}
 
   async getAllDReps(
@@ -287,6 +290,7 @@ export class GovernanceService {
         actions: this.gatewayActions,
         delegations: this.drepDelegations,
         ballots: this.budgetBallots,
+        names: this.drepNames,
       },
       voterId,
       epoch,

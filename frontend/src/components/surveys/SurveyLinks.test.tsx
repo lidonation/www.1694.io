@@ -178,7 +178,14 @@ test.each([
       spo: null,
       committee: null,
     });
-    wrapper(<ActionSurveys action={`${action}#1`} voting expiry={618} />);
+    wrapper(
+      <ActionSurveys
+        action={`${action}#1`}
+        title="Fund the treasury"
+        voting
+        expiry={618}
+      />,
+    );
     const selected = await screen.findByText('Used by the Voting Center');
     expect(selected.closest('li')).toHaveTextContent('Second survey');
     expect(screen.getByRole('link', { name: 'First survey' })).toBeVisible();
@@ -191,7 +198,7 @@ test.each([
     // A survey linked for DReps only leaves stakeholders on our own poll.
     expect(
       screen.getByRole('link', {
-        name: `Stakeholders view on gov action ${action}#1`,
+        name: 'Stakeholders view on gov action [Fund the treasury]',
       }),
     ).toHaveAttribute(
       'href',

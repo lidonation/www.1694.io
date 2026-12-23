@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { stickyTabsHeight } from './useStickyTabs';
 
 /** `inset` is a fixed header height (px) the aside must hold below. */
 export function useStickyAside(visible: boolean, inset = 0) {
@@ -7,11 +8,11 @@ export function useStickyAside(visible: boolean, inset = 0) {
     const node = column.current;
     if (!visible || !node) return;
     const gap = 24;
-    const top = inset + gap;
     let lastScroll = window.scrollY;
-    let offset = top;
+    let offset = inset + gap + stickyTabsHeight();
     let frame = 0;
     const update = () => {
+      const top = inset + gap + stickyTabsHeight();
       const bottom = Math.min(
         top,
         window.innerHeight - node.getBoundingClientRect().height - gap,

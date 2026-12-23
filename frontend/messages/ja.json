@@ -2456,6 +2456,7 @@
     }
   },
   "timeline": {
+    "backToTop": "リストの先頭へ戻る",
     "polls": "アンケート",
     "pollPublished": "アンケートを公開",
     "pollResponse": "アンケートへの回答を送信",
@@ -3250,6 +3251,8 @@
     "droppedHelp": "{values} は使用できませんでした。これらの値を除いた一覧を表示しています。"
   },
   "governanceActionVoters": {
+    "expandRationales": "すべて展開",
+    "collapseRationales": "すべて折りたたむ",
     "title": "投票者",
     "bodyLabel": "投票主体",
     "body": {
@@ -7123,7 +7126,7 @@
       "endEpoch": "アンケート終了とアクション期限が一致する"
     },
     "surveys": "CIP 0179 アンケートと投票",
-    "stakeholderPoll": "ガバナンスアクション {action} に対するステークホルダーの意見",
+    "stakeholderPoll": "ガバナンスアクション [{action}] に対するステークホルダーの意見",
     "noSurveys": "このアクションに関連付けられたアンケートはありません。",
     "loadingSurveys": "関連アンケートを読み込み中…",
     "listUnavailable": "関連アンケートを取得できません。",

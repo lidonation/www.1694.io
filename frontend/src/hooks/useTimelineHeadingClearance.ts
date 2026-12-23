@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, type FocusEventHandler, type RefObject } from 'react';
+import { stickyTabsHeight } from './useStickyTabs';
 
 export function useTimelineHeadingClearance(
   root: RefObject<HTMLElement | null>,
@@ -17,7 +18,7 @@ export function useTimelineHeadingClearance(
         64,
         ...Array.from(headings, (h) => h.getBoundingClientRect().height),
       );
-      page.style.scrollPaddingTop = `${height + 16}px`;
+      page.style.scrollPaddingTop = `${height + 16 + stickyTabsHeight()}px`;
     };
     measure();
     const resize =

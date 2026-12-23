@@ -108,6 +108,7 @@ export function DelegationContext({
   rowKey?: string;
 }) {
   const t = useTranslations('timeline');
+  const pulse = useTranslations('pulse');
   if (!target || target.kind === 'unknown') return null;
   if (target.kind === 'none') return <p>{t(leaving ? 'stopped' : 'first')}</p>;
   if (!('id' in target)) return null;
@@ -119,7 +120,7 @@ export function DelegationContext({
         <ActivityDRepIdentity
           id={target.id}
           name={target.name}
-          fallback={short(target.id)}
+          fallback={pulse('noDrepName')}
           rowKey={rowKey}
         />
       </div>

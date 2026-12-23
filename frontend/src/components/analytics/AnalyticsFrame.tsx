@@ -10,6 +10,7 @@ import { BreadcrumbRow } from '@/components/ui/BreadcrumbRow';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Menu } from '@/components/ui/Menu';
+import { useStickyTabs } from '@/hooks/useStickyTabs';
 import { RouteNavigation } from '@/components/ui/RouteNavigation';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { cx, focusRing } from '@/components/ui/classes';
@@ -335,6 +336,7 @@ function AnalyticsNavigation({
   const t = useTranslations('analytics');
   const profile = useTranslations('profileFrame');
   const router = useRouter();
+  const bar = useStickyTabs<HTMLDivElement>();
   const locale = useLocale();
   const items = tabs.map((value) => ({
     value,
@@ -342,7 +344,10 @@ function AnalyticsNavigation({
     href: analyticsHref(value, query),
   }));
   return (
-    <div className="mt-space-5">
+    <div
+      ref={bar}
+      className="mt-space-5 bg-surface-page tablet:py-0 sticky top-0 z-20 py-2"
+    >
       <div className="tablet:block hidden">
         <RouteNavigation
           label={t('sections')}

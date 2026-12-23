@@ -2456,6 +2456,7 @@
     }
   },
   "timeline": {
+    "backToTop": "Zum Anfang der Liste",
     "polls": "Umfragen",
     "pollPublished": "Umfrage veröffentlicht",
     "pollResponse": "Antwort eingereicht",
@@ -3250,6 +3251,8 @@
     "droppedHelp": "{values} konnten nicht verwendet werden. Die Liste wird ohne diese Werte angezeigt."
   },
   "governanceActionVoters": {
+    "expandRationales": "Alle aufklappen",
+    "collapseRationales": "Alle zuklappen",
     "title": "Wer hat abgestimmt",
     "bodyLabel": "Abstimmungsgremium",
     "body": {
@@ -7123,7 +7126,7 @@
       "endEpoch": "Umfrageende entspricht dem Ablauf der Aktion"
     },
     "surveys": "CIP 0179: Umfragen & Abstimmungen",
-    "stakeholderPoll": "Meinung der Stake-Berechtigten zur Governance-Aktion {action}",
+    "stakeholderPoll": "Meinung der Stake-Berechtigten zur Governance-Aktion [{action}]",
     "noSurveys": "Diese Aktion ist mit keiner Umfrage verknüpft.",
     "loadingSurveys": "Verknüpfte Umfragen werden geladen…",
     "listUnavailable": "Verknüpfte Umfragen sind nicht verfügbar.",

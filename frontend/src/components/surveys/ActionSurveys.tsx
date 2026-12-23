@@ -26,10 +26,12 @@ const reasons = [
 
 export function ActionSurveys({
   action,
+  title,
   voting,
   expiry,
 }: {
   action: string;
+  title?: string | null;
   voting: boolean;
   expiry: number | null;
 }) {
@@ -93,7 +95,8 @@ export function ActionSurveys({
                 })}
               >
                 {t('stakeholderPoll', {
-                  action: governanceActionRef(action) ?? action,
+                  action:
+                    title?.trim() || governanceActionRef(action) || action,
                 })}
               </Link>
             </p>

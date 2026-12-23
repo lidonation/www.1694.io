@@ -2456,6 +2456,7 @@
     }
   },
   "timeline": {
+    "backToTop": "Về đầu danh sách",
     "polls": "Khảo sát",
     "pollPublished": "Đã công bố khảo sát",
     "pollResponse": "Đã gửi phản hồi khảo sát",
@@ -3250,6 +3251,8 @@
     "droppedHelp": "Chúng tôi không thể dùng {values}. Danh sách được hiển thị mà không có các giá trị đó."
   },
   "governanceActionVoters": {
+    "expandRationales": "Mở rộng tất cả",
+    "collapseRationales": "Thu gọn tất cả",
     "title": "Những người đã bỏ phiếu",
     "bodyLabel": "Cơ quan bỏ phiếu",
     "body": {
@@ -7123,7 +7126,7 @@
       "endEpoch": "Thời điểm đóng khảo sát khớp với hạn hành động"
     },
     "surveys": "CIP 0179: Khảo sát & Thăm dò",
-    "stakeholderPoll": "Ý kiến của người nắm giữ cổ phần về hành động quản trị {action}",
+    "stakeholderPoll": "Ý kiến của người nắm giữ cổ phần về hành động quản trị [{action}]",
     "noSurveys": "Không có khảo sát liên kết với hành động này.",
     "loadingSurveys": "Đang tải khảo sát liên kết…",
     "listUnavailable": "Không thể tải khảo sát liên kết.",

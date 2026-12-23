@@ -40,6 +40,7 @@ import {
 } from './types';
 import { PulseFigures } from './PulseFigures';
 import { usePulseFigures } from '@/hooks/usePulseFigures';
+import { BackToTop } from '@/components/ui/BackToTop';
 import { useStickyAside } from '@/hooks/useStickyAside';
 import { PulseEntry } from './PulseEntry';
 import { PulseFiltersControls } from './PulseFiltersControls';
@@ -712,9 +713,11 @@ function PulseSession({
           </div>
           <div
             ref={feed}
+            tabIndex={-1}
             data-content-reveal={s.items.length ? '' : undefined}
-            className="min-w-0"
+            className="min-w-0 outline-none"
           >
+            <BackToTop list={feed} inset={barHeight} />
             {epochs.map((epoch, i) => {
               const items = groups.get(epoch)!;
               const meta = epoch === null ? undefined : summary.get(epoch);

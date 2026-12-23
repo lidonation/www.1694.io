@@ -49,7 +49,7 @@ export function TimelineEpochGroup({
     <section data-timeline-epoch={epoch.epochNo} className="relative min-w-0">
       <div
         data-epoch-header=""
-        className="bg-surface-page border-border-subtle sticky top-0 z-10 flex min-h-16 min-w-0 flex-wrap items-center gap-x-4 gap-y-1 border-b py-3"
+        className="bg-surface-page border-border-subtle sticky top-[var(--sticky-tabs-height,0px)] z-10 flex min-h-16 min-w-0 flex-wrap items-center gap-x-4 gap-y-1 border-b py-3"
       >
         <h3
           id={

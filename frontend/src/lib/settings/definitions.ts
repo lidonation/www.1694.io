@@ -40,6 +40,12 @@ export const editorViewSetting: Setting<'formatted' | 'markdown'> = {
   schema: z.enum(['formatted', 'markdown']),
 };
 
+export const whoVotedViewSetting: Setting<'votes' | 'rationales'> = {
+  key: 'view.whoVoted',
+  fallback: 'votes',
+  schema: z.enum(['votes', 'rationales']),
+};
+
 export const queueOrderSetting: Setting<QueueOrder> = {
   key: 'view.queueOrder',
   fallback: 'soonest',
