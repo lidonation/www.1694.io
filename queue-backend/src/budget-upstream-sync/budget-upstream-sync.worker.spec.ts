@@ -452,11 +452,12 @@ it('ignores queued proposal work when unset', async () => {
   const run = vi.fn(),
     add = vi.fn(),
     report = vi.fn();
-  await new BudgetUpstreamSyncWorker(
+  const result = await new BudgetUpstreamSyncWorker(
     { run } as never,
     { add } as never,
     { report } as never,
   ).process({ progress: 0 } as never);
+  expect(result).toEqual({ skipped: 'switched-off' });
   expect(run).not.toHaveBeenCalled();
   expect(add).not.toHaveBeenCalled();
   expect(report).not.toHaveBeenCalled();

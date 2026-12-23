@@ -1,0 +1,69 @@
+import {
+  OG_CLEANUP_JOB,
+  OG_QUEUE,
+  OG_RENDER_JOB,
+  OG_SWEEP_JOB,
+} from '../og-images/queue';
+import { Queues } from '../queue.types';
+
+export type QueueInfo = {
+  /** The Redis key. Renaming it strands the queue's live jobs and schedules. */
+  name: string;
+  title: string;
+  description: string;
+  /** Plain dashboard names, by stored job name. */
+  jobs: Record<string, string>;
+  /** Its worker registers its own schedules, so the shared scheduler leaves them alone. */
+  schedulesItself?: true;
+};
+
+/** Every queue this app runs. The scheduler, dashboard and metrics all read this list. */
+export const QUEUE_LIST: readonly QueueInfo[] = [
+  {
+    name: Queues.BUDGET_SNAPSHOTS,
+    title: 'Budget snapshots',
+    description: 'Publishes the final figures of budget cycles that have ended',
+    jobs: { 'budget-snapshots-job': 'Publish final budget figures' },
+  },
+  {
+    name: Queues.BUDGET_UPSTREAM_SYNC,
+    title: 'Budget sync',
+    description: 'Copies budget cycles and proposals from their source',
+    jobs: { 'budget-upstream-sync-job': 'Copy budget cycles and proposals' },
+  },
+  {
+    name: Queues.BUDGET_UPSTREAM_VOTERS,
+    title: 'Budget voters',
+    description: 'Copies budget votes after each budget sync',
+    jobs: { [Queues.BUDGET_UPSTREAM_VOTERS]: 'Copy budget votes' },
+  },
+  {
+    name: Queues.WALLET_LINK_PROOF,
+    title: 'Wallet link proofs',
+    description: 'Finds the transactions that prove a script wallet link',
+    jobs: { 'wallet-link-proof-job': 'Check wallet link transactions' },
+  },
+  {
+    name: OG_QUEUE,
+    title: 'Share images',
+    description: 'Draws the preview images shown when a page is shared',
+    jobs: {
+      [OG_RENDER_JOB]: 'Draw a share image',
+      [OG_SWEEP_JOB]: 'Queue share images to refresh',
+      [OG_CLEANUP_JOB]: 'Clean up replaced share images',
+    },
+    schedulesItself: true,
+  },
+  {
+    name: Queues.SITEMAP,
+    title: 'Sitemap',
+    description: 'Builds the list of pages for search engines',
+    jobs: { 'sitemap-job': 'Build the sitemap' },
+  },
+  {
+    name: Queues.PROJECT_ACTIVITY,
+    title: 'Project activity',
+    description: 'Refreshes the figures on the building page',
+    jobs: { 'project-activity-job': 'Refresh the building page' },
+  },
+];

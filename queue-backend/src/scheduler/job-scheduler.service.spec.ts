@@ -2,12 +2,18 @@ import { describe, expect, it, vi, afterEach, beforeEach } from 'vitest';
 import {
   JobSchedulerService,
   type RetiredQueueOpener,
+  type ScheduledQueue,
 } from './job-scheduler.service';
 import { INTERVAL_COMPLETED_JOBS } from '../queue.constants';
+import { OG_QUEUE } from '../og-images/queue';
 import { Queues, RETIRED_QUEUES } from '../queue.types';
+import schedules from './recurring-jobs.json';
 
 beforeEach(() => vi.stubEnv('BUDGET_UPSTREAM_SYNC_ENABLED', 'true'));
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.clearAllMocks();
+});
 
 const queue = (registered: string[] = []) => ({
   getJobSchedulers: vi
@@ -32,13 +38,103 @@ const opener = (
   return { open, opened };
 };
 
+const runs = { watch: vi.fn(), forget: vi.fn() };
+
+const scheduler = (
+  budgetSnapshots: ScheduledQueue,
+  walletLinkProof: ScheduledQueue,
+  budgetUpstreamSync: ScheduledQueue,
+  sitemap: ScheduledQueue,
+  projectActivity: ScheduledQueue,
+  open: RetiredQueueOpener,
+  others: [string, ScheduledQueue][] = [],
+) =>
+  new JobSchedulerService(
+    new Map([
+      [Queues.BUDGET_SNAPSHOTS, budgetSnapshots],
+      [Queues.WALLET_LINK_PROOF, walletLinkProof],
+      [Queues.BUDGET_UPSTREAM_SYNC, budgetUpstreamSync],
+      [Queues.SITEMAP, sitemap],
+      [Queues.PROJECT_ACTIVITY, projectActivity],
+      ...others,
+    ]),
+    runs,
+    open,
+  );
+
 describe('recurring jobs', () => {
+  it('watches every schedule even when registering one fails, and forgets a dropped one', async () => {
+    const snapshots = queue();
+    snapshots.upsertJobScheduler.mockRejectedValue(new Error('Redis is down'));
+    await expect(
+      scheduler(
+        snapshots,
+        queue(['old-schedule']),
+        queue(),
+        queue(),
+        queue(),
+        opener().open,
+      ).scheduleRecurringJobs(),
+    ).rejects.toThrow('Redis is down');
+    for (const { queue: name, id, pattern } of schedules)
+      expect(runs.watch).toHaveBeenCalledWith(
+        name,
+        id,
+        expect.objectContaining({ pattern }),
+      );
+    expect(runs.forget).toHaveBeenCalledExactlyOnceWith(
+      'wallet-link-proof',
+      'old-schedule',
+    );
+  });
+
+  it('refuses a schedule for a queue that is not on the list', async () => {
+    const listed = Array.from({ length: 5 }, () => queue());
+    const [snapshots, wallet, budget, sitemap, activity] = listed;
+    await expect(
+      scheduler(
+        snapshots,
+        wallet,
+        budget,
+        sitemap,
+        activity,
+        opener().open,
+      ).scheduleRecurringJobs([
+        {
+          queue: 'unlisted',
+          id: 'unlisted-recurring',
+          name: 'unlisted-job',
+          pattern: '0 * * * *',
+          data: {},
+          opts: {},
+        },
+      ]),
+    ).rejects.toThrow('Unknown recurring queue: unlisted');
+    for (const { upsertJobScheduler } of listed)
+      expect(upsertJobScheduler).not.toHaveBeenCalled();
+  });
+
+  it('leaves the schedules of a queue that registers its own', async () => {
+    const images = queue(['og-sweep-drep']);
+    await scheduler(
+      queue(),
+      queue(),
+      queue(),
+      queue(),
+      queue(),
+      opener().open,
+      [[OG_QUEUE, images]],
+    ).scheduleRecurringJobs();
+    expect(images.removeJobScheduler).not.toHaveBeenCalled();
+    expect(images.setGlobalConcurrency).not.toHaveBeenCalled();
+  });
+
   it('upserts only the app-owned schedulers, idempotently', async () => {
     const budgetSnapshots = queue();
     const walletLinkProof = queue();
     const budgetUpstreamSync = queue();
     const projectActivity = queue();
-    const service = new JobSchedulerService(
+    const service = scheduler(
       budgetSnapshots,
       walletLinkProof,
       budgetUpstreamSync,
@@ -85,7 +181,7 @@ describe('recurring jobs', () => {
 
   it('schedules an interval with a short history, one run at a time', async () => {
     const wallet = queue();
-    const service = new JobSchedulerService(
+    const service = scheduler(
       queue(),
       wallet,
       queue(),
@@ -123,7 +219,7 @@ describe('recurring jobs', () => {
     const budgetSnapshots = queue();
     budgetSnapshots.getJobSchedulers.mockRejectedValue(new Error('redis down'));
     const wallet = queue(['wallet-link-proof-recurring', 'dropped']);
-    await new JobSchedulerService(
+    await scheduler(
       budgetSnapshots,
       wallet,
       queue(),
@@ -142,7 +238,7 @@ describe('recurring jobs', () => {
     );
     const wallet = queue(['dropped']);
     await expect(
-      new JobSchedulerService(
+      scheduler(
         budgetSnapshots,
         wallet,
         queue(),
@@ -161,7 +257,7 @@ describe('recurring jobs', () => {
 
   it('removes the scheduler of every retired chain-sync queue and closes it', async () => {
     const { open, opened } = opener();
-    const service = new JobSchedulerService(
+    const service = scheduler(
       queue(),
       queue(),
       queue(),
@@ -187,7 +283,7 @@ describe('recurring jobs', () => {
         q.removeJobScheduler.mockRejectedValue(new Error('redis down'));
       return q;
     });
-    const service = new JobSchedulerService(
+    const service = scheduler(
       budgetSnapshots,
       walletLinkProof,
       budgetUpstreamSync,
@@ -210,7 +306,7 @@ it.each([undefined, 'false', '1'])(
     vi.stubEnv('BUDGET_UPSTREAM_SYNC_ENABLED', value);
     const budget = queue(['budget-upstream-sync-recurring']);
     const wallet = queue();
-    await new JobSchedulerService(
+    await scheduler(
       queue(),
       wallet,
       budget,

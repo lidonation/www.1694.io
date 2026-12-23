@@ -48,11 +48,8 @@ async function main() {
   // Each pod start builds its own scheduler over the same Redis.
   const start = (jobs: RecurringJob[]) =>
     new JobSchedulerService(
-      queues[0],
-      queues[1],
-      queues[2],
-      queues[3],
-      queues[4],
+      new Map(queues.map((scheduled) => [scheduled.name, scheduled])),
+      { watch: () => undefined, forget: () => Promise.resolve() },
       open,
     ).scheduleRecurringJobs(jobs);
   const scheduled = async () =>

@@ -1,6 +1,8 @@
 import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { MetricsTime, type Job, type Queue, type WorkerOptions } from 'bullmq';
+import type { Job, Queue, WorkerOptions } from 'bullmq';
+import { WORKER_METRICS } from '../queue.constants';
+import { RecurringRuns } from '../queues/recurring-runs';
 import { OgImageStore } from './og-image.store';
 import { OgRenderRunner } from './og-render';
 import { OgRenderer } from './og-renderer';
@@ -17,13 +19,9 @@ import {
   type OgSweepJob,
 } from './queue';
 
-/**
- * Concurrency 2, and BullMQ queue metrics on: `og_images_failed_total` reads
- * their failed count (#802).
- */
 export const OG_WORKER_OPTIONS = {
   concurrency: 2,
-  metrics: { maxDataPoints: MetricsTime.ONE_WEEK },
+  metrics: WORKER_METRICS,
 } satisfies Partial<WorkerOptions>;
 
 export const ogSweepSchedulerId = (type: string) => `og-sweep-${type}`;
@@ -92,6 +90,7 @@ export class OgImagesWorker extends WorkerHost implements OnModuleInit {
     @Inject(OG_TYPES) types: readonly OgTypeDefinition<any>[],
     @InjectQueue(OG_QUEUE) private readonly queue: Queue,
     private readonly store: OgImageStore,
+    private readonly runs: RecurringRuns,
   ) {
     super();
     this.registry = new OgTypeRegistry(types);
@@ -105,6 +104,12 @@ export class OgImagesWorker extends WorkerHost implements OnModuleInit {
   }
 
   async onModuleInit() {
+    for (const { type, cadence } of this.registry.list())
+      if (cadence.sweep)
+        this.runs.watch(OG_QUEUE, ogSweepSchedulerId(type), {
+          pattern: cadence.sweep.pattern,
+        });
+    this.runs.watch(OG_QUEUE, OG_CLEANUP_JOB, { pattern: OG_CLEANUP_PATTERN });
     try {
       const types = await scheduleOgSweeps(this.queue, this.registry.list());
       if (types.length)
@@ -125,7 +130,8 @@ export class OgImagesWorker extends WorkerHost implements OnModuleInit {
       this.logger.log(JSON.stringify({ action: 'og_cleanup', ...report }));
       return report;
     }
-    if (job.name !== OG_RENDER_JOB) return { skipped: 'unknown-job' };
+    if (job.name !== OG_RENDER_JOB)
+      throw new Error(`Unknown og-images job: ${job.name}`);
     const result = await this.runner.render(job.data as OgRenderJob);
     // A backfill of finished objects draws translations only.
     if ('rendered' in result || result.translated)

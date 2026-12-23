@@ -657,7 +657,7 @@ test_deploy_config:
     - sh ci/tests/chart-govtool-archive.test.sh
     - sh ci/tests/chart-action-sentiment.test.sh
     - sh ci/tests/chart-cnpg-observability.test.sh
-    - sh ci/tests/chart-og-monitoring.test.sh
+    - sh ci/tests/chart-queue-monitoring.test.sh
     - sh ci/tests/chart-runtime-config.test.sh
     - sh ci/tests/check-cardano-settings.test.sh
     - sh ci/tests/backup-exclusions.test.sh
@@ -971,6 +971,8 @@ test_cardano_quota:
     - pnpm --dir queue-backend exec ts-node test/quota-bullmq.integration.ts
     - pnpm --dir queue-backend exec ts-node test/og-dedupe.integration.ts
     - pnpm --dir queue-backend exec ts-node test/recurring-jobs.integration.ts
+    - pnpm --dir queue-backend exec ts-node test/queue-metrics.integration.ts
+    - pnpm --dir queue-backend exec ts-node test/queue-dashboard.integration.ts
   rules: *test_rules
 
 # Frontend checks are independent of image builds and deployment services.
