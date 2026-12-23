@@ -208,3 +208,20 @@ test('keeps the report button when figures are unavailable, and can retry', asyn
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(await screen.findByRole('button', { name: '90 days' })).toBeVisible();
 });
+
+test('stacks the cards in two independent columns', async () => {
+  view(loaded(page));
+  await screen.findByRole('button', { name: '90 days' });
+  const column = (title: string) =>
+    screen.getByRole('heading', { level: 2, name: title }).closest('section')!
+      .parentElement;
+  const [left, right] = [
+    column(messages.roadmapPage.pace),
+    column(messages.roadmapPage.flow),
+  ];
+  expect(left).not.toBe(right);
+  expect(column(messages.roadmapPage.whatsNew)).toBe(left);
+  expect(column(messages.roadmapPage.milestones)).toBe(left);
+  expect(column(messages.roadmapPage.checks)).toBe(right);
+  expect(column(messages.roadmapPage.latestReleases)).toBe(right);
+});
