@@ -1117,6 +1117,44 @@ test('allows a self-paying stakeholder to connect without CIP-95', async () => {
   expect(await screen.findByText(/Network fee/)).toBeVisible();
 });
 
+test.each([
+  ['wallet_funding_insufficient', /needs ADA held without tokens/],
+  ['invalid_wallet_funding', /not confirmed yet/],
+  ['chain_unavailable', /Could not prepare your answer.*chain_unavailable/],
+])('explains why an answer could not be prepared: %s', async (code, copy) => {
+  const key = 'aa'.repeat(28);
+  session.read.mockReturnValue({
+    data: {
+      role: 'stakeholder',
+      credential: rewardAddressFromKeyHash(1, key).bech32,
+    },
+  });
+  vi.stubGlobal('cardano', {
+    fixture: {
+      name: 'Test wallet',
+      enable: async () => ({
+        getNetworkId: async () => CONFIGURED_NETWORK_ID,
+        getRewardAddresses: async () => [`e1${key}`],
+        getUtxos: async () => [],
+        getChangeAddress: async () => 'change-address',
+      }),
+    },
+  });
+  vi.mocked(buildSurveyAnswer).mockRejectedValueOnce({
+    response: { data: { code } },
+  });
+  show({ eligible_roles: [3] });
+  fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'First' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  advanceReview();
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Use Test wallet' }),
+  );
+  const alert = await screen.findByRole('alert');
+  expect(alert.textContent).toMatch(copy);
+});
+
 test.each(['rejected', 'retry'] as const)(
   'allows the correct recovery after a %s response submission',
   async (status) => {

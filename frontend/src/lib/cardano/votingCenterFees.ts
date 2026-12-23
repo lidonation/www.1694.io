@@ -1,4 +1,5 @@
 import { isAxiosError } from 'axios';
+import { decode } from 'cbor2';
 import type { CardanoApiWallet } from '@/models/wallet';
 import { signingOutcome } from '@/lib/transactionOutcome';
 import axiosInstance from '@/services/axiosInstance';
@@ -7,7 +8,9 @@ export const DEFAULT_DONATION_ADA = '2';
 /** One-tap donation amounts offered before the free-form field, all at or above the minimum. */
 export const DONATION_PRESETS_ADA = ['2', '5', '10'] as const;
 /** The fee service accepts at most this many wallet inputs per build. */
-export const MAX_WALLET_UTXOS = 100;
+const MAX_WALLET_UTXOS = 100;
+/** One longer input makes the fee service refuse the whole request. */
+const MAX_UTXO_HEX_LENGTH = 4096;
 export type FeeMode = 'sponsored' | 'self-pay';
 export type FeeSelection = { mode: FeeMode; donationAda?: string };
 export type FeeChoice = {
@@ -65,6 +68,44 @@ function fallback(error: unknown): FeeFallback | undefined {
     return code;
 }
 
+/**
+ * The ADA in a wallet input the fee service can spend, or null when it holds
+ * tokens, a datum or a script. An input that cannot be read is left for the
+ * service to judge.
+ */
+function adaOnly(utxo: string): bigint | null {
+  let output: unknown;
+  try {
+    output = decode<unknown[]>(utxo, { encoding: 'hex' })[1];
+  } catch {
+    return BigInt(0);
+  }
+  const fields =
+    output instanceof Map
+      ? [output.get(1), output.get(2) ?? output.get(3)]
+      : Array.isArray(output)
+        ? output.slice(1)
+        : undefined;
+  if (!fields) return BigInt(0);
+  const [value, extra] = fields as unknown[];
+  if (extra !== undefined) return null;
+  return typeof value === 'number' || typeof value === 'bigint'
+    ? BigInt(value)
+    : null;
+}
+
+/** The inputs worth sending to the fee service, largest first, within its limits. */
+export function spendableUtxos(utxos: readonly string[] | undefined): string[] {
+  return (utxos ?? [])
+    .flatMap((utxo) => {
+      const ada = utxo.length > MAX_UTXO_HEX_LENGTH ? null : adaOnly(utxo);
+      return ada === null ? [] : [{ utxo, ada }];
+    })
+    .sort((a, b) => (a.ada === b.ada ? 0 : a.ada > b.ada ? -1 : 1))
+    .slice(0, MAX_WALLET_UTXOS)
+    .map(({ utxo }) => utxo);
+}
+
 export async function walletFeeChoice(
   wallet: Pick<CardanoApiWallet, 'getChangeAddress' | 'getUtxos'> | undefined,
   selection: FeeSelection,
@@ -80,7 +121,7 @@ export async function walletFeeChoice(
     ]);
     choice.wallet = {
       changeAddress,
-      utxos: (utxos ?? []).slice(0, MAX_WALLET_UTXOS),
+      utxos: spendableUtxos(utxos),
     };
   }
   return choice;

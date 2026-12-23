@@ -221,6 +221,8 @@
       "walletFailed": "Die Wallet konnte in diesem Netzwerk nicht verbunden werden.",
       "cip95Required": "Wähle eine Wallet, die für diese Rolle das Governance-Signieren nach CIP-95 unterstützt und aktiviert hat.",
       "prepareFailed": "Die Antwort konnte nicht vorbereitet werden. Prüfe deine Wallet und versuche es erneut.",
+      "fundsInsufficient": "Für die Gebühr braucht es ADA ohne Token, und davon hat diese Wallet nicht genug. Sende dir selbst 5 ADA ohne Token, warte auf die Bestätigung und versuche es erneut.",
+      "fundsUnconfirmed": "Ein Teil der ADA in dieser Wallet ist noch nicht bestätigt. Warte eine Minute auf deine letzte Transaktion, aktualisiere die Wallet und versuche es erneut.",
       "closed": "Diese Umfrage nimmt keine Antworten mehr an.",
       "declined": "Deine Wallet hat nicht signiert. Es wurde nichts gesendet.",
       "signFailed": "Signieren oder Senden fehlgeschlagen.",

@@ -221,6 +221,8 @@
       "walletFailed": "无法在此网络上连接钱包。",
       "cip95Required": "请选择已为此角色启用 CIP-95 治理签名的钱包。",
       "prepareFailed": "无法准备答案。请检查钱包后重试。",
+      "fundsInsufficient": "支付手续费需要不含代币的 ADA，而此钱包中的数量不足。请单独向自己转入 5 ADA，等待确认后重试。",
+      "fundsUnconfirmed": "此钱包的部分 ADA 尚未确认。请等待约一分钟让上一笔交易确认，刷新钱包后重试。",
       "closed": "此调查已不再接受回答。",
       "declined": "钱包未签名，未提交任何内容。",
       "signFailed": "无法完成签名或提交。",

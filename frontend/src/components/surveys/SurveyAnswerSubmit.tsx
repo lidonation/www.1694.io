@@ -109,12 +109,15 @@ export function SurveyAnswerSubmit({
     | 'cip95Required'
     | 'walletMismatch'
     | 'prepareFailed'
+    | 'fundsInsufficient'
+    | 'fundsUnconfirmed'
     | 'closed'
     | 'signFailed'
     | 'declined'
     | 'rejected'
     | 'expired'
   >();
+  const [problemCode, setProblemCode] = useState<string>();
   const [quote, setQuote] = useState<{
     build: SurveyAnswerTransaction;
     wallet: CardanoApiWallet;
@@ -136,6 +139,7 @@ export function SurveyAnswerSubmit({
     onBusy(true);
     setPhase(next);
     setProblem(undefined);
+    setProblemCode(undefined);
   }
   function finish() {
     busy.current = false;
@@ -171,6 +175,18 @@ export function SurveyAnswerSubmit({
         return 'walletMismatch';
     } catch {
       return 'walletMismatch';
+    }
+  }
+
+  function prepareProblem(code: unknown) {
+    if (code === 'survey_closed' || code === 'survey_already_cancelled')
+      setProblem('closed');
+    else if (code === 'wallet_funding_insufficient')
+      setProblem('fundsInsufficient');
+    else if (code === 'invalid_wallet_funding') setProblem('fundsUnconfirmed');
+    else {
+      setProblem('prepareFailed');
+      setProblemCode(typeof code === 'string' ? code : undefined);
     }
   }
 
@@ -248,11 +264,7 @@ export function SurveyAnswerSubmit({
       ) {
         offerSelfPay('sponsorship_unavailable');
       } else {
-        setProblem(
-          code === 'survey_closed' || code === 'survey_already_cancelled'
-            ? 'closed'
-            : 'prepareFailed',
-        );
+        prepareProblem(code);
       }
     } finally {
       finish();
@@ -282,12 +294,7 @@ export function SurveyAnswerSubmit({
       else setProblem('prepareFailed');
     } catch (error) {
       if (!active.current) return;
-      const code = errorCode(error);
-      setProblem(
-        code === 'survey_closed' || code === 'survey_already_cancelled'
-          ? 'closed'
-          : 'prepareFailed',
-      );
+      prepareProblem(errorCode(error));
     } finally {
       finish();
     }
@@ -766,7 +773,9 @@ export function SurveyAnswerSubmit({
                           : t(problem)
                       }
                     >
-                      {null}
+                      {problemCode ? (
+                        <code className="type-caption">{problemCode}</code>
+                      ) : null}
                     </Alert>
                   )}
                   {phase && <p role="status">{t(phase)}</p>}
