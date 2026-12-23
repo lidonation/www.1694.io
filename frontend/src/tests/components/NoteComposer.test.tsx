@@ -9,7 +9,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { beforeEach, afterEach, expect, test, vi } from 'vitest';
+import { beforeAll, beforeEach, afterEach, expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../messages/en.json';
@@ -135,6 +135,11 @@ const receipt = {
   sizeBytes: 12,
   url: '/attachments/files/11111111-1111-4111-8111-111111111111',
 };
+// Load the real editor up front, so a slow first import is not counted against
+// the one-second wait for its toolbar.
+beforeAll(async () => {
+  await import('@/components/editor/RichTextEditor');
+}, 30_000);
 beforeEach(async () => {
   vi.clearAllMocks();
   state.wide = false;

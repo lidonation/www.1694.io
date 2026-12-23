@@ -110,7 +110,7 @@ describe.skipIf(!testDatabaseUrl)(
       CREATE TABLE comment (id serial PRIMARY KEY,"parentEntity" text,"parentId" int,"noteId" int REFERENCES note,"commentId" int REFERENCES comment,content text,voter text,"deletedAt" timestamp,"createdAt" timestamp DEFAULT now());
       CREATE TABLE reaction (id serial PRIMARY KEY,"parentEntity" text,"parentId" int,"commentId" int REFERENCES comment,type text,voter text,"createdAt" timestamp DEFAULT now(),"deletedAt" timestamp,UNIQUE(voter,type,"parentId","parentEntity"));
       CREATE TABLE attachment (id serial PRIMARY KEY,parententity text,parentid int,"noteId" int REFERENCES note,"commentId" int REFERENCES comment,"drepId" int,name text,"url" bytea,"attachmentType" text,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp);
-      CREATE TABLE notification (id serial PRIMARY KEY,title text,message text,type text,recipient text,"createdAt" timestamp DEFAULT now());
+      CREATE TABLE notification (id serial PRIMARY KEY,title text,message text,type text,recipient text,"createdAt" timestamp DEFAULT now(),content jsonb);
       CREATE TABLE drep_delegators (drep_id text,stake_address text);
       CREATE TABLE note_publish_request (drep_id int,key text,note_id int,PRIMARY KEY(drep_id,key));`);
       const runner = db.createQueryRunner();
