@@ -373,6 +373,27 @@ describe.skipIf(!url)('mail sent by the queue', () => {
       transaction.mockRestore();
     });
 
+    it('leaves database connections for other jobs while a slow server holds a full batch', async () => {
+      for (let n = 0; n < 10; n++) {
+        const { id } = await report(`slow${n}@example.test`, {
+          verified: true,
+        });
+        await closed(id);
+      }
+      let release: () => void;
+      const answered = new Promise<void>((done) => (release = done));
+      mail.mockImplementation(() => answered);
+      const run = feedback().process();
+      await vi.waitFor(() => expect(mail).toHaveBeenCalled());
+      const other = await Promise.race([
+        db.query('SELECT 1 AS ok'),
+        new Promise((done) => setTimeout(done, 1000, 'no connection')),
+      ]);
+      release();
+      expect(await run).toMatchObject({ sent: 10 });
+      expect(other).toEqual([{ ok: 1 }]);
+    });
+
     it('fails when a refused message used its last attempt', async () => {
       mail.mockRejectedValue(new MailRefused());
       await report('first@example.test');

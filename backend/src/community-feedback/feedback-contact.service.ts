@@ -12,6 +12,7 @@ import { DataSource, type EntityManager } from 'typeorm';
 import {
   feedbackMailSettings,
   feedbackStopToken,
+  MAX_CONFIRMATIONS,
   mailTokenDigest as digest,
 } from '../mail/shared/feedback-mail';
 import {
@@ -64,7 +65,7 @@ export class FeedbackContactService {
     await this.db.query(
       `UPDATE community_feedback_contact SET queued = true
       WHERE project = $1 AND id = $2 AND resend_hash = $3 AND NOT queued
-        AND verified_at IS NULL AND expires_at > statement_timestamp() AND attempts < 4
+        AND verified_at IS NULL AND expires_at > statement_timestamp() AND attempts < ${MAX_CONFIRMATIONS}
         AND sent_at <= statement_timestamp() - interval '20 minutes'`,
       [settings.project, id, digest(key)],
     );

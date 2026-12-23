@@ -6,6 +6,7 @@ import {
   feedbackMailActive,
   feedbackMailSettings,
   feedbackStopToken,
+  MAX_CONFIRMATIONS,
   mailTokenDigest,
   type FeedbackMailHold,
   type FeedbackMailSettings,
@@ -15,8 +16,8 @@ import {
   feedbackVerificationMail,
 } from './shared/feedback-mail-copy';
 
-/** The backend refuses to queue another confirmation once a contact has used these. */
-const MAX_CONFIRMATIONS = 4;
+/** A status update holds a database connection while it sends; the pool of 10 serves every job. */
+const CONCURRENT_SENDS = 4;
 
 type Contact = { project: string; id: string; email: string };
 
@@ -35,6 +36,7 @@ export type FeedbackMailRun = {
   dropped: number;
 };
 type Outcome = keyof FeedbackMailRun;
+type Send = () => Promise<Outcome | null>;
 
 const link = (page: URL, action: 'confirm' | 'stop', token: string) => {
   const url = new URL(page);
@@ -66,21 +68,22 @@ export class FeedbackMailDelivery {
     const failures: unknown[] = [];
     for (const step of [this.statusUpdates, this.confirmations]) {
       if (!feedbackMailActive(this.switches)) break;
-      // Wait for every message: one that fails must not end the job while others still send.
-      for (const result of await Promise.allSettled(
-        await step.call(this, settings),
-      )) {
-        if (result.status === 'rejected') failures.push(result.reason);
-        else if (result.value) run[result.value]++;
+      const sends = await step.call(this, settings);
+      for (let i = 0; i < sends.length; i += CONCURRENT_SENDS) {
+        // Wait for every message: one that fails must not end the job while others still send.
+        for (const result of await Promise.allSettled(
+          sends.slice(i, i + CONCURRENT_SENDS).map((send) => send()),
+        )) {
+          if (result.status === 'rejected') failures.push(result.reason);
+          else if (result.value) run[result.value]++;
+        }
       }
     }
     if (failures.length) throw failures[0];
     return Object.values(run).some(Boolean) ? run : { skipped: 'nothing-due' };
   }
 
-  private async statusUpdates(
-    settings: FeedbackMailSettings,
-  ): Promise<Promise<Outcome>[]> {
+  private async statusUpdates(settings: FeedbackMailSettings): Promise<Send[]> {
     // Commit the claim before SMTP: an ambiguous delivery is not safe to retry.
     const claimed: { id: string; action: 'close' | 'reopen' }[] =
       await this.db.query(
@@ -94,41 +97,41 @@ export class FeedbackMailDelivery {
       ) SELECT * FROM claimed`,
         [settings.project],
       );
-    return claimed.map(({ id, action }) =>
-      this.db.transaction(async (m): Promise<Outcome> => {
-        const [recipient]: {
-          email: string;
-          iid: number;
-          is_public: boolean;
-        }[] = await m.query(
-          `SELECT c.email, r.iid, r.is_public
+    return claimed.map(
+      ({ id, action }) =>
+        () =>
+          this.db.transaction(async (m): Promise<Outcome> => {
+            const [recipient]: {
+              email: string;
+              iid: number;
+              is_public: boolean;
+            }[] = await m.query(
+              `SELECT c.email, r.iid, r.is_public
         FROM community_feedback_contact c JOIN community_feedback_receipt r USING (project, id)
         WHERE c.project = $1 AND c.id = $2 AND c.expires_at > statement_timestamp() FOR SHARE OF c`,
-          [settings.project, id],
-        );
-        if (!recipient) return 'dropped';
-        const url = recipient.is_public
-          ? `https://gitlab.2lovelaces.io/${settings.project}/-/work_items/${recipient.iid}`
-          : null;
-        const outcome = await this.deliver(
-          settings,
-          recipient.email,
-          feedbackStatusMail(
-            action,
-            recipient.iid,
-            url,
-            this.stopLink(settings, settings.project, id),
-          ),
-        );
-        // A status update gets one attempt.
-        return outcome === 'refused' ? 'parked' : outcome;
-      }),
+              [settings.project, id],
+            );
+            if (!recipient) return 'dropped';
+            const url = recipient.is_public
+              ? `https://gitlab.2lovelaces.io/${settings.project}/-/work_items/${recipient.iid}`
+              : null;
+            const outcome = await this.deliver(
+              settings,
+              recipient.email,
+              feedbackStatusMail(
+                action,
+                recipient.iid,
+                url,
+                this.stopLink(settings, settings.project, id),
+              ),
+            );
+            // A status update gets one attempt.
+            return outcome === 'refused' ? 'parked' : outcome;
+          }),
     );
   }
 
-  private async confirmations(
-    settings: FeedbackMailSettings,
-  ): Promise<Promise<Outcome | null>[]> {
+  private async confirmations(settings: FeedbackMailSettings): Promise<Send[]> {
     const candidates: Contact[] = await this.db.query(
       `SELECT c.project, c.id, c.email FROM community_feedback_contact c
         JOIN community_feedback_receipt r USING (project, id)
@@ -136,7 +139,7 @@ export class FeedbackMailDelivery {
           AND r.state = 'confirmed' ORDER BY c.expires_at LIMIT 10`,
       [settings.project],
     );
-    return candidates.map(async (contact) => {
+    return candidates.map((contact) => async () => {
       const token = randomBytes(32).toString('hex');
       const claim = await this.claimConfirmation(settings, contact, token);
       if (!claim) return null;

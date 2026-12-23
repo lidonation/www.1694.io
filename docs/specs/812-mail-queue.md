@@ -21,7 +21,7 @@ steps stay in [Claim confirmation SMTP](../claim-mail.md) and
 | Queue | Runs every | Does |
 | --- | --- | --- |
 | `entity-mail` | 30 s | Sends up to 10 entity messages |
-| `feedback-mail` | 30 s | Sends up to 10 status updates and 10 confirmations |
+| `feedback-mail` | 30 s | Sends up to 10 status updates and 10 confirmations, 4 at a time |
 | `feedback-expiry` | 30 s | Deletes expired feedback contacts and old mail quota rows |
 
 Each has its own queue, so a slow mail server never delays the clean-up.

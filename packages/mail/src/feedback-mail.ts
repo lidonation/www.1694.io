@@ -3,6 +3,9 @@ import { createHash, createHmac } from 'node:crypto';
 import { smtpSettings } from './entity-mail-transport';
 import { feedbackMailVersion } from './feedback-mail-copy';
 
+/** The backend queues no further confirmation for a contact once these are used. */
+export const MAX_CONFIRMATIONS = 4;
+
 type Switches = {
   isEnabled(id: 'feedback-intake' | 'feedback-mail'): boolean;
 };
