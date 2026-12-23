@@ -14,6 +14,7 @@ import {
 } from '@/lib/cardano/votingCenterFees';
 import { getSurveyResponses } from '@/services/requests/getSurveyResponses';
 import { CONFIGURED_NETWORK_ID } from '@/constants/urls';
+import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, test, vi } from 'vitest';
 import { SurveyPage, splitDescription } from './SurveyPage';
@@ -1343,4 +1344,23 @@ test('names our own poll by its action and links to it, keeping the full title w
   );
   rerender(page(ownPoll, 'verified'));
   expect(heading()).toHaveTextContent(ownPoll.title);
+});
+
+test('links our own poll to the action it is about, not to another action that names it', () => {
+  show(
+    {
+      ...ownPoll,
+      action_title: 'Fund the treasury',
+      linked_actions: [{ tx_hash: 'f'.repeat(64), index: 0, valid: true }],
+    },
+    'verified',
+  );
+  expect(
+    screen.getByRole('link', { name: 'Read the governance action' }),
+  ).toHaveAttribute(
+    'href',
+    expect.stringContaining(
+      `/cardano-governance-actions/${canonicalGovernanceActionId(actionRef)}`,
+    ),
+  );
 });

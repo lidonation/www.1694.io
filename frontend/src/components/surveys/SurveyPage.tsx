@@ -192,7 +192,9 @@ function AvailableSurvey({
   const closeDate = close && !Number.isNaN(close.valueOf()) ? close : null;
   const reveals = quicknetDate(survey);
   const link = survey.linked_actions.find((action) => action.valid);
-  const servedRef = link ? `${link.tx_hash}#${link.index}` : survey.action_ref;
+  // Any action may name our poll in its anchor, so the one the poll is about wins.
+  const servedRef =
+    survey.action_ref ?? (link && `${link.tx_hash}#${link.index}`);
   const actionId = servedRef
     ? canonicalGovernanceActionId(servedRef)
     : undefined;
