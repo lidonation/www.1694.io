@@ -49,6 +49,7 @@ services:
       - "./queue-backend:/app"
       - "./packages:/packages:ro"
       - "./scripts/sync-shared-packages.mjs:/scripts/sync-shared-packages.mjs:ro"
+      - "./frontend/messages:/frontend/messages:ro"
     ports:
       - "9999:9999"
     env_file:

@@ -18,10 +18,8 @@ import {
   actionTreasury,
   readActionFunding,
 } from 'src/governance-actions/governance-action-funding';
-import {
-  publicActionType,
-  readActionRecord,
-} from 'src/governance-actions/action-record';
+import { readActionRecord } from 'src/governance-actions/action-record';
+import { publicActionType } from 'src/governance-actions/governance-actions.schemas';
 import type { IndexedAction } from 'src/governance-actions/governance-action-record.sql';
 import type { EntityFunds } from './entity-funds.contract';
 import {

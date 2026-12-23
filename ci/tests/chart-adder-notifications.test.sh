@@ -33,8 +33,8 @@ check_network() {
     grep -A5 "name: $key" "$scratch/on" | grep -q "name: \"www-1694-notifications-$network\""
     grep -A5 "name: $key" "$scratch/on" | grep -q 'optional: true'
   done
-  # The on/off switch reaches the queue pods as a live setting (#806); credentials do not.
-  [ "$(awk '/^# Source: /{source=$3} /name: (ADDER_NETWORK|ADDER_NOTIFICATION_WEBHOOK|NOTIFICATION_TELEGRAM_|NOTIFICATION_DISCORD_)/{print source}' "$scratch/on" | sort -u)" = 'www-1694/templates/deployment.backend.yaml' ]
+  # The webhook's own settings stay with the backend; the queue jobs share the channel settings (#811).
+  [ "$(awk '/^# Source: /{source=$3} /name: (ADDER_NETWORK|ADDER_NOTIFICATION_WEBHOOK|NOTIFICATION_TELEGRAM_WEBHOOK)/{print source}' "$scratch/on" | sort -u)" = 'www-1694/templates/deployment.backend.yaml' ]
 }
 
 check_network preview 2 https://preview.1694.io -f chart/values.contabo.yaml

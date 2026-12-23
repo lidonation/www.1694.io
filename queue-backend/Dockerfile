@@ -39,6 +39,7 @@ COPY --chown=node:node ./queue-backend .
 # Shared packages, copied into src/ by the build script (scripts/sync-shared-packages.mjs).
 COPY --chown=node:node ./scripts/sync-shared-packages.mjs ../scripts/
 COPY --chown=node:node ./packages ../packages
+COPY --chown=node:node ./frontend/messages ../frontend/messages
 # Design tokens and wordmark the OG kit compiles in (#803).
 COPY --chown=node:node ./docs/specs/ui-ux/assets/tokens.json ../docs/specs/ui-ux/assets/tokens.json
 COPY --chown=node:node ./docs/specs/ui-ux/assets/brand/1694-wordmark-dark.svg ../docs/specs/ui-ux/assets/brand/1694-wordmark-dark.svg

@@ -7,12 +7,12 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { actionStatus, GatewayActions } from '../governance/gateway-actions';
 import { gatewayFailureReason } from '../governance/gateway-failure';
-import { publicActionType } from '../governance-actions/action-record';
 import { isoDate } from '../governance-actions/governance-action-freshness';
 import {
   governanceActionTypes,
   type GovernanceActionStatus,
   type GovernanceActionType,
+  publicActionType,
 } from '../governance-actions/governance-actions.schemas';
 import type { AnalyticsPart, AnalyticsSource } from './analytics.types';
 import type { TreasuryQuery } from './analytics.schemas';

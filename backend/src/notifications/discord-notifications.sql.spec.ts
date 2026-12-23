@@ -22,6 +22,7 @@ import { NotificationLanguage1797100001000 } from '../migrations/1797100001000-N
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { VotingCenterNotices1796426000000 } from '../migrations/1796426000000-VotingCenterNotices';
 import { AdderNotifications } from './adder-notifications';
+import { deliverVote } from './deliver-vote.fixture';
 import { NotificationPreferences } from './notification-preferences';
 import { setNotificationLocale } from './notification-locale';
 import { NotificationSubscriptions } from './notification-subscriptions';
@@ -56,6 +57,16 @@ const unconfigured = new AdderNotifications(
   runtimeConfig,
   { rollback: async () => {} },
 );
+const ingest = (id: string, input: unknown) =>
+  deliverVote(service, db, new ConfigService(settings), id, input);
+const ingestUnconfigured = (id: string, input: unknown) =>
+  deliverVote(
+    unconfigured,
+    db,
+    new ConfigService({ ADDER_NETWORK_MAGIC: '2' }),
+    id,
+    input,
+  );
 const subscriptions = new NotificationSubscriptions(db);
 const preferences = new NotificationPreferences(db);
 const owner = { role: 'delegator', credential: 'stake1' } as const;
@@ -177,7 +188,7 @@ describe.skipIf(!url)('Discord delivery (real PostgreSQL)', () => {
     discordApi();
     await connect();
     await subscriptions.add(owner, drep);
-    await service.ingest('delivery-1', event());
+    await ingest('delivery-1', event());
     await setNotificationLocale(db, owner, 'de');
     // The hold for a delegator notice about the same vote is covered in chat-delivery.
     await db.query(
@@ -315,8 +326,8 @@ describe.skipIf(!url)('Discord delivery (real PostgreSQL)', () => {
     await connect();
     await subscriptions.add(owner, drep);
     await subscriptions.add(other, drep);
-    await service.ingest('delivery-1', event());
-    await service.ingest('delivery-2', event());
+    await ingest('delivery-1', event());
+    await ingest('delivery-2', event());
     expect(await jobs()).toEqual([
       expect.objectContaining({ user_id: user, sent_at: null }),
     ]);
@@ -343,7 +354,7 @@ describe.skipIf(!url)('Discord delivery (real PostgreSQL)', () => {
     discordApi();
     await connect();
     await subscriptions.add(owner, drep);
-    await service.ingest('delivery-1', event());
+    await ingest('delivery-1', event());
     await deliver(discordApi(user, { send: 403 }));
     expect(await jobs()).toEqual([
       expect.objectContaining({ attempts: 1, sent_at: null }),
@@ -365,11 +376,11 @@ describe.skipIf(!url)('Discord delivery (real PostgreSQL)', () => {
     discordApi();
     await connect();
     await subscriptions.add(owner, drep);
-    await service.ingest('delivery-1', event(10));
+    await ingest('delivery-1', event(10));
     expect(await jobs()).toHaveLength(1);
     await preferences.set(owner, 'followed-drep-vote', 'discord', false);
     expect(await jobs()).toEqual([]);
-    await service.ingest('delivery-2', event(11, 1));
+    await ingest('delivery-2', event(11, 1));
     expect(await jobs()).toEqual([]);
     expect(
       (await preferences.list(owner)).find(
@@ -377,7 +388,7 @@ describe.skipIf(!url)('Discord delivery (real PostgreSQL)', () => {
       )?.channels,
     ).toMatchObject({ discord: false, telegram: true, site: true });
     await preferences.set(owner, 'followed-drep-vote', 'discord', true);
-    await service.ingest('delivery-3', event(12, 2));
+    await ingest('delivery-3', event(12, 2));
     expect(await jobs()).toHaveLength(1);
     await service.unlinkDiscord(owner);
     expect(await jobs()).toEqual([]);
@@ -399,7 +410,7 @@ describe.skipIf(!url)('Discord delivery (real PostgreSQL)', () => {
     await connect();
     await subscriptions.add(owner, drep);
     // The keys were removed after linking: nothing would ever send or park these jobs.
-    await unconfigured.ingest('delivery-1', event());
+    await ingestUnconfigured('delivery-1', event());
     expect(await jobs()).toEqual([]);
   });
 

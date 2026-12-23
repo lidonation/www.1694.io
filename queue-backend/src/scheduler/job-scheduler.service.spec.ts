@@ -38,6 +38,15 @@ const opener = (
   return { open, opened };
 };
 
+const NOTICE_QUEUES = [
+  Queues.FOLLOWED_VOTE_NOTICES,
+  Queues.DELEGATED_VOTE_NOTICES,
+  Queues.GOVERNANCE_ACTION_NOTICES,
+  Queues.DREP_DELEGATION_NOTICES,
+  Queues.VOTE_INBOX_NOTICES,
+  Queues.NOTIFICATION_CLEANUP,
+];
+
 const runs = { watch: vi.fn(), forget: vi.fn() };
 
 const scheduler = (
@@ -51,6 +60,7 @@ const scheduler = (
 ) =>
   new JobSchedulerService(
     new Map([
+      ...NOTICE_QUEUES.map((name) => [name, queue()] as const),
       [Queues.BUDGET_SNAPSHOTS, budgetSnapshots],
       [Queues.WALLET_LINK_PROOF, walletLinkProof],
       [Queues.BUDGET_UPSTREAM_SYNC, budgetUpstreamSync],
@@ -78,11 +88,11 @@ describe('recurring jobs', () => {
         opener().open,
       ).scheduleRecurringJobs(),
     ).rejects.toThrow('Redis is down');
-    for (const { queue: name, id, pattern } of schedules)
+    for (const { queue: name, id, pattern, every } of schedules)
       expect(runs.watch).toHaveBeenCalledWith(
         name,
         id,
-        expect.objectContaining({ pattern }),
+        expect.objectContaining(pattern ? { pattern } : { every }),
       );
     expect(runs.forget).toHaveBeenCalledExactlyOnceWith(
       'wallet-link-proof',

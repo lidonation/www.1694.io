@@ -1,11 +1,8 @@
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import { blake2bHex } from 'blakejs';
 import { expect, test, vi } from 'vitest';
-import {
-  definitionMetadata,
-  presentation,
-  signDefinitions,
-} from './definition-transaction';
+import { definitionMetadata, signDefinitions } from './definition-transaction';
+import { presentation } from './definition-transaction';
 
 const protocol = {
   min_fee_a: 44,

@@ -36,6 +36,8 @@ const SHARED = [
   { from: "packages/og-queue/src", to: "src/og-images/queue" },
   // Live settings from the private CMS (#727); the queue backend reads them too (#806).
   { from: "packages/runtime-config/src", to: "src/runtime-config/shared" },
+  // Chain reads and the notice writer behind the API and the notice jobs (#811).
+  { from: "packages/governance-core/src", to: "src/governance-core" },
   // Survey, platform wallet and gateway rules the publisher shares with the API (#809).
   { from: "packages/action-surveys/src", to: "src/action-surveys/shared" },
   // OG component kit (#803); only the renderer uses it.
@@ -54,8 +56,7 @@ const SHARED = [
   ...["de", "en", "ja", "sw", "vi", "zh"].map((locale) => ({
     from: `frontend/messages/${locale}.json`,
     pick: ["notificationMenu.notices", "notificationMenu.vote"],
-    module: `src/notifications/messages/${locale}.ts`,
-    apps: ["back-end"],
+    module: `src/governance-core/notifications/messages/${locale}.ts`,
   })),
 ];
 
