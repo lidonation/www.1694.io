@@ -48,7 +48,7 @@ To turn runtime settings off, clear the two backend values in a reviewed rollout
 
 The queue backend runs the same `RuntimeConfigService` from `packages/runtime-config`, so a job injects it and checks `isEnabled(id)` as the backend does, including the outage rules above. The chart gives the queue pods the same source and token as the backend.
 
-A setting also needs its deployment baseline in the queue pods; without it the setting reads as off there and the job does nothing. `ADDER_NOTIFICATIONS_ENABLED` and the `backend_env` switches (such as `ENTITY_MAIL_ENABLED`) already reach them. The analytics, sentiment, turnout and budget archive switches gate API reads and stay on the backend. `COMMUNITY_FEEDBACK_ENABLED` comes with the community feedback Secret. When a job moves, check that its baseline is there.
+A setting also needs its deployment baseline in the queue pods; without it the setting reads as off there and the job does nothing. `ADDER_NOTIFICATIONS_ENABLED` and the `backend_env` switches (such as `ENTITY_MAIL_ENABLED`) already reach them. The analytics, sentiment, turnout and budget archive switches gate API reads and stay on the backend. `COMMUNITY_FEEDBACK_ENABLED` comes from the community feedback Secret; the chart gives the queue pods that switch and the project name, not the bot token (#812). When a job moves, check that its baseline is there.
 
 `/healthz/runtime-config` reports the backend replica that answers. A queue pod logs a change of source state (`Runtime config source unreachable`, then `recovered`).
 

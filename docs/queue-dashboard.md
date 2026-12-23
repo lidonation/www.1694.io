@@ -6,6 +6,14 @@ Everyone with dashboard access sees job data, progress, results and errors. Keep
 
 To add a queue, follow the [spec](specs/queue-dashboard-alerts.md#adding-a-queue).
 
+## Emails
+
+**Entity emails** and **Feedback emails** send mail, and **Feedback contact clean-up** deletes contact details past their date. What each count and reason means is in the [spec](specs/812-mail-queue.md#results). When one fails:
+
+- `could not reach the mail server`: Mailtrap or the network is down, or the sign-in or sender was refused; check the [SMTP settings](claim-mail.md). Entity emails are tried again by themselves for about 18 hours. Feedback emails are not: the person can ask for another confirmation, but a missed status update stays missed.
+- `given up on`: the server turned the message down on its last attempt, or an entity email has no usable address or text. Look at `last_failure_code` in `entity_messages`.
+- `database error <code>`: check Postgres; the next run tries again.
+
 ## Metrics
 
 The queue-backend serves Prometheus text at `GET /metrics` (port 9999). Every replica reads the same figures from Redis, so take `max`, never `sum`.

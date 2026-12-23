@@ -291,6 +291,7 @@
       "consumers": [
         "backend/src/community-feedback/community-feedback.service.ts",
         "backend/src/community-feedback/feedback-contact.service.ts",
+        "packages/mail/src/feedback-mail.ts",
         "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
@@ -314,12 +315,13 @@
       ],
       "consumers": [
         "backend/src/community-feedback/feedback-contact.service.ts",
+        "packages/mail/src/feedback-mail.ts",
         "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Off without explicit enable and approved version.",
       "unset": "Missing/empty fails the opt-in or version check.",
-      "timing": "Backend enqueue and delivery",
+      "timing": "Backend enqueue and queue delivery",
       "coupling": "Intake switch, approval version, mail destination and transport.",
       "risk": "Unapproved or duplicate outbound mail.",
       "owner": "Community",
@@ -336,12 +338,12 @@
         "COMMUNITY_FEEDBACK_MAIL_TEXT_APPROVED"
       ],
       "consumers": [
-        "backend/src/community-feedback/feedback-contact.service.ts"
+        "packages/mail/src/feedback-mail.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Off without explicit enable and approved version.",
       "unset": "Missing/empty fails the opt-in or version check.",
-      "timing": "Backend request; env fixed for process lifetime",
+      "timing": "Backend request and queue job; env fixed for process lifetime",
       "coupling": "Intake switch, approval version, mail destination and transport.",
       "risk": "Unapproved or duplicate outbound mail.",
       "owner": "Community",
@@ -403,13 +405,13 @@
         "ENTITY_MAIL_ENABLED"
       ],
       "consumers": [
-        "backend/src/entity-messages/entity-message-delivery.service.ts",
-        "packages/runtime-config/src/runtime-settings.contract.ts"
+        "packages/runtime-config/src/runtime-settings.contract.ts",
+        "queue-backend/src/mail/entity-message-delivery.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Off unless enable and layout approval are present.",
       "unset": "Unset/empty enable or layout disables; unapproved text is not used.",
-      "timing": "Backend outbox delivery",
+      "timing": "Queue outbox delivery",
       "coupling": "Approval versions and claim mail transport are separate prerequisites.",
       "risk": "Outbound delivery and approved-copy integrity.",
       "owner": "Entity registry",
@@ -427,12 +429,12 @@
         "ENTITY_MAIL_TEXT_APPROVED"
       ],
       "consumers": [
-        "backend/src/entity-messages/entity-message-delivery.service.ts"
+        "queue-backend/src/mail/entity-message-delivery.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Off unless enable and layout approval are present.",
       "unset": "Unset/empty enable or layout disables; unapproved text is not used.",
-      "timing": "Backend request; env fixed for process lifetime",
+      "timing": "Queue job; env fixed for process lifetime",
       "coupling": "Approval versions and claim mail transport are separate prerequisites.",
       "risk": "Outbound delivery and approved-copy integrity.",
       "owner": "Entity registry",
