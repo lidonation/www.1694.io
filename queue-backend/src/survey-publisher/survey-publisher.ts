@@ -85,6 +85,19 @@ function networkId(config: ConfigService) {
   throw new Error('CARDANO_NETWORK must be preview or mainnet');
 }
 
+/** The shared helper answers voters with a code; operators need the setting to fix. */
+function publishingWallet(config: ConfigService) {
+  try {
+    return platformWallet(config, {
+      configuredNetworkId: () => networkId(config),
+    });
+  } catch {
+    throw new Error(
+      'VOTING_CENTER_PLATFORM_PAYMENT_KEY or CARDANO_NETWORK is not valid',
+    );
+  }
+}
+
 /** The error and, for a gateway read, its credential-free cause. */
 function failureReason(error: unknown) {
   if (error instanceof z.ZodError) return 'unexpected provider response';
@@ -148,9 +161,7 @@ export class SurveyPublisher {
   }
 
   private async build(): Promise<Skipped | Batch> {
-    const wallet = platformWallet(this.config, {
-      configuredNetworkId: () => networkId(this.config),
-    });
+    const wallet = publishingWallet(this.config);
     if (!wallet) return { skipped: 'no-wallet' };
     const owner = wallet.keyHash.to_hex();
     const { epoch, slot } = chainTip.parse(await this.chain.getLatestBlock());
@@ -165,6 +176,8 @@ export class SurveyPublisher {
       { surveys: this.surveys, owner },
       listed,
       epoch,
+      // Another read could be stale, and would pay again for what it misses.
+      owned.rows,
     );
     const { due, stuck } = dueDefinitions(
       open.filter(

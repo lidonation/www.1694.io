@@ -67,8 +67,8 @@ address.
 
 ## Producer
 
-`GovernanceActionNotices` runs every five minutes in each backend process, behind the
-`adder-notifications` pause switch. It reads the gateway tip epoch, the open actions, the
+`GovernanceActionNotices` runs every five minutes as a queue job
+([notice jobs](notice-jobs-queue.md)), behind the `adder-notifications` pause switch. It reads the gateway tip epoch, the open actions, the
 Stakeholder survey assignments and the current epoch's end. A pure planner decides which
 stage each action is due:
 
@@ -91,10 +91,10 @@ so announcing an action to many linked recipients takes minutes.
 
 ## Verification
 
-- `src/governance-action-notices/action-notice-plan.spec.ts`: every stage, first run,
+- `queue-backend/src/notices/action-notice-plan.spec.ts`: every stage, first run,
   missed epoch reminder, closed actions, and an exhaustive check that no recorded stage is
   planned and none twice.
-- `src/governance-action-notices/governance-action-notices.sql.spec.ts` (real PostgreSQL):
+- `queue-backend/src/notices/governance-action-notices.sql.spec.ts` (real PostgreSQL):
   chat fan-out per channel and preference, always-on inbox, per-event cancellation,
   rollback, delivery of a notice job, registration, the action producer end to end, and
   polls (asked roles only, skipped kinds, not-yet-indexed retry, feed switch).

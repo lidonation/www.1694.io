@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import type {
   MessageKey,
   MessageLocale,
-} from './shared/entity-message.contract';
+} from '../governance-core/entity-messages/entity-message.contract';
 import {
   translatedCopy,
   translatedFields,

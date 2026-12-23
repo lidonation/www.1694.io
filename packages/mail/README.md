@@ -1,7 +1,8 @@
 # mail
 
-What the `backend` and `queue-backend` both need to write emails: the SMTP transport, the
-entity message contract, and the settings, links and wording of community feedback mail.
+What the `backend` and `queue-backend` both need to write emails: the SMTP transport, and the
+settings, links and wording of community feedback mail. The entity message contract is in
+`packages/governance-core`, where notifications use it too.
 
 The backend records what is owed, sends claim confirmations and answers the confirmation and
 unsubscribe links. The queue-backend sends entity messages and feedback mail

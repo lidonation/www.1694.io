@@ -5,7 +5,6 @@ import { NoteRepository } from './voltaire/note.repository';
 import { NotificationRepository } from './voltaire/notifications.repository';
 import { ReactionRepository } from './voltaire/reactions.repository';
 import { SignatureRepository } from './voltaire/signature.repository';
-import { SynctimeRepository } from './voltaire/synctime.repository';
 import { CommentRepository } from './voltaire/comment.repository';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 
@@ -20,7 +19,6 @@ import { BlockfrostModule } from '../blockfrost/blockfrost.module';
     NotificationRepository,
     ReactionRepository,
     SignatureRepository,
-    SynctimeRepository,
   ],
   exports: [
     AttachmentRepository,
@@ -30,7 +28,6 @@ import { BlockfrostModule } from '../blockfrost/blockfrost.module';
     CommentRepository,
     ReactionRepository,
     SignatureRepository,
-    SynctimeRepository,
   ],
 })
 export class RepositoryModule {}

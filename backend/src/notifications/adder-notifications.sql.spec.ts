@@ -24,7 +24,8 @@ import { SignalNotifications1797001107000 } from '../migrations/1797001107000-Si
 import { NotificationLanguage1797100001000 } from '../migrations/1797100001000-NotificationLanguage';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
-import { AdderNotifications, FOLLOWER_BATCH } from './adder-notifications';
+import { AdderNotifications } from './adder-notifications';
+import { deliverVote } from './deliver-vote.fixture';
 import { VotingCenterNotices1796426000000 } from '../migrations/1796426000000-VotingCenterNotices';
 import { setNotificationLocale } from './notification-locale';
 import { VotingCenterNotices } from './voting-center-notices';
@@ -56,6 +57,8 @@ const service = new AdderNotifications(
   runtimeConfig,
   new VotingCenterNotices(db, config),
 );
+const ingest = (id: string, input: unknown) =>
+  deliverVote(service, db, config, id, input);
 const subscriptions = new NotificationSubscriptions(db);
 const owner = { role: 'delegator', credential: 'stake1' } as const;
 const other = { role: 'drep', credential: 'stake1' } as const;
@@ -184,7 +187,7 @@ describe.skipIf(!url)(
       await subscriptions.add(other, script);
       await subscriptions.remove(other, drep);
       expect(await subscriptions.list(owner)).toEqual([{ drep }]);
-      await service.ingest('delivery-1', event());
+      await ingest('delivery-1', event());
       expect(
         (await rows('notification')).map(
           (n: { recipient: string }) => n.recipient,
@@ -224,8 +227,8 @@ describe.skipIf(!url)(
         { ...input.payload.votingProcedures[0], govActionIndex: 1 },
         { ...input.payload.votingProcedures[0], voterId: script, vote: 'No' },
       );
-      await service.ingest('multi-1', input);
-      await service.ingest('multi-2', input);
+      await ingest('multi-1', input);
+      await ingest('multi-2', input);
       const notices: { recipient: string; createdAt: Date }[] = await db.query(
         'SELECT recipient, "createdAt" FROM notification',
       );
@@ -243,9 +246,9 @@ describe.skipIf(!url)(
     it('dedupes concurrent deliveries, rejects reused delivery IDs and creates a notice per DRep vote', async () => {
       await subscriptions.add(owner, drep);
       await Promise.all([
-        service.ingest('delivery-1', event()),
-        service.ingest('delivery-1', event()),
-        service.ingest('delivery-2', event()),
+        ingest('delivery-1', event()),
+        ingest('delivery-1', event()),
+        ingest('delivery-2', event()),
       ]);
       expect(await rows('notification')).toHaveLength(1);
       expect(await new VotingCenterNotices(db, config).list(owner)).toEqual([
@@ -256,9 +259,7 @@ describe.skipIf(!url)(
           followedAction: `${'d'.repeat(64)}#0`,
         }),
       ]);
-      await expect(service.ingest('delivery-1', event(11))).rejects.toThrow(
-        'reused',
-      );
+      await expect(ingest('delivery-1', event(11))).rejects.toThrow('reused');
       expect(await rows('notification_adder_delivery')).toHaveLength(2);
     });
 
@@ -267,170 +268,41 @@ describe.skipIf(!url)(
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
-      await service.ingest('delivery-1', event());
+      await ingest('delivery-1', event());
       expect(await rows('notification_telegram_job')).toHaveLength(1);
-      await service.ingest('rollback-1', {
+      await ingest('rollback-1', {
         type: 'input.rollback',
         payload: { slotNumber: 9, blockHash: 'e'.repeat(64) },
       });
       expect(await rows('notification')).toHaveLength(0);
       expect(await rows('notification_telegram_job')).toHaveLength(0);
-      await service.ingest('delivery-2', event(11, 'f'.repeat(64)));
+      await ingest('delivery-2', event(11, 'f'.repeat(64)));
       expect(await rows('notification')).toHaveLength(1);
       expect(await rows('notification_telegram_job')).toHaveLength(1);
     });
 
     it('keeps canonical same-slot votes but removes competing forks at a rollback point', async () => {
       await subscriptions.add(owner, drep);
-      await service.ingest('delivery-1', event());
-      await service.ingest('rollback-1', {
+      await ingest('delivery-1', event());
+      await ingest('rollback-1', {
         type: 'input.rollback',
         payload: { slotNumber: 10, blockHash: 'b'.repeat(64) },
       });
       expect(await rows('notification')).toHaveLength(1);
-      await service.ingest('rollback-2', {
+      await ingest('rollback-2', {
         type: 'input.rollback',
         payload: { slotNumber: 10, blockHash: 'e'.repeat(64) },
       });
       expect(await rows('notification')).toHaveLength(0);
     });
 
-    it('keeps the vote when inbox insertion fails, and the worker retries it once', async () => {
+    it('only stores the vote; the queue job tells its followers', async () => {
       await subscriptions.add(owner, drep);
-      await db.query(
-        `ALTER TABLE notification ADD CONSTRAINT force_failure CHECK (false) NOT VALID`,
-      );
-      try {
-        await service.ingest('delivery-1', event());
-        await service.notifyFollowersTick();
-      } finally {
-        await db.query(
-          'ALTER TABLE notification DROP CONSTRAINT force_failure',
-        );
-      }
-      expect(await rows('notification_adder_delivery')).toHaveLength(1);
+      await service.ingest('delivery-1', event());
       expect(await rows('notification')).toHaveLength(0);
       expect(
         await db.query('SELECT followers_done_at FROM notification_adder_vote'),
       ).toEqual([{ followers_done_at: null }]);
-      await service.ingest('delivery-1', event());
-      await service.notifyFollowersTick();
-      await service.notifyFollowersTick();
-      expect(await rows('notification')).toHaveLength(1);
-    });
-
-    it('drains full batches within one tick and stops at a partial one', async () => {
-      const run = vi
-        .spyOn(service, 'notifyFollowers')
-        .mockResolvedValueOnce(FOLLOWER_BATCH)
-        .mockResolvedValueOnce(FOLLOWER_BATCH)
-        .mockResolvedValueOnce(3);
-      await service.notifyFollowersTick();
-      expect(run).toHaveBeenCalledTimes(3);
-      run.mockRestore();
-    });
-
-    it('tells followers of a vote whose name or title PostgreSQL could not store as written', async () => {
-      const labelled = new AdderNotifications(
-        db,
-        config,
-        runtimeConfig,
-        new VotingCenterNotices(db, config),
-        {
-          read: async () => ({
-            names: new Map([[drep, 'Ada\ud800']]),
-            titles: new Map([[`${'d'.repeat(64)}#0`, 'Fund\0 it']]),
-          }),
-        },
-      );
-      await subscriptions.add(owner, drep);
-      await labelled.ingest('unstorable', event());
-      expect(await db.query('SELECT message FROM notification')).toEqual([
-        { message: expect.stringMatching(/^Ada voted Yes on “Fund it”\./) },
-      ]);
-    });
-
-    it('names the DRep and the action on every channel, read outside the webhook transaction', async () => {
-      const read = vi.fn(async () => ({
-        names: new Map([[drep, 'Ada [Lovelace]']]),
-        titles: new Map([[`${'d'.repeat(64)}#0`, 'Fund *Catalyst*']]),
-      }));
-      const labelled = new AdderNotifications(
-        db,
-        new ConfigService({
-          ...settings,
-          NOTIFICATION_SITE_ORIGIN: 'https://preview.1694.io',
-          NOTIFICATION_DISCORD_BOT_TOKEN: 'unit-test-not-a-real-token',
-          NOTIFICATION_DISCORD_CLIENT_ID: '123456789012345678',
-          NOTIFICATION_DISCORD_CLIENT_SECRET: 'unit-test-secret',
-          NOTIFICATION_DISCORD_REDIRECT_URI: 'https://preview.1694.io/discord',
-        }),
-        runtimeConfig,
-        new VotingCenterNotices(db, config),
-        { read },
-      );
-      await subscriptions.add(owner, drep);
-      await labelled.verifyTelegram(
-        update(tokenFrom(await labelled.beginTelegramLink(owner))),
-      );
-      await db.query(
-        `INSERT INTO notification_discord_link (recipient, user_id) VALUES ($1, '42')`,
-        [noticeRecipient(owner)],
-      );
-      await labelled.ingest('labelled', event());
-      expect(read).toHaveBeenCalledWith([drep], [`${'d'.repeat(64)}#0`]);
-      const href = `/cardano-governance-actions/${'d'.repeat(64)}%230`;
-      expect(await db.query('SELECT title, message FROM notification')).toEqual(
-        [
-          {
-            title: 'A DRep you follow voted',
-            message: `Ada \\[Lovelace\\] voted Yes on “Fund \\*Catalyst\\*”.\n\n[Open the action](${href})`,
-          },
-        ],
-      );
-      expect(
-        (await db.query('SELECT message FROM notification_telegram_job'))[0]
-          .message,
-      ).toBe(
-        `A DRep you follow voted\n\nAda [Lovelace] voted Yes on “Fund *Catalyst*”.\n\nOpen the action: https://preview.1694.io${href}`,
-      );
-      expect(
-        await db.query('SELECT message FROM notification_discord_job'),
-      ).toEqual([
-        {
-          message: `**A DRep you follow voted**\nAda \\[Lovelace\\] voted Yes on “Fund \\*Catalyst\\*”.\n\n[Open the action](<https://preview.1694.io${href}>)`,
-        },
-      ]);
-    });
-
-    it('falls back to IDs when the name and title cannot be read', async () => {
-      await subscriptions.add(owner, drep);
-      await service.ingest('ids', event());
-      expect(
-        (await db.query('SELECT message FROM notification'))[0].message,
-      ).toBe(
-        `${drep} voted Yes on ${'d'.repeat(64)}\\#0.\n\n[Open the action](/cardano-governance-actions/${'d'.repeat(64)}%230)`,
-      );
-    });
-
-    it('holds the vote while the label reader fails, then tells followers once', async () => {
-      const read = vi
-        .fn()
-        .mockRejectedValueOnce(new Error('gateway down'))
-        .mockResolvedValue({ names: new Map(), titles: new Map() });
-      const flaky = new AdderNotifications(
-        db,
-        config,
-        runtimeConfig,
-        new VotingCenterNotices(db, config),
-        { read },
-      );
-      await subscriptions.add(owner, drep);
-      await flaky.ingest('flaky', event());
-      expect(await rows('notification')).toHaveLength(0);
-      await flaky.notifyFollowersTick();
-      await flaky.notifyFollowersTick();
-      expect(await rows('notification')).toHaveLength(1);
     });
 
     it('requires an unexpired single-use token and private chat possession', async () => {
@@ -457,16 +329,14 @@ describe.skipIf(!url)(
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
-      await service.ingest('before-pause', event());
+      await ingest('before-pause', event());
       const send = vi
         .fn()
         .mockResolvedValue(new Response(JSON.stringify({ ok: true })));
       vi.stubGlobal('fetch', send);
 
       runtimeConfig.isEnabled.mockReturnValue(false);
-      await expect(service.ingest('during-pause', event())).rejects.toThrow(
-        'disabled',
-      );
+      await expect(ingest('during-pause', event())).rejects.toThrow('disabled');
       await service.deliverTelegram();
       expect(send).not.toHaveBeenCalled();
       expect(await rows('notification_adder_delivery')).toHaveLength(1);
@@ -489,7 +359,7 @@ describe.skipIf(!url)(
       });
 
       runtimeConfig.isEnabled.mockReturnValue(true);
-      await service.ingest('before-pause', event());
+      await ingest('before-pause', event());
       await service.deliverTelegram();
       await service.deliverTelegram();
       expect(send).toHaveBeenCalledTimes(1);
@@ -501,12 +371,12 @@ describe.skipIf(!url)(
 
     it('queues only verified subscribers, retries failure, then records successful delivery', async () => {
       await subscriptions.add(owner, drep);
-      await service.ingest('unverified', event());
+      await ingest('unverified', event());
       expect(await rows('notification_telegram_job')).toHaveLength(0);
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
-      await service.ingest('verified', event(11, 'f'.repeat(64)));
+      await ingest('verified', event(11, 'f'.repeat(64)));
       const fetch = vi
         .fn<(url: string, init: RequestInit) => Promise<Response>>()
         .mockRejectedValueOnce(new Error('timeout'))
@@ -545,7 +415,7 @@ describe.skipIf(!url)(
       });
       const send = async (id: string, slot: number) => {
         const count = texts.length;
-        await service.ingest(id, event(slot, String(slot % 10).repeat(64)));
+        await ingest(id, event(slot, String(slot % 10).repeat(64)));
         if (id === 'older')
           await db.query(
             "UPDATE notification_telegram_job SET content = NULL, message = 'Stored text' WHERE sent_at IS NULL",
@@ -569,7 +439,7 @@ describe.skipIf(!url)(
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
-      await service.ingest('delivery-1', event());
+      await ingest('delivery-1', event());
       await service.unlinkTelegram(other);
       expect(await rows('notification_telegram_job')).toHaveLength(1);
       await subscriptions.remove(owner, drep);
@@ -581,7 +451,7 @@ describe.skipIf(!url)(
       expect(fetch).not.toHaveBeenCalled();
       expect(await rows('notification_telegram_job')).toHaveLength(0);
       await subscriptions.add(owner, drep);
-      await service.ingest('delivery-2', event(11, 'f'.repeat(64)));
+      await ingest('delivery-2', event(11, 'f'.repeat(64)));
       await service.unlinkTelegram(owner);
       expect(await rows('notification_telegram_job')).toHaveLength(0);
       expect((await service.telegramStatus(owner)).connected).toBe(false);
@@ -592,7 +462,7 @@ describe.skipIf(!url)(
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
-      await service.ingest('delivery-1', event());
+      await ingest('delivery-1', event());
       await db.query('UPDATE notification_telegram_job SET attempts = 8');
       expect(await service.telegramStatus(owner)).toMatchObject({
         pending: 0,
@@ -642,7 +512,7 @@ describe.skipIf(!url)(
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
-      await service.ingest('delivery-1', event());
+      await ingest('delivery-1', event());
       const send = hangingSend();
       const delivery = service.deliverTelegram();
       await send.entered;
@@ -664,7 +534,7 @@ describe.skipIf(!url)(
         expect(open[0].count).toBe(0);
         expect(await within(subscriptions.add(other, drep))).toBe('done');
         expect(
-          await within(service.ingest('delivery-2', event(11, 'f'.repeat(64)))),
+          await within(ingest('delivery-2', event(11, 'f'.repeat(64)))),
         ).toBe('done');
         expect(await within(subscriptions.remove(owner, drep))).toBe('done');
         expect(await rows('notification_telegram_job')).toHaveLength(0);
@@ -682,7 +552,7 @@ describe.skipIf(!url)(
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
-      await service.ingest('delivery-1', event());
+      await ingest('delivery-1', event());
       await db.query('UPDATE notification_telegram_job SET attempts = 7');
       const send = hangingSend();
       const delivery = service.deliverTelegram();
@@ -711,7 +581,7 @@ describe.skipIf(!url)(
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
-      await service.ingest('delivery-1', event());
+      await ingest('delivery-1', event());
       const send = hangingSend();
       const delivery = service.deliverTelegram();
       await send.entered;
@@ -737,7 +607,7 @@ describe.skipIf(!url)(
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
-      await service.ingest('delivery-1', event());
+      await ingest('delivery-1', event());
       await db.query(
         "UPDATE notification_telegram_job SET attempts = 1, claimed_until = now() + interval '30 seconds'",
       );
@@ -766,7 +636,7 @@ describe.skipIf(!url)(
         voterId: script,
         vote: 'No',
       });
-      await service.ingest('multiple-dreps', input);
+      await ingest('multiple-dreps', input);
       expect(await rows('notification')).toHaveLength(2);
     });
 
@@ -786,14 +656,14 @@ describe.skipIf(!url)(
 
     it('does not resurrect a fork from an old transport retry, but a new chain replay restores it', async () => {
       await subscriptions.add(owner, drep);
-      await service.ingest('queue-1', event());
-      await service.ingest('queue-2', {
+      await ingest('queue-1', event());
+      await ingest('queue-2', {
         type: 'input.rollback',
         payload: { slotNumber: 9, blockHash: 'e'.repeat(64) },
       });
-      await service.ingest('queue-1', event());
+      await ingest('queue-1', event());
       expect(await rows('notification')).toHaveLength(0);
-      await service.ingest('queue-3', event());
+      await ingest('queue-3', event());
       expect(await rows('notification')).toHaveLength(1);
     });
 
@@ -802,7 +672,7 @@ describe.skipIf(!url)(
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
-      await service.ingest('delivery-1', event());
+      await ingest('delivery-1', event());
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
@@ -819,7 +689,7 @@ describe.skipIf(!url)(
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
-      await service.ingest('delivery-1', event());
+      await ingest('delivery-1', event());
       const runner = db.createQueryRunner();
       await runner.startTransaction();
       await runner.query('SELECT pg_advisory_xact_lock(1694, 557)');

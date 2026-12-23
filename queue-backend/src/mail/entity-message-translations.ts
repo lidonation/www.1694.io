@@ -1,7 +1,7 @@
 import type {
   MessageKey,
   MessageLocale,
-} from './shared/entity-message.contract';
+} from '../governance-core/entity-messages/entity-message.contract';
 type Translation = Exclude<MessageLocale, 'en'>;
 
 // Draft copy. Every locale and template requires its own wording approval.

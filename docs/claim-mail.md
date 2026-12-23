@@ -47,7 +47,7 @@ following. When one is missing it sends nothing and gives the reason in its resu
   From `queue-backend`, list candidate tokens locally after `pnpm shared` (this sends no mail):
 
   ```sh
-  pnpm exec ts-node -e 'import { messageFields, messageLocaleSchema, type MessageKey } from "./src/mail/shared/entity-message.contract"; import { approvalVersion } from "./src/mail/entity-message-copy"; for (const locale of messageLocaleSchema.options) for (const key of Object.keys(messageFields) as MessageKey[]) console.log(`${locale}:${key}:${approvalVersion(locale, key)}`);'
+  pnpm exec ts-node -e 'import { messageFields, messageLocaleSchema, type MessageKey } from "./src/governance-core/entity-messages/entity-message.contract"; import { approvalVersion } from "./src/mail/entity-message-copy"; for (const locale of messageLocaleSchema.options) for (const key of Object.keys(messageFields) as MessageKey[]) console.log(`${locale}:${key}:${approvalVersion(locale, key)}`);'
   ```
 
 Managers use the language and verified address recorded on their approved claim;

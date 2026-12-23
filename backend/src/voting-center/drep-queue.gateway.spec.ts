@@ -18,11 +18,11 @@ import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { canonicalActionId } from '../governance/action-id';
 import { DrepQueueService } from './drep-queue.service';
 
-vi.mock('../drep/gateway-drep-names', () => ({
+vi.mock('../governance-core/drep/gateway-drep-names', () => ({
   gatewayDrepNames: (_chain: unknown, ids: string[]) =>
     Promise.resolve(new Map(ids.map((id) => [id, 'Ada Drep']))),
 }));
-vi.mock('../drep/gateway-drep-profile', () => ({
+vi.mock('../governance-core/drep/gateway-drep-profile', () => ({
   gatewayDrepProfile: () =>
     Promise.resolve({
       status: 'found',
@@ -173,7 +173,6 @@ const service = new DrepQueueService(
     gateway as unknown as GatewayActions,
     surveys,
     { get: () => undefined } as unknown as ConfigService,
-    {} as CardanoSignerService,
   ),
   { configuredNetworkId: () => 0 } as CardanoSignerService,
   gateway as unknown as GatewayActions,

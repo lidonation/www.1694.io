@@ -12,7 +12,7 @@ import {
   messageLocaleSchema,
   type MessageKey,
   type MessageLocale,
-} from './shared/entity-message.contract';
+} from '../governance-core/entity-messages/entity-message.contract';
 
 /** About 18 hours of retries (backoff caps at one hour); after that the row waits for an operator. */
 export const MAX_DELIVERY_ATTEMPTS = 24;

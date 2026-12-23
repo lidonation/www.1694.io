@@ -100,6 +100,9 @@ spec:
                   optional: true
             {{- end }}
             {{- end }}
+            {{- with include "www-1694.noticeEnv" . | trim }}
+            {{- . | nindent 12 }}
+            {{- end }}
             - name: BUDGET_UPSTREAM_SYNC_ENABLED
               value: {{ .Values.queue.budgetUpstreamSyncEnabled | default false | quote }}
             - name: EKKLESIA_API_URL

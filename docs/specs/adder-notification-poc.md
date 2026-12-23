@@ -37,8 +37,9 @@ identity and the delivery feature flag so disabled delivery is shown as a previe
 
 The API accepts Adder v0.47.0 `input.governance` and `input.rollback` envelopes. It validates
 network, hashes, vote choice, and full key/script DRep identity against the voter hash.
-Delivery ID acknowledgement, chain-event projection, subscription inbox notices, and
-Telegram jobs commit in one PostgreSQL transaction. Concurrent subscription changes,
+Delivery ID acknowledgement and chain-event projection commit in one PostgreSQL transaction.
+The queue job `followed-vote-notices` then writes the subscription inbox notices and chat jobs,
+up to 15 seconds later ([notice jobs](notice-jobs-queue.md)). Concurrent subscription changes,
 rollback, and claiming an outbound job serialize on one advisory lock. Every holder is a
 short database-only transaction; the Telegram request itself runs after the claim commits,
 with no transaction, lock, or pooled connection held. Rollback removes notices

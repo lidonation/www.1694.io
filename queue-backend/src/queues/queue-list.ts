@@ -85,6 +85,44 @@ export const QUEUE_LIST: readonly QueueInfo[] = [
     jobs: { 'project-activity-job': 'Refresh the building page' },
   },
   {
+    name: Queues.FOLLOWED_VOTE_NOTICES,
+    title: 'Followed DRep votes',
+    description: 'Tells people when a DRep they follow votes',
+    jobs: { 'followed-vote-notices-job': 'Tell followers about new votes' },
+  },
+  {
+    name: Queues.DELEGATED_VOTE_NOTICES,
+    title: 'Delegated DRep votes',
+    description: 'Tells delegators when their DRep votes',
+    jobs: { 'delegated-vote-notices-job': 'Tell delegators about new votes' },
+  },
+  {
+    name: Queues.GOVERNANCE_ACTION_NOTICES,
+    title: 'Action and poll notices',
+    description: 'Announces new actions and polls, and actions about to close',
+    jobs: { 'governance-action-notices-job': 'Announce actions and polls' },
+  },
+  {
+    name: Queues.DREP_DELEGATION_NOTICES,
+    title: 'Delegation notices',
+    description: 'Tells DReps when delegators arrive or leave',
+    jobs: {
+      'drep-delegation-notices-job': 'Tell DReps about delegation changes',
+    },
+  },
+  {
+    name: Queues.VOTE_INBOX_NOTICES,
+    title: 'Vote notifications',
+    description: 'Adds votes to the inbox of signed-in delegators each hour',
+    jobs: { 'vote-inbox-notices-job': 'Add new votes to inboxes' },
+  },
+  {
+    name: Queues.NOTIFICATION_CLEANUP,
+    title: 'Notification clean-up',
+    description: 'Removes notifications older than 90 days',
+    jobs: { 'notification-cleanup-job': 'Remove old notifications' },
+  },
+  {
     name: Queues.ENTITY_MAIL,
     title: 'Entity emails',
     description: 'Tells entity managers about decisions on their profile',

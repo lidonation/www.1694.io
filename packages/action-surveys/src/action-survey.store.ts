@@ -148,12 +148,14 @@ function platformSurvey(
 
 /**
  * The actions of `listed` open for voting at `epoch`, oldest submission first,
- * with the surveys the chain attaches to each.
+ * with the surveys the chain attaches to each. Pass `owned` to decide on the
+ * platform's surveys as the caller already read and checked them.
  */
 export async function openWithSurveys(
   { surveys, owner }: SurveySource,
   listed: readonly GatewayAction[],
   epoch: number,
+  owned?: readonly GatewaySurvey[],
 ): Promise<Action[]> {
   const open = listed
     .filter((a) => isOpen(a, epoch))
@@ -167,7 +169,7 @@ export async function openWithSurveys(
   const refs = open.map(actionRef);
   const [links, own] = await Promise.all([
     surveys.linked(refs),
-    owner ? surveys.owned(owner).then((r) => r.rows) : [],
+    owned ?? (owner ? surveys.owned(owner).then((r) => r.rows) : []),
   ]);
   const linkedRefs = open.map((a, i) => {
     const valid = (links.get(refs[i]) ?? []).filter((s) =>

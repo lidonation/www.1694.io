@@ -5,25 +5,17 @@ import { lastValueFrom } from 'rxjs';
 import {
   gatewayEnvelope,
   GatewayGovernanceUnavailable,
-  governanceFailure,
-  governanceUrl,
   type GatewayGovernanceEnvelope,
-  type GovernanceQuery,
 } from './gateway-governance';
 import { hasGatewayProvenance } from './gateway-provenance';
 import { RequestBudget } from './request-budget';
+import { GatewayClient } from '../governance-core/blockfrost/gateway-client';
 import { BlockfrostUTXO } from 'src/miscellaneous/misc.types';
 import type { HttpCacheOptions } from 'src/common/http/shared/http-cache-policy';
 
 export const DREP_DIRECTORY_PAGE_SIZE = 100;
 /** Blockfrost's default page size for address UTxOs. */
 export const ADDRESS_UTXO_PAGE_SIZE = 100;
-// Governance reads take their deadline from the caller's signal. Without one
-// they get a default; with one, only a generous ceiling applies, so a caller's
-// longer deadline (such as search's 8s) is never cut short.
-const GATEWAY_GOVERNANCE_DEFAULT_TIMEOUT_MS = 8_000;
-const GATEWAY_GOVERNANCE_MAX_TIMEOUT_MS = 30_000;
-
 const GATEWAY_UPSTREAM = 'gateway';
 const DAY = 24 * 60 * 60;
 
@@ -56,30 +48,6 @@ export const gatewayCachePolicy = (
   return undefined;
 };
 
-/**
- * Cache rules for governance reads. The gateway stamps `freshness` into the
- * body, so a cached copy still says `current` and passes requireCurrentTip.
- * Reads that decide what a voter sees next must never be cached: the chain
- * tip, vote rows (Voting Center queue, replies, vote notices), an action's
- * live counts (tally, voters, turnout; GatewayVotes keeps its own short TTL)
- * and any `latest=true` lookup. Everything else takes the gateway default
- * unless the caller passes its own rule (Pulse uses 60s).
- */
-const LIVE_ACTION_ROUTE =
-  /^proposals\/[0-9a-f]{64}\/\d+\/(?:tally|voters|turnout)$/;
-
-export const governanceCachePolicy = (
-  route: string,
-  query: Readonly<Record<string, unknown>> = {},
-): HttpCacheOptions | undefined =>
-  route === 'tip' ||
-  route === 'votes' ||
-  route.startsWith('votes/') ||
-  LIVE_ACTION_ROUTE.test(route) ||
-  query.latest === 'true'
-    ? { bypass: true }
-    : undefined;
-
 interface BlockfrostConfig {
   url: string;
   projectId: string;
@@ -95,10 +63,13 @@ interface RequestOptions {
   live?: boolean;
 }
 
+export { governanceCachePolicy } from '../governance-core/blockfrost/gateway-client';
+
 @Injectable()
 export class BlockfrostService {
   private readonly logger = new Logger(BlockfrostService.name);
   private readonly primaryConfig: BlockfrostConfig;
+  private readonly gateway: GatewayClient;
 
   constructor(
     private readonly configService: ConfigService,
@@ -135,6 +106,12 @@ export class BlockfrostService {
       url: gatewayUrl.replace(/\/+$/, ''),
       projectId: gatewayProjectId,
     };
+    this.gateway = new GatewayClient(
+      this.primaryConfig,
+      () => this.configService.get<string>('CARDANO_NETWORK'),
+      this.httpService,
+      () => this.budget.acquire(this.budget.scope(), false),
+    );
   }
 
   /** Every Cardano read and submission goes to the one configured gateway. */
@@ -221,82 +198,14 @@ export class BlockfrostService {
     return dispatch();
   }
 
-  /**
-   * One native `/api/v2/governance` read, answered only from the gateway's
-   * db-sync. A 503 means the route is off, stale or busy; it is reported as
-   * GatewayGovernanceUnavailable and never recorded as a provider deferral,
-   * which would pause every other Cardano read.
-   */
-  async readGatewayGovernance<T>(
-    route: string,
-    query: GovernanceQuery = {},
-    signal?: AbortSignal,
-    /** Per-caller cache rule; omitted uses governanceCachePolicy. */
-    cache?: HttpCacheOptions,
+  readGatewayGovernance<T>(
+    ...args: Parameters<GatewayClient['readGovernance']>
   ): Promise<GatewayGovernanceEnvelope<T>> {
-    const url = governanceUrl(this.primaryConfig.url, route, query);
-    signal?.throwIfAborted();
-    await this.budget.acquire(this.budget.scope(), false);
-    signal?.throwIfAborted();
-    let data: unknown;
-    try {
-      const response = await lastValueFrom(
-        this.httpService.get<unknown>(url.href, {
-          headers: { project_id: this.primaryConfig.projectId },
-          timeout: signal
-            ? GATEWAY_GOVERNANCE_MAX_TIMEOUT_MS
-            : GATEWAY_GOVERNANCE_DEFAULT_TIMEOUT_MS,
-          signal,
-          upstream: GATEWAY_UPSTREAM,
-          cache: cache ?? governanceCachePolicy(route, query),
-          maxRedirects: 0,
-          maxContentLength: 8 * 1024 * 1024,
-        }),
-      );
-      data = response.data;
-    } catch (error: unknown) {
-      throw governanceFailure(route, error);
-    }
-    return gatewayEnvelope<T>(
-      route,
-      data,
-      this.configService.get<string>('CARDANO_NETWORK'),
-      query.page !== undefined,
-    );
+    return this.gateway.readGovernance<T>(...args);
   }
 
-  async readGatewayLiveStake(signal?: AbortSignal): Promise<unknown> {
-    const route = 'drep-live-stake';
-    const network = this.configService.get<string>('CARDANO_NETWORK');
-    if (network !== 'mainnet' && network !== 'preview')
-      throw new GatewayGovernanceUnavailable(route, null);
-    signal?.throwIfAborted();
-    await this.budget.acquire(this.budget.scope(), false);
-    signal?.throwIfAborted();
-    const response = await lastValueFrom(
-      this.httpService.get<unknown>(
-        new URL(`/api/v2/governance/${route}`, this.primaryConfig.url).href,
-        {
-          headers: { project_id: this.primaryConfig.projectId },
-          timeout: 1500,
-          signal,
-          maxRedirects: 0,
-          upstream: GATEWAY_UPSTREAM,
-          // Live stake is read for its freshness; never answer it from cache.
-          cache: { bypass: true },
-          maxContentLength: 4 * 1024 * 1024,
-        },
-      ),
-    );
-    const data = response.data;
-    if (
-      !data ||
-      typeof data !== 'object' ||
-      !('network' in data) ||
-      data.network !== network
-    )
-      throw new GatewayGovernanceUnavailable(route, 200);
-    return data;
+  readGatewayLiveStake(signal?: AbortSignal): Promise<unknown> {
+    return this.gateway.readLiveStake(signal);
   }
 
   async getGatewayDrepVotingData(
@@ -367,50 +276,10 @@ export class BlockfrostService {
     return network === 'preview' || network === 'mainnet' ? network : null;
   }
 
-  async readGatewayDrepProfile(
-    drepId: string,
-    resource: 'detail' | 'metadata',
-    signal: AbortSignal,
+  readGatewayDrepProfile(
+    ...args: Parameters<GatewayClient['readDrepProfile']>
   ): Promise<unknown> {
-    if (
-      !/^(?:drep1[a-z0-9]{53}|drep_always_(?:abstain|no_confidence))$/.test(
-        drepId,
-      )
-    ) {
-      throw new GatewayGovernanceUnavailable('drep-profile', null);
-    }
-    const suffix = resource === 'metadata' ? '/metadata' : '';
-    return this.readGatewayCompatibility(
-      `/governance/dreps/${drepId}${suffix}`,
-      signal,
-    );
-  }
-
-  private async readGatewayCompatibility(
-    endpoint: string,
-    signal: AbortSignal,
-  ): Promise<unknown> {
-    const scope = this.budget.scope();
-    signal.throwIfAborted();
-    await this.budget.acquire(scope, false);
-    signal.throwIfAborted();
-    const response = await lastValueFrom(
-      this.httpService.get<unknown>(this.primaryConfig.url + endpoint, {
-        headers: { project_id: this.primaryConfig.projectId },
-        signal,
-        maxRedirects: 0,
-        maxContentLength: 4 * 1024 * 1024,
-        upstream: GATEWAY_UPSTREAM,
-      }),
-    );
-    if (
-      !hasGatewayProvenance(
-        response.data,
-        this.configService.get<string>('CARDANO_NETWORK'),
-      )
-    )
-      throw new GatewayGovernanceUnavailable('drep-profile', 200);
-    return response.data.data;
+    return this.gateway.readDrepProfile(...args);
   }
 
   async getLatestBlock() {

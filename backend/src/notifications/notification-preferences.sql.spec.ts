@@ -15,6 +15,7 @@ import { GovernanceActionNotices1797001101000 } from '../migrations/179700110100
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
 import { AdderNotifications } from './adder-notifications';
+import { deliverVote } from './deliver-vote.fixture';
 import { NotificationPreferences } from './notification-preferences';
 import { NotificationSubscriptions } from './notification-subscriptions';
 import { noticeRecipient } from './voting-center-notice.contract';
@@ -208,7 +209,7 @@ describe.skipIf(!url)('notification preferences (real PostgreSQL)', () => {
     await link(other, '2');
     await preferences.set(owner, 'followed-drep-vote', 'site', false);
     await preferences.set(other, 'followed-drep-vote', 'telegram', false);
-    await adder.ingest('delivery-1', vote('a'));
+    await deliverVote(adder, db, config, 'delivery-1', vote('a'));
     expect(await recipients('notification')).toEqual([noticeRecipient(other)]);
     expect(await recipients('notification_telegram_job')).toEqual([
       noticeRecipient(owner),
@@ -220,8 +221,8 @@ describe.skipIf(!url)('notification preferences (real PostgreSQL)', () => {
     await subscriptions.add(other, drep);
     await link(owner, '1');
     await link(other, '2');
-    await adder.ingest('delivery-1', vote('a'));
-    await adder.ingest('delivery-2', vote('e'));
+    await deliverVote(adder, db, config, 'delivery-1', vote('a'));
+    await deliverVote(adder, db, config, 'delivery-2', vote('e'));
     await db.query(
       `UPDATE notification_telegram_job SET sent_at = now()
       WHERE id = (SELECT min(id) FROM notification_telegram_job WHERE recipient = $1)`,
