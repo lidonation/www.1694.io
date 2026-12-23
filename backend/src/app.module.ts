@@ -1,4 +1,3 @@
-import { EntityMessageDelivery } from './entity-messages/entity-message-delivery.service';
 import { EntityDetailsModule } from './entity-details/entity-details.module';
 import { DonorNamesModule } from './donor-names/donor-names.module';
 import { OgImagesModule } from './og-images/og-images.module';
@@ -116,6 +115,6 @@ import { HandleModule } from './handles/handle.module';
     QueueModule,
   ],
   controllers: [],
-  providers: [EntityMessageDelivery],
+  providers: [],
 })
 export class AppModule {}

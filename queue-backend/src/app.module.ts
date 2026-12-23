@@ -31,6 +31,11 @@ import { QueuesModule } from './queues/queues.module';
 import { BlockfrostModule } from './blockfrost/blockfrost.module';
 import { SurveyPublisherModule } from './survey-publisher/survey-publisher.module';
 import { OgImagesModule } from './og-images/og-images.module';
+import {
+  EntityMailWorker,
+  FeedbackExpiryWorker,
+  FeedbackMailWorker,
+} from './mail/mail.workers';
 import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
 
 @Module({
@@ -88,6 +93,9 @@ import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
     BudgetUpstreamSyncWorker,
     BudgetUpstreamVotersStore,
     BudgetUpstreamVotersWorker,
+    EntityMailWorker,
+    FeedbackMailWorker,
+    FeedbackExpiryWorker,
   ],
 })
 export class AppModule {}

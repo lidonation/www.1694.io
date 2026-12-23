@@ -1,5 +1,8 @@
 import { createHash } from 'node:crypto';
-import type { MessageKey, MessageLocale } from './entity-message.contract';
+import type {
+  MessageKey,
+  MessageLocale,
+} from './shared/entity-message.contract';
 import {
   translatedCopy,
   translatedFields,

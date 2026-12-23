@@ -5,11 +5,11 @@ import { approvalVersion } from './entity-message-copy';
 import {
   EntityMessageDelivery,
   MAX_DELIVERY_ATTEMPTS,
-} from './entity-message-delivery.service';
-import { sendEntityMail } from './entity-mail-transport';
+} from './entity-message-delivery';
+import { MailRefused, sendEntityMail } from './shared/entity-mail-transport';
 
-vi.mock('./entity-mail-transport', async (load) => ({
-  ...(await load<typeof import('./entity-mail-transport')>()),
+vi.mock('./shared/entity-mail-transport', async (load) => ({
+  ...(await load<typeof import('./shared/entity-mail-transport')>()),
   sendEntityMail: vi.fn(),
 }));
 const config = {
@@ -44,7 +44,10 @@ const setup = (overrides = {}) => {
     transaction,
     isEnabled,
     job: new EntityMessageDelivery(
-      { transaction } as unknown as DataSource,
+      {
+        transaction,
+        query: () => Promise.resolve([{ held: 0 }]),
+      } as unknown as DataSource,
       new ConfigService(settings),
       { isEnabled },
     ),
@@ -52,15 +55,15 @@ const setup = (overrides = {}) => {
 };
 beforeEach(() => vi.resetAllMocks());
 it.each([
-  { ENTITY_MAIL_ENABLED: 'false' },
-  { ENTITY_MAIL_LAYOUT_APPROVED: 'draft' },
-  { ENTITY_MAIL_TEXT_APPROVED: 'ja:claim_approved:v1' },
-  { CLAIM_MAIL_FROM_ADDRESS: 'relay@example.test' },
-  { CLAIM_MAIL_FROM_ADDRESS: '' },
-  { CLAIM_MAIL_SMTP_HOST: 'live.smtp.mailtrap.io' },
-])('fails closed without claiming a row for %j', async (overrides) => {
+  [{ ENTITY_MAIL_ENABLED: 'false' }, 'switched-off'],
+  [{ ENTITY_MAIL_LAYOUT_APPROVED: 'draft' }, 'layout-not-approved'],
+  [{ ENTITY_MAIL_TEXT_APPROVED: 'ja:claim_approved:v1' }, 'text-not-approved'],
+  [{ CLAIM_MAIL_FROM_ADDRESS: 'relay@example.test' }, 'sender-not-approved'],
+  [{ CLAIM_MAIL_FROM_ADDRESS: '' }, 'not-configured'],
+  [{ CLAIM_MAIL_SMTP_HOST: 'live.smtp.mailtrap.io' }, 'not-configured'],
+])('fails closed without claiming a row for %j', async (overrides, reason) => {
   const { job, transaction } = setup(overrides);
-  await job.drain();
+  expect(await job.drain()).toEqual({ skipped: reason });
   expect(transaction).not.toHaveBeenCalled();
   expect(sendEntityMail).not.toHaveBeenCalled();
 });
@@ -99,7 +102,7 @@ it('records only a stable failure code and growing wait, then can deliver after 
   vi.mocked(sendEntityMail).mockRejectedValueOnce(
     new Error('private@example.test private copy'),
   );
-  await job.drain();
+  expect(await job.drain()).toMatchObject({ retrying: 1, unreachable: 1 });
   expect(query).toHaveBeenNthCalledWith(
     2,
     expect.stringContaining('next_attempt_at='),
@@ -144,4 +147,21 @@ it('does not claim while paused, and preserves a row when pause lands during sel
   await job.drain();
   await job.drain();
   expect(sendEntityMail).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+  ['its last attempt', { attempts: MAX_DELIVERY_ATTEMPTS - 1 }, 1],
+  ['an address that cannot be written to', { email: 'nowhere' }, 0],
+  ['a missing value', { values: {} }, 0],
+])('gives up on a message with %s', async (_name, change, sends) => {
+  const { job, query } = setup();
+  query.mockResolvedValueOnce([{ ...row, ...change }]);
+  vi.mocked(sendEntityMail).mockRejectedValue(new MailRefused());
+  expect(await job.drain()).toMatchObject({
+    sent: 0,
+    retrying: 0,
+    parked: 1,
+    unreachable: 0,
+  });
+  expect(sendEntityMail).toHaveBeenCalledTimes(sends);
 });

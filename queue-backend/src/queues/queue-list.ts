@@ -84,4 +84,22 @@ export const QUEUE_LIST: readonly QueueInfo[] = [
     description: 'Refreshes the figures on the building page',
     jobs: { 'project-activity-job': 'Refresh the building page' },
   },
+  {
+    name: Queues.ENTITY_MAIL,
+    title: 'Entity emails',
+    description: 'Tells entity managers about decisions on their profile',
+    jobs: { 'entity-mail-job': 'Send entity emails' },
+  },
+  {
+    name: Queues.FEEDBACK_MAIL,
+    title: 'Feedback emails',
+    description: 'Sends confirmations and updates to people who left feedback',
+    jobs: { 'feedback-mail-job': 'Send feedback emails' },
+  },
+  {
+    name: Queues.FEEDBACK_EXPIRY,
+    title: 'Feedback contact clean-up',
+    description: 'Deletes feedback contact details that are past their date',
+    jobs: { 'feedback-expiry-job': 'Delete expired feedback contacts' },
+  },
 ];

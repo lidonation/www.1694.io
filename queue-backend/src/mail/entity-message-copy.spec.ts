@@ -1,5 +1,8 @@
 import { expect, test } from 'vitest';
-import { messageFields, messageLocaleSchema } from './entity-message.contract';
+import {
+  messageFields,
+  messageLocaleSchema,
+} from './shared/entity-message.contract';
 import {
   approvalVersion,
   renderMessage,

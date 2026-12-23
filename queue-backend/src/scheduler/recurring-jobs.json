@@ -102,5 +102,29 @@
       "removeOnComplete": 24,
       "removeOnFail": 24
     }
+  },
+  {
+    "queue": "entity-mail",
+    "id": "entity-mail-recurring",
+    "name": "entity-mail-job",
+    "every": 30000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "feedback-mail",
+    "id": "feedback-mail-recurring",
+    "name": "feedback-mail-job",
+    "every": 30000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "feedback-expiry",
+    "id": "feedback-expiry-recurring",
+    "name": "feedback-expiry-job",
+    "every": 30000,
+    "data": {},
+    "opts": { "attempts": 1 }
   }
 ]

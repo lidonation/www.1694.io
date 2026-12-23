@@ -27,6 +27,30 @@ export function smtpSettings(config: ConfigService) {
   };
 }
 
+/**
+ * The server answered but turned this one message down. Any other failure, such as an
+ * unreachable server, a failed sign-in or a refused sender, is a plain `Error`.
+ */
+export class MailRefused extends Error {
+  constructor() {
+    super('Entity SMTP message refused');
+  }
+}
+
+function refusedByServer(error: unknown) {
+  const { code, command, responseCode } = error as {
+    code?: string;
+    command?: string;
+    responseCode?: number;
+  };
+  return (
+    (code === 'EENVELOPE' || code === 'EMESSAGE') &&
+    command !== 'MAIL FROM' &&
+    // 421: the server is closing the connection, whatever the message was.
+    responseCode !== 421
+  );
+}
+
 export async function sendEntityMail(
   settings: NonNullable<ReturnType<typeof smtpSettings>>,
   mail: { to: string; subject: string; text: string; messageId?: string },
@@ -44,6 +68,7 @@ export async function sendEntityMail(
     disableFileAccess: true,
     disableUrlAccess: true,
   });
+  let refused: boolean;
   try {
     await transport.sendMail({
       from: { name: '1694.io', address: settings.from },
@@ -52,9 +77,12 @@ export async function sendEntityMail(
       text: mail.text,
       ...(mail.messageId ? { messageId: mail.messageId } : {}),
     });
-  } catch {
-    throw new Error('Entity SMTP delivery failed');
+    return;
+  } catch (error) {
+    refused = refusedByServer(error);
   } finally {
     transport.close();
   }
+  // Never pass the server's own error on: it can quote the address.
+  throw refused ? new MailRefused() : new Error('Entity SMTP delivery failed');
 }

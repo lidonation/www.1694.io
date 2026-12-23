@@ -38,6 +38,8 @@ const SHARED = [
   { from: "packages/runtime-config/src", to: "src/runtime-config/shared" },
   // Survey, platform wallet and gateway rules the publisher shares with the API (#809).
   { from: "packages/action-surveys/src", to: "src/action-surveys/shared" },
+  // Mail transport, contracts and approvals; the queue sends what the backend records (#812).
+  { from: "packages/mail/src", to: "src/mail/shared" },
   // OG component kit (#803); only the renderer uses it.
   { from: "packages/og-kit/src", to: "src/og-images/kit", apps: ["queue-backend"] },
   {
