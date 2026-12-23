@@ -1,10 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { expect, test, vi } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import messages from '../../../../messages/en.json';
 import { SurveyResults } from '@/components/surveys/SurveyResults';
+import { settings } from '@/lib/settings/service';
+import { chartViewSetting } from '@/lib/settings/definitions';
 import { getSurveyTally } from '@/services/requests/getSurveyTally';
+
+beforeEach(() => settings.reset(chartViewSetting));
 
 vi.mock('@/services/requests/getSurveyTally', async (original) => ({
   ...(await original<typeof import('@/services/requests/getSurveyTally')>()),
