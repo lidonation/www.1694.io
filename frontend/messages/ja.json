@@ -242,7 +242,6 @@
       "feeSponsored": "ネットワーク手数料（1694.io が負担）：{amount} ADA",
       "changeFee": "手数料オプションを変更",
       "sign": "署名して回答を送信",
-      "submitted": "回答のトランザクションを確認しています。",
       "chainConfirmed": "Cardano でトランザクションが確認されました",
       "indexing": "アンケートのインデックスが更新されると、回答一覧に表示されます。",
       "indexed": "回答一覧に表示されました。",
@@ -1010,7 +1009,105 @@
     "findDrep": "他のDRepを探す",
     "followingNow": "{name}をフォローしています",
     "followingNowDetail": "次の投票がここに表示されます。",
-    "alsoSend": "Telegramにも送信"
+    "alsoSend": "Telegramにも送信",
+    "notices": {
+      "untitledAction": "{type, select, treasury_withdrawal {トレジャリーからの引き出し} parameter_change {パラメータ変更} hard_fork {ハードフォーク} committee_update {委員会の更新} new_constitution {新憲法} no_confidence {不信任} info {情報アクション} other {ガバナンスアクション}}",
+      "untitledPoll": "アンケート",
+      "chatTest": "1694の通知が接続されました。フォロー中のDRepの投票がここに届きます。",
+      "signalLinked": "Signalが1694に接続されました。フォロー中のDRepの投票がここに届きます。接続は1694の通知設定からいつでも解除できます。",
+      "newAction": {
+        "title": "投票できる新しいアクション",
+        "body": "「{title}」（{type, select, treasury_withdrawal {トレジャリーからの引き出し} parameter_change {パラメータ変更} hard_fork {ハードフォーク} committee_update {委員会の更新} new_constitution {新憲法} no_confidence {不信任} info {情報アクション} other {ガバナンスアクション}}）は、エポック{epoch}の終了時に締め切られます。",
+        "open": "開く"
+      },
+      "newSurvey": {
+        "title": "回答できる新しいアクション",
+        "body": "「{title}」は、エポック{epoch}の終了時まで回答できます。",
+        "open": "回答する"
+      },
+      "newPoll": {
+        "title": "回答できる新しいアンケート",
+        "body": "{ends, select, yes {「{title}」は、エポック{epoch}の終了時まで回答できます。} other {「{title}」は回答を受け付けています。}}",
+        "open": "回答する"
+      },
+      "finalEpoch": {
+        "title": "締め切りまで1エポック未満",
+        "body": "「{title}」は、エポック{epoch}の終了時に締め切られます。{role, select, drep {まだ投票していません。} other {まだ回答していません。}}",
+        "open": "{role, select, drep {開く} other {回答する}}"
+      },
+      "finalDay": {
+        "title": "締め切りまで1日未満",
+        "body": "「{title}」は、{date} {time}（UTC）に締め切られます。{role, select, drep {まだ投票していません。} other {まだ回答していません。}}",
+        "open": "{role, select, drep {開く} other {回答する}}"
+      },
+      "delegatedVote": {
+        "title": "{stance, select, against {{drep}があなたの回答と異なる投票をしました} other {{drep}が投票しました}}",
+        "body": "{stance, select, against {「{title}」への投票は「{vote}」でした。あなたの回答は「{answer}」です。} same {「{title}」への投票は「{vote}」で、あなたの回答と同じです。} other {「{title}」への投票は「{vote}」でした。}}",
+        "open": "{rationale, select, yes {理由を読む} other {自分の記録を見る}}"
+      },
+      "drepReply": {
+        "title": "{drep}が返信しました",
+        "body": "「{title}」について：「{text}」",
+        "open": "返信を読む"
+      },
+      "sponsorshipUsedUp": {
+        "title": "手数料が補助される取引を使い切りました",
+        "body": "最初の{count}回の取引の手数料は1694.ioが支払いました。{priced, select, yes {今後はあなたのウォレットから、1回の取引につき約₳ {fee}が支払われます。} other {今後はあなたのウォレットから支払われます。}}"
+      },
+      "noteHidden": {
+        "title": "あなたのノートは非表示になりました",
+        "body": "1694.ioは、「{title}」に関するあなたのノートを非表示にしました。チェーン上のコピーは残ります。",
+        "open": "理由を見る"
+      },
+      "delegation": {
+        "title": "{change, select, both {委任者の増減がありました} joined {{joined, plural, one {委任者が増えました} other {委任者が増えました}}} other {{left, plural, one {委任者が減りました} other {委任者が減りました}}}}",
+        "body": "{span, select, one {エポック{toEpoch}} other {エポック{fromEpoch}～{toEpoch}}}：{change, select, both {{joined, plural, one {委任者が#人増えました（{joinedAmount, select, unknown {金額不明} other {{joinedAmount}}}）} other {委任者が#人増えました（{joinedAmount, select, unknown {金額不明} other {{joinedAmount}}}）}}。{left, plural, one {委任者が#人減りました（{leftAmount, select, unknown {金額不明} other {{leftAmount}}}）} other {委任者が#人減りました（{leftAmount, select, unknown {金額不明} other {{leftAmount}}}）}}} joined {{joined, plural, one {委任者が#人増えました（{joinedAmount, select, unknown {金額不明} other {{joinedAmount}}}）} other {委任者が#人増えました（{joinedAmount, select, unknown {金額不明} other {{joinedAmount}}}）}}} other {{left, plural, one {委任者が#人減りました（{leftAmount, select, unknown {金額不明} other {{leftAmount}}}）} other {委任者が#人減りました（{leftAmount, select, unknown {金額不明} other {{leftAmount}}}）}}}}。",
+        "open": "タイムラインを見る"
+      },
+      "reportDecided": {
+        "title": "あなたの報告を確認しました",
+        "body": "{decision, select, hide {1694.ioは、「{title}」に関するあなたの報告を確認し、ノートを非表示にしました。} other {1694.ioは、「{title}」に関するあなたの報告を確認し、ノートを残しました。}}",
+        "open": "ノートを見る"
+      },
+      "followedVote": {
+        "title": "フォロー中のDRepが投票しました",
+        "body": "{titled, select, yes {{drep}が「{title}」に「{vote}」で投票しました。} other {{drep}が{action}に「{vote}」で投票しました。}}",
+        "open": "アクションを開く"
+      },
+      "noteComment": {
+        "title": "新しいコメント",
+        "body": "<voter>投票者</voter>があなたの<note>ノート</note>にコメントしました"
+      },
+      "commentReply": {
+        "title": "新しい返信",
+        "body": "<voter>投票者</voter>があなたのコメントに返信しました。"
+      },
+      "noteReaction": {
+        "title": "ノートへのリアクション",
+        "body": "<voter>投票者</voter>があなたの<note>ノート</note>に{reaction}でリアクションしました"
+      },
+      "commentReaction": {
+        "title": "コメントへのリアクション",
+        "body": "<voter>投票者</voter>があなたのコメントに{reaction}でリアクションしました"
+      },
+      "newNote": {
+        "title": "新しいノート",
+        "body": "あなたの委任先の<drep>DRep</drep>が新しいノートを作成しました。<note>ノートを見る</note>"
+      },
+      "proposalVote": {
+        "title": "提案への投票",
+        "body": "{titled, select, yes {あなたの委任先の<drep>DRep</drep>が<action>{title}</action>に「{vote}」で投票しました。} other {あなたの委任先の<drep>DRep</drep>がこの<action>提案</action>に「{vote}」で投票しました。}}"
+      }
+    },
+    "language": {
+      "title": "言語",
+      "label": "通知の言語",
+      "help": "Telegram、Discord、Signalのメッセージはこの言語で届きます。サイト内の受信箱は、閲覧中の言語で表示されます。",
+      "saved": "通知の言語を保存しました：{language}",
+      "error": "言語を保存できませんでした。もう一度お試しください。",
+      "unsaved": "まだ保存されていません。言語を保存するまで、メッセージは英語で届きます。",
+      "save": "{language}を保存"
+    }
   },
   "footer": {
     "siteLine": "Cardano Voltaire ガバナンス&トレジャリー エクスプローラー",
@@ -1084,9 +1181,8 @@
         "failed": "コピーできませんでした。アドレスを選択し、手動でコピーしてください。"
       },
       "feedback": {
-        "title": "コミュニティからのフィードバック",
-        "action": "問題を報告する・機能を提案する",
-        "submissions": "投稿数 · 全期間",
+        "title": "1694.io を一緒に育てる",
+        "action": "不具合の報告・機能の要望",
         "email": "更新通知用メールアドレス（任意）",
         "emailPrivacy": "メールアドレスは公開せず、この投稿についてのみ使用します。確認後に通知が始まります。",
         "emailInvalid": "有効なメールアドレスを入力してください。",
@@ -1100,35 +1196,59 @@
         "stoppedEmail": "メール通知を停止しました。",
         "confirmEmail": "メール通知を確認",
         "stopEmail": "メール通知を停止",
-        "closureNote": "終了済みでも、修正や実装が完了したとは限りません。",
-        "byStatus": "ステータス別",
-        "byType": "種類別",
-        "open": "未終了",
-        "closed": "終了",
-        "bugs": "不具合報告",
-        "features": "機能要望",
-        "privacy": "タイトルと説明は GitLab で公開されます。個人情報や機密情報は含めないでください。",
-        "kind": "フィードバックの種類",
-        "issue": "問題を報告",
-        "request": "機能を要望",
-        "summary": "タイトル",
-        "details": "説明",
+        "privacy": "報告は 1694.io チームに非公開で届きます。まず内容を確認し、その後に報告を公開する場合がありますが、メールアドレスを公開することはありません。",
+        "kind": "どのような内容ですか？",
+        "issue": "不具合",
+        "request": "機能",
+        "summary": "短い要約",
         "required": "この欄に入力してください。",
-        "invalid": "タイトルと説明を確認して、もう一度お試しください。",
-        "sending": "送信中…",
-        "checking": "フィードバックが届いたか確認しています。",
-        "failed": "GitLab が投稿を受け付けませんでした。入力内容は残っています。",
-        "missing": "投稿がまだ見つかりません。再送時は同じ受付 ID を使うため、重複は発生しません。",
+        "invalid": "入力内容を確認して、もう一度お試しください。",
+        "sending": "報告を送信しています…",
+        "checking": "報告が届いたか確認しています。",
+        "failed": "報告を登録できませんでした。下書きは残っています。",
+        "missing": "報告はまだ見つかっていません。もう一度送信しても同じ受付番号を使うため、二重に登録されることはありません。",
         "limited": "試行回数が多すぎます。1 分待ってからお試しください。",
-        "checkAgain": "受付状況を再確認",
-        "submit": "フィードバックを送信",
-        "retrySubmit": "再送する",
-        "received": "GitLab が投稿を確認しました。",
-        "issueLink": "課題 #{iid} を表示",
-        "reportAnother": "別のフィードバックを送る"
+        "checkAgain": "再確認",
+        "submit": "報告を送信",
+        "retrySubmit": "もう一度送信",
+        "received": "報告を受け付けました。番号は {iid} です。",
+        "issueLink": "GitLab で報告 {iid} を見る",
+        "reportAnother": "別のフィードバックを送る",
+        "secrets": "個人情報や秘密情報は書かないでください。",
+        "issueHint": "動かない、または間違っている",
+        "requestHint": "新しいもの、またはより良いもの",
+        "similar": "この中にありますか？",
+        "detailsBug": "何が起こり、どうなると思っていましたか？",
+        "moreBug": "どうすれば再現できますか？（任意）",
+        "detailsFeature": "何ができるようになりたいですか？",
+        "moreFeature": "それはどう役立ちますか？（任意）",
+        "page": "ページのアドレス（任意）",
+        "spam": "この報告は受け付けられませんでした。",
+        "form-expired": "フォームを開いてから時間がたちました。下書きは残っているので、もう一度送信してください。",
+        "too-fast": "送信が早すぎます。数秒待ってからもう一度送信してください。",
+        "links": "報告に含められるリンクは 3 件までです。減らしてからもう一度送信してください。",
+        "verification": "人による操作であることの確認を済ませてから、もう一度送信してください。",
+        "verification-unavailable": "人による操作かどうかを確認できませんでした。下書きは残っているので、もう一度お試しください。",
+        "accessUnavailable": "現在は報告を送信できません。下書きは残っています。",
+        "tryAgain": "再試行",
+        "reviewing": "チームが確認している間は非公開です。",
+        "newCount": "{count, plural, other {件の新機能}}",
+        "fixedCount": "{count, plural, other {件の修正}}",
+        "activeCount": "作業中または確認中",
+        "weekly": "週ごとに完了した変更（過去 90 日間）",
+        "justShipped": "最近の公開",
+        "new": "新機能",
+        "fixed": "修正",
+        "fromVisitors": "訪問者から",
+        "totals": "{total, plural, other {これまでの報告・要望 <b>#</b> 件}}：未完了 <b>{open}</b>、完了 <b>{closed}</b>",
+        "seeAll": "開発の様子を見る",
+        "updated": "{date} 更新",
+        "figuresUnavailable": "現在、プロジェクトの数値を表示できません。",
+        "pageInvalid": "空白を含まないアドレスを入力してください。"
       }
     },
-    "sitemap": "サイトマップ"
+    "sitemap": "サイトマップ",
+    "roadmap": "開発状況"
   },
   "comingLater": {
     "badge": "今後公開予定のページ",
@@ -1502,16 +1622,7 @@
     "waitingBody": "ウォレットで承認または拒否してください。承認するまで何も送信されません。"
   },
   "transactionResult": {
-    "progress": "トランザクションの進行状況",
-    "signed": "ウォレットで署名済み",
-    "sent": "ネットワークに送信済み",
-    "waiting": "確認を待っています",
-    "transaction": "トランザクション",
     "viewTransaction": "トランザクションを見る",
-    "submittedBody": "通常は1分以内で完了します。このウィンドウを閉じても、確認されたらお知らせします。",
-    "timedOutAlert": "このトランザクションの確認はまだ取れていません",
-    "timedOutBody": "まだ処理される可能性があります。二重送信を避けるため、再試行する前に確認してください。",
-    "checkAgain": "もう一度確認",
     "close": "閉じる",
     "reason": "報告された理由",
     "unknownReason": "理由は示されていません。",
@@ -1526,15 +1637,7 @@
     "rejectedAlert": "ネットワークがトランザクションを受け付けませんでした",
     "failedAlert": "何も送信されていません",
     "failedBody": "変更はありません。委任先は引き続き {name} です。",
-    "submittedTitle": "委任を送信しました",
-    "confirmedTitle": "委任先が {name} になりました",
-    "confirmedAlert": "{network} で確認済み",
-    "confirmedBody": "プロフィールと投票者ページに反映されるまで数分かかる場合があります。",
-    "timedOutTitle": "まだ確認を待っています",
     "tryAgain": "再試行",
-    "timeline": "タイムラインを見る",
-    "confirmedNotice": "委任先が {name} になりました。プロフィールと投票者ページに反映されるまで数分かかる場合があります。トランザクション：{hash}",
-    "timedOutNotice": "{name} への委任はまだ確認されていません。処理される可能性があります。再試行する前にもう一度確認してください。トランザクション：{hash}",
     "declinedNoCurrent": "何も送信されていません。DRep に委任していません。",
     "failedNoCurrent": "変更はありません。DRep に委任していません。"
   },
@@ -2333,7 +2436,6 @@
     "sentNotice": "トランザクションは送信済み、または控えを照合中です。下書きの削除では取り消せません。同じ更新を再送信しないでください。",
     "draftKept": "新しい下書き、未保存の変更、またはストレージの問題により自動削除できませんでした。作業は保持されています。",
     "checking": "確認中…",
-    "check": "状態を確認",
     "refresh": "再読み込み",
     "viewProfile": "プロフィールを見る",
     "tryAgain": "再試行",
@@ -2676,12 +2778,9 @@
     "write": "理由を書く",
     "reviewTitle": "理由の確認",
     "hosting": "理由ファイルをホストする",
-    "published": "理由を公開しました",
     "session": "続行するにはサインインしてください",
     "checking": "投票を確認中",
     "waiting": "署名待ち",
-    "timedOut": "時間内に確認されませんでした",
-    "submitted": "トランザクションを送信しました",
     "review": "確認",
     "publish": "投票とともに公開",
     "edit": "テキストを編集",
@@ -2691,8 +2790,6 @@
     "discard": "テキストを破棄",
     "discardBody": "この理由を破棄しますか？入力したテキストは失われます。",
     "resume": "確認に戻る",
-    "check": "トランザクションを確認",
-    "viewVote": "投票を表示",
     "fee": "トランザクション · ネットワーク手数料",
     "rationale": "理由",
     "guidance": "プレーンテキストまたは Markdown。書いた言語のまま表示されます。",
@@ -2701,13 +2798,6 @@
     "nothingSent": "投票トランザクションはまだ送信されていません。ホストするとファイルが公開されます。オンチェーンのアンカーが理由の記録です。承認の前に、ウォレットに実際のネットワーク手数料が表示されます。",
     "offline": "共通の署名ダイアログで未署名のトランザクションをダウンロードし、オフラインで署名して、署名済みファイルをアップロードしてください。送信を承認するまで、何も送信されません。",
     "waitingBody": "共通の署名ダイアログでトランザクションを承認してください。拒否してもテキストは失われません。",
-    "anchored": "{network} 上で、{choice}の投票とともにアンカーされました",
-    "submittedBody": "トランザクションは送信されました。確認を待っています。まだ公開されていません。再送信しないでください。",
-    "timeoutBody": "このトランザクションは時間内に確認されませんでした。識別情報を控えて、もう一度確認してください。これは拒否ではありません。",
-    "transaction": "トランザクションを表示",
-    "choiceYes": "賛成",
-    "choiceNo": "反対",
-    "choiceAbstain": "棄権",
     "problems": {
       "owner": "所有者を確認できませんでした。何も送信されていません。",
       "closed": "このアクションは終了しています。投票を再送信することはできません。何も送信されていません。",
@@ -2839,7 +2929,6 @@
     "lessText": "表示を減らす",
     "noText": "このノートにはコピーするテキストがありません。「テキストを編集」で理由を書いてください。",
     "unchanged": "ノートは変更されていません。",
-    "publishedUnchanged": "ノートは変更されていません。ノート欄から引き続き編集・削除できます。",
     "ack": "このテキストが公開されることを理解しています。",
     "ackHint": "公開するには「このテキストが公開されることを理解しています。」にチェックしてください。",
     "imagesRemoved": "{count}枚の画像は含まれません。理由はテキストのみです。画像は引き続きノートの閲覧者だけが見られます。",
@@ -6190,13 +6279,6 @@
       "sign": "署名して送信",
       "signing": "署名を待っています…",
       "walletPrompt": "ウォレットで取引を承認してください。拒否しても選択と投票理由は保持されます。",
-      "confirmed": "投票が確認されました",
-      "recorded": "記録された投票: {choice}。",
-      "recordedSurvey": "記録された投票とアンケートの回答: {choice}。",
-      "next": "キューの次のアクション",
-      "queue": "投票キューに戻る",
-      "submitted": "投票を送信しました",
-      "uncertain": "投票が送信されたか確認中",
       "viewSubmission": "投票の送信状況を見る",
       "failed": "取引を完了できませんでした",
       "closed": "確認中にこのアクションは終了しました",
@@ -6244,7 +6326,6 @@
       "wallet": "ウォレット",
       "noWallet": "確認するには CIP-95 ウォレットを接続してください。",
       "review": "トランザクションを確認",
-      "transaction": "トランザクション {index, number}",
       "size": "{size, number} / {limit, number} バイト",
       "fee": "推定手数料：{fee}",
       "surveyAnswer": "アンケート回答：{choice}（{source}）",
@@ -6259,12 +6340,10 @@
       "outcome": {
         "ready": "未送信",
         "pending": "確定を待機中…",
-        "confirmed": "確定済み",
         "declined": "拒否 — 未送信",
         "rejected": "ネットワークに拒否されました",
         "failed": "未送信 — 再試行",
         "signed": "署名済み",
-        "timedOut": "時間内に確定しませんでした",
         "held": "署名済み — 先行トランザクションの確定待ち",
         "notSent": "未送信 — これらの投票を再確認してください"
       },
@@ -6294,18 +6373,9 @@
         "sending": "署名済みトランザクションを送信し、確定を確認しています…"
       },
       "back": "設定に戻る",
-      "done": "完了",
       "chooseWallet": "ウォレットを選択",
       "tracker": {
-        "title": "バッチのトランザクション",
-        "witnesses": "ウォレットの署名証明：{count, number} / {total, number}",
-        "confirmed": "オンチェーン確認済み：{count, number} / {total, number}",
-        "votes": "{count, plural, other {# 票}}",
-        "id": "トランザクションID",
-        "block": "ブロックハッシュ",
-        "blockHeight": "ブロック番号 {height, number}",
-        "explorer": "ブロックエクスプローラー",
-        "open": "エクスプローラーでトランザクションを表示"
+        "title": "バッチのトランザクション"
       }
     },
     "summary": "有効なアクション{live, number}件 · 今エポックで締め切り{closing, number}件 · まだ投票していません{open, number}件 · 投票後に変更{changed, number}件",
@@ -6699,15 +6769,6 @@
         "rejected": "拒否"
       }
     },
-    "sentVotes": {
-      "label": "送信済みの投票",
-      "title": "{count, plural, other {#件の投票を送信しました}}",
-      "confirming": "オンチェーンで確認中です。各投票が記録されると投票用紙が更新されます。",
-      "onChain": "すべての投票がオンチェーンに記録されました。",
-      "failed": "一部の投票が記録されませんでした。投票用紙を確認し、もう一度署名してください。",
-      "view": "トランザクション {index}/{total} を表示",
-      "dismiss": "閉じる"
-    },
     "ballot": {
       "title": "あなたの投票用紙",
       "remove": "投票用紙から削除",
@@ -6950,10 +7011,7 @@
     "metadata": "プロフィールのメタデータ",
     "noProfile": "プロフィールなし",
     "pendingProfile": "プロフィールは未公開です",
-    "txHash": "トランザクション ID",
     "sign": "署名して送信",
-    "checkAgain": "承認状況を再確認",
-    "claim": "プロフィールの所有権を申請",
     "profileNotice": "プロフィールは任意です。プロフィールを入力して続けると、署名の前に IPFS で公開されます。公開してよい情報だけを入力してください。",
     "publishReview": "プロフィールを公開して確認",
     "skip": "プロフィールをスキップ",
@@ -6983,8 +7041,6 @@
       "sending": "トランザクションを送信中…",
       "rejected": "トランザクションは受理されませんでした。",
       "submitted": "送信しました。ブロックチェーンでの承認を待っています…",
-      "timedOut": "時間内に承認されませんでした。まだ承認される可能性があります。再送信せずに、もう一度確認してください。",
-      "registered": "DRep として登録されました。",
       "eligible": "このウォレットは使用できます。",
       "depositReady": "預託金を確認しました。",
       "reviewReady": "トランザクションを確認できます。"
@@ -7025,8 +7081,6 @@
     "mismatch": "入力がDRep IDと一致しません。",
     "cancel": "キャンセル",
     "close": "閉じる",
-    "checkAgain": "再確認",
-    "transaction": "トランザクションID：{hash}",
     "state": {
       "preparing": "引退を準備中…",
       "waiting": "ウォレットの応答を待っています…",
@@ -7036,8 +7090,6 @@
       "signFailed": "トランザクションに署名できませんでした。",
       "prepareFailed": "引退を準備できませんでした。再試行してください。",
       "rejected": "ネットワークがトランザクションを受け付けませんでした。",
-      "submitted": "送信しました。ネットワークの確認を待っています。",
-      "timedOut": "時間内に確認できませんでした。再送信せずに状況を再確認してください。",
       "retired": "オンチェーンで引退しました。台帳から預託金が返還されました。"
     }
   },
@@ -7281,15 +7333,11 @@
     "required": "必須",
     "copied": "コピーしました。",
     "copyFailed": "コピーできませんでした。",
-    "copyLink": "リンクをコピー",
     "linkKit": "リンクキット",
     "copyBody": "body.cip179をコピー",
     "copyContext": "@contextをコピー",
     "submitAnchor": "次に、アンカーを公開し、普段お使いのツール（GovToolなど）でアクションを送信してください。",
     "kitUnavailable": "リンクキットはまだ利用できません。アンケートがインデックスに登録されるまで待ってから、再確認してください。",
-    "published": "アンケートを公開しました",
-    "viewSurvey": "アンケートを見る",
-    "submitted": "アンケートを送信しました。確認を待っています。",
     "backToReview": "確認に戻る",
     "offlineSurvey": "アンケートは、署名済みトランザクションがチェーン上で確認されて初めて公開されます。",
     "offlineSurveyTitle": "アンケートに署名する"
@@ -7619,7 +7667,8 @@
       "donations": "自分の寄付",
       "source": "ソースコード",
       "support": "サポート",
-      "translate": "翻訳に協力する"
+      "translate": "翻訳に協力する",
+      "roadmap": "開発状況"
     },
     "descriptions": {
       "directory": "DRepを検索して比較する",
@@ -7651,5 +7700,336 @@
       "support": "ヘルプを受ける",
       "translate": "翻訳をレビューする"
     }
+  },
+  "transactionPage": {
+    "metaTitle": "トランザクションの確認",
+    "status": {
+      "checking": "確認中",
+      "waiting": "待機中",
+      "held": "前のトランザクションの後に送信",
+      "slow": "時間がかかっています",
+      "block": "ブロックに記録済み",
+      "settled": "完了",
+      "refused": "受理されませんでした",
+      "dropped": "未送信",
+      "unknown": "確認できません"
+    },
+    "body": {
+      "checking": "このトランザクションについてチェーンに問い合わせています。",
+      "waiting": "Cardano が次のいずれかのブロックに取り込みます。通常は 1 分以内です。",
+      "block": "記録されました。このページを離れても大丈夫です。新しいブロックが増えるほど、記録は覆りにくくなります。",
+      "settled": "{count} ブロックの深さに達しました。ほかに必要な操作はありません。",
+      "slow": "まだ処理される可能性があるため、再送信しないでください。引き続き確認しています。",
+      "refused": "ネットワークがトランザクションを受理しなかったため、手数料はかかっていません。",
+      "unknown": "これはトランザクション自体の状態を示すものではありません。引き続き確認を試みます。"
+    },
+    "publicBody": {
+      "block": "記録されました。新しいブロックが増えるほど、記録は覆りにくくなります。",
+      "settled": "{count} ブロックの深さに達しました。",
+      "slow": "まだブロックに入っていません。引き続き確認しています。"
+    },
+    "lastKnown": "最後に確認した状態：{status}",
+    "kept": {
+      "poll": "回答は残っています。",
+      "vote": "投票内容と公開済みの理由は残っています。",
+      "batch": "これらの投票は投票用紙に残っています。",
+      "survey": "下書きは残っています。",
+      "cancellation": "アンケートはまだ受付中です。"
+    },
+    "retry": {
+      "sign": "確認して再度署名する",
+      "ballot": "投票用紙を開く"
+    },
+    "progress": "トランザクションの進行状況",
+    "settledAt": "{total} 件で完了",
+    "blockEarlier": "前のブロック",
+    "blockLater": "新しいブロック",
+    "blockNumber": "ブロック {height, number}",
+    "slot": {
+      "waiting": "次のブロックを待っています",
+      "slow": "まだブロックを待っています",
+      "recorded": "ここに記録",
+      "settled": "ここで完了"
+    },
+    "chip": {
+      "public": "このトランザクション",
+      "poll": "あなたの回答",
+      "vote": "あなたの投票",
+      "batch": "あなたの投票",
+      "delegation": "あなたの委任",
+      "registration": "あなたの登録",
+      "retirement": "あなたの引退",
+      "survey": "あなたのアンケート",
+      "cancellation": "あなたの取り消し",
+      "profile": "あなたのプロフィール更新",
+      "rationale": "あなたの理由"
+    },
+    "lost": "{count, plural, other {トランザクション {list} はチェーンに記録されませんでした。その投票は投票用紙に残っています。}}",
+    "leave": "このページを離れても大丈夫です。完了するまで小さな追跡表示が付いてきます。このリンクも引き続き使えます。",
+    "heading": {
+      "next": "次にできること",
+      "while": "待っている間に"
+    },
+    "next": {
+      "results": {
+        "label": "結果で自分の回答を見る",
+        "hint": "アンケートの索引が更新されると表示されます"
+      },
+      "anotherPoll": {
+        "label": "ほかの受付中のアンケートに回答する",
+        "hint": "現在あなたの役割で回答できます"
+      },
+      "timeline": {
+        "label": "自分のタイムラインへ",
+        "hint": "投票、アンケート、委任の記録"
+      },
+      "nextVote": {
+        "label": "次のアクションに投票する",
+        "hint": "{count, plural, other {あと # 件が投票待ちです}}"
+      },
+      "tally": {
+        "label": "最新の集計を見る",
+        "hint": "このガバナンスアクションの集計"
+      },
+      "drepTimeline": {
+        "label": "自分の DRep タイムラインを見る",
+        "hint": "委任者はここで確認できます"
+      },
+      "ballot": {
+        "label": "投票用紙に戻る",
+        "hint": "まだ投票が必要なアクションを確認できます"
+      },
+      "delegateTimeline": {
+        "label": "{name} の投票を見る",
+        "hint": "タイムラインと理由"
+      },
+      "voterPage": {
+        "label": "自分の投票者ページへ",
+        "hint": "委任の履歴"
+      },
+      "openActions": {
+        "label": "受付中のガバナンスアクションを見る",
+        "hint": "現在投票中の内容"
+      },
+      "drepProfile": {
+        "label": "自分の DRep プロフィールを開く",
+        "hint": "DRep の索引が追いつくと更新されます"
+      },
+      "votingCenter": {
+        "label": "Voting Center へ",
+        "hint": "投票が必要なものを確認できます"
+      },
+      "note": {
+        "label": "ノートを書く",
+        "hint": "委任者に自己紹介しましょう"
+      },
+      "copySurvey": {
+        "label": "アンケートのリンクをコピー",
+        "hint": "回答してほしい人に共有しましょう"
+      },
+      "openSurvey": {
+        "label": "アンケートを開く",
+        "hint": "アンケートの索引が更新されると表示されます"
+      },
+      "linkSurvey": {
+        "label": "ガバナンスアクションに紐付ける",
+        "hint": "投票者が見つけやすくなります"
+      },
+      "chooseDrep": {
+        "label": "委任先の DRep を選ぶ",
+        "hint": "投票の記録と理由を比べましょう"
+      },
+      "cancelledSurvey": {
+        "label": "取り消したアンケートを開く",
+        "hint": "アンケートの索引が更新されると取り消し済みと表示されます"
+      },
+      "allSurveys": {
+        "label": "すべてのアンケートを見る",
+        "hint": "現在受付中のものを確認できます"
+      },
+      "newSurvey": {
+        "label": "新しいアンケートを作成する",
+        "hint": "変更を加えて作り直せます"
+      },
+      "action": {
+        "label": "ガバナンスアクションを開く",
+        "hint": "投票の索引が更新されると理由が表示されます"
+      }
+    },
+    "receipt": {
+      "title": "控え",
+      "survey": "アンケート",
+      "answeredAs": "回答時の役割",
+      "answer": "あなたの回答",
+      "sealed": "アンケートの回答が公開されるまで封印されています",
+      "action": "ガバナンスアクション",
+      "votingAs": "投票時の役割",
+      "vote": "あなたの投票",
+      "withRationale": "{choice}（理由あり）",
+      "voteCount": "{count, plural, other {# 票}}",
+      "newDrep": "新しい DRep",
+      "before": "変更前",
+      "nobody": "DRep なし",
+      "drep": "DRep",
+      "deposit": "返金される預り金",
+      "questions": "質問数",
+      "network": "ネットワーク",
+      "block": "ブロック",
+      "time": "時刻",
+      "transaction": "トランザクション",
+      "numbered": "トランザクション {index}",
+      "copy": "トランザクション ID をコピー",
+      "copied": "コピーしました",
+      "copyFailed": "コピーできませんでした",
+      "view": "{explorer} で見る"
+    },
+    "role": {
+      "drep": "DRep",
+      "spo": "ステークプール運営者",
+      "committee": "委員会メンバー",
+      "stakeholder": "ステークホルダー",
+      "keyholder": "鍵保有者"
+    },
+    "choice": {
+      "yes": "賛成",
+      "no": "反対",
+      "abstain": "棄権"
+    }
+  },
+  "transactionTracker": {
+    "label": "トランザクションの追跡",
+    "checking": "トランザクションを確認しています",
+    "slow": "通常より時間がかかっています",
+    "unknown": "現在チェーンを確認できません",
+    "several": "{count, plural, other {# 件のトランザクションが進行中}}",
+    "open": "確認ページを開く",
+    "hide": "追跡を隠す",
+    "showAll": "すべてのトランザクションを表示",
+    "count": {
+      "waiting": "ブロックを待っています",
+      "slow": "まだブロックに入っていません",
+      "block": "{total} 件中 {count} 件の承認",
+      "settled": "{total} 件の承認、完了",
+      "refused": "チェーンに記録されていません"
+    },
+    "title": {
+      "public": {
+        "waiting": "ブロックを待っています",
+        "block": "このトランザクションはチェーンに記録されました",
+        "settled": "このトランザクションは完了しました"
+      },
+      "poll": {
+        "waiting": "回答を送信しています",
+        "block": "回答がチェーンに記録されました",
+        "settled": "回答の記録が完了しました",
+        "refused": "回答は記録されませんでした"
+      },
+      "vote": {
+        "waiting": "投票を送信しています",
+        "block": "投票がチェーンに記録されました",
+        "settled": "投票の記録が完了しました",
+        "refused": "投票は記録されませんでした"
+      },
+      "batch": {
+        "waiting": "{count, plural, other {# 件の投票を送信しています}}",
+        "block": "{count, plural, other {# 件の投票がチェーンに記録されました}}",
+        "settled": "{count, plural, other {# 件の投票の記録が完了しました}}",
+        "refused": "投票は記録されませんでした",
+        "partial": "一部の投票は記録されませんでした"
+      },
+      "delegation": {
+        "waiting": "委任を送信しています",
+        "block": "{name} に委任しました",
+        "settled": "委任が完了しました"
+      },
+      "registration": {
+        "waiting": "登録を送信しています",
+        "block": "DRep として登録されました",
+        "settled": "登録が完了しました"
+      },
+      "retirement": {
+        "waiting": "引退を送信しています",
+        "block": "DRep の登録が解除されました",
+        "settled": "引退の手続きが完了しました"
+      },
+      "survey": {
+        "waiting": "アンケートを公開しています",
+        "block": "アンケートがチェーンに記録されました",
+        "settled": "アンケートの公開が完了しました",
+        "refused": "アンケートは公開されませんでした"
+      },
+      "cancellation": {
+        "waiting": "アンケートを取り消しています",
+        "block": "アンケートを取り消しました",
+        "settled": "取り消しが完了しました",
+        "refused": "アンケートは取り消されませんでした"
+      },
+      "profile": {
+        "waiting": "プロフィールの更新を送信しています",
+        "block": "プロフィールの更新がチェーンに記録されました",
+        "settled": "プロフィールの更新が完了しました"
+      },
+      "rationale": {
+        "waiting": "理由を送信しています",
+        "block": "理由がチェーンに記録されました",
+        "settled": "理由の記録が完了しました"
+      }
+    }
+  },
+  "roadmapPage": {
+    "title": "1694.io 開発の歩み",
+    "lead": "新しくなったこと、これからの予定、作業の進み具合。",
+    "latestRelease": "最新リリース",
+    "releasedOn": "<link>{name}</link>（{date}）",
+    "updated": "数値の更新日：{date}",
+    "period": "期間",
+    "days": "{count, plural, other {# 日間}}",
+    "allTime": "全期間",
+    "lastDays": "{count, plural, other {過去 # 日間}}",
+    "newFigure": "新機能と改善",
+    "fixes": "修正",
+    "closed": "完了した要望と作業",
+    "median": "{days, plural, other {半数は # 日以内に完了}}",
+    "releases": "リリース",
+    "whatsNew": "新着情報",
+    "new": "新機能 {count}",
+    "fixed": "修正 {count}",
+    "changeKind": "変更の種類",
+    "noChanges": "この期間に完了したものはありません。",
+    "working": "取り組んでいること",
+    "openNow": "{count, plural, other {現在 # 件が進行中または予定です。}}同じ内容がないか検索してみてください。",
+    "search": "進行中の作業を検索",
+    "status": "状態",
+    "all": "すべて",
+    "progress": "作業中",
+    "review": "確認中",
+    "planned": "予定",
+    "found": "{count, plural, other {# 件の結果}}",
+    "noWork": "一致する作業はありません。ぜひ報告してください。",
+    "showMore": "もっと見る",
+    "milestones": "マイルストーン",
+    "milestoneProgress": "{total} 件中 {closed} 件完了",
+    "noMilestones": "現在、進行中のマイルストーンはありません。",
+    "pace": "進行ペース",
+    "paceLead": "完了した新機能と修正",
+    "flow": "新規と完了",
+    "flowLead": "要望と作業",
+    "newSeries": "新機能",
+    "fixedSeries": "修正",
+    "openedSeries": "新規",
+    "closedSeries": "完了",
+    "starting": "開始日",
+    "checks": "リリース検査",
+    "checksPassed": "リリース前の自動検査 {total} 件のうち {passed} 件が合格しました。",
+    "passed": "合格",
+    "failed": "不合格",
+    "noChecks": "この期間に完了した検査はありません。",
+    "latestReleases": "最近のリリース",
+    "loading": "プロジェクトの数値を読み込んでいます…",
+    "unavailableTitle": "プロジェクトの数値を表示できません",
+    "unavailable": "数分後にもう一度お試しください。報告は引き続き送信できます。",
+    "retry": "もう一度試す",
+    "note": "数値は公開されている 1694.io プロジェクトのものです。新機能と修正は各変更のタイトルから数えているため、内部作業は含まれません。タイトルは英語です。",
+    "showNumbers": "数値を表示"
   }
 }

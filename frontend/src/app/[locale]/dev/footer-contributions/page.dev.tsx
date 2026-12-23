@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { FooterContributionRow } from '@/components/layout/FooterContributionRow';
+import { ReportButton } from '@/components/reports/ReportProvider';
 import type { FooterContributions } from '@/components/layout/footerContributions';
 
 const sample = <p>Browser test fixture. No data will be submitted.</p>;
@@ -23,10 +24,7 @@ const contributions = {
     headline: { label: 'Current balance · Preview', state: 'loading' },
     dialog: sample,
   },
-  feedback: {
-    headline: { label: 'Submissions', state: 'available', value: '25' },
-    dialog: sample,
-  },
+  feedback: <ReportButton fullWidth />,
 } satisfies FooterContributions;
 
 export default function FooterContributionsPage() {

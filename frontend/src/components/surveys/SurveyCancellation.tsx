@@ -20,10 +20,11 @@ import {
   type SurveyTransaction,
 } from '@/services/requests/surveyBuilder';
 import type { Survey } from '@/services/requests/surveyDetail';
-import {
-  SurveyOfflineProgress,
-  SurveyWalletProgress,
-} from './SurveyPublishOutcome';
+import { useOpenTransaction } from '@/hooks/useOpenTransaction';
+import { useReceipts } from '@/hooks/useReceipts';
+import { transactionPath } from '@/lib/transactions/receipts';
+import { surveyCancellationReceipt } from '@/lib/transactions/surveyReceipts';
+import { SurveyOfflineSigning } from './SurveyOfflineSigning';
 
 type Problem =
   | 'walletFailed'
@@ -79,13 +80,30 @@ export function SurveyCancellation({
   mayCancel: boolean;
 }) {
   const t = useTranslations('surveyCancellation');
+  const tracker = useTranslations('transactionTracker');
   const { refresh } = useRouter();
   const [open, setOpen] = useState(false);
   const [wallets, setWallets] = useState<ReturnType<typeof browserWallets>>([]);
   const [wallet, setWallet] = useState<CardanoApiWallet>();
   const [phase, setPhase] = useState<'connecting' | 'preparing' | 'signing'>();
   const [problem, setProblem] = useState<Problem>();
-  const [outcome, setOutcome] = useState<SurveyTransaction>();
+  const [outcome, setOutcome] =
+    useState<Extract<SurveyTransaction, { signing: 'offline' }>>();
+  const sent = surveyCancellationReceipt(useReceipts(), survey);
+  const openTransaction = useOpenTransaction();
+  const onSent = (hash: string) =>
+    openTransaction({
+      fees: true,
+      transactions: [{ hash }],
+      subject: {
+        kind: 'cancellation',
+        survey: {
+          tx: survey.tx_hash,
+          index: survey.survey_index,
+          title: survey.title ?? null,
+        },
+      },
+    });
   const working = useRef(false);
   const actionRef = useRef<HTMLDivElement>(null);
   const finalRef = useRef<HTMLDivElement>(null);
@@ -161,8 +179,9 @@ export function SurveyCancellation({
           return;
         }
       }
-      setOutcome(build);
       setOpen(false);
+      if (build.signing === 'offline') setOutcome(build);
+      else onSent(build.txHash);
     } catch (error) {
       switch (errorCode(error)) {
         case 'not_survey_owner':
@@ -185,15 +204,6 @@ export function SurveyCancellation({
   }
 
   if (outcome && wallet) {
-    const reset = () => {
-      setOutcome(undefined);
-      refresh();
-    };
-    const copy = {
-      confirmed: <AwaitingIndex />,
-      submitted: t('submitted'),
-      offline: t('offline'),
-    };
     return (
       <div
         className="my-4 space-y-3"
@@ -201,20 +211,29 @@ export function SurveyCancellation({
         tabIndex={-1}
         aria-label={t('progress')}
       >
-        {outcome.signing === 'offline' ? (
-          <SurveyOfflineProgress
-            build={outcome}
-            wallet={wallet}
-            credential={identity.credential}
-            reset={reset}
-            copy={copy}
-          />
-        ) : (
-          <SurveyWalletProgress build={outcome} reset={reset} copy={copy} />
-        )}
+        <SurveyOfflineSigning
+          build={outcome}
+          wallet={wallet}
+          credential={identity.credential}
+          note={t('offline')}
+          onSent={onSent}
+          reset={() => {
+            setOutcome(undefined);
+            refresh();
+          }}
+        />
       </div>
     );
   }
+  if (sent)
+    return (
+      <div className="my-4 space-y-3">
+        {sent.landed ? <AwaitingIndex /> : <p>{t('submitted')}</p>}
+        <Button variant="secondary" href={transactionPath(sent.hash)}>
+          {tracker('open')}
+        </Button>
+      </div>
+    );
   if (!mayCancel) return <p className="mb-4">{t('closed')}</p>;
 
   return (

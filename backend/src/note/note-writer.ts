@@ -3,7 +3,7 @@ import {
   bindNoteUploads,
   uploadReceipts,
 } from '../attachment/upload-bindings';
-import { notePublicationNotification } from '../notifications/note-publication-notification';
+import { notePublicationNotification } from '../notifications/interaction-notifications';
 import {
   BadRequestException,
   ConflictException,
@@ -199,14 +199,15 @@ export async function writeNote(
           .map((c) => String(c.id));
         if (recipients.length)
           await manager.query(
-            `INSERT INTO notification (title,message,type,recipient,"sourceNoteId")
-            SELECT $1,$2,$3,r,$4 FROM unnest($5::text[]) r`,
+            `INSERT INTO notification (title,message,type,recipient,"sourceNoteId",content)
+            SELECT $1,$2,$3,r,$4,$6::jsonb FROM unnest($5::text[]) r`,
             [
               notification.title,
               notification.message,
               notification.type,
               saved.id,
               recipients,
+              JSON.stringify(notification.content),
             ],
           );
       }

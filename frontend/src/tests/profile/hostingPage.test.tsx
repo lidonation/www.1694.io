@@ -56,6 +56,7 @@ vi.mock('@/services/requests/getSessionClaimedProfiles', () => ({
 vi.mock('@/lib/profileRoute', () => ({ profileLookupId: (id: string) => id }));
 vi.mock('@/constants/urls', () => ({
   CONFIGURED_NETWORK_ID: 0,
+  CONFIGURED_NETWORK: 'preview',
   CONFIGURED_NETWORK_NAME: 'Preview',
   urls: { publicIpfsGateway: 'https://ipfs.2lovelaces.com/cid/' },
 }));
@@ -371,7 +372,7 @@ test('two presses build one transaction; persistence precedes sending and never 
   expect(s.retire).not.toHaveBeenCalled();
   finish();
   await waitFor(() =>
-    expect(s.push).toHaveBeenCalledWith('/en/dreps/workflow/profile/success'),
+    expect(s.push).toHaveBeenCalledWith(`/en/transactions/${'a'.repeat(64)}`),
   );
 });
 test('a send refused after the receipt checkpoint becomes a verified rejection, not an unresolved receipt', async () => {

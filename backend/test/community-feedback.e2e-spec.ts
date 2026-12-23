@@ -5,7 +5,7 @@ import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { getDataSourceToken } from '@nestjs/typeorm';
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import type { Server } from 'node:http';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
@@ -23,6 +23,7 @@ import { configureInteractionBodies } from '../src/interactions/interaction-bodi
 import { configureSessionSecurity } from '../src/auth/session-cookie';
 import { CommunityFeedback1797001000000 } from '../src/migrations/1797001000000-CommunityFeedback';
 import { CommunityFeedbackContacts1797001001000 } from '../src/migrations/1797001001000-CommunityFeedbackContacts';
+import { FeedbackVisibility1797200001000 } from '../src/migrations/1797200001000-FeedbackVisibility';
 import { FeedbackContactService } from '../src/community-feedback/feedback-contact.service';
 
 const mail = vi.hoisted(() => vi.fn());
@@ -42,11 +43,20 @@ const root = '/footer/community-feedback';
 const project = 'voltaire/www.1694.io';
 const publicUrl = (iid: number) =>
   `https://gitlab.2lovelaces.io/${project}/-/work_items/${iid}`;
+const verifyUrl = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+const secret = 'test-secret';
+const formToken = (age = 60_000, key = secret) => {
+  const issued = String(Date.now() - age);
+  return `${issued}.${createHmac('sha256', key).update(`community-feedback:form:${issued}`).digest('hex')}`;
+};
 const input = (kind = 'bug') => ({
   kind,
   receiptId: randomUUID(),
   title: 'Issue title',
   details: 'Details',
+  website: '',
+  formToken: formToken(),
+  turnstile: 'visitor-check',
 });
 
 describe.skipIf(!url)(
@@ -63,14 +73,18 @@ describe.skipIf(!url)(
       author: { id: number };
     }[];
     let mode: 'accept' | 'reject' | 'timeout' | 'unavailable';
+    let turnstile: () => Response;
+    const verify = vi.fn((_body: Record<string, string>) => turnstile());
     const config = new ConfigService({
-      JWT_SECRET: 'test-secret',
+      JWT_SECRET: secret,
+      COMMUNITY_FEEDBACK_TURNSTILE_SITE_KEY: 'site-key',
+      COMMUNITY_FEEDBACK_TURNSTILE_SECRET: 'turnstile-secret',
       COMMUNITY_FEEDBACK_ENABLED: 'true',
       COMMUNITY_FEEDBACK_GITLAB_PROJECT: project,
       COMMUNITY_FEEDBACK_GITLAB_TOKEN: 'test-token',
       COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID: '88',
       COMMUNITY_FEEDBACK_MAIL_ENABLED: 'true',
-      COMMUNITY_FEEDBACK_MAIL_TEXT_APPROVED: 'feedback-en-v1',
+      COMMUNITY_FEEDBACK_MAIL_TEXT_APPROVED: 'feedback-en-v2',
       COMMUNITY_FEEDBACK_MAIL_SECRET: 'private-test-signing-key-only-456789',
       COMMUNITY_FEEDBACK_MAIL_WEBHOOK_SECRET:
         'private-test-webhook-key-only-456789',
@@ -85,6 +99,10 @@ describe.skipIf(!url)(
     const origin = 'https://preview.example.test';
     const http = () =>
       request.agent(app.getHttpServer() as Server).set('Origin', origin);
+    const network = (address: string, opts: RequestInit) => {
+      if (address !== verifyUrl) return upstream(address, opts);
+      return verify(JSON.parse(opts.body as string) as Record<string, string>);
+    };
     const upstream = vi.fn((address: string, opts: RequestInit) => {
       const requestUrl = new URL(address);
       expect(requestUrl.origin).toBe('https://gitlab.2lovelaces.io');
@@ -100,12 +118,13 @@ describe.skipIf(!url)(
           throw new Error('Expected JSON body');
         const payload = JSON.parse(opts.body) as {
           description: string;
+          confidential: boolean;
         };
         const iid = issues.length + 20;
         const issue = {
           iid,
           web_url: publicUrl(iid),
-          confidential: false,
+          confidential: payload.confidential,
           state: 'opened' as const,
           description: payload.description,
           author: { id: 88 },
@@ -140,6 +159,7 @@ describe.skipIf(!url)(
       const runner = db.createQueryRunner();
       await new CommunityFeedback1797001000000().up(runner);
       await new CommunityFeedbackContacts1797001001000().up(runner);
+      await new FeedbackVisibility1797200001000().up(runner);
       await runner.release();
       const testModule = await Test.createTestingModule({
         imports: [CommunityFeedbackModule],
@@ -169,9 +189,11 @@ describe.skipIf(!url)(
       );
       issues = [];
       mode = 'accept';
+      turnstile = () => Response.json({ success: true });
       upstream.mockClear();
+      verify.mockClear();
       mail.mockReset();
-      vi.stubGlobal('fetch', upstream);
+      vi.stubGlobal('fetch', network);
     });
     afterAll(async () => {
       vi.unstubAllGlobals();
@@ -192,14 +214,18 @@ describe.skipIf(!url)(
       expect(url).toBeDefined();
       return new URLSearchParams(new URL(url).hash.slice(1)).get('token');
     };
-    const event = (action: string, updated_at = new Date().toISOString()) => ({
+    const event = (
+      action: string,
+      updated_at = new Date().toISOString(),
+      confidential = true,
+    ) => ({
       object_kind: 'issue',
       project: { path_with_namespace: project },
       object_attributes: {
         iid: 20,
         action,
         updated_at,
-        confidential: false,
+        confidential,
         description: 'private note fixture',
       },
     });
@@ -282,11 +308,7 @@ describe.skipIf(!url)(
     it('keeps the email out of GitLab and receipts, verifies once, deduplicates updates and erases contact data on stop', async () => {
       const data = { ...input(), followUp: { email, resendKey: randomUUID() } };
       const receipt = await http().post(root).send(data).expect(200);
-      expect(receipt.body).toEqual({
-        state: 'confirmed',
-        iid: 20,
-        url: publicUrl(20),
-      });
+      expect(receipt.body).toEqual({ state: 'confirmed', iid: 20 });
       expect(JSON.stringify(upstream.mock.calls)).not.toContain(email);
       expect(JSON.stringify(upstream.mock.calls)).not.toContain(
         data.followUp.resendKey,
@@ -318,7 +340,14 @@ describe.skipIf(!url)(
       expect(mail).toHaveBeenCalledTimes(2);
       const updateMail = mail.mock.calls[1][1] as { to: string; text: string };
       expect(updateMail.to).toBe(email);
-      expect(updateMail.text).toContain(publicUrl(20));
+      expect(updateMail.text).toContain('number 20');
+      expect(updateMail.text).not.toContain('gitlab');
+      await postEvent(event('close', undefined, false)).expect(204);
+      await tick();
+      expect(mail).toHaveBeenCalledTimes(3);
+      expect((mail.mock.calls[2][1] as { text: string }).text).toContain(
+        publicUrl(20),
+      );
       expect(JSON.stringify(mail.mock.calls[1][1])).not.toContain(
         'private note fixture',
       );
@@ -338,7 +367,7 @@ describe.skipIf(!url)(
         .expect(204);
       await postEvent(event('close')).expect(204);
       await tick();
-      expect(mail).toHaveBeenCalledTimes(2);
+      expect(mail).toHaveBeenCalledTimes(3);
       expect(
         await db.query('SELECT 1 FROM community_feedback_contact'),
       ).toEqual([]);
@@ -348,7 +377,7 @@ describe.skipIf(!url)(
       await http()
         .post(`${root}/status`)
         .send({ receiptId: data.receiptId })
-        .expect(200, receipt.body);
+        .expect(200, { state: 'confirmed', iid: 20 });
     });
 
     it('suppresses missing addresses, survives delivery failure, rate-limits resends and rejects expired tokens', async () => {
@@ -401,11 +430,13 @@ describe.skipIf(!url)(
         .expect(200, receipt.body);
     });
 
-    it('rejects invalid fields and oversized requests, safely publishes literal text, and rate-limits duplicate requests', async () => {
+    it('rejects invalid fields and oversized requests, files literal text privately, and rate-limits duplicate requests', async () => {
       const data = {
         ...input(),
         title: '@someone #14',
         details: 'A **literal** report\r\n /assign @all\n<secret-fixture>',
+        more: '/close #3',
+        page: '/en/dreps',
       };
       await http()
         .post(root)
@@ -446,12 +477,15 @@ describe.skipIf(!url)(
       if (typeof raw !== 'string') throw new Error('Expected JSON body');
       expect(raw).toContain('＠someone ＃14');
       expect(raw).toContain('／assign ＠all');
+      expect(raw).toContain('／close ＃3');
+      expect(raw).toContain('    Page: /en/dreps');
       expect(raw).not.toContain(data.receiptId);
-      expect(Object.keys(JSON.parse(raw) as Record<string, unknown>)).toEqual([
-        'title',
-        'description',
-        'confidential',
-      ]);
+      expect(JSON.parse(raw)).toEqual({
+        title: expect.any(String) as string,
+        description: expect.any(String) as string,
+        confidential: true,
+        labels: 'bug',
+      });
       const stored: unknown = await db.query(
         'SELECT * FROM community_feedback_receipt',
       );
@@ -459,7 +493,7 @@ describe.skipIf(!url)(
       await http()
         .post(`${root}/status`)
         .send({ receiptId: data.receiptId })
-        .expect(200, { state: 'confirmed', iid: 20, url: publicUrl(20) });
+        .expect(200, { state: 'confirmed', iid: 20 });
       await http()
         .post(root)
         .send({ ...data, title: 'A different submission' })
@@ -483,7 +517,7 @@ describe.skipIf(!url)(
       await http()
         .post(root)
         .send(bug)
-        .expect(200, { state: 'confirmed', iid: 20, url: publicUrl(20) });
+        .expect(200, { state: 'confirmed', iid: 20 });
       mode = 'timeout';
       await http().post(root).send(feature).expect(200, { state: 'checking' });
       await http().post(root).send(feature).expect(200, { state: 'checking' });
@@ -494,16 +528,29 @@ describe.skipIf(!url)(
       await http()
         .post(`${root}/status`)
         .send({ receiptId: feature.receiptId })
-        .expect(200, { state: 'confirmed', iid: 21, url: publicUrl(21) });
+        .expect(200, { state: 'confirmed', iid: 21 });
       expect(
         upstream.mock.calls.filter(([, options]) => options.method === 'POST'),
       ).toHaveLength(3);
+      expect(upstream.mock.calls.at(-2)[1].body).toContain(
+        '"labels":"feature"',
+      );
       issues[0].state = 'closed';
+      issues[0].confidential = false;
       const metrics = await http().get(`${root}/metrics`).expect(200);
       expect(metrics.body).toMatchObject({
         state: 'available',
         counts: { total: 2, open: 1, closed: 1, bug: 1, feature: 1 },
       });
+      // Counting saw the first issue made public, so only that receipt links.
+      for (const [report, body] of [
+        [bug, { state: 'confirmed', iid: 20, url: publicUrl(20) }],
+        [feature, { state: 'confirmed', iid: 21 }],
+      ] as const)
+        await http()
+          .post(`${root}/status`)
+          .send({ receiptId: report.receiptId })
+          .expect(200, body);
       const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61_000);
       try {
         issues[0].state = 'opened';
@@ -519,6 +566,175 @@ describe.skipIf(!url)(
       } finally {
         clock.mockRestore();
       }
+    });
+
+    it('still updates which receipts link when one issue is gone from GitLab', async () => {
+      const kept = input();
+      const deleted = input();
+      for (const report of [kept, deleted])
+        await http().post(root).send(report).expect(200);
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 600_000);
+      try {
+        issues[0].confidential = false;
+        issues.pop();
+        const metrics = await http().get(`${root}/metrics`).expect(200);
+        expect(metrics.body).not.toMatchObject({ state: 'available' });
+      } finally {
+        clock.mockRestore();
+      }
+      await http()
+        .post(`${root}/status`)
+        .send({ receiptId: kept.receiptId })
+        .expect(200, { state: 'confirmed', iid: 20, url: publicUrl(20) });
+      await http()
+        .post(`${root}/status`)
+        .send({ receiptId: deleted.receiptId })
+        .expect(200, { state: 'confirmed', iid: 21 });
+    });
+
+    const quota = (): Promise<{ attempts: number }[]> =>
+      db.query(
+        "SELECT attempts FROM community_feedback_quota WHERE bucket LIKE 'writes:%'",
+      );
+    const refusals: [string, () => object, string][] = [
+      [
+        'a filled hidden field',
+        () => ({ website: 'https://spam.test' }),
+        'spam',
+      ],
+      [
+        'a missing form token',
+        () => ({ formToken: undefined }),
+        'form-expired',
+      ],
+      [
+        'a forged form token',
+        () => ({ formToken: formToken(60_000, 'other') }),
+        'form-expired',
+      ],
+      [
+        'an old form token',
+        () => ({ formToken: formToken(2 * 3_600_000 + 1000) }),
+        'form-expired',
+      ],
+      [
+        'an instant submission',
+        () => ({ formToken: formToken(0) }),
+        'too-fast',
+      ],
+      [
+        'too many links',
+        () => ({
+          details: 'http://a.test www.b.test HTTPS://c.test',
+          more: 'https://d.test',
+        }),
+        'links',
+      ],
+    ];
+    it.each(refusals)(
+      'refuses %s before anything is checked, saved, sent or counted',
+      async (_name, patch, code) => {
+        await http()
+          .post(root)
+          .send({ ...input(), ...patch() })
+          .expect(422, { code });
+        expect(verify).not.toHaveBeenCalled();
+        expect(upstream).not.toHaveBeenCalled();
+        expect(
+          await db.query('SELECT 1 FROM community_feedback_receipt'),
+        ).toEqual([]);
+        expect(await quota()).toEqual([]);
+      },
+    );
+
+    it.each([
+      [
+        'a failed check',
+        () =>
+          Response.json({
+            success: false,
+            'error-codes': ['invalid-input-response'],
+          }),
+        422,
+        'verification',
+      ],
+      [
+        'an outage',
+        () => new Response(null, { status: 502 }),
+        503,
+        'verification-unavailable',
+      ],
+      [
+        'a network failure',
+        () => {
+          throw new Error('private network diagnostic');
+        },
+        503,
+        'verification-unavailable',
+      ],
+      [
+        'a wrong secret',
+        () =>
+          Response.json({
+            success: false,
+            'error-codes': ['invalid-input-secret'],
+          }),
+        503,
+        'verification-unavailable',
+      ],
+    ])(
+      'never skips Turnstile on %s and accepts the same report afterwards',
+      async (_name, answer, status, code) => {
+        const report = input();
+        turnstile = answer;
+        await http().post(root).send(report).expect(status, { code });
+        expect(upstream).not.toHaveBeenCalled();
+        expect(
+          await db.query('SELECT 1 FROM community_feedback_receipt'),
+        ).toEqual([]);
+        expect(await quota()).toEqual([]);
+        turnstile = () => Response.json({ success: true });
+        await http().post(root).send(report).expect(200);
+        expect(verify).toHaveBeenLastCalledWith({
+          secret: 'turnstile-secret',
+          response: 'visitor-check',
+        });
+        expect(await quota()).toEqual([{ attempts: 1 }]);
+      },
+    );
+
+    it('issues a usable form token only while reports are open', async () => {
+      const form = await http().get(`${root}/form`).expect(200);
+      expect(form.body).toEqual({
+        token: expect.any(String) as string,
+        siteKey: 'site-key',
+      });
+      expect(form.headers['cache-control']).toBe('no-store');
+      const { token } = form.body as { token: string };
+      const report = {
+        ...input(),
+        details: 'https://www.a.test https://www.b.test https://www.c.test',
+        formToken: token,
+      };
+      await http().post(root).send(report).expect(422, { code: 'too-fast' });
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 4000);
+      try {
+        await http().post(root).send(report).expect(200);
+      } finally {
+        clock.mockRestore();
+      }
+      paused.add('feedback-intake');
+      await http().get(`${root}/form`).expect(503);
+      paused.clear();
+      config.set('COMMUNITY_FEEDBACK_TURNSTILE_SECRET', '');
+      try {
+        await http().get(`${root}/form`).expect(503);
+        await http().post(root).send(input()).expect(503);
+        await http().get(`${root}/metrics`).expect(200);
+      } finally {
+        config.set('COMMUNITY_FEEDBACK_TURNSTILE_SECRET', 'turnstile-secret');
+      }
+      expect(verify).toHaveBeenCalledTimes(1);
     });
   },
 );

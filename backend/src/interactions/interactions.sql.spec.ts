@@ -67,7 +67,7 @@ describe.skipIf(!process.env.INTERACTIONS_TEST_DATABASE_URL)(
     CREATE TABLE note (id serial PRIMARY KEY,visibility text,"drepId" int,"authorId" int,"createdAt" timestamp DEFAULT now(),"deletedAt" timestamp,"updatedAt" timestamp,attachments jsonb DEFAULT '[]');
     CREATE TABLE comment (id serial PRIMARY KEY,content text,"parentId" int,"parentEntity" text,"noteId" int,"commentId" int,voter text,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp);
     CREATE TABLE reaction (id serial PRIMARY KEY,"parentId" int,"parentEntity" text,type text,voter text,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp,"commentId" int,UNIQUE(voter,type,"parentId","parentEntity"));
-    CREATE TABLE notification (id serial PRIMARY KEY,title text,message text,type text,recipient text);
+    CREATE TABLE notification (id serial PRIMARY KEY,title text,message text,type text,recipient text,content jsonb);
     CREATE TABLE attachment (id serial PRIMARY KEY,name text UNIQUE NOT NULL,url bytea NOT NULL,parententity text,parentid int,"noteId" int,"commentId" int,"drepId" int,"attachmentType" text,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp);`);
       const runner = db.createQueryRunner();
       await runner.connect();
@@ -307,7 +307,8 @@ describe.skipIf(!process.env.INTERACTIONS_TEST_DATABASE_URL)(
         title: string;
         message: string;
         sourceNoteId: number;
-      }>('SELECT title,message,"sourceNoteId" FROM notification');
+        content: object;
+      }>('SELECT title,message,content,"sourceNoteId" FROM notification');
       expect(notifications).toHaveLength(1);
       expect(notifications[0]).toMatchObject({
         title: 'New Comment',
@@ -315,6 +316,10 @@ describe.skipIf(!process.env.INTERACTIONS_TEST_DATABASE_URL)(
       });
       expect(notifications[0].message).toContain('[voter](/voters/stake2)');
       expect(notifications[0].message).toContain('[note](/dreps/voter1?');
+      expect(notifications[0].content).toMatchObject({
+        kind: 'noteComment',
+        links: { voter: '/voters/stake2' },
+      });
       expect(notifications[0].message).not.toContain('secret body');
     });
     it('records the source note on every interaction notification so note deletion removes them', async () => {

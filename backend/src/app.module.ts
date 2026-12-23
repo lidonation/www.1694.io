@@ -3,6 +3,7 @@ import { EntityDetailsModule } from './entity-details/entity-details.module';
 import { DonorNamesModule } from './donor-names/donor-names.module';
 import { OgImagesModule } from './og-images/og-images.module';
 import { SitemapModule } from './sitemap/sitemap.module';
+import { ProjectActivityModule } from './project-activity/project-activity.module';
 import { EntityClaimsModule } from './entity-claims/entity-claims.module';
 import { EntityWalletLinksModule } from './entity-wallet-links/entity-wallet-links.module';
 import { CommunityFeedbackModule } from './community-feedback/community-feedback.module';
@@ -73,6 +74,7 @@ import { HandleModule } from './handles/handle.module';
     DonorNamesModule,
     OgImagesModule,
     SitemapModule,
+    ProjectActivityModule,
     FundingGroupsModule,
     EntityProfileModule,
     EntityReviewModule,

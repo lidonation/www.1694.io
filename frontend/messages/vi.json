@@ -242,7 +242,6 @@
       "feeSponsored": "Phí mạng (1694.io trả): {amount} ADA",
       "changeFee": "Thay đổi tùy chọn phí",
       "sign": "Ký và gửi câu trả lời",
-      "submitted": "Đang kiểm tra giao dịch trả lời.",
       "chainConfirmed": "Giao dịch đã được xác nhận trên Cardano",
       "indexing": "Câu trả lời của bạn sẽ xuất hiện trong mục Câu trả lời khi chỉ mục khảo sát được cập nhật.",
       "indexed": "Câu trả lời của bạn đã xuất hiện trong mục Câu trả lời.",
@@ -1010,7 +1009,105 @@
     "findDrep": "Tìm DRep khác",
     "followingNow": "Bạn đang theo dõi {name}",
     "followingNowDetail": "Phiếu bầu tiếp theo của họ sẽ xuất hiện ở đây.",
-    "alsoSend": "Gửi cả đến Telegram"
+    "alsoSend": "Gửi cả đến Telegram",
+    "notices": {
+      "untitledAction": "{type, select, treasury_withdrawal {Rút tiền từ ngân quỹ} parameter_change {Thay đổi tham số} hard_fork {Phân nhánh cứng} committee_update {Cập nhật ủy ban} new_constitution {Hiến pháp mới} no_confidence {Bất tín nhiệm} info {Hành động thông tin} other {Hành động quản trị}}",
+      "untitledPoll": "Khảo sát",
+      "chatTest": "Thông báo 1694 của bạn đã được kết nối. Phiếu bầu của các DRep bạn theo dõi sẽ được gửi đến đây.",
+      "signalLinked": "Signal đã được kết nối với 1694. Phiếu bầu của các DRep bạn theo dõi sẽ được gửi đến đây. Bạn có thể hủy liên kết bất cứ lúc nào trong phần cài đặt thông báo 1694.",
+      "newAction": {
+        "title": "Hành động mới để bỏ phiếu",
+        "body": "“{title}” ({type, select, treasury_withdrawal {rút tiền từ ngân quỹ} parameter_change {thay đổi tham số} hard_fork {phân nhánh cứng} committee_update {cập nhật ủy ban} new_constitution {hiến pháp mới} no_confidence {kiến nghị bất tín nhiệm} info {hành động thông tin} other {hành động quản trị}}) sẽ đóng vào cuối epoch {epoch}.",
+        "open": "Mở"
+      },
+      "newSurvey": {
+        "title": "Hành động mới để trả lời",
+        "body": "“{title}” mở đến hết epoch {epoch}.",
+        "open": "Trả lời"
+      },
+      "newPoll": {
+        "title": "Khảo sát mới để trả lời",
+        "body": "{ends, select, yes {“{title}” mở đến hết epoch {epoch}.} other {“{title}” đang mở.}}",
+        "open": "Trả lời"
+      },
+      "finalEpoch": {
+        "title": "Sẽ đóng trong chưa đầy một epoch",
+        "body": "“{title}” sẽ đóng vào cuối epoch {epoch}. {role, select, drep {Bạn chưa bỏ phiếu.} other {Bạn chưa trả lời.}}",
+        "open": "{role, select, drep {Mở} other {Trả lời}}"
+      },
+      "finalDay": {
+        "title": "Sẽ đóng trong chưa đầy một ngày",
+        "body": "“{title}” sẽ đóng vào ngày {date} lúc {time} UTC. {role, select, drep {Bạn chưa bỏ phiếu.} other {Bạn chưa trả lời.}}",
+        "open": "{role, select, drep {Mở} other {Trả lời}}"
+      },
+      "delegatedVote": {
+        "title": "{stance, select, against {{drep} đã bỏ phiếu khác với câu trả lời của bạn} other {{drep} đã bỏ phiếu}}",
+        "body": "{stance, select, against {Họ đã bỏ phiếu {vote} cho “{title}”. Bạn đã trả lời {answer}.} same {Họ đã bỏ phiếu {vote} cho “{title}”, giống như câu trả lời của bạn.} other {Họ đã bỏ phiếu {vote} cho “{title}”.}}",
+        "open": "{rationale, select, yes {Đọc lý do của họ} other {Xem hồ sơ của bạn}}"
+      },
+      "drepReply": {
+        "title": "{drep} đã trả lời",
+        "body": "Về “{title}”: “{text}”",
+        "open": "Đọc câu trả lời"
+      },
+      "sponsorshipUsedUp": {
+        "title": "Bạn đã dùng hết giao dịch được tài trợ",
+        "body": "1694.io đã trả phí cho {count} giao dịch đầu tiên của bạn. {priced, select, yes {Từ bây giờ ví của bạn sẽ trả phí, khoảng ₳ {fee} mỗi giao dịch.} other {Từ bây giờ ví của bạn sẽ trả phí.}}"
+      },
+      "noteHidden": {
+        "title": "Ghi chú của bạn đã bị ẩn",
+        "body": "1694.io đã ẩn ghi chú của bạn về “{title}”. Bản sao trên chuỗi vẫn được giữ nguyên.",
+        "open": "Xem lý do"
+      },
+      "delegation": {
+        "title": "{change, select, both {Có người ủy quyền mới và người đã rời đi} joined {{joined, plural, one {Một người ủy quyền đã tham gia} other {Có thêm người ủy quyền}}} other {{left, plural, one {Một người ủy quyền đã rời đi} other {Có người ủy quyền đã rời đi}}}}",
+        "body": "{change, select, both {{joined, plural, one {# người ủy quyền đã tham gia {joinedAmount, select, unknown {với số lượng không xác định} other {với {joinedAmount}}}} other {# người ủy quyền đã tham gia {joinedAmount, select, unknown {với số lượng không xác định} other {với {joinedAmount}}}}}, {left, plural, one {# người ủy quyền đã rời đi {leftAmount, select, unknown {với số lượng không xác định} other {với {leftAmount}}}} other {# người ủy quyền đã rời đi {leftAmount, select, unknown {với số lượng không xác định} other {với {leftAmount}}}}}} joined {{joined, plural, one {# người ủy quyền đã tham gia {joinedAmount, select, unknown {với số lượng không xác định} other {với {joinedAmount}}}} other {# người ủy quyền đã tham gia {joinedAmount, select, unknown {với số lượng không xác định} other {với {joinedAmount}}}}}} other {{left, plural, one {# người ủy quyền đã rời đi {leftAmount, select, unknown {với số lượng không xác định} other {với {leftAmount}}}} other {# người ủy quyền đã rời đi {leftAmount, select, unknown {với số lượng không xác định} other {với {leftAmount}}}}}}} {span, select, one {trong epoch {toEpoch}} other {trong các epoch {fromEpoch}–{toEpoch}}}.",
+        "open": "Xem Dòng thời gian của bạn"
+      },
+      "reportDecided": {
+        "title": "Báo cáo của bạn đã được xem xét",
+        "body": "{decision, select, hide {1694.io đã xem xét báo cáo của bạn về “{title}” và ẩn ghi chú.} other {1694.io đã xem xét báo cáo của bạn về “{title}” và giữ lại ghi chú.}}",
+        "open": "Xem ghi chú"
+      },
+      "followedVote": {
+        "title": "Một DRep bạn theo dõi đã bỏ phiếu",
+        "body": "{titled, select, yes {{drep} đã bỏ phiếu {vote} cho “{title}”.} other {{drep} đã bỏ phiếu {vote} cho {action}.}}",
+        "open": "Mở hành động"
+      },
+      "noteComment": {
+        "title": "Bình luận mới",
+        "body": "Một <voter>cử tri</voter> đã bình luận về <note>ghi chú</note> của bạn"
+      },
+      "commentReply": {
+        "title": "Trả lời mới",
+        "body": "Một <voter>cử tri</voter> đã trả lời bình luận của bạn."
+      },
+      "noteReaction": {
+        "title": "Phản ứng với ghi chú",
+        "body": "Một <voter>cử tri</voter> đã bày tỏ {reaction} với <note>ghi chú</note> của bạn"
+      },
+      "commentReaction": {
+        "title": "Phản ứng với bình luận",
+        "body": "Một <voter>cử tri</voter> đã bày tỏ {reaction} với bình luận của bạn"
+      },
+      "newNote": {
+        "title": "Ghi chú mới",
+        "body": "<drep>DRep</drep> mà bạn ủy quyền đã tạo một ghi chú mới. Xem <note>tại đây</note>"
+      },
+      "proposalVote": {
+        "title": "Phiếu bầu cho đề xuất",
+        "body": "{titled, select, yes {<drep>DRep</drep> mà bạn ủy quyền vừa bỏ phiếu {vote} cho <action>{title}</action>.} other {<drep>DRep</drep> mà bạn ủy quyền vừa bỏ phiếu {vote} cho <action>đề xuất</action> này.}}"
+      }
+    },
+    "language": {
+      "title": "Ngôn ngữ",
+      "label": "Ngôn ngữ thông báo",
+      "help": "Tin nhắn Telegram, Discord và Signal được gửi bằng ngôn ngữ này. Hộp thư trên trang dùng ngôn ngữ bạn đang duyệt.",
+      "saved": "Đã lưu ngôn ngữ thông báo: {language}.",
+      "error": "Không thể lưu ngôn ngữ của bạn. Hãy thử lại.",
+      "unsaved": "Chưa lưu: tin nhắn được gửi bằng tiếng Anh cho đến khi bạn lưu một ngôn ngữ.",
+      "save": "Lưu {language}"
+    }
   },
   "footer": {
     "siteLine": "Trình khám phá Quản trị & Ngân quỹ Cardano Voltaire",
@@ -1084,9 +1181,8 @@
         "failed": "Không thể sao chép. Hãy chọn địa chỉ để sao chép thủ công."
       },
       "feedback": {
-        "title": "Phản hồi từ cộng đồng",
-        "action": "Báo cáo vấn đề hoặc đề xuất tính năng",
-        "submissions": "Lượt gửi · Từ trước đến nay",
+        "title": "Góp phần xây dựng 1694.io",
+        "action": "Báo lỗi hoặc đề xuất tính năng",
         "email": "Email nhận cập nhật (không bắt buộc)",
         "emailPrivacy": "Địa chỉ email được giữ riêng tư và chỉ dùng cho báo cáo này. Bạn sẽ nhận cập nhật sau khi xác nhận.",
         "emailInvalid": "Nhập địa chỉ email hợp lệ.",
@@ -1100,35 +1196,59 @@
         "stoppedEmail": "Đã ngừng gửi email cập nhật.",
         "confirmEmail": "Xác nhận nhận email cập nhật",
         "stopEmail": "Ngừng nhận email cập nhật",
-        "closureNote": "Đã đóng không nhất thiết có nghĩa là đã sửa hoặc phát hành.",
-        "byStatus": "Theo trạng thái",
-        "byType": "Theo loại",
-        "open": "Đang mở",
-        "closed": "Đã đóng",
-        "bugs": "Báo cáo lỗi",
-        "features": "Yêu cầu tính năng",
-        "privacy": "Tiêu đề và mô tả của bạn sẽ công khai trên GitLab. Đừng đưa thông tin cá nhân hoặc thông tin bí mật vào đây.",
-        "kind": "Loại phản hồi",
-        "issue": "Vấn đề",
-        "request": "Yêu cầu tính năng",
-        "summary": "Tiêu đề",
-        "details": "Mô tả",
+        "privacy": "Báo cáo của bạn được gửi riêng cho nhóm 1694.io. Chúng tôi xem xét trước và sau đó có thể công khai báo cáo, nhưng không bao giờ công khai email của bạn.",
+        "kind": "Đây là gì?",
+        "issue": "Lỗi",
+        "request": "Tính năng",
+        "summary": "Tóm tắt ngắn",
         "required": "Nhập nội dung vào trường này.",
-        "invalid": "Kiểm tra tiêu đề và mô tả rồi thử lại.",
-        "sending": "Đang gửi phản hồi…",
-        "checking": "Chúng tôi đang kiểm tra xem phản hồi của bạn đã được nhận chưa.",
-        "failed": "GitLab không chấp nhận phản hồi của bạn. Bản nháp vẫn còn ở đây.",
-        "missing": "Chúng tôi chưa tìm thấy phản hồi của bạn. Khi thử lại, hệ thống dùng cùng mã tiếp nhận để tránh tạo mục trùng lặp.",
+        "invalid": "Hãy kiểm tra biểu mẫu rồi thử lại.",
+        "sending": "Đang gửi báo cáo của bạn…",
+        "checking": "Chúng tôi đang kiểm tra xem báo cáo của bạn đã được nhận chưa.",
+        "failed": "Chúng tôi không thể ghi nhận báo cáo. Bản nháp của bạn vẫn còn đây.",
+        "missing": "Chúng tôi chưa tìm thấy báo cáo của bạn. Gửi lại sẽ dùng cùng biên nhận nên không bị ghi nhận hai lần.",
         "limited": "Thử quá nhiều lần. Hãy đợi một phút trước khi thử lại.",
-        "checkAgain": "Kiểm tra lại trạng thái tiếp nhận",
-        "submit": "Gửi phản hồi",
-        "retrySubmit": "Thử gửi lại",
-        "received": "GitLab đã xác nhận phản hồi của bạn.",
-        "issueLink": "Xem vấn đề #{iid}",
-        "reportAnother": "Gửi phản hồi khác"
+        "checkAgain": "Kiểm tra lại",
+        "submit": "Gửi báo cáo",
+        "retrySubmit": "Gửi lại",
+        "received": "Chúng tôi đã nhận báo cáo của bạn. Số báo cáo là {iid}.",
+        "issueLink": "Xem báo cáo {iid} trên GitLab",
+        "reportAnother": "Gửi phản hồi khác",
+        "secrets": "Vui lòng không đưa thông tin cá nhân hoặc bí mật vào.",
+        "issueHint": "Có gì đó bị hỏng hoặc sai",
+        "requestHint": "Có gì đó mới hoặc tốt hơn",
+        "similar": "Có phải là một trong những mục này không?",
+        "detailsBug": "Điều gì đã xảy ra và bạn mong đợi điều gì?",
+        "moreBug": "Làm sao để chúng tôi tự thấy lỗi này? (không bắt buộc)",
+        "detailsFeature": "Bạn muốn làm được điều gì?",
+        "moreFeature": "Điều đó giúp ích cho bạn như thế nào? (không bắt buộc)",
+        "page": "Địa chỉ trang (không bắt buộc)",
+        "spam": "Chúng tôi không thể nhận báo cáo này.",
+        "form-expired": "Biểu mẫu đã mở quá lâu. Bản nháp vẫn còn đây, hãy gửi lại.",
+        "too-fast": "Bạn gửi quá nhanh. Hãy đợi vài giây rồi gửi lại.",
+        "links": "Mỗi báo cáo chứa tối đa 3 liên kết. Hãy bỏ bớt rồi gửi lại.",
+        "verification": "Hãy hoàn tất bước xác nhận bạn là người thật rồi gửi lại.",
+        "verification-unavailable": "Chúng tôi không thể xác nhận bạn là người thật. Bản nháp vẫn còn đây, hãy thử lại.",
+        "accessUnavailable": "Hiện không thể gửi báo cáo. Bản nháp của bạn vẫn còn đây.",
+        "tryAgain": "Thử lại",
+        "reviewing": "Báo cáo được giữ riêng tư trong khi nhóm xem xét.",
+        "newCount": "{count, plural, other {tính năng mới}}",
+        "fixedCount": "{count, plural, other {bản sửa lỗi}}",
+        "activeCount": "đang làm hoặc đang xem xét",
+        "weekly": "Thay đổi hoàn tất mỗi tuần, 90 ngày qua",
+        "justShipped": "Vừa ra mắt",
+        "new": "Mới",
+        "fixed": "Đã sửa",
+        "fromVisitors": "Từ người dùng",
+        "totals": "{total, plural, other {<b>#</b> báo cáo hoặc đề xuất đến nay}}: <b>{open}</b> đang mở, <b>{closed}</b> đã đóng",
+        "seeAll": "Xem chúng tôi đang xây dựng gì",
+        "updated": "Cập nhật {date}",
+        "figuresUnavailable": "Hiện chưa có số liệu dự án.",
+        "pageInvalid": "Nhập địa chỉ không có khoảng trắng."
       }
     },
-    "sitemap": "Sơ đồ trang web"
+    "sitemap": "Sơ đồ trang web",
+    "roadmap": "Chúng tôi đang xây dựng gì"
   },
   "comingLater": {
     "badge": "Trang sẽ được xây dựng sau",
@@ -1502,16 +1622,7 @@
     "waitingBody": "Chấp thuận hoặc từ chối trong ví. Không có gì được gửi cho đến khi bạn chấp thuận."
   },
   "transactionResult": {
-    "progress": "Tiến trình giao dịch",
-    "signed": "Đã ký trong ví",
-    "sent": "Đã gửi lên mạng",
-    "waiting": "Đang chờ xác nhận",
-    "transaction": "Giao dịch",
     "viewTransaction": "Xem giao dịch",
-    "submittedBody": "Thường mất dưới một phút. Bạn có thể đóng cửa sổ này; chúng tôi sẽ thông báo khi giao dịch được xác nhận.",
-    "timedOutAlert": "Chúng tôi chưa thấy giao dịch này được xác nhận",
-    "timedOutBody": "Giao dịch vẫn có thể hoàn tất. Kiểm tra trước khi thử lại để tránh gửi hai lần.",
-    "checkAgain": "Kiểm tra lại",
     "close": "Đóng",
     "reason": "Lý do được cung cấp",
     "unknownReason": "Không có lý do nào được cung cấp.",
@@ -1526,15 +1637,7 @@
     "rejectedAlert": "Mạng không chấp nhận giao dịch",
     "failedAlert": "Không có gì được gửi",
     "failedBody": "Không có gì thay đổi. Bạn vẫn ủy quyền cho {name}.",
-    "submittedTitle": "Đã gửi ủy quyền",
-    "confirmedTitle": "Bạn hiện ủy quyền cho {name}",
-    "confirmedAlert": "Đã xác nhận trên {network}",
-    "confirmedBody": "Có thể mất vài phút để hồ sơ và trang cử tri của bạn cập nhật.",
-    "timedOutTitle": "Vẫn đang chờ xác nhận",
     "tryAgain": "Thử lại",
-    "timeline": "Xem dòng thời gian",
-    "confirmedNotice": "Bạn hiện ủy quyền cho {name}. Có thể mất vài phút để hồ sơ và trang cử tri của bạn cập nhật. Giao dịch: {hash}",
-    "timedOutNotice": "Ủy quyền cho {name} chưa được xác nhận. Giao dịch vẫn có thể hoàn tất. Kiểm tra lại trước khi thử lần nữa. Giao dịch: {hash}",
     "declinedNoCurrent": "Không có gì được gửi. Bạn chưa ủy quyền cho DRep nào.",
     "failedNoCurrent": "Không có gì thay đổi. Bạn chưa ủy quyền cho DRep nào."
   },
@@ -2333,7 +2436,6 @@
     "sentNotice": "Giao dịch đã được gửi hoặc biên nhận đang được đối chiếu. Xóa bản nháp không thể hoàn tác. Đừng gửi lại cùng cập nhật.",
     "draftKept": "Bản nháp mới, thay đổi chưa lưu hoặc lỗi bộ nhớ đã ngăn việc tự xóa. Công việc của bạn được giữ lại.",
     "checking": "Đang kiểm tra…",
-    "check": "Kiểm tra trạng thái",
     "refresh": "Làm mới",
     "viewProfile": "Xem hồ sơ",
     "tryAgain": "Thử lại",
@@ -2676,12 +2778,9 @@
     "write": "Viết lý do",
     "reviewTitle": "Xem lại lý do của bạn",
     "hosting": "Lưu trữ tệp lý do",
-    "published": "Đã đăng lý do",
     "session": "Đăng nhập để tiếp tục",
     "checking": "Đang kiểm tra phiếu của bạn",
     "waiting": "Đang chờ ký",
-    "timedOut": "Chưa được xác nhận kịp thời",
-    "submitted": "Đã gửi giao dịch",
     "review": "Xem lại",
     "publish": "Đăng cùng phiếu của tôi",
     "edit": "Sửa văn bản",
@@ -2691,8 +2790,6 @@
     "discard": "Bỏ văn bản",
     "discardBody": "Bỏ lý do này? Văn bản của bạn sẽ bị mất.",
     "resume": "Quay lại phần xem lại",
-    "check": "Kiểm tra giao dịch",
-    "viewVote": "Xem phiếu bầu",
     "fee": "Giao dịch · phí mạng",
     "rationale": "Lý do",
     "guidance": "Văn bản thuần hoặc Markdown. Nội dung hiển thị bằng ngôn ngữ bạn đã viết.",
@@ -2701,13 +2798,6 @@
     "nothingSent": "Chưa có giao dịch bỏ phiếu nào được gửi. Việc lưu trữ làm tệp trở nên công khai; điểm neo trên chuỗi là bản ghi của lý do. Ví sẽ hiển thị phí mạng thực tế trước khi bạn phê duyệt.",
     "offline": "Tải giao dịch chưa ký xuống trong hộp thoại ký dùng chung, ký ngoại tuyến rồi tải tệp đã ký lên. Sẽ không có gì được gửi cho đến khi bạn phê duyệt việc gửi.",
     "waitingBody": "Hãy phê duyệt giao dịch trong hộp thoại ký dùng chung. Bạn có thể từ chối mà không mất văn bản.",
-    "anchored": "Đã neo trên {network} cùng phiếu {choice} của bạn",
-    "submittedBody": "Giao dịch đã được gửi. Đang chờ xác nhận, chưa được đăng. Đừng gửi lại.",
-    "timeoutBody": "Giao dịch này chưa được xác nhận kịp thời. Hãy giữ lại mã định danh và kiểm tra lại; đây không phải là bị từ chối.",
-    "transaction": "Xem giao dịch",
-    "choiceYes": "Có",
-    "choiceNo": "Không",
-    "choiceAbstain": "Bỏ phiếu trắng",
     "problems": {
       "owner": "Không thể xác nhận quyền sở hữu. Chưa có gì được gửi.",
       "closed": "Hành động này đã đóng. Không thể gửi lại phiếu của bạn. Chưa có gì được gửi.",
@@ -2839,7 +2929,6 @@
     "lessText": "Thu gọn văn bản",
     "noText": "Ghi chú này không có văn bản để sao chép. Dùng Sửa văn bản để viết lý do.",
     "unchanged": "Ghi chú của bạn không thay đổi.",
-    "publishedUnchanged": "Ghi chú của bạn không thay đổi. Bạn vẫn có thể sửa hoặc xóa trong Ghi chú.",
     "ack": "Tôi hiểu rằng văn bản này sẽ được công khai.",
     "ackHint": "Đánh dấu “Tôi hiểu rằng văn bản này sẽ được công khai.” để xuất bản.",
     "imagesRemoved": "Không sao chép {count} hình ảnh trong ghi chú. Lý do chỉ gồm văn bản; hình ảnh vẫn chỉ dành cho người được đọc ghi chú.",
@@ -6190,13 +6279,6 @@
       "sign": "Ký và gửi",
       "signing": "Đang chờ ký…",
       "walletPrompt": "Hãy chấp thuận giao dịch trong ví. Nếu từ chối, lựa chọn và lý do bỏ phiếu vẫn được giữ lại.",
-      "confirmed": "Phiếu bầu của bạn đã được xác nhận",
-      "recorded": "Phiếu bầu đã ghi nhận: {choice}.",
-      "recordedSurvey": "Phiếu bầu và câu trả lời khảo sát đã ghi nhận: {choice}.",
-      "next": "Hành động tiếp theo trong hàng đợi",
-      "queue": "Quay lại hàng đợi bỏ phiếu",
-      "submitted": "Đã gửi phiếu bầu",
-      "uncertain": "Đang kiểm tra xem phiếu bầu đã được gửi chưa",
       "viewSubmission": "Xem trạng thái gửi phiếu bầu",
       "failed": "Không thể hoàn tất giao dịch",
       "closed": "Hành động đã đóng trong khi bạn đang xem lại",
@@ -6244,7 +6326,6 @@
       "wallet": "Ví",
       "noWallet": "Kết nối ví CIP-95 để xem lại lô phiếu.",
       "review": "Xem lại giao dịch",
-      "transaction": "Giao dịch {index, number}",
       "size": "{size, number} trên {limit, number} byte",
       "fee": "Phí ước tính: {fee}",
       "surveyAnswer": "Câu trả lời khảo sát: {choice} ({source})",
@@ -6259,12 +6340,10 @@
       "outcome": {
         "ready": "Chưa gửi",
         "pending": "Đang chờ xác nhận…",
-        "confirmed": "Đã xác nhận",
         "declined": "Đã từ chối — chưa gửi",
         "rejected": "Bị mạng từ chối",
         "failed": "Chưa gửi — thử lại",
         "signed": "Đã ký",
-        "timedOut": "Không được xác nhận kịp thời",
         "held": "Đã ký — đang chờ giao dịch trước đó",
         "notSent": "Chưa gửi — hãy xem lại các phiếu này"
       },
@@ -6294,18 +6373,9 @@
         "sending": "Đang gửi giao dịch đã ký và kiểm tra xác nhận…"
       },
       "back": "Quay lại thiết lập",
-      "done": "Hoàn tất",
       "chooseWallet": "Chọn ví",
       "tracker": {
-        "title": "Các giao dịch trong lô",
-        "witnesses": "Chứng thực chữ ký ví: {count, number} trên {total, number}",
-        "confirmed": "Trên chuỗi: {count, number} trên {total, number}",
-        "votes": "{count, plural, other {# phiếu}}",
-        "id": "Mã giao dịch",
-        "block": "Mã băm khối",
-        "blockHeight": "Khối số {height, number}",
-        "explorer": "Trình khám phá khối",
-        "open": "Xem giao dịch trên trình khám phá"
+        "title": "Các giao dịch trong lô"
       }
     },
     "summary": "{live, number} hành động đang diễn ra · {closing, number} kết thúc trong kỷ nguyên này · {open, number} chưa bỏ phiếu · {changed, number} đã thay đổi kể từ khi bạn bỏ phiếu",
@@ -6699,15 +6769,6 @@
         "rejected": "Đã bị từ chối"
       }
     },
-    "sentVotes": {
-      "label": "Đã gửi phiếu bầu",
-      "title": "{count, plural, other {Đã gửi # phiếu bầu}}",
-      "confirming": "Đang xác nhận trên chuỗi. Lá phiếu của bạn sẽ cập nhật khi từng phiếu được ghi nhận.",
-      "onChain": "Tất cả phiếu bầu của bạn đã lên chuỗi.",
-      "failed": "Một số phiếu bầu chưa được ghi nhận. Hãy kiểm tra lá phiếu và ký lại.",
-      "view": "Xem giao dịch {index} trên {total}",
-      "dismiss": "Đóng"
-    },
     "ballot": {
       "title": "Phiếu bầu của bạn",
       "remove": "Xóa khỏi phiếu bầu",
@@ -6950,10 +7011,7 @@
     "metadata": "Siêu dữ liệu hồ sơ",
     "noProfile": "Không đính kèm hồ sơ",
     "pendingProfile": "Hồ sơ chưa được công bố",
-    "txHash": "Mã giao dịch",
     "sign": "Ký và gửi",
-    "checkAgain": "Kiểm tra lại xác nhận",
-    "claim": "Xác nhận quyền sở hữu hồ sơ",
     "profileNotice": "Hồ sơ không bắt buộc. Nếu tiếp tục với hồ sơ, hồ sơ sẽ được công bố trên IPFS trước khi bạn ký. Chỉ nhập thông tin bạn muốn công khai.",
     "publishReview": "Công bố hồ sơ và xem lại",
     "skip": "Bỏ qua hồ sơ",
@@ -6983,8 +7041,6 @@
       "sending": "Đang gửi giao dịch…",
       "rejected": "Giao dịch không được chấp nhận.",
       "submitted": "Đã gửi. Đang chờ xác nhận trên chuỗi…",
-      "timedOut": "Chưa xác nhận kịp thời. Giao dịch vẫn có thể được chấp nhận. Hãy kiểm tra lại thay vì gửi giao dịch khác.",
-      "registered": "Bạn đã được đăng ký làm DRep.",
       "eligible": "Ví này đã sẵn sàng.",
       "depositReady": "Đã đọc được tiền đặt cọc.",
       "reviewReady": "Giao dịch đã sẵn sàng để xem lại."
@@ -7025,8 +7081,6 @@
     "mismatch": "Nội dung đã nhập không khớp với ID DRep.",
     "cancel": "Hủy",
     "close": "Đóng",
-    "checkAgain": "Kiểm tra lại",
-    "transaction": "ID giao dịch: {hash}",
     "state": {
       "preparing": "Đang chuẩn bị giao dịch thôi vai trò…",
       "waiting": "Đang chờ ví của bạn…",
@@ -7036,8 +7090,6 @@
       "signFailed": "Không thể ký giao dịch.",
       "prepareFailed": "Không thể chuẩn bị giao dịch thôi vai trò. Hãy thử lại.",
       "rejected": "Mạng không chấp nhận giao dịch.",
-      "submitted": "Đã gửi giao dịch. Đang chờ mạng xác nhận.",
-      "timedOut": "Không được xác nhận kịp thời. Hãy kiểm tra lại thay vì gửi giao dịch khác.",
       "retired": "Đã thôi vai trò trên chuỗi. Sổ cái đã hoàn trả tiền đặt cọc."
     }
   },
@@ -7281,15 +7333,11 @@
     "required": "Bắt buộc",
     "copied": "Đã sao chép.",
     "copyFailed": "Không thể sao chép.",
-    "copyLink": "Sao chép liên kết",
     "linkKit": "Bộ liên kết",
     "copyBody": "Sao chép body.cip179",
     "copyContext": "Sao chép @context",
     "submitAnchor": "Sau đó công bố điểm neo và gửi hành động bằng công cụ bạn thường dùng (ví dụ: GovTool).",
     "kitUnavailable": "Bộ liên kết chưa khả dụng. Hãy đợi khảo sát được lập chỉ mục rồi kiểm tra lại.",
-    "published": "Đã công bố khảo sát",
-    "viewSurvey": "Xem khảo sát",
-    "submitted": "Đã gửi khảo sát. Đang chờ xác nhận.",
     "backToReview": "Quay lại xem xét",
     "offlineSurvey": "Khảo sát chỉ được công bố sau khi chuỗi xác nhận giao dịch đã ký.",
     "offlineSurveyTitle": "Ký khảo sát của bạn"
@@ -7619,7 +7667,8 @@
       "donations": "Quyên góp của tôi",
       "source": "Mã nguồn",
       "support": "Hỗ trợ",
-      "translate": "Góp sức dịch thuật"
+      "translate": "Góp sức dịch thuật",
+      "roadmap": "Chúng tôi đang xây dựng gì"
     },
     "descriptions": {
       "directory": "Tìm kiếm và so sánh các DRep",
@@ -7651,5 +7700,336 @@
       "support": "Nhận trợ giúp",
       "translate": "Duyệt bản dịch"
     }
+  },
+  "transactionPage": {
+    "metaTitle": "Xác nhận giao dịch",
+    "status": {
+      "checking": "Đang kiểm tra",
+      "waiting": "Đang chờ",
+      "held": "Gửi sau giao dịch trước",
+      "slow": "Lâu hơn dự kiến",
+      "block": "Đã vào khối",
+      "settled": "Đã hoàn tất",
+      "refused": "Không được chấp nhận",
+      "dropped": "Chưa gửi",
+      "unknown": "Không thể kiểm tra"
+    },
+    "body": {
+      "checking": "Chúng tôi đang hỏi chuỗi về giao dịch này.",
+      "waiting": "Cardano sẽ đưa giao dịch vào một trong các khối tiếp theo, thường dưới một phút.",
+      "block": "Giao dịch đã được ghi nhận. Bạn có thể rời đi. Mỗi khối mới khiến bản ghi khó bị đảo ngược hơn.",
+      "settled": "Giao dịch đã sâu {count} khối. Bạn không cần làm gì thêm.",
+      "slow": "Giao dịch vẫn có thể hoàn tất, vì vậy vui lòng đừng gửi lại. Chúng tôi vẫn đang kiểm tra.",
+      "refused": "Mạng không chấp nhận giao dịch nên không thu phí.",
+      "unknown": "Điều này không nói lên gì về bản thân giao dịch. Chúng tôi sẽ tiếp tục thử."
+    },
+    "publicBody": {
+      "block": "Giao dịch đã được ghi nhận. Mỗi khối mới khiến bản ghi khó bị đảo ngược hơn.",
+      "settled": "Giao dịch đã sâu {count} khối.",
+      "slow": "Giao dịch chưa có trong khối nào. Chúng tôi vẫn đang kiểm tra."
+    },
+    "lastKnown": "Trạng thái biết gần nhất: {status}",
+    "kept": {
+      "poll": "Câu trả lời của bạn vẫn còn.",
+      "vote": "Lá phiếu và lý do đã đăng của bạn vẫn còn.",
+      "batch": "Các phiếu này vẫn còn trong lá phiếu của bạn.",
+      "survey": "Bản nháp của bạn vẫn còn.",
+      "cancellation": "Khảo sát của bạn vẫn đang mở."
+    },
+    "retry": {
+      "sign": "Xem lại và ký lại",
+      "ballot": "Mở lá phiếu của bạn"
+    },
+    "progress": "Tiến trình giao dịch",
+    "settledAt": "Hoàn tất ở {total}",
+    "blockEarlier": "Khối trước đó",
+    "blockLater": "Khối mới hơn",
+    "blockNumber": "Khối {height, number}",
+    "slot": {
+      "waiting": "Đang chờ khối tiếp theo",
+      "slow": "Vẫn đang chờ một khối",
+      "recorded": "Ghi nhận tại đây",
+      "settled": "Hoàn tất tại đây"
+    },
+    "chip": {
+      "public": "Giao dịch này",
+      "poll": "Câu trả lời của bạn",
+      "vote": "Phiếu của bạn",
+      "batch": "Các phiếu của bạn",
+      "delegation": "Ủy quyền của bạn",
+      "registration": "Đăng ký của bạn",
+      "retirement": "Việc rút lui của bạn",
+      "survey": "Khảo sát của bạn",
+      "cancellation": "Yêu cầu hủy của bạn",
+      "profile": "Cập nhật hồ sơ của bạn",
+      "rationale": "Lý do của bạn"
+    },
+    "lost": "{count, plural, other {Giao dịch {list} chưa lên được chuỗi. Các phiếu trong đó vẫn còn trong lá phiếu của bạn.}}",
+    "leave": "Bạn có thể rời trang này. Một ô theo dõi nhỏ sẽ đi cùng bạn đến khi hoàn tất, và liên kết này vẫn dùng được.",
+    "heading": {
+      "next": "Tiếp theo",
+      "while": "Trong khi chờ"
+    },
+    "next": {
+      "results": {
+        "label": "Xem câu trả lời của bạn trong kết quả",
+        "hint": "Hiển thị khi chỉ mục khảo sát cập nhật"
+      },
+      "anotherPoll": {
+        "label": "Trả lời một khảo sát khác đang mở",
+        "hint": "Hiện mở cho vai trò của bạn"
+      },
+      "timeline": {
+        "label": "Đến dòng thời gian của bạn",
+        "hint": "Phiếu bầu, khảo sát và ủy quyền của bạn"
+      },
+      "nextVote": {
+        "label": "Bỏ phiếu cho hành động tiếp theo",
+        "hint": "{count, plural, other {Còn # hành động cần phiếu của bạn}}"
+      },
+      "tally": {
+        "label": "Xem kết quả kiểm phiếu trực tiếp",
+        "hint": "Cho hành động quản trị này"
+      },
+      "drepTimeline": {
+        "label": "Xem dòng thời gian DRep của bạn",
+        "hint": "Nơi người ủy quyền của bạn sẽ đọc"
+      },
+      "ballot": {
+        "label": "Quay lại lá phiếu của bạn",
+        "hint": "Xem hành động nào còn cần phiếu của bạn"
+      },
+      "delegateTimeline": {
+        "label": "Xem {name} bỏ phiếu thế nào",
+        "hint": "Dòng thời gian và lý do của họ"
+      },
+      "voterPage": {
+        "label": "Đến trang cử tri của bạn",
+        "hint": "Lịch sử ủy quyền của bạn"
+      },
+      "openActions": {
+        "label": "Theo dõi hành động quản trị đang mở",
+        "hint": "Những gì đang được bỏ phiếu"
+      },
+      "drepProfile": {
+        "label": "Mở hồ sơ DRep của bạn",
+        "hint": "Cập nhật khi chỉ mục DRep bắt kịp"
+      },
+      "votingCenter": {
+        "label": "Đến Voting Center",
+        "hint": "Xem điều gì cần phiếu của bạn"
+      },
+      "note": {
+        "label": "Viết ghi chú",
+        "hint": "Giới thiệu bản thân với người ủy quyền"
+      },
+      "copySurvey": {
+        "label": "Sao chép liên kết khảo sát",
+        "hint": "Chia sẻ với những người bạn muốn lắng nghe"
+      },
+      "openSurvey": {
+        "label": "Mở khảo sát",
+        "hint": "Hiển thị khi chỉ mục khảo sát cập nhật"
+      },
+      "linkSurvey": {
+        "label": "Liên kết với một hành động quản trị",
+        "hint": "Để người bỏ phiếu tìm thấy"
+      },
+      "chooseDrep": {
+        "label": "Chọn DRep để ủy quyền",
+        "hint": "So sánh hồ sơ và lý do"
+      },
+      "cancelledSurvey": {
+        "label": "Mở khảo sát đã hủy",
+        "hint": "Hiển thị là đã hủy khi chỉ mục khảo sát cập nhật"
+      },
+      "allSurveys": {
+        "label": "Xem tất cả khảo sát",
+        "hint": "Xem khảo sát nào đang mở"
+      },
+      "newSurvey": {
+        "label": "Tạo khảo sát mới",
+        "hint": "Bắt đầu lại với các thay đổi của bạn"
+      },
+      "action": {
+        "label": "Mở hành động quản trị",
+        "hint": "Lý do của bạn hiển thị khi chỉ mục phiếu bầu cập nhật"
+      }
+    },
+    "receipt": {
+      "title": "Biên nhận",
+      "survey": "Khảo sát",
+      "answeredAs": "Trả lời với vai trò",
+      "answer": "Câu trả lời của bạn",
+      "sealed": "Được niêm phong đến khi khảo sát mở câu trả lời",
+      "action": "Hành động quản trị",
+      "votingAs": "Bỏ phiếu với vai trò",
+      "vote": "Phiếu của bạn",
+      "withRationale": "{choice}, kèm lý do",
+      "voteCount": "{count, plural, other {# phiếu}}",
+      "newDrep": "DRep mới",
+      "before": "Trước đó",
+      "nobody": "Không có DRep",
+      "drep": "DRep",
+      "deposit": "Tiền đặt cọc hoàn lại",
+      "questions": "Câu hỏi",
+      "network": "Mạng",
+      "block": "Khối",
+      "time": "Thời gian",
+      "transaction": "Giao dịch",
+      "numbered": "Giao dịch {index}",
+      "copy": "Sao chép mã giao dịch",
+      "copied": "Đã sao chép",
+      "copyFailed": "Không sao chép được",
+      "view": "Xem trên {explorer}"
+    },
+    "role": {
+      "drep": "DRep",
+      "spo": "Nhà vận hành nhóm cổ phần",
+      "committee": "Thành viên ủy ban",
+      "stakeholder": "Người nắm giữ cổ phần",
+      "keyholder": "Người giữ khóa"
+    },
+    "choice": {
+      "yes": "Có",
+      "no": "Không",
+      "abstain": "Phiếu trắng"
+    }
+  },
+  "transactionTracker": {
+    "label": "Theo dõi giao dịch",
+    "checking": "Đang kiểm tra giao dịch",
+    "slow": "Việc này lâu hơn thường lệ",
+    "unknown": "Hiện chúng tôi không thể kiểm tra chuỗi",
+    "several": "{count, plural, other {# giao dịch đang xử lý}}",
+    "open": "Mở trang xác nhận",
+    "hide": "Ẩn theo dõi",
+    "showAll": "Hiện tất cả giao dịch",
+    "count": {
+      "waiting": "Đang chờ một khối",
+      "slow": "Chưa có trong khối nào",
+      "block": "{count}/{total} xác nhận",
+      "settled": "{total} xác nhận, đã hoàn tất",
+      "refused": "Không có trên chuỗi"
+    },
+    "title": {
+      "public": {
+        "waiting": "Đang chờ một khối",
+        "block": "Giao dịch này đã lên chuỗi",
+        "settled": "Giao dịch này đã hoàn tất"
+      },
+      "poll": {
+        "waiting": "Đang gửi câu trả lời của bạn",
+        "block": "Câu trả lời của bạn đã lên chuỗi",
+        "settled": "Câu trả lời của bạn đã hoàn tất",
+        "refused": "Câu trả lời của bạn chưa được ghi nhận"
+      },
+      "vote": {
+        "waiting": "Đang gửi phiếu của bạn",
+        "block": "Phiếu của bạn đã lên chuỗi",
+        "settled": "Phiếu của bạn đã hoàn tất",
+        "refused": "Phiếu của bạn chưa được ghi nhận"
+      },
+      "batch": {
+        "waiting": "{count, plural, other {Đang gửi # phiếu của bạn}}",
+        "block": "{count, plural, other {# phiếu của bạn đã lên chuỗi}}",
+        "settled": "{count, plural, other {# phiếu của bạn đã hoàn tất}}",
+        "refused": "Các phiếu của bạn chưa được ghi nhận",
+        "partial": "Một số phiếu chưa được ghi nhận"
+      },
+      "delegation": {
+        "waiting": "Đang gửi ủy quyền của bạn",
+        "block": "Bạn hiện ủy quyền cho {name}",
+        "settled": "Ủy quyền của bạn đã hoàn tất"
+      },
+      "registration": {
+        "waiting": "Đang gửi đăng ký của bạn",
+        "block": "Bạn đã là DRep đăng ký",
+        "settled": "Đăng ký của bạn đã hoàn tất"
+      },
+      "retirement": {
+        "waiting": "Đang gửi yêu cầu rút lui của bạn",
+        "block": "Bạn không còn là DRep đăng ký",
+        "settled": "Việc rút lui của bạn đã hoàn tất"
+      },
+      "survey": {
+        "waiting": "Đang đăng khảo sát của bạn",
+        "block": "Khảo sát của bạn đã lên chuỗi",
+        "settled": "Khảo sát của bạn đã đăng hoàn tất",
+        "refused": "Khảo sát của bạn chưa được đăng"
+      },
+      "cancellation": {
+        "waiting": "Đang hủy khảo sát của bạn",
+        "block": "Khảo sát của bạn đã được hủy",
+        "settled": "Việc hủy của bạn đã hoàn tất",
+        "refused": "Khảo sát của bạn chưa được hủy"
+      },
+      "profile": {
+        "waiting": "Đang gửi cập nhật hồ sơ của bạn",
+        "block": "Cập nhật hồ sơ của bạn đã lên chuỗi",
+        "settled": "Cập nhật hồ sơ của bạn đã hoàn tất"
+      },
+      "rationale": {
+        "waiting": "Đang gửi lý do của bạn",
+        "block": "Lý do của bạn đã lên chuỗi",
+        "settled": "Lý do của bạn đã hoàn tất"
+      }
+    }
+  },
+  "roadmapPage": {
+    "title": "1694.io đang được xây dựng như thế nào",
+    "lead": "Có gì mới, sắp tới là gì và công việc đang tiến triển ra sao.",
+    "latestRelease": "Bản phát hành mới nhất",
+    "releasedOn": "<link>{name}</link> ngày {date}",
+    "updated": "Số liệu cập nhật {date}",
+    "period": "Khoảng thời gian",
+    "days": "{count, plural, other {# ngày}}",
+    "allTime": "Toàn bộ thời gian",
+    "lastDays": "{count, plural, other {# ngày qua}}",
+    "newFigure": "Tính năng mới và cải tiến",
+    "fixes": "Bản sửa lỗi",
+    "closed": "Yêu cầu và công việc đã đóng",
+    "median": "{days, plural, other {Một nửa được đóng trong vòng # ngày}}",
+    "releases": "Bản phát hành",
+    "whatsNew": "Có gì mới",
+    "new": "Mới {count}",
+    "fixed": "Đã sửa {count}",
+    "changeKind": "Loại thay đổi",
+    "noChanges": "Không có gì hoàn tất trong khoảng thời gian này.",
+    "working": "Chúng tôi đang làm gì",
+    "openNow": "{count, plural, other {Hiện có # mục đang mở.}} Hãy tìm xem mục của bạn đã có ở đây chưa.",
+    "search": "Tìm công việc đang mở",
+    "status": "Trạng thái",
+    "all": "Tất cả",
+    "progress": "Đang làm",
+    "review": "Đang xem xét",
+    "planned": "Đã lên kế hoạch",
+    "found": "{count, plural, other {# kết quả}}",
+    "noWork": "Không có công việc đang mở nào khớp. Bạn có thể báo cho chúng tôi.",
+    "showMore": "Xem thêm",
+    "milestones": "Cột mốc",
+    "milestoneProgress": "Xong {closed} trên {total}",
+    "noMilestones": "Hiện không có cột mốc nào đang mở.",
+    "pace": "Nhịp độ",
+    "paceLead": "Tính năng mới và bản sửa lỗi đã hoàn tất",
+    "flow": "Đã mở và đã đóng",
+    "flowLead": "Yêu cầu và công việc",
+    "newSeries": "Mới",
+    "fixedSeries": "Đã sửa",
+    "openedSeries": "Đã mở",
+    "closedSeries": "Đã đóng",
+    "starting": "Từ ngày",
+    "checks": "Kiểm tra bản phát hành",
+    "checksPassed": "{passed} trên {total} lượt kiểm tra tự động trước khi phát hành đã đạt.",
+    "passed": "Đạt",
+    "failed": "Không đạt",
+    "noChecks": "Không có lượt kiểm tra nào hoàn tất trong khoảng thời gian này.",
+    "latestReleases": "Các bản phát hành mới nhất",
+    "loading": "Đang tải số liệu dự án…",
+    "unavailableTitle": "Chưa có số liệu dự án",
+    "unavailable": "Hãy thử lại sau vài phút. Bạn vẫn có thể gửi báo cáo.",
+    "retry": "Thử lại",
+    "note": "Số liệu lấy từ dự án công khai 1694.io. Mới và Đã sửa được đếm theo tiêu đề của từng thay đổi nên không gồm công việc nội bộ. Tiêu đề bằng tiếng Anh.",
+    "showNumbers": "Hiện số liệu"
   }
 }

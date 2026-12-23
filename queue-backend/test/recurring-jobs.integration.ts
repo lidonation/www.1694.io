@@ -42,6 +42,7 @@ async function main() {
     Queues.WALLET_LINK_PROOF,
     Queues.BUDGET_UPSTREAM_SYNC,
     Queues.SITEMAP,
+    Queues.PROJECT_ACTIVITY,
   ].map(open);
   const queue = queues[1];
   // Each pod start builds its own scheduler over the same Redis.
@@ -51,6 +52,7 @@ async function main() {
       queues[1],
       queues[2],
       queues[3],
+      queues[4],
       open,
     ).scheduleRecurringJobs(jobs);
   const scheduled = async () =>

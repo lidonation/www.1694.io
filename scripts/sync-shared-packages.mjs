@@ -28,7 +28,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
  * Shared package -> path inside each app that receives it. `apps` limits an
  * entry to apps with those package.json names. A `module` entry is a single source
  * file (JSON or SVG) wrapped as a TypeScript default export, so the app
- * compiles it like code and needs no runtime asset or JSON loader.
+ * compiles it like code and needs no runtime asset or JSON loader. `pick` keeps only
+ * those paths of a JSON file, each under its last segment.
  */
 const SHARED = [
   { from: "packages/http-client/src", to: "src/common/http/shared" },
@@ -47,7 +48,24 @@ const SHARED = [
     module: "src/og-images/kit/generated/wordmark-dark.ts",
     apps: ["queue-backend"],
   },
+  // Notice wording: chats read the translations the inbox shows.
+  ...["de", "en", "ja", "sw", "vi", "zh"].map((locale) => ({
+    from: `frontend/messages/${locale}.json`,
+    pick: ["notificationMenu.notices", "notificationMenu.vote"],
+    module: `src/notifications/messages/${locale}.ts`,
+    apps: ["back-end"],
+  })),
 ];
+
+const picked = (json, paths) =>
+  paths
+    ? Object.fromEntries(
+        paths.map((path) => {
+          const keys = path.split(".");
+          return [keys.at(-1), keys.reduce((node, key) => node[key], json)];
+        }),
+      )
+    : json;
 
 const app = process.cwd();
 if (!existsSync(join(app, "package.json")) || !existsSync(join(app, "src"))) {
@@ -78,7 +96,7 @@ for (const entry of entries) {
 for (const entry of entries.filter((entry) => entry.module)) {
   const text = readFileSync(join(root, entry.from), "utf8");
   const value = entry.from.endsWith(".json")
-    ? JSON.stringify(JSON.parse(text), null, 2)
+    ? JSON.stringify(picked(JSON.parse(text), entry.pick), null, 2)
     : JSON.stringify(text);
   const target = join(app, entry.module);
   mkdirSync(dirname(target), { recursive: true });

@@ -120,6 +120,7 @@ export function sitemapGroups(external: External): readonly SitemapGroup[] {
           href: external.catalystExplorer,
         },
         { key: 'lido', name: 'Lido Nation', href: external.lidoNation },
+        { key: 'roadmap', href: '/roadmap' },
         { key: 'source', href: external.sourceCode },
         { key: 'support', href: external.support ?? '' },
         { key: 'translate', href: translationSiteUrl },

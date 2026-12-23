@@ -1,6 +1,13 @@
 'use client';
 
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { readGovernanceIdentity } from '@/auth/governanceSession';
@@ -26,7 +33,6 @@ import { publishVotingCenterRationale } from '@/services/requests/publishVotingC
 import { Field as UiField, FieldLabel } from '@ui-sdk/react/field';
 import { MarkdownEditor } from '@/components/editor/MarkdownEditor';
 import { Field } from '@/components/ui/Field';
-import { Link } from '@/components/ui/Link';
 import { Modal } from '@/components/ui/Modal';
 import type { CardanoApiWallet } from '@/models/wallet';
 import { browserWallets } from '@/lib/cardano/browserWallets';
@@ -34,10 +40,14 @@ import {
   readBallot,
   type BallotChoice,
 } from '@/services/requests/votingCenterBallot';
-import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
-import { transactionExplorerUrl } from '@/lib/external/urls';
+import { useOpenTransaction } from '@/hooks/useOpenTransaction';
+import { useReceipts } from '@/hooks/useReceipts';
 import {
-  checkVotingFees,
+  transactionPath,
+  type SentTransaction,
+  type TransactionReceipt,
+} from '@/lib/transactions/receipts';
+import {
   DEFAULT_DONATION_ADA,
   DONATION_PRESETS_ADA,
   donationLovelace,
@@ -57,25 +67,34 @@ import {
   readVoteReceipt,
   VOTE_RECEIPT_EXPIRY_MS,
   writeVoteReceipt,
-  type VoteReceipt,
 } from '@/lib/votingCenterVoteReceipt';
 import {
   buildDrepVote,
   getVoteReview,
 } from '@/services/requests/votingCenterVote';
 import {
-  getDrepQueue,
   isClosedAction,
   responseStatus,
   type Choice,
 } from '@/services/requests/votingCenter';
 import { useSignerSession } from './useSignerSession';
 import { votingCenterKey } from './useVotingCenter';
-import { DrepOfflineSigning } from './DrepOfflineSigning';
+import { DrepOfflineSigning, sentVotes } from './DrepOfflineSigning';
 import { ballotKey } from './useBallot';
 
-const CHECK_WINDOW_MS = 45_000;
-const CHECK_INTERVAL_MS = 2_500;
+/**
+ * The vote on its way for this action. Past its validity window plus indexer
+ * lag it can never land, so it stops standing in the way of a new one.
+ */
+function pendingVote(
+  scope: RationaleScope,
+  _changed: readonly TransactionReceipt[],
+) {
+  const saved = readVoteReceipt(scope);
+  return saved && Date.now() - saved.signedAt < VOTE_RECEIPT_EXPIRY_MS
+    ? saved.hash
+    : undefined;
+}
 type Problem = {
   kind:
     | 'declined'
@@ -98,7 +117,6 @@ export function DrepVoteDialog({
   disabled = false,
   label,
   hidden,
-  onConfirmed,
 }: {
   scope: RationaleScope;
   title: string;
@@ -108,10 +126,11 @@ export function DrepVoteDialog({
   disabled?: boolean;
   label: string;
   hidden?: boolean;
-  onConfirmed: (receipt: VoteReceipt) => void;
 }) {
   const t = useTranslations('votingCenter');
   const tx = useTranslations('transactionResult');
+  const receipts = useReceipts();
+  const openTransaction = useOpenTransaction();
   const result = useTranslations('delegationResult');
   const [choice, setChoice] = useState(initialChoice);
   const [rationale, setRationale] = useState(existing);
@@ -147,21 +166,18 @@ export function DrepVoteDialog({
   const [busy, setBusy] = useState<'prepare' | 'sign' | null>(null);
   const lock = useRef(false);
   const [problem, setProblem] = useState<Problem>();
-  const [receipt, setReceipt] = useState(() => readVoteReceipt(scope));
-  const [confirmed, setConfirmed] = useState(false);
-  const [nextAction, setNextAction] = useState<string>();
-  const [timedOut, setTimedOut] = useState(false);
-  const [acceptedHash, setAcceptedHash] = useState<string>();
-  const [attempt, setAttempt] = useState(0);
-  const onConfirmedRef = useRef(onConfirmed);
-  useEffect(() => {
-    onConfirmedRef.current = onConfirmed;
-  }, [onConfirmed]);
+  const { credential, actionRef, network } = scope;
+  // The tracker clears this once the vote lands or is refused, and says so
+  // through the receipts, which is what brings this read up to date.
+  const pendingHash = useMemo(
+    () => pendingVote({ credential, actionRef, network }, receipts),
+    [credential, actionRef, network, receipts],
+  );
 
   const review = useQuery({
     queryKey: votingCenterKey(scope.credential, 'vote-review', scope.actionRef),
     queryFn: () => getVoteReview(scope.actionRef),
-    enabled: open && !receipt && !confirmed,
+    enabled: open && !pendingHash,
     retry: false,
     refetchOnWindowFocus: false,
     gcTime: 0,
@@ -169,97 +185,14 @@ export function DrepVoteDialog({
   const survey = includeSurvey ? (review.data?.survey ?? null) : null;
   const sponsored = !fallback && review.data?.sponsorship.available;
   const mode = sponsored ? feeMode : 'self-pay';
-  const hash = receipt?.hash;
-  const { credential, actionRef, network } = scope;
-  useEffect(() => {
-    if (!hash || !open || busy || confirmed || !receipt) return;
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout>;
-    const started = Date.now();
-    // Not on chain after its TTL plus indexer lag, so it can never land.
-    const expired = (known = false) => {
-      if (!known && Date.now() - receipt.signedAt < VOTE_RECEIPT_EXPIRY_MS)
-        return false;
-      writeVoteReceipt({ credential, actionRef, network }, null);
-      setReceipt(null);
-      setProblem({ kind: 'expired' });
-      return true;
-    };
-    const check = async () => {
-      try {
-        const status = await checkVotingFees(hash);
-        if (cancelled) return;
-        if (status.txHash === hash && status.state === 'confirmed') {
-          setConfirmed(true);
-          writeVoteReceipt({ credential, actionRef, network }, null);
-          onConfirmedRef.current(receipt);
-          void getDrepQueue()
-            .then(({ actions }) => {
-              const next = actions.find(
-                (a) => a.action !== actionRef && !a.vote,
-              );
-              if (next)
-                setNextAction(
-                  canonicalGovernanceActionId(next.action) ?? undefined,
-                );
-            })
-            .catch(() => undefined);
-          return;
-        }
-        if (status.txHash === hash && status.state === 'submitted') {
-          setAcceptedHash(hash);
-        }
-        // The server has already seen the TTL pass with nothing on chain.
-        if (status.txHash === hash && status.state === 'expired') {
-          expired(true);
-          return;
-        }
-        if (status.txHash === hash && status.state === 'rejected') {
-          writeVoteReceipt({ credential, actionRef, network }, null);
-          setReceipt(null);
-          setProblem({ kind: 'rejected' });
-          return;
-        }
-        if (expired()) return;
-      } catch (error) {
-        // Only "no such submission" past the TTL resolves it; other failures stay uncertain.
-        if (responseStatus(error) === 404 && expired()) return;
-      }
-      if (cancelled) return;
-      if (Date.now() - started >= CHECK_WINDOW_MS) setTimedOut(true);
-      else timer = setTimeout(() => void check(), CHECK_INTERVAL_MS);
-    };
-    void check();
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [
-    actionRef,
-    attempt,
-    busy,
-    confirmed,
-    credential,
-    hash,
-    network,
-    open,
-    receipt,
-  ]);
-
   const changeOpen = (next: boolean) => {
     if (lock.current) return;
     setOffline(false);
     if (!next) {
       setWalletApi(undefined);
-      setNextAction(undefined);
       setDraft(undefined);
       setProblem(undefined);
-      if (confirmed) {
-        setReceipt(null);
-        setConfirmed(false);
-      }
     } else {
-      setTimedOut(false);
       setStep('choice');
       const latest = readRationaleDraft(scope)?.publication ?? existing;
       setChoice(initialChoice);
@@ -268,13 +201,11 @@ export function DrepVoteDialog({
       setText('');
       setUploadProblem(undefined);
       setWalletId('');
-      if (!receipt) {
-        setIncludeSurvey(ballot?.includeSurvey ?? true);
-        setFeeMode('sponsored');
-        setFallback(false);
-        setDonate(false);
-        setDonation(DEFAULT_DONATION_ADA);
-      }
+      setIncludeSurvey(ballot?.includeSurvey ?? true);
+      setFeeMode('sponsored');
+      setFallback(false);
+      setDonate(false);
+      setDonation(DEFAULT_DONATION_ADA);
     }
     setOpen(next);
   };
@@ -337,8 +268,23 @@ export function DrepVoteDialog({
       setPublishing(false);
     }
   };
+  const onSent = (transactions: SentTransaction[]) => {
+    if (!choice) return;
+    openTransaction({
+      fees: true,
+      transactions,
+      subject: {
+        kind: 'vote',
+        action: actionRef,
+        title,
+        choice,
+        rationale: Boolean(rationale),
+        credential,
+      },
+    });
+  };
   const run = async (selectedWallet = walletId) => {
-    if (lock.current || !choice || receipt || !review.data) return;
+    if (lock.current || !choice || pendingHash || !review.data) return;
     lock.current = true;
     setBusy('prepare');
     setProblem(undefined);
@@ -422,7 +368,6 @@ export function DrepVoteDialog({
       };
       const outcome = await signVotingFees(wallet, draft, (payload) => {
         writeVoteReceipt(scope, record);
-        setReceipt(record);
         return submitFees(payload);
       });
       setDraft(undefined);
@@ -433,11 +378,10 @@ export function DrepVoteDialog({
       ) {
         const pending = { ...record, accepted: outcome.status !== 'pending' };
         writeVoteReceipt(scope, pending);
-        setReceipt(pending);
+        onSent([{ hash: draft.txHash, actions: [actionRef] }]);
         return;
       }
       writeVoteReceipt(scope, null);
-      setReceipt(null);
       if (outcome.status === 'offer-self-pay') {
         setFallback(true);
         setStep('fee');
@@ -476,7 +420,6 @@ export function DrepVoteDialog({
     (review.isError
       ? { kind: isClosedAction(review.error) ? 'closed' : 'failed' }
       : undefined);
-  const accepted = receipt?.accepted || (!!hash && acceptedHash === hash);
   let buttonLabel: 'preparing' | 'signing' | 'sign' | 'prepare' = 'prepare';
   if (busy === 'prepare') buttonLabel = 'preparing';
   else if (busy === 'sign') buttonLabel = 'signing';
@@ -491,43 +434,14 @@ export function DrepVoteDialog({
       shownStep.current = undefined;
       return;
     }
-    if (busy || publishing || receipt) return;
+    if (busy || publishing || pendingHash) return;
     // Focus follows a step change only; opening keeps the title focus and a failure keeps its place.
     if (shownStep.current && shownStep.current !== current)
       triggers.current.get(current)?.focus();
     shownStep.current = current;
-  }, [current, open, busy, publishing, receipt]);
+  }, [current, open, busy, publishing, pendingHash]);
   let actions;
-  if (confirmed) {
-    actions = (
-      <>
-        <Button
-          href={
-            nextAction
-              ? `/voting-center/actions/${nextAction}`
-              : '/voting-center'
-          }
-        >
-          {t(nextAction ? 'vote.next' : 'vote.queue')}
-        </Button>
-        <Button variant="secondary" onClick={() => changeOpen(false)}>
-          {tx('close')}
-        </Button>
-      </>
-    );
-  } else if (receipt) {
-    if (timedOut)
-      actions = (
-        <Button
-          onClick={() => {
-            setTimedOut(false);
-            setAttempt((n) => n + 1);
-          }}
-        >
-          {tx('checkAgain')}
-        </Button>
-      );
-  } else if (failure?.kind !== 'closed') {
+  if (failure?.kind !== 'closed') {
     actions = review.isError ? (
       <Button onClick={() => void review.refetch()}>
         {result('tryAgain')}
@@ -543,8 +457,6 @@ export function DrepVoteDialog({
       )
     );
   }
-  let outcomeTitle = t(accepted ? 'vote.submitted' : 'vote.uncertain');
-  if (timedOut) outcomeTitle = tx('timedOutAlert');
   const failureTitle = () => {
     if (!failure) return '';
     if (failure.kind === 'declined') return result('declinedAlert');
@@ -870,51 +782,32 @@ export function DrepVoteDialog({
     },
   ];
   const position = steps.findIndex((row) => row.id === current);
+  // One vote is on its way; its own page shows how far it is.
+  if (pendingHash && !busy)
+    return (
+      <Button fullWidth href={transactionPath(pendingHash)}>
+        {t('vote.viewSubmission')}
+      </Button>
+    );
   return (
     <Modal
       open={open}
       onOpenChange={changeOpen}
-      title={t(confirmed ? 'vote.confirmed' : 'vote.title')}
+      title={t('vote.title')}
       size="preferences"
       focusTitle
       dismissible={!busy && !publishing}
-      hideCloseButton={!!busy || publishing || confirmed}
+      hideCloseButton={!!busy || publishing}
       trigger={
-        hidden && !receipt ? undefined : (
-          <Button fullWidth disabled={!receipt && (!initialChoice || disabled)}>
-            {receipt && !confirmed ? t('vote.viewSubmission') : label}
+        hidden ? undefined : (
+          <Button fullWidth disabled={!initialChoice || disabled}>
+            {label}
           </Button>
         )
       }
       actions={actions}
     >
-      {receipt && !busy ? (
-        <div className="flex flex-col items-start gap-3" aria-live="polite">
-          {confirmed ? (
-            <p>
-              {t(receipt.survey ? 'vote.recordedSurvey' : 'vote.recorded', {
-                choice: t(`choice.${receipt.choice}`),
-              })}
-            </p>
-          ) : (
-            <Alert kind={timedOut ? 'warning' : 'info'} title={outcomeTitle}>
-              {timedOut ? tx('timedOutBody') : tx('waiting')}
-            </Alert>
-          )}
-          {!confirmed && !timedOut && (
-            <ol aria-label={tx('progress')}>
-              <li>{tx('signed')}</li>
-              {accepted && <li>{tx('sent')}</li>}
-            </ol>
-          )}
-          <p className="font-mono break-all">
-            {tx('transaction')}: {receipt.hash}
-          </p>
-          <Link href={transactionExplorerUrl(receipt.hash)} external>
-            {tx('viewTransaction')}
-          </Link>
-        </div>
-      ) : offline && choice && mode === 'sponsored' ? (
+      {offline && choice && mode === 'sponsored' ? (
         <DrepOfflineSigning
           credential={credential}
           votes={[
@@ -927,7 +820,8 @@ export function DrepVoteDialog({
           ]}
           onBack={() => setOffline(false)}
           // An offline vote has no fee receipt, so refresh the queue and ballot from the server.
-          onSent={() => {
+          onSent={(transactions) => {
+            onSent(sentVotes(transactions));
             void queryClient.invalidateQueries({
               queryKey: votingCenterKey(credential, 'queue'),
             });

@@ -130,6 +130,7 @@ test('saves a change for the verified identity and keeps it on screen', async ()
         enabled: false,
         role: 'delegator',
         credential: 'owner-a',
+        locale: 'en',
       },
     ),
   );

@@ -14,7 +14,6 @@ import { Link } from '@/components/ui/Link';
 import { Modal } from '@/components/ui/Modal';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { SigningBallot } from './BallotChoiceControls';
-import { SentVotesNotice } from './SentVotesNotice';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { actionTypes } from '@/lib/governanceActionParams';
@@ -52,6 +51,8 @@ import {
 import { ActionSentiment, usePoolSurveyMissing } from './ActionSentiment';
 import { getGovernanceActionDetail } from '@/services/requests/governanceActions';
 import { PoolReadQueue } from './PoolReadQueue';
+import { sentVotes } from './DrepOfflineSigning';
+import { useOpenTransaction } from '@/hooks/useOpenTransaction';
 import { RoleSigning } from './RoleSigning';
 import { everyState, sendSignedBatch } from './sendSignedBatch';
 import { RationaleDraftPage } from './RationaleDraftPage';
@@ -183,8 +184,7 @@ export function RoleBallot({
     reopened: boolean;
   }>();
   const batchId = selection?.id;
-  // The batch just sent; the ballot shows its progress instead of a dead-end signing page.
-  const [sentBatch, setSentBatch] = useState<string>();
+  const openTransaction = useOpenTransaction();
   const queryClient = useQueryClient();
   const lock = useSigningLock(
     batchId ? `1694:role-sign:${batchId}` : undefined,
@@ -362,36 +362,13 @@ export function RoleBallot({
         : false,
     retry: false,
   });
-  const sent = useQuery({
-    queryKey: [...queryKey, 'batch', sentBatch],
-    enabled: Boolean(sentBatch) && !batchId,
-    queryFn: async () =>
-      (await axios.get<Batch>(`${base}/batches/${sentBatch}`)).data,
-    refetchInterval: (query) =>
-      query.state.data?.transactions.some(
-        (tx) => tx.state === 'pending' || tx.state === 'submitted',
-      )
-        ? 10_000
-        : false,
-    retry: false,
-  });
-  const sentSettled =
-    sent.data?.transactions.every(
-      (tx) => tx.state !== 'pending' && tx.state !== 'submitted',
-    ) ?? false;
-  useEffect(() => {
-    // The notice promises the ballot catches up once the votes land on chain.
-    if (!sentSettled) return;
-    void queryClient.invalidateQueries({
-      queryKey: ballotQueryKey(session.credential, role),
-    });
-  }, [sentSettled, queryClient, session.credential, role]);
   useEffect(() => {
     const element = dock.current;
     if (!editing || !element || !votes.length || batchId) return;
-    const page = element.closest<HTMLElement>('[data-ballot-page]');
+    // On the root, so the transaction tracker outside this page clears it too.
+    const { style } = document.documentElement;
     const measure = () =>
-      page?.style.setProperty(
+      style.setProperty(
         '--ballot-dock-height',
         `${element.getBoundingClientRect().height}px`,
       );
@@ -400,7 +377,7 @@ export function RoleBallot({
     observer.observe(element);
     return () => {
       observer.disconnect();
-      page?.style.removeProperty('--ballot-dock-height');
+      style.removeProperty('--ballot-dock-height');
     };
   }, [editing, votes.length, batchId]);
   const actions: SigningActions = {
@@ -442,9 +419,6 @@ export function RoleBallot({
         }
         void saved.refetch();
       }
-      // Seed the notice from the send response so it shows at once, even if the follow-up read fails.
-      queryClient.setQueryData([...queryKey, 'batch', id], data);
-      setSentBatch(id);
       setSelection(undefined);
       setProblem(undefined);
       void queryClient.invalidateQueries({
@@ -454,6 +428,15 @@ export function RoleBallot({
         predicate: ({ queryKey: key }) =>
           queryKey.every((part, i) => key[i] === part) &&
           key[queryKey.length] !== 'batch',
+      });
+      openTransaction({
+        fees: true,
+        subject: {
+          kind: 'batch',
+          role: session.role,
+          credential: session.credential,
+        },
+        transactions: sentVotes(data.transactions),
       });
     },
   };
@@ -1325,12 +1308,6 @@ export function RoleBallot({
         </>
       )}
       <div className="grid min-w-0 content-start gap-4">
-        {sentBatch && sent.data && (
-          <SentVotesNotice
-            transactions={sent.data.transactions}
-            onDismiss={() => setSentBatch(undefined)}
-          />
-        )}
         {actionRef && eligibility.data === false && (
           <Alert kind="info" title={r('ineligible')}>
             {r('ineligibleBody')}
@@ -1432,7 +1409,7 @@ export function RoleBallot({
                 })}
               </span>
               <Modal
-                size="ballot"
+                size="drawer"
                 focusTitle
                 title={t('ballot.title')}
                 open={open}

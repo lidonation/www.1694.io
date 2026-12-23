@@ -1,11 +1,19 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../messages/en.json';
 import { DrepRegistration } from '@/components/dreps/DrepRegistration';
+import { findReceipt } from '@/lib/transactions/receipts';
 import { renderUi } from './ui/helpers';
 
-const mocks = vi.hoisted(() => ({
+const { hash, ...mocks } = vi.hoisted(() => ({
+  hash: 'ab'.repeat(32),
   api: { signTx: vi.fn(), submitTx: vi.fn() },
   address: 'address',
   connect: vi.fn(),
@@ -13,7 +21,6 @@ const mocks = vi.hoisted(() => ({
   params: vi.fn(),
   build: vi.fn(),
   inputs: vi.fn(),
-  confirm: vi.fn(),
   upload: vi.fn(),
 }));
 vi.mock('@/context/globalContext', () => ({
@@ -38,10 +45,13 @@ vi.mock('@/lib/cardano/drepRegistration', () => ({
 }));
 vi.mock('@/lib/cardano/transaction', () => ({
   assembleSignedTransaction: () => 'signed',
-  transactionId: () => 'txhash',
+  transactionId: () => hash,
 }));
-vi.mock('@/services/requests/checkTxExists', () => ({
-  checkTxExists: mocks.confirm,
+const push = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<object>()),
+  useRouter: () => ({ push, replace: push, prefetch: vi.fn() }),
+  useParams: () => ({ locale: 'en' }),
 }));
 vi.mock('@/services/requests/postPreparedProfileMetadata', () => ({
   postPreparedProfileMetadata: mocks.upload,
@@ -63,6 +73,7 @@ vi.mock('@/components/dreps/RegistrationProfile', () => ({
 }));
 
 beforeEach(() => {
+  localStorage.clear();
   vi.resetAllMocks();
   mocks.status.mockResolvedValue({ registered: false, retired: false });
   mocks.params.mockResolvedValue({
@@ -75,8 +86,7 @@ beforeEach(() => {
     transaction: 'unsigned',
   });
   mocks.api.signTx.mockResolvedValue('witness');
-  mocks.api.submitTx.mockResolvedValue('txhash');
-  mocks.confirm.mockResolvedValue(true);
+  mocks.api.submitTx.mockResolvedValue(hash);
   mocks.upload.mockResolvedValue('https://ipfs.example/ipfs/cid');
 });
 
@@ -120,25 +130,23 @@ test('blocks progressing if live protocol parameters cannot be read', async () =
   ).not.toBeInTheDocument();
 });
 
-test('reviews wallet-paid fee and tracks the submitted hash without publishing an omitted profile', async () => {
+test('reviews the wallet-paid fee and opens the page of the submitted hash without publishing an omitted profile', async () => {
   await reachReview();
   expect(await screen.findByText('₳ 0.176')).toBeVisible();
   expect(screen.getByText('No profile attached')).toBeVisible();
   fireEvent.click(
     await screen.findByRole('button', { name: 'Sign and submit' }),
   );
-  expect(await screen.findByText(/Submitted\. Waiting/)).toBeVisible();
+  await waitFor(() => expect(push).toHaveBeenCalledOnce());
+  expect(push.mock.calls[0][0]).toBe(`/en/transactions/${hash}`);
+  expect(findReceipt(hash)?.subject).toEqual({
+    kind: 'registration',
+    drepId: 'drep1test',
+    depositLovelace: '713000000',
+  });
   expect(mocks.api.signTx).toHaveBeenCalledExactlyOnceWith('unsigned', false);
   expect(mocks.api.submitTx).toHaveBeenCalledExactlyOnceWith('signed');
   expect(mocks.upload).not.toHaveBeenCalled();
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 3100));
-  });
-  expect(screen.getByText('You are registered as a DRep.')).toBeVisible();
-  expect(mocks.confirm).toHaveBeenCalledWith('txhash');
-  expect(
-    screen.getByRole('link', { name: 'Claim your profile' }),
-  ).toBeVisible();
 });
 
 test('publishes the selected profile before review and never submits a declined signature', async () => {
@@ -158,6 +166,7 @@ test('publishes the selected profile before review and never submits a declined 
     await screen.findByText('You declined. Nothing was sent.'),
   ).toBeVisible();
   expect(mocks.api.submitTx).not.toHaveBeenCalled();
+  expect(push).not.toHaveBeenCalled();
 });
 
 test('keeps unsent profile fields when moving back through the wizard', async () => {
@@ -220,7 +229,7 @@ test('asks for a fresh review when the deposit changes before signing', async ()
   expect(screen.getByText('₳ 714')).toBeVisible();
   expect(mocks.api.signTx).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Sign and submit' }));
-  expect(await screen.findByText(/Submitted\. Waiting/)).toBeVisible();
+  await waitFor(() => expect(push).toHaveBeenCalledOnce());
   expect(mocks.api.signTx).toHaveBeenCalledOnce();
 });
 
@@ -254,16 +263,36 @@ test('never submits a stale signature after the wallet API is replaced', async (
   expect(mocks.api.submitTx).not.toHaveBeenCalled();
 });
 
-test('tracks an ambiguous submission by its hash without offering another send', async () => {
+test('an ambiguous submission is followed by its hash without offering another send', async () => {
   mocks.api.submitTx.mockRejectedValue(new Error('Connection lost'));
   await reachReview();
   fireEvent.click(
     await screen.findByRole('button', { name: 'Sign and submit' }),
   );
-  expect(await screen.findByText(/Submitted\. Waiting/)).toBeVisible();
-  expect(screen.getByText('txhash')).toBeVisible();
-  expect(
-    screen.queryByRole('button', { name: 'Sign and submit' }),
-  ).not.toBeInTheDocument();
+  await waitFor(() => expect(push).toHaveBeenCalledOnce());
   expect(mocks.api.submitTx).toHaveBeenCalledOnce();
+  cleanup();
+  renderUi(<DrepRegistration />);
+  expect(
+    await screen.findByRole('link', { name: 'Open confirmation page' }),
+  ).toHaveAttribute('href', `/en/transactions/${hash}`);
+  expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
+});
+
+test('a registration already sent is followed even if the wallet changes before the answer', async () => {
+  let finish: (value: string) => void = () => {};
+  mocks.api.submitTx.mockImplementation(
+    () =>
+      new Promise<string>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  await reachReview();
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Sign and submit' }),
+  );
+  await waitFor(() => expect(mocks.api.submitTx).toHaveBeenCalledOnce());
+  cleanup();
+  await act(async () => finish(hash));
+  expect(findReceipt(hash)?.subject.kind).toBe('registration');
 });

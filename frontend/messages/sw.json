@@ -242,7 +242,6 @@
       "feeSponsored": "Ada ya mtandao (1694.io inalipa): {amount} ADA",
       "changeFee": "Badili chaguo za ada",
       "sign": "Saini na utume jibu",
-      "submitted": "Inakagua muamala wa jibu lako.",
       "chainConfirmed": "Muamala umethibitishwa kwenye Cardano",
       "indexing": "Jibu lako litaonekana kwenye Majibu baada ya faharasa ya utafiti kusasishwa.",
       "indexed": "Jibu lako sasa linaonekana kwenye Majibu.",
@@ -1010,7 +1009,105 @@
     "findDrep": "Tafuta DRep mwingine",
     "followingNow": "Unamfuata {name}",
     "followingNowDetail": "Kura yake inayofuata itaonekana hapa.",
-    "alsoSend": "Tuma pia kwa Telegram"
+    "alsoSend": "Tuma pia kwa Telegram",
+    "notices": {
+      "untitledAction": "{type, select, treasury_withdrawal {Utoaji kutoka hazina} parameter_change {Mabadiliko ya vigezo} hard_fork {Mgawanyiko mkuu wa itifaki} committee_update {Mabadiliko ya kamati} new_constitution {Katiba mpya} no_confidence {Kutokuwa na imani} info {Hatua ya taarifa} other {Hatua ya utawala}}",
+      "untitledPoll": "Utafiti",
+      "chatTest": "Arifa zako za 1694 zimeunganishwa. Kura za DReps unaowafuata zitafika hapa.",
+      "signalLinked": "Signal imeunganishwa na 1694. Kura za DReps unaowafuata zitafika hapa. Unaweza kutenganisha wakati wowote kwenye mipangilio yako ya arifa za 1694.",
+      "newAction": {
+        "title": "Hatua mpya ya kupigia kura",
+        "body": "“{title}”, {type, select, treasury_withdrawal {utoaji kutoka hazina} parameter_change {mabadiliko ya vigezo} hard_fork {mgawanyiko mkuu wa itifaki} committee_update {mabadiliko ya kamati} new_constitution {katiba mpya} no_confidence {hoja ya kutokuwa na imani} info {hatua ya taarifa} other {hatua ya utawala}}, itafungwa mwishoni mwa epoch {epoch}.",
+        "open": "Ifungue"
+      },
+      "newSurvey": {
+        "title": "Hatua mpya ya kujibu",
+        "body": "“{title}” iko wazi hadi mwisho wa epoch {epoch}.",
+        "open": "Jibu"
+      },
+      "newPoll": {
+        "title": "Utafiti mpya wa kujibu",
+        "body": "{ends, select, yes {“{title}” uko wazi hadi mwisho wa epoch {epoch}.} other {“{title}” uko wazi.}}",
+        "open": "Jibu"
+      },
+      "finalEpoch": {
+        "title": "Itafungwa chini ya epoch moja ijayo",
+        "body": "“{title}” itafungwa mwishoni mwa epoch {epoch}. {role, select, drep {Bado hujapiga kura.} other {Bado hujaijibu.}}",
+        "open": "{role, select, drep {Ifungue} other {Jibu}}"
+      },
+      "finalDay": {
+        "title": "Itafungwa chini ya siku moja ijayo",
+        "body": "“{title}” itafungwa tarehe {date} saa {time} UTC. {role, select, drep {Bado hujapiga kura.} other {Bado hujaijibu.}}",
+        "open": "{role, select, drep {Ifungue} other {Jibu}}"
+      },
+      "delegatedVote": {
+        "title": "{stance, select, against {{drep} alipiga kura kinyume na jibu lako} other {{drep} alipiga kura}}",
+        "body": "{stance, select, against {Kura yake kuhusu “{title}”: {vote}. Wewe ulijibu: {answer}.} same {Kura yake kuhusu “{title}”: {vote}, kama ulivyojibu.} other {Kura yake kuhusu “{title}”: {vote}.}}",
+        "open": "{rationale, select, yes {Soma sababu zake} other {Tazama rekodi yako}}"
+      },
+      "drepReply": {
+        "title": "{drep} alijibu",
+        "body": "Kuhusu “{title}”: “{text}”",
+        "open": "Soma jibu"
+      },
+      "sponsorshipUsedUp": {
+        "title": "Miamala yako iliyofadhiliwa imekwisha",
+        "body": "1694.io ililipa ada za miamala yako {count} ya kwanza. {priced, select, yes {Kuanzia sasa pochi yako italipa, takriban ₳ {fee} kwa kila muamala.} other {Kuanzia sasa pochi yako italipa.}}"
+      },
+      "noteHidden": {
+        "title": "Dokezo lako limefichwa",
+        "body": "1694.io ilificha dokezo lako kuhusu “{title}”. Nakala iliyo kwenye blockchain inabaki.",
+        "open": "Tazama sababu"
+      },
+      "delegation": {
+        "title": "{change, select, both {Wanaokabidhi wamejiunga nawe na kuondoka} joined {{joined, plural, one {Anayekabidhi amejiunga nawe} other {Wanaokabidhi wamejiunga nawe}}} other {{left, plural, one {Anayekabidhi ameondoka kwako} other {Wanaokabidhi wameondoka kwako}}}}",
+        "body": "{span, select, one {Katika epoch {toEpoch}} other {Katika epoch {fromEpoch}–{toEpoch}}}: {change, select, both {{joined, plural, one {anayekabidhi # amejiunga {joinedAmount, select, unknown {na kiasi kisichojulikana} other {na {joinedAmount}}}} other {wanaokabidhi # wamejiunga {joinedAmount, select, unknown {na kiasi kisichojulikana} other {na {joinedAmount}}}}}, {left, plural, one {anayekabidhi # ameondoka {leftAmount, select, unknown {na kiasi kisichojulikana} other {na {leftAmount}}}} other {wanaokabidhi # wameondoka {leftAmount, select, unknown {na kiasi kisichojulikana} other {na {leftAmount}}}}}} joined {{joined, plural, one {anayekabidhi # amejiunga {joinedAmount, select, unknown {na kiasi kisichojulikana} other {na {joinedAmount}}}} other {wanaokabidhi # wamejiunga {joinedAmount, select, unknown {na kiasi kisichojulikana} other {na {joinedAmount}}}}}} other {{left, plural, one {anayekabidhi # ameondoka {leftAmount, select, unknown {na kiasi kisichojulikana} other {na {leftAmount}}}} other {wanaokabidhi # wameondoka {leftAmount, select, unknown {na kiasi kisichojulikana} other {na {leftAmount}}}}}}}.",
+        "open": "Tazama Mfuatano wako wa matukio"
+      },
+      "reportDecided": {
+        "title": "Ripoti yako imekaguliwa",
+        "body": "{decision, select, hide {1694.io ilikagua ripoti yako kuhusu “{title}” na kuficha dokezo.} other {1694.io ilikagua ripoti yako kuhusu “{title}” na kuacha dokezo lilivyo.}}",
+        "open": "Tazama dokezo"
+      },
+      "followedVote": {
+        "title": "DRep unayemfuata amepiga kura",
+        "body": "{titled, select, yes {{drep} alipiga kura ya {vote} kuhusu “{title}”.} other {{drep} alipiga kura ya {vote} kuhusu {action}.}}",
+        "open": "Fungua hatua"
+      },
+      "noteComment": {
+        "title": "Maoni Mapya",
+        "body": "<voter>Mpiga kura</voter> ametoa maoni kwenye <note>dokezo</note> lako"
+      },
+      "commentReply": {
+        "title": "Jibu Jipya",
+        "body": "<voter>Mpiga kura</voter> amejibu maoni yako."
+      },
+      "noteReaction": {
+        "title": "Mwitikio kwa Dokezo",
+        "body": "<voter>Mpiga kura</voter> ameitikia {reaction} kwa <note>dokezo</note> lako"
+      },
+      "commentReaction": {
+        "title": "Mwitikio kwa Maoni",
+        "body": "<voter>Mpiga kura</voter> ameitikia {reaction} kwa maoni yako"
+      },
+      "newNote": {
+        "title": "Dokezo Jipya",
+        "body": "<drep>DRep</drep> uliyemkabidhi ameandika dokezo jipya. Lisome <note>hapa</note>"
+      },
+      "proposalVote": {
+        "title": "Kura kuhusu Pendekezo",
+        "body": "{titled, select, yes {<drep>DRep</drep> uliyemkabidhi amepiga kura ya {vote} sasa hivi kuhusu <action>{title}</action>.} other {<drep>DRep</drep> uliyemkabidhi amepiga kura ya {vote} sasa hivi kuhusu <action>pendekezo</action> hili.}}"
+      }
+    },
+    "language": {
+      "title": "Lugha",
+      "label": "Lugha ya arifa",
+      "help": "Ujumbe wa Telegram, Discord na Signal hufika kwa lugha hii. Kikasha chako kwenye tovuti hufuata lugha unayotumia kuvinjari.",
+      "saved": "Lugha ya arifa imehifadhiwa: {language}.",
+      "error": "Hatukuweza kuhifadhi lugha yako. Jaribu tena.",
+      "unsaved": "Bado haijahifadhiwa: ujumbe hufika kwa Kiingereza hadi uhifadhi lugha.",
+      "save": "Hifadhi {language}"
+    }
   },
   "footer": {
     "siteLine": "Kichunguzi cha Utawala na Hazina cha Cardano Voltaire",
@@ -1084,9 +1181,8 @@
         "failed": "Haikuweza kunakili. Chagua anwani ili uinakili mwenyewe."
       },
       "feedback": {
-        "title": "Maoni ya jumuiya",
-        "action": "Ripoti tatizo au pendekeza kipengele",
-        "submissions": "Mawasilisho · Tangu mwanzo",
+        "title": "Saidia kuunda 1694.io",
+        "action": "Ripoti hitilafu au omba kipengele",
         "email": "Barua pepe ya masasisho (si lazima)",
         "emailPrivacy": "Tutahifadhi anwani yako kwa faragha na kuitumia kwa ripoti hii pekee. Masasisho yataanza baada ya kuthibitisha.",
         "emailInvalid": "Weka anwani halali ya barua pepe.",
@@ -1100,35 +1196,59 @@
         "stoppedEmail": "Masasisho kwa barua pepe yamesitishwa.",
         "confirmEmail": "Thibitisha masasisho kwa barua pepe",
         "stopEmail": "Sitisha masasisho kwa barua pepe",
-        "closureNote": "Kufungwa hakumaanishi lazima tatizo lilitatuliwa au kipengele kilitolewa.",
-        "byStatus": "Kwa hali",
-        "byType": "Kwa aina",
-        "open": "Wazi",
-        "closed": "Yamefungwa",
-        "bugs": "Ripoti za hitilafu",
-        "features": "Maombi ya vipengele",
-        "privacy": "Kichwa na maelezo yako yataonekana hadharani kwenye GitLab. Usiweke taarifa binafsi au siri.",
-        "kind": "Aina ya maoni",
-        "issue": "Tatizo",
-        "request": "Ombi la kipengele",
-        "summary": "Kichwa",
-        "details": "Maelezo",
+        "privacy": "Ripoti yako inaenda kwa faragha kwa timu ya 1694.io. Tunaikagua kwanza, kisha tunaweza kuiweka ripoti hadharani, lakini kamwe si barua pepe yako.",
+        "kind": "Ni nini?",
+        "issue": "Hitilafu",
+        "request": "Kipengele",
+        "summary": "Muhtasari mfupi",
         "required": "Weka maandishi hapa.",
-        "invalid": "Kagua kichwa na maelezo kisha ujaribu tena.",
-        "sending": "Inatuma maoni…",
-        "checking": "Tunaangalia kama maoni yako yamepokelewa.",
-        "failed": "GitLab haikukubali maoni yako. Rasimu yako bado ipo hapa.",
-        "missing": "Bado hatujapata wasilisho lako. Ukijaribu tena tutatumia kitambulisho kilekile ili kuepuka nakala.",
+        "invalid": "Kagua fomu kisha ujaribu tena.",
+        "sending": "Inatuma ripoti yako…",
+        "checking": "Tunakagua kama ripoti yako imepokelewa.",
+        "failed": "Hatukuweza kusajili ripoti yako. Rasimu yako bado ipo.",
+        "missing": "Bado hatujaipata ripoti yako. Kuituma tena hutumia risiti ileile, hivyo haitasajiliwa mara mbili.",
         "limited": "Majaribio mengi sana. Subiri dakika moja kabla ya kujaribu tena.",
-        "checkAgain": "Angalia upokeaji tena",
-        "submit": "Tuma maoni",
-        "retrySubmit": "Jaribu kutuma tena",
-        "received": "GitLab imethibitisha wasilisho lako.",
-        "issueLink": "Tazama suala #{iid}",
-        "reportAnother": "Tuma maoni mengine"
+        "checkAgain": "Kagua tena",
+        "submit": "Tuma ripoti",
+        "retrySubmit": "Tuma tena",
+        "received": "Tumepokea ripoti yako. Nambari yake ni {iid}.",
+        "issueLink": "Tazama ripoti {iid} kwenye GitLab",
+        "reportAnother": "Tuma maoni mengine",
+        "secrets": "Tafadhali usiweke taarifa binafsi wala siri.",
+        "issueHint": "Kitu kimeharibika au si sahihi",
+        "requestHint": "Kitu kipya au bora zaidi",
+        "similar": "Je, ni mojawapo ya hizi?",
+        "detailsBug": "Nini kilitokea, na ulitarajia nini?",
+        "moreBug": "Tunawezaje kuiona wenyewe? (si lazima)",
+        "detailsFeature": "Ungependa kufanya nini?",
+        "moreFeature": "Hilo lingekusaidiaje? (si lazima)",
+        "page": "Anwani ya ukurasa (si lazima)",
+        "spam": "Hatukuweza kukubali ripoti hii.",
+        "form-expired": "Fomu ilikuwa wazi kwa muda mrefu. Rasimu yako bado ipo, itume tena.",
+        "too-fast": "Hiyo ilikuwa haraka sana. Subiri sekunde chache, kisha utume tena.",
+        "links": "Ripoti inaweza kuwa na viungo visivyozidi 3. Ondoa baadhi kisha utume tena.",
+        "verification": "Kamilisha ukaguzi kwamba wewe ni binadamu, kisha utume tena.",
+        "verification-unavailable": "Hatukuweza kukagua kama wewe ni binadamu. Rasimu yako bado ipo, jaribu tena.",
+        "accessUnavailable": "Ripoti haziwezi kutumwa kwa sasa. Rasimu yako bado ipo.",
+        "tryAgain": "Jaribu tena",
+        "reviewing": "Ni ya faragha wakati timu inaikagua.",
+        "newCount": "{count, plural, one {kipengele kipya} other {vipengele vipya}}",
+        "fixedCount": "{count, plural, one {rekebisho} other {marekebisho}}",
+        "activeCount": "yanafanyiwa kazi au kukaguliwa",
+        "weekly": "Mabadiliko yaliyokamilika kila wiki, siku 90 zilizopita",
+        "justShipped": "Zilizotolewa hivi karibuni",
+        "new": "Mpya",
+        "fixed": "Imerekebishwa",
+        "fromVisitors": "Kutoka kwa wageni",
+        "totals": "{total, plural, one {Ripoti au ombi <b>#</b> hadi sasa} other {Ripoti au maombi <b>#</b> hadi sasa}}: <b>{open}</b> wazi, <b>{closed}</b> zimefungwa",
+        "seeAll": "Tazama tunachojenga",
+        "updated": "Imesasishwa {date}",
+        "figuresUnavailable": "Takwimu za mradi hazipatikani kwa sasa.",
+        "pageInvalid": "Weka anwani isiyo na nafasi."
       }
     },
-    "sitemap": "Ramani ya tovuti"
+    "sitemap": "Ramani ya tovuti",
+    "roadmap": "Tunachojenga"
   },
   "comingLater": {
     "badge": "Ukurasa utajengwa baadaye",
@@ -1502,16 +1622,7 @@
     "waitingBody": "Kubali au kataa kwenye pochi yako. Hakuna kinachotumwa mpaka ukubali."
   },
   "transactionResult": {
-    "progress": "Maendeleo ya muamala",
-    "signed": "Umesainiwa kwenye pochi yako",
-    "sent": "Umetumwa kwenye mtandao",
-    "waiting": "Inasubiri uthibitisho",
-    "transaction": "Muamala",
     "viewTransaction": "Tazama muamala",
-    "submittedBody": "Kwa kawaida hii huchukua chini ya dakika moja. Unaweza kufunga dirisha hili; tutakujulisha utakapothibitishwa.",
-    "timedOutAlert": "Bado hatujaona uthibitisho wa muamala huu",
-    "timedOutBody": "Huenda bado ukakamilika. Ukague kabla ya kujaribu tena ili usiutume mara mbili.",
-    "checkAgain": "Kagua tena",
     "close": "Funga",
     "reason": "Sababu iliyotolewa",
     "unknownReason": "Hakuna sababu iliyotolewa.",
@@ -1526,15 +1637,7 @@
     "rejectedAlert": "Mtandao haukukubali muamala",
     "failedAlert": "Hakuna kilichotumwa",
     "failedBody": "Hakuna kilichobadilika. Bado umekabidhi kwa {name}.",
-    "submittedTitle": "Ukabidhi umetumwa",
-    "confirmedTitle": "Sasa umekabidhi kwa {name}",
-    "confirmedAlert": "Imethibitishwa kwenye {network}",
-    "confirmedBody": "Inaweza kuchukua dakika chache kwa wasifu na ukurasa wako wa mpiga kura kuonyesha hali hiyo.",
-    "timedOutTitle": "Bado inasubiri uthibitisho",
     "tryAgain": "Jaribu tena",
-    "timeline": "Tazama mfuatano wa matukio",
-    "confirmedNotice": "Sasa umekabidhi kwa {name}. Inaweza kuchukua dakika chache kwa wasifu na ukurasa wako wa mpiga kura kuonyesha hali hiyo. Muamala: {hash}",
-    "timedOutNotice": "Ukabidhi kwa {name} bado haujathibitishwa. Huenda bado ukakamilika. Kagua tena kabla ya kujaribu tena. Muamala: {hash}",
     "declinedNoCurrent": "Hakuna kilichotumwa. Hujakabidhi kwa DRep yeyote.",
     "failedNoCurrent": "Hakuna kilichobadilika. Hujakabidhi kwa DRep yeyote."
   },
@@ -2333,7 +2436,6 @@
     "sentNotice": "Muamala umetumwa au risiti yake inakaguliwa. Kufuta rasimu hakuwezi kuutengua. Usitume sasisho hilohilo tena.",
     "draftKept": "Rasimu mpya, mabadiliko ambayo hayajahifadhiwa au tatizo la hifadhi limezuia kuondolewa kiotomatiki. Kazi yako imehifadhiwa.",
     "checking": "Inakagua…",
-    "check": "Kagua hali",
     "refresh": "Onyesha upya",
     "viewProfile": "Tazama wasifu",
     "tryAgain": "Jaribu tena",
@@ -2676,12 +2778,9 @@
     "write": "Andika sababu",
     "reviewTitle": "Kagua sababu yako",
     "hosting": "Weka faili ya sababu mtandaoni",
-    "published": "Sababu imechapishwa",
     "session": "Ingia ili kuendelea",
     "checking": "Inakagua kura yako",
     "waiting": "Inasubiri kusainiwa",
-    "timedOut": "Haikuthibitishwa kwa wakati",
-    "submitted": "Muamala umewasilishwa",
     "review": "Kagua",
     "publish": "Chapisha pamoja na kura yangu",
     "edit": "Hariri maandishi",
@@ -2691,8 +2790,6 @@
     "discard": "Tupa maandishi",
     "discardBody": "Je, utupe sababu hii? Maandishi yako yatapotea.",
     "resume": "Rudi kwenye ukaguzi",
-    "check": "Kagua muamala",
-    "viewVote": "Tazama kura",
     "fee": "Muamala · ada ya mtandao",
     "rationale": "Sababu",
     "guidance": "Maandishi matupu au Markdown. Inaonyeshwa katika lugha uliyoandikia.",
@@ -2701,13 +2798,6 @@
     "nothingSent": "Hakuna muamala wa kura uliotumwa. Kuiweka mtandaoni kunafanya faili iwe ya umma; nanga ya kwenye mnyororo ndiyo rekodi ya sababu. Pochi inaonyesha ada halisi ya mtandao kabla ya idhini.",
     "offline": "Pakua muamala ambao haujasainiwa kwenye dirisha la pamoja la kusaini, uusaini nje ya mtandao kisha upakie faili iliyosainiwa. Hakuna kitakachotumwa hadi uidhinishe uwasilishaji.",
     "waitingBody": "Idhinisha muamala kwenye dirisha la pamoja la kusaini. Unaweza kukataa bila kupoteza maandishi yako.",
-    "anchored": "Imetiwa nanga kwenye {network} pamoja na kura yako ya {choice}",
-    "submittedBody": "Muamala umetumwa. Inasubiri uthibitisho, bado haijachapishwa. Usiutume tena.",
-    "timeoutBody": "Muamala huu haujathibitishwa kwa wakati. Hifadhi utambulisho wake na ukague tena; huu siukataaji.",
-    "transaction": "Tazama muamala",
-    "choiceYes": "Ndiyo",
-    "choiceNo": "Hapana",
-    "choiceAbstain": "Kutoegemea",
     "problems": {
       "owner": "Umiliki haukuweza kuthibitishwa. Hakuna kilichotumwa.",
       "closed": "Hatua hii imefungwa. Kura yako haiwezi tena kutumwa upya. Hakuna kilichotumwa.",
@@ -2839,7 +2929,6 @@
     "lessText": "Onyesha maandishi machache",
     "noText": "Dokezo hili halina maandishi ya kunakili. Tumia Hariri maandishi kuandika sababu.",
     "unchanged": "Dokezo lako halijabadilika.",
-    "publishedUnchanged": "Dokezo lako halijabadilika. Bado unaweza kulihariri au kulifuta kwenye Maelezo.",
     "ack": "Ninaelewa kuwa maandishi haya yatakuwa ya umma.",
     "ackHint": "Weka tiki kwenye “Ninaelewa kuwa maandishi haya yatakuwa ya umma.” ili kuchapisha.",
     "imagesRemoved": "{count, plural, one {Picha moja kwenye dokezo haijajumuishwa.} other {Picha # kwenye dokezo hazijajumuishwa.}} Sababu ni maandishi pekee, na picha zinabaki kwa wasomaji wa dokezo tu.",
@@ -6190,13 +6279,6 @@
       "sign": "Tia saini na utume",
       "signing": "Inasubiri saini…",
       "walletPrompt": "Idhinisha muamala kwenye pochi yako. Unaweza kukataa bila kupoteza chaguo au sababu yako.",
-      "confirmed": "Kura yako imethibitishwa",
-      "recorded": "Kura iliyorekodiwa: {choice}.",
-      "recordedSurvey": "Kura na jibu la utafiti vilivyorekodiwa: {choice}.",
-      "next": "Hatua inayofuata kwenye foleni yako",
-      "queue": "Rudi kwenye foleni ya kura",
-      "submitted": "Kura imetumwa",
-      "uncertain": "Inakagua kama kura yako ilitumwa",
       "viewSubmission": "Angalia hali ya kura iliyotumwa",
       "failed": "Muamala haukuweza kukamilika",
       "closed": "Hatua hii ilifungwa ulipokuwa unaikagua",
@@ -6244,7 +6326,6 @@
       "wallet": "Pochi",
       "noWallet": "Unganisha pochi ya CIP-95 ili kukagua kundi lako.",
       "review": "Kagua miamala",
-      "transaction": "Muamala {index, number}",
       "size": "Baiti {size, number} kati ya {limit, number}",
       "fee": "Makadirio ya ada: {fee}",
       "surveyAnswer": "Jibu la utafiti: {choice} ({source})",
@@ -6259,12 +6340,10 @@
       "outcome": {
         "ready": "Haujatumwa",
         "pending": "Inasubiri uthibitisho…",
-        "confirmed": "Umethibitishwa",
         "declined": "Umekataliwa — haujatumwa",
         "rejected": "Umekataliwa na mtandao",
         "failed": "Haujatumwa — jaribu tena",
         "signed": "Imesainiwa",
-        "timedOut": "Haikuthibitishwa kwa wakati",
         "held": "Imesainiwa — inasubiri muamala wa awali",
         "notSent": "Haijatumwa — kagua kura hizi tena"
       },
@@ -6294,18 +6373,9 @@
         "sending": "Inatuma miamala iliyosainiwa na kukagua uthibitisho…"
       },
       "back": "Rudi kwenye usanidi",
-      "done": "Imekamilika",
       "chooseWallet": "Chagua pochi",
       "tracker": {
-        "title": "Miamala ya kundi",
-        "witnesses": "Uthibitisho wa saini za pochi: {count, number} kati ya {total, number}",
-        "confirmed": "Kwenye mnyororo: {count, number} kati ya {total, number}",
-        "votes": "{count, plural, one {Kura #} other {Kura #}}",
-        "id": "Kitambulisho cha muamala",
-        "block": "Hashi ya bloku",
-        "blockHeight": "Bloku nambari {height, number}",
-        "explorer": "Kivinjari cha bloku",
-        "open": "Tazama muamala kwenye kivinjari"
+        "title": "Miamala ya kundi"
       }
     },
     "summary": "{live, plural, one {Hatua # inayoendelea} other {Hatua # zinazoendelea}} · {closing, number} zinafungwa katika epoki hii · {open, number} bado hujapiga kura · {changed, number} zimebadilika tangu ulipopiga kura",
@@ -6699,15 +6769,6 @@
         "rejected": "Imekataliwa"
       }
     },
-    "sentVotes": {
-      "label": "Kura zimetumwa",
-      "title": "{count, plural, one {Kura # imetumwa} other {Kura # zimetumwa}}",
-      "confirming": "Inathibitishwa kwenye mnyororo. Kura yako inasasishwa kila kura inaporekodiwa.",
-      "onChain": "Kura zako zote ziko kwenye mnyororo.",
-      "failed": "Baadhi ya kura hazikurekodiwa. Kagua kura yako na uzisaini tena.",
-      "view": "Tazama muamala {index} kati ya {total}",
-      "dismiss": "Funga"
-    },
     "ballot": {
       "title": "Kura zako",
       "remove": "Ondoa kwenye kura",
@@ -6950,10 +7011,7 @@
     "metadata": "Metadata ya wasifu",
     "noProfile": "Hakuna wasifu ulioambatishwa",
     "pendingProfile": "Wasifu bado haujachapishwa",
-    "txHash": "Kitambulisho cha muamala",
     "sign": "Tia sahihi na utume",
-    "checkAgain": "Kagua uthibitisho tena",
-    "claim": "Dai wasifu wako",
     "profileNotice": "Wasifu si lazima. Ukiendelea na wasifu, utachapishwa hadharani kwenye IPFS kabla ya kutia sahihi. Weka tu taarifa unazotaka ziwe za umma.",
     "publishReview": "Chapisha wasifu na ukague",
     "skip": "Ruka wasifu",
@@ -6983,8 +7041,6 @@
       "sending": "Inatuma muamala…",
       "rejected": "Muamala haukukubaliwa.",
       "submitted": "Umetumwa. Inasubiri uthibitisho kwenye mnyororo…",
-      "timedOut": "Haujathibitishwa kwa wakati. Bado unaweza kukubaliwa. Kagua tena badala ya kutuma muamala mwingine.",
-      "registered": "Umesajiliwa kama DRep.",
       "eligible": "Pochi hii iko tayari.",
       "depositReady": "Amana inapatikana.",
       "reviewReady": "Muamala uko tayari kukaguliwa."
@@ -7025,8 +7081,6 @@
     "mismatch": "Ulichoweka hakilingani na kitambulisho chako cha DRep.",
     "cancel": "Ghairi",
     "close": "Funga",
-    "checkAgain": "Angalia tena",
-    "transaction": "Kitambulisho cha muamala: {hash}",
     "state": {
       "preparing": "Inaandaa kujiuzulu…",
       "waiting": "Inasubiri pochi yako…",
@@ -7036,8 +7090,6 @@
       "signFailed": "Muamala haukuweza kusainiwa.",
       "prepareFailed": "Haikuwezekana kuandaa kujiuzulu. Jaribu tena.",
       "rejected": "Mtandao haukukubali muamala.",
-      "submitted": "Muamala umetumwa. Inasubiri uthibitisho wa mtandao.",
-      "timedOut": "Haujathibitishwa kwa wakati. Angalia tena badala ya kutuma muamala mwingine.",
       "retired": "Umejiuzulu kwenye mnyororo. Leja imerudisha amana yako."
     }
   },
@@ -7281,15 +7333,11 @@
     "required": "Inahitajika",
     "copied": "Imenakiliwa.",
     "copyFailed": "Haikuweza kunakiliwa.",
-    "copyLink": "Nakili kiungo",
     "linkKit": "Seti ya kuunganisha",
     "copyBody": "Nakili body.cip179",
     "copyContext": "Nakili @context",
     "submitAnchor": "Kisha chapisha rejeleo lako na uwasilishe hatua kwa kutumia zana yako ya kawaida (kwa mfano GovTool).",
     "kitUnavailable": "Seti ya kuunganisha haipatikani bado. Subiri tafiti iwekwe kwenye faharasa na ukague tena.",
-    "published": "Tafiti imechapishwa",
-    "viewSurvey": "Tazama tafiti",
-    "submitted": "Tafiti imewasilishwa. Inasubiri kuthibitishwa.",
     "backToReview": "Rudi kwenye ukaguzi",
     "offlineSurvey": "Tafiti huchapishwa tu baada ya mnyororo kuthibitisha muamala uliosainiwa.",
     "offlineSurveyTitle": "Saini utafiti wako"
@@ -7619,7 +7667,8 @@
       "donations": "Michango yangu",
       "source": "Msimbo chanzo",
       "support": "Usaidizi",
-      "translate": "Saidia kutafsiri"
+      "translate": "Saidia kutafsiri",
+      "roadmap": "Tunachojenga"
     },
     "descriptions": {
       "directory": "Tafuta na ulinganishe DReps",
@@ -7651,5 +7700,336 @@
       "support": "Pata msaada",
       "translate": "Kagua tafsiri"
     }
+  },
+  "transactionPage": {
+    "metaTitle": "Uthibitisho wa muamala",
+    "status": {
+      "checking": "Tunakagua",
+      "waiting": "Inasubiri",
+      "held": "Utatumwa baada ya uliotangulia",
+      "slow": "Inachukua muda zaidi",
+      "block": "Upo kwenye bloku",
+      "settled": "Umekamilika",
+      "refused": "Haukukubaliwa",
+      "dropped": "Haukutumwa",
+      "unknown": "Haiwezi kukaguliwa"
+    },
+    "body": {
+      "checking": "Tunauliza mnyororo kuhusu muamala huu.",
+      "waiting": "Cardano itauchukua katika mojawapo ya bloku zijazo, kwa kawaida chini ya dakika moja.",
+      "block": "Umerekodiwa. Unaweza kuondoka sasa. Kila bloku mpya hufanya rekodi iwe ngumu zaidi kutenduliwa.",
+      "settled": "Upo kina cha bloku {count}. Huhitaji kufanya kitu kingine.",
+      "slow": "Huenda bado ukakamilika, kwa hiyo tafadhali usiutume tena. Bado tunakagua.",
+      "refused": "Mtandao haukukubali muamala, kwa hiyo hakuna ada iliyokatwa.",
+      "unknown": "Hii haisemi chochote kuhusu muamala wenyewe. Tutaendelea kujaribu."
+    },
+    "publicBody": {
+      "block": "Umerekodiwa. Kila bloku mpya hufanya rekodi iwe ngumu zaidi kutenduliwa.",
+      "settled": "Upo kina cha bloku {count}.",
+      "slow": "Bado haujaingia kwenye bloku. Bado tunakagua."
+    },
+    "lastKnown": "Hali ya mwisho kujulikana: {status}",
+    "kept": {
+      "poll": "Majibu yako bado yapo.",
+      "vote": "Kura yako na sababu uliyochapisha bado zipo.",
+      "batch": "Kura hizi bado zipo kwenye karatasi yako ya kura.",
+      "survey": "Rasimu yako bado ipo.",
+      "cancellation": "Utafiti wako bado uko wazi."
+    },
+    "retry": {
+      "sign": "Kagua na usaini tena",
+      "ballot": "Fungua karatasi yako ya kura"
+    },
+    "progress": "Maendeleo ya muamala",
+    "settledAt": "Hukamilika kwa {total}",
+    "blockEarlier": "Bloku iliyotangulia",
+    "blockLater": "Bloku mpya zaidi",
+    "blockNumber": "Bloku {height, number}",
+    "slot": {
+      "waiting": "Inasubiri bloku inayofuata",
+      "slow": "Bado inasubiri bloku",
+      "recorded": "Umerekodiwa hapa",
+      "settled": "Umekamilika hapa"
+    },
+    "chip": {
+      "public": "Muamala huu",
+      "poll": "Jibu lako",
+      "vote": "Kura yako",
+      "batch": "Kura zako",
+      "delegation": "Ukabidhi wako",
+      "registration": "Usajili wako",
+      "retirement": "Kustaafu kwako",
+      "survey": "Utafiti wako",
+      "cancellation": "Ughairi wako",
+      "profile": "Sasisho la wasifu wako",
+      "rationale": "Sababu yako"
+    },
+    "lost": "{count, plural, one {Muamala {list} haukufika kwenye mnyororo. Kura zake bado zipo kwenye karatasi yako ya kura.} other {Miamala {list} haikufika kwenye mnyororo. Kura zake bado zipo kwenye karatasi yako ya kura.}}",
+    "leave": "Unaweza kuondoka kwenye ukurasa huu. Kifuatiliaji kidogo kitakufuata hadi ukamilike, na kiungo hiki kitaendelea kufanya kazi.",
+    "heading": {
+      "next": "Kinachofuata",
+      "while": "Unaposubiri"
+    },
+    "next": {
+      "results": {
+        "label": "Ona jibu lako kwenye matokeo",
+        "hint": "Itaonekana faharasa ya utafiti ikisasishwa"
+      },
+      "anotherPoll": {
+        "label": "Jibu kura nyingine ya maoni iliyo wazi",
+        "hint": "Iko wazi kwa jukumu lako sasa"
+      },
+      "timeline": {
+        "label": "Nenda kwenye mfuatano wako wa matukio",
+        "hint": "Kura, tafiti na ukabidhi wako"
+      },
+      "nextVote": {
+        "label": "Pigia kura hatua inayofuata",
+        "hint": "{count, plural, one {# bado inahitaji kura yako} other {# bado zinahitaji kura yako}}"
+      },
+      "tally": {
+        "label": "Tazama hesabu ya moja kwa moja",
+        "hint": "Kwa hatua hii ya utawala"
+      },
+      "drepTimeline": {
+        "label": "Tazama mfuatano wako wa matukio wa DRep",
+        "hint": "Wanaokukabidhi watasoma hapa"
+      },
+      "ballot": {
+        "label": "Rudi kwenye karatasi yako ya kura",
+        "hint": "Ona hatua ambazo bado zinahitaji kura yako"
+      },
+      "delegateTimeline": {
+        "label": "Ona jinsi {name} anavyopiga kura",
+        "hint": "Mfuatano wa matukio na sababu zao"
+      },
+      "voterPage": {
+        "label": "Nenda kwenye ukurasa wako wa mpiga kura",
+        "hint": "Historia yako ya ukabidhi"
+      },
+      "openActions": {
+        "label": "Fuatilia hatua za utawala zilizo wazi",
+        "hint": "Kinachopigiwa kura sasa"
+      },
+      "drepProfile": {
+        "label": "Fungua wasifu wako wa DRep",
+        "hint": "Husasishwa faharasa ya DRep ikisasishwa"
+      },
+      "votingCenter": {
+        "label": "Nenda kwenye Voting Center",
+        "hint": "Ona kinachohitaji kura yako"
+      },
+      "note": {
+        "label": "Andika dokezo",
+        "hint": "Jitambulishe kwa wanaokabidhi"
+      },
+      "copySurvey": {
+        "label": "Nakili kiungo cha utafiti",
+        "hint": "Shiriki na watu unaotaka kusikia kutoka kwao"
+      },
+      "openSurvey": {
+        "label": "Fungua utafiti",
+        "hint": "Itaonekana faharasa ya utafiti ikisasishwa"
+      },
+      "linkSurvey": {
+        "label": "Uunganishe na hatua ya utawala",
+        "hint": "Ili wapiga kura waupate"
+      },
+      "chooseDrep": {
+        "label": "Chagua DRep wa kumkabidhi",
+        "hint": "Linganisha rekodi na sababu"
+      },
+      "cancelledSurvey": {
+        "label": "Fungua utafiti ulioghairiwa",
+        "hint": "Utaonekana umeghairiwa faharasa ya utafiti ikisasishwa"
+      },
+      "allSurveys": {
+        "label": "Vinjari tafiti zote",
+        "hint": "Ona zilizo wazi sasa"
+      },
+      "newSurvey": {
+        "label": "Unda utafiti mpya",
+        "hint": "Anza tena na mabadiliko yako"
+      },
+      "action": {
+        "label": "Fungua hatua ya utawala",
+        "hint": "Sababu yako itaonekana faharasa ya kura ikisasishwa"
+      }
+    },
+    "receipt": {
+      "title": "Risiti",
+      "survey": "Utafiti",
+      "answeredAs": "Umejibu kama",
+      "answer": "Jibu lako",
+      "sealed": "Limefungwa kwa siri hadi utafiti ufungue majibu yake",
+      "action": "Hatua ya utawala",
+      "votingAs": "Unapiga kura kama",
+      "vote": "Kura yako",
+      "withRationale": "{choice}, pamoja na sababu",
+      "voteCount": "{count, plural, one {Kura #} other {Kura #}}",
+      "newDrep": "DRep mpya",
+      "before": "Awali",
+      "nobody": "Hakuna DRep",
+      "drep": "DRep",
+      "deposit": "Amana inayorejeshwa",
+      "questions": "Maswali",
+      "network": "Mtandao",
+      "block": "Bloku",
+      "time": "Wakati",
+      "transaction": "Muamala",
+      "numbered": "Muamala {index}",
+      "copy": "Nakili kitambulisho cha muamala",
+      "copied": "Imenakiliwa",
+      "copyFailed": "Haikuweza kunakili",
+      "view": "Tazama kwenye {explorer}"
+    },
+    "role": {
+      "drep": "DRep",
+      "spo": "Mwendeshaji wa bwawa la hisa",
+      "committee": "Mjumbe wa kamati",
+      "stakeholder": "Mwenye hisa",
+      "keyholder": "Mmiliki wa ufunguo"
+    },
+    "choice": {
+      "yes": "Ndiyo",
+      "no": "Hapana",
+      "abstain": "Kutoegemea"
+    }
+  },
+  "transactionTracker": {
+    "label": "Kifuatiliaji cha muamala",
+    "checking": "Tunakagua muamala",
+    "slow": "Hii inachukua muda mrefu kuliko kawaida",
+    "unknown": "Hatuwezi kukagua mnyororo kwa sasa",
+    "several": "{count, plural, one {Muamala # unaendelea} other {Miamala # inaendelea}}",
+    "open": "Fungua ukurasa wa uthibitisho",
+    "hide": "Ficha kifuatiliaji",
+    "showAll": "Onyesha miamala yote",
+    "count": {
+      "waiting": "Inasubiri bloku",
+      "slow": "Bado haujaingia kwenye bloku",
+      "block": "Uthibitisho {count} kati ya {total}",
+      "settled": "Uthibitisho {total}, umekamilika",
+      "refused": "Haupo kwenye mnyororo"
+    },
+    "title": {
+      "public": {
+        "waiting": "Inasubiri bloku",
+        "block": "Muamala huu upo kwenye mnyororo",
+        "settled": "Muamala huu umekamilika"
+      },
+      "poll": {
+        "waiting": "Tunatuma jibu lako",
+        "block": "Jibu lako lipo kwenye mnyororo",
+        "settled": "Jibu lako limekamilika",
+        "refused": "Jibu lako halikurekodiwa"
+      },
+      "vote": {
+        "waiting": "Tunatuma kura yako",
+        "block": "Kura yako ipo kwenye mnyororo",
+        "settled": "Kura yako imekamilika",
+        "refused": "Kura yako haikurekodiwa"
+      },
+      "batch": {
+        "waiting": "{count, plural, one {Tunatuma kura yako} other {Tunatuma kura zako #}}",
+        "block": "{count, plural, one {Kura yako ipo kwenye mnyororo} other {Kura zako # zipo kwenye mnyororo}}",
+        "settled": "{count, plural, one {Kura yako imekamilika} other {Kura zako # zimekamilika}}",
+        "refused": "Kura zako hazikurekodiwa",
+        "partial": "Baadhi ya kura hazikurekodiwa"
+      },
+      "delegation": {
+        "waiting": "Tunatuma ukabidhi wako",
+        "block": "Sasa umekabidhi kwa {name}",
+        "settled": "Ukabidhi wako umekamilika"
+      },
+      "registration": {
+        "waiting": "Tunatuma usajili wako",
+        "block": "Wewe ni DRep aliyesajiliwa",
+        "settled": "Usajili wako umekamilika"
+      },
+      "retirement": {
+        "waiting": "Tunatuma kustaafu kwako",
+        "block": "Wewe si DRep aliyesajiliwa tena",
+        "settled": "Kustaafu kwako kumekamilika"
+      },
+      "survey": {
+        "waiting": "Tunachapisha utafiti wako",
+        "block": "Utafiti wako upo kwenye mnyororo",
+        "settled": "Utafiti wako umekamilika kuchapishwa",
+        "refused": "Utafiti wako haukuchapishwa"
+      },
+      "cancellation": {
+        "waiting": "Tunaghairi utafiti wako",
+        "block": "Utafiti wako umeghairiwa",
+        "settled": "Ughairi wako umekamilika",
+        "refused": "Utafiti wako haukughairiwa"
+      },
+      "profile": {
+        "waiting": "Tunatuma sasisho la wasifu wako",
+        "block": "Sasisho la wasifu wako lipo kwenye mnyororo",
+        "settled": "Sasisho la wasifu wako limekamilika"
+      },
+      "rationale": {
+        "waiting": "Tunatuma sababu yako",
+        "block": "Sababu yako ipo kwenye mnyororo",
+        "settled": "Sababu yako imekamilika"
+      }
+    }
+  },
+  "roadmapPage": {
+    "title": "Jinsi 1694.io inavyojengwa",
+    "lead": "Yaliyo mapya, yanayofuata, na jinsi kazi inavyoendelea.",
+    "latestRelease": "Toleo la karibuni",
+    "releasedOn": "<link>{name}</link> tarehe {date}",
+    "updated": "Takwimu zimesasishwa {date}",
+    "period": "Kipindi",
+    "days": "{count, plural, one {Siku #} other {Siku #}}",
+    "allTime": "Muda wote",
+    "lastDays": "{count, plural, one {Siku iliyopita} other {Siku # zilizopita}}",
+    "newFigure": "Vipengele vipya na maboresho",
+    "fixes": "Marekebisho",
+    "closed": "Maombi na kazi zilizofungwa",
+    "median": "{days, plural, one {Nusu zilifungwa ndani ya siku #} other {Nusu zilifungwa ndani ya siku #}}",
+    "releases": "Matoleo",
+    "whatsNew": "Yaliyo mapya",
+    "new": "Mpya {count}",
+    "fixed": "Imerekebishwa {count}",
+    "changeKind": "Aina ya mabadiliko",
+    "noChanges": "Hakuna kilichokamilika katika kipindi hiki.",
+    "working": "Tunachofanyia kazi",
+    "openNow": "{count, plural, one {# iko wazi sasa.} other {# ziko wazi sasa.}} Tafuta uone kama yako tayari ipo hapa.",
+    "search": "Tafuta kazi zilizo wazi",
+    "status": "Hali",
+    "all": "Zote",
+    "progress": "Inaendelea",
+    "review": "Inakaguliwa",
+    "planned": "Imepangwa",
+    "found": "{count, plural, one {Tokeo #} other {Matokeo #}}",
+    "noWork": "Hakuna kazi iliyo wazi inayolingana. Unaweza kuturipotia.",
+    "showMore": "Onyesha zaidi",
+    "milestones": "Hatua kuu",
+    "milestoneProgress": "{closed} kati ya {total} zimekamilika",
+    "noMilestones": "Hakuna hatua kuu zilizo wazi kwa sasa.",
+    "pace": "Kasi",
+    "paceLead": "Vipengele vipya na marekebisho yaliyokamilika",
+    "flow": "Zilizofunguliwa na kufungwa",
+    "flowLead": "Maombi na kazi",
+    "newSeries": "Mpya",
+    "fixedSeries": "Imerekebishwa",
+    "openedSeries": "Zilizofunguliwa",
+    "closedSeries": "Zilizofungwa",
+    "starting": "Kuanzia",
+    "checks": "Ukaguzi wa matoleo",
+    "checksPassed": "Ukaguzi {passed} kati ya {total} wa kiotomatiki kabla ya toleo umefaulu.",
+    "passed": "Imefaulu",
+    "failed": "Imeshindwa",
+    "noChecks": "Hakuna ukaguzi uliokamilika katika kipindi hiki.",
+    "latestReleases": "Matoleo ya karibuni",
+    "loading": "Inapakia takwimu za mradi…",
+    "unavailableTitle": "Takwimu za mradi hazipatikani",
+    "unavailable": "Jaribu tena baada ya dakika chache. Bado unaweza kutuma ripoti.",
+    "retry": "Jaribu tena",
+    "note": "Takwimu zinatoka kwenye mradi wa umma wa 1694.io. Mpya na Imerekebishwa huhesabiwa kutokana na kichwa cha kila badiliko, hivyo kazi za ndani hazijumuishwi. Vichwa viko kwa Kiingereza.",
+    "showNumbers": "Onyesha takwimu"
   }
 }

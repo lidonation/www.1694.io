@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
@@ -20,6 +21,9 @@ vi.mock('@/components/atoms/Header', () => ({
       </header>
     );
   },
+}));
+vi.mock('@/components/reports/ReportProvider', () => ({
+  ReportProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 vi.mock('@/components/layout/FooterWithFeedback', () => ({
   FooterWithFeedback: () => <footer>Footer</footer>,

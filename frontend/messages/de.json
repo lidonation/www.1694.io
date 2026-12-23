@@ -242,7 +242,6 @@
       "feeSponsored": "Netzwerkgebühr (1694.io zahlt): {amount} ADA",
       "changeFee": "Gebührenoptionen ändern",
       "sign": "Antwort signieren und senden",
-      "submitted": "Deine Antworttransaktion wird geprüft.",
       "chainConfirmed": "Transaktion auf Cardano bestätigt",
       "indexing": "Deine Antwort erscheint unter Antworten, sobald der Umfrageindex aktualisiert wurde.",
       "indexed": "Deine Antwort steht jetzt unter Antworten.",
@@ -1010,7 +1009,105 @@
     "findDrep": "Anderen DRep finden",
     "followingNow": "Du folgst {name}",
     "followingNowDetail": "Die nächste Stimme erscheint hier.",
-    "alsoSend": "Auch an Telegram senden"
+    "alsoSend": "Auch an Telegram senden",
+    "notices": {
+      "untitledAction": "{type, select, treasury_withdrawal {Auszahlung aus der Treasury} parameter_change {Parameteränderung} hard_fork {Hard Fork} committee_update {Änderung des Komitees} new_constitution {Neue Verfassung} no_confidence {Misstrauensantrag} info {Info-Aktion} other {Eine Governance-Aktion}}",
+      "untitledPoll": "Eine Umfrage",
+      "chatTest": "Deine 1694-Benachrichtigungen sind verbunden. Stimmen von DReps, denen du folgst, kommen hier an.",
+      "signalLinked": "Signal ist mit 1694 verbunden. Stimmen von DReps, denen du folgst, kommen hier an. Du kannst die Verbindung jederzeit in deinen 1694-Benachrichtigungseinstellungen trennen.",
+      "newAction": {
+        "title": "Neue Aktion zur Abstimmung",
+        "body": "„{title}“, {type, select, treasury_withdrawal {eine Auszahlung aus der Treasury} parameter_change {eine Parameteränderung} hard_fork {ein Hard Fork} committee_update {eine Änderung des Komitees} new_constitution {eine neue Verfassung} no_confidence {ein Misstrauensantrag} info {eine Info-Aktion} other {eine Governance-Aktion}}, endet am Ende von Epoche {epoch}.",
+        "open": "Öffnen"
+      },
+      "newSurvey": {
+        "title": "Neue Aktion zum Beantworten",
+        "body": "„{title}“ ist bis zum Ende von Epoche {epoch} offen.",
+        "open": "Beantworten"
+      },
+      "newPoll": {
+        "title": "Neue Umfrage zum Beantworten",
+        "body": "{ends, select, yes {„{title}“ ist bis zum Ende von Epoche {epoch} offen.} other {„{title}“ ist offen.}}",
+        "open": "Beantworten"
+      },
+      "finalEpoch": {
+        "title": "Endet in weniger als einer Epoche",
+        "body": "„{title}“ endet am Ende von Epoche {epoch}. {role, select, drep {Du hast noch nicht abgestimmt.} other {Du hast noch nicht geantwortet.}}",
+        "open": "{role, select, drep {Öffnen} other {Beantworten}}"
+      },
+      "finalDay": {
+        "title": "Endet in weniger als einem Tag",
+        "body": "„{title}“ endet am {date} um {time} UTC. {role, select, drep {Du hast noch nicht abgestimmt.} other {Du hast noch nicht geantwortet.}}",
+        "open": "{role, select, drep {Öffnen} other {Beantworten}}"
+      },
+      "delegatedVote": {
+        "title": "{stance, select, against {{drep} hat gegen deine Antwort gestimmt} other {{drep} hat abgestimmt}}",
+        "body": "{stance, select, against {Abgegebene Stimme zu „{title}“: {vote}. Deine Antwort war: {answer}.} same {Abgegebene Stimme zu „{title}“: {vote}, wie in deiner Antwort.} other {Abgegebene Stimme zu „{title}“: {vote}.}}",
+        "open": "{rationale, select, yes {Begründung lesen} other {Deine Übersicht ansehen}}"
+      },
+      "drepReply": {
+        "title": "{drep} hat geantwortet",
+        "body": "Zu „{title}“: „{text}“",
+        "open": "Antwort lesen"
+      },
+      "sponsorshipUsedUp": {
+        "title": "Deine gesponserten Transaktionen sind aufgebraucht",
+        "body": "1694.io hat die Gebühren deiner ersten {count} Transaktionen bezahlt. {priced, select, yes {Ab jetzt zahlt deine Wallet, etwa ₳ {fee} pro Transaktion.} other {Ab jetzt zahlt deine Wallet.}}"
+      },
+      "noteHidden": {
+        "title": "Deine Notiz wurde ausgeblendet",
+        "body": "1694.io hat deine Notiz zu „{title}“ ausgeblendet. Die Kopie auf der Blockchain bleibt bestehen.",
+        "open": "Grund ansehen"
+      },
+      "delegation": {
+        "title": "{change, select, both {Delegierende sind dazugekommen und gegangen} joined {{joined, plural, one {Eine delegierende Person ist dazugekommen} other {Delegierende sind dazugekommen}}} other {{left, plural, one {Eine delegierende Person ist gegangen} other {Delegierende sind gegangen}}}}",
+        "body": "{span, select, one {In Epoche {toEpoch}} other {In den Epochen {fromEpoch}–{toEpoch}}}: {change, select, both {{joined, plural, one {# delegierende Person ist {joinedAmount, select, unknown {mit unbekanntem Betrag} other {mit {joinedAmount}}} dazugekommen} other {# Delegierende sind {joinedAmount, select, unknown {mit unbekanntem Betrag} other {mit {joinedAmount}}} dazugekommen}}, {left, plural, one {# delegierende Person ist {leftAmount, select, unknown {mit unbekanntem Betrag} other {mit {leftAmount}}} gegangen} other {# Delegierende sind {leftAmount, select, unknown {mit unbekanntem Betrag} other {mit {leftAmount}}} gegangen}}} joined {{joined, plural, one {# delegierende Person ist {joinedAmount, select, unknown {mit unbekanntem Betrag} other {mit {joinedAmount}}} dazugekommen} other {# Delegierende sind {joinedAmount, select, unknown {mit unbekanntem Betrag} other {mit {joinedAmount}}} dazugekommen}}} other {{left, plural, one {# delegierende Person ist {leftAmount, select, unknown {mit unbekanntem Betrag} other {mit {leftAmount}}} gegangen} other {# Delegierende sind {leftAmount, select, unknown {mit unbekanntem Betrag} other {mit {leftAmount}}} gegangen}}}}.",
+        "open": "Deine Zeitleiste ansehen"
+      },
+      "reportDecided": {
+        "title": "Deine Meldung wurde geprüft",
+        "body": "{decision, select, hide {1694.io hat deine Meldung zu „{title}“ geprüft und die Notiz ausgeblendet.} other {1694.io hat deine Meldung zu „{title}“ geprüft und die Notiz beibehalten.}}",
+        "open": "Notiz ansehen"
+      },
+      "followedVote": {
+        "title": "Ein DRep, dem du folgst, hat abgestimmt",
+        "body": "{titled, select, yes {{drep} hat mit {vote} über „{title}“ abgestimmt.} other {{drep} hat mit {vote} über {action} abgestimmt.}}",
+        "open": "Aktion öffnen"
+      },
+      "noteComment": {
+        "title": "Neuer Kommentar",
+        "body": "Eine <voter>abstimmende Person</voter> hat deine <note>Notiz</note> kommentiert"
+      },
+      "commentReply": {
+        "title": "Neue Antwort",
+        "body": "Eine <voter>abstimmende Person</voter> hat auf deinen Kommentar geantwortet."
+      },
+      "noteReaction": {
+        "title": "Reaktion auf deine Notiz",
+        "body": "Eine <voter>abstimmende Person</voter> hat mit {reaction} auf deine <note>Notiz</note> reagiert"
+      },
+      "commentReaction": {
+        "title": "Reaktion auf deinen Kommentar",
+        "body": "Eine <voter>abstimmende Person</voter> hat mit {reaction} auf deinen Kommentar reagiert"
+      },
+      "newNote": {
+        "title": "Neue Notiz",
+        "body": "Der <drep>DRep</drep>, an den du delegiert hast, hat eine neue Notiz erstellt. <note>Hier ansehen</note>"
+      },
+      "proposalVote": {
+        "title": "Abstimmung über einen Vorschlag",
+        "body": "{titled, select, yes {Der <drep>DRep</drep>, an den du delegiert hast, hat gerade mit {vote} über <action>{title}</action> abgestimmt.} other {Der <drep>DRep</drep>, an den du delegiert hast, hat gerade mit {vote} über diesen <action>Vorschlag</action> abgestimmt.}}"
+      }
+    },
+    "language": {
+      "title": "Sprache",
+      "label": "Sprache der Benachrichtigungen",
+      "help": "Nachrichten über Telegram, Discord und Signal kommen in dieser Sprache an. Dein Posteingang auf der Website folgt der Sprache, in der du die Website nutzt.",
+      "saved": "Sprache der Benachrichtigungen gespeichert: {language}.",
+      "error": "Deine Sprache konnte nicht gespeichert werden. Versuche es noch einmal.",
+      "unsaved": "Noch nicht gespeichert: Nachrichten kommen auf Englisch an, bis du eine Sprache speicherst.",
+      "save": "{language} speichern"
+    }
   },
   "footer": {
     "siteLine": "Cardano Voltaire Governance- & Treasury-Explorer",
@@ -1084,9 +1181,8 @@
         "failed": "Kopieren fehlgeschlagen. Markiere die Adresse, um sie manuell zu kopieren."
       },
       "feedback": {
-        "title": "Feedback aus der Community",
-        "action": "Ein Problem melden oder eine Funktion vorschlagen",
-        "submissions": "Meldungen · Gesamtzeitraum",
+        "title": "1694.io mitgestalten",
+        "action": "Fehler melden oder Funktion wünschen",
         "email": "E-Mail für Updates (optional)",
         "emailPrivacy": "Wir halten deine Adresse vertraulich und verwenden sie nur für diese Meldung. Updates beginnen nach deiner Bestätigung.",
         "emailInvalid": "Gib eine gültige E-Mail-Adresse ein.",
@@ -1100,35 +1196,59 @@
         "stoppedEmail": "E-Mail-Updates wurden beendet.",
         "confirmEmail": "E-Mail-Updates bestätigen",
         "stopEmail": "E-Mail-Updates beenden",
-        "closureNote": "Geschlossen heißt nicht unbedingt behoben oder umgesetzt.",
-        "byStatus": "Nach Status",
-        "byType": "Nach Typ",
-        "open": "Offen",
-        "closed": "Geschlossen",
-        "bugs": "Fehlermeldungen",
-        "features": "Funktionswünsche",
-        "privacy": "Titel und Beschreibung sind auf GitLab öffentlich. Gib keine personenbezogenen Daten oder Geheimnisse an.",
-        "kind": "Art der Rückmeldung",
-        "issue": "Problem",
-        "request": "Funktionswunsch",
-        "summary": "Titel",
-        "details": "Beschreibung",
+        "privacy": "Ihre Meldung geht vertraulich an das 1694.io-Team. Wir prüfen sie zuerst und machen die Meldung danach eventuell öffentlich, niemals Ihre E-Mail-Adresse.",
+        "kind": "Worum geht es?",
+        "issue": "Fehler",
+        "request": "Funktion",
+        "summary": "Kurze Zusammenfassung",
         "required": "Gib hier einen Text ein.",
-        "invalid": "Prüfe Titel und Beschreibung und versuche es erneut.",
-        "sending": "Rückmeldung wird gesendet …",
-        "checking": "Wir prüfen, ob deine Rückmeldung eingegangen ist.",
-        "failed": "GitLab hat deine Rückmeldung nicht angenommen. Dein Entwurf ist noch da.",
-        "missing": "Wir haben deine Meldung noch nicht gefunden. Beim erneuten Versuch wird dieselbe Empfangskennung verwendet, damit kein Duplikat entsteht.",
+        "invalid": "Prüfen Sie das Formular und versuchen Sie es erneut.",
+        "sending": "Ihre Meldung wird gesendet…",
+        "checking": "Wir prüfen, ob Ihre Meldung angekommen ist.",
+        "failed": "Wir konnten Ihre Meldung nicht erfassen. Ihr Entwurf ist noch da.",
+        "missing": "Wir haben Ihre Meldung noch nicht gefunden. Erneutes Senden nutzt denselben Beleg, sie wird also nicht doppelt erfasst.",
         "limited": "Zu viele Versuche. Warte eine Minute und versuche es erneut.",
-        "checkAgain": "Empfang erneut prüfen",
-        "submit": "Rückmeldung senden",
+        "checkAgain": "Erneut prüfen",
+        "submit": "Meldung senden",
         "retrySubmit": "Erneut senden",
-        "received": "GitLab hat deine Meldung bestätigt.",
-        "issueLink": "Issue Nr. {iid} ansehen",
-        "reportAnother": "Etwas anderes melden"
+        "received": "Wir haben Ihre Meldung erhalten. Sie hat die Nummer {iid}.",
+        "issueLink": "Meldung {iid} auf GitLab ansehen",
+        "reportAnother": "Etwas anderes melden",
+        "secrets": "Bitte geben Sie keine persönlichen oder geheimen Daten an.",
+        "issueHint": "Etwas ist defekt oder falsch",
+        "requestHint": "Etwas Neues oder Besseres",
+        "similar": "Ist es eines davon?",
+        "detailsBug": "Was ist passiert, und was haben Sie erwartet?",
+        "moreBug": "Wie können wir es selbst sehen? (optional)",
+        "detailsFeature": "Was möchten Sie tun können?",
+        "moreFeature": "Wie würde Ihnen das helfen? (optional)",
+        "page": "Seitenadresse (optional)",
+        "spam": "Wir konnten diese Meldung nicht annehmen.",
+        "form-expired": "Das Formular war lange geöffnet. Ihr Entwurf ist noch da, senden Sie ihn erneut.",
+        "too-fast": "Das ging sehr schnell. Warten Sie ein paar Sekunden und senden Sie erneut.",
+        "links": "Eine Meldung darf höchstens 3 Links enthalten. Entfernen Sie einige und senden Sie erneut.",
+        "verification": "Schließen Sie die Prüfung ab, dass Sie ein Mensch sind, und senden Sie erneut.",
+        "verification-unavailable": "Wir konnten nicht prüfen, ob Sie ein Mensch sind. Ihr Entwurf ist noch da, versuchen Sie es erneut.",
+        "accessUnavailable": "Meldungen können gerade nicht gesendet werden. Ihr Entwurf ist noch da.",
+        "tryAgain": "Erneut versuchen",
+        "reviewing": "Sie bleibt vertraulich, während das Team sie prüft.",
+        "newCount": "{count, plural, one {neue Funktion} other {neue Funktionen}}",
+        "fixedCount": "{count, plural, one {Korrektur} other {Korrekturen}}",
+        "activeCount": "in Arbeit oder Prüfung",
+        "weekly": "Abgeschlossene Änderungen pro Woche, letzte 90 Tage",
+        "justShipped": "Gerade erschienen",
+        "new": "Neu",
+        "fixed": "Behoben",
+        "fromVisitors": "Von Besuchern",
+        "totals": "{total, plural, one {<b>#</b> Meldung oder Wunsch bisher} other {<b>#</b> Meldungen oder Wünsche bisher}}: <b>{open}</b> offen, <b>{closed}</b> geschlossen",
+        "seeAll": "Ansehen, woran wir bauen",
+        "updated": "Aktualisiert am {date}",
+        "figuresUnavailable": "Projektzahlen sind gerade nicht verfügbar.",
+        "pageInvalid": "Geben Sie eine Adresse ohne Leerzeichen ein."
       }
     },
-    "sitemap": "Seitenübersicht"
+    "sitemap": "Seitenübersicht",
+    "roadmap": "Was wir bauen"
   },
   "comingLater": {
     "badge": "Diese Seite folgt später",
@@ -1502,16 +1622,7 @@
     "waitingBody": "Bestätige oder lehne in deiner Wallet ab. Ohne deine Bestätigung wird nichts gesendet."
   },
   "transactionResult": {
-    "progress": "Transaktionsfortschritt",
-    "signed": "In deiner Wallet signiert",
-    "sent": "An das Netzwerk gesendet",
-    "waiting": "Warten auf Bestätigung",
-    "transaction": "Transaktion",
     "viewTransaction": "Transaktion ansehen",
-    "submittedBody": "Dies dauert normalerweise weniger als eine Minute. Du kannst dieses Fenster schließen; wir benachrichtigen dich bei der Bestätigung.",
-    "timedOutAlert": "Wir haben noch keine Bestätigung für diese Transaktion gesehen",
-    "timedOutBody": "Sie kann noch ausgeführt werden. Prüfe sie vor einem erneuten Versuch, damit du sie nicht doppelt sendest.",
-    "checkAgain": "Erneut prüfen",
     "close": "Schließen",
     "reason": "Angegebener Grund",
     "unknownReason": "Es wurde kein Grund angegeben.",
@@ -1526,15 +1637,7 @@
     "rejectedAlert": "Das Netzwerk hat die Transaktion nicht akzeptiert",
     "failedAlert": "Es wurde nichts gesendet",
     "failedBody": "Es hat sich nichts geändert. Du delegierst weiterhin an {name}.",
-    "submittedTitle": "Delegation gesendet",
-    "confirmedTitle": "Du delegierst jetzt an {name}",
-    "confirmedAlert": "Auf {network} bestätigt",
-    "confirmedBody": "Es kann einige Minuten dauern, bis das Profil und deine Wählerseite dies anzeigen.",
-    "timedOutTitle": "Bestätigung steht noch aus",
     "tryAgain": "Erneut versuchen",
-    "timeline": "Chronik ansehen",
-    "confirmedNotice": "Du delegierst jetzt an {name}. Es kann einige Minuten dauern, bis das Profil und deine Wählerseite dies anzeigen. Transaktion: {hash}",
-    "timedOutNotice": "Die Delegation an {name} ist noch nicht bestätigt. Sie kann noch ausgeführt werden. Prüfe erneut, bevor du es wieder versuchst. Transaktion: {hash}",
     "declinedNoCurrent": "Es wurde nichts gesendet. Du delegierst an keinen DRep.",
     "failedNoCurrent": "Es hat sich nichts geändert. Du delegierst an keinen DRep."
   },
@@ -2333,7 +2436,6 @@
     "sentNotice": "Eine Transaktion wurde gesendet oder ihr Beleg wird abgeglichen. Das Löschen eines Entwurfs macht sie nicht rückgängig. Sende dieselbe Aktualisierung nicht erneut.",
     "draftKept": "Ein neuerer oder ungespeicherter Entwurf oder ein Speicherproblem verhinderte das automatische Entfernen. Deine Arbeit bleibt erhalten.",
     "checking": "Prüfen…",
-    "check": "Status prüfen",
     "refresh": "Aktualisieren",
     "viewProfile": "Profil ansehen",
     "tryAgain": "Erneut versuchen",
@@ -2676,12 +2778,9 @@
     "write": "Begründung schreiben",
     "reviewTitle": "Ihre Begründung prüfen",
     "hosting": "Begründungsdatei hosten",
-    "published": "Begründung veröffentlicht",
     "session": "Zum Fortfahren anmelden",
     "checking": "Ihre Stimme wird geprüft",
     "waiting": "Warten auf Signatur",
-    "timedOut": "Nicht rechtzeitig bestätigt",
-    "submitted": "Transaktion übermittelt",
     "review": "Prüfen",
     "publish": "Mit meiner Stimme veröffentlichen",
     "edit": "Text bearbeiten",
@@ -2691,8 +2790,6 @@
     "discard": "Text verwerfen",
     "discardBody": "Diese Begründung verwerfen? Ihr Text geht verloren.",
     "resume": "Zurück zur Prüfung",
-    "check": "Transaktion prüfen",
-    "viewVote": "Stimme anzeigen",
     "fee": "Transaktion · Netzwerkgebühr",
     "rationale": "Begründung",
     "guidance": "Reiner Text oder Markdown. Die Begründung wird in der Sprache angezeigt, in der Sie sie schreiben.",
@@ -2701,13 +2798,6 @@
     "nothingSent": "Es wurde keine Abstimmungstransaktion gesendet. Durch das Hosting wird die Datei öffentlich; der On-Chain-Anker ist der Eintrag der Begründung. Die Wallet zeigt die tatsächliche Netzwerkgebühr vor der Genehmigung an.",
     "offline": "Laden Sie die unsignierte Transaktion im gemeinsamen Signaturdialog herunter, signieren Sie sie offline und laden Sie die signierte Datei hoch. Es wird nichts gesendet, bis Sie die Übermittlung genehmigen.",
     "waitingBody": "Genehmigen Sie die Transaktion im gemeinsamen Signaturdialog. Sie können ablehnen, ohne Ihren Text zu verlieren.",
-    "anchored": "Verankert auf {network} mit Ihrer Stimme: {choice}",
-    "submittedBody": "Die Transaktion wurde gesendet. Es wird auf die Bestätigung gewartet; sie ist noch nicht veröffentlicht. Senden Sie sie nicht erneut.",
-    "timeoutBody": "Diese Transaktion wurde nicht rechtzeitig bestätigt. Bewahren Sie ihre Kennung auf und prüfen Sie später erneut; das ist keine Ablehnung.",
-    "transaction": "Transaktion anzeigen",
-    "choiceYes": "Ja",
-    "choiceNo": "Nein",
-    "choiceAbstain": "Enthaltung",
     "problems": {
       "owner": "Die Inhaberschaft konnte nicht bestätigt werden. Es wurde nichts gesendet.",
       "closed": "Diese Aktion ist abgeschlossen. Ihre Stimme kann nicht mehr erneut gesendet werden. Es wurde nichts gesendet.",
@@ -2839,7 +2929,6 @@
     "lessText": "Weniger Text anzeigen",
     "noText": "Diese Notiz enthält keinen kopierbaren Text. Schreiben Sie über „Text bearbeiten“ eine Begründung.",
     "unchanged": "Ihre Notiz wurde nicht verändert.",
-    "publishedUnchanged": "Ihre Notiz wurde nicht verändert. Sie können sie unter Notizen weiterhin bearbeiten oder löschen.",
     "ack": "Ich verstehe, dass dieser Text öffentlich wird.",
     "ackHint": "Bestätigen Sie „Ich verstehe, dass dieser Text öffentlich wird.“, um zu veröffentlichen.",
     "imagesRemoved": "{count, plural, one {Ein Bild der Notiz wird nicht übernommen.} other {# Bilder der Notiz werden nicht übernommen.}} Eine Begründung enthält nur Text; die Bilder bleiben den Lesern der Notiz vorbehalten.",
@@ -6190,13 +6279,6 @@
       "sign": "Signieren und senden",
       "signing": "Warten auf Signatur …",
       "walletPrompt": "Bestätige die Transaktion in deiner Wallet. Wenn du ablehnst, bleiben deine Auswahl und Begründung erhalten.",
-      "confirmed": "Deine Stimme wurde bestätigt",
-      "recorded": "Erfasste Stimme: {choice}.",
-      "recordedSurvey": "Erfasste Stimme und Umfrageantwort: {choice}.",
-      "next": "Nächste Aktion in deiner Warteschlange",
-      "queue": "Zurück zur Warteschlange",
-      "submitted": "Stimme gesendet",
-      "uncertain": "Es wird geprüft, ob deine Stimme gesendet wurde",
       "viewSubmission": "Gesendete Stimme ansehen",
       "failed": "Die Transaktion konnte nicht abgeschlossen werden",
       "closed": "Die Abstimmung zu dieser Aktion ist inzwischen beendet",
@@ -6244,7 +6326,6 @@
       "wallet": "CIP-95-Wallet",
       "noWallet": "Verbinden Sie eine CIP-95-Wallet zur Prüfung.",
       "review": "Transaktionen prüfen",
-      "transaction": "Transaktion {index, number}",
       "size": "{size, number} von {limit, number} Bytes",
       "fee": "Geschätzte Gebühr: {fee}",
       "surveyAnswer": "Umfrageantwort: {choice} ({source})",
@@ -6259,12 +6340,10 @@
       "outcome": {
         "ready": "Nicht gesendet",
         "pending": "Warten auf Bestätigung…",
-        "confirmed": "Bestätigt",
         "declined": "Abgelehnt — nicht gesendet",
         "rejected": "Vom Netzwerk abgelehnt",
         "failed": "Nicht gesendet — erneut versuchen",
         "signed": "Signiert",
-        "timedOut": "Nicht rechtzeitig bestätigt",
         "held": "Signiert — wartet auf die vorherige Transaktion",
         "notSent": "Nicht gesendet — überprüfe diese Stimmen erneut"
       },
@@ -6294,18 +6373,9 @@
         "sending": "Signierte Transaktionen werden gesendet und auf Bestätigung geprüft…"
       },
       "back": "Zurück zur Einrichtung",
-      "done": "Fertig",
       "chooseWallet": "Wallet auswählen",
       "tracker": {
-        "title": "Stapeltransaktionen",
-        "witnesses": "Wallet-Signaturnachweise: {count, number} von {total, number}",
-        "confirmed": "Auf der Blockchain: {count, number} von {total, number}",
-        "votes": "{count, plural, one {# Stimme} other {# Stimmen}}",
-        "id": "Transaktions-ID",
-        "block": "Block-Hash",
-        "blockHeight": "Block Nr. {height, number}",
-        "explorer": "Blockchain-Explorer",
-        "open": "Transaktion im Explorer ansehen"
+        "title": "Stapeltransaktionen"
       }
     },
     "summary": "{live, plural, one {# laufende Aktion} other {# laufende Aktionen}} · {closing, number} enden in dieser Epoche · {open, number} noch nicht abgestimmt · {changed, number} seit deiner Abstimmung geändert",
@@ -6699,15 +6769,6 @@
         "rejected": "Abgelehnt"
       }
     },
-    "sentVotes": {
-      "label": "Stimmen gesendet",
-      "title": "{count, plural, one {# Stimme gesendet} other {# Stimmen gesendet}}",
-      "confirming": "Wird on-chain bestätigt. Ihr Stimmzettel aktualisiert sich, sobald jede Stimme erfasst ist.",
-      "onChain": "Alle Ihre Stimmen sind on-chain.",
-      "failed": "Einige Stimmen wurden nicht erfasst. Prüfen Sie Ihren Stimmzettel und signieren Sie sie erneut.",
-      "view": "Transaktion {index} von {total} ansehen",
-      "dismiss": "Schließen"
-    },
     "ballot": {
       "title": "Ihr Stimmzettel",
       "remove": "Vom Stimmzettel entfernen",
@@ -6950,10 +7011,7 @@
     "metadata": "Profilmetadaten",
     "noProfile": "Kein Profil angehängt",
     "pendingProfile": "Profil noch nicht veröffentlicht",
-    "txHash": "Transaktions-ID",
     "sign": "Signieren und senden",
-    "checkAgain": "Bestätigung erneut prüfen",
-    "claim": "Profil beanspruchen",
     "profileNotice": "Das Profil ist optional. Wenn du mit einem Profil fortfährst, wird es vor der Signatur öffentlich auf IPFS gespeichert. Gib nur Informationen ein, die du veröffentlichen möchtest.",
     "publishReview": "Profil veröffentlichen und prüfen",
     "skip": "Profil überspringen",
@@ -6983,8 +7041,6 @@
       "sending": "Transaktion wird gesendet…",
       "rejected": "Die Transaktion wurde nicht angenommen.",
       "submitted": "Gesendet. Warte auf Bestätigung auf der Blockchain…",
-      "timedOut": "Nicht rechtzeitig bestätigt. Die Transaktion kann noch angenommen werden. Prüfe erneut, statt eine weitere Transaktion zu senden.",
-      "registered": "Du bist als DRep registriert.",
       "eligible": "Dieses Wallet ist bereit.",
       "depositReady": "Die Einlage ist verfügbar.",
       "reviewReady": "Die Transaktion kann geprüft werden."
@@ -7025,8 +7081,6 @@
     "mismatch": "Die Eingabe stimmt nicht mit Ihrer DRep-ID überein.",
     "cancel": "Abbrechen",
     "close": "Schließen",
-    "checkAgain": "Erneut prüfen",
-    "transaction": "Transaktions-ID: {hash}",
     "state": {
       "preparing": "Rücktritt wird vorbereitet …",
       "waiting": "Warten auf Ihre Wallet …",
@@ -7036,8 +7090,6 @@
       "signFailed": "Die Transaktion konnte nicht signiert werden.",
       "prepareFailed": "Der Rücktritt konnte nicht vorbereitet werden. Versuchen Sie es erneut.",
       "rejected": "Das Netzwerk hat die Transaktion nicht angenommen.",
-      "submitted": "Gesendet. Die Netzwerkbestätigung steht noch aus.",
-      "timedOut": "Nicht rechtzeitig bestätigt. Prüfen Sie erneut, statt eine weitere Transaktion zu senden.",
       "retired": "Auf der Blockchain zurückgetreten. Das Ledger hat Ihre Einlage erstattet."
     }
   },
@@ -7281,15 +7333,11 @@
     "required": "Erforderlich",
     "copied": "Kopiert.",
     "copyFailed": "Kopieren fehlgeschlagen.",
-    "copyLink": "Link kopieren",
     "linkKit": "Verknüpfungspaket",
     "copyBody": "body.cip179 kopieren",
     "copyContext": "@context kopieren",
     "submitAnchor": "Veröffentliche anschließend deinen Anker und reiche die Aktion mit deinem üblichen Tool ein (zum Beispiel GovTool).",
     "kitUnavailable": "Das Verknüpfungspaket ist noch nicht verfügbar. Warte, bis die Umfrage indexiert wurde, und prüfe erneut.",
-    "published": "Umfrage veröffentlicht",
-    "viewSurvey": "Umfrage ansehen",
-    "submitted": "Umfrage eingereicht. Bestätigung wird erwartet.",
     "backToReview": "Zurück zur Überprüfung",
     "offlineSurvey": "Die Umfrage wird erst veröffentlicht, wenn die Blockchain die signierte Transaktion bestätigt.",
     "offlineSurveyTitle": "Deine Umfrage signieren"
@@ -7619,7 +7667,8 @@
       "donations": "Meine Spenden",
       "source": "Quellcode",
       "support": "Hilfe",
-      "translate": "Beim Übersetzen helfen"
+      "translate": "Beim Übersetzen helfen",
+      "roadmap": "Was wir bauen"
     },
     "descriptions": {
       "directory": "DReps suchen und vergleichen",
@@ -7651,5 +7700,336 @@
       "support": "Hilfe erhalten",
       "translate": "Übersetzungen prüfen"
     }
+  },
+  "transactionPage": {
+    "metaTitle": "Transaktionsbestätigung",
+    "status": {
+      "checking": "Wird geprüft",
+      "waiting": "Wartet",
+      "held": "Wird nach der vorherigen gesendet",
+      "slow": "Dauert länger",
+      "block": "In einem Block",
+      "settled": "Abgeschlossen",
+      "refused": "Nicht akzeptiert",
+      "dropped": "Nicht gesendet",
+      "unknown": "Prüfung nicht möglich"
+    },
+    "body": {
+      "checking": "Wir fragen die Blockchain nach dieser Transaktion.",
+      "waiting": "Cardano nimmt sie in einen der nächsten Blöcke auf, meist in weniger als einer Minute.",
+      "block": "Sie ist erfasst. Du kannst die Seite jetzt verlassen. Mit jedem neuen Block lässt sich der Eintrag schwerer rückgängig machen.",
+      "settled": "Sie liegt {count} Blöcke tief. Du musst nichts weiter tun.",
+      "slow": "Sie kann noch ausgeführt werden, sende sie also bitte nicht erneut. Wir prüfen weiter.",
+      "refused": "Das Netzwerk hat die Transaktion nicht akzeptiert, daher wurde keine Gebühr erhoben.",
+      "unknown": "Das sagt nichts über die Transaktion selbst aus. Wir versuchen es weiter."
+    },
+    "publicBody": {
+      "block": "Sie ist erfasst. Mit jedem neuen Block lässt sich der Eintrag schwerer rückgängig machen.",
+      "settled": "Sie liegt {count} Blöcke tief.",
+      "slow": "Sie ist noch in keinem Block. Wir prüfen weiter."
+    },
+    "lastKnown": "Zuletzt bekannt: {status}",
+    "kept": {
+      "poll": "Deine Antworten sind noch da.",
+      "vote": "Dein Stimmzettel und deine veröffentlichte Begründung sind noch da.",
+      "batch": "Diese Stimmen sind noch auf deinem Stimmzettel.",
+      "survey": "Dein Entwurf ist noch da.",
+      "cancellation": "Deine Umfrage ist noch offen."
+    },
+    "retry": {
+      "sign": "Prüfen und erneut signieren",
+      "ballot": "Stimmzettel öffnen"
+    },
+    "progress": "Transaktionsfortschritt",
+    "settledAt": "Abgeschlossen bei {total}",
+    "blockEarlier": "Früherer Block",
+    "blockLater": "Neuerer Block",
+    "blockNumber": "Block Nr. {height, number}",
+    "slot": {
+      "waiting": "Wartet auf den nächsten Block",
+      "slow": "Wartet weiter auf einen Block",
+      "recorded": "Hier erfasst",
+      "settled": "Hier abgeschlossen"
+    },
+    "chip": {
+      "public": "Diese Transaktion",
+      "poll": "Deine Antwort",
+      "vote": "Deine Stimme",
+      "batch": "Deine Stimmen",
+      "delegation": "Deine Delegation",
+      "registration": "Deine Registrierung",
+      "retirement": "Dein Rücktritt",
+      "survey": "Deine Umfrage",
+      "cancellation": "Dein Abbruch",
+      "profile": "Deine Profiländerung",
+      "rationale": "Deine Begründung"
+    },
+    "lost": "{count, plural, one {Transaktion {list} ist nicht auf der Blockchain angekommen. Ihre Stimmen sind noch auf deinem Stimmzettel.} other {Die Transaktionen {list} sind nicht auf der Blockchain angekommen. Ihre Stimmen sind noch auf deinem Stimmzettel.}}",
+    "leave": "Du kannst diese Seite verlassen. Eine kleine Verfolgung begleitet dich bis zum Abschluss, und dieser Link funktioniert weiter.",
+    "heading": {
+      "next": "Wie es weitergeht",
+      "while": "Während du wartest"
+    },
+    "next": {
+      "results": {
+        "label": "Deine Antwort in den Ergebnissen ansehen",
+        "hint": "Erscheint, sobald der Umfrageindex aktualisiert ist"
+      },
+      "anotherPoll": {
+        "label": "Eine weitere offene Umfrage beantworten",
+        "hint": "Jetzt für deine Rolle offen"
+      },
+      "timeline": {
+        "label": "Zu deiner Zeitleiste",
+        "hint": "Deine Stimmen, Umfragen und Delegation"
+      },
+      "nextVote": {
+        "label": "Über die nächste Aktion abstimmen",
+        "hint": "{count, plural, one {# braucht noch deine Stimme} other {# brauchen noch deine Stimme}}"
+      },
+      "tally": {
+        "label": "Aktuellen Stand ansehen",
+        "hint": "Für diese Governance-Aktion"
+      },
+      "drepTimeline": {
+        "label": "Deine DRep-Zeitleiste ansehen",
+        "hint": "Hier lesen es deine Delegierenden"
+      },
+      "ballot": {
+        "label": "Zurück zu deinem Stimmzettel",
+        "hint": "Sieh, welche Aktionen noch deine Stimme brauchen"
+      },
+      "delegateTimeline": {
+        "label": "So stimmt {name} ab",
+        "hint": "Zeitleiste und Begründungen"
+      },
+      "voterPage": {
+        "label": "Zu deiner Wählerseite",
+        "hint": "Dein Delegationsverlauf"
+      },
+      "openActions": {
+        "label": "Offene Governance-Aktionen verfolgen",
+        "hint": "Worüber gerade abgestimmt wird"
+      },
+      "drepProfile": {
+        "label": "Dein DRep-Profil öffnen",
+        "hint": "Aktualisiert sich, sobald der DRep-Index nachzieht"
+      },
+      "votingCenter": {
+        "label": "Zum Voting Center",
+        "hint": "Sieh, was deine Stimme braucht"
+      },
+      "note": {
+        "label": "Eine Notiz schreiben",
+        "hint": "Stell dich den Delegierenden vor"
+      },
+      "copySurvey": {
+        "label": "Umfragelink kopieren",
+        "hint": "Teile ihn mit den Menschen, die antworten sollen"
+      },
+      "openSurvey": {
+        "label": "Umfrage öffnen",
+        "hint": "Erscheint, sobald der Umfrageindex aktualisiert ist"
+      },
+      "linkSurvey": {
+        "label": "Mit einer Governance-Aktion verknüpfen",
+        "hint": "Damit Abstimmende sie finden"
+      },
+      "chooseDrep": {
+        "label": "Einen DRep für deine Delegation wählen",
+        "hint": "Vergleiche Abstimmungen und Begründungen"
+      },
+      "cancelledSurvey": {
+        "label": "Abgebrochene Umfrage öffnen",
+        "hint": "Erscheint als abgebrochen, sobald der Umfrageindex aktualisiert ist"
+      },
+      "allSurveys": {
+        "label": "Alle Umfragen ansehen",
+        "hint": "Sieh, was gerade offen ist"
+      },
+      "newSurvey": {
+        "label": "Neue Umfrage erstellen",
+        "hint": "Beginne mit deinen Änderungen von vorn"
+      },
+      "action": {
+        "label": "Governance-Aktion öffnen",
+        "hint": "Deine Begründung erscheint, sobald der Abstimmungsindex aktualisiert ist"
+      }
+    },
+    "receipt": {
+      "title": "Beleg",
+      "survey": "Umfrage",
+      "answeredAs": "Beantwortet als",
+      "answer": "Deine Antwort",
+      "sealed": "Versiegelt, bis die Umfrage ihre Antworten öffnet",
+      "action": "Governance-Aktion",
+      "votingAs": "Abgestimmt als",
+      "vote": "Deine Stimme",
+      "withRationale": "{choice}, mit Begründung",
+      "voteCount": "{count, plural, one {# Stimme} other {# Stimmen}}",
+      "newDrep": "Neuer DRep",
+      "before": "Vorher",
+      "nobody": "Kein DRep",
+      "drep": "DRep",
+      "deposit": "Erstattungsfähige Kaution",
+      "questions": "Fragen",
+      "network": "Netzwerk",
+      "block": "Blocknummer",
+      "time": "Zeit",
+      "transaction": "Transaktion",
+      "numbered": "Transaktion {index}",
+      "copy": "Transaktions-ID kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren fehlgeschlagen",
+      "view": "Auf {explorer} ansehen"
+    },
+    "role": {
+      "drep": "DRep",
+      "spo": "Stake-Pool-Betreiber",
+      "committee": "Ausschussmitglied",
+      "stakeholder": "Stake-Berechtigte",
+      "keyholder": "Schlüsselinhaber"
+    },
+    "choice": {
+      "yes": "Ja",
+      "no": "Nein",
+      "abstain": "Enthaltung"
+    }
+  },
+  "transactionTracker": {
+    "label": "Transaktionsverfolgung",
+    "checking": "Transaktion wird geprüft",
+    "slow": "Das dauert länger als üblich",
+    "unknown": "Wir können die Blockchain gerade nicht abfragen",
+    "several": "{count, plural, one {# Transaktion läuft} other {# Transaktionen laufen}}",
+    "open": "Bestätigungsseite öffnen",
+    "hide": "Verfolgung ausblenden",
+    "showAll": "Alle Transaktionen anzeigen",
+    "count": {
+      "waiting": "Warten auf einen Block",
+      "slow": "Noch in keinem Block",
+      "block": "{count} von {total} Bestätigungen",
+      "settled": "{total} Bestätigungen, abgeschlossen",
+      "refused": "Nicht auf der Blockchain"
+    },
+    "title": {
+      "public": {
+        "waiting": "Warten auf einen Block",
+        "block": "Diese Transaktion ist auf der Blockchain",
+        "settled": "Diese Transaktion ist abgeschlossen"
+      },
+      "poll": {
+        "waiting": "Deine Antwort wird gesendet",
+        "block": "Deine Antwort ist auf der Blockchain",
+        "settled": "Deine Antwort ist abgeschlossen",
+        "refused": "Deine Antwort wurde nicht erfasst"
+      },
+      "vote": {
+        "waiting": "Deine Stimme wird gesendet",
+        "block": "Deine Stimme ist auf der Blockchain",
+        "settled": "Deine Stimme ist abgeschlossen",
+        "refused": "Deine Stimme wurde nicht erfasst"
+      },
+      "batch": {
+        "waiting": "{count, plural, one {Deine Stimme wird gesendet} other {Deine # Stimmen werden gesendet}}",
+        "block": "{count, plural, one {Deine Stimme ist auf der Blockchain} other {Deine # Stimmen sind auf der Blockchain}}",
+        "settled": "{count, plural, one {Deine Stimme ist abgeschlossen} other {Deine # Stimmen sind abgeschlossen}}",
+        "refused": "Deine Stimmen wurden nicht erfasst",
+        "partial": "Einige Stimmen wurden nicht erfasst"
+      },
+      "delegation": {
+        "waiting": "Deine Delegation wird gesendet",
+        "block": "Du delegierst jetzt an {name}",
+        "settled": "Deine Delegation ist abgeschlossen"
+      },
+      "registration": {
+        "waiting": "Deine Registrierung wird gesendet",
+        "block": "Du bist ein registrierter DRep",
+        "settled": "Deine Registrierung ist abgeschlossen"
+      },
+      "retirement": {
+        "waiting": "Dein Rücktritt wird gesendet",
+        "block": "Du bist kein registrierter DRep mehr",
+        "settled": "Dein Rücktritt ist abgeschlossen"
+      },
+      "survey": {
+        "waiting": "Deine Umfrage wird veröffentlicht",
+        "block": "Deine Umfrage ist auf der Blockchain",
+        "settled": "Deine Umfrage ist abgeschlossen veröffentlicht",
+        "refused": "Deine Umfrage wurde nicht veröffentlicht"
+      },
+      "cancellation": {
+        "waiting": "Deine Umfrage wird abgebrochen",
+        "block": "Deine Umfrage ist abgebrochen",
+        "settled": "Der Abbruch ist abgeschlossen",
+        "refused": "Deine Umfrage wurde nicht abgebrochen"
+      },
+      "profile": {
+        "waiting": "Deine Profiländerung wird gesendet",
+        "block": "Deine Profiländerung ist auf der Blockchain",
+        "settled": "Deine Profiländerung ist abgeschlossen"
+      },
+      "rationale": {
+        "waiting": "Deine Begründung wird gesendet",
+        "block": "Deine Begründung ist auf der Blockchain",
+        "settled": "Deine Begründung ist abgeschlossen"
+      }
+    }
+  },
+  "roadmapPage": {
+    "title": "So entsteht 1694.io",
+    "lead": "Was neu ist, was als Nächstes kommt und wie die Arbeit vorangeht.",
+    "latestRelease": "Neueste Version",
+    "releasedOn": "<link>{name}</link> am {date}",
+    "updated": "Zahlen aktualisiert am {date}",
+    "period": "Zeitraum",
+    "days": "{count, plural, one {# Tag} other {# Tage}}",
+    "allTime": "Gesamter Zeitraum",
+    "lastDays": "{count, plural, one {Letzter Tag} other {Letzte # Tage}}",
+    "newFigure": "Neue Funktionen und Verbesserungen",
+    "fixes": "Korrekturen",
+    "closed": "Geschlossene Wünsche und Aufgaben",
+    "median": "{days, plural, one {Die Hälfte wurde innerhalb von # Tag geschlossen} other {Die Hälfte wurde innerhalb von # Tagen geschlossen}}",
+    "releases": "Versionen",
+    "whatsNew": "Was ist neu",
+    "new": "Neu {count}",
+    "fixed": "Behoben {count}",
+    "changeKind": "Art der Änderung",
+    "noChanges": "In diesem Zeitraum wurde nichts abgeschlossen.",
+    "working": "Woran wir arbeiten",
+    "openNow": "{count, plural, one {Derzeit # offen.} other {Derzeit # offen.}} Suchen Sie, ob Ihr Anliegen schon dabei ist.",
+    "search": "Offene Arbeiten durchsuchen",
+    "status": "Stand",
+    "all": "Alle",
+    "progress": "In Arbeit",
+    "review": "In Prüfung",
+    "planned": "Geplant",
+    "found": "{count, plural, one {# Ergebnis} other {# Ergebnisse}}",
+    "noWork": "Keine passende offene Arbeit. Sie können es uns melden.",
+    "showMore": "Mehr anzeigen",
+    "milestones": "Meilensteine",
+    "milestoneProgress": "{closed} von {total} erledigt",
+    "noMilestones": "Derzeit keine offenen Meilensteine.",
+    "pace": "Tempo",
+    "paceLead": "Abgeschlossene Funktionen und Korrekturen",
+    "flow": "Geöffnet und geschlossen",
+    "flowLead": "Wünsche und Aufgaben",
+    "newSeries": "Neu",
+    "fixedSeries": "Behoben",
+    "openedSeries": "Geöffnet",
+    "closedSeries": "Geschlossen",
+    "starting": "Ab",
+    "checks": "Versionsprüfungen",
+    "checksPassed": "{passed} von {total} automatischen Prüfungen vor der Veröffentlichung bestanden.",
+    "passed": "Bestanden",
+    "failed": "Nicht bestanden",
+    "noChecks": "In diesem Zeitraum wurde keine Prüfung abgeschlossen.",
+    "latestReleases": "Neueste Versionen",
+    "loading": "Projektzahlen werden geladen…",
+    "unavailableTitle": "Projektzahlen sind nicht verfügbar",
+    "unavailable": "Versuchen Sie es in ein paar Minuten erneut. Meldungen können Sie weiterhin senden.",
+    "retry": "Erneut versuchen",
+    "note": "Die Zahlen stammen aus dem öffentlichen Projekt 1694.io. Neu und Behoben werden nach dem Titel jeder Änderung gezählt, interne Arbeiten sind daher nicht enthalten. Die Titel sind auf Englisch.",
+    "showNumbers": "Zahlen anzeigen"
   }
 }

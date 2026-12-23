@@ -25,6 +25,12 @@ export type OfflineVote = {
   rationale: { url: string; hash: string } | null;
   includeSurvey: boolean;
 };
+/** Signed transactions as a receipt keeps them. */
+export const sentVotes = (transactions: readonly SigningTransaction[]) =>
+  transactions.map(({ txHash, votes }) => ({
+    hash: txHash,
+    actions: votes.map(({ action }) => action),
+  }));
 const sponsorRefusals = [
   'sponsorship_limit_reached',
   'sponsorship_unavailable',
@@ -53,7 +59,7 @@ export function DrepOfflineSigning({
   credential: string;
   votes: OfflineVote[];
   onBack: () => void;
-  onSent?: (txHashes: string[]) => void;
+  onSent: (transactions: SigningTransaction[]) => void;
 }) {
   const t = useTranslations('votingCenter.offlineSigning');
   const [batch, setBatch] = useState<SigningBatch>();
@@ -128,7 +134,7 @@ export function DrepOfflineSigning({
       if (transactions.length && transactions.every(sent)) {
         if (!reported.current) {
           reported.current = true;
-          onSent?.(transactions.map((tx) => tx.txHash));
+          onSent(transactions);
         }
         return;
       }

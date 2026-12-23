@@ -112,7 +112,7 @@ Title **Surveys**, one sentence: "Surveys and polls recorded on Cardano under CI
 
 A survey with more than four questions opens the first card and folds the rest to one line per role ("DReps: East leads with 66.7%"), with **Open all questions**. When there are no figures to show, the questions and their options are listed as asked.
 
-**Answering is unchanged** by this layout. **Answer this survey** opens the form of section 8.2 above the results, with the header facts in a row above the form. After the answer is confirmed the form closes and focus moves to the receipt in **Who answered**.
+**Answering is unchanged** by this layout. **Answer this survey** opens the form of section 8.2 above the results, with the header facts in a row above the form. A sent answer opens its own confirmation page (#820), and **Who answered** shows its receipt once it is on chain.
 
 | State | What the page shows |
 |---|---|

@@ -13,6 +13,9 @@ vi.mock('@/components/atoms/Header', () => ({
     throw new Promise(() => {});
   },
 }));
+vi.mock('@/components/reports/ReportProvider', () => ({
+  ReportProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
+}));
 vi.mock('@/components/layout/FooterWithFeedback', () => ({
   FooterWithFeedback: () => <footer>Footer</footer>,
 }));

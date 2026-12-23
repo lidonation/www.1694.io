@@ -37,11 +37,13 @@ describe('recurring jobs', () => {
     const budgetSnapshots = queue();
     const walletLinkProof = queue();
     const budgetUpstreamSync = queue();
+    const projectActivity = queue();
     const service = new JobSchedulerService(
       budgetSnapshots,
       walletLinkProof,
       budgetUpstreamSync,
       queue(),
+      projectActivity,
       opener().open,
     );
     await service.scheduleRecurringJobs();
@@ -65,6 +67,12 @@ describe('recurring jobs', () => {
         '0 * * * *',
         'budget-upstream-sync-job',
       ],
+      [
+        projectActivity,
+        'project-activity-recurring',
+        '10,40 * * * *',
+        'project-activity-job',
+      ],
     ] as const) {
       expect(mock.upsertJobScheduler).toHaveBeenCalledTimes(2);
       expect(mock.upsertJobScheduler).toHaveBeenCalledWith(
@@ -80,6 +88,7 @@ describe('recurring jobs', () => {
     const service = new JobSchedulerService(
       queue(),
       wallet,
+      queue(),
       queue(),
       queue(),
       opener().open,
@@ -119,6 +128,7 @@ describe('recurring jobs', () => {
       wallet,
       queue(),
       queue(),
+      queue(),
       opener().open,
     ).scheduleRecurringJobs();
     expect(wallet.removeJobScheduler.mock.calls).toEqual([['dropped']]);
@@ -137,6 +147,7 @@ describe('recurring jobs', () => {
         wallet,
         queue(),
         queue(),
+        queue(),
         opener().open,
       ).scheduleRecurringJobs(),
     ).rejects.toThrow('redis down');
@@ -151,6 +162,7 @@ describe('recurring jobs', () => {
   it('removes the scheduler of every retired chain-sync queue and closes it', async () => {
     const { open, opened } = opener();
     const service = new JobSchedulerService(
+      queue(),
       queue(),
       queue(),
       queue(),
@@ -180,6 +192,7 @@ describe('recurring jobs', () => {
       walletLinkProof,
       budgetUpstreamSync,
       queue(),
+      queue(),
       open,
     );
     await service.onModuleInit();
@@ -201,6 +214,7 @@ it.each([undefined, 'false', '1'])(
       queue(),
       wallet,
       budget,
+      queue(),
       queue(),
       opener().open,
     ).scheduleRecurringJobs();

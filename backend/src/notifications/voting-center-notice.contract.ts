@@ -4,7 +4,9 @@ export type Choice = 'Yes' | 'No' | 'Abstain';
 export type CountedAnswer = { choice: Choice; responseId: string };
 export type Action = {
   id: string;
+  /** Empty when the action has none; the notice then says so in the reader's language. */
   title: string;
+  /** The public action type, such as `treasury-withdrawal`. */
   type: string;
   expiry: number;
 };

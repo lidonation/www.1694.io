@@ -1,15 +1,17 @@
 'use client';
 import { DateValue } from '@/components/formatting/Values';
 
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { useGovernanceSession } from '@/components/votingCenter/useVotingCenter';
+import { rememberNotificationLanguage } from '@/hooks/notificationSession';
 import { useNotificationRole } from '@/hooks/useNotificationRole';
 import {
   markVotingCenterNotification,
   useVotingCenterNotifications,
 } from '@/hooks/useVotingCenterNotifications';
 import type { GovernanceSession } from '@/auth/governanceSession';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Popover,
   PopoverContent,
@@ -25,6 +27,7 @@ import { Button as UiButton } from '@ui-sdk/react/button';
 import { cx } from '@/components/ui/classes';
 import { shortenDRepId } from '@/lib/drepListIdentity';
 import { DRepAvatar } from '@/components/dreps/DRepAvatar';
+import { useNoticeText } from '@/components/notifications/noticeContent';
 import {
   followedVote,
   groupInbox,
@@ -57,6 +60,23 @@ function PlainMessage({ children }: { children?: string }) {
 const NotificationMarkdown = lazy(() =>
   import('react-markdown').catch(() => ({ default: PlainMessage })),
 );
+
+function noticeLink(href: string, label: ReactNode, key: string) {
+  return (
+    <PopoverClose
+      key={key}
+      render={
+        href.startsWith('/') ? (
+          <LocaleLink href={href} className={focusRing} />
+        ) : (
+          <a href={href} className={focusRing} />
+        )
+      }
+    >
+      {label}
+    </PopoverClose>
+  );
+}
 
 export default function NotificationDrawer() {
   const {
@@ -124,6 +144,7 @@ function NotificationDropdown({
   recheckSession: () => void;
 }) {
   const t = useTranslations('notificationMenu');
+  const noticeText = useNoticeText(noticeLink);
   const { openModal } = useModals();
   const { addErrorAlert } = useGlobalNotifications();
   const [pending, setPending] = useState(false);
@@ -211,7 +232,7 @@ function NotificationDropdown({
         disabled={pending}
         focusableWhenDisabled
         aria-label={t(item.isRead ? 'markUnreadItem' : 'markReadItem', {
-          title: item.title,
+          title: noticeText(item)?.title ?? item.title,
         })}
         title={t(item.isRead ? 'markUnread' : 'markRead')}
         onClick={() => mark([item.id], !item.isRead)}
@@ -269,6 +290,7 @@ function NotificationDropdown({
   );
 
   function notification(item: Notification, vote: FollowedVote | null) {
+    const notice = vote ? null : noticeText(item);
     return (
       <li key={item.id} className={cx(row, !item.isRead && unreadRow)}>
         {vote ? (
@@ -294,6 +316,16 @@ function NotificationDropdown({
                 action: () => actionLink(vote.action, vote.title),
               })}
             </p>
+          ) : notice ? (
+            <>
+              <p className="type-body-small font-semibold break-words">
+                {notice.title}
+              </p>
+              <div className="type-body-small text-text-secondary break-words [&_a]:underline">
+                <p>{notice.body}</p>
+                {notice.open && <p>{notice.open}</p>}
+              </div>
+            </>
           ) : (
             <>
               <p className="type-body-small font-semibold break-words">
@@ -639,6 +671,8 @@ function EmptyInbox({
   fallback: React.ReactNode;
 }) {
   const t = useTranslations('notificationMenu');
+  const locale = useLocale();
+  const client = useQueryClient();
   const query = useNotificationSubscriptions(session);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -655,7 +689,8 @@ function EmptyInbox({
     setPending(true);
     setFailed(false);
     try {
-      await updateNotificationSubscription(drep, false, session);
+      await updateNotificationSubscription(drep, false, session, locale);
+      rememberNotificationLanguage(client, session, locale);
       await query.refetch({ throwOnError: true });
       setFollowed(true);
     } catch {

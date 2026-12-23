@@ -9,6 +9,7 @@ import { BudgetUpstreamVotersWorker } from './budget-upstream-voters/budget-upst
 import { BudgetSnapshotWorker } from './budget-snapshots/budget-snapshot.worker';
 import { Module } from '@nestjs/common';
 import { SitemapWorker } from './sitemap/sitemap.worker';
+import { ProjectActivityWorker } from './project-activity/project-activity.worker';
 import { HttpClientModule } from './common/http/shared/http-client.module';
 import { UPSTREAM_TTLS } from './common/http/upstream-ttls';
 import { BullModule } from '@nestjs/bullmq';
@@ -60,6 +61,7 @@ import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
     }),
     BullModule.registerQueue({ name: Queues.BUDGET_SNAPSHOTS }),
     BullModule.registerQueue({ name: Queues.SITEMAP }),
+    BullModule.registerQueue({ name: Queues.PROJECT_ACTIVITY }),
     BullModule.registerQueue({ name: Queues.WALLET_LINK_PROOF }),
     BullModule.registerQueue({ name: Queues.BUDGET_UPSTREAM_SYNC }),
     BullModule.registerQueue({ name: Queues.BUDGET_UPSTREAM_VOTERS }),
@@ -84,11 +86,16 @@ import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
       name: Queues.SITEMAP,
       adapter: BullMQAdapter,
     }),
+    BullBoardModule.forFeature({
+      name: Queues.PROJECT_ACTIVITY,
+      adapter: BullMQAdapter,
+    }),
     databaseModule(),
   ],
   providers: [
     BudgetSnapshotWorker,
     SitemapWorker,
+    ProjectActivityWorker,
     WalletLinkProofWorker,
     BudgetUpstreamSyncStore,
     CertifiedFreezeStore,

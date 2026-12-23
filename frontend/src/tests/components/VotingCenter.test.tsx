@@ -1,3 +1,9 @@
+import { TransactionTracker } from '@/components/transactions/TransactionTracker';
+import {
+  findReceipt,
+  saveReceipt,
+  updateTransaction,
+} from '@/lib/transactions/receipts';
 import { walkBatch } from './votingCenter/walkBatch';
 import * as governanceSession from '@/auth/governanceSession';
 import {
@@ -1957,188 +1963,81 @@ test('a rationale published in the vote dialog is kept, and a preset donation re
   }
 });
 
-test('an uncertain submission survives reopening, checks only its original hash, and unlocks re-voting after confirmation', async () => {
-  api.session = { role: 'drep', credential: drep };
-  const actionRef = `${hash(1)}#0`;
-  const scope = { credential: drep, actionRef, network: CONFIGURED_NETWORK_ID };
-  const original = hash(8);
-  writeVoteReceipt(scope, {
-    hash: original,
-    survey: true,
+const pendingScope = {
+  credential: drep,
+  actionRef: `${hash(1)}#0`,
+  network: CONFIGURED_NETWORK_ID,
+};
+const pendingVote = (signedAt = Date.now()) =>
+  writeVoteReceipt(pendingScope, {
+    hash: hash(8),
+    survey: false,
     choice: 'yes',
     accepted: false,
-    signedAt: Date.now(),
+    signedAt,
   });
-  const get = api.get.getMockImplementation()!;
-  let resolveLookup!: (value: {
-    data: { txHash: string; state: string };
-  }) => void;
-  const lookup = vi
-    .fn()
-    .mockImplementationOnce(
-      () =>
-        new Promise((resolve) => {
-          resolveLookup = resolve;
-        }),
-    )
-    .mockResolvedValue({ data: { txHash: original, state: 'confirmed' } });
-  api.get.mockImplementation((url) =>
-    url.startsWith('/voting-center/fees/') ? lookup(url) : get(url),
-  );
+const openAction = () =>
   renderPage(
-    <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
+    <VotingCenterAction
+      id={canonicalGovernanceActionId(pendingScope.actionRef)!}
+    />,
   );
-  fireEvent.click(
-    await screen.findByRole('button', { name: 'View vote submission' }),
-  );
+
+test('a vote on its way leads to its page instead of a second vote, and landing unlocks re-voting', async () => {
+  api.session = { role: 'drep', credential: drep };
+  pendingVote();
+  saveReceipt({
+    fees: true,
+    transactions: [{ hash: hash(8), actions: [pendingScope.actionRef] }],
+    subject: {
+      kind: 'vote',
+      action: pendingScope.actionRef,
+      title: 'Action 1',
+      choice: 'yes',
+      rationale: false,
+      credential: drep,
+    },
+  });
+  openAction();
   expect(
-    await screen.findByText('Checking whether your vote was submitted'),
-  ).toBeVisible();
-  const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 46_000);
-  try {
-    await act(async () =>
-      resolveLookup({ data: { txHash: original, state: 'pending' } }),
-    );
-  } finally {
-    clock.mockRestore();
-  }
-  fireEvent.click(await screen.findByRole('button', { name: 'Check again' }));
-  expect(
-    await screen.findByText('Recorded vote and survey answer: Yes.'),
-  ).toBeVisible();
-  expect(lookup.mock.calls).toEqual([
-    [`/voting-center/fees/${original}`],
-    [`/voting-center/fees/${original}`],
-  ]);
+    await screen.findByRole('link', { name: 'View vote submission' }),
+  ).toHaveAttribute('href', `/en/transactions/${hash(8)}`);
+  expect(screen.queryByRole('button', { name: 'Vote now' })).toBeNull();
   expect(api.post).not.toHaveBeenCalled();
-  const dialog = screen.getByRole('dialog');
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Change your vote' }));
+  act(() => {
+    writeVoteReceipt(pendingScope, null);
+    updateTransaction(hash(8), { handled: 'landed' });
+  });
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Change your vote' }),
+  );
   fireEvent.click(screen.getByRole('radio', { name: 'No' }));
   await vi.waitFor(() =>
     expect(screen.getByRole('button', { name: 'Vote now' })).toBeEnabled(),
   );
 });
 
-test.each([
-  ['submitted', { data: { txHash: hash(8), state: 'submitted' } }],
-  ['missing', failed(404)],
-])(
-  'a %s submission past its TTL clears the receipt so the DRep can vote again',
-  async (_, lookup) => {
-    api.session = { role: 'drep', credential: drep };
-    const actionRef = `${hash(1)}#0`;
-    const scope = {
-      credential: drep,
-      actionRef,
-      network: CONFIGURED_NETWORK_ID,
-    };
-    writeVoteReceipt(scope, {
-      hash: hash(8),
-      survey: false,
-      choice: 'yes',
-      accepted: true,
-      signedAt: Date.now() - 16 * 60_000,
-    });
-    const get = api.get.getMockImplementation()!;
-    api.get.mockImplementation((url) => {
-      if (url.startsWith('/voting-center/fees/'))
-        return 'data' in lookup
-          ? Promise.resolve(lookup)
-          : Promise.reject(lookup);
-      if (url.endsWith('/vote'))
-        return Promise.resolve({
-          data: {
-            survey: null,
-            sponsorship: { available: true, used: 0, limit: 10 },
-          },
-        });
-      return get(url);
-    });
-    renderPage(
-      <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
-    );
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'View vote submission' }),
-    );
-    expect(
-      await screen.findByText('Your earlier vote did not reach the chain'),
-    ).toBeVisible();
-    expect(readVoteReceipt(scope)).toBeNull();
-    expect(
-      await screen.findByRole('button', { name: 'Your choice' }),
-    ).toBeInTheDocument();
-    expect(api.post).not.toHaveBeenCalled();
+test('a vote past its validity window no longer stands in the way', async () => {
+  api.session = { role: 'drep', credential: drep };
+  pendingVote(Date.now() - 16 * 60_000);
+  openAction();
+  expect(
+    await screen.findByRole('button', { name: 'Vote now' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole('link', { name: 'View vote submission' }),
+  ).toBeNull();
+});
+
+const inBlock = {
+  data: {
+    state: 'on_chain',
+    block: { hash: hash(9), height: 100, time: 1_798_000_000 },
+    confirmations: 1,
   },
-);
+};
 
-test('a submission the server reports as expired clears the receipt before the local window ends', async () => {
-  api.session = { role: 'drep', credential: drep };
-  const actionRef = `${hash(1)}#0`;
-  const scope = { credential: drep, actionRef, network: CONFIGURED_NETWORK_ID };
-  writeVoteReceipt(scope, {
-    hash: hash(8),
-    survey: false,
-    choice: 'yes',
-    accepted: true,
-    signedAt: Date.now() - 8 * 60_000,
-  });
-  const get = api.get.getMockImplementation()!;
-  api.get.mockImplementation((url) => {
-    if (url.startsWith('/voting-center/fees/'))
-      return Promise.resolve({ data: { txHash: hash(8), state: 'expired' } });
-    if (url.endsWith('/vote'))
-      return Promise.resolve({
-        data: {
-          survey: null,
-          sponsorship: { available: true, used: 0, limit: 10 },
-        },
-      });
-    return get(url);
-  });
-  renderPage(
-    <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
-  );
-  fireEvent.click(
-    await screen.findByRole('button', { name: 'View vote submission' }),
-  );
-  expect(
-    await screen.findByText('Your earlier vote did not reach the chain'),
-  ).toBeVisible();
-  expect(readVoteReceipt(scope)).toBeNull();
-  expect(api.post).not.toHaveBeenCalled();
-});
-
-test('a recent unconfirmed submission stays uncertain instead of expiring', async () => {
-  api.session = { role: 'drep', credential: drep };
-  const actionRef = `${hash(1)}#0`;
-  const scope = { credential: drep, actionRef, network: CONFIGURED_NETWORK_ID };
-  writeVoteReceipt(scope, {
-    hash: hash(8),
-    survey: false,
-    choice: 'yes',
-    accepted: false,
-    signedAt: Date.now() - 60_000,
-  });
-  const get = api.get.getMockImplementation()!;
-  api.get.mockImplementation((url) =>
-    url.startsWith('/voting-center/fees/')
-      ? Promise.reject(failed(404))
-      : get(url),
-  );
-  renderPage(
-    <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
-  );
-  fireEvent.click(
-    await screen.findByRole('button', { name: 'View vote submission' }),
-  );
-  expect(
-    await screen.findByText('Checking whether your vote was submitted'),
-  ).toBeVisible();
-  expect(readVoteReceipt(scope)?.hash).toBe(hash(8));
-});
-
-test('declining group two preserves five confirmed votes and retries only the final three', async () => {
+test('declining group two follows the five sent votes and retries only the final three', async () => {
   const credential = drep;
   const identity = vi
     .spyOn(governanceSession, 'readGovernanceIdentity')
@@ -2160,6 +2059,7 @@ test('declining group two preserves five confirmed votes and retries only the fi
   api.get.mockImplementation((url: string) => {
     if (url.endsWith('/queue'))
       return Promise.resolve({ data: { ...queue, actions } });
+    if (url.includes('/misc/tx/')) return Promise.resolve(inBlock);
     if (url.includes('/fees/'))
       return Promise.resolve({
         data: { txHash: url.split('/').at(-1), state: 'confirmed' },
@@ -2227,7 +2127,12 @@ test('declining group two preserves five confirmed votes and retries only the fi
     throw new Error(`unexpected ${url}`);
   });
   try {
-    const { container } = renderPage(<VotingCenter />);
+    const { container } = renderPage(
+      <>
+        <VotingCenter />
+        <TransactionTracker />
+      </>,
+    );
     fireEvent.click(
       await screen.findByRole('button', { name: /Review ballot/ }),
     );
@@ -2250,9 +2155,12 @@ test('declining group two preserves five confirmed votes and retries only the fi
         { timeout: 10000 },
       ),
     ).toBeVisible();
-    expect(
-      await signingDialog.findByText('Confirmed', {}, { timeout: 10000 }),
-    ).toBeVisible();
+    await vi.waitFor(() =>
+      expect(findReceipt(hash(101))?.transactions).toMatchObject([
+        { handled: 'landed' },
+        { unsent: 'dropped' },
+      ]),
+    );
     expect(
       actions.map(({ action }) => savedChoice(credential, action)),
     ).toEqual([null, null, null, null, null, 'yes', 'yes', 'yes']);
@@ -2263,9 +2171,13 @@ test('declining group two preserves five confirmed votes and retries only the fi
     fireEvent.click(
       await screen.findByRole('button', { name: 'Sign all transactions' }),
     );
-    expect(
-      await signingDialog.findByText('Confirmed', {}, { timeout: 10000 }),
-    ).toBeVisible();
+    await vi.waitFor(() =>
+      expect(findReceipt(hash(103))?.transactions[0].handled).toBe('landed'),
+    );
+    expect(api.push.mock.calls.map(([href]) => href)).toEqual([
+      `/en/transactions/${hash(101)}`,
+      `/en/transactions/${hash(103)}`,
+    ]);
     const refs = actions.map(({ action }) => action);
     expect(built).toEqual([refs.slice(0, 5), refs.slice(5), refs.slice(5)]);
     expect(submitted).toEqual([hash(101), hash(103)]);
@@ -2276,7 +2188,7 @@ test('declining group two preserves five confirmed votes and retries only the fi
   }
 }, 30000);
 
-test('a confirmed transaction reads as confirmed even when the ballot cannot be updated, and review counts votes, not transactions', async () => {
+test('a landed batch is followed even when the ballot cannot be updated, and review counts votes, not transactions', async () => {
   const credential = drep;
   const identity = vi
     .spyOn(governanceSession, 'readGovernanceIdentity')
@@ -2297,6 +2209,7 @@ test('a confirmed transaction reads as confirmed even when the ballot cannot be 
   api.get.mockImplementation((url: string) => {
     if (url.endsWith('/queue'))
       return Promise.resolve({ data: { ...queue, actions } });
+    if (url.includes('/misc/tx/')) return Promise.resolve(inBlock);
     if (url.includes('/fees/'))
       return Promise.resolve({
         data: { txHash: url.split('/').at(-1), state: 'confirmed' },
@@ -2316,7 +2229,12 @@ test('a confirmed transaction reads as confirmed even when the ballot cannot be 
     throw new Error(`unexpected ${url}`);
   });
   try {
-    renderPage(<VotingCenter />);
+    renderPage(
+      <>
+        <VotingCenter />
+        <TransactionTracker />
+      </>,
+    );
     fireEvent.click(
       await screen.findByRole('button', { name: /Review ballot/ }),
     );
@@ -2338,7 +2256,7 @@ test('a confirmed transaction reads as confirmed even when the ballot cannot be 
     fireEvent.click(
       await screen.findByRole('button', { name: 'Sign all transactions' }),
     );
-    expect(await screen.findByText('Confirmed')).toBeVisible();
+    await vi.waitFor(() => expect(removals).toHaveLength(2));
     expect(removals.sort()).toEqual(actions.map(({ action }) => action).sort());
   } finally {
     identity.mockRestore();
@@ -2721,21 +2639,26 @@ test('confirming an older single vote does not remove a newer rationale on the s
       },
     },
   );
+  saveReceipt({
+    fees: true,
+    transactions: [{ hash: hash(88), actions: [actionRef] }],
+    subject: {
+      kind: 'vote',
+      action: actionRef,
+      title: 'Action 1',
+      choice: 'yes',
+      rationale: true,
+      credential: drep,
+    },
+  });
   const get = api.get.getMockImplementation()!;
-  api.get.mockImplementation((url: string) =>
-    url.startsWith('/voting-center/fees/')
+  api.get.mockImplementation((url: string) => {
+    if (url.includes('/misc/tx/')) return Promise.resolve(inBlock);
+    return url.startsWith('/voting-center/fees/')
       ? Promise.resolve({ data: { txHash: hash(88), state: 'confirmed' } })
-      : get(url),
-  );
-  renderPage(
-    <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
-  );
-  fireEvent.click(
-    await screen.findByRole('button', { name: 'View vote submission' }),
-  );
-  expect(
-    await screen.findByText('Recorded vote and survey answer: Yes.'),
-  ).toBeVisible();
+      : get(url);
+  });
+  renderPage(<TransactionTracker />);
   await vi.waitFor(() =>
     expect(api.post).toHaveBeenCalledWith(
       expect.stringMatching(/\/remove$/),

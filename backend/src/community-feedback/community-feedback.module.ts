@@ -17,10 +17,11 @@ import {
   feedbackLookup,
   feedbackMailToken,
   feedbackResend,
-  type FeedbackInput,
+  type FeedbackSubmission,
 } from './community-feedback.contract';
 import { CommunityFeedbackService } from './community-feedback.service';
 import { FeedbackContactService } from './feedback-contact.service';
+import { FeedbackGuard } from './feedback-guard';
 
 // Do not pass SQL parameter details or mail transport errors to the HTTP logger.
 async function privateOperation<T>(action: () => Promise<T>): Promise<T> {
@@ -49,11 +50,17 @@ class CommunityFeedbackController {
       : result;
   }
 
+  @Get('form')
+  @Header('Cache-Control', 'no-store')
+  form() {
+    return this.service.form();
+  }
+
   @Post()
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
   submit(
-    @Body(new ZodValidationPipe(feedbackInput)) input: FeedbackInput,
+    @Body(new ZodValidationPipe(feedbackInput)) input: FeedbackSubmission,
     @Req() req: Request,
   ) {
     return this.service.submit(input, req);
@@ -118,6 +125,6 @@ class CommunityFeedbackController {
 
 @Module({
   controllers: [CommunityFeedbackController],
-  providers: [CommunityFeedbackService, FeedbackContactService],
+  providers: [CommunityFeedbackService, FeedbackContactService, FeedbackGuard],
 })
 export class CommunityFeedbackModule {}

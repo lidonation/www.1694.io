@@ -20,6 +20,7 @@ services:
       REDIS_PORT: 6379
     volumes:
       - "./backend:/app"
+      - "./frontend/messages:/frontend/messages:ro"
       - "./packages:/packages:ro"
       - "./scripts/sync-shared-packages.mjs:/scripts/sync-shared-packages.mjs:ro"
     ports:

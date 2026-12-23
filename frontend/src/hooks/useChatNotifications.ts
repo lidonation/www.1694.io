@@ -7,6 +7,7 @@ import axiosInstance from '@/services/axiosInstance';
 import {
   readNotificationRole,
   sessionBody,
+  settingBody,
   type SessionEcho,
 } from './notificationSession';
 
@@ -146,9 +147,11 @@ export function updateChatNotifications<A extends ChatAction>(
   channel: ChatChannel,
   action: A,
   session: GovernanceSession,
+  /** Sent when linking, so the first messages use the language being browsed. */
+  locale?: string,
 ) {
   return axiosInstance.post<ChatResponses[A]>(
     `${pathOf(channel)}/${action}`,
-    sessionBody(session),
+    locale ? settingBody(session, locale) : sessionBody(session),
   );
 }

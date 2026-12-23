@@ -70,6 +70,21 @@ describe('Profile operation receipts', () => {
         cy.intercept('GET', `${api()}/misc/tx/${hash}/exists`, (req) =>
           req.reply({ body: confirmed, delay: 100 }),
         ).as('chain');
+        cy.intercept('GET', `${api()}/misc/tx/${hash}/status`, (req) =>
+          req.reply(
+            confirmed
+              ? {
+                  state: 'on_chain',
+                  block: {
+                    hash: metadataHash,
+                    height: 100,
+                    time: 1_798_000_000,
+                  },
+                  confirmations: 1,
+                }
+              : { state: 'not_found' },
+          ),
+        ).as('status');
         cy.intercept('GET', `${api()}/dreps/*/voter`, (req) =>
           req.reply({
             drep_id: 1,
@@ -81,28 +96,22 @@ describe('Profile operation receipts', () => {
           }),
         ).as('profile');
         visit('submitted', theme);
-        cy.contains('h1', 'Profile update submitted').should('be.visible');
+        // An update on its way is followed on its confirmation page.
+        cy.location('pathname').should('equal', `/en/transactions/${hash}`);
+        cy.contains('h1', 'Sending your profile update').should('be.visible');
         if (capture) cy.weblate('profile-submitted');
-        cy.wait('@chain');
         cy.contains('a', 'Try again').should('not.exist');
-        cy.contains('button', 'Submit again').should('not.exist');
-        cy.get('[data-profile-operation]').should(
-          'have.attr',
-          'data-profile-operation',
-          'submitted',
-        );
         cy.reload();
-        cy.wait('@chain');
-        cy.get('[data-profile-operation]').should(
-          'have.attr',
-          'data-profile-operation',
-          'submitted',
-        );
+        cy.contains('h1', 'Sending your profile update').should('be.visible');
         cy.then(() => {
           confirmed = true;
         });
-        cy.contains('button', 'Check status').click();
+        cy.contains('h1', 'Your profile update is on chain', {
+          timeout: 15_000,
+        }).should('be.visible');
         cy.wait('@chain');
+        cy.wait('@profile');
+        cy.visit(result);
         cy.contains(
           'h1',
           'Transaction confirmed. Profile details are still updating',
@@ -128,7 +137,6 @@ describe('Profile operation receipts', () => {
         cy.contains('button', 'Refresh').click();
         cy.contains('h1', /^Profile updated$/).should('be.visible');
         if (capture) cy.weblate('profile-updated');
-        cy.contains('button', 'Check status').should('not.exist');
         cy.get('[data-profile-operation]').should(
           'have.attr',
           'data-profile-operation',

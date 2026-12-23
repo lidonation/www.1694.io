@@ -1,6 +1,7 @@
 import { createTranslator } from 'next-intl';
 import { expect, test, vi } from 'vitest';
-import { generateMetadata } from '@/app/[locale]/sitemap/page';
+import { generateMetadata as roadmap } from '@/app/[locale]/roadmap/page';
+import { generateMetadata as sitemap } from '@/app/[locale]/sitemap/page';
 import en from '../../../messages/en.json';
 
 vi.mock('next-intl/server', () => ({
@@ -9,21 +10,23 @@ vi.mock('next-intl/server', () => ({
     namespace,
   }: {
     locale: string;
-    namespace: 'sitemapPage';
+    namespace: 'sitemapPage' | 'roadmapPage';
   }) => createTranslator({ locale, namespace, messages: en }),
 }));
 
-const metadata = (locale: string) =>
-  generateMetadata({ params: Promise.resolve({ locale }) });
-
-test('only the English sitemap page is indexed', async () => {
+test.each([
+  ['sitemap', sitemap, en.sitemapPage.title],
+  ['roadmap', roadmap, en.roadmapPage.title],
+])('only the English %s page is indexed', async (path, page, title) => {
+  const metadata = (locale: string) =>
+    page({ params: Promise.resolve({ locale }) });
   expect(await metadata('en')).toMatchObject({
-    title: en.sitemapPage.title,
-    alternates: { canonical: 'https://www.1694.io/en/sitemap' },
+    title,
+    alternates: { canonical: `https://www.1694.io/en/${path}` },
     robots: { index: true, follow: true },
   });
   expect(await metadata('de')).toMatchObject({
-    alternates: { canonical: 'https://www.1694.io/de/sitemap' },
+    alternates: { canonical: `https://www.1694.io/de/${path}` },
     robots: { index: false, follow: true },
   });
 });

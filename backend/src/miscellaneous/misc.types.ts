@@ -49,3 +49,11 @@ export interface ProposalByHashDetails {
   tx_hash: string;
   url: string;
 }
+
+export type TransactionStatus =
+  | { state: 'not_found' }
+  | {
+      state: 'on_chain';
+      block: { hash: string; height: number; time: number };
+      confirmations: number;
+    };

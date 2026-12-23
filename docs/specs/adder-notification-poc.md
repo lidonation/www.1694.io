@@ -60,6 +60,30 @@ unsuccessful attempts park the job; its authenticated owner can retry it, except
 claim is in flight, which status reports as pending. Successful delivery requires Telegram's `ok: true`.
 No external Telegram send has been performed or verified in this work.
 
+### Languages
+
+A notice is stored as `content`: its kind, values and links (`notice-content.ts`). The
+wording lives once, under `notificationMenu.notices` in `frontend/messages/*.json`, and
+`scripts/sync-shared-packages.mjs` compiles it into the backend, so the inbox and chats
+use the same translations. A message change therefore rebuilds the backend image too.
+
+- **Inbox:** worded at read time in the language being browsed, whatever language is saved.
+- **Chats:** worded when the job is sent, in `notification_recipient.locale` of the job's
+  recipient (one language per role and credential), or English when none is saved. The
+  test message and the Signal confirmation follow the same rule.
+- **First save:** the browser sends its language with a preference, a followed DRep or a new
+  chat link; the API keeps it only when none is saved. Opening the settings page saves
+  nothing, and the page says so while messages still arrive in English.
+- **Fallback:** `title` and `message` keep the English text. Rows and jobs written before
+  `content` existed, and kinds a build does not know, show that text.
+- Two identities that share a chat are still told a notice once, in the language of the
+  job that is sent.
+- DRep names, action titles and reply text stay as written. An untitled action is named by
+  its type, translated.
+
+A new kind needs a message in all six catalogs; `notice-content.spec.ts` renders every kind
+in every language.
+
 ### Configuration contract
 
 Apply the two new migrations after the existing voting-center-notice migration. Leave
@@ -90,6 +114,9 @@ Relevant authenticated routes:
   switched off) and `null` means the channel cannot carry that event. Only events the
   session's role can receive are listed. `POST` requires `{role, credential, event, channel,
   enabled}` and rejects an unavailable combination with HTTP 400.
+- `GET /voting-center/notification-preferences` also returns `locale`, the language saved for
+  this role's messages, or `null`. `POST /voting-center/notification-preferences/locale`
+  requires `{role, credential, locale}` and accepts only `en`, `de`, `ja`, `sw`, `zh`, `vi`.
 - `GET /voting-center/telegram` returns identity, flag, connection state and delivery counts.
 - `POST /voting-center/telegram/link`, `/unlink`, `/retry` require `{role, credential}`.
   Creating a link does **not** mean verification succeeded: query status after using the bot.

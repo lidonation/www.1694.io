@@ -48,10 +48,13 @@ import {
 import type { SurveyQuestion } from '@/services/requests/surveyDetail';
 import { SurveyQuestions } from './SurveyPanels';
 import { SurveyInteger, SurveyQuestionEditor } from './SurveyQuestionEditor';
+import { useOpenTransaction } from '@/hooks/useOpenTransaction';
 import {
-  SurveyOfflineSigning,
-  SurveyWalletOutcome,
-} from './SurveyPublishOutcome';
+  readSentSurveyDraft,
+  saveSentSurveyDraft,
+  type SentSurveyDraft,
+} from '@/lib/sentSurveyDraft';
+import { SurveyOfflineSigning } from './SurveyOfflineSigning';
 import { surveyRoleKeys } from './surveyRows';
 
 const surveyList = '/cardano-governance-surveys';
@@ -138,7 +141,8 @@ function useMeasurement(
   return result?.key === key && result.wallet === wallet ? result : undefined;
 }
 
-export function SurveyBuilder() {
+/** `draftHash` names the refused transaction whose draft comes back. */
+export function SurveyBuilder({ draftHash }: { draftHash?: string }) {
   const t = useTranslations('surveyBuilder');
   const session = useGovernanceSession();
   return (
@@ -165,13 +169,20 @@ export function SurveyBuilder() {
         <Wizard
           key={`${session.data.role}:${session.data.credential}`}
           session={session.data}
+          saved={draftHash ? readSentSurveyDraft(draftHash) : null}
         />
       )}
     </div>
   );
 }
 
-function Wizard({ session }: { session: GovernanceSession }) {
+function Wizard({
+  session,
+  saved,
+}: {
+  session: GovernanceSession;
+  saved: SentSurveyDraft | null;
+}) {
   const t = useTranslations('surveyBuilder');
   const roleText = useTranslations('surveyList.roleOption');
   const format = useFormatter();
@@ -179,17 +190,19 @@ function Wizard({ session }: { session: GovernanceSession }) {
   const current = estimatedEpoch(now.getTime());
   const { epochParams } = useEpochParamsQuery();
   const actionLifetime = Number(epochParams?.gov_action_lifetime);
-  const [step, setStep] = useState(0);
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [roles, setRoles] = useState<number[]>([]);
-  const [entries, setEntries] = useState<Entry[]>([]);
-  const nextId = useRef(0);
+  const [step, setStep] = useState(saved ? steps.length - 1 : 0);
+  const [title, setTitle] = useState(saved?.title ?? '');
+  const [description, setDescription] = useState(saved?.description ?? '');
+  const [roles, setRoles] = useState<number[]>(saved?.roles ?? []);
+  const [entries, setEntries] = useState<Entry[]>(
+    () => saved?.questions.map((question, id) => ({ id, question })) ?? [],
+  );
+  const nextId = useRef(saved?.questions.length ?? 0);
   const [type, setType] = useState<QuestionType>(1);
-  const [end, setEnd] = useState<number>();
-  const [sealed, setSealed] = useState(false);
-  const [opening, setOpening] = useState('');
-  const [linked, setLinked] = useState(false);
+  const [end, setEnd] = useState(saved?.end);
+  const [sealed, setSealed] = useState(saved?.sealed ?? false);
+  const [opening, setOpening] = useState(saved?.opening ?? '');
+  const [linked, setLinked] = useState(saved?.linked ?? false);
   const [fee, setFee] = useState<FeeSelection>({ mode: 'self-pay' });
   const [wallet, setWallet] = useState<CardanoApiWallet>();
   const [wallets, setWallets] = useState<ReturnType<typeof browserWallets>>();
@@ -205,7 +218,8 @@ function Wizard({ session }: { session: GovernanceSession }) {
     | 'expired'
     | 'reviewChanged'
   >();
-  const [outcome, setOutcome] = useState<SurveyBuild>();
+  const [outcome, setOutcome] =
+    useState<Extract<SurveyBuild, { signing: 'offline' }>>();
   const [prepared, setPrepared] = useState<{
     key: string;
     wallet: CardanoApiWallet;
@@ -329,6 +343,25 @@ function Wizard({ session }: { session: GovernanceSession }) {
       setConnecting(false);
     }
   }
+  const openTransaction = useOpenTransaction();
+  function onSent(hash: string) {
+    // The page goes away now; a refused survey comes back from here.
+    saveSentSurveyDraft(hash, {
+      title,
+      description,
+      roles,
+      questions,
+      end,
+      sealed,
+      opening,
+      linked,
+    });
+    openTransaction({
+      fees: true,
+      transactions: [{ hash }],
+      subject: { kind: 'survey', title, questions: questions.length },
+    });
+  }
   async function publish() {
     if (
       working.current ||
@@ -371,7 +404,7 @@ function Wizard({ session }: { session: GovernanceSession }) {
         signed.status === 'confirmed' ||
         signed.status === 'pending'
       )
-        setOutcome(built);
+        onSent(built.txHash);
       else {
         if (signed.status !== 'declined' && signed.status !== 'retry') reset();
         setProblem(
@@ -397,15 +430,16 @@ function Wizard({ session }: { session: GovernanceSession }) {
   }
 
   if (outcome && wallet)
-    return outcome.signing === 'offline' ? (
+    return (
       <SurveyOfflineSigning
         build={outcome}
         wallet={wallet}
         credential={session.credential}
+        title={t('offlineSurveyTitle')}
+        note={t('offlineSurvey')}
+        onSent={onSent}
         reset={reset}
       />
-    ) : (
-      <SurveyWalletOutcome build={outcome} reset={reset} />
     );
 
   const funding = (

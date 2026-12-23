@@ -15,6 +15,7 @@ import {
     BullModule.registerQueue({ name: Queues.WALLET_LINK_PROOF }),
     BullModule.registerQueue({ name: Queues.BUDGET_UPSTREAM_SYNC }),
     BullModule.registerQueue({ name: Queues.SITEMAP }),
+    BullModule.registerQueue({ name: Queues.PROJECT_ACTIVITY }),
   ],
   providers: [
     JobSchedulerService,

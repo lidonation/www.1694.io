@@ -86,6 +86,7 @@ export class NotificationSubscriptionsController {
     await this.subscriptions.add(
       await expectedNotificationOwner(this.sessions, request, body),
       body.drep,
+      body.locale,
     );
   }
 
@@ -98,6 +99,7 @@ export class NotificationSubscriptionsController {
     await this.subscriptions.remove(
       await expectedNotificationOwner(this.sessions, request, body),
       body.drep,
+      body.locale,
     );
   }
 }
