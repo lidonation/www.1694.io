@@ -31,8 +31,16 @@ export type OgTypeDefinition<T = unknown> = {
   cadence: {
     /** Delay that collapses a burst of triggers into one render. */
     throttleMs?: number;
-    /** Recurring refresh: a cron pattern and the ids still worth refreshing. */
-    sweep?: { pattern: string; ids(): Promise<string[]> };
+    /**
+     * Recurring refresh: a cron pattern and the ids still worth refreshing,
+     * by default every object with a stored image. With `epoch`, only the
+     * first run that sees a new epoch refreshes them.
+     */
+    sweep?: {
+      pattern: string;
+      ids?(): Promise<string[]>;
+      epoch?(): Promise<number>;
+    };
     /** Terminal state: once rendered, sweeps no longer touch the object. */
     frozen?(data: T): boolean;
     /**

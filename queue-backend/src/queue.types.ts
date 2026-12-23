@@ -9,6 +9,7 @@ export enum Queues {
   DISCORD_MESSAGES = 'discord-messages',
   SIGNAL_MESSAGES = 'signal-messages',
   SIGNAL_REPLIES = 'signal-replies',
+  OG_WATCH = 'og-watch',
 }
 
 /** Queues that synced chain data; their schedulers are removed on boot. */

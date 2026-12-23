@@ -45,7 +45,7 @@ const queues = BullModule.registerQueue(...names.map((name) => ({ name })));
         }).on('error', () => undefined),
     },
   ],
-  exports: [queues, ALL_QUEUES, RecurringRuns],
+  exports: [queues, ALL_QUEUES, RecurringRuns, RECURRING_RUNS_REDIS],
 })
 export class QueuesModule implements OnModuleDestroy {
   constructor(@Inject(RECURRING_RUNS_REDIS) private readonly redis: Redis) {}

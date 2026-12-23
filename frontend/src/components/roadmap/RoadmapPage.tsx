@@ -11,6 +11,7 @@ import { SearchField } from '@/components/ui/SearchField';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { cx, raisedPanel } from '@/components/ui/classes';
+import { useSmoothHeight } from '@/hooks/useSmoothHeight';
 import { ActivityChart } from './ActivityChart';
 import {
   buckets,
@@ -45,15 +46,18 @@ function Panel({
   lead?: ReactNode;
   children: ReactNode;
 }) {
+  const { box, content } = useSmoothHeight<HTMLElement, HTMLDivElement>();
   return (
-    <section className={cx(raisedPanel, 'space-y-4')}>
-      <div>
-        <h2 className="type-title-md">{title}</h2>
-        {lead && (
-          <p className="type-body-small text-text-secondary mt-1">{lead}</p>
-        )}
+    <section ref={box} className={raisedPanel}>
+      <div ref={content} className="space-y-4">
+        <div>
+          <h2 className="type-title-md">{title}</h2>
+          {lead && (
+            <p className="type-body-small text-text-secondary mt-1">{lead}</p>
+          )}
+        </div>
+        {children}
       </div>
-      {children}
     </section>
   );
 }
@@ -197,43 +201,34 @@ function Figures({ data, today }: { data: ActivityPage; today: string }) {
         ))}
       </dl>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-        <Panel title={t('whatsNew')} lead={span}>
-          <SegmentedControl
-            label={t('changeKind')}
-            value={kind}
-            onValueChange={setKind}
-            options={(['new', 'fixed'] as const).map((value) => ({
-              value,
-              label: t(value, { count: figures[value].length }),
-            }))}
-          />
-          <Rows
-            key={`${kind} ${period}`}
-            empty={t('noChanges')}
-            rows={figures[kind].map((item) => ({ ...item, end: day(item.on) }))}
-          />
-        </Panel>
-        <OpenWork work={data.work} />
-        <Panel title={t('pace')} lead={`${t('paceLead')} · ${span}`}>
-          <ActivityChart
-            title={t('pace')}
-            series={[t('newSeries'), t('fixedSeries')]}
-            data={chart([dates(figures.new), dates(figures.fixed)])}
-            monthly={period === 'all'}
-          />
-        </Panel>
-        <Panel title={t('flow')} lead={`${t('flowLead')} · ${span}`}>
-          <ActivityChart
-            title={t('flow')}
-            series={[t('openedSeries'), t('closedSeries')]}
-            data={chart([
-              data.issues.map(({ openedOn }) => openedOn),
-              data.issues.flatMap(({ closedOn }) => closedOn ?? []),
-            ])}
-            monthly={period === 'all'}
-          />
-        </Panel>
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
+          <Panel title={t('whatsNew')} lead={span}>
+            <SegmentedControl
+              label={t('changeKind')}
+              value={kind}
+              onValueChange={setKind}
+              options={(['new', 'fixed'] as const).map((value) => ({
+                value,
+                label: t(value, { count: figures[value].length }),
+              }))}
+            />
+            <Rows
+              key={`${kind} ${period}`}
+              empty={t('noChanges')}
+              rows={figures[kind].map((item) => ({
+                ...item,
+                end: day(item.on),
+              }))}
+            />
+          </Panel>
+          <Panel title={t('pace')} lead={`${t('paceLead')} · ${span}`}>
+            <ActivityChart
+              title={t('pace')}
+              series={[t('newSeries'), t('fixedSeries')]}
+              data={chart([dates(figures.new), dates(figures.fixed)])}
+              monthly={period === 'all'}
+            />
+          </Panel>
           <Panel title={t('milestones')}>
             {data.milestones.length ? (
               <ul className="space-y-4">
@@ -270,6 +265,51 @@ function Figures({ data, today }: { data: ActivityPage; today: string }) {
               <p className="text-text-secondary">{t('noMilestones')}</p>
             )}
           </Panel>
+        </div>
+        <div className="min-w-0 space-y-4">
+          <OpenWork work={data.work} />
+          <Panel title={t('flow')} lead={`${t('flowLead')} · ${span}`}>
+            <ActivityChart
+              title={t('flow')}
+              series={[t('openedSeries'), t('closedSeries')]}
+              data={chart([
+                data.issues.map(({ openedOn }) => openedOn),
+                data.issues.flatMap(({ closedOn }) => closedOn ?? []),
+              ])}
+              monthly={period === 'all'}
+            />
+          </Panel>
+          <Panel
+            title={t('checks')}
+            lead={
+              figures.checks.length
+                ? t('checksPassed', {
+                    passed: format.number(figures.checksPassed),
+                    total: format.number(figures.checks.length),
+                  })
+                : undefined
+            }
+          >
+            {figures.checks.length ? (
+              <ul>
+                {figures.checks.slice(0, 5).map(({ url, on, passed }) => (
+                  <li
+                    key={url}
+                    className="border-border-subtle flex flex-wrap justify-between gap-2 border-t py-2.5"
+                  >
+                    <Link href={url} external>
+                      {day(on)}
+                    </Link>
+                    <Badge kind={passed ? 'success' : 'danger'}>
+                      {t(passed ? 'passed' : 'failed')}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-text-secondary">{t('noChecks')}</p>
+            )}
+          </Panel>
           {data.releases.length > 0 && (
             <Panel title={t('latestReleases')}>
               <Rows
@@ -282,37 +322,6 @@ function Figures({ data, today }: { data: ActivityPage; today: string }) {
             </Panel>
           )}
         </div>
-        <Panel
-          title={t('checks')}
-          lead={
-            figures.checks.length
-              ? t('checksPassed', {
-                  passed: format.number(figures.checksPassed),
-                  total: format.number(figures.checks.length),
-                })
-              : undefined
-          }
-        >
-          {figures.checks.length ? (
-            <ul>
-              {figures.checks.slice(0, 5).map(({ url, on, passed }) => (
-                <li
-                  key={url}
-                  className="border-border-subtle flex flex-wrap justify-between gap-2 border-t py-2.5"
-                >
-                  <Link href={url} external>
-                    {day(on)}
-                  </Link>
-                  <Badge kind={passed ? 'success' : 'danger'}>
-                    {t(passed ? 'passed' : 'failed')}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-text-secondary">{t('noChecks')}</p>
-          )}
-        </Panel>
       </div>
       <div className="type-body-small text-text-secondary">
         <p>{t('updated', { date: day(today) })}</p>

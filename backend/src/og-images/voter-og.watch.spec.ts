@@ -1,6 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
-import type { DataSource } from 'typeorm';
 import type { OgRenderEnqueuer } from './og-render.enqueuer';
 import { OG_TYPE_NAMES, VOTER_OG_THROTTLE_MS } from './queue';
 import {
@@ -26,21 +24,12 @@ const voter = (
   },
 });
 
-function setup(epoch = 611, stored: string[] = [ADDRESS]) {
-  const state = { epoch, stored };
+function setup() {
   const enqueuer = { changed: vi.fn(async () => true) };
-  const gateway = {
-    getLatestEpoch: vi.fn(async () => ({ epoch: state.epoch })),
+  return {
+    enqueuer,
+    watch: new VoterOgWatch(enqueuer as unknown as OgRenderEnqueuer),
   };
-  const db = {
-    query: vi.fn(async () => state.stored.map((object_id) => ({ object_id }))),
-  };
-  const watch = new VoterOgWatch(
-    gateway as unknown as BlockfrostService,
-    enqueuer as unknown as OgRenderEnqueuer,
-    db as unknown as DataSource,
-  );
-  return { state, enqueuer, gateway, db, watch };
 }
 
 describe('voter OG watch', () => {
@@ -99,30 +88,5 @@ describe('voter OG watch', () => {
     enqueuer.changed.mockClear();
     // The first voter was pushed out, so serving it queues once more.
     expect(watch.served(voter())).toBe(true);
-  });
-
-  it('sweeps every stored voter once per epoch and retries a failed sweep', async () => {
-    const { state, enqueuer, gateway, db, watch } = setup(611, [
-      ADDRESS,
-      'stake1other',
-    ]);
-    expect(await watch.sweep()).toEqual([ADDRESS, 'stake1other']);
-    expect(db.query).toHaveBeenCalledWith(
-      expect.stringContaining('FROM og_images WHERE object_type = $1'),
-      [VOTER_OG, expect.any(Number)],
-    );
-    expect(enqueuer.changed).toHaveBeenCalledWith(
-      VOTER_OG,
-      'stake1other',
-      VOTER_OG_THROTTLE_MS,
-    );
-    expect(await watch.sweep()).toEqual([]);
-    state.epoch = 612;
-    gateway.getLatestEpoch.mockRejectedValueOnce(new Error('gateway down'));
-    expect(await watch.sweep()).toEqual([]);
-    expect(await watch.sweep()).toHaveLength(2);
-    gateway.getLatestEpoch.mockResolvedValueOnce({} as never);
-    state.epoch = 613;
-    expect(await watch.sweep()).toEqual([]);
   });
 });

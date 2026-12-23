@@ -179,6 +179,45 @@ describe('OG render runner', () => {
     );
   });
 
+  it('sweeps once per epoch across pods and restarts, and again when a sweep failed', async () => {
+    let epoch = 611;
+    let swept: number | null = null;
+    const epochs = {
+      sweptEpoch: async () => swept,
+      saveSweptEpoch: async (_: string, value: number) => {
+        swept = value;
+      },
+    };
+    const type = fixtureType({
+      // Without a list, the sweep covers every object with a stored image.
+      cadence: { sweep: { pattern: '20 * * * *', epoch: async () => epoch } },
+    });
+    const pod = () => {
+      const h = harness(type);
+      const ids = vi.fn(async () => ['a', 'b']);
+      const runner = new OgRenderRunner(
+        new OgTypeRegistry([type]),
+        { ...h.store, ids },
+        h.renderer,
+        h.queue,
+        [],
+        epochs,
+      );
+      return { ...h, ids, sweep: () => runner.sweep({ type: 'fixture' }) };
+    };
+    const broken = pod();
+    broken.queue.add
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error('queue down'));
+    await expect(broken.sweep()).rejects.toThrow('queue down');
+    await expect(pod().sweep()).resolves.toMatchObject({ queued: 2 });
+    const idle = pod();
+    await expect(idle.sweep()).resolves.toEqual({ type: 'fixture', queued: 0 });
+    expect(idle.ids).not.toHaveBeenCalled();
+    epoch = 612;
+    await expect(pod().sweep()).resolves.toMatchObject({ queued: 2 });
+  });
+
   it('says a sweep was skipped when its type no longer has one', async () => {
     const h = harness();
     expect(await h.runner.sweep({ type: 'retired' })).toEqual({

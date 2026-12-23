@@ -4,6 +4,7 @@ import type { Job, Queue, WorkerOptions } from 'bullmq';
 import { WORKER_METRICS } from '../queue.constants';
 import { RecurringRuns } from '../queues/recurring-runs';
 import { OgImageStore } from './og-image.store';
+import { OgWatchState } from './og-watch.state';
 import { OgRenderRunner } from './og-render';
 import { OgRenderer } from './og-renderer';
 import { OG_TYPES, OgTypeRegistry, type OgTypeDefinition } from './og-type';
@@ -91,6 +92,7 @@ export class OgImagesWorker extends WorkerHost implements OnModuleInit {
     @InjectQueue(OG_QUEUE) private readonly queue: Queue,
     private readonly store: OgImageStore,
     private readonly runs: RecurringRuns,
+    epochs: OgWatchState,
   ) {
     super();
     this.registry = new OgTypeRegistry(types);
@@ -100,6 +102,7 @@ export class OgImagesWorker extends WorkerHost implements OnModuleInit {
       new OgRenderer(),
       queue as never,
       ogTranslations(),
+      epochs,
     );
   }
 

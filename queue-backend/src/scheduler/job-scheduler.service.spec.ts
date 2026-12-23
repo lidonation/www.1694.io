@@ -57,6 +57,7 @@ const scheduler = (
       [Queues.BUDGET_UPSTREAM_SYNC, budgetUpstreamSync],
       [Queues.SITEMAP, sitemap],
       [Queues.PROJECT_ACTIVITY, projectActivity],
+      [Queues.OG_WATCH, queue()],
       ...others,
     ]),
     runs,

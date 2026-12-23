@@ -7977,7 +7977,7 @@
     }
   },
   "roadmapPage": {
-    "title": "1694.io 的构建历程",
+    "title": "1694.io 开发，公开透明",
     "lead": "最新动态、后续计划以及工作进展。",
     "latestRelease": "最新版本",
     "releasedOn": "<link>{name}</link>，{date}",

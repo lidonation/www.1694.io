@@ -55,6 +55,17 @@ export const QUEUE_LIST: readonly QueueInfo[] = [
     schedulesItself: true,
   },
   {
+    name: Queues.OG_WATCH,
+    title: 'Share image watchers',
+    description: 'Notices when a share image is out of date and queues it',
+    jobs: {
+      'og-watch-governance-action': 'Look for changed governance actions',
+      'og-watch-survey': 'Look for changed surveys',
+      'og-watch-drep': 'Look for changed DRep profiles',
+      'og-watch-funded-entity': 'Look for changed funded entities',
+    },
+  },
+  {
     name: Queues.SITEMAP,
     title: 'Sitemap',
     description: 'Builds the list of pages for search engines',

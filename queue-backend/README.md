@@ -102,7 +102,7 @@ Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
 ## Recurring jobs
 
 `src/scheduler/recurring-jobs.json` lists every recurring job except the share image
-ones. `JobSchedulerService` registers them when a pod starts. To add one:
+sweeps. `JobSchedulerService` registers them when a pod starts. To add one:
 
 1. Add an entry with either a cron `pattern` or `every` in milliseconds, for example `"every": 3000`.
 2. Register its queue in `Queues`, `JobSchedulerModule` and `JobSchedulerService`.

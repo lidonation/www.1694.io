@@ -22,6 +22,7 @@ import {
   OG_DEFAULT_LOCALE,
   type OgLocale,
 } from '../queue';
+import { latestEpoch } from './governance-action';
 
 /**
  * DRep profile preview images (#795), drawn to the Penpot boards "OG — DRep
@@ -278,8 +279,57 @@ export type DRepReader = {
 const READ_TIMEOUT_MS = 15_000;
 const PHOTO_TIMEOUT_MS = 10_000;
 const LIST_PAGE_SIZE = 100;
-/** A runaway pager stops here: 100 pages is 10,000 DReps. */
-const MAX_LIST_PAGES = 100;
+/** Preview lists over 150 pages; a runaway pager stops here. */
+const MAX_LIST_PAGES = 1000;
+const PAGE_ATTEMPTS = 4;
+/** The backend refuses every directory page for five seconds after a failed one. */
+export const PAGE_RETRY_MS = 6_000;
+/** A slow walk stops here: the watchers of the other types wait behind it. */
+export const DIRECTORY_LIMIT_MS = 10 * 60_000;
+
+const directoryRow = z.object({
+  drepId: z.string(),
+  retired: z.boolean(),
+  metadata: z
+    .object({ url: z.string().nullish(), hash: z.string().nullish() })
+    .nullish(),
+});
+const directoryPage = z.object({
+  data: z.array(directoryRow),
+  totalPages: z.number().int().nonnegative(),
+});
+export type DirectoryDRep = z.infer<typeof directoryRow>;
+
+/**
+ * The backend's DRep directory, page by page; `filter` is its query. Throws
+ * when it cannot be read to the end, so a partial list never passes as whole.
+ */
+export async function* drepDirectory(
+  get: (path: string) => Promise<unknown>,
+  filter: string,
+): AsyncGenerator<DirectoryDRep[]> {
+  const started = Date.now();
+  // One failed page out of many must not throw away the whole walk.
+  const read = async (page: number, attempt = 1) => {
+    if (Date.now() - started > DIRECTORY_LIMIT_MS)
+      throw new Error(`The DRep directory took too long, at page ${page}`);
+    try {
+      return directoryPage.parse(
+        await get(`/dreps?${filter}&perPage=${LIST_PAGE_SIZE}&page=${page}`),
+      );
+    } catch (error) {
+      if (attempt >= PAGE_ATTEMPTS) throw error;
+      await new Promise((resolve) => setTimeout(resolve, PAGE_RETRY_MS));
+      return read(page, attempt + 1);
+    }
+  };
+  for (let page = 1; page <= MAX_LIST_PAGES; page++) {
+    const { data, totalPages } = await read(page);
+    yield data;
+    if (page >= totalPages) return;
+  }
+  throw new Error(`The DRep directory has more than ${MAX_LIST_PAGES} pages`);
+}
 
 /**
  * Reads the backend's public API at `OG_SOURCE_API_URL` (the in-cluster
@@ -307,12 +357,6 @@ export function backendDRepReader(
     return response.json() as Promise<unknown>;
   };
   const voter = (id: string) => `/dreps/${encodeURIComponent(id)}`;
-  const page = z.object({
-    data: z.array(
-      z.object({ drepId: z.string().optional(), view: z.string().optional() }),
-    ),
-    totalPages: z.number().int().nonnegative(),
-  });
   return {
     async record(id) {
       const body = await get(`${voter(id)}/voter`);
@@ -339,12 +383,7 @@ export function backendDRepReader(
         return null;
       }
     },
-    async epoch() {
-      const body = z
-        .object({ epoch: z.number().int().nonnegative() })
-        .parse(await get('/dreps/epochs/latest/parameters'));
-      return body.epoch;
-    },
+    epoch: () => latestEpoch(get),
     activeIds: () => listIds('onChainStatus=active'),
     // Active, inactive and retired: every DRep has a public profile.
     allIds: () => listIds('includeRetired=true'),
@@ -352,18 +391,11 @@ export function backendDRepReader(
 
   async function listIds(filter: string) {
     const ids = new Set<string>();
-    for (let current = 1; current <= MAX_LIST_PAGES; current++) {
-      const body = await get(
-        `/dreps?${filter}&perPage=${LIST_PAGE_SIZE}&page=${current}`,
-      );
-      if (body === null) break;
-      const parsed = page.parse(body);
-      for (const row of parsed.data) {
-        const id = canonicalDRepId(row.drepId ?? row.view ?? '');
+    for await (const rows of drepDirectory(get, filter))
+      for (const row of rows) {
+        const id = canonicalDRepId(row.drepId);
         if (id) ids.add(id);
       }
-      if (current >= parsed.totalPages) break;
-    }
     return [...ids];
   }
 }
@@ -372,22 +404,6 @@ const photoUrl = (record: DRepRecord) =>
   typeof record.image_url === 'string' && record.image_url.trim()
     ? record.image_url.trim()
     : null;
-
-/**
- * The epoch-boundary sweep: checked hourly, it lists active DReps only on the
- * first check that sees a new epoch. A worker restart sweeps once more; a
- * render whose figures did not move is then skipped by its hash.
- */
-export function epochSweep(reader: Pick<DRepReader, 'epoch' | 'activeIds'>) {
-  let swept: number | null = null;
-  return async () => {
-    const epoch = await reader.epoch();
-    if (epoch === swept) return [];
-    const ids = await reader.activeIds();
-    swept = epoch;
-    return ids;
-  };
-}
 
 export function drepType(reader: DRepReader = backendDRepReader()) {
   return defineOgType<DRepOg>({
@@ -416,7 +432,12 @@ export function drepType(reader: DRepReader = backendDRepReader()) {
     }),
     cadence: {
       throttleMs: DREP_OG_THROTTLE_MS,
-      sweep: { pattern: '20 * * * *', ids: epochSweep(reader) },
+      // Checked hourly; the figures move once per epoch.
+      sweep: {
+        pattern: '20 * * * *',
+        ids: () => reader.activeIds(),
+        epoch: () => reader.epoch(),
+      },
       // Never `frozen`: the sweep lists active DReps only, and a backfill must
       // still reach a retired DRep whose rate was unverified when it was drawn.
     },

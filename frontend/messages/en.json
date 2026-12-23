@@ -7977,7 +7977,7 @@
     }
   },
   "roadmapPage": {
-    "title": "How 1694.io is being built",
+    "title": "1694.io development, in the open",
     "lead": "What's new, what's coming next, and how the work is going.",
     "latestRelease": "Latest release",
     "releasedOn": "<link>{name}</link> on {date}",
