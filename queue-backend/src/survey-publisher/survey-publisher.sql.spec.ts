@@ -96,6 +96,7 @@ describe.skipIf(!url)('survey batches across processes', () => {
   let readSlot = 0;
   let current = true;
   let onChain: GatewaySurvey[] = [];
+  const owned = vi.fn<() => Promise<unknown>>();
   let proposals: GatewayAction[] = [];
   const kept = new Map<string, string>();
   const upload = vi.fn<(document: Buffer) => Promise<string>>();
@@ -149,8 +150,7 @@ describe.skipIf(!url)('survey batches across processes', () => {
       { upload } as never,
       cids,
       {
-        owned: () =>
-          Promise.resolve({ current, slot: readSlot, rows: onChain }),
+        owned,
         linked: () => Promise.resolve(new Map()),
         details: () => Promise.resolve(new Map()),
       } as never,
@@ -196,6 +196,11 @@ describe.skipIf(!url)('survey batches across processes', () => {
     onChain = [];
     proposals = [proposal];
     kept.clear();
+    owned
+      .mockReset()
+      .mockImplementation(() =>
+        Promise.resolve({ current, slot: readSlot, rows: onChain }),
+      );
     upload.mockReset().mockResolvedValue(CID);
     lookup.mockReset().mockRejectedValue(new HttpException('Not found', 404));
     submit
@@ -349,6 +354,19 @@ describe.skipIf(!url)('survey batches across processes', () => {
     at(100_000_000 - 1);
     await expect(publisherOn(first).publish()).resolves.toEqual({
       skipped: 'epoch-ending',
+    });
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  test('a later, stale survey read cannot publish a landed survey again', async () => {
+    await pastBatch();
+    at(1_000);
+    onChain = [landed('d'.repeat(64), 900)];
+    owned
+      .mockResolvedValueOnce({ current: true, slot: 1_000, rows: onChain })
+      .mockResolvedValue({ current: false, slot: 800, rows: [] });
+    await expect(publisherOn(first).publish()).resolves.toEqual({
+      skipped: 'nothing-due',
     });
     expect(submit).not.toHaveBeenCalled();
   });
