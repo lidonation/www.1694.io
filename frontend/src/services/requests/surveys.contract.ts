@@ -27,6 +27,7 @@ export const surveyListRow = z.object({
   drand_chain_hash: z.string().nullable().optional(),
   drand_round: count.nullable().optional(),
   reveal_status: z.string().nullable().optional(),
+  action_ref: z.string().nullish(),
   linked_actions: z
     .array(
       z.object({

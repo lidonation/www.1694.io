@@ -51,7 +51,7 @@ import {
   surveySealed,
   surveySealedUntil,
   surveyTypeKeys,
-  surveyValidLinks,
+  surveyLinkCount,
 } from './surveyRows';
 
 import { GovtoolSurveyList, useGovtoolSurveyList } from './GovtoolSurveyList';
@@ -299,7 +299,7 @@ export function SurveyList({ state: observed, initial }: Props) {
   };
   const linked = (row: SurveyListRow) => (
     <p className="type-body-small">
-      {t('linkedCount', { count: surveyValidLinks(row) })}
+      {t('linkedCount', { count: surveyLinkCount(row) })}
     </p>
   );
   const columns: TableColumn<SurveyListRow>[] = [
