@@ -999,7 +999,105 @@
     "findDrep": "Find another DRep",
     "followingNow": "You are following {name}",
     "followingNowDetail": "Their next vote will appear here.",
-    "alsoSend": "Also send to Telegram"
+    "alsoSend": "Also send to Telegram",
+    "notices": {
+      "untitledAction": "{type, select, treasury_withdrawal {Treasury withdrawal} parameter_change {Parameter change} hard_fork {Hard fork} committee_update {Committee update} new_constitution {New constitution} no_confidence {No confidence} info {Info action} other {A governance action}}",
+      "untitledPoll": "A poll",
+      "chatTest": "Your 1694 notifications are connected. Votes by DReps you follow will arrive here.",
+      "signalLinked": "Signal is connected to 1694. Votes by DReps you follow will arrive here. Unlink any time from your 1694 notification settings.",
+      "newAction": {
+        "title": "New action to vote on",
+        "body": "“{title}”, {type, select, treasury_withdrawal {a treasury withdrawal} parameter_change {a parameter change} hard_fork {a hard fork} committee_update {a committee update} new_constitution {a new constitution} no_confidence {a motion of no confidence} info {an info action} other {a governance action}}, closes at the end of epoch {epoch}.",
+        "open": "Open it"
+      },
+      "newSurvey": {
+        "title": "New action to answer",
+        "body": "“{title}” is open until the end of epoch {epoch}.",
+        "open": "Answer it"
+      },
+      "newPoll": {
+        "title": "New poll to answer",
+        "body": "{ends, select, yes {“{title}” is open until the end of epoch {epoch}.} other {“{title}” is open.}}",
+        "open": "Answer it"
+      },
+      "finalEpoch": {
+        "title": "Closes in under one epoch",
+        "body": "“{title}” closes at the end of epoch {epoch}. {role, select, drep {You have not voted.} other {You have not answered it.}}",
+        "open": "{role, select, drep {Open it} other {Answer it}}"
+      },
+      "finalDay": {
+        "title": "Closes in under a day",
+        "body": "“{title}” closes on {date} at {time} UTC. {role, select, drep {You have not voted.} other {You have not answered it.}}",
+        "open": "{role, select, drep {Open it} other {Answer it}}"
+      },
+      "delegatedVote": {
+        "title": "{stance, select, against {{drep} voted against your answer} other {{drep} voted}}",
+        "body": "{stance, select, against {They voted {vote} on “{title}”. You answered {answer}.} same {They voted {vote} on “{title}”, as you answered.} other {They voted {vote} on “{title}”.}}",
+        "open": "{rationale, select, yes {Read their rationale} other {See your record}}"
+      },
+      "drepReply": {
+        "title": "{drep} replied",
+        "body": "On “{title}”: “{text}”",
+        "open": "Read the reply"
+      },
+      "sponsorshipUsedUp": {
+        "title": "Your sponsored transactions are used up",
+        "body": "1694.io paid the fees of your first {count} transactions. {priced, select, yes {From now on your wallet pays, about ₳ {fee} a transaction.} other {From now on your wallet pays.}}"
+      },
+      "noteHidden": {
+        "title": "Your note was hidden",
+        "body": "1694.io hid your note on “{title}”. The copy on the chain stays.",
+        "open": "See why"
+      },
+      "delegation": {
+        "title": "{change, select, both {Delegators joined and left you} joined {{joined, plural, one {A delegator joined you} other {Delegators joined you}}} other {{left, plural, one {A delegator left you} other {Delegators left you}}}}",
+        "body": "{change, select, both {{joined, plural, one {# delegator joined {joinedAmount, select, unknown {with an unknown amount} other {with {joinedAmount}}}} other {# delegators joined {joinedAmount, select, unknown {with an unknown amount} other {with {joinedAmount}}}}}, {left, plural, one {# delegator left {leftAmount, select, unknown {with an unknown amount} other {with {leftAmount}}}} other {# delegators left {leftAmount, select, unknown {with an unknown amount} other {with {leftAmount}}}}}} joined {{joined, plural, one {# delegator joined {joinedAmount, select, unknown {with an unknown amount} other {with {joinedAmount}}}} other {# delegators joined {joinedAmount, select, unknown {with an unknown amount} other {with {joinedAmount}}}}}} other {{left, plural, one {# delegator left {leftAmount, select, unknown {with an unknown amount} other {with {leftAmount}}}} other {# delegators left {leftAmount, select, unknown {with an unknown amount} other {with {leftAmount}}}}}}} {span, select, one {in epoch {toEpoch}} other {in epochs {fromEpoch}–{toEpoch}}}.",
+        "open": "See your Timeline"
+      },
+      "reportDecided": {
+        "title": "Your report was reviewed",
+        "body": "{decision, select, hide {1694.io reviewed your report on “{title}” and hid the note.} other {1694.io reviewed your report on “{title}” and kept the note.}}",
+        "open": "See the note"
+      },
+      "followedVote": {
+        "title": "A DRep you follow voted",
+        "body": "{titled, select, yes {{drep} voted {vote} on “{title}”.} other {{drep} voted {vote} on {action}.}}",
+        "open": "Open the action"
+      },
+      "noteComment": {
+        "title": "New Comment",
+        "body": "A <voter>voter</voter> has commented on your <note>note</note>"
+      },
+      "commentReply": {
+        "title": "New Reply",
+        "body": "A <voter>voter</voter> has replied to your comment."
+      },
+      "noteReaction": {
+        "title": "Note Reaction",
+        "body": "A <voter>voter</voter> has reacted {reaction} to your <note>note</note>"
+      },
+      "commentReaction": {
+        "title": "Comment Reaction",
+        "body": "A <voter>voter</voter> has reacted {reaction} to your comment"
+      },
+      "newNote": {
+        "title": "New Note",
+        "body": "The <drep>DRep</drep> you have delegated to has created a new note. Check it out <note>here</note>"
+      },
+      "proposalVote": {
+        "title": "Proposal Vote",
+        "body": "{titled, select, yes {The <drep>drep</drep> you have delegated to has just voted {vote} on <action>{title}</action>.} other {The <drep>drep</drep> you have delegated to has just voted {vote} on this <action>proposal</action>.}}"
+      }
+    },
+    "language": {
+      "title": "Language",
+      "label": "Notification language",
+      "help": "Telegram, Discord and Signal messages arrive in this language. Your on-site inbox follows the language you are browsing in.",
+      "saved": "Notification language saved: {language}.",
+      "error": "We could not save your language. Try again.",
+      "unsaved": "Not saved yet: messages arrive in English until you save a language.",
+      "save": "Save {language}"
+    }
   },
   "footer": {
     "siteLine": "Cardano Voltaire Governance & Treasury Explorer",
@@ -6808,7 +6906,7 @@
       "poolBase": "Measured among {count, number} delegators to your pool who may signal.",
       "poolExcluded": "{count, number} pool delegators are not delegated to a DRep and cannot signal.",
       "privateNotes": "{count, plural, one {# private note was sent to DReps only.} other {# private notes were sent to DReps only.}}",
-      "notCounted": "Not counted: {walletsWithoutDrep, number} wallets without DRep delegation and {votingBodyAnswers, number} voting-body answers.",
+      "notCounted": "Not counted: {walletsWithoutDrep, plural, one {# wallet} other {# wallets}} not delegated to a registered DRep and {votingBodyAnswers, plural, one {# voting-body answer} other {# voting-body answers}}.",
       "noSurvey": "No survey is ready for this action yet.",
       "share": "Share your view",
       "beFirst": "No stakeholder views yet",

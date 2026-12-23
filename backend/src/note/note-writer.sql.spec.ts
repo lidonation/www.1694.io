@@ -76,7 +76,7 @@ describe.skipIf(!process.env.NOTES_WRITE_TEST_DATABASE_URL)(
       CREATE TABLE note (id serial PRIMARY KEY,title text UNIQUE NOT NULL,content text,tag text,visibility text,"drepId" int,"authorId" int,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp);
       CREATE TABLE comment (id serial PRIMARY KEY,"parentId" int,"parentEntity" text,voter text,content text,"deletedAt" timestamp);
       CREATE TABLE attachment (id int PRIMARY KEY,name text UNIQUE NOT NULL,url bytea NOT NULL,parententity text,parentid int,"noteId" int,"commentId" int,"drepId" int,"attachmentType" text,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp);
-      CREATE TABLE notification (id serial PRIMARY KEY,title text,message text,type text,recipient text,"sourceNoteId" int);
+      CREATE TABLE notification (id serial PRIMARY KEY,title text,message text,type text,recipient text,"sourceNoteId" int,content jsonb);
       INSERT INTO note (title,visibility) VALUES ('Existing note','everyone');`);
       const runner = db.createQueryRunner();
       await runner.connect();
@@ -272,10 +272,12 @@ describe.skipIf(!process.env.NOTES_WRITE_TEST_DATABASE_URL)(
       const notifications = await rows<{
         message: string;
         sourceNoteId: number;
-      }>('SELECT message,"sourceNoteId" FROM notification');
+        content: object;
+      }>('SELECT message,content,"sourceNoteId" FROM notification');
       expect(notifications).toHaveLength(1);
       expect(notifications[0].message).not.toContain('NaN');
       expect(notifications[0].sourceNoteId).toBe(id);
+      expect(notifications[0].content).toMatchObject({ kind: 'newNote' });
       expect(
         (await rows<StoredNote>('SELECT "editedAt",version FROM note'))[0],
       ).toMatchObject({ editedAt: expect.any(Date) as Date, version: 5 });

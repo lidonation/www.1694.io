@@ -7,10 +7,13 @@ import { ACCOUNT_SETTINGS } from '@/lib/settings/definitions';
 import type { Setting } from '@/lib/settings/service';
 import axiosInstance from '@/services/axiosInstance';
 import {
+  notificationLanguageKey,
   readNotificationRole,
-  sessionBody,
+  settingBody,
   type SessionEcho,
 } from './notificationSession';
+import { isLocale, type Locale } from '@/constants/locales';
+import { skipToken, useQuery } from '@tanstack/react-query';
 import { useServerSetting } from './useSettings';
 import { chatChannels, type ChatChannel } from './useChatNotifications';
 
@@ -42,7 +45,10 @@ export type NotificationPreference = {
   /** Channels that always carry this event; shown on, not changeable. */
   fixed?: NotificationChannel[];
 };
-type PreferencesResponse = SessionEcho & { events: NotificationPreference[] };
+type PreferencesResponse = SessionEcho & {
+  locale?: string | null;
+  events: NotificationPreference[];
+};
 
 export function notificationPreferencesKey(session: GovernanceSession) {
   return votingCenterKey(
@@ -79,6 +85,10 @@ export function useNotificationPreferences(session: GovernanceSession) {
         signal,
         path,
       );
+      client.setQueryData<Locale | null>(
+        notificationLanguageKey(session),
+        isLocale(data.locale) ? data.locale : null,
+      );
       // An event this build has no label for is left out rather than shown raw.
       return data.events.filter((row) =>
         notificationEvents.includes(row.event),
@@ -94,6 +104,32 @@ export function updateNotificationPreference(
     enabled: boolean;
   },
   session: GovernanceSession,
+  locale: string,
 ) {
-  return axiosInstance.post<void>(path, { ...change, ...sessionBody(session) });
+  return axiosInstance.post<void>(path, {
+    ...change,
+    ...settingBody(session, locale),
+  });
+}
+
+/**
+ * The language saved for this role's messages: null when none is, undefined until
+ * `useNotificationPreferences`, which reads both, has loaded.
+ */
+export function useNotificationLanguage(session: GovernanceSession) {
+  return useQuery<Locale | null>({
+    queryKey: notificationLanguageKey(session),
+    queryFn: skipToken,
+    staleTime: Infinity,
+  }).data;
+}
+
+export function updateNotificationLanguage(
+  locale: Locale,
+  session: GovernanceSession,
+) {
+  return axiosInstance.post<void>(
+    `${path}/locale`,
+    settingBody(session, locale),
+  );
 }

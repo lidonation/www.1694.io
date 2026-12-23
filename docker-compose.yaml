@@ -20,6 +20,7 @@ services:
       REDIS_PORT: 6379
     volumes:
       - "./backend:/app"
+      - "./frontend/messages:/frontend/messages:ro"
       - "./packages:/packages:ro"
       - "./scripts/sync-shared-packages.mjs:/scripts/sync-shared-packages.mjs:ro"
     ports:
@@ -121,7 +122,9 @@ services:
       - ./backend/src/attachment/upload-contract.ts:/backend/src/attachment/upload-contract.ts:ro
       - ./backend/src/interactions/source-ceiling.ts:/backend/src/interactions/source-ceiling.ts:ro
       - ./backend/src/action-surveys/cip179-answers.contract.ts:/backend/src/action-surveys/cip179-answers.contract.ts:ro
-      - ./backend/src/runtime-config/runtime-settings.contract.ts:/backend/src/runtime-config/runtime-settings.contract.ts:ro
+      - ./packages/runtime-config/src/runtime-settings.contract.ts:/packages/runtime-config/src/runtime-settings.contract.ts:ro
+      - ./packages/og-kit/src/format.ts:/packages/og-kit/src/format.ts:ro
+      - ./packages/og-queue/src/og-types.ts:/packages/og-queue/src/og-types.ts:ro
       - ./backend/src/common/transaction-attribution.contract.ts:/backend/src/common/transaction-attribution.contract.ts:ro
       - /app/.next
     depends_on:

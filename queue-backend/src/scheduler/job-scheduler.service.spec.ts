@@ -3,13 +3,19 @@ import {
   JobSchedulerService,
   type RetiredQueueOpener,
 } from './job-scheduler.service';
+import { INTERVAL_COMPLETED_JOBS } from '../queue.constants';
 import { Queues, RETIRED_QUEUES } from '../queue.types';
 
 beforeEach(() => vi.stubEnv('BUDGET_UPSTREAM_SYNC_ENABLED', 'true'));
 afterEach(() => vi.unstubAllEnvs());
 
-const queue = () => ({
+const queue = (registered: string[] = []) => ({
+  getJobSchedulers: vi
+    .fn()
+    .mockResolvedValue(registered.map((key) => ({ key, next: 1000 }))),
+  setGlobalConcurrency: vi.fn().mockResolvedValue(1),
   upsertJobScheduler: vi.fn().mockResolvedValue({ id: 'fixture' }),
+  remove: vi.fn().mockResolvedValue(1),
   removeJobScheduler: vi.fn().mockResolvedValue(true),
   close: vi.fn().mockResolvedValue(undefined),
 });
@@ -77,6 +83,77 @@ describe('recurring jobs', () => {
     }
   });
 
+  it('schedules an interval with a short history, one run at a time', async () => {
+    const wallet = queue();
+    const service = new JobSchedulerService(
+      queue(),
+      wallet,
+      queue(),
+      queue(),
+      queue(),
+      opener().open,
+    );
+    await service.scheduleRecurringJobs([
+      {
+        queue: Queues.WALLET_LINK_PROOF,
+        id: 'fast',
+        name: 'fast-job',
+        every: 3000,
+        data: {},
+        opts: { attempts: 1 },
+      },
+    ]);
+    expect(wallet.upsertJobScheduler).toHaveBeenCalledWith(
+      'fast',
+      { every: 3000 },
+      {
+        name: 'fast-job',
+        data: {},
+        opts: { attempts: 1, removeOnComplete: INTERVAL_COMPLETED_JOBS },
+      },
+    );
+    // The limit is in place before the first run can start.
+    expect(wallet.setGlobalConcurrency).toHaveBeenCalledWith(1);
+    expect(
+      wallet.setGlobalConcurrency.mock.invocationCallOrder[0],
+    ).toBeLessThan(wallet.upsertJobScheduler.mock.invocationCallOrder[0]);
+  });
+
+  it('removes a dropped schedule and keeps going when one queue fails', async () => {
+    const budgetSnapshots = queue();
+    budgetSnapshots.getJobSchedulers.mockRejectedValue(new Error('redis down'));
+    const wallet = queue(['wallet-link-proof-recurring', 'dropped']);
+    await new JobSchedulerService(
+      budgetSnapshots,
+      wallet,
+      queue(),
+      queue(),
+      queue(),
+      opener().open,
+    ).scheduleRecurringJobs();
+    expect(wallet.removeJobScheduler.mock.calls).toEqual([['dropped']]);
+    expect(wallet.remove.mock.calls).toEqual([['repeat:dropped:1000']]);
+  });
+
+  it('removes a dropped schedule even when registering another fails', async () => {
+    const budgetSnapshots = queue();
+    budgetSnapshots.upsertJobScheduler.mockRejectedValue(
+      new Error('redis down'),
+    );
+    const wallet = queue(['dropped']);
+    await expect(
+      new JobSchedulerService(
+        budgetSnapshots,
+        wallet,
+        queue(),
+        queue(),
+        queue(),
+        opener().open,
+      ).scheduleRecurringJobs(),
+    ).rejects.toThrow('redis down');
+    expect(wallet.removeJobScheduler.mock.calls).toEqual([['dropped']]);
+  });
+
   it('registers no chain-sync queue', () => {
     const names: string[] = Object.values(Queues);
     for (const retired of RETIRED_QUEUES) expect(names).not.toContain(retired);
@@ -131,7 +208,7 @@ it.each([undefined, 'false', '1'])(
   'removes the hourly sync scheduler with flag %s',
   async (value) => {
     vi.stubEnv('BUDGET_UPSTREAM_SYNC_ENABLED', value);
-    const budget = queue();
+    const budget = queue(['budget-upstream-sync-recurring']);
     const wallet = queue();
     await new JobSchedulerService(
       queue(),

@@ -2,6 +2,8 @@ import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { z } from 'zod';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
+import { inboxNotice } from './interaction-notifications';
+import { plain, type NoticeContent } from './notice-content';
 import { createNotificationDto } from 'src/dto/createNotificationDto';
 import { Signature } from 'src/entities/signatures.entity';
 import { readActionSummaries } from 'src/governance-actions/action-summaries';
@@ -36,6 +38,12 @@ function validDate(value: string | Date | null | undefined): Date | null {
   return Number.isFinite(time) ? new Date(time) : null;
 }
 
+/** The gateway's choice as the translated vote labels name it; anything else stays as sent. */
+const voteChoice = (vote: string) =>
+  ['Yes', 'No', 'Abstain'].find(
+    (choice) => choice.toLowerCase() === vote.toLowerCase(),
+  ) ?? vote;
+
 @Injectable()
 export class NotificationsService {
   private readonly logger = new Logger(NotificationsService.name);
@@ -67,7 +75,7 @@ export class NotificationsService {
   }
 
   async createNotification(
-    content: createNotificationDto,
+    content: createNotificationDto & { content?: NoticeContent },
     ownerId: number,
     creationTime?: Date,
   ) {
@@ -283,12 +291,12 @@ export class NotificationsService {
     actionTitle?: string | null,
   ) {
     const link = `/dreps/${drepId}?start=${timeVoted - TIMELINE_WINDOW_MS}&end=${timeVoted}`;
-    const label = actionTitle?.replace(/[[\]]/g, '').trim();
-    return {
-      title: 'Proposal Vote',
-      message: `The [drep](/dreps/${drepId}) you have delegated to has just voted ${voteType} on ${label ? `[${label}](${link})` : `this [proposal](${link})`}.`,
-      type: 'info' as const,
-    };
+    const title = plain((actionTitle ?? '').replace(/[[\]]/g, ''));
+    return inboxNotice(
+      'proposalVote',
+      { drep: `/dreps/${drepId}`, action: link },
+      { vote: voteChoice(voteType), titled: title ? 'yes' : 'no', title },
+    );
   }
 
   @Cron(CronExpression.EVERY_HOUR)

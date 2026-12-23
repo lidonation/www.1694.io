@@ -1,8 +1,8 @@
+import { chatText } from './chat-text';
 import { describe, expect, it } from 'vitest';
 import type { VotingCenterNoticeEvent } from './voting-center-notice.contract';
 import { idParam } from './voting-center-notices.controller';
 import {
-  chatText,
   compactAda,
   followedVoteNotice,
   renderNotices,
@@ -385,7 +385,7 @@ describe('followed DRep vote notices', () => {
       actionId,
       actionTitle: 'Treasury withdrawal',
     });
-    expect(notice).toEqual({
+    expect(notice).toMatchObject({
       title: 'A DRep you follow voted',
       message: `Ada Lovelace voted No on “Treasury withdrawal”.\n\n[Open the action](${href})`,
     });

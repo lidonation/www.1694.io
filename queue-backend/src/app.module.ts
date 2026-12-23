@@ -31,11 +31,13 @@ import { ExpressAdapter } from '@bull-board/express';
 import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
 import { BlockfrostModule } from './blockfrost/blockfrost.module';
 import { OgImagesModule } from './og-images/og-images.module';
+import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
 
 @Module({
   imports: [
     HttpClientModule.forRoot({ upstreamTtls: UPSTREAM_TTLS }),
     configModule(),
+    RuntimeConfigModule,
     JobSchedulerModule,
     BlockfrostModule,
     BudgetUpstreamModule,

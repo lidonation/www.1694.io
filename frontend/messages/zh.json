@@ -999,7 +999,105 @@
     "findDrep": "查找其他 DRep",
     "followingNow": "你已关注 {name}",
     "followingNowDetail": "其下一次投票会显示在这里。",
-    "alsoSend": "同时发送到 Telegram"
+    "alsoSend": "同时发送到 Telegram",
+    "notices": {
+      "untitledAction": "{type, select, treasury_withdrawal {国库提款} parameter_change {参数变更} hard_fork {硬分叉} committee_update {委员会更新} new_constitution {新宪法} no_confidence {不信任} info {信息提案} other {治理行动}}",
+      "untitledPoll": "问卷",
+      "chatTest": "您的 1694 通知已连接。您关注的 DRep 的投票会发送到这里。",
+      "signalLinked": "Signal 已连接到 1694。您关注的 DRep 的投票会发送到这里。您可以随时在 1694 通知设置中取消连接。",
+      "newAction": {
+        "title": "有新的行动可供投票",
+        "body": "“{title}”（{type, select, treasury_withdrawal {国库提款} parameter_change {参数变更} hard_fork {硬分叉} committee_update {委员会更新} new_constitution {新宪法} no_confidence {不信任动议} info {信息提案} other {治理行动}}）将在第 {epoch} 个 epoch 结束时截止。",
+        "open": "打开"
+      },
+      "newSurvey": {
+        "title": "有新的行动可供作答",
+        "body": "“{title}”开放至第 {epoch} 个 epoch 结束。",
+        "open": "作答"
+      },
+      "newPoll": {
+        "title": "有新的问卷可供作答",
+        "body": "{ends, select, yes {“{title}”开放至第 {epoch} 个 epoch 结束。} other {“{title}”现已开放。}}",
+        "open": "作答"
+      },
+      "finalEpoch": {
+        "title": "不到一个 epoch 即将截止",
+        "body": "“{title}”将在第 {epoch} 个 epoch 结束时截止。{role, select, drep {您尚未投票。} other {您尚未作答。}}",
+        "open": "{role, select, drep {打开} other {作答}}"
+      },
+      "finalDay": {
+        "title": "不到一天即将截止",
+        "body": "“{title}”将于 {date} {time} UTC 截止。{role, select, drep {您尚未投票。} other {您尚未作答。}}",
+        "open": "{role, select, drep {打开} other {作答}}"
+      },
+      "delegatedVote": {
+        "title": "{stance, select, against {{drep} 的投票与您的回答不同} other {{drep} 已投票}}",
+        "body": "{stance, select, against {对“{title}”的投票为“{vote}”。您的回答是“{answer}”。} same {对“{title}”的投票为“{vote}”，与您的回答一致。} other {对“{title}”的投票为“{vote}”。}}",
+        "open": "{rationale, select, yes {阅读理由} other {查看您的记录}}"
+      },
+      "drepReply": {
+        "title": "{drep} 已回复",
+        "body": "关于“{title}”：“{text}”",
+        "open": "阅读回复"
+      },
+      "sponsorshipUsedUp": {
+        "title": "您的赞助交易已用完",
+        "body": "1694.io 已支付您前 {count} 笔交易的费用。{priced, select, yes {今后将由您的钱包支付，每笔交易约 ₳ {fee}。} other {今后将由您的钱包支付。}}"
+      },
+      "noteHidden": {
+        "title": "您的笔记已被隐藏",
+        "body": "1694.io 隐藏了您关于“{title}”的笔记。链上的副本仍会保留。",
+        "open": "查看原因"
+      },
+      "delegation": {
+        "title": "{change, select, both {委托人有增有减} joined {{joined, plural, one {有委托人加入} other {有委托人加入}}} other {{left, plural, one {有委托人离开} other {有委托人离开}}}}",
+        "body": "{span, select, one {第 {toEpoch} 个 epoch} other {第 {fromEpoch}–{toEpoch} 个 epoch}}：{change, select, both {{joined, plural, one {# 位委托人加入（{joinedAmount, select, unknown {金额未知} other {{joinedAmount}}}）} other {# 位委托人加入（{joinedAmount, select, unknown {金额未知} other {{joinedAmount}}}）}}，{left, plural, one {# 位委托人离开（{leftAmount, select, unknown {金额未知} other {{leftAmount}}}）} other {# 位委托人离开（{leftAmount, select, unknown {金额未知} other {{leftAmount}}}）}}} joined {{joined, plural, one {# 位委托人加入（{joinedAmount, select, unknown {金额未知} other {{joinedAmount}}}）} other {# 位委托人加入（{joinedAmount, select, unknown {金额未知} other {{joinedAmount}}}）}}} other {{left, plural, one {# 位委托人离开（{leftAmount, select, unknown {金额未知} other {{leftAmount}}}）} other {# 位委托人离开（{leftAmount, select, unknown {金额未知} other {{leftAmount}}}）}}}}。",
+        "open": "查看您的时间线"
+      },
+      "reportDecided": {
+        "title": "您的举报已审核",
+        "body": "{decision, select, hide {1694.io 审核了您关于“{title}”的举报，并隐藏了该笔记。} other {1694.io 审核了您关于“{title}”的举报，并保留了该笔记。}}",
+        "open": "查看笔记"
+      },
+      "followedVote": {
+        "title": "您关注的 DRep 已投票",
+        "body": "{titled, select, yes {{drep} 对“{title}”投了“{vote}”票。} other {{drep} 对 {action} 投了“{vote}”票。}}",
+        "open": "打开行动"
+      },
+      "noteComment": {
+        "title": "新评论",
+        "body": "一位<voter>投票者</voter>评论了您的<note>笔记</note>"
+      },
+      "commentReply": {
+        "title": "新回复",
+        "body": "一位<voter>投票者</voter>回复了您的评论。"
+      },
+      "noteReaction": {
+        "title": "笔记回应",
+        "body": "一位<voter>投票者</voter>用 {reaction} 回应了您的<note>笔记</note>"
+      },
+      "commentReaction": {
+        "title": "评论回应",
+        "body": "一位<voter>投票者</voter>用 {reaction} 回应了您的评论"
+      },
+      "newNote": {
+        "title": "新笔记",
+        "body": "您委托的 <drep>DRep</drep> 发布了一篇新笔记。<note>点此查看</note>"
+      },
+      "proposalVote": {
+        "title": "提案投票",
+        "body": "{titled, select, yes {您委托的 <drep>DRep</drep> 刚刚对<action>{title}</action>投了“{vote}”票。} other {您委托的 <drep>DRep</drep> 刚刚对此<action>提案</action>投了“{vote}”票。}}"
+      }
+    },
+    "language": {
+      "title": "语言",
+      "label": "通知语言",
+      "help": "Telegram、Discord 和 Signal 消息将以此语言发送。站内收件箱使用您浏览网站时的语言。",
+      "saved": "通知语言已保存：{language}。",
+      "error": "无法保存您的语言。请重试。",
+      "unsaved": "尚未保存：在您保存语言之前，消息将以英文发送。",
+      "save": "保存{language}"
+    }
   },
   "footer": {
     "siteLine": "Cardano Voltaire 治理与国库浏览器",
@@ -6782,7 +6880,7 @@
       "poolBase": "统计范围：你的池中 {count, number} 名可发送信号的委托者。",
       "poolExcluded": "池中 {count, number} 名委托者未委托给 DRep，无法发送信号。",
       "privateNotes": "{count, number} 条私密备注仅发送给 DRep。",
-      "notCounted": "未计入：{walletsWithoutDrep, number} 个未委托给 DRep 的钱包及 {votingBodyAnswers, number} 条投票机构的回答。",
+      "notCounted": "未计入：{walletsWithoutDrep, number} 个未委托给已注册 DRep 的钱包及 {votingBodyAnswers, number} 条投票机构的回答。",
       "noSurvey": "此行动尚无可用调查。",
       "share": "分享你的看法",
       "beFirst": "还没有权益持有者的意见",

@@ -1,4 +1,10 @@
-/** Shared text for note interaction notifications: the writer's link, never response text. */
+import {
+  renderNotice,
+  type NoticeContent,
+  type NoticeKind,
+} from './notice-content';
+
+/** Note interaction notifications: the writer's link, never response text. */
 const fiveDays = 5 * 24 * 60 * 60 * 1000;
 const reactionIcons: Record<string, string> = {
   thumbsup: '👍',
@@ -7,48 +13,58 @@ const reactionIcons: Record<string, string> = {
   rocket: '🚀',
 };
 const noteLink = (drepId: string, noteCreatedAt: number) =>
-  `[note](/dreps/${drepId}?start=${noteCreatedAt - fiveDays}&end=${noteCreatedAt})`;
+  `/dreps/${drepId}?start=${noteCreatedAt - fiveDays}&end=${noteCreatedAt}`;
 
-export function commentOnNoteNotification(
+/** An inbox-only notice: its content, and English text for readers without the kind. */
+export function inboxNotice(
+  kind: NoticeKind,
+  links: Record<string, string>,
+  values: NoticeContent['values'] = {},
+) {
+  const content: NoticeContent = { kind, values, links };
+  return { ...renderNotice(content), type: 'info' as const, content };
+}
+
+export const commentOnNoteNotification = (
   noteCreatedAt: number,
   drepId: string,
   voterId: string,
-) {
-  return {
-    title: 'New Comment',
-    message: `A [voter](/voters/${voterId}) has commented on your ${noteLink(drepId, noteCreatedAt)}`,
-    type: 'info' as const,
-  };
-}
+) =>
+  inboxNotice('noteComment', {
+    voter: `/voters/${voterId}`,
+    note: noteLink(drepId, noteCreatedAt),
+  });
 
-export function replyToCommentNotification(voterId: string) {
-  return {
-    title: 'New Reply',
-    message: `A [voter](/voters/${voterId}) has replied to your comment.`,
-    type: 'info' as const,
-  };
-}
+export const replyToCommentNotification = (voterId: string) =>
+  inboxNotice('commentReply', { voter: `/voters/${voterId}` });
 
-export function reactionToNoteNotification(
+export const reactionToNoteNotification = (
   reactionType: string,
   voterId: string,
   drepId: string,
   noteCreatedAt: number,
-) {
-  return {
-    title: 'Note Reaction',
-    message: `A [voter](/voters/${voterId}) has reacted ${reactionIcons[reactionType]} to your ${noteLink(drepId, noteCreatedAt)}`,
-    type: 'info' as const,
-  };
-}
+) =>
+  inboxNotice(
+    'noteReaction',
+    { voter: `/voters/${voterId}`, note: noteLink(drepId, noteCreatedAt) },
+    { reaction: reactionIcons[reactionType] },
+  );
 
-export function reactionToCommentNotification(
+export const reactionToCommentNotification = (
   reactionType: string,
   voterId: string,
-) {
-  return {
-    title: 'Comment Reaction',
-    message: `A [voter](/voters/${voterId}) has reacted ${reactionIcons[reactionType]} to your comment`,
-    type: 'info' as const,
-  };
-}
+) =>
+  inboxNotice(
+    'commentReaction',
+    { voter: `/voters/${voterId}` },
+    { reaction: reactionIcons[reactionType] },
+  );
+
+export const notePublicationNotification = (
+  noteCreatedAt: number,
+  drepId: string,
+) =>
+  inboxNotice('newNote', {
+    drep: `/dreps/${drepId}`,
+    note: noteLink(drepId, noteCreatedAt),
+  });

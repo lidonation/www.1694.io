@@ -10,20 +10,19 @@ import {
   preferenceEventOf,
 } from './notification-preferences';
 import { CHAT_CHANNELS, type ChatChannel } from './chat-channels';
+import { chatText } from './chat-text';
 import { discordConfig } from './discord';
 import { signalConfig } from './signal';
+import { plain, renderNotice, type NoticeContent } from './notice-content';
 import { siteOrigin } from './site-origin';
 import { noticeRecipient } from './voting-center-notice.contract';
 import type {
+  Action,
+  DelegationTally,
   NoticeRollback,
   VotingCenterNoticeEvent,
 } from './voting-center-notice.contract';
 
-const plain = (value: string) => value.replace(/\s+/gu, ' ').trim();
-const markdownText = (value: string) =>
-  plain(value).replace(/[!-/:-@\[-`{-~]/g, '\\$&');
-const withLink = (message: string, label: string, href: string) =>
-  `${message}\n\n[${label}](${href})`;
 const center = '/voting-center';
 const record = `${center}/record`;
 const validActionId = (id: string) => /^[a-f0-9]{64}#\d+$/.test(id);
@@ -31,6 +30,8 @@ const actionLink = (id: string) =>
   validActionId(id) ? `${center}/actions/${encodeURIComponent(id)}` : center;
 const liveAction = (id: string) =>
   validActionId(id) ? `${center}#${encodeURIComponent(id)}` : center;
+const reminderLink = ({ role }: GovernanceIdentity, id: string) =>
+  role === 'drep' ? actionLink(id) : liveAction(id);
 const voteKey = (txId: string, actionId: string) =>
   `drep-vote:${txId}:${actionId}`;
 
@@ -83,14 +84,6 @@ export function compactAda(lovelace: string) {
   return `₳${ada}`;
 }
 
-function movementText(
-  verb: string,
-  { count, lovelace }: { count: number; lovelace: string | null },
-) {
-  const who = count === 1 ? '1 delegator' : `${count} delegators`;
-  return `${who} ${verb} ${lovelace === null ? 'with an unknown amount' : `with ${compactAda(lovelace)}`}`;
-}
-
 // Untrusted metadata is bounded so a chat message stays within Discord's 2,000 characters.
 const TITLE_LIMIT = 200;
 const NAME_LIMIT = 80;
@@ -109,46 +102,52 @@ export function renderNotices(
   const row = (
     recipient: GovernanceIdentity,
     dedupeKey: string,
-    title: string,
-    message: string,
+    content: NoticeContent,
     sourceResponseId?: string,
     visibleToDelegatorsOf?: string,
   ) => ({
     recipient: noticeRecipient(recipient),
     dedupeKey,
-    title,
-    message,
+    // English, for readers that do not know the kind.
+    ...renderNotice(content),
+    content,
     epoch: event.epoch ?? null,
     createdAt: event.at,
     sourceResponseId: sourceResponseId ?? null,
     visibleToDelegatorsOf: visibleToDelegatorsOf ?? null,
   });
-  const titleOf = (title: string) =>
-    `“${markdownText(clip(title, TITLE_LIMIT))}”`;
+  const titleOf = (title: string) => clip(title, TITLE_LIMIT);
+  // The type names an untitled action. ICU select keys cannot hold a hyphen.
+  const about = ({ title, type }: Action) => ({
+    title: titleOf(title),
+    type: type.replaceAll('-', '_'),
+  });
   switch (event.kind) {
     case 'GovActionIndexed':
     case 'SurveySettled': {
       const indexed = event.kind === 'GovActionIndexed';
       const role = indexed ? 'drep' : 'delegator';
-      const { id, title, type, expiry } = event.action;
+      const { id, expiry } = event.action;
       return event.recipients
         .filter((candidate) => candidate.role === role)
         .map((recipient) =>
           row(
             recipient,
             `new-action:${role}:${id}`,
-            indexed ? 'New action to vote on' : 'New action to answer',
             indexed
-              ? withLink(
-                  `${titleOf(title)}, ${/^[aeiou]/i.test(type) ? 'an' : 'a'} ${markdownText(type)}, closes at the end of epoch ${expiry}.`,
-                  'Open it',
-                  actionLink(id),
-                )
-              : withLink(
-                  `${titleOf(title)} is open until the end of epoch ${expiry}.`,
-                  'Answer it',
-                  liveAction(id),
-                ),
+              ? {
+                  kind: 'newAction',
+                  values: {
+                    ...about(event.action),
+                    epoch: expiry,
+                  },
+                  links: { open: actionLink(id) },
+                }
+              : {
+                  kind: 'newSurvey',
+                  values: { ...about(event.action), epoch: expiry },
+                  links: { open: liveAction(id) },
+                },
           ),
         );
     }
@@ -158,19 +157,17 @@ export function renderNotices(
         .flatMap(({ action, participants }) =>
           participants
             .filter(({ completed }) => !completed)
-            .map(({ recipient }) => {
-              const isDrep = recipient.role === 'drep';
-              return row(
-                recipient,
-                `deadline:${recipient.role}:${action.id}`,
-                'Closes in under one epoch',
-                withLink(
-                  `${titleOf(action.title)} closes at the end of epoch ${event.epoch}. ${isDrep ? 'You have not voted.' : 'You have not answered it.'}`,
-                  isDrep ? 'Open it' : 'Answer it',
-                  isDrep ? actionLink(action.id) : liveAction(action.id),
-                ),
-              );
-            }),
+            .map(({ recipient }) =>
+              row(recipient, `deadline:${recipient.role}:${action.id}`, {
+                kind: 'finalEpoch',
+                values: {
+                  ...about(action),
+                  epoch: event.epoch,
+                  role: recipient.role,
+                },
+                links: { open: reminderLink(recipient, action.id) },
+              }),
+            ),
         );
     case 'PollPublished': {
       const { txHash, index, title, endEpoch } = event.poll;
@@ -179,16 +176,15 @@ export function renderNotices(
         ? `/cardano-governance-surveys/${txHash}/${index}`
         : '/cardano-governance-surveys';
       return event.recipients.map((recipient) =>
-        row(
-          recipient,
-          `new-poll:${recipient.role}:${ref}`,
-          'New poll to answer',
-          withLink(
-            `${titleOf(title)} is open${endEpoch === null ? '' : ` until the end of epoch ${endEpoch}`}.`,
-            'Answer it',
-            href,
-          ),
-        ),
+        row(recipient, `new-poll:${recipient.role}:${ref}`, {
+          kind: 'newPoll',
+          values: {
+            title: titleOf(title),
+            ends: endEpoch === null ? 'no' : 'yes',
+            epoch: endEpoch ?? '',
+          },
+          links: { open: href },
+        }),
       );
     }
     case 'ActionFinalDay': {
@@ -196,19 +192,18 @@ export function renderNotices(
       const when = event.closesAt.toISOString();
       return event.participants
         .filter(({ completed }) => !completed)
-        .map(({ recipient }) => {
-          const isDrep = recipient.role === 'drep';
-          return row(
-            recipient,
-            `deadline-day:${recipient.role}:${action.id}`,
-            'Closes in under a day',
-            withLink(
-              `${titleOf(action.title)} closes on ${when.slice(0, 10)} at ${when.slice(11, 16)} UTC. ${isDrep ? 'You have not voted.' : 'You have not answered it.'}`,
-              isDrep ? 'Open it' : 'Answer it',
-              isDrep ? actionLink(action.id) : liveAction(action.id),
-            ),
-          );
-        });
+        .map(({ recipient }) =>
+          row(recipient, `deadline-day:${recipient.role}:${action.id}`, {
+            kind: 'finalDay',
+            values: {
+              ...about(action),
+              date: when.slice(0, 10),
+              time: when.slice(11, 16),
+              role: recipient.role,
+            },
+            links: { open: reminderLink(recipient, action.id) },
+          }),
+        );
     }
     case 'DRepVoteSeen': {
       const { action, txId, drepName, vote } = event;
@@ -217,36 +212,40 @@ export function renderNotices(
         const rationale = against
           ? rationaleLink(event.rationale, ipfsGateway)
           : undefined;
-        const voted = `They voted ${vote} on ${titleOf(action.title)}`;
-        const message = against
-          ? `${voted}. You answered ${answer.choice}.`
-          : `${voted}${answer ? ', as you answered' : ''}.`;
         return row(
           recipient,
           voteKey(txId, action.id),
-          `${clip(drepName, NAME_LIMIT)} voted${against ? ' against your answer' : ''}`,
-          withLink(
-            message,
-            rationale ? 'Read their rationale' : 'See your record',
-            rationale ?? record,
-          ),
+          {
+            kind: 'delegatedVote',
+            values: {
+              drep: clip(drepName, NAME_LIMIT),
+              ...about(action),
+              vote,
+              answer: answer?.choice ?? '',
+              stance: against ? 'against' : answer ? 'same' : 'none',
+              rationale: rationale ? 'yes' : 'no',
+            },
+            links: { open: rationale ?? record },
+          },
           answer?.responseId,
         );
       });
     }
     case 'DRepReplyPosted': {
       const { replyId, action, drepId, drepName } = event;
-      const snippet = markdownText(clip(event.text, SNIPPET_LIMIT));
       return event.delegators.map(({ recipient, answer }) =>
         row(
           recipient,
           `reply:${replyId}`,
-          `${clip(drepName, NAME_LIMIT)} replied`,
-          withLink(
-            `On ${titleOf(action.title)}: “${snippet}”`,
-            'Read the reply',
-            liveAction(action.id),
-          ),
+          {
+            kind: 'drepReply',
+            values: {
+              drep: clip(drepName, NAME_LIMIT),
+              ...about(action),
+              text: clip(event.text, SNIPPET_LIMIT),
+            },
+            links: { open: liveAction(action.id) },
+          },
           answer.responseId,
           drepId,
         ),
@@ -256,76 +255,71 @@ export function renderNotices(
       if (event.count !== SPONSORED_LIMIT) return [];
       const fee = ada(event.feeLovelace);
       return [
-        row(
-          event.wallet,
-          'sponsored-used-up',
-          'Your sponsored transactions are used up',
-          `1694.io paid the fees of your first ${SPONSORED_LIMIT} transactions. From now on your wallet pays${fee ? `, about ₳ ${fee} a transaction` : ''}.`,
-        ),
+        row(event.wallet, 'sponsored-used-up', {
+          kind: 'sponsorshipUsedUp',
+          values: {
+            count: SPONSORED_LIMIT,
+            priced: fee ? 'yes' : 'no',
+            fee: fee ?? '',
+          },
+        }),
       ];
     }
     case 'NoteHidden':
       return [
-        row(
-          event.author,
-          `note-hidden:${event.noteId}:${event.decisionId}`,
-          'Your note was hidden',
-          withLink(
-            `1694.io hid your note on ${titleOf(event.action.title)}. The copy on the chain stays.`,
-            'See why',
-            liveAction(event.action.id),
-          ),
-        ),
+        row(event.author, `note-hidden:${event.noteId}:${event.decisionId}`, {
+          kind: 'noteHidden',
+          values: { ...about(event.action) },
+          links: { open: liveAction(event.action.id) },
+        }),
       ];
     case 'DelegationChanged': {
       const { drep, joined, left, fromEpoch, toEpoch } = event;
-      const parts = [
-        ...(joined.count ? [movementText('joined', joined)] : []),
-        ...(left.count ? [movementText('left', left)] : []),
-      ];
-      if (!parts.length) return [];
-      const sentence = parts.join(', ');
-      const epochs =
-        fromEpoch === toEpoch
-          ? `in epoch ${toEpoch}`
-          : `in epochs ${fromEpoch}–${toEpoch}`;
+      if (!joined.count && !left.count) return [];
+      const amount = ({ lovelace }: DelegationTally) =>
+        lovelace === null ? 'unknown' : compactAda(lovelace);
       return [
-        row(
-          drep,
-          `drep-delegation:${event.afterSlot}:${event.throughSlot}`,
-          joined.count && left.count
-            ? 'Delegators joined and left you'
-            : `${(joined.count || left.count) === 1 ? 'A delegator' : 'Delegators'} ${joined.count ? 'joined' : 'left'} you`,
-          withLink(
-            `${sentence} ${epochs}.`,
-            'See your Timeline',
-            `/dreps/${encodeURIComponent(drep.credential)}/timeline?category=d&cursor=${toEpoch}`,
-          ),
-        ),
+        row(drep, `drep-delegation:${event.afterSlot}:${event.throughSlot}`, {
+          kind: 'delegation',
+          values: {
+            change:
+              joined.count && left.count
+                ? 'both'
+                : joined.count
+                  ? 'joined'
+                  : 'left',
+            joined: joined.count,
+            joinedAmount: amount(joined),
+            left: left.count,
+            leftAmount: amount(left),
+            span: fromEpoch === toEpoch ? 'one' : 'several',
+            fromEpoch,
+            toEpoch,
+          },
+          links: {
+            open: `/dreps/${encodeURIComponent(drep.credential)}/timeline?category=d&cursor=${toEpoch}`,
+          },
+        }),
       ];
     }
     case 'ReportDecided':
       return [
-        row(
-          event.reporter,
-          `report-decided:${event.reportId}`,
-          'Your report was reviewed',
-          withLink(
-            `1694.io reviewed your report on ${titleOf(event.action.title)} and ${event.decision === 'hide' ? 'hid' : 'kept'} the note.`,
-            'See the note',
-            actionLink(event.action.id),
-          ),
-        ),
+        row(event.reporter, `report-decided:${event.reportId}`, {
+          kind: 'reportDecided',
+          values: {
+            ...about(event.action),
+            decision: event.decision,
+          },
+          links: { open: actionLink(event.action.id) },
+        }),
       ];
   }
 }
 
-export const FOLLOWED_VOTE_TITLE = 'A DRep you follow voted';
-
 /**
- * The notice for a followed DRep's vote, read by the inbox and by `chatText`. The DRep
- * name and action title fall back to their IDs when they could not be read. The inbox
- * folds a DRep's votes by the DRep ID and action ID in the notice's dedupe key.
+ * The notice for a followed DRep's vote. The DRep name and action title fall back to their
+ * IDs when they could not be read. The inbox folds a DRep's votes by the DRep ID and
+ * action ID in the notice's dedupe key.
  */
 export function followedVoteNotice(vote: {
   drepId: string;
@@ -334,55 +328,23 @@ export function followedVoteNotice(vote: {
   actionId: string;
   actionTitle?: string | null;
 }) {
-  const name = vote.drepName?.trim()
-    ? markdownText(clip(vote.drepName, NAME_LIMIT))
-    : vote.drepId;
-  const action = vote.actionTitle?.trim()
-    ? `“${markdownText(clip(vote.actionTitle, TITLE_LIMIT))}”`
-    : markdownText(vote.actionId);
-  const href = validActionId(vote.actionId)
-    ? `/cardano-governance-actions/${encodeURIComponent(vote.actionId)}`
-    : '/cardano-governance-actions';
-  return {
-    title: FOLLOWED_VOTE_TITLE,
-    message: withLink(
-      `${name} voted ${vote.vote} on ${action}.`,
-      'Open the action',
-      href,
-    ),
+  const title = clip(vote.actionTitle ?? '', TITLE_LIMIT);
+  const content: NoticeContent = {
+    kind: 'followedVote',
+    values: {
+      drep: clip(vote.drepName ?? '', NAME_LIMIT) || vote.drepId,
+      vote: vote.vote,
+      action: vote.actionId,
+      titled: title ? 'yes' : 'no',
+      title,
+    },
+    links: {
+      open: validActionId(vote.actionId)
+        ? `/cardano-governance-actions/${encodeURIComponent(vote.actionId)}`
+        : '/cardano-governance-actions',
+    },
   };
-}
-
-const link = /\[([^\]]*)\]\(([^)\s]+)\)/g;
-const unescape = (value: string) => value.replace(/\\([!-/:-@[-`{-~])/g, '$1');
-
-/**
- * A notice as a chat message: plain text for Telegram, Markdown for Discord. Site links
- * become absolute on `origin`; without one they are left out.
- */
-export function chatText(
-  notice: { title: string; message: string },
-  channel: ChatChannel,
-  origin?: string,
-) {
-  const absolute = (href: string) =>
-    href.startsWith('https://')
-      ? href
-      : origin && href.startsWith('/')
-        ? `${origin}${href}`
-        : null;
-  const body = notice.message
-    .replace(link, (_, label: string, href: string) => {
-      const url = absolute(href);
-      if (!url) return '';
-      return channel === 'discord'
-        ? `[${label}](<${url}>)`
-        : `${label}: ${url}`;
-    })
-    .trim();
-  return channel === 'discord'
-    ? `**${markdownText(notice.title)}**\n${body}`
-    : `${notice.title}\n\n${unescape(body)}`;
+  return { ...renderNotice(content), content };
 }
 
 // A followed vote's key is `adder:<block>:<tx>:<DRep ID>:<action ID>`; the inbox folds by them.
@@ -414,9 +376,9 @@ export class VotingCenterNotices {
     const preference = preferenceEventOf(event.kind);
     await db.query(
       `INSERT INTO notification
-      (recipient, "dedupeKey", title, message, epoch, "createdAt", "sourceResponseId", "visibleToDelegatorsOf")
+      (recipient, "dedupeKey", title, message, content, epoch, "createdAt", "sourceResponseId", "visibleToDelegatorsOf")
       SELECT * FROM jsonb_to_recordset($1::jsonb) AS notice(
-        recipient text, "dedupeKey" text, title text, message text, epoch integer, "createdAt" timestamp,
+        recipient text, "dedupeKey" text, title text, message text, content jsonb, epoch integer, "createdAt" timestamp,
         "sourceResponseId" text, "visibleToDelegatorsOf" text)
       WHERE ${preferenceAllows('notice.recipient', '$2', 'site')}
       ON CONFLICT (recipient, "dedupeKey") DO NOTHING`,
@@ -427,9 +389,9 @@ export class VotingCenterNotices {
       const { job, link, destination } = CHAT_CHANNELS[channel];
       // A recipient's chats are told even when they switched the inbox off for this event.
       await db.query(
-        `INSERT INTO ${job} (recipient, notice_key, source_response_id, event, ${destination}, message)
-        SELECT n.recipient, n.key, n.response, $2, l.${destination}, n.message
-        FROM jsonb_to_recordset($1::jsonb) AS n(recipient text, key text, response text, message text)
+        `INSERT INTO ${job} (recipient, notice_key, source_response_id, event, ${destination}, message, content)
+        SELECT n.recipient, n.key, n.response, $2, l.${destination}, n.message, n.content
+        FROM jsonb_to_recordset($1::jsonb) AS n(recipient text, key text, response text, message text, content jsonb)
         JOIN ${link} l ON l.recipient = n.recipient
         WHERE l.${destination} IS NOT NULL
         AND ${preferenceAllows('n.recipient', '$2', channel)}
@@ -441,6 +403,7 @@ export class VotingCenterNotices {
               key: notice.dedupeKey,
               response: notice.sourceResponseId,
               message: chatText(notice, channel, origin),
+              content: notice.content,
             })),
           ),
           preference,
@@ -498,7 +461,7 @@ export class VotingCenterNotices {
   async list(owner: NoticeOwner) {
     await this.register(owner);
     return this.db.query(
-      `SELECT id, title, message, type, "createdAt", "isRead", "isArchived", epoch,
+      `SELECT id, title, message, content, type, "createdAt", "isRead", "isArchived", epoch,
       ${followedVoteParts} FROM notification
       WHERE ${visible} ORDER BY "isRead", "createdAt" DESC, id DESC LIMIT $3`,
       [noticeRecipient(owner), owner.delegatedTo ?? null, INBOX_LIMIT],

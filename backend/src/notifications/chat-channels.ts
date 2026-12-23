@@ -1,3 +1,5 @@
+import type { MessageLocale } from '../entity-messages/entity-message.contract';
+
 // Personal chat destinations for followed-DRep votes. This registry is the single list of chat
 // channels: preference channels, link/test/unlink routes and the frontend columns follow it.
 // Adding a channel means one entry here, its tables, a `ChatChannelAdapter` and its copy.
@@ -41,7 +43,8 @@ export const isChatChannel = (channel: string): channel is ChatChannel =>
 /** What one personal chat channel does for its owner; one per `CHAT_CHANNELS` entry. */
 export interface ChatChannelAdapter<Owner = unknown> {
   status: (owner: Owner) => Promise<object>;
-  beginLink: (owner: Owner) => Promise<object>;
+  /** `locale` is the language being browsed, kept if none was chosen yet. */
+  beginLink: (owner: Owner, locale?: MessageLocale) => Promise<object>;
   retry: (owner: Owner) => Promise<{ retried: number }>;
   unlink: (owner: Owner) => Promise<unknown>;
   /** Present when the channel can send a live test message after linking. */

@@ -1,14 +1,17 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { Button } from '@/components/ui/Button';
 import { cx, focusRing } from '@/components/ui/classes';
 import { Icon } from '@/components/ui/Icon';
-import { isSessionRejected } from '@/hooks/notificationSession';
+import {
+  isSessionRejected,
+  rememberNotificationLanguage,
+} from '@/hooks/notificationSession';
 import {
   notificationPreferencesKey,
   updateNotificationPreference,
@@ -38,6 +41,7 @@ export function NotificationPreferenceGrid({
     channel === 'site' ? t('channel.site') : chatConfig(channel).name;
   const client = useQueryClient();
   const query = useNotificationPreferences(session);
+  const locale = useLocale();
   const chats = useChatChannelStatuses(session);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -80,7 +84,9 @@ export function NotificationPreferenceGrid({
       await updateNotificationPreference(
         { event: row.event, channel, enabled },
         session,
+        locale,
       );
+      rememberNotificationLanguage(client, session, locale);
     } catch (cause) {
       client.setQueryData(key, previous);
       setError(

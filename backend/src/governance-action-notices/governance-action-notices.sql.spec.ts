@@ -27,6 +27,7 @@ import { DelegatedDrepVoteNotices1797001104000 } from '../migrations/17970011040
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
 import { SignalNotifications1797001107000 } from '../migrations/1797001107000-SignalNotifications';
+import { NotificationLanguage1797100001000 } from '../migrations/1797100001000-NotificationLanguage';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { PollNotices1797001102000 } from '../migrations/1797001102000-PollNotices';
 import { ChatDelivery } from '../notifications/chat-delivery';
@@ -231,6 +232,7 @@ beforeAll(async () => {
     await new GovernanceActionNotices1797001101000().up(runner);
     await new PollNotices1797001102000().up(runner);
     await new SignalNotifications1797001107000().up(runner);
+    await new NotificationLanguage1797100001000().up(runner);
   } finally {
     await runner.release();
   }
@@ -271,7 +273,7 @@ describe.skipIf(!url)(
     const action = {
       id: ref('e'),
       title: 'Fund *it*',
-      type: 'info action',
+      type: 'info',
       expiry: 612,
     };
     const opened: VotingCenterNoticeEvent = {

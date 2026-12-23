@@ -78,7 +78,7 @@ test('link creation requires verification; refresh alone confirms connection', a
   ).toHaveAttribute('href', 'https://t.me/example_bot?start=secret');
   expect(axiosInstance.post).toHaveBeenCalledWith(
     '/voting-center/telegram/link',
-    identity,
+    { ...identity, locale: 'en' },
   );
   expect(screen.queryByText('Connected')).not.toBeInTheDocument();
   expect(

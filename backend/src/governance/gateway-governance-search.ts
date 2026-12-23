@@ -93,7 +93,7 @@ export const searchUnavailable = () =>
 const maxReads = 100;
 const deadlineMs = 8_000;
 
-function matchesFilters(hit: Hit, filters: SearchFilters) {
+export function matchesFilters(hit: Hit, filters: SearchFilters) {
   if (hit.type === 'proposal' && filters.type === 'proposal')
     return (
       (!filters.action_type || hit.action_type === filters.action_type) &&

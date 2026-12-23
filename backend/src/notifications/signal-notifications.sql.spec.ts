@@ -20,6 +20,7 @@ import { NotificationPreferences1797001015000 } from '../migrations/179700101500
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { SignalNotifications1797001107000 } from '../migrations/1797001107000-SignalNotifications';
+import { NotificationLanguage1797100001000 } from '../migrations/1797100001000-NotificationLanguage';
 import { VotingCenterNotices1796426000000 } from '../migrations/1796426000000-VotingCenterNotices';
 import { AdderNotifications } from './adder-notifications';
 import { NotificationPreferences } from './notification-preferences';
@@ -177,6 +178,7 @@ beforeAll(async () => {
     await new DiscordNotifications1797001016754().up(runner);
     await new GovernanceActionNotices1797001101000().up(runner);
     await new SignalNotifications1797001107000().up(runner);
+    await new NotificationLanguage1797100001000().up(runner);
   } finally {
     await runner.release();
   }
@@ -185,9 +187,10 @@ beforeEach(async () => {
   runtimeConfig.isEnabled.mockReset().mockReturnValue(true);
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  service['chatTests'].clear();
   if (db.isInitialized)
     await db.query(
-      'TRUNCATE notification, notification_subscription, notification_preference, notification_adder_delivery, notification_adder_vote, notification_signal_link, notification_signal_job CASCADE',
+      'TRUNCATE notification, notification_recipient, notification_subscription, notification_preference, notification_adder_delivery, notification_adder_vote, notification_signal_link, notification_signal_job CASCADE',
     );
 });
 afterAll(async () => {
@@ -256,6 +259,40 @@ describe.skipIf(!url)('Signal delivery (real PostgreSQL)', () => {
         },
       }),
     ]);
+  });
+
+  it('writes to each person in their own language, and in English without one', async () => {
+    const { code } = await service.beginSignalLink(owner, 'de');
+    const linked = signalApi({ inbox: [direct(aci, code)] });
+    await receive(linked);
+    expect(linked.sends()[0].params).toMatchObject({
+      message: expect.stringContaining('Signal ist mit 1694 verbunden'),
+    });
+    await connect(other, otherAci);
+    await subscriptions.add(owner, drep);
+    await subscriptions.add(other, drep);
+    await service.ingest('delivery-1', event());
+    // The hold for a delegator notice about the same vote is covered in chat-delivery.
+    await db.query(
+      'UPDATE notification_adder_vote SET delegators_done_at = now()',
+    );
+    const api = signalApi();
+    await deliver(api);
+    const sent = Object.fromEntries(
+      api
+        .sends()
+        .map(({ params }) => params as { recipient: string[]; message: string })
+        .map(({ recipient, message }) => [recipient[0], message]),
+    );
+    expect(sent[aci]).toMatch(/^Ein DRep, dem du folgst, hat abgestimmt\n\n/);
+    expect(sent[aci]).toContain('hat mit Ja über');
+    expect(sent[otherAci]).toMatch(/^A DRep you follow voted\n\n/);
+    await subscriptions.add(other, drep, 'ja');
+    const test = signalApi();
+    await service.testSignal(other);
+    expect(test.sends()[0].params).toMatchObject({
+      message: expect.stringContaining('1694の通知が接続されました'),
+    });
   });
 
   it('refuses an expired or superseded code', async () => {

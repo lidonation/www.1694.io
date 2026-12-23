@@ -21,6 +21,7 @@ import { DelegatedDrepVoteNotices1797001104000 } from '../migrations/17970011040
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
 import { SignalNotifications1797001107000 } from '../migrations/1797001107000-SignalNotifications';
+import { NotificationLanguage1797100001000 } from '../migrations/1797100001000-NotificationLanguage';
 import { chatChannelNames } from '../notifications/chat-channels';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { DRepDelegationNotices1797001103000 } from '../migrations/1797001103000-DRepDelegationNotices';
@@ -188,6 +189,7 @@ beforeAll(async () => {
     await new GovernanceActionNotices1797001101000().up(runner);
     await new SignalNotifications1797001107000().up(runner);
     await new DRepDelegationNotices1797001103000().up(runner);
+    await new NotificationLanguage1797100001000().up(runner);
   } finally {
     await runner.release();
   }

@@ -179,7 +179,7 @@ describe('notification route authentication with production middleware', () => {
       .set('Origin', 'https://1694.io')
       .send({ ...owner, drep: 'drep1' })
       .expect(201);
-    expect(subscriptions.add).toHaveBeenCalledWith(owner, 'drep1');
+    expect(subscriptions.add).toHaveBeenCalledWith(owner, 'drep1', undefined);
   });
 
   it('rejects oversized webhook payloads before invoking the service', async () => {
@@ -228,18 +228,22 @@ describe('notification route authentication with production middleware', () => {
 });
 
 describe('registry-driven chat channel routes', () => {
-  const post = (path: string) =>
+  const post = (path: string, extra = {}) =>
     request(app.getHttpServer() as Server)
       .post(path)
       .set('Origin', 'https://1694.io')
-      .send(owner);
+      .send({ ...owner, ...extra });
 
   it('dispatches each action to the channel adapter for the verified owner', async () => {
     notifications.beginTelegramLink.mockResolvedValue({ url: 'u' });
     notifications.testDiscord.mockResolvedValue({ delivered: true });
-    const link = await post('/voting-center/telegram/link').expect(201);
+    const link = await post('/voting-center/telegram/link', {
+      locale: 'de',
+    }).expect(201);
     expect(link.body).toEqual({ url: 'u' });
-    expect(notifications.beginTelegramLink).toHaveBeenCalledWith(owner);
+    expect(notifications.beginTelegramLink).toHaveBeenCalledWith(owner, 'de');
+    await post('/voting-center/telegram/link', { locale: 'fr' }).expect(400);
+    expect(notifications.beginTelegramLink).toHaveBeenCalledTimes(1);
     const test = await post('/voting-center/discord/test').expect(201);
     expect(test.body).toEqual({ delivered: true });
     await post('/voting-center/discord/unlink').expect(201);

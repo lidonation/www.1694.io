@@ -3,6 +3,7 @@ import type { Request } from 'express';
 import { z } from 'zod';
 import { GovernanceSessionService } from '../auth/governance-session.service';
 import { ZodValidationPipe } from '../common/validation';
+import { messageLocaleSchema } from '../entity-messages/entity-message.contract';
 import {
   expectedNotificationOwner,
   expectedNotificationOwnerSchema,
@@ -22,6 +23,10 @@ const bodySchema = expectedNotificationOwnerSchema
   })
   .strict();
 type PreferenceBody = z.infer<typeof bodySchema>;
+export const localeSchema = expectedNotificationOwnerSchema
+  .extend({ locale: messageLocaleSchema })
+  .strict();
+type LocaleBody = z.infer<typeof localeSchema>;
 
 @Controller('voting-center/notification-preferences')
 export class NotificationPreferencesController {
@@ -37,6 +42,7 @@ export class NotificationPreferencesController {
     return {
       role: owner.role,
       credential: owner.credential,
+      locale: await this.preferences.locale(owner),
       events: await this.preferences.list(owner),
     };
   }
@@ -52,6 +58,19 @@ export class NotificationPreferencesController {
       body.event,
       body.channel,
       body.enabled,
+      body.locale,
+    );
+  }
+
+  @Post('locale')
+  @Header('Cache-Control', 'no-store')
+  async setLocale(
+    @Req() request: Request,
+    @Body(new ZodValidationPipe(localeSchema)) body: LocaleBody,
+  ) {
+    await this.preferences.setLocale(
+      await expectedNotificationOwner(this.sessions, request, body),
+      body.locale,
     );
   }
 }

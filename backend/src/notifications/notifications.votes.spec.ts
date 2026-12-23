@@ -182,7 +182,7 @@ describe('hourly DRep vote notifications from the gateway', () => {
     expect(created.map((n) => n.recipient).sort()).toEqual([1, 2]);
     const alice = created.find((n) => n.recipient === 1);
     expect(alice.title).toBe('Proposal Vote');
-    expect(alice.message).toContain('voted no on');
+    expect(alice.message).toContain('voted No on');
     expect(alice.message).toContain('Title c');
     expect(alice.message).toContain(`/dreps/${drep('a')}`);
     expect(synctime.updateSyncTime).toHaveBeenCalledWith(new Date(iso(5)));

@@ -31,11 +31,17 @@ import {
 } from './chat-channels';
 import { siteOrigin } from './site-origin';
 import { noVoteLabels, VoteLabels, type VoteLabelReader } from './vote-labels';
+import { chatText } from './chat-text';
 import {
-  chatText,
   followedVoteNotice,
   VotingCenterNotices,
 } from './voting-center-notices';
+import { fixedNoticeText } from './notice-content';
+import {
+  notificationLocale,
+  rememberNotificationLocale,
+} from './notification-locale';
+import type { MessageLocale } from '../entity-messages/entity-message.contract';
 import {
   discordConfig,
   discordInstallUrl,
@@ -53,10 +59,6 @@ import {
 import { outboundFetch } from '../common/http/shared/http-client';
 
 const CHAT_TEST_COOLDOWN_MS = 10_000;
-const CHAT_TEST_MESSAGE =
-  'Your 1694 notifications are connected. Votes by DReps you follow will arrive here.';
-const SIGNAL_LINKED_MESSAGE =
-  'Signal is connected to 1694. Votes by DReps you follow will arrive here. Unlink any time from your 1694 notification settings.';
 const LINK_SECONDS = 600;
 
 const followedVote = "'followed-drep-vote'";
@@ -103,9 +105,11 @@ export class AdderNotifications {
     @Inject(VoteLabels)
     private readonly labels: VoteLabelReader = noVoteLabels,
   ) {
-    this.telegram = new ChatDelivery(db, 'telegram');
-    this.discord = new ChatDelivery(db, 'discord');
-    this.signal = new ChatDelivery(db, 'signal');
+    const delivery = (channel: ChatChannel) =>
+      new ChatDelivery(db, channel, undefined, siteOrigin(config));
+    this.telegram = delivery('telegram');
+    this.discord = delivery('discord');
+    this.signal = delivery('signal');
   }
 
   private readonly telegram: ChatDelivery;
@@ -277,11 +281,12 @@ export class AdderNotifications {
       if (!fresh.length) return;
       const voteIds = fresh.map(({ vote }) => vote.id);
       const dreps = fresh.map(({ vote }) => vote.drep);
+      const contents = fresh.map(({ notice }) => notice.content);
       await db.query(
-        `INSERT INTO notification (recipient, "dedupeKey", title, message, "createdAt")
-        SELECT s.recipient, 'adder:' || v.id, v.title, v.message, v.at
-        FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::timestamp[])
-          AS v(id, drep, title, message, at)
+        `INSERT INTO notification (recipient, "dedupeKey", title, message, "createdAt", content)
+        SELECT s.recipient, 'adder:' || v.id, v.title, v.message, v.at, v.content
+        FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::timestamp[], $6::jsonb[])
+          AS v(id, drep, title, message, at, content)
         JOIN notification_subscription s ON s.drep = v.drep
         WHERE ${preferenceAllows('s.recipient', followedVote, 'site')}
         ON CONFLICT (recipient, "dedupeKey") DO NOTHING`,
@@ -291,17 +296,18 @@ export class AdderNotifications {
           fresh.map(({ notice }) => notice.title),
           fresh.map(({ notice }) => notice.message),
           fresh.map(({ vote }) => vote.at),
+          contents.map((content) => JSON.stringify(content)),
         ],
       );
       const chat = (channel: ChatChannel) =>
         fresh.map(({ notice }) => chatText(notice, channel, origin));
-      await this.telegram.queue(db, voteIds, dreps, chat('telegram'));
+      await this.telegram.queue(db, voteIds, dreps, chat('telegram'), contents);
       // Without a full configuration no worker sends or parks a channel's jobs, so
       // queueing them would only grow the table.
       if (discordConfig(this.config))
-        await this.discord.queue(db, voteIds, dreps, chat('discord'));
+        await this.discord.queue(db, voteIds, dreps, chat('discord'), contents);
       if (signalConfig(this.config))
-        await this.signal.queue(db, voteIds, dreps, chat('signal'));
+        await this.signal.queue(db, voteIds, dreps, chat('signal'), contents);
     });
     return pending.length;
   }
@@ -332,20 +338,20 @@ export class AdderNotifications {
   > = {
     telegram: {
       status: (owner) => this.telegramStatus(owner),
-      beginLink: (owner) => this.beginTelegramLink(owner),
+      beginLink: (owner, locale) => this.beginTelegramLink(owner, locale),
       retry: (owner) => this.retryTelegram(owner),
       unlink: (owner) => this.unlinkTelegram(owner),
     },
     discord: {
       status: (owner) => this.discordStatus(owner),
-      beginLink: (owner) => this.beginDiscordLink(owner),
+      beginLink: (owner, locale) => this.beginDiscordLink(owner, locale),
       retry: (owner) => this.retryDiscord(owner),
       unlink: (owner) => this.unlinkDiscord(owner),
       test: (owner) => this.testDiscord(owner),
     },
     signal: {
       status: (owner) => this.signalStatus(owner),
-      beginLink: (owner) => this.beginSignalLink(owner),
+      beginLink: (owner, locale) => this.beginSignalLink(owner, locale),
       retry: (owner) => this.retrySignal(owner),
       unlink: (owner) => this.unlinkSignal(owner),
       test: (owner) => this.testSignal(owner),
@@ -364,7 +370,7 @@ export class AdderNotifications {
     return this.telegram.retry(noticeRecipient(owner));
   }
 
-  async beginTelegramLink(owner: GovernanceIdentity) {
+  async beginTelegramLink(owner: GovernanceIdentity, locale?: MessageLocale) {
     this.requireEnabled();
     const bot = this.config.get<string>('NOTIFICATION_TELEGRAM_BOT_USERNAME');
     if (
@@ -377,6 +383,7 @@ export class AdderNotifications {
     }
     const token = randomBytes(24).toString('base64url');
     await this.telegram.begin(noticeRecipient(owner), digest(token));
+    await rememberNotificationLocale(this.db, owner, locale);
     return {
       url: `https://t.me/${bot}?start=${token}`,
       expiresInSeconds: LINK_SECONDS,
@@ -444,8 +451,8 @@ export class AdderNotifications {
    */
   async testDiscord(owner: GovernanceIdentity) {
     const discord = this.requireDiscord();
-    return this.liveTest(this.discord, owner, (userId) =>
-      sendDiscord(discord.botToken, userId, CHAT_TEST_MESSAGE),
+    return this.liveTest(this.discord, owner, (userId, text) =>
+      sendDiscord(discord.botToken, userId, text),
     );
   }
 
@@ -456,7 +463,7 @@ export class AdderNotifications {
   private async liveTest(
     delivery: ChatDelivery,
     owner: GovernanceIdentity,
-    send: (destination: string) => Promise<unknown>,
+    send: (destination: string, text: string) => Promise<unknown>,
   ) {
     const recipient = noticeRecipient(owner);
     const destination = await delivery.destination(recipient);
@@ -464,6 +471,7 @@ export class AdderNotifications {
       throw new ConflictException(
         `${CHAT_CHANNELS[delivery.channel].label} is not connected`,
       );
+    const text = await this.fixedText('chatTest', recipient);
     const key = `${delivery.channel}:${recipient}`;
     const last = this.chatTests.get(key) ?? 0;
     if (Date.now() - last < CHAT_TEST_COOLDOWN_MS)
@@ -476,11 +484,18 @@ export class AdderNotifications {
     let delivered = false;
     try {
       // A rate-limited test message was not delivered.
-      delivered = (await send(destination)) === true;
+      delivered = (await send(destination, text)) === true;
     } catch {
       // Never log provider responses: they may echo request details.
     }
     return { delivered };
+  }
+
+  private async fixedText(key: 'chatTest' | 'signalLinked', recipient: string) {
+    return fixedNoticeText(
+      key,
+      (await notificationLocale(this.db, recipient)) ?? 'en',
+    );
   }
 
   private readonly chatTests = new Map<string, number>();
@@ -490,10 +505,11 @@ export class AdderNotifications {
     return this.discord.retry(noticeRecipient(owner));
   }
 
-  async beginDiscordLink(owner: GovernanceIdentity) {
+  async beginDiscordLink(owner: GovernanceIdentity, locale?: MessageLocale) {
     const discord = this.requireDiscord();
     const state = randomBytes(24).toString('base64url');
     await this.discord.begin(noticeRecipient(owner), digest(state));
+    await rememberNotificationLocale(this.db, owner, locale);
     const url = new URL('https://discord.com/oauth2/authorize');
     url.search = new URLSearchParams({
       response_type: 'code',
@@ -538,7 +554,7 @@ export class AdderNotifications {
     if (!marker) return false;
     const userId = await exchangeDiscordCode(discord, code);
     if (!userId) return false;
-    return this.discord.verify(marker, userId, recipient);
+    return (await this.discord.verify(marker, userId, recipient)) !== null;
   }
 
   @Interval(5000)
@@ -572,10 +588,11 @@ export class AdderNotifications {
    * Issues a one-time code that the person sends to the 1694 number from the Signal account
    * to link. Only its hash is stored; an earlier code for the same identity stops working.
    */
-  async beginSignalLink(owner: GovernanceIdentity) {
+  async beginSignalLink(owner: GovernanceIdentity, locale?: MessageLocale) {
     const signal = this.requireSignal();
     const code = signalLinkCode();
     await this.signal.begin(noticeRecipient(owner), digest(code));
+    await rememberNotificationLocale(this.db, owner, locale);
     return {
       url: signalChatUrl(signal.number),
       number: signal.number,
@@ -595,8 +612,8 @@ export class AdderNotifications {
 
   async testSignal(owner: GovernanceIdentity) {
     const signal = this.requireSignal();
-    return this.liveTest(this.signal, owner, (account) =>
-      sendSignal(signal, account, CHAT_TEST_MESSAGE),
+    return this.liveTest(this.signal, owner, (account, text) =>
+      sendSignal(signal, account, text),
     );
   }
 
@@ -622,8 +639,13 @@ export class AdderNotifications {
         const code = signalCodeIn(text);
         if (!code) continue;
         try {
-          if (await this.signal.verify(digest(code), from))
-            await sendSignal(signal, from, SIGNAL_LINKED_MESSAGE);
+          const recipient = await this.signal.verify(digest(code), from);
+          if (recipient)
+            await sendSignal(
+              signal,
+              from,
+              await this.fixedText('signalLinked', recipient),
+            );
         } catch {
           // The person can ask for a new code; other messages are still handled.
         }

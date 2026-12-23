@@ -99,6 +99,28 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
 
+## Recurring jobs
+
+`src/scheduler/recurring-jobs.json` lists every recurring job except the share image
+ones. `JobSchedulerService` registers them when a pod starts. To add one:
+
+1. Add an entry with either a cron `pattern` or `every` in milliseconds, for example `"every": 3000`.
+2. Register its queue in `Queues`, `JobSchedulerModule` and `JobSchedulerService`.
+3. Write a worker with `@Processor`. Leave its `concurrency` at the default of 1: a higher value can delay the next run by up to five seconds.
+
+What the scheduler promises:
+
+- One run at a time per queue, across all queue pods. When a run is late, one run waits; more do not pile up. If a pod is killed during a run, the next one starts once BullMQ marks it as stalled, about a minute with the default lock.
+- Restarting a pod never adds a second schedule.
+- A schedule taken out of the file is removed from Redis on the next start. To retire a whole queue, add it to `RETIRED_QUEUES`.
+- An `every` job keeps its latest 20 completed runs unless its `opts` say otherwise. Failed runs are kept for a week.
+
+Code that both apps need goes in `packages/` and is copied in by
+`scripts/sync-shared-packages.mjs`; never import `backend/src` here outside tests.
+Live settings come from `RuntimeConfigService`, see
+[runtime settings](../docs/implementation/runtime-config.md#jobs-in-the-queue-pods-806).
+Add a job's own secrets to `chart/templates/deployment.queue.yaml` when that job moves.
+
 ## Committee epoch snapshots
 
 Disabled by default. `COMMITTEE_SNAPSHOT_NETWORK=preview|mainnet` selects the
