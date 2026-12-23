@@ -6,10 +6,15 @@ import {
   fireEvent,
   waitFor,
 } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, test, vi } from 'vitest';
 import type { FooterContributions } from '@/components/layout/footerContributions';
 import Footer from '@/components/atoms/Footer';
+import {
+  ReportButton,
+  ReportProvider,
+} from '@/components/reports/ReportProvider';
 import * as config from '@/components/layout/footer';
 import { expectNoAxeViolations } from './ui/helpers';
 import en from '../../../messages/en.json';
@@ -34,6 +39,7 @@ vi.mock('next/navigation', async (original) => ({
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   flags.notes = false;
 });
 const translations = { en, de, ja, sw, vi: viMessages, zh };
@@ -41,14 +47,19 @@ function view(
   locale: keyof typeof translations = 'en',
   contributions?: FooterContributions,
 ) {
+  vi.stubGlobal('fetch', async () => new Response(null, { status: 503 }));
   return render(
-    <NextIntlClientProvider
-      locale={locale}
-      messages={translations[locale]}
-      timeZone="UTC"
-    >
-      <Footer contributions={contributions} />
-    </NextIntlClientProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <NextIntlClientProvider
+        locale={locale}
+        messages={translations[locale]}
+        timeZone="UTC"
+      >
+        <ReportProvider>
+          <Footer contributions={contributions} />
+        </ReportProvider>
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
   );
 }
 
@@ -74,16 +85,13 @@ const contributionCards = {
     },
     dialog: <p>Donation fixture</p>,
   },
-  feedback: {
-    headline: { label: 'Submissions', state: 'available', value: '25' },
-    dialog: <p>Feedback fixture</p>,
-  },
+  feedback: <ReportButton />,
 } satisfies FooterContributions;
 
 const actions = [
   'Sign up to verify AI translations',
   'Donate to 1694.io',
-  'Report an issue or request a feature',
+  'Report a bug or request a feature',
 ];
 
 test('adds no contribution UI until an action is wired, then adds only that card', () => {
@@ -99,7 +107,7 @@ test('adds no contribution UI until an action is wired, then adds only that card
   ]);
 });
 
-test.each(['translations', 'sponsorship', 'feedback'] as const)(
+test.each(['translations', 'sponsorship'] as const)(
   'keeps remaining metrics and all actions available when %s fails',
   (failed) => {
     const headline = contributionCards[failed].headline;
@@ -117,17 +125,17 @@ test.each(['translations', 'sponsorship', 'feedback'] as const)(
     expect(row.queryByText(headline.value)).not.toBeInTheDocument();
     expect(row.getAllByText('Unavailable')).toHaveLength(2);
     expect(row.getByText('0')).toBeVisible();
-    for (const [key, card] of Object.entries(contributionCards)) {
-      if (key !== failed)
-        expect(row.getByText(card.headline.value)).toBeVisible();
-    }
+    const other = failed === 'translations' ? 'sponsorship' : 'translations';
+    expect(
+      row.getByText(contributionCards[other].headline.value),
+    ).toBeVisible();
   },
 );
 
 test('offers retry for an undated stale metric without hiding confirmed zero', () => {
   view('en', {
-    feedback: {
-      ...contributionCards.feedback,
+    sponsorship: {
+      ...contributionCards.sponsorship,
       groups: [
         {
           label: 'Status',
@@ -149,46 +157,9 @@ test('offers retry for an undated stale metric without hiding confirmed zero', (
   expect(screen.getByText('Unavailable')).toBeVisible();
   expect(screen.getByText('0')).toBeVisible();
   expect(
-    screen.getByRole('button', { name: 'Retry: Community feedback' }),
+    screen.getByRole('button', { name: 'Retry: Sponsorship wallet' }),
   ).toBeEnabled();
 });
-
-test.each(['available', 'stale'] as const)(
-  'shows one check time for the %s feedback snapshot',
-  (state) => {
-    const observedAt = '2026-12-16T15:23:00.000Z';
-    const metric = { state, value: '0', observedAt };
-    view('en', {
-      feedback: {
-        ...contributionCards.feedback,
-        headline: { label: 'Submissions', ...metric },
-        groups: [
-          {
-            label: 'By status',
-            metrics: ['Open', 'Closed'].map((label) => ({ label, ...metric })),
-          },
-          {
-            label: 'By type',
-            metrics: ['Bug reports', 'Feature requests'].map((label) => ({
-              label,
-              ...metric,
-            })),
-          },
-        ],
-        onRefresh: vi.fn(),
-      },
-    });
-    const timestamp = screen.getByText(/Last checked Dec 16, 2026/);
-    expect(timestamp).toHaveAttribute('datetime', observedAt);
-    expect(timestamp.textContent?.startsWith('Out of date')).toBe(
-      state === 'stale',
-    );
-    expect(screen.getAllByText('0')).toHaveLength(5);
-    expect(timestamp.parentElement?.parentElement).toContainElement(
-      screen.getByRole('button', { name: 'Refresh: Community feedback' }),
-    );
-  },
-);
 
 test.each(['2026-12-16T15:19:00.000Z', '2026-12-16T15:21:00.000Z'])(
   'shares the sponsorship totals timestamp but keeps the balance check at %s separate',
@@ -233,29 +204,6 @@ test.each(['2026-12-16T15:19:00.000Z', '2026-12-16T15:21:00.000Z'])(
   },
 );
 
-test('keeps separate check times for current feedback from different snapshots', () => {
-  const earlier = '2026-12-16T15:19:00.000Z';
-  const later = '2026-12-16T15:21:00.000Z';
-  const metric = { state: 'available', value: '1' } as const;
-  view('en', {
-    feedback: {
-      ...contributionCards.feedback,
-      headline: { label: 'Submissions', ...metric, observedAt: later },
-      groups: [
-        {
-          label: 'By status',
-          metrics: [{ label: 'Open', ...metric, observedAt: earlier }],
-        },
-      ],
-    },
-  });
-  expect(
-    screen
-      .getAllByText(/Last checked/)
-      .map((time) => time.getAttribute('datetime')),
-  ).toEqual([later, earlier]);
-});
-
 test('keeps individual check times when the breakdown has mixed freshness', () => {
   const observedAt = '2026-12-16T15:21:00.000Z';
   view('en', {
@@ -296,10 +244,10 @@ test('contains refresh failures and permits a second attempt without disabling t
     .mockRejectedValueOnce(new Error('offline'))
     .mockResolvedValueOnce(undefined);
   view('en', {
-    feedback: { ...contributionCards.feedback, onRefresh: refresh },
+    sponsorship: { ...contributionCards.sponsorship, onRefresh: refresh },
   });
   const button = screen.getByRole('button', {
-    name: 'Refresh: Community feedback',
+    name: 'Refresh: Sponsorship wallet',
   });
   fireEvent.click(button);
   fireEvent.click(button);
@@ -307,19 +255,19 @@ test('contains refresh failures and permits a second attempt without disabling t
   expect(
     await screen.findByText('Refresh failed. Please try again.'),
   ).toBeVisible();
-  expect(screen.getByRole('button', { name: actions[2] })).toBeEnabled();
+  expect(screen.getByRole('button', { name: actions[1] })).toBeEnabled();
   fireEvent.click(
-    screen.getByRole('button', { name: 'Retry: Community feedback' }),
+    screen.getByRole('button', { name: 'Retry: Sponsorship wallet' }),
   );
   await waitFor(() =>
-    expect(button).toHaveTextContent('Refresh: Community feedback'),
+    expect(button).toHaveTextContent('Refresh: Sponsorship wallet'),
   );
   expect(refresh).toHaveBeenCalledTimes(2);
 });
 
 test('shows a stale balance with its check time and retries only the affected source', () => {
   const refreshWallet = vi.fn();
-  const refreshFeedback = vi.fn();
+  const refreshTranslations = vi.fn();
   view('en', {
     sponsorship: {
       ...contributionCards.sponsorship,
@@ -337,7 +285,10 @@ test('shows a stale balance with its check time and retries only the affected so
       ],
       onRefresh: refreshWallet,
     },
-    feedback: { ...contributionCards.feedback, onRefresh: refreshFeedback },
+    translations: {
+      ...contributionCards.translations,
+      onRefresh: refreshTranslations,
+    },
   });
   expect(screen.getByText('12.345678 ADA')).toBeVisible();
   expect(
@@ -347,7 +298,7 @@ test('shows a stale balance with its check time and retries only the affected so
     screen.getByRole('button', { name: 'Retry: Sponsorship wallet' }),
   );
   expect(refreshWallet).toHaveBeenCalledOnce();
-  expect(refreshFeedback).not.toHaveBeenCalled();
+  expect(refreshTranslations).not.toHaveBeenCalled();
   expect(
     screen.getByRole('button', { name: 'Donate to 1694.io' }),
   ).toBeEnabled();
@@ -411,6 +362,7 @@ test('Explore has the decided order, destinations and distinct proposal labels',
     'CIP-1694',
     'MBOs & Groups',
     'Cardano Entities',
+    "What we're building",
     'Sitemap',
   ]);
   const expected = config.footerExploreLinks.filter(

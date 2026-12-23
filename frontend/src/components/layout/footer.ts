@@ -16,6 +16,7 @@ export const footerExploreLinks = [
   { key: 'notes', href: '/dreps/notes' },
   { key: 'mbos', href: '/cardano-mbos-groups' },
   { key: 'entities', href: entityDirectoryPath },
+  { key: 'roadmap', href: '/roadmap' },
   { key: 'sitemap', href: '/sitemap' },
 ] as const;
 

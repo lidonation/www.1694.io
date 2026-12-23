@@ -1,4 +1,4 @@
-export const feedbackMailVersion = 'feedback-en-v1';
+export const feedbackMailVersion = 'feedback-en-v2';
 
 export const feedbackVerificationMail = (verify: string, stop: string) => ({
   subject: 'Confirm feedback updates from 1694.io',
@@ -7,9 +7,10 @@ export const feedbackVerificationMail = (verify: string, stop: string) => ({
 
 export const feedbackStatusMail = (
   action: 'close' | 'reopen',
-  publicUrl: string,
+  iid: number,
+  publicUrl: string | null,
   stop: string,
 ) => ({
   subject: 'An update on your 1694.io feedback',
-  text: `Your feedback was ${action === 'close' ? 'closed. Closure does not mean a fix or feature was shipped' : 'reopened'}.\n\nView the public issue:\n${publicUrl}\n\nStop email updates:\n${stop}\n`,
+  text: `Your report number ${iid} was ${action === 'close' ? 'closed. Closure does not mean a fix or feature was shipped' : 'reopened'}.\n\n${publicUrl ? `View the public issue:\n${publicUrl}\n\n` : ''}Stop email updates:\n${stop}\n`,
 });

@@ -247,7 +247,8 @@ export class FeedbackContactService {
       event.data.project.path_with_namespace !== settings.project
     )
       return;
-    const { iid, action, updated_at } = event.data.object_attributes;
+    const { iid, action, updated_at, confidential } =
+      event.data.object_attributes;
     const occurred = new Date(updated_at);
     if (
       !Number.isFinite(occurred.valueOf()) ||
@@ -255,6 +256,10 @@ export class FeedbackContactService {
     )
       return;
     try {
+      await this.db.query(
+        `UPDATE community_feedback_receipt SET is_public = $3 WHERE project = $1 AND iid = $2`,
+        [settings.project, iid, !confidential],
+      );
       await this.db.query(
         `INSERT INTO community_feedback_delivery (project, id, occurred_at, action)
         SELECT c.project, c.id, $3, $4 FROM community_feedback_contact c JOIN community_feedback_receipt r USING (project, id)
@@ -289,19 +294,26 @@ export class FeedbackContactService {
     await Promise.all(
       claimed.map(({ id, action }) =>
         this.db.transaction(async (m) => {
-          const [recipient]: { email: string; iid: number }[] = await m.query(
-            `SELECT c.email, r.iid
+          const [recipient]: {
+            email: string;
+            iid: number;
+            is_public: boolean;
+          }[] = await m.query(
+            `SELECT c.email, r.iid, r.is_public
         FROM community_feedback_contact c JOIN community_feedback_receipt r USING (project, id)
         WHERE c.project = $1 AND c.id = $2 AND c.expires_at > statement_timestamp() FOR SHARE OF c`,
             [settings.project, id],
           );
           if (!recipient) return;
-          const url = `https://gitlab.2lovelaces.io/${settings.project}/-/work_items/${recipient.iid}`;
+          const url = recipient.is_public
+            ? `https://gitlab.2lovelaces.io/${settings.project}/-/work_items/${recipient.iid}`
+            : null;
           await this.deliver(
             settings.smtp,
             recipient.email,
             feedbackStatusMail(
               action,
+              recipient.iid,
               url,
               link(
                 settings.page,

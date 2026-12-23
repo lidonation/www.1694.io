@@ -8,7 +8,7 @@ const issue = z.object({
   iid: z.number().int().positive().max(2147483647),
   state: z.enum(['opened', 'closed']),
   web_url: z.string(),
-  confidential: z.literal(false),
+  confidential: z.boolean(),
 });
 const foundIssue = issue.extend({
   description: z.string().nullable(),
@@ -19,6 +19,36 @@ function marker(id: string) {
   // The searchable public marker must not reveal the private lookup key.
   return `1694-feedback-${createHash('sha256').update(id).digest('hex')}`;
 }
+
+const questions = {
+  bug: ['What happened, and what did you expect?', 'How can we see it?'],
+  feature: ['What would you like to do?', 'How would it help?'],
+} as const;
+
+// GitLab's quick-action parser is separate from Markdown rendering. Neutralize
+// line-leading slash commands as well as mentions, then render literal text.
+const literal = (text: string) =>
+  text
+    .replace(/\r\n?/g, '\n')
+    .replace(/@/g, '＠')
+    .replace(/#/g, '＃')
+    .replace(/^([^\S\n]*)\//gm, '$1／')
+    .split('\n')
+    .map((line) => `    ${line}`)
+    .join('\n');
+
+function describe(input: FeedbackInput) {
+  const [first, second] = questions[input.kind];
+  return [
+    marker(input.receiptId),
+    `**${first}**`,
+    literal(input.details),
+    ...(input.more ? [`**${second}**`, literal(input.more)] : []),
+    ...(input.page ? ['**Where**', literal(`Page: ${input.page}`)] : []),
+  ].join('\n\n');
+}
+
+type Filed = { iid: number; isPublic: boolean };
 
 export class FeedbackGitLab {
   constructor(
@@ -55,19 +85,7 @@ export class FeedbackGitLab {
     );
   }
 
-  async create(
-    input: FeedbackInput,
-  ): Promise<{ iid: number } | 'rejected' | null> {
-    // GitLab's quick-action parser is separate from Markdown rendering. Neutralize
-    // line-leading slash commands as well as mentions, then render literal text.
-    const details = input.details
-      .replace(/\r\n?/g, '\n')
-      .replace(/@/g, '＠')
-      .replace(/#/g, '＃')
-      .replace(/^([^\S\n]*)\//gm, '$1／')
-      .split('\n')
-      .map((line) => `    ${line}`)
-      .join('\n');
+  async create(input: FeedbackInput): Promise<Filed | 'rejected' | null> {
     const response = await this.request('', {
       method: 'POST',
       body: JSON.stringify({
@@ -75,8 +93,9 @@ export class FeedbackGitLab {
           .replace(/@/g, '＠')
           .replace(/#/g, '＃')
           .replace(/^\//, '／'),
-        description: `${marker(input.receiptId)}\n\n${details}`,
-        confidential: false,
+        description: describe(input),
+        confidential: true,
+        labels: input.kind,
       }),
     });
     // Authorization or rate-limit rejection cannot create an issue. Treat all
@@ -85,11 +104,11 @@ export class FeedbackGitLab {
     if (response.status !== 201) return null;
     const row = foundIssue.parse(await response.json());
     return this.inProject(row) && row.author.id === this.authorId
-      ? { iid: row.iid }
+      ? { iid: row.iid, isPublic: !row.confidential }
       : null;
   }
 
-  async find(id: string) {
+  async find(id: string): Promise<Filed | null> {
     const reference = marker(id);
     const response = await this.request(
       `?${new URLSearchParams({ search: reference, in: 'description', scope: 'all', author_id: String(this.authorId), per_page: '100' })}`,
@@ -104,9 +123,12 @@ export class FeedbackGitLab {
           row.author.id === this.authorId &&
           row.description?.split('\n', 1)[0]?.trim() === reference,
       );
-    return matches.length === 1 ? matches[0].iid : null;
+    return matches.length === 1
+      ? { iid: matches[0].iid, isPublic: !matches[0].confidential }
+      : null;
   }
 
+  /** Issues that no longer exist are missing from the answer. */
   async states(iids: number[], signal: AbortSignal) {
     const query = new URLSearchParams({ scope: 'all', per_page: '100' });
     for (const iid of iids) query.append('iids[]', String(iid));
@@ -114,17 +136,13 @@ export class FeedbackGitLab {
     if (!response.ok || response.headers.get('x-next-page'))
       throw new Error('Issue states unavailable');
     const rows = z.array(issue).parse(await response.json());
-    const states = new Map(
+    return new Map(
       rows
         .filter((row) => this.inProject(row))
-        .map((row) => [row.iid, row.state]),
+        .map((row) => [
+          row.iid,
+          { state: row.state, isPublic: !row.confidential },
+        ]),
     );
-    if (
-      rows.length !== iids.length ||
-      states.size !== iids.length ||
-      !iids.every((iid) => states.has(iid))
-    )
-      throw new Error('Incomplete issue states');
-    return states;
   }
 }
