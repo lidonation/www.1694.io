@@ -64,9 +64,9 @@ the notice.
 3. A gateway failure leaves the vote unprocessed for the next run (R7).
 4. Adder rollback already deletes `notification_adder_vote` rows; it also calls
    `VotingCenterNotices.rollback({kind: 'VoteRolledBack', ...})` for each removed vote (R5).
-5. Throughput: delegator fan-out can be large for big DReps. Until the chat dispatcher is
-   rate-limited per channel (its own milestone ticket), site notices are written for all
-   recipients and chat jobs queue behind the existing one-job-per-tick worker.
+5. Throughput: delegator fan-out can be large for big DReps. Site notices are written for
+   all recipients, and the queue-backend sends the chat jobs in paced batches
+   ([#810](810-chat-delivery-queue.md)).
 
 ## Test cases
 
