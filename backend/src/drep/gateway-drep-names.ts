@@ -1,17 +1,7 @@
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { mapBounded } from '../governance/gateway-actions';
+import { drepGivenName } from './drep-given-name';
 import { gatewayDrepProfile } from './gateway-drep-profile';
-
-/** A DRep document's givenName, plain or JSON-LD `@value`; null when blank. */
-export function drepGivenName(document: unknown): string | null {
-  const body = (document as { body?: { givenName?: unknown } } | null)?.body;
-  const given = body?.givenName;
-  const text =
-    typeof given === 'string'
-      ? given
-      : (given as { '@value'?: unknown } | null | undefined)?.['@value'];
-  return typeof text === 'string' && text.trim() ? text.trim() : null;
-}
 
 /** Published DRep names from the gateway profile; a name that cannot be read is null. */
 export async function gatewayDrepNames(

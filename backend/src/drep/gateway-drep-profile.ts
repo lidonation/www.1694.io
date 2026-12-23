@@ -7,6 +7,7 @@ import { drepProfileFields } from '../common/drep-profile-fields';
 import { METADATA_MAX_BYTES } from '../common/metadata-limits';
 import { snapshotDrepAlias } from '../governance/delegator-stake.sql';
 import type { MetadataFetcher } from './metadata-fetcher';
+import { unverifiedDrepName } from './unverified-drep-name';
 import {
   formatLovelaceAsAda,
   isVotingOption,
@@ -49,7 +50,7 @@ const documentSchema = z.looseObject({
 });
 type Detail = z.infer<typeof detailSchema>;
 type Anchor = Pick<z.infer<typeof anchorSchema>, 'url' | 'hash'>;
-type Metadata =
+export type Metadata =
   | {
       status: 'loaded';
       anchor: Anchor;
@@ -211,47 +212,123 @@ export function gatewayDrepProfile(
   return result;
 }
 
-// Share the fallback between the profile endpoints for the lifetime of the
-// partial gateway result. The next gateway refresh can retry transient failures.
-const recoveredMetadata = new WeakMap<FoundProfile, Promise<Metadata>>();
+const recoveredCacheMs = 5 * 60_000;
+const failedRecoveryMs = 60_000;
+const maxRecovered = 64;
+type Recovery = { expiresAt: number; result: Promise<Metadata> };
+const recoveries = new WeakMap<object, Map<string, Recovery>>();
 const ipfsAnchor =
   /^(?:ipfs:\/\/|https:\/\/ipfs\.io\/ipfs\/)(Qm[1-9A-HJ-NP-Za-km-z]{44}|b[a-z2-7]{20,})(\/[^?#]*)?$/;
 
-export function recoverGatewayDrepMetadata(
-  profile: FoundProfile,
-  fetcher: MetadataFetcher,
-): Promise<Metadata> {
-  const { metadata } = profile;
-  if (metadata.status !== 'unavailable' || !metadata.anchor)
-    return Promise.resolve(metadata);
-  const { anchor } = metadata;
-  const match = ipfsAnchor.exec(anchor.url);
-  if (!match) return Promise.resolve(metadata);
-  const cached = recoveredMetadata.get(profile);
-  if (cached !== undefined) return cached;
+/** The `ipfs://` form of an IPFS anchor, which is read from our own gateway. */
+function ipfsUrl(url: string): string | null {
+  const match = ipfsAnchor.exec(url);
+  return match ? `ipfs://${match[1]}${match[2] ?? ''}` : null;
+}
 
-  const recovery = (async (): Promise<Metadata> => {
-    let bytes: Buffer;
-    try {
-      bytes = await fetcher.fetch(
-        `ipfs://${match[1]}${match[2] ?? ''}`,
-        profileTimeoutMs,
-      );
-    } catch {
-      return metadata;
-    }
-    if (blake2bHex(bytes, undefined, 32) !== anchor.hash)
-      return { status: 'invalid', anchor };
-    try {
-      const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-      const document = documentSchema.parse(JSON.parse(text));
-      return { status: 'loaded', anchor, document };
-    } catch {
-      return { status: 'invalid', anchor };
-    }
-  })();
-  recoveredMetadata.set(profile, recovery);
-  return recovery;
+async function readAnchor(
+  anchor: Anchor,
+  url: string,
+  fetcher: Pick<MetadataFetcher, 'fetch'>,
+): Promise<Metadata> {
+  let bytes: Buffer;
+  try {
+    bytes = await fetcher.fetch(url, profileTimeoutMs);
+  } catch {
+    return { status: 'unavailable', anchor };
+  }
+  if (blake2bHex(bytes, undefined, 32) !== anchor.hash)
+    return { status: 'invalid', anchor };
+  try {
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    const document = documentSchema.parse(JSON.parse(text));
+    return { status: 'loaded', anchor, document };
+  } catch {
+    return { status: 'invalid', anchor };
+  }
+}
+
+/** Reads an IPFS document the gateway could not load, and checks its hash. */
+export function recoverAnchor(
+  anchor: Anchor,
+  fetcher: Pick<MetadataFetcher, 'fetch'>,
+): Promise<Metadata> {
+  const url = ipfsUrl(anchor.url);
+  if (!url) return Promise.resolve({ status: 'unavailable', anchor });
+  let cache = recoveries.get(fetcher);
+  if (!cache) {
+    cache = new Map();
+    recoveries.set(fetcher, cache);
+  }
+  const key = `${anchor.hash} ${anchor.url}`;
+  const cached = cache.get(key);
+  if (cached && Date.now() < cached.expiresAt) return cached.result;
+  const entry: Recovery = {
+    expiresAt: Date.now() + recoveredCacheMs,
+    result: readAnchor(anchor, url, fetcher),
+  };
+  void entry.result.then(({ status }) => {
+    if (status === 'unavailable')
+      entry.expiresAt = Date.now() + failedRecoveryMs;
+  });
+  cache.delete(key);
+  cache.set(key, entry);
+  while (cache.size > maxRecovered)
+    cache.delete(cache.keys().next().value as string);
+  return entry.result;
+}
+
+export function recoverGatewayDrepMetadata(
+  { metadata }: Pick<FoundProfile, 'metadata'>,
+  fetcher: Pick<MetadataFetcher, 'fetch'>,
+): Promise<Metadata> {
+  return metadata.status === 'unavailable' && metadata.anchor
+    ? recoverAnchor(metadata.anchor, fetcher)
+    : Promise.resolve(metadata);
+}
+
+export type ResolvedMetadata = {
+  metadata: Metadata;
+  unverifiedName: string | null;
+};
+
+/** Recovers what the gateway could not load; a changed document yields its name only. */
+export async function resolveDrepMetadata(
+  source: Metadata,
+  fetcher: Pick<MetadataFetcher, 'fetch'>,
+): Promise<ResolvedMetadata> {
+  const metadata = await recoverGatewayDrepMetadata(
+    { metadata: source },
+    fetcher,
+  );
+  const url = metadata.status === 'invalid' ? metadata.anchor?.url : undefined;
+  return {
+    metadata,
+    unverifiedName: url
+      ? await unverifiedDrepName(fetcher, ipfsUrl(url) ?? url)
+      : null,
+  };
+}
+
+const listedSchema = z.object({
+  url: z.string().min(1),
+  hash: anchorSchema.shape.hash,
+  error: z.object({ code: z.string() }).nullish(),
+});
+
+/** A directory row's metadata when its document is missing; null when it needs no recovery. */
+export function unloadedDrepMetadata(listed: unknown): Metadata | null {
+  const row = listedSchema.safeParse(listed);
+  if (!row.success) return null;
+  const { url, hash, error } = row.data;
+  const changed =
+    error?.code === 'HASH_MISMATCH' || error?.code === 'DECODE_ERROR';
+  if (!error && (listed as { json_metadata?: unknown }).json_metadata != null)
+    return null;
+  return {
+    status: changed ? 'invalid' : 'unavailable',
+    anchor: { url, hash },
+  };
 }
 
 export function publicGatewayMetadata(source: Metadata) {

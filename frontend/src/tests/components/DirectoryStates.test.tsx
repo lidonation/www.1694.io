@@ -195,6 +195,7 @@ test.each([
   [7, 4, true],
   [7, 3, false],
   [0, 0, false],
+  [1, 1, false],
 ])(
   'names warning threshold %s rows / %s unavailable',
   (count, missing, warning) => {

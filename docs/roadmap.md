@@ -1,5 +1,6 @@
 # Project Roadmap
 
+- **Recovered DRep names ([spec](specs/recovered-drep-names.md))**: The directory recovers IPFS metadata the gateway could not download, checks its hash and shows it as verified. Recovered and unverified names can be searched, and the page-wide names warning needs at least three unnamed rows. Implemented for review.
 - **Uncounted answers in partial sentiment ([spec](specs/partial-sentiment-uncounted.md))**: The Mainnet partial sentiment panel says how many answers its totals leave out, once the gateway serves them. Survey detail no longer fails when the epoch read behind its close estimate does. Not deployed.
 - **Markdown editor ([spec](specs/markdown-editor.md))**: Notes, responses, budget proposal comments, vote rationales and DRep profile statements are written in a formatted editor with a toolbar. Markdown stays the stored format, and text the formatted view cannot hold opens as Markdown. Unsent proposal comments are kept in the tab. Not deployed.
 - **CMS external model views ([spec](specs/cms-external-models.md))**: Operators browse chain models live from the gateway and the off-chain `budget_upstream_*` sync through a read-only login, in a read-only admin view. Off-chain views work once deployed; chain views also need infrastructure MR !657 deployed and the CMS gateway keys added to the vault. Not deployed.
