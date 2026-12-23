@@ -1,4 +1,4 @@
-# How 1694.io is being built, and private reports (#819)
+# 1694.io development, in the open, and private reports (#819)
 
 ## Requirements
 
