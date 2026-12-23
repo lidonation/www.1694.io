@@ -27,6 +27,7 @@ import {
   expectedNotificationOwner,
   expectedNotificationOwnerSchema,
   notificationOwner,
+  type ExpectedNotificationOwner,
 } from './notification-owner';
 import { ZodValidationPipe } from '../common/validation';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
@@ -116,11 +117,12 @@ export function chatChannelController(channel: ChatChannel) {
     async act(
       @Param('action') action: string,
       @Req() request: Request,
-      @Body(expectedOwnerPipe) expected: GovernanceIdentity,
+      @Body(expectedOwnerPipe) expected: ExpectedNotificationOwner,
     ) {
       const adapter = this.notifications.adapter(channel);
       const actions = {
-        link: adapter.beginLink,
+        link: (owner: GovernanceIdentity) =>
+          adapter.beginLink(owner, expected.locale),
         retry: adapter.retry,
         test: adapter.test,
         unlink: async (owner: GovernanceIdentity) => {

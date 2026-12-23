@@ -10,6 +10,7 @@ import { DelegatedDrepVoteNotices1797001104000 } from '../migrations/17970011040
 import { FollowedVoteLabels1797001105000 } from '../migrations/1797001105000-FollowedVoteLabels';
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
 import { SignalNotifications1797001107000 } from '../migrations/1797001107000-SignalNotifications';
+import { NotificationLanguage1797100001000 } from '../migrations/1797100001000-NotificationLanguage';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
@@ -91,6 +92,7 @@ beforeAll(async () => {
     await new GovernanceActionNotices1797001101000().up(runner);
     await new SignalNotifications1797001107000().up(runner);
     await new NotificationPreferences1797001015000().up(runner);
+    await new NotificationLanguage1797100001000().up(runner);
   } finally {
     await runner.release();
   }
@@ -98,7 +100,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   if (db.isInitialized)
     await db.query(
-      'TRUNCATE notification, notification_subscription, notification_preference, notification_adder_delivery, notification_adder_vote, notification_telegram_link, notification_telegram_job, notification_discord_link, notification_discord_job CASCADE',
+      'TRUNCATE notification, notification_recipient, notification_subscription, notification_preference, notification_adder_delivery, notification_adder_vote, notification_telegram_link, notification_telegram_job, notification_discord_link, notification_discord_job CASCADE',
     );
 });
 afterAll(async () => {
@@ -151,6 +153,34 @@ describe.skipIf(!url)('notification preferences (real PostgreSQL)', () => {
     expect(await telegram(other)).toBe(true);
     await preferences.set(owner, 'followed-drep-vote', 'telegram', true);
     expect(await telegram(owner)).toBe(true);
+  });
+
+  it('keeps one language per identity, only from the six supported', async () => {
+    const drepRole = { role: 'drep', credential: owner.credential } as const;
+    expect(await preferences.locale(owner)).toBeNull();
+    await preferences.setLocale(owner, 'de');
+    await preferences.setLocale(drepRole, 'ja');
+    await preferences.setLocale(owner, 'vi');
+    expect(await preferences.locale(owner)).toBe('vi');
+    expect(await preferences.locale(drepRole)).toBe('ja');
+    expect(await preferences.locale(other)).toBeNull();
+    await expect(
+      db.query("UPDATE notification_recipient SET locale = 'fr'"),
+    ).rejects.toThrow('locale_check');
+  });
+
+  it('starts from the browsing language on the first save and never overrides a choice', async () => {
+    await notices.register(owner);
+    expect(await preferences.locale(owner)).toBeNull();
+    await preferences.set(owner, 'new-action', 'site', false, 'sw');
+    expect(await preferences.locale(owner)).toBe('sw');
+    await preferences.set(owner, 'new-action', 'site', true, 'ja');
+    await subscriptions.add(owner, drep, 'zh');
+    expect(await preferences.locale(owner)).toBe('sw');
+    await subscriptions.add(other, drep, 'zh');
+    expect(await preferences.locale(other)).toBe('zh');
+    await notices.register(other);
+    expect(await preferences.locale(other)).toBe('zh');
   });
 
   it('refuses an always-on channel and an event the role never receives', async () => {

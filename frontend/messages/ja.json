@@ -999,7 +999,105 @@
     "findDrep": "他のDRepを探す",
     "followingNow": "{name}をフォローしています",
     "followingNowDetail": "次の投票がここに表示されます。",
-    "alsoSend": "Telegramにも送信"
+    "alsoSend": "Telegramにも送信",
+    "notices": {
+      "untitledAction": "{type, select, treasury_withdrawal {トレジャリーからの引き出し} parameter_change {パラメータ変更} hard_fork {ハードフォーク} committee_update {委員会の更新} new_constitution {新憲法} no_confidence {不信任} info {情報アクション} other {ガバナンスアクション}}",
+      "untitledPoll": "アンケート",
+      "chatTest": "1694の通知が接続されました。フォロー中のDRepの投票がここに届きます。",
+      "signalLinked": "Signalが1694に接続されました。フォロー中のDRepの投票がここに届きます。接続は1694の通知設定からいつでも解除できます。",
+      "newAction": {
+        "title": "投票できる新しいアクション",
+        "body": "「{title}」（{type, select, treasury_withdrawal {トレジャリーからの引き出し} parameter_change {パラメータ変更} hard_fork {ハードフォーク} committee_update {委員会の更新} new_constitution {新憲法} no_confidence {不信任} info {情報アクション} other {ガバナンスアクション}}）は、エポック{epoch}の終了時に締め切られます。",
+        "open": "開く"
+      },
+      "newSurvey": {
+        "title": "回答できる新しいアクション",
+        "body": "「{title}」は、エポック{epoch}の終了時まで回答できます。",
+        "open": "回答する"
+      },
+      "newPoll": {
+        "title": "回答できる新しいアンケート",
+        "body": "{ends, select, yes {「{title}」は、エポック{epoch}の終了時まで回答できます。} other {「{title}」は回答を受け付けています。}}",
+        "open": "回答する"
+      },
+      "finalEpoch": {
+        "title": "締め切りまで1エポック未満",
+        "body": "「{title}」は、エポック{epoch}の終了時に締め切られます。{role, select, drep {まだ投票していません。} other {まだ回答していません。}}",
+        "open": "{role, select, drep {開く} other {回答する}}"
+      },
+      "finalDay": {
+        "title": "締め切りまで1日未満",
+        "body": "「{title}」は、{date} {time}（UTC）に締め切られます。{role, select, drep {まだ投票していません。} other {まだ回答していません。}}",
+        "open": "{role, select, drep {開く} other {回答する}}"
+      },
+      "delegatedVote": {
+        "title": "{stance, select, against {{drep}があなたの回答と異なる投票をしました} other {{drep}が投票しました}}",
+        "body": "{stance, select, against {「{title}」への投票は「{vote}」でした。あなたの回答は「{answer}」です。} same {「{title}」への投票は「{vote}」で、あなたの回答と同じです。} other {「{title}」への投票は「{vote}」でした。}}",
+        "open": "{rationale, select, yes {理由を読む} other {自分の記録を見る}}"
+      },
+      "drepReply": {
+        "title": "{drep}が返信しました",
+        "body": "「{title}」について：「{text}」",
+        "open": "返信を読む"
+      },
+      "sponsorshipUsedUp": {
+        "title": "手数料が補助される取引を使い切りました",
+        "body": "最初の{count}回の取引の手数料は1694.ioが支払いました。{priced, select, yes {今後はあなたのウォレットから、1回の取引につき約₳ {fee}が支払われます。} other {今後はあなたのウォレットから支払われます。}}"
+      },
+      "noteHidden": {
+        "title": "あなたのノートは非表示になりました",
+        "body": "1694.ioは、「{title}」に関するあなたのノートを非表示にしました。チェーン上のコピーは残ります。",
+        "open": "理由を見る"
+      },
+      "delegation": {
+        "title": "{change, select, both {委任者の増減がありました} joined {{joined, plural, one {委任者が増えました} other {委任者が増えました}}} other {{left, plural, one {委任者が減りました} other {委任者が減りました}}}}",
+        "body": "{span, select, one {エポック{toEpoch}} other {エポック{fromEpoch}～{toEpoch}}}：{change, select, both {{joined, plural, one {委任者が#人増えました（{joinedAmount, select, unknown {金額不明} other {{joinedAmount}}}）} other {委任者が#人増えました（{joinedAmount, select, unknown {金額不明} other {{joinedAmount}}}）}}。{left, plural, one {委任者が#人減りました（{leftAmount, select, unknown {金額不明} other {{leftAmount}}}）} other {委任者が#人減りました（{leftAmount, select, unknown {金額不明} other {{leftAmount}}}）}}} joined {{joined, plural, one {委任者が#人増えました（{joinedAmount, select, unknown {金額不明} other {{joinedAmount}}}）} other {委任者が#人増えました（{joinedAmount, select, unknown {金額不明} other {{joinedAmount}}}）}}} other {{left, plural, one {委任者が#人減りました（{leftAmount, select, unknown {金額不明} other {{leftAmount}}}）} other {委任者が#人減りました（{leftAmount, select, unknown {金額不明} other {{leftAmount}}}）}}}}。",
+        "open": "タイムラインを見る"
+      },
+      "reportDecided": {
+        "title": "あなたの報告を確認しました",
+        "body": "{decision, select, hide {1694.ioは、「{title}」に関するあなたの報告を確認し、ノートを非表示にしました。} other {1694.ioは、「{title}」に関するあなたの報告を確認し、ノートを残しました。}}",
+        "open": "ノートを見る"
+      },
+      "followedVote": {
+        "title": "フォロー中のDRepが投票しました",
+        "body": "{titled, select, yes {{drep}が「{title}」に「{vote}」で投票しました。} other {{drep}が{action}に「{vote}」で投票しました。}}",
+        "open": "アクションを開く"
+      },
+      "noteComment": {
+        "title": "新しいコメント",
+        "body": "<voter>投票者</voter>があなたの<note>ノート</note>にコメントしました"
+      },
+      "commentReply": {
+        "title": "新しい返信",
+        "body": "<voter>投票者</voter>があなたのコメントに返信しました。"
+      },
+      "noteReaction": {
+        "title": "ノートへのリアクション",
+        "body": "<voter>投票者</voter>があなたの<note>ノート</note>に{reaction}でリアクションしました"
+      },
+      "commentReaction": {
+        "title": "コメントへのリアクション",
+        "body": "<voter>投票者</voter>があなたのコメントに{reaction}でリアクションしました"
+      },
+      "newNote": {
+        "title": "新しいノート",
+        "body": "あなたの委任先の<drep>DRep</drep>が新しいノートを作成しました。<note>ノートを見る</note>"
+      },
+      "proposalVote": {
+        "title": "提案への投票",
+        "body": "{titled, select, yes {あなたの委任先の<drep>DRep</drep>が<action>{title}</action>に「{vote}」で投票しました。} other {あなたの委任先の<drep>DRep</drep>がこの<action>提案</action>に「{vote}」で投票しました。}}"
+      }
+    },
+    "language": {
+      "title": "言語",
+      "label": "通知の言語",
+      "help": "Telegram、Discord、Signalのメッセージはこの言語で届きます。サイト内の受信箱は、閲覧中の言語で表示されます。",
+      "saved": "通知の言語を保存しました：{language}",
+      "error": "言語を保存できませんでした。もう一度お試しください。",
+      "unsaved": "まだ保存されていません。言語を保存するまで、メッセージは英語で届きます。",
+      "save": "{language}を保存"
+    }
   },
   "footer": {
     "siteLine": "Cardano Voltaire ガバナンス&トレジャリー エクスプローラー",

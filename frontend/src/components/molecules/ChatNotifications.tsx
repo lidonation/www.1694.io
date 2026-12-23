@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { useQueryClient } from '@tanstack/react-query';
+import { rememberNotificationLanguage } from '@/hooks/notificationSession';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
@@ -81,6 +83,8 @@ export function ChatNotifications({
     t(`${channel}${key}` as 'telegram', values);
   const brand = chatConfig(channel);
   const guided = Boolean(brand.guided);
+  const locale = useLocale();
+  const client = useQueryClient();
   const [link, setLink] = useState<ChatLink | null>(null);
   // A guided channel's consent happens in another tab: poll so the setup ticks off on its own.
   const query = useChatNotifications(session, channel, {
@@ -100,7 +104,13 @@ export function ChatNotifications({
 
   async function send(action: ChatAction): Promise<string> {
     if (action === 'link') {
-      const { data } = await updateChatNotifications(channel, 'link', session);
+      const { data } = await updateChatNotifications(
+        channel,
+        'link',
+        session,
+        locale,
+      );
+      rememberNotificationLanguage(client, session, locale);
       setLink(verifiedLink(channel, data));
       return '';
     }

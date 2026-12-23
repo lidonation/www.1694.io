@@ -9,11 +9,17 @@ import {
   NOTIFICATION_TRY_LOCK,
 } from './notification-lock';
 import { preferenceAllows } from './notification-preferences';
+import type { MessageLocale } from '../entity-messages/entity-message.contract';
+import { renderNotice, type NoticeContent } from './notice-content';
+import { chatText } from './chat-text';
 
 type ChatJob = {
   id: string;
   destination: string;
+  /** English, sent when the notice has no content or its kind is unknown here. */
   message: string;
+  content: NoticeContent | null;
+  locale: MessageLocale | null;
   attempts: number;
 };
 
@@ -91,24 +97,31 @@ export class ChatDelivery {
     private readonly db: DataSource,
     readonly channel: ChatChannel,
     private readonly pace: ChatPace = CHAT_PACE[channel],
+    private readonly origin?: string,
   ) {
     this.table = CHAT_CHANNELS[channel];
     this.logger = new Logger(`${this.table.label}Delivery`);
   }
 
   /** Queues one job per linked subscriber; runs inside the ingest transaction. */
-  queue(db: EntityManager, ids: string[], dreps: string[], messages: string[]) {
+  queue(
+    db: EntityManager,
+    ids: string[],
+    dreps: string[],
+    messages: string[],
+    contents: NoticeContent[],
+  ) {
     const { job, link, destination } = this.table;
     return db.query(
-      `INSERT INTO ${job} (recipient, event_id, ${destination}, message)
-      SELECT s.recipient, v.id, l.${destination}, v.message
-      FROM unnest($1::text[], $2::text[], $3::text[]) AS v(id, drep, message)
+      `INSERT INTO ${job} (recipient, event_id, ${destination}, message, content)
+      SELECT s.recipient, v.id, l.${destination}, v.message, v.content
+      FROM unnest($1::text[], $2::text[], $3::text[], $4::jsonb[]) AS v(id, drep, message, content)
       JOIN notification_subscription s ON s.drep = v.drep
       JOIN ${link} l ON l.recipient = s.recipient
       WHERE l.${destination} IS NOT NULL
       AND ${preferenceAllows('s.recipient', followedVote, this.channel)}
       ON CONFLICT DO NOTHING`,
-      [ids, dreps, messages],
+      [ids, dreps, messages, contents.map((c) => JSON.stringify(c))],
     );
   }
 
@@ -185,9 +198,14 @@ export class ChatDelivery {
 
   /**
    * Records a destination only for the current unexpired token or exchange marker
-   * and cancels unsent jobs addressed to an older destination.
+   * and cancels unsent jobs addressed to an older destination. Returns the linked
+   * recipient, or null when nothing was linked.
    */
-  async verify(secretHash: string, destination: string, recipient?: string) {
+  async verify(
+    secretHash: string,
+    destination: string,
+    recipient?: string,
+  ): Promise<string | null> {
     const { job, link, secret } = this.table;
     return this.db.transaction(async (db) => {
       await db.query(NOTIFICATION_LOCK);
@@ -204,7 +222,7 @@ export class ChatDelivery {
           `DELETE FROM ${job} WHERE recipient = $1 AND ${this.table.destination} <> $2 AND sent_at IS NULL`,
           [linked[0].recipient, destination],
         );
-      return linked.length > 0;
+      return linked[0]?.recipient ?? null;
     });
   }
 
@@ -263,7 +281,8 @@ export class ChatDelivery {
 
   // Several identities (a DRep and a delegator role, or two wallets) may link the same
   // chat. Drops every unsent job that would tell a chat something it was already told or
-  // is about to be: the same vote, the same notice in the same words, or a followed vote
+  // is about to be: the same vote, the same notice (compared by its
+  // stored English text, whatever language each is sent in), or a followed vote
   // that a delegator notice covers. That notice's key (`voteKey`) names no DRep, so it
   // covers nothing when another DRep voted on the action in the same transaction.
   // A job is only dropped once the job covering it was sent; while that one is still
@@ -338,8 +357,9 @@ export class ChatDelivery {
           SET attempts = attempts + 1, claimed_until = now() + ($2 * interval '1 second')
           FROM picked WHERE j.id = picked.id AND j.sent_at IS NULL AND j.attempts < $1
           AND (j.claimed_until IS NULL OR j.claimed_until <= now())
-          RETURNING j.id, j.${destination} AS destination, j.message, j.attempts)
-        SELECT id, destination, message, attempts FROM claimed ORDER BY id`,
+          RETURNING j.id, j.${destination} AS destination, j.message, j.content, j.attempts,
+            (SELECT r.locale FROM notification_recipient r WHERE r.recipient = j.recipient) AS locale)
+        SELECT id, destination, message, content, locale, attempts FROM claimed ORDER BY id`,
         [
           CHAT_MAX_ATTEMPTS,
           CHAT_CLAIM_SECONDS,
@@ -379,6 +399,23 @@ export class ChatDelivery {
     );
   }
 
+  /** The message in the recipient's language, chosen when it is sent. */
+  private text({ id, content, locale, message }: ChatJob) {
+    if (!content) return message;
+    try {
+      return chatText(
+        renderNotice(content, locale ?? 'en'),
+        this.channel,
+        this.origin,
+      );
+    } catch {
+      this.logger.warn(
+        `${this.table.label} job ${id}: no ${locale ?? 'en'} wording for ${content.kind}; sending the stored English`,
+      );
+      return message;
+    }
+  }
+
   // Runs with no transaction or lock held. Unsubscribe and unlink cancel jobs while a
   // send is in flight; the result then finds no row. The attempt number is the claim
   // token, so a result that arrives after the lease passed to another worker is ignored.
@@ -390,7 +427,7 @@ export class ChatDelivery {
     const { job: table, label } = this.table;
     let delivered = false;
     try {
-      const result = await send(job.destination, job.message);
+      const result = await send(job.destination, this.text(job));
       if (isRateLimited(result)) return result;
       delivered = result;
     } catch {

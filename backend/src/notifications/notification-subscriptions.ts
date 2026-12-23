@@ -8,6 +8,8 @@ import { DataSource } from 'typeorm';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
 import { noticeRecipient } from './voting-center-notice.contract';
 import { NOTIFICATION_LOCK } from './notification-lock';
+import { rememberNotificationLocale } from './notification-locale';
+import type { MessageLocale } from '../entity-messages/entity-message.contract';
 
 // Bounds the rows one verified identity can write; re-saving an existing DRep is allowed.
 export const MAX_NOTIFICATION_SUBSCRIPTIONS = 100;
@@ -36,7 +38,11 @@ export class NotificationSubscriptions {
     );
   }
 
-  async add(owner: GovernanceIdentity, input: unknown): Promise<void> {
+  async add(
+    owner: GovernanceIdentity,
+    input: unknown,
+    locale?: MessageLocale,
+  ): Promise<void> {
     const drep = canonicalSubscribedDrep(input);
     const recipient = noticeRecipient(owner);
     await this.db.transaction(async (db) => {
@@ -59,10 +65,15 @@ export class NotificationSubscriptions {
         'INSERT INTO notification_subscription (recipient, drep) VALUES ($1, $2) ON CONFLICT DO NOTHING',
         [recipient, drep],
       );
+      await rememberNotificationLocale(db, owner, locale);
     });
   }
 
-  async remove(owner: GovernanceIdentity, input: unknown): Promise<void> {
+  async remove(
+    owner: GovernanceIdentity,
+    input: unknown,
+    locale?: MessageLocale,
+  ): Promise<void> {
     const drep = canonicalSubscribedDrep(input);
     await this.db.transaction(async (db) => {
       // Serialize cancellation with the delivery worker's bounded external send.
@@ -76,6 +87,7 @@ export class NotificationSubscriptions {
         WHERE j.event_id = v.id AND j.recipient = $1 AND v.drep = $2 AND j.sent_at IS NULL`,
         [noticeRecipient(owner), drep],
       );
+      await rememberNotificationLocale(db, owner, locale);
     });
   }
 }

@@ -999,7 +999,105 @@
     "findDrep": "Tafuta DRep mwingine",
     "followingNow": "Unamfuata {name}",
     "followingNowDetail": "Kura yake inayofuata itaonekana hapa.",
-    "alsoSend": "Tuma pia kwa Telegram"
+    "alsoSend": "Tuma pia kwa Telegram",
+    "notices": {
+      "untitledAction": "{type, select, treasury_withdrawal {Utoaji kutoka hazina} parameter_change {Mabadiliko ya vigezo} hard_fork {Mgawanyiko mkuu wa itifaki} committee_update {Mabadiliko ya kamati} new_constitution {Katiba mpya} no_confidence {Kutokuwa na imani} info {Hatua ya taarifa} other {Hatua ya utawala}}",
+      "untitledPoll": "Utafiti",
+      "chatTest": "Arifa zako za 1694 zimeunganishwa. Kura za DReps unaowafuata zitafika hapa.",
+      "signalLinked": "Signal imeunganishwa na 1694. Kura za DReps unaowafuata zitafika hapa. Unaweza kutenganisha wakati wowote kwenye mipangilio yako ya arifa za 1694.",
+      "newAction": {
+        "title": "Hatua mpya ya kupigia kura",
+        "body": "“{title}”, {type, select, treasury_withdrawal {utoaji kutoka hazina} parameter_change {mabadiliko ya vigezo} hard_fork {mgawanyiko mkuu wa itifaki} committee_update {mabadiliko ya kamati} new_constitution {katiba mpya} no_confidence {hoja ya kutokuwa na imani} info {hatua ya taarifa} other {hatua ya utawala}}, itafungwa mwishoni mwa epoch {epoch}.",
+        "open": "Ifungue"
+      },
+      "newSurvey": {
+        "title": "Hatua mpya ya kujibu",
+        "body": "“{title}” iko wazi hadi mwisho wa epoch {epoch}.",
+        "open": "Jibu"
+      },
+      "newPoll": {
+        "title": "Utafiti mpya wa kujibu",
+        "body": "{ends, select, yes {“{title}” uko wazi hadi mwisho wa epoch {epoch}.} other {“{title}” uko wazi.}}",
+        "open": "Jibu"
+      },
+      "finalEpoch": {
+        "title": "Itafungwa chini ya epoch moja ijayo",
+        "body": "“{title}” itafungwa mwishoni mwa epoch {epoch}. {role, select, drep {Bado hujapiga kura.} other {Bado hujaijibu.}}",
+        "open": "{role, select, drep {Ifungue} other {Jibu}}"
+      },
+      "finalDay": {
+        "title": "Itafungwa chini ya siku moja ijayo",
+        "body": "“{title}” itafungwa tarehe {date} saa {time} UTC. {role, select, drep {Bado hujapiga kura.} other {Bado hujaijibu.}}",
+        "open": "{role, select, drep {Ifungue} other {Jibu}}"
+      },
+      "delegatedVote": {
+        "title": "{stance, select, against {{drep} alipiga kura kinyume na jibu lako} other {{drep} alipiga kura}}",
+        "body": "{stance, select, against {Kura yake kuhusu “{title}”: {vote}. Wewe ulijibu: {answer}.} same {Kura yake kuhusu “{title}”: {vote}, kama ulivyojibu.} other {Kura yake kuhusu “{title}”: {vote}.}}",
+        "open": "{rationale, select, yes {Soma sababu zake} other {Tazama rekodi yako}}"
+      },
+      "drepReply": {
+        "title": "{drep} alijibu",
+        "body": "Kuhusu “{title}”: “{text}”",
+        "open": "Soma jibu"
+      },
+      "sponsorshipUsedUp": {
+        "title": "Miamala yako iliyofadhiliwa imekwisha",
+        "body": "1694.io ililipa ada za miamala yako {count} ya kwanza. {priced, select, yes {Kuanzia sasa pochi yako italipa, takriban ₳ {fee} kwa kila muamala.} other {Kuanzia sasa pochi yako italipa.}}"
+      },
+      "noteHidden": {
+        "title": "Dokezo lako limefichwa",
+        "body": "1694.io ilificha dokezo lako kuhusu “{title}”. Nakala iliyo kwenye blockchain inabaki.",
+        "open": "Tazama sababu"
+      },
+      "delegation": {
+        "title": "{change, select, both {Wanaokabidhi wamejiunga nawe na kuondoka} joined {{joined, plural, one {Anayekabidhi amejiunga nawe} other {Wanaokabidhi wamejiunga nawe}}} other {{left, plural, one {Anayekabidhi ameondoka kwako} other {Wanaokabidhi wameondoka kwako}}}}",
+        "body": "{span, select, one {Katika epoch {toEpoch}} other {Katika epoch {fromEpoch}–{toEpoch}}}: {change, select, both {{joined, plural, one {anayekabidhi # amejiunga {joinedAmount, select, unknown {na kiasi kisichojulikana} other {na {joinedAmount}}}} other {wanaokabidhi # wamejiunga {joinedAmount, select, unknown {na kiasi kisichojulikana} other {na {joinedAmount}}}}}, {left, plural, one {anayekabidhi # ameondoka {leftAmount, select, unknown {na kiasi kisichojulikana} other {na {leftAmount}}}} other {wanaokabidhi # wameondoka {leftAmount, select, unknown {na kiasi kisichojulikana} other {na {leftAmount}}}}}} joined {{joined, plural, one {anayekabidhi # amejiunga {joinedAmount, select, unknown {na kiasi kisichojulikana} other {na {joinedAmount}}}} other {wanaokabidhi # wamejiunga {joinedAmount, select, unknown {na kiasi kisichojulikana} other {na {joinedAmount}}}}}} other {{left, plural, one {anayekabidhi # ameondoka {leftAmount, select, unknown {na kiasi kisichojulikana} other {na {leftAmount}}}} other {wanaokabidhi # wameondoka {leftAmount, select, unknown {na kiasi kisichojulikana} other {na {leftAmount}}}}}}}.",
+        "open": "Tazama Mfuatano wako wa matukio"
+      },
+      "reportDecided": {
+        "title": "Ripoti yako imekaguliwa",
+        "body": "{decision, select, hide {1694.io ilikagua ripoti yako kuhusu “{title}” na kuficha dokezo.} other {1694.io ilikagua ripoti yako kuhusu “{title}” na kuacha dokezo lilivyo.}}",
+        "open": "Tazama dokezo"
+      },
+      "followedVote": {
+        "title": "DRep unayemfuata amepiga kura",
+        "body": "{titled, select, yes {{drep} alipiga kura ya {vote} kuhusu “{title}”.} other {{drep} alipiga kura ya {vote} kuhusu {action}.}}",
+        "open": "Fungua hatua"
+      },
+      "noteComment": {
+        "title": "Maoni Mapya",
+        "body": "<voter>Mpiga kura</voter> ametoa maoni kwenye <note>dokezo</note> lako"
+      },
+      "commentReply": {
+        "title": "Jibu Jipya",
+        "body": "<voter>Mpiga kura</voter> amejibu maoni yako."
+      },
+      "noteReaction": {
+        "title": "Mwitikio kwa Dokezo",
+        "body": "<voter>Mpiga kura</voter> ameitikia {reaction} kwa <note>dokezo</note> lako"
+      },
+      "commentReaction": {
+        "title": "Mwitikio kwa Maoni",
+        "body": "<voter>Mpiga kura</voter> ameitikia {reaction} kwa maoni yako"
+      },
+      "newNote": {
+        "title": "Dokezo Jipya",
+        "body": "<drep>DRep</drep> uliyemkabidhi ameandika dokezo jipya. Lisome <note>hapa</note>"
+      },
+      "proposalVote": {
+        "title": "Kura kuhusu Pendekezo",
+        "body": "{titled, select, yes {<drep>DRep</drep> uliyemkabidhi amepiga kura ya {vote} sasa hivi kuhusu <action>{title}</action>.} other {<drep>DRep</drep> uliyemkabidhi amepiga kura ya {vote} sasa hivi kuhusu <action>pendekezo</action> hili.}}"
+      }
+    },
+    "language": {
+      "title": "Lugha",
+      "label": "Lugha ya arifa",
+      "help": "Ujumbe wa Telegram, Discord na Signal hufika kwa lugha hii. Kikasha chako kwenye tovuti hufuata lugha unayotumia kuvinjari.",
+      "saved": "Lugha ya arifa imehifadhiwa: {language}.",
+      "error": "Hatukuweza kuhifadhi lugha yako. Jaribu tena.",
+      "unsaved": "Bado haijahifadhiwa: ujumbe hufika kwa Kiingereza hadi uhifadhi lugha.",
+      "save": "Hifadhi {language}"
+    }
   },
   "footer": {
     "siteLine": "Kichunguzi cha Utawala na Hazina cha Cardano Voltaire",

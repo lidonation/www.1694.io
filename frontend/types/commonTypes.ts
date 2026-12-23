@@ -44,6 +44,12 @@ export type IPFSResponse = {
   size: number;
 };
 export type NotificationType = 'info' | 'warning' | 'error';
+/** A notice's kind, values and links, worded in the reader's language (`noticeContent.ts`). */
+export type NoticeContent = {
+  kind: string;
+  values: Record<string, string | number>;
+  links?: Record<string, string>;
+};
 export type Notification = {
   id: number;
   title: string;
@@ -59,6 +65,8 @@ export type Notification = {
   /** A followed DRep's vote: the DRep ID and `<tx>#<index>` it voted on. */
   followedDrep?: string | null;
   followedAction?: string | null;
+  /** Absent on notices written before they were stored by kind. */
+  content?: NoticeContent | null;
 };
 /** The freshness fields an analytics frame or source line reads from metrics. */
 export type MetricsFreshness = Pick<

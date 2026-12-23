@@ -159,6 +159,8 @@ cache:
         - backend/**/*
         # Shared packages are compiled into the backend image.
         - packages/**/*
+        # Notice wording is compiled in from the frontend catalogs.
+        - frontend/messages/*.json
         - scripts/sync-shared-packages.mjs
         - chart/**/*
         - cms/src/site-display.contract.ts
@@ -185,6 +187,7 @@ cache:
         - backend/**/*
         # Shared packages are compiled into both images.
         - packages/**/*
+        - frontend/messages/*.json
         - scripts/sync-shared-packages.mjs
         - chart/**/*
         - cms/src/site-display.contract.ts

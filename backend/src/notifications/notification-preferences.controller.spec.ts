@@ -1,8 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Request } from 'express';
 import type { GovernanceSessionService } from '../auth/governance-session.service';
+import { ZodValidationPipe } from '../common/validation';
 import type { NotificationPreferences } from './notification-preferences';
-import { NotificationPreferencesController } from './notification-preferences.controller';
+import {
+  NotificationPreferencesController,
+  localeSchema,
+} from './notification-preferences.controller';
 
 const owner = { role: 'delegator', credential: 'stake1owner' } as const;
 const request = {} as Request;
@@ -19,18 +23,27 @@ const build = (sessions: object, preferences: object) =>
 
 describe('notification preference controller', () => {
   it('reads and writes for the verified session only', async () => {
-    const preferences = { list: vi.fn().mockResolvedValue([]), set: vi.fn() };
+    const preferences = {
+      list: vi.fn().mockResolvedValue([]),
+      locale: vi.fn().mockResolvedValue('de'),
+      set: vi.fn(),
+    };
     const controller = build(
       { requireNotificationOwner: vi.fn().mockResolvedValue(owner) },
       preferences,
     );
-    expect(await controller.list(request)).toEqual({ ...owner, events: [] });
-    await controller.set(request, { ...owner, ...change });
+    expect(await controller.list(request)).toEqual({
+      ...owner,
+      locale: 'de',
+      events: [],
+    });
+    await controller.set(request, { ...owner, ...change, locale: 'sw' });
     expect(preferences.set).toHaveBeenCalledWith(
       owner,
       'followed-drep-vote',
       'telegram',
       false,
+      'sw',
     );
   });
 
@@ -67,13 +80,21 @@ describe('notification preference controller', () => {
   it('acts for the role the request names, not the active role', async () => {
     const drep = { role: 'drep', credential: 'drep1owner' } as const;
     const require = vi.fn().mockResolvedValue(drep);
-    const preferences = { list: vi.fn().mockResolvedValue([]), set: vi.fn() };
+    const preferences = {
+      list: vi.fn().mockResolvedValue([]),
+      locale: vi.fn().mockResolvedValue('de'),
+      set: vi.fn(),
+    };
     const controller = build(
       { requireNotificationOwner: require },
       preferences,
     );
     const named = { query: { role: 'drep' } } as unknown as Request;
-    expect(await controller.list(named)).toEqual({ ...drep, events: [] });
+    expect(await controller.list(named)).toEqual({
+      ...drep,
+      locale: 'de',
+      events: [],
+    });
     expect(require).toHaveBeenLastCalledWith(named, 'drep');
     await controller.set(request, { ...drep, ...change });
     expect(require).toHaveBeenLastCalledWith(request, 'drep');
@@ -109,4 +130,34 @@ describe('notification preference controller', () => {
     ).rejects.toMatchObject({ status: 400 });
     expect(require).not.toHaveBeenCalled();
   });
+
+  it('saves a language for the verified session only', async () => {
+    const preferences = { setLocale: vi.fn() };
+    const controller = build(
+      { requireNotificationOwner: vi.fn().mockResolvedValue(owner) },
+      preferences,
+    );
+    await controller.setLocale(request, { ...owner, locale: 'de' });
+    expect(preferences.setLocale).toHaveBeenCalledWith(owner, 'de');
+    await expect(
+      controller.setLocale(request, {
+        ...owner,
+        credential: 'stake1other',
+        locale: 'ja',
+      }),
+    ).rejects.toThrow('Governance session changed');
+    expect(preferences.setLocale).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([undefined, null, '', 'fr', 'DE', 'de-DE', 1, ['de']])(
+    'refuses the language %j',
+    (locale) => {
+      expect(() =>
+        new ZodValidationPipe(localeSchema).transform(
+          { ...owner, locale },
+          { type: 'body' },
+        ),
+      ).toThrow(expect.objectContaining({ status: 400 }));
+    },
+  );
 });
