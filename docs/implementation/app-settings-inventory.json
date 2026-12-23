@@ -531,7 +531,7 @@
       ],
       "consumers": [
         "chart/templates/statefulset.signal-cli.yaml",
-        "chart/templates/_notifications.tpl",
+        "chart/templates/_notice-env.tpl",
         "chart/templates/deployment.backend.yaml",
         "chart/templates/deployment.queue.yaml"
       ],
