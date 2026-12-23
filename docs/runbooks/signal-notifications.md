@@ -89,7 +89,7 @@ running or relink it.
 
 1. `kubectl -n "$NS" rollout status sts/www-1694-signal-cli` succeeds and the pod is Ready
    (its probe is the daemon's `/api/v1/check`).
-2. The daemon answers only for the backend:
+2. The daemon answers only for the backend and queue pods:
    `kubectl -n "$NS" exec deploy/www-1694-backend -c app -- node -e 'fetch("http://www-1694-signal-cli:8080/api/v1/check").then(r=>console.log(r.status))'`
    prints `200`.
 3. On the network's site, open notification settings with a test wallet, choose

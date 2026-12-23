@@ -10,6 +10,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { DrepBatch } from '@/components/votingCenter/DrepBatch';
+import { findReceipt } from '@/lib/transactions/receipts';
 import { DrepVoteDialog } from '@/components/votingCenter/DrepVoteDialog';
 import { ballotKey } from '@/components/votingCenter/useBallot';
 import { votingCenterKey } from '@/components/votingCenter/useVotingCenter';
@@ -24,6 +25,12 @@ const api = vi.hoisted(() => ({
   put: vi.fn(),
   post: vi.fn(),
   provider: undefined as string | undefined,
+}));
+const push = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<object>()),
+  useRouter: () => ({ push, replace: vi.fn(), prefetch: vi.fn() }),
+  useParams: () => ({ locale: 'en' }),
 }));
 vi.mock('@/services/axiosInstance', () => ({ default: api }));
 vi.mock('@/context/authContext', () => ({
@@ -330,7 +337,6 @@ test('the single vote dialog offers the signer path for a sponsored vote', async
       choice="yes"
       rationale={null}
       label="Vote now"
-      onConfirmed={vi.fn()}
     />,
   );
   fireEvent.click(screen.getByRole('button', { name: 'Vote now' }));
@@ -373,6 +379,12 @@ test('the single vote dialog offers the signer path for a sponsored vote', async
     }),
   );
   expect(refresh).toHaveBeenCalledWith({ queryKey: ballotKey('one') });
+  expect(push).toHaveBeenCalledOnce();
+  expect(push.mock.calls[0][0]).toBe(`/en/transactions/${tx.txHash}`);
+  expect(findReceipt(tx.txHash)).toMatchObject({
+    fees: true,
+    subject: { kind: 'vote', choice: 'yes', title: 'Proposal 1' },
+  });
   expect(enable).not.toHaveBeenCalled();
 });
 
@@ -388,7 +400,6 @@ test('the single vote dialog keeps self-pay wallet-only', async () => {
       choice="yes"
       rationale={null}
       label="Vote now"
-      onConfirmed={vi.fn()}
     />,
   );
   fireEvent.click(screen.getByRole('button', { name: 'Vote now' }));

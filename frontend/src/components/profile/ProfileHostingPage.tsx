@@ -43,6 +43,7 @@ import {
   readProfileOperation,
   updateProfileOperation,
   withProfileSigningLock,
+  followProfileOperation,
   unresolvedProfileOperation,
 } from '@/lib/profileOperation';
 import type { ProfileOperation } from '@/lib/profileOperation.types';
@@ -196,7 +197,9 @@ export default function ProfileHostingPage() {
     try {
       const operation = readProfileOperation({ ...owner, drepId: id });
       if (operation?.txHash && unresolvedProfileOperation(operation))
-        router.replace(`/${locale}${PATHS.profileOperationResult}`);
+        router.replace(
+          `/${locale}${followProfileOperation(operation) ?? PATHS.profileOperationResult}`,
+        );
     } catch {
       /* The signing preflight fails closed if the receipt is unreadable. */
     }
@@ -296,12 +299,15 @@ function HostingSession({
       )
         throw new Error('ownershipBlocked');
     };
-    const resultRoute = `/${locale}${PATHS.profileOperationResult}`;
+    const showResult = (sent?: ProfileOperation) =>
+      router.push(
+        `/${locale}${followProfileOperation(sent) ?? PATHS.profileOperationResult}`,
+      );
     try {
       await withProfileSigningLock(scope, async () => {
         const previous = readProfileOperation(scope);
         if (previous?.txHash && unresolvedProfileOperation(previous)) {
-          router.push(resultRoute);
+          showResult(previous);
           return;
         }
         // A DRep signed in by its key (Cardano Signer) signs here like its
@@ -418,7 +424,7 @@ function HostingSession({
           });
         else if (result?.status !== 'submitted')
           operation = updateProfileOperation(operation!, { state: 'failed' });
-        router.push(resultRoute);
+        showResult(operation);
       });
     } catch (error) {
       if (operation) {
@@ -437,7 +443,7 @@ function HostingSession({
         if (blocked) state = 'blocked';
         else if (cancelled) state = 'declined';
         try {
-          updateProfileOperation(operation, { state });
+          operation = updateProfileOperation(operation, { state });
         } catch {
           /* Keep the last durable receipt. */
         }
@@ -445,7 +451,7 @@ function HostingSession({
           draftOwner()?.stakeAddress === owner.stakeAddress &&
           draftOwner()?.network === owner.network
         )
-          router.push(resultRoute);
+          showResult(operation);
       } else setFailed(true);
     } finally {
       signingLock.current = false;
@@ -467,16 +473,19 @@ function HostingSession({
           setRoleSigning(undefined);
         }}
         onSent={(txHash) => {
+          let sent: ProfileOperation | undefined;
           try {
             if (roleOperation.current)
-              updateProfileOperation(roleOperation.current, {
+              sent = updateProfileOperation(roleOperation.current, {
                 state: 'submitted',
                 txHash,
               });
           } catch {
             /* Keep the last durable receipt. */
           }
-          router.push(`/${locale}${PATHS.profileOperationResult}`);
+          router.push(
+            `/${locale}${followProfileOperation(sent) ?? PATHS.profileOperationResult}`,
+          );
         }}
       />
     );

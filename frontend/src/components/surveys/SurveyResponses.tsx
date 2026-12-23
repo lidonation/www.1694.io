@@ -67,12 +67,17 @@ function ResponseItem({
   status,
   kind,
   reason,
+  single,
+  mine,
 }: {
   row: ResponseRow;
   role: string;
   status: string;
   kind: BadgeKind;
   reason?: string | null;
+  // With one question, the row itself says what was answered.
+  single?: boolean;
+  mine?: boolean;
 }) {
   const t = useTranslations('surveyResponses');
   const fmt = useFormatter();
@@ -86,6 +91,7 @@ function ResponseItem({
       : t('epochSlot', { epoch: fmt.number(row.epoch), slot });
   const link = actionAnchorLink(rationale?.url ?? null);
   const hash = credential?.hash;
+  const answer = single ? answers?.[0]?.text : undefined;
   return (
     <li className="border-border-subtle not-first:border-t">
       <button
@@ -104,14 +110,27 @@ function ResponseItem({
               (hash
                 ? `${hash.slice(0, 10)}…${hash.slice(-6)}`
                 : t('noCredential'))}
+            {mine && (
+              <span className="type-label text-action-primary ms-2 font-sans">
+                {t('you')}
+              </span>
+            )}
           </span>
           <span className="type-body-small text-text-secondary block">
             {role} · {when}
           </span>
         </span>
         {/* On a phone a long status sits under the name instead of squeezing it. */}
-        <span className="row-start-2 sm:row-start-auto">
-          <Badge kind={kind}>{status}</Badge>
+        <span className="row-start-2 flex min-w-0 flex-wrap items-center gap-2 sm:row-start-auto sm:max-w-60 sm:justify-end">
+          {answer && (
+            <span className="type-body-strong line-clamp-2 wrap-anywhere">
+              {answer}
+            </span>
+          )}
+          {/* Beside its answer, a row is counted unless it says otherwise. */}
+          {!(answer && kind === 'success') && (
+            <Badge kind={kind}>{status}</Badge>
+          )}
         </span>
         <span
           aria-hidden="true"
@@ -161,12 +180,17 @@ function ResponseItem({
 
 export function SurveyResponses({
   survey,
+  single,
+  mine,
   revealDate,
   cancelled = false,
   receipt,
   onIndexed,
 }: {
   survey: Ref;
+  single?: boolean;
+  // The signed-in credential's key hash, to point out the reader's own answers.
+  mine?: string;
   revealDate?: Date | null;
   cancelled?: boolean;
   receipt?: { hash: string; pollUntil: number; indexed: boolean };
@@ -176,19 +200,18 @@ export function SurveyResponses({
   const details = useTranslations('surveyDetail');
   const fmt = useFormatter();
   const answer = useTranslations('surveyDetail.answerSubmission');
-  const receiptHeading = useRef<HTMLSpanElement>(null);
   const receiptHash = receipt?.hash;
   const queryClient = useQueryClient();
-  useEffect(() => {
-    if (receiptHash) receiptHeading.current?.focus();
-  }, [receiptHash]);
   const [filters, setFilters] = useState<
     Partial<Record<(typeof kinds)[number], string>>
   >({});
+  const [filtering, setFiltering] = useState(false);
+  const filtersId = useId();
   const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
   const page = cursors.length;
   const after = cursors.at(-1);
-  const firstUnfiltered = !after && !Object.values(filters).some(Boolean);
+  const applied = Object.values(filters).filter(Boolean).length;
+  const firstUnfiltered = !after && !applied;
   const queryPrefix = [
     'survey-response-records',
     survey.tx_hash,
@@ -273,10 +296,25 @@ export function SurveyResponses({
         : t(`statuses.${status}`);
   return (
     <section className="min-w-0 space-y-4" aria-label={t('title')}>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h2 className="type-title-md">{details('whoAnswered')}</h2>
+        <div className="flex flex-wrap items-center gap-4">
+          <Button
+            variant="text"
+            aria-expanded={filtering}
+            aria-controls={filtersId}
+            onClick={() => setFiltering(!filtering)}
+          >
+            {t('filter')}
+            {applied > 0 && ` (${fmt.number(applied)})`}
+          </Button>
+          <SurveyCsvLinks survey={survey} />
+        </div>
+      </div>
       {receipt && (
         <>
           <Alert kind="success" title={answer('chainConfirmed')}>
-            <span className="block" ref={receiptHeading} tabIndex={-1}>
+            <span className="block">
               {indexed ? answer('indexed') : answer('indexing')}
             </span>
             <code className="wrap-anywhere">{receipt.hash}</code>
@@ -293,8 +331,11 @@ export function SurveyResponses({
           )}
         </>
       )}
-      <SurveyCsvLinks survey={survey} />
-      <div className="flex flex-wrap items-end gap-2">
+      <div
+        id={filtersId}
+        hidden={!filtering}
+        className={cx(filtering && 'flex flex-wrap items-end gap-2')}
+      >
         {kinds.map((kind) => (
           <SelectButton
             key={kind}
@@ -362,6 +403,8 @@ export function SurveyResponses({
                   role={roleName(row.role)}
                   status={statusText(row.status)}
                   kind={statusKind(row.status)}
+                  single={single}
+                  mine={Boolean(mine && row.credential?.hash === mine)}
                   reason={
                     cancelled ? null : reasonLabel(row.reason, row.reason_text)
                   }
@@ -369,7 +412,15 @@ export function SurveyResponses({
               ))}
             </ul>
           ) : (
-            <p>{t(query.data.next_cursor ? 'emptyPage' : 'empty')}</p>
+            <p>
+              {t(
+                query.data.next_cursor
+                  ? 'emptyPage'
+                  : firstUnfiltered
+                    ? 'none'
+                    : 'empty',
+              )}
+            </p>
           )}
           {query.data.unreadable.length > 0 && (
             <section>

@@ -3,7 +3,13 @@ import {
   networkLiveStake,
 } from '../governance/gateway-live-stake';
 import { getStandaloneDRepFigures } from 'src/governance/pinned-drep-directory';
-import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
+import {
+  HttpException,
+  HttpStatus,
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
@@ -14,7 +20,13 @@ import {
   GovernanceTreasury,
 } from 'src/common/types';
 
-import { BlockfrostUTXO, DbSyncUTXO, StandardizedUTXO } from './misc.types';
+import {
+  BlockfrostUTXO,
+  DbSyncUTXO,
+  StandardizedUTXO,
+  TransactionStatus,
+} from './misc.types';
+import { chainTipHeight, chainTransaction } from './miscellaneous.schemas';
 import { cachedChainEpoch } from 'src/governance/profile-metrics';
 import { sumLovelaceAsAda } from 'src/governance/drep-stake.util';
 import { GatewayActions, mapBounded } from 'src/governance/gateway-actions';
@@ -50,6 +62,36 @@ export class MiscellaneousService {
       return true;
     } catch (error) {
       return false;
+    }
+  }
+
+  /**
+   * Public chain facts for one transaction. Only a provider 404 means not
+   * found; anything else that stops an answer is a 503.
+   */
+  async transactionStatus(hash: string): Promise<TransactionStatus> {
+    let found: unknown;
+    try {
+      found = await this.blockfrostService.getTransaction(hash, true);
+    } catch (error) {
+      if (error instanceof HttpException && error.getStatus() === 404)
+        return { state: 'not_found' };
+      throw new ServiceUnavailableException('transaction_status_unavailable');
+    }
+    try {
+      const tx = chainTransaction.parse(found);
+      if (tx.hash !== hash) throw new Error('transaction_mismatch');
+      const tip = chainTipHeight.parse(
+        await this.blockfrostService.getLatestBlock(),
+      );
+      return {
+        state: 'on_chain',
+        block: { hash: tx.block, height: tx.block_height, time: tx.block_time },
+        // The two reads can reach replicas a block apart.
+        confirmations: Math.max(1, tip.height - tx.block_height + 1),
+      };
+    } catch {
+      throw new ServiceUnavailableException('transaction_status_unavailable');
     }
   }
 

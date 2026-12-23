@@ -319,8 +319,9 @@ it('surfaces a listing failure without advancing the job', async () => {
 it('ignores queued voter work when disabled', async () => {
   vi.stubEnv('BUDGET_UPSTREAM_SYNC_ENABLED', 'false');
   const run = vi.fn();
-  await new BudgetUpstreamVotersWorker({ run } as never).process({
-    progress: 0,
-  } as never);
+  const result = await new BudgetUpstreamVotersWorker({ run } as never).process(
+    { progress: 0 } as never,
+  );
+  expect(result).toEqual({ skipped: 'switched-off' });
   expect(run).not.toHaveBeenCalled();
 });

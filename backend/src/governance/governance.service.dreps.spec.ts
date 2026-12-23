@@ -9,6 +9,7 @@ import { getDataSourceToken } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import { GovernanceService } from './governance.service';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { blake2bHex } from 'blakejs';
 import { MetadataFetcher } from '../drep/metadata-fetcher';
 import { clearUnverifiedDrepNames } from '../drep/unverified-drep-name';
 import {
@@ -232,6 +233,82 @@ describe('GovernanceService DRep list', () => {
     expect(data.find((d) => d.view === B_ID)).toMatchObject({
       given_name: null,
       metadataStatus: 'unavailable',
+    });
+  });
+
+  describe('a document the gateway could not download', () => {
+    const cid = 'Qm' + 'a'.repeat(44);
+    const bytes = Buffer.from(
+      JSON.stringify({
+        body: {
+          givenName: 'Recovered',
+          motivations: 'm',
+          image: { contentUrl: 'ipfs://picture' },
+        },
+      }),
+    );
+    const listed = async (url: string, hash: string) => {
+      gateway.readGatewayGovernance.mockImplementation(
+        pinnedDirectoryGateway([
+          {
+            drep_id: B_ID,
+            amount: '1',
+            metadata: {
+              url,
+              hash,
+              json_metadata: null,
+              error: { code: 'HTTP_RESPONSE_ERROR' },
+            },
+          },
+        ]).readGatewayGovernance,
+      );
+      return (await service.getAllDReps()).data[0];
+    };
+
+    it.each([`ipfs://${cid}`, `https://ipfs.io/ipfs/${cid}`])(
+      'is shown in full from our IPFS gateway when the hash matches (%s)',
+      async (url) => {
+        anchors.fetch.mockResolvedValue(bytes);
+        expect(
+          await listed(url, blake2bHex(bytes, undefined, 32)),
+        ).toMatchObject({
+          given_name: 'Recovered',
+          metadataStatus: 'loaded',
+          motivations: 'm',
+          imageUrl: 'ipfs://picture',
+          metadataUrl: url,
+        });
+        expect(anchors.fetch.mock.calls).toEqual([[`ipfs://${cid}`, 2_500]]);
+      },
+    );
+
+    it('is an unverified name only when the hash does not match', async () => {
+      anchors.fetch.mockResolvedValue(bytes);
+      expect(
+        await listed(`https://ipfs.io/ipfs/${cid}`, '0'.repeat(64)),
+      ).toMatchObject({
+        given_name: 'Recovered',
+        metadataStatus: 'unverified',
+        motivations: null,
+        imageUrl: null,
+      });
+      expect(anchors.fetch.mock.calls.map(([url]) => url)).toEqual([
+        `ipfs://${cid}`,
+        `ipfs://${cid}`,
+      ]);
+    });
+
+    it('stays unavailable when it cannot be read, and other hosts are not tried', async () => {
+      anchors.fetch.mockRejectedValue(new Error('gone'));
+      expect(await listed(`ipfs://${cid}`, '0'.repeat(64))).toMatchObject({
+        given_name: null,
+        metadataStatus: 'unavailable',
+      });
+      anchors.fetch.mockClear();
+      expect(
+        await listed('https://b.example/drep.json', '0'.repeat(64)),
+      ).toMatchObject({ metadataStatus: 'unavailable' });
+      expect(anchors.fetch).not.toHaveBeenCalled();
     });
   });
 

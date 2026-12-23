@@ -126,7 +126,8 @@ export class OgRenderRunner {
   /** Queue a render for every id the type still refreshes on its cadence. */
   async sweep({ type }: OgSweepJob) {
     const definition = this.registry.get(type);
-    if (!definition?.cadence.sweep) return { type, queued: 0 };
+    if (!definition?.cadence.sweep)
+      return { type, queued: 0, skipped: 'no-sweep' };
     const ids = await definition.cadence.sweep.ids();
     for (const id of ids)
       await enqueueOgRender(this.queue, type, id, {

@@ -3,7 +3,7 @@ import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
 import { DelayedError, Job } from 'bullmq';
 import { ProviderDeferred } from '../blockfrost/request-budget';
-import { LOCK_DURATION_MEDIUM } from '../queue.constants';
+import { LOCK_DURATION_MEDIUM, WORKER_METRICS } from '../queue.constants';
 import { Queues } from '../queue.types';
 import {
   BudgetUpstreamVotersStore,
@@ -13,6 +13,7 @@ import {
 @Injectable()
 @Processor(Queues.BUDGET_UPSTREAM_VOTERS, {
   lockDuration: LOCK_DURATION_MEDIUM,
+  metrics: WORKER_METRICS,
 })
 export class BudgetUpstreamVotersWorker extends WorkerHost {
   constructor(private readonly store: BudgetUpstreamVotersStore) {
@@ -20,7 +21,7 @@ export class BudgetUpstreamVotersWorker extends WorkerHost {
   }
 
   async process(job: Job, token?: string) {
-    if (!budgetUpstreamSyncEnabled()) return;
+    if (!budgetUpstreamSyncEnabled()) return { skipped: 'switched-off' };
     const progress =
       typeof job.progress === 'object' && 'revision' in job.progress
         ? (job.progress as VoterPassProgress)

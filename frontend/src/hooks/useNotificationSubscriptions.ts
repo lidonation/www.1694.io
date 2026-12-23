@@ -6,7 +6,7 @@ import { votingCenterKey } from '@/components/votingCenter/useVotingCenter';
 import axiosInstance from '@/services/axiosInstance';
 import {
   readNotificationRole,
-  sessionBody,
+  settingBody,
   type SessionEcho,
 } from './notificationSession';
 
@@ -46,9 +46,10 @@ export function updateNotificationSubscription(
   drep: string,
   remove: boolean,
   session: GovernanceSession,
+  locale: string,
 ) {
   return axiosInstance.post<void>(remove ? `${path}/remove` : path, {
     drep,
-    ...sessionBody(session),
+    ...settingBody(session, locale),
   });
 }

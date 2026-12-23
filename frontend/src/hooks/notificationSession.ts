@@ -5,7 +5,9 @@ import {
   governanceSessionKey,
   setGovernanceSession,
   verifiedRolesKey,
+  votingCenterKey,
 } from '@/components/votingCenter/useVotingCenter';
+import { isLocale, type Locale } from '@/constants/locales';
 import axiosInstance from '@/services/axiosInstance';
 
 /**
@@ -106,6 +108,31 @@ export function requireSameSession<T extends SessionEcho>(
 /** The expected identity sent with every notification write, as a stale-screen guard. */
 export function sessionBody(session: GovernanceSession): SessionEcho {
   return { role: session.role, credential: session.credential };
+}
+
+/** Also names the language being browsed, which the API keeps when none was chosen yet. */
+export function settingBody(session: GovernanceSession, locale: string) {
+  return { ...sessionBody(session), locale };
+}
+
+export function notificationLanguageKey(session: GovernanceSession) {
+  return votingCenterKey(
+    session.credential,
+    'notification-language',
+    session.role,
+  );
+}
+
+/** Mirrors the API, which keeps the browsing language on a first save. */
+export function rememberNotificationLanguage(
+  client: QueryClient,
+  session: GovernanceSession,
+  locale: string,
+) {
+  client.setQueryData<Locale | null>(
+    notificationLanguageKey(session),
+    (saved) => (saved === null && isLocale(locale) ? locale : saved),
+  );
 }
 
 /** The API refused the governance session, or it changed since the screen loaded. */

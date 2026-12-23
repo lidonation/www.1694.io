@@ -10,7 +10,13 @@ import { accountDestinations as account } from '@/components/layout/header.types
 import { CONFIGURED_NETWORK } from '@/constants';
 import { ModalType, useModals, useWallet } from '@/context/globalContext';
 import type { CardanoApiWallet } from '@/models/wallet';
-import { checkTxExists } from '@/services/requests/checkTxExists';
+import { useOpenTransaction } from '@/hooks/useOpenTransaction';
+import { useReceipts } from '@/hooks/useReceipts';
+import {
+  pendingReceipt,
+  receiptId,
+  transactionPath,
+} from '@/lib/transactions/receipts';
 import { signingOutcome, submitWithOutcome } from '@/lib/transactionOutcome';
 import { RegistrationProfile } from './RegistrationProfile';
 
@@ -79,6 +85,7 @@ function Session({
   script: boolean;
 }) {
   const t = useTranslations('drepRegistration');
+  const tracker = useTranslations('transactionTracker');
   const format = useFormatter();
   const [step, setStep] = useState(0);
   const [status, setStatus] = useState('checking');
@@ -88,7 +95,15 @@ function Session({
   const [profile, setProfile] = useState<Anchor>();
   const [profileStarted, setProfileStarted] = useState(false);
   const [profileText, setProfileText] = useState<string>();
-  const [hash, setHash] = useState<string>();
+  const openTransaction = useOpenTransaction();
+  const receipts = useReceipts();
+  const pending =
+    identity &&
+    pendingReceipt(
+      receipts,
+      (subject) =>
+        subject.kind === 'registration' && subject.drepId === identity.id,
+    );
   const [retry, setRetry] = useState(0);
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -104,21 +119,18 @@ function Session({
 
   if (checkedWallet.api !== api || checkedWallet.script !== script) {
     setCheckedWallet({ api, script });
-    if (!hash) {
-      setStep(0);
-      setIdentity(undefined);
-      setParams(undefined);
-      setReview(undefined);
-      setProfile(undefined);
-      setProfileText(undefined);
-      setProfileStarted(false);
-      setStatus('checking');
-      setBusy(false);
-    }
+    setStep(0);
+    setIdentity(undefined);
+    setParams(undefined);
+    setReview(undefined);
+    setProfile(undefined);
+    setProfileText(undefined);
+    setProfileStarted(false);
+    setStatus('checking');
+    setBusy(false);
   }
 
   useEffect(() => {
-    if (hash) return;
     lock.current = false;
     let active = true;
     const generation = epoch.current;
@@ -150,7 +162,7 @@ function Session({
       active = false;
       epoch.current = generation + 1;
     };
-  }, [api, retry, script, hash]);
+  }, [api, retry, script]);
 
   const showError = async (error: unknown, fallback: string) => {
     const { RegistrationError } = await loadRegistration();
@@ -210,7 +222,7 @@ function Session({
 
   const prepare = (text?: string) =>
     run(async (current) => {
-      if (!api || !identity || hash) return;
+      if (!api || !identity) return;
       const lib = await loadRegistration();
       goto(3);
       setReview(undefined);
@@ -265,7 +277,7 @@ function Session({
 
   const sign = () =>
     run(async (current) => {
-      if (!api || !identity || !params || !review || hash) return;
+      if (!api || !identity || !params || !review) return;
       setStatus('preparing');
       const lib = await loadRegistration();
       const [{ assembleSignedTransaction, transactionId }, live] =
@@ -312,43 +324,23 @@ function Session({
       const outcome = await submitWithOutcome(bodyHash, () =>
         api.submitTx(signed),
       );
-      if (!current()) return;
+      // Sent is sent: it is followed even if the wallet changed meanwhile.
       if (outcome.status === 'submitted') {
-        setHash(bodyHash);
-        setStatus('submitted');
-      } else
+        openTransaction({
+          transactions: [{ hash: bodyHash }],
+          subject: {
+            kind: 'registration',
+            drepId: identity.id,
+            depositLovelace: String(params.deposit),
+          },
+        });
+      } else if (current())
         setStatus(outcome.status === 'rejected' ? 'rejected' : 'signFailed');
     }, 'prepareFailed');
 
-  useEffect(() => {
-    if (!hash || status !== 'submitted') return;
-    let active = true;
-    const deadline = Date.now() + 120_000;
-    let timer: ReturnType<typeof setTimeout>;
-    const check = () => {
-      if (Date.now() >= deadline) {
-        setStatus('timedOut');
-        return;
-      }
-      timer = setTimeout(() => {
-        void checkTxExists(hash)
-          .catch(() => false)
-          .then((confirmed) => {
-            if (!active) return;
-            if (confirmed === true) setStatus('registered');
-            else check();
-          });
-      }, 3_000);
-    };
-    check();
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [hash, status]);
-
   let walletState = api ? status : 'disconnected';
   if (script) walletState = 'script';
+  else if (api && pending) walletState = 'submitted';
   const statusKey = step === 0 ? walletState : status;
   const ada = (amount: bigint | string) =>
     `₳ ${format.number(Number(amount) / 1_000_000, { maximumFractionDigits: 6 })}`;
@@ -403,6 +395,11 @@ function Session({
         </p>
         {step === 0 && (
           <div className="gap-space-3 flex flex-wrap">
+            {walletState === 'submitted' && pending && (
+              <Button href={transactionPath(receiptId(pending))}>
+                {tracker('open')}
+              </Button>
+            )}
             {walletState === 'disconnected' && (
               <Button onClick={connect}>{t('connect')}</Button>
             )}
@@ -480,22 +477,16 @@ function Session({
                 profile?.anchorUrl ??
                   t(profileText ? 'pendingProfile' : 'noProfile'),
               )}
-              {hash && detail(t('txHash'), hash)}
             </dl>
             <div className="gap-space-3 flex flex-wrap">
-              {canSign && !hash && (
+              {canSign && (
                 <Button onClick={sign} disabled={busy}>
                   {t('sign')}
                 </Button>
               )}
-              {!canSign && !hash && retryable.includes(status) && (
+              {!canSign && retryable.includes(status) && (
                 <Button onClick={() => prepare(profileText)} disabled={busy}>
                   {t('retry')}
-                </Button>
-              )}
-              {status === 'timedOut' && (
-                <Button onClick={() => setStatus('submitted')}>
-                  {t('checkAgain')}
                 </Button>
               )}
               {status === 'already' && (
@@ -503,20 +494,10 @@ function Session({
                   {t('update')}
                 </Button>
               )}
-              {status === 'registered' && (
-                <>
-                  <Button href={account.claim(identity.id)}>
-                    {t('claim')}
-                  </Button>
-                  <Button href={account.votingCenter} variant="secondary">
-                    {t('votingCenter')}
-                  </Button>
-                </>
-              )}
             </div>
           </>
         )}
-        {step > 0 && !hash && (
+        {step > 0 && (
           <div>
             <Button
               variant="text"

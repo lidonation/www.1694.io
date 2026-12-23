@@ -39,6 +39,7 @@ COPY --chown=node:node ./backend .
 # Shared packages, copied into src/ by the build script (scripts/sync-shared-packages.mjs).
 COPY --chown=node:node ./scripts/sync-shared-packages.mjs ../scripts/
 COPY --chown=node:node ./packages ../packages
+COPY --chown=node:node ./frontend/messages ../frontend/messages
 
 RUN pnpm run build:prod
 

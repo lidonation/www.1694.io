@@ -1,8 +1,8 @@
 {{- if (.Values.queue.monitoring | default dict).enabled }}
 {{- $ns := .Values.namespace }}
 {{- $sel := printf "namespace=%q" $ns }}
-{{- /* Every queue replica reads the same og-images figures from Redis
-     (queue-backend/src/og-images/og-metrics.ts), so the rules take max, not sum. */}}
+{{- /* Every queue replica reads the same figures from Redis
+     (queue-backend/src/queues/queue-metrics.ts), so the rules take max, not sum. */}}
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
@@ -26,41 +26,50 @@ spec:
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
-  name: {{ $.Chart.Name }}-og-images-alerts
+  name: {{ $.Chart.Name }}-queue-alerts
   namespace: {{ $ns }}
   labels:
     # rancher-monitoring selects every PrometheusRule in every namespace.
-    app.kubernetes.io/name: www-1694-og-images-alerts
+    app.kubernetes.io/name: www-1694-queue-alerts
     app.kubernetes.io/component: monitoring
     app.kubernetes.io/part-of: {{ $.Chart.Name }}
 spec:
   groups:
-    - name: www-1694-og-images.rules
+    - name: www-1694-queue.rules
       rules:
-        - alert: Www1694OgImagesRenderFailed
-          expr: max(increase(og_images_failed_total{ {{- $sel -}} }[30m])) > 0
+        - alert: Www1694QueueJobsFailed
+          expr: max by (queue) (increase(queue_failed_total{ {{- $sel -}} }[30m])) > 0
           labels:
             severity: warning
           annotations:
-            summary: "OG image renders failed ({{ $ns }})"
-            description: "{{ `{{ $value | humanize }}` }} og-images jobs failed every attempt in the last 30m; the pages keep their last image. See the failed tab in the queue dashboard and docs/og-images.md."
-        - alert: Www1694OgImagesQueueLag
-          # Throttled renders wait on purpose; this counts only time past due.
-          # Epoch sweeps (DReps, stored voters) release a burst at once, so
-          # allow half an hour of backlog before calling it lag.
-          expr: max(og_images_lag_seconds{ {{- $sel -}} }) > 1800
+            summary: "Jobs failed on the {{ `{{ $labels.queue }}` }} queue ({{ $ns }})"
+            description: "{{ `{{ $value | humanize }}` }} jobs failed every attempt in the last 30m. See the failed tab of the queue in the queue dashboard and docs/queue-dashboard.md."
+        - alert: Www1694QueueLag
+          # Delayed jobs wait on purpose; this counts only time past due. Epoch
+          # sweeps of share images release a burst at once, so allow half an
+          # hour of backlog before calling it lag.
+          expr: max by (queue) (queue_lag_seconds{ {{- $sel -}} }) > 1800
           for: 15m
           labels:
             severity: warning
           annotations:
-            summary: "OG image queue is behind ({{ $ns }})"
-            description: "The oldest due og-images render has waited {{ `{{ $value | humanizeDuration }}` }}; previews show stale figures until the worker catches up."
-        - alert: Www1694OgImagesMetricsMissing
-          expr: absent(og_images_lag_seconds{ {{- $sel -}} })
+            summary: "The {{ `{{ $labels.queue }}` }} queue is behind ({{ $ns }})"
+            description: "The oldest due job has waited {{ `{{ $value | humanizeDuration }}` }} to start: the queue is paused, its worker has stopped or it cannot keep up."
+        - alert: Www1694RecurringJobOverdue
+          # Two of the longest gaps in the job's own schedule, plus time to run and retry.
+          expr: (time() - max by (queue, schedule) (recurring_job_last_success_timestamp_seconds{ {{- $sel -}} })) > (2 * max by (queue, schedule) (recurring_job_longest_gap_seconds{ {{- $sel -}} }) + 900)
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Recurring job {{ `{{ $labels.schedule }}` }} has stopped succeeding ({{ $ns }})"
+            description: "Its last success on the {{ `{{ $labels.queue }}` }} queue was {{ `{{ $value | humanizeDuration }}` }} ago, longer than two of its scheduled runs."
+        - alert: Www1694QueueMetricsMissing
+          expr: absent(queue_lag_seconds{ {{- $sel -}} })
           for: 15m
           labels:
             severity: warning
           annotations:
-            summary: "No og-images queue metrics ({{ $ns }})"
-            description: "No queue-backend replica has answered /metrics for 15m: the queue-backend is down or cannot read Redis, so OG failures and lag are not watched."
+            summary: "No queue metrics ({{ $ns }})"
+            description: "No queue-backend replica has answered /metrics for 15m: the queue-backend is down or cannot read Redis, so no queue is watched."
 {{- end }}

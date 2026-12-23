@@ -31,10 +31,14 @@ describe('subscription controller', () => {
       items: [],
       enabled: false,
     });
-    await controller.add(request, { ...owner, drep: 'drep1' });
+    await controller.add(request, { ...owner, drep: 'drep1', locale: 'ja' });
     await controller.remove(request, { ...owner, drep: 'drep1' });
-    expect(subscriptions.add).toHaveBeenCalledWith(owner, 'drep1');
-    expect(subscriptions.remove).toHaveBeenCalledWith(owner, 'drep1');
+    expect(subscriptions.add).toHaveBeenCalledWith(owner, 'drep1', 'ja');
+    expect(subscriptions.remove).toHaveBeenCalledWith(
+      owner,
+      'drep1',
+      undefined,
+    );
   });
   it('does not access data if the session is rejected', async () => {
     const sessions = {

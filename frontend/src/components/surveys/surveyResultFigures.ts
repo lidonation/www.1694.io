@@ -103,6 +103,12 @@ export function optionIds(
   return [...ids].sort((a, b) => a - b);
 }
 
+// Every option sharing the highest score.
+export function leaders(scores: Record<string, number>) {
+  const best = Math.max(...Object.values(scores));
+  return Object.keys(scores).filter((id) => scores[id] === best);
+}
+
 const weightSources = [
   'drep_voting_power',
   'pool_active_stake',

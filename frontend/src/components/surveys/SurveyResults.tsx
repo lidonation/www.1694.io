@@ -6,17 +6,24 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { RadioGroup } from '@/components/ui/RadioGroup';
 import { StatePanel } from '@/components/ui/StatePanel';
-import { Tabs } from '@/components/ui/Tabs';
 import {
   getSurveyTally,
   type SurveyCount,
 } from '@/services/requests/getSurveyTally';
-import { Metrics, QuestionAnalytics } from './SurveyAnalytics';
+import { QuestionAnalytics } from './SurveyAnalytics';
+import {
+  fitsTable,
+  SurveyChoiceTable,
+  SurveyLead,
+  type ChoiceRow,
+} from './SurveyChoiceTable';
+import { SurveyFold } from './SurveyFold';
 import { SurveyQuestionCard } from './SurveyQuestionCard';
 import { SurveyQuestionResult } from './SurveyQuestionResult';
 import { SurveyCsvLinks } from './SurveyResponses';
 import {
   canWeighRole,
+  optionIds,
   questionWeighting,
   tryFigures,
   type ResultDefinition,
@@ -79,10 +86,10 @@ function ResultsRead({
   const t = useTranslations('surveyResults');
   const fmt = useFormatter();
   const [chosen, setChosen] = useState<SurveyCount>();
-  const [tab, setTab] = useState('all');
   const [opened, setOpened] = useState<Partial<Record<number, boolean>>>({});
   const [details, setDetails] = useState<Partial<Record<number, boolean>>>({});
   const long = survey.questions.length > 4;
+  const single = survey.questions.length === 1;
   const isOpen = (index: number, position: number) =>
     opened[index] ?? (!long || position === 0);
   const blocked =
@@ -149,6 +156,8 @@ function ResultsRead({
   const sealed = knownSealed || data?.phase === 'sealed';
   const roleName = (role: number) =>
     roles[role] ? t(`roles.${roles[role]}`) : t('unknownRole', { role });
+  const inlineName = (role: number) =>
+    roles[role] ? t(`rolesInline.${roles[role]}`) : roleName(role);
   const roleRows = new Map(data?.roles.map((row) => [row.role, row]));
   const eligible = survey.eligible_roles ?? [...roleRows.keys()];
   const roleIds = [...new Set(eligible)];
@@ -168,8 +177,8 @@ function ResultsRead({
   ].sort((a, b) => a.question_index - b.question_index);
   const allOpen = ordered.every((q, i) => isOpen(q.question_index, i));
 
-  function weightingBanner(ids: number[]) {
-    const used = ids.flatMap((role) => {
+  function weightingBanner() {
+    const used = roleIds.flatMap((role) => {
       const row = roleRows.get(role);
       if (!row) return [];
       for (const question of row.questions) {
@@ -181,7 +190,7 @@ function ResultsRead({
     if (!used.length) return null;
     const [{ measure, epoch, live }] = used;
     return (
-      <aside className="bg-surface-sunken rounded-medium space-y-1 p-3">
+      <aside className="type-body-small text-text-secondary space-y-1">
         <p>
           {t('weightingBanner', { measure: t(measure), epoch })}{' '}
           {t(live ? 'liveSnapshot' : 'finalSnapshot')}
@@ -199,223 +208,206 @@ function ResultsRead({
     );
   }
 
-  function renderRoles(selectedRole?: number) {
-    const ids = selectedRole === undefined ? roleIds : [selectedRole];
-    if (sealed)
-      return (
-        <div className="space-y-3">
-          <StatePanel
-            title={t(
-              reveal === 'opening'
-                ? 'opening'
-                : reveal === 'drand_unavailable'
-                  ? 'drandUnavailable'
-                  : reveal === 'unsupported_chain'
-                    ? 'unsupportedChain'
-                    : 'waiting',
-            )}
-          >
-            {reveal === 'opening' &&
-            drandRoundDate &&
-            Number.isFinite(drandRoundDate.getTime())
-              ? t('openingDate', {
-                  date: fmt.dateTime(drandRoundDate, {
-                    dateStyle: 'medium',
-                    timeZone: 'UTC',
-                  }),
-                })
-              : t('sealedDetails')}
-          </StatePanel>
-          {data && (
-            <ul className="space-y-1">
-              {ids.map((role) => (
-                <li key={role}>
-                  {roleName(role)} ·{' '}
-                  {t('sealedCount', {
-                    n: roleRows.get(role)?.sealed_answers_received ?? 0,
-                  })}
-                </li>
-              ))}
-            </ul>
-          )}
-          {questions}
-        </div>
-      );
-    if (!data) return null;
-    const selected =
-      selectedRole === undefined ? undefined : roleRows.get(selectedRole);
-    const counted =
-      selectedRole === undefined
-        ? data.answers_counted
-        : (selected?.answered ?? 0);
-    const hidden = Math.max(0, data.answers_received - data.answers_counted);
-    const excludedAtClose = data.exclusion_counts.role_lost_at_end_epoch ?? 0;
+  function sealedResults() {
     return (
-      <div className="space-y-4">
-        <p>
-          {selectedRole === undefined
-            ? t('counted', { counted, hidden })
-            : t('answered', { n: counted })}
-        </p>
-        <p>{phaseCopy}</p>
-        {selectedRole === undefined &&
-          data.phase === 'final' &&
-          excludedAtClose > 0 && (
-            <p>{t('closeExcluded', { n: excludedAtClose })}</p>
+      <div className="space-y-3">
+        <StatePanel
+          title={t(
+            reveal === 'opening'
+              ? 'opening'
+              : reveal === 'drand_unavailable'
+                ? 'drandUnavailable'
+                : reveal === 'unsupported_chain'
+                  ? 'unsupportedChain'
+                  : 'waiting',
           )}
-        {weightingBanner(ids)}
-        {counted > 0 && long && (
-          <Button
-            variant="text"
-            onClick={() =>
-              setOpened(
-                Object.fromEntries(
-                  ordered.map((q) => [q.question_index, !allOpen]),
-                ),
-              )
-            }
-          >
-            {t(allOpen ? 'foldAll' : 'unfoldAll')}
-          </Button>
+        >
+          {reveal === 'opening' &&
+          drandRoundDate &&
+          Number.isFinite(drandRoundDate.getTime())
+            ? t('openingDate', {
+                date: fmt.dateTime(drandRoundDate, {
+                  dateStyle: 'medium',
+                  timeZone: 'UTC',
+                }),
+              })
+            : t('sealedDetails')}
+        </StatePanel>
+        {data && (
+          <ul className="space-y-1">
+            {roleIds.map((role) => (
+              <li key={role}>
+                {roleName(role)} ·{' '}
+                {t('sealedCount', {
+                  n: roleRows.get(role)?.sealed_answers_received ?? 0,
+                })}
+              </li>
+            ))}
+          </ul>
         )}
-        {counted === 0 ? (
-          <>
-            <StatePanel title={t('empty')}>{null}</StatePanel>
-            {questions}
-          </>
-        ) : (
-          ordered.map((definition, position) => {
-            const groups = ids.flatMap((role) => {
-              const row = roleRows.get(role);
-              const question = row?.questions.find(
-                (q) => q.question_index === definition.question_index,
-              );
-              if (!row || !question) return [];
-              const weighting = questionWeighting(row, question, count);
-              return [
-                {
-                  role,
-                  name: roleName(role),
-                  question,
-                  weighting,
-                  unweighted: count !== 'credential' && !weighting,
-                },
-              ];
-            });
-            const index = definition.question_index;
-            const open = isOpen(index, position);
-            return (
-              <SurveyQuestionCard
-                key={index}
-                definition={definition}
-                groups={groups}
-                rule={rule?.(index)}
-                open={open}
-                onToggle={() =>
-                  setOpened((state) => ({ ...state, [index]: !open }))
-                }
-              >
-                {!groups.some(
-                  ({ question }) =>
-                    (question.answered || question.abstain) &&
-                    tryFigures(question),
-                ) && options?.(index)}
-                {groups.map(
-                  ({ role, name, question, weighting, unweighted }) => (
-                    <section
-                      key={role}
-                      aria-label={name}
-                      className="border-border-subtle space-y-2 not-first:border-t not-first:pt-4"
-                    >
-                      <h4 className="type-label">{name}</h4>
-                      {question.answered || question.abstain ? (
-                        <>
-                          {unweighted && (
-                            <p>
-                              {t(
-                                !canWeighRole(role)
-                                  ? 'notWeightedRoles'
-                                  : question.type_tag === 0
-                                    ? 'customNotWeighted'
-                                    : 'weightingUnavailable',
-                              )}
-                            </p>
-                          )}
-                          <SurveyQuestionResult
-                            question={question}
-                            definition={definition}
-                            weighting={weighting}
-                          />
-                        </>
-                      ) : (
-                        <p className="text-text-secondary">{t('empty')}</p>
-                      )}
-                    </section>
-                  ),
-                )}
-                {groups.some(
-                  ({ question }) => question.answered || question.abstain,
-                ) && (
-                  <>
-                    <Button
-                      variant="text"
-                      aria-expanded={Boolean(details[index])}
-                      onClick={() =>
-                        setDetails((state) => ({
-                          ...state,
-                          [index]: !state[index],
-                        }))
-                      }
-                    >
-                      {t(details[index] ? 'hideDetails' : 'showDetails')}
-                    </Button>
-                    {details[index] && (
-                      <QuestionAnalytics
-                        definition={definition}
-                        groups={groups}
-                      />
-                    )}
-                  </>
-                )}
-              </SurveyQuestionCard>
-            );
-          })
-        )}
+        {questions}
       </div>
     );
   }
 
+  function questionCard(definition: ResultDefinition, position: number) {
+    const groups = roleIds.flatMap((role) => {
+      const row = roleRows.get(role);
+      const question = row?.questions.find(
+        (q) => q.question_index === definition.question_index,
+      );
+      if (!row || !question || !(question.answered || question.abstain))
+        return [];
+      const weighting = questionWeighting(row, question, count);
+      const unweighted = count !== 'credential' && !weighting;
+      return [
+        {
+          role,
+          name: roleName(role),
+          question,
+          weighting,
+          unweighted,
+          note: unweighted
+            ? t(
+                !canWeighRole(role)
+                  ? 'notWeightedRoles'
+                  : question.type_tag === 0
+                    ? 'customNotWeighted'
+                    : 'weightingUnavailable',
+              )
+            : undefined,
+        },
+      ];
+    });
+    const waiting = roleIds.filter(
+      (role) => !groups.some((group) => group.role === role),
+    );
+    const choices = groups.flatMap((group): ChoiceRow[] => {
+      const figures = tryFigures(group.question);
+      // Shares of a whole need exactly one choice per answer.
+      return figures?.tag === 1 &&
+        Object.values(figures.option_counts).reduce((a, b) => a + b, 0) ===
+          group.question.answered
+        ? [
+            {
+              ...group,
+              inline: inlineName(group.role),
+              answered: group.question.answered,
+              skipped: group.question.abstain,
+              counts: figures.option_counts,
+            },
+          ]
+        : [];
+    });
+    const ids = optionIds(
+      definition,
+      Object.assign({}, ...choices.map((row) => row.counts)),
+    );
+    // A role whose figures cannot be read keeps its own section, which says so.
+    const oneChoice = choices.length > 0 && choices.length === groups.length;
+    const table =
+      oneChoice &&
+      fitsTable(
+        ids.map((id) => definition.options?.[id] || t('option', { n: id + 1 })),
+      );
+    // One line per reason, not one per row. A role that is never weighted is
+    // named under the weighting source whenever that is shown.
+    const weighted = groups.some(({ weighting }) => weighting);
+    const notes = new Map<string, string[]>();
+    for (const { role, name, note } of groups)
+      if (note && !(weighted && !canWeighRole(role)))
+        notes.set(note, [...(notes.get(note) ?? []), name]);
+    const index = definition.question_index;
+    const open = isOpen(index, position);
+    // The only question is an h2, one of several an h3.
+    const RoleHeading = single ? 'h3' : 'h4';
+    return (
+      <SurveyQuestionCard
+        key={index}
+        definition={definition}
+        groups={groups}
+        single={single}
+        rule={single && table ? undefined : rule?.(index)}
+        lead={
+          oneChoice ? (
+            <SurveyLead rows={choices} ids={ids} definition={definition} />
+          ) : single && !groups.length ? (
+            t('empty')
+          ) : undefined
+        }
+        open={open}
+        onToggle={() => setOpened((state) => ({ ...state, [index]: !open }))}
+      >
+        {!groups.some(({ question }) => tryFigures(question)) &&
+          options?.(index)}
+        {table ? (
+          <>
+            <SurveyChoiceTable
+              rows={choices}
+              ids={ids}
+              definition={definition}
+            />
+            {[...notes].map(([note, names]) => (
+              <p key={note} className="type-body-small text-text-secondary">
+                {names.length === groups.length
+                  ? note
+                  : t('findingByRole', {
+                      role: fmt.list(names, { type: 'conjunction' }),
+                      text: note,
+                    })}
+              </p>
+            ))}
+          </>
+        ) : (
+          groups.map(({ role, name, question, weighting, note }) => (
+            <section
+              key={role}
+              aria-label={name}
+              className="border-border-subtle space-y-2 not-first:border-t not-first:pt-4"
+            >
+              <RoleHeading className="type-label">{name}</RoleHeading>
+              {note && <p>{note}</p>}
+              <SurveyQuestionResult
+                question={question}
+                definition={definition}
+                weighting={weighting}
+                optionHeading={single ? 'h4' : 'h5'}
+              />
+            </section>
+          ))
+        )}
+        {waiting.length > 0 && !(single && !groups.length) && (
+          <p className="type-body-small text-text-secondary">
+            {t('emptyRoles', {
+              roles: fmt.list(waiting.map(inlineName), {
+                type: 'conjunction',
+              }),
+            })}
+          </p>
+        )}
+        {groups.length > 0 && !table && (
+          <>
+            <Button
+              variant="text"
+              aria-expanded={Boolean(details[index])}
+              onClick={() =>
+                setDetails((state) => ({ ...state, [index]: !state[index] }))
+              }
+            >
+              {t(details[index] ? 'hideDetails' : 'showDetails')}
+            </Button>
+            {details[index] && (
+              <QuestionAnalytics definition={definition} groups={groups} />
+            )}
+          </>
+        )}
+      </SurveyQuestionCard>
+    );
+  }
+
+  const excludedAtClose = data?.exclusion_counts.role_lost_at_end_epoch ?? 0;
   return (
     <div className="min-w-0 space-y-4">
-      {data && !sealed && (
-        <div className="space-y-4">
-          <h2 className="type-title-md">{t('analytics')}</h2>
-          <Metrics
-            items={[
-              [t('received'), fmt.number(data.answers_received)],
-              [t('included'), fmt.number(data.answers_counted)],
-              [
-                t('excluded'),
-                fmt.number(
-                  Math.max(0, data.answers_received - data.answers_counted),
-                ),
-              ],
-            ]}
-          />
-        </div>
-      )}
-      {!sealed && (data || chosen || result.isError) && (
-        <RadioGroup
-          horizontal
-          label={t('count')}
-          options={modes.map((value) => ({ value, label: t(value) }))}
-          value={count}
-          onValueChange={(value) => {
-            if (value === 'credential' || value === 'stake' || value === 'sqrt')
-              setChosen(value);
-          }}
-        />
-      )}
       {result.isError && (
         <StatePanel
           title={t('gatewayUnavailable')}
@@ -426,36 +418,79 @@ function ResultsRead({
           {null}
         </StatePanel>
       )}
-      {data && fellBack && <p>{t('stakeUnavailable')}</p>}
       {result.isPending && !sealed && <p role="status">{t('loading')}</p>}
-      {!data && !sealed && questions}
-      {(sealed || data) && (
-        <Tabs
-          label={t('roleTabs')}
-          value={roleIds.some((id) => String(id) === tab) ? tab : 'all'}
-          onValueChange={setTab}
-          tabs={[
-            {
-              value: 'all',
-              label: t('allRoles'),
-              content: renderRoles(),
-            },
-            ...roleIds.map((id) => {
-              const row = roleRows.get(id);
-              const n = sealed ? row?.sealed_answers_received : row?.answered;
-              return {
-                value: String(id),
-                label:
-                  n === undefined
-                    ? roleName(id)
-                    : t('roleCount', { role: roleName(id), n: fmt.number(n) }),
-                content: renderRoles(id),
-              };
-            }),
-          ]}
-        />
+      {sealed ? (
+        sealedResults()
+      ) : !data ? (
+        questions
+      ) : (
+        <>
+          {data.answers_counted > 0 && long && (
+            <Button
+              variant="text"
+              onClick={() =>
+                setOpened(
+                  Object.fromEntries(
+                    ordered.map((q) => [q.question_index, !allOpen]),
+                  ),
+                )
+              }
+            >
+              {t(allOpen ? 'foldAll' : 'unfoldAll')}
+            </Button>
+          )}
+          {data.answers_counted > 0 || single ? (
+            ordered.map(questionCard)
+          ) : (
+            <>
+              <StatePanel title={t('empty')}>{null}</StatePanel>
+              {questions}
+            </>
+          )}
+          <p className="type-body-small text-text-secondary">{phaseCopy}</p>
+          {weightingBanner()}
+          {fellBack && (
+            <p className="type-body-small text-text-secondary">
+              {t('stakeUnavailable')}
+            </p>
+          )}
+        </>
       )}
-      {data && <SurveyCsvLinks survey={survey} tally={count} />}
+      {!sealed && (data || chosen || result.isError) && (
+        <SurveyFold title={t('howCounted')} note={t(count)}>
+          {data && (
+            <>
+              <p>
+                {t('counted', {
+                  counted: data.answers_counted,
+                  hidden: Math.max(
+                    0,
+                    data.answers_received - data.answers_counted,
+                  ),
+                })}
+              </p>
+              {data.phase === 'final' && excludedAtClose > 0 && (
+                <p>{t('closeExcluded', { n: excludedAtClose })}</p>
+              )}
+            </>
+          )}
+          <RadioGroup
+            horizontal
+            label={t('count')}
+            options={modes.map((value) => ({ value, label: t(value) }))}
+            value={count}
+            onValueChange={(value) => {
+              if (
+                value === 'credential' ||
+                value === 'stake' ||
+                value === 'sqrt'
+              )
+                setChosen(value);
+            }}
+          />
+          {data && <SurveyCsvLinks survey={survey} tally={count} />}
+        </SurveyFold>
+      )}
     </div>
   );
 }

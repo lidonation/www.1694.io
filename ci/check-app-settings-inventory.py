@@ -53,7 +53,7 @@ def keys_in(path, text):
 def discover(root):
     tracked = subprocess.check_output(
         ['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard', '--',
-         'frontend', 'backend', 'queue-backend', 'chart/templates', '.gitlab-ci.yml',
+         'frontend', 'backend', 'queue-backend', 'packages', 'chart/templates', '.gitlab-ci.yml',
          'docker-compose.yaml', 'ci'],
         cwd=root,
     )

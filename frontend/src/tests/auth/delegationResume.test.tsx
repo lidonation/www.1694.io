@@ -38,7 +38,7 @@ vi.mock('@/context/globalNotificationContext', () => ({
 vi.mock('@/hooks/useGetSingleDRepQuery', () => ({
   useGetSingleDRepQuery: () => ({}),
 }));
-vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({}) }));
+vi.mock('@/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 beforeEach(() => {
   m.connected = false;
   m.intent = null;

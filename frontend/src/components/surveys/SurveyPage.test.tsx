@@ -8,12 +8,16 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
+import { signVotingFees } from '@/lib/cardano/votingCenterFees';
 import {
-  checkVotingFees,
-  signVotingFees,
-} from '@/lib/cardano/votingCenterFees';
+  findReceipt,
+  saveReceipt,
+  updateTransaction,
+  type TransactionSubject,
+} from '@/lib/transactions/receipts';
 import { getSurveyResponses } from '@/services/requests/getSurveyResponses';
 import { CONFIGURED_NETWORK_ID } from '@/constants/urls';
+import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, test, vi } from 'vitest';
 import { SurveyPage, splitDescription } from './SurveyPage';
@@ -30,7 +34,10 @@ import {
   cancelSurvey,
 } from '@/services/requests/surveyBuilder';
 
-const refresh = vi.hoisted(() => vi.fn());
+const { refresh, push } = vi.hoisted(() => ({
+  refresh: vi.fn(),
+  push: vi.fn(),
+}));
 const connections = vi.hoisted(() => ({ role: vi.fn(), site: vi.fn() }));
 vi.mock('@/context/authContext', async (original) => ({
   ...(await original<typeof import('@/context/authContext')>()),
@@ -57,7 +64,8 @@ vi.mock('@/constants/urls', async (original) => ({
 
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
-  useRouter: () => ({ refresh }),
+  useRouter: () => ({ refresh, push }),
+  useParams: () => ({ locale: 'en' }),
 }));
 
 vi.mock('@/components/votingCenter/useVotingCenter', async (original) => ({
@@ -79,7 +87,6 @@ vi.mock('@/services/requests/getSurveyTally', async (original) => ({
 
 vi.mock('@/lib/cardano/votingCenterFees', async (original) => ({
   ...(await original<typeof import('@/lib/cardano/votingCenterFees')>()),
-  checkVotingFees: vi.fn(),
   signVotingFees: vi.fn(),
 }));
 vi.mock('@/services/requests/getSurveyResponses', async (original) => ({
@@ -90,6 +97,7 @@ vi.mock('@/services/requests/getSurveyResponses', async (original) => ({
 }));
 
 afterEach(() => {
+  localStorage.clear();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
   session.read.mockReset();
@@ -164,6 +172,8 @@ function page(
 }
 
 const show = (...args: Parameters<typeof page>) => render(page(...args));
+const openRecord = () =>
+  fireEvent.click(screen.getByRole('heading', { name: 'On-chain record' }));
 
 test.each([
   ['owner', fixture.owner.hash, 614, true, undefined],
@@ -197,7 +207,10 @@ test.each([
     expect(
       Boolean(screen.queryByRole('button', { name: 'Cancel survey' })),
     ).toBe(allowed);
-    if (reason) expect(screen.getByText(reason)).toBeVisible();
+    if (reason) {
+      openRecord();
+      expect(screen.getByText(reason)).toBeVisible();
+    }
   },
 );
 
@@ -258,25 +271,61 @@ async function confirmWithWallet() {
   return wallet;
 }
 
-test('submits self-pay once and waits for the gateway after chain confirmation', async () => {
+const cancellation: TransactionSubject = {
+  kind: 'cancellation',
+  survey: { tx: hash, index: 0, title: 'Survey fixture' },
+};
+const page1 = `/en/transactions/${cancelHash}`;
+
+test('submits self-pay once and opens the confirmation page', async () => {
   vi.mocked(cancelSurvey).mockResolvedValueOnce(walletDraft);
   vi.mocked(signVotingFees).mockResolvedValueOnce({
     status: 'pending',
     hash: cancelHash,
   });
-  vi.mocked(checkVotingFees).mockResolvedValueOnce({
-    txHash: cancelHash,
-    state: 'confirmed',
-  });
   const wallet = await confirmWithWallet();
-  expect(
-    await screen.findByText('Cancellation transaction confirmed'),
-  ).toBeVisible();
+  await waitFor(() => expect(push).toHaveBeenCalledOnce());
+  expect(push.mock.calls[0][0]).toBe(page1);
+  expect(findReceipt(cancelHash)).toMatchObject({
+    fees: true,
+    subject: cancellation,
+  });
   expect(cancelSurvey).toHaveBeenCalledExactlyOnceWith(hash, 0, {
     mode: 'self-pay',
     wallet: { changeAddress: 'change-address', utxos: ['funding-cbor'] },
   });
   expect(signVotingFees).toHaveBeenCalledExactlyOnceWith(wallet, walletDraft);
+  // Coming back does not offer a second cancellation while the first is out.
+  expect(screen.queryByRole('button', { name: 'Cancel survey' })).toBeNull();
+  expect(
+    screen.getByRole('link', { name: 'Open confirmation page' }),
+  ).toHaveAttribute('href', page1);
+});
+
+test('a declined cancellation stays on the survey', async () => {
+  vi.mocked(cancelSurvey).mockResolvedValueOnce(walletDraft);
+  vi.mocked(signVotingFees).mockResolvedValueOnce({ status: 'declined' });
+  await confirmWithWallet();
+  expect(await screen.findByText(/Signature declined/)).toBeVisible();
+  expect(push).not.toHaveBeenCalled();
+  expect(findReceipt(cancelHash)).toBeUndefined();
+});
+
+test('a landed cancellation waits for the gateway to mark the survey', () => {
+  saveReceipt({
+    fees: true,
+    transactions: [{ hash: cancelHash }],
+    subject: cancellation,
+  });
+  updateTransaction(cancelHash, { handled: 'landed' });
+  session.read.mockReturnValue({
+    data: {
+      role: 'stakeholder',
+      credential: rewardAddressFromKeyHash(1, fixture.owner.hash).bech32,
+    },
+  });
+  show();
+  expect(screen.getByText('Cancellation transaction confirmed')).toBeVisible();
   expect(refresh).toHaveBeenCalled();
   expect(
     screen.queryByText('Cancelled', { exact: true }),
@@ -358,6 +407,7 @@ test('keeps the instructions and access visible, with no tab to open first', () 
   expect(screen.getByText(`Survey overview. ${instructions}`)).toBeVisible();
   expect(screen.getByText('View only')).toBeVisible();
   expect(screen.getByText('End of epoch 614')).toBeVisible();
+  openRecord();
   expect(screen.getByText('Copy survey reference')).toBeVisible();
   expect(screen.queryByText('Read more')).toBeNull();
 });
@@ -400,16 +450,11 @@ test('shows results, responses and the on-chain record on one page', () => {
   expect(
     answered.compareDocumentPosition(record) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
-  for (const [name, id] of [
-    ['Who answered', 'survey-responses'],
-    ['On-chain record', 'survey-record'],
-  ]) {
-    expect(screen.getByRole('link', { name })).toHaveAttribute(
-      'href',
-      `#${id}`,
-    );
-    expect(document.getElementById(id)).toBeInTheDocument();
-  }
+  // Reference material waits, one line each, below what people answered.
+  const cbor = screen.getByText('deadbeef');
+  expect(cbor).not.toBeVisible();
+  openRecord();
+  expect(screen.getByText('Raw CBOR')).toBeVisible();
 });
 
 test('shows numbered read-only questions and does not interpret survey text as markup or links', () => {
@@ -552,6 +597,7 @@ test('Definition shows the CIP registry identifier and gateway fields', () => {
   expect(screen.getByText(/"slot": 98765/)).toHaveTextContent(
     '"owner_proven": true',
   );
+  openRecord();
   fireEvent.click(screen.getByText('Question methods'));
   expect(
     screen.getByText('urn:cardano:poll-method:single-choice:v2'),
@@ -591,9 +637,11 @@ test('loads the tally once and uses verified presentation labels', async () => {
     { content_anchor: { url: 'https://example.com/survey', hash } },
     'verified',
   );
-  expect(await screen.findByText('1 · 100%')).toBeVisible();
   expect(
-    screen.getByRole('heading', { name: '1. Verified prompt' }),
+    await screen.findByText('One answer counted: “Verified option”.'),
+  ).toBeVisible();
+  expect(
+    screen.getByRole('heading', { name: 'Verified prompt' }),
   ).toBeVisible();
   expect(read).toHaveBeenCalledTimes(1);
 });
@@ -853,9 +901,12 @@ test('lets an offline DRep pay the fee from an address signed with Cardano Signe
   expect(enable).not.toHaveBeenCalled();
 });
 
-test.each([false, true])(
-  'reviews the DRep fee and detects indexing separately from confirmation (later page: %s)',
-  async (laterPage) => {
+test.each([
+  ['pending', true],
+  ['declined', false],
+] as const)(
+  'reviews the DRep fee, and only a sent answer opens its page (%s)',
+  async (status, opens) => {
     session.read.mockReturnValue({
       data: {
         role: 'drep',
@@ -873,20 +924,9 @@ test.each([false, true])(
       fixture: { name: 'Test wallet', enable: async () => wallet },
     });
     vi.mocked(buildSurveyAnswer).mockResolvedValueOnce(walletDraft);
-    vi.mocked(signVotingFees).mockResolvedValueOnce({
-      status: 'pending',
-      hash: cancelHash,
-    });
-    vi.mocked(checkVotingFees).mockResolvedValueOnce({
-      state: 'confirmed',
-      txHash: cancelHash,
-    });
-    vi.mocked(getSurveyResponses).mockResolvedValue({
-      data: [],
-      unreadable: [],
-      next_cursor: laterPage ? '0:next' : null,
-      reasons: [],
-    });
+    vi.mocked(signVotingFees).mockResolvedValueOnce(
+      status === 'pending' ? { status, hash: cancelHash } : { status },
+    );
     show({ eligible_roles: [0] });
     fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
     fireEvent.click(screen.getByRole('radio', { name: 'First' }));
@@ -910,17 +950,55 @@ test.each([false, true])(
     fireEvent.click(
       screen.getByRole('button', { name: 'Sign and submit answer' }),
     );
-    expect(
-      await screen.findByText(/Transaction confirmed on Cardano/),
-    ).toBeVisible();
+    await waitFor(() => expect(signVotingFees).toHaveBeenCalledOnce());
     expect(signVotingFees).toHaveBeenCalledExactlyOnceWith(
       wallet,
       walletDraft,
       expect.any(Function),
     );
-    expect(
-      screen.queryByRole('button', { name: 'Review' }),
-    ).not.toBeInTheDocument();
+    if (!opens) {
+      expect(
+        await screen.findByRole('button', { name: 'Sign and submit answer' }),
+      ).toBeEnabled();
+      expect(push).not.toHaveBeenCalled();
+      expect(findReceipt(cancelHash)).toBeUndefined();
+      return;
+    }
+    await waitFor(() => expect(push).toHaveBeenCalledOnce());
+    // Nothing about the answer travels in the address.
+    expect(push.mock.calls[0][0]).toBe(page1);
+    expect(findReceipt(cancelHash)?.subject).toMatchObject({
+      kind: 'poll',
+      role: 'drep',
+      answer: 'First',
+      sealed: false,
+    });
+  },
+);
+
+test.each([false, true])(
+  'a landed answer waits for the survey index (later page: %s)',
+  async (laterPage) => {
+    saveReceipt({
+      fees: true,
+      transactions: [{ hash: cancelHash }],
+      subject: {
+        kind: 'poll',
+        survey: { tx: hash, index: 0, title: null },
+        role: 'drep',
+        credential: 'drep1x',
+        answer: 'First',
+        sealed: false,
+      },
+    });
+    updateTransaction(cancelHash, { handled: 'landed' });
+    vi.mocked(getSurveyResponses).mockResolvedValue({
+      data: [],
+      unreadable: [],
+      next_cursor: laterPage ? '0:next' : null,
+      reasons: [],
+    });
+    show({ eligible_roles: [0] });
     expect(
       await screen.findByText(/once the survey index updates/),
     ).toBeVisible();
@@ -1323,3 +1401,39 @@ test.each([
       );
   },
 );
+
+test('names our own poll by its action and links to it, keeping the full title without a name', () => {
+  const heading = () => screen.getByRole('heading', { level: 1 });
+  const { rerender } = show(
+    { ...ownPoll, action_title: 'Fund the treasury' },
+    'verified',
+  );
+  expect(heading()).toHaveTextContent(/^Fund the treasury$/);
+  expect(
+    screen.getByRole('link', { name: 'Read the governance action' }),
+  ).toHaveAttribute(
+    'href',
+    expect.stringContaining('/cardano-governance-actions/gov_action1'),
+  );
+  rerender(page(ownPoll, 'verified'));
+  expect(heading()).toHaveTextContent(ownPoll.title);
+});
+
+test('links our own poll to the action it is about, not to another action that names it', () => {
+  show(
+    {
+      ...ownPoll,
+      action_title: 'Fund the treasury',
+      linked_actions: [{ tx_hash: 'f'.repeat(64), index: 0, valid: true }],
+    },
+    'verified',
+  );
+  expect(
+    screen.getByRole('link', { name: 'Read the governance action' }),
+  ).toHaveAttribute(
+    'href',
+    expect.stringContaining(
+      `/cardano-governance-actions/${canonicalGovernanceActionId(actionRef)}`,
+    ),
+  );
+});

@@ -12,7 +12,7 @@ const sources = (directory: string): string[] =>
     return /\.(ts|tsx)$/.test(name) ? [path] : [];
   });
 
-test('the frontend image and dev compose provide every backend file production code imports, and each is dependency-free', () => {
+test('the frontend image and dev compose provide every shared file production code imports, and each is dependency-free', () => {
   const dockerfile = readFileSync(join(frontend, 'Dockerfile'), 'utf8');
   const compose = readFileSync(join(repository, 'docker-compose.yaml'), 'utf8');
   const imported = new Set<string>();
@@ -21,7 +21,7 @@ test('the frontend image and dev compose provide every backend file production c
     ...sources(join(frontend, 'types')),
   ])
     for (const [, specifier] of readFileSync(file, 'utf8').matchAll(
-      /from '((?:\.\.\/)+backend\/src\/[^']+)'/g,
+      /from '((?:\.\.\/)+(?:backend\/src|packages)\/[^']+)'/g,
     ))
       imported.add(
         relative(repository, resolve(join(file, '..'), specifier)) + '.ts',

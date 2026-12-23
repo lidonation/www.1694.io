@@ -2,7 +2,7 @@
 
 | Ticket | Status | Code baseline | Design source |
 | --- | --- | --- | --- |
-| [#562](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/562) | Section 6.1 sort order implemented in [!1254](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/1254); the one-page survey (6.2, 10.4, 11) in [!1613](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/1613) | `b6c0d136a` for list ordering; `1ab2b7914` for the one-page survey; `89738a5` for the original design | [Penpot: 42 Surveys](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=803f9c8d-fdc0-81e3-8009-1768c6825fe5&page-id=7e98148d-9e0c-5b2e-817a-7b5a809b4b28) |
+| [#562](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/562) | Section 6.1 sort order implemented in [!1254](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/1254); the one-page survey (6.2, 10.4, 11) in [!1613](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/1613); the result-first page (6.2, 10, 11) in [!1639](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/1639) | `b6c0d136a` for list ordering; `1ab2b7914` for the one-page survey; `018c0b6b8` for the result-first page; `89738a5` for the original design | [Penpot: 42 Surveys](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=803f9c8d-fdc0-81e3-8009-1768c6825fe5&page-id=7e98148d-9e0c-5b2e-817a-7b5a809b4b28) |
 
 Original design: a survey module on [CIP-179](https://cips.cardano.org/cip/CIP-0179) so anyone eligible can read, answer, create, cancel and link any on-chain survey, not only the Yes/No/Abstain signal the Voting Center uses. Written 13 December 2026 against `dev` at `89738a5` and the CIP text at commit [`8e0fe4f3`](https://github.com/cardano-foundation/CIPs/tree/8e0fe4f3f4/CIP-0179) (8 December 2026, schema version 5, status Proposed). No code changed.
 
@@ -100,11 +100,19 @@ Title **Surveys**, one sentence: "Surveys and polls recorded on Cardano under CI
 
 ### 6.2 The survey page
 
-**Header facts**, always in this order: title; description; status badge; "Who may answer" (roles in words, with "Your role: Stakeholder" when signed in); "Closes" (end epoch, date estimate, time left); "Answers" (**Public** or **Sealed until** date and round); "Owner" (credential, with a DRep, pool or committee name when 1694.io knows one; "1694.io Voting Center" for the platform key); "Linked to" (actions, section 13.4); "Recorded in" (transaction and index, copy). The **Answer this survey** button sits under the facts, or the reason it is not offered.
+**Header facts**: title; description; status badge; "Who may answer" (roles in words, with "Your role: Stakeholder" when signed in); "Closes" (end epoch, date estimate, time left); "Answers" (**Public** or **Sealed until** date and round); "Owner" (credential, with a DRep, pool or committee name when 1694.io knows one; "1694.io Voting Center" for the platform key); "Linked to" (actions, section 13.4); "Recorded in" (transaction and index, copy). Where each one sits is set out below.
 
-**One page, no section tabs** (design A, chosen by Darlington 2026-12-22). In order: the description in full; the results, one card per question with its rule, result and head-to-head (section 10); **Who answered** (section 11); **On-chain record** (spec version, owner, reference, link kit, question methods, raw JSON and CBOR, and the content anchor with its hash check). On desktop the header facts and the answer button sit in a side rail that stays in view, with links to the last two sections. A survey with more than four questions opens the first card and folds the rest to one line per role ("DReps: East leads with 66.7%"), with **Open all questions**. When there are no figures to show, the questions and their options are listed as asked.
+**The page opens on its result** (design B, chosen by Darlington 2026-12-23; replaces the side rail of 2026-12-22). In order:
 
-**Answering is unchanged** by this layout. **Answer this survey** opens the form of section 8.2 above the results, at the page width it had before, and the facts return to a row. After the answer is confirmed the form closes and focus moves to the receipt in **Who answered**.
+1. Status, close date and time left; the title; the description in full; **Read the governance action** when the survey serves one: the action a Voting Center survey is about, over any other action that links it. A Voting Center survey is titled by that action's own name (`action_title` on the read API), and by the read API's full title when the name cannot be read. The answer button, or the reason it is not offered, sits beside the title on desktop and under it on a phone.
+2. The results, one card per question (section 10). A survey's only question is always open and has no number: the question, then its result in one sentence as the headline.
+3. **How answers are counted**, folded: what is counted, the count switch (section 10.4) and the tally CSV.
+4. **Who answered** (section 11), with **About this survey** beside it: closes, who may answer, your access, linked actions.
+5. **On-chain record**, folded: spec version, owner, reference, link kit, question methods, raw JSON and CBOR, and the content anchor with its hash check. It is open when the survey cannot be interpreted.
+
+A survey with more than four questions opens the first card and folds the rest to one line per role ("DReps: East leads with 66.7%"), with **Open all questions**. When there are no figures to show, the questions and their options are listed as asked.
+
+**Answering is unchanged** by this layout. **Answer this survey** opens the form of section 8.2 above the results, with the header facts in a row above the form. A sent answer opens its own confirmation page (#820), and **Who answered** shows its receipt once it is on chain.
 
 | State | What the page shows |
 |---|---|
@@ -207,15 +215,17 @@ A respondent who loses their role at the end epoch is shown, never silently drop
 
 ### 10.1 What comes first
 
-The CIP's output: per role, how many answered, and per question the result and the abstain count. A role tab row (**All roles**, then each eligible role with its count: "DReps 64 · Stakeholders 1,912") sits above the questions. **All roles** shows each role as its own row inside each question; roles are never summed into one figure by default, because the CIP gives them no common unit.
+The CIP's output: per role, how many answered, and per question the result and the abstain count. Each role is its own row or section inside each question; there are no role tabs. Roles are never summed into one figure, because the CIP gives them no common unit. Roles nobody has answered as share one line: "No answers counted from DReps and stake pools."
 
-Under the tab row, one line on what is counted: "Latest answer per credential and role · {n} answers counted · {k} not counted (see Who answered)". While open: "Counted so far · provisional. Roles are checked again when the survey closes." After the close: "Final · roles re-checked at the end of epoch {n}."
+Under **How answers are counted**, one line on what is counted: "Latest answer per credential and role · {n} answers counted · {k} not counted (see Who answered)". While open: "Counted so far · provisional. Roles are checked again when the survey closes." After the close: "Final · roles re-checked at the end of epoch {n}."
 
 Non-participants are never shown as abstaining: abstain is "answered the survey and skipped this question".
 
 ### 10.2 Per type
 
-Section 7's Result column. Every chart has a table equivalent under **Show as table**, and every bar carries its number in text.
+Section 7's Result column. A single choice also says its result in words: "“No” leads among DReps and stakeholders. “Yes” leads among stake pools.", "Tied among DReps.", or "One answer counted: “No”." The words follow the chosen count. Up to four short options are shown as one table, a row per role with its share, its count and, from 768px, a stacked bar. Longer or more options keep the bar chart per role.
+
+Every chart has a table equivalent under **Show as table**, and every bar carries its number in text.
 
 ### 10.3 States
 
@@ -223,9 +233,9 @@ Loading; no answers yet ("No answers counted yet"); provisional; final; not yet 
 
 ### 10.4 1694.io weighting
 
-A switch above the results, **Count: One per credential · By stake · By square root of stake** (D7). It opens **By stake** when a role that may answer can be weighed, otherwise **One per credential**. If stake cannot be read, the page opens on **One per credential** and says so; choosing **By stake** then shows the failure. A weighted view:
+A switch under **How answers are counted**, **Count: One per credential · By stake · By square root of stake** (D7). It opens **By stake** when a role that may answer can be weighed, otherwise **One per credential**. If stake cannot be read, the page opens on **One per credential** and says so; choosing **By stake** then shows the failure. A weighted view:
 
-- adds one banner above the questions: "1694.io weighting, not a CIP-179 result. {measure} at epoch {n}." While open, `n` is the current epoch and "live"; after the close, the end epoch snapshot;
+- adds one banner under the questions: "1694.io weighting, not a CIP-179 result. {measure} at epoch {n}." While open, `n` is the current epoch and "live"; after the close, the end epoch snapshot;
 - puts the weighted figure first and draws the bars and the folded findings from it, with the counts beside it, never left out. Per type: single choice, multi-select and ranking first preferences as weighted shares; points as points times weight, as shares of the weighted total; numeric range as the weighted median and weighted mean; rating as the weighted average per option; custom not weighted.
 
 | Role | Measure for "By stake" |
@@ -242,11 +252,11 @@ Shares (`shares[].share`), means (`mean`) and rating averages (`averages[].avera
 
 ### 10.5 Export
 
-**Download responses CSV** in Who answered and **Download tally CSV** under the results. One row per response, including excluded and replaced ones: survey reference, role, credential kind and hash, transaction, slot, position, counted or excluded, exclusion reason (the gateway's name and the words), latest or replaced, phase, and one column per question with the answer as recorded (option indices and labels). Sealed answers before the round: the ciphertext's hash only. A second file, **Tally CSV**, has the per role, per question figures of section 10.2, plus weighted shares when a weighted view is on, with the measure and epoch in the header row.
+**Download responses CSV** in Who answered and **Download tally CSV** under **How answers are counted**. One row per response, including excluded and replaced ones: survey reference, role, credential kind and hash, transaction, slot, position, counted or excluded, exclusion reason (the gateway's name and the words), latest or replaced, phase, and one column per question with the answer as recorded (option indices and labels). Sealed answers before the round: the ciphertext's hash only. A second file, **Tally CSV**, has the per role, per question figures of section 10.2, plus weighted shares when a weighted view is on, with the measure and epoch in the header row.
 
 ## 11. Responses
 
-One row per response at every width: name or short credential, role, when, and status (**Counted**, **Replaced**, **Not counted**, **Sealed**, **Excluded at the close**). A row opens to the reason it was not counted, every answer in full, the rationale link, the credential and the transaction. Filters: role, status, reason. A count of rows per reason sits above the list. **Unreadable answers** (section 8.4, last row) are a separate list under it.
+One row per response at every width: name or short credential, role, when, and status. With one question the row shows the answer itself, and the status only when the answer is not counted; the signed-in credential's rows say **You**. The statuses are **Counted**, **Replaced**, **Not counted**, **Sealed**, **Excluded at the close**. A row opens to the reason it was not counted, every answer in full, the rationale link, the credential and the transaction. Filters, behind **Filter**, which counts the ones in use: role, status, reason. A count of rows per reason sits above the list. **Unreadable answers** (section 8.4, last row) are a separate list under it.
 
 ## 12. Creating a survey
 

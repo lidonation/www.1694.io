@@ -18,5 +18,5 @@ export type FooterContribution = {
 };
 
 export type FooterContributions = Partial<
-  Record<'translations' | 'sponsorship' | 'feedback', FooterContribution>
->;
+  Record<'translations' | 'sponsorship', FooterContribution>
+> & { feedback?: ReactElement };

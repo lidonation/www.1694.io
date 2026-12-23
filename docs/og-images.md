@@ -109,9 +109,9 @@ already has an image and any object whose figures did not change are skipped, so
 repeat run costs only the reads. They queue under their own `og-backfill:` key, so
 a render held for hours never drops the scheduled sweeps of the same object.
 
-Note `og_images_failed_total` before the run. The backfill is done once
-`lastDelayMs` from the report has passed and `og_images_lag_seconds` is back
-near 0. It passed when `og_images_failed_total` did not move (the queue
+Note `queue_failed_total{queue="og-images"}` before the run. The backfill is done once
+`lastDelayMs` from the report has passed and `queue_lag_seconds{queue="og-images"}` is back
+near 0. It passed when `queue_failed_total{queue="og-images"}` did not move (the queue
 dashboard's failed tab shows no new `og-render` jobs); otherwise read the failed
 jobs' errors, fix the cause and run the command again for those types.
 
@@ -140,23 +140,10 @@ a file that becomes current again is never removed.
 
 ## Monitoring
 
-The queue-backend serves Prometheus text at `GET /metrics` (port 9999). Every
-replica reads the same figures from Redis.
-
-| Metric | Meaning |
-| --- | --- |
-| `og_images_jobs{state}` | Renders waiting, active, delayed (throttled or spaced) and failed |
-| `og_images_failed_total` | Renders that failed every attempt (BullMQ queue metrics) |
-| `og_images_lag_seconds` | How long the oldest due render has waited to start; an overdue delayed render counts, so a stopped worker shows here |
-
-`chart/templates/queue.monitoring.yaml` scrapes it with a PodMonitor and alerts
-through rancher-monitoring (`queue.monitoring.enabled`, on by default):
-
-| Alert | Fires when | First look |
-| --- | --- | --- |
-| `Www1694OgImagesRenderFailed` | A render, sweep or cleanup failed every attempt in the last 30 min | Failed tab of `og-images` in the queue dashboard: the job's error names the source read or storage call |
-| `Www1694OgImagesQueueLag` | The oldest due render has waited over 30 min, for 15 min (an epoch sweep's burst stays below this) | Worker logs and pod status; a backfill with too small a `--spacing-ms` |
-| `Www1694OgImagesMetricsMissing` | No replica answered `/metrics` for 15 min | queue-backend pods and Redis |
+Renders, sweeps and the cleanup run on the `og-images` queue. Its metrics and
+alerts are the ones every queue has: see
+[Queue dashboard and alerts](queue-dashboard.md). An epoch sweep's burst stays
+below the lag alert; a backfill with too small a `--spacing-ms` may not.
 
 ## Platform preview check
 

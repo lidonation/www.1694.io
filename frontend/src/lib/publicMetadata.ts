@@ -11,6 +11,7 @@ import {
 export type PublicMetadataPath =
   | '/'
   | '/sitemap'
+  | '/roadmap'
   | '/dreps'
   | '/learn/cip-1694'
   | '/learn/cardano-governance-constitution'

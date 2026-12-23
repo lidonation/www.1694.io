@@ -55,16 +55,6 @@ const REMINDERS: ReadonlySet<ActionStage> = new Set([
   'final-day',
 ]);
 
-const TYPE_LABEL: Record<string, string> = {
-  'treasury-withdrawal': 'treasury withdrawal',
-  'parameter-change': 'parameter change',
-  'hard-fork': 'hard fork',
-  'committee-update': 'committee update',
-  'new-constitution': 'new constitution',
-  'no-confidence': 'motion of no confidence',
-  info: 'info action',
-};
-
 type Drep = GovernanceIdentity & { role: 'drep' };
 type Delegator = GovernanceIdentity & { role: 'delegator' };
 
@@ -198,7 +188,7 @@ export class GovernanceActionNotices {
               poll: {
                 txHash: e.tx_hash,
                 index: e.index,
-                title: poll.title?.trim() || e.title.trim() || 'A poll',
+                title: poll.title?.trim() || e.title.trim(),
                 endEpoch: poll.end_epoch,
               },
               recipients: recipients.filter((r) => asked.has(r.role)),
@@ -248,11 +238,10 @@ export class GovernanceActionNotices {
     const actions = new Map(
       open.map((a) => {
         const summary = summaries.get(a.ref);
-        const type = summary?.type ? TYPE_LABEL[summary.type] : null;
         const action: Action = {
           id: a.ref,
-          title: summary?.title?.trim() || type || 'A governance action',
-          type: type ?? 'governance action',
+          title: summary?.title?.trim() ?? '',
+          type: summary?.type ?? '',
           expiry: a.expiry,
         };
         return [a.ref, { open: a, action }];

@@ -41,7 +41,7 @@ const namedAction = z.object({
 });
 /** A linked-only list reads every matching survey; this bounds that walk. */
 const maxLinkedPages = 10;
-/** How long list close estimates share one read of the current epoch. */
+/** How long close estimates share one read of the current epoch. */
 const epochCacheMs = 60_000;
 const unavailablePresentation = {
   status: 'unavailable',
@@ -51,6 +51,8 @@ const unavailablePresentation = {
 const platformName = '1694.io Voting Center';
 const pollTitle = (action: string) =>
   `Stakeholders view on gov action [${action}]`;
+/** The action a platform survey serves, and its name once that is read. */
+type NamedAction = { action_ref?: string; action_title?: string };
 const epochEnd = z.object({ end_time: count });
 const epochWindow = epochEnd.extend({ start_time: count, epoch: count });
 const knownName = z.array(z.object({ name: z.string().nullable() }));
@@ -58,7 +60,7 @@ const knownName = z.array(z.object({ name: z.string().nullable() }));
 @Injectable()
 export class SurveysReadService {
   private weightedTallies = 0;
-  /** The current epoch for list close estimates, shared for a minute. */
+  /** The current epoch for close estimates, shared for a minute. */
   private epochNow?: {
     until: number;
     value: Promise<z.infer<typeof epochWindow>>;
@@ -277,8 +279,8 @@ export class SurveysReadService {
    */
   private async nameActions<T extends GatewaySurvey & { source: SurveyOrigin }>(
     rows: T[],
-  ): Promise<(T & { action_ref?: string })[]> {
-    const named: (T & { action_ref?: string })[] = [...rows];
+  ): Promise<(T & NamedAction)[]> {
+    const named: (T & NamedAction)[] = [...rows];
     let timer: NodeJS.Timeout | undefined;
     const deadline = new Promise<void>((resolve) => {
       timer = setTimeout(resolve, platformNameDeadlineMs);
@@ -297,7 +299,12 @@ export class SurveysReadService {
         const ref = parsed.data.governanceActionId;
         named[i] = { ...row, title: pollTitle(ref), action_ref: ref };
         const name = await this.actionName(ref);
-        if (name) named[i] = { ...named[i], title: pollTitle(name) };
+        if (name)
+          named[i] = {
+            ...named[i],
+            title: pollTitle(name),
+            action_title: name,
+          };
       },
       maxNameFetches,
     );
@@ -341,22 +348,24 @@ export class SurveysReadService {
     };
   }
 
-  /** Unix seconds, using historical epoch boundaries and the current epoch duration for future epochs. */
+  /**
+   * Unix seconds at the end of an epoch: the recorded end for a past epoch,
+   * the current epoch's length for a later one. A failed read leaves the
+   * survey without an estimate instead of failing it.
+   */
   private async closeEstimate(end: number | null, snapshotEpoch: number) {
     if (end === null) return null;
     try {
       if (end <= snapshotEpoch)
         return epochEnd.parse(await this.chain.getEpoch(end)).end_time;
-      const current = epochWindow.parse(await this.chain.getEpoch('latest'));
+      const current = await this.currentEpoch();
       if (end < current.epoch)
         return epochEnd.parse(await this.chain.getEpoch(end)).end_time;
       const duration = current.end_time - current.start_time;
-      if (duration <= 0) throw new Error('Invalid epoch duration');
+      if (duration <= 0) return null;
       return count.parse(current.end_time + (end - current.epoch) * duration);
     } catch {
-      throw new ServiceUnavailableException(
-        'Survey close estimate is unavailable',
-      );
+      return null;
     }
   }
 

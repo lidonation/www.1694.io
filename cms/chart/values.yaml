@@ -8,7 +8,7 @@ sessionSecret: ''  # Kubernetes Secret with PAYLOAD_SECRET
 
 # Runtime settings (#727). Off until all three are set: the app network the
 # revisions apply to, a Secret with RUNTIME_CONFIG_READ_TOKEN (the same value
-# the app backend uses) and the app backend pods allowed to read revisions.
+# the app uses) and the app backend and queue pods allowed to read revisions.
 runtimeConfig:
   network: ''          # preview or mainnet
   readTokenSecret: ''
@@ -17,6 +17,7 @@ runtimeConfig:
   allowFrom:
     namespace: ''      # e.g. voltaire-preview
     podLabels: {}      # e.g. {app: nestjs, service: backend}
+    queuePodLabels: {} # optional, same namespace, e.g. {app: nestjs, service: queue}
 
 # Optional CIP-1694 published reader. Set both selectors together; the
 # frontend points WORKSTREAMS_CMS_ORIGIN at this release's ClusterIP service.

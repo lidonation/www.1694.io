@@ -3,6 +3,8 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import NotificationDrawer from '@/components/molecules/NotificationDrawer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import german from '../../../messages/de.json';
+import { notificationLanguageKey } from '@/hooks/notificationSession';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import type { Notification } from '../../../types/commonTypes';
@@ -29,11 +31,17 @@ const state = vi.hoisted(() => ({
 vi.mock('@/services/requests/getDRepMetadata', () => ({
   getDRepMetadata: vi.fn().mockResolvedValue(null),
 }));
-const renderDrawer = () =>
+const renderDrawer = (
+  locale = 'en',
+  catalog?: typeof german,
+  client = new QueryClient(),
+) =>
   renderUi(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <NotificationDrawer />
     </QueryClientProvider>,
+    locale,
+    catalog,
   );
 vi.mock('@/hooks/useChatNotifications', async (original) => ({
   ...(await original<typeof import('@/hooks/useChatNotifications')>()),
@@ -75,11 +83,9 @@ vi.mock('@/services/requests/postNotificationRequests', () => ({
 vi.mock(
   '@/components/votingCenter/useVotingCenter',
   async (importOriginal) => ({
-    votingCenterSession: (
-      await importOriginal<
-        typeof import('@/components/votingCenter/useVotingCenter')
-      >()
-    ).votingCenterSession,
+    ...(await importOriginal<
+      typeof import('@/components/votingCenter/useVotingCenter')
+    >()),
     useVerifiedRoles: () => ({ data: [], isPending: false }),
     useGovernanceSession: () => ({
       data: state.governance,
@@ -119,10 +125,12 @@ function item(id: number, read = false, archived = false): Notification {
     isArchived: archived,
   };
 }
-async function open() {
-  const trigger = await screen.findByRole('button', { name: /^Notifications/ });
+async function open(name = 'Notifications') {
+  const trigger = await screen.findByRole('button', {
+    name: new RegExp(`^${name}`),
+  });
   await act(async () => fireEvent.click(trigger));
-  return screen.findByRole('dialog', { name: 'Notifications' });
+  return screen.findByRole('dialog', { name });
 }
 beforeEach(() => {
   vi.clearAllMocks();
@@ -456,7 +464,9 @@ test('an empty inbox with nothing followed offers the delegated DRep and follows
   state.follow.mockImplementation(async () => {
     state.follows = [{ drep: lido }];
   });
-  renderDrawer();
+  const client = new QueryClient();
+  client.setQueryData(notificationLanguageKey(delegator), null);
+  renderDrawer('en', undefined, client);
   const panel = await open();
   expect(within(panel).getByText('Nothing to show yet')).toBeVisible();
   await act(async () => {
@@ -464,7 +474,8 @@ test('an empty inbox with nothing followed offers the delegated DRep and follows
       within(panel).getByRole('button', { name: 'Follow Lido Nation' }),
     );
   });
-  expect(state.follow).toHaveBeenCalledWith(lido, false, delegator);
+  expect(state.follow).toHaveBeenCalledWith(lido, false, delegator, 'en');
+  expect(client.getQueryData(notificationLanguageKey(delegator))).toBe('en');
   expect(
     within(panel).getByText('You are following Lido Nation'),
   ).toBeVisible();
@@ -527,4 +538,75 @@ test('shows the DRep name and action title a followed-vote notice was written wi
     ),
   );
   expect(within(panel).queryByText(/drep1dddd/)).not.toBeInTheDocument();
+});
+
+test('a stored notice reads in the visitor’s language, links and all; a text-only one as stored', async () => {
+  const drep = `drep1${'q'.repeat(52)}`;
+  const action = `${'a'.repeat(64)}#0`;
+  state.notifications = [
+    {
+      ...item(1),
+      title: 'New action to vote on',
+      content: {
+        kind: 'newAction',
+        values: { title: 'Fund *it* <b>', type: 'hard_fork', epoch: 612 },
+        links: { open: '/voting-center/actions/x' },
+      },
+    },
+    {
+      ...item(2),
+      title: 'New Comment',
+      content: {
+        kind: 'noteComment',
+        values: {},
+        links: { voter: '/voters/stake1', note: 'javascript:alert(1)' },
+      },
+    },
+    {
+      ...item(3),
+      title: 'A DRep you follow voted',
+      followedDrep: drep,
+      followedAction: action,
+      content: {
+        kind: 'followedVote',
+        values: { drep: 'Ada', vote: 'No', action, titled: 'yes', title: 'T' },
+        links: { open: '/cardano-governance-actions/x' },
+      },
+    },
+    { ...item(4), title: 'Stored title', message: 'Stored text' },
+    {
+      ...item(5),
+      title: 'Newer title',
+      message: 'Newer text',
+      content: { kind: 'notKnownHere', values: {} },
+    },
+  ];
+  renderDrawer('de', german);
+  const panel = await open('Benachrichtigungen');
+  expect(within(panel).getByText('Neue Aktion zur Abstimmung')).toBeVisible();
+  expect(
+    within(panel).getByText(
+      '„Fund *it* <b>“, ein Hard Fork, endet am Ende von Epoche 612.',
+    ),
+  ).toBeVisible();
+  expect(within(panel).getByRole('link', { name: 'Öffnen' })).toHaveAttribute(
+    'href',
+    '/de/voting-center/actions/x',
+  );
+  expect(
+    within(panel).getByRole('button', {
+      name: 'Neue Aktion zur Abstimmung als gelesen markieren',
+    }),
+  ).toBeVisible();
+  expect(within(panel).getByText('Neuer Kommentar')).toBeVisible();
+  expect(
+    within(panel).getByRole('link', { name: 'abstimmende Person' }),
+  ).toHaveAttribute('href', '/de/voters/stake1');
+  expect(within(panel).queryByRole('link', { name: 'Notiz' })).toBeNull();
+  expect(within(panel).getByText('Nein')).toBeVisible();
+  expect(within(panel).getByText('Ada')).toBeVisible();
+  expect(within(panel).getByText('Stored title')).toBeVisible();
+  expect(await within(panel).findByText('Stored text')).toBeVisible();
+  expect(within(panel).getByText('Newer title')).toBeVisible();
+  await expectNoAxeViolations(panel);
 });

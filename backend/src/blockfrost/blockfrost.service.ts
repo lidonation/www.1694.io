@@ -661,10 +661,12 @@ export class BlockfrostService {
     });
   }
 
-  async getTransaction(txHash: string) {
+  /** `live` skips the day-long cache, which would hide a rollback. */
+  async getTransaction(txHash: string, live = false) {
     return this.request({
       method: 'GET',
       endpoint: `/txs/${txHash}`,
+      live,
     });
   }
 

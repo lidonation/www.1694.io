@@ -84,10 +84,9 @@ spec:
               value: {{ .Values.backend.actionTurnoutEnabled | quote }}
             - name: GOVTOOL_BUDGET_ARCHIVE_ENABLED
               value: {{ .Values.backend.govtoolBudgetArchiveEnabled | quote }}
+            {{- include "www-1694.runtimeSettingsEnv" . | nindent 12 }}
             - name: VOTING_CENTER_SURVEY_PUBLISH_ENABLED
               value: {{ .Values.backend.votingCenterSurveyPublishEnabled | quote }}
-            - name: ADDER_NOTIFICATIONS_ENABLED
-              value: {{ .Values.backend.adderNotificationsEnabled | quote }}
             {{- if .Values.backend.adderNotificationsEnabled }}
             - name: ADDER_NETWORK_MAGIC
               value: {{ required "Adder notifications require cardanoApi.network preview or mainnet" (get (dict "preview" "2" "mainnet" "764824073") $network) | quote }}
@@ -119,17 +118,6 @@ spec:
                 secretKeyRef:
                   name: {{ $secret | quote }}
                   key: NOTIFICATION_SIGNAL_NUMBER
-            {{- end }}
-            {{- end }}
-            {{- with .Values.backend.runtimeConfig }}
-            {{- if or .sourceUrl .readTokenSecret }}
-            - name: RUNTIME_CONFIG_SOURCE_URL
-              value: {{ required "backend.runtimeConfig.sourceUrl is required with readTokenSecret" .sourceUrl | quote }}
-            - name: RUNTIME_CONFIG_READ_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: {{ required "backend.runtimeConfig.readTokenSecret is required with sourceUrl" .readTokenSecret | quote }}
-                  key: RUNTIME_CONFIG_READ_TOKEN
             {{- end }}
             {{- end }}
             {{- with .Values.backend.votingCenterWalletSecret }}

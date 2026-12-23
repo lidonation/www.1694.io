@@ -14,7 +14,7 @@ import {
 import { loadDRepTimeline } from './drep-timeline';
 import { GatewayDRepTimeline } from './gateway-drep-timeline';
 import { GatewayDRepDelegations } from './gateway-drep-delegations';
-import { GatewayActions } from './gateway-actions';
+import { GatewayActions, mapBounded } from './gateway-actions';
 import { cachedChainEpoch } from './profile-metrics';
 import { timelineCoverageNetwork } from './timeline-coverage';
 import type { TimelineOptions } from '../common/drep-timeline.types';
@@ -24,7 +24,7 @@ import {
   readSearchVotingPower,
 } from './drep-directory-gateway';
 import { MAX_NUMBERED_PAGE } from './gateway-numbered-page';
-import type { SearchFilters } from './gateway-governance-search';
+import type { DRepSearchHit, SearchFilters } from './gateway-governance-search';
 import type { DRepMetadataStatus } from 'src/common/types';
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -36,7 +36,14 @@ import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { isVotingOption } from './drep-stake.util';
 import { DrepGatewayReads } from '../voter/drep-gateway-reads';
 import { MetadataFetcher } from '../drep/metadata-fetcher';
-import { unverifiedDrepName } from '../drep/unverified-drep-name';
+import {
+  gatewayDrepProfile,
+  publicGatewayMetadata,
+  resolveDrepMetadata,
+  unloadedDrepMetadata,
+  type ResolvedMetadata,
+} from '../drep/gateway-drep-profile';
+import { DrepNameIndex } from './drep-name-index';
 
 @Injectable()
 export class GovernanceService {
@@ -54,10 +61,11 @@ export class GovernanceService {
     @Optional()
     private drepDelegations = new GatewayDRepDelegations(blockfrostService),
     @Optional() private budgetBallots?: BudgetBallotActivityReader,
-    /** Reads the name behind a hash-mismatched anchor; without it the row stays unnamed. */
+    /** Reads documents the gateway could not verify; without it such rows stay unnamed. */
     @Optional() private anchors?: MetadataFetcher,
     @Optional()
     private drepNames = new DrepGatewayReads(blockfrostService),
+    @Optional() private nameIndex?: DrepNameIndex,
   ) {}
 
   async getAllDReps(
@@ -144,6 +152,7 @@ export class GovernanceService {
               ...(type === 'has_script' ? { credential: 'script' } : {}),
             },
           },
+      search ? this.nameIndex?.search(search, searchFilters) : undefined,
     );
     const allDreps = gateway.pagination
       ? gateway.rows
@@ -217,7 +226,7 @@ export class GovernanceService {
         ? consolidatedDReps
         : consolidatedDReps.slice((page - 1) * perPage, page * perPage);
 
-    const [chainEpoch, searchPower, live, unverified] = await Promise.all([
+    const [chainEpoch, searchPower, live, resolved] = await Promise.all([
       pinned?.chainEpoch ?? this.getChainEpoch(),
       search
         ? readSearchVotingPower(
@@ -226,7 +235,9 @@ export class GovernanceService {
           )
         : [],
       livePromise,
-      Promise.all(paginated.map(({ drep }) => this.unverifiedName(drep))),
+      mapBounded(paginated, ({ drep }) =>
+        this.resolveMetadata(drep, gateway.hits.get(drep.drepId)),
+      ),
     ]);
     return {
       updatedAt: pinned?.updatedAt ?? null,
@@ -236,6 +247,15 @@ export class GovernanceService {
       chainEpoch,
       data: paginated.map(({ drep }, i) => {
         const hit = gateway.hits.get(drep.drepId);
+        const found = resolved[i];
+        const name = found?.unverifiedName;
+        if (found?.metadata.status === 'loaded')
+          drep.metadata = publicGatewayMetadata(found.metadata);
+        const unnamedStatus =
+          found?.metadata.status === 'none' ||
+          found?.metadata.status === 'missing'
+            ? ('none' as const)
+            : ('unavailable' as const);
         if (hit) drep.votingPowerAda = searchPower[i];
         const stake = byLiveStake
           ? (hit?.live_stake ?? gateway.liveStake.get(drep.drepId) ?? null)
@@ -243,20 +263,20 @@ export class GovernanceService {
         return {
           ...this.formatDRepForAPI(drep, lovelaceAsAdaOrNull(stake?.lovelace)),
           ...(stake ? { live_stake_as_of: stake.as_of } : {}),
-          ...(hit
+          ...(hit && found?.metadata.status !== 'loaded'
             ? {
                 givenName: hit.title,
                 given_name: hit.title,
                 metadataStatus:
                   hit.metadata_status === 'available'
                     ? ('loaded' as const)
-                    : ('unavailable' as const),
+                    : unnamedStatus,
               }
             : {}),
-          ...(unverified[i]
+          ...(name
             ? {
-                givenName: unverified[i],
-                given_name: unverified[i],
+                givenName: name,
+                given_name: name,
                 metadataStatus: 'unverified' as const,
               }
             : {}),
@@ -433,16 +453,23 @@ export class GovernanceService {
     };
   }
 
-  private unverifiedName(drep: Drep): Promise<string | null> {
-    const metadata = drep.metadata as {
-      url?: unknown;
-      error?: { code?: unknown } | null;
-    } | null;
-    return this.anchors &&
-      metadata?.error?.code === 'HASH_MISMATCH' &&
-      typeof metadata.url === 'string'
-      ? unverifiedDrepName(this.anchors, metadata.url)
-      : Promise.resolve(null);
+  /** What can be shown for a row the gateway could not name; null when it needs nothing. */
+  private async resolveMetadata(
+    drep: Drep,
+    hit?: DRepSearchHit,
+  ): Promise<ResolvedMetadata | null> {
+    if (!this.anchors || hit?.metadata_status === 'available') return null;
+    if (!hit) {
+      const source = unloadedDrepMetadata(drep.metadata);
+      return source && resolveDrepMetadata(source, this.anchors);
+    }
+    const profile = await gatewayDrepProfile(
+      this.blockfrostService,
+      drep.drepId,
+    );
+    return profile.status === 'found'
+      ? resolveDrepMetadata(profile.metadata, this.anchors)
+      : null;
   }
 
   private getMetadataStatus(drep: Drep): DRepMetadataStatus {

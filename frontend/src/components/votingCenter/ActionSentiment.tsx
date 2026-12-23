@@ -24,16 +24,13 @@ const panel = sentimentPanelData.extend({
     differs: sentimentPanelData.shape.flags.shape.differs.default(null),
   }),
 });
+const notCounted = z.object({
+  walletsWithoutDrep: count,
+  votingBodyAnswers: count,
+});
 const response = z.object({
   action: z.string(),
-  network: panel
-    .extend({
-      notCounted: z.object({
-        walletsWithoutDrep: count,
-        votingBodyAnswers: count,
-      }),
-    })
-    .nullable(),
+  network: panel.extend({ notCounted }).nullable(),
   pool: panel
     .extend({ delegatorsWithoutDrep: count, privateNoteCount: count })
     .nullable(),
@@ -46,6 +43,7 @@ const partial = z
     counts: sentimentPanelData.shape.counts.nullable(),
     stakeLovelace: sentimentPanelData.shape.stakeLovelace.nullable(),
     trend: sentimentPanelData.shape.trend.max(64),
+    notCounted: notCounted.optional(),
   })
   .refine((p) => Boolean(p.counts || p.stakeLovelace || p.trend.length));
 const publicResponse = z.object({
@@ -110,6 +108,11 @@ function PartialNetwork({ data }: { data: z.infer<typeof partial> }) {
         <p>
           {t('sentiment.columns.headcount')} / {t('sentiment.columns.stake')}:{' '}
           {t('read.unavailable')}
+        </p>
+      )}
+      {data.notCounted && (
+        <p className="type-caption text-text-secondary">
+          {t('actionSentiment.notCounted', data.notCounted)}
         </p>
       )}
       {data.trend.length ? (
@@ -242,7 +245,7 @@ export function ActionSentiment({
     Boolean(
       network.counts &&
       !(network.counts.yes + network.counts.no + network.counts.abstain) &&
-      !('notCounted' in network && network.notCounted.walletsWithoutDrep),
+      !('notCounted' in network && network.notCounted?.walletsWithoutDrep),
     );
   if (poll && unanswered)
     return (

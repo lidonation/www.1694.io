@@ -14,7 +14,6 @@ import type { QueueAction } from '@/services/requests/votingCenter';
 import { useBallot } from './useBallot';
 import { BallotTransaction } from './BallotTransaction';
 import { DrepBatch } from './DrepBatch';
-import { BatchTransactions, useBatchProgress } from './BatchTransactions';
 
 import './ballot.css';
 
@@ -38,7 +37,6 @@ export function Ballot({
     enabled: false,
   });
   const ballot = useBallot(credential);
-  const progress = useBatchProgress(credential);
 
   const votes = awaitingQueue ? [] : pendingVotes(ballot.entries, actions);
   const input = votes.map(({ action, choice, rationale, includeSurvey }) => ({
@@ -87,9 +85,10 @@ export function Ballot({
   useEffect(() => {
     const element = dock.current;
     if (!element || !votes.length) return;
-    const page = element.closest<HTMLElement>('[data-ballot-page]');
+    // On the root, so the transaction tracker outside this page clears it too.
+    const { style } = document.documentElement;
     const measure = () =>
-      page?.style.setProperty(
+      style.setProperty(
         '--ballot-dock-height',
         `${element.getBoundingClientRect().height}px`,
       );
@@ -98,7 +97,7 @@ export function Ballot({
     observer.observe(element);
     return () => {
       observer.disconnect();
-      page?.style.removeProperty('--ballot-dock-height');
+      style.removeProperty('--ballot-dock-height');
     };
   }, [votes.length]);
   const renderControls = (action: string) => {
@@ -220,7 +219,7 @@ export function Ballot({
       </>
     );
   };
-  const content = (hideBallot = false) => (
+  const content = (
     <div className="flex min-w-0 flex-col gap-4 wrap-anywhere">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {queue && <h2 className="type-title-md">{t('builder')}</h2>}
@@ -231,7 +230,7 @@ export function Ballot({
           disabled={!canSign}
         />
       </div>
-      {!hideBallot && renderBody()}
+      {renderBody()}
       {renderNotices()}
       {ballot.saveError && (
         <p role="alert">
@@ -252,7 +251,6 @@ export function Ballot({
             <span aria-hidden="true">{open ? '▴' : '▾'}</span>
           </Button>
         </div>
-        {progress && <BatchTransactions progress={progress} />}
         <div
           inert={!open}
           className={`grid motion-safe:transition-[grid-template-rows] motion-safe:duration-300 ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
@@ -262,7 +260,7 @@ export function Ballot({
               aria-label={t('ballot.title')}
               className="border-border-subtle bg-surface-raised rounded-large flex flex-col gap-4 border p-5"
             >
-              {content(!!progress && !votes.length)}
+              {content}
             </aside>
           </div>
         </div>
@@ -281,7 +279,6 @@ export function Ballot({
     );
   return (
     <div className="ballot-layout-detail">
-      {progress && <BatchTransactions progress={progress} />}
       {!votes.length && (
         <div className="ballot-empty-notices">{renderNotices()}</div>
       )}
@@ -312,7 +309,7 @@ export function Ballot({
               )}
             </span>
             <Modal
-              size="ballot"
+              size="drawer"
               focusTitle
               title={t('ballot.title')}
               open={open}
@@ -323,7 +320,7 @@ export function Ballot({
                 </Button>
               }
             >
-              {content()}
+              {content}
             </Modal>
           </div>
         </>

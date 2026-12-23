@@ -36,6 +36,7 @@ beforeEach(() => {
     'translation-volunteers/metrics',
     'footer/platform-wallet/*',
     'footer/community-feedback/metrics',
+    'project-activity/summary',
   ]) {
     cy.intercept('GET', `${backend}/${route}`, { statusCode: 503, body: {} });
   }

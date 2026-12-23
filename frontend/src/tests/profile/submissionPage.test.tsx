@@ -5,14 +5,15 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import { beforeEach, expect, test, vi } from 'vitest';
+import { findReceipt } from '@/lib/transactions/receipts';
 import { NextIntlClientProvider } from 'next-intl';
 import { createAgent } from '@ui-sdk/react/agent';
 import messages from '../../../messages/en.json';
 import ProfileSubmissionPage from '@/components/profile/ProfileSubmissionPage';
 import {
   beginProfileOperation,
-  PROFILE_CONFIRMATION_WINDOW,
   transitionProfileOperation,
   writeProfileOperation,
 } from '@/lib/profileOperation';
@@ -25,6 +26,13 @@ const m = vi.hoisted(() => ({
   chain: vi.fn(),
   metadata: vi.fn(),
   retire: vi.fn(),
+  replace: vi.fn(),
+}));
+vi.mock('@/navigation', () => ({
+  Link: ({ children, ...props }: ComponentProps<'a'>) => (
+    <a {...props}>{children}</a>
+  ),
+  useRouter: () => ({ replace: m.replace }),
 }));
 vi.mock('@/context/authContext', () => ({
   useAuth: () => ({ isAuthenticated: true, requestSignIn: vi.fn() }),
@@ -42,6 +50,7 @@ vi.mock('@/services/requests/getSingleDrepViaVoterId', () => ({
 }));
 vi.mock('@/constants/urls', () => ({
   CONFIGURED_NETWORK_ID: 0,
+  CONFIGURED_NETWORK: 'preview',
   CONFIGURED_NETWORK_NAME: 'Preview',
 }));
 vi.mock('@/components/ui/ExternalLink', () => ({
@@ -95,36 +104,19 @@ test('a forged hash route without a saved operation never shows success', async 
   expect(m.chain).not.toHaveBeenCalled();
   expect(m.retire).not.toHaveBeenCalled();
 });
-test('reload resumes the saved transaction, not query input; a pending promise is not confirmation', async () => {
+test('an update on its way is followed on its confirmation page', async () => {
   seed();
-  let resolve!: (v: boolean) => void;
-  m.chain.mockImplementationOnce(
-    () =>
-      new Promise((r) => {
-        resolve = r;
-      }),
-  );
-  const ui = mount();
-  await waitFor(() => expect(m.chain).toHaveBeenCalledWith(txHash));
-  expect(
-    screen.getByRole('heading', { name: 'Profile update submitted' }),
-  ).toBeVisible();
-  expect(screen.queryByRole('link', { name: 'Try again' })).toBeNull();
-  expect(m.metadata).not.toHaveBeenCalled();
-  expect(m.retire).not.toHaveBeenCalled();
-  await act(async () => resolve(false));
-  ui.unmount();
   mount();
-  await waitFor(() => expect(m.chain).toHaveBeenCalledTimes(2));
-  expect(m.chain).toHaveBeenLastCalledWith(txHash);
-  const agent = createAgent();
-  const tree = agent.snapshot();
-  expect(tree.some((n) => n.label === 'View profile')).toBe(true);
-  expect(tree.some((n) => /submit again/i.test(n.label ?? ''))).toBe(false);
+  await waitFor(() =>
+    expect(m.replace).toHaveBeenCalledWith(`/transactions/${txHash}`),
+  );
+  expect(findReceipt(txHash)?.subject).toEqual({ kind: 'profile', ...scope });
+  expect(m.chain).not.toHaveBeenCalled();
+  expect(m.retire).not.toHaveBeenCalled();
+  expect(screen.queryByRole('link', { name: 'Try again' })).toBeNull();
 });
 test('confirmed old metadata retains the draft; only the submitted hash publishes and retires the matching revision', async () => {
-  seed();
-  m.chain.mockResolvedValue(true);
+  seed('confirmed');
   mount();
   expect(
     await screen.findByRole('heading', {
@@ -140,28 +132,6 @@ test('confirmed old metadata retains the draft; only the submitted hash publishe
   await waitFor(() =>
     expect(m.retire).toHaveBeenCalledWith(scope, 123, undefined),
   );
-});
-test('a late status is unknown, not failure; Check status reconciles the same hash', async () => {
-  const op = seed();
-  const now = vi
-    .spyOn(Date, 'now')
-    .mockReturnValue(op.updatedAt + PROFILE_CONFIRMATION_WINDOW + 1);
-  mount();
-  expect(
-    await screen.findByRole('heading', {
-      name: messages.profileSubmission.states.timedOut,
-    }),
-  ).toBeVisible();
-  expect(m.retire).not.toHaveBeenCalled();
-  m.chain.mockResolvedValue(true);
-  fireEvent.click(screen.getByRole('button', { name: 'Check status' }));
-  expect(
-    await screen.findByRole('heading', {
-      name: messages.profileSubmission.states.confirmed,
-    }),
-  ).toBeVisible();
-  expect(m.chain).toHaveBeenLastCalledWith(txHash);
-  now.mockRestore();
 });
 test('decline offers review/rebuild and editing without retiring work or polling', async () => {
   seed('declined');
@@ -190,7 +160,7 @@ test('another account cannot read or poll the saved operation', async () => {
 
 test('backoff polls do not repeatedly announce an unchanged status', async () => {
   vi.useFakeTimers();
-  seed();
+  seed('confirmed');
   const ui = mount();
   await act(async () => {
     await Promise.resolve();
@@ -207,8 +177,8 @@ test('backoff polls do not repeatedly announce an unchanged status', async () =>
   await act(async () => {
     await vi.advanceTimersByTimeAsync(60000);
   });
-  expect(m.chain.mock.calls.length).toBeGreaterThan(1);
-  expect(m.chain.mock.calls.length).toBeLessThanOrEqual(6);
+  expect(m.metadata.mock.calls.length).toBeGreaterThan(1);
+  expect(m.metadata.mock.calls.length).toBeLessThanOrEqual(6);
   expect(changed).toHaveLength(0);
   expect(m.retire).not.toHaveBeenCalled();
   observer.disconnect();
@@ -217,7 +187,7 @@ test('backoff polls do not repeatedly announce an unchanged status', async () =>
 });
 
 test('a direct result reload restores the account-scoped DRep selection, never a query hash', async () => {
-  seed();
+  seed('confirmed');
   m.id = null;
   localStorage.setItem(
     'account-draft:0:stakeA:drep_id_claim_data',
@@ -225,7 +195,9 @@ test('a direct result reload restores the account-scoped DRep selection, never a
   );
   mount();
   expect(
-    await screen.findByRole('heading', { name: 'Profile update submitted' }),
+    await screen.findByRole('heading', {
+      name: messages.profileSubmission.states.confirmed,
+    }),
   ).toBeVisible();
-  await waitFor(() => expect(m.chain).toHaveBeenCalledWith(txHash));
+  await waitFor(() => expect(m.metadata).toHaveBeenCalledWith('drepA'));
 });

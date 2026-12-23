@@ -104,14 +104,24 @@ test('agent can enter a DRep; submit and remove use verified-session endpoints',
   await screen.findByText('On-site subscription preference saved.');
   expect(axiosInstance.post).toHaveBeenCalledWith(
     '/voting-center/subscriptions',
-    { drep: followed, role: session.role, credential: session.credential },
+    {
+      drep: followed,
+      role: session.role,
+      credential: session.credential,
+      locale: 'en',
+    },
   );
   vi.mocked(axiosInstance.get).mockResolvedValue(response());
   fireEvent.click(screen.getByRole('button', { name: `Unfollow ${followed}` }));
   await screen.findByText('Subscription removed.');
   expect(axiosInstance.post).toHaveBeenCalledWith(
     '/voting-center/subscriptions/remove',
-    { drep: followed, role: session.role, credential: session.credential },
+    {
+      drep: followed,
+      role: session.role,
+      credential: session.credential,
+      locale: 'en',
+    },
   );
   await expectNoAxeViolations(
     screen.getByRole('heading', { name: 'Following' }).closest('section')!,

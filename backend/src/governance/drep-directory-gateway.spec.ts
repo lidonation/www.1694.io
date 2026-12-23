@@ -5,10 +5,12 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { bech32 } from 'bech32';
+import { blake2bHex } from 'blakejs';
 import type { DataSource } from 'typeorm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { DrepMatches } from './drep-match.contract';
+import type { MetadataFetcher } from '../drep/metadata-fetcher';
 import { GovernanceService } from './governance.service';
 import {
   gatewayAtEpoch,
@@ -54,7 +56,12 @@ function setup({
     },
     { drep_id: 'drep_always_abstain', amount: '40000000' },
   ],
-}: { network?: 'preview' | null; rows?: PinnedRowInput[] } = {}) {
+  anchors,
+}: {
+  network?: 'preview' | null;
+  rows?: PinnedRowInput[];
+  anchors?: Pick<MetadataFetcher, 'fetch'>;
+} = {}) {
   const localAlice = {
     drepId: aliceLegacy,
     hex: aliceHex,
@@ -100,6 +107,11 @@ function setup({
     db,
     new ConfigService(),
     gateway as unknown as BlockfrostService,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    anchors as MetadataFetcher | undefined,
   );
   const directoryReads = () =>
     directory.readGatewayGovernance.mock.calls.filter(([route]) =>
@@ -390,5 +402,132 @@ describe('native DRep search', () => {
       data: [],
       pagination: { total: 0, totalPages: 0 },
     });
+  });
+});
+
+describe('a search result the gateway index has no name for', () => {
+  const bytes = Buffer.from(JSON.stringify({ body: { givenName: 'Alice' } }));
+  const url = `ipfs://Qm${'a'.repeat(44)}`;
+  const search = async (metadata: () => Promise<unknown>) => {
+    const fixture = setup({
+      anchors: { fetch: vi.fn(() => Promise.resolve(bytes)) },
+    });
+    fixture.search.mockResolvedValue({
+      source: 'dbsync',
+      epoch: 52,
+      slot: 100,
+      block_height: null,
+      updated_at: '2026-11-14T15:00:00Z',
+      metadata_coverage: 'indexed_only',
+      total: 1,
+      next_cursor: null,
+      data: [
+        {
+          type: 'drep',
+          id: aliceId,
+          credential: 'key',
+          status: 'active',
+          title: null,
+          metadata_status: 'missing',
+        },
+      ],
+    });
+    fixture.detail.mockImplementation((_id, part) =>
+      part === 'metadata'
+        ? metadata()
+        : Promise.resolve({
+            drep_id: aliceId,
+            hex: `22${aliceHex}`,
+            amount: '9000000',
+            active: true,
+            retired: false,
+            has_script: false,
+          }),
+    );
+    return (await fixture.service.getAllDReps(aliceId)).data[0];
+  };
+  const failed = (hash: string) => () =>
+    Promise.resolve({
+      drep_id: aliceId,
+      url,
+      hash,
+      json_metadata: null,
+      error: { code: 'HTTP_RESPONSE_ERROR' },
+    });
+
+  it('is recovered when the document matches its hash', async () => {
+    expect(
+      await search(failed(blake2bHex(bytes, undefined, 32))),
+    ).toMatchObject({
+      given_name: 'Alice',
+      metadataStatus: 'loaded',
+      voting_power: 9,
+    });
+  });
+
+  it('is unverified when the document does not match', async () => {
+    expect(await search(failed('0'.repeat(64)))).toMatchObject({
+      given_name: 'Alice',
+      metadataStatus: 'unverified',
+      metadata: null,
+    });
+  });
+
+  it('is resolved a few profiles at a time', async () => {
+    const { service, search, detail } = setup({
+      anchors: { fetch: vi.fn(() => Promise.resolve(bytes)) },
+    });
+    const hexes = Array.from({ length: 24 }, (_, i) =>
+      i.toString(16).padStart(56, '0'),
+    );
+    search.mockResolvedValue({
+      source: 'dbsync',
+      epoch: 52,
+      slot: 100,
+      block_height: null,
+      updated_at: '2026-11-14T15:00:00Z',
+      metadata_coverage: 'indexed_only',
+      total: hexes.length,
+      next_cursor: null,
+      data: hexes.map((hex) => ({
+        type: 'drep',
+        id: drepCredential(hex),
+        credential: 'key',
+        status: 'active',
+        title: null,
+        metadata_status: 'missing',
+      })),
+    });
+    let reading = 0;
+    let most = 0;
+    detail.mockImplementation(async (id, part) => {
+      if (part === 'metadata') {
+        most = Math.max(most, ++reading);
+        await new Promise((resolve) => setImmediate(resolve));
+        reading--;
+        throw Object.assign(new Error('404'), { response: { status: 404 } });
+      }
+      return {
+        drep_id: id,
+        hex: `22${hexes.find((hex) => drepCredential(hex) === id)}`,
+        amount: '1',
+        active: true,
+        retired: false,
+        has_script: false,
+      };
+    });
+    expect((await service.getAllDReps('drep')).data).toHaveLength(24);
+    expect(most).toBeGreaterThan(0);
+    expect(most).toBeLessThanOrEqual(8);
+  });
+
+  it('has no metadata when none was ever published', async () => {
+    expect(
+      await search(() =>
+        Promise.reject(
+          Object.assign(new Error('404'), { response: { status: 404 } }),
+        ),
+      ),
+    ).toMatchObject({ given_name: null, metadataStatus: 'none' });
   });
 });

@@ -9,10 +9,10 @@ import { BudgetUpstreamVotersWorker } from './budget-upstream-voters/budget-upst
 import { BudgetSnapshotWorker } from './budget-snapshots/budget-snapshot.worker';
 import { Module } from '@nestjs/common';
 import { SitemapWorker } from './sitemap/sitemap.worker';
+import { ProjectActivityWorker } from './project-activity/project-activity.worker';
 import { HttpClientModule } from './common/http/shared/http-client.module';
 import { UPSTREAM_TTLS } from './common/http/upstream-ttls';
 import { BullModule } from '@nestjs/bullmq';
-import { Queues } from './queue.types';
 import { redisConnection } from './common/redis-connection';
 import {
   DEFAULT_ATTEMPTS,
@@ -27,14 +27,17 @@ import { WalletLinkProofWorker } from './wallet-link-proof/wallet-link-proof.wor
 import { JobSchedulerModule } from './scheduler/job-scheduler.module';
 import { BullBoardModule } from '@bull-board/nestjs';
 import { ExpressAdapter } from '@bull-board/express';
-import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
+import { QueuesModule } from './queues/queues.module';
 import { BlockfrostModule } from './blockfrost/blockfrost.module';
 import { OgImagesModule } from './og-images/og-images.module';
+import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
 
 @Module({
   imports: [
     HttpClientModule.forRoot({ upstreamTtls: UPSTREAM_TTLS }),
     configModule(),
+    RuntimeConfigModule,
+    QueuesModule,
     JobSchedulerModule,
     BlockfrostModule,
     BudgetUpstreamModule,
@@ -56,11 +59,6 @@ import { OgImagesModule } from './og-images/og-images.module';
         },
       }),
     }),
-    BullModule.registerQueue({ name: Queues.BUDGET_SNAPSHOTS }),
-    BullModule.registerQueue({ name: Queues.SITEMAP }),
-    BullModule.registerQueue({ name: Queues.WALLET_LINK_PROOF }),
-    BullModule.registerQueue({ name: Queues.BUDGET_UPSTREAM_SYNC }),
-    BullModule.registerQueue({ name: Queues.BUDGET_UPSTREAM_VOTERS }),
     BullBoardModule.forRoot({
       route: '/',
       adapter: ExpressAdapter,
@@ -74,19 +72,12 @@ import { OgImagesModule } from './og-images/og-images.module';
         },
       },
     }),
-    BullBoardModule.forFeature({
-      name: Queues.WALLET_LINK_PROOF,
-      adapter: BullMQAdapter,
-    }),
-    BullBoardModule.forFeature({
-      name: Queues.SITEMAP,
-      adapter: BullMQAdapter,
-    }),
     databaseModule(),
   ],
   providers: [
     BudgetSnapshotWorker,
     SitemapWorker,
+    ProjectActivityWorker,
     WalletLinkProofWorker,
     BudgetUpstreamSyncStore,
     CertifiedFreezeStore,

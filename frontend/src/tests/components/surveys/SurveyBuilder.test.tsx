@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { SurveyBuilder } from '@/components/surveys/SurveyBuilder';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
+import { findReceipt } from '@/lib/transactions/receipts';
+import { readSentSurveyDraft } from '@/lib/sentSurveyDraft';
 import { renderUi } from '../ui/helpers';
 
 vi.mock('@/constants/urls', async (original) => ({
@@ -19,7 +21,7 @@ const mocks = vi.hoisted(() => ({
   measure: vi.fn(),
   build: vi.fn(),
   sign: vi.fn(),
-  check: vi.fn(),
+  push: vi.fn(),
   wallets: vi.fn(),
 }));
 vi.mock('@/components/votingCenter/useVotingCenter', () => ({
@@ -38,11 +40,12 @@ vi.mock('@/lib/cardano/browserWallets', () => ({
 vi.mock('@/lib/cardano/votingCenterFees', async (original) => ({
   ...(await original<object>()),
   signVotingFees: mocks.sign,
-  checkVotingFees: mocks.check,
 }));
 vi.mock('next/navigation', async (original) => ({
   ...(await original<object>()),
   usePathname: () => '/en/cardano-governance-surveys/new',
+  useRouter: () => ({ push: mocks.push }),
+  useParams: () => ({ locale: 'en' }),
 }));
 
 const hash = 'ab'.repeat(32);
@@ -54,15 +57,16 @@ const field = (name: string, value: string) =>
     target: { value },
   });
 
-function renderBuilder() {
+function renderBuilder(draftHash?: string) {
   return renderUi(
     <QueryClientProvider client={new QueryClient()}>
-      <SurveyBuilder />
+      <SurveyBuilder draftHash={draftHash} />
     </QueryClientProvider>,
   );
 }
 
 beforeEach(() => {
+  localStorage.clear();
   vi.clearAllMocks();
   mocks.session = { role: 'keyholder', credential: 'addr_test1fixture' };
   mocks.wallets.mockReturnValue([
@@ -165,7 +169,7 @@ test.each(['expired', 'rejected'])(
   },
 );
 
-test('reviews a changed fee before signing and announces only confirmed publication', async () => {
+test('reviews a changed fee before signing and opens the page once sent', async () => {
   mocks.build.mockImplementation(async (survey) => ({
     txHash: hash,
     owner,
@@ -175,7 +179,6 @@ test('reviews a changed fee before signing and announces only confirmed publicat
     size: { external: true, size: 960, max: 16000 },
   }));
   mocks.sign.mockResolvedValue({ status: 'pending', hash });
-  mocks.check.mockResolvedValue({ txHash: hash, state: 'confirmed' });
   await toReview(true);
   expect(
     screen.queryByRole('radio', { name: /sponsor/i }),
@@ -187,8 +190,47 @@ test('reviews a changed fee before signing and announces only confirmed publicat
   expect(screen.getByRole('progressbar')).toHaveAttribute('value', '960');
   expect(mocks.sign).not.toHaveBeenCalled();
   click('Sign and publish');
-  expect(await screen.findByText('Survey published')).toBeVisible();
-  expect(screen.getByText(`${hash}#0`)).toBeVisible();
+  await waitFor(() => expect(mocks.push).toHaveBeenCalledOnce());
+  expect(mocks.push.mock.calls[0][0]).toBe(`/en/transactions/${hash}`);
+  expect(findReceipt(hash)).toMatchObject({
+    fees: true,
+    subject: { kind: 'survey', title: 'What should change?', questions: 1 },
+  });
   expect(mocks.build).toHaveBeenCalledOnce();
   expect(mocks.sign).toHaveBeenCalledOnce();
+});
+
+test('a declined signature opens nothing; a refused survey comes back ready to sign', async () => {
+  mocks.build.mockImplementation(async (survey) => ({
+    txHash: hash,
+    owner,
+    signing: 'wallet',
+    endEpoch: survey.endEpoch,
+    feeLovelace: '200000',
+    size: { external: true, size: 1000, max: 16000 },
+  }));
+  mocks.sign.mockResolvedValueOnce({ status: 'declined' });
+  await toReview(true);
+  await screen.findByText('0.200000 ADA');
+  click('Sign and publish');
+  await waitFor(() => expect(mocks.sign).toHaveBeenCalledOnce());
+  await waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Sign and publish' }),
+    ).toBeEnabled(),
+  );
+  expect(mocks.push).not.toHaveBeenCalled();
+  expect(readSentSurveyDraft(hash)).toBeNull();
+
+  mocks.sign.mockResolvedValueOnce({ status: 'submitted', hash });
+  click('Sign and publish');
+  await waitFor(() => expect(mocks.push).toHaveBeenCalledOnce());
+  cleanup();
+  renderBuilder(hash);
+  expect(
+    screen.getByRole('heading', { name: 'What should change?' }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole('heading', { name: '1. Pick one option' }),
+  ).toBeVisible();
 });

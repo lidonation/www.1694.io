@@ -27,10 +27,14 @@ describe('Public survey detail', () => {
     cy.visit(`${path}/0`);
     cy.contains('h1', 'Preview fixture').should('be.visible');
     cy.contains('h3', '1. Should we continue?').should('be.visible');
-    cy.contains('nav a', 'On-chain record').focus();
-    cy.press(Cypress.Keyboard.Keys.ENTER);
-    cy.location('hash').should('equal', '#survey-record');
-    cy.contains('h2', 'On-chain record').should('be.visible');
+    cy.contains('dt', 'Recorded in').should('not.be.visible');
+    // Cypress does not count a summary as focusable, though the browser does.
+    cy.get<HTMLElement>('#survey-record > summary').then(([summary]) =>
+      summary.focus(),
+    );
+    cy.focused().should('contain.text', 'On-chain record');
+    cy.press(Cypress.Keyboard.Keys.SPACE);
+    cy.contains('dt', 'Recorded in').should('be.visible');
     cy.contains('summary', 'Question methods').click();
     cy.contains('urn:cardano:poll-method:single-choice:v2').should(
       'be.visible',

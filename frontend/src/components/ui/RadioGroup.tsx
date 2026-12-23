@@ -23,6 +23,7 @@ export function RadioGroup({
   name,
   disabled,
   horizontal,
+  cards,
 }: RadioGroupProps) {
   const id = useId();
   return (
@@ -40,10 +41,21 @@ export function RadioGroup({
         }}
         name={name}
         required={required}
-        className={horizontal ? 'flex flex-wrap gap-x-4' : 'flex flex-col'}
+        className={cx(
+          cards && 'grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2',
+          !cards && 'flex',
+          !cards && (horizontal ? 'flex-wrap gap-x-4' : 'flex-col'),
+        )}
       >
         {options.map((option) => (
-          <div key={option.value} className="flex flex-col">
+          <div
+            key={option.value}
+            className={cx(
+              'flex flex-col',
+              cards &&
+                'border-border-control rounded-medium has-data-checked:border-action-primary has-data-checked:ring-action-primary border px-3 py-1 has-data-checked:ring-1',
+            )}
+          >
             <label
               data-slot="label"
               className="type-body text-text-primary has-data-disabled:text-text-secondary flex min-h-11 cursor-pointer items-center gap-3 has-data-disabled:cursor-not-allowed"

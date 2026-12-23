@@ -55,6 +55,8 @@ export const surveyDetail = z.object({
   source: z.enum(['cip179', 'voting-center', 'govtool']),
   /** The action a Voting Center survey's content document names. */
   action_ref: z.string().nullish(),
+  /** That action's own name, once the API could read it. */
+  action_title: z.string().nullish(),
   linked_actions: z.array(
     z.object({ tx_hash: hash, index, valid: z.boolean() }),
   ),

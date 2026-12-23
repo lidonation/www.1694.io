@@ -1,7 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { useQueryClient } from '@tanstack/react-query';
 import { Field, FieldLabel, FieldDescription } from '@ui-sdk/react/field';
 import { Input } from '@ui-sdk/react/input';
 import { Button } from '@/components/ui/Button';
@@ -12,10 +13,14 @@ import { useChatChannelStatuses } from '@/hooks/useChatNotifications';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { ChatNotifications } from './ChatNotifications';
 import { NotificationPreferenceGrid } from '@/components/notifications/NotificationPreferenceGrid';
+import { NotificationLanguage } from '@/components/notifications/NotificationLanguage';
 import { startRoleSignIn } from '@/components/roles/roleMenu';
 import { useNotificationPreferences } from '@/hooks/useNotificationPreferences';
 import { responseStatus } from '@/services/requests/votingCenter';
-import { isSessionRejected } from '@/hooks/notificationSession';
+import {
+  isSessionRejected,
+  rememberNotificationLanguage,
+} from '@/hooks/notificationSession';
 import {
   useNotificationSubscriptions,
   updateNotificationSubscription,
@@ -96,6 +101,7 @@ function SettingsCards({ session }: { session: GovernanceSession }) {
       <div className="desktop:grid-cols-[1.55fr_1fr] mt-5 grid items-start gap-5">
         <NotificationPreferenceGrid session={session} />
         <div className="grid min-w-0 gap-5">
+          <NotificationLanguage session={session} />
           <section className={card} aria-labelledby="notification-channels">
             <div className={cardHead}>
               <h2 id="notification-channels" className="type-title-sm">
@@ -167,6 +173,8 @@ function SettingsCards({ session }: { session: GovernanceSession }) {
 }
 
 function SubscriptionControls({ session }: { session: GovernanceSession }) {
+  const locale = useLocale();
+  const client = useQueryClient();
   const t = useTranslations('notificationMenu.subscriptions');
   const query = useNotificationSubscriptions(session);
   const [drep, setDrep] = useState('');
@@ -183,8 +191,9 @@ function SubscriptionControls({ session }: { session: GovernanceSession }) {
     setMessage('');
     let saved = false;
     try {
-      await updateNotificationSubscription(value, remove, session);
+      await updateNotificationSubscription(value, remove, session, locale);
       saved = true;
+      rememberNotificationLanguage(client, session, locale);
       await query.refetch({ throwOnError: true });
       if (!remove) setDrep('');
       setMessage(t(remove ? 'removed' : 'saved'));

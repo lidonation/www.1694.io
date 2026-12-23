@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { WORKER_METRICS } from '../queue.constants';
 import { Queues } from '../queue.types';
 import { transactionConfirmations } from './proof-evidence';
 import { WalletLinkProof } from './wallet-link-proof';
@@ -11,7 +12,7 @@ import { WalletLinkProofRepository } from './wallet-link-proof.repository';
 
 /** Recurring: finds and checks the transactions that answer script-address challenges (#520). */
 @Injectable()
-@Processor(Queues.WALLET_LINK_PROOF)
+@Processor(Queues.WALLET_LINK_PROOF, { metrics: WORKER_METRICS })
 export class WalletLinkProofWorker extends WorkerHost {
   private readonly logger = new Logger(WalletLinkProofWorker.name);
   private readonly proof: WalletLinkProof;

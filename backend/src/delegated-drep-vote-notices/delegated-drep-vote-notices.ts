@@ -45,16 +45,6 @@ const CHOICES = ['Yes', 'No', 'Abstain'] as const;
 const isChoice = (vote: string): vote is Choice =>
   (CHOICES as readonly string[]).includes(vote);
 
-const TYPE_NAMES: Record<GovernanceActionType, string> = {
-  'treasury-withdrawal': 'Treasury withdrawal',
-  'parameter-change': 'Parameter change',
-  'hard-fork': 'Hard fork',
-  'committee-update': 'Committee update',
-  'new-constitution': 'New constitution',
-  'no-confidence': 'No confidence',
-  info: 'Info action',
-};
-
 /** Credential kind (0 key, 1 script) and hash of a CIP-19 reward address; null if it is not one. */
 export function rewardCredential(
   address: string,
@@ -218,7 +208,6 @@ export class DelegatedDrepVoteNotices {
       ({ answer }) => answer && answer.choice !== choice,
     );
     const rationale = against ? await this.rationale(vote, txId) : undefined;
-    const type = summary?.type ? TYPE_NAMES[summary.type] : 'Governance action';
     await this.done(vote, {
       kind: 'DRepVoteSeen',
       at: vote.block_at,
@@ -231,8 +220,8 @@ export class DelegatedDrepVoteNotices {
       delegators,
       action: {
         id: vote.action_id,
-        title: summary?.title ?? type,
-        type,
+        title: summary?.title ?? '',
+        type: summary?.type ?? '',
         expiry: summary?.expirationEpoch ?? epoch,
       },
     });

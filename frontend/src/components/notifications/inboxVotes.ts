@@ -14,12 +14,30 @@ const actionId = /^[0-9a-f]{64}#\d{1,5}$/;
 // Messages written before names and titles were read (backend adder-notifications.ts).
 const legacy =
   /^(drep1[0-9a-z]{20,120}) voted (Yes|No|Abstain) on ([0-9a-f]{64}#\d{1,5})\.$/;
-// The message backend `followedVoteNotice` writes. Anything else falls back to the plain row.
+// The text of votes stored before their content was. Anything else falls back to the plain row.
 const named =
   /^(.+?) voted (Yes|No|Abstain) on (.+)\.\n\n\[Open the action\]\([^)\s]+\)$/u;
 const unescape = (value: string) => value.replace(/\\([!-/:-@[-`{-~])/g, '$1');
 
 export function followedVote(item: Notification): FollowedVote | null {
+  if (item.content?.kind === 'followedVote') {
+    const { drep, vote, action, title } = item.content.values;
+    const id = item.followedDrep;
+    if (
+      !id ||
+      !drepId.test(id) ||
+      !actionId.test(String(action)) ||
+      !/^(?:Yes|No|Abstain)$/.test(String(vote))
+    )
+      return null;
+    return {
+      drep: id,
+      vote: vote as FollowedVote['vote'],
+      action: String(action),
+      ...(drep !== id && { name: String(drep) }),
+      ...(title && { title: String(title) }),
+    };
+  }
   const old = legacy.exec(item.message);
   if (old)
     return {

@@ -179,6 +179,16 @@ describe('OG render runner', () => {
     );
   });
 
+  it('says a sweep was skipped when its type no longer has one', async () => {
+    const h = harness();
+    expect(await h.runner.sweep({ type: 'retired' })).toEqual({
+      type: 'retired',
+      queued: 0,
+      skipped: 'no-sweep',
+    });
+    expect(h.queue.add).not.toHaveBeenCalled();
+  });
+
   it('keeps sweep and change-event dedupe keys apart', () => {
     expect(ogRenderJobId('fixture', 'a', 'sweep')).not.toBe(
       ogRenderJobId('fixture', 'a'),

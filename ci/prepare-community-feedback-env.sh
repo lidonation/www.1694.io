@@ -29,6 +29,16 @@ case "$mode" in
       '') echo 'ERROR: missing feedback bot token.' >&2; exit 1 ;;
       *[!a-zA-Z0-9_.-]*) echo 'ERROR: feedback bot token contains unsupported characters.' >&2; exit 1 ;;
     esac
+    # Reports stay paused without Turnstile, so a missing pair is not an error.
+    if [ -z "${COMMUNITY_FEEDBACK_TURNSTILE_SITE_KEY:-}${COMMUNITY_FEEDBACK_TURNSTILE_SECRET:-}" ]; then
+      echo 'WARNING: Turnstile is not configured; reports stay paused.' >&2
+    else
+      for value in "${COMMUNITY_FEEDBACK_TURNSTILE_SITE_KEY:-}" "${COMMUNITY_FEEDBACK_TURNSTILE_SECRET:-}"; do
+        case "$value" in
+          ''|*[!a-zA-Z0-9_-]*) echo 'ERROR: invalid or incomplete Turnstile keys.' >&2; exit 1 ;;
+        esac
+      done
+    fi
     ;;
   false) ;;
   *) echo 'ERROR: COMMUNITY_FEEDBACK_ENABLED must be true or false.' >&2; exit 1 ;;
@@ -44,6 +54,11 @@ trap 'rm -f "$output"' EXIT
       "COMMUNITY_FEEDBACK_GITLAB_PROJECT=$CI_PROJECT_PATH" \
       "COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID=$COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID" \
       "COMMUNITY_FEEDBACK_GITLAB_TOKEN=$COMMUNITY_FEEDBACK_GITLAB_TOKEN"
+    if [ -n "${COMMUNITY_FEEDBACK_TURNSTILE_SECRET:-}" ]; then
+      printf '%s\n' \
+        "COMMUNITY_FEEDBACK_TURNSTILE_SITE_KEY=$COMMUNITY_FEEDBACK_TURNSTILE_SITE_KEY" \
+        "COMMUNITY_FEEDBACK_TURNSTILE_SECRET=$COMMUNITY_FEEDBACK_TURNSTILE_SECRET"
+    fi
   fi
 } > "$output"
 mv "$output" "$1"

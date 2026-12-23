@@ -31,7 +31,7 @@
       "consumers": [
         "frontend/scripts/entrypoint.sh",
         "frontend/src/lib/entityClaimFeature.ts",
-        "backend/src/runtime-config/runtime-settings.contract.ts"
+        "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Off in source.",
@@ -54,7 +54,7 @@
       ],
       "consumers": [
         "frontend/src/lib/sitemap.ts",
-        "backend/src/runtime-config/runtime-settings.contract.ts"
+        "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Canonical HTTPS Mainnet only",
       "default": "Off in source.",
@@ -78,7 +78,7 @@
       "consumers": [
         "backend/src/analytics/drep-voting-power-history.service.ts",
         "frontend/src/app/[locale]/analytics/dreps/page.tsx",
-        "backend/src/runtime-config/runtime-settings.contract.ts"
+        "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Base Helm true; local opt-in.",
@@ -101,7 +101,7 @@
       ],
       "consumers": [
         "backend/src/analytics/gateway-delegation-counts.ts",
-        "backend/src/runtime-config/runtime-settings.contract.ts"
+        "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Helm and CI false.",
@@ -124,7 +124,7 @@
       ],
       "consumers": [
         "backend/src/analytics/gateway-delegation-sizes.ts",
-        "backend/src/runtime-config/runtime-settings.contract.ts"
+        "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Helm and CI false.",
@@ -147,7 +147,7 @@
       ],
       "consumers": [
         "backend/src/analytics/gateway-delegation-movements.ts",
-        "backend/src/runtime-config/runtime-settings.contract.ts"
+        "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Helm and CI false.",
@@ -171,7 +171,7 @@
       ],
       "consumers": [
         "backend/src/analytics/gateway-delegation-stake.ts",
-        "backend/src/runtime-config/runtime-settings.contract.ts"
+        "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "CI defaults false; Preview CI uses the legacy key if the primary is empty/unset.",
@@ -195,7 +195,7 @@
       ],
       "consumers": [
         "backend/src/governance-actions/governance-action-record.service.ts",
-        "backend/src/runtime-config/runtime-settings.contract.ts"
+        "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "CI defaults true in both; bare Helm defaults false.",
@@ -219,7 +219,7 @@
       "consumers": [
         "backend/src/activity/activity.service.ts",
         "backend/src/governance/governance.service.ts",
-        "backend/src/runtime-config/runtime-settings.contract.ts"
+        "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Off in source.",
@@ -243,7 +243,7 @@
       ],
       "consumers": [
         "backend/src/voting-center/action-sentiment-read/sentiment-read.service.ts",
-        "backend/src/runtime-config/runtime-settings.contract.ts"
+        "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Preview CI true; base Helm false, production values true.",
@@ -267,7 +267,7 @@
       "consumers": [
         "backend/src/actions-proposals/govtool-budget-archive.service.ts",
         "backend/src/common/validation/env.schema.ts",
-        "backend/src/runtime-config/runtime-settings.contract.ts"
+        "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview only",
       "default": "Preview CI forces true; base Helm false.",
@@ -291,7 +291,7 @@
       "consumers": [
         "backend/src/community-feedback/community-feedback.service.ts",
         "backend/src/community-feedback/feedback-contact.service.ts",
-        "backend/src/runtime-config/runtime-settings.contract.ts"
+        "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "CI defaults false.",
@@ -314,7 +314,7 @@
       ],
       "consumers": [
         "backend/src/community-feedback/feedback-contact.service.ts",
-        "backend/src/runtime-config/runtime-settings.contract.ts"
+        "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Off without explicit enable and approved version.",
@@ -355,7 +355,7 @@
       ],
       "consumers": [
         "backend/src/translation-volunteers/translation-volunteers.module.ts",
-        "backend/src/runtime-config/runtime-settings.contract.ts"
+        "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Off in source.",
@@ -381,7 +381,7 @@
       "consumers": [
         "backend/src/notifications/adder-notifications.ts",
         "backend/src/notifications/notification-subscriptions.controller.ts",
-        "backend/src/runtime-config/runtime-settings.contract.ts"
+        "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Both CI inputs default false.",
@@ -404,7 +404,7 @@
       ],
       "consumers": [
         "backend/src/entity-messages/entity-message-delivery.service.ts",
-        "backend/src/runtime-config/runtime-settings.contract.ts"
+        "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Off unless enable and layout approval are present.",
@@ -446,7 +446,7 @@
       ],
       "consumers": [
         "backend/src/entity-claims/claim-mail.service.ts",
-        "backend/src/runtime-config/runtime-settings.contract.ts"
+        "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Deployment enables mail only in a provisioned mode; otherwise off.",
@@ -889,7 +889,8 @@
         "HTTP_CACHE_TTLS"
       ],
       "consumers": [
-        "backend/src/common/validation/env.schema.ts"
+        "backend/src/common/validation/env.schema.ts",
+        "packages/http-client/src/http-cache.ts"
       ],
       "scope": "API and queue backend in Preview and Mainnet",
       "default": "Cache on; five minutes per response, one mebibyte at most, with each app's own times per provider.",
@@ -979,6 +980,8 @@
         "COMMUNITY_FEEDBACK_MAIL_PAGE_URL",
         "COMMUNITY_FEEDBACK_MAIL_SECRET",
         "COMMUNITY_FEEDBACK_MAIL_WEBHOOK_SECRET",
+        "COMMUNITY_FEEDBACK_TURNSTILE_SECRET",
+        "COMMUNITY_FEEDBACK_TURNSTILE_SITE_KEY",
         "NOTIFICATION_DISCORD_BOT_TOKEN",
         "NOTIFICATION_DISCORD_CLIENT_ID",
         "NOTIFICATION_DISCORD_CLIENT_SECRET",

@@ -36,10 +36,8 @@ import {
   type SurveyAnswerTransaction,
 } from '@/services/requests/surveyBuilder';
 import type { Survey } from '@/services/requests/surveyDetail';
-import {
-  SurveyOfflineProgress,
-  SurveyWalletProgress,
-} from './SurveyPublishOutcome';
+import { useOpenTransaction } from '@/hooks/useOpenTransaction';
+import { SurveyOfflineSigning } from './SurveyOfflineSigning';
 import type { SurveyAnswerDraft } from './surveyAnswerDraft';
 
 const timeNow = () => Date.now();
@@ -52,7 +50,6 @@ export function SurveyAnswerSubmit({
   single,
   onChoice,
   disclosure,
-  onConfirmed,
 }: {
   survey: Survey;
   draft: SurveyAnswerDraft;
@@ -61,7 +58,6 @@ export function SurveyAnswerSubmit({
   onChoice: (index: number, choice: number) => void;
   disclosure: string;
   onBusy: (busy: boolean) => void;
-  onConfirmed: (hash: string) => void;
 }) {
   const t = useTranslations('surveyDetail.answerSubmission');
   const f = useTranslations('votingFees');
@@ -123,7 +119,27 @@ export function SurveyAnswerSubmit({
     wallet: CardanoApiWallet;
     expiresAt: number;
   }>();
-  const [sent, setSent] = useState<SurveyAnswerTransaction>();
+  const openTransaction = useOpenTransaction();
+  const onSent = (hash: string) =>
+    openTransaction({
+      fees: true,
+      transactions: [{ hash }],
+      subject: {
+        kind: 'poll',
+        survey: {
+          tx: survey.tx_hash,
+          index: survey.survey_index,
+          title: survey.title ?? null,
+        },
+        role: draft.identity.role,
+        credential: draft.identity.credential,
+        sealed: survey.submission_mode === 1,
+        answer:
+          survey.submission_mode === 1 || !single
+            ? null
+            : single.choices[single.selected],
+      },
+    });
   const active = useRef(false);
   const busy = useRef(false);
   useEffect(() => {
@@ -327,13 +343,14 @@ export function SurveyAnswerSubmit({
           return submitFees(payload);
         },
       );
-      if (!active.current) return;
+      // Sent is sent: it is followed even if the review closed meanwhile.
       if (
         result.status === 'submitted' ||
         result.status === 'pending' ||
         result.status === 'confirmed'
       )
-        setSent(quote.build);
+        onSent(quote.build.txHash);
+      else if (!active.current) return;
       else if (result.status === 'offer-self-pay') offerSelfPay(result.code);
       else if (result.status === 'declined') setProblem('declined');
       else if (result.status === 'expired') {
@@ -354,38 +371,17 @@ export function SurveyAnswerSubmit({
 
   if (offlineBuild)
     return (
-      <SurveyOfflineProgress
+      <SurveyOfflineSigning
         build={offlineBuild.build}
         credential={draft.identity.credential}
         wallet={offlineBuild.wallet}
         preferOfflinePayment={offlineBuild.payOffline}
-        onConfirmed={onConfirmed}
+        title={t('offlineTitle')}
+        note={t('offlineSent')}
+        onSent={onSent}
         reset={() => {
           setOfflineBuild(undefined);
           setStep(3);
-        }}
-        copy={{
-          confirmed: null,
-          submitted: t('submitted'),
-          offline: t('offlineSent'),
-          title: t('offlineTitle'),
-        }}
-      />
-    );
-
-  if (sent)
-    return (
-      <SurveyWalletProgress
-        build={sent}
-        onConfirmed={onConfirmed}
-        reset={() => {
-          setSent(undefined);
-          setStep(3);
-          setQuote(undefined);
-        }}
-        copy={{
-          submitted: t('submitted'),
-          confirmed: null,
         }}
       />
     );
