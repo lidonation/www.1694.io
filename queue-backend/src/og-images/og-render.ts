@@ -1,5 +1,6 @@
 import { hasWideText } from './kit';
 import { ogContentHash, stableJson } from './og-hash';
+import type { OgWatchState } from './og-watch.state';
 import { OG_MESSAGES } from './og-text';
 import {
   OgTypeRegistry,
@@ -31,6 +32,8 @@ export type OgRenderStore = {
   ): Promise<void>;
   /** Forget the object's images in every language: its rows and every stored PNG; true when one existed. */
   remove?(type: string, id: string): Promise<boolean>;
+  /** Every object of the type with a stored image, for a sweep that lists none. */
+  ids?(type: string): Promise<string[]>;
 };
 export type OgPngRenderer = {
   png(node: unknown, locale?: OgLocale): Promise<Buffer>;
@@ -57,6 +60,11 @@ export class OgRenderRunner {
     private readonly queue: OgRenderQueue,
     /** Languages drawn besides the default one. */
     private readonly translations: readonly OgLocale[] = [],
+    /** The last epoch each once-per-epoch sweep covered. */
+    private readonly epochs?: Pick<
+      OgWatchState,
+      'sweptEpoch' | 'saveSweptEpoch'
+    >,
   ) {}
 
   async render({ type, id, source }: OgRenderJob): Promise<OgRenderResult> {
@@ -126,14 +134,19 @@ export class OgRenderRunner {
   /** Queue a render for every id the type still refreshes on its cadence. */
   async sweep({ type }: OgSweepJob) {
     const definition = this.registry.get(type);
-    if (!definition?.cadence.sweep)
-      return { type, queued: 0, skipped: 'no-sweep' };
-    const ids = await definition.cadence.sweep.ids();
+    const sweep = definition?.cadence.sweep;
+    if (!sweep) return { type, queued: 0, skipped: 'no-sweep' };
+    const epoch = await sweep.epoch?.();
+    if (epoch !== undefined && epoch === (await this.epochs.sweptEpoch(type)))
+      return { type, queued: 0 };
+    const ids = await (sweep.ids ? sweep.ids() : this.store.ids(type));
     for (const id of ids)
       await enqueueOgRender(this.queue, type, id, {
         throttleMs: throttleOf(definition),
         source: 'sweep',
       });
+    // Saved last: a sweep that failed halfway runs again.
+    if (epoch !== undefined) await this.epochs.saveSweptEpoch(type, epoch);
     return { type, queued: ids.length };
   }
 }

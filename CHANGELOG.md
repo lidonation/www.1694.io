@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Changed
+
+- Share images are checked for changes by the queue pods that draw them. A change is drawn once whichever pod sees it, changes made during a restart are picked up, and a check that could not run shows as failed on the queue dashboard (#813)
+
+### Fixed
+
+- The backfill of DRep share images covers the whole directory; it stopped after 10,000 DReps (#813)
+
 ## [v2.50.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.50.0) 2026-12-23
 
 ### Added

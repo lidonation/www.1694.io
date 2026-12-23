@@ -53,6 +53,7 @@ describe('og-cleanup job', () => {
       {} as never,
       { cleanup } as never,
       {} as never,
+      {} as never,
     );
     await worker.process({ name: 'og-cleanup' } as never);
     expect(cleanup).toHaveBeenCalledExactlyOnceWith({ deletes });
@@ -63,6 +64,7 @@ describe('og-images jobs', () => {
   it('fails a job it does not know, instead of reporting it done', async () => {
     const worker = new OgImagesWorker(
       [],
+      {} as never,
       {} as never,
       {} as never,
       {} as never,
@@ -84,6 +86,7 @@ describe('og-images jobs', () => {
       { upsertJobScheduler } as never,
       {} as never,
       { watch } as never,
+      {} as never,
     );
     await worker.onModuleInit();
     expect(watch.mock.calls).toEqual([

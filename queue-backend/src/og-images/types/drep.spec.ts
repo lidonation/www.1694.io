@@ -14,7 +14,6 @@ import {
   DREP_OG,
   drepOg,
   drepType,
-  epochSweep,
   renderDRep,
   type DRepFigures,
   type DRepParticipation,
@@ -229,28 +228,12 @@ describe('DRep OG image', () => {
     expect(type.type).toBe(DREP_OG);
     expect(type.cadence.throttleMs).toBe(DREP_OG_THROTTLE_MS);
     expect(type.cadence.sweep?.pattern).toBe('20 * * * *');
-
-    let epoch = 611;
-    const source = {
-      epoch: vi.fn(async () => epoch),
-      activeIds: vi.fn(async () => [ID]),
-    };
-    const sweep = epochSweep(source);
-    expect(await sweep()).toEqual([ID]);
-    expect(await sweep()).toEqual([]);
-    epoch = 612;
-    expect(await sweep()).toEqual([ID]);
-    expect(source.activeIds).toHaveBeenCalledTimes(2);
-  });
-
-  it('retries the epoch sweep on the next check when listing fails', async () => {
-    const activeIds = vi
-      .fn<() => Promise<string[]>>()
-      .mockRejectedValueOnce(new Error('503'))
-      .mockResolvedValue([ID]);
-    const sweep = epochSweep({ epoch: async () => 611, activeIds });
-    await expect(sweep()).rejects.toThrow('503');
-    expect(await sweep()).toEqual([ID]);
+    const source = reader();
+    const sweep = drepType(source).cadence.sweep;
+    await sweep?.ids();
+    expect(source.activeIds).toHaveBeenCalledTimes(1);
+    await sweep?.epoch();
+    expect(source.epoch).toHaveBeenCalledTimes(1);
   });
 
   it('redraws a retired DRep whose rate arrived after its card was drawn', async () => {
@@ -431,10 +414,13 @@ describe('backend DRep reader', () => {
     );
     const pages: Record<string, unknown> = {
       '1': {
-        data: [{ drepId: CIP129 }, { view: 'drep_always_abstain' }],
+        data: [
+          { drepId: CIP129, retired: false },
+          { drepId: 'drep_always_abstain', retired: false },
+        ],
         totalPages: 2,
       },
-      '2': { data: [{ drepId: other }], totalPages: 2 },
+      '2': { data: [{ drepId: other, retired: false }], totalPages: 2 },
     };
     const fetcher = vi.fn(async (url: string) =>
       url.includes('/parameters')
@@ -450,13 +436,15 @@ describe('backend DRep reader', () => {
   });
 
   it('lists every DRep, retired ones included, for the backfill', async () => {
+    // Preview has more than 150 pages.
     const fetcher = vi.fn(async (_url: string) =>
-      respond({ data: [{ drepId: ID }], totalPages: 1 }),
+      respond({ data: [{ drepId: ID, retired: true }], totalPages: 157 }),
     );
     const source = backendDRepReader(() => 'http://b', fetcher);
     await expect(drepType(source).backfillIds?.()).resolves.toEqual([ID]);
     expect(fetcher.mock.calls[0][0]).toBe(
       'http://b/dreps?includeRetired=true&perPage=100&page=1',
     );
+    expect(fetcher).toHaveBeenCalledTimes(157);
   });
 });

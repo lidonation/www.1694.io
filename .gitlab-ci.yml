@@ -970,6 +970,7 @@ test_cardano_quota:
     - pnpm --dir queue-backend exec ts-node test/quota.integration.ts
     - pnpm --dir queue-backend exec ts-node test/quota-bullmq.integration.ts
     - pnpm --dir queue-backend exec ts-node test/og-dedupe.integration.ts
+    - pnpm --dir queue-backend exec ts-node test/og-watch.integration.ts
     - pnpm --dir queue-backend exec ts-node test/recurring-jobs.integration.ts
     - pnpm --dir queue-backend exec ts-node test/queue-metrics.integration.ts
     - pnpm --dir queue-backend exec ts-node test/queue-dashboard.integration.ts

@@ -4,9 +4,9 @@ import type { Queue } from 'bullmq';
 import { enqueueOgRender, OG_QUEUE } from './queue';
 
 /**
- * What backend sync jobs call when a public object changes (#793). The queue
+ * What API routes call when a request changes a public object (#793). The queue
  * collapses repeated calls per object, so calling on every change is fine; a
- * failed enqueue is logged, never thrown into the caller's sync.
+ * failed enqueue is logged, never thrown into the request.
  */
 @Injectable()
 export class OgRenderEnqueuer {

@@ -40,14 +40,14 @@ const TONE: Record<ActionStatus, OgTone> = {
 };
 
 /** Enacted, expired and dropped never change again: rendered once, then frozen. */
-const TERMINAL: ReadonlySet<ActionStatus> = new Set([
+export const TERMINAL_ACTION_STATUSES: ReadonlySet<ActionStatus> = new Set([
   'enacted',
   'expired',
   'dropped',
 ]);
 /**
  * List statuses still refreshed by the hourly sweep. Ratified is not final:
- * enactment still changes the image, and the backend watch forgets it on restart.
+ * enactment still changes the image.
  */
 export const LIVE_LIST_STATUSES = ['voting', 'pending', 'ratified'] as const;
 
@@ -264,6 +264,16 @@ export function sourceApi(
     return response.json() as Promise<unknown>;
   };
 }
+
+/** The chain epoch, for the once-per-epoch sweeps. */
+export async function latestEpoch(
+  get: (path: string) => Promise<unknown>,
+): Promise<number> {
+  return z
+    .object({ epoch: z.number().int().nonnegative() })
+    .parse(await get('/dreps/epochs/latest/parameters')).epoch;
+}
+
 const LIST_PAGE_SIZE = 100;
 /** A runaway pager stops here; there are far fewer live actions. */
 const MAX_LIST_PAGES = 20;
@@ -357,7 +367,7 @@ export function governanceActionType(
       throttleMs: GOVERNANCE_ACTION_OG_THROTTLE_MS,
       // Live actions refresh hourly; terminal ones are not listed, and frozen.
       sweep: { pattern: '0 * * * *', ids: () => reader.liveIds() },
-      frozen: (data) => TERMINAL.has(data.status),
+      frozen: (data) => TERMINAL_ACTION_STATUSES.has(data.status),
     },
     backfillIds: () => reader.allIds(),
     render: renderGovernanceAction,

@@ -394,8 +394,9 @@ export type SurveyReader = {
     tx: string,
     index: number,
   ): Promise<SurveyPresentationSource | null>;
-  /** Open surveys and closed ones still waiting on their final tally. */
-  liveIds(): Promise<string[]>;
+  /** Open and sealed surveys, and closed ones still waiting on their final tally. */
+  live(): Promise<SurveyProgress[]>;
+  progress(tx: string, index: number): Promise<SurveyProgress | null>;
   /** Every survey in any status, for the backfill; invalid ones load as null. */
   allIds(): Promise<string[]>;
 };
@@ -403,8 +404,25 @@ export type SurveyReader = {
 const LIST_PAGES = 20;
 /** A runaway pager stops here, far beyond the surveys on chain. */
 const ALL_PAGES = 200;
+const surveyProgress = z.object({
+  tx_hash: hash,
+  survey_index: surveyIndex,
+  status: z.string().optional(),
+  final: z.boolean().optional(),
+  answers_received: count.optional(),
+  answers_counted: count.optional(),
+});
+/** A survey's figures as both the list and the detail route give them. */
+export type SurveyProgress = z.infer<typeof surveyProgress>;
+const surveyDetailProgress = z.object({ data: surveyProgress });
+/** A survey that changes status while the lists are read appears in two of them. */
+const idsOf = (surveys: readonly SurveyProgress[]) => [
+  ...new Set(
+    surveys.map((survey) => surveyOgId(survey.tx_hash, survey.survey_index)),
+  ),
+];
 const listPage = z.object({
-  data: z.array(z.object({ tx_hash: hash, survey_index: surveyIndex })),
+  data: z.array(surveyProgress),
   next_cursor: z.string().nullable(),
 });
 
@@ -436,24 +454,25 @@ export function backendSurveyReader(
       const parsed = surveyPresentationSource.safeParse(body);
       return parsed.success ? parsed.data : null;
     },
-    async liveIds() {
-      const ids = new Set<string>();
+    async progress(tx, index) {
+      const body = await get(path(tx, index));
+      return body === null ? null : surveyDetailProgress.parse(body).data;
+    },
+    async live() {
+      const surveys: SurveyProgress[] = [];
       for (const filter of [
         'status=open',
         'status=sealed',
         'status=closed&final=false',
       ])
-        await pageIds(filter, LIST_PAGES, ids);
-      return [...ids];
+        surveys.push(...(await list(filter, LIST_PAGES)));
+      return surveys;
     },
-    allIds: async () => [...(await pageIds('', ALL_PAGES))],
+    allIds: async () => idsOf(await list('', ALL_PAGES)),
   };
 
-  async function pageIds(
-    filter: string,
-    maxPages: number,
-    ids = new Set<string>(),
-  ) {
+  async function list(filter: string, maxPages: number) {
+    const surveys: SurveyProgress[] = [];
     let after: string | null = null;
     for (let page = 0; page < maxPages; page++) {
       const query = [filter, after && `after=${encodeURIComponent(after)}`]
@@ -462,12 +481,11 @@ export function backendSurveyReader(
       const body = await get(`/surveys${query ? `?${query}` : ''}`);
       if (body === null) break;
       const parsed = listPage.parse(body);
-      for (const survey of parsed.data)
-        ids.add(surveyOgId(survey.tx_hash, survey.survey_index));
+      surveys.push(...parsed.data);
       after = parsed.next_cursor;
       if (!after) break;
     }
-    return ids;
+    return surveys;
   }
 }
 
@@ -495,7 +513,10 @@ export function surveyType(reader: SurveyReader = backendSurveyReader()) {
     cadence: {
       throttleMs: SURVEY_OG_THROTTLE_MS,
       // Open surveys refresh daily; finished ones are not listed, and frozen.
-      sweep: { pattern: '40 3 * * *', ids: () => reader.liveIds() },
+      sweep: {
+        pattern: '40 3 * * *',
+        ids: async () => idsOf(await reader.live()),
+      },
       frozen: surveyFrozen,
     },
     backfillIds: () => reader.allIds(),
