@@ -6,13 +6,17 @@ import { PROFILE_LIMITS } from '../fixtures/profileLimits';
 
 const frontend = resolve(__dirname, '../../..');
 const common = resolve(frontend, '../backend/src/common');
+// The backend's `shared` folder is a build-time copy of this package, not in git.
+const shared = resolve(frontend, '../packages/action-surveys/src');
 
 // The backend policy is compiled from source rather than imported: a static
 // import would break `next build`'s type check in the frontend image, which has
 // no backend tree, and Vite refuses to load files outside the frontend.
 function loadBackend(name: string): Record<string, unknown> {
+  const copied = name.match(/^\.\.\/action-surveys\/shared\/(.+)$/)?.[1];
+  const source = copied ? join(shared, copied) : join(common, name);
   const { outputText } = ts.transpileModule(
-    readFileSync(join(common, `${name}.ts`), 'utf8'),
+    readFileSync(`${source}.ts`, 'utf8'),
     { compilerOptions: { module: ts.ModuleKind.CommonJS } },
   );
   const loaded = { exports: {} as Record<string, unknown> };
