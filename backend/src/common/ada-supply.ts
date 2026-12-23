@@ -1,2 +1,2 @@
-/** Cardano's fixed maximum ada supply, in lovelace. */
-export const MAX_ADA_SUPPLY_LOVELACE = 45_000_000_000_000_000n;
+// Shared with the queue backend; see packages/governance-core/src/common/ada-supply.ts.
+export * from '../governance-core/common/ada-supply';

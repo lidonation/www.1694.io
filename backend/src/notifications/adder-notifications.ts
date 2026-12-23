@@ -5,7 +5,6 @@ import {
   ConflictException,
   HttpException,
   Injectable,
-  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -26,12 +25,8 @@ import {
   type ChatChannelAdapter,
 } from './shared/chat-channels';
 import { siteOrigin } from './shared/site-origin';
-import { noVoteLabels, VoteLabels, type VoteLabelReader } from './vote-labels';
 import { chatText } from './shared/chat-text';
-import {
-  followedVoteNotice,
-  VotingCenterNotices,
-} from './voting-center-notices';
+import { VotingCenterNotices } from './voting-center-notices';
 import { fixedNoticeText } from './shared/notice-content';
 import { rememberNotificationLocale } from './notification-locale';
 import { notificationLocale } from './shared/recipient-locale';
@@ -51,19 +46,6 @@ import {
 
 const CHAT_TEST_COOLDOWN_MS = 10_000;
 const LINK_SECONDS = 600;
-
-const followedVote = "'followed-drep-vote'";
-/** Votes told per run; a busy block drains over the next ticks. */
-export const FOLLOWER_BATCH = 50;
-/** Batches one tick drains before yielding, so a busy block is told within a tick. */
-const FOLLOWER_ROUNDS = 10;
-type PendingVote = {
-  id: string;
-  drep: string;
-  actionId: string;
-  vote: string;
-  at: Date;
-};
 
 const digest = (text: string) =>
   createHash('sha256').update(text).digest('hex');
@@ -92,9 +74,6 @@ export class AdderNotifications {
     // Explicit token: a Pick<> type emits Object, which Nest cannot resolve.
     @Inject(VotingCenterNotices)
     private readonly notices: Pick<VotingCenterNotices, 'rollback'>,
-    @Optional()
-    @Inject(VoteLabels)
-    private readonly labels: VoteLabelReader = noVoteLabels,
   ) {
     this.telegram = new ChatLinks(db, 'telegram');
     this.discord = new ChatLinks(db, 'discord');
@@ -104,7 +83,6 @@ export class AdderNotifications {
   private readonly telegram: ChatLinks;
   private readonly discord: ChatLinks;
   private readonly signal: ChatLinks;
-  private notifying = false;
 
   enabled() {
     return this.runtimeConfig.isEnabled('adder-notifications');
@@ -146,7 +124,6 @@ export class AdderNotifications {
       throw new BadRequestException('Invalid Adder event');
     }
     const payloadDigest = digest(JSON.stringify(input));
-    let fresh = false;
     await this.db.transaction(async (db) => {
       await db.query(NOTIFICATION_LOCK);
       const previous: { digest: string }[] = await db.query(
@@ -204,10 +181,10 @@ export class AdderNotifications {
       if (!projected.size) return;
       const all = [...projected.values()];
       // One statement per table keeps the global lock short for multi-vote transactions.
-      const inserted: { id: string }[] = await db.query(
+      await db.query(
         `INSERT INTO notification_adder_vote (id, block_hash, slot, drep, action_id, vote, block_at)
         SELECT * FROM unnest($1::text[], $2::text[], $3::bigint[], $4::text[], $5::text[], $6::text[], $7::timestamptz[])
-        ON CONFLICT DO NOTHING RETURNING id`,
+        ON CONFLICT DO NOTHING`,
         [
           all.map((vote) => vote.id),
           all.map((vote) => vote.blockHash),
@@ -218,100 +195,7 @@ export class AdderNotifications {
           all.map((vote) => vote.at),
         ],
       );
-      fresh = inserted.length > 0;
     });
-    // Names and titles are read outside the transaction; the worker retries anything left.
-    if (fresh)
-      await this.notifyFollowers().catch(() => {
-        // Accepted votes are stored; the worker tells followers on its next tick.
-      });
-  }
-
-  /**
-   * Tells followers about stored votes not yet notified, oldest first, naming the DRep
-   * and the action. The labels are read with no lock held; the notices and the done
-   * mark are written together, so a vote is notified once.
-   */
-  async notifyFollowers(): Promise<number> {
-    if (!this.enabled()) return 0;
-    const pending: PendingVote[] = await this.db.query(
-      `SELECT id, drep, action_id AS "actionId", vote, coalesce(block_at, now()) AS at
-      FROM notification_adder_vote WHERE followers_done_at IS NULL
-      ORDER BY slot, id LIMIT $1`,
-      [FOLLOWER_BATCH],
-    );
-    if (!pending.length) return 0;
-    const { names, titles } = await this.labels.read(
-      pending.map((vote) => vote.drep),
-      pending.map((vote) => vote.actionId),
-    );
-    const notices = pending.map((vote) => ({
-      vote,
-      notice: followedVoteNotice({
-        drepId: vote.drep,
-        drepName: names.get(vote.drep),
-        vote: vote.vote,
-        actionId: vote.actionId,
-        actionTitle: titles.get(vote.actionId.toLowerCase()),
-      }),
-    }));
-    const origin = siteOrigin(this.config);
-    await this.db.transaction(async (db) => {
-      await db.query(NOTIFICATION_LOCK);
-      const claimed: { id: string }[] = await db.query(
-        `WITH done AS (UPDATE notification_adder_vote SET followers_done_at = now()
-        WHERE id = ANY($1::text[]) AND followers_done_at IS NULL RETURNING id)
-        SELECT id FROM done`,
-        [pending.map((vote) => vote.id)],
-      );
-      const ids = new Set(claimed.map(({ id }) => id));
-      const fresh = notices.filter(({ vote }) => ids.has(vote.id));
-      if (!fresh.length) return;
-      const voteIds = fresh.map(({ vote }) => vote.id);
-      const dreps = fresh.map(({ vote }) => vote.drep);
-      const contents = fresh.map(({ notice }) => notice.content);
-      await db.query(
-        `INSERT INTO notification (recipient, "dedupeKey", title, message, "createdAt", content)
-        SELECT s.recipient, 'adder:' || v.id, v.title, v.message, v.at, v.content
-        FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::timestamp[], $6::jsonb[])
-          AS v(id, drep, title, message, at, content)
-        JOIN notification_subscription s ON s.drep = v.drep
-        WHERE ${preferenceAllows('s.recipient', followedVote, 'site')}
-        ON CONFLICT (recipient, "dedupeKey") DO NOTHING`,
-        [
-          voteIds,
-          dreps,
-          fresh.map(({ notice }) => notice.title),
-          fresh.map(({ notice }) => notice.message),
-          fresh.map(({ vote }) => vote.at),
-          contents.map((content) => JSON.stringify(content)),
-        ],
-      );
-      const chat = (channel: ChatChannel) =>
-        fresh.map(({ notice }) => chatText(notice, channel, origin));
-      await this.telegram.queue(db, voteIds, dreps, chat('telegram'), contents);
-      // Without a full configuration no worker sends or parks a channel's jobs, so
-      // queueing them would only grow the table.
-      if (discordConfig(this.config))
-        await this.discord.queue(db, voteIds, dreps, chat('discord'), contents);
-      if (signalConfig(this.config))
-        await this.signal.queue(db, voteIds, dreps, chat('signal'), contents);
-    });
-    return pending.length;
-  }
-
-  @Interval(15_000)
-  async notifyFollowersTick() {
-    if (this.notifying) return;
-    this.notifying = true;
-    try {
-      for (let round = 0; round < FOLLOWER_ROUNDS; round++)
-        if ((await this.notifyFollowers()) < FOLLOWER_BATCH) break;
-    } catch {
-      // The votes stay pending for the next tick.
-    } finally {
-      this.notifying = false;
-    }
   }
 
   /** The owner-facing actions of one registered chat channel. */

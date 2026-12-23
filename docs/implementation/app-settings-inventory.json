@@ -615,7 +615,7 @@
         "backend/src/constitution/constitution-texts.service.ts",
         "packages/action-surveys/src/metadata-fetcher.ts",
         "backend/src/ipfs/ipfs.service.ts",
-        "backend/src/notifications/voting-center-notices.ts",
+        "packages/governance-core/src/notifications/voting-center-notices.ts",
         "queue-backend/src/blockfrost/blockfrost.service.ts"
       ],
       "scope": "Preview and Mainnet",
@@ -855,11 +855,11 @@
         "frontend/scripts/entrypoint.sh",
         "packages/action-surveys/src/transaction-attribution.contract.ts"
       ],
-      "scope": "Mainnet backend and frontend transaction builders",
+      "scope": "Mainnet backend, queue and frontend transaction builders",
       "default": "Unset: Mainnet transactions carry no app tag. Preview always tags.",
       "unset": "Off unless exactly true.",
-      "timing": "Backend reads per transaction build; the frontend value is substituted at container start (build_frontend always adds its token; the entrypoint defaults it to false).",
-      "coupling": "Set both keys together so wallet-built (DRep registration, retirement) and backend-built (votes, team votes, surveys) transactions are attributed alike.",
+      "timing": "Backend and queue read per transaction build; the frontend value is substituted at container start (build_frontend always adds its token; the entrypoint defaults it to false).",
+      "coupling": "Set both keys together so wallet-built (DRep registration, retirement) and backend-built (votes, team votes) and queue-built (surveys) transactions are attributed alike.",
       "risk": "Adds 16940 metadata (app and schema version only) to Mainnet transactions, a few bytes of extra fee each.",
       "owner": "Governance transactions",
       "disposition": "deploy-managed",

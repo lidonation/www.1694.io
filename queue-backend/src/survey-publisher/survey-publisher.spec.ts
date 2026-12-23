@@ -1,3 +1,4 @@
+import { PrivateKey } from '@emurgo/cardano-serialization-lib-nodejs';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import type Redis from 'ioredis';
@@ -95,6 +96,30 @@ test.each([undefined, ''])(
     });
   },
 );
+
+test.each([
+  ['key', { VOTING_CENTER_PLATFORM_PAYMENT_KEY: 'not-a-key' }],
+  [
+    'network',
+    {
+      CARDANO_NETWORK: 'preprod',
+      VOTING_CENTER_PLATFORM_PAYMENT_KEY:
+        PrivateKey.generate_ed25519().to_bech32(),
+    },
+  ],
+])('an invalid wallet %s fails the run and says so', async (_, settings) => {
+  const publisher = new SurveyPublisher(
+    null,
+    new ConfigService({ CARDANO_NETWORK: 'preview', ...settings }),
+    null,
+    null,
+    null,
+    null,
+  );
+  await expect(publisher.publish()).rejects.toThrow(
+    'Survey publication failed: VOTING_CENTER_PLATFORM_PAYMENT_KEY or CARDANO_NETWORK is not valid',
+  );
+});
 
 const cluster = new ConfigService({
   IPFS_CLUSTER_API_URL: 'http://cluster:9094',

@@ -8,7 +8,7 @@
 
 ## Publisher
 
-> Since #809 the publisher is a queue job. It publishes wherever the platform wallet is set; see [the runbook](../runbooks/survey-publishing.md); a deferred run is now a failed job or a skipped one with its reason.
+> Since #809 the publisher is a queue job. It publishes wherever the platform wallet is set ([runbook](../runbooks/survey-publishing.md)). A deferred run is now a failed job, or a skipped one with its reason.
 
 Set `backend.votingCenterWalletSecret` in the network's Helm values (unset by default). First enable and catch up the #574 index from before any linked definitions, check the #575 wallet Secret and confirm IPFS cluster writes work. Migrations run before backend startup. Without the wallet, nothing is published.
 

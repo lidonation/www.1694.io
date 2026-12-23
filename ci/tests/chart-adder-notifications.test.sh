@@ -33,14 +33,8 @@ check_network() {
     grep -A5 "name: $key" "$scratch/on" | grep -q "name: \"www-1694-notifications-$network\""
     grep -A5 "name: $key" "$scratch/on" | grep -q 'optional: true'
   done
-  # The queue pods send the messages (#810): they hold the bot tokens and the link origin,
-  # and nothing that only linking or the Adder webhook needs.
-  awk '/^# Source: /{on=($3=="www-1694/templates/deployment.queue.yaml")} on' "$scratch/on" > "$scratch/queue"
-  [ "$(grep -Eo 'name: (ADDER_NETWORK|ADDER_NOTIFICATION_WEBHOOK|NOTIFICATION_)[A-Z_]*' "$scratch/queue" | sort | xargs)" = \
-    'name: NOTIFICATION_DISCORD_BOT_TOKEN name: NOTIFICATION_SITE_ORIGIN name: NOTIFICATION_TELEGRAM_BOT_TOKEN' ]
-  grep -A1 'name: NOTIFICATION_SITE_ORIGIN' "$scratch/queue" | grep -q "value: \"$site\""
-  grep -A4 'name: NOTIFICATION_TELEGRAM_BOT_TOKEN' "$scratch/queue" | grep -q "name: \"www-1694-notifications-$network\""
-  grep -A5 'name: NOTIFICATION_DISCORD_BOT_TOKEN' "$scratch/queue" | grep -q 'optional: true'
+  # The webhook's own settings stay with the backend; the queue jobs share the channel settings (#811).
+  [ "$(awk '/^# Source: /{source=$3} /name: (ADDER_NETWORK|ADDER_NOTIFICATION_WEBHOOK|NOTIFICATION_TELEGRAM_WEBHOOK)/{print source}' "$scratch/on" | sort -u)" = 'www-1694/templates/deployment.backend.yaml' ]
 }
 
 check_network preview 2 https://preview.1694.io -f chart/values.contabo.yaml

@@ -4,13 +4,13 @@ import { chatText } from './shared/chat-text';
 import {
   commentOnNoteNotification,
   notePublicationNotification,
+  proposalVoteNotification,
   reactionToCommentNotification,
   reactionToNoteNotification,
   replyToCommentNotification,
 } from './interaction-notifications';
 import en from './shared/messages/en';
 import { renderNotice, type NoticeContent } from './shared/notice-content';
-import { NotificationsService } from './notifications.service';
 import { followedVoteNotice, renderNotices } from './voting-center-notices';
 import type { VotingCenterNoticeEvent } from './voting-center-notice.contract';
 
@@ -120,12 +120,7 @@ const events: VotingCenterNoticeEvent[] = [
   moved(1, 2, 609),
 ];
 const proposalVote = (choice: string, title?: string) =>
-  NotificationsService.prototype.newVoteOnProposalNotification(
-    1e12,
-    'drep1',
-    choice,
-    title,
-  );
+  proposalVoteNotification(1e12, 'drep1', choice, title);
 const followed = { drepId: 'drep1abc', vote: 'Abstain', actionId };
 const contents: NoticeContent[] = [
   ...events.flatMap((event) =>

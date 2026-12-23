@@ -29,6 +29,7 @@ import { BullBoardModule } from '@bull-board/nestjs';
 import { ExpressAdapter } from '@bull-board/express';
 import { QueuesModule } from './queues/queues.module';
 import { BlockfrostModule } from './blockfrost/blockfrost.module';
+import { NoticesModule } from './notices/notices.module';
 import { SurveyPublisherModule } from './survey-publisher/survey-publisher.module';
 import { OgImagesModule } from './og-images/og-images.module';
 import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
@@ -49,6 +50,7 @@ import {
     BlockfrostModule,
     BudgetUpstreamModule,
     OgImagesModule,
+    NoticesModule,
     SurveyPublisherModule,
     BullModule.forRootAsync({
       inject: [ConfigService],

@@ -5,18 +5,7 @@ import {
 } from 'src/governance/gateway-actions';
 import { anchorText } from './action-text';
 import type { IndexedAction } from './governance-action-record.sql';
-import {
-  governanceActionTypes,
-  type GovernanceActionType,
-} from './governance-actions.schemas';
-
-/** The ledger's action type name to the public slug. */
-export const publicActionType = new Map(
-  Object.entries(governanceActionTypes).map(([slug, stored]) => [
-    stored as string,
-    slug as GovernanceActionType,
-  ]),
-);
+import { publicActionType } from './governance-actions.schemas';
 
 const INT4_MAX = 2147483647;
 

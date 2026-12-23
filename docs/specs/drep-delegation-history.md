@@ -53,11 +53,8 @@ delegation history route from infrastructure #128.
 - Event `drep-delegation` ("Delegators join or leave you"), role `drep`,
   channels `site`, `telegram`, `discord`, each switchable.
 - Notice kind `DelegationChanged`, mapped to `drep-delegation`.
-- Producer `DRepDelegationNotices` (backend, `@Interval` every 15 minutes, under
-  the `adder-notifications` switch, like the other Voting Center notice
-  producers). It runs in the backend rather than `queue-backend` because the
-  notice pipeline (`VotingCenterNotices.accept`, preferences, chat fan-out)
-  lives there.
+- Producer `DRepDelegationNotices`: a queue job every 15 minutes
+  ([notice jobs](notice-jobs-queue.md)), under the `adder-notifications` switch.
 - Recipients: identities in `notification_recipient` with role `drep` and a
   valid DRep ID, unless they switched the event off on all three channels.
   Followers of a DRep are not notified (product decision, 2026-12-19).
@@ -67,7 +64,8 @@ delegation history route from infrastructure #128.
   epoch, take rows with `slot > through_slot` (all at or before the new
   checkpoint), and in one transaction under `NOTIFICATION_LOCK` move the cursor
   with a compare-and-swap and accept one notice. A failed read (including
-  `503`) or a cut walk holds the cursor. Retries and concurrent runs never
+  `503`) holds the cursor and fails the job. A cut walk skips that batch and
+  fails the job once. Retries and concurrent runs never
   duplicate: the cursor swap claims the batch, and the dedupe key is
   `drep-delegation:{afterSlot}:{throughSlot}`.
 - Copy: "3 delegators joined with ₳120k, 1 delegator left with ₳4k in epoch

@@ -47,6 +47,10 @@ export class Notification extends BaseImmutableEntity {
   @Column({ type: 'text', nullable: true })
   dedupeKey: string | null;
 
+  /** The vote a signer's `proposalVote` notice is about; unique per recipient. */
+  @Column({ type: 'text', nullable: true })
+  voteKey: string | null;
+
   @Column({ type: 'integer', nullable: true })
   epoch: number | null;
 

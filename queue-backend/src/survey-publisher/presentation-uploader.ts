@@ -21,13 +21,13 @@ export class PresentationUploader {
     const form = new FormData();
     form.append('file', new Blob([new Uint8Array(document)]), 'attachment');
     // Keep only the reason: the HTTP error carries the cluster password.
-    const added = await addToCluster(this.http, cluster, form).catch(
-      (error: unknown) => gatewayFailureReason(error),
+    const { cid } = await addToCluster(this.http, cluster, form).catch(
+      (error: unknown) => {
+        throw new Error(`IPFS upload failed: ${gatewayFailureReason(error)}`);
+      },
     );
-    if (typeof added === 'string')
-      throw new Error(`IPFS upload failed: ${added}`);
-    if (!/^[a-zA-Z0-9]{32,100}$/.test(added.cid))
+    if (!/^[a-zA-Z0-9]{32,100}$/.test(cid))
       throw new Error('Invalid presentation CID');
-    return added.cid;
+    return cid;
   }
 }

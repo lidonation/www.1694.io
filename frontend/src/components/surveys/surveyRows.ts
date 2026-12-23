@@ -78,8 +78,14 @@ export function surveySealedUntil(row: SurveyListRow) {
   );
 }
 
-export const surveyValidLinks = (row: SurveyListRow) =>
-  row.linked_actions.filter((link) => link.valid).length;
+/** Actions that name the survey, plus the action a platform poll names itself. */
+export const surveyLinkCount = (row: SurveyListRow) =>
+  new Set([
+    ...row.linked_actions
+      .filter((link) => link.valid)
+      .map((link) => `${link.tx_hash}#${link.index}`),
+    ...(row.action_ref ? [row.action_ref] : []),
+  ]).size;
 
 export const surveyRowKey = (row: SurveyListRow) =>
   `${row.tx_hash}#${row.survey_index}`;
