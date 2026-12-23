@@ -1,9 +1,9 @@
 #!/bin/sh
-# helm template tests for the og-images queue monitoring (#802): the queue
-# PodMonitor and the failed-render, lag and missing-metrics alerts.
+# helm template tests for the queue monitoring (#802, #807): the queue PodMonitor
+# and the failed, lag, overdue and missing-metrics alerts for every queue.
 # No cluster access required.
 #
-# Usage: sh ci/tests/chart-og-monitoring.test.sh   (set HELM to pick helm)
+# Usage: sh ci/tests/chart-queue-monitoring.test.sh   (set HELM to pick helm)
 set -eu
 here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 chart_src="$here/../../chart"
@@ -51,27 +51,34 @@ for env in preview production; do
     && grep -q 'port: queue' "$tmp/mon" \
     && grep -q 'path: /metrics' "$tmp/mon"; then pass; else fail "$env: queue PodMonitor missing or mis-targeted"; fi
 
-  if grep -q 'kind: PrometheusRule' "$tmp/mon"; then pass; else fail "$env: og-images PrometheusRule missing"; fi
-  for alert in Www1694OgImagesRenderFailed Www1694OgImagesQueueLag Www1694OgImagesMetricsMissing; do
+  if grep -q 'kind: PrometheusRule' "$tmp/mon"; then pass; else fail "$env: queue PrometheusRule missing"; fi
+  for alert in Www1694QueueJobsFailed Www1694QueueLag Www1694RecurringJobOverdue Www1694QueueMetricsMissing; do
     if grep -q "alert: $alert" "$tmp/mon"; then pass; else fail "$env: alert $alert missing"; fi
   done
 
   # Every expression is scoped to this release's namespace.
   if grep -E '^\s+expr:' "$tmp/mon" | grep -v "namespace=\"$ns\"" > /dev/null; then
-    fail "$env: an og-images alert is not scoped to namespace $ns"
+    fail "$env: a queue alert is not scoped to namespace $ns"
   else pass; fi
 
   # Every replica reports the same queue-wide figures: aggregate with max, never sum.
   if grep -E '^\s+expr:' "$tmp/mon" | grep -q 'sum('; then
-    fail "$env: og-images alerts sum replicas that report the same queue"
+    fail "$env: queue alerts sum replicas that report the same figures"
   else pass; fi
-  if grep -A6 'alert: Www1694OgImagesRenderFailed' "$tmp/mon" | grep -q 'increase(og_images_failed_total'; then pass; else fail "$env: failed alert must watch og_images_failed_total increase"; fi
-  if grep -A6 'alert: Www1694OgImagesQueueLag' "$tmp/mon" | grep -q 'og_images_lag_seconds'; then pass; else fail "$env: lag alert must watch og_images_lag_seconds"; fi
-  if grep -A6 'alert: Www1694OgImagesMetricsMissing' "$tmp/mon" | grep -q 'absent(og_images_lag_seconds'; then pass; else fail "$env: missing-metrics alert must use absent()"; fi
+  # $1 = alert, $2 = text its expression must hold
+  expects() {
+    if grep -A6 "alert: $1$" "$tmp/mon" | grep 'expr:' | grep -qF "$2"; then pass; else fail "$env: $1 must use $2"; fi
+  }
+  # Each alert names the queue it is about, so none is tied to one queue.
+  expects Www1694QueueJobsFailed 'max by (queue) (increase(queue_failed_total{'
+  expects Www1694QueueLag 'max by (queue) (queue_lag_seconds{'
+  expects Www1694RecurringJobOverdue 'time() - max by (queue, schedule) (recurring_job_last_success_timestamp_seconds{'
+  expects Www1694RecurringJobOverdue '2 * max by (queue, schedule) (recurring_job_longest_gap_seconds{'
+  expects Www1694QueueMetricsMissing 'absent(queue_lag_seconds{'
 done
 
 render preview --set queue.monitoring.enabled=false
-if grep -q 'Www1694OgImages' "$tmp/out-preview.yaml"; then fail "queue.monitoring.enabled=false still renders the og-images alerts"; else pass; fi
+if grep -q 'Www1694Queue' "$tmp/out-preview.yaml"; then fail "queue.monitoring.enabled=false still renders the queue alerts"; else pass; fi
 
 # Images in every site language are drawn for Mainnet only.
 render preview
@@ -88,5 +95,5 @@ for env in preview production; do
   if [ "$got" = "false" ]; then pass; else fail "$env: OG_CLEANUP_DELETES_ENABLED is '$got', want 'false'"; fi
 done
 
-echo "chart-og-monitoring: $count checks, $failures failures"
+echo "chart-queue-monitoring: $count checks, $failures failures"
 exit "$([ "$failures" -eq 0 ] && echo 0 || echo 1)"

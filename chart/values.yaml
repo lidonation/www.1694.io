@@ -167,7 +167,7 @@ queue:
   ogCleanupDeletesEnabled: false
   intersectProposalModuleUrl: https://hydra-voting.intersectmbo.org/api/v0
   replicaCount: 2
-  # PodMonitor + og-images PrometheusRule (templates/queue.monitoring.yaml).
+  # PodMonitor + queue PrometheusRule (templates/queue.monitoring.yaml).
   monitoring:
     enabled: true
   labels:

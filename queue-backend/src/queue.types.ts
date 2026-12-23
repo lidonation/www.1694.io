@@ -7,10 +7,6 @@ export enum Queues {
   BUDGET_UPSTREAM_VOTERS = 'budget-upstream-voters',
 }
 
-export enum JobTypes {
-  BUDGET_SNAPSHOTS = 'budget-snapshots-job',
-}
-
 /** Queues that synced chain data; their schedulers are removed on boot. */
 export const RETIRED_QUEUES = [
   'stake-sync',
