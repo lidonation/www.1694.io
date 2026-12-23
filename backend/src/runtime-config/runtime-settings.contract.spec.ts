@@ -75,7 +75,7 @@ describe('allowlist coverage', () => {
   test('keeps the CMS copy of the contract identical', () => {
     const read = (path: string) => readFileSync(join(repo, path), 'utf8');
     expect(read('cms/src/runtime-settings.contract.ts')).toBe(
-      read('backend/src/runtime-config/runtime-settings.contract.ts'),
+      read('packages/runtime-config/src/runtime-settings.contract.ts'),
     );
   });
 

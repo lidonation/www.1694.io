@@ -90,6 +90,7 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Queue backend ready for recurring jobs (#806, in review)**: the scheduler takes intervals as well as cron patterns, runs each scheduled queue one job at a time across pods and clears dropped schedules. Queue pods read live settings from the shared `packages/runtime-config`, and the CMS and signal-cli network policies admit them. No job has moved yet (#809 to #814). See [the queue backend README](../queue-backend/README.md#recurring-jobs).
 - **OG backfill and monitoring (#802, in review)**: `backfill-og-images` queues a spaced render of every public object of every OG type; queue-backend `/metrics` and a PodMonitor feed alerts on failed renders, queue lag and missing metrics. Running the backfill per network and the X, Telegram, Discord, Slack and LinkedIn preview checks remain operator steps. See [OG images](og-images.md).
 - **OG images per language (#802 follow-up, in review)**: every OG type and the learn artwork is drawn in all six site languages, and each page links its own. Draft translations wait on native review; existing objects need a backfill after release. See [OG images](og-images.md#languages).
 

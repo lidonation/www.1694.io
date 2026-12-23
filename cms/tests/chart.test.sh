@@ -52,6 +52,7 @@ render preview $runtime > "$scratch/runtime"
 ! grep -q 'ingress: \[\]' "$scratch/runtime" || exit 1
 grep -q 'kubernetes.io/metadata.name: "voltaire-preview"' "$scratch/runtime"
 grep -q 'matchLabels: {"app":"nestjs","service":"backend"}' "$scratch/runtime"
+! grep -q '"service":"queue"' "$scratch/runtime" || exit 1
 [ "$(grep -c 'name: RUNTIME_CONFIG_READ_TOKEN' "$scratch/runtime")" -eq 1 ]
 awk '/- name: payload$/{inside=1} inside && /RUNTIME_CONFIG_NETWORK/{found=1} END{exit !found}' "$scratch/runtime"
 ! grep -q 'RUNTIME_CONFIG' "$scratch/preview" || exit 1
@@ -65,6 +66,16 @@ render preview $runtime --set runtimeConfig.observerService=app-backend --set ru
 grep -q 'http://app-backend.voltaire-preview.svc.cluster.local' "$scratch/observer"
 grep -q 'port: 8000, protocol: TCP' "$scratch/observer"
 grep -q 'key: RUNTIME_CONFIG_PROMOTION_PRIVATE_KEY' "$scratch/observer"
+# Each environment admits the queue pods to the settings port only; the CMS still
+# observes the backend alone.
+for env in preview production; do
+  render "$env" -f "chart/values.$env.yaml" --set runtimeConfig.readTokenSecret=runtime-read > "$scratch/queue"
+  queue_rules=$(awk '/^kind: /{policy=($2=="NetworkPolicy")} /^  egress:/{policy=0} policy' "$scratch/queue" |
+    awk '/- from:/{on=0} /matchLabels: {"app":"nestjs","service":"queue"}/{on=1} on && /port:/')
+  [ "$queue_rules" = '        - {port: 3000, protocol: TCP}' ]
+  [ "$(grep -c '"service":"queue"' "$scratch/queue")" -eq 1 ]
+  grep -q 'port: 8000, protocol: TCP' "$scratch/queue"
+done
 # shellcheck disable=SC2086
 render production $runtime --set runtimeConfig.network=mainnet --set runtimeConfig.promotionKeySecret=promotion-verify > "$scratch/promote"
 grep -q 'key: RUNTIME_CONFIG_PROMOTION_PUBLIC_KEY' "$scratch/promote"

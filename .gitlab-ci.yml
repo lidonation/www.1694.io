@@ -137,13 +137,13 @@ cache:
         - backend/src/common/transaction-attribution.contract.ts
         - backend/src/attachment/upload-contract.ts
         - backend/src/interactions/source-ceiling.ts
-        - backend/src/runtime-config/runtime-settings.contract.ts
         - backend/src/action-surveys/cip179-answers.contract.ts
         - backend/src/funding-groups/data/catalogue.json
         - backend/src/funding-groups/data/catalogue-v2.json
         # Shared OG formatters and type names (#803), imported directly.
         - packages/og-kit/src/format.ts
         - packages/og-queue/src/og-types.ts
+        - packages/runtime-config/src/runtime-settings.contract.ts
       interruptible: false
 
 .backend_build_rules:
@@ -230,7 +230,6 @@ cache:
         - backend/src/common/transaction-attribution.contract.ts
         - backend/src/attachment/upload-contract.ts
         - backend/src/interactions/source-ceiling.ts
-        - backend/src/runtime-config/runtime-settings.contract.ts
         - backend/src/action-surveys/cip179-answers.contract.ts
         - backend/src/funding-groups/data/catalogue.json
         - backend/src/funding-groups/data/catalogue-v2.json
@@ -968,6 +967,7 @@ test_cardano_quota:
     - pnpm --dir queue-backend exec ts-node test/quota.integration.ts
     - pnpm --dir queue-backend exec ts-node test/quota-bullmq.integration.ts
     - pnpm --dir queue-backend exec ts-node test/og-dedupe.integration.ts
+    - pnpm --dir queue-backend exec ts-node test/recurring-jobs.integration.ts
   rules: *test_rules
 
 # Frontend checks are independent of image builds and deployment services.

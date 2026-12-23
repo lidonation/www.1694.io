@@ -153,8 +153,8 @@ spec:
       protocol: TCP
 {{- if .Values.networkPolicy.enabled }}
 ---
-# The daemon has no authentication: only the backend may reach it. It needs DNS
-# and the public Signal service, nothing else in-cluster.
+# The daemon has no authentication: only the backend and queue pods may reach it.
+# It needs DNS and the public Signal service, nothing else in-cluster.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -172,6 +172,10 @@ spec:
             matchLabels:
               app: "nestjs"
               service: "{{ .Values.backend.labels.service }}"
+        - podSelector:
+            matchLabels:
+              app: "nestjs"
+              service: "{{ .Values.queue.labels.service }}"
       ports:
         - port: 8080
           protocol: TCP

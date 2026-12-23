@@ -33,6 +33,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SHARED = [
   { from: "packages/http-client/src", to: "src/common/http/shared" },
   { from: "packages/og-queue/src", to: "src/og-images/queue" },
+  // Live settings from the private CMS (#727); the queue backend reads them too (#806).
+  { from: "packages/runtime-config/src", to: "src/runtime-config/shared" },
   // OG component kit (#803); only the renderer uses it.
   { from: "packages/og-kit/src", to: "src/og-images/kit", apps: ["queue-backend"] },
   {

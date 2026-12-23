@@ -33,7 +33,8 @@ check_network() {
     grep -A5 "name: $key" "$scratch/on" | grep -q "name: \"www-1694-notifications-$network\""
     grep -A5 "name: $key" "$scratch/on" | grep -q 'optional: true'
   done
-  [ "$(awk '/^# Source: /{source=$3} /name: (ADDER_|NOTIFICATION_TELEGRAM_|NOTIFICATION_DISCORD_)/{print source}' "$scratch/on" | sort -u)" = 'www-1694/templates/deployment.backend.yaml' ]
+  # The on/off switch reaches the queue pods as a live setting (#806); credentials do not.
+  [ "$(awk '/^# Source: /{source=$3} /name: (ADDER_NETWORK|ADDER_NOTIFICATION_WEBHOOK|NOTIFICATION_TELEGRAM_|NOTIFICATION_DISCORD_)/{print source}' "$scratch/on" | sort -u)" = 'www-1694/templates/deployment.backend.yaml' ]
 }
 
 check_network preview 2 https://preview.1694.io -f chart/values.contabo.yaml
@@ -152,9 +153,10 @@ check_signal() {
   done
   grep -A4 'name: SIGNAL_NUMBER' "$scratch/signal-cli" | grep -q "name: \"www-1694-notifications-$network\""
   grep -A4 'name: SIGNAL_NUMBER' "$scratch/signal-cli" | grep -q 'key: NOTIFICATION_SIGNAL_NUMBER'
-  # The daemon has no authentication: only the backend may reach it.
+  # The daemon has no authentication: only the backend and queue pods may reach it.
   grep -q 'kind: NetworkPolicy' "$scratch/signal-cli"
-  grep -A6 '  ingress:' "$scratch/signal-cli" | grep -q 'service: "backend"'
+  callers=$(awk '/^  ingress:/{on=1} /^  egress:/{on=0} on && /service:/{print $2}' "$scratch/signal-cli" | xargs)
+  [ "$callers" = 'backend queue' ]
   if grep -Eq 'NOTIFICATION_TELEGRAM_|NOTIFICATION_DISCORD_|ADDER_NOTIFICATION_WEBHOOK_SECRET' "$scratch/signal-cli"; then
     echo "$network signal-cli must get only its number" >&2
     exit 1

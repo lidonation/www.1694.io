@@ -31,7 +31,6 @@ COPY backend/src/common/drep-timeline.contract.ts /backend/src/common/drep-timel
 COPY backend/src/attachment/upload-contract.ts /backend/src/attachment/upload-contract.ts
 COPY backend/src/interactions/source-ceiling.ts /backend/src/interactions/source-ceiling.ts
 COPY backend/src/action-surveys/cip179-answers.contract.ts /backend/src/action-surveys/cip179-answers.contract.ts
-COPY backend/src/runtime-config/runtime-settings.contract.ts /backend/src/runtime-config/runtime-settings.contract.ts
 COPY backend/src/common/transaction-attribution.contract.ts /backend/src/common/transaction-attribution.contract.ts
 # Proposal contract tests also participate in the production TypeScript check.
 COPY backend/src/funding-groups/data/catalogue.json /backend/src/funding-groups/data/catalogue.json
@@ -41,6 +40,8 @@ COPY docs/specs/ui-ux/assets/tokens.json /docs/specs/ui-ux/assets/tokens.json
 # Formatters and OG type names shared with the OG renderer (#803).
 COPY packages/og-kit/src/format.ts /packages/og-kit/src/format.ts
 COPY packages/og-queue/src/og-types.ts /packages/og-queue/src/og-types.ts
+# Runtime settings contract shared with the backends and the CMS (#727).
+COPY packages/runtime-config/src/runtime-settings.contract.ts /packages/runtime-config/src/runtime-settings.contract.ts
 
 ENV NEXT_TELEMETRY_DISABLED=1
 # next build exhausts Node's default heap (~2GB in a memory-limited build
