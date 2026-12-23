@@ -30,6 +30,14 @@ function walkBatch(from: 'ballot' | 'fee' = 'ballot') {
   });
 }
 
+/** The transaction builder sits in the ballot section, which starts collapsed. */
+function openReview() {
+  cy.contains('button', 'Review ballot', { timeout: 15000 }).click();
+  cy.contains('button', 'Review and sign', { timeout: 15000 })
+    .should('be.enabled')
+    .click();
+}
+
 describe('DRep batch voting', () => {
   it('follows the first five votes when transaction two is declined and retries only the final three', () => {
     const first = hash(99);
@@ -151,9 +159,7 @@ describe('DRep batch voting', () => {
     cy.contains('button', 'Cast votes').click();
     // Without a connected DRep wallet the Voting Center defaults to offline signing.
     cy.contains('button', 'Sign with your browser wallet').click();
-    cy.contains('button', 'Review and sign', { timeout: 15000 })
-      .should('be.enabled')
-      .click();
+    openReview();
     walkBatch();
     cy.screenshot('batch-voting-setup');
     cy.contains('button', 'Review transactions').click();
@@ -182,9 +188,7 @@ describe('DRep batch voting', () => {
     );
     cy.contains('a', 'Back to your ballot').click();
     cy.contains('button', 'Sign with your browser wallet').click();
-    cy.contains('button', 'Review and sign', { timeout: 15000 })
-      .should('be.enabled')
-      .click();
+    openReview();
     walkBatch();
     cy.contains('button', 'Review transactions').click();
     cy.get('[data-batch-group="1"] li', { timeout: 15000 }).should(

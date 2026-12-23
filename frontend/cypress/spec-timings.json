@@ -20,6 +20,7 @@
   "SEO/footerNetwork.cy.ts": 15,
   "SEO/publicResponses.cy.ts": 13,
   "Shell/systemPages.cy.ts": 11,
+  "Surveys/confirmation.cy.ts": 40,
   "Surveys/states.cy.ts": 11,
   "Voters/overview.cy.ts": 21,
   "WalletConnection/profileSubmission.cy.ts": 18
