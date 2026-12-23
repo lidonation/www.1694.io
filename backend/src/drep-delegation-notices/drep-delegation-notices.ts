@@ -10,7 +10,7 @@ import {
   type DelegationEvent,
 } from '../governance/gateway-drep-delegations';
 import { gatewayFailureReason } from '../governance/gateway-failure';
-import { NOTIFICATION_LOCK } from '../notifications/notification-lock';
+import { NOTIFICATION_LOCK } from '../notifications/shared/notification-lock';
 import { NOTIFICATION_CHANNELS } from '../notifications/notification-preferences';
 import type { DelegationTally } from '../notifications/voting-center-notice.contract';
 import { VotingCenterNotices } from '../notifications/voting-center-notices';

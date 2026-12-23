@@ -1,7 +1,9 @@
-import { z } from 'zod';
+import type { MessageLocale } from '../notifications/shared/message-locale';
 
-export const messageLocaleSchema = z.enum(['en', 'de', 'ja', 'sw', 'vi', 'zh']);
-export type MessageLocale = z.infer<typeof messageLocaleSchema>;
+export {
+  messageLocaleSchema,
+  type MessageLocale,
+} from '../notifications/shared/message-locale';
 
 export const messageFields = {
   claim_review_started: ['date', 'email'],

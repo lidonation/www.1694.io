@@ -36,6 +36,8 @@ const SHARED = [
   { from: "packages/og-queue/src", to: "src/og-images/queue" },
   // Live settings from the private CMS (#727); the queue backend reads them too (#806).
   { from: "packages/runtime-config/src", to: "src/runtime-config/shared" },
+  // Chat channels, wording and links; the queue sends what the backend queues (#810).
+  { from: "packages/notifications/src", to: "src/notifications/shared" },
   // OG component kit (#803); only the renderer uses it.
   { from: "packages/og-kit/src", to: "src/og-images/kit", apps: ["queue-backend"] },
   {
@@ -52,8 +54,7 @@ const SHARED = [
   ...["de", "en", "ja", "sw", "vi", "zh"].map((locale) => ({
     from: `frontend/messages/${locale}.json`,
     pick: ["notificationMenu.notices", "notificationMenu.vote"],
-    module: `src/notifications/messages/${locale}.ts`,
-    apps: ["back-end"],
+    module: `src/notifications/shared/messages/${locale}.ts`,
   })),
 ];
 

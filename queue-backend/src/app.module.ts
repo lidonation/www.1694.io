@@ -31,6 +31,12 @@ import { QueuesModule } from './queues/queues.module';
 import { BlockfrostModule } from './blockfrost/blockfrost.module';
 import { OgImagesModule } from './og-images/og-images.module';
 import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
+import {
+  DiscordWorker,
+  SignalRepliesWorker,
+  SignalWorker,
+  TelegramWorker,
+} from './notifications/chat.workers';
 
 @Module({
   imports: [
@@ -86,6 +92,10 @@ import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
     BudgetUpstreamSyncWorker,
     BudgetUpstreamVotersStore,
     BudgetUpstreamVotersWorker,
+    TelegramWorker,
+    DiscordWorker,
+    SignalWorker,
+    SignalRepliesWorker,
   ],
 })
 export class AppModule {}

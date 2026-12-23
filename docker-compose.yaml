@@ -47,6 +47,7 @@ services:
       OG_SOURCE_API_URL: http://backend:8000
     volumes:
       - "./queue-backend:/app"
+      - "./frontend/messages:/frontend/messages:ro"
       - "./packages:/packages:ro"
       - "./scripts/sync-shared-packages.mjs:/scripts/sync-shared-packages.mjs:ro"
     ports:

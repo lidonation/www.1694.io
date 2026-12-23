@@ -1,5 +1,5 @@
 import { IntlMessageFormat } from 'intl-messageformat';
-import type { MessageLocale } from '../entity-messages/entity-message.contract';
+import type { MessageLocale } from './message-locale';
 import de from './messages/de';
 import en from './messages/en';
 import ja from './messages/ja';
@@ -67,7 +67,7 @@ export const plain = (value: string) =>
     .replace(/[\p{Cc}\p{Cs}]/gu, '')
     .trim();
 export const markdownText = (value: string) =>
-  plain(value).replace(/[!-/:-@\[-`{-~]/g, '\\$&');
+  plain(value).replace(/[!-/:-@[-`{-~]/g, '\\$&');
 
 // Written by people, so escaped in Markdown. Every other value is a code or a number.
 const FREE_TEXT = ['title', 'drep', 'text', 'action'];

@@ -5,6 +5,10 @@ export enum Queues {
   WALLET_LINK_PROOF = 'wallet-link-proof',
   BUDGET_UPSTREAM_SYNC = 'budget-upstream-sync',
   BUDGET_UPSTREAM_VOTERS = 'budget-upstream-voters',
+  TELEGRAM_MESSAGES = 'telegram-messages',
+  DISCORD_MESSAGES = 'discord-messages',
+  SIGNAL_MESSAGES = 'signal-messages',
+  SIGNAL_REPLIES = 'signal-replies',
 }
 
 /** Queues that synced chain data; their schedulers are removed on boot. */

@@ -5,16 +5,18 @@ import type { EntityManager } from 'typeorm';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
 import { ipfsGatewayRoot } from '../common/ipfs-gateway';
 import { SPONSORED_LIMIT } from '../voting-center-fees/fees.contract';
-import {
-  preferenceAllows,
-  preferenceEventOf,
-} from './notification-preferences';
-import { CHAT_CHANNELS, type ChatChannel } from './chat-channels';
-import { chatText } from './chat-text';
+import { preferenceEventOf } from './notification-preferences';
+import { preferenceAllows } from './shared/preference-allows';
+import { CHAT_CHANNELS, type ChatChannel } from './shared/chat-channels';
+import { chatText } from './shared/chat-text';
 import { discordConfig } from './discord';
-import { signalConfig } from './signal';
-import { plain, renderNotice, type NoticeContent } from './notice-content';
-import { siteOrigin } from './site-origin';
+import { signalConfig } from './shared/signal';
+import {
+  plain,
+  renderNotice,
+  type NoticeContent,
+} from './shared/notice-content';
+import { siteOrigin } from './shared/site-origin';
 import { noticeRecipient } from './voting-center-notice.contract';
 import type {
   Action,

@@ -50,7 +50,8 @@ const scheduler = (
   others: [string, ScheduledQueue][] = [],
 ) =>
   new JobSchedulerService(
-    new Map([
+    new Map<string, ScheduledQueue>([
+      ...schedules.map(({ queue: name }) => [name, queue()] as const),
       [Queues.BUDGET_SNAPSHOTS, budgetSnapshots],
       [Queues.WALLET_LINK_PROOF, walletLinkProof],
       [Queues.BUDGET_UPSTREAM_SYNC, budgetUpstreamSync],
@@ -76,11 +77,11 @@ describe('recurring jobs', () => {
         opener().open,
       ).scheduleRecurringJobs(),
     ).rejects.toThrow('Redis is down');
-    for (const { queue: name, id, pattern } of schedules)
+    for (const schedule of schedules)
       expect(runs.watch).toHaveBeenCalledWith(
-        name,
-        id,
-        expect.objectContaining({ pattern }),
+        schedule.queue,
+        schedule.id,
+        schedule,
       );
     expect(runs.forget).toHaveBeenCalledExactlyOnceWith(
       'wallet-link-proof',

@@ -16,47 +16,38 @@ import { z } from 'zod';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
 import { parseAdderGovernance } from './adder-event';
 import { canonicalSubscribedDrep } from './notification-subscriptions';
-import { preferenceAllows } from './notification-preferences';
 import { noticeRecipient } from './voting-center-notice.contract';
-import {
-  CHAT_SEND_TIMEOUT_MS,
-  NOTIFICATION_LOCK,
-  SIGNAL_RECEIVE_LOCK,
-} from './notification-lock';
-import { ChatDelivery, rateLimited } from './chat-delivery';
+import { NOTIFICATION_LOCK } from './shared/notification-lock';
+import { ChatLinks } from './shared/chat-links';
+import { preferenceAllows } from './shared/preference-allows';
 import {
   CHAT_CHANNELS,
   type ChatChannel,
   type ChatChannelAdapter,
-} from './chat-channels';
-import { siteOrigin } from './site-origin';
+} from './shared/chat-channels';
+import { siteOrigin } from './shared/site-origin';
 import { noVoteLabels, VoteLabels, type VoteLabelReader } from './vote-labels';
-import { chatText } from './chat-text';
+import { chatText } from './shared/chat-text';
 import {
   followedVoteNotice,
   VotingCenterNotices,
 } from './voting-center-notices';
-import { fixedNoticeText } from './notice-content';
-import {
-  notificationLocale,
-  rememberNotificationLocale,
-} from './notification-locale';
-import type { MessageLocale } from '../entity-messages/entity-message.contract';
+import { fixedNoticeText } from './shared/notice-content';
+import { rememberNotificationLocale } from './notification-locale';
+import { notificationLocale } from './shared/recipient-locale';
+import type { MessageLocale } from './shared/message-locale';
 import {
   discordConfig,
   discordInstallUrl,
   exchangeDiscordCode,
-  sendDiscord,
 } from './discord';
+import { sendDiscord } from './shared/discord-send';
 import {
-  receiveSignal,
   sendSignal,
   signalChatUrl,
-  signalCodeIn,
   signalConfig,
   signalLinkCode,
-} from './signal';
-import { outboundFetch } from '../common/http/shared/http-client';
+} from './shared/signal';
 
 const CHAT_TEST_COOLDOWN_MS = 10_000;
 const LINK_SECONDS = 600;
@@ -105,17 +96,14 @@ export class AdderNotifications {
     @Inject(VoteLabels)
     private readonly labels: VoteLabelReader = noVoteLabels,
   ) {
-    const delivery = (channel: ChatChannel) =>
-      new ChatDelivery(db, channel, undefined, siteOrigin(config));
-    this.telegram = delivery('telegram');
-    this.discord = delivery('discord');
-    this.signal = delivery('signal');
+    this.telegram = new ChatLinks(db, 'telegram');
+    this.discord = new ChatLinks(db, 'discord');
+    this.signal = new ChatLinks(db, 'signal');
   }
 
-  private readonly telegram: ChatDelivery;
-  private readonly discord: ChatDelivery;
-  private readonly signal: ChatDelivery;
-  private receiving = false;
+  private readonly telegram: ChatLinks;
+  private readonly discord: ChatLinks;
+  private readonly signal: ChatLinks;
   private notifying = false;
 
   enabled() {
@@ -406,35 +394,6 @@ export class AdderNotifications {
     await this.telegram.verify(digest(token), String(message.chat.id));
   }
 
-  @Interval(5000)
-  async deliverTelegram() {
-    if (!this.enabled()) return;
-    const token = this.config.get<string>('NOTIFICATION_TELEGRAM_BOT_TOKEN');
-    if (!token) return;
-    await this.telegram.deliver(
-      () => this.enabled(),
-      async (chatId, text) => {
-        const response = await outboundFetch(
-          `https://api.telegram.org/bot${token}/sendMessage`,
-          {
-            upstream: 'notifications',
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ chat_id: chatId, text }),
-            signal: AbortSignal.timeout(CHAT_SEND_TIMEOUT_MS),
-          },
-        );
-        const limited = await rateLimited(response);
-        if (limited) return limited;
-        const result: unknown = await response.json();
-        return (
-          response.ok &&
-          z.object({ ok: z.literal(true) }).safeParse(result).success
-        );
-      },
-    );
-  }
-
   async discordStatus(owner: GovernanceIdentity) {
     const discord = this.enabled() ? discordConfig(this.config) : null;
     return {
@@ -457,22 +416,22 @@ export class AdderNotifications {
   }
 
   /**
-   * Sends one test message to the linked destination of `owner` on `delivery`. Throttled
+   * Sends one test message to the linked destination of `owner` on `links`. Throttled
    * per channel and identity; never queued or retried.
    */
   private async liveTest(
-    delivery: ChatDelivery,
+    links: ChatLinks,
     owner: GovernanceIdentity,
     send: (destination: string, text: string) => Promise<unknown>,
   ) {
     const recipient = noticeRecipient(owner);
-    const destination = await delivery.destination(recipient);
+    const destination = await links.destination(recipient);
     if (!destination)
       throw new ConflictException(
-        `${CHAT_CHANNELS[delivery.channel].label} is not connected`,
+        `${CHAT_CHANNELS[links.channel].label} is not connected`,
       );
-    const text = await this.fixedText('chatTest', recipient);
-    const key = `${delivery.channel}:${recipient}`;
+    const text = await this.chatTestText(recipient);
+    const key = `${links.channel}:${recipient}`;
     const last = this.chatTests.get(key) ?? 0;
     if (Date.now() - last < CHAT_TEST_COOLDOWN_MS)
       throw new HttpException('Wait before sending another test', 429);
@@ -491,9 +450,9 @@ export class AdderNotifications {
     return { delivered };
   }
 
-  private async fixedText(key: 'chatTest' | 'signalLinked', recipient: string) {
+  private async chatTestText(recipient: string) {
     return fixedNoticeText(
-      key,
+      'chatTest',
       (await notificationLocale(this.db, recipient)) ?? 'en',
     );
   }
@@ -557,17 +516,6 @@ export class AdderNotifications {
     return (await this.discord.verify(marker, userId, recipient)) !== null;
   }
 
-  @Interval(5000)
-  async deliverDiscord() {
-    if (!this.enabled()) return;
-    const discord = discordConfig(this.config);
-    if (!discord) return;
-    await this.discord.deliver(
-      () => this.enabled(),
-      (userId, text) => sendDiscord(discord.botToken, userId, text),
-    );
-  }
-
   private requireDiscord() {
     this.requireEnabled();
     const discord = discordConfig(this.config);
@@ -614,57 +562,6 @@ export class AdderNotifications {
     const signal = this.requireSignal();
     return this.liveTest(this.signal, owner, (account, text) =>
       sendSignal(signal, account, text),
-    );
-  }
-
-  /**
-   * Drains messages sent to the 1694 number and links the sender of each unexpired code.
-   * One process receives at a time; anything that is not a code is dropped unread.
-   */
-  @Interval(3000)
-  async receiveSignalTick() {
-    if (this.receiving || !this.enabled()) return;
-    const signal = signalConfig(this.config);
-    if (!signal) return;
-    this.receiving = true;
-    try {
-      // The lock only serialises draining; links are recorded after it is released so the
-      // tick never holds two pooled connections. A drained message is gone from the daemon.
-      const messages = await this.db.transaction(async (db) => {
-        const locks: { acquired: boolean }[] =
-          await db.query(SIGNAL_RECEIVE_LOCK);
-        return locks[0]?.acquired ? receiveSignal(signal) : [];
-      });
-      for (const { from, text } of messages) {
-        const code = signalCodeIn(text);
-        if (!code) continue;
-        try {
-          const recipient = await this.signal.verify(digest(code), from);
-          if (recipient)
-            await sendSignal(
-              signal,
-              from,
-              await this.fixedText('signalLinked', recipient),
-            );
-        } catch {
-          // The person can ask for a new code; other messages are still handled.
-        }
-      }
-    } catch {
-      // Never log daemon responses; messages the daemon still holds wait for the next tick.
-    } finally {
-      this.receiving = false;
-    }
-  }
-
-  @Interval(5000)
-  async deliverSignal() {
-    if (!this.enabled()) return;
-    const signal = signalConfig(this.config);
-    if (!signal) return;
-    await this.signal.deliver(
-      () => this.enabled(),
-      (account, text) => sendSignal(signal, account, text),
     );
   }
 

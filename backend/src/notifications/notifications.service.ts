@@ -3,7 +3,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { z } from 'zod';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { inboxNotice } from './interaction-notifications';
-import { plain, type NoticeContent } from './notice-content';
+import { plain, type NoticeContent } from './shared/notice-content';
 import { createNotificationDto } from 'src/dto/createNotificationDto';
 import { Signature } from 'src/entities/signatures.entity';
 import { readActionSummaries } from 'src/governance-actions/action-summaries';

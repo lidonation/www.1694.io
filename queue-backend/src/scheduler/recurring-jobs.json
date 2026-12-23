@@ -46,5 +46,37 @@
       "removeOnComplete": 24,
       "removeOnFail": 24
     }
+  },
+  {
+    "queue": "telegram-messages",
+    "id": "telegram-messages-recurring",
+    "name": "telegram-messages-job",
+    "every": 5000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "discord-messages",
+    "id": "discord-messages-recurring",
+    "name": "discord-messages-job",
+    "every": 5000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "signal-messages",
+    "id": "signal-messages-recurring",
+    "name": "signal-messages-job",
+    "every": 5000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "signal-replies",
+    "id": "signal-replies-recurring",
+    "name": "signal-replies-job",
+    "every": 3000,
+    "data": {},
+    "opts": { "attempts": 1 }
   }
 ]

@@ -21,7 +21,7 @@ import {
   mapBounded,
 } from '../governance/gateway-actions';
 import { gatewayFailureReason } from '../governance/gateway-failure';
-import { NOTIFICATION_LOCK } from '../notifications/notification-lock';
+import { NOTIFICATION_LOCK } from '../notifications/shared/notification-lock';
 import type {
   Action,
   VotingCenterNoticeEvent,

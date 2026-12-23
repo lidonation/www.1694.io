@@ -1,13 +1,8 @@
 import type { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
-import { CHAT_SEND_TIMEOUT_MS } from './notification-lock';
-import { type RateLimited, rateLimited } from './chat-delivery';
 import { outboundFetch } from '../common/http/shared/http-client';
-
-const api = 'https://discord.com/api/v10';
-const snowflake = z.string().regex(/^\d{17,20}$/);
-// Discord rejects bot requests without a DiscordBot user agent.
-const userAgent = 'DiscordBot (https://1694.io, 1)';
+import { DISCORD_API, discordId } from './shared/discord-send';
+import { CHAT_SEND_TIMEOUT_MS } from './shared/notification-lock';
 
 export type DiscordConfig = {
   clientId: string;
@@ -25,7 +20,7 @@ export function discordConfig(config: ConfigService): DiscordConfig | null {
   const redirectUri = config.get<string>('NOTIFICATION_DISCORD_REDIRECT_URI');
   const invite = config.get<string>('NOTIFICATION_DISCORD_INVITE_URL');
   if (
-    !snowflake.safeParse(clientId).success ||
+    !discordId.safeParse(clientId).success ||
     !clientSecret ||
     !botToken ||
     !httpsUrl(redirectUri) ||
@@ -75,7 +70,7 @@ export async function exchangeDiscordCode(
     client_secret: discord.clientSecret,
   };
   try {
-    const grant = await outboundFetch(`${api}/oauth2/token`, {
+    const grant = await outboundFetch(`${DISCORD_API}/oauth2/token`, {
       upstream: 'discord',
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -95,18 +90,18 @@ export async function exchangeDiscordCode(
       return null;
     const access = token.data.access_token;
     try {
-      const me = await outboundFetch(`${api}/users/@me`, {
+      const me = await outboundFetch(`${DISCORD_API}/users/@me`, {
         upstream: 'discord',
         headers: { Authorization: `Bearer ${access}` },
         signal: timeout(),
       });
       if (!me.ok) return null;
       const user = z
-        .object({ id: snowflake, bot: z.boolean().optional() })
+        .object({ id: discordId, bot: z.boolean().optional() })
         .safeParse(await me.json());
       return user.success && !user.data.bot ? user.data.id : null;
     } finally {
-      await outboundFetch(`${api}/oauth2/token/revoke`, {
+      await outboundFetch(`${DISCORD_API}/oauth2/token/revoke`, {
         upstream: 'discord',
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -121,38 +116,4 @@ export async function exchangeDiscordCode(
   } catch {
     return null;
   }
-}
-
-/** Opens (or reuses) the bot's DM channel with `userId` and posts `text` without mentions. */
-export async function sendDiscord(
-  botToken: string,
-  userId: string,
-  text: string,
-): Promise<boolean | RateLimited> {
-  const headers = {
-    Authorization: `Bot ${botToken}`,
-    'Content-Type': 'application/json',
-    'User-Agent': userAgent,
-  };
-  const dm = await outboundFetch(`${api}/users/@me/channels`, {
-    upstream: 'discord',
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ recipient_id: userId }),
-    signal: timeout(),
-  });
-  if (!dm.ok) return (await rateLimited(dm)) ?? false;
-  const channel = z.object({ id: snowflake }).safeParse(await dm.json());
-  if (!channel.success) return false;
-  const sent = await outboundFetch(
-    `${api}/channels/${channel.data.id}/messages`,
-    {
-      upstream: 'discord',
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ content: text, allowed_mentions: { parse: [] } }),
-      signal: timeout(),
-    },
-  );
-  return sent.ok || ((await rateLimited(sent)) ?? false);
 }

@@ -30,7 +30,6 @@ import { SignalNotifications1797001107000 } from '../migrations/1797001107000-Si
 import { NotificationLanguage1797100001000 } from '../migrations/1797100001000-NotificationLanguage';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { PollNotices1797001102000 } from '../migrations/1797001102000-PollNotices';
-import { ChatDelivery } from '../notifications/chat-delivery';
 import { NotificationPreferences } from '../notifications/notification-preferences';
 import {
   noticeRecipient,
@@ -451,27 +450,6 @@ describe.skipIf(!url)(
       const [job] = await jobs();
       expect(job.message.length).toBeLessThan(2000);
       expect(job.message).toContain(`${'x'.repeat(200)}…`);
-    });
-
-    it('delivers a notice job with no DRep subscription behind it', async () => {
-      await link(voter);
-      await notices.accept(opened);
-      const send = vi.fn(() => Promise.resolve(true));
-      // Specs in other files share the advisory lock; a busy tick is skipped, so retry.
-      const delivery = new ChatDelivery(db, 'telegram');
-      for (let i = 0; i < 50 && !send.mock.calls.length; i++) {
-        await delivery.deliver(() => true, send);
-        if (!send.mock.calls.length)
-          await new Promise((r) => setTimeout(r, 20));
-      }
-      expect(send).toHaveBeenCalledWith(
-        '42',
-        expect.stringContaining('New action to vote on'),
-      );
-      const [sent]: { sent_at: Date | null }[] = await db.query(
-        'SELECT sent_at FROM notification_telegram_job',
-      );
-      expect(sent.sent_at).not.toBeNull();
     });
 
     it('registers an identity when it reads its inbox', async () => {

@@ -1,5 +1,5 @@
 import { BaseImmutableEntity } from '../global';
-import type { NoticeContent } from '../notifications/notice-content';
+import type { NoticeContent } from '../notifications/shared/notice-content';
 import { Column, Entity, Unique } from 'typeorm';
 
 //for reference to the notifications

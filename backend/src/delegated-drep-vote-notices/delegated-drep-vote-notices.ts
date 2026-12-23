@@ -16,7 +16,7 @@ import { GatewayActions, mapBounded } from '../governance/gateway-actions';
 import { gatewayFailureReason } from '../governance/gateway-failure';
 import { drepIdAliases } from '../governance/timeline-aliases';
 import { stakeDelegation } from '../note/stake-delegation';
-import { NOTIFICATION_LOCK } from '../notifications/notification-lock';
+import { NOTIFICATION_LOCK } from '../notifications/shared/notification-lock';
 import { NOTIFICATION_CHANNELS } from '../notifications/notification-preferences';
 import type {
   Choice,

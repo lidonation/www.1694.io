@@ -7,7 +7,7 @@ import { DRep } from '@emurgo/cardano-serialization-lib-nodejs';
 import { DataSource } from 'typeorm';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
 import { noticeRecipient } from './voting-center-notice.contract';
-import { NOTIFICATION_LOCK } from './notification-lock';
+import { NOTIFICATION_LOCK } from './shared/notification-lock';
 import { rememberNotificationLocale } from './notification-locale';
 import type { MessageLocale } from '../entity-messages/entity-message.contract';
 
