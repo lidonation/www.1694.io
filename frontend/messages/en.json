@@ -7123,7 +7123,7 @@
       "endEpoch": "Survey close matches action expiry"
     },
     "surveys": "CIP 0179 Surveys & Polls",
-    "stakeholderPoll": "Stakeholders view on gov action {action}",
+    "stakeholderPoll": "Stakeholders view on gov action [{action}]",
     "noSurveys": "No surveys are linked to this action.",
     "loadingSurveys": "Loading linked surveys…",
     "listUnavailable": "Linked surveys are unavailable.",

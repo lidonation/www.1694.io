@@ -166,6 +166,7 @@ export function GovernanceActionDetail({
           <ActionVotes record={record} />
           <ActionSurveys
             action={record.id}
+            title={record.title}
             voting={record.status === 'voting' && record.stale !== true}
             expiry={
               record.expirationEpoch ??

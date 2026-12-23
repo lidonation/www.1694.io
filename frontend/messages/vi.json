@@ -7123,7 +7123,7 @@
       "endEpoch": "Thời điểm đóng khảo sát khớp với hạn hành động"
     },
     "surveys": "CIP 0179: Khảo sát & Thăm dò",
-    "stakeholderPoll": "Ý kiến của người nắm giữ cổ phần về hành động quản trị {action}",
+    "stakeholderPoll": "Ý kiến của người nắm giữ cổ phần về hành động quản trị [{action}]",
     "noSurveys": "Không có khảo sát liên kết với hành động này.",
     "loadingSurveys": "Đang tải khảo sát liên kết…",
     "listUnavailable": "Không thể tải khảo sát liên kết.",

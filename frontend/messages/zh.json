@@ -7123,7 +7123,7 @@
       "endEpoch": "调查结束时间与行动到期时间一致"
     },
     "surveys": "CIP 0179 调查和投票",
-    "stakeholderPoll": "权益持有者对治理行动 {action} 的看法",
+    "stakeholderPoll": "权益持有者对治理行动 [{action}] 的看法",
     "noSurveys": "此行动没有关联调查。",
     "loadingSurveys": "正在加载关联调查…",
     "listUnavailable": "无法获取关联调查。",
