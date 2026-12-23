@@ -473,6 +473,54 @@ describe('a search result the gateway index has no name for', () => {
     });
   });
 
+  it('is resolved a few profiles at a time', async () => {
+    const { service, search, detail } = setup({
+      anchors: { fetch: vi.fn(() => Promise.resolve(bytes)) },
+    });
+    const hexes = Array.from({ length: 24 }, (_, i) =>
+      i.toString(16).padStart(56, '0'),
+    );
+    search.mockResolvedValue({
+      source: 'dbsync',
+      epoch: 52,
+      slot: 100,
+      block_height: null,
+      updated_at: '2026-11-14T15:00:00Z',
+      metadata_coverage: 'indexed_only',
+      total: hexes.length,
+      next_cursor: null,
+      data: hexes.map((hex) => ({
+        type: 'drep',
+        id: drepCredential(hex),
+        credential: 'key',
+        status: 'active',
+        title: null,
+        metadata_status: 'missing',
+      })),
+    });
+    let reading = 0;
+    let most = 0;
+    detail.mockImplementation(async (id, part) => {
+      if (part === 'metadata') {
+        most = Math.max(most, ++reading);
+        await new Promise((resolve) => setImmediate(resolve));
+        reading--;
+        throw Object.assign(new Error('404'), { response: { status: 404 } });
+      }
+      return {
+        drep_id: id,
+        hex: `22${hexes.find((hex) => drepCredential(hex) === id)}`,
+        amount: '1',
+        active: true,
+        retired: false,
+        has_script: false,
+      };
+    });
+    expect((await service.getAllDReps('drep')).data).toHaveLength(24);
+    expect(most).toBeGreaterThan(0);
+    expect(most).toBeLessThanOrEqual(8);
+  });
+
   it('has no metadata when none was ever published', async () => {
     expect(
       await search(() =>

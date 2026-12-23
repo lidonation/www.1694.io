@@ -24,13 +24,22 @@ const refreshMs = 15 * 60_000;
 const retryMs = 60_000;
 const pageSize = 100;
 
+type Fetcher = Pick<MetadataFetcher, 'fetch'>;
 type DrepFilters = Extract<SearchFilters, { type: 'drep' }>;
-type Named = { hit: DRepSearchHit; name: string; amount: bigint };
+type Named = {
+  hit: DRepSearchHit;
+  name: string;
+  amount: bigint;
+  anchorHash: string;
+};
 
 const fold = (text: string) =>
   text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
-const compare = (a: bigint, b: bigint) => (a < b ? -1 : a > b ? 1 : 0);
+const compare = (a: bigint, b: bigint) => {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+};
 const liveStake = ({ hit }: Named) => BigInt(hit.live_stake?.lovelace ?? 0);
 const comparators: Record<
   NonNullable<DrepFilters['sort']>,
@@ -75,7 +84,17 @@ export class DrepNameIndex implements OnModuleInit, OnModuleDestroy {
   async refresh(): Promise<boolean> {
     try {
       const rows = await this.unnamedRows();
-      const named = await mapBounded(rows, (row) => this.nameRow(row));
+      // Recovered documents are cached per fetcher object. A separate one keeps
+      // this walk from evicting the documents visitors read, and frees its own.
+      const fetcher: Fetcher = {
+        fetch: (...args) => this.fetcher.fetch(...args),
+      };
+      const previous = new Map(
+        this.named.map((entry) => [entry.hit.id, entry]),
+      );
+      const named = await mapBounded(rows, (row) =>
+        this.nameRow(row, fetcher, previous.get(row.drep_id)),
+      );
       this.named = named.filter((entry) => entry !== null);
       return true;
     } catch (error) {
@@ -125,21 +144,33 @@ export class DrepNameIndex implements OnModuleInit, OnModuleDestroy {
     return [...rows.values()];
   }
 
-  private async nameRow(row: PinnedDRepRow): Promise<Named | null> {
+  private async nameRow(
+    row: PinnedDRepRow,
+    fetcher: Fetcher,
+    previous?: Named,
+  ): Promise<Named | null> {
     const source = unloadedDrepMetadata(row.metadata);
-    if (!source) return null;
+    if (!source || !row.metadata) return null;
     const { metadata, unverifiedName } = await resolveDrepMetadata(
       source,
-      this.fetcher,
+      fetcher,
     );
-    const name =
+    const anchorHash = row.metadata.hash;
+    const found =
       metadata.status === 'loaded'
         ? drepGivenName(metadata.document)
         : unverifiedName;
+    // A failed read says nothing new while the on-chain hash is the same.
+    const kept =
+      metadata.status === 'unavailable' && previous?.anchorHash === anchorHash
+        ? previous.name
+        : null;
+    const name = found ? fold(found) : kept;
     if (!name) return null;
     const active = row.active ? 'active' : 'inactive';
     return {
-      name: fold(name),
+      name,
+      anchorHash,
       amount: BigInt(row.amount),
       hit: {
         type: 'drep',

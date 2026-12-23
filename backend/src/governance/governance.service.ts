@@ -14,7 +14,7 @@ import {
 import { loadDRepTimeline } from './drep-timeline';
 import { GatewayDRepTimeline } from './gateway-drep-timeline';
 import { GatewayDRepDelegations } from './gateway-drep-delegations';
-import { GatewayActions } from './gateway-actions';
+import { GatewayActions, mapBounded } from './gateway-actions';
 import { cachedChainEpoch } from './profile-metrics';
 import { timelineCoverageNetwork } from './timeline-coverage';
 import type { TimelineOptions } from '../common/drep-timeline.types';
@@ -235,10 +235,8 @@ export class GovernanceService {
           )
         : [],
       livePromise,
-      Promise.all(
-        paginated.map(({ drep }) =>
-          this.resolveMetadata(drep, gateway.hits.get(drep.drepId)),
-        ),
+      mapBounded(paginated, ({ drep }) =>
+        this.resolveMetadata(drep, gateway.hits.get(drep.drepId)),
       ),
     ]);
     return {
@@ -253,9 +251,11 @@ export class GovernanceService {
         const name = found?.unverifiedName;
         if (found?.metadata.status === 'loaded')
           drep.metadata = publicGatewayMetadata(found.metadata);
-        const published =
-          found?.metadata.status !== 'none' &&
-          found?.metadata.status !== 'missing';
+        const unnamedStatus =
+          found?.metadata.status === 'none' ||
+          found?.metadata.status === 'missing'
+            ? ('none' as const)
+            : ('unavailable' as const);
         if (hit) drep.votingPowerAda = searchPower[i];
         const stake = byLiveStake
           ? (hit?.live_stake ?? gateway.liveStake.get(drep.drepId) ?? null)
@@ -270,9 +270,7 @@ export class GovernanceService {
                 metadataStatus:
                   hit.metadata_status === 'available'
                     ? ('loaded' as const)
-                    : published
-                      ? ('unavailable' as const)
-                      : ('none' as const),
+                    : unnamedStatus,
               }
             : {}),
           ...(name

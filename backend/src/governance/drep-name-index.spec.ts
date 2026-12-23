@@ -1,7 +1,8 @@
 import { blake2bHex } from 'blakejs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { MetadataFetcher } from '../drep/metadata-fetcher';
+import { recoverAnchor } from '../drep/gateway-drep-profile';
 import { clearUnverifiedDrepNames } from '../drep/unverified-drep-name';
 import {
   drepCredential,
@@ -56,13 +57,19 @@ const all = { type: 'drep', include_retired: 'false' } as const;
 describe('DrepNameIndex', () => {
   let gateway: ReturnType<typeof pinnedDirectoryGateway>;
   let index: DrepNameIndex;
+  const fetch = vi.fn<(url: string) => Promise<Buffer>>();
+
+  afterEach(() => void vi.useRealTimers());
 
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
     clearUnverifiedDrepNames();
     gateway = pinnedDirectoryGateway(rows);
-    const fetch = vi.fn((url: string) =>
-      Promise.resolve(url.startsWith('ipfs:') ? recovered : changed),
-    );
+    fetch
+      .mockReset()
+      .mockImplementation((url) =>
+        Promise.resolve(url.startsWith('ipfs:') ? recovered : changed),
+      );
     index = new DrepNameIndex(
       gateway as unknown as BlockfrostService,
       { fetch } as unknown as MetadataFetcher,
@@ -100,6 +107,68 @@ describe('DrepNameIndex', () => {
     gateway.readGatewayGovernance.mockRejectedValue(new Error('timeout'));
     await index.refresh();
     expect(ids('blockjock', all)).toEqual([id('a')]);
+  });
+
+  it('keeps a recovered name while its document cannot be read', async () => {
+    await index.refresh();
+    vi.setSystemTime(Date.now() + 15 * 60_000);
+    fetch.mockRejectedValue(new Error('IPFS gateway down'));
+    gateway.readGatewayGovernance.mockImplementation(
+      pinnedDirectoryGateway([{ ...rows[0], active: false }])
+        .readGatewayGovernance,
+    );
+    await index.refresh();
+    expect(index.search('blockjock', all)).toMatchObject([
+      { id: id('a'), status: 'inactive' },
+    ]);
+  });
+
+  it('drops a name once the DRep registers another document', async () => {
+    await index.refresh();
+    fetch.mockRejectedValue(new Error('IPFS gateway down'));
+    gateway.readGatewayGovernance.mockImplementation(
+      pinnedDirectoryGateway([
+        {
+          ...rows[0],
+          metadata: {
+            url: `ipfs://${cid('b')}`,
+            hash: '2'.repeat(64),
+            json_metadata: null,
+            error: { code: 'HTTP_RESPONSE_ERROR' },
+          },
+        },
+      ]).readGatewayGovernance,
+    );
+    await index.refresh();
+    expect(ids('blockjock', all)).toEqual([]);
+  });
+
+  it('leaves the documents cached for visitors alone', async () => {
+    const fetcher = { fetch } as unknown as MetadataFetcher;
+    const shared = new DrepNameIndex(
+      gateway as unknown as BlockfrostService,
+      fetcher,
+    );
+    const visited = { url: `ipfs://${cid('v')}`, hash: '3'.repeat(64) };
+    await recoverAnchor(visited, fetcher);
+    gateway.readGatewayGovernance.mockImplementation(
+      pinnedDirectoryGateway(
+        Array.from({ length: 70 }, (_, i) => ({
+          drep_id: drepCredential(i.toString(16).padStart(56, '0')),
+          amount: '1',
+          metadata: {
+            url: `ipfs://${cid('a')}`,
+            hash: i.toString(16).padStart(64, '0'),
+            json_metadata: null,
+            error: { code: 'HTTP_RESPONSE_ERROR' },
+          },
+        })),
+      ).readGatewayGovernance,
+    );
+    expect(await shared.refresh()).toBe(true);
+    fetch.mockClear();
+    await recoverAnchor(visited, fetcher);
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it('finds a retired DRep only when retired DReps are included', async () => {
