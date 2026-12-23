@@ -4,11 +4,12 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import type { Queue } from 'bullmq';
 import { DataSource } from 'typeorm';
 import { sourceApi } from '../og-images/types/governance-action';
+import { WORKER_METRICS } from '../queue.constants';
 import { Queues } from '../queue.types';
 import { sitemapFiles } from './sitemap-inventory';
 
 @Injectable()
-@Processor(Queues.SITEMAP)
+@Processor(Queues.SITEMAP, { metrics: WORKER_METRICS })
 export class SitemapWorker extends WorkerHost implements OnModuleInit {
   private readonly logger = new Logger(SitemapWorker.name);
   private readonly read = sourceApi();

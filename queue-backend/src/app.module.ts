@@ -13,7 +13,6 @@ import { ProjectActivityWorker } from './project-activity/project-activity.worke
 import { HttpClientModule } from './common/http/shared/http-client.module';
 import { UPSTREAM_TTLS } from './common/http/upstream-ttls';
 import { BullModule } from '@nestjs/bullmq';
-import { Queues } from './queue.types';
 import { redisConnection } from './common/redis-connection';
 import {
   DEFAULT_ATTEMPTS,
@@ -28,7 +27,7 @@ import { WalletLinkProofWorker } from './wallet-link-proof/wallet-link-proof.wor
 import { JobSchedulerModule } from './scheduler/job-scheduler.module';
 import { BullBoardModule } from '@bull-board/nestjs';
 import { ExpressAdapter } from '@bull-board/express';
-import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
+import { QueuesModule } from './queues/queues.module';
 import { BlockfrostModule } from './blockfrost/blockfrost.module';
 import { OgImagesModule } from './og-images/og-images.module';
 import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
@@ -38,6 +37,7 @@ import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
     HttpClientModule.forRoot({ upstreamTtls: UPSTREAM_TTLS }),
     configModule(),
     RuntimeConfigModule,
+    QueuesModule,
     JobSchedulerModule,
     BlockfrostModule,
     BudgetUpstreamModule,
@@ -59,12 +59,6 @@ import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
         },
       }),
     }),
-    BullModule.registerQueue({ name: Queues.BUDGET_SNAPSHOTS }),
-    BullModule.registerQueue({ name: Queues.SITEMAP }),
-    BullModule.registerQueue({ name: Queues.PROJECT_ACTIVITY }),
-    BullModule.registerQueue({ name: Queues.WALLET_LINK_PROOF }),
-    BullModule.registerQueue({ name: Queues.BUDGET_UPSTREAM_SYNC }),
-    BullModule.registerQueue({ name: Queues.BUDGET_UPSTREAM_VOTERS }),
     BullBoardModule.forRoot({
       route: '/',
       adapter: ExpressAdapter,
@@ -77,18 +71,6 @@ import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
           },
         },
       },
-    }),
-    BullBoardModule.forFeature({
-      name: Queues.WALLET_LINK_PROOF,
-      adapter: BullMQAdapter,
-    }),
-    BullBoardModule.forFeature({
-      name: Queues.SITEMAP,
-      adapter: BullMQAdapter,
-    }),
-    BullBoardModule.forFeature({
-      name: Queues.PROJECT_ACTIVITY,
-      adapter: BullMQAdapter,
     }),
     databaseModule(),
   ],

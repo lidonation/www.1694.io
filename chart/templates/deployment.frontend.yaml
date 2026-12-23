@@ -22,6 +22,7 @@ spec:
     metadata:
       annotations:
         checksum/analytics: {{ include (print $.Template.BasePath "/configmap.analytics.yaml") . | sha256sum | quote }}
+        checksum/frontend-settings: {{ include (print $.Template.BasePath "/configmap.frontend.yaml") . | sha256sum | quote }}
         {{- /* Roll pods when any NEXT_PUBLIC_* value in frontend_env changes (#735); a Secret update alone never restarts running pods. */}}
         {{- $frontendSecret := include (print $.Template.BasePath "/secret.frontend.yaml") . | fromYaml }}
         {{- $frontendData := $frontendSecret.data | default dict }}
@@ -47,10 +48,9 @@ spec:
             - secretRef:
                 name: "{{ $.Chart.Name }}-frontend-secrets"
             - configMapRef:
+                name: "{{ $.Chart.Name }}-frontend-settings"
+            - configMapRef:
                 name: "{{ $.Chart.Name }}-analytics"
-          env:
-            - name: SITEMAP_ENABLED
-              value: {{ .Values.frontend.sitemapEnabled | quote }}
           # HTTP probes: a hung next-server keeps the TCP port open, so a
           # tcpSocket check kept routing traffic to pods that never answered.
           livenessProbe:

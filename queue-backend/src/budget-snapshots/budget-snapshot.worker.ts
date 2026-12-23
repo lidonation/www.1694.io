@@ -2,10 +2,11 @@ import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import { WORKER_METRICS } from '../queue.constants';
 import { Queues } from '../queue.types';
 
 @Injectable()
-@Processor(Queues.BUDGET_SNAPSHOTS)
+@Processor(Queues.BUDGET_SNAPSHOTS, { metrics: WORKER_METRICS })
 export class BudgetSnapshotWorker extends WorkerHost {
   constructor(@InjectDataSource('default') private readonly db: DataSource) {
     super();

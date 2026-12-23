@@ -3,11 +3,12 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { Queue } from 'bullmq';
 import { DataSource } from 'typeorm';
+import { WORKER_METRICS } from '../queue.constants';
 import { Queues } from '../queue.types';
 import { readProject } from './project-activity.source';
 
 @Injectable()
-@Processor(Queues.PROJECT_ACTIVITY)
+@Processor(Queues.PROJECT_ACTIVITY, { metrics: WORKER_METRICS })
 export class ProjectActivityWorker extends WorkerHost implements OnModuleInit {
   private readonly logger = new Logger(ProjectActivityWorker.name);
 

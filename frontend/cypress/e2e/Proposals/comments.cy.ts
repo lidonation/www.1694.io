@@ -183,6 +183,10 @@ describe('Proposal comments on the built proposal page (#388, #390)', () => {
       cy.wait('@publish');
       cy.contains('Comment published.').should('be.visible');
       cy.contains('[data-comment-id="2"] button', 'Reply').click();
+      // The reply opens in the Markdown view the comment was written in.
+      cy.get('form[aria-label="Write a reply"]')
+        .contains('button', 'Show formatting')
+        .click();
       formattedView('form[aria-label="Write a reply"]').type(
         'A flattened reply',
       );

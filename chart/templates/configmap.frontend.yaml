@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: "{{ .Chart.Name }}-frontend-settings"
+  namespace: {{ .Values.namespace }}
+data:
+  SITEMAP_ENABLED: {{ .Values.frontend.sitemapEnabled | quote }}

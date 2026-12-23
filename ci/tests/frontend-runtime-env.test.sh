@@ -1,6 +1,6 @@
 #!/bin/sh
 # Frontend runtime configuration comes from the generated frontend and global
-# Secrets and the chart-owned analytics ConfigMap, all via envFrom.
+# Secrets and the chart-owned frontend and analytics ConfigMaps, all via envFrom.
 
 set -u
 

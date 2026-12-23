@@ -20,6 +20,14 @@ export function stubPublicActionSentiment(backend: string) {
       },
       { action, network: null },
     );
+    // Open actions also ask which survey each role answers; here, none.
+    cy.intercept(
+      {
+        method: 'GET',
+        url: `${backend}/voting-center/actions/${encodeURIComponent(action)}/survey`,
+      },
+      { action, drep: null, stakeholder: null, spo: null, committee: null },
+    );
     cy.intercept(
       {
         method: 'GET',

@@ -4,11 +4,12 @@ import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
 import { DelayedError, Job, Queue } from 'bullmq';
 import { ProviderDeferred } from '../blockfrost/request-budget';
+import { WORKER_METRICS } from '../queue.constants';
 import { Queues } from '../queue.types';
 import { BudgetUpstreamSyncStore } from './budget-upstream-sync.store';
 
 @Injectable()
-@Processor(Queues.BUDGET_UPSTREAM_SYNC)
+@Processor(Queues.BUDGET_UPSTREAM_SYNC, { metrics: WORKER_METRICS })
 export class BudgetUpstreamSyncWorker extends WorkerHost {
   constructor(
     private readonly store: BudgetUpstreamSyncStore,
@@ -19,7 +20,7 @@ export class BudgetUpstreamSyncWorker extends WorkerHost {
   }
 
   async process(job: Job, token?: string) {
-    if (!budgetUpstreamSyncEnabled()) return;
+    if (!budgetUpstreamSyncEnabled()) return { skipped: 'switched-off' };
     const progress = job.progress;
     const completed = new Set<string>(
       progress &&
