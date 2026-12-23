@@ -94,7 +94,7 @@
     "noCredential": "No credential",
     "filter": "Filter",
     "you": "You",
-    "none": "Nobody has answered yet."
+    "none": "No one has answered this survey."
   },
   "surveyResults": {
     "answerRate": "Answer rate",
@@ -198,7 +198,7 @@
     "leadOption": "“{option}” leads among {roles}.",
     "leadTied": "Tied among {roles}.",
     "leadOnly": "One answer counted: “{option}”.",
-    "emptyRoles": "No answers counted yet from {roles}.",
+    "emptyRoles": "No answers counted from {roles}.",
     "howCounted": "How answers are counted",
     "rolesInline": {
       "drep": "DReps",

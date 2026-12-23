@@ -6,6 +6,7 @@ import { cx, focusRing } from '@/components/ui/classes';
 import type { TallyQuestion } from '@/services/requests/getSurveyTally';
 import {
   fractionNumber,
+  leaders,
   levelName,
   optionIds,
   tryFigures,
@@ -30,14 +31,13 @@ function useFinding(definition: ResultDefinition) {
     scores: Record<string, number>,
     text: (score: number) => string,
   ) {
-    const best = Math.max(...Object.values(scores));
-    const top = Object.keys(scores).filter((id) => scores[id] === best);
-    if (!top.length || !Number.isFinite(best)) return null;
+    const top = leaders(scores);
+    if (!top.length) return null;
     return top.length > 1
       ? t('findingTied', { n: top.length })
       : t('findingLead', {
           option: top[0] === 'none' ? t('none') : label(Number(top[0])),
-          value: text(best),
+          value: text(scores[top[0]]),
         });
   }
   return ({ question, weighting }: Group) => {

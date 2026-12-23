@@ -55,17 +55,18 @@ export function SurveyLead({
   const { label } = useResultFormat(definition);
   const groups = new Map<number | 'tied', string[]>();
   for (const row of rows) {
-    const top = leaders(
-      Object.fromEntries(ids.map((id) => [id, choiceShare(row, id)])),
+    const shares = Object.fromEntries(
+      ids.map((id) => [id, choiceShare(row, id)]),
     );
-    if (!top.length) continue;
+    // Skipped questions and answers that weigh nothing lead nothing.
+    if (!Object.values(shares).some(Boolean)) continue;
+    const top = leaders(shares);
     const key = top.length > 1 ? 'tied' : Number(top[0]);
     groups.set(key, [...(groups.get(key) ?? []), row.inline]);
   }
   const answered = rows.reduce((sum, row) => sum + row.answered, 0);
   const [only] = groups.keys();
-  // Answers that weigh nothing lead nothing; the table still counts them.
-  if (only === undefined) return answered ? null : t('empty');
+  if (only === undefined) return null;
   if (answered === 1 && only !== 'tied')
     return t('leadOnly', { option: label(only) });
   return [...groups]

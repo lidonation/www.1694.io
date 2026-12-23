@@ -94,7 +94,7 @@
     "noCredential": "Kein Berechtigungsnachweis",
     "filter": "Filtern",
     "you": "Du",
-    "none": "Noch hat niemand geantwortet."
+    "none": "Niemand hat auf diese Umfrage geantwortet."
   },
   "surveyResults": {
     "answerRate": "Antwortquote",
@@ -198,7 +198,7 @@
     "leadOption": "„{option}“ führt bei: {roles}.",
     "leadTied": "Gleichstand bei: {roles}.",
     "leadOnly": "Eine Antwort gezählt: „{option}“.",
-    "emptyRoles": "Noch keine Antworten gezählt von: {roles}.",
+    "emptyRoles": "Keine Antworten gezählt von: {roles}.",
     "howCounted": "So werden Antworten gezählt",
     "rolesInline": {
       "drep": "DReps",

@@ -94,7 +94,7 @@
     "noCredential": "Hakuna kitambulisho",
     "filter": "Chuja",
     "you": "Wewe",
-    "none": "Hakuna aliyejibu bado."
+    "none": "Hakuna aliyejibu utafiti huu."
   },
   "surveyResults": {
     "answerRate": "Kiwango cha kujibu",
@@ -198,7 +198,7 @@
     "leadOption": "“{option}” inaongoza miongoni mwa {roles}.",
     "leadTied": "Sare miongoni mwa {roles}.",
     "leadOnly": "Jibu moja limehesabiwa: “{option}”.",
-    "emptyRoles": "Hakuna majibu yaliyohesabiwa bado kutoka kwa {roles}.",
+    "emptyRoles": "Hakuna majibu yaliyohesabiwa kutoka kwa {roles}.",
     "howCounted": "Jinsi majibu yanavyohesabiwa",
     "rolesInline": {
       "drep": "DReps",

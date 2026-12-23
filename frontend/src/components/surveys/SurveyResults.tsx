@@ -319,6 +319,8 @@ function ResultsRead({
         notes.set(note, [...(notes.get(note) ?? []), name]);
     const index = definition.question_index;
     const open = isOpen(index, position);
+    // The only question is an h2, one of several an h3.
+    const RoleHeading = single ? 'h3' : 'h4';
     return (
       <SurveyQuestionCard
         key={index}
@@ -363,12 +365,13 @@ function ResultsRead({
               aria-label={name}
               className="border-border-subtle space-y-2 not-first:border-t not-first:pt-4"
             >
-              <h4 className="type-label">{name}</h4>
+              <RoleHeading className="type-label">{name}</RoleHeading>
               {note && <p>{note}</p>}
               <SurveyQuestionResult
                 question={question}
                 definition={definition}
                 weighting={weighting}
+                optionHeading={single ? 'h4' : 'h5'}
               />
             </section>
           ))
@@ -446,6 +449,11 @@ function ResultsRead({
           )}
           <p className="type-body-small text-text-secondary">{phaseCopy}</p>
           {weightingBanner()}
+          {fellBack && (
+            <p className="type-body-small text-text-secondary">
+              {t('stakeUnavailable')}
+            </p>
+          )}
         </>
       )}
       {!sealed && (data || chosen || result.isError) && (
@@ -480,7 +488,6 @@ function ResultsRead({
                 setChosen(value);
             }}
           />
-          {data && fellBack && <p>{t('stakeUnavailable')}</p>}
           {data && <SurveyCsvLinks survey={survey} tally={count} />}
         </SurveyFold>
       )}

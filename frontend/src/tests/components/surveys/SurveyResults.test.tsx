@@ -105,7 +105,7 @@ test('leads with the result in words, then one row per role that answered', asyn
   expect(table.getAllByRole('rowheader')).toHaveLength(2);
   expect(
     screen.getByText(
-      'No answers counted yet from stake pools and committee members.',
+      'No answers counted from stake pools and committee members.',
     ),
   ).toBeVisible();
   expect(screen.queryByRole('tab')).not.toBeInTheDocument();
@@ -321,7 +321,7 @@ test('names the only question and its options before anyone answers', async () =
   expect(await screen.findByText('No answers counted yet')).toBeVisible();
   expect(screen.getByRole('heading', { name: 'Where next?' })).toBeVisible();
   expect(screen.getByText('Options as asked: 0')).toBeVisible();
-  expect(screen.queryByText(/yet from/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/counted from/)).not.toBeInTheDocument();
 });
 
 test('does not present a gateway failure as an empty tally', async () => {
@@ -420,8 +420,8 @@ test('shows the plain count when stake cannot be read, and the failure only when
   });
   show();
   expect(await screen.findByRole('cell', { name: '66.7% 2' })).toBeVisible();
-  openCounting();
   expect(screen.getByText(/Stake weighting is not available/)).toBeVisible();
+  openCounting();
   expect(
     screen.getByRole('radio', { name: 'One per credential' }),
   ).toBeChecked();
@@ -558,5 +558,45 @@ test('a folded multi-select question says when most people chose none', async ()
   );
   expect(
     screen.getByText(/DReps: None of these leads with 66.7%/),
+  ).toBeVisible();
+});
+
+test('does not say nobody answered when everyone skipped the question', async () => {
+  read.mockReset().mockResolvedValue({
+    ...tally,
+    data: {
+      ...tally.data,
+      roles: [
+        {
+          ...tally.data.roles[0],
+          questions: [
+            {
+              ...tally.data.roles[0].questions[0],
+              answered: 0,
+              abstain: 3,
+              figures: { option_counts: {} },
+            },
+          ],
+        },
+      ],
+    },
+  });
+  show();
+  expect(await screen.findByText(/3 abstained/)).toBeVisible();
+  expect(screen.queryByText('No answers counted yet')).not.toBeInTheDocument();
+});
+
+test('puts role headings directly under the only question', async () => {
+  read.mockReset().mockResolvedValue(tally);
+  show({
+    questions: [
+      {
+        ...survey.questions[0],
+        options: ['A much longer option than a column can hold', 'West'],
+      },
+    ],
+  });
+  expect(
+    await screen.findByRole('heading', { name: 'DReps', level: 3 }),
   ).toBeVisible();
 });

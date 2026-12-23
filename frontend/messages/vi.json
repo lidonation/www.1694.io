@@ -94,7 +94,7 @@
     "noCredential": "Không có thông tin xác thực",
     "filter": "Lọc",
     "you": "Bạn",
-    "none": "Chưa có ai trả lời."
+    "none": "Không có ai trả lời khảo sát này."
   },
   "surveyResults": {
     "answerRate": "Tỷ lệ trả lời",
@@ -198,7 +198,7 @@
     "leadOption": "“{option}” dẫn đầu trong nhóm {roles}.",
     "leadTied": "Đồng hạng trong nhóm {roles}.",
     "leadOnly": "Một câu trả lời được tính: “{option}”.",
-    "emptyRoles": "Chưa có câu trả lời nào được tính từ {roles}.",
+    "emptyRoles": "Không có câu trả lời nào được tính từ {roles}.",
     "howCounted": "Cách tính câu trả lời",
     "rolesInline": {
       "drep": "DRep",

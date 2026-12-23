@@ -21,10 +21,13 @@ export function SurveyQuestionResult({
   question,
   definition,
   weighting,
+  optionHeading: OptionHeading = 'h5',
 }: {
   question: TallyQuestion;
   definition: ResultDefinition;
   weighting?: TallyQuestion['weighting'];
+  // One level below the heading this result sits under.
+  optionHeading?: 'h4' | 'h5';
 }) {
   const t = useTranslations('surveyResults');
   const { num, percent, label } = useResultFormat(definition);
@@ -300,7 +303,9 @@ export function SurveyQuestionResult({
                 const item = parsed.options[id];
                 return (
                   <div key={id} className="space-y-2">
-                    <h5 className="type-label wrap-anywhere">{label(id)}</h5>
+                    <OptionHeading className="type-label wrap-anywhere">
+                      {label(id)}
+                    </OptionHeading>
                     <SurveyResultChart
                       rows={Object.entries(item?.distribution ?? {})
                         .sort(([a], [b]) => (BigInt(a) < BigInt(b) ? -1 : 1))

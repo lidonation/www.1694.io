@@ -94,7 +94,7 @@
     "noCredential": "認証情報なし",
     "filter": "絞り込み",
     "you": "あなた",
-    "none": "まだ誰も回答していません。"
+    "none": "このアンケートへの回答はありません。"
   },
   "surveyResults": {
     "answerRate": "回答率",
@@ -198,7 +198,7 @@
     "leadOption": "{roles}では「{option}」が最多です。",
     "leadTied": "{roles}では同数です。",
     "leadOnly": "集計された回答は1件：「{option}」。",
-    "emptyRoles": "{roles}からの集計済みの回答はまだありません。",
+    "emptyRoles": "{roles}からの集計済みの回答はありません。",
     "howCounted": "回答の集計方法",
     "rolesInline": {
       "drep": "DRep",

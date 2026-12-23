@@ -94,7 +94,7 @@
     "noCredential": "无凭证",
     "filter": "筛选",
     "you": "您",
-    "none": "还没有人作答。"
+    "none": "没有人作答此调查。"
   },
   "surveyResults": {
     "answerRate": "回答率",
@@ -198,7 +198,7 @@
     "leadOption": "在{roles}中，“{option}”领先。",
     "leadTied": "在{roles}中票数持平。",
     "leadOnly": "已计入一份回答：“{option}”。",
-    "emptyRoles": "尚无来自{roles}的计入回答。",
+    "emptyRoles": "没有来自{roles}的计入回答。",
     "howCounted": "回答的统计方式",
     "rolesInline": {
       "drep": "DRep",
