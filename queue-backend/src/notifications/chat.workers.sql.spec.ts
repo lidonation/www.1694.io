@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { getDataSourceToken } from '@nestjs/typeorm';
 import { Logger } from '@nestjs/common';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import {
   afterAll,
@@ -15,17 +15,7 @@ import {
   it,
   vi,
 } from 'vitest';
-import { VotingCenterNotices1796426000000 } from '../../../backend/src/migrations/1796426000000-VotingCenterNotices';
-import { NotificationSubscriptions1797001006000 } from '../../../backend/src/migrations/1797001006000-NotificationSubscriptions';
-import { AdderNotifications1797001007000 } from '../../../backend/src/migrations/1797001007000-AdderNotifications';
-import { NotificationPreferences1797001015000 } from '../../../backend/src/migrations/1797001015000-NotificationPreferences';
-import { DiscordNotifications1797001016754 } from '../../../backend/src/migrations/1797001016754-DiscordNotifications';
-import { GovernanceActionNotices1797001101000 } from '../../../backend/src/migrations/1797001101000-GovernanceActionNotices';
-import { DelegatedDrepVoteNotices1797001104000 } from '../../../backend/src/migrations/1797001104000-DelegatedDrepVoteNotices';
-import { SignalNotifications1797001107000 } from '../../../backend/src/migrations/1797001107000-SignalNotifications';
-import { ChatJobDestinations1797001113000 } from '../../../backend/src/migrations/1797001113000-ChatJobDestinations';
-import { NotificationLanguage1797100001000 } from '../../../backend/src/migrations/1797100001000-NotificationLanguage';
-import { ChatChannelPause1797300000000 } from '../../../backend/src/migrations/1797300000000-ChatChannelPause';
+import { chatTestDatabase } from '../../test/chat-database';
 import { RuntimeConfigService } from '../runtime-config/shared/runtime-config.service';
 import schedules from '../scheduler/recurring-jobs.json';
 import {
@@ -42,15 +32,7 @@ import {
 } from './shared/notification-lock';
 import { signalLinkCode } from './shared/signal';
 
-const url =
-  process.env.ADDER_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
-// A database of its own: advisory locks are per database.
-const name = `test_workers_${randomUUID().replaceAll('-', '')}`;
-const admin = new DataSource({ type: 'postgres', url });
-const db = new DataSource({
-  type: 'postgres',
-  url: url && Object.assign(new URL(url), { pathname: `/${name}` }).toString(),
-});
+const { url, db, create, drop } = chatTestDatabase();
 const settings = {
   NOTIFICATION_SITE_ORIGIN: 'https://preview.1694.io',
   NOTIFICATION_TELEGRAM_BOT_TOKEN: 'unit-test-telegram',
@@ -160,35 +142,7 @@ const failure = (work: Promise<unknown>) =>
     (error: Error) => error,
   );
 
-beforeAll(async () => {
-  if (!url) return;
-  await admin.initialize();
-  await admin.query(`CREATE DATABASE ${name}`);
-  await db.initialize();
-  await db.query(`CREATE TABLE notification (id serial PRIMARY KEY, recipient text,
-    title text NOT NULL, message text NOT NULL, type text NOT NULL DEFAULT 'info',
-    "createdAt" timestamp NOT NULL DEFAULT now(), "isRead" boolean NOT NULL DEFAULT false,
-    "isArchived" boolean NOT NULL DEFAULT false, "deletedAt" timestamp)`);
-  const runner = db.createQueryRunner();
-  try {
-    for (const migration of [
-      new VotingCenterNotices1796426000000(),
-      new NotificationSubscriptions1797001006000(),
-      new AdderNotifications1797001007000(),
-      new DelegatedDrepVoteNotices1797001104000(),
-      new DiscordNotifications1797001016754(),
-      new GovernanceActionNotices1797001101000(),
-      new SignalNotifications1797001107000(),
-      new NotificationPreferences1797001015000(),
-      new ChatJobDestinations1797001113000(),
-      new NotificationLanguage1797100001000(),
-      new ChatChannelPause1797300000000(),
-    ])
-      await migration.up(runner);
-  } finally {
-    await runner.release();
-  }
-});
+beforeAll(create);
 beforeEach(async () => {
   runtimeConfig.isEnabled.mockReset().mockReturnValue(true);
   for (const level of ['warn', 'error'] as const)
@@ -203,12 +157,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
-afterAll(async () => {
-  if (db.isInitialized) await db.destroy();
-  if (!admin.isInitialized) return;
-  await admin.query(`DROP DATABASE IF EXISTS ${name}`);
-  await admin.destroy();
-});
+afterAll(drop);
 
 describe('chat schedules', () => {
   const chat = schedules.filter(({ queue }) =>
@@ -402,6 +351,7 @@ describe.skipIf(!url)('Signal replies (real PostgreSQL)', () => {
       linked: 1,
       notLinked: 0,
       unconfirmed: 0,
+      held: 0,
     });
     expect(await links.destination(recipient)).toBe(aci);
     expect(sends.map(({ body }) => body.params)).toEqual([
@@ -467,6 +417,35 @@ describe.skipIf(!url)('Signal replies (real PostgreSQL)', () => {
     );
     expect(await links.destination(recipient)).toBe(aci);
     expect(await links.destination(other)).toBe(otherAci);
+  });
+
+  it('fails when Signal refuses the confirmation, keeping the link', async () => {
+    const inbox = [direct(await issue())];
+    providers(() => json({ error: { code: -1 } }), inbox);
+    const error = await failure((await pod(SignalRepliesWorker)).process());
+    expect(error.message).toBe(
+      'Signal replies: 1 linked, 0 not linked, 1 not told',
+    );
+    expect(await links.destination(recipient)).toBe(aci);
+  });
+
+  it('pauses the channel when a confirmation is rate-limited, and still links', async () => {
+    const other = 'voting-center:drep:stake1';
+    const inbox = [direct(await issue()), direct(await issue(other), otherAci)];
+    const sends = providers(() => json({ error: { code: -5 } }), inbox);
+    expect(await (await pod(SignalRepliesWorker)).process()).toEqual({
+      read: 2,
+      linked: 2,
+      notLinked: 0,
+      unconfirmed: 0,
+      held: 2,
+    });
+    expect(sends).toHaveLength(1);
+    expect(await links.destination(recipient)).toBe(aci);
+    expect(await links.destination(other)).toBe(otherAci);
+    expect(await (await pod(SignalWorker)).process()).toEqual({
+      skipped: 'rate-limited',
+    });
   });
 
   it('succeeds with a reason when there is nothing to read, or Signal is off', async () => {

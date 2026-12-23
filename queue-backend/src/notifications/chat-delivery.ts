@@ -1,5 +1,6 @@
 import { Logger } from '@nestjs/common';
 import type { DataSource, EntityManager } from 'typeorm';
+import { isChatPaused, pauseChat } from './chat-pause';
 import { CHAT_CHANNELS, type ChatChannel } from './shared/chat-channels';
 import { chatText } from './shared/chat-text';
 import type { MessageLocale } from './shared/message-locale';
@@ -11,7 +12,7 @@ import {
   NOTIFICATION_TRY_LOCK,
 } from './shared/notification-lock';
 import { preferenceAllows } from './shared/preference-allows';
-import type { RateLimited } from './shared/rate-limited';
+import { isRateLimited, type RateLimited } from './shared/rate-limited';
 
 type ChatJob = {
   id: string;
@@ -51,9 +52,6 @@ export const CHAT_PACE: Record<ChatChannel, ChatPace> = {
 // A send may start only while its lease still covers it plus a full timeout (Discord
 // makes two timed calls per send), so a live send is never claimed twice.
 const SEND_WINDOW_MS = CHAT_CLAIM_SECONDS * 1000 - 3 * CHAT_SEND_TIMEOUT_MS;
-
-const isRateLimited = (r: boolean | RateLimited): r is RateLimited =>
-  typeof r === 'object' && r !== null;
 
 const delegatedVote = "'delegated-drep-vote'";
 // How long a followed-vote message waits for the delegator notice about the same vote,
@@ -112,11 +110,13 @@ export class ChatDelivery {
       unreachable: 0,
       returned: 0,
     };
-    // Paced from the first send, not the claim, or a slow claim would let a burst catch up.
-    const first = Date.now();
+    // Each send is due a gap after the last, or now when late: a slow claim or send must not
+    // let a burst catch up.
+    let due = 0;
     const gap = 1000 / this.pace.perSecond;
     for (let i = 0; i < jobs.length; i++) {
-      if (i > 0) await sleep(first + i * gap - Date.now());
+      due = Math.max(due + gap, Date.now());
+      await sleep(due - Date.now());
       const on = enabled();
       if (!on || Date.now() - started > SEND_WINDOW_MS) {
         await this.release(jobs.slice(i));
@@ -130,7 +130,7 @@ export class ChatDelivery {
           `${this.table.label} rate limited; pausing ${limited.retryAfterMs}ms`,
         );
         // First the pause, so no other pod claims a job handed back here.
-        await this.pause(limited.retryAfterMs);
+        await pauseChat(this.db, this.channel, limited.retryAfterMs);
         await this.release(jobs.slice(i));
         run.returned = jobs.length - i;
         run.reason = 'rate-limited';
@@ -185,11 +185,8 @@ export class ChatDelivery {
       );
       if (!locks[0].acquired) return { skipped: 'busy' };
       if (!enabled()) return { skipped: 'switched-off' };
-      const paused: unknown[] = await db.query(
-        'SELECT 1 FROM notification_chat_pause WHERE channel = $1 AND paused_until > now()',
-        [this.channel],
-      );
-      if (paused.length) return { skipped: 'rate-limited' };
+      if (await isChatPaused(db, this.channel))
+        return { skipped: 'rate-limited' };
       // Vote jobs need the subscription that queued them; notice jobs only the link.
       await db.query(`DELETE FROM ${job} j WHERE sent_at IS NULL AND (CASE
         WHEN j.event_id IS NOT NULL THEN NOT EXISTS (
@@ -251,18 +248,6 @@ export class ChatDelivery {
        WHERE j.id = r.id AND j.attempts = r.attempts AND j.sent_at IS NULL
          AND j.claimed_until > now()`,
       [jobs.map((j) => j.id), jobs.map((j) => j.attempts)],
-    );
-  }
-
-  // A provider 429 limits the whole bot, so the channel waits out the delay in every pod,
-  // for the messages already queued and for any that arrive meanwhile.
-  private async pause(delayMs: number) {
-    await this.db.query(
-      `INSERT INTO notification_chat_pause AS saved (channel, paused_until)
-       VALUES ($1, now() + ($2 * interval '1 millisecond'))
-       ON CONFLICT (channel) DO UPDATE
-       SET paused_until = greatest(saved.paused_until, EXCLUDED.paused_until)`,
-      [this.channel, delayMs],
     );
   }
 

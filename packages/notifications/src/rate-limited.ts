@@ -1,7 +1,11 @@
 /** A provider's answer to a request it turned away for sending too fast (HTTP 429). */
 export type RateLimited = { retryAfterMs: number };
 
-const MAX_RETRY_AFTER_MS = 3600_000;
+export const MAX_RETRY_AFTER_MS = 3600_000;
+
+export const isRateLimited = (
+  answer: boolean | RateLimited,
+): answer is RateLimited => typeof answer === 'object' && answer !== null;
 
 /** Reads a provider 429's retry delay from a JSON `retry_after` (seconds) or header. */
 export async function rateLimited(

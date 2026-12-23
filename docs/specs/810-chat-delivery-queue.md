@@ -36,13 +36,15 @@ A run that sent something, or tried to:
 - `unreachable`: how many of `retrying` and `parked` could not reach the provider.
 - `returned`: handed back untried, with `reason` when the channel was rate-limited or switched off.
 
+A Signal replies run counts `read`, `linked`, `notLinked` (the database failed), `unconfirmed` (linked, but the confirmation was refused or could not be sent) and `held` (linked during a rate limit, so no confirmation is sent; the site shows the link). `notLinked` and `unconfirmed` fail the job.
+
 A run that had nothing to do returns `{ "skipped": "<reason>" }`: `switched-off`, `not-configured`, `rate-limited`, `nothing-due`, or `busy` when another process held the shared lock. The next run follows within seconds.
 
 A provider answering with a 5xx status counts as out of reach. So does a signal-cli reply saying that it cannot reach Signal. A database error shows only its code, because its text can quote a row.
 
 ## Rate limits
 
-`notification_chat_pause` holds the time each channel is paused until. A claim checks it in the same transaction that leases messages, so two pods cannot disagree. A shorter delay never cuts a longer one short. Messages keep their own due time and their attempt.
+`notification_chat_pause` holds the time each channel is paused until. A claim checks it in the same transaction that leases messages, so two pods cannot disagree. A shorter delay never cuts a longer one short. Messages keep their own due time and their attempt. A rate-limited Signal confirmation starts the same pause.
 
 ## Limits kept
 

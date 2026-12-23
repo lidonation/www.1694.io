@@ -4,7 +4,11 @@ import { z } from 'zod';
 import { outboundFetch } from '../../common/http/shared/http-client';
 import { CHAT_SEND_TIMEOUT_MS } from './notification-lock';
 import { providerAnswered } from './provider-answered';
-import { type RateLimited, rateLimited } from './rate-limited';
+import {
+  MAX_RETRY_AFTER_MS,
+  type RateLimited,
+  rateLimited,
+} from './rate-limited';
 
 // signal-cli runs as a JSON-RPC daemon (`daemon --http --receive-mode=manual`) beside the
 // two backends; see docs/runbooks/signal-notifications.md.
@@ -21,7 +25,6 @@ const RATE_LIMIT_ERROR = -5;
 const IO_ERROR = -3;
 // Signal publishes no limits; a rate limit without a delay waits a minute.
 const DEFAULT_RETRY_MS = 60_000;
-const MAX_RETRY_MS = 3600_000;
 
 /** The daemon URL and the 1694 number, or nothing: a partial configuration leaves Signal off. */
 export function signalConfig(config: ConfigService): SignalConfig | null {
@@ -137,7 +140,7 @@ export async function sendSignal(
     );
     return {
       retryAfterMs: Math.min(
-        MAX_RETRY_MS,
+        MAX_RETRY_AFTER_MS,
         seconds > 0 ? seconds * 1000 : DEFAULT_RETRY_MS,
       ),
     };

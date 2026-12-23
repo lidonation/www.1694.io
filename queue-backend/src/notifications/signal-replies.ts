@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto';
 import type { DataSource } from 'typeorm';
 import type { SkipReason } from './chat-delivery';
+import { isChatPaused, pauseChat } from './chat-pause';
 import { ChatLinks } from './shared/chat-links';
 import { fixedNoticeText } from './shared/notice-content';
 import { SIGNAL_RECEIVE_LOCK } from './shared/notification-lock';
+import { isRateLimited } from './shared/rate-limited';
 import { notificationLocale } from './shared/recipient-locale';
 import {
   receiveSignal,
@@ -27,6 +29,8 @@ export type SignalReplies = {
   notLinked: number;
   /** Linked, but the confirmation was not sent. */
   unconfirmed: number;
+  /** Linked while a rate limit holds the channel, so no confirmation is sent. */
+  held: number;
 };
 
 /**
@@ -55,6 +59,7 @@ export async function readSignalReplies(
     linked: 0,
     notLinked: 0,
     unconfirmed: 0,
+    held: 0,
   };
   for (const { from, text } of messages) {
     const code = signalCodeIn(text);
@@ -72,8 +77,20 @@ export async function readSignalReplies(
     if (!recipient) continue;
     replies.linked++;
     try {
+      if (await isChatPaused(db, 'signal')) {
+        replies.held++;
+        continue;
+      }
       const locale = (await notificationLocale(db, recipient)) ?? 'en';
-      await sendSignal(signal, from, fixedNoticeText('signalLinked', locale));
+      const told = await sendSignal(
+        signal,
+        from,
+        fixedNoticeText('signalLinked', locale),
+      );
+      if (isRateLimited(told)) {
+        await pauseChat(db, 'signal', told.retryAfterMs);
+        replies.held++;
+      } else if (!told) replies.unconfirmed++;
     } catch {
       replies.unconfirmed++;
     }

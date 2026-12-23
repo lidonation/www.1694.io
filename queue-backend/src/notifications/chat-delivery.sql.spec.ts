@@ -1,78 +1,28 @@
-import { randomUUID } from 'node:crypto';
-import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { VotingCenterNotices1796426000000 } from '../../../backend/src/migrations/1796426000000-VotingCenterNotices';
-import { NotificationSubscriptions1797001006000 } from '../../../backend/src/migrations/1797001006000-NotificationSubscriptions';
-import { AdderNotifications1797001007000 } from '../../../backend/src/migrations/1797001007000-AdderNotifications';
-import { DelegatedDrepVoteNotices1797001104000 } from '../../../backend/src/migrations/1797001104000-DelegatedDrepVoteNotices';
-import { NotificationPreferences1797001015000 } from '../../../backend/src/migrations/1797001015000-NotificationPreferences';
-import { DiscordNotifications1797001016754 } from '../../../backend/src/migrations/1797001016754-DiscordNotifications';
-import { SignalNotifications1797001107000 } from '../../../backend/src/migrations/1797001107000-SignalNotifications';
-import { NotificationLanguage1797100001000 } from '../../../backend/src/migrations/1797100001000-NotificationLanguage';
-import { GovernanceActionNotices1797001101000 } from '../../../backend/src/migrations/1797001101000-GovernanceActionNotices';
-import { ChatJobDestinations1797001113000 } from '../../../backend/src/migrations/1797001113000-ChatJobDestinations';
-import { ChatChannelPause1797300000000 } from '../../../backend/src/migrations/1797300000000-ChatChannelPause';
+import { chatTestDatabase } from '../../test/chat-database';
 import {
   CHAT_PACE,
   ChatDelivery,
   type ChatPace,
   type ChatSend,
 } from './chat-delivery';
+import { pauseChat } from './chat-pause';
 import { ChatLinks } from './shared/chat-links';
 import {
   CHAT_MAX_ATTEMPTS,
   NOTIFICATION_LOCK,
 } from './shared/notification-lock';
 
-const url =
-  process.env.ADDER_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
-// A database of its own: advisory locks are per database, so this spec's busy ticks
-// never make other notification specs skip theirs.
-const name = `test_chat_${randomUUID().replaceAll('-', '')}`;
-const admin = new DataSource({ type: 'postgres', url });
-const db = new DataSource({
-  type: 'postgres',
-  url: url && Object.assign(new URL(url), { pathname: `/${name}` }).toString(),
-});
+const { url, db, create, drop } = chatTestDatabase();
 
-beforeAll(async () => {
-  if (!url) return;
-  await admin.initialize();
-  await admin.query(`CREATE DATABASE ${name}`);
-  await db.initialize();
-  await db.query(`CREATE TABLE notification (id serial PRIMARY KEY, recipient text,
-    title text NOT NULL, message text NOT NULL, type text NOT NULL DEFAULT 'info',
-    "createdAt" timestamp NOT NULL DEFAULT now(), "isRead" boolean NOT NULL DEFAULT false,
-    "isArchived" boolean NOT NULL DEFAULT false, "deletedAt" timestamp)`);
-  const runner = db.createQueryRunner();
-  try {
-    await new VotingCenterNotices1796426000000().up(runner);
-    await new NotificationSubscriptions1797001006000().up(runner);
-    await new AdderNotifications1797001007000().up(runner);
-    await new DelegatedDrepVoteNotices1797001104000().up(runner);
-    await new DiscordNotifications1797001016754().up(runner);
-    await new GovernanceActionNotices1797001101000().up(runner);
-    await new SignalNotifications1797001107000().up(runner);
-    await new NotificationPreferences1797001015000().up(runner);
-    await new ChatJobDestinations1797001113000().up(runner);
-    await new NotificationLanguage1797100001000().up(runner);
-    await new ChatChannelPause1797300000000().up(runner);
-  } finally {
-    await runner.release();
-  }
-});
+beforeAll(create);
 beforeEach(async () => {
   if (db.isInitialized)
     await db.query(
       'TRUNCATE notification_telegram_link, notification_telegram_job, notification_chat_pause CASCADE',
     );
 });
-afterAll(async () => {
-  if (db.isInitialized) await db.destroy();
-  if (!admin.isInitialized) return;
-  await admin.query(`DROP DATABASE IF EXISTS ${name}`);
-  await admin.destroy();
-});
+afterAll(drop);
 
 /** Links `destinations` chats and queues `perChat` notice jobs for each. */
 async function seed(destinations: number, perChat = 1) {
@@ -199,6 +149,27 @@ describe.skipIf(!url)(
       expect(at[4] - at[0]).toBeGreaterThan(150);
     });
 
+    it('keeps the pace after one slow send instead of catching up in a burst', async () => {
+      await seed(5);
+      const delivery = new ChatDelivery(db, 'telegram', undefined, {
+        batch: 5,
+        perSecond: 20,
+      });
+      const at: number[] = [];
+      await delivery.deliver(
+        () => true,
+        async () => {
+          at.push(performance.now());
+          if (at.length === 1)
+            await new Promise((resolve) => setTimeout(resolve, 400));
+          return true;
+        },
+      );
+      expect(at).toHaveLength(5);
+      // Three gaps of 50 ms after the slow one, allowing for timer slack.
+      expect(at[4] - at[1]).toBeGreaterThan(110);
+    });
+
     it('claims at most one job per destination in a batch', async () => {
       await seed(3, 2);
       const chats: string[][] = [];
@@ -319,7 +290,7 @@ describe.skipIf(!url)(
         skipped: 'rate-limited',
       });
       // A shorter delay named later never cuts the pause short.
-      await b['pause'](1);
+      await pauseChat(db, 'telegram', 1);
       expect(await b.deliver(() => true, send)).toEqual({
         skipped: 'rate-limited',
       });
