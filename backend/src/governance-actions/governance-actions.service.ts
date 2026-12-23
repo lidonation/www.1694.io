@@ -11,12 +11,12 @@ import {
 import { GovernanceService } from 'src/governance/governance.service';
 import { searchUnavailable } from 'src/governance/gateway-governance-search';
 import { anchorText } from './action-text';
-import { publicActionType } from './action-record';
 import { actionFreshness } from './governance-action-freshness';
 import {
   governanceActionTypes,
   type GovernanceActionStatus,
   type GovernanceActionsQuery,
+  publicActionType,
 } from './governance-actions.schemas';
 import { CURATED_LINKS_SQL } from './governance-actions.sql';
 import type {

@@ -2,14 +2,9 @@ import { HttpService } from '@nestjs/axios';
 import { HttpException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { lastValueFrom } from 'rxjs';
-import {
-  gatewayEnvelope,
-  governanceFailure,
-  governanceUrl,
-  type GatewayGovernanceEnvelope,
-  type GovernanceQuery,
-} from '../action-surveys/shared/gateway-governance';
-import { hasGatewayProvenance } from './gateway-provenance';
+import { GatewayClient } from '../governance-core/blockfrost/gateway-client';
+import type { GatewayGovernanceEnvelope } from '../action-surveys/shared/gateway-governance';
+import { hasGatewayProvenance } from '../action-surveys/shared/gateway-provenance';
 import { RequestBudget } from './request-budget';
 import { staged, inBatch, batchAdmission } from './sync-run';
 import { BlockfrostUTXO } from './blockfrost.types';
@@ -37,6 +32,7 @@ export const MAX_ANCHOR_BYTES = 2 * 1024 * 1024;
 export class BlockfrostService {
   private readonly logger = new Logger(BlockfrostService.name);
   private readonly primaryConfig: BlockfrostConfig;
+  private readonly gateway: GatewayClient;
   private readonly ipfsGatewayUrl: string;
 
   constructor(
@@ -74,6 +70,15 @@ export class BlockfrostService {
       url: gatewayUrl.replace(/\/+$/, ''),
       projectId: gatewayProjectId,
     };
+    this.gateway = new GatewayClient(
+      this.primaryConfig,
+      () => this.configService.get<string>('CARDANO_NETWORK'),
+      this.httpService,
+      () => {
+        batchAdmission();
+        return this.budget.acquire(this.budget.scope(), inBatch());
+      },
+    );
     this.ipfsGatewayUrl = this.gatewayBase(
       this.configService.get<string>('IPFS_GATEWAY_URL')?.trim(),
     );
@@ -215,37 +220,45 @@ export class BlockfrostService {
     });
   }
 
-  /**
-   * One native `/api/v2/governance` read, answered only from the gateway's
-   * db-sync. A failure is reported as GatewayGovernanceUnavailable and never
-   * recorded as a provider deferral, which would pause every other Cardano read.
-   */
-  async readGatewayGovernance<T>(
-    route: string,
-    query: GovernanceQuery = {},
+  readGatewayGovernance<T>(
+    ...args: Parameters<GatewayClient['readGovernance']>
   ): Promise<GatewayGovernanceEnvelope<T>> {
-    const url = governanceUrl(this.primaryConfig.url, route, query);
-    await this.budget.acquire(this.budget.scope(), inBatch());
-    let data: unknown;
-    try {
-      const response = await lastValueFrom(
-        this.httpService.get<unknown>(url.href, {
-          headers: { project_id: this.primaryConfig.projectId },
-          timeout: 8_000,
-          maxRedirects: 0,
-          maxContentLength: 8 * 1024 * 1024,
-          upstream: 'gateway',
-        }),
-      );
-      data = response.data;
-    } catch (error: unknown) {
-      throw governanceFailure(route, error);
-    }
-    return gatewayEnvelope<T>(
-      route,
-      data,
-      this.configService.get<string>('CARDANO_NETWORK'),
-    );
+    return this.gateway.readGovernance<T>(...args);
+  }
+
+  readGatewayLiveStake(signal?: AbortSignal): Promise<unknown> {
+    return this.gateway.readLiveStake(signal);
+  }
+
+  readGatewayDrepProfile(
+    ...args: Parameters<GatewayClient['readDrepProfile']>
+  ): Promise<unknown> {
+    return this.gateway.readDrepProfile(...args);
+  }
+
+  async getProposal(txHash: string, certIndex: number) {
+    return this.request({
+      method: 'GET',
+      compatibility: 'item',
+      endpoint: `/governance/proposals/${txHash}/${certIndex}`,
+    });
+  }
+
+  async getDRepMetadata(drepId: string) {
+    return this.request({
+      method: 'GET',
+      compatibility: 'item',
+      endpoint: `/governance/dreps/${drepId}/metadata`,
+    });
+  }
+
+  async getScript(scriptHash: string): Promise<{ type: string }> {
+    if (!/^[0-9a-f]{56}$/.test(scriptHash))
+      throw new HttpException('Invalid script hash', 400);
+    return this.request({
+      method: 'GET',
+      endpoint: `/scripts/${scriptHash}`,
+    });
   }
 
   async getStakeAddressInfo(stakeAddress: string) {
@@ -291,11 +304,16 @@ export class BlockfrostService {
     });
   }
 
-  async getProposalWithdrawals(txHash: string, certIndex: number, page = 1) {
+  async getProposalWithdrawals(
+    txHash: string,
+    certIndex: number,
+    page = 1,
+    count = 100,
+  ) {
     return this.request<Array<{ stake_address: string; amount: string }>>({
       method: 'GET',
       compatibility: 'list',
-      endpoint: `/governance/proposals/${txHash}/${certIndex}/withdrawals?page=${page}&count=100&order=asc`,
+      endpoint: `/governance/proposals/${txHash}/${certIndex}/withdrawals?page=${page}&count=${count}&order=asc`,
     });
   }
 

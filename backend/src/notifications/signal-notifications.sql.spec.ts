@@ -23,6 +23,7 @@ import { SignalNotifications1797001107000 } from '../migrations/1797001107000-Si
 import { NotificationLanguage1797100001000 } from '../migrations/1797100001000-NotificationLanguage';
 import { VotingCenterNotices1796426000000 } from '../migrations/1796426000000-VotingCenterNotices';
 import { AdderNotifications } from './adder-notifications';
+import { deliverVote } from './deliver-vote.fixture';
 import { NotificationPreferences } from './notification-preferences';
 import { NotificationSubscriptions } from './notification-subscriptions';
 import { CHAT_MAX_ATTEMPTS } from './notification-lock';
@@ -52,6 +53,16 @@ const unconfigured = new AdderNotifications(
   runtimeConfig,
   { rollback: async () => {} },
 );
+const ingest = (id: string, input: unknown) =>
+  deliverVote(service, db, new ConfigService(settings), id, input);
+const ingestUnconfigured = (id: string, input: unknown) =>
+  deliverVote(
+    unconfigured,
+    db,
+    new ConfigService({ ADDER_NETWORK_MAGIC: '2' }),
+    id,
+    input,
+  );
 const subscriptions = new NotificationSubscriptions(db);
 const preferences = new NotificationPreferences(db);
 const owner = { role: 'delegator', credential: 'stake1' } as const;
@@ -271,7 +282,7 @@ describe.skipIf(!url)('Signal delivery (real PostgreSQL)', () => {
     await connect(other, otherAci);
     await subscriptions.add(owner, drep);
     await subscriptions.add(other, drep);
-    await service.ingest('delivery-1', event());
+    await ingest('delivery-1', event());
     // The hold for a delegator notice about the same vote is covered in chat-delivery.
     await db.query(
       'UPDATE notification_adder_vote SET delegators_done_at = now()',
@@ -310,7 +321,7 @@ describe.skipIf(!url)('Signal delivery (real PostgreSQL)', () => {
   it('keeps the linked account while a relink waits, then drops jobs for the old one', async () => {
     await connect();
     await subscriptions.add(owner, drep);
-    await service.ingest('delivery-1', event());
+    await ingest('delivery-1', event());
     expect(await jobs()).toHaveLength(1);
     const { code } = await service.beginSignalLink(owner);
     expect(await service.signalStatus(owner)).toMatchObject({
@@ -330,8 +341,8 @@ describe.skipIf(!url)('Signal delivery (real PostgreSQL)', () => {
     await connect();
     await connect(other, otherAci);
     await subscriptions.add(owner, drep);
-    await service.ingest('delivery-1', event());
-    await service.ingest('delivery-2', event());
+    await ingest('delivery-1', event());
+    await ingest('delivery-2', event());
     expect(await jobs()).toEqual([
       expect.objectContaining({ account_id: aci, sent_at: null }),
     ]);
@@ -353,7 +364,7 @@ describe.skipIf(!url)('Signal delivery (real PostgreSQL)', () => {
   it('backs off a refused send, parks it without logging the account, and lets the owner retry', async () => {
     await connect();
     await subscriptions.add(owner, drep);
-    await service.ingest('delivery-1', event());
+    await ingest('delivery-1', event());
     const logged = [
       vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined),
       vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined),
@@ -388,7 +399,7 @@ describe.skipIf(!url)('Signal delivery (real PostgreSQL)', () => {
   it('pauses the channel when Signal rate-limits and keeps the job pending', async () => {
     await connect();
     await subscriptions.add(owner, drep);
-    await service.ingest('delivery-1', event());
+    await ingest('delivery-1', event());
     vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
     await deliver(
       signalApi({
@@ -419,11 +430,11 @@ describe.skipIf(!url)('Signal delivery (real PostgreSQL)', () => {
   it('honours the Signal preference and cancels unsent jobs when it or the link goes', async () => {
     await connect();
     await subscriptions.add(owner, drep);
-    await service.ingest('delivery-1', event(10));
+    await ingest('delivery-1', event(10));
     expect(await jobs()).toHaveLength(1);
     await preferences.set(owner, 'followed-drep-vote', 'signal', false);
     expect(await jobs()).toEqual([]);
-    await service.ingest('delivery-2', event(11, 1));
+    await ingest('delivery-2', event(11, 1));
     expect(await jobs()).toEqual([]);
     expect(
       (await preferences.list(owner)).find(
@@ -436,7 +447,7 @@ describe.skipIf(!url)('Signal delivery (real PostgreSQL)', () => {
       site: true,
     });
     await preferences.set(owner, 'followed-drep-vote', 'signal', true);
-    await service.ingest('delivery-3', event(12, 2));
+    await ingest('delivery-3', event(12, 2));
     expect(await jobs()).toHaveLength(1);
     await service.unlinkSignal(owner);
     expect(await jobs()).toEqual([]);
@@ -450,7 +461,7 @@ describe.skipIf(!url)('Signal delivery (real PostgreSQL)', () => {
     await expect(unconfigured.beginSignalLink(owner)).rejects.toMatchObject({
       status: 503,
     });
-    await unconfigured.ingest('delivery-1', event());
+    await ingestUnconfigured('delivery-1', event());
     expect(await jobs()).toEqual([]);
     const api = signalApi();
     await unconfigured.receiveSignalTick();

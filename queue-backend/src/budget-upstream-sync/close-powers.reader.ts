@@ -2,7 +2,7 @@ import { outboundFetch } from '../common/http/shared/http-client';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
-import { hasGatewayProvenance } from '../blockfrost/gateway-provenance';
+import { hasGatewayProvenance } from '../action-surveys/shared/gateway-provenance';
 import { RequestBudget } from '../blockfrost/request-budget';
 import { inBatch } from '../blockfrost/sync-run';
 

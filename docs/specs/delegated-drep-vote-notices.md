@@ -49,9 +49,8 @@ the notice.
 1. `notification_adder_vote` gains `delegators_done_at timestamptz` and `block_at timestamptz`
    (the Adder event timestamp, for R6). Ingest only adds `block_at` to the row it writes.
    Rows stored before the migration are marked done (no backfill).
-2. A `@Interval(15_000)` worker, `DelegatedDrepVoteNotices` in its own module next to
-   `AdderNotifications` (it needs the survey and gateway readers the webhook must not hold), single-flight and behind the
-   `adder-notifications` pause switch, takes up to 20 unprocessed votes, oldest first:
+2. The queue job `delegated-vote-notices` ([notice jobs](notice-jobs-queue.md)) runs every 15
+   seconds, one run at a time and behind the `adder-notifications` pause switch. It takes up to 20 unprocessed votes, oldest first:
    - votes older than 30 minutes (block time) are marked done without notices (R6);
    - known delegators come from `notification_recipient`; their live DRep is read with
      the existing `stakeDelegation` reader, bounded concurrency, cached per run;
@@ -61,7 +60,7 @@ the notice.
      the gateway's vote record;
    - `VotingCenterNotices.accept(DRepVoteSeen)` and `delegators_done_at` are written in
      one transaction under the shared notification lock, so a retry never duplicates.
-3. A gateway failure leaves the vote unprocessed for the next run (R7).
+3. A gateway failure leaves the vote unprocessed for the next run (R7) and fails the job.
 4. Adder rollback already deletes `notification_adder_vote` rows; it also calls
    `VotingCenterNotices.rollback({kind: 'VoteRolledBack', ...})` for each removed vote (R5).
 5. Throughput: delegator fan-out can be large for big DReps. Until the chat dispatcher is
@@ -87,8 +86,11 @@ the notice.
 - The rationale anchor is read from the gateway `votes` route only when some recipient answered
   against the vote; until the gateway has indexed the vote transaction the vote stays pending
   (R7), so a lagging gateway delays, and past R6's window drops, the notice.
-- One live delegation read per known delegator per run, shared by the whole batch. A failed read
-  holds every pending vote of that run.
+- One live delegation read per known delegator per run, shared by the whole batch. A delegator
+  who cannot be read is counted and fails the run, and the others are told. The vote stays
+  pending for that delegator until five minutes after its block; after that it is finished
+  without them, so older votes never block newer ones. When no delegator can be read, every
+  pending vote waits for the next run.
 
 ## One message per vote per chat (22 December 2026)
 

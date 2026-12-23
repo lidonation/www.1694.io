@@ -612,7 +612,7 @@
         "backend/src/constitution/constitution-texts.service.ts",
         "packages/action-surveys/src/metadata-fetcher.ts",
         "backend/src/ipfs/ipfs.service.ts",
-        "backend/src/notifications/voting-center-notices.ts",
+        "packages/governance-core/src/notifications/voting-center-notices.ts",
         "queue-backend/src/blockfrost/blockfrost.service.ts"
       ],
       "scope": "Preview and Mainnet",

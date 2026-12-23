@@ -39,11 +39,15 @@ check_pods() {
   [ "$(grep -c 'name: [A-Z]' "$scratch/queue-settings")" = 4 ]
   grep -Fq "value: \"$network\"" "$scratch/queue-settings"
   cmp "$scratch/backend-settings" "$scratch/queue-settings"
-  credentials='NOTIFICATION_TELEGRAM_BOT_TOKEN|NOTIFICATION_DISCORD_BOT_TOKEN|NOTIFICATION_SIGNAL_NUMBER|ADDER_NOTIFICATION_WEBHOOK_SECRET|VOTING_CENTER_PLATFORM_PAYMENT_KEY'
-  [ "$(app_env backend | grep -Ec "name: ($credentials)\$")" = 5 ]
-  # The platform payment key moved with the survey publisher (#809).
-  if app_env queue | grep -v VOTING_CENTER_PLATFORM_PAYMENT_KEY | grep -E "name: ($credentials)\$"; then
-    echo "$network queue pods must not hold credentials of jobs that have not moved" >&2
+  # Writing a notice needs the channel settings and the platform wallet (#811). The
+  # webhook secrets belong to the routes that receive webhooks, so only the backend has them.
+  shared='NOTIFICATION_SITE_ORIGIN|NOTIFICATION_TELEGRAM_BOT_TOKEN|NOTIFICATION_DISCORD_BOT_TOKEN|NOTIFICATION_SIGNAL_RPC_URL|NOTIFICATION_SIGNAL_NUMBER|VOTING_CENTER_PLATFORM_PAYMENT_KEY'
+  webhooks='ADDER_NOTIFICATION_WEBHOOK_SECRET|NOTIFICATION_TELEGRAM_WEBHOOK_SECRET'
+  [ "$(app_env backend | grep -Ec "name: ($shared)\$")" = 6 ]
+  [ "$(app_env queue | grep -Ec "name: ($shared)\$")" = 6 ]
+  [ "$(app_env backend | grep -Ec "name: ($webhooks)\$")" = 2 ]
+  if app_env queue | grep -E "name: ($webhooks)\$"; then
+    echo "$network queue pods must not hold the webhook secrets" >&2
     exit 1
   fi
 }
