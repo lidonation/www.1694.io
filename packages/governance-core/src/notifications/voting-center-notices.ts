@@ -7,7 +7,10 @@ import { ipfsGatewayRoot } from '../../action-surveys/shared/ipfs-gateway';
 import { SPONSORED_LIMIT } from '../voting-center-fees/fees.contract';
 import { preferenceEventOf } from './notification-preferences';
 import { preferenceAllows } from '../../notifications/shared/preference-allows';
-import { CHAT_CHANNELS, type ChatChannel } from '../../notifications/shared/chat-channels';
+import {
+  CHAT_CHANNELS,
+  type ChatChannel,
+} from '../../notifications/shared/chat-channels';
 import { chatText } from '../../notifications/shared/chat-text';
 import { discordConfig } from './discord';
 import { signalConfig } from '../../notifications/shared/signal';
