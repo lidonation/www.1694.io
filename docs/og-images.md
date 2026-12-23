@@ -7,10 +7,10 @@ monitored and how to check previews on the platforms people share to.
 
 ## How it works
 
-1. The backend notices a change (a watch on the gateway or a write in the app)
-   and queues a render on the `og-images` BullMQ queue. Every enqueue for one
-   object shares a deduplication key, so a burst of changes renders once
-   (`packages/og-queue`).
+1. A watcher in the queue-backend notices a change, or a request to the backend
+   makes one, and a render is queued on the `og-images` BullMQ queue. Every
+   enqueue for one object shares a deduplication key, so a burst of changes
+   renders once (`packages/og-queue`).
 2. The queue-backend worker (`queue-backend/src/og-images`) loads the object
    from the backend's public API at `OG_SOURCE_API_URL`, hashes exactly what the
    image shows, and renders only when that hash moved. The PNG goes to RustFS
@@ -58,12 +58,12 @@ translated pages show the English image. After turning it on, run a backfill.
 
 | Type | Pages | Renders on change | Hold | Recurring refresh | Stops refreshing |
 | --- | --- | --- | --- | --- | --- |
-| `governance-action` | `/cardano-governance-actions/<id>` | Backend watch (every 5 min) sees a tally or status change | 15 min | Hourly (`0 * * * *`): voting, pending and ratified actions | Enacted, expired or dropped, once rendered |
+| `governance-action` | `/cardano-governance-actions/<id>` | Watcher (every 5 min) sees a tally or status change | 15 min | Hourly (`0 * * * *`): voting, pending and ratified actions | Enacted, expired or dropped, once rendered |
 | `budget-proposal` | `/cardano-governance-proposals/<id>` | Ballot or status change on the linked treasury action | 60 min | Daily 03:20 UTC: proposals of live treasury actions | Linked action enacted, expired or dropped |
-| `drep` | `/dreps/<drep id>` | Backend watch (every 15 min) sees a name, photo, metadata or retirement change | 1 min | Once per epoch (checked hourly at :20): active DReps | Retired: only a change event or a backfill redraws it |
-| `survey` | `/cardano-governance-surveys/<tx>/<index>` | Backend watch (every 5 min) sees a new or counted response, status or final tally | 15 min | Daily 03:40 UTC: open, sealed, and closed awaiting the final tally | Cancelled, or closed with a final tally |
-| `funded-entity` | `/cardano-treasury-funded-entities/<slug>`, `/cardano-mbos-groups/<slug>` | Backend watch (every 15 min) sees a profile edit or newly enacted payout | 5 min | Daily 03:40 UTC: every published entity | Never |
-| `voter` | `/voters/<stake address>` | The voter page is served with a new or changed delegation | 1 min | Once per epoch (checked hourly): voters with a stored image | Never |
+| `drep` | `/dreps/<drep id>` | Watcher (every 15 min) sees a name, photo, metadata or retirement change | 1 min | Once per epoch (checked hourly at :20): active DReps | Retired: only a change event or a backfill redraws it |
+| `survey` | `/cardano-governance-surveys/<tx>/<index>` | Watcher (every 5 min) sees a new or counted response, status or final tally | 15 min | Daily 03:40 UTC: open, sealed, and closed awaiting the final tally | Cancelled, or closed with a final tally |
+| `funded-entity` | `/cardano-treasury-funded-entities/<slug>`, `/cardano-mbos-groups/<slug>` | Watcher (every 15 min) sees a profile edit or newly enacted payout | 5 min | Daily 03:40 UTC: every published entity | Never |
+| `voter` | `/voters/<stake address>` | The voter page is served with a new or changed delegation | 1 min | Once per epoch (checked hourly at :35): voters with a stored image | Never |
 | `note` | `/dreps/<drep id>/notes/<note id>` | Publish, edit, visibility change or deletion | 1 min (none when it stops being public) | None | Image removed when the note is no longer public |
 | `section` | `/`, `/analytics` | – | – | Daily 00:10 UTC, with that day's figures | Never |
 
@@ -76,6 +76,26 @@ refresh the active ones sooner.
 
 The learn pages use a fixed branded image per language (`ogLearnImage`) and are not
 rendered. A sweep never re-renders an unchanged image: the hash check skips it.
+
+A restart does not repeat the once-per-epoch sweeps of `drep` and `voter`. After a
+release that changes how either image is drawn, run the backfill for that type;
+otherwise the new design waits for the next epoch.
+
+## Watchers
+
+The watchers run on the `og-watch` queue ("Share image watchers" on the
+[queue dashboard](queue-dashboard.md)). Each compares its objects with what it
+last saw and queues a render per change. A job's result gives how many objects
+it watches and how many changed; zero is normal.
+
+What they last saw is in Redis (`og-watch:seen`), so any queue pod continues
+where the last run stopped, also after a restart. A run that cannot read its
+source or queue a render fails and keeps that view, so the next run finds the
+same changes. When only some objects cannot be read, the others are still queued
+and the failed job names the first one it missed. If Redis is emptied, the next run only records what it sees; run a
+backfill to cover the gap sooner than the sweeps do.
+
+See the [spec](specs/813-share-image-watchers.md).
 
 ## Backfill
 

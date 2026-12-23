@@ -130,7 +130,7 @@ describe('voter OG image', () => {
   });
 
   it('hashes only what the image prints: a delegation change moves it, stake noise does not', () => {
-    const { hashInput } = voterType({ record: vi.fn() });
+    const { hashInput } = voterType({ record: vi.fn(), epoch: vi.fn() });
     const hash = (data: ReturnType<typeof model>) =>
       ogContentHash(hashInput(data));
     const base = hash(model());
@@ -149,17 +149,21 @@ describe('voter OG image', () => {
     ).not.toBe(base);
   });
 
-  it('collapses bursts into a minute and leaves sweeps and freezing to the backend', () => {
-    const type = voterType({ record: vi.fn() });
+  it('collapses bursts into a minute and sweeps stored voters once per epoch', async () => {
+    const type = voterType({ record: vi.fn(), epoch: async () => 611 });
     expect(type.type).toBe(VOTER_OG);
     expect(type.cadence.throttleMs).toBe(VOTER_OG_THROTTLE_MS);
-    expect(type.cadence.sweep).toBeUndefined();
+    expect(type.cadence.sweep?.pattern).toBe('35 * * * *');
+    // No list of its own: the runner takes every voter with a stored image.
+    expect(type.cadence.sweep?.ids).toBeUndefined();
+    await expect(type.cadence.sweep?.epoch()).resolves.toBe(611);
     expect(type.cadence.frozen).toBeUndefined();
   });
 
   it('loads only the canonical stake address, and nothing the API does not have', async () => {
     const reader = {
       record: vi.fn(async (id: string) => record({ stake_address: id })),
+      epoch: async () => 611,
     };
     const type = voterType(reader);
     expect(await type.load(ID)).toMatchObject({ shortAddress: SHORT });

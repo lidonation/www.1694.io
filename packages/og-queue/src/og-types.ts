@@ -26,7 +26,7 @@ export type OgTypeName = (typeof OG_TYPE_NAMES)[number];
 /**
  * Governance actions (#794): a tally or status change queues a render that
  * runs after this delay, so a live action re-renders at most every 15 minutes.
- * The backend change watch and the type's hourly sweep both use it.
+ * The change watcher and the type's hourly sweep both use it.
  */
 export const GOVERNANCE_ACTION_OG_THROTTLE_MS = 15 * 60_000;
 
@@ -59,7 +59,7 @@ export const FUNDED_ENTITY_OG_THROTTLE_MS = 5 * 60_000;
 /**
  * Voter pages (#799): the backend queues a render when it serves a voter
  * whose delegation changed, held a minute so a burst collapses into one; the
- * stake figure refreshes with the backend's epoch sweep of stored voters.
+ * stake figure refreshes with the once-per-epoch sweep of stored voters.
  */
 export const VOTER_OG_THROTTLE_MS = 60_000;
 

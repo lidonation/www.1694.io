@@ -5,6 +5,7 @@ export enum Queues {
   WALLET_LINK_PROOF = 'wallet-link-proof',
   BUDGET_UPSTREAM_SYNC = 'budget-upstream-sync',
   BUDGET_UPSTREAM_VOTERS = 'budget-upstream-voters',
+  OG_WATCH = 'og-watch',
 }
 
 /** Queues that synced chain data; their schedulers are removed on boot. */

@@ -14,10 +14,6 @@ import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityT
 import { EntityCatalogueV21797001110000 } from '../migrations/1797001110000-EntityCatalogueV2';
 import { EntityCatalogueV31797001111000 } from '../migrations/1797001111000-EntityCatalogueV3';
 import { EntityCatalogueLogos1797001112000 } from '../migrations/1797001112000-EntityCatalogueLogos';
-import {
-  FUNDED_ENTITY_FINGERPRINTS_SQL,
-  FUNDED_ENTITY_RECIPIENTS_SQL,
-} from '../og-images/funded-entity-og.watch';
 import { ENTITY_ACTIONS_SQL } from './entity-profile.sql';
 
 const databaseUrl =
@@ -106,7 +102,7 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
       ),
     ).rejects.toThrow(/check/);
   });
-  it('lists each tie with its role and keys funded entity images by what they draw (#798)', async () => {
+  it('lists each tie with its role and marks a payout shared by two entities (#499)', async () => {
     const [page] = await db.query<
       Array<{
         total: string;
@@ -118,66 +114,18 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
     expect(Number(page.total)).toBe(78);
     expect(roles.filter((role) => role === 'recipient')).toHaveLength(5);
     expect(roles.filter((role) => role === 'administrator')).toHaveLength(73);
-    const received = page.data.find((tie) => tie.role === 'recipient').id;
-    const administered = page.data.find(
-      (tie) => tie.role === 'administrator',
-    ).id;
-    const recipients = (ref: string) =>
-      db.query(FUNDED_ENTITY_RECIPIENTS_SQL, ['mainnet', ref]);
-    expect(await recipients(received)).toEqual([{ slug: 'intersect' }]);
-    expect(await recipients(administered)).toEqual([]);
-    expect(
-      await db.query(FUNDED_ENTITY_RECIPIENTS_SQL, ['preview', received]),
-    ).toEqual([]);
 
-    // One connection, so the edits below are seen and then rolled back.
+    // One connection, so the edit below is seen and then rolled back.
     const r = db.createQueryRunner();
     await r.connect();
-    const prints = async () =>
-      new Map(
-        (await r.query(FUNDED_ENTITY_FINGERPRINTS_SQL, ['mainnet'])).map(
-          (row) => [row.slug, row.print],
-        ),
-      );
-    const before = await prints();
-    expect([...before.keys()]).toEqual([
-      'alphagrowth',
-      'amaru',
-      'cardano-builder-dao',
-      'intersect',
-    ]);
     await r.startTransaction();
     try {
-      // A description is not drawn; an administered tie is not received.
-      await r.query(
-        `UPDATE entity_details SET value='"Changed"' WHERE entity_id='ent_amaru' AND field='description'`,
-      );
-      await r.query(
-        `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence,role)
-        VALUES('ent_amaru','mainnet',$1,'public_record','2026-12-21','fixture','administrator')`,
-        [`${'f'.repeat(64)}#0`],
-      );
-      expect(await prints()).toEqual(before);
-      await r.query(
-        `UPDATE entity_details SET value='"Amaru Renamed"' WHERE entity_id='ent_amaru' AND field='name'`,
-      );
-      const renamed = await prints();
-      expect(renamed.get('amaru')).not.toBe(before.get('amaru'));
-      expect(renamed.get('intersect')).toBe(before.get('intersect'));
       await r.query(
         `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
-        VALUES('ent_intersect','mainnet',$1,'public_record','2026-12-21','fixture')`,
+        VALUES('ent_intersect','mainnet',$1,'public_record','2026-12-21','fixture'),
+          ('ent_amaru','mainnet',$1,'public_record','2026-12-21','fixture')`,
         [`${'e'.repeat(64)}#0`],
       );
-      const tied = (await prints()).get('intersect');
-      expect(tied).not.toBe(before.get('intersect'));
-      // A second recipient shares the payout: both images and the tie row change (#499).
-      await r.query(
-        `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
-        VALUES('ent_amaru','mainnet',$1,'public_record','2026-12-21','fixture')`,
-        [`${'e'.repeat(64)}#0`],
-      );
-      expect((await prints()).get('intersect')).not.toBe(tied);
       const [shared] = await r.query(ENTITY_ACTIONS_SQL, [
         'ent_intersect',
         'mainnet',

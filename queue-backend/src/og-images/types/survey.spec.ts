@@ -95,7 +95,8 @@ const reader = (
   ),
   tally: vi.fn(async () => source.tally ?? tally()),
   presentation: vi.fn(async () => null),
-  liveIds: vi.fn(async () => [ID]),
+  live: vi.fn(async () => []),
+  progress: vi.fn(async () => null),
   allIds: vi.fn(async () => [ID]),
   ...overrides,
 });
@@ -247,13 +248,20 @@ describe('survey OG image', () => {
 
   it('throttles to 15 minutes, sweeps live surveys daily and freezes finished ones', async () => {
     const definition = surveyType(
-      reader({ liveIds: vi.fn(async () => ['a', 'b']) }),
+      reader({
+        // Listed twice when it closes while the lists are read.
+        live: async () =>
+          [0, 1, 1].map((survey_index) => ({ tx_hash: TX, survey_index })),
+      }),
     );
     expect(definition.type).toBe(SURVEY_OG);
     expect(definition.cadence.throttleMs).toBe(SURVEY_OG_THROTTLE_MS);
     expect(SURVEY_OG_THROTTLE_MS).toBe(15 * 60_000);
     expect(definition.cadence.sweep?.pattern).toBe('40 3 * * *');
-    await expect(definition.cadence.sweep?.ids()).resolves.toEqual(['a', 'b']);
+    await expect(definition.cadence.sweep?.ids()).resolves.toEqual([
+      `${TX}#0`,
+      `${TX}#1`,
+    ]);
     const frozen = (
       status: SurveyDetailSource['status'],
       phase: 'sealed' | 'provisional' | 'final',
@@ -402,7 +410,7 @@ describe('backend survey reader', () => {
       });
     });
     const read = backendSurveyReader(base, fetcher);
-    await expect(read.liveIds()).resolves.toEqual([
+    await expect(surveyType(read).cadence.sweep?.ids()).resolves.toEqual([
       `${TX}#0`,
       `${TX}#1`,
       `${other}#0`,
