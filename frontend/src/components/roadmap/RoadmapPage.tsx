@@ -350,7 +350,7 @@ export function RoadmapPage() {
                   name: latest.name,
                   date: day(latest.on),
                   link: (chunks) => (
-                    <Link href={latest.url} external>
+                    <Link inline href={latest.url} external>
                       {chunks}
                     </Link>
                   ),

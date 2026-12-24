@@ -41,7 +41,7 @@
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
-.home-learn-link:hover article {
+.home-learn-link:hover .home-learn-card {
   border-color: var(--border-control);
 }
 .home-take-part {

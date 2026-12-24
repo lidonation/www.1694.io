@@ -7693,7 +7693,6 @@
     "fundingTitle": "資金獲得した提案{count, plural, other {#件}}の合計",
     "awardedTotal": "<b>{amount}</b>の交付",
     "receivedTotal": "<b>{amount}</b>を受領・{share}",
-    "groupLink": "Catalyst Explorerの{name}：提案{total}件、資金獲得{funded}件",
     "loading": "Project Catalyst提案を読み込んでいます",
     "failed": "Catalyst Explorerが現在応答していません。",
     "retry": "再試行",

@@ -1,11 +1,22 @@
 import 'cypress-axe';
 import { failWithViolations, motionSettled } from '../../support/axe';
 
+const timelineId = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
 const id = 'drep1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqua9udh';
 const cases = [
   { name: 'home', path: '/en', ready: '[data-home-learn]' },
   { name: 'About DReps', path: '/en/dreps', ready: 'article h1' },
   { name: 'CIP-1694', path: '/en/learn/cip-1694', ready: '.cip-markdown' },
+  {
+    name: 'entities',
+    path: '/en/cardano-treasury-funded-entities',
+    ready: '[data-catalyst-strip]',
+  },
+  {
+    name: 'DRep Timeline',
+    path: `/en/dreps/${timelineId}/timeline`,
+    ready: '[data-timeline-hydrated] [data-entry-id]',
+  },
   {
     name: 'not found',
     path: '/en/a11y-missing',
@@ -39,6 +50,49 @@ const cases = [
   status?: string;
 }[];
 const widths = [320, 375, 768, 1024, 1280, 1440, 1535, 1536, 1920];
+
+function stubCatalyst() {
+  const api = Cypress.expose('backendUrl');
+  cy.request('POST', `${api}/__entities`, {
+    count: 5,
+    stale: false,
+    failed: false,
+    catalyst: true,
+  });
+  cy.intercept('GET', `${api}/entities?*`, (request) => request.continue());
+  cy.intercept('GET', `${api}/entities/*/catalyst-proposals`, {
+    groups: [
+      {
+        slug: 'sample',
+        url: 'https://www.catalystexplorer.com/en/groups/sample/proposals',
+      },
+    ],
+    summary: {
+      total: 4,
+      funded: 3,
+      notFunded: 1,
+      completed: 1,
+      open: 1,
+      didNotFinish: 1,
+      funding: [],
+    },
+    proposals: [],
+    readAt: '2026-12-17T20:00:00.000Z',
+  });
+}
+/** The fixture server owns the Timeline; its delegations name the DRep they left. */
+function stubTimeline() {
+  const api = Cypress.expose('backendUrl');
+  cy.intercept('GET', `${api}/dreps/*/**`, (request) => request.continue());
+  cy.intercept('GET', `${api}/dreps/*/activity?*`, (request) =>
+    request.continue((response) => {
+      for (const epoch of response.body.epochs)
+        for (const entry of epoch.items)
+          for (const member of entry.items ?? [])
+            member.from = { kind: 'drep', id, name: 'Ada' };
+    }),
+  );
+}
 
 function noOverflow() {
   cy.document().should((doc) => {
@@ -163,6 +217,8 @@ for (const theme of ['light', 'dark']) {
             });
           }
           cy.viewport(1280, 900);
+          if (page.name === 'entities') stubCatalyst();
+          if (page.name === 'DRep Timeline') stubTimeline();
           if (page.name === 'loading') {
             cy.fixture('drepresexample.json').then((sample) => {
               cy.intercept('GET', `${api}/dreps?*`, {
@@ -204,15 +260,26 @@ for (const theme of ['light', 'dark']) {
           }
           cy.get('header').not('main header').should('have.length', 1);
           cy.get('main').should('have.length', 1);
-          cy.get('footer').should('have.length', 1);
+          cy.get('footer').not('main footer').should('have.length', 1);
           cy.get('main h1').should('have.length', 1);
           if ('status' in page)
             cy.get('main [role="status"]').should('contain.text', page.status);
+          if (page.name === 'DRep Timeline') {
+            cy.contains('main button', 'Show all 14').click();
+            cy.contains('main li a', 'Ada')
+              .should('be.visible')
+              .invoke('outerHeight')
+              .should('be.at.least', 24);
+          }
           motionSettled();
           cy.injectAxe();
           cy.checkA11y(
             undefined,
-            { includedImpacts: ['serious', 'critical'] },
+            {
+              includedImpacts: ['serious', 'critical'],
+              // axe leaves this WCAG 2.2 AA rule off unless it is asked for.
+              rules: { 'target-size': { enabled: true } },
+            },
             failWithViolations,
           );
           for (const width of widths) {
@@ -237,3 +304,65 @@ for (const theme of ['light', 'dark']) {
     },
   );
 }
+
+describe('text spacing at 320px in longer languages', () => {
+  for (const { path, text } of [
+    { path: '/de/voting-center', text: 'Abstimmungszentrum' },
+    { path: '/sw', text: 'Fungua Kituo cha Kupigia Kura' },
+  ])
+    it(`${path} keeps "${text}" inside the page`, () => {
+      cy.viewport(320, 900);
+      cy.visit(path);
+      cy.contains('main h1, main a', text).should('be.visible');
+      cy.document().then((doc) => doc.fonts.ready);
+      textSpacing();
+      cy.contains('main h1, main a', text).should(($text) => {
+        // A late hydration would drop the injected spacing and pass by accident.
+        expect(
+          parseFloat(getComputedStyle($text[0]).letterSpacing),
+          'letter spacing',
+        ).to.be.greaterThan(1);
+        // Home clips sideways overflow, so the page width alone misses it.
+        const { left, right } = $text[0].getBoundingClientRect();
+        const page = $text[0].ownerDocument.documentElement.clientWidth;
+        expect(left, 'left edge').to.be.at.least(0);
+        expect(right, 'right edge').to.be.at.most(page);
+        expect($text[0].scrollWidth, 'text width').to.be.at.most(
+          $text[0].clientWidth,
+        );
+      });
+      noOverflow();
+    });
+});
+
+// The Testing Library name of a link can differ from the one Chrome exposes.
+type FrameTree = {
+  frame: { id: string; url: string };
+  childFrames?: FrameTree[];
+};
+it('gives both Learn cards a name in Chrome’s accessibility tree', () => {
+  cy.visit('/en');
+  cy.get('.home-learn-link').should('have.length', 2);
+  cy.location('href').then(async (href) => {
+    const cdp = (command: string, params = {}) =>
+      Cypress.automation('remote:debugger:protocol', { command, params });
+    const find = (tree: FrameTree): string | undefined =>
+      tree.frame.url === href
+        ? tree.frame.id
+        : tree.childFrames?.map(find).find(Boolean);
+    const { frameTree } = await cdp('Page.getFrameTree');
+    const frameId = find(frameTree);
+    expect(frameId, 'page frame').to.be.a('string');
+    const { nodes } = await cdp('Accessibility.getFullAXTree', { frameId });
+    const names = (
+      nodes as { role?: { value: string }; name?: { value: string } }[]
+    )
+      .filter(({ role }) => role?.value === 'link')
+      .map(({ name }) => name?.value ?? '');
+    for (const title of ['About DReps', 'CIP-1694'])
+      expect(
+        names.some((name) => name.startsWith(title) && name.includes('Read')),
+        `link named from the ${title} card`,
+      ).to.equal(true);
+  });
+});

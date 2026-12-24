@@ -573,7 +573,7 @@ export function ProposalOnchainSources({ record }: { record: ProposalRecord }) {
                 ].map((source) => (
                   <p key={source.url} className="type-body-small">
                     {httpsDestination(source.url) ? (
-                      <Link external href={source.url}>
+                      <Link inline external href={source.url}>
                         {source.name}
                       </Link>
                     ) : (

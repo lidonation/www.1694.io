@@ -7693,7 +7693,6 @@
     "fundingTitle": "Finanzierung über {count, plural, one {# finanzierten Antrag} other {# finanzierte Anträge}}",
     "awardedTotal": "<b>{amount}</b> bewilligt",
     "receivedTotal": "<b>{amount}</b> erhalten · {share}",
-    "groupLink": "{name} auf Catalyst Explorer: {total} Anträge, {funded} finanziert",
     "loading": "Project-Catalyst-Anträge werden geladen",
     "failed": "Catalyst Explorer antwortet gerade nicht.",
     "retry": "Erneut versuchen",
