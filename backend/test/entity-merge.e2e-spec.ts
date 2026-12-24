@@ -1,8 +1,11 @@
+import { BlockfrostService } from '../src/blockfrost/blockfrost.service';
+import { HttpModule } from '@nestjs/axios';
+import { EntityDRepLinks1798200838000 } from '../src/migrations/1798200838000-EntityDRepLinks';
 import { RuntimeConfigService } from '../src/runtime-config/runtime-config.service';
 import 'reflect-metadata';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Test } from '@nestjs/testing';
-import { ConfigService } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Module, type INestApplication } from '@nestjs/common';
 import { getDataSourceToken } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
@@ -313,6 +316,7 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
         EntityActionTies1796424700000,
         EntityMerges1796425500000,
         EntityMergeMoves1796425600000,
+        EntityDRepLinks1798200838000,
       ])
         await new migration().up(r);
       await r.query(`INSERT INTO treasury_epochs(network,epoch,treasury,reserves,fees,deposits_stake,deposits_drep,deposits_proposal,withdrawals_paid,withdrawals_unpaid,incomplete_reason,read_at)
@@ -342,6 +346,9 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
     })) as never;
     const module = await Test.createTestingModule({
       imports: [
+        // The app registers both for every module.
+        { module: HttpModule, global: true },
+        ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }),
         EntityClaimsModule,
         EntityDetailsModule,
         EntityReviewModule,
@@ -353,6 +360,8 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
       .useModule(TestGovernanceModule)
       .overrideModule(GatewayActionsModule)
       .useModule(fakeGatewayModule(gateway))
+      .overrideProvider(BlockfrostService)
+      .useValue({})
       .overrideProvider(ClaimMailService)
       .useValue({ send: () => Promise.resolve() })
       .overrideProvider(PrivateUploadStore)
@@ -565,8 +574,9 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
         [claimed.id, unclaimed.id],
       );
       await db.query(
-        `INSERT INTO entity_dreps(entity_id,network,drep_id) VALUES($1,'preview','drep1a'),($2,'preview','drep1a'),($2,'preview','drep1b')`,
-        [claimed.id, unclaimed.id],
+        `INSERT INTO entity_dreps(entity_id,network,drep_id,basis,recorded_on,evidence)
+        VALUES($1,'preview',$3,'public_record','2026-12-24','Own site'),($2,'preview',$4,'lido_nation','2026-12-23','Own repository')`,
+        [claimed.id, unclaimed.id, claimed.slug, unclaimed.slug],
       );
       await link(claimed, 1);
       await link(unclaimed, 3);
@@ -622,6 +632,23 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
           slug: stays.slug,
           redirected: true,
         });
+
+        // A DRep link moves with its evidence.
+        expect(
+          await db.query(
+            `SELECT drep_id AS id,basis,evidence FROM entity_dreps WHERE entity_id=$1 ORDER BY drep_id COLLATE "C"`,
+            [stays.id],
+          ),
+        ).toEqual(
+          [
+            { id: claimed.slug, basis: 'public_record', evidence: 'Own site' },
+            {
+              id: unclaimed.slug,
+              basis: 'lido_nation',
+              evidence: 'Own repository',
+            },
+          ].sort((a, b) => (a.id < b.id ? -1 : 1)),
+        );
 
         // Ties of both, one of each.
         const detail = (
@@ -688,7 +715,7 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
         // The directory, its search (and so the sitemap) and the reviewer's look-up list one entry.
         const [directory] = await db.query<{ data: { slug: string }[] }[]>(
           entitiesSql,
-          ['%Kijani Labs%', null, null, 0, 100],
+          ['%Kijani Labs%', null, null, 0, 100, 'name'],
         );
         const pair = [goes.slug, stays.slug];
         expect(

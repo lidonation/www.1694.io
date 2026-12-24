@@ -1,25 +1,27 @@
 import { z } from 'zod';
 import type { ReviewEntity } from './review-entity';
 
-const text = z
+export const reviewTextSchema = z
   .string()
   .trim()
   .min(1)
   .max(5000)
   .refine((v) => !v.includes('\0'));
+const text = reviewTextSchema;
+/** An https address without credentials; it is shown, never fetched. */
+export const evidenceUrlSchema = z
+  .url({ protocol: /^https$/ })
+  .max(2000)
+  .refine((value) => {
+    const url = new URL(value);
+    return value.startsWith('https://') && !url.username && !url.password;
+  });
 const actionId = z.string().trim().min(1).max(128);
 export const tieRequestIdSchema = z.uuid();
 export const submitTieRequestSchema = z.strictObject({
   actionId,
   statement: text,
-  evidenceUrl: z
-    .url({ protocol: /^https$/ })
-    .max(2000)
-    .refine((value) => {
-      const url = new URL(value);
-      return value.startsWith('https://') && !url.username && !url.password;
-    })
-    .optional(),
+  evidenceUrl: evidenceUrlSchema.optional(),
 });
 export type SubmitTieRequest = z.infer<typeof submitTieRequestSchema>;
 

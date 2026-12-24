@@ -5048,6 +5048,12 @@
         "text": "{name} pia ni DRep. Kura na ukabidhi wake viko kwenye wasifu wa DRep.",
         "link": "Nenda kwenye wasifu wa DRep",
         "linkName": "Nenda kwenye wasifu wa DRep wa {name}"
+      },
+      "entity": {
+        "title": "Rekodi ya shirika",
+        "text": "DRep huyu ni wa {name}. Rekodi zake za ufadhili na pochi zilizounganishwa ziko kwenye ukurasa wa shirika.",
+        "link": "Nenda kwenye ukurasa wa shirika",
+        "linkName": "Nenda kwenye ukurasa wa shirika wa {name}"
       }
     },
     "wallet": {
@@ -5247,6 +5253,8 @@
       "link_revoked": "Kiungo kimebatilishwa na Lido Nation: <value>{address}</value>. Sababu: “<value>{reason}</value>”",
       "action_tied": "Hatua ya utawala “<value>{title}</value>” imehusishwa na shirika hili",
       "action_untied": "Hatua ya utawala “<value>{title}</value>” haihusishwi tena na shirika hili. Sababu: “<value>{reason}</value>”",
+      "drep_linked": "DRep <value>{drepId}</value> ameunganishwa na shirika hili",
+      "drep_unlinked": "DRep <value>{drepId}</value> haunganishwi tena na shirika hili. Sababu: “<value>{reason}</value>”",
       "manager_removed": "Msimamizi ameondolewa na Lido Nation",
       "manager_stopped": "Msimamizi ameacha kusimamia wasifu",
       "last_manager_stopped": "Msimamizi wa mwisho ameacha kusimamia wasifu: haujadaiwa",

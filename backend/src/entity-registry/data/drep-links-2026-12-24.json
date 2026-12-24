@@ -1,0 +1,83 @@
+{
+  "version": "entities-2026-12-24-dreps",
+  "entities": [
+    {
+      "id": "ent_cardano_foundation",
+      "slug": "cardano-foundation",
+      "kind": "organisation",
+      "details": [
+        {
+          "field": "name",
+          "value": "Cardano Foundation",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-24",
+          "evidence": "The Cardano Foundation's own forum account gives this ID as the DRep the community delegates to (https://forum.cardano.org/t/140884). Its GitHub repository also votes with it (https://github.com/cardano-foundation/cardano-governance-voting-tool/blob/5dee5786ca8694e278d9547c66c2e6fd6c272007/backend/README.md). Both read 2026-12-24.",
+          "drepId": "drep1ydpfkyjxzeqvalf6fgvj7lznrk8kcmfnvy9hyl6gr6ez6wgsjaelx"
+        }
+      ]
+    },
+    {
+      "id": "ent_gero",
+      "slug": "gero",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "GeroWallet",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: GERO."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-24",
+          "evidence": "Gero's wallet source, in the GitHub organisation its website links to, names this ID as its own DRep (https://github.com/Gero-Labs/gerowallet/blob/1f7f42b98e4fd513c66c4f97b27f60e95c8524c6/src/utils/recommendedDRep.ts). Read 2026-12-24.",
+          "drepId": "drep1ygnp6kkhcydfm46jphar96pf2tzaghvlfw7f8f025995l7gsnndg3"
+        }
+      ]
+    },
+    {
+      "id": "ent_gimbalabs",
+      "slug": "gimbalabs",
+      "kind": "organisation",
+      "details": [
+        {
+          "field": "name",
+          "value": "Gimbalabs",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Gimbalabs."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-24",
+          "evidence": "Gimbalabs' project archive, in the GitHub organisation its website links to, names this ID as its own DRep (https://github.com/gimbalabs/gimbalabs-project-archive/blob/86a4229917750c024a2b346c251f6be4962eb2f4/projects/completed/send-steve-drep-dbate/PROJECT.md). Read 2026-12-24.",
+          "drepId": "drep1yf05mscx9y53363vc2zqc6jk0gqn6yvh8rz4lznv64ewl3cnmpwqu"
+        }
+      ]
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import {
   entitiesPage,
   actionRef,
   linkId,
+  linkedDRepId,
 } from '../fixtures/reviewEntities';
 import { claimId } from '../fixtures/review';
 
@@ -42,6 +43,7 @@ test('each decision posts only the trimmed reason to its exact backend route', a
     ['revoke', linkId],
     ['remove', claimId],
     ['untie', actionRef],
+    ['unlink', linkedDRepId],
   ] as const)
     await endReviewEntityRelation(
       'ent_open_ledger',
@@ -64,6 +66,10 @@ test('each decision posts only the trimmed reason to its exact backend route', a
     ],
     [
       `/entity-review/entities/ent_open_ledger/actions/${encodeURIComponent(actionRef)}/untie`,
+      { reason: 'Raised in a dispute.' },
+    ],
+    [
+      `/entity-review/entities/ent_open_ledger/dreps/${linkedDRepId}/unlink`,
       { reason: 'Raised in a dispute.' },
     ],
   ]);

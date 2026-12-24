@@ -17,6 +17,8 @@ import {
   type DRepVotesQueryResult,
 } from 'src/governance/drep-votes';
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { readDRepEntity } from 'src/entity-registry/entity-attribution.reader';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { bech32 } from 'bech32';
@@ -35,6 +37,7 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     @InjectDataSource('default')
     private readonly voltaireDb: DataSource,
     private readonly blockfrostService: BlockfrostService,
+    private readonly config: ConfigService,
   ) {
     super(VoltaireDrep, voltaireDb.createEntityManager());
   }
@@ -297,6 +300,14 @@ export class DRepRepository extends Repository<VoltaireDrep> {
       })
       .getRawMany<Record<string, unknown>>();
     return claim;
+  }
+
+  getLinkedEntity(drepId: string) {
+    return readDRepEntity(
+      this.voltaireDb,
+      this.config.get<string>('CARDANO_NETWORK'),
+      drepId,
+    );
   }
 
   private drepCredentialHex(voterId: string): string | null {

@@ -29,6 +29,7 @@ function service(metadata: () => Promise<unknown>, detailRead?: Error) {
   return Object.assign(Object.create(DrepService.prototype), {
     drepRepository: {
       getProfileClaim: vi.fn().mockResolvedValue(undefined),
+      getLinkedEntity: vi.fn().mockResolvedValue(null),
     },
     blockfrostService: {
       readGatewayDrepProfile: read,

@@ -19,12 +19,14 @@ import type {
   ReviewEntitiesQuery,
   ReviewEntityDetail,
   ReviewEntityRow,
+  ReviewLinkedDRep,
   ReviewManager,
   ReviewTiedAction,
   ReviewUntiedAction,
 } from './entity-lookup.contract';
 import {
   ENDED_LINKS_SQL,
+  LINKED_DREPS_SQL,
   MANAGERS_SQL,
   REVIEW_ENTITIES_SQL,
   REVIEW_ENTITY_HEAD_SQL,
@@ -104,9 +106,13 @@ export class EntityLookupService {
         untied: await m.query<
           (Pick<ReviewUntiedAction, 'ref' | 'reason'> & { untiedAt: Date })[]
         >(UNTIED_ACTIONS_SQL, [id, reviewer.network]),
+        dreps: await m.query<ReviewLinkedDRep[]>(LINKED_DREPS_SQL, [
+          id,
+          reviewer.network,
+        ]),
       };
     });
-    const { head, links, ended, managers, actions, untied } = read;
+    const { head, links, ended, managers, actions, untied, dreps } = read;
     const titles = await readActionDisplayOrUnknown(
       this.gateway,
       [...links, ...ended, ...actions, ...untied].map((row) => row.ref),
@@ -142,6 +148,7 @@ export class EntityLookupService {
         untiedAt: row.untiedAt.toISOString(),
         reason: row.reason,
       })),
+      dreps,
       waiting: head.waiting,
     };
   }

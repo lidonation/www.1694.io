@@ -361,16 +361,20 @@ describe('entity line', () => {
 });
 
 describe('link block', () => {
-  test('goes to the group page or to the DRep profile, as an h3 by default', () => {
+  test('goes to the group page, the DRep profile or the entity page, as an h3 by default', () => {
     view(
       <>
         <EntityLinkBlock to="group" name="Intersect" groupSlug="intersect" />
         <EntityLinkBlock to="drep" name="Intersect" drepId="drep1abc" />
+        <EntityLinkBlock to="entity" name="Intersect" slug="intersect" />
       </>,
     );
     expect(
       screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent),
-    ).toEqual(['Group page', 'DRep profile']);
+    ).toEqual(['Group page', 'DRep profile', 'Entity record']);
+    expect(
+      screen.getByRole('link', { name: 'Go to the entity page of Intersect' }),
+    ).toHaveAttribute('href', '/en/cardano-treasury-funded-entities/intersect');
     expect(
       screen.getByRole('link', { name: 'Go to the group page of Intersect' }),
     ).toHaveAttribute('href', '/en/cardano-mbos-groups/intersect');

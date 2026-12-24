@@ -417,15 +417,19 @@ function Wallets({ profile }: { profile: Profile }) {
 
 function AlsoOn({ profile }: { profile: Profile }) {
   const t = useProfileTranslations();
-  const drep = profile.alsoOn1694.dreps[0];
-  if (!drep) return null;
+  const { dreps } = profile.alsoOn1694;
+  if (!dreps.length) return null;
   return (
     <Section name="also-on" title={t('also.title')}>
-      <EntityLinkBlock
-        to="drep"
-        name={profile.identity.name.value}
-        drepId={drep.id}
-      />
+      {dreps.map((drep) => (
+        <EntityLinkBlock
+          key={drep.id}
+          to="drep"
+          name={profile.identity.name.value}
+          drepId={drep.id}
+          showId={dreps.length > 1}
+        />
+      ))}
     </Section>
   );
 }

@@ -2,6 +2,11 @@ import { openLedger, claimId } from './review';
 
 export const linkId = 'c0d0e0f0-1111-4111-8111-111111111111';
 export const actionRef = `${'a'.repeat(64)}#0`;
+export const linkedDRepId =
+  'drep1ydpfkyjxzeqvalf6fgvj7lznrk8kcmfnvy9hyl6gr6ez6wgsjaelx';
+/** The same script DRep in its CIP-105 spelling. */
+export const legacyDRepId =
+  'drep_script1g2d3y3skgr806wj2ryhhc5ca3akx6vmppde87jq7kgknj5wf0ec';
 export const reviewEntityDetail = {
   entity: openLedger,
   status: 'claimed_wallet_linked' as const,
@@ -40,6 +45,14 @@ export const reviewEntityDetail = {
     },
   ],
   untiedActions: [],
+  dreps: [
+    {
+      id: linkedDRepId,
+      basis: 'public_record' as const,
+      recordedOn: '2026-12-24',
+      evidence: 'Its own site gives this ID\nhttps://example.test/drep',
+    },
+  ],
 };
 export const entitiesPage = {
   data: [

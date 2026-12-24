@@ -4,7 +4,11 @@ import {
   entityAttributionSchema,
   type EntityAttribution,
 } from './entity-attribution.contract';
-import { entityNetworkSchema } from './entity-registry.schema';
+import {
+  entityNetworkSchema,
+  type EntityCatalogue,
+} from './entity-registry.schema';
+import { snapshotDrepAlias } from '../governance/delegator-stake.sql';
 
 const projection = `jsonb_build_object(
   'slug',e.slug,'name',n.value,'status',e.status,'logo',l.value,
@@ -57,4 +61,27 @@ export async function readProposalEntity(
       [network, sources, id],
     ),
   );
+}
+
+export type LinkedEntity = {
+  slug: string;
+  name: string;
+  kind: EntityCatalogue['entities'][number]['kind'];
+};
+
+/** The entity a DRep is linked to on this network (#838), for its ID in any spelling. */
+export async function readDRepEntity(
+  db: Pick<DataSource, 'query'>,
+  network: string | undefined,
+  drepId: string,
+): Promise<LinkedEntity | null> {
+  if (!knownNetwork(network)) return null;
+  const [entity] = await db.query<LinkedEntity[]>(
+    `SELECT e.slug,n.value#>>'{}' AS name,e.kind FROM entity_dreps t
+     JOIN entities e ON e.id=t.entity_id
+     JOIN entity_details n ON n.entity_id=e.id AND n.field='name'
+     WHERE t.network=$1 AND t.drep_id=$2`,
+    [network, snapshotDrepAlias(drepId)],
+  );
+  return entity ?? null;
 }

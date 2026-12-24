@@ -36,6 +36,7 @@ import { EntityActionTies1796424700000 } from '../migrations/1796424700000-Entit
 import { EntityDetails1796423000000 } from '../migrations/1796423000000-EntityDetails';
 import { EntityReviewQueues1796424400000 } from '../migrations/1796424400000-EntityReviewQueues';
 import { EntityWalletLinkTransactions1796424500000 } from '../migrations/1796424500000-EntityWalletLinkTransactions';
+import { EntityDRepLinks1798200838000 } from '../migrations/1798200838000-EntityDRepLinks';
 import { ActionTiesService } from './action-ties.service';
 import { EntityLookupService } from './entity-lookup.service';
 import { EntityMergeService } from './entity-merge.service';
@@ -189,6 +190,7 @@ describe.skipIf(!url)(
         await new EntityWalletLinkTransactions1796424500000().up(r);
         await new EntityClaimEnded1796424600000().up(r);
         await new EntityActionTies1796424700000().up(r);
+        await new EntityDRepLinks1798200838000().up(r);
       } finally {
         await r.release();
       }

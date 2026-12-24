@@ -1,3 +1,4 @@
+import { EntityDRepLinks1798200838000 } from '../src/migrations/1798200838000-EntityDRepLinks';
 import { EntityActionTies1796424700000 } from '../src/migrations/1796424700000-EntityActionTies';
 import { EntityMessages1796424300000 } from '../src/migrations/1796424300000-EntityMessages';
 import { EntityClaims1796422000000 } from '../src/migrations/1796422000000-EntityClaims';
@@ -7,7 +8,10 @@ import 'reflect-metadata';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
-import { type INestApplication } from '@nestjs/common';
+import {
+  ServiceUnavailableException,
+  type INestApplication,
+} from '@nestjs/common';
 import { getDataSourceToken } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { DataSource } from 'typeorm';
@@ -16,7 +20,10 @@ import type { Server } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { bech32 } from 'bech32';
 import { EntityReviewModule } from '../src/entity-review/entity-review.module';
-import { readActionEntity } from '../src/entity-registry/entity-attribution.reader';
+import {
+  readActionEntity,
+  readDRepEntity,
+} from '../src/entity-registry/entity-attribution.reader';
 import { seedEntityCatalogue } from '../src/entity-registry/entity-registry.seed';
 import { TIED_ACTIONS_SQL } from '../src/entity-wallet-links/entity-wallet-links.sql';
 import { readPublicLinks } from '../src/entity-wallet-links/entity-wallet-links.public';
@@ -55,6 +62,8 @@ const stake = (n: number, network = 0) =>
       Uint8Array.from([0xe0 | network, ...new Array<number>(28).fill(n)]),
     ),
   );
+const drepBech32 = (bytes: Uint8Array) =>
+  bech32.encode('drep', bech32.toWords(bytes));
 const reviewer = stake(1),
   other = stake(2),
   manager = stake(3);
@@ -80,6 +89,20 @@ const gateway = fakeGateway(
     },
   },
 );
+/** The gateway knows one DRep, in either spelling, and cannot answer for another. */
+const drep = {
+  id: drepBech32(Uint8Array.from([0x22, ...new Array<number>(28).fill(7)])),
+  legacyId: drepBech32(new Uint8Array(28).fill(7)),
+  unreadable: drepBech32(new Uint8Array(28).fill(9)),
+};
+const gatewayDReps = {
+  canonicalId: (value: string) =>
+    value === drep.unreadable
+      ? Promise.reject(new ServiceUnavailableException())
+      : Promise.resolve(
+          [drep.id, drep.legacyId].includes(value) ? drep.id : null,
+        ),
+};
 const proposal = {
   kind: 'proposal' as const,
   proposalSource: 'group/test/cycle/one',
@@ -156,6 +179,7 @@ describe.skipIf(!databaseUrl)(
         await new EntityActionTies1796424700000().down(m as never);
         await new EntityActionTies1796424700000().up(m as never);
         await new EntityTieRoles1797001008000().up(m as never);
+        await new EntityDRepLinks1798200838000().up(m as never);
         await m.query(
           'UPDATE entities SET approved_claim_count=1 WHERE id=$1',
           [id],
@@ -180,7 +204,9 @@ describe.skipIf(!databaseUrl)(
         providers: [JwtStrategy, ConfigService],
       })
         .overrideModule(GatewayActionsModule)
-        .useModule(fakeGatewayModule(gateway))
+        .useModule(
+          fakeGatewayModule(gateway, undefined, undefined, gatewayDReps),
+        )
         .overrideProvider(EntityReviewerPolicy)
         .useValue(
           new EntityReviewerPolicy(
@@ -454,6 +480,114 @@ describe.skipIf(!databaseUrl)(
         .get('/entity-review/entities/ent_missing/ties')
         .set('Cookie', cookie(reviewer))
         .expect(404);
+    });
+    it('lets only a reviewer link a DRep, with evidence, to one entity, and keeps an unlinked one out of later imports', async () => {
+      const path = `/entity-review/entities/${id}/dreps`;
+      const input = {
+        drepId: drep.legacyId,
+        statement: 'Its own site gives this DRep ID',
+        evidenceUrl: 'https://example.test/drep',
+      };
+      const post = (url: string, body: object, session = cookie(reviewer)) =>
+        http().post(url).set('Cookie', session).send(body);
+      const entity = (network: string, drepId = drep.id) =>
+        readDRepEntity(db, network, drepId);
+
+      await http().post(path).send(input).expect(404);
+      await post(path, input, cookie(other, 2)).expect(404);
+      await post(path, input, cookie(manager, 3)).expect(404);
+      for (const invalid of [
+        { ...input, evidenceUrl: undefined },
+        { ...input, evidenceUrl: 'http://example.test/drep' },
+        { ...input, evidenceUrl: 'https://user:pass@example.test/drep' },
+        { ...input, statement: '  ' },
+        { ...input, drepId: 'drep_always_abstain' },
+        { ...input, network: 'mainnet' },
+      ])
+        await post(path, invalid).expect(400);
+      await post(path, { ...input, drepId: drepBech32(new Uint8Array(28)) })
+        .expect(404)
+        .expect('Cache-Control', 'no-store');
+      await post(path, { ...input, drepId: drep.unreadable }).expect(503);
+      expect(await entity('preview')).toBeNull();
+
+      const attempts = await Promise.all([
+        post(path, input),
+        post('/entity-review/entities/ent_amaru/dreps', input),
+      ]);
+      expect(attempts.map((r) => r.status).sort()).toEqual([200, 409]);
+      const holder = attempts[0].status === 200 ? id : 'ent_amaru';
+      const slug = holder.slice('ent_'.length);
+      const held = `/entity-review/entities/${holder}/dreps`;
+      expect(await entity('preview')).toMatchObject({ slug });
+      expect(await entity('preview', drep.legacyId)).toMatchObject({ slug });
+      expect(await entity('mainnet')).toBeNull();
+      const page = await http()
+        .get(`/entity-review/entities/${slug}`)
+        .set('Cookie', cookie(reviewer))
+        .expect(200);
+      expect(page.body).toMatchObject({
+        dreps: [
+          {
+            id: drep.id,
+            basis: 'lido_nation',
+            evidence: `${input.statement}\n${input.evidenceUrl}`,
+          },
+        ],
+      });
+
+      const unlink = `${held}/${drep.id}/unlink`;
+      const reason = { reason: 'The site no longer names it' };
+      await post(unlink, {}).expect(422);
+      await post(unlink, reason, cookie(manager, 3)).expect(404);
+      await post(unlink, reason).expect(200);
+      await post(unlink, reason).expect(404);
+      expect(await entity('preview')).toBeNull();
+
+      const known = catalogue.entities.find((e) => e.id === holder);
+      const link = {
+        network: 'preview' as const,
+        drepId: drep.id,
+        basis: 'public_record' as const,
+        recordedOn: '2026-12-24',
+        evidence: 'Its own site',
+      };
+      const imported = (version: string) =>
+        seedEntityCatalogue(db, {
+          version,
+          entities: [{ ...known, actions: [], groups: [], dreps: [link] }],
+        });
+      expect((await imported('drep-after-unlink')).tiesAdded).toBe(0);
+      expect(await entity('preview')).toBeNull();
+      await post(held, input).expect(200);
+      // Unlinking accepts the older spelling too, and records the stored ID.
+      await post(`${held}/${drep.legacyId}/unlink`, reason).expect(200);
+
+      const records = await db.query<{ change: string; params: unknown }[]>(
+        `SELECT change,params FROM entity_records WHERE entity_id=$1 AND change LIKE 'drep_%' ORDER BY id`,
+        [holder],
+      );
+      expect(records).toEqual([
+        { change: 'drep_linked', params: { drepId: drep.id } },
+        { change: 'drep_unlinked', params: { drepId: drep.id, ...reason } },
+        { change: 'drep_linked', params: { drepId: drep.id } },
+        { change: 'drep_unlinked', params: { drepId: drep.id, ...reason } },
+      ]);
+      expect(
+        await db.query(
+          `SELECT decision,reason,details FROM entity_review_audit WHERE decision LIKE 'drep_%' ORDER BY id LIMIT 1`,
+        ),
+      ).toEqual([
+        {
+          decision: 'drep_linked',
+          reason: input.statement,
+          details: {
+            kind: 'drep',
+            drepId: drep.id,
+            evidenceUrl: input.evidenceUrl,
+          },
+        },
+      ]);
     });
     it('serializes queue decisions, preserves wallet links on untie and restores only through a new review', async () => {
       await db.query(

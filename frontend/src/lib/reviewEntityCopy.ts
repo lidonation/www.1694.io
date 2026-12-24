@@ -23,6 +23,12 @@ export const entityUndoLabels = {
     done: 'Action untied',
     trigger: 'Untie',
   },
+  unlink: {
+    confirm: 'Unlink DRep',
+    keep: 'Keep linked',
+    done: 'DRep unlinked',
+    trigger: 'Unlink',
+  },
 };
 const waitingNouns = {
   claims: ['claim', 'claims'],
@@ -48,6 +54,8 @@ export const entityUndoIntros = {
     'This manager loses Edit details and Linked wallets at once. Their links stay until withdrawn or revoked.',
   untie:
     'The action leaves the profile at once, and its page names no entity. It stays untied: reading the action’s metadata again will not tie it back. A wallet link that names this action stays until it is revoked.',
+  unlink:
+    'The DRep leaves the profile at once, and its own page no longer names this entity. It stays unlinked: a later import of the public record will not link it again.',
 };
 
 /** Board wording at revision 98; only the private notice ever names a removed manager. */
@@ -85,6 +93,13 @@ export function entityUndoWrites(
           words: `The action “${label}” is no longer listed on your profile: untied by Lido Nation on ${date}. The reason: “${text}” If this is wrong, raise a dispute.`,
         },
       ],
+    };
+  if (kind === 'unlink')
+    return {
+      record: record(
+        `DRep ${label} no longer linked to this entity. Reason: “${text}”`,
+      ),
+      told: [],
     };
   const told = [
     {

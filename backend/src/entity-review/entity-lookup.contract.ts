@@ -71,6 +71,14 @@ export type ReviewUntiedAction = Omit<
   'basis' | 'recordedOn'
 > & { untiedAt: string; reason: string };
 
+/** A DRep linked to the entity (#838), with what the link rests on. */
+export type ReviewLinkedDRep = {
+  id: string;
+  basis: 'public_record' | 'lido_nation';
+  recordedOn: string;
+  evidence: string;
+};
+
 /** One entity's page in the look-up. */
 export type ReviewEntityDetail = {
   entity: ReviewEntity;
@@ -80,5 +88,6 @@ export type ReviewEntityDetail = {
   managers: ReviewManager[];
   actions: ReviewTiedAction[];
   untiedActions: ReviewUntiedAction[];
+  dreps: ReviewLinkedDRep[];
   waiting: ReviewEntityWaiting;
 };
