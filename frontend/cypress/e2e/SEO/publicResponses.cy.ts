@@ -19,6 +19,7 @@ const parse = (html: string) =>
   new DOMParser().parseFromString(html, 'text/html');
 const describedEntity = '/cardano-treasury-funded-entities/kijani-described';
 const entityRecord = '/en/cardano-treasury-funded-entities/kijani-labs/record';
+const group = '/cardano-mbos-groups/intersect';
 const cases: { path: string; expected: ResponseExpectation }[] = [
   {
     path: '/en?utm_source=regression',
@@ -150,6 +151,22 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
   {
     path: '/en/cardano-treasury-funded-entities/kijani-labs/dispute',
     expected: { status: 200, indexable: false },
+  },
+  {
+    path: `/en${group}`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/en${group}`,
+      indexable: true,
+    },
+  },
+  {
+    path: `/de${group}`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/de${group}`,
+      indexable: false,
+    },
   },
   {
     path: '/en/dreps/not-a-credential',
@@ -338,6 +355,9 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
     cy.request('POST', `${Cypress.expose('backendUrl')}/__public-seo-fixture`, {
       enabled: true,
     });
+    cy.request('POST', `${Cypress.expose('backendUrl')}/__mbo-directory`, {
+      enabled: true,
+    });
     cy.request(`${Cypress.expose('backendUrl')}/__global-notes-fixture`);
     cy.request('POST', `${Cypress.expose('backendUrl')}/__profile-fixture`, {
       id: record.missingId,
@@ -346,6 +366,9 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
   });
   after(() => {
     cy.request('POST', `${Cypress.expose('backendUrl')}/__public-seo-fixture`, {
+      enabled: false,
+    });
+    cy.request('POST', `${Cypress.expose('backendUrl')}/__mbo-directory`, {
       enabled: false,
     });
     cy.request(
@@ -568,6 +591,39 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 },
                 url: website,
                 sameAs: profiles,
+              },
+            ),
+          );
+        } else if (path === `/en${group}`) {
+          const canonical = expected.canonical ?? '';
+          const id = `${origin}${group}#group`;
+          const root = pageRoot(document);
+          const identity = root.querySelector('h1')?.closest('[role="group"]');
+          const name = identity?.querySelector('h1')?.textContent?.trim();
+          const logo = identity?.querySelector('img')?.getAttribute('src');
+          expect(logo).to.be.a('string');
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name,
+                inLanguage: 'en',
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': id },
+              },
+              expectedBreadcrumb(root, canonical, name ?? ''),
+              {
+                '@type': 'Organization',
+                '@id': id,
+                name,
+                description: identity
+                  ?.querySelector('p[lang="en"]')
+                  ?.textContent?.trim(),
+                logo: {
+                  '@type': 'ImageObject',
+                  url: new URL(logo ?? '', origin).href,
+                },
+                url: identity?.querySelector('a')?.getAttribute('href'),
               },
             ),
           );

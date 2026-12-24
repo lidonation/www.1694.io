@@ -7,6 +7,12 @@ import type { GraphNode } from './webpageStructuredData';
 export const entityNodeId = (slug: string) =>
   `${publicOrigin()}${entityPath(slug)}#entity`;
 
+/** A catalogue logo is a path on this site; an uploaded one has its own host. */
+export const logoImage = (address: string) => ({
+  '@type': 'ImageObject',
+  url: new URL(address, publicOrigin()).href,
+});
+
 function entityType(kind: EntityProfile['identity']['kind']['value']) {
   if (kind === 'person') return 'Person';
   if (kind === 'open_source_project') return 'Project';
@@ -23,11 +29,7 @@ export function entitySubject(profile: EntityProfile): GraphNode {
   const type = entityType(kind.value);
   const website = links.find((link) => link.kind === 'website');
   const logo = entityLogo(profile);
-  const picture = logo && {
-    '@type': 'ImageObject',
-    // A catalogue logo is a path on this site; an uploaded one has its own host.
-    url: new URL(logo.light, publicOrigin()).href,
-  };
+  const picture = logo && logoImage(logo.light);
   return {
     '@type': type,
     '@id': entityNodeId(profile.slug),

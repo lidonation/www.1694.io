@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The English page of an MBO, DAO or group tells search engines which organisation it is about, with its name, description, logo and official site. A group that is also a treasury-funded entity points to that entity, so it is one organisation and not two (#827)
 - The profile page of a treasury-funded entity tells search engines which organisation, project or person it is about, with its name, description, logo and official links. Wallet addresses, claim status and fund figures are never included (#826)
 - The home page and About DReps tell search engines that Lido Nation publishes 1694.io, with its name, address and logo. Pages about DReps, proposals, governance actions, the CIP and the constitution never name it as their publisher (#823)
 - The home page, About DReps and the CIP-1694 reader describe themselves to search engines through one shared page graph, with the page title, its address and the language of its content. Pages that are not indexed or could not be read publish nothing (#821)
