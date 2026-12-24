@@ -112,10 +112,15 @@ for (const [label, state] of [
               /<script type="application\/ld\+json">([^<]+)<\/script>/,
             );
             expect(JSON.parse(json?.[1] ?? '')).toMatchObject({
-              mainEntity: {
-                dateCreated: document.created,
-                dateModified: document.changedAt,
-              },
+              '@graph': [
+                { '@type': 'WebPage' },
+                { '@type': 'BreadcrumbList' },
+                {
+                  '@type': 'TechArticle',
+                  dateCreated: document.created,
+                  dateModified: document.changedAt,
+                },
+              ],
             });
             expect(html).toContain('id="abstract"');
             expect(html).toContain('We propose a revision of Cardano');

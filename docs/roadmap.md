@@ -1,5 +1,6 @@
 # Project Roadmap
 
+- **One page graph for schema.org markup ([spec](specs/437-webpage-json-ld.md), #821, in review)**: the home page, About DReps and the CIP-1694 reader publish their markup through one builder, with one rule for every later page: nothing on a noindex page, a failed read, a missing record or an unverified identity. The rest of the series (#822 to #835) adds its pages to the same spec.
 - **Email notifications ([spec](specs/768-email-notifications.md), #768, in review)**: email is a personal channel with a confirmed address, one message per notice or a daily summary, one-click unsubscribe, and automatic disconnection after a bounce or complaint. Off until an operator adds its two secrets ([runbook](runbooks/email-notifications.md)). Not deployed.
 - **DRep reply notices ([spec](specs/773-drep-reply-notices.md), #773, in review)**: when a DRep replies on an action, their current delegators with a counted answer are told, in the inbox and on their chats. Removing the reply takes back its notices and unsent messages. Not deployed.
 - **No recurring work in the backend ([spec](specs/815-backend-without-scheduler.md), #815, in review)**: the API pods only answer requests, a CI check keeps it that way, and DRep name recovery moved to the queue. Preview runs two backend pods; production stays at one until that is decided.
