@@ -30,6 +30,7 @@ export const notificationEventSchema = z.enum([
   'delegated-drep-vote',
   'drep-reply',
   'drep-delegation',
+  'epoch-report',
   'new-action',
   'new-poll',
   'deadline',
@@ -57,6 +58,7 @@ const EVENTS: Record<
   'delegated-drep-vote': { channels: ALL, roles: ['delegator'] },
   'drep-reply': { channels: ALL, roles: ['delegator'] },
   'drep-delegation': { channels: ALL, roles: ['drep'] },
+  'epoch-report': { channels: ALL, roles: ['drep'] },
   'new-action': { channels: ALL, roles: ['drep', 'delegator'] },
   'new-poll': {
     channels: ALL,
@@ -79,6 +81,7 @@ const NOTICE_EVENT: Record<VotingCenterNoticeEvent['kind'], NotificationEvent> =
     DRepVoteSeen: 'delegated-drep-vote',
     DRepReplyPosted: 'drep-reply',
     DelegationChanged: 'drep-delegation',
+    EpochReported: 'epoch-report',
     SponsoredTxConfirmed: 'sponsorship-used-up',
     NoteHidden: 'note-hidden',
     ReportDecided: 'report-decided',

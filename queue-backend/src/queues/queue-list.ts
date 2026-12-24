@@ -135,6 +135,12 @@ export const QUEUE_LIST: readonly QueueInfo[] = [
     },
   },
   {
+    name: Queues.DREP_EPOCH_REPORTS,
+    title: 'Epoch reports',
+    description: 'Sends each DRep a report once an epoch has closed',
+    jobs: { 'drep-epoch-reports-job': 'Send DReps their epoch report' },
+  },
+  {
     name: Queues.VOTE_INBOX_NOTICES,
     title: 'Vote notifications',
     description: 'Adds votes to the inbox of signed-in delegators each hour',

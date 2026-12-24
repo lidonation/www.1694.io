@@ -975,6 +975,7 @@
         "delegated-drep-vote": "Der DRep, an den du delegierst, abstimmt",
         "drep-reply": "Dein DRep auf deine Antwort reagiert",
         "drep-delegation": "Delegierende kommen zu dir oder verlassen dich",
+        "epoch-report": "Dein Bericht nach jeder Epoche",
         "new-action": "Eine neue Governance-Aktion eröffnet wird",
         "new-poll": "Eine neue Abstimmung startet, an der du teilnehmen kannst",
         "deadline": "Eine Aktion bald endet und du noch nicht reagiert hast",
@@ -1064,6 +1065,25 @@
         "title": "{change, select, both {Delegierende sind dazugekommen und gegangen} joined {{joined, plural, one {Eine delegierende Person ist dazugekommen} other {Delegierende sind dazugekommen}}} other {{left, plural, one {Eine delegierende Person ist gegangen} other {Delegierende sind gegangen}}}}",
         "body": "{span, select, one {In Epoche {toEpoch}} other {In den Epochen {fromEpoch}–{toEpoch}}}: {change, select, both {{joined, plural, one {# delegierende Person ist {joinedAmount, select, unknown {mit unbekanntem Betrag} other {mit {joinedAmount}}} dazugekommen} other {# Delegierende sind {joinedAmount, select, unknown {mit unbekanntem Betrag} other {mit {joinedAmount}}} dazugekommen}}, {left, plural, one {# delegierende Person ist {leftAmount, select, unknown {mit unbekanntem Betrag} other {mit {leftAmount}}} gegangen} other {# Delegierende sind {leftAmount, select, unknown {mit unbekanntem Betrag} other {mit {leftAmount}}} gegangen}}} joined {{joined, plural, one {# delegierende Person ist {joinedAmount, select, unknown {mit unbekanntem Betrag} other {mit {joinedAmount}}} dazugekommen} other {# Delegierende sind {joinedAmount, select, unknown {mit unbekanntem Betrag} other {mit {joinedAmount}}} dazugekommen}}} other {{left, plural, one {# delegierende Person ist {leftAmount, select, unknown {mit unbekanntem Betrag} other {mit {leftAmount}}} gegangen} other {# Delegierende sind {leftAmount, select, unknown {mit unbekanntem Betrag} other {mit {leftAmount}}} gegangen}}}}.",
         "open": "Deine Zeitleiste ansehen"
+      },
+      "epochReport": {
+        "title": "Dein Bericht für Epoche {epoch}",
+        "body": "{power, select, none {Für dich ist nach Epoche {epoch} kein Stimmgewicht verzeichnet.} other {Dein Stimmgewicht nach Epoche {epoch} beträgt {power}{trend, select, moved { ({change} gegenüber Epoche {previous})} same { (wie in Epoche {previous})} other {}}.}}",
+        "delegators": "Delegierende: {moved, select, yes {{net} ({joined, number} dazugekommen, {left, number} gegangen)} other {keine Änderung}}",
+        "largestJoined": "Größte gewonnene Delegation: {amount}",
+        "largestLeft": "Größte verlorene Delegation: {amount}",
+        "rank": "Rang nach Stimmgewicht: {rank, number}{move, select, up { (verbessert von {before, number})} down { (gefallen von {before, number})} same { (unverändert)} other {}}",
+        "activity": "Stimmen: {eligible, plural, =0 {in Epoche {epoch} war keine Aktion offen} other {in Epoche {epoch} {voted, plural, =0 {keine abgegeben} one {zu # Aktion abgegeben} other {zu # Aktionen abgegeben}}. Du hast über {covered, number} von {eligible, number} damals offenen Aktionen abgestimmt ({rate, number} %)}}",
+        "actions": "Jetzt offen: {open, plural, =0 {keine Aktionen} one {# Aktion} other {# Aktionen}}{waiting, plural, =0 {{open, plural, =0 {} one {, und du hast darüber abgestimmt} other {, und du hast über alle abgestimmt}}} one {, # wartet auf deine Stimme} other {, # warten auf deine Stimme}}",
+        "next": "Schließt als Nächstes, {left, plural, =0 {am Ende dieser Epoche} one {noch # Epoche} other {noch # Epochen}}: <action>{title}</action>",
+        "action": "{left, plural, =0 {Schließt am Ende dieser Epoche} one {Noch # Epoche} other {Noch # Epochen}}: <action>{title}</action>",
+        "more": "<all>Alle ansehen: {count, plural, one {# weitere Aktion} other {# weitere Aktionen}}</all>",
+        "open": "Deine DRep-Seite ansehen"
+      },
+      "quietEpoch": {
+        "title": "Epoche {epoch} war ruhig",
+        "body": "Niemand ist dazugekommen oder gegangen, und keine Aktion wartet auf deine Stimme. {power, select, none {Für dich ist nach Epoche {epoch} kein Stimmgewicht verzeichnet.} other {Dein Stimmgewicht nach Epoche {epoch} beträgt {power}{trend, select, moved { ({change} gegenüber Epoche {previous})} same { (wie in Epoche {previous})} other {}}.}}",
+        "open": "Deine DRep-Seite ansehen"
       },
       "reportDecided": {
         "title": "Deine Meldung wurde geprüft",

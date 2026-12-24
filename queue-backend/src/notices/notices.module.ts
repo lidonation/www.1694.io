@@ -13,6 +13,7 @@ import { VotingCenterNotices } from '../governance-core/notifications/voting-cen
 import { DrepGatewayReads } from '../governance-core/voter/drep-gateway-reads';
 import { DelegatedDrepVoteNotices } from './delegated-drep-vote-notices';
 import { DRepDelegationNotices } from './drep-delegation-notices';
+import { DRepEpochReports } from './drep-epoch-reports';
 import { FollowedVoteNotices } from './followed-vote-notices';
 import { GovernanceActionNotices } from './governance-action-notices';
 import { NotificationCleanup } from './notification-cleanup';
@@ -40,6 +41,7 @@ import { VoteLabels } from './vote-labels';
     DelegatedDrepVoteNotices,
     GovernanceActionNotices,
     DRepDelegationNotices,
+    DRepEpochReports,
     VoteInboxNotices,
     NotificationCleanup,
   ],

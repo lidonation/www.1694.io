@@ -1,4 +1,3 @@
-import { DRep } from '@emurgo/cardano-serialization-lib-nodejs';
 import { Processor } from '@nestjs/bullmq';
 import { Inject } from '@nestjs/common';
 import { bech32 } from 'bech32';
@@ -34,6 +33,7 @@ import {
   type ActionStage,
   type OpenAction,
 } from './action-notice-plan';
+import { gatewayDrepId } from './drep-id';
 import { WORKER_METRICS } from '../queue.constants';
 import { Queues } from '../queue.types';
 import { Held, NoticeFailure, SwitchedNoticeJob } from './notice-job';
@@ -59,14 +59,6 @@ const REMINDERS: ReadonlySet<ActionStage> = new Set([
 type Drep = GovernanceIdentity & { role: 'drep' };
 type Delegator = GovernanceIdentity & { role: 'delegator' };
 
-const validDrep = (credential: string) => {
-  try {
-    DRep.from_bech32(credential);
-    return true;
-  } catch {
-    return false;
-  }
-};
 const validStake = (credential: string) => {
   try {
     return bech32.decode(credential, 128).prefix.startsWith('stake');
@@ -382,7 +374,8 @@ export class GovernanceActionNotices extends SwitchedNoticeJob {
     );
     return {
       dreps: rows.filter(
-        (r): r is Drep => r.role === 'drep' && validDrep(r.credential),
+        (r): r is Drep =>
+          r.role === 'drep' && gatewayDrepId(r.credential) !== null,
       ),
       delegators: rows.filter(
         (r): r is Delegator =>

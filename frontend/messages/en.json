@@ -975,6 +975,7 @@
         "delegated-drep-vote": "The DRep you delegate to votes",
         "drep-reply": "Your DRep replies to your answer",
         "drep-delegation": "Delegators join or leave you",
+        "epoch-report": "Your report after each epoch",
         "new-action": "A new governance action opens",
         "new-poll": "A new poll you can answer opens",
         "deadline": "An action closes soon and you have not responded",
@@ -1064,6 +1065,25 @@
         "title": "{change, select, both {Delegators joined and left you} joined {{joined, plural, one {A delegator joined you} other {Delegators joined you}}} other {{left, plural, one {A delegator left you} other {Delegators left you}}}}",
         "body": "{change, select, both {{joined, plural, one {# delegator joined {joinedAmount, select, unknown {with an unknown amount} other {with {joinedAmount}}}} other {# delegators joined {joinedAmount, select, unknown {with an unknown amount} other {with {joinedAmount}}}}}, {left, plural, one {# delegator left {leftAmount, select, unknown {with an unknown amount} other {with {leftAmount}}}} other {# delegators left {leftAmount, select, unknown {with an unknown amount} other {with {leftAmount}}}}}} joined {{joined, plural, one {# delegator joined {joinedAmount, select, unknown {with an unknown amount} other {with {joinedAmount}}}} other {# delegators joined {joinedAmount, select, unknown {with an unknown amount} other {with {joinedAmount}}}}}} other {{left, plural, one {# delegator left {leftAmount, select, unknown {with an unknown amount} other {with {leftAmount}}}} other {# delegators left {leftAmount, select, unknown {with an unknown amount} other {with {leftAmount}}}}}}} {span, select, one {in epoch {toEpoch}} other {in epochs {fromEpoch}–{toEpoch}}}.",
         "open": "See your Timeline"
+      },
+      "epochReport": {
+        "title": "Your report for epoch {epoch}",
+        "body": "{power, select, none {There is no voting power on record for you after epoch {epoch}.} other {Your voting power after epoch {epoch} is {power}{trend, select, moved { ({change} on epoch {previous})} same { (same as epoch {previous})} other {}}.}}",
+        "delegators": "Delegators: {moved, select, yes {{net} ({joined, number} joined, {left, number} left)} other {no change}}",
+        "largestJoined": "Largest delegation gained: {amount}",
+        "largestLeft": "Largest delegation lost: {amount}",
+        "rank": "Rank by voting power: {rank, number}{move, select, up { (up from {before, number})} down { (down from {before, number})} same { (unchanged)} other {}}",
+        "activity": "Votes: {eligible, plural, =0 {no action was open in epoch {epoch}} other {{voted, plural, =0 {none cast} one {cast on # action} other {cast on # actions}} in epoch {epoch}. You have voted on {covered, number} of the {eligible, number} actions open then ({rate, number}%)}}",
+        "actions": "Open now: {open, plural, =0 {no actions} one {# action} other {# actions}}{waiting, plural, =0 {{open, plural, =0 {} one {, and you have voted on it} other {, and you have voted on all of them}}} one {, # waiting for your vote} other {, # waiting for your vote}}",
+        "next": "Next to close, {left, plural, =0 {at the end of this epoch} one {with # epoch left} other {with # epochs left}}: <action>{title}</action>",
+        "action": "{left, plural, =0 {Closes at the end of this epoch} one {# epoch left} other {# epochs left}}: <action>{title}</action>",
+        "more": "<all>See all: {count, plural, one {# more action} other {# more actions}}</all>",
+        "open": "See your DRep page"
+      },
+      "quietEpoch": {
+        "title": "Epoch {epoch} was quiet",
+        "body": "Nobody joined or left you, and no action is waiting for your vote. {power, select, none {There is no voting power on record for you after epoch {epoch}.} other {Your voting power after epoch {epoch} is {power}{trend, select, moved { ({change} on epoch {previous})} same { (same as epoch {previous})} other {}}.}}",
+        "open": "See your DRep page"
       },
       "reportDecided": {
         "title": "Your report was reviewed",

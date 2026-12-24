@@ -323,6 +323,13 @@ function NotificationDropdown({
               </p>
               <div className="type-body-small text-text-secondary break-words [&_a]:underline">
                 <p>{notice.body}</p>
+                {notice.lines.length > 0 && (
+                  <ul className="my-1 list-disc ps-5">
+                    {notice.lines.map((line, index) => (
+                      <li key={index}>{line}</li>
+                    ))}
+                  </ul>
+                )}
                 {notice.open && <p>{notice.open}</p>}
               </div>
             </>

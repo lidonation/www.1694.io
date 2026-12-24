@@ -13,6 +13,7 @@ export enum Queues {
   DELEGATED_VOTE_NOTICES = 'delegated-vote-notices',
   GOVERNANCE_ACTION_NOTICES = 'governance-action-notices',
   DREP_DELEGATION_NOTICES = 'drep-delegation-notices',
+  DREP_EPOCH_REPORTS = 'drep-epoch-reports',
   VOTE_INBOX_NOTICES = 'vote-inbox-notices',
   NOTIFICATION_CLEANUP = 'notification-cleanup',
   SURVEY_PUBLISHER = 'survey-publisher',

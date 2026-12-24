@@ -24,6 +24,18 @@ export type NoticeContent = {
   kind: NoticeKind;
   values: Record<string, string | number>;
   links?: Record<string, string>;
+  /** Facts listed under the message, worded by `<kind>.<text>`; `values` apply here too. */
+  lines?: NoticeLine[];
+  /**
+   * A list a short message may cut. What it leaves out, and the `hidden` ones never
+   * stored, are counted in `<kind>.more`, whose `all` tag links to `all`.
+   */
+  items?: { list: NoticeLine[]; hidden: number; all: string };
+};
+export type NoticeLine = {
+  text: string;
+  values: Record<string, string | number>;
+  links?: Record<string, string>;
 };
 
 const CATALOGS: Record<MessageLocale, object> = { en, de, ja, sw, vi, zh };
@@ -72,10 +84,11 @@ export const markdownText = (value: string) =>
 // Written by people, so escaped in Markdown. Every other value is a code or a number.
 const FREE_TEXT = ['title', 'drep', 'text', 'action'];
 
-/** The title is plain text; the message is Markdown with every untrusted value escaped. */
-export function renderNotice(
-  { kind, values, links = {} }: NoticeContent,
-  locale: MessageLocale = 'en',
+function wording(
+  kind: NoticeKind,
+  values: Record<string, string | number>,
+  links: Record<string, string>,
+  locale: MessageLocale,
 ) {
   const named: Record<string, string | number> = { ...values };
   // A vote notice without a title names the action by its ID instead.
@@ -92,18 +105,46 @@ export function renderNotice(
       FREE_TEXT.includes(key) ? markdownText(String(value)) : value,
     ]),
   );
-  const { open, ...inline } = links;
   const tags = Object.fromEntries(
-    Object.entries(inline).map(([name, href]) => [
+    Object.entries(links).map(([name, href]) => [
       name,
       (label: string[]) => `[${label.join('')}](${href})`,
     ]),
   );
-  const body = format(locale, `notices.${kind}.body`, { ...escaped, ...tags });
   return {
-    title: format(locale, `notices.${kind}.title`, named),
-    message: open
-      ? `${body}\n\n[${format(locale, `notices.${kind}.open`, named)}](${open})`
-      : body,
+    plain: (part: string) => format(locale, `notices.${kind}.${part}`, named),
+    markdown: (part: string) =>
+      format(locale, `notices.${kind}.${part}`, { ...escaped, ...tags }),
+  };
+}
+
+/**
+ * The title is plain text; the message is Markdown with every untrusted value escaped.
+ * At most `maxItems` of the notice's items are written out.
+ */
+export function renderNotice(
+  { kind, values, links = {}, lines = [], items }: NoticeContent,
+  locale: MessageLocale = 'en',
+  maxItems = Infinity,
+) {
+  const { open, ...inline } = links;
+  const notice = wording(kind, values, inline, locale);
+  const line = ({ text, values: own, links = {} }: NoticeLine) =>
+    `- ${wording(kind, { ...values, ...own }, links, locale).markdown(text)}`;
+  const shown = items?.list.slice(0, maxItems) ?? [];
+  const count = items ? items.list.length - shown.length + items.hidden : 0;
+  const list = [
+    ...[...lines, ...shown].map(line),
+    ...(count
+      ? [line({ text: 'more', values: { count }, links: { all: items.all } })]
+      : []),
+  ];
+  return {
+    title: notice.plain('title'),
+    message: [
+      notice.markdown('body'),
+      ...(list.length ? [list.join('\n')] : []),
+      ...(open ? [`[${notice.plain('open')}](${open})`] : []),
+    ].join('\n\n'),
   };
 }

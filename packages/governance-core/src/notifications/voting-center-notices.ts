@@ -11,19 +11,21 @@ import {
   CHAT_CHANNELS,
   type ChatChannel,
 } from '../../notifications/shared/chat-channels';
-import { chatText } from '../../notifications/shared/chat-text';
+import { chatNotice } from '../../notifications/shared/chat-text';
 import { discordConfig } from './discord';
 import { signalConfig } from '../../notifications/shared/signal';
 import {
   plain,
   renderNotice,
   type NoticeContent,
+  type NoticeLine,
 } from '../../notifications/shared/notice-content';
 import { siteOrigin } from '../../notifications/shared/site-origin';
 import { noticeRecipient } from './voting-center-notice.contract';
 import type {
   Action,
   DelegationTally,
+  EpochReport,
   NoticeRollback,
   VotingCenterNoticeEvent,
 } from './voting-center-notice.contract';
@@ -89,16 +91,144 @@ export function compactAda(lovelace: string) {
   return `₳${ada}`;
 }
 
+function signed(difference: bigint, text: (size: bigint) => string) {
+  if (difference === 0n) return '0';
+  return difference > 0n ? `+${text(difference)}` : `−${text(-difference)}`;
+}
+/** A change in ₳ with its sign: +₳1.5M, −₳950, or 0. */
+export const signedAda = (difference: bigint) =>
+  signed(difference, (size) => compactAda(size.toString()));
+
 // Untrusted metadata is bounded so a chat message stays within Discord's 2,000 characters.
 const TITLE_LIMIT = 200;
 const NAME_LIMIT = 80;
 const SNIPPET_LIMIT = 120;
+// A list holds several titles, so each is shorter, and the inbox stores this many.
+const LISTED_TITLE_LIMIT = 100;
+const LISTED_ACTIONS = 10;
 const clip = (value: string, limit: number) => {
   const characters = Array.from(plain(value));
   return characters.length > limit
     ? `${characters.slice(0, limit).join('')}…`
     : characters.join('');
 };
+
+function powerTrend(change: string | null) {
+  if (change === null) return 'first';
+  return change === '0' ? 'same' : 'moved';
+}
+
+/** A lower number is a better place. */
+function rankMove(now: number, before: number | null) {
+  if (before === null) return 'first';
+  if (before === now) return 'same';
+  return now < before ? 'up' : 'down';
+}
+
+/**
+ * The words for a closed epoch. An epoch in which nobody joined or left, no vote was cast
+ * and no open action still needs one is told in one sentence.
+ */
+function epochReport(credential: string, report: EpochReport): NoticeContent {
+  const { epoch, currentEpoch, power, delegators, rank, activity } = report;
+  const change =
+    power && power.previous !== null
+      ? signedAda(BigInt(power.lovelace) - BigInt(power.previous))
+      : null;
+  const values = {
+    epoch,
+    previous: epoch - 1,
+    power: power ? compactAda(power.lovelace) : 'none',
+    trend: powerTrend(change),
+    change: change ?? '',
+  };
+  const links = { open: `/dreps/${encodeURIComponent(credential)}` };
+  const waiting = report.open.filter(({ voted }) => !voted);
+  if (
+    delegators &&
+    !delegators.joined &&
+    !delegators.left &&
+    !activity.voted &&
+    !waiting.length
+  )
+    return { kind: 'quietEpoch', values, links };
+
+  const listed = (text: string, { id, title, type, expiry }: Action) => ({
+    text,
+    values: {
+      title: clip(title, LISTED_TITLE_LIMIT),
+      type: type.replaceAll('-', '_'),
+      left: Math.max(0, expiry - currentEpoch),
+    },
+    links: { action: actionLink(id) },
+  });
+  const lines: NoticeLine[] = [];
+  if (delegators) {
+    const { joined, left, largestJoined, largestLeft } = delegators;
+    lines.push({
+      text: 'delegators',
+      values: {
+        net: signed(BigInt(joined - left), String),
+        joined,
+        left,
+        moved: joined || left ? 'yes' : 'no',
+      },
+    });
+    if (largestJoined)
+      lines.push({
+        text: 'largestJoined',
+        values: { amount: compactAda(largestJoined) },
+      });
+    if (largestLeft)
+      lines.push({
+        text: 'largestLeft',
+        values: { amount: compactAda(largestLeft) },
+      });
+  }
+  if (rank) {
+    const { now, before } = rank;
+    lines.push({
+      text: 'rank',
+      values: {
+        rank: now,
+        before: before ?? '',
+        move: rankMove(now, before),
+      },
+    });
+  }
+  const { voted, eligible, covered } = activity;
+  lines.push({
+    text: 'activity',
+    values: {
+      voted,
+      eligible,
+      covered,
+      rate: eligible ? Math.round((covered * 100) / eligible) : 0,
+    },
+  });
+  lines.push({
+    text: 'actions',
+    values: { open: report.open.length, waiting: waiting.length },
+  });
+  // With nothing left to vote on, the soonest to close is still worth knowing.
+  if (!waiting.length && report.open.length)
+    lines.push(listed('next', report.open[0].action));
+  return {
+    kind: 'epochReport',
+    values,
+    links,
+    lines,
+    ...(waiting.length && {
+      items: {
+        list: waiting
+          .slice(0, LISTED_ACTIONS)
+          .map(({ action }) => listed('action', action)),
+        hidden: Math.max(0, waiting.length - LISTED_ACTIONS),
+        all: center,
+      },
+    }),
+  };
+}
 
 export function renderNotices(
   event: VotingCenterNoticeEvent,
@@ -307,6 +437,14 @@ export function renderNotices(
         }),
       ];
     }
+    case 'EpochReported':
+      return [
+        row(
+          event.drep,
+          `epoch-report:${event.report.epoch}`,
+          epochReport(event.drep.credential, event.report),
+        ),
+      ];
     case 'ReportDecided':
       return [
         row(event.reporter, `report-decided:${event.reportId}`, {
@@ -407,7 +545,7 @@ export class VotingCenterNotices {
               recipient: notice.recipient,
               key: notice.dedupeKey,
               response: notice.sourceResponseId,
-              message: chatText(notice, channel, origin),
+              message: chatNotice(notice.content, 'en', channel, origin),
               content: notice.content,
             })),
           ),
