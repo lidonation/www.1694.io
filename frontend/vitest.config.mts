@@ -23,6 +23,8 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: /^@\/(.*)$/, replacement: `${fromRoot('./src')}/$1` },
+      // packages/ has no node_modules; tsconfig.json has the same alias.
+      { find: /^zod$/, replacement: fromRoot('./node_modules/zod') },
       {
         find: /^.+\.svg$/,
         replacement: fromRoot('./src/tests/__mocks__/fileMock.ts'),

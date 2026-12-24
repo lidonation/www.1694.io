@@ -204,6 +204,12 @@ it('grants credentialed CORS only to explicit site origins', async () => {
     .set('Access-Control-Request-Method', 'POST');
   expect(denied.headers['access-control-allow-origin']).toBeUndefined();
 });
+it('lets the site read when to retry', async () => {
+  const response = await request(app.getHttpServer())
+    .get('/auth/session')
+    .set('Origin', origin);
+  expect(response.headers['access-control-expose-headers']).toBe('Retry-After');
+});
 it('clears the same cookie on logout even when already signed out', async () => {
   const response = await request(app.getHttpServer())
     .post('/auth/logout')
