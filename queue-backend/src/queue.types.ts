@@ -22,6 +22,13 @@ export enum Queues {
   ENTITY_MAIL = 'entity-mail',
   FEEDBACK_MAIL = 'feedback-mail',
   FEEDBACK_EXPIRY = 'feedback-expiry',
+  CONSTITUTION_TEXTS = 'constitution-texts',
+  UPLOAD_CLEANUP = 'upload-cleanup',
+  BUDGET_UPLOAD_RECOVERY = 'budget-upload-recovery',
+  INTERACTION_RATE_CLEANUP = 'interaction-rate-cleanup',
+  DREP_HANDLES = 'drep-handles',
+  DREP_NAMES = 'drep-names',
+  TREASURY_CACHE = 'treasury-cache',
 }
 
 /** Queues that synced chain data; their schedulers are removed on boot. */

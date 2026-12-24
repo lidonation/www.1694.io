@@ -44,6 +44,8 @@ const SHARED = [
   { from: "packages/action-surveys/src", to: "src/action-surveys/shared" },
   // Mail transport and approvals; the queue sends what the backend records (#812).
   { from: "packages/mail/src", to: "src/mail/shared" },
+  // What the API shares with the refresh and clean-up jobs (#814).
+  { from: "packages/upkeep/src", to: "src/upkeep/shared" },
   // OG component kit (#803); only the renderer uses it.
   { from: "packages/og-kit/src", to: "src/og-images/kit", apps: ["queue-backend"] },
   {

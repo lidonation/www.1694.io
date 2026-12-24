@@ -20,8 +20,8 @@ three slices already landed.
 - Redis keys are network-scoped. Epochs at least two behind the response tip
   are permanent; the newest two have a 60-second TTL to allow near-tip
   corrections. Concurrent requests for the same epoch share the read, and a
-  process starts no more than eight treasury reads at once. Boot warms at most
-  the default 73-epoch window, stopping after the first batch with a gap.
+  process starts no more than eight treasury reads at once. An hourly queue
+  job fills the default 73-epoch window (#814); a page reads what is missing.
 
 ## Local verification and release gates
 

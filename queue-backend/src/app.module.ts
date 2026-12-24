@@ -37,6 +37,7 @@ import {
   FeedbackExpiryWorker,
   FeedbackMailWorker,
 } from './mail/mail.workers';
+import { UpkeepModule } from './upkeep/upkeep.module';
 import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
 import {
   DiscordWorker,
@@ -56,6 +57,7 @@ import {
     BudgetUpstreamModule,
     OgImagesModule,
     NoticesModule,
+    UpkeepModule,
     SurveyPublisherModule,
     BullModule.forRootAsync({
       inject: [ConfigService],

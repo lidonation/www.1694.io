@@ -85,6 +85,50 @@ export const QUEUE_LIST: readonly QueueInfo[] = [
     jobs: { 'project-activity-job': 'Refresh the building page' },
   },
   {
+    name: Queues.CONSTITUTION_TEXTS,
+    title: 'Constitution texts',
+    description:
+      'Fetches each constitution and checks it against its on-chain hash',
+    jobs: { 'constitution-texts-job': 'Fetch constitution texts' },
+  },
+  {
+    name: Queues.UPLOAD_CLEANUP,
+    title: 'Upload clean-up',
+    description: 'Deletes unused uploads and their stored files',
+    jobs: { 'upload-cleanup-job': 'Delete unused uploads' },
+  },
+  {
+    name: Queues.BUDGET_UPLOAD_RECOVERY,
+    title: 'Budget comment images',
+    description:
+      'Ties images to budget comments whose publishing was interrupted',
+    jobs: { 'budget-upload-recovery-job': 'Tie images to published comments' },
+  },
+  {
+    name: Queues.INTERACTION_RATE_CLEANUP,
+    title: 'Interaction limits',
+    description: 'Removes old records of who responded or reacted',
+    jobs: { 'interaction-rate-cleanup-job': 'Remove old rate records' },
+  },
+  {
+    name: Queues.DREP_HANDLES,
+    title: 'DRep handles',
+    description: 'Refreshes the daily list of DRep handles',
+    jobs: { 'drep-handles-job': 'Refresh DRep handles' },
+  },
+  {
+    name: Queues.DREP_NAMES,
+    title: 'DRep names',
+    description: 'Lists DRep names the chain search is missing',
+    jobs: { 'drep-names-job': 'Recover missing DRep names' },
+  },
+  {
+    name: Queues.TREASURY_CACHE,
+    title: 'Treasury figures',
+    description: 'Reads treasury figures ahead of page visits',
+    jobs: { 'treasury-cache-job': 'Read treasury figures' },
+  },
+  {
     name: Queues.TELEGRAM_MESSAGES,
     title: 'Telegram messages',
     description: 'Sends notifications to linked Telegram chats',

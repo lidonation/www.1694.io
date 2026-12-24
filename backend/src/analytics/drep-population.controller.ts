@@ -6,13 +6,11 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { z } from 'zod';
-import {
-  BlockfrostService,
-  DREP_DIRECTORY_PAGE_SIZE,
-} from '../blockfrost/blockfrost.service';
+import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { ZodValidationPipe } from '../common/validation';
 import { mapBounded } from '../governance/gateway-actions';
 import {
+  DREP_DIRECTORY_PAGE_SIZE,
   getPinnedDRepPage,
   pinnedDirectoryKey,
   type PinnedDRepRow,

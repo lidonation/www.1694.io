@@ -74,13 +74,13 @@ proposal upload work (#359) must use this same admission ledger and lock namespa
 not an independent counter. Its own comment upload route is not present on the
 starting branch and is not invented here.
 
-Uploads become ineligible for first binding at 24 hours. Every minute, cleanup
-removes new untied files at or beyond that age and files whose source note or
+Uploads become ineligible for first binding at 24 hours. Every minute, the queue
+backend's `upload-cleanup` job removes new untied files at or beyond that age and files whose source note or
 response has been removed. Hard-delete triggers queue object deletion and remove
 only the uploads tied to the deleted text; a quoted foreign URL never changes
 that ownership. Soft-deleted parents are handled by cleanup. Object deletion is
-retryable and multi-replica-safe (`FOR UPDATE SKIP LOCKED`). A single instance
-never overlaps its cleanup runs. A write-intent outside the upload transaction
+retryable and multi-replica-safe (`FOR UPDATE SKIP LOCKED`). Runs never
+overlap, and a run that could not delete a file fails its job. A write-intent outside the upload transaction
 covers a process exit between object PUT and SQL commit; successful live objects
 are never deleted as garbage. Failed storage writes do not consume admissions.
 

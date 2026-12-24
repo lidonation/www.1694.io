@@ -113,9 +113,9 @@ or run `make logs`.
 
 ### Overview of services in docker compose:
 
-- **Backend service:** runs Nest.js on port `8000` and connects to the PostgreSQL database.
+- **Backend service:** runs the Nest.js API on port `8000` and connects to the PostgreSQL database. It answers requests and runs no scheduled work.
 
-- **Queue backend service:** runs the app's BullMQ jobs (wallet-link proofs, budget snapshots) on port `9999`, backed by Redis.
+- **Queue backend service:** runs [every recurring job](docs/recurring-jobs.md) with BullMQ on port `9999`, backed by Redis.
 
 - **Database service:** runs PostgreSQL, mapped to port `5432` on the host machine.
 
@@ -125,6 +125,8 @@ or run `make logs`.
 
 ## Project documentation
 
+- [Services and background work](docs/architecture/services.md) — what each service does and where work runs
+- [Recurring jobs](docs/recurring-jobs.md) — every job, its schedule and what to do when it fails
 - [CONTRIBUTING.md](./CONTRIBUTING.md) — how to submit a change
 - [GOVERNANCE.md](./GOVERNANCE.md) — roles, decision making, releases
 - [MAINTAINERS.md](./MAINTAINERS.md) — who maintains the project

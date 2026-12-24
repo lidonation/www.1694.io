@@ -24,6 +24,7 @@ spec:
         {{- /* Mail jobs (#812) read these Secrets at start, so a change must restart the pods. */}}
         checksum/community-feedback: {{ $feedback | sha256sum | quote }}
         checksum/claim-mail: {{ include (print $.Template.BasePath "/secret.claim-mail.yaml") . | sha256sum | quote }}
+        checksum/ada-handle-env: {{ include "www-1694.adaHandleEnvChecksum" . | quote }}
       labels:
         app: "nestjs"
         service: "{{ .Values.queue.labels.service }}"

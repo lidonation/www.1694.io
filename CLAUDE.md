@@ -5,7 +5,7 @@ Project 1694 is the **Voltaire DRep Campaign Platform**, an ecosystem for Cardan
 
 ## Technical Stack
 - **API**: NestJS (located in `/backend`)
-- **Workers**: NestJS + BullMQ (located in `/queue-backend`) for app-owned and off-chain jobs
+- **Workers**: NestJS + BullMQ (located in `/queue-backend`) for every recurring job
 - **Frontend**: Next.js (located in `/frontend`)
 - **Chain Data**: Cardano gateway (`CARDANO_API_URL`) and Koios gateway, read at request time
 - **Ops**: Docker & Kubernetes (Helm)
@@ -20,7 +20,7 @@ Project 1694 is the **Voltaire DRep Campaign Platform**, an ecosystem for Cardan
 - **Diagnostics**: `make logs-queue` for worker status, `make db-stats` for app record counts.
 
 ## Key Observations
-- **Backend vs Queue**: `/backend` is for API consumers; `/queue-backend` runs app-owned and off-chain background jobs.
+- **Backend vs Queue**: `/backend` answers API requests and starts no work by itself: no timers, schedules or start-up jobs (`ci/check-backend-timers.py` enforces this). Every recurring job runs in `/queue-backend` and is listed in `docs/recurring-jobs.md`. See `docs/architecture/services.md`.
 - **Chain data is never synced into the app DB**: read it at request time through `BlockfrostService` (Cardano gateway) or the Koios gateway, and fail loudly (`503`) when the gateway cannot answer. See `docs/specs/remove-chain-sync.md`.
 - **Off-chain data may be synced**: off-chain proposal lists (and future Ekklesia support) are app-owned.
 

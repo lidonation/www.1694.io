@@ -614,7 +614,7 @@
       ],
       "consumers": [
         "backend/src/common/validation/env.schema.ts",
-        "backend/src/constitution/constitution-texts.service.ts",
+        "queue-backend/src/upkeep/constitution-texts.ts",
         "packages/action-surveys/src/metadata-fetcher.ts",
         "backend/src/ipfs/ipfs.service.ts",
         "packages/governance-core/src/notifications/voting-center-notices.ts",
@@ -776,13 +776,13 @@
         "ADA_HANDLE_REQUESTS_PER_SECOND"
       ],
       "consumers": [
-        "backend/src/handles/handle-contract.ts",
-        "backend/src/handles/handle-request-queue.ts"
+        "packages/upkeep/src/handles/handle-contract.ts",
+        "packages/upkeep/src/handles/handle-request-queue.ts"
       ],
-      "scope": "API in Preview and Mainnet",
+      "scope": "API and queue in Preview and Mainnet",
       "default": "Handle lookups off; four requests per second when enabled.",
       "unset": "Handle lookups stay off; an unset or empty rate uses four requests per second.",
-      "timing": "API start; invalid values stop startup",
+      "timing": "API and queue start; invalid values stop startup",
       "coupling": "Handle lookups use the configured Cardano network and share one outbound request queue per process.",
       "risk": "A higher rate can exhaust the provider allowance; only the integers 1 through 4 are accepted.",
       "owner": "DRep directory",

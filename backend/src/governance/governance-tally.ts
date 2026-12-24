@@ -8,7 +8,7 @@ import type {
   TallyContext,
   TallyVote,
   VotingBody,
-} from 'src/common/governance-tally.types';
+} from '../common/governance-tally.types';
 import { drepIdAliasKey } from './drep-stake.util';
 import { thresholdFor, withDisplayThresholds } from './thresholds';
 

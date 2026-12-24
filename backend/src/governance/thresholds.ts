@@ -11,7 +11,7 @@ import type {
   TallyAction,
   TallyContext,
   VotingBody,
-} from 'src/common/governance-tally.types';
+} from '../common/governance-tally.types';
 import { bech32 } from 'bech32';
 import { isMainnetNetChangeLimitAction } from '../governance-actions/net-change-limit-actions';
 import {
