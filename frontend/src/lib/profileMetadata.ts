@@ -6,7 +6,13 @@ import { isLocale } from '@/constants/locales';
 import { getPublicDRep } from '@/services/requests/getPublicDRep';
 import { getOgImageHash } from '@/services/requests/ogImages';
 import { profileLookupId } from './profileRoute';
-import { publicProfileName } from './profileIdentity';
+import {
+  authoredProfileName,
+  profileSummary,
+  publicProfileName,
+} from './profileIdentity';
+import { drepSubject } from './drepStructuredData';
+import { pageGraph } from './webpageStructuredData';
 import { siteTitle } from './brandMetadata';
 import { profileDisplayName, isVotingOptionView } from './drepDisplay';
 import { profileTabPath, type ProfileTab } from './profileTabs';
@@ -57,24 +63,7 @@ export async function profileTabMetadata(
           noConfidence: t('directory.list.noConfidence'),
         })
       : profileDisplayName(result.drep, drepid);
-  const body = result.drep.metadata?.json_metadata?.body;
-  const rawBio = body?.bio || body?.objectives;
-  let bio = '';
-  if (typeof rawBio === 'string') bio = rawBio;
-  else if (typeof rawBio?.['@value'] === 'string') bio = rawBio['@value'];
-  // Plain text for the description: markdown links and images keep only
-  // their text, and the cut never splits a character.
-  const summary = Array.from(
-    bio
-      .replace(/<[^>]*>/g, '')
-      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-      .replace(/[#*_`\[\]]/g, '')
-      .replace(/\s+/g, ' ')
-      .trim(),
-  )
-    .slice(0, 240)
-    .join('')
-    .trim();
+  const summary = profileSummary(result.drep);
   const title = t('profileFrame.metaTitle', { name, tab: tabName });
   const description =
     tab === 'profile'
@@ -98,4 +87,23 @@ export async function profileTabMetadata(
       image: { type: 'drep', id: ogId, hash, alt: name },
     }),
   };
+}
+
+/** The Profile tab's schema.org markup, or null when nothing may be published. */
+export async function profilePageGraph(params: ProfileRouteParams) {
+  const { locale, drepid } = await params;
+  if (!isLocale(locale)) notFound();
+  const result = await loadPublicDRep(drepid);
+  if (result.status !== 'found') return null;
+  const { drep } = result;
+  return pageGraph({
+    type: 'ProfilePage',
+    locale,
+    path: profileTabPath(drep.view || drepid),
+    indexable: true,
+    // Without a name the heading is only a placeholder.
+    name: authoredProfileName(drep) || null,
+    inLanguage: null,
+    mainEntity: drepSubject(drep),
+  });
 }

@@ -22,12 +22,14 @@ export type PageGraph = {
 };
 
 type PageGraphInput = {
+  /** A more specific page type, when the page is one. */
+  type?: 'WebPage' | 'ProfilePage';
   locale: Locale;
   path: PublicMetadataPath;
   /** The same decision the route's robots metadata publishes. */
   indexable: boolean;
-  /** The page title the visitor sees. */
-  name: string;
+  /** The page title the visitor sees; null when it is only a placeholder. */
+  name: string | null;
   /** Language of the content, not of the interface; null when unknown. */
   inLanguage: string | null;
   /**
@@ -61,6 +63,7 @@ function knownFields(node: GraphNode): GraphNode {
  * Rules: docs/specs/437-webpage-json-ld.md.
  */
 export function pageGraph({
+  type = 'WebPage',
   locale,
   path,
   indexable,
@@ -77,7 +80,7 @@ export function pageGraph({
   const reference = (node?: GraphNode) => node && { '@id': node['@id'] };
   const nodes: (GraphNode | undefined)[] = [
     {
-      '@type': 'WebPage',
+      '@type': type,
       '@id': canonical,
       url: canonical,
       name,

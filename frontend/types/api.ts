@@ -105,6 +105,10 @@ export type SingleDRep = {
   profile_metrics?: DRepProfileMetrics;
   /** Name read from metadata that no longer matches its on-chain hash. */
   unverified_name?: string;
+  /** How the published metadata read ended; `missing` means none is published. */
+  metadata_status?: 'loaded' | 'none' | 'missing' | 'invalid' | 'unavailable';
+  /** The entity record this DRep is linked to (#838); absent when unlinked. */
+  entity?: { slug: string; name: string; kind: string } | null;
   drep_deletedAt?: string | null;
   drep_id?: number | null;
   drep_createdAt?: string | null;

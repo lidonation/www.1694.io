@@ -13,13 +13,8 @@ import {
   Skeleton,
 } from '@/components/ui/LoadingPlaceholder';
 import DirectoryDRepId from '@/components/molecules/DirectoryDRepId';
-import { convertHexToCIP129 } from '@/lib';
 import { urls } from '@/constants/urls';
-import {
-  metadataText,
-  ProfileDetails,
-  publicMetadataUrl,
-} from './ProfileDetails';
+import { metadataText, ProfileDetails } from './ProfileDetails';
 import { ProfileFigures } from './ProfileFigures';
 import { ProfileScorecard } from './ProfileScorecard';
 import type { RationaleRateState } from '../../../types/drep-scorecard';
@@ -29,7 +24,11 @@ import {
   type ParticipationState,
 } from '@/components/atoms/ProfileParticipation';
 import { authoredProfileName } from '@/lib/profileIdentity';
-import { profileKind, type MetadataState } from './profileStates';
+import {
+  profileKind,
+  profilePrimaryId,
+  type MetadataState,
+} from './profileStates';
 
 export type ProfileOverviewChrome = {
   heading: ReactNode;
@@ -105,9 +104,7 @@ export function DRepProfile({
   const imageValue = metadataText(
     (body.image as { contentUrl?: unknown })?.contentUrl,
   );
-  const primaryId = drep.chain_id
-    ? convertHexToCIP129(scripted, drep.chain_id.slice(-56)) || drep.view
-    : drep.view;
+  const primaryId = profilePrimaryId(drep);
   const legacyId = drep.view && drep.view !== primaryId ? drep.view : null;
   // Profile tab body; the other tabs pass their own `content`.
   const details = automatic ? (

@@ -48,3 +48,25 @@ export function profileNameLanguage(drep: SingleDRep): string | undefined {
   const source = authoredNameSource(drep);
   return source === undefined ? undefined : sourceLanguage(source);
 }
+
+/** The start of the published biography, or of the objectives, as plain text. */
+export function profileSummary(drep: SingleDRep): string {
+  const body = drep.metadata?.json_metadata?.body;
+  const rawBio = body?.bio || body?.objectives;
+  let bio = '';
+  if (typeof rawBio === 'string') bio = rawBio;
+  else if (typeof rawBio?.['@value'] === 'string') bio = rawBio['@value'];
+  // Markdown links and images keep only their text, and the cut never splits
+  // a character.
+  return Array.from(
+    bio
+      .replace(/<[^>]*>/g, '')
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/[#*_`\[\]]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim(),
+  )
+    .slice(0, 240)
+    .join('')
+    .trim();
+}

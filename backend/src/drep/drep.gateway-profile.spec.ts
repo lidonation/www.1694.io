@@ -244,6 +244,25 @@ describe('gateway-backed public DRep profile', () => {
     });
   });
 
+  it.each([
+    [404, 'missing'],
+    [422, 'invalid'],
+    [500, 'unavailable'],
+  ])(
+    'tells a failed metadata read from a DRep that published none: %i',
+    async (status, metadata_status) => {
+      const { service, read } = setup();
+      read
+        .mockResolvedValueOnce(detail)
+        .mockRejectedValueOnce({ response: { status } });
+      await expect(service.getSingleDrepViaVoterID(id)).resolves.toMatchObject({
+        metadata: null,
+        metadata_url: null,
+        metadata_status,
+      });
+    },
+  );
+
   describe('published IPFS metadata recovery', () => {
     const cid = 'QmfFEyA3CjkH8yf5wJDJ3vEsaZAVwqMfHyBic4LjWwz7m8';
     const legacyUrl = `https://ipfs.io/ipfs/${cid}`;
