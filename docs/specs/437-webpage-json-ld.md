@@ -1,4 +1,4 @@
-# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #828)
+# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #828, #839)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
@@ -62,7 +62,7 @@ no `sameAs` until an official social profile is supplied.
 | DRep profile, Profile tab | `ProfilePage`, `BreadcrumbList`, `Person` or `Organization` | none, written by the DRep |
 | DRep profile, other tabs | `WebPage`, `BreadcrumbList` | not stated |
 | Public DRep note | `WebPage`, `BreadcrumbList` | the note's language, when known |
-| Governance action | `WebPage`, `BreadcrumbList`, `CreativeWork` | none, written by the submitter |
+| Governance action | `WebPage`, `BreadcrumbList`, `Legislation` | none, written by the submitter |
 | Funded entity, Profile tab | `WebPage`, `BreadcrumbList`, `Organization`, `Project` or `Person` | not stated |
 | Budget proposal, survey and entity record | `WebPage`, `BreadcrumbList` | not stated |
 | Group | `WebPage`, `BreadcrumbList` | `en`, the language of the record |
@@ -141,25 +141,37 @@ does not advertise one search address.
 - S4: Google no longer shows a sitelinks search box. This describes the search to
   other readers of schema.org; claim no search appearance from it.
 
-## Governance actions (#828)
+## Governance actions (#828, #839)
 
 `governanceActionPageGraph()` in `frontend/src/lib/governanceActionStructuredData.ts`
 describes the action on its own page.
 
-- The type is `CreativeWork`. Never use `Legislation` or
-  `GovernmentOrganization`: an action is not a law made by a government. Never
-  publish vote tallies as ratings or reviews.
+- The type is `Legislation`, which schema.org defines as a legal document,
+  "enforceable or not". The project owner decided on 24 December 2026 that an
+  action is a legal document of Cardano: the constitution defines the process and
+  the ledger enforces the result. This replaces the `CreativeWork` of #828.
+- `legislationJurisdiction` is always "Cardano", so the markup never suggests a
+  law made by a state. Never use `GovernmentOrganization`, and never publish vote
+  tallies as ratings or reviews. `legislationPassedBy` is left out, because it takes
+  an organization or person and the voting bodies are neither.
 - An action is `<origin>/cardano-governance-actions/<CIP-129 ID>#action` in every
   language: use `governanceActionNodeId()` wherever a page refers to one.
-- `identifier` is the CIP-129 ID and `datePublished` is when the action was
-  submitted on chain.
+- `identifier` and `legislationIdentifier` are the CIP-129 ID. `datePublished` is
+  when the action was submitted on chain, `legislationDate` the day it was ratified
+  and `legislationDateOfApplicability` the day it was enacted. An expected
+  enactment is never published.
+- `legislationLegalForce` is `NotInForce` for an action that is in voting, ratified
+  but not enacted, expired or dropped. An enacted action leaves it out, because a
+  later action may have replaced it and the record does not say (#840). An Info action
+  always leaves it out: the constitution says it is not enacted on chain. So does a
+  stale record or one without a type.
 - `name` and `abstract` come from the action's metadata and are published only when
   it matches its on-chain hash. The other fields come from the chain, so an action
   with unreadable or changed metadata is still described by them. "Title
   unavailable" is never published. A title that does not match, or was not
   checked, still names the `WebPage` and the breadcrumb, because the visitor sees
   it there (G1, B4), but never the action itself.
-- `additionalType` and `creativeWorkStatus` are the words of the type and status
+- `legislationType` and `creativeWorkStatus` are the words of the type and status
   badges. A stale record leaves the status out, because the page warns that it may
   have changed.
 - Only English action pages are indexed, so by G4 only they carry the markup. The

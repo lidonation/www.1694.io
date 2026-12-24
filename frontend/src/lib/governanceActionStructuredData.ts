@@ -32,6 +32,21 @@ function publishedText({ title, anchor }: GovernanceActionDetailRecord) {
   };
 }
 
+/**
+ * Whether the action is law on Cardano, or null when we cannot say. An Info
+ * action is only recorded, so it never has force. An enacted action may have
+ * been replaced since, which the record does not tell.
+ */
+function legalForce({ type, status, stale }: GovernanceActionDetailRecord) {
+  if (!type || type === 'info' || status === 'enacted' || stale === true)
+    return null;
+  return 'https://schema.org/NotInForce';
+}
+
+// The lifecycle steps show these as days, and schema.org asks for a day.
+const day = (point: { date?: string | null } | null) =>
+  point?.date?.slice(0, 10);
+
 function actionSubject(
   record: GovernanceActionDetailRecord,
   labels: ActionBadgeLabels,
@@ -39,14 +54,21 @@ function actionSubject(
   const id = governanceActionNodeId(record.id);
   if (!id) return null;
   const { title, abstract } = publishedText(record);
+  const { ratification, enactment } = record.lifecycle;
   return {
-    '@type': 'CreativeWork',
+    '@type': 'Legislation',
     '@id': id,
     name: title,
     identifier: record.id,
     abstract,
     datePublished: record.submissionDate,
-    additionalType: labels.type,
+    legislationIdentifier: record.id,
+    legislationType: labels.type,
+    // The rules come from the Cardano constitution, not from a state.
+    legislationJurisdiction: 'Cardano',
+    legislationDate: day(ratification),
+    legislationDateOfApplicability: day(enactment),
+    legislationLegalForce: legalForce(record),
     // The page warns that a stale status may have changed; markup cannot.
     creativeWorkStatus: record.stale === true ? null : labels.status,
   };

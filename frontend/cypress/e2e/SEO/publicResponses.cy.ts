@@ -601,7 +601,7 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 action.record.title,
               ),
               {
-                '@type': 'CreativeWork',
+                '@type': 'Legislation',
                 '@id': id,
                 name,
                 identifier: action.record.id,
@@ -609,7 +609,9 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                   ?.querySelector('[data-action-main] [data-user-content]')
                   ?.textContent?.trim(),
                 datePublished: '2025-07-18T00:00:00.000Z',
-                additionalType: badges[0],
+                legislationIdentifier: action.record.id,
+                legislationType: badges[0],
+                legislationJurisdiction: 'Cardano',
                 creativeWorkStatus: badges[1],
               },
             ),
