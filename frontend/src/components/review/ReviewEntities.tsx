@@ -14,6 +14,7 @@ import { Link } from '@/components/ui/Link';
 import { Modal } from '@/components/ui/Modal';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { SearchField } from '@/components/ui/SearchField';
+import { QUERY_KEYS } from '@/constants/queryKeys';
 import { entityPath } from '@/lib/entityRoutes';
 import { governanceActionPath } from '@/lib/governanceActionRoute';
 import { kindLabel, longDate } from '@/lib/reviewCopy';
@@ -23,6 +24,7 @@ import {
   entityUndoIntros,
   entityWaitingLabel,
 } from '@/lib/reviewEntityCopy';
+import { drepLinkPath } from '@/lib/profileTabs';
 import { reviewEntityMergePath, reviewPath } from '@/lib/reviewRoutes';
 import { reviewNotFound, reviewConflict } from '@/services/requests/reviewer';
 import {
@@ -47,6 +49,7 @@ import {
   WhatThisWrites,
   type Notice,
 } from './ReviewParts';
+import { ReviewDRepLink } from './ReviewDRepLink';
 import { QueueTable, Pages } from './QueueTable';
 import { reviewKey, useReviewRefresh, useReviewSession } from './useReview';
 
@@ -151,11 +154,16 @@ const basis = {
   public_record: 'Tied by the public record',
   lido_nation: 'Tied by a person at Lido Nation',
 };
+const drepBasis = {
+  public_record: 'Linked by the public record',
+  lido_nation: 'Linked by a person at Lido Nation',
+};
 export const actionHref = (id: string) =>
   `${governanceActionPath}/${encodeURIComponent(id)}`;
-/** Public and manager caches an ended relationship must not outlive: entity-*, entities-*. */
+/** Public and manager caches an ended relationship must not outlive: entity-*, entities-* and the DRep record, which names its entity. */
 export const publicEntityCache = (key: unknown) =>
-  typeof key === 'string' && /^entit(y|ies)-/.test(key);
+  typeof key === 'string' &&
+  (/^entit(y|ies)-/.test(key) || key === QUERY_KEYS.getSingleDRepKey);
 
 export function ReviewEntityPage({ slug }: { slug: string }) {
   const pathname = usePathname();
@@ -169,6 +177,7 @@ export function ReviewEntityPage({ slug }: { slug: string }) {
     refetchOnWindowFocus: false,
   });
   const [target, setTarget] = useState<Target | null>(null);
+  const [linking, setLinking] = useState<HTMLElement | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const noticeRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -197,11 +206,12 @@ export function ReviewEntityPage({ slug }: { slug: string }) {
     setNotice(null);
     setTarget({ kind, id, label, trigger });
   };
-  const saved = (kind: Target['kind']) => {
+  const saved = (title: string) => {
     setTarget(null);
+    setLinking(null);
     setNotice({
       kind: 'success',
-      title: entityUndoLabels[kind].done,
+      title,
       body: 'The change was saved. The public Record keeps it.',
     });
     void refresh();
@@ -388,6 +398,52 @@ export function ReviewEntityPage({ slug }: { slug: string }) {
           ))}
         </ReadingSection>
       )}
+      <ReadingSection title={`DReps linked (${detail.dreps.length})`}>
+        <p className="type-body-small text-text-secondary">
+          Link a DRep only when a public source the organisation controls gives
+          its DRep ID. A matching name is not enough: anyone can register a DRep
+          under any name.
+        </p>
+        {detail.dreps.map((row) => (
+          <article
+            key={row.id}
+            className="border-border-subtle flex flex-wrap items-start justify-between gap-3 border-b py-3"
+          >
+            <div className="flex min-w-0 flex-1 flex-col gap-1 break-all">
+              <Link href={drepLinkPath(row.id)}>
+                <span translate="no">{row.id}</span>
+              </Link>
+              <p className="type-body-small">
+                {drepBasis[row.basis]} · {longDate(row.recordedOn)}
+              </p>
+              <p
+                className="type-body-small break-words whitespace-pre-wrap"
+                translate="no"
+              >
+                {row.evidence}
+              </p>
+            </div>
+            <Button
+              variant="secondary"
+              onClick={(e) => open('unlink', row.id, row.id, e.currentTarget)}
+            >
+              {entityUndoLabels.unlink.trigger}
+            </Button>
+          </article>
+        ))}
+        {!detail.dreps.length && <p>No DRep is linked to this entity.</p>}
+        <div>
+          <Button
+            variant="secondary"
+            onClick={(e) => {
+              setNotice(null);
+              setLinking(e.currentTarget);
+            }}
+          >
+            Link a DRep
+          </Button>
+        </div>
+      </ReadingSection>
       <ReadingSection title="The same organisation listed twice?">
         <div>
           <Button variant="secondary" href={reviewEntityMergePath(slug)}>
@@ -398,6 +454,16 @@ export function ReviewEntityPage({ slug }: { slug: string }) {
       <Button variant="secondary" href={reviewPath('entities')}>
         Back to Entities
       </Button>
+      {linking && (
+        <ReviewDRepLink
+          entity={detail.entity}
+          finalFocus={() =>
+            linking.isConnected ? linking : headingRef.current
+          }
+          onClose={() => setLinking(null)}
+          onSaved={() => saved('DRep linked')}
+        />
+      )}
       {target && (
         <EntityDecision
           key={`${target.kind}:${target.id}`}
@@ -407,7 +473,7 @@ export function ReviewEntityPage({ slug }: { slug: string }) {
             target.trigger.isConnected ? target.trigger : headingRef.current
           }
           onClose={() => setTarget(null)}
-          onSaved={() => saved(target.kind)}
+          onSaved={() => saved(entityUndoLabels[target.kind].done)}
           onNotFound={() => void query.refetch()}
         />
       )}
@@ -442,6 +508,7 @@ function EntityDecision({
   const titles = {
     revoke: 'Revoke this link?',
     untie: `Untie this action from ${detail.entity.name}?`,
+    unlink: `Unlink this DRep from ${detail.entity.name}?`,
     remove: `Remove ${target.label}${last ? ', the last manager' : ''}?`,
   };
   const title = titles[target.kind];

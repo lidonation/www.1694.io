@@ -60,12 +60,13 @@ function setup({ indexedProfile = true } = {}) {
   };
   const fetchMetadata =
     vi.fn<(url: string, timeout: number) => Promise<Buffer>>();
+  const getLinkedEntity = vi.fn().mockResolvedValue(null);
   const service = Object.assign(Object.create(DrepService.prototype), {
     blockfrostService: gateway,
-    drepRepository: { getProfileClaim: getIndexedProfile },
+    drepRepository: { getProfileClaim: getIndexedProfile, getLinkedEntity },
     metadataFetcher: { fetch: fetchMetadata },
   }) as DrepService;
-  return { service, gateway, read, fetchMetadata };
+  return { service, gateway, read, fetchMetadata, getLinkedEntity };
 }
 
 function anotherCredential(n: number): string {
@@ -86,6 +87,21 @@ function providerError(status: number) {
 }
 
 describe('gateway-backed public DRep profile', () => {
+  it('names the linked entity, and serves the profile without one when unlinked or unreadable', async () => {
+    const { service, getLinkedEntity } = setup();
+    const entity = { slug: 'org', name: 'Org', kind: 'organisation' };
+    getLinkedEntity.mockResolvedValueOnce(entity);
+    await expect(service.getSingleDrepViaVoterID(id)).resolves.toMatchObject({
+      entity,
+    });
+    expect(await service.getSingleDrepViaVoterID(id)).not.toHaveProperty(
+      'entity',
+    );
+    getLinkedEntity.mockRejectedValueOnce(new Error('database down'));
+    expect(await service.getSingleDrepViaVoterID(id)).not.toHaveProperty(
+      'entity',
+    );
+  });
   it('prefers gateway fields, preserves app data and coalesces canonical and legacy lookups', async () => {
     const { service, read, gateway } = setup();
     gateway.readGatewayGovernance.mockResolvedValue({

@@ -14,6 +14,9 @@ import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityT
 import { EntityCatalogueV21797001110000 } from '../migrations/1797001110000-EntityCatalogueV2';
 import { EntityCatalogueV31797001111000 } from '../migrations/1797001111000-EntityCatalogueV3';
 import { EntityCatalogueLogos1797001112000 } from '../migrations/1797001112000-EntityCatalogueLogos';
+import { EntityDRepLinks1798200838000 } from '../migrations/1798200838000-EntityDRepLinks';
+import { EntityDRepCatalogue1798200839000 } from '../migrations/1798200839000-EntityDRepCatalogue';
+import { readDRepEntity } from './entity-attribution.reader';
 import { ENTITY_ACTIONS_SQL } from './entity-profile.sql';
 
 const databaseUrl =
@@ -659,6 +662,64 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
     expect(await records('ent_emurgo')).toBe(emurgoRecords);
     await run();
     expect(await records('ent_adalink')).toBe(adalinkRecords + 1);
+  });
+  it('keeps existing DRep links with dated evidence, one entity to a DRep, and imports the published ones once', async () => {
+    const links = new EntityDRepLinks1798200838000();
+    await runInTransaction(links);
+    const lido = await db.query<{ drep_id: string }[]>(
+      `SELECT drep_id,basis,recorded_on::text,length(evidence)>0 AS evidenced
+      FROM entity_dreps WHERE entity_id='ent_lido_nation'`,
+    );
+    expect(lido).toEqual([
+      {
+        drep_id: expect.stringMatching(/^drep1/),
+        basis: 'public_record',
+        recorded_on: '2026-12-21',
+        evidenced: true,
+      },
+    ]);
+    const insert = (entity: string, evidence: string | null) =>
+      db.query(
+        `INSERT INTO entity_dreps(entity_id,network,drep_id,basis,recorded_on,evidence)
+        VALUES($1,'mainnet',$2,'lido_nation','2026-12-24',$3)`,
+        [entity, `${lido[0].drep_id}${evidence ? '' : 'x'}`, evidence],
+      );
+    await expect(insert('ent_amaru', 'Their site')).rejects.toThrow(/unique/);
+    await expect(insert('ent_amaru', null)).rejects.toThrow(/null/);
+
+    const run = () => runInTransaction(new EntityDRepCatalogue1798200839000());
+    const count = async () =>
+      (
+        await db.query<{ n: number }[]>(
+          'SELECT count(*)::int AS n FROM entity_dreps',
+        )
+      )[0].n;
+    const before = await count();
+    await run();
+    await run();
+    expect(await count()).toBe(before + 3);
+    const foundation =
+      'drep1ydpfkyjxzeqvalf6fgvj7lznrk8kcmfnvy9hyl6gr6ez6wgsjaelx';
+    expect(await readDRepEntity(db, 'mainnet', foundation)).toEqual({
+      slug: 'cardano-foundation',
+      name: 'Cardano Foundation',
+      kind: 'organisation',
+    });
+    // It is a script DRep, and the DRep page asks for it in the CIP-105 spelling.
+    expect(
+      await readDRepEntity(
+        db,
+        'mainnet',
+        'drep_script1g2d3y3skgr806wj2ryhhc5ca3akx6vmppde87jq7kgknj5wf0ec',
+      ),
+    ).toMatchObject({ slug: 'cardano-foundation' });
+    expect(await readDRepEntity(db, 'preview', foundation)).toBeNull();
+    const r = db.createQueryRunner();
+    try {
+      await links.down(r);
+    } finally {
+      await r.release();
+    }
   });
   it('reverts only its objects, restoring the pre-existing funding registry', async () => {
     const before: unknown = await db.query(

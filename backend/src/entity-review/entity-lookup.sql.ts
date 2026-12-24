@@ -50,3 +50,8 @@ export const TIED_ACTIONS_SQL = `SELECT action_ref AS ref,basis,recorded_on::tex
 export const UNTIED_ACTIONS_SQL = `SELECT action_ref AS ref,untied_at AS "untiedAt",reason
   FROM entity_untied_actions
   WHERE entity_id=$1 AND network=$2 ORDER BY untied_at DESC,action_ref`;
+
+/** $1 entity, $2 network: the DReps linked to the entity, newest first. */
+export const LINKED_DREPS_SQL = `SELECT drep_id AS id,basis,recorded_on::text AS "recordedOn",evidence
+  FROM entity_dreps
+  WHERE entity_id=$1 AND network=$2 ORDER BY recorded_on DESC,drep_id`;

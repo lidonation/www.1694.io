@@ -8,6 +8,8 @@ import { ConfigModule } from '@nestjs/config';
 import { EntityReviewerPolicy } from '../auth/entity-reviewer.policy';
 import { EntityReviewerGuard } from '../auth/guards/entity-reviewer.guard';
 import { GatewayActionsModule } from '../governance/gateway-actions.module';
+import { DRepLinksController } from './drep-links.controller';
+import { DRepLinksService } from './drep-links.service';
 import { EntityLookupController } from './entity-lookup.controller';
 import { EntityLookupService } from './entity-lookup.service';
 import { EntityMergeController } from './entity-merge.controller';
@@ -23,6 +25,7 @@ import { ReviewQueuesService } from './review-queues.service';
   controllers: [
     EntityTieRequestsController,
     ReviewActionTiesController,
+    DRepLinksController,
     EntityReviewController,
     EntityLookupController,
     EntityMergeController,
@@ -30,6 +33,7 @@ import { ReviewQueuesService } from './review-queues.service';
   ],
   providers: [
     ActionTiesService,
+    DRepLinksService,
     EntityReviewerPolicy,
     EntityReviewerGuard,
     EntityReviewService,

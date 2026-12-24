@@ -15,6 +15,7 @@ function setup(read: ReturnType<typeof vi.fn>) {
   const service = Object.assign(Object.create(DrepService.prototype), {
     drepRepository: {
       getProfileClaim: vi.fn().mockResolvedValue(undefined),
+      getLinkedEntity: vi.fn().mockResolvedValue(null),
     },
     blockfrostService: chain,
   }) as DrepService;

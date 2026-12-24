@@ -5048,6 +5048,12 @@
         "text": "{name} is also a DRep. Its votes and delegations are on its DRep profile.",
         "link": "Go to the DRep profile",
         "linkName": "Go to the DRep profile of {name}"
+      },
+      "entity": {
+        "title": "Entity record",
+        "text": "{name} is the organisation or person behind this DRep. Its funding records and linked wallets are on its entity page.",
+        "link": "Go to the entity page",
+        "linkName": "Go to the entity page of {name}"
       }
     },
     "wallet": {
@@ -5247,6 +5253,8 @@
       "link_revoked": "Link revoked by Lido Nation: <value>{address}</value>. Reason: \"<value>{reason}</value>\"",
       "action_tied": "Governance action \"<value>{title}</value>\" tied to this entity",
       "action_untied": "Governance action \"<value>{title}</value>\" no longer tied to this entity. Reason: \"<value>{reason}</value>\"",
+      "drep_linked": "DRep <value>{drepId}</value> linked to this entity",
+      "drep_unlinked": "DRep <value>{drepId}</value> no longer linked to this entity. Reason: \"<value>{reason}</value>\"",
       "manager_removed": "A manager was removed by Lido Nation",
       "manager_stopped": "A manager stopped managing the profile",
       "last_manager_stopped": "The last manager stopped managing the profile: it is not claimed",

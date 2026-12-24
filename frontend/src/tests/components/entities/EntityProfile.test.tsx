@@ -549,6 +549,29 @@ describe('entity profile', () => {
     ).toHaveAttribute('href', '/en/dreps/drep1abc/timeline');
   });
 
+  test('several linked DReps: a block to each, told apart by its ID', () => {
+    const ids = ['drep1abc', 'drep1xyz'];
+    profile({
+      ...kijani,
+      alsoOn1694: {
+        groups: [],
+        dreps: ids.map((id) => ({ id, network: 'mainnet' })),
+      },
+    });
+    const links = screen.getAllByRole('link', {
+      name: 'Go to the DRep profile of Kijani Labs',
+    });
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      ids.map((id) => `/en/dreps/${id}/timeline`),
+    );
+    ids.forEach((id, n) => {
+      expect(links[n]).toHaveAccessibleDescription(id);
+      expect(
+        screen.getByRole('region', { name: `DRep profile ${id}` }),
+      ).toBeVisible();
+    });
+  });
+
   test('a wallet-linked status with no published wallet never says "0 wallets linked"', () => {
     profile(withStatus('claimed_wallet_linked', 0));
     expect(document.querySelector('[data-entity-status]')).toHaveTextContent(

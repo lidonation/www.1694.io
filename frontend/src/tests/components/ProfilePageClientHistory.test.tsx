@@ -7,6 +7,11 @@ import type { SingleDRep } from '../../../types/api';
 vi.mock('@/components/atoms/DynamicDRepProfileCard', () => ({
   default: () => <div data-testid="profile-card" />,
 }));
+vi.mock('@/components/entities/EntityLinkBlock', () => ({
+  EntityLinkBlock: ({ name, slug }: { name: string; slug: string }) => (
+    <a href={slug}>{name}</a>
+  ),
+}));
 vi.mock('@/components/profiles/DRepVotingPowerHistory', () => ({
   PreviewDRepVotingPowerHistory: ({ credential }: { credential: string }) => (
     <div data-testid="voting-power-history">{credential}</div>
@@ -29,6 +34,22 @@ function renderProfile(drep: Partial<SingleDRep>, drepId = 'drep1example') {
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+describe('DRep profile entity link', () => {
+  it('leads to the linked entity, and to nothing when the DRep has no link', () => {
+    const { unmount } = renderProfile({
+      type: 'drep',
+      entity: { slug: 'org', name: 'Org', kind: 'organisation' },
+    } as Partial<SingleDRep>);
+    expect(screen.getByRole('link', { name: 'Org' })).toHaveAttribute(
+      'href',
+      'org',
+    );
+    unmount();
+    renderProfile({ type: 'drep' } as Partial<SingleDRep>);
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
 });
 
 describe('DRep profile voting-power history placement', () => {

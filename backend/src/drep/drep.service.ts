@@ -124,7 +124,7 @@ export class DrepService {
 
   /** The on-chain profile comes from the gateway; the app's own claim data is merged in. */
   async getSingleDrepViaVoterID(drepVoterId: string) {
-    const [profile, claim] = await Promise.all([
+    const [profile, claim, entity] = await Promise.all([
       gatewayDrepProfile(this.blockfrostService, drepVoterId),
       this.drepRepository
         .getProfileClaim(drepVoterId)
@@ -133,6 +133,14 @@ export class DrepService {
             `Profile claim lookup failed; serving the chain profile only: ${error instanceof Error ? error.message : 'unknown error'}`,
           );
           return undefined;
+        }),
+      this.drepRepository
+        .getLinkedEntity(drepVoterId)
+        .catch((error: unknown): null => {
+          Logger.warn(
+            `Linked entity lookup failed; serving the DRep without it: ${error instanceof Error ? error.message : 'unknown error'}`,
+          );
+          return null;
         }),
     ]);
     if (profile.status === 'not-found')
@@ -182,6 +190,7 @@ export class DrepService {
         },
       ),
       delegation_vote_count: delegatorCount,
+      ...(entity ? { entity } : {}),
       ...(unverifiedName ? { unverified_name: unverifiedName } : {}),
       ...(stake
         ? {

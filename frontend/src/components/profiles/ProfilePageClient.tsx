@@ -3,6 +3,7 @@
 import { useContext } from 'react';
 import DynamicDRepProfileCard from '@/components/atoms/DynamicDRepProfileCard';
 import { ProfileOverviewContext } from '@/components/dreps/profile/ProfileFrame';
+import { EntityLinkBlock } from '@/components/entities/EntityLinkBlock';
 import { PreviewDRepVotingPowerHistory } from './DRepVotingPowerHistory';
 import { profileKind } from './profileStates';
 
@@ -20,6 +21,15 @@ export function ProfilePageClient({
         voterId={drepId}
         frame={frame}
       />
+      {drep.entity && (
+        <EntityLinkBlock
+          key={`${drepId}-entity`}
+          to="entity"
+          headingLevel={2}
+          name={drep.entity.name}
+          slug={drep.entity.slug}
+        />
+      )}
       {showVotingPowerHistory && profileKind(drep) !== 'automatic' && (
         <PreviewDRepVotingPowerHistory
           key={`${drepId}-voting-power`}

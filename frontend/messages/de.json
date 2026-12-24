@@ -5048,6 +5048,12 @@
         "text": "{name} ist auch ein DRep. Stimmen und Delegationen stehen auf dem DRep-Profil.",
         "link": "Zum DRep-Profil",
         "linkName": "Zum DRep-Profil von {name}"
+      },
+      "entity": {
+        "title": "Organisationseintrag",
+        "text": "Hinter diesem DRep steht {name}. Finanzierungsunterlagen und verknüpfte Wallets stehen auf der Seite des Eintrags.",
+        "link": "Zur Seite des Eintrags",
+        "linkName": "Zur Seite des Eintrags von {name}"
       }
     },
     "wallet": {
@@ -5247,6 +5253,8 @@
       "link_revoked": "Verknüpfung von Lido Nation widerrufen: <value>{address}</value>. Grund: „<value>{reason}</value>“",
       "action_tied": "Governance-Aktion „<value>{title}</value>“ dieser Organisation zugeordnet",
       "action_untied": "Governance-Aktion „<value>{title}</value>“ ist dieser Organisation nicht mehr zugeordnet. Grund: „<value>{reason}</value>“",
+      "drep_linked": "DRep <value>{drepId}</value> mit dieser Organisation verknüpft",
+      "drep_unlinked": "DRep <value>{drepId}</value> ist nicht mehr mit dieser Organisation verknüpft. Grund: „<value>{reason}</value>“",
       "manager_removed": "Lido Nation hat eine Person aus der Verwaltung entfernt",
       "manager_stopped": "Eine Person hat die Verwaltung des Profils beendet",
       "last_manager_stopped": "Die letzte Person hat die Verwaltung beendet: Das Profil ist nicht beansprucht",

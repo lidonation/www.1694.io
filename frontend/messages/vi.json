@@ -5048,6 +5048,12 @@
         "text": "{name} cũng là một DRep. Phiếu bầu và ủy quyền nằm trên hồ sơ DRep.",
         "link": "Đến hồ sơ DRep",
         "linkName": "Đến hồ sơ DRep của {name}"
+      },
+      "entity": {
+        "title": "Hồ sơ tổ chức",
+        "text": "DRep này thuộc về {name}. Hồ sơ tài trợ và các ví đã liên kết nằm trên trang tổ chức.",
+        "link": "Đến trang tổ chức",
+        "linkName": "Đến trang tổ chức của {name}"
       }
     },
     "wallet": {
@@ -5247,6 +5253,8 @@
       "link_revoked": "Lido Nation đã thu hồi liên kết: <value>{address}</value>. Lý do: “<value>{reason}</value>”",
       "action_tied": "Hành động quản trị “<value>{title}</value>” đã được gắn với tổ chức này",
       "action_untied": "Hành động quản trị “<value>{title}</value>” không còn được gắn với tổ chức này. Lý do: “<value>{reason}</value>”",
+      "drep_linked": "DRep <value>{drepId}</value> đã được liên kết với tổ chức này",
+      "drep_unlinked": "DRep <value>{drepId}</value> không còn được liên kết với tổ chức này. Lý do: “<value>{reason}</value>”",
       "manager_removed": "Lido Nation đã gỡ một người quản lý",
       "manager_stopped": "Một người quản lý đã ngừng quản lý hồ sơ",
       "last_manager_stopped": "Người quản lý cuối cùng đã ngừng quản lý: hồ sơ chưa được nhận quản lý",

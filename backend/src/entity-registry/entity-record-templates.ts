@@ -23,6 +23,14 @@ export const entityRecordTemplates = {
     author: 'Lido Nation',
     params: z.strictObject({ title: value, reason: value }),
   },
+  drep_linked: {
+    author: 'Lido Nation',
+    params: z.strictObject({ drepId: value }),
+  },
+  drep_unlinked: {
+    author: 'Lido Nation',
+    params: z.strictObject({ drepId: value, reason: value }),
+  },
   manager_removed: { author: 'Lido Nation', params: none },
   manager_stopped: { author: 'The entity', params: none },
   last_manager_stopped: { author: 'The entity', params: none },

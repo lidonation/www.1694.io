@@ -23,6 +23,10 @@ export async function seedEntityCatalogue(db: DataSource, input: unknown) {
 
 type Reviewed = { untiedActions: boolean; reviewAudit: boolean };
 
+/** What a link says when its catalogue predates evidence for links. */
+const NO_LINK_EVIDENCE =
+  'Listed in the public-record catalogue, without its own evidence.';
+
 /** A tie a reviewer removed is never restored by an import; only a reviewed request can do that. */
 const insertTies = async (
   manager: EntityManager,
@@ -35,6 +39,19 @@ const insertTies = async (
   const keepProposal = reviewed?.reviewAudit
     ? `WHERE NOT EXISTS(SELECT 1 FROM entity_review_audit r WHERE r.entity_id=$1 AND r.decision='proposal_untied' AND r.network=p.network
         AND r.details->>'proposalSource'=p."proposalSource" AND r.details->>'proposalId'=p."proposalId")`
+    : '';
+  const keepDRep = reviewed?.reviewAudit
+    ? `WHERE NOT EXISTS(SELECT 1 FROM entity_review_audit r WHERE r.entity_id=$1 AND r.decision='drep_unlinked' AND r.network=d.network
+        AND r.details->>'drepId'=d."drepId")`
+    : '';
+  // Catalogues v2 and v3 are imported before migration 1798200838000 adds the evidence.
+  const [links] = await manager.query<{ evidence: boolean }[]>(
+    `SELECT EXISTS(SELECT 1 FROM pg_attribute WHERE attrelid='entity_dreps'::regclass
+      AND attname='evidence' AND NOT attisdropped) AS evidence`,
+  );
+  const evidenceColumns = links.evidence ? ',basis,recorded_on,evidence' : '';
+  const evidenceValues = links.evidence
+    ? `,COALESCE(d.basis,'public_record'),COALESCE(d."recordedOn",CURRENT_DATE),COALESCE(d.evidence,'${NO_LINK_EVIDENCE}')`
     : '';
   const inserted = async (sql: string, rows: unknown) =>
     (await manager.query<unknown[]>(sql, [entity.id, JSON.stringify(rows)]))
@@ -57,9 +74,9 @@ const insertTies = async (
       entity.groups,
     )) +
     (await inserted(
-      `INSERT INTO entity_dreps(entity_id,network,drep_id)
-      SELECT $1,d.network,d."drepId" FROM jsonb_to_recordset($2::jsonb) d(network text,"drepId" text)
-      ON CONFLICT DO NOTHING RETURNING 1`,
+      `INSERT INTO entity_dreps(entity_id,network,drep_id${evidenceColumns})
+      SELECT $1,d.network,d."drepId"${evidenceValues} FROM jsonb_to_recordset($2::jsonb) d(network text,"drepId" text,basis text,"recordedOn" date,evidence text)
+      ${keepDRep} ON CONFLICT DO NOTHING RETURNING 1`,
       entity.dreps,
     ))
   );
