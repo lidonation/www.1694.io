@@ -1,4 +1,6 @@
+'use client';
 import { Noto_Serif_SC, Noto_Sans_SC } from 'next/font/google';
+import { LocaleFontVariables } from './LocaleFontVariables';
 
 const serif = Noto_Serif_SC({
   weight: ['400', '600'],
@@ -6,7 +8,6 @@ const serif = Noto_Serif_SC({
   display: 'swap',
   adjustFontFallback: false,
   preload: false,
-  variable: '--font-noto-serif-sc',
 });
 
 const sans = Noto_Sans_SC({
@@ -15,7 +16,13 @@ const sans = Noto_Sans_SC({
   display: 'swap',
   adjustFontFallback: false,
   preload: false,
-  variable: '--font-noto-sans-sc',
 });
 
-export const fontVariables = `${serif.variable} ${sans.variable}`;
+export default function Fonts() {
+  return (
+    <LocaleFontVariables
+      serif={['--font-noto-serif-sc', serif.style.fontFamily]}
+      sans={['--font-noto-sans-sc', sans.style.fontFamily]}
+    />
+  );
+}

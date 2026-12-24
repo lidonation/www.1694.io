@@ -11,24 +11,24 @@ exports[`committed type utilities are reproducible and match the approved scale 
 
 :root:lang(ja) {
   --font-family-serif:
-    var(--font-noto-serif-jp), var(--font-source-serif), serif;
+    var(--font-noto-serif-jp, 'Noto Serif JP'), var(--font-source-serif), serif;
   --font-family-sans:
-    var(--font-noto-sans-jp), var(--font-source-sans), var(--font-noto-sans),
-    sans-serif;
+    var(--font-noto-sans-jp, 'Noto Sans JP'), var(--font-source-sans),
+    var(--font-noto-sans), sans-serif;
   --font-family-mono:
-    var(--font-source-code), var(--font-noto-sans-jp), var(--font-noto-sans),
-    monospace;
+    var(--font-source-code), var(--font-noto-sans-jp, 'Noto Sans JP'),
+    var(--font-noto-sans), monospace;
 }
 
 :root:lang(zh) {
   --font-family-serif:
-    var(--font-noto-serif-sc), var(--font-source-serif), serif;
+    var(--font-noto-serif-sc, 'Noto Serif SC'), var(--font-source-serif), serif;
   --font-family-sans:
-    var(--font-noto-sans-sc), var(--font-source-sans), var(--font-noto-sans),
-    sans-serif;
+    var(--font-noto-sans-sc, 'Noto Sans SC'), var(--font-source-sans),
+    var(--font-noto-sans), sans-serif;
   --font-family-mono:
-    var(--font-source-code), var(--font-noto-sans-sc), var(--font-noto-sans),
-    monospace;
+    var(--font-source-code), var(--font-noto-sans-sc, 'Noto Sans SC'),
+    var(--font-noto-sans), monospace;
 }
 
 @theme inline {

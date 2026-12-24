@@ -33,6 +33,7 @@ test('growth is watched through the children, never the box it resizes', () => {
         notify = callback;
       }
       observe = (el: Element) => observed.push(el);
+      unobserve = () => {};
       disconnect = () => {};
     },
   );
@@ -46,11 +47,15 @@ test('growth is watched through the children, never the box it resizes', () => {
   box.getBoundingClientRect = () => ({ top: 0, height: 100 }) as DOMRect;
   box.animate = vi.fn(() => ({ cancel: vi.fn() }) as unknown as Animation);
 
+  const measure = vi.spyOn(content, 'getBoundingClientRect');
   const stop = startLiquidGrowth();
+  // The first measurement waits for the observer, which reports after layout.
+  expect(measure).not.toHaveBeenCalled();
+  notify([{ target: content }]);
   bottom = 900;
   notify([{ target: content }]);
 
-  expect(observed).toEqual([content]);
+  expect(new Set(observed)).toEqual(new Set([content]));
   expect(box.animate).toHaveBeenCalledWith(
     [
       { height: '100px', overflow: 'clip' },
@@ -65,13 +70,14 @@ test('growth is watched through the children, never the box it resizes', () => {
 test('growth after a child is removed starts from the shrunk height', async () => {
   let notify = (_: { target: Element }[]) => {};
   const unobserved: Element[] = [];
+  const observed: Element[] = [];
   vi.stubGlobal(
     'ResizeObserver',
     class {
       constructor(callback: typeof notify) {
         notify = callback;
       }
-      observe = () => {};
+      observe = (el: Element) => observed.push(el);
       unobserve = (el: Element) => unobserved.push(el);
       disconnect = () => {};
     },
@@ -87,10 +93,14 @@ test('growth after a child is removed starts from the shrunk height', async () =
   box.animate = vi.fn(() => ({ cancel: vi.fn() }) as unknown as Animation);
 
   const stop = startLiquidGrowth();
+  notify([{ target: kept }, { target: removed }]);
+  observed.length = 0;
   removed.remove();
-  // The removed child has no region left to report; the shrink lands instantly.
-  notify([{ target: removed }]);
   await new Promise((done) => requestAnimationFrame(done));
+  // The removed child has no region left to report, so the kept one is asked
+  // to; the shrink lands instantly.
+  expect(observed).toEqual([kept]);
+  notify([{ target: kept }]);
   bottom = 300;
   notify([{ target: kept }]);
 
@@ -101,7 +111,7 @@ test('growth after a child is removed starts from the shrunk height', async () =
     ],
     expect.anything(),
   );
-  expect(unobserved).toEqual([removed]);
+  expect(unobserved).toContain(removed);
   stop();
   vi.unstubAllGlobals();
 });

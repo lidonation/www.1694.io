@@ -68,7 +68,6 @@ function readMs(el: Element, name: string, fallback: number): number {
 /** Watch every `[data-grow]` region under `root`, now and as routes add more. */
 export function startLiquidGrowth(root: HTMLElement = document.body) {
   const states = new WeakMap<HTMLElement, GrowState>();
-  const watched = new Set<HTMLElement>();
 
   const sync = (el: HTMLElement) => {
     if (!el.isConnected) return;
@@ -144,17 +143,20 @@ export function startLiquidGrowth(root: HTMLElement = document.body) {
     for (const el of Array.from(
       root.querySelectorAll<HTMLElement>(GROW_SELECTOR),
     )) {
-      watched.add(el);
-      // A removed child reports no region, so the box is measured here too;
-      // `sync` ignores boxes whose size has not changed.
-      sync(el);
       // Only the children are observed: they carry every height and width
       // change, and `sync` resizes the box itself, which would make the
       // browser report "ResizeObserver loop" errors if the box were observed.
       observeChildren(el);
-    }
-    for (const el of watched) {
-      if (!el.isConnected) watched.delete(el);
+      // A removed child reports no region, so ask for one report per scan.
+      // Observing again delivers it after layout, in the same frame; measuring
+      // here would force a layout of the page while it is still changing.
+      const child = el.firstElementChild;
+      if (child) {
+        resize.unobserve(child);
+        resize.observe(child);
+      } else {
+        sync(el);
+      }
     }
     for (const child of observed) {
       if (!child.parentElement?.matches(GROW_SELECTOR)) {
@@ -179,7 +181,6 @@ export function startLiquidGrowth(root: HTMLElement = document.body) {
     cancelAnimationFrame(frame);
     mutations.disconnect();
     resize.disconnect();
-    watched.clear();
     observed.clear();
   };
 }

@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Pages open faster: Chinese and Japanese font styles load only on Chinese and Japanese pages instead of holding up every language, and page start-up no longer forces extra layouts
 - Addresses without a language, such as `www.1694.io`, name their English page as canonical instead of telling search engines not to index them. Private, voter and filtered pages stay out of search results
 - The backfill of DRep share images covers the whole directory; it stopped after 10,000 DReps (#813)
 

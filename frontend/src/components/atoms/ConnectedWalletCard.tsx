@@ -10,7 +10,7 @@ export const ConnectedWalletCard = () => {
   const {
     wallet: { stakeKeyBech32, balance },
   } = useWallet();
-  const { isMobile, screenWidth } = useScreenDimension();
+  const { isDesktop } = useScreenDimension();
   return (
     <Box
       className="divide-x-2 divide-white text-white"
@@ -22,7 +22,7 @@ export const ConnectedWalletCard = () => {
       }}
     >
       <Box className="px-1" sx={{ alignItems: 'center', display: 'flex' }}>
-        {screenWidth >= 1024 ? (
+        {isDesktop ? (
           <Typography
             className="mr-1 text-xs tracking-wide"
             sx={{
@@ -55,7 +55,7 @@ export const ConnectedWalletCard = () => {
         )}
       </Box>
       <Box className="px-1" sx={{ alignItems: 'center', display: 'flex' }}>
-        {screenWidth >= 1024 && (
+        {isDesktop && (
           <Typography
             className="mr-1 text-xs tracking-wide"
             sx={{
