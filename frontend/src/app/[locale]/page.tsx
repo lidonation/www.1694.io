@@ -12,6 +12,7 @@ import { metricsQueryKeyFor } from '../../../types/metrics';
 import { getPublicHomeActivity } from '@/services/requests/getPublicHomeActivity';
 import { homeActivityQueryKey } from '../../../types/activity';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { LegacyCipRedirect } from '@/components/1694.io/LegacyCipRedirect';
 import {
@@ -26,7 +27,7 @@ import {
 import { SurveySpotlight } from '@/components/home/SurveySpotlight';
 import { HomePanels } from '@/components/home/HomePanels';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
-import { websiteData } from '@/lib/webpageStructuredData';
+import { homeData } from '@/lib/webpageStructuredData';
 import { locales } from '@/constants/locales';
 import { editorialMetadata } from '@/lib/editorialMetadata';
 
@@ -79,6 +80,7 @@ export default async function Page({
   await connection();
   const metrics = getPublicHomeMetrics();
   const activity = getPublicHomeActivity();
+  const t = await getTranslations({ locale, namespace: 'homeOpening' });
   const messages = await getRouteMessages(locale, [
     ...pulseNamespaces,
     'governanceReference',
@@ -90,7 +92,7 @@ export default async function Page({
     <ScopedMessagesProvider messages={messages}>
       <div className="py-space-8" data-content-reveal>
         {locale === locales.defaultLocale && (
-          <WebpageJsonLd data={websiteData()} />
+          <WebpageJsonLd data={homeData(locale, t('title'))} />
         )}
         <LegacyCipRedirect />
         <HomeOpening

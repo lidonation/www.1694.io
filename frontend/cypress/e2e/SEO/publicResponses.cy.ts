@@ -1,6 +1,7 @@
 import record from '../../fixtures/publicSeo.json';
 import action from '../../fixtures/governance-action-route.json';
 import actionList from '../../fixtures/governance-action-list.json';
+import english from '../../../messages/en.json';
 import german from '../../../messages/de.json';
 import {
   localNavigationPaths,
@@ -144,6 +145,27 @@ function pageRoot(document: Document) {
   return root as Element;
 }
 
+// Every page script holds one graph that starts with the page itself. Its
+// address must be the one the page declares in its canonical link.
+function expectedGraph(
+  document: Document,
+  page: Record<string, unknown>,
+  ...nodes: Record<string, unknown>[]
+) {
+  const canonical = document
+    .querySelector('link[rel="canonical"]')
+    ?.getAttribute('href');
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'WebPage', '@id': canonical, url: canonical, ...page },
+        ...nodes,
+      ],
+    },
+  ];
+}
+
 function expectedBreadcrumb(root: Element, canonical: string, label: string) {
   const current = root.querySelector(breadcrumbCurrent);
   expect(current?.textContent?.trim()).to.equal(label);
@@ -246,34 +268,48 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
       check(path, expected).then(({ body }) => {
         const document = parse(body);
         const data = webpageData(document);
-        const context = { '@context': 'https://schema.org' };
         if (path === '/en?utm_source=regression') {
           expect(
             document
               .querySelector('header .header-logo')
               ?.getAttribute('aria-label'),
           ).to.contain('1694.io');
-          expect(data).to.deep.equal([
-            {
-              ...context,
-              '@type': 'WebSite',
-              '@id': `${origin}/#website`,
-              url: `${origin}/`,
-              name: '1694.io',
-            },
-          ]);
+          const title = document.querySelector('#home-title')?.textContent;
+          expect(title).to.equal(english.homeOpening.title);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name: title?.trim(),
+                inLanguage: 'en',
+                isPartOf: { '@id': `${origin}/#website` },
+              },
+              {
+                '@type': 'WebSite',
+                '@id': `${origin}/#website`,
+                url: `${origin}/`,
+                name: '1694.io',
+              },
+            ),
+          );
         } else if (path === '/de/dreps?utm_source=regression') {
           const canonical = `${origin}/de/dreps`;
-          expect(data).to.deep.equal([
-            {
-              ...context,
-              ...expectedBreadcrumb(
-                pageRoot(document),
+          const root = pageRoot(document);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name: root.querySelector('h1')?.textContent?.trim(),
+                inLanguage: 'de',
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+              },
+              expectedBreadcrumb(
+                root,
                 canonical,
                 german.learn.aboutDreps.title,
               ),
-            },
-          ]);
+            ),
+          );
         } else if (path === '/en/learn/cip-1694') {
           const canonical = `${origin}/en/learn/cip-1694`;
           const root = pageRoot(document);
@@ -284,15 +320,17 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
           const times = source?.querySelectorAll('time');
           expect(href).to.be.a('string');
           expect(times).to.have.length(3);
-          expect(data).to.deep.equal([
-            {
-              ...context,
-              '@type': 'WebPage',
-              '@id': canonical,
-              url: canonical,
-              name: 'CIP-1694',
-              breadcrumb: expectedBreadcrumb(root, canonical, 'CIP-1694'),
-              mainEntity: {
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name: root.querySelector('h1')?.textContent?.trim(),
+                inLanguage: 'en',
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': href },
+              },
+              expectedBreadcrumb(root, canonical, 'CIP-1694'),
+              {
                 '@type': 'TechArticle',
                 '@id': href,
                 url: href,
@@ -301,8 +339,8 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 dateCreated: times?.[0].getAttribute('datetime'),
                 dateModified: times?.[1].getAttribute('datetime'),
               },
-            },
-          ]);
+            ),
+          );
         } else {
           expect(data).to.deep.equal([]);
         }

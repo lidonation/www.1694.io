@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The home page, About DReps and the CIP-1694 reader describe themselves to search engines through one shared page graph, with the page title, its address and the language of its content. Pages that are not indexed or could not be read publish nothing (#821)
 - The backend only answers requests: DRep names the chain search is missing are recovered by the queue pods, and a CI check fails when a timer or start-up job is added to the backend. Backend pods that start together apply each migration once, and Preview runs two of them. Until the first run after deploying, search does not find the recovered names (#815)
 - Constitution texts, upload clean-up, budget comment images, interaction limits, DRep handles and the treasury cache are refreshed by the queue pods. A run that could not do its work shows as a failed job on the queue dashboard (#814)
 - Action surveys are published on chain by the queue pods wherever `VOTING_CENTER_WALLET_SECRET` is set, and every run and transaction shows on the queue dashboard. `VOTING_CENTER_SURVEY_PUBLISH_ENABLED` is gone. After deploying, check that no old backend pod is left within 5 minutes. See [the runbook](docs/runbooks/survey-publishing.md) (#809)

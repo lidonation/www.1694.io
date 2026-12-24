@@ -1,12 +1,12 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
-import { websiteData } from '@/lib/webpageStructuredData';
+import { homeData } from '@/lib/webpageStructuredData';
 
 // A script-data terminator is dangerous even when it occurs in a JSON string.
 test('embeds a single inert script and preserves the original string', () => {
   const name = '1694.io </ScRiPt> <span> & "字"';
-  const data = { ...websiteData(), name };
+  const data = homeData('en', name);
   const html = renderToStaticMarkup(<WebpageJsonLd data={data} />);
   const document = new DOMParser().parseFromString(html, 'text/html');
   const scripts = document.querySelectorAll('script');

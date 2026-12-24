@@ -18,7 +18,10 @@ import { connection } from 'next/server';
 import { homeMetricsFixture as metrics } from './fixtures/homeMetrics';
 
 vi.mock('next/server', { spy: true });
-vi.mock('next-intl/server', () => ({ getMessages: async () => messages }));
+vi.mock('next-intl/server', () => ({
+  getMessages: async () => messages,
+  getTranslations: async () => (key: 'title') => messages.homeOpening[key],
+}));
 const fetcher = vi.fn();
 afterEach(() => vi.unstubAllGlobals());
 vi.mock('@/constants/urls', () => ({

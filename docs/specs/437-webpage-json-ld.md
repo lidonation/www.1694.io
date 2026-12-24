@@ -1,9 +1,51 @@
-# Public webpage JSON-LD (#437)
+# Public webpage JSON-LD (#437, #821)
 
-Target: `release/2.0.0`. Sources: work item #437, related #265/#266,
-28 November release SEO audit, and the #436 regression gate.
+Target: `release/2.0.0` for #437, `dev` for the structured data series.
+Sources: work item #437, related #265/#266, 28 November release SEO audit, the
+#436 regression gate, and work item #821.
 
-## Requirements and contracts
+This is the only spec for schema.org markup. Every ticket of the structured data
+series (#821 to #835) adds its page to the table below and follows the rules here.
+
+## Page graph (#821)
+
+`pageGraph()` in `frontend/src/lib/webpageStructuredData.ts` builds the markup of
+a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
+
+- G1: the graph starts with a `WebPage`. Its `@id` and `url` are the page's
+  `publicCanonical()` address, and its `name` is the title the visitor sees.
+- G2: the site (`isPartOf`), the breadcrumb and the main subject (`mainEntity`)
+  are nodes of their own in the same graph. The `WebPage` refers to them by `@id`.
+- G3: an `@id` never changes with the interface state or the data. A node about
+  the page uses the canonical address with a fragment (`#breadcrumbs`). The site
+  is `<origin>/#website`. A document published elsewhere uses its source address.
+- G4: emit nothing on a noindex page, after a failed read, for a missing record
+  or for an unverified identity. Pass the route's own index decision as
+  `indexable`, and pass `mainEntity: null` for the other three. Pass `'none'` only
+  when the page has no main subject. An undefined subject counts as unreadable, so
+  a record that was not found never publishes a page without it.
+- G5: emit only facts the visitor can see on the page. Leave an unknown field
+  out: the builder drops top-level fields of a node that are undefined, null, an
+  empty string or an empty list. Nested values are the caller's responsibility.
+- G6: `inLanguage` is the language of the content, not of the interface. Pass null
+  when it is not known, for example for text written by a user.
+
+| Page | Graph | `inLanguage` |
+| --- | --- | --- |
+| Home, default locale only | `WebPage`, `WebSite` | page locale |
+| About DReps | `WebPage`, `BreadcrumbList` | page locale |
+| CIP-1694 reader, ready | `WebPage`, `BreadcrumbList`, `TechArticle` | `en`, the document's language |
+
+Preview sends a blanket `X-Robots-Tag: noindex` outside the application
+([preview indexing](preview-indexing.md)). G4 follows the page's own index
+decision, so Preview shows the same markup as production and can be checked there.
+
+Tests, under `frontend/`: the builder in
+`src/tests/lib/webpageStructuredData.test.ts`, the script escaping in
+`src/tests/components/WebpageJsonLd.test.tsx`, and the raw HTML against the
+visible page and canonical in `cypress/e2e/SEO/publicResponses.cy.ts`.
+
+## Requirements and contracts (#437)
 
 - R1: one server-rendered `application/ld+json` serializer; escape `<` before
   embedding. Parsing the script must recover the original text.
@@ -19,7 +61,7 @@ Target: `release/2.0.0`. Sources: work item #437, related #265/#266,
   DOM labels, links, canonical and source dates; assert absence on unrelated
   pages. Record the consumer guidance and deployment baseline separately.
 
-`WebpageJsonLd` embeds a typed webpage payload. The editorial builders accept
+`WebpageJsonLd` embeds the page graph. The editorial builders accept
 validated locale plus translated labels (and the reader snapshot for CIP).
 They do not crawl, fetch additional data, or alter metadata, indexing or routes.
 
