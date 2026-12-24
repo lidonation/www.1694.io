@@ -416,9 +416,9 @@ test('the indexed action page describes the action in the words of its badges', 
     const [graph, ...others] = pageScripts(english.container);
     expect(others).toEqual([]);
     expect(graph['@graph'].at(-1)).toMatchObject({
-      '@type': 'CreativeWork',
+      '@type': 'Legislation',
       name: screen.getByRole('heading', { level: 1 }).textContent,
-      additionalType: badges[0],
+      legislationType: badges[0],
       creativeWorkStatus: badges[1],
     });
     english.unmount();

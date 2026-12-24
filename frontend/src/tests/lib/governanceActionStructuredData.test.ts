@@ -40,7 +40,7 @@ const nodes = (
     trail,
   })?.['@graph'];
 
-test('an action page describes the action as a creative work', () => {
+test('an action page describes the action as a legal document of Cardano', () => {
   // toStrictEqual tells an omitted field from an undefined one, and proves that
   // no vote tally, author or publisher is published.
   expect(nodes()).toStrictEqual([
@@ -71,13 +71,15 @@ test('an action page describes the action as a creative work', () => {
       ],
     },
     {
-      '@type': 'CreativeWork',
+      '@type': 'Legislation',
       '@id': nodeId,
       name: 'Fund the treasury audit',
       identifier: id,
       abstract: 'Pays for one audit of treasury_v2.',
       datePublished: '2025-07-18T00:00:00.000Z',
-      additionalType: 'Info action',
+      legislationIdentifier: id,
+      legislationType: 'Info action',
+      legislationJurisdiction: 'Cardano',
       creativeWorkStatus: 'Voting open',
     },
   ]);
@@ -91,11 +93,13 @@ test('an action that published no title keeps its ID and chain facts', () => {
     }) ?? [{}, {}, {}];
     expect(page).not.toHaveProperty('name');
     expect(action).toStrictEqual({
-      '@type': 'CreativeWork',
+      '@type': 'Legislation',
       '@id': nodeId,
       identifier: id,
       datePublished: '2025-07-18T00:00:00.000Z',
-      additionalType: 'Info action',
+      legislationIdentifier: id,
+      legislationType: 'Info action',
+      legislationJurisdiction: 'Cardano',
       creativeWorkStatus: 'Voting open',
     });
   }
@@ -121,12 +125,47 @@ test('unknown chain facts and a status that may be out of date are left out', ()
     { ...labels, type: null },
   ) ?? [{}, {}, {}];
   expect(action).toStrictEqual({
-    '@type': 'CreativeWork',
+    '@type': 'Legislation',
     '@id': nodeId,
     name: 'Fund the treasury audit',
     identifier: id,
     abstract: 'Pays for one audit of treasury_v2.',
+    legislationIdentifier: id,
+    legislationJurisdiction: 'Cardano',
   });
+});
+
+test('legal force is stated only when the record settles it', () => {
+  const force = (record: Partial<GovernanceActionDetailRecord>) =>
+    nodes({ type: 'treasury-withdrawal', ...record })?.at(-1)
+      ?.legislationLegalForce;
+  for (const status of ['voting', 'ratified', 'expired', 'dropped'] as const)
+    expect(force({ status })).toBe('https://schema.org/NotInForce');
+  // A later action may have replaced an enacted one.
+  expect(force({ status: 'enacted' })).toBeUndefined();
+  expect(force({ type: 'info' })).toBeUndefined();
+  expect(force({ type: null })).toBeUndefined();
+  expect(force({ stale: true })).toBeUndefined();
+});
+
+test('an action gives the days it was ratified and enacted, never an expected one', () => {
+  const { lifecycle } = complete;
+  const ratification = { epoch: 580, date: '2025-09-06T21:44:51.000Z' };
+  const enactment = { epoch: 581, date: '2025-09-11T21:44:51.000Z' };
+  const enacted = nodes({
+    status: 'enacted',
+    lifecycle: { ...lifecycle, ratification, enactment },
+  })?.at(-1);
+  expect(enacted).toMatchObject({
+    legislationDate: '2025-09-06',
+    legislationDateOfApplicability: '2025-09-11',
+  });
+  const ratified = nodes({
+    status: 'ratified',
+    lifecycle: { ...lifecycle, ratification, expectedEnactment: enactment },
+  })?.at(-1);
+  expect(ratified).toHaveProperty('legislationDate', '2025-09-06');
+  expect(ratified).not.toHaveProperty('legislationDateOfApplicability');
 });
 
 test('every form of an action ID names the same action', () => {
