@@ -13,6 +13,7 @@ import { VoterModule } from '../voter/voter.module';
 import { NotificationPreferences } from './notification-preferences';
 import { NotificationPreferencesController } from './notification-preferences.controller';
 import { AdderNotifications } from './adder-notifications';
+import { EmailNotificationsController } from './email-notifications.controller';
 import {
   AdderNotificationsController,
   NotificationDiscordController,
@@ -28,6 +29,7 @@ import {
     NotificationPreferencesController,
     AdderNotificationsController,
     NotificationDiscordController,
+    EmailNotificationsController,
     ...chatChannelControllers,
   ],
   providers: [

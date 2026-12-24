@@ -26,11 +26,12 @@ If the queue pods are down, the API keeps answering from what the jobs last save
 | `drep-delegation-notices` | every 15 min | Tells DReps when delegators arrive or leave | Next run continues |
 | `drep-epoch-reports` | every 15 min | Sends each DRep a report once an epoch has closed | Next run sends the missing reports ([spec](specs/785-drep-epoch-report.md)) |
 | `vote-inbox-notices` | hourly | Adds votes to the inbox of signed-in delegators | Next run adds only what is missing |
-| `notification-cleanup` | daily, 03:40 | Removes notifications older than 90 days | Next run removes them |
+| `notification-cleanup` | daily, 03:40 | Removes notifications older than 90 days and unconfirmed email addresses | Next run removes them |
 | `telegram-messages` | every 5 s | Sends Telegram messages | [Chat messages](queue-dashboard.md#chat-messages) |
 | `discord-messages` | every 5 s | Sends Discord messages | [Chat messages](queue-dashboard.md#chat-messages) |
 | `signal-messages` | every 5 s | Sends Signal messages | [Signal runbook](runbooks/signal-notifications.md) |
 | `signal-replies` | every 3 s | Links the Signal accounts that sent a code | [Signal runbook](runbooks/signal-notifications.md) |
+| `email-messages` | every 10 s | Sends notification emails and daily summaries | [Email runbook](runbooks/email-notifications.md) |
 | `entity-mail` | every 30 s | Sends entity emails | [Emails](queue-dashboard.md#emails) |
 | `feedback-mail` | every 30 s | Sends feedback confirmations and updates | [Emails](queue-dashboard.md#emails). Failed mail is not sent again |
 | `feedback-expiry` | every 30 s | Deletes feedback contact details past their date | Check Postgres: contact details stay until it succeeds |

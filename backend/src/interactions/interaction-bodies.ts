@@ -11,6 +11,11 @@ export function configureInteractionBodies(app: INestApplication) {
     /^\/notification-events\/(?:adder|telegram)\/?$/i,
     bodyParser.json({ limit: '512kb' }),
   );
+  // Mailtrap signs the exact bytes of its bounce reports, so they are kept unparsed.
+  app.use(
+    /^\/notification-email\/events\/?$/i,
+    bodyParser.raw({ type: () => true, limit: '512kb' }),
+  );
   const volunteers = /^\/translation-volunteers\/?$/i;
   app.use(volunteers, bodyParser.json({ limit: '2kb' }));
   app.use(

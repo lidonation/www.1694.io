@@ -22,6 +22,7 @@ import { AdderNotifications1797001007000 } from '../../../backend/src/migrations
 import { NotificationPreferences1797001015000 } from '../../../backend/src/migrations/1797001015000-NotificationPreferences';
 import { DiscordNotifications1797001016754 } from '../../../backend/src/migrations/1797001016754-DiscordNotifications';
 import { SignalNotifications1797001107000 } from '../../../backend/src/migrations/1797001107000-SignalNotifications';
+import { EmailNotifications1798092000000 } from '../../../backend/src/migrations/1798092000000-EmailNotifications';
 import { NotificationLanguage1797100001000 } from '../../../backend/src/migrations/1797100001000-NotificationLanguage';
 import { chatChannelNames } from '../notifications/shared/chat-channels';
 import { GovernanceActionNotices1797001101000 } from '../../../backend/src/migrations/1797001101000-GovernanceActionNotices';
@@ -232,6 +233,7 @@ beforeAll(async () => {
     await new DiscordNotifications1797001016754().up(runner);
     await new GovernanceActionNotices1797001101000().up(runner);
     await new SignalNotifications1797001107000().up(runner);
+    await new EmailNotifications1798092000000().up(runner);
     await new NotificationLanguage1797100001000().up(runner);
   } finally {
     await runner.release();

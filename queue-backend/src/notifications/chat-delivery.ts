@@ -32,10 +32,17 @@ type ChatJob = {
 export type ChatSend = (
   destination: string,
   message: string,
+  job: { id: string; locale: MessageLocale },
 ) => Promise<boolean | RateLimited>;
 
 /** Per-channel throughput: jobs claimed per tick and sends started per second. */
-export type ChatPace = { batch: number; perSecond: number };
+export type ChatPace = {
+  batch: number;
+  perSecond: number;
+  /** How long a claim lasts, and how much of it is kept free for the last send to finish. */
+  leaseSeconds?: number;
+  reserveMs?: number;
+};
 
 // Kept below each provider's published bot limits. Telegram allows about 30 messages a
 // second overall and one a second per chat; Discord allows 50 requests a second
@@ -47,16 +54,31 @@ export const CHAT_PACE: Record<ChatChannel, ChatPace> = {
   // Signal publishes no limits and challenges accounts that send in bursts: a few messages
   // a second, and its rate-limit replies pause the channel for the delay they name.
   signal: { batch: 50, perSecond: 4 },
+  // Each message is an SMTP session of its own, which may take many times a chat's one call.
+  email: { batch: 50, perSecond: 4, leaseSeconds: 120, reserveMs: 60_000 },
 };
 
 // A send may start only while its lease still covers it plus a full timeout (Discord
 // makes two timed calls per send), so a live send is never claimed twice.
-const SEND_WINDOW_MS = CHAT_CLAIM_SECONDS * 1000 - 3 * CHAT_SEND_TIMEOUT_MS;
+const RESERVE_MS = 3 * CHAT_SEND_TIMEOUT_MS;
 
 const delegatedVote = "'delegated-drep-vote'";
 // How long a followed-vote message waits for the delegator notice about the same vote,
 // which is written a tick later and says more. Counted from when the message was due.
 const FOLLOWED_VOTE_HOLD_SECONDS = 120;
+
+/** Messages a channel holds back to send several as one. */
+export type ChatDigests = {
+  /** SQL: the job `j` must not go out on its own yet. */
+  waits: (j: string) => string;
+  /** Puts what is due under summary jobs; runs under the lock, before a batch is claimed. */
+  fold: (db: EntityManager) => Promise<void>;
+};
+
+const noDigests: ChatDigests = {
+  waits: () => 'false',
+  fold: async () => {},
+};
 
 /** Why a run sent nothing although nothing went wrong. */
 export type SkipReason =
@@ -76,19 +98,41 @@ export type ChatRun = {
   reason?: 'rate-limited' | 'switched-off';
 };
 
+/** SQL: another job `k` of the same chat, matching `kState`, tells what `j` would. */
+export function coveredBy(
+  { job, destination }: (typeof CHAT_CHANNELS)[ChatChannel],
+  j: string,
+  kState: string,
+) {
+  return `EXISTS (SELECT 1 FROM ${job} k
+      WHERE k.${destination} = ${j}.${destination} AND k.id <> ${j}.id AND (${kState})
+      AND (((k.sent_at IS NOT NULL OR k.id < ${j}.id) AND (k.event_id = ${j}.event_id
+          OR (k.notice_key = ${j}.notice_key AND k.message = ${j}.message)))
+        OR (k.notice_key = 'drep-vote:' || split_part(${j}.event_id, ':', 2) || ':' || split_part(${j}.event_id, ':', 4)
+          AND NOT EXISTS (SELECT 1 FROM notification_adder_vote v
+            JOIN notification_adder_vote o ON o.slot = v.slot AND o.action_id = v.action_id AND o.drep <> v.drep
+            WHERE v.id = ${j}.event_id AND split_part(o.id, ':', 2) = split_part(v.id, ':', 2)))))`;
+}
+
 /** Sends the messages owed on one chat channel (#810). The job table is the record. */
 export class ChatDelivery {
   private readonly logger: Logger;
   private readonly table: (typeof CHAT_CHANNELS)[ChatChannel];
+  private readonly leaseSeconds: number;
+  private readonly sendWindowMs: number;
 
   constructor(
     private readonly db: DataSource,
     readonly channel: ChatChannel,
     private readonly origin?: string,
     private readonly pace: ChatPace = CHAT_PACE[channel],
+    private readonly digests: ChatDigests = noDigests,
   ) {
     this.table = CHAT_CHANNELS[channel];
     this.logger = new Logger(`${this.table.label}Delivery`);
+    this.leaseSeconds = pace.leaseSeconds ?? CHAT_CLAIM_SECONDS;
+    this.sendWindowMs =
+      this.leaseSeconds * 1000 - (pace.reserveMs ?? RESERVE_MS);
   }
 
   /**
@@ -118,7 +162,7 @@ export class ChatDelivery {
       due = Math.max(due + gap, Date.now());
       await sleep(due - Date.now());
       const on = enabled();
-      if (!on || Date.now() - started > SEND_WINDOW_MS) {
+      if (!on || Date.now() - started > this.sendWindowMs) {
         await this.release(jobs.slice(i));
         run.returned = jobs.length - i;
         if (!on) run.reason = 'switched-off';
@@ -153,21 +197,8 @@ export class ChatDelivery {
     return db.query(
       `DELETE FROM ${job} j WHERE j.sent_at IS NULL
       AND (j.claimed_until IS NULL OR j.claimed_until <= now())
-      AND ${this.coveredBy('j', 'k.sent_at IS NOT NULL')}`,
+      AND ${coveredBy(this.table, 'j', 'k.sent_at IS NOT NULL')}`,
     );
-  }
-
-  /** SQL: another job `k` of the same chat, matching `kState`, tells what `j` would. */
-  private coveredBy(j: string, kState: string) {
-    const { job, destination } = this.table;
-    return `EXISTS (SELECT 1 FROM ${job} k
-        WHERE k.${destination} = ${j}.${destination} AND k.id <> ${j}.id AND (${kState})
-        AND (((k.sent_at IS NOT NULL OR k.id < ${j}.id) AND (k.event_id = ${j}.event_id
-            OR (k.notice_key = ${j}.notice_key AND k.message = ${j}.message)))
-          OR (k.notice_key = 'drep-vote:' || split_part(${j}.event_id, ':', 2) || ':' || split_part(${j}.event_id, ':', 4)
-            AND NOT EXISTS (SELECT 1 FROM notification_adder_vote v
-              JOIN notification_adder_vote o ON o.slot = v.slot AND o.action_id = v.action_id AND o.drep <> v.drep
-              WHERE v.id = ${j}.event_id AND split_part(o.id, ':', 2) = split_part(v.id, ':', 2)))))`;
   }
 
   // A short transaction under the shared lock: drop jobs whose destination or
@@ -187,6 +218,7 @@ export class ChatDelivery {
       if (!enabled()) return { skipped: 'switched-off' };
       if (await isChatPaused(db, this.channel))
         return { skipped: 'rate-limited' };
+      await this.digests.fold(db);
       // Vote jobs need the subscription that queued them; notice jobs only the link.
       await db.query(`DELETE FROM ${job} j WHERE sent_at IS NULL AND (CASE
         WHEN j.event_id IS NOT NULL THEN NOT EXISTS (
@@ -210,7 +242,8 @@ export class ChatDelivery {
           AND attempts < $1 AND (claimed_until IS NULL OR claimed_until <= now())
           AND NOT EXISTS (SELECT 1 FROM ${job} live
             WHERE live.sent_at IS NULL AND live.claimed_until > now())
-          AND NOT ${this.coveredBy('due', 'k.sent_at IS NULL AND k.attempts < $1')}
+          AND NOT ${coveredBy(this.table, 'due', `k.sent_at IS NULL AND k.attempts < $1 AND NOT ${this.digests.waits('k')}`)}
+          AND NOT ${this.digests.waits('due')}
           AND NOT (due.next_attempt_at > now() - ($4 * interval '1 second')
             AND EXISTS (SELECT 1 FROM notification_adder_vote v
               WHERE v.id = due.event_id AND v.delegators_done_at IS NULL)
@@ -228,7 +261,7 @@ export class ChatDelivery {
         SELECT id, destination, message, content, locale, attempts FROM claimed ORDER BY id`,
         [
           CHAT_MAX_ATTEMPTS,
-          CHAT_CLAIM_SECONDS,
+          this.leaseSeconds,
           this.pace.batch,
           FOLLOWED_VOTE_HOLD_SECONDS,
         ],
@@ -276,7 +309,10 @@ export class ChatDelivery {
     const { job: table, label } = this.table;
     let delivered = false;
     try {
-      const result = await send(job.destination, this.text(job));
+      const result = await send(job.destination, this.text(job), {
+        id: job.id,
+        locale: job.locale ?? 'en',
+      });
       if (isRateLimited(result)) return result;
       delivered = result;
     } catch {

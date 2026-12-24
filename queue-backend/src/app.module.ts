@@ -41,6 +41,7 @@ import { UpkeepModule } from './upkeep/upkeep.module';
 import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
 import {
   DiscordWorker,
+  EmailWorker,
   SignalRepliesWorker,
   SignalWorker,
   TelegramWorker,
@@ -107,6 +108,7 @@ import {
     DiscordWorker,
     SignalWorker,
     SignalRepliesWorker,
+    EmailWorker,
     EntityMailWorker,
     FeedbackMailWorker,
     FeedbackExpiryWorker,

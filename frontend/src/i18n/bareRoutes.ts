@@ -62,6 +62,7 @@ export const bareRoutePatterns = [
   '/sitemap',
   '/transactions/[hash]',
   '/roadmap',
+  '/notifications/email',
   '/notifications/settings',
   '/voters/[voterId]',
   '/voters/[voterId]/impact',

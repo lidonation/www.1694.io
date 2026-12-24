@@ -8,12 +8,16 @@ import { DiscordNotifications1797001016754 } from '../../backend/src/migrations/
 import { GovernanceActionNotices1797001101000 } from '../../backend/src/migrations/1797001101000-GovernanceActionNotices';
 import { DelegatedDrepVoteNotices1797001104000 } from '../../backend/src/migrations/1797001104000-DelegatedDrepVoteNotices';
 import { SignalNotifications1797001107000 } from '../../backend/src/migrations/1797001107000-SignalNotifications';
+import { EmailNotifications1798092000000 } from '../../backend/src/migrations/1798092000000-EmailNotifications';
 import { ChatJobDestinations1797001113000 } from '../../backend/src/migrations/1797001113000-ChatJobDestinations';
 import { NotificationLanguage1797100001000 } from '../../backend/src/migrations/1797100001000-NotificationLanguage';
 import { ChatChannelPause1797300000000 } from '../../backend/src/migrations/1797300000000-ChatChannelPause';
 
 const url =
   process.env.ADDER_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
+
+/** Creating and dropping a whole database waits on the disk, longer than a hook's default. */
+export const DATABASE_TIMEOUT_MS = 60_000;
 
 /**
  * A disposable database with the chat tables, or no `url` when none is configured. A
@@ -46,6 +50,7 @@ export function chatTestDatabase() {
         new DiscordNotifications1797001016754(),
         new GovernanceActionNotices1797001101000(),
         new SignalNotifications1797001107000(),
+        new EmailNotifications1798092000000(),
         new NotificationPreferences1797001015000(),
         new ChatJobDestinations1797001113000(),
         new NotificationLanguage1797100001000(),

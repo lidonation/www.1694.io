@@ -17,6 +17,7 @@ import { GovernanceActionNotices1797001101000 } from '../migrations/179700110100
 import { SignalNotifications1797001107000 } from '../migrations/1797001107000-SignalNotifications';
 import { NotificationLanguage1797100001000 } from '../migrations/1797100001000-NotificationLanguage';
 import { DRepReplyNotices1797400773000 } from '../migrations/1797400773000-DRepReplyNotices';
+import { EmailNotifications1798092000000 } from '../migrations/1798092000000-EmailNotifications';
 import { VotingCenterNotices } from '../notifications/voting-center-notices';
 import { DrepReplyController } from './drep-reply.controller';
 import { replyInput } from './drep-reply.contract';
@@ -98,6 +99,7 @@ beforeAll(async () => {
       new GovernanceActionNotices1797001101000(),
       new SignalNotifications1797001107000(),
       new NotificationLanguage1797100001000(),
+      new EmailNotifications1798092000000(),
       new DrepReplies1796425800000(),
     ])
       await migration.up(runner);

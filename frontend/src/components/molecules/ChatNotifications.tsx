@@ -21,6 +21,8 @@ import {
   type ChatLinkRule,
 } from '@/hooks/useChatNotifications';
 import { ChannelSetup } from './ChannelSetup';
+import { EmailAddressForm } from './EmailAddressForm';
+import { EmailFrequency } from './EmailFrequency';
 
 function httpsOn(value: string, rule: ChatLinkRule) {
   const url = new URL(value);
@@ -60,6 +62,11 @@ function linkCode({ code, number }: ChatLink) {
 
 function verifiedLink(channel: ChatChannel, data: ChatLink): ChatLink {
   const config = chatConfig(channel);
+  if (config.address) {
+    if (!data.address) throw new Error('Invalid chat link address');
+    return { address: data.address, expiresInSeconds: data.expiresInSeconds };
+  }
+  if (!config.link || !data.url) throw new Error('Invalid chat link');
   return {
     url: httpsOn(data.url, config.link),
     expiresInSeconds: data.expiresInSeconds,
@@ -79,9 +86,10 @@ export function ChatNotifications({
 }) {
   const t = useTranslations('notificationMenu.subscriptions');
   // Every channel has its own `<channel><Key>` variant of each message, same arguments.
-  const m = (key: string, values?: Record<string, number>) =>
+  const m = (key: string, values?: Record<string, string | number>) =>
     t(`${channel}${key}` as 'telegram', values);
   const brand = chatConfig(channel);
+  const channelText = useTranslations('notificationMenu.preferences.channel');
   const guided = Boolean(brand.guided);
   const locale = useLocale();
   const client = useQueryClient();
@@ -91,6 +99,8 @@ export function ChatNotifications({
     pollUntilConnected: guided && Boolean(link),
   });
   const [setupOpen, setSetupOpen] = useState(false);
+  // A channel with an address asks for it before there is a link.
+  const [entering, setEntering] = useState(false);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -99,19 +109,27 @@ export function ChatNotifications({
   function errorText(status: number | undefined, saved: boolean) {
     if (isSessionRejected(status)) return t('sessionError');
     if (status === 503) return m('');
+    if (brand.address && !saved) {
+      if (status === 400) return m('AddressInvalid');
+      if (status === 422) return m('AddressRefused');
+      if (status === 429) return m('AddressLimited');
+      if (status === 502) return m('SendError');
+    }
     return m(saved ? 'RefreshError' : 'UpdateError');
   }
 
-  async function send(action: ChatAction): Promise<string> {
+  async function send(action: ChatAction, address?: string): Promise<string> {
     if (action === 'link') {
       const { data } = await updateChatNotifications(
         channel,
         'link',
         session,
         locale,
+        address,
       );
       rememberNotificationLanguage(client, session, locale);
       setLink(verifiedLink(channel, data));
+      setEntering(false);
       return '';
     }
     if (action === 'unlink') {
@@ -124,7 +142,16 @@ export function ChatNotifications({
     return m('Retried', { count: data.retried });
   }
 
-  async function update(action: ChatAction) {
+  /** Asks for the address first when the channel needs one. */
+  function connect() {
+    if (!brand.address) return void update('link');
+    setError('');
+    setMessage('');
+    setLink(null);
+    setEntering(true);
+  }
+
+  async function update(action: ChatAction, address?: string) {
     if (locked.current || query.isError || !query.data?.enabled) return;
     locked.current = true;
     setPending(true);
@@ -132,11 +159,11 @@ export function ChatNotifications({
     setMessage('');
     if (action === 'link') {
       setSetupOpen(false);
-      setLink(null);
+      if (!brand.address) setLink(null);
     }
     let saved = false;
     try {
-      const notice = await send(action);
+      const notice = await send(action, address);
       saved = true;
       await query.refetch({ throwOnError: true });
       setMessage(notice);
@@ -173,6 +200,9 @@ export function ChatNotifications({
     Boolean(link) &&
     (pending || !connected || status?.consentPending);
   const linking = Boolean(status?.enabled && link && (!guided || waiting));
+  const settingUp =
+    guided && (entering || Boolean(link) || (setupOpen && connected));
+  const disabled = !connected && status?.disabled;
 
   useEffect(() => {
     if (!waiting || !link) return;
@@ -187,6 +217,14 @@ export function ChatNotifications({
     if (!status?.enabled) return m('');
     if (linking) return m('Waiting');
     if (failing) return m('NeedsRelink');
+    if (connected && status.address)
+      return m('ConnectedTo', { address: status.address });
+    if (status.pendingAddress)
+      return m('WaitingFor', { address: status.pendingAddress });
+    if (disabled)
+      return m(
+        disabled === 'bounced' ? 'DisabledBounced' : 'DisabledComplained',
+      );
     return m(connected ? 'Connected' : 'NotConnected');
   }
 
@@ -198,14 +236,10 @@ export function ChatNotifications({
           {m('Reload')}
         </Button>
       );
-    if (linking || (guided && (link || (setupOpen && connected)))) return null;
+    if (linking || settingUp) return null;
     if (failing)
       return (
-        <Button
-          variant="secondary"
-          disabled={busy}
-          onClick={() => void update('link')}
-        >
+        <Button variant="secondary" disabled={busy} onClick={connect}>
           {m('Relink')}
         </Button>
       );
@@ -231,11 +265,7 @@ export function ChatNotifications({
         </div>
       );
     return (
-      <Button
-        variant="secondary"
-        disabled={busy}
-        onClick={() => void update('link')}
-      >
+      <Button variant="secondary" disabled={busy} onClick={connect}>
         {m('Link')}
       </Button>
     );
@@ -243,7 +273,7 @@ export function ChatNotifications({
 
   function callout() {
     if (!status?.enabled || query.isError) return null;
-    if (guided && (link || (setupOpen && connected))) {
+    if (settingUp) {
       let links;
       try {
         links = serverLinks(channel, status);
@@ -254,11 +284,27 @@ export function ChatNotifications({
         <ChannelSetup
           channel={channel}
           session={session}
-          status={{ ...status, ...links, connected: connected && !waiting }}
+          status={{
+            ...status,
+            ...links,
+            connected: connected && !waiting && !entering,
+          }}
           link={link}
           busy={pending}
-          onNewLink={() => void update('link')}
+          accountForm={
+            entering && (
+              <EmailAddressForm
+                initial={status.pendingAddress ?? status.address ?? ''}
+                busy={pending}
+                error={error}
+                onSubmit={(address) => void update('link', address)}
+              />
+            )
+          }
+          onNewLink={() => void update('link', link?.address)}
           onClose={() => {
+            setEntering(false);
+            setError('');
             setLink(null);
             setSetupOpen(false);
             void query.refetch();
@@ -342,11 +388,7 @@ export function ChatNotifications({
               {m('FailedDetail')}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
-              <Button
-                variant="primary"
-                disabled={busy}
-                onClick={() => void update('link')}
-              >
+              <Button variant="primary" disabled={busy} onClick={connect}>
                 {m('RelinkAction')}
               </Button>
               <Button
@@ -390,13 +432,16 @@ export function ChatNotifications({
           {brand.letter}
         </span>
         <div className="min-w-32 flex-1">
-          <h3 translate="no" className="type-body-strong truncate">
-            {brand.name}
+          <h3
+            translate={brand.address ? undefined : 'no'}
+            className="type-body-strong truncate"
+          >
+            {brand.address ? channelText('email') : brand.name}
           </h3>
           <p
             className={cx(
-              'type-caption',
-              failing && !linking
+              'type-caption wrap-anywhere',
+              (failing || disabled) && !linking
                 ? 'text-status-warning font-semibold'
                 : 'text-text-secondary',
             )}
@@ -412,10 +457,17 @@ export function ChatNotifications({
         </div>
         <div className="ml-auto">{rowAction()}</div>
       </div>
+      {connected && brand.address && !settingUp && (
+        <EmailFrequency
+          session={session}
+          daily={status?.daily ?? false}
+          onSaved={() => query.refetch()}
+        />
+      )}
       <p role="status" className="type-caption empty:hidden">
         {message}
       </p>
-      {error && (
+      {error && !entering && (
         <p role="alert" className="type-caption text-status-danger">
           {error}
         </p>

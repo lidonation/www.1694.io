@@ -13,6 +13,7 @@ import {
 } from '../../notifications/shared/chat-channels';
 import { chatNotice } from '../../notifications/shared/chat-text';
 import { discordConfig } from './discord';
+import { emailConfig } from '../../notifications/shared/email';
 import { signalConfig } from '../../notifications/shared/signal';
 import {
   plain,
@@ -588,6 +589,7 @@ export class VotingCenterNotices {
         : []),
       ...(discordConfig(this.config) ? (['discord'] as const) : []),
       ...(signalConfig(this.config) ? (['signal'] as const) : []),
+      ...(emailConfig(this.config) ? (['email'] as const) : []),
     ];
   }
 

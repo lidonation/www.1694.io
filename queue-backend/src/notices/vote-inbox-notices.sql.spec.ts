@@ -12,6 +12,7 @@ import {
   vi,
 } from 'vitest';
 import { VotingCenterNotices1796426000000 } from '../../../backend/src/migrations/1796426000000-VotingCenterNotices';
+import { EmailNotifications1798092000000 } from '../../../backend/src/migrations/1798092000000-EmailNotifications';
 import { VoteNotificationKeys1797200811000 } from '../../../backend/src/migrations/1797200811000-VoteNotificationKeys';
 import { GatewayGovernanceUnavailable } from '../action-surveys/shared/gateway-governance';
 import type { GatewayAction } from '../governance-core/governance/gateway-actions';
@@ -200,6 +201,10 @@ beforeAll(async () => {
   const runner = db.createQueryRunner();
   try {
     await new VotingCenterNotices1796426000000().up(runner);
+    await runner.query(
+      'CREATE TABLE notification_adder_vote (id text PRIMARY KEY)',
+    );
+    await new EmailNotifications1798092000000().up(runner);
   } finally {
     await runner.release();
   }
@@ -474,10 +479,41 @@ describe.skipIf(!url)('notification clean-up (real PostgreSQL)', () => {
     await add(91, 'drep-vote:kept');
     await expect(new NotificationCleanup(db).run(now)).resolves.toEqual({
       removed: 1,
+      addresses: 0,
     });
     expect((await inbox()).map((row) => row.title)).toEqual([
       '89 days',
       '91 days',
+    ]);
+  });
+
+  it('forgets addresses nobody confirmed in time, and nothing else', async () => {
+    await db.query(`INSERT INTO notification_email_link
+        (recipient, address, unsubscribe_id, pending_address, pending_unsubscribe_id, token_hash, expires_at)
+      VALUES
+        ('expired', NULL, NULL, 'stranger@example.test', gen_random_uuid(), 'h1', now() - interval '1 minute'),
+        ('changing', 'old@example.test', gen_random_uuid(), 'typo@example.test', gen_random_uuid(), 'h2', now() - interval '1 minute'),
+        ('waiting', NULL, NULL, 'new@example.test', gen_random_uuid(), 'h3', now() + interval '1 hour')`);
+    await expect(new NotificationCleanup(db).run(now)).resolves.toMatchObject({
+      addresses: 2,
+    });
+    expect(
+      await db.query(
+        'SELECT recipient, address, pending_address, token_hash FROM notification_email_link ORDER BY recipient',
+      ),
+    ).toEqual([
+      {
+        recipient: 'changing',
+        address: 'old@example.test',
+        pending_address: null,
+        token_hash: null,
+      },
+      {
+        recipient: 'waiting',
+        address: null,
+        pending_address: 'new@example.test',
+        token_hash: 'h3',
+      },
     ]);
   });
 });

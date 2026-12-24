@@ -9,6 +9,7 @@ export enum Queues {
   DISCORD_MESSAGES = 'discord-messages',
   SIGNAL_MESSAGES = 'signal-messages',
   SIGNAL_REPLIES = 'signal-replies',
+  EMAIL_MESSAGES = 'email-messages',
   FOLLOWED_VOTE_NOTICES = 'followed-vote-notices',
   DELEGATED_VOTE_NOTICES = 'delegated-vote-notices',
   DREP_REPLY_NOTICES = 'drep-reply-notices',

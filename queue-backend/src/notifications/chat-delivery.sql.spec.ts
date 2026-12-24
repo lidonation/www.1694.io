@@ -1,5 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { chatTestDatabase } from '../../test/chat-database';
+import {
+  chatTestDatabase,
+  DATABASE_TIMEOUT_MS,
+} from '../../test/chat-database';
 import {
   CHAT_PACE,
   ChatDelivery,
@@ -15,14 +18,14 @@ import {
 
 const { url, db, create, drop } = chatTestDatabase();
 
-beforeAll(create);
+beforeAll(create, DATABASE_TIMEOUT_MS);
 beforeEach(async () => {
   if (db.isInitialized)
     await db.query(
       'TRUNCATE notification_telegram_link, notification_telegram_job, notification_chat_pause CASCADE',
     );
 });
-afterAll(drop);
+afterAll(drop, DATABASE_TIMEOUT_MS);
 
 /** Links `destinations` chats and queues `perChat` notice jobs for each. */
 async function seed(destinations: number, perChat = 1) {

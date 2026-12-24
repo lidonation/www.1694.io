@@ -153,6 +153,12 @@ export const QUEUE_LIST: readonly QueueInfo[] = [
     jobs: { 'signal-replies-job': 'Read Signal replies' },
   },
   {
+    name: Queues.EMAIL_MESSAGES,
+    title: 'Notification emails',
+    description: 'Sends notifications and daily summaries to confirmed emails',
+    jobs: { 'email-messages-job': 'Send notification emails' },
+  },
+  {
     name: Queues.FOLLOWED_VOTE_NOTICES,
     title: 'Followed DRep votes',
     description: 'Tells people when a DRep they follow votes',
@@ -199,7 +205,8 @@ export const QUEUE_LIST: readonly QueueInfo[] = [
   {
     name: Queues.NOTIFICATION_CLEANUP,
     title: 'Notification clean-up',
-    description: 'Removes notifications older than 90 days',
+    description:
+      'Removes notifications older than 90 days and unconfirmed emails',
     jobs: { 'notification-cleanup-job': 'Remove old notifications' },
   },
   {

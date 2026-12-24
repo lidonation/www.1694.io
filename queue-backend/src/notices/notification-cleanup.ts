@@ -3,10 +3,14 @@ import { DataSource } from 'typeorm';
 import { WORKER_METRICS } from '../queue.constants';
 import { Queues } from '../queue.types';
 import { NoticeJob } from './notice-job';
+import { forgetUnconfirmed } from '../notifications/shared/email-links';
 
 const KEEP_DAYS = 90;
 
-/** Removes old signer notifications; Voting Center notices (with a dedupe key) are kept. */
+/**
+ * Removes old signer notifications; Voting Center notices (with a dedupe key) are kept. Also
+ * forgets email addresses nobody confirmed in time (#768).
+ */
 @Processor(Queues.NOTIFICATION_CLEANUP, { metrics: WORKER_METRICS })
 export class NotificationCleanup extends NoticeJob {
   constructor(private readonly db: DataSource) {
@@ -22,6 +26,6 @@ export class NotificationCleanup extends NoticeJob {
       ) SELECT count(*)::int AS removed FROM old`,
       [cutoff],
     );
-    return { removed };
+    return { removed, addresses: await forgetUnconfirmed(this.db) };
   }
 }

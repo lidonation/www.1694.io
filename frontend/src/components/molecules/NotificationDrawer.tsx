@@ -782,7 +782,10 @@ function ChatAlert({
 }) {
   const t = useTranslations('notificationMenu');
   const { data } = useChatNotifications(session, channel);
-  if (!data?.enabled || !data.connected || data.failed === 0) return null;
+  if (!data?.enabled) return null;
+  // Someone whose address was disconnected would otherwise just stop hearing from us.
+  const disabled = !data.connected && data.disabled;
+  if (!disabled && (!data.connected || data.failed === 0)) return null;
   return (
     <PopoverClose
       render={
@@ -797,7 +800,9 @@ function ChatAlert({
       </span>
       <span className="type-body-small">
         <span className="block">
-          {t(`${channel}Alert`, { count: data.failed })}
+          {disabled
+            ? t('emailDisabledAlert')
+            : t(`${channel}Alert`, { count: data.failed })}
         </span>
         <span className="text-status-warning font-semibold underline">
           {t('telegramAlertFix')}

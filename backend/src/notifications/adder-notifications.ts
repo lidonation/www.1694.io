@@ -35,6 +35,7 @@ import {
   discordInstallUrl,
   exchangeDiscordCode,
 } from './discord';
+import { EmailChannel } from './email-channel';
 import { sendDiscord } from './shared/discord-send';
 import {
   sendSignal,
@@ -77,11 +78,13 @@ export class AdderNotifications {
     this.telegram = new ChatLinks(db, 'telegram');
     this.discord = new ChatLinks(db, 'discord');
     this.signal = new ChatLinks(db, 'signal');
+    this.email = new EmailChannel(db, config, () => this.enabled());
   }
 
   private readonly telegram: ChatLinks;
   private readonly discord: ChatLinks;
   private readonly signal: ChatLinks;
+  readonly email: EmailChannel;
 
   enabled() {
     return this.runtimeConfig.isEnabled('adder-notifications');
@@ -226,6 +229,17 @@ export class AdderNotifications {
       retry: (owner) => this.retrySignal(owner),
       unlink: (owner) => this.unlinkSignal(owner),
       test: (owner) => this.testSignal(owner),
+    },
+    email: {
+      status: (owner) => this.email.status(owner),
+      beginLink: (owner, locale, address) =>
+        this.email.beginLink(owner, locale, address),
+      retry: (owner) => {
+        this.email.require();
+        return this.email.links.retry(noticeRecipient(owner));
+      },
+      unlink: (owner) => this.email.links.unlink(noticeRecipient(owner)),
+      test: (owner) => this.testEmail(owner),
     },
   };
 
@@ -445,6 +459,13 @@ export class AdderNotifications {
     const signal = this.requireSignal();
     return this.liveTest(this.signal, owner, (account, text) =>
       sendSignal(signal, account, text),
+    );
+  }
+
+  async testEmail(owner: GovernanceIdentity) {
+    this.email.require();
+    return this.liveTest(this.email.links, owner, (address, text) =>
+      this.email.sendTest(owner, address, text),
     );
   }
 

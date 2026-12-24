@@ -38,7 +38,10 @@ export function NotificationPreferenceGrid({
 }) {
   const t = useTranslations('notificationMenu.preferences');
   const channelName = (channel: NotificationChannel) =>
-    channel === 'site' ? t('channel.site') : chatConfig(channel).name;
+    // A brand is the same in every language; the inbox and email are not brands.
+    channel === 'site' || channel === 'email'
+      ? t(`channel.${channel}`)
+      : chatConfig(channel).name;
   const client = useQueryClient();
   const query = useNotificationPreferences(session);
   const locale = useLocale();

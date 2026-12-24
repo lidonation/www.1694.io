@@ -69,7 +69,7 @@ writing. The other jobs claim their work with the same rows and lock as the old 
 and new can overlap. Votes newer than the old watermark come from an old run that did not
 finish: the migration removes their notifications and the first queue run writes them again.
 
-The queue pods get the site address and the Telegram, Discord and Signal settings
+The queue pods get the site address and the Telegram, Discord, Signal and email settings
 (`chart/templates/_notice-env.tpl`). They already hold the platform wallet key for survey
 publishing (#809); the notice jobs only hash it, to tell platform surveys from other polls. The
 webhook secrets stay with the backend.

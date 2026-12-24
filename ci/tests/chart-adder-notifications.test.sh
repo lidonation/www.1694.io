@@ -11,11 +11,11 @@ render() {
 }
 
 check_network() {
-  network=$1 magic=$2 site=$3
-  shift 3
+  network=$1 magic=$2 site=$3 api=$4
+  shift 4
   render "$@" > "$scratch/off"
   grep -A1 'name: ADDER_NOTIFICATIONS_ENABLED' "$scratch/off" | grep -q 'value: "false"'
-  if grep -Eq 'ADDER_NETWORK_MAGIC|NOTIFICATION_SITE_ORIGIN|ADDER_NOTIFICATION_WEBHOOK_SECRET|NOTIFICATION_TELEGRAM_|NOTIFICATION_DISCORD_' "$scratch/off"; then
+  if grep -Eq 'ADDER_NETWORK_MAGIC|NOTIFICATION_SITE_ORIGIN|ADDER_NOTIFICATION_WEBHOOK_SECRET|NOTIFICATION_TELEGRAM_|NOTIFICATION_DISCORD_|NOTIFICATION_EMAIL_' "$scratch/off"; then
     echo "Disabled $network must not reference delivery credentials" >&2
     exit 1
   fi
@@ -33,12 +33,20 @@ check_network() {
     grep -A5 "name: $key" "$scratch/on" | grep -q "name: \"www-1694-notifications-$network\""
     grep -A5 "name: $key" "$scratch/on" | grep -q 'optional: true'
   done
+  # Email (#768): the backend and the queue sign with one key; only the backend checks bounce reports.
+  [ "$(grep -A1 'name: NOTIFICATION_API_ORIGIN' "$scratch/on" | grep -c "value: \"$api\"")" = 2 ]
+  for key in NOTIFICATION_EMAIL_SECRET NOTIFICATION_EMAIL_WEBHOOK_SECRET; do
+    grep -A5 "name: $key" "$scratch/on" | grep -q "name: \"www-1694-notifications-$network\""
+    grep -A5 "name: $key" "$scratch/on" | grep -q 'optional: true'
+  done
+  [ "$(awk '/^# Source: /{source=$3} /name: NOTIFICATION_EMAIL_SECRET$/{print source}' "$scratch/on" | sort | xargs)" = \
+    'www-1694/templates/deployment.backend.yaml www-1694/templates/deployment.queue.yaml' ]
   # The webhook's own settings stay with the backend; the queue jobs share the channel settings (#811).
-  [ "$(awk '/^# Source: /{source=$3} /name: (ADDER_NETWORK|ADDER_NOTIFICATION_WEBHOOK|NOTIFICATION_TELEGRAM_WEBHOOK)/{print source}' "$scratch/on" | sort -u)" = 'www-1694/templates/deployment.backend.yaml' ]
+  [ "$(awk '/^# Source: /{source=$3} /name: (ADDER_NETWORK|ADDER_NOTIFICATION_WEBHOOK|NOTIFICATION_TELEGRAM_WEBHOOK|NOTIFICATION_EMAIL_WEBHOOK)/{print source}' "$scratch/on" | sort -u)" = 'www-1694/templates/deployment.backend.yaml' ]
 }
 
-check_network preview 2 https://preview.1694.io -f chart/values.contabo.yaml
-check_network mainnet 764824073 https://www.1694.io -f chart/values.prod.yaml -f chart/values.contabo.yaml
+check_network preview 2 https://preview.1694.io https://preview-api.1694.io -f chart/values.contabo.yaml
+check_network mainnet 764824073 https://www.1694.io https://api.1694.io -f chart/values.prod.yaml -f chart/values.contabo.yaml --set gateway.api=api.1694.io
 
 point=1000.$(printf 'ab%.0s' $(seq 32))
 

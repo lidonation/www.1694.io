@@ -4,6 +4,7 @@ import type { ChatChannel } from '../../notifications/shared/chat-channels';
 import { ChatLinks } from '../../notifications/shared/chat-links';
 import { chatText } from '../../notifications/shared/chat-text';
 import { discordConfig } from './discord';
+import { emailConfig } from '../../notifications/shared/email';
 import { NOTIFICATION_LOCK } from '../../notifications/shared/notification-lock';
 import { preferenceAllows } from '../../notifications/shared/preference-allows';
 import { signalConfig } from '../../notifications/shared/signal';
@@ -37,6 +38,7 @@ export class FollowedVoteWriter {
   private readonly telegram: ChatLinks;
   private readonly discord: ChatLinks;
   private readonly signal: ChatLinks;
+  private readonly email: ChatLinks;
 
   constructor(
     private readonly db: DataSource,
@@ -46,6 +48,7 @@ export class FollowedVoteWriter {
     this.telegram = new ChatLinks(db, 'telegram');
     this.discord = new ChatLinks(db, 'discord');
     this.signal = new ChatLinks(db, 'signal');
+    this.email = new ChatLinks(db, 'email');
   }
 
   /**
@@ -116,6 +119,8 @@ export class FollowedVoteWriter {
         await this.discord.queue(db, voteIds, dreps, chat('discord'), contents);
       if (signalConfig(this.config))
         await this.signal.queue(db, voteIds, dreps, chat('signal'), contents);
+      if (emailConfig(this.config))
+        await this.email.queue(db, voteIds, dreps, chat('email'), contents);
     });
     return pending.length;
   }
