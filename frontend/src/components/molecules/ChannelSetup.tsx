@@ -7,7 +7,9 @@ import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { cx } from '@/components/ui/classes';
 import { responseStatus } from '@/services/requests/votingCenter';
+import { testBrowser } from '@/hooks/browserPush';
 import {
+  chatConfig,
   updateChatNotifications,
   type ChatChannel,
   type ChatLink,
@@ -67,7 +69,9 @@ export function ChannelSetup({
   async function sendTest() {
     setTest('sending');
     try {
-      const { data } = await updateChatNotifications(channel, 'test', session);
+      const { data } = await (chatConfig(channel).browser
+        ? testBrowser(session)
+        : updateChatNotifications(channel, 'test', session));
       setTest(data.delivered ? 'delivered' : 'failed');
     } catch (cause) {
       setTest(responseStatus(cause) === 429 ? 'wait' : 'error');

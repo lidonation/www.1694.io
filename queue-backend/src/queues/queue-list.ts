@@ -159,6 +159,12 @@ export const QUEUE_LIST: readonly QueueInfo[] = [
     jobs: { 'email-messages-job': 'Send notification emails' },
   },
   {
+    name: Queues.PUSH_MESSAGES,
+    title: 'Browser notifications',
+    description: 'Sends notifications to connected browsers',
+    jobs: { 'push-messages-job': 'Send browser notifications' },
+  },
+  {
     name: Queues.FOLLOWED_VOTE_NOTICES,
     title: 'Followed DRep votes',
     description: 'Tells people when a DRep they follow votes',

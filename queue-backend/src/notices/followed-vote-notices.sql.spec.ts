@@ -21,6 +21,7 @@ import { DelegatedDrepVoteNotices1797001104000 } from '../../../backend/src/migr
 import { FollowedVoteLabels1797001105000 } from '../../../backend/src/migrations/1797001105000-FollowedVoteLabels';
 import { SignalNotifications1797001107000 } from '../../../backend/src/migrations/1797001107000-SignalNotifications';
 import { EmailNotifications1798092000000 } from '../../../backend/src/migrations/1798092000000-EmailNotifications';
+import { PushNotifications1798100769000 } from '../../../backend/src/migrations/1798100769000-PushNotifications';
 import { NotificationLanguage1797100001000 } from '../../../backend/src/migrations/1797100001000-NotificationLanguage';
 import { FOLLOWER_BATCH } from '../governance-core/notifications/followed-vote-writer';
 import { noticeRecipient } from '../governance-core/notifications/voting-center-notice.contract';
@@ -87,6 +88,7 @@ beforeAll(async () => {
     await new GovernanceActionNotices1797001101000().up(runner);
     await new SignalNotifications1797001107000().up(runner);
     await new EmailNotifications1798092000000().up(runner);
+    await new PushNotifications1798100769000().up(runner);
     await new NotificationPreferences1797001015000().up(runner);
     await new NotificationLanguage1797100001000().up(runner);
   } finally {

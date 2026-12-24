@@ -165,7 +165,7 @@ afterAll(drop, DATABASE_TIMEOUT_MS);
 
 describe('chat schedules', () => {
   const chat = schedules.filter(({ queue }) =>
-    /^(telegram|discord|signal|email)-/.test(queue),
+    /^(telegram|discord|signal|email|push)-/.test(queue),
   );
 
   it('keep the pace of the backend timers, carry no data and are never retried by BullMQ', () => {
@@ -177,6 +177,7 @@ describe('chat schedules', () => {
       'signal-messages': 5000,
       'signal-replies': 3000,
       'email-messages': 10000,
+      'push-messages': 5000,
     });
     for (const { data, opts } of chat) {
       expect(data).toEqual({});
@@ -185,8 +186,10 @@ describe('chat schedules', () => {
   });
 
   it('cover every registered channel', () => {
-    // Email is not a chat API: email.worker.sql.spec.ts covers it.
-    expect([...apis, 'email'].sort()).toEqual([...chatChannelNames].sort());
+    // Not chat APIs: `email.worker.sql.spec.ts` and `push.worker.sql.spec.ts` cover them.
+    expect([...apis, 'email', 'push'].sort()).toEqual(
+      [...chatChannelNames].sort(),
+    );
   });
 });
 

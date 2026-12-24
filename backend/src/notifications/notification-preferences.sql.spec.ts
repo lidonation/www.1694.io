@@ -11,6 +11,7 @@ import { FollowedVoteLabels1797001105000 } from '../migrations/1797001105000-Fol
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
 import { SignalNotifications1797001107000 } from '../migrations/1797001107000-SignalNotifications';
 import { EmailNotifications1798092000000 } from '../migrations/1798092000000-EmailNotifications';
+import { PushNotifications1798100769000 } from '../migrations/1798100769000-PushNotifications';
 import { NotificationLanguage1797100001000 } from '../migrations/1797100001000-NotificationLanguage';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
@@ -94,6 +95,7 @@ beforeAll(async () => {
     await new GovernanceActionNotices1797001101000().up(runner);
     await new SignalNotifications1797001107000().up(runner);
     await new EmailNotifications1798092000000().up(runner);
+    await new PushNotifications1798100769000().up(runner);
     await new NotificationPreferences1797001015000().up(runner);
     await new NotificationLanguage1797100001000().up(runner);
   } finally {
@@ -120,6 +122,7 @@ describe.skipIf(!url)('notification preferences (real PostgreSQL)', () => {
       discord: true,
       signal: true,
       email: true,
+      push: true,
     };
     expect(await preferences.list(owner)).toEqual([
       { event: 'followed-drep-vote', channels: on, fixed: [] },

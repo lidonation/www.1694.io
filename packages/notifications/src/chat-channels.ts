@@ -6,7 +6,8 @@ import type { MessageLocale } from './message-locale';
 // in the queue-backend a worker, its queue and its schedule.
 // Each owns a verified link table and a job queue with the same shape; `destination` names the column holding the verified address and
 // `secret` the hash of the pending one-time link secret. `consent` channels finish linking
-// outside 1694, so status reports a pending link while the page waits for it.
+// outside 1694, so status reports a pending link while the page waits for it. A channel with
+// no `secret` links by its own routes and has no `beginLink`.
 export const CHAT_CHANNELS = {
   telegram: {
     label: 'Telegram',
@@ -41,6 +42,15 @@ export const CHAT_CHANNELS = {
     secret: 'token_hash',
     consent: true,
   },
+  // Several destinations per recipient, one per browser; see `PushLinks`.
+  push: {
+    label: 'Push',
+    link: 'notification_push_link',
+    job: 'notification_push_job',
+    destination: 'subscription_id',
+    secret: null,
+    consent: false,
+  },
 } as const;
 
 export type ChatChannel = keyof typeof CHAT_CHANNELS;
@@ -54,7 +64,7 @@ export const isChatChannel = (channel: string): channel is ChatChannel =>
 export interface ChatChannelAdapter<Owner = unknown> {
   status: (owner: Owner) => Promise<object>;
   /** `locale` is the language being browsed, kept if none was chosen yet. */
-  beginLink: (
+  beginLink?: (
     owner: Owner,
     locale?: MessageLocale,
     /** Email only: the address to confirm. */

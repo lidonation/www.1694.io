@@ -56,6 +56,8 @@ export const CHAT_PACE: Record<ChatChannel, ChatPace> = {
   signal: { batch: 50, perSecond: 4 },
   // Each message is an SMTP session of its own, which may take many times a chat's one call.
   email: { batch: 50, perSecond: 4, leaseSeconds: 120, reserveMs: 60_000 },
+  // Push services publish no overall limit; each message is one request.
+  push: { batch: 200, perSecond: 40 },
 };
 
 // A send may start only while its lease still covers it plus a full timeout (Discord

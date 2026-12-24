@@ -30,6 +30,7 @@ If the queue pods are down, the API keeps answering from what the jobs last save
 | `telegram-messages` | every 5 s | Sends Telegram messages | [Chat messages](queue-dashboard.md#chat-messages) |
 | `discord-messages` | every 5 s | Sends Discord messages | [Chat messages](queue-dashboard.md#chat-messages) |
 | `signal-messages` | every 5 s | Sends Signal messages | [Signal runbook](runbooks/signal-notifications.md) |
+| `push-messages` | every 5 s | Sends browser notifications | [Web push runbook](runbooks/web-push-notifications.md) |
 | `signal-replies` | every 3 s | Links the Signal accounts that sent a code | [Signal runbook](runbooks/signal-notifications.md) |
 | `email-messages` | every 10 s | Sends notification emails and daily summaries | [Email runbook](runbooks/email-notifications.md) |
 | `entity-mail` | every 30 s | Sends entity emails | [Emails](queue-dashboard.md#emails) |
