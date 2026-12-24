@@ -11,7 +11,11 @@ import { correctedProposalAddress, proposalQuery } from './proposalScope';
 import type { Metadata } from 'next';
 import type { Locale } from '@/constants/locales';
 import { headerDestinations } from '@/components/layout/header.types';
-import { publicOgMetadata, publicRouteMetadata } from './publicMetadata';
+import {
+  isTrackingParam,
+  publicOgMetadata,
+  publicRouteMetadata,
+} from './publicMetadata';
 
 const listPath = headerDestinations.offChain;
 
@@ -27,9 +31,6 @@ const listKeys = [
   'cycle',
   'onchain',
 ] as const;
-// Ad-click and campaign tags never change the list, so they do not block indexing.
-const isTrackingParam = (key: string) =>
-  key === 'gclid' || key === 'fbclid' || key.startsWith('utm_');
 
 export function proposalListMetadata(
   locale: Locale,

@@ -76,11 +76,11 @@ describe('cookie-free locale routing', () => {
     });
   });
 
-  it('exposes non-indexable GET/HEAD chooser responses and real missing-path statuses', () => {
+  it('names the English page as canonical in GET/HEAD chooser responses and real missing-path statuses', () => {
     for (const method of ['GET', 'HEAD']) {
       for (const url of [
         '/',
-        '/dreps/list?search=a%26b&sort=name',
+        '/dreps?search=a%26b&sort=name',
         '/learn/cip-1694',
       ]) {
         cy.request({
@@ -89,7 +89,7 @@ describe('cookie-free locale routing', () => {
           headers: { Cookie: 'NEXT_LOCALE=sw', 'Accept-Language': 'ja-JP' },
         }).then((response) => {
           expect(response.status).to.equal(200);
-          expect(response.headers['x-robots-tag']).to.equal('noindex, follow');
+          expect(response.headers['x-robots-tag']).to.be.undefined;
           expect(response.headers['cache-control']).to.equal(
             'private, no-store',
           );
@@ -97,9 +97,10 @@ describe('cookie-free locale routing', () => {
           expect(response.headers.location).to.be.undefined;
           if (method === 'HEAD') expect(response.body).to.equal('');
           else {
-            expect(response.body).to.include(
-              '<meta name="robots" content="noindex, follow">',
+            expect(response.body).to.match(
+              /<link rel="canonical" href="https:\/\/[^/"]+\/en[^"?]*">/,
             );
+            expect(response.body).not.to.include('noindex');
             expect(response.body).to.include('href="/en/');
           }
         });
