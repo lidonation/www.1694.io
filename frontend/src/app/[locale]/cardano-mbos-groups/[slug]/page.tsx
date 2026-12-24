@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { isLocale, type Locale } from '@/constants/locales';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
+import { mboGroupSubject } from '@/lib/mboStructuredData';
 import { pageGraph } from '@/lib/webpageStructuredData';
 import { getTranslations } from 'next-intl/server';
 import { MboDetail } from '@/components/mbos/MboDetail';
@@ -93,7 +94,7 @@ async function GroupContent(props: Props) {
           indexable,
           name: detail.identity.name,
           inLanguage: 'en',
-          mainEntity: 'none',
+          mainEntity: mboGroupSubject(detail.identity),
           trail: mboPageFrame(detail.identity, {
             home: shell('home'),
             title: shell('mbos'),

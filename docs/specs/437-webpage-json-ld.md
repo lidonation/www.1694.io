@@ -1,4 +1,4 @@
-# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #828, #839)
+# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #839)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
@@ -24,6 +24,9 @@ a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
   A DRep is `<origin>/dreps/<CIP-105 ID>#drep` in every language: use
   `drepNodeId()` wherever a page refers to one. A treasury-funded entity is
   `<origin>/cardano-treasury-funded-entities/<slug>#entity`: use `entityNodeId()`.
+  A group without a linked entity is `<origin>/cardano-mbos-groups/<slug>#group`.
+  Linking it to an entity is the one change that moves an `@id`: the group then
+  takes the entity's, so a page that refers to a group must check for that link.
 - G4: emit nothing on a noindex page, after a failed read, for a missing record
   or for an unverified identity. Pass the route's own index decision as
   `indexable`, and pass `mainEntity: null` for the other three. An undefined
@@ -65,7 +68,7 @@ no `sameAs` until an official social profile is supplied.
 | Governance action | `WebPage`, `BreadcrumbList`, `Legislation` | none, written by the submitter |
 | Funded entity, Profile tab | `WebPage`, `BreadcrumbList`, `Organization`, `Project` or `Person` | not stated |
 | Budget proposal, survey and entity record | `WebPage`, `BreadcrumbList` | not stated |
-| Group | `WebPage`, `BreadcrumbList` | `en`, the language of the record |
+| Group | `WebPage`, `BreadcrumbList`, `Organization` | `en`, the language of the record |
 
 ## Breadcrumbs (#822)
 
@@ -125,6 +128,21 @@ Every indexable page that shows a trail publishes it as a `BreadcrumbList`.
 - Never publish wallet addresses, claim status or fund figures.
 - Only the Profile tab describes the entity. The Record tab describes itself. The
   owner, claim and dispute pages are not indexed and publish nothing.
+
+## MBOs, DAOs and groups (#827)
+
+`mboGroupSubject()` in `frontend/src/lib/mboStructuredData.ts` builds the group.
+
+- Every group is an `Organization`.
+- A standalone group publishes its name, description, light theme logo and official
+  site, under an `@id` of its own.
+- A group linked to a treasury-funded entity is that entity. It reuses
+  `entityNodeId()` and adds only its name, because its page shows no logo,
+  description or site and links to the entity profile for them. An entity recorded
+  as an open source project is a `Project` there, which schema.org defines as a kind
+  of `Organization`, so both pages agree.
+- Funding roles, figures and related groups are not published.
+- The markup needs both the directory and the detail read, and an English page.
 
 ## List search (#824)
 
@@ -186,7 +204,8 @@ decision, so Preview shows the same markup as production and can be checked ther
 Tests, under `frontend/`: the builder in
 `src/tests/lib/webpageStructuredData.test.ts`, DRep profiles in
 `src/tests/lib/drepStructuredData.test.ts`, entities in
-`src/tests/lib/entityStructuredData.test.ts` and `entityPages.test.ts`, governance
+`src/tests/lib/entityStructuredData.test.ts` and `entityPages.test.ts`, groups in
+`src/tests/lib/mboStructuredData.test.ts` and `src/tests/app/mboPages.test.tsx`, governance
 actions in `src/tests/lib/governanceActionStructuredData.test.ts` and
 `src/tests/app/governanceActionRoutes.test.tsx`, the script escaping in
 `src/tests/components/WebpageJsonLd.test.tsx`, and the raw HTML against the
