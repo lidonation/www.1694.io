@@ -9,6 +9,9 @@ const { proposalDetail: english, proposalFrame } = englishCatalog;
 import type { CycleProposalList } from './cycleProposalList';
 import { correctedProposalAddress, proposalQuery } from './proposalScope';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
+import { proposalTrail } from './pageTrails';
+import { pageGraph } from './webpageStructuredData';
 import type { Locale } from '@/constants/locales';
 import { headerDestinations } from '@/components/layout/header.types';
 import {
@@ -32,12 +35,8 @@ const listKeys = [
   'onchain',
 ] as const;
 
-export function proposalListMetadata(
-  locale: Locale,
-  params: Query,
-  result?: CycleProposalList,
-  title = proposalFrame.title,
-): Metadata {
+/** The address of the list variant, and whether it may be indexed. */
+export function proposalListVariant(params: Query, result?: CycleProposalList) {
   if (result)
     params = Object.fromEntries(
       new URLSearchParams(
@@ -56,23 +55,59 @@ export function proposalListMetadata(
     canonical.set(key, value);
   }
   return {
+    query: canonical.toString(),
+    indexable:
+      (result ? Boolean(result.cycle) : true) &&
+      Object.entries(params).every(([key, raw]) => {
+        const value = Array.isArray(raw) ? raw.at(-1) : raw;
+        return (
+          !value ||
+          ['page', ...(result ? ['group', 'cycle'] : [])].includes(key) ||
+          isTrackingParam(key)
+        );
+      }),
+  };
+}
+
+export function proposalListMetadata(
+  locale: Locale,
+  params: Query,
+  result?: CycleProposalList,
+  title = proposalFrame.title,
+): Metadata {
+  return {
     title: [title, result?.groupName, result?.cycleLabel]
       .filter(Boolean)
       .join(' · '),
-    ...publicRouteMetadata(locale, listPath, {
-      query: canonical.toString(),
-      indexable:
-        (result ? Boolean(result.cycle) : true) &&
-        Object.entries(params).every(([key, raw]) => {
-          const value = Array.isArray(raw) ? raw.at(-1) : raw;
-          return (
-            !value ||
-            ['page', ...(result ? ['group', 'cycle'] : [])].includes(key) ||
-            isTrackingParam(key)
-          );
-        }),
-    }),
+    ...publicRouteMetadata(
+      locale,
+      listPath,
+      proposalListVariant(params, result),
+    ),
   };
+}
+
+/** A found proposal is indexed unless one of its sources failed. */
+const isIndexedProposal = (result: ProposalDetailResult) =>
+  result.status === 'found' && !result.value.sourceFailed;
+
+export async function proposalDetailGraph(
+  locale: Locale,
+  id: string,
+  result: ProposalDetailResult,
+) {
+  if (result.status !== 'found') return null;
+  const t = await getTranslations({ locale, namespace: 'proposalDetail' });
+  const title = proposalTitle(result.value);
+  return pageGraph({
+    locale,
+    path: proposalPath(id),
+    indexable: isIndexedProposal(result),
+    name: title,
+    inLanguage: null,
+    mainEntity: 'none',
+    trail: proposalTrail(t, title, result.value.record),
+  });
 }
 
 /**
@@ -101,9 +136,7 @@ export function proposalDetailMetadata(
       : undefined;
   const route = publicRouteMetadata(locale, proposalPath(id), {
     query: '',
-    indexable: result
-      ? result.status === 'found' && !result.value.sourceFailed
-      : numeric,
+    indexable: result ? isIndexedProposal(result) : numeric,
   });
   return {
     title,

@@ -2,6 +2,9 @@ import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { isLocale } from '@/constants/locales';
+import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
+import { pageGraph } from '@/lib/webpageStructuredData';
+import { sectionTrail } from '@/lib/pageTrails';
 import { EntityDirectoryPage } from '@/components/entities/EntityDirectoryPage';
 import { EntityDirectoryLoading } from '@/components/entities/EntityDirectoryLoading';
 import {
@@ -25,14 +28,19 @@ async function directoryState(search: Props['searchParams']) {
   }
   return entityDirectoryLocation(params.toString());
 }
+/** Only the first page of the unfiltered English directory is indexed. */
+const isIndexed = (
+  locale: string,
+  state: Awaited<ReturnType<typeof directoryState>>['state'],
+) =>
+  locale === 'en' &&
+  !(state.q || state.kind || state.profile || state.page > 1);
+
 export async function generateMetadata({ params, searchParams }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = await getTranslations({ locale, namespace: 'entityDirectory' });
   const { state } = await directoryState(searchParams);
-  const filtered = Boolean(
-    state.q || state.kind || state.profile || state.page > 1,
-  );
   const query = entityDirectoryQuery(state);
   return {
     title: t('title'),
@@ -40,23 +48,38 @@ export async function generateMetadata({ params, searchParams }: Props) {
     alternates: {
       canonical: `${publicOrigin()}/${locale}${entityDirectoryPath}${query ? `?${query}` : ''}`,
     },
-    robots: { index: locale === 'en' && !filtered, follow: true },
+    robots: { index: isIndexed(locale, state), follow: true },
   };
 }
-async function Results({ searchParams }: Pick<Props, 'searchParams'>) {
+async function Results({ params, searchParams }: Props) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const t = await getTranslations({ locale, namespace: 'entityDirectory' });
   const { state } = await directoryState(searchParams);
   const initialData = await getEntitiesPage(state).catch(() => undefined);
+  const query = entityDirectoryQuery(state);
   return (
-    <EntityDirectoryPage
-      initialData={initialData}
-      initialQuery={entityDirectoryQuery(state)}
-    />
+    <>
+      <WebpageJsonLd
+        data={pageGraph({
+          locale,
+          path: entityDirectoryPath,
+          query,
+          indexable: isIndexed(locale, state),
+          name: t('title'),
+          inLanguage: locale,
+          mainEntity: initialData ? 'none' : null,
+          trail: sectionTrail(t('home'), t('title')),
+        })}
+      />
+      <EntityDirectoryPage initialData={initialData} initialQuery={query} />
+    </>
   );
 }
-export default function Page({ searchParams }: Props) {
+export default function Page(props: Props) {
   return (
     <Suspense fallback={<EntityDirectoryLoading />}>
-      <Results searchParams={searchParams} />
+      <Results {...props} />
     </Suspense>
   );
 }

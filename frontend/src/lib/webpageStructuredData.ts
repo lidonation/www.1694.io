@@ -1,4 +1,5 @@
 import { footerExternalUrls, lidoNationName } from '@/components/layout/footer';
+import type { BreadcrumbItem } from '@/components/ui/navigation.types';
 import type { Locale } from '@/constants/locales';
 import { siteName } from './brandMetadata';
 import { CIP_NAME, CIP_SOURCE } from './cip1694/markdown';
@@ -8,6 +9,7 @@ import {
   publicOrigin,
   type PublicMetadataPath,
 } from './publicMetadata';
+import { learnTrail } from './pageTrails';
 
 /** One schema.org node. Unknown fields may be passed empty; they are left out. */
 export type GraphNode = {
@@ -26,6 +28,8 @@ type PageGraphInput = {
   type?: 'WebPage' | 'ProfilePage';
   locale: Locale;
   path: PublicMetadataPath;
+  /** The query of the canonical address, when the route publishes one. */
+  query?: string;
   /** The same decision the route's robots metadata publishes. */
   indexable: boolean;
   /** The page title the visitor sees; null when it is only a placeholder. */
@@ -38,11 +42,12 @@ type PageGraphInput = {
    */
   publisher?: GraphNode;
   isPartOf?: GraphNode;
-  breadcrumb?: GraphNode;
+  /** The items of the visible breadcrumb, ending in the page itself. */
+  trail?: readonly BreadcrumbItem[];
   /**
-   * The page's main subject, or 'none' when the page has no subject. Null or
-   * undefined means its read failed, the record is missing or its identity is
-   * not verified, and publishes nothing.
+   * The page's main subject, or 'none' when the page has none or does not
+   * describe it yet. Null or undefined means its read failed, the record is
+   * missing or its identity is not verified, and publishes nothing.
    */
   mainEntity: GraphNode | 'none' | null | undefined;
 };
@@ -59,6 +64,36 @@ function knownFields(node: GraphNode): GraphNode {
 }
 
 /**
+ * The published levels of a trail, or undefined when fewer than two remain or
+ * the page itself has no name. A level without a page of its own is left out,
+ * never given an address.
+ */
+function breadcrumbs(
+  locale: Locale,
+  canonical: string,
+  trail: readonly BreadcrumbItem[],
+): GraphNode | undefined {
+  if (!trail.at(-1)?.label.trim()) return undefined;
+  const home = publicCanonical(locale, '/');
+  const levels = trail.flatMap(({ label, href }, index) => {
+    let item = href && `${home}${href === '/' ? '' : href}`;
+    if (index === trail.length - 1) item = canonical;
+    const name = label.trim();
+    return name && item ? [{ name, item }] : [];
+  });
+  if (levels.length < 2) return undefined;
+  return {
+    '@type': 'BreadcrumbList',
+    '@id': `${canonical}#breadcrumbs`,
+    itemListElement: levels.map((level, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      ...level,
+    })),
+  };
+}
+
+/**
  * The page's whole schema.org markup, or null when nothing may be published.
  * Rules: docs/specs/437-webpage-json-ld.md.
  */
@@ -66,16 +101,18 @@ export function pageGraph({
   type = 'WebPage',
   locale,
   path,
+  query,
   indexable,
   name,
   inLanguage,
   publisher,
   isPartOf,
-  breadcrumb,
+  trail,
   mainEntity,
 }: PageGraphInput): PageGraph | null {
   if (!indexable || !mainEntity) return null;
-  const canonical = publicCanonical(locale, path);
+  const canonical = publicCanonical(locale, path, query);
+  const breadcrumb = trail && breadcrumbs(locale, canonical, trail);
   const subject = mainEntity === 'none' ? undefined : mainEntity;
   const reference = (node?: GraphNode) => node && { '@id': node['@id'] };
   const nodes: (GraphNode | undefined)[] = [
@@ -125,26 +162,6 @@ function website(): GraphNode {
   };
 }
 
-function breadcrumbs(
-  locale: Locale,
-  path: PublicMetadataPath,
-  names: readonly [string, string],
-): GraphNode {
-  const canonical = publicCanonical(locale, path);
-  return {
-    '@type': 'BreadcrumbList',
-    '@id': `${canonical}#breadcrumbs`,
-    itemListElement: [publicCanonical(locale, '/'), canonical].map(
-      (item, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        name: names[index],
-        item,
-      }),
-    ),
-  };
-}
-
 export function homeData(locale: Locale, title: string) {
   return pageGraph({
     locale,
@@ -160,17 +177,16 @@ export function homeData(locale: Locale, title: string) {
 
 export function aboutDrepsData(
   locale: Locale,
-  names: readonly [string, string],
+  labels: { home: string; learn: string; title: string },
 ) {
-  const path = '/dreps';
   return pageGraph({
     locale,
-    path,
+    path: '/dreps',
     indexable: true,
-    name: names[1],
+    name: labels.title,
     inLanguage: locale,
     publisher: sitePublisher,
-    breadcrumb: breadcrumbs(locale, path, names),
+    trail: learnTrail(labels.home, labels.learn, labels.title),
     mainEntity: 'none',
   });
 }
@@ -191,18 +207,17 @@ function cipArticle(state: CipReaderState): GraphNode | null {
 
 export function cipReaderData(
   locale: Locale,
-  homeName: string,
+  labels: { home: string; learn: string },
   state: CipReaderState,
 ) {
-  const path = '/learn/cip-1694';
   return pageGraph({
     locale,
-    path,
+    path: '/learn/cip-1694',
     indexable: true,
     name: CIP_NAME,
     // The document is English in every interface language.
     inLanguage: 'en',
-    breadcrumb: breadcrumbs(locale, path, [homeName, CIP_NAME]),
+    trail: learnTrail(labels.home, labels.learn, CIP_NAME),
     mainEntity: cipArticle(state),
   });
 }

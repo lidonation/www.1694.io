@@ -2,7 +2,10 @@ import { Suspense, use } from 'react';
 import { DirectoryLoading } from '@/components/directory/DirectoryLoading';
 import { DirectoryResults } from '@/components/directory/DirectoryResults';
 import { getTranslations } from 'next-intl/server';
-import { isLocale } from '@/constants/locales';
+import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
+import { pageGraph } from '@/lib/webpageStructuredData';
+import { sectionTrail } from '@/lib/pageTrails';
+import { isLocale, type Locale } from '@/constants/locales';
 import { notFound } from 'next/navigation';
 import {
   directoryRouteCanonical,
@@ -39,16 +42,46 @@ export default async function DRepListPage({
   if (!isLocale(locale)) notFound();
   return (
     <Suspense fallback={<DirectoryLoading />}>
-      <FilteredResults searchParams={searchParams} />
+      <FilteredResults locale={locale} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-function FilteredResults({ searchParams }: Pick<PageProps, 'searchParams'>) {
-  const state = parseDirectoryState(use(searchParams));
+async function ListJsonLd({
+  locale,
+  params,
+}: {
+  locale: Locale;
+  params: DirectorySearchParams;
+}) {
+  const t = await getTranslations({ locale, namespace: 'directory' });
+  return (
+    <WebpageJsonLd
+      data={pageGraph({
+        locale,
+        path: '/dreps/list',
+        ...directoryRouteCanonical(params),
+        name: t('title'),
+        inLanguage: locale,
+        mainEntity: 'none',
+        trail: sectionTrail(t('home'), t('title')),
+      })}
+    />
+  );
+}
+
+function FilteredResults({
+  locale,
+  searchParams,
+}: Pick<PageProps, 'searchParams'> & { locale: Locale }) {
+  const params = use(searchParams);
+  const state = parseDirectoryState(params);
   return (
     <Suspense fallback={<DirectoryLoading page={state.page} />}>
-      <DirectoryResults state={state} />
+      <DirectoryResults
+        state={state}
+        structuredData={<ListJsonLd locale={locale} params={params} />}
+      />
     </Suspense>
   );
 }

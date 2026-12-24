@@ -1,6 +1,9 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { isLocale, type Locale } from '@/constants/locales';
+import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
+import { pageGraph } from '@/lib/webpageStructuredData';
+import { getTranslations } from 'next-intl/server';
 import { MboDetail } from '@/components/mbos/MboDetail';
 import {
   MboDetailFailure,
@@ -31,10 +34,12 @@ async function read({ params, searchParams }: Props) {
   if (result.status === 'not-found' || (groups && !group)) notFound();
   const detail = result.status === 'ok' ? result.detail : undefined;
   const name = detail?.identity.name ?? group?.name;
-  return { locale, slug, detail, group, groups, name };
+  // Only a group both reads confirm is indexed, in the language it is listed in.
+  const indexable = locale === 'en' && Boolean(detail && group);
+  return { locale, slug, detail, group, groups, name, indexable };
 }
 export async function generateMetadata(props: Props) {
-  const { locale, slug, detail, group, name } = await read(props);
+  const { locale, slug, detail, name, indexable } = await read(props);
   const known = name ? { slug, name } : undefined;
   // A group linked to an entity shares that entity's card (#798); a
   // standalone group has no payouts to draw and keeps the branded card.
@@ -48,7 +53,7 @@ export async function generateMetadata(props: Props) {
   return {
     ...mboPageFrame(known).metadata,
     robots: {
-      index: locale === 'en' && Boolean(detail && group),
+      index: indexable,
       follow: true,
     },
     ...(known && mboCardMetadata(locale, known, entity, hash)),
@@ -75,9 +80,29 @@ function mboCardMetadata(
 }
 
 async function GroupContent(props: Props) {
-  const { slug, name, detail, group, groups } = await read(props);
+  const { locale, slug, name, detail, group, groups, indexable } =
+    await read(props);
   if (!detail) return <MboDetailFailure slug={slug} name={name} />;
-  return <MboDetail detail={detail} group={group} groups={groups} />;
+  const shell = await getTranslations({ locale, namespace: 'shell' });
+  return (
+    <>
+      <WebpageJsonLd
+        data={pageGraph({
+          locale,
+          path: mboPath(slug),
+          indexable,
+          name: detail.identity.name,
+          inLanguage: 'en',
+          mainEntity: 'none',
+          trail: mboPageFrame(detail.identity, {
+            home: shell('home'),
+            title: shell('mbos'),
+          }).breadcrumbs,
+        })}
+      />
+      <MboDetail detail={detail} group={group} groups={groups} />
+    </>
+  );
 }
 
 export default async function Page(props: Props) {

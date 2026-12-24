@@ -7,7 +7,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { NextIntlClientProvider } from 'next-intl';
+import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { locales, type Locale } from '@/constants/locales';
 import Loading from '@/app/[locale]/learn/cardano-governance-constitution/loading';
@@ -29,6 +29,10 @@ vi.mock('@/services/requests/getConstitutionComparison', () => ({
 }));
 vi.mock('@/services/requests/getConstitutionText', () => ({
   getConstitutionText: vi.fn(),
+}));
+vi.mock('next-intl/server', () => ({
+  getTranslations: async ({ locale }: { locale: Locale }) =>
+    createTranslator({ locale, messages: await getLocaleMessages(locale) }),
 }));
 const preference = vi.hoisted(() => ({ governanceActionView: '1694' }));
 vi.mock('@/hooks/usePreferences', () => ({
@@ -78,7 +82,10 @@ async function show(version?: string, locale: Locale = 'en') {
       timeZone="UTC"
       messages={await getLocaleMessages(locale)}
     >
-      {await Page({ searchParams: Promise.resolve({ version }) })}
+      {await Page({
+        params: Promise.resolve({ locale }),
+        searchParams: Promise.resolve({ version }),
+      })}
     </NextIntlClientProvider>,
   );
 }
@@ -787,6 +794,7 @@ test('loads the ordered pair instead of reading a single constitution', async ()
       messages={await getLocaleMessages('en')}
     >
       {await Page({
+        params: Promise.resolve({ locale: 'en' }),
         searchParams: Promise.resolve({
           from: '1.0',
           to: '2.4',
@@ -882,6 +890,7 @@ test.each([
         messages={await getLocaleMessages('en')}
       >
         {await Page({
+          params: Promise.resolve({ locale: 'en' }),
           searchParams: Promise.resolve({ from: '1.0', to: '2.4' }),
         })}
       </NextIntlClientProvider>,

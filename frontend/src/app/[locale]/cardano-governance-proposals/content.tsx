@@ -32,6 +32,7 @@ import {
 import { MandateActionCard } from '@/components/budget/MandateActionCard';
 import { ProposalGroupCard } from '@/components/proposals/ProposalGroupCard';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { proposalListTrail } from '@/lib/pageTrails';
 import {
   changeProposalScope,
   correctedProposalAddress,
@@ -318,13 +319,7 @@ function ProposalsPage({
     Boolean(error) || Boolean(seeded && !seeded.result && !result);
   return (
     <div className="base_container text-text-primary gap-space-5 py-space-6 flex min-h-screen flex-col">
-      <Breadcrumbs
-        items={[
-          { label: t('home'), href: '/' },
-          { label: t('proposals') },
-          { label: t('offChain') },
-        ]}
-      />
+      <Breadcrumbs items={proposalListTrail(t)} />
       <header className="gap-space-2 flex flex-col">
         <h1 className="type-title-xl">{t('title')}</h1>
         <p className="type-body text-text-secondary">{t('introduction')}</p>

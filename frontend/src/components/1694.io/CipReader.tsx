@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { ReaderFrame } from '@/components/learn/ReaderFrame';
+import { learnTrail } from '@/lib/pageTrails';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import {
@@ -45,11 +46,7 @@ export default function CipReader({
       title={CIP_NAME}
       lead={document?.title ?? t('subtitle')}
       leadLang={document ? 'en' : undefined}
-      breadcrumbs={[
-        { label: t('home'), href: '/' },
-        { label: t('learn') },
-        { label: CIP_NAME },
-      ]}
+      breadcrumbs={learnTrail(t('home'), t('learn'), CIP_NAME)}
       source={
         document ? (
           <aside

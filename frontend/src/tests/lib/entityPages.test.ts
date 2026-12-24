@@ -14,6 +14,9 @@ const lookup = vi.hoisted(() => vi.fn());
 vi.mock('@/services/requests/getEntityProfile', () => ({
   loadEntityProfile: lookup,
 }));
+vi.mock('next-intl/server', () => ({
+  getTranslations: async () => (key: string) => key,
+}));
 const ogHash = vi.hoisted(() =>
   vi.fn(async (): Promise<string | null> => null),
 );
@@ -33,6 +36,11 @@ vi.mock('@/components/entities/EntityProfileClient', () => ({
 }));
 
 vi.mock('../../app/[locale]/not-found', () => ({ SiteNotFound: () => null }));
+
+/** A public tab renders its markup, then the profile client. */
+const client = async <Props>(page: Promise<unknown>) =>
+  ((await page) as { props: { children: [unknown, { props: Props }] } }).props
+    .children[1].props;
 
 const pages = import.meta.glob(
   '../../app/\[locale\]/cardano-treasury-funded-entities/**/page.tsx',
@@ -196,7 +204,9 @@ test('record page keeps its canonical tab and alias redirect', async () => {
   };
   const params = Promise.resolve({ locale: 'ja', slug: 'kijani-labs' });
   lookup.mockResolvedValue({ status: 'found', value: fixture });
-  expect((await page.default({ params })).props.tab).toBe('record');
+  expect((await client<{ tab: string }>(page.default({ params }))).tab).toBe(
+    'record',
+  );
   expect((await page.generateMetadata({ params })).alternates?.canonical).toBe(
     'https://www.1694.io/ja/cardano-treasury-funded-entities/kijani-labs/record',
   );
@@ -310,7 +320,7 @@ test.each(['edit', 'wallets'])(
     };
     const params = Promise.resolve({ locale: 'en', slug: 'kijani-labs' });
     lookup.mockResolvedValue({ status: 'found', value: fixture });
-    expect((await page.default({ params })).props).toMatchObject({
+    expect(await client(page.default({ params }))).toMatchObject({
       tab,
       seed: { status: 'found' },
     });

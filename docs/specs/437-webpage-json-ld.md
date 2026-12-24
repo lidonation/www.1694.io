@@ -1,4 +1,4 @@
-# Public webpage JSON-LD (#437, #821, #823, #825)
+# Public webpage JSON-LD (#437, #821, #822, #823, #825)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
@@ -15,7 +15,7 @@ a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
 - G1: the graph starts with a `WebPage`, or a more specific page type passed as
   `type`. Its `@id` and `url` are the page's `publicCanonical()` address, and its
   `name` is the title the visitor sees. Pass null when that title is only a
-  placeholder such as "No name".
+  placeholder such as "No name provided".
 - G2: the publisher, the site (`isPartOf`), the breadcrumb and the main subject
   (`mainEntity`) are nodes of their own in the same graph. The `WebPage` refers to them by `@id`.
 - G3: an `@id` never changes with the interface state or the data. A node about
@@ -25,14 +25,17 @@ a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
   `drepNodeId()` wherever a page refers to one.
 - G4: emit nothing on a noindex page, after a failed read, for a missing record
   or for an unverified identity. Pass the route's own index decision as
-  `indexable`, and pass `mainEntity: null` for the other three. Pass `'none'` only
-  when the page has no main subject. An undefined subject counts as unreadable, so
-  a record that was not found never publishes a page without it.
+  `indexable`, and pass `mainEntity: null` for the other three. An undefined
+  subject counts as unreadable, so a record that was not found never publishes a
+  page without it. Pass `'none'` when the page has no main subject, or when it has
+  been read but a later ticket of the series still has to describe it.
 - G5: emit only facts the visitor can see on the page. Leave an unknown field
   out: the builder drops top-level fields of a node that are undefined, null, an
   empty string or an empty list. Nested values are the caller's responsibility.
 - G6: `inLanguage` is the language of the content, not of the interface. Pass null
   when it is not known, for example for text written by a user.
+- G7: an indexed variant of a page, such as page 2 of a list, is described at its
+  own canonical address. Pass the route's `query` beside its index decision.
 
 Publisher (#823): 1694.io is published by Lido Nation, one `Organization` node
 with the fixed `@id` `https://www.lidonation.com/#organization`. The project owner
@@ -53,7 +56,36 @@ no `sameAs` until an official social profile is supplied.
 | Home, default locale only | `WebPage`, `Organization`, `WebSite` | page locale |
 | About DReps | `WebPage`, `Organization`, `BreadcrumbList` | page locale |
 | CIP-1694 reader, ready | `WebPage`, `BreadcrumbList`, `TechArticle` | `en`, the document's language |
-| DRep profile, Profile tab | `ProfilePage`, `Person` or `Organization` | none, written by the DRep |
+| Constitution, text read | `WebPage`, `BreadcrumbList` | `en`, the document's language |
+| Lists of DReps, public notes, governance actions, budget proposals, surveys, entities and groups | `WebPage`, `BreadcrumbList` | page locale |
+| DRep profile, Profile tab | `ProfilePage`, `BreadcrumbList`, `Person` or `Organization` | none, written by the DRep |
+| DRep profile, other tabs | `WebPage`, `BreadcrumbList` | not stated |
+| Public DRep note | `WebPage`, `BreadcrumbList` | the note's language, when known |
+| Governance action | `WebPage`, `BreadcrumbList` | not stated |
+| Budget proposal, survey, entity and entity record | `WebPage`, `BreadcrumbList` | not stated |
+| Group | `WebPage`, `BreadcrumbList` | `en`, the language of the record |
+
+## Breadcrumbs (#822)
+
+Every indexable page that shows a trail publishes it as a `BreadcrumbList`.
+
+- B1: a trail is built once, in `frontend/src/lib/pageTrails.ts` (`mboPageFrame()`
+  for groups). The visible breadcrumb and `pageGraph({ trail })` both use its
+  items, so they cannot differ. Do not write a second list of levels.
+- B2: a level without a page of its own ("Learn", "Proposals") is left out and the
+  remaining positions are numbered without a gap. It never gets an address.
+- B3: the last level is the page itself and carries the canonical address. Fewer
+  than two published levels, or a last level without a label, publish no
+  `BreadcrumbList`. The address uses the record's own ID, so a note opened under
+  another form of its author's DRep ID still has one address.
+- B4: names stay in the page language, or in the author's own words.
+- B5: the markup describes the page, not the visit. A profile's link back to the
+  filtered directory and a note's link back to page 3 of the list are visible
+  only; the markup always gives the plain address. An ADA Handle that the browser
+  finds for a DRep without a name replaces the visible placeholder only.
+- B6: two pages with a trail publish nothing. The proxy sends an action's votes
+  page with a `noindex` header, whatever its metadata says. The constitution
+  comparison shares the reader's canonical address but shows another trail.
 
 ## DRep profiles (#825)
 
@@ -67,14 +99,18 @@ no `sameAs` until an official social profile is supplied.
   page shows, and `sameAs` lists the published links that are `http` or `https`.
 - A DRep without a name gets its ID as `alternateName`.
   [Google](https://developers.google.com/search/docs/appearance/structured-data/profile-page)
-  requires one of the two. The "No name" text is never published.
+  requires one of the two. The "No name provided" text is never the name of the
+  page or the DRep. Only the breadcrumb repeats it, because visitors see it there.
 - Publish nothing when the metadata does not match its on-chain hash or could not
   be read, and nothing for Always Abstain and Always No Confidence. The public
   record's `metadata_status` tells a failed read (`invalid`, `unavailable`) from a
   DRep that published none (`missing`).
-- The Profile tab renders the markup inside `Suspense`, so opening it from another
-  tab never waits for the lookup. The markup is still in the raw HTML.
+- The same rule covers every tab, because each one shows the DRep's name.
+- `ProfileTabJsonLd` renders the markup inside `Suspense`, so opening a tab from
+  another one never waits for the lookup. The markup is still in the raw HTML.
 - Only the Profile tab describes the DRep. Another page refers to it by `@id`.
+
+## Preview and tests
 
 Preview sends a blanket `X-Robots-Tag: noindex` outside the application
 ([preview indexing](preview-indexing.md)). G4 follows the page's own index
@@ -84,7 +120,9 @@ Tests, under `frontend/`: the builder in
 `src/tests/lib/webpageStructuredData.test.ts`, DRep profiles in
 `src/tests/lib/drepStructuredData.test.ts`, the script escaping in
 `src/tests/components/WebpageJsonLd.test.tsx`, and the raw HTML against the
-visible page and canonical in `cypress/e2e/SEO/publicResponses.cy.ts`.
+visible page and canonical in `cypress/e2e/SEO/publicResponses.cy.ts`. Every page
+with a trail is rendered in `src/tests/app/breadcrumbMarkup.test.tsx`, which
+compares each published level with the visible one.
 
 ## Requirements and contracts (#437)
 

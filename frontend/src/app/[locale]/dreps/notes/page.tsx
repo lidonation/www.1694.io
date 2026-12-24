@@ -1,6 +1,9 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { isLocale } from '@/constants/locales';
+import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
+import { pageGraph } from '@/lib/webpageStructuredData';
+import { sectionTrail } from '@/lib/pageTrails';
 import NotesPage from '@/components/dreps/notes/NotesPage';
 import { publicRouteMetadata } from '@/lib/publicMetadata';
 import {
@@ -38,11 +41,27 @@ export default async function Notes({ params, searchParams }: Props) {
     Math.min(requestedPage, SERVER_NOTES_PAGES),
     (page) => readGlobalNotesPage('omit', signal, page),
   ).catch(() => null);
+  const t = await getTranslations({ locale, namespace: 'globalNotes' });
   return (
-    <NotesPage
-      opening={opening}
-      requestedPage={requestedPage}
-      requestedNetwork={typeof query.network === 'string' ? query.network : ''}
-    />
+    <>
+      <WebpageJsonLd
+        data={pageGraph({
+          locale,
+          path: '/dreps/notes',
+          indexable: true,
+          name: t('title'),
+          inLanguage: locale,
+          mainEntity: opening ? 'none' : null,
+          trail: sectionTrail(t('home'), t('title')),
+        })}
+      />
+      <NotesPage
+        opening={opening}
+        requestedPage={requestedPage}
+        requestedNetwork={
+          typeof query.network === 'string' ? query.network : ''
+        }
+      />
+    </>
   );
 }

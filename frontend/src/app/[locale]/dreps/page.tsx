@@ -29,7 +29,13 @@ export default async function Page({
   const messages = await getRouteMessages(locale, ['learn']);
   return (
     <ScopedMessagesProvider messages={messages}>
-      <WebpageJsonLd data={aboutDrepsData(locale, [t('home'), t('title')])} />
+      <WebpageJsonLd
+        data={aboutDrepsData(locale, {
+          home: t('home'),
+          learn: t('learn'),
+          title: t('title'),
+        })}
+      />
       <AboutDreps />
     </ScopedMessagesProvider>
   );

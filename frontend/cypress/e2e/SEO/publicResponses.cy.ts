@@ -93,6 +93,40 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
     },
   },
   {
+    path: `/en/cardano-governance-actions/${action.record.id}`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/en/cardano-governance-actions/${action.record.id}`,
+      indexable: true,
+    },
+  },
+  {
+    path: `/de/cardano-governance-actions/${action.record.id}`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/de/cardano-governance-actions/${action.record.id}`,
+      indexable: false,
+    },
+  },
+  {
+    path: `/en/dreps/${record.id}/notes/1`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/en/dreps/${record.id}/notes/1`,
+      indexable: true,
+      description: true,
+    },
+  },
+  {
+    path: '/de/cardano-governance-proposals/20',
+    expected: {
+      status: 200,
+      canonical: `${origin}/de/cardano-governance-proposals/20`,
+      indexable: true,
+      description: true,
+    },
+  },
+  {
     path: '/en/dreps/not-a-credential',
     expected: { status: 404, indexable: false },
   },
@@ -160,7 +194,7 @@ function expectNoPublisher(document: Document) {
   expect(JSON.stringify(webpageData(document))).not.to.match(/lido ?nation/i);
 }
 
-const breadcrumbCurrent = 'nav ol li [aria-current="page"]';
+const breadcrumbCurrent = 'nav ol [aria-current="page"]';
 
 // Raw HTML streams page content into hidden containers outside <main>, so
 // compare against the markup rendered beside the JSON-LD script instead.
@@ -195,26 +229,59 @@ function expectedGraph(
   ];
 }
 
+// Every visible level that has an address, in order. The last level is the page
+// itself, so it carries the canonical address.
 function expectedBreadcrumb(root: Element, canonical: string, label: string) {
-  const current = root.querySelector(breadcrumbCurrent);
-  expect(current?.textContent?.trim()).to.equal(label);
-  const home = current?.closest('ol')?.querySelector('a');
-  const homeHref = home?.getAttribute('href');
-  expect(homeHref).to.be.a('string');
+  // A loading page or a phone trail may sit in the same HTML.
+  const current = Array.from(root.querySelectorAll(breadcrumbCurrent)).find(
+    (level) => level.textContent?.trim() === label,
+  );
+  expect(current?.tagName, `breadcrumb ending in ${label}`).to.be.a('string');
+  const links = Array.from(
+    current?.closest('ol')?.querySelectorAll('a') ?? [],
+    (link) => ({
+      name: link.textContent?.trim(),
+      item: new URL(link.getAttribute('href') ?? '', origin).href,
+    }),
+  );
+  expect(links[0]?.item).to.match(/^https:\/\/www\.1694\.io\/[a-z]{2}$/);
   return {
     '@type': 'BreadcrumbList',
     '@id': `${canonical}#breadcrumbs`,
-    itemListElement: [
-      {
+    itemListElement: [...links, { name: label, item: canonical }].map(
+      (level, index) => ({
         '@type': 'ListItem',
-        position: 1,
-        name: home?.textContent?.trim(),
-        item: new URL(homeHref ?? '', origin).href,
-      },
-      { '@type': 'ListItem', position: 2, name: label, item: canonical },
-    ],
+        position: index + 1,
+        ...level,
+      }),
+    ),
   };
 }
+
+// Pages that describe only themselves and their breadcrumb: the last level, how
+// many levels have an address, and the language when the content has one.
+const actionPage = `/en/cardano-governance-actions/${action.record.id}`;
+const directory = {
+  label: english.directory.title,
+  levels: 2,
+  inLanguage: 'en',
+};
+const trails: Record<
+  string,
+  { label: string; levels: number; inLanguage?: string }
+> = {
+  '/en/dreps/list': directory,
+  '/en/dreps/list?page=2&utm_source=regression': directory,
+  [`/en/dreps/${record.id}/notes/1`]: {
+    label: 'Public governance note',
+    levels: 5,
+  },
+  [actionPage]: { label: action.record.title, levels: 3 },
+  '/de/cardano-governance-proposals/20': {
+    label: proposal.record.title,
+    levels: 4,
+  },
+};
 
 function check(path: string, expected: ResponseExpectation) {
   return cy
@@ -383,6 +450,7 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
             ),
           );
         } else if (path === `/en/dreps/${record.id}`) {
+          const canonical = expected.canonical ?? '';
           const id = `${origin}/dreps/${record.lookupId}#drep`;
           const name = document
             .querySelector('[data-profile-frame] h1')
@@ -392,6 +460,12 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
           const link = profile?.querySelector(
             `[data-profile-cards] a[href="https://drep.example/about"]`,
           );
+          const trail = expectedBreadcrumb(
+            document.body,
+            canonical,
+            name ?? '',
+          );
+          expect(trail.itemListElement).to.have.length(3);
           const bio = record.profile.metadata.json_metadata.body.bio;
           expect(
             profile?.querySelector('[data-profile-statements]')?.textContent,
@@ -399,7 +473,13 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
           expect(data).to.deep.equal(
             expectedGraph(
               document,
-              { '@type': 'ProfilePage', name, mainEntity: { '@id': id } },
+              {
+                '@type': 'ProfilePage',
+                name,
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': id },
+              },
+              trail,
               {
                 '@type': 'Person',
                 '@id': id,
@@ -412,6 +492,26 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 // The ipfs:// reference is shown as text, not as a link.
                 sameAs: [link?.getAttribute('href')],
               },
+            ),
+          );
+        } else if (trails[path]) {
+          const { label, levels, inLanguage } = trails[path];
+          const canonical = expected.canonical ?? '';
+          const trail = expectedBreadcrumb(
+            pageRoot(document),
+            canonical,
+            label,
+          );
+          expect(trail.itemListElement).to.have.length(levels);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name: label,
+                ...(inLanguage && { inLanguage }),
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+              },
+              trail,
             ),
           );
         } else {
@@ -533,6 +633,14 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
       });
     });
   }
+  it('publishes no markup on the votes page, which a header keeps out of search', () => {
+    cy.request<string>(
+      `/en/cardano-governance-actions/${action.record.id}/votes`,
+    ).then(({ body, headers }) => {
+      expect(headers['x-robots-tag']).to.contain('noindex');
+      expect(webpageData(parse(body))).to.deep.equal([]);
+    });
+  });
   it('keeps published record content and localized crawlable directory links after hydration', () => {
     cy.visit(`/en/dreps/${record.id}`);
     cy.contains(

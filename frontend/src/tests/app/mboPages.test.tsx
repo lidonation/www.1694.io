@@ -53,7 +53,12 @@ test('directory replaces the placeholder with its absolute title and a catalogue
   });
   expect(metadata.title).toEqual({ absolute: 'MBOs & Groups · 1694.io' });
   expect(metadata.robots).toEqual({ index: false, follow: true });
-  expect(await directory.default()).toBeTruthy();
+  expect(
+    directory.default({
+      params: Promise.resolve({ locale: 'en' }),
+      searchParams: Promise.resolve({}),
+    }),
+  ).toBeTruthy();
 });
 test('detail renders known identities including PRAGMA and rejects unknown slugs rather than selecting another group', async () => {
   const params = Promise.resolve({ locale: 'en', slug: 'pragma' });

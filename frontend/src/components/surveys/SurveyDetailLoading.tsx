@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { BreadcrumbRow } from '@/components/ui/BreadcrumbRow';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { sectionTrail } from '@/lib/pageTrails';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
 
 export function SurveyDetailLoading() {
@@ -14,9 +15,7 @@ export function SurveyDetailLoading() {
       aria-busy="true"
     >
       <BreadcrumbRow>
-        <Breadcrumbs
-          items={[{ label: t('home'), href: '/' }, { label: t('survey') }]}
-        />
+        <Breadcrumbs items={sectionTrail(t('home'), t('survey'))} />
       </BreadcrumbRow>
       <div className="mt-space-8">
         <h1 className="type-title-xl text-text-primary">{t('survey')}</h1>

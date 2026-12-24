@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ProfileTabJsonLd } from '@/components/dreps/profile/ProfileTabJsonLd';
 import {
   profileTabMetadata,
   type ProfileRouteParams,
@@ -8,6 +9,17 @@ export function generateMetadata({ params }: { params: ProfileRouteParams }) {
   return profileTabMetadata(params, 'timeline');
 }
 
-export default function Layout({ children }: { children: ReactNode }) {
-  return children;
+export default function Layout({
+  children,
+  params,
+}: {
+  children: ReactNode;
+  params: ProfileRouteParams;
+}) {
+  return (
+    <>
+      <ProfileTabJsonLd params={params} tab="timeline" />
+      {children}
+    </>
+  );
 }

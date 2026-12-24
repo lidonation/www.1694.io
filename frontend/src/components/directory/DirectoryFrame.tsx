@@ -7,6 +7,7 @@ import { BreadcrumbNoticeFrame } from '@/components/ui/BreadcrumbRow';
 import { cx, focusRing } from '@/components/ui/classes';
 import DirectoryToolbar from '@/components/molecules/DirectoryToolbar';
 import { Link } from '@/navigation';
+import { sectionTrail } from '@/lib/pageTrails';
 
 export function DirectoryFrame({
   children,
@@ -32,10 +33,10 @@ export function DirectoryFrame({
       className="text-text-primary gap-space-6 py-space-6 flex min-w-0 flex-col"
       trail={
         <Breadcrumbs
-          items={[
-            { label: content?.home ?? t('home'), href: '/' },
-            { label: content?.title ?? t('title') },
-          ]}
+          items={sectionTrail(
+            content?.home ?? t('home'),
+            content?.title ?? t('title'),
+          )}
         />
       }
     >

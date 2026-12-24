@@ -1,5 +1,10 @@
+import type { EntityProfileResult } from '@/lib/entityProfile';
 import type { Metadata } from 'next';
 import { permanentRedirect } from 'next/navigation';
+import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
+import { pageGraph } from '@/lib/webpageStructuredData';
+import { entityTrail } from '@/lib/pageTrails';
+import { getTranslations } from 'next-intl/server';
 import { EntityProfileClient } from '@/components/entities/EntityProfileClient';
 import {
   entityPageFrame,
@@ -14,7 +19,6 @@ import {
   metaDescription,
   publicOgMetadata,
   publicRouteMetadata,
-  type PublicMetadataPath,
 } from '@/lib/publicMetadata';
 import { entityClaimsEnabled } from '@/lib/entityClaimFeature';
 import type { Locale } from '@/constants/locales';
@@ -48,7 +52,7 @@ export async function entityTabMetadata(
   // Owner tabs keep the frame's noindex.
   const route = publicRouteMetadata(
     locale as Locale,
-    entityPath(profile.slug, tab) as PublicMetadataPath,
+    entityPath(profile.slug, tab),
     { query: '', indexable: publicTab },
   );
   return {
@@ -90,6 +94,25 @@ export async function entityFormMetadata(
   };
 }
 
+async function entityTabGraph(
+  locale: Locale,
+  result: EntityProfileResult,
+  tab: EntityProfileTab,
+) {
+  if (result.status !== 'found') return null;
+  const t = await getTranslations({ locale, namespace: 'entityProfile' });
+  const name = result.value.identity.name.value;
+  return pageGraph({
+    locale,
+    path: entityPath(result.value.slug, tab),
+    indexable: isIndexableEntityPage(tab),
+    name,
+    inLanguage: null,
+    mainEntity: 'none',
+    trail: entityTrail(t, name),
+  });
+}
+
 /** A public entity tab: a retired alias moves to the same tab on its slug. */
 export async function renderEntityTab(
   params: EntityTabParams,
@@ -100,11 +123,16 @@ export async function renderEntityTab(
   if (result.status === 'moved')
     permanentRedirect(`/${locale}${entityPath(result.slug, tab)}`);
   return (
-    <EntityProfileClient
-      slug={slug}
-      seed={result}
-      tab={tab}
-      claimsEnabled={await entityClaimsEnabled()}
-    />
+    <>
+      <WebpageJsonLd
+        data={await entityTabGraph(locale as Locale, result, tab)}
+      />
+      <EntityProfileClient
+        slug={slug}
+        seed={result}
+        tab={tab}
+        claimsEnabled={await entityClaimsEnabled()}
+      />
+    </>
   );
 }
