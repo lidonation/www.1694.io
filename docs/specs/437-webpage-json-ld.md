@@ -1,4 +1,4 @@
-# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #828)
+# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #828)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
@@ -22,7 +22,8 @@ a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
   the page uses the canonical address with a fragment (`#breadcrumbs`). The site
   is `<origin>/#website`. A document published elsewhere uses its source address.
   A DRep is `<origin>/dreps/<CIP-105 ID>#drep` in every language: use
-  `drepNodeId()` wherever a page refers to one.
+  `drepNodeId()` wherever a page refers to one. A treasury-funded entity is
+  `<origin>/cardano-treasury-funded-entities/<slug>#entity`: use `entityNodeId()`.
 - G4: emit nothing on a noindex page, after a failed read, for a missing record
   or for an unverified identity. Pass the route's own index decision as
   `indexable`, and pass `mainEntity: null` for the other three. An undefined
@@ -62,7 +63,8 @@ no `sameAs` until an official social profile is supplied.
 | DRep profile, other tabs | `WebPage`, `BreadcrumbList` | not stated |
 | Public DRep note | `WebPage`, `BreadcrumbList` | the note's language, when known |
 | Governance action | `WebPage`, `BreadcrumbList`, `CreativeWork` | none, written by the submitter |
-| Budget proposal, survey, entity and entity record | `WebPage`, `BreadcrumbList` | not stated |
+| Funded entity, Profile tab | `WebPage`, `BreadcrumbList`, `Organization`, `Project` or `Person` | not stated |
+| Budget proposal, survey and entity record | `WebPage`, `BreadcrumbList` | not stated |
 | Group | `WebPage`, `BreadcrumbList` | `en`, the language of the record |
 
 ## Breadcrumbs (#822)
@@ -109,6 +111,20 @@ Every indexable page that shows a trail publishes it as a `BreadcrumbList`.
 - `ProfileTabJsonLd` renders the markup inside `Suspense`, so opening a tab from
   another one never waits for the lookup. The markup is still in the raw HTML.
 - Only the Profile tab describes the DRep. Another page refers to it by `@id`.
+
+## Treasury-funded entities (#826)
+
+`entitySubject()` in `frontend/src/lib/entityStructuredData.ts` builds the entity.
+
+- The type follows the recorded kind: `Person` for a person, `Project` for an open
+  source project and `Organization` for every other kind.
+- The logo comes from `entityLogo()` only, as an `ImageObject` with the address of
+  the light theme logo. It is `logo`, or `image` for a person, because schema.org
+  has no logo for one.
+- `url` is the website. `sameAs` lists the X, GitHub and forum links.
+- Never publish wallet addresses, claim status or fund figures.
+- Only the Profile tab describes the entity. The Record tab describes itself. The
+  owner, claim and dispute pages are not indexed and publish nothing.
 
 ## List search (#824)
 
@@ -157,8 +173,9 @@ decision, so Preview shows the same markup as production and can be checked ther
 
 Tests, under `frontend/`: the builder in
 `src/tests/lib/webpageStructuredData.test.ts`, DRep profiles in
-`src/tests/lib/drepStructuredData.test.ts`, governance actions in
-`src/tests/lib/governanceActionStructuredData.test.ts` and
+`src/tests/lib/drepStructuredData.test.ts`, entities in
+`src/tests/lib/entityStructuredData.test.ts` and `entityPages.test.ts`, governance
+actions in `src/tests/lib/governanceActionStructuredData.test.ts` and
 `src/tests/app/governanceActionRoutes.test.tsx`, the script escaping in
 `src/tests/components/WebpageJsonLd.test.tsx`, and the raw HTML against the
 visible page and canonical in `cypress/e2e/SEO/publicResponses.cy.ts`. Every page

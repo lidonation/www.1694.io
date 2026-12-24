@@ -17,6 +17,8 @@ const alternates = (path: string) =>
   locales.map((locale) => [locale, `${origin}/${locale}${path}`]);
 const parse = (html: string) =>
   new DOMParser().parseFromString(html, 'text/html');
+const describedEntity = '/cardano-treasury-funded-entities/kijani-described';
+const entityRecord = '/en/cardano-treasury-funded-entities/kijani-labs/record';
 const cases: { path: string; expected: ResponseExpectation }[] = [
   {
     path: '/en?utm_source=regression',
@@ -127,6 +129,27 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
       indexable: true,
       description: true,
     },
+  },
+  {
+    path: `/de${describedEntity}`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/de${describedEntity}`,
+      indexable: true,
+      description: true,
+    },
+  },
+  {
+    path: entityRecord,
+    expected: {
+      status: 200,
+      canonical: `${origin}${entityRecord}`,
+      indexable: true,
+    },
+  },
+  {
+    path: '/en/cardano-treasury-funded-entities/kijani-labs/dispute',
+    expected: { status: 200, indexable: false },
   },
   {
     path: '/en/dreps/not-a-credential',
@@ -284,6 +307,7 @@ const trails: Record<
     label: proposal.record.title,
     levels: 4,
   },
+  [entityRecord]: { label: 'Kijani Labs', levels: 3 },
 };
 
 function check(path: string, expected: ResponseExpectation) {
@@ -494,6 +518,56 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 identifier: record.id,
                 // The ipfs:// reference is shown as text, not as a link.
                 sameAs: [link?.getAttribute('href')],
+              },
+            ),
+          );
+        } else if (path === `/de${describedEntity}`) {
+          const canonical = expected.canonical ?? '';
+          const id = `${origin}${describedEntity}#entity`;
+          // The logo sits beside the heading, the rest in the Identity section.
+          const heading = document.querySelector('h1[translate="no"]');
+          const name = heading?.textContent?.trim();
+          const logo = heading
+            ?.closest('header')
+            ?.querySelector('[data-entity-tile="logo"]')
+            ?.getAttribute('src');
+          const identity = document.querySelector(
+            '[data-entity-section="identity"]',
+          );
+          const [website, ...profiles] = Array.from(
+            identity?.querySelectorAll('a') ?? [],
+            (link) => link.getAttribute('href'),
+          );
+          const trail = expectedBreadcrumb(
+            document.body,
+            canonical,
+            name ?? '',
+          );
+          expect(trail.itemListElement).to.have.length(3);
+          expect(logo).to.be.a('string');
+          expect(profiles).to.have.length(2);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name,
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': id },
+              },
+              trail,
+              {
+                '@type': 'Organization',
+                '@id': id,
+                name,
+                description: identity
+                  ?.querySelector('p[lang="und"]')
+                  ?.textContent?.trim(),
+                logo: {
+                  '@type': 'ImageObject',
+                  url: new URL(logo ?? '', origin).href,
+                },
+                url: website,
+                sameAs: profiles,
               },
             ),
           );
