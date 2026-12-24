@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
+import type { BreadcrumbItem } from '@/components/ui/navigation.types';
 import {
   aboutDrepsData,
   cipReaderData,
@@ -37,12 +38,21 @@ test('a page graph links the page to its site, breadcrumb and subject', () => {
   const trail = {
     '@type': 'BreadcrumbList',
     '@id': `${surveyUrl}#breadcrumbs`,
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Startseite',
+        item: 'https://www.1694.io/de',
+      },
+      { '@type': 'ListItem', position: 2, name: 'Umfrage', item: surveyUrl },
+    ],
   };
   expect(
     pageGraph({
       ...page,
       isPartOf: site,
-      breadcrumb: trail,
+      trail: [{ label: 'Startseite', href: '/' }, { label: 'Umfrage' }],
       mainEntity: survey,
     }),
   ).toEqual({
@@ -69,6 +79,7 @@ test('a page graph omits unknown fields and keeps false and zero', () => {
   const graph = pageGraph({
     ...page,
     inLanguage: null,
+    trail: [],
     mainEntity: {
       ...survey,
       description: '',
@@ -160,6 +171,82 @@ test('a page without a subject says so and is still described', () => {
   ]);
 });
 
+type Level = { position: number; name: string; item: string };
+const levels = (trail: BreadcrumbItem[], query?: string) =>
+  (
+    pageGraph({ ...page, query, trail, mainEntity: 'none' })?.['@graph'].find(
+      (node) => node['@type'] === 'BreadcrumbList',
+    )?.itemListElement as Level[] | undefined
+  )?.map(({ position, name, item }) => [
+    position,
+    name,
+    item.replace('https://www.1694.io', ''),
+  ]);
+const home = { label: 'Startseite', href: '/' };
+
+test('a trail of any depth keeps its order, names and links', () => {
+  const current = '/de/cardano-governance-surveys/s1';
+  expect(levels([home, { label: 'A' }])).toEqual([
+    [1, 'Startseite', '/de'],
+    [2, 'A', current],
+  ]);
+  expect(levels([home, { label: 'A', href: '/a' }, { label: 'B' }])).toEqual([
+    [1, 'Startseite', '/de'],
+    [2, 'A', '/de/a'],
+    [3, 'B', current],
+  ]);
+  expect(
+    levels([
+      home,
+      { label: 'A', href: '/a' },
+      { label: 'B', href: '/a?group=b&cycle=c' },
+      { label: 'C' },
+    ]),
+  ).toEqual([
+    [1, 'Startseite', '/de'],
+    [2, 'A', '/de/a'],
+    [3, 'B', '/de/a?group=b&cycle=c'],
+    [4, 'C', current],
+  ]);
+});
+
+test('a level without a page or a name is left out and the rest renumbered', () => {
+  const trail = [
+    home,
+    { label: 'Unlinked' },
+    { label: ' ', href: '/nameless' },
+    { label: 'A', href: '/a' },
+    { label: 'B' },
+  ];
+  expect(levels(trail)?.map(([position, name]) => [position, name])).toEqual([
+    [1, 'Startseite'],
+    [2, 'A'],
+    [3, 'B'],
+  ]);
+  // One level is not a trail, so neither the list nor a reference is published.
+  expect(
+    pageGraph({
+      ...page,
+      trail: [{ label: 'Unlinked' }, { label: 'B' }],
+      mainEntity: 'none',
+    })?.['@graph'],
+  ).toStrictEqual([
+    {
+      '@type': 'WebPage',
+      '@id': surveyUrl,
+      url: surveyUrl,
+      name: 'A survey',
+      inLanguage: 'en',
+    },
+  ]);
+});
+
+test('a page without a name of its own publishes no trail', () => {
+  // Otherwise the trail would end at the parent, as if the page were its list.
+  const trail = [home, { label: 'A', href: '/a' }, { label: ' ' }];
+  expect(levels(trail)).toBeUndefined();
+});
+
 const lidoNation = {
   '@type': 'Organization',
   '@id': 'https://www.lidonation.com/#organization',
@@ -167,6 +254,24 @@ const lidoNation = {
   url: 'https://www.lidonation.com',
   logo: 'https://www.lidonation.com/img/llogo-transparent.png',
 };
+
+test('an indexed variant of a page is described at its own address', () => {
+  const graph = pageGraph({
+    ...page,
+    query: 'page=2',
+    trail: [home, { label: 'A' }],
+    mainEntity: 'none',
+  })?.['@graph'];
+  expect(graph?.[0]).toMatchObject({
+    '@id': `${surveyUrl}?page=2`,
+    breadcrumb: { '@id': `${surveyUrl}?page=2#breadcrumbs` },
+  });
+  expect(levels([home, { label: 'A' }], 'page=2')?.[1]).toEqual([
+    2,
+    'A',
+    '/de/cardano-governance-surveys/s1?page=2',
+  ]);
+});
 
 test('the home graph keeps one site identity on the configured origin', () => {
   vi.stubEnv('SITE_ORIGIN', 'https://canonical.example');
@@ -194,7 +299,11 @@ test('the home graph keeps one site identity on the configured origin', () => {
 test('About DReps describes the localized page and its breadcrumb', () => {
   const url = 'https://www.1694.io/de/dreps';
   expect(
-    aboutDrepsData('de', ['Startseite', 'Über DReps'])?.['@graph'],
+    aboutDrepsData('de', {
+      home: 'Startseite',
+      learn: 'Lernen',
+      title: 'Über DReps',
+    })?.['@graph'],
   ).toEqual([
     {
       '@type': 'WebPage',
@@ -223,19 +332,23 @@ test('About DReps describes the localized page and its breadcrumb', () => {
 });
 
 test('the CIP reader describes the English document in every locale', () => {
-  const graph = cipReaderData('de', 'Startseite', {
-    kind: 'ready',
-    stale: false,
-    document: {
-      markdown: '',
-      title: 'Governance',
-      status: 'Active',
-      created: '2022-11-18',
-      commit: 'abc1234',
-      changedAt: '2026-12-01T10:00:00Z',
-      fetchedAt: '2026-12-02T10:00:00Z',
+  const graph = cipReaderData(
+    'de',
+    { home: 'Startseite', learn: 'Lernen' },
+    {
+      kind: 'ready',
+      stale: false,
+      document: {
+        markdown: '',
+        title: 'Governance',
+        status: 'Active',
+        created: '2022-11-18',
+        commit: 'abc1234',
+        changedAt: '2026-12-01T10:00:00Z',
+        fetchedAt: '2026-12-02T10:00:00Z',
+      },
     },
-  });
+  );
   const [webpage, trail, article] = graph?.['@graph'] ?? [];
   expect(webpage).toMatchObject({
     name: CIP_NAME,
@@ -258,5 +371,7 @@ test('the CIP reader describes the English document in every locale', () => {
   });
   // The document is not published by the organisation behind 1694.io.
   expect(JSON.stringify(graph)).not.toContain('lidonation.com');
-  expect(cipReaderData('en', 'Home', { kind: 'error' })).toBeNull();
+  expect(
+    cipReaderData('en', { home: 'Home', learn: 'Learn' }, { kind: 'error' }),
+  ).toBeNull();
 });

@@ -2,7 +2,7 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import Page from '@/app/[locale]/cardano-governance-proposals/page';
-import { NextIntlClientProvider } from 'next-intl';
+import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import catalogue from '../../../backend/src/funding-groups/data/catalogue.json';
 import fixture from '../../cypress/fixtures/cycle-proposal-list.json';
@@ -14,6 +14,10 @@ import { proposalListMetadata } from '@/lib/proposalMetadata';
 vi.mock('@/constants/urls', () => ({
   urls: { baseServerUrl: 'https://api.example/base' },
   CONFIGURED_NETWORK: 'preview',
+}));
+vi.mock('next-intl/server', () => ({
+  getTranslations: async () =>
+    createTranslator({ locale: 'en', messages, namespace: 'proposalFrame' }),
 }));
 const navigation = vi.hoisted(() => ({
   address: 'group=intersect&cycle=2025-cardano-budget',
@@ -62,6 +66,7 @@ test.each([
       <QueryClientProvider client={new QueryClient()}>
         <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>
           {await Page({
+            params: Promise.resolve({ locale: 'en' }),
             searchParams: Promise.resolve(
               Object.fromEntries(new URLSearchParams(query)),
             ),

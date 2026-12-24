@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/constants/locales';
-import type { ActionFrameLabels } from '@/components/governance/GovernanceActionFrame';
+import type { ActionFrameLabels } from './pageTrails';
 import {
   getGovernanceAction,
   getGovernanceActionVotes,

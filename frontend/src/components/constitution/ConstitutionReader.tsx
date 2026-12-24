@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { useConstitutionReaderTranslations } from '@/lib/constitutionReaderMessages';
 import { CipRetryButton } from '@/components/1694.io/CipRetryButton';
 import { ReaderFrame } from '@/components/learn/ReaderFrame';
+import { learnTrail } from '@/lib/pageTrails';
 import TableOfContents from '@/components/molecules/table-of-contents';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
@@ -70,11 +71,11 @@ export function ConstitutionReader({
       className="constitution-reader"
       title={t('title')}
       lead={t('lead')}
-      breadcrumbs={[
-        { label: translate('shell.home'), href: '/' },
-        { label: translate('cipReader.learn') },
-        { label: translate('shell.constitution') },
-      ]}
+      breadcrumbs={learnTrail(
+        translate('shell.home'),
+        translate('cipReader.learn'),
+        translate('shell.constitution'),
+      )}
       header={
         <>
           <div className="flex flex-wrap gap-2">

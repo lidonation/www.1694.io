@@ -21,6 +21,13 @@ export function authoredProfileName(drep: SingleDRep): string {
   return nameText(authoredNameSource(drep));
 }
 
+/** A name whose metadata hash does not match, shown with an Unverified badge. */
+export function unverifiedProfileName(drep: SingleDRep): string | undefined {
+  if (isVotingOptionView(drep.view) || authoredProfileName(drep))
+    return undefined;
+  return drep.unverified_name?.trim() || undefined;
+}
+
 export function publicProfileName(
   drep: SingleDRep,
   noName: string,

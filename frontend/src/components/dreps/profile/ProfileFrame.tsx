@@ -7,7 +7,6 @@ import { useTranslations } from 'next-intl';
 import { createContext, useCallback, useRef, type ReactNode } from 'react';
 import type { ProfileOverviewChrome } from '@/components/profiles/DRepProfile';
 import UnknownDRep from '@/app/[locale]/dreps/[drepid]/not-found';
-import { headerDestinations as routes } from '@/components/layout/header.types';
 import { Alert } from '@/components/ui/Alert';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { BreadcrumbNoticeFrame } from '@/components/ui/BreadcrumbRow';
@@ -22,7 +21,9 @@ import {
   authoredProfileName,
   profileNameLanguage,
   publicProfileName,
+  unverifiedProfileName,
 } from '@/lib/profileIdentity';
+import { profileTrail } from '@/lib/pageTrails';
 import { isVotingOptionView } from '@/lib/drepDisplay';
 import { StableHandleSlot } from '@/components/molecules/StableHandleSlot';
 import { parseDisplayHandle } from '@/components/ui/ADAHandleChip';
@@ -95,10 +96,9 @@ export function ProfileFrame({
       : dRep || ({ view: drepId } as SingleDRep);
   const language = profileNameLanguage(resolvedDRep);
   const authored = authoredProfileName(resolvedDRep);
-  const unverifiedName =
-    lookup && !authored
-      ? dRep?.unverified_name?.trim() || undefined
-      : undefined;
+  const unverifiedName = lookup
+    ? unverifiedProfileName(resolvedDRep)
+    : undefined;
   const name =
     unverifiedName ??
     publicProfileName(resolvedDRep, profileText('noName'), {
@@ -155,19 +155,15 @@ export function ProfileFrame({
       className="text-text-primary gap-space-5 py-space-6 flex min-w-0 flex-col"
       trail={
         <Breadcrumbs
-          items={[
-            { label: system('home'), href: routes.home },
-            {
-              label: system('dreps'),
-              href: directory.href,
-              onClick: directory.onClick,
-            },
+          items={profileTrail(
+            system,
             {
               label: trailHandle ?? name,
               // zxx: no linguistic content, so translators leave the handle alone.
               sourceLanguage: trailHandle === undefined ? language : 'zxx',
             },
-          ]}
+            directory,
+          )}
         />
       }
     >

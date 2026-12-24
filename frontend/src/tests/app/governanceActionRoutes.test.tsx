@@ -382,7 +382,9 @@ test('client route misses are not a successful empty action shell', async () => 
   vi.mocked(getGovernanceActionDetail).mockResolvedValue({ kind: 'not-found' });
   const params = Promise.resolve({ locale: 'en' as const, id });
   const page = await action.default({ params });
-  expect(page.props).toMatchObject({ result: { kind: 'not-found' }, id });
+  const [structuredData, read] = page.props.children;
+  expect(structuredData.props.data).toBeNull();
+  expect(read.props).toMatchObject({ result: { kind: 'not-found' }, id });
   await expect(
     votes.default({ params, searchParams: Promise.resolve({}) }),
   ).rejects.toThrow('NOT_FOUND');

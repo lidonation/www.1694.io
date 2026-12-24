@@ -1,6 +1,6 @@
-import { headerDestinations } from '@/components/layout/header.types';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { BreadcrumbRow } from '@/components/ui/BreadcrumbRow';
+import { sectionTrail } from '@/lib/pageTrails';
 
 /** Home › Surveys, then the page title, as the action list frames its page. */
 export function SurveyListFrame({
@@ -13,12 +13,7 @@ export function SurveyListFrame({
   return (
     <div className="pt-space-6 pb-space-3" data-survey-frame="list">
       <BreadcrumbRow>
-        <Breadcrumbs
-          items={[
-            { label: home, href: headerDestinations.home },
-            { label: title },
-          ]}
-        />
+        <Breadcrumbs items={sectionTrail(home, title)} />
       </BreadcrumbRow>
       <h1 className="type-title-xl text-text-primary mt-space-8 break-words">
         {title}

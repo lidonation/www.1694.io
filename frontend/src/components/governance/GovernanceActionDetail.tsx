@@ -10,10 +10,9 @@ import { useExternalLinkName } from '@/components/ui/ExternalLink';
 import { handleCopyText } from '@/lib/utils';
 import { longDateValue } from '@/lib/valueFormatters';
 import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
-import {
-  GovernanceActionFrame,
-  type ActionFrameLabels,
-} from './GovernanceActionFrame';
+import { shownActionTitle } from '@/lib/governanceActionTitle';
+import type { ActionFrameLabels } from '@/lib/pageTrails';
+import { GovernanceActionFrame } from './GovernanceActionFrame';
 import { ActionId } from './ActionId';
 import { VotingCenterCta } from './VotingCenterCta';
 import { ActionSentiment } from '@/components/votingCenter/ActionSentiment';
@@ -63,6 +62,7 @@ export function GovernanceActionDetail({
   );
   const submissionDate =
     longDateValue(record.submissionDate, locale) ?? t('dateUnavailable');
+  const shownTitle = shownActionTitle(record);
   const badges = (
     <div
       className="gap-space-2 mt-space-6 flex flex-wrap items-center"
@@ -89,14 +89,8 @@ export function GovernanceActionDetail({
     >
       <GovernanceActionFrame
         kind="action"
-        title={
-          record.anchor.state === 'unreachable'
-            ? reference('titleUnavailable')
-            : record.title || reference('titleUnavailable')
-        }
-        actionTitle={
-          record.anchor.state === 'unreachable' ? null : record.title
-        }
+        title={shownTitle || reference('titleUnavailable')}
+        actionTitle={shownTitle}
         labels={labels}
         beforeTitle={badges}
         aside={

@@ -1,12 +1,16 @@
 import { getTranslations } from 'next-intl/server';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import type { Locale } from '@/constants/locales';
 import { loadProposalDetail } from '@/services/requests/getProposalDetail';
 import {
   canonicalProposalId,
   normalizeProposalRouteId,
 } from '@/lib/proposalDetail';
-import { proposalDetailMetadata } from '@/lib/proposalMetadata';
+import {
+  proposalDetailGraph,
+  proposalDetailMetadata,
+} from '@/lib/proposalMetadata';
+import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
 import { getOgImageHash } from '@/services/requests/ogImages';
 
 export async function generateMetadata({
@@ -25,6 +29,31 @@ export async function generateMetadata({
   return proposalDetailMetadata(locale, id, detail, t('proposal'), hash);
 }
 
-export default function Layout({ children }: { children: ReactNode }) {
-  return children;
+async function DetailJsonLd({
+  params,
+}: {
+  params: Promise<{ locale: Locale; id: string }>;
+}) {
+  const { locale, id: routeId } = await params;
+  const id = normalizeProposalRouteId(routeId);
+  const detail = await loadProposalDetail(id);
+  return <WebpageJsonLd data={await proposalDetailGraph(locale, id, detail)} />;
+}
+
+export default function Layout({
+  children,
+  params,
+}: {
+  children: ReactNode;
+  params: Promise<{ locale: Locale; id: string }>;
+}) {
+  return (
+    <>
+      {/* Read behind its own boundary, so the loading page still shows first. */}
+      <Suspense fallback={null}>
+        <DetailJsonLd params={params} />
+      </Suspense>
+      {children}
+    </>
+  );
 }

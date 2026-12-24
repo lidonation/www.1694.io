@@ -9,6 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { entityTrail } from '@/lib/pageTrails';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import {
@@ -571,17 +572,8 @@ export function EntityProfile({
 }) {
   const t = useProfileTranslations();
   const profile = result.status === 'found' ? result.value : undefined;
-  const crumbs: { label: string; href?: string }[] = [
-    { label: t('home'), href: '/' },
-  ];
+  const missing = result.status === 'not-found' && !loading;
   const asked = profile?.identity.name.value ?? slug;
-  if ((result.status === 'not-found' && !loading) || !asked)
-    crumbs.push({ label: t('directory') });
-  else
-    crumbs.push(
-      { label: t('directory'), href: entityDirectoryPath },
-      { label: asked },
-    );
   let state: string = result.status;
   if (loading) state = 'loading';
   return (
@@ -589,7 +581,7 @@ export function EntityProfile({
       className="base_container text-text-primary py-space-6 gap-space-6 flex min-w-0 flex-col wrap-anywhere"
       data-entity-state={state}
     >
-      <Breadcrumbs items={crumbs} />
+      <Breadcrumbs items={entityTrail(t, missing ? undefined : asked)} />
       {loading && (
         <>
           <h1 className="sr-only">{t('loading')}</h1>

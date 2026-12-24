@@ -36,6 +36,7 @@ import {
   rememberGlobalNotesPosition,
   globalNotesDetailHref,
 } from '@/lib/globalNotesNavigation';
+import { sectionTrail } from '@/lib/pageTrails';
 import { NoteListCard } from './NoteListCard';
 
 const control = cx(
@@ -72,6 +73,7 @@ export function GlobalNotesContent({
 }) {
   const t = useTranslations('globalNotes');
   const ui = useTranslations('ui');
+  const [home, current] = sectionTrail(t('home'), t('title'));
   const renderContent = () => {
     if (failed)
       return (
@@ -157,14 +159,14 @@ export function GlobalNotesContent({
         <ol className="type-body-small flex flex-wrap items-center gap-2">
           <li>
             <Link
-              href="/"
+              href={home.href ?? '/'}
               className={cx('text-action-primary hover:underline', focusRing)}
             >
-              {t('home')}
+              {home.label}
             </Link>
           </li>
           <li aria-hidden="true">›</li>
-          <li aria-current="page">{t('title')}</li>
+          <li aria-current="page">{current.label}</li>
         </ol>
       </nav>
       <div className="mx-auto flex w-full max-w-[852px] min-w-0 flex-col gap-6 min-[1536px]:max-w-[1092px]">

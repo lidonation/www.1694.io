@@ -1,6 +1,9 @@
 import { Suspense, use } from 'react';
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/constants/locales';
+import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
+import { pageGraph } from '@/lib/webpageStructuredData';
+import { actionTrail, type ActionFrameLabels } from '@/lib/pageTrails';
 import { OnChainActionList } from '@/components/governance/OnChainActionList';
 import { readActionList } from '@/lib/onChainActionPage';
 import { actionListCanonical } from '@/lib/onChainActionList';
@@ -15,6 +18,24 @@ import {
 import { actionListDroppedValues } from '@/lib/actionListDroppedValues';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 
+type ListInput = ReturnType<typeof parseActionListParams>;
+
+/** The address of the list variant, and whether it may be indexed. */
+async function listVariant(locale: Locale, { state, dropped }: ListInput) {
+  const variant = actionListCanonical(state);
+  const result = await readActionList(variant.query);
+  return {
+    ...variant,
+    indexable:
+      variant.indexable &&
+      dropped.length === 0 &&
+      locale === 'en' &&
+      result.kind === 'ok' &&
+      result.data.data.length > 0 &&
+      state.page <= result.data.totalPages,
+  };
+}
+
 type Props = {
   params: Promise<{ locale: Locale }>;
   searchParams: Promise<ActionSearchParams>;
@@ -25,23 +46,41 @@ export async function generateMetadata({ params, searchParams }: Props) {
     locale,
     namespace: 'governanceActionRoutes',
   });
-  const input = await searchParams;
-  const { state, dropped } = parseActionListParams(input);
-  const variant = actionListCanonical(state);
-  const result = await readActionList(variant.query);
+  const input = parseActionListParams(await searchParams);
   return {
     title: t('listTitle'),
-    ...publicRouteMetadata(locale, '/cardano-governance-actions', {
-      ...variant,
-      indexable:
-        variant.indexable &&
-        dropped.length === 0 &&
-        locale === 'en' &&
-        result.kind === 'ok' &&
-        result.data.data.length > 0 &&
-        state.page <= result.data.totalPages,
-    }),
+    ...publicRouteMetadata(
+      locale,
+      '/cardano-governance-actions',
+      await listVariant(locale, input),
+    ),
   };
+}
+
+async function ListJsonLd({
+  locale,
+  input,
+  title,
+  labels,
+}: {
+  locale: Locale;
+  input: ListInput;
+  title: string;
+  labels: ActionFrameLabels;
+}) {
+  return (
+    <WebpageJsonLd
+      data={pageGraph({
+        locale,
+        path: '/cardano-governance-actions',
+        ...(await listVariant(locale, input)),
+        name: title,
+        inLanguage: locale,
+        mainEntity: 'none',
+        trail: actionTrail({ kind: 'list', labels }),
+      })}
+    />
+  );
 }
 
 function ListSource({ read }: { read: ReturnType<typeof readActionList> }) {
@@ -66,6 +105,14 @@ export default async function Page({ params, searchParams }: Props) {
   ]);
   return (
     <>
+      <Suspense fallback={null}>
+        <ListJsonLd
+          locale={locale}
+          input={{ state, dropped }}
+          title={t('listTitle')}
+          labels={labels}
+        />
+      </Suspense>
       <GovernanceActionFrame
         kind="list"
         title={t('listTitle')}

@@ -12,6 +12,11 @@ import {
   publicOgMetadata,
   publicOrigin,
 } from '@/lib/publicMetadata';
+import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
+import { pageGraph } from '@/lib/webpageStructuredData';
+import { actionTrail } from '@/lib/pageTrails';
+import { shownActionTitle } from '@/lib/governanceActionTitle';
+import type { ActionRead } from '@/services/requests/governanceActions.contract';
 import { getOgImageHash } from '@/services/requests/ogImages';
 import { governanceActionPath } from '@/lib/governanceActionRoute';
 import { GovernanceActionError } from '@/components/governance/GovernanceActionError';
@@ -21,6 +26,10 @@ import {
   actionPathSegment,
   loadWhoVoted,
 } from '@/lib/governanceActionPage';
+
+// A found action is public content; English is the listed language.
+const isIndexed = (locale: Locale, kind: ActionRead<unknown>['kind']) =>
+  kind === 'ok' && locale === 'en';
 
 type Props = { params: Promise<{ locale: Locale; id: string }> };
 export async function generateMetadata({ params }: Props) {
@@ -51,8 +60,7 @@ export async function generateMetadata({ params }: Props) {
     }
   }
   const metadata = actionFrameMetadata(locale, title, actionPathSegment(id));
-  // A found action is public content; English is the listed language.
-  if (action.kind === 'ok' && locale === 'en')
+  if (isIndexed(locale, action.kind))
     metadata.robots = { index: true, follow: true };
   if (action.kind === 'ok' && action.data.anchor.state === 'match') {
     const description = metaDescription(action.data.anchor.abstract);
@@ -82,24 +90,39 @@ export default async function Page({ params }: Props) {
     permanentRedirect(`/${locale}${governanceActionPath}/${canonical}`);
   const result = await readActionDetail(canonical);
   const labels = await actionFrameLabels(locale);
+  const actionTitle =
+    result.kind === 'ok' ? shownActionTitle(result.data) : null;
   return (
-    <GovernanceActionPageRead
-      key={canonical}
-      id={id}
-      result={result}
-      whoVoted={
-        result.kind === 'ok' ? (
-          <Suspense>
-            <DeferredWhoVotedCard
-              actionId={canonical}
-              read={loadWhoVoted(result.data)}
-            />
-          </Suspense>
-        ) : undefined
-      }
-      network={CONFIGURED_NETWORK}
-      labels={labels}
-      copyUrl={`${publicOrigin()}/${locale}${governanceActionPath}/${canonical}`}
-    />
+    <>
+      <WebpageJsonLd
+        data={pageGraph({
+          locale,
+          path: `${governanceActionPath}/${canonical}`,
+          indexable: isIndexed(locale, result.kind),
+          name: actionTitle,
+          inLanguage: null,
+          mainEntity: 'none',
+          trail: actionTrail({ kind: 'action', labels, actionTitle }),
+        })}
+      />
+      <GovernanceActionPageRead
+        key={canonical}
+        id={id}
+        result={result}
+        whoVoted={
+          result.kind === 'ok' ? (
+            <Suspense>
+              <DeferredWhoVotedCard
+                actionId={canonical}
+                read={loadWhoVoted(result.data)}
+              />
+            </Suspense>
+          ) : undefined
+        }
+        network={CONFIGURED_NETWORK}
+        labels={labels}
+        copyUrl={`${publicOrigin()}/${locale}${governanceActionPath}/${canonical}`}
+      />
+    </>
   );
 }

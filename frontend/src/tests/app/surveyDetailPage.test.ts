@@ -65,6 +65,9 @@ test('links the survey OG image by its latest stored hash', async () => {
   expect(metadata).toMatchObject({
     title: TITLE,
     description: survey.description,
+    alternates: {
+      canonical: `https://www.1694.io/en/cardano-governance-surveys/${TX}/3`,
+    },
     openGraph: {
       title: TITLE,
       type: 'article',
@@ -106,7 +109,9 @@ test('falls back to the verified off-chain title, then the untitled label', asyn
 test('gives a missing, unavailable or malformed survey no object card', async () => {
   vi.mocked(getOgImageHash).mockResolvedValue(HASH);
   vi.mocked(readSurvey).mockResolvedValueOnce({ kind: 'not-found' });
-  expect(await page.generateMetadata(params())).not.toHaveProperty('openGraph');
+  expect(await page.generateMetadata(params())).toEqual({
+    title: expect.any(String),
+  });
   vi.mocked(readSurvey).mockResolvedValueOnce({ kind: 'unavailable' });
   expect(await page.generateMetadata(params())).not.toHaveProperty('openGraph');
   vi.mocked(getOgImageHash).mockClear();

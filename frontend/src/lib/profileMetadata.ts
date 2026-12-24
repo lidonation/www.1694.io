@@ -12,6 +12,7 @@ import {
   publicProfileName,
 } from './profileIdentity';
 import { drepSubject } from './drepStructuredData';
+import { profileTrail } from './pageTrails';
 import { pageGraph } from './webpageStructuredData';
 import { siteTitle } from './brandMetadata';
 import { profileDisplayName, isVotingOptionView } from './drepDisplay';
@@ -26,6 +27,41 @@ export const loadPublicDRep = cache(getPublicDRep);
 // A title set in the frame's layout drops the site's template for the tabs
 // below it, so each title carries the brand itself.
 const branded = (title: string) => ({ absolute: siteTitle(title) });
+
+/**
+ * The schema.org markup of a profile tab, or null when nothing may be published.
+ * Only the Profile tab describes the DRep, but every tab shows its name, so all
+ * of them stay empty when the DRep may not be described.
+ */
+export async function profileTabGraph(
+  params: ProfileRouteParams,
+  tab: ProfileTab,
+) {
+  const { locale, drepid } = await params;
+  if (!isLocale(locale)) notFound();
+  const result = await loadPublicDRep(drepid);
+  if (result.status !== 'found') return null;
+  const { drep } = result;
+  const subject = drepSubject(drep);
+  if (!subject) return null;
+  const [system, text] = await Promise.all([
+    getTranslations({ locale, namespace: 'system' }),
+    getTranslations({ locale, namespace: 'profilePublic' }),
+  ]);
+  const name = authoredProfileName(drep);
+  const own = tab === 'profile';
+  return pageGraph({
+    type: own ? 'ProfilePage' : 'WebPage',
+    locale,
+    path: profileTabPath(drep.view || drepid, tab),
+    indexable: true,
+    // Without a name the heading is only a placeholder.
+    name: name || null,
+    inLanguage: null,
+    mainEntity: own ? subject : 'none',
+    trail: profileTrail(system, { label: name || text('noName') }),
+  });
+}
 
 /**
  * Profile tabs are separate indexable pages with query-free canonicals.
@@ -87,23 +123,4 @@ export async function profileTabMetadata(
       image: { type: 'drep', id: ogId, hash, alt: name },
     }),
   };
-}
-
-/** The Profile tab's schema.org markup, or null when nothing may be published. */
-export async function profilePageGraph(params: ProfileRouteParams) {
-  const { locale, drepid } = await params;
-  if (!isLocale(locale)) notFound();
-  const result = await loadPublicDRep(drepid);
-  if (result.status !== 'found') return null;
-  const { drep } = result;
-  return pageGraph({
-    type: 'ProfilePage',
-    locale,
-    path: profileTabPath(drep.view || drepid),
-    indexable: true,
-    // Without a name the heading is only a placeholder.
-    name: authoredProfileName(drep) || null,
-    inLanguage: null,
-    mainEntity: drepSubject(drep),
-  });
 }

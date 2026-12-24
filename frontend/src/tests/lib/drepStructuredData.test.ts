@@ -1,12 +1,16 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { bech32 } from 'bech32';
 import { drepNodeId, drepSubject } from '@/lib/drepStructuredData';
-import { profilePageGraph } from '@/lib/profileMetadata';
+import { profileTabGraph } from '@/lib/profileMetadata';
 import { getPublicDRep } from '@/services/requests/getPublicDRep';
 import type { SingleDRep } from '../../../types/api';
 
 vi.mock('@/services/requests/getPublicDRep', () => ({
   getPublicDRep: vi.fn(),
+}));
+
+vi.mock('next-intl/server', () => ({
+  getTranslations: async () => (label: string) => label,
 }));
 
 const key = Array<number>(28).fill(0xab);
@@ -112,7 +116,7 @@ test('every form of a DRep ID names the same DRep, and a script another', () => 
 
 const graphOf = async (drep: SingleDRep, locale = 'de') => {
   vi.mocked(getPublicDRep).mockResolvedValue({ status: 'found', drep });
-  return profilePageGraph(Promise.resolve({ locale, drepid: id }));
+  return profileTabGraph(Promise.resolve({ locale, drepid: id }), 'profile');
 };
 
 test('the Profile tab is a profile page about its DRep', async () => {
@@ -125,14 +129,16 @@ test('the Profile tab is a profile page about its DRep', async () => {
       '@id': url,
       url,
       name: 'Ada',
+      breadcrumb: { '@id': `${url}#breadcrumbs` },
       mainEntity: { '@id': nodeId },
     },
+    expect.objectContaining({ '@type': 'BreadcrumbList' }),
     { '@type': 'Person', '@id': nodeId, name: 'Ada', identifier: id },
   ]);
 });
 
 test('a DRep without a name is known by its ID, never by the placeholder', async () => {
-  const [page, drep] =
+  const [page, , drep] =
     (
       await graphOf(
         published(
@@ -172,7 +178,10 @@ test('a profile that was not found or not read publishes nothing', async () => {
   for (const status of ['not-found', 'failed'] as const) {
     vi.mocked(getPublicDRep).mockResolvedValue({ status });
     expect(
-      await profilePageGraph(Promise.resolve({ locale: 'en', drepid: id })),
+      await profileTabGraph(
+        Promise.resolve({ locale: 'en', drepid: id }),
+        'profile',
+      ),
     ).toBeNull();
   }
 });
