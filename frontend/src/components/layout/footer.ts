@@ -22,6 +22,9 @@ export const footerExploreLinks = [
 
 export const translationSiteUrl = 'https://translate.2lovelaces.com/';
 
+/** Named in the footer and as the site's schema.org publisher. */
+export const lidoNationName = 'Lido Nation';
+
 export const footerExternalUrls = {
   cardano: 'https://cardano.org',
   intersect: 'https://www.intersectmbo.org',

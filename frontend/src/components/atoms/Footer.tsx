@@ -12,6 +12,7 @@ import type { FooterContributions } from '@/components/layout/footerContribution
 import {
   footerExploreLinks,
   footerExternalUrls,
+  lidoNationName,
   NOTES_FOOTER_ENABLED,
 } from '@/components/layout/footer';
 
@@ -41,7 +42,7 @@ const Footer = ({
     {
       key: 'project',
       links: [
-        { label: 'Lido Nation', href: destinations.lidoNation },
+        { label: lidoNationName, href: destinations.lidoNation },
         {
           label: t('sourceCode'),
           href: destinations.sourceCode,

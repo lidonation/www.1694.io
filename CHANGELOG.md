@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The home page and About DReps tell search engines that Lido Nation publishes 1694.io, with its name, address and logo. Pages about DReps, proposals, governance actions, the CIP and the constitution never name it as their publisher (#823)
 - The home page, About DReps and the CIP-1694 reader describe themselves to search engines through one shared page graph, with the page title, its address and the language of its content. Pages that are not indexed or could not be read publish nothing (#821)
 - The backend only answers requests: DRep names the chain search is missing are recovered by the queue pods, and a CI check fails when a timer or start-up job is added to the backend. Backend pods that start together apply each migration once, and Preview runs two of them. Until the first run after deploying, search does not find the recovered names (#815)
 - Constitution texts, upload clean-up, budget comment images, interaction limits, DRep handles and the treasury cache are refreshed by the queue pods. A run that could not do its work shows as a failed job on the queue dashboard (#814)

@@ -1,4 +1,4 @@
-# Public webpage JSON-LD (#437, #821)
+# Public webpage JSON-LD (#437, #821, #823)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
@@ -14,8 +14,8 @@ a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
 
 - G1: the graph starts with a `WebPage`. Its `@id` and `url` are the page's
   `publicCanonical()` address, and its `name` is the title the visitor sees.
-- G2: the site (`isPartOf`), the breadcrumb and the main subject (`mainEntity`)
-  are nodes of their own in the same graph. The `WebPage` refers to them by `@id`.
+- G2: the publisher, the site (`isPartOf`), the breadcrumb and the main subject
+  (`mainEntity`) are nodes of their own in the same graph. The `WebPage` refers to them by `@id`.
 - G3: an `@id` never changes with the interface state or the data. A node about
   the page uses the canonical address with a fragment (`#breadcrumbs`). The site
   is `<origin>/#website`. A document published elsewhere uses its source address.
@@ -30,10 +30,24 @@ a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
 - G6: `inLanguage` is the language of the content, not of the interface. Pass null
   when it is not known, for example for text written by a user.
 
+Publisher (#823): 1694.io is published by Lido Nation, one `Organization` node
+with the fixed `@id` `https://www.lidonation.com/#organization`. The project owner
+confirmed the name, address and logo on 24 December 2026. The footer shows the name
+and the link; the logo is not on the page and is the one exception to G5. There is
+no `sameAs` until an official social profile is supplied.
+
+- P1: the `WebSite` and the 1694.io editorial pages pass it as `publisher`. Home
+  and About DReps are the only ones today.
+- P2: never name it as author or publisher on a page about a DRep, note, proposal,
+  governance action, the CIP or the constitution. Those pages leave `publisher` out,
+  on the `WebPage` as well as on its subject.
+- P3: the `WebSite` node refers to the publisher by `@id` only, so a page that
+  includes it also passes `publisher`. The pages in P2 therefore do not include it.
+
 | Page | Graph | `inLanguage` |
 | --- | --- | --- |
-| Home, default locale only | `WebPage`, `WebSite` | page locale |
-| About DReps | `WebPage`, `BreadcrumbList` | page locale |
+| Home, default locale only | `WebPage`, `Organization`, `WebSite` | page locale |
+| About DReps | `WebPage`, `Organization`, `BreadcrumbList` | page locale |
 | CIP-1694 reader, ready | `WebPage`, `BreadcrumbList`, `TechArticle` | `en`, the document's language |
 
 Preview sends a blanket `X-Robots-Tag: noindex` outside the application
