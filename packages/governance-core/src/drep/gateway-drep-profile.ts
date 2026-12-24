@@ -379,6 +379,7 @@ export function publicGatewayProfile(profile: FoundProfile, indexed?: unknown) {
     epoch_no: null,
     metadata,
     metadata_url: metadata?.url || null,
+    metadata_status: profile.metadata.status,
     ...drepProfileFields(metadata?.json_metadata),
   };
 }

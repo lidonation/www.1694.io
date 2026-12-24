@@ -13,7 +13,23 @@
         "body": {
           "givenName": "Public SEO fixture DRep",
           "bio": "Published biography visible without JavaScript.",
-          "objectives": "Open governance"
+          "objectives": "Open governance",
+          "image": {
+            "@type": "ImageObject",
+            "contentUrl": "https://pictures.example/drep.png"
+          },
+          "references": [
+            {
+              "@type": "Link",
+              "label": "Website",
+              "uri": "https://drep.example/about"
+            },
+            {
+              "@type": "Identity",
+              "label": "Archive",
+              "uri": "ipfs://bafyfixture"
+            }
+          ]
         }
       }
     }

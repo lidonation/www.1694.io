@@ -92,6 +92,24 @@ test('a page graph omits unknown fields and keeps false and zero', () => {
   ]);
 });
 
+test('a page can name a more specific type and leave out a placeholder title', () => {
+  expect(
+    pageGraph({
+      ...page,
+      type: 'ProfilePage',
+      name: null,
+      mainEntity: 'none',
+    })?.['@graph'],
+  ).toStrictEqual([
+    {
+      '@type': 'ProfilePage',
+      '@id': surveyUrl,
+      url: surveyUrl,
+      inLanguage: 'en',
+    },
+  ]);
+});
+
 test('a page graph names the publisher of the page, not of its subject', () => {
   const publisher = {
     '@type': 'Organization',

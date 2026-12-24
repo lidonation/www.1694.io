@@ -1,4 +1,5 @@
 import { isVotingOptionView } from '@/lib/drepDisplay';
+import { convertHexToCIP129 } from '@/lib/utils';
 import type { SingleDRep } from '../../../types/api';
 
 export function profileKind(
@@ -9,6 +10,18 @@ export function profileKind(
   if (drep?.type === 'scripted' || String(drep?.has_script) === 'true')
     return 'scripted';
   return 'drep';
+}
+
+/** The ID a profile shows under the DRep's name: CIP-129 when it can be built. */
+export function profilePrimaryId(
+  drep: Pick<SingleDRep, 'view' | 'type' | 'has_script' | 'chain_id'>,
+): string | null {
+  return drep.chain_id
+    ? convertHexToCIP129(
+        profileKind(drep) === 'scripted',
+        drep.chain_id.slice(-56),
+      ) || drep.view
+    : drep.view;
 }
 
 export type MetadataState =

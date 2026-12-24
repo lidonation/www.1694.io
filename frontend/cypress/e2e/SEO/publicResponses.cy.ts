@@ -286,6 +286,8 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
       verified: 0,
       votes: 0,
     });
+    // The picture's address matters here, not its bytes: the avatar falls back.
+    cy.intercept('GET', `${api}/dreps/media?*`, { statusCode: 404 });
     // The hydrated profile check only needs the published bio; the chart
     // can show its unavailable state.
     cy.intercept('GET', `${api}/analytics/dreps/${record.id}/voting-power*`, {
@@ -377,6 +379,38 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 inLanguage: 'en',
                 dateCreated: times?.[0].getAttribute('datetime'),
                 dateModified: times?.[1].getAttribute('datetime'),
+              },
+            ),
+          );
+        } else if (path === `/en/dreps/${record.id}`) {
+          const id = `${origin}/dreps/${record.lookupId}#drep`;
+          const name = document
+            .querySelector('[data-profile-frame] h1')
+            ?.textContent?.trim();
+          // The avatar, the links and the biography the visitor sees.
+          const profile = document.querySelector('[data-profile-kind="drep"]');
+          const link = profile?.querySelector(
+            `[data-profile-cards] a[href="https://drep.example/about"]`,
+          );
+          const bio = record.profile.metadata.json_metadata.body.bio;
+          expect(
+            profile?.querySelector('[data-profile-statements]')?.textContent,
+          ).to.contain(bio);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              { '@type': 'ProfilePage', name, mainEntity: { '@id': id } },
+              {
+                '@type': 'Person',
+                '@id': id,
+                name,
+                description: bio,
+                image: profile
+                  ?.querySelector('[data-drep-avatar] img')
+                  ?.getAttribute('src'),
+                identifier: record.id,
+                // The ipfs:// reference is shown as text, not as a link.
+                sameAs: [link?.getAttribute('href')],
               },
             ),
           );

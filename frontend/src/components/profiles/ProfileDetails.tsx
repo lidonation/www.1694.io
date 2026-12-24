@@ -15,6 +15,7 @@ import {
 import { StatePanel } from '@/components/ui/StatePanel';
 import { renderJsonLdValue } from '@/lib';
 import type { MetadataState } from './profileStates';
+import { publicMetadataUrl } from '@/lib/publicMetadataUrl';
 import { sourceLanguage } from '@/lib/sourceLanguage';
 
 export function metadataText(value: unknown): string {
@@ -32,20 +33,6 @@ function otherText(value: unknown): string {
     return metadataText(value);
   if (value && typeof value === 'object') return JSON.stringify(value, null, 2);
   return String(value ?? '');
-}
-
-export function publicMetadataUrl(value: unknown): string | null {
-  if (typeof value !== 'string') return null;
-  try {
-    const url = new URL(value);
-    return ['https:', 'http:'].includes(url.protocol) &&
-      !url.username &&
-      !url.password
-      ? url.href
-      : null;
-  } catch {
-    return null;
-  }
 }
 
 function StatementHeading({ children }: { children?: ReactNode }) {

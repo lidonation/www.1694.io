@@ -1,4 +1,5 @@
 import { urls } from '@/constants';
+import { publicMetadataUrl } from './publicMetadataUrl';
 
 /** CIP-129 list identity; do not change the legacy convertString helper. */
 export function shortenDRepId(id: string): string {
@@ -35,14 +36,7 @@ export function drepPictureSrc(contentUrl: unknown): string | undefined {
   const value = contentUrl.trim();
   if (!value) return undefined;
   if (ipfsPicture.test(value)) return drepMediaUrl(value);
-  try {
-    const url = new URL(value);
-    if (!['https:', 'http:'].includes(url.protocol)) return undefined;
-    if (url.username || url.password) return undefined;
-    return drepMediaUrl(url.href);
-  } catch {
-    return undefined;
-  }
+  return drepMediaUrl(publicMetadataUrl(value));
 }
 
 /**

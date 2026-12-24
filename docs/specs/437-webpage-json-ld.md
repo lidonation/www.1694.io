@@ -1,4 +1,4 @@
-# Public webpage JSON-LD (#437, #821, #823)
+# Public webpage JSON-LD (#437, #821, #823, #825)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
@@ -12,13 +12,17 @@ series (#821 to #835) adds its page to the table below and follows the rules her
 `pageGraph()` in `frontend/src/lib/webpageStructuredData.ts` builds the markup of
 a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
 
-- G1: the graph starts with a `WebPage`. Its `@id` and `url` are the page's
-  `publicCanonical()` address, and its `name` is the title the visitor sees.
+- G1: the graph starts with a `WebPage`, or a more specific page type passed as
+  `type`. Its `@id` and `url` are the page's `publicCanonical()` address, and its
+  `name` is the title the visitor sees. Pass null when that title is only a
+  placeholder such as "No name".
 - G2: the publisher, the site (`isPartOf`), the breadcrumb and the main subject
   (`mainEntity`) are nodes of their own in the same graph. The `WebPage` refers to them by `@id`.
 - G3: an `@id` never changes with the interface state or the data. A node about
   the page uses the canonical address with a fragment (`#breadcrumbs`). The site
   is `<origin>/#website`. A document published elsewhere uses its source address.
+  A DRep is `<origin>/dreps/<CIP-105 ID>#drep` in every language: use
+  `drepNodeId()` wherever a page refers to one.
 - G4: emit nothing on a noindex page, after a failed read, for a missing record
   or for an unverified identity. Pass the route's own index decision as
   `indexable`, and pass `mainEntity: null` for the other three. Pass `'none'` only
@@ -49,13 +53,36 @@ no `sameAs` until an official social profile is supplied.
 | Home, default locale only | `WebPage`, `Organization`, `WebSite` | page locale |
 | About DReps | `WebPage`, `Organization`, `BreadcrumbList` | page locale |
 | CIP-1694 reader, ready | `WebPage`, `BreadcrumbList`, `TechArticle` | `en`, the document's language |
+| DRep profile, Profile tab | `ProfilePage`, `Person` or `Organization` | none, written by the DRep |
+
+## DRep profiles (#825)
+
+`drepSubject()` in `frontend/src/lib/drepStructuredData.ts` builds the DRep.
+
+- The type is `Person`. DRep metadata has no field that says otherwise, so only a
+  linked entity record of any kind except `person` makes it an `Organization`.
+  The public DRep record carries that link as `entity` (`slug`, `name`, `kind`)
+  once #838 ships. Never guess the type from the name.
+- `identifier` is the ID shown under the name, `image` is the proxied picture the
+  page shows, and `sameAs` lists the published links that are `http` or `https`.
+- A DRep without a name gets its ID as `alternateName`.
+  [Google](https://developers.google.com/search/docs/appearance/structured-data/profile-page)
+  requires one of the two. The "No name" text is never published.
+- Publish nothing when the metadata does not match its on-chain hash or could not
+  be read, and nothing for Always Abstain and Always No Confidence. The public
+  record's `metadata_status` tells a failed read (`invalid`, `unavailable`) from a
+  DRep that published none (`missing`).
+- The Profile tab renders the markup inside `Suspense`, so opening it from another
+  tab never waits for the lookup. The markup is still in the raw HTML.
+- Only the Profile tab describes the DRep. Another page refers to it by `@id`.
 
 Preview sends a blanket `X-Robots-Tag: noindex` outside the application
 ([preview indexing](preview-indexing.md)). G4 follows the page's own index
 decision, so Preview shows the same markup as production and can be checked there.
 
 Tests, under `frontend/`: the builder in
-`src/tests/lib/webpageStructuredData.test.ts`, the script escaping in
+`src/tests/lib/webpageStructuredData.test.ts`, DRep profiles in
+`src/tests/lib/drepStructuredData.test.ts`, the script escaping in
 `src/tests/components/WebpageJsonLd.test.tsx`, and the raw HTML against the
 visible page and canonical in `cypress/e2e/SEO/publicResponses.cy.ts`.
 
