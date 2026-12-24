@@ -179,40 +179,71 @@ test.each([
   },
 );
 
-test.each(['GET', 'HEAD'])(
-  '%s valid bare paths are explicitly non-indexable independent of cookies/headers',
-  async (method) => {
-    for (const path of [
-      '/',
-      '/dreps/list',
-      '/learn/cip-1694?search=a%26b&x=1',
+test.each([
+  ['/', '/en'],
+  ['/?utm_source=x', '/en'],
+  ['/dreps', '/en/dreps'],
+  ['/dreps?page=2', '/en/dreps'],
+  ['/dreps/list', '/en/dreps/list'],
+  ['/dreps/list?utm_source=x', '/en/dreps/list'],
+  ['/learn/cip-1694?search=a%26b&x=1', '/en/learn/cip-1694'],
+])(
+  'the bare address %s names its English page as canonical, whatever the visitor sends',
+  async (path, canonical) => {
+    for (const headers of [
+      {},
+      {
+        cookie: 'NEXT_LOCALE=sw; language=ja',
+        'accept-language': 'de-DE',
+        'user-agent': 'Googlebot',
+      },
     ]) {
-      for (const headers of [
-        {},
-        {
-          cookie: 'NEXT_LOCALE=sw; language=ja',
-          'accept-language': 'de-DE',
-          'user-agent': 'Googlebot',
-        },
-      ]) {
-        const response = await proxy(
-          new NextRequest(`https://1694.io${path}`, { method, headers }),
-        );
+      const get = await proxy(
+        new NextRequest(`https://untrusted.invalid${path}`, { headers }),
+      );
+      const html = await get.text();
+      expect(html).toContain(
+        `<link rel="canonical" href="https://www.1694.io${canonical}">`,
+      );
+      expect(html).not.toContain('noindex');
+      const head = await proxy(
+        new NextRequest(`https://untrusted.invalid${path}`, {
+          method: 'HEAD',
+          headers,
+        }),
+      );
+      expect(await head.text()).toBe('');
+      for (const response of [get, head]) {
         expect(response.status).toBe(200);
-        expect(response.headers.get('x-robots-tag')).toBe('noindex, follow');
+        expect(response.headers.get('x-robots-tag')).toBeNull();
         expect(response.headers.get('cache-control')).toBe('private, no-store');
         expect(response.headers.get('set-cookie')).toBeNull();
         expect(response.headers.get('location')).toBeNull();
-        const html = await response.text();
-        if (method === 'HEAD') expect(html).toBe('');
-        else
-          expect(html).toContain(
-            '<meta name="robots" content="noindex, follow">',
-          );
       }
     }
   },
 );
+
+test.each([
+  '/analytics',
+  '/voting-center',
+  '/dreps/register',
+  '/dreps/list?s=ada',
+  '/dreps/list/votes',
+  '/cardano-governance-proposals?cycle=x',
+])('the bare address %s stays out of search results', async (path) => {
+  for (const method of ['GET', 'HEAD']) {
+    const response = await proxy(
+      new NextRequest(`https://1694.io${path}`, { method }),
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get('x-robots-tag')).toBe('noindex, follow');
+    const html = await response.text();
+    expect(html).not.toContain('rel="canonical"');
+    if (method === 'GET')
+      expect(html).toContain('<meta name="robots" content="noindex, follow">');
+  }
+});
 
 test.each(['GET', 'HEAD'])(
   '%s missing bare routes are real non-indexable 404s, not choosers or home redirects',
@@ -308,7 +339,7 @@ test('bare automatic profile IDs check the public lookup before choosing', async
     new NextRequest('https://1694.io/dreps/drep_always_abstain'),
   );
   expect(response.status).toBe(200);
-  expect(response.headers.get('x-robots-tag')).toContain('noindex');
+  expect(response.headers.get('x-robots-tag')).toBeNull();
   expect(fetch).toHaveBeenCalledExactlyOnceWith(
     'http://backend.test/dreps/drep_always_abstain/voter',
     expect.objectContaining({ cache: 'no-store', redirect: 'error' }),

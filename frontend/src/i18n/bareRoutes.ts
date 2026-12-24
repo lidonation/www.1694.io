@@ -1,3 +1,7 @@
+import { profileLookupId } from '@/lib/profileRoute';
+import { profileTabPath, profileTabsFor } from '@/lib/profileTabs';
+import { proposalPath } from '@/lib/proposalDetail';
+import { isTrackingParam } from '@/lib/publicMetadata';
 import { hasReviewItems, isReviewSection } from '@/lib/reviewRoutes';
 
 // Keep in step with production pages; bareRoutes.test.ts checks filesystem parity.
@@ -75,21 +79,84 @@ export const bareRoutePatterns = [
   '/voting-center/actions/[id]/rationale',
 ] as const;
 
-export function isBarePagePath(pathname: string): boolean {
-  let segments: string[];
+type BareRoutePattern = (typeof bareRoutePatterns)[number];
+
+/**
+ * Bare addresses whose English page is public and indexable. Their language
+ * document names that page as canonical; every other one stays noindex.
+ * Detail pages belong here only when the proxy looks the record up first and
+ * answers a missing one with a 404. A lookup that fails still names the page,
+ * so a slow backend never hides a real one.
+ */
+export const indexableBareRoutes: readonly BareRoutePattern[] = [
+  '/',
+  '/cardano-governance-actions',
+  '/cardano-governance-actions/[id]',
+  '/cardano-governance-proposals',
+  '/cardano-governance-proposals/[id]',
+  '/cardano-governance-surveys',
+  '/cardano-mbos-groups',
+  '/cardano-mbos-groups/[slug]',
+  '/cardano-treasury-funded-entities',
+  '/dreps',
+  '/dreps/[drepid]',
+  '/dreps/[drepid]/delegators',
+  '/dreps/[drepid]/notes',
+  '/dreps/[drepid]/timeline',
+  '/dreps/[drepid]/votes',
+  '/dreps/list',
+  '/learn/cardano-governance-constitution',
+  '/learn/cip-1694',
+  '/roadmap',
+  '/sitemap',
+];
+
+/** Pages where the query selects other content, so it cannot be dropped. */
+const queryRoutes: readonly BareRoutePattern[] = [
+  '/cardano-governance-actions',
+  '/cardano-governance-proposals',
+  '/cardano-governance-surveys',
+  '/dreps/list',
+  '/learn/cardano-governance-constitution',
+];
+
+/** Decoded path segments, or null when the address is malformed. */
+function pathSegments(pathname: string): string[] | null {
   try {
-    segments = pathname
+    const segments = pathname
       .replace(/\/$/, '')
       .split('/')
       .slice(1)
       .map(decodeURIComponent);
+    return segments.some(
+      (segment) => segment.includes('/') || segment.includes('\\'),
+    )
+      ? null
+      : segments;
   } catch {
-    return false;
+    return null;
   }
-  if (
-    segments.some((segment) => segment.includes('/') || segment.includes('\\'))
-  )
-    return false;
+}
+
+function matchBareRoute(segments: string[]): BareRoutePattern | undefined {
+  const matches = bareRoutePatterns.filter((pattern) => {
+    const expected = pattern.replace(/\/$/, '').split('/').slice(1);
+    return (
+      expected.length === segments.length &&
+      expected.every((segment, index) =>
+        segment.startsWith('[')
+          ? Boolean(segments[index])
+          : segment === segments[index],
+      )
+    );
+  });
+  // A fixed page wins over a dynamic one: /dreps/register is not a profile.
+  return matches.find((pattern) => !pattern.includes('[')) ?? matches[0];
+}
+
+export function isBarePagePath(pathname: string): boolean {
+  const segments = pathSegments(pathname);
+  if (!segments) return false;
   if (segments[0] === 'review') {
     if (segments.length === 1) return true;
     const section = segments[1];
@@ -101,15 +168,42 @@ export function isBarePagePath(pathname: string): boolean {
           Boolean(segments[2])))
     );
   }
-  return bareRoutePatterns.some((pattern) => {
-    const expected = pattern.replace(/\/$/, '').split('/').slice(1);
-    return (
-      expected.length === segments.length &&
-      expected.every((segment, index) =>
-        segment.startsWith('[')
-          ? Boolean(segments[index])
-          : segment === segments[index],
-      )
-    );
-  });
+  return matchBareRoute(segments) !== undefined;
+}
+
+/** The one address a page has, whatever form of the ID the visitor used. */
+function canonicalPath(
+  pattern: BareRoutePattern,
+  segments: string[],
+): string | null {
+  if (pattern.startsWith('/dreps/[drepid]')) {
+    // Null for a sibling such as /dreps/list/votes, which is not a profile.
+    const id = profileLookupId(segments[1]);
+    const tab = id
+      ? profileTabsFor(id).find((name) => name === (segments[2] ?? 'profile'))
+      : undefined;
+    return id && tab ? profileTabPath(id, tab) : null;
+  }
+  if (pattern === '/cardano-governance-proposals/[id]')
+    return proposalPath(segments[1]);
+  return `/${segments.map(encodeURIComponent).join('/')}`;
+}
+
+/**
+ * The page a bare address stands for, without a language, or null when its
+ * language document must stay out of search results.
+ */
+export function bareCanonicalPath(
+  pathname: string,
+  search: string,
+): string | null {
+  const segments = pathSegments(pathname);
+  const pattern = segments && matchBareRoute(segments);
+  if (!pattern || !indexableBareRoutes.includes(pattern)) return null;
+  if (
+    queryRoutes.includes(pattern) &&
+    [...new URLSearchParams(search).keys()].some((key) => !isTrackingParam(key))
+  )
+    return null;
+  return canonicalPath(pattern, segments);
 }

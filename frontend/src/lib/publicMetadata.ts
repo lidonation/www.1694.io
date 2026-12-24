@@ -42,6 +42,10 @@ export function publicOrigin(): string {
   return url.origin;
 }
 
+/** Ad-click and campaign tags never change a page, so they do not block indexing. */
+export const isTrackingParam = (key: string) =>
+  key === 'gclid' || key === 'fbclid' || key.startsWith('utm_');
+
 // Only routes with verified localized main content belong in this inventory.
 export function publicRouteLanguages(path: string): readonly Locale[] {
   return ['/', '/dreps', '/dreps/list'].includes(path) ? locales.variants : [];
