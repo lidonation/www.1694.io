@@ -76,7 +76,12 @@ export function configureSessionSecurity(
   )
     throw new Error('AUTH_ALLOWED_ORIGINS must list exact site origins');
 
-  app.enableCors({ origin: origins, credentials: true });
+  app.enableCors({
+    origin: origins,
+    credentials: true,
+    // Browsers hide this header from other origins unless it is listed.
+    exposedHeaders: ['Retry-After'],
+  });
   app.use((req: Request, res: Response, next: () => void) => {
     // This server-to-server route authenticates with its own configured secret, never a session.
     const feedbackWebhook =

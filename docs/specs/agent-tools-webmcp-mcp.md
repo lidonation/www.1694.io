@@ -1,6 +1,6 @@
 # Agent tools: WebMCP first, MCP server later
 
-Status: draft scope, no code yet. Target: `dev`. Audited on 24 December 2026.
+Status: the catalogue package exists ([README](../../packages/agent-tools/README.md), #845); it has no tools and no adapter yet. Target: `dev`. Audited on 24 December 2026.
 
 AI agents can read everything 1694.io shows the public, through named tools with typed results. The first release runs in the visitor's browser (WebMCP). The second serves the same tools at a public MCP endpoint. Both use one catalogue.
 

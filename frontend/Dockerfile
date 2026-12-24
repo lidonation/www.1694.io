@@ -42,6 +42,13 @@ COPY packages/og-kit/src/format.ts /packages/og-kit/src/format.ts
 COPY packages/og-queue/src/og-types.ts /packages/og-queue/src/og-types.ts
 # Runtime settings contract shared with the backends and the CMS (#727).
 COPY packages/runtime-config/src/runtime-settings.contract.ts /packages/runtime-config/src/runtime-settings.contract.ts
+# Agent tools catalogue (#845). Its zod import resolves through tsconfig.json.
+COPY packages/agent-tools/src/catalogue-rules.ts /packages/agent-tools/src/catalogue-rules.ts
+COPY packages/agent-tools/src/catalogue.ts /packages/agent-tools/src/catalogue.ts
+COPY packages/agent-tools/src/fields.ts /packages/agent-tools/src/fields.ts
+COPY packages/agent-tools/src/public-fetcher.ts /packages/agent-tools/src/public-fetcher.ts
+COPY packages/agent-tools/src/tool-error.ts /packages/agent-tools/src/tool-error.ts
+COPY packages/agent-tools/src/tool.ts /packages/agent-tools/src/tool.ts
 
 ENV NEXT_TELEMETRY_DISABLED=1
 # next build exhausts Node's default heap (~2GB in a memory-limited build

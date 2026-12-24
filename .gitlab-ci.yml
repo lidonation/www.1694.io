@@ -144,6 +144,8 @@ cache:
         - packages/og-kit/src/format.ts
         - packages/og-queue/src/og-types.ts
         - packages/runtime-config/src/runtime-settings.contract.ts
+        # Agent tools catalogue (#845), imported directly.
+        - packages/agent-tools/src/*
       interruptible: false
 
 .backend_build_rules:
