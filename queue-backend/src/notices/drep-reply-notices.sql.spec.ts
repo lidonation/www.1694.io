@@ -271,6 +271,32 @@ test('tells the others when one delegator cannot be read, and that one once late
   expect(await pending()).toEqual([]);
 });
 
+test('reads the delegation of delegators who answered only', async () => {
+  const id = await post();
+  // Neither answered, so neither can hold the reply.
+  state.unreadable.add(silent.credential).add(excluded.credential);
+  expect(await worker.run(now)).toEqual({ replies: 1, late: 0 });
+  expect(await pending()).not.toContain(id);
+  expect(
+    vi
+      .mocked(chain.getStakeAddressInfo)
+      .mock.calls.map(([address]) => address)
+      .sort(),
+  ).toEqual(
+    [answered, alsoAnswered, elsewhere].map((d) => d.credential).sort(),
+  );
+});
+
+test('reads no delegation while the only survey cannot be read', async () => {
+  const id = await post();
+  state.pending.add(action);
+  await expect(worker.run(now)).rejects.toThrow(
+    '1 held (survey not readable yet: 1); done (replies: 0, late: 0)',
+  );
+  expect(chain.getStakeAddressInfo).not.toHaveBeenCalled();
+  expect(await pending()).toEqual([id]);
+});
+
 test('stops waiting for an unreadable delegator after the retry time', async () => {
   await post('Thanks', new Date(now.getTime() - REPLY_RETRY_MS - 1));
   state.unreadable.add(answered.credential);

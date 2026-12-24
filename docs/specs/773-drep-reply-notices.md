@@ -23,13 +23,16 @@ Stakeholder answer to the action's CIP-179 survey.
 ## Design
 
 1. `voting_center_drep_reply.delegators_done_at` marks a reply whose delegators were told. The
-   migration marks existing replies done (R5).
+   migration marks existing replies done (R5). It also widens the notice key index to read
+   notices, which removal deletes too (4).
 2. The queue job `drep-reply-notices` runs every 15 seconds behind the `adder-notifications`
-   pause switch. It reads live delegations, the action's survey and its counted answers, then
-   writes the notices and the done mark in one transaction. The text is read in that
-   transaction, so an edit or removal during the run counts.
+   pause switch. It reads the action's survey and its counted answers, then the live delegation
+   of the signed-in delegators who answered, and writes the notices and the done mark in one
+   transaction. The text is read in that transaction, so an edit or removal during the run
+   counts.
 3. What cannot be read is held for the next run and fails the job:
-   - a delegator who cannot be read holds the reply for one hour, while the others are told;
+   - a delegator who answered but cannot be read holds the reply for one hour, while the others
+     are told. When none of those who answered can be read, the reply waits up to 24 hours;
    - a survey that cannot be read holds the reply for 24 hours. A reply not told by then never is.
 4. Removing a reply deletes it and its notices in one transaction, under the shared notification
    lock. Unlike a chain rollback it also deletes notices already read, because they quote a

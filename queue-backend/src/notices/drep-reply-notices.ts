@@ -30,7 +30,7 @@ import { Held, NoticeFailure, SwitchedNoticeJob } from './notice-job';
 
 /** A reply not told within this time of being posted is old news and is never told. */
 export const REPLY_WINDOW_MS = 24 * 60 * 60_000;
-/** How long a reply waits for a delegator who cannot be read. */
+/** How long a reply waits for a delegator who answered but cannot be read. */
 export const REPLY_RETRY_MS = 60 * 60_000;
 
 type PendingReply = {
@@ -39,6 +39,7 @@ type PendingReply = {
   action: string;
   created_at: Date;
 };
+type Answers = Map<Delegator, CountedAnswer>;
 type ReplyEvent = Omit<
   Extract<VotingCenterNoticeEvent, { kind: 'DRepReplyPosted' }>,
   'text'
@@ -79,22 +80,39 @@ export class DRepReplyNotices extends SwitchedNoticeJob {
     );
     const done = { replies: 0, late: expired.length };
     if (!pending.length) return done;
+    const { epoch } = await this.gateway.point();
+    const signedIn = await signedInDelegators(this.db, 'drep-reply');
+    const held = new Held();
+    const waiting: { reply: PendingReply; answers: Answers }[] = [];
+    for (const reply of pending) {
+      try {
+        const answers = await this.answered(reply.action, signedIn, epoch);
+        if (answers.size) {
+          waiting.push({ reply, answers });
+          continue;
+        }
+        await this.write(reply, null, true);
+        done.replies++;
+      } catch (error) {
+        // Left unprocessed; the next run tries again until the window ends.
+        held.add(error);
+      }
+    }
+    if (!waiting.length) return held.settle(done);
+    // Live reads only for those who answered: nobody else can be told, or hold a reply.
     const { delegations, unread } = await liveDelegations(
       this.chain,
-      await signedInDelegators(this.db, 'drep-reply'),
+      signedIn.filter((d) => waiting.some(({ answers }) => answers.has(d))),
     );
-    const { epoch } = await this.gateway.point();
-    const held = new Held();
     for (const error of unread) held.add(error);
-    for (const reply of pending) {
+    for (const { reply, answers } of waiting) {
       const age = now.getTime() - reply.created_at.getTime();
       const finish = !unread.length || age > REPLY_RETRY_MS;
       try {
-        const event = await this.event(reply, delegations, epoch);
+        const event = await this.event(reply, answers, delegations, epoch);
         await this.write(reply, event, finish);
         if (finish) done.replies++;
       } catch (error) {
-        // Left unprocessed; the next run tries again until the window ends.
         held.add(error);
       }
     }
@@ -104,13 +122,15 @@ export class DRepReplyNotices extends SwitchedNoticeJob {
   /** Who to tell and what about; null when no current delegator answered. */
   private async event(
     reply: PendingReply,
+    answers: Answers,
     delegations: Delegation[],
     epoch: number,
   ): Promise<ReplyEvent | null> {
-    const delegators = await this.answered(
-      reply.action,
-      delegatorsOf(reply.author, delegations),
-      epoch,
+    const delegators = delegatorsOf(reply.author, delegations).flatMap(
+      (recipient) => {
+        const answer = answers.get(recipient);
+        return answer ? [{ recipient, answer }] : [];
+      },
     );
     if (!delegators.length) return null;
     const [summaries, names] = await Promise.all([
@@ -135,25 +155,27 @@ export class DRepReplyNotices extends SwitchedNoticeJob {
     };
   }
 
-  /** Those with a counted answer to the action's survey. */
+  /** The delegators with a counted answer to the action's survey, and that answer. */
   private async answered(
     action: string,
     delegators: Delegator[],
     epoch: number,
-  ): Promise<{ recipient: Delegator; answer: CountedAnswer }[]> {
-    if (!delegators.length) return [];
+  ): Promise<Answers> {
+    if (!delegators.length) return new Map();
     const open = await this.surveys.open(epoch, action);
     const survey = assignments(open)[0]?.stakeholder;
     if (!survey) {
       if (open[0]?.anchor_pending)
         throw new NoticeFailure('survey not readable yet');
-      return [];
+      return new Map();
     }
     const answers = await countedAnswers(this.gatewaySurveys, survey);
-    return delegators.flatMap((recipient) => {
-      const answer = answerOf(answers, recipient);
-      return answer ? [{ recipient, answer }] : [];
-    });
+    return new Map(
+      delegators.flatMap((delegator): [Delegator, CountedAnswer][] => {
+        const answer = answerOf(answers, delegator);
+        return answer ? [[delegator, answer]] : [];
+      }),
+    );
   }
 
   private async write(
