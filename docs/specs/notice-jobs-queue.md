@@ -2,7 +2,7 @@
 
 Part of the "Recurring jobs in the queue" milestone, after #806 and #807. The timers that
 decide who is told about something ran in every backend process. They are now jobs in
-`queue-backend/src/notices/`. Sending the chat messages stays in the backend until #810.
+`queue-backend/src/notices/`. Sending the chat messages moved in #810.
 
 ## Requirements
 

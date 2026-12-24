@@ -13,7 +13,6 @@ import { GatewayClient } from '../governance-core/blockfrost/gateway-client';
 import { BlockfrostUTXO } from 'src/miscellaneous/misc.types';
 import type { HttpCacheOptions } from 'src/common/http/shared/http-cache-policy';
 
-export const DREP_DIRECTORY_PAGE_SIZE = 100;
 /** Blockfrost's default page size for address UTxOs. */
 export const ADDRESS_UTXO_PAGE_SIZE = 100;
 const GATEWAY_UPSTREAM = 'gateway';

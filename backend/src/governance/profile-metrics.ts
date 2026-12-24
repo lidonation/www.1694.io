@@ -1,25 +1,8 @@
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import type { DRepProfileMetrics } from 'src/common/profile-api.types';
+import { readChainEpoch } from '../upkeep/shared/treasury/chain-epoch';
 import { isVotingOption, lovelaceAsAdaOrNull } from './drep-stake.util';
 import { getStandaloneDRepFigures } from './pinned-drep-directory';
-
-/** The chain epoch from the gateway tip, checked against the configured network. */
-async function loadChainEpoch(
-  chain: BlockfrostService,
-): Promise<number | null> {
-  const network = process.env.CARDANO_NETWORK;
-  if (network !== 'preview' && network !== 'mainnet')
-    throw new Error('CARDANO_NETWORK must be preview or mainnet');
-  const tip = await chain.readGatewayGovernance<{ network?: unknown }>('tip');
-  if (tip.data.network !== network)
-    throw new Error(
-      `Governance tip network ${JSON.stringify(tip.data.network) ?? 'missing'} is not ${network}`,
-    );
-  const epoch: unknown = tip.epoch;
-  return typeof epoch === 'number' && Number.isSafeInteger(epoch) && epoch >= 0
-    ? epoch
-    : null;
-}
 
 /** Network-wide figures and the chain epoch change slowly; every profile view shares them. */
 export const PROFILE_SHARED_CACHE_MS = 60_000;
@@ -71,7 +54,7 @@ export async function cachedChainEpoch(
   try {
     const epoch = await cached(
       epochCache,
-      () => loadChainEpoch(chain),
+      () => readChainEpoch(chain),
       (value) => value !== null,
       (entry) => (epochCache = entry),
     );

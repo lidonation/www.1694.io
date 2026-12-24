@@ -432,7 +432,7 @@ app-preview:
         --set adderStream.enabled="${PREVIEW_ADDER_STREAM_ENABLED:-false}" \
         --set signalCli.enabled="${PREVIEW_SIGNAL_ENABLED:-false}" \
         --set-string adderStream.startPoint="${PREVIEW_ADDER_START_POINT:-}" \
-        --set backend.replicaCount=1 \
+        --set backend.replicaCount=2 \
         --set frontend.replicaCount=1 \
         --set queue.replicaCount=1 \
         --set cnpg.superuserPassword="$CNPG_SUPERUSER_PASSWORD" \
@@ -894,6 +894,8 @@ test_shared_gateway:
     - python3 ci/tests/release.test.py
     # alpine/helm ships Git, which the tracked-source settings inventory needs.
     - python3 -B ci/check-app-settings-inventory.py
+    - python3 -B ci/check-backend-timers.py
+    - python3 -B ci/tests/backend-timers.test.py
     - python3 -B ci/tests/app-settings-inventory.test.py
     - python3 -B ci/tests/payload-rollout-snapshot.test.py
     - python3 -B ci/tests/payload-pipeline.test.py

@@ -4,7 +4,7 @@
 
 Everyone with dashboard access sees job data, progress, results and errors. Keep them to counts and internal IDs: never an email address, chat ID, message text, token or key.
 
-To add a queue, follow the [spec](specs/queue-dashboard-alerts.md#adding-a-queue).
+[Recurring jobs](recurring-jobs.md) lists every job, its schedule and what to do when it fails. To add a queue, follow the [spec](specs/queue-dashboard-alerts.md#adding-a-queue).
 
 ## Chat messages
 

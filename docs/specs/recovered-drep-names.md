@@ -15,17 +15,16 @@ The profile already recovers these documents. The directory does not, so it show
 - Recovered documents are cached for 5 minutes and failures for 1 minute, at most 64 entries. Concurrent reads share one fetch.
 - Only IPFS anchors are recovered. The unverified-name rule for hash mismatches on other URLs is unchanged.
 - **Search results.** A result without an indexed name is resolved from its gateway profile through the same path. A DRep that never published metadata is reported as `none`, not `unavailable`.
-- **Search by name.** `DrepNameIndex` keeps, in memory, the names of DReps the gateway could not name. It walks the numbered directory at startup and every 15 minutes. It stores names and list fields only, never documents, and writes nothing to the database.
+- **Search by name.** The `drep-names` queue job lists the names of DReps the gateway could not name. It walks the numbered directory every 15 minutes and keeps the list in Redis for a day. It stores names and list fields only, never documents, and writes nothing to the database. `DrepNameIndex` in the backend searches the list.
   - Matching ignores case and accents, and matches any part of the name. The status, type and retired filters apply, using values that can be up to 15 minutes old.
-  - The walk keeps its own document cache, so it does not evict the documents cached for visitors.
   - Matches come before the gateway's results, in the chosen sort order among themselves. The gateway's results do not carry their voting power, so the two lists cannot be merged into one order. Totals and page offsets count both lists.
-  - If a refresh fails, the previous index keeps serving and the refresh is retried after 1 minute. If only a document cannot be read, its last name is kept while the on-chain hash is unchanged. Until the first refresh finishes, search returns the gateway's results only.
+  - If a refresh fails, the previous list keeps serving and the job tries again after 1 and 2 minutes, then on its next run. If only a document cannot be read, its last name is kept while the on-chain hash is unchanged. Without a list, or without Redis, search returns the gateway's results only.
 - **Warning.** The page-wide names warning needs at least three unnamed rows, as well as at least half of the page.
 
 ## Test cases
 
 - Directory: an IPFS row with a failed download and a matching hash is `loaded`, with its picture and other fields. A mismatched hash gives `unverified` with the name only. A failed read stays `unavailable`. A non-IPFS download error is not fetched.
 - Search: an unnamed result is resolved the same way; one without metadata is `none`. At most eight profiles are read at once.
-- Index: finds recovered and unverified names regardless of case or accents, applies filters and sort order, excludes DReps the gateway can name, keeps the last good index when a refresh fails, keeps a recovered name while its document cannot be read, drops it when the on-chain hash changes, and leaves the visitors' document cache alone.
+- Index: finds recovered and unverified names regardless of case or accents, applies filters and sort order, excludes DReps the gateway can name, keeps the last good index when a refresh fails, keeps a recovered name while its document cannot be read, drops it when the on-chain hash changes.
 - Search paging: index matches come first, and offsets and totals stay correct on the page that spans both lists and on later pages.
 - Warning: one of one and two of two unnamed rows do not trigger it; three of three do.

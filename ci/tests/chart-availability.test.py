@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline Helm contract for the public workloads' update and eviction policies."""
 from pathlib import Path
+import re
 import subprocess
 import unittest
 
@@ -25,9 +26,9 @@ def render(environment, frontend_replicas, backend_replicas=1):
 
 class ChartAvailability(unittest.TestCase):
     def test_public_workloads_keep_serving_during_updates_and_evictions(self):
-        for environment, frontend_replicas in [('preview', 1), ('production', 2)]:
-            docs = render(environment, frontend_replicas)
-            for component, replicas in [('frontend', frontend_replicas), ('backend', 1)]:
+        for environment, frontend_replicas, backend_replicas in [('preview', 1, 2), ('production', 2, 1)]:
+            docs = render(environment, frontend_replicas, backend_replicas)
+            for component, replicas in [('frontend', frontend_replicas), ('backend', backend_replicas)]:
                 with self.subTest(environment=environment, component=component):
                     name = f'www-1694-{component}'
                     deployment, = [d for d in docs if d['kind'] == 'Deployment' and d['metadata']['name'] == name]
@@ -43,6 +44,13 @@ class ChartAvailability(unittest.TestCase):
                     self.assertEqual(budget['metadata']['namespace'], deployment['metadata']['namespace'])
                     self.assertEqual(budget['spec'], {'minAvailable': 1, 'selector': spec['selector']})
                     self.assertTrue(spec['selector']['matchLabels'])
+
+    def test_preview_runs_two_backend_pods_and_production_one(self):
+        pipeline = (ROOT / '.gitlab-ci.yml').read_text()
+        for job, replicas in [('app-preview', 2), ('production', 1)]:
+            with self.subTest(job=job):
+                body = re.split(r'\n(?=\S)', pipeline.split(f'\n{job}:\n', 1)[1])[0]
+                self.assertIn(f'--set backend.replicaCount={replicas} ', body)
 
     def test_database_runs_one_instance_on_preview_and_two_on_production(self):
         for environment, instances in [('preview', 1), ('production', 2)]:

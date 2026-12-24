@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { MetadataFetcher } from '../drep/metadata-fetcher';
 import { GatewayActionsModule } from '../governance/gateway-actions.module';
 import { ConstitutionComparisons } from './constitution-comparisons.service';
 import { ConstitutionController } from './constitution.controller';
@@ -15,7 +14,6 @@ import { ConstitutionTexts } from './constitution-texts.service';
     ConstitutionComparisons,
     ConstitutionLedgerService,
     ConstitutionTexts,
-    MetadataFetcher,
   ],
   exports: [ConstitutionService],
 })

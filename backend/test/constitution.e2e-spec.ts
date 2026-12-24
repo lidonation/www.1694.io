@@ -21,7 +21,6 @@ import type {
   ConstitutionHistory,
   ConstitutionVersionWithText,
 } from '../src/constitution/constitution.types';
-import { MetadataFetcher } from '../src/drep/metadata-fetcher';
 import {
   GatewayActions,
   type GatewayAction,
@@ -108,7 +107,6 @@ async function startApp(
     ),
     description: vi.fn((a: ChainAction) => Promise.resolve(a.description)),
   };
-  const fetch = vi.fn();
   const post = hash
     ? vi.fn().mockResolvedValue({
         data: {
@@ -129,7 +127,6 @@ async function startApp(
       ConstitutionComparisons,
       ConstitutionLedgerService,
       ConstitutionTexts,
-      { provide: MetadataFetcher, useValue: { fetch } },
       { provide: GatewayActions, useValue: gateway },
       {
         provide: getDataSourceToken(),
@@ -154,7 +151,6 @@ async function startApp(
     .useValue({ axiosRef: { post } })
     .compile();
   // The text job's own runs are covered by its SQL tests; the route only reads.
-  vi.spyOn(module.get(ConstitutionTexts), 'refresh').mockResolvedValue();
   app = module.createNestApplication();
   await app.init();
   return {
@@ -162,7 +158,6 @@ async function startApp(
     query,
     gateway,
     post,
-    fetch,
     comparisons,
   };
 }
@@ -228,7 +223,7 @@ describe('GET /constitution/versions/:id', () => {
   );
 
   it('returns the version with its checked text in parts, sections and blocks', async () => {
-    const { server, fetch } = await startApp([], genesis, {
+    const { server } = await startApp([], genesis, {
       [genesis]: {
         text_check: 'match',
         fetched_at: '2026-12-06 10:00:00.123456+00',
@@ -264,7 +259,6 @@ describe('GET /constitution/versions/:id', () => {
       title: 'Section 1',
       blocks: [{ type: 'paragraph' }],
     });
-    expect(fetch).not.toHaveBeenCalled();
   });
 
   it('still returns a mismatched text with that check', async () => {
@@ -288,7 +282,7 @@ describe('GET /constitution/versions/:id', () => {
   });
 
   it('answers 200 with no text when the text could not be fetched', async () => {
-    const { server, fetch } = await startApp(
+    const { server } = await startApp(
       [proposal(previewDocument, 1499, 1501)],
       null,
       {
@@ -314,7 +308,6 @@ describe('GET /constitution/versions/:id', () => {
         text: null,
       });
     }
-    expect(fetch).not.toHaveBeenCalled();
   });
 
   it('answers 404 for an unknown version', async () => {
@@ -337,8 +330,8 @@ describe('GET /constitution/compare', () => {
         : '2026-01-01 00:00:00+00',
   });
 
-  it('identifies same, unavailable, and unknown versions without fetching text', async () => {
-    const { server, fetch } = await startApp(
+  it('identifies same, unavailable, and unknown versions', async () => {
+    const { server } = await startApp(
       [proposal(previewDocument, 1499, 1501)],
       genesis,
     );
@@ -365,7 +358,6 @@ describe('GET /constitution/compare', () => {
     await get()
       .query({ ...pair, from: ['interim', id] })
       .expect(400);
-    expect(fetch).not.toHaveBeenCalled();
   });
 
   it('returns both hashes and no differences when only punctuation or case changed', async () => {
