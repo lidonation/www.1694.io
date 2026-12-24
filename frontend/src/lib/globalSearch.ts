@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { urls } from '@/constants/urls';
 import { drepRowPicture } from '@/lib/drepListIdentity';
+import { listSearchHref } from '@/lib/listSearch';
 import { dRepPhraseProcessor } from '@/lib/utils';
 import { filterMboGroups, mboGroupsSchema } from '@/lib/mboGroups';
 import type { VisitKind } from '@/lib/recentVisits';
@@ -32,8 +33,6 @@ export type SearchGroup = {
 };
 
 const enc = encodeURIComponent;
-const withQuery = (path: string, key: string, q: string) =>
-  `${path}?${new URLSearchParams({ [key]: q })}`;
 
 async function getJson(
   path: string,
@@ -127,7 +126,7 @@ type Searcher = {
 export const searchers: Searcher[] = [
   {
     kind: 'drep',
-    moreHref: (q) => withQuery('/dreps/list', 's', q),
+    moreHref: (q) => listSearchHref('/dreps/list', q),
     run: async (q, signal) => {
       const data = dreps.parse(
         await getJson('dreps', { s: dRepPhraseProcessor(q) }, signal),
@@ -149,7 +148,7 @@ export const searchers: Searcher[] = [
   },
   {
     kind: 'action',
-    moreHref: (q) => withQuery('/cardano-governance-actions', 'q', q),
+    moreHref: (q) => listSearchHref('/cardano-governance-actions', q),
     run: async (q, signal) => {
       const data = actions.parse(
         await getJson('governance-actions', { q, pageSize: '10' }, signal),
@@ -166,7 +165,7 @@ export const searchers: Searcher[] = [
   },
   {
     kind: 'proposal',
-    moreHref: (q) => withQuery('/cardano-governance-proposals', 'search', q),
+    moreHref: (q) => listSearchHref('/cardano-governance-proposals', q),
     run: async (q, signal) => {
       const data = proposals.parse(
         await getJson('actions-proposals', { search: q }, signal),
@@ -186,7 +185,7 @@ export const searchers: Searcher[] = [
   },
   {
     kind: 'survey',
-    moreHref: (q) => withQuery('/cardano-governance-surveys', 'q', q),
+    moreHref: (q) => listSearchHref('/cardano-governance-surveys', q),
     run: async (q, signal) => {
       const data = surveys.parse(await getJson('surveys', { q }, signal));
       return {
@@ -199,7 +198,7 @@ export const searchers: Searcher[] = [
   },
   {
     kind: 'entity',
-    moreHref: (q) => withQuery('/cardano-treasury-funded-entities', 'q', q),
+    moreHref: (q) => listSearchHref('/cardano-treasury-funded-entities', q),
     run: async (q, signal) => {
       const data = entities.parse(await getJson('entities', { q }, signal));
       return {
@@ -218,7 +217,7 @@ export const searchers: Searcher[] = [
   },
   {
     kind: 'mbo',
-    moreHref: (q) => withQuery('/cardano-mbos-groups', 'q', q),
+    moreHref: (q) => listSearchHref('/cardano-mbos-groups', q),
     run: async (q, signal) => {
       const groups = mboGroupsSchema.parse(
         await getJson('funding-groups', {}, signal),

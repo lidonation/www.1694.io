@@ -273,6 +273,23 @@ test('an indexed variant of a page is described at its own address', () => {
   ]);
 });
 
+test('only a list with its own search says how to search it', () => {
+  const pageNode = (path: '/dreps/list' | '/dreps/notes', query?: string) =>
+    pageGraph({ ...page, path, query, mainEntity: 'none' })?.['@graph'][0];
+  const action = {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: 'https://www.1694.io/de/dreps/list?s={search_term_string}',
+    },
+    'query-input': 'required name=search_term_string',
+  };
+  expect(pageNode('/dreps/list')?.potentialAction).toEqual(action);
+  // A search starts on the first page, whichever page describes it.
+  expect(pageNode('/dreps/list', 'page=2')?.potentialAction).toEqual(action);
+  expect(pageNode('/dreps/notes')).not.toHaveProperty('potentialAction');
+});
+
 test('the home graph keeps one site identity on the configured origin', () => {
   vi.stubEnv('SITE_ORIGIN', 'https://canonical.example');
   expect(homeData('en', 'Governance explorer')?.['@graph']).toEqual([
