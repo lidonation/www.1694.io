@@ -18,6 +18,7 @@ import { VotingCenterCta } from './VotingCenterCta';
 import { ActionSentiment } from '@/components/votingCenter/ActionSentiment';
 import { useAccountBoundSession } from '@/components/votingCenter/useVotingCenter';
 import { governanceActionRef } from '@/lib/governanceActionId';
+import { referenceStatusLabel } from '@/lib/governanceReference';
 import { ActionVoteParticipation } from './ActionVoteParticipation';
 import { ActionTreasury, ActionOrigin } from './GovernanceActionFunding';
 import { CatalystProposalsPanel } from '@/components/catalyst/CatalystProposalsPanel';
@@ -74,9 +75,7 @@ export function GovernanceActionDetail({
         </Badge>
       )}
       <Badge {...actionStatusBadges[record.status]}>
-        {record.status === 'voting'
-          ? reference('status.votingOpen')
-          : reference(`status.${record.status}`)}
+        {reference(referenceStatusLabel(record.status))}
       </Badge>
       {record.isMandate && <Badge kind="neutral">{t('mandate')}</Badge>}
     </div>

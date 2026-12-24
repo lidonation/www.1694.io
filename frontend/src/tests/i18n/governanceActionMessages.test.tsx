@@ -78,16 +78,19 @@ test.each(locales.variants)(
 );
 
 test('seven type names and status badges stay on the reference-card keys', () => {
-  const files = ['OnChainActionList.tsx', 'GovernanceActionDetail.tsx'];
-  for (const file of files) {
+  const files = {
+    'OnChainActionList.tsx': 'status.votingOpen',
+    // The shared helper picks the status key.
+    'GovernanceActionDetail.tsx': 'reference(referenceStatusLabel(',
+  };
+  for (const [file, statusLabel] of Object.entries(files)) {
     const source = readFileSync(
       resolve('src/components/governance', file),
       'utf8',
     );
     expect(source).toContain("useTranslations('governanceReference')");
     expect(source).toContain('type.');
-    expect(source).toContain('status.');
-    expect(source).toContain('status.votingOpen');
+    expect(source).toContain(statusLabel);
     expect(source).not.toContain("('inVoting')");
   }
   expect(

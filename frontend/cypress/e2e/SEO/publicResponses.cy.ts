@@ -98,6 +98,8 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
       status: 200,
       canonical: `${origin}/en/cardano-governance-actions/${action.record.id}`,
       indexable: true,
+      description: true,
+      content: [action.record.title, action.record.anchor.abstract],
     },
   },
   {
@@ -260,7 +262,8 @@ function expectedBreadcrumb(root: Element, canonical: string, label: string) {
 
 // Pages that describe only themselves and their breadcrumb: the last level, how
 // many levels have an address, and the language when the content has one.
-const actionPage = `/en/cardano-governance-actions/${action.record.id}`;
+const actionPath = '/cardano-governance-actions';
+const actionPage = `/en${actionPath}/${action.record.id}`;
 const directory = {
   label: english.directory.title,
   levels: 2,
@@ -276,7 +279,6 @@ const trails: Record<
     label: 'Public governance note',
     levels: 5,
   },
-  [actionPage]: { label: action.record.title, levels: 3 },
   '/de/cardano-governance-proposals/20': {
     label: proposal.record.title,
     levels: 4,
@@ -494,6 +496,49 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
               },
             ),
           );
+        } else if (path === actionPage) {
+          const canonical = expected.canonical ?? '';
+          const id = `${origin}${actionPath}/${action.record.id}#action`;
+          const detail = document.querySelector(
+            '[data-governance-action-detail]',
+          );
+          const name = detail?.querySelector('h1')?.textContent?.trim();
+          const badges = Array.from(
+            detail?.querySelectorAll('[data-action-badges] > *') ?? [],
+            (badge) => badge.textContent?.trim(),
+          );
+          // The page shows the submission day and the whole action ID.
+          expect(detail?.textContent).to.contain('July 18, 2025');
+          expect(
+            detail?.querySelector('[data-action-side]')?.textContent,
+          ).to.contain(action.record.id);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name,
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': id },
+              },
+              expectedBreadcrumb(
+                pageRoot(document),
+                canonical,
+                action.record.title,
+              ),
+              {
+                '@type': 'CreativeWork',
+                '@id': id,
+                name,
+                identifier: action.record.id,
+                abstract: detail
+                  ?.querySelector('[data-action-main] [data-user-content]')
+                  ?.textContent?.trim(),
+                datePublished: '2025-07-18T00:00:00.000Z',
+                additionalType: badges[0],
+                creativeWorkStatus: badges[1],
+              },
+            ),
+          );
         } else if (trails[path]) {
           const { label, levels, inLanguage } = trails[path];
           const canonical = expected.canonical ?? '';
@@ -530,7 +575,6 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
       }
     });
   }
-  const actionPath = '/cardano-governance-actions';
   // The mock backend stores a rendered card for the first action only. Rendered
   // cards are per language; English has no suffix.
   const cards = (locale: string) => [
@@ -568,6 +612,27 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
           expect(document.title.split(' | 1694.io')).to.have.length(2);
         });
       });
+
+  for (const { name, path, status } of [
+    {
+      name: 'an action that does not exist',
+      path: `/en${actionPath}/${action.unknownId}`,
+      status: 404,
+    },
+    {
+      name: 'an action that could not be read',
+      path: `/en${actionPath}/${action.unavailableId}`,
+      status: 503,
+    },
+  ])
+    it(`does not describe the governance action on ${name}`, () => {
+      cy.request<string>({ url: path, failOnStatusCode: false }).then(
+        (response) => {
+          expect(response.status).to.equal(status);
+          expect(webpageData(parse(response.body))).to.deep.equal([]);
+        },
+      );
+    });
 
   for (const { name, path, heading } of [
     {

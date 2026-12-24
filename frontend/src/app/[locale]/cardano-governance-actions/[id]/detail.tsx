@@ -6,6 +6,9 @@ import { permanentRedirect } from 'next/navigation';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import type { Locale } from '@/constants/locales';
 import { GovernanceActionPageRead } from '@/components/governance/GovernanceActionPageRead';
+import { actionTypeKeys } from '@/components/governance/actionPresentation';
+import { governanceActionPageGraph } from '@/lib/governanceActionStructuredData';
+import { referenceStatusLabel } from '@/lib/governanceReference';
 import { readActionDetail } from '@/lib/governanceActionDetailPage';
 import {
   metaDescription,
@@ -13,7 +16,6 @@ import {
   publicOrigin,
 } from '@/lib/publicMetadata';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
-import { pageGraph } from '@/lib/webpageStructuredData';
 import { actionTrail } from '@/lib/pageTrails';
 import { shownActionTitle } from '@/lib/governanceActionTitle';
 import type { ActionRead } from '@/services/requests/governanceActions.contract';
@@ -32,6 +34,19 @@ const isIndexed = (locale: Locale, kind: ActionRead<unknown>['kind']) =>
   kind === 'ok' && locale === 'en';
 
 type Props = { params: Promise<{ locale: Locale; id: string }> };
+type ActionDetailRead = Awaited<ReturnType<typeof readActionDetail>>;
+
+// The words the page shows in its type and status badges.
+async function badgeLabels(locale: Locale, action: ActionDetailRead) {
+  if (action.kind !== 'ok') return { type: null, status: null };
+  const t = await getTranslations({ locale, namespace: 'governanceReference' });
+  const { type, status } = action.data;
+  return {
+    type: type ? t(`type.${actionTypeKeys[type]}`) : null,
+    status: t(referenceStatusLabel(status)),
+  };
+}
+
 export async function generateMetadata({ params }: Props) {
   const { locale, id } = await params;
   const t = await getTranslations({
@@ -89,19 +104,20 @@ export default async function Page({ params }: Props) {
   if (canonical !== id)
     permanentRedirect(`/${locale}${governanceActionPath}/${canonical}`);
   const result = await readActionDetail(canonical);
-  const labels = await actionFrameLabels(locale);
+  const [labels, badges] = await Promise.all([
+    actionFrameLabels(locale),
+    badgeLabels(locale, result),
+  ]);
   const actionTitle =
     result.kind === 'ok' ? shownActionTitle(result.data) : null;
   return (
     <>
       <WebpageJsonLd
-        data={pageGraph({
+        data={governanceActionPageGraph({
           locale,
-          path: `${governanceActionPath}/${canonical}`,
           indexable: isIndexed(locale, result.kind),
-          name: actionTitle,
-          inLanguage: null,
-          mainEntity: 'none',
+          result,
+          labels: badges,
           trail: actionTrail({ kind: 'action', labels, actionTitle }),
         })}
       />
