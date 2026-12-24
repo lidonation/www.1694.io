@@ -92,6 +92,32 @@ test('a page graph omits unknown fields and keeps false and zero', () => {
   ]);
 });
 
+test('a page graph names the publisher of the page, not of its subject', () => {
+  const publisher = {
+    '@type': 'Organization',
+    '@id': 'https://publisher.example/#organization',
+    name: 'A publisher',
+  };
+  const graph = pageGraph({
+    ...page,
+    publisher: { ...publisher, url: undefined, logo: '', sameAs: [] },
+    mainEntity: survey,
+  });
+  expect(graph?.['@graph']).toStrictEqual([
+    {
+      '@type': 'WebPage',
+      '@id': surveyUrl,
+      url: surveyUrl,
+      name: 'A survey',
+      inLanguage: 'en',
+      publisher: { '@id': publisher['@id'] },
+      mainEntity: { '@id': survey['@id'] },
+    },
+    publisher,
+    survey,
+  ]);
+});
+
 test('a noindex page or an unreadable subject publishes nothing', () => {
   expect(
     pageGraph({ ...page, indexable: false, mainEntity: 'none' }),
@@ -116,6 +142,14 @@ test('a page without a subject says so and is still described', () => {
   ]);
 });
 
+const lidoNation = {
+  '@type': 'Organization',
+  '@id': 'https://www.lidonation.com/#organization',
+  name: 'Lido Nation',
+  url: 'https://www.lidonation.com',
+  logo: 'https://www.lidonation.com/img/llogo-transparent.png',
+};
+
 test('the home graph keeps one site identity on the configured origin', () => {
   vi.stubEnv('SITE_ORIGIN', 'https://canonical.example');
   expect(homeData('en', 'Governance explorer')?.['@graph']).toEqual([
@@ -126,12 +160,15 @@ test('the home graph keeps one site identity on the configured origin', () => {
       name: 'Governance explorer',
       inLanguage: 'en',
       isPartOf: { '@id': 'https://canonical.example/#website' },
+      publisher: { '@id': lidoNation['@id'] },
     },
+    lidoNation,
     {
       '@type': 'WebSite',
       '@id': 'https://canonical.example/#website',
       url: 'https://canonical.example/',
       name: '1694.io',
+      publisher: { '@id': lidoNation['@id'] },
     },
   ]);
 });
@@ -147,8 +184,10 @@ test('About DReps describes the localized page and its breadcrumb', () => {
       url,
       name: 'Über DReps',
       inLanguage: 'de',
+      publisher: { '@id': lidoNation['@id'] },
       breadcrumb: { '@id': `${url}#breadcrumbs` },
     },
+    lidoNation,
     {
       '@type': 'BreadcrumbList',
       '@id': `${url}#breadcrumbs`,
@@ -199,5 +238,7 @@ test('the CIP reader describes the English document in every locale', () => {
     dateCreated: '2022-11-18',
     dateModified: '2026-12-01T10:00:00Z',
   });
+  // The document is not published by the organisation behind 1694.io.
+  expect(JSON.stringify(graph)).not.toContain('lidonation.com');
   expect(cipReaderData('en', 'Home', { kind: 'error' })).toBeNull();
 });

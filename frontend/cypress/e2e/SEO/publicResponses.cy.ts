@@ -1,6 +1,7 @@
 import record from '../../fixtures/publicSeo.json';
 import action from '../../fixtures/governance-action-route.json';
 import actionList from '../../fixtures/governance-action-list.json';
+import proposal from '../../fixtures/proposal-detail.json';
 import english from '../../../messages/en.json';
 import german from '../../../messages/de.json';
 import {
@@ -131,6 +132,34 @@ function webpageData(document: Document) {
   );
 }
 
+const publisherId = 'https://www.lidonation.com/#organization';
+
+// The publisher is the organisation the visitor sees in the footer.
+function expectedPublisher(document: Document) {
+  const link = document.querySelector(
+    'footer a[href="https://www.lidonation.com"]',
+  );
+  return {
+    '@type': 'Organization',
+    '@id': publisherId,
+    // The label comes before the decorative arrow.
+    name: link?.firstChild?.textContent?.trim(),
+    url: link?.getAttribute('href'),
+    logo: 'https://www.lidonation.com/img/llogo-transparent.png',
+  };
+}
+
+// Only the site's editorial pages name the publisher.
+const editorialPaths = [
+  '/en?utm_source=regression',
+  '/de/dreps?utm_source=regression',
+];
+
+// Match the name and the address, so a node without the shared `@id` is caught.
+function expectNoPublisher(document: Document) {
+  expect(JSON.stringify(webpageData(document))).not.to.match(/lido ?nation/i);
+}
+
 const breadcrumbCurrent = 'nav ol li [aria-current="page"]';
 
 // Raw HTML streams page content into hidden containers outside <main>, so
@@ -215,6 +244,7 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
     cy.request('POST', `${Cypress.expose('backendUrl')}/__public-seo-fixture`, {
       enabled: true,
     });
+    cy.request(`${Cypress.expose('backendUrl')}/__global-notes-fixture`);
     cy.request('POST', `${Cypress.expose('backendUrl')}/__profile-fixture`, {
       id: record.missingId,
       status: 404,
@@ -224,6 +254,9 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
     cy.request('POST', `${Cypress.expose('backendUrl')}/__public-seo-fixture`, {
       enabled: false,
     });
+    cy.request(
+      `${Cypress.expose('backendUrl')}/__global-notes-fixture?mode=off`,
+    );
     cy.request('POST', `${Cypress.expose('backendUrl')}/__profile-fixture`, {
       id: record.missingId,
       status: 200,
@@ -268,6 +301,7 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
       check(path, expected).then(({ body }) => {
         const document = parse(body);
         const data = webpageData(document);
+        if (!editorialPaths.includes(path)) expectNoPublisher(document);
         if (path === '/en?utm_source=regression') {
           expect(
             document
@@ -283,12 +317,15 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 name: title?.trim(),
                 inLanguage: 'en',
                 isPartOf: { '@id': `${origin}/#website` },
+                publisher: { '@id': publisherId },
               },
+              expectedPublisher(document),
               {
                 '@type': 'WebSite',
                 '@id': `${origin}/#website`,
                 url: `${origin}/`,
                 name: '1694.io',
+                publisher: { '@id': publisherId },
               },
             ),
           );
@@ -301,8 +338,10 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
               {
                 name: root.querySelector('h1')?.textContent?.trim(),
                 inLanguage: 'de',
+                publisher: { '@id': publisherId },
                 breadcrumb: { '@id': `${canonical}#breadcrumbs` },
               },
+              expectedPublisher(document),
               expectedBreadcrumb(
                 root,
                 canonical,
@@ -382,6 +421,7 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
       it(`links the governance action ${name} on the site origin in ${locale}`, () => {
         cy.request<string>(`/${locale}${path}`).then(({ body }) => {
           const document = parse(body);
+          expectNoPublisher(document);
           const contents = (selector: string) =>
             Array.from(document.querySelectorAll(selector), (node) =>
               node.getAttribute('content'),
@@ -394,6 +434,33 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
           expect(document.title.split(' | 1694.io')).to.have.length(2);
         });
       });
+
+  for (const { name, path, heading } of [
+    {
+      name: 'budget proposal',
+      path: '/en/cardano-governance-proposals/20',
+      heading: proposal.record.title,
+    },
+    {
+      name: 'DRep note',
+      path: `/en/dreps/${record.id}/notes/1`,
+      heading: 'Public governance note',
+    },
+  ])
+    it(`does not name the site publisher on a ${name}`, () => {
+      cy.request<string>(path).then(({ body }) => {
+        const document = parse(body);
+        // An error page would pass the publisher check for the wrong reason.
+        // The loading heading comes first in the streamed HTML.
+        const headings = Array.from(
+          document.querySelectorAll('h1'),
+          (node) => node.textContent,
+        );
+        expect(headings).to.include(heading);
+        expectNoPublisher(document);
+      });
+    });
+
   for (const locale of ['en', 'de']) {
     it(`checks hydrated metadata and every local global href in ${locale}`, () => {
       const expected: ResponseExpectation = {

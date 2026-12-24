@@ -1,3 +1,4 @@
+import { footerExternalUrls, lidoNationName } from '@/components/layout/footer';
 import type { Locale } from '@/constants/locales';
 import { siteName } from './brandMetadata';
 import { CIP_NAME, CIP_SOURCE } from './cip1694/markdown';
@@ -29,6 +30,11 @@ type PageGraphInput = {
   name: string;
   /** Language of the content, not of the interface; null when unknown. */
   inLanguage: string | null;
+  /**
+   * Who publishes the page. Only for the site and its editorial pages: a page
+   * about a record or a document published elsewhere leaves it out.
+   */
+  publisher?: GraphNode;
   isPartOf?: GraphNode;
   breadcrumb?: GraphNode;
   /**
@@ -60,6 +66,7 @@ export function pageGraph({
   indexable,
   name,
   inLanguage,
+  publisher,
   isPartOf,
   breadcrumb,
   mainEntity,
@@ -75,10 +82,12 @@ export function pageGraph({
       url: canonical,
       name,
       inLanguage,
+      publisher: reference(publisher),
       isPartOf: reference(isPartOf),
       breadcrumb: reference(breadcrumb),
       mainEntity: reference(subject),
     },
+    publisher,
     isPartOf,
     breadcrumb,
     subject,
@@ -89,6 +98,19 @@ export function pageGraph({
   };
 }
 
+/** The organisation that publishes 1694.io, also named in the footer. */
+const sitePublisher: GraphNode = {
+  '@type': 'Organization',
+  '@id': `${footerExternalUrls.lidoNation}/#organization`,
+  name: lidoNationName,
+  url: footerExternalUrls.lidoNation,
+  logo: `${footerExternalUrls.lidoNation}/img/llogo-transparent.png`,
+};
+
+/**
+ * Refers to the publisher by `@id` only, so a page that includes this node must
+ * also pass `publisher`.
+ */
 function website(): GraphNode {
   const url = `${publicOrigin()}/`;
   return {
@@ -96,6 +118,7 @@ function website(): GraphNode {
     '@id': `${url}#website`,
     url,
     name: siteName,
+    publisher: { '@id': sitePublisher['@id'] },
   };
 }
 
@@ -126,6 +149,7 @@ export function homeData(locale: Locale, title: string) {
     indexable: true,
     name: title,
     inLanguage: locale,
+    publisher: sitePublisher,
     isPartOf: website(),
     mainEntity: 'none',
   });
@@ -142,6 +166,7 @@ export function aboutDrepsData(
     indexable: true,
     name: names[1],
     inLanguage: locale,
+    publisher: sitePublisher,
     breadcrumb: breadcrumbs(locale, path, names),
     mainEntity: 'none',
   });
