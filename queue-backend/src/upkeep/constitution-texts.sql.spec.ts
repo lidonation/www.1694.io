@@ -2,7 +2,6 @@ import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
 import {
@@ -14,18 +13,27 @@ import {
   it,
   vi,
 } from 'vitest';
-import type { MetadataFetcher } from '../drep/metadata-fetcher';
-import type {
-  GatewayAction,
+import { ConstitutionTexts as ConstitutionReader } from '../../../backend/src/constitution/constitution-texts.service';
+import { ConstitutionTexts1796425000000 } from '../../../backend/src/migrations/1796425000000-ConstitutionTexts';
+import type { MetadataFetcher } from '../action-surveys/shared/metadata-fetcher';
+import type { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { ConstitutionTexts } from './constitution-texts';
+import {
   GatewayActions,
-} from '../governance/gateway-actions';
-import { ConstitutionTexts1796425000000 } from '../migrations/1796425000000-ConstitutionTexts';
-import { interimConstitution } from './constitution-history';
-import { ConstitutionTexts } from './constitution-texts.service';
+  type ChainCache,
+} from '../governance-core/governance/gateway-actions';
+import { interimConstitution } from './shared/constitution/constitution-anchors';
 
-const url = process.env.CONSTITUTION_TEST_DATABASE_URL;
+const url =
+  process.env.CONSTITUTION_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
 const fixture = (id: string) =>
-  readFileSync(join(__dirname, 'fixtures', `constitution-${id}.md`));
+  readFileSync(
+    join(
+      __dirname,
+      '../../../backend/src/constitution/fixtures',
+      `constitution-${id}.md`,
+    ),
+  );
 const v24 = {
   url: 'ipfs://bafkreieyuknozbtewyurfqoagvplvykadn6a4u6wglupavdz46bbsnnl6e',
   hash: 'b368bdad83c727bbfe86425575233fb914eb76d05d89497f7790cf007fd95f52',
@@ -36,12 +44,24 @@ const description = (anchor: { url: string; hash: string }) => ({
   contents: [null, { anchor: { url: anchor.url, dataHash: anchor.hash } }],
 });
 
-const proposal = (n: number, governance_type: string) =>
-  ({
-    tx_hash: n.toString(16).padStart(64, '0'),
-    cert_index: 0,
-    governance_type,
-  }) as GatewayAction;
+const proposal = (n: number, governance_type: string) => ({
+  id: `gov_action${n}`,
+  tx_hash: n.toString(16).padStart(64, '0'),
+  cert_index: 0,
+  governance_type,
+  status: null,
+  deposit: null,
+  return_address: null,
+  submitted_epoch: null,
+  submitted_at: null,
+  expiration: null,
+  ratified_epoch: null,
+  enacted_epoch: null,
+  dropped_epoch: null,
+  expired_epoch: null,
+  anchor_url: null,
+  anchor_hash: null,
+});
 const listed = [
   proposal(1, 'new_constitution'),
   proposal(2, 'new_constitution'),
@@ -60,21 +80,44 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
   let admin: DataSource;
   let db: DataSource;
   const fetch = vi.fn<(url: string) => Promise<Buffer>>();
-  const gateway = {
-    listActions: vi.fn(() => Promise.resolve({ actions: listed })),
-    description: vi.fn((a: GatewayAction) =>
-      Promise.resolve(bodies.get(a.tx_hash)),
+  const page = () =>
+    Promise.resolve({
+      data: listed,
+      epoch: 600,
+      updated_at: '2026-01-01T00:00:00Z',
+      next_cursor: null,
+    });
+  const chain = {
+    readGatewayGovernance: vi.fn(page),
+    getProposal: vi.fn((hash: string) =>
+      Promise.resolve({ governance_description: bodies.get(hash) }),
     ),
   };
-  const texts = () =>
-    new ConstitutionTexts(
-      db,
+  const cached = new Map<string, unknown>();
+  const cache: ChainCache = {
+    get: <T>(key: string) => Promise.resolve((cached.get(key) ?? null) as T),
+    set: (key, value) => Promise.resolve(void cached.set(key, value)),
+  };
+  /** The queue's job, with the backend reader that serves what it keeps. */
+  const texts = (on: DataSource = db) => {
+    const job = new ConstitutionTexts(
+      on,
       new ConfigService({
         IPFS_GATEWAY_URL: 'https://ipfs.2lovelaces.com/cid',
       }),
       { fetch } as unknown as MetadataFetcher,
-      gateway as unknown as GatewayActions,
+      new GatewayActions(
+        chain as unknown as BlockfrostService,
+        cache,
+        {} as MetadataFetcher,
+      ),
     );
+    const reader = new ConstitutionReader(on);
+    return {
+      refresh: () => job.process(),
+      read: (anchor: typeof v24) => reader.read(anchor),
+    };
+  };
   const row = async (hash: string) =>
     (
       await db.query<
@@ -115,7 +158,9 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
   });
   beforeEach(async () => {
     fetch.mockReset();
-    gateway.description.mockClear();
+    cached.clear();
+    chain.getProposal.mockClear();
+    chain.readGatewayGovernance.mockReset().mockImplementation(page);
     await db.query('TRUNCATE constitution_texts');
   });
 
@@ -124,7 +169,11 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
       Promise.resolve(fixture(address === v24.url ? '2.4' : 'interim')),
     );
     const service = texts();
-    await service.refresh();
+    expect(await service.refresh()).toEqual({
+      due: 2,
+      matched: 2,
+      mismatched: 0,
+    });
     expect(fetch.mock.calls.map(([address]) => address).sort()).toEqual(
       [interim.url, v24.url].sort(),
     );
@@ -142,8 +191,9 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
     expect(stored.body.equals(fixture('2.4'))).toBe(true);
 
     await due();
-    await service.refresh();
-    await texts().refresh();
+    const nothingDue = { due: 0, matched: 0, mismatched: 0 };
+    expect(await service.refresh()).toEqual(nothingDue);
+    expect(await texts().refresh()).toEqual(nothingDue);
     expect(fetch).toHaveBeenCalledTimes(2);
 
     const first = await service.read(v24);
@@ -170,7 +220,11 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
       Promise.resolve(address === v24.url ? tampered : fixture('interim')),
     );
     const service = texts();
-    await service.refresh();
+    expect(await service.refresh()).toEqual({
+      due: 2,
+      matched: 1,
+      mismatched: 1,
+    });
     expect(await row(v24.hash)).toMatchObject({
       text_check: 'mismatch',
       has_body: true,
@@ -183,7 +237,7 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
 
     fetch.mockRejectedValue(new Error('gateway down'));
     await due();
-    await service.refresh();
+    await expect(service.refresh()).rejects.toThrow('gateway down');
     expect(await row(v24.hash)).toMatchObject({
       text_check: 'mismatch',
       has_body: true,
@@ -230,16 +284,20 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
     expect(b).toBe(a);
   });
 
-  it('logs a text it could not fetch', async () => {
-    fetch.mockRejectedValue(new Error('gateway down'));
-    const warn = vi
-      .spyOn(Logger.prototype, 'warn')
-      .mockImplementation(() => undefined);
-    await texts().refresh();
-    expect(warn).toHaveBeenCalledWith(
-      `Constitution text ${v24.hash} is unreachable: gateway down`,
+  it('fails the run for a text it could not fetch, after the rest of the batch', async () => {
+    fetch.mockImplementation((address) =>
+      address === interim.url
+        ? Promise.resolve(fixture('interim'))
+        : Promise.reject(new Error('gateway down')),
     );
-    warn.mockRestore();
+    await expect(texts().refresh()).rejects.toThrow(
+      '1 of 2 constitution texts could not be fetched (gateway down). 1 matched, 0 mismatched.',
+    );
+    expect(await row(interim.hash)).toMatchObject({ text_check: 'match' });
+    expect(await row(v24.hash)).toMatchObject({
+      text_check: 'unreachable',
+      attempts: 1,
+    });
   });
 
   it('answers unreachable while the gateway fails, backs off, and a later run fills the text in', async () => {
@@ -250,7 +308,7 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
       textSource: null,
       text: null,
     });
-    await service.refresh();
+    await expect(service.refresh()).rejects.toThrow('2 of 2');
     expect(await row(v24.hash)).toEqual({
       text_check: 'unreachable',
       has_body: false,
@@ -268,7 +326,7 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
     expect(fetch).toHaveBeenCalledTimes(2);
     for (const wait of [2, 4, 8, 16, 32, 64, 128, 256, 360, 360]) {
       await due();
-      await service.refresh();
+      await expect(service.refresh()).rejects.toThrow('2 of 2');
       expect((await row(v24.hash)).wait).toBe(wait);
     }
 
@@ -297,25 +355,11 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
-  it('survives a run that cannot reach the database and logs a lasting outage once', async () => {
-    const broken = new ConstitutionTexts(
-      {
-        query: vi.fn().mockRejectedValue(new Error('db down')),
-      } as unknown as DataSource,
-      new ConfigService({}),
-      { fetch } as unknown as MetadataFetcher,
-      gateway as unknown as GatewayActions,
-    );
-    const warn = vi
-      .spyOn(Logger.prototype, 'warn')
-      .mockImplementation(() => undefined);
-    await expect(broken.refresh()).resolves.toBeUndefined();
-    await broken.refresh();
-    expect(warn).toHaveBeenCalledOnce();
-    expect(warn).toHaveBeenCalledWith(
-      'Constitution texts not refreshed: db down',
-    );
-    warn.mockRestore();
+  it('fails a run that cannot reach the database', async () => {
+    const broken = {
+      query: vi.fn().mockRejectedValue(new Error('db down')),
+    } as unknown as DataSource;
+    await expect(texts(broken).refresh()).rejects.toThrow('db down');
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -324,12 +368,20 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
       Promise.resolve(fixture(address === v24.url ? '2.4' : 'interim')),
     );
     await texts().refresh();
-    expect(
-      gateway.description.mock.calls.map(([a]) => a.governance_type),
-    ).toEqual(['new_constitution', 'new_constitution', 'new_constitution']);
+    await texts().refresh();
+    expect(chain.readGatewayGovernance).toHaveBeenCalledWith(
+      'proposals',
+      expect.objectContaining({ type: 'new_constitution' }),
+    );
+    // Runs a minute apart share the action list the API also caches.
+    expect(chain.readGatewayGovernance).toHaveBeenCalledTimes(1);
+    // A body never changes, so each is read from the gateway once.
+    expect(chain.getProposal.mock.calls.map(([hash]) => hash)).toEqual(
+      [0, 1, 3].map((n) => listed[n].tx_hash),
+    );
   });
 
-  it('still refreshes kept anchors when the gateway cannot list actions, logging the outage once', async () => {
+  it('still refreshes kept anchors when the gateway cannot list actions, then fails the run', async () => {
     fetch.mockImplementation((address) =>
       Promise.resolve(fixture(address === v24.url ? '2.4' : 'interim')),
     );
@@ -337,31 +389,20 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
       `INSERT INTO constitution_texts (anchor_hash, anchor_url) VALUES ($1, $2)`,
       [v24.hash, v24.url],
     );
-    const warn = vi
-      .spyOn(Logger.prototype, 'warn')
-      .mockImplementation(() => undefined);
-    gateway.listActions.mockRejectedValue(
-      new Error('Governance actions are unavailable (timed out).'),
-    );
-    try {
-      const service = texts();
-      await service.refresh();
-      await service.refresh();
-    } finally {
-      gateway.listActions.mockReset();
-      gateway.listActions.mockImplementation(() =>
-        Promise.resolve({ actions: listed }),
-      );
-    }
-    expect(fetch.mock.calls.map(([address]) => address).sort()).toEqual(
-      [interim.url, v24.url].sort(),
+    chain.readGatewayGovernance.mockRejectedValue(new Error('timed out'));
+    await expect(texts().refresh()).rejects.toThrow(
+      /constitution actions could not be read \(.*timed out.*\)\. 2 matched, 0 mismatched\./,
     );
     expect(await row(v24.hash)).toMatchObject({ text_check: 'match' });
-    expect(warn).toHaveBeenCalledOnce();
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('Constitution actions unavailable'),
+  });
+
+  it('keeps the anchors it could read when one action cannot be read', async () => {
+    fetch.mockImplementation((address) =>
+      Promise.resolve(fixture(address === v24.url ? '2.4' : 'interim')),
     );
-    warn.mockRestore();
+    chain.getProposal.mockRejectedValueOnce(new Error('status 503'));
+    await expect(texts().refresh()).rejects.toThrow('status 503');
+    expect(await row(v24.hash)).toMatchObject({ text_check: 'match' });
   });
 
   it('rolls the table back and forward', async () => {

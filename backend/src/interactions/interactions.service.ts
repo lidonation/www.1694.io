@@ -7,7 +7,6 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, EntityManager } from 'typeorm';
 import { SOURCE_CEILING, SOURCE_TOO_LONG } from './source-ceiling';
@@ -113,13 +112,6 @@ export class InteractionService {
         'Only-you notes do not take responses or reactions.',
       );
     return { note, parent: checked };
-  }
-
-  @Cron(CronExpression.EVERY_HOUR)
-  async expireRateEvents() {
-    await this.db.query(
-      `DELETE FROM interaction_rate_event WHERE "createdAt"<=clock_timestamp()-interval '60 seconds'`,
-    );
   }
 
   private actor(stakeKey: string) {

@@ -1,10 +1,4 @@
-import {
-  Inject,
-  Injectable,
-  Logger,
-  type OnApplicationBootstrap,
-} from '@nestjs/common';
-import { z } from 'zod';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Slots } from '../common/slots';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import {
@@ -12,35 +6,21 @@ import {
   mapBounded,
   type ChainCache,
 } from '../governance/gateway-actions';
+import {
+  ACTIONS_ON_RECORD_FROM,
+  fetchTreasuryPot,
+  TREASURY_CURRENT_TTL,
+  treasuryPotKey,
+  treasuryPotTtl,
+  type GatewayPot,
+} from '../upkeep/shared/treasury/treasury-pots';
 import { gatewayFailureReason } from '../governance/gateway-failure';
 import { cachedChainEpoch } from '../governance/profile-metrics';
-import { DEFAULT_PERIOD_EPOCHS, MAX_PERIOD_EPOCHS } from './analytics-period';
+import { MAX_PERIOD_EPOCHS } from './analytics-period';
 
-export const ACTIONS_ON_RECORD_FROM = 507;
-export const TREASURY_CURRENT_TTL = 60;
+export { ACTIONS_ON_RECORD_FROM, TREASURY_CURRENT_TTL };
+export type { GatewayPot };
 const CONCURRENCY = 8;
-const lovelace = z.string().regex(/^\d+$/);
-const rowSchema = z.object({
-  epoch: z.number().int().nonnegative(),
-  treasury: lovelace,
-  reserves: lovelace,
-  fees: lovelace,
-  deposits_stake: lovelace,
-  deposits_drep: lovelace,
-  deposits_proposal: lovelace,
-});
-/** The ledger's pots at the start of one epoch, as exact lovelace strings. */
-export type GatewayPot = {
-  epoch: number;
-  treasury: string;
-  reserves: string;
-  fees: string;
-  depositsStake: string;
-  depositsDrep: string;
-  depositsProposal: string;
-  updatedAt: string;
-  tipEpoch: number;
-};
 export type GatewayDeposit = {
   epoch: number;
   amount: string;
@@ -49,7 +29,7 @@ export type GatewayDeposit = {
 };
 
 @Injectable()
-export class GatewayTreasury implements OnApplicationBootstrap {
+export class GatewayTreasury {
   private readonly logger = new Logger(GatewayTreasury.name);
   private readonly loading = new Map<number, Promise<GatewayPot | null>>();
   private readonly failedUntil = new Map<number, number>();
@@ -61,25 +41,8 @@ export class GatewayTreasury implements OnApplicationBootstrap {
     @Inject(CHAIN_CACHE) private readonly cache: ChainCache,
   ) {}
 
-  onApplicationBootstrap() {
-    void this.warm();
-  }
-
   async tip(): Promise<number | null> {
     return cachedChainEpoch(this.chain, (error) => this.warn(error));
-  }
-
-  async warm(): Promise<void> {
-    const epoch = await this.tip();
-    if (epoch === null) return;
-    const from = Math.max(
-      ACTIONS_ON_RECORD_FROM,
-      epoch - DEFAULT_PERIOD_EPOCHS + 1,
-    );
-    for (let first = from; first <= epoch; first += CONCURRENCY) {
-      const last = Math.min(first + CONCURRENCY - 1, epoch);
-      if ((await this.read(first, last)).length !== last - first + 1) return;
-    }
   }
 
   async read(from: number, to: number): Promise<GatewayDeposit[]> {
@@ -125,42 +88,11 @@ export class GatewayTreasury implements OnApplicationBootstrap {
   }
 
   private async load(epoch: number): Promise<GatewayPot> {
-    const key = `analytics:treasury-pots:v1:${epoch}`;
+    const key = treasuryPotKey(epoch);
     const cached = await this.cache.get<GatewayPot>(key).catch(() => null);
     if (cached) return cached;
-    const envelope = await this.chain.readGatewayGovernance<unknown>(
-      'treasury',
-      { from: epoch, to: epoch },
-    );
-    const rows = z.array(rowSchema).parse(envelope.data);
-    if (
-      rows.length !== 1 ||
-      rows[0].epoch !== epoch ||
-      epoch > envelope.epoch ||
-      !Number.isFinite(Date.parse(envelope.updated_at))
-    ) {
-      throw new Error('Treasury snapshot unavailable for requested epoch');
-    }
-    const row = rows[0];
-    const point: GatewayPot = {
-      epoch,
-      treasury: row.treasury,
-      reserves: row.reserves,
-      fees: row.fees,
-      depositsStake: row.deposits_stake,
-      depositsDrep: row.deposits_drep,
-      depositsProposal: row.deposits_proposal,
-      updatedAt: envelope.updated_at,
-      tipEpoch: envelope.epoch,
-    };
-    // Leave room for near-tip rollbacks before putting a snapshot in the permanent cache.
-    await this.cache
-      .set(
-        key,
-        point,
-        epoch <= envelope.epoch - 2 ? undefined : TREASURY_CURRENT_TTL,
-      )
-      .catch(() => {});
+    const point = await fetchTreasuryPot(this.chain, epoch);
+    await this.cache.set(key, point, treasuryPotTtl(point)).catch(() => {});
     return point;
   }
 

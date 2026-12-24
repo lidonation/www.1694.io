@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { NotificationsService } from './notifications.service';
 import { NotificationsController } from './notifications.controller';
-import { ScheduleModule } from '@nestjs/schedule';
 import { BlockfrostModule } from 'src/blockfrost/blockfrost.module';
 import { GatewayActionsModule } from 'src/governance/gateway-actions.module';
 
@@ -21,13 +20,7 @@ import {
 } from './adder-notifications.controller';
 
 @Module({
-  imports: [
-    ScheduleModule.forRoot(),
-    AuthModule,
-    BlockfrostModule,
-    GatewayActionsModule,
-    VoterModule,
-  ],
+  imports: [AuthModule, BlockfrostModule, GatewayActionsModule, VoterModule],
   controllers: [
     NotificationsController,
     VotingCenterNoticesController,

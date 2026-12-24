@@ -161,3 +161,5 @@ queue-backend/src/notifications/shared/
 queue-backend/src/runtime-config/shared/
 backend/src/action-surveys/shared/
 queue-backend/src/action-surveys/shared/
+backend/src/upkeep/shared/
+queue-backend/src/upkeep/shared/

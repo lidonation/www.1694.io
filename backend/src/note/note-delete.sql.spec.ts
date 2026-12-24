@@ -5,6 +5,10 @@ import { GuardedUploads1796151000000 } from '../migrations/1796151000000-Guarded
 import { GuardedUploadsService } from '../attachment/guarded-uploads.service';
 import { UploadAccess } from '../attachment/upload-access';
 import { PrivateUploadStore } from '../attachment/private-upload.store';
+import {
+  deleteQueuedFiles,
+  removeExpiredUploads,
+} from '../upkeep/shared/uploads/upload-cleanup';
 import 'reflect-metadata';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { DataSource } from 'typeorm';
@@ -541,12 +545,8 @@ describe.skipIf(!testDatabaseUrl)(
       expect(
         await db.query('SELECT id FROM attachment WHERE NOT legacy'),
       ).toEqual([]);
-      const moduleUploads = new GuardedUploadsService(
-        db,
-        store as unknown as PrivateUploadStore,
-        access as UploadAccess,
-      );
-      await moduleUploads.cleanup();
+      await removeExpiredUploads(db);
+      await deleteQueuedFiles(db, store);
       expect(objects.size).toBe(0);
     });
   },

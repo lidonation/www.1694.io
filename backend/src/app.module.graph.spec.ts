@@ -16,7 +16,7 @@ type ImportEntry = { forwardRef?: () => unknown } | undefined;
 const unwrap = (entry: ImportEntry): unknown =>
   typeof entry?.forwardRef === 'function' ? entry.forwardRef() : entry;
 
-function undefinedImports(root: unknown): string[] {
+function walk(root: unknown) {
   const seen = new Set<unknown>();
   const broken: string[] = [];
   const visit = (mod: unknown, path: string[]) => {
@@ -35,11 +35,20 @@ function undefinedImports(root: unknown): string[] {
     });
   };
   visit(root, []);
-  return broken;
+  return {
+    broken,
+    modules: [...seen].map((mod) => (mod as { name?: string }).name),
+  };
 }
 
 describe('AppModule graph', () => {
   it('has no import that is undefined when the module loads', () => {
-    expect(undefinedImports(AppModule)).toEqual([]);
+    expect(walk(AppModule).broken).toEqual([]);
+  });
+
+  it('loads no scheduler: recurring work runs in the queue backend', () => {
+    const { modules } = walk(AppModule);
+    expect(modules).toContain('NotificationsModule');
+    expect(modules).not.toContain('ScheduleModule');
   });
 });

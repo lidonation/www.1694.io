@@ -1,0 +1,77 @@
+# Recurring jobs
+
+Every job runs in `queue-backend`. The [queue dashboard](queue-dashboard.md) shows each run, and
+[alerts](queue-dashboard.md#alerts) fire when a job fails, waits too long or stops succeeding.
+Times are UTC.
+
+## When a job fails
+
+1. Open the queue on [queues.1694.io](https://queues.1694.io) and read the error in its Failed tab.
+2. Most errors name what was out of reach: the gateway, the database, Redis, a chat provider or the
+   mail server. Fix that; the next run does the work. Jobs keep what they still owe in the database or
+   find it again, so there is nothing to replay unless the tables below say so.
+3. If a job is overdue but shows no failure, look at the Delayed tab. No delayed job means its schedule
+   is gone: restart the queue-backend to register it again.
+
+If the queue pods are down, the API keeps answering from what the jobs last saved.
+
+## Notices and messages
+
+| Queue | Runs | Does | When it fails |
+| --- | --- | --- | --- |
+| `followed-vote-notices` | every 15 s | Tells people when a DRep they follow votes | Next run continues ([spec](specs/notice-jobs-queue.md#failures)) |
+| `delegated-vote-notices` | every 15 s | Tells delegators when their DRep votes | Next run continues |
+| `governance-action-notices` | every 5 min | Announces new actions and polls, and actions about to close | Next run continues |
+| `drep-delegation-notices` | every 15 min | Tells DReps when delegators arrive or leave | Next run continues |
+| `drep-epoch-reports` | every 15 min | Sends each DRep a report once an epoch has closed | Next run sends the missing reports ([spec](specs/785-drep-epoch-report.md)) |
+| `vote-inbox-notices` | hourly | Adds votes to the inbox of signed-in delegators | Next run adds only what is missing |
+| `notification-cleanup` | daily, 03:40 | Removes notifications older than 90 days | Next run removes them |
+| `telegram-messages` | every 5 s | Sends Telegram messages | [Chat messages](queue-dashboard.md#chat-messages) |
+| `discord-messages` | every 5 s | Sends Discord messages | [Chat messages](queue-dashboard.md#chat-messages) |
+| `signal-messages` | every 5 s | Sends Signal messages | [Signal runbook](runbooks/signal-notifications.md) |
+| `signal-replies` | every 3 s | Links the Signal accounts that sent a code | [Signal runbook](runbooks/signal-notifications.md) |
+| `entity-mail` | every 30 s | Sends entity emails | [Emails](queue-dashboard.md#emails) |
+| `feedback-mail` | every 30 s | Sends feedback confirmations and updates | [Emails](queue-dashboard.md#emails). Failed mail is not sent again |
+| `feedback-expiry` | every 30 s | Deletes feedback contact details past their date | Check Postgres: contact details stay until it succeeds |
+
+## Chain and wallet
+
+| Queue | Runs | Does | When it fails |
+| --- | --- | --- | --- |
+| `survey-publisher` | every 5 min | Publishes action surveys, paid from the platform wallet | [Survey runbook](runbooks/survey-publishing.md) |
+| `wallet-link-proof` | every 2 min | Finds the transactions that prove a script wallet link | Check the gateway. Links stay pending until it succeeds |
+| `constitution-texts` | every min | Fetches each constitution and checks its hash | Check the IPFS gateway. The text is tried again after a growing wait |
+| `drep-handles` | every min, refreshes daily | Refreshes the list of DRep handles | Check the Handle API. Tried again after 10 minutes; the old list serves for up to 2 days |
+| `drep-names` | every 15 min | Recovers DRep names the chain search is missing | Check the gateway. Search keeps the last list for a day ([spec](specs/recovered-drep-names.md)) |
+| `treasury-cache` | hourly | Reads treasury figures ahead of visitors | Check the gateway. Pages read the figures themselves, more slowly |
+
+## Budget
+
+| Queue | Runs | Does | When it fails |
+| --- | --- | --- | --- |
+| `budget-snapshots` | every min | Publishes the final figures of ended budget cycles | Check Postgres. All figures of a cycle are published, or none |
+| `budget-upstream-sync` | hourly | Copies budget cycles and proposals from their source | [Budget season runbook](runbooks/intersect-budget-season.md) |
+| `budget-upstream-voters` | after each budget sync | Copies budget votes | [Budget season runbook](runbooks/intersect-budget-season.md) |
+
+## Uploads and limits
+
+| Queue | Runs | Does | When it fails |
+| --- | --- | --- | --- |
+| `upload-cleanup` | every min | Deletes unused uploads and their files | Check file storage. Files stay until it succeeds |
+| `budget-upload-recovery` | every min | Ties images to budget comments whose publishing was interrupted | Check Postgres. The images can be missing from the comment until it succeeds |
+| `interaction-rate-cleanup` | hourly | Removes old records of who responded or reacted | Check Postgres. Limits still work |
+
+## Public pages
+
+| Queue | Runs | Does | When it fails |
+| --- | --- | --- | --- |
+| `sitemap` | hourly, at :25 | Builds the list of pages for search engines | Check the API it reads. The last list keeps serving |
+| `project-activity` | at :10 and :40 | Refreshes the figures on the `/roadmap` page | Check GitLab. The last figures keep serving |
+| `og-watch` | every 5 min (actions, surveys), every 15 min (DReps, funded entities) | Notices when a share image is out of date | Next run compares again ([spec](specs/813-share-image-watchers.md)) |
+| `og-images` | hourly and daily sweeps; clean-up daily, 04:50 | Draws share images and removes replaced ones | [Share images](og-images.md). The old image keeps serving |
+
+## Adding a job
+
+Follow [Adding a queue](specs/queue-dashboard-alerts.md#adding-a-queue), then add a row here.
+`ci/tests/backend-timers.test.py` fails when a scheduled queue is missing from this page. Never put a
+timer in `backend`: [why, and what checks it](architecture/services.md).

@@ -218,5 +218,73 @@
     "every": 30000,
     "data": {},
     "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "constitution-texts",
+    "id": "constitution-texts-recurring",
+    "name": "constitution-texts-job",
+    "every": 60000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "upload-cleanup",
+    "id": "upload-cleanup-recurring",
+    "name": "upload-cleanup-job",
+    "every": 60000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "budget-upload-recovery",
+    "id": "budget-upload-recovery-recurring",
+    "name": "budget-upload-recovery-job",
+    "every": 60000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "interaction-rate-cleanup",
+    "id": "interaction-rate-cleanup-recurring",
+    "name": "interaction-rate-cleanup-job",
+    "pattern": "0 * * * *",
+    "data": {},
+    "opts": {
+      "backoff": { "type": "exponential", "delay": 30000 },
+      "removeOnComplete": 24,
+      "removeOnFail": 24
+    }
+  },
+  {
+    "queue": "drep-handles",
+    "id": "drep-handles-recurring",
+    "name": "drep-handles-job",
+    "every": 60000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "drep-names",
+    "id": "drep-names-recurring",
+    "name": "drep-names-job",
+    "every": 900000,
+    "data": {},
+    "opts": {
+      "backoff": { "type": "exponential", "delay": 60000 },
+      "removeOnComplete": 24,
+      "removeOnFail": 24
+    }
+  },
+  {
+    "queue": "treasury-cache",
+    "id": "treasury-cache-recurring",
+    "name": "treasury-cache-job",
+    "every": 3600000,
+    "data": {},
+    "opts": {
+      "backoff": { "type": "exponential", "delay": 30000 },
+      "removeOnComplete": 24,
+      "removeOnFail": 24
+    }
   }
 ]

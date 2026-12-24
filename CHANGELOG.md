@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The backend only answers requests: DRep names the chain search is missing are recovered by the queue pods, and a CI check fails when a timer or start-up job is added to the backend. Backend pods that start together apply each migration once, and Preview runs two of them. Until the first run after deploying, search does not find the recovered names (#815)
+- Constitution texts, upload clean-up, budget comment images, interaction limits, DRep handles and the treasury cache are refreshed by the queue pods. A run that could not do its work shows as a failed job on the queue dashboard (#814)
 - Action surveys are published on chain by the queue pods wherever `VOTING_CENTER_WALLET_SECRET` is set, and every run and transaction shows on the queue dashboard. `VOTING_CENTER_SURVEY_PUBLISH_ENABLED` is gone. After deploying, check that no old backend pod is left within 5 minutes. See [the runbook](docs/runbooks/survey-publishing.md) (#809)
 - Share images are checked for changes by the queue pods that draw them. A change is drawn once whichever pod sees it, changes made during a restart are picked up, and a check that could not run shows as failed on the queue dashboard (#813)
 - Entity decision emails and community feedback emails are sent by the queue pods, so mail that fails or is held back shows on the queue dashboard. Expired feedback contacts are deleted by a job of their own (#812)
