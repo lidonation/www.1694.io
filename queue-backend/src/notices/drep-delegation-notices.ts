@@ -1,4 +1,3 @@
-import { DRep } from '@emurgo/cardano-serialization-lib-nodejs';
 import { Processor } from '@nestjs/bullmq';
 import { Inject } from '@nestjs/common';
 import { DataSource } from 'typeorm';
@@ -19,19 +18,11 @@ import { VotingCenterNotices } from '../governance-core/notifications/voting-cen
 import { RuntimeConfigService } from '../runtime-config/shared/runtime-config.service';
 import { WORKER_METRICS } from '../queue.constants';
 import { Queues } from '../queue.types';
+import { gatewayDrepId } from './drep-id';
 import { Held, NoticeFailure, SwitchedNoticeJob } from './notice-job';
 
 type Drep = GovernanceIdentity & { role: 'drep' };
 type Cursor = { through_slot: string; through_epoch: number };
-
-const validDrep = (credential: string) => {
-  try {
-    DRep.from_bech32(credential).free();
-    return true;
-  } catch {
-    return false;
-  }
-};
 
 /** A null amount anywhere makes the total unknown; it never counts as zero. */
 export function tally(events: DelegationEvent[]): DelegationTally {
@@ -170,7 +161,8 @@ export class DRepDelegationNotices extends SwitchedNoticeJob {
       [NOTIFICATION_CHANNELS.length],
     );
     return rows.filter(
-      (r): r is Drep => r.role === 'drep' && validDrep(r.credential),
+      (r): r is Drep =>
+        r.role === 'drep' && gatewayDrepId(r.credential) !== null,
     );
   }
 }

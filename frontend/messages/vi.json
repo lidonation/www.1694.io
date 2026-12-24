@@ -975,6 +975,7 @@
         "delegated-drep-vote": "DRep bạn ủy quyền bỏ phiếu",
         "drep-reply": "DRep của bạn trả lời câu trả lời của bạn",
         "drep-delegation": "Người ủy quyền tham gia hoặc rời khỏi bạn",
+        "epoch-report": "Báo cáo của bạn sau mỗi epoch",
         "new-action": "Một hành động quản trị mới được mở",
         "new-poll": "Một cuộc thăm dò mới mà bạn có thể trả lời được mở",
         "deadline": "Một hành động sắp đóng và bạn chưa phản hồi",
@@ -1064,6 +1065,25 @@
         "title": "{change, select, both {Có người ủy quyền mới và người đã rời đi} joined {{joined, plural, one {Một người ủy quyền đã tham gia} other {Có thêm người ủy quyền}}} other {{left, plural, one {Một người ủy quyền đã rời đi} other {Có người ủy quyền đã rời đi}}}}",
         "body": "{change, select, both {{joined, plural, one {# người ủy quyền đã tham gia {joinedAmount, select, unknown {với số lượng không xác định} other {với {joinedAmount}}}} other {# người ủy quyền đã tham gia {joinedAmount, select, unknown {với số lượng không xác định} other {với {joinedAmount}}}}}, {left, plural, one {# người ủy quyền đã rời đi {leftAmount, select, unknown {với số lượng không xác định} other {với {leftAmount}}}} other {# người ủy quyền đã rời đi {leftAmount, select, unknown {với số lượng không xác định} other {với {leftAmount}}}}}} joined {{joined, plural, one {# người ủy quyền đã tham gia {joinedAmount, select, unknown {với số lượng không xác định} other {với {joinedAmount}}}} other {# người ủy quyền đã tham gia {joinedAmount, select, unknown {với số lượng không xác định} other {với {joinedAmount}}}}}} other {{left, plural, one {# người ủy quyền đã rời đi {leftAmount, select, unknown {với số lượng không xác định} other {với {leftAmount}}}} other {# người ủy quyền đã rời đi {leftAmount, select, unknown {với số lượng không xác định} other {với {leftAmount}}}}}}} {span, select, one {trong epoch {toEpoch}} other {trong các epoch {fromEpoch}–{toEpoch}}}.",
         "open": "Xem Dòng thời gian của bạn"
+      },
+      "epochReport": {
+        "title": "Báo cáo của bạn cho epoch {epoch}",
+        "body": "{power, select, none {Không có dữ liệu về quyền biểu quyết của bạn sau epoch {epoch}.} other {Quyền biểu quyết của bạn sau epoch {epoch} là {power}{trend, select, moved { ({change} so với epoch {previous})} same { (bằng epoch {previous})} other {}}.}}",
+        "delegators": "Người ủy quyền: {moved, select, yes {{net} ({joined, number} tham gia, {left, number} rời đi)} other {không thay đổi}}",
+        "largestJoined": "Ủy quyền lớn nhất nhận được: {amount}",
+        "largestLeft": "Ủy quyền lớn nhất mất đi: {amount}",
+        "rank": "Thứ hạng theo quyền biểu quyết: {rank, number}{move, select, up { (tăng từ hạng {before, number})} down { (giảm từ hạng {before, number})} same { (không đổi)} other {}}",
+        "activity": "Phiếu bầu: {eligible, plural, =0 {không có hành động nào mở trong epoch {epoch}} other {trong epoch {epoch}, {voted, plural, =0 {bạn chưa bỏ phiếu} other {bạn đã bỏ phiếu cho # hành động}}. Bạn đã bỏ phiếu cho {covered, number} trong số {eligible, number} hành động mở khi đó ({rate, number}%)}}",
+        "actions": "Đang mở: {open, plural, =0 {không có hành động nào} other {# hành động}}{waiting, plural, =0 {{open, plural, =0 {} other {, và bạn đã bỏ phiếu cho tất cả}}} other {, # đang chờ phiếu của bạn}}",
+        "next": "Sắp đóng tiếp theo, {left, plural, =0 {vào cuối epoch này} other {còn # epoch}}: <action>{title}</action>",
+        "action": "{left, plural, =0 {Đóng vào cuối epoch này} other {Còn # epoch}}: <action>{title}</action>",
+        "more": "<all>Xem tất cả: {count, plural, other {thêm # hành động}}</all>",
+        "open": "Xem trang DRep của bạn"
+      },
+      "quietEpoch": {
+        "title": "Epoch {epoch} không có biến động",
+        "body": "Không ai tham gia hay rời khỏi bạn, và không có hành động nào đang chờ phiếu của bạn. {power, select, none {Không có dữ liệu về quyền biểu quyết của bạn sau epoch {epoch}.} other {Quyền biểu quyết của bạn sau epoch {epoch} là {power}{trend, select, moved { ({change} so với epoch {previous})} same { (bằng epoch {previous})} other {}}.}}",
+        "open": "Xem trang DRep của bạn"
       },
       "reportDecided": {
         "title": "Báo cáo của bạn đã được xem xét",

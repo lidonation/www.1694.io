@@ -108,6 +108,42 @@ test('shows the on-site inbox, Telegram, Discord and Signal channels, and follow
   await expectNoAxeViolations(document.body);
 });
 
+test('a DRep switches the epoch report off for one channel', async () => {
+  get.mockImplementation(async (path) =>
+    path === '/voting-center/notification-preferences'
+      ? {
+          data: {
+            ...echo,
+            events: [
+              {
+                event: 'epoch-report',
+                channels: { site: true, telegram: true, discord: true },
+              },
+            ],
+          },
+        }
+      : successfulResponse(path),
+  );
+  vi.mocked(axiosInstance.post).mockResolvedValue({ data: undefined });
+  mount();
+  const toggle = (channel: string) =>
+    screen.findByRole('checkbox', {
+      name: new RegExp(`^Your report after each epoch.*${channel}`),
+    });
+  expect(await toggle('Telegram')).toBeChecked();
+  fireEvent.click(await toggle('Telegram'));
+  expect(await toggle('Telegram')).not.toBeChecked();
+  expect(await toggle('On-site')).toBeChecked();
+  expect(axiosInstance.post).toHaveBeenCalledWith(
+    '/voting-center/notification-preferences',
+    expect.objectContaining({
+      event: 'epoch-report',
+      channel: 'telegram',
+      enabled: false,
+    }),
+  );
+});
+
 test('failed deliveries on a connected Telegram ask for a relink', async () => {
   serve(telegram({ failed: 3 }));
   mount();

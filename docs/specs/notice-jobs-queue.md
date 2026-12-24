@@ -28,6 +28,7 @@ decide who is told about something ran in every backend process. They are now jo
 | `delegated-vote-notices` | every 15 s | `adder-notifications` | `votes`, `late` |
 | `governance-action-notices` | every 5 min | `adder-notifications` | `actions`, `polls` |
 | `drep-delegation-notices` | every 15 min | `adder-notifications` | `dreps`, `notices` |
+| `drep-epoch-reports` ([#785](785-drep-epoch-report.md)) | every 15 min | `adder-notifications` | `reports`, `waiting` |
 | `vote-inbox-notices` | hourly | none | `votes`, `notices` |
 | `notification-cleanup` | daily, 03:40 | none | `removed` |
 

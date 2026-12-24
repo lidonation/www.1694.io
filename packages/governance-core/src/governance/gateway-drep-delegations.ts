@@ -138,6 +138,27 @@ export class GatewayDRepDelegations {
     return this.walk(drepId, fromEpoch, toEpoch);
   }
 
+  /**
+   * The epoch the verified history reaches into now, the same for every DRep: movements
+   * of the epochs before it are complete. One row is asked for, of a target that always
+   * exists.
+   */
+  async throughEpoch(epoch: number): Promise<number> {
+    try {
+      const answer = await this.chain.readGatewayGovernance<unknown>(
+        'dreps/drep_always_abstain/delegations',
+        { from_epoch: epoch, to_epoch: epoch, limit: 1 },
+      );
+      return coverage.parse(
+        (answer as unknown as { coverage?: unknown }).coverage,
+      ).through_epoch;
+    } catch (error) {
+      throw new ServiceUnavailableException(
+        `DRep delegation history is unavailable (${gatewayFailureReason(error)}).`,
+      );
+    }
+  }
+
   private hold(key: string, until: number, value: Promise<DelegationRead>) {
     this.held.delete(key);
     this.held.set(key, { until, value });

@@ -1,7 +1,10 @@
 import type { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 import { outboundFetch } from '../../common/http/shared/http-client';
-import { DISCORD_API, discordId } from '../../notifications/shared/discord-send';
+import {
+  DISCORD_API,
+  discordId,
+} from '../../notifications/shared/discord-send';
 import { CHAT_SEND_TIMEOUT_MS } from '../../notifications/shared/notification-lock';
 
 export type DiscordConfig = {
