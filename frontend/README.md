@@ -1230,19 +1230,16 @@ The browser does not implement a packing rule. A retained server plan is labelle
 "about" during changes or failures and cannot be signed. The existing browser
 wallet review/signing flow is reused; spec 25's all-at-once signing is #642.
 
-The queue has a 432px ballot column from 1280px. Other queue widths and both
-detail routes use the dock; its ui-sdk modal is a bottom sheet below 1024px and
-a 480px drawer above. A ResizeObserver reserves its actual height on the page,
+The queue opens the ballot in the page with **Review ballot**, at every width.
+Both detail routes use the dock; its ui-sdk modal is a bottom sheet below 1024px
+and a 480px drawer above. A ResizeObserver reserves its actual height on the page,
 including wrapped controls. Empty mobile ballots hide the dock but still show
 removal notices.
 
 Browser regression (no live wallet, submission or remote service):
 
 ```sh
-DEV_BROWSER_PATH=/en/voting-center \
-DEV_BROWSER_WARM_PATHS=/en/voting-center/actions/gov_action1424242424242424242424242424242424242424242424242424qqm57ncf \
-DEV_BROWSER_SPEC=cypress/dev/ballot.cy.ts NEXT_PUBLIC_BASE_URL_API=/api \
-pnpm exec node scripts/test-feedback-browser.mjs
+CYPRESS_SPEC=VotingCenter/ballot.cy.ts node ../ci/run-browser-tests.mjs
 ```
 
 Run the browser harness separately from `pnpm build`; both use `.next`.
