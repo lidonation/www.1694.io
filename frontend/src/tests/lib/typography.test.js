@@ -77,6 +77,19 @@ test('all nineteen utilities carry their family, weight and responsive scale tog
   }
 });
 
+test('a Japanese or Chinese face that never loads does not invalidate its stack', () => {
+  const files = ['assets/styles/typography.css', 'components/pulse/pulse.css'];
+  for (const file of files) {
+    const css = fs.readFileSync(path.join(frontend, 'src', file), 'utf8');
+    const faces = css.match(
+      /var\(--font-noto-(?:serif|sans)-(?:jp|sc)[^)]*\)/g,
+    );
+    expect(faces).not.toHaveLength(0);
+    for (const face of faces)
+      expect(face).toMatch(/, 'Noto (?:Serif|Sans) (?:JP|SC)'\)$/);
+  }
+});
+
 test('bad family references, weights and dimensions fail instead of generating broken CSS', async () => {
   for (const change of [
     (copy) => {

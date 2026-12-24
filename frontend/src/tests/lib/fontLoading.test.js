@@ -7,7 +7,7 @@ const src = path.resolve(__dirname, '../..');
 
 test('next/font owns each face at 400/600 with swap and no system face before the ada fallback', () => {
   const loaded = [];
-  for (const file of ['base.ts', 'ja.ts', 'zh.ts']) {
+  for (const file of ['base.ts', 'ja.tsx', 'zh.tsx']) {
     const source = fs.readFileSync(
       path.join(src, 'assets/fonts', file),
       'utf8',

@@ -9,7 +9,7 @@ import messages from '../../messages/en.json';
 import type { VoterData } from '../../types/api';
 
 vi.mock('@/hooks', () => ({
-  useScreenDimension: () => ({ isMobile: false, screenWidth: 1280 }),
+  useScreenDimension: () => ({ isMobile: false, isDesktop: true }),
 }));
 vi.mock('@/components/atoms/StatusChip', () => ({
   default: ({ status }: { status: string }) => <span>{status}</span>,

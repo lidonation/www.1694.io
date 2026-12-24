@@ -43,16 +43,11 @@ import {
 import { comparisonVersionOptions } from './VersionHistory';
 import './constitution-comparison.css';
 import { prefersReducedMotion } from '@/lib/motion';
+import { screenQuery } from '@/lib/screenQuery';
 import { Switch } from '@/components/ui/Switch';
 
-const wide = '(min-width: 1024px)';
-const desktop = () => window.matchMedia(wide).matches;
+const desktop = screenQuery('(min-width: 1024px)');
 const serverDesktop = () => false;
-function subscribeDesktop(notify: () => void) {
-  const query = window.matchMedia(wide);
-  query.addEventListener('change', notify);
-  return () => query.removeEventListener('change', notify);
-}
 const control = cx(
   'type-label rounded-small text-action-primary bg-surface-raised border-border-control enabled:hover:bg-surface-sunken min-h-11 cursor-pointer border px-2 py-1 disabled:cursor-default disabled:opacity-60',
   focusRing,
@@ -241,8 +236,8 @@ export function ConstitutionComparisonPage({
   const t = useConstitutionReaderTranslations();
   const search = useSearchParams();
   const isDesktop = useSyncExternalStore(
-    subscribeDesktop,
-    desktop,
+    desktop.subscribe,
+    desktop.matches,
     serverDesktop,
   );
   const rememberView = useRememberedAddressView(

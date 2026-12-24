@@ -1,4 +1,6 @@
+'use client';
 import { Noto_Serif_JP, Noto_Sans_JP } from 'next/font/google';
+import { LocaleFontVariables } from './LocaleFontVariables';
 
 const serif = Noto_Serif_JP({
   weight: ['400', '600'],
@@ -6,7 +8,6 @@ const serif = Noto_Serif_JP({
   display: 'swap',
   adjustFontFallback: false,
   preload: false,
-  variable: '--font-noto-serif-jp',
 });
 
 const sans = Noto_Sans_JP({
@@ -15,7 +16,13 @@ const sans = Noto_Sans_JP({
   display: 'swap',
   adjustFontFallback: false,
   preload: false,
-  variable: '--font-noto-sans-jp',
 });
 
-export const fontVariables = `${serif.variable} ${sans.variable}`;
+export default function Fonts() {
+  return (
+    <LocaleFontVariables
+      serif={['--font-noto-serif-jp', serif.style.fontFamily]}
+      sans={['--font-noto-sans-jp', sans.style.fontFamily]}
+    />
+  );
+}

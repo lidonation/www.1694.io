@@ -13,7 +13,7 @@ type BreadCrumbsProps = {
 };
 
 function BreadCrumbs({ crumbs }: BreadCrumbsProps) {
-  const { isMobile, screenWidth } = useScreenDimension();
+  const { isDesktop } = useScreenDimension();
 
   return (
     <nav aria-label="Breadcrumb" className="w-full border-b border-gray-300">
@@ -45,10 +45,7 @@ function BreadCrumbs({ crumbs }: BreadCrumbsProps) {
                     {isLastCrumb ? (
                       <span className="text-text-secondary ms-1 text-sm font-light md:ms-2">
                         {crumb.label.length > 10
-                          ? convertString(
-                              crumb.label,
-                              isMobile || screenWidth < 1024,
-                            )
+                          ? convertString(crumb.label, !isDesktop)
                           : crumb.label}
                       </span>
                     ) : (
@@ -57,10 +54,7 @@ function BreadCrumbs({ crumbs }: BreadCrumbsProps) {
                         className="text-text-primary hover:text-text-secondary ms-1 text-sm font-medium md:ms-2"
                       >
                         {crumb.label.length > 10
-                          ? convertString(
-                              crumb.label,
-                              isMobile || screenWidth < 1024,
-                            )
+                          ? convertString(crumb.label, !isDesktop)
                           : crumb.label}
                       </Link>
                     )}

@@ -6,7 +6,7 @@ import { brandMetadata } from '@/lib/brandMetadata';
 import { OG_FALLBACK_IMAGE } from '@/lib/ogImage';
 import { publicOrigin } from '@/lib/publicMetadata';
 
-vi.mock('@/assets/fonts', () => ({ getFontVariables: async () => '' }));
+vi.mock('@/assets/fonts/base', () => ({ baseFontVariables: '' }));
 
 test('governance action pages share the main locale layout metadata', () => {
   expect(mainLayout.generateMetadata).toBeTypeOf('function');
