@@ -43,7 +43,8 @@ const sessions = new GovernanceSessionService(
   } as never,
   { query: () => Promise.resolve([]) } as never,
 );
-const url = process.env.VOTING_FEE_TEST_DATABASE_URL;
+const url =
+  process.env.VOTING_FEE_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
 const schema = `test_drep_reply_${randomUUID().replaceAll('-', '')}`;
 const db = new DataSource({
   type: 'postgres',
