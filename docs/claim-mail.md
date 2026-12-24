@@ -12,7 +12,8 @@ Do not add them to the repository, runtime env files, or CI logs.
 | Mainnet | `live.smtp.mailtrap.io:587` | The 2 Lovelaces shared transactional relay for `postmaster.2lovelaces.io`. |
 
 Both modes configure `1694@postmaster.2lovelaces.io` as the From address. The
-backend alone receives `CLAIM_MAIL_FROM_ADDRESS`, `CLAIM_MAIL_SMTP_HOST`,
+backend, which sends claim confirmations, and the queue pods, which send the
+other mail (#812), receive `CLAIM_MAIL_FROM_ADDRESS`, `CLAIM_MAIL_SMTP_HOST`,
 `CLAIM_MAIL_SMTP_PORT`, `CLAIM_MAIL_SMTP_USER`, and `CLAIM_MAIL_SMTP_PASSWORD`
 from `www-1694-claim-mail-secrets`. Full deploys refresh that Secret from the
 scoped file; indexer-only deploys preserve the stored credentials.
@@ -26,13 +27,14 @@ allowing claimant traffic.
 
 ## Review decision outbox (#613)
 
-Review mail is off by default. It reuses the backend Mailtrap STARTTLS settings,
+Review mail is off by default. It reuses the Mailtrap STARTTLS settings,
 not the confirmation email's text approval. An operator must not enable it
 before #495 verifies the sending identity `hello@1694.io`, the monitored inbox,
 and the plain-text layout. Preview uses Mailtrap Sandbox and synthetic data only.
 This change does not alter the existing relay secret or deploy any setting.
 
-The backend worker requires all of the following:
+The `entity-mail` queue job ([spec](specs/812-mail-queue.md)) requires all of the
+following. When one is missing it sends nothing and gives the reason in its result:
 
 - `CLAIM_MAIL_FROM_ADDRESS=hello@1694.io` explicitly, with valid SMTP settings.
   The current chart secret uses the shared relay address; arrange the verified
@@ -42,10 +44,10 @@ The backend worker requires all of the following:
   in the form `locale:template_key:v1:<sha256>`. Approve each locale/key separately
   after human review of its subject, wording and field labels. The application
   derives the digest from the copy; changing approved words invalidates the token.
-  From `backend`, list candidate tokens locally (this sends no mail):
+  From `queue-backend`, list candidate tokens locally after `pnpm shared` (this sends no mail):
 
   ```sh
-  pnpm exec ts-node -e 'import { messageFields, messageLocaleSchema, type MessageKey } from "./src/entity-messages/entity-message.contract"; import { approvalVersion } from "./src/entity-messages/entity-message-copy"; for (const locale of messageLocaleSchema.options) for (const key of Object.keys(messageFields) as MessageKey[]) console.log(`${locale}:${key}:${approvalVersion(locale, key)}`);'
+  pnpm exec ts-node -e 'import { messageFields, messageLocaleSchema, type MessageKey } from "./src/governance-core/entity-messages/entity-message.contract"; import { approvalVersion } from "./src/mail/entity-message-copy"; for (const locale of messageLocaleSchema.options) for (const key of Object.keys(messageFields) as MessageKey[]) console.log(`${locale}:${key}:${approvalVersion(locale, key)}`);'
   ```
 
 Managers use the language and verified address recorded on their approved claim;

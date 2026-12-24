@@ -39,7 +39,7 @@ const apiCopy = Object.fromEntries(
     ...readFileSync(
       resolve(
         __dirname,
-        '../../../../backend/src/entity-messages/entity-message-copy.ts',
+        '../../../../queue-backend/src/mail/entity-message-copy.ts',
       ),
       'utf8',
     ).matchAll(/^ {2}(\w+):\s*'((?:[^'\\]|\\.)*)',?$/gm),

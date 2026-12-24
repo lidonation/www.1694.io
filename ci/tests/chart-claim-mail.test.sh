@@ -64,12 +64,19 @@ for mode in sandbox live; do
   assert_key CLAIM_MAIL_SMTP_PASSWORD 'fixture+=\secret'
 done
 
-render --set claimMail.mode=sandbox -s templates/deployment.backend.yaml > "$scratch/backend"
-# Only the API container (not its migration init container) loads this Secret.
-awk '/^      containers:/ { api=1 } /www-1694-claim-mail-secrets/ { if (!api) exit 1; refs++ } END { if (refs != 1) exit 1 }' "$scratch/backend"
-render --set claimMail.mode=sandbox -s templates/deployment.queue.yaml -s templates/deployment.frontend.yaml > "$scratch/other"
+# The backend sends claim confirmations and the queue sends the rest (#812). Only their
+# app containers (not the migration init containers) load this Secret.
+for app in backend queue; do
+  render --set claimMail.mode=sandbox -s "templates/deployment.$app.yaml" > "$scratch/$app"
+  awk '/^      containers:/ { api=1 } /www-1694-claim-mail-secrets/ { if (!api) exit 1; refs++ } END { if (refs != 1) exit 1 }' "$scratch/$app" ||
+    fail "Only the $app app container must load claim mail credentials"
+done
+render --set claimMail.mode=live -s templates/deployment.queue.yaml > "$scratch/queue-live"
+[ "$(grep -h 'checksum/claim-mail:' "$scratch/queue" "$scratch/queue-live" | sort -u | wc -l)" = 2 ] ||
+  fail 'Changing the claim mail Secret must restart the queue pods'
+render --set claimMail.mode=sandbox -s templates/deployment.frontend.yaml > "$scratch/other"
 if grep -q 'www-1694-claim-mail-secrets' "$scratch/other"; then
-  echo 'Queue and frontend must not load claim mail credentials' >&2
+  echo 'The frontend must not load claim mail credentials' >&2
   exit 1
 fi
 
@@ -125,4 +132,4 @@ fi
 awk '/^app-preview:/ { a=1 } a && /claim_mail_mode=disabled/ { d=NR } a && /CI_COMMIT_REF_PROTECTED" = true/ { p=NR } a && /claim_mail_mode=sandbox/ { s=NR } /^production:/ { a=0 } END { exit !(d && p && s && d < p && p < s) }' .gitlab-ci.yml ||
   fail 'app-preview must default to disabled and select sandbox only on protected refs'
 
-printf 'claim-mail: sandbox/live routing, credential validation, preserved credentials, deploy wiring and API-only injection passed\n'
+printf 'claim-mail: sandbox/live routing, credential validation, preserved credentials, deploy wiring and backend/queue-only injection passed\n'

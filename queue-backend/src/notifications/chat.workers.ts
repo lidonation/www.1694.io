@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import { databaseFailure } from '../common/database-failure';
 import { WORKER_METRICS } from '../queue.constants';
 import { Queues } from '../queue.types';
 import { RuntimeConfigService } from '../runtime-config/shared/runtime-config.service';
@@ -24,15 +25,6 @@ import {
 import { sendTelegram } from './telegram';
 
 type Skipped = { skipped: SkipReason };
-
-/**
- * A database error for the dashboard: its code says what went wrong, while its message can
- * quote the values of a row.
- */
-function databaseFailure(label: string, error: unknown) {
-  const { code, name } = error as { code?: string; name?: string };
-  return new Error(`${label}: database error ${code ?? name ?? 'unknown'}`);
-}
 
 /** Sends one channel's messages. A run that left work undone fails its job (#807). */
 @Injectable()

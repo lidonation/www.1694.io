@@ -8,7 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import {
   sendEntityMail,
   smtpSettings,
-} from '../entity-messages/entity-mail-transport';
+} from '../mail/shared/entity-mail-transport';
 import type { MessageLocale } from '../entity-messages/entity-message.contract';
 import {
   claimConfirmationCopy,

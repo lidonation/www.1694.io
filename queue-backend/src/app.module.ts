@@ -32,6 +32,11 @@ import { BlockfrostModule } from './blockfrost/blockfrost.module';
 import { NoticesModule } from './notices/notices.module';
 import { SurveyPublisherModule } from './survey-publisher/survey-publisher.module';
 import { OgImagesModule } from './og-images/og-images.module';
+import {
+  EntityMailWorker,
+  FeedbackExpiryWorker,
+  FeedbackMailWorker,
+} from './mail/mail.workers';
 import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
 import {
   DiscordWorker,
@@ -100,6 +105,9 @@ import {
     DiscordWorker,
     SignalWorker,
     SignalRepliesWorker,
+    EntityMailWorker,
+    FeedbackMailWorker,
+    FeedbackExpiryWorker,
   ],
 })
 export class AppModule {}

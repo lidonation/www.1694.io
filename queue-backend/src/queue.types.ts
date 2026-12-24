@@ -18,6 +18,9 @@ export enum Queues {
   NOTIFICATION_CLEANUP = 'notification-cleanup',
   SURVEY_PUBLISHER = 'survey-publisher',
   OG_WATCH = 'og-watch',
+  ENTITY_MAIL = 'entity-mail',
+  FEEDBACK_MAIL = 'feedback-mail',
+  FEEDBACK_EXPIRY = 'feedback-expiry',
 }
 
 /** Queues that synced chain data; their schedulers are removed on boot. */
