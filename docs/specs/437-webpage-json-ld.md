@@ -1,4 +1,4 @@
-# Public webpage JSON-LD (#437, #821, #822, #823, #825)
+# Public webpage JSON-LD (#437, #821, #822, #823, #825, #828)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
@@ -61,7 +61,7 @@ no `sameAs` until an official social profile is supplied.
 | DRep profile, Profile tab | `ProfilePage`, `BreadcrumbList`, `Person` or `Organization` | none, written by the DRep |
 | DRep profile, other tabs | `WebPage`, `BreadcrumbList` | not stated |
 | Public DRep note | `WebPage`, `BreadcrumbList` | the note's language, when known |
-| Governance action | `WebPage`, `BreadcrumbList` | not stated |
+| Governance action | `WebPage`, `BreadcrumbList`, `CreativeWork` | none, written by the submitter |
 | Budget proposal, survey, entity and entity record | `WebPage`, `BreadcrumbList` | not stated |
 | Group | `WebPage`, `BreadcrumbList` | `en`, the language of the record |
 
@@ -110,6 +110,30 @@ Every indexable page that shows a trail publishes it as a `BreadcrumbList`.
   another one never waits for the lookup. The markup is still in the raw HTML.
 - Only the Profile tab describes the DRep. Another page refers to it by `@id`.
 
+## Governance actions (#828)
+
+`governanceActionPageGraph()` in `frontend/src/lib/governanceActionStructuredData.ts`
+describes the action on its own page.
+
+- The type is `CreativeWork`. Never use `Legislation` or
+  `GovernmentOrganization`: an action is not a law made by a government. Never
+  publish vote tallies as ratings or reviews.
+- An action is `<origin>/cardano-governance-actions/<CIP-129 ID>#action` in every
+  language: use `governanceActionNodeId()` wherever a page refers to one.
+- `identifier` is the CIP-129 ID and `datePublished` is when the action was
+  submitted on chain.
+- `name` and `abstract` come from the action's metadata and are published only when
+  it matches its on-chain hash. The other fields come from the chain, so an action
+  with unreadable or changed metadata is still described by them. "Title
+  unavailable" is never published. A title that does not match, or was not
+  checked, still names the `WebPage` and the breadcrumb, because the visitor sees
+  it there (G1, B4), but never the action itself.
+- `additionalType` and `creativeWorkStatus` are the words of the type and status
+  badges. A stale record leaves the status out, because the page warns that it may
+  have changed.
+- Only English action pages are indexed, so by G4 only they carry the markup. The
+  votes page carries none.
+
 ## Preview and tests
 
 Preview sends a blanket `X-Robots-Tag: noindex` outside the application
@@ -118,7 +142,9 @@ decision, so Preview shows the same markup as production and can be checked ther
 
 Tests, under `frontend/`: the builder in
 `src/tests/lib/webpageStructuredData.test.ts`, DRep profiles in
-`src/tests/lib/drepStructuredData.test.ts`, the script escaping in
+`src/tests/lib/drepStructuredData.test.ts`, governance actions in
+`src/tests/lib/governanceActionStructuredData.test.ts` and
+`src/tests/app/governanceActionRoutes.test.tsx`, the script escaping in
 `src/tests/components/WebpageJsonLd.test.tsx`, and the raw HTML against the
 visible page and canonical in `cypress/e2e/SEO/publicResponses.cy.ts`. Every page
 with a trail is rendered in `src/tests/app/breadcrumbMarkup.test.tsx`, which
