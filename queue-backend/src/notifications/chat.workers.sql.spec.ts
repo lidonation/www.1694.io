@@ -15,7 +15,10 @@ import {
   it,
   vi,
 } from 'vitest';
-import { chatTestDatabase } from '../../test/chat-database';
+import {
+  chatTestDatabase,
+  DATABASE_TIMEOUT_MS,
+} from '../../test/chat-database';
 import { RuntimeConfigService } from '../runtime-config/shared/runtime-config.service';
 import schedules from '../scheduler/recurring-jobs.json';
 import {
@@ -60,6 +63,7 @@ const channels = {
     request: { method: 'send', params: { recipient: [aci], message: text } },
   },
 };
+const apis = Object.keys(channels) as (keyof typeof channels)[];
 const workers = [
   ...Object.values(channels).map(({ worker }) => worker),
   SignalRepliesWorker,
@@ -142,7 +146,7 @@ const failure = (work: Promise<unknown>) =>
     (error: Error) => error,
   );
 
-beforeAll(create);
+beforeAll(create, DATABASE_TIMEOUT_MS);
 beforeEach(async () => {
   runtimeConfig.isEnabled.mockReset().mockReturnValue(true);
   for (const level of ['warn', 'error'] as const)
@@ -157,11 +161,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
-afterAll(drop);
+afterAll(drop, DATABASE_TIMEOUT_MS);
 
 describe('chat schedules', () => {
   const chat = schedules.filter(({ queue }) =>
-    /^(telegram|discord|signal)-/.test(queue),
+    /^(telegram|discord|signal|email)-/.test(queue),
   );
 
   it('keep the pace of the backend timers, carry no data and are never retried by BullMQ', () => {
@@ -172,6 +176,7 @@ describe('chat schedules', () => {
       'discord-messages': 5000,
       'signal-messages': 5000,
       'signal-replies': 3000,
+      'email-messages': 10000,
     });
     for (const { data, opts } of chat) {
       expect(data).toEqual({});
@@ -180,12 +185,13 @@ describe('chat schedules', () => {
   });
 
   it('cover every registered channel', () => {
-    expect(Object.keys(channels).sort()).toEqual([...chatChannelNames].sort());
+    // Email is not a chat API: email.worker.sql.spec.ts covers it.
+    expect([...apis, 'email'].sort()).toEqual([...chatChannelNames].sort());
   });
 });
 
 describe.skipIf(!url)('Chat workers (real PostgreSQL)', () => {
-  describe.each(chatChannelNames)('%s', (channel) => {
+  describe.each(apis)('%s', (channel) => {
     const { worker, destination, request } = channels[channel];
 
     it('sends one queued message once with two pods running', async () => {

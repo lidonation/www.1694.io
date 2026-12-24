@@ -13,7 +13,7 @@ export class ChatLinks {
   private readonly table: (typeof CHAT_CHANNELS)[ChatChannel];
 
   constructor(
-    private readonly db: DataSource,
+    protected readonly db: DataSource,
     readonly channel: ChatChannel,
   ) {
     this.table = CHAT_CHANNELS[channel];

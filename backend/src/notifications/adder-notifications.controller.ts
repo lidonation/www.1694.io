@@ -14,10 +14,11 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { timingSafeEqual } from 'node:crypto';
 import type { Request, Response } from 'express';
 import { GovernanceSessionService } from '../auth/governance-session.service';
 import { AdderNotifications } from './adder-notifications';
+import { emailAddress } from './shared/email';
+import { sameSecret } from './same-secret';
 import {
   CHAT_CHANNELS,
   type ChatChannel,
@@ -34,20 +35,19 @@ import type { GovernanceIdentity } from '../auth/governance-session.contract';
 const expectedOwnerPipe = new ZodValidationPipe(
   expectedNotificationOwnerSchema,
 );
+// Only email is linked by naming the destination; its owner confirms it afterwards.
+const addressPipe = new ZodValidationPipe(
+  expectedNotificationOwnerSchema
+    .extend({ address: emailAddress.optional() })
+    .strict(),
+);
 
 // Fail closed if secrets are absent. Distinct secrets isolate the two producers.
 export function requireWebhookSecret(
   actual: string | undefined,
   expected: string | undefined,
 ) {
-  if (
-    !expected ||
-    !actual ||
-    Buffer.byteLength(actual) !== Buffer.byteLength(expected) ||
-    !timingSafeEqual(Buffer.from(actual), Buffer.from(expected))
-  ) {
-    throw new UnauthorizedException();
-  }
+  if (!sameSecret(actual, expected)) throw new UnauthorizedException();
 }
 
 @Controller('notification-events')
@@ -117,12 +117,13 @@ export function chatChannelController(channel: ChatChannel) {
     async act(
       @Param('action') action: string,
       @Req() request: Request,
-      @Body(expectedOwnerPipe) expected: ExpectedNotificationOwner,
+      @Body(channel === 'email' ? addressPipe : expectedOwnerPipe)
+      expected: ExpectedNotificationOwner & { address?: string },
     ) {
       const adapter = this.notifications.adapter(channel);
       const actions = {
         link: (owner: GovernanceIdentity) =>
-          adapter.beginLink(owner, expected.locale),
+          adapter.beginLink(owner, expected.locale, expected.address),
         retry: adapter.retry,
         test: adapter.test,
         unlink: async (owner: GovernanceIdentity) => {

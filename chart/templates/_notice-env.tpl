@@ -20,6 +20,16 @@ site and which chat channels are configured. The webhook secrets stay with the b
       key: {{ $key }}
       optional: true
 {{- end }}
+{{- /* Email (#768) stays off until its signing key exists too. It sends with the claim mail
+SMTP settings, and mailbox providers post one-click unsubscribes to the API. */}}
+- name: NOTIFICATION_API_ORIGIN
+  value: {{ with .Values.gateway.api | default .Values.ingress.api }}{{ printf "https://%s" . | quote }}{{ else }}""{{ end }}
+- name: NOTIFICATION_EMAIL_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: {{ $secret | quote }}
+      key: NOTIFICATION_EMAIL_SECRET
+      optional: true
 {{- /* Signal stays off until the chart runs signal-cli for this network. */}}
 {{- if .Values.signalCli.enabled }}
 - name: NOTIFICATION_SIGNAL_RPC_URL

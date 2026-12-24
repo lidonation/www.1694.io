@@ -53,7 +53,13 @@ function refusedByServer(error: unknown) {
 
 export async function sendEntityMail(
   settings: NonNullable<ReturnType<typeof smtpSettings>>,
-  mail: { to: string; subject: string; text: string; messageId?: string },
+  mail: {
+    to: string;
+    subject: string;
+    text: string;
+    messageId?: string;
+    headers?: Record<string, string>;
+  },
 ) {
   const transport = createTransport({
     host: settings.host,
@@ -76,6 +82,7 @@ export async function sendEntityMail(
       subject: mail.subject,
       text: mail.text,
       ...(mail.messageId ? { messageId: mail.messageId } : {}),
+      ...(mail.headers ? { headers: mail.headers } : {}),
     });
     return;
   } catch (error) {

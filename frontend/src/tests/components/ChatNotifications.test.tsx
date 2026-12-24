@@ -581,3 +581,185 @@ test('Discord refuses a consent or invite link on another host', async () => {
     view.unmount();
   }
 });
+
+const refusal = (code: number) => ({
+  isAxiosError: true,
+  response: { status: code },
+});
+async function enterAddress(value = 'ada@example.test') {
+  mount('email');
+  fireEvent.click(await screen.findByRole('button', { name: 'Connect email' }));
+  const field = await screen.findByRole('textbox', { name: 'Email address' });
+  fireEvent.input(field, { target: { value } });
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Send confirmation link' }),
+  );
+}
+
+test('email asks for an address, waits for its confirmation live, and proves delivery with a test', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const address = 'ada@example.test';
+    vi.mocked(axiosInstance.post).mockImplementation((url: string) =>
+      Promise.resolve({
+        data: url.endsWith('/link')
+          ? { address, expiresInSeconds: 86400 }
+          : { delivered: true },
+      }),
+    );
+    await enterAddress(address);
+    expect(await screen.findByText(/We sent a link to ada@/)).toBeVisible();
+    expect(axiosInstance.post).toHaveBeenCalledExactlyOnceWith(
+      '/voting-center/email/link',
+      { ...identity, locale: 'en', address },
+    );
+    const setup = screen.getByTestId('email-setup');
+    const [account, reach] = within(setup).getAllByRole('listitem');
+    expect(account).toHaveAttribute('aria-current', 'step');
+    expect(within(setup).queryByRole('link')).not.toBeInTheDocument();
+    fireEvent.click(
+      within(setup).getByRole('button', { name: 'Send a new link' }),
+    );
+    await waitFor(() => expect(axiosInstance.post).toHaveBeenCalledTimes(2));
+    expect(axiosInstance.post).toHaveBeenLastCalledWith(
+      '/voting-center/email/link',
+      { ...identity, locale: 'en', address },
+    );
+
+    // The link is opened in the mailbox, maybe on a phone; polling notices it.
+    vi.mocked(axiosInstance.get).mockResolvedValue(
+      status({ connected: true, address }),
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3500);
+    });
+    await waitFor(() =>
+      expect(account).toHaveAttribute('data-step-state', 'done'),
+    );
+    expect(reach).toHaveAttribute('aria-current', 'step');
+    fireEvent.click(
+      within(setup).getByRole('button', { name: 'Send a test email' }),
+    );
+    await waitFor(() =>
+      expect(within(setup).getAllByRole('listitem')[2]).toHaveTextContent(
+        'Test sent.',
+      ),
+    );
+    await expectNoAxeViolations(setup);
+    fireEvent.click(within(setup).getByRole('button', { name: 'Done' }));
+    expect(await screen.findByText(`Connected: ${address}`)).toBeVisible();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test.each([
+  [400, 'Enter a valid email address.'],
+  [422, 'We cannot send mail to this address.'],
+  [429, 'A link was sent recently'],
+  [502, 'The confirmation email could not be sent.'],
+  [401, 'Your governance session expired or changed.'],
+])(
+  'a refused address (%s) says why and keeps what was typed',
+  async (code, text) => {
+    vi.mocked(axiosInstance.post).mockRejectedValue(refusal(code));
+    await enterAddress('typo@example.test');
+    expect(await screen.findByRole('alert')).toHaveTextContent(text);
+    expect(screen.getByRole('textbox', { name: 'Email address' })).toHaveValue(
+      'typo@example.test',
+    );
+  },
+);
+
+test('an unconfirmed address is checked rarely once its setup is closed', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    vi.mocked(axiosInstance.get).mockResolvedValue(
+      status({ consentPending: true, pendingAddress: 'ada@example.test' }),
+    );
+    mount('email');
+    await screen.findByText('Waiting for you to confirm ada@example.test');
+    const before = vi.mocked(axiosInstance.get).mock.calls.length;
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(20_000);
+    });
+    expect(axiosInstance.get).toHaveBeenCalledTimes(before);
+    vi.mocked(axiosInstance.get).mockResolvedValue(
+      status({ connected: true, address: 'ada@example.test' }),
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(11_000);
+    });
+    expect(
+      await screen.findByText('Connected: ada@example.test'),
+    ).toBeVisible();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('an unconfirmed address survives a reload and can be corrected', async () => {
+  vi.mocked(axiosInstance.get).mockResolvedValue(
+    status({ consentPending: true, pendingAddress: 'typo@example.test' }),
+  );
+  mount('email');
+  expect(
+    await screen.findByText('Waiting for you to confirm typo@example.test'),
+  ).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Connect email' }));
+  expect(
+    await screen.findByRole('textbox', { name: 'Email address' }),
+  ).toHaveValue('typo@example.test');
+});
+
+test.each([
+  ['bounced', /mail to your address came back/],
+  ['complained', /reported as spam or unsubscribed/],
+])(
+  'an address that %s is explained, with a way to connect another',
+  async (disabled, text) => {
+    vi.mocked(axiosInstance.get).mockResolvedValue(status({ disabled }));
+    mount('email');
+    expect(await screen.findByText(text)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Connect email' })).toBeEnabled();
+  },
+);
+
+test('a connected address can switch to a daily summary', async () => {
+  const connected = { connected: true, address: 'ada@example.test' };
+  vi.mocked(axiosInstance.get).mockResolvedValue(status(connected));
+  mount('email');
+  const choice = await screen.findByRole('combobox', {
+    name: /How often to email/,
+  });
+  expect(choice).toHaveTextContent('Every alert');
+  vi.mocked(axiosInstance.get).mockResolvedValue(
+    status({ ...connected, daily: true }),
+  );
+  fireEvent.click(choice);
+  fireEvent.click(await screen.findByRole('option', { name: 'Daily summary' }));
+  await waitFor(() =>
+    expect(axiosInstance.post).toHaveBeenCalledWith(
+      '/notification-email/daily',
+      { ...identity, daily: true },
+    ),
+  );
+  expect(await screen.findByText(/One email a day at 09:00 UTC/)).toBeVisible();
+});
+
+test('a failed change of frequency goes back and says so', async () => {
+  vi.mocked(axiosInstance.get).mockResolvedValue(
+    status({ connected: true, address: 'ada@example.test' }),
+  );
+  vi.mocked(axiosInstance.post).mockRejectedValue(refusal(500));
+  mount('email');
+  const choice = await screen.findByRole('combobox', {
+    name: /How often to email/,
+  });
+  fireEvent.click(choice);
+  fireEvent.click(await screen.findByRole('option', { name: 'Daily summary' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'We could not update your email settings.',
+  );
+  expect(choice).toHaveTextContent('Every alert');
+});

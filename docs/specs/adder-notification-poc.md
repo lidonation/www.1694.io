@@ -240,7 +240,7 @@ same keys are missing on clean base `c76e6a4f0`. No debt exception or test was w
 `notification_preference` stores one row per identity, event and channel that the owner has
 changed; no row means on. Every event (`followed-drep-vote`, `delegated-drep-vote`,
 `drep-reply`, `new-action`, `deadline`, `note-hidden`, `report-decided`,
-`sponsorship-used-up`) can go to the inbox, Telegram, Discord and Signal; see
+`sponsorship-used-up`) can go to the inbox, Telegram, Discord, Signal and [email](768-email-notifications.md); see
 [governance action notices](governance-action-notices.md). Ingestion and Voting Center notice
 delivery skip a recipient who switched the event off for that channel; a notice that was
 skipped is not created later if the preference is switched back on. Switching an event off
@@ -255,7 +255,7 @@ The bell popover is the inbox only. It folds a run of unread followed-DRep votes
 into one expandable row, and an empty inbox with nothing followed offers the DRep the
 session delegates to. Channels, followed DReps and the event-by-channel grid are on
 `/notifications/settings`. A channel becomes a grid column once it is connected; the
-on-site inbox, Telegram, Discord and Signal are shown.
+on-site inbox, Telegram, Discord, Signal and email are shown.
 
 ### Discord delivery (#754)
 

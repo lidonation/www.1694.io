@@ -241,7 +241,11 @@ describe('registry-driven chat channel routes', () => {
       locale: 'de',
     }).expect(201);
     expect(link.body).toEqual({ url: 'u' });
-    expect(notifications.beginTelegramLink).toHaveBeenCalledWith(owner, 'de');
+    expect(notifications.beginTelegramLink).toHaveBeenCalledWith(
+      owner,
+      'de',
+      undefined,
+    );
     await post('/voting-center/telegram/link', { locale: 'fr' }).expect(400);
     expect(notifications.beginTelegramLink).toHaveBeenCalledTimes(1);
     const test = await post('/voting-center/discord/test').expect(201);
@@ -251,11 +255,11 @@ describe('registry-driven chat channel routes', () => {
   });
 
   it('refuses unknown channels, unknown actions and a test the channel lacks', async () => {
-    await post('/voting-center/email/link').expect(404);
+    await post('/voting-center/matrix/link').expect(404);
     await post('/voting-center/telegram/test').expect(404);
     await post('/voting-center/discord/constructor').expect(404);
     await request(app.getHttpServer() as Server)
-      .get('/voting-center/email')
+      .get('/voting-center/matrix')
       .expect(404);
   });
 });

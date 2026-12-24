@@ -25,6 +25,29 @@ const serverOnly = [
 ];
 // A channel with `code` links by a one-time code the person sends from the app.
 const codeOnly = ['StepCode', 'CopyCode', 'CodeCopied'];
+// A channel with `address` is linked from a form, never from an address this page opens.
+const linkOnly = [
+  'LinkTitle',
+  'Open',
+  'Refresh',
+  'RelinkTitle',
+  'StepOpen',
+  'StepStart',
+  'Verify',
+];
+const addressOnly = [
+  'AddressHint',
+  'AddressInvalid',
+  'AddressLabel',
+  'AddressLimited',
+  'AddressRefused',
+  'ConnectedTo',
+  'DisabledBounced',
+  'DisabledComplained',
+  'SendError',
+  'SendLink',
+  'WaitingFor',
+];
 const guided = suffixes('discord').filter(
   (key) => !base.includes(key) && !serverOnly.includes(key),
 );
@@ -38,17 +61,19 @@ describe('chat channel registry', () => {
   test.each(chatChannels)('%s has every message its flow reads', (channel) => {
     const config = chatConfig(channel);
     const needed = [
-      ...base,
+      ...base.filter((key) => !config.address || !linkOnly.includes(key)),
       ...(config.guided ? guided : []),
       ...(config.servers ? serverOnly : []),
       ...(config.code ? codeOnly : []),
+      ...(config.address ? addressOnly : []),
     ];
     expect(needed.filter((key) => !(`${channel}${key}` in copy))).toEqual([]);
   });
 
   test('every channel names the hosts its link may point to', () => {
     for (const channel of chatChannels)
-      expect(chatConfig(channel).link.hosts.length).toBeGreaterThan(0);
+      if (!chatConfig(channel).address)
+        expect(chatConfig(channel).link?.hosts.length).toBeGreaterThan(0);
     expect(guided.length).toBeGreaterThan(0);
   });
 

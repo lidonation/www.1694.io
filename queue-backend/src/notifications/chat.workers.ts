@@ -11,10 +11,18 @@ import {
   ChatDelivery,
   type ChatRun,
   type ChatSend,
+  type ChatDigests,
   type SkipReason,
 } from './chat-delivery';
 import { CHAT_CHANNELS, type ChatChannel } from './shared/chat-channels';
+import {
+  digestText,
+  emailJob,
+  foldDigests,
+  waitsForDigest,
+} from './email-digest';
 import { sendDiscord } from './shared/discord-send';
+import { emailConfig, emailParts, sendEmail } from './shared/email';
 import { sendSignal, signalConfig } from './shared/signal';
 import { siteOrigin } from './shared/site-origin';
 import {
@@ -32,7 +40,7 @@ export abstract class ChatWorker extends WorkerHost {
   protected abstract readonly channel: ChatChannel;
 
   constructor(
-    @InjectDataSource('default') private readonly db: DataSource,
+    @InjectDataSource('default') protected readonly db: DataSource,
     protected readonly config: ConfigService,
     @Inject(RuntimeConfigService)
     private readonly settings: Pick<RuntimeConfigService, 'isEnabled'>,
@@ -42,6 +50,8 @@ export abstract class ChatWorker extends WorkerHost {
 
   /** The channel's send call, or null while its credentials are missing. */
   protected abstract sender(): ChatSend | null;
+
+  protected readonly digests?: ChatDigests;
 
   async process(): Promise<ChatRun | Skipped> {
     const enabled = () => this.settings.isEnabled('adder-notifications');
@@ -53,6 +63,8 @@ export abstract class ChatWorker extends WorkerHost {
       this.db,
       this.channel,
       siteOrigin(this.config),
+      undefined,
+      this.digests,
     )
       .deliver(enabled, send)
       .catch((error: unknown) => {
@@ -92,6 +104,33 @@ export class SignalWorker extends ChatWorker {
   protected sender(): ChatSend | null {
     const signal = signalConfig(this.config);
     return signal ? (account, text) => sendSignal(signal, account, text) : null;
+  }
+}
+
+/** Sends notification email, and what is due of the daily summaries (#768). */
+@Processor(Queues.EMAIL_MESSAGES, { metrics: WORKER_METRICS })
+export class EmailWorker extends ChatWorker {
+  protected readonly channel = 'email';
+  protected readonly digests = { waits: waitsForDigest, fold: foldDigests };
+
+  protected sender(): ChatSend | null {
+    const email = emailConfig(this.config);
+    if (!email) return null;
+    return async (to, message, { id, locale }) => {
+      const job = await emailJob(this.db, id);
+      if (!job) return false;
+      const content = job.digest
+        ? await digestText(this.db, id, locale, email.site)
+        : message;
+      if (content === null) return false;
+      return sendEmail(email, {
+        to,
+        ...emailParts(content),
+        locale,
+        unsubscribeId: job.unsubscribeId,
+        messageId: `<notification-${id}@1694.io>`,
+      });
+    };
   }
 }
 

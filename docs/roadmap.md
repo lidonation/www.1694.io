@@ -1,5 +1,6 @@
 # Project Roadmap
 
+- **Email notifications ([spec](specs/768-email-notifications.md), #768, in review)**: email is a personal channel with a confirmed address, one message per notice or a daily summary, one-click unsubscribe, and automatic disconnection after a bounce or complaint. Off until an operator adds its two secrets ([runbook](runbooks/email-notifications.md)). Not deployed.
 - **DRep reply notices ([spec](specs/773-drep-reply-notices.md), #773, in review)**: when a DRep replies on an action, their current delegators with a counted answer are told, in the inbox and on their chats. Removing the reply takes back its notices and unsent messages. Not deployed.
 - **No recurring work in the backend ([spec](specs/815-backend-without-scheduler.md), #815, in review)**: the API pods only answer requests, a CI check keeps it that way, and DRep name recovery moved to the queue. Preview runs two backend pods; production stays at one until that is decided.
 - **DRep epoch report ([spec](specs/785-drep-epoch-report.md), #785, in review)**: after each epoch every signed-in DRep gets one report, in the inbox and on their chats, with their delegators, voting power, rank, votes and the actions still waiting. It is sent once the figures are final, about 30 hours after a Mainnet boundary. Not deployed.

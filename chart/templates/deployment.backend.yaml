@@ -87,6 +87,13 @@ spec:
                   name: {{ $secret | quote }}
                   key: {{ $key }}
             {{- end }}
+            {{- /* Signs Mailtrap's bounce reports; without it no email address can be connected. */}}
+            - name: NOTIFICATION_EMAIL_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $secret | quote }}
+                  key: NOTIFICATION_EMAIL_WEBHOOK_SECRET
+                  optional: true
             {{- end }}
             {{- with include "www-1694.noticeEnv" . | trim }}
             {{- . | nindent 12 }}

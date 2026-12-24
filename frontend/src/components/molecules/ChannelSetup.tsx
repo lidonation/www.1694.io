@@ -28,6 +28,7 @@ export function ChannelSetup({
   status,
   link,
   busy,
+  accountForm,
   onNewLink,
   onClose,
 }: {
@@ -37,6 +38,8 @@ export function ChannelSetup({
   /** The pending consent link; absent when re-checking an existing connection. */
   link: ChatLink | null;
   busy: boolean;
+  /** Asked before there is a link: the address to confirm. */
+  accountForm?: ReactNode;
   onNewLink: () => void;
   onClose: () => void;
 }) {
@@ -77,9 +80,11 @@ export function ChannelSetup({
       title: m('StepAccount'),
       body: connected ? (
         <p>{m('StepAccountDone')}</p>
+      ) : accountForm ? (
+        accountForm
       ) : (
         <>
-          <p>{m('StepAccountDetail')}</p>
+          <p>{m('StepAccountDetail', { address: link?.address ?? '' })}</p>
           {link?.code && link.number && (
             <div className="mt-2">
               <p>{m('StepCode', { number: link.number })}</p>
@@ -107,9 +112,11 @@ export function ChannelSetup({
           )}
           {link && (
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <Button variant="primary" href={link.url} external>
-                {m('Open')}
-              </Button>
+              {link.url && (
+                <Button variant="primary" href={link.url} external>
+                  {m('Open')}
+                </Button>
+              )}
               <Button variant="text" disabled={busy} onClick={onNewLink}>
                 {m('NewLink')}
               </Button>

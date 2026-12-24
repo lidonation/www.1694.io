@@ -48,7 +48,7 @@ async function listen(answers: Record<string, string> = {}) {
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   return { received, port: (server.address() as AddressInfo).port };
 }
-const send = (port: number) =>
+const send = (port: number, headers?: Record<string, string>) =>
   sendEntityMail(
     {
       host: '127.0.0.1',
@@ -57,7 +57,7 @@ const send = (port: number) =>
       user: 'test-only',
       pass: 'test-only',
     },
-    { to, subject: 'Subject', text: 'Text' },
+    { to, subject: 'Subject', text: 'Text', headers },
   );
 
 it('hands over a message', async () => {
@@ -89,4 +89,18 @@ it('reports a server nobody answers on as unreachable', async () => {
   const error = await send(port).catch((reason: unknown) => reason);
   expect(error).toBeInstanceOf(Error);
   expect(error).not.toBeInstanceOf(MailRefused);
+});
+
+it('puts extra headers on the wire, with a long link on one line', async () => {
+  const { port, received } = await listen();
+  const link = `<https://preview-api.1694.io/notification-email/unsubscribe/${'a'.repeat(101)}>`;
+  await send(port, {
+    'List-Unsubscribe': link,
+    'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+  });
+  const message = received.join('').replace(/\r\n[ \t]+/g, ' ');
+  expect(message).toContain(`List-Unsubscribe: ${link}\r\n`);
+  expect(message).toContain(
+    'List-Unsubscribe-Post: List-Unsubscribe=One-Click\r\n',
+  );
 });

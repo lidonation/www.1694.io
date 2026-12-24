@@ -14,6 +14,8 @@ Telegram, Discord and Signal each have a queue, and **Signal replies** links acc
 - `used the last attempt`: that message waits for its owner to retry it from notification settings. If many fail, check the bot token.
 - `database error <code>`: check Postgres; the next run tries again.
 
+**Notification emails** works the same way ([spec](specs/768-email-notifications.md)). There the provider is Mailtrap: check the [SMTP settings](claim-mail.md) when it cannot be reached.
+
 ## Emails
 
 **Entity emails** and **Feedback emails** send mail, and **Feedback contact clean-up** deletes contact details past their date. What each count and reason means is in the [spec](specs/812-mail-queue.md#results). When one fails:

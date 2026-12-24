@@ -32,6 +32,15 @@ export const CHAT_CHANNELS = {
     secret: 'code_hash',
     consent: true,
   },
+  // Its addresses are confirmed by a link in a message; see `EmailLinks`.
+  email: {
+    label: 'Email',
+    link: 'notification_email_link',
+    job: 'notification_email_job',
+    destination: 'address',
+    secret: 'token_hash',
+    consent: true,
+  },
 } as const;
 
 export type ChatChannel = keyof typeof CHAT_CHANNELS;
@@ -45,7 +54,12 @@ export const isChatChannel = (channel: string): channel is ChatChannel =>
 export interface ChatChannelAdapter<Owner = unknown> {
   status: (owner: Owner) => Promise<object>;
   /** `locale` is the language being browsed, kept if none was chosen yet. */
-  beginLink: (owner: Owner, locale?: MessageLocale) => Promise<object>;
+  beginLink: (
+    owner: Owner,
+    locale?: MessageLocale,
+    /** Email only: the address to confirm. */
+    address?: string,
+  ) => Promise<object>;
   retry: (owner: Owner) => Promise<{ retried: number }>;
   unlink: (owner: Owner) => Promise<unknown>;
   /** Present when the channel can send a live test message after linking. */

@@ -27,6 +27,7 @@ const state = vi.hoisted(() => ({
   alert: vi.fn(),
   follows: [] as { drep: string; name?: string | null }[],
   follow: vi.fn(),
+  chats: {} as Record<string, object>,
 }));
 vi.mock('@/services/requests/getDRepMetadata', () => ({
   getDRepMetadata: vi.fn().mockResolvedValue(null),
@@ -45,8 +46,8 @@ const renderDrawer = (
   );
 vi.mock('@/hooks/useChatNotifications', async (original) => ({
   ...(await original<typeof import('@/hooks/useChatNotifications')>()),
-  useChatNotifications: () => ({
-    data: { enabled: false },
+  useChatNotifications: (_session: unknown, channel: string) => ({
+    data: state.chats[channel] ?? { enabled: false },
     isPending: false,
     isError: false,
     refetch: vi.fn(),
@@ -144,6 +145,7 @@ beforeEach(() => {
     votingItems: [],
     votingFetching: false,
     follows: [],
+    chats: {},
   });
   state.read.mockResolvedValue(undefined);
   state.unread.mockResolvedValue(undefined);
@@ -458,6 +460,32 @@ test('folds a run of votes by one DRep into a named group with each choice and a
   ).not.toBeInTheDocument();
 });
 
+test.each([
+  [
+    { connected: true, failed: 2 },
+    'Emails are not arriving. 2 alerts were not sent.',
+  ],
+  [
+    { connected: false, failed: 0, disabled: 'bounced' },
+    'Email alerts are off: your address no longer accepts our mail.',
+  ],
+])(
+  'email trouble shows in the inbox with a way to fix it',
+  async (email, text) => {
+    state.governance = {
+      role: 'drep',
+      credential: 'drep1owner',
+    } as GovernanceSession;
+    state.chats = { email: { enabled: true, ...email } };
+    renderDrawer();
+    const panel = await open();
+    const alert = await within(panel).findByText(text);
+    expect(alert.closest('a')).toHaveAttribute(
+      'href',
+      expect.stringContaining('/notifications/settings'),
+    );
+  },
+);
 test('an empty inbox with nothing followed offers the delegated DRep and follows it', async () => {
   state.signedIn = false;
   state.governance = delegator;

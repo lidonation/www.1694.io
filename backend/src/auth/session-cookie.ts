@@ -89,8 +89,15 @@ export function configureSessionSecurity(
         typeof req.headers.authorization === 'string') ||
         (req.path === '/notification-events/telegram' &&
           typeof req.headers['x-telegram-bot-api-secret-token'] === 'string'));
+    // Mail servers send no Origin; the signature or the token in the path is the authority.
+    const emailWebhook =
+      req.method === 'POST' &&
+      ((req.path === '/notification-email/events' &&
+        typeof req.headers['mailtrap-signature'] === 'string') ||
+        /^\/notification-email\/unsubscribe\/[0-9a-f.-]+$/.test(req.path));
     if (
       !feedbackWebhook &&
+      !emailWebhook &&
       !notificationWebhook &&
       !['GET', 'HEAD', 'OPTIONS'].includes(req.method) &&
       (!req.headers.origin || !origins.includes(req.headers.origin))

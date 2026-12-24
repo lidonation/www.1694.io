@@ -13,6 +13,11 @@ type Notices = (typeof en)['notices'];
 type FixedText = {
   [K in keyof Notices]: Notices[K] extends string ? K : never;
 }[keyof Notices];
+/** Wording that is not a notice; the untitled fallbacks are only used inside one. */
+export type FixedNoticeText = Exclude<
+  FixedText,
+  'untitledAction' | 'untitledPoll'
+>;
 export type NoticeKind = Exclude<keyof Notices, FixedText>;
 
 /**
@@ -65,9 +70,10 @@ function format(
 }
 
 export const fixedNoticeText = (
-  key: 'chatTest' | 'signalLinked',
+  key: FixedNoticeText,
   locale: MessageLocale,
-) => format(locale, `notices.${key}`);
+  values?: Record<string, string | number>,
+) => format(locale, `notices.${key}`, values);
 
 /**
  * One line of text that PostgreSQL can store. On-chain metadata may hold a NUL or half a

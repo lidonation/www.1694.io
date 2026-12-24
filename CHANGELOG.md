@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Added
+
+- Email is a notification channel: connect an address in notification settings, confirm it from a link, and choose one email per alert or a daily summary. Every email has a one-click unsubscribe, and an address that bounces or complains is disconnected. It stays off until an operator adds its two secrets; see [the runbook](docs/runbooks/email-notifications.md) (#768)
+
 ### Changed
 
 - The backend only answers requests: DRep names the chain search is missing are recovered by the queue pods, and a CI check fails when a timer or start-up job is added to the backend. Backend pods that start together apply each migration once, and Preview runs two of them. Until the first run after deploying, search does not find the recovered names (#815)

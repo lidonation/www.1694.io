@@ -88,6 +88,14 @@
     "opts": { "attempts": 1 }
   },
   {
+    "queue": "email-messages",
+    "id": "email-messages-recurring",
+    "name": "email-messages-job",
+    "every": 10000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
     "queue": "followed-vote-notices",
     "id": "followed-vote-notices-recurring",
     "name": "followed-vote-notices-job",
