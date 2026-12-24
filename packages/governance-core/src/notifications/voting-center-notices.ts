@@ -41,6 +41,31 @@ const reminderLink = ({ role }: GovernanceIdentity, id: string) =>
   role === 'drep' ? actionLink(id) : liveAction(id);
 const voteKey = (txId: string, actionId: string) =>
   `drep-vote:${txId}:${actionId}`;
+const replyKey = (replyId: string) => `reply:${replyId}`;
+
+/** The rows an undone event wrote: in the inbox by `column`, in the chat queues by `job`. */
+function rollbackTarget(event: NoticeRollback) {
+  switch (event.kind) {
+    case 'VoteRolledBack':
+      return {
+        column: '"dedupeKey"',
+        job: 'notice_key',
+        value: voteKey(event.txId, event.actionId),
+      };
+    case 'ReplyRemoved':
+      return {
+        column: '"dedupeKey"',
+        job: 'notice_key',
+        value: replyKey(event.replyId),
+      };
+    case 'ResponseRolledBack':
+      return {
+        column: '"sourceResponseId"',
+        job: 'source_response_id',
+        value: event.responseId,
+      };
+  }
+}
 
 function rationaleLink(anchor?: string, gateway?: string) {
   const cid = anchor?.match(
@@ -371,7 +396,7 @@ export function renderNotices(
       return event.delegators.map(({ recipient, answer }) =>
         row(
           recipient,
-          `reply:${replyId}`,
+          replyKey(replyId),
           {
             kind: 'drepReply',
             values: {
@@ -379,7 +404,7 @@ export function renderNotices(
               ...about(action),
               text: clip(event.text, SNIPPET_LIMIT),
             },
-            links: { open: liveAction(action.id) },
+            links: { open: record },
           },
           answer.responseId,
           drepId,
@@ -576,17 +601,18 @@ export class VotingCenterNotices {
     );
   }
 
-  /** Pass `db` to run inside a caller's transaction (Adder rollback). */
+  /**
+   * Takes back what `event` undid. A removed reply also leaves the inboxes that already
+   * read it, because its notice quotes a private text its author withdrew.
+   * Pass `db` to run inside a caller's transaction.
+   */
   async rollback(event: NoticeRollback, db?: EntityManager) {
-    const [column, value] =
-      event.kind === 'VoteRolledBack'
-        ? ['"dedupeKey"', voteKey(event.txId, event.actionId)]
-        : ['"sourceResponseId"', event.responseId];
-    const job =
-      event.kind === 'VoteRolledBack' ? 'notice_key' : 'source_response_id';
+    const { column, job, value } = rollbackTarget(event);
     const remove = async (db: EntityManager) => {
       await db.query(
-        `DELETE FROM notification WHERE ${column} = $1 AND NOT "isRead"`,
+        `DELETE FROM notification WHERE ${column} = $1${
+          event.kind === 'ReplyRemoved' ? '' : ' AND NOT "isRead"'
+        }`,
         [value],
       );
       // Chat messages already sent cannot be recalled. Unsent ones go too, including

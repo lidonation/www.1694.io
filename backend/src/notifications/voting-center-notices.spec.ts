@@ -224,7 +224,10 @@ describe('Voting Center notice events', () => {
     expect(reply.message).toContain('\\[fake\\]\\(https\\:');
     expect(reply.message).toContain('\\!\\[alt\\]');
     expect(reply.message).not.toContain('界'.repeat(120));
-    expect(reply.message).toContain('…”\n\n[Read the reply]');
+    // Replies are shown on the delegator's record, nowhere else.
+    expect(reply.message).toContain(
+      '…”\n\n[Read the reply](/voting-center/record)',
+    );
   });
 
   it('only notices the tenth sponsorship and adds no link', () => {

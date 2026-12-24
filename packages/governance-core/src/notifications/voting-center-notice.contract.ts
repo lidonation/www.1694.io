@@ -128,6 +128,7 @@ export type VotingCenterNoticeEvent = { at: Date; epoch?: number } & (
 
 export type NoticeRollback =
   | { kind: 'VoteRolledBack'; txId: string; actionId: string }
+  | { kind: 'ReplyRemoved'; replyId: string }
   | { kind: 'ResponseRolledBack'; responseId: string };
 
 export const noticeRecipient = ({ role, credential }: GovernanceIdentity) =>

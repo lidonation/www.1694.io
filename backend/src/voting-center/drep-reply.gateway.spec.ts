@@ -20,6 +20,7 @@ function setup(votes: () => Promise<unknown>) {
     { query } as never,
     chain as never,
     gateway as never,
+    { rollback: vi.fn() } as never,
   );
   return { service, chain, query };
 }

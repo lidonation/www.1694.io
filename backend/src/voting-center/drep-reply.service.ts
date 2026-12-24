@@ -15,6 +15,8 @@ import { readActionSummaries } from '../governance-actions/action-summaries';
 import { canonicalActionId } from '../governance/action-id';
 import { GatewayActions } from '../governance/gateway-actions';
 import { gatewayFailureReason } from '../governance/gateway-failure';
+import { VotingCenterNotices } from '../notifications/voting-center-notices';
+import { NOTIFICATION_LOCK } from '../notifications/shared/notification-lock';
 import type { RecordReply, Reply, ReplyPage } from './drep-reply.contract';
 
 const canonical = (credential: string) =>
@@ -30,6 +32,7 @@ export class DrepReplyService {
     private readonly db: DataSource,
     private readonly chain: BlockfrostService,
     private readonly gateway: GatewayActions,
+    private readonly notices: VotingCenterNotices,
   ) {}
 
   /** Whether the DRep cast Yes, No or Abstain on the action, per the gateway's vote record. */
@@ -86,14 +89,19 @@ export class DrepReplyService {
     return reply;
   }
 
+  /** Removes the reply and, with it, every notice and unsent chat message quoting it. */
   async remove(credential: string, action: string, id: string) {
-    const [reply] = await this.db.query<{ id: string }[]>(
-      `WITH removed AS (
-        DELETE FROM voting_center_drep_reply WHERE author = $1 AND action = $2 AND id = $3 RETURNING id
-      ) SELECT id FROM removed`,
-      [canonical(credential), action, id],
-    );
-    if (!reply) throw new NotFoundException('Reply not found');
+    await this.db.transaction(async (db) => {
+      await db.query(NOTIFICATION_LOCK);
+      const [reply] = await db.query<{ id: string }[]>(
+        `WITH removed AS (
+          DELETE FROM voting_center_drep_reply WHERE author = $1 AND action = $2 AND id = $3 RETURNING id
+        ) SELECT id FROM removed`,
+        [canonical(credential), action, id],
+      );
+      if (!reply) throw new NotFoundException('Reply not found');
+      await this.notices.rollback({ kind: 'ReplyRemoved', replyId: id }, db);
+    });
   }
 
   async record(delegatedTo: string, page: number): Promise<ReplyPage> {

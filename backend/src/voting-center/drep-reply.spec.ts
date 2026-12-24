@@ -1,4 +1,5 @@
 import { DRep, Ed25519KeyHash } from '@emurgo/cardano-serialization-lib-nodejs';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
 import { randomUUID } from 'node:crypto';
@@ -7,6 +8,16 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import { GOVERNANCE_COOKIE } from '../auth/governance-session.contract';
 import { GovernanceSessionService } from '../auth/governance-session.service';
 import { DrepReplies1796425800000 } from '../migrations/1796425800000-DrepReplies';
+import { VotingCenterNotices1796426000000 } from '../migrations/1796426000000-VotingCenterNotices';
+import { NotificationSubscriptions1797001006000 } from '../migrations/1797001006000-NotificationSubscriptions';
+import { AdderNotifications1797001007000 } from '../migrations/1797001007000-AdderNotifications';
+import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
+import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
+import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
+import { SignalNotifications1797001107000 } from '../migrations/1797001107000-SignalNotifications';
+import { NotificationLanguage1797100001000 } from '../migrations/1797100001000-NotificationLanguage';
+import { DRepReplyNotices1797400773000 } from '../migrations/1797400773000-DRepReplyNotices';
+import { VotingCenterNotices } from '../notifications/voting-center-notices';
 import { DrepReplyController } from './drep-reply.controller';
 import { replyInput } from './drep-reply.contract';
 import { DrepReplyService } from './drep-reply.service';
@@ -47,9 +58,13 @@ const chain = {
     }),
 };
 const gateway = { byIds: () => Promise.resolve(new Map()) };
+const notices = new VotingCenterNotices(
+  db,
+  new ConfigService({ NOTIFICATION_TELEGRAM_BOT_TOKEN: 'unit-test' }),
+);
 const controller = new DrepReplyController(
   sessions,
-  new DrepReplyService(db, chain as never, gateway as never),
+  new DrepReplyService(db, chain as never, gateway as never, notices),
 );
 
 const signedIn = async (role: 'drep' | 'delegator', credential: string) => {
@@ -69,7 +84,28 @@ beforeAll(async () => {
   await db.query(`CREATE SCHEMA ${schema}`);
   const runner = db.createQueryRunner();
   try {
-    await new DrepReplies1796425800000().up(runner);
+    await runner.query(`CREATE TABLE notification (id serial PRIMARY KEY, recipient text,
+      title text NOT NULL, message text NOT NULL, type text NOT NULL DEFAULT 'info',
+      "createdAt" timestamp NOT NULL DEFAULT now(), "isRead" boolean NOT NULL DEFAULT false,
+      "isArchived" boolean NOT NULL DEFAULT false, "deletedAt" timestamp)`);
+    for (const migration of [
+      new VotingCenterNotices1796426000000(),
+      new NotificationSubscriptions1797001006000(),
+      new AdderNotifications1797001007000(),
+      new NotificationPreferences1797001015000(),
+      new DiscordNotifications1797001016754(),
+      new GovernanceActionNotices1797001101000(),
+      new SignalNotifications1797001107000(),
+      new NotificationLanguage1797100001000(),
+      new DrepReplies1796425800000(),
+    ])
+      await migration.up(runner);
+    await runner.query(
+      `INSERT INTO voting_center_drep_reply (id, author, action, text)
+      VALUES ($1, 'drep-before-release', $2, 'Posted before')`,
+      [randomUUID(), action],
+    );
+    await new DRepReplyNotices1797400773000().up(runner);
   } finally {
     await runner.release();
   }
@@ -183,5 +219,100 @@ test.skipIf(!url)(
       replies: [],
       hasMore: false,
     });
+  },
+);
+
+test.skipIf(!url)(
+  'waits to tell delegators about new replies only, not those from before the release',
+  async () => {
+    const authorKey = author.to_bech32(false);
+    const session = await signedIn('drep', authorKey);
+    const { id } = await controller.post(
+      action,
+      { text: 'New' },
+      authorKey,
+      session,
+    );
+    expect(
+      await db.query(
+        'SELECT id FROM voting_center_drep_reply WHERE delegators_done_at IS NULL',
+      ),
+    ).toEqual([{ id }]);
+    await controller.remove(action, id, authorKey, session);
+  },
+);
+
+test.skipIf(!url)(
+  'takes back read and unread notices and unsent chat messages when a reply is removed',
+  async () => {
+    const authorKey = author.to_bech32(false);
+    const session = await signedIn('drep', authorKey);
+    const reader = { role: 'delegator', credential: 'stake_reader' } as const;
+    const unread = { role: 'delegator', credential: 'stake_unread' } as const;
+    const told = { role: 'delegator', credential: 'stake_told' } as const;
+    const recipients = [reader, unread, told];
+    for (const [i, { credential }] of recipients.entries())
+      await db.query(
+        'INSERT INTO notification_telegram_link (recipient, chat_id) VALUES ($1, $2)',
+        [`voting-center:delegator:${credential}`, String(i)],
+      );
+    const { id } = await controller.post(
+      action,
+      { text: 'Withdrawn' },
+      authorKey,
+      session,
+    );
+    const tell = (replyId: string) =>
+      notices.accept({
+        kind: 'DRepReplyPosted',
+        at: new Date(),
+        action: { id: action, title: 'Fund it', type: 'info', expiry: 612 },
+        replyId,
+        drepId: author.to_bech32(true),
+        drepName: 'Ada',
+        text: 'Withdrawn',
+        delegators: recipients.map((recipient) => ({
+          recipient,
+          answer: { choice: 'Yes', responseId: 'response' },
+        })),
+      });
+    await tell(id);
+    await tell('another');
+    const inbox = (key: string): Promise<{ id: number; recipient: string }[]> =>
+      db.query(
+        'SELECT id, recipient FROM notification WHERE "dedupeKey" = $1 ORDER BY id',
+        [`reply:${key}`],
+      );
+    const chats = (key: string) =>
+      db.query(
+        'SELECT recipient FROM notification_telegram_job WHERE notice_key = $1',
+        [`reply:${key}`],
+      );
+    expect(await inbox(id)).toHaveLength(3);
+    expect(await chats(id)).toHaveLength(3);
+    const owner = { ...reader, delegatedTo: author.to_bech32(true) };
+    const seen = (await inbox(id)).find(
+      ({ recipient }) => recipient === 'voting-center:delegator:stake_reader',
+    );
+    await notices.mark(owner, String(seen.id), true);
+    await db.query(
+      'UPDATE notification_telegram_job SET sent_at = now() WHERE notice_key = $1 AND recipient = $2',
+      [`reply:${id}`, 'voting-center:delegator:stake_told'],
+    );
+
+    // Someone else's attempt changes nothing.
+    const otherKey = other.to_bech32(false);
+    await expect(
+      controller.remove(action, id, otherKey, await signedIn('drep', otherKey)),
+    ).rejects.toMatchObject({ status: 404 });
+    expect(await inbox(id)).toHaveLength(3);
+
+    await controller.remove(action, id, authorKey, session);
+    expect(await inbox(id)).toEqual([]);
+    expect(await chats(id)).toEqual([
+      { recipient: 'voting-center:delegator:stake_told' },
+    ]);
+    expect(await inbox('another')).toHaveLength(3);
+    expect(await chats('another')).toHaveLength(3);
   },
 );
