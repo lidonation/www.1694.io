@@ -14,6 +14,7 @@ import { NotificationPreferences } from './notification-preferences';
 import { NotificationPreferencesController } from './notification-preferences.controller';
 import { AdderNotifications } from './adder-notifications';
 import { EmailNotificationsController } from './email-notifications.controller';
+import { PushNotificationsController } from './push-notifications.controller';
 import {
   AdderNotificationsController,
   NotificationDiscordController,
@@ -30,6 +31,7 @@ import {
     AdderNotificationsController,
     NotificationDiscordController,
     EmailNotificationsController,
+    PushNotificationsController,
     ...chatChannelControllers,
   ],
   providers: [

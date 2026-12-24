@@ -4,6 +4,7 @@ import { queryOptions, useQueries, useQuery } from '@tanstack/react-query';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { votingCenterKey } from '@/components/votingCenter/useVotingCenter';
 import axiosInstance from '@/services/axiosInstance';
+import { withThisBrowser } from './browserPush';
 import {
   readNotificationRole,
   sessionBody,
@@ -14,7 +15,8 @@ import {
 /**
  * Personal chat destinations for followed-DRep votes, in display order. This registry drives
  * the preference grid columns, the Channels card, the drawer and the link flow; a new channel
- * needs an entry here (plus its backend adapter and `<channel>*` copy), nothing else.
+ * needs an entry here (plus its backend adapter and `<channel>*` copy), nothing else. One
+ * whose name is translated also goes in `isLocalizedChannel`.
  * Product names and brand tiles are the same in every language.
  */
 export const chatChannelConfig = {
@@ -55,7 +57,21 @@ export const chatChannelConfig = {
     /** The person types the destination and confirms it from a link in their mailbox. */
     address: true,
   },
+  push: {
+    name: 'Browser',
+    letter: 'B',
+    tile: 'bg-[#0F766E]',
+    guided: true,
+    /** Connects the browser in use, without a link; each browser on its own. */
+    browser: true,
+  },
 } as const satisfies Record<string, ChatChannelConfig>;
+
+/** Channels named by the messages (`preferences.channel`), because their name is no brand. */
+export const isLocalizedChannel = (
+  channel: string,
+): channel is 'site' | 'email' | 'push' =>
+  ['site', 'email', 'push'].includes(channel);
 
 export type ChatLinkRule = { hosts: readonly string[]; path?: string };
 export type ChatChannelConfig = {
@@ -64,6 +80,7 @@ export type ChatChannelConfig = {
   tile: string;
   /** Absent for a channel whose link never comes through this page. */
   link?: ChatLinkRule;
+  browser?: boolean;
   guided?: boolean;
   code?: boolean;
   address?: boolean;
@@ -90,6 +107,12 @@ export type ChatStatus = SessionEcho & {
   daily?: boolean;
   /** Why the provider made us disconnect the address. */
   disabled?: 'bounced' | 'complained' | null;
+  /** `browser` channels: the key to subscribe with, and every connected browser's ID. */
+  publicKey?: string | null;
+  devices?: string[];
+  /** Whether this browser is one of `devices`, and how many others there are. */
+  here?: boolean;
+  elsewhere?: number;
 };
 /**
  * `invite`: for channels with `servers`, the server people must share with the bot.
@@ -138,13 +161,15 @@ function chatStatusQuery(
           ? CHAT_POLL_MS
           : CHAT_SLOW_POLL_MS
         : false,
-    queryFn: ({ client, signal }) =>
-      readNotificationRole<ChatStatus>(
+    queryFn: async ({ client, signal }) => {
+      const status = await readNotificationRole<ChatStatus>(
         client,
         session,
         signal,
         pathOf(channel),
-      ),
+      );
+      return chatConfig(channel).browser ? withThisBrowser(status) : status;
+    },
   });
 }
 

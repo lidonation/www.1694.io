@@ -13,21 +13,31 @@ const extra = vi.hoisted(() =>
   ['telegram', 'discord', 'email', 'push', 'slack', 'matrix', 'signal'].map(
     (channel) => ({
       channel,
-      name: channel[0].toUpperCase() + channel.slice(1),
+      // The browser channel is named by the messages, not by a product.
+      name:
+        channel === 'push'
+          ? 'Browser'
+          : channel[0].toUpperCase() + channel.slice(1),
       letter: channel[0].toUpperCase(),
       tile: 'bg-[#333333]',
       link: { hosts: ['example.com'] },
     }),
   ),
 );
+const linked = vi.hoisted(() => ({ count: 7 }));
 vi.mock('@/hooks/useChatNotifications', async (original) => ({
   ...(await original<typeof import('@/hooks/useChatNotifications')>()),
   chatConfig: (channel: string) =>
     extra.find((item) => item.channel === channel),
   useChatChannelStatuses: () =>
-    extra.map(({ channel }) => ({
+    extra.map(({ channel }, index) => ({
       channel,
-      data: { enabled: true, connected: true, pending: 0, failed: 0 },
+      data: {
+        enabled: true,
+        connected: index < linked.count,
+        pending: 0,
+        failed: 0,
+      },
     })),
 }));
 vi.mock('@/services/axiosInstance', () => ({
@@ -40,6 +50,7 @@ const session = {
 } as GovernanceSession;
 
 beforeEach(() => {
+  linked.count = 7;
   vi.mocked(axiosInstance.get).mockResolvedValue({
     data: {
       ...session,
@@ -78,4 +89,23 @@ test('fits eight channel columns on a phone: tiles stay, names move to screen re
   // No fixed column widths below tablet, so the row fits instead of overflowing.
   expect(headers[1].className).not.toMatch(/(^| )w-28/);
   await expectNoAxeViolations(container);
+});
+
+test('moves names out of sight from four columns on, where long labels no longer fit a phone', async () => {
+  linked.count = 3;
+  render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <QueryClientProvider client={new QueryClient()}>
+        <NotificationPreferenceGrid session={session} />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+  await screen.findByRole('checkbox', {
+    name: 'A DRep you follow votes: Telegram',
+  });
+  const headers = screen.getAllByRole('columnheader');
+  expect(headers).toHaveLength(5);
+  expect(within(headers[2]).getByText('Telegram')).toHaveClass(
+    'max-tablet:sr-only',
+  );
 });

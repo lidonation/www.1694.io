@@ -23,8 +23,10 @@ import {
 } from './email-digest';
 import { sendDiscord } from './shared/discord-send';
 import { emailConfig, emailParts, sendEmail } from './shared/email';
+import { PushLinks } from './shared/push-links';
 import { sendSignal, signalConfig } from './shared/signal';
 import { siteOrigin } from './shared/site-origin';
+import { pushConfig } from './shared/web-push';
 import {
   readSignalReplies,
   SignalInboxUnread,
@@ -131,6 +133,17 @@ export class EmailWorker extends ChatWorker {
         messageId: `<notification-${id}@1694.io>`,
       });
     };
+  }
+}
+
+@Processor(Queues.PUSH_MESSAGES, { metrics: WORKER_METRICS })
+export class PushWorker extends ChatWorker {
+  protected readonly channel = 'push';
+
+  protected sender(): ChatSend | null {
+    const push = pushConfig(this.config);
+    const links = new PushLinks(this.db);
+    return push ? (device, payload) => links.send(push, device, payload) : null;
   }
 }
 

@@ -10,7 +10,7 @@ const followedVote = "'followed-drep-vote'";
 
 /** One chat channel's verified destinations and the messages owed to them. */
 export class ChatLinks {
-  private readonly table: (typeof CHAT_CHANNELS)[ChatChannel];
+  protected readonly table: (typeof CHAT_CHANNELS)[ChatChannel];
 
   constructor(
     protected readonly db: DataSource,

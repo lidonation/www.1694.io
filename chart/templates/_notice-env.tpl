@@ -30,6 +30,13 @@ SMTP settings, and mailbox providers post one-click unsubscribes to the API. */}
       name: {{ $secret | quote }}
       key: NOTIFICATION_EMAIL_SECRET
       optional: true
+{{- /* Browser notifications (#769) stay off until their signing key exists too. */}}
+- name: NOTIFICATION_VAPID_PRIVATE_KEY
+  valueFrom:
+    secretKeyRef:
+      name: {{ $secret | quote }}
+      key: NOTIFICATION_VAPID_PRIVATE_KEY
+      optional: true
 {{- /* Signal stays off until the chart runs signal-cli for this network. */}}
 {{- if .Values.signalCli.enabled }}
 - name: NOTIFICATION_SIGNAL_RPC_URL

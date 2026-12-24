@@ -12,7 +12,14 @@ import { cx } from '@/components/ui/classes';
 import { responseStatus } from '@/services/requests/votingCenter';
 import { isSessionRejected } from '@/hooks/notificationSession';
 import {
+  BrowserPushError,
+  connectBrowser,
+  disconnectBrowser,
+  pushSupport,
+} from '@/hooks/browserPush';
+import {
   chatConfig,
+  isLocalizedChannel,
   useChatNotifications,
   updateChatNotifications,
   type ChatAction,
@@ -89,8 +96,9 @@ export function ChatNotifications({
   const m = (key: string, values?: Record<string, string | number>) =>
     t(`${channel}${key}` as 'telegram', values);
   const brand = chatConfig(channel);
-  const channelText = useTranslations('notificationMenu.preferences.channel');
   const guided = Boolean(brand.guided);
+  const localized = isLocalizedChannel(channel);
+  const channelText = useTranslations('notificationMenu.preferences.channel');
   const locale = useLocale();
   const client = useQueryClient();
   const [link, setLink] = useState<ChatLink | null>(null);
@@ -106,7 +114,8 @@ export function ChatNotifications({
   const [error, setError] = useState('');
   const locked = useRef(false);
 
-  function errorText(status: number | undefined, saved: boolean) {
+  function errorText(cause: unknown, saved: boolean) {
+    const status = responseStatus(cause);
     if (isSessionRejected(status)) return t('sessionError');
     if (status === 503) return m('');
     if (brand.address && !saved) {
@@ -115,10 +124,27 @@ export function ChatNotifications({
       if (status === 429) return m('AddressLimited');
       if (status === 502) return m('SendError');
     }
+    if (cause instanceof BrowserPushError)
+      return m(
+        { blocked: 'Blocked', dismissed: 'Dismissed', refused: 'Refused' }[
+          cause.reason
+        ],
+      );
+    if (brand.browser && !saved) {
+      if (status === 422) return m('Refused');
+      if (status === 429) return m('TestWait');
+      if (status === 502) return m('Unreachable');
+    }
     return m(saved ? 'RefreshError' : 'UpdateError');
   }
 
   async function send(action: ChatAction, address?: string): Promise<string> {
+    if (brand.browser && action === 'link') {
+      await connectBrowser(session, query.data?.publicKey ?? '', locale);
+      rememberNotificationLanguage(client, session, locale);
+      setSetupOpen(true);
+      return '';
+    }
     if (action === 'link') {
       const { data } = await updateChatNotifications(
         channel,
@@ -133,7 +159,8 @@ export function ChatNotifications({
       return '';
     }
     if (action === 'unlink') {
-      await updateChatNotifications(channel, 'unlink', session);
+      if (query.data?.here) await disconnectBrowser(session);
+      else await updateChatNotifications(channel, 'unlink', session);
       setLink(null);
       return m('Unlinked');
     }
@@ -168,9 +195,8 @@ export function ChatNotifications({
       await query.refetch({ throwOnError: true });
       setMessage(notice);
     } catch (cause) {
-      const status = responseStatus(cause);
-      if (isSessionRejected(status)) setLink(null);
-      setError(errorText(status, saved));
+      if (isSessionRejected(responseStatus(cause))) setLink(null);
+      setError(errorText(cause, saved));
     } finally {
       locked.current = false;
       setPending(false);
@@ -193,8 +219,11 @@ export function ChatNotifications({
 
   const status = query.data;
   const busy = pending || query.isFetching;
-  const connected = Boolean(status?.enabled && status.connected);
-  const failing = connected && (status?.failed ?? 0) > 0;
+  const linked = Boolean(status?.enabled && status.connected);
+  // A browser channel is connected here only when this browser is one of the linked ones.
+  const connected = brand.browser ? linked && Boolean(status?.here) : linked;
+  const elsewhere = status?.elsewhere ?? 0;
+  const failing = linked && (status?.failed ?? 0) > 0;
   const waiting =
     guided &&
     Boolean(link) &&
@@ -225,8 +254,29 @@ export function ChatNotifications({
       return m(
         disabled === 'bounced' ? 'DisabledBounced' : 'DisabledComplained',
       );
+    if (elsewhere)
+      return m(connected ? 'ConnectedToo' : 'Elsewhere', { count: elsewhere });
     return m(connected ? 'Connected' : 'NotConnected');
   }
+
+  /** What to do instead in a browser that cannot receive push. */
+  function unsupported() {
+    if (!brand.browser || !status?.enabled || connected) return null;
+    const support = pushSupport();
+    if (support === 'ready') return null;
+    return m(support === 'install' ? 'InstallFirst' : 'Unsupported');
+  }
+
+  /** Disconnects this browser, or every other one when this one is not connected. */
+  const unlinkButton = (variant: 'text' | 'secondary') => (
+    <Button
+      variant={variant}
+      disabled={busy}
+      onClick={() => void update('unlink')}
+    >
+      {m(brand.browser && !connected ? 'UnlinkAll' : 'Unlink')}
+    </Button>
+  );
 
   function rowAction() {
     if (query.isPending) return null;
@@ -238,7 +288,7 @@ export function ChatNotifications({
       );
     if (linking || settingUp) return null;
     if (failing)
-      return (
+      return unsupported() ? null : (
         <Button variant="secondary" disabled={busy} onClick={connect}>
           {m('Relink')}
         </Button>
@@ -255,19 +305,20 @@ export function ChatNotifications({
               {m('CheckDelivery')}
             </Button>
           )}
-          <Button
-            variant="text"
-            disabled={busy}
-            onClick={() => void update('unlink')}
-          >
-            {m('Unlink')}
-          </Button>
+          {unlinkButton('text')}
         </div>
       );
+    const connectable = !unsupported();
+    if (!connectable && !linked) return null;
     return (
-      <Button variant="secondary" disabled={busy} onClick={connect}>
-        {m('Link')}
-      </Button>
+      <div className="flex flex-wrap justify-end gap-1">
+        {connectable && (
+          <Button variant="secondary" disabled={busy} onClick={connect}>
+            {m('Link')}
+          </Button>
+        )}
+        {linked && unlinkButton('text')}
+      </div>
     );
   }
 
@@ -388,9 +439,11 @@ export function ChatNotifications({
               {m('FailedDetail')}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
-              <Button variant="primary" disabled={busy} onClick={connect}>
-                {m('RelinkAction')}
-              </Button>
+              {!unsupported() && (
+                <Button variant="primary" disabled={busy} onClick={connect}>
+                  {m('RelinkAction')}
+                </Button>
+              )}
               <Button
                 variant="secondary"
                 disabled={busy}
@@ -398,13 +451,7 @@ export function ChatNotifications({
               >
                 {m('Retry')}
               </Button>
-              <Button
-                variant="secondary"
-                disabled={busy}
-                onClick={() => void update('unlink')}
-              >
-                {m('Unlink')}
-              </Button>
+              {unlinkButton('secondary')}
             </div>
           </div>
         </div>
@@ -433,10 +480,10 @@ export function ChatNotifications({
         </span>
         <div className="min-w-32 flex-1">
           <h3
-            translate={brand.address ? undefined : 'no'}
+            translate={localized ? undefined : 'no'}
             className="type-body-strong truncate"
           >
-            {brand.address ? channelText('email') : brand.name}
+            {localized ? channelText(channel) : brand.name}
           </h3>
           <p
             className={cx(
@@ -449,6 +496,9 @@ export function ChatNotifications({
           >
             {caption()}
           </p>
+          {unsupported() && (
+            <p className="type-caption text-text-secondary">{unsupported()}</p>
+          )}
           {status?.enabled && status.pending > 0 && (
             <p className="type-caption text-text-secondary">
               {m('Pending', { count: status.pending })}

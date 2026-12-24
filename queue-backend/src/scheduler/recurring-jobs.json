@@ -96,6 +96,14 @@
     "opts": { "attempts": 1 }
   },
   {
+    "queue": "push-messages",
+    "id": "push-messages-recurring",
+    "name": "push-messages-job",
+    "every": 5000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
     "queue": "followed-vote-notices",
     "id": "followed-vote-notices-recurring",
     "name": "followed-vote-notices-job",

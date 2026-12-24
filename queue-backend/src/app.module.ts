@@ -43,6 +43,7 @@ import {
   DiscordWorker,
   EmailWorker,
   SignalRepliesWorker,
+  PushWorker,
   SignalWorker,
   TelegramWorker,
 } from './notifications/chat.workers';
@@ -107,6 +108,7 @@ import {
     TelegramWorker,
     DiscordWorker,
     SignalWorker,
+    PushWorker,
     SignalRepliesWorker,
     EmailWorker,
     EntityMailWorker,

@@ -90,8 +90,8 @@ export class AdderNotificationsController {
 
 /**
  * The owner routes of one registered chat channel: /voting-center/<channel>[/link|retry|unlink]
- * plus /test when its adapter has one. A fixed prefix per channel keeps them clear of the
- * other /voting-center routes.
+ * plus /test when its adapter has one, and without /link when it has none. A fixed prefix per
+ * channel keeps them clear of the other /voting-center routes.
  */
 export function chatChannelController(channel: ChatChannel) {
   @Controller(`voting-center/${channel}`)
@@ -122,8 +122,10 @@ export function chatChannelController(channel: ChatChannel) {
     ) {
       const adapter = this.notifications.adapter(channel);
       const actions = {
-        link: (owner: GovernanceIdentity) =>
-          adapter.beginLink(owner, expected.locale, expected.address),
+        link:
+          adapter.beginLink &&
+          ((owner: GovernanceIdentity) =>
+            adapter.beginLink?.(owner, expected.locale, expected.address)),
         retry: adapter.retry,
         test: adapter.test,
         unlink: async (owner: GovernanceIdentity) => {

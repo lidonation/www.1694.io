@@ -15,7 +15,7 @@ check_network() {
   shift 4
   render "$@" > "$scratch/off"
   grep -A1 'name: ADDER_NOTIFICATIONS_ENABLED' "$scratch/off" | grep -q 'value: "false"'
-  if grep -Eq 'ADDER_NETWORK_MAGIC|NOTIFICATION_SITE_ORIGIN|ADDER_NOTIFICATION_WEBHOOK_SECRET|NOTIFICATION_TELEGRAM_|NOTIFICATION_DISCORD_|NOTIFICATION_EMAIL_' "$scratch/off"; then
+  if grep -Eq 'ADDER_NETWORK_MAGIC|NOTIFICATION_SITE_ORIGIN|ADDER_NOTIFICATION_WEBHOOK_SECRET|NOTIFICATION_TELEGRAM_|NOTIFICATION_DISCORD_|NOTIFICATION_EMAIL_|NOTIFICATION_VAPID_' "$scratch/off"; then
     echo "Disabled $network must not reference delivery credentials" >&2
     exit 1
   fi
@@ -40,6 +40,11 @@ check_network() {
     grep -A5 "name: $key" "$scratch/on" | grep -q 'optional: true'
   done
   [ "$(awk '/^# Source: /{source=$3} /name: NOTIFICATION_EMAIL_SECRET$/{print source}' "$scratch/on" | sort | xargs)" = \
+    'www-1694/templates/deployment.backend.yaml www-1694/templates/deployment.queue.yaml' ]
+  # Browser notifications (#769): the backend and the queue sign with one optional key.
+  grep -A5 'name: NOTIFICATION_VAPID_PRIVATE_KEY' "$scratch/on" | grep -q "name: \"www-1694-notifications-$network\""
+  grep -A5 'name: NOTIFICATION_VAPID_PRIVATE_KEY' "$scratch/on" | grep -q 'optional: true'
+  [ "$(awk '/^# Source: /{source=$3} /name: NOTIFICATION_VAPID_PRIVATE_KEY$/{print source}' "$scratch/on" | sort | xargs)" = \
     'www-1694/templates/deployment.backend.yaml www-1694/templates/deployment.queue.yaml' ]
   # The webhook's own settings stay with the backend; the queue jobs share the channel settings (#811).
   [ "$(awk '/^# Source: /{source=$3} /name: (ADDER_NETWORK|ADDER_NOTIFICATION_WEBHOOK|NOTIFICATION_TELEGRAM_WEBHOOK|NOTIFICATION_EMAIL_WEBHOOK)/{print source}' "$scratch/on" | sort -u)" = 'www-1694/templates/deployment.backend.yaml' ]

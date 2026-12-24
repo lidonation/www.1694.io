@@ -9,6 +9,7 @@ import { GovernanceActionNotices1797001101000 } from '../../backend/src/migratio
 import { DelegatedDrepVoteNotices1797001104000 } from '../../backend/src/migrations/1797001104000-DelegatedDrepVoteNotices';
 import { SignalNotifications1797001107000 } from '../../backend/src/migrations/1797001107000-SignalNotifications';
 import { EmailNotifications1798092000000 } from '../../backend/src/migrations/1798092000000-EmailNotifications';
+import { PushNotifications1798100769000 } from '../../backend/src/migrations/1798100769000-PushNotifications';
 import { ChatJobDestinations1797001113000 } from '../../backend/src/migrations/1797001113000-ChatJobDestinations';
 import { NotificationLanguage1797100001000 } from '../../backend/src/migrations/1797100001000-NotificationLanguage';
 import { ChatChannelPause1797300000000 } from '../../backend/src/migrations/1797300000000-ChatChannelPause';
@@ -51,6 +52,7 @@ export function chatTestDatabase() {
         new GovernanceActionNotices1797001101000(),
         new SignalNotifications1797001107000(),
         new EmailNotifications1798092000000(),
+        new PushNotifications1798100769000(),
         new NotificationPreferences1797001015000(),
         new ChatJobDestinations1797001113000(),
         new NotificationLanguage1797100001000(),

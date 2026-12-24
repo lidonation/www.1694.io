@@ -23,6 +23,7 @@ import {
   type ChatChannel,
   type ChatChannelAdapter,
 } from './shared/chat-channels';
+import { PushChannel } from './push-channel';
 import { siteOrigin } from './shared/site-origin';
 import { chatText } from './shared/chat-text';
 import { VotingCenterNotices } from './voting-center-notices';
@@ -79,12 +80,19 @@ export class AdderNotifications {
     this.discord = new ChatLinks(db, 'discord');
     this.signal = new ChatLinks(db, 'signal');
     this.email = new EmailChannel(db, config, () => this.enabled());
+    this.push = new PushChannel(
+      db,
+      config,
+      () => this.enabled(),
+      (key, send) => this.throttled(key, send),
+    );
   }
 
   private readonly telegram: ChatLinks;
   private readonly discord: ChatLinks;
   private readonly signal: ChatLinks;
   readonly email: EmailChannel;
+  readonly push: PushChannel;
 
   enabled() {
     return this.runtimeConfig.isEnabled('adder-notifications');
@@ -241,6 +249,12 @@ export class AdderNotifications {
       unlink: (owner) => this.email.links.unlink(noticeRecipient(owner)),
       test: (owner) => this.testEmail(owner),
     },
+    // Browsers connect and are tested one by one, through `PushNotificationsController`.
+    push: {
+      status: (owner) => this.push.status(owner),
+      retry: (owner) => this.push.retry(owner),
+      unlink: (owner) => this.push.unlink(owner),
+    },
   };
 
   async telegramStatus(owner: GovernanceIdentity) {
@@ -328,7 +342,23 @@ export class AdderNotifications {
         `${CHAT_CHANNELS[links.channel].label} is not connected`,
       );
     const text = await this.chatTestText(recipient);
-    const key = `${links.channel}:${recipient}`;
+    const delivered = await this.throttled(
+      `${links.channel}:${recipient}`,
+      async () => {
+        try {
+          // A rate-limited test message was not delivered.
+          return (await send(destination, text)) === true;
+        } catch {
+          // Never log provider responses: they may echo request details.
+          return false;
+        }
+      },
+    );
+    return { delivered };
+  }
+
+  /** Runs `send` unless `key` ran one within the cooldown. */
+  private throttled<T>(key: string, send: () => Promise<T>): Promise<T> {
     const last = this.chatTests.get(key) ?? 0;
     if (Date.now() - last < CHAT_TEST_COOLDOWN_MS)
       throw new HttpException('Wait before sending another test', 429);
@@ -337,14 +367,7 @@ export class AdderNotifications {
     setTimeout(() => {
       if (this.chatTests.get(key) === started) this.chatTests.delete(key);
     }, CHAT_TEST_COOLDOWN_MS).unref();
-    let delivered = false;
-    try {
-      // A rate-limited test message was not delivered.
-      delivered = (await send(destination, text)) === true;
-    } catch {
-      // Never log provider responses: they may echo request details.
-    }
-    return { delivered };
+    return send();
   }
 
   private async chatTestText(recipient: string) {
