@@ -49,6 +49,35 @@ describe('Link', () => {
     expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
+  test('a standalone link is a 24px target; one in a sentence keeps the line height', () => {
+    renderUi(
+      <>
+        <Link href="/dreps">Standalone</Link>
+        <Link href="https://gov.tools" external>
+          Standalone external
+        </Link>
+        <p>
+          See{' '}
+          <Link inline href="/dreps">
+            the list
+          </Link>{' '}
+          or{' '}
+          <Link inline href="https://gov.tools" external>
+            GovTool
+          </Link>
+          .
+        </p>
+      </>,
+    );
+    const link = (name: RegExp) => screen.getByRole('link', { name });
+    expect(link(/^Standalone$/)).toHaveClass('min-h-6');
+    expect(link(/^Standalone external/)).toHaveClass('min-h-6');
+    for (const name of [/^the list$/, /^GovTool/]) {
+      expect(link(name)).not.toHaveClass('min-h-6');
+      expect(link(name)).not.toHaveAttribute('inline');
+    }
+  });
+
   test('is reachable by keyboard', () => {
     renderUi(<Link href="/dreps">Check again</Link>);
     const link = screen.getByRole('link', { name: 'Check again' });

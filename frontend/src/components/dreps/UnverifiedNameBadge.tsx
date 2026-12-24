@@ -4,6 +4,8 @@ import type { RefObject } from 'react';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
 import { InfoBubble } from '@/components/ui/InfoBubble';
+import { StableHandleSlot } from '@/components/molecules/StableHandleSlot';
+import type { parseDisplayHandle } from '@/components/ui/ADAHandleChip';
 
 /** Marks a DRep name read from metadata that no longer matches its on-chain hash. */
 export function UnverifiedNameBadge({
@@ -26,6 +28,22 @@ export function UnverifiedNameBadge({
       >
         {t('drepNameUnverifiedHelp')}
       </InfoBubble>
+    </span>
+  );
+}
+
+/** The badge and the reserved handle box. They wrap below the name, and the box wraps below a long badge, so a narrow row hides neither the name nor the handle. */
+export function UnverifiedNameDetails({
+  cardRef,
+  handle,
+}: {
+  cardRef: RefObject<HTMLElement | null>;
+  handle?: ReturnType<typeof parseDisplayHandle>;
+}) {
+  return (
+    <span className="flex max-w-full shrink-0 flex-wrap items-center gap-2">
+      <UnverifiedNameBadge cardRef={cardRef} />
+      <StableHandleSlot handle={handle} size="label" yields />
     </span>
   );
 }

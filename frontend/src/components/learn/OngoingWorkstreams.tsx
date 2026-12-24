@@ -86,7 +86,9 @@ export function OngoingWorkstreams({
                         />
                       ) : null}
                       {carrier?.page ? (
-                        <Link href={carrier.page}>{name}</Link>
+                        <Link inline href={carrier.page}>
+                          {name}
+                        </Link>
                       ) : (
                         <span className="text-text-primary">{name}</span>
                       )}
@@ -95,7 +97,9 @@ export function OngoingWorkstreams({
                           {' '}
                           · A project of:{' '}
                           {parent.page ? (
-                            <Link href={parent.page}>{parent.name}</Link>
+                            <Link inline href={parent.page}>
+                              {parent.name}
+                            </Link>
                           ) : (
                             <span>{parent.name}</span>
                           )}

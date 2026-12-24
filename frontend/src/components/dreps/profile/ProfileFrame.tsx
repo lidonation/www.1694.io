@@ -32,7 +32,7 @@ import { profileTabFromPath } from '@/lib/profileTabs';
 import { Link } from '@/navigation';
 import type { SingleDRep } from '../../../../types/api';
 import { NotesOwnershipBand } from '../notes/NotesOwnershipBand';
-import { UnverifiedNameBadge } from '../UnverifiedNameBadge';
+import { UnverifiedNameDetails } from '../UnverifiedNameBadge';
 import { ProfileNav } from './ProfileNav';
 import { ProfileTabSection } from './ProfileTabSection';
 
@@ -118,6 +118,7 @@ export function ProfileFrame({
         replaceName
           ? 'grid w-full items-center'
           : lookup && 'flex w-full items-center gap-2',
+        unverifiedName && 'flex-wrap',
       )}
       translate={language === undefined ? undefined : 'no'}
       lang={language}
@@ -133,8 +134,10 @@ export function ProfileFrame({
       >
         {name}
       </span>
-      {unverifiedName && <UnverifiedNameBadge cardRef={headingBlock} />}
-      {lookup && (
+      {unverifiedName && (
+        <UnverifiedNameDetails cardRef={headingBlock} handle={handle} />
+      )}
+      {lookup && !unverifiedName && (
         <StableHandleSlot
           handle={handle}
           size="label"

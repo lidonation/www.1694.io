@@ -127,7 +127,7 @@ function Identity({ profile }: { profile: Profile }) {
             className="gap-space-1 flex min-w-0 flex-col"
           >
             <h3 className="type-label">{label}</h3>
-            <span className="min-w-0 wrap-anywhere [&>a]:inline [&>a]:break-all">
+            <span className="min-w-0 wrap-anywhere [&>a]:inline-block [&>a]:break-all">
               <Link
                 href={link.value}
                 external

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { HomeLearning } from '@/components/home/HomeLearning';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
@@ -9,14 +9,13 @@ vi.mock('@/navigation', () => ({
 }));
 test('Learn cards use existing destinations and disclose the English long read', async () => {
   const { container } = renderUi(<HomeLearning />);
-  expect(screen.getByRole('link', { name: /About DReps/ })).toHaveAttribute(
-    'href',
-    '/dreps',
-  );
-  expect(screen.getByRole('link', { name: /CIP-1694/ })).toHaveAttribute(
-    'href',
-    '/learn/cip-1694',
-  );
+  const about = screen.getByRole('link', { name: /^About DReps/ });
+  const cip = screen.getByRole('link', { name: /^CIP-1694/ });
+  expect(about).toHaveAttribute('href', '/dreps');
+  expect(cip).toHaveAttribute('href', '/learn/cip-1694');
+  // Chrome leaves an article out of the name of the link around it.
+  for (const card of [about, cip])
+    expect(within(card).queryByRole('article')).toBeNull();
   expect(screen.getByText('Long read · in English')).toBeVisible();
   await expectNoAxeViolations(container);
 });

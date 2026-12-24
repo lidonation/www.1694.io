@@ -7693,7 +7693,6 @@
     "fundingTitle": "{count, plural, other {# 个获资助提案}}的资金合计",
     "awardedTotal": "获批 <b>{amount}</b>",
     "receivedTotal": "已收到 <b>{amount}</b> · {share}",
-    "groupLink": "{name} 在 Catalyst Explorer：{total} 个提案，{funded} 个获得资助",
     "loading": "正在加载 Project Catalyst 提案",
     "failed": "Catalyst Explorer 暂时没有响应。",
     "retry": "重试",

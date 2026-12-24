@@ -7693,7 +7693,6 @@
     "fundingTitle": "Funding across {count, plural, one {# funded proposal} other {# funded proposals}}",
     "awardedTotal": "<b>{amount}</b> awarded",
     "receivedTotal": "<b>{amount}</b> received · {share}",
-    "groupLink": "{name} on Catalyst Explorer: {total} proposals, {funded} funded",
     "loading": "Loading Project Catalyst proposals",
     "failed": "Catalyst Explorer is not answering right now.",
     "retry": "Try again",

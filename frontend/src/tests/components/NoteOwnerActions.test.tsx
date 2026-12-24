@@ -87,7 +87,7 @@ test('the detail management panel opens the existing Choose a vote dialog and re
   expect(
     await screen.findByText(noteDetailCatalog.noteRationale.noVotes),
   ).toBeVisible();
-  fireEvent.click(screen.getByText('Close', { selector: 'button' }));
+  fireEvent.click(screen.getByText('Close', { selector: 'button > span' }));
   await waitFor(() => expect(entry).toHaveFocus());
 });
 

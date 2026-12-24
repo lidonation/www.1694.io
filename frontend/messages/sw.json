@@ -7693,7 +7693,6 @@
     "fundingTitle": "Ufadhili wa {count, plural, one {pendekezo # lililofadhiliwa} other {mapendekezo # yaliyofadhiliwa}}",
     "awardedTotal": "<b>{amount}</b> zilizotolewa",
     "receivedTotal": "<b>{amount}</b> zimepokelewa · {share}",
-    "groupLink": "{name} kwenye Catalyst Explorer: mapendekezo {total}, {funded} yamefadhiliwa",
     "loading": "Inapakia mapendekezo ya Project Catalyst",
     "failed": "Catalyst Explorer haijibu kwa sasa.",
     "retry": "Jaribu tena",

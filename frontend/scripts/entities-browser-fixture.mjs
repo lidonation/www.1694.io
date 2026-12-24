@@ -28,6 +28,7 @@ export function createEntitiesBrowserFixture() {
   let count = 512;
   let stale = false;
   let failed = false;
+  let catalyst = false;
   return async (request, response, url) => {
     if (request.method === 'GET') {
       const json = (status, body) => {
@@ -70,10 +71,11 @@ export function createEntitiesBrowserFixture() {
         if (
           ![0, 5, 512].includes(input.count) ||
           typeof input.stale !== 'boolean' ||
-          typeof input.failed !== 'boolean'
+          typeof input.failed !== 'boolean' ||
+          !['undefined', 'boolean'].includes(typeof input.catalyst)
         )
           throw new Error('Invalid fixture');
-        ({ count, stale, failed } = input);
+        ({ count, stale, failed, catalyst = false } = input);
         response.writeHead(204).end();
       } catch {
         response.writeHead(400).end();
@@ -94,6 +96,7 @@ export function createEntitiesBrowserFixture() {
       governanceActionsCount: i % 13,
       offChainProposalsCount: i % 7,
       awarded: figures[i % figures.length],
+      ...(catalyst ? { catalystGroup: 'sample' } : {}),
     }));
     const q = (url.searchParams.get('q') ?? '').toLowerCase();
     const kind = url.searchParams.get('kind');

@@ -10,7 +10,12 @@ import {
   filterCatalystProposals,
   type CatalystProposals,
 } from '@/lib/catalystProposals';
+import de from '../../../../messages/de.json';
 import en from '../../../../messages/en.json';
+import ja from '../../../../messages/ja.json';
+import sw from '../../../../messages/sw.json';
+import viet from '../../../../messages/vi.json';
+import zh from '../../../../messages/zh.json';
 import { expectNoAxeViolations } from '../ui/helpers';
 
 const proposal = (
@@ -337,13 +342,47 @@ describe('CatalystSummaryStrip', () => {
     respond(200);
     view(<CatalystSummaryStrip slug="txpipe" name="TxPipe" />);
     const strip = await screen.findByRole('link', {
-      name: 'TxPipe on Catalyst Explorer: 4 proposals, 3 funded, opens in a new tab',
+      name: /^4 on Catalyst · 3 funded.*TxPipe, opens in a new tab$/,
     });
     expect(strip).toHaveAttribute('href', body.groups[0].url);
     expect(strip).toHaveAttribute('target', '_blank');
+    expect(within(strip).getByText('TxPipe')).toHaveAttribute(
+      'translate',
+      'no',
+    );
     expect(strip).toHaveTextContent('4 on Catalyst · 3 funded');
     expect(strip).toHaveTextContent('1 completed');
     expect(strip).toHaveTextContent('1 open');
     expect(strip).toHaveTextContent('1 did not finish');
   });
+
+  test.each(Object.entries({ de, en, ja, sw, vi: viet, zh }))(
+    'can be opened by saying what it shows in %s',
+    async (locale, messages) => {
+      respond(200);
+      render(
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <QueryClientProvider client={new QueryClient()}>
+            <CatalystSummaryStrip slug="txpipe" name="TxPipe" />
+          </QueryClientProvider>
+        </NextIntlClientProvider>,
+      );
+      const strip = await screen.findByRole('link');
+      const spoken = (text: string) =>
+        new RegExp(
+          [...text.replace(/\s+/g, '')]
+            .map((c) => RegExp.escape(c))
+            .join('\\s*'),
+        );
+      const [summary, counts] = strip.firstElementChild!.children;
+      const shown = [summary, ...counts.children].map((line) => {
+        const text = line.cloneNode(true) as HTMLElement;
+        text.querySelector('[aria-hidden]')?.remove();
+        return text.textContent!;
+      });
+      expect(shown).toHaveLength(4);
+      for (const text of [...shown, `TxPipe, ${messages.ui.opensInNewTab}`])
+        expect(strip).toHaveAccessibleName(spoken(text));
+    },
+  );
 });

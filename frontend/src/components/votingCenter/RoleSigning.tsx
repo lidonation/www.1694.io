@@ -468,7 +468,10 @@ function SigningBatchView({
                             return (
                               <li key={vote.action} className="wrap-anywhere">
                                 {id ? (
-                                  <Link href={`/voting-center/actions/${id}`}>
+                                  <Link
+                                    inline
+                                    href={`/voting-center/actions/${id}`}
+                                  >
                                     {vote.title ?? vote.action}
                                   </Link>
                                 ) : (
