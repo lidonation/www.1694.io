@@ -1,5 +1,6 @@
 # Project Roadmap
 
+- **DRep reply notices ([spec](specs/773-drep-reply-notices.md), #773, in review)**: when a DRep replies on an action, their current delegators with a counted answer are told, in the inbox and on their chats. Removing the reply takes back its notices and unsent messages. Not deployed.
 - **DRep epoch report ([spec](specs/785-drep-epoch-report.md), #785, in review)**: after each epoch every signed-in DRep gets one report, in the inbox and on their chats, with their delegators, voting power, rank, votes and the actions still waiting. It is sent once the figures are final, about 30 hours after a Mainnet boundary. Not deployed.
 - **Transaction confirmation ([spec](specs/820-transaction-confirmation.md))**: one public page per transaction and a site-wide tracker replace the confirmation UI of every flow. The status read is uncached and a gateway outage is never shown as a missing transaction. What was signed stays in the browser that signed it. Not deployed.
 - **Outgoing email in the queue ([spec](specs/812-mail-queue.md), #812, in review)**: the queue pods send entity messages and community feedback mail, so failed or unsent mail shows on the queue dashboard, with every approval check unchanged. Expired feedback contacts are deleted by their own job, also while mail is off. A sandbox check on Preview remains.

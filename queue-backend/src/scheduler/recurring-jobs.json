@@ -104,6 +104,14 @@
     "opts": { "attempts": 1, "removeOnFail": 100 }
   },
   {
+    "queue": "drep-reply-notices",
+    "id": "drep-reply-notices-recurring",
+    "name": "drep-reply-notices-job",
+    "every": 15000,
+    "data": {},
+    "opts": { "attempts": 1, "removeOnFail": 100 }
+  },
+  {
     "queue": "governance-action-notices",
     "id": "governance-action-notices-recurring",
     "name": "governance-action-notices-job",

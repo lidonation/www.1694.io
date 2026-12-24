@@ -11,6 +11,7 @@ export enum Queues {
   SIGNAL_REPLIES = 'signal-replies',
   FOLLOWED_VOTE_NOTICES = 'followed-vote-notices',
   DELEGATED_VOTE_NOTICES = 'delegated-vote-notices',
+  DREP_REPLY_NOTICES = 'drep-reply-notices',
   GOVERNANCE_ACTION_NOTICES = 'governance-action-notices',
   DREP_DELEGATION_NOTICES = 'drep-delegation-notices',
   DREP_EPOCH_REPORTS = 'drep-epoch-reports',
