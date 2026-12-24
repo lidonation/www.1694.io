@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, expect, test, vi } from 'vitest';
 import fixture from '../../../cypress/fixtures/entity-profile.json';
 
@@ -335,5 +337,55 @@ test.each(['edit', 'wallets'])(
     await expect(page.default({ params })).rejects.toThrow(
       `NEXT_REDIRECT;/en/cardano-treasury-funded-entities/kijani/${tab}`,
     );
+  },
+);
+
+// The clients are mocked away, so what is left is the schema.org markup.
+async function markup(tab: string) {
+  const load = Object.entries(pages).find(([path]) =>
+    path.endsWith(`[slug]/${tab}page.tsx`),
+  )![1];
+  const page = (await load()) as {
+    default: (props: object) => Promise<ReactNode>;
+  };
+  return renderToStaticMarkup(
+    await page.default({
+      params: Promise.resolve({ locale: 'de', slug: 'kijani-labs' }),
+      searchParams: Promise.resolve({}),
+    }),
+  );
+}
+
+test('the profile tab names its entity, once for every language', async () => {
+  lookup.mockResolvedValue({ status: 'found', value: fixture });
+  const script = /^<script type="application\/ld\+json">(.*)<\/script>$/.exec(
+    await markup(''),
+  );
+  const [page, , entity] = JSON.parse(script![1])['@graph'];
+  const id =
+    'https://www.1694.io/cardano-treasury-funded-entities/kijani-labs#entity';
+  expect(page.mainEntity).toEqual({ '@id': id });
+  expect(entity).toEqual({
+    '@type': 'Organization',
+    '@id': id,
+    name: 'Kijani Labs',
+    url: 'https://kijanilabs.example',
+  });
+});
+
+test('the record tab describes the page, not the entity', async () => {
+  lookup.mockResolvedValue({ status: 'found', value: fixture });
+  const html = await markup('record/');
+  expect(html).toContain('"BreadcrumbList"');
+  expect(html).not.toContain('mainEntity');
+  expect(html).not.toContain('"Organization"');
+});
+
+test.each(['edit/', 'wallets/', 'claim/', 'dispute/'])(
+  '%s publishes no markup',
+  async (tab) => {
+    claims.enabled = true;
+    lookup.mockResolvedValue({ status: 'found', value: fixture });
+    expect(await markup(tab)).toBe('');
   },
 );

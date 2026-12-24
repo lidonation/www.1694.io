@@ -17,6 +17,8 @@ const alternates = (path: string) =>
   locales.map((locale) => [locale, `${origin}/${locale}${path}`]);
 const parse = (html: string) =>
   new DOMParser().parseFromString(html, 'text/html');
+const describedEntity = '/cardano-treasury-funded-entities/kijani-described';
+const entityRecord = '/en/cardano-treasury-funded-entities/kijani-labs/record';
 const cases: { path: string; expected: ResponseExpectation }[] = [
   {
     path: '/en?utm_source=regression',
@@ -127,6 +129,27 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
       indexable: true,
       description: true,
     },
+  },
+  {
+    path: `/de${describedEntity}`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/de${describedEntity}`,
+      indexable: true,
+      description: true,
+    },
+  },
+  {
+    path: entityRecord,
+    expected: {
+      status: 200,
+      canonical: `${origin}${entityRecord}`,
+      indexable: true,
+    },
+  },
+  {
+    path: '/en/cardano-treasury-funded-entities/kijani-labs/dispute',
+    expected: { status: 200, indexable: false },
   },
   {
     path: '/en/dreps/not-a-credential',
@@ -268,10 +291,11 @@ const directory = {
   label: english.directory.title,
   levels: 2,
   inLanguage: 'en',
+  search: `${origin}/en/dreps/list?s={search_term_string}`,
 };
 const trails: Record<
   string,
-  { label: string; levels: number; inLanguage?: string }
+  { label: string; levels: number; inLanguage?: string; search?: string }
 > = {
   '/en/dreps/list': directory,
   '/en/dreps/list?page=2&utm_source=regression': directory,
@@ -283,6 +307,7 @@ const trails: Record<
     label: proposal.record.title,
     levels: 4,
   },
+  [entityRecord]: { label: 'Kijani Labs', levels: 3 },
 };
 
 function check(path: string, expected: ResponseExpectation) {
@@ -496,6 +521,56 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
               },
             ),
           );
+        } else if (path === `/de${describedEntity}`) {
+          const canonical = expected.canonical ?? '';
+          const id = `${origin}${describedEntity}#entity`;
+          // The logo sits beside the heading, the rest in the Identity section.
+          const heading = document.querySelector('h1[translate="no"]');
+          const name = heading?.textContent?.trim();
+          const logo = heading
+            ?.closest('header')
+            ?.querySelector('[data-entity-tile="logo"]')
+            ?.getAttribute('src');
+          const identity = document.querySelector(
+            '[data-entity-section="identity"]',
+          );
+          const [website, ...profiles] = Array.from(
+            identity?.querySelectorAll('a') ?? [],
+            (link) => link.getAttribute('href'),
+          );
+          const trail = expectedBreadcrumb(
+            document.body,
+            canonical,
+            name ?? '',
+          );
+          expect(trail.itemListElement).to.have.length(3);
+          expect(logo).to.be.a('string');
+          expect(profiles).to.have.length(2);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name,
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': id },
+              },
+              trail,
+              {
+                '@type': 'Organization',
+                '@id': id,
+                name,
+                description: identity
+                  ?.querySelector('p[lang="und"]')
+                  ?.textContent?.trim(),
+                logo: {
+                  '@type': 'ImageObject',
+                  url: new URL(logo ?? '', origin).href,
+                },
+                url: website,
+                sameAs: profiles,
+              },
+            ),
+          );
         } else if (path === actionPage) {
           const canonical = expected.canonical ?? '';
           const id = `${origin}${actionPath}/${action.record.id}#action`;
@@ -542,7 +617,7 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
             ),
           );
         } else if (trails[path]) {
-          const { label, levels, inLanguage } = trails[path];
+          const { label, levels, inLanguage, search } = trails[path];
           const canonical = expected.canonical ?? '';
           const trail = expectedBreadcrumb(
             pageRoot(document),
@@ -557,6 +632,13 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 name: label,
                 ...(inLanguage && { inLanguage }),
                 breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                ...(search && {
+                  potentialAction: {
+                    '@type': 'SearchAction',
+                    target: { '@type': 'EntryPoint', urlTemplate: search },
+                    'query-input': 'required name=search_term_string',
+                  },
+                }),
               },
               trail,
             ),

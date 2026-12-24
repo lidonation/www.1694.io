@@ -11,6 +11,7 @@ import type { Locale } from '@/constants/locales';
 import { getLocaleMessages } from '@/i18n/messages';
 import { constitutionHistorySchema } from '@/lib/constitutionHistory';
 import { detailFromEnvelope } from '@/lib/proposalDetail';
+import { searchers } from '@/lib/globalSearch';
 import type { PageGraph } from '@/lib/webpageStructuredData';
 import { governanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import { mboDetailFixture } from '../../../scripts/mbo-detail-fixture.mjs';
@@ -25,15 +26,23 @@ import publicSeo from '../../../cypress/fixtures/publicSeo.json';
 import AboutDrepsPage from '@/app/[locale]/dreps/page';
 import ActionPage from '@/app/[locale]/cardano-governance-actions/[id]/detail';
 import ActionVotesPage from '@/app/[locale]/cardano-governance-actions/[id]/votes/content';
-import ActionListPage from '@/app/[locale]/cardano-governance-actions/page';
+import ActionListPage, {
+  generateMetadata as actionListMetadata,
+} from '@/app/[locale]/cardano-governance-actions/page';
 import ConstitutionPage from '@/app/[locale]/learn/cardano-governance-constitution/page';
 import DirectoryLayout from '@/components/directory/DirectoryLayout';
-import DRepListPage from '@/app/[locale]/dreps/list/page';
-import EntityListPage from '@/app/[locale]/cardano-treasury-funded-entities/page';
+import DRepListPage, {
+  generateMetadata as drepListMetadata,
+} from '@/app/[locale]/dreps/list/page';
+import EntityListPage, {
+  generateMetadata as entityListMetadata,
+} from '@/app/[locale]/cardano-treasury-funded-entities/page';
 import EntityPage from '@/app/[locale]/cardano-treasury-funded-entities/[slug]/page';
 import EntityWalletsPage from '@/app/[locale]/cardano-treasury-funded-entities/[slug]/wallets/page';
 import EntityRecordPage from '@/app/[locale]/cardano-treasury-funded-entities/[slug]/record/page';
-import MboListPage from '@/app/[locale]/cardano-mbos-groups/page';
+import MboListPage, {
+  generateMetadata as mboListMetadata,
+} from '@/app/[locale]/cardano-mbos-groups/page';
 import MboPage from '@/app/[locale]/cardano-mbos-groups/[slug]/page';
 import NotePage, {
   generateMetadata as noteMetadata,
@@ -47,8 +56,12 @@ import VotesLayout from '@/app/[locale]/dreps/[drepid]/(profile)/votes/layout';
 import DelegatorsLayout from '@/app/[locale]/dreps/[drepid]/(profile)/delegators/layout';
 import ProposalLayout from '@/app/[locale]/cardano-governance-proposals/[id]/layout';
 import ProposalPage from '@/app/[locale]/cardano-governance-proposals/[id]/page';
-import ProposalListPage from '@/app/[locale]/cardano-governance-proposals/page';
-import SurveyListPage from '@/app/[locale]/cardano-governance-surveys/page';
+import ProposalListPage, {
+  generateMetadata as proposalListMetadata,
+} from '@/app/[locale]/cardano-governance-proposals/page';
+import SurveyListPage, {
+  generateMetadata as surveyListMetadata,
+} from '@/app/[locale]/cardano-governance-surveys/page';
 import SurveyDetailPage from '@/app/[locale]/cardano-governance-surveys/[tx_hash]/[index]/page';
 
 /*
@@ -787,3 +800,60 @@ test('a note has one address, whichever form of the DRep ID was asked for', asyn
   expect(webpage['@id']).toBe(canonical);
   expect(trail.itemListElement).toEqual(visibleTrail(document, canonical));
 });
+
+type ListRoute = (props: {
+  params: Promise<{ locale: Locale }>;
+  searchParams: Promise<Record<string, string>>;
+}) => ReactNode | Promise<ReactNode>;
+type ListMetadata = (
+  props: Parameters<ListRoute>[0],
+) => Promise<{ robots?: unknown; alternates?: { canonical?: unknown } }>;
+const lists: Record<
+  (typeof searchers)[number]['kind'],
+  [ListRoute, ListMetadata]
+> = {
+  drep: [DRepListPage, drepListMetadata],
+  action: [ActionListPage, actionListMetadata],
+  proposal: [ProposalListPage, proposalListMetadata],
+  survey: [SurveyListPage, surveyListMetadata],
+  entity: [EntityListPage, entityListMetadata],
+  mbo: [MboListPage, mboListMetadata],
+};
+
+test.each(searchers)(
+  'the $kind list publishes the search the header uses, and its results stay noindex',
+  async ({ kind, moreHref }) => {
+    const [page, metadata] = lists[kind];
+    const visit = (query: Record<string, string> = {}) => ({
+      params: at('en'),
+      searchParams: search(query),
+    });
+    const { graphs } = await markup(await page(visit()), 'en');
+    const { target } = graphs[0]['@graph'][0].potentialAction as {
+      target: { urlTemplate: string };
+    };
+    const term = 'Ada & Söhne +1';
+    const found = new URL(
+      target.urlTemplate.replace(
+        '{search_term_string}',
+        encodeURIComponent(term),
+      ),
+    );
+    const header = new URL(`/en${moreHref(term)}`, site);
+    expect(found.origin + found.pathname).toBe(header.origin + header.pathname);
+    expect([...found.searchParams]).toEqual([...header.searchParams]);
+
+    expect((await metadata(visit())).robots).toMatchObject({ index: true });
+    const results = visit(Object.fromEntries(found.searchParams));
+    const { robots, alternates } = await metadata(results);
+    expect(robots).toEqual({ index: false, follow: true });
+    // Some lists are unindexed for any unknown parameter, so noindex alone does
+    // not show that the term was read. Their canonical keeps only what they read.
+    // The groups canonical has no query, but only a known filter unindexes it.
+    const canonical = new URL(String(alternates?.canonical)).searchParams;
+    expect(Object.fromEntries(canonical)).toMatchObject(
+      kind === 'mbo' ? {} : Object.fromEntries(found.searchParams),
+    );
+    expect((await markup(await page(results), 'en')).graphs).toEqual([]);
+  },
+);

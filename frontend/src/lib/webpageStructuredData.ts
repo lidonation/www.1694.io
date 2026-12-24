@@ -4,6 +4,7 @@ import type { Locale } from '@/constants/locales';
 import { siteName } from './brandMetadata';
 import { CIP_NAME, CIP_SOURCE } from './cip1694/markdown';
 import type { CipReaderState } from './cip1694/types';
+import { listSearchParam } from './listSearch';
 import {
   publicCanonical,
   publicOrigin,
@@ -93,6 +94,20 @@ function breadcrumbs(
   };
 }
 
+/** How to search a public list, or undefined for a page that is not one. */
+function searchAction(locale: Locale, path: PublicMetadataPath) {
+  const param = listSearchParam(path);
+  if (!param) return undefined;
+  return {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: `${publicCanonical(locale, path)}?${param}={search_term_string}`,
+    },
+    'query-input': 'required name=search_term_string',
+  };
+}
+
 /**
  * The page's whole schema.org markup, or null when nothing may be published.
  * Rules: docs/specs/437-webpage-json-ld.md.
@@ -126,6 +141,7 @@ export function pageGraph({
       isPartOf: reference(isPartOf),
       breadcrumb: reference(breadcrumb),
       mainEntity: reference(subject),
+      potentialAction: searchAction(locale, path),
     },
     publisher,
     isPartOf,

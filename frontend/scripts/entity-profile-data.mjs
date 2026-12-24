@@ -19,7 +19,31 @@ export function entityProfileData() {
   return {
     profile,
     managed: managedEntityProfile(profile),
+    described: describedEntityProfile(profile),
     record: read('entity-record.json'),
+  };
+}
+
+/** kijani-labs with every optional identity detail, for its public markup. */
+function describedEntityProfile(profile) {
+  const recorded = { source: 'public_record', recordedOn: '2026-12-02' };
+  const logo = '/images/funding-groups/intersect.svg';
+  return {
+    ...profile,
+    slug: 'kijani-described',
+    identity: {
+      ...profile.identity,
+      description: { ...recorded, value: 'Builds open-source pool tooling.' },
+      logo: {
+        ...recorded,
+        value: { light: logo, dark: logo, permission: 'Fixture logo' },
+      },
+      links: [
+        ...profile.identity.links,
+        { ...recorded, kind: 'x', value: 'https://x.com/kijani' },
+        { ...recorded, kind: 'github', value: 'https://github.com/kijani' },
+      ],
+    },
   };
 }
 

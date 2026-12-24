@@ -1,4 +1,4 @@
-# Public webpage JSON-LD (#437, #821, #822, #823, #825, #828, #839)
+# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #828, #839)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
@@ -22,7 +22,8 @@ a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
   the page uses the canonical address with a fragment (`#breadcrumbs`). The site
   is `<origin>/#website`. A document published elsewhere uses its source address.
   A DRep is `<origin>/dreps/<CIP-105 ID>#drep` in every language: use
-  `drepNodeId()` wherever a page refers to one.
+  `drepNodeId()` wherever a page refers to one. A treasury-funded entity is
+  `<origin>/cardano-treasury-funded-entities/<slug>#entity`: use `entityNodeId()`.
 - G4: emit nothing on a noindex page, after a failed read, for a missing record
   or for an unverified identity. Pass the route's own index decision as
   `indexable`, and pass `mainEntity: null` for the other three. An undefined
@@ -62,7 +63,8 @@ no `sameAs` until an official social profile is supplied.
 | DRep profile, other tabs | `WebPage`, `BreadcrumbList` | not stated |
 | Public DRep note | `WebPage`, `BreadcrumbList` | the note's language, when known |
 | Governance action | `WebPage`, `BreadcrumbList`, `Legislation` | none, written by the submitter |
-| Budget proposal, survey, entity and entity record | `WebPage`, `BreadcrumbList` | not stated |
+| Funded entity, Profile tab | `WebPage`, `BreadcrumbList`, `Organization`, `Project` or `Person` | not stated |
+| Budget proposal, survey and entity record | `WebPage`, `BreadcrumbList` | not stated |
 | Group | `WebPage`, `BreadcrumbList` | `en`, the language of the record |
 
 ## Breadcrumbs (#822)
@@ -110,6 +112,35 @@ Every indexable page that shows a trail publishes it as a `BreadcrumbList`.
   another one never waits for the lookup. The markup is still in the raw HTML.
 - Only the Profile tab describes the DRep. Another page refers to it by `@id`.
 
+## Treasury-funded entities (#826)
+
+`entitySubject()` in `frontend/src/lib/entityStructuredData.ts` builds the entity.
+
+- The type follows the recorded kind: `Person` for a person, `Project` for an open
+  source project and `Organization` for every other kind.
+- The logo comes from `entityLogo()` only, as an `ImageObject` with the address of
+  the light theme logo. It is `logo`, or `image` for a person, because schema.org
+  has no logo for one.
+- `url` is the website. `sameAs` lists the X, GitHub and forum links.
+- Never publish wallet addresses, claim status or fund figures.
+- Only the Profile tab describes the entity. The Record tab describes itself. The
+  owner, claim and dispute pages are not indexed and publish nothing.
+
+## List search (#824)
+
+The page node of a list with its own search carries a `SearchAction` as
+`potentialAction`. The header search has no results page of its own, so the site
+does not advertise one search address.
+
+- S1: `frontend/src/lib/listSearch.ts` names each searchable list and the
+  parameter it reads. The header search, the DRep "not found" search and
+  `pageGraph()` all use it, so never write such an address by hand. A new list
+  also needs its own entry in `searchers` to appear in the header search.
+- S2: the template keeps the page language and starts on the first page.
+- S3: a filtered list stays noindex, so by G4 it publishes no markup.
+- S4: Google no longer shows a sitelinks search box. This describes the search to
+  other readers of schema.org; claim no search appearance from it.
+
 ## Governance actions (#828, #839)
 
 `governanceActionPageGraph()` in `frontend/src/lib/governanceActionStructuredData.ts`
@@ -154,8 +185,9 @@ decision, so Preview shows the same markup as production and can be checked ther
 
 Tests, under `frontend/`: the builder in
 `src/tests/lib/webpageStructuredData.test.ts`, DRep profiles in
-`src/tests/lib/drepStructuredData.test.ts`, governance actions in
-`src/tests/lib/governanceActionStructuredData.test.ts` and
+`src/tests/lib/drepStructuredData.test.ts`, entities in
+`src/tests/lib/entityStructuredData.test.ts` and `entityPages.test.ts`, governance
+actions in `src/tests/lib/governanceActionStructuredData.test.ts` and
 `src/tests/app/governanceActionRoutes.test.tsx`, the script escaping in
 `src/tests/components/WebpageJsonLd.test.tsx`, and the raw HTML against the
 visible page and canonical in `cypress/e2e/SEO/publicResponses.cy.ts`. Every page
