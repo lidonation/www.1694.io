@@ -62,7 +62,7 @@ test('unknown DRep keeps full ID and configured network, and searches the direct
   expect(search).toHaveValue(state.id);
   fireEvent.change(search, { target: { value: 'Alice & Bob' } });
   fireEvent.submit(search.closest('form')!);
-  expect(state.push).toHaveBeenCalledWith('/en/dreps/list?s=Alice%20%26%20Bob');
+  expect(state.push).toHaveBeenCalledWith('/en/dreps/list?s=Alice+%26+Bob');
   await expectNoAxeViolations(container);
 });
 

@@ -1,4 +1,4 @@
-# Public webpage JSON-LD (#437, #821, #822, #823, #825, #828)
+# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #828)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
@@ -109,6 +109,21 @@ Every indexable page that shows a trail publishes it as a `BreadcrumbList`.
 - `ProfileTabJsonLd` renders the markup inside `Suspense`, so opening a tab from
   another one never waits for the lookup. The markup is still in the raw HTML.
 - Only the Profile tab describes the DRep. Another page refers to it by `@id`.
+
+## List search (#824)
+
+The page node of a list with its own search carries a `SearchAction` as
+`potentialAction`. The header search has no results page of its own, so the site
+does not advertise one search address.
+
+- S1: `frontend/src/lib/listSearch.ts` names each searchable list and the
+  parameter it reads. The header search, the DRep "not found" search and
+  `pageGraph()` all use it, so never write such an address by hand. A new list
+  also needs its own entry in `searchers` to appear in the header search.
+- S2: the template keeps the page language and starts on the first page.
+- S3: a filtered list stays noindex, so by G4 it publishes no markup.
+- S4: Google no longer shows a sitelinks search box. This describes the search to
+  other readers of schema.org; claim no search appearance from it.
 
 ## Governance actions (#828)
 

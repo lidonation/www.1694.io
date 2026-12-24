@@ -268,10 +268,11 @@ const directory = {
   label: english.directory.title,
   levels: 2,
   inLanguage: 'en',
+  search: `${origin}/en/dreps/list?s={search_term_string}`,
 };
 const trails: Record<
   string,
-  { label: string; levels: number; inLanguage?: string }
+  { label: string; levels: number; inLanguage?: string; search?: string }
 > = {
   '/en/dreps/list': directory,
   '/en/dreps/list?page=2&utm_source=regression': directory,
@@ -540,7 +541,7 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
             ),
           );
         } else if (trails[path]) {
-          const { label, levels, inLanguage } = trails[path];
+          const { label, levels, inLanguage, search } = trails[path];
           const canonical = expected.canonical ?? '';
           const trail = expectedBreadcrumb(
             pageRoot(document),
@@ -555,6 +556,13 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 name: label,
                 ...(inLanguage && { inLanguage }),
                 breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                ...(search && {
+                  potentialAction: {
+                    '@type': 'SearchAction',
+                    target: { '@type': 'EntryPoint', urlTemplate: search },
+                    'query-input': 'required name=search_term_string',
+                  },
+                }),
               },
               trail,
             ),

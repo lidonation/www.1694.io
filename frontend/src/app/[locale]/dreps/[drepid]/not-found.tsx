@@ -11,6 +11,7 @@ import { NetworkLabel } from '@/components/ui/NetworkLabel';
 import { SearchField } from '@/components/ui/SearchField';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { headerDestinations as routes } from '@/components/layout/header.types';
+import { listSearchHref } from '@/lib/listSearch';
 
 export default function UnknownDRep({ drepId }: { drepId?: string } = {}) {
   const params = useParams<{ drepid: string }>();
@@ -38,9 +39,7 @@ export default function UnknownDRep({ drepId }: { drepId?: string } = {}) {
             className="mt-space-5 gap-space-3 flex flex-wrap items-center"
             onSubmit={(event) => {
               event.preventDefault();
-              router.push(
-                `${routes.dreps}?s=${encodeURIComponent(query.trim())}`,
-              );
+              router.push(listSearchHref(routes.dreps, query.trim()));
             }}
           >
             <div className="min-w-0 flex-1 basis-56">
