@@ -1,11 +1,15 @@
 import { chatText } from './shared/chat-text';
 import { describe, expect, it } from 'vitest';
-import type { VotingCenterNoticeEvent } from './voting-center-notice.contract';
+import type {
+  EpochReport,
+  VotingCenterNoticeEvent,
+} from './voting-center-notice.contract';
 import { idParam } from './voting-center-notices.controller';
 import {
   compactAda,
   followedVoteNotice,
   renderNotices,
+  signedAda,
 } from './voting-center-notices';
 
 const at = new Date('2026-12-07T12:31:00Z');
@@ -354,6 +358,151 @@ describe('DRep delegation notices', () => {
     expect(
       rows(changed({ count: 0, lovelace: '0' }, { count: 0, lovelace: '0' })),
     ).toEqual([]);
+  });
+});
+
+describe('epoch report', () => {
+  const report: EpochReport = {
+    epoch: 610,
+    currentEpoch: 611,
+    power: { lovelace: '1500000000000', previous: '1480000000000' },
+    delegators: {
+      joined: 5,
+      left: 2,
+      largestJoined: '120000000000',
+      largestLeft: null,
+    },
+    rank: { now: 12, before: 15 },
+    activity: { voted: 2, eligible: 8, covered: 5 },
+    open: [
+      { action: { ...action, expiry: 611 }, voted: false },
+      { action: { ...action, title: 'Voted' }, voted: true },
+      { action: { ...action, title: 'Later', expiry: 613 }, voted: false },
+    ],
+  };
+  const told = (change: Partial<EpochReport> = {}) => {
+    const [notice, ...rest] = rows({
+      kind: 'EpochReported',
+      at,
+      epoch: 610,
+      drep,
+      report: { ...report, ...change },
+    });
+    expect(rest).toEqual([]);
+    return notice;
+  };
+  const href = `/voting-center/actions/${encodeURIComponent(action.id)}`;
+
+  it('tells one DRep about one epoch, listing the actions still waiting', () => {
+    const notice = told();
+    expect(notice).toMatchObject({
+      recipient: 'voting-center:drep:drep1',
+      dedupeKey: 'epoch-report:610',
+      epoch: 610,
+      title: 'Your report for epoch 610',
+    });
+    expect(notice.message).toBe(
+      [
+        'Your voting power after epoch 610 is ₳1.5M (+₳20k on epoch 609).',
+        '',
+        '- Delegators: +3 (5 joined, 2 left)',
+        '- Largest delegation gained: ₳120k',
+        '- Rank by voting power: 12 (up from 15)',
+        '- Votes: cast on 2 actions in epoch 610. You have voted on 5 of the 8 actions open then (63%)',
+        '- Open now: 3 actions, 2 waiting for your vote',
+        `- Closes at the end of this epoch: [A new action](${href})`,
+        `- 2 epochs left: [Later](${href})`,
+        '',
+        '[See your DRep page](/dreps/drep1)',
+      ].join('\n'),
+    );
+  });
+
+  it.each<[string, Partial<EpochReport>, string]>([
+    [
+      'a loss',
+      { power: { lovelace: '4000000', previous: '1504000000' } },
+      'is ₳4 (−₳1.5k on epoch 609).',
+    ],
+    [
+      'no change',
+      { power: { lovelace: '4000000', previous: '4000000' } },
+      'is ₳4 (same as epoch 609).',
+    ],
+    [
+      'a DRep with no epoch before',
+      { power: { lovelace: '4000000', previous: null } },
+      'after epoch 610 is ₳4.\n',
+    ],
+    [
+      'no voting power on record',
+      { power: null },
+      'There is no voting power on record for you after epoch 610.',
+    ],
+    [
+      'more leaving than joining',
+      {
+        delegators: {
+          joined: 1,
+          left: 3,
+          largestJoined: null,
+          largestLeft: '900000000000',
+        },
+      },
+      '- Delegators: −2 (1 joined, 3 left)\n- Largest delegation lost: ₳900k',
+    ],
+    ['a lost place', { rank: { now: 12, before: 9 } }, '12 (down from 9)'],
+    ['a first rank', { rank: { now: 12, before: null } }, 'power: 12\n'],
+    [
+      'an epoch without open actions',
+      { activity: { voted: 0, eligible: 0, covered: 0 } },
+      '- Votes: no action was open in epoch 610',
+    ],
+    ['no open action now', { open: [] }, '- Open now: no actions\n'],
+    [
+      'every action voted on',
+      { open: [{ action, voted: true }] },
+      `- Open now: 1 action, and you have voted on it\n- Next to close, with 1 epoch left: [A new action](${href})`,
+    ],
+  ])('words %s', (_, change, text) => {
+    expect(told(change).message).toContain(text);
+  });
+
+  it('leaves out figures it could not read rather than showing zero', () => {
+    const { message } = told({ delegators: null, rank: null });
+    expect(message).not.toMatch(/Delegators|delegation|Rank/);
+  });
+
+  it('says a quiet epoch in one sentence, but never while an action waits', () => {
+    const quiet = {
+      delegators: {
+        joined: 0,
+        left: 0,
+        largestJoined: null,
+        largestLeft: null,
+      },
+      activity: { voted: 0, eligible: 1, covered: 1 },
+      open: [{ action, voted: true }],
+    };
+    expect(told(quiet)).toMatchObject({
+      title: 'Epoch 610 was quiet',
+      message:
+        'Nobody joined or left you, and no action is waiting for your vote. Your voting power after epoch 610 is ₳1.5M (+₳20k on epoch 609).\n\n[See your DRep page](/dreps/drep1)',
+    });
+    expect(
+      told({ ...quiet, open: [{ action, voted: false }] }).message,
+    ).toContain('- Delegators: no change');
+  });
+});
+
+describe('signedAda', () => {
+  it.each([
+    [1_500_000_000_000n, '+₳1.5M'],
+    [-950_000_000n, '−₳950'],
+    [-1n, '−₳<1'],
+    [0n, '0'],
+  ])('writes %s as %s', (difference, text) => {
+    expect(signedAda(difference)).toBe(text);
   });
 });
 

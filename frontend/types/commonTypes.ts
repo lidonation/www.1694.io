@@ -44,11 +44,20 @@ export type IPFSResponse = {
   size: number;
 };
 export type NotificationType = 'info' | 'warning' | 'error';
+export type NoticeLine = {
+  text: string;
+  values: Record<string, string | number>;
+  links?: Record<string, string>;
+};
 /** A notice's kind, values and links, worded in the reader's language (`noticeContent.ts`). */
 export type NoticeContent = {
   kind: string;
   values: Record<string, string | number>;
   links?: Record<string, string>;
+  /** Facts listed under the message, worded by `<kind>.<text>`; `values` apply here too. */
+  lines?: NoticeLine[];
+  /** A list; the `hidden` ones not stored are counted in a line that links to `all`. */
+  items?: { list: NoticeLine[]; hidden: number; all: string };
 };
 export type Notification = {
   id: number;

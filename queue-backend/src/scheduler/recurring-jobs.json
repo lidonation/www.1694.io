@@ -120,6 +120,14 @@
     "opts": { "attempts": 1, "removeOnFail": 100 }
   },
   {
+    "queue": "drep-epoch-reports",
+    "id": "drep-epoch-reports-recurring",
+    "name": "drep-epoch-reports-job",
+    "every": 900000,
+    "data": {},
+    "opts": { "attempts": 1, "removeOnFail": 100 }
+  },
+  {
     "queue": "vote-inbox-notices",
     "id": "vote-inbox-notices-recurring",
     "name": "vote-inbox-notices-job",

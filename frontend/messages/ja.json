@@ -975,6 +975,7 @@
         "delegated-drep-vote": "委任先のDRepが投票したとき",
         "drep-reply": "委任先のDRepがあなたの回答に返信したとき",
         "drep-delegation": "委任者があなたに委任した、または離れたとき",
+        "epoch-report": "各エポック終了後のあなたのレポート",
         "new-action": "新しいガバナンスアクションが始まったとき",
         "new-poll": "回答できる新しい投票が始まったとき",
         "deadline": "アクションの締め切りが近く、まだ対応していないとき",
@@ -1064,6 +1065,25 @@
         "title": "{change, select, both {委任者の増減がありました} joined {{joined, plural, one {委任者が増えました} other {委任者が増えました}}} other {{left, plural, one {委任者が減りました} other {委任者が減りました}}}}",
         "body": "{span, select, one {エポック{toEpoch}} other {エポック{fromEpoch}～{toEpoch}}}：{change, select, both {{joined, plural, one {委任者が#人増えました（{joinedAmount, select, unknown {金額不明} other {{joinedAmount}}}）} other {委任者が#人増えました（{joinedAmount, select, unknown {金額不明} other {{joinedAmount}}}）}}。{left, plural, one {委任者が#人減りました（{leftAmount, select, unknown {金額不明} other {{leftAmount}}}）} other {委任者が#人減りました（{leftAmount, select, unknown {金額不明} other {{leftAmount}}}）}}} joined {{joined, plural, one {委任者が#人増えました（{joinedAmount, select, unknown {金額不明} other {{joinedAmount}}}）} other {委任者が#人増えました（{joinedAmount, select, unknown {金額不明} other {{joinedAmount}}}）}}} other {{left, plural, one {委任者が#人減りました（{leftAmount, select, unknown {金額不明} other {{leftAmount}}}）} other {委任者が#人減りました（{leftAmount, select, unknown {金額不明} other {{leftAmount}}}）}}}}。",
         "open": "タイムラインを見る"
+      },
+      "epochReport": {
+        "title": "エポック{epoch}のレポート",
+        "body": "{power, select, none {エポック{epoch}終了時のあなたの投票力の記録はありません。} other {エポック{epoch}終了時のあなたの投票力は{power}{trend, select, moved {（エポック{previous}比 {change}）} same {（エポック{previous}と同じ）} other {}}です。}}",
+        "delegators": "委任者：{moved, select, yes {{net}（加入 {joined, number}、離脱 {left, number}）} other {変化なし}}",
+        "largestJoined": "新たに受けた最大の委任：{amount}",
+        "largestLeft": "失った最大の委任：{amount}",
+        "rank": "投票力の順位：{rank, number}位{move, select, up {（{before, number}位から上昇）} down {（{before, number}位から下降）} same {（変化なし）} other {}}",
+        "activity": "投票：{eligible, plural, =0 {エポック{epoch}に投票できるアクションはありませんでした} other {エポック{epoch}は{voted, plural, =0 {投票なし} other {#件のアクションに投票}}。当時投票できた{eligible, number}件のうち{covered, number}件に投票済み（{rate, number}%）}}",
+        "actions": "現在投票できるアクション：{open, plural, =0 {なし} other {#件}}{waiting, plural, =0 {{open, plural, =0 {} other {（すべて投票済み）}}} other {（うち#件があなたの投票待ち）}}",
+        "next": "次に締め切り（{left, plural, =0 {このエポックの終わり} other {残り#エポック}}）：<action>{title}</action>",
+        "action": "{left, plural, =0 {このエポックの終わりに締め切り} other {残り#エポック}}：<action>{title}</action>",
+        "more": "<all>すべて見る：ほか{count, plural, other {#件}}</all>",
+        "open": "あなたのDRepページを見る"
+      },
+      "quietEpoch": {
+        "title": "エポック{epoch}は変化がありませんでした",
+        "body": "委任者の加入や離脱はなく、あなたの投票を待つアクションもありません。{power, select, none {エポック{epoch}終了時のあなたの投票力の記録はありません。} other {エポック{epoch}終了時のあなたの投票力は{power}{trend, select, moved {（エポック{previous}比 {change}）} same {（エポック{previous}と同じ）} other {}}です。}}",
+        "open": "あなたのDRepページを見る"
       },
       "reportDecided": {
         "title": "あなたの報告を確認しました",

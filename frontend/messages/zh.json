@@ -975,6 +975,7 @@
         "delegated-drep-vote": "你委托的 DRep 投票时",
         "drep-reply": "你的 DRep 回复你的回答时",
         "drep-delegation": "委托人加入或离开你时",
+        "epoch-report": "每个 epoch 结束后你的报告",
         "new-action": "有新的治理提案开启时",
         "new-poll": "有你可以回答的新投票开启时",
         "deadline": "提案即将截止而你尚未回应时",
@@ -1064,6 +1065,25 @@
         "title": "{change, select, both {委托人有增有减} joined {{joined, plural, one {有委托人加入} other {有委托人加入}}} other {{left, plural, one {有委托人离开} other {有委托人离开}}}}",
         "body": "{span, select, one {第 {toEpoch} 个 epoch} other {第 {fromEpoch}–{toEpoch} 个 epoch}}：{change, select, both {{joined, plural, one {# 位委托人加入（{joinedAmount, select, unknown {金额未知} other {{joinedAmount}}}）} other {# 位委托人加入（{joinedAmount, select, unknown {金额未知} other {{joinedAmount}}}）}}，{left, plural, one {# 位委托人离开（{leftAmount, select, unknown {金额未知} other {{leftAmount}}}）} other {# 位委托人离开（{leftAmount, select, unknown {金额未知} other {{leftAmount}}}）}}} joined {{joined, plural, one {# 位委托人加入（{joinedAmount, select, unknown {金额未知} other {{joinedAmount}}}）} other {# 位委托人加入（{joinedAmount, select, unknown {金额未知} other {{joinedAmount}}}）}}} other {{left, plural, one {# 位委托人离开（{leftAmount, select, unknown {金额未知} other {{leftAmount}}}）} other {# 位委托人离开（{leftAmount, select, unknown {金额未知} other {{leftAmount}}}）}}}}。",
         "open": "查看您的时间线"
+      },
+      "epochReport": {
+        "title": "你的第 {epoch} 个 epoch 报告",
+        "body": "{power, select, none {第 {epoch} 个 epoch 结束时没有你的投票权记录。} other {第 {epoch} 个 epoch 结束时，你的投票权为 {power}{trend, select, moved {（较第 {previous} 个 epoch {change}）} same {（与第 {previous} 个 epoch 相同）} other {}}。}}",
+        "delegators": "委托人：{moved, select, yes {{net}（{joined, number} 位加入，{left, number} 位离开）} other {无变化}}",
+        "largestJoined": "新增的最大委托：{amount}",
+        "largestLeft": "流失的最大委托：{amount}",
+        "rank": "投票权排名：第 {rank, number} 名{move, select, up {（从第 {before, number} 名上升）} down {（从第 {before, number} 名下降）} same {（无变化）} other {}}",
+        "activity": "投票：{eligible, plural, =0 {第 {epoch} 个 epoch 没有可投票的行动} other {第 {epoch} 个 epoch {voted, plural, =0 {未投票} other {对 # 项行动投票}}。当时可投票的 {eligible, number} 项行动中，你已对 {covered, number} 项投票（{rate, number}%）}}",
+        "actions": "当前可投票：{open, plural, =0 {没有行动} other {# 项行动}}{waiting, plural, =0 {{open, plural, =0 {} other {，你已全部投票}}} other {，其中 # 项等待你投票}}",
+        "next": "下一个截止（{left, plural, =0 {本 epoch 结束时} other {剩余 # 个 epoch}}）：<action>{title}</action>",
+        "action": "{left, plural, =0 {本 epoch 结束时截止} other {剩余 # 个 epoch}}：<action>{title}</action>",
+        "more": "<all>查看全部：还有 {count, plural, other {# 项行动}}</all>",
+        "open": "查看你的 DRep 页面"
+      },
+      "quietEpoch": {
+        "title": "第 {epoch} 个 epoch 较为平静",
+        "body": "没有委托人加入或离开，也没有等待你投票的行动。{power, select, none {第 {epoch} 个 epoch 结束时没有你的投票权记录。} other {第 {epoch} 个 epoch 结束时，你的投票权为 {power}{trend, select, moved {（较第 {previous} 个 epoch {change}）} same {（与第 {previous} 个 epoch 相同）} other {}}。}}",
+        "open": "查看你的 DRep 页面"
       },
       "reportDecided": {
         "title": "您的举报已审核",

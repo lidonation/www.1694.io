@@ -2,9 +2,9 @@ import { Logger } from '@nestjs/common';
 import type { DataSource, EntityManager } from 'typeorm';
 import { isChatPaused, pauseChat } from './chat-pause';
 import { CHAT_CHANNELS, type ChatChannel } from './shared/chat-channels';
-import { chatText } from './shared/chat-text';
+import { chatNotice } from './shared/chat-text';
 import type { MessageLocale } from './shared/message-locale';
-import { renderNotice, type NoticeContent } from './shared/notice-content';
+import type { NoticeContent } from './shared/notice-content';
 import {
   CHAT_CLAIM_SECONDS,
   CHAT_MAX_ATTEMPTS,
@@ -255,11 +255,7 @@ export class ChatDelivery {
   private text({ id, content, locale, message }: ChatJob) {
     if (!content) return message;
     try {
-      return chatText(
-        renderNotice(content, locale ?? 'en'),
-        this.channel,
-        this.origin,
-      );
+      return chatNotice(content, locale ?? 'en', this.channel, this.origin);
     } catch {
       this.logger.warn(
         `${this.table.label} job ${id}: no ${locale ?? 'en'} wording for ${content.kind}; sending the stored English`,

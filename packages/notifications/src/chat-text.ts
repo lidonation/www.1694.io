@@ -1,7 +1,13 @@
 import type { ChatChannel } from './chat-channels';
-import { markdownText } from './notice-content';
+import type { MessageLocale } from './message-locale';
+import {
+  markdownText,
+  renderNotice,
+  type NoticeContent,
+} from './notice-content';
 
-const link = /\[([^\]]*)\]\(([^)\s]+)\)/g;
+// An escaped character is matched first, so a bracket in a name or title is never a link's.
+const link = /\\.|\[((?:\\.|[^\]\\])*)\]\(([^)\s]+)\)/g;
 const unescape = (value: string) => value.replace(/\\([!-/:-@[-`{-~])/g, '$1');
 
 /**
@@ -20,7 +26,8 @@ export function chatText(
         ? `${origin}${href}`
         : null;
   const body = notice.message
-    .replace(link, (_, label: string, href: string) => {
+    .replace(link, (text, label: string, href?: string) => {
+      if (href === undefined) return text;
       const url = absolute(href);
       if (!url) return '';
       return channel === 'discord'
@@ -31,4 +38,27 @@ export function chatText(
   return channel === 'discord'
     ? `**${markdownText(notice.title)}**\n${body}`
     : `${notice.title}\n\n${unescape(body)}`;
+}
+
+/** Under Discord's 2,000 characters, the shortest limit of the chat channels. */
+export const CHAT_TEXT_LIMIT = 1900;
+/** A chat lists this many items at most; the inbox lists every stored one. */
+export const CHAT_ITEMS = 5;
+
+/** A notice as a chat message, with as many of its items as fit. */
+export function chatNotice(
+  content: NoticeContent,
+  locale: MessageLocale,
+  channel: ChatChannel,
+  origin?: string,
+) {
+  for (let items = CHAT_ITEMS; ; items--) {
+    const text = chatText(
+      renderNotice(content, locale, items),
+      channel,
+      origin,
+    );
+    if (!content.items || items === 0 || text.length <= CHAT_TEXT_LIMIT)
+      return text;
+  }
 }
