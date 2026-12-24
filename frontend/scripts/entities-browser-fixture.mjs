@@ -19,7 +19,12 @@ const figures = [
   { kind: 'not attributable', reason: 'shared-between-entities' },
 ];
 export function createEntitiesBrowserFixture() {
-  const { profile: entityProfile, managed, record } = entityProfileData();
+  const {
+    profile: entityProfile,
+    managed,
+    described,
+    record,
+  } = entityProfileData();
   let count = 512;
   let stale = false;
   let failed = false;
@@ -36,6 +41,8 @@ export function createEntitiesBrowserFixture() {
         return json(200, entityProfile);
       if (url.pathname === `/entities/${managed.slug}`)
         return json(200, managed);
+      if (url.pathname === `/entities/${described.slug}`)
+        return json(200, described);
       if (url.pathname === '/entities/old-kijani')
         return json(200, { slug: entityProfile.slug, redirected: true });
       if (url.pathname === '/entities/broken')

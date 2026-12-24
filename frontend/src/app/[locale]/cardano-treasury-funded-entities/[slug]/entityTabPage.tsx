@@ -2,6 +2,7 @@ import type { EntityProfileResult } from '@/lib/entityProfile';
 import type { Metadata } from 'next';
 import { permanentRedirect } from 'next/navigation';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
+import { entitySubject } from '@/lib/entityStructuredData';
 import { pageGraph } from '@/lib/webpageStructuredData';
 import { entityTrail } from '@/lib/pageTrails';
 import { getTranslations } from 'next-intl/server';
@@ -94,6 +95,7 @@ export async function entityFormMetadata(
   };
 }
 
+/** The profile tab describes the entity; the record tab only itself. */
 async function entityTabGraph(
   locale: Locale,
   result: EntityProfileResult,
@@ -101,14 +103,16 @@ async function entityTabGraph(
 ) {
   if (result.status !== 'found') return null;
   const t = await getTranslations({ locale, namespace: 'entityProfile' });
-  const name = result.value.identity.name.value;
+  const profile = result.value;
+  const name = profile.identity.name.value;
   return pageGraph({
     locale,
-    path: entityPath(result.value.slug, tab),
+    path: entityPath(profile.slug, tab),
     indexable: isIndexableEntityPage(tab),
     name,
+    // The record does not say which language its text is in.
     inLanguage: null,
-    mainEntity: 'none',
+    mainEntity: tab === 'profile' ? entitySubject(profile) : 'none',
     trail: entityTrail(t, name),
   });
 }
