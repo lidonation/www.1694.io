@@ -1,5 +1,6 @@
 # Project Roadmap
 
+- **DRep reply notices ([spec](specs/773-drep-reply-notices.md), #773, in review)**: when a DRep replies on an action, their current delegators with a counted answer are told, in the inbox and on their chats. Removing the reply takes back its notices and unsent messages. Not deployed.
 - **No recurring work in the backend ([spec](specs/815-backend-without-scheduler.md), #815, in review)**: the API pods only answer requests, a CI check keeps it that way, and DRep name recovery moved to the queue. Preview runs two backend pods; production stays at one until that is decided.
 - **DRep epoch report ([spec](specs/785-drep-epoch-report.md), #785, in review)**: after each epoch every signed-in DRep gets one report, in the inbox and on their chats, with their delegators, voting power, rank, votes and the actions still waiting. It is sent once the figures are final, about 30 hours after a Mainnet boundary. Not deployed.
 - **Transaction confirmation ([spec](specs/820-transaction-confirmation.md))**: one public page per transaction and a site-wide tracker replace the confirmation UI of every flow. The status read is uncached and a gateway outage is never shown as a missing transaction. What was signed stays in the browser that signed it. Not deployed.

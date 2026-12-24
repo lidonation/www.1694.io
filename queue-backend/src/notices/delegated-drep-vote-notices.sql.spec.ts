@@ -32,8 +32,8 @@ import { VotingCenterNotices } from '../governance-core/notifications/voting-cen
 import {
   DELEGATED_VOTE_RETRY_MS,
   DelegatedDrepVoteNotices,
-  rewardCredential,
 } from './delegated-drep-vote-notices';
+import { rewardCredential } from './delegators';
 
 const names = vi.hoisted(() => new Map<string, string | null>());
 const summaries = vi.hoisted(

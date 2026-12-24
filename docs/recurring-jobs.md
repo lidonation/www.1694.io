@@ -21,6 +21,7 @@ If the queue pods are down, the API keeps answering from what the jobs last save
 | --- | --- | --- | --- |
 | `followed-vote-notices` | every 15 s | Tells people when a DRep they follow votes | Next run continues ([spec](specs/notice-jobs-queue.md#failures)) |
 | `delegated-vote-notices` | every 15 s | Tells delegators when their DRep votes | Next run continues |
+| `drep-reply-notices` | every 15 s | Tells delegators when their DRep replies to their answer | Next run continues. A reply older than 24 hours is not told ([spec](specs/773-drep-reply-notices.md)) |
 | `governance-action-notices` | every 5 min | Announces new actions and polls, and actions about to close | Next run continues |
 | `drep-delegation-notices` | every 15 min | Tells DReps when delegators arrive or leave | Next run continues |
 | `drep-epoch-reports` | every 15 min | Sends each DRep a report once an epoch has closed | Next run sends the missing reports ([spec](specs/785-drep-epoch-report.md)) |

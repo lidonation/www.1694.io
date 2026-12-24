@@ -14,13 +14,14 @@ import { DrepGatewayReads } from '../governance-core/voter/drep-gateway-reads';
 import { DelegatedDrepVoteNotices } from './delegated-drep-vote-notices';
 import { DRepDelegationNotices } from './drep-delegation-notices';
 import { DRepEpochReports } from './drep-epoch-reports';
+import { DRepReplyNotices } from './drep-reply-notices';
 import { FollowedVoteNotices } from './followed-vote-notices';
 import { GovernanceActionNotices } from './governance-action-notices';
 import { NotificationCleanup } from './notification-cleanup';
 import { VoteInboxNotices } from './vote-inbox-notices';
 import { VoteLabels } from './vote-labels';
 
-/** The jobs that decide who is told about a vote, action, poll or delegation change (#811). */
+/** The jobs that decide who is told about a vote, reply, action, poll or delegation change (#811). */
 @Module({
   imports: [BlockfrostModule],
   providers: [
@@ -42,6 +43,7 @@ import { VoteLabels } from './vote-labels';
     GovernanceActionNotices,
     DRepDelegationNotices,
     DRepEpochReports,
+    DRepReplyNotices,
     VoteInboxNotices,
     NotificationCleanup,
   ],

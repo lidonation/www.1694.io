@@ -165,6 +165,12 @@ export const QUEUE_LIST: readonly QueueInfo[] = [
     jobs: { 'delegated-vote-notices-job': 'Tell delegators about new votes' },
   },
   {
+    name: Queues.DREP_REPLY_NOTICES,
+    title: 'DRep replies',
+    description: 'Tells delegators when their DRep replies to their answer',
+    jobs: { 'drep-reply-notices-job': 'Tell delegators about new replies' },
+  },
+  {
     name: Queues.GOVERNANCE_ACTION_NOTICES,
     title: 'Action and poll notices',
     description: 'Announces new actions and polls, and actions about to close',
