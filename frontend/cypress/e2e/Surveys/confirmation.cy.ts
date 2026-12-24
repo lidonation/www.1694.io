@@ -1,4 +1,5 @@
 import 'cypress-axe';
+import { motionSettled } from '../../support/axe';
 
 const survey = `/surveys/${'a'.repeat(64)}/0`;
 const page = `/en/cardano-governance-surveys/${'a'.repeat(64)}/0`;
@@ -156,6 +157,7 @@ for (const width of [320, 375, 768, 1280])
       cy.document().then((doc) =>
         expect(doc.documentElement.scrollWidth).to.be.at.most(width),
       );
+      motionSettled();
       cy.injectAxe();
       cy.checkA11y('main');
       cy.screenshot(`transaction-page-${width}-${theme}`);
