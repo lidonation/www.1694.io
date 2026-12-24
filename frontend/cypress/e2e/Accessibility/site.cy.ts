@@ -1,5 +1,5 @@
 import 'cypress-axe';
-import { motionSettled } from '../../support/axe';
+import { failWithViolations, motionSettled } from '../../support/axe';
 
 const id = 'drep1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqua9udh';
 const cases = [
@@ -213,19 +213,7 @@ for (const theme of ['light', 'dark']) {
           cy.checkA11y(
             undefined,
             { includedImpacts: ['serious', 'critical'] },
-            (violations) => {
-              throw new Error(
-                JSON.stringify(
-                  violations.map(({ id, nodes }) => ({
-                    id,
-                    nodes: nodes.map(({ target, failureSummary }) => ({
-                      target,
-                      failureSummary,
-                    })),
-                  })),
-                ),
-              );
-            },
+            failWithViolations,
           );
           for (const width of widths) {
             cy.viewport(width, 900);
