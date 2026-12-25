@@ -442,7 +442,7 @@ export function ProposalPage({
           {closed && (
             <p className="type-body-small text-text-secondary">{t('closed')}</p>
           )}
-          {onchain && record ? (
+          {record && (onchain || grant) ? (
             <dl className="gap-space-4 tablet:grid-cols-3 grid min-w-0">
               {(['requested', 'awarded', 'paid'] as const).map((metric) => (
                 <div key={metric} className={panel}>

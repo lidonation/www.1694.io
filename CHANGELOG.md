@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The page of a budget proposal tells search engines what was proposed, who submitted it and which funding group it belongs to. The page of a committee grant also says which committee awarded it, to whom and, when published, how much. A requested amount is never described as an award (#829)
+- The page of a committee grant shows the requested, awarded and paid amounts in place of the dollar amount and contract type, which grants do not have (#829)
 - The English page of an MBO, DAO or group tells search engines which organisation it is about, with its name, description, logo and official site. A group that is also a treasury-funded entity points to that entity, so it is one organisation and not two (#827)
 - The profile page of a treasury-funded entity tells search engines which organisation, project or person it is about, with its name, description, logo and official links. Wallet addresses, claim status and fund figures are never included (#826)
 - The home page and About DReps tell search engines that Lido Nation publishes 1694.io, with its name, address and logo. Pages about DReps, proposals, governance actions, the CIP and the constitution never name it as their publisher (#823)

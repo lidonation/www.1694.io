@@ -83,6 +83,12 @@ export async function startArchiveFixture(origin) {
       "utf8",
     ),
   ).data[0];
+  const grantProposal = JSON.parse(
+    await readFile(
+      new URL("../frontend/cypress/fixtures/proposal-grant.json", import.meta.url),
+      "utf8",
+    ),
+  );
   const onchainProposalPath = `/actions-proposals/records/${encodeURIComponent(onchainProposal.id)}`;
   // Every shard serves the #420 record cases used by the governance action specs.
   const actionCards = JSON.parse(
@@ -264,6 +270,14 @@ export async function startArchiveFixture(origin) {
           cycle: { slug: onchainProposal.cycle, label: "2025 Cardano Budget", state: "closed" },
         },
       }));
+      return;
+    }
+    if (
+      request.method === "GET" &&
+      path.pathname === `/actions-proposals/records/${grantProposal.record.id}`
+    ) {
+      response.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+      response.end(JSON.stringify(grantProposal));
       return;
     }
     if (request.method === "GET" && path.pathname === "/actions-proposals/20") {

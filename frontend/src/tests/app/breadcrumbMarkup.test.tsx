@@ -303,10 +303,10 @@ beforeEach(() => {
   });
   read.entity.mockResolvedValue({ status: 'found', value: entity });
   read.mbos.mockResolvedValue(mboGroups);
-  read.mbo.mockImplementation(async (slug: string) => ({
-    status: 'ok',
-    detail: mboDetailFixture(slug),
-  }));
+  read.mbo.mockImplementation(async (slug: string) => {
+    const detail = mboDetailFixture(slug);
+    return detail ? { status: 'ok', detail } : { status: 'not-found' };
+  });
   read.note.mockResolvedValue({ status: 'readable', note });
   read.notes.mockResolvedValue({
     notes: [],

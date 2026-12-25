@@ -11,7 +11,9 @@ import { correctedProposalAddress, proposalQuery } from './proposalScope';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { proposalTrail } from './pageTrails';
+import { proposalSubject } from './proposalStructuredData';
 import { pageGraph } from './webpageStructuredData';
+import { loadMboGroupDetail } from '@/services/requests/getMboGroupDetail';
 import type { Locale } from '@/constants/locales';
 import { headerDestinations } from '@/components/layout/header.types';
 import {
@@ -88,7 +90,9 @@ export function proposalListMetadata(
 }
 
 /** A found proposal is indexed unless one of its sources failed. */
-const isIndexedProposal = (result: ProposalDetailResult) =>
+const isIndexedProposal = (
+  result: ProposalDetailResult,
+): result is Extract<ProposalDetailResult, { status: 'found' }> =>
   result.status === 'found' && !result.value.sourceFailed;
 
 export async function proposalDetailGraph(
@@ -96,17 +100,25 @@ export async function proposalDetailGraph(
   id: string,
   result: ProposalDetailResult,
 ) {
-  if (result.status !== 'found') return null;
+  // Checked before the group is read, so an unlisted page asks for nothing.
+  if (!isIndexedProposal(result)) return null;
+  const { record } = result.value;
+  const group = record && (await loadMboGroupDetail(record.group.slug));
   const t = await getTranslations({ locale, namespace: 'proposalDetail' });
   const title = proposalTitle(result.value);
   return pageGraph({
     locale,
     path: proposalPath(id),
-    indexable: isIndexedProposal(result),
+    indexable: true,
     name: title,
     inLanguage: null,
-    mainEntity: 'none',
-    trail: proposalTrail(t, title, result.value.record),
+    // A group that could not be read is left out; the proposal is still known.
+    mainEntity: proposalSubject(
+      id,
+      result.value,
+      group?.status === 'ok' ? group.detail.identity : undefined,
+    ),
+    trail: proposalTrail(t, title, record),
   });
 }
 
