@@ -80,6 +80,7 @@ pnpm --dir frontend format
 pnpm --dir frontend lint
 pnpm --dir frontend typecheck
 pnpm --dir frontend test:notification-bundle
+pnpm --dir frontend test:agent-tools-bundle
 pnpm --dir frontend test --maxWorkers=2
 ```
 
@@ -91,8 +92,8 @@ same suite as the local command, without skipping any files:
 pnpm --dir frontend test --maxWorkers=2 --shard="${CI_NODE_INDEX:?}/${CI_NODE_TOTAL:?}"
 ```
 
-`test_frontend` runs formatting, lint, type checks and the notification bundle
-guard in merge request pipelines
+`test_frontend` runs formatting, lint, type checks and the notification and
+agent tools bundle guards in merge request pipelines
 and non-`main` push pipelines, subject to the workflow rules. It runs from a fresh
 clone without restoring a pnpm store and skips the Cypress desktop download.
 Lint errors fail the job; warnings do not.
@@ -363,6 +364,9 @@ asserts exactly which Lucide icon modules survive, and prints its minified size
 reachable only through an async chunk. The guard checks emitted modules, not
 source syntax, and runs in `test_frontend`. It isolates the drawer; it does not
 assert that routes with their own Markdown UI defer the same dependency.
+
+`pnpm test:agent-tools-bundle` does the same for `BrowserAgentTools`: the agent
+tools catalogue, its adapter and Zod are loaded only by a browser with WebMCP.
 
 To measure a shell change, make matching `pnpm build` builds before and after the
 change, with identical env, fixture APIs and Chrome settings. Enable

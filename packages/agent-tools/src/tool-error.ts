@@ -26,6 +26,10 @@ export class ToolError extends Error {
     readonly retryAfterSeconds?: number,
     message: string = messages[code],
   ) {
-    super(message);
+    super(
+      retryAfterSeconds
+        ? `${message} Try again in ${retryAfterSeconds} seconds.`
+        : message,
+    );
   }
 }

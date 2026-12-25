@@ -14,6 +14,7 @@ import '@/assets/styles/globals.css';
 import { AppThemeProvider } from '@/components/providers/AppThemeProvider';
 import { SettingsProvider } from '@/components/providers/SettingsProvider';
 import { ThemeInitScript } from '@/components/providers/ThemeInitScript';
+import { BrowserAgentTools } from '@/components/providers/BrowserAgentTools';
 import { PublicEnvScript } from '@/components/providers/PublicEnvScript';
 import { brandMetadata, siteName, siteTitle } from '@/lib/brandMetadata';
 import { defaultOgMetadata, publicOrigin } from '@/lib/publicMetadata';
@@ -76,6 +77,7 @@ async function RootLayout({ children, params }) {
                     </SiteDisplayProvider>
                   </UnsavedChangesProvider>
                   <ClientAnalyticsWrapper />
+                  <BrowserAgentTools locale={locale} />
                 </AppContextProvider>
               </AppThemeProvider>
             </AppRouterCacheProvider>

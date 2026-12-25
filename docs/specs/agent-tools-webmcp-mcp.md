@@ -1,6 +1,6 @@
 # Agent tools: WebMCP first, MCP server later
 
-Status: the catalogue package exists ([README](../../packages/agent-tools/README.md), #845); it has no tools and no adapter yet. Target: `dev`. Audited on 24 December 2026.
+Status: the catalogue package ([README](../../packages/agent-tools/README.md), #845) and the browser adapter (#846) exist; there are no tools yet. Target: `dev`. Audited on 24 December 2026.
 
 AI agents can read everything 1694.io shows the public, through named tools with typed results. The first release runs in the visitor's browser (WebMCP). The second serves the same tools at a public MCP endpoint. Both use one catalogue.
 
@@ -45,13 +45,14 @@ AI agents can read everything 1694.io shows the public, through named tools with
 - R3: results are built from an allowlist of fields. A field added to the API never reaches a tool by itself. Payment addresses and full metadata documents are left out.
 - R4: a result is at most 1,500 characters. Lists return short rows with the total and next page. Long text is cut, marked as cut, and linked to its page.
 - R5: every result carries the canonical page address, and the network, epoch and update time where the API provides them.
-- R6: a failed read is a tool error, with a retry time when known. It is never an empty list.
+- R6: a failed read is a tool error, with a retry time when known. It is never an empty list. In the draft the call rejects with the reason. Chrome 160 replaces the reason of a rejected call with "Tool execution failed", so in Chrome's trial the call returns `{ "error": reason }`, and the output schema given to Chrome declares that as the other possible result.
 - R7: ada amounts are decimal strings with the unit in the field name.
 - R8: names follow the [unverified DRep names policy](unverified-drep-names.md): the name plus `verified: false`.
 - R9: every read tool is marked read-only: `readOnlyHint: true` in Chrome's trial, `effectHint: "none"` in the draft. A tool that can return any text written by people outside the team is also marked as untrusted content: `untrustedContentHint: true`, or `outputTrustHint: "untrusted"`. That covers DRep and voter names, profiles, notes, rationales, proposals, surveys and entities, and also `search`, `get_action_votes`, `get_activity` and `get_cip1694_history`, which returns public GitHub comments.
 - R10: tool names and descriptions are English and count as a public contract. Renaming one is a breaking change.
 - R11: a live setting, `agent-tools`, turns registration off without a deploy. It is off by default. A change applies from the next page load.
 - R12: tools are not exposed to other origins.
+- R13: a browser without WebMCP downloads no part of the catalogue. A browser with both WebMCP shapes gets only the draft one. A page address uses the origin the page was opened on, so links work on Preview.
 
 ## Coverage
 
