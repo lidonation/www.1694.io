@@ -1,9 +1,16 @@
 import type { z } from 'zod';
+import { cutText } from './fields';
 import { joinUrl, type PublicFetcher } from './public-fetcher';
 import { ToolError } from './tool-error';
 
 /** Longest result an agent gets, as compact JSON. */
 export const MAX_RESULT_CHARACTERS = 1500;
+
+/**
+ * Longest account of what is wrong with an input. In Chrome's trial it is part
+ * of a result, so it has to fit there with its quotes escaped.
+ */
+const MAX_INPUT_PROBLEM_CHARACTERS = 500;
 
 export type ProjectionContext<Input> = {
   input: Input;
@@ -76,7 +83,11 @@ function parseInput(tool: AgentTool, input: unknown) {
   const issues = parsed.error.issues.map(
     ({ path, message }) => `${path.join('.') || 'input'}: ${message}`,
   );
-  throw new ToolError('invalid_input', undefined, issues.join('; '));
+  throw new ToolError(
+    'invalid_input',
+    undefined,
+    cutText(issues.join('; '), MAX_INPUT_PROBLEM_CHARACTERS).text,
+  );
 }
 
 /**

@@ -10,7 +10,11 @@ import {
   lovelaceAsAda,
   pageUrlSchema,
 } from '../../../../packages/agent-tools/src/fields';
-import { defineTool, runTool } from '../../../../packages/agent-tools/src/tool';
+import {
+  defineTool,
+  MAX_RESULT_CHARACTERS,
+  runTool,
+} from '../../../../packages/agent-tools/src/tool';
 
 const getSample = defineTool({
   name: 'get_sample',
@@ -133,6 +137,20 @@ test('refuses an input field the tool does not have instead of ignoring it', asy
   expect(get).not.toHaveBeenCalled();
 });
 
+test('keeps the account of a badly wrong input short enough for a result', async () => {
+  const unknown = Array.from({ length: 500 }, (_, index) => [`f${index}`, 1]);
+  const outcome = await run(
+    {},
+    {},
+    { id: 'a', ...Object.fromEntries(unknown) },
+  );
+  if (outcome.status !== 'error') throw new Error('Expected an error');
+  expect(outcome.error.message).toContain('f0');
+  expect(JSON.stringify(outcome.error.message).length).toBeLessThan(
+    MAX_RESULT_CHARACTERS,
+  );
+});
+
 test('blames the answer, not the input, for a page address it cannot fill', async () => {
   const listRows = defineTool({
     name: 'list_rows',
@@ -161,7 +179,7 @@ test('a failed read is an error with the retry time', async () => {
     status: 'error',
     error: {
       code: 'unavailable',
-      message: expect.any(String),
+      message: expect.stringContaining('Try again in 30 seconds.'),
       retryAfterSeconds: 30,
     },
   });

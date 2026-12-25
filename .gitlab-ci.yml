@@ -1006,6 +1006,7 @@ test_frontend: &frontend_job
     - pnpm --dir frontend lint
     - pnpm --dir frontend typecheck
     - pnpm --dir frontend test:notification-bundle
+    - pnpm --dir frontend test:agent-tools-bundle
   rules: *test_rules
 
 test_frontend_unit:

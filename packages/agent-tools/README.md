@@ -30,13 +30,19 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 
 Create a fetcher for each call and give it that call's abort signal. `apiUrl` is absolute, and `siteUrl` includes the page language (`https://www.1694.io/en`).
 
-| Outcome     | Meaning                                                                                                                              |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `ok`        | `result` holds the declared fields, at most 1,500 characters of compact JSON. An empty list is `ok`.                                 |
-| `not_found` | The API answered 404.                                                                                                                |
-| `error`     | The input is invalid, or the read failed, timed out, was malformed or is too long. `retryAfterSeconds` is set when the API gives it. |
+| Outcome     | Meaning                                                                                                                                                         |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ok`        | `result` holds the declared fields, at most 1,500 characters of compact JSON. An empty list is `ok`.                                                            |
+| `not_found` | The API answered 404.                                                                                                                                           |
+| `error`     | The input is invalid, or the read failed, timed out, was malformed or is too long. `retryAfterSeconds` is set when the API gives it, and `message` says it too. |
 
 A cancelled call rejects with the abort reason. So does a bug in a tool.
+
+## In the browser
+
+`BrowserAgentTools` in the frontend's root layout looks for WebMCP, and only then loads `frontend/src/lib/browserAgentTools.ts` and the catalogue. That file holds everything that differs between Chrome's trial and the WebMCP draft. It registers all tools or none, and registers them again when the page language changes.
+
+To see the tools, open the site in Chrome 149 or later with `chrome://flags/#enable-webmcp-testing` on, and run `await document.modelContext.getTools()` in the console.
 
 ## How the apps get it
 
