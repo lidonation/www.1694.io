@@ -2,6 +2,7 @@ import record from '../../fixtures/publicSeo.json';
 import action from '../../fixtures/governance-action-route.json';
 import actionList from '../../fixtures/governance-action-list.json';
 import proposal from '../../fixtures/proposal-detail.json';
+import grant from '../../fixtures/proposal-grant.json';
 import english from '../../../messages/en.json';
 import german from '../../../messages/de.json';
 import {
@@ -20,6 +21,8 @@ const parse = (html: string) =>
 const describedEntity = '/cardano-treasury-funded-entities/kijani-described';
 const entityRecord = '/en/cardano-treasury-funded-entities/kijani-labs/record';
 const group = '/cardano-mbos-groups/intersect';
+const proposalPage = '/cardano-governance-proposals/20';
+const grantPage = `/cardano-governance-proposals/${grant.record.id}`;
 const cases: { path: string; expected: ResponseExpectation }[] = [
   {
     path: '/en?utm_source=regression',
@@ -123,10 +126,19 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
     },
   },
   {
-    path: '/de/cardano-governance-proposals/20',
+    path: `/de${proposalPage}`,
     expected: {
       status: 200,
-      canonical: `${origin}/de/cardano-governance-proposals/20`,
+      canonical: `${origin}/de${proposalPage}`,
+      indexable: true,
+      description: true,
+    },
+  },
+  {
+    path: `/en${grantPage}`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/en${grantPage}`,
       indexable: true,
       description: true,
     },
@@ -250,6 +262,13 @@ function pageRoot(document: Document) {
   return root as Element;
 }
 
+// The loading page streams first, with a heading and a trail of its own.
+function foundProposal(document: Document) {
+  const article = document.querySelector('[data-proposal-state="found"]');
+  expect(article?.tagName, 'the loaded proposal').to.equal('ARTICLE');
+  return article as Element;
+}
+
 // Every page script holds one graph that starts with the page itself. Its
 // address must be the one the page declares in its canonical link.
 function expectedGraph(
@@ -319,10 +338,6 @@ const trails: Record<
   [`/en/dreps/${record.id}/notes/1`]: {
     label: 'Public governance note',
     levels: 5,
-  },
-  '/de/cardano-governance-proposals/20': {
-    label: proposal.record.title,
-    levels: 4,
   },
   [entityRecord]: { label: 'Kijani Labs', levels: 3 },
 };
@@ -624,6 +639,74 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                   url: new URL(logo ?? '', origin).href,
                 },
                 url: identity?.querySelector('a')?.getAttribute('href'),
+              },
+            ),
+          );
+        } else if (path === `/de${proposalPage}`) {
+          const canonical = expected.canonical ?? '';
+          const id = `${origin}${proposalPage}#proposal`;
+          const root = foundProposal(document);
+          const name = root.querySelector('h1')?.textContent?.trim();
+          // The page shows an amount, but only the one that was asked for.
+          expect(root.textContent).to.match(/1[.,]200/);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name,
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': id },
+              },
+              expectedBreadcrumb(root, canonical, proposal.record.title),
+              { '@type': 'CreativeWork', '@id': id, name },
+            ),
+          );
+        } else if (path === `/en${grantPage}`) {
+          const canonical = expected.canonical ?? '';
+          const id = `${origin}${grantPage}#proposal`;
+          const root = foundProposal(document);
+          const name = root.querySelector('h1')?.textContent?.trim();
+          const fact = (label: string) =>
+            Array.from(root.querySelectorAll('dt'))
+              .find((term) => term.textContent?.trim() === label)
+              ?.nextElementSibling?.textContent?.trim();
+          const entity = root
+            .querySelector('header a[href*="treasury-funded-entities"]')
+            ?.getAttribute('href')
+            ?.replace(/^\/en/, '');
+          expect(root.textContent).to.contain(
+            `Awarded by ${grant.record.grant.committee}`,
+          );
+          expect(fact('Awarded')).to.contain('70,000');
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name,
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': id },
+              },
+              expectedBreadcrumb(root, canonical, grant.record.title),
+              {
+                '@type': 'CreativeWork',
+                '@id': id,
+                name,
+                creator: { '@id': `${origin}${entity}#entity` },
+                mentions: { '@id': `${origin}${group}#group` },
+                funding: {
+                  '@type': 'MonetaryGrant',
+                  name: fact('Programme')?.split(' · ')[0],
+                  funder: {
+                    '@type': 'Organization',
+                    name: grant.record.grant.committee,
+                  },
+                  fundedItem: fact('Grantee'),
+                  amount: {
+                    '@type': 'MonetaryAmount',
+                    currency: 'ADA',
+                    value: 70000,
+                  },
+                },
               },
             ),
           );

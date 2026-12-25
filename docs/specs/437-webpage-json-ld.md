@@ -1,4 +1,4 @@
-# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #839)
+# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #839)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
@@ -26,7 +26,9 @@ a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
   `<origin>/cardano-treasury-funded-entities/<slug>#entity`: use `entityNodeId()`.
   A group without a linked entity is `<origin>/cardano-mbos-groups/<slug>#group`.
   Linking it to an entity is the one change that moves an `@id`: the group then
-  takes the entity's, so a page that refers to a group must check for that link.
+  takes the entity's, so a page that refers to a group must read the group's own
+  record and use `mboGroupNodeId()`. A budget proposal is
+  `<origin>/cardano-governance-proposals/<ID>#proposal`: use `proposalNodeId()`.
 - G4: emit nothing on a noindex page, after a failed read, for a missing record
   or for an unverified identity. Pass the route's own index decision as
   `indexable`, and pass `mainEntity: null` for the other three. An undefined
@@ -67,7 +69,8 @@ no `sameAs` until an official social profile is supplied.
 | Public DRep note | `WebPage`, `BreadcrumbList` | the note's language, when known |
 | Governance action | `WebPage`, `BreadcrumbList`, `Legislation` | none, written by the submitter |
 | Funded entity, Profile tab | `WebPage`, `BreadcrumbList`, `Organization`, `Project` or `Person` | not stated |
-| Budget proposal, survey and entity record | `WebPage`, `BreadcrumbList` | not stated |
+| Budget proposal | `WebPage`, `BreadcrumbList`, `CreativeWork` with a `MonetaryGrant` once awarded | none, written by the proposer |
+| Survey and entity record | `WebPage`, `BreadcrumbList` | not stated |
 | Group | `WebPage`, `BreadcrumbList`, `Organization` | `en`, the language of the record |
 
 ## Breadcrumbs (#822)
@@ -195,6 +198,36 @@ describes the action on its own page.
 - Only English action pages are indexed, so by G4 only they carry the markup. The
   votes page carries none.
 
+## Budget proposals and grants (#829)
+
+`proposalSubject()` in `frontend/src/lib/proposalStructuredData.ts` builds the
+proposal.
+
+- The type is `CreativeWork` and `name` is the title the page shows. The `@id` uses
+  the record's own ID, so a page opened under an older ID describes the same
+  proposal.
+- `creator` is the entity after "Submitted by". A proposal without one leaves it
+  out. The proposer's GovTool username is not published, because we do not know
+  who is behind it.
+- `mentions` is the funding group. A group can run the round, administer it or
+  receive the money, and schema.org has no property that covers all three. The
+  group's own record says which `@id` it has; when that read fails, the proposal is
+  published without its group.
+- `funding` is a `MonetaryGrant`, only on a record of kind `grant` whose state is
+  `awarded`, `in-progress`, `complete` or `closed`. A grant closes only after it was
+  awarded. `unknown` publishes no grant.
+- The grant's `name` is the programme and its `funder` the committee after "Awarded
+  by", as an `Organization`. `fundedItem` is the grantee's name as text, because
+  the record does not say whether it is a person or an organisation. schema.org
+  [expects such text](https://schema.org/docs/datamodel.html) in practice, although
+  the property formally asks for a type. A source that names no grantee writes
+  `N/A` or `(not published)`; `fundedItem` is then left out.
+- `amount` is the record's `awarded` figure, which the grant page shows. A grant
+  without one leaves it out. The requested amount is never published.
+- `currency` is `ADA`. ADA has no ISO 4217 code, and
+  [schema.org](https://schema.org/currency) asks for the ticker symbol of a
+  cryptocurrency. `value` is in ADA, not lovelace.
+
 ## Preview and tests
 
 Preview sends a blanket `X-Robots-Tag: noindex` outside the application
@@ -205,7 +238,8 @@ Tests, under `frontend/`: the builder in
 `src/tests/lib/webpageStructuredData.test.ts`, DRep profiles in
 `src/tests/lib/drepStructuredData.test.ts`, entities in
 `src/tests/lib/entityStructuredData.test.ts` and `entityPages.test.ts`, groups in
-`src/tests/lib/mboStructuredData.test.ts` and `src/tests/app/mboPages.test.tsx`, governance
+`src/tests/lib/mboStructuredData.test.ts` and `src/tests/app/mboPages.test.tsx`,
+budget proposals in `src/tests/lib/proposalStructuredData.test.ts`, governance
 actions in `src/tests/lib/governanceActionStructuredData.test.ts` and
 `src/tests/app/governanceActionRoutes.test.tsx`, the script escaping in
 `src/tests/components/WebpageJsonLd.test.tsx`, and the raw HTML against the
