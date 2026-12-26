@@ -34,6 +34,7 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 - The budget tools read data that 1694.io copies from Intersect and Ekklesia, not from the chain. `freshness` says where a round came from, when it was copied, whether the copy is final and whether it is overdue. Without it the call fails.
 - The API answers an unknown group or round with the default one. `list_budget_proposals` refuses it instead and names the known ones, without the groups that have no funding rounds.
 - `polls` in `get_budget_proposal` has the Ekklesia ballot result, the GovTool poll, or both. It is empty when there is no poll; `unavailable` names `polls` when one could not be read. The voters in the GovTool answer are never passed on.
+- A row in `list_budget_proposals` has no room for its link, so the description says how to build it. The `#` in the ID of an on-chain proposal has to be written as `%23`, or the address leads nowhere. `get_budget_proposal` links to its own page and says how to build the link of the governance action.
 - The number of comments is only in the proposal list, so `get_budget_proposal` finds its row there by title.
 - The votes route answers 503 for a DRep that does not exist, so `get_drep_votes` then reads the DRep's record to tell "not found" from an outage.
 - A row in `get_drep_votes` has no room for its action's link, so the description says how to build it. It also says that `totals` leaves out open actions. Without both, agents in the pilot (#850) searched again for the link and reported the totals as a contradiction.
