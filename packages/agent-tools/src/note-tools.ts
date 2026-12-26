@@ -11,6 +11,7 @@ import {
 import { pageInput, pageShape } from './paging';
 import { defineTool, roomIn } from './tool';
 import { readOrNull, ToolError } from './tool-error';
+import type { PublicFetcher } from './public-fetcher';
 
 /** The API always sends this many rows; a result has room for half of them. */
 const API_PAGE_SIZE = 10;
@@ -138,6 +139,13 @@ const noteResponse = z.union([
   }),
 ]);
 
+/** A note that everyone may read; any other counts as not found. */
+export async function readPublicNote(id: number, api: PublicFetcher) {
+  const note = await api.get(['notes', String(id), 'single'], noteResponse);
+  if (note?.visibility !== 'everyone') throw new ToolError('not_found');
+  return note;
+}
+
 export const getNote = defineTool({
   name: 'get_note',
   description:
@@ -162,8 +170,7 @@ export const getNote = defineTool({
     text: cutTextSchema.describe('As written, in Markdown or HTML.'),
   }),
   async read({ id }, api) {
-    const note = await api.get(['notes', String(id), 'single'], noteResponse);
-    if (note?.visibility !== 'everyone') throw new ToolError('not_found');
+    const note = await readPublicNote(id, api);
     const author = await readOrNull(
       api.get(
         ['dreps', note.author.voterId, 'voter'],

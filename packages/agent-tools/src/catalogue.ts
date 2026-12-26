@@ -11,13 +11,14 @@ import {
   listGovernanceActions,
 } from './governance-action-tools';
 import { getNote, listNotes } from './note-tools';
+import { openPage } from './open-page-tool';
 import { search } from './search-tool';
 import { getGovernanceStats } from './stats-tool';
 import { getSurvey, listSurveys } from './survey-tools';
 import type { AgentTool } from './tool';
 import { getVoter } from './voter-tool';
 
-/** Every tool agents are offered, in the browser and over the network. */
+/** The tools that only read, for the browser and the network. */
 export const catalogue: readonly AgentTool[] = [
   search,
   listDReps,
@@ -42,6 +43,9 @@ export const catalogue: readonly AgentTool[] = [
   getGovernanceStats,
   getProjectStatus,
 ];
+
+/** The tools a browser gets: `open_page` needs a tab to open pages in. */
+export const browserCatalogue: readonly AgentTool[] = [...catalogue, openPage];
 
 /** The input as callers write it, as JSON Schema. */
 export const inputJsonSchema = (tool: AgentTool) =>

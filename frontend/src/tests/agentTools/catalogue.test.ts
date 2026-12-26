@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { z } from 'zod';
 import {
+  browserCatalogue,
   catalogue,
   inputJsonSchema,
   outputJsonSchema,
@@ -30,7 +31,15 @@ const tool = (
   });
 
 test('every tool in the catalogue follows the rules', () => {
-  expect(catalogueProblems(catalogue)).toEqual([]);
+  expect(catalogueProblems(browserCatalogue)).toEqual([]);
+});
+
+test('open_page is for browsers only, and the only tool that does more than read', () => {
+  const names = (tools: typeof catalogue) => tools.map(({ name }) => name);
+  expect(names(browserCatalogue)).toEqual([...names(catalogue), 'open_page']);
+  expect(
+    browserCatalogue.filter(({ annotations }) => !annotations.readOnly),
+  ).toMatchObject([{ name: 'open_page' }]);
 });
 
 test('accepts nested rows, optional fields and ada amounts', () => {

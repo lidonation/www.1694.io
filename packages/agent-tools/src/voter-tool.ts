@@ -6,6 +6,7 @@ import {
   oneLine,
   pageUrlSchema,
 } from './fields';
+import type { PublicFetcher } from './public-fetcher';
 import { defineTool } from './tool';
 import { ToolError } from './tool-error';
 
@@ -70,6 +71,27 @@ function choiceFields(row: HistoryRow) {
   };
 }
 
+export const stakeAddressId = /^stake(_test)?1[02-9ac-hj-np-z]{53}$/;
+
+/** The voter of an address, as the fields that `voter` names. */
+export async function readVoter<Schema extends z.ZodType>(
+  stakeAddress: string,
+  voter: Schema,
+  api: PublicFetcher,
+) {
+  try {
+    return await api.get(['voters', stakeAddress], voter);
+  } catch (error) {
+    if (error instanceof ToolError && error.code === 'invalid_input')
+      throw new ToolError(
+        'invalid_input',
+        undefined,
+        'This stake address is mistyped, or it is from another Cardano network.',
+      );
+    throw error;
+  }
+}
+
 export const getVoter = defineTool({
   name: 'get_voter',
   description:
@@ -80,7 +102,7 @@ export const getVoter = defineTool({
       .string()
       .trim()
       .regex(
-        /^stake(_test)?1[02-9ac-hj-np-z]{53}$/,
+        stakeAddressId,
         'Expected a whole stake address that starts with stake1 or stake_test1. For a DRep ID use get_drep.',
       )
       .describe('The address of the voter page ends in it.'),
@@ -106,19 +128,7 @@ export const getVoter = defineTool({
       .optional()
       .describe('Parts that could not be read now. They may exist.'),
   }),
-  async read({ stakeAddress }, api) {
-    try {
-      return await api.get(['voters', stakeAddress], response);
-    } catch (error) {
-      if (error instanceof ToolError && error.code === 'invalid_input')
-        throw new ToolError(
-          'invalid_input',
-          undefined,
-          'This stake address is mistyped, or it is from another Cardano network.',
-        );
-      throw error;
-    }
-  },
+  read: ({ stakeAddress }, api) => readVoter(stakeAddress, response, api),
   project(raw, { input, pageUrl }) {
     const { kind, drep_id, source } = raw.current_delegation;
     const known = source === 'blockfrost' || source === 'local_snapshot';

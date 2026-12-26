@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { automaticId, registeredId } from './drep-tools';
+import { automaticId, drepIdInput } from './drep-tools';
 import {
   adaAmountSchema,
   adaDecimal,
@@ -142,13 +142,7 @@ export const getActivity = defineTool({
       .enum(Object.keys(categories) as (keyof typeof categories)[])
       .optional()
       .describe('Leave out for all kinds.'),
-    drepId: z
-      .string()
-      .trim()
-      .regex(
-        new RegExp(`${registeredId.source}|${automaticId.source}`),
-        'Expected a DRep ID that starts with drep1 or drep_script1, drep_always_abstain or drep_always_no_confidence.',
-      )
+    drepId: drepIdInput
       .optional()
       .describe('An automatic option has delegations only.'),
     actionId: actionIdInput

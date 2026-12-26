@@ -23,7 +23,7 @@ export type DraftTool = {
     inputSchema: JsonSchema;
     outputSchema: JsonSchema;
     annotations: {
-      effectHint: 'unknown' | 'none';
+      effectHint: 'none' | 'modifies';
       outputTrustHint: 'unknown' | 'untrusted';
     };
   };

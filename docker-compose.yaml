@@ -138,6 +138,7 @@ services:
       - ./packages/agent-tools/src/governance-action-tools.ts:/packages/agent-tools/src/governance-action-tools.ts:ro
       - ./packages/agent-tools/src/paging.ts:/packages/agent-tools/src/paging.ts:ro
       - ./packages/agent-tools/src/note-tools.ts:/packages/agent-tools/src/note-tools.ts:ro
+      - ./packages/agent-tools/src/open-page-tool.ts:/packages/agent-tools/src/open-page-tool.ts:ro
       - ./packages/agent-tools/src/public-fetcher.ts:/packages/agent-tools/src/public-fetcher.ts:ro
       - ./packages/agent-tools/src/rationale-text.ts:/packages/agent-tools/src/rationale-text.ts:ro
       - ./packages/agent-tools/src/search-tool.ts:/packages/agent-tools/src/search-tool.ts:ro

@@ -79,6 +79,14 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
   );
   const registry = useMemo<UnsavedChangesRegistry>(
     () => ({
+      open(href) {
+        let opened = false;
+        request(new URL(href, location.href), () => {
+          opened = true;
+          router?.push(href);
+        });
+        return opened;
+      },
       // A state-only handoff must confirm before initialization, even at the same URL.
       requestHandoff(initialize, href) {
         request(undefined, () => {

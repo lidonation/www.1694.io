@@ -58,7 +58,8 @@ export type ToolDefinition<
   input: Input;
   output: Output;
   annotations: {
-    readOnly: true;
+    /** False only for `open_page`, which changes the page the person sees. */
+    readOnly: boolean;
     /** The result can hold text written by people outside the team. */
     untrustedContent: boolean;
   };

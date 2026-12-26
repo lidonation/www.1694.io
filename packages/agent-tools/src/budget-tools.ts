@@ -457,6 +457,27 @@ async function readPoll(
   };
 }
 
+/** The record of a proposal, as the fields that `response` names. */
+export function readBudgetRecord<Schema extends z.ZodType>(
+  id: string,
+  response: Schema,
+  api: PublicFetcher,
+) {
+  // An on-chain reference is written with %23 in an address.
+  const reference = id.replace(/%23(?=\d+$)/, '#');
+  return api
+    .get([LIST, 'records', reference], response)
+    .catch((error: unknown) => {
+      const missing = error instanceof ToolError && error.code === 'not_found';
+      if (!missing || !/^\d{1,15}$/.test(reference)) throw error;
+      throw new ToolError(
+        'invalid_input',
+        undefined,
+        'This is a GovTool number, and 1694.io has no record under it. Use search to find the proposal by name.',
+      );
+    });
+}
+
 export const getBudgetProposal = defineTool({
   name: 'get_budget_proposal',
   description:
@@ -512,20 +533,7 @@ export const getBudgetProposal = defineTool({
       .describe('Parts that could not be read now. They may exist.'),
   }),
   async read({ id }, api) {
-    // An on-chain reference is written with %23 in an address.
-    const reference = id.replace(/%23(?=\d+$)/, '#');
-    const { record } = await api
-      .get([LIST, 'records', reference], recordResponse)
-      .catch((error: unknown) => {
-        const missing =
-          error instanceof ToolError && error.code === 'not_found';
-        if (!missing || !/^\d{1,15}$/.test(reference)) throw error;
-        throw new ToolError(
-          'invalid_input',
-          undefined,
-          'This is a GovTool number, and 1694.io has no record under it. Use search to find the proposal by name.',
-        );
-      });
+    const { record } = await readBudgetRecord(id, recordResponse, api);
     const [freshness, listed, ballot, poll] = await Promise.all([
       readFreshness(api, {
         group: record.group.slug,
