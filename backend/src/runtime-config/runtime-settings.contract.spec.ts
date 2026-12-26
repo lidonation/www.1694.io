@@ -81,6 +81,7 @@ describe('allowlist coverage', () => {
 
   test('exposes only frontend settings in the public projection', () => {
     expect(publicRuntimeSettingIds.sort()).toEqual([
+      'agent-tools',
       'entity-claim-entry',
       'sitemap',
       'treasury-drep-turnout',
@@ -207,6 +208,7 @@ describe('baseline parity with the current env readers', () => {
       divergentFromBaseline(pinnedOff, frontendEnv, 'mainnet', 'frontend'),
     ).toEqual(['entity-claim-entry', 'sitemap']);
     expect(baselineValues(frontendEnv, 'mainnet', 'frontend')).toEqual({
+      'agent-tools': false,
       'entity-claim-entry': true,
       sitemap: true,
     });

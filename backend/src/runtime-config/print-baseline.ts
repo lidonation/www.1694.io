@@ -5,7 +5,7 @@ import { baselineValues, isRuntimeNetwork } from './runtime-settings.contract';
  * reviewed first revision. Run inside a backend pod so it reads the same env:
  *   node dist/src/runtime-config/print-baseline.js
  * Output is setting ids and booleans only; no env values are printed.
- * Frontend-only settings (claim entry, sitemap) are left out, so the first
+ * Settings with `baselineApp: 'frontend'` are left out, so the first
  * revision inherits the frontend's own deployment values for them.
  */
 export function printBaseline(

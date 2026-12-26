@@ -434,6 +434,8 @@ app-preview:
         --set adderStream.enabled="${PREVIEW_ADDER_STREAM_ENABLED:-false}" \
         --set signalCli.enabled="${PREVIEW_SIGNAL_ENABLED:-false}" \
         --set-string adderStream.startPoint="${PREVIEW_ADDER_START_POINT:-}" \
+        --set frontend.agentToolsEnabled="${PREVIEW_AGENT_TOOLS_ENABLED:-true}" \
+        --set-string frontend.webmcpOriginTrialToken="${WEBMCP_ORIGIN_TRIAL_TOKEN:-}" \
         --set backend.replicaCount=2 \
         --set frontend.replicaCount=1 \
         --set queue.replicaCount=1 \
@@ -530,6 +532,7 @@ production:
         --set adderStream.enabled="${MAINNET_ADDER_STREAM_ENABLED:-false}" \
         --set signalCli.enabled="${MAINNET_SIGNAL_ENABLED:-false}" \
         --set-string adderStream.startPoint="${MAINNET_ADDER_START_POINT:-}" \
+        --set-string frontend.webmcpOriginTrialToken="${WEBMCP_ORIGIN_TRIAL_TOKEN:-}" \
         --set backend.replicaCount=1 \
         --set frontend.replicaCount=2 \
         --set queue.replicaCount=2 \

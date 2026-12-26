@@ -131,6 +131,7 @@ test('private observation authenticates and returns only backend-observed settin
   });
   expect(response.body).not.toHaveProperty('effective.entity-claim-entry');
   expect(response.body).not.toHaveProperty('effective.sitemap');
+  expect(response.body).not.toHaveProperty('effective.agent-tools');
 });
 
 test('the server gate follows the current revision, whatever a client rendered', async () => {

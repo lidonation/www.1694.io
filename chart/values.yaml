@@ -182,6 +182,10 @@ frontend:
   replicaCount: 2
   # Serves /sitemap.xml and names it in robots.txt; production only.
   sitemapEnabled: false
+  # Baseline of the live `agent-tools` setting (#847).
+  agentToolsEnabled: false
+  # Chrome's WebMCP trial token. Public: the site sends it to every visitor.
+  webmcpOriginTrialToken: ""
   labels:
     service: frontend
   image:

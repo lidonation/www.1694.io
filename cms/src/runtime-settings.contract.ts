@@ -89,6 +89,18 @@ export const runtimeSettings = [
     baselineApp: 'frontend',
   },
   {
+    id: 'agent-tools',
+    kind: 'switch',
+    failSafe: 'last-known-good',
+    networks: both,
+    public: true,
+    owner: 'Public web',
+    description:
+      'Tools for AI agents in the browser (WebMCP), and the Chrome trial token.',
+    baseline: exactlyTrue('AGENT_TOOLS_ENABLED'),
+    baselineApp: 'frontend',
+  },
+  {
     id: 'treasury-drep-turnout',
     kind: 'switch',
     failSafe: 'last-known-good',
