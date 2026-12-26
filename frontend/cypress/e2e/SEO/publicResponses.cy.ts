@@ -27,6 +27,7 @@ const proposalPage = '/cardano-governance-proposals/20';
 const grantPage = `/cardano-governance-proposals/${grant.record.id}`;
 const notePage = `/en/dreps/${record.id}/notes/1`;
 const constitutionPath = '/learn/cardano-governance-constitution';
+const actionTypesPath = '/learn/cardano-governance-action-types';
 const [, enacted] = constitution.versions;
 const constitutionComparison = `/en${constitutionPath}?from=interim&to=${enacted.id}`;
 const survey = (index: number) =>
@@ -78,6 +79,24 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
       indexable: true,
       description: true,
       content: ['Abstract', 'a group of delegated representatives'],
+    },
+  },
+  {
+    path: `/en${actionTypesPath}`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/en${actionTypesPath}`,
+      indexable: true,
+      description: true,
+    },
+  },
+  // Its translations are unreviewed, so it must publish no markup.
+  {
+    path: `/de${actionTypesPath}`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/de${actionTypesPath}`,
+      indexable: false,
     },
   },
   {
@@ -290,6 +309,7 @@ const editorialPaths = [
   '/en?utm_source=regression',
   '/de/dreps?utm_source=regression',
   '/en/roadmap',
+  `/en${actionTypesPath}`,
 ];
 
 // Match the name and the address, so a node without the shared `@id` is caught.
@@ -488,7 +508,7 @@ const listCases: {
   {
     path: '/en/sitemap',
     label: english.sitemapPage.title,
-    count: 26,
+    count: 27,
     rows: 'section li a[href^="/"]',
   },
 ];
@@ -662,6 +682,51 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 publisher: { '@id': publisherId },
               },
               expectedPublisher(document),
+            ),
+          );
+        } else if (path === `/en${actionTypesPath}`) {
+          const canonical = expected.canonical ?? '';
+          const id = `${origin}${actionTypesPath}`;
+          const root = pageRoot(document);
+          const heading = root.querySelector('h1');
+          const name = heading?.textContent;
+          const definitions = Array.from(
+            root.querySelectorAll('article section[id]'),
+            (section) => ({
+              '@type': 'CategoryCode',
+              '@id': `${id}#${section.id}`,
+              name: section.querySelector('h2')?.textContent,
+              description: Array.from(
+                section.querySelectorAll('p, dd'),
+                (part) => part.textContent,
+              ).join(' '),
+              url: `${canonical}#${section.id}`,
+            }),
+          );
+          expect(definitions, 'visible definitions').to.have.length(7);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name,
+                description: heading?.nextElementSibling?.textContent,
+                inLanguage: 'en',
+                publisher: { '@id': publisherId },
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': `${id}#types` },
+              },
+              expectedPublisher(document),
+              expectedBreadcrumb(
+                root,
+                canonical,
+                english.actionTypesPage.title,
+              ),
+              {
+                '@type': 'CategoryCodeSet',
+                '@id': `${id}#types`,
+                name,
+                hasCategoryCode: definitions,
+              },
             ),
           );
         } else if (path === '/en/learn/cip-1694') {
@@ -1041,7 +1106,15 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                   ?.textContent?.trim(),
                 datePublished: '2025-07-18T00:00:00.000Z',
                 legislationIdentifier: action.record.id,
-                legislationType: badges[0],
+                // The badge links to the definition the markup points at.
+                legislationType: {
+                  '@type': 'CategoryCode',
+                  '@id': `${origin}${detail
+                    ?.querySelector('[data-action-badges] a')
+                    ?.getAttribute('href')
+                    ?.replace(/^\/en/, '')}`,
+                  name: badges[0],
+                },
                 legislationJurisdiction: 'Cardano',
                 creativeWorkStatus: badges[1],
               },

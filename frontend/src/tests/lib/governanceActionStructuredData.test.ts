@@ -4,6 +4,8 @@ import {
   governanceActionNodeId,
   governanceActionPageGraph,
 } from '@/lib/governanceActionStructuredData';
+import { actionTypes } from '@/lib/governanceActionParams';
+import { actionTypeNodeId } from '@/lib/webpageStructuredData';
 import {
   governanceActionDetailRecord,
   type GovernanceActionDetailRecord,
@@ -27,6 +29,12 @@ const trail = [
   { label: 'Fund the treasury audit' },
 ];
 const labels = { type: 'Info action', status: 'Voting open' };
+const infoType = {
+  '@type': 'CategoryCode',
+  '@id':
+    'https://www.1694.io/learn/cardano-governance-action-types#info' as const,
+  name: 'Info action',
+};
 
 const nodes = (
   record: Partial<GovernanceActionDetailRecord> = {},
@@ -78,7 +86,7 @@ test('an action page describes the action as a legal document of Cardano', () =>
       abstract: 'Pays for one audit of treasury_v2.',
       datePublished: '2025-07-18T00:00:00.000Z',
       legislationIdentifier: id,
-      legislationType: 'Info action',
+      legislationType: infoType,
       legislationJurisdiction: 'Cardano',
       creativeWorkStatus: 'Voting open',
     },
@@ -98,7 +106,7 @@ test('an action that published no title keeps its ID and chain facts', () => {
       identifier: id,
       datePublished: '2025-07-18T00:00:00.000Z',
       legislationIdentifier: id,
-      legislationType: 'Info action',
+      legislationType: infoType,
       legislationJurisdiction: 'Cardano',
       creativeWorkStatus: 'Voting open',
     });
@@ -223,4 +231,22 @@ test('a failed read, a missing action and a noindex page publish nothing', () =>
       result: { kind: 'ok', data: complete },
     }),
   ).toBeNull();
+});
+
+test('the type points at its own definition, in the words of the badge', () => {
+  for (const type of actionTypes) {
+    const action = nodes({ type }, { ...labels, type: `Badge of ${type}` });
+    expect(action?.at(-1)).toHaveProperty('legislationType', {
+      '@type': 'CategoryCode',
+      '@id': actionTypeNodeId(type),
+      name: `Badge of ${type}`,
+    });
+  }
+  expect(new Set(actionTypes.map(actionTypeNodeId)).size).toBe(
+    actionTypes.length,
+  );
+  // Without a type there is no badge, and nothing to point at.
+  expect(
+    nodes({ type: null }, { ...labels, type: null })?.at(-1),
+  ).not.toHaveProperty('legislationType');
 });

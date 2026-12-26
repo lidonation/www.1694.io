@@ -7,7 +7,11 @@ import { governanceActionPath } from './governanceActionRoute';
 import { shownActionTitle } from './governanceActionTitle';
 import { publicOrigin } from './publicMetadata';
 import { userMarkdownPlainText } from './userMarkdown';
-import { pageGraph, type GraphNode } from './webpageStructuredData';
+import {
+  actionTypeNodeId,
+  pageGraph,
+  type GraphNode,
+} from './webpageStructuredData';
 
 /** The words of the type and status badges; null for a badge the page leaves out. */
 type ActionBadgeLabels = { type: string | null; status: string | null };
@@ -85,7 +89,13 @@ function actionSubject(
     abstract,
     datePublished: record.submissionDate,
     legislationIdentifier: record.id,
-    legislationType: labels.type,
+    // The type's public definition, under the name the badge gives it.
+    legislationType: record.type &&
+      labels.type && {
+        '@type': 'CategoryCode',
+        '@id': actionTypeNodeId(record.type),
+        name: labels.type,
+      },
     // The rules come from the Cardano constitution, not from a state.
     legislationJurisdiction: 'Cardano',
     legislationDate: day(ratification),

@@ -1,4 +1,4 @@
-# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #832, #833, #834, #835, #839, #840)
+# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #832, #833, #834, #835, #839, #840, #841)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
@@ -35,6 +35,8 @@ a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
   `surveyNodeId()`.
   A public note is `<origin>/dreps/<CIP-105 ID>/notes/<ID>#note`: use
   `noteNodeId()`.
+  A type of governance action is
+  `<origin>/learn/cardano-governance-action-types#<type>`: use `actionTypeNodeId()`.
   A constitution version is
   `<origin>/learn/cardano-governance-constitution?version=<ID>#constitution`: use
   `constitutionNodeId()`. Its source address is not used, because the same document
@@ -60,7 +62,7 @@ and the link; the logo is not on the page and is the one exception to G5. There 
 no `sameAs` until an official social profile is supplied.
 
 - P1: the `WebSite` and the 1694.io editorial pages pass it as `publisher`. Home,
-  About DReps and the roadmap are the only ones today.
+  About DReps, the roadmap and the governance action types are the only ones today.
 - P2: never name it as author or publisher on a page about a DRep, note, proposal,
   governance action, the CIP or the constitution. Those pages leave `publisher` out,
   on the `WebPage` as well as on its subject.
@@ -71,6 +73,7 @@ no `sameAs` until an official social profile is supplied.
 | --- | --- | --- |
 | Home, default locale only | `WebPage`, `Organization`, `WebSite` | page locale |
 | About DReps | `WebPage`, `Organization`, `BreadcrumbList`, `DefinedTerm` | page locale |
+| Governance action types, English only | `WebPage`, `Organization`, `BreadcrumbList`, `CategoryCodeSet` with a `CategoryCode` for each type | `en` |
 | Roadmap, English only | `AboutPage`, `Organization` | `en` |
 | CIP-1694 reader, ready | `WebPage`, `BreadcrumbList`, `TechArticle` with a `Comment` for each archived comment in the server HTML | `en`, the document's language |
 | Constitution, text read and verified | `WebPage`, `BreadcrumbList`, `Legislation` | `en`, the document's language |
@@ -237,11 +240,29 @@ describes the action on its own page.
   unavailable" is never published. A title that does not match, or was not
   checked, still names the `WebPage` and the breadcrumb, because the visitor sees
   it there (G1, B4), but never the action itself.
-- `legislationType` and `creativeWorkStatus` are the words of the type and status
-  badges. A stale record leaves the status out, because the page warns that it may
-  have changed.
+- `legislationType` is a `CategoryCode` with the words of the type badge and the
+  `@id` of its definition (#841). A record without a type leaves it out.
+- `creativeWorkStatus` is the words of the status badge. A stale record leaves it
+  out, because the page warns that it may have changed.
 - Only English action pages are indexed, so by G4 only they carry the markup. The
   votes page carries none.
+
+## Governance action types (#841)
+
+`/learn/cardano-governance-action-types` defines each type once, and the type badge
+of an action links to it. `actionTypesData()` in
+`frontend/src/lib/webpageStructuredData.ts` builds the markup.
+
+- T1: the anchor of a type is its key in `actionTypes`, such as
+  `#treasury-withdrawal`. It is part of a published `@id`, so it never changes.
+- T2: the name is the word of the badge, from `governanceReference.type`. Never
+  write a second one. The description is the text of the section.
+- T3: who votes and whether the type takes effect are in `actionTypeRules`
+  (`frontend/src/lib/governanceActionTypes.ts`). They follow the requirements table
+  of CIP-1694 and Articles II.5 and III.1 of the constitution. A test compares them
+  with the CIP. A new type does not compile until it has an entry.
+- T4: the page is indexed in English only until its translations are reviewed. The
+  `@id` has no language, so it stays the same when more languages are indexed.
 
 ## Budget proposals and grants (#829)
 
