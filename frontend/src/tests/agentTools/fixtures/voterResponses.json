@@ -1,0 +1,56 @@
+{
+  "voter": {
+    "history_available": true,
+    "address": "stake1u9lj53gy6v0fx6lqvjzeuuq2fkwlr4stnsdgkf56vm6cw5qtfdmv3",
+    "stake_address": "stake1u9lj53gy6v0fx6lqvjzeuuq2fkwlr4stnsdgkf56vm6cw5qtfdmv3",
+    "drep_id": "drep1yg7s3wsvh4jmmv5fys6hrsnrkch8x6zfamgd8nhfvhz5r2ctdy57k",
+    "total_stake": 111.436388,
+    "current_delegation": {
+      "kind": "drep",
+      "drep_id": "drep1yg7s3wsvh4jmmv5fys6hrsnrkch8x6zfamgd8nhfvhz5r2ctdy57k",
+      "source": "blockfrost"
+    },
+    "delegationHistory": [
+      {
+        "event_id": "81be94b0ea27407671fcf653bc773b23b4798bac58f1537e644f14fdf0bb0242:0",
+        "drep_id": "drep1yg7s3wsvh4jmmv5fys6hrsnrkch8x6zfamgd8nhfvhz5r2ctdy57k",
+        "drep_name": "lidonation",
+        "given_name": "lidonation",
+        "has_script": false,
+        "chain_id": "3d08ba0cbd65bdb289243571c263b62e736849eed0d3cee965c541ab",
+        "tx_hash": "81be94b0ea27407671fcf653bc773b23b4798bac58f1537e644f14fdf0bb0242",
+        "timestamp": "2026-12-23T19:24:44.000Z",
+        "delegation_epoch": 675,
+        "amount": null,
+        "type": "delegation",
+        "is_current": true
+      },
+      {
+        "event_id": "4df308e6b7973e178acd4efd84bb9beed6e5e38421b7f96018bd743dfe612d30:0",
+        "drep_id": "drep_always_abstain",
+        "has_script": false,
+        "tx_hash": "4df308e6b7973e178acd4efd84bb9beed6e5e38421b7f96018bd743dfe612d30",
+        "timestamp": "2026-11-03T09:52:02.000Z",
+        "delegation_epoch": 665,
+        "amount": null,
+        "type": "delegation",
+        "is_current": false
+      },
+      {
+        "event_id": "13e8f8f380a60c5ee78b6a0723f5a90efc1af3f6c32f2d984c3d2c3251fcddb0:0",
+        "drep_id": "drep1yg7s3wsvh4jmmv5fys6hrsnrkch8x6zfamgd8nhfvhz5r2ctdy57k",
+        "drep_name": "lidonation",
+        "given_name": "lidonation",
+        "has_script": false,
+        "chain_id": "3d08ba0cbd65bdb289243571c263b62e736849eed0d3cee965c541ab",
+        "tx_hash": "13e8f8f380a60c5ee78b6a0723f5a90efc1af3f6c32f2d984c3d2c3251fcddb0",
+        "timestamp": "2025-02-26T14:52:04.000Z",
+        "delegation_epoch": 542,
+        "amount": null,
+        "type": "delegation",
+        "is_current": false
+      }
+    ],
+    "isDelegated": true
+  }
+}

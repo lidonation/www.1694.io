@@ -11,6 +11,7 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 - `drep-tools.ts`: `list_dreps`, `get_drep` and `get_drep_votes`.
 - `search-tool.ts`: `search`.
 - `search.ts`: how each model is searched by name. The site's own search uses it too, so it must not import the catalogue.
+- `voter-tool.ts`: `get_voter`.
 - `tool.ts`: what a tool is (`defineTool`) and how a call runs (`runTool`).
 - `public-fetcher.ts`: the anonymous `GET` client. A tool has no other way to read.
 - `fields.ts`: shared fields: page address, ada amounts, DRep names, cut text. `cutText` counts escaped characters, so the text takes at most its limit in the result.
@@ -27,6 +28,7 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 | `get_drep_votes`        | How a DRep voted, five actions per page.                                                   |
 | `list_budget_proposals` | Which budget proposals and grants a funding round has, four per page.                      |
 | `get_budget_proposal`   | What a budget proposal asks for, how the DReps voted on it off chain and how far it got.   |
+| `get_voter`             | Which DRep one voter delegates to now, and its earlier choices.                            |
 
 - `search` takes one match of each model in turn until the result is full. `more` says that a model has further matches; name that `model` to get them. A model that could not be read has an `error` and no `hits`. When every model fails, the call fails.
 - `get_drep` still answers when only the participation or the rationale figure cannot be read. `unavailable` names the missing figure.
@@ -37,6 +39,8 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 - The number of comments is only in the proposal list, so `get_budget_proposal` finds its row there by title.
 - The votes route answers 503 for a DRep that does not exist, so `get_drep_votes` then reads the DRep's record to tell "not found" from an outage.
 - A row in `get_drep_votes` has no room for its action's link, so the description says how to build it. It also says that `totals` leaves out open actions. Without both, agents in the pilot (#850) searched again for the link and reported the totals as a contradiction.
+- `get_voter` takes a stake address and nothing else, because voters are never listed or searched. It leaves out the voter's balance: the spec does not expose wallet balances.
+- A mistyped address, or one of another network, is an `invalid_input` error that says so. An address the chain has never seen is `not_found`. `unavailable` in the result names `delegation` or `history` when only that part could not be read.
 
 ## Add a tool
 

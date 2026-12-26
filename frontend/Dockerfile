@@ -53,6 +53,7 @@ COPY packages/agent-tools/src/search-tool.ts /packages/agent-tools/src/search-to
 COPY packages/agent-tools/src/search.ts /packages/agent-tools/src/search.ts
 COPY packages/agent-tools/src/tool-error.ts /packages/agent-tools/src/tool-error.ts
 COPY packages/agent-tools/src/tool.ts /packages/agent-tools/src/tool.ts
+COPY packages/agent-tools/src/voter-tool.ts /packages/agent-tools/src/voter-tool.ts
 
 ENV NEXT_TELEMETRY_DISABLED=1
 # next build exhausts Node's default heap (~2GB in a memory-limited build
