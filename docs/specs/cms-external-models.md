@@ -5,7 +5,7 @@ Staff in the private Payload CMS can browse every model the app does not write i
 - **Chain models.** DReps, governance actions, votes, committee, epochs, delegation and treasury. These are read live from the Cardano gateway, following [remove-chain-sync](remove-chain-sync.md). The CMS never reads the app's chain-sync tables, which stop updating (R1) and are then dropped (R6).
 - **Off-chain synced models.** Funding-cycle proposal lists and their results, written only by the `budget-upstream-*` workers in `queue-backend`. They are read from the app database through the `cms_governance_ro` login, which can only `SELECT` the `budget_upstream_*` tables. Future Ekklesia imports join this group.
 
-These views add nothing to the CMS database. They are not Payload collections, because collections own their tables and migrations. Like the existing app-settings view, they are custom admin views with server routes.
+These views add nothing to the CMS database. They are not Payload collections. App-owned tables are, through a read-only adapter: see [cms-app-models](cms-app-models.md). Like the existing app-settings view, they are custom admin views with server routes.
 
 ## Requirements
 
