@@ -1,0 +1,2810 @@
+{
+  "delegation": {
+    "period": {
+      "from": 667,
+      "to": 676
+    },
+    "chainEpoch": 676,
+    "sizeBands": [
+      {
+        "id": "under500",
+        "lowerLovelace": "0",
+        "upperLovelace": "500000000"
+      },
+      {
+        "id": "500to10k",
+        "lowerLovelace": "500000000",
+        "upperLovelace": "10000000000"
+      },
+      {
+        "id": "10kto100k",
+        "lowerLovelace": "10000000000",
+        "upperLovelace": "100000000000"
+      },
+      {
+        "id": "100kto1m",
+        "lowerLovelace": "100000000000",
+        "upperLovelace": "1000000000000"
+      },
+      {
+        "id": "1mandmore",
+        "lowerLovelace": "1000000000000",
+        "upperLovelace": null
+      }
+    ],
+    "stakedAda": {
+      "source": "Cardano gateway / delegation-stake",
+      "status": "partial",
+      "onRecordFromEpoch": null,
+      "latestEpoch": 675,
+      "updatedAt": "2026-12-25T21:52:45Z",
+      "points": [
+        {
+          "epoch": 667,
+          "delegatedToDReps": "5583321347458262",
+          "automaticOptions": "10402740771598719",
+          "noGovernanceDelegation": "5527804420386906",
+          "total": "21513866539443887"
+        },
+        {
+          "epoch": 668,
+          "delegatedToDReps": "5591810762100183",
+          "automaticOptions": "10392390172096959",
+          "noGovernanceDelegation": "5509664659983466",
+          "total": "21493865594180608"
+        },
+        {
+          "epoch": 669,
+          "delegatedToDReps": "5592047805722551",
+          "automaticOptions": "10396851384074148",
+          "noGovernanceDelegation": "5507038719892990",
+          "total": "21495937909689689"
+        },
+        {
+          "epoch": 670,
+          "delegatedToDReps": "5583114887137865",
+          "automaticOptions": "10425358613066541",
+          "noGovernanceDelegation": "5513034822752176",
+          "total": "21521508322956582"
+        },
+        {
+          "epoch": 671,
+          "delegatedToDReps": "5601003158419221",
+          "automaticOptions": "10539800170742668",
+          "noGovernanceDelegation": "5400916278239144",
+          "total": "21541719607401033"
+        },
+        {
+          "epoch": 672,
+          "delegatedToDReps": "5607527574319701",
+          "automaticOptions": "10562983537438021",
+          "noGovernanceDelegation": "5381739389083021",
+          "total": "21552250500840743"
+        },
+        {
+          "epoch": 673,
+          "delegatedToDReps": "5599627240374109",
+          "automaticOptions": "10580789190495668",
+          "noGovernanceDelegation": "5221925205105161",
+          "total": "21402341635974938"
+        },
+        {
+          "epoch": 674,
+          "delegatedToDReps": "5601876419283466",
+          "automaticOptions": "10652020014085777",
+          "noGovernanceDelegation": "5247683175747868",
+          "total": "21501579609117111"
+        },
+        {
+          "epoch": 675,
+          "delegatedToDReps": "5597204018276121",
+          "automaticOptions": "10604245186418659",
+          "noGovernanceDelegation": "5251779522422360",
+          "total": "21453228727117140"
+        }
+      ],
+      "reason": "latest_epoch_not_settled"
+    },
+    "changes": {
+      "source": "Cardano gateway / delegation-movements",
+      "status": "partial",
+      "onRecordFromEpoch": null,
+      "latestEpoch": 674,
+      "updatedAt": "2026-12-25T21:52:45Z",
+      "points": [
+        {
+          "epoch": 667,
+          "first": {
+            "addresses": 1045,
+            "lovelace": "17657457861378"
+          },
+          "changed": {
+            "addresses": 115,
+            "lovelace": "6041774900453"
+          },
+          "removed": {
+            "addresses": 319,
+            "lovelace": "3975619016557"
+          }
+        },
+        {
+          "epoch": 668,
+          "first": {
+            "addresses": 896,
+            "lovelace": "13596398836158"
+          },
+          "changed": {
+            "addresses": 95,
+            "lovelace": "45290689843523"
+          },
+          "removed": {
+            "addresses": 398,
+            "lovelace": "7380484045335"
+          }
+        },
+        {
+          "epoch": 669,
+          "first": {
+            "addresses": 833,
+            "lovelace": "21790065541159"
+          },
+          "changed": {
+            "addresses": 127,
+            "lovelace": "11456471874115"
+          },
+          "removed": {
+            "addresses": 377,
+            "lovelace": "5577590681439"
+          }
+        },
+        {
+          "epoch": 670,
+          "first": {
+            "addresses": 889,
+            "lovelace": "121424038695176"
+          },
+          "changed": {
+            "addresses": 152,
+            "lovelace": "21039389744362"
+          },
+          "removed": {
+            "addresses": 406,
+            "lovelace": "7153905043270"
+          }
+        },
+        {
+          "epoch": 671,
+          "first": {
+            "addresses": 1059,
+            "lovelace": "21276745632675"
+          },
+          "changed": {
+            "addresses": 136,
+            "lovelace": "20716866139555"
+          },
+          "removed": {
+            "addresses": 500,
+            "lovelace": "7850485024628"
+          }
+        },
+        {
+          "epoch": 672,
+          "first": {
+            "addresses": 915,
+            "lovelace": "76615552153175"
+          },
+          "changed": {
+            "addresses": 97,
+            "lovelace": "16335428933805"
+          },
+          "removed": {
+            "addresses": 532,
+            "lovelace": "8078624321525"
+          }
+        },
+        {
+          "epoch": 673,
+          "first": {
+            "addresses": 758,
+            "lovelace": "16453953453449"
+          },
+          "changed": {
+            "addresses": 79,
+            "lovelace": "20380173940010"
+          },
+          "removed": {
+            "addresses": 579,
+            "lovelace": "9235955188136"
+          }
+        },
+        {
+          "epoch": 674,
+          "first": {
+            "addresses": 673,
+            "lovelace": "14202856481653"
+          },
+          "changed": {
+            "addresses": 81,
+            "lovelace": "22933415004869"
+          },
+          "removed": {
+            "addresses": 286,
+            "lovelace": "28451592334690"
+          }
+        }
+      ],
+      "reason": "latest_epoch_not_settled"
+    },
+    "delegators": {
+      "source": "Cardano gateway / delegation-count (DRep only)",
+      "status": "partial",
+      "onRecordFromEpoch": null,
+      "latestEpoch": 675,
+      "updatedAt": "2026-12-25T21:52:45Z",
+      "points": [
+        {
+          "epoch": 667,
+          "count": 83775
+        },
+        {
+          "epoch": 668,
+          "count": 83851
+        },
+        {
+          "epoch": 669,
+          "count": 83857
+        },
+        {
+          "epoch": 670,
+          "count": 83889
+        },
+        {
+          "epoch": 671,
+          "count": 83867
+        },
+        {
+          "epoch": 672,
+          "count": 83868
+        },
+        {
+          "epoch": 673,
+          "count": 83904
+        },
+        {
+          "epoch": 674,
+          "count": 83909
+        },
+        {
+          "epoch": 675,
+          "count": 83908
+        }
+      ],
+      "reason": "latest_epoch_not_settled"
+    },
+    "sizes": {
+      "source": "Cardano gateway / delegation-sizes",
+      "status": "partial",
+      "onRecordFromEpoch": null,
+      "latestEpoch": 675,
+      "updatedAt": "2026-12-25T21:52:45Z",
+      "points": [
+        {
+          "epoch": 667,
+          "bands": [
+            {
+              "id": "under500",
+              "addresses": 35061,
+              "lovelace": "2865567397657",
+              "delegatorShare": 44.017727112941294,
+              "lovelaceShare": 0.0513
+            },
+            {
+              "id": "500to10k",
+              "addresses": 22825,
+              "lovelace": "71551493822787",
+              "delegatorShare": 28.655903178827902,
+              "lovelaceShare": 1.2815
+            },
+            {
+              "id": "10kto100k",
+              "addresses": 15056,
+              "lovelace": "501246712594272",
+              "delegatorShare": 18.902224677346457,
+              "lovelaceShare": 8.9775
+            },
+            {
+              "id": "100kto1m",
+              "addresses": 5800,
+              "lovelace": "1600393043448295",
+              "delegatorShare": 7.281675287500628,
+              "lovelaceShare": 28.6638
+            },
+            {
+              "id": "1mandmore",
+              "addresses": 910,
+              "lovelace": "3407264530195251",
+              "delegatorShare": 1.1424697433837192,
+              "lovelaceShare": 61.0257
+            }
+          ]
+        },
+        {
+          "epoch": 668,
+          "bands": [
+            {
+              "id": "under500",
+              "addresses": 35076,
+              "lovelace": "2867622464678",
+              "delegatorShare": 44.045406600030134,
+              "lovelaceShare": 0.0512
+            },
+            {
+              "id": "500to10k",
+              "addresses": 22825,
+              "lovelace": "71538414270479",
+              "delegatorShare": 28.66166055552765,
+              "lovelaceShare": 1.2793
+            },
+            {
+              "id": "10kto100k",
+              "addresses": 15030,
+              "lovelace": "500088898852293",
+              "delegatorShare": 18.87337385102215,
+              "lovelaceShare": 8.9432
+            },
+            {
+              "id": "100kto1m",
+              "addresses": 5796,
+              "lovelace": "1603865345138429",
+              "delegatorShare": 7.278115425184589,
+              "lovelaceShare": 28.6823
+            },
+            {
+              "id": "1mandmore",
+              "addresses": 909,
+              "lovelace": "3413450481374304",
+              "delegatorShare": 1.1414435682354713,
+              "lovelaceShare": 61.0437
+            }
+          ]
+        },
+        {
+          "epoch": 669,
+          "bands": [
+            {
+              "id": "under500",
+              "addresses": 35177,
+              "lovelace": "2867474273749",
+              "delegatorShare": 44.16058852329362,
+              "lovelaceShare": 0.0512
+            },
+            {
+              "id": "500to10k",
+              "addresses": 22787,
+              "lovelace": "71378532370229",
+              "delegatorShare": 28.606399939741646,
+              "lovelaceShare": 1.2764
+            },
+            {
+              "id": "10kto100k",
+              "addresses": 15024,
+              "lovelace": "501087807501916",
+              "delegatorShare": 18.86086596281557,
+              "lovelaceShare": 8.9607
+            },
+            {
+              "id": "100kto1m",
+              "addresses": 5764,
+              "lovelace": "1598186459444090",
+              "delegatorShare": 7.23602445485017,
+              "lovelaceShare": 28.5796
+            },
+            {
+              "id": "1mandmore",
+              "addresses": 905,
+              "lovelace": "3418527532132567",
+              "delegatorShare": 1.1361211192989944,
+              "lovelaceShare": 61.1319
+            }
+          ]
+        },
+        {
+          "epoch": 670,
+          "bands": [
+            {
+              "id": "under500",
+              "addresses": 35264,
+              "lovelace": "2869898912871",
+              "delegatorShare": 44.26202758845753,
+              "lovelaceShare": 0.0514
+            },
+            {
+              "id": "500to10k",
+              "addresses": 22770,
+              "lovelace": "71432626356313",
+              "delegatorShare": 28.580035395564256,
+              "lovelaceShare": 1.2794
+            },
+            {
+              "id": "10kto100k",
+              "addresses": 14968,
+              "lovelace": "499162142131269",
+              "delegatorShare": 18.78726261751453,
+              "lovelaceShare": 8.9405
+            },
+            {
+              "id": "100kto1m",
+              "addresses": 5765,
+              "lovelace": "1598286636934605",
+              "delegatorShare": 7.236008083242335,
+              "lovelaceShare": 28.6271
+            },
+            {
+              "id": "1mandmore",
+              "addresses": 904,
+              "lovelace": "3411363582802807",
+              "delegatorShare": 1.1346663152213479,
+              "lovelaceShare": 61.1014
+            }
+          ]
+        },
+        {
+          "epoch": 671,
+          "bands": [
+            {
+              "id": "under500",
+              "addresses": 35274,
+              "lovelace": "2851796577054",
+              "delegatorShare": 44.28680837173097,
+              "lovelaceShare": 0.0509
+            },
+            {
+              "id": "500to10k",
+              "addresses": 22745,
+              "lovelace": "71387991328736",
+              "delegatorShare": 28.556541827267136,
+              "lovelaceShare": 1.2745
+            },
+            {
+              "id": "10kto100k",
+              "addresses": 14950,
+              "lovelace": "498798267220815",
+              "delegatorShare": 18.76985272884782,
+              "lovelaceShare": 8.9055
+            },
+            {
+              "id": "100kto1m",
+              "addresses": 5775,
+              "lovelace": "1602005384842257",
+              "delegatorShare": 7.250561840073322,
+              "lovelaceShare": 28.6021
+            },
+            {
+              "id": "1mandmore",
+              "addresses": 905,
+              "lovelace": "3425959718450359",
+              "delegatorShare": 1.1362352320807543,
+              "lovelaceShare": 61.1668
+            }
+          ]
+        },
+        {
+          "epoch": 672,
+          "bands": [
+            {
+              "id": "under500",
+              "addresses": 35284,
+              "lovelace": "2842040543431",
+              "delegatorShare": 44.322735437838375,
+              "lovelaceShare": 0.0506
+            },
+            {
+              "id": "500to10k",
+              "addresses": 22720,
+              "lovelace": "71260477148844",
+              "delegatorShare": 28.540203750926423,
+              "lovelaceShare": 1.2708
+            },
+            {
+              "id": "10kto100k",
+              "addresses": 14936,
+              "lovelace": "498329574632774",
+              "delegatorShare": 18.762169155978743,
+              "lovelaceShare": 8.8867
+            },
+            {
+              "id": "100kto1m",
+              "addresses": 5760,
+              "lovelace": "1599368777454277",
+              "delegatorShare": 7.2355446129109255,
+              "lovelaceShare": 28.5218
+            },
+            {
+              "id": "1mandmore",
+              "addresses": 907,
+              "lovelace": "3435726704540375",
+              "delegatorShare": 1.1393470423455223,
+              "lovelaceShare": 61.2699
+            }
+          ]
+        },
+        {
+          "epoch": 673,
+          "bands": [
+            {
+              "id": "under500",
+              "addresses": 35335,
+              "lovelace": "2827904856136",
+              "delegatorShare": 44.40576577482312,
+              "lovelaceShare": 0.0505
+            },
+            {
+              "id": "500to10k",
+              "addresses": 22673,
+              "lovelace": "71192803013757",
+              "delegatorShare": 28.49333316577231,
+              "lovelaceShare": 1.2713
+            },
+            {
+              "id": "10kto100k",
+              "addresses": 14908,
+              "lovelace": "497529882634947",
+              "delegatorShare": 18.734998052103098,
+              "lovelaceShare": 8.885
+            },
+            {
+              "id": "100kto1m",
+              "addresses": 5752,
+              "lovelace": "1597500176034797",
+              "delegatorShare": 7.228582559410855,
+              "lovelaceShare": 28.5286
+            },
+            {
+              "id": "1mandmore",
+              "addresses": 905,
+              "lovelace": "3430576473834472",
+              "delegatorShare": 1.137320447890616,
+              "lovelaceShare": 61.2643
+            }
+          ]
+        },
+        {
+          "epoch": 674,
+          "bands": [
+            {
+              "id": "under500",
+              "addresses": 35358,
+              "lovelace": "2824497408589",
+              "delegatorShare": 44.41067122186495,
+              "lovelaceShare": 0.0504
+            },
+            {
+              "id": "500to10k",
+              "addresses": 22672,
+              "lovelace": "71300764707259",
+              "delegatorShare": 28.476688102893892,
+              "lovelaceShare": 1.2728
+            },
+            {
+              "id": "10kto100k",
+              "addresses": 14912,
+              "lovelace": "498075296023970",
+              "delegatorShare": 18.729903536977492,
+              "lovelaceShare": 8.8912
+            },
+            {
+              "id": "100kto1m",
+              "addresses": 5764,
+              "lovelace": "1599639522141891",
+              "delegatorShare": 7.23975080385852,
+              "lovelaceShare": 28.5554
+            },
+            {
+              "id": "1mandmore",
+              "addresses": 910,
+              "lovelace": "3430036339001757",
+              "delegatorShare": 1.1429863344051447,
+              "lovelaceShare": 61.2301
+            }
+          ]
+        },
+        {
+          "epoch": 675,
+          "bands": [
+            {
+              "id": "under500",
+              "addresses": 35432,
+              "lovelace": "2818782652695",
+              "delegatorShare": 44.49802828221937,
+              "lovelaceShare": 0.0503
+            },
+            {
+              "id": "500to10k",
+              "addresses": 22618,
+              "lovelace": "71123104078421",
+              "delegatorShare": 28.405294752970136,
+              "lovelaceShare": 1.2706
+            },
+            {
+              "id": "10kto100k",
+              "addresses": 14907,
+              "lovelace": "497611913343853",
+              "delegatorShare": 18.721271946349184,
+              "lovelaceShare": 8.8903
+            },
+            {
+              "id": "100kto1m",
+              "addresses": 5754,
+              "lovelace": "1596280030973012",
+              "delegatorShare": 7.2262828724286035,
+              "lovelaceShare": 28.5192
+            },
+            {
+              "id": "1mandmore",
+              "addresses": 915,
+              "lovelace": "3429370187228140",
+              "delegatorShare": 1.149122146032703,
+              "lovelaceShare": 61.2693
+            }
+          ]
+        }
+      ],
+      "reason": "latest_epoch_not_settled"
+    },
+    "latestSize": null,
+    "changedInPeriod": {
+      "addresses": null,
+      "lovelace": null
+    }
+  },
+  "dreps": {
+    "period": {
+      "from": 667,
+      "to": 676
+    },
+    "chainEpoch": 676,
+    "votingPower": {
+      "source": "Cardano gateway / drep-distribution",
+      "status": "complete",
+      "onRecordFromEpoch": 507,
+      "latestEpoch": 676,
+      "updatedAt": "2026-12-26T12:07:12.000Z",
+      "points": [
+        {
+          "epoch": 667,
+          "delegatedToDReps": "4639751765781665",
+          "alwaysAbstain": "10447581181028281",
+          "alwaysNoConfidence": "130588300984812",
+          "total": "15217921247794758"
+        },
+        {
+          "epoch": 668,
+          "delegatedToDReps": "4637966069161846",
+          "alwaysAbstain": "10460499336275687",
+          "alwaysNoConfidence": "131285282566857",
+          "total": "15229750688004390"
+        },
+        {
+          "epoch": 669,
+          "delegatedToDReps": "4674161062381511",
+          "alwaysAbstain": "10367074648643472",
+          "alwaysNoConfidence": "131032384710853",
+          "total": "15172268095735836"
+        },
+        {
+          "epoch": 670,
+          "delegatedToDReps": "4681588214784191",
+          "alwaysAbstain": "10385664578383652",
+          "alwaysNoConfidence": "129978187078737",
+          "total": "15197230980246580"
+        },
+        {
+          "epoch": 671,
+          "delegatedToDReps": "4685192016583902",
+          "alwaysAbstain": "10517850310733331",
+          "alwaysNoConfidence": "128929279500578",
+          "total": "15331971606817811"
+        },
+        {
+          "epoch": 672,
+          "delegatedToDReps": "4657140137944121",
+          "alwaysAbstain": "10486078875924517",
+          "alwaysNoConfidence": "121226306131668",
+          "total": "15264445320000306"
+        },
+        {
+          "epoch": 673,
+          "delegatedToDReps": "4627811335566052",
+          "alwaysAbstain": "10597355727687201",
+          "alwaysNoConfidence": "120229252844135",
+          "total": "15345396316097388"
+        },
+        {
+          "epoch": 674,
+          "delegatedToDReps": "4622209430709078",
+          "alwaysAbstain": "10586063068495839",
+          "alwaysNoConfidence": "120203618420508",
+          "total": "15328476117625425"
+        },
+        {
+          "epoch": 675,
+          "delegatedToDReps": "4632903195847717",
+          "alwaysAbstain": "10607168966929528",
+          "alwaysNoConfidence": "120026610816465",
+          "total": "15360098773593710"
+        },
+        {
+          "epoch": 676,
+          "delegatedToDReps": "4090105710884432",
+          "alwaysAbstain": "10611288904799404",
+          "alwaysNoConfidence": "119890910764687",
+          "total": "14821285526448523"
+        }
+      ]
+    },
+    "concentration": {
+      "source": "Cardano gateway / drep-distribution",
+      "status": "complete",
+      "onRecordFromEpoch": 507,
+      "latestEpoch": 676,
+      "updatedAt": "2026-12-26T12:07:12.000Z",
+      "points": [
+        {
+          "epoch": 667,
+          "top10": 54.243699,
+          "top25": 78.723829,
+          "top50": 92.517215,
+          "top100": 98.186798
+        },
+        {
+          "epoch": 668,
+          "top10": 54.06814,
+          "top25": 78.645722,
+          "top50": 92.503573,
+          "top100": 98.156412
+        },
+        {
+          "epoch": 669,
+          "top10": 53.398153,
+          "top25": 77.859919,
+          "top50": 92.256059,
+          "top100": 98.174865
+        },
+        {
+          "epoch": 670,
+          "top10": 53.525756,
+          "top25": 78.017228,
+          "top50": 92.385885,
+          "top100": 98.26521
+        },
+        {
+          "epoch": 671,
+          "top10": 53.534595,
+          "top25": 78.017963,
+          "top50": 92.325325,
+          "top100": 98.364886
+        },
+        {
+          "epoch": 672,
+          "top10": 53.807371,
+          "top25": 78.560877,
+          "top50": 92.562779,
+          "top100": 98.328877
+        },
+        {
+          "epoch": 673,
+          "top10": 54.252128,
+          "top25": 79.330028,
+          "top50": 92.947775,
+          "top100": 98.476727
+        },
+        {
+          "epoch": 674,
+          "top10": 54.034382,
+          "top25": 79.292184,
+          "top50": 92.984986,
+          "top100": 98.421478
+        },
+        {
+          "epoch": 675,
+          "top10": 53.763435,
+          "top25": 79.045895,
+          "top50": 92.989955,
+          "top100": 98.396609
+        },
+        {
+          "epoch": 676,
+          "top10": 53.151151,
+          "top25": 78.380443,
+          "top50": 92.717044,
+          "top100": 98.303449
+        }
+      ]
+    },
+    "registeredDReps": {
+      "source": "Cardano gateway / drep-distribution",
+      "status": "complete",
+      "onRecordFromEpoch": 507,
+      "latestEpoch": 676,
+      "updatedAt": "2026-12-26T12:07:12.000Z",
+      "points": [
+        {
+          "epoch": 667,
+          "count": 1051
+        },
+        {
+          "epoch": 668,
+          "count": 1050
+        },
+        {
+          "epoch": 669,
+          "count": 1051
+        },
+        {
+          "epoch": 670,
+          "count": 1052
+        },
+        {
+          "epoch": 671,
+          "count": 1048
+        },
+        {
+          "epoch": 672,
+          "count": 1046
+        },
+        {
+          "epoch": 673,
+          "count": 1046
+        },
+        {
+          "epoch": 674,
+          "count": 1048
+        },
+        {
+          "epoch": 675,
+          "count": 1047
+        },
+        {
+          "epoch": 676,
+          "count": 1045
+        }
+      ]
+    },
+    "activeDReps": {
+      "source": "Cardano gateway / drep-distribution",
+      "status": "complete",
+      "onRecordFromEpoch": 507,
+      "latestEpoch": 676,
+      "updatedAt": "2026-12-26T12:07:12.000Z",
+      "points": [
+        {
+          "epoch": 667,
+          "count": 265
+        },
+        {
+          "epoch": 668,
+          "count": 262
+        },
+        {
+          "epoch": 669,
+          "count": 260
+        },
+        {
+          "epoch": 670,
+          "count": 256
+        },
+        {
+          "epoch": 671,
+          "count": 250
+        },
+        {
+          "epoch": 672,
+          "count": 250
+        },
+        {
+          "epoch": 673,
+          "count": 239
+        },
+        {
+          "epoch": 674,
+          "count": 242
+        },
+        {
+          "epoch": 675,
+          "count": 245
+        },
+        {
+          "epoch": 676,
+          "count": 243
+        }
+      ]
+    },
+    "delegatingAddresses": {
+      "source": "Cardano gateway / delegation-count (DRep only)",
+      "status": "partial",
+      "onRecordFromEpoch": null,
+      "latestEpoch": 675,
+      "updatedAt": "2026-12-25T21:52:45Z",
+      "points": [
+        {
+          "epoch": 667,
+          "count": 83775
+        },
+        {
+          "epoch": 668,
+          "count": 83851
+        },
+        {
+          "epoch": 669,
+          "count": 83857
+        },
+        {
+          "epoch": 670,
+          "count": 83889
+        },
+        {
+          "epoch": 671,
+          "count": 83867
+        },
+        {
+          "epoch": 672,
+          "count": 83868
+        },
+        {
+          "epoch": 673,
+          "count": 83904
+        },
+        {
+          "epoch": 674,
+          "count": 83909
+        },
+        {
+          "epoch": 675,
+          "count": 83908
+        }
+      ],
+      "reason": "latest_epoch_not_settled"
+    },
+    "turnout": {
+      "source": "Cardano gateway / proposal tallies",
+      "status": "complete",
+      "onRecordFromEpoch": 514,
+      "latestEpoch": 676,
+      "updatedAt": "2026-12-26T12:02:35.000Z",
+      "points": [
+        {
+          "actionId": "gov_action1dmwlfuwm45r0x2d2d96r2kwyjv9hk6ylzmq8xpsay2xecesn6xwqqdlv55z",
+          "closedEpoch": 668,
+          "percentage": 79.666007,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "actionId": "gov_action1wfy3vzxurfgq6wrpxg2qdx3t6wm7ng8xwr26h47kxa8xhd20cr5qqz0wzfc",
+          "closedEpoch": 669,
+          "percentage": 85.774397,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "actionId": "gov_action1znt2fr0chyye50nj0cdld2dvdjg3xsdfvq0fr37n43uehlvfkqdsqjnuq3n",
+          "closedEpoch": 669,
+          "percentage": 78.144157,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "actionId": "gov_action1wpjynage9uu4rg7rev2g2g2u0spvj5g3fe6lqq286m3dl5tdv47sqhysy4u",
+          "closedEpoch": 671,
+          "percentage": 65.228623,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "actionId": "gov_action18q2lm853dj8aavxlme2ksc85vq9amxqlzxnkkzlmdvcwm7d9a9rsq0uj9yz",
+          "closedEpoch": 675,
+          "percentage": 85.962897,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "actionId": "gov_action1ddqf0puqav2lg3uxx2dnnj287hlnw93yvnkyj37ul764myfe4hrsq7exfux",
+          "closedEpoch": 675,
+          "percentage": 78.088189,
+          "denominator": "epoch_snapshot"
+        }
+      ],
+      "rollingAverage": [
+        {
+          "epoch": 667,
+          "percentage": 67.183047,
+          "actionCount": 1,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "epoch": 668,
+          "percentage": 73.424527,
+          "actionCount": 2,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "epoch": 669,
+          "percentage": 81.19485366666667,
+          "actionCount": 3,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "epoch": 670,
+          "percentage": 81.19485366666667,
+          "actionCount": 3,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "epoch": 671,
+          "percentage": 77.203296,
+          "actionCount": 4,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "epoch": 672,
+          "percentage": 77.203296,
+          "actionCount": 4,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "epoch": 673,
+          "percentage": 77.203296,
+          "actionCount": 4,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "epoch": 674,
+          "percentage": 76.38239233333333,
+          "actionCount": 3,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "epoch": 675,
+          "percentage": 76.42656966666667,
+          "actionCount": 3,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "epoch": 676,
+          "percentage": 76.42656966666667,
+          "actionCount": 3,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        }
+      ]
+    },
+    "registeredTurnout": {
+      "source": "Cardano gateway / proposal tallies",
+      "status": "complete",
+      "onRecordFromEpoch": 514,
+      "latestEpoch": 676,
+      "updatedAt": "2026-12-26T12:02:35.000Z",
+      "points": [
+        {
+          "actionId": "gov_action1dmwlfuwm45r0x2d2d96r2kwyjv9hk6ylzmq8xpsay2xecesn6xwqqdlv55z",
+          "closedEpoch": 668,
+          "percentage": 68.157846,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "actionId": "gov_action1wfy3vzxurfgq6wrpxg2qdx3t6wm7ng8xwr26h47kxa8xhd20cr5qqz0wzfc",
+          "closedEpoch": 669,
+          "percentage": 74.017298,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "actionId": "gov_action1znt2fr0chyye50nj0cdld2dvdjg3xsdfvq0fr37n43uehlvfkqdsqjnuq3n",
+          "closedEpoch": 669,
+          "percentage": 67.432935,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "actionId": "gov_action1wpjynage9uu4rg7rev2g2g2u0spvj5g3fe6lqq286m3dl5tdv47sqhysy4u",
+          "closedEpoch": 671,
+          "percentage": 56.123541,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "actionId": "gov_action18q2lm853dj8aavxlme2ksc85vq9amxqlzxnkkzlmdvcwm7d9a9rsq0uj9yz",
+          "closedEpoch": 675,
+          "percentage": 73.21817,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "actionId": "gov_action1ddqf0puqav2lg3uxx2dnnj287hlnw93yvnkyj37ul764myfe4hrsq7exfux",
+          "closedEpoch": 675,
+          "percentage": 66.510954,
+          "denominator": "epoch_snapshot"
+        }
+      ],
+      "rollingAverage": [
+        {
+          "epoch": 667,
+          "percentage": 64.807528,
+          "actionCount": 1,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "epoch": 668,
+          "percentage": 66.482687,
+          "actionCount": 2,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "epoch": 669,
+          "percentage": 69.86935966666667,
+          "actionCount": 3,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "epoch": 670,
+          "percentage": 69.86935966666667,
+          "actionCount": 3,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "epoch": 671,
+          "percentage": 66.432905,
+          "actionCount": 4,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "epoch": 672,
+          "percentage": 66.432905,
+          "actionCount": 4,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "epoch": 673,
+          "percentage": 66.432905,
+          "actionCount": 4,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "epoch": 674,
+          "percentage": 65.85792466666668,
+          "actionCount": 3,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "epoch": 675,
+          "percentage": 65.28422166666667,
+          "actionCount": 3,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        },
+        {
+          "epoch": 676,
+          "percentage": 65.28422166666667,
+          "actionCount": 3,
+          "windowEpochs": 6,
+          "denominator": "epoch_snapshot"
+        }
+      ]
+    },
+    "registeredStake": {
+      "source": "Cardano gateway / drep-distribution",
+      "status": "complete",
+      "onRecordFromEpoch": 507,
+      "latestEpoch": 676,
+      "updatedAt": "2026-12-26T12:07:12.000Z",
+      "points": [
+        {
+          "epoch": 667,
+          "lovelace": "5420529464499750"
+        },
+        {
+          "epoch": 668,
+          "lovelace": "5421066794008372"
+        },
+        {
+          "epoch": 669,
+          "lovelace": "5416616888155465"
+        },
+        {
+          "epoch": 670,
+          "lovelace": "5435581508078954"
+        },
+        {
+          "epoch": 671,
+          "lovelace": "5445284023929087"
+        },
+        {
+          "epoch": 672,
+          "lovelace": "5449854320308743"
+        },
+        {
+          "epoch": 673,
+          "lovelace": "5454366926335748"
+        },
+        {
+          "epoch": 674,
+          "lovelace": "5439047479934505"
+        },
+        {
+          "epoch": 675,
+          "lovelace": "5439329917986580"
+        },
+        {
+          "epoch": 676,
+          "lovelace": "4892455066788962"
+        }
+      ]
+    }
+  },
+  "governance-actions": {
+    "network": "mainnet",
+    "chainEpoch": 676,
+    "period": {
+      "from": 667,
+      "to": 676,
+      "requestedTo": 676,
+      "clamped": false,
+      "horizonSource": "chain"
+    },
+    "actions": {
+      "source": {
+        "name": "Cardano gateway / proposals",
+        "latestEpoch": 676,
+        "readAt": "2026-12-26T12:02:35.000Z",
+        "readAtKind": "record_update"
+      },
+      "onRecordFrom": 507,
+      "data": {
+        "throughEpoch": 676,
+        "submitted": [
+          {
+            "epoch": 667,
+            "types": [
+              {
+                "type": "treasury-withdrawal",
+                "count": 0
+              },
+              {
+                "type": "parameter-change",
+                "count": 0
+              },
+              {
+                "type": "hard-fork",
+                "count": 0
+              },
+              {
+                "type": "committee-update",
+                "count": 0
+              },
+              {
+                "type": "new-constitution",
+                "count": 0
+              },
+              {
+                "type": "no-confidence",
+                "count": 0
+              },
+              {
+                "type": "info",
+                "count": 0
+              }
+            ]
+          },
+          {
+            "epoch": 668,
+            "types": [
+              {
+                "type": "treasury-withdrawal",
+                "count": 2
+              },
+              {
+                "type": "parameter-change",
+                "count": 0
+              },
+              {
+                "type": "hard-fork",
+                "count": 0
+              },
+              {
+                "type": "committee-update",
+                "count": 0
+              },
+              {
+                "type": "new-constitution",
+                "count": 0
+              },
+              {
+                "type": "no-confidence",
+                "count": 0
+              },
+              {
+                "type": "info",
+                "count": 0
+              }
+            ]
+          },
+          {
+            "epoch": 669,
+            "types": [
+              {
+                "type": "treasury-withdrawal",
+                "count": 0
+              },
+              {
+                "type": "parameter-change",
+                "count": 0
+              },
+              {
+                "type": "hard-fork",
+                "count": 0
+              },
+              {
+                "type": "committee-update",
+                "count": 0
+              },
+              {
+                "type": "new-constitution",
+                "count": 0
+              },
+              {
+                "type": "no-confidence",
+                "count": 0
+              },
+              {
+                "type": "info",
+                "count": 0
+              }
+            ]
+          },
+          {
+            "epoch": 670,
+            "types": [
+              {
+                "type": "treasury-withdrawal",
+                "count": 2
+              },
+              {
+                "type": "parameter-change",
+                "count": 0
+              },
+              {
+                "type": "hard-fork",
+                "count": 0
+              },
+              {
+                "type": "committee-update",
+                "count": 0
+              },
+              {
+                "type": "new-constitution",
+                "count": 0
+              },
+              {
+                "type": "no-confidence",
+                "count": 0
+              },
+              {
+                "type": "info",
+                "count": 0
+              }
+            ]
+          },
+          {
+            "epoch": 671,
+            "types": [
+              {
+                "type": "treasury-withdrawal",
+                "count": 0
+              },
+              {
+                "type": "parameter-change",
+                "count": 0
+              },
+              {
+                "type": "hard-fork",
+                "count": 0
+              },
+              {
+                "type": "committee-update",
+                "count": 0
+              },
+              {
+                "type": "new-constitution",
+                "count": 0
+              },
+              {
+                "type": "no-confidence",
+                "count": 0
+              },
+              {
+                "type": "info",
+                "count": 0
+              }
+            ]
+          },
+          {
+            "epoch": 672,
+            "types": [
+              {
+                "type": "treasury-withdrawal",
+                "count": 0
+              },
+              {
+                "type": "parameter-change",
+                "count": 0
+              },
+              {
+                "type": "hard-fork",
+                "count": 0
+              },
+              {
+                "type": "committee-update",
+                "count": 0
+              },
+              {
+                "type": "new-constitution",
+                "count": 0
+              },
+              {
+                "type": "no-confidence",
+                "count": 0
+              },
+              {
+                "type": "info",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "epoch": 673,
+            "types": [
+              {
+                "type": "treasury-withdrawal",
+                "count": 0
+              },
+              {
+                "type": "parameter-change",
+                "count": 0
+              },
+              {
+                "type": "hard-fork",
+                "count": 0
+              },
+              {
+                "type": "committee-update",
+                "count": 0
+              },
+              {
+                "type": "new-constitution",
+                "count": 0
+              },
+              {
+                "type": "no-confidence",
+                "count": 0
+              },
+              {
+                "type": "info",
+                "count": 0
+              }
+            ]
+          },
+          {
+            "epoch": 674,
+            "types": [
+              {
+                "type": "treasury-withdrawal",
+                "count": 0
+              },
+              {
+                "type": "parameter-change",
+                "count": 0
+              },
+              {
+                "type": "hard-fork",
+                "count": 0
+              },
+              {
+                "type": "committee-update",
+                "count": 0
+              },
+              {
+                "type": "new-constitution",
+                "count": 0
+              },
+              {
+                "type": "no-confidence",
+                "count": 0
+              },
+              {
+                "type": "info",
+                "count": 0
+              }
+            ]
+          },
+          {
+            "epoch": 675,
+            "types": [
+              {
+                "type": "treasury-withdrawal",
+                "count": 1
+              },
+              {
+                "type": "parameter-change",
+                "count": 0
+              },
+              {
+                "type": "hard-fork",
+                "count": 0
+              },
+              {
+                "type": "committee-update",
+                "count": 0
+              },
+              {
+                "type": "new-constitution",
+                "count": 1
+              },
+              {
+                "type": "no-confidence",
+                "count": 0
+              },
+              {
+                "type": "info",
+                "count": 0
+              }
+            ]
+          },
+          {
+            "epoch": 676,
+            "types": [
+              {
+                "type": "treasury-withdrawal",
+                "count": 0
+              },
+              {
+                "type": "parameter-change",
+                "count": 0
+              },
+              {
+                "type": "hard-fork",
+                "count": 0
+              },
+              {
+                "type": "committee-update",
+                "count": 0
+              },
+              {
+                "type": "new-constitution",
+                "count": 0
+              },
+              {
+                "type": "no-confidence",
+                "count": 0
+              },
+              {
+                "type": "info",
+                "count": 0
+              }
+            ]
+          }
+        ],
+        "outcomes": [
+          {
+            "type": "treasury-withdrawal",
+            "submitted": 5,
+            "enacted": 0,
+            "expired": 2,
+            "dropped": 0,
+            "live": 3
+          },
+          {
+            "type": "parameter-change",
+            "submitted": 0,
+            "enacted": 0,
+            "expired": 0,
+            "dropped": 0,
+            "live": 0
+          },
+          {
+            "type": "hard-fork",
+            "submitted": 0,
+            "enacted": 0,
+            "expired": 0,
+            "dropped": 0,
+            "live": 0
+          },
+          {
+            "type": "committee-update",
+            "submitted": 0,
+            "enacted": 0,
+            "expired": 0,
+            "dropped": 0,
+            "live": 0
+          },
+          {
+            "type": "new-constitution",
+            "submitted": 1,
+            "enacted": 0,
+            "expired": 0,
+            "dropped": 0,
+            "live": 1
+          },
+          {
+            "type": "no-confidence",
+            "submitted": 0,
+            "enacted": 0,
+            "expired": 0,
+            "dropped": 0,
+            "live": 0
+          },
+          {
+            "type": "info",
+            "submitted": 1,
+            "enacted": 0,
+            "expired": 0,
+            "dropped": 0,
+            "live": 1
+          }
+        ],
+        "inVoting": [
+          {
+            "epoch": 667,
+            "count": 4
+          },
+          {
+            "epoch": 668,
+            "count": 5
+          },
+          {
+            "epoch": 669,
+            "count": 3
+          },
+          {
+            "epoch": 670,
+            "count": 5
+          },
+          {
+            "epoch": 671,
+            "count": 4
+          },
+          {
+            "epoch": 672,
+            "count": 5
+          },
+          {
+            "epoch": 673,
+            "count": 5
+          },
+          {
+            "epoch": 674,
+            "count": 5
+          },
+          {
+            "epoch": 675,
+            "count": 5
+          },
+          {
+            "epoch": 676,
+            "count": 5
+          }
+        ],
+        "timing": {
+          "actions": [],
+          "overall": {
+            "count": 0,
+            "epochsToRatification": null,
+            "epochsToEnactment": null
+          },
+          "byType": [
+            {
+              "count": 0,
+              "epochsToRatification": null,
+              "epochsToEnactment": null,
+              "type": "treasury-withdrawal",
+              "canEnact": true
+            },
+            {
+              "count": 0,
+              "epochsToRatification": null,
+              "epochsToEnactment": null,
+              "type": "parameter-change",
+              "canEnact": true
+            },
+            {
+              "count": 0,
+              "epochsToRatification": null,
+              "epochsToEnactment": null,
+              "type": "hard-fork",
+              "canEnact": true
+            },
+            {
+              "count": 0,
+              "epochsToRatification": null,
+              "epochsToEnactment": null,
+              "type": "committee-update",
+              "canEnact": true
+            },
+            {
+              "count": 0,
+              "epochsToRatification": null,
+              "epochsToEnactment": null,
+              "type": "new-constitution",
+              "canEnact": true
+            },
+            {
+              "count": 0,
+              "epochsToRatification": null,
+              "epochsToEnactment": null,
+              "type": "no-confidence",
+              "canEnact": true
+            },
+            {
+              "count": 0,
+              "epochsToRatification": null,
+              "epochsToEnactment": null,
+              "type": "info",
+              "canEnact": false
+            }
+          ]
+        },
+        "keyFigures": {
+          "submittedInPeriod": 7,
+          "submittedSince507": 169,
+          "inVotingNow": 5,
+          "treasuryWithdrawalsInVotingNow": 3,
+          "nowEpoch": 676,
+          "enactedInPeriod": 0,
+          "votingClosedInPeriod": 6,
+          "medianEpochsToEnactment": null
+        }
+      },
+      "reasons": [],
+      "status": "complete"
+    },
+    "depositsLocked": {
+      "source": {
+        "name": "Cardano gateway / treasury",
+        "latestEpoch": 676,
+        "readAt": "2026-12-26T12:07:12.000Z",
+        "readAtKind": "record_update"
+      },
+      "onRecordFrom": 507,
+      "data": [
+        {
+          "epoch": 667,
+          "amount": "400000000000"
+        },
+        {
+          "epoch": 668,
+          "amount": "400000000000"
+        },
+        {
+          "epoch": 669,
+          "amount": "500000000000"
+        },
+        {
+          "epoch": 670,
+          "amount": "300000000000"
+        },
+        {
+          "epoch": 671,
+          "amount": "500000000000"
+        },
+        {
+          "epoch": 672,
+          "amount": "400000000000"
+        },
+        {
+          "epoch": 673,
+          "amount": "500000000000"
+        },
+        {
+          "epoch": 674,
+          "amount": "500000000000"
+        },
+        {
+          "epoch": 675,
+          "amount": "500000000000"
+        },
+        {
+          "epoch": 676,
+          "amount": "500000000000"
+        }
+      ],
+      "reasons": [],
+      "status": "complete"
+    }
+  },
+  "voting-bodies": {
+    "period": {
+      "from": 667,
+      "to": 676
+    },
+    "chainEpoch": 676,
+    "closedActions": 6,
+    "votesByType": {
+      "source": "Cardano gateway / proposal tallies",
+      "status": "complete",
+      "onRecordFromEpoch": 514,
+      "latestEpoch": 676,
+      "updatedAt": "2026-12-26T12:02:35.000Z",
+      "points": [
+        {
+          "type": "treasury_withdrawals",
+          "body": "drep",
+          "closedActions": 5,
+          "eligibleActions": 5,
+          "votedActions": 5,
+          "sharesRecorded": 5,
+          "turnoutRecorded": 5,
+          "yes": 28.158257,
+          "no": 47.26028,
+          "abstain": 24.581461,
+          "turnout": 81.527129
+        },
+        {
+          "type": "treasury_withdrawals",
+          "body": "committee",
+          "closedActions": 5,
+          "eligibleActions": 5,
+          "votedActions": 5,
+          "sharesRecorded": 5,
+          "turnoutRecorded": 5,
+          "yes": 43.333333,
+          "no": 56.666666,
+          "abstain": 0,
+          "turnout": 71.428571
+        },
+        {
+          "type": "info_action",
+          "body": "drep",
+          "closedActions": 1,
+          "eligibleActions": 1,
+          "votedActions": 1,
+          "sharesRecorded": 1,
+          "turnoutRecorded": 1,
+          "yes": 21.781775,
+          "no": 0.090383,
+          "abstain": 78.12784,
+          "turnout": 65.228622
+        },
+        {
+          "type": "info_action",
+          "body": "spo",
+          "closedActions": 1,
+          "eligibleActions": 1,
+          "votedActions": 1,
+          "sharesRecorded": 1,
+          "turnoutRecorded": 1,
+          "yes": 63.039697,
+          "no": 20.013027,
+          "abstain": 16.947275,
+          "turnout": 0.053384
+        },
+        {
+          "type": "info_action",
+          "body": "committee",
+          "closedActions": 1,
+          "eligibleActions": 1,
+          "votedActions": 1,
+          "sharesRecorded": 1,
+          "turnoutRecorded": 1,
+          "yes": 66.666666,
+          "no": 0,
+          "abstain": 33.333333,
+          "turnout": 42.857142
+        },
+        {
+          "type": "no_confidence",
+          "body": "drep",
+          "closedActions": 0,
+          "eligibleActions": 0,
+          "votedActions": 0,
+          "sharesRecorded": 0,
+          "turnoutRecorded": 0,
+          "yes": null,
+          "no": null,
+          "abstain": null,
+          "turnout": null
+        },
+        {
+          "type": "no_confidence",
+          "body": "spo",
+          "closedActions": 0,
+          "eligibleActions": 0,
+          "votedActions": 0,
+          "sharesRecorded": 0,
+          "turnoutRecorded": 0,
+          "yes": null,
+          "no": null,
+          "abstain": null,
+          "turnout": null
+        },
+        {
+          "type": "new_committee",
+          "body": "drep",
+          "closedActions": 0,
+          "eligibleActions": 0,
+          "votedActions": 0,
+          "sharesRecorded": 0,
+          "turnoutRecorded": 0,
+          "yes": null,
+          "no": null,
+          "abstain": null,
+          "turnout": null
+        },
+        {
+          "type": "new_committee",
+          "body": "spo",
+          "closedActions": 0,
+          "eligibleActions": 0,
+          "votedActions": 0,
+          "sharesRecorded": 0,
+          "turnoutRecorded": 0,
+          "yes": null,
+          "no": null,
+          "abstain": null,
+          "turnout": null
+        },
+        {
+          "type": "new_constitution",
+          "body": "drep",
+          "closedActions": 0,
+          "eligibleActions": 0,
+          "votedActions": 0,
+          "sharesRecorded": 0,
+          "turnoutRecorded": 0,
+          "yes": null,
+          "no": null,
+          "abstain": null,
+          "turnout": null
+        },
+        {
+          "type": "new_constitution",
+          "body": "committee",
+          "closedActions": 0,
+          "eligibleActions": 0,
+          "votedActions": 0,
+          "sharesRecorded": 0,
+          "turnoutRecorded": 0,
+          "yes": null,
+          "no": null,
+          "abstain": null,
+          "turnout": null
+        },
+        {
+          "type": "hard_fork_initiation",
+          "body": "drep",
+          "closedActions": 0,
+          "eligibleActions": 0,
+          "votedActions": 0,
+          "sharesRecorded": 0,
+          "turnoutRecorded": 0,
+          "yes": null,
+          "no": null,
+          "abstain": null,
+          "turnout": null
+        },
+        {
+          "type": "hard_fork_initiation",
+          "body": "spo",
+          "closedActions": 0,
+          "eligibleActions": 0,
+          "votedActions": 0,
+          "sharesRecorded": 0,
+          "turnoutRecorded": 0,
+          "yes": null,
+          "no": null,
+          "abstain": null,
+          "turnout": null
+        },
+        {
+          "type": "hard_fork_initiation",
+          "body": "committee",
+          "closedActions": 0,
+          "eligibleActions": 0,
+          "votedActions": 0,
+          "sharesRecorded": 0,
+          "turnoutRecorded": 0,
+          "yes": null,
+          "no": null,
+          "abstain": null,
+          "turnout": null
+        },
+        {
+          "type": "parameter_change",
+          "body": "drep",
+          "closedActions": 0,
+          "eligibleActions": 0,
+          "votedActions": 0,
+          "sharesRecorded": 0,
+          "turnoutRecorded": 0,
+          "yes": null,
+          "no": null,
+          "abstain": null,
+          "turnout": null
+        },
+        {
+          "type": "parameter_change",
+          "body": "committee",
+          "closedActions": 0,
+          "eligibleActions": 0,
+          "votedActions": 0,
+          "sharesRecorded": 0,
+          "turnoutRecorded": 0,
+          "yes": null,
+          "no": null,
+          "abstain": null,
+          "turnout": null
+        }
+      ]
+    },
+    "turnout": {
+      "source": "Cardano gateway / proposal tallies and committee",
+      "status": "complete",
+      "onRecordFromEpoch": 514,
+      "latestEpoch": 676,
+      "updatedAt": "2026-12-26T12:02:35.000Z",
+      "points": [
+        {
+          "actionId": "gov_action1dmwlfuwm45r0x2d2d96r2kwyjv9hk6ylzmq8xpsay2xecesn6xwqqdlv55z",
+          "closedEpoch": 668,
+          "type": "treasury_withdrawals",
+          "body": "drep",
+          "yes": 0.541939,
+          "no": 77.359025,
+          "abstain": 22.099035,
+          "turnout": 79.666007,
+          "threshold": 67,
+          "denominator": "epoch_snapshot",
+          "reasons": []
+        },
+        {
+          "actionId": "gov_action1dmwlfuwm45r0x2d2d96r2kwyjv9hk6ylzmq8xpsay2xecesn6xwqqdlv55z",
+          "closedEpoch": 668,
+          "type": "treasury_withdrawals",
+          "body": "committee",
+          "yes": 0,
+          "no": 100,
+          "abstain": 0,
+          "turnout": 42.857142,
+          "threshold": 66.66666666666666,
+          "denominator": "seats",
+          "reasons": []
+        },
+        {
+          "actionId": "gov_action1wfy3vzxurfgq6wrpxg2qdx3t6wm7ng8xwr26h47kxa8xhd20cr5qqz0wzfc",
+          "closedEpoch": 669,
+          "type": "treasury_withdrawals",
+          "body": "drep",
+          "yes": 45.1582,
+          "no": 43.578306,
+          "abstain": 11.263492,
+          "turnout": 85.774396,
+          "threshold": 67,
+          "denominator": "epoch_snapshot",
+          "reasons": []
+        },
+        {
+          "actionId": "gov_action1wfy3vzxurfgq6wrpxg2qdx3t6wm7ng8xwr26h47kxa8xhd20cr5qqz0wzfc",
+          "closedEpoch": 669,
+          "type": "treasury_withdrawals",
+          "body": "committee",
+          "yes": 100,
+          "no": 0,
+          "abstain": 0,
+          "turnout": 71.428571,
+          "threshold": 66.66666666666666,
+          "denominator": "seats",
+          "reasons": []
+        },
+        {
+          "actionId": "gov_action1znt2fr0chyye50nj0cdld2dvdjg3xsdfvq0fr37n43uehlvfkqdsqjnuq3n",
+          "closedEpoch": 669,
+          "type": "treasury_withdrawals",
+          "body": "drep",
+          "yes": 4.178141,
+          "no": 59.99716,
+          "abstain": 35.824698,
+          "turnout": 78.144156,
+          "threshold": 67,
+          "denominator": "epoch_snapshot",
+          "reasons": []
+        },
+        {
+          "actionId": "gov_action1znt2fr0chyye50nj0cdld2dvdjg3xsdfvq0fr37n43uehlvfkqdsqjnuq3n",
+          "closedEpoch": 669,
+          "type": "treasury_withdrawals",
+          "body": "committee",
+          "yes": 0,
+          "no": 100,
+          "abstain": 0,
+          "turnout": 71.428571,
+          "threshold": 66.66666666666666,
+          "denominator": "seats",
+          "reasons": []
+        },
+        {
+          "actionId": "gov_action1wpjynage9uu4rg7rev2g2g2u0spvj5g3fe6lqq286m3dl5tdv47sqhysy4u",
+          "closedEpoch": 671,
+          "type": "info_action",
+          "body": "drep",
+          "yes": 21.781775,
+          "no": 0.090383,
+          "abstain": 78.12784,
+          "turnout": 65.228622,
+          "threshold": null,
+          "denominator": "epoch_snapshot",
+          "reasons": []
+        },
+        {
+          "actionId": "gov_action1wpjynage9uu4rg7rev2g2g2u0spvj5g3fe6lqq286m3dl5tdv47sqhysy4u",
+          "closedEpoch": 671,
+          "type": "info_action",
+          "body": "spo",
+          "yes": 63.039697,
+          "no": 20.013027,
+          "abstain": 16.947275,
+          "turnout": 0.053384,
+          "threshold": null,
+          "denominator": "epoch_snapshot",
+          "reasons": []
+        },
+        {
+          "actionId": "gov_action1wpjynage9uu4rg7rev2g2g2u0spvj5g3fe6lqq286m3dl5tdv47sqhysy4u",
+          "closedEpoch": 671,
+          "type": "info_action",
+          "body": "committee",
+          "yes": 66.666666,
+          "no": 0,
+          "abstain": 33.333333,
+          "turnout": 42.857142,
+          "threshold": null,
+          "denominator": "seats",
+          "reasons": []
+        },
+        {
+          "actionId": "gov_action18q2lm853dj8aavxlme2ksc85vq9amxqlzxnkkzlmdvcwm7d9a9rsq0uj9yz",
+          "closedEpoch": 675,
+          "type": "treasury_withdrawals",
+          "body": "drep",
+          "yes": 10.324073,
+          "no": 52.733221,
+          "abstain": 36.942704,
+          "turnout": 85.962897,
+          "threshold": 67,
+          "denominator": "epoch_snapshot",
+          "reasons": []
+        },
+        {
+          "actionId": "gov_action18q2lm853dj8aavxlme2ksc85vq9amxqlzxnkkzlmdvcwm7d9a9rsq0uj9yz",
+          "closedEpoch": 675,
+          "type": "treasury_withdrawals",
+          "body": "committee",
+          "yes": 83.333333,
+          "no": 16.666666,
+          "abstain": 0,
+          "turnout": 85.714285,
+          "threshold": 66.66666666666666,
+          "denominator": "seats",
+          "reasons": []
+        },
+        {
+          "actionId": "gov_action1ddqf0puqav2lg3uxx2dnnj287hlnw93yvnkyj37ul764myfe4hrsq7exfux",
+          "closedEpoch": 675,
+          "type": "treasury_withdrawals",
+          "body": "drep",
+          "yes": 80.588932,
+          "no": 2.633688,
+          "abstain": 16.777378,
+          "turnout": 78.088188,
+          "threshold": 67,
+          "denominator": "epoch_snapshot",
+          "reasons": []
+        },
+        {
+          "actionId": "gov_action1ddqf0puqav2lg3uxx2dnnj287hlnw93yvnkyj37ul764myfe4hrsq7exfux",
+          "closedEpoch": 675,
+          "type": "treasury_withdrawals",
+          "body": "committee",
+          "yes": 33.333333,
+          "no": 66.666666,
+          "abstain": 0,
+          "turnout": 85.714285,
+          "threshold": 66.66666666666666,
+          "denominator": "seats",
+          "reasons": []
+        }
+      ]
+    },
+    "committee": {
+      "source": "Cardano gateway / committee / exact-epoch protocol parameters",
+      "status": "unavailable",
+      "onRecordFromEpoch": null,
+      "latestEpoch": null,
+      "updatedAt": null,
+      "points": []
+    },
+    "coverage": {
+      "poolSnapshotsFromEpoch": 668
+    }
+  },
+  "treasury": {
+    "network": "mainnet",
+    "chainEpoch": 676,
+    "period": {
+      "from": 667,
+      "to": 676,
+      "requestedTo": 676,
+      "clamped": false,
+      "horizonSource": "chain"
+    },
+    "pots": {
+      "status": "complete",
+      "source": {
+        "name": "Cardano gateway / treasury",
+        "readAtKind": "record_update",
+        "latestEpoch": 676,
+        "readAt": "2026-12-26T12:07:12.000Z"
+      },
+      "onRecordFrom": null,
+      "data": [
+        {
+          "epoch": 667,
+          "balance": "1423162697977825",
+          "reserves": "6009899941008923",
+          "fees": "60379805796",
+          "depositsStake": "4365776000000",
+          "depositsDrep": "525500000000",
+          "depositsProposal": "400000000000"
+        },
+        {
+          "epoch": 668,
+          "balance": "1426715411368631",
+          "reserves": "6000338611828560",
+          "fees": "47546946524",
+          "depositsStake": "4365694000000",
+          "depositsDrep": "525000000000",
+          "depositsProposal": "400000000000"
+        },
+        {
+          "epoch": 669,
+          "balance": "1430319760013470",
+          "reserves": "5990576295287419",
+          "fees": "46663719850",
+          "depositsStake": "4364144000000",
+          "depositsDrep": "525500000000",
+          "depositsProposal": "500000000000"
+        },
+        {
+          "epoch": 670,
+          "balance": "1433845938623351",
+          "reserves": "5981026042881015",
+          "fees": "37389038600",
+          "depositsStake": "4363782000000",
+          "depositsDrep": "526000000000",
+          "depositsProposal": "300000000000"
+        },
+        {
+          "epoch": 671,
+          "balance": "1437435745000645",
+          "reserves": "5971334430488199",
+          "fees": "38034839238",
+          "depositsStake": "4362304000000",
+          "depositsDrep": "524000000000",
+          "depositsProposal": "500000000000"
+        },
+        {
+          "epoch": 672,
+          "balance": "1440992647105936",
+          "reserves": "5961733944308083",
+          "fees": "61201917509",
+          "depositsStake": "4360522000000",
+          "depositsDrep": "523000000000",
+          "depositsProposal": "400000000000"
+        },
+        {
+          "epoch": 673,
+          "balance": "1444573004369402",
+          "reserves": "5952083199681037",
+          "fees": "40047326179",
+          "depositsStake": "4359208000000",
+          "depositsDrep": "523000000000",
+          "depositsProposal": "500000000000"
+        },
+        {
+          "epoch": 674,
+          "balance": "1448126491516714",
+          "reserves": "5942481878656642",
+          "fees": "39772323797",
+          "depositsStake": "4357648000000",
+          "depositsDrep": "524000000000",
+          "depositsProposal": "500000000000"
+        },
+        {
+          "epoch": 675,
+          "balance": "1451661430493794",
+          "reserves": "5932982450630099",
+          "fees": "35112195317",
+          "depositsStake": "4355878000000",
+          "depositsDrep": "523500000000",
+          "depositsProposal": "500000000000"
+        },
+        {
+          "epoch": 676,
+          "balance": "1455231756466006",
+          "reserves": "5923330043281137",
+          "fees": "45168606015",
+          "depositsStake": "4355052000000",
+          "depositsDrep": "522500000000",
+          "depositsProposal": "500000000000"
+        }
+      ],
+      "reasons": []
+    },
+    "income": {
+      "data": [
+        {
+          "epoch": 667,
+          "fromFees": "12103163470",
+          "fromReserves": "3540610227336",
+          "derived": true,
+          "donations": "0",
+          "potTransfers": "0",
+          "complete": true
+        },
+        {
+          "epoch": 668,
+          "fromFees": "9531788964",
+          "fromReserves": "3594816855875",
+          "derived": true,
+          "donations": "0",
+          "potTransfers": "0",
+          "complete": true
+        },
+        {
+          "epoch": 669,
+          "fromFees": "9350955323",
+          "fromReserves": "3516827654558",
+          "derived": true,
+          "donations": "0",
+          "potTransfers": "0",
+          "complete": true
+        },
+        {
+          "epoch": 670,
+          "fromFees": "7493816275",
+          "fromReserves": "3582312561019",
+          "derived": true,
+          "donations": "0",
+          "potTransfers": "0",
+          "complete": true
+        },
+        {
+          "epoch": 671,
+          "fromFees": "7627758306",
+          "fromReserves": "3549182246985",
+          "derived": true,
+          "donations": "92100000",
+          "potTransfers": "0",
+          "complete": true
+        },
+        {
+          "epoch": 672,
+          "fromFees": "12279639344",
+          "fromReserves": "3568077624122",
+          "derived": true,
+          "donations": "0",
+          "potTransfers": "0",
+          "complete": true
+        },
+        {
+          "epoch": 673,
+          "fromFees": "8033807386",
+          "fromReserves": "3545453339926",
+          "derived": true,
+          "donations": "0",
+          "potTransfers": "0",
+          "complete": true
+        },
+        {
+          "epoch": 674,
+          "fromFees": "7996561645",
+          "fromReserves": "3526942415435",
+          "derived": true,
+          "donations": "0",
+          "potTransfers": "0",
+          "complete": true
+        },
+        {
+          "epoch": 675,
+          "fromFees": "7045308594",
+          "fromReserves": "3563280663618",
+          "derived": true,
+          "donations": "0",
+          "potTransfers": "0",
+          "complete": true
+        }
+      ],
+      "status": "partial",
+      "source": {
+        "name": "Cardano gateway / treasury flow",
+        "latestEpoch": 675,
+        "readAt": "2026-12-26T12:07:12.000Z",
+        "readAtKind": "record_update"
+      },
+      "onRecordFrom": null,
+      "reasons": ["current_epoch_not_closed"]
+    },
+    "donations": {
+      "status": "partial",
+      "source": {
+        "name": "Cardano gateway / treasury donations",
+        "latestEpoch": 676,
+        "readAt": "2026-12-26T12:07:12.000Z",
+        "readAtKind": "record_update"
+      },
+      "onRecordFrom": null,
+      "reasons": [
+        "donation_history_unverified",
+        "unreturned_deposits_unavailable"
+      ],
+      "data": {
+        "series": [
+          {
+            "epoch": 671,
+            "amount": "92100000"
+          }
+        ],
+        "rows": [
+          {
+            "epoch": 671,
+            "reference": "564eee7a971fddb7b6754127a497253e016dea6c4d7d038ae796e2146e5f3b6a",
+            "transaction": "564eee7a971fddb7b6754127a497253e016dea6c4d7d038ae796e2146e5f3b6a",
+            "occurredAt": "2026-12-03T01:56:03Z",
+            "amount": "92100000",
+            "kind": "donation",
+            "depositKind": null,
+            "payingAddresses": null,
+            "wallets": []
+          }
+        ]
+      }
+    },
+    "out": {
+      "data": [
+        {
+          "epoch": 667,
+          "paid": "0",
+          "unpaid": "0",
+          "legacyTreasuryRewards": "0",
+          "enacted": null
+        },
+        {
+          "epoch": 668,
+          "paid": "0",
+          "unpaid": "0",
+          "legacyTreasuryRewards": "0",
+          "enacted": null
+        },
+        {
+          "epoch": 669,
+          "paid": "0",
+          "unpaid": "0",
+          "legacyTreasuryRewards": "0",
+          "enacted": null
+        },
+        {
+          "epoch": 670,
+          "paid": "0",
+          "unpaid": "0",
+          "legacyTreasuryRewards": "0",
+          "enacted": null
+        },
+        {
+          "epoch": 671,
+          "paid": "0",
+          "unpaid": "0",
+          "legacyTreasuryRewards": "0",
+          "enacted": null
+        },
+        {
+          "epoch": 672,
+          "paid": "0",
+          "unpaid": "0",
+          "legacyTreasuryRewards": "0",
+          "enacted": null
+        },
+        {
+          "epoch": 673,
+          "paid": "0",
+          "unpaid": "0",
+          "legacyTreasuryRewards": "0",
+          "enacted": null
+        },
+        {
+          "epoch": 674,
+          "paid": "0",
+          "unpaid": "0",
+          "legacyTreasuryRewards": "0",
+          "enacted": null
+        },
+        {
+          "epoch": 675,
+          "paid": "0",
+          "unpaid": "0",
+          "legacyTreasuryRewards": "0",
+          "enacted": null
+        }
+      ],
+      "status": "partial",
+      "source": {
+        "name": "Cardano gateway / treasury flow",
+        "latestEpoch": 675,
+        "readAt": "2026-12-26T12:07:12.000Z",
+        "readAtKind": "record_update"
+      },
+      "onRecordFrom": null,
+      "reasons": ["current_epoch_not_closed"]
+    },
+    "withdrawals": {
+      "status": "complete",
+      "source": {
+        "name": "Cardano gateway / proposals",
+        "readAtKind": "record_update",
+        "latestEpoch": 676,
+        "readAt": "2026-12-26T12:07:12.000Z"
+      },
+      "onRecordFrom": 507,
+      "data": {
+        "series": [
+          {
+            "epoch": 667,
+            "amount": "0",
+            "count": 0,
+            "runningTotal": "804427136000000"
+          },
+          {
+            "epoch": 668,
+            "amount": "0",
+            "count": 0,
+            "runningTotal": "804427136000000"
+          },
+          {
+            "epoch": 669,
+            "amount": "0",
+            "count": 0,
+            "runningTotal": "804427136000000"
+          },
+          {
+            "epoch": 670,
+            "amount": "0",
+            "count": 0,
+            "runningTotal": "804427136000000"
+          },
+          {
+            "epoch": 671,
+            "amount": "0",
+            "count": 0,
+            "runningTotal": "804427136000000"
+          },
+          {
+            "epoch": 672,
+            "amount": "0",
+            "count": 0,
+            "runningTotal": "804427136000000"
+          },
+          {
+            "epoch": 673,
+            "amount": "0",
+            "count": 0,
+            "runningTotal": "804427136000000"
+          },
+          {
+            "epoch": 674,
+            "amount": "0",
+            "count": 0,
+            "runningTotal": "804427136000000"
+          },
+          {
+            "epoch": 675,
+            "amount": "0",
+            "count": 0,
+            "runningTotal": "804427136000000"
+          },
+          {
+            "epoch": 676,
+            "amount": "0",
+            "count": 0,
+            "runningTotal": "804427136000000"
+          }
+        ],
+        "period": {
+          "amount": "0",
+          "count": 0
+        },
+        "requested": {
+          "amount": "1111292900000000",
+          "count": 112
+        },
+        "enacted": {
+          "amount": "804427136000000",
+          "count": 70
+        },
+        "inVoting": {
+          "amount": "7354724000000",
+          "count": 3
+        },
+        "expired": {
+          "amount": "299511040000000",
+          "count": 39
+        },
+        "other": {
+          "amount": "0",
+          "count": 0
+        }
+      },
+      "reasons": []
+    },
+    "netChangeLimit": {
+      "status": "complete",
+      "source": {
+        "name": "curated Net Change Limit / Cardano gateway / proposals",
+        "readAtKind": "record_update",
+        "latestEpoch": 676,
+        "readAt": "2026-12-26T12:07:12.000Z"
+      },
+      "onRecordFrom": 613,
+      "data": {
+        "mark": "curated",
+        "amount": "500000000000000",
+        "firstEpoch": 613,
+        "lastEpoch": 713,
+        "infoAction": "a75645e0871f3dbb6207df867d9bd6a1a3a5befa40d68df6da651db4d6607fbf#0",
+        "url": "https://gov.tools/governance_actions/a75645e0871f3dbb6207df867d9bd6a1a3a5befa40d68df6da651db4d6607fbf#0",
+        "readAt": "2026-11-21",
+        "inForce": true,
+        "throughEpoch": 676,
+        "withdrawn": "457395629000000"
+      },
+      "reasons": []
+    },
+    "byGroup": {
+      "status": "complete",
+      "source": {
+        "name": "curated funding groups / Cardano gateway proposals",
+        "readAtKind": "record_update",
+        "latestEpoch": 676,
+        "readAt": "2026-12-26T12:07:12.000Z"
+      },
+      "onRecordFrom": 571,
+      "data": {
+        "groups": [
+          {
+            "slug": "alphagrowth",
+            "name": "AlphaGrowth",
+            "amount": "0",
+            "count": 0,
+            "sources": []
+          },
+          {
+            "slug": "amaru",
+            "name": "Amaru",
+            "amount": "0",
+            "count": 0,
+            "sources": []
+          },
+          {
+            "slug": "cardano-builder-dao",
+            "name": "Cardano Builder DAO",
+            "amount": "0",
+            "count": 0,
+            "sources": []
+          },
+          {
+            "slug": "intersect",
+            "name": "Intersect",
+            "amount": "0",
+            "count": 0,
+            "sources": [
+              {
+                "url": "koios",
+                "readAt": "2026-11-19"
+              }
+            ]
+          },
+          {
+            "slug": "pragma",
+            "name": "PRAGMA",
+            "amount": "0",
+            "count": 0,
+            "sources": []
+          }
+        ],
+        "noGroupLinked": {
+          "amount": "0",
+          "count": 0
+        },
+        "total": "0"
+      },
+      "reasons": []
+    },
+    "byRecipient": {
+      "status": "complete",
+      "source": {
+        "name": "treasury-funded entities (recipient ties) / Cardano gateway proposals",
+        "readAtKind": "record_update",
+        "latestEpoch": 676,
+        "readAt": "2026-12-26T12:07:12.000Z"
+      },
+      "onRecordFrom": 571,
+      "data": {
+        "recipients": [],
+        "sharedBetweenEntities": {
+          "amount": "0",
+          "count": 0
+        },
+        "noRecipientLinked": {
+          "amount": "0",
+          "count": 0
+        },
+        "total": "0"
+      },
+      "reasons": []
+    }
+  },
+  "metrics": {
+    "totalRegisteredDReps": 1044,
+    "totalActiveDReps": 247,
+    "totalRegisteredStakeAddresses": 275924,
+    "totalVotingPower": 14821285526.448523,
+    "votingPower": {
+      "delegatedToDReps": 4090105710.884432,
+      "alwaysAbstain": 10611288904.799404,
+      "alwaysNoConfidence": 119890910.764687,
+      "total": 14821285526.448523
+    },
+    "votingPowerConcentration": {
+      "top10": 53.151151,
+      "top25": 78.380443,
+      "top50": 92.717044,
+      "top100": 98.303449
+    },
+    "drepTurnout": {
+      "percentage": null,
+      "actionCount": 3,
+      "windowEpochs": 6,
+      "denominator": "epoch_snapshot",
+      "voteCount": 412,
+      "storedPowerVoteCount": 0,
+      "missingPowerVoteCount": 3
+    },
+    "epoch": 676,
+    "chainEpoch": 676,
+    "updatedAt": "2026-12-26T11:45:23.000Z",
+    "gatewayStale": false,
+    "totalLiveStake": 15599665352.814827,
+    "totalLiveStakeAsOf": "2026-12-26T11:03:46Z",
+    "totalLiveStakeAlwaysAbstainSnapshot": null,
+    "totalProposals": 169,
+    "liveProposals": 5,
+    "treasury": {
+      "balance": 1455231756.466006,
+      "epoch": 676,
+      "withdrawn": 804427136
+    }
+  }
+}

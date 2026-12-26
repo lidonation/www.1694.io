@@ -16,6 +16,7 @@ import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { inBatches } from '../common/in-batches';
 import { cachedChainEpoch } from '../governance/profile-metrics';
 import { GatewayActions } from '../governance/gateway-actions';
+import { drepIdAliases } from '../governance/timeline-aliases';
 import { HandleWarmup } from '../handles/handle-warmup';
 import {
   activityDelegationParameters,
@@ -505,7 +506,7 @@ export class ActivityService {
       chainEpoch,
       query.category ?? null,
       query.type ?? null,
-      query.drep ?? null,
+      query.drep ? drepIdAliases(query.drep) : null,
       query.action ?? null,
     ];
     const rows = await this.source.query<QueryResult[]>(sql, [
@@ -805,7 +806,7 @@ export class ActivityService {
         null,
         ['d'],
         null,
-        query.drep ?? null,
+        query.drep ? drepIdAliases(query.drep) : null,
         null,
         day,
         delegationRows(delegations),

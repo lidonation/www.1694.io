@@ -30,8 +30,8 @@ const PAGE_SIZE = 5;
 
 const annotations = { readOnly: true, untrustedContent: true } as const;
 const count = z.int().nonnegative();
-const registeredId = /^drep(_script)?1[02-9ac-hj-np-z]{51,53}$/;
-const automaticId = /^drep_always_(abstain|no_confidence)$/;
+export const registeredId = /^drep(_script)?1[02-9ac-hj-np-z]{51,53}$/;
+export const automaticId = /^drep_always_(abstain|no_confidence)$/;
 
 const nameFields = (
   row: Parameters<typeof drepName>[0],

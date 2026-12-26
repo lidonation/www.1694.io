@@ -20,7 +20,7 @@ const drepRoutes = {
 
 const text = (length: number) => '"\\\n\u0001'.repeat(length / 4);
 
-test('every tool is marked as untrusted content', () => {
+test('a tool that can return text from outside the team is marked as untrusted', () => {
   expect(catalogue.map(({ name, annotations }) => [name, annotations])).toEqual(
     [
       'search',
@@ -40,7 +40,22 @@ test('every tool is marked as untrusted content', () => {
       'list_notes',
       'get_note',
       'get_voter',
-    ].map((name) => [name, { readOnly: true, untrustedContent: true }]),
+      'get_constitution',
+      'get_cip1694_history',
+      'get_activity',
+      'get_governance_stats',
+      'get_project_status',
+    ].map((name) => [
+      name,
+      {
+        readOnly: true,
+        // Figures, and what the team wrote about its own site.
+        untrustedContent: ![
+          'get_governance_stats',
+          'get_project_status',
+        ].includes(name),
+      },
+    ]),
   );
 });
 

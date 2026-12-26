@@ -38,7 +38,7 @@ const count = z.int().nonnegative();
 const epoch = count.nullable();
 const optionalText = z.string().nullable();
 
-const idInput = z
+export const actionIdInput = z
   .string()
   .trim()
   .regex(
@@ -254,7 +254,7 @@ export const getGovernanceAction = defineTool({
   description:
     'Describes one Cardano governance action: title, type, status, the epochs of its life, the votes of each voting body against its threshold, and the start of the abstract, motivation and rationale its author wrote. Use search or list_governance_actions to find the ID.',
   annotations,
-  input: z.object({ id: idInput }),
+  input: z.object({ id: actionIdInput }),
   output: z.object({
     url: pageUrlSchema,
     id: z.string(),
@@ -426,7 +426,7 @@ export const getActionVotes = defineTool({
     'Lists who voted on one Cardano governance action, how, with how much voting power, and the start of the rationale they published, three per page. Covers one voting body at a time; most rationales it can read are of DReps. Name one voter in query to get more of their rationale.',
   annotations,
   input: z.object({
-    id: idInput,
+    id: actionIdInput,
     body: z
       .enum(bodies)
       .default('dreps')

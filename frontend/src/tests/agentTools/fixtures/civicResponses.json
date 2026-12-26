@@ -1,0 +1,1681 @@
+{
+  "constitution": {
+    "network": "mainnet",
+    "ledgerStatus": "matched",
+    "inForceVersionId": "2.4",
+    "ledgerConstitution": {
+      "anchor": {
+        "url": "ipfs://bafkreieyuknozbtewyurfqoagvplvykadn6a4u6wglupavdz46bbsnnl6e",
+        "hash": "b368bdad83c727bbfe86425575233fb914eb76d05d89497f7790cf007fd95f52"
+      },
+      "guardrailsScriptHash": "fa24fb305126805cf2164c161d852a0e7330cf988f1fe558cf7d4a64"
+    },
+    "versions": [
+      {
+        "id": "gov_action1ugpmu8760gh6rzvugdf4kk6ae34ylgtge4esrxac9a0rrxhfze2sq9a46cv",
+        "name": "Constitution proposed in epoch 675",
+        "status": "proposed",
+        "actionId": "gov_action1ugpmu8760gh6rzvugdf4kk6ae34ylgtge4esrxac9a0rrxhfze2sq9a46cv",
+        "transactionReference": "e203be1fda7a2fa1899c43535b5b5dcc6a4fa168cd73019bb82f5e319ae91655#0",
+        "submittedEpoch": 675,
+        "submittedAt": "2026-12-22T12:42:06.000Z",
+        "ratifiedEpoch": null,
+        "enteredForceEpoch": null,
+        "leftForceEpoch": null,
+        "expiryEpoch": 682,
+        "droppedEpoch": null,
+        "anchor": {
+          "url": "ipfs://bafkreiegaucyv3cvg7kleoc4aokdtq4wdosif32fqva2eg4kz4sknsjchi",
+          "hash": "0caef103dc5996c6308e1cceb3911825d480fa552676277ef66b7481faea7cc2"
+        },
+        "guardrailsScriptHash": "e623a8691d4dbff81fac6c1c231d0482f1f20a9e6afe4d021b104977"
+      },
+      {
+        "id": "2.4",
+        "name": "Cardano Constitution 2 (v2.4)",
+        "status": "in_force",
+        "actionId": "gov_action1jxne7hynfd7frcczwumd2eggps4kvy0msjztz9t0mutpy870ksgqqp6vp3p",
+        "transactionReference": "91a79f5c934b7c91e3027736d565080c2b6611fb8484b1156fdf16121fcfb410#0",
+        "submittedEpoch": 601,
+        "submittedAt": "2025-12-18T03:17:40.000Z",
+        "ratifiedEpoch": 608,
+        "enteredForceEpoch": 609,
+        "leftForceEpoch": null,
+        "expiryEpoch": 608,
+        "droppedEpoch": null,
+        "anchor": {
+          "url": "ipfs://bafkreieyuknozbtewyurfqoagvplvykadn6a4u6wglupavdz46bbsnnl6e",
+          "hash": "b368bdad83c727bbfe86425575233fb914eb76d05d89497f7790cf007fd95f52"
+        },
+        "guardrailsScriptHash": "fa24fb305126805cf2164c161d852a0e7330cf988f1fe558cf7d4a64"
+      },
+      {
+        "id": "2.3",
+        "name": "Constitution v2.3",
+        "status": "not_ratified",
+        "actionId": "gov_action1ezp0r9rgf4njx93p9uq7l3kjs9m739jm0ntf26vplcmucec4jc0qqxjlfrc",
+        "transactionReference": "c882f194684d672316212f01efc6d28177e8965b7cd6956981fe37cc6715961e#0",
+        "submittedEpoch": 586,
+        "submittedAt": "2025-10-03T13:28:05.000Z",
+        "ratifiedEpoch": null,
+        "enteredForceEpoch": null,
+        "leftForceEpoch": null,
+        "expiryEpoch": 593,
+        "droppedEpoch": 594,
+        "anchor": {
+          "url": "ipfs://bafkreibyaftvpujgjernbcj2rgrwg3fntsg37cxx5bdgpy4hyt4eki5r2e",
+          "hash": "9fc568bb8ae398ff2e9b1cf7ca459c3648f865338a70248dd753aea175b0d4d4"
+        },
+        "guardrailsScriptHash": "fa24fb305126805cf2164c161d852a0e7330cf988f1fe558cf7d4a64"
+      },
+      {
+        "id": "2.0",
+        "name": "Constitution v2.0",
+        "status": "not_ratified",
+        "actionId": "gov_action1ypajyms3pcfmkx93r87dxy6jpc8u6pst90ylhxj7t0rwjj43puasq0x9jrw",
+        "transactionReference": "207b226e110e13bb18b119fcd313520e0fcd060b2bc9fb9a5e5bc6e94ab10f3b#0",
+        "submittedEpoch": 574,
+        "submittedAt": "2025-08-04T15:08:40.000Z",
+        "ratifiedEpoch": null,
+        "enteredForceEpoch": null,
+        "leftForceEpoch": null,
+        "expiryEpoch": 581,
+        "droppedEpoch": 582,
+        "anchor": {
+          "url": "ipfs://bafkreiat3w662d6jnsuz2kpra2h5ve4xxij4jkl7kylf7jk6gw43q5b5ny",
+          "hash": "170379f4c41a1833743837770e5bdb034c089a8edc835174e73a9c5b692676cc"
+        },
+        "guardrailsScriptHash": "fa24fb305126805cf2164c161d852a0e7330cf988f1fe558cf7d4a64"
+      },
+      {
+        "id": "1.0",
+        "name": "Cardano Constitution 1 (v1.0)",
+        "status": "replaced",
+        "actionId": "gov_action133jnaewfsq8x6v08ndd87l2yqryp63r30t2dkceacxx5cply5n7sqzlcyqf",
+        "transactionReference": "8c653ee5c9800e6d31e79b5a7f7d4400c81d44717ad4db633dc18d4c07e4a4fd#0",
+        "submittedEpoch": 537,
+        "submittedAt": "2025-01-30T17:17:38.000Z",
+        "ratifiedEpoch": 541,
+        "enteredForceEpoch": 542,
+        "leftForceEpoch": 608,
+        "expiryEpoch": 544,
+        "droppedEpoch": null,
+        "anchor": {
+          "url": "ipfs://bafkreiazhhawe7sjwuthcfgl3mmv2swec7sukvclu3oli7qdyz4uhhuvmy",
+          "hash": "2a61e2f4b63442978140c77a70daab3961b22b12b63b13949a390c097214d1c5"
+        },
+        "guardrailsScriptHash": "fa24fb305126805cf2164c161d852a0e7330cf988f1fe558cf7d4a64"
+      },
+      {
+        "anchor": {
+          "url": "ipfs://bafkreifnwj6zpu3ixa4siz2lndqybyc5wnnt3jkwyutci4e2tmbnj3xrdm",
+          "hash": "ca41a91f399259bcefe57f9858e91f6d00e1a38d6d9c63d4052914ea7bd70cb2"
+        },
+        "guardrailsScriptHash": "fa24fb305126805cf2164c161d852a0e7330cf988f1fe558cf7d4a64",
+        "id": "interim",
+        "name": "Interim Constitution",
+        "status": "replaced",
+        "actionId": null,
+        "transactionReference": null,
+        "submittedEpoch": null,
+        "submittedAt": null,
+        "ratifiedEpoch": null,
+        "enteredForceEpoch": 507,
+        "leftForceEpoch": 541,
+        "expiryEpoch": null,
+        "droppedEpoch": null
+      }
+    ]
+  },
+  "constitutionVersion": {
+    "id": "2.4",
+    "name": "Cardano Constitution 2 (v2.4)",
+    "status": "in_force",
+    "actionId": "gov_action1jxne7hynfd7frcczwumd2eggps4kvy0msjztz9t0mutpy870ksgqqp6vp3p",
+    "transactionReference": "91a79f5c934b7c91e3027736d565080c2b6611fb8484b1156fdf16121fcfb410#0",
+    "submittedEpoch": 601,
+    "submittedAt": "2025-12-18T03:17:40.000Z",
+    "ratifiedEpoch": 608,
+    "enteredForceEpoch": 609,
+    "leftForceEpoch": null,
+    "expiryEpoch": 608,
+    "droppedEpoch": null,
+    "anchor": {
+      "url": "ipfs://bafkreieyuknozbtewyurfqoagvplvykadn6a4u6wglupavdz46bbsnnl6e",
+      "hash": "b368bdad83c727bbfe86425575233fb914eb76d05d89497f7790cf007fd95f52"
+    },
+    "guardrailsScriptHash": "fa24fb305126805cf2164c161d852a0e7330cf988f1fe558cf7d4a64",
+    "textCheck": "match",
+    "textSource": "ipfs.2lovelaces.com",
+    "text": {
+      "title": "CARDANO BLOCKCHAIN ECOSYSTEM CONSTITUTION",
+      "parts": [
+        {
+          "slug": "preamble",
+          "label": "Preamble",
+          "title": "PREAMBLE",
+          "sections": [
+            {
+              "slug": "preamble-intro",
+              "title": null,
+              "blocks": [
+                {
+                  "type": "paragraph",
+                  "text": "Cardano is a decentralized ecosystem of blockchain technology, smart contracts, and community governance, committed to improving economic, political, and social systems for everyone, everywhere. By offering this foundational infrastructure, Cardano empowers individuals and communities to manage their identity, value, and governance, fostering the emergence of decentralized applications, businesses, and network states."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Through unbiased processing of immutable data, we, the participants of the Cardano Community, consisting of individuals, organizations, contributors, and others, choose to follow in the footsteps of the early Internet and cryptocurrency pioneers, who first forged bonds of community through digital technologies. We are guided by our shared principles and tenets as we exercise our self-governance by balancing decentralized decision-making with accountability and safeguarding the security of the Cardano Blockchain."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Recognizing the need for a more robust and dynamic governance framework, that neither relies nor depends upon traditional nation-state governance systems, but instead relies on self-governance by the Cardano Community, utilizing, wherever possible and beneficial, blockchain technology in the governance process, we hereby establish this Cardano Constitution to govern the Cardano Blockchain ecosystem, ensure the continuity of the Cardano Blockchain, and guard the rights of those who utilize it and the rights of ada owners."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "With these purposes in mind, we, the Cardano Community, affirm our intention to abide by this Constitution in order to participate in the governance of the Cardano Blockchain ecosystem. We invite all who share our values to join us for as long as they wish, while honoring the freedom to take another path."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "defined-terms",
+          "label": "Defined terms",
+          "title": "DEFINED TERMS",
+          "sections": [
+            {
+              "slug": "defined-terms-intro",
+              "title": null,
+              "blocks": []
+            }
+          ]
+        },
+        {
+          "slug": "article-i",
+          "label": "Article I",
+          "title": "ARTICLE I. CARDANO BLOCKCHAIN TENETS AND GUARDRAILS",
+          "sections": [
+            {
+              "slug": "article-i-section-1",
+              "title": "Section 1 Guiding Tenets",
+              "blocks": []
+            },
+            {
+              "slug": "article-i-section-2",
+              "title": "Section 2 Implementation of Guardrails",
+              "blocks": []
+            }
+          ]
+        },
+        {
+          "slug": "article-ii",
+          "label": "Article II",
+          "title": "ARTICLE II. COMMUNITY AND GOVERNANCE",
+          "sections": [
+            {
+              "slug": "article-ii-section-1",
+              "title": "Section 1 The Cardano Community",
+              "blocks": [
+                {
+                  "type": "item",
+                  "marker": "1.",
+                  "depth": 1,
+                  "text": "No formal membership shall be required to use, participate in and benefit from the Cardano Blockchain. Cardano Community members are entitled to the rights, privileges, and protections of this Constitution, and are accordingly expected to support and uphold this Constitution, maintain the integrity of the ecosystem, participate in governance, and resolve disputes transparently."
+                },
+                {
+                  "type": "item",
+                  "marker": "2.",
+                  "depth": 1,
+                  "text": "Cardano Community members are encouraged to collaborate on developing applications and to form organizations that support the Cardano Blockchain and the Cardano Community."
+                }
+              ]
+            },
+            {
+              "slug": "article-ii-section-2",
+              "title": "Section 2 Participation Rights of ada owners",
+              "blocks": [
+                {
+                  "type": "item",
+                  "marker": "1.",
+                  "depth": 1,
+                  "text": "Ada owners are entitled to access and participate in the on-chain decision-making processes of the Cardano Blockchain ecosystem, including voting, proposing changes to the governance structure in accordance with the Guardrails, and otherwise taking part in on-chain governance actions."
+                },
+                {
+                  "type": "item",
+                  "marker": "2.",
+                  "depth": 1,
+                  "text": "Ada owners can directly participate in governance actions by registering as DReps themselves or by delegating their voting rights to other registered DReps."
+                },
+                {
+                  "type": "item",
+                  "marker": "3.",
+                  "depth": 1,
+                  "text": "Any ada owner shall be allowed to register as a DRep. A DRep may act in the interest of one or more ada owners."
+                },
+                {
+                  "type": "item",
+                  "marker": "4.",
+                  "depth": 1,
+                  "text": "Any ada owner shall be allowed to delegate their voting stake to one or more registered DReps, including themselves."
+                },
+                {
+                  "type": "item",
+                  "marker": "5.",
+                  "depth": 1,
+                  "text": "Ada owners shall be allowed to change the delegation of their voting stake at any time."
+                },
+                {
+                  "type": "item",
+                  "marker": "6.",
+                  "depth": 1,
+                  "text": "Ada owners who use third-party custodians or other designees to hold their ada may authorize, or may withhold authorization for, such third-parties to vote on their behalf, and to delegate the voting rights of the ada owner to registered DReps on the owner's behalf."
+                },
+                {
+                  "type": "item",
+                  "marker": "7.",
+                  "depth": 1,
+                  "text": "Ada owners have the right to a process for participating in, submitting and voting on on-chain governance actions that is open, transparent, and protected from undue influence and manipulation."
+                }
+              ]
+            },
+            {
+              "slug": "article-ii-section-3",
+              "title": "Section 3 Decentralized Governance Framework",
+              "blocks": [
+                {
+                  "type": "item",
+                  "marker": "1.",
+                  "depth": 1,
+                  "text": "The Cardano Blockchain is governed by a decentralized, on-chain model that, where beneficial, uses smart contracts and other blockchain tools to facilitate decision-making and ensure transparency."
+                },
+                {
+                  "type": "item",
+                  "marker": "2.",
+                  "depth": 1,
+                  "text": "Three independent voting bodies - DReps, SPOs, and the CC - participate in on-chain voting; anyone holding multiple roles must publicly disclose such overlaps before engaging in any on-chain governance actions."
+                }
+              ]
+            },
+            {
+              "slug": "article-ii-section-4",
+              "title": "Section 4 Delegated Representatives",
+              "blocks": [
+                {
+                  "type": "item",
+                  "marker": "1.",
+                  "depth": 1,
+                  "text": "DReps have voting power equal to the number of lovelace delegated to them."
+                },
+                {
+                  "type": "item",
+                  "marker": "2.",
+                  "depth": 1,
+                  "text": "DReps may vote on all types of governance actions."
+                },
+                {
+                  "type": "item",
+                  "marker": "3.",
+                  "depth": 1,
+                  "text": "DReps shall ensure that any compensation received in connection with their activities as a DRep is publicly disclosed in a timely manner through relevant governance communication channels."
+                },
+                {
+                  "type": "item",
+                  "marker": "4.",
+                  "depth": 1,
+                  "text": "DReps shall not offer or provide compensation to an ada owner in exchange for being appointed as a DRep or for voting on their behalf."
+                }
+              ]
+            },
+            {
+              "slug": "article-ii-section-5",
+              "title": "Section 5 Stake Pool Operators",
+              "blocks": [
+                {
+                  "type": "item",
+                  "marker": "1.",
+                  "depth": 1,
+                  "text": "SPOs shall vote on the following governance actions: \"No Confidence\", \"Update Committee\", \"Hard Fork Initiation\", \"Parameter Update\" that affect security-relevant parameters, and \"Info\" actions."
+                }
+              ]
+            },
+            {
+              "slug": "article-ii-section-6",
+              "title": "Section 6 Governance Action Standards",
+              "blocks": [
+                {
+                  "type": "item",
+                  "marker": "1.",
+                  "depth": 1,
+                  "text": "To ensure transparency in on-chain governance, proposed governance actions shall follow a standardized and legible format before being recorded or enacted on-chain. This format shall include a URL hosting a document that outlines additional context for the proposed governance action, and the hash of this document. The document hosted by such a URL shall be immutable and incapable of being altered after submission, and the content of every on-chain Governance Action must be identical to the final off-chain version of the proposed action."
+                },
+                {
+                  "type": "item",
+                  "marker": "2.",
+                  "depth": 1,
+                  "text": "Each proposal shall provide sufficient rationale, including at minimum: a title, abstract, justification, and relevant supporting materials."
+                },
+                {
+                  "type": "item",
+                  "marker": "3.",
+                  "depth": 1,
+                  "text": "\"Hard Fork Initiation\" and \"Parameter Update\" actions shall undergo sufficient technical review and scrutiny as mandated by the Guardrails to ensure that the governance action does not endanger the security, functionality, performance, or long-term sustainability of the Cardano Blockchain."
+                }
+              ]
+            },
+            {
+              "slug": "article-ii-section-7",
+              "title": "Section 7 \"Treasury Withdrawals\" Action Standards",
+              "blocks": [
+                {
+                  "type": "paragraph",
+                  "text": "A \"Treasury Withdrawals\" action must, in addition to the requirements at Section 6, meet all of the following requirements:"
+                },
+                {
+                  "type": "item",
+                  "marker": "1.",
+                  "depth": 1,
+                  "text": "\"Treasury Withdrawals\" actions must specify the terms of the withdrawal. This shall include: the purpose of the withdrawal, the period for delivery of proposed activities which the withdrawal shall be used for, the relevant costs and expenses of the proposed activities, circumstances under which the withdrawal might be refunded to the Cardano Treasury."
+                },
+                {
+                  "type": "item",
+                  "marker": "2.",
+                  "depth": 1,
+                  "text": "\"Treasury Withdrawals\" actions shall disclose whether the prospective recipient of the \"Treasury Withdrawals\" action has received ada from the Cardano Treasury within the last 24 months."
+                },
+                {
+                  "type": "item",
+                  "marker": "3.",
+                  "depth": 1,
+                  "text": "A Net Change Limit must be set. \"Treasury Withdrawals\" actions must not exceed the Net Change Limit for that period."
+                },
+                {
+                  "type": "item",
+                  "marker": "4.",
+                  "depth": 1,
+                  "text": "\"Treasury Withdrawals\" actions shall require an allocation of ada as a part of such funding request to cover the cost of periodic independent audits and the implementation of oversight metrics as to the use of such ada."
+                },
+                {
+                  "type": "item",
+                  "marker": "5.",
+                  "depth": 1,
+                  "text": "\"Treasury Withdrawals\" actions shall designate one or more administrators responsible for monitoring how the funds are used, and ensuring the deliverables are achieved."
+                },
+                {
+                  "type": "item",
+                  "marker": "6.",
+                  "depth": 1,
+                  "text": "Any ada received from a Cardano Blockchain treasury withdrawal, so long as such ada is being held by an administrator prior to further disbursement to the Treasury Withdrawal Recipient, must be kept in one or more separate accounts that can be audited by the Cardano Community, and such accounts shall not be delegated to an SPO but must be delegated to the predefined abstain voting option."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "article-iii",
+          "label": "Article III",
+          "title": "ARTICLE III. CONSTITUTIONAL COMMITTEE",
+          "sections": [
+            {
+              "slug": "article-iii-section-1",
+              "title": "Section 1 Role and Scope",
+              "blocks": []
+            },
+            {
+              "slug": "article-iii-section-2",
+              "title": "Section 2 Composition and Terms",
+              "blocks": []
+            },
+            {
+              "slug": "article-iii-section-3",
+              "title": "Section 3 Election Process, No Confidence and Removal",
+              "blocks": []
+            },
+            {
+              "slug": "article-iii-section-4",
+              "title": "Section 4 Transparency and Conduct",
+              "blocks": []
+            }
+          ]
+        },
+        {
+          "slug": "article-iv",
+          "label": "Article IV",
+          "title": "ARTICLE IV. AMENDMENT PROCESS",
+          "sections": [
+            {
+              "slug": "article-iv-section-1",
+              "title": "Section 1 Amendment Rules",
+              "blocks": []
+            }
+          ]
+        },
+        {
+          "slug": "appendix-i",
+          "label": "Appendix I",
+          "title": "APPENDIX I. CARDANO BLOCKCHAIN GUARDRAILS",
+          "sections": [
+            {
+              "slug": "appendix-i-1",
+              "title": "1. Introduction",
+              "blocks": [
+                {
+                  "type": "paragraph",
+                  "text": "To implement Cardano Blockchain on-chain governance, it is necessary to establish sensible Guardrails that will enable the Cardano Blockchain to continue to operate in a secure and sustainable way."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "This Appendix sets forth Guardrails that must be applied to Cardano Blockchain on-chain governance actions, including changes to the protocol parameters and limits on treasury withdrawals. These Guardrails cover both essential, intrinsic limits on settings, and recommendations that are based on experience, research, measurement, and governance objectives."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "These Guardrails are designed to avoid both unexpected and foreseeable problems with the operation of the Cardano Blockchain. They are intended to guide the choice of sensible parameter settings and avoid potential problems with security, performance, functionality, or long-term sustainability. As described below, some of these Guardrails are automatable and will be enforced via an on-chain Guardrails Script or built-in ledger rules."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "These Guardrails apply only to the Cardano Blockchain Layer 1 mainnet environment. They are not intended to apply to test environments or to other blockchains that use Cardano Blockchain software."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Not all parameters for the Cardano Blockchain can be considered independently. Some parameters interact with other settings in an intrinsic way. Where known, these interactions are addressed in this Appendix."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "While the Guardrails in this Appendix presently reflect the current state of technical insight, this Appendix should be treated as a living document. Implementation improvements, new simulations or performance evaluation results for the Cardano Blockchain may allow some of the restrictions contained in these Guardrails to be relaxed or tightened in due course."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Additional Guardrails may also be needed where, for example, new protocol parameters are introduced or existing ones are removed."
+                },
+                {
+                  "type": "heading",
+                  "level": 1,
+                  "text": "Amending, Adding or Deprecating Guardrails"
+                },
+                {
+                  "type": "paragraph",
+                  "text": "The Guardrails set forth in this Appendix may be amended from time to time pursuant to an on-chain governance action that satisfies the applicable voting threshold as set forth in this Appendix. Any such amendment to any Guardrails shall require and be deemed to be an amendment to the Constitution itself, including any new Guardrails. Each Guardrail has a unique label. If the text of a Guardrail is amended, the existing Guardrail will be deprecated and a new label will be used in this Appendix. Similarly, if a Guardrail is deprecated, its label will never be reused in the future. In all cases, the Guardrails that apply to a governance action will be those in force at the time that the governance action is submitted on-chain, regardless of any later amendments."
+                },
+                {
+                  "type": "heading",
+                  "level": 1,
+                  "text": "Terminology and Guidance"
+                },
+                {
+                  "type": "paragraph",
+                  "text": "This section provides supplementary definitions and interpretive guidance for terms used throughout this Constitution and the Guardrails Appendix."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Cardano Blockchain. The decentralized, public, peer-to-peer, proof-of-stake distributed ledger system, designed to securely record, verify, and synchronize transactions and data across the network while enabling the execution of smart contracts and decentralized applications. This system, powered by ada, is the longest chain of blocks with sufficient confirmations to be considered finalized starting from block Hash 5f20df933584822601f9e3f8c024eb5eb252fe8cefb24d1317dc3d432e940ebb, as forged on 2017-09-23 21:44:51 UTC on the Cardano Network."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Block. A container of data produced by a Stake Pool that includes, at minimum, a header. Block production and block forging are used interchangeably."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Protocol. The algorithms, rules, and procedures that govern the exchange of information on the Cardano Blockchain."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Protocol Parameters. Protocol settings that define how the Cardano Blockchain functions; modifiable through applicable governance processes."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Slot. The smallest denomination of time nested within an Epoch."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Epoch. A Protocol-determined interval characterized by a fixed number of Slots. Each Slot's duration and sequence are governed by the blockchain's consensus mechanisms and are associated with a universal timestamp defined in UTC. It is used for operations including governance voting, Block production leadership determination, rewards calculation, and Hard Forks."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "lovelace. The smallest unit of value for the native cryptocurrency of the Cardano Blockchain, utilized for the network's security and governance. It is distinguished from other native tokens by its lack of a policy ID and policy name."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "ada. A superunit of lovelace, with 1 ada equal to 1,000,000 lovelace."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Delegator. A private key holder that delegates stake to a Stake Pool for block production and network security, to a DRep for participation in on-chain governance, or both. In doing so, the delegator contributes to the operation and governance of the Cardano Blockchain."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Active Block Production Stake. The cumulative amount of stake, measured in lovelace, that is actively delegated to Stake Pools and utilized for block forging during the current Epoch. This amount is determined by a snapshot of stake distribution taken at the beginning of the previous Epoch, ensuring that it accurately represents the effective stake available for securing and maintaining the Cardano Blockchain through block forging."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "On-chain. A classification for actions, transactions, or governance activities that are executed, recorded, or implemented directly on the Cardano Blockchain. These actions, transactions, or governance activities are permanently validated and stored through the blockchain's consensus mechanism, ensuring their immutability and transparency."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Off-Chain. A classification for activities, proposals, or governance decisions that are either not yet implemented on the Cardano Blockchain, or not intended to be directly recorded on the blockchain. These may include discussions, proposals, or agreements that exist outside the blockchain and do not involve direct consensus or on-chain validation."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Governance Action. An on-chain proposal enabling participation in shaping the future of the Cardano Blockchain Ecosystem through voting transactions."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Hard Fork. A Protocol upgrade for the Cardano Blockchain that results in a new Protocol version and necessitates coordinated adoption by network participants."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Guardrails. A set of restrictions on Governance Actions to prevent undesirable outcomes and assist voters in deciding whether the proposed action complies with the Cardano Blockchain Ecosystem Constitution. Some guardrails are enforced using the Guardrails Script or ledger rules to prevent submission of the action, while others necessitate further adjudication to determine if they violate the Constitution in ways the Guardrails Script or ledger cannot check. Guardrails may be either mandatory (\"must\"/\"must not\") or advisory (\"should\"/\"should not\"). The latter allows for interpretive flexibility where necessary."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Guardrails Script. A smart contract script that checks specific proposed Governance Actions, \"Hard Fork Initiation\" and \"Parameter Update\" actions, against automatically checkable Guardrails. The check is applied when the Governance Action is proposed on-chain."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Motion of no confidence governance action (\"No Confidence\" action). A motion to create a state of no confidence in the current constitutional committee."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Update committee and/or threshold and/or terms governance action (\"Update Committee\" action). Changes to the members of the Constitutional Committee and/or to its signature threshold and/or terms."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "New Constitution or Guardrails Script governance action (\"New Constitution\" action). A modification to the Constitution or Guardrails Script, recorded as on-chain hashes."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Hard Fork Initiation governance action (\"Hard Fork Initiation\" action). Triggers a non-backwards compatible upgrade of the network; requires a prior software upgrade."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Protocol Parameter Changes governance action (\"Parameter Changes\" action or \"Parameter Update\" action). Any change to one or more updatable protocol parameters, excluding changes to major protocol versions (\"hard forks\")."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Treasury Withdrawals governance action (\"Treasury Withdrawals\" action). Withdrawals from the treasury."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Info action (\"Info\" action). An action that has no effect on-chain, other than an on-chain record."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Cardano Blockchain Treasury, Cardano Treasury, or Treasury. A supply of ada controlled by the Protocol of the Cardano Blockchain; collected from transaction fees, reserves, and other designated sources. Withdrawals from this supply of ada are subject to the processes and restrictions set forth in the Cardano Blockchain Ecosystem Constitution."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Cardano Blockchain Ecosystem. The collective ecosystem comprising the Cardano Blockchain, the Cardano Community, and the tooling and infrastructure utilized by the Cardano Community to support the Cardano Blockchain in alignment with the shared principles and objectives set forth in the Cardano Blockchain Ecosystem Constitution."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Expected. A reasonable presumption that the identified action, although not mandatory, will occur."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Should/Should not. Where this Appendix says that a value \"should not\" be set below or above some value, this means that the Guardrail is a recommendation or guideline, and the specific value could be open to discussion or alteration by a suitably expert group recognized by the Cardano Community in light of experience with the Cardano Blockchain governance system or the operation of the Cardano Blockchain."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Must/Must not. Where this Appendix says that a value \"must\" or \"must not\" be set below or above some value, this means that the Guardrail is a requirement that will be enforced by Cardano Blockchain ledger rules, types or other built-in mechanisms where possible, and that if not followed could cause a protocol failure, security breach or other undesirable outcome."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Benchmarking. Benchmarking refers to careful system level performance evaluation that is designed to show a priori that, for example, 95% of blocks will be diffused across a global network of Cardano Blockchain nodes within the required 5s time interval in all cases. This may require construction of specific test workflows and execution on a large test network of Cardano Blockchain nodes, simulating a global Cardano Blockchain network."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Performance analysis. Performance analysis refers to projecting theoretical performance, empirical benchmarking or simulation results to predict actual system behavior. For example, performance results obtained from tests in a controlled test environment (such as a collection of data centers with known networking properties) may be extrapolated to inform likely performance behavior in a real Cardano Blockchain network environment."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Simulation. Simulation refers to synthetic execution that is designed to inform performance/functionality decisions in a repeatable way. For example, the IOSim Cardano Blockchain module allows the operation of the networking stack to be simulated in a controlled and repeatable way, allowing issues to be detected before code deployment."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Performance Monitoring. Performance monitoring involves measuring the actual behavior of the Cardano Blockchain network, for example, by using timing probes to evaluate round-trip times, or test blocks to assess overall network health. It complements benchmarking and performance analysis by providing information about actual system behavior that cannot be obtained using simulated workloads or theoretical analysis."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Reverting Changes. Where performance monitoring shows that actual network behavior following a change is inconsistent with the performance requirements for the Cardano Blockchain, then the change must be reverted to its previous state if that is possible. For example, if the block size is increased from 100KB to 120KB and 95% of blocks are no longer diffused within 5s, then a change must be made to revert the block size to 100KB. If this is not possible, then one or more alternative changes must be made that will ensure that the performance requirements are met."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Severity Levels. Issues that affect the Cardano Blockchain network are classified by severity level, where:"
+                },
+                {
+                  "type": "item",
+                  "marker": "•",
+                  "depth": 1,
+                  "text": "Severity 1 is a critical incident or issue with very high impact to the security, performance, functionality or sustainability of the Cardano Blockchain network"
+                },
+                {
+                  "type": "item",
+                  "marker": "•",
+                  "depth": 1,
+                  "text": "Severity 2 is a major incident or issue with significant impact to the security, performance, functionality or sustainability of the Cardano Blockchain network"
+                },
+                {
+                  "type": "item",
+                  "marker": "•",
+                  "depth": 1,
+                  "text": "Severity 3 is a minor incident or issue with low impact to the security, performance, functionality or sustainability of the Cardano Blockchain network"
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Future Performance Requirements. Planned development such as new mechanisms for out of memory storage may impact block diffusion or other times. When changing parameters, it is necessary to consider these future performance requirements as well as the current operation of the Cardano Blockchain. Until development is complete, the requirements will be conservative but may then be relaxed to account for actual timing behavior."
+                },
+                {
+                  "type": "heading",
+                  "level": 1,
+                  "text": "Automated Checking (\"Guardrails Script\")"
+                },
+                {
+                  "type": "paragraph",
+                  "text": "A script hash is associated with the Constitution hash when a New Constitution or Guardrails Script governance action is enacted. It acts as an additional safeguard to the ledger rules and types, filtering non-compliant governance actions."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "The Guardrails Script only affects two types of governance actions:"
+                },
+                {
+                  "type": "item",
+                  "marker": "•",
+                  "depth": 1,
+                  "text": "\"Parameter Update\" actions, and"
+                },
+                {
+                  "type": "item",
+                  "marker": "•",
+                  "depth": 1,
+                  "text": "\"Treasury Withdrawals\" action."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "The Guardrails Script is executed when either of these types of governance action is submitted on-chain. This avoids scenarios where, for example, an erroneous script could prevent the Cardano Blockchain from ever enacting a Hard Fork action, resulting in deadlock. There are three different situations that apply to Guardrail Script usage."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Symbol and Explanation"
+                },
+                {
+                  "type": "item",
+                  "marker": "•",
+                  "depth": 1,
+                  "text": "(y) The Guardrail Script can be used to enforce the Guardrail"
+                },
+                {
+                  "type": "item",
+                  "marker": "•",
+                  "depth": 1,
+                  "text": "(x) The Guardrail Script cannot be used to enforce the Guardrail"
+                },
+                {
+                  "type": "item",
+                  "marker": "•",
+                  "depth": 1,
+                  "text": "(~ - reason) The Guardrail Script cannot be used to enforce the Guardrail for the reason given, but future ledger changes could enable this."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Guardrails may overlap: in this case, the most restrictive set of Guardrails will apply."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Where a parameter is not explicitly listed in this document, then the Guardrail Script must not permit any changes to the parameter."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Conversely, where a parameter is explicitly listed in this document but no checkable Guardrails are specified, the Guardrail Script must not impose any constraints on changes to the parameter."
+                }
+              ]
+            },
+            {
+              "slug": "appendix-i-2",
+              "title": "2. Guardrails and Guidelines on \"Parameter Update\" actions",
+              "blocks": []
+            },
+            {
+              "slug": "appendix-i-2-1",
+              "title": "2.1. Critical Protocol Parameters",
+              "blocks": []
+            },
+            {
+              "slug": "appendix-i-2-2",
+              "title": "2.2. Economic Parameters",
+              "blocks": []
+            },
+            {
+              "slug": "appendix-i-2-3",
+              "title": "2.3. Network Parameters",
+              "blocks": []
+            },
+            {
+              "slug": "appendix-i-2-4",
+              "title": "2.4. Technical/Security Parameters",
+              "blocks": []
+            },
+            {
+              "slug": "appendix-i-2-5",
+              "title": "2.5. Governance Parameters",
+              "blocks": []
+            },
+            {
+              "slug": "appendix-i-2-6",
+              "title": "2.6. Monitoring and Reversion of Parameter Changes",
+              "blocks": [
+                {
+                  "type": "paragraph",
+                  "text": "All network parameter changes must be monitored carefully for no less than 2 epochs (10 days)"
+                },
+                {
+                  "type": "item",
+                  "marker": "•",
+                  "depth": 1,
+                  "text": "Changes must be reverted as soon as possible if block propagation delays exceed 4.5s for more than 5% of blocks over any 6 hour rolling window"
+                },
+                {
+                  "type": "paragraph",
+                  "text": "All other parameter changes should be monitored"
+                },
+                {
+                  "type": "item",
+                  "marker": "•",
+                  "depth": 1,
+                  "text": "The reversion plan should be implemented if the overall effect on performance, security, functionality, or long-term sustainability is unacceptable."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "A specific reversion/recovery plan must be produced for each parameter change. This plan must include:"
+                },
+                {
+                  "type": "item",
+                  "marker": "•",
+                  "depth": 1,
+                  "text": "Which parameters need to change and in which ways in order to return to the previous state (or a similar state)"
+                },
+                {
+                  "type": "item",
+                  "marker": "•",
+                  "depth": 1,
+                  "text": "How to recover the network in the event of disastrous failure"
+                },
+                {
+                  "type": "paragraph",
+                  "text": "This plan should be followed if problems are observed following the parameter change. Note that not all changes can be reverted. Additional care must be taken when making changes to these parameters."
+                }
+              ]
+            },
+            {
+              "slug": "appendix-i-2-7",
+              "title": "2.7. Non-Updatable Protocol Parameters",
+              "blocks": []
+            },
+            {
+              "slug": "appendix-i-3",
+              "title": "3. Guardrails and Guidelines on \"Treasury Withdrawals\" Actions",
+              "blocks": []
+            },
+            {
+              "slug": "appendix-i-4",
+              "title": "4. Guardrails and Guidelines on \"Hard Fork Initiation\" actions",
+              "blocks": []
+            },
+            {
+              "slug": "appendix-i-5",
+              "title": "5. Guardrails and Guidelines on \"Update Committee\" actions",
+              "blocks": []
+            },
+            {
+              "slug": "appendix-i-6",
+              "title": "6. Guardrails and Guidelines on \"New Constitution\" actions",
+              "blocks": []
+            },
+            {
+              "slug": "appendix-i-7",
+              "title": "7. Guardrails and Guidelines on \"No Confidence\" actions",
+              "blocks": []
+            },
+            {
+              "slug": "appendix-i-8",
+              "title": "8. Guardrails and Guidelines on \"Info\" actions",
+              "blocks": []
+            },
+            {
+              "slug": "appendix-i-9",
+              "title": "9. List of Protocol Parameter Groups",
+              "blocks": []
+            }
+          ]
+        },
+        {
+          "slug": "appendix-ii",
+          "label": "Appendix II",
+          "title": "APPENDIX II. SUPPORTING GUIDANCE",
+          "sections": [
+            {
+              "slug": "appendix-ii-intro",
+              "title": null,
+              "blocks": []
+            },
+            {
+              "slug": "appendix-ii-1",
+              "title": "1. Framing Notes",
+              "blocks": []
+            },
+            {
+              "slug": "appendix-ii-2",
+              "title": "2. Other Guidance",
+              "blocks": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "history": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 753,
+    "comments": [
+      {
+        "id": "conversation:1321204338",
+        "kind": "conversation",
+        "author": "Kronoshus",
+        "createdAt": "2022-11-20T18:10:31Z",
+        "body": "Please see my proposed legal contribution here: https://forum.cardano.org/t/more-legal-framework-for-cip-1694-the-members-based-organization/110573",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#issuecomment-1321204338"
+      },
+      {
+        "id": "review:1027824979",
+        "kind": "review",
+        "author": "michaelpj",
+        "createdAt": "2022-11-21T10:19:28Z",
+        "body": "I would love to see Rationale sections for:\r\n1. The choices of which conditions for which governance actions are required, e.g. why does initiating a HF not require an AVST threshold? All of these seem very significant.\r\n2. The intended effect of the AVST thresholds in general\r\n3. The use of a voting threshold based on the difference between yes and no votes versus a simple yes threshold\r\n4. The choices around metadata\r\n5. The decisions to have separate governance actions for treasury withdrawals of various ",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#discussion_r1027824979",
+        "review": {
+          "path": "CIP-1694/README.md",
+          "line": null,
+          "originalLine": 373,
+          "startLine": null,
+          "originalStartLine": null,
+          "side": "RIGHT",
+          "commitId": "0ab677f8d1919a192897c6c904ea03517c8cf4c7",
+          "originalCommitId": "897f0a1ea6e3ceebbc00c61a8d18c36f7c155212",
+          "inReplyToId": null
+        }
+      },
+      {
+        "id": "review:1027827044",
+        "kind": "review",
+        "author": "michaelpj",
+        "createdAt": "2022-11-21T10:21:28Z",
+        "body": "This is a little surprising to me: I don't recall seeing a voting system that relied on a `yes - no` threshold rather than just a `yes` threshold. My guess is that this is related to the AVST thresholds:\r\n- You want a certain level of participation for legitimacy, hence the AVST threshold\r\n- If abstension is equivalent to voting no, then there is no incentive for people to vote no\r\n- Therefore voting no must make the proposal materially more likely to fail than abstaining, hence the choice of the threshold.\r\n\r\nBut I would really like to see a rationale section explaining this if so.",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#discussion_r1027827044",
+        "review": {
+          "path": "CIP-1694/README.md",
+          "line": null,
+          "originalLine": 174,
+          "startLine": null,
+          "originalStartLine": null,
+          "side": "RIGHT",
+          "commitId": "0ab677f8d1919a192897c6c904ea03517c8cf4c7",
+          "originalCommitId": "897f0a1ea6e3ceebbc00c61a8d18c36f7c155212",
+          "inReplyToId": null
+        }
+      },
+      {
+        "id": "review:1027827672",
+        "kind": "review",
+        "author": "michaelpj",
+        "createdAt": "2022-11-21T10:22:05Z",
+        "body": "_If_ the argument that I made above is correct, then the SPO vote threshold could be just a `yes` threshold, since there is no AVST requirement for SPO votes. But I don't know.",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#discussion_r1027827672",
+        "review": {
+          "path": "CIP-1694/README.md",
+          "line": null,
+          "originalLine": 175,
+          "startLine": null,
+          "originalStartLine": null,
+          "side": "RIGHT",
+          "commitId": "0ab677f8d1919a192897c6c904ea03517c8cf4c7",
+          "originalCommitId": "897f0a1ea6e3ceebbc00c61a8d18c36f7c155212",
+          "inReplyToId": null
+        }
+      },
+      {
+        "id": "review:1027832810",
+        "kind": "review",
+        "author": "michaelpj",
+        "createdAt": "2022-11-21T10:26:48Z",
+        "body": "I find this a little unconvincing. It's not clear to me why we couldn't start with e.g. the CF and IOG registering themselves as DReps and delegating their stake to themselves. They could still initiate HFs! Indeed, I would have guessed that the reason for omitting the AVST threshold for some actions is precisely so that you can take them before you have a fully active governance system (but I don't know - I'd love to be told!).\r\n\r\nI think it might help to separate this section into an explanation of the \"hard\" effect of the CC (\"it helps to bootstrap the governance  system\") and the \"soft\" effect of the CC (\"it can be a respectable body to help with governance\"). At the moment it seems mostly soft?\r\n\r\nA common justification for bicameral systems like this is that it's helpful to have two bodies of legislators who move at different speeds. Since re-electing a CC is a lot of work and somewhat slow, they act as a brake on change. If someone manages to trick a bunch of people into delegating all their stake to them as a DRep, they could have a window of being able to enact whatever policy they like. The CC acts as a brake on that, which seems good.",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#discussion_r1027832810",
+        "review": {
+          "path": "CIP-1694/README.md",
+          "line": null,
+          "originalLine": 377,
+          "startLine": null,
+          "originalStartLine": null,
+          "side": "RIGHT",
+          "commitId": "0ab677f8d1919a192897c6c904ea03517c8cf4c7",
+          "originalCommitId": "897f0a1ea6e3ceebbc00c61a8d18c36f7c155212",
+          "inReplyToId": null
+        }
+      },
+      {
+        "id": "review:1027833963",
+        "kind": "review",
+        "author": "michaelpj",
+        "createdAt": "2022-11-21T10:27:51Z",
+        "body": "The \"Constitutional Committee\" seems a bit misnamed to me? That makes me think that they are really primarily concerned with actions affecting the constitution, which isn't true: they effectively get a veto on every governance action! So they're really a very active second decision-making body, not just a committee for constitutional matters.",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#discussion_r1027833963",
+        "review": {
+          "path": "CIP-1694/README.md",
+          "line": null,
+          "originalLine": 116,
+          "startLine": null,
+          "originalStartLine": null,
+          "side": "RIGHT",
+          "commitId": "0ab677f8d1919a192897c6c904ea03517c8cf4c7",
+          "originalCommitId": "897f0a1ea6e3ceebbc00c61a8d18c36f7c155212",
+          "inReplyToId": null
+        }
+      },
+      {
+        "id": "review:1027835720",
+        "kind": "review",
+        "author": "michaelpj",
+        "createdAt": "2022-11-21T10:29:34Z",
+        "body": "> This implies that the DReps can (and likely will) differ from SPOs, so creating balance.\r\n\r\nThis seems like a fundamental design decision that isn't really justified anywhere. _Why_ is it good for DReps to be different from SPOs? I'm sure we have an argument, I'd just like to see it!",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#discussion_r1027835720",
+        "review": {
+          "path": "CIP-1694/README.md",
+          "line": null,
+          "originalLine": 415,
+          "startLine": null,
+          "originalStartLine": null,
+          "side": "RIGHT",
+          "commitId": "0ab677f8d1919a192897c6c904ea03517c8cf4c7",
+          "originalCommitId": "897f0a1ea6e3ceebbc00c61a8d18c36f7c155212",
+          "inReplyToId": null
+        }
+      },
+      {
+        "id": "review:1027837354",
+        "kind": "review",
+        "author": "michaelpj",
+        "createdAt": "2022-11-21T10:31:11Z",
+        "body": "My guess is that the expectation is that the _numeric thresholds_ for HF initiation will be higher than for protocol parameter changes. As it is, because it has fewer conditions, it almost looks like it's supposed to be _easier_ than protocol parameter changes, but of course that depends on the specific numbers!",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#discussion_r1027837354",
+        "review": {
+          "path": "CIP-1694/README.md",
+          "line": null,
+          "originalLine": 207,
+          "startLine": null,
+          "originalStartLine": null,
+          "side": "RIGHT",
+          "commitId": "0ab677f8d1919a192897c6c904ea03517c8cf4c7",
+          "originalCommitId": "897f0a1ea6e3ceebbc00c61a8d18c36f7c155212",
+          "inReplyToId": null
+        }
+      },
+      {
+        "id": "review:1027839246",
+        "kind": "review",
+        "author": "michaelpj",
+        "createdAt": "2022-11-21T10:33:01Z",
+        "body": "This makes me wonder if there should be some coherence conditions on the voting thresholds, e.g.\r\n- The thresholds for HF initiation should be no lower than those for protocol parameter changes\r\n- The thresholds for treasury withdrawals of size T should be no lower than those for treasury withdrawals of size T2>T\r\n- The thresholds for a motion of no-confidence should be higher than everything else?\r\netc.",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#discussion_r1027839246",
+        "review": {
+          "path": "CIP-1694/README.md",
+          "line": null,
+          "originalLine": 207,
+          "startLine": null,
+          "originalStartLine": null,
+          "side": "RIGHT",
+          "commitId": "0ab677f8d1919a192897c6c904ea03517c8cf4c7",
+          "originalCommitId": "897f0a1ea6e3ceebbc00c61a8d18c36f7c155212",
+          "inReplyToId": 1027837354
+        }
+      },
+      {
+        "id": "review:1027840257",
+        "kind": "review",
+        "author": "michaelpj",
+        "createdAt": "2022-11-21T10:34:01Z",
+        "body": "```suggestion\r\nProject Catalyst is currently one of the main drivers for withdrawals from the Cardano treasury. Each Catalyst round is usually followed by hundreds - if not thousands - of MIR requests to deliver funding to selected projects. In this new governance framework, however, we will only permit one treasury withdrawal per epoch.\r\n```",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#discussion_r1027840257",
+        "review": {
+          "path": "CIP-1694/README.md",
+          "line": null,
+          "originalLine": 429,
+          "startLine": null,
+          "originalStartLine": null,
+          "side": "RIGHT",
+          "commitId": "0ab677f8d1919a192897c6c904ea03517c8cf4c7",
+          "originalCommitId": "897f0a1ea6e3ceebbc00c61a8d18c36f7c155212",
+          "inReplyToId": null
+        }
+      },
+      {
+        "id": "review:1027841017",
+        "kind": "review",
+        "author": "michaelpj",
+        "createdAt": "2022-11-21T10:34:43Z",
+        "body": "This doesn't read like an implementation plan, it reads like a discussion of \"additional issues that need to be addressed\"? I generally found this section confusing.",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#discussion_r1027841017",
+        "review": {
+          "path": "CIP-1694/README.md",
+          "line": null,
+          "originalLine": 441,
+          "startLine": null,
+          "originalStartLine": null,
+          "side": "RIGHT",
+          "commitId": "0ab677f8d1919a192897c6c904ea03517c8cf4c7",
+          "originalCommitId": "897f0a1ea6e3ceebbc00c61a8d18c36f7c155212",
+          "inReplyToId": null
+        }
+      },
+      {
+        "id": "review:1027841462",
+        "kind": "review",
+        "author": "michaelpj",
+        "createdAt": "2022-11-21T10:35:12Z",
+        "body": "Which of the additional issues discussed below need to be addressed for this to be active?",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#discussion_r1027841462",
+        "review": {
+          "path": "CIP-1694/README.md",
+          "line": null,
+          "originalLine": 437,
+          "startLine": null,
+          "originalStartLine": null,
+          "side": "RIGHT",
+          "commitId": "0ab677f8d1919a192897c6c904ea03517c8cf4c7",
+          "originalCommitId": "897f0a1ea6e3ceebbc00c61a8d18c36f7c155212",
+          "inReplyToId": null
+        }
+      },
+      {
+        "id": "review:1027841754",
+        "kind": "review",
+        "author": "michaelpj",
+        "createdAt": "2022-11-21T10:35:27Z",
+        "body": "This should be part of the specification, no?",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#discussion_r1027841754",
+        "review": {
+          "path": "CIP-1694/README.md",
+          "line": null,
+          "originalLine": 451,
+          "startLine": null,
+          "originalStartLine": null,
+          "side": "RIGHT",
+          "commitId": "0ab677f8d1919a192897c6c904ea03517c8cf4c7",
+          "originalCommitId": "897f0a1ea6e3ceebbc00c61a8d18c36f7c155212",
+          "inReplyToId": null
+        }
+      },
+      {
+        "id": "review:1027843104",
+        "kind": "review",
+        "author": "michaelpj",
+        "createdAt": "2022-11-21T10:36:49Z",
+        "body": "Should this also be part of the specification? I'd have thought \"changes to the ledger spec\" are part of specification?",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#discussion_r1027843104",
+        "review": {
+          "path": "CIP-1694/README.md",
+          "line": 1054,
+          "originalLine": 1054,
+          "startLine": null,
+          "originalStartLine": null,
+          "side": "RIGHT",
+          "commitId": "0ab677f8d1919a192897c6c904ea03517c8cf4c7",
+          "originalCommitId": "897f0a1ea6e3ceebbc00c61a8d18c36f7c155212",
+          "inReplyToId": null
+        }
+      },
+      {
+        "id": "review:1027844357",
+        "kind": "review",
+        "author": "michaelpj",
+        "createdAt": "2022-11-21T10:38:03Z",
+        "body": "If DReps are compensated for votes, then that would suggest that we don't need to incentivise them to vote rather than abstaining, and maybe we don't need the `yes - no` threshold (assuming my reasoning guess above was accurate)?",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#discussion_r1027844357",
+        "review": {
+          "path": "CIP-1694/README.md",
+          "line": null,
+          "originalLine": 479,
+          "startLine": null,
+          "originalStartLine": null,
+          "side": "RIGHT",
+          "commitId": "0ab677f8d1919a192897c6c904ea03517c8cf4c7",
+          "originalCommitId": "897f0a1ea6e3ceebbc00c61a8d18c36f7c155212",
+          "inReplyToId": null
+        }
+      },
+      {
+        "id": "review:1027845245",
+        "kind": "review",
+        "author": "michaelpj",
+        "createdAt": "2022-11-21T10:38:51Z",
+        "body": "Yay for soritition!",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#discussion_r1027845245",
+        "review": {
+          "path": "CIP-1694/README.md",
+          "line": null,
+          "originalLine": 486,
+          "startLine": null,
+          "originalStartLine": null,
+          "side": "RIGHT",
+          "commitId": "0ab677f8d1919a192897c6c904ea03517c8cf4c7",
+          "originalCommitId": "897f0a1ea6e3ceebbc00c61a8d18c36f7c155212",
+          "inReplyToId": null
+        }
+      },
+      {
+        "id": "review:1027846093",
+        "kind": "review",
+        "author": "michaelpj",
+        "createdAt": "2022-11-21T10:39:42Z",
+        "body": "I thought the whole point of DReps was that most votes should be delegated, thus avoiding the problem of millions of people wanting to vote? That suggests that setting up incentives to encourage delegation is pretty important.\r\n\r\nIf everyone just votes themselves then I would say the DRep system has failed!",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#discussion_r1027846093",
+        "review": {
+          "path": "CIP-1694/README.md",
+          "line": null,
+          "originalLine": 482,
+          "startLine": null,
+          "originalStartLine": null,
+          "side": "RIGHT",
+          "commitId": "0ab677f8d1919a192897c6c904ea03517c8cf4c7",
+          "originalCommitId": "897f0a1ea6e3ceebbc00c61a8d18c36f7c155212",
+          "inReplyToId": null
+        }
+      },
+      {
+        "id": "review:1027847866",
+        "kind": "review",
+        "author": "michaelpj",
+        "createdAt": "2022-11-21T10:41:23Z",
+        "body": "I think this maybe belongs in a separate section here. I think the idea of the \"Implementation Plan\" was that it describes how the changes will actually _get implemented_. This section is perhaps more \"here are remaining issues with the _design_ that need work\". I'm not sure what to call that.",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#discussion_r1027847866",
+        "review": {
+          "path": "CIP-1694/README.md",
+          "line": null,
+          "originalLine": 441,
+          "startLine": null,
+          "originalStartLine": null,
+          "side": "RIGHT",
+          "commitId": "0ab677f8d1919a192897c6c904ea03517c8cf4c7",
+          "originalCommitId": "897f0a1ea6e3ceebbc00c61a8d18c36f7c155212",
+          "inReplyToId": 1027841017
+        }
+      },
+      {
+        "id": "review:1027848206",
+        "kind": "review",
+        "author": "michaelpj",
+        "createdAt": "2022-11-21T10:41:44Z",
+        "body": "Isn't _this_ the \"Implementation Plan\"?",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#discussion_r1027848206",
+        "review": {
+          "path": "CIP-1694/README.md",
+          "line": null,
+          "originalLine": 391,
+          "startLine": null,
+          "originalStartLine": null,
+          "side": "RIGHT",
+          "commitId": "0ab677f8d1919a192897c6c904ea03517c8cf4c7",
+          "originalCommitId": "897f0a1ea6e3ceebbc00c61a8d18c36f7c155212",
+          "inReplyToId": null
+        }
+      },
+      {
+        "id": "review:1027850096",
+        "kind": "review",
+        "author": "michaelpj",
+        "createdAt": "2022-11-21T10:43:34Z",
+        "body": "I'm unsure why we want to add another metadata mechanism for votes and DRep registration. I think we need a rationale section for this. I have two main questions:\r\n1. Why is metadata important?\r\n2. Given that we already have transaction metadata, and votes and registrations appear in metadata, if users _want_ to provide metadata about their votes or links to off-chain metadata, they can do that already using the transaction metadata in the transaction that contains the vote/certificate, no?",
+        "url": "https://github.com/cardano-foundation/CIPs/pull/380#discussion_r1027850096",
+        "review": {
+          "path": "CIP-1694/README.md",
+          "line": null,
+          "originalLine": 265,
+          "startLine": null,
+          "originalStartLine": null,
+          "side": "RIGHT",
+          "commitId": "0ab677f8d1919a192897c6c904ea03517c8cf4c7",
+          "originalCommitId": "897f0a1ea6e3ceebbc00c61a8d18c36f7c155212",
+          "inReplyToId": null
+        }
+      }
+    ]
+  },
+  "events": {
+    "chainEpoch": 676,
+    "items": [
+      {
+        "id": "27c08db140d62d54d06cab3c6a5c50808a1a713afc477a02b4a2f987488c0073:0",
+        "drep": {
+          "id": "drep1y2fuq57as394eh7674mux3gpc6u8vqh8a7yfyd5p0npmnwg4aj6j8",
+          "name": "Rob Ariano | Nightlane"
+        },
+        "kind": "vote",
+        "time": "1798274680000000",
+        "vote": "yes",
+        "epoch": 676,
+        "action": {
+          "id": "gov_action1x7fdwl580t7elpy9razxtpz289g62ka42q5uhjd5z5rmnyvcdnksqeywc8p",
+          "type": "treasury_withdrawals",
+          "title": "REVISED PROPOSAL: Withdraw ₳1,917,224 for Mithril maintenance for Q1 2027.",
+          "status": "voting_open"
+        },
+        "rationale": {
+          "url": "ipfs://bafkreihhlkndr3w5xhkgmexhobtpnjurhqdmilgtb4mpwmajl5kkh2dssy",
+          "hash": "b8ecf2ed5a0d038aabf9b97dc2a63133620833f21685b1b5b88f853f7c9dee0b"
+        },
+        "timestamp": "2026-12-26T08:44:40.000000Z",
+        "cursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGw6MDYwODI2NWE0YzU4ZDE4YjY3ZGQwOWIxYWRjMWVmMGU4YWQyNjUzOTEzMzliMTQxMjQ5ZmI5NDliMTBmMzNhZCIsInBvc2l0aW9uIjp7InRpbWUiOiIxNzk4Mjc0NjgwMDAwMDAwIiwia2luZCI6InZvdGUiLCJpZCI6IjI3YzA4ZGIxNDBkNjJkNTRkMDZjYWIzYzZhNWM1MDgwOGExYTcxM2FmYzQ3N2EwMmI0YTJmOTg3NDg4YzAwNzM6MCJ9fQ"
+      },
+      {
+        "id": "f7bbc56d074d210fbfe07c4abd3bd6e98a688903d9a45f50f63a40f9a0acf0c0:0",
+        "drep": {
+          "id": "drep1y29h2q6cst2pvkl2sqqvf5ljcy36uv7pmy482xnczddzgqshus24w",
+          "name": "Eternl DRep Committee"
+        },
+        "kind": "vote",
+        "time": "1798272370000000",
+        "vote": "no",
+        "epoch": 676,
+        "action": {
+          "id": "gov_action1kqzhzfzw6fmmxm9p3fdehllmslsf36qrvqx3n8483pw0crgl0umsq4zkrnt",
+          "type": "treasury_withdrawals",
+          "title": "Withdraw  3,120,000 ada for Republic Integration: Wallet, & Token Management",
+          "status": "voting_open"
+        },
+        "rationale": null,
+        "timestamp": "2026-12-26T08:06:10.000000Z",
+        "cursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGw6MDYwODI2NWE0YzU4ZDE4YjY3ZGQwOWIxYWRjMWVmMGU4YWQyNjUzOTEzMzliMTQxMjQ5ZmI5NDliMTBmMzNhZCIsInBvc2l0aW9uIjp7InRpbWUiOiIxNzk4MjcyMzcwMDAwMDAwIiwia2luZCI6InZvdGUiLCJpZCI6ImY3YmJjNTZkMDc0ZDIxMGZiZmUwN2M0YWJkM2JkNmU5OGE2ODg5MDNkOWE0NWY1MGY2M2E0MGY5YTBhY2YwYzA6MCJ9fQ"
+      },
+      {
+        "id": "6f887ee83ad96666d3c8d72fa799df8440b8bde404aa1a00d781cc9dc557d04b:0",
+        "drep": {
+          "id": "drep1y29h2q6cst2pvkl2sqqvf5ljcy36uv7pmy482xnczddzgqshus24w",
+          "name": "Eternl DRep Committee"
+        },
+        "kind": "vote",
+        "time": "1798272370000000",
+        "vote": "abstain",
+        "epoch": 676,
+        "action": {
+          "id": "gov_action1pkdqx3znue3fhmys936p23ftm4j5yhglkvcedk76r5nt9zl6092sqvsveqr",
+          "type": "treasury_withdrawals",
+          "title": "Withdraw ₳2,317,500 for Mithril Protocol continuous development and maintenance",
+          "status": "voting_open"
+        },
+        "rationale": {
+          "url": "ipfs://bafkreifmlnv7psxakfq2fsbfkaqujaqxudv2h6nixdtejqjzvoi4gn5q5e",
+          "hash": "302e47c2fa762e2d4ebbe7649d3470cb026841b9c746b739558db87952469b6b"
+        },
+        "timestamp": "2026-12-26T08:06:10.000000Z",
+        "cursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGw6MDYwODI2NWE0YzU4ZDE4YjY3ZGQwOWIxYWRjMWVmMGU4YWQyNjUzOTEzMzliMTQxMjQ5ZmI5NDliMTBmMzNhZCIsInBvc2l0aW9uIjp7InRpbWUiOiIxNzk4MjcyMzcwMDAwMDAwIiwia2luZCI6InZvdGUiLCJpZCI6IjZmODg3ZWU4M2FkOTY2NjZkM2M4ZDcyZmE3OTlkZjg0NDBiOGJkZTQwNGFhMWEwMGQ3ODFjYzlkYzU1N2QwNGI6MCJ9fQ"
+      },
+      {
+        "id": "39c9223d2eaf60ae8f3c66fb6d0ebc48cec4adfaebd6d784d47600e7607cc1bb:0",
+        "drep": {
+          "id": "drep1y29h2q6cst2pvkl2sqqvf5ljcy36uv7pmy482xnczddzgqshus24w",
+          "name": "Eternl DRep Committee"
+        },
+        "kind": "vote",
+        "time": "1798272370000000",
+        "vote": "no",
+        "epoch": 676,
+        "action": {
+          "id": "gov_action1udcsf62atz6elc3fl0a3gvtdzh62z7ztfkt0387aawg3lq02kyvsq694cc5",
+          "type": "info_action",
+          "title": "2027 Net Change Limit (NCL) and Domain Spending Allocations",
+          "status": "voting_open"
+        },
+        "rationale": {
+          "url": "ipfs://bafkreicy2smnjz66rbl3lpmksnnghvmbr3a66kd7crlpgghm3q5csrkeea",
+          "hash": "7b28ba94d66ed4244617991afb2638aca8312d6e4f18facbfa9a1cab1a1655b1"
+        },
+        "timestamp": "2026-12-26T08:06:10.000000Z",
+        "cursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGw6MDYwODI2NWE0YzU4ZDE4YjY3ZGQwOWIxYWRjMWVmMGU4YWQyNjUzOTEzMzliMTQxMjQ5ZmI5NDliMTBmMzNhZCIsInBvc2l0aW9uIjp7InRpbWUiOiIxNzk4MjcyMzcwMDAwMDAwIiwia2luZCI6InZvdGUiLCJpZCI6IjM5YzkyMjNkMmVhZjYwYWU4ZjNjNjZmYjZkMGViYzQ4Y2VjNGFkZmFlYmQ2ZDc4NGQ0NzYwMGU3NjA3Y2MxYmI6MCJ9fQ"
+      },
+      {
+        "id": "0d3dad93f084f0d417b66a4450f88aa10fcce88e690821f48c47cd7cab832d99:0",
+        "drep": null,
+        "kind": "poll_response",
+        "poll": {
+          "index": 0,
+          "title": "",
+          "txHash": "13bf1932d7000c3b4b22e7aba7bc5b68d76213f2a59dcf985d4fda05bb12f4a9"
+        },
+        "time": "1798269211000000",
+        "epoch": 676,
+        "timestamp": "2026-12-26T07:13:31.000000Z",
+        "cursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGw6MDYwODI2NWE0YzU4ZDE4YjY3ZGQwOWIxYWRjMWVmMGU4YWQyNjUzOTEzMzliMTQxMjQ5ZmI5NDliMTBmMzNhZCIsInBvc2l0aW9uIjp7InRpbWUiOiIxNzk4MjY5MjExMDAwMDAwIiwia2luZCI6InBvbGxfcmVzcG9uc2UiLCJpZCI6IjBkM2RhZDkzZjA4NGYwZDQxN2I2NmE0NDUwZjg4YWExMGZjY2U4OGU2OTA4MjFmNDhjNDdjZDdjYWI4MzJkOTk6MCJ9fQ"
+      },
+      {
+        "id": "da9dfc6cef9f6a8a75ca8a602fab0f8ae55eef6d34413330067a57970546ddae:0",
+        "drep": {
+          "id": "drep1y2hlgh9600zjlt39dh54z7z8d65kahneck8yhh7ugmzc9as0xrzqd",
+          "name": "InputEndorsers"
+        },
+        "kind": "vote",
+        "time": "1798243745000000",
+        "vote": "yes",
+        "epoch": 676,
+        "action": {
+          "id": "gov_action1x7fdwl580t7elpy9razxtpz289g62ka42q5uhjd5z5rmnyvcdnksqeywc8p",
+          "type": "treasury_withdrawals",
+          "title": "REVISED PROPOSAL: Withdraw ₳1,917,224 for Mithril maintenance for Q1 2027.",
+          "status": "voting_open"
+        },
+        "rationale": {
+          "url": "https://dreptalk.com/vote-rationale/5c6114e33857f4b2235fe4276773c9620ad915d2479829dcf9c683e6e48baa40.json",
+          "hash": "5c6114e33857f4b2235fe4276773c9620ad915d2479829dcf9c683e6e48baa40"
+        },
+        "timestamp": "2026-12-26T00:09:05.000000Z",
+        "cursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGw6MDYwODI2NWE0YzU4ZDE4YjY3ZGQwOWIxYWRjMWVmMGU4YWQyNjUzOTEzMzliMTQxMjQ5ZmI5NDliMTBmMzNhZCIsInBvc2l0aW9uIjp7InRpbWUiOiIxNzk4MjQzNzQ1MDAwMDAwIiwia2luZCI6InZvdGUiLCJpZCI6ImRhOWRmYzZjZWY5ZjZhOGE3NWNhOGE2MDJmYWIwZjhhZTU1ZWVmNmQzNDQxMzMzMDA2N2E1Nzk3MDU0NmRkYWU6MCJ9fQ"
+      },
+      {
+        "id": "ce348ba97c16f0297697704495eb06cec24d7a7b4af971e3f2e64856f85bf5a2:0",
+        "drep": {
+          "id": "drep1yf7nwlcvdql5kqvaqvmzyj5azqcc5s4y4wm2sm0ng3nzkkgpavmcg",
+          "name": "RCorreia"
+        },
+        "kind": "vote",
+        "time": "1798235062000000",
+        "vote": "no",
+        "epoch": 675,
+        "action": {
+          "id": "gov_action1kqzhzfzw6fmmxm9p3fdehllmslsf36qrvqx3n8483pw0crgl0umsq4zkrnt",
+          "type": "treasury_withdrawals",
+          "title": "Withdraw  3,120,000 ada for Republic Integration: Wallet, & Token Management",
+          "status": "voting_open"
+        },
+        "rationale": null,
+        "timestamp": "2026-12-25T21:44:22.000000Z",
+        "cursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGw6MDYwODI2NWE0YzU4ZDE4YjY3ZGQwOWIxYWRjMWVmMGU4YWQyNjUzOTEzMzliMTQxMjQ5ZmI5NDliMTBmMzNhZCIsInBvc2l0aW9uIjp7InRpbWUiOiIxNzk4MjM1MDYyMDAwMDAwIiwia2luZCI6InZvdGUiLCJpZCI6ImNlMzQ4YmE5N2MxNmYwMjk3Njk3NzA0NDk1ZWIwNmNlYzI0ZDdhN2I0YWY5NzFlM2YyZTY0ODU2Zjg1YmY1YTI6MCJ9fQ"
+      }
+    ],
+    "updatedGroups": [],
+    "count": 7,
+    "relocated": false,
+    "nextCursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGw6MDYwODI2NWE0YzU4ZDE4YjY3ZGQwOWIxYWRjMWVmMGU4YWQyNjUzOTEzMzliMTQxMjQ5ZmI5NDliMTBmMzNhZCIsInBvc2l0aW9uIjp7InRpbWUiOiIxNzk4MjM1MDYyMDAwMDAwIiwia2luZCI6InZvdGUiLCJpZCI6ImNlMzQ4YmE5N2MxNmYwMjk3Njk3NzA0NDk1ZWIwNmNlYzI0ZDdhN2I0YWY5NzFlM2YyZTY0ODU2Zjg1YmY1YTI6MCJ9fQ",
+    "prevCursor": null,
+    "headCursor": "eyJ2IjoxLCJzY29wZSI6ImhlYWQ6cmF3OmFsbDowNjA4MjY1YTRjNThkMThiNjdkZDA5YjFhZGMxZWYwZThhZDI2NTM5MTMzOWIxNDEyNDlmYjk0OWIxMGYzM2FkIiwicG9zaXRpb24iOnsiaWQiOiIyN2MwOGRiMTQwZDYyZDU0ZDA2Y2FiM2M2YTVjNTA4MDhhMWE3MTNhZmM0NzdhMDJiNGEyZjk4NzQ4OGMwMDczOjAiLCJraW5kIjoidm90ZSIsInRpbWUiOiIxNzk4Mjc0NjgwMDAwMDAwIn19"
+  },
+  "delegations": {
+    "chainEpoch": 676,
+    "items": [
+      {
+        "id": "0b475ef9ff41babdbe81c6cc93e4d9187b75f81db950e7e5833b2a2e13110bde:2",
+        "drep": {
+          "id": "drep_always_abstain",
+          "name": null
+        },
+        "kind": "delegation",
+        "time": "1798286352000000",
+        "epoch": 676,
+        "amountAda": null,
+        "timestamp": "2026-12-26T11:59:12.000000Z",
+        "stakeAddress": "stake1uxynd88jnjwfdxp85p4ksfwhh2m4487dcp28ydszlpw9qcgknyg9v",
+        "cursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGwiLCJwb3NpdGlvbiI6eyJ0aW1lIjoiMTc5ODI4NjM1MjAwMDAwMCIsImtpbmQiOiJkZWxlZ2F0aW9uIiwiaWQiOiIwYjQ3NWVmOWZmNDFiYWJkYmU4MWM2Y2M5M2U0ZDkxODdiNzVmODFkYjk1MGU3ZTU4MzNiMmEyZTEzMTEwYmRlOjIifX0"
+      },
+      {
+        "id": "6a2d0f690f6cd92f6a88f7957a40bb543547894a800c545ed40e1f88e156b9f4:2",
+        "drep": {
+          "id": "drep_always_abstain",
+          "name": null
+        },
+        "kind": "delegation",
+        "time": "1798284422000000",
+        "epoch": 676,
+        "amountAda": null,
+        "timestamp": "2026-12-26T11:27:02.000000Z",
+        "stakeAddress": "stake1uxzfkryclt29rylql4ntz2pfnqcj7ufcuqmcnvaze6373wqlk7tp0",
+        "cursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGwiLCJwb3NpdGlvbiI6eyJ0aW1lIjoiMTc5ODI4NDQyMjAwMDAwMCIsImtpbmQiOiJkZWxlZ2F0aW9uIiwiaWQiOiI2YTJkMGY2OTBmNmNkOTJmNmE4OGY3OTU3YTQwYmI1NDM1NDc4OTRhODAwYzU0NWVkNDBlMWY4OGUxNTZiOWY0OjIifX0"
+      },
+      {
+        "id": "75ec54cb6376d91da973aad1e2e0b4e3aacc9493b8baf4e63f5bcbe9b335fc51:2",
+        "drep": {
+          "id": "drep_always_abstain",
+          "name": null
+        },
+        "kind": "delegation",
+        "time": "1798284022000000",
+        "epoch": 676,
+        "amountAda": null,
+        "timestamp": "2026-12-26T11:20:22.000000Z",
+        "stakeAddress": "stake1uxynrqwnqwe9trmccz0fte5ar5r05n5vg6skevpp8cq95ng3clr06",
+        "cursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGwiLCJwb3NpdGlvbiI6eyJ0aW1lIjoiMTc5ODI4NDAyMjAwMDAwMCIsImtpbmQiOiJkZWxlZ2F0aW9uIiwiaWQiOiI3NWVjNTRjYjYzNzZkOTFkYTk3M2FhZDFlMmUwYjRlM2FhY2M5NDkzYjhiYWY0ZTYzZjViY2JlOWIzMzVmYzUxOjIifX0"
+      },
+      {
+        "id": "4332350b59fd26dcfe1163bcc3c5331e10df57189ac2595ff1aa5ab1bcdfd163:0",
+        "drep": {
+          "id": "drep_always_abstain",
+          "name": null
+        },
+        "kind": "delegation",
+        "time": "1798283332000000",
+        "epoch": 676,
+        "amountAda": null,
+        "timestamp": "2026-12-26T11:08:52.000000Z",
+        "stakeAddress": "stake1uytegujmrsku07jza5m0a7e8dzgnjkg0tx0r05fat57xaaqu6qhr6",
+        "cursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGwiLCJwb3NpdGlvbiI6eyJ0aW1lIjoiMTc5ODI4MzMzMjAwMDAwMCIsImtpbmQiOiJkZWxlZ2F0aW9uIiwiaWQiOiI0MzMyMzUwYjU5ZmQyNmRjZmUxMTYzYmNjM2M1MzMxZTEwZGY1NzE4OWFjMjU5NWZmMWFhNWFiMWJjZGZkMTYzOjAifX0"
+      },
+      {
+        "id": "bd124f40618ccb7222192355c0ef0d48f1133c85159e9a60f0ec5bc74f3c128f:2",
+        "drep": {
+          "id": "drep_always_abstain",
+          "name": null
+        },
+        "kind": "delegation",
+        "time": "1798283075000000",
+        "epoch": 676,
+        "amountAda": null,
+        "timestamp": "2026-12-26T11:04:35.000000Z",
+        "stakeAddress": "stake1uy7svcdygdy92m9f74rxnktwxn8z654gp08p6dt3zd2agssh2tcx5",
+        "cursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGwiLCJwb3NpdGlvbiI6eyJ0aW1lIjoiMTc5ODI4MzA3NTAwMDAwMCIsImtpbmQiOiJkZWxlZ2F0aW9uIiwiaWQiOiJiZDEyNGY0MDYxOGNjYjcyMjIxOTIzNTVjMGVmMGQ0OGYxMTMzYzg1MTU5ZTlhNjBmMGVjNWJjNzRmM2MxMjhmOjIifX0"
+      },
+      {
+        "id": "2e2a8d6ee749c3cb3a07d86472d721cf9755dbbdc95d2796f1d98b294f475f6e:0",
+        "drep": {
+          "id": "drep1y2xacakh0g8q4exfgmvywy62an74cj7ejcpcrgq6vh4dckqhtsyh5",
+          "name": "Aichi/Tokai_DRep"
+        },
+        "kind": "delegation",
+        "time": "1798282993000000",
+        "epoch": 676,
+        "amountAda": null,
+        "timestamp": "2026-12-26T11:03:13.000000Z",
+        "stakeAddress": "stake1uxpcclscce7nfn4k5p6luu5h6w98s0hzshjk820gzjsavdg5n2ua4",
+        "cursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGwiLCJwb3NpdGlvbiI6eyJ0aW1lIjoiMTc5ODI4Mjk5MzAwMDAwMCIsImtpbmQiOiJkZWxlZ2F0aW9uIiwiaWQiOiIyZTJhOGQ2ZWU3NDljM2NiM2EwN2Q4NjQ3MmQ3MjFjZjk3NTVkYmJkYzk1ZDI3OTZmMWQ5OGIyOTRmNDc1ZjZlOjAifX0"
+      },
+      {
+        "id": "d734d9cec0fde2ece8f5ed07936c2c5ba24cf47f21feec9b5084ad0547a3ef0f:0",
+        "drep": {
+          "id": "drep_always_abstain",
+          "name": null
+        },
+        "kind": "delegation",
+        "time": "1798282333000000",
+        "epoch": 676,
+        "amountAda": null,
+        "timestamp": "2026-12-26T10:52:13.000000Z",
+        "stakeAddress": "stake1u9te7ccc0484qrqch727m2gdwqjejfrn3c2nd4gv0r3fuxcxuqvcv",
+        "cursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGwiLCJwb3NpdGlvbiI6eyJ0aW1lIjoiMTc5ODI4MjMzMzAwMDAwMCIsImtpbmQiOiJkZWxlZ2F0aW9uIiwiaWQiOiJkNzM0ZDljZWMwZmRlMmVjZThmNWVkMDc5MzZjMmM1YmEyNGNmNDdmMjFmZWVjOWI1MDg0YWQwNTQ3YTNlZjBmOjAifX0"
+      }
+    ],
+    "updatedGroups": [],
+    "count": 7,
+    "relocated": false,
+    "nextCursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGwiLCJwb3NpdGlvbiI6eyJ0aW1lIjoiMTc5ODI4MjMzMzAwMDAwMCIsImtpbmQiOiJkZWxlZ2F0aW9uIiwiaWQiOiJkNzM0ZDljZWMwZmRlMmVjZThmNWVkMDc5MzZjMmM1YmEyNGNmNDdmMjFmZWVjOWI1MDg0YWQwNTQ3YTNlZjBmOjAifX0",
+    "prevCursor": null,
+    "headCursor": "eyJ2IjoxLCJzY29wZSI6ImhlYWQ6cmF3OmFsbCIsInBvc2l0aW9uIjp7ImlkIjoiMGI0NzVlZjlmZjQxYmFiZGJlODFjNmNjOTNlNGQ5MTg3Yjc1ZjgxZGI5NTBlN2U1ODMzYjJhMmUxMzExMGJkZToyIiwia2luZCI6ImRlbGVnYXRpb24iLCJ0aW1lIjoiMTc5ODI4NjM1MjAwMDAwMCJ9fQ",
+    "epochs": [
+      {
+        "epoch": 676,
+        "start": "2026-12-25T21:44:51.000Z",
+        "end": "2026-12-30T21:44:51.000Z",
+        "count": 114
+      }
+    ]
+  },
+  "notes": {
+    "chainEpoch": 676,
+    "items": [
+      {
+        "id": "1",
+        "drep": {
+          "id": "drep185yt5r9avk7m9zfyx4cuycak9eeksj0w6rfua6t9c4q6k23mz02",
+          "name": "lidonation"
+        },
+        "kind": "note",
+        "time": "1797931541137191",
+        "epoch": 675,
+        "title": "Back on the pony",
+        "preview": "Apologies to all my delegators for being a bit MIA. Poor market conditions and IRL hit this DRep really hard. Thank you for keeping your delegation with me for those of you that did. For those of you that left or are considering delegating, I am back on the pony will remain fully",
+        "timestamp": "2026-12-22T09:25:41.137191Z",
+        "cursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGw6OWJhYTM1MzMxNWNiNzE5OGMxNWUzMzU3ODg0NmM4ZWVjZmUzMDc0NGZhYzJhMDU0YWZmNzg5NmYwMGNlOWJiYiIsInBvc2l0aW9uIjp7InRpbWUiOiIxNzk3OTMxNTQxMTM3MTkxIiwia2luZCI6Im5vdGUiLCJpZCI6IjEifX0"
+      }
+    ],
+    "updatedGroups": [],
+    "count": 1,
+    "relocated": false,
+    "nextCursor": null,
+    "prevCursor": null,
+    "headCursor": "eyJ2IjoxLCJzY29wZSI6ImhlYWQ6cmF3OmFsbDo5YmFhMzUzMzE1Y2I3MTk4YzE1ZTMzNTc4ODQ2YzhlZWNmZTMwNzQ0ZmFjMmEwNTRhZmY3ODk2ZjAwY2U5YmJiIiwicG9zaXRpb24iOnsiaWQiOiIxIiwia2luZCI6Im5vdGUiLCJ0aW1lIjoiMTc5NzkzMTU0MTEzNzE5MSJ9fQ",
+    "epochs": [
+      {
+        "epoch": 675,
+        "start": "2026-12-20T21:44:51.000Z",
+        "end": "2026-12-25T21:44:51.000Z",
+        "count": 1
+      }
+    ]
+  },
+  "ballots": {
+    "chainEpoch": 676,
+    "items": [
+      {
+        "id": "6a1512d782978c99456fe6de:hex:fdec0e7b970169151874a50e0f22f41fe95dd722eb0e1a11364095e2",
+        "drep": {
+          "id": "drep1yt77crnmjuqkj9gcwjjsurez7s07jhwhyt4suxs3xeqftcsfrspun",
+          "name": "JAZZ"
+        },
+        "kind": "budget_ballot_vote",
+        "time": "1781265600000000",
+        "epoch": 636,
+        "ballot": {
+          "id": "6a1512d782978c99456fe6de",
+          "href": "/cardano-governance-proposals?group=intersect&cycle=cardano-budget-2026",
+          "title": "Cardano Budget 2026",
+          "total": 69,
+          "voted": 10
+        },
+        "timestamp": "2026-06-12T12:00:00.000000Z",
+        "cursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGw6ZmRiNmY4YjRmMWJkNjFjYTk0YjUyZjM4ZDhiOGEwMWI0OTE2YjA0M2Y1NThlZmJmNmQwMGRlZjg3YWM1YjJkNCIsInBvc2l0aW9uIjp7InRpbWUiOiIxNzgxMjY1NjAwMDAwMDAwIiwia2luZCI6ImJ1ZGdldF9iYWxsb3Rfdm90ZSIsImlkIjoiNmExNTEyZDc4Mjk3OGM5OTQ1NmZlNmRlOmhleDpmZGVjMGU3Yjk3MDE2OTE1MTg3NGE1MGUwZjIyZjQxZmU5NWRkNzIyZWIwZTFhMTEzNjQwOTVlMiJ9fQ"
+      },
+      {
+        "id": "6a1512d782978c99456fe6de:hex:fbc9c1ce0916695952efb14870c390a9e62c151905cf047636f75734",
+        "drep": {
+          "id": "drep1ytaunswwpytxjk2ja7c5suxrjz57vtq4ryzu7prkxmm4wdqs7c9wn",
+          "name": "MiyatakeJapan"
+        },
+        "kind": "budget_ballot_vote",
+        "time": "1781265600000000",
+        "epoch": 636,
+        "ballot": {
+          "id": "6a1512d782978c99456fe6de",
+          "href": "/cardano-governance-proposals?group=intersect&cycle=cardano-budget-2026",
+          "title": "Cardano Budget 2026",
+          "total": 69,
+          "voted": 69
+        },
+        "timestamp": "2026-06-12T12:00:00.000000Z",
+        "cursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGw6ZmRiNmY4YjRmMWJkNjFjYTk0YjUyZjM4ZDhiOGEwMWI0OTE2YjA0M2Y1NThlZmJmNmQwMGRlZjg3YWM1YjJkNCIsInBvc2l0aW9uIjp7InRpbWUiOiIxNzgxMjY1NjAwMDAwMDAwIiwia2luZCI6ImJ1ZGdldF9iYWxsb3Rfdm90ZSIsImlkIjoiNmExNTEyZDc4Mjk3OGM5OTQ1NmZlNmRlOmhleDpmYmM5YzFjZTA5MTY2OTU5NTJlZmIxNDg3MGMzOTBhOWU2MmMxNTE5MDVjZjA0NzYzNmY3NTczNCJ9fQ"
+      },
+      {
+        "id": "6a1512d782978c99456fe6de:hex:f9aa817e8666da35de761af15119bd6ddd020b43168677ef2faf96f8",
+        "drep": {
+          "id": "drep1ytu64qt7send5dw7wcd0z5geh4ka6qstgvtgval097hed7qqnqh2n",
+          "name": "phillerino"
+        },
+        "kind": "budget_ballot_vote",
+        "time": "1781265600000000",
+        "epoch": 636,
+        "ballot": {
+          "id": "6a1512d782978c99456fe6de",
+          "href": "/cardano-governance-proposals?group=intersect&cycle=cardano-budget-2026",
+          "title": "Cardano Budget 2026",
+          "total": 69,
+          "voted": 69
+        },
+        "timestamp": "2026-06-12T12:00:00.000000Z",
+        "cursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGw6ZmRiNmY4YjRmMWJkNjFjYTk0YjUyZjM4ZDhiOGEwMWI0OTE2YjA0M2Y1NThlZmJmNmQwMGRlZjg3YWM1YjJkNCIsInBvc2l0aW9uIjp7InRpbWUiOiIxNzgxMjY1NjAwMDAwMDAwIiwia2luZCI6ImJ1ZGdldF9iYWxsb3Rfdm90ZSIsImlkIjoiNmExNTEyZDc4Mjk3OGM5OTQ1NmZlNmRlOmhleDpmOWFhODE3ZTg2NjZkYTM1ZGU3NjFhZjE1MTE5YmQ2ZGRkMDIwYjQzMTY4Njc3ZWYyZmFmOTZmOCJ9fQ"
+      },
+      {
+        "id": "6a1512d782978c99456fe6de:hex:f8d68d00c75e66d7bddc341f94536871b321e387851da112cff7ab43",
+        "drep": {
+          "id": "drep1ytuddrgqca0xd4aams6pl9zndpcmxg0rs7z3mggjelm6kscp4arg5",
+          "name": "SASA_nagamaru_ながまる"
+        },
+        "kind": "budget_ballot_vote",
+        "time": "1781265600000000",
+        "epoch": 636,
+        "ballot": {
+          "id": "6a1512d782978c99456fe6de",
+          "href": "/cardano-governance-proposals?group=intersect&cycle=cardano-budget-2026",
+          "title": "Cardano Budget 2026",
+          "total": 69,
+          "voted": 69
+        },
+        "timestamp": "2026-06-12T12:00:00.000000Z",
+        "cursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGw6ZmRiNmY4YjRmMWJkNjFjYTk0YjUyZjM4ZDhiOGEwMWI0OTE2YjA0M2Y1NThlZmJmNmQwMGRlZjg3YWM1YjJkNCIsInBvc2l0aW9uIjp7InRpbWUiOiIxNzgxMjY1NjAwMDAwMDAwIiwia2luZCI6ImJ1ZGdldF9iYWxsb3Rfdm90ZSIsImlkIjoiNmExNTEyZDc4Mjk3OGM5OTQ1NmZlNmRlOmhleDpmOGQ2OGQwMGM3NWU2NmQ3YmRkYzM0MWY5NDUzNjg3MWIzMjFlMzg3ODUxZGExMTJjZmY3YWI0MyJ9fQ"
+      }
+    ],
+    "updatedGroups": [],
+    "count": 4,
+    "relocated": false,
+    "nextCursor": "eyJ2IjoxLCJzY29wZSI6InJhdzphbGw6ZmRiNmY4YjRmMWJkNjFjYTk0YjUyZjM4ZDhiOGEwMWI0OTE2YjA0M2Y1NThlZmJmNmQwMGRlZjg3YWM1YjJkNCIsInBvc2l0aW9uIjp7InRpbWUiOiIxNzgxMjY1NjAwMDAwMDAwIiwia2luZCI6ImJ1ZGdldF9iYWxsb3Rfdm90ZSIsImlkIjoiNmExNTEyZDc4Mjk3OGM5OTQ1NmZlNmRlOmhleDpmOGQ2OGQwMGM3NWU2NmQ3YmRkYzM0MWY5NDUzNjg3MWIzMjFlMzg3ODUxZGExMTJjZmY3YWI0MyJ9fQ",
+    "prevCursor": null,
+    "headCursor": "eyJ2IjoxLCJzY29wZSI6ImhlYWQ6cmF3OmFsbDpmZGI2ZjhiNGYxYmQ2MWNhOTRiNTJmMzhkOGI4YTAxYjQ5MTZiMDQzZjU1OGVmYmY2ZDAwZGVmODdhYzViMmQ0IiwicG9zaXRpb24iOnsiaWQiOiI2YTE1MTJkNzgyOTc4Yzk5NDU2ZmU2ZGU6aGV4OmZkZWMwZTdiOTcwMTY5MTUxODc0YTUwZTBmMjJmNDFmZTk1ZGQ3MjJlYjBlMWExMTM2NDA5NWUyIiwia2luZCI6ImJ1ZGdldF9iYWxsb3Rfdm90ZSIsInRpbWUiOiIxNzgxMjY1NjAwMDAwMDAwIn19",
+    "epochs": [
+      {
+        "epoch": 636,
+        "start": "2026-06-08T21:44:51.000Z",
+        "end": "2026-06-13T21:44:51.000Z",
+        "count": 112
+      }
+    ]
+  },
+  "project": {
+    "refreshedAt": "2026-12-26T11:40:00.052Z",
+    "data": {
+      "new": 144,
+      "fixed": 133,
+      "weeks": [8, 0, 0, 1, 0, 7, 3, 4, 8, 2, 17, 116, 111],
+      "active": 126,
+      "latest": [
+        {
+          "on": "2026-12-26",
+          "url": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/1683",
+          "kind": "fixed",
+          "title": "Unblock dev pipelines and clear up vote results for agents"
+        },
+        {
+          "on": "2026-12-26",
+          "url": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/1684",
+          "kind": "new",
+          "title": "Add budget proposal tools"
+        },
+        {
+          "on": "2026-12-26",
+          "url": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/1682",
+          "kind": "new",
+          "title": "Browse every app database model as a read-only collection"
+        }
+      ]
+    }
+  }
+}

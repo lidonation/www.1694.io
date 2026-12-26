@@ -43,10 +43,12 @@ const feedDonations = `jsonb_to_recordset($15::jsonb) AS t(id text,timestamp tim
 const feedBallots = (parameter: number) =>
   `jsonb_to_recordset($${parameter}::jsonb) AS b(id text,drep_id text,at timestamptz,ballot jsonb)`;
 const votePredicate = `v.block_time IS NOT NULL AND ${kindEnabled('va')}`;
-const notePredicate = `n.visibility = 'everyone' AND n."deletedAt" IS NULL AND ${kindEnabled('n')} AND $10::text IS NULL AND $12::text IS NULL
-  AND ($11::text IS NULL OR n."drepId"=ANY(ARRAY(SELECT s."drepId" FROM signature s WHERE COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,''))=$11)))
-  AND ($11::text IS NULL OR $11=(SELECT COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,'')) FROM signature s WHERE s."drepId"=n."drepId" AND COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,'')) IS NOT NULL ORDER BY s.id LIMIT 1))`;
 const noteIdentity = `COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,''))`;
+/** The DRep filter ($11) holds every encoding of one ID: a signature keeps the one its wallet gave. */
+const isFilteredDrep = (id: string) => `${id}=ANY($11::text[])`;
+const notePredicate = `n.visibility = 'everyone' AND n."deletedAt" IS NULL AND ${kindEnabled('n')} AND $10::text IS NULL AND $12::text IS NULL
+  AND ($11::text[] IS NULL OR n."drepId"=ANY(ARRAY(SELECT s."drepId" FROM signature s WHERE ${isFilteredDrep(noteIdentity)})))
+  AND ($11::text[] IS NULL OR ${isFilteredDrep(`(SELECT ${noteIdentity} FROM signature s WHERE s."drepId"=n."drepId" AND ${noteIdentity} IS NOT NULL ORDER BY s.id LIMIT 1)`)})`;
 const delegationPredicate = (alias: string) =>
   `${alias}.drep_id IS NOT NULL AND ${minimum(alias)} AND ${kindEnabled('d')} AND $10::text IS NULL AND $12::text IS NULL`;
 
@@ -57,7 +59,7 @@ function noteTable(
   limit?: number,
 ): string {
   if (!drepFiltered) return 'note n';
-  return `(SELECT n.* FROM (SELECT DISTINCT s."drepId" FROM signature s WHERE ${noteIdentity}=$11) actor
+  return `(SELECT n.* FROM (SELECT DISTINCT s."drepId" FROM signature s WHERE ${isFilteredDrep(noteIdentity)}) actor
     CROSS JOIN LATERAL (SELECT n.* FROM note n WHERE n."drepId"=actor."drepId" AND ${predicate}
       ORDER BY n."createdAt" ${order},n.id::text COLLATE "C" ${order} ${limit === undefined ? '' : `LIMIT ${limit}`}) n) n`;
 }
@@ -280,7 +282,7 @@ export function activityEpochCountSql(): string {
 
 /** A UTC day is always bounded; parameters 1..12 match the feed, 13 is the day, 14 its delegations. */
 export function activityGroupMembersSql(): string {
-  return `WITH parameter_types AS (SELECT $1::numeric[],$3::boolean,$5::text,$8::integer,$11::text) SELECT e.id::text AS id, (extract(epoch FROM e.timestamp)*1000000)::bigint::text AS time,
+  return `WITH parameter_types AS (SELECT $1::numeric[],$3::boolean,$5::text,$8::integer,$11::text[]) SELECT e.id::text AS id, (extract(epoch FROM e.timestamp)*1000000)::bigint::text AS time,
     'delegation' AS kind, to_char(e.timestamp AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS timestamp,
     ${delegationEpoch('e')} AS epoch,
     jsonb_build_object('id',e.drep_id,'name',NULL::text) AS drep,
