@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { bareRoutePatterns } from '@/i18n/bareRoutes';
 import { catalogue } from '../../../../packages/agent-tools/src/catalogue';
 import { MAX_RESULT_CHARACTERS } from '../../../../packages/agent-tools/src/tool';
 import { ToolError } from '../../../../packages/agent-tools/src/tool-error';
@@ -250,6 +251,17 @@ test('get_drep_votes gives votes, totals and filters', async () => {
     hasRationale: true,
   });
   expect(result).not.toHaveProperty('historyUnverified');
+});
+
+// Agents in the pilot (#850) had to search for the first and misread the second.
+test('get_drep_votes says where an action has its page and what totals count', () => {
+  const { description } = catalogue.find(
+    ({ name }) => name === 'get_drep_votes',
+  )!;
+  expect(description).toContain('/cardano-governance-actions/{actionId}');
+  expect(bareRoutePatterns).toContain('/cardano-governance-actions/[id]');
+  expect(description).toContain('Totals ignore the filters');
+  expect(description).toContain('open ones are not in them, voted on or not');
 });
 
 test('get_drep_votes says when the voting history is not confirmed', async () => {

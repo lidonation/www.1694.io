@@ -363,7 +363,7 @@ const votesResponse = z.object({
 export const getDRepVotes = defineTool({
   name: 'get_drep_votes',
   description:
-    'Lists how one Cardano DRep voted on governance actions, newest action first, five per page, including actions it did not vote on. Filter by vote, action type or action status.',
+    'Lists how one Cardano DRep voted on governance actions, newest action first, five per page, including actions it did not vote on. Filter by vote, action type or action status. Totals ignore the filters and count closed actions only, so open ones are not in them, voted on or not. An action has its page at /cardano-governance-actions/{actionId}, after the language in the address.',
   annotations,
   input: z.object({
     id: z
