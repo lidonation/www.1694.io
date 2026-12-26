@@ -1,6 +1,6 @@
 /** @vitest-environment node */
 import { bech32 } from 'bech32';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import proxy from '@/proxy';
 import {
@@ -17,8 +17,6 @@ const stake = (fill: number, header = 0xe1) =>
   );
 const holderA = stake(1);
 const holderB = stake(2);
-// With a token, as in CI, the proxy also reads the live settings through the stubbed fetch.
-beforeEach(() => vi.stubEnv('WEBMCP_ORIGIN_TRIAL_TOKEN', ''));
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
