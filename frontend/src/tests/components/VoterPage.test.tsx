@@ -1,3 +1,4 @@
+import { AxiosError } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   act,
@@ -53,7 +54,10 @@ vi.mock('@/auth/sessionState', async (original) => ({
   ...(await original<object>()),
   sessionGeneration: () => mocks.session,
 }));
-vi.mock('@/hooks/useGetVoterDataByIdentityQuery', () => ({
+vi.mock('@/hooks/useGetVoterDataByIdentityQuery', async (original) => ({
+  ...(await original<
+    typeof import('@/hooks/useGetVoterDataByIdentityQuery')
+  >()),
   useVoterDataByIdentityQuery: () => mocks.query,
 }));
 vi.mock('@/context/authContext', () => ({ useAuth: () => mocks.auth }));
@@ -217,6 +221,19 @@ describe('public voter page', () => {
     const absent = show(null);
     expect(screen.getByText('Voter not found')).toBeInTheDocument();
     absent.unmount();
+    // 400: the address belongs to another network, so a retry cannot help.
+    for (const status of [400, 404]) {
+      const refused = show(null, {
+        fetchError: Object.assign(new AxiosError('refused'), {
+          response: { status },
+        }),
+      });
+      expect(screen.getByText('Voter not found')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: 'Try again' }),
+      ).not.toBeInTheDocument();
+      refused.unmount();
+    }
     show({
       ...data(),
       delegationHistory: [],

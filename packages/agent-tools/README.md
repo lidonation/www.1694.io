@@ -17,6 +17,7 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 - `search.ts`: how each model is searched by name. The site's own search uses it too, so it must not import the catalogue.
 - `survey-tools.ts`: `list_surveys` and `get_survey`.
 - `tool.ts`: what a tool is (`defineTool`) and how a call runs (`runTool`). `roomIn` counts the characters a result has left, and `fillWithText` shares them between long texts.
+- `voter-tool.ts`: `get_voter`.
 - `public-fetcher.ts`: the anonymous `GET` client. A tool has no other way to read.
 - `fields.ts`: shared fields: page address, ada amounts, DRep names, cut text. `cutText` counts escaped characters, so the text takes at most its limit in the result.
 - `paging.ts`: shared input and output fields of lists.
@@ -44,6 +45,7 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 | `get_survey`              | What a survey asks, and what each role answered.                                           |
 | `list_notes`              | Which notes DReps share with everyone, five per page.                                      |
 | `get_note`                | What one of those notes says, and who wrote it.                                            |
+| `get_voter`               | Which DRep one voter delegates to now, and its earlier choices.                            |
 
 - `get_entity` gives the overview, or one page of a `section`. The old address of a merged entity leads to the current one, and `entity` then differs from the input.
 - Rows of the entity and group tools have no room for their links either, so the descriptions say how to build them.
@@ -73,6 +75,8 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 - The committee counts of `get_governance_action` come from the API's `cast`, which leaves out members who had lost their seat, as the site does. `notCounted` marks DRep votes from before the Plomin hard fork, when the chain did not count them.
 - The votes route answers with an empty list when it does not know the committee's members. `get_action_votes` turns that into an error that points to the totals. The API needs the settings in [committee epoch state](../../docs/specs/committee-epoch-state.md) to know them; on 26 December 2026 it knew them on Preview and for no action on Mainnet.
 - `get_action_votes` reads the rationale file of each vote on the page, through the API, which checks it against the chain. One that cannot be read has `rationale: "unavailable"`. The API reads only files that a DRep's vote links to, so most pools and committee members have `rationale: "linked"`, without text. With one voter named in `query`, their rationale gets all the room.
+- `get_voter` takes a stake address and nothing else, because voters are never listed or searched. It leaves out the voter's balance: the spec does not expose wallet balances.
+- A mistyped address, or one of another network, is an `invalid_input` error that says so. An address the chain has never seen is `not_found`. `unavailable` in the result names `delegation` or `history` when only that part could not be read.
 
 ## Add a tool
 

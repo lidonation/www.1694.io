@@ -1,6 +1,6 @@
 # Agent tools: WebMCP first, MCP server later
 
-Status: the catalogue package ([README](../../packages/agent-tools/README.md), #845), the browser adapter (#846) and the off switch with the Chrome trial token (#847) exist, with `search` and the three DRep tools (#848), the two governance action tools and `get_action_votes` (#849), the two budget proposal tools (#851), the two entity tools and `get_funding_group` (#852), and the survey and note tools (#853). Target: `dev`. Audited on 24 December 2026.
+Status: the catalogue package ([README](../../packages/agent-tools/README.md), #845), the browser adapter (#846) and the off switch with the Chrome trial token (#847) exist, with `search` and the three DRep tools (#848), the two governance action tools and `get_action_votes` (#849), the two budget proposal tools (#851), the two entity tools and `get_funding_group` (#852), the survey and note tools (#853), and `get_voter` (#854). Target: `dev`. Audited on 24 December 2026.
 
 AI agents can read everything 1694.io shows the public, through named tools with typed results. The first release runs in the visitor's browser (WebMCP). The second serves the same tools at a public MCP endpoint. Both use one catalogue.
 
@@ -24,7 +24,7 @@ AI agents can read everything 1694.io shows the public, through named tools with
 
 - `/notes/*` and `/dreps/:id/activity` return more to a signed-in reader, including private and delegator-only notes. The site's `axiosInstance` always sends the session cookie, so tools must not use it.
 - The backend answers 403 to any `POST` without an allowed `Origin` (`session-cookie.ts`). MCP clients outside a browser send none.
-- `/voters/x` answers 500 for a malformed identity. Phase 2 needs it to be 400 or 404, so `get_voter` can tell bad input from an outage.
+- `/voters/x` answered 500 for a malformed identity. Since #854 a malformed identity, or a stake address of another network, is 400, an unknown one is 404 and a gateway outage is 503, so `get_voter` can tell bad input from an outage.
 - No general rate limit was found in the backend, only limits on single features. Edge rules at Cloudflare were not checked.
 
 ## State of the standards
@@ -47,7 +47,7 @@ AI agents can read everything 1694.io shows the public, through named tools with
 - R5: every result carries the canonical page address, and the network, epoch and update time where the API provides them.
 - R5a: data that 1694.io copies from another off-chain service says which service, when it was copied and whether the copy is overdue. A budget tool that cannot tell this fails.
 - R6: a failed read is a tool error, with a retry time when known. It is never an empty list. In the draft the call rejects with the reason. Chrome 160 replaces the reason of a rejected call with "Tool execution failed", so in Chrome's trial the call returns `{ "error": reason }`, and the output schema given to Chrome declares that as the other possible result.
-- R6a: a result made of several reads names the read that failed instead of hiding it: `search` per model, `get_drep` for its participation and rationale figures, `get_action_votes` per rationale, `get_budget_proposal` for its polls, governance action and number of comments, `get_entity` for its Catalyst figures, `get_funding_group` for its rounds and each figure, `get_survey` for its results and wording, `get_note` for the name of its author. The call fails when nothing, or not even the record itself, could be read.
+- R6a: a result made of several reads names the read that failed instead of hiding it: `search` per model, `get_drep` for its participation and rationale figures, `get_action_votes` per rationale, `get_budget_proposal` for its polls, governance action and number of comments, `get_entity` for its Catalyst figures, `get_funding_group` for its rounds and each figure, `get_survey` for its results and wording, `get_note` for the name of its author, `get_voter` for its delegation and history. The call fails when nothing, or not even the record itself, could be read.
 - R7: ada amounts are decimal strings with the unit in the field name.
 - R8: names follow the [unverified DRep names policy](unverified-drep-names.md): the name plus `verified: false`.
 - R9: every read tool is marked read-only: `readOnlyHint: true` in Chrome's trial, `effectHint: "none"` in the draft. A tool that can return any text written by people outside the team is also marked as untrusted content: `untrustedContentHint: true`, or `outputTrustHint: "untrusted"`. That covers DRep and voter names, profiles, notes, rationales, proposals, surveys and entities, and also `search`, `get_action_votes`, `get_activity` and `get_cip1694_history`, which returns public GitHub comments.
@@ -71,7 +71,7 @@ Phase 1 is `search`, the three DRep tools, the two governance action tools and `
 | MBOs, groups and cycles | `get_funding_group` | `/funding-groups`, cycle summary |
 | Surveys | `list_surveys`, `get_survey` | `/surveys`, tally, `/surveys/govtool` |
 | Notes | `list_notes`, `get_note` | `/notes/all`, `/notes/:id/single` |
-| Voters | `get_voter` | `/voters/:id`, one named voter only |
+| Voters | `get_voter` | `/voters/:id`, one stake address the person already has; no balance |
 | Constitution and CIP-1694 | `get_constitution`, `get_cip1694_history` | `/constitution`, `/cip1694/history` |
 | Pulse and analytics | `get_activity`, `get_governance_stats` (by topic) | `/misc/activity`, `/analytics/*`, `/misc/metrics` |
 | 1694.io roadmap | `get_project_status` | `/project-activity/summary` |

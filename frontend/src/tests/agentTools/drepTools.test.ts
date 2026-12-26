@@ -39,6 +39,7 @@ test('every tool is marked as untrusted content', () => {
       'get_survey',
       'list_notes',
       'get_note',
+      'get_voter',
     ].map((name) => [name, { readOnly: true, untrustedContent: true }]),
   );
 });

@@ -12,6 +12,7 @@ import { getNote, listNotes } from './note-tools';
 import { search } from './search-tool';
 import { getSurvey, listSurveys } from './survey-tools';
 import type { AgentTool } from './tool';
+import { getVoter } from './voter-tool';
 
 /** Every tool agents are offered, in the browser and over the network. */
 export const catalogue: readonly AgentTool[] = [
@@ -31,6 +32,7 @@ export const catalogue: readonly AgentTool[] = [
   getSurvey,
   listNotes,
   getNote,
+  getVoter,
 ];
 
 /** The input as callers write it, as JSON Schema. */

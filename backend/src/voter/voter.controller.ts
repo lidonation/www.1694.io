@@ -5,6 +5,7 @@ import { ZodValidationPipe } from 'src/common/validation';
 import {
   voterGovActionsQuerySchema,
   voterIdentityParam,
+  voterRecordParam,
 } from './voter.schemas';
 import type { VoterGovActionsQuery } from './voter.schemas';
 
@@ -14,10 +15,10 @@ export class VoterController {
     private readonly voterService: VoterService,
     private readonly voterOg: VoterOgWatch,
   ) {}
-  //can either be a stakeKey, raw address hex or a drepid
+  /** A stake address, in bech32 or as the hex a wallet reports, or a DRep ID. */
   @Get(':voterIdentity')
   async getVoter(
-    @Param('voterIdentity', new ZodValidationPipe(voterIdentityParam))
+    @Param('voterIdentity', new ZodValidationPipe(voterRecordParam))
     voterIdentity: string,
     @Headers(OG_RENDER_HEADER) ogRender?: string,
   ) {

@@ -60,6 +60,7 @@ COPY packages/agent-tools/src/search.ts /packages/agent-tools/src/search.ts
 COPY packages/agent-tools/src/survey-tools.ts /packages/agent-tools/src/survey-tools.ts
 COPY packages/agent-tools/src/tool-error.ts /packages/agent-tools/src/tool-error.ts
 COPY packages/agent-tools/src/tool.ts /packages/agent-tools/src/tool.ts
+COPY packages/agent-tools/src/voter-tool.ts /packages/agent-tools/src/voter-tool.ts
 # The action filters the catalogue shares with the API (#849).
 COPY packages/governance-core/src/common/validation/primitives.ts /packages/governance-core/src/common/validation/primitives.ts
 COPY packages/governance-core/src/governance-actions/governance-actions.schemas.ts /packages/governance-core/src/governance-actions/governance-actions.schemas.ts
