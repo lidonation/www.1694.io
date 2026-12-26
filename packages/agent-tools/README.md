@@ -29,6 +29,7 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 - `get_drep` still answers when only the participation or the rationale figure cannot be read. `unavailable` names the missing figure.
 - `rationales` in `get_drep` counts a rationale only when its file could be read and matches the chain. `hasRationale` in `get_drep_votes` only says that the vote links to one, so the two can differ.
 - The votes route answers 503 for a DRep that does not exist, so `get_drep_votes` then reads the DRep's record to tell "not found" from an outage.
+- A row in `get_drep_votes` has no room for its action's link, so the description says how to build it. It also says that `totals` leaves out open actions. Without both, agents in the pilot (#850) searched again for the link and reported the totals as a contradiction.
 
 ## Add a tool
 
