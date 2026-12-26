@@ -1,5 +1,8 @@
 import { expect, test } from 'vitest';
-import { inputJsonSchema } from '../../../../packages/agent-tools/src/catalogue';
+import {
+  inputJsonSchema,
+  outputJsonSchema,
+} from '../../../../packages/agent-tools/src/catalogue';
 import { MAX_RESULT_CHARACTERS } from '../../../../packages/agent-tools/src/tool';
 import { ToolError } from '../../../../packages/agent-tools/src/tool-error';
 import { governanceActionsQuerySchema } from '../../../../packages/governance-core/src/governance-actions/governance-actions.schemas';
@@ -98,6 +101,20 @@ test('list_governance_actions passes its filters on and gives short rows', async
     withdrawalAda: '1917224',
   });
   expect(info).not.toHaveProperty('withdrawalAda');
+});
+
+// Agents that had only the ID searched again for the link (#850).
+test('list_governance_actions says where the page of a row is', async () => {
+  const { result } = await run(
+    'get_governance_action',
+    { id: open.id },
+    answers,
+  );
+  const [, path] =
+    /has its page at (\S+), after the language/.exec(
+      getTool('list_governance_actions').description,
+    ) ?? [];
+  expect(`${siteUrl}${path?.replace('{id}', open.id)}`).toBe(result?.url);
 });
 
 test('an empty action list is a result, and a failed one is an error', async () => {
@@ -417,6 +434,19 @@ test('get_action_votes tells no rationale from one it could not read', async () 
     { rationale: 'linked' },
   ]);
   await expect(runAnswer(new Error('stop'))).rejects.toThrow('stop');
+});
+
+// The two tools count differently, and agents reported such a difference as a
+// contradiction (#850).
+test.each([
+  ['get_governance_action', 'votes', 'get_action_votes'],
+  ['get_action_votes', 'counts', 'get_governance_action'],
+])('%s says why its %s differ from %s', (name, field, other) => {
+  const { properties } = outputJsonSchema(getTool(name)) as {
+    properties: Record<string, { description?: string }>;
+  };
+  expect(properties[field].description).toContain(other);
+  expect(properties[field].description).toContain('retired');
 });
 
 test('one voter leaves room for more of the rationale', async () => {

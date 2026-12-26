@@ -4,11 +4,13 @@ import {
   adaDecimal,
   cutText,
   cutTextSchema,
+  inOneLine,
   lovelaceAsAda,
   oneLine,
   pageUrlSchema,
   slugInput,
 } from './fields';
+import { pageInput, pageShape } from './paging';
 import type { PublicFetcher } from './public-fetcher';
 import { directoryRows } from './search';
 import { defineTool, roomIn } from './tool';
@@ -190,7 +192,7 @@ export const listBudgetProposals = defineTool({
       .enum(['updated', 'requested_ada', 'yes_share', 'responses', 'comments'])
       .default('updated')
       .describe('Newest or highest first.'),
-    page: z.int().min(1).max(10_000).default(1),
+    page: pageInput,
   }),
   output: z.object({
     url: pageUrlSchema,
@@ -200,9 +202,7 @@ export const listBudgetProposals = defineTool({
       .nullable()
       .describe('Null when the group has no funding round.'),
     roundState: roundState.optional(),
-    total: count.describe('Rows on all pages.'),
-    page: count,
-    pages: count,
+    ...pageShape,
     freshness: freshnessShape,
     proposals: z.array(
       z.object({
@@ -579,7 +579,7 @@ export const getBudgetProposal = defineTool({
     const room = roomIn({ ...result, summary: { text: '', cut: false } });
     return {
       ...result,
-      summary: cutText(summary.replace(/\s+/g, ' ').trim(), room),
+      summary: cutText(inOneLine(summary), room),
     };
   },
 });

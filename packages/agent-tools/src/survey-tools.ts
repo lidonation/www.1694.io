@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { cutText, cutTextSchema, oneLine, pageUrlSchema } from './fields';
+import {
+  cutText,
+  cutTextSchema,
+  inOneLine,
+  oneLine,
+  pageUrlSchema,
+} from './fields';
 import type { PublicFetcher } from './public-fetcher';
 import { defineTool, roomIn } from './tool';
 import { readOrNull, ToolError } from './tool-error';
@@ -849,7 +855,7 @@ export const getSurvey = defineTool({
       unavailable: missing.length ? missing : undefined,
       description:
         input.question === 1 && about?.trim()
-          ? cutText(about.replace(/\s+/g, ' ').trim(), 160)
+          ? cutText(inOneLine(about), 160)
           : undefined,
       questionCount: survey.questions.length,
       questions,

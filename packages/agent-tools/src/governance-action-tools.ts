@@ -73,7 +73,7 @@ const listResponse = z.object({
 export const listGovernanceActions = defineTool({
   name: 'list_governance_actions',
   description:
-    'Lists Cardano on-chain governance actions, newest first, five per page: title, type, status and, for a treasury withdrawal, the amount. Filter by type, status or words in the title. For actions open for voting, use status voting.',
+    'Lists Cardano on-chain governance actions, newest first, five per page: title, type, status and, for a treasury withdrawal, the amount. Filter by type, status or words in the title. For actions open for voting, use status voting. An action has its page at /cardano-governance-actions/{id}, after the language in the address.',
   annotations,
   input: z.object({
     query: queryInput
@@ -308,7 +308,10 @@ export const getGovernanceAction = defineTool({
             ),
         }),
       )
-      .optional(),
+      .optional()
+      .describe(
+        'Votes the chain counts. get_action_votes also has those of voters that retired since, so its numbers can be higher.',
+      ),
     document: z
       .enum(['published', 'none', 'unverified', 'unavailable'])
       .describe(
@@ -458,7 +461,9 @@ export const getActionVotes = defineTool({
         abstain: count,
         didNotVote: count.optional().describe('Committee only.'),
       })
-      .describe('Voters of this body, without the other filters.'),
+      .describe(
+        'All voters of this body, without the other filters. Includes votes the chain does not count, such as those of a DRep that retired since, so it can be higher than in get_governance_action.',
+      ),
     votes: z.array(
       z.object({
         voterId: z.string(),
