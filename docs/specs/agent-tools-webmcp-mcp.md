@@ -1,6 +1,6 @@
 # Agent tools: WebMCP first, MCP server later
 
-Status: the catalogue package ([README](../../packages/agent-tools/README.md), #845), the browser adapter (#846) and the off switch with the Chrome trial token (#847) exist, with `search` and the three DRep tools (#848) and the two budget proposal tools (#851). Target: `dev`. Audited on 24 December 2026.
+Status: the catalogue package ([README](../../packages/agent-tools/README.md), #845), the browser adapter (#846) and the off switch with the Chrome trial token (#847) exist, with `search` and the three DRep tools (#848), the two budget proposal tools (#851), and the survey and note tools (#853). Target: `dev`. Audited on 24 December 2026.
 
 AI agents can read everything 1694.io shows the public, through named tools with typed results. The first release runs in the visitor's browser (WebMCP). The second serves the same tools at a public MCP endpoint. Both use one catalogue.
 
@@ -47,7 +47,7 @@ AI agents can read everything 1694.io shows the public, through named tools with
 - R5: every result carries the canonical page address, and the network, epoch and update time where the API provides them.
 - R5a: data that 1694.io copies from another off-chain service says which service, when it was copied and whether the copy is overdue. A budget tool that cannot tell this fails.
 - R6: a failed read is a tool error, with a retry time when known. It is never an empty list. In the draft the call rejects with the reason. Chrome 160 replaces the reason of a rejected call with "Tool execution failed", so in Chrome's trial the call returns `{ "error": reason }`, and the output schema given to Chrome declares that as the other possible result.
-- R6a: a result made of several reads names the read that failed instead of hiding it: `search` per model, `get_drep` for its participation and rationale figures, `get_budget_proposal` for its polls, governance action and number of comments. The call fails when nothing, or not even the record itself, could be read.
+- R6a: a result made of several reads names the read that failed instead of hiding it: `search` per model, `get_drep` for its participation and rationale figures, `get_budget_proposal` for its polls, governance action and number of comments, `get_survey` for its results and wording, `get_note` for the name of its author. The call fails when nothing, or not even the record itself, could be read.
 - R7: ada amounts are decimal strings with the unit in the field name.
 - R8: names follow the [unverified DRep names policy](unverified-drep-names.md): the name plus `verified: false`.
 - R9: every read tool is marked read-only: `readOnlyHint: true` in Chrome's trial, `effectHint: "none"` in the draft. A tool that can return any text written by people outside the team is also marked as untrusted content: `untrustedContentHint: true`, or `outputTrustHint: "untrusted"`. That covers DRep and voter names, profiles, notes, rationales, proposals, surveys and entities, and also `search`, `get_action_votes`, `get_activity` and `get_cip1694_history`, which returns public GitHub comments.

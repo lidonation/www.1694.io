@@ -6,6 +6,10 @@ import { ToolError } from './tool-error';
 /** Longest result an agent gets, as compact JSON. */
 export const MAX_RESULT_CHARACTERS = 1500;
 
+/** Characters left for text in a result that has everything else. */
+export const roomIn = (result: unknown) =>
+  MAX_RESULT_CHARACTERS - JSON.stringify(result).length;
+
 /**
  * Longest account of what is wrong with an input. In Chrome's trial it is part
  * of a result, so it has to fit there with its quotes escaped.

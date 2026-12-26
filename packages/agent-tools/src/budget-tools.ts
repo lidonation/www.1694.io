@@ -10,7 +10,7 @@ import {
 } from './fields';
 import type { PublicFetcher } from './public-fetcher';
 import { directoryRows } from './search';
-import { defineTool, MAX_RESULT_CHARACTERS } from './tool';
+import { defineTool, roomIn } from './tool';
 import { readOrNull, ToolError } from './tool-error';
 
 /** The API always sends this many rows; a result has room for a third of them. */
@@ -25,10 +25,6 @@ const annotations = { readOnly: true, untrustedContent: true } as const;
 const count = z.int().nonnegative();
 const text = z.string().nullish();
 const percent = z.number().min(0).max(100);
-
-/** Characters left for text in a result that has everything else. */
-const roomIn = (result: unknown) =>
-  MAX_RESULT_CHARACTERS - JSON.stringify(result).length;
 
 /** A figure the API knows, or null with the reason it does not. */
 const figure = z.union([

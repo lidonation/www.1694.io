@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import { getBudgetProposal, listBudgetProposals } from './budget-tools';
 import { getDRep, getDRepVotes, listDReps } from './drep-tools';
+import { getNote, listNotes } from './note-tools';
 import { search } from './search-tool';
+import { getSurvey, listSurveys } from './survey-tools';
 import type { AgentTool } from './tool';
 
 /** Every tool agents are offered, in the browser and over the network. */
@@ -12,6 +14,10 @@ export const catalogue: readonly AgentTool[] = [
   getDRepVotes,
   listBudgetProposals,
   getBudgetProposal,
+  listSurveys,
+  getSurvey,
+  listNotes,
+  getNote,
 ];
 
 /** The input as callers write it, as JSON Schema. */
