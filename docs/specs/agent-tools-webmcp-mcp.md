@@ -121,6 +121,7 @@ To see which tools were used in the last week, and the average time of a call, i
 - Navigation: `open_page` refuses an address, keeps the language, answers only after the page has changed, and with an unsaved note shows the warning and reports that it did not navigate.
 - Cancellation: aborting a call aborts its request.
 - Voters (phase 2): a malformed identity is 400 or 404, an unknown one is 404, and a gateway outage stays 503.
+- Choice of tool (#857): an agent with every tool on offer uses the right one for each of 37 questions, and invents no answer to those that no tool can answer. Started by hand: [how to run it and the last results](../../backend/test/agent-tool-choice/README.md).
 - Phase 3: a `POST /mcp` without `Origin` works while every other such `POST` is still 403. A `POST /mcp` with an `Origin` that is not allowed is 403. A session cookie changes nothing. The limit holds when requests are spread over two pods, the site still answers while a client is limited, and no input is in a log or a count.
 
 ## Decisions
