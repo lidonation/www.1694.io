@@ -6,6 +6,7 @@ import { useVisibleAdaHandle } from '@/hooks/useVisibleAdaHandle';
 import { parseDisplayHandle } from '@/components/ui/ADAHandleChip';
 import { StableHandleSlot } from '@/components/molecules/StableHandleSlot';
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { displayTags, editedAfter } from '@/lib/noteDisplay';
 import type { ProfileNoteCard } from '@/services/requests/getProfileNotes';
 
 export const noteReactionIcons = {
@@ -27,17 +28,6 @@ interface Props {
   onRead?: MouseEventHandler<HTMLAnchorElement>;
 }
 
-/** One pill per tag, matched as the figures match them: spacing and case. */
-function displayTags(tags: string[]) {
-  const seen = new Map<string, string>();
-  for (const raw of tags) {
-    const tag = raw.replace(/\s+/g, ' ').trim();
-    const key = tag.toLowerCase();
-    if (tag && !seen.has(key)) seen.set(key, tag);
-  }
-  return [...seen.values()];
-}
-
 export function NoteListCard({
   note,
   href,
@@ -49,7 +39,7 @@ export function NoteListCard({
   const heading = useId();
   const t = useTranslations('profileNotes');
   const format = useFormatter();
-  const edited = note.editedAt;
+  const edited = editedAfter(note.createdAt, note.editedAt);
   const tags = displayTags(note.tags);
   const date = (value: string) => (
     <time dateTime={value}>

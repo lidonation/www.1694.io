@@ -152,6 +152,15 @@ test('global frame has exact source/reader copy, one h1, readable count and cano
   expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
   await expectNoAxeViolations(container);
 });
+test('a card shows an edit date only for an edit made after the note was shared', () => {
+  const list = opening();
+  list.notes[0].editedAt = list.notes[0].publishedAt;
+  list.notes[1].editedAt = '2026-10-05T00:00:00.000Z';
+  render(view({ list }));
+  const [shared, edited] = screen.getAllByRole('article');
+  expect(within(shared).queryByText(/Edited/)).not.toBeInTheDocument();
+  expect(within(edited).getByText(/Edited/)).toHaveTextContent('Oct 5, 2026');
+});
 test('an unnamed DRep handle is outside the unchanged profile link', () => {
   controls.handle = 'ada@drep';
   const data = opening();

@@ -121,6 +121,15 @@ export function createGlobalNotesFixture(requests = []) {
           numbers: null,
         }),
       );
+    // The API names the author of a delegators-only note, never its content.
+    if (url.pathname === '/api/notes/99/single')
+      return res.end(
+        JSON.stringify({
+          status: 'for_delegators',
+          author: { drepId: 7, voterId: id },
+          delegationCheckFailed: false,
+        }),
+      );
     if (/\/notes\/\d+\/single$/.test(url.pathname))
       return res.end(
         JSON.stringify({
@@ -128,10 +137,13 @@ export function createGlobalNotesFixture(requests = []) {
           author: { drepId: 7, voterId: id },
           title: 'Public governance note',
           content: 'Full readable note body.',
+          // Written privately, shared two days later, then edited.
           createdAt: notes[0].createdAt,
-          editedAt: null,
+          publishedAt: '2026-10-05T00:00:00.000Z',
+          editedAt: '2026-10-06T00:00:00.000Z',
           visibility: 'everyone',
-          tag: [],
+          language: 'en',
+          tag: ['Treasury', 'Budget'],
           links: [],
           uploads: [],
         }),
