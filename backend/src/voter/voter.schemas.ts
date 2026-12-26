@@ -7,7 +7,10 @@ import { stakeAddressBech32 } from './stake-address';
 /** `:voterIdentity` (stake key, raw address hex or DRep id) / `:stakeKey`. */
 export const voterIdentityParam = routeId;
 
-/** A DRep ID (CIP-105 or CIP-129), or a stake address of this network. */
+/**
+ * A DRep ID the gateway knows, or a stake address of this network. The gateway
+ * reads CIP-129 IDs and the older `drep1` and `drep_script1`, not `drep_vkh1`.
+ */
 function isVoterIdentity(value: string): boolean {
   if (isVotingOption(value)) return true;
   try {

@@ -129,8 +129,10 @@ test('registers with modelContext, with the trial annotations', async () => {
   const host = fakeHost();
   install('trial', host);
   render(<BrowserAgentTools locale="en" />);
-  await waitFor(() =>
-    expect(names(host)).toEqual(['get_public', 'get_written']),
+  // The first registration loads the module, which can take over a second.
+  await waitFor(
+    () => expect(names(host)).toEqual(['get_public', 'get_written']),
+    { timeout: 10_000 },
   );
   expect(host.tools.get('get_written')).toMatchObject({
     description: 'Reads get_written.',
