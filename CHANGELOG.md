@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Changed
+
+- Production runs two copies of the API instead of one, so the API keeps answering when one copy crashes. Preview runs one copy instead of two
+
 ## [v2.52.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.52.0) 2026-12-26
 
 ### Added

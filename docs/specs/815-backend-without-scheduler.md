@@ -14,7 +14,7 @@ The last part of the "Recurring jobs in the queue" milestone, after #806 to #814
 - **R4.** No setting or secret that only the moved jobs read is left in the backend.
 - **R5.** Two backend pods are safe: pods that start together apply each migration once,
   and a pod that loses the migration lock stops.
-- **R6.** Preview runs two backend pods. Production stays at one.
+- **R6.** Production runs two backend pods and two queue pods. Preview runs one of each.
 - **R7.** One page lists every job with its schedule, its queue and what to do when it fails.
 
 ## What the search for other work found
@@ -43,7 +43,7 @@ jobs shared. `ENTITY_MAIL_LAYOUT_APPROVED` and `ENTITY_MAIL_TEXT_APPROVED` are n
 
 ## Checks on Preview after the deploy
 
-1. Two backend pods are ready. Vote with sponsored fees, link a chat account and upload a file.
+1. The backend pod is ready. Vote with sponsored fees, link a chat account and upload a file.
 2. Scale the backend to 0 for ten minutes. Every job due in that time still succeeds on the queue
    dashboard, except those that read the API: `sitemap`, `og-watch` and `og-images`.
 3. Scale the queue to 0. The API still answers, and `Www1694QueueMetricsMissing` fires after 15 minutes.
