@@ -7,9 +7,11 @@ import { Link } from '@/navigation';
 import { Badge } from '@/components/ui/Badge';
 import { ActivityDRepIdentity } from '@/components/timeline/ActivityHandleIdentity';
 import { cx, focusRing } from '@/components/ui/classes';
+import { displayTags, editedAfter } from '@/lib/noteDisplay';
 import {
   noteFileUrl,
   noteLink,
+  notePublishedAt,
   type NoteUpload,
   type ReadableNote,
 } from '@/services/requests/getNoteDetail';
@@ -165,6 +167,9 @@ export function NoteReading({
 }) {
   const t = useTranslations('noteDetail');
   const format = useFormatter();
+  const publishedAt = notePublishedAt(note);
+  const editedAt = editedAfter(publishedAt, note.editedAt);
+  const tags = displayTags(note.tag);
   const date = (value: string) =>
     format.dateTime(new Date(value), { dateStyle: 'medium', timeZone: 'UTC' });
   return (
@@ -180,15 +185,11 @@ export function NoteReading({
             {note.title}
           </h1>
           <p className="type-caption text-text-secondary flex flex-wrap gap-x-3 gap-y-1">
-            <time dateTime={note.createdAt}>{date(note.createdAt)}</time>
-            {note.editedAt && (
+            <time dateTime={publishedAt}>{date(publishedAt)}</time>
+            {editedAt && (
               <span>
                 {t.rich('edited', {
-                  date: () => (
-                    <time dateTime={note.editedAt!}>
-                      {date(note.editedAt!)}
-                    </time>
-                  ),
+                  date: () => <time dateTime={editedAt}>{date(editedAt)}</time>,
                 })}
               </span>
             )}
@@ -267,7 +268,7 @@ export function NoteReading({
             </ul>
           </section>
         )}
-        {note.tag.length > 0 && (
+        {tags.length > 0 && (
           <section aria-labelledby="note-tags" className="space-y-3">
             <h2 id="note-tags" className="type-title-md">
               {t('tags')}
@@ -277,7 +278,7 @@ export function NoteReading({
               className="flex list-none flex-wrap gap-2"
               translate="no"
             >
-              {[...new Set(note.tag)].map((tag) => (
+              {tags.map((tag) => (
                 <li
                   key={tag}
                   className="type-caption bg-surface-sunken rounded-pill max-w-full px-3 py-1 wrap-anywhere"

@@ -26,6 +26,14 @@ const get = (
       ...more,
     },
   );
+/** When the API may say an unchanged note was edited: as it was shared. */
+const publishedAt = '2026-12-22T10:00:00.000Z';
+const editDates = [
+  ['2026-12-22T09:59:59.999Z', undefined],
+  [publishedAt, undefined],
+  ['2026-12-23T08:00:00.000Z', '2026-12-23'],
+] as const;
+const later = '2099-12-31T00:00:00.000Z';
 const long = '"\\\n\u0001'.repeat(100);
 
 describe('list_notes', () => {
@@ -51,6 +59,19 @@ describe('list_notes', () => {
       ],
     });
   });
+
+  test.each(editDates)(
+    'a note shared on 22 December with the edit date %s was edited on %s',
+    async (editedAt, editedOn) => {
+      const notes = [{ ...row, publishedAt, editedAt }];
+      const { result } = await run(
+        'list_notes',
+        {},
+        { 'notes/all': { ...recorded.list, notes } },
+      );
+      expect(result?.notes[0].editedOn).toBe(editedOn);
+    },
+  );
 
   test('takes its page from the longer page of the API', async () => {
     const notes = Array.from({ length: 10 }, (_none, at) => ({
@@ -103,7 +124,7 @@ describe('list_notes', () => {
       ...row,
       id: 2_147_483_647,
       title: long,
-      editedAt: row.createdAt,
+      editedAt: later,
       responseCount: 123_456,
       author: { ...row.author, displayName: long },
     }));
@@ -140,11 +161,19 @@ describe('get_note', () => {
     });
   });
 
+  test.each(editDates)(
+    'a note shared on 22 December with the edit date %s was edited on %s',
+    async (editedAt, editedOn) => {
+      const { result } = await get({ publishedAt, editedAt });
+      expect(result?.editedOn).toBe(editedOn);
+    },
+  );
+
   test('cuts a long text to what the result has room for', async () => {
     const { result } = await get({
       title: long,
       content: long.repeat(20),
-      editedAt: recorded.note.createdAt,
+      editedAt: later,
     });
     expect(result?.text).toMatchObject({ cut: true });
     const length = JSON.stringify(result).length;

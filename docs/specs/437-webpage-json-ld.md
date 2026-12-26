@@ -1,4 +1,4 @@
-# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #839)
+# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #839)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
@@ -31,6 +31,8 @@ a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
   `<origin>/cardano-governance-proposals/<ID>#proposal`: use `proposalNodeId()`.
   A survey is `<origin>/cardano-governance-surveys/<tx hash>/<index>#survey`: use
   `surveyNodeId()`.
+  A public note is `<origin>/dreps/<CIP-105 ID>/notes/<ID>#note`: use
+  `noteNodeId()`.
 - G4: emit nothing on a noindex page, after a failed read, for a missing record
   or for an unverified identity. Pass the route's own index decision as
   `indexable`, and pass `mainEntity: null` for the other three. An undefined
@@ -68,7 +70,7 @@ no `sameAs` until an official social profile is supplied.
 | Lists of DReps, public notes, governance actions, budget proposals, surveys, entities and groups | `WebPage`, `BreadcrumbList` | page locale |
 | DRep profile, Profile tab | `ProfilePage`, `BreadcrumbList`, `Person` or `Organization` | none, written by the DRep |
 | DRep profile, other tabs | `WebPage`, `BreadcrumbList` | not stated |
-| Public DRep note | `WebPage`, `BreadcrumbList` | the note's language, when known |
+| Public DRep note | `WebPage`, `BreadcrumbList`, `Article` | the note's language, when known |
 | Governance action | `WebPage`, `BreadcrumbList`, `Legislation` | none, written by the submitter |
 | Funded entity, Profile tab | `WebPage`, `BreadcrumbList`, `Organization`, `Project` or `Person` | not stated |
 | Budget proposal | `WebPage`, `BreadcrumbList`, `CreativeWork` with a `MonetaryGrant` once awarded | none, written by the proposer |
@@ -251,6 +253,25 @@ proposal.
 - A closed or cancelled survey is still described. An invalid survey, or one of a
   version we do not support, publishes nothing, not even its breadcrumb.
 
+## Public DRep notes (#831)
+
+`noteSubject()` in `frontend/src/lib/noteStructuredData.ts` builds the note.
+
+- The type is `Article`: `headline` is the title and `keywords` are the tags the
+  page shows: both use `displayTags()`. The text of the note is not repeated in
+  the markup.
+- `author` refers to the DRep with `drepNodeId()`. The DRep is described on its
+  Profile tab only.
+- `datePublished` is when the note was first shared, or when it was written if that
+  was not recorded. `notePublishedAt()` gives it to the page and to the markup, so
+  they agree.
+- `dateModified` is the date after "Edited". A note not edited since it was shared
+  has none: the API also records the sharing of a saved draft as an edit, so
+  `editedAfter()` drops an edit date that is not later than the publication date.
+- Only a note that everyone may read is described. `noteSubject()` checks the
+  sharing itself, as well as the page, so a note for delegators or only its author
+  never puts its title or dates in the page source.
+
 ## Preview and tests
 
 Preview sends a blanket `X-Robots-Tag: noindex` outside the application
@@ -263,7 +284,8 @@ Tests, under `frontend/`: the builder in
 `src/tests/lib/entityStructuredData.test.ts` and `entityPages.test.ts`, groups in
 `src/tests/lib/mboStructuredData.test.ts` and `src/tests/app/mboPages.test.tsx`,
 budget proposals in `src/tests/lib/proposalStructuredData.test.ts`, surveys in
-`src/tests/lib/surveyStructuredData.test.ts`, governance
+`src/tests/lib/surveyStructuredData.test.ts`, notes in
+`src/tests/lib/noteStructuredData.test.ts`, governance
 actions in `src/tests/lib/governanceActionStructuredData.test.ts` and
 `src/tests/app/governanceActionRoutes.test.tsx`, the script escaping in
 `src/tests/components/WebpageJsonLd.test.tsx`, and the raw HTML against the

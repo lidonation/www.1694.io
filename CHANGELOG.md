@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The page of a public DRep note tells search engines it is an article by that DRep, with its title, publication and edit dates, language and tags. A note for delegators or only its author publishes nothing (#831)
+- A note's own page shows the date it was published, as the public notes list does. It showed the date it was first saved, which is earlier for a note that began as "Only me" (#831)
+- A note that began as "Only me" no longer says "Edited" on its own page or in the public notes list just because it was shared. AI agents are not told that it was edited either (#831)
+- A note's own page shows each tag once and no empty tags, as the lists of notes do (#831)
 - The page of a survey tells search engines what it asks, with its title, description, questions and closing time. Options and answers are never included, and a survey that is invalid or could not be read publishes nothing (#830)
 
 ### Fixed

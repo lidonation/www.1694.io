@@ -15,6 +15,7 @@ const readable = {
   content: 'Secret text',
   visibility: 'everyone',
   createdAt: '2026-11-20T00:00:00.000Z',
+  publishedAt: '2026-11-21T00:00:00.000Z',
   editedAt: null,
   tag: ['Governance'],
   links: [],
@@ -46,6 +47,10 @@ test('readable note projects a validated data contract, without private relation
     credentials: 'omit',
     redirect: 'error',
   });
+});
+test('a title is read without the spaces around it', async () => {
+  answer({ ...readable, title: ' Secret title ' });
+  expect(await read()).toMatchObject({ note: { title: 'Secret title' } });
 });
 test('restricted envelope retains author only even when a server accidentally adds content', async () => {
   answer({

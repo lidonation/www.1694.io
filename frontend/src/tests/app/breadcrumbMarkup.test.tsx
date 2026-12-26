@@ -690,6 +690,15 @@ test.each<[string, () => unknown, () => ReactNode | Promise<ReactNode>]>([
     pages.Note.page,
   ],
   [
+    'a note only its author may read',
+    () =>
+      read.note.mockResolvedValue({
+        status: 'readable',
+        note: { ...note, visibility: 'myself' },
+      }),
+    pages.Note.page,
+  ],
+  [
     'an unread DRep',
     () => read.drep.mockResolvedValue({ status: 'failed' }),
     pages['DRep timeline'].page,

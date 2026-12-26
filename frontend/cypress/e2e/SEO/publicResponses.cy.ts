@@ -23,6 +23,7 @@ const entityRecord = '/en/cardano-treasury-funded-entities/kijani-labs/record';
 const group = '/cardano-mbos-groups/intersect';
 const proposalPage = '/cardano-governance-proposals/20';
 const grantPage = `/cardano-governance-proposals/${grant.record.id}`;
+const notePage = `/en/dreps/${record.id}/notes/1`;
 const survey = (index: number) =>
   `/cardano-governance-surveys/${'a'.repeat(64)}/${index}`;
 const cases: { path: string; expected: ResponseExpectation }[] = [
@@ -119,12 +120,21 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
     },
   },
   {
-    path: `/en/dreps/${record.id}/notes/1`,
+    path: notePage,
     expected: {
       status: 200,
-      canonical: `${origin}/en/dreps/${record.id}/notes/1`,
+      canonical: `${origin}${notePage}`,
       indexable: true,
       description: true,
+    },
+  },
+  // For delegators only, so it must publish no markup.
+  {
+    path: `/en/dreps/${record.id}/notes/99`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/en/dreps/${record.id}/notes/99`,
+      indexable: false,
     },
   },
   {
@@ -346,10 +356,6 @@ const trails: Record<
 > = {
   '/en/dreps/list': directory,
   '/en/dreps/list?page=2&utm_source=regression': directory,
-  [`/en/dreps/${record.id}/notes/1`]: {
-    label: 'Public governance note',
-    levels: 5,
-  },
   [entityRecord]: { label: 'Kijani Labs', levels: 3 },
 };
 
@@ -721,6 +727,46 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
               },
             ),
           );
+        } else if (path === notePage) {
+          const canonical = expected.canonical ?? '';
+          const author = `${origin}/dreps/${record.lookupId}`;
+          const root = pageRoot(document);
+          const article = root.querySelector('article');
+          const name = article?.querySelector('h1')?.textContent?.trim();
+          const times = Array.from(
+            article?.querySelectorAll('header time') ?? [],
+            (time) => time.getAttribute('datetime'),
+          );
+          const tags = Array.from(
+            article?.querySelectorAll('[aria-labelledby="note-tags"] li') ?? [],
+            (tag) => tag.textContent?.trim(),
+          );
+          expect(times).to.have.length(2);
+          expect(tags).to.have.length(2);
+          const trail = expectedBreadcrumb(root, canonical, name ?? '');
+          expect(trail.itemListElement).to.have.length(5);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name,
+                inLanguage: 'en',
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': `${author}/notes/1#note` },
+              },
+              trail,
+              {
+                '@type': 'Article',
+                '@id': `${author}/notes/1#note`,
+                headline: name,
+                author: { '@id': `${author}#drep` },
+                datePublished: times[0],
+                dateModified: times[1],
+                inLanguage: article?.querySelector('h1')?.getAttribute('lang'),
+                keywords: tags,
+              },
+            ),
+          );
         } else if (path.includes('/cardano-governance-surveys/')) {
           const canonical = expected.canonical ?? '';
           const id = `${origin}${path.replace(/^\/\w+/, '')}#survey`;
@@ -933,7 +979,7 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
     },
     {
       name: 'DRep note',
-      path: `/en/dreps/${record.id}/notes/1`,
+      path: notePage,
       heading: 'Public governance note',
     },
   ])

@@ -23,6 +23,15 @@ const timestamp = z.iso.datetime();
 
 const day = (at: string) => at.slice(0, 10);
 
+/**
+ * Sharing a saved draft also counts as an edit to the API, at the moment it is
+ * published or just before, but no reader saw an earlier version.
+ */
+const editedOn = (publishedAt: string, editedAt: string | null) =>
+  editedAt && Date.parse(editedAt) > Date.parse(publishedAt)
+    ? day(editedAt)
+    : undefined;
+
 /** The DRep ID. A note without one has no page, on the site either. */
 const voterId = z.string().trim().min(1);
 
@@ -38,7 +47,7 @@ const listedAuthorShape = authorShape.extend({
 const editedOnShape = z
   .string()
   .optional()
-  .describe('Absent when it was not edited.');
+  .describe('Absent when it was not edited since it was shared.');
 
 const listResponse = z.object({
   total: count,
@@ -103,7 +112,7 @@ export const listNotes = defineTool({
             ? { id, name: oneLine(name, nameLimit), verified: true }
             : { id, name: null },
           publishedOn: day(note.publishedAt),
-          editedOn: note.editedAt ? day(note.editedAt) : undefined,
+          editedOn: editedOn(note.publishedAt, note.editedAt),
           responses: note.responseCount,
         };
       }),
@@ -167,13 +176,14 @@ export const getNote = defineTool({
   project({ note, author }, { pageUrl }) {
     const id = note.author.voterId;
     const { name, verified } = author ? drepName(author) : { name: null };
+    const publishedAt = note.publishedAt ?? note.createdAt;
     const result = {
       url: pageUrl('dreps', id, 'notes', String(note.id)),
       id: note.id,
       title: oneLine(note.title, 160),
       author: { id, name: name && oneLine(name, 40), verified },
-      publishedOn: day(note.publishedAt ?? note.createdAt),
-      editedOn: note.editedAt ? day(note.editedAt) : undefined,
+      publishedOn: day(publishedAt),
+      editedOn: editedOn(publishedAt, note.editedAt),
       unavailable: author ? undefined : ['author.name' as const],
     };
     const room = roomIn({ ...result, text: { text: '', cut: false } });
