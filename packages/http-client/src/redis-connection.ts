@@ -5,7 +5,7 @@ import type { ConfigService } from '@nestjs/config';
  * flushed and sized on its own:
  *   queue  (db 0) BullMQ jobs and locks; shared by backend and queue-backend
  *   cache  (db 1) HTTP response cache, chain cache, handle lookups and index
- *   limits (db 2) request limiters and the handle provider queue
+ *   limits (db 2) request limiters, the handle provider queue and MCP counts
  * The server runs `noeviction`, so everything outside `queue` must set a TTL.
  */
 export type RedisPurpose = 'queue' | 'cache' | 'limits';

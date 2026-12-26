@@ -35,6 +35,8 @@ The queue-backend serves Prometheus text at `GET /metrics` (port 9999). Every re
 | `queue_lag_seconds{queue}` | How long the oldest due job has waited to start; an overdue delayed job counts, so a stopped worker shows here |
 | `recurring_job_last_success_timestamp_seconds{queue,schedule}` | When the recurring job last succeeded, or was first watched if it never has |
 | `recurring_job_longest_gap_seconds{queue,schedule}` | Longest time its schedule leaves between two runs |
+| `mcp_tool_calls_total{tool,outcome}` | Calls of each [MCP tool](specs/agent-tools-webmcp-mcp.md#limits-and-usage) by how they ended |
+| `mcp_tool_call_seconds_total{tool}` | Time spent on the calls of each MCP tool |
 
 ## Alerts
 

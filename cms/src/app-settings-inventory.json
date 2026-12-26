@@ -35,6 +35,13 @@
     "reason": "Keep deployment-managed; it is issued per origin and expires."
   },
   {
+    "id": "mcp-server",
+    "owner": "Public web",
+    "scope": "Preview and Mainnet",
+    "status": "live",
+    "reason": "Move the MCP server switch, separate from the browser one."
+  },
+  {
     "id": "treasury-drep-turnout",
     "owner": "Analytics",
     "scope": "Preview and Mainnet",

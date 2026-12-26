@@ -117,6 +117,31 @@
       "decision": "Keep deployment-managed; it is issued per origin and expires."
     },
     {
+      "id": "mcp-server",
+      "keys": [
+        "MCP_SERVER_ENABLED",
+        "PREVIEW_MCP_SERVER_ENABLED"
+      ],
+      "consumers": [
+        "backend/src/mcp/mcp.controller.ts",
+        "chart/templates/deployment.backend.yaml",
+        "packages/runtime-config/src/runtime-settings.contract.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Off in source and Helm; the Preview deploy job turns it on.",
+      "unset": "Off unless exactly true; an unset PREVIEW_MCP_SERVER_ENABLED is on for Preview only.",
+      "timing": "Published runtime revisions; applies to the next request",
+      "coupling": "Separate from agent-tools, which covers the browser only.",
+      "risk": "Agents outside a browser lose or gain the public read-only tools; no private data is involved.",
+      "owner": "Public web",
+      "disposition": "live",
+      "decision": "Move the MCP server switch, separate from the browser one.",
+      "migration": {
+        "issue": 859,
+        "acceptance": "Test same-image off/on: /mcp answers 404 when off and calls when on."
+      }
+    },
+    {
       "id": "treasury-drep-turnout",
       "keys": [
         "TREASURY_DREP_TURNOUT_ENABLED"
@@ -988,6 +1013,7 @@
         "ENTITY_DISPUTE_TRUSTED_PROXIES",
         "GOVTOOL_SESSION_ENCRYPTION_KEY",
         "JWT_SECRET",
+        "MCP_TRUSTED_PROXIES",
         "NEXT_PUBLIC_NETWORK_ID",
         "NEXT_PUBLIC_NETWORK_MODE"
       ]

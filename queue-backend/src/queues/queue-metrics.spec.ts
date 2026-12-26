@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { queueMetrics, type MetricsQueue } from './queue-metrics';
+import {
+  mcpMetrics,
+  QueueMetricsController,
+  queueMetrics,
+  type MetricsQueue,
+} from './queue-metrics';
 
 const NOW = 1_800_000_000_000;
 
@@ -164,5 +169,55 @@ describe('queueMetrics', () => {
     expect(sample(text, `recurring_job_longest_gap_seconds${labels}`)).toBe(
       '3600',
     );
+  });
+});
+
+describe('mcpMetrics', () => {
+  it('exposes the calls and the time of each tool', () => {
+    expect(
+      mcpMetrics({
+        calls: [
+          { tool: 'search', outcome: 'ok', count: 12 },
+          { tool: 'search', outcome: 'timeout', count: 1 },
+        ],
+        time: [{ tool: 'search', milliseconds: 4250 }],
+      }),
+    ).toBe(
+      [
+        '# HELP mcp_tool_calls_total Calls of each MCP tool by how they ended.',
+        '# TYPE mcp_tool_calls_total counter',
+        'mcp_tool_calls_total{tool="search",outcome="ok"} 12',
+        'mcp_tool_calls_total{tool="search",outcome="timeout"} 1',
+        '# HELP mcp_tool_call_seconds_total Time spent on the calls of each MCP tool.',
+        '# TYPE mcp_tool_call_seconds_total counter',
+        'mcp_tool_call_seconds_total{tool="search"} 4.25',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  const scrape = (hgetall: () => Promise<Record<string, string>>) =>
+    new QueueMetricsController(
+      new Map([['og-images', queue({ failedTotal: 17 })]]) as never,
+      noRuns as never,
+      { hgetall } as never,
+    ).metrics();
+
+  it('is scraped with the queues, which do not depend on it', async () => {
+    const failed = 'queue_failed_total{queue="og-images"} 17\n';
+    const both = await scrape(async () => ({
+      'calls/search/ok': '2',
+      'ms/search': '1500',
+    }));
+    expect(both).toContain(failed);
+    expect(both).toContain(
+      '\nmcp_tool_calls_total{tool="search",outcome="ok"} 2',
+    );
+    expect(both).toContain(
+      '\nmcp_tool_call_seconds_total{tool="search"} 1.5\n',
+    );
+    const queues = await scrape(() => Promise.reject(new Error('offline')));
+    expect(queues).toContain(failed);
+    expect(queues).not.toContain('mcp_');
   });
 });

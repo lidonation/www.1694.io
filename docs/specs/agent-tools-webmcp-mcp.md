@@ -1,6 +1,6 @@
 # Agent tools: WebMCP first, MCP server later
 
-Status: the catalogue package ([README](../../packages/agent-tools/README.md), #845), the browser adapter (#846) and the off switch with the Chrome trial token (#847) exist, with `search` and the three DRep tools (#848), the two governance action tools and `get_action_votes` (#849), the two budget proposal tools (#851), the two entity tools and `get_funding_group` (#852), the survey and note tools (#853), `get_voter` (#854), the constitution, CIP-1694 history, activity, statistics and project status tools (#855), `open_page` (#856), and the MCP server (#858). Target: `dev`. Audited on 24 December 2026.
+Status: the catalogue package ([README](../../packages/agent-tools/README.md), #845), the browser adapter (#846) and the off switch with the Chrome trial token (#847) exist, with `search` and the three DRep tools (#848), the two governance action tools and `get_action_votes` (#849), the two budget proposal tools (#851), the two entity tools and `get_funding_group` (#852), the survey and note tools (#853), `get_voter` (#854), the constitution, CIP-1694 history, activity, statistics and project status tools (#855), `open_page` (#856), and the MCP server (#858) with its limits, usage counts and off switch (#859). Target: `dev`. Audited on 24 December 2026.
 
 AI agents can read everything 1694.io shows the public, through named tools with typed results. The first release runs in the visitor's browser (WebMCP). The second serves the same tools at a public MCP endpoint. Both use one catalogue.
 
@@ -88,10 +88,27 @@ That is 23 tools. Agents choose worse as the list grows, so phase 2 measures too
 
 1. **Foundation and WebMCP pilot.** The package, both WebMCP shapes, the `agent-tools` setting, the trial token and 7 tools. Exit: an agent on Preview answers "which open actions has this DRep not voted on" with working links.
 2. **Full public coverage.** The other 16 tools and a set of about 30 questions with known answers, to check tool choice.
-3. **Public MCP server.** Stateless `POST /mcp` in the backend, read-only and without sign-in. A request without `Origin` is accepted on this route only, and cookies and authorization headers are ignored. A request with an `Origin` that is not allowed still gets 403, as MCP requires. `GET` and `DELETE` on `/mcp` answer 405. Clients that speak a version from 2024 or 2025 are answered too, also without a session, because the SDK does so with the same code. Several messages in one request are refused, so a limit on requests is a limit on calls. Also needs a rate limit, usage counts without personal data, and a documentation page. `open_page` is left out.
+3. **Public MCP server.** Stateless `POST /mcp` in the backend, read-only and without sign-in. A request without `Origin` is accepted on this route only, and cookies and authorization headers are ignored. A request with an `Origin` that is not allowed still gets 403, as MCP requires. `GET` and `DELETE` on `/mcp` answer 405. Clients that speak a version from 2024 or 2025 are answered too, also without a session, because the SDK does so with the same code. Several messages in one request are refused, so a limit on requests is a limit on calls. It has [limits, usage counts and its own off switch](#limits-and-usage). Also needs a documentation page. `open_page` is left out.
 4. **Signed-in tools and writes.** OAuth for MCP and wallet confirmation. Separate spec.
 
 Phase 3 can start before the WebMCP standard settles, because it depends only on the catalogue.
+
+## Limits and usage
+
+For `/mcp` only (#859).
+
+- **Requests:** 20 in 10 seconds for each client, on all pods together. That is 120 a minute, but not all at once. A client is its IP address, or its /64 network for IPv6. People behind one address share the limit, which includes everyone who uses an agent that calls from its maker's servers. A client over the limit gets 429 with `Retry-After` and the same time in the message.
+- **Client address:** `MCP_TRUSTED_PROXIES` lists the hops to trust in `X-Forwarded-For`: Traefik's pods and the Cloudflare ranges (`backend.mcpTrustedProxies` in `chart/values.yaml`). Without it all clients would share one limit. The client is the address Cloudflare saw, whatever the request claims. Agents on Cloudflare Workers all call from one network, so they share one limit.
+- **Redis down:** 503, and one warning in the log of each pod. An endpoint without its limit could slow the site down.
+- **Size and time:** a request is at most 100 KB. A call ends after 20 seconds, and each read inside it after 8.
+- **Off switch:** the live setting `mcp-server`, separate from `agent-tools`. It is off by default and on in Preview. While it is off `/mcp` answers 404.
+- **Counts:** calls by outcome, and the time they took, for each tool. The API adds them up in Redis and the queue pods publish them as [metrics](../queue-dashboard.md#metrics). A name that is not in the catalogue counts as `unknown`. Redis forgets them after 90 days without a call; Prometheus keeps the history.
+- **Never kept:** questions, inputs, IP addresses. The limit stores a keyed hash of the address for 10 seconds. When a tool breaks, the log gets the type of the error and where it happened, not its message.
+
+To see which tools were used in the last week, and the average time of a call, in Grafana (add `namespace="voltaire"` or `"voltaire-preview"`):
+
+    max by (tool, outcome) (increase(mcp_tool_calls_total[7d]))
+    max by (tool) (rate(mcp_tool_call_seconds_total[1h])) / on (tool) sum by (tool) (max by (tool, outcome) (rate(mcp_tool_calls_total[1h])))
 
 ## Test cases
 
@@ -104,7 +121,7 @@ Phase 3 can start before the WebMCP standard settles, because it depends only on
 - Navigation: `open_page` refuses an address, keeps the language, answers only after the page has changed, and with an unsaved note shows the warning and reports that it did not navigate.
 - Cancellation: aborting a call aborts its request.
 - Voters (phase 2): a malformed identity is 400 or 404, an unknown one is 404, and a gateway outage stays 503.
-- Phase 3: a `POST /mcp` without `Origin` works while every other such `POST` is still 403. A `POST /mcp` with an `Origin` that is not allowed is 403. A session cookie changes nothing.
+- Phase 3: a `POST /mcp` without `Origin` works while every other such `POST` is still 403. A `POST /mcp` with an `Origin` that is not allowed is 403. A session cookie changes nothing. The limit holds when requests are spread over two pods, the site still answers while a client is limited, and no input is in a log or a count.
 
 ## Decisions
 

@@ -1,7 +1,10 @@
 import {
   Controller,
   Get,
+  Global,
   type INestApplication,
+  Logger,
+  Module,
   Param,
   Post,
   Req,
@@ -13,12 +16,16 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { configureSessionSecurity } from '../auth/session-cookie';
 import { configureInteractionBodies } from '../interactions/interaction-bodies';
+import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
+import { RuntimeSettingGuard } from '../runtime-config/runtime-setting.guard';
 import {
   catalogue,
   inputJsonSchema,
   outputJsonSchema,
 } from './agent-tools/catalogue';
 import { ToolError } from './agent-tools/tool-error';
+import { MCP_REDIS } from './mcp-limiter';
+import { MCP_CALL_TIMEOUT_MS } from './mcp-server';
 import { McpModule } from './mcp.module';
 
 const site = 'https://preview.1694.io';
@@ -64,6 +71,33 @@ class OtherRoutes {
   }
 }
 
+/** What the limit and the counts need; `mcp-limits.spec.ts` uses a real Redis. */
+const redis = {
+  eval: vi.fn(),
+  counted: vi.fn<(key: string, field: string | number) => void>(),
+  exec: vi.fn(),
+  disconnect: vi.fn(),
+  multi() {
+    const change = (key: string, field: string | number) => {
+      redis.counted(key, field);
+      return batch;
+    };
+    const batch = { hincrby: change, expire: change, exec: redis.exec };
+    return batch;
+  },
+};
+const enabled = vi.fn<(id: string) => boolean>();
+
+@Global()
+@Module({
+  providers: [
+    RuntimeSettingGuard,
+    { provide: RuntimeConfigService, useValue: { isEnabled: enabled } },
+  ],
+  exports: [RuntimeSettingGuard, RuntimeConfigService],
+})
+class SettingsModule {}
+
 let app: INestApplication;
 
 beforeAll(async () => {
@@ -73,12 +107,16 @@ beforeAll(async () => {
         isGlobal: true,
         ignoreEnvFile: true,
         ignoreEnvVars: true,
-        load: [() => ({ CARDANO_NETWORK: 'preview' })],
+        load: [() => ({ CARDANO_NETWORK: 'preview', JWT_SECRET: 'secret' })],
       }),
+      SettingsModule,
       McpModule,
     ],
     controllers: [OtherRoutes],
-  }).compile();
+  })
+    .overrideProvider(MCP_REDIS)
+    .useValue(redis)
+    .compile();
   app = module.createNestApplication({ bodyParser: false, logger: false });
   configureSessionSecurity(app, site);
   configureInteractionBodies(app);
@@ -87,6 +125,10 @@ beforeAll(async () => {
 afterAll(() => app.close());
 beforeEach(() => {
   answer.mockReset().mockReturnValue(list);
+  enabled.mockReset().mockReturnValue(true);
+  redis.eval.mockReset().mockResolvedValue([1, 10_000]);
+  redis.exec.mockReset().mockResolvedValue([]);
+  redis.counted.mockReset();
 });
 
 const VERSION = '2026-07-28';
@@ -340,4 +382,95 @@ it('stops reading when the caller goes away', async () => {
   const pending = call('list_notes');
   pending.end(() => {});
   await stopped;
+});
+
+it('answers nothing while its own setting is off', async () => {
+  enabled.mockImplementation((id) => id !== 'mcp-server');
+  await send('tools/list').expect(404);
+  await call('list_notes').expect(404);
+  expect(answer).not.toHaveBeenCalled();
+});
+
+it.each([
+  ['the limit cannot be read', () => Promise.reject(new Error('offline'))],
+  ['the limit makes no sense', () => Promise.resolve(null)],
+])('refuses the request when %s', async (_case, reply) => {
+  redis.eval.mockImplementation(reply);
+  const { body, headers } = await call('list_notes').expect(503);
+  expect(headers['retry-after']).toBe('10');
+  expect(body.error.message).toContain('Try again in 10 seconds');
+  expect(answer).not.toHaveBeenCalled();
+});
+
+it('logs an outage of the limit once, until it works again', async () => {
+  const warned = vi.spyOn(Logger.prototype, 'warn').mockReturnValue();
+  await call('list_notes').expect(200);
+  for (let outage = 1; outage <= 2; outage++) {
+    redis.eval.mockRejectedValue(new Error('offline'));
+    await call('list_notes').expect(503);
+    await call('list_notes').expect(503);
+    expect(warned).toHaveBeenCalledTimes(outage);
+    expect(warned.mock.calls[outage - 1][0]).toContain('offline');
+    redis.eval.mockResolvedValue([1, 10_000]);
+    await call('list_notes').expect(200);
+  }
+  warned.mockRestore();
+});
+
+it('answers when the call cannot be counted', async () => {
+  redis.exec.mockRejectedValue(new Error('offline'));
+  const { body } = await call('list_notes').expect(200);
+  expect(body.result.structuredContent.total).toBe(1);
+});
+
+const outcomes = () =>
+  redis.counted.mock.calls
+    .map(([, field]) => String(field))
+    .filter((field) => field.startsWith('calls/'));
+
+it('ends a call that takes too long', async () => {
+  const timeout = AbortSignal.timeout.bind(AbortSignal);
+  const limit = vi
+    .spyOn(AbortSignal, 'timeout')
+    .mockImplementation((ms) => timeout(ms === MCP_CALL_TIMEOUT_MS ? 50 : ms));
+  answer.mockReturnValue(new Promise(() => {}));
+  const { body } = await call('list_notes').expect(200);
+  limit.mockRestore();
+  expect(body.result.isError).toBe(true);
+  expect(body.result.content[0].text).toBe(new ToolError('timeout').message);
+  expect(outcomes()).toEqual(['calls/list_notes/timeout']);
+});
+
+it('keeps what a client sends out of the logs and the counts', async () => {
+  const said = 'stake1secret question';
+  const logged = vi.spyOn(Logger.prototype, 'error').mockReturnValue();
+  const tool = catalogue.find(({ name }) => name === 'list_notes');
+  const broken = vi.spyOn(tool, 'project').mockImplementation(() => {
+    throw new TypeError(`${said}\n    at ${said}`);
+  });
+  await call('list_notes').expect(200);
+  broken.mockRestore();
+  await call('get_note', { id: said }).expect(200);
+  await call(said).expect(200);
+  await call('list_notes').expect(200);
+
+  expect(outcomes()).toEqual([
+    'calls/list_notes/failed',
+    'calls/get_note/invalid_input',
+    'calls/unknown/invalid_input',
+    'calls/list_notes/ok',
+  ]);
+  // The log still says which tool broke, and where.
+  expect(logged).toHaveBeenCalledOnce();
+  expect(logged.mock.calls[0][0]).toMatch(
+    /^list_notes failed: TypeError\n {4}at .*mcp\.spec\.ts/,
+  );
+  const kept = JSON.stringify([
+    logged.mock.calls,
+    redis.counted.mock.calls,
+    redis.eval.mock.calls,
+  ]);
+  expect(kept).not.toContain('stake1secret');
+  expect(kept).not.toContain('127.0.0.1');
+  logged.mockRestore();
 });
