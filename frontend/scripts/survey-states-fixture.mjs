@@ -5,6 +5,57 @@ const path = `/surveys/${hash}`;
 export function surveyStatesFixtureResponse(pathname) {
   if (pathname === `${path}/1/presentation`)
     return { status: 200, body: { status: 'mismatch', document: null } };
+  if (pathname === `${path}/5/presentation`)
+    return {
+      status: 200,
+      body: {
+        status: 'verified',
+        document: {
+          title: 'Verified budget survey',
+          description: 'Tell us where the <next> budget should go.',
+          questions: [
+            { prompt: 'Should we fund audits?', options: ['Yes', 'No'] },
+            { prompt: 'Which area comes first?', options: ['Tools', 'Events'] },
+          ],
+        },
+      },
+    };
+  if (pathname === `${path}/5`)
+    return {
+      status: 200,
+      body: {
+        epoch: 613,
+        data: {
+          tx_hash: hash,
+          survey_index: 5,
+          spec_version: 5,
+          valid: true,
+          source: 'cip179',
+          status: 'sealed',
+          title: 'On-chain title',
+          end_epoch: 614,
+          closes_at: 1893456000,
+          cancellation: null,
+          owner: null,
+          eligible_roles: [0],
+          submission_mode: 1,
+          drand_round: 68000000,
+          drand_chain_hash: null,
+          reveal_status: 'waiting',
+          answers_received: 7,
+          linked_actions: [],
+          content_anchor: { url: 'https://survey.example/sealed', hash },
+          questions: [0, 1].map((question_index) => ({
+            question_index,
+            type_tag: 1,
+            required: true,
+            prompt: null,
+            option_count: 2,
+            options: null,
+          })),
+        },
+      },
+    };
   if (pathname === `${path}/2`) return { status: 503, body: {} };
   if (
     pathname !== `${path}/0` &&

@@ -9,8 +9,7 @@ import type {
 } from '@/services/requests/surveyDetail';
 import { type SurveyAnswerDraft, parseAnswerRule } from './surveyAnswerDraft';
 import { SurveyAnswerSubmit } from './SurveyAnswerSubmit';
-import { surveyQuestionText } from './SurveyPanels';
-import { quicknetDate, roles } from './surveyPresentation';
+import { quicknetDate, roles, surveyQuestionText } from './surveyPresentation';
 
 export function SurveyAnswerReview({
   survey,

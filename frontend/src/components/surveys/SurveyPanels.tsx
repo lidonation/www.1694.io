@@ -7,7 +7,7 @@ import type {
   SurveyQuestion,
 } from '@/services/requests/surveyDetail';
 import { Badge } from '@/components/ui/Badge';
-import { methodUrns } from './surveyPresentation';
+import { methodUrns, surveyQuestionText } from './surveyPresentation';
 
 function methodUrl(question: SurveyQuestion) {
   const method = question.spec?.method;
@@ -181,20 +181,6 @@ function SurveyOptions({
       )}
     </>
   );
-}
-
-export function surveyQuestionText(
-  survey: Pick<Survey, 'content_anchor'>,
-  presentation: SurveyPresentation,
-  question: SurveyQuestion,
-) {
-  if (!survey.content_anchor)
-    return { prompt: question.prompt, options: question.options };
-  const external =
-    presentation.status === 'verified'
-      ? presentation.document.questions[question.question_index]
-      : undefined;
-  return { prompt: external?.prompt, options: external?.options };
 }
 
 export function QuestionOptions({

@@ -23,6 +23,8 @@ const entityRecord = '/en/cardano-treasury-funded-entities/kijani-labs/record';
 const group = '/cardano-mbos-groups/intersect';
 const proposalPage = '/cardano-governance-proposals/20';
 const grantPage = `/cardano-governance-proposals/${grant.record.id}`;
+const survey = (index: number) =>
+  `/cardano-governance-surveys/${'a'.repeat(64)}/${index}`;
 const cases: { path: string; expected: ResponseExpectation }[] = [
   {
     path: '/en?utm_source=regression',
@@ -160,6 +162,15 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
       indexable: true,
     },
   },
+  // 0 is an open survey, 1 has a document that does not match, 5 is sealed.
+  ...[`/en${survey(0)}`, `/en${survey(1)}`, `/de${survey(5)}`].map((path) => ({
+    path,
+    expected: {
+      status: 200,
+      canonical: `${origin}${path}`,
+      indexable: true,
+    },
+  })),
   {
     path: '/en/cardano-treasury-funded-entities/kijani-labs/dispute',
     expected: { status: 200, indexable: false },
@@ -710,6 +721,53 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
               },
             ),
           );
+        } else if (path.includes('/cardano-governance-surveys/')) {
+          const canonical = expected.canonical ?? '';
+          const id = `${origin}${path.replace(/^\/\w+/, '')}#survey`;
+          const root = pageRoot(document);
+          const heading = root.querySelector('h1');
+          const name = heading?.textContent?.trim();
+          const messages = path.startsWith('/de') ? german : english;
+          const description = heading?.nextElementSibling?.textContent?.trim();
+          const closes = root
+            .querySelector('dl time')
+            ?.getAttribute('datetime');
+          // "1. Should we continue?"; a question we cannot read has no prompt.
+          const hasPart = Array.from(root.querySelectorAll('ol h3')).flatMap(
+            (question) => {
+              const [, number, prompt] =
+                question.textContent?.match(/^(\d+)\. (.+)$/) ?? [];
+              return prompt
+                ? [{ '@type': 'Question', position: +number, name: prompt }]
+                : [];
+            },
+          );
+          // Only the sealed survey has a description and a closing date.
+          const sealed = path.endsWith('/5');
+          expect(Boolean(description), 'description').to.equal(sealed);
+          expect(Boolean(closes), 'closing date').to.equal(sealed);
+          expect(hasPart, 'visible prompts').to.have.length(
+            { 0: 1, 1: 0, 5: 2 }[path.at(-1) ?? ''] ?? -1,
+          );
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name,
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': id },
+              },
+              expectedBreadcrumb(root, canonical, messages.surveyDetail.survey),
+              {
+                '@type': 'CreativeWork',
+                '@id': id,
+                name,
+                ...(description && { description }),
+                ...(closes && { expires: closes }),
+                ...(hasPart.length && { hasPart }),
+              },
+            ),
+          );
         } else if (path === actionPage) {
           const canonical = expected.canonical ?? '';
           const id = `${origin}${actionPath}/${action.record.id}#action`;
@@ -856,6 +914,16 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
         },
       );
     });
+
+  it('publishes no markup for a survey that could not be read', () => {
+    cy.request<string>(`/en${survey(2)}`).then(({ body }) => {
+      const document = parse(body);
+      expect(document.body.textContent).to.contain(
+        english.surveyDetail.unavailable,
+      );
+      expect(webpageData(document)).to.deep.equal([]);
+    });
+  });
 
   for (const { name, path, heading } of [
     {

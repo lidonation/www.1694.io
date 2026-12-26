@@ -1,4 +1,4 @@
-# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #839)
+# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #839)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
@@ -29,6 +29,8 @@ a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
   takes the entity's, so a page that refers to a group must read the group's own
   record and use `mboGroupNodeId()`. A budget proposal is
   `<origin>/cardano-governance-proposals/<ID>#proposal`: use `proposalNodeId()`.
+  A survey is `<origin>/cardano-governance-surveys/<tx hash>/<index>#survey`: use
+  `surveyNodeId()`.
 - G4: emit nothing on a noindex page, after a failed read, for a missing record
   or for an unverified identity. Pass the route's own index decision as
   `indexable`, and pass `mainEntity: null` for the other three. An undefined
@@ -70,7 +72,8 @@ no `sameAs` until an official social profile is supplied.
 | Governance action | `WebPage`, `BreadcrumbList`, `Legislation` | none, written by the submitter |
 | Funded entity, Profile tab | `WebPage`, `BreadcrumbList`, `Organization`, `Project` or `Person` | not stated |
 | Budget proposal | `WebPage`, `BreadcrumbList`, `CreativeWork` with a `MonetaryGrant` once awarded | none, written by the proposer |
-| Survey and entity record | `WebPage`, `BreadcrumbList` | not stated |
+| Survey | `WebPage`, `BreadcrumbList`, `CreativeWork` with a `Question` for each prompt | none, written by the author |
+| Entity record | `WebPage`, `BreadcrumbList` | not stated |
 | Group | `WebPage`, `BreadcrumbList`, `Organization` | `en`, the language of the record |
 
 ## Breadcrumbs (#822)
@@ -228,6 +231,26 @@ proposal.
   [schema.org](https://schema.org/currency) asks for the ticker symbol of a
   cryptocurrency. `value` is in ADA, not lovelace.
 
+## Surveys (#830)
+
+`surveySubject()` in `frontend/src/lib/surveyStructuredData.ts` builds the survey.
+
+- schema.org has no survey type, so the type is `CreativeWork`. `hasPart` lists each
+  prompt as a `Question` with the number shown before it.
+- Never use `QAPage` or `FAQPage`, and never publish the options, answers, counts or
+  reveal details of a survey, sealed or not. A poll has no correct answer.
+- The name, description and prompts are the ones the page shows, from the same
+  helpers in `surveyPresentation.ts`. With an off-chain document, a prompt comes only
+  from its verified text. Until then the page shows "Question 1" and the markup
+  has no question, even if the chain holds a prompt.
+- The heading names the page, so a poll about a governance action goes by that
+  action's title. "Untitled survey" is never published.
+- `expires` is the time after "Closes", when the survey stops taking answers. A
+  survey with no known closing time leaves it out. So does a cancelled one, because
+  it ended earlier.
+- A closed or cancelled survey is still described. An invalid survey, or one of a
+  version we do not support, publishes nothing, not even its breadcrumb.
+
 ## Preview and tests
 
 Preview sends a blanket `X-Robots-Tag: noindex` outside the application
@@ -239,7 +262,8 @@ Tests, under `frontend/`: the builder in
 `src/tests/lib/drepStructuredData.test.ts`, entities in
 `src/tests/lib/entityStructuredData.test.ts` and `entityPages.test.ts`, groups in
 `src/tests/lib/mboStructuredData.test.ts` and `src/tests/app/mboPages.test.tsx`,
-budget proposals in `src/tests/lib/proposalStructuredData.test.ts`, governance
+budget proposals in `src/tests/lib/proposalStructuredData.test.ts`, surveys in
+`src/tests/lib/surveyStructuredData.test.ts`, governance
 actions in `src/tests/lib/governanceActionStructuredData.test.ts` and
 `src/tests/app/governanceActionRoutes.test.tsx`, the script escaping in
 `src/tests/components/WebpageJsonLd.test.tsx`, and the raw HTML against the

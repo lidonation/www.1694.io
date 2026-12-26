@@ -10,7 +10,8 @@ import type {
   Survey,
   SurveyPresentation,
 } from '@/services/requests/surveyDetail';
-import { QuestionRule, surveyQuestionText } from './SurveyPanels';
+import { QuestionRule } from './SurveyPanels';
+import { surveyQuestionText } from './surveyPresentation';
 import { SurveyAnswerControls } from './SurveyAnswerControls';
 import { SurveyOrbit } from './SurveyOrbit';
 import {

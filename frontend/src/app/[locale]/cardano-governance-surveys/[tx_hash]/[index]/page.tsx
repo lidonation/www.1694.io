@@ -2,9 +2,11 @@ import type { Metadata } from 'next';
 import { cache, Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
+import { surveySubject } from '@/lib/surveyStructuredData';
 import { pageGraph } from '@/lib/webpageStructuredData';
 import { sectionTrail } from '@/lib/pageTrails';
 import { SurveyPage } from '@/components/surveys/SurveyPage';
+import { surveyText } from '@/components/surveys/surveyPresentation';
 import { SurveyDetailLoading } from '@/components/surveys/SurveyDetailLoading';
 import {
   readSurvey,
@@ -106,6 +108,7 @@ async function SurveyDetail({
 }) {
   const read = await readSurveyOnce(txHash, index);
   if (read.kind !== 'ok') return <SurveyPage result={read} />;
+  const { survey, presentation } = read;
   const t = await getTranslations({ locale, namespace: 'surveyDetail' });
   return (
     <>
@@ -114,9 +117,10 @@ async function SurveyDetail({
           locale,
           path: surveyAddress(`${txHash}/${index}`),
           indexable: true,
-          name: surveyTitle(read) ?? null,
+          name: surveyText(survey, presentation).title || null,
+          // Written by whoever asked, in a language we do not know.
           inLanguage: null,
-          mainEntity: 'none',
+          mainEntity: surveySubject(survey, presentation),
           trail: sectionTrail(t('home'), t('survey')),
         })}
       />
