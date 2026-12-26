@@ -1419,6 +1419,17 @@ test('names our own poll by its action and links to it, keeping the full title w
   expect(heading()).toHaveTextContent(ownPoll.title);
 });
 
+test('a blank title or prompt reads as missing', () => {
+  const title = () => screen.getByRole('heading', { level: 1 });
+  const questions = [{ ...fixture.questions[0], prompt: ' ' }];
+  const { rerender } = show({ title: ' ', questions });
+  expect(title()).toHaveTextContent(/^Untitled survey$/);
+  expect(screen.getByRole('heading', { name: 'Question 1' })).toBeVisible();
+  // A blank action name does not hide the title we have.
+  rerender(page({ action_title: ' ', questions }));
+  expect(title()).toHaveTextContent(/^Survey fixture$/);
+});
+
 test('links our own poll to the action it is about, not to another action that names it', () => {
   show(
     {

@@ -42,7 +42,9 @@ import {
   definitionReasons,
   quicknetDate,
   roles,
+  surveyCloseDate,
   surveyStatus,
+  surveyText,
 } from './surveyPresentation';
 
 function Fact({
@@ -137,21 +139,10 @@ function AvailableSurvey({
   }
   const external =
     presentation.status === 'verified' ? presentation.document : undefined;
-  // A Voting Center survey goes by the action it serves, over whatever wording
-  // its published document carries.
-  const title =
-    survey.action_title ||
-    (survey.content_anchor && !survey.action_ref
-      ? external?.title || survey.title
-      : survey.title);
-  const description = survey.content_anchor
-    ? external?.description || survey.description
-    : survey.description;
+  const { title, description } = surveyText(survey, presentation);
   const date = (value: Date) =>
     format.dateTime(value, { dateStyle: 'medium', timeZone: 'UTC' });
-  const close =
-    survey.closes_at === null ? null : new Date(survey.closes_at * 1000);
-  const closeDate = close && !Number.isNaN(close.valueOf()) ? close : null;
+  const closeDate = surveyCloseDate(survey);
   const reveals = quicknetDate(survey);
   const link = survey.linked_actions.find((action) => action.valid);
   // Any action may name our poll in its anchor, so the one the poll is about wins.

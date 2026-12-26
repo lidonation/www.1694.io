@@ -38,6 +38,11 @@ test('shared browser archive serves survey detail, hash mismatch and unavailable
       options: ['First', 'Second'],
       spec: { minRanked: 1, maxRanked: 2 },
     }]);
+    const sealed = await (await read('/5')).json();
+    assert.equal(sealed.data.status, 'sealed');
+    const verified = await (await read('/5/presentation')).json();
+    assert.equal(verified.status, 'verified');
+    assert.equal(verified.document.questions.length, sealed.data.questions.length);
     assert.equal((await read('/4')).status, 404);
   } finally {
     await archive.close();

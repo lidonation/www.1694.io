@@ -641,6 +641,17 @@ test.each<[string, () => unknown, () => ReactNode | Promise<ReactNode>]>([
     pages.Survey.page,
   ],
   [
+    'a survey we cannot interpret',
+    () =>
+      read.survey.mockResolvedValue({
+        kind: 'ok',
+        survey: { ...survey, spec_version: 6 },
+        epoch: 600,
+        presentation: { status: 'unavailable' },
+      }),
+    pages.Survey.page,
+  ],
+  [
     'a survey list in a language that is not indexed',
     () => undefined,
     () => SurveyListPage({ params: at('de'), searchParams: search() }),
