@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- AI agents can quote the constitution in force word for word, read the CIP-1694 discussion, follow recent governance activity, and get the headline figures of each analytics page and of the 1694.io project. Delegators are never named, and a figure that is not available is never given as zero (#855)
 - AI agents can look up one voter by stake address: which DRep it delegates to now and its latest four choices. Voters cannot be listed or searched, and the balance is not shown (#854)
 - AI agents can list governance actions, read one with its epochs and votes, and see who voted on it and why (#849)
 - AI agents can list the funded entities, read one with its awards, proposals, Catalyst funding and public record, and read a funding group with the figures of a round. Claims, managers and wallets are not shown (#852)
@@ -51,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Governance Pulse finds a DRep's notes by either form of its ID. Notes signed with the older form were missing when the feed was filtered by the current one (#855)
 - Pages open faster: Chinese and Japanese font styles load only on Chinese and Japanese pages instead of holding up every language, and page start-up no longer forces extra layouts
 - Addresses without a language, such as `www.1694.io`, name their English page as canonical instead of telling search engines not to index them. Private, voter and filtered pages stay out of search results
 - The backfill of DRep share images covers the whole directory; it stopped after 10,000 DReps (#813)

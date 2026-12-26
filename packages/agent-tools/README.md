@@ -6,8 +6,10 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 
 ## Files
 
+- `activity-tools.ts`: `get_activity` and `get_project_status`.
 - `budget-tools.ts`: `list_budget_proposals` and `get_budget_proposal`.
 - `catalogue.ts`: the list of tools, and their schemas as JSON Schema.
+- `constitution-tools.ts`: `get_constitution` and `get_cip1694_history`.
 - `drep-tools.ts`: `list_dreps`, `get_drep` and `get_drep_votes`.
 - `entity-tools.ts`: `list_entities` and `get_entity`.
 - `funding-group-tool.ts`: `get_funding_group`.
@@ -15,6 +17,7 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 - `note-tools.ts`: `list_notes` and `get_note`.
 - `search-tool.ts`: `search`.
 - `search.ts`: how each model is searched by name. The site's own search uses it too, so it must not import the catalogue.
+- `stats-tool.ts`: `get_governance_stats`.
 - `survey-tools.ts`: `list_surveys` and `get_survey`.
 - `tool.ts`: what a tool is (`defineTool`) and how a call runs (`runTool`). `roomIn` counts the characters a result has left, and `fillWithText` shares them between long texts.
 - `voter-tool.ts`: `get_voter`.
@@ -46,6 +49,11 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 | `list_notes`              | Which notes DReps share with everyone, five per page.                                      |
 | `get_note`                | What one of those notes says, and who wrote it.                                            |
 | `get_voter`               | Which DRep one voter delegates to now, and its earlier choices.                            |
+| `get_constitution`        | What the constitution in force says, one section at a time and word for word.              |
+| `get_cip1694_history`     | What was said in the GitHub discussion of CIP-1694, four comments per page.                |
+| `get_activity`            | What happened lately: votes, delegations, notes, surveys, ballots and donations.           |
+| `get_governance_stats`    | The headline figures of one analytics page, with its latest epochs.                        |
+| `get_project_status`      | How the development of 1694.io itself is going.                                            |
 
 - `get_entity` gives the overview, or one page of a `section`. The old address of a merged entity leads to the current one, and `entity` then differs from the input.
 - Rows of the entity and group tools have no room for their links either, so the descriptions say how to build them.
@@ -77,13 +85,17 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 - `get_action_votes` reads the rationale file of each vote on the page, through the API, which checks it against the chain. One that cannot be read has `rationale: "unavailable"`. The API reads only files that a DRep's vote links to, so most pools and committee members have `rationale: "linked"`, without text. With one voter named in `query`, their rationale gets all the room.
 - `get_voter` takes a stake address and nothing else, because voters are never listed or searched. It leaves out the voter's balance: the spec does not expose wallet balances.
 - A mistyped address, or one of another network, is an `invalid_input` error that says so. An address the chain has never seen is `not_found`. `unavailable` in the result names `delegation` or `history` when only that part could not be read.
+- `get_constitution` reads only the version that the ledger says is in force, and fails when that is not known. `matchesChain` is false when the text differs from its hash on chain. The text is split into pages instead of cut, so an agent can quote all of it.
+- `get_activity` has no page number: `nextCursor` continues after the last event that fits. Raw events hold delegators' stake addresses, which are never passed on. `unavailable` says that delegations are missing from the list. The API answers an unknown DRep or action with an empty list, so the tool then reads its record to tell "not found" from "no events". An automatic option gets delegations only: the API would add survey responses of other people.
+- `get_governance_stats` reads each figure as its analytics page does: at the last epoch of the page's default period, or at the newest settled one. `statsTool.test.tsx` renders the page's figures next to the tool's, so change both together. A figure the page shows as a dash is null. One that does not apply, such as a median without any enacted action, is left out.
+- `now` in the `dreps` topic comes from `/misc/metrics`, which is refreshed within the epoch. The other figures are per epoch, so the two can differ.
 
 ## Add a tool
 
 1. Define it with `defineTool` and add it to `catalogue`. Its input refuses fields it does not declare.
 2. In `read`, name only the response fields you need. Read public routes only, never one on the spec's "Never exposed" list. The fetcher cannot tell the difference. For a DRep's name, spread `drepNameSource` into the response schema, so an unverified name is never reported as verified.
 3. In `project`, build the result. Include `url` from `pageUrl()`. Shorten long text with `cutText()`, or let several texts share the room left with `fillWithText()`.
-4. Set `untrustedContent: true` when the result can hold text written by people outside the team.
+4. Set `untrustedContent: true` when the result can hold text written by people outside the team. Only `get_governance_stats` and `get_project_status` cannot.
 5. Record a real API response as a fixture and test the result against it.
 
 `frontend/src/tests/agentTools/catalogue.test.ts` rejects a tool that breaks the naming, schema, page address or ada rules.

@@ -1,5 +1,7 @@
 import { z } from 'zod';
+import { getActivity, getProjectStatus } from './activity-tools';
 import { getBudgetProposal, listBudgetProposals } from './budget-tools';
+import { getCip1694History, getConstitution } from './constitution-tools';
 import { getDRep, getDRepVotes, listDReps } from './drep-tools';
 import { getEntity, listEntities } from './entity-tools';
 import { getFundingGroup } from './funding-group-tool';
@@ -10,6 +12,7 @@ import {
 } from './governance-action-tools';
 import { getNote, listNotes } from './note-tools';
 import { search } from './search-tool';
+import { getGovernanceStats } from './stats-tool';
 import { getSurvey, listSurveys } from './survey-tools';
 import type { AgentTool } from './tool';
 import { getVoter } from './voter-tool';
@@ -33,6 +36,11 @@ export const catalogue: readonly AgentTool[] = [
   listNotes,
   getNote,
   getVoter,
+  getConstitution,
+  getCip1694History,
+  getActivity,
+  getGovernanceStats,
+  getProjectStatus,
 ];
 
 /** The input as callers write it, as JSON Schema. */
