@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The lists of DReps, public notes, governance actions, budget proposals, surveys, entities and groups, and the sitemap, tell search engines which pages they list, in the order shown. A filtered or empty list, or one that could not be read, publishes nothing (#834)
 - Production runs two copies of the API instead of one, so the API keeps answering when one copy crashes. Preview runs one copy instead of two
 
 ## [v2.52.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.52.0) 2026-12-26

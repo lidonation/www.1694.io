@@ -11,7 +11,7 @@ import { once } from "node:events";
 import { createConstitutionFixture } from "../frontend/scripts/constitution-fixture.mjs";
 import { decisionFixtureResponse } from "../frontend/scripts/decision-fixture.mjs";
 import { proposalFrameFixtureResponse } from "../frontend/scripts/proposal-frame-fixture.mjs";
-import { surveyStatesFixtureResponse } from "../frontend/scripts/survey-states-fixture.mjs";
+import { surveyListFixture, surveyStatesFixtureResponse } from "../frontend/scripts/survey-states-fixture.mjs";
 
 // Mirrors PAGE_SIZE in backend/src/cip-history/history.controller.ts.
 export const ARCHIVE_PAGE_SIZE = 20;
@@ -417,6 +417,11 @@ export async function startArchiveFixture(origin) {
     if (publicSeo && request.method === "GET" && seoComments) {
       response.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
       response.end(JSON.stringify(seoComments));
+      return;
+    }
+    if (publicSeo && request.method === "GET" && path.pathname === "/surveys") {
+      response.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+      response.end(JSON.stringify(surveyListFixture));
       return;
     }
     const constitution =

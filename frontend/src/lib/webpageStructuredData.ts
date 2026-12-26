@@ -31,7 +31,7 @@ export type PageGraph = {
 
 type PageGraphInput = {
   /** A more specific page type, when the page is one. */
-  type?: 'WebPage' | 'ProfilePage';
+  type?: 'WebPage' | 'ProfilePage' | 'CollectionPage';
   locale: Locale;
   path: PublicMetadataPath;
   /** The query of the canonical address, when the route publishes one. */
@@ -157,6 +157,46 @@ export function pageGraph({
     '@context': 'https://schema.org',
     '@graph': nodes.filter((node) => node !== undefined).map(knownFields),
   };
+}
+
+/** One row of a list: the name it shows and its page's address below the locale. */
+export type ListedPage = {
+  /** Left out when the row shows only a placeholder or an unverified name. */
+  name?: string | null;
+  path: `/${string}`;
+};
+
+/**
+ * The markup of a list page: the rows in the server HTML, in the order shown.
+ * An unread list and an empty one publish nothing.
+ */
+export function listGraph({
+  items,
+  ...page
+}: Omit<PageGraphInput, 'type' | 'mainEntity'> & {
+  items: readonly ListedPage[] | null | undefined;
+}): PageGraph | null {
+  const { locale, path, query } = page;
+  const home = publicCanonical(locale, '/');
+  return pageGraph({
+    ...page,
+    type: 'CollectionPage',
+    mainEntity: items?.length
+      ? {
+          '@type': 'ItemList',
+          '@id': `${publicCanonical(locale, path, query)}#list`,
+          itemListElement: items.map((item, index) => {
+            const name = item.name?.trim();
+            return {
+              '@type': 'ListItem',
+              position: index + 1,
+              ...(name && { name }),
+              url: `${home}${item.path}`,
+            };
+          }),
+        }
+      : null,
+  });
 }
 
 /** The organisation that publishes 1694.io, also named in the footer. */

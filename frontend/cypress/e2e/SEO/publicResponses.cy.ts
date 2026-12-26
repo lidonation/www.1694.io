@@ -1,3 +1,4 @@
+import { bech32 } from 'bech32';
 import record from '../../fixtures/publicSeo.json';
 import action from '../../fixtures/governance-action-route.json';
 import actionList from '../../fixtures/governance-action-list.json';
@@ -354,20 +355,124 @@ function expectedBreadcrumb(root: Element, canonical: string, label: string) {
 // many levels have an address, and the language when the content has one.
 const actionPath = '/cardano-governance-actions';
 const actionPage = `/en${actionPath}/${action.record.id}`;
-const directory = {
-  label: english.directory.title,
-  levels: 2,
-  inLanguage: 'en',
-  search: `${origin}/en/dreps/list?s={search_term_string}`,
-};
-const trails: Record<
-  string,
-  { label: string; levels: number; inLanguage?: string; search?: string }
-> = {
-  '/en/dreps/list': directory,
-  '/en/dreps/list?page=2&utm_source=regression': directory,
+const trails: Record<string, { label: string; levels: number }> = {
   [entityRecord]: { label: 'Kijani Labs', levels: 3 },
 };
+
+type VisibleRow = { name?: string; url: string };
+const rowAddress = (link: Element) =>
+  new URL(link.getAttribute('href') ?? '', origin);
+const linkedRow = (link: Element): VisibleRow => {
+  const { pathname } = rowAddress(link);
+  return { name: link.textContent?.trim(), url: `${origin}${pathname}` };
+};
+// The API gives CIP-129 IDs; a DRep's own pages declare the CIP-105 form.
+const canonicalDRep = (url: string) =>
+  url.replace(/drep1y[a-z0-9]+/, (id) =>
+    bech32.encode(
+      'drep',
+      bech32.toWords(bech32.fromWords(bech32.decode(id, 200).words).slice(-28)),
+      200,
+    ),
+  );
+const placeholders = [
+  english.directory.list.nameNotLoaded,
+  english.directory.list.noName,
+  english.surveyList.untitled,
+];
+
+// Each public list: its visible rows, and the search on its page.
+const listCases: {
+  path: string;
+  canonical?: string;
+  label: string;
+  search?: string;
+  /** Its page has a counterpart in every language. */
+  translated?: boolean;
+  count: number;
+  /** One link for each visible row; phone cards repeat the table's rows. */
+  rows: string;
+  row?: (link: Element) => VisibleRow;
+}[] = [
+  ...['', '?page=2'].map((query) => ({
+    path: `/en/dreps/list${query}`,
+    label: english.directory.title,
+    search: '/dreps/list?s=',
+    translated: true,
+    count: 24,
+    rows: 'table tbody a[data-drep-link]',
+    row: (link: Element) => {
+      const { name, url } = linkedRow(link);
+      return { name, url: canonicalDRep(url.replace(/\/timeline$/, '')) };
+    },
+  })),
+  {
+    path: '/en/dreps/notes',
+    label: english.globalNotes.title,
+    count: 10,
+    rows: '[data-global-notes] ol h3 a',
+    row: (link) => {
+      const { name, url } = linkedRow(link);
+      return { name, url: canonicalDRep(url) };
+    },
+  },
+  ...['', '?page=2'].map((query) => ({
+    path: `/en${actionPath}${query}`,
+    label: english.shell.onChain,
+    search: `${actionPath}?q=`,
+    count: 10,
+    rows: 'table tbody a[data-action-detail-link]',
+  })),
+  {
+    path: '/en/cardano-governance-proposals',
+    canonical: `${origin}/en/cardano-governance-proposals?group=intersect&cycle=cardano-budget-2026`,
+    label: english.proposalFrame.offChain,
+    search: '/cardano-governance-proposals?search=',
+    count: 2,
+    rows: '[data-proposal-card] footer a[aria-label]',
+    row: (link) => ({
+      ...linkedRow(link),
+      name: link
+        .closest('[data-proposal-card]')
+        ?.querySelector('h3')
+        ?.textContent?.trim(),
+    }),
+  },
+  {
+    path: '/en/cardano-governance-surveys',
+    label: english.surveyList.title,
+    search: '/cardano-governance-surveys?q=',
+    count: 2,
+    rows: 'table tbody a',
+  },
+  {
+    path: '/en/cardano-treasury-funded-entities',
+    label: english.entityDirectory.title,
+    search: '/cardano-treasury-funded-entities?q=',
+    count: 24,
+    rows: '[data-entity-grid] article a[href*="/cardano-treasury-funded-entities/"]',
+    row: (link) => ({
+      ...linkedRow(link),
+      name: link
+        .closest('article')
+        ?.querySelector('header h2, header h3')
+        ?.textContent?.trim(),
+    }),
+  },
+  {
+    path: '/en/cardano-mbos-groups',
+    label: english.shell.mbos,
+    search: '/cardano-mbos-groups?q=',
+    count: 6,
+    rows: '[data-mbo-grid] h3 a',
+  },
+  {
+    path: '/en/sitemap',
+    label: english.sitemapPage.title,
+    count: 26,
+    rows: 'section li a[href^="/"]',
+  },
+];
 
 function check(path: string, expected: ResponseExpectation) {
   return cy
@@ -949,8 +1054,11 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
               },
             ),
           );
+        } else if (path.startsWith('/en/dreps/list') && expected.indexable) {
+          // The list cases below compare it with the visible rows.
+          expect(data).to.have.length(1);
         } else if (trails[path]) {
-          const { label, levels, inLanguage, search } = trails[path];
+          const { label, levels } = trails[path];
           const canonical = expected.canonical ?? '';
           const trail = expectedBreadcrumb(
             pageRoot(document),
@@ -963,15 +1071,7 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
               document,
               {
                 name: label,
-                ...(inLanguage && { inLanguage }),
                 breadcrumb: { '@id': `${canonical}#breadcrumbs` },
-                ...(search && {
-                  potentialAction: {
-                    '@type': 'SearchAction',
-                    target: { '@type': 'EntryPoint', urlTemplate: search },
-                    'query-input': 'required name=search_term_string',
-                  },
-                }),
               },
               trail,
             ),
@@ -992,6 +1092,139 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
       }
     });
   }
+  describe('lists', () => {
+    const proposalFrame = (enabled: boolean) =>
+      cy.request(
+        'POST',
+        `${Cypress.expose('backendUrl')}/__proposal-frame-fixture`,
+        { enabled },
+      );
+    const actionListFixture = (state: object) =>
+      cy.request(
+        'POST',
+        `${Cypress.expose('backendUrl')}/__action-list-fixture`,
+        state,
+      );
+    before(() => proposalFrame(true));
+    // Also after a failed check, so the next spec reads the usual list.
+    after(() => {
+      proposalFrame(false);
+      actionListFixture({});
+    });
+
+    for (const {
+      path,
+      canonical = `${origin}${path}`,
+      label,
+      search,
+      translated,
+      count,
+      rows: selector,
+      row = linkedRow,
+    } of listCases)
+      it(`describes the visible rows of ${path}`, () => {
+        check(path, {
+          status: 200,
+          indexable: true,
+          canonical,
+          ...(translated && { languages: alternates(path.slice(3)) }),
+        }).then(({ body }) => {
+          const document = parse(body);
+          // Two sitemap links open the DRep directory; a list gives it once.
+          const rows = Array.from(
+            document.querySelectorAll(selector),
+            row,
+          ).filter(
+            ({ url }, index, all) =>
+              all.findIndex((other) => other.url === url) === index,
+          );
+          expect(rows, 'visible rows').to.have.length(count);
+          const trail =
+            path === '/en/sitemap'
+              ? undefined
+              : expectedBreadcrumb(document.body, canonical, label);
+          const [data, ...others] = webpageData(document);
+          expect(others).to.deep.equal([]);
+          const heading = Array.from(document.querySelectorAll('h1'), (h1) =>
+            h1.textContent?.trim(),
+          );
+          const [webpage, ...nodes] = data['@graph'];
+          expect(heading).to.include(webpage.name);
+          expect(webpage).to.deep.equal({
+            '@type': 'CollectionPage',
+            '@id': canonical,
+            url: canonical,
+            name: webpage.name,
+            inLanguage: 'en',
+            ...(trail && { breadcrumb: { '@id': trail['@id'] } }),
+            mainEntity: { '@id': `${canonical}#list` },
+            ...(search && {
+              potentialAction: {
+                '@type': 'SearchAction',
+                target: {
+                  '@type': 'EntryPoint',
+                  urlTemplate: `${origin}/en${search}{search_term_string}`,
+                },
+                'query-input': 'required name=search_term_string',
+              },
+            }),
+          });
+          expect(nodes).to.deep.equal([
+            ...(trail ? [trail] : []),
+            {
+              '@type': 'ItemList',
+              '@id': `${canonical}#list`,
+              itemListElement: rows.map(({ name, url }, index) => ({
+                '@type': 'ListItem',
+                position: index + 1,
+                // A placeholder is not a name.
+                ...(name && !placeholders.includes(name) && { name }),
+                url,
+              })),
+            },
+          ]);
+          expectNoPublisher(document);
+        });
+      });
+
+    for (const [path, canonical = path] of [
+      ['/en/dreps/list?s=ada'],
+      [`/en${actionPath}?status=voting`],
+      [
+        '/en/cardano-governance-proposals?search=ada',
+        '/en/cardano-governance-proposals?search=ada&group=intersect&cycle=cardano-budget-2026',
+      ],
+      ['/en/cardano-governance-surveys?status=open'],
+      ['/en/cardano-treasury-funded-entities?q=kijani'],
+      ['/en/cardano-mbos-groups?kind=dao', '/en/cardano-mbos-groups'],
+      ['/de/sitemap'],
+    ])
+      it(`does not describe the list at ${path}`, () => {
+        check(path, {
+          status: 200,
+          indexable: false,
+          canonical: `${origin}${canonical}`,
+        }).then(({ body }) =>
+          expect(webpageData(parse(body))).to.deep.equal([]),
+        );
+      });
+
+    for (const [name, state] of [
+      ['empty', { empty: true }],
+      ['failed', { status: 503 }],
+    ] as const)
+      it(`does not describe an action list that is ${name}`, () => {
+        actionListFixture(state);
+        check(`/en${actionPath}`, {
+          status: 200,
+          indexable: false,
+          canonical: `${origin}/en${actionPath}`,
+        }).then(({ body }) =>
+          expect(webpageData(parse(body))).to.deep.equal([]),
+        );
+      });
+  });
+
   // The mock backend stores a rendered card for the first action only. Rendered
   // cards are per language; English has no suffix.
   const cards = (locale: string) => [

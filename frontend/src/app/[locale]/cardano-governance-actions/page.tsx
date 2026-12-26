@@ -2,11 +2,12 @@ import { Suspense, use } from 'react';
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/constants/locales';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
-import { pageGraph } from '@/lib/webpageStructuredData';
+import { listGraph } from '@/lib/webpageStructuredData';
 import { actionTrail, type ActionFrameLabels } from '@/lib/pageTrails';
 import { OnChainActionList } from '@/components/governance/OnChainActionList';
 import { readActionList } from '@/lib/onChainActionPage';
 import { actionListCanonical } from '@/lib/onChainActionList';
+import { governanceActionPath } from '@/lib/governanceActionRoute';
 import { publicRouteMetadata } from '@/lib/publicMetadata';
 import { GovernanceActionFrame } from '@/components/governance/GovernanceActionFrame';
 import { ActionSource } from '@/components/governance/ActionSource';
@@ -68,15 +69,23 @@ async function ListJsonLd({
   title: string;
   labels: ActionFrameLabels;
 }) {
+  // Same key as listVariant, so the request-scoped cache reads once.
+  const result = await readActionList(actionListCanonical(input.state).query);
   return (
     <WebpageJsonLd
-      data={pageGraph({
+      data={listGraph({
         locale,
         path: '/cardano-governance-actions',
         ...(await listVariant(locale, input)),
         name: title,
         inLanguage: locale,
-        mainEntity: 'none',
+        items:
+          result.kind === 'ok'
+            ? result.data.data.map(({ id, title }) => ({
+                name: title,
+                path: `${governanceActionPath}/${encodeURIComponent(id)}` as const,
+              }))
+            : null,
         trail: actionTrail({ kind: 'list', labels }),
       })}
     />

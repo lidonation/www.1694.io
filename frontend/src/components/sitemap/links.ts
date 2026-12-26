@@ -132,3 +132,20 @@ export function sitemapGroups(external: External): readonly SitemapGroup[] {
     links: group.links.filter(({ href }) => href),
   }));
 }
+
+/**
+ * The pages of this site that the sitemap lists, in the order it shows them.
+ * Links to other sites are not among the pages the markup describes, and a page
+ * with two links is listed once, under the name of the first.
+ */
+export const sitemapPages = () =>
+  sitemapGroups({ ...footerExternalUrls, govtool: '' })
+    .flatMap(({ links }) => links)
+    .flatMap(({ key, href, children = [] }) => [{ key, href }, ...children])
+    .filter((link): link is { key: string; href: `/${string}` } =>
+      link.href.startsWith('/'),
+    )
+    .filter(
+      ({ href }, index, pages) =>
+        pages.findIndex((page) => page.href === href) === index,
+    );
