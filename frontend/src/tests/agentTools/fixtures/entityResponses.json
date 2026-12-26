@@ -1,0 +1,1640 @@
+{
+  "list": {
+    "data": [
+      {
+        "kind": "company",
+        "name": "Input Output",
+        "slug": "input-output",
+        "status": "unclaimed",
+        "governanceActionsCount": 19,
+        "offChainProposalsCount": 5,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/input-output-0.png",
+          "dark": "/images/funding-groups/input-output-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "364535731000000",
+          "source": { "kind": "on chain", "readAt": "2026-12-26" },
+          "excludesShared": 1
+        },
+        "catalystGroup": null
+      },
+      {
+        "kind": "organisation",
+        "name": "Cardano Foundation",
+        "slug": "cardano-foundation",
+        "status": "unclaimed",
+        "governanceActionsCount": 12,
+        "offChainProposalsCount": 2,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/cardano-foundation-0.png",
+          "dark": "/images/funding-groups/cardano-foundation-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "65303750000000",
+          "source": { "kind": "on chain", "readAt": "2026-11-19" },
+          "excludesShared": 1
+        },
+        "catalystGroup": "cardano-foundation"
+      },
+      {
+        "kind": "company",
+        "name": "Tweag",
+        "slug": "tweag",
+        "status": "unclaimed",
+        "governanceActionsCount": 3,
+        "offChainProposalsCount": 1,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/tweag-0.png",
+          "dark": "/images/funding-groups/tweag-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "29333819000000",
+          "source": { "kind": "on chain", "readAt": "2026-12-26" }
+        },
+        "catalystGroup": null
+      },
+      {
+        "kind": "company",
+        "name": "Blink Labs",
+        "slug": "blink-labs",
+        "status": "unclaimed",
+        "governanceActionsCount": 1,
+        "offChainProposalsCount": 0,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/blink-labs-0.png",
+          "dark": "/images/funding-groups/blink-labs-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "6900000000000",
+          "source": { "kind": "on chain", "readAt": "2026-12-26" }
+        },
+        "catalystGroup": "blinklabs-io"
+      },
+      {
+        "kind": "company",
+        "name": "HLabs (Harmonic Laboratories)",
+        "slug": "hlabs",
+        "status": "unclaimed",
+        "governanceActionsCount": 4,
+        "offChainProposalsCount": 2,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/hlabs-0.png",
+          "dark": "/images/funding-groups/hlabs-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "5248571000000",
+          "source": {
+            "kind": "reported",
+            "reports": [
+              {
+                "name": "Intersect community grants GitBook",
+                "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-1-governance-tooling/harmonic-labs",
+                "readAt": "2026-12-20"
+              }
+            ],
+            "readAt": "2026-12-20"
+          }
+        },
+        "catalystGroup": "hlabs"
+      },
+      {
+        "kind": "company",
+        "name": "TxPipe",
+        "slug": "txpipe",
+        "status": "unclaimed",
+        "governanceActionsCount": 8,
+        "offChainProposalsCount": 9,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/txpipe-0.png",
+          "dark": "/images/funding-groups/txpipe-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "4509792000000",
+          "source": { "kind": "on chain", "readAt": "2026-12-26" }
+        },
+        "catalystGroup": "txpipe"
+      },
+      {
+        "kind": "company",
+        "name": "Anzens",
+        "slug": "anzens",
+        "status": "unclaimed",
+        "governanceActionsCount": 0,
+        "offChainProposalsCount": 1,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/anzens-0.png",
+          "dark": "/images/funding-groups/anzens-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "4000000000000",
+          "source": { "kind": "on chain", "readAt": "2026-11-19" }
+        },
+        "catalystGroup": null
+      },
+      {
+        "kind": "company",
+        "name": "Flowdesk",
+        "slug": "flowdesk",
+        "status": "unclaimed",
+        "governanceActionsCount": 0,
+        "offChainProposalsCount": 1,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/flowdesk-0.png",
+          "dark": "/images/funding-groups/flowdesk-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "3126000000000",
+          "source": { "kind": "on chain", "readAt": "2026-11-19" }
+        },
+        "catalystGroup": null
+      },
+      {
+        "kind": "company",
+        "name": "Anastasia Labs",
+        "slug": "anastasia-labs",
+        "status": "unclaimed",
+        "governanceActionsCount": 0,
+        "offChainProposalsCount": 2,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/anastasia-labs-0.png",
+          "dark": "/images/funding-groups/anastasia-labs-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "2292999000000",
+          "source": { "kind": "on chain", "readAt": "2026-11-19" }
+        },
+        "catalystGroup": "anastasia-labs"
+      },
+      {
+        "kind": "company",
+        "name": "Vacuumlabs",
+        "slug": "vacuumlabs",
+        "status": "unclaimed",
+        "governanceActionsCount": 2,
+        "offChainProposalsCount": 3,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/vacuumlabs-0.png",
+          "dark": "/images/funding-groups/vacuumlabs-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "2035760000000",
+          "source": { "kind": "on chain", "readAt": "2026-11-19" }
+        },
+        "catalystGroup": null
+      },
+      {
+        "kind": "company",
+        "name": "zkFold",
+        "slug": "zkfold",
+        "status": "unclaimed",
+        "governanceActionsCount": 1,
+        "offChainProposalsCount": 4,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/zkfold-0.png",
+          "dark": "/images/funding-groups/zkfold-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "1161000000000",
+          "source": { "kind": "on chain", "readAt": "2026-12-26" }
+        },
+        "catalystGroup": null
+      },
+      {
+        "kind": "company",
+        "name": "Eryx",
+        "slug": "eryx",
+        "status": "unclaimed",
+        "governanceActionsCount": 0,
+        "offChainProposalsCount": 4,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/eryx-0.png",
+          "dark": "/images/funding-groups/eryx-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "700000000000",
+          "source": { "kind": "on chain", "readAt": "2026-11-19" }
+        },
+        "catalystGroup": null
+      },
+      {
+        "kind": "company",
+        "name": "Lantr",
+        "slug": "lantr",
+        "status": "unclaimed",
+        "governanceActionsCount": 4,
+        "offChainProposalsCount": 1,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/lantr-0.png",
+          "dark": "/images/funding-groups/lantr-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "657692000000",
+          "source": { "kind": "on chain", "readAt": "2026-12-26" }
+        },
+        "catalystGroup": null
+      },
+      {
+        "kind": "company",
+        "name": "NFTCDN",
+        "slug": "nftcdn",
+        "status": "unclaimed",
+        "governanceActionsCount": 0,
+        "offChainProposalsCount": 1,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/nftcdn-0.png",
+          "dark": "/images/funding-groups/nftcdn-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "605000000000",
+          "source": { "kind": "on chain", "readAt": "2026-11-19" }
+        },
+        "catalystGroup": "nftcdn"
+      },
+      {
+        "kind": "company",
+        "name": "Maestro",
+        "slug": "maestro",
+        "status": "unclaimed",
+        "governanceActionsCount": 0,
+        "offChainProposalsCount": 1,
+        "logoAllowed": false,
+        "logo": null,
+        "awarded": {
+          "kind": "amount",
+          "amount": "600000000000",
+          "source": { "kind": "on chain", "readAt": "2026-11-19" }
+        },
+        "catalystGroup": null
+      },
+      {
+        "kind": "open_source_project",
+        "name": "PyCardano",
+        "slug": "pycardano",
+        "status": "unclaimed",
+        "governanceActionsCount": 1,
+        "offChainProposalsCount": 1,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/pycardano-0.png",
+          "dark": "/images/funding-groups/pycardano-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "314800000000",
+          "source": { "kind": "on chain", "readAt": "2026-12-26" }
+        },
+        "catalystGroup": null
+      },
+      {
+        "kind": "company",
+        "name": "AdaStat",
+        "slug": "adastat",
+        "status": "unclaimed",
+        "governanceActionsCount": 0,
+        "offChainProposalsCount": 2,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/adastat-0.png",
+          "dark": "/images/funding-groups/adastat-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "282000000000",
+          "source": {
+            "kind": "reported",
+            "reports": [
+              {
+                "name": "Intersect community grants GitBook",
+                "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-1-governance-tooling/adastat",
+                "readAt": "2026-12-20"
+              }
+            ],
+            "readAt": "2026-11-19"
+          }
+        },
+        "catalystGroup": null
+      },
+      {
+        "kind": "company",
+        "name": "Vellum Labs",
+        "slug": "vellum-labs",
+        "status": "unclaimed",
+        "governanceActionsCount": 0,
+        "offChainProposalsCount": 1,
+        "logoAllowed": false,
+        "logo": null,
+        "awarded": {
+          "kind": "amount",
+          "amount": "266667000000",
+          "source": { "kind": "on chain", "readAt": "2026-11-19" }
+        },
+        "catalystGroup": null
+      },
+      {
+        "kind": "organisation",
+        "name": "Lido Nation",
+        "slug": "lido-nation",
+        "status": "unclaimed",
+        "governanceActionsCount": 0,
+        "offChainProposalsCount": 3,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/lido-nation-0.png",
+          "dark": "/images/funding-groups/lido-nation-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "210000000000",
+          "source": {
+            "kind": "reported",
+            "reports": [
+              {
+                "name": "Intersect community grants GitBook",
+                "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-2/drep-campaign-platform",
+                "readAt": "2026-12-20"
+              },
+              {
+                "name": "Intersect community grants GitBook",
+                "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/govtool-governance-action-outcome",
+                "readAt": "2026-12-20"
+              }
+            ],
+            "readAt": "2026-12-20"
+          }
+        },
+        "catalystGroup": "lidonation"
+      },
+      {
+        "kind": "open_source_project",
+        "name": "OpShin",
+        "slug": "opshin",
+        "status": "unclaimed",
+        "governanceActionsCount": 1,
+        "offChainProposalsCount": 1,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/opshin-0.png",
+          "dark": "/images/funding-groups/opshin-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "199911000000",
+          "source": { "kind": "on chain", "readAt": "2026-12-26" }
+        },
+        "catalystGroup": null
+      },
+      {
+        "kind": "company",
+        "name": "WeDeliver",
+        "slug": "wedeliver",
+        "status": "unclaimed",
+        "governanceActionsCount": 0,
+        "offChainProposalsCount": 1,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/wedeliver-0.png",
+          "dark": "/images/funding-groups/wedeliver-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "135000000000",
+          "source": {
+            "kind": "reported",
+            "reports": [
+              {
+                "name": "Intersect community grants GitBook",
+                "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-2/proposal-discussion-forum",
+                "readAt": "2026-12-20"
+              }
+            ],
+            "readAt": "2026-12-20"
+          }
+        },
+        "catalystGroup": null
+      },
+      {
+        "kind": "company",
+        "name": "Bloxico",
+        "slug": "bloxico",
+        "status": "unclaimed",
+        "governanceActionsCount": 0,
+        "offChainProposalsCount": 1,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/bloxico-0.png",
+          "dark": "/images/funding-groups/bloxico-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "128500000000",
+          "source": {
+            "kind": "reported",
+            "reports": [
+              {
+                "name": "Intersect community grants GitBook",
+                "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-2/constitutional-committee-portal",
+                "readAt": "2026-12-20"
+              }
+            ],
+            "readAt": "2026-12-20"
+          }
+        },
+        "catalystGroup": null
+      },
+      {
+        "kind": "company",
+        "name": "ELK",
+        "slug": "elk",
+        "status": "unclaimed",
+        "governanceActionsCount": 0,
+        "offChainProposalsCount": 2,
+        "logoAllowed": false,
+        "logo": null,
+        "awarded": {
+          "kind": "amount",
+          "amount": "110000000000",
+          "source": {
+            "kind": "reported",
+            "reports": [
+              {
+                "name": "IntersectMBO product-website",
+                "url": "https://github.com/IntersectMBO/product-website/blob/master/docs/product-research/elk-consortium/index.md",
+                "readAt": "2026-12-20"
+              }
+            ],
+            "readAt": "2026-12-20"
+          }
+        },
+        "catalystGroup": null
+      },
+      {
+        "kind": "company",
+        "name": "Clarity",
+        "slug": "clarity",
+        "status": "unclaimed",
+        "governanceActionsCount": 0,
+        "offChainProposalsCount": 1,
+        "logoAllowed": true,
+        "logo": {
+          "light": "/images/funding-groups/clarity-0.png",
+          "dark": "/images/funding-groups/clarity-0.png",
+          "icon": null,
+          "plate": "light"
+        },
+        "awarded": {
+          "kind": "amount",
+          "amount": "102500000000",
+          "source": {
+            "kind": "reported",
+            "reports": [
+              {
+                "name": "Intersect community grants GitBook",
+                "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/voting-tool-for-the-constitutional-convention",
+                "readAt": "2026-12-20"
+              }
+            ],
+            "readAt": "2026-12-20"
+          }
+        },
+        "catalystGroup": null
+      }
+    ],
+    "totalEntities": 128,
+    "totalItems": 128,
+    "currentPage": 1,
+    "itemsPerPage": 24,
+    "totalPages": 6,
+    "readAt": "2026-11-19",
+    "updatedAt": "2026-11-19T00:00:00.000Z",
+    "epoch": null,
+    "chainEpoch": 676,
+    "stale": null
+  },
+  "entity": {
+    "id": "ent_txpipe",
+    "slug": "txpipe",
+    "identity": {
+      "name": {
+        "value": "TxPipe",
+        "source": "public_record",
+        "recordedOn": "2026-12-17"
+      },
+      "kind": {
+        "value": "company",
+        "source": "public_record",
+        "recordedOn": "2026-12-17T08:14:38.709Z"
+      },
+      "status": {
+        "value": "unclaimed",
+        "source": "public_record",
+        "recordedOn": "2026-12-17T08:14:38.709Z"
+      },
+      "description": {
+        "value": "TxPipe builds open-source Cardano infrastructure, including Pallas, Dolos, Oura, UTxO RPC and Tx3, maintained through treasury withdrawals in the 2025 and 2026 budgets. 1694.io shows the record and does not run the process.",
+        "source": "public_record",
+        "recordedOn": "2026-12-17"
+      },
+      "links": [
+        {
+          "kind": "website",
+          "value": "https://txpipe.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-17"
+        }
+      ]
+    },
+    "governanceActions": {
+      "data": [
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#4",
+          "type": "treasury-withdrawal",
+          "status": "enacted",
+          "title": "Withdraw ₳220,914 for Pallas: Sustaining Critical Rust Tooling for Cardano",
+          "basis": "public_record",
+          "role": "recipient",
+          "shared": false,
+          "recordedOn": "2026-12-17"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#5",
+          "type": "treasury-withdrawal",
+          "status": "enacted",
+          "title": "Withdraw ₳220,914 for UTxO RPC: Sustaining Cardano Blockchain Integration",
+          "basis": "public_record",
+          "role": "recipient",
+          "shared": false,
+          "recordedOn": "2026-12-17"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#8",
+          "type": "treasury-withdrawal",
+          "status": "enacted",
+          "title": "Withdraw ₳220,914 for Dolos: Sustaining a Lightweight Cardano Data Node",
+          "basis": "public_record",
+          "role": "recipient",
+          "shared": false,
+          "recordedOn": "2026-12-17"
+        }
+      ],
+      "totalItems": 8,
+      "currentPage": 1,
+      "itemsPerPage": 3,
+      "totalPages": 3
+    },
+    "proposals": {
+      "data": [
+        {
+          "id": "69fd1b97e1ab5d003a0cab6f",
+          "title": "GOV.EXE by TxPipe & gf Consulting Group: Public Project Execution Integrity, Pilot in Argentina",
+          "group": { "slug": "intersect", "name": "Intersect" },
+          "cycle": {
+            "slug": "cardano-budget-2026",
+            "label": "Cardano Budget 2026"
+          },
+          "status": { "key": "phase-3", "label": "Phase 3: Selection & Voting" }
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#4",
+          "title": "Withdraw ₳220,914 for Pallas: Sustaining Critical Rust Tooling for Cardano",
+          "group": { "slug": "intersect", "name": "Intersect" },
+          "cycle": {
+            "slug": "2025-cardano-budget",
+            "label": "2025 Cardano Budget"
+          },
+          "status": {
+            "key": "completion-or-return",
+            "label": "Completion, or sweep back to the Cardano treasury"
+          }
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#5",
+          "title": "Withdraw ₳220,914 for UTxO RPC: Sustaining Cardano Blockchain Integration",
+          "group": { "slug": "intersect", "name": "Intersect" },
+          "cycle": {
+            "slug": "2025-cardano-budget",
+            "label": "2025 Cardano Budget"
+          },
+          "status": {
+            "key": "completion-or-return",
+            "label": "Completion, or sweep back to the Cardano treasury"
+          }
+        }
+      ],
+      "totalItems": 9,
+      "currentPage": 1,
+      "itemsPerPage": 3,
+      "totalPages": 3
+    },
+    "funds": {
+      "kind": "figures",
+      "awarded": {
+        "kind": "amount",
+        "amount": "4509792000000",
+        "source": { "kind": "on chain", "readAt": "2026-12-26" }
+      },
+      "distributed": { "kind": "not published" },
+      "returned": {
+        "kind": "not attributable",
+        "reason": "return-shared-by-cycle"
+      }
+    },
+    "linkedWallets": [],
+    "alsoOn1694": { "groups": [], "dreps": [] },
+    "catalystGroup": "txpipe",
+    "readAt": "2026-11-19T00:00:00.000Z",
+    "stale": true
+  },
+  "foundation": {
+    "id": "ent_cardano_foundation",
+    "slug": "cardano-foundation",
+    "identity": {
+      "name": {
+        "value": "Cardano Foundation",
+        "source": "public_record",
+        "recordedOn": "2026-12-17"
+      },
+      "kind": {
+        "value": "organisation",
+        "source": "public_record",
+        "recordedOn": "2026-12-16T22:10:18.769Z"
+      },
+      "status": {
+        "value": "unclaimed",
+        "source": "public_record",
+        "recordedOn": "2026-12-16T22:10:18.769Z"
+      },
+      "description": {
+        "value": "An independent Swiss non-profit foundation that supports Cardano adoption and the wider ecosystem. It submits and co-authors governance actions on chain, including treasury withdrawals and info actions. 1694.io shows the record and does not run the process.",
+        "source": "public_record",
+        "recordedOn": "2026-12-17"
+      },
+      "links": [
+        {
+          "kind": "website",
+          "value": "https://cardanofoundation.org/",
+          "source": "public_record",
+          "recordedOn": "2026-12-17"
+        }
+      ]
+    },
+    "governanceActions": {
+      "data": [
+        {
+          "id": "3815fd9e916c8fdeb0dfde556860f4600bdd981f11a76b0bfb6b30edf9a5e947#0",
+          "type": "treasury-withdrawal",
+          "status": "expired",
+          "title": "Cardano Global Events 2027: Treasury Withdrawal of 24,995,775 ada",
+          "basis": "action_metadata",
+          "role": "recipient",
+          "shared": false,
+          "recordedOn": "2026-12-17"
+        },
+        {
+          "id": "3f0ff0d848cab1036621f92732fef5ea1cb6466305889777ee95496933dfd1e4#0",
+          "type": "treasury-withdrawal",
+          "status": "enacted",
+          "title": "Cardano at TOKEN2049 Singapore 2026: Baseline ‘Platinum' Sponsorship Proposal",
+          "basis": "lido_nation",
+          "role": "recipient",
+          "shared": false,
+          "recordedOn": "2026-12-17"
+        },
+        {
+          "id": "706449f5192f3951a3c3cb1485215c7c02c951114e75f00147d6e2dfd16d657d#0",
+          "type": "info",
+          "status": "expired",
+          "title": "State of the Cardano Developer Ecosystem - 2026 Survey",
+          "basis": "action_metadata",
+          "role": "recipient",
+          "shared": false,
+          "recordedOn": "2026-12-17"
+        }
+      ],
+      "totalItems": 12,
+      "currentPage": 1,
+      "itemsPerPage": 3,
+      "totalPages": 4
+    },
+    "proposals": {
+      "data": [
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#24",
+          "title": "Withdraw ₳6,000,000 for Cardano Summit 2025 and regional tech events",
+          "group": { "slug": "intersect", "name": "Intersect" },
+          "cycle": {
+            "slug": "2025-cardano-budget",
+            "label": "2025 Cardano Budget"
+          },
+          "status": {
+            "key": "completion-or-return",
+            "label": "Completion, or sweep back to the Cardano treasury"
+          }
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#25",
+          "title": "Withdraw ₳6,000,000 for Unveiling the First Unified Global Events Marketing S...",
+          "group": { "slug": "intersect", "name": "Intersect" },
+          "cycle": {
+            "slug": "2025-cardano-budget",
+            "label": "2025 Cardano Budget"
+          },
+          "status": {
+            "key": "completion-or-return",
+            "label": "Completion, or sweep back to the Cardano treasury"
+          }
+        }
+      ],
+      "totalItems": 2,
+      "currentPage": 1,
+      "itemsPerPage": 3,
+      "totalPages": 1
+    },
+    "funds": {
+      "kind": "figures",
+      "awarded": {
+        "kind": "amount",
+        "amount": "65303750000000",
+        "source": { "kind": "on chain", "readAt": "2026-11-19" },
+        "excludesShared": 1
+      },
+      "distributed": { "kind": "not published" },
+      "returned": { "kind": "not published" }
+    },
+    "linkedWallets": [],
+    "alsoOn1694": {
+      "groups": [],
+      "dreps": [
+        {
+          "id": "drep1ydpfkyjxzeqvalf6fgvj7lznrk8kcmfnvy9hyl6gr6ez6wgsjaelx",
+          "network": "mainnet"
+        }
+      ]
+    },
+    "catalystGroup": "cardano-foundation",
+    "readAt": "2026-11-19T00:00:00.000Z",
+    "stale": true
+  },
+  "reported": {
+    "id": "ent_hlabs",
+    "slug": "hlabs",
+    "identity": {
+      "name": {
+        "value": "HLabs (Harmonic Laboratories)",
+        "source": "public_record",
+        "recordedOn": "2026-12-17"
+      },
+      "kind": {
+        "value": "company",
+        "source": "public_record",
+        "recordedOn": "2026-12-17T08:14:38.709Z"
+      },
+      "status": {
+        "value": "unclaimed",
+        "source": "public_record",
+        "recordedOn": "2026-12-17T08:14:38.709Z"
+      },
+      "description": {
+        "value": "HLabs (Harmonic Laboratories) builds TypeScript Cardano tooling, including the Pebble smart-contract language and the Gerolamo node. 1694.io shows the record and does not run the process.",
+        "source": "public_record",
+        "recordedOn": "2026-12-17"
+      },
+      "links": [
+        {
+          "kind": "website",
+          "value": "https://www.harmoniclabs.tech/",
+          "source": "public_record",
+          "recordedOn": "2026-12-17"
+        }
+      ]
+    },
+    "governanceActions": {
+      "data": [
+        {
+          "id": "4206ae0bc11ba74f9eb86cd561ba684e44f0f9dfe12bc8f23911422a7e0a75f3#0",
+          "type": "treasury-withdrawal",
+          "status": "enacted",
+          "title": "Pebble & Ecosystem maintenance: TypeScript core of Cardano",
+          "basis": "action_metadata",
+          "role": "recipient",
+          "shared": false,
+          "recordedOn": "2026-12-17"
+        },
+        {
+          "id": "4705a3e4e2b3837c370774c357e31fb30aa02279ff8d34a770d855f905e502dc#0",
+          "type": "treasury-withdrawal",
+          "status": "expired",
+          "title": "The first node in the browser; a Cardano USP",
+          "basis": "action_metadata",
+          "role": "recipient",
+          "shared": false,
+          "recordedOn": "2026-12-17"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#12",
+          "type": "treasury-withdrawal",
+          "status": "enacted",
+          "title": "Withdraw ₳578,571 for Gerolamo - Cardano node in typescript",
+          "basis": "public_record",
+          "role": "recipient",
+          "shared": false,
+          "recordedOn": "2026-12-17"
+        }
+      ],
+      "totalItems": 4,
+      "currentPage": 1,
+      "itemsPerPage": 3,
+      "totalPages": 2
+    },
+    "proposals": {
+      "data": [
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#12",
+          "title": "Withdraw ₳578,571 for Gerolamo - Cardano node in typescript",
+          "group": { "slug": "intersect", "name": "Intersect" },
+          "cycle": {
+            "slug": "2025-cardano-budget",
+            "label": "2025 Cardano Budget"
+          },
+          "status": {
+            "key": "milestone-payments",
+            "label": "Milestone payments"
+          }
+        },
+        {
+          "id": "intersect-grants-2024-harmonic-labs",
+          "title": "Update plu-ts for the Conway Ledger Era",
+          "group": { "slug": "intersect", "name": "Intersect" },
+          "cycle": {
+            "slug": "intersect-grants-2024",
+            "label": "2024 Intersect community grants"
+          },
+          "status": { "key": "complete", "label": "Complete" }
+        }
+      ],
+      "totalItems": 2,
+      "currentPage": 1,
+      "itemsPerPage": 3,
+      "totalPages": 1
+    },
+    "funds": {
+      "kind": "figures",
+      "awarded": {
+        "kind": "amount",
+        "amount": "5248571000000",
+        "source": {
+          "kind": "reported",
+          "reports": [
+            {
+              "name": "Intersect community grants GitBook",
+              "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-1-governance-tooling/harmonic-labs",
+              "readAt": "2026-12-20"
+            }
+          ],
+          "readAt": "2026-12-20"
+        }
+      },
+      "distributed": { "kind": "not published" },
+      "returned": { "kind": "not published" }
+    },
+    "linkedWallets": [],
+    "alsoOn1694": { "groups": [], "dreps": [] },
+    "catalystGroup": "hlabs",
+    "readAt": "2026-11-19T00:00:00.000Z",
+    "stale": true
+  },
+  "paid": {
+    "id": "ent_zkfold",
+    "slug": "zkfold",
+    "identity": {
+      "name": {
+        "value": "zkFold",
+        "source": "public_record",
+        "recordedOn": "2026-12-17"
+      },
+      "kind": {
+        "value": "company",
+        "source": "public_record",
+        "recordedOn": "2026-12-17T08:14:38.709Z"
+      },
+      "status": {
+        "value": "unclaimed",
+        "source": "public_record",
+        "recordedOn": "2026-12-17T08:14:38.709Z"
+      },
+      "description": {
+        "value": "zkFold builds zero-knowledge tooling and a ZK rollup for Cardano. 1694.io shows the record and does not run the process.",
+        "source": "public_record",
+        "recordedOn": "2026-12-17"
+      },
+      "links": [
+        {
+          "kind": "website",
+          "value": "https://zkfold.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-17"
+        }
+      ]
+    },
+    "governanceActions": {
+      "data": [
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#7",
+          "type": "treasury-withdrawal",
+          "status": "enacted",
+          "title": "Withdraw ₳1,161,000 for zkFold ZK Rollup administered by Intersect",
+          "basis": "public_record",
+          "role": "recipient",
+          "shared": false,
+          "recordedOn": "2026-12-17"
+        }
+      ],
+      "totalItems": 1,
+      "currentPage": 1,
+      "itemsPerPage": 3,
+      "totalPages": 1
+    },
+    "proposals": {
+      "data": [
+        {
+          "id": "680d1b63565577986442d21c",
+          "title": "Extended UPLC Converter",
+          "group": { "slug": "intersect", "name": "Intersect" },
+          "cycle": {
+            "slug": "2025-cardano-budget",
+            "label": "2025 Cardano Budget"
+          },
+          "status": {
+            "key": "drep-signalling",
+            "label": "DRep Sentiment Signalling"
+          }
+        },
+        {
+          "id": "680d1b64565577986442d284",
+          "title": "Extended Symbolic",
+          "group": { "slug": "intersect", "name": "Intersect" },
+          "cycle": {
+            "slug": "2025-cardano-budget",
+            "label": "2025 Cardano Budget"
+          },
+          "status": {
+            "key": "drep-signalling",
+            "label": "DRep Sentiment Signalling"
+          }
+        },
+        {
+          "id": "69fb54818a0de51b89857e11",
+          "title": "zkFold Open Source Cardano Infrastructure 2026",
+          "group": { "slug": "intersect", "name": "Intersect" },
+          "cycle": {
+            "slug": "cardano-budget-2026",
+            "label": "Cardano Budget 2026"
+          },
+          "status": { "key": "phase-3", "label": "Phase 3: Selection & Voting" }
+        }
+      ],
+      "totalItems": 4,
+      "currentPage": 1,
+      "itemsPerPage": 3,
+      "totalPages": 2
+    },
+    "funds": {
+      "kind": "figures",
+      "awarded": {
+        "kind": "amount",
+        "amount": "1161000000000",
+        "source": { "kind": "on chain", "readAt": "2026-12-26" }
+      },
+      "distributed": {
+        "kind": "amount",
+        "amount": "1161000000000",
+        "source": { "kind": "on chain", "readAt": "2026-11-19" }
+      },
+      "returned": {
+        "kind": "not attributable",
+        "reason": "return-shared-by-cycle"
+      }
+    },
+    "linkedWallets": [],
+    "alsoOn1694": { "groups": [], "dreps": [] },
+    "catalystGroup": null,
+    "readAt": "2026-11-19T00:00:00.000Z",
+    "stale": true
+  },
+  "groupEntity": {
+    "id": "ent_intersect",
+    "slug": "intersect",
+    "identity": {
+      "name": {
+        "value": "Intersect",
+        "source": "public_record",
+        "recordedOn": "2026-12-02"
+      },
+      "kind": {
+        "value": "member_based_organisation",
+        "source": "public_record",
+        "recordedOn": "2026-12-02T00:00:00.000Z"
+      },
+      "status": {
+        "value": "unclaimed",
+        "source": "public_record",
+        "recordedOn": "2026-12-04T18:49:29.254Z"
+      },
+      "description": {
+        "value": "Member-based organisation facilitating the Cardano budget process. 1694.io shows the record and does not run the process.",
+        "source": "public_record",
+        "recordedOn": "2026-12-02"
+      },
+      "links": [
+        {
+          "kind": "website",
+          "value": "https://intersectmbo.org/",
+          "source": "public_record",
+          "recordedOn": "2026-11-19"
+        }
+      ]
+    },
+    "governanceActions": {
+      "data": [],
+      "totalItems": 0,
+      "currentPage": 1,
+      "itemsPerPage": 3,
+      "totalPages": 0
+    },
+    "linkedWallets": [],
+    "alsoOn1694": {
+      "groups": [{ "slug": "intersect", "name": "Intersect" }],
+      "dreps": []
+    },
+    "catalystGroup": null,
+    "readAt": "2026-11-19T00:00:00.000Z",
+    "stale": true
+  },
+  "record": {
+    "data": [
+      {
+        "id": "45",
+        "author": "Public record",
+        "change": "Built from the public record",
+        "recordedAt": "2026-12-21T16:51:18.214469+00:00"
+      }
+    ],
+    "totalItems": 1,
+    "currentPage": 1,
+    "itemsPerPage": 8,
+    "totalPages": 1
+  },
+  "catalyst": {
+    "groups": [
+      {
+        "slug": "txpipe",
+        "url": "https://www.catalystexplorer.com/en/groups/txpipe/proposals"
+      }
+    ],
+    "summary": {
+      "total": 33,
+      "funded": 30,
+      "notFunded": 3,
+      "completed": 30,
+      "open": 0,
+      "didNotFinish": 0,
+      "funding": [
+        { "currency": "ADA", "awarded": 4986743, "received": 4986743 },
+        { "currency": "USD", "awarded": 120320, "received": 120320 }
+      ]
+    },
+    "proposals": [
+      {
+        "id": "83fa3793-57e6-48fc-85e9-8b9a17299d64",
+        "title": "by TxPipe - API Layer for Cardano protocols using Tx3",
+        "fund": "Fund 14",
+        "campaign": "F14: Cardano Open: Developers",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 97917,
+        "paid": null,
+        "received": 97917,
+        "url": "https://www.catalystexplorer.com/en/proposals/by-txpipe-api-layer-for-cardano-protocols-using-tx3-f14"
+      },
+      {
+        "id": "17129f76-1c31-4ea3-ad27-700651c35b97",
+        "title": "by TxPipe - Cardano Buidler Fest Buenos Aires 2026",
+        "fund": "Fund 14",
+        "campaign": "F14: Cardano Open: Ecosystem",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 60000,
+        "paid": null,
+        "received": 60000,
+        "url": "https://www.catalystexplorer.com/en/proposals/by-txpipe-cardano-buidler-fest-buenos-aires-2026-f14"
+      },
+      {
+        "id": "f6b26572-7f21-4e48-a6c8-8c6b06f33069",
+        "title": "by TxPipe - Early Aiken vulnerability detection using AI",
+        "fund": "Fund 14",
+        "campaign": "F14: Cardano Open: Developers",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 96000,
+        "paid": null,
+        "received": 96000,
+        "url": "https://www.catalystexplorer.com/en/proposals/by-txpipe-early-aiken-vulnerability-detection-using-ai-f14"
+      },
+      {
+        "id": "b1d5068f-888a-4186-9e8f-32103bb2f756",
+        "title": "by TxPipe - Monitoring Dashboards Tailored for your dApp",
+        "fund": "Fund 14",
+        "campaign": "F14: Cardano Open: Developers",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 97083,
+        "paid": null,
+        "received": 97083,
+        "url": "https://www.catalystexplorer.com/en/proposals/by-txpipe-monitoring-dashboards-tailored-for-your-dapp-f14"
+      },
+      {
+        "id": "84d8075e-eb99-4e96-bab8-f976e30dfe08",
+        "title": "by TxPipe - Shipping Oracle to unlock Cardano e-Commerce",
+        "fund": "Fund 14",
+        "campaign": "F14: Cardano Open: Developers",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 99917,
+        "paid": null,
+        "received": 99917,
+        "url": "https://www.catalystexplorer.com/en/proposals/by-txpipe-shipping-oracle-to-unlock-cardano-e-commerce-f14"
+      },
+      {
+        "id": "9c182d7b-883c-4d30-97fe-5cb4bc4a19ac",
+        "title": "by Txpipe - White-label e-Commerce Platform on Cardano",
+        "fund": "Fund 14",
+        "campaign": "F14: Cardano Open: Developers",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 99917,
+        "paid": null,
+        "received": 99917,
+        "url": "https://www.catalystexplorer.com/en/proposals/by-txpipe-white-label-e-commerce-platform-on-cardano-f14"
+      },
+      {
+        "id": "407c1c64-fe50-4562-a26c-1c07aabb2384",
+        "title": "Cardano Partnerchain Reference Implementation by TxPipe",
+        "fund": "Fund 13",
+        "campaign": "F13: Cardano Open: Developers",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 197143,
+        "paid": null,
+        "received": 197143,
+        "url": "https://www.catalystexplorer.com/en/proposals/cardano-partnerchain-reference-implementation-by-txpipe-f13"
+      },
+      {
+        "id": "b83c637f-12f6-4ac8-9898-4632d5910ed3",
+        "title": "Cardano Partnerchain SuperNode by TxPipe",
+        "fund": "Fund 13",
+        "campaign": "F13: Cardano Open: Developers",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 198713,
+        "paid": null,
+        "received": 198713,
+        "url": "https://www.catalystexplorer.com/en/proposals/cardano-partnerchain-supernode-by-txpipe-f13"
+      },
+      {
+        "id": "293931a7-609f-4c32-a649-4ac11c341609",
+        "title": "CShell by TxPipe: A Cardano wallet in your terminal",
+        "fund": "Fund 13",
+        "campaign": "F13: Cardano Open: Developers",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 197143,
+        "paid": null,
+        "received": 197143,
+        "url": "https://www.catalystexplorer.com/en/proposals/cshell-by-txpipe-a-cardano-wallet-in-your-terminal-f13"
+      },
+      {
+        "id": "67fb352e-c764-4914-86b3-575e8746d6ae",
+        "title": "Ephemeral Cardano DevNets by TxPipe",
+        "fund": "Fund 13",
+        "campaign": "F13: Cardano Open: Developers",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 197143,
+        "paid": null,
+        "received": 197143,
+        "url": "https://www.catalystexplorer.com/en/proposals/ephemeral-cardano-devnets-by-txpipe-f13"
+      },
+      {
+        "id": "ec0cca47-1c14-40fb-8245-2b11bc691367",
+        "title": "Githoney by TxPipe: Good-First-Issue Program",
+        "fund": "Fund 13",
+        "campaign": "F13: Cardano Open: Developers",
+        "fundingStatus": "over_budget",
+        "completion": "not-started",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 199943,
+        "paid": null,
+        "received": 0,
+        "url": "https://www.catalystexplorer.com/en/proposals/githoney-by-txpipe-good-first-issue-program-f13"
+      },
+      {
+        "id": "8366366c-01a5-4a0c-83e7-d19a607e8e45",
+        "title": "Oura by TxPipe: going multi-chain",
+        "fund": "Fund 13",
+        "campaign": "F13: Cardano Open: Developers",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 198571,
+        "paid": null,
+        "received": 198571,
+        "url": "https://www.catalystexplorer.com/en/proposals/oura-by-txpipe-going-multi-chain-f13"
+      },
+      {
+        "id": "a7d63d7d-f36b-4862-93e5-0dbcbde90e4a",
+        "title": "Amaru: P2P networking component by TxPipe",
+        "fund": "Fund 12",
+        "campaign": "F12: Cardano Open: Developers",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 148125,
+        "paid": null,
+        "received": 148125,
+        "url": "https://www.catalystexplorer.com/en/proposals/amaru-p2p-networking-component-by-txpipe-f12"
+      },
+      {
+        "id": "e666fc47-867d-4eb0-bf09-dded172543bc",
+        "title": "Boros: Tx submission for intense workloads by TxPipe",
+        "fund": "Fund 12",
+        "campaign": "F12: Cardano Open: Developers",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 198750,
+        "paid": null,
+        "received": 198750,
+        "url": "https://www.catalystexplorer.com/en/proposals/boros-tx-submission-for-intense-workloads-by-txpipe-f12"
+      },
+      {
+        "id": "1850989d-bc48-4ca7-af47-67e518aab0cd",
+        "title": "Griffin: A Substrate node that supports Plutus by TxPipe",
+        "fund": "Fund 12",
+        "campaign": "F12: Cardano Open: Developers",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 198750,
+        "paid": null,
+        "received": 198750,
+        "url": "https://www.catalystexplorer.com/en/proposals/griffin-a-substrate-node-that-supports-plutus-by-txpipe-f12"
+      },
+      {
+        "id": "9e47baae-4343-453b-8c15-50970397e2b0",
+        "title": "Lace Anatomy: Tx Viewer and Builder by TxPipe",
+        "fund": "Fund 12",
+        "campaign": "F12: Cardano Open: Developers",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 199375,
+        "paid": null,
+        "received": 199375,
+        "url": "https://www.catalystexplorer.com/en/proposals/lace-anatomy-tx-viewer-and-builder-by-txpipe-f12"
+      },
+      {
+        "id": "17d007ca-92f6-4b18-9e49-c12ee11b7a79",
+        "title": "Telchar: Plutus blacksmith by TxPipe",
+        "fund": "Fund 12",
+        "campaign": "F12: Cardano Open: Developers",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 196250,
+        "paid": null,
+        "received": 196250,
+        "url": "https://www.catalystexplorer.com/en/proposals/telchar-plutus-blacksmith-by-txpipe-f12"
+      },
+      {
+        "id": "2194d371-cf2b-4c65-adbb-c70272e5ac6b",
+        "title": "Asteria by TxPipe: A bot challenge to showcase the capabilities of the UTxO model",
+        "fund": "Fund 11",
+        "campaign": "F11: Cardano Open: Developers - technical",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 191572,
+        "paid": null,
+        "received": 191572,
+        "url": "https://www.catalystexplorer.com/en/proposals/asteria-by-txpipe-a-bot-challenge-to-showcase-the-capabilities-of-the-utxo-model-f11"
+      },
+      {
+        "id": "90f575e3-ff3a-404e-8891-33f11eba887c",
+        "title": "Githoney by TxPipe: Dev bounty system using Marlowe contracts, deep integration with Github",
+        "fund": "Fund 11",
+        "campaign": "F11: Cardano Use Cases: Solution",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 297136,
+        "paid": null,
+        "received": 297136,
+        "url": "https://www.catalystexplorer.com/en/proposals/githoney-by-txpipe-dev-bounty-system-using-marlowe-contracts-deep-integration-with-github-f11"
+      },
+      {
+        "id": "4458793b-27b9-4620-b5c8-75dd77b01109",
+        "title": "gRPC ❤️ Cardano: A streaming API for Cardano using Dolos by TxPipe",
+        "fund": "Fund 11",
+        "campaign": "F11: Cardano Open: Developers - technical",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 177082,
+        "paid": null,
+        "received": 177082,
+        "url": "https://www.catalystexplorer.com/en/proposals/grpc-cardano-a-streaming-api-for-cardano-using-dolos-by-txpipe-f11"
+      },
+      {
+        "id": "d18e2c08-7854-4734-b325-13af8041a933",
+        "title": "Hollow by TxPipe: Headless dApp Framework, a friendly SDK for off-chain development",
+        "fund": "Fund 11",
+        "campaign": "F11: Cardano Open: Developers - technical",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 194444,
+        "paid": null,
+        "received": 194444,
+        "url": "https://www.catalystexplorer.com/en/proposals/hollow-by-txpipe-headless-dapp-framework-a-friendly-sdk-for-off-chain-development-f11"
+      },
+      {
+        "id": "aeb4a46b-5a06-4c0d-9744-c57088f7699a",
+        "title": "Mumak by TxPipe: A PostgreSQL custom extension to process raw Cardano CBOR",
+        "fund": "Fund 11",
+        "campaign": "F11: Cardano Open: Developers - technical",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 170714,
+        "paid": null,
+        "received": 170714,
+        "url": "https://www.catalystexplorer.com/en/proposals/mumak-by-txpipe-a-postgresql-custom-extension-to-process-raw-cardano-cbor-f11"
+      },
+      {
+        "id": "10aa244e-993c-41c8-b599-e5d31339326c",
+        "title": "Decentralized Demeter.run - Federated Frontend Hosting - New revenue stream for SPOs",
+        "fund": "Fund 10",
+        "campaign": "F10: SPO Tools & Community Projects",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 407857,
+        "paid": null,
+        "received": 407857,
+        "url": "https://www.catalystexplorer.com/en/proposals/decentralized-demeterrun-federated-frontend-hosting-new-revenue-stream-for-spos-f10"
+      },
+      {
+        "id": "749c3a79-e5fa-4bd8-a7ad-7e8fd782bd5f",
+        "title": "Dolos - A step closer to a Rust node - Phase-1 Validations",
+        "fund": "Fund 10",
+        "campaign": "F10: OSDE: Open Source Dev Ecosystem",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 182142,
+        "paid": null,
+        "received": 182142,
+        "url": "https://www.catalystexplorer.com/en/proposals/dolos-a-step-closer-to-a-rust-node-phase-1-validations-f10"
+      },
+      {
+        "id": "4188f90b-f1d3-40d1-9631-af382961a454",
+        "title": "Marlowe - Decentralized Oracle Integration",
+        "fund": "Fund 10",
+        "campaign": "F10: Developer Ecosystem - The Evolution",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 235714,
+        "paid": null,
+        "received": 235714,
+        "url": "https://www.catalystexplorer.com/en/proposals/marlowe-decentralized-oracle-integration-f10"
+      },
+      {
+        "id": "caa1b672-7739-43cf-952f-794b2df1baeb",
+        "title": "Marlowe Runtime SDKs",
+        "fund": "Fund 10",
+        "campaign": "F10: Developer Ecosystem - The Evolution",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 154286,
+        "paid": null,
+        "received": 154286,
+        "url": "https://www.catalystexplorer.com/en/proposals/marlowe-runtime-sdks-f10"
+      },
+      {
+        "id": "a0b11e03-203a-4a7d-9134-9a937f8de4eb",
+        "title": "Mithril - Open-source contributor",
+        "fund": "Fund 10",
+        "campaign": "F10: OSDE: Open Source Dev Ecosystem",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 143571,
+        "paid": null,
+        "received": 143571,
+        "url": "https://www.catalystexplorer.com/en/proposals/mithril-open-source-contributor-f10"
+      },
+      {
+        "id": "d4c31d37-29f5-473d-bac4-6522924c6e19",
+        "title": "Pallas - Open-source maintainer",
+        "fund": "Fund 10",
+        "campaign": "F10: OSDE: Open Source Dev Ecosystem",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 143571,
+        "paid": null,
+        "received": 143571,
+        "url": "https://www.catalystexplorer.com/en/proposals/pallas-open-source-maintainer-f10"
+      },
+      {
+        "id": "e655054e-67a0-4880-9584-25f9ff8b6fbf",
+        "title": "Scrolls - Develop and deploy Custom GraphQL chain indexes",
+        "fund": "Fund 10",
+        "campaign": "F10: Developer Ecosystem - The Evolution",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "ADA",
+        "amount": 207857,
+        "paid": null,
+        "received": 207857,
+        "url": "https://www.catalystexplorer.com/en/proposals/scrolls-develop-and-deploy-custom-graphql-chain-indexes-f10"
+      },
+      {
+        "id": "25e05f45-84d5-4128-b010-908448084723",
+        "title": "Aiken: Smart Contract Toolchain",
+        "fund": "Fund 9",
+        "campaign": "F9: Developer Ecosystem",
+        "fundingStatus": "over_budget",
+        "completion": "not-started",
+        "paused": false,
+        "currency": "USD",
+        "amount": 111480,
+        "paid": null,
+        "received": 0,
+        "url": "https://www.catalystexplorer.com/en/proposals/aiken-smart-contract-toolchain-f9"
+      },
+      {
+        "id": "6ff64d30-b6b7-49f6-9598-6f3e96fcc948",
+        "title": "Dolos: Cardano “Data Node”",
+        "fund": "Fund 9",
+        "campaign": "F9: Developer Ecosystem",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "USD",
+        "amount": 75680,
+        "paid": null,
+        "received": 75680,
+        "url": "https://www.catalystexplorer.com/en/proposals/dolos-cardano-data-node-f9"
+      },
+      {
+        "id": "46d211b6-389e-4bc1-b13c-d9f16318b7a8",
+        "title": "Kelley: Cardano k8s Operators",
+        "fund": "Fund 9",
+        "campaign": "F9: Developer Ecosystem",
+        "fundingStatus": "over_budget",
+        "completion": "not-started",
+        "paused": false,
+        "currency": "USD",
+        "amount": 64560,
+        "paid": null,
+        "received": 0,
+        "url": "https://www.catalystexplorer.com/en/proposals/kelley-cardano-k8s-operators-f9"
+      },
+      {
+        "id": "c8c9bb7e-0c30-4b2c-a245-5132fc4ca521",
+        "title": "Oura v2",
+        "fund": "Fund 9",
+        "campaign": "F9: Developer Ecosystem",
+        "fundingStatus": "funded",
+        "completion": "completed",
+        "paused": false,
+        "currency": "USD",
+        "amount": 44640,
+        "paid": null,
+        "received": 44640,
+        "url": "https://www.catalystexplorer.com/en/proposals/oura-v2-f9"
+      }
+    ],
+    "readAt": "2026-12-26T10:44:19.864Z"
+  }
+}

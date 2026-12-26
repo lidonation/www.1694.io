@@ -7,6 +7,7 @@ import {
   lovelaceAsAda,
   oneLine,
   pageUrlSchema,
+  slugInput,
 } from './fields';
 import type { PublicFetcher } from './public-fetcher';
 import { directoryRows } from './search';
@@ -161,12 +162,6 @@ const sorts = {
   responses: 'pollResponses',
   comments: 'conversationRate',
 } as const;
-
-const slugInput = z
-  .string()
-  .trim()
-  .max(120)
-  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 
 export const listBudgetProposals = defineTool({
   name: 'list_budget_proposals',
