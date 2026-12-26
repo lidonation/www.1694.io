@@ -1,4 +1,4 @@
-# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #832, #833, #834, #839)
+# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #832, #833, #834, #835, #839)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
@@ -15,14 +15,16 @@ a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
 - G1: the graph starts with a `WebPage`, or a more specific page type passed as
   `type`. Its `@id` and `url` are the page's `publicCanonical()` address, and its
   `name` is the title the visitor sees. Pass null when that title is only a
-  placeholder such as "No name provided".
+  placeholder such as "No name provided". Editorial pages may add the lead text below
+  the title as `description`.
 - G2: the publisher, the site (`isPartOf`), the breadcrumb and the main subject
   (`mainEntity`) are nodes of their own in the same graph. The `WebPage` refers to them by `@id`.
 - G3: an `@id` never changes with the interface state or the data. A node about
   the page uses the canonical address with a fragment (`#breadcrumbs`). The site
   is `<origin>/#website`. A document published elsewhere uses its source address.
   A DRep is `<origin>/dreps/<CIP-105 ID>#drep` in every language: use
-  `drepNodeId()` wherever a page refers to one. A treasury-funded entity is
+  `drepNodeId()` wherever a page refers to one. The term "DRep" itself, defined by
+  About DReps, is `<origin>/dreps#drep` in every language. A treasury-funded entity is
   `<origin>/cardano-treasury-funded-entities/<slug>#entity`: use `entityNodeId()`.
   A group without a linked entity is `<origin>/cardano-mbos-groups/<slug>#group`.
   Linking it to an entity is the one change that moves an `@id`: the group then
@@ -57,8 +59,8 @@ confirmed the name, address and logo on 24 December 2026. The footer shows the n
 and the link; the logo is not on the page and is the one exception to G5. There is
 no `sameAs` until an official social profile is supplied.
 
-- P1: the `WebSite` and the 1694.io editorial pages pass it as `publisher`. Home
-  and About DReps are the only ones today.
+- P1: the `WebSite` and the 1694.io editorial pages pass it as `publisher`. Home,
+  About DReps and the roadmap are the only ones today.
 - P2: never name it as author or publisher on a page about a DRep, note, proposal,
   governance action, the CIP or the constitution. Those pages leave `publisher` out,
   on the `WebPage` as well as on its subject.
@@ -68,7 +70,8 @@ no `sameAs` until an official social profile is supplied.
 | Page | Graph | `inLanguage` |
 | --- | --- | --- |
 | Home, default locale only | `WebPage`, `Organization`, `WebSite` | page locale |
-| About DReps | `WebPage`, `Organization`, `BreadcrumbList` | page locale |
+| About DReps | `WebPage`, `Organization`, `BreadcrumbList`, `DefinedTerm` | page locale |
+| Roadmap, English only | `AboutPage`, `Organization` | `en` |
 | CIP-1694 reader, ready | `WebPage`, `BreadcrumbList`, `TechArticle` with a `Comment` for each archived comment in the server HTML | `en`, the document's language |
 | Constitution, text read and verified | `WebPage`, `BreadcrumbList`, `Legislation` | `en`, the document's language |
 | Lists of DReps, public notes, governance actions, budget proposals, surveys, entities and groups | `CollectionPage`, `BreadcrumbList`, `ItemList` | page locale |
@@ -357,6 +360,22 @@ the version of the constitution that the page shows.
 - The comparison, an unread text and a text that does not match its on-chain hash
   publish nothing.
 
+## About DReps and the roadmap (#835)
+
+`aboutDrepsData()` and `roadmapData()` in
+`frontend/src/lib/webpageStructuredData.ts` build both pages. `description` is the
+lead text below the title.
+
+- About DReps is a plain `WebPage`: `AboutPage` is for a page about the site itself.
+  Its main subject is a `DefinedTerm` for "DRep" at `<origin>/dreps#drep` in every
+  language, defined by the lead. A DRep's own node is `<origin>/dreps/<ID>#drep`.
+- The roadmap is an `AboutPage` with its title and lead only. The browser loads the
+  project activity, so releases, changes and tasks are never described. It shows no
+  breadcrumb and publishes none.
+- The roadmap is indexed in English only, because its translations are unreviewed.
+  The route's metadata and markup use the same decision, so other languages publish
+  nothing.
+
 ## Preview and tests
 
 Preview sends a blanket `X-Robots-Tag: noindex` outside the application
@@ -380,6 +399,8 @@ visible page and canonical in `cypress/e2e/SEO/publicResponses.cy.ts`, which als
 compares every list with its visible rows. Every page
 with a trail is rendered in `src/tests/app/breadcrumbMarkup.test.tsx`, which
 compares each published level with the visible one, and checks the rows of each list.
+The same file compares the description of About DReps and the roadmap with the visible
+lead, and checks that the roadmap publishes nothing in the other languages.
 
 ## Requirements and contracts (#437)
 

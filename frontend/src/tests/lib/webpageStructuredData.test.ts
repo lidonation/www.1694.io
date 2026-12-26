@@ -6,6 +6,7 @@ import {
   homeData,
   listGraph,
   pageGraph,
+  roadmapData,
 } from '@/lib/webpageStructuredData';
 import { publicCanonical, publicRouteMetadata } from '@/lib/publicMetadata';
 import type { HistoryPage } from '@/lib/cip1694/history';
@@ -316,13 +317,16 @@ test('the home graph keeps one site identity on the configured origin', () => {
   ]);
 });
 
-test('About DReps describes the localized page and its breadcrumb', () => {
+test('About DReps describes the localized page, its breadcrumb and what a DRep is', () => {
   const url = 'https://www.1694.io/de/dreps';
+  // One address in every language, like the DReps themselves.
+  const term = 'https://www.1694.io/dreps#drep';
   expect(
     aboutDrepsData('de', {
       home: 'Startseite',
       learn: 'Lernen',
       title: 'Über DReps',
+      lead: 'Ein DRep stimmt ab.',
     })?.['@graph'],
   ).toEqual([
     {
@@ -330,9 +334,11 @@ test('About DReps describes the localized page and its breadcrumb', () => {
       '@id': url,
       url,
       name: 'Über DReps',
+      description: 'Ein DRep stimmt ab.',
       inLanguage: 'de',
       publisher: { '@id': lidoNation['@id'] },
       breadcrumb: { '@id': `${url}#breadcrumbs` },
+      mainEntity: { '@id': term },
     },
     lidoNation,
     {
@@ -348,7 +354,56 @@ test('About DReps describes the localized page and its breadcrumb', () => {
         { '@type': 'ListItem', position: 2, name: 'Über DReps', item: url },
       ],
     },
+    {
+      '@type': 'DefinedTerm',
+      '@id': term,
+      name: 'DRep',
+      description: 'Ein DRep stimmt ab.',
+    },
   ]);
+});
+
+test('the roadmap is a page about the site, described by its title and lead', () => {
+  const url = 'https://www.1694.io/en/roadmap';
+  expect(
+    roadmapData('en', true, { title: 'In the open', lead: 'What is new.' })?.[
+      '@graph'
+    ],
+  ).toStrictEqual([
+    {
+      '@type': 'AboutPage',
+      '@id': url,
+      url,
+      name: 'In the open',
+      description: 'What is new.',
+      inLanguage: 'en',
+      publisher: { '@id': lidoNation['@id'] },
+    },
+    lidoNation,
+  ]);
+  expect(
+    roadmapData('de', false, { title: 'Offen', lead: 'Was neu ist.' }),
+  ).toBeNull();
+});
+
+test('an editorial page without a lead has no description', () => {
+  const about = aboutDrepsData('en', {
+    home: 'Home',
+    learn: 'Learn',
+    title: 'About DReps',
+    lead: '',
+  });
+  const roadmap = roadmapData('en', true, { title: 'In the open', lead: '' });
+  const nodes = [...(about?.['@graph'] ?? []), ...(roadmap?.['@graph'] ?? [])];
+  expect(nodes.map((node) => node['@type'])).toEqual([
+    'WebPage',
+    'Organization',
+    'BreadcrumbList',
+    'DefinedTerm',
+    'AboutPage',
+    'Organization',
+  ]);
+  for (const node of nodes) expect(node).not.toHaveProperty('description');
 });
 
 const cipLabels = { home: 'Startseite', learn: 'Lernen' };

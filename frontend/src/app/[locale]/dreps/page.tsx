@@ -34,6 +34,7 @@ export default async function Page({
           home: t('home'),
           learn: t('learn'),
           title: t('title'),
+          lead: t('lead'),
         })}
       />
       <AboutDreps />

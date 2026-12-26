@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Added
+
+- The About DReps page tells search engines that it explains what a DRep is, and the English roadmap page that it is about 1694.io itself. The project activity on the roadmap is not included, because it loads after the page (#835)
+
 ### Changed
 
 - The lists of DReps, public notes, governance actions, budget proposals, surveys, entities and groups, and the sitemap, tell search engines which pages they list, in the order shown. A filtered or empty list, or one that could not be read, publishes nothing (#834)
