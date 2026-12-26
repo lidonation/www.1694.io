@@ -9,6 +9,7 @@ import {
 } from '@/components/layout/footer';
 import { analyticsHref } from '@/lib/analyticsAddress';
 import { entityDirectoryPath } from '@/lib/entityRoutes';
+import { actionTypesPath } from '@/lib/governanceActionTypes';
 import { mboDirectoryPath } from '@/lib/mboRoutes';
 
 export type SitemapLink = {
@@ -76,6 +77,7 @@ export function sitemapGroups(external: External): readonly SitemapGroup[] {
       links: [
         { key: 'cip1694', href: routes.cip1694 },
         { key: 'constitution', href: routes.constitution },
+        { key: 'actionTypes', href: actionTypesPath },
       ],
     },
     {

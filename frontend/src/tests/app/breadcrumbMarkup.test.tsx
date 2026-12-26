@@ -29,6 +29,7 @@ import ActionVotesPage from '@/app/[locale]/cardano-governance-actions/[id]/vote
 import ActionListPage, {
   generateMetadata as actionListMetadata,
 } from '@/app/[locale]/cardano-governance-actions/page';
+import ActionTypesPage from '@/app/[locale]/learn/cardano-governance-action-types/page';
 import ConstitutionPage from '@/app/[locale]/learn/cardano-governance-constitution/page';
 import DirectoryLayout from '@/components/directory/DirectoryLayout';
 import DRepListPage, {
@@ -462,6 +463,13 @@ const pages: Record<
     path: '/learn/cardano-governance-constitution',
     depth: 3,
     page: () => ConstitutionPage({ params: at('de'), searchParams: search() }),
+  },
+  // English, the only language of this page that publishes markup.
+  'Governance action types': {
+    locale: 'en',
+    path: '/learn/cardano-governance-action-types',
+    depth: 3,
+    page: () => ActionTypesPage({ params: at('en') }),
   },
   'DRep directory, page 2': {
     locale: 'de',

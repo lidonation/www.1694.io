@@ -1269,6 +1269,7 @@
     "pulse": "Puls",
     "aboutDreps": "Über DReps",
     "cip1694": "CIP-1694",
+    "actionTypes": "Arten von Governance-Aktionen",
     "notes": "Notizen",
     "mbos": "MBOs & Gruppen",
     "entities": "Cardano-Organisationen",
@@ -3639,7 +3640,8 @@
       "spo": "Stake-Pools",
       "committee": "Verfassungsausschuss"
     },
-    "openView": "Auf {destination} öffnen"
+    "openView": "Auf {destination} öffnen",
+    "typeMeaning": "{type}: was diese Art bedeutet"
   },
   "governanceActionCards": {
     "treasury": "Auszahlung aus der Treasury",
@@ -7818,6 +7820,7 @@
       "entities": "Cardano-Organisationen",
       "cip1694": "CIP-1694",
       "constitution": "Verfassung",
+      "actionTypes": "Arten von Governance-Aktionen",
       "votingCenter": "Abstimmungszentrum",
       "vote": "Abstimmen",
       "record": "Abstimmungsverlauf",
@@ -7847,6 +7850,7 @@
       "entities": "Aus der Treasury finanzierte Personen und Unternehmen",
       "cip1694": "Der Vorschlag hinter der On-Chain-Governance",
       "constitution": "Die geltenden Regeln",
+      "actionTypes": "Was jede Art bewirkt und wer abstimmt",
       "votingCenter": "Deine Stimmen an einem Ort",
       "writeNote": "Für deine Delegierenden veröffentlichen",
       "claimProfile": "Deinen DRep beanspruchen und beschreiben",
@@ -8194,5 +8198,33 @@
     "retry": "Erneut versuchen",
     "note": "Die Zahlen stammen aus dem öffentlichen Projekt 1694.io. Neu und Behoben werden nach dem Titel jeder Änderung gezählt, interne Arbeiten sind daher nicht enthalten. Die Titel sind auf Englisch.",
     "showNumbers": "Zahlen anzeigen"
+  },
+  "actionTypesPage": {
+    "title": "Arten von Governance-Aktionen",
+    "lead": "Jede Governance-Aktion auf Cardano gehört zu einer von sieben Arten. Die Art bestimmt, was die Aktion ändern kann, wer darüber abstimmt und ob sie on-chain wirksam wird.",
+    "home": "Startseite",
+    "learn": "Lernen",
+    "votesLabel": "Wer abstimmt",
+    "effectLabel": "Wirkung on-chain",
+    "what": {
+      "treasury-withdrawal": "Zahlt ada aus der Cardano-Treasury an ein oder mehrere Konten aus.",
+      "parameter-change": "Ändert eine oder mehrere Einstellungen des Cardano-Protokolls, etwa Gebühren, Blockgröße oder Hinterlegungen.",
+      "hard-fork": "Bringt das Netzwerk auf eine neue Hauptversion des Protokolls, der ältere Node-Software nicht folgen kann. Die Software muss vorher aktualisiert werden.",
+      "committee-update": "Ändert die Mitglieder des Verfassungsausschusses, ihre Amtszeiten oder wie viele von ihnen einer Aktion zustimmen müssen.",
+      "new-constitution": "Ersetzt oder ändert die Cardano-Verfassung oder ihr Leitplanken-Skript, das manche Aktionen beim Einreichen automatisch prüft.",
+      "no-confidence": "Erklärt, dass die Community das Vertrauen in den Verfassungsausschuss verloren hat. Sobald die Aktion in Kraft ist, müssen seine Mitglieder durch eine Änderung des Komitees bestätigt oder ersetzt werden, bevor eine andere Aktion als eine Info-Aktion weiterkommen kann.",
+      "info": "Hält eine Frage oder Aussage on-chain fest, zum Beispiel um herauszufinden, wie viel Unterstützung eine Idee hat."
+    },
+    "votes": {
+      "committee": "DReps und der Verfassungsausschuss stimmen ab. Stake-Pools nicht.",
+      "committeeAndSecurity": "DReps und der Verfassungsausschuss stimmen ab. Stake-Pools stimmen ebenfalls ab, wenn die Änderung die Sicherheit des Netzwerks betrifft.",
+      "pools": "DReps und Stake-Pools stimmen ab. Der Verfassungsausschuss nicht.",
+      "all": "DReps, Stake-Pools und der Verfassungsausschuss stimmen alle ab."
+    },
+    "effect": {
+      "enacted": "Nach der Ratifizierung tritt sie an der nächsten Epochengrenze in Kraft.",
+      "none": "Sie hat on-chain keine Wirkung außer dem Eintrag selbst und wird nie ratifiziert oder in Kraft gesetzt."
+    },
+    "sources": "Diese Definitionen folgen <cip>CIP-1694</cip> und der <constitution>Cardano-Verfassung</constitution>."
   }
 }

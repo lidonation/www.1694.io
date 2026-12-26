@@ -1,4 +1,5 @@
 import { entityDirectoryPath } from '@/lib/entityRoutes';
+import { actionTypesPath } from '@/lib/governanceActionTypes';
 import { headerDestinations as routes } from './header.types';
 
 // Enable only after #338's permission-safe feed and #410's journey checks land.
@@ -13,6 +14,7 @@ export const footerExploreLinks = [
   { key: 'pulse', href: routes.pulse },
   { key: 'aboutDreps', href: routes.aboutDreps },
   { key: 'cip1694', href: routes.cip1694 },
+  { key: 'actionTypes', href: actionTypesPath },
   { key: 'notes', href: '/dreps/notes' },
   { key: 'mbos', href: '/cardano-mbos-groups' },
   { key: 'entities', href: entityDirectoryPath },

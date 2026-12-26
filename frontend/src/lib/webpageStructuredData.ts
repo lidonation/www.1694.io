@@ -9,6 +9,11 @@ import {
 } from './cip1694/history';
 import { CIP_NAME, CIP_SOURCE } from './cip1694/markdown';
 import type { CipReaderState } from './cip1694/types';
+import {
+  actionTypeHref,
+  actionTypesPath,
+  type ActionTypeDefinition,
+} from './governanceActionTypes';
 import { listSearchParam } from './listSearch';
 import {
   publicCanonical,
@@ -259,6 +264,43 @@ export function aboutDrepsData(
       name: 'DRep',
       // The lead is the page's definition of a DRep.
       description: labels.lead,
+    },
+  });
+}
+
+/** One `@id` per type of governance action, the same in every language. */
+export const actionTypeNodeId = (type: ActionTypeDefinition['type']) =>
+  `${publicOrigin()}${actionTypeHref(type)}`;
+
+export function actionTypesData(
+  locale: Locale,
+  indexable: boolean,
+  labels: { home: string; learn: string; title: string; lead: string },
+  definitions: readonly ActionTypeDefinition[],
+) {
+  const canonical = publicCanonical(locale, actionTypesPath);
+  return pageGraph({
+    locale,
+    path: actionTypesPath,
+    indexable,
+    name: labels.title,
+    description: labels.lead,
+    inLanguage: locale,
+    publisher: sitePublisher,
+    trail: learnTrail(labels.home, labels.learn, labels.title),
+    mainEntity: {
+      '@type': 'CategoryCodeSet',
+      '@id': `${publicOrigin()}${actionTypesPath}#types`,
+      name: labels.title,
+      hasCategoryCode: definitions.map(
+        ({ type, name, what, votes, effect }) => ({
+          '@type': 'CategoryCode',
+          '@id': actionTypeNodeId(type),
+          name,
+          description: `${what} ${votes} ${effect}`,
+          url: `${canonical}#${type}`,
+        }),
+      ),
     },
   });
 }

@@ -79,6 +79,7 @@ function fixedPaths(): string[] {
     '/sitemap',
     '/roadmap',
     '/learn/cip-1694',
+    '/learn/cardano-governance-action-types',
     '/learn/cardano-governance-constitution',
     '/cardano-governance-actions',
     '/cardano-governance-surveys',

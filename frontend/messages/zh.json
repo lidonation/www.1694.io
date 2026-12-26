@@ -1269,6 +1269,7 @@
     "pulse": "动态",
     "aboutDreps": "关于 DRep",
     "cip1694": "CIP-1694",
+    "actionTypes": "治理行动类型",
     "notes": "笔记",
     "mbos": "MBO 和团体",
     "entities": "Cardano 实体",
@@ -3639,7 +3640,8 @@
       "spo": "权益池",
       "committee": "宪法委员会"
     },
-    "openView": "在 {destination} 打开"
+    "openView": "在 {destination} 打开",
+    "typeMeaning": "{type}：此类型的含义"
   },
   "governanceActionCards": {
     "treasury": "国库提款",
@@ -7818,6 +7820,7 @@
       "entities": "Cardano 实体",
       "cip1694": "CIP-1694",
       "constitution": "宪法",
+      "actionTypes": "治理行动类型",
       "votingCenter": "投票中心",
       "vote": "投票",
       "record": "投票记录",
@@ -7847,6 +7850,7 @@
       "entities": "获国库资助的个人和公司",
       "cip1694": "链上治理所依据的提案",
       "constitution": "现行规则",
+      "actionTypes": "各类型的作用及投票主体",
       "votingCenter": "集中查看你的投票",
       "writeNote": "向你的委托人发布",
       "claimProfile": "认领并介绍你的 DRep",
@@ -8194,5 +8198,33 @@
     "retry": "重试",
     "note": "数据来自公开的 1694.io 项目。新增和已修复按每项更改的标题统计，因此不包括内部工作。标题为英文。",
     "showNumbers": "显示数据"
+  },
+  "actionTypesPage": {
+    "title": "治理行动类型",
+    "lead": "Cardano 上的每项治理行动都属于七种类型之一。类型决定了该行动可以改变什么、由谁投票，以及是否在链上生效。",
+    "home": "首页",
+    "learn": "学习",
+    "votesLabel": "谁来投票",
+    "effectLabel": "链上效力",
+    "what": {
+      "treasury-withdrawal": "从 Cardano 国库向一个或多个账户支付 ada。",
+      "parameter-change": "更改 Cardano 协议的一项或多项设置，例如费用、区块大小或押金。",
+      "hard-fork": "将网络迁移到新的协议主版本，旧版节点软件无法兼容，因此必须先升级软件。",
+      "committee-update": "更改宪法委员会的成员、任期，或批准一项行动所需的委员比例。",
+      "new-constitution": "替换或修订 Cardano 宪法或其护栏脚本。该脚本会在部分行动提交时自动进行检查。",
+      "no-confidence": "表明社区不再信任宪法委员会。生效后，必须先通过委员会更新恢复或更换其成员，除信息提案以外的其他行动才能继续推进。",
+      "info": "在链上记录一个问题或一份声明，例如用来了解某个想法获得多少支持。"
+    },
+    "votes": {
+      "committee": "DRep 和宪法委员会投票，权益池不投票。",
+      "committeeAndSecurity": "DRep 和宪法委员会投票。如果更改影响网络安全，权益池也会投票。",
+      "pools": "DRep 和权益池投票，宪法委员会不投票。",
+      "all": "DRep、权益池和宪法委员会都投票。"
+    },
+    "effect": {
+      "enacted": "获得批准后，将在下一个纪元边界生效。",
+      "none": "除记录本身外没有链上效力，也永远不会被批准或生效。"
+    },
+    "sources": "这些定义依据 <cip>CIP-1694</cip> 和 <constitution>Cardano 宪法</constitution>。"
   }
 }

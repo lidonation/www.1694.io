@@ -13,6 +13,7 @@ export type PublicMetadataPath =
   | '/sitemap'
   | '/roadmap'
   | '/dreps'
+  | '/learn/cardano-governance-action-types'
   | '/learn/cip-1694'
   | '/learn/cardano-governance-constitution'
   | `/dreps/${string}`
