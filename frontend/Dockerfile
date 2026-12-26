@@ -48,9 +48,11 @@ COPY packages/agent-tools/src/catalogue-rules.ts /packages/agent-tools/src/catal
 COPY packages/agent-tools/src/catalogue.ts /packages/agent-tools/src/catalogue.ts
 COPY packages/agent-tools/src/drep-tools.ts /packages/agent-tools/src/drep-tools.ts
 COPY packages/agent-tools/src/fields.ts /packages/agent-tools/src/fields.ts
+COPY packages/agent-tools/src/note-tools.ts /packages/agent-tools/src/note-tools.ts
 COPY packages/agent-tools/src/public-fetcher.ts /packages/agent-tools/src/public-fetcher.ts
 COPY packages/agent-tools/src/search-tool.ts /packages/agent-tools/src/search-tool.ts
 COPY packages/agent-tools/src/search.ts /packages/agent-tools/src/search.ts
+COPY packages/agent-tools/src/survey-tools.ts /packages/agent-tools/src/survey-tools.ts
 COPY packages/agent-tools/src/tool-error.ts /packages/agent-tools/src/tool-error.ts
 COPY packages/agent-tools/src/tool.ts /packages/agent-tools/src/tool.ts
 

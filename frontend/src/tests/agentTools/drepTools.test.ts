@@ -29,6 +29,10 @@ test('every tool is marked as untrusted content', () => {
       'get_drep_votes',
       'list_budget_proposals',
       'get_budget_proposal',
+      'list_surveys',
+      'get_survey',
+      'list_notes',
+      'get_note',
     ].map((name) => [name, { readOnly: true, untrustedContent: true }]),
   );
 });
