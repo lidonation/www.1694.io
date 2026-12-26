@@ -49,9 +49,11 @@ motions on 24 December 2026.
 - the committee cannot be read and only its members can settle the answer;
 - the answer takes longer than five seconds.
 
-An earlier action whose effect cannot be read is left out of `replaces`. An outage
-never fails the action page. What an action changed never changes itself, so it is
-kept in the shared chain cache.
+An earlier action whose effect cannot be read is left out of `replaces`. A linked
+action whose title takes longer than two seconds has a null `title`, and the page
+shows its ID instead. An answer without parameters is not kept, so the next read asks
+again. An outage never fails the action page. What an action changed never changes
+itself, so it is kept in the shared chain cache.
 
 ## Code and tests
 

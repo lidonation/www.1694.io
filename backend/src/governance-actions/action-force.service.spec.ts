@@ -16,6 +16,7 @@ import {
   ActionForceService,
   changedParameters,
   FORCE_DEADLINE_MS,
+  TITLE_DEADLINE_MS,
 } from './action-force.service';
 
 const tx = (n: number) => String(n).padStart(64, '0');
@@ -116,6 +117,7 @@ function setup({
   const forces = new ActionForceService(gateway, chain, cache, constitutions);
   return {
     read: (n: number) => forces.read(ref(n)),
+    gateway,
     constitutions,
     getProposalParameters,
   };
@@ -250,6 +252,18 @@ describe('ActionForceService', () => {
           parameters: { 1: parameters },
         }).read(1),
       ).toBeNull();
+  });
+
+  it('asks again after an answer without parameters, instead of keeping it', async () => {
+    const { read, getProposalParameters } = setup({
+      actions: [enacted(1, 526, 'parameter_change')],
+      parameters: { 1: { min_fee_a: 1 } },
+    });
+    getProposalParameters.mockResolvedValueOnce({
+      parameters: { min_fee_a: null },
+    });
+    expect(await read(1)).toBeNull();
+    expect(await read(1)).toMatchObject({ state: 'in_force' });
   });
 
   it('gives no answer for two enactments of one chain in the same epoch', async () => {
@@ -403,6 +417,24 @@ describe('ActionForceService', () => {
         expect(
           await setup({ actions, bodies, ledger: unsure }).read(2),
         ).toBeNull();
+    });
+  });
+
+  it('still answers when the title of a linked action is slow', async () => {
+    vi.useFakeTimers();
+    const { read, gateway } = setup({
+      actions: [
+        enacted(1, 537, 'hard_fork_initiation'),
+        enacted(2, 644, 'hard_fork_initiation'),
+      ],
+    });
+    vi.spyOn(gateway, 'anchor').mockReturnValue(new Promise(() => {}));
+    const answer = read(1);
+    await vi.advanceTimersByTimeAsync(TITLE_DEADLINE_MS);
+    expect(await answer).toEqual({
+      state: 'not_in_force',
+      replacedBy: [{ id: id(2), title: null }],
+      replaces: [],
     });
   });
 
