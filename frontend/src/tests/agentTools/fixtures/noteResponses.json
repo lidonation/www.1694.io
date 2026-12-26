@@ -1,0 +1,59 @@
+{
+  "list": {
+    "notes": [
+      {
+        "id": 1,
+        "tags": [],
+        "title": "Back on the pony",
+        "author": {
+          "drepId": 1,
+          "voterId": "drep185yt5r9avk7m9zfyx4cuycak9eeksj0w6rfua6t9c4q6k23mz02",
+          "imageUrl": "https://ipfs.2lovelaces.com/cid/QmaEEjmjmTx2MoncmoTWfEJ64QPJ4Fjz44MtnSNkU8Shpy",
+          "displayName": "lidonation"
+        },
+        "excerpt": "Apologies to all my delegators for being a bit MIA. Poor market conditions and IRL hit this DRep really hard. Thank you for keeping your delegation with me for those of you that did. For those of you that left or are considering delegating, I am back on the pony will remain fully engaged and looking out for yours and t",
+        "sharing": "everyone",
+        "editedAt": null,
+        "createdAt": "2026-12-22T09:25:41.137Z",
+        "fileCount": 0,
+        "linkCount": 0,
+        "reactions": { "like": 0, "rocket": 0, "thumbsup": 0, "thumbsdown": 0 },
+        "updatedAt": "2026-12-22T09:25:41.137Z",
+        "publishedAt": "2026-12-22T09:25:41.300Z",
+        "responseCount": 0,
+        "viewerReactions": []
+      }
+    ],
+    "total": 1,
+    "hasMore": false,
+    "nextCursor": null,
+    "page": 1,
+    "pageSize": 10,
+    "totalPages": 1,
+    "delegationCheckFailed": false,
+    "readerScope": "588d72608fcb29af56a650b68dee2a803def8d1e672b6ebc8531454d5e54c999"
+  },
+  "note": {
+    "deletedAt": null,
+    "id": 1,
+    "createdAt": "2026-12-22T09:25:41.137Z",
+    "updatedAt": "2026-12-22T09:25:41.137Z",
+    "title": "Back on the pony",
+    "version": 1,
+    "editedAt": null,
+    "publishedAt": "2026-12-22T09:25:41.300Z",
+    "links": [],
+    "attachments": [],
+    "tag": [],
+    "content": "Apologies to all my delegators for being a bit MIA. Poor market conditions and IRL hit this DRep really hard. Thank you for keeping your delegation with me for those of you that did. For those of you that left or are considering delegating, I am back on the pony will remain fully engaged and looking out for yours and the broader Cardano community interests going forward. You can follow me here on the 1694 as it is most where I  will be engaging and posting my thoughts on governance. \n\nCheers to a quantum leap for Cardano in 2027!! ",
+    "author": {
+      "drepId": 1,
+      "voterId": "drep185yt5r9avk7m9zfyx4cuycak9eeksj0w6rfua6t9c4q6k23mz02"
+    },
+    "visibility": "everyone",
+    "reactions": [],
+    "uploads": [],
+    "comments": [],
+    "delegationCheckFailed": false
+  }
+}

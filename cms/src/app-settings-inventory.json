@@ -21,6 +21,27 @@
     "reason": "Move sitemap emission only, not the edge policy."
   },
   {
+    "id": "agent-tools",
+    "owner": "Public web",
+    "scope": "Preview and Mainnet",
+    "status": "live",
+    "reason": "Move the browser agent tools switch; the trial token stays deployment-managed."
+  },
+  {
+    "id": "webmcp-origin-trial-token",
+    "owner": "Public web",
+    "scope": "Preview and Mainnet",
+    "status": "deploy-managed",
+    "reason": "Keep deployment-managed; it is issued per origin and expires."
+  },
+  {
+    "id": "mcp-server",
+    "owner": "Public web",
+    "scope": "Preview and Mainnet",
+    "status": "live",
+    "reason": "Move the MCP server switch, separate from the browser one."
+  },
+  {
     "id": "treasury-drep-turnout",
     "owner": "Analytics",
     "scope": "Preview and Mainnet",
@@ -247,7 +268,7 @@
   {
     "id": "ada-handle-directory",
     "owner": "DRep directory",
-    "scope": "API in Preview and Mainnet",
+    "scope": "API and queue in Preview and Mainnet",
     "status": "deploy-managed",
     "reason": "Keep the provider switch and rate with the deployment; do not expose them as runtime settings."
   },
@@ -275,7 +296,7 @@
   {
     "id": "transaction-attribution-mainnet",
     "owner": "Governance transactions",
-    "scope": "Mainnet backend and frontend transaction builders",
+    "scope": "Mainnet backend, queue and frontend transaction builders",
     "status": "deploy-managed",
     "reason": "Keep deployment-managed: Mainnet tagging changes signed transaction bytes and starts only after a confirmed Preview transaction carries the tag."
   },

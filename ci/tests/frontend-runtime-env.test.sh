@@ -138,5 +138,46 @@ for app in backend queue; do
 done
 printf 'APP_URL=https://example.test\n' > "$tmp/chart/backend_env"
 
+# Agent tools (#847): off unless a deployment turns them on, and a missing trial
+# token leaves its key out instead of rendering an empty value.
+frontend_settings() {
+  "$helm" template www-1694 "$tmp/chart" \
+    --set-string ipfs.clusterApiUrl=http://ipfs.test:9094 \
+    --set-string ipfs.clusterApiUser=tester \
+    --set-string ipfs.clusterApiPassword=test-password \
+    --set-string ipfs.gatewayUrl=https://ipfs.test \
+    --show-only templates/configmap.frontend.yaml \
+    --show-only templates/deployment.frontend.yaml "$@"
+}
+trial_token='A3fixture+token/with=chars=='
+for values in values.yaml values.prod.yaml; do
+  frontend_settings -f "$tmp/chart/$values" --set-string frontend.webmcpOriginTrialToken= > "$tmp/agent-off" || exit 1
+  if grep -Fxq '  AGENT_TOOLS_ENABLED: "false"' "$tmp/agent-off"; then pass; else fail "agent tools must be off in $values"; fi
+  expect_absent "$tmp/agent-off" 'WEBMCP_ORIGIN_TRIAL_TOKEN' "a missing trial token must not render ($values)"
+done
+frontend_settings --set frontend.agentToolsEnabled=true --set-string frontend.webmcpOriginTrialToken="$trial_token" > "$tmp/agent-on" || exit 1
+if grep -Fxq '  AGENT_TOOLS_ENABLED: "true"' "$tmp/agent-on"; then pass; else fail "the agent tools baseline does not reach the frontend"; fi
+if grep -Fxq "  WEBMCP_ORIGIN_TRIAL_TOKEN: \"$trial_token\"" "$tmp/agent-on"; then pass; else fail "the trial token does not reach the frontend"; fi
+if grep -q 'name: "www-1694-frontend-settings"' "$tmp/frontend-deployment"; then pass; else fail "frontend settings are not loaded"; fi
+settings_checksum() { sed -n 's/^ *checksum\/frontend-settings: //p' "$1"; }
+if [ "$(settings_checksum "$tmp/agent-on")" != "$(settings_checksum "$tmp/agent-off")" ]; then
+  pass
+else
+  fail "changing the agent tools settings must roll the frontend pods"
+fi
+
+# Both deploy jobs pass the token; only Preview turns the setting on.
+if [ "$(grep -Fc -- '--set-string frontend.webmcpOriginTrialToken="${WEBMCP_ORIGIN_TRIAL_TOKEN:-}"' "$ci_file")" = 2 ]; then
+  pass
+else
+  fail "both deploy jobs must pass the trial token"
+fi
+if [ "$(grep -F 'frontend.agentToolsEnabled' "$ci_file" | tr -d ' ')" = '--setfrontend.agentToolsEnabled="${PREVIEW_AGENT_TOOLS_ENABLED:-true}"\' ] &&
+  awk '/^app-preview:/{p=1} /^production:/{p=0} p' "$ci_file" | grep -q 'frontend.agentToolsEnabled'; then
+  pass
+else
+  fail "only the Preview job may turn agent tools on"
+fi
+
 echo "frontend-runtime-env: $count checks, $failures failed ($("$helm" version --short 2>/dev/null))"
 [ "$failures" -eq 0 ]

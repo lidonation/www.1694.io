@@ -648,11 +648,26 @@ test("public SEO fixture provides anonymous directory and published profile sour
       await (await fetch(`${origin}/dreps/${record.lookupId}/voter`)).json(),
       record.profile,
     );
+    const commentPaths = ["/comments/1/note", "/actions-proposals/20/comments"];
+    const [responses, comments] = await Promise.all(
+      commentPaths.map(async (path) => (await fetch(origin + path)).json()),
+    );
+    assert.deepEqual(responses, record.comments.note);
+    assert.deepEqual(comments, record.comments.proposal);
+    const constitution = await (await fetch(`${origin}/constitution`)).json();
+    assert.equal(constitution.network, "preview");
+    const interim = await (
+      await fetch(`${origin}/constitution/versions/interim`)
+    ).json();
+    assert.equal(interim.textCheck, "match");
     await fetch(`${origin}/__public-seo-fixture`, {
       method: "POST",
       body: JSON.stringify({ enabled: false }),
     });
     assert.equal((await fetch(`${origin}/dreps`)).status, 404);
+    for (const path of commentPaths)
+      assert.equal((await fetch(origin + path)).status, 404);
+    assert.equal((await fetch(`${origin}/constitution`)).status, 404);
     const restored = await (
       await fetch(`${origin}/dreps/${record.lookupId}/voter`)
     ).json();

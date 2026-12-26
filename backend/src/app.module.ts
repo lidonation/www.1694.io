@@ -32,6 +32,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { BlockfrostModule } from './blockfrost/blockfrost.module';
 import { ActionsProposalsModule } from './actions-proposals/actions-proposals.module';
 import { MetricsModule } from './proposal-metrics/metrics-module';
+import { McpModule } from './mcp/mcp.module';
 import { QueueModule } from './queue/queue.module';
 import { HttpClientModule } from './common/http/shared/http-client.module';
 import { UPSTREAM_TTLS } from './common/http/upstream-ttls';
@@ -106,6 +107,7 @@ import { HandleModule } from './handles/handle.module';
     IpfsModule,
     ActionsProposalsModule,
     MetricsModule,
+    McpModule,
     QueueModule,
   ],
   controllers: [],

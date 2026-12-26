@@ -1,6 +1,8 @@
 import {
   canInterpretSurvey,
   type Survey,
+  type SurveyPresentation,
+  type SurveyQuestion,
 } from '@/services/requests/surveyDetail';
 
 // Gateway definition_problem, judge_definitions and ItemError::reason at f99252fd.
@@ -30,6 +32,44 @@ export const methodUrns = [
   'urn:cardano:poll-method:points-allocation:v1',
   'urn:cardano:poll-method:rating:v1',
 ] as const;
+
+/** The heading and description the survey page shows; blank text is missing text. */
+export function surveyText(survey: Survey, presentation: SurveyPresentation) {
+  const external =
+    survey.content_anchor && presentation.status === 'verified'
+      ? presentation.document
+      : undefined;
+  return {
+    // A Voting Center survey goes by the action it serves, over whatever wording
+    // its published document carries.
+    title:
+      survey.action_title?.trim() ||
+      (!survey.action_ref && external?.title?.trim()) ||
+      survey.title?.trim(),
+    description: external?.description?.trim() || survey.description?.trim(),
+  };
+}
+
+/** With a document, only its verified text says what a question asks. */
+export function surveyQuestionText(
+  survey: Pick<Survey, 'content_anchor'>,
+  presentation: SurveyPresentation,
+  question: SurveyQuestion,
+) {
+  if (!survey.content_anchor)
+    return { prompt: question.prompt?.trim(), options: question.options };
+  const external =
+    presentation.status === 'verified'
+      ? presentation.document.questions[question.question_index]
+      : undefined;
+  return { prompt: external?.prompt.trim(), options: external?.options };
+}
+
+export function surveyCloseDate({ closes_at }: Pick<Survey, 'closes_at'>) {
+  if (closes_at === null) return null;
+  const date = new Date(closes_at * 1000);
+  return Number.isNaN(date.valueOf()) ? null : date;
+}
 
 export function surveyStatus(survey: Survey, epoch: number) {
   if (survey.spec_version === null || survey.invalid_reason === 'malformed')

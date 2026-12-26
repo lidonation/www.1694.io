@@ -54,6 +54,10 @@ type ActionTie = Pick<
   EntityAction,
   'id' | 'basis' | 'role' | 'shared' | 'recordedOn'
 >;
+type ProposalTies = {
+  total: string;
+  data: Array<{ source: string; id: string; matches: unknown[] }>;
+};
 type Detail = {
   field: string;
   value: unknown;
@@ -140,18 +144,21 @@ export class EntityProfileService {
     return entityPage(data, Number(row.total), q);
   }
 
-  private async proposalPage(m: EntityManager, id: string, q: EntityPageQuery) {
-    const [result] = await m.query<
-      Array<{
-        total: string;
-        data: Array<{ source: string; id: string; matches: unknown[] }>;
-      }>
-    >(ENTITY_PROPOSALS_SQL, [
+  private async proposalTies(m: EntityManager, id: string, q: EntityPageQuery) {
+    const [ties] = await m.query<ProposalTies[]>(ENTITY_PROPOSALS_SQL, [
       id,
       this.network(),
       q.pageSize,
       (q.page - 1) * q.pageSize,
     ]);
+    return ties;
+  }
+
+  /**
+   * Call it after the transaction: upstream reads take their own connection, and a
+   * transaction that waits for a second one can lock up the whole pool.
+   */
+  private async proposalPage(result: ProposalTies, q: EntityPageQuery) {
     // One read per cycle for the page, however many of its ties resolve upstream.
     const cycles = new Map<
       string,
@@ -256,153 +263,161 @@ export class EntityProfileService {
   }
 
   async read(slug: string): Promise<EntityProfile | EntityRedirect> {
-    return this.db.transaction('REPEATABLE READ', async (m) => {
-      const e = await this.resolve(m, slug);
-      if (e.slug !== slug) return { slug: e.slug, redirected: true };
-      const details = await m.query<Detail[]>(
-        `SELECT field,value,source,recorded_on::text FROM entity_details WHERE entity_id=$1 ORDER BY field`,
-        [e.id],
+    const { ties, ...found } = await this.db.transaction(
+      'REPEATABLE READ',
+      (m) => this.readStored(m, slug),
+    );
+    return 'redirected' in found || !ties
+      ? found
+      : { ...found, proposals: await this.proposalPage(ties, preview) };
+  }
+
+  /** Everything of the profile but its proposals, whose ties it hands over. */
+  private async readStored(
+    m: EntityManager,
+    slug: string,
+  ): Promise<(EntityProfile | EntityRedirect) & { ties?: ProposalTies }> {
+    const e = await this.resolve(m, slug);
+    if (e.slug !== slug) return { slug: e.slug, redirected: true };
+    const details = await m.query<Detail[]>(
+      `SELECT field,value,source,recorded_on::text FROM entity_details WHERE entity_id=$1 ORDER BY field`,
+      [e.id],
+    );
+    const get = <T>(field: string): SourcedDetail<T> | null => {
+      const d = details.find((d) => d.field === field);
+      return d
+        ? { value: d.value as T, source: d.source, recordedOn: d.recorded_on }
+        : null;
+    };
+    const name = get<string>('name');
+    if (!name || typeof name.value !== 'string')
+      throw new ServiceUnavailableException(
+        'The public entity name is unavailable.',
       );
-      const get = <T>(field: string): SourcedDetail<T> | null => {
-        const d = details.find((d) => d.field === field);
-        return d
-          ? { value: d.value as T, source: d.source, recordedOn: d.recorded_on }
-          : null;
-      };
-      const name = get<string>('name');
-      if (!name || typeof name.value !== 'string')
-        throw new ServiceUnavailableException(
-          'The public entity name is unavailable.',
-        );
-      const groups = await this.groups(m, e.id);
-      const dreps = await m.query<Array<{ id: string; network: string }>>(
-        `SELECT drep_id AS id,network FROM entity_dreps WHERE entity_id=$1 AND network=$2 ORDER BY drep_id`,
+    const groups = await this.groups(m, e.id);
+    const dreps = await m.query<Array<{ id: string; network: string }>>(
+      `SELECT drep_id AS id,network FROM entity_dreps WHERE entity_id=$1 AND network=$2 ORDER BY drep_id`,
+      [e.id, this.network()],
+    );
+    const chainEpoch = await this.governance.getChainEpoch();
+    const governanceActions = await this.actionPage(
+      m,
+      e.id,
+      preview,
+      chainEpoch,
+    );
+    const ties = groups.length
+      ? null
+      : await this.proposalTies(m, e.id, preview);
+    const [{ read_at }] = await m.query<Array<{ read_at: Date }>>(
+      'SELECT transaction_timestamp() AS read_at',
+    );
+    const funds = groups.length
+      ? null
+      : (
+          await this.funds.read([e.id], this.network(), { db: m, chainEpoch })
+        ).get(e.id);
+    if (!groups.length && funds?.kind !== 'figures')
+      throw new ServiceUnavailableException(
+        'The entity funds view changed. Try again.',
+      );
+    const dates = [
+      e.kind_recorded_on.toISOString(),
+      e.status_recorded_on.toISOString(),
+      ...details.map((d) => d.recorded_on),
+    ];
+    if (funds?.kind === 'figures') {
+      for (const figure of [funds.awarded, funds.distributed, funds.returned]) {
+        if ('source' in figure)
+          dates.push(
+            figure.source.kind === 'entity'
+              ? figure.source.recordedOn
+              : figure.source.readAt,
+          );
+        if (figure.kind === 'milestones')
+          dates.push(...figure.contracts.map((c) => c.source.readAt));
+      }
+    }
+    const [{ oldest }] = await m.query<Array<{ oldest: string | null }>>(
+      `SELECT min(recorded_on)::text AS oldest FROM entity_governance_actions WHERE entity_id=$1 AND network=$2`,
+      [e.id, this.network()],
+    );
+    if (oldest) dates.push(oldest);
+    if (ties) {
+      const [{ oldest: proposalReadAt }] = await m.query<
+        Array<{ oldest: string | null }>
+      >(
+        `SELECT min(c.record->'proposalList'->>'readAt') AS oldest FROM entity_proposals ep JOIN funding_cycles c ON c.group_slug=ep.proposal_source WHERE ep.entity_id=$1 AND ep.network=$2 AND EXISTS(SELECT 1 FROM jsonb_array_elements(COALESCE(c.record->'proposalList'->'rows','[]'::jsonb)) r WHERE r->>'id'=ep.proposal_id OR COALESCE(r->'detail'->'legacyIds','[]'::jsonb) ? ep.proposal_id)`,
         [e.id, this.network()],
       );
-      const chainEpoch = await this.governance.getChainEpoch();
-      const governanceActions = await this.actionPage(
+      if (proposalReadAt) dates.push(proposalReadAt);
+    }
+    const chain =
+      governanceActions.totalItems > 0 ? await this.gateway.point() : null;
+    if (chain) dates.push(chain.updatedAt);
+    const stale =
+      dates.some(
+        (date) =>
+          read_at.getTime() - new Date(date).getTime() > EDITORIAL_MAX_AGE_MS,
+      ) ||
+      (chain !== null &&
+        actionFreshness(
+          { updated_at: chain.updatedAt, epoch: chain.epoch },
+          chainEpoch,
+        ).stale !== false);
+    const rawLogo = get<unknown>('logo');
+    const parsedLogo = rawLogo
+      ? publicEntityLogoSchema.safeParse(rawLogo.value)
+      : null;
+    if (parsedLogo && !parsedLogo.success)
+      this.logger.warn(`Published logo of ${e.slug} is invalid; hidden`);
+    return {
+      id: e.id,
+      slug: e.slug,
+      identity: {
+        name,
+        kind: {
+          value: e.kind,
+          source: e.kind_source,
+          recordedOn: e.kind_recorded_on.toISOString(),
+        },
+        status: {
+          value: e.status,
+          source: 'public_record',
+          recordedOn: e.status_recorded_on.toISOString(),
+        },
+        description: get<string>('description'),
+        logo:
+          rawLogo && parsedLogo?.success
+            ? { ...rawLogo, value: parsedLogo.data }
+            : null,
+        links: details
+          .filter((d) =>
+            ['website', 'x', 'github', 'cardano_forum'].includes(d.field),
+          )
+          .map((d) => ({
+            kind: d.field,
+            value: d.value as string,
+            source: d.source,
+            recordedOn: d.recorded_on,
+          })),
+      },
+      governanceActions,
+      ...(ties ? { ties } : {}),
+      ...(funds?.kind === 'figures' ? { funds } : {}),
+      linkedWallets: await readPublicLinks(
         m,
         e.id,
-        preview,
-        chainEpoch,
-      );
-      const proposals = groups.length
-        ? null
-        : await this.proposalPage(m, e.id, preview);
-      const [{ read_at }] = await m.query<Array<{ read_at: Date }>>(
-        'SELECT transaction_timestamp() AS read_at',
-      );
-      const funds = groups.length
-        ? null
-        : (
-            await this.funds.read([e.id], this.network(), { db: m, chainEpoch })
-          ).get(e.id);
-      if (!groups.length && funds?.kind !== 'figures')
-        throw new ServiceUnavailableException(
-          'The entity funds view changed. Try again.',
-        );
-      const dates = [
-        e.kind_recorded_on.toISOString(),
-        e.status_recorded_on.toISOString(),
-        ...details.map((d) => d.recorded_on),
-      ];
-      if (funds?.kind === 'figures') {
-        for (const figure of [
-          funds.awarded,
-          funds.distributed,
-          funds.returned,
-        ]) {
-          if ('source' in figure)
-            dates.push(
-              figure.source.kind === 'entity'
-                ? figure.source.recordedOn
-                : figure.source.readAt,
-            );
-          if (figure.kind === 'milestones')
-            dates.push(...figure.contracts.map((c) => c.source.readAt));
-        }
-      }
-      const [{ oldest }] = await m.query<Array<{ oldest: string | null }>>(
-        `SELECT min(recorded_on)::text AS oldest FROM entity_governance_actions WHERE entity_id=$1 AND network=$2`,
-        [e.id, this.network()],
-      );
-      if (oldest) dates.push(oldest);
-      if (proposals) {
-        const [{ oldest: proposalReadAt }] = await m.query<
-          Array<{ oldest: string | null }>
-        >(
-          `SELECT min(c.record->'proposalList'->>'readAt') AS oldest FROM entity_proposals ep JOIN funding_cycles c ON c.group_slug=ep.proposal_source WHERE ep.entity_id=$1 AND ep.network=$2 AND EXISTS(SELECT 1 FROM jsonb_array_elements(COALESCE(c.record->'proposalList'->'rows','[]'::jsonb)) r WHERE r->>'id'=ep.proposal_id OR COALESCE(r->'detail'->'legacyIds','[]'::jsonb) ? ep.proposal_id)`,
-          [e.id, this.network()],
-        );
-        if (proposalReadAt) dates.push(proposalReadAt);
-      }
-      const chain =
-        governanceActions.totalItems > 0 ? await this.gateway.point() : null;
-      if (chain) dates.push(chain.updatedAt);
-      const stale =
-        dates.some(
-          (date) =>
-            read_at.getTime() - new Date(date).getTime() > EDITORIAL_MAX_AGE_MS,
-        ) ||
-        (chain !== null &&
-          actionFreshness(
-            { updated_at: chain.updatedAt, epoch: chain.epoch },
-            chainEpoch,
-          ).stale !== false);
-      const rawLogo = get<unknown>('logo');
-      const parsedLogo = rawLogo
-        ? publicEntityLogoSchema.safeParse(rawLogo.value)
-        : null;
-      if (parsedLogo && !parsedLogo.success)
-        this.logger.warn(`Published logo of ${e.slug} is invalid; hidden`);
-      return {
-        id: e.id,
-        slug: e.slug,
-        identity: {
-          name,
-          kind: {
-            value: e.kind,
-            source: e.kind_source,
-            recordedOn: e.kind_recorded_on.toISOString(),
-          },
-          status: {
-            value: e.status,
-            source: 'public_record',
-            recordedOn: e.status_recorded_on.toISOString(),
-          },
-          description: get<string>('description'),
-          logo:
-            rawLogo && parsedLogo?.success
-              ? { ...rawLogo, value: parsedLogo.data }
-              : null,
-          links: details
-            .filter((d) =>
-              ['website', 'x', 'github', 'cardano_forum'].includes(d.field),
-            )
-            .map((d) => ({
-              kind: d.field,
-              value: d.value as string,
-              source: d.source,
-              recordedOn: d.recorded_on,
-            })),
-        },
-        governanceActions,
-        ...(proposals ? { proposals } : {}),
-        ...(funds?.kind === 'figures' ? { funds } : {}),
-        linkedWallets: await readPublicLinks(
-          m,
-          e.id,
-          this.network(),
-          this.gateway,
-        ),
-        alsoOn1694: { groups, dreps },
-        catalystGroup: catalystGroupsFor(e.slug)[0]?.slug ?? null,
-        readAt: new Date(
-          Math.min(...dates.map((d) => new Date(d).getTime())),
-        ).toISOString(),
-        stale,
-      };
-    });
+        this.network(),
+        this.gateway,
+      ),
+      alsoOn1694: { groups, dreps },
+      catalystGroup: catalystGroupsFor(e.slug)[0]?.slug ?? null,
+      readAt: new Date(
+        Math.min(...dates.map((d) => new Date(d).getTime())),
+      ).toISOString(),
+      stale,
+    };
   }
 
   async actions(slug: string, q: EntityPageQuery) {
@@ -415,13 +430,14 @@ export class EntityProfileService {
   }
 
   async proposals(slug: string, q: EntityPageQuery) {
-    return this.db.transaction('REPEATABLE READ', async (m) => {
+    const found = await this.db.transaction('REPEATABLE READ', async (m) => {
       const e = await this.resolve(m, slug);
       if (e.slug !== slug) return { slug: e.slug, redirected: true };
       if ((await this.groups(m, e.id)).length)
         throw new NotFoundException('Proposals are on the group page');
-      return this.proposalPage(m, e.id, q);
+      return this.proposalTies(m, e.id, q);
     });
+    return 'redirected' in found ? found : this.proposalPage(found, q);
   }
 
   async record(slug: string, q: EntityPageQuery) {

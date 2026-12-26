@@ -244,6 +244,12 @@
       "properties": {
         "sitemapEnabled": {
           "type": "boolean"
+        },
+        "agentToolsEnabled": {
+          "type": "boolean"
+        },
+        "webmcpOriginTrialToken": {
+          "type": "string"
         }
       }
     },
@@ -290,6 +296,8 @@
         "govtoolBudgetArchiveEnabled": { "type": "boolean" },
         "actionSentimentReadEnabled": { "type": "boolean" },
         "actionTurnoutEnabled": { "type": "boolean" },
+        "mcpServerEnabled": { "type": "boolean" },
+        "mcpTrustedProxies": { "type": "string", "maxLength": 4096 },
         "adderNotificationsEnabled": { "type": "boolean" },
         "runtimeConfig": {
           "type": "object",

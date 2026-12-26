@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { createAgent } from '@ui-sdk/react/agent';
 import messages from '../../../messages/en.json';
@@ -37,6 +43,24 @@ function view(initial = page(1)) {
   );
 }
 describe('historical conversation', () => {
+  it('links an author to GitHub and says when the account was deleted', () => {
+    const [first, second, ...rest] = page(1).comments;
+    view({
+      ...page(1),
+      comments: [first, { ...second, author: '[deleted]' }, ...rest],
+    });
+    const [named, deleted] = screen.getAllByRole('article');
+    expect(within(named).getByRole('link', { name: 'alice' })).toHaveAttribute(
+      'href',
+      'https://github.com/alice',
+    );
+    expect(
+      within(deleted).getByText(messages.cipHistory.deleted),
+    ).toBeVisible();
+    expect(within(deleted).getAllByRole('link')).toHaveLength(1);
+    expect(named).toHaveAccessibleName('Comment by alice');
+    expect(deleted).toHaveAccessibleName('Comment by Deleted account');
+  });
   it('escapes raw HTML, rejects dangerous protocols, links mentions and never embeds third-party media', () => {
     const { container } = render(
       <CommentMarkdown

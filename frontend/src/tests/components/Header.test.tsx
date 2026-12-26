@@ -475,7 +475,7 @@ describe('Explore', () => {
     expect(activity.read).not.toHaveBeenCalled();
     await open('Explore');
     const card = screen.getByRole('region', { name: 'Pulse' });
-    expect(within(card).getAllByRole('listitem')).toHaveLength(3);
+    expect(await within(card).findAllByRole('listitem')).toHaveLength(3);
     expect(within(card).getByText('Ada')).toBeVisible();
     expect(within(card).getByText('Voted Yes')).toBeVisible();
     expect(within(card).getByText('Unnamed DRep')).toBeVisible();
@@ -489,7 +489,7 @@ describe('Explore', () => {
     view();
     await open('Explore');
     expect(
-      screen.getByText('Recent activity is unavailable right now.'),
+      await screen.findByText('Recent activity is unavailable right now.'),
     ).toBeVisible();
     expect(screen.getByRole('link', { name: 'Open Pulse' })).toBeVisible();
   });
@@ -502,7 +502,7 @@ describe('Explore', () => {
     view();
     await open('Explore');
     expect(
-      screen.getByText('Recent activity is unavailable right now.'),
+      await screen.findByText('Recent activity is unavailable right now.'),
     ).toBeVisible();
     expect(
       screen.queryByText('No recent activity yet.'),
@@ -515,7 +515,7 @@ describe('Explore', () => {
     });
     view();
     await open('Explore');
-    expect(screen.getByText('Unnamed DRep')).toBeVisible();
+    expect(await screen.findByText('Unnamed DRep')).toBeVisible();
   });
 
   test.each([

@@ -3,6 +3,7 @@ import action from '../../fixtures/governance-action-route.json';
 import actionList from '../../fixtures/governance-action-list.json';
 import proposal from '../../fixtures/proposal-detail.json';
 import grant from '../../fixtures/proposal-grant.json';
+import constitution from '../../fixtures/constitution/preview-matched.json';
 import english from '../../../messages/en.json';
 import german from '../../../messages/de.json';
 import {
@@ -23,6 +24,12 @@ const entityRecord = '/en/cardano-treasury-funded-entities/kijani-labs/record';
 const group = '/cardano-mbos-groups/intersect';
 const proposalPage = '/cardano-governance-proposals/20';
 const grantPage = `/cardano-governance-proposals/${grant.record.id}`;
+const notePage = `/en/dreps/${record.id}/notes/1`;
+const constitutionPath = '/learn/cardano-governance-constitution';
+const [, enacted] = constitution.versions;
+const constitutionComparison = `/en${constitutionPath}?from=interim&to=${enacted.id}`;
+const survey = (index: number) =>
+  `/cardano-governance-surveys/${'a'.repeat(64)}/${index}`;
 const cases: { path: string; expected: ResponseExpectation }[] = [
   {
     path: '/en?utm_source=regression',
@@ -117,12 +124,21 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
     },
   },
   {
-    path: `/en/dreps/${record.id}/notes/1`,
+    path: notePage,
     expected: {
       status: 200,
-      canonical: `${origin}/en/dreps/${record.id}/notes/1`,
+      canonical: `${origin}${notePage}`,
       indexable: true,
       description: true,
+    },
+  },
+  // For delegators only, so it must publish no markup.
+  {
+    path: `/en/dreps/${record.id}/notes/99`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/en/dreps/${record.id}/notes/99`,
+      indexable: false,
     },
   },
   {
@@ -160,6 +176,15 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
       indexable: true,
     },
   },
+  // 0 is an open survey, 1 has a document that does not match, 5 is sealed.
+  ...[`/en${survey(0)}`, `/en${survey(1)}`, `/de${survey(5)}`].map((path) => ({
+    path,
+    expected: {
+      status: 200,
+      canonical: `${origin}${path}`,
+      indexable: true,
+    },
+  })),
   {
     path: '/en/cardano-treasury-funded-entities/kijani-labs/dispute',
     expected: { status: 200, indexable: false },
@@ -198,15 +223,19 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
   },
   { path: '/dreps/list?page=2', expected: { status: 200, indexable: false } },
   { path: '/en/analytics', expected: { status: 200, indexable: false } },
-  {
-    path: '/de/learn/cardano-governance-constitution?version=interim',
+  ...[
+    `/en${constitutionPath}`,
+    `/de${constitutionPath}?version=interim`,
+    constitutionComparison,
+  ].map((path) => ({
+    path,
     expected: {
       status: 200,
-      canonical: `${origin}/de/learn/cardano-governance-constitution`,
+      canonical: `${origin}${path.split('?')[0]}`,
       indexable: true,
       description: true,
     },
-  },
+  })),
   {
     path: '/en/voters/stake_test1uzr3hs7r7au7tlx5s3hzsm8v0qtdt5mnyefmrlve0n6akcs2gwjsc',
     expected: { status: 200, indexable: false },
@@ -252,13 +281,15 @@ const breadcrumbCurrent = 'nav ol [aria-current="page"]';
 
 // Raw HTML streams page content into hidden containers outside <main>, so
 // compare against the markup rendered beside the JSON-LD script instead.
-function pageRoot(document: Document) {
-  const script = document.querySelector('script[type="application/ld+json"]');
-  let root = script?.parentElement ?? null;
+function pageRoot(
+  document: Document,
+  beside = 'script[type="application/ld+json"]',
+) {
+  let root = document.querySelector(beside)?.parentElement ?? null;
   while (root && !root.querySelector(breadcrumbCurrent)) {
     root = root.parentElement;
   }
-  expect(root?.tagName, 'page content beside the JSON-LD').to.be.a('string');
+  expect(root?.tagName, `page content beside ${beside}`).to.be.a('string');
   return root as Element;
 }
 
@@ -335,10 +366,6 @@ const trails: Record<
 > = {
   '/en/dreps/list': directory,
   '/en/dreps/list?page=2&utm_source=regression': directory,
-  [`/en/dreps/${record.id}/notes/1`]: {
-    label: 'Public governance note',
-    levels: 5,
-  },
   [entityRecord]: { label: 'Kijani Labs', levels: 3 },
 };
 
@@ -485,7 +512,8 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
           );
         } else if (path === '/en/learn/cip-1694') {
           const canonical = `${origin}/en/learn/cip-1694`;
-          const root = pageRoot(document);
+          // The script streams with the comments, apart from the reader.
+          const root = pageRoot(document, '[data-cip-source]');
           const source = root.querySelector('[data-cip-source]');
           const href = source
             ?.querySelector('a[href$="/CIP-1694/README.md"]')
@@ -493,6 +521,28 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
           const times = source?.querySelectorAll('time');
           expect(href).to.be.a('string');
           expect(times).to.have.length(3);
+          // Each comment in the server HTML, with the author it shows.
+          const comments = Array.from(
+            document.querySelectorAll('article[id^="cip-history-"]'),
+            (article) => {
+              const [author, original] = article.querySelectorAll('a');
+              const url = original?.getAttribute('href');
+              return {
+                '@type': 'Comment',
+                '@id': url,
+                url,
+                datePublished: original
+                  ?.querySelector('time')
+                  ?.getAttribute('datetime'),
+                author: {
+                  '@type': 'Person',
+                  name: author?.textContent,
+                  url: author?.getAttribute('href'),
+                },
+              };
+            },
+          );
+          expect(comments).to.have.length(20);
           expect(data).to.deep.equal(
             expectedGraph(
               document,
@@ -511,6 +561,7 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 inLanguage: 'en',
                 dateCreated: times?.[0].getAttribute('datetime'),
                 dateModified: times?.[1].getAttribute('datetime'),
+                comment: comments,
               },
             ),
           );
@@ -710,6 +761,93 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
               },
             ),
           );
+        } else if (path === notePage) {
+          const canonical = expected.canonical ?? '';
+          const author = `${origin}/dreps/${record.lookupId}`;
+          const root = pageRoot(document);
+          const article = root.querySelector('article');
+          const name = article?.querySelector('h1')?.textContent?.trim();
+          const times = Array.from(
+            article?.querySelectorAll('header time') ?? [],
+            (time) => time.getAttribute('datetime'),
+          );
+          const tags = Array.from(
+            article?.querySelectorAll('[aria-labelledby="note-tags"] li') ?? [],
+            (tag) => tag.textContent?.trim(),
+          );
+          expect(times).to.have.length(2);
+          expect(tags).to.have.length(2);
+          const trail = expectedBreadcrumb(root, canonical, name ?? '');
+          expect(trail.itemListElement).to.have.length(5);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name,
+                inLanguage: 'en',
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': `${author}/notes/1#note` },
+              },
+              trail,
+              {
+                '@type': 'Article',
+                '@id': `${author}/notes/1#note`,
+                headline: name,
+                author: { '@id': `${author}#drep` },
+                datePublished: times[0],
+                dateModified: times[1],
+                inLanguage: article?.querySelector('h1')?.getAttribute('lang'),
+                keywords: tags,
+              },
+            ),
+          );
+        } else if (path.includes('/cardano-governance-surveys/')) {
+          const canonical = expected.canonical ?? '';
+          const id = `${origin}${path.replace(/^\/\w+/, '')}#survey`;
+          const root = pageRoot(document);
+          const heading = root.querySelector('h1');
+          const name = heading?.textContent?.trim();
+          const messages = path.startsWith('/de') ? german : english;
+          const description = heading?.nextElementSibling?.textContent?.trim();
+          const closes = root
+            .querySelector('dl time')
+            ?.getAttribute('datetime');
+          // "1. Should we continue?"; a question we cannot read has no prompt.
+          const hasPart = Array.from(root.querySelectorAll('ol h3')).flatMap(
+            (question) => {
+              const [, number, prompt] =
+                question.textContent?.match(/^(\d+)\. (.+)$/) ?? [];
+              return prompt
+                ? [{ '@type': 'Question', position: +number, name: prompt }]
+                : [];
+            },
+          );
+          // Only the sealed survey has a description and a closing date.
+          const sealed = path.endsWith('/5');
+          expect(Boolean(description), 'description').to.equal(sealed);
+          expect(Boolean(closes), 'closing date').to.equal(sealed);
+          expect(hasPart, 'visible prompts').to.have.length(
+            { 0: 1, 1: 0, 5: 2 }[path.at(-1) ?? ''] ?? -1,
+          );
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name,
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': id },
+              },
+              expectedBreadcrumb(root, canonical, messages.surveyDetail.survey),
+              {
+                '@type': 'CreativeWork',
+                '@id': id,
+                name,
+                ...(description && { description }),
+                ...(closes && { expires: closes }),
+                ...(hasPart.length && { hasPart }),
+              },
+            ),
+          );
         } else if (path === actionPage) {
           const canonical = expected.canonical ?? '';
           const id = `${origin}${actionPath}/${action.record.id}#action`;
@@ -752,6 +890,62 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 legislationType: badges[0],
                 legislationJurisdiction: 'Cardano',
                 creativeWorkStatus: badges[1],
+              },
+            ),
+          );
+        } else if (path === constitutionComparison) {
+          // The loading page streams first, with a heading of its own.
+          expect(
+            Array.from(document.querySelectorAll('h1'), (h1) => h1.textContent),
+          ).to.include(english.constitution.reader.compareTitle);
+          expect(data).to.deep.equal([]);
+        } else if (path.includes(constitutionPath)) {
+          const canonical = expected.canonical ?? '';
+          const interim = path.endsWith('?version=interim');
+          const messages = interim ? german : english;
+          const id = `${origin}${constitutionPath}?version=${interim ? 'interim' : enacted.id}#constitution`;
+          const root = pageRoot(document);
+          const card = root.querySelector('.constitution-card');
+          expect(card?.textContent).to.contain(
+            messages.constitution.reader[interim ? 'stInterim' : 'stInForce'],
+          );
+          const hasPart = Array.from(
+            root.querySelectorAll('.cip-markdown h3[id]'),
+            (heading) => ({
+              '@type': 'Legislation',
+              name: heading.textContent?.trim(),
+            }),
+          );
+          expect(hasPart, 'visible articles').to.have.length(1);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name: root.querySelector('h1')?.textContent?.trim(),
+                inLanguage: 'en',
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': id },
+              },
+              expectedBreadcrumb(root, canonical, messages.shell.constitution),
+              {
+                '@type': 'Legislation',
+                '@id': id,
+                name: card?.querySelector('dd [lang="en"]')?.textContent,
+                // The enacted version has no number, only a governance action.
+                ...(interim && { version: 'interim' }),
+                url: card
+                  ?.querySelector('a[href^="https://ipfs.2lovelaces.com/cid/"]')
+                  ?.getAttribute('href'),
+                identifier: {
+                  '@type': 'PropertyValue',
+                  propertyID: 'blake2b-256',
+                  value: card?.querySelector('code.type-mono-small')
+                    ?.textContent,
+                },
+                inLanguage: 'en',
+                legislationJurisdiction: 'Cardano',
+                legislationLegalForce: `https://schema.org/${interim ? 'NotInForce' : 'InForce'}`,
+                hasPart,
               },
             ),
           );
@@ -857,19 +1051,37 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
       );
     });
 
-  for (const { name, path, heading } of [
+  it('publishes no markup for a survey that could not be read', () => {
+    cy.request<string>(`/en${survey(2)}`).then(({ body }) => {
+      const document = parse(body);
+      expect(document.body.textContent).to.contain(
+        english.surveyDetail.unavailable,
+      );
+      expect(webpageData(document)).to.deep.equal([]);
+    });
+  });
+
+  for (const { name, path, heading, api, comment } of [
     {
       name: 'budget proposal',
       path: '/en/cardano-governance-proposals/20',
       heading: proposal.record.title,
+      api: '/actions-proposals/20/comments',
+      comment: record.comments.proposal.data[0].attributes.comment_text,
     },
     {
       name: 'DRep note',
-      path: `/en/dreps/${record.id}/notes/1`,
+      path: notePage,
       heading: 'Public governance note',
+      api: '/comments/1/note',
+      comment: record.comments.note.comments[0].content,
     },
   ])
-    it(`does not name the site publisher on a ${name}`, () => {
+    it(`names no site publisher and no comments on a ${name}`, () => {
+      // There is a comment to send, or its absence below would prove nothing.
+      cy.request(`${Cypress.expose('backendUrl')}${api}`)
+        .its('body')
+        .then((body) => expect(JSON.stringify(body)).to.contain(comment));
       cy.request<string>(path).then(({ body }) => {
         const document = parse(body);
         // An error page would pass the publisher check for the wrong reason.
@@ -880,6 +1092,11 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
         );
         expect(headings).to.include(heading);
         expectNoPublisher(document);
+        // Its comments load in the browser, so the markup may not have any.
+        expect(body).not.to.contain(comment);
+        expect(JSON.stringify(webpageData(document))).not.to.contain(
+          '"Comment"',
+        );
       });
     });
 

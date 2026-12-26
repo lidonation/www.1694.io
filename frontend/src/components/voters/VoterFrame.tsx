@@ -7,9 +7,11 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { isAxiosError } from 'axios';
 import { useTranslations } from 'next-intl';
-import { useVoterDataByIdentityQuery } from '@/hooks/useGetVoterDataByIdentityQuery';
+import {
+  isUnknownVoter,
+  useVoterDataByIdentityQuery,
+} from '@/hooks/useGetVoterDataByIdentityQuery';
 import { useAuth } from '@/context/authContext';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { BreadcrumbNoticeFrame } from '@/components/ui/BreadcrumbRow';
@@ -65,8 +67,7 @@ export function VoterFrame({
   };
   const notFound =
     !address ||
-    (isAxiosError(query.fetchError) &&
-      query.fetchError.response?.status === 404) ||
+    isUnknownVoter(query.fetchError) ||
     (!query.isVoterDataLoading &&
       !query.fetchError &&
       query.voterData === null);

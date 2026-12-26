@@ -75,9 +75,9 @@ async function RootLayout({ children, params }) {
                     <SiteDisplayProvider>
                       <AppShell>{children}</AppShell>
                     </SiteDisplayProvider>
+                    <BrowserAgentTools locale={locale} />
                   </UnsavedChangesProvider>
                   <ClientAnalyticsWrapper />
-                  <BrowserAgentTools locale={locale} />
                 </AppContextProvider>
               </AppThemeProvider>
             </AppRouterCacheProvider>

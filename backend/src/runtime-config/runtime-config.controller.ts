@@ -48,8 +48,9 @@ export class RuntimeConfigController {
     const { environment, status, revision, ageSeconds } =
       this.runtimeConfig.health();
     const effective: RuntimeSettingValues = {};
-    for (const { id, networks } of runtimeSettings) {
-      if (id === 'entity-claim-entry' || id === 'sitemap') continue; // Frontend-only env baselines.
+    for (const setting of runtimeSettings) {
+      if ('baselineApp' in setting) continue; // Frontend-only env baselines.
+      const { id, networks } = setting;
       if (networks.some((network) => network === environment))
         effective[id] = this.runtimeConfig.isEnabled(id);
     }

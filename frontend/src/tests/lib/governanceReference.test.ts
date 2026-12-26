@@ -233,8 +233,30 @@ test('an ID that cannot be parsed is kept as written', () => {
 test('rationale text is the author comment, with escaped line breaks restored', () => {
   expect(rationaleText({ body: { comment: 'a\\nb' } })).toBe('a\nb');
   expect(rationaleText({ body: 'plain' })).toBe('plain');
+  expect(rationaleText({ body: { comment: { '@value': 'typed' } } })).toBe(
+    'typed',
+  );
+  expect(rationaleText({ body: { comment: ' ', rationale: 'next' } })).toBe(
+    'next',
+  );
   expect(rationaleText({ body: { other: 1 } })).toBeNull();
   expect(rationaleText(undefined)).toBeNull();
+});
+
+test('a CIP-136 rationale is all its parts, in the order of the standard', () => {
+  expect(
+    rationaleText({
+      body: {
+        govActionId: 'gov_action1abc',
+        conclusion: 'So yes.',
+        rationaleStatement: 'Because.\\nReally.',
+        summary: 'In short.',
+        precedentDiscussion: '',
+        internalVote: { constitutional: 1 },
+        references: [],
+      },
+    }),
+  ).toBe('In short.\n\nBecause.\nReally.\n\nSo yes.');
 });
 
 test('a rationale file opens over https, through the gateway for ipfs', () => {

@@ -32,6 +32,7 @@ Any request can reach any pod, so nothing a later request needs may live in memo
 
 - **Shared:** sessions, sign-in challenges, platform wallet funds, uploads and chat links are in
   PostgreSQL, Redis or file storage.
+- **Limits:** the one on `/mcp` is counted in Redis, so it is the same however many pods there are.
 - **Per pod, on purpose:** read caches, the limit on handle lookups (60 a minute for each address) and
   the 10-second wait between chat test messages. With two pods, the last two allow up to twice as much.
 - **Migrations:** each backend pod runs `src/migrate.js` before it starts. A database lock lets one pod

@@ -304,6 +304,34 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     expect(recent).toHaveBeenCalledTimes(reads);
   });
 
+  it('finds the notes of a DRep by either encoding of its ID', async () => {
+    const hash = Buffer.alloc(28, 7);
+    const encode = (bytes: Buffer) =>
+      bech32.encode('drep', bech32.toWords(bytes));
+    const cip105 = encode(hash);
+    const cip129 = encode(Buffer.concat([Buffer.from([0x22]), hash]));
+    for (const stored of [cip105, cip129]) {
+      await source.query(
+        `UPDATE signature SET "voterId"=$1,drep_bech32=$1 WHERE "drepId"=1`,
+        [stored],
+      );
+      service = makeService();
+      for (const drep of [cip105, cip129]) {
+        const page = await feed({ category: 'n', drep });
+        expect(ids(page.items)).toEqual(['note:1']);
+        expect(page.epochs).toMatchObject([{ count: 1 }]);
+        const older = await feed({
+          category: 'n',
+          drep,
+          at: page.items[0].cursor,
+        });
+        expect(ids(older.items)).toEqual(['note:1']);
+      }
+    }
+    const other = encode(Buffer.alloc(28, 8));
+    expect((await feed({ category: 'n', drep: other })).items).toEqual([]);
+  });
+
   it('merges frozen Ekklesia ballot entries as one item per DRep per ballot, filtered by the b chip', async () => {
     const ballot = (drepId: string, at: string) => ({
       id: `ballot2025:${drepId}`,

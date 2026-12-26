@@ -1,0 +1,598 @@
+{
+  "groups": {
+    "total": 5,
+    "count": 5,
+    "entries": [
+      {
+        "slug": "alphagrowth",
+        "position": 3,
+        "kind": "Group",
+        "kindLabel": "Company running a programme",
+        "name": "AlphaGrowth",
+        "aliases": ["Alpha Growth", "Cardano PRIME"],
+        "description": "A company running Cardano PRIME, with recommendations reviewed by a five-member Operating Group. 1694.io shows the record and does not run the process.",
+        "officialUrl": "https://alphagrowth.io/cardano-prime/",
+        "fundingModel": "lump-sum",
+        "fundingRole": { "label": "Administrator" },
+        "cycles": [],
+        "defaultCycle": null
+      },
+      {
+        "slug": "amaru",
+        "position": 1,
+        "kind": "Group",
+        "kindLabel": "Open-source project",
+        "name": "Amaru",
+        "aliases": ["Amaru node"],
+        "description": "Amaru is an open-source Cardano node written in Rust. The Amaru maintainer committee submits its treasury actions and administers the funds: each year’s budget goes on chain as its own treasury withdrawal. 1694.io shows the record and does not run the process.",
+        "officialUrl": "https://amaru.global/",
+        "fundingModel": "per-proposal",
+        "fundingRole": { "label": "Role unverified" },
+        "cycles": [],
+        "defaultCycle": null
+      },
+      {
+        "slug": "cardano-builder-dao",
+        "position": 2,
+        "kind": "DAO",
+        "kindLabel": "DAO",
+        "name": "Cardano Builder DAO",
+        "aliases": ["Building on Cardano", "Builder DAO"],
+        "description": "A member DAO that funds member projects through semi-annual funding polls. 1694.io shows the record and does not run the process.",
+        "officialUrl": "https://buildingoncardano.io/",
+        "fundingModel": "lump-sum",
+        "fundingRole": { "label": "Administrator" },
+        "cycles": [],
+        "defaultCycle": null
+      },
+      {
+        "slug": "intersect",
+        "position": 0,
+        "kind": "MBO",
+        "kindLabel": "Member-based organisation",
+        "name": "Intersect",
+        "aliases": [],
+        "description": "Member-based organisation facilitating the Cardano budget process. 1694.io shows the record and does not run the process.",
+        "officialUrl": "https://intersectmbo.org/",
+        "fundingModel": "per-proposal",
+        "fundingRole": { "label": "Administrator" },
+        "cycles": [
+          { "slug": "2025-cardano-budget" },
+          { "slug": "cardano-budget-2026" },
+          { "slug": "intersect-grants-2024" },
+          { "slug": "civics-cip149-2025" },
+          { "slug": "osc-posm-2025" },
+          { "slug": "product-research-2026" }
+        ],
+        "defaultCycle": "cardano-budget-2026"
+      },
+      {
+        "slug": "pragma",
+        "position": 4,
+        "kind": "MBO",
+        "kindLabel": "Member-based organisation",
+        "name": "PRAGMA",
+        "aliases": [],
+        "description": "Supports open-source Cardano software; does not receive, administer or deploy project funding.",
+        "officialUrl": "https://pragma.io/",
+        "fundingModel": "not-applicable",
+        "fundingRole": { "label": "No funding role" },
+        "cycles": [],
+        "defaultCycle": null
+      }
+    ]
+  },
+  "detail": {
+    "identity": {
+      "slug": "intersect",
+      "name": "Intersect",
+      "kind": "MBO",
+      "kindLabel": "Member-based organisation",
+      "identitySource": {
+        "url": "https://intersectmbo.org/budget-administration-services/",
+        "readAt": "2026-11-19",
+        "note": "Identity from retained researched source; not a new live verification."
+      },
+      "variant": "entity-linked",
+      "entity": {
+        "id": "ent_intersect",
+        "slug": "intersect",
+        "href": "/cardano-treasury-funded-entities/intersect"
+      }
+    },
+    "correction": {
+      "corrected": false,
+      "requestedCycle": null,
+      "cycle": "cardano-budget-2026"
+    },
+    "process": {
+      "status": "published",
+      "fundingModel": "per-proposal",
+      "mechanism": { "kind": "drep-poll", "title": "DRep poll" },
+      "cycles": [
+        {
+          "slug": "product-research-2026",
+          "label": "2026 Product Committee research grants",
+          "round": "grant",
+          "state": "open",
+          "startDate": "2026-02-10",
+          "endDate": "2026-12-20",
+          "stale": false
+        },
+        {
+          "slug": "osc-posm-2025",
+          "label": "2025 Open Source Committee POSM",
+          "round": "grant",
+          "state": "open",
+          "startDate": "2025-01-01",
+          "endDate": "2026-12-20",
+          "stale": false
+        },
+        {
+          "slug": "civics-cip149-2025",
+          "label": "2025 Civics CIP-149 grant",
+          "round": "grant",
+          "state": "closed",
+          "startDate": "2025-09-18",
+          "endDate": "2026-04-30",
+          "stale": false
+        },
+        {
+          "slug": "intersect-grants-2024",
+          "label": "2024 Intersect community grants",
+          "round": "grant",
+          "state": "closed",
+          "startDate": "2023-11-01",
+          "endDate": "2024-12-31",
+          "stale": false
+        },
+        {
+          "slug": "cardano-budget-2026",
+          "label": "Cardano Budget 2026",
+          "round": "vote",
+          "state": "closed",
+          "startDate": "2026-04-16",
+          "endDate": "2026-06-12",
+          "stale": false
+        },
+        {
+          "slug": "2025-cardano-budget",
+          "label": "2025 Cardano Budget",
+          "round": "vote",
+          "state": "closed",
+          "startDate": "2025-04-01",
+          "endDate": "2025-05-05",
+          "stale": false
+        }
+      ],
+      "selectedCycle": "cardano-budget-2026"
+    }
+  },
+  "closedDetail": {
+    "identity": {
+      "slug": "intersect",
+      "name": "Intersect",
+      "kind": "MBO",
+      "kindLabel": "Member-based organisation",
+      "identitySource": {
+        "url": "https://intersectmbo.org/budget-administration-services/",
+        "readAt": "2026-11-19",
+        "note": "Identity from retained researched source; not a new live verification."
+      },
+      "variant": "entity-linked",
+      "entity": {
+        "id": "ent_intersect",
+        "slug": "intersect",
+        "href": "/cardano-treasury-funded-entities/intersect"
+      }
+    },
+    "correction": {
+      "corrected": false,
+      "requestedCycle": "2025-cardano-budget",
+      "cycle": "2025-cardano-budget"
+    },
+    "process": {
+      "status": "published",
+      "fundingModel": "per-proposal",
+      "mechanism": { "kind": "drep-poll", "title": "DRep poll" },
+      "cycles": [
+        {
+          "slug": "product-research-2026",
+          "label": "2026 Product Committee research grants",
+          "round": "grant",
+          "state": "open",
+          "startDate": "2026-02-10",
+          "endDate": "2026-12-20",
+          "stale": false
+        },
+        {
+          "slug": "osc-posm-2025",
+          "label": "2025 Open Source Committee POSM",
+          "round": "grant",
+          "state": "open",
+          "startDate": "2025-01-01",
+          "endDate": "2026-12-20",
+          "stale": false
+        },
+        {
+          "slug": "civics-cip149-2025",
+          "label": "2025 Civics CIP-149 grant",
+          "round": "grant",
+          "state": "closed",
+          "startDate": "2025-09-18",
+          "endDate": "2026-04-30",
+          "stale": false
+        },
+        {
+          "slug": "intersect-grants-2024",
+          "label": "2024 Intersect community grants",
+          "round": "grant",
+          "state": "closed",
+          "startDate": "2023-11-01",
+          "endDate": "2024-12-31",
+          "stale": false
+        },
+        {
+          "slug": "cardano-budget-2026",
+          "label": "Cardano Budget 2026",
+          "round": "vote",
+          "state": "closed",
+          "startDate": "2026-04-16",
+          "endDate": "2026-06-12",
+          "stale": false
+        },
+        {
+          "slug": "2025-cardano-budget",
+          "label": "2025 Cardano Budget",
+          "round": "vote",
+          "state": "closed",
+          "startDate": "2025-04-01",
+          "endDate": "2025-05-05",
+          "stale": false
+        }
+      ],
+      "selectedCycle": "2025-cardano-budget"
+    }
+  },
+  "corrected": {
+    "identity": {
+      "slug": "intersect",
+      "name": "Intersect",
+      "kind": "MBO",
+      "kindLabel": "Member-based organisation",
+      "identitySource": {
+        "url": "https://intersectmbo.org/budget-administration-services/",
+        "readAt": "2026-11-19",
+        "note": "Identity from retained researched source; not a new live verification."
+      },
+      "variant": "entity-linked",
+      "entity": {
+        "id": "ent_intersect",
+        "slug": "intersect",
+        "href": "/cardano-treasury-funded-entities/intersect"
+      }
+    },
+    "correction": {
+      "corrected": true,
+      "requestedCycle": "nope",
+      "cycle": "cardano-budget-2026"
+    },
+    "process": {
+      "status": "published",
+      "fundingModel": "per-proposal",
+      "mechanism": { "kind": "drep-poll", "title": "DRep poll" },
+      "cycles": [
+        {
+          "slug": "product-research-2026",
+          "label": "2026 Product Committee research grants",
+          "round": "grant",
+          "state": "open",
+          "startDate": "2026-02-10",
+          "endDate": "2026-12-20",
+          "stale": false
+        },
+        {
+          "slug": "osc-posm-2025",
+          "label": "2025 Open Source Committee POSM",
+          "round": "grant",
+          "state": "open",
+          "startDate": "2025-01-01",
+          "endDate": "2026-12-20",
+          "stale": false
+        },
+        {
+          "slug": "civics-cip149-2025",
+          "label": "2025 Civics CIP-149 grant",
+          "round": "grant",
+          "state": "closed",
+          "startDate": "2025-09-18",
+          "endDate": "2026-04-30",
+          "stale": false
+        },
+        {
+          "slug": "intersect-grants-2024",
+          "label": "2024 Intersect community grants",
+          "round": "grant",
+          "state": "closed",
+          "startDate": "2023-11-01",
+          "endDate": "2024-12-31",
+          "stale": false
+        },
+        {
+          "slug": "cardano-budget-2026",
+          "label": "Cardano Budget 2026",
+          "round": "vote",
+          "state": "closed",
+          "startDate": "2026-04-16",
+          "endDate": "2026-06-12",
+          "stale": false
+        },
+        {
+          "slug": "2025-cardano-budget",
+          "label": "2025 Cardano Budget",
+          "round": "vote",
+          "state": "closed",
+          "startDate": "2025-04-01",
+          "endDate": "2025-05-05",
+          "stale": false
+        }
+      ],
+      "selectedCycle": "cardano-budget-2026"
+    }
+  },
+  "noProcess": {
+    "identity": {
+      "slug": "pragma",
+      "name": "PRAGMA",
+      "kind": "MBO",
+      "kindLabel": "Member-based organisation",
+      "identitySource": {
+        "url": "https://pragma.io/about",
+        "readAt": "2026-11-19",
+        "note": "Identity from retained 19 November research."
+      },
+      "variant": "standalone",
+      "logo": null,
+      "description": "Supports open-source Cardano software; does not receive, administer or deploy project funding.",
+      "officialSite": { "url": "https://pragma.io/", "host": "pragma.io" }
+    },
+    "correction": { "corrected": false, "requestedCycle": null, "cycle": null },
+    "process": {
+      "status": "no-process",
+      "reason": "PRAGMA has no own funding process; Amaru is a separate project and its funding is not inherited."
+    }
+  },
+  "unconfirmed": {
+    "identity": {
+      "slug": "amaru",
+      "name": "Amaru",
+      "kind": "Group",
+      "kindLabel": "Open-source project",
+      "identitySource": {
+        "url": "https://amaru.global/treasury/",
+        "readAt": "2026-11-21",
+        "note": "Identity from retained researched source; not a new live verification."
+      },
+      "variant": "entity-linked",
+      "entity": {
+        "id": "ent_amaru",
+        "slug": "amaru",
+        "href": "/cardano-treasury-funded-entities/amaru"
+      }
+    },
+    "correction": { "corrected": false, "requestedCycle": null, "cycle": null },
+    "process": {
+      "status": "dates-unconfirmed",
+      "fundingModel": "per-proposal",
+      "mechanism": { "kind": "committee", "title": "How Amaru decided" },
+      "cycles": [],
+      "selectedCycle": null
+    }
+  },
+  "summary": {
+    "group": "intersect",
+    "cycle": "cardano-budget-2026",
+    "kind": "closed-per-proposal",
+    "cards": {
+      "reachedChain": {
+        "linked": {
+          "state": "measured",
+          "source": {
+            "name": "Koios chain snapshot",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "value": 11
+        },
+        "submitted": {
+          "state": "not imported",
+          "source": null,
+          "reason": "No complete submission count has been imported."
+        }
+      },
+      "governanceOutcome": {
+        "state": "measured",
+        "source": {
+          "name": "Koios chain snapshot",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "value": { "enacted": 10, "notRatified": 1, "inVoting": 0 }
+      },
+      "awardedAndDistributed": {
+        "awarded": {
+          "state": "measured",
+          "source": {
+            "name": "Koios chain snapshot",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "value": "36724179000000"
+        },
+        "distribution": {
+          "state": "not imported",
+          "source": {
+            "name": "Sundae treasury contracts snapshot",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "reason": "This cycle includes stablecoin milestones. The archived ADA-only milestone amounts are not a complete distribution of the awarded funds."
+        },
+        "paid": {
+          "state": "not imported",
+          "source": {
+            "name": "Sundae treasury contracts snapshot",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "reason": "This cycle includes stablecoin milestones. The archived ADA-only milestone amounts are not a complete distribution of the awarded funds."
+        }
+      },
+      "returnedToTreasury": {
+        "state": "not imported",
+        "source": {
+          "name": "Koios chain transaction snapshot",
+          "url": "https://api.koios.rest/api/v1/tx_info",
+          "readAt": "2026-11-19"
+        },
+        "reason": "The additional donations seen from the Intersect treasury contract could not be attributed to this cycle."
+      }
+    }
+  },
+  "closedSummary": {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "kind": "closed-per-proposal",
+    "cards": {
+      "reachedChain": {
+        "linked": {
+          "state": "measured",
+          "source": {
+            "name": "Koios chain snapshot",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "value": 39
+        },
+        "submitted": {
+          "state": "reported",
+          "source": {
+            "name": "Budget Info Action: Cardano Blockchain Ecosystem Budget - 275M ada Administered by Intersect",
+            "url": "https://gov.tools/outcomes/governance_actions/e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee#0",
+            "readAt": "2026-11-19"
+          },
+          "value": 194
+        }
+      },
+      "governanceOutcome": {
+        "state": "measured",
+        "source": {
+          "name": "Koios chain snapshot",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "value": { "enacted": 37, "notRatified": 2, "inVoting": 0 }
+      },
+      "awardedAndDistributed": {
+        "awarded": {
+          "state": "measured",
+          "source": {
+            "name": "Koios chain snapshot",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "value": "270531507000000"
+        },
+        "distribution": {
+          "state": "measured",
+          "source": {
+            "name": "Sundae treasury contracts snapshot",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "value": {
+            "paid": "215562262830000",
+            "scheduled": "989619000000",
+            "paused": "14300529170000",
+            "cancelled": "28019774000000",
+            "unmatched": "11659322000000"
+          }
+        },
+        "paid": {
+          "state": "measured",
+          "source": {
+            "name": "Sundae treasury contracts snapshot",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "value": "215562262830000"
+        }
+      },
+      "returnedToTreasury": {
+        "state": "measured",
+        "source": {
+          "name": "Koios chain transaction snapshot",
+          "url": "https://api.koios.rest/api/v1/tx_info",
+          "readAt": "2026-11-19"
+        },
+        "value": {
+          "amount": "23063600000000",
+          "scanned": "2025 withdrawal-related transactions spending from the Intersect treasury contract: two treasury donations attributed to this cycle.",
+          "transactions": [
+            {
+              "txId": "ce63f0c11391080ea89d50f84bd27f13ce56a591ea0cbb6b89ed097e3a4419d4",
+              "date": "2026-11-06T19:57:07Z",
+              "amount": "21000000000000"
+            },
+            {
+              "txId": "c1a4d36ec88489fb834bb7d24e34bef518c0ea8901f82a06915f7427edc07555",
+              "date": "2026-11-10T21:43:45Z",
+              "amount": "2063600000000"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "openSummary": {
+    "group": "intersect",
+    "cycle": "osc-posm-2025",
+    "kind": "open-per-proposal",
+    "cards": {
+      "submissions": {
+        "count": {
+          "state": "not imported",
+          "source": null,
+          "reason": "No current count has been imported."
+        },
+        "requested": {
+          "state": "not imported",
+          "source": null,
+          "reason": "No current amount has been imported."
+        }
+      },
+      "currentStep": {
+        "state": "not imported",
+        "source": null,
+        "reason": "No current step with a deadline has been imported."
+      },
+      "poll": {
+        "state": "not imported",
+        "source": null,
+        "reason": "No current result has been imported for this cycle’s poll threshold."
+      },
+      "requestLimit": {
+        "requested": {
+          "state": "not imported",
+          "source": null,
+          "reason": "No current amount has been imported."
+        },
+        "limit": {
+          "state": "not imported",
+          "source": null,
+          "reason": "No current amount has been imported."
+        }
+      }
+    }
+  }
+}

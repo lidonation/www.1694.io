@@ -1,16 +1,45 @@
 import type { z } from 'zod';
-import { cutText } from './fields';
+import { cutText, writtenLength, type cutTextSchema } from './fields';
 import { joinUrl, type PublicFetcher } from './public-fetcher';
 import { ToolError } from './tool-error';
 
 /** Longest result an agent gets, as compact JSON. */
 export const MAX_RESULT_CHARACTERS = 1500;
 
+/** Characters left for text in a result that has everything else. */
+export const roomIn = (result: unknown) =>
+  MAX_RESULT_CHARACTERS - JSON.stringify(result).length;
+
 /**
  * Longest account of what is wrong with an input. In Chrome's trial it is part
  * of a result, so it has to fit there with its quotes escaped.
  */
 const MAX_INPUT_PROBLEM_CHARACTERS = 500;
+
+type CutText = z.output<typeof cutTextSchema>;
+
+/** A place in a result for `fillWithText` to fill. */
+export const cutTextSlot = (): CutText => ({ text: '', cut: false });
+
+/**
+ * Shares the room a result has left between its long texts. What a short text
+ * does not need goes to the longer ones.
+ */
+export function fillWithText<Result extends object>(
+  result: Result,
+  texts: readonly { slot: CutText; text: string }[],
+): Result {
+  let room = MAX_RESULT_CHARACTERS - JSON.stringify(result).length;
+  const shortestFirst = texts.toSorted(
+    (a, b) => writtenLength(a.text) - writtenLength(b.text),
+  );
+  for (const [index, { slot, text }] of shortestFirst.entries()) {
+    const limit = Math.floor(room / (texts.length - index));
+    Object.assign(slot, cutText(text, limit));
+    room -= writtenLength(slot.text);
+  }
+  return result;
+}
 
 export type ProjectionContext<Input> = {
   input: Input;
@@ -29,7 +58,8 @@ export type ToolDefinition<
   input: Input;
   output: Output;
   annotations: {
-    readOnly: true;
+    /** False only for `open_page`, which changes the page the person sees. */
+    readOnly: boolean;
     /** The result can hold text written by people outside the team. */
     untrustedContent: boolean;
   };
@@ -108,9 +138,11 @@ export async function runTool(
     });
     const output = tool.output.safeParse(projected);
     if (!output.success) throw new ToolError('malformed_response');
-    if (JSON.stringify(output.data).length > MAX_RESULT_CHARACTERS)
+    const written = JSON.stringify(output.data);
+    if (written.length > MAX_RESULT_CHARACTERS)
       throw new ToolError('result_too_large');
-    return { status: 'ok', result: output.data };
+    // As written, so an optional field without a value is absent.
+    return { status: 'ok', result: JSON.parse(written) };
   } catch (error) {
     if (!(error instanceof ToolError)) throw error;
     const { code, message, retryAfterSeconds } = error;

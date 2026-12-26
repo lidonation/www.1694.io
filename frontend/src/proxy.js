@@ -1,6 +1,7 @@
 import { mboRouteResponse } from '@/lib/mboRouteResponse';
 import { entityDirectoryPath, legacyEntityPath } from '@/lib/entityRoutes';
 import { entityRouteResponse } from '@/lib/entityRouteResponse';
+import { webMcpTrialToken } from '@/lib/agentTools.server';
 import createMiddleware from 'next-intl/middleware';
 import { NextResponse } from 'next/server';
 import { isLocale, locales } from '@/constants/locales';
@@ -112,7 +113,31 @@ const legacyEntities = new RegExp(
   `^/(?:(${locales.variants.join('|')})/)?${legacyEntityPath.slice(1)}(?=/|$)`,
 );
 
+const isFile = (pathname) =>
+  /^\/(api|_next|static)(\/|$)/.test(pathname) ||
+  /\.(svg|png|jpe?g|avif|webp|gif|ico|css|js|map|woff2?|ttf|otf|pdf|txt|xml|json|webmanifest)$/i.test(
+    pathname,
+  );
+
+/**
+ * Every page carries the WebMCP trial token from here, because a static page
+ * cannot follow the live setting. Chrome reads it only from a document, so an
+ * in-app navigation or link prefetch does not wait for the setting.
+ */
 export default async function proxy(request) {
+  if (isFile(request.nextUrl.pathname) || request.headers.get('rsc'))
+    return routeResponse(request);
+  const [response, token] = await Promise.all([
+    routeResponse(request),
+    webMcpTrialToken(),
+  ]);
+  // A redirect shows no page, and its headers may be immutable.
+  if (token && !response.headers.has('location'))
+    response.headers.set('Origin-Trial', token);
+  return response;
+}
+
+async function routeResponse(request) {
   const { pathname, search } = request.nextUrl;
   if (legacyEntities.test(pathname)) {
     const destination = new URL(request.url);
@@ -160,14 +185,7 @@ export default async function proxy(request) {
     );
     return NextResponse.redirect(destination, 308);
   }
-  if (
-    /^\/(api|_next|static)(\/|$)/.test(pathname) ||
-    /\.(svg|png|jpe?g|avif|webp|gif|ico|css|js|map|woff2?|ttf|otf|pdf|txt|xml|json|webmanifest)$/i.test(
-      pathname,
-    )
-  ) {
-    return NextResponse.next();
-  }
+  if (isFile(pathname)) return NextResponse.next();
   if (isLocale(pathname.split('/')[1])) {
     const parts = pathname.split('/').filter(Boolean);
     if (

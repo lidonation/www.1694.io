@@ -55,7 +55,7 @@ export type ConstitutionTextResult = z.infer<typeof constitutionTextFields>;
 export async function getConstitutionText(
   version: ConstitutionVersion,
 ): Promise<ConstitutionTextResult | undefined> {
-  if (!version.anchor || !/^[a-z0-9][a-z0-9.-]*$/i.test(version.id))
+  if (!version.anchor || !/^[a-z0-9][a-z0-9._-]*$/i.test(version.id))
     return undefined;
   const data = await getPublicJson<z.infer<typeof response>>(
     `constitution/versions/${version.id}`,

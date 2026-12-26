@@ -146,6 +146,8 @@ cache:
         - packages/runtime-config/src/runtime-settings.contract.ts
         # Agent tools catalogue (#845), imported directly.
         - packages/agent-tools/src/*
+        - packages/governance-core/src/common/validation/primitives.ts
+        - packages/governance-core/src/governance-actions/governance-actions.schemas.ts
       interruptible: false
 
 .backend_build_rules:
@@ -429,11 +431,14 @@ app-preview:
         --set backend.govtoolBudgetArchiveEnabled=true \
         --set backend.actionSentimentReadEnabled="${PREVIEW_ACTION_SENTIMENT_READ_ENABLED:-true}" \
         --set backend.actionTurnoutEnabled="${PREVIEW_GATEWAY_ACTION_TURNOUT:-true}" \
+        --set backend.mcpServerEnabled="${PREVIEW_MCP_SERVER_ENABLED:-true}" \
         --set-string backend.votingCenterWalletSecret="${VOTING_CENTER_WALLET_SECRET:-}" \
         --set backend.adderNotificationsEnabled="${PREVIEW_ADDER_NOTIFICATIONS_ENABLED:-false}" \
         --set adderStream.enabled="${PREVIEW_ADDER_STREAM_ENABLED:-false}" \
         --set signalCli.enabled="${PREVIEW_SIGNAL_ENABLED:-false}" \
         --set-string adderStream.startPoint="${PREVIEW_ADDER_START_POINT:-}" \
+        --set frontend.agentToolsEnabled="${PREVIEW_AGENT_TOOLS_ENABLED:-true}" \
+        --set-string frontend.webmcpOriginTrialToken="${WEBMCP_ORIGIN_TRIAL_TOKEN:-}" \
         --set backend.replicaCount=2 \
         --set frontend.replicaCount=1 \
         --set queue.replicaCount=1 \
@@ -530,6 +535,7 @@ production:
         --set adderStream.enabled="${MAINNET_ADDER_STREAM_ENABLED:-false}" \
         --set signalCli.enabled="${MAINNET_SIGNAL_ENABLED:-false}" \
         --set-string adderStream.startPoint="${MAINNET_ADDER_START_POINT:-}" \
+        --set-string frontend.webmcpOriginTrialToken="${WEBMCP_ORIGIN_TRIAL_TOKEN:-}" \
         --set backend.replicaCount=1 \
         --set frontend.replicaCount=2 \
         --set queue.replicaCount=2 \
@@ -656,6 +662,7 @@ test_deploy_config:
     - sh ci/tests/chart-adder-notifications.test.sh
     - sh ci/tests/chart-govtool-archive.test.sh
     - sh ci/tests/chart-action-sentiment.test.sh
+    - sh ci/tests/chart-mcp-server.test.sh
     - sh ci/tests/chart-cnpg-observability.test.sh
     - sh ci/tests/chart-queue-monitoring.test.sh
     - sh ci/tests/chart-runtime-config.test.sh
@@ -680,6 +687,8 @@ test_deploy_config:
         - scripts/sync-shared-packages.mjs
         - chart/**/*
         - cms/src/site-display.contract.ts
+        # A backend test compares these with the migrated database.
+        - cms/src/app-models/schema.*
         - docs/specs/ui-ux/assets/tokens.json
         - docs/specs/ui-ux/assets/brand/1694-wordmark-dark.svg
         - ci/**/*

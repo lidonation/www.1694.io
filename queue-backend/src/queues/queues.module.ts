@@ -8,7 +8,11 @@ import type Redis from 'ioredis';
 import { failFastRedis } from '../common/fail-fast-redis';
 import { QueueBoardAdapter } from './queue-board.adapter';
 import { QUEUE_LIST } from './queue-list';
-import { ALL_QUEUES, QueueMetricsController } from './queue-metrics';
+import {
+  ALL_QUEUES,
+  MCP_USAGE_REDIS,
+  QueueMetricsController,
+} from './queue-metrics';
 import { RECURRING_RUNS_REDIS, RecurringRuns } from './recurring-runs';
 
 const names = QUEUE_LIST.map(({ name }) => name);
@@ -38,13 +42,22 @@ const queues = BullModule.registerQueue(...names.map((name) => ({ name })));
       inject: [ConfigService],
       useFactory: (config: ConfigService) => failFastRedis(config),
     },
+    {
+      provide: MCP_USAGE_REDIS,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => failFastRedis(config, 'limits'),
+    },
   ],
   exports: [queues, ALL_QUEUES, RecurringRuns, RECURRING_RUNS_REDIS],
 })
 export class QueuesModule implements OnModuleDestroy {
-  constructor(@Inject(RECURRING_RUNS_REDIS) private readonly redis: Redis) {}
+  constructor(
+    @Inject(RECURRING_RUNS_REDIS) private readonly redis: Redis,
+    @Inject(MCP_USAGE_REDIS) private readonly mcpUsage: Redis,
+  ) {}
 
   onModuleDestroy() {
     this.redis.disconnect();
+    this.mcpUsage.disconnect();
   }
 }

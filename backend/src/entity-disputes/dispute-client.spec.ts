@@ -27,6 +27,23 @@ it('walks only explicitly trusted hops, never an attacker-supplied leftmost addr
     '2001:db8::1',
   );
 });
+it('takes the address the edge wrote, even one in a trusted range', () => {
+  // Cloudflare Workers call from an address in Cloudflare's own ranges.
+  const worker = '2a06:98c0:3600::103';
+  const hops = '10.42.0.0/16,172.64.0.0/13,2a06:98c0::/29';
+  for (const sent of ['', '203.0.113.1, ', '203.0.113.2, 172.68.0.9, '])
+    expect(
+      disputeClient(req('10.42.0.5', `${sent}${worker}, 172.68.0.1`), hops),
+    ).toBe(worker);
+  expect(
+    disputeClient(
+      req('10.42.0.5', '203.0.113.1, 198.51.100.7, 172.68.0.1, 10.42.0.9'),
+      hops,
+    ),
+  ).toBe('198.51.100.7');
+  // The edge itself is never the client.
+  expect(() => disputeClient(req('10.42.0.5', '172.68.0.1'), hops)).toThrow();
+});
 it('fails closed on missing/malformed trusted forwarding or unsafe configuration', () => {
   for (const trusted of ['garbage', '0.0.0.0/0', '::/0', '10.0.0.0/99'])
     expect(() =>

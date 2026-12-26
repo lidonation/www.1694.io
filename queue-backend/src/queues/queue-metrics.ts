@@ -6,9 +6,12 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import type { Queue } from 'bullmq';
+import type Redis from 'ioredis';
+import { readMcpUsage, type McpUsage } from '../upkeep/shared/mcp/mcp-usage';
 import { RecurringRuns } from './recurring-runs';
 
 export const ALL_QUEUES = Symbol('ALL_QUEUES');
+export const MCP_USAGE_REDIS = Symbol('MCP_USAGE_REDIS');
 
 /** The slice of a BullMQ queue the metrics read. */
 export type MetricsQueue = Pick<
@@ -135,19 +138,51 @@ export async function queueMetrics(
   ].join('\n');
 }
 
+/** Prometheus text for the MCP tools (#859), which the API counts in Redis. */
+export const mcpMetrics = ({ calls, time }: McpUsage): string =>
+  [
+    ...family(
+      'mcp_tool_calls_total',
+      'counter',
+      'Calls of each MCP tool by how they ended.',
+      calls.map(
+        ({ tool, outcome, count }) =>
+          `mcp_tool_calls_total{tool="${tool}",outcome="${outcome}"} ${count}`,
+      ),
+    ),
+    ...family(
+      'mcp_tool_call_seconds_total',
+      'counter',
+      'Time spent on the calls of each MCP tool.',
+      time.map(
+        ({ tool, milliseconds }) =>
+          `mcp_tool_call_seconds_total{tool="${tool}"} ${milliseconds / 1000}`,
+      ),
+    ),
+    '',
+  ].join('\n');
+
 /** Scraped by the chart's PodMonitor (`templates/queue.monitoring.yaml`). */
 @Controller('metrics')
 export class QueueMetricsController {
   constructor(
     @Inject(ALL_QUEUES) private readonly queues: ReadonlyMap<string, Queue>,
     private readonly runs: RecurringRuns,
+    @Inject(MCP_USAGE_REDIS) private readonly mcpUsage: Redis,
   ) {}
 
   @Get()
   @Header('Content-Type', 'text/plain; version=0.0.4; charset=utf-8')
   async metrics() {
     try {
-      return await queueMetrics(this.queues, this.runs);
+      const [queues, tools] = await Promise.all([
+        queueMetrics(this.queues, this.runs),
+        // The queue alerts must not depend on the tool counts.
+        readMcpUsage(this.mcpUsage)
+          .then(mcpMetrics)
+          .catch(() => ''),
+      ]);
+      return queues + tools;
     } catch {
       // A failed scrape fires the missing-metrics alert; no log per scrape.
       throw new ServiceUnavailableException('queues unreadable');

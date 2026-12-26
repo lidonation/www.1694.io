@@ -75,6 +75,10 @@ spec:
               value: {{ .Values.backend.actionTurnoutEnabled | quote }}
             - name: GOVTOOL_BUDGET_ARCHIVE_ENABLED
               value: {{ .Values.backend.govtoolBudgetArchiveEnabled | quote }}
+            - name: MCP_SERVER_ENABLED
+              value: {{ .Values.backend.mcpServerEnabled | quote }}
+            - name: MCP_TRUSTED_PROXIES
+              value: {{ .Values.backend.mcpTrustedProxies | quote }}
             {{- include "www-1694.runtimeSettingsEnv" . | nindent 12 }}
             {{- if .Values.backend.adderNotificationsEnabled }}
             - name: ADDER_NETWORK_MAGIC

@@ -2,6 +2,7 @@ import { ConstitutionComparisonPage } from '@/components/constitution/Constituti
 import { getConstitutionComparison } from '@/services/requests/getConstitutionComparison';
 import { ConstitutionReader } from '@/components/constitution/ConstitutionReader';
 import { constitutionView } from '@/lib/constitutionHistory';
+import { constitutionSubject } from '@/lib/constitutionStructuredData';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
 import { pageGraph } from '@/lib/webpageStructuredData';
 import { learnTrail } from '@/lib/pageTrails';
@@ -63,8 +64,8 @@ export default async function Page({
   const t = await getTranslations({ locale });
   return (
     <>
-      {/* The comparison and a failed read share this address but describe
-          nothing: their content is not the constitution. */}
+      {/* The comparison, a failed read and a text that is not the one on chain
+          share this address but describe nothing. */}
       <WebpageJsonLd
         data={pageGraph({
           locale,
@@ -73,7 +74,7 @@ export default async function Page({
           name: t('constitution.reader.title'),
           // The text is English in every interface language.
           inLanguage: 'en',
-          mainEntity: result?.text ? 'none' : null,
+          mainEntity: constitutionSubject(selected, view, result),
           trail: learnTrail(
             t('shell.home'),
             t('cipReader.learn'),

@@ -150,6 +150,7 @@ backend/src/common/http/shared/
 queue-backend/src/common/http/shared/
 backend/src/og-images/queue/
 backend/src/mail/shared/
+backend/src/mcp/agent-tools/
 queue-backend/src/mail/shared/
 backend/src/notifications/shared/
 backend/src/governance-core/

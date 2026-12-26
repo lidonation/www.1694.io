@@ -1,5 +1,11 @@
 import { bech32 } from 'bech32';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
 import messagesCatalog from '../../../messages/en.json';
@@ -62,7 +68,10 @@ const note: ReadableNote = {
 beforeEach(() => {
   window.__1694_PUBLIC_ENV__ = { apiBase: 'https://api.1694.io' };
 });
-function view(sharing: ReadableNote['visibility'] = 'everyone') {
+function view(
+  sharing: ReadableNote['visibility'] = 'everyone',
+  changes: Partial<ReadableNote> = {},
+) {
   return render(
     <NextIntlClientProvider
       locale="en"
@@ -73,10 +82,48 @@ function view(sharing: ReadableNote['visibility'] = 'everyone') {
         directory: messagesCatalog.directory,
       }}
     >
-      <NoteReading author={author} note={{ ...note, visibility: sharing }} />
+      <NoteReading
+        author={author}
+        note={{ ...note, visibility: sharing, ...changes }}
+      />
     </NextIntlClientProvider>,
   );
 }
+test('the date is when the note was shared, or written if it never was', () => {
+  const shown = (publishedAt: string | null) => {
+    const { container, unmount } = view('everyone', { publishedAt });
+    const date = container.querySelector('header time');
+    const read = [date?.getAttribute('datetime'), date?.textContent];
+    unmount();
+    return read;
+  };
+  expect(shown('2026-11-21T12:00:00.000Z')).toEqual([
+    '2026-11-21T12:00:00.000Z',
+    'Nov 21, 2026',
+  ]);
+  expect(shown(null)).toEqual([note.createdAt, 'Nov 20, 2026']);
+});
+test('sharing a saved draft does not show an edit date, a later edit does', () => {
+  const publishedAt = '2026-11-21T12:00:00.001Z';
+  const dates = (editedAt: string) => {
+    const { container, unmount } = view('everyone', { publishedAt, editedAt });
+    const count = container.querySelectorAll('header time').length;
+    unmount();
+    return count;
+  };
+  expect(dates('2026-11-21T12:00:00.000Z')).toBe(1);
+  expect(dates(publishedAt)).toBe(1);
+  expect(dates('2026-11-21T12:00:00.002Z')).toBe(2);
+});
+test('each tag is shown once and a blank one never', () => {
+  view('everyone', { tag: ['Treasury', ' ', ' Budget', 'treasury'] });
+  const tags = screen.getByRole('region', { name: 'Tags' });
+  expect(
+    within(tags)
+      .getAllByRole('listitem')
+      .map((tag) => tag.textContent),
+  ).toEqual(['Treasury', 'Budget']);
+});
 test('one h1 and reading order, original-language prose, images and file data, links with visible host', () => {
   const { container } = view();
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);

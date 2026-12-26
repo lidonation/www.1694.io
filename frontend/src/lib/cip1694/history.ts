@@ -29,6 +29,15 @@ const pageSchema = z.object({
 export type HistoryComment = z.infer<typeof commentSchema>;
 export type HistoryPage = z.infer<typeof pageSchema>;
 
+/** The GitHub account the page names, or null when it has been deleted. */
+export function historyAuthor({ author }: HistoryComment) {
+  if (author === '[deleted]') return null;
+  return {
+    name: author,
+    url: `https://github.com/${encodeURIComponent(author)}`,
+  };
+}
+
 export function parseHistoryPage(value: unknown, page: number): HistoryPage {
   const result = pageSchema.parse(value);
   const expected = Math.max(

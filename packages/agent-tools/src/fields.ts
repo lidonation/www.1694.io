@@ -3,6 +3,11 @@ import { z } from 'zod';
 /** Canonical address of the 1694.io page that shows the result. */
 export const pageUrlSchema = z.url().describe('The page on 1694.io.');
 
+export const slugId = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** For inputs: the last part of a page address, such as `cardano-foundation`. */
+export const slugInput = z.string().trim().max(120).regex(slugId);
+
 /** An ada amount. The field that carries it ends in "Ada". */
 export const adaAmountSchema = z
   .string()
@@ -20,6 +25,18 @@ export const lovelaceAsAda = z
       fraction && `.${fraction}`
     }`;
   });
+
+/** For response schemas: reads an ada amount, sent as a number or as text. */
+export const adaDecimal = z
+  .union([
+    z.string().regex(/^\d+(\.\d{1,6})?$/),
+    z
+      .number()
+      .min(0)
+      .max(1e12)
+      .transform((ada) => ada.toFixed(6)),
+  ])
+  .transform((ada) => (ada.includes('.') ? ada.replace(/\.?0+$/, '') : ada));
 
 const optionalText = z.string().nullable().default(null);
 
@@ -62,20 +79,31 @@ export const cutTextSchema = z.object({
   cut: z.boolean().describe('True when the page has more of this text.'),
 });
 
+/** Characters a text takes in a result, where quotes and controls are escaped. */
+export const writtenLength = (text: string) => JSON.stringify(text).length - 2;
+
 /**
- * Shortens text to at most `limit` characters and says whether it did. Quotes
- * and line breaks take two characters of the result, so leave room for them.
+ * Shortens text to take at most `limit` characters of the result and says
+ * whether it did.
  */
 export function cutText(
   text: string,
   limit: number,
 ): z.output<typeof cutTextSchema> {
-  if (text.length <= limit) return { text, cut: false };
+  if (writtenLength(text) <= limit) return { text, cut: false };
   if (limit < 1) return { text: '', cut: true };
-  // The second pattern drops half of a character pair, such as an emoji.
-  const kept = text
-    .slice(0, limit - 1)
-    .replace(/[\uD800-\uDBFF]$/, '')
-    .trimEnd();
+  let kept = text.slice(0, limit - 1);
+  // One character takes at most six when it is escaped.
+  for (let over; (over = writtenLength(kept) - limit + 1) > 0;)
+    kept = kept.slice(0, -Math.ceil(over / 6));
+  // Drops half of a character pair, such as an emoji.
+  kept = kept.replace(/[\uD800-\uDBFF]$/, '').trimEnd();
   return { text: `${kept}…`, cut: true };
 }
+
+/** Text without line breaks, which cost room and mean nothing in a result. */
+export const inOneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
+
+/** A name or title on one line, cut to `limit`. */
+export const oneLine = (text: string, limit: number) =>
+  cutText(inOneLine(text), limit).text;

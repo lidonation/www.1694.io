@@ -7,7 +7,9 @@ import {
   pageGraph,
 } from '@/lib/webpageStructuredData';
 import { publicCanonical, publicRouteMetadata } from '@/lib/publicMetadata';
+import type { HistoryPage } from '@/lib/cip1694/history';
 import { CIP_NAME, CIP_SOURCE } from '@/lib/cip1694/markdown';
+import type { CipReaderState } from '@/lib/cip1694/types';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -348,24 +350,23 @@ test('About DReps describes the localized page and its breadcrumb', () => {
   ]);
 });
 
+const cipLabels = { home: 'Startseite', learn: 'Lernen' };
+const cip: CipReaderState = {
+  kind: 'ready',
+  stale: false,
+  document: {
+    markdown: '',
+    title: 'Governance',
+    status: 'Active',
+    created: '2022-11-18',
+    commit: 'abc1234',
+    changedAt: '2026-12-01T10:00:00Z',
+    fetchedAt: '2026-12-02T10:00:00Z',
+  },
+};
+
 test('the CIP reader describes the English document in every locale', () => {
-  const graph = cipReaderData(
-    'de',
-    { home: 'Startseite', learn: 'Lernen' },
-    {
-      kind: 'ready',
-      stale: false,
-      document: {
-        markdown: '',
-        title: 'Governance',
-        status: 'Active',
-        created: '2022-11-18',
-        commit: 'abc1234',
-        changedAt: '2026-12-01T10:00:00Z',
-        fetchedAt: '2026-12-02T10:00:00Z',
-      },
-    },
-  );
+  const graph = cipReaderData('de', cipLabels, cip, null);
   const [webpage, trail, article] = graph?.['@graph'] ?? [];
   expect(webpage).toMatchObject({
     name: CIP_NAME,
@@ -389,6 +390,58 @@ test('the CIP reader describes the English document in every locale', () => {
   // The document is not published by the organisation behind 1694.io.
   expect(JSON.stringify(graph)).not.toContain('lidonation.com');
   expect(
-    cipReaderData('en', { home: 'Home', learn: 'Learn' }, { kind: 'error' }),
+    cipReaderData('en', cipLabels, { kind: 'error' }, conversation),
   ).toBeNull();
+});
+
+const pullRequest = 'https://github.com/cardano-foundation/CIPs/pull/380';
+const conversation: HistoryPage = {
+  page: 1,
+  pageSize: 20,
+  total: 753,
+  comments: [
+    {
+      id: 'conversation:1',
+      kind: 'conversation',
+      author: 'alice',
+      createdAt: '2022-11-20T18:10:31Z',
+      body: 'Write to alice@example.com',
+      url: `${pullRequest}#issuecomment-1`,
+    },
+    {
+      id: 'review:2',
+      kind: 'review',
+      author: '[deleted]',
+      createdAt: '2022-11-21T10:19:28Z',
+      body: 'A remark on one line',
+      url: `${pullRequest}#discussion_r2`,
+      review: { path: 'CIP-1694/README.md', line: 3, originalLine: 3 },
+    },
+  ],
+};
+
+test('the CIP names its first comments by their GitHub address and author', () => {
+  const graph = cipReaderData('de', cipLabels, cip, conversation);
+  // Read back from the JSON, as a crawler does.
+  const nodes = JSON.parse(JSON.stringify(graph))['@graph'];
+  expect(nodes[2].comment).toStrictEqual([
+    {
+      '@type': 'Comment',
+      '@id': `${pullRequest}#issuecomment-1`,
+      url: `${pullRequest}#issuecomment-1`,
+      datePublished: '2022-11-20T18:10:31Z',
+      author: {
+        '@type': 'Person',
+        name: 'alice',
+        url: 'https://github.com/alice',
+      },
+    },
+    // The page says the account is gone, so there is no author to name.
+    {
+      '@type': 'Comment',
+      '@id': `${pullRequest}#discussion_r2`,
+      url: `${pullRequest}#discussion_r2`,
+      datePublished: '2022-11-21T10:19:28Z',
+    },
+  ]);
 });

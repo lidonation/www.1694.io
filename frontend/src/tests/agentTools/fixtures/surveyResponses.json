@@ -1,0 +1,2017 @@
+{
+  "surveyList": {
+    "data": [
+      {
+        "tx_hash": "e19dd8d713e8088d9ff0334cfba57a1a46ff4a82f9a263ac64f8ff75aebfdec2",
+        "survey_index": 0,
+        "slot": 198070833,
+        "spec_version": 5,
+        "owner": {
+          "kind": 0,
+          "hash": "8c362f2bdd586c174e2c1a7bea48102d60b98895464c4467695653e3"
+        },
+        "title": "What would you most like to see at the next Cardano Summit?",
+        "description": "",
+        "owner_proven": true,
+        "invalid_reason": null,
+        "final": true,
+        "epoch": 656,
+        "status": "closed",
+        "question_count": 1,
+        "question_types": [1],
+        "answers_received": 1,
+        "answers_counted": 0,
+        "drand_chain_hash": null,
+        "drand_round": null,
+        "padding_size": null,
+        "reveal_status": null,
+        "eligible_roles": [0, 1, 2, 3, 4],
+        "end_epoch": 657,
+        "submission_mode": 0,
+        "content_anchor": null,
+        "linked_actions": [],
+        "valid": true,
+        "cancellation": null,
+        "source": "cip179",
+        "closes_at": 1790459091
+      },
+      {
+        "tx_hash": "ae8683acd550d7448fbd790c6f3b3b8ac7c90dc482faccc0eeedc21d7c8fc217",
+        "survey_index": 0,
+        "slot": 197587854,
+        "spec_version": 5,
+        "owner": {
+          "kind": 0,
+          "hash": "09c4c79d7e55097605ca0120305dd71719126fb1871cd3eae073cec1"
+        },
+        "title": "Minimum Fees",
+        "description": "Survey to ask the Cardano community about future direction on minimum fees for SPOs.",
+        "owner_proven": true,
+        "invalid_reason": null,
+        "final": true,
+        "epoch": 654,
+        "status": "closed",
+        "question_count": 2,
+        "question_types": [1, 4],
+        "answers_received": 18,
+        "answers_counted": 8,
+        "drand_chain_hash": null,
+        "drand_round": null,
+        "padding_size": null,
+        "reveal_status": null,
+        "eligible_roles": [0, 1, 2, 3],
+        "end_epoch": 660,
+        "submission_mode": 0,
+        "content_anchor": null,
+        "linked_actions": [
+          {
+            "tx_hash": "75e7882a8ef2bc39517bffbfb654e89f525def5a8364d81e11fc5facafc6dd9b",
+            "index": 0,
+            "valid": false,
+            "invalid_reason": "end_epoch_mismatch"
+          }
+        ],
+        "valid": true,
+        "cancellation": null,
+        "source": "cip179",
+        "closes_at": 1791755091
+      },
+      {
+        "tx_hash": "8a9e8ee18d216904681d544f2a0bae365bb39de8bd397d5434cde9516a618081",
+        "survey_index": 0,
+        "slot": 201466468,
+        "spec_version": 5,
+        "owner": {
+          "kind": 0,
+          "hash": "91fb409aa3b468db968063bf1bece02ff574a97b953dc703de5de7d3"
+        },
+        "title": "State of the Cardano Developer Ecosystem - 2026 Survey",
+        "description": "About 15 minutes. The results help tool builders, documentation writers and funders decide what to work on first.",
+        "owner_proven": true,
+        "invalid_reason": null,
+        "final": true,
+        "epoch": 663,
+        "status": "closed",
+        "question_count": 52,
+        "question_types": [
+          1, 1, 0, 0, 2, 0, 2, 0, 1, 0, 1, 1, 1, 1, 0, 0, 2, 0, 2, 0, 2, 0, 2,
+          0, 2, 0, 2, 0, 2, 0, 1, 0, 6, 2, 0, 6, 2, 0, 2, 0, 1, 6, 0, 2, 0, 2,
+          0, 2, 0, 1, 1, 2
+        ],
+        "answers_received": 175,
+        "answers_counted": 175,
+        "drand_chain_hash": null,
+        "drand_round": null,
+        "padding_size": null,
+        "reveal_status": null,
+        "eligible_roles": [4],
+        "end_epoch": 670,
+        "submission_mode": 0,
+        "content_anchor": null,
+        "linked_actions": [],
+        "valid": true,
+        "cancellation": null,
+        "source": "cip179",
+        "closes_at": 1796075091
+      },
+      {
+        "tx_hash": "afa7f6784d86596ab6b08893ec3642271bf9542ef43e4955e8b7d649ba0b9b93",
+        "survey_index": 0,
+        "slot": 205767852,
+        "spec_version": 5,
+        "owner": {
+          "kind": 0,
+          "hash": "c08e569c82fdddd18c323d0a3ec2586c90c116641662103901d86bc4"
+        },
+        "title": "2027 Net Change Limit: categories and amounts",
+        "description": "Community input for a revised 2027 Net Change Limit (NCL) covering 12 months (epoch 683 through 755). Answer question 1 or question 2, not both. In question 1 your total NCL is the sum of your category amounts. Use the response rationale for comments or to suggest other categories.",
+        "owner_proven": true,
+        "invalid_reason": null,
+        "final": true,
+        "epoch": 673,
+        "status": "closed",
+        "question_count": 2,
+        "question_types": [6, 4],
+        "answers_received": 6,
+        "answers_counted": 4,
+        "drand_chain_hash": null,
+        "drand_round": null,
+        "padding_size": null,
+        "reveal_status": null,
+        "eligible_roles": [0],
+        "end_epoch": 675,
+        "submission_mode": 0,
+        "content_anchor": null,
+        "linked_actions": [],
+        "valid": true,
+        "cancellation": null,
+        "source": "cip179",
+        "closes_at": 1798235091
+      },
+      {
+        "tx_hash": "76578db26162d3f856e282fd58378285f322170fbd237c61ad314fa8476b4459",
+        "survey_index": 0,
+        "slot": 203616853,
+        "spec_version": 5,
+        "owner": {
+          "kind": 0,
+          "hash": "e0b68e229f9c043ab610067ed7f3c6d662b8f3c6bb4ec452c11f6411"
+        },
+        "title": "Heatmap 2027: Cardano treasury priorities (non-binding)",
+        "description": "DReps rank the objectives they want treasury funds to serve in 2027, then the work items for each objective. Non-binding. Not a governance action. It funds nothing and endorses no team or budget. Any team may cite the public results in its own proposal.",
+        "owner_proven": true,
+        "invalid_reason": null,
+        "final": false,
+        "epoch": 668,
+        "status": "open",
+        "question_count": 24,
+        "question_types": [
+          3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 2, 1, 1, 5, 6
+        ],
+        "answers_received": 1,
+        "answers_counted": 1,
+        "drand_chain_hash": null,
+        "drand_round": null,
+        "padding_size": null,
+        "reveal_status": null,
+        "eligible_roles": [0, 3],
+        "end_epoch": 676,
+        "submission_mode": 0,
+        "content_anchor": null,
+        "linked_actions": [],
+        "valid": true,
+        "cancellation": null,
+        "source": "cip179",
+        "closes_at": 1798667091
+      },
+      {
+        "tx_hash": "13bf1932d7000c3b4b22e7aba7bc5b68d76213f2a59dcf985d4fda05bb12f4a9",
+        "survey_index": 1,
+        "slot": 206394035,
+        "spec_version": 5,
+        "owner": {
+          "kind": 0,
+          "hash": "981a4b6f81918371e5f419efaba039555800bbce234e91318fb348f4"
+        },
+        "title": "Stakeholders view on gov action [Withdraw ₳2,317,500 for Mithril Protocol continuous development and maintenance]",
+        "description": "",
+        "owner_proven": true,
+        "invalid_reason": null,
+        "final": false,
+        "epoch": 675,
+        "status": "open",
+        "question_count": 1,
+        "question_types": [1],
+        "answers_received": 1,
+        "answers_counted": 1,
+        "drand_chain_hash": null,
+        "drand_round": null,
+        "padding_size": null,
+        "reveal_status": null,
+        "eligible_roles": [0, 1, 2, 3],
+        "end_epoch": 677,
+        "submission_mode": 0,
+        "content_anchor": {
+          "url": "ipfs://QmPZ2B7Df3D24gprBMpvc4QBfMzKAWffvBwK2WXgVhcMNZ",
+          "hash": "14bdbd36a95b76857b48e64e3ca33111029e25f1289af602ce6b6b86000ed21f"
+        },
+        "linked_actions": [],
+        "valid": true,
+        "cancellation": null,
+        "source": "voting-center",
+        "closes_at": 1799099091,
+        "action_ref": "0d9a034453e6629bec902c7415452bdd65425d1fb33196dbda1d26b28bfa7955#0",
+        "action_title": "Withdraw ₳2,317,500 for Mithril Protocol continuous development and maintenance"
+      },
+      {
+        "tx_hash": "13bf1932d7000c3b4b22e7aba7bc5b68d76213f2a59dcf985d4fda05bb12f4a9",
+        "survey_index": 0,
+        "slot": 206394035,
+        "spec_version": 5,
+        "owner": {
+          "kind": 0,
+          "hash": "981a4b6f81918371e5f419efaba039555800bbce234e91318fb348f4"
+        },
+        "title": "Stakeholders view on gov action [Withdraw  3,120,000 ada for Republic Integration: Wallet, & Token Management]",
+        "description": "",
+        "owner_proven": true,
+        "invalid_reason": null,
+        "final": false,
+        "epoch": 675,
+        "status": "open",
+        "question_count": 1,
+        "question_types": [1],
+        "answers_received": 1,
+        "answers_counted": 1,
+        "drand_chain_hash": null,
+        "drand_round": null,
+        "padding_size": null,
+        "reveal_status": null,
+        "eligible_roles": [0, 1, 2, 3],
+        "end_epoch": 677,
+        "submission_mode": 0,
+        "content_anchor": {
+          "url": "ipfs://QmcgfMGJFA3AT7jxaxRxyqpXWFaEwf9oY3uwb7NTKnECig",
+          "hash": "c54d68b9b957a8cd1fbfc5d5b6d39747ff0437b966c48c6ae28ff42d460e869b"
+        },
+        "linked_actions": [],
+        "valid": true,
+        "cancellation": null,
+        "source": "voting-center",
+        "closes_at": 1799099091,
+        "action_ref": "b00571244ed277b36ca18a5b9bfffb87e098e803600d199ea7885cfc0d1f7f37#0",
+        "action_title": "Withdraw  3,120,000 ada for Republic Integration: Wallet, & Token Management"
+      },
+      {
+        "tx_hash": "13bf1932d7000c3b4b22e7aba7bc5b68d76213f2a59dcf985d4fda05bb12f4a9",
+        "survey_index": 2,
+        "slot": 206394035,
+        "spec_version": 5,
+        "owner": {
+          "kind": 0,
+          "hash": "981a4b6f81918371e5f419efaba039555800bbce234e91318fb348f4"
+        },
+        "title": "Stakeholders view on gov action [2027 Net Change Limit (NCL) and Domain Spending Allocations]",
+        "description": "",
+        "owner_proven": true,
+        "invalid_reason": null,
+        "final": false,
+        "epoch": 675,
+        "status": "open",
+        "question_count": 1,
+        "question_types": [1],
+        "answers_received": 1,
+        "answers_counted": 1,
+        "drand_chain_hash": null,
+        "drand_round": null,
+        "padding_size": null,
+        "reveal_status": null,
+        "eligible_roles": [0, 1, 2, 3],
+        "end_epoch": 679,
+        "submission_mode": 0,
+        "content_anchor": {
+          "url": "ipfs://QmRLyjTNE1buc9Le2vwX4CdEb7AdtsLmyKBzFMEMYd2GDe",
+          "hash": "14209de7417086faebcb40438ee7352cf266174799aee530ce9094438c7a20df"
+        },
+        "linked_actions": [],
+        "valid": true,
+        "cancellation": null,
+        "source": "voting-center",
+        "closes_at": 1799963091,
+        "action_ref": "e37104e95d58b59fe229fbfb14316d15f4a1784b4d96f89fddeb911f81eab119#0",
+        "action_title": "2027 Net Change Limit (NCL) and Domain Spending Allocations"
+      },
+      {
+        "tx_hash": "0a8e0f0d9aab3ba80e29a7c67940331e0c3f93ea6c832feb1431db48f09c9d28",
+        "survey_index": 0,
+        "slot": 206485526,
+        "spec_version": 5,
+        "owner": {
+          "kind": 0,
+          "hash": "981a4b6f81918371e5f419efaba039555800bbce234e91318fb348f4"
+        },
+        "title": "Stakeholders view on gov action [REVISED PROPOSAL: Withdraw ₳1,917,224 for Mithril maintenance for Q1 2027.]",
+        "description": "",
+        "owner_proven": true,
+        "invalid_reason": null,
+        "final": false,
+        "epoch": 675,
+        "status": "open",
+        "question_count": 1,
+        "question_types": [1],
+        "answers_received": 1,
+        "answers_counted": 1,
+        "drand_chain_hash": null,
+        "drand_round": null,
+        "padding_size": null,
+        "reveal_status": null,
+        "eligible_roles": [0, 1, 2, 3],
+        "end_epoch": 682,
+        "submission_mode": 0,
+        "content_anchor": {
+          "url": "ipfs://Qmac4f9wxsF87VGyL6AZ5cE3GZmfLGRNty689zTjeXXjSB",
+          "hash": "a5b1162440bce0ea674c81b0625697732a311b12b7dccec31d48b50df16a8bb1"
+        },
+        "linked_actions": [],
+        "valid": true,
+        "cancellation": null,
+        "source": "voting-center",
+        "closes_at": 1801259091,
+        "action_ref": "3792d77e877afd9f84851f4465844a3951a55bb55029cbc9b41507b991986ced#0",
+        "action_title": "REVISED PROPOSAL: Withdraw ₳1,917,224 for Mithril maintenance for Q1 2027."
+      },
+      {
+        "tx_hash": "cda0571a25a54ed08ec59ec64618d6bcbe875c2c46c4b6130cea808bc28b0ce2",
+        "survey_index": 0,
+        "slot": 206398817,
+        "spec_version": 5,
+        "owner": {
+          "kind": 0,
+          "hash": "981a4b6f81918371e5f419efaba039555800bbce234e91318fb348f4"
+        },
+        "title": "Stakeholders view on gov action [Update the Constitution and Guardrails Script for Dijkstra Era Parameters]",
+        "description": "",
+        "owner_proven": true,
+        "invalid_reason": null,
+        "final": false,
+        "epoch": 675,
+        "status": "open",
+        "question_count": 1,
+        "question_types": [1],
+        "answers_received": 1,
+        "answers_counted": 1,
+        "drand_chain_hash": null,
+        "drand_round": null,
+        "padding_size": null,
+        "reveal_status": null,
+        "eligible_roles": [0, 1, 2, 3],
+        "end_epoch": 682,
+        "submission_mode": 0,
+        "content_anchor": {
+          "url": "ipfs://QmXj12JKzhZRDtnN93spPmcnvNGbhHgGVznq5Rta7SWS5e",
+          "hash": "536cdc437b62c6a7ff870a147ec3e7acc5e742dc1051e99094bdb3e52761decb"
+        },
+        "linked_actions": [],
+        "valid": true,
+        "cancellation": null,
+        "source": "voting-center",
+        "closes_at": 1801259091,
+        "action_ref": "e203be1fda7a2fa1899c43535b5b5dcc6a4fa168cd73019bb82f5e319ae91655#0",
+        "action_title": "Update the Constitution and Guardrails Script for Dijkstra Era Parameters"
+      },
+      {
+        "tx_hash": "fe8c213b909cb5616dd3efff1b044b31b26a0b4ff16e7a854abf52d52eb49bb4",
+        "survey_index": 0,
+        "slot": 190512850,
+        "spec_version": 4,
+        "owner": null,
+        "title": null,
+        "description": null,
+        "owner_proven": false,
+        "invalid_reason": "unsupported_version",
+        "final": true,
+        "epoch": 638,
+        "status": "unsupported",
+        "question_count": 0,
+        "question_types": [],
+        "answers_received": 0,
+        "answers_counted": 0,
+        "drand_chain_hash": null,
+        "drand_round": null,
+        "padding_size": null,
+        "reveal_status": null,
+        "eligible_roles": null,
+        "end_epoch": null,
+        "submission_mode": null,
+        "content_anchor": null,
+        "linked_actions": [],
+        "valid": false,
+        "cancellation": null,
+        "source": "cip179",
+        "closes_at": null
+      },
+      {
+        "tx_hash": "5996af5877efd4279cfdf58d650f5d453a4fe8927518f312464f307c8312649c",
+        "survey_index": 0,
+        "slot": 190506922,
+        "spec_version": null,
+        "owner": null,
+        "title": null,
+        "description": null,
+        "owner_proven": false,
+        "invalid_reason": "malformed",
+        "final": true,
+        "epoch": 638,
+        "status": "unsupported",
+        "question_count": 0,
+        "question_types": [],
+        "answers_received": 0,
+        "answers_counted": 0,
+        "drand_chain_hash": null,
+        "drand_round": null,
+        "padding_size": null,
+        "reveal_status": null,
+        "eligible_roles": null,
+        "end_epoch": null,
+        "submission_mode": null,
+        "content_anchor": null,
+        "linked_actions": [],
+        "valid": false,
+        "cancellation": null,
+        "source": "cip179",
+        "closes_at": null
+      },
+      {
+        "tx_hash": "6a37c5e106a37640198790fcb7266cd52774705c7b7db12273637709533b8c5f",
+        "survey_index": 0,
+        "slot": 190197201,
+        "spec_version": null,
+        "owner": null,
+        "title": null,
+        "description": null,
+        "owner_proven": false,
+        "invalid_reason": "malformed",
+        "final": true,
+        "epoch": 637,
+        "status": "unsupported",
+        "question_count": 0,
+        "question_types": [],
+        "answers_received": 0,
+        "answers_counted": 0,
+        "drand_chain_hash": null,
+        "drand_round": null,
+        "padding_size": null,
+        "reveal_status": null,
+        "eligible_roles": null,
+        "end_epoch": null,
+        "submission_mode": null,
+        "content_anchor": null,
+        "linked_actions": [],
+        "valid": false,
+        "cancellation": null,
+        "source": "cip179",
+        "closes_at": null
+      }
+    ],
+    "slot": 206715210,
+    "epoch": 676,
+    "freshness": "current",
+    "next_cursor": null
+  },
+  "platformPoll": {
+    "detail": {
+      "data": {
+        "tx_hash": "13bf1932d7000c3b4b22e7aba7bc5b68d76213f2a59dcf985d4fda05bb12f4a9",
+        "survey_index": 1,
+        "slot": 206394035,
+        "spec_version": 5,
+        "owner": {
+          "kind": 0,
+          "hash": "981a4b6f81918371e5f419efaba039555800bbce234e91318fb348f4"
+        },
+        "title": "Stakeholders view on gov action [Withdraw ₳2,317,500 for Mithril Protocol continuous development and maintenance]",
+        "description": "",
+        "owner_proven": true,
+        "invalid_reason": null,
+        "final": false,
+        "epoch": 675,
+        "status": "open",
+        "question_count": 1,
+        "question_types": [1],
+        "answers_received": 1,
+        "answers_counted": 1,
+        "drand_chain_hash": null,
+        "drand_round": null,
+        "padding_size": null,
+        "reveal_status": null,
+        "eligible_roles": [0, 1, 2, 3],
+        "end_epoch": 677,
+        "submission_mode": 0,
+        "content_anchor": {
+          "url": "ipfs://QmPZ2B7Df3D24gprBMpvc4QBfMzKAWffvBwK2WXgVhcMNZ",
+          "hash": "14bdbd36a95b76857b48e64e3ca33111029e25f1289af602ce6b6b86000ed21f"
+        },
+        "linked_actions": [],
+        "valid": true,
+        "cancellation": null,
+        "questions": [
+          {
+            "question_index": 0,
+            "type_tag": 1,
+            "required": true,
+            "options": null,
+            "option_count": 3,
+            "prompt": "",
+            "spec": { "optionCount": 3, "required": true, "tag": 1 }
+          }
+        ],
+        "source": "voting-center",
+        "action_ref": "0d9a034453e6629bec902c7415452bdd65425d1fb33196dbda1d26b28bfa7955#0",
+        "action_title": "Withdraw ₳2,317,500 for Mithril Protocol continuous development and maintenance",
+        "closes_at": 1799099091,
+        "owner_name": "1694.io Voting Center"
+      },
+      "slot": 206715356,
+      "epoch": 676,
+      "freshness": "current"
+    },
+    "tally": {
+      "data": {
+        "phase": "provisional",
+        "answers_received": 1,
+        "answers_counted": 1,
+        "replaced": 0,
+        "exclusion_counts": {},
+        "roles": [
+          {
+            "role": 0,
+            "answered": 0,
+            "sealed_answers_received": 0,
+            "questions": [
+              {
+                "question_index": 0,
+                "type_tag": 1,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "option_counts": {} }
+              }
+            ]
+          },
+          {
+            "role": 1,
+            "answered": 0,
+            "sealed_answers_received": 0,
+            "questions": [
+              {
+                "question_index": 0,
+                "type_tag": 1,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "option_counts": {} }
+              }
+            ]
+          },
+          {
+            "role": 2,
+            "answered": 0,
+            "sealed_answers_received": 0,
+            "questions": [
+              {
+                "question_index": 0,
+                "type_tag": 1,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "option_counts": {} }
+              }
+            ]
+          },
+          {
+            "role": 3,
+            "answered": 1,
+            "sealed_answers_received": 0,
+            "questions": [
+              {
+                "question_index": 0,
+                "type_tag": 1,
+                "answered": 1,
+                "abstain": 0,
+                "figures": { "option_counts": { "1": 1 } }
+              }
+            ]
+          }
+        ]
+      },
+      "slot": 206715356,
+      "epoch": 676,
+      "freshness": "current"
+    },
+    "presentation": {
+      "status": "verified",
+      "document": {
+        "specVersion": 5,
+        "kind": "cardano-survey-presentation",
+        "governanceActionId": "0d9a034453e6629bec902c7415452bdd65425d1fb33196dbda1d26b28bfa7955#0",
+        "title": "Voting Center signal for 0d9a034453e6629bec902c7415452bdd65425d1fb33196dbda1d26b28bfa7955#0",
+        "description": "Signal your position on this Cardano governance action.",
+        "questions": [
+          {
+            "prompt": "What is your position on this governance action?",
+            "options": ["Yes", "No", "Abstain"]
+          }
+        ]
+      }
+    }
+  },
+  "netChangeLimit": {
+    "detail": {
+      "data": {
+        "tx_hash": "afa7f6784d86596ab6b08893ec3642271bf9542ef43e4955e8b7d649ba0b9b93",
+        "survey_index": 0,
+        "slot": 205767852,
+        "spec_version": 5,
+        "owner": {
+          "kind": 0,
+          "hash": "c08e569c82fdddd18c323d0a3ec2586c90c116641662103901d86bc4"
+        },
+        "title": "2027 Net Change Limit: categories and amounts",
+        "description": "Community input for a revised 2027 Net Change Limit (NCL) covering 12 months (epoch 683 through 755). Answer question 1 or question 2, not both. In question 1 your total NCL is the sum of your category amounts. Use the response rationale for comments or to suggest other categories.",
+        "owner_proven": true,
+        "invalid_reason": null,
+        "final": true,
+        "epoch": 673,
+        "status": "closed",
+        "question_count": 2,
+        "question_types": [6, 4],
+        "answers_received": 6,
+        "answers_counted": 4,
+        "drand_chain_hash": null,
+        "drand_round": null,
+        "padding_size": null,
+        "reveal_status": null,
+        "eligible_roles": [0],
+        "end_epoch": 675,
+        "submission_mode": 0,
+        "content_anchor": null,
+        "linked_actions": [],
+        "valid": true,
+        "cancellation": null,
+        "questions": [
+          {
+            "question_index": 0,
+            "type_tag": 6,
+            "required": false,
+            "options": [
+              "Adoption & Ecosystem Growth",
+              "Core Development & Maintenance",
+              "Marketing, Analysts & Events",
+              "Open Contributions",
+              "Governance Coordination",
+              "Applied Research",
+              "Developer Support"
+            ],
+            "option_count": 7,
+            "prompt": "If you support an NCL split into categories: enter an amount in million ada for every category. Enter 0 to drop a category.",
+            "spec": {
+              "optionCount": 7,
+              "requireAll": true,
+              "required": false,
+              "scale": {
+                "kind": "numeric",
+                "max": 500,
+                "min": 0,
+                "step": null
+              },
+              "tag": 6
+            }
+          },
+          {
+            "question_index": 1,
+            "type_tag": 4,
+            "required": false,
+            "options": null,
+            "option_count": null,
+            "prompt": "If you do not support categories: what should the total NCL be, in million ada?",
+            "spec": {
+              "max": 1000,
+              "min": 0,
+              "required": false,
+              "step": 10,
+              "tag": 4
+            }
+          }
+        ],
+        "source": "cip179",
+        "closes_at": 1798235091,
+        "owner_name": null
+      },
+      "slot": 206715356,
+      "epoch": 676,
+      "freshness": "current"
+    },
+    "tally": {
+      "data": {
+        "phase": "final",
+        "answers_received": 6,
+        "answers_counted": 4,
+        "replaced": 0,
+        "exclusion_counts": { "role_not_held": 2 },
+        "roles": [
+          {
+            "role": 0,
+            "answered": 4,
+            "sealed_answers_received": 0,
+            "questions": [
+              {
+                "question_index": 0,
+                "type_tag": 6,
+                "answered": 3,
+                "abstain": 1,
+                "figures": {
+                  "options": {
+                    "0": {
+                      "count": 3,
+                      "summary": { "mean": 136.66666666666666 }
+                    },
+                    "1": {
+                      "count": 3,
+                      "summary": { "mean": 128.33333333333334 }
+                    },
+                    "2": {
+                      "count": 3,
+                      "summary": { "mean": 27.666666666666668 }
+                    },
+                    "3": { "count": 3, "summary": { "mean": 10 } },
+                    "4": {
+                      "count": 3,
+                      "summary": { "mean": 22.666666666666668 }
+                    },
+                    "5": {
+                      "count": 3,
+                      "summary": { "mean": 18.333333333333332 }
+                    },
+                    "6": {
+                      "count": 3,
+                      "summary": { "mean": 49.666666666666664 }
+                    }
+                  }
+                }
+              },
+              {
+                "question_index": 1,
+                "type_tag": 4,
+                "answered": 1,
+                "abstain": 3,
+                "figures": {
+                  "count": 1,
+                  "highest": 270,
+                  "lowest": 270,
+                  "median": "270",
+                  "q1": "270",
+                  "q3": "270"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "slot": 206715356,
+      "epoch": 676,
+      "freshness": "current"
+    }
+  },
+  "heatmap": {
+    "detail": {
+      "data": {
+        "tx_hash": "76578db26162d3f856e282fd58378285f322170fbd237c61ad314fa8476b4459",
+        "survey_index": 0,
+        "slot": 203616853,
+        "spec_version": 5,
+        "owner": {
+          "kind": 0,
+          "hash": "e0b68e229f9c043ab610067ed7f3c6d662b8f3c6bb4ec452c11f6411"
+        },
+        "title": "Heatmap 2027: Cardano treasury priorities (non-binding)",
+        "description": "DReps rank the objectives they want treasury funds to serve in 2027, then the work items for each objective. Non-binding. Not a governance action. It funds nothing and endorses no team or budget. Any team may cite the public results in its own proposal.",
+        "owner_proven": true,
+        "invalid_reason": null,
+        "final": false,
+        "epoch": 668,
+        "status": "open",
+        "question_count": 24,
+        "question_types": [
+          3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 2, 1, 1, 5, 6
+        ],
+        "answers_received": 1,
+        "answers_counted": 1,
+        "drand_chain_hash": null,
+        "drand_round": null,
+        "padding_size": null,
+        "reveal_status": null,
+        "eligible_roles": [0, 3],
+        "end_epoch": 676,
+        "submission_mode": 0,
+        "content_anchor": null,
+        "linked_actions": [],
+        "valid": true,
+        "cancellation": null,
+        "questions": [
+          {
+            "question_index": 0,
+            "type_tag": 3,
+            "required": false,
+            "options": [
+              "Keep Cardano running safely",
+              "More than one way to run Cardano",
+              "Faster transactions and more capacity",
+              "Better dApps and user experience",
+              "Adoption",
+              "Spend and govern the treasury well",
+              "Fair and affordable stake pool operation",
+              "Write-in (text in voter rationale)"
+            ],
+            "option_count": 8,
+            "prompt": "Rank the objectives you most want treasury funds to serve in 2027",
+            "spec": {
+              "maxRanked": 8,
+              "minRanked": 1,
+              "optionCount": 8,
+              "required": false,
+              "tag": 3
+            }
+          },
+          {
+            "question_index": 1,
+            "type_tag": 3,
+            "required": false,
+            "options": [
+              "Maintain the core node after current contracts end",
+              "Test network upgrades across nodes, wallets and tools",
+              "Keep bug bounties and incident response going",
+              "Continuously test Cardano against attacks",
+              "Protect network connections against attacks",
+              "Check that Cardano's software follows its written rules",
+              "Prepare Cardano for quantum-computing threats",
+              "Make block-producer selection harder to manipulate",
+              "Continue applied research after February 2027",
+              "Write-in (text in voter rationale)"
+            ],
+            "option_count": 10,
+            "prompt": "Rank the work items for: Keep Cardano running safely",
+            "spec": {
+              "maxRanked": 10,
+              "minRanked": 1,
+              "optionCount": 10,
+              "required": false,
+              "tag": 3
+            }
+          },
+          {
+            "question_index": 2,
+            "type_tag": 3,
+            "required": false,
+            "options": [
+              "Take independent nodes to full block production on mainnet",
+              "Check that all versions of Cardano software work together",
+              "A process that certifies a node as ready for mainnet",
+              "Complete public rules for building Cardano-compatible software",
+              "A full node that runs in a web browser",
+              "Make tested network software reusable",
+              "Write-in (text in voter rationale)"
+            ],
+            "option_count": 7,
+            "prompt": "Rank the work items for: More than one way to run Cardano",
+            "spec": {
+              "maxRanked": 7,
+              "minRanked": 1,
+              "optionCount": 7,
+              "required": false,
+              "tag": 3
+            }
+          },
+          {
+            "question_index": 3,
+            "type_tag": 3,
+            "required": false,
+            "options": [
+              "Gradually increase capacity after the first Leios release",
+              "Design the next, higher-throughput version of Leios",
+              "Faster block, vote and transaction delivery between nodes",
+              "Faster block validation",
+              "Support and improve faster payment confirmation",
+              "Research confirmation times of a few seconds",
+              "An optional priority fee when the chain is busy",
+              "Reduce transaction censorship and study unfair ordering",
+              "Launch and maintain faster networks connected to Cardano",
+              "Write-in (text in voter rationale)"
+            ],
+            "option_count": 10,
+            "prompt": "Rank the work items for: Faster transactions and more capacity",
+            "spec": {
+              "maxRanked": 10,
+              "minRanked": 1,
+              "optionCount": 10,
+              "required": false,
+              "tag": 3
+            }
+          },
+          {
+            "question_index": 4,
+            "type_tag": 3,
+            "required": false,
+            "options": [
+              "An optimistic rollup that settles on Cardano",
+              "A zero-knowledge rollup that settles on Cardano",
+              "Maintain Hydra for fast group transactions",
+              "A fast network for trading and financial apps",
+              "Lower-cost data publishing for connected networks",
+              "Write-in (text in voter rationale)"
+            ],
+            "option_count": 6,
+            "prompt": "Rank the work items for: Launch and maintain faster networks connected to Cardano",
+            "spec": {
+              "maxRanked": 6,
+              "minRanked": 1,
+              "optionCount": 6,
+              "required": false,
+              "tag": 3
+            }
+          },
+          {
+            "question_index": 5,
+            "type_tag": 3,
+            "required": false,
+            "options": [
+              "Maintain Plutus after May 2027, and make contracts cheaper",
+              "Add payment-checking and account features for apps",
+              "Let services compete to complete users' transactions",
+              "Cheaper zero-knowledge proof checks on-chain",
+              "Keep free blockchain data services available",
+              "Maintain the shared tools developers rely on",
+              "Bring in more developers after the current programme",
+              "Better tools for testing and debugging apps",
+              "Catch smart-contract bugs before users lose money",
+              "Maintain Mithril for faster startup and data verification",
+              "Fees in other tokens beyond the first release",
+              "Wallets without seed phrases",
+              "Wallets show in plain words what a transaction does",
+              "Keep wallets maintained after current contracts",
+              "Write-in (text in voter rationale)"
+            ],
+            "option_count": 15,
+            "prompt": "Rank the work items for: Better dApps and user experience",
+            "spec": {
+              "maxRanked": 15,
+              "minRanked": 1,
+              "optionCount": 15,
+              "required": false,
+              "tag": 3
+            }
+          },
+          {
+            "question_index": 6,
+            "type_tag": 3,
+            "required": false,
+            "options": [
+              "Let contracts validate incoming payments",
+              "Extend account payments to Cardano tokens",
+              "Write-in (text in voter rationale)"
+            ],
+            "option_count": 3,
+            "prompt": "Rank the work items for: Add payment-checking and account features for apps",
+            "spec": {
+              "maxRanked": 3,
+              "minRanked": 1,
+              "optionCount": 3,
+              "required": false,
+              "tag": 3
+            }
+          },
+          {
+            "question_index": 7,
+            "type_tag": 3,
+            "required": false,
+            "options": [
+              "Sign with passkeys",
+              "Wallet recovery, spending limits and temporary app access",
+              "Log in with an existing web account",
+              "Write-in (text in voter rationale)"
+            ],
+            "option_count": 4,
+            "prompt": "Rank the work items for: Wallets without seed phrases",
+            "spec": {
+              "maxRanked": 4,
+              "minRanked": 1,
+              "optionCount": 4,
+              "required": false,
+              "tag": 3
+            }
+          },
+          {
+            "question_index": 8,
+            "type_tag": 3,
+            "required": false,
+            "options": [
+              "Bring the largest dollar stablecoins to Cardano",
+              "Stablecoin liquidity after the current programme",
+              "Bring Bitcoin and its liquidity to Cardano",
+              "Connect Cardano to other chains",
+              "Keep shared DeFi infrastructure running after current contracts",
+              "Exchange listings and market making",
+              "Easier payments and conversion between crypto and everyday money",
+              "Real-world assets, enterprises and governments",
+              "Privacy and identity on Cardano",
+              "Use Midnight for private steps in Cardano dApps",
+              "New kinds of apps",
+              "Grow open grants beyond the current pilot",
+              "Pay builders for results",
+              "Marketing and events",
+              "Education in more languages",
+              "Write-in (text in voter rationale)"
+            ],
+            "option_count": 16,
+            "prompt": "Rank the work items for: Adoption",
+            "spec": {
+              "maxRanked": 16,
+              "minRanked": 1,
+              "optionCount": 16,
+              "required": false,
+              "tag": 3
+            }
+          },
+          {
+            "question_index": 9,
+            "type_tag": 3,
+            "required": false,
+            "options": [
+              "Programmes that attract Bitcoin to Cardano markets",
+              "A Bitcoin bridge with no single custodian",
+              "Write-in (text in voter rationale)"
+            ],
+            "option_count": 3,
+            "prompt": "Rank the work items for: Bring Bitcoin and its liquidity to Cardano",
+            "spec": {
+              "maxRanked": 3,
+              "minRanked": 1,
+              "optionCount": 3,
+              "required": false,
+              "tag": 3
+            }
+          },
+          {
+            "question_index": 10,
+            "type_tag": 3,
+            "required": false,
+            "options": [
+              "Connect Cardano to the Cosmos network of blockchains",
+              "Other bridges and cross-chain messaging",
+              "Let other blockchains verify Cardano activity",
+              "Write-in (text in voter rationale)"
+            ],
+            "option_count": 4,
+            "prompt": "Rank the work items for: Connect Cardano to other chains",
+            "spec": {
+              "maxRanked": 4,
+              "minRanked": 1,
+              "optionCount": 4,
+              "required": false,
+              "tag": 3
+            }
+          },
+          {
+            "question_index": 11,
+            "type_tag": 3,
+            "required": false,
+            "options": [
+              "Bonds, property and other real assets as tokens on Cardano",
+              "Pilots with businesses and public bodies",
+              "A business development team for enterprise deals",
+              "Write-in (text in voter rationale)"
+            ],
+            "option_count": 4,
+            "prompt": "Rank the work items for: Real-world assets, enterprises and governments",
+            "spec": {
+              "maxRanked": 4,
+              "minRanked": 1,
+              "optionCount": 4,
+              "required": false,
+              "tag": 3
+            }
+          },
+          {
+            "question_index": 12,
+            "type_tag": 3,
+            "required": false,
+            "options": [
+              "Payments and tools for AI agents",
+              "Tools and marketplaces for NFT and music creators",
+              "Tools for community savings groups",
+              "Write-in (text in voter rationale)"
+            ],
+            "option_count": 4,
+            "prompt": "Rank the work items for: New kinds of apps",
+            "spec": {
+              "maxRanked": 4,
+              "minRanked": 1,
+              "optionCount": 4,
+              "required": false,
+              "tag": 3
+            }
+          },
+          {
+            "question_index": 13,
+            "type_tag": 3,
+            "required": false,
+            "options": [
+              "A regular open grant round",
+              "Regional grant budgets managed locally",
+              "Emergency funding for apps people use",
+              "Write-in (text in voter rationale)"
+            ],
+            "option_count": 4,
+            "prompt": "Rank the work items for: Grow open grants beyond the current pilot",
+            "spec": {
+              "maxRanked": 4,
+              "minRanked": 1,
+              "optionCount": 4,
+              "required": false,
+              "tag": 3
+            }
+          },
+          {
+            "question_index": 14,
+            "type_tag": 3,
+            "required": false,
+            "options": [
+              "A shared presence at global events",
+              "One consistent message aimed at builders and founders",
+              "Write-in (text in voter rationale)"
+            ],
+            "option_count": 3,
+            "prompt": "Rank the work items for: Marketing and events",
+            "spec": {
+              "maxRanked": 3,
+              "minRanked": 1,
+              "optionCount": 3,
+              "required": false,
+              "tag": 3
+            }
+          },
+          {
+            "question_index": 15,
+            "type_tag": 3,
+            "required": false,
+            "options": [
+              "Continue independent expert reviews",
+              "Public tracking of what funded work delivered",
+              "Let the treasury hold stablecoins",
+              "Pay DReps and Constitutional Committee members",
+              "Better governance tools and wider participation",
+              "Fund governance coordination after mid-2027",
+              "Write-in (text in voter rationale)"
+            ],
+            "option_count": 7,
+            "prompt": "Rank the work items for: Spend and govern the treasury well",
+            "spec": {
+              "maxRanked": 7,
+              "minRanked": 1,
+              "optionCount": 7,
+              "required": false,
+              "tag": 3
+            }
+          },
+          {
+            "question_index": 16,
+            "type_tag": 3,
+            "required": false,
+            "options": [
+              "Maintain and improve governance websites",
+              "Holders record their own view on each governance action",
+              "Spread DRep voting power more widely",
+              "Write-in (text in voter rationale)"
+            ],
+            "option_count": 4,
+            "prompt": "Rank the work items for: Better governance tools and wider participation",
+            "spec": {
+              "maxRanked": 4,
+              "minRanked": 1,
+              "optionCount": 4,
+              "required": false,
+              "tag": 3
+            }
+          },
+          {
+            "question_index": 17,
+            "type_tag": 3,
+            "required": false,
+            "options": [
+              "Keep node hardware affordable as capacity grows",
+              "Reduce pool storage needs while preserving full history",
+              "Review the pool reward rules (k and pledge)",
+              "Better tools for pool operators",
+              "Faster setup for new computers joining Cardano",
+              "Let stake pools also validate partner chains",
+              "Let pools vote while keeping their master key offline",
+              "Write-in (text in voter rationale)"
+            ],
+            "option_count": 8,
+            "prompt": "Rank the work items for: Fair and affordable stake pool operation",
+            "spec": {
+              "maxRanked": 8,
+              "minRanked": 1,
+              "optionCount": 8,
+              "required": false,
+              "tag": 3
+            }
+          },
+          {
+            "question_index": 18,
+            "type_tag": 6,
+            "required": false,
+            "options": [
+              "Core Development & Maintenance",
+              "Applied Research",
+              "Developer Support",
+              "Marketing, Analysis & Events",
+              "Adoption & Ecosystem Growth",
+              "Governance Coordination",
+              "Open Contribution"
+            ],
+            "option_count": 7,
+            "prompt": "How much value per ada does spending in each domain give Cardano? Rate any",
+            "spec": {
+              "optionCount": 7,
+              "requireAll": false,
+              "required": false,
+              "scale": {
+                "kind": "labels",
+                "labels": ["Poor", "Fair", "Good", "Excellent"]
+              },
+              "tag": 6
+            }
+          },
+          {
+            "question_index": 19,
+            "type_tag": 2,
+            "required": false,
+            "options": [
+              "Core Development & Maintenance",
+              "Applied Research",
+              "Developer Support",
+              "Marketing, Analysis & Events",
+              "Adoption & Ecosystem Growth",
+              "Governance Coordination",
+              "Open Contribution"
+            ],
+            "option_count": 7,
+            "prompt": "The domains you don't know enough about to rate",
+            "spec": {
+              "maxSelections": 7,
+              "minSelections": 1,
+              "optionCount": 7,
+              "required": false,
+              "tag": 2
+            }
+          },
+          {
+            "question_index": 20,
+            "type_tag": 1,
+            "required": false,
+            "options": [
+              "Core Development & Maintenance",
+              "Applied Research",
+              "Developer Support",
+              "Marketing, Analysis & Events",
+              "Adoption & Ecosystem Growth",
+              "Governance Coordination",
+              "Open Contribution"
+            ],
+            "option_count": 7,
+            "prompt": "If 2027 withdrawals were 10% more than the last 12 months, which domain should get the extra?",
+            "spec": { "optionCount": 7, "required": false, "tag": 1 }
+          },
+          {
+            "question_index": 21,
+            "type_tag": 1,
+            "required": false,
+            "options": [
+              "Core Development & Maintenance",
+              "Applied Research",
+              "Developer Support",
+              "Marketing, Analysis & Events",
+              "Adoption & Ecosystem Growth",
+              "Governance Coordination",
+              "Open Contribution"
+            ],
+            "option_count": 7,
+            "prompt": "If 2027 withdrawals were 10% less than the last 12 months, which domain should be cut first?",
+            "spec": { "optionCount": 7, "required": false, "tag": 1 }
+          },
+          {
+            "question_index": 22,
+            "type_tag": 5,
+            "required": false,
+            "options": [
+              "Core Development & Maintenance",
+              "Applied Research",
+              "Developer Support",
+              "Marketing, Analysis & Events",
+              "Adoption & Ecosystem Growth",
+              "Governance Coordination",
+              "Open Contribution"
+            ],
+            "option_count": 7,
+            "prompt": "How would you split the withdrawals across Intersect's 2027 budget domains? In percent",
+            "spec": {
+              "budget": 100,
+              "optionCount": 7,
+              "required": false,
+              "tag": 5
+            }
+          },
+          {
+            "question_index": 23,
+            "type_tag": 6,
+            "required": false,
+            "options": [
+              "Agree yearly treasury objectives before proposals arrive",
+              "Set the spending limit first, for a full year",
+              "Vote separately on each proposed piece of work",
+              "Clear rules for treasury investments that seek a return",
+              "Fund more than one independent team for each core area",
+              "Spend slowly so the treasury lasts, even if growth is slower",
+              "Spend fast so Cardano grows, even if the treasury shrinks"
+            ],
+            "option_count": 7,
+            "prompt": "How should the 2027 treasury process work? Rate any of these rules",
+            "spec": {
+              "optionCount": 7,
+              "requireAll": false,
+              "required": false,
+              "scale": { "kind": "labels", "labels": ["Oppose", "Support"] },
+              "tag": 6
+            }
+          }
+        ],
+        "source": "cip179",
+        "closes_at": 1798667091,
+        "owner_name": null
+      },
+      "slot": 206715356,
+      "epoch": 676,
+      "freshness": "current"
+    },
+    "tally": {
+      "data": {
+        "phase": "provisional",
+        "answers_received": 1,
+        "answers_counted": 1,
+        "replaced": 0,
+        "exclusion_counts": {},
+        "roles": [
+          {
+            "role": 0,
+            "answered": 1,
+            "sealed_answers_received": 0,
+            "questions": [
+              {
+                "question_index": 0,
+                "type_tag": 3,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "first_preferences": { "0": 1 },
+                  "ranked_by": {
+                    "0": 1,
+                    "1": 1,
+                    "2": 1,
+                    "3": 1,
+                    "4": 1,
+                    "5": 1,
+                    "6": 1
+                  }
+                }
+              },
+              {
+                "question_index": 1,
+                "type_tag": 3,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "first_preferences": { "0": 1 },
+                  "ranked_by": {
+                    "0": 1,
+                    "1": 1,
+                    "2": 1,
+                    "3": 1,
+                    "4": 1,
+                    "5": 1,
+                    "6": 1,
+                    "7": 1,
+                    "8": 1
+                  }
+                }
+              },
+              {
+                "question_index": 2,
+                "type_tag": 3,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "first_preferences": { "0": 1 },
+                  "ranked_by": {
+                    "0": 1,
+                    "1": 1,
+                    "2": 1,
+                    "3": 1,
+                    "4": 1,
+                    "5": 1
+                  }
+                }
+              },
+              {
+                "question_index": 3,
+                "type_tag": 3,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "first_preferences": { "4": 1 },
+                  "ranked_by": {
+                    "0": 1,
+                    "1": 1,
+                    "2": 1,
+                    "3": 1,
+                    "4": 1,
+                    "5": 1,
+                    "6": 1,
+                    "7": 1,
+                    "8": 1
+                  }
+                }
+              },
+              {
+                "question_index": 4,
+                "type_tag": 3,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "first_preferences": { "3": 1 },
+                  "ranked_by": { "0": 1, "1": 1, "2": 1, "3": 1, "4": 1 }
+                }
+              },
+              {
+                "question_index": 5,
+                "type_tag": 3,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "first_preferences": { "0": 1 },
+                  "ranked_by": {
+                    "0": 1,
+                    "1": 1,
+                    "2": 1,
+                    "3": 1,
+                    "4": 1,
+                    "5": 1,
+                    "6": 1,
+                    "7": 1,
+                    "8": 1,
+                    "9": 1,
+                    "10": 1,
+                    "11": 1,
+                    "12": 1,
+                    "13": 1
+                  }
+                }
+              },
+              {
+                "question_index": 6,
+                "type_tag": 3,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "first_preferences": { "1": 1 },
+                  "ranked_by": { "0": 1, "1": 1 }
+                }
+              },
+              {
+                "question_index": 7,
+                "type_tag": 3,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "first_preferences": { "1": 1 },
+                  "ranked_by": { "0": 1, "1": 1, "2": 1 }
+                }
+              },
+              {
+                "question_index": 8,
+                "type_tag": 3,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "first_preferences": { "1": 1 },
+                  "ranked_by": {
+                    "0": 1,
+                    "1": 1,
+                    "2": 1,
+                    "3": 1,
+                    "4": 1,
+                    "5": 1,
+                    "6": 1,
+                    "7": 1,
+                    "8": 1,
+                    "9": 1,
+                    "10": 1,
+                    "11": 1,
+                    "12": 1,
+                    "13": 1,
+                    "14": 1
+                  }
+                }
+              },
+              {
+                "question_index": 9,
+                "type_tag": 3,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "first_preferences": { "0": 1 },
+                  "ranked_by": { "0": 1, "1": 1 }
+                }
+              },
+              {
+                "question_index": 10,
+                "type_tag": 3,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "first_preferences": { "2": 1 },
+                  "ranked_by": { "0": 1, "1": 1, "2": 1 }
+                }
+              },
+              {
+                "question_index": 11,
+                "type_tag": 3,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "first_preferences": { "0": 1 },
+                  "ranked_by": { "0": 1, "1": 1, "2": 1 }
+                }
+              },
+              {
+                "question_index": 12,
+                "type_tag": 3,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "first_preferences": { "0": 1 },
+                  "ranked_by": { "0": 1, "1": 1, "2": 1 }
+                }
+              },
+              {
+                "question_index": 13,
+                "type_tag": 3,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "first_preferences": { "1": 1 },
+                  "ranked_by": { "0": 1, "1": 1, "2": 1 }
+                }
+              },
+              {
+                "question_index": 14,
+                "type_tag": 3,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "first_preferences": { "0": 1 },
+                  "ranked_by": { "0": 1, "1": 1 }
+                }
+              },
+              {
+                "question_index": 15,
+                "type_tag": 3,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "first_preferences": { "4": 1 },
+                  "ranked_by": {
+                    "0": 1,
+                    "1": 1,
+                    "2": 1,
+                    "3": 1,
+                    "4": 1,
+                    "5": 1
+                  }
+                }
+              },
+              {
+                "question_index": 16,
+                "type_tag": 3,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "first_preferences": { "1": 1 },
+                  "ranked_by": { "0": 1, "1": 1, "2": 1 }
+                }
+              },
+              {
+                "question_index": 17,
+                "type_tag": 3,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "first_preferences": { "0": 1 },
+                  "ranked_by": {
+                    "0": 1,
+                    "1": 1,
+                    "2": 1,
+                    "3": 1,
+                    "4": 1,
+                    "5": 1,
+                    "6": 1
+                  }
+                }
+              },
+              {
+                "question_index": 18,
+                "type_tag": 6,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "options": {
+                    "0": { "count": 1, "summary": { "median_level": 3 } },
+                    "1": { "count": 1, "summary": { "median_level": 1 } },
+                    "2": { "count": 1, "summary": { "median_level": 2 } },
+                    "3": { "count": 1, "summary": { "median_level": 3 } },
+                    "4": { "count": 1, "summary": { "median_level": 3 } },
+                    "5": { "count": 1, "summary": { "median_level": 2 } },
+                    "6": { "count": 1, "summary": { "median_level": 2 } }
+                  }
+                }
+              },
+              {
+                "question_index": 19,
+                "type_tag": 2,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "none_selected": 0,
+                  "option_counts": { "1": 1, "3": 1, "4": 1 }
+                }
+              },
+              {
+                "question_index": 20,
+                "type_tag": 1,
+                "answered": 1,
+                "abstain": 0,
+                "figures": { "option_counts": { "3": 1 } }
+              },
+              {
+                "question_index": 21,
+                "type_tag": 1,
+                "answered": 1,
+                "abstain": 0,
+                "figures": { "option_counts": { "1": 1 } }
+              },
+              {
+                "question_index": 22,
+                "type_tag": 5,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "givers": { "0": 1, "2": 1, "3": 1, "4": 1, "5": 1, "6": 1 },
+                  "points_total": {
+                    "0": 22,
+                    "2": 15,
+                    "3": 25,
+                    "4": 18,
+                    "5": 10,
+                    "6": 10
+                  }
+                }
+              },
+              {
+                "question_index": 23,
+                "type_tag": 6,
+                "answered": 1,
+                "abstain": 0,
+                "figures": {
+                  "options": {
+                    "0": { "count": 1, "summary": { "median_level": 1 } },
+                    "1": { "count": 1, "summary": { "median_level": 0 } },
+                    "2": { "count": 1, "summary": { "median_level": 1 } },
+                    "3": { "count": 1, "summary": { "median_level": 1 } },
+                    "4": { "count": 1, "summary": { "median_level": 1 } },
+                    "5": { "count": 1, "summary": { "median_level": 0 } },
+                    "6": { "count": 1, "summary": { "median_level": 1 } }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "role": 3,
+            "answered": 0,
+            "sealed_answers_received": 0,
+            "questions": [
+              {
+                "question_index": 0,
+                "type_tag": 3,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "first_preferences": {}, "ranked_by": {} }
+              },
+              {
+                "question_index": 1,
+                "type_tag": 3,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "first_preferences": {}, "ranked_by": {} }
+              },
+              {
+                "question_index": 2,
+                "type_tag": 3,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "first_preferences": {}, "ranked_by": {} }
+              },
+              {
+                "question_index": 3,
+                "type_tag": 3,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "first_preferences": {}, "ranked_by": {} }
+              },
+              {
+                "question_index": 4,
+                "type_tag": 3,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "first_preferences": {}, "ranked_by": {} }
+              },
+              {
+                "question_index": 5,
+                "type_tag": 3,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "first_preferences": {}, "ranked_by": {} }
+              },
+              {
+                "question_index": 6,
+                "type_tag": 3,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "first_preferences": {}, "ranked_by": {} }
+              },
+              {
+                "question_index": 7,
+                "type_tag": 3,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "first_preferences": {}, "ranked_by": {} }
+              },
+              {
+                "question_index": 8,
+                "type_tag": 3,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "first_preferences": {}, "ranked_by": {} }
+              },
+              {
+                "question_index": 9,
+                "type_tag": 3,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "first_preferences": {}, "ranked_by": {} }
+              },
+              {
+                "question_index": 10,
+                "type_tag": 3,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "first_preferences": {}, "ranked_by": {} }
+              },
+              {
+                "question_index": 11,
+                "type_tag": 3,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "first_preferences": {}, "ranked_by": {} }
+              },
+              {
+                "question_index": 12,
+                "type_tag": 3,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "first_preferences": {}, "ranked_by": {} }
+              },
+              {
+                "question_index": 13,
+                "type_tag": 3,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "first_preferences": {}, "ranked_by": {} }
+              },
+              {
+                "question_index": 14,
+                "type_tag": 3,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "first_preferences": {}, "ranked_by": {} }
+              },
+              {
+                "question_index": 15,
+                "type_tag": 3,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "first_preferences": {}, "ranked_by": {} }
+              },
+              {
+                "question_index": 16,
+                "type_tag": 3,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "first_preferences": {}, "ranked_by": {} }
+              },
+              {
+                "question_index": 17,
+                "type_tag": 3,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "first_preferences": {}, "ranked_by": {} }
+              },
+              {
+                "question_index": 18,
+                "type_tag": 6,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "options": {} }
+              },
+              {
+                "question_index": 19,
+                "type_tag": 2,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "none_selected": 0, "option_counts": {} }
+              },
+              {
+                "question_index": 20,
+                "type_tag": 1,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "option_counts": {} }
+              },
+              {
+                "question_index": 21,
+                "type_tag": 1,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "option_counts": {} }
+              },
+              {
+                "question_index": 22,
+                "type_tag": 5,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "givers": {}, "points_total": {} }
+              },
+              {
+                "question_index": 23,
+                "type_tag": 6,
+                "answered": 0,
+                "abstain": 0,
+                "figures": { "options": {} }
+              }
+            ]
+          }
+        ]
+      },
+      "slot": 206715356,
+      "epoch": 676,
+      "freshness": "current"
+    }
+  },
+  "oldVersion": {
+    "detail": {
+      "data": {
+        "tx_hash": "fe8c213b909cb5616dd3efff1b044b31b26a0b4ff16e7a854abf52d52eb49bb4",
+        "survey_index": 0,
+        "slot": 190512850,
+        "spec_version": 4,
+        "owner": null,
+        "title": null,
+        "description": null,
+        "owner_proven": false,
+        "invalid_reason": "unsupported_version",
+        "final": true,
+        "epoch": 638,
+        "status": "unsupported",
+        "question_count": 0,
+        "question_types": [],
+        "answers_received": 0,
+        "answers_counted": 0,
+        "drand_chain_hash": null,
+        "drand_round": null,
+        "padding_size": null,
+        "reveal_status": null,
+        "eligible_roles": null,
+        "end_epoch": null,
+        "submission_mode": null,
+        "content_anchor": null,
+        "linked_actions": [],
+        "valid": false,
+        "cancellation": null,
+        "questions": [],
+        "source": "cip179",
+        "closes_at": null,
+        "owner_name": null
+      },
+      "slot": 206715356,
+      "epoch": 676,
+      "freshness": "current"
+    }
+  },
+  "openedSeal": {
+    "detail": {
+      "data": {
+        "tx_hash": "e34f46df3410f1e21e25067076fd3129a254c49afee7e3cec8185b3cd42e28b8",
+        "survey_index": 0,
+        "slot": 118914510,
+        "spec_version": 5,
+        "owner": {
+          "kind": 0,
+          "hash": "5dd37e2fcd78fef83200d645ca4ce6e3052c39c9ffe0456dd27e7727"
+        },
+        "title": "V5 sealed survey",
+        "description": "",
+        "owner_proven": true,
+        "invalid_reason": null,
+        "final": true,
+        "epoch": 1376,
+        "status": "closed",
+        "question_count": 1,
+        "question_types": [1],
+        "answers_received": 2,
+        "answers_counted": 2,
+        "drand_chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+        "drand_round": 30970652,
+        "padding_size": 5,
+        "reveal_status": "opened",
+        "eligible_roles": [3],
+        "end_epoch": 1377,
+        "submission_mode": 1,
+        "content_anchor": null,
+        "linked_actions": [],
+        "valid": true,
+        "cancellation": null,
+        "questions": [
+          {
+            "question_index": 0,
+            "type_tag": 1,
+            "required": false,
+            "options": ["alpha", "beta"],
+            "option_count": 2,
+            "prompt": "Choose between these options",
+            "spec": { "optionCount": 2, "required": false, "tag": 1 }
+          }
+        ],
+        "source": "cip179",
+        "closes_at": 1785715200,
+        "owner_name": null
+      },
+      "slot": 131626354,
+      "epoch": 1523,
+      "freshness": "current"
+    },
+    "tally": {
+      "data": {
+        "phase": "final",
+        "answers_received": 2,
+        "answers_counted": 2,
+        "replaced": 0,
+        "exclusion_counts": {},
+        "roles": [
+          {
+            "role": 3,
+            "answered": 2,
+            "sealed_answers_received": 0,
+            "questions": [
+              {
+                "question_index": 0,
+                "type_tag": 1,
+                "answered": 2,
+                "abstain": 0,
+                "figures": { "option_counts": { "0": 1, "1": 1 } }
+              }
+            ]
+          }
+        ]
+      },
+      "slot": 131626354,
+      "epoch": 1523,
+      "freshness": "current"
+    }
+  }
+}

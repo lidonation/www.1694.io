@@ -8,6 +8,7 @@ import { createPulseBrowserFixture } from "../frontend/scripts/pulse-browser-fix
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { once } from "node:events";
+import { createConstitutionFixture } from "../frontend/scripts/constitution-fixture.mjs";
 import { decisionFixtureResponse } from "../frontend/scripts/decision-fixture.mjs";
 import { proposalFrameFixtureResponse } from "../frontend/scripts/proposal-frame-fixture.mjs";
 import { surveyStatesFixtureResponse } from "../frontend/scripts/survey-states-fixture.mjs";
@@ -56,6 +57,7 @@ export async function startArchiveFixture(origin) {
       "utf8",
     ),
   );
+  const constitutionFixture = createConstitutionFixture("preview");
   const directory = JSON.parse(
     await readFile(
       new URL(
@@ -405,6 +407,23 @@ export async function startArchiveFixture(origin) {
       if (listed && id !== actionFixture.record.id)
         record = { ...actionFixture.record, id, title: listed.title, type: listed.type };
       response.end(JSON.stringify(record));
+      return;
+    }
+    // Real comments, so a page that starts to send them in its HTML is noticed.
+    const seoComments = {
+      "/comments/1/note": seo.comments.note,
+      "/actions-proposals/20/comments": seo.comments.proposal,
+    }[path.pathname];
+    if (publicSeo && request.method === "GET" && seoComments) {
+      response.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+      response.end(JSON.stringify(seoComments));
+      return;
+    }
+    const constitution =
+      publicSeo && request.method === "GET" && constitutionFixture(path);
+    if (constitution) {
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(JSON.stringify(constitution));
       return;
     }
     if (publicSeo && request.method === "GET" && path.pathname === "/dreps") {

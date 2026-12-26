@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Added
+
+- The tools at `api.1694.io/mcp` have a limit of 20 requests in 10 seconds for each client, with the time to wait in the answer, and a call ends after 20 seconds. Operators can turn them on or off without a deploy, with the `mcp-server` setting: on in Preview, off in production. Calls, errors and time are counted for each tool, and nothing a client sends is kept (#859)
+- An AI agent in the browser can take the person to the page of a DRep, governance action, budget proposal, survey, entity, MBO, note or voter, in the language they are reading. It cannot open any other address, and with unsaved changes the usual warning comes first (#856)
+- AI agents outside a browser, such as Claude or a code editor, can use the 1694.io tools at `api.1694.io/mcp`, without signing in. They read public data only and get the same answers as in the browser (#858)
+- AI agents can quote the constitution in force word for word, read the CIP-1694 discussion, follow recent governance activity, and get the headline figures of each analytics page and of the 1694.io project. Delegators are never named, and a figure that is not available is never given as zero (#855)
+- AI agents can look up one voter by stake address: which DRep it delegates to now and its latest four choices. Voters cannot be listed or searched, and the balance is not shown (#854)
+- AI agents can list governance actions, read one with its epochs and votes, and see who voted on it and why (#849)
+- AI agents can list the funded entities, read one with its awards, proposals, Catalyst funding and public record, and read a funding group with the figures of a round. Claims, managers and wallets are not shown (#852)
+- AI agents can list surveys and read one, with what each role answered and whether the results are final, partial or still sealed. They can also read the notes that DReps share with everyone; private and delegator-only notes are never given (#853)
+- AI agents can list the budget proposals and grants of a funding round and read one, with the DRep poll or ballot result, the number of comments and the age of the data. Voters are not listed (#851)
+- Operators can turn the browser agent tools on or off without a deploy, with the `agent-tools` setting. It is on in Preview and off in production. While it is on, pages send the token that enables WebMCP in Chrome (#847)
+
+### Changed
+
+- The CIP-1694 page tells search engines who wrote the comments it opens with, when, and where the original is on GitHub. Note responses and budget proposal comments are not included, because they load after the page (#832)
+- The constitution page tells search engines which version it shows, where the original is and whether the ledger confirms that it is in force. A comparison, or a text that could not be read or does not match its hash, publishes nothing (#833)
+- The page of a public DRep note tells search engines it is an article by that DRep, with its title, publication and edit dates, language and tags. A note for delegators or only its author publishes nothing (#831)
+- A note's own page shows the date it was published, as the public notes list does. It showed the date it was first saved, which is earlier for a note that began as "Only me" (#831)
+- A note that began as "Only me" no longer says "Edited" on its own page or in the public notes list just because it was shared. AI agents are not told that it was edited either (#831)
+- A note's own page shows each tag once and no empty tags, as the lists of notes do (#831)
+- The page of a survey tells search engines what it asks, with its title, description, questions and closing time. Options and answers are never included, and a survey that is invalid or could not be read publishes nothing (#830)
+
+### Fixed
+
+- A program on Cloudflare Workers can no longer get around the limits for each visitor by inventing an address, and is no longer refused because of its own. This covers `/mcp` and, where the proxies are configured, feedback, entity disputes, translation sign-up and handle lookups (#859)
+- The constitution page shows the text of a version that has no number yet, such as the one in force on Preview. It said that the text could not be loaded (#833)
+- The API answers 400 for a mistyped voter ID or a stake address of another network, and 503 when the chain data cannot be read, in place of 500 or "not found". The voter page then says "Voter not found" and no longer offers a retry that cannot help (#854)
+- Vote rationales in the CIP-136 format show their text on the site, instead of saying that the file could not be loaded (#849)
+- Opening many pages of treasury-funded entities at the same time no longer uses up the API's database connections, which could stop the API from answering
+- A request that waits more than 10 seconds for a database connection now fails, so the API can recover by itself when all connections are in use
+
 ## [v2.51.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.51.0) 2026-12-26
 
 ### Added
@@ -31,6 +63,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Governance Pulse finds a DRep's notes by either form of its ID. Notes signed with the older form were missing when the feed was filtered by the current one (#855)
 - Pages open faster: Chinese and Japanese font styles load only on Chinese and Japanese pages instead of holding up every language, and page start-up no longer forces extra layouts
 - Addresses without a language, such as `www.1694.io`, name their English page as canonical instead of telling search engines not to index them. Private, voter and filtered pages stay out of search results
 - The backfill of DRep share images covers the whole directory; it stopped after 10,000 DReps (#813)

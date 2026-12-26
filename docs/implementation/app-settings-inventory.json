@@ -71,6 +71,77 @@
       }
     },
     {
+      "id": "agent-tools",
+      "keys": [
+        "AGENT_TOOLS_ENABLED",
+        "PREVIEW_AGENT_TOOLS_ENABLED"
+      ],
+      "consumers": [
+        "frontend/src/lib/agentTools.server.ts",
+        "frontend/src/app/api/agent-tools/route.ts",
+        "frontend/src/proxy.js",
+        "chart/templates/configmap.frontend.yaml",
+        "packages/runtime-config/src/runtime-settings.contract.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Off in source and Helm; the Preview deploy job turns it on.",
+      "unset": "Off unless exactly true; an unset PREVIEW_AGENT_TOOLS_ENABLED is on for Preview only.",
+      "timing": "Published runtime revisions; applies from the next page load",
+      "coupling": "One decision gates both the trial token header and tool registration.",
+      "risk": "Agents lose or gain the public read-only tools; no private data is involved.",
+      "owner": "Public web",
+      "disposition": "live",
+      "decision": "Move the browser agent tools switch; the trial token stays deployment-managed.",
+      "migration": {
+        "issue": 847,
+        "acceptance": "Test same-image off/on: no token and no registration when off, both from the next page load when on."
+      }
+    },
+    {
+      "id": "webmcp-origin-trial-token",
+      "keys": [
+        "WEBMCP_ORIGIN_TRIAL_TOKEN"
+      ],
+      "consumers": [
+        "frontend/src/lib/agentTools.server.ts",
+        "chart/templates/configmap.frontend.yaml"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Empty in source; one CI/CD variable covers 1694.io and its subdomains.",
+      "unset": "No Origin-Trial header is sent when absent, empty or not base64.",
+      "timing": "Frontend server startup",
+      "coupling": "Sent only while agent-tools is on; Chrome's trial ends on 25 May 2027.",
+      "risk": "Without a valid token Chrome visitors have no WebMCP; the token itself is public.",
+      "owner": "Public web",
+      "disposition": "deploy-managed",
+      "decision": "Keep deployment-managed; it is issued per origin and expires."
+    },
+    {
+      "id": "mcp-server",
+      "keys": [
+        "MCP_SERVER_ENABLED",
+        "PREVIEW_MCP_SERVER_ENABLED"
+      ],
+      "consumers": [
+        "backend/src/mcp/mcp.controller.ts",
+        "chart/templates/deployment.backend.yaml",
+        "packages/runtime-config/src/runtime-settings.contract.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Off in source and Helm; the Preview deploy job turns it on.",
+      "unset": "Off unless exactly true; an unset PREVIEW_MCP_SERVER_ENABLED is on for Preview only.",
+      "timing": "Published runtime revisions; applies to the next request",
+      "coupling": "Separate from agent-tools, which covers the browser only.",
+      "risk": "Agents outside a browser lose or gain the public read-only tools; no private data is involved.",
+      "owner": "Public web",
+      "disposition": "live",
+      "decision": "Move the MCP server switch, separate from the browser one.",
+      "migration": {
+        "issue": 859,
+        "acceptance": "Test same-image off/on: /mcp answers 404 when off and calls when on."
+      }
+    },
+    {
       "id": "treasury-drep-turnout",
       "keys": [
         "TREASURY_DREP_TURNOUT_ENABLED"
@@ -942,6 +1013,7 @@
         "ENTITY_DISPUTE_TRUSTED_PROXIES",
         "GOVTOOL_SESSION_ENCRYPTION_KEY",
         "JWT_SECRET",
+        "MCP_TRUSTED_PROXIES",
         "NEXT_PUBLIC_NETWORK_ID",
         "NEXT_PUBLIC_NETWORK_MODE"
       ]

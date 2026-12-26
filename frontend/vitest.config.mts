@@ -36,6 +36,8 @@ export default defineConfig({
     setupFiles: ['./src/tests/setup.ts'],
     include: ['src/**/*.{test,spec}.{js,jsx,ts,tsx}'],
     css: false,
+    // In CI this is a project variable. A test that needs a token sets its own.
+    env: { WEBMCP_ORIGIN_TRIAL_TOKEN: '' },
     server: {
       deps: {
         // Its ESM build imports `next/navigation` without an extension, which

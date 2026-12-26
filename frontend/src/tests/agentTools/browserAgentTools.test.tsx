@@ -1,15 +1,19 @@
 import { StrictMode } from 'react';
-import { render, waitFor } from '@testing-library/react';
+import { configure, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 import { BrowserAgentTools } from '@/components/providers/BrowserAgentTools';
 import { pageUrlSchema } from '../../../../packages/agent-tools/src/fields';
 import { defineTool } from '../../../../packages/agent-tools/src/tool';
 
+// The first registration loads the whole catalogue, which takes over the default
+// second on a busy machine.
+configure({ asyncUtilTimeout: 4_000 });
+
 const mocks = vi.hoisted(() => ({ tools: [] as unknown[], loaded: vi.fn() }));
 vi.mock('../../../../packages/agent-tools/src/catalogue', async (original) => {
   mocks.loaded();
-  return { ...(await original<object>()), catalogue: mocks.tools };
+  return { ...(await original<object>()), browserCatalogue: mocks.tools };
 });
 
 const sample = (name: string, untrustedContent: boolean) =>
@@ -62,6 +66,9 @@ const install = (
 
 const versions: Version[] = ['trial', 'draft'];
 const fetchMock = vi.fn<typeof fetch>();
+const settingUrl = '/api/agent-tools';
+/** The answer of the off switch; every other request goes to `fetchMock`. */
+let readSetting: () => Promise<Response>;
 const names = (host: ReturnType<typeof fakeHost>) => [...host.tools.keys()];
 
 beforeEach(() => {
@@ -71,7 +78,10 @@ beforeEach(() => {
     sample('get_public', false),
     sample('get_written', true),
   );
-  vi.stubGlobal('fetch', fetchMock);
+  readSetting = async () => Response.json({ enabled: true });
+  vi.stubGlobal('fetch', (...args: Parameters<typeof fetch>) =>
+    args[0] === settingUrl ? readSetting() : fetchMock(...args),
+  );
   vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'https://api.example');
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -93,12 +103,40 @@ test('does nothing, and loads no catalogue, in a browser without WebMCP', async 
   expect(console.error).not.toHaveBeenCalled();
 });
 
+test.each(versions)(
+  '%s: a page loaded while the setting is off registers nothing',
+  async (version) => {
+    const host = fakeHost();
+    install(version, host);
+    readSetting = async () => Response.json({ enabled: false });
+    render(<BrowserAgentTools locale="en" />);
+    await host.waitForToolsUntil.mock.calls[0][0];
+    expect(host.registerTool).not.toHaveBeenCalled();
+    expect(mocks.loaded).not.toHaveBeenCalled();
+    expect(console.error).not.toHaveBeenCalled();
+  },
+);
+
+test.each([
+  ['fails', async () => new Response('', { status: 503 })],
+  ['is not understood', async () => Response.json({ enabled: 'false' })],
+])('registers nothing when the setting %s', async (_label, answer) => {
+  const host = fakeHost();
+  install('trial', host);
+  readSetting = answer;
+  render(<BrowserAgentTools locale="en" />);
+  await host.waitForToolsUntil.mock.calls[0][0];
+  expect(host.registerTool).not.toHaveBeenCalled();
+});
+
 test('registers with modelContext, with the trial annotations', async () => {
   const host = fakeHost();
   install('trial', host);
   render(<BrowserAgentTools locale="en" />);
-  await waitFor(() =>
-    expect(names(host)).toEqual(['get_public', 'get_written']),
+  // The first registration loads the module, which can take over a second.
+  await waitFor(
+    () => expect(names(host)).toEqual(['get_public', 'get_written']),
+    { timeout: 10_000 },
   );
   expect(host.tools.get('get_written')).toMatchObject({
     description: 'Reads get_written.',

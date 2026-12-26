@@ -1,17 +1,27 @@
 import { z } from 'zod';
-import { urls } from '@/constants/urls';
+import type { ShowPage, ShowPageOutcome } from '@/hooks/useShowPage';
+import { publicApi } from '@/lib/publicApi';
 import type { DraftTool, ToolHost, TrialTool, WebMcp } from '@/lib/webMcp';
 import {
-  catalogue,
+  browserCatalogue,
   inputJsonSchema,
   outputJsonSchema,
 } from '../../../packages/agent-tools/src/catalogue';
-import { createPublicFetcher } from '../../../packages/agent-tools/src/public-fetcher';
+import { openPage } from '../../../packages/agent-tools/src/open-page-tool';
 import {
   runTool,
   type AgentTool,
 } from '../../../packages/agent-tools/src/tool';
 import { ToolError } from '../../../packages/agent-tools/src/tool-error';
+
+type Site = { locale: string; showPage: ShowPage };
+
+const notOpened: Record<Exclude<ShowPageOutcome, 'opened'>, string> = {
+  unsaved:
+    'The page was not opened, because the person has unsaved changes. 1694.io is asking them whether to leave.',
+  elsewhere: 'The page was not opened, because the person went to another one.',
+  timeout: 'The page did not open in time. It may still open.',
+};
 
 const failureSchema = z.strictObject({
   error: z.string().describe('Why there is no result.'),
@@ -21,43 +31,47 @@ const failureSchema = z.strictObject({
 async function call(
   tool: AgentTool,
   input: unknown,
-  locale: string,
+  { locale, showPage }: Site,
   signal?: AbortSignal,
 ) {
   const outcome = await runTool(tool, input, {
     siteUrl: `${window.location.origin}/${locale}`,
-    fetcher: createPublicFetcher({
-      apiUrl: new URL(urls.baseServerUrl, window.location.href).href,
-      signal,
-    }),
+    fetcher: publicApi(signal),
   });
-  if (outcome.status === 'ok') return outcome.result;
+  if (outcome.status === 'ok') {
+    if (tool === openPage) {
+      const shown = await showPage(String(outcome.result.url), signal);
+      if (shown !== 'opened')
+        throw new ToolError('not_opened', undefined, notOpened[shown]);
+    }
+    return outcome.result;
+  }
   if (outcome.status === 'not_found') throw new ToolError('not_found');
   // The message already says when to try again.
   throw new ToolError(outcome.error.code, undefined, outcome.error.message);
 }
 
-const draftTool = (tool: AgentTool, locale: string): DraftTool => ({
+const draftTool = (tool: AgentTool, site: Site): DraftTool => ({
   name: tool.name,
   naturalLanguageProperties: {
     description: tool.description,
     inputSchema: inputJsonSchema(tool),
     outputSchema: outputJsonSchema(tool),
     annotations: {
-      effectHint: tool.annotations.readOnly ? 'none' : 'unknown',
+      effectHint: tool.annotations.readOnly ? 'none' : 'modifies',
       outputTrustHint: tool.annotations.untrustedContent
         ? 'untrusted'
         : 'unknown',
     },
   },
-  execute: (input, options) => call(tool, input, locale, options?.signal),
+  execute: (input, options) => call(tool, input, site, options?.signal),
 });
 
 /**
  * Chrome tells the agent only that a rejected call failed, not why, so here a
  * failure is a result, which the output schema declares.
  */
-const trialTool = (tool: AgentTool, locale: string): TrialTool => ({
+const trialTool = (tool: AgentTool, site: Site): TrialTool => ({
   name: tool.name,
   description: tool.description,
   inputSchema: inputJsonSchema(tool),
@@ -71,7 +85,7 @@ const trialTool = (tool: AgentTool, locale: string): TrialTool => ({
   },
   execute: async (input, options) => {
     try {
-      return await call(tool, input, locale, options?.signal);
+      return await call(tool, input, site, options?.signal);
     } catch (error) {
       if (!(error instanceof ToolError)) throw error;
       return { error: error.message };
@@ -85,7 +99,7 @@ const trialTool = (tool: AgentTool, locale: string): TrialTool => ({
  */
 export async function registerAgentTools(
   webMcp: WebMcp,
-  locale: string,
+  site: Site,
   registration: AbortController,
 ): Promise<void> {
   const { signal } = registration;
@@ -93,10 +107,10 @@ export async function registerAgentTools(
   // Every definition is built before the first is registered.
   const register = <Tool>(
     host: ToolHost<Tool>,
-    define: (tool: AgentTool, locale: string) => Tool,
+    define: (tool: AgentTool, site: Site) => Tool,
   ) =>
-    catalogue
-      .map((tool) => define(tool, locale))
+    browserCatalogue
+      .map((tool) => define(tool, site))
       .map(async (tool) => host.registerTool(tool, { signal }));
   try {
     await Promise.all(

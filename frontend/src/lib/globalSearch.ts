@@ -1,11 +1,14 @@
-import { z } from 'zod';
-import { urls } from '@/constants/urls';
 import { drepRowPicture } from '@/lib/drepListIdentity';
-import { listSearchHref } from '@/lib/listSearch';
-import { dRepPhraseProcessor } from '@/lib/utils';
-import { filterMboGroups, mboGroupsSchema } from '@/lib/mboGroups';
-import type { VisitKind } from '@/lib/recentVisits';
 import { entityLogoUrl } from '@/lib/entityProfile';
+import { listSearchHref } from '@/lib/listSearch';
+import { publicApi } from '@/lib/publicApi';
+import type { VisitKind } from '@/lib/recentVisits';
+import { dRepPhraseProcessor } from '@/lib/utils';
+import {
+  siteSearches,
+  type SearchHit as SearchMatch,
+  type SearchModel,
+} from '../../../packages/agent-tools/src/search';
 
 /** Shortest query the global search sends: one letter matches everything. */
 export const GLOBAL_SEARCH_MIN = 2;
@@ -33,207 +36,52 @@ export type SearchGroup = {
 };
 
 const enc = encodeURIComponent;
-
-async function getJson(
-  path: string,
-  params: Record<string, string>,
-  signal: AbortSignal,
-) {
-  const base = urls.baseServerUrl.replace(/\/$/, '');
-  const url = new URL(`${base}/${path}`, globalThis.location?.href);
-  if (!['http:', 'https:'].includes(url.protocol))
-    throw new Error('Unsupported API protocol');
-  for (const [key, value] of Object.entries(params))
-    url.searchParams.set(key, value);
-  const response = await fetch(url, {
-    cache: 'no-store',
-    credentials: 'omit',
-    redirect: 'error',
-    headers: { Accept: 'application/json' },
-    signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
-  });
-  if (!response.ok) throw new Error(`Search ${path} ${response.status}`);
-  return (await response.json()) as unknown;
-}
-
-const total = z.number().int().nonnegative().optional();
-
-const dreps = z.object({
-  data: z.array(
-    z.object({
-      view: z.string(),
-      given_name: z.string().nullish(),
-      metadataStatus: z.string().nullish(),
-      // Self-declared metadata: a malformed picture must not drop the row.
-      metadata: z.unknown().optional(),
-    }),
-  ),
-  totalItems: total,
-});
-const actions = z.object({
-  data: z.array(
-    z.object({
-      id: z.string(),
-      title: z.string().nullable(),
-      type: z.string().nullable(),
-    }),
-  ),
-  totalItems: total,
-});
-const proposals = z.object({
-  groupName: z.string(),
-  cycleLabel: z.string().nullish(),
-  data: z.array(z.object({ id: z.string(), title: z.string() })),
-  total,
-});
-const surveys = z.object({
-  data: z.array(
-    z.object({
-      tx_hash: z.string().regex(/^[0-9a-f]{64}$/),
-      survey_index: z.number().int().nonnegative(),
-      title: z.string().nullish(),
-    }),
-  ),
-});
-const entities = z.object({
-  data: z.array(
-    z.object({
-      slug: z.string(),
-      name: z.string(),
-      logoAllowed: z.boolean().nullish(),
-      logo: z
-        .object({ light: z.string().nullish() })
-        .nullish()
-        .catch(undefined),
-    }),
-  ),
-  totalItems: total,
-});
-
 const short = (id: string) =>
   id.length > 24 ? `${id.slice(0, 14)}…${id.slice(-6)}` : id;
 
-type Searcher = {
-  kind: SearchGroup['kind'];
-  moreHref: (q: string) => string;
-  run: (
-    q: string,
-    signal: AbortSignal,
-  ) => Promise<Omit<SearchGroup, 'kind' | 'moreHref'>>;
-};
+const kinds = {
+  drep: 'drep',
+  governance_action: 'action',
+  budget_proposal: 'proposal',
+  survey: 'survey',
+  entity: 'entity',
+  mbo: 'mbo',
+} as const satisfies Record<SearchModel, SearchGroup['kind']>;
+
+function toHit(
+  model: SearchModel,
+  pages: string,
+  { path, name, type, logo, picture }: SearchMatch,
+): SearchHit {
+  const [id] = path;
+  const hit = {
+    href: [pages, ...path.map(enc)].join('/'),
+    title: name ?? short(id),
+  };
+  if (model !== 'drep')
+    return { ...hit, detail: type, image: logo && entityLogoUrl(logo) };
+  const image = drepRowPicture(picture);
+  return {
+    ...hit,
+    detail: name ? short(id) : undefined,
+    image: typeof image === 'string' ? image : undefined,
+    pictureOf: image === undefined ? id : undefined,
+  };
+}
 
 /** One entry per model with a single-record page, in display order. */
-export const searchers: Searcher[] = [
-  {
-    kind: 'drep',
-    moreHref: (q) => listSearchHref('/dreps/list', q),
-    run: async (q, signal) => {
-      const data = dreps.parse(
-        await getJson('dreps', { s: dRepPhraseProcessor(q) }, signal),
-      );
-      return {
-        total: data.totalItems,
-        hits: data.data.map((row) => {
-          const picture = drepRowPicture(row);
-          return {
-            href: `/dreps/${enc(row.view)}`,
-            title: row.given_name?.trim() || short(row.view),
-            detail: row.given_name?.trim() ? short(row.view) : undefined,
-            image: typeof picture === 'string' ? picture : undefined,
-            pictureOf: picture === undefined ? row.view : undefined,
-          };
-        }),
-      };
-    },
+export const searchers = siteSearches.map(({ model, list, pages, read }) => ({
+  kind: kinds[model],
+  moreHref: (q: string) => listSearchHref(list, q),
+  run: async (q: string, signal: AbortSignal) => {
+    const { hits, total, scope } = await read(
+      // The API does not find every form of a DRep ID.
+      model === 'drep' ? dRepPhraseProcessor(q) : q,
+      publicApi(signal),
+    );
+    return { total, scope, hits: hits.map((hit) => toHit(model, pages, hit)) };
   },
-  {
-    kind: 'action',
-    moreHref: (q) => listSearchHref('/cardano-governance-actions', q),
-    run: async (q, signal) => {
-      const data = actions.parse(
-        await getJson('governance-actions', { q, pageSize: '10' }, signal),
-      );
-      return {
-        total: data.totalItems,
-        hits: data.data.map((row) => ({
-          href: `/cardano-governance-actions/${enc(row.id)}`,
-          title: row.title?.trim() || short(row.id),
-          detail: row.type ?? undefined,
-        })),
-      };
-    },
-  },
-  {
-    kind: 'proposal',
-    moreHref: (q) => listSearchHref('/cardano-governance-proposals', q),
-    run: async (q, signal) => {
-      const data = proposals.parse(
-        await getJson('actions-proposals', { search: q }, signal),
-      );
-      const scope = [data.groupName, data.cycleLabel]
-        .filter(Boolean)
-        .join(' · ');
-      return {
-        total: data.total,
-        scope,
-        hits: data.data.map((row) => ({
-          href: `/cardano-governance-proposals/${enc(row.id)}`,
-          title: row.title,
-        })),
-      };
-    },
-  },
-  {
-    kind: 'survey',
-    moreHref: (q) => listSearchHref('/cardano-governance-surveys', q),
-    run: async (q, signal) => {
-      const data = surveys.parse(await getJson('surveys', { q }, signal));
-      return {
-        hits: data.data.map((row) => ({
-          href: `/cardano-governance-surveys/${row.tx_hash}/${row.survey_index}`,
-          title: row.title?.trim() || short(row.tx_hash),
-        })),
-      };
-    },
-  },
-  {
-    kind: 'entity',
-    moreHref: (q) => listSearchHref('/cardano-treasury-funded-entities', q),
-    run: async (q, signal) => {
-      const data = entities.parse(await getJson('entities', { q }, signal));
-      return {
-        total: data.totalItems,
-        hits: data.data.map((row) => ({
-          href: `/cardano-treasury-funded-entities/${enc(row.slug)}`,
-          title: row.name,
-          // A logo is shown only with its permission, as the directory does.
-          image:
-            row.logoAllowed && row.logo?.light
-              ? entityLogoUrl(row.logo.light)
-              : undefined,
-        })),
-      };
-    },
-  },
-  {
-    kind: 'mbo',
-    moreHref: (q) => listSearchHref('/cardano-mbos-groups', q),
-    run: async (q, signal) => {
-      const groups = mboGroupsSchema.parse(
-        await getJson('funding-groups', {}, signal),
-      );
-      const matches = filterMboGroups(groups, { q });
-      return {
-        total: matches.length,
-        hits: matches.map((group) => ({
-          href: `/cardano-mbos-groups/${enc(group.slug)}`,
-          title: group.name,
-          detail: group.kindLabel,
-        })),
-      };
-    },
-  },
-];
+}));
 
 export type GroupState =
   | { kind: SearchGroup['kind']; status: 'loading'; moreHref: string }

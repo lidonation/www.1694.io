@@ -12,10 +12,12 @@ const author = z.object({
 const note = z.object({
   id: z.int().positive(),
   author,
-  title: z.string(),
+  title: z.string().trim(),
   content: z.string(),
   visibility: z.enum(['everyone', 'delegators', 'myself']),
   createdAt: z.iso.datetime(),
+  /** When it was first shared; null for a note that never was. */
+  publishedAt: z.iso.datetime().nullish(),
   editedAt: z.iso.datetime().nullable().default(null),
   language: z
     .string()
@@ -30,6 +32,10 @@ const note = z.object({
   responseCount: z.int().nonnegative().optional(),
 });
 export type ReadableNote = z.infer<typeof note>;
+/** The date a reader sees. A note can be written long before it is shared. */
+export const notePublishedAt = (
+  note: Pick<ReadableNote, 'createdAt' | 'publishedAt'>,
+) => note.publishedAt ?? note.createdAt;
 export type NoteUpload = ReadableNote['uploads'][number];
 export type NoteDetail =
   | { status: 'readable'; note: ReadableNote }

@@ -641,6 +641,17 @@ test.each<[string, () => unknown, () => ReactNode | Promise<ReactNode>]>([
     pages.Survey.page,
   ],
   [
+    'a survey we cannot interpret',
+    () =>
+      read.survey.mockResolvedValue({
+        kind: 'ok',
+        survey: { ...survey, spec_version: 6 },
+        epoch: 600,
+        presentation: { status: 'unavailable' },
+      }),
+    pages.Survey.page,
+  ],
+  [
     'a survey list in a language that is not indexed',
     () => undefined,
     () => SurveyListPage({ params: at('de'), searchParams: search() }),
@@ -675,6 +686,15 @@ test.each<[string, () => unknown, () => ReactNode | Promise<ReactNode>]>([
       read.note.mockResolvedValue({
         status: 'readable',
         note: { ...note, visibility: 'delegators' },
+      }),
+    pages.Note.page,
+  ],
+  [
+    'a note only its author may read',
+    () =>
+      read.note.mockResolvedValue({
+        status: 'readable',
+        note: { ...note, visibility: 'myself' },
       }),
     pages.Note.page,
   ],
@@ -751,6 +771,16 @@ test.each<[string, () => unknown, () => ReactNode | Promise<ReactNode>]>([
   [
     'an unread constitution text',
     () => read.constitutionText.mockResolvedValue(undefined),
+    pages.Constitution.page,
+  ],
+  [
+    'a constitution text that does not match its hash',
+    () =>
+      read.constitutionText.mockResolvedValue({
+        textCheck: 'mismatch',
+        textSource: null,
+        text: { title: null, parts: [] },
+      }),
     pages.Constitution.page,
   ],
   [

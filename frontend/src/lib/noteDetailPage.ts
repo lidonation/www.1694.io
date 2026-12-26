@@ -13,6 +13,7 @@ import { publicCanonical, publicOgMetadata } from '@/lib/publicMetadata';
 import { profileTabPath } from '@/lib/profileTabs';
 import { createTranslator } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
+import { noteSubject } from '@/lib/noteStructuredData';
 import { noteTrail } from '@/lib/pageTrails';
 import { pageGraph } from '@/lib/webpageStructuredData';
 import type { Locale } from '@/constants/locales';
@@ -84,7 +85,7 @@ export async function noteDetailGraph(
     indexable: true,
     name: note.title,
     inLanguage: note.language ?? null,
-    mainEntity: 'none',
+    mainEntity: noteSubject(note, author.id),
     trail: noteTrail(t, author, { label: note.title }),
   });
 }
