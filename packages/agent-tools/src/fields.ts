@@ -82,7 +82,7 @@ export const cutTextSchema = z.object({
 });
 
 /** Characters a text takes in a result, where quotes and controls are escaped. */
-const writtenLength = (text: string) => JSON.stringify(text).length - 2;
+export const writtenLength = (text: string) => JSON.stringify(text).length - 2;
 
 /**
  * Shortens text to take at most `limit` characters of the result and says
@@ -103,6 +103,9 @@ export function cutText(
   return { text: `${kept}…`, cut: true };
 }
 
+/** Text without line breaks, which cost room and mean nothing in a result. */
+export const inOneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
+
 /** A name or title on one line, cut to `limit`. */
 export const oneLine = (text: string, limit: number) =>
-  cutText(text.replace(/\s+/g, ' ').trim(), limit).text;
+  cutText(inOneLine(text), limit).text;

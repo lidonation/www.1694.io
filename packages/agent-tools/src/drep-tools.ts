@@ -7,9 +7,20 @@ import {
   drepName,
   drepNameShape,
   drepNameSource,
+  inOneLine,
   oneLine,
   pageUrlSchema,
 } from './fields';
+import {
+  freshFields,
+  freshShape,
+  freshSource,
+  pageFields,
+  pageInput,
+  pageShape,
+  pageSource,
+  queryInput,
+} from './paging';
 import type { PublicFetcher } from './public-fetcher';
 import { defineTool } from './tool';
 import { readOrNull, ToolError } from './tool-error';
@@ -21,29 +32,6 @@ const annotations = { readOnly: true, untrustedContent: true } as const;
 const count = z.int().nonnegative();
 const registeredId = /^drep(_script)?1[02-9ac-hj-np-z]{51,53}$/;
 const automaticId = /^drep_always_(abstain|no_confidence)$/;
-
-const pageInput = z.int().min(1).max(10_000).default(1);
-const pageShape = {
-  total: count.describe('Rows on all pages.'),
-  page: count,
-  pages: count,
-  epoch: count.optional().describe('The current Cardano epoch.'),
-  updatedAt: z.string().optional(),
-};
-const pageSource = {
-  totalItems: count,
-  currentPage: count,
-  totalPages: count,
-  chainEpoch: count.nullish(),
-  updatedAt: z.string().nullish(),
-};
-const pageFields = (raw: z.output<z.ZodObject<typeof pageSource>>) => ({
-  total: raw.totalItems,
-  page: raw.currentPage,
-  pages: raw.totalPages,
-  epoch: raw.chainEpoch ?? undefined,
-  updatedAt: raw.updatedAt ?? undefined,
-});
 
 const nameFields = (
   row: Parameters<typeof drepName>[0],
@@ -64,6 +52,7 @@ const figureShape = {
 
 const listResponse = z.object({
   ...pageSource,
+  ...freshSource,
   data: z.array(
     z.object({
       view: z.string(),
@@ -82,15 +71,7 @@ export const listDReps = defineTool({
     'Lists registered Cardano DReps (delegated representatives), highest voting power first, five per page. Filter by name, ID or on-chain status. Retired DReps are left out.',
   annotations,
   input: z.object({
-    query: z
-      .string()
-      .trim()
-      .max(100)
-      // The API refuses less, without saying why in a way the agent hears.
-      .refine(
-        (query) => (query.match(/[\p{L}\p{N}]/gu)?.length ?? 0) >= 2,
-        'Expected at least two letters or numbers.',
-      )
+    query: queryInput
       .optional()
       .describe(
         'Part of a name, or a DRep ID. At least two letters or numbers.',
@@ -105,6 +86,7 @@ export const listDReps = defineTool({
   output: z.object({
     url: pageUrlSchema,
     ...pageShape,
+    ...freshShape,
     dreps: z.array(
       z.object({
         id: z.string(),
@@ -125,6 +107,7 @@ export const listDReps = defineTool({
   project: (raw, { pageUrl }) => ({
     url: pageUrl('dreps', 'list'),
     ...pageFields(raw),
+    ...freshFields(raw),
     dreps: raw.data.map((row) => ({
       id: row.view,
       ...nameFields(row),
@@ -183,7 +166,7 @@ const profileStates = {
 const ratePercent = z.number().describe('From 0 to 100.');
 const oneDecimal = (value: number) => Math.round(value * 10) / 10;
 const statementField = (text: string | null | undefined) =>
-  text?.trim() ? cutText(text.replace(/\s+/g, ' ').trim(), 170) : undefined;
+  text?.trim() ? cutText(inOneLine(text), 170) : undefined;
 
 const drepRecord = (id: string, api: PublicFetcher) =>
   api.get(['dreps', id, 'voter'], profileResponse);
@@ -344,6 +327,7 @@ const actionStatus = z.enum([
 ]);
 const votesResponse = z.object({
   ...pageSource,
+  ...freshSource,
   data: z.array(
     z.object({
       proposal_id: z.string(),
@@ -392,6 +376,7 @@ export const getDRepVotes = defineTool({
   output: z.object({
     url: pageUrlSchema,
     ...pageShape,
+    ...freshShape,
     totals: z
       .object({ yes: count, no: count, abstain: count, didNotVote: count })
       .optional()
@@ -434,6 +419,7 @@ export const getDRepVotes = defineTool({
   project: (raw, { input, pageUrl }) => ({
     url: pageUrl('dreps', input.id, 'votes'),
     ...pageFields(raw),
+    ...freshFields(raw),
     totals: raw.totals ?? undefined,
     ...(raw.history === 'unverified' && { historyUnverified: true }),
     votes: raw.data.map((row) => ({

@@ -50,14 +50,20 @@ COPY packages/agent-tools/src/drep-tools.ts /packages/agent-tools/src/drep-tools
 COPY packages/agent-tools/src/entity-tools.ts /packages/agent-tools/src/entity-tools.ts
 COPY packages/agent-tools/src/fields.ts /packages/agent-tools/src/fields.ts
 COPY packages/agent-tools/src/funding-group-tool.ts /packages/agent-tools/src/funding-group-tool.ts
+COPY packages/agent-tools/src/governance-action-tools.ts /packages/agent-tools/src/governance-action-tools.ts
+COPY packages/agent-tools/src/paging.ts /packages/agent-tools/src/paging.ts
 COPY packages/agent-tools/src/note-tools.ts /packages/agent-tools/src/note-tools.ts
 COPY packages/agent-tools/src/public-fetcher.ts /packages/agent-tools/src/public-fetcher.ts
+COPY packages/agent-tools/src/rationale-text.ts /packages/agent-tools/src/rationale-text.ts
 COPY packages/agent-tools/src/search-tool.ts /packages/agent-tools/src/search-tool.ts
 COPY packages/agent-tools/src/search.ts /packages/agent-tools/src/search.ts
 COPY packages/agent-tools/src/survey-tools.ts /packages/agent-tools/src/survey-tools.ts
 COPY packages/agent-tools/src/tool-error.ts /packages/agent-tools/src/tool-error.ts
 COPY packages/agent-tools/src/tool.ts /packages/agent-tools/src/tool.ts
 COPY packages/agent-tools/src/voter-tool.ts /packages/agent-tools/src/voter-tool.ts
+# The action filters the catalogue shares with the API (#849).
+COPY packages/governance-core/src/common/validation/primitives.ts /packages/governance-core/src/common/validation/primitives.ts
+COPY packages/governance-core/src/governance-actions/governance-actions.schemas.ts /packages/governance-core/src/governance-actions/governance-actions.schemas.ts
 
 ENV NEXT_TELEMETRY_DISABLED=1
 # next build exhausts Node's default heap (~2GB in a memory-limited build

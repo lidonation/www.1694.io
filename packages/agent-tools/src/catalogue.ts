@@ -3,6 +3,11 @@ import { getBudgetProposal, listBudgetProposals } from './budget-tools';
 import { getDRep, getDRepVotes, listDReps } from './drep-tools';
 import { getEntity, listEntities } from './entity-tools';
 import { getFundingGroup } from './funding-group-tool';
+import {
+  getActionVotes,
+  getGovernanceAction,
+  listGovernanceActions,
+} from './governance-action-tools';
 import { getNote, listNotes } from './note-tools';
 import { search } from './search-tool';
 import { getSurvey, listSurveys } from './survey-tools';
@@ -15,6 +20,9 @@ export const catalogue: readonly AgentTool[] = [
   listDReps,
   getDRep,
   getDRepVotes,
+  listGovernanceActions,
+  getGovernanceAction,
+  getActionVotes,
   listBudgetProposals,
   getBudgetProposal,
   listEntities,

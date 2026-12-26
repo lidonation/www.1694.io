@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { pageNumber, pageSize } from '../common/validation';
+import { pageNumber, pageSize } from '../common/validation/primitives';
 
 export const governanceActionTypes = {
   'treasury-withdrawal': 'treasury_withdrawals',
