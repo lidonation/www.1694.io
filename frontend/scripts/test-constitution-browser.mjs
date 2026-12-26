@@ -3,52 +3,14 @@
 // NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19465 (or CONSTITUTION_API_PORT).
 import { createServer } from 'node:http';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
-import { compareFixture } from './constitution-comparison-fixture.mjs';
+import { createConstitutionFixture } from './constitution-fixture.mjs';
 import { runProductionCypress } from './run-production-cypress.mjs';
 
-const history = JSON.parse(
-  readFileSync('cypress/fixtures/constitution/mainnet-matched.json', 'utf8'),
-);
-const text = {
-  title: null,
-  parts: [
-    {
-      slug: 'article-i',
-      title: 'ARTICLE I. CARDANO BLOCKCHAIN TENETS',
-      label: 'Article I',
-      sections: [
-        {
-          slug: 'article-i-section-1',
-          title: 'Section 1',
-          blocks: Array.from({ length: 30 }, () => ({
-            type: 'paragraph',
-            text: `Original constitution text ${'unbroken'.repeat(24)}.`,
-          })),
-        },
-      ],
-    },
-  ],
-};
-function apiData(path, query, version) {
-  if (path === '/constitution') return history;
-  if (path === '/constitution/compare')
-    return compareFixture(history.versions, query);
-  if (!version) return undefined;
-  return {
-    ...version,
-    text,
-    textSource: 'ipfs.2lovelaces.com',
-    textCheck: 'match',
-  };
-}
+const apiData = createConstitutionFixture('mainnet');
 const api = createServer((request, response) => {
   const url = new URL(request.url, 'http://localhost');
-  const path = url.pathname.replace(/^\/api\//, '/');
-  const version = history.versions.find(
-    ({ id }) => path === `/constitution/versions/${id}`,
-  );
-  const data = apiData(path, url.searchParams, version);
+  url.pathname = url.pathname.replace(/^\/api\//, '/');
+  const data = apiData(url);
   response.writeHead(data ? 200 : 404, { 'Content-Type': 'application/json' });
   response.end(JSON.stringify(data ?? {}));
 });

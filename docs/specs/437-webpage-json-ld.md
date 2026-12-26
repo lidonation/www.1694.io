@@ -1,4 +1,4 @@
-# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #839)
+# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #833, #839)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
@@ -33,6 +33,10 @@ a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
   `surveyNodeId()`.
   A public note is `<origin>/dreps/<CIP-105 ID>/notes/<ID>#note`: use
   `noteNodeId()`.
+  A constitution version is
+  `<origin>/learn/cardano-governance-constitution?version=<ID>#constitution`: use
+  `constitutionNodeId()`. Its source address is not used, because the same document
+  can be proposed again after it expired.
 - G4: emit nothing on a noindex page, after a failed read, for a missing record
   or for an unverified identity. Pass the route's own index decision as
   `indexable`, and pass `mainEntity: null` for the other three. An undefined
@@ -66,7 +70,7 @@ no `sameAs` until an official social profile is supplied.
 | Home, default locale only | `WebPage`, `Organization`, `WebSite` | page locale |
 | About DReps | `WebPage`, `Organization`, `BreadcrumbList` | page locale |
 | CIP-1694 reader, ready | `WebPage`, `BreadcrumbList`, `TechArticle` | `en`, the document's language |
-| Constitution, text read | `WebPage`, `BreadcrumbList` | `en`, the document's language |
+| Constitution, text read and verified | `WebPage`, `BreadcrumbList`, `Legislation` | `en`, the document's language |
 | Lists of DReps, public notes, governance actions, budget proposals, surveys, entities and groups | `WebPage`, `BreadcrumbList` | page locale |
 | DRep profile, Profile tab | `ProfilePage`, `BreadcrumbList`, `Person` or `Organization` | none, written by the DRep |
 | DRep profile, other tabs | `WebPage`, `BreadcrumbList` | not stated |
@@ -272,6 +276,27 @@ proposal.
   sharing itself, as well as the page, so a note for delegators or only its author
   never puts its title or dates in the page source.
 
+## Constitution (#833)
+
+`constitutionSubject()` in `frontend/src/lib/constitutionStructuredData.ts` builds
+the version of the constitution that the page shows.
+
+- The type is `Legislation` and `legislationJurisdiction` is "Cardano", for the
+  reason given for governance actions. 1694.io is never its author or publisher.
+- `legislationLegalForce` comes only from the ledger. When it confirms a version,
+  that one is `InForce` and every other is `NotInForce`. When it is unavailable or
+  unmatched, the field is left out for all of them, whatever the index says.
+- `name` is the name on the version card and `version` is the ID in our address. A
+  version that goes by its governance action has no number, so it has no `version`.
+- `url` is the "Open the original" link and `identifier` the document hash, which
+  together are the source anchor. An address we cannot link to has no `url`.
+- `hasPart` lists the headed parts of the text, as the contents list does: the
+  preamble, the articles and the appendices. Their text is not repeated.
+- An older version shares the canonical address of the page but has an `@id` of its
+  own, so it is never taken for the version in force.
+- The comparison, an unread text and a text that does not match its on-chain hash
+  publish nothing.
+
 ## Preview and tests
 
 Preview sends a blanket `X-Robots-Tag: noindex` outside the application
@@ -285,7 +310,8 @@ Tests, under `frontend/`: the builder in
 `src/tests/lib/mboStructuredData.test.ts` and `src/tests/app/mboPages.test.tsx`,
 budget proposals in `src/tests/lib/proposalStructuredData.test.ts`, surveys in
 `src/tests/lib/surveyStructuredData.test.ts`, notes in
-`src/tests/lib/noteStructuredData.test.ts`, governance
+`src/tests/lib/noteStructuredData.test.ts`, the constitution in
+`src/tests/lib/constitutionStructuredData.test.ts`, governance
 actions in `src/tests/lib/governanceActionStructuredData.test.ts` and
 `src/tests/app/governanceActionRoutes.test.tsx`, the script escaping in
 `src/tests/components/WebpageJsonLd.test.tsx`, and the raw HTML against the

@@ -39,6 +39,23 @@ test('loads the selected version without a shared fetch cache', async () => {
   );
 });
 
+test('loads a version that goes by its governance action ID', async () => {
+  const id = version.actionId!;
+  fetch.mockResolvedValue(
+    Response.json({
+      ...version,
+      id,
+      text,
+      textSource: null,
+      textCheck: 'match',
+    }),
+  );
+  expect(await getConstitutionText({ ...version, id })).toMatchObject({ text });
+  expect(fetch.mock.calls[0][0].pathname).toBe(
+    `/api/constitution/versions/${id}`,
+  );
+});
+
 test('discards a response for a different on-chain anchor', async () => {
   fetch.mockResolvedValue(
     Response.json({
