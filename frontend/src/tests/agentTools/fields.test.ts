@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { z } from 'zod';
 import {
   adaAmountSchema,
+  adaDecimal,
   cutText,
   drepName,
   drepNameSource,
@@ -58,4 +59,23 @@ test('cuts long text within the limit and says so', () => {
   expect(cutText('text', -2)).toEqual({ text: '', cut: true });
   // Never half of an emoji.
   expect(cutText('ab😀cd', 4)).toEqual({ text: 'ab…', cut: true });
+});
+
+test('cuts text by its length in the result, where a quote takes two characters', () => {
+  const { text, cut } = cutText('"'.repeat(100), 21);
+  expect(cut).toBe(true);
+  expect(text).toBe(`${'"'.repeat(10)}…`);
+  expect(cutText('""', 4)).toEqual({ text: '""', cut: false });
+});
+
+test.each([
+  [494077319.387391, '494077319.387391'],
+  [0.0000001, '0'],
+  [1e21, null],
+  ['12.500000', '12.5'],
+  ['10', '10'],
+  ['1e3', null],
+])('reads %s ada as %s', (ada, expected) => {
+  const read = adaDecimal.safeParse(ada);
+  expect(read.success ? read.data : null).toBe(expected);
 });

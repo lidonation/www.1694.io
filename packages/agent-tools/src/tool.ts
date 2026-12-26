@@ -108,9 +108,11 @@ export async function runTool(
     });
     const output = tool.output.safeParse(projected);
     if (!output.success) throw new ToolError('malformed_response');
-    if (JSON.stringify(output.data).length > MAX_RESULT_CHARACTERS)
+    const written = JSON.stringify(output.data);
+    if (written.length > MAX_RESULT_CHARACTERS)
       throw new ToolError('result_too_large');
-    return { status: 'ok', result: output.data };
+    // As written, so an optional field without a value is absent.
+    return { status: 'ok', result: JSON.parse(written) };
   } catch (error) {
     if (!(error instanceof ToolError)) throw error;
     const { code, message, retryAfterSeconds } = error;

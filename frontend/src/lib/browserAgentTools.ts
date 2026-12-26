@@ -1,12 +1,11 @@
 import { z } from 'zod';
-import { urls } from '@/constants/urls';
+import { publicApi } from '@/lib/publicApi';
 import type { DraftTool, ToolHost, TrialTool, WebMcp } from '@/lib/webMcp';
 import {
   catalogue,
   inputJsonSchema,
   outputJsonSchema,
 } from '../../../packages/agent-tools/src/catalogue';
-import { createPublicFetcher } from '../../../packages/agent-tools/src/public-fetcher';
 import {
   runTool,
   type AgentTool,
@@ -26,10 +25,7 @@ async function call(
 ) {
   const outcome = await runTool(tool, input, {
     siteUrl: `${window.location.origin}/${locale}`,
-    fetcher: createPublicFetcher({
-      apiUrl: new URL(urls.baseServerUrl, window.location.href).href,
-      signal,
-    }),
+    fetcher: publicApi(signal),
   });
   if (outcome.status === 'ok') return outcome.result;
   if (outcome.status === 'not_found') throw new ToolError('not_found');

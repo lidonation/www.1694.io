@@ -3,6 +3,7 @@ import type { MboUrlState } from './mboRoutes';
 import { fundingGroupSchema, cycleState } from './fundingGroups';
 import type { CycleSummary } from '@/services/cycleSummary.types';
 import { parseCycleSummary } from '@/services/cycleSummary.schema';
+import { mboMatches } from '../../../packages/agent-tools/src/search';
 
 // Shared with the group detail record (mboGroupDetail.ts).
 export const mboSlugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -137,18 +138,11 @@ export function filterMboGroups(
   groups: readonly MboGroup[],
   state: MboUrlState,
 ) {
-  const query = state.q.toLowerCase();
   return groups
     .filter((group) => {
       const role = mboFundingRole(group);
       if (state.kind && group.kind.toLowerCase() !== state.kind) return false;
-      if (
-        query &&
-        ![group.name, ...group.aliases].some((name) =>
-          name.toLowerCase().includes(query),
-        )
-      )
-        return false;
+      if (!mboMatches(group, state.q)) return false;
       // A combined role satisfies either single-role filter.
       return !state.role || role === state.role || role === 'both';
     })

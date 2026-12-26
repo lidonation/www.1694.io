@@ -7,11 +7,28 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 ## Files
 
 - `catalogue.ts`: the list of tools, and their schemas as JSON Schema.
+- `drep-tools.ts`: `list_dreps`, `get_drep` and `get_drep_votes`.
+- `search-tool.ts`: `search`.
+- `search.ts`: how each model is searched by name. The site's own search uses it too, so it must not import the catalogue.
 - `tool.ts`: what a tool is (`defineTool`) and how a call runs (`runTool`).
 - `public-fetcher.ts`: the anonymous `GET` client. A tool has no other way to read.
-- `fields.ts`: shared fields: page address, ada amounts, DRep names, cut text.
+- `fields.ts`: shared fields: page address, ada amounts, DRep names, cut text. `cutText` counts escaped characters, so the text takes at most its limit in the result.
 - `tool-error.ts`: the ways a read can fail.
 - `catalogue-rules.ts`: the checks the tests run on every tool. Adapters do not load it.
+
+## Tools
+
+| Tool             | Answers                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------ |
+| `search`         | Which DReps, governance actions, budget proposals, surveys, entities or MBOs go by a name. |
+| `list_dreps`     | Which DReps there are, by voting power or live stake.                                      |
+| `get_drep`       | Who a DRep is, how often it votes and how often it publishes a rationale.                  |
+| `get_drep_votes` | How a DRep voted, five actions per page.                                                   |
+
+- `search` takes one match of each model in turn until the result is full. `more` says that a model has further matches; name that `model` to get them. A model that could not be read has an `error` and no `hits`. When every model fails, the call fails.
+- `get_drep` still answers when only the participation or the rationale figure cannot be read. `unavailable` names the missing figure.
+- `rationales` in `get_drep` counts a rationale only when its file could be read and matches the chain. `hasRationale` in `get_drep_votes` only says that the vote links to one, so the two can differ.
+- The votes route answers 503 for a DRep that does not exist, so `get_drep_votes` then reads the DRep's record to tell "not found" from an outage.
 
 ## Add a tool
 
