@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The CIP-1694 page tells search engines who wrote the comments it opens with, when, and where the original is on GitHub. Note responses and budget proposal comments are not included, because they load after the page (#832)
 - The constitution page tells search engines which version it shows, where the original is and whether the ledger confirms that it is in force. A comparison, or a text that could not be read or does not match its hash, publishes nothing (#833)
 - The page of a public DRep note tells search engines it is an article by that DRep, with its title, publication and edit dates, language and tags. A note for delegators or only its author publishes nothing (#831)
 - A note's own page shows the date it was published, as the public notes list does. It showed the date it was first saved, which is earlier for a note that began as "Only me" (#831)

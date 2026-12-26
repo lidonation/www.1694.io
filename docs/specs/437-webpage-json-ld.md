@@ -1,4 +1,4 @@
-# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #833, #839)
+# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #832, #833, #839)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
@@ -69,7 +69,7 @@ no `sameAs` until an official social profile is supplied.
 | --- | --- | --- |
 | Home, default locale only | `WebPage`, `Organization`, `WebSite` | page locale |
 | About DReps | `WebPage`, `Organization`, `BreadcrumbList` | page locale |
-| CIP-1694 reader, ready | `WebPage`, `BreadcrumbList`, `TechArticle` | `en`, the document's language |
+| CIP-1694 reader, ready | `WebPage`, `BreadcrumbList`, `TechArticle` with a `Comment` for each archived comment in the server HTML | `en`, the document's language |
 | Constitution, text read and verified | `WebPage`, `BreadcrumbList`, `Legislation` | `en`, the document's language |
 | Lists of DReps, public notes, governance actions, budget proposals, surveys, entities and groups | `WebPage`, `BreadcrumbList` | page locale |
 | DRep profile, Profile tab | `ProfilePage`, `BreadcrumbList`, `Person` or `Organization` | none, written by the DRep |
@@ -276,6 +276,38 @@ proposal.
   sharing itself, as well as the page, so a note for delegators or only its author
   never puts its title or dates in the page source.
 
+## Comments (#832)
+
+Only comments in the server HTML are described. Never load a thread to add markup.
+
+| Source | In the server HTML | Markup |
+| --- | --- | --- |
+| Archived CIP-1694 conversation | the first 20 of 753 | a `Comment` for each |
+| Responses to a note | none, the browser loads them | none |
+| Comments on a budget proposal, live or archived | none, the browser loads them | none |
+
+`cipReaderData()` lists the comments in the `comment` field of the CIP's
+`TechArticle`.
+
+- `@id` and `url` are the comment's own address on GitHub. `datePublished` is the
+  date the page shows.
+- `author` is a `Person` with the account name and GitHub address the page shows;
+  `historyAuthor()` gives both to the page and to the markup. GitHub organizations
+  cannot comment. A deleted account is no author.
+- The text is not repeated, as for notes. It is Markdown, not the words the visitor
+  reads, and can hold an email address or a wallet address.
+- The archive does not record which comment answers which, so neither does the
+  markup. It holds public comments only.
+- The script waits for the archive behind its own `Suspense` boundary, so it lists
+  exactly the comments the page received and the reader still shows first. When the
+  archive cannot be read, the CIP is described without comments. Comments that the
+  visitor loads later are not added.
+- If the server starts to send note responses or proposal comments, describe them
+  in the same change: a `Comment` in the `comment` field of `noteNodeId()` or
+  `proposalNodeId()`, a reply in the `comment` field of the comment it answers, and
+  an author only as the page names them, never as an address or account ID.
+  `publicResponses.cy.ts` checks that the server sends none today, so it fails first.
+
 ## Constitution (#833)
 
 `constitutionSubject()` in `frontend/src/lib/constitutionStructuredData.ts` builds
@@ -310,7 +342,8 @@ Tests, under `frontend/`: the builder in
 `src/tests/lib/mboStructuredData.test.ts` and `src/tests/app/mboPages.test.tsx`,
 budget proposals in `src/tests/lib/proposalStructuredData.test.ts`, surveys in
 `src/tests/lib/surveyStructuredData.test.ts`, notes in
-`src/tests/lib/noteStructuredData.test.ts`, the constitution in
+`src/tests/lib/noteStructuredData.test.ts`, the CIP's comments against the streamed
+HTML in `src/tests/app/cip1694Page.test.tsx`, the constitution in
 `src/tests/lib/constitutionStructuredData.test.ts`, governance
 actions in `src/tests/lib/governanceActionStructuredData.test.ts` and
 `src/tests/app/governanceActionRoutes.test.tsx`, the script escaping in

@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { isLocale } from '@/constants/locales';
+import { isLocale, type Locale } from '@/constants/locales';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
 import { cipReaderData } from '@/lib/webpageStructuredData';
 import { OngoingWorkstreams } from '@/components/learn/OngoingWorkstreams';
@@ -15,6 +15,7 @@ import { ConversationHistoryLoading } from '@/components/learn/ConversationHisto
 import { loadHistoryPage } from '@/lib/cip1694/history.server';
 import type { HistoryPage } from '@/lib/cip1694/history';
 import { loadCip } from '@/lib/cip1694/source';
+import type { CipReaderState } from '@/lib/cip1694/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,6 +30,22 @@ export async function generateMetadata({
 
 async function Archive({ history }: { history: Promise<HistoryPage | null> }) {
   return <ConversationHistory initial={await history} />;
+}
+
+async function ReaderJsonLd({
+  locale,
+  labels,
+  state,
+  history,
+}: {
+  locale: Locale;
+  labels: { home: string; learn: string };
+  state: CipReaderState;
+  history: Promise<HistoryPage | null>;
+}) {
+  return (
+    <WebpageJsonLd data={cipReaderData(locale, labels, state, await history)} />
+  );
 }
 
 async function PublishedWorkstreams() {
@@ -48,7 +65,7 @@ export default async function Page({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   // Start the archive request now so it runs alongside the document load;
-  // only the Suspense boundary below waits for it.
+  // only the Suspense boundaries below wait for it.
   const history = loadHistoryPage().catch((error: unknown) => {
     console.warn('CIP-1694 conversation archive unavailable', error);
     return null;
@@ -59,13 +76,15 @@ export default async function Page({
   ]);
   return (
     <>
-      <WebpageJsonLd
-        data={cipReaderData(
-          locale,
-          { home: t('home'), learn: t('learn') },
-          state,
-        )}
-      />
+      {/* It describes the comments, so it waits for them, but the page does not. */}
+      <Suspense fallback={null}>
+        <ReaderJsonLd
+          locale={locale}
+          labels={{ home: t('home'), learn: t('learn') }}
+          state={state}
+          history={history}
+        />
+      </Suspense>
       <CipReader
         state={state}
         workstreams={

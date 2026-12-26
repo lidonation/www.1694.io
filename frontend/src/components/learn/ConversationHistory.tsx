@@ -11,9 +11,26 @@ import {
   HISTORY_PAGE_SIZE,
   HISTORY_SOURCE,
   HISTORY_TOTAL,
+  historyAuthor,
   parseHistoryPage,
+  type HistoryComment,
   type HistoryPage,
 } from '@/lib/cip1694/history';
+
+function CommentAuthor({ comment }: { comment: HistoryComment }) {
+  const t = useTranslations('cipHistory');
+  const author = historyAuthor(comment);
+  if (!author) return <span className="font-semibold">{t('deleted')}</span>;
+  return (
+    <a
+      className="text-action-primary font-semibold underline"
+      href={author.url}
+      rel="nofollow ugc"
+    >
+      {author.name}
+    </a>
+  );
+}
 
 export function ConversationHistory({
   initial,
@@ -81,20 +98,12 @@ export function ConversationHistory({
               id={`cip-history-${comment.id}`}
               tabIndex={-1}
               className="rounded-medium border-border-subtle bg-surface-raised min-w-0 border p-4 md:p-5"
-              aria-label={t('commentBy', { author: comment.author })}
+              aria-label={t('commentBy', {
+                author: historyAuthor(comment)?.name ?? t('deleted'),
+              })}
             >
               <div className="type-body-small mb-4 flex flex-wrap items-baseline justify-between gap-2">
-                {comment.author === '[deleted]' ? (
-                  <span className="font-semibold">{t('deleted')}</span>
-                ) : (
-                  <a
-                    className="text-action-primary font-semibold underline"
-                    href={`https://github.com/${encodeURIComponent(comment.author)}`}
-                    rel="nofollow ugc"
-                  >
-                    {comment.author}
-                  </a>
-                )}
+                <CommentAuthor comment={comment} />
                 <a
                   className="text-text-secondary underline"
                   href={comment.url}

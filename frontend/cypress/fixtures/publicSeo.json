@@ -33,5 +33,36 @@
         }
       }
     }
+  },
+  "comments": {
+    "note": {
+      "comments": [
+        {
+          "id": 11,
+          "parentId": 1,
+          "parentEntity": "note",
+          "voter": "stake_test1uqevw2xnsc0pvn9t9r9c7qryfqfeerchgrlm3ea2nefr9hqxdekzz",
+          "content": "A response under the note.",
+          "createdAt": "2026-11-20T12:00:00.000Z",
+          "uploads": [],
+          "reactions": [],
+          "comments": []
+        }
+      ],
+      "total": 1,
+      "nextOffset": null
+    },
+    "proposal": {
+      "data": [
+        {
+          "id": "1",
+          "attributes": {
+            "comment_text": "A comment on the proposal.",
+            "user_govtool_username": "commenter",
+            "createdAt": "2026-11-20T12:00:00.000Z"
+          }
+        }
+      ]
+    }
   }
 }

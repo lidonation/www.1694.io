@@ -81,7 +81,11 @@ for (const [label, state] of [
             timeZone="UTC"
             messages={messages}
           >
-            <Page params={Promise.resolve({ locale: 'en' })} />
+            {/* As in the layout. Outside an element React sends nothing until
+                every boundary that could still hold <html> has settled. */}
+            <main>
+              <Page params={Promise.resolve({ locale: 'en' })} />
+            </main>
           </NextIntlClientProvider>,
           {
             onError: (error) => {
@@ -107,21 +111,9 @@ for (const [label, state] of [
           expect(html).not.toContain('Archive comment 0');
           expect(html).not.toContain(messages.cipHistory.errorTitle);
           expect(warn).not.toHaveBeenCalled();
+          // The markup describes the comments, so it is sent with them.
+          expect(html).not.toContain('application/ld+json');
           if (state.kind === 'ready') {
-            const json = html.match(
-              /<script type="application\/ld\+json">([^<]+)<\/script>/,
-            );
-            expect(JSON.parse(json?.[1] ?? '')).toMatchObject({
-              '@graph': [
-                { '@type': 'WebPage' },
-                { '@type': 'BreadcrumbList' },
-                {
-                  '@type': 'TechArticle',
-                  dateCreated: document.created,
-                  dateModified: document.changedAt,
-                },
-              ],
-            });
             expect(html).toContain('id="abstract"');
             expect(html).toContain('We propose a revision of Cardano');
             expect(html).toContain('data-cip-source');
@@ -134,7 +126,6 @@ for (const [label, state] of [
           } else {
             expect(html).toContain(messages.cipReader.errorTitle);
             expect(html).not.toContain('data-cip-source');
-            expect(html).not.toContain('application/ld+json');
           }
           if (outcome === 'success') archive.resolve(history);
           else archive.reject(new Error('backend down'));
@@ -142,6 +133,29 @@ for (const [label, state] of [
           expect(errors).toEqual([]);
           expect(loadCip).toHaveBeenCalledTimes(1);
           expect(loadHistoryPage).toHaveBeenCalledTimes(1);
+          const graphs = [
+            ...html.matchAll(
+              /<script type="application\/ld\+json">([^<]+)<\/script>/g,
+            ),
+          ].map(([, json]) => JSON.parse(json)['@graph']);
+          expect(graphs).toHaveLength(state.kind === 'ready' ? 1 : 0);
+          if (state.kind === 'ready') {
+            const [[webpage, trail, article]] = graphs;
+            expect(webpage['@type']).toBe('WebPage');
+            expect(trail['@type']).toBe('BreadcrumbList');
+            expect(article).toMatchObject({
+              '@type': 'TechArticle',
+              dateCreated: document.created,
+              dateModified: document.changedAt,
+            });
+            // One node for each comment in the HTML, in the same order.
+            const shown = [
+              ...html.matchAll(/href="([^"]+#issuecomment-\d+)"/g),
+            ].map(([, url]) => url);
+            expect(shown).toHaveLength(outcome === 'success' ? 20 : 0);
+            const described: { url: string }[] = article.comment ?? [];
+            expect(described.map(({ url }) => url)).toEqual(shown);
+          }
           if (outcome === 'success') {
             expect(html).toContain('Archive comment 0');
             expect(html).toContain('Show the next 20 of 753');
