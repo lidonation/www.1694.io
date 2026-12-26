@@ -9,6 +9,8 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 - `budget-tools.ts`: `list_budget_proposals` and `get_budget_proposal`.
 - `catalogue.ts`: the list of tools, and their schemas as JSON Schema.
 - `drep-tools.ts`: `list_dreps`, `get_drep` and `get_drep_votes`.
+- `entity-tools.ts`: `list_entities` and `get_entity`.
+- `funding-group-tool.ts`: `get_funding_group`.
 - `note-tools.ts`: `list_notes` and `get_note`.
 - `search-tool.ts`: `search`.
 - `search.ts`: how each model is searched by name. The site's own search uses it too, so it must not import the catalogue.
@@ -29,11 +31,20 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 | `get_drep_votes`        | How a DRep voted, five actions per page.                                                   |
 | `list_budget_proposals` | Which budget proposals and grants a funding round has, four per page.                      |
 | `get_budget_proposal`   | What a budget proposal asks for, how the DReps voted on it off chain and how far it got.   |
+| `list_entities`         | Who asked for treasury funds and the ada awarded to each, six per page.                    |
+| `get_entity`            | What one of them was awarded and paid, what for, and its Project Catalyst funding.         |
+| `get_funding_group`     | Which groups run Cardano funding, or one group with the figures of one round.              |
 | `list_surveys`          | Which surveys or GovTool polls there are, and whether their results are final.             |
 | `get_survey`            | What a survey asks, and what each role answered.                                           |
 | `list_notes`            | Which notes DReps share with everyone, five per page.                                      |
 | `get_note`              | What one of those notes says, and who wrote it.                                            |
 
+- `get_entity` gives the overview, or one page of a `section`. The old address of a merged entity leads to the current one, and `entity` then differs from the input.
+- Rows of the entity and group tools have no room for their links either, so the descriptions say how to build them.
+- An amount that is not known has `unknown` with the reason, never 0. `leavesOutActions` counts the actions an amount leaves out because another entity received them too. Catalyst amounts in ada and USD are never added up.
+- An entity that runs funding rounds itself has no amounts or proposals here; `groups` names its group for `get_funding_group` and `list_budget_proposals`.
+- The `record` section names the changes it may show. Entries about claims, managers, wallets and reviews stay out, and so does a new kind of entry until it is added to that list. Hidden entries still count in `total`.
+- `get_funding_group` sorts the figures of a round: known ones in `figures`, ones nobody published or imported in `notKnown`, and ones that could not be read now in `unavailable`. `sources` says where they were copied from and when. `stale` marks an open round whose record is overdue for an update. `roundsLeftOut` counts the rounds the list had no room for. An unknown group or round is refused.
 - `search` takes one match of each model in turn until the result is full. `more` says that a model has further matches; name that `model` to get them. A model that could not be read has an `error` and no `hits`. When every model fails, the call fails.
 - `get_drep` still answers when only the participation or the rationale figure cannot be read. `unavailable` names the missing figure.
 - `rationales` in `get_drep` counts a rationale only when its file could be read and matches the chain. `hasRationale` in `get_drep_votes` only says that the vote links to one, so the two can differ.

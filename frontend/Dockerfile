@@ -47,7 +47,9 @@ COPY packages/agent-tools/src/budget-tools.ts /packages/agent-tools/src/budget-t
 COPY packages/agent-tools/src/catalogue-rules.ts /packages/agent-tools/src/catalogue-rules.ts
 COPY packages/agent-tools/src/catalogue.ts /packages/agent-tools/src/catalogue.ts
 COPY packages/agent-tools/src/drep-tools.ts /packages/agent-tools/src/drep-tools.ts
+COPY packages/agent-tools/src/entity-tools.ts /packages/agent-tools/src/entity-tools.ts
 COPY packages/agent-tools/src/fields.ts /packages/agent-tools/src/fields.ts
+COPY packages/agent-tools/src/funding-group-tool.ts /packages/agent-tools/src/funding-group-tool.ts
 COPY packages/agent-tools/src/note-tools.ts /packages/agent-tools/src/note-tools.ts
 COPY packages/agent-tools/src/public-fetcher.ts /packages/agent-tools/src/public-fetcher.ts
 COPY packages/agent-tools/src/search-tool.ts /packages/agent-tools/src/search-tool.ts
