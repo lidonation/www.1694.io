@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'vitest';
+import { bareRoutePatterns } from '@/i18n/bareRoutes';
+import { catalogue } from '../../../../packages/agent-tools/src/catalogue';
 import { MAX_RESULT_CHARACTERS } from '../../../../packages/agent-tools/src/tool';
 import { ToolError } from '../../../../packages/agent-tools/src/tool-error';
 // Recorded from api.1694.io on 26 December 2026. Large fields that no tool
@@ -65,6 +67,20 @@ const govtoolRecord = {
   poll: { proposalId: '42' },
   upstreamPoll: null,
 };
+
+// Rows have no room for a link, and a # left in an ID would cut its address.
+test('the tools say where a proposal and its governance action have their page', () => {
+  const [list, get] = ['list_budget_proposals', 'get_budget_proposal'].map(
+    (name) => catalogue.find((tool) => tool.name === name)!,
+  );
+  expect(list.description).toContain('/cardano-governance-proposals/{id}');
+  expect(list.description).toContain('%23');
+  expect(bareRoutePatterns).toContain('/cardano-governance-proposals/[id]');
+  expect(get.output.shape.action.description).toContain(
+    '/cardano-governance-actions/{id}',
+  );
+  expect(bareRoutePatterns).toContain('/cardano-governance-actions/[id]');
+});
 
 describe('list_budget_proposals', () => {
   test('gives short rows of the current round, its source and its age', async () => {

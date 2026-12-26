@@ -175,7 +175,7 @@ const slugInput = z
 export const listBudgetProposals = defineTool({
   name: 'list_budget_proposals',
   description:
-    'Lists the off-chain budget proposals and grants of one Cardano funding round, four per page, with the requested ada, the DRep poll result and the number of comments. Without a round it lists the current round of Intersect. An unknown round is refused with the names of the known ones. Governance actions are a different list.',
+    'Lists the off-chain budget proposals and grants of one Cardano funding round, four per page, with the requested ada, the DRep poll result and the number of comments. Without a round it lists the current round of Intersect. An unknown round is refused with the names of the known ones. Governance actions are a different list. A proposal has its page at /cardano-governance-proposals/{id}, after the language in the address, with a # in the ID written as %23.',
   annotations,
   input: z.object({
     query: z
@@ -500,7 +500,9 @@ export const getBudgetProposal = defineTool({
     action: z
       .object({ id: z.string(), status: z.string().optional() })
       .optional()
-      .describe('Its governance action on chain.'),
+      .describe(
+        'Its governance action on chain. Its page is at /cardano-governance-actions/{id}, after the language in the address.',
+      ),
     polls: z
       .array(pollShape)
       .describe('Empty when it has no poll and no ballot result.'),
