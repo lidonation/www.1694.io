@@ -244,6 +244,12 @@
       "properties": {
         "sitemapEnabled": {
           "type": "boolean"
+        },
+        "agentToolsEnabled": {
+          "type": "boolean"
+        },
+        "webmcpOriginTrialToken": {
+          "type": "string"
         }
       }
     },

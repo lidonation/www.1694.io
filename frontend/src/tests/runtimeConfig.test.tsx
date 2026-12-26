@@ -57,13 +57,14 @@ describe('resolveRuntimeSettings', () => {
   };
 
   test('uses this server env for settings the revision does not override', () => {
-    // Claim entry and sitemap exist only in the frontend environment.
+    // Agent tools, claim entry and sitemap exist only in the frontend environment.
     expect(
       resolveRuntimeSettings(unavailableRuntimeConfig, frontendEnv, 'mainnet'),
     ).toEqual({
       revision: null,
       status: 'degraded',
       values: {
+        'agent-tools': false,
         'entity-claim-entry': true,
         sitemap: true,
         'treasury-drep-turnout': false,
@@ -79,6 +80,7 @@ describe('resolveRuntimeSettings', () => {
     expect(
       resolveRuntimeSettings(config, frontendEnv, 'preview').values,
     ).toEqual({
+      'agent-tools': false,
       'entity-claim-entry': false,
       sitemap: false,
       'treasury-drep-turnout': true,
@@ -183,6 +185,7 @@ describe('RuntimeConfigProvider', () => {
       revision: 7,
       status: 'fresh',
       values: {
+        'agent-tools': false,
         'entity-claim-entry': false,
         sitemap: false,
         'treasury-drep-turnout': true,

@@ -62,6 +62,9 @@ const install = (
 
 const versions: Version[] = ['trial', 'draft'];
 const fetchMock = vi.fn<typeof fetch>();
+const settingUrl = '/api/agent-tools';
+/** The answer of the off switch; every other request goes to `fetchMock`. */
+let readSetting: () => Promise<Response>;
 const names = (host: ReturnType<typeof fakeHost>) => [...host.tools.keys()];
 
 beforeEach(() => {
@@ -71,7 +74,10 @@ beforeEach(() => {
     sample('get_public', false),
     sample('get_written', true),
   );
-  vi.stubGlobal('fetch', fetchMock);
+  readSetting = async () => Response.json({ enabled: true });
+  vi.stubGlobal('fetch', (...args: Parameters<typeof fetch>) =>
+    args[0] === settingUrl ? readSetting() : fetchMock(...args),
+  );
   vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'https://api.example');
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -91,6 +97,32 @@ test('does nothing, and loads no catalogue, in a browser without WebMCP', async 
   await new Promise((resolve) => setTimeout(resolve, 50));
   expect(mocks.loaded).not.toHaveBeenCalled();
   expect(console.error).not.toHaveBeenCalled();
+});
+
+test.each(versions)(
+  '%s: a page loaded while the setting is off registers nothing',
+  async (version) => {
+    const host = fakeHost();
+    install(version, host);
+    readSetting = async () => Response.json({ enabled: false });
+    render(<BrowserAgentTools locale="en" />);
+    await host.waitForToolsUntil.mock.calls[0][0];
+    expect(host.registerTool).not.toHaveBeenCalled();
+    expect(mocks.loaded).not.toHaveBeenCalled();
+    expect(console.error).not.toHaveBeenCalled();
+  },
+);
+
+test.each([
+  ['fails', async () => new Response('', { status: 503 })],
+  ['is not understood', async () => Response.json({ enabled: 'false' })],
+])('registers nothing when the setting %s', async (_label, answer) => {
+  const host = fakeHost();
+  install('trial', host);
+  readSetting = answer;
+  render(<BrowserAgentTools locale="en" />);
+  await host.waitForToolsUntil.mock.calls[0][0];
+  expect(host.registerTool).not.toHaveBeenCalled();
 });
 
 test('registers with modelContext, with the trial annotations', async () => {

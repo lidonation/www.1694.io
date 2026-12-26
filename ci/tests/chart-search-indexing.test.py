@@ -220,7 +220,7 @@ class SearchIndexing(unittest.TestCase):
                     and d["metadata"]["name"] == "www-1694-frontend-settings"
                 )
                 self.assertEqual(
-                    settings["data"], {"SITEMAP_ENABLED": str(production).lower()}
+                    settings["data"]["SITEMAP_ENABLED"], str(production).lower()
                 )
                 frontend = next(
                     d

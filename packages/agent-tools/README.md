@@ -40,9 +40,9 @@ A cancelled call rejects with the abort reason. So does a bug in a tool.
 
 ## In the browser
 
-`BrowserAgentTools` in the frontend's root layout looks for WebMCP, and only then loads `frontend/src/lib/browserAgentTools.ts` and the catalogue. That file holds everything that differs between Chrome's trial and the WebMCP draft. It registers all tools or none, and registers them again when the page language changes.
+`BrowserAgentTools` in the frontend's root layout looks for WebMCP, asks `/api/agent-tools` whether the live `agent-tools` setting is on, and only then loads `frontend/src/lib/browserAgentTools.ts` and the catalogue. That file holds everything that differs between Chrome's trial and the WebMCP draft. It registers all tools or none, and registers them again when the page language changes.
 
-To see the tools, open the site in Chrome 149 or later with `chrome://flags/#enable-webmcp-testing` on, and run `await document.modelContext.getTools()` in the console.
+To see the tools locally, set `AGENT_TOOLS_ENABLED=true` for the frontend. Then open the site in Chrome 149 or later with `chrome://flags/#enable-webmcp-testing` on, and run `await document.modelContext.getTools()` in the console.
 
 ## How the apps get it
 
