@@ -7,7 +7,7 @@ import { JSDOM } from 'jsdom';
 import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { bech32 } from 'bech32';
 import { beforeEach, expect, test, vi } from 'vitest';
-import type { Locale } from '@/constants/locales';
+import { locales, type Locale } from '@/constants/locales';
 import { getLocaleMessages } from '@/i18n/messages';
 import { constitutionHistorySchema } from '@/lib/constitutionHistory';
 import { detailFromEnvelope } from '@/lib/proposalDetail';
@@ -55,6 +55,9 @@ import ProfileNotesPage from '@/app/[locale]/dreps/[drepid]/(profile)/notes/page
 import TimelineLayout from '@/app/[locale]/dreps/[drepid]/(profile)/timeline/layout';
 import VotesLayout from '@/app/[locale]/dreps/[drepid]/(profile)/votes/layout';
 import DelegatorsLayout from '@/app/[locale]/dreps/[drepid]/(profile)/delegators/layout';
+import RoadmapRoute, {
+  generateMetadata as roadmapMetadata,
+} from '@/app/[locale]/roadmap/page';
 import ProposalLayout from '@/app/[locale]/cardano-governance-proposals/[id]/layout';
 import ProposalPage from '@/app/[locale]/cardano-governance-proposals/[id]/page';
 import ProposalListPage, {
@@ -67,7 +70,8 @@ import SurveyDetailPage from '@/app/[locale]/cardano-governance-surveys/[tx_hash
 
 /*
  * Renders each public page on the server and compares its schema.org trail with
- * the breadcrumb in the same HTML, level by level.
+ * the breadcrumb in the same HTML, level by level. Also compares the editorial
+ * pages' description with the visible lead.
  */
 const read = vi.hoisted(() => ({
   action: vi.fn(),
@@ -627,6 +631,68 @@ test.each(Object.entries(pages))(
         itemListElement: visibleTrail(document, canonical),
       },
     ]);
+  },
+);
+
+test.each(locales.variants)(
+  'About DReps in %s is described and defined by its visible lead',
+  async (locale) => {
+    const { document, graphs } = await markup(
+      await AboutDrepsPage({ params: at(locale) }),
+      locale,
+    );
+    const lead = document.querySelector('h1')?.nextElementSibling?.textContent;
+    expect(lead).toBeTruthy();
+    expect(graphs).toHaveLength(1);
+    const [webpage, ...nodes] = graphs[0]['@graph'];
+    expect(webpage).toMatchObject({
+      '@type': 'WebPage',
+      description: lead,
+      inLanguage: locale,
+      mainEntity: { '@id': `${site}/dreps#drep` },
+    });
+    expect(nodes.find((node) => node['@type'] === 'DefinedTerm')).toEqual({
+      '@type': 'DefinedTerm',
+      '@id': `${site}/dreps#drep`,
+      name: 'DRep',
+      description: lead,
+    });
+  },
+);
+
+test('the English roadmap is described by its visible title and lead only', async () => {
+  const { document, graphs } = await markup(
+    await RoadmapRoute({ params: at('en') }),
+    'en',
+  );
+  const heading = document.querySelector('h1');
+  expect(graphs).toHaveLength(1);
+  const [webpage, ...nodes] = graphs[0]['@graph'];
+  expect(webpage).toEqual({
+    '@type': 'AboutPage',
+    '@id': `${site}/en/roadmap`,
+    url: `${site}/en/roadmap`,
+    name: heading?.textContent,
+    description: heading?.nextElementSibling?.textContent,
+    inLanguage: 'en',
+    publisher: { '@id': 'https://www.lidonation.com/#organization' },
+  });
+  expect(nodes.map((node) => node['@type'])).toEqual(['Organization']);
+});
+
+test.each(locales.variants.filter((locale) => locale !== 'en'))(
+  'the unindexed %s roadmap publishes nothing',
+  async (locale) => {
+    const params = at(locale);
+    expect((await roadmapMetadata({ params })).robots).toMatchObject({
+      index: false,
+    });
+    const { document, graphs } = await markup(
+      await RoadmapRoute({ params }),
+      locale,
+    );
+    expect(document.querySelector('h1')?.textContent).toBeTruthy();
+    expect(graphs).toEqual([]);
   },
 );
 

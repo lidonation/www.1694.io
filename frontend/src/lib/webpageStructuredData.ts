@@ -31,7 +31,7 @@ export type PageGraph = {
 
 type PageGraphInput = {
   /** A more specific page type, when the page is one. */
-  type?: 'WebPage' | 'ProfilePage' | 'CollectionPage';
+  type?: 'WebPage' | 'ProfilePage' | 'AboutPage' | 'CollectionPage';
   locale: Locale;
   path: PublicMetadataPath;
   /** The query of the canonical address, when the route publishes one. */
@@ -40,6 +40,8 @@ type PageGraphInput = {
   indexable: boolean;
   /** The page title the visitor sees; null when it is only a placeholder. */
   name: string | null;
+  /** The lead text the visitor reads below the title. */
+  description?: string;
   /** Language of the content, not of the interface; null when unknown. */
   inLanguage: string | null;
   /**
@@ -124,6 +126,7 @@ export function pageGraph({
   query,
   indexable,
   name,
+  description,
   inLanguage,
   publisher,
   isPartOf,
@@ -141,6 +144,7 @@ export function pageGraph({
       '@id': canonical,
       url: canonical,
       name,
+      description,
       inLanguage,
       publisher: reference(publisher),
       isPartOf: reference(isPartOf),
@@ -238,16 +242,42 @@ export function homeData(locale: Locale, title: string) {
 
 export function aboutDrepsData(
   locale: Locale,
-  labels: { home: string; learn: string; title: string },
+  labels: { home: string; learn: string; title: string; lead: string },
 ) {
   return pageGraph({
     locale,
     path: '/dreps',
     indexable: true,
     name: labels.title,
+    description: labels.lead,
     inLanguage: locale,
     publisher: sitePublisher,
     trail: learnTrail(labels.home, labels.learn, labels.title),
+    mainEntity: {
+      '@type': 'DefinedTerm',
+      '@id': `${publicOrigin()}/dreps#drep`,
+      name: 'DRep',
+      // The lead is the page's definition of a DRep.
+      description: labels.lead,
+    },
+  });
+}
+
+/** The project activity is left out: the browser loads it after the page. */
+export function roadmapData(
+  locale: Locale,
+  indexable: boolean,
+  labels: { title: string; lead: string },
+) {
+  return pageGraph({
+    type: 'AboutPage',
+    locale,
+    path: '/roadmap',
+    indexable,
+    name: labels.title,
+    description: labels.lead,
+    inLanguage: locale,
+    publisher: sitePublisher,
     mainEntity: 'none',
   });
 }

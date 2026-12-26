@@ -53,6 +53,24 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
     },
   },
   {
+    path: '/en/roadmap',
+    expected: {
+      status: 200,
+      canonical: `${origin}/en/roadmap`,
+      indexable: true,
+      description: true,
+    },
+  },
+  // Its translations are unreviewed, so it must publish no markup.
+  {
+    path: '/de/roadmap',
+    expected: {
+      status: 200,
+      canonical: `${origin}/de/roadmap`,
+      indexable: false,
+    },
+  },
+  {
     path: '/en/learn/cip-1694',
     expected: {
       status: 200,
@@ -271,6 +289,7 @@ function expectedPublisher(document: Document) {
 const editorialPaths = [
   '/en?utm_source=regression',
   '/de/dreps?utm_source=regression',
+  '/en/roadmap',
 ];
 
 // Match the name and the address, so a node without the shared `@id` is caught.
@@ -598,14 +617,19 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
         } else if (path === '/de/dreps?utm_source=regression') {
           const canonical = `${origin}/de/dreps`;
           const root = pageRoot(document);
+          const heading = root.querySelector('h1');
+          const lead = heading?.nextElementSibling?.textContent;
+          expect(lead).to.equal(german.learn.aboutDreps.lead);
           expect(data).to.deep.equal(
             expectedGraph(
               document,
               {
-                name: root.querySelector('h1')?.textContent?.trim(),
+                name: heading?.textContent?.trim(),
+                description: lead,
                 inLanguage: 'de',
                 publisher: { '@id': publisherId },
                 breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': `${origin}/dreps#drep` },
               },
               expectedPublisher(document),
               expectedBreadcrumb(
@@ -613,6 +637,31 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 canonical,
                 german.learn.aboutDreps.title,
               ),
+              {
+                '@type': 'DefinedTerm',
+                '@id': `${origin}/dreps#drep`,
+                name: 'DRep',
+                description: lead,
+              },
+            ),
+          );
+        } else if (path === '/en/roadmap') {
+          const heading = Array.from(document.querySelectorAll('h1')).find(
+            (title) => title.textContent === english.roadmapPage.title,
+          );
+          const lead = heading?.nextElementSibling?.textContent;
+          expect(lead).to.equal(english.roadmapPage.lead);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                '@type': 'AboutPage',
+                name: heading?.textContent,
+                description: lead,
+                inLanguage: 'en',
+                publisher: { '@id': publisherId },
+              },
+              expectedPublisher(document),
             ),
           );
         } else if (path === '/en/learn/cip-1694') {
