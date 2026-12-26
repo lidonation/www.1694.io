@@ -409,6 +409,16 @@ export async function startArchiveFixture(origin) {
       response.end(JSON.stringify(record));
       return;
     }
+    // Real comments, so a page that starts to send them in its HTML is noticed.
+    const seoComments = {
+      "/comments/1/note": seo.comments.note,
+      "/actions-proposals/20/comments": seo.comments.proposal,
+    }[path.pathname];
+    if (publicSeo && request.method === "GET" && seoComments) {
+      response.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+      response.end(JSON.stringify(seoComments));
+      return;
+    }
     const constitution =
       publicSeo && request.method === "GET" && constitutionFixture(path);
     if (constitution) {

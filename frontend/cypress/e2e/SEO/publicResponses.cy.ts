@@ -281,13 +281,15 @@ const breadcrumbCurrent = 'nav ol [aria-current="page"]';
 
 // Raw HTML streams page content into hidden containers outside <main>, so
 // compare against the markup rendered beside the JSON-LD script instead.
-function pageRoot(document: Document) {
-  const script = document.querySelector('script[type="application/ld+json"]');
-  let root = script?.parentElement ?? null;
+function pageRoot(
+  document: Document,
+  beside = 'script[type="application/ld+json"]',
+) {
+  let root = document.querySelector(beside)?.parentElement ?? null;
   while (root && !root.querySelector(breadcrumbCurrent)) {
     root = root.parentElement;
   }
-  expect(root?.tagName, 'page content beside the JSON-LD').to.be.a('string');
+  expect(root?.tagName, `page content beside ${beside}`).to.be.a('string');
   return root as Element;
 }
 
@@ -510,7 +512,8 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
           );
         } else if (path === '/en/learn/cip-1694') {
           const canonical = `${origin}/en/learn/cip-1694`;
-          const root = pageRoot(document);
+          // The script streams with the comments, apart from the reader.
+          const root = pageRoot(document, '[data-cip-source]');
           const source = root.querySelector('[data-cip-source]');
           const href = source
             ?.querySelector('a[href$="/CIP-1694/README.md"]')
@@ -518,6 +521,28 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
           const times = source?.querySelectorAll('time');
           expect(href).to.be.a('string');
           expect(times).to.have.length(3);
+          // Each comment in the server HTML, with the author it shows.
+          const comments = Array.from(
+            document.querySelectorAll('article[id^="cip-history-"]'),
+            (article) => {
+              const [author, original] = article.querySelectorAll('a');
+              const url = original?.getAttribute('href');
+              return {
+                '@type': 'Comment',
+                '@id': url,
+                url,
+                datePublished: original
+                  ?.querySelector('time')
+                  ?.getAttribute('datetime'),
+                author: {
+                  '@type': 'Person',
+                  name: author?.textContent,
+                  url: author?.getAttribute('href'),
+                },
+              };
+            },
+          );
+          expect(comments).to.have.length(20);
           expect(data).to.deep.equal(
             expectedGraph(
               document,
@@ -536,6 +561,7 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 inLanguage: 'en',
                 dateCreated: times?.[0].getAttribute('datetime'),
                 dateModified: times?.[1].getAttribute('datetime'),
+                comment: comments,
               },
             ),
           );
@@ -1035,19 +1061,27 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
     });
   });
 
-  for (const { name, path, heading } of [
+  for (const { name, path, heading, api, comment } of [
     {
       name: 'budget proposal',
       path: '/en/cardano-governance-proposals/20',
       heading: proposal.record.title,
+      api: '/actions-proposals/20/comments',
+      comment: record.comments.proposal.data[0].attributes.comment_text,
     },
     {
       name: 'DRep note',
       path: notePage,
       heading: 'Public governance note',
+      api: '/comments/1/note',
+      comment: record.comments.note.comments[0].content,
     },
   ])
-    it(`does not name the site publisher on a ${name}`, () => {
+    it(`names no site publisher and no comments on a ${name}`, () => {
+      // There is a comment to send, or its absence below would prove nothing.
+      cy.request(`${Cypress.expose('backendUrl')}${api}`)
+        .its('body')
+        .then((body) => expect(JSON.stringify(body)).to.contain(comment));
       cy.request<string>(path).then(({ body }) => {
         const document = parse(body);
         // An error page would pass the publisher check for the wrong reason.
@@ -1058,6 +1092,11 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
         );
         expect(headings).to.include(heading);
         expectNoPublisher(document);
+        // Its comments load in the browser, so the markup may not have any.
+        expect(body).not.to.contain(comment);
+        expect(JSON.stringify(webpageData(document))).not.to.contain(
+          '"Comment"',
+        );
       });
     });
 

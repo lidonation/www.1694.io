@@ -2,6 +2,11 @@ import { footerExternalUrls, lidoNationName } from '@/components/layout/footer';
 import type { BreadcrumbItem } from '@/components/ui/navigation.types';
 import type { Locale } from '@/constants/locales';
 import { siteName } from './brandMetadata';
+import {
+  historyAuthor,
+  type HistoryComment,
+  type HistoryPage,
+} from './cip1694/history';
 import { CIP_NAME, CIP_SOURCE } from './cip1694/markdown';
 import type { CipReaderState } from './cip1694/types';
 import { listSearchParam } from './listSearch';
@@ -207,7 +212,22 @@ export function aboutDrepsData(
   });
 }
 
-function cipArticle(state: CipReaderState): GraphNode | null {
+/** A comment is described by its original on GitHub, without its text. */
+function cipComment(comment: HistoryComment): GraphNode {
+  const author = historyAuthor(comment);
+  return {
+    '@type': 'Comment',
+    '@id': comment.url,
+    url: comment.url,
+    datePublished: comment.createdAt,
+    ...(author && { author: { '@type': 'Person', ...author } }),
+  };
+}
+
+function cipArticle(
+  state: CipReaderState,
+  history: HistoryPage | null,
+): GraphNode | null {
   if (state.kind !== 'ready') return null;
   const { title, created, changedAt } = state.document;
   return {
@@ -218,13 +238,16 @@ function cipArticle(state: CipReaderState): GraphNode | null {
     inLanguage: 'en',
     dateCreated: created,
     dateModified: changedAt,
+    comment: history?.comments.map(cipComment),
   };
 }
 
+/** `history` is the page of the archive in the server HTML, null when unread. */
 export function cipReaderData(
   locale: Locale,
   labels: { home: string; learn: string },
   state: CipReaderState,
+  history: HistoryPage | null,
 ) {
   return pageGraph({
     locale,
@@ -234,6 +257,6 @@ export function cipReaderData(
     // The document is English in every interface language.
     inLanguage: 'en',
     trail: learnTrail(labels.home, labels.learn, CIP_NAME),
-    mainEntity: cipArticle(state),
+    mainEntity: cipArticle(state, history),
   });
 }
