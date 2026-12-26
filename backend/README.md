@@ -70,7 +70,8 @@ list of exact website origins, without trailing slashes or wildcards. Startup fa
 when it is missing or invalid. Preview uses `https://preview.1694.io`; production
 uses `https://1694.io,https://www.1694.io`. Include only hosts serving this frontend.
 Every POST, PUT, PATCH and DELETE requires an allowed `Origin`, including non-browser
-clients. CORS permits credentials only for the same list.
+clients. The exceptions are the webhooks, which bring their own secret, and `/mcp`, which
+accepts a request without an `Origin` and never reads a session. CORS permits credentials only for the same list.
 
 `POST /auth/login` sets the host-only `__Host-session1694` cookie (`HttpOnly`,
 `Secure`, `SameSite=Lax`, `Path=/`); its lifetime matches the JWT: 14 days only when `POST /auth/login` receives

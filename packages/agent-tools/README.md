@@ -1,6 +1,6 @@
 # agent-tools
 
-The one catalogue of tools that 1694.io offers to AI agents. A tool is defined here once, and each adapter serves it as it is: the browser first, a network server later. The rules come from [the spec](../../docs/specs/agent-tools-webmcp-mcp.md).
+The one catalogue of tools that 1694.io offers to AI agents. A tool is defined here once, and each adapter serves it as it is: one for the browser and one for the network (MCP). The rules come from [the spec](../../docs/specs/agent-tools-webmcp-mcp.md).
 
 Nothing here knows about React, NestJS or an agent protocol. The package imports only `zod`, from the app that uses it, and the API's own filters from `packages/governance-core`.
 
@@ -123,8 +123,21 @@ A cancelled call rejects with the abort reason. So does a bug in a tool.
 
 To see the tools locally, set `AGENT_TOOLS_ENABLED=true` for the frontend. Then open the site in Chrome 149 or later with `chrome://flags/#enable-webmcp-testing` on, and run `await document.modelContext.getTools()` in the console.
 
+## Over the network (MCP)
+
+`POST /mcp` in the backend (`backend/src/mcp`) offers `catalogue` to agents outside a browser, with the names, descriptions and schemas as they are.
+
+- It reads the public API of its own pod over HTTP, without the caller's cookie or authorization header.
+- `untrustedContent` becomes `openWorldHint`, the nearest hint MCP has.
+- A failed call has `isError` and the same message the browser gives. A bug in a tool gives a general message and is logged.
+- It answers the current protocol, 2026-07-28, and clients that still speak a version from 2024 or 2025. There are no sessions in either case, so any pod can answer.
+- One request holds one message, at most 100 KB. A list of messages, which only version 2025-03-26 has, is refused: it would get around a limit on requests.
+- Nothing can subscribe to changes, because the list of tools changes only with a release.
+
+To try it locally: `claude mcp add --transport http 1694 http://localhost:8000/mcp`.
+
 ## How the apps get it
 
 The frontend imports these files directly. `/packages` has no `node_modules`, so `frontend/tsconfig.json` and `frontend/vitest.config.mts` point `zod` at the frontend's copy. A new file, or a new import from `packages/governance-core`, needs a `COPY` line in `frontend/Dockerfile` and a mount in `docker-compose.yaml`; `sharedBackendContract.test.ts` fails without them.
 
-The backend does not use the package yet. When it does, add it to `scripts/sync-shared-packages.mjs`, at a place where the imports from `packages/governance-core` still resolve.
+The backend compiles its own copy: `scripts/sync-shared-packages.mjs` puts all of `src` in `backend/src/mcp/agent-tools`, so a new file needs no extra line there. It also points the imports from `packages/governance-core` at the backend's copy of that package.
