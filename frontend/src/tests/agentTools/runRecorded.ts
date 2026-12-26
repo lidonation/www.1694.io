@@ -8,7 +8,16 @@ import { ToolError } from '../../../../packages/agent-tools/src/tool-error';
 
 export const siteUrl = 'https://www.1694.io/en';
 
-/** Runs a tool against answers by route; a route without one is down. */
+export function getTool(name: string) {
+  const tool = catalogue.find((candidate) => candidate.name === name);
+  if (!tool) throw new Error(`No tool ${name}`);
+  return tool;
+}
+
+/**
+ * Runs a tool of the catalogue against answers by route. An answer can be a
+ * function of the query; a route without an answer is down.
+ */
 export async function run(
   name: string,
   input: unknown,
@@ -19,16 +28,16 @@ export async function run(
     async get(path, response, query) {
       const route = path.join('/');
       requests.push({ path: route, query });
-      const answer = answers[route] ?? new ToolError('unavailable');
+      const found = answers[route] ?? new ToolError('unavailable');
+      const answer = typeof found === 'function' ? found(query) : found;
       if (answer instanceof Error) throw answer;
+      // As the real fetcher reports it.
       const parsed = response.safeParse(answer);
       if (!parsed.success) throw new ToolError('malformed_response');
       return parsed.data;
     },
   };
-  const tool = catalogue.find((candidate) => candidate.name === name);
-  if (!tool) throw new Error(`No tool ${name}`);
-  const outcome = await runTool(tool, input, { fetcher, siteUrl });
+  const outcome = await runTool(getTool(name), input, { fetcher, siteUrl });
   const result = outcome.status === 'ok' ? outcome.result : undefined;
   return { outcome, result, requests };
 }

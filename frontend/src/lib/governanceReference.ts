@@ -182,28 +182,7 @@ export function timelineVoteReference(
   };
 }
 
-/** The author's text in a vote rationale file, or null when it holds none we can show. */
-export function rationaleText(metadata: unknown): string | null {
-  const body =
-    metadata && typeof metadata === 'object' && 'body' in metadata
-      ? (metadata as { body: unknown }).body
-      : metadata;
-  let found: unknown = body;
-  if (body && typeof body === 'object') {
-    const fields = body as Record<string, unknown>;
-    found =
-      fields.comment ??
-      fields.text ??
-      fields.rationale ??
-      fields.body ??
-      fields.content;
-  }
-  if (found && typeof found === 'object' && '@value' in found)
-    found = (found as { '@value': unknown })['@value'];
-  return typeof found === 'string' && found.trim()
-    ? found.replace(/\\n/g, '\n')
-    : null;
-}
+export { rationaleText } from '../../../packages/agent-tools/src/rationale-text';
 
 /** A browser-openable address for a rationale anchor, or null when there is none. */
 export function rationaleFileUrl(

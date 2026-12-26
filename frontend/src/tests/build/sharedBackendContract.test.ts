@@ -40,17 +40,27 @@ test('the frontend image and dev compose provide every shared file production co
   }
 });
 
-test('the frontend image and dev compose provide the whole agent tools catalogue, which needs only zod', () => {
+test('the frontend image and dev compose provide the whole agent tools catalogue and the API filters it shares, which need only zod', () => {
   const dockerfile = readFileSync(join(frontend, 'Dockerfile'), 'utf8');
   const compose = readFileSync(join(repository, 'docker-compose.yaml'), 'utf8');
-  for (const name of readdirSync(join(repository, agentTools))) {
-    const path = `${agentTools}${name}`;
+  const paths = readdirSync(join(repository, agentTools)).map(
+    (name) => `${agentTools}${name}`,
+  );
+  // Grows with every file they import, so none of them can bring in NestJS.
+  for (const path of paths) {
     expect(dockerfile).toContain(`COPY ${path} /${path}\n`);
     expect(compose).toContain(`./${path}:/${path}:ro\n`);
     for (const [, specifier] of readFileSync(
       join(repository, path),
       'utf8',
     ).matchAll(/(?:from |import\(?)\s*'([^']+)'/g))
-      expect(specifier).toMatch(/^(zod|\.\/[a-z-]+)$/);
+      if (specifier !== 'zod') {
+        const file = `${relative(
+          repository,
+          resolve(join(repository, path), '..', specifier),
+        )}.ts`;
+        expect(file).toMatch(/^packages\/(agent-tools|governance-core)\/src\//);
+        if (!paths.includes(file)) paths.push(file);
+      }
   }
 });
