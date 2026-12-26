@@ -3580,6 +3580,15 @@
     "expired": "Haikufikia viwango vyake kabla ya tarehe ya mwisho.",
     "infoExpired": "Hatua ya taarifa haiwezi kuidhinishwa wala kutekelezwa. Ilimaliza muda wake kamili na kura inabaki kama ishara.",
     "dropped": "Hatua nyingine ya aina hiyo hiyo ilitekelezwa kwanza, kwa hiyo hii haikuweza tena kuanza kutumika.",
+    "force": {
+      "in_force": "Hatua hii bado inatumika.",
+      "partially_in_force": "Sehemu ya hatua hii bado inatumika.",
+      "not_in_force": "Hatua hii haitumiki tena.",
+      "replacedBy": "Imebadilishwa na",
+      "partlyReplacedBy": "Sehemu yake imebadilishwa na",
+      "replaces": "Inachukua nafasi ya",
+      "partlyReplaces": "Inachukua nafasi ya sehemu ya"
+    },
     "noVotes": "Bado hakuna kura zilizopigwa.",
     "cast": "Kura zilizopigwa",
     "counts": "{yes, number} Ndiyo · {no, number} Hapana · {abstain, number} Kutoegemea upande",

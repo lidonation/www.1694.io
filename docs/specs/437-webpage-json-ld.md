@@ -1,4 +1,4 @@
-# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #832, #833, #834, #835, #839)
+# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #832, #833, #834, #835, #839, #840)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
@@ -202,7 +202,7 @@ every list. Its `ItemList` has the `@id` `<canonical>#list`.
   directory, is listed once, under the name of the first. It shows no breadcrumb, so it
   has none.
 
-## Governance actions (#828, #839)
+## Governance actions (#828, #839, #840)
 
 `governanceActionPageGraph()` in `frontend/src/lib/governanceActionStructuredData.ts`
 describes the action on its own page.
@@ -222,10 +222,15 @@ describes the action on its own page.
   and `legislationDateOfApplicability` the day it was enacted. An expected
   enactment is never published.
 - `legislationLegalForce` is `NotInForce` for an action that is in voting, ratified
-  but not enacted, expired or dropped. An enacted action leaves it out, because a
-  later action may have replaced it and the record does not say (#840). An Info action
+  but not enacted, expired or dropped. For an enacted action it is the answer the
+  page shows, from [`force`](governance-action-force.md) in the record: `InForce`,
+  `PartiallyInForce` or `NotInForce`. An enacted action without that answer leaves it
+  out, as does a treasury withdrawal, which is completed once paid. An Info action
   always leaves it out: the constitution says it is not enacted on chain. So does a
   stale record or one without a type.
+- `legislationRepeals` and `legislationAmends` refer to the earlier actions that this
+  one replaced wholly or in part, by the `@id` of their own pages. The page links to
+  the same actions.
 - `name` and `abstract` come from the action's metadata and are published only when
   it matches its on-chain hash. The other fields come from the chain, so an action
   with unreadable or changed metadata is still described by them. "Title

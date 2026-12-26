@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { actionTypes, actionStatuses } from '@/lib/governanceActionParams';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 
-const canonicalId = z
+export const canonicalActionId = z
   .string()
   .refine((id) => canonicalGovernanceActionId(id) === id);
 const count = z.number().int().nonnegative();
@@ -49,7 +49,7 @@ export const governanceActionsPage = z.object({
 // Only the identity/head facts consumed by route frames are retained here.
 // The record's cards and tally are owned by the following page tickets.
 export const governanceActionFrameRecord = z.object({
-  id: canonicalId,
+  id: canonicalActionId,
   title: z.string().nullable(),
   type: z.enum(actionTypes).nullable(),
   votes: z.object({
@@ -66,7 +66,7 @@ const counts = z.object({
 });
 export const governanceActionVotesPage = z.object({
   id: z.string(),
-  canonicalId,
+  canonicalId: canonicalActionId,
   items: z.array(
     z.object({
       voterId: z.string(),

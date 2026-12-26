@@ -3,6 +3,9 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { cx } from '@/components/ui/classes';
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { Link } from '@/components/ui/Link';
+import { governanceActionPath } from '@/lib/governanceActionRoute';
+import { shortenActionId } from '@/lib/governanceReference';
 import { longDateValue } from '@/lib/valueFormatters';
 import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 
@@ -106,6 +109,7 @@ export function GovernanceActionSteps({
       return t(record.type === 'info' ? 'infoExpired' : 'expired');
     if (status === 'ratified') return t('ratified');
     if (status === 'voting') return pointText(focus.point, focus.detail);
+    if (record.force) return t(`force.${record.force.state}`);
     return null;
   };
   const noteText = note();
@@ -181,6 +185,60 @@ export function GovernanceActionSteps({
           {noteText}
         </p>
       )}
+      {record.force && <RelatedActions force={record.force} />}
     </section>
+  );
+}
+
+type ActionForce = NonNullable<GovernanceActionDetailRecord['force']>;
+type Relation = {
+  label: 'replacedBy' | 'partlyReplacedBy' | 'replaces' | 'partlyReplaces';
+  actions: ActionForce['replacedBy'];
+};
+
+/** The actions that replaced this one, and those it replaced. */
+function RelatedActions({
+  force: { state, replacedBy, replaces },
+}: {
+  force: ActionForce;
+}) {
+  const t = useTranslations('governanceActionDetail.force');
+  const groups: Relation[] = [
+    {
+      label: state === 'not_in_force' ? 'replacedBy' : 'partlyReplacedBy',
+      actions: replacedBy,
+    },
+    {
+      label: 'replaces',
+      actions: replaces.filter(({ effect }) => effect === 'repeals'),
+    },
+    {
+      label: 'partlyReplaces',
+      actions: replaces.filter(({ effect }) => effect === 'amends'),
+    },
+  ];
+  const shown = groups.filter(({ actions }) => actions.length > 0);
+  if (!shown.length) return null;
+  return (
+    <dl
+      data-related-actions
+      className="gap-space-3 type-body-small m-0 flex min-w-0 flex-col"
+    >
+      {shown.map(({ label, actions }) => (
+        <div key={label} data-relation={label} className="min-w-0">
+          <dt className="type-caption-strong">{t(label)}</dt>
+          {actions.map(({ id, title }) => (
+            <dd key={id} className="m-0 min-w-0 wrap-anywhere">
+              <Link href={`${governanceActionPath}/${id}`}>
+                {/* Titles are in the language of whoever submitted them. */}
+                <span lang="und" translate="no">
+                  {title?.trim() || shortenActionId(id)}
+                </span>
+              </Link>
+            </dd>
+          ))}
+        </div>
+      ))}
+    </dl>
   );
 }

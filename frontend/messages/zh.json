@@ -3580,6 +3580,15 @@
     "expired": "在截止时间前未达到其门槛。",
     "infoExpired": "信息提案不能被批准或生效。它已运行完整期限，投票结果仅作为一种信号。",
     "dropped": "同类的另一项行动已先行生效，因此这项行动无法再生效。",
+    "force": {
+      "in_force": "这项行动仍然有效。",
+      "partially_in_force": "这项行动仍有部分内容有效。",
+      "not_in_force": "这项行动已不再有效。",
+      "replacedBy": "取代这项行动的行动",
+      "partlyReplacedBy": "部分取代这项行动的行动",
+      "replaces": "这项行动所取代的行动",
+      "partlyReplaces": "这项行动部分取代的行动"
+    },
     "noVotes": "尚未有投票。",
     "cast": "已投票数",
     "counts": "{yes, number} 赞成 · {no, number} 反对 · {abstain, number} 弃权",

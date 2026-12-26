@@ -32,16 +32,38 @@ function publishedText({ title, anchor }: GovernanceActionDetailRecord) {
   };
 }
 
+const enactedForce = {
+  in_force: 'InForce',
+  partially_in_force: 'PartiallyInForce',
+  not_in_force: 'NotInForce',
+} as const;
+
 /**
  * Whether the action is law on Cardano, or null when we cannot say. An Info
- * action is only recorded, so it never has force. An enacted action may have
- * been replaced since, which the record does not tell.
+ * action is only recorded, and a treasury withdrawal is completed once paid, so
+ * neither has force after it.
  */
-function legalForce({ type, status, stale }: GovernanceActionDetailRecord) {
-  if (!type || type === 'info' || status === 'enacted' || stale === true)
-    return null;
-  return 'https://schema.org/NotInForce';
+function legalForce({
+  type,
+  status,
+  stale,
+  force,
+}: GovernanceActionDetailRecord) {
+  if (!type || type === 'info' || stale === true) return null;
+  if (status !== 'enacted') return 'https://schema.org/NotInForce';
+  return force ? `https://schema.org/${enactedForce[force.state]}` : null;
 }
+
+/** The earlier actions this one replaced, wholly or in part. */
+const replaced = (
+  { force }: GovernanceActionDetailRecord,
+  effect: 'repeals' | 'amends',
+) =>
+  force?.replaces.flatMap((action) =>
+    action.effect === effect
+      ? [{ '@id': governanceActionNodeId(action.id) }]
+      : [],
+  );
 
 // The lifecycle steps show these as days, and schema.org asks for a day.
 const day = (point: { date?: string | null } | null) =>
@@ -69,6 +91,8 @@ function actionSubject(
     legislationDate: day(ratification),
     legislationDateOfApplicability: day(enactment),
     legislationLegalForce: legalForce(record),
+    legislationRepeals: replaced(record, 'repeals'),
+    legislationAmends: replaced(record, 'amends'),
     // The page warns that a stale status may have changed; markup cannot.
     creativeWorkStatus: record.stale === true ? null : labels.status,
   };

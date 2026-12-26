@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The page of an enacted governance action says whether it is still in force, partly in force or replaced, with links to the actions that replaced it and that it replaced. Search engines get the same answer. Parameter changes are followed parameter by parameter, and a committee update by the members who still serve (#840)
 - The About DReps page tells search engines that it explains what a DRep is, and the English roadmap page that it is about 1694.io itself. The project activity on the roadmap is not included, because it loads after the page (#835)
 
 ### Changed
