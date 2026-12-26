@@ -14,7 +14,8 @@
     "check": "tsc --noEmit",
     "migrate": "payload migrate",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
-    "account": "tsx src/account.ts"
+    "account": "tsx src/account.ts",
+    "app-models": "node scripts/app-models.mjs"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.97.0",

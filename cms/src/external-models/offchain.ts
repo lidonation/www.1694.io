@@ -90,7 +90,7 @@ export function offchainQuery(view: string, params: Record<string, string>) {
 
 let pool: Pool | undefined;
 
-function sharedPool(config: OffchainConfig) {
+export function sharedPool(config: OffchainConfig) {
   pool ??= new Pool({ ...config, max: 3, connectionTimeoutMillis: 3000, statement_timeout: 5000, idleTimeoutMillis: 30000 })
     .on('error', () => undefined);
   return pool;

@@ -71,7 +71,7 @@ grep -q 'key: RUNTIME_CONFIG_PROMOTION_PRIVATE_KEY' "$scratch/observer"
 for env in preview production; do
   render "$env" -f "chart/values.$env.yaml" --set runtimeConfig.readTokenSecret=runtime-read > "$scratch/queue"
   queue_rules=$(awk '/^kind: /{policy=($2=="NetworkPolicy")} /^  egress:/{policy=0} policy' "$scratch/queue" |
-    awk '/- from:/{on=0} /matchLabels: {"app":"nestjs","service":"queue"}/{on=1} on && /port:/')
+    awk '/- from:/{on=0} /matchLabels: [{]"app":"nestjs","service":"queue"[}]/{on=1} on && /port:/')
   [ "$queue_rules" = '        - {port: 3000, protocol: TCP}' ]
   [ "$(grep -c '"service":"queue"' "$scratch/queue")" -eq 1 ]
   grep -q 'port: 8000, protocol: TCP' "$scratch/queue"

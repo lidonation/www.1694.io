@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { siteDisplay } from './site-display';
 import { appSettingsEndpoints } from './app-settings';
 import { externalModelEndpoints } from './external-models/endpoints';
+import { withAppModels } from './app-models/adapter';
+import { appCollections } from './app-models/collections';
 import { workstreamsGlobal } from './workstreams/global';
 import { editorialDrafts, operationsSettings, publications, runtimeConfigProposals, runtimeConfigRevisions, staff } from './collections';
 
@@ -24,15 +26,15 @@ export default buildConfig({
       },
     },
   },
-  collections: [staff, editorialDrafts, publications, operationsSettings, runtimeConfigRevisions, runtimeConfigProposals],
+  collections: [staff, editorialDrafts, publications, operationsSettings, runtimeConfigRevisions, runtimeConfigProposals, ...appCollections],
   endpoints: [...appSettingsEndpoints, ...externalModelEndpoints],
   globals: [workstreamsGlobal, siteDisplay],
   cookiePrefix: `1694-cms-${process.env.CMS_ENVIRONMENT ?? 'local'}`,
-  db: postgresAdapter({
+  db: withAppModels(postgresAdapter({
     pool: { connectionString: process.env.CMS_DATABASE_URL, connectionTimeoutMillis: 3000, statement_timeout: 5000 },
     migrationDir: path.join(directory, 'migrations'),
     push: false,
-  }),
+  })),
   graphQL: { disable: true },
   secret: process.env.PAYLOAD_SECRET ?? '',
   telemetry: false,

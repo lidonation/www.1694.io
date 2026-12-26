@@ -73,6 +73,125 @@ export interface Config {
     'operations-settings': OperationsSetting;
     'runtime-config-revisions': RuntimeConfigRevision;
     'runtime-config-proposals': RuntimeConfigProposal;
+    'app-drep': AppDrep;
+    'app-signature': AppSignature;
+    'app-claim-challenge': AppClaimChallenge;
+    'app-drep-site-event': AppDrepSiteEvent;
+    'app-donation-donor-names': AppDonationDonorName;
+    'app-oauth': AppOauth;
+    'app-ai-provider-connection': AppAiProviderConnection;
+    'app-note': AppNote;
+    'app-note-publish-request': AppNotePublishRequest;
+    'app-comment': AppComment;
+    'app-reaction': AppReaction;
+    'app-attachment': AppAttachment;
+    'app-upload-event': AppUploadEvent;
+    'app-upload-object-delete': AppUploadObjectDelete;
+    'app-interaction-rate-event': AppInteractionRateEvent;
+    'app-community-feedback-receipt': AppCommunityFeedbackReceipt;
+    'app-community-feedback-contact': AppCommunityFeedbackContact;
+    'app-community-feedback-delivery': AppCommunityFeedbackDelivery;
+    'app-community-feedback-quota': AppCommunityFeedbackQuota;
+    'app-translation-volunteer-requests': AppTranslationVolunteerRequest;
+    'app-translation-volunteer-quota': AppTranslationVolunteerQuota;
+    'app-entities': AppEntity;
+    'app-entity-details': AppEntityDetail;
+    'app-entity-detail-changes': AppEntityDetailChange;
+    'app-entity-slugs': AppEntitySlug;
+    'app-entity-logos': AppEntityLogo;
+    'app-entity-groups': AppEntityGroup;
+    'app-entity-dreps': AppEntityDrep;
+    'app-entity-figures': AppEntityFigure;
+    'app-entity-governance-actions': AppEntityGovernanceAction;
+    'app-entity-untied-actions': AppEntityUntiedAction;
+    'app-entity-tie-requests': AppEntityTieRequest;
+    'app-entity-proposals': AppEntityProposal;
+    'app-entity-records': AppEntityRecord;
+    'app-entity-imports': AppEntityImport;
+    'app-entity-merges': AppEntityMerge;
+    'app-entity-claims': AppEntityClaim;
+    'app-entity-claim-codes': AppEntityClaimCode;
+    'app-entity-claim-rate-event': AppEntityClaimRateEvent;
+    'app-entity-wallet-links': AppEntityWalletLink;
+    'app-entity-wallet-link-attempts': AppEntityWalletLinkAttempt;
+    'app-entity-disputes': AppEntityDispute;
+    'app-entity-dispute-reviews': AppEntityDisputeReview;
+    'app-entity-dispute-rate-events': AppEntityDisputeRateEvent;
+    'app-entity-messages': AppEntityMessage;
+    'app-entity-review-audit': AppEntityReviewAudit;
+    'app-funding-groups': AppFundingGroup;
+    'app-funding-cycles': AppFundingCycle;
+    'app-funding-cycle-actions': AppFundingCycleAction;
+    'app-funding-directory-identity-previous': AppFundingDirectoryIdentityPrevious;
+    'app-budget-upstream-source': AppBudgetUpstreamSource;
+    'app-budget-upstream-proposal': AppBudgetUpstreamProposal;
+    'app-budget-upstream-result': AppBudgetUpstreamResult;
+    'app-budget-upstream-recertification': AppBudgetUpstreamRecertification;
+    'app-budget-upstream-voter-vote': AppBudgetUpstreamVoterVote;
+    'app-budget-upstream-alert': AppBudgetUpstreamAlert;
+    'app-budget-cycle-snapshot': AppBudgetCycleSnapshot;
+    'app-budget-cycle-capture': AppBudgetCycleCapture;
+    'app-budget-cycle-close': AppBudgetCycleClose;
+    'app-budget-poll-registry': AppBudgetPollRegistry;
+    'app-budget-poll-registry-intent': AppBudgetPollRegistryIntent;
+    'app-budget-poll-registry-response': AppBudgetPollRegistryResponse;
+    'app-budget-poll-result': AppBudgetPollResult;
+    'app-budget-response-weight': AppBudgetResponseWeight;
+    'app-budget-comment-attempt': AppBudgetCommentAttempt;
+    'app-budget-comment-publication': AppBudgetCommentPublication;
+    'app-voting-center-ballot': AppVotingCenterBallot;
+    'app-voting-center-drep-reply': AppVotingCenterDrepReply;
+    'app-voting-center-note-quota': AppVotingCenterNoteQuota;
+    'app-voting-center-fee-transaction': AppVotingCenterFeeTransaction;
+    'app-voting-center-team': AppVotingCenterTeam;
+    'app-voting-center-team-member': AppVotingCenterTeamMember;
+    'app-voting-center-team-invitation': AppVotingCenterTeamInvitation;
+    'app-voting-center-team-signer': AppVotingCenterTeamSigner;
+    'app-voting-center-team-draft': AppVotingCenterTeamDraft;
+    'app-voting-center-team-draft-version': AppVotingCenterTeamDraftVersion;
+    'app-voting-center-team-draft-event': AppVotingCenterTeamDraftEvent;
+    'app-voting-center-team-signing': AppVotingCenterTeamSigning;
+    'app-voting-center-team-witness': AppVotingCenterTeamWitness;
+    'app-voting-center-team-proof': AppVotingCenterTeamProof;
+    'app-survey-answer-progress': AppSurveyAnswerProgress;
+    'app-govtool-session': AppGovtoolSession;
+    'app-notification': AppNotification;
+    'app-notification-recipient': AppNotificationRecipient;
+    'app-notification-preference': AppNotificationPreference;
+    'app-notification-subscription': AppNotificationSubscription;
+    'app-notification-email-link': AppNotificationEmailLink;
+    'app-notification-email-confirmation': AppNotificationEmailConfirmation;
+    'app-notification-email-block': AppNotificationEmailBlock;
+    'app-notification-email-job': AppNotificationEmailJob;
+    'app-notification-discord-link': AppNotificationDiscordLink;
+    'app-notification-discord-job': AppNotificationDiscordJob;
+    'app-notification-telegram-link': AppNotificationTelegramLink;
+    'app-notification-telegram-job': AppNotificationTelegramJob;
+    'app-notification-signal-link': AppNotificationSignalLink;
+    'app-notification-signal-job': AppNotificationSignalJob;
+    'app-notification-push-link': AppNotificationPushLink;
+    'app-notification-push-job': AppNotificationPushJob;
+    'app-notification-action-receipt': AppNotificationActionReceipt;
+    'app-notification-adder-delivery': AppNotificationAdderDelivery;
+    'app-notification-adder-vote': AppNotificationAdderVote;
+    'app-notification-chat-pause': AppNotificationChatPause;
+    'app-notification-drep-delegation-cursor': AppNotificationDrepDelegationCursor;
+    'app-notification-drep-epoch-cursor': AppNotificationDrepEpochCursor;
+    'app-notification-vote-watermark': AppNotificationVoteWatermark;
+    'app-committee-member-names': AppCommitteeMemberName;
+    'app-constitution-texts': AppConstitutionText;
+    'app-constitution-comparisons': AppConstitutionComparison;
+    'app-delegation-size-bands': AppDelegationSizeBand;
+    'app-project-activity': AppProjectActivity;
+    'app-runtime-config-revision': AppRuntimeConfigRevision;
+    'app-runtime-config-source': AppRuntimeConfigSource;
+    'app-og-images': AppOgImage;
+    'app-og-image-translations': AppOgImageTranslation;
+    'app-sitemap-files': AppSitemapFile;
+    'app-sync-checkpoint': AppSyncCheckpoint;
+    'app-cardano-request-budget': AppCardanoRequestBudget;
+    'app-site-event-recovery-checkpoint': AppSiteEventRecoveryCheckpoint;
+    'app-timeline-figures-revision': AppTimelineFiguresRevision;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -86,6 +205,125 @@ export interface Config {
     'operations-settings': OperationsSettingsSelect<false> | OperationsSettingsSelect<true>;
     'runtime-config-revisions': RuntimeConfigRevisionsSelect<false> | RuntimeConfigRevisionsSelect<true>;
     'runtime-config-proposals': RuntimeConfigProposalsSelect<false> | RuntimeConfigProposalsSelect<true>;
+    'app-drep': AppDrepSelect<false> | AppDrepSelect<true>;
+    'app-signature': AppSignatureSelect<false> | AppSignatureSelect<true>;
+    'app-claim-challenge': AppClaimChallengeSelect<false> | AppClaimChallengeSelect<true>;
+    'app-drep-site-event': AppDrepSiteEventSelect<false> | AppDrepSiteEventSelect<true>;
+    'app-donation-donor-names': AppDonationDonorNamesSelect<false> | AppDonationDonorNamesSelect<true>;
+    'app-oauth': AppOauthSelect<false> | AppOauthSelect<true>;
+    'app-ai-provider-connection': AppAiProviderConnectionSelect<false> | AppAiProviderConnectionSelect<true>;
+    'app-note': AppNoteSelect<false> | AppNoteSelect<true>;
+    'app-note-publish-request': AppNotePublishRequestSelect<false> | AppNotePublishRequestSelect<true>;
+    'app-comment': AppCommentSelect<false> | AppCommentSelect<true>;
+    'app-reaction': AppReactionSelect<false> | AppReactionSelect<true>;
+    'app-attachment': AppAttachmentSelect<false> | AppAttachmentSelect<true>;
+    'app-upload-event': AppUploadEventSelect<false> | AppUploadEventSelect<true>;
+    'app-upload-object-delete': AppUploadObjectDeleteSelect<false> | AppUploadObjectDeleteSelect<true>;
+    'app-interaction-rate-event': AppInteractionRateEventSelect<false> | AppInteractionRateEventSelect<true>;
+    'app-community-feedback-receipt': AppCommunityFeedbackReceiptSelect<false> | AppCommunityFeedbackReceiptSelect<true>;
+    'app-community-feedback-contact': AppCommunityFeedbackContactSelect<false> | AppCommunityFeedbackContactSelect<true>;
+    'app-community-feedback-delivery': AppCommunityFeedbackDeliverySelect<false> | AppCommunityFeedbackDeliverySelect<true>;
+    'app-community-feedback-quota': AppCommunityFeedbackQuotaSelect<false> | AppCommunityFeedbackQuotaSelect<true>;
+    'app-translation-volunteer-requests': AppTranslationVolunteerRequestsSelect<false> | AppTranslationVolunteerRequestsSelect<true>;
+    'app-translation-volunteer-quota': AppTranslationVolunteerQuotaSelect<false> | AppTranslationVolunteerQuotaSelect<true>;
+    'app-entities': AppEntitiesSelect<false> | AppEntitiesSelect<true>;
+    'app-entity-details': AppEntityDetailsSelect<false> | AppEntityDetailsSelect<true>;
+    'app-entity-detail-changes': AppEntityDetailChangesSelect<false> | AppEntityDetailChangesSelect<true>;
+    'app-entity-slugs': AppEntitySlugsSelect<false> | AppEntitySlugsSelect<true>;
+    'app-entity-logos': AppEntityLogosSelect<false> | AppEntityLogosSelect<true>;
+    'app-entity-groups': AppEntityGroupsSelect<false> | AppEntityGroupsSelect<true>;
+    'app-entity-dreps': AppEntityDrepsSelect<false> | AppEntityDrepsSelect<true>;
+    'app-entity-figures': AppEntityFiguresSelect<false> | AppEntityFiguresSelect<true>;
+    'app-entity-governance-actions': AppEntityGovernanceActionsSelect<false> | AppEntityGovernanceActionsSelect<true>;
+    'app-entity-untied-actions': AppEntityUntiedActionsSelect<false> | AppEntityUntiedActionsSelect<true>;
+    'app-entity-tie-requests': AppEntityTieRequestsSelect<false> | AppEntityTieRequestsSelect<true>;
+    'app-entity-proposals': AppEntityProposalsSelect<false> | AppEntityProposalsSelect<true>;
+    'app-entity-records': AppEntityRecordsSelect<false> | AppEntityRecordsSelect<true>;
+    'app-entity-imports': AppEntityImportsSelect<false> | AppEntityImportsSelect<true>;
+    'app-entity-merges': AppEntityMergesSelect<false> | AppEntityMergesSelect<true>;
+    'app-entity-claims': AppEntityClaimsSelect<false> | AppEntityClaimsSelect<true>;
+    'app-entity-claim-codes': AppEntityClaimCodesSelect<false> | AppEntityClaimCodesSelect<true>;
+    'app-entity-claim-rate-event': AppEntityClaimRateEventSelect<false> | AppEntityClaimRateEventSelect<true>;
+    'app-entity-wallet-links': AppEntityWalletLinksSelect<false> | AppEntityWalletLinksSelect<true>;
+    'app-entity-wallet-link-attempts': AppEntityWalletLinkAttemptsSelect<false> | AppEntityWalletLinkAttemptsSelect<true>;
+    'app-entity-disputes': AppEntityDisputesSelect<false> | AppEntityDisputesSelect<true>;
+    'app-entity-dispute-reviews': AppEntityDisputeReviewsSelect<false> | AppEntityDisputeReviewsSelect<true>;
+    'app-entity-dispute-rate-events': AppEntityDisputeRateEventsSelect<false> | AppEntityDisputeRateEventsSelect<true>;
+    'app-entity-messages': AppEntityMessagesSelect<false> | AppEntityMessagesSelect<true>;
+    'app-entity-review-audit': AppEntityReviewAuditSelect<false> | AppEntityReviewAuditSelect<true>;
+    'app-funding-groups': AppFundingGroupsSelect<false> | AppFundingGroupsSelect<true>;
+    'app-funding-cycles': AppFundingCyclesSelect<false> | AppFundingCyclesSelect<true>;
+    'app-funding-cycle-actions': AppFundingCycleActionsSelect<false> | AppFundingCycleActionsSelect<true>;
+    'app-funding-directory-identity-previous': AppFundingDirectoryIdentityPreviousSelect<false> | AppFundingDirectoryIdentityPreviousSelect<true>;
+    'app-budget-upstream-source': AppBudgetUpstreamSourceSelect<false> | AppBudgetUpstreamSourceSelect<true>;
+    'app-budget-upstream-proposal': AppBudgetUpstreamProposalSelect<false> | AppBudgetUpstreamProposalSelect<true>;
+    'app-budget-upstream-result': AppBudgetUpstreamResultSelect<false> | AppBudgetUpstreamResultSelect<true>;
+    'app-budget-upstream-recertification': AppBudgetUpstreamRecertificationSelect<false> | AppBudgetUpstreamRecertificationSelect<true>;
+    'app-budget-upstream-voter-vote': AppBudgetUpstreamVoterVoteSelect<false> | AppBudgetUpstreamVoterVoteSelect<true>;
+    'app-budget-upstream-alert': AppBudgetUpstreamAlertSelect<false> | AppBudgetUpstreamAlertSelect<true>;
+    'app-budget-cycle-snapshot': AppBudgetCycleSnapshotSelect<false> | AppBudgetCycleSnapshotSelect<true>;
+    'app-budget-cycle-capture': AppBudgetCycleCaptureSelect<false> | AppBudgetCycleCaptureSelect<true>;
+    'app-budget-cycle-close': AppBudgetCycleCloseSelect<false> | AppBudgetCycleCloseSelect<true>;
+    'app-budget-poll-registry': AppBudgetPollRegistrySelect<false> | AppBudgetPollRegistrySelect<true>;
+    'app-budget-poll-registry-intent': AppBudgetPollRegistryIntentSelect<false> | AppBudgetPollRegistryIntentSelect<true>;
+    'app-budget-poll-registry-response': AppBudgetPollRegistryResponseSelect<false> | AppBudgetPollRegistryResponseSelect<true>;
+    'app-budget-poll-result': AppBudgetPollResultSelect<false> | AppBudgetPollResultSelect<true>;
+    'app-budget-response-weight': AppBudgetResponseWeightSelect<false> | AppBudgetResponseWeightSelect<true>;
+    'app-budget-comment-attempt': AppBudgetCommentAttemptSelect<false> | AppBudgetCommentAttemptSelect<true>;
+    'app-budget-comment-publication': AppBudgetCommentPublicationSelect<false> | AppBudgetCommentPublicationSelect<true>;
+    'app-voting-center-ballot': AppVotingCenterBallotSelect<false> | AppVotingCenterBallotSelect<true>;
+    'app-voting-center-drep-reply': AppVotingCenterDrepReplySelect<false> | AppVotingCenterDrepReplySelect<true>;
+    'app-voting-center-note-quota': AppVotingCenterNoteQuotaSelect<false> | AppVotingCenterNoteQuotaSelect<true>;
+    'app-voting-center-fee-transaction': AppVotingCenterFeeTransactionSelect<false> | AppVotingCenterFeeTransactionSelect<true>;
+    'app-voting-center-team': AppVotingCenterTeamSelect<false> | AppVotingCenterTeamSelect<true>;
+    'app-voting-center-team-member': AppVotingCenterTeamMemberSelect<false> | AppVotingCenterTeamMemberSelect<true>;
+    'app-voting-center-team-invitation': AppVotingCenterTeamInvitationSelect<false> | AppVotingCenterTeamInvitationSelect<true>;
+    'app-voting-center-team-signer': AppVotingCenterTeamSignerSelect<false> | AppVotingCenterTeamSignerSelect<true>;
+    'app-voting-center-team-draft': AppVotingCenterTeamDraftSelect<false> | AppVotingCenterTeamDraftSelect<true>;
+    'app-voting-center-team-draft-version': AppVotingCenterTeamDraftVersionSelect<false> | AppVotingCenterTeamDraftVersionSelect<true>;
+    'app-voting-center-team-draft-event': AppVotingCenterTeamDraftEventSelect<false> | AppVotingCenterTeamDraftEventSelect<true>;
+    'app-voting-center-team-signing': AppVotingCenterTeamSigningSelect<false> | AppVotingCenterTeamSigningSelect<true>;
+    'app-voting-center-team-witness': AppVotingCenterTeamWitnessSelect<false> | AppVotingCenterTeamWitnessSelect<true>;
+    'app-voting-center-team-proof': AppVotingCenterTeamProofSelect<false> | AppVotingCenterTeamProofSelect<true>;
+    'app-survey-answer-progress': AppSurveyAnswerProgressSelect<false> | AppSurveyAnswerProgressSelect<true>;
+    'app-govtool-session': AppGovtoolSessionSelect<false> | AppGovtoolSessionSelect<true>;
+    'app-notification': AppNotificationSelect<false> | AppNotificationSelect<true>;
+    'app-notification-recipient': AppNotificationRecipientSelect<false> | AppNotificationRecipientSelect<true>;
+    'app-notification-preference': AppNotificationPreferenceSelect<false> | AppNotificationPreferenceSelect<true>;
+    'app-notification-subscription': AppNotificationSubscriptionSelect<false> | AppNotificationSubscriptionSelect<true>;
+    'app-notification-email-link': AppNotificationEmailLinkSelect<false> | AppNotificationEmailLinkSelect<true>;
+    'app-notification-email-confirmation': AppNotificationEmailConfirmationSelect<false> | AppNotificationEmailConfirmationSelect<true>;
+    'app-notification-email-block': AppNotificationEmailBlockSelect<false> | AppNotificationEmailBlockSelect<true>;
+    'app-notification-email-job': AppNotificationEmailJobSelect<false> | AppNotificationEmailJobSelect<true>;
+    'app-notification-discord-link': AppNotificationDiscordLinkSelect<false> | AppNotificationDiscordLinkSelect<true>;
+    'app-notification-discord-job': AppNotificationDiscordJobSelect<false> | AppNotificationDiscordJobSelect<true>;
+    'app-notification-telegram-link': AppNotificationTelegramLinkSelect<false> | AppNotificationTelegramLinkSelect<true>;
+    'app-notification-telegram-job': AppNotificationTelegramJobSelect<false> | AppNotificationTelegramJobSelect<true>;
+    'app-notification-signal-link': AppNotificationSignalLinkSelect<false> | AppNotificationSignalLinkSelect<true>;
+    'app-notification-signal-job': AppNotificationSignalJobSelect<false> | AppNotificationSignalJobSelect<true>;
+    'app-notification-push-link': AppNotificationPushLinkSelect<false> | AppNotificationPushLinkSelect<true>;
+    'app-notification-push-job': AppNotificationPushJobSelect<false> | AppNotificationPushJobSelect<true>;
+    'app-notification-action-receipt': AppNotificationActionReceiptSelect<false> | AppNotificationActionReceiptSelect<true>;
+    'app-notification-adder-delivery': AppNotificationAdderDeliverySelect<false> | AppNotificationAdderDeliverySelect<true>;
+    'app-notification-adder-vote': AppNotificationAdderVoteSelect<false> | AppNotificationAdderVoteSelect<true>;
+    'app-notification-chat-pause': AppNotificationChatPauseSelect<false> | AppNotificationChatPauseSelect<true>;
+    'app-notification-drep-delegation-cursor': AppNotificationDrepDelegationCursorSelect<false> | AppNotificationDrepDelegationCursorSelect<true>;
+    'app-notification-drep-epoch-cursor': AppNotificationDrepEpochCursorSelect<false> | AppNotificationDrepEpochCursorSelect<true>;
+    'app-notification-vote-watermark': AppNotificationVoteWatermarkSelect<false> | AppNotificationVoteWatermarkSelect<true>;
+    'app-committee-member-names': AppCommitteeMemberNamesSelect<false> | AppCommitteeMemberNamesSelect<true>;
+    'app-constitution-texts': AppConstitutionTextsSelect<false> | AppConstitutionTextsSelect<true>;
+    'app-constitution-comparisons': AppConstitutionComparisonsSelect<false> | AppConstitutionComparisonsSelect<true>;
+    'app-delegation-size-bands': AppDelegationSizeBandsSelect<false> | AppDelegationSizeBandsSelect<true>;
+    'app-project-activity': AppProjectActivitySelect<false> | AppProjectActivitySelect<true>;
+    'app-runtime-config-revision': AppRuntimeConfigRevisionSelect<false> | AppRuntimeConfigRevisionSelect<true>;
+    'app-runtime-config-source': AppRuntimeConfigSourceSelect<false> | AppRuntimeConfigSourceSelect<true>;
+    'app-og-images': AppOgImagesSelect<false> | AppOgImagesSelect<true>;
+    'app-og-image-translations': AppOgImageTranslationsSelect<false> | AppOgImageTranslationsSelect<true>;
+    'app-sitemap-files': AppSitemapFilesSelect<false> | AppSitemapFilesSelect<true>;
+    'app-sync-checkpoint': AppSyncCheckpointSelect<false> | AppSyncCheckpointSelect<true>;
+    'app-cardano-request-budget': AppCardanoRequestBudgetSelect<false> | AppCardanoRequestBudgetSelect<true>;
+    'app-site-event-recovery-checkpoint': AppSiteEventRecoveryCheckpointSelect<false> | AppSiteEventRecoveryCheckpointSelect<true>;
+    'app-timeline-figures-revision': AppTimelineFiguresRevisionSelect<false> | AppTimelineFiguresRevisionSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -254,6 +492,1818 @@ export interface RuntimeConfigProposal {
   createdAt: string;
 }
 /**
+ * DRep profiles created on this site. On-chain DReps are under External models.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-drep".
+ */
+export interface AppDrep {
+  id: string;
+  deletedAt?: string | null;
+  recordId?: number | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+/**
+ * Wallet sign-ins linked to DRep profiles.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-signature".
+ */
+export interface AppSignature {
+  id: string;
+  recordId?: number | null;
+  voterId?: string | null;
+  stakeKey?: string | null;
+  drepId?: number | null;
+  lastSignedIn?: string | null;
+  type?: string | null;
+  drep_bech32?: string | null;
+}
+/**
+ * Open DRep profile claim challenges.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-claim-challenge".
+ */
+export interface AppClaimChallenge {
+  id: string;
+  stake_key?: string | null;
+  drep_id?: string | null;
+  expires_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-drep-site-event".
+ */
+export interface AppDrepSiteEvent {
+  id: string;
+  recordId?: string | null;
+  event_key?: string | null;
+  event_type?: string | null;
+  profile_id?: number | null;
+  drep_id?: string | null;
+  actor_signature_id?: number | null;
+  actor_stake_key?: string | null;
+  controller_id?: string | null;
+  occurred_at?: string | null;
+  source?: string | null;
+  evidence_ref?: string | null;
+  recorded_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-donation-donor-names".
+ */
+export interface AppDonationDonorName {
+  id: string;
+  recordId?: string | null;
+  network?: string | null;
+  epoch?: number | null;
+  kind?: string | null;
+  reference?: string | null;
+  stake_address?: string | null;
+  drep_profile_id?: number | null;
+  entity_id?: string | null;
+  method?: string | null;
+  proved_at?: string | null;
+  challenge_id?: string | null;
+  removed_at?: string | null;
+  removal_reason?: string | null;
+}
+/**
+ * Social accounts linked to a wallet.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-oauth".
+ */
+export interface AppOauth {
+  id: string;
+  deletedAt?: string | null;
+  recordId?: number | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  provider?: string | null;
+  expiresAt?: string | null;
+  stakeKeyBech32?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-ai-provider-connection".
+ */
+export interface AppAiProviderConnection {
+  id: string;
+  owner?: string | null;
+  provider?: string | null;
+  connected_at?: string | null;
+}
+/**
+ * Notes can be private, so their title and text are withheld.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-note".
+ */
+export interface AppNote {
+  id: string;
+  deletedAt?: string | null;
+  recordId?: number | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  tag?: string | null;
+  visibility?: string | null;
+  drepId?: number | null;
+  authorId?: number | null;
+  version?: number | null;
+  editedAt?: string | null;
+  publishedAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-note-publish-request".
+ */
+export interface AppNotePublishRequest {
+  id: string;
+  drep_id?: number | null;
+  key?: string | null;
+  note_id?: number | null;
+}
+/**
+ * Comments can sit on private notes, so their text is withheld.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-comment".
+ */
+export interface AppComment {
+  id: string;
+  deletedAt?: string | null;
+  recordId?: number | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  parentEntity?: string | null;
+  parentId?: number | null;
+  voter?: string | null;
+  noteId?: number | null;
+  commentId?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-reaction".
+ */
+export interface AppReaction {
+  id: string;
+  deletedAt?: string | null;
+  recordId?: number | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  type?: string | null;
+  parentEntity?: string | null;
+  parentId?: number | null;
+  voter?: string | null;
+  commentId?: number | null;
+}
+/**
+ * Upload records. Files and file names are withheld because uploads can be private.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-attachment".
+ */
+export interface AppAttachment {
+  id: string;
+  deletedAt?: string | null;
+  recordId?: number | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  parententity?: string | null;
+  parentid?: number | null;
+  attachmentType?: string | null;
+  noteId?: number | null;
+  drepId?: number | null;
+  commentId?: number | null;
+  publicId?: string | null;
+  mediaType?: string | null;
+  sizeBytes?: number | null;
+  uploader?: string | null;
+  kind?: string | null;
+  intendedNoteId?: number | null;
+  intendedDrepId?: number | null;
+  boundAt?: string | null;
+  legacy?: boolean | null;
+  budgetSource?: string | null;
+  intendedProposalId?: string | null;
+  budgetPublicationId?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-upload-event".
+ */
+export interface AppUploadEvent {
+  id: string;
+  recordId?: string | null;
+  stake_key?: string | null;
+  created_at?: string | null;
+}
+/**
+ * Files waiting to be deleted from storage.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-upload-object-delete".
+ */
+export interface AppUploadObjectDelete {
+  id: string;
+  created_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-interaction-rate-event".
+ */
+export interface AppInteractionRateEvent {
+  id: string;
+  recordId?: string | null;
+  stakeKey?: string | null;
+  kind?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-community-feedback-receipt".
+ */
+export interface AppCommunityFeedbackReceipt {
+  id: string;
+  project?: string | null;
+  recordId?: string | null;
+  kind?: string | null;
+  state?: string | null;
+  iid?: number | null;
+  last_checked_at?: string | null;
+  is_public?: boolean | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-community-feedback-contact".
+ */
+export interface AppCommunityFeedbackContact {
+  id: string;
+  project?: string | null;
+  recordId?: string | null;
+  verify_until?: string | null;
+  verified_at?: string | null;
+  expires_at?: string | null;
+  attempts?: number | null;
+  sent_at?: string | null;
+  queued?: boolean | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-community-feedback-delivery".
+ */
+export interface AppCommunityFeedbackDelivery {
+  id: string;
+  project?: string | null;
+  recordId?: string | null;
+  occurred_at?: string | null;
+  action?: string | null;
+  claimed_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-community-feedback-quota".
+ */
+export interface AppCommunityFeedbackQuota {
+  id: string;
+  window_start?: string | null;
+  attempts?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-translation-volunteer-requests".
+ */
+export interface AppTranslationVolunteerRequest {
+  id: string;
+  recordId?: string | null;
+  locale?: string | null;
+  submitted_at?: string | null;
+  reviewed_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-translation-volunteer-quota".
+ */
+export interface AppTranslationVolunteerQuota {
+  id: string;
+  window_start?: string | null;
+  attempts?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entities".
+ */
+export interface AppEntity {
+  id: string;
+  recordId?: string | null;
+  slug?: string | null;
+  kind?: string | null;
+  approved_claim_count?: number | null;
+  active_wallet_link_count?: number | null;
+  status?: string | null;
+  kind_source?: string | null;
+  kind_recorded_on?: string | null;
+  status_recorded_on?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-details".
+ */
+export interface AppEntityDetail {
+  id: string;
+  entity_id?: string | null;
+  field?: string | null;
+  value?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  source?: string | null;
+  recorded_on?: string | null;
+  evidence?: string | null;
+}
+/**
+ * Proposed profile changes. The proposed value is withheld because it may never be published.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-detail-changes".
+ */
+export interface AppEntityDetailChange {
+  id: string;
+  recordId?: string | null;
+  entity_id?: string | null;
+  field?: string | null;
+  old_value?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  submitted_by?: string | null;
+  submitted_at?: string | null;
+  state?: string | null;
+  decided_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-slugs".
+ */
+export interface AppEntitySlug {
+  id: string;
+  slug?: string | null;
+  entity_id?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-logos".
+ */
+export interface AppEntityLogo {
+  id: string;
+  recordId?: string | null;
+  entity_id?: string | null;
+  size_bytes?: number | null;
+  rights_statement?: string | null;
+  rights_accepted_at?: string | null;
+  uploaded_by?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-groups".
+ */
+export interface AppEntityGroup {
+  id: string;
+  entity_id?: string | null;
+  group_slug?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-dreps".
+ */
+export interface AppEntityDrep {
+  id: string;
+  entity_id?: string | null;
+  network?: string | null;
+  drep_id?: string | null;
+  basis?: string | null;
+  recorded_on?: string | null;
+  evidence?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-figures".
+ */
+export interface AppEntityFigure {
+  id: string;
+  recordId?: string | null;
+  entity_id?: string | null;
+  figure?: string | null;
+  amount_lovelace?: string | null;
+  recorded_on?: string | null;
+  evidence?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-governance-actions".
+ */
+export interface AppEntityGovernanceAction {
+  id: string;
+  entity_id?: string | null;
+  network?: string | null;
+  action_ref?: string | null;
+  basis?: string | null;
+  recorded_on?: string | null;
+  evidence?: string | null;
+  role?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-untied-actions".
+ */
+export interface AppEntityUntiedAction {
+  id: string;
+  entity_id?: string | null;
+  network?: string | null;
+  action_ref?: string | null;
+  reason?: string | null;
+  untied_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-tie-requests".
+ */
+export interface AppEntityTieRequest {
+  id: string;
+  recordId?: string | null;
+  entity_id?: string | null;
+  claim_id?: string | null;
+  network?: string | null;
+  action_ref?: string | null;
+  evidence_url?: string | null;
+  submitted_at?: string | null;
+  state?: string | null;
+  decided_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-proposals".
+ */
+export interface AppEntityProposal {
+  id: string;
+  entity_id?: string | null;
+  network?: string | null;
+  proposal_source?: string | null;
+  proposal_id?: string | null;
+  basis?: string | null;
+  recorded_on?: string | null;
+  evidence?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-records".
+ */
+export interface AppEntityRecord {
+  id: string;
+  recordId?: string | null;
+  entity_id?: string | null;
+  recorded_at?: string | null;
+  change?: string | null;
+  author?: string | null;
+  reason?: string | null;
+  params?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-imports".
+ */
+export interface AppEntityImport {
+  id: string;
+  version?: string | null;
+  checksum?: string | null;
+  imported_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-merges".
+ */
+export interface AppEntityMerge {
+  id: string;
+  entity_id?: string | null;
+  into_entity_id?: string | null;
+  record_id?: string | null;
+  merged_at?: string | null;
+}
+/**
+ * What a claimant wrote is private to the claimant and the reviewer, so it is withheld.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-claims".
+ */
+export interface AppEntityClaim {
+  id: string;
+  recordId?: string | null;
+  entity_id?: string | null;
+  stake_key?: string | null;
+  authorised?: boolean | null;
+  state?: string | null;
+  submitted_at?: string | null;
+  email_confirmed_at?: string | null;
+  review_started_at?: string | null;
+  decided_at?: string | null;
+  token_expires_at?: string | null;
+  message_locale?: string | null;
+  review_started_by?: string | null;
+  checked_domain?: string | null;
+  ended_at?: string | null;
+  ended_by?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-claim-codes".
+ */
+export interface AppEntityClaimCode {
+  id: string;
+  entity_id?: string | null;
+  stake_key?: string | null;
+  expires_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-claim-rate-event".
+ */
+export interface AppEntityClaimRateEvent {
+  id: string;
+  recordId?: string | null;
+  stake_key?: string | null;
+  kind?: string | null;
+  created_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-wallet-links".
+ */
+export interface AppEntityWalletLink {
+  id: string;
+  recordId?: string | null;
+  entity_id?: string | null;
+  network?: string | null;
+  action_ref?: string | null;
+  stake_address?: string | null;
+  address_kind?: string | null;
+  state?: string | null;
+  method?: string | null;
+  proved_at?: string | null;
+  attempt_id?: string | null;
+  created_at?: string | null;
+  ended_at?: string | null;
+  ended_by?: string | null;
+  reason?: string | null;
+}
+/**
+ * The metadata repeats the nonce, so both are withheld.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-wallet-link-attempts".
+ */
+export interface AppEntityWalletLinkAttempt {
+  id: string;
+  recordId?: string | null;
+  entity_id?: string | null;
+  network?: string | null;
+  action_ref?: string | null;
+  stake_address?: string | null;
+  issued_to?: string | null;
+  issued_at?: string | null;
+  expires_at?: string | null;
+  state?: string | null;
+  failure?: string | null;
+  decided_at?: string | null;
+  route?: string | null;
+  address_kind?: string | null;
+  reason?: string | null;
+  tx_hash?: string | null;
+  tx_index?: number | null;
+  block_hash?: string | null;
+  block_height?: string | null;
+  block_time?: string | null;
+  proof_kind?: string | null;
+  script_hash?: string | null;
+  script_type?: string | null;
+  script_size?: number | null;
+  found_at?: string | null;
+  depth?: number | null;
+  checked_at?: string | null;
+}
+/**
+ * Disputes are reviewed privately, so their text and outcome are withheld.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-disputes".
+ */
+export interface AppEntityDispute {
+  id: string;
+  reference?: string | null;
+  entity_id?: string | null;
+  network?: string | null;
+  subject?: string | null;
+  account_stake_address?: string | null;
+  state?: string | null;
+  submitted_at?: string | null;
+  closed_at?: string | null;
+  message_locale?: string | null;
+  closed_with_change?: boolean | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-dispute-reviews".
+ */
+export interface AppEntityDisputeReview {
+  id: string;
+  reference?: string | null;
+  reviewer_stake_address?: string | null;
+  decided_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-dispute-rate-events".
+ */
+export interface AppEntityDisputeRateEvent {
+  id: string;
+  created_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-messages".
+ */
+export interface AppEntityMessage {
+  id: string;
+  recordId?: string | null;
+  template_key?: string | null;
+  recipient_kind?: string | null;
+  recipient_reference?: string | null;
+  locale?: string | null;
+  created_at?: string | null;
+  sent_at?: string | null;
+  attempts?: number | null;
+  next_attempt_at?: string | null;
+  last_failure_code?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-review-audit".
+ */
+export interface AppEntityReviewAudit {
+  id: string;
+  recordId?: string | null;
+  entity_id?: string | null;
+  network?: string | null;
+  reviewer_stake_address?: string | null;
+  decision?: string | null;
+  details?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  record_id?: string | null;
+  decided_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-funding-groups".
+ */
+export interface AppFundingGroup {
+  id: string;
+  slug?: string | null;
+  position?: number | null;
+  record?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-funding-cycles".
+ */
+export interface AppFundingCycle {
+  id: string;
+  group_slug?: string | null;
+  slug?: string | null;
+  position?: number | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  record?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-funding-cycle-actions".
+ */
+export interface AppFundingCycleAction {
+  id: string;
+  group_slug?: string | null;
+  cycle_slug?: string | null;
+  action_id?: string | null;
+  mark?: string | null;
+  source?: string | null;
+  read_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-funding-directory-identity-previous".
+ */
+export interface AppFundingDirectoryIdentityPrevious {
+  id: string;
+  slug?: string | null;
+  position?: number | null;
+  record?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-upstream-source".
+ */
+export interface AppBudgetUpstreamSource {
+  id: string;
+  group_slug?: string | null;
+  cycle_slug?: string | null;
+  module_vote_id?: string | null;
+  module_vote_slug?: string | null;
+  ballot_id?: string | null;
+  last_success_at?: string | null;
+  last_attempt_at?: string | null;
+  last_error?: string | null;
+  etags?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  frozen_at?: string | null;
+  ballot_voting?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  voter_sync?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  certification?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-upstream-proposal".
+ */
+export interface AppBudgetUpstreamProposal {
+  id: string;
+  group_slug?: string | null;
+  cycle_slug?: string | null;
+  module_proposal_id?: string | null;
+  ballot_proposal_id?: string | null;
+  payload?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  content_hash?: string | null;
+  upstream_updated_at?: string | null;
+  read_at?: string | null;
+  withdrawn?: boolean | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-upstream-result".
+ */
+export interface AppBudgetUpstreamResult {
+  id: string;
+  group_slug?: string | null;
+  cycle_slug?: string | null;
+  ballot_proposal_id?: string | null;
+  state?: string | null;
+  options?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  participation?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  certified_at?: string | null;
+  certified_snapshot_id?: string | null;
+  certified_version?: number | null;
+  read_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-upstream-recertification".
+ */
+export interface AppBudgetUpstreamRecertification {
+  id: string;
+  group_slug?: string | null;
+  cycle_slug?: string | null;
+  observed_day?: string | null;
+  observed_version?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-upstream-voter-vote".
+ */
+export interface AppBudgetUpstreamVoterVote {
+  id: string;
+  group_slug?: string | null;
+  cycle_slug?: string | null;
+  ballot_id?: string | null;
+  drep_id?: string | null;
+  proposal_id?: string | null;
+  vote?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  voting_power?: string | null;
+  read_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-upstream-alert".
+ */
+export interface AppBudgetUpstreamAlert {
+  id: string;
+  group_slug?: string | null;
+  cycle_slug?: string | null;
+  alert_day?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-cycle-snapshot".
+ */
+export interface AppBudgetCycleSnapshot {
+  id: string;
+  recordId?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-cycle-capture".
+ */
+export interface AppBudgetCycleCapture {
+  id: string;
+  snapshot_id?: string | null;
+  results?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-cycle-close".
+ */
+export interface AppBudgetCycleClose {
+  id: string;
+  recordId?: string | null;
+  group_slug?: string | null;
+  cycle_slug?: string | null;
+  close_txid?: string | null;
+  captured_at?: string | null;
+  epoch?: number | null;
+  source?: string | null;
+  threshold?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  powers?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-poll-registry".
+ */
+export interface AppBudgetPollRegistry {
+  id: string;
+  proposal_id?: string | null;
+  poll_id?: string | null;
+  revision?: string | null;
+  is_open?: boolean | null;
+  certain?: boolean | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-poll-registry-intent".
+ */
+export interface AppBudgetPollRegistryIntent {
+  id: string;
+  proposal_id?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-poll-registry-response".
+ */
+export interface AppBudgetPollRegistryResponse {
+  id: string;
+  poll_id?: string | null;
+  response_id?: string | null;
+  drep_key?: string | null;
+  vote?: boolean | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-poll-result".
+ */
+export interface AppBudgetPollResult {
+  id: string;
+  poll_id?: string | null;
+  proposal_id?: string | null;
+  snapshot_id?: string | null;
+  result?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-response-weight".
+ */
+export interface AppBudgetResponseWeight {
+  id: string;
+  response_id?: string | null;
+  poll_id?: string | null;
+  drep_id?: string | null;
+  power_ada?: string | null;
+  recorded_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-comment-attempt".
+ */
+export interface AppBudgetCommentAttempt {
+  id: string;
+  source?: string | null;
+  proposal_id?: string | null;
+  parent_key?: string | null;
+  stake_key?: string | null;
+  content_hash?: string | null;
+  created_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-comment-publication".
+ */
+export interface AppBudgetCommentPublication {
+  id: string;
+  recordId?: string | null;
+  source?: string | null;
+  proposal_id?: string | null;
+  external_id?: string | null;
+  parent_id?: string | null;
+  stake_key?: string | null;
+  content_hash?: string | null;
+  upload_ids?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  created_at?: string | null;
+  reconciled_at?: string | null;
+}
+/**
+ * Ballots in progress. Choices and rationales are withheld until they are on chain.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-ballot".
+ */
+export interface AppVotingCenterBallot {
+  id: string;
+  role?: string | null;
+  credential?: string | null;
+  action?: string | null;
+  include_survey?: boolean | null;
+  in_ballot?: boolean | null;
+  removed_reason?: string | null;
+  updated_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-drep-reply".
+ */
+export interface AppVotingCenterDrepReply {
+  id: string;
+  recordId?: string | null;
+  author?: string | null;
+  action?: string | null;
+  text?: string | null;
+  created_at?: string | null;
+  delegators_done_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-note-quota".
+ */
+export interface AppVotingCenterNoteQuota {
+  id: string;
+  kind?: string | null;
+  actor?: string | null;
+  action_ref?: string | null;
+  created_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-fee-transaction".
+ */
+export interface AppVotingCenterFeeTransaction {
+  id: string;
+  tx_hash?: string | null;
+  credential?: string | null;
+  role?: string | null;
+  mode?: string | null;
+  expires_slot?: string | null;
+  state?: string | null;
+  role_batch_id?: string | null;
+  role_batch_size?: number | null;
+  held_purpose?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team".
+ */
+export interface AppVotingCenterTeam {
+  id: string;
+  network?: string | null;
+  role?: string | null;
+  credential?: string | null;
+  approvals_required?: number | null;
+  hot_credential?: string | null;
+  read_only_reason?: string | null;
+  read_only_since?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team-member".
+ */
+export interface AppVotingCenterTeamMember {
+  id: string;
+  network?: string | null;
+  role?: string | null;
+  credential?: string | null;
+  subject?: string | null;
+  roles?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team-invitation".
+ */
+export interface AppVotingCenterTeamInvitation {
+  id: string;
+  network?: string | null;
+  role?: string | null;
+  credential?: string | null;
+  subject?: string | null;
+  roles?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  invited_by?: string | null;
+  expires_at?: string | null;
+  accepted_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team-signer".
+ */
+export interface AppVotingCenterTeamSigner {
+  id: string;
+  network?: string | null;
+  role?: string | null;
+  credential?: string | null;
+  subject?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team-draft".
+ */
+export interface AppVotingCenterTeamDraft {
+  id: string;
+  network?: string | null;
+  role?: string | null;
+  credential?: string | null;
+  action?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team-draft-version".
+ */
+export interface AppVotingCenterTeamDraftVersion {
+  id: string;
+  network?: string | null;
+  role?: string | null;
+  credential?: string | null;
+  action?: string | null;
+  version?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team-draft-event".
+ */
+export interface AppVotingCenterTeamDraftEvent {
+  id: string;
+  network?: string | null;
+  role?: string | null;
+  credential?: string | null;
+  action?: string | null;
+  revision?: number | null;
+  subject?: string | null;
+  kind?: string | null;
+  recorded_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team-signing".
+ */
+export interface AppVotingCenterTeamSigning {
+  id: string;
+  network?: string | null;
+  role?: string | null;
+  credential?: string | null;
+  action?: string | null;
+  tx_id?: string | null;
+  state?: string | null;
+  expires_slot?: string | null;
+  draft_revision?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team-witness".
+ */
+export interface AppVotingCenterTeamWitness {
+  id: string;
+  network?: string | null;
+  role?: string | null;
+  credential?: string | null;
+  action?: string | null;
+  tx_id?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team-proof".
+ */
+export interface AppVotingCenterTeamProof {
+  id: string;
+  network?: string | null;
+  credential?: string | null;
+  subject?: string | null;
+  kind?: string | null;
+  expires_at?: string | null;
+}
+/**
+ * Unfinished survey answers. The answers are withheld.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-survey-answer-progress".
+ */
+export interface AppSurveyAnswerProgress {
+  id: string;
+  role?: string | null;
+  credential?: string | null;
+  survey_tx?: string | null;
+  survey_index?: number | null;
+  updated_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-govtool-session".
+ */
+export interface AppGovtoolSession {
+  id: string;
+  expires_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification".
+ */
+export interface AppNotification {
+  id: string;
+  recordId?: number | null;
+  createdAt?: string | null;
+  isRead?: boolean | null;
+  isArchived?: boolean | null;
+  deletedAt?: string | null;
+  isPersistent?: boolean | null;
+  type?: string | null;
+  recipient?: string | null;
+  sourceNoteId?: number | null;
+  dedupeKey?: string | null;
+  epoch?: number | null;
+  sourceResponseId?: string | null;
+  visibleToDelegatorsOf?: string | null;
+  voteKey?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-recipient".
+ */
+export interface AppNotificationRecipient {
+  id: string;
+  recipient?: string | null;
+  role?: string | null;
+  seen_at?: string | null;
+  locale?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-preference".
+ */
+export interface AppNotificationPreference {
+  id: string;
+  recipient?: string | null;
+  event?: string | null;
+  channel?: string | null;
+  enabled?: boolean | null;
+  updated_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-subscription".
+ */
+export interface AppNotificationSubscription {
+  id: string;
+  recipient?: string | null;
+  drep?: string | null;
+  created_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-email-link".
+ */
+export interface AppNotificationEmailLink {
+  id: string;
+  recipient?: string | null;
+  expires_at?: string | null;
+  daily?: boolean | null;
+  daily_until?: string | null;
+  disabled_reason?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-email-confirmation".
+ */
+export interface AppNotificationEmailConfirmation {
+  id: string;
+  recordId?: string | null;
+  recipient?: string | null;
+  sent_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-email-block".
+ */
+export interface AppNotificationEmailBlock {
+  id: string;
+  reason?: string | null;
+  created_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-email-job".
+ */
+export interface AppNotificationEmailJob {
+  id: string;
+  recordId?: string | null;
+  recipient?: string | null;
+  event_id?: string | null;
+  notice_key?: string | null;
+  source_response_id?: string | null;
+  event?: string | null;
+  attempts?: number | null;
+  sent_at?: string | null;
+  next_attempt_at?: string | null;
+  claimed_until?: string | null;
+  created_at?: string | null;
+  digest_id?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-discord-link".
+ */
+export interface AppNotificationDiscordLink {
+  id: string;
+  recipient?: string | null;
+  expires_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-discord-job".
+ */
+export interface AppNotificationDiscordJob {
+  id: string;
+  recordId?: string | null;
+  recipient?: string | null;
+  event_id?: string | null;
+  attempts?: number | null;
+  sent_at?: string | null;
+  next_attempt_at?: string | null;
+  claimed_until?: string | null;
+  notice_key?: string | null;
+  source_response_id?: string | null;
+  event?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-telegram-link".
+ */
+export interface AppNotificationTelegramLink {
+  id: string;
+  recipient?: string | null;
+  expires_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-telegram-job".
+ */
+export interface AppNotificationTelegramJob {
+  id: string;
+  recordId?: string | null;
+  recipient?: string | null;
+  event_id?: string | null;
+  attempts?: number | null;
+  sent_at?: string | null;
+  next_attempt_at?: string | null;
+  claimed_until?: string | null;
+  notice_key?: string | null;
+  source_response_id?: string | null;
+  event?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-signal-link".
+ */
+export interface AppNotificationSignalLink {
+  id: string;
+  recipient?: string | null;
+  expires_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-signal-job".
+ */
+export interface AppNotificationSignalJob {
+  id: string;
+  recordId?: string | null;
+  recipient?: string | null;
+  event_id?: string | null;
+  notice_key?: string | null;
+  source_response_id?: string | null;
+  event?: string | null;
+  attempts?: number | null;
+  sent_at?: string | null;
+  next_attempt_at?: string | null;
+  claimed_until?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-push-link".
+ */
+export interface AppNotificationPushLink {
+  id: string;
+  recipient?: string | null;
+  created_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-push-job".
+ */
+export interface AppNotificationPushJob {
+  id: string;
+  recordId?: string | null;
+  recipient?: string | null;
+  event_id?: string | null;
+  notice_key?: string | null;
+  source_response_id?: string | null;
+  event?: string | null;
+  attempts?: number | null;
+  sent_at?: string | null;
+  next_attempt_at?: string | null;
+  claimed_until?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-action-receipt".
+ */
+export interface AppNotificationActionReceipt {
+  id: string;
+  action_id?: string | null;
+  stage?: string | null;
+  produced_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-adder-delivery".
+ */
+export interface AppNotificationAdderDelivery {
+  id: string;
+  recordId?: string | null;
+  digest?: string | null;
+  received_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-adder-vote".
+ */
+export interface AppNotificationAdderVote {
+  id: string;
+  recordId?: string | null;
+  block_hash?: string | null;
+  slot?: string | null;
+  drep?: string | null;
+  action_id?: string | null;
+  vote?: string | null;
+  block_at?: string | null;
+  delegators_done_at?: string | null;
+  followers_done_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-chat-pause".
+ */
+export interface AppNotificationChatPause {
+  id: string;
+  channel?: string | null;
+  paused_until?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-drep-delegation-cursor".
+ */
+export interface AppNotificationDrepDelegationCursor {
+  id: string;
+  drep_id?: string | null;
+  through_slot?: string | null;
+  through_epoch?: number | null;
+  updated_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-drep-epoch-cursor".
+ */
+export interface AppNotificationDrepEpochCursor {
+  id: string;
+  drep_id?: string | null;
+  through_epoch?: number | null;
+  rank?: number | null;
+  updated_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-vote-watermark".
+ */
+export interface AppNotificationVoteWatermark {
+  id: string;
+  recordId?: boolean | null;
+  through?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-committee-member-names".
+ */
+export interface AppCommitteeMemberName {
+  id: string;
+  network?: string | null;
+  cold_credential?: string | null;
+  start_epoch?: number | null;
+  end_epoch?: number | null;
+  name?: string | null;
+  source?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-constitution-texts".
+ */
+export interface AppConstitutionText {
+  id: string;
+  anchor_hash?: string | null;
+  anchor_url?: string | null;
+  text_check?: string | null;
+  source_host?: string | null;
+  fetched_at?: string | null;
+  attempts?: number | null;
+  next_attempt_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-constitution-comparisons".
+ */
+export interface AppConstitutionComparison {
+  id: string;
+  from_hash?: string | null;
+  to_hash?: string | null;
+  comparer_version?: number | null;
+  result?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-delegation-size-bands".
+ */
+export interface AppDelegationSizeBand {
+  id: string;
+  recordId?: string | null;
+  ordinal?: number | null;
+  lower_lovelace?: string | null;
+  upper_lovelace?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-project-activity".
+ */
+export interface AppProjectActivity {
+  id: string;
+  recordId?: boolean | null;
+  page?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  summary?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  work?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  refreshed_at?: string | null;
+}
+/**
+ * Settings revisions the app has received from this CMS.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-runtime-config-revision".
+ */
+export interface AppRuntimeConfigRevision {
+  id: string;
+  environment?: string | null;
+  revision?: number | null;
+  based_on?: number | null;
+  published_at?: string | null;
+  reason?: string | null;
+  values?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  content_hash?: string | null;
+  received_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-runtime-config-source".
+ */
+export interface AppRuntimeConfigSource {
+  id: string;
+  environment?: string | null;
+  confirmed_revision?: number | null;
+  confirmed_at?: string | null;
+  last_error?: string | null;
+  last_error_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-og-images".
+ */
+export interface AppOgImage {
+  id: string;
+  object_type?: string | null;
+  object_id?: string | null;
+  content_hash?: string | null;
+  rendered_at?: string | null;
+  size?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-og-image-translations".
+ */
+export interface AppOgImageTranslation {
+  id: string;
+  object_type?: string | null;
+  object_id?: string | null;
+  locale?: string | null;
+  content_hash?: string | null;
+  rendered_at?: string | null;
+  size?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-sitemap-files".
+ */
+export interface AppSitemapFile {
+  id: string;
+  name?: string | null;
+  paths?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  built_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-sync-checkpoint".
+ */
+export interface AppSyncCheckpoint {
+  id: string;
+  worker_id?: string | null;
+  last_slot?: string | null;
+  last_hash?: string | null;
+  updated_at?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-cardano-request-budget".
+ */
+export interface AppCardanoRequestBudget {
+  id: string;
+  scope?: string | null;
+  reset_hour?: number | null;
+  period_start?: string | null;
+  used?: number | null;
+  batch_used?: number | null;
+  cap?: number | null;
+  batch_cap?: number | null;
+  blocked_until?: string | null;
+  reason?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-site-event-recovery-checkpoint".
+ */
+export interface AppSiteEventRecoveryCheckpoint {
+  id: string;
+  evidence_set?: string | null;
+  manifest_sha256?: string | null;
+  network?: string | null;
+  source_sha256?: string | null;
+  approval_ref?: string | null;
+  last_event_key?: string | null;
+  processed?: number | null;
+  updated_at?: string | null;
+  completeness?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-timeline-figures-revision".
+ */
+export interface AppTimelineFiguresRevision {
+  id: string;
+  recordId?: number | null;
+  revision?: string | null;
+  generation?: string | null;
+  updated_at?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -401,6 +2451,1564 @@ export interface RuntimeConfigProposalsSelect<T extends boolean = true> {
   proposal?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-drep_select".
+ */
+export interface AppDrepSelect<T extends boolean = true> {
+  id?: T;
+  deletedAt?: T;
+  recordId?: T;
+  createdAt?: T;
+  updatedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-signature_select".
+ */
+export interface AppSignatureSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  voterId?: T;
+  stakeKey?: T;
+  drepId?: T;
+  lastSignedIn?: T;
+  type?: T;
+  drep_bech32?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-claim-challenge_select".
+ */
+export interface AppClaimChallengeSelect<T extends boolean = true> {
+  id?: T;
+  stake_key?: T;
+  drep_id?: T;
+  expires_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-drep-site-event_select".
+ */
+export interface AppDrepSiteEventSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  event_key?: T;
+  event_type?: T;
+  profile_id?: T;
+  drep_id?: T;
+  actor_signature_id?: T;
+  actor_stake_key?: T;
+  controller_id?: T;
+  occurred_at?: T;
+  source?: T;
+  evidence_ref?: T;
+  recorded_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-donation-donor-names_select".
+ */
+export interface AppDonationDonorNamesSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  network?: T;
+  epoch?: T;
+  kind?: T;
+  reference?: T;
+  stake_address?: T;
+  drep_profile_id?: T;
+  entity_id?: T;
+  method?: T;
+  proved_at?: T;
+  challenge_id?: T;
+  removed_at?: T;
+  removal_reason?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-oauth_select".
+ */
+export interface AppOauthSelect<T extends boolean = true> {
+  id?: T;
+  deletedAt?: T;
+  recordId?: T;
+  createdAt?: T;
+  updatedAt?: T;
+  provider?: T;
+  expiresAt?: T;
+  stakeKeyBech32?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-ai-provider-connection_select".
+ */
+export interface AppAiProviderConnectionSelect<T extends boolean = true> {
+  id?: T;
+  owner?: T;
+  provider?: T;
+  connected_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-note_select".
+ */
+export interface AppNoteSelect<T extends boolean = true> {
+  id?: T;
+  deletedAt?: T;
+  recordId?: T;
+  createdAt?: T;
+  updatedAt?: T;
+  tag?: T;
+  visibility?: T;
+  drepId?: T;
+  authorId?: T;
+  version?: T;
+  editedAt?: T;
+  publishedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-note-publish-request_select".
+ */
+export interface AppNotePublishRequestSelect<T extends boolean = true> {
+  id?: T;
+  drep_id?: T;
+  key?: T;
+  note_id?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-comment_select".
+ */
+export interface AppCommentSelect<T extends boolean = true> {
+  id?: T;
+  deletedAt?: T;
+  recordId?: T;
+  createdAt?: T;
+  updatedAt?: T;
+  parentEntity?: T;
+  parentId?: T;
+  voter?: T;
+  noteId?: T;
+  commentId?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-reaction_select".
+ */
+export interface AppReactionSelect<T extends boolean = true> {
+  id?: T;
+  deletedAt?: T;
+  recordId?: T;
+  createdAt?: T;
+  updatedAt?: T;
+  type?: T;
+  parentEntity?: T;
+  parentId?: T;
+  voter?: T;
+  commentId?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-attachment_select".
+ */
+export interface AppAttachmentSelect<T extends boolean = true> {
+  id?: T;
+  deletedAt?: T;
+  recordId?: T;
+  createdAt?: T;
+  updatedAt?: T;
+  parententity?: T;
+  parentid?: T;
+  attachmentType?: T;
+  noteId?: T;
+  drepId?: T;
+  commentId?: T;
+  publicId?: T;
+  mediaType?: T;
+  sizeBytes?: T;
+  uploader?: T;
+  kind?: T;
+  intendedNoteId?: T;
+  intendedDrepId?: T;
+  boundAt?: T;
+  legacy?: T;
+  budgetSource?: T;
+  intendedProposalId?: T;
+  budgetPublicationId?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-upload-event_select".
+ */
+export interface AppUploadEventSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  stake_key?: T;
+  created_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-upload-object-delete_select".
+ */
+export interface AppUploadObjectDeleteSelect<T extends boolean = true> {
+  id?: T;
+  created_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-interaction-rate-event_select".
+ */
+export interface AppInteractionRateEventSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  stakeKey?: T;
+  kind?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-community-feedback-receipt_select".
+ */
+export interface AppCommunityFeedbackReceiptSelect<T extends boolean = true> {
+  id?: T;
+  project?: T;
+  recordId?: T;
+  kind?: T;
+  state?: T;
+  iid?: T;
+  last_checked_at?: T;
+  is_public?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-community-feedback-contact_select".
+ */
+export interface AppCommunityFeedbackContactSelect<T extends boolean = true> {
+  id?: T;
+  project?: T;
+  recordId?: T;
+  verify_until?: T;
+  verified_at?: T;
+  expires_at?: T;
+  attempts?: T;
+  sent_at?: T;
+  queued?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-community-feedback-delivery_select".
+ */
+export interface AppCommunityFeedbackDeliverySelect<T extends boolean = true> {
+  id?: T;
+  project?: T;
+  recordId?: T;
+  occurred_at?: T;
+  action?: T;
+  claimed_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-community-feedback-quota_select".
+ */
+export interface AppCommunityFeedbackQuotaSelect<T extends boolean = true> {
+  id?: T;
+  window_start?: T;
+  attempts?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-translation-volunteer-requests_select".
+ */
+export interface AppTranslationVolunteerRequestsSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  locale?: T;
+  submitted_at?: T;
+  reviewed_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-translation-volunteer-quota_select".
+ */
+export interface AppTranslationVolunteerQuotaSelect<T extends boolean = true> {
+  id?: T;
+  window_start?: T;
+  attempts?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entities_select".
+ */
+export interface AppEntitiesSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  slug?: T;
+  kind?: T;
+  approved_claim_count?: T;
+  active_wallet_link_count?: T;
+  status?: T;
+  kind_source?: T;
+  kind_recorded_on?: T;
+  status_recorded_on?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-details_select".
+ */
+export interface AppEntityDetailsSelect<T extends boolean = true> {
+  id?: T;
+  entity_id?: T;
+  field?: T;
+  value?: T;
+  source?: T;
+  recorded_on?: T;
+  evidence?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-detail-changes_select".
+ */
+export interface AppEntityDetailChangesSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  entity_id?: T;
+  field?: T;
+  old_value?: T;
+  submitted_by?: T;
+  submitted_at?: T;
+  state?: T;
+  decided_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-slugs_select".
+ */
+export interface AppEntitySlugsSelect<T extends boolean = true> {
+  id?: T;
+  slug?: T;
+  entity_id?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-logos_select".
+ */
+export interface AppEntityLogosSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  entity_id?: T;
+  size_bytes?: T;
+  rights_statement?: T;
+  rights_accepted_at?: T;
+  uploaded_by?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-groups_select".
+ */
+export interface AppEntityGroupsSelect<T extends boolean = true> {
+  id?: T;
+  entity_id?: T;
+  group_slug?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-dreps_select".
+ */
+export interface AppEntityDrepsSelect<T extends boolean = true> {
+  id?: T;
+  entity_id?: T;
+  network?: T;
+  drep_id?: T;
+  basis?: T;
+  recorded_on?: T;
+  evidence?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-figures_select".
+ */
+export interface AppEntityFiguresSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  entity_id?: T;
+  figure?: T;
+  amount_lovelace?: T;
+  recorded_on?: T;
+  evidence?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-governance-actions_select".
+ */
+export interface AppEntityGovernanceActionsSelect<T extends boolean = true> {
+  id?: T;
+  entity_id?: T;
+  network?: T;
+  action_ref?: T;
+  basis?: T;
+  recorded_on?: T;
+  evidence?: T;
+  role?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-untied-actions_select".
+ */
+export interface AppEntityUntiedActionsSelect<T extends boolean = true> {
+  id?: T;
+  entity_id?: T;
+  network?: T;
+  action_ref?: T;
+  reason?: T;
+  untied_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-tie-requests_select".
+ */
+export interface AppEntityTieRequestsSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  entity_id?: T;
+  claim_id?: T;
+  network?: T;
+  action_ref?: T;
+  evidence_url?: T;
+  submitted_at?: T;
+  state?: T;
+  decided_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-proposals_select".
+ */
+export interface AppEntityProposalsSelect<T extends boolean = true> {
+  id?: T;
+  entity_id?: T;
+  network?: T;
+  proposal_source?: T;
+  proposal_id?: T;
+  basis?: T;
+  recorded_on?: T;
+  evidence?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-records_select".
+ */
+export interface AppEntityRecordsSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  entity_id?: T;
+  recorded_at?: T;
+  change?: T;
+  author?: T;
+  reason?: T;
+  params?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-imports_select".
+ */
+export interface AppEntityImportsSelect<T extends boolean = true> {
+  id?: T;
+  version?: T;
+  checksum?: T;
+  imported_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-merges_select".
+ */
+export interface AppEntityMergesSelect<T extends boolean = true> {
+  id?: T;
+  entity_id?: T;
+  into_entity_id?: T;
+  record_id?: T;
+  merged_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-claims_select".
+ */
+export interface AppEntityClaimsSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  entity_id?: T;
+  stake_key?: T;
+  authorised?: T;
+  state?: T;
+  submitted_at?: T;
+  email_confirmed_at?: T;
+  review_started_at?: T;
+  decided_at?: T;
+  token_expires_at?: T;
+  message_locale?: T;
+  review_started_by?: T;
+  checked_domain?: T;
+  ended_at?: T;
+  ended_by?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-claim-codes_select".
+ */
+export interface AppEntityClaimCodesSelect<T extends boolean = true> {
+  id?: T;
+  entity_id?: T;
+  stake_key?: T;
+  expires_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-claim-rate-event_select".
+ */
+export interface AppEntityClaimRateEventSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  stake_key?: T;
+  kind?: T;
+  created_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-wallet-links_select".
+ */
+export interface AppEntityWalletLinksSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  entity_id?: T;
+  network?: T;
+  action_ref?: T;
+  stake_address?: T;
+  address_kind?: T;
+  state?: T;
+  method?: T;
+  proved_at?: T;
+  attempt_id?: T;
+  created_at?: T;
+  ended_at?: T;
+  ended_by?: T;
+  reason?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-wallet-link-attempts_select".
+ */
+export interface AppEntityWalletLinkAttemptsSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  entity_id?: T;
+  network?: T;
+  action_ref?: T;
+  stake_address?: T;
+  issued_to?: T;
+  issued_at?: T;
+  expires_at?: T;
+  state?: T;
+  failure?: T;
+  decided_at?: T;
+  route?: T;
+  address_kind?: T;
+  reason?: T;
+  tx_hash?: T;
+  tx_index?: T;
+  block_hash?: T;
+  block_height?: T;
+  block_time?: T;
+  proof_kind?: T;
+  script_hash?: T;
+  script_type?: T;
+  script_size?: T;
+  found_at?: T;
+  depth?: T;
+  checked_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-disputes_select".
+ */
+export interface AppEntityDisputesSelect<T extends boolean = true> {
+  id?: T;
+  reference?: T;
+  entity_id?: T;
+  network?: T;
+  subject?: T;
+  account_stake_address?: T;
+  state?: T;
+  submitted_at?: T;
+  closed_at?: T;
+  message_locale?: T;
+  closed_with_change?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-dispute-reviews_select".
+ */
+export interface AppEntityDisputeReviewsSelect<T extends boolean = true> {
+  id?: T;
+  reference?: T;
+  reviewer_stake_address?: T;
+  decided_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-dispute-rate-events_select".
+ */
+export interface AppEntityDisputeRateEventsSelect<T extends boolean = true> {
+  id?: T;
+  created_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-messages_select".
+ */
+export interface AppEntityMessagesSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  template_key?: T;
+  recipient_kind?: T;
+  recipient_reference?: T;
+  locale?: T;
+  created_at?: T;
+  sent_at?: T;
+  attempts?: T;
+  next_attempt_at?: T;
+  last_failure_code?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-review-audit_select".
+ */
+export interface AppEntityReviewAuditSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  entity_id?: T;
+  network?: T;
+  reviewer_stake_address?: T;
+  decision?: T;
+  details?: T;
+  record_id?: T;
+  decided_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-funding-groups_select".
+ */
+export interface AppFundingGroupsSelect<T extends boolean = true> {
+  id?: T;
+  slug?: T;
+  position?: T;
+  record?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-funding-cycles_select".
+ */
+export interface AppFundingCyclesSelect<T extends boolean = true> {
+  id?: T;
+  group_slug?: T;
+  slug?: T;
+  position?: T;
+  start_date?: T;
+  end_date?: T;
+  record?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-funding-cycle-actions_select".
+ */
+export interface AppFundingCycleActionsSelect<T extends boolean = true> {
+  id?: T;
+  group_slug?: T;
+  cycle_slug?: T;
+  action_id?: T;
+  mark?: T;
+  source?: T;
+  read_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-funding-directory-identity-previous_select".
+ */
+export interface AppFundingDirectoryIdentityPreviousSelect<T extends boolean = true> {
+  id?: T;
+  slug?: T;
+  position?: T;
+  record?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-upstream-source_select".
+ */
+export interface AppBudgetUpstreamSourceSelect<T extends boolean = true> {
+  id?: T;
+  group_slug?: T;
+  cycle_slug?: T;
+  module_vote_id?: T;
+  module_vote_slug?: T;
+  ballot_id?: T;
+  last_success_at?: T;
+  last_attempt_at?: T;
+  last_error?: T;
+  etags?: T;
+  frozen_at?: T;
+  ballot_voting?: T;
+  voter_sync?: T;
+  certification?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-upstream-proposal_select".
+ */
+export interface AppBudgetUpstreamProposalSelect<T extends boolean = true> {
+  id?: T;
+  group_slug?: T;
+  cycle_slug?: T;
+  module_proposal_id?: T;
+  ballot_proposal_id?: T;
+  payload?: T;
+  content_hash?: T;
+  upstream_updated_at?: T;
+  read_at?: T;
+  withdrawn?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-upstream-result_select".
+ */
+export interface AppBudgetUpstreamResultSelect<T extends boolean = true> {
+  id?: T;
+  group_slug?: T;
+  cycle_slug?: T;
+  ballot_proposal_id?: T;
+  state?: T;
+  options?: T;
+  participation?: T;
+  certified_at?: T;
+  certified_snapshot_id?: T;
+  certified_version?: T;
+  read_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-upstream-recertification_select".
+ */
+export interface AppBudgetUpstreamRecertificationSelect<T extends boolean = true> {
+  id?: T;
+  group_slug?: T;
+  cycle_slug?: T;
+  observed_day?: T;
+  observed_version?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-upstream-voter-vote_select".
+ */
+export interface AppBudgetUpstreamVoterVoteSelect<T extends boolean = true> {
+  id?: T;
+  group_slug?: T;
+  cycle_slug?: T;
+  ballot_id?: T;
+  drep_id?: T;
+  proposal_id?: T;
+  vote?: T;
+  voting_power?: T;
+  read_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-upstream-alert_select".
+ */
+export interface AppBudgetUpstreamAlertSelect<T extends boolean = true> {
+  id?: T;
+  group_slug?: T;
+  cycle_slug?: T;
+  alert_day?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-cycle-snapshot_select".
+ */
+export interface AppBudgetCycleSnapshotSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-cycle-capture_select".
+ */
+export interface AppBudgetCycleCaptureSelect<T extends boolean = true> {
+  id?: T;
+  snapshot_id?: T;
+  results?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-cycle-close_select".
+ */
+export interface AppBudgetCycleCloseSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  group_slug?: T;
+  cycle_slug?: T;
+  close_txid?: T;
+  captured_at?: T;
+  epoch?: T;
+  source?: T;
+  threshold?: T;
+  powers?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-poll-registry_select".
+ */
+export interface AppBudgetPollRegistrySelect<T extends boolean = true> {
+  id?: T;
+  proposal_id?: T;
+  poll_id?: T;
+  revision?: T;
+  is_open?: T;
+  certain?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-poll-registry-intent_select".
+ */
+export interface AppBudgetPollRegistryIntentSelect<T extends boolean = true> {
+  id?: T;
+  proposal_id?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-poll-registry-response_select".
+ */
+export interface AppBudgetPollRegistryResponseSelect<T extends boolean = true> {
+  id?: T;
+  poll_id?: T;
+  response_id?: T;
+  drep_key?: T;
+  vote?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-poll-result_select".
+ */
+export interface AppBudgetPollResultSelect<T extends boolean = true> {
+  id?: T;
+  poll_id?: T;
+  proposal_id?: T;
+  snapshot_id?: T;
+  result?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-response-weight_select".
+ */
+export interface AppBudgetResponseWeightSelect<T extends boolean = true> {
+  id?: T;
+  response_id?: T;
+  poll_id?: T;
+  drep_id?: T;
+  power_ada?: T;
+  recorded_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-comment-attempt_select".
+ */
+export interface AppBudgetCommentAttemptSelect<T extends boolean = true> {
+  id?: T;
+  source?: T;
+  proposal_id?: T;
+  parent_key?: T;
+  stake_key?: T;
+  content_hash?: T;
+  created_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-budget-comment-publication_select".
+ */
+export interface AppBudgetCommentPublicationSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  source?: T;
+  proposal_id?: T;
+  external_id?: T;
+  parent_id?: T;
+  stake_key?: T;
+  content_hash?: T;
+  upload_ids?: T;
+  created_at?: T;
+  reconciled_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-ballot_select".
+ */
+export interface AppVotingCenterBallotSelect<T extends boolean = true> {
+  id?: T;
+  role?: T;
+  credential?: T;
+  action?: T;
+  include_survey?: T;
+  in_ballot?: T;
+  removed_reason?: T;
+  updated_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-drep-reply_select".
+ */
+export interface AppVotingCenterDrepReplySelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  author?: T;
+  action?: T;
+  text?: T;
+  created_at?: T;
+  delegators_done_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-note-quota_select".
+ */
+export interface AppVotingCenterNoteQuotaSelect<T extends boolean = true> {
+  id?: T;
+  kind?: T;
+  actor?: T;
+  action_ref?: T;
+  created_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-fee-transaction_select".
+ */
+export interface AppVotingCenterFeeTransactionSelect<T extends boolean = true> {
+  id?: T;
+  tx_hash?: T;
+  credential?: T;
+  role?: T;
+  mode?: T;
+  expires_slot?: T;
+  state?: T;
+  role_batch_id?: T;
+  role_batch_size?: T;
+  held_purpose?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team_select".
+ */
+export interface AppVotingCenterTeamSelect<T extends boolean = true> {
+  id?: T;
+  network?: T;
+  role?: T;
+  credential?: T;
+  approvals_required?: T;
+  hot_credential?: T;
+  read_only_reason?: T;
+  read_only_since?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team-member_select".
+ */
+export interface AppVotingCenterTeamMemberSelect<T extends boolean = true> {
+  id?: T;
+  network?: T;
+  role?: T;
+  credential?: T;
+  subject?: T;
+  roles?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team-invitation_select".
+ */
+export interface AppVotingCenterTeamInvitationSelect<T extends boolean = true> {
+  id?: T;
+  network?: T;
+  role?: T;
+  credential?: T;
+  subject?: T;
+  roles?: T;
+  invited_by?: T;
+  expires_at?: T;
+  accepted_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team-signer_select".
+ */
+export interface AppVotingCenterTeamSignerSelect<T extends boolean = true> {
+  id?: T;
+  network?: T;
+  role?: T;
+  credential?: T;
+  subject?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team-draft_select".
+ */
+export interface AppVotingCenterTeamDraftSelect<T extends boolean = true> {
+  id?: T;
+  network?: T;
+  role?: T;
+  credential?: T;
+  action?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team-draft-version_select".
+ */
+export interface AppVotingCenterTeamDraftVersionSelect<T extends boolean = true> {
+  id?: T;
+  network?: T;
+  role?: T;
+  credential?: T;
+  action?: T;
+  version?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team-draft-event_select".
+ */
+export interface AppVotingCenterTeamDraftEventSelect<T extends boolean = true> {
+  id?: T;
+  network?: T;
+  role?: T;
+  credential?: T;
+  action?: T;
+  revision?: T;
+  subject?: T;
+  kind?: T;
+  recorded_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team-signing_select".
+ */
+export interface AppVotingCenterTeamSigningSelect<T extends boolean = true> {
+  id?: T;
+  network?: T;
+  role?: T;
+  credential?: T;
+  action?: T;
+  tx_id?: T;
+  state?: T;
+  expires_slot?: T;
+  draft_revision?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team-witness_select".
+ */
+export interface AppVotingCenterTeamWitnessSelect<T extends boolean = true> {
+  id?: T;
+  network?: T;
+  role?: T;
+  credential?: T;
+  action?: T;
+  tx_id?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-voting-center-team-proof_select".
+ */
+export interface AppVotingCenterTeamProofSelect<T extends boolean = true> {
+  id?: T;
+  network?: T;
+  credential?: T;
+  subject?: T;
+  kind?: T;
+  expires_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-survey-answer-progress_select".
+ */
+export interface AppSurveyAnswerProgressSelect<T extends boolean = true> {
+  id?: T;
+  role?: T;
+  credential?: T;
+  survey_tx?: T;
+  survey_index?: T;
+  updated_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-govtool-session_select".
+ */
+export interface AppGovtoolSessionSelect<T extends boolean = true> {
+  id?: T;
+  expires_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification_select".
+ */
+export interface AppNotificationSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  createdAt?: T;
+  isRead?: T;
+  isArchived?: T;
+  deletedAt?: T;
+  isPersistent?: T;
+  type?: T;
+  recipient?: T;
+  sourceNoteId?: T;
+  dedupeKey?: T;
+  epoch?: T;
+  sourceResponseId?: T;
+  visibleToDelegatorsOf?: T;
+  voteKey?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-recipient_select".
+ */
+export interface AppNotificationRecipientSelect<T extends boolean = true> {
+  id?: T;
+  recipient?: T;
+  role?: T;
+  seen_at?: T;
+  locale?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-preference_select".
+ */
+export interface AppNotificationPreferenceSelect<T extends boolean = true> {
+  id?: T;
+  recipient?: T;
+  event?: T;
+  channel?: T;
+  enabled?: T;
+  updated_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-subscription_select".
+ */
+export interface AppNotificationSubscriptionSelect<T extends boolean = true> {
+  id?: T;
+  recipient?: T;
+  drep?: T;
+  created_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-email-link_select".
+ */
+export interface AppNotificationEmailLinkSelect<T extends boolean = true> {
+  id?: T;
+  recipient?: T;
+  expires_at?: T;
+  daily?: T;
+  daily_until?: T;
+  disabled_reason?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-email-confirmation_select".
+ */
+export interface AppNotificationEmailConfirmationSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  recipient?: T;
+  sent_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-email-block_select".
+ */
+export interface AppNotificationEmailBlockSelect<T extends boolean = true> {
+  id?: T;
+  reason?: T;
+  created_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-email-job_select".
+ */
+export interface AppNotificationEmailJobSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  recipient?: T;
+  event_id?: T;
+  notice_key?: T;
+  source_response_id?: T;
+  event?: T;
+  attempts?: T;
+  sent_at?: T;
+  next_attempt_at?: T;
+  claimed_until?: T;
+  created_at?: T;
+  digest_id?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-discord-link_select".
+ */
+export interface AppNotificationDiscordLinkSelect<T extends boolean = true> {
+  id?: T;
+  recipient?: T;
+  expires_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-discord-job_select".
+ */
+export interface AppNotificationDiscordJobSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  recipient?: T;
+  event_id?: T;
+  attempts?: T;
+  sent_at?: T;
+  next_attempt_at?: T;
+  claimed_until?: T;
+  notice_key?: T;
+  source_response_id?: T;
+  event?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-telegram-link_select".
+ */
+export interface AppNotificationTelegramLinkSelect<T extends boolean = true> {
+  id?: T;
+  recipient?: T;
+  expires_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-telegram-job_select".
+ */
+export interface AppNotificationTelegramJobSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  recipient?: T;
+  event_id?: T;
+  attempts?: T;
+  sent_at?: T;
+  next_attempt_at?: T;
+  claimed_until?: T;
+  notice_key?: T;
+  source_response_id?: T;
+  event?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-signal-link_select".
+ */
+export interface AppNotificationSignalLinkSelect<T extends boolean = true> {
+  id?: T;
+  recipient?: T;
+  expires_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-signal-job_select".
+ */
+export interface AppNotificationSignalJobSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  recipient?: T;
+  event_id?: T;
+  notice_key?: T;
+  source_response_id?: T;
+  event?: T;
+  attempts?: T;
+  sent_at?: T;
+  next_attempt_at?: T;
+  claimed_until?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-push-link_select".
+ */
+export interface AppNotificationPushLinkSelect<T extends boolean = true> {
+  id?: T;
+  recipient?: T;
+  created_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-push-job_select".
+ */
+export interface AppNotificationPushJobSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  recipient?: T;
+  event_id?: T;
+  notice_key?: T;
+  source_response_id?: T;
+  event?: T;
+  attempts?: T;
+  sent_at?: T;
+  next_attempt_at?: T;
+  claimed_until?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-action-receipt_select".
+ */
+export interface AppNotificationActionReceiptSelect<T extends boolean = true> {
+  id?: T;
+  action_id?: T;
+  stage?: T;
+  produced_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-adder-delivery_select".
+ */
+export interface AppNotificationAdderDeliverySelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  digest?: T;
+  received_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-adder-vote_select".
+ */
+export interface AppNotificationAdderVoteSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  block_hash?: T;
+  slot?: T;
+  drep?: T;
+  action_id?: T;
+  vote?: T;
+  block_at?: T;
+  delegators_done_at?: T;
+  followers_done_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-chat-pause_select".
+ */
+export interface AppNotificationChatPauseSelect<T extends boolean = true> {
+  id?: T;
+  channel?: T;
+  paused_until?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-drep-delegation-cursor_select".
+ */
+export interface AppNotificationDrepDelegationCursorSelect<T extends boolean = true> {
+  id?: T;
+  drep_id?: T;
+  through_slot?: T;
+  through_epoch?: T;
+  updated_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-drep-epoch-cursor_select".
+ */
+export interface AppNotificationDrepEpochCursorSelect<T extends boolean = true> {
+  id?: T;
+  drep_id?: T;
+  through_epoch?: T;
+  rank?: T;
+  updated_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-notification-vote-watermark_select".
+ */
+export interface AppNotificationVoteWatermarkSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  through?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-committee-member-names_select".
+ */
+export interface AppCommitteeMemberNamesSelect<T extends boolean = true> {
+  id?: T;
+  network?: T;
+  cold_credential?: T;
+  start_epoch?: T;
+  end_epoch?: T;
+  name?: T;
+  source?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-constitution-texts_select".
+ */
+export interface AppConstitutionTextsSelect<T extends boolean = true> {
+  id?: T;
+  anchor_hash?: T;
+  anchor_url?: T;
+  text_check?: T;
+  source_host?: T;
+  fetched_at?: T;
+  attempts?: T;
+  next_attempt_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-constitution-comparisons_select".
+ */
+export interface AppConstitutionComparisonsSelect<T extends boolean = true> {
+  id?: T;
+  from_hash?: T;
+  to_hash?: T;
+  comparer_version?: T;
+  result?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-delegation-size-bands_select".
+ */
+export interface AppDelegationSizeBandsSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  ordinal?: T;
+  lower_lovelace?: T;
+  upper_lovelace?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-project-activity_select".
+ */
+export interface AppProjectActivitySelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  page?: T;
+  summary?: T;
+  work?: T;
+  refreshed_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-runtime-config-revision_select".
+ */
+export interface AppRuntimeConfigRevisionSelect<T extends boolean = true> {
+  id?: T;
+  environment?: T;
+  revision?: T;
+  based_on?: T;
+  published_at?: T;
+  reason?: T;
+  values?: T;
+  content_hash?: T;
+  received_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-runtime-config-source_select".
+ */
+export interface AppRuntimeConfigSourceSelect<T extends boolean = true> {
+  id?: T;
+  environment?: T;
+  confirmed_revision?: T;
+  confirmed_at?: T;
+  last_error?: T;
+  last_error_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-og-images_select".
+ */
+export interface AppOgImagesSelect<T extends boolean = true> {
+  id?: T;
+  object_type?: T;
+  object_id?: T;
+  content_hash?: T;
+  rendered_at?: T;
+  size?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-og-image-translations_select".
+ */
+export interface AppOgImageTranslationsSelect<T extends boolean = true> {
+  id?: T;
+  object_type?: T;
+  object_id?: T;
+  locale?: T;
+  content_hash?: T;
+  rendered_at?: T;
+  size?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-sitemap-files_select".
+ */
+export interface AppSitemapFilesSelect<T extends boolean = true> {
+  id?: T;
+  name?: T;
+  paths?: T;
+  built_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-sync-checkpoint_select".
+ */
+export interface AppSyncCheckpointSelect<T extends boolean = true> {
+  id?: T;
+  worker_id?: T;
+  last_slot?: T;
+  last_hash?: T;
+  updated_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-cardano-request-budget_select".
+ */
+export interface AppCardanoRequestBudgetSelect<T extends boolean = true> {
+  id?: T;
+  scope?: T;
+  reset_hour?: T;
+  period_start?: T;
+  used?: T;
+  batch_used?: T;
+  cap?: T;
+  batch_cap?: T;
+  blocked_until?: T;
+  reason?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-site-event-recovery-checkpoint_select".
+ */
+export interface AppSiteEventRecoveryCheckpointSelect<T extends boolean = true> {
+  id?: T;
+  evidence_set?: T;
+  manifest_sha256?: T;
+  network?: T;
+  source_sha256?: T;
+  approval_ref?: T;
+  last_event_key?: T;
+  processed?: T;
+  updated_at?: T;
+  completeness?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-timeline-figures-revision_select".
+ */
+export interface AppTimelineFiguresRevisionSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  revision?: T;
+  generation?: T;
+  updated_at?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

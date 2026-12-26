@@ -1,6 +1,6 @@
 # Private Payload CMS
 
-This Helm release runs alongside the 1694.io app, not inside the public frontend release. The app does not import it, use its database, route to it, or wait for it. The one exception is opt-in: when runtime settings are enabled, backend pods poll a token-protected endpoint and keep the last validated revision, so the CMS is still not a request dependency (see [runtime settings](../docs/implementation/runtime-config.md)). Votes, tallies, wallets, signing and certified results are not CMS collections. The operator-only handoff note is a versioned private record, not a feature flag; runtime settings live only in the append-only `runtime-config-revisions` collection.
+This Helm release runs alongside the 1694.io app, not inside the public frontend release. The app does not import it, use its database, route to it, or wait for it. The one exception is opt-in: when runtime settings are enabled, backend pods poll a token-protected endpoint and keep the last validated revision, so the CMS is still not a request dependency (see [runtime settings](../docs/implementation/runtime-config.md)). The CMS reads the app database only through a read-only login (see [App models](#app-models)). No CMS collection can change votes, tallies, wallets, signing or certified results. The operator-only handoff note is a versioned private record, not a feature flag; runtime settings live only in the append-only `runtime-config-revisions` collection.
 
 ## Access boundaries
 
@@ -68,7 +68,7 @@ Both `voltaire-preview` and `voltaire` hold the same Secret names, with differen
 | `cms-payload-session` | `PAYLOAD_SECRET` | `sessionSecret` |
 | `cms-payload-runtime-config-read` | `RUNTIME_CONFIG_READ_TOKEN` | `runtimeConfig.readTokenSecret`, shared with the backend's `backend.runtimeConfig.readTokenSecret` |
 | `cms-payload-backup` | `ACCESS_KEY_ID`, `SECRET_ACCESS_KEY`, `REGION` | `database.backup.credentialsSecret` |
-| `cms-governance-db-ro` | `username`, `password`, `host`, `port`, `dbname` | Read-only login (`cms_governance_ro`) on the app database. It can only `SELECT` the off-chain `budget_upstream_*` tables, and its sessions default to read-only with a 5 s statement timeout. It never gets chain tables: chain models come from the gateway ([spec](../docs/specs/cms-external-models.md)). Chart value `externalDb.secret`. Its `host` is `www-1694-cnpg-cluster-ro` (a replica) in production, which runs two app database instances, and `www-1694-cnpg-cluster-r` in Preview, which runs one: `-ro` has no endpoints without a replica. |
+| `cms-governance-db-ro` | `username`, `password`, `host`, `port`, `dbname` | Read-only login (`cms_governance_ro`) on the app database. It can `SELECT` the off-chain `budget_upstream_*` tables and, once the [app model grants](#app-models) are applied, the exposed columns of the app models; its sessions default to read-only with a 5 s statement timeout. It never gets chain tables: chain models come from the gateway ([spec](../docs/specs/cms-external-models.md)). Chart value `externalDb.secret`. Its `host` is `www-1694-cnpg-cluster-ro` (a replica) in production, which runs two app database instances, and `www-1694-cnpg-cluster-r` in Preview, which runs one: `-ro` has no endpoints without a replica. |
 | `cms-payload-gateway` | `CARDANO_API_PROJECT_ID` | The CMS's own koios-gateway client key, separate from the backend's, so it can be revoked alone. Chart value `gateway.projectIdSecret`. The gateway accepts it once infrastructure MR !657 is deployed and the key is in that network's `koios_gateway_<network>_extra_client_project_ids` vault entry. |
 
 Backups go to `s3://cms-payload-backups/<namespace>` on the in-cluster RustFS (`https://storage.2lovelaces.com`) while the B2 account is suspended. Each environment's RustFS user (`cms-payload-backup-<namespace>`) can write only its own prefix. This is not off-cluster. When B2 returns, provision a scoped B2 key, replace `cms-payload-backup`, and update `destination` and `endpoint` in both `PAYLOAD_OPS_VALUES` variables.
@@ -78,9 +78,16 @@ Backups go to `s3://cms-payload-backups/<namespace>` on the in-cluster RustFS (`
 Operators can browse models the app does not write, read-only, under **External models** in the admin ([spec](../docs/specs/cms-external-models.md)):
 
 - **Chain:** governance actions, tallies, votes, DReps, delegation history, committee and treasury. They are read live from this network's koios-gateway on every request. Nothing is cached or copied. If the gateway can't answer, the view shows that the data is unavailable (`503 gateway_unavailable`), never old data.
-- **Off-chain sync:** funding-cycle sources, proposals, results, recertifications and upstream votes, read from the app database through `cms_governance_ro`. That login can only `SELECT` the `budget_upstream_*` tables.
+- **Off-chain sync:** funding-cycle sources, proposals, results, recertifications and upstream votes, read from the app database through `cms_governance_ro`. That login can only `SELECT`.
 
 Both are optional. In the Ops values, `gateway` needs `url`, `projectIdSecret` and `allowTo` together, and `externalDb` needs `secret` and `cluster` together. Each adds its own egress rule. The production profile refuses a gateway URL that names the other network. The routes accept only `GET`, and only the Operator role can use them.
+
+### App models
+
+Operators can browse every model in the app database as a read-only collection, grouped by area in the admin navigation ([spec](../docs/specs/cms-app-models.md)). The collections read the app database live through `externalDb`; they own no CMS tables. Secrets, contact details and unpublished text are withheld.
+
+- **Grants:** `npm run -s app-models grants` prints SQL that limits `cms_governance_ro` to the exposed columns. Apply it to each environment's app database, and again whenever the registry changes. A collection without its grant answers `503`.
+- **After an app migration:** migrate an empty database, run `APP_MODELS_DATABASE_URL=<that database> npm run app-models snapshot`, and add any new table to `src/app-models/registry.ts`, withholding private columns. Then run `npx payload generate:types`.
 
 ### Account lifecycle
 
