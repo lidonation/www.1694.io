@@ -6,6 +6,7 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 
 ## Files
 
+- `budget-tools.ts`: `list_budget_proposals` and `get_budget_proposal`.
 - `catalogue.ts`: the list of tools, and their schemas as JSON Schema.
 - `drep-tools.ts`: `list_dreps`, `get_drep` and `get_drep_votes`.
 - `search-tool.ts`: `search`.
@@ -18,16 +19,22 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 
 ## Tools
 
-| Tool             | Answers                                                                                    |
-| ---------------- | ------------------------------------------------------------------------------------------ |
-| `search`         | Which DReps, governance actions, budget proposals, surveys, entities or MBOs go by a name. |
-| `list_dreps`     | Which DReps there are, by voting power or live stake.                                      |
-| `get_drep`       | Who a DRep is, how often it votes and how often it publishes a rationale.                  |
-| `get_drep_votes` | How a DRep voted, five actions per page.                                                   |
+| Tool                    | Answers                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------ |
+| `search`                | Which DReps, governance actions, budget proposals, surveys, entities or MBOs go by a name. |
+| `list_dreps`            | Which DReps there are, by voting power or live stake.                                      |
+| `get_drep`              | Who a DRep is, how often it votes and how often it publishes a rationale.                  |
+| `get_drep_votes`        | How a DRep voted, five actions per page.                                                   |
+| `list_budget_proposals` | Which budget proposals and grants a funding round has, four per page.                      |
+| `get_budget_proposal`   | What a budget proposal asks for, how the DReps voted on it off chain and how far it got.   |
 
 - `search` takes one match of each model in turn until the result is full. `more` says that a model has further matches; name that `model` to get them. A model that could not be read has an `error` and no `hits`. When every model fails, the call fails.
 - `get_drep` still answers when only the participation or the rationale figure cannot be read. `unavailable` names the missing figure.
 - `rationales` in `get_drep` counts a rationale only when its file could be read and matches the chain. `hasRationale` in `get_drep_votes` only says that the vote links to one, so the two can differ.
+- The budget tools read data that 1694.io copies from Intersect and Ekklesia, not from the chain. `freshness` says where a round came from, when it was copied, whether the copy is final and whether it is overdue. Without it the call fails.
+- The API answers an unknown group or round with the default one. `list_budget_proposals` refuses it instead and names the known ones, without the groups that have no funding rounds.
+- `polls` in `get_budget_proposal` has the Ekklesia ballot result, the GovTool poll, or both. It is empty when there is no poll; `unavailable` names `polls` when one could not be read. The voters in the GovTool answer are never passed on.
+- The number of comments is only in the proposal list, so `get_budget_proposal` finds its row there by title.
 - The votes route answers 503 for a DRep that does not exist, so `get_drep_votes` then reads the DRep's record to tell "not found" from an outage.
 
 ## Add a tool

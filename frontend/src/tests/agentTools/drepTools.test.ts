@@ -1,19 +1,12 @@
 import { expect, test } from 'vitest';
 import { catalogue } from '../../../../packages/agent-tools/src/catalogue';
-import type {
-  PublicFetcher,
-  Query,
-} from '../../../../packages/agent-tools/src/public-fetcher';
-import {
-  MAX_RESULT_CHARACTERS,
-  runTool,
-} from '../../../../packages/agent-tools/src/tool';
+import { MAX_RESULT_CHARACTERS } from '../../../../packages/agent-tools/src/tool';
 import { ToolError } from '../../../../packages/agent-tools/src/tool-error';
 // Recorded from api.1694.io on 26 December 2026. Large fields that no tool
 // reads were cut; the payment addresses were kept, to prove they never pass.
 import recorded from './fixtures/drepResponses.json';
+import { run, siteUrl } from './runRecorded';
 
-const siteUrl = 'https://www.1694.io/en';
 const drep = 'drep1yg7s3wsvh4jmmv5fys6hrsnrkch8x6zfamgd8nhfvhz5r2ctdy57k';
 const { list, profile, votes, participation, rationaleRate } = recorded;
 const drepRoutes = {
@@ -24,37 +17,18 @@ const drepRoutes = {
   [`dreps/${drep}/gov-actions-votes`]: votes,
 };
 
-/** Runs a tool against answers by route; a route without one is down. */
-async function run(
-  name: string,
-  input: unknown,
-  answers: Record<string, unknown> = {},
-) {
-  const requests: { path: string; query?: Query }[] = [];
-  const fetcher: PublicFetcher = {
-    async get(path, response, query) {
-      const route = path.join('/');
-      requests.push({ path: route, query });
-      const answer = answers[route] ?? new ToolError('unavailable');
-      if (answer instanceof Error) throw answer;
-      return response.parse(answer);
-    },
-  };
-  const tool = catalogue.find((candidate) => candidate.name === name);
-  if (!tool) throw new Error(`No tool ${name}`);
-  const outcome = await runTool(tool, input, { fetcher, siteUrl });
-  const result = outcome.status === 'ok' ? outcome.result : undefined;
-  return { outcome, result, requests };
-}
-
 const text = (length: number) => '"\\\n\u0001'.repeat(length / 4);
 
 test('every tool is marked as untrusted content', () => {
   expect(catalogue.map(({ name, annotations }) => [name, annotations])).toEqual(
-    ['search', 'list_dreps', 'get_drep', 'get_drep_votes'].map((name) => [
-      name,
-      { readOnly: true, untrustedContent: true },
-    ]),
+    [
+      'search',
+      'list_dreps',
+      'get_drep',
+      'get_drep_votes',
+      'list_budget_proposals',
+      'get_budget_proposal',
+    ].map((name) => [name, { readOnly: true, untrustedContent: true }]),
   );
 });
 
