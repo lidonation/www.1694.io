@@ -137,9 +137,10 @@ To see the tools locally, set `AGENT_TOOLS_ENABLED=true` for the frontend. Then 
 - A failed call has `isError` and the same message the browser gives. A bug in a tool gives a general message and is logged.
 - It answers the current protocol, 2026-07-28, and clients that still speak a version from 2024 or 2025. There are no sessions in either case, so any pod can answer.
 - One request holds one message, at most 100 KB. A list of messages, which only version 2025-03-26 has, is refused: it would get around a limit on requests.
+- Each client has a limit, each call ends after 20 seconds, and calls are counted without their input ([limits and usage](../../docs/specs/agent-tools-webmcp-mcp.md#limits-and-usage)).
 - Nothing can subscribe to changes, because the list of tools changes only with a release.
 
-To try it locally: `claude mcp add --transport http 1694 http://localhost:8000/mcp`.
+To try it locally, start the backend with `MCP_SERVER_ENABLED=true`, a `JWT_SECRET` and a Redis, and run `claude mcp add --transport http 1694 http://localhost:8000/mcp`.
 
 ## How the apps get it
 

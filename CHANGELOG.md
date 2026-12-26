@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The tools at `api.1694.io/mcp` have a limit of 20 requests in 10 seconds for each client, with the time to wait in the answer, and a call ends after 20 seconds. Operators can turn them on or off without a deploy, with the `mcp-server` setting: on in Preview, off in production. Calls, errors and time are counted for each tool, and nothing a client sends is kept (#859)
 - An AI agent in the browser can take the person to the page of a DRep, governance action, budget proposal, survey, entity, MBO, note or voter, in the language they are reading. It cannot open any other address, and with unsaved changes the usual warning comes first (#856)
 - AI agents outside a browser, such as Claude or a code editor, can use the 1694.io tools at `api.1694.io/mcp`, without signing in. They read public data only and get the same answers as in the browser (#858)
 - AI agents can quote the constitution in force word for word, read the CIP-1694 discussion, follow recent governance activity, and get the headline figures of each analytics page and of the 1694.io project. Delegators are never named, and a figure that is not available is never given as zero (#855)
@@ -31,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A program on Cloudflare Workers can no longer get around the limits for each visitor by inventing an address, and is no longer refused because of its own. This covers `/mcp` and, where the proxies are configured, feedback, entity disputes, translation sign-up and handle lookups (#859)
 - The constitution page shows the text of a version that has no number yet, such as the one in force on Preview. It said that the text could not be loaded (#833)
 - The API answers 400 for a mistyped voter ID or a stake address of another network, and 503 when the chain data cannot be read, in place of 500 or "not found". The voter page then says "Voter not found" and no longer offers a retry that cannot help (#854)
 - Vote rationales in the CIP-136 format show their text on the site, instead of saying that the file could not be loaded (#849)

@@ -1,8 +1,20 @@
-import { All, Controller, Post, Req, Res } from '@nestjs/common';
+import {
+  All,
+  Controller,
+  Inject,
+  Logger,
+  Post,
+  Req,
+  Res,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import type { Request as HttpRequest, Response as HttpResponse } from 'express';
+import type Redis from 'ioredis';
 import { siteOrigin } from '../common/site-origin';
+import { RequireRuntimeSetting } from '../runtime-config/runtime-setting.guard';
+import { recordMcpCall } from '../upkeep/shared/mcp/mcp-usage';
+import { MCP_REDIS, McpLimiter } from './mcp-limiter';
 import { createMcpServer } from './mcp-server';
 
 /** All the server gets to see: never a cookie or an authorization header. */
@@ -28,13 +40,20 @@ const refuse = (
  * The public tools for AI agents over MCP. No sessions, so any pod can answer.
  * `configureSessionSecurity` checks the `Origin`.
  */
+@RequireRuntimeSetting('mcp-server')
 @Controller('mcp')
 export class McpController {
+  private readonly logger = new Logger(McpController.name);
+  /** So an outage of the limit is logged once, not for every request. */
+  private limitFailed = false;
   private readonly handler = createMcpHandler(
     ({ requestInfo }) =>
       createMcpServer({
         apiUrl: new URL(requestInfo.url).origin,
         siteUrl: `${siteOrigin(this.config.get<string>('CARDANO_NETWORK'))}/en`,
+        // The answer does not wait for the count, or fail with it.
+        onCall: (call) =>
+          void recordMcpCall(this.redis, call).catch(() => undefined),
       }),
     {
       // Clients older than 2026-07-28 are answered too, also without a session.
@@ -45,10 +64,42 @@ export class McpController {
     },
   );
 
-  constructor(private readonly config: ConfigService) {}
+  constructor(
+    private readonly config: ConfigService,
+    private readonly limiter: McpLimiter,
+    @Inject(MCP_REDIS) private readonly redis: Redis,
+  ) {}
 
   @Post()
   async answer(@Req() req: HttpRequest, @Res() res: HttpResponse) {
+    let wait: number;
+    try {
+      wait = await this.limiter.wait(req);
+      this.limitFailed = false;
+    } catch (error) {
+      if (!this.limitFailed)
+        this.logger.warn(
+          `/mcp answers 503, its limit cannot be read: ${error instanceof Error ? error.message : 'unknown error'}`,
+        );
+      this.limitFailed = true;
+      // Without the limit one client could slow the site down for everyone.
+      refuse(
+        res.set('Retry-After', '10'),
+        503,
+        -32000,
+        'The tools are not available right now. Try again in 10 seconds.',
+      );
+      return;
+    }
+    if (wait > 0) {
+      refuse(
+        res.set('Retry-After', String(wait)),
+        429,
+        -32000,
+        `Too many requests. Try again in ${wait} seconds.`,
+      );
+      return;
+    }
     const body = typeof req.body === 'string' ? req.body : '';
     // One old version allows many calls in one request, which would get around
     // any limit on requests.

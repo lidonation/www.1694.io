@@ -83,6 +83,7 @@ const envFields = z.looseObject({
   JWT_SECRET: text,
   ENTITY_DISPUTE_TRUSTED_PROXIES: proxyList,
   ADA_HANDLE_TRUSTED_PROXIES: proxyList,
+  MCP_TRUSTED_PROXIES: proxyList,
   AUTH_NETWORK_ID: unsetIfEmpty(z.enum(['0', '1'])),
   AUTH_LOGIN_DOMAIN: unsetIfEmpty(z.string().min(1).max(200)),
   PDF_BASE_URL: url,

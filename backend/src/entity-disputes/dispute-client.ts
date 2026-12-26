@@ -50,7 +50,17 @@ function cachedProxies(configured: string): BlockList {
   return cached.trusted;
 }
 
-/** Trust forwarding only through deployment-owned hops, walking from the socket inward. */
+/** Networks inside the deployment; any other trusted hop is the public edge. */
+const internal = trustedProxies(
+  '10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.0/8,fc00::/7,::1',
+);
+
+/**
+ * Trust forwarding only through deployment-owned hops, walking from the socket
+ * inward. A request passes the public edge once: the address the edge wrote is
+ * the client, also when it is in a trusted range. Anyone can call from there
+ * (Cloudflare Workers do), and what comes before it is the client's own claim.
+ */
 export function disputeClient(
   req: Pick<Request, 'headers'> & {
     socket: Pick<Request['socket'], 'remoteAddress'>;
@@ -66,9 +76,11 @@ export function disputeClient(
     throw unavailable();
   const hops = forwarded.split(',');
   if (hops.length > 32) throw unavailable();
+  let passedEdge = !internal.check(peer, family(peer));
   for (const hop of hops.reverse()) {
     const ip = address(hop.trim());
-    if (!trusted.check(ip, family(ip))) return ip;
+    if (passedEdge || !trusted.check(ip, family(ip))) return ip;
+    passedEdge = !internal.check(ip, family(ip));
   }
   throw unavailable();
 }

@@ -101,6 +101,17 @@ export const runtimeSettings = [
     baselineApp: 'frontend',
   },
   {
+    id: 'mcp-server',
+    kind: 'switch',
+    failSafe: 'last-known-good',
+    networks: both,
+    public: false,
+    owner: 'Public web',
+    description:
+      'Tools for AI agents outside a browser (MCP), at /mcp on the API.',
+    baseline: exactlyTrue('MCP_SERVER_ENABLED'),
+  },
+  {
     id: 'treasury-drep-turnout',
     kind: 'switch',
     failSafe: 'last-known-good',
