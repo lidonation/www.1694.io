@@ -4,11 +4,13 @@ import {
   adaDecimal,
   cutText,
   cutTextSchema,
+  inOneLine,
   lovelaceAsAda,
   oneLine,
   pageUrlSchema,
   slugInput,
 } from './fields';
+import { pageInput, pageShape } from './paging';
 import type { PublicFetcher } from './public-fetcher';
 import { defineTool, roomIn } from './tool';
 import { readOrNull, ToolError } from './tool-error';
@@ -27,7 +29,6 @@ const MAX_WEBSITE_CHARACTERS = 200;
 const annotations = { readOnly: true, untrustedContent: true } as const;
 const count = z.int().nonnegative();
 const text = z.string().nullish();
-const pageInput = z.int().min(1).max(10_000).default(1);
 
 const kindSchema = z.enum([
   'organisation',
@@ -165,9 +166,7 @@ export const listEntities = defineTool({
   }),
   output: z.object({
     url: pageUrlSchema,
-    total: count.describe('Entities on all pages.'),
-    page: count,
-    pages: count,
+    ...pageShape,
     readAt: z
       .string()
       .nullable()
@@ -675,7 +674,7 @@ export const getEntity = defineTool({
       const room = roomIn({ ...result, description: { text: '', cut: false } });
       return {
         ...result,
-        description: cutText(description.replace(/\s+/g, ' ').trim(), room),
+        description: cutText(inOneLine(description), room),
       };
     }
 

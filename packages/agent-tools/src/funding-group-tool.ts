@@ -3,6 +3,7 @@ import {
   adaAmountSchema,
   cutText,
   cutTextSchema,
+  inOneLine,
   lovelaceAsAda,
   oneLine,
   pageUrlSchema,
@@ -471,10 +472,7 @@ export const getFundingGroup = defineTool({
       ? result
       : {
           ...result,
-          description: cutText(
-            group.description.replace(/\s+/g, ' ').trim(),
-            room,
-          ),
+          description: cutText(inOneLine(group.description), room),
         };
   },
 });

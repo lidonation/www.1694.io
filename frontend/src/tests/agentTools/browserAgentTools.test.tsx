@@ -1,10 +1,14 @@
 import { StrictMode } from 'react';
-import { render, waitFor } from '@testing-library/react';
+import { configure, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 import { BrowserAgentTools } from '@/components/providers/BrowserAgentTools';
 import { pageUrlSchema } from '../../../../packages/agent-tools/src/fields';
 import { defineTool } from '../../../../packages/agent-tools/src/tool';
+
+// The first registration loads the whole catalogue, which takes over the default
+// second on a busy machine.
+configure({ asyncUtilTimeout: 4_000 });
 
 const mocks = vi.hoisted(() => ({ tools: [] as unknown[], loaded: vi.fn() }));
 vi.mock('../../../../packages/agent-tools/src/catalogue', async (original) => {

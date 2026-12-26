@@ -8,6 +8,7 @@ import {
   oneLine,
   pageUrlSchema,
 } from './fields';
+import { pageInput, pageShape } from './paging';
 import { defineTool, roomIn } from './tool';
 import { readOrNull, ToolError } from './tool-error';
 
@@ -71,12 +72,10 @@ export const listNotes = defineTool({
   description:
     'Lists the notes that Cardano DReps wrote on 1694.io and share with everyone, newest first, five per page. Notes for delegators only and private notes are not in it. Use get_note for the text. A note has its page at /dreps/{author.id}/notes/{id}, after the language in the address.',
   annotations,
-  input: z.object({ page: z.int().min(1).max(10_000).default(1) }),
+  input: z.object({ page: pageInput }),
   output: z.object({
     url: pageUrlSchema,
-    total: count.describe('Rows on all pages.'),
-    page: count,
-    pages: count,
+    ...pageShape,
     notes: z.array(
       z.object({
         id: noteId,
