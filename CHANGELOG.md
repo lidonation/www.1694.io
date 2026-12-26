@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+## [v2.52.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.52.0) 2026-12-26
+
 ### Added
 
 - The tools at `api.1694.io/mcp` have a limit of 20 requests in 10 seconds for each client, with the time to wait in the answer, and a call ends after 20 seconds. Operators can turn them on or off without a deploy, with the `mcp-server` setting: on in Preview, off in production. Calls, errors and time are counted for each tool, and nothing a client sends is kept (#859)
