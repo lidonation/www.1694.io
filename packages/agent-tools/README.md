@@ -8,7 +8,7 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 
 - `activity-tools.ts`: `get_activity` and `get_project_status`.
 - `budget-tools.ts`: `list_budget_proposals` and `get_budget_proposal`.
-- `catalogue.ts`: the list of tools, and their schemas as JSON Schema.
+- `catalogue.ts`: the list of tools, and their schemas as JSON Schema. `browserCatalogue` adds `open_page`.
 - `constitution-tools.ts`: `get_constitution` and `get_cip1694_history`.
 - `drep-tools.ts`: `list_dreps`, `get_drep` and `get_drep_votes`.
 - `entity-tools.ts`: `list_entities` and `get_entity`.
@@ -21,6 +21,7 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 - `survey-tools.ts`: `list_surveys` and `get_survey`.
 - `tool.ts`: what a tool is (`defineTool`) and how a call runs (`runTool`). `roomIn` counts the characters a result has left, and `fillWithText` shares them between long texts.
 - `voter-tool.ts`: `get_voter`.
+- `open-page-tool.ts`: `open_page`, for browsers only.
 - `public-fetcher.ts`: the anonymous `GET` client. A tool has no other way to read.
 - `fields.ts`: shared fields: page address, ada amounts, DRep names, cut text. `cutText` counts escaped characters, so the text takes at most its limit in the result.
 - `paging.ts`: shared input and output fields of lists.
@@ -54,6 +55,7 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 | `get_activity`            | What happened lately: votes, delegations, notes, surveys, ballots and donations.           |
 | `get_governance_stats`    | The headline figures of one analytics page, with its latest epochs.                        |
 | `get_project_status`      | How the development of 1694.io itself is going.                                            |
+| `open_page`               | Nothing: it takes the person to the page of one record. Browsers only.                     |
 
 - `get_entity` gives the overview, or one page of a `section`. The old address of a merged entity leads to the current one, and `entity` then differs from the input.
 - Rows of the entity and group tools have no room for their links either, so the descriptions say how to build them.
@@ -74,6 +76,9 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 - Survey figures count answers. The page shows them weighted by stake first, which the description says. Who answered is never passed on.
 - The titles of Voting Center polls are in a file outside the chain, so the API cannot search them. The description of `list_surveys` says so.
 - `list_notes` and `get_note` check the audience of a note themselves, so a private or delegator-only note stays out even if the API were to send it. `get_note` answers "not found" for both.
+- `open_page` takes a record type and an ID, and refuses an address. It reads the record first, so an unknown or private one is "not found" and the person stays where they are. `open-page-tool.ts` only finds the address; `useShowPage` in the frontend opens it.
+- `open_page` answers once the new page is shown. The page of a governance action has its own root layout, so it loads as a new document, which ends the call. The call therefore answers on `pagehide`. In a tab of its own, Chrome 159 drops that answer and reports the call as completed with the structured data of the new page, or with nothing, which the description explains. In a frame the answer arrives; without it the call fails with an `AbortError`.
+- With unsaved changes, `open_page` shows the site's own warning and answers at once that the page was not opened. The person can still choose to leave.
 - The votes route answers 503 for a DRep that does not exist, so `get_drep_votes` then reads the DRep's record to tell "not found" from an outage.
 - A row in `get_drep_votes` has no room for its action's link, so the description says how to build it. It also says that `totals` leaves out open actions and those that closed while the DRep was not registered: the list keeps both, so the two differ. Without both, agents in the pilot (#850) searched again for the link and reported the totals as a contradiction.
 - `list_governance_actions` takes `type`, `status` and `sort` from `governanceActionsQuerySchema`, so a new value reaches agents by itself. That file must not import NestJS.
@@ -94,10 +99,10 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 
 ## Add a tool
 
-1. Define it with `defineTool` and add it to `catalogue`. Its input refuses fields it does not declare.
+1. Define it with `defineTool` and add it to `catalogue`. A record type with a new page also needs an entry in `open-page-tool.ts`. Its input refuses fields it does not declare.
 2. In `read`, name only the response fields you need. Read public routes only, never one on the spec's "Never exposed" list. The fetcher cannot tell the difference. For a DRep's name, spread `drepNameSource` into the response schema, so an unverified name is never reported as verified.
 3. In `project`, build the result. Include `url` from `pageUrl()`. Shorten long text with `cutText()`, or let several texts share the room left with `fillWithText()`.
-4. Set `untrustedContent: true` when the result can hold text written by people outside the team. Only `get_governance_stats` and `get_project_status` cannot.
+4. Set `untrustedContent: true` when the result can hold text written by people outside the team. Only `get_governance_stats`, `get_project_status` and `open_page` cannot.
 5. Record a real API response as a fixture and test the result against it.
 
 `frontend/src/tests/agentTools/catalogue.test.ts` rejects a tool that breaks the naming, schema, page address or ada rules.

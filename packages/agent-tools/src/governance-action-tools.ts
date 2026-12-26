@@ -38,11 +38,13 @@ const count = z.int().nonnegative();
 const epoch = count.nullable();
 const optionalText = z.string().nullable();
 
+export const actionId =
+  /^(gov_action1([02-9ac-hj-np-z]{59}|[02-9ac-hj-np-z]{61})|[0-9a-fA-F]{64}(#\d{1,5})?)$/;
 export const actionIdInput = z
   .string()
   .trim()
   .regex(
-    /^(gov_action1([02-9ac-hj-np-z]{59}|[02-9ac-hj-np-z]{61})|[0-9a-fA-F]{64}(#\d{1,5})?)$/,
+    actionId,
     'Expected an ID that starts with gov_action1, or a transaction hash, with #index when it is not 0.',
   )
   .describe(

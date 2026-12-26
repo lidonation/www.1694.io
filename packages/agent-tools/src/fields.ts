@@ -3,12 +3,10 @@ import { z } from 'zod';
 /** Canonical address of the 1694.io page that shows the result. */
 export const pageUrlSchema = z.url().describe('The page on 1694.io.');
 
+export const slugId = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
 /** For inputs: the last part of a page address, such as `cardano-foundation`. */
-export const slugInput = z
-  .string()
-  .trim()
-  .max(120)
-  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+export const slugInput = z.string().trim().max(120).regex(slugId);
 
 /** An ada amount. The field that carries it ends in "Ada". */
 export const adaAmountSchema = z

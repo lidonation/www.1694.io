@@ -4,7 +4,8 @@ export type ToolErrorCode =
   | 'unavailable'
   | 'timeout'
   | 'malformed_response'
-  | 'result_too_large';
+  | 'result_too_large'
+  | 'not_opened';
 
 const messages: Record<ToolErrorCode, string> = {
   invalid_input: 'The input is not valid.',
@@ -15,6 +16,7 @@ const messages: Record<ToolErrorCode, string> = {
     '1694.io took too long to answer. This does not mean that there is no data.',
   malformed_response: '1694.io answered with data this tool cannot read.',
   result_too_large: 'The result is too long. Ask for less.',
+  not_opened: 'The page was not opened.',
 };
 
 /** A read that failed in a way the agent should hear about. */

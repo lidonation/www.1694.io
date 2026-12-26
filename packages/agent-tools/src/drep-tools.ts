@@ -32,6 +32,16 @@ const annotations = { readOnly: true, untrustedContent: true } as const;
 const count = z.int().nonnegative();
 export const registeredId = /^drep(_script)?1[02-9ac-hj-np-z]{51,53}$/;
 export const automaticId = /^drep_always_(abstain|no_confidence)$/;
+export const drepId = new RegExp(
+  `${registeredId.source}|${automaticId.source}`,
+);
+export const drepIdInput = z
+  .string()
+  .trim()
+  .regex(
+    drepId,
+    'Expected a DRep ID that starts with drep1 or drep_script1, drep_always_abstain or drep_always_no_confidence.',
+  );
 
 const nameFields = (
   row: Parameters<typeof drepName>[0],
@@ -177,14 +187,7 @@ export const getDRep = defineTool({
     "Describes one Cardano DRep: name, on-chain status, voting power, delegators, the DRep's own statements, how often it voted, and how often it published a rationale. Use search or list_dreps to find the ID.",
   annotations,
   input: z.object({
-    id: z
-      .string()
-      .trim()
-      .regex(
-        new RegExp(`${registeredId.source}|${automaticId.source}`),
-        'Expected a DRep ID that starts with drep1 or drep_script1, drep_always_abstain or drep_always_no_confidence.',
-      )
-      .describe('DRep ID. The address of its page ends in it.'),
+    id: drepIdInput.describe('DRep ID. The address of its page ends in it.'),
   }),
   output: z.object({
     url: pageUrlSchema,

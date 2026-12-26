@@ -55,6 +55,7 @@ COPY packages/agent-tools/src/funding-group-tool.ts /packages/agent-tools/src/fu
 COPY packages/agent-tools/src/governance-action-tools.ts /packages/agent-tools/src/governance-action-tools.ts
 COPY packages/agent-tools/src/paging.ts /packages/agent-tools/src/paging.ts
 COPY packages/agent-tools/src/note-tools.ts /packages/agent-tools/src/note-tools.ts
+COPY packages/agent-tools/src/open-page-tool.ts /packages/agent-tools/src/open-page-tool.ts
 COPY packages/agent-tools/src/public-fetcher.ts /packages/agent-tools/src/public-fetcher.ts
 COPY packages/agent-tools/src/rationale-text.ts /packages/agent-tools/src/rationale-text.ts
 COPY packages/agent-tools/src/search-tool.ts /packages/agent-tools/src/search-tool.ts

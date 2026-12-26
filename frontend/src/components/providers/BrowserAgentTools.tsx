@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useShowPage, type ShowPage } from '@/hooks/useShowPage';
 import { findWebMcp, type WebMcp } from '@/lib/webMcp';
 
 async function switchedOn(): Promise<boolean> {
@@ -15,12 +16,12 @@ async function switchedOn(): Promise<boolean> {
 
 async function offerTools(
   webMcp: WebMcp,
-  locale: string,
+  site: { locale: string; showPage: ShowPage },
   registration: AbortController,
 ) {
   if (!(await switchedOn()) || registration.signal.aborted) return;
   const { registerAgentTools } = await import('@/lib/browserAgentTools');
-  await registerAgentTools(webMcp, locale, registration);
+  await registerAgentTools(webMcp, site, registration);
 }
 
 /**
@@ -29,16 +30,21 @@ async function offerTools(
  * other visitors download nothing extra.
  */
 export function BrowserAgentTools({ locale }: { locale: string }) {
+  const showPage = useShowPage();
   useEffect(() => {
     const webMcp = findWebMcp();
     if (!webMcp) return;
     const registration = new AbortController();
-    const registered = offerTools(webMcp, locale, registration).catch((error) =>
+    const registered = offerTools(
+      webMcp,
+      { locale, showPage },
+      registration,
+    ).catch((error) =>
       console.error('Agent tools were not registered:', error),
     );
     webMcp.host.waitForToolsUntil?.(registered);
     return () => registration.abort();
-  }, [locale]);
+  }, [locale, showPage]);
 
   return null;
 }

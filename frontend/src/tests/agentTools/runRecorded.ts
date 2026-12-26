@@ -1,4 +1,4 @@
-import { catalogue } from '../../../../packages/agent-tools/src/catalogue';
+import { browserCatalogue } from '../../../../packages/agent-tools/src/catalogue';
 import type {
   PublicFetcher,
   Query,
@@ -9,7 +9,7 @@ import { ToolError } from '../../../../packages/agent-tools/src/tool-error';
 export const siteUrl = 'https://www.1694.io/en';
 
 export function getTool(name: string) {
-  const tool = catalogue.find((candidate) => candidate.name === name);
+  const tool = browserCatalogue.find((candidate) => candidate.name === name);
   if (!tool) throw new Error(`No tool ${name}`);
   return tool;
 }

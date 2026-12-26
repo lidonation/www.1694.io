@@ -25,6 +25,7 @@ function mount() {
     <UnsavedChangesContext.Provider
       value={{
         register: () => () => {},
+        open: vi.fn(),
         requestHandoff: vi.fn(),
         markSaved: vi.fn(),
       }}

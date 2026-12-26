@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- An AI agent in the browser can take the person to the page of a DRep, governance action, budget proposal, survey, entity, MBO, note or voter, in the language they are reading. It cannot open any other address, and with unsaved changes the usual warning comes first (#856)
 - AI agents outside a browser, such as Claude or a code editor, can use the 1694.io tools at `api.1694.io/mcp`, without signing in. They read public data only and get the same answers as in the browser (#858)
 - AI agents can quote the constitution in force word for word, read the CIP-1694 discussion, follow recent governance activity, and get the headline figures of each analytics page and of the 1694.io project. Delegators are never named, and a figure that is not available is never given as zero (#855)
 - AI agents can look up one voter by stake address: which DRep it delegates to now and its latest four choices. Voters cannot be listed or searched, and the balance is not shown (#854)

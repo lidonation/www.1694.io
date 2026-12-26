@@ -718,7 +718,9 @@ const govtoolResults = {
   closed: { state: 'final' },
 } as const;
 
-const onChainId = /^([0-9a-f]{64})(?:\/|#|%23)(\d{1,5})$/i;
+export const onChainId = /^([0-9a-f]{64})(?:\/|#|%23)(\d{1,5})$/i;
+/** An on-chain survey, or the number of a GovTool poll. */
+export const surveyId = new RegExp(`${onChainId.source}|^[1-9]\\d{0,14}$`, 'i');
 const getOutput = z.object({
   url: pageUrlSchema,
   source: sourceSchema,
@@ -764,7 +766,7 @@ export const getSurvey = defineTool({
       .string()
       .trim()
       .regex(
-        new RegExp(`${onChainId.source}|^[1-9]\\d{0,14}$`, 'i'),
+        surveyId,
         'Expected a transaction hash and index such as {hash}/0, or the number of a GovTool proposal.',
       )
       .describe(

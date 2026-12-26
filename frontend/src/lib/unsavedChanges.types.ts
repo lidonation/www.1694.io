@@ -16,6 +16,8 @@ export interface UnsavedChangesGuard {
 }
 
 export interface UnsavedChangesRegistry {
+  /** Goes to an address, or asks the person first and answers false. */
+  open: (href: string) => boolean;
   requestHandoff: (initialize: () => void, href: string) => void;
   register: (guard: UnsavedChangesGuard) => () => void;
   markSaved: () => void;

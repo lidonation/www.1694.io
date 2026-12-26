@@ -13,7 +13,7 @@ configure({ asyncUtilTimeout: 4_000 });
 const mocks = vi.hoisted(() => ({ tools: [] as unknown[], loaded: vi.fn() }));
 vi.mock('../../../../packages/agent-tools/src/catalogue', async (original) => {
   mocks.loaded();
-  return { ...(await original<object>()), catalogue: mocks.tools };
+  return { ...(await original<object>()), browserCatalogue: mocks.tools };
 });
 
 const sample = (name: string, untrustedContent: boolean) =>
