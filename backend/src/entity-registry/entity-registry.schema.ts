@@ -75,7 +75,11 @@ const proposal = z.strictObject({
   proposalSource: text,
   proposalId: text,
 });
-const drep = z.strictObject({ network, drepId: text });
+const drep = z.union([
+  z.strictObject({ ...tie, drepId: text }),
+  // Catalogues up to v3 kept no evidence for a link.
+  z.strictObject({ network, drepId: text }),
+]);
 /** Entities whose official logo Lido Nation approved for the public record (spec 17 section 6.1). */
 export const PUBLIC_RECORD_LOGO_ENTITIES = [
   'ent_intersect',

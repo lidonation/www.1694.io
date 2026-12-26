@@ -1,18 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { messageLocaleSchema } from '../entity-messages/entity-message.contract';
-import { chatText } from './chat-text';
+import { CHAT_TEXT_LIMIT, chatNotice, chatText } from './shared/chat-text';
 import {
   commentOnNoteNotification,
   notePublicationNotification,
+  proposalVoteNotification,
   reactionToCommentNotification,
   reactionToNoteNotification,
   replyToCommentNotification,
 } from './interaction-notifications';
-import en from './messages/en';
-import { renderNotice, type NoticeContent } from './notice-content';
-import { NotificationsService } from './notifications.service';
+import en from './shared/messages/en';
+import { renderNotice, type NoticeContent } from './shared/notice-content';
 import { followedVoteNotice, renderNotices } from './voting-center-notices';
-import type { VotingCenterNoticeEvent } from './voting-center-notice.contract';
+import type {
+  EpochReport,
+  VotingCenterNoticeEvent,
+} from './voting-center-notice.contract';
 
 const at = new Date('2026-12-21T21:44:51Z');
 const actionId = `${'a'.repeat(64)}#0`;
@@ -46,7 +49,62 @@ const moved = (joined: number, left: number, toEpoch = 610) =>
     joined: { count: joined, lovelace: '120000000000' },
     left: { count: left, lovelace: null },
   }) as const;
+const reported = (report: Partial<EpochReport> = {}) => ({
+  kind: 'EpochReported' as const,
+  at,
+  epoch: 610,
+  drep,
+  report: {
+    epoch: 610,
+    currentEpoch: 611,
+    power: { lovelace: '1500000000000', previous: '1480000000000' },
+    delegators: {
+      joined: 5,
+      left: 2,
+      largestJoined: '120000000000',
+      largestLeft: '400000000000',
+    },
+    rank: { now: 12, before: 15 },
+    activity: { voted: 2, eligible: 8, covered: 5 },
+    open: [
+      { action, voted: false },
+      { action: { ...untitled, expiry: 611 }, voted: false },
+      { action, voted: true },
+    ],
+    ...report,
+  },
+});
+const manyWaiting = reported({
+  open: Array.from({ length: 14 }, () => ({
+    action: { ...action, title: `[*_${'~'.repeat(300)}` },
+    voted: false,
+  })),
+});
+const none = { joined: 0, left: 0, largestJoined: null, largestLeft: null };
+const quiet = {
+  delegators: none,
+  activity: { voted: 0, eligible: 3, covered: 3 },
+  open: [{ action, voted: true }],
+};
 const events: VotingCenterNoticeEvent[] = [
+  reported(),
+  manyWaiting,
+  reported({
+    power: { lovelace: '1500000000000', previous: null },
+    delegators: none,
+    rank: { now: 12, before: null },
+    open: [{ action, voted: true }],
+  }),
+  reported({
+    power: { lovelace: '5', previous: '5' },
+    delegators: null,
+    rank: { now: 12, before: 11 },
+    activity: { voted: 0, eligible: 0, covered: 0 },
+    open: [],
+  }),
+  reported({ rank: { now: 12, before: 12 }, power: null }),
+  reported(quiet),
+  reported({ ...quiet, power: null, open: [] }),
   { kind: 'GovActionIndexed', at, action, recipients: [drep] },
   { kind: 'GovActionIndexed', at, action: untitled, recipients: [drep] },
   { kind: 'SurveySettled', at, action, recipients: [user] },
@@ -120,12 +178,7 @@ const events: VotingCenterNoticeEvent[] = [
   moved(1, 2, 609),
 ];
 const proposalVote = (choice: string, title?: string) =>
-  NotificationsService.prototype.newVoteOnProposalNotification(
-    1e12,
-    'drep1',
-    choice,
-    title,
-  );
+  proposalVoteNotification(1e12, 'drep1', choice, title);
 const followed = { drepId: 'drep1abc', vote: 'Abstain', actionId };
 const contents: NoticeContent[] = [
   ...events.flatMap((event) =>
@@ -164,13 +217,16 @@ describe('notice wording', () => {
           /[{}]|<\/?\w+>|undefined|null/,
         );
         expect(message, label).not.toContain('](https://evil');
-        for (const href of Object.values(content.links ?? {}))
-          expect(message, label).toContain(`](${href})`);
-        for (const channel of ['telegram', 'discord', 'signal'] as const)
-          expect(
-            chatText({ title, message }, channel, 'https://1694.io').length,
-            label,
-          ).toBeLessThan(2000);
+        const linked = [content, ...(content.lines ?? [])];
+        for (const { links } of [...linked, ...(content.items?.list ?? [])])
+          for (const href of Object.values(links ?? {}))
+            expect(message, label).toContain(`](${href})`);
+        for (const channel of ['telegram', 'discord', 'signal'] as const) {
+          const chat = chatNotice(content, locale, channel, 'https://1694.io');
+          expect(chat.length, label).toBeLessThan(2000);
+          // Every Markdown link was read as one, whatever its label holds.
+          if (channel !== 'discord') expect(chat, label).not.toContain('](/');
+        }
         if (locale !== 'en') {
           const english = renderNotice(content);
           expect(title, label).not.toBe(english.title);
@@ -206,5 +262,38 @@ describe('notice wording', () => {
     expect(renderNotice(unknown, 'de').message).toContain(
       '„Eine Governance\\-Aktion“',
     );
+  });
+});
+
+describe('epoch report in a chat', () => {
+  const [{ content }] = renderNotices(manyWaiting);
+  const all = 'https://1694.io/voting-center';
+
+  it('lists what fits and links to the rest, while the inbox keeps every stored item', () => {
+    for (const channel of ['telegram', 'discord'] as const) {
+      const chat = chatNotice(content, 'en', channel, 'https://1694.io');
+      const listed = chat.match(/1 epoch left/g).length;
+      expect(chat.length).toBeLessThanOrEqual(CHAT_TEXT_LIMIT);
+      expect(listed).toBeGreaterThan(0);
+      expect(listed).toBeLessThanOrEqual(5);
+      expect(chat).toContain(`See all: ${14 - listed} more actions`);
+      expect(chat).toContain(all);
+      expect(chat).toContain('See your DRep page');
+    }
+    const { message } = renderNotice(content);
+    expect(message.match(/1 epoch left/g)).toHaveLength(10);
+    expect(message).toContain('[See all: 4 more actions](/voting-center)');
+  });
+
+  it('writes a short list whole, without a link to more', () => {
+    const [notice] = renderNotices(reported());
+    const chat = chatNotice(
+      notice.content,
+      'en',
+      'telegram',
+      'https://1694.io',
+    );
+    expect(chat).not.toContain('See all');
+    expect(chat).toBe(chatText(notice, 'telegram', 'https://1694.io'));
   });
 });

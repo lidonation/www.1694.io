@@ -52,7 +52,7 @@ for CI_ENVIRONMENT_NAME in preview production; do
     [ "$(grep -Fxc "  $key: \"$value\"" "$work/rendered")" = 1 ]
   done
   grep -F "checksum/community-feedback:" "$work/rendered" > "$work/checksum-$CI_ENVIRONMENT_NAME"
-  [ "$(grep -Fc 'name: "www-1694-community-feedback-secrets"' "$work/rendered")" = 2 ]
+  [ "$(grep -Fc 'name: "www-1694-community-feedback-secrets"' "$work/rendered")" = 4 ]
   awk '
     /^---/ { backend=api=0 }
     /^# Source: www-1694\/templates\/deployment.backend.yaml$/ { backend=1 }
@@ -64,12 +64,25 @@ for CI_ENVIRONMENT_NAME in preview production; do
     }
     END { if (refs != 1) exit 1 }
   ' "$work/rendered"
+  # The queue sends feedback mail (#812): its app container gets the switch and the project,
+  # never the bot token or the Turnstile keys.
+  awk '
+    /^---/ { queue=app=0 }
+    /^# Source: www-1694\/templates\/deployment.queue.yaml$/ { queue=1 }
+    /^      containers:/ { app=queue }
+    queue && !app && /community-feedback-secrets|COMMUNITY_FEEDBACK_/ { exit 1 }
+    app && /COMMUNITY_FEEDBACK_|community-feedback-secrets/ { sub(/^ */, ""); print }
+  ' "$work/rendered" > "$work/queue"
+  printf '%s\n' '- name: COMMUNITY_FEEDBACK_ENABLED' 'name: "www-1694-community-feedback-secrets"' 'key: COMMUNITY_FEEDBACK_ENABLED' \
+    '- name: COMMUNITY_FEEDBACK_GITLAB_PROJECT' 'name: "www-1694-community-feedback-secrets"' 'key: COMMUNITY_FEEDBACK_GITLAB_PROJECT' > "$work/queue-expected"
+  cmp "$work/queue-expected" "$work/queue"
 done
 
 if cmp -s "$work/checksum-preview" "$work/checksum-production"; then
-  echo 'Changing feedback credentials must trigger an API rollout.' >&2
+  echo 'Changing feedback credentials must trigger an API and queue rollout.' >&2
   exit 1
 fi
+[ "$(wc -l < "$work/checksum-production")" = 2 ]
 
 for fail_case in unprotected missing-token token-whitespace token-newline token-equals invalid-author unsafe-author unexpected-env half-turnstile turnstile-newline; do
   if (

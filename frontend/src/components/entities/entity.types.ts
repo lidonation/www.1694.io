@@ -46,7 +46,9 @@ export type EntityLineProps = {
 
 export type EntityLinkBlockProps =
   | { to: 'group'; name: string; groupSlug: string }
-  | { to: 'drep'; name: string; drepId: string };
+  /** `showId` tells apart the DReps of an entity that has several. */
+  | { to: 'drep'; name: string; drepId: string; showId?: boolean }
+  | { to: 'entity'; name: string; slug: string };
 
 export type WalletLinkMethod = 'signed-message' | 'transaction';
 

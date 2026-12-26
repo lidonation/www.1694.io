@@ -80,8 +80,8 @@ export function createGlobalNotesFixture(requests = []) {
     if (!url.pathname.startsWith('/api/')) url.pathname = '/api' + url.pathname;
     if (url.pathname === '/api/__global-notes-fixture') {
       setHeaders(req, res);
-      active = true;
       mode = url.searchParams.get('mode') || 'public';
+      active = mode !== 'off';
       return res.end('{}');
     }
     if (url.pathname === '/api/__note-delete-reset') active = false;

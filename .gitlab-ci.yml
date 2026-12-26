@@ -134,16 +134,18 @@ cache:
         - backend/src/activity/activity.types.ts
         - backend/src/common/drep-votes.types.ts
         - backend/src/common/drep-timeline.contract.ts
-        - backend/src/common/transaction-attribution.contract.ts
+        - packages/action-surveys/src/transaction-attribution.contract.ts
         - backend/src/attachment/upload-contract.ts
         - backend/src/interactions/source-ceiling.ts
-        - backend/src/action-surveys/cip179-answers.contract.ts
+        - packages/action-surveys/src/cip179-answers.contract.ts
         - backend/src/funding-groups/data/catalogue.json
         - backend/src/funding-groups/data/catalogue-v2.json
         # Shared OG formatters and type names (#803), imported directly.
         - packages/og-kit/src/format.ts
         - packages/og-queue/src/og-types.ts
         - packages/runtime-config/src/runtime-settings.contract.ts
+        # Agent tools catalogue (#845), imported directly.
+        - packages/agent-tools/src/*
       interruptible: false
 
 .backend_build_rules:
@@ -230,10 +232,10 @@ cache:
         - backend/src/activity/activity.types.ts
         - backend/src/common/drep-votes.types.ts
         - backend/src/common/drep-timeline.contract.ts
-        - backend/src/common/transaction-attribution.contract.ts
+        - packages/action-surveys/src/transaction-attribution.contract.ts
         - backend/src/attachment/upload-contract.ts
         - backend/src/interactions/source-ceiling.ts
-        - backend/src/action-surveys/cip179-answers.contract.ts
+        - packages/action-surveys/src/cip179-answers.contract.ts
         - backend/src/funding-groups/data/catalogue.json
         - backend/src/funding-groups/data/catalogue-v2.json
       interruptible: false
@@ -428,12 +430,11 @@ app-preview:
         --set backend.actionSentimentReadEnabled="${PREVIEW_ACTION_SENTIMENT_READ_ENABLED:-true}" \
         --set backend.actionTurnoutEnabled="${PREVIEW_GATEWAY_ACTION_TURNOUT:-true}" \
         --set-string backend.votingCenterWalletSecret="${VOTING_CENTER_WALLET_SECRET:-}" \
-        --set backend.votingCenterSurveyPublishEnabled="${VOTING_CENTER_SURVEY_PUBLISH_ENABLED:-false}" \
         --set backend.adderNotificationsEnabled="${PREVIEW_ADDER_NOTIFICATIONS_ENABLED:-false}" \
         --set adderStream.enabled="${PREVIEW_ADDER_STREAM_ENABLED:-false}" \
         --set signalCli.enabled="${PREVIEW_SIGNAL_ENABLED:-false}" \
         --set-string adderStream.startPoint="${PREVIEW_ADDER_START_POINT:-}" \
-        --set backend.replicaCount=1 \
+        --set backend.replicaCount=2 \
         --set frontend.replicaCount=1 \
         --set queue.replicaCount=1 \
         --set cnpg.superuserPassword="$CNPG_SUPERUSER_PASSWORD" \
@@ -524,7 +525,6 @@ production:
         --set analytics.delegationMovementsEnabled="${DELEGATION_MOVEMENTS_ENABLED:-false}" \
         --set analytics.delegationStakeEnabled="${DELEGATION_STAKE_ENABLED:-false}" \
         --set-string backend.votingCenterWalletSecret="${VOTING_CENTER_WALLET_SECRET:-}" \
-        --set backend.votingCenterSurveyPublishEnabled="${VOTING_CENTER_SURVEY_PUBLISH_ENABLED:-false}" \
         --set backend.actionTurnoutEnabled="${GATEWAY_ACTION_TURNOUT:-true}" \
         --set backend.adderNotificationsEnabled="${MAINNET_ADDER_NOTIFICATIONS_ENABLED:-false}" \
         --set adderStream.enabled="${MAINNET_ADDER_STREAM_ENABLED:-false}" \
@@ -896,6 +896,8 @@ test_shared_gateway:
     - python3 ci/tests/release.test.py
     # alpine/helm ships Git, which the tracked-source settings inventory needs.
     - python3 -B ci/check-app-settings-inventory.py
+    - python3 -B ci/check-backend-timers.py
+    - python3 -B ci/tests/backend-timers.test.py
     - python3 -B ci/tests/app-settings-inventory.test.py
     - python3 -B ci/tests/payload-rollout-snapshot.test.py
     - python3 -B ci/tests/payload-pipeline.test.py
@@ -963,13 +965,17 @@ test_cardano_quota:
     - node --test ci/tests/browser-runner.test.mjs
     - node --test --test-concurrency=6 ci/tests/scheduler-migration.test.mjs
     - pnpm --dir backend test --maxWorkers=6
-    - pnpm --dir backend exec vitest run --config test/vitest-e2e.config.mts test/entity-claims.e2e-spec.ts test/constitution.e2e-spec.ts
+    # The feedback suite sends through the queue's mail code (#812), so its shared copies come first.
+    - pnpm --dir queue-backend shared
+    - pnpm --dir backend exec vitest run --config test/vitest-e2e.config.mts test/entity-claims.e2e-spec.ts test/constitution.e2e-spec.ts test/community-feedback.e2e-spec.ts
     - pnpm --dir backend exec tsc --project tsconfig.prod.json --noEmit
-    - pnpm --dir queue-backend test --maxWorkers=6
+    # The notice jobs' SQL suites (#811); each creates and drops its own schema.
+    - ADDER_TEST_DATABASE_URL=postgres://postgres@postgres:5432/postgres pnpm --dir queue-backend test --maxWorkers=6
     - pnpm --dir queue-backend build
     - pnpm --dir queue-backend exec ts-node test/quota.integration.ts
     - pnpm --dir queue-backend exec ts-node test/quota-bullmq.integration.ts
     - pnpm --dir queue-backend exec ts-node test/og-dedupe.integration.ts
+    - pnpm --dir queue-backend exec ts-node test/og-watch.integration.ts
     - pnpm --dir queue-backend exec ts-node test/recurring-jobs.integration.ts
     - pnpm --dir queue-backend exec ts-node test/queue-metrics.integration.ts
     - pnpm --dir queue-backend exec ts-node test/queue-dashboard.integration.ts
@@ -1000,6 +1006,7 @@ test_frontend: &frontend_job
     - pnpm --dir frontend lint
     - pnpm --dir frontend typecheck
     - pnpm --dir frontend test:notification-bundle
+    - pnpm --dir frontend test:agent-tools-bundle
   rules: *test_rules
 
 test_frontend_unit:

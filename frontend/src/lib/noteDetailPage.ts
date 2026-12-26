@@ -9,8 +9,12 @@ import {
 import { profileDisplayName } from '@/lib/drepDisplay';
 import { noteAuthorFromDRep, type NoteAuthorProfile } from '@/lib/noteAuthor';
 import { siteTitle } from '@/lib/brandMetadata';
-import { publicOgMetadata, publicOrigin } from '@/lib/publicMetadata';
+import { publicCanonical, publicOgMetadata } from '@/lib/publicMetadata';
+import { profileTabPath } from '@/lib/profileTabs';
 import { createTranslator } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
+import { noteTrail } from '@/lib/pageTrails';
+import { pageGraph } from '@/lib/webpageStructuredData';
 import type { Locale } from '@/constants/locales';
 import { getLocaleMessages } from '@/i18n/messages';
 import { getOgImageHash } from '@/services/requests/ogImages';
@@ -54,23 +58,54 @@ export const loadNoteDetailPage = cache(
     };
   },
 );
+
+/** The author's own ID, not the form asked for, so a note has one address. */
+const notePath = (authorId: string, noteid: string) =>
+  `${profileTabPath(authorId, 'notes')}/${encodeURIComponent(noteid)}` as const;
+
+/** Only a note everyone may read is indexed or described. */
+function publicNote(result: NoteDetail) {
+  return result.status === 'readable' && result.note.visibility === 'everyone'
+    ? result.note
+    : null;
+}
+
+export async function noteDetailGraph(
+  locale: Locale,
+  noteid: string,
+  { author, opening }: { author: NoteAuthorProfile; opening: NoteDetail },
+) {
+  const note = publicNote(opening);
+  if (!note) return null;
+  const t = await getTranslations({ locale, namespace: 'noteDetail' });
+  return pageGraph({
+    locale,
+    path: notePath(author.id, noteid),
+    indexable: true,
+    name: note.title,
+    inLanguage: note.language ?? null,
+    mainEntity: 'none',
+    trail: noteTrail(t, author, { label: note.title }),
+  });
+}
+
 export async function noteDetailMetadata(
   locale: Locale,
-  drepid: string,
+  authorId: string,
   noteid: string,
   result: NoteDetail,
 ): Promise<Metadata> {
-  const readable =
-    result.status === 'readable' && result.note.visibility === 'everyone';
+  const note = publicNote(result);
+  const readable = note !== null;
   // Only a public note has its own image (#800); the rest keep the branded card.
   const [messages, hash] = await Promise.all([
     getLocaleMessages(locale),
     readable ? getOgImageHash('note', noteid, locale) : null,
   ]);
   const t = createTranslator({ locale, messages, namespace: 'noteDetail' });
-  const title = readable ? result.note.title : t('note');
+  const title = note ? note.title : t('note');
   const description = t('source');
-  const canonical = `${publicOrigin()}/${encodeURIComponent(locale)}/dreps/${encodeURIComponent(drepid)}/notes/${encodeURIComponent(noteid)}`;
+  const canonical = publicCanonical(locale, notePath(authorId, noteid));
   return {
     title: { absolute: siteTitle(title) },
     description,

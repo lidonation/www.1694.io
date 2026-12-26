@@ -11,7 +11,6 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { Interval } from '@nestjs/schedule';
 import { DataSource } from 'typeorm';
 import { randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
@@ -67,7 +66,6 @@ const storageUnavailable = () =>
 @Injectable()
 export class GuardedUploadsService {
   private readonly logger = new Logger(GuardedUploadsService.name);
-  private cleanupRunning = false;
   constructor(
     @InjectDataSource() private readonly db: DataSource,
     private readonly store: PrivateUploadStore,
@@ -273,55 +271,6 @@ export class GuardedUploadsService {
       else throw missingUpload();
       return { ...receipt(file), stream };
     });
-  }
-  /** Called once per minute; PostgreSQL row locks coordinate multiple API replicas. */
-  @Interval(60_000)
-  async cleanup() {
-    if (this.cleanupRunning) return;
-    this.cleanupRunning = true;
-    try {
-      await this.db.transaction(async (manager) => {
-        await manager.query(`DELETE FROM attachment a WHERE NOT legacy AND (
-     a."deletedAt" IS NOT NULL OR (a."boundAt" IS NULL AND a."createdAt"<=clock_timestamp()-interval '24 hours') OR
-     ((a."noteId" IS NOT NULL OR a."intendedNoteId" IS NOT NULL) AND NOT EXISTS
-       (SELECT 1 FROM note n WHERE n.id=coalesce(a."noteId",a."intendedNoteId") AND n."deletedAt" IS NULL)) OR
-     (a."commentId" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM comment c WHERE c.id=a."commentId" AND c."deletedAt" IS NULL)))`);
-        await manager.query(
-          `DELETE FROM upload_event WHERE created_at<clock_timestamp()-interval '24 hours'`,
-        );
-      });
-      await this.db.transaction(async (manager) => {
-        const queued = await manager.query<{ object_key: string }[]>(
-          `SELECT object_key FROM upload_object_delete WHERE created_at<=clock_timestamp() ORDER BY created_at LIMIT 10 FOR UPDATE SKIP LOCKED`,
-        );
-        let failures = 0;
-        for (const { object_key: key } of queued) {
-          // A successful write-intent is a live attachment, never garbage.
-          const [live] = await manager.query<{ id: number }[]>(
-            'SELECT id FROM attachment WHERE "objectKey"=$1',
-            [key],
-          );
-          if (!live) {
-            try {
-              await this.store.remove(key);
-            } catch {
-              failures++;
-              continue;
-            }
-          }
-          await manager.query(
-            'DELETE FROM upload_object_delete WHERE object_key=$1',
-            [key],
-          );
-        }
-        if (failures)
-          this.logger.warn(`${failures} file deletions will be retried.`);
-      });
-    } catch {
-      this.logger.warn('Upload cleanup will be retried.');
-    } finally {
-      this.cleanupRunning = false;
-    }
   }
   migrateLegacy() {
     return migrateLegacyUploads(this.db, this.store);

@@ -1,6 +1,12 @@
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/constants/locales';
-import { proposalListMetadata } from '@/lib/proposalMetadata';
+import {
+  proposalListMetadata,
+  proposalListVariant,
+} from '@/lib/proposalMetadata';
+import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
+import { pageGraph } from '@/lib/webpageStructuredData';
+import { proposalListTrail } from '@/lib/pageTrails';
 import ProposalsPage from './content';
 import { getCycleFiguresSeed } from '@/services/requests/getCycleFiguresSeed';
 import { getProposalFrame } from '@/services/requests/getProposalFrame';
@@ -29,8 +35,10 @@ export async function generateMetadata({
 }
 
 export default async function Page({
+  params,
   searchParams,
 }: {
+  params: Promise<{ locale: Locale }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const query = proposalQuery(await searchParams);
@@ -38,5 +46,27 @@ export default async function Page({
   const figures = seed.result?.cycle
     ? await getCycleFiguresSeed(seed.result.group, seed.result.cycle)
     : undefined;
-  return <ProposalsPage seed={seed} figuresSeed={figures} />;
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'proposalFrame' });
+  return (
+    <>
+      {seed.result && (
+        <WebpageJsonLd
+          data={pageGraph({
+            locale,
+            path: '/cardano-governance-proposals',
+            ...proposalListVariant(
+              Object.fromEntries(new URLSearchParams(query)),
+              seed.result,
+            ),
+            name: t('title'),
+            inLanguage: locale,
+            mainEntity: 'none',
+            trail: proposalListTrail(t),
+          })}
+        />
+      )}
+      <ProposalsPage seed={seed} figuresSeed={figures} />
+    </>
+  );
 }

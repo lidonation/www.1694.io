@@ -1,6 +1,9 @@
 import record from '../../fixtures/publicSeo.json';
 import action from '../../fixtures/governance-action-route.json';
 import actionList from '../../fixtures/governance-action-list.json';
+import proposal from '../../fixtures/proposal-detail.json';
+import grant from '../../fixtures/proposal-grant.json';
+import english from '../../../messages/en.json';
 import german from '../../../messages/de.json';
 import {
   localNavigationPaths,
@@ -15,6 +18,11 @@ const alternates = (path: string) =>
   locales.map((locale) => [locale, `${origin}/${locale}${path}`]);
 const parse = (html: string) =>
   new DOMParser().parseFromString(html, 'text/html');
+const describedEntity = '/cardano-treasury-funded-entities/kijani-described';
+const entityRecord = '/en/cardano-treasury-funded-entities/kijani-labs/record';
+const group = '/cardano-mbos-groups/intersect';
+const proposalPage = '/cardano-governance-proposals/20';
+const grantPage = `/cardano-governance-proposals/${grant.record.id}`;
 const cases: { path: string; expected: ResponseExpectation }[] = [
   {
     path: '/en?utm_source=regression',
@@ -91,6 +99,88 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
     },
   },
   {
+    path: `/en/cardano-governance-actions/${action.record.id}`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/en/cardano-governance-actions/${action.record.id}`,
+      indexable: true,
+      description: true,
+      content: [action.record.title, action.record.anchor.abstract],
+    },
+  },
+  {
+    path: `/de/cardano-governance-actions/${action.record.id}`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/de/cardano-governance-actions/${action.record.id}`,
+      indexable: false,
+    },
+  },
+  {
+    path: `/en/dreps/${record.id}/notes/1`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/en/dreps/${record.id}/notes/1`,
+      indexable: true,
+      description: true,
+    },
+  },
+  {
+    path: `/de${proposalPage}`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/de${proposalPage}`,
+      indexable: true,
+      description: true,
+    },
+  },
+  {
+    path: `/en${grantPage}`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/en${grantPage}`,
+      indexable: true,
+      description: true,
+    },
+  },
+  {
+    path: `/de${describedEntity}`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/de${describedEntity}`,
+      indexable: true,
+      description: true,
+    },
+  },
+  {
+    path: entityRecord,
+    expected: {
+      status: 200,
+      canonical: `${origin}${entityRecord}`,
+      indexable: true,
+    },
+  },
+  {
+    path: '/en/cardano-treasury-funded-entities/kijani-labs/dispute',
+    expected: { status: 200, indexable: false },
+  },
+  {
+    path: `/en${group}`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/en${group}`,
+      indexable: true,
+    },
+  },
+  {
+    path: `/de${group}`,
+    expected: {
+      status: 200,
+      canonical: `${origin}/de${group}`,
+      indexable: false,
+    },
+  },
+  {
     path: '/en/dreps/not-a-credential',
     expected: { status: 404, indexable: false },
   },
@@ -130,7 +220,35 @@ function webpageData(document: Document) {
   );
 }
 
-const breadcrumbCurrent = 'nav ol li [aria-current="page"]';
+const publisherId = 'https://www.lidonation.com/#organization';
+
+// The publisher is the organisation the visitor sees in the footer.
+function expectedPublisher(document: Document) {
+  const link = document.querySelector(
+    'footer a[href="https://www.lidonation.com"]',
+  );
+  return {
+    '@type': 'Organization',
+    '@id': publisherId,
+    // The label comes before the decorative arrow.
+    name: link?.firstChild?.textContent?.trim(),
+    url: link?.getAttribute('href'),
+    logo: 'https://www.lidonation.com/img/llogo-transparent.png',
+  };
+}
+
+// Only the site's editorial pages name the publisher.
+const editorialPaths = [
+  '/en?utm_source=regression',
+  '/de/dreps?utm_source=regression',
+];
+
+// Match the name and the address, so a node without the shared `@id` is caught.
+function expectNoPublisher(document: Document) {
+  expect(JSON.stringify(webpageData(document))).not.to.match(/lido ?nation/i);
+}
+
+const breadcrumbCurrent = 'nav ol [aria-current="page"]';
 
 // Raw HTML streams page content into hidden containers outside <main>, so
 // compare against the markup rendered beside the JSON-LD script instead.
@@ -144,26 +262,85 @@ function pageRoot(document: Document) {
   return root as Element;
 }
 
+// The loading page streams first, with a heading and a trail of its own.
+function foundProposal(document: Document) {
+  const article = document.querySelector('[data-proposal-state="found"]');
+  expect(article?.tagName, 'the loaded proposal').to.equal('ARTICLE');
+  return article as Element;
+}
+
+// Every page script holds one graph that starts with the page itself. Its
+// address must be the one the page declares in its canonical link.
+function expectedGraph(
+  document: Document,
+  page: Record<string, unknown>,
+  ...nodes: Record<string, unknown>[]
+) {
+  const canonical = document
+    .querySelector('link[rel="canonical"]')
+    ?.getAttribute('href');
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'WebPage', '@id': canonical, url: canonical, ...page },
+        ...nodes,
+      ],
+    },
+  ];
+}
+
+// Every visible level that has an address, in order. The last level is the page
+// itself, so it carries the canonical address.
 function expectedBreadcrumb(root: Element, canonical: string, label: string) {
-  const current = root.querySelector(breadcrumbCurrent);
-  expect(current?.textContent?.trim()).to.equal(label);
-  const home = current?.closest('ol')?.querySelector('a');
-  const homeHref = home?.getAttribute('href');
-  expect(homeHref).to.be.a('string');
+  // A loading page or a phone trail may sit in the same HTML.
+  const current = Array.from(root.querySelectorAll(breadcrumbCurrent)).find(
+    (level) => level.textContent?.trim() === label,
+  );
+  expect(current?.tagName, `breadcrumb ending in ${label}`).to.be.a('string');
+  const links = Array.from(
+    current?.closest('ol')?.querySelectorAll('a') ?? [],
+    (link) => ({
+      name: link.textContent?.trim(),
+      item: new URL(link.getAttribute('href') ?? '', origin).href,
+    }),
+  );
+  expect(links[0]?.item).to.match(/^https:\/\/www\.1694\.io\/[a-z]{2}$/);
   return {
     '@type': 'BreadcrumbList',
     '@id': `${canonical}#breadcrumbs`,
-    itemListElement: [
-      {
+    itemListElement: [...links, { name: label, item: canonical }].map(
+      (level, index) => ({
         '@type': 'ListItem',
-        position: 1,
-        name: home?.textContent?.trim(),
-        item: new URL(homeHref ?? '', origin).href,
-      },
-      { '@type': 'ListItem', position: 2, name: label, item: canonical },
-    ],
+        position: index + 1,
+        ...level,
+      }),
+    ),
   };
 }
+
+// Pages that describe only themselves and their breadcrumb: the last level, how
+// many levels have an address, and the language when the content has one.
+const actionPath = '/cardano-governance-actions';
+const actionPage = `/en${actionPath}/${action.record.id}`;
+const directory = {
+  label: english.directory.title,
+  levels: 2,
+  inLanguage: 'en',
+  search: `${origin}/en/dreps/list?s={search_term_string}`,
+};
+const trails: Record<
+  string,
+  { label: string; levels: number; inLanguage?: string; search?: string }
+> = {
+  '/en/dreps/list': directory,
+  '/en/dreps/list?page=2&utm_source=regression': directory,
+  [`/en/dreps/${record.id}/notes/1`]: {
+    label: 'Public governance note',
+    levels: 5,
+  },
+  [entityRecord]: { label: 'Kijani Labs', levels: 3 },
+};
 
 function check(path: string, expected: ResponseExpectation) {
   return cy
@@ -193,6 +370,10 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
     cy.request('POST', `${Cypress.expose('backendUrl')}/__public-seo-fixture`, {
       enabled: true,
     });
+    cy.request('POST', `${Cypress.expose('backendUrl')}/__mbo-directory`, {
+      enabled: true,
+    });
+    cy.request(`${Cypress.expose('backendUrl')}/__global-notes-fixture`);
     cy.request('POST', `${Cypress.expose('backendUrl')}/__profile-fixture`, {
       id: record.missingId,
       status: 404,
@@ -202,6 +383,12 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
     cy.request('POST', `${Cypress.expose('backendUrl')}/__public-seo-fixture`, {
       enabled: false,
     });
+    cy.request('POST', `${Cypress.expose('backendUrl')}/__mbo-directory`, {
+      enabled: false,
+    });
+    cy.request(
+      `${Cypress.expose('backendUrl')}/__global-notes-fixture?mode=off`,
+    );
     cy.request('POST', `${Cypress.expose('backendUrl')}/__profile-fixture`, {
       id: record.missingId,
       status: 200,
@@ -231,6 +418,8 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
       verified: 0,
       votes: 0,
     });
+    // The picture's address matters here, not its bytes: the avatar falls back.
+    cy.intercept('GET', `${api}/dreps/media?*`, { statusCode: 404 });
     // The hydrated profile check only needs the published bio; the chart
     // can show its unavailable state.
     cy.intercept('GET', `${api}/analytics/dreps/${record.id}/voting-power*`, {
@@ -246,34 +435,54 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
       check(path, expected).then(({ body }) => {
         const document = parse(body);
         const data = webpageData(document);
-        const context = { '@context': 'https://schema.org' };
+        if (!editorialPaths.includes(path)) expectNoPublisher(document);
         if (path === '/en?utm_source=regression') {
           expect(
             document
               .querySelector('header .header-logo')
               ?.getAttribute('aria-label'),
           ).to.contain('1694.io');
-          expect(data).to.deep.equal([
-            {
-              ...context,
-              '@type': 'WebSite',
-              '@id': `${origin}/#website`,
-              url: `${origin}/`,
-              name: '1694.io',
-            },
-          ]);
+          const title = document.querySelector('#home-title')?.textContent;
+          expect(title).to.equal(english.homeOpening.title);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name: title?.trim(),
+                inLanguage: 'en',
+                isPartOf: { '@id': `${origin}/#website` },
+                publisher: { '@id': publisherId },
+              },
+              expectedPublisher(document),
+              {
+                '@type': 'WebSite',
+                '@id': `${origin}/#website`,
+                url: `${origin}/`,
+                name: '1694.io',
+                publisher: { '@id': publisherId },
+              },
+            ),
+          );
         } else if (path === '/de/dreps?utm_source=regression') {
           const canonical = `${origin}/de/dreps`;
-          expect(data).to.deep.equal([
-            {
-              ...context,
-              ...expectedBreadcrumb(
-                pageRoot(document),
+          const root = pageRoot(document);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name: root.querySelector('h1')?.textContent?.trim(),
+                inLanguage: 'de',
+                publisher: { '@id': publisherId },
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+              },
+              expectedPublisher(document),
+              expectedBreadcrumb(
+                root,
                 canonical,
                 german.learn.aboutDreps.title,
               ),
-            },
-          ]);
+            ),
+          );
         } else if (path === '/en/learn/cip-1694') {
           const canonical = `${origin}/en/learn/cip-1694`;
           const root = pageRoot(document);
@@ -284,15 +493,17 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
           const times = source?.querySelectorAll('time');
           expect(href).to.be.a('string');
           expect(times).to.have.length(3);
-          expect(data).to.deep.equal([
-            {
-              ...context,
-              '@type': 'WebPage',
-              '@id': canonical,
-              url: canonical,
-              name: 'CIP-1694',
-              breadcrumb: expectedBreadcrumb(root, canonical, 'CIP-1694'),
-              mainEntity: {
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name: root.querySelector('h1')?.textContent?.trim(),
+                inLanguage: 'en',
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': href },
+              },
+              expectedBreadcrumb(root, canonical, 'CIP-1694'),
+              {
                 '@type': 'TechArticle',
                 '@id': href,
                 url: href,
@@ -301,8 +512,276 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 dateCreated: times?.[0].getAttribute('datetime'),
                 dateModified: times?.[1].getAttribute('datetime'),
               },
-            },
-          ]);
+            ),
+          );
+        } else if (path === `/en/dreps/${record.id}`) {
+          const canonical = expected.canonical ?? '';
+          const id = `${origin}/dreps/${record.lookupId}#drep`;
+          const name = document
+            .querySelector('[data-profile-frame] h1')
+            ?.textContent?.trim();
+          // The avatar, the links and the biography the visitor sees.
+          const profile = document.querySelector('[data-profile-kind="drep"]');
+          const link = profile?.querySelector(
+            `[data-profile-cards] a[href="https://drep.example/about"]`,
+          );
+          const trail = expectedBreadcrumb(
+            document.body,
+            canonical,
+            name ?? '',
+          );
+          expect(trail.itemListElement).to.have.length(3);
+          const bio = record.profile.metadata.json_metadata.body.bio;
+          expect(
+            profile?.querySelector('[data-profile-statements]')?.textContent,
+          ).to.contain(bio);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                '@type': 'ProfilePage',
+                name,
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': id },
+              },
+              trail,
+              {
+                '@type': 'Person',
+                '@id': id,
+                name,
+                description: bio,
+                image: profile
+                  ?.querySelector('[data-drep-avatar] img')
+                  ?.getAttribute('src'),
+                identifier: record.id,
+                // The ipfs:// reference is shown as text, not as a link.
+                sameAs: [link?.getAttribute('href')],
+              },
+            ),
+          );
+        } else if (path === `/de${describedEntity}`) {
+          const canonical = expected.canonical ?? '';
+          const id = `${origin}${describedEntity}#entity`;
+          // The logo sits beside the heading, the rest in the Identity section.
+          const heading = document.querySelector('h1[translate="no"]');
+          const name = heading?.textContent?.trim();
+          const logo = heading
+            ?.closest('header')
+            ?.querySelector('[data-entity-tile="logo"]')
+            ?.getAttribute('src');
+          const identity = document.querySelector(
+            '[data-entity-section="identity"]',
+          );
+          const [website, ...profiles] = Array.from(
+            identity?.querySelectorAll('a') ?? [],
+            (link) => link.getAttribute('href'),
+          );
+          const trail = expectedBreadcrumb(
+            document.body,
+            canonical,
+            name ?? '',
+          );
+          expect(trail.itemListElement).to.have.length(3);
+          expect(logo).to.be.a('string');
+          expect(profiles).to.have.length(2);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name,
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': id },
+              },
+              trail,
+              {
+                '@type': 'Organization',
+                '@id': id,
+                name,
+                description: identity
+                  ?.querySelector('p[lang="und"]')
+                  ?.textContent?.trim(),
+                logo: {
+                  '@type': 'ImageObject',
+                  url: new URL(logo ?? '', origin).href,
+                },
+                url: website,
+                sameAs: profiles,
+              },
+            ),
+          );
+        } else if (path === `/en${group}`) {
+          const canonical = expected.canonical ?? '';
+          const id = `${origin}${group}#group`;
+          const root = pageRoot(document);
+          const identity = root.querySelector('h1')?.closest('[role="group"]');
+          const name = identity?.querySelector('h1')?.textContent?.trim();
+          const logo = identity?.querySelector('img')?.getAttribute('src');
+          expect(logo).to.be.a('string');
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name,
+                inLanguage: 'en',
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': id },
+              },
+              expectedBreadcrumb(root, canonical, name ?? ''),
+              {
+                '@type': 'Organization',
+                '@id': id,
+                name,
+                description: identity
+                  ?.querySelector('p[lang="en"]')
+                  ?.textContent?.trim(),
+                logo: {
+                  '@type': 'ImageObject',
+                  url: new URL(logo ?? '', origin).href,
+                },
+                url: identity?.querySelector('a')?.getAttribute('href'),
+              },
+            ),
+          );
+        } else if (path === `/de${proposalPage}`) {
+          const canonical = expected.canonical ?? '';
+          const id = `${origin}${proposalPage}#proposal`;
+          const root = foundProposal(document);
+          const name = root.querySelector('h1')?.textContent?.trim();
+          // The page shows an amount, but only the one that was asked for.
+          expect(root.textContent).to.match(/1[.,]200/);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name,
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': id },
+              },
+              expectedBreadcrumb(root, canonical, proposal.record.title),
+              { '@type': 'CreativeWork', '@id': id, name },
+            ),
+          );
+        } else if (path === `/en${grantPage}`) {
+          const canonical = expected.canonical ?? '';
+          const id = `${origin}${grantPage}#proposal`;
+          const root = foundProposal(document);
+          const name = root.querySelector('h1')?.textContent?.trim();
+          const fact = (label: string) =>
+            Array.from(root.querySelectorAll('dt'))
+              .find((term) => term.textContent?.trim() === label)
+              ?.nextElementSibling?.textContent?.trim();
+          const entity = root
+            .querySelector('header a[href*="treasury-funded-entities"]')
+            ?.getAttribute('href')
+            ?.replace(/^\/en/, '');
+          expect(root.textContent).to.contain(
+            `Awarded by ${grant.record.grant.committee}`,
+          );
+          expect(fact('Awarded')).to.contain('70,000');
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name,
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': id },
+              },
+              expectedBreadcrumb(root, canonical, grant.record.title),
+              {
+                '@type': 'CreativeWork',
+                '@id': id,
+                name,
+                creator: { '@id': `${origin}${entity}#entity` },
+                mentions: { '@id': `${origin}${group}#group` },
+                funding: {
+                  '@type': 'MonetaryGrant',
+                  name: fact('Programme')?.split(' · ')[0],
+                  funder: {
+                    '@type': 'Organization',
+                    name: grant.record.grant.committee,
+                  },
+                  fundedItem: fact('Grantee'),
+                  amount: {
+                    '@type': 'MonetaryAmount',
+                    currency: 'ADA',
+                    value: 70000,
+                  },
+                },
+              },
+            ),
+          );
+        } else if (path === actionPage) {
+          const canonical = expected.canonical ?? '';
+          const id = `${origin}${actionPath}/${action.record.id}#action`;
+          const detail = document.querySelector(
+            '[data-governance-action-detail]',
+          );
+          const name = detail?.querySelector('h1')?.textContent?.trim();
+          const badges = Array.from(
+            detail?.querySelectorAll('[data-action-badges] > *') ?? [],
+            (badge) => badge.textContent?.trim(),
+          );
+          // The page shows the submission day and the whole action ID.
+          expect(detail?.textContent).to.contain('July 18, 2025');
+          expect(
+            detail?.querySelector('[data-action-side]')?.textContent,
+          ).to.contain(action.record.id);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name,
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': id },
+              },
+              expectedBreadcrumb(
+                pageRoot(document),
+                canonical,
+                action.record.title,
+              ),
+              {
+                '@type': 'Legislation',
+                '@id': id,
+                name,
+                identifier: action.record.id,
+                abstract: detail
+                  ?.querySelector('[data-action-main] [data-user-content]')
+                  ?.textContent?.trim(),
+                datePublished: '2025-07-18T00:00:00.000Z',
+                legislationIdentifier: action.record.id,
+                legislationType: badges[0],
+                legislationJurisdiction: 'Cardano',
+                creativeWorkStatus: badges[1],
+              },
+            ),
+          );
+        } else if (trails[path]) {
+          const { label, levels, inLanguage, search } = trails[path];
+          const canonical = expected.canonical ?? '';
+          const trail = expectedBreadcrumb(
+            pageRoot(document),
+            canonical,
+            label,
+          );
+          expect(trail.itemListElement).to.have.length(levels);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name: label,
+                ...(inLanguage && { inLanguage }),
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                ...(search && {
+                  potentialAction: {
+                    '@type': 'SearchAction',
+                    target: { '@type': 'EntryPoint', urlTemplate: search },
+                    'query-input': 'required name=search_term_string',
+                  },
+                }),
+              },
+              trail,
+            ),
+          );
         } else {
           expect(data).to.deep.equal([]);
         }
@@ -319,7 +798,6 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
       }
     });
   }
-  const actionPath = '/cardano-governance-actions';
   // The mock backend stores a rendered card for the first action only. Rendered
   // cards are per language; English has no suffix.
   const cards = (locale: string) => [
@@ -344,6 +822,7 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
       it(`links the governance action ${name} on the site origin in ${locale}`, () => {
         cy.request<string>(`/${locale}${path}`).then(({ body }) => {
           const document = parse(body);
+          expectNoPublisher(document);
           const contents = (selector: string) =>
             Array.from(document.querySelectorAll(selector), (node) =>
               node.getAttribute('content'),
@@ -356,6 +835,54 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
           expect(document.title.split(' | 1694.io')).to.have.length(2);
         });
       });
+
+  for (const { name, path, status } of [
+    {
+      name: 'an action that does not exist',
+      path: `/en${actionPath}/${action.unknownId}`,
+      status: 404,
+    },
+    {
+      name: 'an action that could not be read',
+      path: `/en${actionPath}/${action.unavailableId}`,
+      status: 503,
+    },
+  ])
+    it(`does not describe the governance action on ${name}`, () => {
+      cy.request<string>({ url: path, failOnStatusCode: false }).then(
+        (response) => {
+          expect(response.status).to.equal(status);
+          expect(webpageData(parse(response.body))).to.deep.equal([]);
+        },
+      );
+    });
+
+  for (const { name, path, heading } of [
+    {
+      name: 'budget proposal',
+      path: '/en/cardano-governance-proposals/20',
+      heading: proposal.record.title,
+    },
+    {
+      name: 'DRep note',
+      path: `/en/dreps/${record.id}/notes/1`,
+      heading: 'Public governance note',
+    },
+  ])
+    it(`does not name the site publisher on a ${name}`, () => {
+      cy.request<string>(path).then(({ body }) => {
+        const document = parse(body);
+        // An error page would pass the publisher check for the wrong reason.
+        // The loading heading comes first in the streamed HTML.
+        const headings = Array.from(
+          document.querySelectorAll('h1'),
+          (node) => node.textContent,
+        );
+        expect(headings).to.include(heading);
+        expectNoPublisher(document);
+      });
+    });
+
   for (const locale of ['en', 'de']) {
     it(`checks hydrated metadata and every local global href in ${locale}`, () => {
       const expected: ResponseExpectation = {
@@ -394,6 +921,14 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
       });
     });
   }
+  it('publishes no markup on the votes page, which a header keeps out of search', () => {
+    cy.request<string>(
+      `/en/cardano-governance-actions/${action.record.id}/votes`,
+    ).then(({ body, headers }) => {
+      expect(headers['x-robots-tag']).to.contain('noindex');
+      expect(webpageData(parse(body))).to.deep.equal([]);
+    });
+  });
   it('keeps published record content and localized crawlable directory links after hydration', () => {
     cy.visit(`/en/dreps/${record.id}`);
     cy.contains(

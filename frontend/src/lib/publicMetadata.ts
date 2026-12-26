@@ -17,11 +17,15 @@ export type PublicMetadataPath =
   | '/learn/cardano-governance-constitution'
   | `/dreps/${string}`
   | '/cardano-governance-actions'
+  | `/cardano-governance-actions/${string}`
   | '/cardano-governance-surveys'
   | `/cardano-governance-surveys/${string}`
   | '/cardano-governance-proposals'
   | `/cardano-governance-proposals/${string}`
+  | '/cardano-treasury-funded-entities'
   | `/cardano-treasury-funded-entities/${string}`
+  | '/cardano-mbos-groups'
+  | `/cardano-mbos-groups/${string}`
   | `/voters/${string}`;
 
 export function publicOrigin(): string {
@@ -42,14 +46,22 @@ export function publicOrigin(): string {
   return url.origin;
 }
 
+/** Ad-click and campaign tags never change a page, so they do not block indexing. */
+export const isTrackingParam = (key: string) =>
+  key === 'gclid' || key === 'fbclid' || key.startsWith('utm_');
+
 // Only routes with verified localized main content belong in this inventory.
 export function publicRouteLanguages(path: string): readonly Locale[] {
   return ['/', '/dreps', '/dreps/list'].includes(path) ? locales.variants : [];
 }
 
-/** The canonical URL of a localized public route, without a query string. */
-export function publicCanonical(locale: Locale, path: PublicMetadataPath) {
-  return publicUrl(publicOrigin(), locale, path, '');
+/** The canonical URL of a localized public route; `query` is code-normalized. */
+export function publicCanonical(
+  locale: Locale,
+  path: PublicMetadataPath,
+  query = '',
+) {
+  return publicUrl(publicOrigin(), locale, path, query);
 }
 
 function publicUrl(

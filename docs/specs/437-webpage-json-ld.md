@@ -1,9 +1,253 @@
-# Public webpage JSON-LD (#437)
+# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #839)
 
-Target: `release/2.0.0`. Sources: work item #437, related #265/#266,
-28 November release SEO audit, and the #436 regression gate.
+Target: `release/2.0.0` for #437, `dev` for the structured data series.
+Sources: work item #437, related #265/#266, 28 November release SEO audit, the
+#436 regression gate, and work item #821.
 
-## Requirements and contracts
+This is the only spec for schema.org markup. Every ticket of the structured data
+series (#821 to #835) adds its page to the table below and follows the rules here.
+
+## Page graph (#821)
+
+`pageGraph()` in `frontend/src/lib/webpageStructuredData.ts` builds the markup of
+a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
+
+- G1: the graph starts with a `WebPage`, or a more specific page type passed as
+  `type`. Its `@id` and `url` are the page's `publicCanonical()` address, and its
+  `name` is the title the visitor sees. Pass null when that title is only a
+  placeholder such as "No name provided".
+- G2: the publisher, the site (`isPartOf`), the breadcrumb and the main subject
+  (`mainEntity`) are nodes of their own in the same graph. The `WebPage` refers to them by `@id`.
+- G3: an `@id` never changes with the interface state or the data. A node about
+  the page uses the canonical address with a fragment (`#breadcrumbs`). The site
+  is `<origin>/#website`. A document published elsewhere uses its source address.
+  A DRep is `<origin>/dreps/<CIP-105 ID>#drep` in every language: use
+  `drepNodeId()` wherever a page refers to one. A treasury-funded entity is
+  `<origin>/cardano-treasury-funded-entities/<slug>#entity`: use `entityNodeId()`.
+  A group without a linked entity is `<origin>/cardano-mbos-groups/<slug>#group`.
+  Linking it to an entity is the one change that moves an `@id`: the group then
+  takes the entity's, so a page that refers to a group must read the group's own
+  record and use `mboGroupNodeId()`. A budget proposal is
+  `<origin>/cardano-governance-proposals/<ID>#proposal`: use `proposalNodeId()`.
+- G4: emit nothing on a noindex page, after a failed read, for a missing record
+  or for an unverified identity. Pass the route's own index decision as
+  `indexable`, and pass `mainEntity: null` for the other three. An undefined
+  subject counts as unreadable, so a record that was not found never publishes a
+  page without it. Pass `'none'` when the page has no main subject, or when it has
+  been read but a later ticket of the series still has to describe it.
+- G5: emit only facts the visitor can see on the page. Leave an unknown field
+  out: the builder drops top-level fields of a node that are undefined, null, an
+  empty string or an empty list. Nested values are the caller's responsibility.
+- G6: `inLanguage` is the language of the content, not of the interface. Pass null
+  when it is not known, for example for text written by a user.
+- G7: an indexed variant of a page, such as page 2 of a list, is described at its
+  own canonical address. Pass the route's `query` beside its index decision.
+
+Publisher (#823): 1694.io is published by Lido Nation, one `Organization` node
+with the fixed `@id` `https://www.lidonation.com/#organization`. The project owner
+confirmed the name, address and logo on 24 December 2026. The footer shows the name
+and the link; the logo is not on the page and is the one exception to G5. There is
+no `sameAs` until an official social profile is supplied.
+
+- P1: the `WebSite` and the 1694.io editorial pages pass it as `publisher`. Home
+  and About DReps are the only ones today.
+- P2: never name it as author or publisher on a page about a DRep, note, proposal,
+  governance action, the CIP or the constitution. Those pages leave `publisher` out,
+  on the `WebPage` as well as on its subject.
+- P3: the `WebSite` node refers to the publisher by `@id` only, so a page that
+  includes it also passes `publisher`. The pages in P2 therefore do not include it.
+
+| Page | Graph | `inLanguage` |
+| --- | --- | --- |
+| Home, default locale only | `WebPage`, `Organization`, `WebSite` | page locale |
+| About DReps | `WebPage`, `Organization`, `BreadcrumbList` | page locale |
+| CIP-1694 reader, ready | `WebPage`, `BreadcrumbList`, `TechArticle` | `en`, the document's language |
+| Constitution, text read | `WebPage`, `BreadcrumbList` | `en`, the document's language |
+| Lists of DReps, public notes, governance actions, budget proposals, surveys, entities and groups | `WebPage`, `BreadcrumbList` | page locale |
+| DRep profile, Profile tab | `ProfilePage`, `BreadcrumbList`, `Person` or `Organization` | none, written by the DRep |
+| DRep profile, other tabs | `WebPage`, `BreadcrumbList` | not stated |
+| Public DRep note | `WebPage`, `BreadcrumbList` | the note's language, when known |
+| Governance action | `WebPage`, `BreadcrumbList`, `Legislation` | none, written by the submitter |
+| Funded entity, Profile tab | `WebPage`, `BreadcrumbList`, `Organization`, `Project` or `Person` | not stated |
+| Budget proposal | `WebPage`, `BreadcrumbList`, `CreativeWork` with a `MonetaryGrant` once awarded | none, written by the proposer |
+| Survey and entity record | `WebPage`, `BreadcrumbList` | not stated |
+| Group | `WebPage`, `BreadcrumbList`, `Organization` | `en`, the language of the record |
+
+## Breadcrumbs (#822)
+
+Every indexable page that shows a trail publishes it as a `BreadcrumbList`.
+
+- B1: a trail is built once, in `frontend/src/lib/pageTrails.ts` (`mboPageFrame()`
+  for groups). The visible breadcrumb and `pageGraph({ trail })` both use its
+  items, so they cannot differ. Do not write a second list of levels.
+- B2: a level without a page of its own ("Learn", "Proposals") is left out and the
+  remaining positions are numbered without a gap. It never gets an address.
+- B3: the last level is the page itself and carries the canonical address. Fewer
+  than two published levels, or a last level without a label, publish no
+  `BreadcrumbList`. The address uses the record's own ID, so a note opened under
+  another form of its author's DRep ID still has one address.
+- B4: names stay in the page language, or in the author's own words.
+- B5: the markup describes the page, not the visit. A profile's link back to the
+  filtered directory and a note's link back to page 3 of the list are visible
+  only; the markup always gives the plain address. An ADA Handle that the browser
+  finds for a DRep without a name replaces the visible placeholder only.
+- B6: two pages with a trail publish nothing. The proxy sends an action's votes
+  page with a `noindex` header, whatever its metadata says. The constitution
+  comparison shares the reader's canonical address but shows another trail.
+
+## DRep profiles (#825)
+
+`drepSubject()` in `frontend/src/lib/drepStructuredData.ts` builds the DRep.
+
+- The type is `Person`. DRep metadata has no field that says otherwise, so only a
+  linked entity record of any kind except `person` makes it an `Organization`.
+  The public DRep record carries that link as `entity` (`slug`, `name`, `kind`)
+  once #838 ships. Never guess the type from the name.
+- `identifier` is the ID shown under the name, `image` is the proxied picture the
+  page shows, and `sameAs` lists the published links that are `http` or `https`.
+- A DRep without a name gets its ID as `alternateName`.
+  [Google](https://developers.google.com/search/docs/appearance/structured-data/profile-page)
+  requires one of the two. The "No name provided" text is never the name of the
+  page or the DRep. Only the breadcrumb repeats it, because visitors see it there.
+- Publish nothing when the metadata does not match its on-chain hash or could not
+  be read, and nothing for Always Abstain and Always No Confidence. The public
+  record's `metadata_status` tells a failed read (`invalid`, `unavailable`) from a
+  DRep that published none (`missing`).
+- The same rule covers every tab, because each one shows the DRep's name.
+- `ProfileTabJsonLd` renders the markup inside `Suspense`, so opening a tab from
+  another one never waits for the lookup. The markup is still in the raw HTML.
+- Only the Profile tab describes the DRep. Another page refers to it by `@id`.
+
+## Treasury-funded entities (#826)
+
+`entitySubject()` in `frontend/src/lib/entityStructuredData.ts` builds the entity.
+
+- The type follows the recorded kind: `Person` for a person, `Project` for an open
+  source project and `Organization` for every other kind.
+- The logo comes from `entityLogo()` only, as an `ImageObject` with the address of
+  the light theme logo. It is `logo`, or `image` for a person, because schema.org
+  has no logo for one.
+- `url` is the website. `sameAs` lists the X, GitHub and forum links.
+- Never publish wallet addresses, claim status or fund figures.
+- Only the Profile tab describes the entity. The Record tab describes itself. The
+  owner, claim and dispute pages are not indexed and publish nothing.
+
+## MBOs, DAOs and groups (#827)
+
+`mboGroupSubject()` in `frontend/src/lib/mboStructuredData.ts` builds the group.
+
+- Every group is an `Organization`.
+- A standalone group publishes its name, description, light theme logo and official
+  site, under an `@id` of its own.
+- A group linked to a treasury-funded entity is that entity. It reuses
+  `entityNodeId()` and adds only its name, because its page shows no logo,
+  description or site and links to the entity profile for them. An entity recorded
+  as an open source project is a `Project` there, which schema.org defines as a kind
+  of `Organization`, so both pages agree.
+- Funding roles, figures and related groups are not published.
+- The markup needs both the directory and the detail read, and an English page.
+
+## List search (#824)
+
+The page node of a list with its own search carries a `SearchAction` as
+`potentialAction`. The header search has no results page of its own, so the site
+does not advertise one search address.
+
+- S1: `frontend/src/lib/listSearch.ts` names each searchable list and the
+  parameter it reads. The header search, the DRep "not found" search and
+  `pageGraph()` all use it, so never write such an address by hand. A new list
+  also needs its own entry in `searchers` to appear in the header search.
+- S2: the template keeps the page language and starts on the first page.
+- S3: a filtered list stays noindex, so by G4 it publishes no markup.
+- S4: Google no longer shows a sitelinks search box. This describes the search to
+  other readers of schema.org; claim no search appearance from it.
+
+## Governance actions (#828, #839)
+
+`governanceActionPageGraph()` in `frontend/src/lib/governanceActionStructuredData.ts`
+describes the action on its own page.
+
+- The type is `Legislation`, which schema.org defines as a legal document,
+  "enforceable or not". The project owner decided on 24 December 2026 that an
+  action is a legal document of Cardano: the constitution defines the process and
+  the ledger enforces the result. This replaces the `CreativeWork` of #828.
+- `legislationJurisdiction` is always "Cardano", so the markup never suggests a
+  law made by a state. Never use `GovernmentOrganization`, and never publish vote
+  tallies as ratings or reviews. `legislationPassedBy` is left out, because it takes
+  an organization or person and the voting bodies are neither.
+- An action is `<origin>/cardano-governance-actions/<CIP-129 ID>#action` in every
+  language: use `governanceActionNodeId()` wherever a page refers to one.
+- `identifier` and `legislationIdentifier` are the CIP-129 ID. `datePublished` is
+  when the action was submitted on chain, `legislationDate` the day it was ratified
+  and `legislationDateOfApplicability` the day it was enacted. An expected
+  enactment is never published.
+- `legislationLegalForce` is `NotInForce` for an action that is in voting, ratified
+  but not enacted, expired or dropped. An enacted action leaves it out, because a
+  later action may have replaced it and the record does not say (#840). An Info action
+  always leaves it out: the constitution says it is not enacted on chain. So does a
+  stale record or one without a type.
+- `name` and `abstract` come from the action's metadata and are published only when
+  it matches its on-chain hash. The other fields come from the chain, so an action
+  with unreadable or changed metadata is still described by them. "Title
+  unavailable" is never published. A title that does not match, or was not
+  checked, still names the `WebPage` and the breadcrumb, because the visitor sees
+  it there (G1, B4), but never the action itself.
+- `legislationType` and `creativeWorkStatus` are the words of the type and status
+  badges. A stale record leaves the status out, because the page warns that it may
+  have changed.
+- Only English action pages are indexed, so by G4 only they carry the markup. The
+  votes page carries none.
+
+## Budget proposals and grants (#829)
+
+`proposalSubject()` in `frontend/src/lib/proposalStructuredData.ts` builds the
+proposal.
+
+- The type is `CreativeWork` and `name` is the title the page shows. The `@id` uses
+  the record's own ID, so a page opened under an older ID describes the same
+  proposal.
+- `creator` is the entity after "Submitted by". A proposal without one leaves it
+  out. The proposer's GovTool username is not published, because we do not know
+  who is behind it.
+- `mentions` is the funding group. A group can run the round, administer it or
+  receive the money, and schema.org has no property that covers all three. The
+  group's own record says which `@id` it has; when that read fails, the proposal is
+  published without its group.
+- `funding` is a `MonetaryGrant`, only on a record of kind `grant` whose state is
+  `awarded`, `in-progress`, `complete` or `closed`. A grant closes only after it was
+  awarded. `unknown` publishes no grant.
+- The grant's `name` is the programme and its `funder` the committee after "Awarded
+  by", as an `Organization`. `fundedItem` is the grantee's name as text, because
+  the record does not say whether it is a person or an organisation. schema.org
+  [expects such text](https://schema.org/docs/datamodel.html) in practice, although
+  the property formally asks for a type. A source that names no grantee writes
+  `N/A` or `(not published)`; `fundedItem` is then left out.
+- `amount` is the record's `awarded` figure, which the grant page shows. A grant
+  without one leaves it out. The requested amount is never published.
+- `currency` is `ADA`. ADA has no ISO 4217 code, and
+  [schema.org](https://schema.org/currency) asks for the ticker symbol of a
+  cryptocurrency. `value` is in ADA, not lovelace.
+
+## Preview and tests
+
+Preview sends a blanket `X-Robots-Tag: noindex` outside the application
+([preview indexing](preview-indexing.md)). G4 follows the page's own index
+decision, so Preview shows the same markup as production and can be checked there.
+
+Tests, under `frontend/`: the builder in
+`src/tests/lib/webpageStructuredData.test.ts`, DRep profiles in
+`src/tests/lib/drepStructuredData.test.ts`, entities in
+`src/tests/lib/entityStructuredData.test.ts` and `entityPages.test.ts`, groups in
+`src/tests/lib/mboStructuredData.test.ts` and `src/tests/app/mboPages.test.tsx`,
+budget proposals in `src/tests/lib/proposalStructuredData.test.ts`, governance
+actions in `src/tests/lib/governanceActionStructuredData.test.ts` and
+`src/tests/app/governanceActionRoutes.test.tsx`, the script escaping in
+`src/tests/components/WebpageJsonLd.test.tsx`, and the raw HTML against the
+visible page and canonical in `cypress/e2e/SEO/publicResponses.cy.ts`. Every page
+with a trail is rendered in `src/tests/app/breadcrumbMarkup.test.tsx`, which
+compares each published level with the visible one.
+
+## Requirements and contracts (#437)
 
 - R1: one server-rendered `application/ld+json` serializer; escape `<` before
   embedding. Parsing the script must recover the original text.
@@ -19,7 +263,7 @@ Target: `release/2.0.0`. Sources: work item #437, related #265/#266,
   DOM labels, links, canonical and source dates; assert absence on unrelated
   pages. Record the consumer guidance and deployment baseline separately.
 
-`WebpageJsonLd` embeds a typed webpage payload. The editorial builders accept
+`WebpageJsonLd` embeds the page graph. The editorial builders accept
 validated locale plus translated labels (and the reader snapshot for CIP).
 They do not crawl, fetch additional data, or alter metadata, indexing or routes.
 

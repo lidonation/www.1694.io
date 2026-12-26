@@ -29,8 +29,24 @@ import { BullBoardModule } from '@bull-board/nestjs';
 import { ExpressAdapter } from '@bull-board/express';
 import { QueuesModule } from './queues/queues.module';
 import { BlockfrostModule } from './blockfrost/blockfrost.module';
+import { NoticesModule } from './notices/notices.module';
+import { SurveyPublisherModule } from './survey-publisher/survey-publisher.module';
 import { OgImagesModule } from './og-images/og-images.module';
+import {
+  EntityMailWorker,
+  FeedbackExpiryWorker,
+  FeedbackMailWorker,
+} from './mail/mail.workers';
+import { UpkeepModule } from './upkeep/upkeep.module';
 import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
+import {
+  DiscordWorker,
+  EmailWorker,
+  SignalRepliesWorker,
+  PushWorker,
+  SignalWorker,
+  TelegramWorker,
+} from './notifications/chat.workers';
 
 @Module({
   imports: [
@@ -42,6 +58,9 @@ import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
     BlockfrostModule,
     BudgetUpstreamModule,
     OgImagesModule,
+    NoticesModule,
+    UpkeepModule,
+    SurveyPublisherModule,
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
@@ -86,6 +105,15 @@ import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
     BudgetUpstreamSyncWorker,
     BudgetUpstreamVotersStore,
     BudgetUpstreamVotersWorker,
+    TelegramWorker,
+    DiscordWorker,
+    SignalWorker,
+    PushWorker,
+    SignalRepliesWorker,
+    EmailWorker,
+    EntityMailWorker,
+    FeedbackMailWorker,
+    FeedbackExpiryWorker,
   ],
 })
 export class AppModule {}

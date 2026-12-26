@@ -1,20 +1,22 @@
-import { PlatformInputLocks } from './platform-input-locks';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { BatchGuard } from '../action-surveys/shared/survey-batch-guard';
 import { VotingCenterFees1796425300000 } from '../migrations/1796425300000-VotingCenterFees';
 import { ActionSurveys1796425400000 } from '../migrations/1796425400000-ActionSurveys';
 import { RoleVoteSigning1796426200000 } from '../migrations/1796426200000-RoleVoteSigning';
 import { RoleVoteBatches1797000000000 } from '../migrations/1797000000000-RoleVoteBatches';
 import { RoleVoteWalletWitness1797000001000 } from '../migrations/1797000001000-RoleVoteWalletWitness';
 import { HeldDraftPurpose1797001100000 } from '../migrations/1797001100000-HeldDraftPurpose';
+import { SurveyBatchHolds1797200002000 } from '../migrations/1797200002000-SurveyBatchHolds';
 import { VotingCenterNotices } from '../notifications/voting-center-notices';
 import { FeeStore } from './fee-store';
 
 const databaseUrl =
   process.env.VOTING_FEE_TEST_DATABASE_URL ??
-  process.env.TIMELINE_TEST_DATABASE_URL;
+  process.env.TIMELINE_TEST_DATABASE_URL ??
+  process.env.QUOTA_TEST_DB_URL;
 const schema = `test_fee_${randomUUID().replaceAll('-', '')}`;
 const db = new DataSource({
   type: 'postgres',
@@ -27,10 +29,10 @@ const walletWitness = new RoleVoteWalletWitness1797000001000();
 const batches = new RoleVoteBatches1797000000000();
 const roleVotes = new RoleVoteSigning1796426200000();
 const purpose = new HeldDraftPurpose1797001100000();
+const surveyBatches = new SurveyBatchHolds1797200002000();
 const store = new FeeStore(
   db,
   new VotingCenterNotices(db, new ConfigService()),
-  new PlatformInputLocks(),
 );
 const identity = { role: 'delegator' as const, credential: 'fixture' };
 const held = (txHash: string, feeInput: string) => ({
@@ -47,6 +49,7 @@ const cleanup = async () => {
   const runner = db.createQueryRunner();
   try {
     await surveys.down(runner);
+    await surveyBatches.down(runner);
     await purpose.down(runner);
     await walletWitness.down(runner);
     await batches.down(runner);
@@ -69,6 +72,7 @@ beforeAll(async () => {
     await batches.up(runner);
     await walletWitness.up(runner);
     await purpose.up(runner);
+    await surveyBatches.up(runner);
     await runner.query('CREATE TABLE proposals (id text PRIMARY KEY)');
     await surveys.up(runner);
   } finally {
@@ -467,28 +471,38 @@ it.skipIf(!databaseUrl).each([
 it.skipIf(!databaseUrl)(
   'keeps the inputs of an in-flight survey batch out of sponsorship until its TTL',
   async () => {
-    const locks = new PlatformInputLocks();
-    const guarded = new FeeStore(
-      db,
-      new VotingCenterNotices(db, new ConfigService()),
-      locks,
-    );
     const voter = { role: 'delegator' as const, credential: 'survey-lock' };
     const unavailable = { response: { code: 'sponsorship_unavailable' } };
-    locks.hold(['survey-input'], 100);
-    expect(await guarded.reserved(['survey-input', 'free-input'], 50)).toEqual(
+    const publisher = await new DataSource({
+      type: 'postgres',
+      url: databaseUrl,
+      extra: { options: `-c search_path=${schema}` },
+    }).initialize();
+    try {
+      // The same credential, so only the role keeps the batch out of the allowance.
+      await new BatchGuard().hold(publisher, voter.credential, {
+        hash: 'survey-batch',
+        unsignedTx: 'fixture',
+        inputs: ['survey-input'],
+        ttl: 100,
+      });
+    } finally {
+      await publisher.destroy();
+    }
+    expect(await store.quota(voter)).toBe(0);
+    expect(await store.reserved(['survey-input', 'free-input'], 50)).toEqual(
       new Set(['survey-input']),
     );
-    expect(await guarded.reserved(['survey-input'], 101)).toEqual(new Set());
+    expect(await store.reserved(['survey-input'], 101)).toEqual(new Set());
     await expect(
-      guarded.replaceHeld(
+      store.replaceHeld(
         { role: 'spo', credential: 'survey-pool' },
         [held('survey-held', 'survey-input')],
         50,
         'platform',
       ),
     ).rejects.toMatchObject(unavailable);
-    await guarded.save(
+    await store.save(
       voter,
       {
         txHash: 'survey-draft',
@@ -502,9 +516,9 @@ it.skipIf(!databaseUrl)(
       200,
     );
     await expect(
-      guarded.beginSubmission(voter, 'survey-draft', 50),
+      store.beginSubmission(voter, 'survey-draft', 50),
     ).rejects.toMatchObject(unavailable);
-    expect(await guarded.beginSubmission(voter, 'survey-draft', 101)).toBe(
+    expect(await store.beginSubmission(voter, 'survey-draft', 101)).toBe(
       'started',
     );
   },

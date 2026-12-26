@@ -21,13 +21,13 @@ import { EkklesiaWhoVotedCard } from '@/components/governance/WhoVotedCard';
 import { ActionId } from '@/components/governance/ActionId';
 import { MandateActionCard } from '@/components/budget/MandateActionCard';
 import { FigureStub } from '@/components/budget/FigureStub';
-import { headerDestinations } from '@/components/layout/header.types';
 import {
   budgetProposalHandoff,
   catalystExplorerSearch,
 } from '@/lib/proposalDetailHandoff';
 import { httpsDestination } from '@/lib/userMarkdown';
 import { publicOrigin } from '@/lib/publicMetadata';
+import { proposalListHref, proposalTrail } from '@/lib/pageTrails';
 import {
   proposalPath,
   proposalSourceId,
@@ -101,10 +101,7 @@ export function ProposalPage({
   if (loading) title = t('loading');
   else if (detail) title = proposalTitle(detail);
   else if (result.status === 'not-found') title = t('notFound');
-  const query = record
-    ? `?${new URLSearchParams({ group: record.group.slug, cycle: record.cycle.slug })}`
-    : '';
-  const list = `${headerDestinations.offChain}${query}`;
+  const list = proposalListHref(record);
   const canonical =
     canonicalUrl ?? `${publicOrigin()}/${locale}${proposalPath(id)}`;
   const proposer = attributes?.creator?.data?.attributes.govtool_username;
@@ -174,13 +171,7 @@ export function ProposalPage({
       }
     />
   );
-  const crumbs: { label: string; href?: string }[] = [
-    { label: t('home'), href: '/' },
-    { label: t('proposals') },
-    { label: t('offchain'), href: headerDestinations.offChain },
-    ...(record ? [{ label: record.group.name, href: list }] : []),
-    { label: title },
-  ];
+  const crumbs = proposalTrail(t, title, record);
   return (
     <article
       className="base_container text-text-primary py-space-6 space-y-space-6 min-w-0 wrap-anywhere"
@@ -451,7 +442,7 @@ export function ProposalPage({
           {closed && (
             <p className="type-body-small text-text-secondary">{t('closed')}</p>
           )}
-          {onchain && record ? (
+          {record && (onchain || grant) ? (
             <dl className="gap-space-4 tablet:grid-cols-3 grid min-w-0">
               {(['requested', 'awarded', 'paid'] as const).map((metric) => (
                 <div key={metric} className={panel}>

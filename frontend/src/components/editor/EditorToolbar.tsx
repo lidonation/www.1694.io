@@ -44,6 +44,7 @@ import {
 import { Button } from '@/components/ui/Button';
 import { cx, focusRing } from '@/components/ui/classes';
 import { Field } from '@/components/ui/Field';
+import { screenQuery } from '@/lib/screenQuery';
 import { httpsDestination } from '@/lib/userMarkdown';
 
 const tool = cx(
@@ -67,13 +68,7 @@ function Glyph({ icon: Shape }: { icon: LucideIcon }) {
  * Phones keep the tools people reach for; the rest have typing shortcuts.
  * They are left out rather than hidden, so arrow keys never stop on them.
  */
-const phoneWidth = '(width < 48rem)';
-function watchWidth(notify: () => void) {
-  const media = window.matchMedia?.(phoneWidth);
-  media?.addEventListener('change', notify);
-  return () => media?.removeEventListener('change', notify);
-}
-const isPhone = () => window.matchMedia?.(phoneWidth).matches ?? false;
+const phone = screenQuery('(width < 48rem)');
 
 function Rule() {
   return <ToolbarSeparator className="bg-border-subtle mx-1 h-5 w-px" />;
@@ -205,7 +200,11 @@ export function EditorToolbar({
 }) {
   const t = useTranslations('markdownEditor');
   const [linking, setLinking] = useState(false);
-  const wide = !useSyncExternalStore(watchWidth, isPhone, () => false);
+  const wide = !useSyncExternalStore(
+    phone.subscribe,
+    phone.matches,
+    () => false,
+  );
   const state = useEditorState({
     editor,
     selector: ({ editor: current }) => ({

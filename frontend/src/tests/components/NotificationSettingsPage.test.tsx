@@ -92,7 +92,7 @@ beforeEach(async () => {
   resetRoleMenuForTests();
 });
 
-test('shows the on-site inbox, Telegram, Discord and Signal channels, and followed DReps', async () => {
+test('shows the on-site inbox, Telegram, Discord, Signal, email and browser channels, and followed DReps', async () => {
   serve(telegram());
   mount();
   expect(
@@ -102,10 +102,53 @@ test('shows the on-site inbox, Telegram, Discord and Signal channels, and follow
   const channels = screen.getByRole('region', { name: 'Channels' });
   expect(
     [...channels.querySelectorAll('h3')].map((h) => h.textContent),
-  ).toEqual(['On-site inbox', 'Telegram', 'Discord', 'Signal']);
+  ).toEqual([
+    'On-site inbox',
+    'Telegram',
+    'Discord',
+    'Signal',
+    'Email',
+    'Browser',
+  ]);
   expect(await screen.findByText('Connected')).toBeVisible();
   expect(screen.queryByTestId('telegram-relink')).toBeNull();
   await expectNoAxeViolations(document.body);
+});
+
+test('a DRep switches the epoch report off for one channel', async () => {
+  get.mockImplementation(async (path) =>
+    path === '/voting-center/notification-preferences'
+      ? {
+          data: {
+            ...echo,
+            events: [
+              {
+                event: 'epoch-report',
+                channels: { site: true, telegram: true, discord: true },
+              },
+            ],
+          },
+        }
+      : successfulResponse(path),
+  );
+  vi.mocked(axiosInstance.post).mockResolvedValue({ data: undefined });
+  mount();
+  const toggle = (channel: string) =>
+    screen.findByRole('checkbox', {
+      name: new RegExp(`^Your report after each epoch.*${channel}`),
+    });
+  expect(await toggle('Telegram')).toBeChecked();
+  fireEvent.click(await toggle('Telegram'));
+  expect(await toggle('Telegram')).not.toBeChecked();
+  expect(await toggle('On-site')).toBeChecked();
+  expect(axiosInstance.post).toHaveBeenCalledWith(
+    '/voting-center/notification-preferences',
+    expect.objectContaining({
+      event: 'epoch-report',
+      channel: 'telegram',
+      enabled: false,
+    }),
+  );
 });
 
 test('failed deliveries on a connected Telegram ask for a relink', async () => {

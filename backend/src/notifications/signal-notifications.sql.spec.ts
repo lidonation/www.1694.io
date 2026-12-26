@@ -1,5 +1,4 @@
 import { ConfigService } from '@nestjs/config';
-import { Logger } from '@nestjs/common';
 import { DRep, Ed25519KeyHash } from '@emurgo/cardano-serialization-lib-nodejs';
 import { createHash, randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
@@ -20,12 +19,16 @@ import { NotificationPreferences1797001015000 } from '../migrations/179700101500
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { SignalNotifications1797001107000 } from '../migrations/1797001107000-SignalNotifications';
+import { EmailNotifications1798092000000 } from '../migrations/1798092000000-EmailNotifications';
+import { PushNotifications1798100769000 } from '../migrations/1798100769000-PushNotifications';
 import { NotificationLanguage1797100001000 } from '../migrations/1797100001000-NotificationLanguage';
 import { VotingCenterNotices1796426000000 } from '../migrations/1796426000000-VotingCenterNotices';
 import { AdderNotifications } from './adder-notifications';
+import { deliverVote } from './deliver-vote.fixture';
 import { NotificationPreferences } from './notification-preferences';
 import { NotificationSubscriptions } from './notification-subscriptions';
-import { CHAT_MAX_ATTEMPTS } from './notification-lock';
+import { ChatLinks } from './shared/chat-links';
+import { CHAT_MAX_ATTEMPTS } from './shared/notification-lock';
 
 const url = process.env.ADDER_TEST_DATABASE_URL;
 const schema = `test_signal_${randomUUID().replaceAll('-', '')}`;
@@ -52,6 +55,16 @@ const unconfigured = new AdderNotifications(
   runtimeConfig,
   { rollback: async () => {} },
 );
+const ingest = (id: string, input: unknown) =>
+  deliverVote(service, db, new ConfigService(settings), id, input);
+const ingestUnconfigured = (id: string, input: unknown) =>
+  deliverVote(
+    unconfigured,
+    db,
+    new ConfigService({ ADDER_NETWORK_MAGIC: '2' }),
+    id,
+    input,
+  );
 const subscriptions = new NotificationSubscriptions(db);
 const preferences = new NotificationPreferences(db);
 const owner = { role: 'delegator', credential: 'stake1' } as const;
@@ -85,70 +98,34 @@ const event = (slot = 10, index = 0) => ({
 });
 
 type Rpc = { method: string; params: Record<string, unknown> };
-const direct = (from: string, message: string) => ({
-  envelope: { sourceUuid: from, dataMessage: { message } },
-});
-
-/** A signal-cli JSON-RPC double: `inbox` is drained once by `receive`; `send` answers sends. */
-function signalApi({
-  inbox = [],
-  send = { result: { results: [{ type: 'SUCCESS' }] } },
-}: { inbox?: unknown[]; send?: object } = {}) {
-  let waiting = inbox;
+/** A signal-cli JSON-RPC double that answers `send`. */
+function signalApi(
+  send: object = { result: { results: [{ type: 'SUCCESS' }] } },
+) {
   const calls: Rpc[] = [];
-  const fetch = vi.fn((input: string | URL, init?: RequestInit) => {
+  vi.stubGlobal('fetch', (input: string | URL, init?: RequestInit) => {
     expect(String(input)).toBe('http://signal-cli.test:8080/api/v1/rpc');
     const request = JSON.parse(init?.body as string) as Rpc & { id: number };
     calls.push(request);
-    const body =
-      request.method === 'receive'
-        ? { result: waiting }
-        : request.method === 'send'
-          ? send
-          : { error: { code: -32601, message: 'Method not found' } };
-    if (request.method === 'receive') waiting = [];
     return Promise.resolve(
       new Response(
-        JSON.stringify({ jsonrpc: '2.0', id: request.id, ...body }),
-        {
-          headers: { 'Content-Type': 'application/json' },
-        },
+        JSON.stringify({ jsonrpc: '2.0', id: request.id, ...send }),
+        { headers: { 'Content-Type': 'application/json' } },
       ),
     );
   });
-  vi.stubGlobal('fetch', fetch);
-  return {
-    fetch,
-    calls,
-    sends: () => calls.filter((c) => c.method === 'send'),
-  };
+  return { sends: () => calls.filter((c) => c.method === 'send') };
 }
 
-// Workers share database-wide advisory locks with other spec files running in parallel, so
-// a tick can be skipped; retry until it did its work.
-async function until(tick: () => Promise<unknown>, done: () => boolean) {
-  for (let i = 0; i < 100 && !done(); i++) {
-    await tick();
-    if (!done()) await new Promise((resolve) => setTimeout(resolve, 20));
-  }
-}
-const receive = (api: ReturnType<typeof signalApi>) =>
-  until(
-    () => service.receiveSignalTick(),
-    () => api.calls.some((c) => c.method === 'receive'),
+/** The queue reads the reply that proves the account (#810); this stands in for it. */
+const reply = (code: string, from = aci) =>
+  new ChatLinks(db, 'signal').verify(
+    createHash('sha256').update(code).digest('hex'),
+    from,
   );
-const deliver = (api: ReturnType<typeof signalApi>) => {
-  const before = api.sends().length;
-  return until(
-    () => service.deliverSignal(),
-    () => api.sends().length > before,
-  );
-};
 async function connect(who: typeof owner | typeof other = owner, from = aci) {
   const { code } = await service.beginSignalLink(who);
-  const api = signalApi({ inbox: [direct(from, code)] });
-  await receive(api);
-  return api;
+  await reply(code, from);
 }
 const jobs = (): Promise<
   {
@@ -178,6 +155,8 @@ beforeAll(async () => {
     await new DiscordNotifications1797001016754().up(runner);
     await new GovernanceActionNotices1797001101000().up(runner);
     await new SignalNotifications1797001107000().up(runner);
+    await new EmailNotifications1798092000000().up(runner);
+    await new PushNotifications1798100769000().up(runner);
     await new NotificationLanguage1797100001000().up(runner);
   } finally {
     await runner.release();
@@ -226,67 +205,8 @@ describe.skipIf(!url)('Signal delivery (real PostgreSQL)', () => {
     });
   });
 
-  it('links the account that sends the code, once, and confirms on Signal', async () => {
-    const { code } = await service.beginSignalLink(owner);
-    const api = signalApi({
-      inbox: [
-        direct(otherAci, 'not a code'),
-        {
-          envelope: {
-            sourceUuid: otherAci,
-            dataMessage: { message: code, groupInfo: { groupId: 'g' } },
-          },
-        },
-        direct(aci, code.toLowerCase().replace('-', ' ')),
-        direct(otherAci, code),
-      ],
-    });
-    await receive(api);
-    expect(await service.signalStatus(owner)).toMatchObject({
-      connected: true,
-      consentPending: false,
-    });
-    const stored: { account_id: string; code_hash: string | null }[] =
-      await db.query(
-        'SELECT account_id, code_hash FROM notification_signal_link',
-      );
-    expect(stored).toEqual([{ account_id: aci, code_hash: null }]);
-    expect(api.sends()).toEqual([
-      expect.objectContaining({
-        params: {
-          recipient: [aci],
-          message: expect.stringContaining('Signal is connected to 1694'),
-        },
-      }),
-    ]);
-  });
-
-  it('writes to each person in their own language, and in English without one', async () => {
-    const { code } = await service.beginSignalLink(owner, 'de');
-    const linked = signalApi({ inbox: [direct(aci, code)] });
-    await receive(linked);
-    expect(linked.sends()[0].params).toMatchObject({
-      message: expect.stringContaining('Signal ist mit 1694 verbunden'),
-    });
+  it('writes a test in the language the person reads', async () => {
     await connect(other, otherAci);
-    await subscriptions.add(owner, drep);
-    await subscriptions.add(other, drep);
-    await service.ingest('delivery-1', event());
-    // The hold for a delegator notice about the same vote is covered in chat-delivery.
-    await db.query(
-      'UPDATE notification_adder_vote SET delegators_done_at = now()',
-    );
-    const api = signalApi();
-    await deliver(api);
-    const sent = Object.fromEntries(
-      api
-        .sends()
-        .map(({ params }) => params as { recipient: string[]; message: string })
-        .map(({ recipient, message }) => [recipient[0], message]),
-    );
-    expect(sent[aci]).toMatch(/^Ein DRep, dem du folgst, hat abgestimmt\n\n/);
-    expect(sent[aci]).toContain('hat mit Ja über');
-    expect(sent[otherAci]).toMatch(/^A DRep you follow voted\n\n/);
     await subscriptions.add(other, drep, 'ja');
     const test = signalApi();
     await service.testSignal(other);
@@ -295,22 +215,10 @@ describe.skipIf(!url)('Signal delivery (real PostgreSQL)', () => {
     });
   });
 
-  it('refuses an expired or superseded code', async () => {
-    const first = await service.beginSignalLink(owner);
-    const second = await service.beginSignalLink(owner);
-    await receive(signalApi({ inbox: [direct(aci, first.code)] }));
-    expect((await service.signalStatus(owner)).connected).toBe(false);
-    await db.query(
-      "UPDATE notification_signal_link SET expires_at = now() - interval '1 second'",
-    );
-    await receive(signalApi({ inbox: [direct(aci, second.code)] }));
-    expect((await service.signalStatus(owner)).connected).toBe(false);
-  });
-
   it('keeps the linked account while a relink waits, then drops jobs for the old one', async () => {
     await connect();
     await subscriptions.add(owner, drep);
-    await service.ingest('delivery-1', event());
+    await ingest('delivery-1', event());
     expect(await jobs()).toHaveLength(1);
     const { code } = await service.beginSignalLink(owner);
     expect(await service.signalStatus(owner)).toMatchObject({
@@ -318,7 +226,7 @@ describe.skipIf(!url)('Signal delivery (real PostgreSQL)', () => {
       consentPending: true,
       pending: 1,
     });
-    await receive(signalApi({ inbox: [direct(otherAci, code)] }));
+    await reply(code, otherAci);
     expect(await jobs()).toEqual([]);
     expect(await service.signalStatus(owner)).toMatchObject({
       connected: true,
@@ -326,90 +234,32 @@ describe.skipIf(!url)('Signal delivery (real PostgreSQL)', () => {
     });
   });
 
-  it('queues one plain-text message per linked subscriber and sends it', async () => {
+  it('queues one plain-text message per linked subscriber', async () => {
     await connect();
     await connect(other, otherAci);
     await subscriptions.add(owner, drep);
-    await service.ingest('delivery-1', event());
-    await service.ingest('delivery-2', event());
+    await ingest('delivery-1', event());
+    await ingest('delivery-2', event());
     expect(await jobs()).toEqual([
       expect.objectContaining({ account_id: aci, sent_at: null }),
     ]);
     expect((await jobs())[0].message).toContain(`${drep} voted Yes`);
     expect((await jobs())[0].message).not.toContain('**');
-    const api = signalApi();
-    await deliver(api);
-    expect(api.sends()).toEqual([
-      {
-        jsonrpc: '2.0',
-        id: expect.any(Number),
-        method: 'send',
-        params: { recipient: [aci], message: (await jobs())[0].message },
-      },
-    ]);
-    expect((await jobs())[0].sent_at).not.toBeNull();
   });
 
-  it('backs off a refused send, parks it without logging the account, and lets the owner retry', async () => {
+  it('shows a parked message as failed and lets the owner retry it', async () => {
     await connect();
     await subscriptions.add(owner, drep);
-    await service.ingest('delivery-1', event());
-    const logged = [
-      vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined),
-      vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined),
-    ];
-    await deliver(
-      signalApi({
-        send: { result: { results: [{ type: 'UNREGISTERED_FAILURE' }] } },
-      }),
-    );
-    expect(await jobs()).toEqual([
-      expect.objectContaining({ attempts: 1, sent_at: null }),
-    ]);
+    await ingest('delivery-1', event());
     await db.query(
       'UPDATE notification_signal_job SET attempts = $1, next_attempt_at = now()',
-      [CHAT_MAX_ATTEMPTS - 1],
-    );
-    await deliver(
-      signalApi({ send: { error: { code: -1, message: 'Failed' } } }),
+      [CHAT_MAX_ATTEMPTS],
     );
     expect(await service.signalStatus(owner)).toMatchObject({
       pending: 0,
       failed: 1,
     });
-    const lines = logged.flatMap((spy) => spy.mock.calls.flat().map(String));
-    expect(lines.some((line) => line.includes('parked'))).toBe(true);
-    for (const line of lines) expect(line).not.toContain(aci);
     expect(await service.retrySignal(owner)).toEqual({ retried: 1 });
-    await deliver(signalApi());
-    expect((await jobs())[0].sent_at).not.toBeNull();
-  });
-
-  it('pauses the channel when Signal rate-limits and keeps the job pending', async () => {
-    await connect();
-    await subscriptions.add(owner, drep);
-    await service.ingest('delivery-1', event());
-    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
-    await deliver(
-      signalApi({
-        send: {
-          error: {
-            code: -5,
-            message: 'Failed to send message due to rate limiting',
-            data: {
-              response: {
-                results: [
-                  { type: 'RATE_LIMIT_FAILURE', retryAfterSeconds: 120 },
-                ],
-              },
-            },
-          },
-        },
-      }),
-    );
-    const api = signalApi();
-    await service.deliverSignal();
-    expect(api.sends()).toEqual([]);
     expect(await service.signalStatus(owner)).toMatchObject({
       pending: 1,
       failed: 0,
@@ -419,11 +269,11 @@ describe.skipIf(!url)('Signal delivery (real PostgreSQL)', () => {
   it('honours the Signal preference and cancels unsent jobs when it or the link goes', async () => {
     await connect();
     await subscriptions.add(owner, drep);
-    await service.ingest('delivery-1', event(10));
+    await ingest('delivery-1', event(10));
     expect(await jobs()).toHaveLength(1);
     await preferences.set(owner, 'followed-drep-vote', 'signal', false);
     expect(await jobs()).toEqual([]);
-    await service.ingest('delivery-2', event(11, 1));
+    await ingest('delivery-2', event(11, 1));
     expect(await jobs()).toEqual([]);
     expect(
       (await preferences.list(owner)).find(
@@ -436,7 +286,7 @@ describe.skipIf(!url)('Signal delivery (real PostgreSQL)', () => {
       site: true,
     });
     await preferences.set(owner, 'followed-drep-vote', 'signal', true);
-    await service.ingest('delivery-3', event(12, 2));
+    await ingest('delivery-3', event(12, 2));
     expect(await jobs()).toHaveLength(1);
     await service.unlinkSignal(owner);
     expect(await jobs()).toEqual([]);
@@ -450,21 +300,13 @@ describe.skipIf(!url)('Signal delivery (real PostgreSQL)', () => {
     await expect(unconfigured.beginSignalLink(owner)).rejects.toMatchObject({
       status: 503,
     });
-    await unconfigured.ingest('delivery-1', event());
+    await ingestUnconfigured('delivery-1', event());
     expect(await jobs()).toEqual([]);
-    const api = signalApi();
-    await unconfigured.receiveSignalTick();
-    await unconfigured.deliverSignal();
-    expect(api.fetch).not.toHaveBeenCalled();
   });
 
   it('stays off while Adder notifications are switched off', async () => {
     runtimeConfig.isEnabled.mockReturnValue(false);
-    const api = signalApi();
     expect((await service.signalStatus(owner)).enabled).toBe(false);
-    await service.receiveSignalTick();
-    await service.deliverSignal();
-    expect(api.fetch).not.toHaveBeenCalled();
   });
 
   it('sends a test only to a linked identity, reports refusal and throttles repeats', async () => {
@@ -473,7 +315,7 @@ describe.skipIf(!url)('Signal delivery (real PostgreSQL)', () => {
     });
     await connect();
     const refused = signalApi({
-      send: { result: { results: [{ type: 'UNREGISTERED_FAILURE' }] } },
+      result: { results: [{ type: 'UNREGISTERED_FAILURE' }] },
     });
     expect(await service.testSignal(owner)).toEqual({ delivered: false });
     expect(refused.sends()).toEqual([

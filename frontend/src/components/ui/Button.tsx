@@ -63,7 +63,7 @@ export function Button({
         aria-busy={busy || undefined}
         pendingAnnouncement={pendingAnnouncement ?? t('loading')}
         className={cx(
-          'type-label rounded-pill inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 px-5 whitespace-nowrap no-underline',
+          'type-label rounded-pill inline-flex h-fit min-h-10 max-w-full shrink-0 cursor-pointer items-center justify-center px-5 py-1 no-underline',
           'not-aria-busy:data-disabled:bg-border-subtle not-aria-busy:data-disabled:text-text-secondary not-aria-busy:data-disabled:cursor-not-allowed',
           'aria-busy:cursor-progress',
           variants[variant],
@@ -74,7 +74,9 @@ export function Button({
         {(state) => {
           const showPending = busy || state.pending;
           return (
-            <>
+            // Asks for one full line, so rows and tables still reserve the whole
+            // label, and wraps only when the container has no room for it.
+            <span className="inline-flex w-max max-w-full min-w-0 items-center justify-center gap-2 text-center">
               {tracksPending ? (
                 <span className="grid">
                   <span
@@ -103,7 +105,7 @@ export function Button({
                 children
               )}
               {href && external ? <ExternalMark /> : null}
-            </>
+            </span>
           );
         }}
       </UiButton>

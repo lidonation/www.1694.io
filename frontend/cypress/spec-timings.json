@@ -20,7 +20,11 @@
   "SEO/footerNetwork.cy.ts": 15,
   "SEO/publicResponses.cy.ts": 13,
   "Shell/systemPages.cy.ts": 11,
+  "Surveys/confirmation.cy.ts": 40,
   "Surveys/states.cy.ts": 11,
   "Voters/overview.cy.ts": 21,
-  "WalletConnection/profileSubmission.cy.ts": 18
+  "WalletConnection/profileSubmission.cy.ts": 18,
+  "_voting_center_source": "Measured 24 December 2026 in completed Cypress runs in GitLab pipeline 45354, jobs 319101 and 319102 (#863).",
+  "VotingCenter/ballot.cy.ts": 12,
+  "VotingCenter/roleBallot.cy.ts": 12
 }

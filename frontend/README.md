@@ -80,6 +80,7 @@ pnpm --dir frontend format
 pnpm --dir frontend lint
 pnpm --dir frontend typecheck
 pnpm --dir frontend test:notification-bundle
+pnpm --dir frontend test:agent-tools-bundle
 pnpm --dir frontend test --maxWorkers=2
 ```
 
@@ -91,8 +92,8 @@ same suite as the local command, without skipping any files:
 pnpm --dir frontend test --maxWorkers=2 --shard="${CI_NODE_INDEX:?}/${CI_NODE_TOTAL:?}"
 ```
 
-`test_frontend` runs formatting, lint, type checks and the notification bundle
-guard in merge request pipelines
+`test_frontend` runs formatting, lint, type checks and the notification and
+agent tools bundle guards in merge request pipelines
 and non-`main` push pipelines, subject to the workflow rules. It runs from a fresh
 clone without restoring a pnpm store and skips the Cypress desktop download.
 Lint errors fail the job; warnings do not.
@@ -228,7 +229,7 @@ Apply one `type-*` utility for family, size, line height and weight together: `t
 
 Source Serif 4, Source Sans 3 and Source Code Pro are self-hosted by `next/font` in normal weights 400 and 600 with `display: swap`. `font-primary` remains an alias of the sans stack; MUI regular is 400 and medium/bold are 600. Sans and mono include self-hosted Noto Sans for the ada sign. Automatic system-font fallbacks are disabled so they cannot intercept that glyph before Noto Sans.
 
-`getFontVariables(locale)` adds the Noto Serif/Sans JP pair only for `ja`, or the SC pair only for `zh`. These faces have preloading disabled; font binaries are requested only when the matching variable classes and language are applied and the glyphs are used. Next may include their font-face CSS definitions in the shared layout stylesheet, but English and German do not activate or download CJK fonts. Enabling the additional locales and their messages belongs to #251; until then apply the locale classes and `lang` manually to verify them.
+`LocaleFonts` loads the Noto Serif/Sans JP pair only for `ja`, or the SC pair only for `zh`. Each pair has about 125 KiB of compressed font-face CSS, so it stays behind a client `dynamic()` import: a server import, even a conditional one, puts it in the layout stylesheets that block the first render of every language. These faces have preloading disabled; font binaries are requested only when the glyphs are used. If the import fails, the page keeps its fallback fonts.
 
 Japanese/Chinese bodies and `type-body*` running text have 1.7 line height; labels and other roles keep their scale. Table figures and mono roles use tabular numerals. Use `tabular-nums` on amounts rendered in other type roles. `font-size-adjust: from-font` normalizes fallback x-height where supported; older browsers retain the normal family fallback.
 
@@ -363,6 +364,9 @@ asserts exactly which Lucide icon modules survive, and prints its minified size
 reachable only through an async chunk. The guard checks emitted modules, not
 source syntax, and runs in `test_frontend`. It isolates the drawer; it does not
 assert that routes with their own Markdown UI defer the same dependency.
+
+`pnpm test:agent-tools-bundle` does the same for `BrowserAgentTools`: the agent
+tools catalogue, its adapter and Zod are loaded only by a browser with WebMCP.
 
 To measure a shell change, make matching `pnpm build` builds before and after the
 change, with identical env, fixture APIs and Chrome settings. Enable
@@ -1230,19 +1234,16 @@ The browser does not implement a packing rule. A retained server plan is labelle
 "about" during changes or failures and cannot be signed. The existing browser
 wallet review/signing flow is reused; spec 25's all-at-once signing is #642.
 
-The queue has a 432px ballot column from 1280px. Other queue widths and both
-detail routes use the dock; its ui-sdk modal is a bottom sheet below 1024px and
-a 480px drawer above. A ResizeObserver reserves its actual height on the page,
+The queue opens the ballot in the page with **Review ballot**, at every width.
+Both detail routes use the dock; its ui-sdk modal is a bottom sheet below 1024px
+and a 480px drawer above. A ResizeObserver reserves its actual height on the page,
 including wrapped controls. Empty mobile ballots hide the dock but still show
 removal notices.
 
 Browser regression (no live wallet, submission or remote service):
 
 ```sh
-DEV_BROWSER_PATH=/en/voting-center \
-DEV_BROWSER_WARM_PATHS=/en/voting-center/actions/gov_action1424242424242424242424242424242424242424242424242424qqm57ncf \
-DEV_BROWSER_SPEC=cypress/dev/ballot.cy.ts NEXT_PUBLIC_BASE_URL_API=/api \
-pnpm exec node scripts/test-feedback-browser.mjs
+CYPRESS_SPEC=VotingCenter/ballot.cy.ts node ../ci/run-browser-tests.mjs
 ```
 
 Run the browser harness separately from `pnpm build`; both use `.next`.

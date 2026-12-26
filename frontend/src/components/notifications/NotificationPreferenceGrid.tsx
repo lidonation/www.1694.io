@@ -21,6 +21,7 @@ import {
 } from '@/hooks/useNotificationPreferences';
 import {
   chatConfig,
+  isLocalizedChannel,
   useChatChannelStatuses,
 } from '@/hooks/useChatNotifications';
 import { responseStatus } from '@/services/requests/votingCenter';
@@ -38,7 +39,9 @@ export function NotificationPreferenceGrid({
 }) {
   const t = useTranslations('notificationMenu.preferences');
   const channelName = (channel: NotificationChannel) =>
-    channel === 'site' ? t('channel.site') : chatConfig(channel).name;
+    isLocalizedChannel(channel)
+      ? t(`channel.${channel}`)
+      : chatConfig(channel).name;
   const client = useQueryClient();
   const query = useNotificationPreferences(session);
   const locale = useLocale();
@@ -58,7 +61,7 @@ export function NotificationPreferenceGrid({
   const channels: NotificationChannel[] = ['site', ...linked];
   // Past four columns a phone has no room for names: headers keep the brand tile, the name
   // stays for screen readers and as a tooltip.
-  const compact = channels.length > 4;
+  const compact = channels.length > 3;
   const fixed = (row: NotificationPreference, channel: NotificationChannel) =>
     row.fixed?.includes(channel) ?? false;
 

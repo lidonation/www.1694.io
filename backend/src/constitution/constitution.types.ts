@@ -1,16 +1,11 @@
-import type { AnchorCheck } from '../governance-actions/governance-action-record.types';
+import type {
+  ConstitutionAnchor,
+  LedgerConstitution,
+} from '../upkeep/shared/constitution/constitution-anchors';
+
+export type { ConstitutionAnchor, LedgerConstitution };
 
 export type ConstitutionNetwork = 'mainnet' | 'preview';
-
-export interface ConstitutionAnchor {
-  url: string;
-  hash: string;
-}
-
-export interface LedgerConstitution {
-  anchor: ConstitutionAnchor;
-  guardrailsScriptHash: string | null;
-}
 
 export interface ConstitutionVersion {
   id: string;
@@ -41,7 +36,7 @@ export interface ConstitutionHistory {
 }
 
 /** The result of checking a fetched text against its anchor hash, as for governance actions. */
-export type ConstitutionTextCheck = AnchorCheck;
+export type ConstitutionTextCheck = 'match' | 'mismatch' | 'unreachable';
 
 export type ConstitutionBlock =
   /** A heading inside a section; level 1 is the first level below the section. */

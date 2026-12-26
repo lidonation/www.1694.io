@@ -1,0 +1,66 @@
+{
+  "record": {
+    "id": "intersect-grants-2024-dcspark",
+    "kind": "grant",
+    "title": "Upgrade the serialization library for the Conway ledger era",
+    "entity": {
+      "slug": "dcspark",
+      "name": "dcSpark",
+      "status": "unclaimed",
+      "logo": null,
+      "tie": { "basis": "public_record", "recordedOn": "2026-12-21" }
+    },
+    "group": {
+      "slug": "intersect",
+      "name": "Intersect",
+      "mechanism": { "kind": "drep-poll" }
+    },
+    "cycle": {
+      "slug": "intersect-grants-2024",
+      "label": "2024 Intersect community grants",
+      "state": "closed"
+    },
+    "requested": {
+      "availability": "not published",
+      "reason": "Committee grants publish an awarded amount, not a request."
+    },
+    "awarded": {
+      "availability": "reported",
+      "value": 70000,
+      "unit": "ADA",
+      "source": {
+        "name": "Intersect community grants GitBook",
+        "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-1-wallets/dcspark",
+        "readAt": "2026-12-20"
+      },
+      "note": "Grant value as published by the source."
+    },
+    "paid": {
+      "availability": "not published",
+      "reason": "Payments against committee grants are not published per grant."
+    },
+    "action": null,
+    "grant": {
+      "committee": "Intersect (CDH grants)",
+      "programme": "2024 Intersect community grants",
+      "cohort": "Cohort 1 - Governance Tech",
+      "grantee": "dcSpark",
+      "deliverable": "Upgrade the serialization library for the Conway ledger era",
+      "status": { "text": "Closed", "state": "closed" },
+      "milestones": [],
+      "fundedFrom": "Cardano Development Holdings 2024 grants budget, administered by Intersect",
+      "source": {
+        "name": "Intersect community grants GitBook",
+        "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-1-wallets/dcspark",
+        "readAt": "2026-12-20"
+      }
+    },
+    "sources": [
+      {
+        "name": "Intersect community grants GitBook",
+        "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-1-wallets/dcspark",
+        "readAt": "2026-12-20"
+      }
+    ]
+  }
+}

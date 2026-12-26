@@ -1,3 +1,4 @@
+import { EntityDRepLinks1798200838000 } from '../src/migrations/1798200838000-EntityDRepLinks';
 import { RuntimeConfigService } from '../src/runtime-config/runtime-config.service';
 import { EntityActionTies1796424700000 } from '../src/migrations/1796424700000-EntityActionTies';
 import 'reflect-metadata';
@@ -275,6 +276,7 @@ describe.skipIf(!databaseUrl)(
           EntityReviewQueues1796424400000,
           EntityClaimEnded1796424600000,
           EntityActionTies1796424700000,
+          EntityDRepLinks1798200838000,
         ])
           await new migration().up(r);
         await r.query(`INSERT INTO treasury_epochs(network,epoch,treasury,reserves,fees,deposits_stake,deposits_drep,deposits_proposal,withdrawals_paid,withdrawals_unpaid,incomplete_reason,read_at)

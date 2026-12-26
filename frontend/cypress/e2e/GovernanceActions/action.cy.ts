@@ -326,7 +326,7 @@ describe('governance action preference activation (#424)', () => {
         ).to.equal(`https://www.1694.io${path}`);
         expect(
           doc.querySelector('meta[name=robots]')?.getAttribute('content'),
-        ).to.contain('noindex');
+        ).to.equal('index, follow');
       },
     );
     cy.request('/en/cardano-governance-proposals/20').then(({ body }) => {

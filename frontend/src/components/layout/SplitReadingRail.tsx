@@ -1,15 +1,10 @@
 'use client';
 
 import { useSyncExternalStore, type ReactNode } from 'react';
+import { screenQuery } from '@/lib/screenQuery';
 
 // Matches the two-column breakpoint of the proposal and treasury entity readers.
-const query = '(min-width: 1024px)';
-function subscribe(notify: () => void) {
-  const media = window.matchMedia(query);
-  media.addEventListener('change', notify);
-  return () => media.removeEventListener('change', notify);
-}
-const desktop = () => window.matchMedia(query).matches;
+const twoColumns = screenQuery('(min-width: 1024px)');
 const stacked = () => false;
 
 /**
@@ -24,7 +19,11 @@ export function SplitReadingRail({
   children: [ReactNode, ReactNode, ReactNode];
   className: string;
 }) {
-  const together = useSyncExternalStore(subscribe, desktop, stacked);
+  const together = useSyncExternalStore(
+    twoColumns.subscribe,
+    twoColumns.matches,
+    stacked,
+  );
   return (
     <>
       <div data-reading-rail="" className={className}>

@@ -1,7 +1,7 @@
 'use client';
 import '../directory/directory-results.css';
 import { DRepAvatar } from '@/components/dreps/DRepAvatar';
-import { UnverifiedNameBadge } from '@/components/dreps/UnverifiedNameBadge';
+import { UnverifiedNameDetails } from '@/components/dreps/UnverifiedNameBadge';
 import { LiveStakeObservation } from '@/components/formatting/LiveStakeObservation';
 import { useDirectoryMatch } from '@/components/directory/DirectoryMatchProvider';
 import { drepLinkPath } from '@/lib/profileTabs';
@@ -187,6 +187,8 @@ function DirectoryIdentity({
     ...directoryProfileLink(drep.view),
   };
   const unnamed = lookup && !givenName;
+  const unverified =
+    lookup && drep.metadataStatus === 'unverified' && Boolean(givenName);
   const title = unnamed ? (
     <span className="grid min-w-0 items-center">
       <Link
@@ -221,7 +223,12 @@ function DirectoryIdentity({
       />
     </span>
   ) : (
-    <span className="flex min-w-0 items-center gap-2">
+    <span
+      className={cx(
+        'flex min-w-0 items-center gap-2',
+        unverified && 'flex-wrap',
+      )}
+    >
       <Link
         {...linkProps}
         dir="auto"
@@ -231,10 +238,12 @@ function DirectoryIdentity({
       >
         {name}
       </Link>
-      {drep.metadataStatus === 'unverified' && givenName && (
-        <UnverifiedNameBadge cardRef={nameBlock} />
+      {unverified && (
+        <UnverifiedNameDetails cardRef={nameBlock} handle={handle} />
       )}
-      {lookup && <StableHandleSlot handle={handle} size="label" compact />}
+      {lookup && !unverified && (
+        <StableHandleSlot handle={handle} size="label" compact />
+      )}
     </span>
   );
   return (

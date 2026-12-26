@@ -7,6 +7,7 @@ import {
   reviewChanges,
   type ReviewDecision,
   type Reviewer,
+  type TemplatedReviewDecision,
 } from './entity-review.contract';
 
 /** Internal decision boundary: callers pass only a server-authenticated reviewer. */
@@ -17,7 +18,7 @@ export class EntityReviewWriter {
   async decide(
     entityId: string,
     reviewer: Reviewer,
-    decision: ReviewDecision | 'tie_refused',
+    decision: ReviewDecision | TemplatedReviewDecision | 'tie_refused',
     reason: string,
     details: Record<string, unknown>,
     apply: (manager: EntityManager) => Promise<EntityRecordTemplate | void>,
@@ -36,7 +37,7 @@ export class EntityReviewWriter {
           ? await records.appendTemplate(entityId, template)
           : await records.append({
               entityId,
-              change: reviewChanges[decision],
+              change: reviewChanges[decision as ReviewDecision],
               author: 'Lido Nation',
             });
         recordId = record.id;

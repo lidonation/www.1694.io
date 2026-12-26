@@ -21,10 +21,13 @@ import { DelegatedDrepVoteNotices1797001104000 } from '../migrations/17970011040
 import { FollowedVoteLabels1797001105000 } from '../migrations/1797001105000-FollowedVoteLabels';
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
 import { SignalNotifications1797001107000 } from '../migrations/1797001107000-SignalNotifications';
+import { EmailNotifications1798092000000 } from '../migrations/1798092000000-EmailNotifications';
+import { PushNotifications1798100769000 } from '../migrations/1798100769000-PushNotifications';
 import { NotificationLanguage1797100001000 } from '../migrations/1797100001000-NotificationLanguage';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
-import { AdderNotifications, FOLLOWER_BATCH } from './adder-notifications';
+import { AdderNotifications } from './adder-notifications';
+import { deliverVote } from './deliver-vote.fixture';
 import { VotingCenterNotices1796426000000 } from '../migrations/1796426000000-VotingCenterNotices';
 import { setNotificationLocale } from './notification-locale';
 import { VotingCenterNotices } from './voting-center-notices';
@@ -56,6 +59,8 @@ const service = new AdderNotifications(
   runtimeConfig,
   new VotingCenterNotices(db, config),
 );
+const ingest = (id: string, input: unknown) =>
+  deliverVote(service, db, config, id, input);
 const subscriptions = new NotificationSubscriptions(db);
 const owner = { role: 'delegator', credential: 'stake1' } as const;
 const other = { role: 'drep', credential: 'stake1' } as const;
@@ -106,24 +111,6 @@ const update = (token: string, chat = 123) => ({
     from: { id: chat, is_bot: false },
   },
 });
-// A Telegram call that stays open until the test releases it.
-function hangingSend() {
-  let entered!: () => void;
-  let release!: (response: Response) => void;
-  const started = new Promise<void>((resolve) => {
-    entered = resolve;
-  });
-  const response = new Promise<Response>((resolve) => {
-    release = resolve;
-  });
-  const fetch = vi.fn(() => {
-    entered();
-    return response;
-  });
-  vi.stubGlobal('fetch', fetch);
-  return { entered: started, release, fetch };
-}
-
 const within = (work: Promise<unknown>, ms = 3000) =>
   Promise.race([
     work.then(() => 'done'),
@@ -151,6 +138,8 @@ beforeAll(async () => {
     await new DiscordNotifications1797001016754().up(runner);
     await new GovernanceActionNotices1797001101000().up(runner);
     await new SignalNotifications1797001107000().up(runner);
+    await new EmailNotifications1798092000000().up(runner);
+    await new PushNotifications1798100769000().up(runner);
     await new NotificationPreferences1797001015000().up(runner);
     await new NotificationLanguage1797100001000().up(runner);
   } finally {
@@ -184,7 +173,7 @@ describe.skipIf(!url)(
       await subscriptions.add(other, script);
       await subscriptions.remove(other, drep);
       expect(await subscriptions.list(owner)).toEqual([{ drep }]);
-      await service.ingest('delivery-1', event());
+      await ingest('delivery-1', event());
       expect(
         (await rows('notification')).map(
           (n: { recipient: string }) => n.recipient,
@@ -224,8 +213,8 @@ describe.skipIf(!url)(
         { ...input.payload.votingProcedures[0], govActionIndex: 1 },
         { ...input.payload.votingProcedures[0], voterId: script, vote: 'No' },
       );
-      await service.ingest('multi-1', input);
-      await service.ingest('multi-2', input);
+      await ingest('multi-1', input);
+      await ingest('multi-2', input);
       const notices: { recipient: string; createdAt: Date }[] = await db.query(
         'SELECT recipient, "createdAt" FROM notification',
       );
@@ -243,9 +232,9 @@ describe.skipIf(!url)(
     it('dedupes concurrent deliveries, rejects reused delivery IDs and creates a notice per DRep vote', async () => {
       await subscriptions.add(owner, drep);
       await Promise.all([
-        service.ingest('delivery-1', event()),
-        service.ingest('delivery-1', event()),
-        service.ingest('delivery-2', event()),
+        ingest('delivery-1', event()),
+        ingest('delivery-1', event()),
+        ingest('delivery-2', event()),
       ]);
       expect(await rows('notification')).toHaveLength(1);
       expect(await new VotingCenterNotices(db, config).list(owner)).toEqual([
@@ -256,9 +245,7 @@ describe.skipIf(!url)(
           followedAction: `${'d'.repeat(64)}#0`,
         }),
       ]);
-      await expect(service.ingest('delivery-1', event(11))).rejects.toThrow(
-        'reused',
-      );
+      await expect(ingest('delivery-1', event(11))).rejects.toThrow('reused');
       expect(await rows('notification_adder_delivery')).toHaveLength(2);
     });
 
@@ -267,170 +254,41 @@ describe.skipIf(!url)(
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
-      await service.ingest('delivery-1', event());
+      await ingest('delivery-1', event());
       expect(await rows('notification_telegram_job')).toHaveLength(1);
-      await service.ingest('rollback-1', {
+      await ingest('rollback-1', {
         type: 'input.rollback',
         payload: { slotNumber: 9, blockHash: 'e'.repeat(64) },
       });
       expect(await rows('notification')).toHaveLength(0);
       expect(await rows('notification_telegram_job')).toHaveLength(0);
-      await service.ingest('delivery-2', event(11, 'f'.repeat(64)));
+      await ingest('delivery-2', event(11, 'f'.repeat(64)));
       expect(await rows('notification')).toHaveLength(1);
       expect(await rows('notification_telegram_job')).toHaveLength(1);
     });
 
     it('keeps canonical same-slot votes but removes competing forks at a rollback point', async () => {
       await subscriptions.add(owner, drep);
-      await service.ingest('delivery-1', event());
-      await service.ingest('rollback-1', {
+      await ingest('delivery-1', event());
+      await ingest('rollback-1', {
         type: 'input.rollback',
         payload: { slotNumber: 10, blockHash: 'b'.repeat(64) },
       });
       expect(await rows('notification')).toHaveLength(1);
-      await service.ingest('rollback-2', {
+      await ingest('rollback-2', {
         type: 'input.rollback',
         payload: { slotNumber: 10, blockHash: 'e'.repeat(64) },
       });
       expect(await rows('notification')).toHaveLength(0);
     });
 
-    it('keeps the vote when inbox insertion fails, and the worker retries it once', async () => {
+    it('only stores the vote; the queue job tells its followers', async () => {
       await subscriptions.add(owner, drep);
-      await db.query(
-        `ALTER TABLE notification ADD CONSTRAINT force_failure CHECK (false) NOT VALID`,
-      );
-      try {
-        await service.ingest('delivery-1', event());
-        await service.notifyFollowersTick();
-      } finally {
-        await db.query(
-          'ALTER TABLE notification DROP CONSTRAINT force_failure',
-        );
-      }
-      expect(await rows('notification_adder_delivery')).toHaveLength(1);
+      await service.ingest('delivery-1', event());
       expect(await rows('notification')).toHaveLength(0);
       expect(
         await db.query('SELECT followers_done_at FROM notification_adder_vote'),
       ).toEqual([{ followers_done_at: null }]);
-      await service.ingest('delivery-1', event());
-      await service.notifyFollowersTick();
-      await service.notifyFollowersTick();
-      expect(await rows('notification')).toHaveLength(1);
-    });
-
-    it('drains full batches within one tick and stops at a partial one', async () => {
-      const run = vi
-        .spyOn(service, 'notifyFollowers')
-        .mockResolvedValueOnce(FOLLOWER_BATCH)
-        .mockResolvedValueOnce(FOLLOWER_BATCH)
-        .mockResolvedValueOnce(3);
-      await service.notifyFollowersTick();
-      expect(run).toHaveBeenCalledTimes(3);
-      run.mockRestore();
-    });
-
-    it('tells followers of a vote whose name or title PostgreSQL could not store as written', async () => {
-      const labelled = new AdderNotifications(
-        db,
-        config,
-        runtimeConfig,
-        new VotingCenterNotices(db, config),
-        {
-          read: async () => ({
-            names: new Map([[drep, 'Ada\ud800']]),
-            titles: new Map([[`${'d'.repeat(64)}#0`, 'Fund\0 it']]),
-          }),
-        },
-      );
-      await subscriptions.add(owner, drep);
-      await labelled.ingest('unstorable', event());
-      expect(await db.query('SELECT message FROM notification')).toEqual([
-        { message: expect.stringMatching(/^Ada voted Yes on “Fund it”\./) },
-      ]);
-    });
-
-    it('names the DRep and the action on every channel, read outside the webhook transaction', async () => {
-      const read = vi.fn(async () => ({
-        names: new Map([[drep, 'Ada [Lovelace]']]),
-        titles: new Map([[`${'d'.repeat(64)}#0`, 'Fund *Catalyst*']]),
-      }));
-      const labelled = new AdderNotifications(
-        db,
-        new ConfigService({
-          ...settings,
-          NOTIFICATION_SITE_ORIGIN: 'https://preview.1694.io',
-          NOTIFICATION_DISCORD_BOT_TOKEN: 'unit-test-not-a-real-token',
-          NOTIFICATION_DISCORD_CLIENT_ID: '123456789012345678',
-          NOTIFICATION_DISCORD_CLIENT_SECRET: 'unit-test-secret',
-          NOTIFICATION_DISCORD_REDIRECT_URI: 'https://preview.1694.io/discord',
-        }),
-        runtimeConfig,
-        new VotingCenterNotices(db, config),
-        { read },
-      );
-      await subscriptions.add(owner, drep);
-      await labelled.verifyTelegram(
-        update(tokenFrom(await labelled.beginTelegramLink(owner))),
-      );
-      await db.query(
-        `INSERT INTO notification_discord_link (recipient, user_id) VALUES ($1, '42')`,
-        [noticeRecipient(owner)],
-      );
-      await labelled.ingest('labelled', event());
-      expect(read).toHaveBeenCalledWith([drep], [`${'d'.repeat(64)}#0`]);
-      const href = `/cardano-governance-actions/${'d'.repeat(64)}%230`;
-      expect(await db.query('SELECT title, message FROM notification')).toEqual(
-        [
-          {
-            title: 'A DRep you follow voted',
-            message: `Ada \\[Lovelace\\] voted Yes on “Fund \\*Catalyst\\*”.\n\n[Open the action](${href})`,
-          },
-        ],
-      );
-      expect(
-        (await db.query('SELECT message FROM notification_telegram_job'))[0]
-          .message,
-      ).toBe(
-        `A DRep you follow voted\n\nAda [Lovelace] voted Yes on “Fund *Catalyst*”.\n\nOpen the action: https://preview.1694.io${href}`,
-      );
-      expect(
-        await db.query('SELECT message FROM notification_discord_job'),
-      ).toEqual([
-        {
-          message: `**A DRep you follow voted**\nAda \\[Lovelace\\] voted Yes on “Fund \\*Catalyst\\*”.\n\n[Open the action](<https://preview.1694.io${href}>)`,
-        },
-      ]);
-    });
-
-    it('falls back to IDs when the name and title cannot be read', async () => {
-      await subscriptions.add(owner, drep);
-      await service.ingest('ids', event());
-      expect(
-        (await db.query('SELECT message FROM notification'))[0].message,
-      ).toBe(
-        `${drep} voted Yes on ${'d'.repeat(64)}\\#0.\n\n[Open the action](/cardano-governance-actions/${'d'.repeat(64)}%230)`,
-      );
-    });
-
-    it('holds the vote while the label reader fails, then tells followers once', async () => {
-      const read = vi
-        .fn()
-        .mockRejectedValueOnce(new Error('gateway down'))
-        .mockResolvedValue({ names: new Map(), titles: new Map() });
-      const flaky = new AdderNotifications(
-        db,
-        config,
-        runtimeConfig,
-        new VotingCenterNotices(db, config),
-        { read },
-      );
-      await subscriptions.add(owner, drep);
-      await flaky.ingest('flaky', event());
-      expect(await rows('notification')).toHaveLength(0);
-      await flaky.notifyFollowersTick();
-      await flaky.notifyFollowersTick();
-      expect(await rows('notification')).toHaveLength(1);
     });
 
     it('requires an unexpired single-use token and private chat possession', async () => {
@@ -452,116 +310,32 @@ describe.skipIf(!url)(
       expect((await service.telegramStatus(other)).connected).toBe(false);
     });
 
-    it('rejects paused ingress and delivers an existing job only once after resume', async () => {
+    it('rejects paused ingress and queues an event once after resume', async () => {
       await subscriptions.add(owner, drep);
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
-      await service.ingest('before-pause', event());
-      const send = vi
-        .fn()
-        .mockResolvedValue(new Response(JSON.stringify({ ok: true })));
-      vi.stubGlobal('fetch', send);
-
+      await ingest('before-pause', event());
       runtimeConfig.isEnabled.mockReturnValue(false);
-      await expect(service.ingest('during-pause', event())).rejects.toThrow(
-        'disabled',
-      );
-      await service.deliverTelegram();
-      expect(send).not.toHaveBeenCalled();
+      await expect(ingest('during-pause', event())).rejects.toThrow('disabled');
       expect(await rows('notification_adder_delivery')).toHaveLength(1);
-      expect((await rows('notification_telegram_job'))[0]).toMatchObject({
-        attempts: 0,
-        sent_at: null,
-      });
-
-      // Enabled at tick entry and while claiming, but paused before fetch.
-      runtimeConfig.isEnabled
-        .mockReturnValueOnce(true)
-        .mockReturnValueOnce(true)
-        .mockReturnValueOnce(true);
-      await service.deliverTelegram();
-      expect(send).not.toHaveBeenCalled();
-      expect((await rows('notification_telegram_job'))[0]).toMatchObject({
-        attempts: 0,
-        sent_at: null,
-        claimed_until: null,
-      });
 
       runtimeConfig.isEnabled.mockReturnValue(true);
-      await service.ingest('before-pause', event());
-      await service.deliverTelegram();
-      await service.deliverTelegram();
-      expect(send).toHaveBeenCalledTimes(1);
+      await ingest('before-pause', event());
       expect(await rows('notification_telegram_job')).toHaveLength(1);
-      expect(
-        (await rows('notification_telegram_job'))[0].sent_at,
-      ).not.toBeNull();
     });
 
-    it('queues only verified subscribers, retries failure, then records successful delivery', async () => {
+    it('queues a message only for verified subscribers', async () => {
       await subscriptions.add(owner, drep);
-      await service.ingest('unverified', event());
+      await ingest('unverified', event());
       expect(await rows('notification_telegram_job')).toHaveLength(0);
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
-      await service.ingest('verified', event(11, 'f'.repeat(64)));
-      const fetch = vi
-        .fn<(url: string, init: RequestInit) => Promise<Response>>()
-        .mockRejectedValueOnce(new Error('timeout'))
-        .mockResolvedValueOnce(
-          new Response(JSON.stringify({ ok: true }), { status: 200 }),
-        );
-      vi.stubGlobal('fetch', fetch);
-      await service.deliverTelegram();
-      expect((await rows('notification_telegram_job'))[0]).toMatchObject({
-        attempts: 1,
-        sent_at: null,
-        last_error: 'Telegram delivery failed',
-      });
-      await db.query(
-        'UPDATE notification_telegram_job SET next_attempt_at = now()',
-      );
-      await Promise.all([service.deliverTelegram(), service.deliverTelegram()]);
-      expect(fetch).toHaveBeenCalledTimes(2);
-      expect(JSON.parse(fetch.mock.calls[1][1]?.body as string)).toMatchObject({
-        chat_id: '123',
-      });
-      expect(
-        (await rows('notification_telegram_job'))[0].sent_at,
-      ).not.toBeNull();
-    });
-
-    it('sends German to someone who chose it, English without a choice, and an older job as stored', async () => {
-      await subscriptions.add(owner, drep);
-      await service.verifyTelegram(
-        update(tokenFrom(await service.beginTelegramLink(owner))),
-      );
-      const texts: string[] = [];
-      vi.stubGlobal('fetch', (_: string, init: RequestInit) => {
-        texts.push((JSON.parse(init.body as string) as { text: string }).text);
-        return Promise.resolve(new Response(JSON.stringify({ ok: true })));
-      });
-      const send = async (id: string, slot: number) => {
-        const count = texts.length;
-        await service.ingest(id, event(slot, String(slot % 10).repeat(64)));
-        if (id === 'older')
-          await db.query(
-            "UPDATE notification_telegram_job SET content = NULL, message = 'Stored text' WHERE sent_at IS NULL",
-          );
-        for (let i = 0; i < 100 && texts.length === count; i++) {
-          await service.deliverTelegram();
-          await new Promise((resolve) => setTimeout(resolve, 5));
-        }
-        return texts.at(-1);
-      };
-      expect(await send('english', 11)).toMatch(/^A DRep you follow voted\n\n/);
-      await setNotificationLocale(db, owner, 'de');
-      expect(await send('german', 12)).toMatch(
-        /^Ein DRep, dem du folgst, hat abgestimmt\n\n/,
-      );
-      expect(await send('older', 13)).toBe('Stored text');
+      await ingest('verified', event(11, 'f'.repeat(64)));
+      expect(await rows('notification_telegram_job')).toEqual([
+        expect.objectContaining({ chat_id: '123', attempts: 0, sent_at: null }),
+      ]);
     });
 
     it('unlink and unsubscribe both prevent future queued sends', async () => {
@@ -569,19 +343,14 @@ describe.skipIf(!url)(
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
-      await service.ingest('delivery-1', event());
+      await ingest('delivery-1', event());
       await service.unlinkTelegram(other);
       expect(await rows('notification_telegram_job')).toHaveLength(1);
       await subscriptions.remove(owner, drep);
       // Resubscription must not revive the cancelled backlog.
       await subscriptions.add(owner, drep);
-      const fetch = vi.fn();
-      vi.stubGlobal('fetch', fetch);
-      await service.deliverTelegram();
-      expect(fetch).not.toHaveBeenCalled();
       expect(await rows('notification_telegram_job')).toHaveLength(0);
-      await subscriptions.add(owner, drep);
-      await service.ingest('delivery-2', event(11, 'f'.repeat(64)));
+      await ingest('delivery-2', event(11, 'f'.repeat(64)));
       await service.unlinkTelegram(owner);
       expect(await rows('notification_telegram_job')).toHaveLength(0);
       expect((await service.telegramStatus(owner)).connected).toBe(false);
@@ -592,7 +361,7 @@ describe.skipIf(!url)(
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
-      await service.ingest('delivery-1', event());
+      await ingest('delivery-1', event());
       await db.query('UPDATE notification_telegram_job SET attempts = 8');
       expect(await service.telegramStatus(owner)).toMatchObject({
         pending: 0,
@@ -600,13 +369,8 @@ describe.skipIf(!url)(
       });
       expect(await service.retryTelegram(other)).toEqual({ retried: 0 });
       expect(await service.retryTelegram(owner)).toEqual({ retried: 1 });
-      vi.stubGlobal(
-        'fetch',
-        vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true }))),
-      );
-      await service.deliverTelegram();
       expect(await service.telegramStatus(owner)).toMatchObject({
-        pending: 0,
+        pending: 1,
         failed: 0,
       });
     });
@@ -637,126 +401,6 @@ describe.skipIf(!url)(
       expect(await subscriptions.list(owner)).toEqual([{ drep }]);
     });
 
-    it('holds no lock or transaction while a Telegram send hangs', async () => {
-      await subscriptions.add(owner, drep);
-      await service.verifyTelegram(
-        update(tokenFrom(await service.beginTelegramLink(owner))),
-      );
-      await service.ingest('delivery-1', event());
-      const send = hangingSend();
-      const delivery = service.deliverTelegram();
-      await send.entered;
-      try {
-        // Neither a repeated tick nor a second process may claim the in-flight job.
-        await service.deliverTelegram();
-        await new AdderNotifications(
-          db,
-          config,
-          runtimeConfig,
-          new VotingCenterNotices(db, config),
-        ).deliverTelegram();
-        expect(send.fetch).toHaveBeenCalledTimes(1);
-        const open: { count: number }[] = await db.query(
-          `SELECT count(*)::int AS count FROM pg_stat_activity
-          WHERE datname = current_database() AND pid <> pg_backend_pid()
-          AND state LIKE 'idle in transaction%'`,
-        );
-        expect(open[0].count).toBe(0);
-        expect(await within(subscriptions.add(other, drep))).toBe('done');
-        expect(
-          await within(service.ingest('delivery-2', event(11, 'f'.repeat(64)))),
-        ).toBe('done');
-        expect(await within(subscriptions.remove(owner, drep))).toBe('done');
-        expect(await rows('notification_telegram_job')).toHaveLength(0);
-      } finally {
-        send.release(new Response(JSON.stringify({ ok: true })));
-        await delivery;
-      }
-      // The cancelled job stays cancelled: the late result finds no row to mark.
-      expect(await rows('notification_telegram_job')).toHaveLength(0);
-      expect(await subscriptions.list(other)).toEqual([{ drep }]);
-    });
-
-    it('reports a claimed send as pending, keeps it from retry, then records it', async () => {
-      await subscriptions.add(owner, drep);
-      await service.verifyTelegram(
-        update(tokenFrom(await service.beginTelegramLink(owner))),
-      );
-      await service.ingest('delivery-1', event());
-      await db.query('UPDATE notification_telegram_job SET attempts = 7');
-      const send = hangingSend();
-      const delivery = service.deliverTelegram();
-      await send.entered;
-      try {
-        expect(await service.telegramStatus(owner)).toMatchObject({
-          pending: 1,
-          failed: 0,
-        });
-        expect(await service.retryTelegram(owner)).toEqual({ retried: 0 });
-      } finally {
-        send.release(new Response(JSON.stringify({ ok: true })));
-        await delivery;
-      }
-      const [job] = await rows('notification_telegram_job');
-      expect(job).toMatchObject({
-        attempts: 8,
-        claimed_until: null,
-        last_error: null,
-      });
-      expect(job.sent_at).not.toBeNull();
-    });
-
-    it('ignores a late result after the lease expired and another worker claimed the job', async () => {
-      await subscriptions.add(owner, drep);
-      await service.verifyTelegram(
-        update(tokenFrom(await service.beginTelegramLink(owner))),
-      );
-      await service.ingest('delivery-1', event());
-      const send = hangingSend();
-      const delivery = service.deliverTelegram();
-      await send.entered;
-      try {
-        await db.query(
-          "UPDATE notification_telegram_job SET attempts = attempts + 1, claimed_until = now() + interval '30 seconds'",
-        );
-      } finally {
-        send.release(new Response('{}', { status: 502 }));
-        await delivery;
-      }
-      const [job] = await rows('notification_telegram_job');
-      expect(job).toMatchObject({
-        attempts: 2,
-        sent_at: null,
-        last_error: null,
-      });
-      expect(job.claimed_until).not.toBeNull();
-    });
-
-    it('reclaims a send whose worker died once its lease expires', async () => {
-      await subscriptions.add(owner, drep);
-      await service.verifyTelegram(
-        update(tokenFrom(await service.beginTelegramLink(owner))),
-      );
-      await service.ingest('delivery-1', event());
-      await db.query(
-        "UPDATE notification_telegram_job SET attempts = 1, claimed_until = now() + interval '30 seconds'",
-      );
-      const fetch = vi
-        .fn()
-        .mockResolvedValue(new Response(JSON.stringify({ ok: true })));
-      vi.stubGlobal('fetch', fetch);
-      await service.deliverTelegram();
-      expect(fetch).not.toHaveBeenCalled();
-      await db.query(
-        "UPDATE notification_telegram_job SET claimed_until = now() - interval '1 second'",
-      );
-      await service.deliverTelegram();
-      expect(fetch).toHaveBeenCalledTimes(1);
-      const [job] = await rows('notification_telegram_job');
-      expect(job).toMatchObject({ attempts: 2, claimed_until: null });
-      expect(job.sent_at).not.toBeNull();
-    });
-
     it('does not conflate multiple key/script DRep votes in a single transaction', async () => {
       await subscriptions.add(owner, drep);
       await subscriptions.add(owner, script);
@@ -766,7 +410,7 @@ describe.skipIf(!url)(
         voterId: script,
         vote: 'No',
       });
-      await service.ingest('multiple-dreps', input);
+      await ingest('multiple-dreps', input);
       expect(await rows('notification')).toHaveLength(2);
     });
 
@@ -786,14 +430,14 @@ describe.skipIf(!url)(
 
     it('does not resurrect a fork from an old transport retry, but a new chain replay restores it', async () => {
       await subscriptions.add(owner, drep);
-      await service.ingest('queue-1', event());
-      await service.ingest('queue-2', {
+      await ingest('queue-1', event());
+      await ingest('queue-2', {
         type: 'input.rollback',
         payload: { slotNumber: 9, blockHash: 'e'.repeat(64) },
       });
-      await service.ingest('queue-1', event());
+      await ingest('queue-1', event());
       expect(await rows('notification')).toHaveLength(0);
-      await service.ingest('queue-3', event());
+      await ingest('queue-3', event());
       expect(await rows('notification')).toHaveLength(1);
     });
 
@@ -802,7 +446,7 @@ describe.skipIf(!url)(
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
-      await service.ingest('delivery-1', event());
+      await ingest('delivery-1', event());
       await service.verifyTelegram(
         update(tokenFrom(await service.beginTelegramLink(owner))),
       );
@@ -812,36 +456,6 @@ describe.skipIf(!url)(
       );
       expect(await rows('notification_telegram_job')).toHaveLength(0);
       expect((await rows('notification_telegram_link'))[0].chat_id).toBe('999');
-    });
-
-    it('skips a busy worker tick instead of queuing an additional database connection', async () => {
-      await subscriptions.add(owner, drep);
-      await service.verifyTelegram(
-        update(tokenFrom(await service.beginTelegramLink(owner))),
-      );
-      await service.ingest('delivery-1', event());
-      const runner = db.createQueryRunner();
-      await runner.startTransaction();
-      await runner.query('SELECT pg_advisory_xact_lock(1694, 557)');
-      const fetch = vi
-        .fn()
-        .mockResolvedValue(new Response(JSON.stringify({ ok: true })));
-      vi.stubGlobal('fetch', fetch);
-      try {
-        await service.deliverTelegram();
-        await new AdderNotifications(
-          db,
-          config,
-          runtimeConfig,
-          new VotingCenterNotices(db, config),
-        ).deliverTelegram();
-        expect(fetch).not.toHaveBeenCalled();
-      } finally {
-        await runner.rollbackTransaction();
-        await runner.release();
-      }
-      await service.deliverTelegram();
-      expect(fetch).toHaveBeenCalledTimes(1);
     });
   },
 );

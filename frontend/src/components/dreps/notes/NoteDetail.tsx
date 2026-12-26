@@ -14,6 +14,8 @@ import {
 import { StatePanel } from '@/components/ui/StatePanel';
 import { cx, focusRing } from '@/components/ui/classes';
 import { siteTitle } from '@/lib/brandMetadata';
+import { noteTrail } from '@/lib/pageTrails';
+import { profileTabPath } from '@/lib/profileTabs';
 import {
   getNoteDetail,
   type NoteDetail as DetailResult,
@@ -131,8 +133,7 @@ function NoteReader({
       document.title = siteTitle(t('note'));
     };
   }, [title, t]);
-  const allNotes =
-    returnHref || `/dreps/${encodeURIComponent(author.id)}/notes`;
+  const allNotes = returnHref || profileTabPath(author.id, 'notes');
   const retry = () => {
     setResult(null);
     setAttempt((value) => value + 1);
@@ -239,14 +240,9 @@ function NoteReader({
     >
       <div className="hidden min-w-0 md:block">
         <Breadcrumbs
-          items={[
-            { label: t('home'), href: '/' },
-            { label: t('dreps'), href: '/dreps/list' },
-            {
-              label: author.name,
-              href: `/dreps/${encodeURIComponent(author.id)}`,
-            },
-            { label: t('notes'), href: allNotes },
+          items={noteTrail(
+            t,
+            author,
             {
               label: title,
               sourceLanguage:
@@ -254,7 +250,8 @@ function NoteReader({
                   ? result.note.language
                   : undefined,
             },
-          ]}
+            allNotes,
+          )}
         />
       </div>
       <Link

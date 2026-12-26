@@ -1,8 +1,8 @@
 import { BadRequestException } from '@nestjs/common';
+import { DEFAULT_PERIOD_EPOCHS } from '../upkeep/shared/treasury/treasury-pots';
 import type { EpochPeriod } from './drep-analytics.types';
 
-/** About a year of five-day epochs. */
-export const DEFAULT_PERIOD_EPOCHS = 73;
+export { DEFAULT_PERIOD_EPOCHS };
 export const MAX_PERIOD_EPOCHS = 4096;
 const MAX_EPOCH = 2_147_483_647;
 

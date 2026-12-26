@@ -20,6 +20,7 @@ import {
   OG_DEFAULT_LOCALE,
   type OgLocale,
 } from '../queue';
+import { latestEpoch, sourceApi } from './governance-action';
 
 /**
  * Voter page preview images (#799), drawn to the Penpot board "OG — Voter"
@@ -171,6 +172,7 @@ export function renderVoter(
 /** Where the worker reads public voter records: the backend API. */
 export type VoterReader = {
   record(id: string): Promise<VoterRecord | null>;
+  epoch(): Promise<number>;
 };
 
 const READ_TIMEOUT_MS = 15_000;
@@ -183,6 +185,7 @@ export function backendVoterReader(
   fetcher: typeof fetch = fetch,
 ): VoterReader {
   return {
+    epoch: () => latestEpoch(sourceApi(base, fetcher)),
     async record(id) {
       const root = base()?.replace(/\/$/, '');
       if (!root) throw new Error('OG_SOURCE_API_URL is not configured');
@@ -212,9 +215,13 @@ export function voterType(reader: VoterReader = backendVoterReader()) {
       return (locale) => voterOg(id, record, locale);
     },
     hashInput: (data) => data,
-    // The backend queues a render on a delegation change and sweeps stored
-    // voters each epoch; the minute only collapses a burst into one render.
-    cadence: { throttleMs: VOTER_OG_THROTTLE_MS },
+    cadence: {
+      // The backend queues a render when it serves a changed delegation; the
+      // minute only collapses a burst into one render.
+      throttleMs: VOTER_OG_THROTTLE_MS,
+      // Checked hourly: the stake moves once per epoch, for voters with a stored image.
+      sweep: { pattern: '35 * * * *', epoch: () => reader.epoch() },
+    },
     render: renderVoter,
   });
 }

@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, expect, test, vi } from 'vitest';
 import fixture from '../../../cypress/fixtures/mbo-groups.json';
 import { mboDetailFixture } from '../../../scripts/mbo-detail-fixture.mjs';
@@ -6,6 +7,7 @@ import * as detail from '@/app/[locale]/cardano-mbos-groups/[slug]/page';
 import MboRouteStatus from '@/app/[locale]/mbo-route-status/page';
 import { SiteNotFound } from '@/app/[locale]/not-found';
 import { MboDetailFailure } from '@/components/mbos/MboDetailRecovery';
+import { entityNodeId } from '@/lib/entityStructuredData';
 const lookup = vi.hoisted(() => vi.fn());
 const detailLookup = vi.hoisted(() => vi.fn());
 const ogHash = vi.hoisted(() =>
@@ -36,6 +38,26 @@ beforeEach(() => {
     return detail ? { status: 'ok', detail } : { status: 'not-found' };
   });
 });
+/** Intersect as the API answers once it is paired with an entity. */
+function linkedDetail() {
+  const base = mboDetailFixture('intersect');
+  const { slug, name, kind, kindLabel, identitySource } = base.identity;
+  return {
+    ...base,
+    identity: {
+      variant: 'entity-linked',
+      slug,
+      name,
+      kind,
+      kindLabel,
+      identitySource,
+      entity: {
+        slug: 'intersect-mbo',
+        href: '/cardano-treasury-funded-entities/intersect-mbo',
+      },
+    },
+  };
+}
 async function groupContent(props: Parameters<typeof detail.default>[0]) {
   const page = await detail.default(props);
   const child = page.props.children;
@@ -53,7 +75,12 @@ test('directory replaces the placeholder with its absolute title and a catalogue
   });
   expect(metadata.title).toEqual({ absolute: 'MBOs & Groups · 1694.io' });
   expect(metadata.robots).toEqual({ index: false, follow: true });
-  expect(await directory.default()).toBeTruthy();
+  expect(
+    directory.default({
+      params: Promise.resolve({ locale: 'en' }),
+      searchParams: Promise.resolve({}),
+    }),
+  ).toBeTruthy();
 });
 test('detail renders known identities including PRAGMA and rejects unknown slugs rather than selecting another group', async () => {
   const params = Promise.resolve({ locale: 'en', slug: 'pragma' });
@@ -96,23 +123,7 @@ test('a group linked to an entity shares its stored card; a standalone group kee
     expect.objectContaining({ url: '/og/1694-default.png' }),
   ]);
   expect(ogHash).not.toHaveBeenCalled();
-  const base = mboDetailFixture('intersect');
-  const linked = {
-    ...base,
-    identity: {
-      variant: 'entity-linked',
-      slug: base.identity.slug,
-      name: base.identity.name,
-      kind: base.identity.kind,
-      kindLabel: base.identity.kindLabel,
-      identitySource: base.identity.identitySource,
-      entity: {
-        slug: 'intersect-mbo',
-        href: '/cardano-treasury-funded-entities/intersect-mbo',
-      },
-    },
-  };
-  detailLookup.mockResolvedValue({ status: 'ok', detail: linked });
+  detailLookup.mockResolvedValue({ status: 'ok', detail: linkedDetail() });
   const pending = await detail.generateMetadata({ params });
   expect(ogHash).toHaveBeenCalledWith('funded-entity', 'intersect-mbo', 'en');
   expect(pending.openGraph?.images).toEqual([
@@ -134,6 +145,37 @@ test('a group linked to an entity shares its stored card; a standalone group kee
     card: 'summary_large_image',
     images: [card],
   });
+});
+// The components are mocked away, so what is left is the schema.org markup.
+async function markup(locale = 'en') {
+  const params = Promise.resolve({ locale, slug: 'intersect' });
+  return renderToStaticMarkup(await groupContent({ params }));
+}
+test('a group linked to an entity is the same organisation as the entity page (#827)', async () => {
+  detailLookup.mockResolvedValue({ status: 'ok', detail: linkedDetail() });
+  const script = /^<script type="application\/ld\+json">(.*)<\/script>$/.exec(
+    await markup(),
+  );
+  const graph = JSON.parse(script![1])['@graph'];
+  const id = entityNodeId('intersect-mbo');
+  expect(graph[0].mainEntity).toEqual({ '@id': id });
+  expect(graph[2]).toEqual({
+    '@type': 'Organization',
+    '@id': id,
+    name: 'Intersect',
+  });
+  expect(graph).toHaveLength(3);
+});
+test('a group page that is not indexed or could not be read publishes no markup (#827)', async () => {
+  expect(await markup()).toContain('ld+json');
+  expect(await markup('de')).toBe('');
+  lookup.mockResolvedValue(undefined);
+  expect(await markup()).toBe('');
+  lookup.mockResolvedValue(fixture);
+  detailLookup.mockResolvedValue({ status: 'failed' });
+  const params = Promise.resolve({ locale: 'en', slug: 'intersect' });
+  // The failure notice is the whole page, with no markup beside it.
+  expect((await groupContent({ params })).type).toBe(MboDetailFailure);
 });
 test('detail asks for the cycle in the address once, and only a single value', async () => {
   const params = Promise.resolve({ locale: 'en', slug: 'intersect' });

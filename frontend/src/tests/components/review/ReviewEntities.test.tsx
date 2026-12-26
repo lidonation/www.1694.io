@@ -10,6 +10,8 @@ import {
   reviewEntityDetail as detail,
   linkId,
   actionRef,
+  linkedDRepId,
+  legacyDRepId,
 } from '../../fixtures/reviewEntities';
 vi.mock('@/context/authContext', () => ({
   useAuth: () => ({
@@ -78,7 +80,7 @@ test('look-up has search and the five columns; search resets pagination', async 
     ).toBe(true),
   );
 });
-test.each(['revoke', 'remove', 'untie'] as const)(
+test.each(['revoke', 'remove', 'untie', 'unlink'] as const)(
   '%s requires a reason, previews it, retains it on failure, then refreshes',
   async (kind) => {
     let saved = false;
@@ -134,6 +136,14 @@ test.each(['revoke', 'remove', 'untie'] as const)(
             },
           ],
         },
+      },
+      unlink: {
+        trigger: 'Unlink',
+        confirm: 'Unlink DRep',
+        done: 'DRep unlinked',
+        heading: 'DReps linked (0)',
+        route: `dreps/${linkedDRepId}/unlink`,
+        changed: { ...detail, dreps: [] },
       },
     };
     const scenario = cases[kind];
@@ -201,6 +211,76 @@ test.each(['revoke', 'remove', 'untie'] as const)(
     );
   },
 );
+test('a DRep is linked only with an ID and an evidence address, and a refusal keeps what was written', async () => {
+  let status = 404;
+  const fetch = api(detail, () =>
+    status === 200 ? Response.json({}) : new Response(null, { status }),
+  );
+  mount('open-ledger-tools');
+  const trigger = await screen.findByRole('button', { name: 'Link a DRep' });
+  fireEvent.click(trigger);
+  const dialog = await screen.findByRole('dialog', {
+    name: 'Link a DRep to Open Ledger Tools',
+  });
+  const field = (name: string) => within(dialog).getByRole('textbox', { name });
+  const save = () =>
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Link DRep' }));
+  const posts = () => fetch.mock.calls.filter(([, i]) => i?.method === 'POST');
+
+  fireEvent.input(field('Address of the source'), {
+    target: { value: 'http://example.test/drep' },
+  });
+  save();
+  expect(posts()).toHaveLength(0);
+  expect(field('DRep ID')).toHaveFocus();
+  for (const name of [
+    'DRep ID',
+    'Address of the source',
+    'What the source says (kept private)',
+  ])
+    expect(field(name)).toHaveAttribute('aria-invalid', 'true');
+  await expectNoAxeViolations(dialog);
+
+  // The Record keeps the CIP-129 form of an older spelling, and so does its preview.
+  fireEvent.input(field('DRep ID'), { target: { value: legacyDRepId } });
+  expect(dialog.querySelector('[data-review-writes]')).toHaveTextContent(
+    `DRep ${linkedDRepId} linked to this entity`,
+  );
+  fireEvent.input(field('DRep ID'), { target: { value: ` ${linkedDRepId} ` } });
+  save();
+  expect(posts()).toHaveLength(0);
+  expect(field('Address of the source')).toHaveFocus();
+  fireEvent.input(field('Address of the source'), {
+    target: { value: 'https://example.test/drep' },
+  });
+  fireEvent.input(field('What the source says (kept private)'), {
+    target: { value: 'Its own site gives this ID' },
+  });
+  expect(dialog.querySelector('[data-review-writes]')).toHaveTextContent(
+    `DRep ${linkedDRepId} linked to this entity`,
+  );
+  save();
+  expect(
+    await within(dialog).findByText(/No DRep with this ID was found/),
+  ).toBeVisible();
+  status = 409;
+  save();
+  expect(
+    await within(dialog).findByText(/already linked to an entity/),
+  ).toBeVisible();
+  expect(field('DRep ID')).toHaveValue(` ${linkedDRepId} `);
+  status = 200;
+  save();
+  expect(await screen.findByText('DRep linked')).toBeVisible();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  const [url, init] = posts().at(-1)!;
+  expect(url).toMatch(/\/entity-review\/entities\/[^/]+\/dreps$/);
+  expect(JSON.parse(String(init?.body))).toEqual({
+    drepId: linkedDRepId,
+    evidenceUrl: 'https://example.test/drep',
+    statement: 'Its own site gives this ID',
+  });
+});
 test('only the last manager gets the warning; Keep returns focus and sends nothing', async () => {
   const fetch = api({
     ...detail,
@@ -344,6 +424,7 @@ test('a saved decision drops every public entity cache, the directory too', asyn
     directory: ['entities-directory', ''],
     profile: ['entity-profile', 'open-ledger-tools'],
     links: ['entity-wallet-links', 'open-ledger-tools', 'public'],
+    drep: ['getSingleDRepKey', linkedDRepId],
     unrelated: ['voters', 'reviewer'],
   };
   for (const key of Object.values(keys)) client.setQueryData(key, {});
@@ -364,5 +445,6 @@ test('a saved decision drops every public entity cache, the directory too', asyn
   expect(invalidated(keys.directory)).toBe(true);
   expect(invalidated(keys.profile)).toBe(true);
   expect(invalidated(keys.links)).toBe(true);
+  expect(invalidated(keys.drep)).toBe(true);
   expect(invalidated(keys.unrelated)).toBe(false);
 });

@@ -111,6 +111,11 @@
   ::file-selector-button {
     border-color: var(--color-gray-200, currentcolor);
   }
+
+  /* One long word, such as a German compound, must not widen the page. */
+  h1 {
+    overflow-wrap: anywhere;
+  }
 }
 
 html {

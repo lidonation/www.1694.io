@@ -1,4 +1,4 @@
-import { test, expect } from 'vitest';
+import { test, expect, vi } from 'vitest';
 import React from 'react';
 import { act, render, renderHook, screen } from '@testing-library/react';
 import { useScreenDimension } from '@/hooks/useScreenDimension';
@@ -8,28 +8,32 @@ import {
   useGlobalNotifications,
 } from '@/context/globalNotificationContext';
 
-function resizeTo(width: number) {
-  Object.defineProperty(window, 'innerWidth', {
-    value: width,
-    configurable: true,
-  });
-  window.dispatchEvent(new Event('resize'));
+let width = 1280;
+const listeners = new Set<() => void>();
+function resizeTo(next: number) {
+  width = next;
+  listeners.forEach((notify) => notify());
 }
 
-test('screen dimensions follow window resizes', () => {
-  resizeTo(1280);
+test('screen dimensions follow window resizes without reading the layout', () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    get matches() {
+      return width < Number(/width < (\d+)px/.exec(query)![1]);
+    },
+    addEventListener: (_: string, notify: () => void) => listeners.add(notify),
+    removeEventListener: (_: string, notify: () => void) =>
+      listeners.delete(notify),
+  }));
+  const innerWidth = vi.spyOn(window, 'innerWidth', 'get');
   const { result } = renderHook(() => useScreenDimension());
-  expect(result.current).toEqual({
-    screenWidth: 1280,
-    isMobile: false,
-    pagePadding: 8,
-  });
+  expect(result.current).toEqual({ isMobile: false, isDesktop: true });
+  act(() => resizeTo(800));
+  expect(result.current).toEqual({ isMobile: false, isDesktop: false });
   act(() => resizeTo(500));
-  expect(result.current).toEqual({
-    screenWidth: 500,
-    isMobile: true,
-    pagePadding: 2,
-  });
+  expect(result.current).toEqual({ isMobile: true, isDesktop: false });
+  expect(innerWidth).not.toHaveBeenCalled();
+  innerWidth.mockRestore();
+  vi.unstubAllGlobals();
 });
 
 test('useIsClient is true once rendered in the browser', () => {

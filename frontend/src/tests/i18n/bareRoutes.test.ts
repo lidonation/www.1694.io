@@ -1,8 +1,13 @@
+import { bech32 } from 'bech32';
 import { localeRouteRoots } from '../localeRouteRoots';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { bareRoutePatterns, isBarePagePath } from '@/i18n/bareRoutes';
+import {
+  bareCanonicalPath,
+  bareRoutePatterns,
+  isBarePagePath,
+} from '@/i18n/bareRoutes';
 
 // Production page files (next.config pageExtensions without dev.tsx).
 const pageFile = /^page\.(tsx|ts|jsx|js)$/;
@@ -18,6 +23,14 @@ function pages(directory: string, prefix = ''): string[] {
     return pageFile.test(entry.name) ? [prefix || '/'] : [];
   });
 }
+
+const credential = Buffer.alloc(28, 1);
+const drep = bech32.encode('drep', bech32.toWords(credential), 200);
+const cip129 = bech32.encode(
+  'drep',
+  bech32.toWords(Buffer.concat([Buffer.from([0x22]), credential])),
+  200,
+);
 
 describe('bare page route contract', () => {
   test('covers exactly production locale pages, except the missing-route catch-all', () => {
@@ -86,5 +99,56 @@ describe('bare page route contract', () => {
     '/voting-center/connect/openrouter/extra',
   ])('rejects unknown path %s', (path) => {
     expect(isBarePagePath(path)).toBe(false);
+  });
+  test.each([
+    ['/', '', '/'],
+    ['/dreps/', '', '/dreps'],
+    [`/dreps/${drep}/votes`, '?page=2', `/dreps/${drep}/votes`],
+    // Every form of a DRep ID names the one address its profile does.
+    [`/dreps/${credential.toString('hex')}`, '', `/dreps/${drep}`],
+    [`/dreps/${cip129}/notes`, '', `/dreps/${drep}/notes`],
+    ['/dreps/drep_always_abstain', '', '/dreps/drep_always_abstain'],
+    // Tracking parameters select nothing, so the list is still the list.
+    ['/dreps/list', '?utm_source=x&fbclid=y', '/dreps/list'],
+    [
+      '/cardano-governance-proposals/0042',
+      '',
+      '/cardano-governance-proposals/42',
+    ],
+    [
+      '/cardano-governance-proposals/ab%230',
+      '',
+      '/cardano-governance-proposals/ab%230',
+    ],
+    [
+      '/cardano-governance-actions/gov_action1x',
+      '',
+      '/cardano-governance-actions/gov_action1x',
+    ],
+  ])('%s%s stands for %s', (pathname, search, expected) => {
+    expect(bareCanonicalPath(pathname, search)).toBe(expected);
+  });
+  test.each([
+    ['/dreps/register', ''],
+    ['/dreps/notes', ''],
+    [`/dreps/${drep}/settings`, ''],
+    [`/dreps/${drep}/notes/8`, ''],
+    // A sibling page is not a DRep, and an automatic option has no such tabs.
+    ['/dreps/list/votes', ''],
+    ['/dreps/notes/timeline', ''],
+    ['/dreps/drep_always_abstain/votes', ''],
+    ['/dreps/drep_always_no_confidence/notes', ''],
+    ['/voters/stake1x', ''],
+    ['/transactions/ab', ''],
+    ['/review', ''],
+    ['/cardano-governance-actions/gov_action1x/votes', ''],
+    ['/dreps/list', '?s=ada'],
+    ['/dreps/list', '?utm_source=x&s=ada'],
+    // The proxy does not look a bare organisation up, so it may not exist.
+    ['/cardano-treasury-funded-entities/nope', ''],
+    ['/dreps/%ZZ', ''],
+    ['/not-a-route', ''],
+  ])('%s%s has no canonical page', (pathname, search) => {
+    expect(bareCanonicalPath(pathname, search)).toBeNull();
   });
 });

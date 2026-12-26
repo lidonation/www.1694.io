@@ -4,7 +4,25 @@
 
 Everyone with dashboard access sees job data, progress, results and errors. Keep them to counts and internal IDs: never an email address, chat ID, message text, token or key.
 
-To add a queue, follow the [spec](specs/queue-dashboard-alerts.md#adding-a-queue).
+[Recurring jobs](recurring-jobs.md) lists every job, its schedule and what to do when it fails. To add a queue, follow the [spec](specs/queue-dashboard-alerts.md#adding-a-queue).
+
+## Chat messages
+
+Telegram, Discord and Signal each have a queue, and **Signal replies** links accounts. What each count and reason means is in the [spec](specs/810-chat-delivery-queue.md#results). When one fails:
+
+- `could not reach the provider`: the provider, the Signal daemon or the network is down. Messages are tried again by themselves, up to eight times over about 10 minutes. For Signal, see the [runbook](runbooks/signal-notifications.md). For **Browser notifications**, see the [web push runbook](runbooks/web-push-notifications.md).
+- `used the last attempt`: that message waits for its owner to retry it from notification settings. If many fail, check the bot token.
+- `database error <code>`: check Postgres; the next run tries again.
+
+**Notification emails** works the same way ([spec](specs/768-email-notifications.md)). There the provider is Mailtrap: check the [SMTP settings](claim-mail.md) when it cannot be reached.
+
+## Emails
+
+**Entity emails** and **Feedback emails** send mail, and **Feedback contact clean-up** deletes contact details past their date. What each count and reason means is in the [spec](specs/812-mail-queue.md#results). When one fails:
+
+- `could not reach the mail server`: Mailtrap or the network is down, or the sign-in or sender was refused; check the [SMTP settings](claim-mail.md). Entity emails are tried again by themselves for about 18 hours. Feedback emails are not: the person can ask for another confirmation, but a missed status update stays missed.
+- `given up on`: the server turned the message down on its last attempt, or an entity email has no usable address or text. Look at `last_failure_code` in `entity_messages`.
+- `database error <code>`: check Postgres; the next run tries again.
 
 ## Metrics
 

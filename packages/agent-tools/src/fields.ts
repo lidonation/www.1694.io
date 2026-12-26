@@ -1,0 +1,81 @@
+import { z } from 'zod';
+
+/** Canonical address of the 1694.io page that shows the result. */
+export const pageUrlSchema = z.url().describe('The page on 1694.io.');
+
+/** An ada amount. The field that carries it ends in "Ada". */
+export const adaAmountSchema = z
+  .string()
+  .regex(/^-?\d+(\.\d{1,6})?$/)
+  .describe('Ada, as a decimal string.');
+
+/** For response schemas: reads a lovelace amount as an ada decimal string. */
+export const lovelaceAsAda = z
+  .union([z.string().regex(/^-?\d+$/), z.int()])
+  .transform((value) => {
+    const lovelace = BigInt(value).toString();
+    const digits = lovelace.replace('-', '').padStart(7, '0');
+    const fraction = digits.slice(-6).replace(/0+$/, '');
+    return `${lovelace.startsWith('-') ? '-' : ''}${digits.slice(0, -6)}${
+      fraction && `.${fraction}`
+    }`;
+  });
+
+const optionalText = z.string().nullable().default(null);
+
+/**
+ * Response fields `drepName` needs. A directory row says that a name is
+ * unverified in `metadataStatus`, a profile in `unverified_name`.
+ */
+export const drepNameSource = {
+  given_name: optionalText,
+  unverified_name: optionalText,
+  metadataStatus: optionalText,
+};
+
+/** Output fields for a DRep's name; fill them with `drepName`. */
+export const drepNameShape = {
+  name: z.string().nullable().describe('Null when the DRep has no known name.'),
+  verified: z
+    .boolean()
+    .optional()
+    .describe('False when the name does not match the on-chain metadata.'),
+};
+
+/** The name of a DRep, under the unverified DRep names policy. */
+export function drepName(
+  row: Record<keyof typeof drepNameSource, string | null>,
+): {
+  name: string | null;
+  verified?: boolean;
+} {
+  const given = row.given_name?.trim();
+  if (given)
+    return { name: given, verified: row.metadataStatus !== 'unverified' };
+  const unverified = row.unverified_name?.trim();
+  return unverified ? { name: unverified, verified: false } : { name: null };
+}
+
+/** Output fields for text that may be cut; fill them with `cutText`. */
+export const cutTextSchema = z.object({
+  text: z.string(),
+  cut: z.boolean().describe('True when the page has more of this text.'),
+});
+
+/**
+ * Shortens text to at most `limit` characters and says whether it did. Quotes
+ * and line breaks take two characters of the result, so leave room for them.
+ */
+export function cutText(
+  text: string,
+  limit: number,
+): z.output<typeof cutTextSchema> {
+  if (text.length <= limit) return { text, cut: false };
+  if (limit < 1) return { text: '', cut: true };
+  // The second pattern drops half of a character pair, such as an emoji.
+  const kept = text
+    .slice(0, limit - 1)
+    .replace(/[\uD800-\uDBFF]$/, '')
+    .trimEnd();
+  return { text: `${kept}…`, cut: true };
+}

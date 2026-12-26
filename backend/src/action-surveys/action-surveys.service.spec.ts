@@ -1,6 +1,5 @@
 import type { ConfigService } from '@nestjs/config';
 import { expect, test, vi } from 'vitest';
-import type { CardanoSignerService } from '../auth/cardano-signer.service';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { GatewayActions } from '../governance/gateway-actions';
 import { ActionSurveysService } from './action-surveys.service';
@@ -22,7 +21,6 @@ test('public reads share one chain-tip lookup instead of one per request', async
     gateway,
     {} as GatewaySurveys,
     { get: () => undefined } as unknown as ConfigService,
-    {} as CardanoSignerService,
   );
   await expect(service.read(ref)).rejects.toThrow('provider down');
   await Promise.all(
@@ -41,7 +39,6 @@ test('the cached tip serves its slot without another chain lookup', async () => 
     gateway,
     {} as GatewaySurveys,
     { get: () => undefined } as unknown as ConfigService,
-    {} as CardanoSignerService,
   );
   await expect(service.currentEpoch()).resolves.toBe(5);
   await expect(service.currentSlot()).resolves.toBe(10);
@@ -73,7 +70,6 @@ test('a batch reads surveys only for the open actions it names', async () => {
       details: () => Promise.resolve(new Map()),
     } as unknown as GatewaySurveys,
     { get: () => undefined } as unknown as ConfigService,
-    {} as CardanoSignerService,
   );
   const picked = await service.openAmong(
     5,
@@ -90,7 +86,6 @@ test('the platform key is read from config once', () => {
     gateway,
     {} as GatewaySurveys,
     { get } as unknown as ConfigService,
-    {} as CardanoSignerService,
   );
   expect(service.source().owner).toBeNull();
   expect(service.source().owner).toBeNull();

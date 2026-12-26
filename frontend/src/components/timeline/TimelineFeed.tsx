@@ -756,7 +756,9 @@ function TimelineFeedSession({
               {t.rich('unplaced', {
                 count: unplacedCount,
                 link: (chunks) => (
-                  <Link href={profileTabPath(drepId, 'votes')}>{chunks}</Link>
+                  <Link inline href={profileTabPath(drepId, 'votes')}>
+                    {chunks}
+                  </Link>
                 ),
               })}
             </p>

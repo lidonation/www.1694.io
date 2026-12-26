@@ -1,4 +1,3 @@
-import { EntityMessageDelivery } from './entity-messages/entity-message-delivery.service';
 import { EntityDetailsModule } from './entity-details/entity-details.module';
 import { DonorNamesModule } from './donor-names/donor-names.module';
 import { OgImagesModule } from './og-images/og-images.module';
@@ -21,7 +20,6 @@ import { HealthzModule } from './healthz/healthz.module';
 import { AuthModule } from './auth/auth.module';
 import { VotingCenterFeesModule } from './voting-center-fees/voting-center-fees.module';
 import { ActionSurveysModule } from './action-surveys/action-surveys.module';
-import { PlatformInputLocksModule } from './voting-center-fees/platform-input-locks';
 import { VotingCenterModule } from './voting-center/voting-center.module';
 import { VoterModule } from './voter/voter.module';
 import { CommentsModule } from './comments/comments.module';
@@ -31,9 +29,6 @@ import { GovernanceActionsModule } from './governance-actions/governance-actions
 import { ConstitutionModule } from './constitution/constitution.module';
 import { MiscellaneousModule } from './miscellaneous/miscellaneous.module';
 import { NotificationsModule } from './notifications/notifications.module';
-import { GovernanceActionNoticesModule } from './governance-action-notices/governance-action-notices.module';
-import { DRepDelegationNoticesModule } from './drep-delegation-notices/drep-delegation-notices.module';
-import { DelegatedDrepVoteNoticesModule } from './delegated-drep-vote-notices/delegated-drep-vote-notices.module';
 import { BlockfrostModule } from './blockfrost/blockfrost.module';
 import { ActionsProposalsModule } from './actions-proposals/actions-proposals.module';
 import { MetricsModule } from './proposal-metrics/metrics-module';
@@ -96,7 +91,6 @@ import { HandleModule } from './handles/handle.module';
     AttachmentModule,
     HealthzModule,
     AuthModule,
-    PlatformInputLocksModule,
     VotingCenterFeesModule,
     ActionSurveysModule,
     VotingCenterModule,
@@ -108,9 +102,6 @@ import { HandleModule } from './handles/handle.module';
     ConstitutionModule,
     MiscellaneousModule,
     NotificationsModule,
-    GovernanceActionNoticesModule,
-    DRepDelegationNoticesModule,
-    DelegatedDrepVoteNoticesModule,
     BlockfrostModule,
     IpfsModule,
     ActionsProposalsModule,
@@ -118,6 +109,6 @@ import { HandleModule } from './handles/handle.module';
     QueueModule,
   ],
   controllers: [],
-  providers: [EntityMessageDelivery],
+  providers: [],
 })
 export class AppModule {}

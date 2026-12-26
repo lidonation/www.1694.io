@@ -41,11 +41,6 @@ const privateEntityPages: ReadonlySet<EntityRoutePage> = new Set([
   'claim',
   'dispute',
 ]);
-// Claim and dispute are forms about a profile: their trail links back to it.
-const entityFormPages: ReadonlySet<EntityRoutePage> = new Set([
-  'claim',
-  'dispute',
-]);
 
 export function isIndexableEntityPage(page: EntityRoutePage) {
   return !privateEntityPages.has(page);
@@ -57,10 +52,8 @@ export function isEntitySlug(slug: string) {
 
 export function entityPath(slug: string, page: EntityRoutePage = 'profile') {
   if (!isEntitySlug(slug)) throw new Error('Invalid entity slug');
-  return `${entityDirectoryPath}/${slug}${page === 'profile' ? '' : `/${page}`}`;
+  return `${entityDirectoryPath}/${slug}${page === 'profile' ? '' : `/${page}`}` as const;
 }
-
-type Breadcrumb = { label: string; href?: string };
 
 export function entityPageFrame(
   entity?: { slug: string; name: string },
@@ -74,19 +67,5 @@ export function entityPageFrame(
     title: { absolute: title },
     robots: { index: isIndexableEntityPage(page), follow: true },
   };
-  const breadcrumbs: Breadcrumb[] = [{ label: 'Home', href: '/' }];
-  if (!entity) {
-    breadcrumbs.push({ label: 'Cardano Entities' });
-    return { metadata, breadcrumbs };
-  }
-  breadcrumbs.push({ label: 'Cardano Entities', href: entityDirectoryPath });
-  if (entityFormPages.has(page)) {
-    breadcrumbs.push(
-      { label: entity.name, href: entityPath(entity.slug) },
-      { label: pageLabels[page] },
-    );
-  } else {
-    breadcrumbs.push({ label: entity.name });
-  }
-  return { metadata, breadcrumbs };
+  return { metadata };
 }

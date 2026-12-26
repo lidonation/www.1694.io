@@ -7,12 +7,14 @@ import { AppContextProvider } from '@/context/context';
 import { IntlProvider } from '@/components/providers/IntlProvider';
 import { pickClientMessages, shellNamespaces } from '@/i18n/clientMessages';
 import { getMessages, setRequestLocale } from 'next-intl/server';
-import { getFontVariables } from '@/assets/fonts';
+import { baseFontVariables } from '@/assets/fonts/base';
+import { LocaleFonts } from '@/assets/fonts/LocaleFonts';
 import { notFound } from 'next/navigation';
 import '@/assets/styles/globals.css';
 import { AppThemeProvider } from '@/components/providers/AppThemeProvider';
 import { SettingsProvider } from '@/components/providers/SettingsProvider';
 import { ThemeInitScript } from '@/components/providers/ThemeInitScript';
+import { BrowserAgentTools } from '@/components/providers/BrowserAgentTools';
 import { PublicEnvScript } from '@/components/providers/PublicEnvScript';
 import { brandMetadata, siteName, siteTitle } from '@/lib/brandMetadata';
 import { defaultOgMetadata, publicOrigin } from '@/lib/publicMetadata';
@@ -47,8 +49,6 @@ async function RootLayout({ children, params }) {
   setRequestLocale(locale);
   if (!isLocale(locale)) notFound();
 
-  const fontVariables = await getFontVariables(locale);
-
   const messages = pickClientMessages(
     await getMessages({ locale }),
     shellNamespaces,
@@ -56,7 +56,7 @@ async function RootLayout({ children, params }) {
 
   return (
     // Set the document language
-    <html lang={locale} className={fontVariables} suppressHydrationWarning>
+    <html lang={locale} className={baseFontVariables} suppressHydrationWarning>
       <head>
         <PublicEnvScript />
         <meta name="emotion-insertion-point" content="" />
@@ -65,6 +65,7 @@ async function RootLayout({ children, params }) {
       </head>
       {/* Apply font class and suppress hydration warning. */}
       <body suppressHydrationWarning={true}>
+        <LocaleFonts locale={locale} />
         <SettingsProvider>
           <IntlProvider locale={locale} messages={messages} timeZone="UTC">
             <AppRouterCacheProvider>
@@ -76,6 +77,7 @@ async function RootLayout({ children, params }) {
                     </SiteDisplayProvider>
                   </UnsavedChangesProvider>
                   <ClientAnalyticsWrapper />
+                  <BrowserAgentTools locale={locale} />
                 </AppContextProvider>
               </AppThemeProvider>
             </AppRouterCacheProvider>

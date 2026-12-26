@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { NotificationsService } from './notifications.service';
 import { NotificationsController } from './notifications.controller';
-import { ScheduleModule } from '@nestjs/schedule';
 import { BlockfrostModule } from 'src/blockfrost/blockfrost.module';
 import { GatewayActionsModule } from 'src/governance/gateway-actions.module';
 
@@ -14,7 +13,8 @@ import { VoterModule } from '../voter/voter.module';
 import { NotificationPreferences } from './notification-preferences';
 import { NotificationPreferencesController } from './notification-preferences.controller';
 import { AdderNotifications } from './adder-notifications';
-import { VoteLabels } from './vote-labels';
+import { EmailNotificationsController } from './email-notifications.controller';
+import { PushNotificationsController } from './push-notifications.controller';
 import {
   AdderNotificationsController,
   NotificationDiscordController,
@@ -22,13 +22,7 @@ import {
 } from './adder-notifications.controller';
 
 @Module({
-  imports: [
-    ScheduleModule.forRoot(),
-    AuthModule,
-    BlockfrostModule,
-    GatewayActionsModule,
-    VoterModule,
-  ],
+  imports: [AuthModule, BlockfrostModule, GatewayActionsModule, VoterModule],
   controllers: [
     NotificationsController,
     VotingCenterNoticesController,
@@ -36,6 +30,8 @@ import {
     NotificationPreferencesController,
     AdderNotificationsController,
     NotificationDiscordController,
+    EmailNotificationsController,
+    PushNotificationsController,
     ...chatChannelControllers,
   ],
   providers: [
@@ -44,7 +40,6 @@ import {
     NotificationSubscriptions,
     NotificationPreferences,
     AdderNotifications,
-    VoteLabels,
   ],
   exports: [VotingCenterNotices],
 })

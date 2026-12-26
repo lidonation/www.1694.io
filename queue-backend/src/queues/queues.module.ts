@@ -4,8 +4,8 @@ import { Global, Inject, Module, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DiscoveryModule } from '@nestjs/core';
 import type { Queue } from 'bullmq';
-import Redis from 'ioredis';
-import { redisConnection } from '../common/redis-connection';
+import type Redis from 'ioredis';
+import { failFastRedis } from '../common/fail-fast-redis';
 import { QueueBoardAdapter } from './queue-board.adapter';
 import { QUEUE_LIST } from './queue-list';
 import { ALL_QUEUES, QueueMetricsController } from './queue-metrics';
@@ -36,16 +36,10 @@ const queues = BullModule.registerQueue(...names.map((name) => ({ name })));
     {
       provide: RECURRING_RUNS_REDIS,
       inject: [ConfigService],
-      useFactory: (config: ConfigService) =>
-        new Redis({
-          ...redisConnection(config),
-          lazyConnect: true,
-          maxRetriesPerRequest: 1,
-          // Each command reports its own failure.
-        }).on('error', () => undefined),
+      useFactory: (config: ConfigService) => failFastRedis(config),
     },
   ],
-  exports: [queues, ALL_QUEUES, RecurringRuns],
+  exports: [queues, ALL_QUEUES, RecurringRuns, RECURRING_RUNS_REDIS],
 })
 export class QueuesModule implements OnModuleDestroy {
   constructor(@Inject(RECURRING_RUNS_REDIS) private readonly redis: Redis) {}

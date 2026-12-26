@@ -1,12 +1,17 @@
 import { isoDate } from '../governance-actions/governance-action-freshness';
 import { canonicalActionId } from '../proposals/proposal-votes.service';
-import { indexedConstitution } from './constitution-source';
+import {
+  indexedConstitution,
+  interimConstitution,
+} from '../upkeep/shared/constitution/constitution-anchors';
 import type {
   ConstitutionHistory,
   ConstitutionNetwork,
   ConstitutionVersion,
   LedgerConstitution,
 } from './constitution.types';
+
+export { interimConstitution };
 
 export interface IndexedConstitutionAction {
   tx_hash: string;
@@ -21,15 +26,6 @@ export interface IndexedConstitutionAction {
   governance_description: unknown;
 }
 
-// Both official Conway genesis files currently contain the same constitution.
-export const interimConstitution: LedgerConstitution = {
-  anchor: {
-    url: 'ipfs://bafkreifnwj6zpu3ixa4siz2lndqybyc5wnnt3jkwyutci4e2tmbnj3xrdm',
-    hash: 'ca41a91f399259bcefe57f9858e91f6d00e1a38d6d9c63d4052914ea7bd70cb2',
-  },
-  guardrailsScriptHash:
-    'fa24fb305126805cf2164c161d852a0e7330cf988f1fe558cf7d4a64',
-};
 const genesisEpoch: Record<ConstitutionNetwork, number> = {
   mainnet: 507,
   preview: 646,

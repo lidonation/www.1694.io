@@ -12,7 +12,7 @@ Call `VotingCenterNotices.accept` with trusted event facts. Feed it in source or
 
 - Indexing and the final-epoch reminder are produced by [governance action notices](governance-action-notices.md), from the gateway's open actions and the registry of verified recipients in `notification_recipient`; it also adds a final-day reminder and tells delegators once an action's Stakeholder survey can be answered.
 - Vote delivery needs vote transaction/block identity, delegation and counted responses as of the vote slot, and upstream rollback delivery. The legacy hourly implementation is unchanged and is not an authoritative producer on the release branch.
-- Reply delivery needs the maintained CIP-179 response reader to restrict previews to current delegators who answered. This producer must also hide or remove persisted previews when a reply is removed before enabling it.
+- Replies are produced by [DRep reply notices](773-drep-reply-notices.md), for current delegators with a counted answer. Removing a reply also removes its notices, read or not.
 - Moderation needs the report/hide and appeal producers and their real IDs from #586; the release quota tables have no moderation outcomes.
 
 The legacy numeric-ID inbox cannot access namespaced governance rows. Keyed rows are not purged by the legacy hourly 90-day deletion; removing a dedupe key on a timer would allow old replay to recreate a notice. A future producer with durable checkpoints can specify safe retention for event receipts and add inbox pagination before enabling high-volume delivery. Until then the inbox returns the newest 100 notices (`INBOX_LIMIT`), unread first.

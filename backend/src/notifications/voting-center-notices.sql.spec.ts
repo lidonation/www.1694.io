@@ -1,4 +1,3 @@
-import { PlatformInputLocks } from '../voting-center-fees/platform-input-locks';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
@@ -13,6 +12,8 @@ import { AdderNotifications1797001007000 } from '../migrations/1797001007000-Add
 import { DelegatedDrepVoteNotices1797001104000 } from '../migrations/1797001104000-DelegatedDrepVoteNotices';
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
 import { SignalNotifications1797001107000 } from '../migrations/1797001107000-SignalNotifications';
+import { EmailNotifications1798092000000 } from '../migrations/1798092000000-EmailNotifications';
+import { PushNotifications1798100769000 } from '../migrations/1798100769000-PushNotifications';
 import { NotificationLanguage1797100001000 } from '../migrations/1797100001000-NotificationLanguage';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { VotingCenterNotices1796426000000 } from '../migrations/1796426000000-VotingCenterNotices';
@@ -31,7 +32,7 @@ const db = new DataSource({
   extra: { options: `-c search_path=${schema}` },
 });
 const notices = new VotingCenterNotices(db, new ConfigService());
-const fees = new FeeStore(db, notices, new PlatformInputLocks());
+const fees = new FeeStore(db, notices);
 const at = new Date('2026-12-07T12:31:00Z');
 const user = {
   role: 'delegator',
@@ -78,6 +79,8 @@ beforeAll(async () => {
     await new DiscordNotifications1797001016754().up(runner);
     await new GovernanceActionNotices1797001101000().up(runner);
     await new SignalNotifications1797001107000().up(runner);
+    await new EmailNotifications1798092000000().up(runner);
+    await new PushNotifications1798100769000().up(runner);
     await new NotificationLanguage1797100001000().up(runner);
   } finally {
     await runner.release();

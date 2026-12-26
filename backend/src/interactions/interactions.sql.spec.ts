@@ -411,18 +411,13 @@ describe.skipIf(!process.env.INTERACTIONS_TEST_DATABASE_URL)(
       ).rejects.toMatchObject({ status: 404 });
       expect(await rows('SELECT * FROM comment')).toHaveLength(2);
     });
-    it('revives a soft-removed reaction and expires stale quota events', async () => {
+    it('revives a soft-removed reaction', async () => {
       await service.addReaction(1, 'note', 'like', 'stake2');
       await db.query(`UPDATE reaction SET "deletedAt"=now()`);
       await service.addReaction(1, 'note', 'like', 'stake2');
       expect(
         await rows('SELECT * FROM reaction WHERE "deletedAt" IS NULL'),
       ).toHaveLength(1);
-      await db.query(
-        `UPDATE interaction_rate_event SET "createdAt"=clock_timestamp()-interval '61 seconds'`,
-      );
-      await service.expireRateEvents();
-      expect(await rows('SELECT * FROM interaction_rate_event')).toEqual([]);
     });
     it('migration rolls down and up', async () => {
       const runner = db.createQueryRunner();

@@ -12,6 +12,7 @@ import { AuthModule } from '../auth/auth.module';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { GatewayActionsModule } from '../governance/gateway-actions.module';
 import { IpfsModule } from '../ipfs/ipfs.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 import { VotingCenterFeesModule } from '../voting-center-fees/voting-center-fees.module';
 import { DrepReplyController } from './drep-reply.controller';
 import { DrepReplyService } from './drep-reply.service';
@@ -45,6 +46,7 @@ import { RationaleAssistService } from './rationale-assist.service';
     IpfsModule,
     BlockfrostModule,
     VotingCenterFeesModule,
+    NotificationsModule,
     GatewayActionsModule,
     AiModule,
     ConstitutionModule,

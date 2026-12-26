@@ -13,6 +13,7 @@ import {
   accountDestinations as account,
   headerDestinations as routes,
 } from '@/components/layout/header.types';
+import { learnTrail } from '@/lib/pageTrails';
 import { useConnectedDRep } from '@/hooks/useConnectedDRep';
 
 const actionKeys = ['1', '2', '3', '4', '5', '6', '7'] as const;
@@ -98,11 +99,7 @@ export default function Page() {
     <div className="py-space-6">
       <Breadcrumbs
         label={t('breadcrumb')}
-        items={[
-          { label: t('home'), href: routes.home },
-          { label: t('learn') },
-          { label: t('title') },
-        ]}
+        items={learnTrail(t('home'), t('learn'), t('title'))}
       />
       <div className="mt-space-5 lg:gap-space-7 relative lg:grid lg:grid-cols-[256px_minmax(0,720px)] min-[96rem]:grid-cols-[minmax(256px,1fr)_720px_minmax(256px,1fr)]">
         <nav

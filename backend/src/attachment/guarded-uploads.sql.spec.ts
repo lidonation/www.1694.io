@@ -49,6 +49,11 @@ import { Readable } from 'node:stream';
 import { randomUUID } from 'node:crypto';
 import { GuardedUploadsService } from './guarded-uploads.service';
 import { PrivateUploadStore } from './private-upload.store';
+import { reconcileBudgetPublications } from '../upkeep/shared/uploads/budget-publications';
+import {
+  deleteQueuedFiles,
+  removeExpiredUploads,
+} from '../upkeep/shared/uploads/upload-cleanup';
 import { UploadAccess } from './upload-access';
 import { GuardedUploads1796151000000 } from '../migrations/1796151000000-GuardedUploads';
 import { UPLOAD_MAX_BYTES, UPLOAD_QUOTA_MESSAGE } from './upload-contract';
@@ -136,6 +141,11 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
       remove: vi.fn(async (key: string) => {
         objects.delete(key);
       }),
+    };
+    /** What the queue's clean-up job runs every minute (#814). */
+    const cleanup = async () => {
+      await removeExpiredUploads(db);
+      return deleteQueuedFiles(db, store);
     };
     const accessReader = (stake?: string) =>
       Promise.resolve({
@@ -629,7 +639,10 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
       await expect(uploads.read(saved.publicId)).rejects.toMatchObject({
         status: 404,
       });
-      await Promise.all([budgetUploads.recover(), budgetUploads.recover()]);
+      await Promise.all([
+        reconcileBudgetPublications(db),
+        reconcileBudgetPublications(db),
+      ]);
       expect((await uploads.read(saved.publicId)).id).toBe(saved.id);
       expect(
         await budgetUploads.remember(verified, 'stake2', 'https://api.1694.io'),
@@ -642,13 +655,13 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
       await db.query(
         `UPDATE attachment SET "createdAt"=clock_timestamp()-interval '23 hours'`,
       );
-      await uploads.cleanup();
+      await cleanup();
       expect(await rows('SELECT id FROM attachment')).toHaveLength(2);
       await db.query(
         `UPDATE attachment SET "createdAt"=clock_timestamp()-interval '24 hours'`,
       );
       await publish(`![x](${old.url})`, '11');
-      await uploads.cleanup();
+      await cleanup();
       expect(await rows('SELECT id FROM attachment')).toEqual([
         { id: bound.id },
       ]);
@@ -840,17 +853,17 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
       await db.query(
         `UPDATE attachment SET "createdAt"=now()-interval '23 hours'`,
       );
-      await uploads.cleanup();
+      await cleanup();
       expect((await rows('SELECT * FROM attachment')).length).toBe(1);
       await db.query(
         `UPDATE attachment SET "createdAt"=now()-interval '24 hours'`,
       );
       store.remove.mockRejectedValueOnce(new Error('offline'));
-      await uploads.cleanup();
+      await cleanup();
       expect((await rows('SELECT * FROM attachment')).length).toBe(0);
       expect(objects.size).toBe(1);
       expect((await rows('SELECT * FROM upload_object_delete')).length).toBe(1);
-      await uploads.cleanup();
+      await cleanup();
       expect(objects.size).toBe(0);
       expect(await rows('SELECT * FROM upload_object_delete')).toEqual([]);
       await expect(uploads.read(a.publicId, 'stake1')).rejects.toMatchObject({
@@ -881,7 +894,7 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
       await db.query(
         `UPDATE attachment SET "createdAt"=now()-interval '48 hours'`,
       );
-      await uploads.cleanup();
+      await cleanup();
       expect((await rows('SELECT * FROM attachment')).length).toBe(2);
     });
     it('authenticates both upload routes before reading multipart bytes; expired/forged sessions cannot upload', async () => {
@@ -965,7 +978,7 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
       await db.query(
         `UPDATE attachment SET "createdAt"=now()-interval '48 hours'`,
       );
-      await uploads.cleanup();
+      await cleanup();
       expect(await rows('SELECT id FROM attachment')).toHaveLength(1);
     });
     it('keeps a restricted note file tied to its source when public responses quote its address', async () => {
@@ -995,7 +1008,7 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
         .set('Referer', 'https://1694.io/notes/11')
         .expect(404);
       await db.query('DELETE FROM comment WHERE id=$1', [response.id]);
-      await uploads.cleanup();
+      await cleanup();
       expect((await uploads.read(a.publicId, 'stake2')).id).toBe(a.id);
     });
     it('ties a response image once to its uploader and target note and returns only its tied ids', async () => {
@@ -1039,13 +1052,13 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
         [4, []],
       ]);
       await db.query('DELETE FROM comment WHERE id=4');
-      await uploads.cleanup();
+      await cleanup();
       expect((await uploads.read(a.publicId, 'stake1')).id).toBe(a.id);
       await expect(uploads.read(a.publicId, 'stake3')).rejects.toMatchObject({
         status: 404,
       });
       await db.query('DELETE FROM comment WHERE id=3');
-      await uploads.cleanup();
+      await cleanup();
       expect(objects.size).toBe(0);
     });
     it('does not retain an untied upload just because another response quotes it', async () => {
@@ -1060,7 +1073,7 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
       await db.query(
         `UPDATE attachment SET "createdAt"=now()-interval '24 hours'`,
       );
-      await uploads.cleanup();
+      await cleanup();
       expect(objects.size).toBe(0);
     });
     it('releases the unused-byte quota after a valid response tie and removes objects with the note', async () => {
@@ -1081,7 +1094,7 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
         upload('stake2', { kind: 'response', noteId: 11 }, six),
       ).resolves.toHaveProperty('id');
       await db.query('DELETE FROM note WHERE id=11');
-      await uploads.cleanup();
+      await cleanup();
       expect(objects.size).toBe(0);
     });
     it('moves legacy bytes idempotently without rewriting addresses or deleting orphan files', async () => {
@@ -1166,7 +1179,7 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
         .set('Cookie', cookie(2))
         .send({ id: responseId, voter: 'stake3' })
         .expect(201);
-      await uploads.cleanup();
+      await cleanup();
       expect(objects.size).toBe(0);
     });
     it('reports the legacy migration counts including zero and never infers ties from text', async () => {

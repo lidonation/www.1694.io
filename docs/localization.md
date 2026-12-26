@@ -13,8 +13,14 @@ Next proxy. Locale prefixes stay unchanged and always win. Locale detection and
 locale cookies are disabled in next-intl, including its navigation helpers.
 
 A known bare page address receives a small, private, noncached language chooser
-from `src/proxy.js`. Its **200 GET response is explicitly non-indexable**, with
-both `X-Robots-Tag: noindex, follow` and `<meta name="robots" content="noindex, follow">`.
+from `src/proxy.js`. When the English page is public and indexable, the 200 GET
+response carries `<link rel="canonical">` to that page and no noindex, so links to
+bare addresses count for it. `indexableBareRoutes` in `src/i18n/bareRoutes.ts`
+lists those pages. The canonical drops the query and uses the page's own form of a
+DRep or proposal ID. Lists where the query selects other content stay noindex when
+they have one, apart from campaign tags such as `utm_source`. Every other bare page
+keeps both `X-Robots-Tag: noindex, follow` and
+`<meta name="robots" content="noindex, follow">`.
 HEAD has the same status and headers without a body. This applies to root as well
 as deep paths, equally for browsers and crawlers: no User-Agent sniffing or
 Accept-Language negotiation. Cookies (including `NEXT_LOCALE`) are ignored and
@@ -64,20 +70,21 @@ and neither becomes a chooser. No cookie, authorization or other visitor header
 is forwarded to that public lookup. As for localized profiles, client prefetches
 skip the existence read. Other dynamic entities retain their localized page's
 existing entity validation after language selection; route recognition is not
-proof that a database record exists. Every chooser remains non-indexable.
+proof that a database record exists.
 Localized page handling, direct URLs, legacy localized page redirects, assets
-and APIs are otherwise unchanged. This fix does not add canonical/sitemap policy,
+and APIs are otherwise unchanged. This does not add sitemap policy,
 change locale precedence, make unfinished routes available, or alter deployment.
 
 After deployment, check GET and HEAD for `/`, `/dreps/list?search=a%26b`,
 `/learn/cip-1694`, `/release-audit-does-not-exist`, `/enough` and
 `/dreps/invalid-id`, with and without `NEXT_LOCALE=sw` and
-`Accept-Language: ja-JP`. Valid bare routes must be 200/noindex/no-store;
+`Accept-Language: ja-JP`. Valid bare routes must be 200/no-store, with a canonical
+to the English page when it is public and noindex when it is not;
 missing routes 404/noindex, no Location or Set-Cookie. Then check each explicit
 locale directly and a JS visit with a stored language plus query/fragment.
 A no-JavaScript visit must expose the same-path English link. Run the locale
 Cypress spec below against the production build. Do not block crawling of the
-chooser in robots.txt: crawlers need to see its noindex signal.
+chooser in robots.txt: crawlers need to see its canonical or noindex signal.
 
 ## Messages
 

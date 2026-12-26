@@ -1,20 +1,22 @@
 import { Suspense } from 'react';
+import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
+import { pageGraph } from '@/lib/webpageStructuredData';
+import { getTranslations } from 'next-intl/server';
 import { MboDirectory } from '@/components/mbos/MboDirectory';
 import { getMboGroups } from '@/services/requests/getMboGroups';
 import { mboDirectoryPath, mboPageFrame, mboLocation } from '@/lib/mboRoutes';
 import { publicOrigin } from '@/lib/publicMetadata';
-import { isLocale } from '@/constants/locales';
+import { isLocale, type Locale } from '@/constants/locales';
 import { notFound } from 'next/navigation';
 
 type Props = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
-export async function generateMetadata({ params, searchParams }: Props) {
-  const { locale } = await params;
-  if (!isLocale(locale)) notFound();
+/** Only the unfiltered English directory is indexed, and only once it is read. */
+async function isIndexed(locale: Locale, search: Props['searchParams']) {
   const query = new URLSearchParams();
-  for (const [key, values] of Object.entries(await searchParams)) {
+  for (const [key, values] of Object.entries(await search)) {
     if (Array.isArray(values))
       for (const value of values) query.append(key, value);
     else if (values !== undefined) query.append(key, values);
@@ -23,25 +25,54 @@ export async function generateMetadata({ params, searchParams }: Props) {
   const filtered = Boolean(
     location.state.q || location.state.kind || location.state.role,
   );
+  return locale === 'en' && !filtered && Boolean(await getMboGroups());
+}
+
+export async function generateMetadata({ params, searchParams }: Props) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
   return {
     ...mboPageFrame().metadata,
     alternates: {
       canonical: `${publicOrigin()}/${locale}${mboDirectoryPath}`,
     },
     robots: {
-      index: locale === 'en' && !filtered && Boolean(await getMboGroups()),
+      index: await isIndexed(locale, searchParams),
       follow: true,
     },
   };
 }
-async function DirectoryResults() {
-  return <MboDirectory groups={await getMboGroups()} />;
+async function DirectoryResults({ params, searchParams }: Props) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const [groups, indexable, shell] = await Promise.all([
+    getMboGroups(),
+    isIndexed(locale, searchParams),
+    getTranslations({ locale, namespace: 'shell' }),
+  ]);
+  const labels = { home: shell('home'), title: shell('mbos') };
+  return (
+    <>
+      <WebpageJsonLd
+        data={pageGraph({
+          locale,
+          path: mboDirectoryPath,
+          indexable,
+          name: labels.title,
+          inLanguage: locale,
+          mainEntity: 'none',
+          trail: mboPageFrame(undefined, labels).breadcrumbs,
+        })}
+      />
+      <MboDirectory groups={groups} />
+    </>
+  );
 }
 
-export default function Page() {
+export default function Page(props: Props) {
   return (
     <Suspense fallback={<MboDirectory loading />}>
-      <DirectoryResults />
+      <DirectoryResults {...props} />
     </Suspense>
   );
 }

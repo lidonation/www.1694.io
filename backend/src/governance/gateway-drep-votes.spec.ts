@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { DataSource } from 'typeorm';
+import type { ConfigService } from '@nestjs/config';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { DRepRepository } from 'src/repository/voltaire/dRep.repository';
 
@@ -48,6 +49,7 @@ function setup(payload: unknown = record) {
     {
       getGatewayDrepVotingData: gateway,
     } as unknown as BlockfrostService,
+    { get: vi.fn() } as unknown as ConfigService,
   );
   return { repo, db, gateway };
 }

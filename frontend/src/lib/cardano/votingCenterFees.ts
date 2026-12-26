@@ -31,7 +31,28 @@ export type FeeState = {
     'draft' | 'pending' | 'submitted' | 'confirmed' | 'rejected' | 'expired';
 };
 export type FeeFallback =
-  'sponsorship_limit_reached' | 'sponsorship_unavailable';
+  | 'sponsorship_limit_reached'
+  | 'sponsorship_unavailable'
+  | 'sponsorship_needs_drep';
+
+const NEEDS_DREP = [
+  'not_delegated',
+  'always_abstain',
+  'always_no_confidence',
+  'drep_not_registered',
+  'drep_retired',
+];
+
+/** Why a survey answer has to be self-paid, when paying it yourself helps. */
+export function surveyFeeFallback(
+  { mode, donationAda }: FeeSelection,
+  code: unknown,
+): FeeFallback | undefined {
+  if (mode === 'sponsored' && NEEDS_DREP.some((reason) => reason === code))
+    return 'sponsorship_needs_drep';
+  if (donationAda !== undefined && code === 'sponsorship_unavailable')
+    return code;
+}
 
 // Fee drafts expire 300 slots after they are built; keep a minute to sign and send.
 export const DRAFT_REVIEW_MS = 240_000;

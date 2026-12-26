@@ -48,7 +48,7 @@ To turn runtime settings off, clear the two backend values in a reviewed rollout
 
 The queue backend runs the same `RuntimeConfigService` from `packages/runtime-config`, so a job injects it and checks `isEnabled(id)` as the backend does, including the outage rules above. The chart gives the queue pods the same source and token as the backend.
 
-A setting also needs its deployment baseline in the queue pods; without it the setting reads as off there and the job does nothing. `ADDER_NOTIFICATIONS_ENABLED` and the `backend_env` switches (such as `ENTITY_MAIL_ENABLED`) already reach them. The analytics, sentiment, turnout and budget archive switches gate API reads and stay on the backend. `COMMUNITY_FEEDBACK_ENABLED` comes with the community feedback Secret. When a job moves, check that its baseline is there.
+A setting also needs its deployment baseline in the queue pods; without it the setting reads as off there and the job does nothing. `ADDER_NOTIFICATIONS_ENABLED` and the `backend_env` switches (such as `ENTITY_MAIL_ENABLED`) already reach them. The analytics, sentiment, turnout and budget archive switches gate API reads and stay on the backend. `COMMUNITY_FEEDBACK_ENABLED` comes from the community feedback Secret; the chart gives the queue pods that switch and the project name, not the bot token (#812). When a job moves, check that its baseline is there.
 
 `/healthz/runtime-config` reports the backend replica that answers. A queue pod logs a change of source state (`Runtime config source unreachable`, then `recovered`).
 
@@ -77,7 +77,7 @@ These six switches narrow the existing deployment eligibility. Only a runtime-co
 | `feedback-intake` — Community | Reject new submissions and stop feedback mail; existing receipts and metrics remain readable. A reservation that has not reached GitLab becomes retryable; reconcile a request already sent rather than writing it again. |
 | `feedback-mail` — Community | Stop adding contacts, recording update hooks and claiming queued mail. An authenticated hook is acknowledged and dropped, so GitLab does not mark it as failing. Unclaimed work can resume if still eligible; confirmation, opt-out and expiry still work. Claims already consumed as the pause takes effect are not replayed; a user may request a new verification under the existing limits. |
 | `translation-intake` — Localization | Reject registration without recording a signup; reviewer metrics stay available. Resume uses the existing username/locale deduplication. |
-| `adder-notifications` — Notifications | Reject authenticated producer events while paused; no new Telegram sends. Keep pending jobs and release a lease that has not started an outbound call. Unsubscribe and unlink remain available. No pause-triggered retry or replay of completed jobs. |
+| `adder-notifications` — Notifications | Reject authenticated producer events while paused; no new chat sends from the queue. Keep pending jobs and release a lease that has not started an outbound call. Unsubscribe and unlink remain available. No pause-triggered retry or replay of completed jobs. |
 | `entity-mail` — Entity registry | Authorized decisions still record their messages in the decision transaction. Stop draining the outbox; resume eligible rows under existing attempts, row locks and delivery policy. |
 | `claim-mail` — Entity registry | Return temporarily unavailable rather than sending confirmation mail. Existing confirmation links work; no replay queue is added. |
 

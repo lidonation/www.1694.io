@@ -291,6 +291,7 @@
       "consumers": [
         "backend/src/community-feedback/community-feedback.service.ts",
         "backend/src/community-feedback/feedback-contact.service.ts",
+        "packages/mail/src/feedback-mail.ts",
         "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
@@ -314,12 +315,13 @@
       ],
       "consumers": [
         "backend/src/community-feedback/feedback-contact.service.ts",
+        "packages/mail/src/feedback-mail.ts",
         "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Off without explicit enable and approved version.",
       "unset": "Missing/empty fails the opt-in or version check.",
-      "timing": "Backend enqueue and delivery",
+      "timing": "Backend enqueue and queue delivery",
       "coupling": "Intake switch, approval version, mail destination and transport.",
       "risk": "Unapproved or duplicate outbound mail.",
       "owner": "Community",
@@ -336,12 +338,12 @@
         "COMMUNITY_FEEDBACK_MAIL_TEXT_APPROVED"
       ],
       "consumers": [
-        "backend/src/community-feedback/feedback-contact.service.ts"
+        "packages/mail/src/feedback-mail.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Off without explicit enable and approved version.",
       "unset": "Missing/empty fails the opt-in or version check.",
-      "timing": "Backend request; env fixed for process lifetime",
+      "timing": "Backend request and queue job; env fixed for process lifetime",
       "coupling": "Intake switch, approval version, mail destination and transport.",
       "risk": "Unapproved or duplicate outbound mail.",
       "owner": "Community",
@@ -381,6 +383,7 @@
       "consumers": [
         "backend/src/notifications/adder-notifications.ts",
         "backend/src/notifications/notification-subscriptions.controller.ts",
+        "queue-backend/src/notifications/chat.workers.ts",
         "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",
@@ -403,13 +406,13 @@
         "ENTITY_MAIL_ENABLED"
       ],
       "consumers": [
-        "backend/src/entity-messages/entity-message-delivery.service.ts",
-        "packages/runtime-config/src/runtime-settings.contract.ts"
+        "packages/runtime-config/src/runtime-settings.contract.ts",
+        "queue-backend/src/mail/entity-message-delivery.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Off unless enable and layout approval are present.",
       "unset": "Unset/empty enable or layout disables; unapproved text is not used.",
-      "timing": "Backend outbox delivery",
+      "timing": "Queue outbox delivery",
       "coupling": "Approval versions and claim mail transport are separate prerequisites.",
       "risk": "Outbound delivery and approved-copy integrity.",
       "owner": "Entity registry",
@@ -427,12 +430,12 @@
         "ENTITY_MAIL_TEXT_APPROVED"
       ],
       "consumers": [
-        "backend/src/entity-messages/entity-message-delivery.service.ts"
+        "queue-backend/src/mail/entity-message-delivery.ts"
       ],
       "scope": "Preview and Mainnet",
       "default": "Off unless enable and layout approval are present.",
       "unset": "Unset/empty enable or layout disables; unapproved text is not used.",
-      "timing": "Backend request; env fixed for process lifetime",
+      "timing": "Queue job; env fixed for process lifetime",
       "coupling": "Approval versions and claim mail transport are separate prerequisites.",
       "risk": "Outbound delivery and approved-copy integrity.",
       "owner": "Entity registry",
@@ -482,24 +485,6 @@
       "decision": "Keep release-approved content and transport mode deployment-managed. Runtime pause must not bypass these prerequisites."
     },
     {
-      "id": "survey-publish",
-      "keys": [
-        "VOTING_CENTER_SURVEY_PUBLISH_ENABLED"
-      ],
-      "consumers": [
-        "backend/src/action-surveys/survey-publisher.ts"
-      ],
-      "scope": "Preview and Mainnet",
-      "default": "Helm and CI false.",
-      "unset": "Off unless exactly true (empty is off at the consumer).",
-      "timing": "Backend request; env fixed for process lifetime",
-      "coupling": "Submission, witness/signing and platform wallet remain separate from admission.",
-      "risk": "On-chain write; fail closed.",
-      "owner": "Voting Center",
-      "disposition": "deploy-managed",
-      "decision": "Deploy-managed: platform-funded on-chain publish needs a separately approved pause, signing and submission design."
-    },
-    {
       "id": "note-key-publication",
       "keys": [
         "VOTING_CENTER_NOTE_KEY_PUBLICATION_ENABLED"
@@ -546,7 +531,9 @@
       ],
       "consumers": [
         "chart/templates/statefulset.signal-cli.yaml",
-        "chart/templates/deployment.backend.yaml"
+        "chart/templates/_notice-env.tpl",
+        "chart/templates/deployment.backend.yaml",
+        "chart/templates/deployment.queue.yaml"
       ],
       "scope": "Preview and Mainnet",
       "default": "CI off in both.",
@@ -627,10 +614,10 @@
       ],
       "consumers": [
         "backend/src/common/validation/env.schema.ts",
-        "backend/src/constitution/constitution-texts.service.ts",
-        "backend/src/drep/metadata-fetcher.ts",
+        "queue-backend/src/upkeep/constitution-texts.ts",
+        "packages/action-surveys/src/metadata-fetcher.ts",
         "backend/src/ipfs/ipfs.service.ts",
-        "backend/src/notifications/voting-center-notices.ts",
+        "packages/governance-core/src/notifications/voting-center-notices.ts",
         "queue-backend/src/blockfrost/blockfrost.service.ts"
       ],
       "scope": "Preview and Mainnet",
@@ -789,13 +776,13 @@
         "ADA_HANDLE_REQUESTS_PER_SECOND"
       ],
       "consumers": [
-        "backend/src/handles/handle-contract.ts",
-        "backend/src/handles/handle-request-queue.ts"
+        "packages/upkeep/src/handles/handle-contract.ts",
+        "packages/upkeep/src/handles/handle-request-queue.ts"
       ],
-      "scope": "API in Preview and Mainnet",
+      "scope": "API and queue in Preview and Mainnet",
       "default": "Handle lookups off; four requests per second when enabled.",
       "unset": "Handle lookups stay off; an unset or empty rate uses four requests per second.",
-      "timing": "API start; invalid values stop startup",
+      "timing": "API and queue start; invalid values stop startup",
       "coupling": "Handle lookups use the configured Cardano network and share one outbound request queue per process.",
       "risk": "A higher rate can exhaust the provider allowance; only the integers 1 through 4 are accepted.",
       "owner": "DRep directory",
@@ -865,16 +852,16 @@
         "NEXT_PUBLIC_TRANSACTION_ATTRIBUTION_MAINNET"
       ],
       "consumers": [
-        "backend/src/common/transaction-attribution.ts",
+        "packages/action-surveys/src/transaction-attribution.ts",
         "frontend/src/lib/cardano/transaction.ts",
         "frontend/scripts/entrypoint.sh",
-        "backend/src/common/transaction-attribution.contract.ts"
+        "packages/action-surveys/src/transaction-attribution.contract.ts"
       ],
-      "scope": "Mainnet backend and frontend transaction builders",
+      "scope": "Mainnet backend, queue and frontend transaction builders",
       "default": "Unset: Mainnet transactions carry no app tag. Preview always tags.",
       "unset": "Off unless exactly true.",
-      "timing": "Backend reads per transaction build; the frontend value is substituted at container start (build_frontend always adds its token; the entrypoint defaults it to false).",
-      "coupling": "Set both keys together so wallet-built (DRep registration, retirement) and backend-built (votes, team votes, surveys) transactions are attributed alike.",
+      "timing": "Backend and queue read per transaction build; the frontend value is substituted at container start (build_frontend always adds its token; the entrypoint defaults it to false).",
+      "coupling": "Set both keys together so wallet-built (DRep registration, retirement) and backend-built (votes, team votes) and queue-built (surveys) transactions are attributed alike.",
       "risk": "Adds 16940 metadata (app and schema version only) to Mainnet transactions, a few bytes of extra fee each.",
       "owner": "Governance transactions",
       "disposition": "deploy-managed",
@@ -982,17 +969,21 @@
         "COMMUNITY_FEEDBACK_MAIL_WEBHOOK_SECRET",
         "COMMUNITY_FEEDBACK_TURNSTILE_SECRET",
         "COMMUNITY_FEEDBACK_TURNSTILE_SITE_KEY",
+        "NOTIFICATION_API_ORIGIN",
         "NOTIFICATION_DISCORD_BOT_TOKEN",
         "NOTIFICATION_DISCORD_CLIENT_ID",
         "NOTIFICATION_DISCORD_CLIENT_SECRET",
         "NOTIFICATION_DISCORD_INVITE_URL",
         "NOTIFICATION_DISCORD_REDIRECT_URI",
+        "NOTIFICATION_EMAIL_SECRET",
+        "NOTIFICATION_EMAIL_WEBHOOK_SECRET",
         "NOTIFICATION_SIGNAL_NUMBER",
         "NOTIFICATION_SIGNAL_RPC_URL",
         "NOTIFICATION_SITE_ORIGIN",
         "NOTIFICATION_TELEGRAM_BOT_TOKEN",
         "NOTIFICATION_TELEGRAM_BOT_USERNAME",
         "NOTIFICATION_TELEGRAM_WEBHOOK_SECRET",
+        "NOTIFICATION_VAPID_PRIVATE_KEY",
         "OPENROUTER_MODEL",
         "OUTPUT_WEBHOOK_PASSWORD",
         "SIGNAL_NUMBER",

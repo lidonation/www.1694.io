@@ -2,7 +2,9 @@ import { HttpService } from '@nestjs/axios';
 import { HttpException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { lastValueFrom } from 'rxjs';
-import { hasGatewayProvenance } from './gateway-provenance';
+import { GatewayClient } from '../governance-core/blockfrost/gateway-client';
+import type { GatewayGovernanceEnvelope } from '../action-surveys/shared/gateway-governance';
+import { hasGatewayProvenance } from '../action-surveys/shared/gateway-provenance';
 import { RequestBudget } from './request-budget';
 import { staged, inBatch, batchAdmission } from './sync-run';
 import { BlockfrostUTXO } from './blockfrost.types';
@@ -30,6 +32,7 @@ export const MAX_ANCHOR_BYTES = 2 * 1024 * 1024;
 export class BlockfrostService {
   private readonly logger = new Logger(BlockfrostService.name);
   private readonly primaryConfig: BlockfrostConfig;
+  private readonly gateway: GatewayClient;
   private readonly ipfsGatewayUrl: string;
 
   constructor(
@@ -67,6 +70,15 @@ export class BlockfrostService {
       url: gatewayUrl.replace(/\/+$/, ''),
       projectId: gatewayProjectId,
     };
+    this.gateway = new GatewayClient(
+      this.primaryConfig,
+      () => this.configService.get<string>('CARDANO_NETWORK'),
+      this.httpService,
+      () => {
+        batchAdmission();
+        return this.budget.acquire(this.budget.scope(), inBatch());
+      },
+    );
     this.ipfsGatewayUrl = this.gatewayBase(
       this.configService.get<string>('IPFS_GATEWAY_URL')?.trim(),
     );
@@ -192,11 +204,60 @@ export class BlockfrostService {
     });
   }
 
-  async getEpochParameters() {
+  async getEpochParameters(epoch?: number) {
     return this.request({
       method: 'GET',
       compatibility: 'item',
-      endpoint: '/epochs/latest/parameters',
+      endpoint: `/epochs/${epoch ?? 'latest'}/parameters`,
+    });
+  }
+
+  async getEpoch(epoch: number) {
+    return this.request({
+      method: 'GET',
+      compatibility: 'item',
+      endpoint: `/epochs/${epoch}`,
+    });
+  }
+
+  readGatewayGovernance<T>(
+    ...args: Parameters<GatewayClient['readGovernance']>
+  ): Promise<GatewayGovernanceEnvelope<T>> {
+    return this.gateway.readGovernance<T>(...args);
+  }
+
+  readGatewayLiveStake(signal?: AbortSignal): Promise<unknown> {
+    return this.gateway.readLiveStake(signal);
+  }
+
+  readGatewayDrepProfile(
+    ...args: Parameters<GatewayClient['readDrepProfile']>
+  ): Promise<unknown> {
+    return this.gateway.readDrepProfile(...args);
+  }
+
+  async getProposal(txHash: string, certIndex: number) {
+    return this.request({
+      method: 'GET',
+      compatibility: 'item',
+      endpoint: `/governance/proposals/${txHash}/${certIndex}`,
+    });
+  }
+
+  async getDRepMetadata(drepId: string) {
+    return this.request({
+      method: 'GET',
+      compatibility: 'item',
+      endpoint: `/governance/dreps/${drepId}/metadata`,
+    });
+  }
+
+  async getScript(scriptHash: string): Promise<{ type: string }> {
+    if (!/^[0-9a-f]{56}$/.test(scriptHash))
+      throw new HttpException('Invalid script hash', 400);
+    return this.request({
+      method: 'GET',
+      endpoint: `/scripts/${scriptHash}`,
     });
   }
 
@@ -243,11 +304,16 @@ export class BlockfrostService {
     });
   }
 
-  async getProposalWithdrawals(txHash: string, certIndex: number, page = 1) {
+  async getProposalWithdrawals(
+    txHash: string,
+    certIndex: number,
+    page = 1,
+    count = 100,
+  ) {
     return this.request<Array<{ stake_address: string; amount: string }>>({
       method: 'GET',
       compatibility: 'list',
-      endpoint: `/governance/proposals/${txHash}/${certIndex}/withdrawals?page=${page}&count=100&order=asc`,
+      endpoint: `/governance/proposals/${txHash}/${certIndex}/withdrawals?page=${page}&count=${count}&order=asc`,
     });
   }
 

@@ -18,14 +18,17 @@ import { FollowedVoteLabels1797001105000 } from '../migrations/1797001105000-Fol
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
 import { SignalNotifications1797001107000 } from '../migrations/1797001107000-SignalNotifications';
+import { EmailNotifications1798092000000 } from '../migrations/1798092000000-EmailNotifications';
+import { PushNotifications1798100769000 } from '../migrations/1798100769000-PushNotifications';
 import { NotificationLanguage1797100001000 } from '../migrations/1797100001000-NotificationLanguage';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { VotingCenterNotices1796426000000 } from '../migrations/1796426000000-VotingCenterNotices';
 import { AdderNotifications } from './adder-notifications';
+import { deliverVote } from './deliver-vote.fixture';
 import { NotificationPreferences } from './notification-preferences';
 import { setNotificationLocale } from './notification-locale';
 import { NotificationSubscriptions } from './notification-subscriptions';
-import { CHAT_MAX_ATTEMPTS } from './notification-lock';
+import { CHAT_MAX_ATTEMPTS } from './shared/notification-lock';
 
 const url = process.env.ADDER_TEST_DATABASE_URL;
 const schema = `test_discord_${randomUUID().replaceAll('-', '')}`;
@@ -56,6 +59,16 @@ const unconfigured = new AdderNotifications(
   runtimeConfig,
   { rollback: async () => {} },
 );
+const ingest = (id: string, input: unknown) =>
+  deliverVote(service, db, new ConfigService(settings), id, input);
+const ingestUnconfigured = (id: string, input: unknown) =>
+  deliverVote(
+    unconfigured,
+    db,
+    new ConfigService({ ADDER_NETWORK_MAGIC: '2' }),
+    id,
+    input,
+  );
 const subscriptions = new NotificationSubscriptions(db);
 const preferences = new NotificationPreferences(db);
 const owner = { role: 'delegator', credential: 'stake1' } as const;
@@ -119,16 +132,6 @@ const stateOf = async (who: typeof owner | typeof other) => {
 };
 const connect = async (who: typeof owner | typeof other = owner) =>
   service.completeDiscordLink(who, 'unitcode', await stateOf(who));
-// The worker shares one database-wide advisory lock with other spec files running in
-// parallel, so a tick can be skipped; retry until the send happened.
-async function deliver(fetch: ReturnType<typeof discordApi>) {
-  const before = fetch.mock.calls.length;
-  for (let tick = 0; tick < 100 && fetch.mock.calls.length === before; tick++) {
-    await service.deliverDiscord();
-    if (fetch.mock.calls.length === before)
-      await new Promise((resolve) => setTimeout(resolve, 20));
-  }
-}
 const jobs = (): Promise<
   { user_id: string; attempts: number; sent_at: Date | null }[]
 > => db.query('SELECT * FROM notification_discord_job ORDER BY id');
@@ -152,6 +155,8 @@ beforeAll(async () => {
     await new DiscordNotifications1797001016754().up(runner);
     await new GovernanceActionNotices1797001101000().up(runner);
     await new SignalNotifications1797001107000().up(runner);
+    await new EmailNotifications1798092000000().up(runner);
+    await new PushNotifications1798100769000().up(runner);
     await new NotificationLanguage1797100001000().up(runner);
   } finally {
     await runner.release();
@@ -173,28 +178,6 @@ afterAll(async () => {
 });
 
 describe.skipIf(!url)('Discord delivery (real PostgreSQL)', () => {
-  it('writes a queued message in the language chosen before it is sent', async () => {
-    discordApi();
-    await connect();
-    await subscriptions.add(owner, drep);
-    await service.ingest('delivery-1', event());
-    await setNotificationLocale(db, owner, 'de');
-    // The hold for a delegator notice about the same vote is covered in chat-delivery.
-    await db.query(
-      'UPDATE notification_adder_vote SET delegators_done_at = now()',
-    );
-    const fetch = discordApi();
-    await deliver(fetch);
-    const body = fetch.mock.calls
-      .map(([, init]) => init?.body)
-      .find((value) => typeof value === 'string' && value.includes('content'));
-    expect(JSON.parse(body as string)).toMatchObject({
-      content: expect.stringMatching(
-        /^\*\*Ein DRep\\, dem du folgst\\, hat abgestimmt\*\*\n.+ hat mit Ja über /u,
-      ),
-    });
-  });
-
   it('builds an identify-only consent URL and stores only a hash of its state', async () => {
     const link = await service.beginDiscordLink(owner);
     const consent = new URL(link.url);
@@ -310,44 +293,23 @@ describe.skipIf(!url)('Discord delivery (real PostgreSQL)', () => {
     );
   });
 
-  it('queues one DM per linked subscriber and sends it without mentions', async () => {
+  it('queues one DM per linked subscriber', async () => {
     discordApi();
     await connect();
     await subscriptions.add(owner, drep);
     await subscriptions.add(other, drep);
-    await service.ingest('delivery-1', event());
-    await service.ingest('delivery-2', event());
+    await ingest('delivery-1', event());
+    await ingest('delivery-2', event());
     expect(await jobs()).toEqual([
       expect.objectContaining({ user_id: user, sent_at: null }),
     ]);
-    const fetch = discordApi();
-    await deliver(fetch);
-    const [channel, message] = fetch.mock.calls;
-    expect(JSON.parse(channel[1]?.body as string)).toEqual({
-      recipient_id: user,
-    });
-    expect(new URL(String(message[0])).pathname).toBe(
-      '/api/v10/channels/323456789012345678/messages',
-    );
-    expect(JSON.parse(message[1]?.body as string)).toEqual({
-      content: expect.stringContaining(`${drep} voted Yes`),
-      allowed_mentions: { parse: [] },
-    });
-    expect(message[1]?.headers).toMatchObject({
-      Authorization: `Bot ${settings.NOTIFICATION_DISCORD_BOT_TOKEN}`,
-    });
-    expect((await jobs())[0].sent_at).not.toBeNull();
   });
 
-  it('backs off a refused DM, parks it, and lets the owner retry it', async () => {
+  it('shows a parked DM as failed and lets the owner retry it', async () => {
     discordApi();
     await connect();
     await subscriptions.add(owner, drep);
-    await service.ingest('delivery-1', event());
-    await deliver(discordApi(user, { send: 403 }));
-    expect(await jobs()).toEqual([
-      expect.objectContaining({ attempts: 1, sent_at: null }),
-    ]);
+    await ingest('delivery-1', event());
     await db.query(
       'UPDATE notification_discord_job SET attempts = $1, next_attempt_at = now()',
       [CHAT_MAX_ATTEMPTS],
@@ -357,19 +319,21 @@ describe.skipIf(!url)('Discord delivery (real PostgreSQL)', () => {
       failed: 1,
     });
     expect(await service.retryDiscord(owner)).toEqual({ retried: 1 });
-    await deliver(discordApi());
-    expect((await jobs())[0].sent_at).not.toBeNull();
+    expect(await service.discordStatus(owner)).toMatchObject({
+      pending: 1,
+      failed: 0,
+    });
   });
 
   it('honours the Discord preference and cancels unsent jobs when it or the link goes', async () => {
     discordApi();
     await connect();
     await subscriptions.add(owner, drep);
-    await service.ingest('delivery-1', event(10));
+    await ingest('delivery-1', event(10));
     expect(await jobs()).toHaveLength(1);
     await preferences.set(owner, 'followed-drep-vote', 'discord', false);
     expect(await jobs()).toEqual([]);
-    await service.ingest('delivery-2', event(11, 1));
+    await ingest('delivery-2', event(11, 1));
     expect(await jobs()).toEqual([]);
     expect(
       (await preferences.list(owner)).find(
@@ -377,7 +341,7 @@ describe.skipIf(!url)('Discord delivery (real PostgreSQL)', () => {
       )?.channels,
     ).toMatchObject({ discord: false, telegram: true, site: true });
     await preferences.set(owner, 'followed-drep-vote', 'discord', true);
-    await service.ingest('delivery-3', event(12, 2));
+    await ingest('delivery-3', event(12, 2));
     expect(await jobs()).toHaveLength(1);
     await service.unlinkDiscord(owner);
     expect(await jobs()).toEqual([]);
@@ -389,9 +353,6 @@ describe.skipIf(!url)('Discord delivery (real PostgreSQL)', () => {
     await expect(unconfigured.beginDiscordLink(owner)).rejects.toMatchObject({
       status: 503,
     });
-    const fetch = discordApi();
-    await unconfigured.deliverDiscord();
-    expect(fetch).not.toHaveBeenCalled();
   });
 
   it('queues no Discord job while Discord is unconfigured, even for an existing link', async () => {
@@ -399,7 +360,7 @@ describe.skipIf(!url)('Discord delivery (real PostgreSQL)', () => {
     await connect();
     await subscriptions.add(owner, drep);
     // The keys were removed after linking: nothing would ever send or park these jobs.
-    await unconfigured.ingest('delivery-1', event());
+    await ingestUnconfigured('delivery-1', event());
     expect(await jobs()).toEqual([]);
   });
 

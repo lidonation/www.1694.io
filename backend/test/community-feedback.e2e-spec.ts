@@ -7,6 +7,7 @@ import { Test } from '@nestjs/testing';
 import { getDataSourceToken } from '@nestjs/typeorm';
 import { createHmac, randomUUID } from 'node:crypto';
 import type { Server } from 'node:http';
+import { join } from 'node:path';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import {
@@ -24,18 +25,33 @@ import { configureSessionSecurity } from '../src/auth/session-cookie';
 import { CommunityFeedback1797001000000 } from '../src/migrations/1797001000000-CommunityFeedback';
 import { CommunityFeedbackContacts1797001001000 } from '../src/migrations/1797001001000-CommunityFeedbackContacts';
 import { FeedbackVisibility1797200001000 } from '../src/migrations/1797200001000-FeedbackVisibility';
-import { FeedbackContactService } from '../src/community-feedback/feedback-contact.service';
 
 const mail = vi.hoisted(() => vi.fn());
 vi.mock(
-  '../src/entity-messages/entity-mail-transport',
+  '../../queue-backend/src/mail/shared/entity-mail-transport',
   async (importOriginal) => ({
     ...(await importOriginal<
-      typeof import('../src/entity-messages/entity-mail-transport')
+      typeof import('../src/mail/shared/entity-mail-transport')
     >()),
     sendEntityMail: mail,
   }),
 );
+
+// The queue sends the mail (#812); this suite proves the backend accepts the links in it.
+// Install queue-backend and run `pnpm shared` there first. A variable path keeps that app's
+// files out of this app's type check.
+const queueMail = join(
+  __dirname,
+  '../../queue-backend/src/mail/feedback-mail-delivery.ts',
+);
+type QueueMail = {
+  expireFeedbackContacts(db: DataSource): Promise<unknown>;
+  FeedbackMailDelivery: new (
+    db: DataSource,
+    config: ConfigService,
+    switches: { isEnabled(id: BackendRuntimeSettingId): boolean },
+  ) => { send(): Promise<unknown> };
+};
 
 const url =
   process.env.ENTITIES_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
@@ -205,7 +221,13 @@ describe.skipIf(!url)(
 
     const email = 'private@example.test';
     const hook = 'private-test-webhook-key-only-456789';
-    const tick = () => app.get(FeedbackContactService).sendQueuedMail();
+    const tick = async () => {
+      const { expireFeedbackContacts, FeedbackMailDelivery } = (await import(
+        queueMail
+      )) as QueueMail;
+      await expireFeedbackContacts(db);
+      return new FeedbackMailDelivery(db, config, runtimeConfig).send();
+    };
     const token = (index: number, action: string) => {
       const text = (mail.mock.calls[index][1] as { text: string }).text;
       const url = text

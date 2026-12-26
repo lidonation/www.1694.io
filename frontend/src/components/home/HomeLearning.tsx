@@ -30,7 +30,7 @@ export function HomeLearning() {
               href={card.href}
               className="home-learn-link"
             >
-              <article className="border-border-subtle bg-surface-raised rounded-large p-space-5 flex h-full min-w-0 flex-col border">
+              <div className="home-learn-card border-border-subtle bg-surface-raised rounded-large p-space-5 flex h-full min-w-0 flex-col border">
                 <h3 className="type-title-md text-text-primary">
                   {t(card.title)}
                 </h3>
@@ -46,7 +46,7 @@ export function HomeLearning() {
                   {t('read')}
                   <Icon name="arrow-right" size={16} />
                 </p>
-              </article>
+              </div>
             </LocaleLink>
           ))}
         </div>
@@ -64,7 +64,7 @@ export function HomeLearning() {
             {t('takePartBody')}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex min-w-0 flex-wrap gap-2">
           <Button variant="secondary" href="/dreps/register">
             {registration('title')}
           </Button>

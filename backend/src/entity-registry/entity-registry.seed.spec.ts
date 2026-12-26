@@ -5,6 +5,8 @@ import { resolve } from 'node:path';
 import initial from './data/public-record-2026-11-19.json';
 import v2 from './data/public-record-2026-12-21.json';
 import v3 from './data/public-record-2026-12-21-v3.json';
+import drepLinks from './data/drep-links-2026-12-24.json';
+import { snapshotDrepAlias } from '../governance/delegator-stake.sql';
 import {
   validateEntityCatalogue,
   seedEntityCatalogue,
@@ -91,6 +93,22 @@ describe('entity public-record catalogue', () => {
     expect(
       added.every((e) => e.details.some((d) => d.field === 'website')),
     ).toBe(true);
+  });
+  it('the DRep links name catalogue entities, canonical IDs and dated evidence with its address', () => {
+    const known = new Map(
+      validateEntityCatalogue(v3).entities.map((e) => [e.id, e]),
+    );
+    const { entities } = validateEntityCatalogue(drepLinks);
+    for (const { id, slug, kind, dreps } of entities) {
+      expect(known.get(id)).toMatchObject({ slug, kind });
+      expect(dreps).toHaveLength(1);
+      expect(dreps[0].drepId).toBe(snapshotDrepAlias(dreps[0].drepId));
+      expect(dreps[0]).toMatchObject({
+        network: 'mainnet',
+        recordedOn: '2026-12-24',
+        evidence: expect.stringContaining('https://'),
+      });
+    }
   });
   it('v2 creates no entity for a person known only by a first name and initial', () => {
     const names = validateEntityCatalogue(v2).entities.map(

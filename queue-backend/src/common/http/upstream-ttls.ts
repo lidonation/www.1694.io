@@ -11,6 +11,9 @@ export const UPSTREAM_TTLS: Readonly<Record<string, number>> = {
   ekklesia: 0,
   'intersect-proposal-module': 0,
   slack: 0,
+  notifications: 0,
+  discord: 0,
+  signal: 0,
   'runtime-config': 0,
   // Content-addressed, so a copy never goes stale.
   ipfs: 24 * 60 * 60,

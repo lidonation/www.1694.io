@@ -1,0 +1,199 @@
+import 'cypress-axe';
+import { canonicalGovernanceActionId } from '../../../src/lib/governanceActionId';
+import {
+  noSidewaysScroll,
+  scan,
+  stubVotingCenter,
+  visitInTheme,
+} from '../../support/votingCenter';
+
+const action = `${'a'.repeat(64)}#0`;
+const credential = 'pool1fixture';
+const title =
+  'Improve governance accessibility with a deliberately long proposal title';
+const survey = { txHash: 'b'.repeat(64), index: 0, source: 'platform' };
+for (const [width, theme] of [
+  [375, 'dark'],
+  [1280, 'light'],
+] as const) {
+  it(`${width}px ${theme}: role ballot reviews inline and preserves choices on the action page`, () => {
+    let entries = [
+      {
+        action,
+        choice: 'yes',
+        rationale: null,
+        includeSurvey: true,
+        inBallot: true,
+        removedReason: null,
+      },
+    ];
+    cy.viewport(width, 900);
+    stubVotingCenter({ role: 'spo', credential });
+    cy.intercept('GET', '**/voting-center/actions/*/sentiment', {
+      action,
+      network: null,
+      pool: null,
+    });
+    cy.intercept('GET', '**/voting-center/role-votes/queue/read', {
+      totalLive: 2,
+      pool: {
+        name: 'Kijani Pool',
+        ticker: 'KIJA',
+        delegators: 1204,
+        stakeLovelace: '31700000000000',
+      },
+      actions: [
+        {
+          action,
+          title,
+          type: 'info_action',
+          expiryEpoch: 614,
+          closesAt: null,
+          vote: null,
+          signals: {
+            count: 133,
+            counts: { yes: 91, no: 42, abstain: 0 },
+            measuredAmong: 892,
+            tooClose: false,
+          },
+        },
+      ],
+    });
+    cy.intercept('GET', '**/voting-center/role-votes/queue', {
+      actions: [{ action, title, type: 'info', expiryEpoch: 614 }],
+    });
+    cy.intercept('GET', '**/voting-center/role-votes/actions/*/eligibility', {
+      eligible: true,
+    });
+    cy.intercept('GET', '**/voting-center/ballot?*', (req) => {
+      expect(req.query.role).eq('spo');
+      expect(req.query.credential).eq(credential);
+      req.reply({ entries });
+    });
+    cy.intercept('PUT', '**/voting-center/ballot/*', (req) => {
+      entries = [{ action, ...req.body, removedReason: null }];
+      req.reply({ entries });
+    }).as('save');
+    cy.intercept('POST', '**/voting-center/ballot/*/remove?*', (req) => {
+      expect(req.body).to.deep.equal({
+        choice: entries[0].choice,
+        rationale: entries[0].rationale,
+        includeSurvey: entries[0].includeSurvey,
+        inBallot: true,
+      });
+      entries = [{ ...entries[0], inBallot: false }];
+      req.reply({ entries });
+    }).as('remove');
+    cy.intercept('POST', '**/voting-center/role-votes/plan', (req) =>
+      req.reply({
+        groups: [
+          {
+            size: 900,
+            maxTxSize: 16384,
+            overheadBytes: 300,
+            voteBytes: [600],
+            feeLovelace: '200000',
+            votes: req.body.votes.map((vote: { includeSurvey: boolean }) => ({
+              ...vote,
+              survey: vote.includeSurvey ? survey : null,
+              surveyStatus: vote.includeSurvey ? 'included' : 'opted_out',
+            })),
+          },
+        ],
+      }),
+    ).as('plan');
+    visitInTheme('/en/voting-center', theme);
+    cy.contains('Kijani Pool [KIJA]').should('be.visible');
+    cy.get('table').contains('133 of 892 signalled').should('be.visible');
+    cy.contains('See all live actions')
+      .should('have.attr', 'href')
+      .and('include', 'status=voting');
+    scan();
+    cy.contains('button', 'Cast votes').click();
+    cy.wait('@plan');
+    cy.contains('h1', 'Voting Center').should('be.visible');
+    cy.contains('button', 'Review ballot (1)')
+      .should('have.attr', 'aria-expanded', 'false')
+      .click();
+    cy.get('[data-ballot-builder]').should('be.visible');
+    cy.get('.ballot-dock').should('not.exist');
+    cy.contains(':visible', '900 of 16,384 bytes').should('exist');
+    cy.get('[data-ballot-builder]')
+      .find('[data-ballot-transaction] [role=checkbox]:visible')
+      .click();
+    cy.wait('@save');
+    cy.wait('@plan');
+    cy.contains(
+      ':visible',
+      'Survey answer not included by your choice.',
+    ).should('exist');
+    noSidewaysScroll(width);
+    scan();
+    cy.contains('button', 'Review ballot (1)').click().should('be.focused');
+    cy.get('[data-ballot-builder]').should('not.be.visible');
+    cy.contains('a:visible', title).click();
+    cy.location('pathname', { timeout: 60000 }).should(
+      'include',
+      canonicalGovernanceActionId(action),
+    );
+    cy.get('.ballot-dock').should('be.visible');
+    cy.reload();
+    cy.get('.ballot-dock').should('be.visible');
+    cy.get('[role=radio][aria-checked=true]').should('exist');
+    noSidewaysScroll(width);
+    scan();
+    cy.get('.ballot-dock button').contains('Review').click();
+    cy.get('[role=dialog]').should(
+      'contain.text',
+      'Survey answer not included by your choice.',
+    );
+    scan('[role=dialog]');
+    cy.contains('[role=dialog] button', 'Remove from ballot').click();
+    cy.wait('@remove');
+    cy.get('[role=dialog]').should('contain.text', 'No votes yet');
+  });
+}
+
+it('reopens server-held signing progress in a fresh browser without submitting', () => {
+  const batchId = 'c0d95cd4-493b-4cdf-ac35-8acafcf2713d';
+  const base = '**/voting-center/role-votes';
+  stubVotingCenter({ role: 'spo', credential });
+  cy.intercept('GET', `${base}/queue/read`, {
+    totalLive: 0,
+    pool: null,
+    actions: [],
+  });
+  cy.intercept('GET', '**/voting-center/ballot?*', { entries: [] });
+  cy.intercept('GET', `${base}/batches`, {
+    batches: [{ batchId, transactionCount: 1 }],
+  });
+  cy.intercept('GET', `${base}/batches/${batchId}`, {
+    batchId,
+    transactions: [
+      {
+        txHash: 'a'.repeat(64),
+        expiresAt: new Date(Date.now() + 3600000).toISOString(),
+        feeLovelace: '200000',
+        votes: [{ action, choice: 'yes' }],
+        state: 'ready',
+        file: {
+          name: 'vote.json',
+          envelope: { type: 'Tx', description: '', cborHex: '00' },
+        },
+        commands: { sign: 'sign', txid: 'txid', witness: 'witness' },
+      },
+    ],
+  }).as('readResumedBatch');
+  cy.intercept('POST', `${base}/**`, () => {
+    throw new Error('Reopening a batch must not issue any voting POST');
+  });
+  cy.visit('/en/voting-center', {
+    onBeforeLoad: (win) => win.localStorage.clear(),
+  });
+  cy.contains('button', 'Cast votes').click();
+  cy.contains('button', 'Resume batch 1 (1 transaction)').click();
+  cy.wait('@readResumedBatch');
+  cy.contains('Continue signing where you left off.').should('be.visible');
+  cy.contains('1 of 1 transaction signed').should('be.visible');
+  scan();
+});

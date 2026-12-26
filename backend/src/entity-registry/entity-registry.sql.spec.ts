@@ -14,10 +14,9 @@ import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityT
 import { EntityCatalogueV21797001110000 } from '../migrations/1797001110000-EntityCatalogueV2';
 import { EntityCatalogueV31797001111000 } from '../migrations/1797001111000-EntityCatalogueV3';
 import { EntityCatalogueLogos1797001112000 } from '../migrations/1797001112000-EntityCatalogueLogos';
-import {
-  FUNDED_ENTITY_FINGERPRINTS_SQL,
-  FUNDED_ENTITY_RECIPIENTS_SQL,
-} from '../og-images/funded-entity-og.watch';
+import { EntityDRepLinks1798200838000 } from '../migrations/1798200838000-EntityDRepLinks';
+import { EntityDRepCatalogue1798200839000 } from '../migrations/1798200839000-EntityDRepCatalogue';
+import { readDRepEntity } from './entity-attribution.reader';
 import { ENTITY_ACTIONS_SQL } from './entity-profile.sql';
 
 const databaseUrl =
@@ -106,7 +105,7 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
       ),
     ).rejects.toThrow(/check/);
   });
-  it('lists each tie with its role and keys funded entity images by what they draw (#798)', async () => {
+  it('lists each tie with its role and marks a payout shared by two entities (#499)', async () => {
     const [page] = await db.query<
       Array<{
         total: string;
@@ -118,66 +117,18 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
     expect(Number(page.total)).toBe(78);
     expect(roles.filter((role) => role === 'recipient')).toHaveLength(5);
     expect(roles.filter((role) => role === 'administrator')).toHaveLength(73);
-    const received = page.data.find((tie) => tie.role === 'recipient').id;
-    const administered = page.data.find(
-      (tie) => tie.role === 'administrator',
-    ).id;
-    const recipients = (ref: string) =>
-      db.query(FUNDED_ENTITY_RECIPIENTS_SQL, ['mainnet', ref]);
-    expect(await recipients(received)).toEqual([{ slug: 'intersect' }]);
-    expect(await recipients(administered)).toEqual([]);
-    expect(
-      await db.query(FUNDED_ENTITY_RECIPIENTS_SQL, ['preview', received]),
-    ).toEqual([]);
 
-    // One connection, so the edits below are seen and then rolled back.
+    // One connection, so the edit below is seen and then rolled back.
     const r = db.createQueryRunner();
     await r.connect();
-    const prints = async () =>
-      new Map(
-        (await r.query(FUNDED_ENTITY_FINGERPRINTS_SQL, ['mainnet'])).map(
-          (row) => [row.slug, row.print],
-        ),
-      );
-    const before = await prints();
-    expect([...before.keys()]).toEqual([
-      'alphagrowth',
-      'amaru',
-      'cardano-builder-dao',
-      'intersect',
-    ]);
     await r.startTransaction();
     try {
-      // A description is not drawn; an administered tie is not received.
-      await r.query(
-        `UPDATE entity_details SET value='"Changed"' WHERE entity_id='ent_amaru' AND field='description'`,
-      );
-      await r.query(
-        `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence,role)
-        VALUES('ent_amaru','mainnet',$1,'public_record','2026-12-21','fixture','administrator')`,
-        [`${'f'.repeat(64)}#0`],
-      );
-      expect(await prints()).toEqual(before);
-      await r.query(
-        `UPDATE entity_details SET value='"Amaru Renamed"' WHERE entity_id='ent_amaru' AND field='name'`,
-      );
-      const renamed = await prints();
-      expect(renamed.get('amaru')).not.toBe(before.get('amaru'));
-      expect(renamed.get('intersect')).toBe(before.get('intersect'));
       await r.query(
         `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
-        VALUES('ent_intersect','mainnet',$1,'public_record','2026-12-21','fixture')`,
+        VALUES('ent_intersect','mainnet',$1,'public_record','2026-12-21','fixture'),
+          ('ent_amaru','mainnet',$1,'public_record','2026-12-21','fixture')`,
         [`${'e'.repeat(64)}#0`],
       );
-      const tied = (await prints()).get('intersect');
-      expect(tied).not.toBe(before.get('intersect'));
-      // A second recipient shares the payout: both images and the tie row change (#499).
-      await r.query(
-        `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
-        VALUES('ent_amaru','mainnet',$1,'public_record','2026-12-21','fixture')`,
-        [`${'e'.repeat(64)}#0`],
-      );
-      expect((await prints()).get('intersect')).not.toBe(tied);
       const [shared] = await r.query(ENTITY_ACTIONS_SQL, [
         'ent_intersect',
         'mainnet',
@@ -711,6 +662,64 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
     expect(await records('ent_emurgo')).toBe(emurgoRecords);
     await run();
     expect(await records('ent_adalink')).toBe(adalinkRecords + 1);
+  });
+  it('keeps existing DRep links with dated evidence, one entity to a DRep, and imports the published ones once', async () => {
+    const links = new EntityDRepLinks1798200838000();
+    await runInTransaction(links);
+    const lido = await db.query<{ drep_id: string }[]>(
+      `SELECT drep_id,basis,recorded_on::text,length(evidence)>0 AS evidenced
+      FROM entity_dreps WHERE entity_id='ent_lido_nation'`,
+    );
+    expect(lido).toEqual([
+      {
+        drep_id: expect.stringMatching(/^drep1/),
+        basis: 'public_record',
+        recorded_on: '2026-12-21',
+        evidenced: true,
+      },
+    ]);
+    const insert = (entity: string, evidence: string | null) =>
+      db.query(
+        `INSERT INTO entity_dreps(entity_id,network,drep_id,basis,recorded_on,evidence)
+        VALUES($1,'mainnet',$2,'lido_nation','2026-12-24',$3)`,
+        [entity, `${lido[0].drep_id}${evidence ? '' : 'x'}`, evidence],
+      );
+    await expect(insert('ent_amaru', 'Their site')).rejects.toThrow(/unique/);
+    await expect(insert('ent_amaru', null)).rejects.toThrow(/null/);
+
+    const run = () => runInTransaction(new EntityDRepCatalogue1798200839000());
+    const count = async () =>
+      (
+        await db.query<{ n: number }[]>(
+          'SELECT count(*)::int AS n FROM entity_dreps',
+        )
+      )[0].n;
+    const before = await count();
+    await run();
+    await run();
+    expect(await count()).toBe(before + 3);
+    const foundation =
+      'drep1ydpfkyjxzeqvalf6fgvj7lznrk8kcmfnvy9hyl6gr6ez6wgsjaelx';
+    expect(await readDRepEntity(db, 'mainnet', foundation)).toEqual({
+      slug: 'cardano-foundation',
+      name: 'Cardano Foundation',
+      kind: 'organisation',
+    });
+    // It is a script DRep, and the DRep page asks for it in the CIP-105 spelling.
+    expect(
+      await readDRepEntity(
+        db,
+        'mainnet',
+        'drep_script1g2d3y3skgr806wj2ryhhc5ca3akx6vmppde87jq7kgknj5wf0ec',
+      ),
+    ).toMatchObject({ slug: 'cardano-foundation' });
+    expect(await readDRepEntity(db, 'preview', foundation)).toBeNull();
+    const r = db.createQueryRunner();
+    try {
+      await links.down(r);
+    } finally {
+      await r.release();
+    }
   });
   it('reverts only its objects, restoring the pre-existing funding registry', async () => {
     const before: unknown = await db.query(

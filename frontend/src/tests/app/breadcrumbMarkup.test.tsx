@@ -1,0 +1,859 @@
+// @vitest-environment node
+import { PassThrough } from 'node:stream';
+import type { ReactNode } from 'react';
+import { renderToPipeableStream } from 'react-dom/server';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { JSDOM } from 'jsdom';
+import { createTranslator, NextIntlClientProvider } from 'next-intl';
+import { bech32 } from 'bech32';
+import { beforeEach, expect, test, vi } from 'vitest';
+import type { Locale } from '@/constants/locales';
+import { getLocaleMessages } from '@/i18n/messages';
+import { constitutionHistorySchema } from '@/lib/constitutionHistory';
+import { detailFromEnvelope } from '@/lib/proposalDetail';
+import { searchers } from '@/lib/globalSearch';
+import type { PageGraph } from '@/lib/webpageStructuredData';
+import { governanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
+import { mboDetailFixture } from '../../../scripts/mbo-detail-fixture.mjs';
+import constitution from '../../../cypress/fixtures/constitution/mainnet-matched.json';
+import entity from '../../../cypress/fixtures/entity-profile.json';
+import actions from '../../../cypress/fixtures/governance-action-list.json';
+import action from '../../../cypress/fixtures/governance-action-route.json';
+import mboGroups from '../../../cypress/fixtures/mbo-groups.json';
+import proposalList from '../../../cypress/fixtures/cycle-proposal-list.json';
+import proposal from '../../../cypress/fixtures/proposal-detail.json';
+import publicSeo from '../../../cypress/fixtures/publicSeo.json';
+import AboutDrepsPage from '@/app/[locale]/dreps/page';
+import ActionPage from '@/app/[locale]/cardano-governance-actions/[id]/detail';
+import ActionVotesPage from '@/app/[locale]/cardano-governance-actions/[id]/votes/content';
+import ActionListPage, {
+  generateMetadata as actionListMetadata,
+} from '@/app/[locale]/cardano-governance-actions/page';
+import ConstitutionPage from '@/app/[locale]/learn/cardano-governance-constitution/page';
+import DirectoryLayout from '@/components/directory/DirectoryLayout';
+import DRepListPage, {
+  generateMetadata as drepListMetadata,
+} from '@/app/[locale]/dreps/list/page';
+import EntityListPage, {
+  generateMetadata as entityListMetadata,
+} from '@/app/[locale]/cardano-treasury-funded-entities/page';
+import EntityPage from '@/app/[locale]/cardano-treasury-funded-entities/[slug]/page';
+import EntityWalletsPage from '@/app/[locale]/cardano-treasury-funded-entities/[slug]/wallets/page';
+import EntityRecordPage from '@/app/[locale]/cardano-treasury-funded-entities/[slug]/record/page';
+import MboListPage, {
+  generateMetadata as mboListMetadata,
+} from '@/app/[locale]/cardano-mbos-groups/page';
+import MboPage from '@/app/[locale]/cardano-mbos-groups/[slug]/page';
+import NotePage, {
+  generateMetadata as noteMetadata,
+} from '@/app/[locale]/dreps/[drepid]/notes/[noteid]/page';
+import NotesPage from '@/app/[locale]/dreps/notes/page';
+import ProfileLayout from '@/app/[locale]/dreps/[drepid]/(profile)/layout';
+import ProfilePage from '@/app/[locale]/dreps/[drepid]/(profile)/page';
+import ProfileNotesPage from '@/app/[locale]/dreps/[drepid]/(profile)/notes/page';
+import TimelineLayout from '@/app/[locale]/dreps/[drepid]/(profile)/timeline/layout';
+import VotesLayout from '@/app/[locale]/dreps/[drepid]/(profile)/votes/layout';
+import DelegatorsLayout from '@/app/[locale]/dreps/[drepid]/(profile)/delegators/layout';
+import ProposalLayout from '@/app/[locale]/cardano-governance-proposals/[id]/layout';
+import ProposalPage from '@/app/[locale]/cardano-governance-proposals/[id]/page';
+import ProposalListPage, {
+  generateMetadata as proposalListMetadata,
+} from '@/app/[locale]/cardano-governance-proposals/page';
+import SurveyListPage, {
+  generateMetadata as surveyListMetadata,
+} from '@/app/[locale]/cardano-governance-surveys/page';
+import SurveyDetailPage from '@/app/[locale]/cardano-governance-surveys/[tx_hash]/[index]/page';
+
+/*
+ * Renders each public page on the server and compares its schema.org trail with
+ * the breadcrumb in the same HTML, level by level.
+ */
+const read = vi.hoisted(() => ({
+  action: vi.fn(),
+  actionFrame: vi.fn(),
+  actionList: vi.fn(),
+  constitutionText: vi.fn(),
+  directory: vi.fn(),
+  drep: vi.fn(),
+  entities: vi.fn(),
+  entity: vi.fn(),
+  mbo: vi.fn(),
+  mbos: vi.fn(),
+  note: vi.fn(),
+  notes: vi.fn(),
+  proposal: vi.fn(),
+  proposals: vi.fn(),
+  survey: vi.fn(),
+  surveys: vi.fn(),
+  votes: vi.fn(),
+}));
+vi.mock('next-intl/server', () => ({
+  getMessages: ({ locale }: { locale: Locale }) => getLocaleMessages(locale),
+  getTranslations: async ({
+    locale,
+    namespace,
+  }: {
+    locale: Locale;
+    namespace?: string;
+  }) =>
+    createTranslator({
+      locale,
+      messages: await getLocaleMessages(locale),
+      namespace: namespace as never,
+    }),
+}));
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<object>()),
+  notFound: () => {
+    throw new Error('NOT_FOUND');
+  },
+  usePathname: () => '/en',
+  useParams: () => ({ locale: 'en' }),
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+}));
+vi.mock('@/context/authContext', () => ({
+  useAuth: () => ({ isAuthenticated: false, requestSignIn: vi.fn() }),
+}));
+vi.mock('@/hooks/useConnectedDRep', () => ({
+  useConnectedDRep: () => ({ connected: false, owner: false }),
+}));
+vi.mock('@/services/requests/governanceActions', async (original) => ({
+  ...(await original<object>()),
+  getGovernanceAction: read.actionFrame,
+  getGovernanceActionDetail: read.action,
+  getGovernanceActions: read.actionList,
+  getGovernanceActionVotes: read.votes,
+}));
+vi.mock('@/services/requests/getConstitutionHistory', () => ({
+  getConstitutionHistory: async () =>
+    constitutionHistorySchema.parse(constitution),
+}));
+vi.mock('@/services/requests/getConstitutionComparison', () => ({
+  getConstitutionComparison: async () => undefined,
+}));
+vi.mock('@/services/requests/getConstitutionText', () => ({
+  getConstitutionText: read.constitutionText,
+}));
+vi.mock('@/services/requests/getDirectoryPage', () => ({
+  getDirectoryPage: read.directory,
+}));
+vi.mock('@/services/requests/getPublicDRep', () => ({
+  getPublicDRep: read.drep,
+}));
+vi.mock('@/services/requests/getEntitiesPage', () => ({
+  getEntitiesPage: read.entities,
+}));
+vi.mock('@/services/requests/getEntityProfile', () => ({
+  getEntityProfile: read.entity,
+  loadEntityProfile: read.entity,
+}));
+vi.mock('@/lib/entityClaimFeature', () => ({
+  entityClaimsEnabled: async () => false,
+}));
+vi.mock('@/services/requests/getMboGroups', () => ({
+  getMboGroups: read.mbos,
+}));
+vi.mock('@/services/requests/getMboGroupDetail', () => ({
+  loadMboGroupDetail: read.mbo,
+}));
+vi.mock('@/services/requests/getNoteDetail', async (original) => ({
+  ...(await original<object>()),
+  getNoteDetail: read.note,
+}));
+vi.mock('@/services/requests/loadGlobalNotes', () => ({
+  loadGlobalNotes: read.notes,
+}));
+vi.mock('@/services/requests/getProposalDetail', () => ({
+  getProposalDetail: read.proposal,
+  loadProposalDetail: read.proposal,
+}));
+vi.mock('@/services/requests/getProposalFrame', () => ({
+  getProposalFrame: read.proposals,
+}));
+vi.mock('@/services/requests/getCycleFiguresSeed', () => ({
+  getCycleFiguresSeed: async () => undefined,
+}));
+vi.mock('@/services/requests/surveyDetail', async (original) => ({
+  ...(await original<object>()),
+  readSurvey: read.survey,
+}));
+vi.mock('@/services/requests/surveys', async (original) => ({
+  ...(await original<object>()),
+  getSurveys: read.surveys,
+}));
+// The parts below the breadcrumb have their own tests.
+vi.mock('@/components/molecules/DRepsTable', () => ({ default: () => null }));
+vi.mock('@/components/molecules/DirectoryToolbar', () => ({
+  default: () => null,
+}));
+vi.mock('@/components/directory/DirectoryFigures', () => ({
+  DirectoryFigures: () => null,
+}));
+vi.mock('@/components/proposals/ProposalDecision', () => ({
+  ProposalDecision: () => null,
+}));
+vi.mock('@/components/proposals/ProposalResponse', () => ({
+  ProposalResponse: () => null,
+}));
+vi.mock('@/components/proposals/ProposalComments', () => ({
+  default: () => null,
+}));
+vi.mock('@/components/surveys/SurveyList', () => ({ SurveyList: () => null }));
+vi.mock('@/components/profiles/ProfilePageClient', () => ({
+  ProfilePageClient: () => null,
+}));
+vi.mock('@/components/dreps/notes/ProfileNotesTab', () => ({
+  ProfileNotesTab: () => null,
+}));
+vi.mock('@/components/dreps/notes/NotesOwnershipBand', () => ({
+  NotesOwnershipBand: () => null,
+}));
+vi.mock('@/components/dreps/notes/NoteReading', () => ({
+  NoteReading: () => null,
+  NoteAuthorRow: () => null,
+}));
+vi.mock('@/components/dreps/notes/NotePublishBanner', () => ({
+  NotePublishBanner: () => null,
+}));
+
+const actionList = {
+  ...actions,
+  totalItems: actions.data.length,
+  totalPages: 1,
+  currentPage: 1,
+  itemsPerPage: 10,
+};
+const site = 'https://www.1694.io';
+const actionId = action.record.id;
+const drep = publicSeo.profile;
+const drepId = drep.view;
+const surveyTx = 'ab'.repeat(32);
+const note = {
+  id: 7,
+  author: { drepId: 7, voterId: null },
+  title: 'Why I voted yes',
+  content: 'Text',
+  visibility: 'everyone',
+  createdAt: '2026-10-03T00:00:00.000Z',
+  editedAt: null,
+  language: 'sw',
+  tag: [],
+  links: [],
+  uploads: [],
+};
+const survey = {
+  tx_hash: surveyTx,
+  survey_index: 3,
+  spec_version: 5,
+  valid: true,
+  title: 'Where should the next budget go?',
+  eligible_roles: null,
+  end_epoch: null,
+  closes_at: null,
+  submission_mode: null,
+  linked_actions: [],
+  content_anchor: null,
+  cancellation: null,
+  questions: [],
+};
+const proposalValue = detailFromEnvelope(proposal)!;
+
+beforeEach(() => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response('{}', { status: 503 })),
+  );
+  read.action.mockResolvedValue({
+    kind: 'ok',
+    data: governanceActionDetailRecord.parse(action.record),
+  });
+  read.actionFrame.mockResolvedValue({ kind: 'ok', data: action.record });
+  read.actionList.mockResolvedValue({ kind: 'ok', data: actionList });
+  read.votes.mockResolvedValue({
+    kind: 'ok',
+    data: {
+      items: [],
+      counts: {},
+      meta: { totalPages: 1, totalItems: 0, currentPage: 1, itemsPerPage: 50 },
+    },
+  });
+  read.constitutionText.mockResolvedValue({
+    textCheck: 'match',
+    textSource: null,
+    text: { title: null, parts: [] },
+  });
+  read.directory.mockResolvedValue({ data: [] });
+  read.drep.mockResolvedValue({
+    status: 'found',
+    drep,
+  });
+  read.entities.mockResolvedValue({
+    data: [],
+    totalEntities: 0,
+    totalItems: 0,
+    currentPage: 1,
+    itemsPerPage: 24,
+    totalPages: 0,
+    readAt: '2026-12-02T00:00:00Z',
+    updatedAt: '2026-12-02T00:00:00Z',
+    epoch: null,
+    chainEpoch: 500,
+    stale: false,
+  });
+  read.entity.mockResolvedValue({ status: 'found', value: entity });
+  read.mbos.mockResolvedValue(mboGroups);
+  read.mbo.mockImplementation(async (slug: string) => {
+    const detail = mboDetailFixture(slug);
+    return detail ? { status: 'ok', detail } : { status: 'not-found' };
+  });
+  read.note.mockResolvedValue({ status: 'readable', note });
+  read.notes.mockResolvedValue({
+    notes: [],
+    nextCursor: null,
+    loadedPages: 1,
+  });
+  read.proposal.mockResolvedValue({ status: 'found', value: proposalValue });
+  read.proposals.mockResolvedValue({ query: '', result: proposalList });
+  read.survey.mockResolvedValue({
+    kind: 'ok',
+    survey,
+    epoch: 600,
+    presentation: { status: 'unavailable' },
+  });
+  read.surveys.mockResolvedValue({ kind: 'ok', data: { data: [{}] } });
+});
+
+async function html(element: ReactNode, locale: Locale) {
+  const messages = await getLocaleMessages(locale);
+  return new Promise<string>((resolve, reject) => {
+    const output = new PassThrough();
+    let body = '';
+    output.on('data', (chunk) => (body += String(chunk)));
+    output.on('end', () => resolve(body));
+    const { pipe } = renderToPipeableStream(
+      <QueryClientProvider client={new QueryClient()}>
+        <NextIntlClientProvider
+          locale={locale}
+          timeZone="UTC"
+          messages={messages}
+        >
+          {element}
+        </NextIntlClientProvider>
+      </QueryClientProvider>,
+      { onAllReady: () => pipe(output), onError: reject },
+    );
+  });
+}
+
+async function markup(element: ReactNode, locale: Locale) {
+  const { document } = new JSDOM(await html(element, locale)).window;
+  const scripts = [
+    ...document.querySelectorAll('script[type="application/ld+json"]'),
+  ];
+  return {
+    document,
+    graphs: scripts.map(
+      (script) => JSON.parse(script.textContent ?? '') as PageGraph,
+    ),
+  };
+}
+
+/** The visible levels that have an address; the last one is the page itself. */
+function visibleTrail(document: Document, canonical: string) {
+  const current = document.querySelector('nav ol [aria-current="page"]');
+  const levels = [...(current?.closest('ol')?.querySelectorAll('li') ?? [])]
+    .map((level) => {
+      for (const hidden of level.querySelectorAll('[aria-hidden="true"]'))
+        hidden.remove();
+      const href = level.querySelector('a')?.getAttribute('href');
+      return {
+        name: level.textContent?.trim(),
+        item: level.contains(current)
+          ? canonical
+          : href && new URL(href, site).href,
+      };
+    })
+    .filter(({ item }) => item);
+  return levels.map((level, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    ...level,
+  }));
+}
+
+const search = (query: Record<string, string> = {}) => Promise.resolve(query);
+const at = <Rest extends object>(locale: Locale, rest?: Rest) =>
+  Promise.resolve({ locale, ...rest } as { locale: Locale } & Rest);
+
+const drepAt = (locale: Locale) => at(locale, { drepid: drepId });
+const profile = (tab: Promise<ReactNode> | ReactNode) =>
+  Promise.resolve(tab).then((children) =>
+    ProfileLayout({ children, params: drepAt('de') }),
+  );
+
+const pages: Record<
+  string,
+  {
+    locale: Locale;
+    /** The canonical address below the locale. */
+    path: string;
+    /** Every visible level, linked or not. */
+    depth: number;
+    /** The page type; WebPage unless stated. */
+    type?: string;
+    page: () => ReactNode | Promise<ReactNode>;
+  }
+> = {
+  'About DReps': {
+    locale: 'de',
+    path: '/dreps',
+    depth: 3,
+    page: () => AboutDrepsPage({ params: at('de') }),
+  },
+  Constitution: {
+    locale: 'de',
+    path: '/learn/cardano-governance-constitution',
+    depth: 3,
+    page: () => ConstitutionPage({ params: at('de'), searchParams: search() }),
+  },
+  'DRep directory, page 2': {
+    locale: 'de',
+    path: '/dreps/list?page=2',
+    depth: 2,
+    page: async () => (
+      <DirectoryLayout>
+        {await DRepListPage({
+          params: at('de'),
+          searchParams: search({ page: '2' }),
+        })}
+      </DirectoryLayout>
+    ),
+  },
+  'Public notes': {
+    locale: 'de',
+    path: '/dreps/notes',
+    depth: 2,
+    page: () => NotesPage({ params: at('de'), searchParams: search() }),
+  },
+  Note: {
+    locale: 'de',
+    path: `/dreps/${drepId}/notes/7`,
+    depth: 5,
+    page: () =>
+      NotePage({
+        params: at('de', { drepid: drepId, noteid: '7' }),
+        searchParams: search(),
+      }),
+  },
+  'DRep profile': {
+    locale: 'de',
+    path: `/dreps/${drepId}`,
+    depth: 3,
+    type: 'ProfilePage',
+    page: () => profile(ProfilePage({ params: drepAt('de') })),
+  },
+  'DRep timeline': {
+    locale: 'de',
+    path: `/dreps/${drepId}/timeline`,
+    depth: 3,
+    page: () =>
+      profile(TimelineLayout({ children: null, params: drepAt('de') })),
+  },
+  'DRep votes': {
+    locale: 'de',
+    path: `/dreps/${drepId}/votes`,
+    depth: 3,
+    page: () => profile(VotesLayout({ children: null, params: drepAt('de') })),
+  },
+  'DRep delegators': {
+    locale: 'de',
+    path: `/dreps/${drepId}/delegators`,
+    depth: 3,
+    page: () =>
+      profile(DelegatorsLayout({ children: null, params: drepAt('de') })),
+  },
+  'DRep notes': {
+    locale: 'de',
+    path: `/dreps/${drepId}/notes`,
+    depth: 3,
+    page: () => profile(ProfileNotesPage({ params: drepAt('de') })),
+  },
+  'Governance actions': {
+    locale: 'en',
+    path: '/cardano-governance-actions',
+    depth: 3,
+    page: () => ActionListPage({ params: at('en'), searchParams: search() }),
+  },
+  'Governance action': {
+    locale: 'en',
+    path: `/cardano-governance-actions/${actionId}`,
+    depth: 4,
+    page: () => ActionPage({ params: at('en', { id: actionId }) }),
+  },
+  'Budget proposals': {
+    locale: 'de',
+    path: `/cardano-governance-proposals?group=${proposalList.group}&cycle=${proposalList.cycle}`,
+    depth: 3,
+    page: () => ProposalListPage({ params: at('de'), searchParams: search() }),
+  },
+  'Budget proposal': {
+    locale: 'de',
+    path: '/cardano-governance-proposals/20',
+    depth: 5,
+    page: async () =>
+      ProposalLayout({
+        params: at('de', { id: '20' }),
+        children: await ProposalPage({ params: at('de', { id: '20' }) }),
+      }),
+  },
+  Surveys: {
+    locale: 'en',
+    path: '/cardano-governance-surveys',
+    depth: 2,
+    page: () => SurveyListPage({ params: at('en'), searchParams: search() }),
+  },
+  Survey: {
+    locale: 'de',
+    path: `/cardano-governance-surveys/${surveyTx}/3`,
+    depth: 2,
+    page: () =>
+      SurveyDetailPage({ params: at('de', { tx_hash: surveyTx, index: '3' }) }),
+  },
+  Entities: {
+    locale: 'en',
+    path: '/cardano-treasury-funded-entities',
+    depth: 2,
+    page: () => EntityListPage({ params: at('en'), searchParams: search() }),
+  },
+  Entity: {
+    locale: 'de',
+    path: '/cardano-treasury-funded-entities/kijani-labs',
+    depth: 3,
+    page: () => EntityPage({ params: at('de', { slug: 'kijani-labs' }) }),
+  },
+  'Entity record': {
+    locale: 'de',
+    path: '/cardano-treasury-funded-entities/kijani-labs/record',
+    depth: 3,
+    page: () => EntityRecordPage({ params: at('de', { slug: 'kijani-labs' }) }),
+  },
+  Groups: {
+    locale: 'en',
+    path: '/cardano-mbos-groups',
+    depth: 2,
+    page: () => MboListPage({ params: at('en'), searchParams: search() }),
+  },
+  Group: {
+    locale: 'en',
+    path: '/cardano-mbos-groups/pragma',
+    depth: 3,
+    page: () => MboPage({ params: at('en', { slug: 'pragma' }) }),
+  },
+};
+
+test.each(Object.entries(pages))(
+  '%s publishes the breadcrumb it shows',
+  async (_, { locale, path, depth, page, type = 'WebPage' }) => {
+    const { document, graphs } = await markup(await page(), locale);
+    const canonical = `${site}/${locale}${path}`;
+    const current = document.querySelector('nav ol [aria-current="page"]');
+    expect(
+      current?.closest('ol')?.querySelectorAll('li:not([aria-hidden])'),
+    ).toHaveLength(depth);
+    expect(graphs).toHaveLength(1);
+    const [webpage, ...nodes] = graphs[0]['@graph'];
+    expect(webpage).toMatchObject({
+      '@type': type,
+      '@id': canonical,
+      url: canonical,
+      breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+    });
+    const heading = document.querySelector('h1') ?? current;
+    expect(heading?.textContent).toContain(webpage.name);
+    expect(nodes.filter((node) => node['@type'] === 'BreadcrumbList')).toEqual([
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonical}#breadcrumbs`,
+        itemListElement: visibleTrail(document, canonical),
+      },
+    ]);
+  },
+);
+
+const { page: actionPage } = pages['Governance action'];
+test.each<[string, () => unknown, () => ReactNode | Promise<ReactNode>]>([
+  [
+    'a failed action read',
+    () => read.action.mockResolvedValue({ kind: 'unavailable' }),
+    actionPage,
+  ],
+  [
+    'an action in a language that is not indexed',
+    () => undefined,
+    () => ActionPage({ params: at('de', { id: actionId }) }),
+  ],
+  [
+    // The proxy sends a noindex header for this page.
+    'the votes on an action',
+    () => undefined,
+    () =>
+      ActionVotesPage({
+        params: at('en', { id: actionId }),
+        searchParams: search(),
+      }),
+  ],
+  [
+    'an empty action list',
+    () =>
+      read.actionList.mockResolvedValue({
+        kind: 'ok',
+        data: { ...actionList, data: [] },
+      }),
+    pages['Governance actions'].page,
+  ],
+  [
+    'a searched proposal list',
+    () => undefined,
+    () =>
+      ProposalListPage({
+        params: at('en'),
+        searchParams: search({ search: 'ada' }),
+      }),
+  ],
+  [
+    'a failed proposal list',
+    () => read.proposals.mockResolvedValue({ query: '' }),
+    pages['Budget proposals'].page,
+  ],
+  [
+    'a proposal whose source failed',
+    () =>
+      read.proposal.mockResolvedValue({
+        status: 'found',
+        value: { ...proposalValue, sourceFailed: true },
+      }),
+    pages['Budget proposal'].page,
+  ],
+  [
+    'a failed survey',
+    () => read.survey.mockResolvedValue({ kind: 'unavailable' }),
+    pages.Survey.page,
+  ],
+  [
+    'a survey list in a language that is not indexed',
+    () => undefined,
+    () => SurveyListPage({ params: at('de'), searchParams: search() }),
+  ],
+  [
+    'an unread survey list',
+    () => read.surveys.mockResolvedValue({ kind: 'unavailable' }),
+    pages.Surveys.page,
+  ],
+  [
+    'an unread DRep directory',
+    () => read.directory.mockResolvedValue(null),
+    pages['DRep directory, page 2'].page,
+  ],
+  [
+    'a filtered DRep directory',
+    () => undefined,
+    () =>
+      DRepListPage({
+        params: at('en'),
+        searchParams: search({ s: 'ada' }),
+      }),
+  ],
+  [
+    'unread public notes',
+    () => read.notes.mockRejectedValue(new Error('unavailable')),
+    pages['Public notes'].page,
+  ],
+  [
+    'a note for delegators only',
+    () =>
+      read.note.mockResolvedValue({
+        status: 'readable',
+        note: { ...note, visibility: 'delegators' },
+      }),
+    pages.Note.page,
+  ],
+  [
+    'an unread DRep',
+    () => read.drep.mockResolvedValue({ status: 'failed' }),
+    pages['DRep timeline'].page,
+  ],
+  [
+    'a DRep whose name is not verified',
+    () =>
+      read.drep.mockResolvedValue({
+        status: 'found',
+        drep: { ...drep, metadata: null, unverified_name: 'Impostor' },
+      }),
+    pages['DRep profile'].page,
+  ],
+  [
+    'a tab of a DRep whose metadata could not be read',
+    () =>
+      read.drep.mockResolvedValue({
+        status: 'found',
+        drep: { ...drep, metadata: null, metadata_status: 'unavailable' },
+      }),
+    pages['DRep votes'].page,
+  ],
+  [
+    'an automatic voting option',
+    () =>
+      read.drep.mockResolvedValue({
+        status: 'found',
+        drep: { ...drep, view: 'drep_always_abstain', type: 'voting_option' },
+      }),
+    pages['DRep timeline'].page,
+  ],
+  [
+    'an unread entity',
+    () => read.entity.mockResolvedValue({ status: 'failed' }),
+    pages.Entity.page,
+  ],
+  [
+    'the owner tab of an entity',
+    () => undefined,
+    () => EntityWalletsPage({ params: at('en', { slug: 'kijani-labs' }) }),
+  ],
+  [
+    'page 2 of the entity directory',
+    () => undefined,
+    () =>
+      EntityListPage({
+        params: at('en'),
+        searchParams: search({ page: '2' }),
+      }),
+  ],
+  [
+    'a filtered group directory',
+    () => undefined,
+    () =>
+      MboListPage({
+        params: at('en'),
+        searchParams: search({ kind: 'dao' }),
+      }),
+  ],
+  [
+    'an unread entity directory',
+    () => read.entities.mockRejectedValue(new Error('unavailable')),
+    pages.Entities.page,
+  ],
+  [
+    'a group missing from the directory read',
+    () => read.mbos.mockResolvedValue(undefined),
+    pages.Group.page,
+  ],
+  [
+    'an unread constitution text',
+    () => read.constitutionText.mockResolvedValue(undefined),
+    pages.Constitution.page,
+  ],
+  [
+    'the constitution comparison',
+    () => undefined,
+    () =>
+      ConstitutionPage({
+        params: at('en'),
+        searchParams: search({ from: '1.0', to: '2.4' }),
+      }),
+  ],
+])('%s publishes nothing', async (_, arrange, page) => {
+  arrange();
+  expect((await markup(await page(), 'en')).graphs).toEqual([]);
+});
+
+test('a DRep without a name shows the placeholder in the trail but gives no page name', async () => {
+  read.drep.mockResolvedValue({
+    status: 'found',
+    drep: { ...drep, metadata: null },
+  });
+  const { document, graphs } = await markup(
+    await pages['DRep profile'].page(),
+    'de',
+  );
+  const [webpage, trail] = graphs[0]['@graph'];
+  expect(webpage).not.toHaveProperty('name');
+  expect(trail.itemListElement).toEqual(
+    visibleTrail(document, `${site}/de/dreps/${drepId}`),
+  );
+});
+
+test('a note has one address, whichever form of the DRep ID was asked for', async () => {
+  const hex = Buffer.from(
+    bech32.fromWords(bech32.decode(drepId, 200).words).slice(-28),
+  ).toString('hex');
+  const params = at('de', { drepid: hex, noteid: '7' });
+  const canonical = `${site}/de/dreps/${drepId}/notes/7`;
+  expect(
+    (await noteMetadata({ params, searchParams: search() })).alternates,
+  ).toEqual({ canonical });
+  const { document, graphs } = await markup(
+    await NotePage({ params, searchParams: search() }),
+    'de',
+  );
+  const [webpage, trail] = graphs[0]['@graph'];
+  expect(webpage['@id']).toBe(canonical);
+  expect(trail.itemListElement).toEqual(visibleTrail(document, canonical));
+});
+
+type ListRoute = (props: {
+  params: Promise<{ locale: Locale }>;
+  searchParams: Promise<Record<string, string>>;
+}) => ReactNode | Promise<ReactNode>;
+type ListMetadata = (
+  props: Parameters<ListRoute>[0],
+) => Promise<{ robots?: unknown; alternates?: { canonical?: unknown } }>;
+const lists: Record<
+  (typeof searchers)[number]['kind'],
+  [ListRoute, ListMetadata]
+> = {
+  drep: [DRepListPage, drepListMetadata],
+  action: [ActionListPage, actionListMetadata],
+  proposal: [ProposalListPage, proposalListMetadata],
+  survey: [SurveyListPage, surveyListMetadata],
+  entity: [EntityListPage, entityListMetadata],
+  mbo: [MboListPage, mboListMetadata],
+};
+
+test.each(searchers)(
+  'the $kind list publishes the search the header uses, and its results stay noindex',
+  async ({ kind, moreHref }) => {
+    const [page, metadata] = lists[kind];
+    const visit = (query: Record<string, string> = {}) => ({
+      params: at('en'),
+      searchParams: search(query),
+    });
+    const { graphs } = await markup(await page(visit()), 'en');
+    const { target } = graphs[0]['@graph'][0].potentialAction as {
+      target: { urlTemplate: string };
+    };
+    const term = 'Ada & Söhne +1';
+    const found = new URL(
+      target.urlTemplate.replace(
+        '{search_term_string}',
+        encodeURIComponent(term),
+      ),
+    );
+    const header = new URL(`/en${moreHref(term)}`, site);
+    expect(found.origin + found.pathname).toBe(header.origin + header.pathname);
+    expect([...found.searchParams]).toEqual([...header.searchParams]);
+
+    expect((await metadata(visit())).robots).toMatchObject({ index: true });
+    const results = visit(Object.fromEntries(found.searchParams));
+    const { robots, alternates } = await metadata(results);
+    expect(robots).toEqual({ index: false, follow: true });
+    // Some lists are unindexed for any unknown parameter, so noindex alone does
+    // not show that the term was read. Their canonical keeps only what they read.
+    // The groups canonical has no query, but only a known filter unindexes it.
+    const canonical = new URL(String(alternates?.canonical)).searchParams;
+    expect(Object.fromEntries(canonical)).toMatchObject(
+      kind === 'mbo' ? {} : Object.fromEntries(found.searchParams),
+    );
+    expect((await markup(await page(results), 'en')).graphs).toEqual([]);
+  },
+);

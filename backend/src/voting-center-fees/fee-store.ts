@@ -3,7 +3,6 @@ import { Injectable } from '@nestjs/common';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
 import { DataSource } from 'typeorm';
 import { VotingCenterNotices } from '../notifications/voting-center-notices';
-import { PlatformInputLocks } from './platform-input-locks';
 import {
   feeError,
   RESERVING_FEE_INPUTS,
@@ -49,7 +48,6 @@ export class FeeStore {
   constructor(
     private readonly db: DataSource,
     private readonly notices: VotingCenterNotices,
-    private readonly locks: PlatformInputLocks,
   ) {}
 
   async quota(identity: GovernanceIdentity): Promise<number> {
@@ -77,16 +75,7 @@ export class FeeStore {
     `,
       [slot, inputs, replacing?.role ?? null, replacing?.credential ?? null],
     );
-    const busy = this.locks.busy(slot);
-    return new Set([
-      ...rows.flatMap((row) => row.fee_inputs),
-      ...inputs.filter((input) => busy.has(input)),
-    ]);
-  }
-
-  private heldBySurveys(inputs: readonly string[], slot: number) {
-    const busy = this.locks.busy(slot);
-    return inputs.some((input) => busy.has(input));
+    return new Set(rows.flatMap((row) => row.fee_inputs));
   }
 
   private dropExpiredDrafts(slot: number) {
@@ -182,8 +171,7 @@ export class FeeStore {
         `,
           [slot, inputs],
         );
-        if (conflicts.length || this.heldBySurveys(inputs, slot))
-          return feeError('sponsorship_unavailable', 409);
+        if (conflicts.length) return feeError('sponsorship_unavailable', 409);
       }
       const batchId = randomUUID();
       for (const draft of drafts) {
@@ -362,8 +350,7 @@ export class FeeStore {
         `,
           [slot, row.fee_inputs, hash],
         );
-        if (conflicts.length || this.heldBySurveys(row.fee_inputs, slot))
-          return feeError('sponsorship_unavailable', 409);
+        if (conflicts.length) return feeError('sponsorship_unavailable', 409);
       }
       await manager.query(
         `UPDATE voting_center_fee_transaction SET state = 'pending' WHERE tx_hash = $1`,

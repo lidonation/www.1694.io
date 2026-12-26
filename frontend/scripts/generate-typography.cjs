@@ -31,6 +31,10 @@ function dimension(value) {
 function fontStack(names) {
   return names
     .map((name) => {
+      // LocaleFonts sets these late or, if it fails, never. An unset variable
+      // without a fallback would invalidate the whole stack.
+      if (/ (JP|SC)$/.test(name))
+        return `var(${fontVariables[name]}, '${name}')`;
       if (fontVariables[name]) return `var(${fontVariables[name]})`;
       if (['serif', 'sans-serif', 'monospace'].includes(name)) return name;
       throw new Error(`Unknown font family ${name}`);

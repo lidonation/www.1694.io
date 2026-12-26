@@ -27,6 +27,7 @@ const state = vi.hoisted(() => ({
   alert: vi.fn(),
   follows: [] as { drep: string; name?: string | null }[],
   follow: vi.fn(),
+  chats: {} as Record<string, object>,
 }));
 vi.mock('@/services/requests/getDRepMetadata', () => ({
   getDRepMetadata: vi.fn().mockResolvedValue(null),
@@ -45,8 +46,8 @@ const renderDrawer = (
   );
 vi.mock('@/hooks/useChatNotifications', async (original) => ({
   ...(await original<typeof import('@/hooks/useChatNotifications')>()),
-  useChatNotifications: () => ({
-    data: { enabled: false },
+  useChatNotifications: (_session: unknown, channel: string) => ({
+    data: state.chats[channel] ?? { enabled: false },
     isPending: false,
     isError: false,
     refetch: vi.fn(),
@@ -144,6 +145,7 @@ beforeEach(() => {
     votingItems: [],
     votingFetching: false,
     follows: [],
+    chats: {},
   });
   state.read.mockResolvedValue(undefined);
   state.unread.mockResolvedValue(undefined);
@@ -458,6 +460,32 @@ test('folds a run of votes by one DRep into a named group with each choice and a
   ).not.toBeInTheDocument();
 });
 
+test.each([
+  [
+    { connected: true, failed: 2 },
+    'Emails are not arriving. 2 alerts were not sent.',
+  ],
+  [
+    { connected: false, failed: 0, disabled: 'bounced' },
+    'Email alerts are off: your address no longer accepts our mail.',
+  ],
+])(
+  'email trouble shows in the inbox with a way to fix it',
+  async (email, text) => {
+    state.governance = {
+      role: 'drep',
+      credential: 'drep1owner',
+    } as GovernanceSession;
+    state.chats = { email: { enabled: true, ...email } };
+    renderDrawer();
+    const panel = await open();
+    const alert = await within(panel).findByText(text);
+    expect(alert.closest('a')).toHaveAttribute(
+      'href',
+      expect.stringContaining('/notifications/settings'),
+    );
+  },
+);
 test('an empty inbox with nothing followed offers the delegated DRep and follows it', async () => {
   state.signedIn = false;
   state.governance = delegator;
@@ -538,6 +566,65 @@ test('shows the DRep name and action title a followed-vote notice was written wi
     ),
   );
   expect(within(panel).queryByText(/drep1dddd/)).not.toBeInTheDocument();
+});
+
+test('an epoch report lists its figures and the waiting actions, each with its link', async () => {
+  const action = (title: string, left: number, id: string) => ({
+    text: 'action',
+    values: { title, type: 'info', left },
+    links: { action: `/voting-center/actions/${id}` },
+  });
+  state.notifications = [
+    {
+      ...item(1),
+      title: 'Your report for epoch 610',
+      content: {
+        kind: 'epochReport',
+        values: {
+          epoch: 610,
+          previous: 609,
+          power: '₳1.5M',
+          trend: 'moved',
+          change: '+₳20k',
+        },
+        links: { open: '/dreps/drep1' },
+        lines: [
+          {
+            text: 'activity',
+            values: { voted: 2, eligible: 8, covered: 5, rate: 63 },
+          },
+          { text: 'notKnownHere', values: {} },
+        ],
+        items: {
+          list: [action('Fund *it*', 0, 'x'), action('', 2, 'y')],
+          hidden: 3,
+          all: '/voting-center',
+        },
+      },
+    },
+  ];
+  renderDrawer();
+  const panel = await open('Notifications');
+  expect(within(panel).getByText('Your report for epoch 610')).toBeVisible();
+  const [report] = within(panel)
+    .getAllByRole('list')
+    .filter((list) => list.textContent?.startsWith('Votes'));
+  expect(
+    within(report)
+      .getAllByRole('listitem')
+      .map((line) => line.textContent),
+  ).toEqual([
+    'Votes: cast on 2 actions in epoch 610. You have voted on 5 of the 8 actions open then (63%)',
+    'Closes at the end of this epoch: Fund *it*',
+    '2 epochs left: Info action',
+    'See all: 3 more actions',
+  ]);
+  const href = (name: string) =>
+    within(panel).getByRole('link', { name }).getAttribute('href');
+  expect(href('Fund *it*')).toMatch(/\/voting-center\/actions\/x$/);
+  expect(href('Info action')).toMatch(/\/voting-center\/actions\/y$/);
+  expect(href('See all: 3 more actions')).toMatch(/\/voting-center$/);
+  expect(href('See your DRep page')).toMatch(/\/dreps\/drep1$/);
 });
 
 test('a stored notice reads in the visitor’s language, links and all; a text-only one as stored', async () => {

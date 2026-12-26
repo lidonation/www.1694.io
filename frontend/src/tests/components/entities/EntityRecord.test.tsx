@@ -261,6 +261,16 @@ test('renders every keyed decision with immutable values as untranslated text', 
       { title: 'The vote', reason: 'Wrong tie' },
       'Governance action "The vote" no longer tied to this entity. Reason: "Wrong tie"',
     ],
+    [
+      'drep_linked',
+      { drepId: 'drep1example' },
+      'DRep drep1example linked to this entity',
+    ],
+    [
+      'drep_unlinked',
+      { drepId: 'drep1example', reason: 'Not theirs' },
+      'DRep drep1example no longer linked to this entity. Reason: "Not theirs"',
+    ],
     ['manager_removed', {}, 'A manager was removed by Lido Nation'],
     ['manager_stopped', {}, 'A manager stopped managing the profile'],
     [

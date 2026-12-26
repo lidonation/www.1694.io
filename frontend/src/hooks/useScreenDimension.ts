@@ -1,34 +1,16 @@
 'use client';
 import { useSyncExternalStore } from 'react';
+import { screenQuery } from '@/lib/screenQuery';
 
-const SERVER_WIDTH = 1920;
+const mobile = screenQuery('(width < 768px)');
+const belowDesktop = screenQuery('(width < 1024px)');
+const onServer = () => false;
 
-function subscribe(onChange: () => void) {
-  window.addEventListener('resize', onChange);
-  return () => window.removeEventListener('resize', onChange);
-}
-
-const pagePaddingFor = (screenWidth: number) =>
-  screenWidth < 768
-    ? 2
-    : screenWidth < 1024
-      ? 6
-      : screenWidth < 1440
-        ? 8
-        : screenWidth < 1920
-          ? 10
-          : 37;
-
-export const useScreenDimension = () => {
-  const screenWidth = useSyncExternalStore(
-    subscribe,
-    () => window.innerWidth,
-    () => SERVER_WIDTH,
-  );
-
-  return {
-    screenWidth,
-    isMobile: screenWidth < 768,
-    pagePadding: pagePaddingFor(screenWidth),
-  };
-};
+export const useScreenDimension = () => ({
+  isMobile: useSyncExternalStore(mobile.subscribe, mobile.matches, onServer),
+  isDesktop: !useSyncExternalStore(
+    belowDesktop.subscribe,
+    belowDesktop.matches,
+    onServer,
+  ),
+});

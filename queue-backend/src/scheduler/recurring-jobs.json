@@ -24,6 +24,14 @@
     "opts": { "removeOnComplete": 24, "removeOnFail": 24 }
   },
   {
+    "queue": "survey-publisher",
+    "id": "survey-publisher-recurring",
+    "name": "survey-publisher-job",
+    "pattern": "*/5 * * * *",
+    "data": {},
+    "opts": { "attempts": 1, "removeOnComplete": 2016 }
+  },
+  {
     "queue": "sitemap",
     "id": "sitemap-recurring",
     "name": "sitemap-job",
@@ -40,6 +48,262 @@
     "id": "project-activity-recurring",
     "name": "project-activity-job",
     "pattern": "10,40 * * * *",
+    "data": {},
+    "opts": {
+      "backoff": { "type": "exponential", "delay": 30000 },
+      "removeOnComplete": 24,
+      "removeOnFail": 24
+    }
+  },
+  {
+    "queue": "telegram-messages",
+    "id": "telegram-messages-recurring",
+    "name": "telegram-messages-job",
+    "every": 5000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "discord-messages",
+    "id": "discord-messages-recurring",
+    "name": "discord-messages-job",
+    "every": 5000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "signal-messages",
+    "id": "signal-messages-recurring",
+    "name": "signal-messages-job",
+    "every": 5000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "signal-replies",
+    "id": "signal-replies-recurring",
+    "name": "signal-replies-job",
+    "every": 3000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "email-messages",
+    "id": "email-messages-recurring",
+    "name": "email-messages-job",
+    "every": 10000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "push-messages",
+    "id": "push-messages-recurring",
+    "name": "push-messages-job",
+    "every": 5000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "followed-vote-notices",
+    "id": "followed-vote-notices-recurring",
+    "name": "followed-vote-notices-job",
+    "every": 15000,
+    "data": {},
+    "opts": { "attempts": 1, "removeOnFail": 100 }
+  },
+  {
+    "queue": "delegated-vote-notices",
+    "id": "delegated-vote-notices-recurring",
+    "name": "delegated-vote-notices-job",
+    "every": 15000,
+    "data": {},
+    "opts": { "attempts": 1, "removeOnFail": 100 }
+  },
+  {
+    "queue": "drep-reply-notices",
+    "id": "drep-reply-notices-recurring",
+    "name": "drep-reply-notices-job",
+    "every": 15000,
+    "data": {},
+    "opts": { "attempts": 1, "removeOnFail": 100 }
+  },
+  {
+    "queue": "governance-action-notices",
+    "id": "governance-action-notices-recurring",
+    "name": "governance-action-notices-job",
+    "every": 300000,
+    "data": {},
+    "opts": { "attempts": 1, "removeOnFail": 100 }
+  },
+  {
+    "queue": "drep-delegation-notices",
+    "id": "drep-delegation-notices-recurring",
+    "name": "drep-delegation-notices-job",
+    "every": 900000,
+    "data": {},
+    "opts": { "attempts": 1, "removeOnFail": 100 }
+  },
+  {
+    "queue": "drep-epoch-reports",
+    "id": "drep-epoch-reports-recurring",
+    "name": "drep-epoch-reports-job",
+    "every": 900000,
+    "data": {},
+    "opts": { "attempts": 1, "removeOnFail": 100 }
+  },
+  {
+    "queue": "vote-inbox-notices",
+    "id": "vote-inbox-notices-recurring",
+    "name": "vote-inbox-notices-job",
+    "pattern": "0 * * * *",
+    "data": {},
+    "opts": { "attempts": 1, "removeOnComplete": 24, "removeOnFail": 24 }
+  },
+  {
+    "queue": "notification-cleanup",
+    "id": "notification-cleanup-recurring",
+    "name": "notification-cleanup-job",
+    "pattern": "40 3 * * *",
+    "data": {},
+    "opts": {
+      "backoff": { "type": "exponential", "delay": 30000 },
+      "removeOnComplete": 24,
+      "removeOnFail": 24
+    }
+  },
+  {
+    "queue": "og-watch",
+    "id": "og-watch-governance-action",
+    "name": "og-watch-governance-action",
+    "pattern": "*/5 * * * *",
+    "data": {},
+    "opts": {
+      "backoff": { "type": "exponential", "delay": 30000 },
+      "removeOnComplete": 24,
+      "removeOnFail": 24
+    }
+  },
+  {
+    "queue": "og-watch",
+    "id": "og-watch-survey",
+    "name": "og-watch-survey",
+    "pattern": "2-59/5 * * * *",
+    "data": {},
+    "opts": {
+      "backoff": { "type": "exponential", "delay": 30000 },
+      "removeOnComplete": 24,
+      "removeOnFail": 24
+    }
+  },
+  {
+    "queue": "og-watch",
+    "id": "og-watch-drep",
+    "name": "og-watch-drep",
+    "pattern": "4,19,34,49 * * * *",
+    "data": {},
+    "opts": {
+      "backoff": { "type": "exponential", "delay": 30000 },
+      "removeOnComplete": 24,
+      "removeOnFail": 24
+    }
+  },
+  {
+    "queue": "og-watch",
+    "id": "og-watch-funded-entity",
+    "name": "og-watch-funded-entity",
+    "pattern": "8,23,38,53 * * * *",
+    "data": {},
+    "opts": {
+      "backoff": { "type": "exponential", "delay": 30000 },
+      "removeOnComplete": 24,
+      "removeOnFail": 24
+    }
+  },
+  {
+    "queue": "entity-mail",
+    "id": "entity-mail-recurring",
+    "name": "entity-mail-job",
+    "every": 30000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "feedback-mail",
+    "id": "feedback-mail-recurring",
+    "name": "feedback-mail-job",
+    "every": 30000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "feedback-expiry",
+    "id": "feedback-expiry-recurring",
+    "name": "feedback-expiry-job",
+    "every": 30000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "constitution-texts",
+    "id": "constitution-texts-recurring",
+    "name": "constitution-texts-job",
+    "every": 60000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "upload-cleanup",
+    "id": "upload-cleanup-recurring",
+    "name": "upload-cleanup-job",
+    "every": 60000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "budget-upload-recovery",
+    "id": "budget-upload-recovery-recurring",
+    "name": "budget-upload-recovery-job",
+    "every": 60000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "interaction-rate-cleanup",
+    "id": "interaction-rate-cleanup-recurring",
+    "name": "interaction-rate-cleanup-job",
+    "pattern": "0 * * * *",
+    "data": {},
+    "opts": {
+      "backoff": { "type": "exponential", "delay": 30000 },
+      "removeOnComplete": 24,
+      "removeOnFail": 24
+    }
+  },
+  {
+    "queue": "drep-handles",
+    "id": "drep-handles-recurring",
+    "name": "drep-handles-job",
+    "every": 60000,
+    "data": {},
+    "opts": { "attempts": 1 }
+  },
+  {
+    "queue": "drep-names",
+    "id": "drep-names-recurring",
+    "name": "drep-names-job",
+    "every": 900000,
+    "data": {},
+    "opts": {
+      "backoff": { "type": "exponential", "delay": 60000 },
+      "removeOnComplete": 24,
+      "removeOnFail": 24
+    }
+  },
+  {
+    "queue": "treasury-cache",
+    "id": "treasury-cache-recurring",
+    "name": "treasury-cache-job",
+    "every": 3600000,
     "data": {},
     "opts": {
       "backoff": { "type": "exponential", "delay": 30000 },

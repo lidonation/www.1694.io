@@ -14,7 +14,15 @@ const linkClass = cx(
   focusRing,
 );
 
-export function Link({ href, external, arrow, children, ...props }: LinkProps) {
+export function Link({
+  href,
+  external,
+  arrow,
+  inline,
+  children,
+  ...props
+}: LinkProps) {
+  const className = cx(linkClass, !inline && 'min-h-6');
   if (external) {
     return (
       <a
@@ -22,7 +30,7 @@ export function Link({ href, external, arrow, children, ...props }: LinkProps) {
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className={linkClass}
+        className={className}
       >
         {children}
         <ExternalMark />
@@ -30,7 +38,7 @@ export function Link({ href, external, arrow, children, ...props }: LinkProps) {
     );
   }
   return (
-    <LocaleLink {...props} href={href} className={linkClass}>
+    <LocaleLink {...props} href={href} className={className}>
       {children}
       {arrow ? <Icon name="arrow-right" size={16} /> : null}
     </LocaleLink>

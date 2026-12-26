@@ -5,6 +5,7 @@ import { renderUi, expectNoAxeViolations } from './ui/helpers';
 import { ProposalPage } from '@/components/proposals/ProposalPage';
 import { detailFromEnvelope } from '@/lib/proposalDetail';
 import { envelope } from '@/dev/fixtures/proposalDetail';
+import grantEnvelope from '../../../cypress/fixtures/proposal-grant.json';
 function found() {
   return { status: 'found' as const, value: detailFromEnvelope(envelope)! };
 }
@@ -316,6 +317,25 @@ test('a committee grant shows its grant details instead of poll and response blo
     screen.queryByText('No DRep poll has been published for this proposal.'),
   ).not.toBeInTheDocument();
   await expectNoAxeViolations(container);
+});
+
+test('a committee grant shows what was awarded, not the terms of a proposal', () => {
+  const value = detailFromEnvelope(grantEnvelope)!;
+  renderUi(
+    <ProposalPage
+      id={grantEnvelope.record.id}
+      result={{ status: 'found', value }}
+      onRetry={vi.fn()}
+    />,
+  );
+  const figure = (name: string) =>
+    screen.getByText(name, { selector: 'dt' }).nextElementSibling;
+  expect(figure('Awarded')).toHaveTextContent('70,000');
+  expect(figure('Requested')).not.toHaveTextContent(/\d/);
+  expect(figure('Paid')).not.toHaveTextContent(/\d/);
+  expect(
+    screen.queryByText('Contract type', { selector: 'dt' }),
+  ).not.toBeInTheDocument();
 });
 
 test('a linked proposal shows its reviewed track record', () => {

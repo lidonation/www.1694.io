@@ -2,7 +2,7 @@
  * The reviewer's screens are English only (spec 18 decision 13), so their words
  * live here rather than in the translated catalogs, with the English date forms
  * the boards draw. Words people are told mirror the API's English messages
- * (backend `entity-message-copy.ts`); Record entries mirror `entityRecord.templates`.
+ * (queue-backend `entity-message-copy.ts`); Record entries mirror `entityRecord.templates`.
  */
 import type {
   Claim,

@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import type { ActionRead } from '@/services/requests/governanceActions.contract';
 import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
-import type { ActionFrameLabels } from './GovernanceActionFrame';
+import type { ActionFrameLabels } from '@/lib/pageTrails';
 import { ActionPageError } from './ActionPageError';
 import { GovernanceActionDetail } from './GovernanceActionDetail';
 

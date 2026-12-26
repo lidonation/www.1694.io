@@ -152,7 +152,7 @@ export class GovernanceService {
               ...(type === 'has_script' ? { credential: 'script' } : {}),
             },
           },
-      search ? this.nameIndex?.search(search, searchFilters) : undefined,
+      search ? await this.nameIndex?.search(search, searchFilters) : undefined,
     );
     const allDreps = gateway.pagination
       ? gateway.rows

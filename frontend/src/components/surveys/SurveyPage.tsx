@@ -7,6 +7,7 @@ import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { BreadcrumbRow } from '@/components/ui/BreadcrumbRow';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { sectionTrail } from '@/lib/pageTrails';
 import { Button } from '@/components/ui/Button';
 import { cx } from '@/components/ui/classes';
 import { Link } from '@/components/ui/Link';
@@ -619,9 +620,7 @@ export function SurveyPage({ result }: { result: SurveyPageRead }) {
   return (
     <div className="pt-space-6 pb-space-9 mx-auto max-w-6xl min-w-0 px-4 has-data-survey-editing:max-w-5xl md:px-8">
       <BreadcrumbRow>
-        <Breadcrumbs
-          items={[{ label: t('home'), href: '/' }, { label: t('survey') }]}
-        />
+        <Breadcrumbs items={sectionTrail(t('home'), t('survey'))} />
       </BreadcrumbRow>
       {result.kind === 'ok' ? (
         <AvailableSurvey

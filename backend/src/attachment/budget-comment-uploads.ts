@@ -4,16 +4,15 @@ import {
   BadGatewayException,
   Inject,
   Injectable,
-  Logger,
   Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { Interval } from '@nestjs/schedule';
 import { DataSource, type EntityManager } from 'typeorm';
 import {
   readBudgetRecord,
   type BudgetRecord,
 } from '../actions-proposals/budget-upstream';
+import { bindBudgetPublication } from '../upkeep/shared/uploads/budget-publications';
 import { referencedUploadIds } from './upload-bindings';
 import { uploadPath, type UploadReceipt } from './upload-contract';
 import {
@@ -54,7 +53,6 @@ export function verifyBudgetComment(
 
 @Injectable()
 export class BudgetCommentUploads {
-  private readonly logger = new Logger(BudgetCommentUploads.name);
   constructor(
     private readonly db: DataSource,
     @Optional()
@@ -156,27 +154,8 @@ export class BudgetCommentUploads {
     return row.id;
   }
 
-  async bind(manager: EntityManager, publicationId: string) {
-    const [p] = await manager.query<{ id: string }[]>(
-      `SELECT id FROM budget_comment_publication WHERE id=$1 FOR UPDATE`,
-      [publicationId],
-    );
-    if (!p)
-      throw new ServiceUnavailableException(
-        'The publication receipt is unavailable.',
-      );
-    await manager.query(
-      `UPDATE attachment a SET "budgetPublicationId"=p.id,"boundAt"=clock_timestamp()
-      FROM budget_comment_publication p WHERE p.id=$1 AND a."publicId"=ANY(p.upload_ids)
-      AND a.kind='budget-comment' AND a."budgetSource"=p.source AND a."intendedProposalId"=p.proposal_id
-      AND a.uploader=p.stake_key AND a."boundAt" IS NULL AND a."deletedAt" IS NULL AND NOT a.legacy
-      AND a."createdAt">clock_timestamp()-interval '24 hours'`,
-      [publicationId],
-    );
-    await manager.query(
-      'UPDATE budget_comment_publication SET reconciled_at=clock_timestamp() WHERE id=$1',
-      [publicationId],
-    );
+  bind(manager: EntityManager, publicationId: string) {
+    return bindBudgetPublication(manager, publicationId);
   }
 
   /** Every read joins exact source/proposal/comment/parent/source hash, never merely an external number. */
@@ -240,20 +219,5 @@ export class BudgetCommentUploads {
         },
       };
     });
-  }
-
-  /** Replays only already-verified receipts, never a remote POST or a client-supplied id. */
-  @Interval(60_000)
-  async recover() {
-    try {
-      await this.db.transaction(async (manager) => {
-        const rows = await manager.query<{ id: string }[]>(
-          `SELECT id FROM budget_comment_publication WHERE reconciled_at IS NULL ORDER BY created_at LIMIT 10 FOR UPDATE SKIP LOCKED`,
-        );
-        for (const row of rows) await this.bind(manager, row.id);
-      });
-    } catch {
-      this.logger.warn('Budget upload receipt reconciliation will be retried.');
-    }
   }
 }

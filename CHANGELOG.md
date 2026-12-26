@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Added
+
+- Email is a notification channel: connect an address in notification settings, confirm it from a link, and choose one email per alert or a daily summary. Every email has a one-click unsubscribe, and an address that bounces or complains is disconnected. It stays off until an operator adds its two secrets; see [the runbook](docs/runbooks/email-notifications.md) (#768)
+- The rules every 1694.io tool for AI agents will follow: anonymous read-only requests, a fixed list of result fields, short results with a page link, and an error when a read fails. No tool is offered yet (#845)
+- A browser with WebMCP, the way a browser's AI agent finds a site's tools, is offered the 1694.io tools on every page, in either version of WebMCP. Other browsers download nothing extra. There are no tools to offer yet (#846)
+
+### Changed
+
+- The page of a budget proposal tells search engines what was proposed, who submitted it and which funding group it belongs to. The page of a committee grant also says which committee awarded it, to whom and, when published, how much. A requested amount is never described as an award (#829)
+- The page of a committee grant shows the requested, awarded and paid amounts in place of the dollar amount and contract type, which grants do not have (#829)
+- The English page of an MBO, DAO or group tells search engines which organisation it is about, with its name, description, logo and official site. A group that is also a treasury-funded entity points to that entity, so it is one organisation and not two (#827)
+- The profile page of a treasury-funded entity tells search engines which organisation, project or person it is about, with its name, description, logo and official links. Wallet addresses, claim status and fund figures are never included (#826)
+- The home page and About DReps tell search engines that Lido Nation publishes 1694.io, with its name, address and logo. Pages about DReps, proposals, governance actions, the CIP and the constitution never name it as their publisher (#823)
+- The home page, About DReps and the CIP-1694 reader describe themselves to search engines through one shared page graph, with the page title, its address and the language of its content. Pages that are not indexed or could not be read publish nothing (#821)
+- The backend only answers requests: DRep names the chain search is missing are recovered by the queue pods, and a CI check fails when a timer or start-up job is added to the backend. Backend pods that start together apply each migration once, and Preview runs two of them. Until the first run after deploying, search does not find the recovered names (#815)
+- Constitution texts, upload clean-up, budget comment images, interaction limits, DRep handles and the treasury cache are refreshed by the queue pods. A run that could not do its work shows as a failed job on the queue dashboard (#814)
+- Action surveys are published on chain by the queue pods wherever `VOTING_CENTER_WALLET_SECRET` is set, and every run and transaction shows on the queue dashboard. `VOTING_CENTER_SURVEY_PUBLISH_ENABLED` is gone. After deploying, check that no old backend pod is left within 5 minutes. See [the runbook](docs/runbooks/survey-publishing.md) (#809)
+- Share images are checked for changes by the queue pods that draw them. A change is drawn once whichever pod sees it, changes made during a restart are picked up, and a check that could not run shows as failed on the queue dashboard (#813)
+- Entity decision emails and community feedback emails are sent by the queue pods, so mail that fails or is held back shows on the queue dashboard. Expired feedback contacts are deleted by a job of their own (#812)
+
+### Fixed
+
+- Pages open faster: Chinese and Japanese font styles load only on Chinese and Japanese pages instead of holding up every language, and page start-up no longer forces extra layouts
+- Addresses without a language, such as `www.1694.io`, name their English page as canonical instead of telling search engines not to index them. Private, voter and filtered pages stay out of search results
+- The backfill of DRep share images covers the whole directory; it stopped after 10,000 DReps (#813)
+
 ## [v2.50.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.50.0) 2026-12-23
 
 ### Added

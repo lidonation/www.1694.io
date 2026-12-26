@@ -128,7 +128,10 @@ export function DelegationContext({
   const name = t(target.kind === 'always_abstain' ? 'abstain' : 'noConfidence');
   return (
     <p>
-      {direction} <Link href={drepLinkPath(target.id)}>{name}</Link>
+      {direction}{' '}
+      <Link inline href={drepLinkPath(target.id)}>
+        {name}
+      </Link>
     </p>
   );
 }

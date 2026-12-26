@@ -86,6 +86,12 @@ function renderActionPage(
   );
 }
 
+const pageScripts = (container: HTMLElement) =>
+  Array.from(
+    container.querySelectorAll('script[type="application/ld+json"]'),
+    (script) => JSON.parse(script.textContent ?? ''),
+  );
+
 const id = canonicalGovernanceActionId('ab'.repeat(32))!;
 const record = {
   id,
@@ -377,12 +383,63 @@ test('a pending votes read does not hold back the action page; the card streams 
     await screen.findByRole('heading', { level: 2, name: 'Who voted' }),
   ).toBeInTheDocument();
 });
+test('the indexed action page describes the action in the words of its badges', async () => {
+  for (const [status, type] of [
+    ['voting', 'treasury-withdrawal'],
+    ['enacted', 'hard-fork'],
+  ] as const) {
+    vi.mocked(getGovernanceActionDetail).mockResolvedValue({
+      kind: 'ok',
+      data: governanceActionDetailRecord.parse({
+        ...fixture.record,
+        status,
+        type,
+      }),
+    });
+    vi.mocked(getGovernanceActionVotes).mockResolvedValue({
+      kind: 'unavailable',
+    });
+    const show = async (locale: Locale) => {
+      const params = Promise.resolve({ locale, id });
+      const { robots } = await action.generateMetadata({ params });
+      const page = await action.default({ params });
+      const messages = await getLocaleMessages('en');
+      const view = await act(async () => renderActionPage(page, messages));
+      return { robots, ...view };
+    };
+    const english = await show('en');
+    expect(english.robots).toMatchObject({ index: true });
+    const badges = Array.from(
+      english.container.querySelectorAll('[data-action-badges] > *'),
+      (badge) => badge.textContent,
+    );
+    const [graph, ...others] = pageScripts(english.container);
+    expect(others).toEqual([]);
+    expect(graph['@graph'].at(-1)).toMatchObject({
+      '@type': 'Legislation',
+      name: screen.getByRole('heading', { level: 1 }).textContent,
+      legislationType: badges[0],
+      creativeWorkStatus: badges[1],
+    });
+    english.unmount();
+    const german = await show('de');
+    expect(german.robots).toMatchObject({ index: false });
+    expect(pageScripts(german.container)).toEqual([]);
+    german.unmount();
+  }
+});
 test('client route misses are not a successful empty action shell', async () => {
   vi.mocked(getGovernanceAction).mockResolvedValue({ kind: 'not-found' });
   vi.mocked(getGovernanceActionDetail).mockResolvedValue({ kind: 'not-found' });
   const params = Promise.resolve({ locale: 'en' as const, id });
-  const page = await action.default({ params });
-  expect(page.props).toMatchObject({ result: { kind: 'not-found' }, id });
+  const { container } = renderActionPage(
+    await action.default({ params }),
+    await getLocaleMessages('en'),
+  );
+  expect(
+    screen.getByRole('heading', { name: 'Governance action not found' }),
+  ).toBeVisible();
+  expect(pageScripts(container)).toEqual([]);
   await expect(
     votes.default({ params, searchParams: Promise.resolve({}) }),
   ).rejects.toThrow('NOT_FOUND');

@@ -23,7 +23,7 @@ job uploads the screenshots; running a local capture does not upload anything.
   the disclaimer about writing or submitting the action.
 - Review the public Record, requests for unlisted actions and manager changes.
   Review both the [confirmation email](../../backend/src/entity-claims/claim-mail-copy.ts)
-  and the [decision emails](../../backend/src/entity-messages/entity-message-translations.ts)
+  and the [decision emails](../../queue-backend/src/mail/entity-message-translations.ts)
   against the English source. These backend templates are not part of the
   frontend Weblate component. Record the approved locale and exact copy revision
   when signing off; don't enable delivery or mark a template approved before that.

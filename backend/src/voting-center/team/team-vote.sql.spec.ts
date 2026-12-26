@@ -1,5 +1,4 @@
 import 'reflect-metadata';
-import { PlatformInputLocks } from '../../voting-center-fees/platform-input-locks';
 import { randomUUID } from 'node:crypto';
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import * as cbor from 'cbor';
@@ -17,12 +16,14 @@ import { VotingCenterTeams1797000100000 } from '../../migrations/1797000100000-V
 import { VotingCenterTeamMembership1797000200000 } from '../../migrations/1797000200000-VotingCenterTeamMembership';
 import { NativeTeamVoteSigning1797000300000 } from '../../migrations/1797000300000-NativeTeamVoteSigning';
 import { TeamVoteLifecycle1797000400000 } from '../../migrations/1797000400000-TeamVoteLifecycle';
+import { SurveyBatchHolds1797200002000 } from '../../migrations/1797200002000-SurveyBatchHolds';
+import { BatchGuard } from '../../action-surveys/shared/survey-batch-guard';
 import { TeamMembershipService } from './team-membership.service';
 import { TeamDraftStore } from './team-draft.store';
 import { NativeTeamSigningStore } from './native-team-signing.store';
 import { TeamVoteService } from './team-vote.service';
 
-const url = process.env.TEAM_TEST_DB_URL;
+const url = process.env.TEAM_TEST_DB_URL ?? process.env.QUOTA_TEST_DB_URL;
 const action = (n = 0) => `${'ab'.repeat(32)}#${n}`;
 const protocol = {
   min_fee_a: 44,
@@ -62,6 +63,7 @@ async function fixture(role: 'drep' | 'committee') {
     VotingCenterTeamMembership1797000200000,
     NativeTeamVoteSigning1797000300000,
     TeamVoteLifecycle1797000400000,
+    SurveyBatchHolds1797200002000,
   ])
     await new Migration().up(runner);
   await runner.release();
@@ -117,6 +119,7 @@ async function fixture(role: 'drep' | 'committee') {
     readGatewayGovernance: vi.fn().mockImplementation((path: string) =>
       Promise.resolve({
         epoch: 10,
+        freshness: 'current',
         data:
           path === 'tip'
             ? { network: 'preview' }
@@ -224,7 +227,6 @@ async function fixture(role: 'drep' | 'committee') {
     ipfs as never,
     config,
     { configuredNetworkId: () => 0 } as never,
-    new PlatformInputLocks(),
   );
   const sessions = signers.map((key, i) => ({
     stakeKey: C.RewardAddress.new(
@@ -316,6 +318,7 @@ async function fixture(role: 'drep' | 'committee') {
     );
   }
   return {
+    schema,
     db,
     team,
     service,
@@ -403,6 +406,39 @@ test.skipIf(!url).each(['drep', 'committee'] as const)(
         (await f.drafts.read(f.team, action(), f.sessions[0].stakeKey))?.state,
       ).toBe('voted');
     } finally {
+      await f.cleanup();
+    }
+  },
+  30000,
+);
+
+test.skipIf(!url)(
+  'a team vote avoids funds held by a survey batch from another process',
+  async () => {
+    const f = await fixture('drep');
+    const publisher = await new DataSource({
+      type: 'postgres',
+      url,
+      extra: { options: `-c search_path=${f.schema}` },
+    }).initialize();
+    const ref = (i: number) => `${String(i).padStart(64, '0')}#0`;
+    try {
+      await new BatchGuard().hold(publisher, f.credential, {
+        hash: 'survey-batch',
+        unsignedTx: '',
+        inputs: [ref(1), ref(2), ref(3)],
+        ttl: 101,
+      });
+      await f.approve();
+      const { txId } = await f.build();
+      expect(
+        await f.db.query(
+          'SELECT fee_inputs FROM voting_center_fee_transaction WHERE tx_hash=$1',
+          [txId],
+        ),
+      ).toEqual([{ fee_inputs: [ref(4)] }]);
+    } finally {
+      await publisher.destroy();
       await f.cleanup();
     }
   },

@@ -59,7 +59,13 @@ export default async function Page({
   ]);
   return (
     <>
-      <WebpageJsonLd data={cipReaderData(locale, t('home'), state)} />
+      <WebpageJsonLd
+        data={cipReaderData(
+          locale,
+          { home: t('home'), learn: t('learn') },
+          state,
+        )}
+      />
       <CipReader
         state={state}
         workstreams={

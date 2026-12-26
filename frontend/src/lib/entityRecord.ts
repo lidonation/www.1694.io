@@ -68,6 +68,14 @@ const templatedRecord = z.discriminatedUnion('key', [
     key: z.literal('action_untied'),
     params: z.object({ title: text, reason: text }),
   }),
+  z.object({
+    key: z.literal('drep_linked'),
+    params: z.object({ drepId: text }),
+  }),
+  z.object({
+    key: z.literal('drep_unlinked'),
+    params: z.object({ drepId: text, reason: text }),
+  }),
   z.object({ key: z.literal('merged'), params: z.object({ entry: text }) }),
   z.object({
     key: z.literal('plutus_link_published'),

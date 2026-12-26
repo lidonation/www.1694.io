@@ -142,7 +142,7 @@ describe('Button', () => {
     );
     const [primary, secondary, text] = screen.getAllByRole('button');
     for (const button of [primary, secondary, text]) {
-      expect(button).toHaveClass('h-10', 'rounded-pill', 'type-label');
+      expect(button).toHaveClass('min-h-10', 'rounded-pill', 'type-label');
       expect(button).toHaveClass(
         'ui-focus:outline-2',
         'ui-focus:outline-offset-2',

@@ -50,7 +50,8 @@ const scheduler = (
   others: [string, ScheduledQueue][] = [],
 ) =>
   new JobSchedulerService(
-    new Map([
+    new Map<string, ScheduledQueue>([
+      ...schedules.map(({ queue: name }) => [name, queue()] as const),
       [Queues.BUDGET_SNAPSHOTS, budgetSnapshots],
       [Queues.WALLET_LINK_PROOF, walletLinkProof],
       [Queues.BUDGET_UPSTREAM_SYNC, budgetUpstreamSync],
@@ -76,11 +77,11 @@ describe('recurring jobs', () => {
         opener().open,
       ).scheduleRecurringJobs(),
     ).rejects.toThrow('Redis is down');
-    for (const { queue: name, id, pattern } of schedules)
+    for (const schedule of schedules)
       expect(runs.watch).toHaveBeenCalledWith(
-        name,
-        id,
-        expect.objectContaining({ pattern }),
+        schedule.queue,
+        schedule.id,
+        schedule,
       );
     expect(runs.forget).toHaveBeenCalledExactlyOnceWith(
       'wallet-link-proof',
@@ -177,6 +178,29 @@ describe('recurring jobs', () => {
         expect.objectContaining({ name, data: {} }),
       );
     }
+  });
+
+  it('registers survey publishing one run at a time, without a retry', async () => {
+    const surveys = queue();
+    await scheduler(
+      queue(),
+      queue(),
+      queue(),
+      queue(),
+      queue(),
+      opener().open,
+      [[Queues.SURVEY_PUBLISHER, surveys]],
+    ).scheduleRecurringJobs();
+    expect(surveys.setGlobalConcurrency).toHaveBeenCalledWith(1);
+    expect(surveys.upsertJobScheduler).toHaveBeenCalledExactlyOnceWith(
+      'survey-publisher-recurring',
+      { pattern: '*/5 * * * *' },
+      {
+        name: 'survey-publisher-job',
+        data: {},
+        opts: { attempts: 1, removeOnComplete: 2016 },
+      },
+    );
   });
 
   it('schedules an interval with a short history, one run at a time', async () => {

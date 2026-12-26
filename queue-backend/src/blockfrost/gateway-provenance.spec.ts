@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasGatewayProvenance } from './gateway-provenance';
+import { hasGatewayProvenance } from '../action-surveys/shared/gateway-provenance';
 
 const tip = {
   source: 'dbsync',

@@ -1,3 +1,4 @@
+import { GatewayDReps } from '../src/governance/gateway-dreps';
 import { vi } from 'vitest';
 import { createHash } from 'node:crypto';
 import { Module } from '@nestjs/common';
@@ -413,14 +414,18 @@ export function fakeGatewayModule(
   gateway: GatewayActions,
   votes: GatewayVotes = fakeVotes(),
   activity: GatewayActivity = fakeActivity(),
+  dreps: Pick<GatewayDReps, 'canonicalId'> = {
+    canonicalId: () => Promise.resolve(null),
+  },
 ) {
   @Module({
     providers: [
       { provide: GatewayActions, useValue: gateway },
       { provide: GatewayVotes, useValue: votes },
       { provide: GatewayActivity, useValue: activity },
+      { provide: GatewayDReps, useValue: dreps },
     ],
-    exports: [GatewayActions, GatewayVotes, GatewayActivity],
+    exports: [GatewayActions, GatewayVotes, GatewayActivity, GatewayDReps],
   })
   class FakeGatewayActionsModule {}
   return FakeGatewayActionsModule;

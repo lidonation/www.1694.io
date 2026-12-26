@@ -4,7 +4,7 @@ import en from '../../../messages/en.json';
 import { entityUndoWrites, entityWaitingLabel } from '@/lib/reviewEntityCopy';
 const today = new Date('2026-12-05T12:00:00Z');
 const plain = (s: string) => s.replace(/[“”]/g, '"');
-test.each(['revoke', 'untie', 'remove'] as const)(
+test.each(['revoke', 'untie', 'remove', 'unlink'] as const)(
   '%s preview uses the canonical public Record template without exposing a manager',
   (kind) => {
     const writes = entityUndoWrites(
@@ -19,10 +19,15 @@ test.each(['revoke', 'untie', 'remove'] as const)(
       revoke: 'link_revoked',
       untie: 'action_untied',
       remove: 'manager_removed',
-    }[kind] as 'link_revoked' | 'action_untied' | 'manager_removed';
+      unlink: 'drep_unlinked',
+    }[kind] as
+      'link_revoked' | 'action_untied' | 'manager_removed' | 'drep_unlinked';
     const entry = en.entityRecord.templates[key]
       .replace(/<\/?value>/g, '')
-      .replace(/\{(?:address|title)\}/g, 'Amina or an action or an address')
+      .replace(
+        /\{(?:address|title|drepId)\}/g,
+        'Amina or an action or an address',
+      )
       .replace('{reason}', 'Wrong attribution');
     expect(plain(writes.record[0])).toBe(
       `5 December 2026 · ${entry} · By Lido Nation`,

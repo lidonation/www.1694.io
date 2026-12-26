@@ -1,10 +1,6 @@
-import type { WebpageStructuredData } from '@/lib/webpageStructuredData';
+import type { PageGraph } from '@/lib/webpageStructuredData';
 
-export function WebpageJsonLd({
-  data,
-}: {
-  data: WebpageStructuredData | null;
-}) {
+export function WebpageJsonLd({ data }: { data: PageGraph | null }) {
   if (data === null) return null;
   // JSON.stringify does not escape HTML script delimiters.
   const json = JSON.stringify(data).replace(/</g, '\\u003c');

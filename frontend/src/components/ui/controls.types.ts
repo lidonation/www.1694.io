@@ -54,6 +54,8 @@ export type LinkProps = Omit<
   children: ReactNode;
   external?: boolean;
   arrow?: boolean;
+  // Inside a sentence: keeps the line height instead of the 24px target.
+  inline?: boolean;
   'data-preview'?: PreviewState;
 };
 

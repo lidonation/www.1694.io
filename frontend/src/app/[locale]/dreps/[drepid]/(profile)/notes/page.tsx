@@ -1,4 +1,5 @@
 import { ProfileNotesTab } from '@/components/dreps/notes/ProfileNotesTab';
+import { ProfileTabJsonLd } from '@/components/dreps/profile/ProfileTabJsonLd';
 import { profileDisplayName } from '@/lib/drepDisplay';
 import {
   loadPublicDRep,
@@ -43,12 +44,15 @@ export default async function ProfileNotesPage({
     ).catch(() => null);
   }
   return (
-    <ProfileNotesTab
-      drepId={drep?.view || drepid}
-      profileId={profileId}
-      author={profileDisplayName(drep, drepid)}
-      opening={opening}
-      requestedPage={requestedPage}
-    />
+    <>
+      <ProfileTabJsonLd params={params} tab="notes" />
+      <ProfileNotesTab
+        drepId={drep?.view || drepid}
+        profileId={profileId}
+        author={profileDisplayName(drep, drepid)}
+        opening={opening}
+        requestedPage={requestedPage}
+      />
+    </>
   );
 }

@@ -126,7 +126,7 @@ Boards `Entity…`.
 | **Off-chain proposals (n)** | One row per proposal: the title as a link to the proposal page, the group and the cycle under the group's own label, the status under the group's own step name. Three, then "All n proposals". For an organisation that is also a group: the link block, and no list |
 | **Funds** | Awarded, Distributed, Returned to the treasury, each with its source and date (section 10). The rules of spec 09 apply unchanged: a stablecoin contract shows **Milestones completed** ("3 of 8") with amounts in the detail (board `Entity: long content`); a return that cannot be split reads **Not attributable**; a true 0 is shown only where the chain shows none. For an organisation that is also a group: the link block, and no figures |
 | **Linked wallets** | Section 8.5. With none: "No wallet linked." |
-| **Also on 1694.io** | Link blocks to the group page and to the DRep profile, where there is one |
+| **Also on 1694.io** | Link blocks to the group page and to each linked DRep's profile, where there is one. With several DReps, each block also shows its DRep ID |
 | **Raise a dispute** | "Something wrong on this page? Raise a dispute. A person at Lido Nation handles every dispute." |
 
 ### 6.2 Status, never by colour alone

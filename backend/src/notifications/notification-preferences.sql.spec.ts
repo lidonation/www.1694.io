@@ -10,11 +10,14 @@ import { DelegatedDrepVoteNotices1797001104000 } from '../migrations/17970011040
 import { FollowedVoteLabels1797001105000 } from '../migrations/1797001105000-FollowedVoteLabels';
 import { DiscordNotifications1797001016754 } from '../migrations/1797001016754-DiscordNotifications';
 import { SignalNotifications1797001107000 } from '../migrations/1797001107000-SignalNotifications';
+import { EmailNotifications1798092000000 } from '../migrations/1798092000000-EmailNotifications';
+import { PushNotifications1798100769000 } from '../migrations/1798100769000-PushNotifications';
 import { NotificationLanguage1797100001000 } from '../migrations/1797100001000-NotificationLanguage';
 import { GovernanceActionNotices1797001101000 } from '../migrations/1797001101000-GovernanceActionNotices';
 import { NotificationPreferences1797001015000 } from '../migrations/1797001015000-NotificationPreferences';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
 import { AdderNotifications } from './adder-notifications';
+import { deliverVote } from './deliver-vote.fixture';
 import { NotificationPreferences } from './notification-preferences';
 import { NotificationSubscriptions } from './notification-subscriptions';
 import { noticeRecipient } from './voting-center-notice.contract';
@@ -91,6 +94,8 @@ beforeAll(async () => {
     await new DiscordNotifications1797001016754().up(runner);
     await new GovernanceActionNotices1797001101000().up(runner);
     await new SignalNotifications1797001107000().up(runner);
+    await new EmailNotifications1798092000000().up(runner);
+    await new PushNotifications1798100769000().up(runner);
     await new NotificationPreferences1797001015000().up(runner);
     await new NotificationLanguage1797100001000().up(runner);
   } finally {
@@ -111,7 +116,14 @@ afterAll(async () => {
 
 describe.skipIf(!url)('notification preferences (real PostgreSQL)', () => {
   it('defaults every available event on and lists only what the role receives', async () => {
-    const on = { site: true, telegram: true, discord: true, signal: true };
+    const on = {
+      site: true,
+      telegram: true,
+      discord: true,
+      signal: true,
+      email: true,
+      push: true,
+    };
     expect(await preferences.list(owner)).toEqual([
       { event: 'followed-drep-vote', channels: on, fixed: [] },
       { event: 'delegated-drep-vote', channels: on, fixed: [] },
@@ -134,15 +146,17 @@ describe.skipIf(!url)('notification preferences (real PostgreSQL)', () => {
       'report-decided',
       'sponsorship-used-up',
     ]);
-    // Delegators joining or leaving reach only DReps.
+    // Delegators joining or leaving, and epoch reports, reach only DReps.
     expect(
       (await preferences.list({ role: 'drep', credential: 'drep1x' })).map(
         (row) => row.event,
       ),
-    ).toContain('drep-delegation');
-    expect(
-      (await preferences.list(owner)).map((row) => row.event),
-    ).not.toContain('drep-delegation');
+    ).toEqual(expect.arrayContaining(['drep-delegation', 'epoch-report']));
+    const delegatorEvents = (await preferences.list(owner)).map(
+      (row) => row.event,
+    );
+    expect(delegatorEvents).not.toContain('drep-delegation');
+    expect(delegatorEvents).not.toContain('epoch-report');
   });
 
   it('saves a change for one identity only and can switch it back', async () => {
@@ -198,6 +212,9 @@ describe.skipIf(!url)('notification preferences (real PostgreSQL)', () => {
     await expect(
       preferences.set(owner, 'drep-delegation', 'site', false),
     ).rejects.toThrow('not available');
+    await expect(
+      preferences.set(owner, 'epoch-report', 'site', false),
+    ).rejects.toThrow('not available');
     expect(await db.query('SELECT 1 FROM notification_preference')).toEqual([]);
   });
 
@@ -208,7 +225,7 @@ describe.skipIf(!url)('notification preferences (real PostgreSQL)', () => {
     await link(other, '2');
     await preferences.set(owner, 'followed-drep-vote', 'site', false);
     await preferences.set(other, 'followed-drep-vote', 'telegram', false);
-    await adder.ingest('delivery-1', vote('a'));
+    await deliverVote(adder, db, config, 'delivery-1', vote('a'));
     expect(await recipients('notification')).toEqual([noticeRecipient(other)]);
     expect(await recipients('notification_telegram_job')).toEqual([
       noticeRecipient(owner),
@@ -220,8 +237,8 @@ describe.skipIf(!url)('notification preferences (real PostgreSQL)', () => {
     await subscriptions.add(other, drep);
     await link(owner, '1');
     await link(other, '2');
-    await adder.ingest('delivery-1', vote('a'));
-    await adder.ingest('delivery-2', vote('e'));
+    await deliverVote(adder, db, config, 'delivery-1', vote('a'));
+    await deliverVote(adder, db, config, 'delivery-2', vote('e'));
     await db.query(
       `UPDATE notification_telegram_job SET sent_at = now()
       WHERE id = (SELECT min(id) FROM notification_telegram_job WHERE recipient = $1)`,

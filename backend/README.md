@@ -293,7 +293,7 @@ The route only reads the `constitution_texts` table (one row per anchor hash).
 Each kept text is parsed once per process and fetch: a match is then served from
 memory without a query, a mismatch is parsed again only when the job stores new
 bytes, and concurrent readers of one anchor share one read. The
-`ConstitutionTexts` job runs at startup and every minute: it records every
+`constitution-texts` job in the queue backend runs every minute: it records every
 anchor of an indexed `new_constitution` action plus the Interim, then fetches
 up to five that are due through `MetadataFetcher` (`ipfs://` through
 `IPFS_GATEWAY_URL`, with its address, size, redirect and time limits),

@@ -147,13 +147,6 @@
     "reason": "Keep release-approved content and transport mode deployment-managed. Runtime pause must not bypass these prerequisites."
   },
   {
-    "id": "survey-publish",
-    "owner": "Voting Center",
-    "scope": "Preview and Mainnet",
-    "status": "deploy-managed",
-    "reason": "Deploy-managed: platform-funded on-chain publish needs a separately approved pause, signing and submission design."
-  },
-  {
     "id": "note-key-publication",
     "owner": "Voting Center",
     "scope": "Preview and Mainnet",

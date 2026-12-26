@@ -19,7 +19,7 @@ DREP = r'(?:[a-fA-F0-9]{56}|drep(?:_script)?1[a-z0-9]+|drep_always_(?:abstain|no
 SLUG = r'[a-z0-9]+(?:-[a-z0-9]+)*'
 PATH = re.compile(
     rf'/(?:{LOCALES}(?:/dreps(?:/list)?)?'
-    r'|en/(?:sitemap|learn/cip-1694|learn/cardano-governance-constitution'
+    r'|en/(?:sitemap|roadmap|learn/cip-1694|learn/cardano-governance-constitution'
     r'|cardano-governance-surveys'
     r'|cardano-governance-actions(?:/gov_action1[a-z0-9]+)?'
     rf'|cardano-governance-proposals(?:\?group={SLUG}&cycle={SLUG}|/[A-Za-z0-9%_.-]+)'

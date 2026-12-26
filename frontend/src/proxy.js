@@ -6,12 +6,13 @@ import { NextResponse } from 'next/server';
 import { isLocale, locales } from '@/constants/locales';
 import { routing } from '@/i18n/routing';
 import { localeRedirectScript } from '@/i18n/redirect';
-import { isBarePagePath } from '@/i18n/bareRoutes';
+import { bareCanonicalPath, isBarePagePath } from '@/i18n/bareRoutes';
 import english from '../messages/en.json';
 import { proposalDetailRouteResponse } from '@/lib/proposalDetailRoute';
 import { profileRouteResponse } from '@/lib/profileRoute';
 import { drepSiblingRoutes } from '@/lib/profileTabs';
 import {
+  publicCanonical,
   publicRouteMetadata,
   publicRouteLanguages,
 } from '@/lib/publicMetadata';
@@ -213,11 +214,18 @@ export default async function proxy(request) {
   }
 
   const fallback = escapeHtml(`/${locales.defaultLocale}${pathname}${search}`);
+  // Search engines treat this document as the English page, which keeps links to
+  // bare addresses counting. Pages that are not public stay noindex.
+  const canonical = bareCanonicalPath(pathname, search);
+  if (canonical) delete headers['X-Robots-Tag'];
+  const indexing = canonical
+    ? `<link rel="canonical" href="${escapeHtml(publicCanonical(locales.defaultLocale, canonical))}">`
+    : '<meta name="robots" content="noindex, follow">';
   // Only the browser can choose a stored language without sending it in a cookie.
   return new NextResponse(
     request.method === 'HEAD'
       ? null
-      : `<!doctype html><html lang="${locales.defaultLocale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>1694.io</title><script>${localeRedirectScript}</script></head><body><main><a href="${fallback}">${english.common.continueInEnglish}</a></main></body></html>`,
+      : `<!doctype html><html lang="${locales.defaultLocale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${indexing}<title>1694.io</title><script>${localeRedirectScript}</script></head><body><main><a href="${fallback}">${english.common.continueInEnglish}</a></main></body></html>`,
     {
       headers,
     },

@@ -18,7 +18,7 @@ export function isMboSlug(slug: string) {
 }
 export function mboPath(slug: string) {
   if (!isMboSlug(slug)) throw new Error('Invalid group slug');
-  return `${mboDirectoryPath}/${slug}`;
+  return `${mboDirectoryPath}/${slug}` as const;
 }
 export function mboQuery(state: MboUrlState, detail = false) {
   const params = new URLSearchParams();

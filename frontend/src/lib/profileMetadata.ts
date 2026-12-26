@@ -6,7 +6,14 @@ import { isLocale } from '@/constants/locales';
 import { getPublicDRep } from '@/services/requests/getPublicDRep';
 import { getOgImageHash } from '@/services/requests/ogImages';
 import { profileLookupId } from './profileRoute';
-import { publicProfileName } from './profileIdentity';
+import {
+  authoredProfileName,
+  profileSummary,
+  publicProfileName,
+} from './profileIdentity';
+import { drepSubject } from './drepStructuredData';
+import { profileTrail } from './pageTrails';
+import { pageGraph } from './webpageStructuredData';
 import { siteTitle } from './brandMetadata';
 import { profileDisplayName, isVotingOptionView } from './drepDisplay';
 import { profileTabPath, type ProfileTab } from './profileTabs';
@@ -20,6 +27,41 @@ export const loadPublicDRep = cache(getPublicDRep);
 // A title set in the frame's layout drops the site's template for the tabs
 // below it, so each title carries the brand itself.
 const branded = (title: string) => ({ absolute: siteTitle(title) });
+
+/**
+ * The schema.org markup of a profile tab, or null when nothing may be published.
+ * Only the Profile tab describes the DRep, but every tab shows its name, so all
+ * of them stay empty when the DRep may not be described.
+ */
+export async function profileTabGraph(
+  params: ProfileRouteParams,
+  tab: ProfileTab,
+) {
+  const { locale, drepid } = await params;
+  if (!isLocale(locale)) notFound();
+  const result = await loadPublicDRep(drepid);
+  if (result.status !== 'found') return null;
+  const { drep } = result;
+  const subject = drepSubject(drep);
+  if (!subject) return null;
+  const [system, text] = await Promise.all([
+    getTranslations({ locale, namespace: 'system' }),
+    getTranslations({ locale, namespace: 'profilePublic' }),
+  ]);
+  const name = authoredProfileName(drep);
+  const own = tab === 'profile';
+  return pageGraph({
+    type: own ? 'ProfilePage' : 'WebPage',
+    locale,
+    path: profileTabPath(drep.view || drepid, tab),
+    indexable: true,
+    // Without a name the heading is only a placeholder.
+    name: name || null,
+    inLanguage: null,
+    mainEntity: own ? subject : 'none',
+    trail: profileTrail(system, { label: name || text('noName') }),
+  });
+}
 
 /**
  * Profile tabs are separate indexable pages with query-free canonicals.
@@ -57,24 +99,7 @@ export async function profileTabMetadata(
           noConfidence: t('directory.list.noConfidence'),
         })
       : profileDisplayName(result.drep, drepid);
-  const body = result.drep.metadata?.json_metadata?.body;
-  const rawBio = body?.bio || body?.objectives;
-  let bio = '';
-  if (typeof rawBio === 'string') bio = rawBio;
-  else if (typeof rawBio?.['@value'] === 'string') bio = rawBio['@value'];
-  // Plain text for the description: markdown links and images keep only
-  // their text, and the cut never splits a character.
-  const summary = Array.from(
-    bio
-      .replace(/<[^>]*>/g, '')
-      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-      .replace(/[#*_`\[\]]/g, '')
-      .replace(/\s+/g, ' ')
-      .trim(),
-  )
-    .slice(0, 240)
-    .join('')
-    .trim();
+  const summary = profileSummary(result.drep);
   const title = t('profileFrame.metaTitle', { name, tab: tabName });
   const description =
     tab === 'profile'

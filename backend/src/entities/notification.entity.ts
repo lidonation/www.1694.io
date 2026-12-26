@@ -1,5 +1,5 @@
 import { BaseImmutableEntity } from '../global';
-import type { NoticeContent } from '../notifications/notice-content';
+import type { NoticeContent } from '../notifications/shared/notice-content';
 import { Column, Entity, Unique } from 'typeorm';
 
 //for reference to the notifications
@@ -46,6 +46,10 @@ export class Notification extends BaseImmutableEntity {
 
   @Column({ type: 'text', nullable: true })
   dedupeKey: string | null;
+
+  /** The vote a signer's `proposalVote` notice is about; unique per recipient. */
+  @Column({ type: 'text', nullable: true })
+  voteKey: string | null;
 
   @Column({ type: 'integer', nullable: true })
   epoch: number | null;

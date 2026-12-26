@@ -37,8 +37,8 @@ Infrastructure runs the Kora Labs Handle API beside the Koios gateway, reading t
 Switch a network over:
 
 1. Confirm the self-hosted API is current: its `/health` reports caught up, and `GET /handles/goose@drep` and `GET /holders/<a stake address with a handle>` return the same as `api.handle.me`. While it returns `202` the backend backs off and caches nothing, so switching early only delays handles.
-2. Check the API pods can reach it: `kubectl -n voltaire exec deploy/www-1694-backend -c app -- node -e 'fetch("http://koios-gateway-mainnet-handles-api.koios-gateway.svc.cluster.local:3141/health").then(r=>console.log(r.status))'` prints `200`.
-3. Add `ADA_HANDLE_API_URL=http://koios-gateway-mainnet-handles-api.koios-gateway.svc.cluster.local:3141` to `ENV_FILE_BACKEND` and leave `ADA_HANDLE_REQUESTS_PER_SECOND` unset (50 per second). Redeploy the environment; the chart rolls the API pods.
+2. Check the API pods can reach it, and the queue pods, which refresh the DRep handle list (`deploy/www-1694-queue-backend`): `kubectl -n voltaire exec deploy/www-1694-backend -c app -- node -e 'fetch("http://koios-gateway-mainnet-handles-api.koios-gateway.svc.cluster.local:3141/health").then(r=>console.log(r.status))'` prints `200`.
+3. Add `ADA_HANDLE_API_URL=http://koios-gateway-mainnet-handles-api.koios-gateway.svc.cluster.local:3141` to `ENV_FILE_BACKEND` and leave `ADA_HANDLE_REQUESTS_PER_SECOND` unset (50 per second). Redeploy the environment; the chart rolls the API and queue pods.
 4. Over the next hour the summed `ada_handle_client` `busy` count should fall to about 0, and `found`/`not_found` should look like before. Opening Pulse now warms every address on the page in the background, so a second load shows its handles.
 
 Switch back: remove `ADA_HANDLE_API_URL` (and any `ADA_HANDLE_REQUESTS_PER_SECOND` above 4, which the public origin refuses) and redeploy. Do not flush the `ada-handle:{network}:*` keys in either direction: both sources serve the same chain data, and cached answers expire on their own.

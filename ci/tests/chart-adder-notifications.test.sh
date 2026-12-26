@@ -11,11 +11,11 @@ render() {
 }
 
 check_network() {
-  network=$1 magic=$2 site=$3
-  shift 3
+  network=$1 magic=$2 site=$3 api=$4
+  shift 4
   render "$@" > "$scratch/off"
   grep -A1 'name: ADDER_NOTIFICATIONS_ENABLED' "$scratch/off" | grep -q 'value: "false"'
-  if grep -Eq 'ADDER_NETWORK_MAGIC|NOTIFICATION_SITE_ORIGIN|ADDER_NOTIFICATION_WEBHOOK_SECRET|NOTIFICATION_TELEGRAM_|NOTIFICATION_DISCORD_' "$scratch/off"; then
+  if grep -Eq 'ADDER_NETWORK_MAGIC|NOTIFICATION_SITE_ORIGIN|ADDER_NOTIFICATION_WEBHOOK_SECRET|NOTIFICATION_TELEGRAM_|NOTIFICATION_DISCORD_|NOTIFICATION_EMAIL_|NOTIFICATION_VAPID_' "$scratch/off"; then
     echo "Disabled $network must not reference delivery credentials" >&2
     exit 1
   fi
@@ -33,12 +33,25 @@ check_network() {
     grep -A5 "name: $key" "$scratch/on" | grep -q "name: \"www-1694-notifications-$network\""
     grep -A5 "name: $key" "$scratch/on" | grep -q 'optional: true'
   done
-  # The on/off switch reaches the queue pods as a live setting (#806); credentials do not.
-  [ "$(awk '/^# Source: /{source=$3} /name: (ADDER_NETWORK|ADDER_NOTIFICATION_WEBHOOK|NOTIFICATION_TELEGRAM_|NOTIFICATION_DISCORD_)/{print source}' "$scratch/on" | sort -u)" = 'www-1694/templates/deployment.backend.yaml' ]
+  # Email (#768): the backend and the queue sign with one key; only the backend checks bounce reports.
+  [ "$(grep -A1 'name: NOTIFICATION_API_ORIGIN' "$scratch/on" | grep -c "value: \"$api\"")" = 2 ]
+  for key in NOTIFICATION_EMAIL_SECRET NOTIFICATION_EMAIL_WEBHOOK_SECRET; do
+    grep -A5 "name: $key" "$scratch/on" | grep -q "name: \"www-1694-notifications-$network\""
+    grep -A5 "name: $key" "$scratch/on" | grep -q 'optional: true'
+  done
+  [ "$(awk '/^# Source: /{source=$3} /name: NOTIFICATION_EMAIL_SECRET$/{print source}' "$scratch/on" | sort | xargs)" = \
+    'www-1694/templates/deployment.backend.yaml www-1694/templates/deployment.queue.yaml' ]
+  # Browser notifications (#769): the backend and the queue sign with one optional key.
+  grep -A5 'name: NOTIFICATION_VAPID_PRIVATE_KEY' "$scratch/on" | grep -q "name: \"www-1694-notifications-$network\""
+  grep -A5 'name: NOTIFICATION_VAPID_PRIVATE_KEY' "$scratch/on" | grep -q 'optional: true'
+  [ "$(awk '/^# Source: /{source=$3} /name: NOTIFICATION_VAPID_PRIVATE_KEY$/{print source}' "$scratch/on" | sort | xargs)" = \
+    'www-1694/templates/deployment.backend.yaml www-1694/templates/deployment.queue.yaml' ]
+  # The webhook's own settings stay with the backend; the queue jobs share the channel settings (#811).
+  [ "$(awk '/^# Source: /{source=$3} /name: (ADDER_NETWORK|ADDER_NOTIFICATION_WEBHOOK|NOTIFICATION_TELEGRAM_WEBHOOK|NOTIFICATION_EMAIL_WEBHOOK)/{print source}' "$scratch/on" | sort -u)" = 'www-1694/templates/deployment.backend.yaml' ]
 }
 
-check_network preview 2 https://preview.1694.io -f chart/values.contabo.yaml
-check_network mainnet 764824073 https://www.1694.io -f chart/values.prod.yaml -f chart/values.contabo.yaml
+check_network preview 2 https://preview.1694.io https://preview-api.1694.io -f chart/values.contabo.yaml
+check_network mainnet 764824073 https://www.1694.io https://api.1694.io -f chart/values.prod.yaml -f chart/values.contabo.yaml --set gateway.api=api.1694.io
 
 point=1000.$(printf 'ab%.0s' $(seq 32))
 
@@ -163,6 +176,9 @@ check_signal() {
   fi
   grep -A1 'name: NOTIFICATION_SIGNAL_RPC_URL' "$scratch/signal" | grep -q 'value: "http://www-1694-signal-cli:8080"'
   grep -A4 'name: NOTIFICATION_SIGNAL_NUMBER' "$scratch/signal" | grep -q "name: \"www-1694-notifications-$network\""
+  # The backend links and tests; the queue pods send and read replies (#810).
+  [ "$(awk '/^# Source: /{source=$3} /name: NOTIFICATION_SIGNAL_(RPC_URL|NUMBER)$/{print source}' "$scratch/signal" | sort | uniq -c | xargs)" = \
+    '2 www-1694/templates/deployment.backend.yaml 2 www-1694/templates/deployment.queue.yaml' ]
   # A backup Secret, when present, restores the account onto an empty volume only.
   grep -A3 "secretName: \"www-1694-signal-backup-$network\"" "$scratch/signal-cli" | grep -q 'optional: true'
   grep -Fq 'tar -xzf /restore/signal-cli-data.tar.gz -C /state' "$scratch/signal-cli"

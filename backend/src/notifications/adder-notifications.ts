@@ -5,74 +5,48 @@ import {
   ConflictException,
   HttpException,
   Injectable,
-  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Interval } from '@nestjs/schedule';
 import { createHash, randomBytes } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { z } from 'zod';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
 import { parseAdderGovernance } from './adder-event';
 import { canonicalSubscribedDrep } from './notification-subscriptions';
-import { preferenceAllows } from './notification-preferences';
 import { noticeRecipient } from './voting-center-notice.contract';
-import {
-  CHAT_SEND_TIMEOUT_MS,
-  NOTIFICATION_LOCK,
-  SIGNAL_RECEIVE_LOCK,
-} from './notification-lock';
-import { ChatDelivery, rateLimited } from './chat-delivery';
+import { NOTIFICATION_LOCK } from './shared/notification-lock';
+import { ChatLinks } from './shared/chat-links';
+import { preferenceAllows } from './shared/preference-allows';
 import {
   CHAT_CHANNELS,
   type ChatChannel,
   type ChatChannelAdapter,
-} from './chat-channels';
-import { siteOrigin } from './site-origin';
-import { noVoteLabels, VoteLabels, type VoteLabelReader } from './vote-labels';
-import { chatText } from './chat-text';
-import {
-  followedVoteNotice,
-  VotingCenterNotices,
-} from './voting-center-notices';
-import { fixedNoticeText } from './notice-content';
-import {
-  notificationLocale,
-  rememberNotificationLocale,
-} from './notification-locale';
-import type { MessageLocale } from '../entity-messages/entity-message.contract';
+} from './shared/chat-channels';
+import { PushChannel } from './push-channel';
+import { siteOrigin } from './shared/site-origin';
+import { chatText } from './shared/chat-text';
+import { VotingCenterNotices } from './voting-center-notices';
+import { fixedNoticeText } from './shared/notice-content';
+import { rememberNotificationLocale } from './notification-locale';
+import { notificationLocale } from './shared/recipient-locale';
+import type { MessageLocale } from './shared/message-locale';
 import {
   discordConfig,
   discordInstallUrl,
   exchangeDiscordCode,
-  sendDiscord,
 } from './discord';
+import { EmailChannel } from './email-channel';
+import { sendDiscord } from './shared/discord-send';
 import {
-  receiveSignal,
   sendSignal,
   signalChatUrl,
-  signalCodeIn,
   signalConfig,
   signalLinkCode,
-} from './signal';
-import { outboundFetch } from '../common/http/shared/http-client';
+} from './shared/signal';
 
 const CHAT_TEST_COOLDOWN_MS = 10_000;
 const LINK_SECONDS = 600;
-
-const followedVote = "'followed-drep-vote'";
-/** Votes told per run; a busy block drains over the next ticks. */
-export const FOLLOWER_BATCH = 50;
-/** Batches one tick drains before yielding, so a busy block is told within a tick. */
-const FOLLOWER_ROUNDS = 10;
-type PendingVote = {
-  id: string;
-  drep: string;
-  actionId: string;
-  vote: string;
-  at: Date;
-};
 
 const digest = (text: string) =>
   createHash('sha256').update(text).digest('hex');
@@ -101,22 +75,24 @@ export class AdderNotifications {
     // Explicit token: a Pick<> type emits Object, which Nest cannot resolve.
     @Inject(VotingCenterNotices)
     private readonly notices: Pick<VotingCenterNotices, 'rollback'>,
-    @Optional()
-    @Inject(VoteLabels)
-    private readonly labels: VoteLabelReader = noVoteLabels,
   ) {
-    const delivery = (channel: ChatChannel) =>
-      new ChatDelivery(db, channel, undefined, siteOrigin(config));
-    this.telegram = delivery('telegram');
-    this.discord = delivery('discord');
-    this.signal = delivery('signal');
+    this.telegram = new ChatLinks(db, 'telegram');
+    this.discord = new ChatLinks(db, 'discord');
+    this.signal = new ChatLinks(db, 'signal');
+    this.email = new EmailChannel(db, config, () => this.enabled());
+    this.push = new PushChannel(
+      db,
+      config,
+      () => this.enabled(),
+      (key, send) => this.throttled(key, send),
+    );
   }
 
-  private readonly telegram: ChatDelivery;
-  private readonly discord: ChatDelivery;
-  private readonly signal: ChatDelivery;
-  private receiving = false;
-  private notifying = false;
+  private readonly telegram: ChatLinks;
+  private readonly discord: ChatLinks;
+  private readonly signal: ChatLinks;
+  readonly email: EmailChannel;
+  readonly push: PushChannel;
 
   enabled() {
     return this.runtimeConfig.isEnabled('adder-notifications');
@@ -158,7 +134,6 @@ export class AdderNotifications {
       throw new BadRequestException('Invalid Adder event');
     }
     const payloadDigest = digest(JSON.stringify(input));
-    let fresh = false;
     await this.db.transaction(async (db) => {
       await db.query(NOTIFICATION_LOCK);
       const previous: { digest: string }[] = await db.query(
@@ -216,10 +191,10 @@ export class AdderNotifications {
       if (!projected.size) return;
       const all = [...projected.values()];
       // One statement per table keeps the global lock short for multi-vote transactions.
-      const inserted: { id: string }[] = await db.query(
+      await db.query(
         `INSERT INTO notification_adder_vote (id, block_hash, slot, drep, action_id, vote, block_at)
         SELECT * FROM unnest($1::text[], $2::text[], $3::bigint[], $4::text[], $5::text[], $6::text[], $7::timestamptz[])
-        ON CONFLICT DO NOTHING RETURNING id`,
+        ON CONFLICT DO NOTHING`,
         [
           all.map((vote) => vote.id),
           all.map((vote) => vote.blockHash),
@@ -230,100 +205,7 @@ export class AdderNotifications {
           all.map((vote) => vote.at),
         ],
       );
-      fresh = inserted.length > 0;
     });
-    // Names and titles are read outside the transaction; the worker retries anything left.
-    if (fresh)
-      await this.notifyFollowers().catch(() => {
-        // Accepted votes are stored; the worker tells followers on its next tick.
-      });
-  }
-
-  /**
-   * Tells followers about stored votes not yet notified, oldest first, naming the DRep
-   * and the action. The labels are read with no lock held; the notices and the done
-   * mark are written together, so a vote is notified once.
-   */
-  async notifyFollowers(): Promise<number> {
-    if (!this.enabled()) return 0;
-    const pending: PendingVote[] = await this.db.query(
-      `SELECT id, drep, action_id AS "actionId", vote, coalesce(block_at, now()) AS at
-      FROM notification_adder_vote WHERE followers_done_at IS NULL
-      ORDER BY slot, id LIMIT $1`,
-      [FOLLOWER_BATCH],
-    );
-    if (!pending.length) return 0;
-    const { names, titles } = await this.labels.read(
-      pending.map((vote) => vote.drep),
-      pending.map((vote) => vote.actionId),
-    );
-    const notices = pending.map((vote) => ({
-      vote,
-      notice: followedVoteNotice({
-        drepId: vote.drep,
-        drepName: names.get(vote.drep),
-        vote: vote.vote,
-        actionId: vote.actionId,
-        actionTitle: titles.get(vote.actionId.toLowerCase()),
-      }),
-    }));
-    const origin = siteOrigin(this.config);
-    await this.db.transaction(async (db) => {
-      await db.query(NOTIFICATION_LOCK);
-      const claimed: { id: string }[] = await db.query(
-        `WITH done AS (UPDATE notification_adder_vote SET followers_done_at = now()
-        WHERE id = ANY($1::text[]) AND followers_done_at IS NULL RETURNING id)
-        SELECT id FROM done`,
-        [pending.map((vote) => vote.id)],
-      );
-      const ids = new Set(claimed.map(({ id }) => id));
-      const fresh = notices.filter(({ vote }) => ids.has(vote.id));
-      if (!fresh.length) return;
-      const voteIds = fresh.map(({ vote }) => vote.id);
-      const dreps = fresh.map(({ vote }) => vote.drep);
-      const contents = fresh.map(({ notice }) => notice.content);
-      await db.query(
-        `INSERT INTO notification (recipient, "dedupeKey", title, message, "createdAt", content)
-        SELECT s.recipient, 'adder:' || v.id, v.title, v.message, v.at, v.content
-        FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::timestamp[], $6::jsonb[])
-          AS v(id, drep, title, message, at, content)
-        JOIN notification_subscription s ON s.drep = v.drep
-        WHERE ${preferenceAllows('s.recipient', followedVote, 'site')}
-        ON CONFLICT (recipient, "dedupeKey") DO NOTHING`,
-        [
-          voteIds,
-          dreps,
-          fresh.map(({ notice }) => notice.title),
-          fresh.map(({ notice }) => notice.message),
-          fresh.map(({ vote }) => vote.at),
-          contents.map((content) => JSON.stringify(content)),
-        ],
-      );
-      const chat = (channel: ChatChannel) =>
-        fresh.map(({ notice }) => chatText(notice, channel, origin));
-      await this.telegram.queue(db, voteIds, dreps, chat('telegram'), contents);
-      // Without a full configuration no worker sends or parks a channel's jobs, so
-      // queueing them would only grow the table.
-      if (discordConfig(this.config))
-        await this.discord.queue(db, voteIds, dreps, chat('discord'), contents);
-      if (signalConfig(this.config))
-        await this.signal.queue(db, voteIds, dreps, chat('signal'), contents);
-    });
-    return pending.length;
-  }
-
-  @Interval(15_000)
-  async notifyFollowersTick() {
-    if (this.notifying) return;
-    this.notifying = true;
-    try {
-      for (let round = 0; round < FOLLOWER_ROUNDS; round++)
-        if ((await this.notifyFollowers()) < FOLLOWER_BATCH) break;
-    } catch {
-      // The votes stay pending for the next tick.
-    } finally {
-      this.notifying = false;
-    }
   }
 
   /** The owner-facing actions of one registered chat channel. */
@@ -355,6 +237,23 @@ export class AdderNotifications {
       retry: (owner) => this.retrySignal(owner),
       unlink: (owner) => this.unlinkSignal(owner),
       test: (owner) => this.testSignal(owner),
+    },
+    email: {
+      status: (owner) => this.email.status(owner),
+      beginLink: (owner, locale, address) =>
+        this.email.beginLink(owner, locale, address),
+      retry: (owner) => {
+        this.email.require();
+        return this.email.links.retry(noticeRecipient(owner));
+      },
+      unlink: (owner) => this.email.links.unlink(noticeRecipient(owner)),
+      test: (owner) => this.testEmail(owner),
+    },
+    // Browsers connect and are tested one by one, through `PushNotificationsController`.
+    push: {
+      status: (owner) => this.push.status(owner),
+      retry: (owner) => this.push.retry(owner),
+      unlink: (owner) => this.push.unlink(owner),
     },
   };
 
@@ -406,35 +305,6 @@ export class AdderNotifications {
     await this.telegram.verify(digest(token), String(message.chat.id));
   }
 
-  @Interval(5000)
-  async deliverTelegram() {
-    if (!this.enabled()) return;
-    const token = this.config.get<string>('NOTIFICATION_TELEGRAM_BOT_TOKEN');
-    if (!token) return;
-    await this.telegram.deliver(
-      () => this.enabled(),
-      async (chatId, text) => {
-        const response = await outboundFetch(
-          `https://api.telegram.org/bot${token}/sendMessage`,
-          {
-            upstream: 'notifications',
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ chat_id: chatId, text }),
-            signal: AbortSignal.timeout(CHAT_SEND_TIMEOUT_MS),
-          },
-        );
-        const limited = await rateLimited(response);
-        if (limited) return limited;
-        const result: unknown = await response.json();
-        return (
-          response.ok &&
-          z.object({ ok: z.literal(true) }).safeParse(result).success
-        );
-      },
-    );
-  }
-
   async discordStatus(owner: GovernanceIdentity) {
     const discord = this.enabled() ? discordConfig(this.config) : null;
     return {
@@ -457,22 +327,38 @@ export class AdderNotifications {
   }
 
   /**
-   * Sends one test message to the linked destination of `owner` on `delivery`. Throttled
+   * Sends one test message to the linked destination of `owner` on `links`. Throttled
    * per channel and identity; never queued or retried.
    */
   private async liveTest(
-    delivery: ChatDelivery,
+    links: ChatLinks,
     owner: GovernanceIdentity,
     send: (destination: string, text: string) => Promise<unknown>,
   ) {
     const recipient = noticeRecipient(owner);
-    const destination = await delivery.destination(recipient);
+    const destination = await links.destination(recipient);
     if (!destination)
       throw new ConflictException(
-        `${CHAT_CHANNELS[delivery.channel].label} is not connected`,
+        `${CHAT_CHANNELS[links.channel].label} is not connected`,
       );
-    const text = await this.fixedText('chatTest', recipient);
-    const key = `${delivery.channel}:${recipient}`;
+    const text = await this.chatTestText(recipient);
+    const delivered = await this.throttled(
+      `${links.channel}:${recipient}`,
+      async () => {
+        try {
+          // A rate-limited test message was not delivered.
+          return (await send(destination, text)) === true;
+        } catch {
+          // Never log provider responses: they may echo request details.
+          return false;
+        }
+      },
+    );
+    return { delivered };
+  }
+
+  /** Runs `send` unless `key` ran one within the cooldown. */
+  private throttled<T>(key: string, send: () => Promise<T>): Promise<T> {
     const last = this.chatTests.get(key) ?? 0;
     if (Date.now() - last < CHAT_TEST_COOLDOWN_MS)
       throw new HttpException('Wait before sending another test', 429);
@@ -481,19 +367,12 @@ export class AdderNotifications {
     setTimeout(() => {
       if (this.chatTests.get(key) === started) this.chatTests.delete(key);
     }, CHAT_TEST_COOLDOWN_MS).unref();
-    let delivered = false;
-    try {
-      // A rate-limited test message was not delivered.
-      delivered = (await send(destination, text)) === true;
-    } catch {
-      // Never log provider responses: they may echo request details.
-    }
-    return { delivered };
+    return send();
   }
 
-  private async fixedText(key: 'chatTest' | 'signalLinked', recipient: string) {
+  private async chatTestText(recipient: string) {
     return fixedNoticeText(
-      key,
+      'chatTest',
       (await notificationLocale(this.db, recipient)) ?? 'en',
     );
   }
@@ -557,17 +436,6 @@ export class AdderNotifications {
     return (await this.discord.verify(marker, userId, recipient)) !== null;
   }
 
-  @Interval(5000)
-  async deliverDiscord() {
-    if (!this.enabled()) return;
-    const discord = discordConfig(this.config);
-    if (!discord) return;
-    await this.discord.deliver(
-      () => this.enabled(),
-      (userId, text) => sendDiscord(discord.botToken, userId, text),
-    );
-  }
-
   private requireDiscord() {
     this.requireEnabled();
     const discord = discordConfig(this.config);
@@ -617,54 +485,10 @@ export class AdderNotifications {
     );
   }
 
-  /**
-   * Drains messages sent to the 1694 number and links the sender of each unexpired code.
-   * One process receives at a time; anything that is not a code is dropped unread.
-   */
-  @Interval(3000)
-  async receiveSignalTick() {
-    if (this.receiving || !this.enabled()) return;
-    const signal = signalConfig(this.config);
-    if (!signal) return;
-    this.receiving = true;
-    try {
-      // The lock only serialises draining; links are recorded after it is released so the
-      // tick never holds two pooled connections. A drained message is gone from the daemon.
-      const messages = await this.db.transaction(async (db) => {
-        const locks: { acquired: boolean }[] =
-          await db.query(SIGNAL_RECEIVE_LOCK);
-        return locks[0]?.acquired ? receiveSignal(signal) : [];
-      });
-      for (const { from, text } of messages) {
-        const code = signalCodeIn(text);
-        if (!code) continue;
-        try {
-          const recipient = await this.signal.verify(digest(code), from);
-          if (recipient)
-            await sendSignal(
-              signal,
-              from,
-              await this.fixedText('signalLinked', recipient),
-            );
-        } catch {
-          // The person can ask for a new code; other messages are still handled.
-        }
-      }
-    } catch {
-      // Never log daemon responses; messages the daemon still holds wait for the next tick.
-    } finally {
-      this.receiving = false;
-    }
-  }
-
-  @Interval(5000)
-  async deliverSignal() {
-    if (!this.enabled()) return;
-    const signal = signalConfig(this.config);
-    if (!signal) return;
-    await this.signal.deliver(
-      () => this.enabled(),
-      (account, text) => sendSignal(signal, account, text),
+  async testEmail(owner: GovernanceIdentity) {
+    this.email.require();
+    return this.liveTest(this.email.links, owner, (address, text) =>
+      this.email.sendTest(owner, address, text),
     );
   }
 

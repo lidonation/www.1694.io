@@ -38,7 +38,6 @@ export function CatalystSummaryStrip({
       href={group.url}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${t('groupLink', { name, total: summary.total, funded: summary.funded })}, ${ui('opensInNewTab')}`}
       className={cx(
         focusRing,
         'rounded-medium type-body-small relative z-[1] flex items-center justify-between gap-2 bg-(--cx-tint) px-3 py-2.5 text-(--cx-ink) no-underline',
@@ -55,6 +54,10 @@ export function CatalystSummaryStrip({
         <CompletionCounts summary={summary} className="type-caption" />
       </span>
       <CatalystLogo size="sm" />
+      <span className="sr-only">
+        <span translate="no">{name}</span>
+        {`, ${ui('opensInNewTab')}`}
+      </span>
     </a>
   );
 }

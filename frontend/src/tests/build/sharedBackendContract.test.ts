@@ -12,6 +12,8 @@ const sources = (directory: string): string[] =>
     return /\.(ts|tsx)$/.test(name) ? [path] : [];
   });
 
+const agentTools = 'packages/agent-tools/src/';
+
 test('the frontend image and dev compose provide every shared file production code imports, and each is dependency-free', () => {
   const dockerfile = readFileSync(join(frontend, 'Dockerfile'), 'utf8');
   const compose = readFileSync(join(repository, 'docker-compose.yaml'), 'utf8');
@@ -30,8 +32,25 @@ test('the frontend image and dev compose provide every shared file production co
   for (const path of imported) {
     expect(dockerfile).toContain(`COPY ${path} /${path}`);
     expect(compose).toContain(`./${path}:/${path}:ro`);
+    // The catalogue has its own rule below.
+    if (path.startsWith(agentTools)) continue;
     expect(readFileSync(join(repository, path), 'utf8')).not.toMatch(
       /^import /m,
     );
+  }
+});
+
+test('the frontend image and dev compose provide the whole agent tools catalogue, which needs only zod', () => {
+  const dockerfile = readFileSync(join(frontend, 'Dockerfile'), 'utf8');
+  const compose = readFileSync(join(repository, 'docker-compose.yaml'), 'utf8');
+  for (const name of readdirSync(join(repository, agentTools))) {
+    const path = `${agentTools}${name}`;
+    expect(dockerfile).toContain(`COPY ${path} /${path}\n`);
+    expect(compose).toContain(`./${path}:/${path}:ro\n`);
+    for (const [, specifier] of readFileSync(
+      join(repository, path),
+      'utf8',
+    ).matchAll(/(?:from |import\(?)\s*'([^']+)'/g))
+      expect(specifier).toMatch(/^(zod|\.\/[a-z-]+)$/);
   }
 });
