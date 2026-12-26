@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import { cutText } from './fields';
+import { cutText, writtenLength, type cutTextSchema } from './fields';
 import { joinUrl, type PublicFetcher } from './public-fetcher';
 import { ToolError } from './tool-error';
 
@@ -15,6 +15,31 @@ export const roomIn = (result: unknown) =>
  * of a result, so it has to fit there with its quotes escaped.
  */
 const MAX_INPUT_PROBLEM_CHARACTERS = 500;
+
+type CutText = z.output<typeof cutTextSchema>;
+
+/** A place in a result for `fillWithText` to fill. */
+export const cutTextSlot = (): CutText => ({ text: '', cut: false });
+
+/**
+ * Shares the room a result has left between its long texts. What a short text
+ * does not need goes to the longer ones.
+ */
+export function fillWithText<Result extends object>(
+  result: Result,
+  texts: readonly { slot: CutText; text: string }[],
+): Result {
+  let room = MAX_RESULT_CHARACTERS - JSON.stringify(result).length;
+  const shortestFirst = texts.toSorted(
+    (a, b) => writtenLength(a.text) - writtenLength(b.text),
+  );
+  for (const [index, { slot, text }] of shortestFirst.entries()) {
+    const limit = Math.floor(room / (texts.length - index));
+    Object.assign(slot, cutText(text, limit));
+    room -= writtenLength(slot.text);
+  }
+  return result;
+}
 
 export type ProjectionContext<Input> = {
   input: Input;

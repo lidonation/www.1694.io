@@ -146,6 +146,8 @@ cache:
         - packages/runtime-config/src/runtime-settings.contract.ts
         # Agent tools catalogue (#845), imported directly.
         - packages/agent-tools/src/*
+        - packages/governance-core/src/common/validation/primitives.ts
+        - packages/governance-core/src/governance-actions/governance-actions.schemas.ts
       interruptible: false
 
 .backend_build_rules:

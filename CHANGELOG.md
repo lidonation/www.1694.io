@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- AI agents can list governance actions, read one with its epochs and votes, and see who voted on it and why (#849)
 - AI agents can list the funded entities, read one with its awards, proposals, Catalyst funding and public record, and read a funding group with the figures of a round. Claims, managers and wallets are not shown (#852)
 - AI agents can list surveys and read one, with what each role answered and whether the results are final, partial or still sealed. They can also read the notes that DReps share with everyone; private and delegator-only notes are never given (#853)
 - AI agents can list the budget proposals and grants of a funding round and read one, with the DRep poll or ballot result, the number of comments and the age of the data. Voters are not listed (#851)
@@ -16,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Vote rationales in the CIP-136 format show their text on the site, instead of saying that the file could not be loaded (#849)
 - Opening many pages of treasury-funded entities at the same time no longer uses up the API's database connections, which could stop the API from answering
 
 ## [v2.51.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.51.0) 2026-12-26

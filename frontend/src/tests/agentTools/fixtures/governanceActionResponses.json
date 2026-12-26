@@ -1,0 +1,643 @@
+{
+  "list": {
+    "data": [
+      {
+        "id": "gov_action1x7fdwl580t7elpy9razxtpz289g62ka42q5uhjd5z5rmnyvcdnksqeywc8p",
+        "txHash": "3792d77e877afd9f84851f4465844a3951a55bb55029cbc9b41507b991986ced",
+        "certIndex": 0,
+        "title": "REVISED PROPOSAL: Withdraw ₳1,917,224 for Mithril maintenance for Q1 2027.",
+        "type": "treasury-withdrawal",
+        "status": "voting",
+        "statusEpoch": 682,
+        "statusDate": "2027-01-29T21:44:51.000Z",
+        "expirationEpoch": 682,
+        "expirationDate": "2027-01-29T21:44:51.000Z",
+        "submissionEpoch": 675,
+        "submissionDate": "2026-12-23T12:46:39.000Z",
+        "withdrawalTotalLovelace": "1917224000000",
+        "group": null,
+        "cycle": null,
+        "isMandate": null
+      },
+      {
+        "id": "gov_action1ugpmu8760gh6rzvugdf4kk6ae34ylgtge4esrxac9a0rrxhfze2sq9a46cv",
+        "txHash": "e203be1fda7a2fa1899c43535b5b5dcc6a4fa168cd73019bb82f5e319ae91655",
+        "certIndex": 0,
+        "title": "Update the Constitution and Guardrails Script for Dijkstra Era Parameters",
+        "type": "new-constitution",
+        "status": "voting",
+        "statusEpoch": 682,
+        "statusDate": "2027-01-29T21:44:51.000Z",
+        "expirationEpoch": 682,
+        "expirationDate": "2027-01-29T21:44:51.000Z",
+        "submissionEpoch": 675,
+        "submissionDate": "2026-12-22T12:42:06.000Z",
+        "withdrawalTotalLovelace": null,
+        "group": null,
+        "cycle": null,
+        "isMandate": null
+      },
+      {
+        "id": "gov_action1udcsf62atz6elc3fl0a3gvtdzh62z7ztfkt0387aawg3lq02kyvsq694cc5",
+        "txHash": "e37104e95d58b59fe229fbfb14316d15f4a1784b4d96f89fddeb911f81eab119",
+        "certIndex": 0,
+        "title": "2027 Net Change Limit (NCL) and Domain Spending Allocations",
+        "type": "info",
+        "status": "voting",
+        "statusEpoch": 679,
+        "statusDate": "2027-01-14T21:44:51.000Z",
+        "expirationEpoch": 679,
+        "expirationDate": "2027-01-14T21:44:51.000Z",
+        "submissionEpoch": 672,
+        "submissionDate": "2026-12-10T17:59:28.000Z",
+        "withdrawalTotalLovelace": null,
+        "group": null,
+        "cycle": null,
+        "isMandate": null
+      },
+      {
+        "id": "gov_action1pkdqx3znue3fhmys936p23ftm4j5yhglkvcedk76r5nt9zl6092sqvsveqr",
+        "txHash": "0d9a034453e6629bec902c7415452bdd65425d1fb33196dbda1d26b28bfa7955",
+        "certIndex": 0,
+        "title": "Withdraw ₳2,317,500 for Mithril Protocol continuous development and maintenance",
+        "type": "treasury-withdrawal",
+        "status": "voting",
+        "statusEpoch": 677,
+        "statusDate": "2027-01-04T21:44:51.000Z",
+        "expirationEpoch": 677,
+        "expirationDate": "2027-01-04T21:44:51.000Z",
+        "submissionEpoch": 670,
+        "submissionDate": "2026-11-27T10:31:30.000Z",
+        "withdrawalTotalLovelace": "2317500000000",
+        "group": null,
+        "cycle": null,
+        "isMandate": null
+      },
+      {
+        "id": "gov_action1kqzhzfzw6fmmxm9p3fdehllmslsf36qrvqx3n8483pw0crgl0umsq4zkrnt",
+        "txHash": "b00571244ed277b36ca18a5b9bfffb87e098e803600d199ea7885cfc0d1f7f37",
+        "certIndex": 0,
+        "title": "Withdraw  3,120,000 ada for Republic Integration: Wallet, & Token Management",
+        "type": "treasury-withdrawal",
+        "status": "voting",
+        "statusEpoch": 677,
+        "statusDate": "2027-01-04T21:44:51.000Z",
+        "expirationEpoch": 677,
+        "expirationDate": "2027-01-04T21:44:51.000Z",
+        "submissionEpoch": 670,
+        "submissionDate": "2026-11-26T15:28:15.000Z",
+        "withdrawalTotalLovelace": "3120000000000",
+        "group": null,
+        "cycle": null,
+        "isMandate": null
+      }
+    ],
+    "totalItems": 169,
+    "currentPage": 1,
+    "itemsPerPage": 5,
+    "totalPages": 34,
+    "updatedAt": "2026-12-26T08:55:54.000Z",
+    "epoch": 676,
+    "chainEpoch": 676,
+    "stale": false
+  },
+  "open": {
+    "id": "gov_action1x7fdwl580t7elpy9razxtpz289g62ka42q5uhjd5z5rmnyvcdnksqeywc8p",
+    "title": "REVISED PROPOSAL: Withdraw ₳1,917,224 for Mithril maintenance for Q1 2027.",
+    "type": "treasury-withdrawal",
+    "status": "voting",
+    "isMandate": false,
+    "submissionEpoch": 675,
+    "expirationEpoch": 682,
+    "submissionDate": "2026-12-23T12:46:39.000Z",
+    "lifecycle": {
+      "submission": {
+        "epoch": 675,
+        "date": "2026-12-23T12:46:39.000Z"
+      },
+      "votingCloses": null,
+      "ratification": null,
+      "enactment": null,
+      "expiry": null,
+      "drop": null,
+      "votingDeadline": {
+        "epoch": 682,
+        "date": "2027-01-29T21:44:51.000Z",
+        "epochsLeft": 7
+      },
+      "expectedEnactment": null
+    },
+    "votes": {
+      "tallies": [
+        {
+          "body": "drep",
+          "yes": 23,
+          "no": 2,
+          "abstain": 0,
+          "yesStakeLovelace": "160120703030833",
+          "noStakeLovelace": "325762891218",
+          "abstainStakeLovelace": "0",
+          "yesPercentage": 3.803345,
+          "noPercentage": 96.196654,
+          "explicitNoPercentage": 0.007737,
+          "threshold": 67,
+          "membersSeated": null,
+          "seatedYes": null,
+          "seatedNo": null,
+          "seatedAbstain": null,
+          "seatedNotVoted": null,
+          "availability": []
+        },
+        {
+          "body": "committee",
+          "yes": 1,
+          "no": 0,
+          "abstain": 0,
+          "yesStakeLovelace": null,
+          "noStakeLovelace": null,
+          "abstainStakeLovelace": null,
+          "yesPercentage": 14.285714,
+          "noPercentage": 85.714285,
+          "explicitNoPercentage": 0,
+          "threshold": 66.66666666666666,
+          "membersSeated": 7,
+          "seatedYes": 1,
+          "seatedNo": 6,
+          "seatedAbstain": 0,
+          "seatedNotVoted": 6,
+          "availability": []
+        }
+      ],
+      "votingBodies": ["drep", "committee"],
+      "evaluationEpoch": 676,
+      "tallyState": "open",
+      "bootstrapPhase": false,
+      "securityRelevant": false,
+      "cast": [
+        {
+          "body": "drep",
+          "yes": 23,
+          "no": 2,
+          "abstain": 0,
+          "didNotVote": 218,
+          "yesStakeLovelace": "160120703030833",
+          "noStakeLovelace": "325762891218",
+          "abstainStakeLovelace": "0",
+          "didNotVoteStakeLovelace": "3929659244962381"
+        },
+        {
+          "body": "committee",
+          "yesStakeLovelace": null,
+          "noStakeLovelace": null,
+          "abstainStakeLovelace": null,
+          "didNotVoteStakeLovelace": null,
+          "yes": 1,
+          "no": 0,
+          "abstain": 0,
+          "didNotVote": 6,
+          "didNotVoteMembers": [
+            "Eastern Cardano Council",
+            "Tingvard",
+            "Ace Alliance",
+            "Cardano Curia",
+            "Pitkind",
+            "CC member 7c34e024"
+          ]
+        }
+      ]
+    },
+    "treasury": {
+      "withdrawals": [
+        {
+          "address": "stake1784sdxt6jjennmstphgdu7l7c2scf5d02a6cve2dgn5s2kq5u3j9v",
+          "amountLovelace": "1917224000000",
+          "isScript": true
+        }
+      ],
+      "withdrawalsAvailability": "measured",
+      "awarded": {
+        "availability": "measured",
+        "amountLovelace": "0"
+      },
+      "distributed": null,
+      "returned": null,
+      "distribution": null,
+      "netChangeLimit": null
+    },
+    "anchor": {
+      "url": "ipfs://bafkreihzhf5ejcpqyffpwfdvyalwau6bxndqrb62tzsomptbxjd3zdl5zi",
+      "hash": "cc0329ac2372a8064a3cdebc6c1a7e9eaa09e4e06c4853e7ff24105408967708",
+      "state": "match",
+      "abstract": "The purpose of this proposal is to replace the previous proposal (Governance Action ID: `gov_action1pkdqx3znue3fhmys936p23ftm4j5yhglkvcedk76r5nt9zl6092sqvsveqr`, amount: ₳2,317,500).\nAfter revised feedback from DReps, Teragone Factory requests ₳1,917,224 from the Cardano Treasury to fund one quarter, Q1 2027, of continued Mithril protocol maintenance, administered by Intersect.\nIn the unlikely case that both proposals are enacted, we will return the full amount of the proposal enacted second to the Treasury.\n\nThe quarter covers three milestones:\n\n* Ledger state certification (MVP): a new certificate type so any client can download and verify the Cardano ledger state.  \n* Debt reduction and maintenance: critical and high-severity bugs resolved, new Cardano node versions supported.  \n* Hosting of production and testing aggregators, SNARK provers, artifacts and Leios readiness.\n\nFor the removed milestones from the previous proposal they will be reviewed and validated within the longer-term roadmap being prepared with IOG.",
+      "motivation": "Mithril’s current Treasury funding ends on 31 December 2026. The longer-term funding plan for the protocol is designed to start in April 2027. That leaves January to March 2027 with nothing funded.\n\nWhile Mithril’s importance as foundational Cardano infrastructure is widely recognised, a recurring expectation was to prioritise operational continuity, reduce the scope of Q1 and consider further developments as part of a longer-term roadmap. We have taken this feedback into account and made concrete changes:\n\n* Reduced scope: from six to three milestones, prioritising maintenance, infrastructure and just one new development: Ledger State Certification.  \n* Reduced team size: aligned with the revised delivery scope.  \n* Updated ADA/USD reference rate: from $0.20 to $0.13, reflecting current market conditions.  \n* Reduced funding request: from ₳2,317,500 to ₳1,917,224, representing a 17.3% reduction in ADA and a 45% reduction in USD reference budget, from $463,500 to $249,239.",
+      "rationale": "This is a deliberately narrow, single-quarter request. It doesn’t commit the Treasury beyond Q1 2027 and leaves the longer-term plan to be judged on its own merits.\n\n### Alignment with Cardano Pillars\n\n| Pillar | Alignment | How Mithril Contributes |\n| :---- | :---- | :---- |\n| Pillar 1: Infrastructure & Research Excellence | Fully aligned | State proofs strengthen cross-chain interoperability. |\n| Pillar 2: Adoption & Utility | Fully aligned | Faster sync times lower onboarding friction and unlock new tooling for exchanges, wallets, and monitoring. |\n| Pillar 4: Community & Ecosystem Growth | Fully aligned | Mithril enables community-built tools (bridges, light wallets, full wallets, light clients, monitoring tools) to emerge around Cardano. |\n\n### Milestones/Budget breakdown\n\n| Milestones | Deliverable | Duration | Cost |\n| ----- | ----- | :---: | :---: |\n| Cardano Node Ledger state certification - MVP | A new certification type for  the deterministic ledger snapshot implemented in the Cardano node. | Q1 2027 12 weeks | ₳775,716 |\n| Debt reduction and Maintenance | Continuous improvement of the codebase, bug fixes and creation of new distributions. | Q1 2027  6 weeks | ₳457,387 |\n| Infrastructure for production and testing of Mithril | Hosting of the Mithril aggregators for the testing and production networks, the SNARK provers, and serving of the artifacts used for fast bootstrap of the Cardano node. Leios warmup. Please see: [https://hackmd.io/@hmtJxv1LSXqtJkgFZZrdRA/rySQ"
+    },
+    "identity": {
+      "txHash": "3792d77e877afd9f84851f4465844a3951a55bb55029cbc9b41507b991986ced",
+      "certIndex": 0,
+      "depositLovelace": "100000000000",
+      "depositState": "held",
+      "depositReturnAddress": "stake1uxxhtq4hegdxjk3a88s4hzmnkhqry9shl3r2pum5tdgyr7qgktlxu"
+    },
+    "updatedAt": "2026-12-26T08:55:54.000Z",
+    "epoch": 676,
+    "chainEpoch": 676,
+    "stale": false
+  },
+  "enacted": {
+    "id": "gov_action1w2w64uhelz0cg2np7m37hal905tdd7jpzm3fcyc3g7qvkwgfppgqqfsggt5",
+    "title": "Update Constitutional Committee 2026",
+    "type": "committee-update",
+    "status": "enacted",
+    "isMandate": false,
+    "submissionEpoch": 646,
+    "expirationEpoch": 653,
+    "submissionDate": "2026-07-31T17:34:42.000Z",
+    "lifecycle": {
+      "submission": {
+        "epoch": 646,
+        "date": "2026-07-31T17:34:42.000Z"
+      },
+      "votingCloses": {
+        "epoch": 653,
+        "date": "2026-09-01T21:44:51.000Z"
+      },
+      "ratification": {
+        "epoch": 653,
+        "date": "2026-09-01T21:44:51.000Z"
+      },
+      "enactment": {
+        "epoch": 654,
+        "date": "2026-09-06T21:44:51.000Z"
+      },
+      "expiry": null,
+      "drop": null,
+      "votingDeadline": null,
+      "expectedEnactment": null
+    },
+    "votes": {
+      "tallies": [
+        {
+          "body": "drep",
+          "yes": 166,
+          "no": 8,
+          "abstain": 10,
+          "yesStakeLovelace": "3657240909006179",
+          "noStakeLovelace": "14119532278475",
+          "abstainStakeLovelace": "51777391632480",
+          "yesPercentage": 71.952804,
+          "noPercentage": 28.047195,
+          "explicitNoPercentage": 0.277788,
+          "threshold": 67,
+          "membersSeated": null,
+          "seatedYes": null,
+          "seatedNo": null,
+          "seatedAbstain": null,
+          "seatedNotVoted": null,
+          "availability": []
+        },
+        {
+          "body": "spo",
+          "yes": 302,
+          "no": 1,
+          "abstain": 35,
+          "yesStakeLovelace": "6190687758990589",
+          "noStakeLovelace": "2008169018222",
+          "abstainStakeLovelace": "497951483633230",
+          "yesPercentage": 56.216317,
+          "noPercentage": 43.783682,
+          "explicitNoPercentage": 0.018235,
+          "threshold": 51,
+          "membersSeated": null,
+          "seatedYes": null,
+          "seatedNo": null,
+          "seatedAbstain": null,
+          "seatedNotVoted": null,
+          "availability": []
+        }
+      ],
+      "votingBodies": ["drep", "spo"],
+      "evaluationEpoch": 653,
+      "tallyState": "final",
+      "bootstrapPhase": false,
+      "securityRelevant": false,
+      "cast": [
+        {
+          "body": "drep",
+          "yes": 166,
+          "no": 8,
+          "abstain": 10,
+          "didNotVote": 176,
+          "yesStakeLovelace": "3657240909006179",
+          "noStakeLovelace": "14119532278475",
+          "abstainStakeLovelace": "51777391632480",
+          "didNotVoteStakeLovelace": "1266388249561720"
+        },
+        {
+          "body": "spo",
+          "yes": 302,
+          "no": 1,
+          "abstain": 35,
+          "didNotVote": 2488,
+          "yesStakeLovelace": "6190687758990589",
+          "noStakeLovelace": "2008169018222",
+          "abstainStakeLovelace": "497951483633230",
+          "didNotVoteStakeLovelace": "14700977841147626"
+        }
+      ]
+    },
+    "treasury": null,
+    "anchor": {
+      "url": "ipfs://bafkreif22553h3reaedrd376hzgkjng6kxnb3o7ycu3j4pzjbcjerv2bce",
+      "hash": "6014f3e6c052eb1e83ce344bda1ee5262000a83d1d1aa62d63726d91316e6647",
+      "state": "match",
+      "abstract": "This governance action updates the four Constitutional Committee seats whose terms expire at the end of Epoch 653 by appointing the candidates elected through the 2026 Constitutional Committee election. The successful candidates will serve new terms ending at Epoch 799, in accordance with the current committeeMaxTermLength protocol parameter.",
+      "motivation": "The Constitutional Committee must be renewed as members' terms expire to maintain a functioning committee at or above the minimum size required by the committeeMinSize protocol parameter. This action replaces the four seats expiring at Epoch 653 with the candidates elected by the community through the 2026 Constitutional Committee election, facilitated by Intersect. The election included candidate registration, a public voting period, an independent audit of the results, and publication of the audited outcome before submission of this governance action.",
+      "rationale": "In accordance with the Cardano constitution, Article III, Section 3 (2), Intersect has facilitated a public “process… for \\[the\\] election of members of the CC consistent with the requirements of the Guardrails”, to update the positions due to expire at Epoch 653. The four candidates who received the most votes, by voting power, are elected. In this round, all four elected members are seated for the same term of 146 epochs (approximately two years), which is the current limit of the committeeMaxTermLength protocol parameter.\n\nThis governance action officially endorses the results of that electoral process and updates the Constitutional Committee accordingly. No changes are made to the quorum, which will remain ⅔.\n\n**Note on the expiration epoch and enactment timing.**  \nAn Update Committee governance action sets each new member's expiration epoch as a fixed on-chain value. A member's actual term is the difference between that expiration epoch and the epoch in which the action is enacted, and the ledger requires this term to be no greater than the committeeMaxTermLength protocol parameter, which is currently 146 epochs.\n\nBecause this action sets the term to that maximum of 146 epochs, it cannot be enacted before the final epoch of its lifetime, even if all voting thresholds are met earlier. This is counterintuitive but follows directly from the expiration epoch being a fixed end-date: since the term is measured backwards from that fixed epoch, enacting the action earlier makes"
+    },
+    "identity": {
+      "txHash": "729daaf2f9f89f842a61f6e3ebf7e57d16d6fa4116e29c13114780cb39090850",
+      "certIndex": 0,
+      "depositLovelace": "100000000000",
+      "depositState": "released",
+      "depositReturnAddress": "stake1uyvjdz9rxsfsmv44rtk75k2rqyqskrga96dgdfrqjvjjpwsefcjnp"
+    },
+    "updatedAt": "2026-12-26T08:55:54.000Z",
+    "epoch": 676,
+    "chainEpoch": 676,
+    "stale": false
+  },
+  "expired": {
+    "id": "gov_action1ddqf0puqav2lg3uxx2dnnj287hlnw93yvnkyj37ul764myfe4hrsq7exfux",
+    "title": "Mesh SDK Maintenance 2026: the first year of yearly funding",
+    "type": "treasury-withdrawal",
+    "status": "expired",
+    "isMandate": false,
+    "submissionEpoch": 668,
+    "expirationEpoch": 675,
+    "submissionDate": "2026-11-16T15:48:56.000Z",
+    "lifecycle": {
+      "submission": {
+        "epoch": 668,
+        "date": "2026-11-16T15:48:56.000Z"
+      },
+      "votingCloses": {
+        "epoch": 675,
+        "date": "2026-12-20T21:44:51.000Z"
+      },
+      "ratification": null,
+      "enactment": null,
+      "expiry": {
+        "epoch": 675,
+        "date": "2026-12-20T21:44:51.000Z"
+      },
+      "drop": null,
+      "votingDeadline": null,
+      "expectedEnactment": null
+    },
+    "votes": {
+      "tallies": [
+        {
+          "body": "drep",
+          "yes": 122,
+          "no": 11,
+          "abstain": 12,
+          "yesStakeLovelace": "2915506283090134",
+          "noStakeLovelace": "95280262790128",
+          "abstainStakeLovelace": "606963654879219",
+          "yesPercentage": 70.321516,
+          "noPercentage": 29.678483,
+          "explicitNoPercentage": 2.298143,
+          "threshold": 67,
+          "membersSeated": null,
+          "seatedYes": null,
+          "seatedNo": null,
+          "seatedAbstain": null,
+          "seatedNotVoted": null,
+          "availability": []
+        },
+        {
+          "body": "committee",
+          "yes": 2,
+          "no": 4,
+          "abstain": 0,
+          "yesStakeLovelace": null,
+          "noStakeLovelace": null,
+          "abstainStakeLovelace": null,
+          "yesPercentage": 28.571428,
+          "noPercentage": 71.428571,
+          "explicitNoPercentage": 57.142857,
+          "threshold": 66.66666666666666,
+          "membersSeated": 7,
+          "seatedYes": 2,
+          "seatedNo": 5,
+          "seatedAbstain": 0,
+          "seatedNotVoted": 1,
+          "availability": []
+        }
+      ],
+      "votingBodies": ["drep", "committee"],
+      "evaluationEpoch": 675,
+      "tallyState": "final",
+      "bootstrapPhase": false,
+      "securityRelevant": false,
+      "cast": [
+        {
+          "body": "drep",
+          "yes": 122,
+          "no": 11,
+          "abstain": 12,
+          "didNotVote": 101,
+          "yesStakeLovelace": "2915506283090134",
+          "noStakeLovelace": "95280262790128",
+          "abstainStakeLovelace": "606963654879219",
+          "didNotVoteStakeLovelace": "1015152995088236"
+        },
+        {
+          "body": "committee",
+          "yesStakeLovelace": null,
+          "noStakeLovelace": null,
+          "abstainStakeLovelace": null,
+          "didNotVoteStakeLovelace": null,
+          "yes": 2,
+          "no": 4,
+          "abstain": 0,
+          "didNotVote": 1,
+          "didNotVoteMembers": ["CC member 13493790"]
+        }
+      ]
+    },
+    "treasury": {
+      "withdrawals": [
+        {
+          "address": "stake17ym8y7cgsz50wccyv37wrvsu2tzn5yg5ye5ccpj2hnpv4pse6q7jk",
+          "amountLovelace": "600000000000",
+          "isScript": true
+        }
+      ],
+      "withdrawalsAvailability": "measured",
+      "awarded": {
+        "availability": "measured",
+        "amountLovelace": "0"
+      },
+      "distributed": null,
+      "returned": null,
+      "distribution": null,
+      "netChangeLimit": null
+    },
+    "anchor": {
+      "url": "ipfs://bafkreifxhjes4rjkumpz3jj3mtc37jzuqr4fmdkvci6i3qy6bakp6w45jy",
+      "hash": "db91fd556808db2b8b8ec51511d2161d9a0a0d0e91004cb692d0bd0b903e4f27",
+      "state": "match",
+      "abstract": "This proposal bootstraps something Cardano doesn't have yet: year-based Treasury funding for maintaining a core developer SDK. Mesh is one of the most used open-source toolkits on Cardano. We used 2026 as the first reference year: we did the work, without dedicated funding, and measured what a year of Mesh maintenance really takes. Now we have the facts to define yearly maintenance proposals: real cost, real output, and reporting DReps can check. This proposal funds the reference year. From 2027 on, we submit one maintenance proposal at the start of each year, built on it. The Mesh crew are a few quite dedicated folks, Cardano citizens for many years, and our work has echoed quite a bit into the Cardano developer ecosystem where we live and work.\n\n**In short:**\n\n- **What this bootstraps.** Yearly funding for Mesh maintenance: one proposal per year, with a plan, quarterly public reports and unspent funds returned.\n- **What Mesh is.** A free, open-source toolkit for building Cardano apps: wallets, dApps, payment services, exchanges and more, in a few lines of code.\n- **Why it matters.** Downloads of our main package more than doubled this year (311,234 from 1 January to 7 November 2026, against 127,746 in the same months of 2025), and 889 projects on GitHub depend on it, including Aiken, the Cardano Foundation developer portal, Intersect's Constitutional Committee toolkit, Masumi, NMKR, Socious and SwapKit.\n- **What we ask for.** ₳600,000 (₳50,000 a month) for 2026, the referen",
+      "motivation": "![Mesh SDK Maintenance 2026, the first year of yearly funding: 311,234 downloads of @meshsdk/core in 2026 (1 Jan – 7 Nov), 2.4 times the same months of 2025; 889 GitHub projects use Mesh; 58 pull requests merged by 14 contributors (1 Jan – 14 Oct 2026).](https://chocolate-biological-lynx-364.mypinata.cloud/ipfs/bafybeiealy5ywkjfrqjn53q7dwelmeodpvdhgcd55fh223ol5mo3lw3buu/hero.png)\n\n### What this proposal bootstraps\n\nCardano funds a lot of new things. What it has no established way to fund yet is the steady upkeep of tools that a large part of the ecosystem already runs on. Catalyst funded Mesh maintenance in rounds of a few months at a time. A core SDK needs something steadier: funding by the year, decided once a year, with clear reporting.\n\nTo propose that responsibly, we first needed real numbers. How many protocol changes does a year bring? How many issues and pull requests? How many people does it take, and what does it cost? Nobody had measured this for a Cardano SDK, so in 2026 we did the year first and measured it, in public.\n\nWhat 2026 gave us:\n\n- **The real cost** of a year of Mesh maintenance: ₳600,000, for five team members and a pool for community contributors (see \"Budget\").\n- **The real workload:** every protocol change including the PV11 hard fork, 58 pull requests merged, 12 user-reported issues fixed and 14 contributors, from 1 January to 14 October alone (see \"What we did in 2026\").\n- **A reporting format DReps can check:** quarter by quarter, every item link",
+      "rationale": "### What this pays for\n\n**Paid for by this withdrawal (maintenance in 2026):**\n\n1. **Keeping up with Cardano.** Every protocol upgrade and hard fork in the year, including PV12 \"von Bergen\" if it lands in 2026, is supported in a tested Mesh release before it reaches mainnet.\n2. **Bug fixes and security.** Fixing what users report, and reacting quickly when a library Mesh relies on has a security problem or breaks.\n3. **Regular releases.** At least one new version a month, with clear notes on what changed.\n4. **Data providers.** Mesh connects to Cardano through services such as Blockfrost, Koios, Maestro, Ogmios, Kupo, Yaci, UTxO RPC, Nexus and Iagon. We keep all of them working, and review new ones that other teams contribute.\n5. **Tests.** Every change is tested automatically before release, and every fixed bug gets a test so it doesn't come back.\n6. **Helping developers.** Answering questions on GitHub and the Mesh Discord, and keeping the docs and examples up to date.\n7. **AI tools.** Keeping the Agent Skills, MCP server, chatbot and llms.txt in step with each Mesh release and protocol change, so AI assistants keep giving developers correct answers.\n\nThe budget is sized for maintenance. The new features listed under \"New in Mesh in 2026\" came on top of it, with no extra ask.\n\n### From 2027: yearly funding\n\n2026 gives us what we didn't have before: a measured year of Mesh maintenance, with its real cost and its real output. From 2027 on, we will submit a maintenance proposa"
+    },
+    "identity": {
+      "txHash": "6b40978780eb15f44786329b39c947f5ff37162464ec4947dcffb55d9139adc7",
+      "certIndex": 0,
+      "depositLovelace": "100000000000",
+      "depositState": "released",
+      "depositReturnAddress": "stake1u8mt5gqclkq0swmvzx9lvq4jgwsnx9yh030yrxwqwllu0mq2m0l4n"
+    },
+    "updatedAt": "2026-12-26T08:55:54.000Z",
+    "epoch": 676,
+    "chainEpoch": 676,
+    "stale": false
+  },
+  "votes": {
+    "id": "gov_action1w2w64uhelz0cg2np7m37hal905tdd7jpzm3fcyc3g7qvkwgfppgqqfsggt5",
+    "canonicalId": "gov_action1w2w64uhelz0cg2np7m37hal905tdd7jpzm3fcyc3g7qvkwgfppgqqfsggt5",
+    "items": [
+      {
+        "voterId": "drep1ygr9tuapcanc3kpeyy4dc3vmrz9cfe5q7v9wj3x9j0ap3tswtre9j",
+        "name": "Yoroi W₳llet",
+        "ticker": null,
+        "isScript": false,
+        "vote": "yes",
+        "votingPowerLovelace": "469671268300191",
+        "powerEpoch": 653,
+        "powerSource": "stored_vote",
+        "epoch": 652,
+        "date": "2026-08-28T07:15:04Z",
+        "txHash": "16f660f1a7e69ea6a3a1e13f25d72dc6be6d5aedd4b005ef4f1c143ec319f1f2",
+        "rationale": {
+          "url": "https://raw.githubusercontent.com/YoroiDRep/rationale/refs/heads/main/Vote_ConstitutionalC2026.jsonld",
+          "hash": "6864d1212e26489273b082b9055cd97f447c03fb216ba9878595fafaadcb6e38"
+        },
+        "replacedVote": {
+          "vote": "abstain",
+          "epoch": 649
+        }
+      },
+      {
+        "voterId": "drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w",
+        "name": "YUTA",
+        "ticker": null,
+        "isScript": false,
+        "vote": "yes",
+        "votingPowerLovelace": "412455964634092",
+        "powerEpoch": 653,
+        "powerSource": "stored_vote",
+        "epoch": 647,
+        "date": "2026-08-03T07:47:59Z",
+        "txHash": "67e00566d884ee0e91ec1295775055c0ecb597654f60e6fd4ee41c126df4494f",
+        "rationale": {
+          "url": "https://most-brass-sun.quicknode-ipfs.com/ipfs/Qmd337hTaX5qNbK9KgkaUUvyvc7XAwgyFEGwmxPNsJFZKS",
+          "hash": "ec1f1d850b5d32232cd183fb27308cb642512e39c3c02e8fa085121c962ba951"
+        },
+        "replacedVote": null
+      },
+      {
+        "voterId": "drep1ytvlwvyjmzfyn56n0zz4f6lj94wxhmsl5zky6knnzrf4jygpyahug",
+        "name": "EMURGO",
+        "ticker": null,
+        "isScript": false,
+        "vote": "yes",
+        "votingPowerLovelace": "301958521565201",
+        "powerEpoch": 653,
+        "powerSource": "stored_vote",
+        "epoch": 652,
+        "date": "2026-08-28T07:09:54Z",
+        "txHash": "261f58e1284848c11a2b38a94d53b83884f084fae8b67a052274095af9b3b2dc",
+        "rationale": {
+          "url": "https://raw.githubusercontent.com/EMGDRep/rationale/refs/heads/main/CC2026_Revised.jsonld",
+          "hash": "85f9b5d8e5f447249fb32fde86fd799d707563494872414b3fa68a50145c55ea"
+        },
+        "replacedVote": {
+          "vote": "abstain",
+          "epoch": 649
+        }
+      }
+    ],
+    "meta": {
+      "totalItems": 186,
+      "currentPage": 1,
+      "itemsPerPage": 3,
+      "totalPages": 62
+    },
+    "counts": {
+      "dreps": {
+        "yes": 168,
+        "no": 8,
+        "abstain": 10,
+        "didNotVote": 0
+      },
+      "pools": {
+        "yes": 302,
+        "no": 1,
+        "abstain": 35,
+        "didNotVote": 0
+      },
+      "committee": null
+    },
+    "committeeState": "unavailable"
+  },
+  "committeeUnavailable": {
+    "id": "gov_action1w2w64uhelz0cg2np7m37hal905tdd7jpzm3fcyc3g7qvkwgfppgqqfsggt5",
+    "canonicalId": "gov_action1w2w64uhelz0cg2np7m37hal905tdd7jpzm3fcyc3g7qvkwgfppgqqfsggt5",
+    "items": [],
+    "meta": {
+      "totalItems": 0,
+      "currentPage": 1,
+      "itemsPerPage": 3,
+      "totalPages": 0
+    },
+    "counts": {
+      "dreps": {
+        "yes": 168,
+        "no": 8,
+        "abstain": 10,
+        "didNotVote": 0
+      },
+      "pools": {
+        "yes": 302,
+        "no": 1,
+        "abstain": 35,
+        "didNotVote": 0
+      },
+      "committee": null
+    },
+    "committeeState": "unavailable"
+  },
+  "rationales": {
+    "https://raw.githubusercontent.com/YoroiDRep/rationale/refs/heads/main/Vote_ConstitutionalC2026.jsonld": {
+      "body": {
+        "comment": "Yoroi DRep votes YES on Update Constitutional Committee 2026. Yoroi recognises that a functioning Constitutional Committee is essential to the continuity of Cardano governance.\n\n- Position Update: Yoroi previously voted ABSTAIN on this proposal. At that time, we chose to withhold our vote while considering the responsibility entrusted to us by our delegators. Following further consideration, Yoroi is changing its vote to YES.\n\n- Governance Continuity: The Constitutional Committee must remain operational so that it can continue to carry out its constitutional responsibilities when needed. This proposal renews the seats whose terms are expiring and implements the outcome of the 2026 Constitutional Committee election.\n\nFor these reasons, Yoroi supports the proposal and votes YES."
+      },
+      "authors": []
+    },
+    "https://most-brass-sun.quicknode-ipfs.com/ipfs/Qmd337hTaX5qNbK9KgkaUUvyvc7XAwgyFEGwmxPNsJFZKS": {
+      "body": {
+        "comment": "I vote YES on \"Update Constitutional Committee 2026\".\n\nOn the incoming members (Cardano Curia, Phil_uplc, Marek Mahut, and Leandros BSP): they are the same candidates I voted for in the CC election, so I have no objection. I support this action as a faithful enactment of the election results.\n\nOn the outgoing members, KtorZ and the Cardano Japan Council: my sincere gratitude for their patience and contribution in continuously carrying a demanding role, unpaid.\n\n「Update Constitutional Committee 2026」にYESを投票します。\n\n新たに就任するメンバー（Cardano Curia・Phil_uplc・Marek Mahut・Leandros BSP）について：私自身がCC選挙で投票した顔ぶれと同じであり、異論はありません。選挙結果をそのまま反映する本アクションを支持します。\n\n任期満了となるKtorZとCardano Japan Councilについて：責任の大きい役割を無償で、継続的に引き受けてくださった忍耐と貢献に、心から感謝します。"
+      },
+      "authors": null
+    },
+    "https://raw.githubusercontent.com/EMGDRep/rationale/refs/heads/main/CC2026_Revised.jsonld": {
+      "body": {
+        "comment": "EMURGO as a DRep previously voted ABSTAIN on Update Constitutional Committee 2026. At the time, we chose to withhold judgment in light of the ongoing situation in the ecosystem.\n\nAfter further consideration, EMURGO is changing the vote to YES. We recognise the importance of ensuring that the Constitutional Committee remains operational and able to carry out its constitutional responsibilities when needed. This action implements the outcome of the 2026 Constitutional Committee election and renews the seats whose terms are expiring. Supporting this update is important for the continuity and stability of Cardano governance. EMURGO therefore votes YES."
+      },
+      "authors": []
+    }
+  }
+}
