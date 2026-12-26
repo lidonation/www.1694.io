@@ -37,8 +37,8 @@ import {
 import {
   Injectable,
   HttpException,
-  HttpStatus,
   Logger,
+  NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -65,101 +65,47 @@ export class VoterService {
     private readonly dreps: DrepGatewayReads,
     private readonly impactAggregates: ImpactAggregateStore,
   ) {}
+  /** The record of a stake address or DRep ID; the controller checked its form. */
   async getVoter(voterIdentity: string): Promise<VoterData> {
-    try {
-      let voterData: any;
-      let delegationHistory: any[] = [];
-
-      if (voterIdentity.includes('drep')) {
-        try {
-          const blockfrostDrep =
-            await this.blockfrostService.getDRepInfo(voterIdentity);
-          if (!blockfrostDrep) {
-            throw new HttpException('DRep not found!', HttpStatus.NOT_FOUND);
-          }
-
-          // Get metadata if available
-          let metadata = null;
-          try {
-            metadata =
-              await this.blockfrostService.getDRepMetadata(voterIdentity);
-          } catch (metadataError) {
-            // Metadata is optional, continue without it
-          }
-
-          voterData = {
-            address: metadata?.json_metadata?.body?.paymentAddress || null,
-            total_stake: lovelaceAsAdaOrNull(blockfrostDrep.amount),
-            drep_id: blockfrostDrep.drep_id,
-            stake_address:
-              metadata?.json_metadata?.body?.paymentAddress || null,
-            given_name: metadata?.json_metadata?.body?.givenName || null,
-            active: blockfrostDrep.active,
-            retired: blockfrostDrep.retired,
-          };
-
-          delegationHistory = [];
-
-          return {
-            ...voterData,
-            delegationHistory,
-            isDelegated: false,
-            current_delegation: {
-              kind: 'none',
-              drep_id: null,
-              source: 'not_applicable',
-            },
-          };
-        } catch (blockfrostError) {
-          throw new HttpException('DRep not found!', HttpStatus.NOT_FOUND);
-        }
-      } else if (voterIdentity.includes('stake')) {
-        return await loadStakeVoter(
-          voterIdentity,
-          this.blockfrostService,
-          this.dreps,
-        );
-      } else {
-        // For regular addresses, try to get related stake addresses
-        try {
-          const relatedAddresses =
-            await this.blockfrostService.getAddressesRelatedToStakeAddress(
-              voterIdentity,
-            );
-
-          if (relatedAddresses && relatedAddresses.length > 0) {
-            // Use the first related stake address
-            const stakeAddress = relatedAddresses[0].address;
-            return this.getVoter(stakeAddress);
-          }
-
-          return null;
-        } catch (blockfrostError) {
-          console.error('Blockfrost error for address:', blockfrostError);
-          return null;
-        }
-      }
-
-      return {
-        ...voterData,
-        delegationHistory,
-        isDelegated: false,
-        current_delegation: {
-          kind: 'none',
-          drep_id: null,
-          source: 'not_applicable',
-        },
-      };
-    } catch (error) {
-      // Keep deliberate statuses (unknown record 404, outage 503) for clients.
-      if (error instanceof HttpException) throw error;
-      console.error('Error getting voter data:', error);
-      throw new HttpException(
-        'Failed to fetch voter data',
-        HttpStatus.INTERNAL_SERVER_ERROR,
-      );
-    }
+    return voterIdentity.startsWith('drep')
+      ? this.drepVoter(voterIdentity)
+      : loadStakeVoter(voterIdentity, this.blockfrostService, this.dreps);
   }
+
+  private async drepVoter(drepId: string): Promise<VoterData> {
+    let drep: Awaited<ReturnType<BlockfrostService['getDRepInfo']>>;
+    try {
+      drep = await this.blockfrostService.getDRepInfo(drepId);
+    } catch (error) {
+      if (error instanceof HttpException && error.getStatus() === 404)
+        throw new NotFoundException('DRep not found!');
+      throw new ServiceUnavailableException('Voter data unavailable', {
+        cause: error,
+      });
+    }
+    // Metadata is optional: a DRep may have none, or its document may be gone.
+    const metadata = await this.blockfrostService
+      .getDRepMetadata(drepId)
+      .catch(() => null);
+    const body = metadata?.json_metadata?.body;
+    return {
+      address: body?.paymentAddress || null,
+      total_stake: lovelaceAsAdaOrNull(drep.amount),
+      drep_id: drep.drep_id,
+      stake_address: body?.paymentAddress || null,
+      given_name: body?.givenName || null,
+      active: drep.active,
+      retired: drep.retired,
+      delegationHistory: [],
+      isDelegated: false,
+      current_delegation: {
+        kind: 'none',
+        drep_id: null,
+        source: 'not_applicable',
+      },
+    } as VoterData;
+  }
+
   async getAdaHolderCurrentDelegation(stakeKey: string): Promise<Delegation> {
     // Wallets send the reward address as hex; the index stores bech32.
     const address = stakeAddressBech32(stakeKey);
