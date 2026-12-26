@@ -142,6 +142,10 @@ To see the tools locally, set `AGENT_TOOLS_ENABLED=true` for the frontend. Then 
 
 To try it locally, start the backend with `MCP_SERVER_ENABLED=true`, a `JWT_SECRET` and a Redis, and run `claude mcp add --transport http 1694 http://localhost:8000/mcp`.
 
+## Do agents choose the right tool?
+
+After you add a tool, or change a name or description, add a question and run [the check](../../backend/test/agent-tool-choice/README.md) by hand. It asks an agent questions with known answers and shows which tools it used. A test fails when a tool has no question.
+
 ## How the apps get it
 
 The frontend imports these files directly. `/packages` has no `node_modules`, so `frontend/tsconfig.json` and `frontend/vitest.config.mts` point `zod` at the frontend's copy. A new file, or a new import from `packages/governance-core`, needs a `COPY` line in `frontend/Dockerfile` and a mount in `docker-compose.yaml`; `sharedBackendContract.test.ts` fails without them.

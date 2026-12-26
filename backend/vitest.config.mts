@@ -9,7 +9,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['src/**/*.spec.{ts,mts}'],
+    include: ['src/**/*.spec.{ts,mts}', 'test/agent-tool-choice/*.spec.ts'],
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,js}'],
