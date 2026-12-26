@@ -2,17 +2,22 @@ import {
   profileKind,
   profilePrimaryId,
 } from '@/components/profiles/profileStates';
+import { AutomatedVotingOptionDelegationId } from '@/models/enums';
 import type { SingleDRep } from '../../types/api';
 import { isVotingOptionView } from './drepDisplay';
-import { drepPictureSrc } from './drepListIdentity';
+import {
+  drepListName,
+  drepPictureSrc,
+  isUnprovenMetadata,
+} from './drepListIdentity';
 import { entityKinds } from './entityDirectory';
 import { authoredProfileName, profileSummary } from './profileIdentity';
 import { metadataText } from './profileMetadataMerge';
-import { profileLookupId } from './profileRoute';
+import { profileCanonicalPath, profileLookupId } from './profileRoute';
 import { profileTabPath } from './profileTabs';
 import { publicMetadataUrl } from './publicMetadataUrl';
 import { publicOrigin } from './publicMetadata';
-import type { GraphNode } from './webpageStructuredData';
+import type { GraphNode, ListedPage } from './webpageStructuredData';
 
 /**
  * One `@id` per DRep, the same in every language and for every form of its ID.
@@ -64,3 +69,32 @@ export function drepSubject(drep: SingleDRep): GraphNode | null {
     sameAs: [...new Set(links)],
   };
 }
+
+type DirectoryRow = {
+  view: string;
+  given_name?: string | null;
+  metadataStatus?: unknown;
+};
+
+/** What a directory row shows as a name we can stand behind, or null. */
+function listedName(
+  row: DirectoryRow,
+  automaticNames: { abstain: string; noConfidence: string },
+) {
+  if (row.view === AutomatedVotingOptionDelegationId.abstain)
+    return automaticNames.abstain;
+  if (row.view === AutomatedVotingOptionDelegationId.no_confidence)
+    return automaticNames.noConfidence;
+  return isUnprovenMetadata(row.metadataStatus)
+    ? null
+    : drepListName(row.given_name);
+}
+
+/** A row of the DRep directory, for `listGraph()`. */
+export const drepListItem = (
+  row: DirectoryRow,
+  automaticNames: { abstain: string; noConfidence: string },
+): ListedPage => ({
+  name: listedName(row, automaticNames),
+  path: profileCanonicalPath(row.view),
+});

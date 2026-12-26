@@ -2,10 +2,11 @@ import { cache } from 'react';
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/constants/locales';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
-import { pageGraph } from '@/lib/webpageStructuredData';
+import { listGraph } from '@/lib/webpageStructuredData';
 import { sectionTrail } from '@/lib/pageTrails';
 import { SurveyList } from '@/components/surveys/SurveyList';
 import { SurveyListFrame } from '@/components/surveys/SurveyListFrame';
+import { surveyPath } from '@/components/surveys/surveyRows';
 import { publicRouteMetadata } from '@/lib/publicMetadata';
 import {
   DEFAULT_SURVEY_ORDER,
@@ -68,13 +69,16 @@ export default async function Page({ params, searchParams }: Props) {
   return (
     <>
       <WebpageJsonLd
-        data={pageGraph({
+        data={listGraph({
           locale,
           path: '/cardano-governance-surveys',
           ...(await listVariant(locale, search)),
           name: t('title'),
           inLanguage: locale,
-          mainEntity: 'none',
+          items: initial?.data.map((row) => ({
+            name: row.title,
+            path: surveyPath(row),
+          })),
           trail: sectionTrail(shell('home'), t('title')),
         })}
       />

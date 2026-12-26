@@ -1,6 +1,27 @@
 const hash = 'a'.repeat(64);
 const path = `/surveys/${hash}`;
 
+const listed = {
+  tx_hash: hash,
+  spec_version: 5,
+  source: 'cip179',
+  status: 'open',
+  valid: true,
+  eligible_roles: [0],
+  end_epoch: 614,
+  closes_at: 1893456000,
+  submission_mode: 0,
+  linked_actions: [],
+};
+/** The survey list, only for the public response checks. */
+export const surveyListFixture = {
+  data: [
+    { ...listed, survey_index: 0, title: 'Where should the <budget> go?' },
+    { ...listed, survey_index: 1, title: null },
+  ],
+  next_cursor: null,
+};
+
 // Shared by the standalone survey check and the CI production-browser archive.
 export function surveyStatesFixtureResponse(pathname) {
   if (pathname === `${path}/1/presentation`)

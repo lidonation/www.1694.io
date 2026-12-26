@@ -4,6 +4,7 @@ import {
   aboutDrepsData,
   cipReaderData,
   homeData,
+  listGraph,
   pageGraph,
 } from '@/lib/webpageStructuredData';
 import { publicCanonical, publicRouteMetadata } from '@/lib/publicMetadata';
@@ -444,4 +445,57 @@ test('the CIP names its first comments by their GitHub address and author', () =
       datePublished: '2022-11-21T10:19:28Z',
     },
   ]);
+});
+
+test('a list graph gives each row its position, name and canonical address', () => {
+  const list = {
+    locale: 'de',
+    path: '/dreps/list',
+    query: 'page=2',
+    indexable: true,
+    name: 'DReps',
+    inLanguage: 'de',
+  } as const;
+  const canonical = 'https://www.1694.io/de/dreps/list?page=2';
+  const graph = listGraph({
+    ...list,
+    items: [
+      { name: ' Ada ', path: '/dreps/drep1a' },
+      { name: null, path: '/dreps/drep1b' },
+      { name: ' ', path: '/dreps/drep1c' },
+    ],
+  });
+  expect(graph?.['@graph']).toEqual([
+    expect.objectContaining({
+      '@type': 'CollectionPage',
+      '@id': canonical,
+      mainEntity: { '@id': `${canonical}#list` },
+    }),
+    {
+      '@type': 'ItemList',
+      '@id': `${canonical}#list`,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Ada',
+          url: 'https://www.1694.io/de/dreps/drep1a',
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          url: 'https://www.1694.io/de/dreps/drep1b',
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          url: 'https://www.1694.io/de/dreps/drep1c',
+        },
+      ],
+    },
+  ]);
+  const items = [{ name: 'Ada', path: '/dreps/drep1a' }] as const;
+  expect(listGraph({ ...list, items, indexable: false })).toBeNull();
+  for (const unread of [[], null, undefined])
+    expect(listGraph({ ...list, items: unread })).toBeNull();
 });

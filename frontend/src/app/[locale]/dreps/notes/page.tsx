@@ -2,7 +2,8 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { isLocale } from '@/constants/locales';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
-import { pageGraph } from '@/lib/webpageStructuredData';
+import { listGraph } from '@/lib/webpageStructuredData';
+import { noteListItem } from '@/lib/noteStructuredData';
 import { sectionTrail } from '@/lib/pageTrails';
 import NotesPage from '@/components/dreps/notes/NotesPage';
 import { publicRouteMetadata } from '@/lib/publicMetadata';
@@ -45,13 +46,13 @@ export default async function Notes({ params, searchParams }: Props) {
   return (
     <>
       <WebpageJsonLd
-        data={pageGraph({
+        data={listGraph({
           locale,
           path: '/dreps/notes',
           indexable: true,
           name: t('title'),
           inLanguage: locale,
-          mainEntity: opening ? 'none' : null,
+          items: opening?.notes.map(noteListItem),
           trail: sectionTrail(t('home'), t('title')),
         })}
       />

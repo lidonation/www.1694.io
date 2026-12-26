@@ -1,9 +1,13 @@
 import { Suspense, use } from 'react';
 import { DirectoryLoading } from '@/components/directory/DirectoryLoading';
-import { DirectoryResults } from '@/components/directory/DirectoryResults';
+import {
+  DirectoryResults,
+  type DirectoryRows,
+} from '@/components/directory/DirectoryResults';
 import { getTranslations } from 'next-intl/server';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
-import { pageGraph } from '@/lib/webpageStructuredData';
+import { listGraph } from '@/lib/webpageStructuredData';
+import { drepListItem } from '@/lib/drepStructuredData';
 import { sectionTrail } from '@/lib/pageTrails';
 import { isLocale, type Locale } from '@/constants/locales';
 import { notFound } from 'next/navigation';
@@ -50,20 +54,26 @@ export default async function DRepListPage({
 async function ListJsonLd({
   locale,
   params,
+  rows,
 }: {
   locale: Locale;
   params: DirectorySearchParams;
+  rows: DirectoryRows;
 }) {
   const t = await getTranslations({ locale, namespace: 'directory' });
+  const automaticNames = {
+    abstain: t('list.abstain'),
+    noConfidence: t('list.noConfidence'),
+  };
   return (
     <WebpageJsonLd
-      data={pageGraph({
+      data={listGraph({
         locale,
         path: '/dreps/list',
         ...directoryRouteCanonical(params),
         name: t('title'),
         inLanguage: locale,
-        mainEntity: 'none',
+        items: rows.map((row) => drepListItem(row, automaticNames)),
         trail: sectionTrail(t('home'), t('title')),
       })}
     />
@@ -80,7 +90,9 @@ function FilteredResults({
     <Suspense fallback={<DirectoryLoading page={state.page} />}>
       <DirectoryResults
         state={state}
-        structuredData={<ListJsonLd locale={locale} params={params} />}
+        structuredData={(rows) => (
+          <ListJsonLd locale={locale} params={params} rows={rows} />
+        )}
       />
     </Suspense>
   );

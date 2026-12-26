@@ -39,6 +39,10 @@ export function drepPictureSrc(contentUrl: unknown): string | undefined {
   return drepMediaUrl(publicMetadataUrl(value));
 }
 
+/** Whether a row's metadata could not be read or does not match its on-chain hash. */
+export const isUnprovenMetadata = (status: unknown) =>
+  status === 'unavailable' || status === 'unverified';
+
 /**
  * The picture a DRep row publishes, for DRepAvatar's `contentUrl`: null when it
  * has none to show, undefined when the row left its metadata out (search hits
@@ -48,11 +52,7 @@ export function drepRowPicture(row: {
   metadataStatus?: string | null;
   metadata?: unknown;
 }): unknown {
-  if (
-    row.metadataStatus === 'unavailable' ||
-    row.metadataStatus === 'unverified'
-  )
-    return null;
+  if (isUnprovenMetadata(row.metadataStatus)) return null;
   if (!row.metadata) return row.metadataStatus === 'loaded' ? undefined : null;
   const { json_metadata: document } = row.metadata as {
     json_metadata?: { body?: { image?: { contentUrl?: unknown } } } | null;

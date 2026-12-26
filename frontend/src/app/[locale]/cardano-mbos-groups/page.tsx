@@ -1,10 +1,16 @@
 import { Suspense } from 'react';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
-import { pageGraph } from '@/lib/webpageStructuredData';
+import { listGraph } from '@/lib/webpageStructuredData';
 import { getTranslations } from 'next-intl/server';
 import { MboDirectory } from '@/components/mbos/MboDirectory';
 import { getMboGroups } from '@/services/requests/getMboGroups';
-import { mboDirectoryPath, mboPageFrame, mboLocation } from '@/lib/mboRoutes';
+import { filterMboGroups } from '@/lib/mboGroups';
+import {
+  mboDirectoryPath,
+  mboLocation,
+  mboPageFrame,
+  mboPath,
+} from '@/lib/mboRoutes';
 import { publicOrigin } from '@/lib/publicMetadata';
 import { isLocale, type Locale } from '@/constants/locales';
 import { notFound } from 'next/navigation';
@@ -54,13 +60,19 @@ async function DirectoryResults({ params, searchParams }: Props) {
   return (
     <>
       <WebpageJsonLd
-        data={pageGraph({
+        data={listGraph({
           locale,
           path: mboDirectoryPath,
           indexable,
           name: labels.title,
           inLanguage: locale,
-          mainEntity: 'none',
+          // The directory shows the groups in this order, not in the read's.
+          items:
+            groups &&
+            filterMboGroups(groups, { q: '' }).map(({ name, slug }) => ({
+              name,
+              path: mboPath(slug),
+            })),
           trail: mboPageFrame(undefined, labels).breadcrumbs,
         })}
       />

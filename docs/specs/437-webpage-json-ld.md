@@ -1,4 +1,4 @@
-# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #832, #833, #839)
+# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #832, #833, #834, #839)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
@@ -71,7 +71,8 @@ no `sameAs` until an official social profile is supplied.
 | About DReps | `WebPage`, `Organization`, `BreadcrumbList` | page locale |
 | CIP-1694 reader, ready | `WebPage`, `BreadcrumbList`, `TechArticle` with a `Comment` for each archived comment in the server HTML | `en`, the document's language |
 | Constitution, text read and verified | `WebPage`, `BreadcrumbList`, `Legislation` | `en`, the document's language |
-| Lists of DReps, public notes, governance actions, budget proposals, surveys, entities and groups | `WebPage`, `BreadcrumbList` | page locale |
+| Lists of DReps, public notes, governance actions, budget proposals, surveys, entities and groups | `CollectionPage`, `BreadcrumbList`, `ItemList` | page locale |
+| Sitemap, English only | `CollectionPage`, `ItemList` | page locale |
 | DRep profile, Profile tab | `ProfilePage`, `BreadcrumbList`, `Person` or `Organization` | none, written by the DRep |
 | DRep profile, other tabs | `WebPage`, `BreadcrumbList` | not stated |
 | Public DRep note | `WebPage`, `BreadcrumbList`, `Article` | the note's language, when known |
@@ -170,6 +171,33 @@ does not advertise one search address.
 - S3: a filtered list stays noindex, so by G4 it publishes no markup.
 - S4: Google no longer shows a sitelinks search box. This describes the search to
   other readers of schema.org; claim no search appearance from it.
+
+## Lists (#834)
+
+`listGraph()` in `frontend/src/lib/webpageStructuredData.ts` builds the markup of
+every list. Its `ItemList` has the `@id` `<canonical>#list`.
+
+- L1: list the rows in the server HTML and no others, in the order shown. Position
+  starts at 1 on every page of a list, because each page has a list of its own.
+- L2: a row has a `position`, a `name` and a `url`, and nothing else. Its record is
+  described on its own page.
+- L3: `url` is the canonical address of the record, which can differ from the link in
+  the row. The DRep and notes lists link to the CIP-129 form of an ID, and a DRep row
+  opens the Timeline tab. The markup gives the Profile address with the CIP-105 form:
+  use `profileCanonicalPath()`. A proposal's address leaves out the group and cycle.
+- L4: a row without a name keeps its place and has no `name`. "No name provided",
+  "Untitled survey" and "Title unavailable" are never names. Nor is a DRep name that
+  could not be read or does not match its on-chain hash. The API gives an action's title
+  only when it matches its hash.
+- L5: a page publishes nothing when it is not indexed, when its read failed and when it
+  has no rows. That includes the page itself and its breadcrumb. An operating group's
+  proposal page shows a notice in place of its rows, so it publishes nothing.
+- L6: rows that the browser loads are not described: more notes, more surveys and the
+  GovTool polls below the surveys.
+- L7: the sitemap lists its links to pages of 1694.io. Links to other sites are left
+  out, because they are not records of ours. A page with two links, such as the DRep
+  directory, is listed once, under the name of the first. It shows no breadcrumb, so it
+  has none.
 
 ## Governance actions (#828, #839)
 
@@ -348,9 +376,10 @@ HTML in `src/tests/app/cip1694Page.test.tsx`, the constitution in
 actions in `src/tests/lib/governanceActionStructuredData.test.ts` and
 `src/tests/app/governanceActionRoutes.test.tsx`, the script escaping in
 `src/tests/components/WebpageJsonLd.test.tsx`, and the raw HTML against the
-visible page and canonical in `cypress/e2e/SEO/publicResponses.cy.ts`. Every page
+visible page and canonical in `cypress/e2e/SEO/publicResponses.cy.ts`, which also
+compares every list with its visible rows. Every page
 with a trail is rendered in `src/tests/app/breadcrumbMarkup.test.tsx`, which
-compares each published level with the visible one.
+compares each published level with the visible one, and checks the rows of each list.
 
 ## Requirements and contracts (#437)
 

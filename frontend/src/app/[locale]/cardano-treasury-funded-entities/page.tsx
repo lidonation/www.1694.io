@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { isLocale } from '@/constants/locales';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
-import { pageGraph } from '@/lib/webpageStructuredData';
+import { listGraph } from '@/lib/webpageStructuredData';
 import { sectionTrail } from '@/lib/pageTrails';
 import { EntityDirectoryPage } from '@/components/entities/EntityDirectoryPage';
 import { EntityDirectoryLoading } from '@/components/entities/EntityDirectoryLoading';
@@ -11,7 +11,7 @@ import {
   entityDirectoryLocation,
   entityDirectoryQuery,
 } from '@/lib/entityDirectory';
-import { entityDirectoryPath } from '@/lib/entityRoutes';
+import { entityDirectoryPath, entityPath } from '@/lib/entityRoutes';
 import { publicOrigin } from '@/lib/publicMetadata';
 import { getEntitiesPage } from '@/services/requests/getEntitiesPage';
 
@@ -61,14 +61,17 @@ async function Results({ params, searchParams }: Props) {
   return (
     <>
       <WebpageJsonLd
-        data={pageGraph({
+        data={listGraph({
           locale,
           path: entityDirectoryPath,
           query,
           indexable: isIndexed(locale, state),
           name: t('title'),
           inLanguage: locale,
-          mainEntity: initialData ? 'none' : null,
+          items: initialData?.data.map(({ name, slug }) => ({
+            name,
+            path: entityPath(slug),
+          })),
           trail: sectionTrail(t('home'), t('title')),
         })}
       />
