@@ -29,7 +29,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
  * entry to apps with those package.json names. A `module` entry is a single source
  * file (JSON or SVG) wrapped as a TypeScript default export, so the app
  * compiles it like code and needs no runtime asset or JSON loader. `pick` keeps only
- * those paths of a JSON file, each under its last segment.
+ * those paths of a JSON file, each under its last segment. `rewrite` replaces a
+ * path in the imports of the copied files.
  */
 const SHARED = [
   { from: "packages/http-client/src", to: "src/common/http/shared" },
@@ -46,6 +47,14 @@ const SHARED = [
   { from: "packages/mail/src", to: "src/mail/shared" },
   // What the API shares with the refresh and clean-up jobs (#814).
   { from: "packages/upkeep/src", to: "src/upkeep/shared" },
+  // The tools the MCP server offers (#858); the frontend imports the package directly.
+  {
+    from: "packages/agent-tools/src",
+    to: "src/mcp/agent-tools",
+    apps: ["back-end"],
+    // The app's copy of the other package has no `src` level.
+    rewrite: ["../../governance-core/src/", "../../governance-core/"],
+  },
   // OG component kit (#803); only the renderer uses it.
   { from: "packages/og-kit/src", to: "src/og-images/kit", apps: ["queue-backend"] },
   {
@@ -98,6 +107,13 @@ for (const entry of entries) {
   mkdirSync(target, { recursive: true });
   for (const name of readdirSync(source)) {
     cpSync(join(source, name), join(target, name), { recursive: true });
+  }
+  if (!entry.rewrite) continue;
+  for (const name of readdirSync(target, { recursive: true })) {
+    if (!name.endsWith(".ts")) continue;
+    const file = join(target, name);
+    const [from, to] = entry.rewrite;
+    writeFileSync(file, readFileSync(file, "utf8").replaceAll(`'${from}`, `'${to}`));
   }
 }
 

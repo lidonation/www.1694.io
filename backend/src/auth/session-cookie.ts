@@ -100,10 +100,15 @@ export function configureSessionSecurity(
       ((req.path === '/notification-email/events' &&
         typeof req.headers['mailtrap-signature'] === 'string') ||
         /^\/notification-email\/unsubscribe\/[0-9a-f.-]+$/.test(req.path));
+    // AI agents outside a browser send no Origin. This route reads no session,
+    // and a browser always sends one.
+    const mcpWithoutOrigin =
+      /^\/mcp\/?$/i.test(req.path) && req.headers.origin === undefined;
     if (
       !feedbackWebhook &&
       !emailWebhook &&
       !notificationWebhook &&
+      !mcpWithoutOrigin &&
       !['GET', 'HEAD', 'OPTIONS'].includes(req.method) &&
       (!req.headers.origin || !origins.includes(req.headers.origin))
     ) {

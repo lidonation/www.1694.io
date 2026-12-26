@@ -16,6 +16,8 @@ export function configureInteractionBodies(app: INestApplication) {
     /^\/notification-email\/events\/?$/i,
     bodyParser.raw({ type: () => true, limit: '512kb' }),
   );
+  // The MCP server answers a body it cannot parse in the protocol's own form.
+  app.use(/^\/mcp\/?$/i, bodyParser.text({ type: () => true, limit: '100kb' }));
   const volunteers = /^\/translation-volunteers\/?$/i;
   app.use(volunteers, bodyParser.json({ limit: '2kb' }));
   app.use(
