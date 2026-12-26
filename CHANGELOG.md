@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Opening many pages of treasury-funded entities at the same time no longer uses up the API's database connections, which could stop the API from answering
+- A request that waits more than 10 seconds for a database connection now fails, so the API can recover by itself when all connections are in use
 
 ## [v2.51.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.51.0) 2026-12-26
 
