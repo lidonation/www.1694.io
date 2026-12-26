@@ -4172,6 +4172,15 @@
     "expired": "It did not reach its thresholds before its deadline.",
     "infoExpired": "An info action cannot be ratified or enacted. It ran its full term and the vote stands as a signal.",
     "dropped": "Another action of the same kind was enacted first, so this one could no longer take effect.",
+    "force": {
+      "in_force": "This action is still in force.",
+      "partially_in_force": "This action is still partly in force.",
+      "not_in_force": "This action is no longer in force.",
+      "replacedBy": "Replaced by",
+      "partlyReplacedBy": "Partly replaced by",
+      "replaces": "Replaces",
+      "partlyReplaces": "Partly replaces"
+    },
     "noVotes": "No votes have been cast yet.",
     "cast": "Votes cast",
     "counts": "{yes, number} Yes · {no, number} No · {abstain, number} Abstain",

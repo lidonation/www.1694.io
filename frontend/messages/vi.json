@@ -3580,6 +3580,15 @@
     "expired": "Hành động chưa đạt các ngưỡng trước hạn chót.",
     "infoExpired": "Hành động thông tin không thể được phê chuẩn hay ban hành. Hành động đã chạy hết thời hạn và kết quả bỏ phiếu chỉ còn là một tín hiệu.",
     "dropped": "Một hành động khác cùng loại đã được ban hành trước, nên hành động này không thể có hiệu lực nữa.",
+    "force": {
+      "in_force": "Hành động này vẫn đang có hiệu lực.",
+      "partially_in_force": "Một phần của hành động này vẫn đang có hiệu lực.",
+      "not_in_force": "Hành động này không còn hiệu lực.",
+      "replacedBy": "Được thay thế bởi",
+      "partlyReplacedBy": "Được thay thế một phần bởi",
+      "replaces": "Thay thế",
+      "partlyReplaces": "Thay thế một phần"
+    },
     "noVotes": "Chưa có phiếu bầu nào được bỏ.",
     "cast": "Phiếu đã bỏ",
     "counts": "{yes, number} Có · {no, number} Không · {abstain, number} Phiếu trắng",

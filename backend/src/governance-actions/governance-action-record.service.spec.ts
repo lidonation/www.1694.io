@@ -6,6 +6,7 @@ import type { GovernanceService } from 'src/governance/governance.service';
 import { GovernanceActionRecordService } from './governance-action-record.service';
 import type { GatewayVotes } from 'src/governance/gateway-votes';
 import type { TallyEnvelope } from 'src/governance/governance-tally-source';
+import type { ActionForceService } from './action-force.service';
 import type { IndexedAction } from './governance-action-record.sql';
 import { readActionRecord } from './action-record';
 import type { GatewayActions } from 'src/governance/gateway-actions';
@@ -23,6 +24,8 @@ vi.mock('./governance-action-funding', async (original) => ({
     origin: { kind: 'none', proposals: [], mandates: [] },
   })),
 }));
+const readForce = vi.fn<ActionForceService['read']>();
+const forces = { read: readForce } as unknown as ActionForceService;
 const unavailableStake = {
   yesStakeLovelace: null,
   noStakeLovelace: null,
@@ -161,6 +164,7 @@ test('the record carries narrative, ballot counts, and snapshot stake for an Inf
     new ConfigService({ CARDANO_NETWORK: '' }),
     {} as GatewayActions,
     votes,
+    forces,
   );
   const record = await service.read(`${hash}#0`);
   expect(tallies).toHaveBeenCalledWith([action.id], {
@@ -206,6 +210,19 @@ test('the record carries narrative, ballot counts, and snapshot stake for an Inf
     rationale: action.rationale,
   });
   expect(record.identity.entity).toBeNull();
+
+  // Only an enacted action can still be in force.
+  expect(record.force).toBeNull();
+  expect(readForce).not.toHaveBeenCalled();
+  const force = { state: 'in_force' as const, replacedBy: [], replaces: [] };
+  readForce.mockResolvedValueOnce(force);
+  vi.mocked(readActionRecord).mockResolvedValueOnce({
+    ...action,
+    status: 'enacted',
+    enacted_epoch: 99,
+  });
+  expect((await service.read(`${hash}#0`)).force).toEqual(force);
+  expect(readForce).toHaveBeenCalledExactlyOnceWith(`${hash}#0`);
 
   // The action's entity names its Catalyst Explorer group, so clients skip the read for others.
   const attribution = (slug: string) => ({
@@ -277,6 +294,7 @@ test.each([
       new ConfigService({ CARDANO_NETWORK: network }),
       {} as GatewayActions,
       votes,
+      forces,
     );
     const record = await service.read(`${hash}#0`);
     expect(record.title).toBe('Submitted after the last tally');

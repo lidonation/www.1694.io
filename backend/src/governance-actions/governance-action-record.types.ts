@@ -101,6 +101,23 @@ export interface ActionTreasury {
   } | null;
 }
 
+export type ActionForceState =
+  'in_force' | 'partially_in_force' | 'not_in_force';
+
+interface ActionLink {
+  id: string;
+  title: string | null;
+}
+
+/** Whether an enacted action still applies, and the actions that changed that. */
+export interface ActionForce {
+  state: ActionForceState;
+  /** Later actions that took over all or part of this one, oldest first. */
+  replacedBy: ActionLink[];
+  /** Earlier actions of which this one took over the rest, or only a part. */
+  replaces: Array<ActionLink & { effect: 'repeals' | 'amends' }>;
+}
+
 export interface GovernanceActionRecord extends GovernanceActionFreshness {
   /** Canonical CIP-129 ID for every accepted locator form. */
   id: string;
@@ -122,6 +139,8 @@ export interface GovernanceActionRecord extends GovernanceActionFreshness {
     votingDeadline: (EpochPoint & { epochsLeft: number | null }) | null;
     expectedEnactment: EpochPoint | null;
   };
+  /** Null until enacted, for a treasury withdrawal, and when we cannot say. */
+  force: ActionForce | null;
   turnout?: ActionTurnout;
   votes: GovernanceTally & {
     cast: Array<{

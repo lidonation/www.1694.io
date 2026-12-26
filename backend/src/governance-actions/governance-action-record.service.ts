@@ -18,6 +18,7 @@ import {
 } from 'src/proposals/proposal-votes.service';
 import { actionFreshness, isoDate } from './governance-action-freshness';
 import { actionTreasury, readActionFunding } from './governance-action-funding';
+import { ActionForceService } from './action-force.service';
 import type { IndexedAction } from './governance-action-record.sql';
 import { readActionRecord } from './action-record';
 import { isMainnetNetChangeLimitAction } from './net-change-limit-actions';
@@ -37,6 +38,7 @@ export class GovernanceActionRecordService {
     private readonly config: ConfigService,
     private readonly gateway: GatewayActions,
     private readonly votes: GatewayVotes,
+    private readonly forces: ActionForceService,
   ) {}
 
   async read(input: string): Promise<GovernanceActionRecord> {
@@ -52,7 +54,7 @@ export class GovernanceActionRecordService {
     const action = await readActionRecord(this.gateway, ref, chainEpoch);
     if (!action) throw new NotFoundException('Governance action not found');
 
-    const [tallies, funding, entity, turnout] = await Promise.all([
+    const [tallies, funding, entity, turnout, force] = await Promise.all([
       this.votes.tallies([action.id], {
         includeCommitteeNonVoters: true,
         includeUnavailable: true,
@@ -66,6 +68,7 @@ export class GovernanceActionRecordService {
       this.runtime.isEnabled('action-turnout-source')
         ? this.votes.turnout(action).catch(() => null)
         : null,
+      action.status === 'enacted' ? this.forces.read(ref) : null,
     ]);
     const tally = tallies.get(action.id);
     const lifecycle = actionLifecycle(action, chainEpoch);
@@ -84,6 +87,7 @@ export class GovernanceActionRecordService {
       expirationEpoch: action.expiration_epoch,
       submissionDate: lifecycle.submission.date,
       lifecycle,
+      force,
       votes: tally
         ? {
             tallies: tally.tallies,

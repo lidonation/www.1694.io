@@ -141,11 +141,47 @@ test('legal force is stated only when the record settles it', () => {
       ?.legislationLegalForce;
   for (const status of ['voting', 'ratified', 'expired', 'dropped'] as const)
     expect(force({ status })).toBe('https://schema.org/NotInForce');
-  // A later action may have replaced an enacted one.
-  expect(force({ status: 'enacted' })).toBeUndefined();
+  for (const [state, published] of [
+    ['in_force', 'InForce'],
+    ['partially_in_force', 'PartiallyInForce'],
+    ['not_in_force', 'NotInForce'],
+  ] as const) {
+    const enacted: Partial<GovernanceActionDetailRecord> = {
+      status: 'enacted',
+      force: { state, replacedBy: [], replaces: [] },
+    };
+    expect(force(enacted)).toBe(`https://schema.org/${published}`);
+    expect(force({ ...enacted, stale: true })).toBeUndefined();
+  }
+  // A paid withdrawal, an unknown answer, and a record from an older API.
+  expect(force({ status: 'enacted', force: null })).toBeUndefined();
+  expect(force({ status: 'enacted', force: undefined })).toBeUndefined();
   expect(force({ type: 'info' })).toBeUndefined();
   expect(force({ type: null })).toBeUndefined();
   expect(force({ stale: true })).toBeUndefined();
+});
+
+test('an enacted action refers to the ones it replaced, wholly or in part', () => {
+  const [whole, part] = [
+    'gov_action1cadmygtqv6r64pvwezw859wg36wpwp209cz94cc7ej9fdp7dyphqq58n5ur',
+    'gov_action1eqhnsdyf3exhp5mqt7sdjtl7xy69wqg8tvg854psns2jt72cra3qqrcnr8r',
+  ];
+  const action = nodes({
+    type: 'parameter-change',
+    status: 'enacted',
+    force: {
+      state: 'in_force',
+      replacedBy: [],
+      replaces: [
+        { id: whole, title: null, effect: 'repeals' },
+        { id: part, title: null, effect: 'amends' },
+      ],
+    },
+  })?.at(-1);
+  expect(action).toMatchObject({
+    legislationRepeals: [{ '@id': governanceActionNodeId(whole) }],
+    legislationAmends: [{ '@id': governanceActionNodeId(part) }],
+  });
 });
 
 test('an action gives the days it was ratified and enacted, never an expected one', () => {

@@ -3580,6 +3580,15 @@
     "expired": "Die Aktion hat ihre Schwellen vor Fristablauf nicht erreicht.",
     "infoExpired": "Eine Info-Aktion kann weder ratifiziert noch in Kraft gesetzt werden. Sie lief über ihre volle Laufzeit, und die Abstimmung gilt als Signal.",
     "dropped": "Eine andere Aktion derselben Art wurde zuerst in Kraft gesetzt, daher konnte diese nicht mehr wirksam werden.",
+    "force": {
+      "in_force": "Diese Aktion gilt weiterhin.",
+      "partially_in_force": "Diese Aktion gilt noch teilweise.",
+      "not_in_force": "Diese Aktion gilt nicht mehr.",
+      "replacedBy": "Ersetzt durch",
+      "partlyReplacedBy": "Teilweise ersetzt durch",
+      "replaces": "Ersetzt",
+      "partlyReplaces": "Ersetzt teilweise"
+    },
     "noVotes": "Noch keine Stimmen abgegeben.",
     "cast": "Abgegebene Stimmen",
     "counts": "{yes, number} Ja · {no, number} Nein · {abstain, number} Enthaltung",
