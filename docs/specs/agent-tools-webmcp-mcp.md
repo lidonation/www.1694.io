@@ -80,16 +80,16 @@ Phase 1 is `search`, the three DRep tools, the two governance action tools and `
 
 That is 23 tools. Agents choose worse as the list grows, so phase 2 measures tool choice before all are registered on every page.
 
-**Never exposed:** sessions and login providers, notifications and their subscriptions, entity claims, managers, wallet links, tie requests, draft details, disputes, review queues, donor names, feedback, everything under `/voting-center` (saved ballots, role votes, teams, rationale drafts, AI connections), lists of voters, delegators or their addresses, wallet balances (`/misc/address/*`, `/misc/stake-addr/*`), and any figure the site itself withholds, such as sentiment that is not public yet.
+**Never exposed by these tools:** sessions and login providers, notifications and their subscriptions, entity claims, managers, wallet links, tie requests, draft details, disputes, review queues, donor names, feedback, everything under `/voting-center` (saved ballots, role votes, teams, rationale drafts, AI connections), lists of voters, delegators or their addresses, wallet balances (`/misc/address/*`, `/misc/stake-addr/*`), and any figure the site itself withholds, such as sentiment that is not public yet.
 
-**Out of scope:** writes. Votes, notes, comments and surveys need the person's wallet signature and get their own spec. The first step there is a tool that prepares a draft and leaves signing to the person.
+**Out of scope:** private data and writes. They have [their own spec](861-signed-in-agent-tools.md) (#861): an agent prepares a draft, and the person reviews and signs it.
 
 ## Phases
 
 1. **Foundation and WebMCP pilot.** The package, both WebMCP shapes, the `agent-tools` setting, the trial token and 7 tools. Exit: an agent on Preview answers "which open actions has this DRep not voted on" with working links.
 2. **Full public coverage.** The other 16 tools and a set of about 30 questions with known answers, to check tool choice.
 3. **Public MCP server.** Stateless `POST /mcp` in the backend, read-only and without sign-in. A request without `Origin` is accepted on this route only, and cookies and authorization headers are ignored. A request with an `Origin` that is not allowed still gets 403, as MCP requires. `GET` and `DELETE` on `/mcp` answer 405. Clients that speak a version from 2024 or 2025 are answered too, also without a session, because the SDK does so with the same code. Several messages in one request are refused, so a limit on requests is a limit on calls. It has [limits, usage counts and its own off switch](#limits-and-usage). Also needs a documentation page. `open_page` is left out.
-4. **Signed-in tools and writes.** OAuth for MCP and wallet confirmation. Separate spec.
+4. **Signed-in tools and writes.** OAuth for MCP and wallet confirmation, at a separate address, so `/mcp` stays anonymous. See the [separate spec](861-signed-in-agent-tools.md).
 
 Phase 3 can start before the WebMCP standard settles, because it depends only on the catalogue.
 
