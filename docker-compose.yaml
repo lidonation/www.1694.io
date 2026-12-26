@@ -126,6 +126,7 @@ services:
       - ./packages/runtime-config/src/runtime-settings.contract.ts:/packages/runtime-config/src/runtime-settings.contract.ts:ro
       - ./packages/og-kit/src/format.ts:/packages/og-kit/src/format.ts:ro
       - ./packages/og-queue/src/og-types.ts:/packages/og-queue/src/og-types.ts:ro
+      - ./packages/agent-tools/src/budget-tools.ts:/packages/agent-tools/src/budget-tools.ts:ro
       - ./packages/agent-tools/src/catalogue-rules.ts:/packages/agent-tools/src/catalogue-rules.ts:ro
       - ./packages/agent-tools/src/catalogue.ts:/packages/agent-tools/src/catalogue.ts:ro
       - ./packages/agent-tools/src/drep-tools.ts:/packages/agent-tools/src/drep-tools.ts:ro

@@ -12,7 +12,7 @@ import {
 } from './fields';
 import type { PublicFetcher } from './public-fetcher';
 import { defineTool } from './tool';
-import { ToolError } from './tool-error';
+import { readOrNull, ToolError } from './tool-error';
 
 /** Rows per page: as many as always fit in a result. */
 const PAGE_SIZE = 5;
@@ -185,13 +185,6 @@ const oneDecimal = (value: number) => Math.round(value * 10) / 10;
 const statementField = (text: string | null | undefined) =>
   text?.trim() ? cutText(text.replace(/\s+/g, ' ').trim(), 170) : undefined;
 
-/** A figure next to the record: its failure is reported, not the whole call's. */
-const readFigure = <Value>(figure: Promise<Value>): Promise<Value | null> =>
-  figure.catch((error: unknown) => {
-    if (error instanceof ToolError) return null;
-    throw error;
-  });
-
 const drepRecord = (id: string, api: PublicFetcher) =>
   api.get(['dreps', id, 'voter'], profileResponse);
 
@@ -265,13 +258,13 @@ export const getDRep = defineTool({
       };
     const [record, participation, rationales] = await Promise.all([
       drepRecord(id, api),
-      readFigure(
+      readOrNull(
         api.get(
           ['dreps', id, 'governance-participation'],
           participationResponse,
         ),
       ),
-      readFigure(api.get(['dreps', id, 'rationale-rate'], rationaleResponse)),
+      readOrNull(api.get(['dreps', id, 'rationale-rate'], rationaleResponse)),
     ]);
     return { record, participation, rationales };
   },

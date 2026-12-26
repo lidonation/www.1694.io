@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- AI agents can list the budget proposals and grants of a funding round and read one, with the DRep poll or ballot result, the number of comments and the age of the data. Voters are not listed (#851)
 - Operators can turn the browser agent tools on or off without a deploy, with the `agent-tools` setting. It is on in Preview and off in production. While it is on, pages send the token that enables WebMCP in Chrome (#847)
 
 ## [v2.51.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.51.0) 2026-12-26

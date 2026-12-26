@@ -33,3 +33,15 @@ export class ToolError extends Error {
     );
   }
 }
+
+/**
+ * For a part of a result that may be missing: null when it cannot be read. The
+ * result then has to say so.
+ */
+export const readOrNull = <Value>(
+  read: Promise<Value>,
+): Promise<Value | null> =>
+  read.catch((error: unknown) => {
+    if (error instanceof ToolError) return null;
+    throw error;
+  });

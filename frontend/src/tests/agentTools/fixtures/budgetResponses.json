@@ -1,0 +1,2413 @@
+{
+  "list": {
+    "group": "intersect",
+    "cycle": "cardano-budget-2026",
+    "corrections": {},
+    "droppedFilters": [],
+    "groupName": "Intersect",
+    "cardContext": {
+      "groupName": "Intersect",
+      "cycleLabel": "Cardano Budget 2026",
+      "cycleState": "closed",
+      "mechanism": "drep-poll",
+      "hasAwardReports": false,
+      "programmeRecord": null
+    },
+    "mandateAction": null,
+    "cycleLabel": "Cardano Budget 2026",
+    "recordState": "imported",
+    "readAt": "2026-12-18T10:20:01.319Z",
+    "data": [
+      {
+        "id": "69e21a177a2045bdd2281d1a",
+        "kind": "proposal",
+        "title": "The Marketing Powered Demand Engine for Cardano",
+        "vendor": {
+          "value": "Serviceplan Group",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e21a177a2045bdd2281d1a",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Proposer name supplied by Intersect."
+        },
+        "requested": {
+          "availability": "reported",
+          "value": 20871418,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e21a177a2045bdd2281d1a",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Requested budget reported by Intersect."
+        },
+        "awarded": {
+          "availability": "not imported",
+          "reason": "No on-chain award is linked."
+        },
+        "paid": {
+          "availability": "not imported",
+          "reason": "No on-chain payment is linked."
+        },
+        "reachedSteps": ["phase-3"],
+        "statusEvidence": {
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        },
+        "action": null,
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "pillar": ["69dfeabd4979ec8c9da0ad44", "69dfeabd4979ec8c9da0ad46"]
+        },
+        "poll": null,
+        "upstream": {
+          "moduleId": "69e21a177a2045bdd2281d1a",
+          "ekklesiaId": "6a1512d73ea9a75799cf8f20",
+          "withdrawn": false
+        },
+        "upstreamPoll": {
+          "yesShare": 34.33,
+          "responses": 95,
+          "state": "certified",
+          "certifiedAt": "2026-06-19T15:47:55.674Z"
+        },
+        "commentsCount": 29,
+        "updatedAt": "2026-06-19T15:47:55.861Z",
+        "group": "intersect",
+        "cycle": "cardano-budget-2026",
+        "status": {
+          "key": "phase-3",
+          "label": "Phase 3: Selection & Voting",
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        }
+      },
+      {
+        "id": "69e63a4ed6a29288536b11fc",
+        "kind": "proposal",
+        "title": "Indigo Innovation Proposal: V2030RS, Tokenized RWA, BTC-Fi & Privacy",
+        "vendor": {
+          "value": "Indigo Foundation",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e63a4ed6a29288536b11fc",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Proposer name supplied by Intersect."
+        },
+        "requested": {
+          "availability": "reported",
+          "value": 3965500,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e63a4ed6a29288536b11fc",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Requested budget reported by Intersect."
+        },
+        "awarded": {
+          "availability": "not imported",
+          "reason": "No on-chain award is linked."
+        },
+        "paid": {
+          "availability": "not imported",
+          "reason": "No on-chain payment is linked."
+        },
+        "reachedSteps": ["phase-3"],
+        "statusEvidence": {
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        },
+        "action": null,
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "pillar": [
+            "69dfeabd4979ec8c9da0ad44",
+            "69dfeabd4979ec8c9da0ad46",
+            "69dfeabd4979ec8c9da0ad47"
+          ]
+        },
+        "poll": null,
+        "upstream": {
+          "moduleId": "69e63a4ed6a29288536b11fc",
+          "ekklesiaId": "6a1512d73ea9a75799cf8f1f",
+          "withdrawn": false
+        },
+        "upstreamPoll": {
+          "yesShare": 47.99,
+          "responses": 90,
+          "state": "certified",
+          "certifiedAt": "2026-06-19T15:47:55.674Z"
+        },
+        "commentsCount": 9,
+        "updatedAt": "2026-06-19T15:47:55.860Z",
+        "group": "intersect",
+        "cycle": "cardano-budget-2026",
+        "status": {
+          "key": "phase-3",
+          "label": "Phase 3: Selection & Voting",
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        }
+      },
+      {
+        "id": "69e8c0e2ae91c89d305701f5",
+        "kind": "proposal",
+        "title": "A High-Performance Partner Chain Factory using Ouroboros Tachýs",
+        "vendor": {
+          "value": "Ensurable Systems Ltd",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e8c0e2ae91c89d305701f5",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Proposer name supplied by Intersect."
+        },
+        "requested": {
+          "availability": "reported",
+          "value": 13150479,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e8c0e2ae91c89d305701f5",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Requested budget reported by Intersect."
+        },
+        "awarded": {
+          "availability": "not imported",
+          "reason": "No on-chain award is linked."
+        },
+        "paid": {
+          "availability": "not imported",
+          "reason": "No on-chain payment is linked."
+        },
+        "reachedSteps": ["phase-3"],
+        "statusEvidence": {
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        },
+        "action": null,
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "pillar": [
+            "69dfeabd4979ec8c9da0ad43",
+            "69dfeabd4979ec8c9da0ad44",
+            "69dfeabd4979ec8c9da0ad46",
+            "69dfeabd4979ec8c9da0ad47"
+          ]
+        },
+        "poll": null,
+        "upstream": {
+          "moduleId": "69e8c0e2ae91c89d305701f5",
+          "ekklesiaId": "6a1512d73ea9a75799cf8f1e",
+          "withdrawn": false
+        },
+        "upstreamPoll": {
+          "yesShare": 38.54,
+          "responses": 95,
+          "state": "certified",
+          "certifiedAt": "2026-06-19T15:47:55.674Z"
+        },
+        "commentsCount": 23,
+        "updatedAt": "2026-06-19T15:47:55.859Z",
+        "group": "intersect",
+        "cycle": "cardano-budget-2026",
+        "status": {
+          "key": "phase-3",
+          "label": "Phase 3: Selection & Voting",
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        }
+      },
+      {
+        "id": "69e90478d699758cde5d4a5e",
+        "kind": "proposal",
+        "title": "Security Threat Assessment Guard (STAG): Continuous Security Assurance for the Cardano Ecosystem",
+        "vendor": {
+          "value": "Ensurable Systems Ltd",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e90478d699758cde5d4a5e",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Proposer name supplied by Intersect."
+        },
+        "requested": {
+          "availability": "reported",
+          "value": 7890487,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e90478d699758cde5d4a5e",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Requested budget reported by Intersect."
+        },
+        "awarded": {
+          "availability": "not imported",
+          "reason": "No on-chain award is linked."
+        },
+        "paid": {
+          "availability": "not imported",
+          "reason": "No on-chain payment is linked."
+        },
+        "reachedSteps": ["phase-3"],
+        "statusEvidence": {
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        },
+        "action": null,
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "pillar": [
+            "69dfeabd4979ec8c9da0ad43",
+            "69dfeabd4979ec8c9da0ad45",
+            "69dfeabd4979ec8c9da0ad47"
+          ]
+        },
+        "poll": null,
+        "upstream": {
+          "moduleId": "69e90478d699758cde5d4a5e",
+          "ekklesiaId": "6a1512d73ea9a75799cf8f1d",
+          "withdrawn": false
+        },
+        "upstreamPoll": {
+          "yesShare": 24.86,
+          "responses": 94,
+          "state": "certified",
+          "certifiedAt": "2026-06-19T15:47:55.674Z"
+        },
+        "commentsCount": 35,
+        "updatedAt": "2026-06-19T15:47:55.858Z",
+        "group": "intersect",
+        "cycle": "cardano-budget-2026",
+        "status": {
+          "key": "phase-3",
+          "label": "Phase 3: Selection & Voting",
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        }
+      },
+      {
+        "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#4",
+        "kind": "proposal",
+        "title": "Withdraw 25,400,000 ada for Intersect: Governance coordination and technical ...",
+        "vendor": {
+          "value": "IntersectMBO",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e7a834d6a29288536b1200",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Proposer name supplied by Intersect."
+        },
+        "requested": {
+          "availability": "reported",
+          "value": 25400000,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e7a834d6a29288536b1200",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Requested budget reported by Intersect."
+        },
+        "awarded": {
+          "availability": "measured",
+          "value": 25400000,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "verified",
+          "note": "Awarded = withdrawn from the Cardano treasury on enactment. 0 when the action was not enacted."
+        },
+        "paid": {
+          "availability": "not published",
+          "reason": "No vendor contract payment figure was imported."
+        },
+        "reachedSteps": ["stage-4"],
+        "statusEvidence": {
+          "mark": "matched",
+          "note": "Research step: milestone_payments_in_progress. Figures are read from the vendor contract(s). 1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them."
+        },
+        "action": {
+          "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#4",
+          "type": "TreasuryWithdrawals",
+          "status": "enacted",
+          "drepYesShare": 74.33,
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "shortId": "b3d452bf…ccf#4"
+        },
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "pillar": [
+            "69dfeabd4979ec8c9da0ad47",
+            "69dfeabd4979ec8c9da0ad46",
+            "69dfeabd4979ec8c9da0ad45",
+            "69dfeabd4979ec8c9da0ad44",
+            "69dfeabd4979ec8c9da0ad43"
+          ]
+        },
+        "poll": null,
+        "updatedAt": "2026-06-19T15:47:55.856Z",
+        "upstream": {
+          "moduleId": "69e7a834d6a29288536b1200",
+          "ekklesiaId": "6a1512d73ea9a75799cf8f1c",
+          "withdrawn": false
+        },
+        "upstreamPoll": {
+          "yesShare": 91.02,
+          "responses": 97,
+          "state": "certified",
+          "certifiedAt": "2026-06-19T15:47:55.674Z"
+        },
+        "commentsCount": 28,
+        "group": "intersect",
+        "cycle": "cardano-budget-2026",
+        "status": {
+          "key": "stage-4",
+          "label": "Stage 4 - Execution and Monitoring",
+          "mark": "matched",
+          "note": "Research step: milestone_payments_in_progress. Figures are read from the vendor contract(s). 1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them."
+        },
+        "trackRecord": {
+          "basis": "committee",
+          "evidence": "Intersect administered the 2024 community grants for Cardano Development Holdings.",
+          "recordedOn": "2026-12-20",
+          "grants": 75,
+          "awarded": {
+            "availability": "measured",
+            "value": 3701361
+          },
+          "unpublishedAmounts": 6,
+          "milestones": {
+            "delivered": 138,
+            "total": 169
+          },
+          "rounds": [
+            {
+              "group": "intersect",
+              "cycle": "intersect-grants-2024",
+              "label": "2024 Intersect community grants"
+            }
+          ]
+        }
+      },
+      {
+        "id": "69ebc7cdd73bae0eb2a9952d",
+        "kind": "proposal",
+        "title": "Cardano Builder DAO",
+        "vendor": {
+          "value": "Cardano Builder DAO",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69ebc7cdd73bae0eb2a9952d",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Proposer name supplied by Intersect."
+        },
+        "requested": {
+          "availability": "reported",
+          "value": 20600000,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69ebc7cdd73bae0eb2a9952d",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Requested budget reported by Intersect."
+        },
+        "awarded": {
+          "availability": "not imported",
+          "reason": "No on-chain award is linked."
+        },
+        "paid": {
+          "availability": "not imported",
+          "reason": "No on-chain payment is linked."
+        },
+        "reachedSteps": ["phase-3"],
+        "statusEvidence": {
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        },
+        "action": null,
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "pillar": [
+            "69dfeabd4979ec8c9da0ad44",
+            "69dfeabd4979ec8c9da0ad45",
+            "69dfeabd4979ec8c9da0ad46"
+          ]
+        },
+        "poll": null,
+        "upstream": {
+          "moduleId": "69ebc7cdd73bae0eb2a9952d",
+          "ekklesiaId": "6a1512d73ea9a75799cf8f1b",
+          "withdrawn": false
+        },
+        "upstreamPoll": {
+          "yesShare": 64.39,
+          "responses": 95,
+          "state": "certified",
+          "certifiedAt": "2026-06-19T15:47:55.674Z"
+        },
+        "commentsCount": 24,
+        "updatedAt": "2026-06-19T15:47:55.855Z",
+        "group": "intersect",
+        "cycle": "cardano-budget-2026",
+        "status": {
+          "key": "phase-3",
+          "label": "Phase 3: Selection & Voting",
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        }
+      },
+      {
+        "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#2",
+        "kind": "proposal",
+        "title": "Withdraw 1,310,960 ada for Hardware Wallet Maintenance 2026",
+        "vendor": {
+          "value": "VacuumLabs",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e8b481b637aef81b4fadd7",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Proposer name supplied by Intersect."
+        },
+        "requested": {
+          "availability": "reported",
+          "value": 1310960,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e8b481b637aef81b4fadd7",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Requested budget reported by Intersect."
+        },
+        "awarded": {
+          "availability": "measured",
+          "value": 1310960,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "verified",
+          "note": "Awarded = withdrawn from the Cardano treasury on enactment. 0 when the action was not enacted."
+        },
+        "paid": {
+          "availability": "measured",
+          "value": 0,
+          "unit": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "Figures are read from the vendor contract(s). 1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them."
+        },
+        "reachedSteps": ["stage-4"],
+        "statusEvidence": {
+          "mark": "matched",
+          "note": "Research step: vendor_contract_funded. Figures are read from the vendor contract(s). 1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them."
+        },
+        "action": {
+          "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#2",
+          "type": "TreasuryWithdrawals",
+          "status": "enacted",
+          "drepYesShare": 73.16,
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "shortId": "b3d452bf…ccf#2"
+        },
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "pillar": ["69dfeabd4979ec8c9da0ad43", "69dfeabd4979ec8c9da0ad44"]
+        },
+        "poll": null,
+        "updatedAt": "2026-06-19T15:47:55.853Z",
+        "upstream": {
+          "moduleId": "69e8b481b637aef81b4fadd7",
+          "ekklesiaId": "6a1512d73ea9a75799cf8f1a",
+          "withdrawn": false
+        },
+        "upstreamPoll": {
+          "yesShare": 84.53,
+          "responses": 90,
+          "state": "certified",
+          "certifiedAt": "2026-06-19T15:47:55.674Z"
+        },
+        "commentsCount": 13,
+        "group": "intersect",
+        "cycle": "cardano-budget-2026",
+        "status": {
+          "key": "stage-4",
+          "label": "Stage 4 - Execution and Monitoring",
+          "mark": "matched",
+          "note": "Research step: vendor_contract_funded. Figures are read from the vendor contract(s). 1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them."
+        }
+      },
+      {
+        "id": "69e7a2e8afb99100720f2795",
+        "kind": "proposal",
+        "title": "2027 Objectives, Research validation & Market Pilots - IntersectCPC",
+        "vendor": {
+          "value": "IntersectCPC",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e7a2e8afb99100720f2795",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Proposer name supplied by Intersect."
+        },
+        "requested": {
+          "availability": "reported",
+          "value": 1240000,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e7a2e8afb99100720f2795",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Requested budget reported by Intersect."
+        },
+        "awarded": {
+          "availability": "not imported",
+          "reason": "No on-chain award is linked."
+        },
+        "paid": {
+          "availability": "not imported",
+          "reason": "No on-chain payment is linked."
+        },
+        "reachedSteps": ["phase-3"],
+        "statusEvidence": {
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        },
+        "action": null,
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "pillar": [
+            "69dfeabd4979ec8c9da0ad44",
+            "69dfeabd4979ec8c9da0ad45",
+            "69dfeabd4979ec8c9da0ad46"
+          ]
+        },
+        "poll": null,
+        "upstream": {
+          "moduleId": "69e7a2e8afb99100720f2795",
+          "ekklesiaId": "6a1512d73ea9a75799cf8f19",
+          "withdrawn": false
+        },
+        "upstreamPoll": {
+          "yesShare": 59.36,
+          "responses": 88,
+          "state": "certified",
+          "certifiedAt": "2026-06-19T15:47:55.674Z"
+        },
+        "commentsCount": 11,
+        "updatedAt": "2026-06-19T15:47:55.852Z",
+        "group": "intersect",
+        "cycle": "cardano-budget-2026",
+        "status": {
+          "key": "phase-3",
+          "label": "Phase 3: Selection & Voting",
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        },
+        "trackRecord": {
+          "basis": "committee",
+          "evidence": "The proposing committee administered this grant round.",
+          "recordedOn": "2026-12-20",
+          "grants": 8,
+          "awarded": {
+            "availability": "measured",
+            "value": 382400
+          },
+          "unpublishedAmounts": 0,
+          "milestones": {
+            "delivered": 8,
+            "total": 16
+          },
+          "rounds": [
+            {
+              "group": "intersect",
+              "cycle": "product-research-2026",
+              "label": "2026 Product Committee research grants"
+            }
+          ]
+        }
+      },
+      {
+        "id": "69ef7bedd699758cde5d4a66",
+        "kind": "proposal",
+        "title": "Catalyze Africa: Building Scalable Projects from CATS 2026",
+        "vendor": {
+          "value": "Wada Global",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69ef7bedd699758cde5d4a66",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Proposer name supplied by Intersect."
+        },
+        "requested": {
+          "availability": "reported",
+          "value": 982433,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69ef7bedd699758cde5d4a66",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Requested budget reported by Intersect."
+        },
+        "awarded": {
+          "availability": "not imported",
+          "reason": "No on-chain award is linked."
+        },
+        "paid": {
+          "availability": "not imported",
+          "reason": "No on-chain payment is linked."
+        },
+        "reachedSteps": ["phase-3"],
+        "statusEvidence": {
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        },
+        "action": null,
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "pillar": ["69dfeabd4979ec8c9da0ad46", "69dfeabd4979ec8c9da0ad44"]
+        },
+        "poll": null,
+        "upstream": {
+          "moduleId": "69ef7bedd699758cde5d4a66",
+          "ekklesiaId": "6a1512d73ea9a75799cf8f18",
+          "withdrawn": false
+        },
+        "upstreamPoll": {
+          "yesShare": 18.12,
+          "responses": 86,
+          "state": "certified",
+          "certifiedAt": "2026-06-19T15:47:55.674Z"
+        },
+        "commentsCount": 15,
+        "updatedAt": "2026-06-19T15:47:55.851Z",
+        "group": "intersect",
+        "cycle": "cardano-budget-2026",
+        "status": {
+          "key": "phase-3",
+          "label": "Phase 3: Selection & Voting",
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        }
+      },
+      {
+        "id": "69f0ed3a7822b26563397afa",
+        "kind": "proposal",
+        "title": "Hub-Network Liquidity: A Protocol for Revenue-based Finance at Network Scale",
+        "vendor": {
+          "value": "Prisma",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69f0ed3a7822b26563397afa",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Proposer name supplied by Intersect."
+        },
+        "requested": {
+          "availability": "reported",
+          "value": 1596500,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69f0ed3a7822b26563397afa",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Requested budget reported by Intersect."
+        },
+        "awarded": {
+          "availability": "not imported",
+          "reason": "No on-chain award is linked."
+        },
+        "paid": {
+          "availability": "not imported",
+          "reason": "No on-chain payment is linked."
+        },
+        "reachedSteps": ["phase-3"],
+        "statusEvidence": {
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        },
+        "action": null,
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "pillar": ["69dfeabd4979ec8c9da0ad44"]
+        },
+        "poll": null,
+        "upstream": {
+          "moduleId": "69f0ed3a7822b26563397afa",
+          "ekklesiaId": "6a1512d73ea9a75799cf8f17",
+          "withdrawn": false
+        },
+        "upstreamPoll": {
+          "yesShare": 1.28,
+          "responses": 86,
+          "state": "certified",
+          "certifiedAt": "2026-06-19T15:47:55.674Z"
+        },
+        "commentsCount": 8,
+        "updatedAt": "2026-06-19T15:47:55.850Z",
+        "group": "intersect",
+        "cycle": "cardano-budget-2026",
+        "status": {
+          "key": "phase-3",
+          "label": "Phase 3: Selection & Voting",
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        }
+      },
+      {
+        "id": "69f22067d699758cde5d4a70",
+        "kind": "proposal",
+        "title": "Cardano Budget Committee: Budget Process Improvement and Treasury Transparency (2026–2027)",
+        "vendor": {
+          "value": "IntersectCBC",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69f22067d699758cde5d4a70",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Proposer name supplied by Intersect."
+        },
+        "requested": {
+          "availability": "reported",
+          "value": 600000,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69f22067d699758cde5d4a70",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Requested budget reported by Intersect."
+        },
+        "awarded": {
+          "availability": "not imported",
+          "reason": "No on-chain award is linked."
+        },
+        "paid": {
+          "availability": "not imported",
+          "reason": "No on-chain payment is linked."
+        },
+        "reachedSteps": ["phase-3"],
+        "statusEvidence": {
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        },
+        "action": null,
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "pillar": [
+            "69dfeabd4979ec8c9da0ad45",
+            "69dfeabd4979ec8c9da0ad47",
+            "69dfeabd4979ec8c9da0ad46"
+          ]
+        },
+        "poll": null,
+        "upstream": {
+          "moduleId": "69f22067d699758cde5d4a70",
+          "ekklesiaId": "6a1512d73ea9a75799cf8f16",
+          "withdrawn": false
+        },
+        "upstreamPoll": {
+          "yesShare": 54.02,
+          "responses": 89,
+          "state": "certified",
+          "certifiedAt": "2026-06-19T15:47:55.674Z"
+        },
+        "commentsCount": 6,
+        "updatedAt": "2026-06-19T15:47:55.849Z",
+        "group": "intersect",
+        "cycle": "cardano-budget-2026",
+        "status": {
+          "key": "phase-3",
+          "label": "Phase 3: Selection & Voting",
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        }
+      },
+      {
+        "id": "69ea4790d73bae0eb2a99522",
+        "kind": "proposal",
+        "title": "Paid Open Source Model - Continued",
+        "vendor": {
+          "value": "Open Source Committee (Intersect)",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69ea4790d73bae0eb2a99522",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Proposer name supplied by Intersect."
+        },
+        "requested": {
+          "availability": "reported",
+          "value": 4601000,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69ea4790d73bae0eb2a99522",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Requested budget reported by Intersect."
+        },
+        "awarded": {
+          "availability": "not imported",
+          "reason": "No on-chain award is linked."
+        },
+        "paid": {
+          "availability": "not imported",
+          "reason": "No on-chain payment is linked."
+        },
+        "reachedSteps": ["phase-3"],
+        "statusEvidence": {
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        },
+        "action": null,
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "pillar": [
+            "69dfeabd4979ec8c9da0ad43",
+            "69dfeabd4979ec8c9da0ad44",
+            "69dfeabd4979ec8c9da0ad46"
+          ]
+        },
+        "poll": null,
+        "upstream": {
+          "moduleId": "69ea4790d73bae0eb2a99522",
+          "ekklesiaId": "6a1512d73ea9a75799cf8f15",
+          "withdrawn": false
+        },
+        "upstreamPoll": {
+          "yesShare": 42.01,
+          "responses": 95,
+          "state": "certified",
+          "certifiedAt": "2026-06-19T15:47:55.674Z"
+        },
+        "commentsCount": 24,
+        "updatedAt": "2026-06-19T15:47:55.848Z",
+        "group": "intersect",
+        "cycle": "cardano-budget-2026",
+        "status": {
+          "key": "phase-3",
+          "label": "Phase 3: Selection & Voting",
+          "mark": "reported",
+          "note": "Off-chain proposal reported by Intersect."
+        }
+      }
+    ],
+    "total": 69,
+    "current_page": 1,
+    "per_page": 12,
+    "last_page": 6,
+    "cycleTotals": {
+      "onchain": 11,
+      "offchainOnly": 58,
+      "submittedNotImported": {
+        "availability": "measured",
+        "value": 0
+      }
+    }
+  },
+  "onChainList": {
+    "group": "intersect",
+    "cycle": "cardano-budget-2026",
+    "corrections": {},
+    "droppedFilters": [],
+    "groupName": "Intersect",
+    "cardContext": {
+      "groupName": "Intersect",
+      "cycleLabel": "Cardano Budget 2026",
+      "cycleState": "closed",
+      "mechanism": "drep-poll",
+      "hasAwardReports": false,
+      "programmeRecord": null
+    },
+    "mandateAction": null,
+    "cycleLabel": "Cardano Budget 2026",
+    "recordState": "imported",
+    "readAt": "2026-12-18T10:20:01.319Z",
+    "data": [
+      {
+        "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#4",
+        "kind": "proposal",
+        "title": "Withdraw 25,400,000 ada for Intersect: Governance coordination and technical ...",
+        "vendor": {
+          "value": "IntersectMBO",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e7a834d6a29288536b1200",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Proposer name supplied by Intersect."
+        },
+        "requested": {
+          "availability": "reported",
+          "value": 25400000,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e7a834d6a29288536b1200",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Requested budget reported by Intersect."
+        },
+        "awarded": {
+          "availability": "measured",
+          "value": 25400000,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "verified",
+          "note": "Awarded = withdrawn from the Cardano treasury on enactment. 0 when the action was not enacted."
+        },
+        "paid": {
+          "availability": "not published",
+          "reason": "No vendor contract payment figure was imported."
+        },
+        "reachedSteps": ["stage-4"],
+        "statusEvidence": {
+          "mark": "matched",
+          "note": "Research step: milestone_payments_in_progress. Figures are read from the vendor contract(s). 1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them."
+        },
+        "action": {
+          "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#4",
+          "type": "TreasuryWithdrawals",
+          "status": "enacted",
+          "drepYesShare": 74.33,
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "shortId": "b3d452bf…ccf#4"
+        },
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "pillar": [
+            "69dfeabd4979ec8c9da0ad47",
+            "69dfeabd4979ec8c9da0ad46",
+            "69dfeabd4979ec8c9da0ad45",
+            "69dfeabd4979ec8c9da0ad44",
+            "69dfeabd4979ec8c9da0ad43"
+          ]
+        },
+        "poll": null,
+        "updatedAt": "2026-06-19T15:47:55.856Z",
+        "upstream": {
+          "moduleId": "69e7a834d6a29288536b1200",
+          "ekklesiaId": "6a1512d73ea9a75799cf8f1c",
+          "withdrawn": false
+        },
+        "upstreamPoll": {
+          "yesShare": 91.02,
+          "responses": 97,
+          "state": "certified",
+          "certifiedAt": "2026-06-19T15:47:55.674Z"
+        },
+        "commentsCount": 28,
+        "group": "intersect",
+        "cycle": "cardano-budget-2026",
+        "status": {
+          "key": "stage-4",
+          "label": "Stage 4 - Execution and Monitoring",
+          "mark": "matched",
+          "note": "Research step: milestone_payments_in_progress. Figures are read from the vendor contract(s). 1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them."
+        },
+        "trackRecord": {
+          "basis": "committee",
+          "evidence": "Intersect administered the 2024 community grants for Cardano Development Holdings.",
+          "recordedOn": "2026-12-20",
+          "grants": 75,
+          "awarded": {
+            "availability": "measured",
+            "value": 3701361
+          },
+          "unpublishedAmounts": 6,
+          "milestones": {
+            "delivered": 138,
+            "total": 169
+          },
+          "rounds": [
+            {
+              "group": "intersect",
+              "cycle": "intersect-grants-2024",
+              "label": "2024 Intersect community grants"
+            }
+          ]
+        }
+      },
+      {
+        "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#2",
+        "kind": "proposal",
+        "title": "Withdraw 1,310,960 ada for Hardware Wallet Maintenance 2026",
+        "vendor": {
+          "value": "VacuumLabs",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e8b481b637aef81b4fadd7",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Proposer name supplied by Intersect."
+        },
+        "requested": {
+          "availability": "reported",
+          "value": 1310960,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e8b481b637aef81b4fadd7",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Requested budget reported by Intersect."
+        },
+        "awarded": {
+          "availability": "measured",
+          "value": 1310960,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "verified",
+          "note": "Awarded = withdrawn from the Cardano treasury on enactment. 0 when the action was not enacted."
+        },
+        "paid": {
+          "availability": "measured",
+          "value": 0,
+          "unit": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "Figures are read from the vendor contract(s). 1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them."
+        },
+        "reachedSteps": ["stage-4"],
+        "statusEvidence": {
+          "mark": "matched",
+          "note": "Research step: vendor_contract_funded. Figures are read from the vendor contract(s). 1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them."
+        },
+        "action": {
+          "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#2",
+          "type": "TreasuryWithdrawals",
+          "status": "enacted",
+          "drepYesShare": 73.16,
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "shortId": "b3d452bf…ccf#2"
+        },
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "pillar": ["69dfeabd4979ec8c9da0ad43", "69dfeabd4979ec8c9da0ad44"]
+        },
+        "poll": null,
+        "updatedAt": "2026-06-19T15:47:55.853Z",
+        "upstream": {
+          "moduleId": "69e8b481b637aef81b4fadd7",
+          "ekklesiaId": "6a1512d73ea9a75799cf8f1a",
+          "withdrawn": false
+        },
+        "upstreamPoll": {
+          "yesShare": 84.53,
+          "responses": 90,
+          "state": "certified",
+          "certifiedAt": "2026-06-19T15:47:55.674Z"
+        },
+        "commentsCount": 13,
+        "group": "intersect",
+        "cycle": "cardano-budget-2026",
+        "status": {
+          "key": "stage-4",
+          "label": "Stage 4 - Execution and Monitoring",
+          "mark": "matched",
+          "note": "Research step: vendor_contract_funded. Figures are read from the vendor contract(s). 1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them."
+        }
+      },
+      {
+        "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#3",
+        "kind": "proposal",
+        "title": "Withdraw 1,193,000 ada for Intersect Technical Steering Committee Support",
+        "vendor": {
+          "value": "Intersect Technical Steering Committee",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69f38e85985067f4ae957a5e",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Proposer name supplied by Intersect."
+        },
+        "requested": {
+          "availability": "reported",
+          "value": 1193000,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69f38e85985067f4ae957a5e",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Requested budget reported by Intersect."
+        },
+        "awarded": {
+          "availability": "measured",
+          "value": 1193000,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "verified",
+          "note": "Awarded = withdrawn from the Cardano treasury on enactment. 0 when the action was not enacted."
+        },
+        "paid": {
+          "availability": "measured",
+          "value": 0,
+          "unit": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "Figures are read from the vendor contract(s). 1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them."
+        },
+        "reachedSteps": ["stage-4"],
+        "statusEvidence": {
+          "mark": "matched",
+          "note": "Research step: vendor_contract_funded. Figures are read from the vendor contract(s). 1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them."
+        },
+        "action": {
+          "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#3",
+          "type": "TreasuryWithdrawals",
+          "status": "enacted",
+          "drepYesShare": 71.67,
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "shortId": "b3d452bf…ccf#3"
+        },
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "pillar": [
+            "69dfeabd4979ec8c9da0ad43",
+            "69dfeabd4979ec8c9da0ad44",
+            "69dfeabd4979ec8c9da0ad45",
+            "69dfeabd4979ec8c9da0ad46",
+            "69dfeabd4979ec8c9da0ad47"
+          ]
+        },
+        "poll": null,
+        "updatedAt": "2026-06-19T15:47:55.843Z",
+        "upstream": {
+          "moduleId": "69f38e85985067f4ae957a5e",
+          "ekklesiaId": "6a1512d73ea9a75799cf8f13",
+          "withdrawn": false
+        },
+        "upstreamPoll": {
+          "yesShare": 83.58,
+          "responses": 90,
+          "state": "certified",
+          "certifiedAt": "2026-06-19T15:47:55.674Z"
+        },
+        "commentsCount": 21,
+        "group": "intersect",
+        "cycle": "cardano-budget-2026",
+        "status": {
+          "key": "stage-4",
+          "label": "Stage 4 - Execution and Monitoring",
+          "mark": "matched",
+          "note": "Research step: vendor_contract_funded. Figures are read from the vendor contract(s). 1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them."
+        }
+      },
+      {
+        "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#5",
+        "kind": "proposal",
+        "title": "Withdraw 3,810,423 ada for Mithril Protocol",
+        "vendor": {
+          "value": "Teragone Factory",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69f3529e1e63d3708e0dadb6",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Proposer name supplied by Intersect."
+        },
+        "requested": {
+          "availability": "reported",
+          "value": 3810423,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69f3529e1e63d3708e0dadb6",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Requested budget reported by Intersect."
+        },
+        "awarded": {
+          "availability": "measured",
+          "value": 3810423,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "verified",
+          "note": "Awarded = withdrawn from the Cardano treasury on enactment. 0 when the action was not enacted."
+        },
+        "paid": {
+          "availability": "measured",
+          "value": 1873952,
+          "unit": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "Figures are read from the vendor contract(s). 1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them."
+        },
+        "reachedSteps": ["stage-4"],
+        "statusEvidence": {
+          "mark": "matched",
+          "note": "Research step: milestone_payments_in_progress. Figures are read from the vendor contract(s). 1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them."
+        },
+        "action": {
+          "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#5",
+          "type": "TreasuryWithdrawals",
+          "status": "enacted",
+          "drepYesShare": 77.91,
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "shortId": "b3d452bf…ccf#5"
+        },
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "pillar": [
+            "69dfeabd4979ec8c9da0ad43",
+            "69dfeabd4979ec8c9da0ad44",
+            "69dfeabd4979ec8c9da0ad46"
+          ]
+        },
+        "poll": null,
+        "updatedAt": "2026-06-19T15:47:55.837Z",
+        "upstream": {
+          "moduleId": "69f3529e1e63d3708e0dadb6",
+          "ekklesiaId": "6a1512d73ea9a75799cf8f10",
+          "withdrawn": false
+        },
+        "upstreamPoll": {
+          "yesShare": 93.05,
+          "responses": 97,
+          "state": "certified",
+          "certifiedAt": "2026-06-19T15:47:55.674Z"
+        },
+        "commentsCount": 13,
+        "group": "intersect",
+        "cycle": "cardano-budget-2026",
+        "status": {
+          "key": "stage-4",
+          "label": "Stage 4 - Execution and Monitoring",
+          "mark": "matched",
+          "note": "Research step: milestone_payments_in_progress. Figures are read from the vendor contract(s). 1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them."
+        }
+      }
+    ],
+    "total": 11,
+    "current_page": 1,
+    "per_page": 12,
+    "last_page": 1,
+    "cycleTotals": {
+      "onchain": 11,
+      "offchainOnly": 58,
+      "submittedNotImported": {
+        "availability": "measured",
+        "value": 0
+      }
+    }
+  },
+  "freshness": {
+    "group": "intersect",
+    "cycle": "cardano-budget-2026",
+    "basis": "upstream-sync",
+    "readAt": "2026-12-18T10:20:01.319Z",
+    "final": true,
+    "stale": false
+  },
+  "record": {
+    "record": {
+      "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#4",
+      "entity": {
+        "slug": "intersect",
+        "name": "Intersect",
+        "status": "unclaimed",
+        "logo": {
+          "light": "/images/funding-groups/intersect-0.png",
+          "dark": "/images/funding-groups/intersect-1.png",
+          "icon": null,
+          "permission": "Darlington approved official unaltered logo beside the group name; spec09 decisions 7, 24, 26 and 40. No broader trademark licence asserted."
+        },
+        "tie": {
+          "basis": "public_record",
+          "recordedOn": "2026-12-21"
+        }
+      },
+      "kind": "proposal",
+      "grant": null,
+      "title": "Withdraw 25,400,000 ada for Intersect: Governance coordination and technical ...",
+      "group": {
+        "slug": "intersect",
+        "name": "Intersect",
+        "fundingModel": "per-proposal"
+      },
+      "cycle": {
+        "slug": "cardano-budget-2026",
+        "label": "Cardano Budget 2026",
+        "state": "closed",
+        "startDate": "2026-04-16",
+        "endDate": "2026-06-12",
+        "stale": false
+      },
+      "steps": [
+        {
+          "key": "stage-0",
+          "label": "Stage 0 - Strategic Planning",
+          "position": 1,
+          "state": "reached"
+        },
+        {
+          "key": "stage-1",
+          "label": "Stage 1 - Preparation and Data Collection",
+          "position": 2,
+          "state": "reached"
+        },
+        {
+          "key": "phase-0",
+          "label": "Phase 0: Private Drafting & Preparation",
+          "position": 3,
+          "state": "reached"
+        },
+        {
+          "key": "phase-1",
+          "label": "Phase 1: Draft Submission & Iteration",
+          "position": 4,
+          "state": "reached"
+        },
+        {
+          "key": "phase-2",
+          "label": "Phase 2: Deep Review & Finalization",
+          "position": 5,
+          "state": "reached"
+        },
+        {
+          "key": "phase-3",
+          "label": "Phase 3: Selection & Voting",
+          "position": 6,
+          "state": "reached"
+        },
+        {
+          "key": "stage-3",
+          "label": "Stage 3 - Proposal Consolidation and Submission",
+          "position": 7,
+          "state": "reached"
+        },
+        {
+          "key": "stage-4",
+          "label": "Stage 4 - Execution and Monitoring",
+          "position": 8,
+          "state": "at this step"
+        }
+      ],
+      "vendor": {
+        "value": "IntersectMBO",
+        "source": {
+          "name": "Intersect proposal module",
+          "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e7a834d6a29288536b1200",
+          "readAt": "2026-12-18"
+        },
+        "mark": "reported",
+        "note": "Proposer name supplied by Intersect."
+      },
+      "administrator": "Intersect",
+      "requested": {
+        "availability": "reported",
+        "value": 25400000,
+        "unit": "ADA",
+        "source": {
+          "name": "Intersect proposal module",
+          "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e7a834d6a29288536b1200",
+          "readAt": "2026-12-18"
+        },
+        "mark": "reported",
+        "note": "Requested budget reported by Intersect."
+      },
+      "awarded": {
+        "availability": "measured",
+        "value": 25400000,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "verified",
+        "note": "Awarded = withdrawn from the Cardano treasury on enactment. 0 when the action was not enacted."
+      },
+      "paid": {
+        "availability": "not published",
+        "reason": "This contract pays in a non-ADA asset; use milestone progress, not ADA paid of ADA awarded."
+      },
+      "poll": null,
+      "reportedFigures": null,
+      "action": {
+        "id": "gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sgx6wlxf",
+        "txHash": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf",
+        "certIndex": 4,
+        "governanceType": "treasury_withdrawals",
+        "depositLovelace": "100000000000",
+        "returnStakeAddress": "stake1uyvjdz9rxsfsmv44rtk75k2rqyqskrga96dgdfrqjvjjpwsefcjnp",
+        "ratifiedEpoch": 645,
+        "enactedEpoch": 646,
+        "droppedEpoch": null,
+        "expiredEpoch": null,
+        "expirationEpoch": 645,
+        "blockTime": "2026-06-23T16:14:33.000Z",
+        "createdAt": "2026-06-23T16:14:33.000Z",
+        "updatedAt": "2026-12-26T09:04:18.000Z",
+        "actionRef": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#4",
+        "readAt": "2026-12-26T09:04:18.000Z",
+        "title": "Withdraw 25,400,000 ada for Intersect: Governance coordination and technical ...",
+        "status": "enacted",
+        "meaning": "Enacted in epoch 646 · 25400000000000 lovelace withdrawn",
+        "submissionEpoch": 638,
+        "withdrawalTotalLovelace": "25400000000000",
+        "withdrawals": [
+          {
+            "address": "stake1784sdxt6jjennmstphgdu7l7c2scf5d02a6cve2dgn5s2kq5u3j9v",
+            "amountLovelace": "25400000000000",
+            "isScript": true
+          }
+        ],
+        "withdrawalsAvailability": "measured",
+        "votingBodies": ["drep", "committee"],
+        "securityRelevant": false,
+        "bootstrapPhase": false,
+        "tallyState": "final",
+        "evaluationEpoch": 645,
+        "drep_yes_count": 110,
+        "drep_no_count": 38,
+        "drep_abstain_count": 21,
+        "drep_yes_stake": 3172089168.135109,
+        "drep_no_stake": 320193156.36062,
+        "drep_abstain_stake": 1117632635.891675,
+        "drep_total_active_stake": null,
+        "spo_yes_count": 0,
+        "spo_no_count": 0,
+        "spo_abstain_count": 0,
+        "cc_yes_count": 6,
+        "cc_no_count": 1,
+        "cc_abstain_count": 0
+      },
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "upstreamText": {
+        "summary": "This proposal funds Intersect’s core operating model for June 2026 to June 2027: the Member Based Organization that supports open ecosystem coordination, a reserved capacity to address critical unowned processes, and critically technical stewardship, incident response, and release coordination required to help keep Cardano secure, reliable, and operationally resilient.\n\nThis proposal reflects how Intersect has evolved to better match the needs of the ecosystem. Over the past two years, Intersect has matured from a new coordination body into a more focused operational layer for Cardano. That includes supporting committees and working groups, stewarding the core Haskell repositories, coordinat",
+        "rationale": "All figures in ADA; USD shown at this proposal's ADA/USD conversion rate of 0.25.\n\n| Work Package / Item | Cost Category | Total Cost |\n|---|---|---|\n| **WP 1 - Intersect operations and ecosystem coordination** |  | **6,000,000 ADA** ($1,500,000) |\n| Organization Operations and Compliance | Operations | 4,400,000 ADA ($1,100,000) |\n| Committee Enablement and Governance Support | Operations | 1,600,000 ADA ($400,000) |\n| **WP 2 - Technical Stewardship, Incident Response & Coordination (including core Cardano repos)** |  | **18,800,000 ADA** ($4,700,000) |\n| Network Security and Resilience | Security & Audits | 6,400,000 ADA ($1,600,000) |\n| Repository Stewardship and Release Management | Oper",
+        "viewUrl": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e7a834d6a29288536b1200",
+        "withdrawn": false
+      },
+      "upstreamPoll": {
+        "yesShare": 91.02,
+        "responses": 97,
+        "state": "certified",
+        "certifiedAt": "2026-06-19T15:47:55.674Z"
+      },
+      "ekklesiaId": "6a1512d73ea9a75799cf8f1c"
+    }
+  },
+  "recordList": {
+    "group": "intersect",
+    "cycle": "cardano-budget-2026",
+    "corrections": {},
+    "droppedFilters": [],
+    "groupName": "Intersect",
+    "cardContext": {
+      "groupName": "Intersect",
+      "cycleLabel": "Cardano Budget 2026",
+      "cycleState": "closed",
+      "mechanism": "drep-poll",
+      "hasAwardReports": false,
+      "programmeRecord": null
+    },
+    "mandateAction": null,
+    "cycleLabel": "Cardano Budget 2026",
+    "recordState": "imported",
+    "readAt": "2026-12-18T10:20:01.319Z",
+    "data": [
+      {
+        "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#4",
+        "kind": "proposal",
+        "title": "Withdraw 25,400,000 ada for Intersect: Governance coordination and technical ...",
+        "vendor": {
+          "value": "IntersectMBO",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e7a834d6a29288536b1200",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Proposer name supplied by Intersect."
+        },
+        "requested": {
+          "availability": "reported",
+          "value": 25400000,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect proposal module",
+            "url": "https://hydra-voting.intersectmbo.org/votes/cardano-budget-2026/69e7a834d6a29288536b1200",
+            "readAt": "2026-12-18"
+          },
+          "mark": "reported",
+          "note": "Requested budget reported by Intersect."
+        },
+        "awarded": {
+          "availability": "measured",
+          "value": 25400000,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "verified",
+          "note": "Awarded = withdrawn from the Cardano treasury on enactment. 0 when the action was not enacted."
+        },
+        "paid": {
+          "availability": "not published",
+          "reason": "No vendor contract payment figure was imported."
+        },
+        "reachedSteps": ["stage-4"],
+        "statusEvidence": {
+          "mark": "matched",
+          "note": "Research step: milestone_payments_in_progress. Figures are read from the vendor contract(s). 1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them."
+        },
+        "action": {
+          "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#4",
+          "type": "TreasuryWithdrawals",
+          "status": "enacted",
+          "drepYesShare": 74.33,
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "shortId": "b3d452bf…ccf#4"
+        },
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "pillar": [
+            "69dfeabd4979ec8c9da0ad47",
+            "69dfeabd4979ec8c9da0ad46",
+            "69dfeabd4979ec8c9da0ad45",
+            "69dfeabd4979ec8c9da0ad44",
+            "69dfeabd4979ec8c9da0ad43"
+          ]
+        },
+        "poll": null,
+        "updatedAt": "2026-06-19T15:47:55.856Z",
+        "upstream": {
+          "moduleId": "69e7a834d6a29288536b1200",
+          "ekklesiaId": "6a1512d73ea9a75799cf8f1c",
+          "withdrawn": false
+        },
+        "upstreamPoll": {
+          "yesShare": 91.02,
+          "responses": 97,
+          "state": "certified",
+          "certifiedAt": "2026-06-19T15:47:55.674Z"
+        },
+        "commentsCount": 28,
+        "group": "intersect",
+        "cycle": "cardano-budget-2026",
+        "status": {
+          "key": "stage-4",
+          "label": "Stage 4 - Execution and Monitoring",
+          "mark": "matched",
+          "note": "Research step: milestone_payments_in_progress. Figures are read from the vendor contract(s). 1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them."
+        },
+        "trackRecord": {
+          "basis": "committee",
+          "evidence": "Intersect administered the 2024 community grants for Cardano Development Holdings.",
+          "recordedOn": "2026-12-20",
+          "grants": 75,
+          "awarded": {
+            "availability": "measured",
+            "value": 3701361
+          },
+          "unpublishedAmounts": 6,
+          "milestones": {
+            "delivered": 138,
+            "total": 169
+          },
+          "rounds": [
+            {
+              "group": "intersect",
+              "cycle": "intersect-grants-2024",
+              "label": "2024 Intersect community grants"
+            }
+          ]
+        }
+      }
+    ],
+    "total": 1,
+    "current_page": 1,
+    "per_page": 12,
+    "last_page": 1,
+    "cycleTotals": {
+      "onchain": 11,
+      "offchainOnly": 58,
+      "submittedNotImported": {
+        "availability": "measured",
+        "value": 0
+      }
+    }
+  },
+  "ballot": {
+    "source": "ekklesia",
+    "proposalId": "6a1512d73ea9a75799cf8f1c",
+    "state": "certified",
+    "historicalFinal": false,
+    "certifiedAt": "2026-06-19T15:47:55.674Z",
+    "options": [
+      {
+        "label": "Yes",
+        "count": 61,
+        "votingPower": "3458842314492132"
+      },
+      {
+        "label": "No",
+        "count": 19,
+        "votingPower": "341031317512749"
+      },
+      {
+        "label": "Abstain",
+        "count": 17,
+        "votingPower": "796112359988629"
+      }
+    ],
+    "participation": {
+      "ballotParticipation": {
+        "totalVotingPower": {
+          "drep": "5066963727245464"
+        },
+        "voterCount": {
+          "drep": 109
+        }
+      },
+      "proposalParticipation": {
+        "totalVotingPower": {
+          "drep": "3799873632004881"
+        },
+        "voterCount": {
+          "drep": 80
+        }
+      },
+      "participatingAbstainers": {
+        "totalVotingPower": {
+          "drep": "792277672529153"
+        },
+        "voterCount": {
+          "drep": 14
+        }
+      },
+      "drepTotalVotes": 80
+    },
+    "threshold": {
+      "percent": 67,
+      "comparison": "gte",
+      "met": true
+    }
+  },
+  "grantList": {
+    "group": "intersect",
+    "cycle": "intersect-grants-2024",
+    "corrections": {},
+    "droppedFilters": [],
+    "groupName": "Intersect",
+    "cardContext": {
+      "groupName": "Intersect",
+      "cycleLabel": "2024 Intersect community grants",
+      "cycleState": "closed",
+      "mechanism": "drep-poll",
+      "hasAwardReports": false,
+      "programmeRecord": null
+    },
+    "mandateAction": null,
+    "cycleLabel": "2024 Intersect community grants",
+    "recordState": "imported",
+    "readAt": "2026-12-20",
+    "data": [
+      {
+        "id": "intersect-grants-2024-adam-rusch",
+        "kind": "grant",
+        "grant": {
+          "committee": "Intersect (CDH grants)",
+          "programme": "2024 Intersect community grants",
+          "cohort": "Cohort 4 - DRep Pioneer Program",
+          "grantee": "Adam Rusch",
+          "country": "USA",
+          "deliverable": "Adam Rusch",
+          "scope": null,
+          "status": {
+            "text": "Complete (programme closed)",
+            "state": "complete"
+          },
+          "milestones": [],
+          "closeOutReport": null,
+          "call": {
+            "title": "Cohort 4 - DRep Pioneer Program",
+            "url": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-grants/closed-grants/drep-pioneering-program"
+          },
+          "page": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/drep-pioneer-program",
+          "proposal": null,
+          "fundedFrom": "Cardano Development Holdings 2024 grants budget, administered by Intersect",
+          "source": {
+            "name": "Intersect community grants GitBook",
+            "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/drep-pioneer-program",
+            "readAt": "2026-12-20"
+          }
+        },
+        "title": "Adam Rusch",
+        "vendor": {
+          "value": "Adam Rusch",
+          "source": {
+            "name": "Intersect community grants GitBook",
+            "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/drep-pioneer-program",
+            "readAt": "2026-12-20"
+          },
+          "mark": "reported",
+          "note": "Grantee as published by the source."
+        },
+        "requested": {
+          "availability": "not published",
+          "reason": "Committee grants publish an awarded amount, not a request."
+        },
+        "awarded": {
+          "availability": "reported",
+          "value": 21100,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect community grants GitBook",
+            "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/drep-pioneer-program",
+            "readAt": "2026-12-20"
+          },
+          "mark": "reported",
+          "note": "Grant value as published by the source."
+        },
+        "paid": {
+          "availability": "not published",
+          "reason": "Payments against committee grants are not published per grant."
+        },
+        "reachedSteps": ["call", "awarded", "delivering", "complete"],
+        "statusEvidence": {
+          "mark": "reported",
+          "note": "Status as published by the source; it may lag delivery."
+        },
+        "action": null,
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "state": ["complete"],
+          "committee": ["Intersect (CDH grants)"],
+          "programme": ["Cohort 4 - DRep Pioneer Program"]
+        },
+        "poll": null,
+        "updatedAt": null,
+        "group": "intersect",
+        "cycle": "intersect-grants-2024",
+        "status": {
+          "key": "complete",
+          "label": "Complete",
+          "mark": "reported",
+          "note": "Status as published by the source; it may lag delivery."
+        }
+      },
+      {
+        "id": "intersect-grants-2024-adastat-dmytro-stashenko",
+        "kind": "grant",
+        "grant": {
+          "committee": "Intersect (CDH grants)",
+          "programme": "2024 Intersect community grants",
+          "cohort": "Cohort 1 - Governance Tech",
+          "grantee": "Adastat -Dmytro Stashenko",
+          "country": null,
+          "deliverable": "Update AdaStat to capture new governance data types available in the Conway Ledger Era",
+          "scope": "Update AdaStat to capture new governance data types available in the Conway Ledger Era",
+          "status": {
+            "text": "Complete",
+            "state": "complete"
+          },
+          "milestones": [],
+          "closeOutReport": null,
+          "call": null,
+          "page": "https://intersect.gitbook.io/intersect-community-grants/cohort-1-governance-tooling/adastat",
+          "proposal": null,
+          "fundedFrom": "Cardano Development Holdings 2024 grants budget, administered by Intersect",
+          "source": {
+            "name": "Intersect community grants GitBook",
+            "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-1-governance-tooling/adastat",
+            "readAt": "2026-12-20"
+          }
+        },
+        "title": "Update AdaStat to capture new governance data types available in the Conway Ledger Era",
+        "vendor": {
+          "value": "Adastat -Dmytro Stashenko",
+          "source": {
+            "name": "Intersect community grants GitBook",
+            "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-1-governance-tooling/adastat",
+            "readAt": "2026-12-20"
+          },
+          "mark": "reported",
+          "note": "Grantee as published by the source."
+        },
+        "requested": {
+          "availability": "not published",
+          "reason": "Committee grants publish an awarded amount, not a request."
+        },
+        "awarded": {
+          "availability": "reported",
+          "value": 70000,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect community grants GitBook",
+            "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-1-governance-tooling/adastat",
+            "readAt": "2026-12-20"
+          },
+          "mark": "reported",
+          "note": "Grant value as published by the source."
+        },
+        "paid": {
+          "availability": "not published",
+          "reason": "Payments against committee grants are not published per grant."
+        },
+        "reachedSteps": ["call", "awarded", "delivering", "complete"],
+        "statusEvidence": {
+          "mark": "reported",
+          "note": "Status as published by the source; it may lag delivery."
+        },
+        "action": null,
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "state": ["complete"],
+          "committee": ["Intersect (CDH grants)"],
+          "programme": ["Cohort 1 - Governance Tech"]
+        },
+        "poll": null,
+        "updatedAt": null,
+        "group": "intersect",
+        "cycle": "intersect-grants-2024",
+        "status": {
+          "key": "complete",
+          "label": "Complete",
+          "mark": "reported",
+          "note": "Status as published by the source; it may lag delivery."
+        }
+      },
+      {
+        "id": "intersect-grants-2024-africa-ghana-drc-kenya",
+        "kind": "grant",
+        "grant": {
+          "committee": "Intersect (CDH grants)",
+          "programme": "2024 Intersect community grants",
+          "cohort": "Cohort 4 – Community Hubs",
+          "grantee": "Africa (Ghana, DRC & Kenya)",
+          "country": null,
+          "deliverable": "Month 1 Setup of hub and bootstrap (Communication of hub launch, definition of regional town halls, date setting and invites to Wada-Intersect community). Communicate intentions to prospective members and regional leads. Plan for Intersect roll out with regional leads, including town halls, lo",
+          "scope": "If you would like to find out more, please email the Africa hub at Month 1 Setup of hub and bootstrap (Communication of hub launch, definition of regional town halls, date setting and invites to Wada-Intersect community). Communicate intentions to prospective members and regional leads. Plan for Intersect roll out with regional leads, including town halls, local events and membership sign-up process. Marketing and engagement for the Intersect opportunity. Communicate membership benefits. Month 2 Discussion and creation of a joint-branding campaign for regional members to integrate Intersect promotional materials. Translation of initial communica",
+          "status": {
+            "text": "Not stated",
+            "state": "unknown"
+          },
+          "milestones": [],
+          "closeOutReport": null,
+          "call": null,
+          "page": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/community-hubs/africa-ghana-drc-and-kenya",
+          "proposal": null,
+          "fundedFrom": "Cardano Development Holdings 2024 grants budget, administered by Intersect",
+          "source": {
+            "name": "Intersect community grants GitBook",
+            "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/community-hubs/africa-ghana-drc-and-kenya",
+            "readAt": "2026-12-20"
+          }
+        },
+        "title": "Month 1 Setup of hub and bootstrap (Communication of hub launch, definition of regional town halls, date setting and invites to Wada-Intersect community). Communicate intentions to prospective members and regional leads. Plan for Intersect roll out with regional leads, including town halls, lo",
+        "vendor": {
+          "value": "Africa (Ghana, DRC & Kenya)",
+          "source": {
+            "name": "Intersect community grants GitBook",
+            "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/community-hubs/africa-ghana-drc-and-kenya",
+            "readAt": "2026-12-20"
+          },
+          "mark": "reported",
+          "note": "Grantee as published by the source."
+        },
+        "requested": {
+          "availability": "not published",
+          "reason": "Committee grants publish an awarded amount, not a request."
+        },
+        "awarded": {
+          "availability": "not published",
+          "reason": "Listed only on the community-grants GitBook (not in 2024 CDH grants table) Hub contract values are listed on the 2024 contracts tab (Membership/Community Hubs rows)."
+        },
+        "paid": {
+          "availability": "not published",
+          "reason": "Payments against committee grants are not published per grant."
+        },
+        "reachedSteps": ["call", "awarded"],
+        "statusEvidence": {
+          "mark": "reported",
+          "note": "Status as published by the source; it may lag delivery."
+        },
+        "action": null,
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "state": ["unknown"],
+          "committee": ["Intersect (CDH grants)"],
+          "programme": ["Cohort 4 – Community Hubs"]
+        },
+        "poll": null,
+        "updatedAt": null,
+        "group": "intersect",
+        "cycle": "intersect-grants-2024",
+        "status": {
+          "key": "awarded",
+          "label": "Grant awarded",
+          "mark": "reported",
+          "note": "Status as published by the source; it may lag delivery."
+        }
+      },
+      {
+        "id": "intersect-grants-2024-anvil",
+        "kind": "grant",
+        "grant": {
+          "committee": "Intersect (CDH grants)",
+          "programme": "2024 Intersect community grants",
+          "cohort": "Cohort 4 - Membership NFT platform",
+          "grantee": "Anvil",
+          "country": null,
+          "deliverable": "To provide access and support for the current Anvil SDK and expansion of the SDK to support the Intersect Member area",
+          "scope": "Intersect aims to establish a seamless, user-friendly membership portal on the Intersect MBO website, incorporating wallet connections, payment options, and NFT issuance for membership verification.",
+          "status": {
+            "text": "Complete",
+            "state": "complete"
+          },
+          "milestones": [
+            {
+              "id": "m1",
+              "label": "Milestone 1: MVP",
+              "state": "delivered",
+              "evidence": [
+                "https://drive.google.com/file/d/1Z8TYLzeDPLyYXntF_lgFyngbpQe8Ms2C/view?usp=sharing"
+              ]
+            },
+            {
+              "id": "m2",
+              "label": "Milestone 2: Post MVP design",
+              "state": "delivered",
+              "evidence": [
+                "https://drive.google.com/file/d/1iHuxSnSanJUI3E7UnhtNAli5Px0774QF/view?usp=drive_link"
+              ]
+            },
+            {
+              "id": "m3",
+              "label": "Milestone 3: Post MVP development",
+              "state": "delivered",
+              "evidence": [
+                "https://drive.google.com/file/d/18Fxk-zMkIuZ19Jr6oUnAoWvoBh2zzq1Q/view?usp=drive_link"
+              ]
+            },
+            {
+              "id": "m4",
+              "label": "Milestone 4: Post MVP voting extension",
+              "state": "delivered",
+              "evidence": [
+                "https://drive.google.com/file/d/1my7Bgzbpt5Mdqz12AwyM2KHUGQ3WzZKg/view?usp=drive_link"
+              ]
+            }
+          ],
+          "closeOutReport": null,
+          "call": null,
+          "page": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/membership-nft-platform",
+          "proposal": null,
+          "fundedFrom": "Cardano Development Holdings 2024 grants budget, administered by Intersect",
+          "source": {
+            "name": "Intersect community grants GitBook",
+            "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/membership-nft-platform",
+            "readAt": "2026-12-20"
+          }
+        },
+        "title": "To provide access and support for the current Anvil SDK and expansion of the SDK to support the Intersect Member area",
+        "vendor": {
+          "value": "Anvil",
+          "source": {
+            "name": "Intersect community grants GitBook",
+            "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/membership-nft-platform",
+            "readAt": "2026-12-20"
+          },
+          "mark": "reported",
+          "note": "Grantee as published by the source."
+        },
+        "requested": {
+          "availability": "not published",
+          "reason": "Committee grants publish an awarded amount, not a request."
+        },
+        "awarded": {
+          "availability": "reported",
+          "value": 35000,
+          "unit": "ADA",
+          "source": {
+            "name": "Intersect community grants GitBook",
+            "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/membership-nft-platform",
+            "readAt": "2026-12-20"
+          },
+          "mark": "reported",
+          "note": "Grant value as published by the source."
+        },
+        "paid": {
+          "availability": "not published",
+          "reason": "Payments against committee grants are not published per grant."
+        },
+        "reachedSteps": ["call", "awarded", "delivering", "complete"],
+        "statusEvidence": {
+          "mark": "reported",
+          "note": "Status as published by the source; it may lag delivery."
+        },
+        "action": null,
+        "recipientAddress": null,
+        "distributionTransaction": null,
+        "filters": {
+          "state": ["complete"],
+          "committee": ["Intersect (CDH grants)"],
+          "programme": ["Cohort 4 - Membership NFT platform"]
+        },
+        "poll": null,
+        "updatedAt": null,
+        "group": "intersect",
+        "cycle": "intersect-grants-2024",
+        "status": {
+          "key": "complete",
+          "label": "Complete",
+          "mark": "reported",
+          "note": "Status as published by the source; it may lag delivery."
+        }
+      }
+    ],
+    "total": 75,
+    "current_page": 1,
+    "per_page": 12,
+    "last_page": 7,
+    "cycleTotals": {
+      "onchain": 0,
+      "submittedNotImported": {
+        "availability": "not imported",
+        "reason": "Unsuccessful grant applications are not published."
+      }
+    }
+  },
+  "grantRecord": {
+    "record": {
+      "id": "intersect-grants-2024-adam-rusch",
+      "entity": null,
+      "kind": "grant",
+      "grant": {
+        "committee": "Intersect (CDH grants)",
+        "programme": "2024 Intersect community grants",
+        "cohort": "Cohort 4 - DRep Pioneer Program",
+        "grantee": "Adam Rusch",
+        "country": "USA",
+        "deliverable": "Adam Rusch",
+        "scope": null,
+        "status": {
+          "text": "Complete (programme closed)",
+          "state": "complete"
+        },
+        "milestones": [],
+        "closeOutReport": null,
+        "call": {
+          "title": "Cohort 4 - DRep Pioneer Program",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-grants/closed-grants/drep-pioneering-program"
+        },
+        "page": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/drep-pioneer-program",
+        "proposal": null,
+        "fundedFrom": "Cardano Development Holdings 2024 grants budget, administered by Intersect",
+        "source": {
+          "name": "Intersect community grants GitBook",
+          "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/drep-pioneer-program",
+          "readAt": "2026-12-20"
+        }
+      },
+      "title": "Adam Rusch",
+      "group": {
+        "slug": "intersect",
+        "name": "Intersect",
+        "fundingModel": "per-proposal"
+      },
+      "cycle": {
+        "slug": "intersect-grants-2024",
+        "label": "2024 Intersect community grants",
+        "state": "closed",
+        "startDate": "2023-11-01",
+        "endDate": "2024-12-31",
+        "stale": false
+      },
+      "steps": [
+        {
+          "key": "call",
+          "label": "Call or RFP published",
+          "position": 1,
+          "state": "reached"
+        },
+        {
+          "key": "awarded",
+          "label": "Grant awarded",
+          "position": 2,
+          "state": "reached"
+        },
+        {
+          "key": "delivering",
+          "label": "Delivering milestones",
+          "position": 3,
+          "state": "reached"
+        },
+        {
+          "key": "complete",
+          "label": "Complete",
+          "position": 4,
+          "state": "at this step"
+        }
+      ],
+      "vendor": {
+        "value": "Adam Rusch",
+        "source": {
+          "name": "Intersect community grants GitBook",
+          "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/drep-pioneer-program",
+          "readAt": "2026-12-20"
+        },
+        "mark": "reported",
+        "note": "Grantee as published by the source."
+      },
+      "administrator": null,
+      "requested": {
+        "availability": "not published",
+        "reason": "Committee grants publish an awarded amount, not a request."
+      },
+      "awarded": {
+        "availability": "reported",
+        "value": 21100,
+        "unit": "ADA",
+        "source": {
+          "name": "Intersect community grants GitBook",
+          "url": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/drep-pioneer-program",
+          "readAt": "2026-12-20"
+        },
+        "mark": "reported",
+        "note": "Grant value as published by the source."
+      },
+      "paid": {
+        "availability": "not published",
+        "reason": "Payments against committee grants are not published per grant."
+      },
+      "poll": null,
+      "reportedFigures": null,
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null
+    }
+  },
+  "grantFreshness": {
+    "group": "intersect",
+    "cycle": "intersect-grants-2024",
+    "final": true,
+    "stale": false,
+    "basis": "final-snapshot",
+    "readAt": "2026-12-20"
+  },
+  "corrected": {
+    "group": "intersect",
+    "cycle": "cardano-budget-2026",
+    "corrections": {
+      "cycle": "nope"
+    },
+    "droppedFilters": [],
+    "groupName": "Intersect",
+    "cardContext": {
+      "groupName": "Intersect",
+      "cycleLabel": "Cardano Budget 2026",
+      "cycleState": "closed",
+      "mechanism": "drep-poll",
+      "hasAwardReports": false,
+      "programmeRecord": null
+    },
+    "mandateAction": null,
+    "cycleLabel": "Cardano Budget 2026",
+    "recordState": "imported",
+    "readAt": "2026-12-18T10:20:01.319Z",
+    "data": [],
+    "total": 69,
+    "current_page": 1,
+    "per_page": 12,
+    "last_page": 6,
+    "cycleTotals": {
+      "onchain": 11,
+      "offchainOnly": 58,
+      "submittedNotImported": {
+        "availability": "measured",
+        "value": 0
+      }
+    }
+  },
+  "groups": [
+    {
+      "slug": "alphagrowth",
+      "name": "AlphaGrowth",
+      "fundingModel": "lump-sum",
+      "cycles": []
+    },
+    {
+      "slug": "amaru",
+      "name": "Amaru",
+      "fundingModel": "per-proposal",
+      "cycles": []
+    },
+    {
+      "slug": "cardano-builder-dao",
+      "name": "Cardano Builder DAO",
+      "fundingModel": "lump-sum",
+      "cycles": []
+    },
+    {
+      "slug": "intersect",
+      "name": "Intersect",
+      "fundingModel": "per-proposal",
+      "cycles": [
+        {
+          "slug": "2025-cardano-budget"
+        },
+        {
+          "slug": "cardano-budget-2026"
+        },
+        {
+          "slug": "intersect-grants-2024"
+        },
+        {
+          "slug": "civics-cip149-2025"
+        },
+        {
+          "slug": "osc-posm-2025"
+        },
+        {
+          "slug": "product-research-2026"
+        }
+      ]
+    },
+    {
+      "slug": "pragma",
+      "name": "PRAGMA",
+      "fundingModel": "not-applicable",
+      "cycles": []
+    }
+  ]
+}

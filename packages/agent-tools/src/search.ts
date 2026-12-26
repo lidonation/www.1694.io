@@ -84,10 +84,12 @@ const mboRow = z.object({
   kindLabel: z.string(),
   aliases: z.array(z.string()),
 });
-const mboRows = z.union([
-  z.array(mboRow),
-  z.object({ entries: z.array(mboRow) }).transform(({ entries }) => entries),
-]);
+/** The directory answers with a list, or with a list under `entries`. */
+export const directoryRows = <Row extends z.ZodType>(row: Row) =>
+  z.union([
+    z.array(row),
+    z.object({ entries: z.array(row) }).transform(({ entries }) => entries),
+  ]);
 
 /** Whether a member organisation or group goes by a name like `query`. */
 export const mboMatches = (
@@ -186,7 +188,7 @@ export const siteSearches = [
     list: '/cardano-mbos-groups',
     pages: '/cardano-mbos-groups',
     async read(query: string, api: PublicFetcher): Promise<SearchMatches> {
-      const groups = await api.get(['funding-groups'], mboRows);
+      const groups = await api.get(['funding-groups'], directoryRows(mboRow));
       const hits = groups
         .filter((group) => mboMatches(group, query))
         .toSorted((a, b) => a.name.localeCompare(b.name, 'en'))

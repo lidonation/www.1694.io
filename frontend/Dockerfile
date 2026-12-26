@@ -43,6 +43,7 @@ COPY packages/og-queue/src/og-types.ts /packages/og-queue/src/og-types.ts
 # Runtime settings contract shared with the backends and the CMS (#727).
 COPY packages/runtime-config/src/runtime-settings.contract.ts /packages/runtime-config/src/runtime-settings.contract.ts
 # Agent tools catalogue (#845). Its zod import resolves through tsconfig.json.
+COPY packages/agent-tools/src/budget-tools.ts /packages/agent-tools/src/budget-tools.ts
 COPY packages/agent-tools/src/catalogue-rules.ts /packages/agent-tools/src/catalogue-rules.ts
 COPY packages/agent-tools/src/catalogue.ts /packages/agent-tools/src/catalogue.ts
 COPY packages/agent-tools/src/drep-tools.ts /packages/agent-tools/src/drep-tools.ts
