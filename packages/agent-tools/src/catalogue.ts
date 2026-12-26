@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { getBudgetProposal, listBudgetProposals } from './budget-tools';
 import { getDRep, getDRepVotes, listDReps } from './drep-tools';
+import { getEntity, listEntities } from './entity-tools';
+import { getFundingGroup } from './funding-group-tool';
+import { getNote, listNotes } from './note-tools';
 import { search } from './search-tool';
+import { getSurvey, listSurveys } from './survey-tools';
 import type { AgentTool } from './tool';
 import { getVoter } from './voter-tool';
 
@@ -13,6 +17,13 @@ export const catalogue: readonly AgentTool[] = [
   getDRepVotes,
   listBudgetProposals,
   getBudgetProposal,
+  listEntities,
+  getEntity,
+  getFundingGroup,
+  listSurveys,
+  getSurvey,
+  listNotes,
+  getNote,
   getVoter,
 ];
 

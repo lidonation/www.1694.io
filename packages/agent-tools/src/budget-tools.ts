@@ -7,10 +7,11 @@ import {
   lovelaceAsAda,
   oneLine,
   pageUrlSchema,
+  slugInput,
 } from './fields';
 import type { PublicFetcher } from './public-fetcher';
 import { directoryRows } from './search';
-import { defineTool, MAX_RESULT_CHARACTERS } from './tool';
+import { defineTool, roomIn } from './tool';
 import { readOrNull, ToolError } from './tool-error';
 
 /** The API always sends this many rows; a result has room for a third of them. */
@@ -25,10 +26,6 @@ const annotations = { readOnly: true, untrustedContent: true } as const;
 const count = z.int().nonnegative();
 const text = z.string().nullish();
 const percent = z.number().min(0).max(100);
-
-/** Characters left for text in a result that has everything else. */
-const roomIn = (result: unknown) =>
-  MAX_RESULT_CHARACTERS - JSON.stringify(result).length;
 
 /** A figure the API knows, or null with the reason it does not. */
 const figure = z.union([
@@ -166,16 +163,10 @@ const sorts = {
   comments: 'conversationRate',
 } as const;
 
-const slugInput = z
-  .string()
-  .trim()
-  .max(120)
-  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
-
 export const listBudgetProposals = defineTool({
   name: 'list_budget_proposals',
   description:
-    'Lists the off-chain budget proposals and grants of one Cardano funding round, four per page, with the requested ada, the DRep poll result and the number of comments. Without a round it lists the current round of Intersect. An unknown round is refused with the names of the known ones. Governance actions are a different list.',
+    'Lists the off-chain budget proposals and grants of one Cardano funding round, four per page, with the requested ada, the DRep poll result and the number of comments. Without a round it lists the current round of Intersect. An unknown round is refused with the names of the known ones. Governance actions are a different list. A proposal has its page at /cardano-governance-proposals/{id}, after the language in the address, with a # in the ID written as %23.',
   annotations,
   input: z.object({
     query: z
@@ -500,7 +491,9 @@ export const getBudgetProposal = defineTool({
     action: z
       .object({ id: z.string(), status: z.string().optional() })
       .optional()
-      .describe('Its governance action on chain.'),
+      .describe(
+        'Its governance action on chain. Its page is at /cardano-governance-actions/{id}, after the language in the address.',
+      ),
     polls: z
       .array(pollShape)
       .describe('Empty when it has no poll and no ballot result.'),

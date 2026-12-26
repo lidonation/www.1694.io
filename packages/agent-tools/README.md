@@ -9,10 +9,14 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 - `budget-tools.ts`: `list_budget_proposals` and `get_budget_proposal`.
 - `catalogue.ts`: the list of tools, and their schemas as JSON Schema.
 - `drep-tools.ts`: `list_dreps`, `get_drep` and `get_drep_votes`.
+- `entity-tools.ts`: `list_entities` and `get_entity`.
+- `funding-group-tool.ts`: `get_funding_group`.
+- `note-tools.ts`: `list_notes` and `get_note`.
 - `search-tool.ts`: `search`.
 - `search.ts`: how each model is searched by name. The site's own search uses it too, so it must not import the catalogue.
+- `survey-tools.ts`: `list_surveys` and `get_survey`.
+- `tool.ts`: what a tool is (`defineTool`) and how a call runs (`runTool`). `roomIn` counts the characters a result has left.
 - `voter-tool.ts`: `get_voter`.
-- `tool.ts`: what a tool is (`defineTool`) and how a call runs (`runTool`).
 - `public-fetcher.ts`: the anonymous `GET` client. A tool has no other way to read.
 - `fields.ts`: shared fields: page address, ada amounts, DRep names, cut text. `cutText` counts escaped characters, so the text takes at most its limit in the result.
 - `tool-error.ts`: the ways a read can fail.
@@ -28,17 +32,36 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 | `get_drep_votes`        | How a DRep voted, five actions per page.                                                   |
 | `list_budget_proposals` | Which budget proposals and grants a funding round has, four per page.                      |
 | `get_budget_proposal`   | What a budget proposal asks for, how the DReps voted on it off chain and how far it got.   |
+| `list_entities`         | Who asked for treasury funds and the ada awarded to each, six per page.                    |
+| `get_entity`            | What one of them was awarded and paid, what for, and its Project Catalyst funding.         |
+| `get_funding_group`     | Which groups run Cardano funding, or one group with the figures of one round.              |
+| `list_surveys`          | Which surveys or GovTool polls there are, and whether their results are final.             |
+| `get_survey`            | What a survey asks, and what each role answered.                                           |
+| `list_notes`            | Which notes DReps share with everyone, five per page.                                      |
+| `get_note`              | What one of those notes says, and who wrote it.                                            |
 | `get_voter`             | Which DRep one voter delegates to now, and its earlier choices.                            |
 
+- `get_entity` gives the overview, or one page of a `section`. The old address of a merged entity leads to the current one, and `entity` then differs from the input.
+- Rows of the entity and group tools have no room for their links either, so the descriptions say how to build them.
+- An amount that is not known has `unknown` with the reason, never 0. `leavesOutActions` counts the actions an amount leaves out because another entity received them too. Catalyst amounts in ada and USD are never added up.
+- An entity that runs funding rounds itself has no amounts or proposals here; `groups` names its group for `get_funding_group` and `list_budget_proposals`.
+- The `record` section names the changes it may show. Entries about claims, managers, wallets and reviews stay out, and so does a new kind of entry until it is added to that list. Hidden entries still count in `total`.
+- `get_funding_group` sorts the figures of a round: known ones in `figures`, ones nobody published or imported in `notKnown`, and ones that could not be read now in `unavailable`. `sources` says where they were copied from and when. `stale` marks an open round whose record is overdue for an update. `roundsLeftOut` counts the rounds the list had no room for. An unknown group or round is refused.
 - `search` takes one match of each model in turn until the result is full. `more` says that a model has further matches; name that `model` to get them. A model that could not be read has an `error` and no `hits`. When every model fails, the call fails.
 - `get_drep` still answers when only the participation or the rationale figure cannot be read. `unavailable` names the missing figure.
 - `rationales` in `get_drep` counts a rationale only when its file could be read and matches the chain. `hasRationale` in `get_drep_votes` only says that the vote links to one, so the two can differ.
 - The budget tools read data that 1694.io copies from Intersect and Ekklesia, not from the chain. `freshness` says where a round came from, when it was copied, whether the copy is final and whether it is overdue. Without it the call fails.
 - The API answers an unknown group or round with the default one. `list_budget_proposals` refuses it instead and names the known ones, without the groups that have no funding rounds.
 - `polls` in `get_budget_proposal` has the Ekklesia ballot result, the GovTool poll, or both. It is empty when there is no poll; `unavailable` names `polls` when one could not be read. The voters in the GovTool answer are never passed on.
+- A row in `list_budget_proposals` has no room for its link, so the description says how to build it. The `#` in the ID of an on-chain proposal has to be written as `%23`, or the address leads nowhere. `get_budget_proposal` links to its own page and says how to build the link of the governance action.
 - The number of comments is only in the proposal list, so `get_budget_proposal` finds its row there by title.
+- `get_survey` gives as many whole questions as fit, and `next` names the question to go on from. A question with too many options keeps those with the most answers and counts the rest in `optionsLeftOut`. The author of a survey sets the number of options, up to billions, so never build one entry for each.
+- `results` in the survey tools is `partial` until the roles have been checked after the close, `sealed` while the answers are encrypted, and `none` for a survey whose answers do not count. `get_survey` adds the reason, and reads no tally for the last two.
+- Survey figures count answers. The page shows them weighted by stake first, which the description says. Who answered is never passed on.
+- The titles of Voting Center polls are in a file outside the chain, so the API cannot search them. The description of `list_surveys` says so.
+- `list_notes` and `get_note` check the audience of a note themselves, so a private or delegator-only note stays out even if the API were to send it. `get_note` answers "not found" for both.
 - The votes route answers 503 for a DRep that does not exist, so `get_drep_votes` then reads the DRep's record to tell "not found" from an outage.
-- A row in `get_drep_votes` has no room for its action's link, so the description says how to build it. It also says that `totals` leaves out open actions. Without both, agents in the pilot (#850) searched again for the link and reported the totals as a contradiction.
+- A row in `get_drep_votes` has no room for its action's link, so the description says how to build it. It also says that `totals` leaves out open actions and those that closed while the DRep was not registered: the list keeps both, so the two differ. Without both, agents in the pilot (#850) searched again for the link and reported the totals as a contradiction.
 - `get_voter` takes a stake address and nothing else, because voters are never listed or searched. It leaves out the voter's balance: the spec does not expose wallet balances.
 - A mistyped address, or one of another network, is an `invalid_input` error that says so. An address the chain has never seen is `not_found`. `unavailable` in the result names `delegation` or `history` when only that part could not be read.
 

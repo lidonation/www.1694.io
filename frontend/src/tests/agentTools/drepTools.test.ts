@@ -29,6 +29,13 @@ test('every tool is marked as untrusted content', () => {
       'get_drep_votes',
       'list_budget_proposals',
       'get_budget_proposal',
+      'list_entities',
+      'get_entity',
+      'get_funding_group',
+      'list_surveys',
+      'get_survey',
+      'list_notes',
+      'get_note',
       'get_voter',
     ].map((name) => [name, { readOnly: true, untrustedContent: true }]),
   );
@@ -262,7 +269,13 @@ test('get_drep_votes says where an action has its page and what totals count', (
   expect(description).toContain('/cardano-governance-actions/{actionId}');
   expect(bareRoutePatterns).toContain('/cardano-governance-actions/[id]');
   expect(description).toContain('Totals ignore the filters');
-  expect(description).toContain('open ones are not in them, voted on or not');
+  expect(description).toContain(
+    'only closed actions the DRep was registered for',
+  );
+  // A DRep that retired and came back keeps those rows, but not in its totals.
+  expect(description).toContain(
+    'Open actions, and ones that closed while it was retired',
+  );
 });
 
 test('get_drep_votes says when the voting history is not confirmed', async () => {
