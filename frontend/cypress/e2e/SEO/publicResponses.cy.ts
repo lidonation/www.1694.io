@@ -3,6 +3,7 @@ import action from '../../fixtures/governance-action-route.json';
 import actionList from '../../fixtures/governance-action-list.json';
 import proposal from '../../fixtures/proposal-detail.json';
 import grant from '../../fixtures/proposal-grant.json';
+import constitution from '../../fixtures/constitution/preview-matched.json';
 import english from '../../../messages/en.json';
 import german from '../../../messages/de.json';
 import {
@@ -24,6 +25,9 @@ const group = '/cardano-mbos-groups/intersect';
 const proposalPage = '/cardano-governance-proposals/20';
 const grantPage = `/cardano-governance-proposals/${grant.record.id}`;
 const notePage = `/en/dreps/${record.id}/notes/1`;
+const constitutionPath = '/learn/cardano-governance-constitution';
+const [, enacted] = constitution.versions;
+const constitutionComparison = `/en${constitutionPath}?from=interim&to=${enacted.id}`;
 const survey = (index: number) =>
   `/cardano-governance-surveys/${'a'.repeat(64)}/${index}`;
 const cases: { path: string; expected: ResponseExpectation }[] = [
@@ -219,15 +223,19 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
   },
   { path: '/dreps/list?page=2', expected: { status: 200, indexable: false } },
   { path: '/en/analytics', expected: { status: 200, indexable: false } },
-  {
-    path: '/de/learn/cardano-governance-constitution?version=interim',
+  ...[
+    `/en${constitutionPath}`,
+    `/de${constitutionPath}?version=interim`,
+    constitutionComparison,
+  ].map((path) => ({
+    path,
     expected: {
       status: 200,
-      canonical: `${origin}/de/learn/cardano-governance-constitution`,
+      canonical: `${origin}${path.split('?')[0]}`,
       indexable: true,
       description: true,
     },
-  },
+  })),
   {
     path: '/en/voters/stake_test1uzr3hs7r7au7tlx5s3hzsm8v0qtdt5mnyefmrlve0n6akcs2gwjsc',
     expected: { status: 200, indexable: false },
@@ -856,6 +864,62 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 legislationType: badges[0],
                 legislationJurisdiction: 'Cardano',
                 creativeWorkStatus: badges[1],
+              },
+            ),
+          );
+        } else if (path === constitutionComparison) {
+          // The loading page streams first, with a heading of its own.
+          expect(
+            Array.from(document.querySelectorAll('h1'), (h1) => h1.textContent),
+          ).to.include(english.constitution.reader.compareTitle);
+          expect(data).to.deep.equal([]);
+        } else if (path.includes(constitutionPath)) {
+          const canonical = expected.canonical ?? '';
+          const interim = path.endsWith('?version=interim');
+          const messages = interim ? german : english;
+          const id = `${origin}${constitutionPath}?version=${interim ? 'interim' : enacted.id}#constitution`;
+          const root = pageRoot(document);
+          const card = root.querySelector('.constitution-card');
+          expect(card?.textContent).to.contain(
+            messages.constitution.reader[interim ? 'stInterim' : 'stInForce'],
+          );
+          const hasPart = Array.from(
+            root.querySelectorAll('.cip-markdown h3[id]'),
+            (heading) => ({
+              '@type': 'Legislation',
+              name: heading.textContent?.trim(),
+            }),
+          );
+          expect(hasPart, 'visible articles').to.have.length(1);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name: root.querySelector('h1')?.textContent?.trim(),
+                inLanguage: 'en',
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+                mainEntity: { '@id': id },
+              },
+              expectedBreadcrumb(root, canonical, messages.shell.constitution),
+              {
+                '@type': 'Legislation',
+                '@id': id,
+                name: card?.querySelector('dd [lang="en"]')?.textContent,
+                // The enacted version has no number, only a governance action.
+                ...(interim && { version: 'interim' }),
+                url: card
+                  ?.querySelector('a[href^="https://ipfs.2lovelaces.com/cid/"]')
+                  ?.getAttribute('href'),
+                identifier: {
+                  '@type': 'PropertyValue',
+                  propertyID: 'blake2b-256',
+                  value: card?.querySelector('code.type-mono-small')
+                    ?.textContent,
+                },
+                inLanguage: 'en',
+                legislationJurisdiction: 'Cardano',
+                legislationLegalForce: `https://schema.org/${interim ? 'NotInForce' : 'InForce'}`,
+                hasPart,
               },
             ),
           );

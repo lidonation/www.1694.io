@@ -648,11 +648,18 @@ test("public SEO fixture provides anonymous directory and published profile sour
       await (await fetch(`${origin}/dreps/${record.lookupId}/voter`)).json(),
       record.profile,
     );
+    const constitution = await (await fetch(`${origin}/constitution`)).json();
+    assert.equal(constitution.network, "preview");
+    const interim = await (
+      await fetch(`${origin}/constitution/versions/interim`)
+    ).json();
+    assert.equal(interim.textCheck, "match");
     await fetch(`${origin}/__public-seo-fixture`, {
       method: "POST",
       body: JSON.stringify({ enabled: false }),
     });
     assert.equal((await fetch(`${origin}/dreps`)).status, 404);
+    assert.equal((await fetch(`${origin}/constitution`)).status, 404);
     const restored = await (
       await fetch(`${origin}/dreps/${record.lookupId}/voter`)
     ).json();

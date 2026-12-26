@@ -774,6 +774,16 @@ test.each<[string, () => unknown, () => ReactNode | Promise<ReactNode>]>([
     pages.Constitution.page,
   ],
   [
+    'a constitution text that does not match its hash',
+    () =>
+      read.constitutionText.mockResolvedValue({
+        textCheck: 'mismatch',
+        textSource: null,
+        text: { title: null, parts: [] },
+      }),
+    pages.Constitution.page,
+  ],
+  [
     'the constitution comparison',
     () => undefined,
     () =>

@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The constitution page tells search engines which version it shows, where the original is and whether the ledger confirms that it is in force. A comparison, or a text that could not be read or does not match its hash, publishes nothing (#833)
 - The page of a public DRep note tells search engines it is an article by that DRep, with its title, publication and edit dates, language and tags. A note for delegators or only its author publishes nothing (#831)
 - A note's own page shows the date it was published, as the public notes list does. It showed the date it was first saved, which is earlier for a note that began as "Only me" (#831)
 - A note that began as "Only me" no longer says "Edited" on its own page or in the public notes list just because it was shared. AI agents are not told that it was edited either (#831)
@@ -29,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The constitution page shows the text of a version that has no number yet, such as the one in force on Preview. It said that the text could not be loaded (#833)
 - The API answers 400 for a mistyped voter ID or a stake address of another network, and 503 when the chain data cannot be read, in place of 500 or "not found". The voter page then says "Voter not found" and no longer offers a retry that cannot help (#854)
 - Vote rationales in the CIP-136 format show their text on the site, instead of saying that the file could not be loaded (#849)
 - Opening many pages of treasury-funded entities at the same time no longer uses up the API's database connections, which could stop the API from answering
