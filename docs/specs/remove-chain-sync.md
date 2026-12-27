@@ -26,6 +26,11 @@ funding-cycle proposal lists and future Ekklesia support
 (<https://github.com/lerna-labs/ekklesia-docs>). This spec adds no new
 off-chain sync.
 
+**One exception: treasury contracts.** Added 2026-12-27 by #864. The tables in
+[On-chain treasury tracking](864-treasury-tracking.md#storing-chain-data) keep the
+transactions of the funded treasury contracts, because their figures need the
+whole history and a check against it. Nothing else may use this exception.
+
 ## Requirements
 
 ### R1. No chain writers

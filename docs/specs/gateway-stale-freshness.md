@@ -30,7 +30,8 @@ minutes old) or `"stale"`. Consumers decide what a stale answer means.
   resolution and note-key announcement builds answer 503 on a stale tip.
   Tallies and pages keep showing the stale committee.
 
-Chain data is still never synced into the app database. Pages without a
+Chain data is still never synced into the app database, except the
+[treasury contract tables](864-treasury-tracking.md#storing-chain-data). Pages without a
 freshness label keep their current behaviour; they now load instead of failing.
 
 ## Test cases
