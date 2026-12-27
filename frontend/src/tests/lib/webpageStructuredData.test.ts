@@ -2,9 +2,12 @@ import { afterEach, expect, test, vi } from 'vitest';
 import type { BreadcrumbItem } from '@/components/ui/navigation.types';
 import {
   aboutDrepsData,
+  agentsPageData,
   cipReaderData,
   homeData,
+  listGraph,
   pageGraph,
+  roadmapData,
 } from '@/lib/webpageStructuredData';
 import { publicCanonical, publicRouteMetadata } from '@/lib/publicMetadata';
 import type { HistoryPage } from '@/lib/cip1694/history';
@@ -75,6 +78,22 @@ test('a page graph links the page to its site, breadcrumb and subject', () => {
       survey,
     ],
   });
+});
+
+test('nodes about the subject follow it, and never go out without it', () => {
+  const data = {
+    '@type': 'Dataset',
+    '@id': `${surveyUrl}#dataset`,
+    isBasedOn: { '@id': survey['@id'] },
+  };
+  const related = [{ ...data, description: '' }, null];
+  expect(
+    pageGraph({ ...page, mainEntity: survey, related })?.['@graph'].slice(1),
+  ).toStrictEqual([survey, data]);
+  expect(pageGraph({ ...page, mainEntity: null, related })).toBeNull();
+  expect(
+    pageGraph({ ...page, indexable: false, mainEntity: survey, related }),
+  ).toBeNull();
 });
 
 test('a page graph omits unknown fields and keeps false and zero', () => {
@@ -315,13 +334,16 @@ test('the home graph keeps one site identity on the configured origin', () => {
   ]);
 });
 
-test('About DReps describes the localized page and its breadcrumb', () => {
+test('About DReps describes the localized page, its breadcrumb and what a DRep is', () => {
   const url = 'https://www.1694.io/de/dreps';
+  // One address in every language, like the DReps themselves.
+  const term = 'https://www.1694.io/dreps#drep';
   expect(
     aboutDrepsData('de', {
       home: 'Startseite',
       learn: 'Lernen',
       title: 'Über DReps',
+      lead: 'Ein DRep stimmt ab.',
     })?.['@graph'],
   ).toEqual([
     {
@@ -329,9 +351,11 @@ test('About DReps describes the localized page and its breadcrumb', () => {
       '@id': url,
       url,
       name: 'Über DReps',
+      description: 'Ein DRep stimmt ab.',
       inLanguage: 'de',
       publisher: { '@id': lidoNation['@id'] },
       breadcrumb: { '@id': `${url}#breadcrumbs` },
+      mainEntity: { '@id': term },
     },
     lidoNation,
     {
@@ -347,7 +371,93 @@ test('About DReps describes the localized page and its breadcrumb', () => {
         { '@type': 'ListItem', position: 2, name: 'Über DReps', item: url },
       ],
     },
+    {
+      '@type': 'DefinedTerm',
+      '@id': term,
+      name: 'DRep',
+      description: 'Ein DRep stimmt ab.',
+    },
   ]);
+});
+
+test('the AI agents page is described by its title, lead and trail', () => {
+  const url = 'https://www.1694.io/en/learn/ai-agents';
+  const labels = {
+    home: 'Home',
+    learn: 'Learn',
+    title: 'Connect',
+    lead: 'Ask your app.',
+  };
+  expect(agentsPageData('en', true, labels)?.['@graph']).toStrictEqual([
+    {
+      '@type': 'WebPage',
+      '@id': url,
+      url,
+      name: 'Connect',
+      description: 'Ask your app.',
+      inLanguage: 'en',
+      publisher: { '@id': lidoNation['@id'] },
+      breadcrumb: { '@id': `${url}#breadcrumbs` },
+    },
+    lidoNation,
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${url}#breadcrumbs`,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: 'https://www.1694.io/en',
+        },
+        { '@type': 'ListItem', position: 2, name: 'Connect', item: url },
+      ],
+    },
+  ]);
+  expect(agentsPageData('de', false, labels)).toBeNull();
+});
+
+test('the roadmap is a page about the site, described by its title and lead', () => {
+  const url = 'https://www.1694.io/en/roadmap';
+  expect(
+    roadmapData('en', true, { title: 'In the open', lead: 'What is new.' })?.[
+      '@graph'
+    ],
+  ).toStrictEqual([
+    {
+      '@type': 'AboutPage',
+      '@id': url,
+      url,
+      name: 'In the open',
+      description: 'What is new.',
+      inLanguage: 'en',
+      publisher: { '@id': lidoNation['@id'] },
+    },
+    lidoNation,
+  ]);
+  expect(
+    roadmapData('de', false, { title: 'Offen', lead: 'Was neu ist.' }),
+  ).toBeNull();
+});
+
+test('an editorial page without a lead has no description', () => {
+  const about = aboutDrepsData('en', {
+    home: 'Home',
+    learn: 'Learn',
+    title: 'About DReps',
+    lead: '',
+  });
+  const roadmap = roadmapData('en', true, { title: 'In the open', lead: '' });
+  const nodes = [...(about?.['@graph'] ?? []), ...(roadmap?.['@graph'] ?? [])];
+  expect(nodes.map((node) => node['@type'])).toEqual([
+    'WebPage',
+    'Organization',
+    'BreadcrumbList',
+    'DefinedTerm',
+    'AboutPage',
+    'Organization',
+  ]);
+  for (const node of nodes) expect(node).not.toHaveProperty('description');
 });
 
 const cipLabels = { home: 'Startseite', learn: 'Lernen' };
@@ -444,4 +554,57 @@ test('the CIP names its first comments by their GitHub address and author', () =
       datePublished: '2022-11-21T10:19:28Z',
     },
   ]);
+});
+
+test('a list graph gives each row its position, name and canonical address', () => {
+  const list = {
+    locale: 'de',
+    path: '/dreps/list',
+    query: 'page=2',
+    indexable: true,
+    name: 'DReps',
+    inLanguage: 'de',
+  } as const;
+  const canonical = 'https://www.1694.io/de/dreps/list?page=2';
+  const graph = listGraph({
+    ...list,
+    items: [
+      { name: ' Ada ', path: '/dreps/drep1a' },
+      { name: null, path: '/dreps/drep1b' },
+      { name: ' ', path: '/dreps/drep1c' },
+    ],
+  });
+  expect(graph?.['@graph']).toEqual([
+    expect.objectContaining({
+      '@type': 'CollectionPage',
+      '@id': canonical,
+      mainEntity: { '@id': `${canonical}#list` },
+    }),
+    {
+      '@type': 'ItemList',
+      '@id': `${canonical}#list`,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Ada',
+          url: 'https://www.1694.io/de/dreps/drep1a',
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          url: 'https://www.1694.io/de/dreps/drep1b',
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          url: 'https://www.1694.io/de/dreps/drep1c',
+        },
+      ],
+    },
+  ]);
+  const items = [{ name: 'Ada', path: '/dreps/drep1a' }] as const;
+  expect(listGraph({ ...list, items, indexable: false })).toBeNull();
+  for (const unread of [[], null, undefined])
+    expect(listGraph({ ...list, items: unread })).toBeNull();
 });

@@ -6,9 +6,11 @@ import type { GovernanceService } from 'src/governance/governance.service';
 import { GovernanceActionRecordService } from './governance-action-record.service';
 import type { GatewayVotes } from 'src/governance/gateway-votes';
 import type { TallyEnvelope } from 'src/governance/governance-tally-source';
+import type { ActionForceService } from './action-force.service';
 import type { IndexedAction } from './governance-action-record.sql';
 import { readActionRecord } from './action-record';
 import type { GatewayActions } from 'src/governance/gateway-actions';
+import { readActionTracking } from '../treasury-matches/action-tracking.reader';
 import { readActionEntity } from '../entity-registry/entity-attribution.reader';
 vi.mock('./action-record', () => ({ readActionRecord: vi.fn() }));
 vi.mock('../entity-registry/entity-attribution.reader', () => ({
@@ -16,6 +18,9 @@ vi.mock('../entity-registry/entity-attribution.reader', () => ({
 }));
 const tallies = vi.fn<GatewayVotes['tallies']>();
 const votes = { tallies } as unknown as GatewayVotes;
+vi.mock('../treasury-matches/action-tracking.reader', () => ({
+  readActionTracking: vi.fn(),
+}));
 vi.mock('./governance-action-funding', async (original) => ({
   ...(await original<typeof import('./governance-action-funding')>()),
   readActionFunding: vi.fn(async () => ({
@@ -23,6 +28,8 @@ vi.mock('./governance-action-funding', async (original) => ({
     origin: { kind: 'none', proposals: [], mandates: [] },
   })),
 }));
+const readForce = vi.fn<ActionForceService['read']>();
+const forces = { read: readForce } as unknown as ActionForceService;
 const unavailableStake = {
   yesStakeLovelace: null,
   noStakeLovelace: null,
@@ -161,6 +168,7 @@ test('the record carries narrative, ballot counts, and snapshot stake for an Inf
     new ConfigService({ CARDANO_NETWORK: '' }),
     {} as GatewayActions,
     votes,
+    forces,
   );
   const record = await service.read(`${hash}#0`);
   expect(tallies).toHaveBeenCalledWith([action.id], {
@@ -206,6 +214,38 @@ test('the record carries narrative, ballot counts, and snapshot stake for an Inf
     rationale: action.rationale,
   });
   expect(record.identity.entity).toBeNull();
+
+  // Only an enacted action can still be in force.
+  expect(record.force).toBeNull();
+  expect(readForce).not.toHaveBeenCalled();
+  const force = { state: 'in_force' as const, replacedBy: [], replaces: [] };
+  readForce.mockResolvedValueOnce(force);
+  vi.mocked(readActionRecord).mockResolvedValueOnce({
+    ...action,
+    status: 'enacted',
+    enacted_epoch: 99,
+  });
+  expect((await service.read(`${hash}#0`)).force).toEqual(force);
+  expect(readForce).toHaveBeenCalledExactlyOnceWith(`${hash}#0`);
+
+  // Only an enacted withdrawal is matched to projects (#866).
+  const withdrawal = { ...action, type: 'treasury-withdrawal' as const };
+  vi.mocked(readActionRecord).mockResolvedValueOnce(withdrawal);
+  expect((await service.read(`${hash}#0`)).treasury.tracking).toBeNull();
+  expect(readActionTracking).not.toHaveBeenCalled();
+  const tracking = { state: 'wallet' as const, matches: [] };
+  vi.mocked(readActionTracking).mockResolvedValueOnce(tracking);
+  vi.mocked(readActionRecord).mockResolvedValueOnce({
+    ...withdrawal,
+    status: 'enacted',
+    enacted_epoch: 99,
+  });
+  expect((await service.read(`${hash}#0`)).treasury.tracking).toEqual(tracking);
+  expect(readActionTracking).toHaveBeenCalledExactlyOnceWith(
+    expect.anything(),
+    '',
+    `${hash}#0`,
+  );
 
   // The action's entity names its Catalyst Explorer group, so clients skip the read for others.
   const attribution = (slug: string) => ({
@@ -277,6 +317,7 @@ test.each([
       new ConfigService({ CARDANO_NETWORK: network }),
       {} as GatewayActions,
       votes,
+      forces,
     );
     const record = await service.read(`${hash}#0`);
     expect(record.title).toBe('Submitted after the last tally');

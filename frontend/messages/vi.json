@@ -34,6 +34,7 @@
     "title": "Phản hồi khảo sát",
     "responsesCsv": "Tải CSV phản hồi",
     "tallyCsv": "Tải CSV thống kê",
+    "csvLicence": "Giấy phép: <link>CC0 1.0</link>. Giấy phép áp dụng cho quyền của Lido Nation đối với tệp đã tổng hợp, không áp dụng cho nội dung câu hỏi hoặc câu trả lời do người khác viết.",
     "credential": "Thông tin xác thực",
     "role": "Vai trò",
     "status": "Trạng thái",
@@ -210,6 +211,8 @@
     "role": "Vai trò"
   },
   "surveyDetail": {
+    "datasetName": "Kết quả khảo sát: {title}",
+    "datasetDescription": "Phản hồi cho khảo sát quản trị Cardano “{title}”. 1694.io đọc dữ liệu từ các bản ghi công khai trên blockchain Cardano và tổng hợp thành các tệp CSV.",
     "answerSubmission": {
       "answers": "Câu trả lời của bạn",
       "next": "Tiếp tục",
@@ -1269,6 +1272,8 @@
     "pulse": "Nhịp đập",
     "aboutDreps": "Về DRep",
     "cip1694": "CIP-1694",
+    "actionTypes": "Các loại hành động quản trị",
+    "aiAgents": "Tác nhân AI",
     "notes": "Ghi chú",
     "mbos": "MBO và Nhóm",
     "entities": "Các tổ chức Cardano",
@@ -3580,6 +3585,15 @@
     "expired": "Hành động chưa đạt các ngưỡng trước hạn chót.",
     "infoExpired": "Hành động thông tin không thể được phê chuẩn hay ban hành. Hành động đã chạy hết thời hạn và kết quả bỏ phiếu chỉ còn là một tín hiệu.",
     "dropped": "Một hành động khác cùng loại đã được ban hành trước, nên hành động này không thể có hiệu lực nữa.",
+    "force": {
+      "in_force": "Hành động này vẫn đang có hiệu lực.",
+      "partially_in_force": "Một phần của hành động này vẫn đang có hiệu lực.",
+      "not_in_force": "Hành động này không còn hiệu lực.",
+      "replacedBy": "Được thay thế bởi",
+      "partlyReplacedBy": "Được thay thế một phần bởi",
+      "replaces": "Thay thế",
+      "partlyReplaces": "Thay thế một phần"
+    },
     "noVotes": "Chưa có phiếu bầu nào được bỏ.",
     "cast": "Phiếu đã bỏ",
     "counts": "{yes, number} Có · {no, number} Không · {abstain, number} Phiếu trắng",
@@ -3630,7 +3644,8 @@
       "spo": "Nhóm cổ phần",
       "committee": "Ủy ban Hiến pháp"
     },
-    "openView": "Mở trên {destination}"
+    "openView": "Mở trên {destination}",
+    "typeMeaning": "{type}: ý nghĩa của loại này"
   },
   "governanceActionCards": {
     "treasury": "Rút tiền từ ngân quỹ",
@@ -3652,6 +3667,11 @@
     "milestones": "Cột mốc đã hoàn thành: {completed} trên {total}",
     "stablecoin": "Hợp đồng thanh toán bằng {currency}, một stablecoin, nên tiến độ được hiển thị theo số cột mốc đã hoàn thành. Số tiền của từng cột mốc nằm trên trang đề xuất.",
     "matched": "Liên kết từ hành động này đến hợp đồng đã được ghép.",
+    "trackedProject": "Đã ghép với các dự án này của nhà cung cấp",
+    "trackedContract": "Được theo dõi ở cấp hợp đồng. Chưa có dự án nào của nhà cung cấp được công bố cho khoản rút này.",
+    "trackedWallet": "Đã chi vào một ví thông thường, nên không có cột mốc để đọc.",
+    "trackedUnmatched": "Chưa được ghép với dự án nào. Điều này không có nghĩa là chưa có khoản nào được chi.",
+    "trackedVendor": "Nhà cung cấp",
     "unknown": "Không có",
     "copy": "Sao chép {value}",
     "copied": "Đã sao chép",
@@ -4259,6 +4279,7 @@
     "viewAction": "Xem hành động",
     "viewTransaction": "Xem giao dịch",
     "viewAddress": "Xem địa chỉ",
+    "viewSundaeProject": "Xem dự án trên Sundae",
     "submission": "Đã gửi",
     "ratification": "Đã phê chuẩn",
     "enactment": "Đã ban hành",
@@ -4506,10 +4527,10 @@
     },
     "alphagrowth": {
       "kindLabel": "Công ty vận hành một chương trình",
-      "description": "Một công ty vận hành Cardano PRIME, với các khuyến nghị được xem xét bởi Nhóm Vận hành gồm năm thành viên. 1694.io hiển thị hồ sơ và không vận hành quy trình.",
+      "description": "Một công ty vận hành Cardano PRIME, với các khuyến nghị được xem xét bởi Nhóm Vận hành gồm bảy thành viên. 1694.io hiển thị hồ sơ và không vận hành quy trình.",
       "decisionTitle": "Quyết định của Nhóm Vận hành",
-      "decisionHow": "Nhóm Vận hành gồm năm thành viên xem xét các khuyến nghị; Intersect và bên lưu ký thực thi.",
-      "decisionPassed": "Nhóm Vận hành bỏ phiếu về việc giải ngân Phase 3; các quyết định cho đến nay: chưa được công bố."
+      "decisionHow": "Nhóm Vận hành gồm bảy thành viên xem xét các khuyến nghị; Intersect và bên lưu ký thực thi.",
+      "decisionPassed": "Một khoản tài trợ được thông qua khi ít nhất 51% Nhóm Vận hành bỏ phiếu thuận. Nhóm bỏ phiếu riêng về việc giải ngân Phase 3."
     }
   },
   "analytics": {
@@ -7809,6 +7830,8 @@
       "entities": "Các tổ chức Cardano",
       "cip1694": "CIP-1694",
       "constitution": "Hiến pháp",
+      "actionTypes": "Các loại hành động quản trị",
+      "aiAgents": "Tác nhân AI",
       "votingCenter": "Trung tâm bỏ phiếu",
       "vote": "Bỏ phiếu",
       "record": "Lịch sử bỏ phiếu",
@@ -7838,6 +7861,8 @@
       "entities": "Cá nhân và công ty được Ngân quỹ tài trợ",
       "cip1694": "Đề xuất nền tảng của quản trị trên chuỗi",
       "constitution": "Các quy tắc đang có hiệu lực",
+      "actionTypes": "Mỗi loại làm gì và ai bỏ phiếu",
+      "aiAgents": "Kết nối Claude, ChatGPT và ứng dụng khác",
       "votingCenter": "Phiếu bầu của bạn ở cùng một nơi",
       "writeNote": "Đăng cho những người ủy quyền cho bạn",
       "claimProfile": "Xác nhận và mô tả DRep của bạn",
@@ -8185,5 +8210,134 @@
     "retry": "Thử lại",
     "note": "Số liệu lấy từ dự án công khai 1694.io. Mới và Đã sửa được đếm theo tiêu đề của từng thay đổi nên không gồm công việc nội bộ. Tiêu đề bằng tiếng Anh.",
     "showNumbers": "Hiện số liệu"
+  },
+  "actionTypesPage": {
+    "title": "Các loại hành động quản trị",
+    "lead": "Mỗi hành động quản trị trên Cardano thuộc một trong bảy loại. Loại quyết định hành động có thể thay đổi điều gì, ai bỏ phiếu và hành động có hiệu lực trên chuỗi hay không.",
+    "home": "Trang chủ",
+    "learn": "Tìm hiểu",
+    "votesLabel": "Ai bỏ phiếu",
+    "effectLabel": "Hiệu lực trên chuỗi",
+    "what": {
+      "treasury-withdrawal": "Chi ada từ ngân quỹ Cardano cho một hoặc nhiều tài khoản.",
+      "parameter-change": "Thay đổi một hoặc nhiều thiết lập của giao thức Cardano, chẳng hạn như phí, kích thước khối hoặc tiền đặt cọc.",
+      "hard-fork": "Chuyển mạng sang một phiên bản chính mới của giao thức mà phần mềm nút cũ không thể theo được. Phần mềm phải được nâng cấp trước.",
+      "committee-update": "Thay đổi thành viên của Ủy ban Hiến pháp, nhiệm kỳ của họ, hoặc số thành viên phải tán thành một hành động.",
+      "new-constitution": "Thay thế hoặc sửa đổi hiến pháp Cardano hay tập lệnh bảo vệ của hiến pháp, vốn tự động kiểm tra một số hành động khi chúng được gửi.",
+      "no-confidence": "Tuyên bố cộng đồng không còn tín nhiệm Ủy ban Hiến pháp. Sau khi được ban hành, các thành viên phải được phục hồi hoặc thay thế qua một cập nhật ủy ban thì hành động khác, trừ hành động thông tin, mới có thể tiếp tục.",
+      "info": "Ghi lại một câu hỏi hoặc tuyên bố trên chuỗi, chẳng hạn để biết một ý tưởng được ủng hộ đến mức nào."
+    },
+    "votes": {
+      "committee": "DRep và Ủy ban Hiến pháp bỏ phiếu. Nhóm cổ phần không bỏ phiếu.",
+      "committeeAndSecurity": "DRep và Ủy ban Hiến pháp bỏ phiếu. Nhóm cổ phần cũng bỏ phiếu khi thay đổi ảnh hưởng đến an ninh của mạng.",
+      "pools": "DRep và nhóm cổ phần bỏ phiếu. Ủy ban Hiến pháp không bỏ phiếu.",
+      "all": "DRep, nhóm cổ phần và Ủy ban Hiến pháp đều bỏ phiếu."
+    },
+    "effect": {
+      "enacted": "Sau khi được phê chuẩn, hành động có hiệu lực ở ranh giới epoch kế tiếp.",
+      "none": "Hành động không có hiệu lực trên chuỗi ngoài chính bản ghi đó, và không bao giờ được phê chuẩn hay ban hành."
+    },
+    "sources": "Các định nghĩa này dựa theo <cip>CIP-1694</cip> và <constitution>Hiến pháp Cardano</constitution>."
+  },
+  "agentsPage": {
+    "title": "Kết nối tác nhân AI của bạn",
+    "lead": "Hỏi ứng dụng AI của bạn về quản trị Cardano và nhận câu trả lời từ dữ liệu công khai của 1694.io. Bạn không cần tài khoản hay khóa.",
+    "home": "Trang chủ",
+    "learn": "Tìm hiểu",
+    "off": {
+      "title": "Máy chủ hiện đang tắt",
+      "body": "Ứng dụng không thể kết nối khi máy chủ tắt. Vui lòng quay lại sau."
+    },
+    "address": {
+      "title": "Địa chỉ máy chủ",
+      "body": "Nhập địa chỉ này vào bất kỳ ứng dụng nào hỗ trợ MCP, tiêu chuẩn mở để kết nối ứng dụng AI với các dịch vụ khác.",
+      "copy": "Sao chép địa chỉ"
+    },
+    "copied": "Đã sao chép",
+    "setup": {
+      "title": "Thiết lập ứng dụng của bạn",
+      "changes": "Menu của ứng dụng có thể thay đổi. Nếu một bước trông khác, hãy làm theo hướng dẫn của ứng dụng đó.",
+      "guide": "Hướng dẫn {app}",
+      "copyCommand": "Sao chép lệnh",
+      "copySetting": "Sao chép cài đặt",
+      "other": "Ứng dụng khác",
+      "claude": {
+        "1": "Mở <page>Connectors</page> trong Claude, trên web hoặc ứng dụng máy tính.",
+        "2": "Chọn <ui>+ Add</ui>, rồi chọn <ui>Add custom connector</ui>.",
+        "3": "Dán địa chỉ máy chủ và chọn <ui>Continue</ui>.",
+        "4": "Trong <ui>Sign-in method</ui>, chọn <ui>No sign-in</ui>, rồi chọn <ui>Add</ui>.",
+        "5": "Trong cuộc trò chuyện, mở <ui>+</ui>, rồi <ui>Connectors</ui>, và bật lên."
+      },
+      "claudeNote": "Gói miễn phí cho phép một trình kết nối tùy chỉnh. Với gói Team hoặc Enterprise, chủ sở hữu sẽ thêm trình kết nối.",
+      "chatgpt": {
+        "1": "Mở <page>Plugins</page> trong ChatGPT trên web.",
+        "2": "Chọn nút dấu cộng, rồi chọn <ui>Add custom MCP server</ui>.",
+        "3": "Nhập tên và dán địa chỉ máy chủ vào <ui>Server URL</ui>.",
+        "4": "Ở phần xác thực, chọn <ui>No authentication</ui>.",
+        "5": "Đọc và chấp nhận cảnh báo rủi ro, chọn <ui>Create as a plugin</ui>, rồi cài đặt plugin.",
+        "6": "Trong cuộc trò chuyện, gõ @ và chọn plugin đó."
+      },
+      "claudeCode": {
+        "1": "Chạy lệnh này trong terminal:",
+        "2": "Khởi động Claude Code và đặt câu hỏi."
+      },
+      "codex": {
+        "1": "Chạy lệnh này trong terminal:",
+        "2": "Khởi động Codex và đặt câu hỏi."
+      },
+      "vscode": {
+        "1": "Mở Command Palette và chạy <ui>Chat: Open Customizations</ui>.",
+        "2": "Chọn <ui>MCP Servers</ui>, rồi chọn <ui>Add Server (+)</ui> trong mục <ui>User</ui>.",
+        "3": "Chọn <ui>HTTP</ui> và dán địa chỉ máy chủ.",
+        "4": "Nhập tên, chọn nơi lưu và tin cậy máy chủ khi được hỏi.",
+        "5": "Đặt câu hỏi trong khung trò chuyện."
+      },
+      "otherSteps": {
+        "1": "Thêm một máy chủ từ xa, đôi khi được gọi là Streamable HTTP hoặc HTTP.",
+        "2": "Dán địa chỉ máy chủ và chọn không đăng nhập.",
+        "3": "Nếu ứng dụng của bạn dùng tệp cài đặt, chẳng hạn <file>~/.cursor/mcp.json</file> trong Cursor, hãy thêm nội dung này vào tệp:"
+      }
+    },
+    "ask": {
+      "title": "Thử đặt câu hỏi",
+      "items": {
+        "1": "Những hành động quản trị Cardano nào đang mở bỏ phiếu?",
+        "2": "DRep mà tôi ủy quyền gần đây bỏ phiếu thế nào, và vì sao? Địa chỉ stake của tôi là stake1…",
+        "3": "Hiến pháp Cardano nói gì về việc rút tiền từ ngân quỹ?"
+      }
+    },
+    "tools": {
+      "title": "Những gì có thể tra cứu",
+      "lead": "{count, plural, other {Máy chủ có # công cụ.}} Tác nhân của bạn chọn công cụ phù hợp với câu hỏi. Danh sách bằng tiếng Anh, đúng như tác nhân của bạn đọc."
+    },
+    "cannot": {
+      "title": "Những gì không thể làm",
+      "items": {
+        "write": "Bỏ phiếu, ký, xuất bản hoặc thay đổi bất cứ điều gì.",
+        "private": "Xem tài khoản, ví hoặc các ghi chú không công khai của bạn.",
+        "people": "Liệt kê những người nắm giữ ada và nơi họ ủy quyền, hoặc hiển thị số dư ví."
+      }
+    },
+    "limits": {
+      "title": "Giới hạn",
+      "items": {
+        "rate": "{count, number} yêu cầu trong {seconds, number} giây cho mỗi kết nối internet. Những người dùng chung kết nối sẽ dùng chung giới hạn này. Người dùng ứng dụng AI kết nối qua máy chủ của nhà cung cấp cũng có thể dùng chung giới hạn.",
+        "size": "{count, number} ký tự cho mỗi kết quả. Nếu cần thêm, tác nhân của bạn sẽ yêu cầu trang tiếp theo.",
+        "time": "{seconds, number} giây cho mỗi yêu cầu. Sau đó yêu cầu sẽ dừng."
+      }
+    },
+    "trust": {
+      "title": "Kiểm tra câu trả lời",
+      "body": "DRep và những người khác viết tên, ghi chú và lý do, và 1694.io không kiểm chứng chúng. Ứng dụng AI cũng có thể sai. Trước khi dựa vào một câu trả lời, hãy mở hồ sơ đó trên 1694.io."
+    },
+    "privacy": {
+      "title": "Quyền riêng tư",
+      "items": {
+        "content": "Chúng tôi không lưu những gì tác nhân của bạn yêu cầu hay nhận lại.",
+        "count": "Chúng tôi đếm số lần mỗi công cụ được dùng, có thành công hay không và mất bao lâu.",
+        "address": "Để áp dụng giới hạn, chúng tôi lưu địa chỉ IP của bạn ở dạng đã được che giấu trong {seconds, number} giây. Hệ thống lưu trữ web của chúng tôi cũng ghi lại địa chỉ IP và thời gian của mỗi yêu cầu, như với mọi trang, và xóa nhật ký sau một thời gian nhất định.",
+        "app": "Ứng dụng AI của bạn thấy toàn bộ cuộc trò chuyện. Chính sách quyền riêng tư của nhà cung cấp ứng dụng áp dụng cho việc đó."
+      }
+    }
   }
 }

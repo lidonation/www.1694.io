@@ -21,7 +21,7 @@ Project 1694 is the **Voltaire DRep Campaign Platform**, an ecosystem for Cardan
 
 ## Key Observations
 - **Backend vs Queue**: `/backend` answers API requests and starts no work by itself: no timers, schedules or start-up jobs (`ci/check-backend-timers.py` enforces this). Every recurring job runs in `/queue-backend` and is listed in `docs/recurring-jobs.md`. See `docs/architecture/services.md`.
-- **Chain data is never synced into the app DB**: read it at request time through `BlockfrostService` (Cardano gateway) or the Koios gateway, and fail loudly (`503`) when the gateway cannot answer. See `docs/specs/remove-chain-sync.md`.
+- **Chain data is never synced into the app DB**: read it at request time through `BlockfrostService` (Cardano gateway) or the Koios gateway, and fail loudly (`503`) when the gateway cannot answer. See `docs/specs/remove-chain-sync.md`. The only exception is the treasury contract tables in `docs/specs/864-treasury-tracking.md`.
 - **Off-chain data may be synced**: off-chain proposal lists (and future Ekklesia support) are app-owned.
 
 ## Execution Standards

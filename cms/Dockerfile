@@ -4,7 +4,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY cms/package.json cms/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY cms/src ./src
-COPY cms/scripts/sync-workstreams.mjs ./scripts/
+COPY cms/scripts/sync-workstreams.mjs cms/scripts/app-models.mjs ./scripts/
 COPY cms/next.config.mjs cms/tsconfig.json ./
 COPY frontend/content/workstreams.en.json frontend/content/groups.json /repo/frontend/content/
 COPY frontend/src/lib/workstreams/schema.mjs /repo/frontend/src/lib/workstreams/

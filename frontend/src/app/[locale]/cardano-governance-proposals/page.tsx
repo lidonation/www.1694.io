@@ -5,7 +5,9 @@ import {
   proposalListVariant,
 } from '@/lib/proposalMetadata';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
-import { pageGraph } from '@/lib/webpageStructuredData';
+import { listGraph } from '@/lib/webpageStructuredData';
+import { listedProposals } from '@/lib/cycleProposalList';
+import { proposalPath } from '@/lib/proposalDetail';
 import { proposalListTrail } from '@/lib/pageTrails';
 import ProposalsPage from './content';
 import { getCycleFiguresSeed } from '@/services/requests/getCycleFiguresSeed';
@@ -52,7 +54,7 @@ export default async function Page({
     <>
       {seed.result && (
         <WebpageJsonLd
-          data={pageGraph({
+          data={listGraph({
             locale,
             path: '/cardano-governance-proposals',
             ...proposalListVariant(
@@ -61,7 +63,10 @@ export default async function Page({
             ),
             name: t('title'),
             inLanguage: locale,
-            mainEntity: 'none',
+            items: listedProposals(seed.result).map(({ id, title }) => ({
+              name: title,
+              path: proposalPath(id),
+            })),
             trail: proposalListTrail(t),
           })}
         />

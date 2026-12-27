@@ -23,9 +23,9 @@ import {
   inputJsonSchema,
   outputJsonSchema,
 } from './agent-tools/catalogue';
+import { MCP_CALL_TIMEOUT_MS } from './agent-tools/mcp-limits';
 import { ToolError } from './agent-tools/tool-error';
 import { MCP_REDIS } from './mcp-limiter';
-import { MCP_CALL_TIMEOUT_MS } from './mcp-server';
 import { McpModule } from './mcp.module';
 
 const site = 'https://preview.1694.io';

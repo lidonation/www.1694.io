@@ -26,7 +26,7 @@ def render(environment, frontend_replicas, backend_replicas=1):
 
 class ChartAvailability(unittest.TestCase):
     def test_public_workloads_keep_serving_during_updates_and_evictions(self):
-        for environment, frontend_replicas, backend_replicas in [('preview', 1, 2), ('production', 2, 1)]:
+        for environment, frontend_replicas, backend_replicas in [('preview', 1, 1), ('production', 2, 2)]:
             docs = render(environment, frontend_replicas, backend_replicas)
             for component, replicas in [('frontend', frontend_replicas), ('backend', backend_replicas)]:
                 with self.subTest(environment=environment, component=component):
@@ -45,12 +45,13 @@ class ChartAvailability(unittest.TestCase):
                     self.assertEqual(budget['spec'], {'minAvailable': 1, 'selector': spec['selector']})
                     self.assertTrue(spec['selector']['matchLabels'])
 
-    def test_preview_runs_two_backend_pods_and_production_one(self):
+    def test_preview_runs_one_backend_and_queue_pod_and_production_two(self):
         pipeline = (ROOT / '.gitlab-ci.yml').read_text()
-        for job, replicas in [('app-preview', 2), ('production', 1)]:
+        for job, replicas in [('app-preview', 1), ('production', 2)]:
             with self.subTest(job=job):
                 body = re.split(r'\n(?=\S)', pipeline.split(f'\n{job}:\n', 1)[1])[0]
                 self.assertIn(f'--set backend.replicaCount={replicas} ', body)
+                self.assertIn(f'--set queue.replicaCount={replicas} ', body)
 
     def test_database_runs_one_instance_on_preview_and_two_on_production(self):
         for environment, instances in [('preview', 1), ('production', 2)]:

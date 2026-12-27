@@ -1,5 +1,6 @@
 import type { ActionTurnout } from 'src/governance/action-turnout';
 import type { EntityAttribution } from '../entity-registry/entity-attribution.contract';
+import type { ActionTracking } from 'src/treasury-matches/action-tracking.reader';
 import type { ProposalDetailInput } from 'src/actions-proposals/proposal-detail.contract';
 import type {
   ProposalFigure,
@@ -90,6 +91,8 @@ export interface ActionTreasury {
   distribution:
     | (ReturnType<typeof contractProgress> & { noMatchedContract: Figure })
     | null;
+  /** The vendor projects, contract or wallet this withdrawal paid. Null before enactment, or where it was not read. */
+  tracking: ActionTracking | null;
   /** Null off Mainnet, before enactment, or outside a curated limit period. */
   netChangeLimit: {
     amountLovelace: string;
@@ -99,6 +102,23 @@ export interface ActionTreasury {
     /** This action's withdrawal as a share of the limit, to one decimal place. */
     sharePercent: number;
   } | null;
+}
+
+export type ActionForceState =
+  'in_force' | 'partially_in_force' | 'not_in_force';
+
+interface ActionLink {
+  id: string;
+  title: string | null;
+}
+
+/** Whether an enacted action still applies, and the actions that changed that. */
+export interface ActionForce {
+  state: ActionForceState;
+  /** Later actions that took over all or part of this one, oldest first. */
+  replacedBy: ActionLink[];
+  /** Earlier actions of which this one took over the rest, or only a part. */
+  replaces: Array<ActionLink & { effect: 'repeals' | 'amends' }>;
 }
 
 export interface GovernanceActionRecord extends GovernanceActionFreshness {
@@ -122,6 +142,8 @@ export interface GovernanceActionRecord extends GovernanceActionFreshness {
     votingDeadline: (EpochPoint & { epochsLeft: number | null }) | null;
     expectedEnactment: EpochPoint | null;
   };
+  /** Null until enacted, for a treasury withdrawal, and when we cannot say. */
+  force: ActionForce | null;
   turnout?: ActionTurnout;
   votes: GovernanceTally & {
     cast: Array<{

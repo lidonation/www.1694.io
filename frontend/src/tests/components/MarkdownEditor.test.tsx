@@ -247,6 +247,25 @@ test('a locked field cannot be changed', async () => {
   );
 });
 
+test('the formatted view follows a field that is unlocked or locked later', async () => {
+  let lock!: (locked: boolean) => void;
+  function LockableForm() {
+    const [locked, setLocked] = useState(true);
+    useEffect(() => {
+      lock = setLocked;
+    }, []);
+    return <Form disabled={locked} />;
+  }
+  renderUi(<LockableForm />);
+  const box = await formatted();
+  expect(box).toHaveAttribute('contenteditable', 'false');
+  act(() => lock(false));
+  expect(box).toHaveAttribute('contenteditable', 'true');
+  act(() => lock(true));
+  expect(box).toHaveAttribute('contenteditable', 'false');
+  expect(saved).not.toHaveBeenCalled();
+});
+
 test('the hint and any problem describe both views', async () => {
   let ready!: (module: typeof rich) => void;
   vi.mocked(loadRichTextEditor).mockReturnValue(

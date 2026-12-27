@@ -1,0 +1,77 @@
+{{- $externalDb := .Values.externalDb | default dict }}
+{{- if and .Values.enabled $externalDb.secret }}
+{{- $name := printf "%s-app-grants" (include "cms.name" .) }}
+{{- /* CNPG keeps the app database owner's login in <cluster>-app. Only this Job
+       gets it; the CMS itself keeps the read-only login. */}}
+{{- $owner := printf "%s-app" $externalDb.cluster }}
+# Limits the read-only login to the columns this image exposes, after each
+# deploy. It retries for about 10 minutes, so an app migration deploying at the
+# same time can finish. If it still fails, the deploy fails and the CMS stays up.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 6
+  activeDeadlineSeconds: 840
+  template:
+    metadata:
+      labels: {app: {{ $name }}}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: grants
+          image: {{ .Values.image | quote }}
+          # Not through entrypoint.sh, which wants the CMS session and database Secrets.
+          command: ["node", "scripts/app-models.mjs", "apply", "$(CMS_EXTERNAL_DB_USER)"]
+          env:
+            - name: CMS_EXTERNAL_DB_USER
+              valueFrom:
+                secretKeyRef: {name: {{ $externalDb.secret | quote }}, key: username}
+            {{- range $env, $key := dict "PGHOST" "host" "PGPORT" "port" "PGDATABASE" "dbname" "PGUSER" "username" "PGPASSWORD" "password" }}
+            - name: {{ $env }}
+              valueFrom:
+                secretKeyRef: {name: {{ $owner | quote }}, key: {{ $key }}}
+            {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels: {app: {{ $name }}}
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+          podSelector:
+            matchLabels: {k8s-app: kube-dns}
+      ports:
+        - {port: 53, protocol: UDP}
+        - {port: 53, protocol: TCP}
+    - to:
+        - podSelector:
+            matchLabels: {cnpg.io/cluster: {{ $externalDb.cluster | quote }}}
+      ports:
+        - {port: 5432, protocol: TCP}
+{{- end }}

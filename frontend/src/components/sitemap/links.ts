@@ -9,6 +9,7 @@ import {
 } from '@/components/layout/footer';
 import { analyticsHref } from '@/lib/analyticsAddress';
 import { entityDirectoryPath } from '@/lib/entityRoutes';
+import { actionTypesPath } from '@/lib/governanceActionTypes';
 import { mboDirectoryPath } from '@/lib/mboRoutes';
 
 export type SitemapLink = {
@@ -76,6 +77,8 @@ export function sitemapGroups(external: External): readonly SitemapGroup[] {
       links: [
         { key: 'cip1694', href: routes.cip1694 },
         { key: 'constitution', href: routes.constitution },
+        { key: 'actionTypes', href: actionTypesPath },
+        { key: 'aiAgents', href: '/learn/ai-agents' },
       ],
     },
     {
@@ -132,3 +135,20 @@ export function sitemapGroups(external: External): readonly SitemapGroup[] {
     links: group.links.filter(({ href }) => href),
   }));
 }
+
+/**
+ * The pages of this site that the sitemap lists, in the order it shows them.
+ * Links to other sites are not among the pages the markup describes, and a page
+ * with two links is listed once, under the name of the first.
+ */
+export const sitemapPages = () =>
+  sitemapGroups({ ...footerExternalUrls, govtool: '' })
+    .flatMap(({ links }) => links)
+    .flatMap(({ key, href, children = [] }) => [{ key, href }, ...children])
+    .filter((link): link is { key: string; href: `/${string}` } =>
+      link.href.startsWith('/'),
+    )
+    .filter(
+      ({ href }, index, pages) =>
+        pages.findIndex((page) => page.href === href) === index,
+    );

@@ -53,6 +53,7 @@ COPY packages/agent-tools/src/entity-tools.ts /packages/agent-tools/src/entity-t
 COPY packages/agent-tools/src/fields.ts /packages/agent-tools/src/fields.ts
 COPY packages/agent-tools/src/funding-group-tool.ts /packages/agent-tools/src/funding-group-tool.ts
 COPY packages/agent-tools/src/governance-action-tools.ts /packages/agent-tools/src/governance-action-tools.ts
+COPY packages/agent-tools/src/mcp-limits.ts /packages/agent-tools/src/mcp-limits.ts
 COPY packages/agent-tools/src/paging.ts /packages/agent-tools/src/paging.ts
 COPY packages/agent-tools/src/note-tools.ts /packages/agent-tools/src/note-tools.ts
 COPY packages/agent-tools/src/open-page-tool.ts /packages/agent-tools/src/open-page-tool.ts

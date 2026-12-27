@@ -12,15 +12,13 @@ import {
   inputJsonSchema,
   outputJsonSchema,
 } from './agent-tools/catalogue';
+import { MCP_CALL_TIMEOUT_MS } from './agent-tools/mcp-limits';
 import { createPublicFetcher } from './agent-tools/public-fetcher';
 import { type AgentTool, runTool } from './agent-tools/tool';
 import { ToolError } from './agent-tools/tool-error';
 import type { McpCall } from '../upkeep/shared/mcp/mcp-usage';
 
 const logger = new Logger('McpServer');
-
-/** A tool may read several routes in turn; each read has its own, shorter limit. */
-export const MCP_CALL_TIMEOUT_MS = 20_000;
 
 const tools = catalogue.map((tool): Tool => ({
   name: tool.name,

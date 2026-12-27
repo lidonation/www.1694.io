@@ -78,7 +78,9 @@ function fixedPaths(): string[] {
   const english = [
     '/sitemap',
     '/roadmap',
+    '/learn/ai-agents',
     '/learn/cip-1694',
+    '/learn/cardano-governance-action-types',
     '/learn/cardano-governance-constitution',
     '/cardano-governance-actions',
     '/cardano-governance-surveys',

@@ -1,5 +1,6 @@
 import { createTranslator } from 'next-intl';
 import { expect, test, vi } from 'vitest';
+import { generateMetadata as agents } from '@/app/[locale]/learn/ai-agents/page';
 import { generateMetadata as roadmap } from '@/app/[locale]/roadmap/page';
 import { generateMetadata as sitemap } from '@/app/[locale]/sitemap/page';
 import en from '../../../messages/en.json';
@@ -10,13 +11,14 @@ vi.mock('next-intl/server', () => ({
     namespace,
   }: {
     locale: string;
-    namespace: 'sitemapPage' | 'roadmapPage';
+    namespace: 'sitemapPage' | 'roadmapPage' | 'agentsPage';
   }) => createTranslator({ locale, namespace, messages: en }),
 }));
 
 test.each([
   ['sitemap', sitemap, en.sitemapPage.title],
   ['roadmap', roadmap, en.roadmapPage.title],
+  ['learn/ai-agents', agents, en.agentsPage.title],
 ])('only the English %s page is indexed', async (path, page, title) => {
   const metadata = (locale: string) =>
     page({ params: Promise.resolve({ locale }) });

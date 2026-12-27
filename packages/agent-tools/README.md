@@ -14,6 +14,7 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 - `entity-tools.ts`: `list_entities` and `get_entity`.
 - `funding-group-tool.ts`: `get_funding_group`.
 - `governance-action-tools.ts`: `list_governance_actions`, `get_governance_action` and `get_action_votes`.
+- `mcp-limits.ts`: the limits of the MCP server, for the server and the page about it.
 - `note-tools.ts`: `list_notes` and `get_note`.
 - `search-tool.ts`: `search`.
 - `search.ts`: how each model is searched by name. The site's own search uses it too, so it must not import the catalogue.
@@ -141,6 +142,10 @@ To see the tools locally, set `AGENT_TOOLS_ENABLED=true` for the frontend. Then 
 - Nothing can subscribe to changes, because the list of tools changes only with a release.
 
 To try it locally, start the backend with `MCP_SERVER_ENABLED=true`, a `JWT_SECRET` and a Redis, and run `claude mcp add --transport http 1694 http://localhost:8000/mcp`.
+
+## Do agents choose the right tool?
+
+After you add a tool, or change a name or description, add a question and run [the check](../../backend/test/agent-tool-choice/README.md) by hand. It asks an agent questions with known answers and shows which tools it used. A test fails when a tool has no question.
 
 ## How the apps get it
 

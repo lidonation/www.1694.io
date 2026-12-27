@@ -157,6 +157,29 @@ describe('proposal page record (#372)', () => {
       '123.450000',
     );
   });
+  it('gives each contract its own Sundae project address, and none to a contract without an instance (#865)', async () => {
+    const { service, row, detail } = setup();
+    const contract = {
+      currency: 'ADA',
+      source,
+      link: 'matched' as const,
+      note: 'Matched by code',
+    };
+    const instance = 'a'.repeat(56);
+    detail.contracts = [
+      { ...contract, id: 'EC-0001-25', instance },
+      { ...contract, id: 'EC-0013(6,10,4)-25', instance },
+      { ...contract, id: 'unlisted' },
+    ];
+    const result = await service.findOne(row.id);
+    expect(
+      result?.distribution.contracts.map(({ projectUrl }) => projectUrl),
+    ).toEqual([
+      `https://treasury.sundae.fi/budgets/${instance}/project/EC-0001-25`,
+      `https://treasury.sundae.fi/budgets/${instance}/project/EC-0013%286%2C10%2C4%29-25`,
+      undefined,
+    ]);
+  });
   it('never invents milestone counts when contract data has not been imported', async () => {
     const { service, row, detail } = setup();
     detail.contracts = [

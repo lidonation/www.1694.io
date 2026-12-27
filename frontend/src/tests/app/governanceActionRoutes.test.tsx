@@ -1,4 +1,5 @@
 import fixture from '../../../cypress/fixtures/governance-action-route.json';
+import { governanceActionNodeId } from '@/lib/governanceActionStructuredData';
 import { governanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import { getGovernanceActionDetail } from '@/services/requests/governanceActions';
 import en from '../../../messages/en.json';
@@ -15,6 +16,7 @@ import {
   actionFrameLabels,
   defaultActionBody,
 } from '@/lib/governanceActionPage';
+import { actionTypeHref } from '@/lib/governanceActionTypes';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import * as list from '@/app/[locale]/cardano-governance-actions/page';
 import * as action from '@/app/(public-actions)/[locale]/cardano-governance-actions/[id]/page';
@@ -383,17 +385,40 @@ test('a pending votes read does not hold back the action page; the card streams 
     await screen.findByRole('heading', { level: 2, name: 'Who voted' }),
   ).toBeInTheDocument();
 });
-test('the indexed action page describes the action in the words of its badges', async () => {
-  for (const [status, type] of [
-    ['voting', 'treasury-withdrawal'],
-    ['enacted', 'hard-fork'],
-  ] as const) {
+const earlier =
+  'gov_action1cadmygtqv6r64pvwezw859wg36wpwp209cz94cc7ej9fdp7dyphqq58n5ur';
+test.each([
+  ['voting', 'treasury-withdrawal'],
+  ['enacted', 'treasury-withdrawal'],
+  ['enacted', 'hard-fork', 'in_force', 'still in force', 'InForce'],
+  [
+    'enacted',
+    'parameter-change',
+    'partially_in_force',
+    'still partly in force',
+    'PartiallyInForce',
+  ],
+  [
+    'enacted',
+    'committee-update',
+    'not_in_force',
+    'no longer in force',
+    'NotInForce',
+  ],
+] as const)(
+  'the indexed %s %s page describes the action in the words of its badges',
+  async (status, type, state?, shown?, published?) => {
     vi.mocked(getGovernanceActionDetail).mockResolvedValue({
       kind: 'ok',
       data: governanceActionDetailRecord.parse({
         ...fixture.record,
         status,
         type,
+        force: state && {
+          state,
+          replacedBy: [],
+          replaces: [{ id: earlier, title: null, effect: 'repeals' }],
+        },
       }),
     });
     vi.mocked(getGovernanceActionVotes).mockResolvedValue({
@@ -418,16 +443,42 @@ test('the indexed action page describes the action in the words of its badges', 
     expect(graph['@graph'].at(-1)).toMatchObject({
       '@type': 'Legislation',
       name: screen.getByRole('heading', { level: 1 }).textContent,
-      legislationType: badges[0],
+      legislationType: {
+        '@id': `https://www.1694.io${actionTypeHref(type)}`,
+        name: badges[0],
+      },
       creativeWorkStatus: badges[1],
     });
+    // The markup says only what the page does: the same answer, and the same link.
+    const subject = graph['@graph'].at(-1);
+    if (status === 'enacted') {
+      const note = english.container.querySelector('[data-step-note]');
+      expect(note?.textContent).toBe(
+        shown ? `This action is ${shown}.` : undefined,
+      );
+      expect(subject.legislationLegalForce).toBe(
+        published && `https://schema.org/${published}`,
+      );
+      const link = english.container.querySelector(
+        '[data-relation="replaces"] a',
+      );
+      expect(link?.getAttribute('href')?.split('/').at(-1)).toBe(
+        state && earlier,
+      );
+      expect(subject.legislationRepeals).toEqual(
+        state && [{ '@id': governanceActionNodeId(earlier) }],
+      );
+    }
+    expect(
+      screen.getByRole('link', { name: `${badges[0]}: what this type means` }),
+    ).toHaveAttribute('href', `/en${actionTypeHref(type)}`);
     english.unmount();
     const german = await show('de');
     expect(german.robots).toMatchObject({ index: false });
     expect(pageScripts(german.container)).toEqual([]);
     german.unmount();
-  }
-});
+  },
+);
 test('client route misses are not a successful empty action shell', async () => {
   vi.mocked(getGovernanceAction).mockResolvedValue({ kind: 'not-found' });
   vi.mocked(getGovernanceActionDetail).mockResolvedValue({ kind: 'not-found' });

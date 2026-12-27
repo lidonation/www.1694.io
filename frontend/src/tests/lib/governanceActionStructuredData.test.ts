@@ -4,6 +4,8 @@ import {
   governanceActionNodeId,
   governanceActionPageGraph,
 } from '@/lib/governanceActionStructuredData';
+import { actionTypes } from '@/lib/governanceActionParams';
+import { actionTypeNodeId } from '@/lib/webpageStructuredData';
 import {
   governanceActionDetailRecord,
   type GovernanceActionDetailRecord,
@@ -27,6 +29,12 @@ const trail = [
   { label: 'Fund the treasury audit' },
 ];
 const labels = { type: 'Info action', status: 'Voting open' };
+const infoType = {
+  '@type': 'CategoryCode',
+  '@id':
+    'https://www.1694.io/learn/cardano-governance-action-types#info' as const,
+  name: 'Info action',
+};
 
 const nodes = (
   record: Partial<GovernanceActionDetailRecord> = {},
@@ -78,7 +86,7 @@ test('an action page describes the action as a legal document of Cardano', () =>
       abstract: 'Pays for one audit of treasury_v2.',
       datePublished: '2025-07-18T00:00:00.000Z',
       legislationIdentifier: id,
-      legislationType: 'Info action',
+      legislationType: infoType,
       legislationJurisdiction: 'Cardano',
       creativeWorkStatus: 'Voting open',
     },
@@ -98,7 +106,7 @@ test('an action that published no title keeps its ID and chain facts', () => {
       identifier: id,
       datePublished: '2025-07-18T00:00:00.000Z',
       legislationIdentifier: id,
-      legislationType: 'Info action',
+      legislationType: infoType,
       legislationJurisdiction: 'Cardano',
       creativeWorkStatus: 'Voting open',
     });
@@ -141,11 +149,47 @@ test('legal force is stated only when the record settles it', () => {
       ?.legislationLegalForce;
   for (const status of ['voting', 'ratified', 'expired', 'dropped'] as const)
     expect(force({ status })).toBe('https://schema.org/NotInForce');
-  // A later action may have replaced an enacted one.
-  expect(force({ status: 'enacted' })).toBeUndefined();
+  for (const [state, published] of [
+    ['in_force', 'InForce'],
+    ['partially_in_force', 'PartiallyInForce'],
+    ['not_in_force', 'NotInForce'],
+  ] as const) {
+    const enacted: Partial<GovernanceActionDetailRecord> = {
+      status: 'enacted',
+      force: { state, replacedBy: [], replaces: [] },
+    };
+    expect(force(enacted)).toBe(`https://schema.org/${published}`);
+    expect(force({ ...enacted, stale: true })).toBeUndefined();
+  }
+  // A paid withdrawal, an unknown answer, and a record from an older API.
+  expect(force({ status: 'enacted', force: null })).toBeUndefined();
+  expect(force({ status: 'enacted', force: undefined })).toBeUndefined();
   expect(force({ type: 'info' })).toBeUndefined();
   expect(force({ type: null })).toBeUndefined();
   expect(force({ stale: true })).toBeUndefined();
+});
+
+test('an enacted action refers to the ones it replaced, wholly or in part', () => {
+  const [whole, part] = [
+    'gov_action1cadmygtqv6r64pvwezw859wg36wpwp209cz94cc7ej9fdp7dyphqq58n5ur',
+    'gov_action1eqhnsdyf3exhp5mqt7sdjtl7xy69wqg8tvg854psns2jt72cra3qqrcnr8r',
+  ];
+  const action = nodes({
+    type: 'parameter-change',
+    status: 'enacted',
+    force: {
+      state: 'in_force',
+      replacedBy: [],
+      replaces: [
+        { id: whole, title: null, effect: 'repeals' },
+        { id: part, title: null, effect: 'amends' },
+      ],
+    },
+  })?.at(-1);
+  expect(action).toMatchObject({
+    legislationRepeals: [{ '@id': governanceActionNodeId(whole) }],
+    legislationAmends: [{ '@id': governanceActionNodeId(part) }],
+  });
 });
 
 test('an action gives the days it was ratified and enacted, never an expected one', () => {
@@ -187,4 +231,22 @@ test('a failed read, a missing action and a noindex page publish nothing', () =>
       result: { kind: 'ok', data: complete },
     }),
   ).toBeNull();
+});
+
+test('the type points at its own definition, in the words of the badge', () => {
+  for (const type of actionTypes) {
+    const action = nodes({ type }, { ...labels, type: `Badge of ${type}` });
+    expect(action?.at(-1)).toHaveProperty('legislationType', {
+      '@type': 'CategoryCode',
+      '@id': actionTypeNodeId(type),
+      name: `Badge of ${type}`,
+    });
+  }
+  expect(new Set(actionTypes.map(actionTypeNodeId)).size).toBe(
+    actionTypes.length,
+  );
+  // Without a type there is no badge, and nothing to point at.
+  expect(
+    nodes({ type: null }, { ...labels, type: null })?.at(-1),
+  ).not.toHaveProperty('legislationType');
 });

@@ -462,6 +462,18 @@ export class BlockfrostService {
     });
   }
 
+  /** The protocol parameters a parameter change sets; validated by the caller. */
+  async getProposalParameters(
+    txHash: string,
+    certIndex: number,
+  ): Promise<unknown> {
+    return this.request<unknown>({
+      method: 'GET',
+      compatibility: 'item',
+      endpoint: `/governance/proposals/${txHash}/${certIndex}/parameters`,
+    });
+  }
+
   /** One page of a treasury action's withdrawals; rows are validated by the caller. */
   async getProposalWithdrawals(
     txHash: string,

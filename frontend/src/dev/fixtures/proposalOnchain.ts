@@ -126,9 +126,10 @@ export const onchainEnvelope = (group = 'intersect') => ({
       matched: true,
       contracts: [
         {
-          id: 'e'.repeat(64),
+          id: 'EC-0001-25',
           currency: 'ADA',
           source,
+          projectUrl: `https://treasury.sundae.fi/budgets/${'e'.repeat(56)}/project/EC-0001-25`,
           link: 'matched',
           note: 'Matched by recipient.',
         },

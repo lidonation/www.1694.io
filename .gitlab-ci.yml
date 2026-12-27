@@ -439,7 +439,7 @@ app-preview:
         --set-string adderStream.startPoint="${PREVIEW_ADDER_START_POINT:-}" \
         --set frontend.agentToolsEnabled="${PREVIEW_AGENT_TOOLS_ENABLED:-true}" \
         --set-string frontend.webmcpOriginTrialToken="${WEBMCP_ORIGIN_TRIAL_TOKEN:-}" \
-        --set backend.replicaCount=2 \
+        --set backend.replicaCount=1 \
         --set frontend.replicaCount=1 \
         --set queue.replicaCount=1 \
         --set cnpg.superuserPassword="$CNPG_SUPERUSER_PASSWORD" \
@@ -536,7 +536,7 @@ production:
         --set signalCli.enabled="${MAINNET_SIGNAL_ENABLED:-false}" \
         --set-string adderStream.startPoint="${MAINNET_ADDER_START_POINT:-}" \
         --set-string frontend.webmcpOriginTrialToken="${WEBMCP_ORIGIN_TRIAL_TOKEN:-}" \
-        --set backend.replicaCount=1 \
+        --set backend.replicaCount=2 \
         --set frontend.replicaCount=2 \
         --set queue.replicaCount=2 \
         --set cnpg.superuserPassword="$CNPG_SUPERUSER_PASSWORD" \
@@ -1052,7 +1052,7 @@ test_frontend_unit:
     - pnpm --dir frontend install --frozen-lockfile --store-dir "$CI_PROJECT_DIR/.pnpm-store"
     - pnpm --dir frontend test --maxWorkers=2 --shard="${CI_NODE_INDEX:?}/${CI_NODE_TOTAL:?}"
 
-# Opt in via Run pipeline on the protected release branch. The job builds its
+# Opt in via Run pipeline on the protected main branch. The job builds its
 # own frontend and does not need any published images.
 weblate_screenshots:
   interruptible: false
@@ -1087,6 +1087,6 @@ weblate_screenshots:
       - frontend/weblate-captures/
     expire_in: 1 week
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH == "release/2.0.0" && $CI_COMMIT_REF_PROTECTED == "true" && $DEPLOY_WEBSITE == "true"'
+    - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH == "main" && $CI_COMMIT_REF_PROTECTED == "true" && $DEPLOY_WEBSITE == "true"'
       when: manual
       allow_failure: true

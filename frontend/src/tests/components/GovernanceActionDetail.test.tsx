@@ -445,6 +445,77 @@ test('ratified, enacted and expired steps retain real dates and distinct ending 
   ).toHaveAttribute('data-state', 'ended');
 });
 
+test('an enacted action says whether it still applies and links to what changed it', async () => {
+  const other = {
+    id: 'gov_action1cadmygtqv6r64pvwezw859wg36wpwp209cz94cc7ej9fdp7dyphqq58n5ur',
+    title: 'Restore the committee',
+  };
+  const untitled = {
+    id: 'gov_action1eqhnsdyf3exhp5mqt7sdjtl7xy69wqg8tvg854psns2jt72cra3qqrcnr8r',
+    title: null,
+  };
+  const enacted = (force: unknown) =>
+    show(
+      governanceActionDetailRecord.parse({
+        ...structuredClone(fixture.record),
+        status: 'enacted',
+        force,
+      }),
+    );
+  const relation = (name: string) =>
+    document.querySelector(`[data-relation="${name}"]`);
+
+  const partly = enacted({
+    state: 'partially_in_force',
+    replacedBy: [other],
+    replaces: [
+      { ...untitled, effect: 'repeals' },
+      { ...other, effect: 'amends' },
+    ],
+  });
+  expect(document.querySelector('[data-step-note]')).toHaveTextContent(
+    'This action is still partly in force.',
+  );
+  expect(relation('partlyReplacedBy')).toHaveTextContent('Partly replaced by');
+  expect(
+    within(relation('partlyReplacedBy') as HTMLElement).getByRole('link', {
+      name: other.title,
+    }),
+  ).toHaveAttribute('href', `/en/cardano-governance-actions/${other.id}`);
+  // Without a title the link still names the action.
+  expect(
+    within(relation('replaces') as HTMLElement).getByRole('link'),
+  ).toHaveAccessibleName(/^gov_action1/);
+  expect(relation('partlyReplaces')).toHaveTextContent(other.title);
+  await expectNoAxeViolations(
+    document.querySelector(
+      'section[aria-labelledby="action-status-title"]',
+    ) as HTMLElement,
+  );
+  partly.unmount();
+
+  const replaced = enacted({
+    state: 'not_in_force',
+    replacedBy: [other],
+    replaces: [],
+  });
+  expect(document.querySelector('[data-step-note]')).toHaveTextContent(
+    'This action is no longer in force.',
+  );
+  expect(relation('replacedBy')).toHaveTextContent('Replaced by');
+  replaced.unmount();
+
+  const newest = enacted({ state: 'in_force', replacedBy: [], replaces: [] });
+  expect(document.querySelector('[data-step-note]')).toHaveTextContent(
+    'This action is still in force.',
+  );
+  expect(document.querySelector('[data-related-actions]')).toBeNull();
+  newest.unmount();
+
+  enacted(null);
+  expect(document.querySelector('[data-step-note]')).toBeNull();
+});
+
 test('missing epochs read as natural sentences instead of nesting the fallback label', async () => {
   const r = record();
   r.submissionEpoch = null;

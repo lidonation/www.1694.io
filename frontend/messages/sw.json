@@ -34,6 +34,7 @@
     "title": "Majibu ya utafiti",
     "responsesCsv": "Pakua CSV ya majibu",
     "tallyCsv": "Pakua CSV ya majumuisho",
+    "csvLicence": "Leseni: <link>CC0 1.0</link>. Inahusu haki za Lido Nation katika faili iliyokusanywa, si maandishi ya maswali au majibu yaliyoandikwa na wengine.",
     "credential": "Kitambulisho",
     "role": "Jukumu",
     "status": "Hali",
@@ -210,6 +211,8 @@
     "role": "Jukumu"
   },
   "surveyDetail": {
+    "datasetName": "Matokeo ya utafiti: {title}",
+    "datasetDescription": "Majibu ya utafiti wa utawala wa Cardano “{title}”. 1694.io huyasoma kutoka kwenye rekodi za umma za blockchain ya Cardano na kuyakusanya katika faili za CSV.",
     "answerSubmission": {
       "answers": "Majibu yako",
       "next": "Endelea",
@@ -1269,6 +1272,8 @@
     "pulse": "Mapigo",
     "aboutDreps": "Kuhusu DReps",
     "cip1694": "CIP-1694",
+    "actionTypes": "Aina za hatua za utawala",
+    "aiAgents": "Mawakala wa AI",
     "notes": "Maelezo",
     "mbos": "MBO na Vikundi",
     "entities": "Mashirika ya Cardano",
@@ -3580,6 +3585,15 @@
     "expired": "Haikufikia viwango vyake kabla ya tarehe ya mwisho.",
     "infoExpired": "Hatua ya taarifa haiwezi kuidhinishwa wala kutekelezwa. Ilimaliza muda wake kamili na kura inabaki kama ishara.",
     "dropped": "Hatua nyingine ya aina hiyo hiyo ilitekelezwa kwanza, kwa hiyo hii haikuweza tena kuanza kutumika.",
+    "force": {
+      "in_force": "Hatua hii bado inatumika.",
+      "partially_in_force": "Sehemu ya hatua hii bado inatumika.",
+      "not_in_force": "Hatua hii haitumiki tena.",
+      "replacedBy": "Imebadilishwa na",
+      "partlyReplacedBy": "Sehemu yake imebadilishwa na",
+      "replaces": "Inachukua nafasi ya",
+      "partlyReplaces": "Inachukua nafasi ya sehemu ya"
+    },
     "noVotes": "Bado hakuna kura zilizopigwa.",
     "cast": "Kura zilizopigwa",
     "counts": "{yes, number} Ndiyo · {no, number} Hapana · {abstain, number} Kutoegemea upande",
@@ -3630,7 +3644,8 @@
       "spo": "Vikundi vya staking",
       "committee": "Kamati ya Katiba"
     },
-    "openView": "Fungua kwenye {destination}"
+    "openView": "Fungua kwenye {destination}",
+    "typeMeaning": "{type}: maana ya aina hii"
   },
   "governanceActionCards": {
     "treasury": "Utoaji kutoka hazina",
@@ -3652,6 +3667,11 @@
     "milestones": "Hatua muhimu zilizokamilika: {completed} kati ya {total}",
     "stablecoin": "Mkataba hulipa kwa {currency}, sarafu thabiti, kwa hiyo maendeleo yanaonyeshwa kama hatua muhimu zilizokamilika. Kiasi cha kila hatua muhimu kiko kwenye ukurasa wa pendekezo.",
     "matched": "Uhusiano kati ya hatua hii na mkataba ulilinganishwa.",
+    "trackedProject": "Imelinganishwa na miradi hii ya wauzaji",
+    "trackedContract": "Inafuatiliwa kwa kiwango cha mkataba. Hakuna mradi wa muuzaji uliochapishwa kwa utoaji huu.",
+    "trackedWallet": "Zililipwa kwa pochi ya kawaida, kwa hiyo hakuna hatua muhimu za kusoma.",
+    "trackedUnmatched": "Bado haijalinganishwa na mradi. Hii haimaanishi kwamba hakuna kilicholipwa.",
+    "trackedVendor": "Muuzaji",
     "unknown": "Haipatikani",
     "copy": "Nakili {value}",
     "copied": "Imenakiliwa",
@@ -4259,6 +4279,7 @@
     "viewAction": "Tazama hatua",
     "viewTransaction": "Tazama muamala",
     "viewAddress": "Tazama anwani",
+    "viewSundaeProject": "Tazama mradi kwenye Sundae",
     "submission": "Imewasilishwa",
     "ratification": "Imeidhinishwa",
     "enactment": "Imetekelezwa",
@@ -4506,10 +4527,10 @@
     },
     "alphagrowth": {
       "kindLabel": "Kampuni inayoendesha programu",
-      "description": "Kampuni inayoendesha Cardano PRIME, ambapo mapendekezo hupitiwa na Kundi la Uendeshaji lenye wanachama watano. 1694.io inaonyesha kumbukumbu na haiendeshi mchakato.",
+      "description": "Kampuni inayoendesha Cardano PRIME, ambapo mapendekezo hupitiwa na Kundi la Uendeshaji lenye wanachama saba. 1694.io inaonyesha kumbukumbu na haiendeshi mchakato.",
       "decisionTitle": "Uamuzi wa Kundi la Uendeshaji",
-      "decisionHow": "Kundi la Uendeshaji lenye wanachama watano hupitia mapendekezo; Intersect na mhifadhi wa fedha hutekeleza.",
-      "decisionPassed": "Kundi la Uendeshaji hupiga kura kuidhinisha utoaji wa Phase 3; maamuzi hadi sasa: hayajachapishwa."
+      "decisionHow": "Kundi la Uendeshaji lenye wanachama saba hupitia mapendekezo; Intersect na mhifadhi wa fedha hutekeleza.",
+      "decisionPassed": "Ruzuku hupitishwa pale angalau 51% ya Kundi la Uendeshaji wanapopiga kura ya ndiyo. Kundi hupiga kura tofauti kuhusu utoaji wa Phase 3."
     }
   },
   "analytics": {
@@ -7809,6 +7830,8 @@
       "entities": "Mashirika ya Cardano",
       "cip1694": "CIP-1694",
       "constitution": "Katiba",
+      "actionTypes": "Aina za hatua za utawala",
+      "aiAgents": "Mawakala wa AI",
       "votingCenter": "Kituo cha Kupiga Kura",
       "vote": "Piga kura",
       "record": "Rekodi ya upigaji kura",
@@ -7838,6 +7861,8 @@
       "entities": "Watu na kampuni zinazofadhiliwa na Hazina",
       "cip1694": "Pendekezo lililo msingi wa utawala kwenye mnyororo",
       "constitution": "Kanuni zinazotumika",
+      "actionTypes": "Kila aina hufanya nini na nani hupiga kura",
+      "aiAgents": "Unganisha Claude, ChatGPT na nyingine",
       "votingCenter": "Kura zako mahali pamoja",
       "writeNote": "Chapisha kwa waliokukabidhi kura",
       "claimProfile": "Dai na ueleze DRep yako",
@@ -8185,5 +8210,134 @@
     "retry": "Jaribu tena",
     "note": "Takwimu zinatoka kwenye mradi wa umma wa 1694.io. Mpya na Imerekebishwa huhesabiwa kutokana na kichwa cha kila badiliko, hivyo kazi za ndani hazijumuishwi. Vichwa viko kwa Kiingereza.",
     "showNumbers": "Onyesha takwimu"
+  },
+  "actionTypesPage": {
+    "title": "Aina za hatua za utawala",
+    "lead": "Kila hatua ya utawala kwenye Cardano ni moja ya aina saba. Aina huamua hatua inaweza kubadilisha nini, nani huipigia kura na kama inaanza kutumika kwenye mnyororo.",
+    "home": "Mwanzo",
+    "learn": "Jifunze",
+    "votesLabel": "Nani hupiga kura",
+    "effectLabel": "Athari kwenye mnyororo",
+    "what": {
+      "treasury-withdrawal": "Hulipa ada kutoka hazina ya Cardano kwenda kwenye akaunti moja au zaidi.",
+      "parameter-change": "Hubadilisha mpangilio mmoja au zaidi wa itifaki ya Cardano, kama ada za miamala, ukubwa wa bloku au amana.",
+      "hard-fork": "Huhamishia mtandao kwenye toleo kuu jipya la itifaki ambalo programu za zamani za nodi haziwezi kulifuata. Programu lazima iboreshwe kwanza.",
+      "committee-update": "Hubadilisha wajumbe wa Kamati ya Katiba, mihula yao, au idadi yao inayohitajika kuidhinisha hatua.",
+      "new-constitution": "Hubadilisha au kurekebisha katiba ya Cardano au skripti yake ya vizuizi vya ulinzi, ambayo hukagua baadhi ya hatua kiotomatiki zinapowasilishwa.",
+      "no-confidence": "Hutamka kuwa jamii haina tena imani na Kamati ya Katiba. Ikishatekelezwa, wajumbe wake lazima warejeshwe au wabadilishwe kupitia mabadiliko ya kamati kabla ya hatua nyingine yoyote, isipokuwa hatua ya taarifa, kuendelea.",
+      "info": "Hurekodi swali au kauli kwenye mnyororo, kwa mfano ili kujua wazo linaungwa mkono kiasi gani."
+    },
+    "votes": {
+      "committee": "DReps na Kamati ya Katiba hupiga kura. Vikundi vya staking havipigi.",
+      "committeeAndSecurity": "DReps na Kamati ya Katiba hupiga kura. Vikundi vya staking pia hupiga kura mabadiliko yanapoathiri usalama wa mtandao.",
+      "pools": "DReps na vikundi vya staking hupiga kura. Kamati ya Katiba haipigi.",
+      "all": "DReps, vikundi vya staking na Kamati ya Katiba wote hupiga kura."
+    },
+    "effect": {
+      "enacted": "Ikishaidhinishwa, huanza kutumika katika mpaka wa epoch unaofuata.",
+      "none": "Haina athari kwenye mnyororo zaidi ya rekodi yenyewe, na haiidhinishwi wala kutekelezwa kamwe."
+    },
+    "sources": "Maelezo haya yanafuata <cip>CIP-1694</cip> na <constitution>Katiba ya Cardano</constitution>."
+  },
+  "agentsPage": {
+    "title": "Unganisha wakala wako wa AI",
+    "lead": "Uliza programu yako ya AI kuhusu utawala wa Cardano na upate majibu kutoka data ya umma ya 1694.io. Huhitaji akaunti wala ufunguo.",
+    "home": "Mwanzo",
+    "learn": "Jifunze",
+    "off": {
+      "title": "Seva imezimwa kwa sasa",
+      "body": "Programu haziwezi kuunganishwa ikiwa imezimwa. Tafadhali rudi baadaye."
+    },
+    "address": {
+      "title": "Anwani ya seva",
+      "body": "Weka anwani hii katika programu yoyote inayotumia MCP, kiwango huria cha kuunganisha programu za AI na huduma nyingine.",
+      "copy": "Nakili anwani"
+    },
+    "copied": "Imenakiliwa",
+    "setup": {
+      "title": "Sanidi programu yako",
+      "changes": "Menyu za programu hubadilika. Hatua ikionekana tofauti, fuata mwongozo wa programu yenyewe.",
+      "guide": "Mwongozo wa {app}",
+      "copyCommand": "Nakili amri",
+      "copySetting": "Nakili mpangilio",
+      "other": "Programu nyingine",
+      "claude": {
+        "1": "Fungua <page>Connectors</page> katika Claude, kwenye wavuti au programu ya kompyuta.",
+        "2": "Chagua <ui>+ Add</ui>, kisha <ui>Add custom connector</ui>.",
+        "3": "Bandika anwani ya seva na uchague <ui>Continue</ui>.",
+        "4": "Chini ya <ui>Sign-in method</ui>, chagua <ui>No sign-in</ui>, kisha <ui>Add</ui>.",
+        "5": "Katika mazungumzo, fungua <ui>+</ui>, kisha <ui>Connectors</ui>, na uiwashe."
+      },
+      "claudeNote": "Mpango wa bure unaruhusu kiunganishi maalum kimoja. Katika mpango wa Team au Enterprise, mmiliki ndiye anayekiongeza.",
+      "chatgpt": {
+        "1": "Fungua <page>Plugins</page> katika ChatGPT kwenye wavuti.",
+        "2": "Chagua kitufe cha kujumlisha, kisha <ui>Add custom MCP server</ui>.",
+        "3": "Weka jina, na ubandike anwani ya seva kwenye <ui>Server URL</ui>.",
+        "4": "Kwa uthibitishaji, chagua <ui>No authentication</ui>.",
+        "5": "Soma na ukubali onyo la hatari, chagua <ui>Create as a plugin</ui>, na usakinishe programu-jalizi hiyo.",
+        "6": "Katika mazungumzo, andika @ na uichague."
+      },
+      "claudeCode": {
+        "1": "Endesha amri hii kwenye terminali:",
+        "2": "Anzisha Claude Code na uulize swali lako."
+      },
+      "codex": {
+        "1": "Endesha amri hii kwenye terminali:",
+        "2": "Anzisha Codex na uulize swali lako."
+      },
+      "vscode": {
+        "1": "Fungua Command Palette na uendeshe <ui>Chat: Open Customizations</ui>.",
+        "2": "Chagua <ui>MCP Servers</ui>, kisha <ui>Add Server (+)</ui> chini ya <ui>User</ui>.",
+        "3": "Chagua <ui>HTTP</ui> na ubandike anwani ya seva.",
+        "4": "Weka jina, chagua mahali pa kuihifadhi, na uiamini seva ukiulizwa.",
+        "5": "Uliza swali lako katika mazungumzo."
+      },
+      "otherSteps": {
+        "1": "Ongeza seva ya mbali, ambayo wakati mwingine huitwa Streamable HTTP au HTTP.",
+        "2": "Bandika anwani ya seva na uchague bila kuingia.",
+        "3": "Ikiwa programu yako inatumia faili ya mipangilio, kama <file>~/.cursor/mcp.json</file> katika Cursor, ongeza hii ndani yake:"
+      }
+    },
+    "ask": {
+      "title": "Uliza swali",
+      "items": {
+        "1": "Ni hatua zipi za utawala wa Cardano ziko wazi kwa kupigiwa kura?",
+        "2": "DRep niliyemkabidhi amepigaje kura hivi karibuni, na kwa nini? Anwani yangu ya stake ni stake1…",
+        "3": "Katiba ya Cardano inasema nini kuhusu utoaji kutoka hazina?"
+      }
+    },
+    "tools": {
+      "title": "Inachoweza kutafuta",
+      "lead": "{count, plural, one {Seva ina zana #.} other {Seva ina zana #.}} Wakala wako huchagua inayofaa swali lako. Orodha iko kwa Kiingereza, kama wakala wako anavyoisoma."
+    },
+    "cannot": {
+      "title": "Isichoweza kufanya",
+      "items": {
+        "write": "Kupiga kura, kutia saini, kuchapisha au kubadilisha chochote.",
+        "private": "Kuona akaunti yako, pochi yako au madokezo yasiyo ya umma.",
+        "people": "Kuorodhesha wamiliki wa ada na wanaowakabidhi, au kuonyesha salio la pochi."
+      }
+    },
+    "limits": {
+      "title": "Mipaka",
+      "items": {
+        "rate": "Maombi {count, number} ndani ya sekunde {seconds, number} kwa kila muunganisho wa intaneti. Watu wanaotumia muunganisho mmoja hushiriki kikomo hiki. Huenda ikawa hivyo pia kwa watu ambao programu yao ya AI huunganishwa kupitia seva za mtengenezaji wake.",
+        "size": "Herufi {count, number} kwa kila tokeo. Kwa zaidi, wakala wako huomba ukurasa unaofuata.",
+        "time": "Sekunde {seconds, number} kwa kila ombi. Baada ya hapo husimama."
+      }
+    },
+    "trust": {
+      "title": "Kagua majibu",
+      "body": "DRep na watu wengine ndio huandika majina, madokezo na sababu, na 1694.io haivikagui. Programu za AI pia hukosea. Kabla ya kutegemea jibu, fungua rekodi yenyewe kwenye 1694.io."
+    },
+    "privacy": {
+      "title": "Faragha",
+      "items": {
+        "content": "Hatuhifadhi kile wakala wako anachoomba wala anachopokea.",
+        "count": "Tunahesabu mara ambazo kila zana inatumiwa, kama ilifanya kazi na ilichukua muda gani.",
+        "address": "Ili kutekeleza kikomo, tunahifadhi anwani yako ya IP kwa umbo lililofichwa kwa sekunde {seconds, number}. Upangishaji wetu pia hurekodi anwani ya IP na wakati wa kila ombi, kama ilivyo kwa kila ukurasa, na hufuta rekodi hiyo baada ya muda maalum.",
+        "app": "Programu yako ya AI huona mazungumzo yako yote. Sera ya faragha ya mtengenezaji wake ndiyo inayotumika kwa hilo."
+      }
+    }
   }
 }

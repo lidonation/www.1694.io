@@ -2,7 +2,11 @@ import { urls } from '@/constants/urls';
 import { bech32 } from 'bech32';
 import { isLocale } from '@/constants/locales';
 import { isVotingOptionView } from '@/lib/drepDisplay';
-import { drepSiblingRoutes } from '@/lib/profileTabs';
+import {
+  drepSiblingRoutes,
+  profileTabPath,
+  type ProfileTab,
+} from '@/lib/profileTabs';
 
 /**
  * The CIP-105 lookup ID for a profile path segment, or null when it is not a
@@ -35,6 +39,13 @@ export function profileLookupId(id: string): string | null {
     return null;
   }
 }
+
+/**
+ * The canonical path of a profile tab. Lists link to the CIP-129 form of an ID,
+ * but every profile declares the address with the CIP-105 form.
+ */
+export const profileCanonicalPath = (id: string, tab?: ProfileTab) =>
+  profileTabPath(profileLookupId(id) ?? id, tab);
 
 function failure(status: 404 | 503): Response {
   const title = status === 404 ? 'DRep not found' : 'Profile could not load';

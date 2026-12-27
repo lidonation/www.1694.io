@@ -1,11 +1,11 @@
-# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #832, #833, #839)
+# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #832, #833, #834, #835, #836, #839, #840, #841, #842)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
 #436 regression gate, and work item #821.
 
 This is the only spec for schema.org markup. Every ticket of the structured data
-series (#821 to #835) adds its page to the table below and follows the rules here.
+series (#821 to #836) adds its page to the table below and follows the rules here.
 
 ## Page graph (#821)
 
@@ -15,14 +15,16 @@ a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
 - G1: the graph starts with a `WebPage`, or a more specific page type passed as
   `type`. Its `@id` and `url` are the page's `publicCanonical()` address, and its
   `name` is the title the visitor sees. Pass null when that title is only a
-  placeholder such as "No name provided".
+  placeholder such as "No name provided". Editorial pages may add the lead text below
+  the title as `description`.
 - G2: the publisher, the site (`isPartOf`), the breadcrumb and the main subject
   (`mainEntity`) are nodes of their own in the same graph. The `WebPage` refers to them by `@id`.
 - G3: an `@id` never changes with the interface state or the data. A node about
   the page uses the canonical address with a fragment (`#breadcrumbs`). The site
   is `<origin>/#website`. A document published elsewhere uses its source address.
   A DRep is `<origin>/dreps/<CIP-105 ID>#drep` in every language: use
-  `drepNodeId()` wherever a page refers to one. A treasury-funded entity is
+  `drepNodeId()` wherever a page refers to one. The term "DRep" itself, defined by
+  About DReps, is `<origin>/dreps#drep` in every language. A treasury-funded entity is
   `<origin>/cardano-treasury-funded-entities/<slug>#entity`: use `entityNodeId()`.
   A group without a linked entity is `<origin>/cardano-mbos-groups/<slug>#group`.
   Linking it to an entity is the one change that moves an `@id`: the group then
@@ -30,9 +32,13 @@ a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
   record and use `mboGroupNodeId()`. A budget proposal is
   `<origin>/cardano-governance-proposals/<ID>#proposal`: use `proposalNodeId()`.
   A survey is `<origin>/cardano-governance-surveys/<tx hash>/<index>#survey`: use
-  `surveyNodeId()`.
+  `surveyNodeId()`. Its dataset is the same address with `#dataset`.
   A public note is `<origin>/dreps/<CIP-105 ID>/notes/<ID>#note`: use
   `noteNodeId()`.
+  A DRep's vote is `<origin>/dreps/<CIP-105 ID>/votes#vote-<action ID>`: a new vote
+  on the same action replaces the old one and keeps its `@id`.
+  A type of governance action is
+  `<origin>/learn/cardano-governance-action-types#<type>`: use `actionTypeNodeId()`.
   A constitution version is
   `<origin>/learn/cardano-governance-constitution?version=<ID>#constitution`: use
   `constitutionNodeId()`. Its source address is not used, because the same document
@@ -57,8 +63,9 @@ confirmed the name, address and logo on 24 December 2026. The footer shows the n
 and the link; the logo is not on the page and is the one exception to G5. There is
 no `sameAs` until an official social profile is supplied.
 
-- P1: the `WebSite` and the 1694.io editorial pages pass it as `publisher`. Home
-  and About DReps are the only ones today.
+- P1: the `WebSite` and the 1694.io editorial pages pass it as `publisher`. Home,
+  About DReps, the roadmap, the governance action types and the AI agents page are
+  the only ones today.
 - P2: never name it as author or publisher on a page about a DRep, note, proposal,
   governance action, the CIP or the constitution. Those pages leave `publisher` out,
   on the `WebPage` as well as on its subject.
@@ -68,17 +75,22 @@ no `sameAs` until an official social profile is supplied.
 | Page | Graph | `inLanguage` |
 | --- | --- | --- |
 | Home, default locale only | `WebPage`, `Organization`, `WebSite` | page locale |
-| About DReps | `WebPage`, `Organization`, `BreadcrumbList` | page locale |
+| About DReps | `WebPage`, `Organization`, `BreadcrumbList`, `DefinedTerm` | page locale |
+| Governance action types, English only | `WebPage`, `Organization`, `BreadcrumbList`, `CategoryCodeSet` with a `CategoryCode` for each type | `en` |
+| Roadmap, English only | `AboutPage`, `Organization` | `en` |
+| AI agents (#860), English only | `WebPage`, `Organization`, `BreadcrumbList` | `en` |
 | CIP-1694 reader, ready | `WebPage`, `BreadcrumbList`, `TechArticle` with a `Comment` for each archived comment in the server HTML | `en`, the document's language |
 | Constitution, text read and verified | `WebPage`, `BreadcrumbList`, `Legislation` | `en`, the document's language |
-| Lists of DReps, public notes, governance actions, budget proposals, surveys, entities and groups | `WebPage`, `BreadcrumbList` | page locale |
+| Lists of DReps, public notes, governance actions, budget proposals, surveys, entities and groups | `CollectionPage`, `BreadcrumbList`, `ItemList` | page locale |
+| Sitemap, English only | `CollectionPage`, `ItemList` | page locale |
 | DRep profile, Profile tab | `ProfilePage`, `BreadcrumbList`, `Person` or `Organization` | none, written by the DRep |
+| DRep profile, Votes tab | `WebPage`, `BreadcrumbList`, a `VoteAction` for each vote on the default first page | not stated |
 | DRep profile, other tabs | `WebPage`, `BreadcrumbList` | not stated |
 | Public DRep note | `WebPage`, `BreadcrumbList`, `Article` | the note's language, when known |
 | Governance action | `WebPage`, `BreadcrumbList`, `Legislation` | none, written by the submitter |
 | Funded entity, Profile tab | `WebPage`, `BreadcrumbList`, `Organization`, `Project` or `Person` | not stated |
 | Budget proposal | `WebPage`, `BreadcrumbList`, `CreativeWork` with a `MonetaryGrant` once awarded | none, written by the proposer |
-| Survey | `WebPage`, `BreadcrumbList`, `CreativeWork` with a `Question` for each prompt | none, written by the author |
+| Survey | `WebPage`, `BreadcrumbList`, `CreativeWork` with a `Question` for each prompt, `Dataset` of its CSV files | none, written by the author |
 | Entity record | `WebPage`, `BreadcrumbList` | not stated |
 | Group | `WebPage`, `BreadcrumbList`, `Organization` | `en`, the language of the record |
 
@@ -127,6 +139,22 @@ Every indexable page that shows a trail publishes it as a `BreadcrumbList`.
   another one never waits for the lookup. The markup is still in the raw HTML.
 - Only the Profile tab describes the DRep. Another page refers to it by `@id`.
 
+### Votes (#842)
+
+`drepVoteActions()` in `frontend/src/lib/drepVoteStructuredData.ts` builds a
+`VoteAction` for each vote in the server HTML.
+
+- `agent` is the DRep and `object` the governance action, both by `@id` only.
+- `actionOption` is the choice as the ledger records it: `Yes`, `No` or `Abstain`
+  in every language, like the `@id`. `endTime` is left out when it is not known.
+- A "Did not vote" row is the absence of a vote and publishes nothing. Off-chain
+  poll votes are not described.
+- Every page and filter of the tab shares one canonical address, so only the
+  default first page publishes votes. Another view, or a failed read of the votes,
+  still publishes the page and its breadcrumb. The page renders the markup, because
+  a layout cannot see the query.
+- Never publish a tally or voting power as a rating or review.
+
 ## Treasury-funded entities (#826)
 
 `entitySubject()` in `frontend/src/lib/entityStructuredData.ts` builds the entity.
@@ -171,7 +199,34 @@ does not advertise one search address.
 - S4: Google no longer shows a sitelinks search box. This describes the search to
   other readers of schema.org; claim no search appearance from it.
 
-## Governance actions (#828, #839)
+## Lists (#834)
+
+`listGraph()` in `frontend/src/lib/webpageStructuredData.ts` builds the markup of
+every list. Its `ItemList` has the `@id` `<canonical>#list`.
+
+- L1: list the rows in the server HTML and no others, in the order shown. Position
+  starts at 1 on every page of a list, because each page has a list of its own.
+- L2: a row has a `position`, a `name` and a `url`, and nothing else. Its record is
+  described on its own page.
+- L3: `url` is the canonical address of the record, which can differ from the link in
+  the row. The DRep and notes lists link to the CIP-129 form of an ID, and a DRep row
+  opens the Timeline tab. The markup gives the Profile address with the CIP-105 form:
+  use `profileCanonicalPath()`. A proposal's address leaves out the group and cycle.
+- L4: a row without a name keeps its place and has no `name`. "No name provided",
+  "Untitled survey" and "Title unavailable" are never names. Nor is a DRep name that
+  could not be read or does not match its on-chain hash. The API gives an action's title
+  only when it matches its hash.
+- L5: a page publishes nothing when it is not indexed, when its read failed and when it
+  has no rows. That includes the page itself and its breadcrumb. An operating group's
+  proposal page shows a notice in place of its rows, so it publishes nothing.
+- L6: rows that the browser loads are not described: more notes, more surveys and the
+  GovTool polls below the surveys.
+- L7: the sitemap lists its links to pages of 1694.io. Links to other sites are left
+  out, because they are not records of ours. A page with two links, such as the DRep
+  directory, is listed once, under the name of the first. It shows no breadcrumb, so it
+  has none.
+
+## Governance actions (#828, #839, #840)
 
 `governanceActionPageGraph()` in `frontend/src/lib/governanceActionStructuredData.ts`
 describes the action on its own page.
@@ -191,21 +246,44 @@ describes the action on its own page.
   and `legislationDateOfApplicability` the day it was enacted. An expected
   enactment is never published.
 - `legislationLegalForce` is `NotInForce` for an action that is in voting, ratified
-  but not enacted, expired or dropped. An enacted action leaves it out, because a
-  later action may have replaced it and the record does not say (#840). An Info action
+  but not enacted, expired or dropped. For an enacted action it is the answer the
+  page shows, from [`force`](governance-action-force.md) in the record: `InForce`,
+  `PartiallyInForce` or `NotInForce`. An enacted action without that answer leaves it
+  out, as does a treasury withdrawal, which is completed once paid. An Info action
   always leaves it out: the constitution says it is not enacted on chain. So does a
   stale record or one without a type.
+- `legislationRepeals` and `legislationAmends` refer to the earlier actions that this
+  one replaced wholly or in part, by the `@id` of their own pages. The page links to
+  the same actions.
 - `name` and `abstract` come from the action's metadata and are published only when
   it matches its on-chain hash. The other fields come from the chain, so an action
   with unreadable or changed metadata is still described by them. "Title
   unavailable" is never published. A title that does not match, or was not
   checked, still names the `WebPage` and the breadcrumb, because the visitor sees
   it there (G1, B4), but never the action itself.
-- `legislationType` and `creativeWorkStatus` are the words of the type and status
-  badges. A stale record leaves the status out, because the page warns that it may
-  have changed.
+- `legislationType` is a `CategoryCode` with the words of the type badge and the
+  `@id` of its definition (#841). A record without a type leaves it out.
+- `creativeWorkStatus` is the words of the status badge. A stale record leaves it
+  out, because the page warns that it may have changed.
 - Only English action pages are indexed, so by G4 only they carry the markup. The
   votes page carries none.
+
+## Governance action types (#841)
+
+`/learn/cardano-governance-action-types` defines each type once, and the type badge
+of an action links to it. `actionTypesData()` in
+`frontend/src/lib/webpageStructuredData.ts` builds the markup.
+
+- T1: the anchor of a type is its key in `actionTypes`, such as
+  `#treasury-withdrawal`. It is part of a published `@id`, so it never changes.
+- T2: the name is the word of the badge, from `governanceReference.type`. Never
+  write a second one. The description is the text of the section.
+- T3: who votes and whether the type takes effect are in `actionTypeRules`
+  (`frontend/src/lib/governanceActionTypes.ts`). They follow the requirements table
+  of CIP-1694 and Articles II.5 and III.1 of the constitution. A test compares them
+  with the CIP. A new type does not compile until it has an entry.
+- T4: the page is indexed in English only until its translations are reviewed. The
+  `@id` has no language, so it stays the same when more languages are indexed.
 
 ## Budget proposals and grants (#829)
 
@@ -256,6 +334,36 @@ proposal.
   it ended earlier.
 - A closed or cancelled survey is still described. An invalid survey, or one of a
   version we do not support, publishes nothing, not even its breadcrumb.
+
+### Survey results as a dataset (#836)
+
+`surveyDataset()` in the same file describes the CSV files the page offers. The
+page passes it to `pageGraph()` as `related`: it is not the subject of the page, and
+it points at the survey with `isBasedOn`.
+
+- There is one `DataDownload` for each file, at an address the page links to. Both
+  come from `surveyCsvHref()`. The tally link appears once the browser has read the
+  result.
+- The tally is the plain `tally.csv`, one count per credential. The page links to it
+  when that count is chosen, and by itself when stake cannot be read. Never publish
+  `tally.csv?count=stake`: the API answers 503 when it cannot read the stake behind an
+  answer, and a published address must always download.
+- A cancelled survey has no tally on its page, so its dataset has the responses only:
+  use `surveyCancelled()` for the page and the markup. A survey without answers still
+  offers both files and keeps its dataset.
+- Publish no dataset while the answers are sealed, also after a reveal that failed:
+  use `answersSealed()`. A survey we cannot interpret has none either. Nor does one
+  without a title, because Google requires a name and "Untitled survey" is never
+  published.
+- The name and description are ours, in the page language, and name the survey. Google
+  requires a description of at least 50 characters, in every language.
+- `license` is [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), approved
+  by the project owner on 24 December 2026. It covers the rights Lido Nation holds in
+  the compiled file, not question or answer text written by others. The page says so
+  beside each download, from the same address. The Apache 2.0 licence is for code.
+- The dataset names no `creator` or `publisher`, like every page about a record (P2).
+- The proposals CSV has no public address of its own, and analytics pages are not
+  indexed. Neither is described.
 
 ## Public DRep notes (#831)
 
@@ -329,6 +437,22 @@ the version of the constitution that the page shows.
 - The comparison, an unread text and a text that does not match its on-chain hash
   publish nothing.
 
+## About DReps and the roadmap (#835)
+
+`aboutDrepsData()` and `roadmapData()` in
+`frontend/src/lib/webpageStructuredData.ts` build both pages. `description` is the
+lead text below the title.
+
+- About DReps is a plain `WebPage`: `AboutPage` is for a page about the site itself.
+  Its main subject is a `DefinedTerm` for "DRep" at `<origin>/dreps#drep` in every
+  language, defined by the lead. A DRep's own node is `<origin>/dreps/<ID>#drep`.
+- The roadmap is an `AboutPage` with its title and lead only. The browser loads the
+  project activity, so releases, changes and tasks are never described. It shows no
+  breadcrumb and publishes none.
+- The roadmap is indexed in English only, because its translations are unreviewed.
+  The route's metadata and markup use the same decision, so other languages publish
+  nothing.
+
 ## Preview and tests
 
 Preview sends a blanket `X-Robots-Tag: noindex` outside the application
@@ -337,7 +461,8 @@ decision, so Preview shows the same markup as production and can be checked ther
 
 Tests, under `frontend/`: the builder in
 `src/tests/lib/webpageStructuredData.test.ts`, DRep profiles in
-`src/tests/lib/drepStructuredData.test.ts`, entities in
+`src/tests/lib/drepStructuredData.test.ts`, their votes in
+`src/tests/lib/drepVoteStructuredData.test.ts`, entities in
 `src/tests/lib/entityStructuredData.test.ts` and `entityPages.test.ts`, groups in
 `src/tests/lib/mboStructuredData.test.ts` and `src/tests/app/mboPages.test.tsx`,
 budget proposals in `src/tests/lib/proposalStructuredData.test.ts`, surveys in
@@ -348,9 +473,14 @@ HTML in `src/tests/app/cip1694Page.test.tsx`, the constitution in
 actions in `src/tests/lib/governanceActionStructuredData.test.ts` and
 `src/tests/app/governanceActionRoutes.test.tsx`, the script escaping in
 `src/tests/components/WebpageJsonLd.test.tsx`, and the raw HTML against the
-visible page and canonical in `cypress/e2e/SEO/publicResponses.cy.ts`. Every page
+visible page and canonical in `cypress/e2e/SEO/publicResponses.cy.ts`, which also
+compares every list with its visible rows. Every page
 with a trail is rendered in `src/tests/app/breadcrumbMarkup.test.tsx`, which
-compares each published level with the visible one.
+compares each published level with the visible one, and checks the rows of each list.
+The same file compares the description of About DReps and the roadmap with the visible
+lead, and checks that the roadmap publishes nothing in the other languages.
+The tally link of a survey is not in the server HTML, so
+`src/tests/components/surveys/SurveyResults.test.tsx` compares it with the dataset.
 
 ## Requirements and contracts (#437)
 

@@ -34,11 +34,13 @@ Register on an operator machine, not in the cluster, then hand the data over as 
 1. Get a captcha token: open <https://signalcaptchas.org/registration/generate.html>, solve it,
    and copy the `signalcaptcha://…` link from **Open Signal**.
 2. Register and verify into an empty local directory, with the same image the chart uses
-   (`signalCli.image` in `chart/values.yaml`):
+   (`signalCli.image` in `chart/values.yaml`). That image has no CA certificates, so take them
+   from `signalCli.initImage`:
 
    ```sh
    mkdir -m 700 signal-data
-   alias signal='docker run --rm -it --user 1000:1000 -v "$PWD/signal-data:/var/lib/signal-cli" ghcr.io/asamk/signal-cli:0.14.11-native'
+   docker run --rm docker.io/library/alpine:3.23.2 cat /etc/ssl/certs/ca-certificates.crt > ca-certificates.crt
+   alias signal='docker run --rm -it --user 1000:1000 -v "$PWD/signal-data:/var/lib/signal-cli" -v "$PWD/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro" ghcr.io/asamk/signal-cli:0.14.11-native'
    signal --account=+15550001694 register --captcha 'signalcaptcha://…'   # add --voice if SMS cannot reach it
    signal --account=+15550001694 verify 123-456
    ```
@@ -72,11 +74,13 @@ Register on an operator machine, not in the cluster, then hand the data over as 
 ## Link the Preview device
 
 Register the number for Mainnet (steps above, backup Secret in `voltaire`), then give Preview
-its own linked device and pack that for `www-1694-signal-backup-preview` in `voltaire-preview`:
+its own linked device and pack that for `www-1694-signal-backup-preview` in `voltaire-preview`.
+Run this in the same directory, which holds `ca-certificates.crt`:
 
 ```sh
 mkdir -m 700 signal-data-preview
 docker run --rm --user 1000:1000 -v "$PWD/signal-data-preview:/var/lib/signal-cli" \
+  -v "$PWD/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro" \
   ghcr.io/asamk/signal-cli:0.14.11-native link --name '1694 preview'   # prints an sgnl:// URI and waits
 signal --account=+15550001694 addDevice --uri 'sgnl://…'               # in a second shell, on the primary data
 tar -czf signal-cli-data-preview.tar.gz -C signal-data-preview .
@@ -95,6 +99,20 @@ running or relink it.
 3. On the network's site, open notification settings with a test wallet, choose
    **Connect Signal**, send the code to the 1694 number, and watch the setup move on by
    itself. **Send a test message** must arrive. Unlink afterwards.
+
+## When Signal stops working
+
+The probe and `/api/v1/check` only show that the daemon runs, not that it can reach Signal.
+While it cannot, the **Signal replies** queue fails every run with "the daemon could not be
+reached", which raises `Www1694QueueJobsFailed`.
+
+1. Look for `Connection closed unexpectedly` that never stops, and for a `panicked` line before it:
+   `kubectl -n "$NS" logs www-1694-signal-cli-0 -c signal-cli | grep -m3 -A1 -E 'panicked|closed unexpectedly'`.
+2. After a panic the daemon does not recover by itself. Restart it; Signal keeps the messages
+   that arrive meanwhile: `kubectl -n "$NS" rollout restart sts/www-1694-signal-cli`.
+3. `No CA certificates were loaded from the system` means that the pod has no certificates at
+   `/etc/ssl/certs`. The `ca-certificates` init container puts them there, because the
+   signal-cli image has none.
 
 ## Back up the keys
 

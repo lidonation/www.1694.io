@@ -106,6 +106,7 @@ const contract = z.object({
   id: z.string(),
   currency: z.string(),
   source: proposalSource,
+  projectUrl: z.string().optional().catch(undefined),
   link: z.enum(['matched', 'stated']),
   note: z.string(),
   milestones: z
@@ -182,6 +183,7 @@ export const proposalOnchainSchema = z.object({
     .catch(undefined),
 });
 export type ProposalOnchain = z.infer<typeof proposalOnchainSchema>;
+export type ProposalContract = z.infer<typeof contract>;
 export type ProposalFigure = z.infer<typeof proposalFigure>;
 export const onchainSections = [
   'fundingSteps',

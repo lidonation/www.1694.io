@@ -194,16 +194,15 @@ with their AI drafts, as above. Weblate never edits `en.json`.
 
 **Repository to Weblate.** A push webhook on this project calls
 `https://translate.2lovelaces.com/hooks/gitlab/`. When a merge lands on
-`release/2.0.0`, Weblate pulls it within minutes; new keys arrive with their
+`dev`, Weblate pulls it within minutes; new keys arrive with their
 drafts as translated but not approved.
 
 **Weblate to repository.** The GitLab user `weblate` (Developer on this project
 only) pushes to `weblate/messages` and opens or updates one merge request into
-`release/2.0.0`. The "Squash Git commits" add-on makes one commit per language,
+`dev`. The "Squash Git commits" add-on makes one commit per language,
 with messages such as "Translate German (Weblate)". A maintainer merges after
 CI passes; the merge request goes through the same formatting, lint and message
-tests as any other. Switch the component's target branch to `main` when 2.0
-ships.
+tests as any other.
 
 **Catalog-only corrections are allowed.** Weblate writes the six catalogs, not
 `known-english.json` or `known-glossary-drift.json`. Translating tracked English
@@ -323,10 +322,15 @@ Cypress runs in one browser; cloud parallelization is not required.
 
 [#463](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/463)
 provides a manual `weblate_screenshots` job. Use **Run pipeline** for the
-protected `release/2.0.0` branch, then play the job. The job builds its own
+protected `main` branch, then play the job. The job builds its own
 frontend and is not offered on pushes or merge requests. Use it after a screen
 change. It uses fixture data, not a real wallet or
 production API. It does not deploy the site or approve translations.
+
+Run it soon after a release. The job captures `main`, but Weblate reads its
+English strings from `dev`. If `dev` has since dropped a string that a captured
+screen shows, the upload stops with `Missing English Weblate context` before it
+changes anything in Weblate. Release `dev` to `main`, then run the job again.
 
 The job captures English at 375 and 1280 px through the existing profile,
 directory, Timeline and Votes browser runners. Profile locale and wallet-message

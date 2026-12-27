@@ -2,7 +2,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
 import Page from '@/app/[locale]/dreps/[drepid]/(profile)/page';
 import TimelineLayout from '@/app/[locale]/dreps/[drepid]/(profile)/timeline/layout';
-import VotesLayout from '@/app/[locale]/dreps/[drepid]/(profile)/votes/layout';
 import DelegatorsLayout from '@/app/[locale]/dreps/[drepid]/(profile)/delegators/layout';
 
 const network = vi.hoisted(() => ({ current: 'preview' }));
@@ -43,7 +42,6 @@ it('keeps history off on Mainnet', () => {
 
 it.each([
   ['Timeline', TimelineLayout],
-  ['Votes', VotesLayout],
   ['Delegators', DelegatorsLayout],
 ])('opens the %s tab without waiting for its markup', (_, Layout) => {
   expect(

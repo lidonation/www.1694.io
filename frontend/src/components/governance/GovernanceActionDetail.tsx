@@ -4,6 +4,8 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { cx, focusRing } from '@/components/ui/classes';
+import { Link } from '@/navigation';
 import { useExternalLinks } from '@/hooks/useExternalLinks';
 import { ActionSurveys } from '@/components/surveys/ActionSurveys';
 import { useExternalLinkName } from '@/components/ui/ExternalLink';
@@ -11,6 +13,7 @@ import { handleCopyText } from '@/lib/utils';
 import { longDateValue } from '@/lib/valueFormatters';
 import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import { shownActionTitle } from '@/lib/governanceActionTitle';
+import { actionTypeHref } from '@/lib/governanceActionTypes';
 import type { ActionFrameLabels } from '@/lib/pageTrails';
 import { GovernanceActionFrame } from './GovernanceActionFrame';
 import { ActionId } from './ActionId';
@@ -64,15 +67,21 @@ export function GovernanceActionDetail({
   const submissionDate =
     longDateValue(record.submissionDate, locale) ?? t('dateUnavailable');
   const shownTitle = shownActionTitle(record);
+  const typeName =
+    record.type && reference(`type.${actionTypeKeys[record.type]}`);
   const badges = (
     <div
       className="gap-space-2 mt-space-6 flex flex-wrap items-center"
       data-action-badges
     >
-      {record.type && (
-        <Badge kind="neutral">
-          {reference(`type.${actionTypeKeys[record.type]}`)}
-        </Badge>
+      {record.type && typeName && (
+        <Link
+          href={actionTypeHref(record.type)}
+          aria-label={t('typeMeaning', { type: typeName })}
+          className={cx('rounded [&_span]:underline', focusRing)}
+        >
+          <Badge kind="neutral">{typeName}</Badge>
+        </Link>
       )}
       <Badge {...actionStatusBadges[record.status]}>
         {reference(referenceStatusLabel(record.status))}

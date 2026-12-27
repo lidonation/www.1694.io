@@ -45,7 +45,7 @@ export const surveyInvalidReasons = [
 
 export const surveyPath = (
   row: Pick<SurveyListRow, 'tx_hash' | 'survey_index'>,
-) => `/cardano-governance-surveys/${row.tx_hash}/${row.survey_index}`;
+) => `/cardano-governance-surveys/${row.tx_hash}/${row.survey_index}` as const;
 
 /** Known roles in CIP order, once each; unknown codes are left out. */
 export function surveyRoles(row: SurveyListRow) {

@@ -9,7 +9,7 @@ import ProfileNotesPage, {
 } from '@/app/[locale]/dreps/[drepid]/(profile)/notes/page';
 import { generateMetadata as profileMetadata } from '@/app/[locale]/dreps/[drepid]/(profile)/layout';
 import { generateMetadata as timelineMetadata } from '@/app/[locale]/dreps/[drepid]/(profile)/timeline/layout';
-import { generateMetadata as votesMetadata } from '@/app/[locale]/dreps/[drepid]/(profile)/votes/layout';
+import { generateMetadata as votesMetadata } from '@/app/[locale]/dreps/[drepid]/(profile)/votes/page';
 import { generateMetadata as delegatorsMetadata } from '@/app/[locale]/dreps/[drepid]/(profile)/delegators/layout';
 import { ComingLater } from '@/components/layout/ComingLater';
 import type { PublicDRepResult } from '@/services/requests/getPublicDRep';

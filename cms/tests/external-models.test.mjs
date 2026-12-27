@@ -125,3 +125,11 @@ test('an unreachable app database answers 503 without leaking details', async ()
   await assert.rejects(offchain.readOffchain(config, 'sources', {}),
     (error) => code(error) === 'external_db_unavailable' && error.status === 503 && !/127\.0\.0\.1|ECONNREFUSED/.test(error.message));
 });
+
+test('a missing grant is reported as a permission problem, not an outage', () => {
+  const denied = offchain.databaseError(Object.assign(new Error('permission denied for table note'), { code: '42501' }));
+  assert.equal(denied.code, 'external_db_denied');
+  assert.equal(denied.status, 503);
+  assert.match(denied.message, /^Permission denied/);
+  assert.equal(offchain.databaseError(new Error('ECONNREFUSED')).code, 'external_db_unavailable');
+});

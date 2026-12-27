@@ -9,6 +9,11 @@ import {
 } from './cip1694/history';
 import { CIP_NAME, CIP_SOURCE } from './cip1694/markdown';
 import type { CipReaderState } from './cip1694/types';
+import {
+  actionTypeHref,
+  actionTypesPath,
+  type ActionTypeDefinition,
+} from './governanceActionTypes';
 import { listSearchParam } from './listSearch';
 import {
   publicCanonical,
@@ -31,7 +36,7 @@ export type PageGraph = {
 
 type PageGraphInput = {
   /** A more specific page type, when the page is one. */
-  type?: 'WebPage' | 'ProfilePage';
+  type?: 'WebPage' | 'ProfilePage' | 'AboutPage' | 'CollectionPage';
   locale: Locale;
   path: PublicMetadataPath;
   /** The query of the canonical address, when the route publishes one. */
@@ -40,6 +45,8 @@ type PageGraphInput = {
   indexable: boolean;
   /** The page title the visitor sees; null when it is only a placeholder. */
   name: string | null;
+  /** The lead text the visitor reads below the title. */
+  description?: string;
   /** Language of the content, not of the interface; null when unknown. */
   inLanguage: string | null;
   /**
@@ -56,6 +63,8 @@ type PageGraphInput = {
    * missing or its identity is not verified, and publishes nothing.
    */
   mainEntity: GraphNode | 'none' | null | undefined;
+  /** Nodes that point at the subject themselves; null for one it does not have. */
+  related?: readonly (GraphNode | null)[];
 };
 
 function knownFields(node: GraphNode): GraphNode {
@@ -124,23 +133,26 @@ export function pageGraph({
   query,
   indexable,
   name,
+  description,
   inLanguage,
   publisher,
   isPartOf,
   trail,
   mainEntity,
+  related = [],
 }: PageGraphInput): PageGraph | null {
   if (!indexable || !mainEntity) return null;
   const canonical = publicCanonical(locale, path, query);
   const breadcrumb = trail && breadcrumbs(locale, canonical, trail);
   const subject = mainEntity === 'none' ? undefined : mainEntity;
   const reference = (node?: GraphNode) => node && { '@id': node['@id'] };
-  const nodes: (GraphNode | undefined)[] = [
+  const nodes: (GraphNode | null | undefined)[] = [
     {
       '@type': type,
       '@id': canonical,
       url: canonical,
       name,
+      description,
       inLanguage,
       publisher: reference(publisher),
       isPartOf: reference(isPartOf),
@@ -152,11 +164,52 @@ export function pageGraph({
     isPartOf,
     breadcrumb,
     subject,
+    ...related,
   ];
   return {
     '@context': 'https://schema.org',
-    '@graph': nodes.filter((node) => node !== undefined).map(knownFields),
+    '@graph': nodes.filter((node) => !!node).map(knownFields),
   };
+}
+
+/** One row of a list: the name it shows and its page's address below the locale. */
+export type ListedPage = {
+  /** Left out when the row shows only a placeholder or an unverified name. */
+  name?: string | null;
+  path: `/${string}`;
+};
+
+/**
+ * The markup of a list page: the rows in the server HTML, in the order shown.
+ * An unread list and an empty one publish nothing.
+ */
+export function listGraph({
+  items,
+  ...page
+}: Omit<PageGraphInput, 'type' | 'mainEntity'> & {
+  items: readonly ListedPage[] | null | undefined;
+}): PageGraph | null {
+  const { locale, path, query } = page;
+  const home = publicCanonical(locale, '/');
+  return pageGraph({
+    ...page,
+    type: 'CollectionPage',
+    mainEntity: items?.length
+      ? {
+          '@type': 'ItemList',
+          '@id': `${publicCanonical(locale, path, query)}#list`,
+          itemListElement: items.map((item, index) => {
+            const name = item.name?.trim();
+            return {
+              '@type': 'ListItem',
+              position: index + 1,
+              ...(name && { name }),
+              url: `${home}${item.path}`,
+            };
+          }),
+        }
+      : null,
+  });
 }
 
 /** The organisation that publishes 1694.io, also named in the footer. */
@@ -198,16 +251,98 @@ export function homeData(locale: Locale, title: string) {
 
 export function aboutDrepsData(
   locale: Locale,
-  labels: { home: string; learn: string; title: string },
+  labels: { home: string; learn: string; title: string; lead: string },
 ) {
   return pageGraph({
     locale,
     path: '/dreps',
     indexable: true,
     name: labels.title,
+    description: labels.lead,
     inLanguage: locale,
     publisher: sitePublisher,
     trail: learnTrail(labels.home, labels.learn, labels.title),
+    mainEntity: {
+      '@type': 'DefinedTerm',
+      '@id': `${publicOrigin()}/dreps#drep`,
+      name: 'DRep',
+      // The lead is the page's definition of a DRep.
+      description: labels.lead,
+    },
+  });
+}
+
+/** One `@id` per type of governance action, the same in every language. */
+export const actionTypeNodeId = (type: ActionTypeDefinition['type']) =>
+  `${publicOrigin()}${actionTypeHref(type)}`;
+
+export function actionTypesData(
+  locale: Locale,
+  indexable: boolean,
+  labels: { home: string; learn: string; title: string; lead: string },
+  definitions: readonly ActionTypeDefinition[],
+) {
+  const canonical = publicCanonical(locale, actionTypesPath);
+  return pageGraph({
+    locale,
+    path: actionTypesPath,
+    indexable,
+    name: labels.title,
+    description: labels.lead,
+    inLanguage: locale,
+    publisher: sitePublisher,
+    trail: learnTrail(labels.home, labels.learn, labels.title),
+    mainEntity: {
+      '@type': 'CategoryCodeSet',
+      '@id': `${publicOrigin()}${actionTypesPath}#types`,
+      name: labels.title,
+      hasCategoryCode: definitions.map(
+        ({ type, name, what, votes, effect }) => ({
+          '@type': 'CategoryCode',
+          '@id': actionTypeNodeId(type),
+          name,
+          description: `${what} ${votes} ${effect}`,
+          url: `${canonical}#${type}`,
+        }),
+      ),
+    },
+  });
+}
+
+/** The tools are left out: their descriptions are written for the agent. */
+export function agentsPageData(
+  locale: Locale,
+  indexable: boolean,
+  labels: { home: string; learn: string; title: string; lead: string },
+) {
+  return pageGraph({
+    locale,
+    path: '/learn/ai-agents',
+    indexable,
+    name: labels.title,
+    description: labels.lead,
+    inLanguage: locale,
+    publisher: sitePublisher,
+    trail: learnTrail(labels.home, labels.learn, labels.title),
+    mainEntity: 'none',
+  });
+}
+
+/** The project activity is left out: the browser loads it after the page. */
+export function roadmapData(
+  locale: Locale,
+  indexable: boolean,
+  labels: { title: string; lead: string },
+) {
+  return pageGraph({
+    type: 'AboutPage',
+    locale,
+    path: '/roadmap',
+    indexable,
+    name: labels.title,
+    description: labels.lead,
+    inLanguage: locale,
+    publisher: sitePublisher,
     mainEntity: 'none',
   });
 }

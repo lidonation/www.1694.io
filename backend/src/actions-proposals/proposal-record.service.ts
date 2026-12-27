@@ -21,6 +21,7 @@ import {
 } from '../funding-groups/cycle-mandate.service';
 import { ProposalsService } from '../proposals/proposals.service';
 import { proposalListSchema } from './proposal-list.contract';
+import { sundaeProjectUrl } from './sundae-project-url';
 import type {
   ContractSnapshot,
   ProposalDetailInput,
@@ -295,6 +296,10 @@ export class ProposalRecordService {
       distributionTransaction: row.distributionTransaction,
       distribution: {
         ...distribution,
+        contracts: distribution.contracts.map((contract) => ({
+          ...contract,
+          projectUrl: sundaeProjectUrl(contract),
+        })),
         noMatchedContract:
           detail?.noMatchedContract ??
           missing('Unmatched contract balance has not been imported.'),

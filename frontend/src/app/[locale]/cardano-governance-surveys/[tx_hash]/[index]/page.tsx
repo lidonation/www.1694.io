@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { cache, Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
-import { surveySubject } from '@/lib/surveyStructuredData';
+import { surveyDataset, surveySubject } from '@/lib/surveyStructuredData';
 import { pageGraph } from '@/lib/webpageStructuredData';
 import { sectionTrail } from '@/lib/pageTrails';
 import { SurveyPage } from '@/components/surveys/SurveyPage';
@@ -121,6 +121,12 @@ async function SurveyDetail({
           // Written by whoever asked, in a language we do not know.
           inLanguage: null,
           mainEntity: surveySubject(survey, presentation),
+          related: [
+            surveyDataset(survey, presentation, (title) => ({
+              name: t('datasetName', { title }),
+              description: t('datasetDescription', { title }),
+            })),
+          ],
           trail: sectionTrail(t('home'), t('survey')),
         })}
       />
