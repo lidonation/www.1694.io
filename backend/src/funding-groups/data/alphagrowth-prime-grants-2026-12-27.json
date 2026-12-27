@@ -1,0 +1,2512 @@
+{
+ "readAt": "2026-12-27",
+ "group": "alphagrowth",
+ "cycles": [
+  {
+   "groupSlug": "alphagrowth",
+   "slug": "cardano-prime-grants",
+   "label": "Cardano PRIME ecosystem grants",
+   "position": 2,
+   "round": "grant",
+   "state": "ongoing",
+   "startDate": "2026-08-17",
+   "endDate": "2026-12-27",
+   "dateMeaning": "Treasury withdrawal approved on chain to the date this record was read.",
+   "stale": false,
+   "steps": [
+    {
+     "position": 1,
+     "key": "call",
+     "label": "Call or RFP published",
+     "where": "off-chain",
+     "detail": "AlphaGrowth takes applications and approaches builders directly."
+    },
+    {
+     "position": 2,
+     "key": "awarded",
+     "label": "Grant awarded",
+     "where": "off-chain",
+     "detail": "The Operating Group approves the grant by vote."
+    },
+    {
+     "position": 3,
+     "key": "delivering",
+     "label": "Delivering milestones",
+     "where": "off-chain",
+     "detail": "The first payment is made and the grantee starts work."
+    },
+    {
+     "position": 4,
+     "key": "complete",
+     "label": "Complete",
+     "where": "off-chain",
+     "detail": "The source reports the grant as complete."
+    }
+   ],
+   "pollThreshold": null,
+   "mandateActionId": null,
+   "actions": [],
+   "sources": [
+    {
+     "key": "report",
+     "label": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+     "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+     "readAt": "2026-12-27",
+     "parts": [
+      "grants",
+      "figures",
+      "status"
+     ]
+    },
+    {
+     "key": "wave-1",
+     "label": "DRep Council: Cardano PRIME OG, First Wave Grants",
+     "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=568b5bc2-e7ec-4b73-9956-3228e266a7df",
+     "readAt": "2026-12-27",
+     "parts": [
+      "votes",
+      "scope"
+     ]
+    },
+    {
+     "key": "wave-2",
+     "label": "DRep Council: Cardano PRIME OG, Second Wave Grants",
+     "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=24dd5c62-41fa-44dc-a075-06c09e59f1b1",
+     "readAt": "2026-12-27",
+     "parts": [
+      "votes",
+      "scope"
+     ]
+    },
+    {
+     "key": "wave-3",
+     "label": "DRep Council: Cardano PRIME OG, Third Wave Grants",
+     "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a",
+     "readAt": "2026-12-27",
+     "parts": [
+      "votes",
+      "scope"
+     ]
+    },
+    {
+     "key": "wave-4",
+     "label": "DRep Council: Cardano PRIME OG, Fourth Wave Grants",
+     "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=eeea7ec0-1688-4e12-95c8-297659e17fa5",
+     "readAt": "2026-12-27",
+     "parts": [
+      "votes",
+      "scope"
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "path": "proposalList",
+     "mark": "reported",
+     "sources": [
+      "report",
+      "wave-1",
+      "wave-2",
+      "wave-3",
+      "wave-4"
+     ],
+     "note": "25 approved grants from the quarterly report, plus Liqwid V3, which passed its vote but is not in that list. The first-wave item for a joint audit deal with TxPipe and Midgard Labs is left out because each firm has its own row."
+    },
+    {
+     "path": "dates",
+     "mark": "reported",
+     "sources": [
+      "report"
+     ],
+     "note": "Treasury withdrawal approved on chain to the date this record was read."
+    }
+   ],
+   "reportedFigures": [
+    {
+     "metric": "awards_count",
+     "sourceName": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+     "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+     "value": "25 grants to 23 teams",
+     "readAt": "2026-12-27",
+     "mark": "reported",
+     "note": "Approved in five waves by December 3, 2026."
+    },
+    {
+     "metric": "grants_committed",
+     "sourceName": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+     "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+     "value": "$5,255,000",
+     "readAt": "2026-12-27",
+     "mark": "reported",
+     "note": "Committed to approved grants. Grants are capped and paid by milestone."
+    },
+    {
+     "metric": "distributed_ada",
+     "sourceName": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+     "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+     "value": "$1,446,167",
+     "readAt": "2026-12-27",
+     "mark": "reported",
+     "note": "Paid from September to November 2026, including $72,500 for a first-wave item that did not go forward."
+    }
+   ],
+   "proposalList": {
+    "readAt": "2026-12-27",
+    "rows": [
+     {
+      "id": "cardano-prime-indigo-prime",
+      "kind": "grant",
+      "title": "Indigo Prime: CDP upgrade",
+      "vendor": {
+       "value": "Indigo Foundation",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, First Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=568b5bc2-e7ec-4b73-9956-3228e266a7df",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded",
+       "delivering"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 1"
+       ],
+       "state": [
+        "in-progress"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 1",
+       "grantee": "Indigo Foundation",
+       "country": null,
+       "deliverable": "Upgrade of Indigo's collateralised debt positions",
+       "scope": "Interest modes set per position, multisig ownership, permissions for each action, redistribution of bad debt, a higher collateral limit and modular contracts that follow the Cardano vault standard. Gaps in the PRIME ecosystem audit that it answers: 2.5, 2.10.",
+       "status": {
+        "text": "Kickoff paid; in build",
+        "state": "in-progress"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "Build complete on chain (planned for February 2027)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        },
+        {
+         "id": "m2",
+         "label": "Live on mainnet (planned for March 2027 or later)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, first wave, closed 2026-10-31: 5 yes, 1 no, 0 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=568b5bc2-e7ec-4b73-9956-3228e266a7df"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-steer-vault-standard",
+      "kind": "grant",
+      "title": "Steer Protocol: Vault standard",
+      "vendor": {
+       "value": "Steer Labs Inc.",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, First Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=568b5bc2-e7ec-4b73-9956-3228e266a7df",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded",
+       "delivering"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 1"
+       ],
+       "state": [
+        "in-progress"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 1",
+       "grantee": "Steer Labs Inc.",
+       "country": null,
+       "deliverable": "A tokenised vault standard for Cardano",
+       "scope": "Version 1.0 of the specification and security model, a reference implementation, a conformance suite, reference integrations and developer documentation, governed by a working group from the ecosystem. Gaps in the PRIME ecosystem audit that it answers: 2.5.",
+       "status": {
+        "text": "On preprod; audit next",
+        "state": "in-progress"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "Running on preprod",
+         "state": "delivered",
+         "evidence": [
+          "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje"
+         ],
+         "date": null
+        },
+        {
+         "id": "m2",
+         "label": "Security audit (planned to start in December 2026)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, first wave, closed 2026-10-31: 5 yes, 1 no, 0 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=568b5bc2-e7ec-4b73-9956-3228e266a7df"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-steer-liquidity-manager",
+      "kind": "grant",
+      "title": "Steer Protocol: Automated liquidity manager",
+      "vendor": {
+       "value": "Steer Labs Inc.",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, First Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=568b5bc2-e7ec-4b73-9956-3228e266a7df",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded",
+       "delivering"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 1"
+       ],
+       "state": [
+        "in-progress"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 1",
+       "grantee": "Steer Labs Inc.",
+       "country": null,
+       "deliverable": "Automated management of concentrated-liquidity positions",
+       "scope": "Vault contracts, a strategy builder and automated execution, an integration with SundaeSwap V4, and an SDK and API, with the first agreed markets live on mainnet. Gaps in the PRIME ecosystem audit that it answers: 2.8.",
+       "status": {
+        "text": "On preprod; audit next",
+        "state": "in-progress"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "Running on preprod",
+         "state": "delivered",
+         "evidence": [
+          "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje"
+         ],
+         "date": null
+        },
+        {
+         "id": "m2",
+         "label": "Security audit (planned to start in December 2026)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        },
+        {
+         "id": "m3",
+         "label": "Live on mainnet (planned for March 2027 or later)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, first wave, closed 2026-10-31: 4 yes, 1 no, 0 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=568b5bc2-e7ec-4b73-9956-3228e266a7df"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-steer-rehypothecation",
+      "kind": "grant",
+      "title": "Steer Protocol: Rehypothecation framework",
+      "vendor": {
+       "value": "Steer Labs Inc.",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, First Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=568b5bc2-e7ec-4b73-9956-3228e266a7df",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded",
+       "delivering"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 1"
+       ],
+       "state": [
+        "in-progress"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 1",
+       "grantee": "Steer Labs Inc.",
+       "country": null,
+       "deliverable": "A shared framework that puts idle lending capital to work as liquidity",
+       "scope": "Reusable hook interfaces and contract templates, adapters for lending protocols and exchanges, transaction services and SDKs, with one lending-to-exchange integration live on mainnet. Gaps in the PRIME ecosystem audit that it answers: 2.10, 2.4.",
+       "status": {
+        "text": "First milestone paid",
+        "state": "in-progress"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "First milestone",
+         "state": "delivered",
+         "evidence": [
+          "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje"
+         ],
+         "date": null
+        },
+        {
+         "id": "m2",
+         "label": "Integration live (planned for March 2027 or later)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, first wave, closed 2026-10-31: 5 yes, 1 no, 0 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=568b5bc2-e7ec-4b73-9956-3228e266a7df"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-midgard-audits",
+      "kind": "grant",
+      "title": "Midgard Labs: Bulk smart-contract audits",
+      "vendor": {
+       "value": "Midgard Labs, Inc.",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, First Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=568b5bc2-e7ec-4b73-9956-3228e266a7df",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded",
+       "delivering"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 1"
+       ],
+       "state": [
+        "in-progress"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 1",
+       "grantee": "Midgard Labs, Inc.",
+       "country": null,
+       "deliverable": "Security audits for PRIME grantees",
+       "scope": "For each audit: a findings report ranked by severity, guidance on fixes, one round of verification and a summary briefing. AlphaGrowth buys audits in bulk so that grantees don't each have to find an auditor. Gaps in the PRIME ecosystem audit that it answers: B4 (security).",
+       "status": {
+        "text": "First audits paid; three more starting",
+        "state": "in-progress"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "First audits paid",
+         "state": "delivered",
+         "evidence": [
+          "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje"
+         ],
+         "date": null
+        },
+        {
+         "id": "m2",
+         "label": "Three more audits",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, first wave, closed 2026-10-31: 4 yes, 1 no, 1 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=568b5bc2-e7ec-4b73-9956-3228e266a7df"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-txpipe-audits",
+      "kind": "grant",
+      "title": "TxPipe: Smart-contract audits",
+      "vendor": {
+       "value": "TxPipe",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, First Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=568b5bc2-e7ec-4b73-9956-3228e266a7df",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 1"
+       ],
+       "state": [
+        "awarded"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 1",
+       "grantee": "TxPipe",
+       "country": null,
+       "deliverable": "Security audits for PRIME grantees",
+       "scope": "Audits ordered one at a time in four sizes, with design review before an audit and continuous review after it. Each produces a findings report ranked by severity, a public summary and a one-page assurance summary. Gaps in the PRIME ecosystem audit that it answers: B4 (security).",
+       "status": {
+        "text": "Audits being scoped",
+        "state": "awarded"
+       },
+       "milestones": [],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, first wave, closed 2026-10-31: 5 yes, 1 no, 0 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=568b5bc2-e7ec-4b73-9956-3228e266a7df"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-sundae-newdex",
+      "kind": "grant",
+      "title": "Sundae Labs: Concentrated-liquidity exchange",
+      "vendor": {
+       "value": "Sundae Labs",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, Second Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=24dd5c62-41fa-44dc-a075-06c09e59f1b1",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded",
+       "delivering"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 2"
+       ],
+       "state": [
+        "in-progress"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 2",
+       "grantee": "Sundae Labs",
+       "country": null,
+       "deliverable": "A concentrated-liquidity exchange with five launch pools",
+       "scope": "A new exchange under the working name NewDEX, built on Sundae's existing contracts, SDK and architecture. It covers a token model, launch branding and its own legal entity, with agreed contracts, SDK interfaces and integration documentation released as open source. Gaps in the PRIME ecosystem audit that it answers: 2.7.",
+       "status": {
+        "text": "Kickoff paid",
+        "state": "in-progress"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "Live on mainnet (planned for March 2027 or later)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, second wave, closed 2026-11-04: 5 yes, 1 no, 0 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=24dd5c62-41fa-44dc-a075-06c09e59f1b1"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-dial-invoicing",
+      "kind": "grant",
+      "title": "Dial: Programmable invoicing",
+      "vendor": {
+       "value": "Dial",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, Second Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=24dd5c62-41fa-44dc-a075-06c09e59f1b1",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded",
+       "delivering"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 2"
+       ],
+       "state": [
+        "in-progress"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 2",
+       "grantee": "Dial",
+       "country": null,
+       "deliverable": "An open standard for invoices and escrow on Cardano",
+       "scope": "An open-source invoice specification, validators that run escrow, milestones and conditional settlement, and SDKs and wallet APIs. The grant also turns phone numbers into Cardano wallets. Gaps in the PRIME ecosystem audit that it answers: 2.2, 2.20, 2.25, 2.26.",
+       "status": {
+        "text": "Milestones 1 and 2 paid",
+        "state": "in-progress"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "Milestone 1",
+         "state": "delivered",
+         "evidence": [
+          "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje"
+         ],
+         "date": null
+        },
+        {
+         "id": "m2",
+         "label": "Milestone 2",
+         "state": "delivered",
+         "evidence": [
+          "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje"
+         ],
+         "date": null
+        },
+        {
+         "id": "m3",
+         "label": "Invoice standard on mainnet (planned for February 2027)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, second wave, closed 2026-11-04: 5 yes, 1 no, 0 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=24dd5c62-41fa-44dc-a075-06c09e59f1b1"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-rebond-bonds",
+      "kind": "grant",
+      "title": "ReBond: Tokenised reinsurance bonds",
+      "vendor": {
+       "value": "ReBond",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, Second Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=24dd5c62-41fa-44dc-a075-06c09e59f1b1",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded",
+       "delivering"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 2"
+       ],
+       "state": [
+        "in-progress"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 2",
+       "grantee": "ReBond",
+       "country": null,
+       "deliverable": "A platform that issues fixed-rate bonds and settles claims",
+       "scope": "Bond vaults that mint an NFT for each position, validators for settlement and claims, a registry controlled by multisig, escrow for secondary trading and confidential data held with Midnight. The first bond is backed by insurance premiums; the ballot names a $15 million Excel Health book. Gaps in the PRIME ecosystem audit that it answers: 2.16, 2.17.",
+       "status": {
+        "text": "Testnet milestone verified",
+        "state": "in-progress"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "Testnet milestone",
+         "state": "delivered",
+         "evidence": [
+          "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje"
+         ],
+         "date": null
+        },
+        {
+         "id": "m2",
+         "label": "First bond, after its audit (planned for March 2027 or later)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, second wave, closed 2026-11-04: 5 yes, 1 no, 0 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=24dd5c62-41fa-44dc-a075-06c09e59f1b1"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-via-labs-anytoany",
+      "kind": "grant",
+      "title": "VIA Labs: AnyToAny bridge and aggregator",
+      "vendor": {
+       "value": "VIA Labs",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, Second Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=24dd5c62-41fa-44dc-a075-06c09e59f1b1",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded",
+       "delivering"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 2"
+       ],
+       "state": [
+        "in-progress"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 2",
+       "grantee": "VIA Labs",
+       "country": null,
+       "deliverable": "One route for bridging and swapping between EVM chains, exchanges and Cardano",
+       "scope": "A bridge, swap and route aggregator that connects EVM chains supporting Circle's CCTP, exchanges and Cardano through Circle xReserve and fast-routing vaults, with a front end and developer documentation. Gaps in the PRIME ecosystem audit that it answers: 2.1.",
+       "status": {
+        "text": "Kickoff paid",
+        "state": "in-progress"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "First stage on mainnet (planned for December 2026)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, second wave, closed 2026-11-04: 5 yes, 1 no, 0 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=24dd5c62-41fa-44dc-a075-06c09e59f1b1"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-wayup-equity",
+      "kind": "grant",
+      "title": "WayUp: Fractional equity standard",
+      "vendor": {
+       "value": "Anvil Development Agency, Inc.",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, Third Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded",
+       "delivering"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 3"
+       ],
+       "state": [
+        "in-progress"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 3",
+       "grantee": "Anvil Development Agency, Inc.",
+       "country": null,
+       "deliverable": "An open standard for fractional company shares, with the first raises on WayUp",
+       "scope": "A specification and audited reference implementation built on CIP-68 and CIP-113, contracts for offering escrow and distributions, screens for investors and issuers, CIP-113 support in a Cardano wallet, US legal groundwork, and issuance by partners through the Anvil API. Gaps in the PRIME ecosystem audit that it answers: 2.16, 2.18.",
+       "status": {
+        "text": "Kickoff paid; securities counsel engaged",
+        "state": "in-progress"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "Equity standard published (planned for February 2027)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        },
+        {
+         "id": "m2",
+         "label": "First company raises (planned for March 2027 or later)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, third wave, closed 2026-11-18: 5 yes, 0 no, 1 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-concredo-lending",
+      "kind": "grant",
+      "title": "Concredo: DRep-vault lending",
+      "vendor": {
+       "value": "Awen LLC",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, Third Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded",
+       "delivering"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 3"
+       ],
+       "state": [
+        "in-progress"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 3",
+       "grantee": "Awen LLC",
+       "country": null,
+       "deliverable": "Lending where the collateral stays staked and keeps its DRep vote",
+       "scope": "One vault for each DRep, two lending markets (stablecoins against ada, and ada against stablecoins), a revenue share for DReps who curate a vault, guarded price feeds and the app. Gaps in the PRIME ecosystem audit that it answers: 2.10.",
+       "status": {
+        "text": "First payment made; public testnet live",
+        "state": "in-progress"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "Public testnet",
+         "state": "delivered",
+         "evidence": [
+          "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje"
+         ],
+         "date": null
+        },
+        {
+         "id": "m2",
+         "label": "Capped alpha on mainnet (planned for March 2027 or later)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, third wave, closed 2026-11-18: 5 yes, 0 no, 1 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-outbid-launchpad",
+      "kind": "grant",
+      "title": "Outbid: Token launchpad",
+      "vendor": {
+       "value": "Hivault Inc.",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, Third Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded",
+       "delivering"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 3"
+       ],
+       "state": [
+        "in-progress"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 3",
+       "grantee": "Hivault Inc.",
+       "country": null,
+       "deliverable": "An open-source launchpad that other sites can run under their own brand",
+       "scope": "Ticketed rounds with stepped prices, bids on the remainder, vesting, a white-label version for a first partner, a route for meme coins, a hook that gives an exchange first access, and reporting on bids and proceeds. Gaps in the PRIME ecosystem audit that it answers: 2.19.",
+       "status": {
+        "text": "Kickoff paid",
+        "state": "in-progress"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "Live on mainnet (planned for February 2027)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, third wave, closed 2026-11-18: 5 yes, 0 no, 1 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-aegis-cover",
+      "kind": "grant",
+      "title": "Aegis: Parametric cover",
+      "vendor": {
+       "value": "Flux Point Studios",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, Third Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded",
+       "delivering"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 3"
+       ],
+       "state": [
+        "in-progress"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 3",
+       "grantee": "Flux Point Studios",
+       "country": null,
+       "deliverable": "Cover that pays out automatically on a stablecoin depeg or a liquidation",
+       "scope": "Depeg cover sold together with a swap, liquidation cover for lending and CDP protocols, an underwriting book shared by several underwriters with an on-chain fee split, and a public metrics dashboard. Gaps in the PRIME ecosystem audit that it answers: 2.17.",
+       "status": {
+        "text": "Kickoff paid; milestone 2 under review",
+        "state": "in-progress"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "Milestone 2, on testnet",
+         "state": "in-review",
+         "evidence": [
+          "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje"
+         ],
+         "date": null
+        },
+        {
+         "id": "m2",
+         "label": "Cover on mainnet (planned for January 2027)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, third wave, closed 2026-11-18: 6 yes, 0 no, 0 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-deploi-private-credit",
+      "kind": "grant",
+      "title": "Deploi: Private-credit issuance",
+      "vendor": {
+       "value": "Deploi, Inc.",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, Third Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded",
+       "delivering"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 3"
+       ],
+       "state": [
+        "in-progress"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 3",
+       "grantee": "Deploi, Inc.",
+       "country": null,
+       "deliverable": "Legal, compliance and trading infrastructure for private credit on Cardano",
+       "scope": "Legal opinions for issuing digital debt notes, one year of on-chain compliance and business checks for investors, and secondary-market infrastructure with price feeds, an API and a market-maker integration. Gaps in the PRIME ecosystem audit that it answers: 2.16.",
+       "status": {
+        "text": "Kickoff paid; first audit under way",
+        "state": "in-progress"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "First issuances (planned for January 2027)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        },
+        {
+         "id": "m2",
+         "label": "Secondary market (planned for March 2027 or later)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, third wave, closed 2026-11-18: 5 yes, 0 no, 1 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-clarity-shareholder-governance",
+      "kind": "grant",
+      "title": "Clarity: Shareholder governance for WayUp",
+      "vendor": {
+       "value": "Clear Contracts, Inc.",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, Third Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded",
+       "delivering"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 3"
+       ],
+       "state": [
+        "in-progress"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 3",
+       "grantee": "Clear Contracts, Inc.",
+       "country": null,
+       "deliverable": "Voting for shareholders of companies that raise through WayUp",
+       "scope": "A governance space created for each company when its shares are minted, proposals and polls weighted by shares held, voting from the company's WayUp page, a versioned API for results, and support through the first shareholder vote on mainnet. Gaps in the PRIME ecosystem audit that it answers: 2.16.",
+       "status": {
+        "text": "Kickoff paid",
+        "state": "in-progress"
+       },
+       "milestones": [],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, third wave, closed 2026-11-18: 5 yes, 0 no, 1 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-gatewayz-vault",
+      "kind": "grant",
+      "title": "Gatewayz: AI inference vault",
+      "vendor": {
+       "value": "Gatewayz",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, Third Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 3"
+       ],
+       "state": [
+        "awarded"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 3",
+       "grantee": "Gatewayz",
+       "country": null,
+       "deliverable": "A vault that turns staking yield into credits for AI inference",
+       "scope": "Staking delegated to Gatewayz pools, receipts issued under CIP-68, yield routed into DeFi applications, an open-source ledger that mints inference credits as a native token, at least three design partners, and a free tier with a public verification page. Gaps in the PRIME ecosystem audit that it answers: 2.20, 2.24.",
+       "status": {
+        "text": "Kickoff payment requested",
+        "state": "awarded"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "Vault launch (planned for February 2027)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, third wave, closed 2026-11-18: 6 yes, 0 no, 0 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-merkl-incentives",
+      "kind": "grant",
+      "title": "Merkl: Incentive campaigns on Cardano",
+      "vendor": {
+       "value": "Angle Labs, Inc.",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, Third Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 3"
+       ],
+       "state": [
+        "awarded"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 3",
+       "grantee": "Angle Labs, Inc.",
+       "country": null,
+       "deliverable": "A campaign engine that pays rewards for measured on-chain activity",
+       "scope": "A Cardano indexer rebuilt for eUTxO that tracks token holdings and DeFi positions, campaigns with fixed or capped returns, Cardano listings in the Merkl app and API, weekly payouts and a report for each campaign. Gaps in the PRIME ecosystem audit that it answers: 2.3.",
+       "status": {
+        "text": "Agreement signed; kickoff payment queued",
+        "state": "awarded"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "Full implementation begins (planned for January 2027)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        },
+        {
+         "id": "m2",
+         "label": "First incentive campaigns (planned for March 2027)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, third wave, closed 2026-11-18: 5 yes, 0 no, 1 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-aira-wallet",
+      "kind": "grant",
+      "title": "AIRA: Municipal points wallet for Japan",
+      "vendor": {
+       "value": "AIRA (SIPO and Hinson Wong)",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, Third Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 3"
+       ],
+       "state": [
+        "awarded"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 3",
+       "grantee": "AIRA (SIPO and Hinson Wong)",
+       "country": null,
+       "deliverable": "A self-custody wallet for municipal points and stablecoins in Japan",
+       "scope": "A wallet on Cardano mainnet that supports CIP-113 balances, a prototype points and customer system, a points-conversion flow designed with Symons and taken through regulatory review, and talks with municipalities. Gaps in the PRIME ecosystem audit that it answers: 2.2, 2.27.",
+       "status": {
+        "text": "Agreement signed; onboarding",
+        "state": "awarded"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "Wallet on testnet (planned for March 2027 or later)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, third wave, closed 2026-11-18: 6 yes, 0 no, 0 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-cardanians-community",
+      "kind": "grant",
+      "title": "Cardanians: Community campaigns",
+      "vendor": {
+       "value": "Cardanians s.r.o.",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, Third Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 3"
+       ],
+       "state": [
+        "awarded"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 3",
+       "grantee": "Cardanians s.r.o.",
+       "country": null,
+       "deliverable": "Twelve months of measured community campaigns for PRIME protocols",
+       "scope": "Campaigns, explainers, live question sessions and guides sent through tracked links, on-chain measurement of what the linked wallets do, and a report on each protocol every quarter. Gaps in the PRIME ecosystem audit that it answers: 2.3.",
+       "status": {
+        "text": "Agreement in negotiation",
+        "state": "awarded"
+       },
+       "milestones": [],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, third wave, closed 2026-11-18: 6 yes, 0 no, 0 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-lava-lada",
+      "kind": "grant",
+      "title": "Lava: L-ADA liquid staking",
+      "vendor": {
+       "value": "Lava",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, Fourth Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=eeea7ec0-1688-4e12-95c8-297659e17fa5",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded",
+       "delivering"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 4"
+       ],
+       "state": [
+        "in-progress"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 4",
+       "grantee": "Lava",
+       "country": null,
+       "deliverable": "Launch and first year of operation of the L-ADA liquid staking token",
+       "scope": "L-ADA live on mainnet and usable as liquidity and collateral on exchanges, lending protocols and yield-splitting products, followed by a wider Earn section and a looping product within three months of launch. Gaps in the PRIME ecosystem audit that it answers: 2.10, 2.24.",
+       "status": {
+        "text": "Kickoff paid; on testnet, re-audit starting",
+        "state": "in-progress"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "Running on testnet",
+         "state": "delivered",
+         "evidence": [
+          "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje"
+         ],
+         "date": null
+        },
+        {
+         "id": "m2",
+         "label": "L-ADA on mainnet (planned for December 2026)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, fourth wave, closed 2026-11-25: 5 yes, 0 no, 0 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=eeea7ec0-1688-4e12-95c8-297659e17fa5"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-crypto-crow-content",
+      "kind": "grant",
+      "title": "Crypto Crow: Content partnership",
+      "vendor": {
+       "value": "Crypto Crow (Jason Appleton)",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, Fourth Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=eeea7ec0-1688-4e12-95c8-297659e17fa5",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded",
+       "delivering"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 4"
+       ],
+       "state": [
+        "in-progress"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 4",
+       "grantee": "Crypto Crow (Jason Appleton)",
+       "country": null,
+       "deliverable": "Six months of video coverage of PRIME builders and launches",
+       "scope": "Live interviews with guests proposed by PRIME, regular news updates and coverage in daily live streams on the Crypto Crow YouTube channel. Gaps in the PRIME ecosystem audit that it answers: 2.3.",
+       "status": {
+        "text": "First payment made; first livestream done",
+        "state": "in-progress"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "First livestream",
+         "state": "delivered",
+         "evidence": [
+          "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje"
+         ],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, fourth wave, closed 2026-11-25: 6 yes, 0 no, 0 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=eeea7ec0-1688-4e12-95c8-297659e17fa5"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-dia-price-feeds",
+      "kind": "grant",
+      "title": "DIA: Priority oracle support",
+      "vendor": {
+       "value": "DIA e.V.",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, Fourth Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=eeea7ec0-1688-4e12-95c8-297659e17fa5",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 4"
+       ],
+       "state": [
+        "awarded"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 4",
+       "grantee": "DIA e.V.",
+       "country": null,
+       "deliverable": "A second independent source of prices for PRIME protocols",
+       "scope": "Priority onboarding and delivery of price feeds on DIA's live Cardano oracle until December 31, 2029, with monitoring and alerts on each feed. Gaps in the PRIME ecosystem audit that it answers: 2.13.",
+       "status": {
+        "text": "Final onboarding",
+        "state": "awarded"
+       },
+       "milestones": [],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, fourth wave, closed 2026-11-25: 5 yes, 0 no, 0 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=eeea7ec0-1688-4e12-95c8-297659e17fa5"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-realfi-usdrf",
+      "kind": "grant",
+      "title": "RealFi: iUSD minting and ReBond vault support",
+      "vendor": {
+       "value": "RealFi Foundation",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, Fourth Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=eeea7ec0-1688-4e12-95c8-297659e17fa5",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 4"
+       ],
+       "state": [
+        "awarded"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 4",
+       "grantee": "RealFi Foundation",
+       "country": null,
+       "deliverable": "iUSD accepted for minting USDrf, and support for ReBond's bond vaults",
+       "scope": "Indigo's iUSD becomes a way to mint USDrf on mainnet, and deposits in ReBond's bond vaults can be held as USDrf and sUSDrf. Gaps in the PRIME ecosystem audit that it answers: 2.11, 2.12.",
+       "status": {
+        "text": "Final onboarding",
+        "state": "awarded"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "Integrations live (planned for March 2027 or later)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, fourth wave, closed 2026-11-25: 6 yes, 0 no, 0 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=eeea7ec0-1688-4e12-95c8-297659e17fa5"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-monte-money-market",
+      "kind": "grant",
+      "title": "Monte: Curated money market",
+      "vendor": {
+       "value": "Monte (Ankr Labs)",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Status on December 7, 2026, as AlphaGrowth published it."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 5"
+       ],
+       "state": [
+        "awarded"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 5",
+       "grantee": "Monte (Ankr Labs)",
+       "country": null,
+       "deliverable": "An isolated money market where curators open their own lending markets",
+       "scope": "PRIME's curated money market. The Operating Group approved it in the fifth wave, which closed on December 3, 2026. Gaps in the PRIME ecosystem audit that it answers: 2.6.",
+       "status": {
+        "text": "Approved; kickoff payment requested",
+        "state": "awarded"
+       },
+       "milestones": [
+        {
+         "id": "m1",
+         "label": "On testnet, then ready for audit (planned for January 2027)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        },
+        {
+         "id": "m2",
+         "label": "Live on mainnet (planned for the end of February 2027)",
+         "state": "pending",
+         "evidence": [],
+         "date": null
+        }
+       ],
+       "closeOutReport": null,
+       "call": {
+        "title": "Approved in the fifth wave, closed 2026-12-03 (quarterly report)",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+        "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+        "readAt": "2026-12-27"
+       }
+      }
+     },
+     {
+      "id": "cardano-prime-liqwid-v3",
+      "kind": "grant",
+      "title": "Liqwid V3: Isolated money markets",
+      "vendor": {
+       "value": "Liqwid Labs, LLC",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, First Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=568b5bc2-e7ec-4b73-9956-3228e266a7df",
+        "readAt": "2026-12-27"
+       },
+       "mark": "reported",
+       "note": "Grantee as published by the source."
+      },
+      "requested": {
+       "availability": "not published",
+       "reason": "AlphaGrowth does not publish the amount each grantee asked for."
+      },
+      "awarded": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $5,255,000 committed to 25 approved grants, and not the amount of each grant."
+      },
+      "paid": {
+       "availability": "not published",
+       "reason": "AlphaGrowth publishes a programme total, $1,446,167 paid from September to November 2026, and not the amount paid on each grant."
+      },
+      "reachedSteps": [
+       "call",
+       "awarded"
+      ],
+      "statusEvidence": {
+       "mark": "reported",
+       "note": "Read from the vote result and the later list of approved grants."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+       "committee": [
+        "PRIME Operating Group"
+       ],
+       "programme": [
+        "Wave 1"
+       ],
+       "state": [
+        "closed"
+       ]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "grant": {
+       "committee": "PRIME Operating Group",
+       "programme": "Cardano PRIME ecosystem grants",
+       "cohort": "Wave 1",
+       "grantee": "Liqwid Labs, LLC",
+       "country": null,
+       "deliverable": "Isolated lending vaults with tools for curators",
+       "scope": "The Operating Group approved this item in the first wave, and PRIME announced Liqwid in its first cohort. It isn't among the 25 approved grants in AlphaGrowth's first quarterly report, which says two first-wave items did not go forward without naming them.",
+       "status": {
+        "text": "Approved, then not in the list of grants",
+        "state": "closed"
+       },
+       "milestones": [],
+       "closeOutReport": null,
+       "call": {
+        "title": "Operating Group vote, first wave, closed 2026-10-31: 5 yes, 1 no, 0 abstain",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=568b5bc2-e7ec-4b73-9956-3228e266a7df"
+       },
+       "page": null,
+       "proposal": null,
+       "fundedFrom": "Ecosystem grants budget of the 120,000,000 ada Cardano PRIME treasury withdrawal (529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0). Intersect administers the withdrawal.",
+       "source": {
+        "name": "DRep Council: Cardano PRIME OG, First Wave Grants",
+        "url": "https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=568b5bc2-e7ec-4b73-9956-3228e266a7df",
+        "readAt": "2026-12-27"
+       }
+      }
+     }
+    ],
+    "submittedNotImported": {
+     "availability": "not imported",
+     "reason": "AlphaGrowth reports over 150 applications and does not publish the ones it turned down."
+    }
+   }
+  }
+ ],
+ "links": []
+}

@@ -5012,10 +5012,10 @@
     },
     "alphagrowth": {
       "kindLabel": "Company running a programme",
-      "description": "A company running Cardano PRIME, with recommendations reviewed by a five-member Operating Group. 1694.io shows the record and does not run the process.",
+      "description": "A company running Cardano PRIME, with recommendations reviewed by a seven-member Operating Group. 1694.io shows the record and does not run the process.",
       "decisionTitle": "Operating Group decision",
-      "decisionHow": "A five-member Operating Group reviews recommendations; Intersect and the custodian execute.",
-      "decisionPassed": "Operating Group votes to release Phase 3; decisions so far: not published."
+      "decisionHow": "A seven-member Operating Group reviews recommendations; Intersect and the custodian execute.",
+      "decisionPassed": "A grant passes when at least 51% of the Operating Group votes yes. Releasing Phase 3 needs its own vote."
     }
   },
   "entityParts": {

@@ -218,8 +218,15 @@ test('proposal group copy and the capture fixture track the canonical backend ca
     string,
     Record<string, string>
   >;
+  // The seed script imports v3, so v3 holds the copy the database serves.
+  const current = JSON.parse(
+    readFileSync(
+      resolve('../backend/src/funding-groups/data/catalogue-v3.json'),
+      'utf8',
+    ),
+  ) as { groups: Group[] };
   for (const [slug, fields] of Object.entries(copy)) {
-    const group = canonical.groups.find((item) => item.slug === slug);
+    const group = current.groups.find((item) => item.slug === slug);
     expect(group, slug).toBeDefined();
     const source: Record<string, string | undefined> = {
       kindLabel: group?.kindLabel,

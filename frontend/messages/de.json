@@ -4521,10 +4521,10 @@
     },
     "alphagrowth": {
       "kindLabel": "Unternehmen, das ein Programm betreibt",
-      "description": "Ein Unternehmen, das Cardano PRIME betreibt; die Empfehlungen werden von einer fünfköpfigen Operating Group geprüft. 1694.io zeigt die Aufzeichnung und führt den Prozess nicht durch.",
+      "description": "Ein Unternehmen, das Cardano PRIME betreibt; die Empfehlungen werden von einer siebenköpfigen Operating Group geprüft. 1694.io zeigt die Aufzeichnung und führt den Prozess nicht durch.",
       "decisionTitle": "Entscheidung der Operating Group",
-      "decisionHow": "Eine fünfköpfige Operating Group prüft die Empfehlungen; Intersect und die Verwahrstelle setzen sie um.",
-      "decisionPassed": "Die Operating Group stimmt für die Freigabe von Phase 3; bisherige Entscheidungen: nicht veröffentlicht."
+      "decisionHow": "Eine siebenköpfige Operating Group prüft die Empfehlungen; Intersect und die Verwahrstelle setzen sie um.",
+      "decisionPassed": "Eine Förderung ist angenommen, wenn mindestens 51 % der Operating Group mit Ja stimmen. Über die Freigabe von Phase 3 stimmt die Gruppe gesondert ab."
     }
   },
   "analytics": {

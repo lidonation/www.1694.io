@@ -1,0 +1,1075 @@
+{
+ "version": "prime-grantees-2026-12-27",
+ "entities": [
+  {
+   "id": "ent_indigo_foundation",
+   "slug": "indigo-foundation",
+   "kind": "organisation",
+   "details": [
+    {
+     "field": "name",
+     "value": "Indigo Foundation",
+     "source": "public_record",
+     "recordedOn": "2026-12-21",
+     "evidence": "Vendor or proposer name in Intersect off-chain proposals: Indigo Foundation."
+    },
+    {
+     "field": "website",
+     "value": "https://indigoprotocol.io",
+     "source": "public_record",
+     "recordedOn": "2026-12-21",
+     "evidence": "Verified 2026-12-21: website https://indigoprotocol.io names the organisation (checked 2026-12-21); Catalyst Explorer group \"Indigo\" (indigo)."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-indigo-prime",
+     "evidence": "Named as grantee (\"Indigo Foundation\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_sundaeswap_labs",
+   "slug": "sundaeswap-labs",
+   "kind": "company",
+   "details": [
+    {
+     "field": "name",
+     "value": "Sundae Labs",
+     "source": "public_record",
+     "recordedOn": "2026-12-21",
+     "evidence": "Vendor or proposer name in Intersect off-chain proposals: SundaeSwap Labs."
+    },
+    {
+     "field": "website",
+     "value": "https://sundae.fi",
+     "source": "public_record",
+     "recordedOn": "2026-12-21",
+     "evidence": "Verified 2026-12-21: website https://sundae.fi names the organisation (checked 2026-12-21); Catalyst Explorer group \"Sundae Labs\" (sundae-labs)."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-sundae-newdex",
+     "evidence": "Named as grantee (\"Sundae Labs\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_txpipe",
+   "slug": "txpipe",
+   "kind": "company",
+   "details": [
+    {
+     "field": "name",
+     "value": "TxPipe",
+     "source": "public_record",
+     "recordedOn": "2026-12-17",
+     "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+    },
+    {
+     "field": "website",
+     "value": "https://txpipe.io",
+     "source": "public_record",
+     "recordedOn": "2026-12-17",
+     "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-txpipe-audits",
+     "evidence": "Named as grantee (\"TxPipe\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_dia",
+   "slug": "dia",
+   "kind": "organisation",
+   "details": [
+    {
+     "field": "name",
+     "value": "DIA",
+     "source": "public_record",
+     "recordedOn": "2026-12-21",
+     "evidence": "Listed by the INDEX:80 registry (snapshot 0008) as the treasury-funded project \"DIA\"; funding reference: no funding reference given."
+    },
+    {
+     "field": "website",
+     "value": "https://www.diadata.org",
+     "source": "public_record",
+     "recordedOn": "2026-12-21",
+     "evidence": "Verified 2026-12-21: website https://www.diadata.org names the organisation (checked 2026-12-21)."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-dia-price-feeds",
+     "evidence": "Named as grantee (\"DIA e.V.\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_via_labs",
+   "slug": "via-labs",
+   "kind": "company",
+   "details": [
+    {
+     "field": "name",
+     "value": "VIA Labs",
+     "source": "public_record",
+     "recordedOn": "2026-12-21",
+     "evidence": "Listed by the INDEX:80 registry (snapshot 0008) as the treasury-funded project \"VIA Labs\"; funding reference: https://app.projectcatalyst.io/proposals/224ce4c8-fd0f-4cb1-a08c-9d04908c4f88."
+    },
+    {
+     "field": "website",
+     "value": "https://vialabs.io",
+     "source": "public_record",
+     "recordedOn": "2026-12-21",
+     "evidence": "Verified 2026-12-21: website https://vialabs.io names the organisation (checked 2026-12-21)."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-via-labs-anytoany",
+     "evidence": "Named as grantee (\"VIA Labs\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_anvil",
+   "slug": "anvil",
+   "kind": "company",
+   "details": [
+    {
+     "field": "name",
+     "value": "Anvil",
+     "source": "public_record",
+     "recordedOn": "2026-12-21",
+     "evidence": "Vendor or proposer name in Intersect off-chain proposals: Anvil; Anvil Development Agency, Inc.."
+    },
+    {
+     "field": "website",
+     "value": "https://ada-anvil.io",
+     "source": "public_record",
+     "recordedOn": "2026-12-21",
+     "evidence": "Verified 2026-12-21: website https://ada-anvil.io names the organisation (checked 2026-12-21)."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-wayup-equity",
+     "evidence": "Named as grantee (\"Anvil Development Agency, Inc.\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_clarity",
+   "slug": "clarity",
+   "kind": "company",
+   "details": [
+    {
+     "field": "name",
+     "value": "Clarity",
+     "source": "public_record",
+     "recordedOn": "2026-12-21",
+     "evidence": "Vendor or proposer name in Intersect off-chain proposals: Clarity/Clear Contracts."
+    },
+    {
+     "field": "website",
+     "value": "https://www.clarity.vote",
+     "source": "public_record",
+     "recordedOn": "2026-12-21",
+     "evidence": "Verified 2026-12-21: website https://www.clarity.vote names the organisation (checked 2026-12-21)."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-clarity-shareholder-governance",
+     "evidence": "Named as grantee (\"Clear Contracts, Inc.\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_liqwid_labs",
+   "slug": "liqwid-labs",
+   "kind": "company",
+   "details": [
+    {
+     "field": "name",
+     "value": "Liqwid Labs",
+     "source": "public_record",
+     "recordedOn": "2026-12-21",
+     "evidence": "Vendor or proposer name in Intersect off-chain proposals: Liqwid Labs."
+    },
+    {
+     "field": "website",
+     "value": "https://liqwid.finance",
+     "source": "public_record",
+     "recordedOn": "2026-12-21",
+     "evidence": "Verified 2026-12-21: website https://liqwid.finance names the organisation (checked 2026-12-21); Catalyst Explorer group \"Liqwid\" (liqwid)."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-liqwid-v3",
+     "evidence": "Named as builder (\"Liqwid Labs, LLC\") in the DRep Council record of the first-wave vote, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_steer_protocol",
+   "slug": "steer-protocol",
+   "kind": "company",
+   "details": [
+    {
+     "field": "name",
+     "value": "Steer Protocol",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+    },
+    {
+     "field": "description",
+     "value": "Steer Labs builds Steer Protocol, which manages liquidity positions automatically on decentralised exchanges.",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Written from https://www.steer.finance and the Cardano PRIME grant record, read 2026-12-27."
+    },
+    {
+     "field": "website",
+     "value": "https://www.steer.finance",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Official website, opened 2026-12-27."
+    },
+    {
+     "field": "x",
+     "value": "https://x.com/steerprotocol",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Linked from https://www.steer.finance, read 2026-12-27."
+    },
+    {
+     "field": "github",
+     "value": "https://github.com/SteerProtocol",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Linked from https://www.steer.finance, read 2026-12-27."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-steer-vault-standard",
+     "evidence": "Named as grantee (\"Steer Labs Inc.\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    },
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-steer-liquidity-manager",
+     "evidence": "Named as grantee (\"Steer Labs Inc.\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    },
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-steer-rehypothecation",
+     "evidence": "Named as grantee (\"Steer Labs Inc.\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_midgard_labs",
+   "slug": "midgard-labs",
+   "kind": "company",
+   "details": [
+    {
+     "field": "name",
+     "value": "Midgard Labs",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+    },
+    {
+     "field": "description",
+     "value": "Midgard Labs audits smart contracts and does formal verification and smart-contract engineering.",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Written from https://midgardlabs.io and the Cardano PRIME grant record, read 2026-12-27."
+    },
+    {
+     "field": "website",
+     "value": "https://midgardlabs.io",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Official website, opened 2026-12-27."
+    },
+    {
+     "field": "x",
+     "value": "https://x.com/MidgardLabsHQ",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Linked from https://midgardlabs.io, read 2026-12-27."
+    },
+    {
+     "field": "github",
+     "value": "https://github.com/Midgard-Labs-Inc",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Linked from https://midgardlabs.io, read 2026-12-27."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-midgard-audits",
+     "evidence": "Named as grantee (\"Midgard Labs, Inc.\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_dial",
+   "slug": "dial",
+   "kind": "company",
+   "details": [
+    {
+     "field": "name",
+     "value": "Dial",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+    },
+    {
+     "field": "description",
+     "value": "Dial links phone numbers to wallets and is building an open invoicing standard on Cardano.",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Written from https://dial.work and the Cardano PRIME grant record, read 2026-12-27."
+    },
+    {
+     "field": "website",
+     "value": "https://dial.work",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Official website, opened 2026-12-27."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-dial-invoicing",
+     "evidence": "Named as grantee (\"Dial\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_rebond",
+   "slug": "rebond",
+   "kind": "company",
+   "details": [
+    {
+     "field": "name",
+     "value": "ReBond",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+    },
+    {
+     "field": "description",
+     "value": "ReBond is building a Cardano platform for fixed-rate bonds backed by contracted revenue.",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Written from https://app.rebond.site and the Cardano PRIME grant record, read 2026-12-27."
+    },
+    {
+     "field": "website",
+     "value": "https://app.rebond.site",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Official website, opened 2026-12-27."
+    },
+    {
+     "field": "x",
+     "value": "https://x.com/rebondfi",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Linked from https://app.rebond.site, read 2026-12-27."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-rebond-bonds",
+     "evidence": "Named as grantee (\"ReBond\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_awen",
+   "slug": "awen",
+   "kind": "company",
+   "details": [
+    {
+     "field": "name",
+     "value": "Awen",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+    },
+    {
+     "field": "description",
+     "value": "Awen works on live events, film, software and governance. It builds Concredo, a Cardano lending protocol.",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Written from https://awen.online and the Cardano PRIME grant record, read 2026-12-27."
+    },
+    {
+     "field": "website",
+     "value": "https://awen.online",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Official website, opened 2026-12-27."
+    },
+    {
+     "field": "x",
+     "value": "https://x.com/awen_online",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Linked from https://awen.online, read 2026-12-27."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-concredo-lending",
+     "evidence": "Named as grantee (\"Awen LLC\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_hivault",
+   "slug": "hivault",
+   "kind": "company",
+   "details": [
+    {
+     "field": "name",
+     "value": "Hivault",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+    },
+    {
+     "field": "description",
+     "value": "Hivault builds smart contracts, launch platforms and custom on-chain systems, including the Outbid launchpad.",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Written from https://hivault.net and the Cardano PRIME grant record, read 2026-12-27."
+    },
+    {
+     "field": "website",
+     "value": "https://hivault.net",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Official website, opened 2026-12-27."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-outbid-launchpad",
+     "evidence": "Named as grantee (\"Hivault Inc.\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_flux_point_studios",
+   "slug": "flux-point-studios",
+   "kind": "company",
+   "details": [
+    {
+     "field": "name",
+     "value": "Flux Point Studios",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+    },
+    {
+     "field": "description",
+     "value": "Flux Point Studios builds Aegis, a parametric cover protocol for Cardano DeFi.",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Written from https://fluxpointstudios.com and the Cardano PRIME grant record, read 2026-12-27."
+    },
+    {
+     "field": "website",
+     "value": "https://fluxpointstudios.com",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Official website, opened 2026-12-27."
+    },
+    {
+     "field": "x",
+     "value": "https://x.com/fluxpointstudio",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Linked from https://fluxpointstudios.com, read 2026-12-27."
+    },
+    {
+     "field": "github",
+     "value": "https://github.com/Flux-Point-Studios",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Linked from https://fluxpointstudios.com, read 2026-12-27."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-aegis-cover",
+     "evidence": "Named as grantee (\"Flux Point Studios\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_deploi",
+   "slug": "deploi",
+   "kind": "company",
+   "details": [
+    {
+     "field": "name",
+     "value": "Deploi",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+    },
+    {
+     "field": "description",
+     "value": "Deploi provides software that banks and credit funds use to source, fund and monitor lenders.",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Written from https://www.deploi.org and the Cardano PRIME grant record, read 2026-12-27."
+    },
+    {
+     "field": "website",
+     "value": "https://www.deploi.org",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Official website, opened 2026-12-27."
+    },
+    {
+     "field": "x",
+     "value": "https://x.com/IncDeploi",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Linked from https://www.deploi.org, read 2026-12-27."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-deploi-private-credit",
+     "evidence": "Named as grantee (\"Deploi, Inc.\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_gatewayz",
+   "slug": "gatewayz",
+   "kind": "company",
+   "details": [
+    {
+     "field": "name",
+     "value": "Gatewayz",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+    },
+    {
+     "field": "description",
+     "value": "Gatewayz gives software agents one API for many AI models.",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Written from https://gatewayz.ai and the Cardano PRIME grant record, read 2026-12-27."
+    },
+    {
+     "field": "website",
+     "value": "https://gatewayz.ai",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Official website, opened 2026-12-27."
+    },
+    {
+     "field": "x",
+     "value": "https://x.com/GatewayzAI",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Linked from https://gatewayz.ai, read 2026-12-27."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-gatewayz-vault",
+     "evidence": "Named as grantee (\"Gatewayz\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_merkl",
+   "slug": "merkl",
+   "kind": "company",
+   "details": [
+    {
+     "field": "name",
+     "value": "Merkl",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+    },
+    {
+     "field": "description",
+     "value": "Merkl, built by Angle Labs, calculates and pays out on-chain rewards and yield.",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Written from https://merkl.xyz and the Cardano PRIME grant record, read 2026-12-27."
+    },
+    {
+     "field": "website",
+     "value": "https://merkl.xyz",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Official website, opened 2026-12-27."
+    },
+    {
+     "field": "x",
+     "value": "https://x.com/merkl_xyz",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Linked from https://merkl.xyz, read 2026-12-27."
+    },
+    {
+     "field": "github",
+     "value": "https://github.com/AngleProtocol",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Linked from https://merkl.xyz, read 2026-12-27."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-merkl-incentives",
+     "evidence": "Named as grantee (\"Angle Labs, Inc.\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_sipo",
+   "slug": "sipo",
+   "kind": "organisation",
+   "details": [
+    {
+     "field": "name",
+     "value": "SIPO",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+    },
+    {
+     "field": "description",
+     "value": "SIPO runs Cardano stake pools and publishes Cardano news and guides in Japanese.",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Written from https://sipo.tokyo and the Cardano PRIME grant record, read 2026-12-27."
+    },
+    {
+     "field": "website",
+     "value": "https://sipo.tokyo",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Official website, opened 2026-12-27."
+    },
+    {
+     "field": "x",
+     "value": "https://x.com/SIPO_Tokyo",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Linked from https://sipo.tokyo, read 2026-12-27."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-aira-wallet",
+     "evidence": "Named as grantee (\"AIRA (SIPO and Hinson Wong)\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_cardanians",
+   "slug": "cardanians",
+   "kind": "company",
+   "details": [
+    {
+     "field": "name",
+     "value": "Cardanians",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+    },
+    {
+     "field": "description",
+     "value": "Cardanians runs five Cardano stake pools and a DRep.",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Written from https://cardanians.io and the Cardano PRIME grant record, read 2026-12-27."
+    },
+    {
+     "field": "website",
+     "value": "https://cardanians.io",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Official website, opened 2026-12-27."
+    },
+    {
+     "field": "x",
+     "value": "https://x.com/cardanians_io",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Linked from https://cardanians.io, read 2026-12-27."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-cardanians-community",
+     "evidence": "Named as grantee (\"Cardanians s.r.o.\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_lava",
+   "slug": "lava",
+   "kind": "company",
+   "details": [
+    {
+     "field": "name",
+     "value": "Lava",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+    },
+    {
+     "field": "description",
+     "value": "Lava is building L-ADA, a liquid staking token for Cardano.",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Written from https://lava.markets and the Cardano PRIME grant record, read 2026-12-27."
+    },
+    {
+     "field": "website",
+     "value": "https://lava.markets",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Official website, opened 2026-12-27."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-lava-lada",
+     "evidence": "Named as grantee (\"Lava\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_crypto_crow",
+   "slug": "crypto-crow",
+   "kind": "organisation",
+   "details": [
+    {
+     "field": "name",
+     "value": "Crypto Crow",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+    },
+    {
+     "field": "description",
+     "value": "Crypto Crow publishes video coverage of Cardano, crypto and AI.",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Written from https://cryptocrow.io and the Cardano PRIME grant record, read 2026-12-27."
+    },
+    {
+     "field": "website",
+     "value": "https://cryptocrow.io",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Official website, opened 2026-12-27."
+    },
+    {
+     "field": "x",
+     "value": "https://x.com/CryptoCrowIO",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Linked from https://cryptocrow.io, read 2026-12-27."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-crypto-crow-content",
+     "evidence": "Named as grantee (\"Crypto Crow (Jason Appleton)\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_realfi",
+   "slug": "realfi",
+   "kind": "organisation",
+   "details": [
+    {
+     "field": "name",
+     "value": "RealFi",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+    },
+    {
+     "field": "description",
+     "value": "RealFi issues USDrf, a token designed to track the US dollar, and sUSDrf, which earns yield from lending.",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Written from https://realfi.co and the Cardano PRIME grant record, read 2026-12-27."
+    },
+    {
+     "field": "website",
+     "value": "https://realfi.co",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Official website, opened 2026-12-27."
+    },
+    {
+     "field": "x",
+     "value": "https://x.com/realfi_co",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Linked from https://realfi.co, read 2026-12-27."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-realfi-usdrf",
+     "evidence": "Named as grantee (\"RealFi Foundation\") in the DRep Council vote record and AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  },
+  {
+   "id": "ent_ankr",
+   "slug": "ankr",
+   "kind": "company",
+   "details": [
+    {
+     "field": "name",
+     "value": "Ankr",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+    },
+    {
+     "field": "description",
+     "value": "Ankr provides blockchain node infrastructure and staking services. Ankr Labs builds Monte, a Cardano money market.",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Written from https://www.ankr.com and the Cardano PRIME grant record, read 2026-12-27."
+    },
+    {
+     "field": "website",
+     "value": "https://www.ankr.com",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Official website, opened 2026-12-27."
+    },
+    {
+     "field": "x",
+     "value": "https://x.com/ankr",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Linked from https://www.ankr.com, read 2026-12-27."
+    },
+    {
+     "field": "github",
+     "value": "https://github.com/Ankr-network",
+     "source": "public_record",
+     "recordedOn": "2026-12-27",
+     "evidence": "Linked from https://www.ankr.com, read 2026-12-27."
+    }
+   ],
+   "actions": [],
+   "proposals": [
+    {
+     "network": "mainnet",
+     "basis": "public_record",
+     "recordedOn": "2026-12-27",
+     "proposalSource": "alphagrowth",
+     "proposalId": "cardano-prime-monte-money-market",
+     "evidence": "Named as grantee (\"Monte (Ankr Labs)\") in AlphaGrowth's Cardano PRIME Quarterly Report 1, read 2026-12-27."
+    }
+   ],
+   "groups": [],
+   "dreps": []
+  }
+ ]
+}

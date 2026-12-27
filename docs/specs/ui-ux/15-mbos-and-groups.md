@@ -87,7 +87,7 @@ For entries with a verified applicable process, `h2` **Funding process** explain
 | Intersect | Annual process; individual proposals become treasury withdrawals. DRep poll and cycle-specific threshold from S09. Contract milestones are payments, not a new application cycle |
 | Amaru | A project maintainer committee submits treasury actions and administers funds; each year's budget is its own withdrawal. No application CTA is evidenced |
 | Cardano Builder DAO | Treasury lump sum, then awards through its member-voting process. Native labels are Round 1 / Round 2, not version numbers. “Member portal on Clarity ↗” is a secondary external link, not a guaranteed open application |
-| AlphaGrowth | Treasury lump sum for Cardano PRIME; five-member Operating Group decides releases/awards. Programme link only; feedback form is not an application |
+| AlphaGrowth | Treasury lump sum for Cardano PRIME; seven-member Operating Group decides releases/awards. Programme link only; feedback form is not an application |
 | PRAGMA | Intentional informative panel: “PRAGMA does not receive, administer or deploy project funding. Amaru has its own funding record.” Link “Explore Amaru”. No cycle selector, funding zeroes, mandate, error illustration or apply button |
 
 A process can exist while no publishable cycle is available. In that case retain the truthful process explanation and source links, and show **“Cycle dates are not yet confirmed”** with “Current cycle unavailable — dates not confirmed.” Independently sourced historical records may still use the group-only handoff above. Do not render fabricated date lines, an empty selector, summary totals or a link to another group's default. This is distinct from PRAGMA's no-process state and from an API failure.
