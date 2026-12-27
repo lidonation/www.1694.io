@@ -4521,10 +4521,10 @@
     },
     "alphagrowth": {
       "kindLabel": "运营某项计划的公司",
-      "description": "一家运营 Cardano PRIME 的公司，其建议由五名成员组成的运营小组审议。1694.io 仅展示记录，不运营该流程。",
+      "description": "一家运营 Cardano PRIME 的公司，其建议由七名成员组成的运营小组审议。1694.io 仅展示记录，不运营该流程。",
       "decisionTitle": "运营小组决策",
-      "decisionHow": "由五名成员组成的运营小组审议建议；Intersect 和托管方负责执行。",
-      "decisionPassed": "运营小组投票决定发放 Phase 3 资金；目前的决定：尚未公布。"
+      "decisionHow": "由七名成员组成的运营小组审议建议；Intersect 和托管方负责执行。",
+      "decisionPassed": "运营小组中至少 51% 投赞成票，资助即获通过。是否发放 Phase 3 资金由小组另行投票。"
     }
   },
   "analytics": {

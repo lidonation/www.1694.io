@@ -4521,10 +4521,10 @@
     },
     "alphagrowth": {
       "kindLabel": "Công ty vận hành một chương trình",
-      "description": "Một công ty vận hành Cardano PRIME, với các khuyến nghị được xem xét bởi Nhóm Vận hành gồm năm thành viên. 1694.io hiển thị hồ sơ và không vận hành quy trình.",
+      "description": "Một công ty vận hành Cardano PRIME, với các khuyến nghị được xem xét bởi Nhóm Vận hành gồm bảy thành viên. 1694.io hiển thị hồ sơ và không vận hành quy trình.",
       "decisionTitle": "Quyết định của Nhóm Vận hành",
-      "decisionHow": "Nhóm Vận hành gồm năm thành viên xem xét các khuyến nghị; Intersect và bên lưu ký thực thi.",
-      "decisionPassed": "Nhóm Vận hành bỏ phiếu về việc giải ngân Phase 3; các quyết định cho đến nay: chưa được công bố."
+      "decisionHow": "Nhóm Vận hành gồm bảy thành viên xem xét các khuyến nghị; Intersect và bên lưu ký thực thi.",
+      "decisionPassed": "Một khoản tài trợ được thông qua khi ít nhất 51% Nhóm Vận hành bỏ phiếu thuận. Nhóm bỏ phiếu riêng về việc giải ngân Phase 3."
     }
   },
   "analytics": {

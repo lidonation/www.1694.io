@@ -4521,10 +4521,10 @@
     },
     "alphagrowth": {
       "kindLabel": "Kampuni inayoendesha programu",
-      "description": "Kampuni inayoendesha Cardano PRIME, ambapo mapendekezo hupitiwa na Kundi la Uendeshaji lenye wanachama watano. 1694.io inaonyesha kumbukumbu na haiendeshi mchakato.",
+      "description": "Kampuni inayoendesha Cardano PRIME, ambapo mapendekezo hupitiwa na Kundi la Uendeshaji lenye wanachama saba. 1694.io inaonyesha kumbukumbu na haiendeshi mchakato.",
       "decisionTitle": "Uamuzi wa Kundi la Uendeshaji",
-      "decisionHow": "Kundi la Uendeshaji lenye wanachama watano hupitia mapendekezo; Intersect na mhifadhi wa fedha hutekeleza.",
-      "decisionPassed": "Kundi la Uendeshaji hupiga kura kuidhinisha utoaji wa Phase 3; maamuzi hadi sasa: hayajachapishwa."
+      "decisionHow": "Kundi la Uendeshaji lenye wanachama saba hupitia mapendekezo; Intersect na mhifadhi wa fedha hutekeleza.",
+      "decisionPassed": "Ruzuku hupitishwa pale angalau 51% ya Kundi la Uendeshaji wanapopiga kura ya ndiyo. Kundi hupiga kura tofauti kuhusu utoaji wa Phase 3."
     }
   },
   "analytics": {

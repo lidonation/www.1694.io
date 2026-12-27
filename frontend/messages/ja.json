@@ -4521,10 +4521,10 @@
     },
     "alphagrowth": {
       "kindLabel": "プログラムを運営する企業",
-      "description": "Cardano PRIMEを運営する企業です。推奨事項は5名の運営グループが審査します。1694.ioは記録を表示するのみで、プロセスを運営していません。",
+      "description": "Cardano PRIMEを運営する企業です。推奨事項は7名の運営グループが審査します。1694.ioは記録を表示するのみで、プロセスを運営していません。",
       "decisionTitle": "運営グループの決定",
-      "decisionHow": "5名の運営グループが推奨事項を審査し、Intersectとカストディアンが実行します。",
-      "decisionPassed": "運営グループがPhase 3の資金放出に賛成票を投じます。これまでの決定:未公表。"
+      "decisionHow": "7名の運営グループが推奨事項を審査し、Intersectとカストディアンが実行します。",
+      "decisionPassed": "運営グループの51%以上が賛成すると助成が承認されます。Phase 3の資金放出については別途投票します。"
     }
   },
   "analytics": {

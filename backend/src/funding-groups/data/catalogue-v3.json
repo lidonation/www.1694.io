@@ -807,7 +807,7 @@
       "kind": "Group",
       "kindLabel": "Company running a programme",
       "fundingModel": "lump-sum",
-      "description": "A company running Cardano PRIME, with recommendations reviewed by a five-member Operating Group. 1694.io shows the record and does not run the process.",
+      "description": "A company running Cardano PRIME, with recommendations reviewed by a seven-member Operating Group. 1694.io shows the record and does not run the process.",
       "logo": {
         "light": "/images/funding-groups/alphagrowth-0.svg",
         "dark": "/images/funding-groups/alphagrowth-0.svg",
@@ -826,8 +826,8 @@
       "mechanism": {
         "kind": "operating-group",
         "title": "Operating Group decision",
-        "how": "A five-member Operating Group reviews recommendations; Intersect and the custodian execute.",
-        "passed": "Operating Group votes to release Phase 3; decisions so far: not published.",
+        "how": "A seven-member Operating Group reviews recommendations; Intersect and the custodian execute.",
+        "passed": "A grant passes when at least 51% of the Operating Group votes yes. Releasing Phase 3 needs its own vote.",
         "recordedAt": [
           {
             "label": "Cardano PRIME",
@@ -968,6 +968,13 @@
           "url": "https://pragma.io/",
           "readAt": "2026-11-21",
           "parts": ["relatedOrganisation"]
+        },
+        {
+          "key": "prime_report_1",
+          "label": "AlphaGrowth: Cardano PRIME Quarterly Report 1",
+          "url": "https://blue-careful-catshark-349.mypinata.cloud/ipfs/bafybeifsjl67pok5pyyu5pk6toaim7o4axdm7e6nvon4biumn3xiv3ieje",
+          "readAt": "2026-12-27",
+          "parts": ["description", "mechanism"]
         }
       ],
       "evidence": [
@@ -991,9 +998,9 @@
         },
         {
           "path": "mechanism.passed",
-          "mark": "unknown",
-          "sources": ["ag_prime_page"],
-          "note": "Operating Group release gate is published; numeric vote threshold and decisions so far were not published."
+          "mark": "reported",
+          "sources": ["prime_report_1"],
+          "note": "The report gives seven members, a 51% threshold by affirmative vote and the result of each wave."
         }
       ],
       "reportedFigures": [],
