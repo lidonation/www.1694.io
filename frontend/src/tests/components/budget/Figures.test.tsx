@@ -263,9 +263,7 @@ describe('figure stub', () => {
       } else {
         expect(screen.queryByRole('link')).not.toBeInTheDocument();
         expect(
-          screen.getByText(
-            "This figure exists in the group's tool but has not been imported yet.",
-          ),
+          screen.getByText('This figure has not been imported yet.'),
         ).toBeVisible();
       }
     },

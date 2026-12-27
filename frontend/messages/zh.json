@@ -3783,7 +3783,7 @@
     "unpublishedName": "{metric}：未发布",
     "unimportedName": "{metric}：尚未导入",
     "unpublishedExplanation": "该组织尚未公布此数字。",
-    "unimportedExplanation": "此数字存在于该团体的工具中，但尚未导入。",
+    "unimportedExplanation": "此数字尚未导入。",
     "linkWallet": "关联该组织的钱包",
     "claimToPublish": "您是 {name} 吗？认领此资料以发布该数字",
     "linkForTransparency": "关联钱包以示透明",

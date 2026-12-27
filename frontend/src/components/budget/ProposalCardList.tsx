@@ -20,7 +20,7 @@ export function ProposalCardList({
   renderCard?: (proposal: CycleProposal) => ReactNode;
 }) {
   const t = useProposalCardTranslations();
-  if (context.mechanism === 'operating-group')
+  if (context.mechanism === 'operating-group' && !proposals.length)
     return (
       <article
         aria-label={t('programme')}

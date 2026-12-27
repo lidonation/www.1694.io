@@ -378,10 +378,10 @@ test('DAO list explanation and source figures react to award report presence', (
   ).toBeNull();
   expect(screen.getByText(/DAO own report/)).toBeVisible();
 });
-test('AlphaGrowth is one programme panel with stub and programme record, never an award grid', () => {
+test('an operating group without records is one programme panel with stub and programme record', () => {
   const { container } = renderUi(
     <ProposalCardList
-      proposals={[row, row]}
+      proposals={[]}
       context={{
         ...context,
         groupName: 'AlphaGrowth',

@@ -152,7 +152,3 @@ export const cycleProposalListSchema = z.object({
 export type ProposalFigure = z.infer<typeof figure>;
 export type CycleProposalList = z.infer<typeof cycleProposalListSchema>;
 export type CycleProposal = CycleProposalList['data'][number];
-
-/** The rows the list shows. An operating group's page shows a notice instead. */
-export const listedProposals = ({ cardContext, data }: CycleProposalList) =>
-  cardContext?.mechanism === 'operating-group' ? [] : data;

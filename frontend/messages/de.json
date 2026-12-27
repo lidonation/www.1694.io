@@ -3783,7 +3783,7 @@
     "unpublishedName": "{metric}: nicht veröffentlicht",
     "unimportedName": "{metric}: noch nicht importiert",
     "unpublishedExplanation": "Die Organisation hat diese Zahl nicht veröffentlicht.",
-    "unimportedExplanation": "Diese Zahl gibt es im Tool der Gruppe, sie wurde aber noch nicht importiert.",
+    "unimportedExplanation": "Diese Zahl wurde noch nicht importiert.",
     "linkWallet": "Wallet der Organisation verknüpfen",
     "claimToPublish": "Sind Sie {name}? Beanspruchen Sie dieses Profil, um die Zahl zu veröffentlichen",
     "linkForTransparency": "Für Transparenz ein Wallet verknüpfen",

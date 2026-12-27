@@ -64,4 +64,13 @@ describe('grant record', () => {
     expect(tracks.read).toHaveBeenCalledWith([row.id]);
     expect(result?.trackRecord).toEqual(summary);
   });
+
+  it('leads with the source the grant was read from and leaves out the group’s general sources', async () => {
+    const { service } = setup();
+    const result = await service.findOne(row.id);
+    expect(result?.sources.map((source) => source.url)).toEqual([
+      row.grant?.source.url,
+      ...cycle.sources.map((source) => source.url),
+    ]);
+  });
 });
