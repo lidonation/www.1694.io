@@ -165,7 +165,11 @@ check_signal() {
   grep -Fq 'command: ["cp", "/etc/ssl/certs/ca-certificates.crt", "/ca/"]' "$scratch/signal-cli" || { echo "$network signal-cli must get CA certificates" >&2; exit 1; }
   # busybox has none to copy.
   if grep -q 'busybox' "$scratch/signal-cli"; then echo "$network signal-cli needs an init image with CA certificates" >&2; exit 1; fi
-  grep -A2 'mountPath: /etc/ssl/certs$' "$scratch/signal-cli" | grep -q 'readOnly: true'
+  grep -A1 'mountPath: /etc/ssl/certs$' "$scratch/signal-cli" | grep -q 'readOnly: true'
+  # The daemon must mount the volume that the init container fills.
+  for path in /ca /etc/ssl/certs; do
+    grep -B1 "mountPath: $path\$" "$scratch/signal-cli" | grep -q 'name: ca-certificates$' || { echo "$network signal-cli must mount the CA certificates volume at $path" >&2; exit 1; }
+  done
   for arg in '--account=$(SIGNAL_NUMBER)' daemon --http=0.0.0.0:8080 --receive-mode=manual; do
     grep -Fq -- "- $arg" "$scratch/signal-cli" || { echo "$network signal-cli is missing $arg" >&2; exit 1; }
   done
