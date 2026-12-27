@@ -44,6 +44,7 @@ export const sectionLabels: Record<ReviewSection, string> = {
   changes: 'Changes waiting',
   plutus: 'Plutus scripts',
   ties: 'Ties',
+  treasury: 'Treasury matches',
   entities: 'Entities',
 };
 /** The sentence under each queue's name: what to check (spec 18 section 4). */
@@ -57,6 +58,8 @@ export const sectionIntros: Record<ReviewSection, string> = {
   plutus:
     'The deposit of these actions returns to a script address. The transaction was found on chain, but only a person can tell whether the script lets the entity, and only the entity, spend from it. Publish the link or refuse it.',
   ties: 'A manager asks here to tie a governance action that is not listed to their entity. A person checks it before anything is published.',
+  treasury:
+    'Each enacted withdrawal is matched to the projects it paid, and the action page shows only what a person confirmed. Matching by title alone is often wrong, so check the contract or a payment first. Withdrawals with no match come first, oldest first.',
   entities:
     'Look up an entity to see its wallet links in force, its managers and the actions tied to it.',
 };
@@ -70,9 +73,13 @@ export const unbuiltSections: Partial<
   },
 };
 export const emptyQueues: Record<
-  'claims' | 'disputes' | 'changes' | 'plutus' | 'ties',
+  'claims' | 'disputes' | 'changes' | 'plutus' | 'ties' | 'treasury',
   { title: string; body: string }
 > = {
+  treasury: {
+    title: 'No enacted withdrawal',
+    body: 'A treasury withdrawal appears here once it is enacted. Only Mainnet withdrawals are matched.',
+  },
   ties: {
     title: 'No tie is waiting',
     body: 'A request appears here when a manager asks to tie an action that is not listed. Nothing was refused or tied by leaving this page.',
@@ -98,6 +105,7 @@ export const emptyQueues: Record<
 export const loadFailedBody =
   'Nothing was changed. Try again; if it keeps failing, the service may be down.';
 const listNames = {
+  treasury: 'treasury matches',
   ties: 'Ties',
   claims: 'claims',
   disputes: 'disputes',

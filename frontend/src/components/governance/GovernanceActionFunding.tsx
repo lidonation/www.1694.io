@@ -213,12 +213,15 @@ function TrackedProjects({
       )}
       {vendors.map(({ slug, name }) => (
         <p key={slug} className="type-body-small">
-          {t('trackedVendor')}:{' '}
-          <Link href={entityPath(slug)}>
-            <span lang="und" translate="no">
-              {name}
-            </span>
-          </Link>
+          {t.rich('trackedVendor', {
+            vendor: () => (
+              <Link href={entityPath(slug)}>
+                <span lang="und" translate="no">
+                  {name}
+                </span>
+              </Link>
+            ),
+          })}
         </p>
       ))}
     </div>

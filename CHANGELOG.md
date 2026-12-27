@@ -7,11 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Fixed
+
+- The page of an enacted treasury withdrawal says that 1694.io matched it to its vendor projects, and names a vendor by its current entry after two entries are merged. On Preview, where no treasury contract is tracked, it no longer says that a match is missing (#866)
+
 ## [v2.53.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.53.0) 2026-12-27
 
 ### Added
 
 - A page says how to connect Claude, ChatGPT, Claude Code, Codex, VS Code and other apps to the 1694.io tools, with what they can look up, what they cannot do, the limits and what is kept. It is at `/learn/ai-agents`, linked from the footer and the Sitemap page. While the server is off, the page says so. A new `/llms.txt` points AI agents to it (#860)
+- The page of an enacted treasury withdrawal names the vendor projects it paid, or says that it is tracked at contract level, went to an ordinary wallet, or is not matched yet. A person reviewed every match, and an unmatched withdrawal is never shown as unpaid (#866)
 - The page of an enacted governance action says whether it is still in force, partly in force or replaced, with links to the actions that replaced it and that it replaced. Search engines get the same answer. Parameter changes are followed parameter by parameter, and a committee update by the members who still serve (#840)
 - A page says what each of the seven types of governance action does, who votes on it and whether it takes effect on chain, following CIP-1694 and the constitution. It is at `/learn/cardano-governance-action-types`. The type on an action's page links to its definition, and tells search engines which definition it means (#841)
 - The About DReps page tells search engines that it explains what a DRep is, and the English roadmap page that it is about 1694.io itself. The project activity on the roadmap is not included, because it loads after the page (#835)

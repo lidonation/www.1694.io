@@ -21,18 +21,21 @@ of the December 2026 incident, not a confirmed account of its initial trigger.
 
 ## Prevent recurrence
 
-* In Cloudflare Cache Rules, scope the policy to `www.1694.io` and paths
-  starting with `/_next/static/`. Preserve origin TTLs for successful hashed
-  assets, and set an Edge TTL override of **No store** for `400–599`. Avoid
-  overriding Browser TTL: use **Respect Existing Headers**, and verify that
-  the origin or an edge response policy sends `Cache-Control: no-store` for
-  asset errors. Edge TTL alone does not control browser caching. Check for
-  later rules that override either setting. The Cloudflare configuration is
-  external to this repository; merging code does not apply it. Request the
-  same missing asset twice to check that no edge `HIT` is returned and that
-  both responses say `no-store`. Then check that a real hashed JavaScript
-  asset returns 200 and remains cacheable. See [Cloudflare’s status-code TTL
+* The frontend answers a missing file under `/_next/static/`, or under any folder
+  in `frontend/public/`, with a 404 marked `Cache-Control: no-store` (the
+  rewrites in `frontend/next.config.js`). A 404 cached before that change
+  stays at the edge until it is purged.
+* As a second guard, a Cloudflare Cache Rule can refuse to store errors. Scope
+  it to `www.1694.io` and paths starting with `/_next/static/`. Preserve origin
+  TTLs for successful hashed assets, set an Edge TTL override of **No store**
+  for `400–599`, and keep Browser TTL on **Respect Existing Headers**. Check
+  for later rules that override either setting. The Cloudflare configuration
+  is external to this repository; merging code does not apply it. See
+  [Cloudflare’s status-code TTL
   documentation](https://developers.cloudflare.com/cache/how-to/configure-cache-status-code/).
+* After a change to either, request the same missing asset twice: neither
+  response may be an edge `HIT`, and both must say `no-store`. Then check that a
+  real hashed JavaScript asset returns 200 and remains cacheable.
 * Publish all build assets to shared versioned storage before routing traffic to
   a new build, and retain prior builds for a defined client/session lifetime.
   Ensure every replica can serve assets from both builds throughout rollouts and

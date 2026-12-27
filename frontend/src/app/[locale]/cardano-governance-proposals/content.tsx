@@ -230,7 +230,10 @@ function ProposalsPage({
     hasAwardReports: false,
     programmeRecord: null,
   };
-  const programme = cardContext.mechanism === 'operating-group';
+  // Say a group published nothing only when that is known, not while the menu is missing.
+  const programme =
+    cardContext.mechanism === 'operating-group' &&
+    (result?.recordState === 'no-cycle' || summaryCycle?.hasRecords === false);
   const snapshotPending =
     selectedState === 'closed' &&
     supportsPoll(summaryGroup) &&

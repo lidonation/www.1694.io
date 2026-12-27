@@ -2,6 +2,17 @@
   "id": "drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w",
   "lookupId": "drep1jnmmkfwpta0yuwjchw0gu6csh75vy62088egy9n67d0zc7sn83m",
   "missingId": "drep1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqua9udh",
+  "unverified": {
+    "view": "drep1q5zs2pg9q5zs2pg9q5zs2pg9q5zs2pg9q5zs2pg9q5zs22sfv66",
+    "drep_id": 8,
+    "type": "drep",
+    "active": true,
+    "retired": false,
+    "metadata": null,
+    "metadata_url": "https://metadata.example/changed.jsonld",
+    "metadata_status": "invalid",
+    "unverified_name": "Unverified fixture DRep"
+  },
   "profile": {
     "view": "drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w",
     "drep_id": 7,

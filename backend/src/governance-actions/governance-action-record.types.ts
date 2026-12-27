@@ -91,7 +91,7 @@ export interface ActionTreasury {
   distribution:
     | (ReturnType<typeof contractProgress> & { noMatchedContract: Figure })
     | null;
-  /** The vendor projects, contract or wallet this withdrawal paid. Null before enactment, or where it was not read. */
+  /** The vendor projects, contract or wallet this withdrawal paid. Null before enactment and off Mainnet. */
   tracking: ActionTracking | null;
   /** Null off Mainnet, before enactment, or outside a curated limit period. */
   netChangeLimit: {

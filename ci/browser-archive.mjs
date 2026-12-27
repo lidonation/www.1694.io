@@ -519,6 +519,8 @@ export async function startArchiveFixture(origin) {
         JSON.stringify(
           publicSeo && id === seo.lookupId
             ? seo.profile
+            : publicSeo && id === seo.unverified.view
+              ? seo.unverified
             : {
                 view: id,
                 type: id.startsWith("drep_always_") ? "voting_option" : "drep",

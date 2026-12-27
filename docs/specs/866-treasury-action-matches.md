@@ -22,7 +22,9 @@ Every enacted treasury withdrawal is matched to the projects it funds, or marked
 
 ## What readers get
 
-`treasury.tracking` on `GET /governance-actions/:id` is null until the withdrawal is enacted. After that it has a `state` of `project`, `contract`, `wallet` or `unmatched`, and the reviewed `matches`. `unmatched` means that nobody has reviewed the withdrawal. It never means zero paid, and suggestions never appear. The action page states the same thing in words.
+`treasury.tracking` on `GET /governance-actions/:id` is null until the withdrawal is enacted, and always null off Mainnet, where the tracked contracts are ([spec 864](864-treasury-tracking.md#preview)). After that it has a `state` of `project`, `contract`, `wallet` or `unmatched`, and the reviewed `matches`. `unmatched` means that nobody has reviewed the withdrawal. It never means zero paid, and suggestions never appear. The action page states the same thing in words.
+
+A vendor merged into another entry in the registry is shown under the entry that stays.
 
 The evidence, reviewer and suggestions are not in the public API. Operators can read them in the CMS.
 
@@ -42,4 +44,4 @@ The paid and scheduled figures of those 52 projects stay in the proposal snapsho
 
 ## Adding a match later
 
-Add the row in a new migration, with its evidence, reviewer and date. Do not edit the dated file. An admin screen for this is a separate ticket.
+A reviewer confirms it at `/review/treasury` ([spec 878](878-treasury-match-review.md)). Do not edit the dated file.

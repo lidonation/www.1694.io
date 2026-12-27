@@ -216,6 +216,7 @@ describe.skipIf(!databaseUrl)('the review queues’ counts', () => {
       changes: 2,
       plutus: 0,
       ties: 0,
+      treasury: 0,
       total: 7,
     });
     const claims = (await get('/entity-review/claims').expect(200)).body as {

@@ -36,6 +36,7 @@ import { PlutusItemPage, PlutusList } from './PlutusQueue';
 import { ReviewEntityMerge } from './ReviewEntityMerge';
 import { ReviewEntitiesList, ReviewEntityPage } from './ReviewEntities';
 import { TiesList, TieItemPage } from './TiesQueue';
+import { MatchesList, MatchItemPage } from './MatchesQueue';
 import { useReviewCounts, useReviewSession } from './useReview';
 
 /** Every /review address: the API decides who may see it (spec 18 decisions 2 and 16). */
@@ -94,7 +95,7 @@ export function ReviewArea({
 /** `/review` opens the first queue with something waiting, else Claims. */
 function FirstQueue({ counts }: { counts: ReviewCounts }) {
   const router = useRouter();
-  const queue = countedQueues.find((q) => counts[q] > 0) ?? 'claims';
+  const queue = countedQueues.find((q) => (counts[q] ?? 0) > 0) ?? 'claims';
   useEffect(() => router.replace(reviewPath(queue)), [queue, router]);
   return <ReviewLoading />;
 }
@@ -112,6 +113,7 @@ function QueuePage({
   else if (section === 'changes') content = <ChangesList />;
   else if (section === 'plutus') content = <PlutusList />;
   else if (section === 'ties') content = <TiesList />;
+  else if (section === 'treasury') content = <MatchesList />;
   else if (section === 'entities') content = <ReviewEntitiesList />;
   else content = <Unbuilt section={section} />;
   return (
@@ -146,7 +148,7 @@ function QueueColumn({
 }) {
   const router = useRouter();
   const count = (q: ReviewSection) =>
-    isCountedQueue(q) ? counts[q] : undefined;
+    isCountedQueue(q) ? (counts[q] ?? undefined) : undefined;
   const link = (q: ReviewSection) => {
     const current = q === section;
     const waiting = count(q);
@@ -218,6 +220,7 @@ function ReviewItem({ section, id }: { section: ReviewSection; id: string }) {
   if (section === 'changes') return <ChangesItemPage slug={id} />;
   if (section === 'plutus') return <PlutusItemPage id={id} />;
   if (section === 'ties') return <TieItemPage key={id} id={id} />;
+  if (section === 'treasury') return <MatchItemPage key={id} id={id} />;
   // The look-up of one entity (#618), also reached from a dispute's "Change it".
   if (section === 'entities') return <ReviewEntityPage key={id} slug={id} />;
   return (

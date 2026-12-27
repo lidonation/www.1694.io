@@ -213,12 +213,10 @@ export class ProposalRecordService {
         ? this.tracks.read(trackIds)
         : Promise.resolve<TrackRecord | null>(null),
     ]);
-    const sources = [...group.sources, ...cycle.sources].map((s) => ({
-      name: s.label,
-      url: s.url,
-      readAt: s.readAt,
-    }));
-    sources.push(...(detail?.sources ?? []));
+    const sources = [
+      ...(row.grant ? [row.grant.source] : []),
+      ...(detail?.sources ?? []),
+    ];
     for (const figure of [
       row.requested,
       row.awarded,
@@ -226,6 +224,18 @@ export class ProposalRecordService {
       ...Object.values(row.reportedFigures ?? {}),
     ])
       if ('source' in figure) sources.push(figure.source);
+    // A group's own sources describe the group and its other rounds, not a grant.
+    const roundSources =
+      row.kind === 'grant'
+        ? cycle.sources
+        : [...cycle.sources, ...group.sources];
+    sources.push(
+      ...roundSources.map((s) => ({
+        name: s.label,
+        url: s.url,
+        readAt: s.readAt,
+      })),
+    );
     const uniqueSources = [
       ...new Map(sources.map((s) => [JSON.stringify(s), s])).values(),
     ];

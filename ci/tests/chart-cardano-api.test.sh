@@ -66,6 +66,15 @@ for network in preview mainnet; do
     grep -F 'key: CARDANO_API_PROJECT_ID' "$tmp/keyref" > /dev/null
     if grep -F 'optional: true' "$tmp/keyref"; then echo 'Gateway key must not be optional' >&2; exit 1; fi
   done
+  # Treasury tracking (#867) reads Mainnet on both, and only Mainnet reuses the site's key.
+  document "$tmp/out" deployment.queue.yaml > "$tmp/deployment"
+  grep -A1 'name: TREASURY_TRACKING_NETWORK$' "$tmp/deployment" | grep -qF 'value: "mainnet"'
+  grep -A1 'name: TREASURY_TRACKING_API_URL$' "$tmp/deployment" | grep -qF 'http://koios-gateway-mainnet-koios-gateway.koios-gateway.svc.cluster.local/api/v0'
+  if [ "$network" = mainnet ]; then
+    grep -A4 'name: TREASURY_TRACKING_API_PROJECT_ID$' "$tmp/deployment" | grep -qF 'key: CARDANO_API_PROJECT_ID'
+  elif grep -F 'name: TREASURY_TRACKING_API_PROJECT_ID' "$tmp/deployment"; then
+    echo "Preview's own key does not open the Mainnet gateway" >&2; exit 1
+  fi
   document "$tmp/out" deployment.frontend.yaml > "$tmp/frontend"
   if grep -E 'CARDANO_API_|backend-secrets|queue-secrets|koios-gateway' "$tmp/frontend"; then
     echo 'Gateway configuration leaked to frontend' >&2; exit 1
@@ -96,6 +105,10 @@ for network in '' invalid 'https://cardanoapis.2lovelaces.com' 'mainnet/api/v0';
   fi
   grep -F 'cardanoApi.network must be preview or mainnet' "$tmp/out" > /dev/null
 done
+if render --set-string queue.treasuryTrackingNetwork=preprod > "$tmp/out" 2>&1; then
+  echo 'Accepted invalid treasury tracking network' >&2; exit 1
+fi
+grep -F 'queue.treasuryTrackingNetwork must be empty, preview or mainnet' "$tmp/out" > /dev/null
 # Legacy releases upgraded using --reuse-values should fail with actionable guidance.
 if render --set cardanoApi=null > "$tmp/out" 2>&1; then
   echo 'Missing network was silently accepted' >&2; exit 1

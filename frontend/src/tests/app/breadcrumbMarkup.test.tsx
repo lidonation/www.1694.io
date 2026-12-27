@@ -728,6 +728,26 @@ test.each(locales.variants.filter((locale) => locale !== 'en'))(
   },
 );
 
+test('the grants of an operating group are listed like any other proposals', async () => {
+  read.proposals.mockResolvedValue({
+    query: '',
+    result: {
+      ...proposalList,
+      cardContext: {
+        groupName: 'AlphaGrowth',
+        cycleLabel: null,
+        cycleState: null,
+        mechanism: 'operating-group',
+        hasAwardReports: false,
+        programmeRecord: null,
+      },
+    },
+  });
+  const { graphs } = await markup(await pages['Budget proposals'].page(), 'de');
+  const list = graphs[0]['@graph'].find((node) => node['@type'] === 'ItemList');
+  expect(list?.itemListElement).toHaveLength(proposalList.data.length);
+});
+
 const { page: actionPage } = pages['Governance action'];
 test.each<[string, () => unknown, () => ReactNode | Promise<ReactNode>]>([
   [
@@ -775,26 +795,6 @@ test.each<[string, () => unknown, () => ReactNode | Promise<ReactNode>]>([
       read.proposals.mockResolvedValue({
         query: '',
         result: { ...proposalList, data: [], total: 0 },
-      }),
-    pages['Budget proposals'].page,
-  ],
-  [
-    // The page shows a notice in place of its rows.
-    'the proposals of an operating group',
-    () =>
-      read.proposals.mockResolvedValue({
-        query: '',
-        result: {
-          ...proposalList,
-          cardContext: {
-            groupName: 'Amaru',
-            cycleLabel: null,
-            cycleState: null,
-            mechanism: 'operating-group',
-            hasAwardReports: false,
-            programmeRecord: null,
-          },
-        },
       }),
     pages['Budget proposals'].page,
   ],

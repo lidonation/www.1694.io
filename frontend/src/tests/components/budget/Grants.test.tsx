@@ -136,6 +136,22 @@ test('the card list renders grant rows as grant cards', () => {
   expect(screen.queryByText('poll card')).not.toBeInTheDocument();
 });
 
+test('an operating group with grants lists them instead of saying it published none', () => {
+  renderUi(
+    <ProposalCardList
+      proposals={[row(), row({ id: 'second-grant', title: 'Second grant' })]}
+      context={{
+        ...context,
+        groupName: 'AlphaGrowth',
+        mechanism: 'operating-group',
+      }}
+    />,
+  );
+  expect(screen.getAllByRole('article')).toHaveLength(2);
+  expect(screen.getByRole('heading', { name: 'Second grant' })).toBeVisible();
+  expect(screen.queryByText(/has published no awards/)).toBeNull();
+});
+
 test('grant details list milestone evidence, the call and the close-out report', async () => {
   const { container } = renderUi(<GrantDetails grant={grant} />);
   const milestones = screen.getByRole('list', { name: 'Milestones' });

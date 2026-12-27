@@ -1,5 +1,13 @@
+const { readdirSync } = require('node:fs');
 const path = require('node:path');
 const withNextIntl = require('next-intl/plugin')();
+// Folders whose addresses only ever name a file: build output and `public/*`.
+const assetFolders = [
+  '_next/static',
+  ...readdirSync(path.join(__dirname, 'public'), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name),
+];
 const nextConfig = {
   output: 'standalone',
   // The Turbopack resolver must see the sibling backend and CMS contracts.
@@ -28,6 +36,15 @@ const nextConfig = {
     ...(process.env.NODE_ENV === 'production' ? [] : ['dev.tsx']),
   ],
   reactStrictMode: true,
+  // Runs only when no file matches, and before `[locale]/[...rest]`.
+  async rewrites() {
+    return {
+      afterFiles: assetFolders.map((folder) => ({
+        source: `/${folder}/:path*`,
+        destination: '/api/missing-asset',
+      })),
+    };
+  },
   // test_frontend runs `pnpm typecheck` (same tsconfig) as a required job, so
   // the image build skips its duplicate ~4 minute type check.
   typescript: { ignoreBuildErrors: true },

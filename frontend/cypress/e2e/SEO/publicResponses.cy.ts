@@ -26,6 +26,12 @@ const group = '/cardano-mbos-groups/intersect';
 const proposalPage = '/cardano-governance-proposals/20';
 const grantPage = `/cardano-governance-proposals/${grant.record.id}`;
 const votesPage = `/en/dreps/${record.id}/votes`;
+const otherTabs = ['delegators', 'notes', 'timeline'].map(
+  (tab) => `/en/dreps/${record.id}/${tab}`,
+);
+const unverifiedTabs = ['', '/votes', '/delegators', '/notes', '/timeline'].map(
+  (tab) => `/en/dreps/${record.unverified.view}${tab}`,
+);
 const notePage = `/en/dreps/${record.id}/notes/1`;
 const constitutionPath = '/learn/cardano-governance-constitution';
 const actionTypesPath = '/learn/cardano-governance-action-types';
@@ -170,6 +176,12 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
       canonical: `${origin}${votesPage}`,
       indexable: true,
     },
+  })),
+  // The metadata of the second DRep does not match its on-chain hash, so none of
+  // its tabs may publish markup.
+  ...[...otherTabs, ...unverifiedTabs].map((path) => ({
+    path,
+    expected: { status: 200, canonical: `${origin}${path}`, indexable: true },
   })),
   {
     path: `/en/cardano-governance-actions/${action.record.id}`,
@@ -419,12 +431,22 @@ function expectedBreadcrumb(root: Element, canonical: string, label: string) {
   };
 }
 
-// Pages that describe only themselves and their breadcrumb: the last level, how
-// many levels have an address, and the language when the content has one.
+// Pages that describe only themselves and their breadcrumb: the last level, and
+// how many levels have an address.
 const actionPath = '/cardano-governance-actions';
 const actionPage = `/en${actionPath}/${action.record.id}`;
 const trails: Record<string, { label: string; levels: number }> = {
   [entityRecord]: { label: 'Kijani Labs', levels: 3 },
+  // Only the Profile tab describes the DRep.
+  ...Object.fromEntries(
+    otherTabs.map((path) => [
+      path,
+      {
+        label: record.profile.metadata.json_metadata.body.givenName,
+        levels: 3,
+      },
+    ]),
+  ),
 };
 
 type VisibleRow = { name?: string; url: string };
@@ -1626,6 +1648,18 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
       });
     });
   }
+  for (const path of [
+    '/_next/static/chunks/missing-0123456789abcdef.js',
+    '/images/missing.png',
+  ])
+    it(`lets no cache keep the 404 for the missing file ${path}`, () => {
+      cy.request({ url: path, failOnStatusCode: false }).then(
+        ({ status, headers }) => {
+          expect(status).to.equal(404);
+          expect(headers['cache-control']).to.equal('no-store');
+        },
+      );
+    });
   it('publishes no markup on the votes page, which a header keeps out of search', () => {
     cy.request<string>(
       `/en/cardano-governance-actions/${action.record.id}/votes`,
