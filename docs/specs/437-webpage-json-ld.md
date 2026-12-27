@@ -1,4 +1,4 @@
-# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #832, #833, #834, #835, #836, #839, #840, #841)
+# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #832, #833, #834, #835, #836, #839, #840, #841, #842)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
@@ -35,6 +35,8 @@ a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
   `surveyNodeId()`. Its dataset is the same address with `#dataset`.
   A public note is `<origin>/dreps/<CIP-105 ID>/notes/<ID>#note`: use
   `noteNodeId()`.
+  A DRep's vote is `<origin>/dreps/<CIP-105 ID>/votes#vote-<action ID>`: a new vote
+  on the same action replaces the old one and keeps its `@id`.
   A type of governance action is
   `<origin>/learn/cardano-governance-action-types#<type>`: use `actionTypeNodeId()`.
   A constitution version is
@@ -82,6 +84,7 @@ no `sameAs` until an official social profile is supplied.
 | Lists of DReps, public notes, governance actions, budget proposals, surveys, entities and groups | `CollectionPage`, `BreadcrumbList`, `ItemList` | page locale |
 | Sitemap, English only | `CollectionPage`, `ItemList` | page locale |
 | DRep profile, Profile tab | `ProfilePage`, `BreadcrumbList`, `Person` or `Organization` | none, written by the DRep |
+| DRep profile, Votes tab | `WebPage`, `BreadcrumbList`, a `VoteAction` for each vote on the default first page | not stated |
 | DRep profile, other tabs | `WebPage`, `BreadcrumbList` | not stated |
 | Public DRep note | `WebPage`, `BreadcrumbList`, `Article` | the note's language, when known |
 | Governance action | `WebPage`, `BreadcrumbList`, `Legislation` | none, written by the submitter |
@@ -135,6 +138,22 @@ Every indexable page that shows a trail publishes it as a `BreadcrumbList`.
 - `ProfileTabJsonLd` renders the markup inside `Suspense`, so opening a tab from
   another one never waits for the lookup. The markup is still in the raw HTML.
 - Only the Profile tab describes the DRep. Another page refers to it by `@id`.
+
+### Votes (#842)
+
+`drepVoteActions()` in `frontend/src/lib/drepVoteStructuredData.ts` builds a
+`VoteAction` for each vote in the server HTML.
+
+- `agent` is the DRep and `object` the governance action, both by `@id` only.
+- `actionOption` is the choice as the ledger records it: `Yes`, `No` or `Abstain`
+  in every language, like the `@id`. `endTime` is left out when it is not known.
+- A "Did not vote" row is the absence of a vote and publishes nothing. Off-chain
+  poll votes are not described.
+- Every page and filter of the tab shares one canonical address, so only the
+  default first page publishes votes. Another view, or a failed read of the votes,
+  still publishes the page and its breadcrumb. The page renders the markup, because
+  a layout cannot see the query.
+- Never publish a tally or voting power as a rating or review.
 
 ## Treasury-funded entities (#826)
 
@@ -442,7 +461,8 @@ decision, so Preview shows the same markup as production and can be checked ther
 
 Tests, under `frontend/`: the builder in
 `src/tests/lib/webpageStructuredData.test.ts`, DRep profiles in
-`src/tests/lib/drepStructuredData.test.ts`, entities in
+`src/tests/lib/drepStructuredData.test.ts`, their votes in
+`src/tests/lib/drepVoteStructuredData.test.ts`, entities in
 `src/tests/lib/entityStructuredData.test.ts` and `entityPages.test.ts`, groups in
 `src/tests/lib/mboStructuredData.test.ts` and `src/tests/app/mboPages.test.tsx`,
 budget proposals in `src/tests/lib/proposalStructuredData.test.ts`, surveys in

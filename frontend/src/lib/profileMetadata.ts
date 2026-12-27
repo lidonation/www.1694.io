@@ -12,12 +12,14 @@ import {
   publicProfileName,
 } from './profileIdentity';
 import { drepSubject } from './drepStructuredData';
+import { drepVoteActions } from './drepVoteStructuredData';
 import { profileTrail } from './pageTrails';
 import { pageGraph } from './webpageStructuredData';
 import { siteTitle } from './brandMetadata';
 import { profileDisplayName, isVotingOptionView } from './drepDisplay';
 import { profileTabPath, type ProfileTab } from './profileTabs';
 import { publicOgMetadata, publicRouteMetadata } from './publicMetadata';
+import type { DRepGovActionVote } from '../../types/drep-votes';
 
 export type ProfileRouteParams = Promise<{ locale: string; drepid: string }>;
 
@@ -36,6 +38,7 @@ const branded = (title: string) => ({ absolute: siteTitle(title) });
 export async function profileTabGraph(
   params: ProfileRouteParams,
   tab: ProfileTab,
+  votes: readonly DRepGovActionVote[] = [],
 ) {
   const { locale, drepid } = await params;
   if (!isLocale(locale)) notFound();
@@ -60,6 +63,7 @@ export async function profileTabGraph(
     inLanguage: null,
     mainEntity: own ? subject : 'none',
     trail: profileTrail(system, { label: name || text('noName') }),
+    related: drepVoteActions(drep.view || drepid, votes),
   });
 }
 

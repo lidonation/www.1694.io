@@ -1,4 +1,6 @@
+import { ProfileTabJsonLd } from '@/components/dreps/profile/ProfileTabJsonLd';
 import { VotesTab } from '@/components/votes/VotesTab';
+import { canonicalVotes } from '@/lib/drepVoteStructuredData';
 import { readVotesState } from '@/lib/drepVotes';
 import {
   profileTabMetadata,
@@ -10,7 +12,7 @@ type Props = {
   params: ProfileRouteParams;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
-export function generateMetadata({ params }: Props) {
+export function generateMetadata({ params }: Pick<Props, 'params'>) {
   return profileTabMetadata(params, 'votes');
 }
 export default async function VotesPage({ params, searchParams }: Props) {
@@ -22,5 +24,14 @@ export default async function VotesPage({ params, searchParams }: Props) {
       query.append(key, item);
   }
   const opening = await getPublicVotes(drepid, readVotesState(query));
-  return <VotesTab drepId={drepid} opening={opening} />;
+  return (
+    <>
+      <ProfileTabJsonLd
+        params={params}
+        tab="votes"
+        votes={canonicalVotes(opening)}
+      />
+      <VotesTab drepId={drepid} opening={opening} />
+    </>
+  );
 }
