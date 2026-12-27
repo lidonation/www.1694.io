@@ -19,6 +19,8 @@ import { EntityReviewService } from './entity-review.service';
 import { EntityReviewWriter } from './entity-review.writer';
 import { ReviewQueuesController } from './review-queues.controller';
 import { ReviewQueuesService } from './review-queues.service';
+import { MatchReviewController } from '../treasury-matches/match-review.controller';
+import { MatchReviewService } from '../treasury-matches/match-review.service';
 
 @Module({
   imports: [ConfigModule, GatewayActionsModule],
@@ -30,6 +32,7 @@ import { ReviewQueuesService } from './review-queues.service';
     EntityLookupController,
     EntityMergeController,
     ReviewQueuesController,
+    MatchReviewController,
   ],
   providers: [
     ActionTiesService,
@@ -41,6 +44,7 @@ import { ReviewQueuesService } from './review-queues.service';
     EntityMergeService,
     EntityReviewWriter,
     ReviewQueuesService,
+    MatchReviewService,
   ],
   exports: [EntityReviewerGuard, EntityReviewerPolicy, EntityReviewWriter],
 })

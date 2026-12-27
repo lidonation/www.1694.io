@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
+import { within } from 'src/common/deadline';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { ConstitutionService } from 'src/constitution/constitution.service';
 import { canonicalActionId } from 'src/governance/action-id';
@@ -36,18 +37,6 @@ const costModels = z.record(z.string(), z.unknown());
 export const FORCE_DEADLINE_MS = 5_000;
 /** A title is only a label: past this, or unread, the link shows the action's ID. */
 export const TITLE_DEADLINE_MS = 2_000;
-
-async function within<T>(ms: number, read: Promise<T>): Promise<T> {
-  let timer: NodeJS.Timeout | undefined;
-  const late = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error('timed out')), ms);
-  });
-  try {
-    return await Promise.race([read, late]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 /** The parameters a change sets. Cost models count one by one, by Plutus version. */
 export function changedParameters(answer: unknown): string[] {

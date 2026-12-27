@@ -173,6 +173,7 @@ export function createEntityEditFixture(initiallyActive = false) {
         changes: waiting,
         plutus: 0,
         ties: 0,
+        treasury: 0,
         total: waiting,
       });
     }
