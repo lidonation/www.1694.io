@@ -16,6 +16,7 @@ import {
   actionFrameLabels,
   defaultActionBody,
 } from '@/lib/governanceActionPage';
+import { actionTypeHref } from '@/lib/governanceActionTypes';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import * as list from '@/app/[locale]/cardano-governance-actions/page';
 import * as action from '@/app/(public-actions)/[locale]/cardano-governance-actions/[id]/page';
@@ -442,7 +443,10 @@ test.each([
     expect(graph['@graph'].at(-1)).toMatchObject({
       '@type': 'Legislation',
       name: screen.getByRole('heading', { level: 1 }).textContent,
-      legislationType: badges[0],
+      legislationType: {
+        '@id': `https://www.1694.io${actionTypeHref(type)}`,
+        name: badges[0],
+      },
       creativeWorkStatus: badges[1],
     });
     // The markup says only what the page does: the same answer, and the same link.
@@ -465,6 +469,9 @@ test.each([
         state && [{ '@id': governanceActionNodeId(earlier) }],
       );
     }
+    expect(
+      screen.getByRole('link', { name: `${badges[0]}: what this type means` }),
+    ).toHaveAttribute('href', `/en${actionTypeHref(type)}`);
     english.unmount();
     const german = await show('de');
     expect(german.robots).toMatchObject({ index: false });

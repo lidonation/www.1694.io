@@ -6,6 +6,11 @@ const id = 'drep1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqua9udh';
 const cases = [
   { name: 'home', path: '/en', ready: '[data-home-learn]' },
   { name: 'About DReps', path: '/en/dreps', ready: 'article h1' },
+  {
+    name: 'governance action types',
+    path: '/en/learn/cardano-governance-action-types',
+    ready: 'article h1',
+  },
   { name: 'CIP-1694', path: '/en/learn/cip-1694', ready: '.cip-markdown' },
   { name: 'AI agents', path: '/en/learn/ai-agents', ready: 'article h1' },
   {

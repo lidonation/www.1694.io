@@ -1,3 +1,4 @@
+import { actionTypesPath } from '@/lib/governanceActionTypes';
 import { publicCanonical, type PublicMetadataPath } from '@/lib/publicMetadata';
 import { isRuntimeSettingEnabled } from '@/lib/runtimeConfig.server';
 
@@ -62,6 +63,11 @@ export async function GET() {
       'CIP-1694',
       '/learn/cip-1694',
       'the proposal behind on-chain governance',
+    ),
+    link(
+      'Governance action types',
+      actionTypesPath,
+      'what each type does, who votes on it and whether it takes effect on chain',
     ),
     '',
     '## Optional',

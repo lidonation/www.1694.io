@@ -1272,6 +1272,7 @@
     "pulse": "Pulse",
     "aboutDreps": "About DReps",
     "cip1694": "CIP-1694",
+    "actionTypes": "Governance action types",
     "aiAgents": "AI agents",
     "notes": "Notes",
     "mbos": "MBOs & Groups",
@@ -4235,7 +4236,8 @@
       "spo": "Stake pools",
       "committee": "Constitutional committee"
     },
-    "openView": "Open on {destination}"
+    "openView": "Open on {destination}",
+    "typeMeaning": "{type}: what this type means"
   },
   "governanceActionCards": {
     "treasury": "Treasury withdrawal",
@@ -7822,6 +7824,7 @@
       "entities": "Cardano Entities",
       "cip1694": "CIP-1694",
       "constitution": "Constitution",
+      "actionTypes": "Governance action types",
       "aiAgents": "AI agents",
       "votingCenter": "Voting Center",
       "vote": "Vote",
@@ -7852,6 +7855,7 @@
       "entities": "Treasury-funded people and companies",
       "cip1694": "The proposal behind on-chain governance",
       "constitution": "The rules in force",
+      "actionTypes": "What each type does and who votes",
       "aiAgents": "Connect Claude, ChatGPT and others",
       "votingCenter": "Your votes in one place",
       "writeNote": "Publish to your delegators",
@@ -8200,6 +8204,34 @@
     "retry": "Try again",
     "note": "Figures come from the public 1694.io project. New and Fixed are counted from how each change was titled, so internal work is not included. Titles are in English.",
     "showNumbers": "Show numbers"
+  },
+  "actionTypesPage": {
+    "title": "Governance action types",
+    "lead": "Every governance action on Cardano is one of seven types. The type decides what the action can change, who votes on it and whether it takes effect on chain.",
+    "home": "Home",
+    "learn": "Learn",
+    "votesLabel": "Who votes",
+    "effectLabel": "Effect on chain",
+    "what": {
+      "treasury-withdrawal": "Pays ada from the Cardano treasury to one or more accounts.",
+      "parameter-change": "Changes one or more settings of the Cardano protocol, such as fees, block size or deposits.",
+      "hard-fork": "Moves the network to a new major version of the protocol that older node software cannot follow. The software must be upgraded first.",
+      "committee-update": "Changes the members of the Constitutional Committee, their terms, or how many of them must approve an action.",
+      "new-constitution": "Replaces or amends the Cardano constitution or its guardrails script, which checks some actions automatically when they are submitted.",
+      "no-confidence": "States that the community has lost confidence in the Constitutional Committee. Once enacted, its members must be reinstated or replaced by a committee update before any action other than an info action can go forward.",
+      "info": "Records a question or statement on chain, for example to find out how much support an idea has."
+    },
+    "votes": {
+      "committee": "DReps and the Constitutional Committee vote. Stake pools do not.",
+      "committeeAndSecurity": "DReps and the Constitutional Committee vote. Stake pools also vote when the change affects the security of the network.",
+      "pools": "DReps and stake pools vote. The Constitutional Committee does not.",
+      "all": "DReps, stake pools and the Constitutional Committee all vote."
+    },
+    "effect": {
+      "enacted": "Once ratified, it takes effect at the next epoch boundary.",
+      "none": "It has no effect on chain apart from the record itself, and is never ratified or enacted."
+    },
+    "sources": "These definitions follow <cip>CIP-1694</cip> and the <constitution>Cardano constitution</constitution>."
   },
   "agentsPage": {
     "title": "Connect your AI agent",

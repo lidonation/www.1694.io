@@ -14,6 +14,7 @@ export type PublicMetadataPath =
   | '/roadmap'
   | '/dreps'
   | '/learn/ai-agents'
+  | '/learn/cardano-governance-action-types'
   | '/learn/cip-1694'
   | '/learn/cardano-governance-constitution'
   | `/dreps/${string}`

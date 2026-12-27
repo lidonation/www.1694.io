@@ -1272,6 +1272,7 @@
     "pulse": "Nhịp đập",
     "aboutDreps": "Về DRep",
     "cip1694": "CIP-1694",
+    "actionTypes": "Các loại hành động quản trị",
     "aiAgents": "Tác nhân AI",
     "notes": "Ghi chú",
     "mbos": "MBO và Nhóm",
@@ -3643,7 +3644,8 @@
       "spo": "Nhóm cổ phần",
       "committee": "Ủy ban Hiến pháp"
     },
-    "openView": "Mở trên {destination}"
+    "openView": "Mở trên {destination}",
+    "typeMeaning": "{type}: ý nghĩa của loại này"
   },
   "governanceActionCards": {
     "treasury": "Rút tiền từ ngân quỹ",
@@ -7822,6 +7824,7 @@
       "entities": "Các tổ chức Cardano",
       "cip1694": "CIP-1694",
       "constitution": "Hiến pháp",
+      "actionTypes": "Các loại hành động quản trị",
       "aiAgents": "Tác nhân AI",
       "votingCenter": "Trung tâm bỏ phiếu",
       "vote": "Bỏ phiếu",
@@ -7852,6 +7855,7 @@
       "entities": "Cá nhân và công ty được Ngân quỹ tài trợ",
       "cip1694": "Đề xuất nền tảng của quản trị trên chuỗi",
       "constitution": "Các quy tắc đang có hiệu lực",
+      "actionTypes": "Mỗi loại làm gì và ai bỏ phiếu",
       "aiAgents": "Kết nối Claude, ChatGPT và ứng dụng khác",
       "votingCenter": "Phiếu bầu của bạn ở cùng một nơi",
       "writeNote": "Đăng cho những người ủy quyền cho bạn",
@@ -8200,6 +8204,34 @@
     "retry": "Thử lại",
     "note": "Số liệu lấy từ dự án công khai 1694.io. Mới và Đã sửa được đếm theo tiêu đề của từng thay đổi nên không gồm công việc nội bộ. Tiêu đề bằng tiếng Anh.",
     "showNumbers": "Hiện số liệu"
+  },
+  "actionTypesPage": {
+    "title": "Các loại hành động quản trị",
+    "lead": "Mỗi hành động quản trị trên Cardano thuộc một trong bảy loại. Loại quyết định hành động có thể thay đổi điều gì, ai bỏ phiếu và hành động có hiệu lực trên chuỗi hay không.",
+    "home": "Trang chủ",
+    "learn": "Tìm hiểu",
+    "votesLabel": "Ai bỏ phiếu",
+    "effectLabel": "Hiệu lực trên chuỗi",
+    "what": {
+      "treasury-withdrawal": "Chi ada từ ngân quỹ Cardano cho một hoặc nhiều tài khoản.",
+      "parameter-change": "Thay đổi một hoặc nhiều thiết lập của giao thức Cardano, chẳng hạn như phí, kích thước khối hoặc tiền đặt cọc.",
+      "hard-fork": "Chuyển mạng sang một phiên bản chính mới của giao thức mà phần mềm nút cũ không thể theo được. Phần mềm phải được nâng cấp trước.",
+      "committee-update": "Thay đổi thành viên của Ủy ban Hiến pháp, nhiệm kỳ của họ, hoặc số thành viên phải tán thành một hành động.",
+      "new-constitution": "Thay thế hoặc sửa đổi hiến pháp Cardano hay tập lệnh bảo vệ của hiến pháp, vốn tự động kiểm tra một số hành động khi chúng được gửi.",
+      "no-confidence": "Tuyên bố cộng đồng không còn tín nhiệm Ủy ban Hiến pháp. Sau khi được ban hành, các thành viên phải được phục hồi hoặc thay thế qua một cập nhật ủy ban thì hành động khác, trừ hành động thông tin, mới có thể tiếp tục.",
+      "info": "Ghi lại một câu hỏi hoặc tuyên bố trên chuỗi, chẳng hạn để biết một ý tưởng được ủng hộ đến mức nào."
+    },
+    "votes": {
+      "committee": "DRep và Ủy ban Hiến pháp bỏ phiếu. Nhóm cổ phần không bỏ phiếu.",
+      "committeeAndSecurity": "DRep và Ủy ban Hiến pháp bỏ phiếu. Nhóm cổ phần cũng bỏ phiếu khi thay đổi ảnh hưởng đến an ninh của mạng.",
+      "pools": "DRep và nhóm cổ phần bỏ phiếu. Ủy ban Hiến pháp không bỏ phiếu.",
+      "all": "DRep, nhóm cổ phần và Ủy ban Hiến pháp đều bỏ phiếu."
+    },
+    "effect": {
+      "enacted": "Sau khi được phê chuẩn, hành động có hiệu lực ở ranh giới epoch kế tiếp.",
+      "none": "Hành động không có hiệu lực trên chuỗi ngoài chính bản ghi đó, và không bao giờ được phê chuẩn hay ban hành."
+    },
+    "sources": "Các định nghĩa này dựa theo <cip>CIP-1694</cip> và <constitution>Hiến pháp Cardano</constitution>."
   },
   "agentsPage": {
     "title": "Kết nối tác nhân AI của bạn",

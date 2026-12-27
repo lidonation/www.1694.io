@@ -16,7 +16,7 @@
     "format:fix": "prettier --write --ignore-path .gitignore --ignore-path .prettierignore .",
     "lint:fix": "eslint . --fix",
     "test:cov": "vitest run --coverage",
-    "typecheck": "tsc --noEmit && tsc --project cypress/tsconfig.json --noEmit",
+    "typecheck": "NODE_OPTIONS=--max-old-space-size=6144 tsc --noEmit && NODE_OPTIONS=--max-old-space-size=6144 tsc --project cypress/tsconfig.json --noEmit",
     "test:notification-bundle": "node scripts/check-notification-bundle.mjs",
     "test:agent-tools-bundle": "node scripts/check-agent-tools-bundle.mjs",
     "test:icons-bundle": "node scripts/check-icon-bundle.mjs",

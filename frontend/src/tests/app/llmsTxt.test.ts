@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { GET } from '@/app/llms.txt/route';
-import { bareCanonicalPath } from '@/i18n/bareRoutes';
+import { bareCanonicalPath, indexableBareRoutes } from '@/i18n/bareRoutes';
 import { publicOrigin } from '@/lib/publicMetadata';
 import { isRuntimeSettingEnabled } from '@/lib/runtimeConfig.server';
 
@@ -23,6 +23,12 @@ test('llms.txt names the site, then links to the agents page and other public pa
   expect(paths[0]).toBe('/learn/ai-agents');
   // Each one is a real page that search engines may list.
   expect(paths.map((path) => bareCanonicalPath(path, ''))).toEqual(paths);
+  // A new Learn page must be added here too.
+  expect(paths).toEqual(
+    expect.arrayContaining(
+      indexableBareRoutes.filter((route) => route.startsWith('/learn/')),
+    ),
+  );
 });
 
 test('llms.txt offers the server only while it is on', async () => {

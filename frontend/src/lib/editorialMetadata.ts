@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { isLocale } from '@/constants/locales';
+import { isLocale, type Locale } from '@/constants/locales';
 import { getOgImageHash } from '@/services/requests/ogImages';
 import { siteTitle } from './brandMetadata';
+import { actionTypesPath } from './governanceActionTypes';
 import { ogLearnImage } from './ogImage';
 import {
   publicCanonical,
@@ -31,6 +32,14 @@ const pages = {
     description: 'constitution.reader.lead',
     og: 'learn',
   },
+  actionTypes: {
+    path: actionTypesPath,
+    title: 'actionTypesPage.title',
+    description: 'actionTypesPage.lead',
+    og: 'learn',
+    // The translations are unreviewed, so only English is indexed, as in sitemap.xml.
+    englishOnly: true,
+  },
   cip1694: {
     path: '/learn/cip-1694',
     title: 'learn.cip1694',
@@ -38,6 +47,9 @@ const pages = {
     og: 'learn',
   },
 } as const;
+
+export const isEditorialIndexed = (locale: Locale, page: keyof typeof pages) =>
+  locale === 'en' || !('englishOnly' in pages[page]);
 
 export async function editorialMetadata(
   locale: string,
@@ -48,7 +60,10 @@ export async function editorialMetadata(
   const content = pages[page];
   const title = siteTitle(t(content.title));
   const description = t(content.description);
-  const route = publicRouteMetadata(locale, content.path);
+  const route = publicRouteMetadata(locale, content.path, {
+    query: '',
+    indexable: isEditorialIndexed(locale, page),
+  });
   const hash =
     content.og === 'section'
       ? await getOgImageHash('section', page, locale)
