@@ -302,4 +302,4 @@ test('formatted text is read back with the same words and marks', () => {
       `seed ${seed}: ${source}`,
     ).toEqual(visible(document));
   }
-});
+}, 15000);

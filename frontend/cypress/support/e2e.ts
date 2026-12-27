@@ -15,7 +15,7 @@
 
 // Import commands.js using ES2015 syntax:
 import './commands';
-import './settingsDatabase';
+import './browserDatabases';
 // Pulls in the Window.cardano typing that the browser-wallet specs rely on.
 import type {} from '@/models/wallet';
 import { stubPublicActionSentiment } from './governanceActionStubs';

@@ -328,7 +328,8 @@ Preferences still read local storage first: the theme script and the language
 redirect run before any database can answer. If that entry is missing, the
 database copy restores it. `legacy.ts` moves older local storage keys into the
 database. Cypress test isolation does not clear IndexedDB, so
-`cypress/support/settingsDatabase.ts` deletes this database before each test.
+`cypress/support/browserDatabases.ts` deletes this database and the saved
+drafts before each test.
 
 ## Icons
 

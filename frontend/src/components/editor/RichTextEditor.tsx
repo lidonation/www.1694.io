@@ -162,6 +162,11 @@ export function RichTextEditor({
       ),
   });
 
+  // useEditor reads `editable` only when it creates the editor.
+  useEffect(() => {
+    editor.setEditable(!blocked, false);
+  }, [editor, blocked]);
+
   useEffect(() => {
     const at = written.current.lastIndexOf(value);
     if (at >= 0) {
