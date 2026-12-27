@@ -1,11 +1,11 @@
-# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #832, #833, #834, #835, #836, #839, #840, #841, #842)
+# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #832, #833, #834, #835, #836, #837, #839, #840, #841, #842)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
 #436 regression gate, and work item #821.
 
 This is the only spec for schema.org markup. Every ticket of the structured data
-series (#821 to #836) adds its page to the table below and follows the rules here.
+series (#821 to #842) adds its page to the table below and follows the rules here.
 
 ## Page graph (#821)
 
@@ -123,7 +123,7 @@ Every indexable page that shows a trail publishes it as a `BreadcrumbList`.
 - The type is `Person`. DRep metadata has no field that says otherwise, so only a
   linked entity record of any kind except `person` makes it an `Organization`.
   The public DRep record carries that link as `entity` (`slug`, `name`, `kind`)
-  once #838 ships. Never guess the type from the name.
+  (#838). Never guess the type from the name.
 - `identifier` is the ID shown under the name, `image` is the proxied picture the
   page shows, and `sameAs` lists the published links that are `http` or `https`.
 - A DRep without a name gets its ID as `alternateName`.
@@ -521,3 +521,107 @@ They do not crawl, fetch additional data, or alter metadata, indexing or routes.
   for the three English routes, with no webpage JSON-LD. Production returned 200
   for home and About DReps, 404 for the reader, and no webpage JSON-LD on those
   samples. These are pre-change observations, not rollout validation.
+
+## Live validation (#837)
+
+Checked on 27 December 2026 against production and Preview, just after 2.53.0 was
+deployed to production.
+
+### How
+
+- Production: each address below went through the
+  [Schema Markup Validator](https://validator.schema.org/), and all but those marked
+  "not run" through Google's
+  [Rich Results Test](https://search.google.com/test/rich-results).
+- Preview is kept out of search, so its markup was pasted into the Schema Markup
+  Validator. The validator refuses the full source of our larger pages, so only the
+  JSON-LD script of each page was pasted.
+- A script also read 515 production pages: all 169 governance actions, all 149
+  entities and groups and every page in `pages-1.xml` of the sitemap, every survey
+  and note on the public lists, and a sample of DReps and budget proposals. It
+  checked that there is one script, that its address is the canonical one, that no
+  value is empty and that schema.org knows each property.
+
+### Production, one address of each type
+
+The Schema Markup Validator reported 0 errors and 0 warnings on every address it
+read. "None" in the last column means Google has no feature for the type, which is
+not a failure.
+
+| Page | Address under `https://www.1694.io/en` | Schema Markup Validator | Rich Results Test |
+| --- | --- | --- | --- |
+| Home | `/` | pass | none |
+| About DReps | `/dreps` | pass | Breadcrumbs |
+| Governance action types | `/learn/cardano-governance-action-types` | pass | Breadcrumbs |
+| Roadmap | `/roadmap` | pass | none |
+| AI agents | `/learn/ai-agents` | pass | Breadcrumbs |
+| CIP-1694 reader | `/learn/cip-1694` | pass | Breadcrumbs, Articles with 2 warnings |
+| Constitution | `/learn/cardano-governance-constitution` | pass | Breadcrumbs |
+| List of DReps | `/dreps/list` | pass | Breadcrumbs |
+| Lists of notes, actions, surveys, entities and groups | `/dreps/notes`, `/cardano-governance-actions`, `/cardano-governance-surveys`, `/cardano-treasury-funded-entities`, `/cardano-mbos-groups` | pass | not run, same markup as the list of DReps |
+| List of budget proposals | `/cardano-governance-proposals?group=intersect&cycle=2025-cardano-budget` | pass | not run, same markup as the list of DReps |
+| Sitemap | `/sitemap` | pass | none |
+| DRep profile, `Person` | `/dreps/drep1zxy6uhnrwzhuvnarn7gfa0fpcysn6vcuxwsle6xxrf2vq3xvf38` | pass | Breadcrumbs, Profile page |
+| DRep profile, `Organization` | `/dreps/drep185yt5r9avk7m9zfyx4cuycak9eeksj0w6rfua6t9c4q6k23mz02` | pass | Breadcrumbs, Profile page |
+| DRep votes | `/dreps/drep1ztnap45v9hyhpxlnpmn6avxv0vvevx7zfhztdprux875vntmd0r/votes` | pass | Breadcrumbs |
+| DRep, other tab | `/dreps/drep1qfs3q0p95un4rkehd6h6qzjawjzz5hs7pn5mv8akhx547gt9mad/delegators` | pass on the second run, the first read no markup | Breadcrumbs |
+| Public DRep note | `/dreps/drep185yt5r9avk7m9zfyx4cuycak9eeksj0w6rfua6t9c4q6k23mz02/notes/1` | pass | Breadcrumbs, Articles with 3 warnings |
+| Governance action in force | `/cardano-governance-actions/gov_action1w2w64uhelz0cg2np7m37hal905tdd7jpzm3fcyc3g7qvkwgfppgqqfsggt5` | pass | Breadcrumbs |
+| Funded entity, `Organization` | `/cardano-treasury-funded-entities/wachsman` | pass | Breadcrumbs |
+| Funded entity, `Project` | `/cardano-treasury-funded-entities/opshin` | pass | not run |
+| Entity record | `/cardano-treasury-funded-entities/opshin/record` | pass | Breadcrumbs |
+| Budget proposal with a grant | `/cardano-governance-proposals/intersect-grants-2024-lidonation` | pass | Breadcrumbs |
+| Survey with its dataset | `/cardano-governance-surveys/0a8e0f0d9aab3ba80e29a7c67940331e0c3f93ea6c832feb1431db48f09c9d28/0` | pass | Breadcrumbs, Datasets with 1 warning |
+| Group with its own `@id` | `/cardano-mbos-groups/pragma` | pass | Breadcrumbs |
+
+Production has no funded entity recorded as a person, so that type has only its unit
+test.
+
+### Preview
+
+One example of each type passed the Schema Markup Validator with 0 errors and 0
+warnings. Preview has no public note, so its list of notes rightly publishes nothing
+and the note type was checked on production only. Pages that must publish nothing:
+
+| Case | Example | Result |
+| --- | --- | --- |
+| Not indexed | `/en/analytics`, `/de/roadmap`, `/en/dreps/list?s=ada` | `noindex`, no markup |
+| Missing | `/en/dreps/not-a-credential`, `/en/cardano-treasury-funded-entities/no-such-entity-837` | 404, no markup |
+| Failed read | `/en/dreps/drep1x7u9723rvnvuhtfsmvrepmle6avp2tuw89kmpx6x6997vyeh6lm`, metadata `unavailable` | no markup |
+| Unverified identity | `/en/dreps/drep186p32chrwc8klgnzs92dr37uy9ucakepq9ft65n9ncsp7p6gszc`, metadata `invalid` | no markup on the Profile, Votes and Timeline tabs |
+
+### Warnings we accept
+
+All are optional fields that Google suggests:
+
+- Note: no `image`, and no name or address on `author`. The author is a reference to
+  the DRep's own node, and a note has no picture.
+- CIP-1694 reader: no `image` and no `author`. The document is not ours (R3).
+- Survey dataset: no `creator` (P2).
+
+### What stays private
+
+Across the 515 pages, no markup held a note for delegators, a survey answer, a
+rating or a review. DReps with unverified or unreadable metadata published nothing.
+"No name provided" appears only in breadcrumbs, as specified above. No survey on
+either network was sealed that day, so sealed answers are covered by
+`publicResponses.cy.ts` only.
+
+### Defects
+
+- #879: the page of a survey that does not exist answers 200 without `noindex`. It
+  publishes no markup.
+- #880: AlphaGrowth's proposal list hides its 26 grants and publishes no markup,
+  although the address is indexable and in the sitemap. !1725 fixed this on `dev` the
+  same day, after 2.53.0; check the address again after the next production release.
+
+### Search Console
+
+| | 24 December 2026 (baseline) | 27 December 2026, data up to 26 December |
+| --- | --- | --- |
+| Breadcrumbs | 1 valid, 0 invalid | 39 valid, 0 invalid |
+| Profile page | not reported | 1 valid, 0 invalid |
+| Sitemap | read, 7,526 pages | read on 26 December, 7,528 pages |
+
+Google had not yet crawled 2.53.0 at that point. Check the reports again once it has:
+Articles and Datasets should appear beside these two.
