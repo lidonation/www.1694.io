@@ -172,9 +172,10 @@ class AutoCancelTests(unittest.TestCase):
             ('push', 'dev', False, dev_jobs | cms_build, dict(CI_PROJECT_PATH='fork/www.1694.io')),
             ('push', 'main', False, {'release', 'mirror_to_github'} | cms_build),
             ('push', '', True, set(), dict(CI_COMMIT_TAG='v2.0.0')),
-            ('web', 'main', True, {'mirror_to_github'}),
+            ('web', 'main', True, {'mirror_to_github', 'weblate_screenshots'}),
+            ('web', 'main', True, {'mirror_to_github'}, dict(CI_COMMIT_REF_PROTECTED='false')),
             ('web', 'dev', True, {'mirror_to_github'}),
-            ('web', 'release/2.0.0', True, {'weblate_screenshots'}),
+            ('web', 'release/2.0.0', True, set()),
             ('api', 'dev', True, set()),
             ('schedule', 'dev', True, set()),
         ]
