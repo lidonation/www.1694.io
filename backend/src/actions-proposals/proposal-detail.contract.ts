@@ -32,6 +32,11 @@ export const returnFigureSchema = z.union([
 export const contractSnapshotSchema = z
   .object({
     id: text,
+    /** The Sundae treasury instance that holds this contract. */
+    instance: z
+      .string()
+      .regex(/^[0-9a-f]{56}$/)
+      .optional(),
     currency: text,
     source: detailSourceSchema,
     link: z.enum(['matched', 'stated']),

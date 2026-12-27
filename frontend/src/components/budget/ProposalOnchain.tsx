@@ -17,6 +17,7 @@ import {
   adaLovelace,
   distributionParts,
   onchainSections,
+  type ProposalContract,
   type ProposalFigure,
 } from '@/lib/proposalOnchain';
 import { ProposalAwardRounds } from './ProposalAwardRounds';
@@ -122,6 +123,29 @@ export function ProposalOnchain({ record }: { record: ProposalRecord }) {
       <AdaAmount value={lovelaceAdaValue(value)} context="signing" />
     );
   const distribution = chain?.distribution;
+  const contractLink = ({ id, projectUrl, source }: ProposalContract) => {
+    if (projectUrl && httpsDestination(projectUrl))
+      return (
+        <>
+          <Link external href={projectUrl}>
+            <span>
+              {t('viewSundaeProject')}{' '}
+              <span className="sr-only" translate="no">
+                {id}
+              </span>
+            </span>
+          </Link>
+          <p className="type-body-small">{source.name}</p>
+        </>
+      );
+    if (httpsDestination(source.url))
+      return (
+        <Link external href={source.url}>
+          {source.name}
+        </Link>
+      );
+    return <p>{source.name}</p>;
+  };
   const returned = chain?.returned;
   const returnFigure =
     returned?.availability === 'not attributable' ? returned.figure : returned;
@@ -448,13 +472,7 @@ export function ProposalOnchain({ record }: { record: ProposalRecord }) {
           {distribution?.contracts.map((contract) => (
             <div key={contract.id} className="space-y-space-2">
               <dl>{identity(t('contract'), contract.id)}</dl>
-              {httpsDestination(contract.source.url) ? (
-                <Link external href={contract.source.url}>
-                  {contract.source.name}
-                </Link>
-              ) : (
-                <p>{contract.source.name}</p>
-              )}
+              {contractLink(contract)}
               <p className="type-body-small">
                 {t('readAt')}:{' '}
                 <DateValue value={contract.source.readAt} hideEpoch />

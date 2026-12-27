@@ -167,6 +167,51 @@ test.each(['intersect', 'amaru', 'cardano-builder-dao', 'alphagrowth'])(
     await expectNoAxeViolations(container);
   },
 );
+test('each contract links to its own Sundae project, and one without an address keeps its source', () => {
+  const original = onchainEnvelope();
+  const [base] = original.record.distribution.contracts;
+  const sundae = 'https://treasury.sundae.fi/budgets/' + 'a'.repeat(56);
+  const contracts = [
+    { ...base, id: 'EC-0001-25', projectUrl: `${sundae}/project/EC-0001-25` },
+    {
+      ...base,
+      id: 'EC-0011-25 EC-0005-25',
+      projectUrl: `${sundae}/project/EC-0011-25%20EC-0005-25`,
+    },
+    { ...base, id: 'unlisted', projectUrl: undefined },
+    { ...base, id: 'unsafe', projectUrl: 'javascript:alert(1)' },
+  ];
+  page({
+    ...original,
+    record: {
+      ...original.record,
+      distribution: { ...original.record.distribution, contracts },
+    },
+  });
+  const section = within(
+    screen
+      .getByRole('heading', { name: 'Awarded and distributed' })
+      .closest('section')!,
+  );
+  const links = section.getAllByRole('link', {
+    name: /^View project on Sundae/,
+  });
+  expect(links.map((link) => link.getAttribute('href'))).toEqual([
+    `${sundae}/project/EC-0001-25`,
+    `${sundae}/project/EC-0011-25%20EC-0005-25`,
+  ]);
+  expect(links[0]).toHaveAccessibleName(
+    /^View project on Sundae EC-0001-25\s*\(/,
+  );
+  expect(links[1]).toHaveAccessibleName(
+    /^View project on Sundae EC-0011-25 EC-0005-25\s*\(/,
+  );
+  expect(
+    section
+      .getAllByRole('link', { name: new RegExp(base.source.name) })
+      .map((link) => link.getAttribute('href')),
+  ).toEqual([base.source.url, base.source.url]);
+});
 test('stablecoin progress uses actual milestone rows and no ada bar', () => {
   const original = onchainEnvelope();
   const distribution = {
