@@ -1,24 +1,49 @@
 // @vitest-environment node
+import { existsSync, readdirSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { GET } from '@/app/api/missing-asset/route';
 import nextConfig from '../../../next.config';
 
-describe('a script or style file this build does not have', () => {
-  test('answers 404 that no browser or CDN may keep', async () => {
+const frontend = path.resolve(__dirname, '../../..');
+
+async function missingFileRewrites() {
+  const rewrites = await nextConfig.rewrites?.();
+  if (!rewrites || Array.isArray(rewrites))
+    throw new Error('Rewrites must run after real files');
+  expect(Object.keys(rewrites)).toEqual(['afterFiles']);
+  return rewrites.afterFiles ?? [];
+}
+
+describe('a script, style or image this build does not have', () => {
+  test('answers 404 that no browser or CDN may keep', () => {
     const response = GET();
     expect(response.status).toBe(404);
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(response.headers.get('content-type')).toMatch(/^text\/plain/);
   });
 
-  test('is routed there after real files and before the locale pages', async () => {
-    expect(await nextConfig.rewrites?.()).toEqual({
-      afterFiles: [
-        {
-          source: '/_next/static/:path*',
-          destination: '/api/missing-asset',
-        },
-      ],
-    });
+  test.each(['_next/static', 'images', 'img', 'svgs'])(
+    'is routed there from /%s after real files and before the locale pages',
+    async (folder) => {
+      expect(await missingFileRewrites()).toContainEqual({
+        source: `/${folder}/:path*`,
+        destination: '/api/missing-asset',
+      });
+    },
+  );
+
+  test('covers every public folder, and none that is also a page', async () => {
+    const folders = readdirSync(path.join(frontend, 'public'), {
+      withFileTypes: true,
+    })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name);
+    const sources = (await missingFileRewrites()).map(({ source }) => source);
+    expect(sources).toEqual(
+      ['_next/static', ...folders].map((folder) => `/${folder}/:path*`),
+    );
+    for (const folder of folders)
+      expect(existsSync(path.join(frontend, 'src/app', folder))).toBe(false);
   });
 });
