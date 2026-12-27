@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+## [v2.54.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.54.0) 2026-12-27
+
 ### Fixed
 
 - The page of an enacted treasury withdrawal says that 1694.io matched it to its vendor projects, and names a vendor by its current entry after two entries are merged. On Preview, where no treasury contract is tracked, it no longer says that a match is missing (#866)
