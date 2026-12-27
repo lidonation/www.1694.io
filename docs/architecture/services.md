@@ -7,7 +7,8 @@
 | `queue-backend` (NestJS, BullMQ) | Runs every [recurring job](../recurring-jobs.md) and the [queue dashboard](../queue-dashboard.md) | 1 on Preview, 2 in production |
 
 PostgreSQL holds what must last. Redis holds queues, shared caches and short locks. Chain data is
-read from the gateway and never copied into the database ([spec](../specs/remove-chain-sync.md)).
+read from the gateway and never copied into the database ([spec](../specs/remove-chain-sync.md)),
+except the planned [treasury contract tables](../specs/864-treasury-tracking.md#storing-chain-data).
 
 ## The backend starts no work by itself
 
