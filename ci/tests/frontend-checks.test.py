@@ -105,7 +105,9 @@ class FrontendChecks(unittest.TestCase):
         ])
         self.assertEqual(self.manifest['scripts']['lint'], 'eslint .')
         self.assertEqual(self.manifest['scripts']['typecheck'],
-                         'tsc --noEmit && tsc --project cypress/tsconfig.json --noEmit')
+                         # More than Node's default 2 GB heap, which the type check outgrew.
+                         'NODE_OPTIONS=--max-old-space-size=6144 tsc --noEmit '
+                         '&& NODE_OPTIONS=--max-old-space-size=6144 tsc --project cypress/tsconfig.json --noEmit')
         self.assertEqual(self.manifest['scripts']['test'], 'vitest run')
 
     def test_static_job_starts_from_a_clean_checkout_without_restoring_cache(self):
