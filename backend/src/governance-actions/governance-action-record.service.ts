@@ -17,6 +17,7 @@ import {
   resolveActionId,
 } from 'src/proposals/proposal-votes.service';
 import { actionFreshness, isoDate } from './governance-action-freshness';
+import { readActionTracking } from '../treasury-matches/action-tracking.reader';
 import { actionTreasury, readActionFunding } from './governance-action-funding';
 import { ActionForceService } from './action-force.service';
 import type { IndexedAction } from './governance-action-record.sql';
@@ -54,22 +55,23 @@ export class GovernanceActionRecordService {
     const action = await readActionRecord(this.gateway, ref, chainEpoch);
     if (!action) throw new NotFoundException('Governance action not found');
 
-    const [tallies, funding, entity, turnout, force] = await Promise.all([
-      this.votes.tallies([action.id], {
-        includeCommitteeNonVoters: true,
-        includeUnavailable: true,
-      }),
-      readActionFunding(this.db, ref),
-      readActionEntity(
-        this.db,
-        this.config.get<string>('CARDANO_NETWORK'),
-        ref,
-      ),
-      this.runtime.isEnabled('action-turnout-source')
-        ? this.votes.turnout(action).catch(() => null)
-        : null,
-      action.status === 'enacted' ? this.forces.read(ref) : null,
-    ]);
+    const network = this.config.get<string>('CARDANO_NETWORK');
+    const [tallies, funding, entity, turnout, force, tracking] =
+      await Promise.all([
+        this.votes.tallies([action.id], {
+          includeCommitteeNonVoters: true,
+          includeUnavailable: true,
+        }),
+        readActionFunding(this.db, ref),
+        readActionEntity(this.db, network, ref),
+        this.runtime.isEnabled('action-turnout-source')
+          ? this.votes.turnout(action).catch(() => null)
+          : null,
+        action.status === 'enacted' ? this.forces.read(ref) : null,
+        action.status === 'enacted' && action.type === 'treasury-withdrawal'
+          ? readActionTracking(this.db, network, ref)
+          : null,
+      ]);
     const tally = tallies.get(action.id);
     const lifecycle = actionLifecycle(action, chainEpoch);
     return {
@@ -79,7 +81,7 @@ export class GovernanceActionRecordService {
       status: action.status,
       isMandate: funding.origin.mandates.length > 0,
       ...(action.type === 'info' &&
-      this.config.get<string>('CARDANO_NETWORK') === 'mainnet' &&
+      network === 'mainnet' &&
       isMainnetNetChangeLimitAction(ref)
         ? { isNetChangeLimit: true }
         : {}),
@@ -108,11 +110,7 @@ export class GovernanceActionRecordService {
             cast: [],
           },
       ...(turnout ? { turnout } : {}),
-      treasury: actionTreasury(
-        action,
-        funding.proposals,
-        this.config.get<string>('CARDANO_NETWORK'),
-      ),
+      treasury: actionTreasury(action, funding.proposals, network, tracking),
       origin: funding.origin,
       anchor: {
         url: action.anchor_url,

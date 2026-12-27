@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { MAINNET_NET_CHANGE_LIMIT } from 'src/analytics/net-change-limit';
-import { netChangeLimitShare } from './governance-action-funding';
+import type { IndexedAction } from './governance-action-record.sql';
+import {
+  actionTreasury,
+  netChangeLimitShare,
+} from './governance-action-funding';
 
 const ADA = 1_000_000n;
 const enacted = (ada: bigint, epoch: number | null = 650) => ({
@@ -56,5 +60,22 @@ describe('netChangeLimitShare', () => {
     ],
   ])('returns no share for %s', (_label, action, network) => {
     expect(netChangeLimitShare(action, network)).toBeNull();
+  });
+});
+
+it('a newly enacted withdrawal with no match is unmatched, not zero paid (#866)', () => {
+  const action = {
+    ...enacted(5_000n),
+    type: 'treasury-withdrawal',
+    status: 'enacted',
+    withdrawals: [],
+    facts_version: 1,
+  } as unknown as IndexedAction;
+  const tracking = { state: 'unmatched' as const, matches: [] };
+  const treasury = actionTreasury(action, [], 'mainnet', tracking);
+  expect(treasury.tracking).toEqual(tracking);
+  expect(treasury.distributed).toEqual({
+    availability: 'not published',
+    reason: 'No action-level figure is published.',
   });
 });
