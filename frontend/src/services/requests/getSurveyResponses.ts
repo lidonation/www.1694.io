@@ -56,6 +56,10 @@ function base(tx: string, index: number) {
   return `/surveys/${hash}/${natural.max(65535).parse(index)}`;
 }
 
+/** CC0 1.0, approved by the project owner on 24 December 2026 (#836). */
+export const surveyCsvLicence =
+  'https://creativecommons.org/publicdomain/zero/1.0/';
+
 export function surveyCsvHref(
   tx: string,
   index: number,

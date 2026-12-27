@@ -34,6 +34,7 @@
     "title": "Phản hồi khảo sát",
     "responsesCsv": "Tải CSV phản hồi",
     "tallyCsv": "Tải CSV thống kê",
+    "csvLicence": "Giấy phép: <link>CC0 1.0</link>. Giấy phép áp dụng cho quyền của Lido Nation đối với tệp đã tổng hợp, không áp dụng cho nội dung câu hỏi hoặc câu trả lời do người khác viết.",
     "credential": "Thông tin xác thực",
     "role": "Vai trò",
     "status": "Trạng thái",
@@ -210,6 +211,8 @@
     "role": "Vai trò"
   },
   "surveyDetail": {
+    "datasetName": "Kết quả khảo sát: {title}",
+    "datasetDescription": "Phản hồi cho khảo sát quản trị Cardano “{title}”. 1694.io đọc dữ liệu từ các bản ghi công khai trên blockchain Cardano và tổng hợp thành các tệp CSV.",
     "answerSubmission": {
       "answers": "Câu trả lời của bạn",
       "next": "Tiếp tục",

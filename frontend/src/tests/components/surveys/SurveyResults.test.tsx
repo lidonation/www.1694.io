@@ -6,7 +6,9 @@ import messages from '../../../../messages/en.json';
 import { SurveyResults } from '@/components/surveys/SurveyResults';
 import { settings } from '@/lib/settings/service';
 import { chartViewSetting } from '@/lib/settings/definitions';
+import { surveyDataset } from '@/lib/surveyStructuredData';
 import { getSurveyTally } from '@/services/requests/getSurveyTally';
+import { surveyDetail } from '@/services/requests/surveyDetail';
 
 beforeEach(() => settings.reset(chartViewSetting));
 
@@ -87,6 +89,7 @@ function show(
 }
 
 const row = (name: RegExp) => within(screen.getByRole('row', { name }));
+const tallyLink = { name: /Download tally CSV/i };
 const openCounting = () =>
   fireEvent.click(
     screen.getByRole('heading', { name: 'How answers are counted' }),
@@ -379,7 +382,6 @@ test('opens by stake, with the bar and finding on the weighted share and the cou
         },
   );
   show();
-  const tallyLink = { name: /Download tally CSV/i };
   expect(await screen.findByRole('link', tallyLink)).toHaveAttribute(
     'href',
     expect.stringMatching(/\/tally\.csv\?count=stake$/),
@@ -416,6 +418,49 @@ test('opens by stake, with the bar and finding on the weighted share and the cou
     expect.stringMatching(/\/tally\.csv$/),
   );
 });
+
+test.each([
+  ['when it is chosen', [0, 3], false],
+  ['by itself when stake cannot be read', [0, 3], true],
+  ['by itself when no role has stake', [2], false],
+])(
+  'the plain tally file, offered %s, is the one the dataset gives',
+  async (_, eligible_roles, refused) => {
+    read.mockReset().mockImplementation(async (_tx, _index, count) => {
+      if (refused && count === 'stake') throw new Error('503');
+      return tally;
+    });
+    show({ eligible_roles });
+    await screen.findByRole('link', tallyLink);
+    openCounting();
+    const plain = screen.getByRole('radio', { name: 'One per credential' });
+    if (eligible_roles.includes(0) && !refused) fireEvent.click(plain);
+    expect(plain).toBeChecked();
+    const link = await screen.findByRole('link', tallyLink);
+    const dataset = surveyDataset(
+      surveyDetail.parse({
+        ...survey,
+        eligible_roles,
+        title: 'Where next?',
+        closes_at: null,
+        submission_mode: 0,
+        owner: null,
+        source: 'cip179',
+        linked_actions: [],
+        content_anchor: null,
+        questions: [],
+      }),
+      { status: 'unavailable' },
+      () => ({ name: 'Results', description: 'Results' }),
+    );
+    expect(dataset?.distribution).toContainEqual(
+      expect.objectContaining({ contentUrl: link.getAttribute('href') }),
+    );
+    const licence = screen.getByRole('link', { name: /CC0 1\.0/ });
+    expect(licence).toBeVisible();
+    expect(licence).toHaveAttribute('href', dataset?.license);
+  },
+);
 
 test('shows the plain count when stake cannot be read, and the failure only when asked for', async () => {
   read.mockReset().mockImplementation(async (_tx, _index, count) => {

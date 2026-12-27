@@ -34,6 +34,7 @@
     "title": "アンケートの回答",
     "responsesCsv": "回答のCSVをダウンロード",
     "tallyCsv": "集計のCSVをダウンロード",
+    "csvLicence": "ライセンス：<link>CC0 1.0</link>。対象は、まとめられたファイルについてLido Nationが持つ権利のみです。他の人が書いた質問や回答の文章は含まれません。",
     "credential": "認証情報",
     "role": "役割",
     "status": "状態",
@@ -210,6 +211,8 @@
     "role": "役割"
   },
   "surveyDetail": {
+    "datasetName": "アンケート結果：{title}",
+    "datasetDescription": "Cardanoガバナンスのアンケート「{title}」への回答です。1694.ioがCardanoブロックチェーン上の公開記録から読み取り、CSVファイルにまとめています。",
     "answerSubmission": {
       "answers": "回答内容",
       "next": "次へ",
