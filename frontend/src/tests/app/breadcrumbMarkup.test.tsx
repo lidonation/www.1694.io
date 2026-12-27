@@ -55,7 +55,7 @@ import ProfileLayout from '@/app/[locale]/dreps/[drepid]/(profile)/layout';
 import ProfilePage from '@/app/[locale]/dreps/[drepid]/(profile)/page';
 import ProfileNotesPage from '@/app/[locale]/dreps/[drepid]/(profile)/notes/page';
 import TimelineLayout from '@/app/[locale]/dreps/[drepid]/(profile)/timeline/layout';
-import VotesLayout from '@/app/[locale]/dreps/[drepid]/(profile)/votes/layout';
+import VotesPage from '@/app/[locale]/dreps/[drepid]/(profile)/votes/page';
 import DelegatorsLayout from '@/app/[locale]/dreps/[drepid]/(profile)/delegators/layout';
 import RoadmapRoute, {
   generateMetadata as roadmapMetadata,
@@ -210,6 +210,7 @@ vi.mock('@/components/surveys/SurveyList', () => ({ SurveyList: () => null }));
 vi.mock('@/components/profiles/ProfilePageClient', () => ({
   ProfilePageClient: () => null,
 }));
+vi.mock('@/components/votes/VotesTab', () => ({ VotesTab: () => null }));
 vi.mock('@/components/dreps/notes/ProfileNotesTab', () => ({
   ProfileNotesTab: () => null,
 }));
@@ -527,7 +528,11 @@ const pages: Record<
     locale: 'de',
     path: `/dreps/${drepId}/votes`,
     depth: 3,
-    page: () => profile(VotesLayout({ children: null, params: drepAt('de') })),
+    // Its votes cannot be read here, so it describes only itself.
+    page: async () =>
+      profile(
+        await VotesPage({ params: drepAt('de'), searchParams: search() }),
+      ),
   },
   'DRep delegators': {
     locale: 'de',

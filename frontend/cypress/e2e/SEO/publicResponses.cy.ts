@@ -25,6 +25,7 @@ const entityRecord = '/en/cardano-treasury-funded-entities/kijani-labs/record';
 const group = '/cardano-mbos-groups/intersect';
 const proposalPage = '/cardano-governance-proposals/20';
 const grantPage = `/cardano-governance-proposals/${grant.record.id}`;
+const votesPage = `/en/dreps/${record.id}/votes`;
 const notePage = `/en/dreps/${record.id}/notes/1`;
 const constitutionPath = '/learn/cardano-governance-constitution';
 const actionTypesPath = '/learn/cardano-governance-action-types';
@@ -161,6 +162,15 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
       ],
     },
   },
+  // Every page and filter shares the address of the first page.
+  ...['', '?page=2', '?vote=yes'].map((query) => ({
+    path: `${votesPage}${query}`,
+    expected: {
+      status: 200,
+      canonical: `${origin}${votesPage}`,
+      indexable: true,
+    },
+  })),
   {
     path: `/en/cardano-governance-actions/${action.record.id}`,
     expected: {
@@ -869,6 +879,57 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 // The ipfs:// reference is shown as text, not as a link.
                 sameAs: [link?.getAttribute('href')],
               },
+            ),
+          );
+        } else if (path.startsWith(votesPage)) {
+          const canonical = expected.canonical ?? '';
+          const drep = `${origin}/dreps/${record.lookupId}`;
+          const root = pageRoot(document);
+          // The loading page streams first, with a heading of its own.
+          const name =
+            document
+              .querySelector('[data-profile-frame] h1')
+              ?.textContent?.trim() ?? '';
+          const { vote } = english.governanceReference;
+          const choices = new Map([
+            [vote.yes, 'Yes'],
+            [vote.no, 'No'],
+            [vote.abstain, 'Abstain'],
+          ]);
+          const cards = Array.from(
+            root.querySelectorAll('[data-votes-results] article'),
+            (card) => {
+              const id = card.id.replace(/^action-/, '');
+              const top = card.querySelector('.reference-top');
+              return {
+                '@type': 'VoteAction',
+                '@id': `${drep}/votes#vote-${id}`,
+                agent: { '@id': `${drep}#drep` },
+                object: { '@id': `${origin}${actionPath}/${id}#action` },
+                actionOption: choices.get(
+                  top?.querySelector('li')?.textContent?.trim() ?? '',
+                ),
+                endTime: top?.querySelector('time')?.getAttribute('datetime'),
+              };
+            },
+          );
+          const cast = cards.filter(({ actionOption }) => actionOption);
+          // Some of the five rows have no vote, and later pages have votes too.
+          expect(cards).to.have.length(5);
+          expect(cast).to.have.length.within(1, 4);
+          expect(data).to.have.length(1);
+          const [{ '@graph': graph }] = data;
+          const votes = graph.slice(2).map((node: { endTime: string }) => ({
+            ...node,
+            // The page writes the same instant with milliseconds.
+            endTime: new Date(node.endTime).toISOString(),
+          }));
+          expect(votes).to.deep.equal(path === votesPage ? cast : []);
+          expect([{ ...data[0], '@graph': graph.slice(0, 2) }]).to.deep.equal(
+            expectedGraph(
+              document,
+              { name, breadcrumb: { '@id': `${canonical}#breadcrumbs` } },
+              expectedBreadcrumb(root, canonical, name),
             ),
           );
         } else if (path === `/de${describedEntity}`) {
