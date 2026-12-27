@@ -310,5 +310,17 @@
       "removeOnComplete": 24,
       "removeOnFail": 24
     }
+  },
+  {
+    "queue": "treasury-tracking",
+    "id": "treasury-tracking-recurring",
+    "name": "treasury-tracking-job",
+    "every": 900000,
+    "data": {},
+    "opts": {
+      "backoff": { "type": "exponential", "delay": 60000 },
+      "removeOnComplete": 24,
+      "removeOnFail": 24
+    }
   }
 ]

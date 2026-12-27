@@ -46,6 +46,7 @@ If the queue pods are down, the API keeps answering from what the jobs last save
 | `constitution-texts` | every min | Fetches each constitution and checks its hash | Check the IPFS gateway. The text is tried again after a growing wait |
 | `drep-handles` | every min, refreshes daily | Refreshes the list of DRep handles | Check the Handle API. Tried again after 10 minutes; the old list serves for up to 2 days |
 | `drep-names` | every 15 min | Recovers DRep names the chain search is missing | Check the gateway. Search keeps the last list for a day ([spec](specs/recovered-drep-names.md)) |
+| `treasury-tracking` | every 15 min | Finds the contracts that hold treasury withdrawals | Check the Mainnet gateway. Contracts already found stay; the next run looks for the rest ([spec](specs/864-treasury-tracking.md#finding-contracts)) |
 | `treasury-cache` | hourly | Reads treasury figures ahead of visitors | Check the gateway. Pages read the figures themselves, more slowly |
 
 ## Budget

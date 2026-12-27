@@ -363,6 +363,38 @@ export class BlockfrostService {
     return rows;
   }
 
+  /** The holders of one token, up to the first 100. */
+  async getAssetAddresses(
+    asset: string,
+  ): Promise<{ address: string; quantity: string }[]> {
+    return this.request({
+      method: 'GET',
+      endpoint: `/assets/${encodeURIComponent(asset)}/addresses`,
+      live: true,
+    });
+  }
+
+  /** The unspent outputs at an address that hold one token. */
+  async getAddressAssetUtxos(
+    address: string,
+    asset: string,
+  ): Promise<BlockfrostUTXO[]> {
+    return this.request({
+      method: 'GET',
+      endpoint: `/addresses/${encodeURIComponent(address)}/utxos/${encodeURIComponent(asset)}`,
+      live: true,
+    });
+  }
+
+  async getTransactionMetadata(
+    txHash: string,
+  ): Promise<{ label: string; json_metadata: unknown }[]> {
+    return this.request({
+      method: 'GET',
+      endpoint: `/txs/${encodeURIComponent(txHash)}/metadata`,
+    });
+  }
+
   /** Script type and size for a hash seen on chain. */
   async getScriptInfo(
     hash: string,
@@ -389,9 +421,13 @@ export class BlockfrostService {
     });
   }
 
-  async getBlock(
-    hash: string,
-  ): Promise<{ epoch: number; time?: number; hash?: string; slot?: number }> {
+  async getBlock(hash: string): Promise<{
+    epoch: number;
+    height?: number | null;
+    time?: number;
+    hash?: string;
+    slot?: number;
+  }> {
     return this.request({
       method: 'GET',
       endpoint: `/blocks/${hash}`,

@@ -38,6 +38,7 @@ import {
   FeedbackMailWorker,
 } from './mail/mail.workers';
 import { UpkeepModule } from './upkeep/upkeep.module';
+import { TreasuryTrackingModule } from './treasury-tracking/treasury-tracking.module';
 import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
 import {
   DiscordWorker,
@@ -60,6 +61,7 @@ import {
     OgImagesModule,
     NoticesModule,
     UpkeepModule,
+    TreasuryTrackingModule,
     SurveyPublisherModule,
     BullModule.forRootAsync({
       inject: [ConfigService],

@@ -44,6 +44,21 @@ values files, not an indexer-only `--reuse-values` upgrade. An old release lacks
 rotation, update the backend env file, deploy its Secret, and roll both app
 Deployments so their environment variables reload.
 
+## Treasury contract tracking
+
+The treasury contracts are on Mainnet, so the `treasury-tracking` job has its own gateway settings on
+every site ([spec](specs/864-treasury-tracking.md#preview)). Helm sets the network and URL from
+`queue.treasuryTrackingNetwork`.
+
+| Site | Key |
+| --- | --- |
+| Production | The site's own `CARDANO_API_PROJECT_ID`. Nothing to add |
+| Preview | Add `TREASURY_TRACKING_API_PROJECT_ID` to Preview's `ENV_FILE_QUEUE`, with a Mainnet gateway client key. Until then the job is off and each run returns `not-configured` |
+
+Give Preview a key of its own from `koios_gateway_mainnet_extra_client_project_ids` in the infrastructure
+vault, so it can be withdrawn alone. The gateway has no read-only keys. The job can only read, because its
+client type has no way to submit a transaction.
+
 ## The gateway is mandatory
 
 Chain data comes only from the Cardano gateway (`CARDANO_API_URL`,

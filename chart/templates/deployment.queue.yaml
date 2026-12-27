@@ -79,6 +79,7 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
             {{- include "www-1694.cardanoApiEnv" . | nindent 12 }}
+            {{- include "www-1694.treasuryTrackingEnv" . | nindent 12 }}
             - name: PORT
               value: "9999"
             - name: HOST
