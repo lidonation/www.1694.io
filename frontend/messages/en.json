@@ -1269,6 +1269,7 @@
     "pulse": "Pulse",
     "aboutDreps": "About DReps",
     "cip1694": "CIP-1694",
+    "aiAgents": "AI agents",
     "notes": "Notes",
     "mbos": "MBOs & Groups",
     "entities": "Cardano Entities",
@@ -7818,6 +7819,7 @@
       "entities": "Cardano Entities",
       "cip1694": "CIP-1694",
       "constitution": "Constitution",
+      "aiAgents": "AI agents",
       "votingCenter": "Voting Center",
       "vote": "Vote",
       "record": "Voting record",
@@ -7847,6 +7849,7 @@
       "entities": "Treasury-funded people and companies",
       "cip1694": "The proposal behind on-chain governance",
       "constitution": "The rules in force",
+      "aiAgents": "Connect Claude, ChatGPT and others",
       "votingCenter": "Your votes in one place",
       "writeNote": "Publish to your delegators",
       "claimProfile": "Claim and describe your DRep",
@@ -8194,5 +8197,106 @@
     "retry": "Try again",
     "note": "Figures come from the public 1694.io project. New and Fixed are counted from how each change was titled, so internal work is not included. Titles are in English.",
     "showNumbers": "Show numbers"
+  },
+  "agentsPage": {
+    "title": "Connect your AI agent",
+    "lead": "Ask your AI app about Cardano governance and get answers from 1694.io’s public data. You need no account and no key.",
+    "home": "Home",
+    "learn": "Learn",
+    "off": {
+      "title": "The server is turned off right now",
+      "body": "Apps cannot connect while it is off. Please come back later."
+    },
+    "address": {
+      "title": "Server address",
+      "body": "Give this address to any app that supports MCP, the open standard for connecting AI apps to other services.",
+      "copy": "Copy address"
+    },
+    "copied": "Copied",
+    "setup": {
+      "title": "Set up your app",
+      "changes": "App menus change. If a step looks different, follow the app’s own guide.",
+      "guide": "{app} guide",
+      "copyCommand": "Copy command",
+      "copySetting": "Copy setting",
+      "other": "Other apps",
+      "claude": {
+        "1": "Open <page>Connectors</page> in Claude, on the web or in the desktop app.",
+        "2": "Choose <ui>+ Add</ui>, then <ui>Add custom connector</ui>.",
+        "3": "Paste the server address and choose <ui>Continue</ui>.",
+        "4": "Under <ui>Sign-in method</ui>, choose <ui>No sign-in</ui>, then <ui>Add</ui>.",
+        "5": "In a chat, open <ui>+</ui>, then <ui>Connectors</ui>, and turn it on."
+      },
+      "claudeNote": "A free plan allows one custom connector. On a Team or Enterprise plan, an owner adds it.",
+      "chatgpt": {
+        "1": "Open <page>Plugins</page> in ChatGPT on the web.",
+        "2": "Choose the plus button, then <ui>Add custom MCP server</ui>.",
+        "3": "Enter a name, and paste the server address as the <ui>Server URL</ui>.",
+        "4": "For authentication, choose <ui>No authentication</ui>.",
+        "5": "Read and accept the risk warning, choose <ui>Create as a plugin</ui>, and install the plugin.",
+        "6": "In a chat, type @ and choose it."
+      },
+      "claudeCode": {
+        "1": "Run this in a terminal:",
+        "2": "Start Claude Code and ask your question."
+      },
+      "codex": {
+        "1": "Run this in a terminal:",
+        "2": "Start Codex and ask your question."
+      },
+      "vscode": {
+        "1": "Open the Command Palette and run <ui>Chat: Open Customizations</ui>.",
+        "2": "Choose <ui>MCP Servers</ui>, then <ui>Add Server (+)</ui> under <ui>User</ui>.",
+        "3": "Choose <ui>HTTP</ui> and paste the server address.",
+        "4": "Enter a name, choose where to save it, and trust the server when asked.",
+        "5": "Ask your question in the chat."
+      },
+      "otherSteps": {
+        "1": "Add a remote server, sometimes called Streamable HTTP or HTTP.",
+        "2": "Paste the server address and choose no sign-in.",
+        "3": "If your app uses a settings file, such as <file>~/.cursor/mcp.json</file> in Cursor, add this to it:"
+      }
+    },
+    "ask": {
+      "title": "Ask something",
+      "items": {
+        "1": "Which Cardano governance actions are open for voting?",
+        "2": "How did the DRep I delegate to vote lately, and why? My stake address is stake1…",
+        "3": "What does the Cardano constitution say about treasury withdrawals?"
+      }
+    },
+    "tools": {
+      "title": "What it can look up",
+      "lead": "{count, plural, one {The server has # tool.} other {The server has # tools.}} Your agent chooses the right one for your question. The list is in English, as your agent reads it."
+    },
+    "cannot": {
+      "title": "What it cannot do",
+      "items": {
+        "write": "Vote, sign, publish or change anything.",
+        "private": "See your account, your wallet or notes that are not public.",
+        "people": "List ada holders and who they delegate to, or show a wallet balance."
+      }
+    },
+    "limits": {
+      "title": "Limits",
+      "items": {
+        "rate": "{count, number} requests in {seconds, number} seconds for each internet connection. People on the same connection share this limit. So may people whose AI app connects through its maker’s servers.",
+        "size": "{count, number} characters for each result. For more, your agent asks for the next page.",
+        "time": "{seconds, number} seconds for each request. After that it stops."
+      }
+    },
+    "trust": {
+      "title": "Check the answers",
+      "body": "DReps and others write the names, notes and rationales, and 1694.io does not check them. AI apps also make mistakes. Before you rely on an answer, open the record on 1694.io."
+    },
+    "privacy": {
+      "title": "Privacy",
+      "items": {
+        "content": "We do not keep what your agent asks for or what it gets back.",
+        "count": "We count how often each tool is used, whether it worked and how long it took.",
+        "address": "To apply the limit, we keep a scrambled form of your IP address for {seconds, number} seconds. Our hosting also logs the IP address and time of each request, as it does for every page, and deletes the log after a limited time.",
+        "app": "Your AI app sees your whole conversation. Its maker’s privacy policy applies to that."
+      }
+    }
   }
 }

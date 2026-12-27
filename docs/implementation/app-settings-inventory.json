@@ -125,6 +125,7 @@
       "consumers": [
         "backend/src/mcp/mcp.controller.ts",
         "chart/templates/deployment.backend.yaml",
+        "frontend/src/app/[locale]/learn/ai-agents/page.tsx",
         "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",

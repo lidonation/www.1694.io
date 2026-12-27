@@ -76,6 +76,7 @@ export function sitemapGroups(external: External): readonly SitemapGroup[] {
       links: [
         { key: 'cip1694', href: routes.cip1694 },
         { key: 'constitution', href: routes.constitution },
+        { key: 'aiAgents', href: '/learn/ai-agents' },
       ],
     },
     {

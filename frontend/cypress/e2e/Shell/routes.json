@@ -49,6 +49,7 @@
   "entity-route-status/page.tsx",
   "feedback/updates/page.tsx",
   "governance-action-status/page.tsx",
+  "learn/ai-agents/page.tsx",
   "learn/cardano-governance-constitution/page.tsx",
   "learn/cip-1694/page.tsx",
   "mbo-route-status/page.tsx",
