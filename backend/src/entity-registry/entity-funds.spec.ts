@@ -464,6 +464,7 @@ describe('parts from the existing per-proposal and per-action figures', () => {
     distributed: null,
     returned: null,
     distribution: null,
+    tracking: null,
     netChangeLimit: null,
     ...over,
   });

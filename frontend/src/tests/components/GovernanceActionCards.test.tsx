@@ -347,3 +347,45 @@ test('ADA contract bar reuses all five parts and never draws an incomplete denom
   expect(next.container.querySelector('[data-bar-part]')).toBeNull();
   expect(screen.getByText('Not published')).toBeVisible();
 });
+
+const tracked = (
+  state: NonNullable<NonNullable<ActionCards['treasury']>['tracking']>['state'],
+  matches: NonNullable<
+    NonNullable<ActionCards['treasury']>['tracking']
+  >['matches'] = [],
+) =>
+  renderUi(
+    <ActionTreasury
+      treasury={{ ...treasury(), tracking: { state, matches } }}
+      status="enacted"
+      groupName="Intersect"
+    />,
+  );
+test('#866 lists every matched project once and links the vendor to its entity page', () => {
+  const vendor = { slug: 'input-output', name: 'Input Output' };
+  tracked('project', [
+    { instanceId: 'a', projectId: 'CTW-26-0005', vendor },
+    { instanceId: 'a', projectId: 'CTW-26-0005-2of2', vendor },
+  ]);
+  const projects = screen.getByRole('list', {
+    name: 'Matched to these vendor projects',
+  });
+  expect(
+    within(projects)
+      .getAllByRole('listitem')
+      .map((item) => item.textContent),
+  ).toEqual(['CTW-26-0005', 'CTW-26-0005-2of2']);
+  expect(screen.getByRole('link', { name: 'Input Output' })).toHaveAttribute(
+    'href',
+    expect.stringMatching(/\/cardano-treasury-funded-entities\/input-output$/),
+  );
+});
+test.each([
+  ['contract', /Tracked at contract level/],
+  ['wallet', /Paid to an ordinary wallet/],
+  ['unmatched', /This does not mean that nothing was paid/],
+] as const)('#866 states %s tracking without a project list', (state, text) => {
+  tracked(state, [{ instanceId: null, projectId: null, vendor: null }]);
+  expect(screen.getByText(text)).toBeVisible();
+  expect(screen.queryByRole('list', { name: text })).toBeNull();
+});

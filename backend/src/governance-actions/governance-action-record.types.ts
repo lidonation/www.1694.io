@@ -1,5 +1,6 @@
 import type { ActionTurnout } from 'src/governance/action-turnout';
 import type { EntityAttribution } from '../entity-registry/entity-attribution.contract';
+import type { ActionTracking } from 'src/treasury-matches/action-tracking.reader';
 import type { ProposalDetailInput } from 'src/actions-proposals/proposal-detail.contract';
 import type {
   ProposalFigure,
@@ -90,6 +91,8 @@ export interface ActionTreasury {
   distribution:
     | (ReturnType<typeof contractProgress> & { noMatchedContract: Figure })
     | null;
+  /** The vendor projects, contract or wallet this withdrawal paid. Null before enactment, or where it was not read. */
+  tracking: ActionTracking | null;
   /** Null off Mainnet, before enactment, or outside a curated limit period. */
   netChangeLimit: {
     amountLovelace: string;

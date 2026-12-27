@@ -114,6 +114,21 @@ export const actionCards = z.object({
         .and(z.object({ noMatchedContract: actionFigure }))
         .nullable(),
       // Optional so a page served by an older API still renders.
+      tracking: z
+        .object({
+          state: z.enum(['project', 'contract', 'wallet', 'unmatched']),
+          matches: z.array(
+            z.object({
+              instanceId: z.string().nullable(),
+              projectId: z.string().nullable(),
+              vendor: z
+                .object({ slug: z.string(), name: z.string() })
+                .nullable(),
+            }),
+          ),
+        })
+        .nullable()
+        .optional(),
       netChangeLimit: z
         .object({
           amountLovelace: lovelace,

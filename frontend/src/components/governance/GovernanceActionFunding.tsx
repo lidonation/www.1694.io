@@ -4,11 +4,12 @@ import { AttributedEntityLine } from '@/components/entities/AttributedEntityLine
 import type { EntityAttribution } from '@/lib/entityAttribution';
 import Image from 'next/image';
 import { mobileDestinations } from '@/components/layout/mobile-menu.types';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { useLocale } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
 import { Link } from '@/components/ui/Link';
 import { ExternalLink } from '@/components/ui/ExternalLink';
+import { entityPath } from '@/lib/entityRoutes';
 import { recordHandoff } from '@/lib/external/recordHandoff';
 import { FigureBySource } from '@/components/budget/FigureBySource';
 import { FigureStub } from '@/components/budget/FigureStub';
@@ -171,6 +172,58 @@ function SourceFigure({
     />
   );
 }
+const trackingKeys = {
+  project: 'trackedProject',
+  contract: 'trackedContract',
+  wallet: 'trackedWallet',
+  unmatched: 'trackedUnmatched',
+} as const;
+/** Which vendor projects this withdrawal paid, or why none is listed. */
+function TrackedProjects({
+  tracking,
+}: {
+  tracking: NonNullable<NonNullable<ActionCards['treasury']>['tracking']>;
+}) {
+  const t = useActionCardTranslations();
+  const id = useId();
+  const vendors = [
+    ...new Map(
+      tracking.matches.flatMap(({ vendor }) =>
+        vendor ? [[vendor.slug, vendor] as const] : [],
+      ),
+    ).values(),
+  ];
+  return (
+    <div className="gap-space-2 flex min-w-0 flex-col">
+      <p id={id} className="type-body-small text-text-secondary">
+        {t(trackingKeys[tracking.state])}
+      </p>
+      {tracking.state === 'project' && (
+        <ul aria-labelledby={id} className="gap-space-2 flex min-w-0 flex-col">
+          {tracking.matches.map(({ instanceId, projectId }) => (
+            <li
+              key={`${instanceId}/${projectId}`}
+              className="type-mono wrap-anywhere"
+              translate="no"
+            >
+              {projectId}
+            </li>
+          ))}
+        </ul>
+      )}
+      {vendors.map(({ slug, name }) => (
+        <p key={slug} className="type-body-small">
+          {t('trackedVendor')}:{' '}
+          <Link href={entityPath(slug)}>
+            <span lang="und" translate="no">
+              {name}
+            </span>
+          </Link>
+        </p>
+      ))}
+    </div>
+  );
+}
 export function ActionTreasury({
   treasury,
   status,
@@ -299,8 +352,11 @@ export function ActionTreasury({
       {enacted && d?.mode === 'ada' && unmatched && !('value' in unmatched) && (
         <FigureStub metric={t('unmatched')} state="not-published" />
       )}
-      {enacted && d?.matched && (
+      {enacted && d?.matched && treasury.tracking?.state !== 'project' && (
         <p className="type-body-small text-text-secondary">{t('matched')}</p>
+      )}
+      {enacted && treasury.tracking && (
+        <TrackedProjects tracking={treasury.tracking} />
       )}
       <h3 className="type-title-sm">{t(paidToKey)}</h3>
       {treasury.withdrawalsAvailability === 'not published' ? (

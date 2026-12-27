@@ -1,5 +1,6 @@
 import { ServiceUnavailableException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
+import type { ActionTracking } from '../treasury-matches/action-tracking.reader';
 import {
   proposalListSchema,
   type ProposalListRow,
@@ -201,6 +202,7 @@ export function actionTreasury(
   action: IndexedAction,
   proposals: ProposalListRow[],
   network?: string,
+  tracking: ActionTracking | null = null,
 ): ActionTreasury | null {
   if (action.type !== 'treasury-withdrawal') return null;
   const paidTo = {
@@ -217,6 +219,7 @@ export function actionTreasury(
       distributed: null,
       returned: null,
       distribution: null,
+      tracking: null,
       netChangeLimit: null,
     };
   const total = action.withdrawal_total_lovelace;
@@ -264,6 +267,7 @@ export function actionTreasury(
             ),
           }
         : null,
+    tracking,
     netChangeLimit: netChangeLimitShare(action, network),
   };
 }
