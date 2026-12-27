@@ -28,6 +28,17 @@ const nextConfig = {
     ...(process.env.NODE_ENV === 'production' ? [] : ['dev.tsx']),
   ],
   reactStrictMode: true,
+  // Runs only when no built file matches, and before `[locale]/[...rest]`.
+  async rewrites() {
+    return {
+      afterFiles: [
+        {
+          source: '/_next/static/:path*',
+          destination: '/api/missing-asset',
+        },
+      ],
+    };
+  },
   // test_frontend runs `pnpm typecheck` (same tsconfig) as a required job, so
   // the image build skips its duplicate ~4 minute type check.
   typescript: { ignoreBuildErrors: true },
