@@ -72,6 +72,24 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
     },
   },
   {
+    path: '/en/learn/ai-agents',
+    expected: {
+      status: 200,
+      canonical: `${origin}/en/learn/ai-agents`,
+      indexable: true,
+      description: true,
+    },
+  },
+  // Its translations are unreviewed, so it must publish no markup.
+  {
+    path: '/de/learn/ai-agents',
+    expected: {
+      status: 200,
+      canonical: `${origin}/de/learn/ai-agents`,
+      indexable: false,
+    },
+  },
+  {
     path: '/en/learn/cip-1694',
     expected: {
       status: 200,
@@ -310,6 +328,7 @@ const editorialPaths = [
   '/de/dreps?utm_source=regression',
   '/en/roadmap',
   `/en${actionTypesPath}`,
+  '/en/learn/ai-agents',
 ];
 
 // Match the name and the address, so a node without the shared `@id` is caught.
@@ -508,7 +527,7 @@ const listCases: {
   {
     path: '/en/sitemap',
     label: english.sitemapPage.title,
-    count: 27,
+    count: 28,
     rows: 'section li a[href^="/"]',
   },
 ];
@@ -727,6 +746,29 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 name,
                 hasCategoryCode: definitions,
               },
+            ),
+          );
+        } else if (path === '/en/learn/ai-agents') {
+          const canonical = `${origin}/en/learn/ai-agents`;
+          const root = pageRoot(document);
+          // The loading page streams first, with a heading of its own.
+          const heading = Array.from(root.querySelectorAll('h1')).find(
+            (title) => title.textContent === english.agentsPage.title,
+          );
+          const lead = heading?.nextElementSibling?.textContent;
+          expect(lead).to.equal(english.agentsPage.lead);
+          expect(data).to.deep.equal(
+            expectedGraph(
+              document,
+              {
+                name: heading?.textContent?.trim(),
+                description: lead,
+                inLanguage: 'en',
+                publisher: { '@id': publisherId },
+                breadcrumb: { '@id': `${canonical}#breadcrumbs` },
+              },
+              expectedPublisher(document),
+              expectedBreadcrumb(root, canonical, english.agentsPage.title),
             ),
           );
         } else if (path === '/en/learn/cip-1694') {

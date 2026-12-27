@@ -62,7 +62,8 @@ and the link; the logo is not on the page and is the one exception to G5. There 
 no `sameAs` until an official social profile is supplied.
 
 - P1: the `WebSite` and the 1694.io editorial pages pass it as `publisher`. Home,
-  About DReps, the roadmap and the governance action types are the only ones today.
+  About DReps, the roadmap, the governance action types and the AI agents page are
+  the only ones today.
 - P2: never name it as author or publisher on a page about a DRep, note, proposal,
   governance action, the CIP or the constitution. Those pages leave `publisher` out,
   on the `WebPage` as well as on its subject.
@@ -75,6 +76,7 @@ no `sameAs` until an official social profile is supplied.
 | About DReps | `WebPage`, `Organization`, `BreadcrumbList`, `DefinedTerm` | page locale |
 | Governance action types, English only | `WebPage`, `Organization`, `BreadcrumbList`, `CategoryCodeSet` with a `CategoryCode` for each type | `en` |
 | Roadmap, English only | `AboutPage`, `Organization` | `en` |
+| AI agents (#860), English only | `WebPage`, `Organization`, `BreadcrumbList` | `en` |
 | CIP-1694 reader, ready | `WebPage`, `BreadcrumbList`, `TechArticle` with a `Comment` for each archived comment in the server HTML | `en`, the document's language |
 | Constitution, text read and verified | `WebPage`, `BreadcrumbList`, `Legislation` | `en`, the document's language |
 | Lists of DReps, public notes, governance actions, budget proposals, surveys, entities and groups | `CollectionPage`, `BreadcrumbList`, `ItemList` | page locale |

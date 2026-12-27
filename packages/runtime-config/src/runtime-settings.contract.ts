@@ -105,7 +105,7 @@ export const runtimeSettings = [
     kind: 'switch',
     failSafe: 'last-known-good',
     networks: both,
-    public: false,
+    public: true,
     owner: 'Public web',
     description:
       'Tools for AI agents outside a browser (MCP), at /mcp on the API.',

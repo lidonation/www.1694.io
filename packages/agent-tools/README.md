@@ -14,6 +14,7 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 - `entity-tools.ts`: `list_entities` and `get_entity`.
 - `funding-group-tool.ts`: `get_funding_group`.
 - `governance-action-tools.ts`: `list_governance_actions`, `get_governance_action` and `get_action_votes`.
+- `mcp-limits.ts`: the limits of the MCP server, for the server and the page about it.
 - `note-tools.ts`: `list_notes` and `get_note`.
 - `search-tool.ts`: `search`.
 - `search.ts`: how each model is searched by name. The site's own search uses it too, so it must not import the catalogue.

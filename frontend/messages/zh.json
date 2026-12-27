@@ -1270,6 +1270,7 @@
     "aboutDreps": "关于 DRep",
     "cip1694": "CIP-1694",
     "actionTypes": "治理行动类型",
+    "aiAgents": "AI 智能体",
     "notes": "笔记",
     "mbos": "MBO 和团体",
     "entities": "Cardano 实体",
@@ -7821,6 +7822,7 @@
       "cip1694": "CIP-1694",
       "constitution": "宪法",
       "actionTypes": "治理行动类型",
+      "aiAgents": "AI 智能体",
       "votingCenter": "投票中心",
       "vote": "投票",
       "record": "投票记录",
@@ -7851,6 +7853,7 @@
       "cip1694": "链上治理所依据的提案",
       "constitution": "现行规则",
       "actionTypes": "各类型的作用及投票主体",
+      "aiAgents": "连接 Claude、ChatGPT 等应用",
       "votingCenter": "集中查看你的投票",
       "writeNote": "向你的委托人发布",
       "claimProfile": "认领并介绍你的 DRep",
@@ -8226,5 +8229,106 @@
       "none": "除记录本身外没有链上效力，也永远不会被批准或生效。"
     },
     "sources": "这些定义依据 <cip>CIP-1694</cip> 和 <constitution>Cardano 宪法</constitution>。"
+  },
+  "agentsPage": {
+    "title": "连接你的 AI 智能体",
+    "lead": "向你的 AI 应用询问 Cardano 治理，并从 1694.io 的公开数据中获得答案。无需账户，也无需密钥。",
+    "home": "首页",
+    "learn": "学习",
+    "off": {
+      "title": "服务器目前已关闭",
+      "body": "关闭期间应用无法连接，请稍后再来。"
+    },
+    "address": {
+      "title": "服务器地址",
+      "body": "将此地址填入任何支持 MCP 的应用。MCP 是将 AI 应用连接到其他服务的开放标准。",
+      "copy": "复制地址"
+    },
+    "copied": "已复制",
+    "setup": {
+      "title": "设置你的应用",
+      "changes": "应用菜单可能会变化。如果某个步骤看起来不同，请参照该应用的官方指南。",
+      "guide": "{app} 指南",
+      "copyCommand": "复制命令",
+      "copySetting": "复制设置",
+      "other": "其他应用",
+      "claude": {
+        "1": "在网页版或桌面版 Claude 中打开 <page>Connectors</page>。",
+        "2": "选择 <ui>+ Add</ui>，然后选择 <ui>Add custom connector</ui>。",
+        "3": "粘贴服务器地址，然后选择 <ui>Continue</ui>。",
+        "4": "在 <ui>Sign-in method</ui> 下选择 <ui>No sign-in</ui>，然后选择 <ui>Add</ui>。",
+        "5": "在对话中依次打开 <ui>+</ui> 和 <ui>Connectors</ui>，并将其开启。"
+      },
+      "claudeNote": "免费方案可添加一个自定义连接器。在 Team 或 Enterprise 方案中，由所有者添加。",
+      "chatgpt": {
+        "1": "在网页版 ChatGPT 中打开 <page>Plugins</page>。",
+        "2": "选择加号按钮，然后选择 <ui>Add custom MCP server</ui>。",
+        "3": "输入名称，并将服务器地址粘贴到 <ui>Server URL</ui>。",
+        "4": "身份验证选择 <ui>No authentication</ui>。",
+        "5": "阅读并接受风险警告，选择 <ui>Create as a plugin</ui>，然后安装该插件。",
+        "6": "在对话中输入 @ 并选择该插件。"
+      },
+      "claudeCode": {
+        "1": "在终端中运行：",
+        "2": "启动 Claude Code 并提出你的问题。"
+      },
+      "codex": {
+        "1": "在终端中运行：",
+        "2": "启动 Codex 并提出你的问题。"
+      },
+      "vscode": {
+        "1": "打开命令面板并运行 <ui>Chat: Open Customizations</ui>。",
+        "2": "选择 <ui>MCP Servers</ui>，然后在 <ui>User</ui> 下选择 <ui>Add Server (+)</ui>。",
+        "3": "选择 <ui>HTTP</ui> 并粘贴服务器地址。",
+        "4": "输入名称，选择保存位置，并在提示时信任该服务器。",
+        "5": "在聊天中提出你的问题。"
+      },
+      "otherSteps": {
+        "1": "添加一个远程服务器，有时称为 Streamable HTTP 或 HTTP。",
+        "2": "粘贴服务器地址，并选择无需登录。",
+        "3": "如果你的应用使用设置文件，例如 Cursor 的 <file>~/.cursor/mcp.json</file>，请在其中添加："
+      }
+    },
+    "ask": {
+      "title": "试着提问",
+      "items": {
+        "1": "目前有哪些 Cardano 治理行动可以投票？",
+        "2": "我委托的 DRep 最近是怎么投票的，为什么？我的质押地址是 stake1…",
+        "3": "Cardano 宪法对国库提款有什么规定？"
+      }
+    },
+    "tools": {
+      "title": "可以查询的内容",
+      "lead": "{count, plural, other {服务器提供 # 个工具。}}智能体会为你的问题选择合适的工具。列表为英文，与智能体读到的内容一致。"
+    },
+    "cannot": {
+      "title": "无法做到的事",
+      "items": {
+        "write": "投票、签名、发布或更改任何内容。",
+        "private": "查看你的账户、钱包或未公开的笔记。",
+        "people": "列出 ada 持有者及其委托对象，或显示钱包余额。"
+      }
+    },
+    "limits": {
+      "title": "限制",
+      "items": {
+        "rate": "每个网络连接在 {seconds, number} 秒内最多 {count, number} 次请求。使用同一连接的人共用此限制。如果 AI 应用通过其开发商的服务器连接，其用户也可能共用此限制。",
+        "size": "每个结果最多 {count, number} 个字符。如需更多内容，智能体会请求下一页。",
+        "time": "每次请求最多 {seconds, number} 秒，超时即停止。"
+      }
+    },
+    "trust": {
+      "title": "核对答案",
+      "body": "名称、笔记和理由由 DRep 等人撰写，1694.io 不会核实。AI 应用也会出错。在依赖某个答案之前，请在 1694.io 上打开相应记录。"
+    },
+    "privacy": {
+      "title": "隐私",
+      "items": {
+        "content": "我们不保存智能体请求的内容，也不保存它收到的结果。",
+        "count": "我们统计每个工具的使用次数、是否成功以及耗时。",
+        "address": "为执行限制，我们会将你的 IP 地址以无法直接读取的形式保存 {seconds, number} 秒。与访问任何页面一样，我们的托管环境还会记录每次请求的 IP 地址和时间，并在一定期限后删除。",
+        "app": "你的 AI 应用可以看到你的全部对话，这适用其开发商的隐私政策。"
+      }
+    }
   }
 }

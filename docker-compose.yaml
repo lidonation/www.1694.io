@@ -136,6 +136,7 @@ services:
       - ./packages/agent-tools/src/fields.ts:/packages/agent-tools/src/fields.ts:ro
       - ./packages/agent-tools/src/funding-group-tool.ts:/packages/agent-tools/src/funding-group-tool.ts:ro
       - ./packages/agent-tools/src/governance-action-tools.ts:/packages/agent-tools/src/governance-action-tools.ts:ro
+      - ./packages/agent-tools/src/mcp-limits.ts:/packages/agent-tools/src/mcp-limits.ts:ro
       - ./packages/agent-tools/src/paging.ts:/packages/agent-tools/src/paging.ts:ro
       - ./packages/agent-tools/src/note-tools.ts:/packages/agent-tools/src/note-tools.ts:ro
       - ./packages/agent-tools/src/open-page-tool.ts:/packages/agent-tools/src/open-page-tool.ts:ro

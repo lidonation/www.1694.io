@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import type { BreadcrumbItem } from '@/components/ui/navigation.types';
 import {
   aboutDrepsData,
+  agentsPageData,
   cipReaderData,
   homeData,
   listGraph,
@@ -361,6 +362,43 @@ test('About DReps describes the localized page, its breadcrumb and what a DRep i
       description: 'Ein DRep stimmt ab.',
     },
   ]);
+});
+
+test('the AI agents page is described by its title, lead and trail', () => {
+  const url = 'https://www.1694.io/en/learn/ai-agents';
+  const labels = {
+    home: 'Home',
+    learn: 'Learn',
+    title: 'Connect',
+    lead: 'Ask your app.',
+  };
+  expect(agentsPageData('en', true, labels)?.['@graph']).toStrictEqual([
+    {
+      '@type': 'WebPage',
+      '@id': url,
+      url,
+      name: 'Connect',
+      description: 'Ask your app.',
+      inLanguage: 'en',
+      publisher: { '@id': lidoNation['@id'] },
+      breadcrumb: { '@id': `${url}#breadcrumbs` },
+    },
+    lidoNation,
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${url}#breadcrumbs`,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: 'https://www.1694.io/en',
+        },
+        { '@type': 'ListItem', position: 2, name: 'Connect', item: url },
+      ],
+    },
+  ]);
+  expect(agentsPageData('de', false, labels)).toBeNull();
 });
 
 test('the roadmap is a page about the site, described by its title and lead', () => {

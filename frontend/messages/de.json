@@ -1270,6 +1270,7 @@
     "aboutDreps": "Über DReps",
     "cip1694": "CIP-1694",
     "actionTypes": "Arten von Governance-Aktionen",
+    "aiAgents": "KI-Agenten",
     "notes": "Notizen",
     "mbos": "MBOs & Gruppen",
     "entities": "Cardano-Organisationen",
@@ -7821,6 +7822,7 @@
       "cip1694": "CIP-1694",
       "constitution": "Verfassung",
       "actionTypes": "Arten von Governance-Aktionen",
+      "aiAgents": "KI-Agenten",
       "votingCenter": "Abstimmungszentrum",
       "vote": "Abstimmen",
       "record": "Abstimmungsverlauf",
@@ -7851,6 +7853,7 @@
       "cip1694": "Der Vorschlag hinter der On-Chain-Governance",
       "constitution": "Die geltenden Regeln",
       "actionTypes": "Was jede Art bewirkt und wer abstimmt",
+      "aiAgents": "Claude, ChatGPT und andere verbinden",
       "votingCenter": "Deine Stimmen an einem Ort",
       "writeNote": "Für deine Delegierenden veröffentlichen",
       "claimProfile": "Deinen DRep beanspruchen und beschreiben",
@@ -8226,5 +8229,106 @@
       "none": "Sie hat on-chain keine Wirkung außer dem Eintrag selbst und wird nie ratifiziert oder in Kraft gesetzt."
     },
     "sources": "Diese Definitionen folgen <cip>CIP-1694</cip> und der <constitution>Cardano-Verfassung</constitution>."
+  },
+  "agentsPage": {
+    "title": "KI-Agenten verbinden",
+    "lead": "Fragen Sie Ihre KI-App nach der Cardano-Governance und erhalten Sie Antworten aus den öffentlichen Daten von 1694.io. Sie brauchen weder ein Konto noch einen Schlüssel.",
+    "home": "Startseite",
+    "learn": "Lernen",
+    "off": {
+      "title": "Der Server ist gerade ausgeschaltet",
+      "body": "Solange er aus ist, können sich keine Apps verbinden. Bitte versuchen Sie es später noch einmal."
+    },
+    "address": {
+      "title": "Serveradresse",
+      "body": "Geben Sie diese Adresse in einer App ein, die MCP unterstützt, den offenen Standard, der KI-Apps mit anderen Diensten verbindet.",
+      "copy": "Adresse kopieren"
+    },
+    "copied": "Kopiert",
+    "setup": {
+      "title": "App einrichten",
+      "changes": "Die Menüs der Apps ändern sich. Wenn ein Schritt anders aussieht, folgen Sie der Anleitung der App.",
+      "guide": "Anleitung für {app}",
+      "copyCommand": "Befehl kopieren",
+      "copySetting": "Einstellung kopieren",
+      "other": "Andere Apps",
+      "claude": {
+        "1": "Öffnen Sie <page>Connectors</page> in Claude, im Browser oder in der Desktop-App.",
+        "2": "Wählen Sie <ui>+ Add</ui> und dann <ui>Add custom connector</ui>.",
+        "3": "Fügen Sie die Serveradresse ein und wählen Sie <ui>Continue</ui>.",
+        "4": "Wählen Sie unter <ui>Sign-in method</ui> die Option <ui>No sign-in</ui> und dann <ui>Add</ui>.",
+        "5": "Öffnen Sie in einem Chat <ui>+</ui> und dann <ui>Connectors</ui>, und schalten Sie den Connector ein."
+      },
+      "claudeNote": "Der kostenlose Tarif erlaubt einen eigenen Connector. In einem Team- oder Enterprise-Tarif fügt ein Owner ihn hinzu.",
+      "chatgpt": {
+        "1": "Öffnen Sie <page>Plugins</page> in ChatGPT im Browser.",
+        "2": "Wählen Sie das Pluszeichen und dann <ui>Add custom MCP server</ui>.",
+        "3": "Geben Sie einen Namen ein und fügen Sie die Serveradresse als <ui>Server URL</ui> ein.",
+        "4": "Wählen Sie bei der Authentifizierung <ui>No authentication</ui>.",
+        "5": "Lesen und bestätigen Sie den Risikohinweis, wählen Sie <ui>Create as a plugin</ui> und installieren Sie das Plugin.",
+        "6": "Geben Sie in einem Chat @ ein und wählen Sie das Plugin."
+      },
+      "claudeCode": {
+        "1": "Führen Sie dies in einem Terminal aus:",
+        "2": "Starten Sie Claude Code und stellen Sie Ihre Frage."
+      },
+      "codex": {
+        "1": "Führen Sie dies in einem Terminal aus:",
+        "2": "Starten Sie Codex und stellen Sie Ihre Frage."
+      },
+      "vscode": {
+        "1": "Öffnen Sie die Befehlspalette und führen Sie <ui>Chat: Open Customizations</ui> aus.",
+        "2": "Wählen Sie <ui>MCP Servers</ui> und dann unter <ui>User</ui> <ui>Add Server (+)</ui>.",
+        "3": "Wählen Sie <ui>HTTP</ui> und fügen Sie die Serveradresse ein.",
+        "4": "Geben Sie einen Namen ein, wählen Sie den Speicherort und vertrauen Sie dem Server, wenn Sie gefragt werden.",
+        "5": "Stellen Sie Ihre Frage im Chat."
+      },
+      "otherSteps": {
+        "1": "Fügen Sie einen entfernten Server hinzu, manchmal Streamable HTTP oder HTTP genannt.",
+        "2": "Fügen Sie die Serveradresse ein und wählen Sie keine Anmeldung.",
+        "3": "Wenn Ihre App eine Einstellungsdatei nutzt, zum Beispiel <file>~/.cursor/mcp.json</file> in Cursor, ergänzen Sie darin:"
+      }
+    },
+    "ask": {
+      "title": "Fragen Sie etwas",
+      "items": {
+        "1": "Über welche Cardano-Governance-Aktionen kann gerade abgestimmt werden?",
+        "2": "Wie hat der DRep, an den ich delegiere, zuletzt abgestimmt, und warum? Meine Stake-Adresse ist stake1…",
+        "3": "Was sagt die Cardano-Verfassung über Treasury-Entnahmen?"
+      }
+    },
+    "tools": {
+      "title": "Was der Agent nachschlagen kann",
+      "lead": "{count, plural, one {Der Server hat # Werkzeug.} other {Der Server hat # Werkzeuge.}} Ihr Agent wählt das passende für Ihre Frage. Die Liste ist auf Englisch, so wie Ihr Agent sie liest."
+    },
+    "cannot": {
+      "title": "Was der Agent nicht kann",
+      "items": {
+        "write": "Abstimmen, signieren, veröffentlichen oder etwas ändern.",
+        "private": "Ihr Konto, Ihre Wallet oder nicht öffentliche Notizen sehen.",
+        "people": "Ada-Inhaber und ihre Delegationen auflisten oder ein Wallet-Guthaben anzeigen."
+      }
+    },
+    "limits": {
+      "title": "Grenzen",
+      "items": {
+        "rate": "{count, number} Anfragen in {seconds, number} Sekunden pro Internetanschluss. Personen am selben Anschluss teilen sich diese Grenze. Das kann auch gelten, wenn sich eine KI-App über die Server ihres Anbieters verbindet.",
+        "size": "{count, number} Zeichen pro Ergebnis. Für mehr ruft Ihr Agent die nächste Seite ab.",
+        "time": "{seconds, number} Sekunden pro Anfrage. Danach wird sie abgebrochen."
+      }
+    },
+    "trust": {
+      "title": "Prüfen Sie die Antworten",
+      "body": "DReps und andere schreiben die Namen, Notizen und Begründungen, und 1694.io prüft sie nicht. Auch KI-Apps machen Fehler. Öffnen Sie den Eintrag auf 1694.io, bevor Sie sich auf eine Antwort verlassen."
+    },
+    "privacy": {
+      "title": "Datenschutz",
+      "items": {
+        "content": "Wir speichern weder, was Ihr Agent abfragt, noch, was er zurückbekommt.",
+        "count": "Wir zählen, wie oft jedes Werkzeug genutzt wird, ob es funktioniert hat und wie lange es gedauert hat.",
+        "address": "Für die Begrenzung speichern wir Ihre IP-Adresse {seconds, number} Sekunden lang in unkenntlich gemachter Form. Unser Hosting protokolliert außerdem wie bei jeder Seite die IP-Adresse und die Zeit jeder Anfrage und löscht das Protokoll nach begrenzter Zeit.",
+        "app": "Ihre KI-App sieht Ihr gesamtes Gespräch. Dafür gilt die Datenschutzerklärung ihres Anbieters."
+      }
+    }
   }
 }

@@ -18,7 +18,7 @@ import { configureInteractionBodies } from '../interactions/interaction-bodies';
 import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import { RuntimeSettingGuard } from '../runtime-config/runtime-setting.guard';
 import { readMcpUsage } from '../upkeep/shared/mcp/mcp-usage';
-import { MCP_REQUESTS_PER_WINDOW } from './mcp-limiter';
+import { MCP_REQUESTS_PER_WINDOW } from './agent-tools/mcp-limits';
 import { McpModule } from './mcp.module';
 
 const host = process.env.QUOTA_TEST_REDIS_HOST || '127.0.0.1';

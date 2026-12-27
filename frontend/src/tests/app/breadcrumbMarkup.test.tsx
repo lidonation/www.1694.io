@@ -24,6 +24,7 @@ import proposalList from '../../../cypress/fixtures/cycle-proposal-list.json';
 import proposal from '../../../cypress/fixtures/proposal-detail.json';
 import publicSeo from '../../../cypress/fixtures/publicSeo.json';
 import AboutDrepsPage from '@/app/[locale]/dreps/page';
+import AgentsRoute from '@/app/[locale]/learn/ai-agents/page';
 import ActionPage from '@/app/[locale]/cardano-governance-actions/[id]/detail';
 import ActionVotesPage from '@/app/[locale]/cardano-governance-actions/[id]/votes/content';
 import ActionListPage, {
@@ -458,6 +459,12 @@ const pages: Record<
     depth: 3,
     page: () => AboutDrepsPage({ params: at('de') }),
   },
+  'AI agents': {
+    locale: 'en',
+    path: '/learn/ai-agents',
+    depth: 3,
+    page: () => AgentsRoute({ params: at('en') }),
+  },
   Constitution: {
     locale: 'de',
     path: '/learn/cardano-governance-constitution',
@@ -687,6 +694,18 @@ test('the English roadmap is described by its visible title and lead only', asyn
   });
   expect(nodes.map((node) => node['@type'])).toEqual(['Organization']);
 });
+
+test.each(locales.variants.filter((locale) => locale !== 'en'))(
+  'the unindexed %s AI agents page publishes nothing',
+  async (locale) => {
+    const { document, graphs } = await markup(
+      await AgentsRoute({ params: at(locale) }),
+      locale,
+    );
+    expect(document.querySelector('h1')?.textContent).toBeTruthy();
+    expect(graphs).toEqual([]);
+  },
+);
 
 test.each(locales.variants.filter((locale) => locale !== 'en'))(
   'the unindexed %s roadmap publishes nothing',

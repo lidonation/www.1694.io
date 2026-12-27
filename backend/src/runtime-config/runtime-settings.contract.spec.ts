@@ -83,6 +83,7 @@ describe('allowlist coverage', () => {
     expect(publicRuntimeSettingIds.sort()).toEqual([
       'agent-tools',
       'entity-claim-entry',
+      'mcp-server',
       'sitemap',
       'treasury-drep-turnout',
     ]);
