@@ -13,6 +13,7 @@ import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingG
 import { CycleProposalLists1796202000000 } from '../migrations/1796202000000-CycleProposalLists';
 import { ProposalDetails1796210400000 } from '../migrations/1796210400000-ProposalDetails';
 import { ProposalNoteWording1797001005680 } from '../migrations/1797001005680-ProposalNoteWording';
+import { SundaeContractInstances1798375000000 } from '../migrations/1798375000000-SundaeContractInstances';
 import { FundingGroupsService } from '../funding-groups/funding-groups.service';
 import { CycleMandateService } from '../funding-groups/cycle-mandate.service';
 import { ProposalRecordService } from './proposal-record.service';
@@ -151,6 +152,50 @@ describe.skipIf(!url)(
         await runner.release();
       }
     });
+    it('#865 adds the Sundae instance to contracts imported before it existed, and nothing else', async () => {
+      const runner = db.createQueryRunner();
+      await runner.connect();
+      await runner.startTransaction();
+      try {
+        const select = `SELECT group_slug, slug, record FROM funding_cycles ORDER BY group_slug, slug`;
+        const expected: unknown = await runner.query(select);
+        const migration = new SundaeContractInstances1798375000000();
+        await migration.down(runner);
+        const before: unknown = await runner.query(select);
+        expect(JSON.stringify(expected).split('"instance":')).toHaveLength(58);
+        expect(JSON.stringify(before)).not.toContain('"instance":');
+        await migration.up(runner);
+        expect(await runner.query(select)).toEqual(expected);
+        await migration.up(runner);
+        expect(await runner.query(select)).toEqual(expected);
+      } finally {
+        await runner.rollbackTransaction();
+        await runner.release();
+      }
+    });
+    it('#865 leaves a contract from another source without a Sundae instance', async () => {
+      const runner = db.createQueryRunner();
+      await runner.connect();
+      await runner.startTransaction();
+      try {
+        const migration = new SundaeContractInstances1798375000000();
+        await migration.down(runner);
+        await runner.query(
+          `UPDATE funding_cycles SET record=jsonb_set(record,'{proposalList,rows,0,detail,contracts,0,source,url}','"https://example.org/"')
+           WHERE group_slug=$1 AND slug=$2`,
+          [details[0].group, details[0].cycle],
+        );
+        await migration.up(runner);
+        const [{ contract }] = (await runner.query(
+          `SELECT record #> '{proposalList,rows,0,detail,contracts,0}' AS contract FROM funding_cycles WHERE group_slug=$1 AND slug=$2`,
+          [details[0].group, details[0].cycle],
+        )) as { contract: object }[];
+        expect(contract).not.toHaveProperty('instance');
+      } finally {
+        await runner.rollbackTransaction();
+        await runner.release();
+      }
+    });
     it('every imported financial record validates without an invented stablecoin milestone count', () => {
       expect(details).toHaveLength(50);
       for (const row of details)
@@ -181,6 +226,13 @@ describe.skipIf(!url)(
         distribution: {
           mode: 'ada',
           parts: { paid: 1823371, paused: 338725 },
+          contracts: [
+            {
+              id: 'EC-0001-25',
+              projectUrl:
+                'https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EC-0001-25',
+            },
+          ],
           matched: true,
         },
         returned: {
