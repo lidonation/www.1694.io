@@ -218,7 +218,8 @@ every list. Its `ItemList` has the `@id` `<canonical>#list`.
   only when it matches its hash.
 - L5: a page publishes nothing when it is not indexed, when its read failed and when it
   has no rows. That includes the page itself and its breadcrumb. An operating group's
-  proposal page shows a notice in place of its rows, so it publishes nothing.
+  proposal page follows the same rule: its grants are listed, and without any it
+  publishes nothing.
 - L6: rows that the browser loads are not described: more notes, more surveys and the
   GovTool polls below the surveys.
 - L7: the sitemap lists its links to pages of 1694.io. Links to other sites are left

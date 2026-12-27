@@ -6,7 +6,6 @@ import {
 } from '@/lib/proposalMetadata';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
 import { listGraph } from '@/lib/webpageStructuredData';
-import { listedProposals } from '@/lib/cycleProposalList';
 import { proposalPath } from '@/lib/proposalDetail';
 import { proposalListTrail } from '@/lib/pageTrails';
 import ProposalsPage from './content';
@@ -63,7 +62,7 @@ export default async function Page({
             ),
             name: t('title'),
             inLanguage: locale,
-            items: listedProposals(seed.result).map(({ id, title }) => ({
+            items: seed.result.data.map(({ id, title }) => ({
               name: title,
               path: proposalPath(id),
             })),

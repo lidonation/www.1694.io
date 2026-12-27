@@ -3783,7 +3783,7 @@
     "unpublishedName": "{metric}: chưa công bố",
     "unimportedName": "{metric}: chưa nhập",
     "unpublishedExplanation": "Tổ chức chưa công bố số liệu này.",
-    "unimportedExplanation": "Số liệu này có trong công cụ của nhóm nhưng chưa được nhập.",
+    "unimportedExplanation": "Số liệu này chưa được nhập.",
     "linkWallet": "Liên kết ví của tổ chức",
     "claimToPublish": "Bạn là {name}? Hãy nhận hồ sơ này để công bố số liệu",
     "linkForTransparency": "Liên kết ví để minh bạch",

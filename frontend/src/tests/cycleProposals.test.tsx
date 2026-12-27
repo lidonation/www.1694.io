@@ -341,6 +341,52 @@ test('#378 renders the programme panel even when AlphaGrowth has no dated cycle 
     'https://alphagrowth.io/cardano-prime/',
   );
 });
+test.each([
+  ['loaded', false],
+  ['unavailable', true],
+])(
+  'a search with no matches in an operating group that has grants never says it published none: groups %s',
+  async (_, menuFails) => {
+    nav.address = 'group=alphagrowth&search=zzz';
+    get.mockImplementation(async (url) => {
+      if (menuFails && url === '/funding-groups')
+        throw new Error('unavailable');
+      return {
+        data:
+          url === '/funding-groups'
+            ? [
+                {
+                  ...groups[0],
+                  slug: 'alphagrowth',
+                  name: 'AlphaGrowth',
+                  cycles: [{ ...groups[0].cycles[0], hasRecords: true }],
+                  mechanism: { kind: 'operating-group' },
+                },
+              ]
+            : {
+                ...fixture,
+                group: 'alphagrowth',
+                groupName: 'AlphaGrowth',
+                cycle: groups[0].cycles[0].slug,
+                data: [],
+                cardContext: {
+                  groupName: 'AlphaGrowth',
+                  cycleLabel: groups[0].cycles[0].label,
+                  cycleState: 'ongoing',
+                  mechanism: 'operating-group',
+                  hasAwardReports: false,
+                  programmeRecord: null,
+                },
+              },
+      };
+    });
+    wrap(<ProposalsPage />);
+    expect(
+      await screen.findByRole('button', { name: 'Clear filters' }),
+    ).toBeVisible();
+    expect(screen.queryByText(/has published no awards/)).toBeNull();
+  },
+);
 test('CSV stays pending and ignores double activation while sending the complete filtered scope', async () => {
   let finish!: (value: unknown) => void;
   get.mockImplementation(

@@ -28,8 +28,9 @@ The response state is not stored separately from that tally.
 - R4: DRep-mechanism-only poll; API shares, responses/open/own response; closed pending hides shares.
 - R5: whole-card native navigation with independent links and no nested anchors.
 - R6: award address/name/date/transaction and conditional per-source figures/list explanation.
-- R7: an `operating-group` mechanism (today only AlphaGrowth) is one programme panel,
-  named from the group, with unpublished stub and programme record link.
+- R7: an `operating-group` mechanism (today only AlphaGrowth) without
+  records is one programme panel, named from the group, with unpublished stub and
+  programme record link. With records it lists them as cards.
 - R8: English messages, shared components/tokens, accessible names, reflow and themes.
 
 Slices: contract; API context and card forms; poll connection and list integration;

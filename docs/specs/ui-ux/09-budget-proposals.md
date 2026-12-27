@@ -352,7 +352,7 @@ Decision 6: the status follows the group's own funding steps, and the card says 
 - View proposal. The whole card and the link open the proposal.
 - An award of Cardano Builder DAO shows the recipient's address, the amount, and the stub for the recipient's name.
 
-AlphaGrowth has published no awards. Its list is one panel that says so, carries the stub, and links to the programme's own record. **Decided for now** (Darlington, 21 November 2026, asked whether AlphaGrowth shows one entry, the programme itself: "This is fine for now, we will revisit how to get data when that information exists."; decision 33). It is revisited when AlphaGrowth publishes awards or payments: how that data is read is decided then.
+AlphaGrowth has published no awards. Its list is one panel that says so, carries the stub, and links to the programme's own record. **Decided for now** (Darlington, 21 November 2026, asked whether AlphaGrowth shows one entry, the programme itself: "This is fine for now, we will revisit how to get data when that information exists."; decision 33). It is revisited when AlphaGrowth publishes awards or payments: how that data is read is decided then. **Since 27 December 2026** the Cardano PRIME grants are imported, so AlphaGrowth lists them as grant cards. The panel remains for a group with no records.
 
 ### 6.4 States
 

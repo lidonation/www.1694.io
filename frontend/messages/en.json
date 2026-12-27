@@ -4375,7 +4375,7 @@
     "unpublishedName": "{metric}: not published",
     "unimportedName": "{metric}: not imported yet",
     "unpublishedExplanation": "The organisation has not published this figure.",
-    "unimportedExplanation": "This figure exists in the group's tool but has not been imported yet.",
+    "unimportedExplanation": "This figure has not been imported yet.",
     "linkWallet": "Link the organisation's wallet",
     "claimToPublish": "Are you {name}? Claim this profile to publish it",
     "linkForTransparency": "Link a wallet for transparency",

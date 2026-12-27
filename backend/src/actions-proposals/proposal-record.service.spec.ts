@@ -255,6 +255,15 @@ describe('proposal page record (#372)', () => {
       sources: expect.arrayContaining([source]),
     });
   });
+  it('lists the sources of a proposal from the most specific to the group’s own', async () => {
+    const { service, row, group, cycle } = setup();
+    const names = (await service.findOne(row.id))?.sources.map((s) => s.name);
+    const own = [
+      ...new Set([...cycle.sources, ...group.sources].map((s) => s.label)),
+    ];
+    expect(names?.[0]).toBe(source.name);
+    expect(names?.slice(-own.length)).toEqual(own);
+  });
   it('keeps an existing curated record readable when its linked action is not indexed', async () => {
     const { service, row, actions } = setup();
     actions.getProposalById.mockRejectedValue(new NotFoundException());
