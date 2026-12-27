@@ -40,7 +40,7 @@ A test fails when an exposed column has a name that looks like a secret.
 - A read returns at most 1,000 rows. A request without a limit gets the first 1,000 and the real total.
 - A row is found by its primary key in that key's own type, so the lookup uses the index. An id of the wrong type answers `400`.
 - A row's document id is its primary key. Composite keys are encoded. Tables without a usable key fall back to the row's physical position, which can change when the row is rewritten.
-- If the database can't be reached or a grant is missing, the API answers `503` and Payload's list page stays empty. The CMS stays up.
+- If the database can't be reached or a grant is missing, the API answers `503` and Payload's list page stays empty. The message says which of the two it is. The CMS stays up.
 
 ## Test cases
 
@@ -50,14 +50,21 @@ A test fails when an exposed column has a name that looks like a secret.
 4. Withheld columns are missing from responses, and selecting one with the CMS login fails.
 5. Filters, sorting and paging work, including on composite keys, and unknown fields are refused.
 6. The admin renders lists and documents for simple, composite-key and keyless models.
-7. Migrating an empty database yields exactly the committed `schema.json`.
+7. Running the grants skips and reports a column the app has not migrated, and fails when the login does not own the tables.
+8. Migrating an empty database yields exactly the committed `schema.json`.
 
 ## Ops
 
-The CMS login (`cms_governance_ro`) can currently read only `budget_upstream_*`. Until it has the new grants, the other collections answer `503`. Apply them before deploying this version: in each environment, run the output of this command on the app database as its owner:
+Each CMS deploy runs the grants as a Helm hook Job (`cms-payload-app-grants`), once the new CMS pod is ready. In one transaction it revokes `cms_governance_ro`'s `SELECT` on these tables and grants the exposed columns back, so a column that becomes withheld stops being readable.
+
+- The Job logs in as the app database owner, from CNPG's `<cluster>-app` Secret. The CMS pod keeps only the read-only login.
+- Tables or columns the app has not migrated yet are skipped and named in the log, and the Job retries for about 10 minutes. If they are still missing, the deploy job fails; the CMS stays up and everything else is readable.
+- If the login may not grant a table, nothing changes and the Job fails.
+
+To run the grants by hand, run the output of this command on the app database as its owner:
 
 ```sh
 cd cms && npm run -s app-models grants
 ```
 
-In one transaction it revokes the login's `SELECT` on these tables and grants the exposed columns back, so a column that becomes withheld stops being readable. Run it again whenever the registry changes. No chart value or Secret changes: the collections use the existing `externalDb` settings.
+No new chart value or Secret is needed: the Job uses the existing `externalDb` settings.

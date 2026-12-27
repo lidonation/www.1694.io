@@ -96,12 +96,19 @@ export function sharedPool(config: OffchainConfig) {
   return pool;
 }
 
+/** Separates a missing grant, which Ops must fix, from an outage. */
+export function databaseError(error: unknown) {
+  return (error as { code?: string } | null)?.code === '42501'
+    ? new ExternalModelError('external_db_denied', 503, 'Permission denied: the CMS database login has no grant for this data. Run the CMS app model grants (cms/README.md).')
+    : new ExternalModelError('external_db_unavailable', 503, 'The app database is unavailable.');
+}
+
 export async function readOffchain(config: OffchainConfig, view: string, params: Record<string, string>) {
   const query = offchainQuery(view, params);
   try {
     const { rows } = await sharedPool(config).query(query);
     return { data: rows, limit: query.values.at(-2), offset: query.values.at(-1) };
-  } catch {
-    throw new ExternalModelError('external_db_unavailable', 503, 'The app database is unavailable.');
+  } catch (error) {
+    throw databaseError(error);
   }
 }

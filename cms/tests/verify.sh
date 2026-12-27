@@ -44,6 +44,27 @@ node tests/app-models-fixture.mjs | admin -q -d cms_verify_app
 # A login that could once read everything must lose the withheld columns.
 admin -d cms_verify_app -c 'GRANT SELECT ON note, entity_claims TO cms_verify_app_ro'
 node scripts/app-models.mjs grants cms_verify_app_ro | admin -q -d cms_verify_app
+# The deploy Job runs the same grants as the database owner.
+apply_grants() {
+  PGHOST=$CMS_TEST_PG_HOST PGPORT=$port PGDATABASE=cms_verify_app PGUSER=${1:-$CMS_TEST_PG_USER} PGPASSWORD=${2:-${PGPASSWORD:-}} \
+    node scripts/app-models.mjs apply cms_verify_app_ro
+}
+admin -q -d cms_verify_app -c 'REVOKE SELECT ON ALL TABLES IN SCHEMA public FROM cms_verify_app_ro' \
+  -c 'GRANT SELECT ON note TO cms_verify_app_ro' -c 'ALTER TABLE note RENAME COLUMN tag TO tag_pending'
+# A login that does not own the tables must fail, not report success.
+if apply_grants cms_verify_app_ro app-ro-fixture-password >"$scratch/grants.log" 2>&1; then
+  echo 'Grants by a login that does not own the tables reported success' >&2
+  exit 1
+fi
+# A column the app has not migrated yet fails the run, but the rest is granted.
+if apply_grants >"$scratch/grants.log" 2>&1; then
+  echo 'Grants ignored a missing column' >&2
+  exit 1
+fi
+grep -q 'not granted: note\.tag\.' "$scratch/grants.log"
+[ "$(admin -d cms_verify_app -Atc "SELECT has_column_privilege('cms_verify_app_ro', 'note', 'id', 'SELECT'), has_column_privilege('cms_verify_app_ro', 'note', 'content', 'SELECT')")" = 't|f' ]
+admin -q -d cms_verify_app -c 'ALTER TABLE note RENAME COLUMN tag_pending TO tag'
+apply_grants
 admin -d cms_verify_app <<'SQL'
 REVOKE ALL ON DATABASE cms_verify_app FROM PUBLIC;
 GRANT CONNECT ON DATABASE cms_verify_app TO cms_verify_app_ro;
