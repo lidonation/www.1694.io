@@ -107,6 +107,7 @@ describe('who may see the review area (spec 18 section 3)', () => {
     ['changes'],
     ['plutus'],
     ['ties'],
+    ['treasury'],
     ['entities'],
   ] as const)(
     'an account off the list gets the site not-found page at /review/%s',
@@ -176,6 +177,7 @@ describe('who may see the review area (spec 18 section 3)', () => {
       'Changes waiting, 1 waiting',
       'Plutus scripts, 1 waiting',
       'Ties, 0 waiting',
+      'Treasury matches, 0 waiting',
       'Entities',
     ])
       expect(within(nav).getByRole('link', { name })).not.toHaveAttribute(

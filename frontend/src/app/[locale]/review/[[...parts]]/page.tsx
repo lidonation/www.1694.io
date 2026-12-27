@@ -23,7 +23,8 @@ function parse(parts: string[]) {
     section === 'claims' ||
     section === 'disputes' ||
     section === 'plutus' ||
-    section === 'ties'
+    section === 'ties' ||
+    section === 'treasury'
       ? isReviewId(section, id)
       : (section === 'changes' || section === 'entities') && isEntitySlug(id);
   return valid ? { section, id } : null;

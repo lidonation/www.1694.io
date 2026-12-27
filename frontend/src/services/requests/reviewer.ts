@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { urls } from '@/constants/urls';
 import { entityDetailChangeSchema } from '@/lib/entityDetails';
 import { isEntitySlug } from '@/lib/entityRoutes';
+import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import {
   actionRefSchema,
   txHashSchema,
@@ -22,6 +23,7 @@ export const countedQueues = [
   'changes',
   'plutus',
   'ties',
+  'treasury',
 ] as const;
 export type CountedQueue = (typeof countedQueues)[number];
 export const isCountedQueue = (queue: string): queue is CountedQueue =>
@@ -61,6 +63,8 @@ const counts = z.object({
   changes: z.number().int().nonnegative(),
   plutus: z.number().int().nonnegative(),
   ties: z.number().int().nonnegative().default(0),
+  /** Null when the API could not count it, or is too old to. */
+  treasury: z.number().int().nonnegative().nullable().default(null),
   total: z.number().int().nonnegative(),
 });
 export type ReviewCounts = z.infer<typeof counts>;
@@ -182,7 +186,7 @@ export type ChangeDecision =
   | { id: string; decision: 'refuse'; reason: string };
 
 export function isReviewId(
-  queue: 'claims' | 'disputes' | 'plutus' | 'ties',
+  queue: 'claims' | 'disputes' | 'plutus' | 'ties' | 'treasury',
   id: string,
 ) {
   const schema = {
@@ -190,12 +194,19 @@ export function isReviewId(
     disputes: reference,
     plutus: plutusId,
     ties: z.uuid(),
+    treasury: z
+      .string()
+      .refine((value) => canonicalGovernanceActionId(value) === value),
   };
   return schema[queue].safeParse(id).success;
 }
 
 export class ReviewError extends Error {
-  constructor(readonly status: number) {
+  constructor(
+    readonly status: number,
+    /** Why the API refused what the reviewer wrote (422), in its own words. */
+    readonly refusal?: string,
+  ) {
     super('Review request failed');
   }
 }
@@ -206,6 +217,14 @@ export function reviewNotFound(error: unknown) {
 /** 409: someone else moved the item, or the claimant has not confirmed the email. */
 export const reviewConflict = (error: unknown) =>
   error instanceof ReviewError && error.status === 409;
+
+async function refusalOf(response: Response) {
+  if (response.status !== 422) return undefined;
+  const body = z
+    .object({ message: z.string() })
+    .safeParse(await response.json().catch(() => null));
+  return body.data?.message;
+}
 
 async function request(path: string, signal?: AbortSignal, body?: unknown) {
   const response = await fetch(
@@ -224,7 +243,8 @@ async function request(path: string, signal?: AbortSignal, body?: unknown) {
       ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}),
     },
   );
-  if (!response.ok) throw new ReviewError(response.status);
+  if (!response.ok)
+    throw new ReviewError(response.status, await refusalOf(response));
   return response;
 }
 const read = async <T extends z.ZodType>(

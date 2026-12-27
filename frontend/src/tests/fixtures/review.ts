@@ -125,6 +125,7 @@ export const changes: ChangesItem = {
 };
 export const counts = {
   ties: 0,
+  treasury: 0,
   claims: 4,
   disputes: 2,
   changes: 1,

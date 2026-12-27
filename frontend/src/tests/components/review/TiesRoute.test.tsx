@@ -8,6 +8,7 @@ vi.mock('next/navigation', () => ({
 import Page, {
   generateMetadata,
 } from '@/app/[locale]/review/[[...parts]]/page';
+import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 test('the server serves a valid Ties item, rejects invalid IDs, and keeps noindex metadata', async () => {
   const props = {
     params: Promise.resolve({
@@ -26,4 +27,16 @@ test('the server serves a valid Ties item, rejects invalid IDs, and keeps noinde
       searchParams: Promise.resolve({}),
     }),
   ).rejects.toThrow('not-found');
+});
+
+test('a treasury match opens by its governance action ID only', async () => {
+  const at = (id: string) =>
+    Page({
+      params: Promise.resolve({ parts: ['treasury', id] }),
+      searchParams: Promise.resolve({}),
+    });
+  const id = canonicalGovernanceActionId(`${'a'.repeat(64)}#0`)!;
+  expect(await at(id)).toBeTruthy();
+  for (const other of [`${'a'.repeat(64)}#0`, id.toUpperCase(), 'nonsense'])
+    await expect(at(other)).rejects.toThrow('not-found');
 });

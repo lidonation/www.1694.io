@@ -44,4 +44,4 @@ The paid and scheduled figures of those 52 projects stay in the proposal snapsho
 
 ## Adding a match later
 
-Add the row in a new migration, with its evidence, reviewer and date. Do not edit the dated file. An admin screen for this is a separate ticket.
+A reviewer confirms it at `/review/treasury` ([spec 878](878-treasury-match-review.md)). Do not edit the dated file.

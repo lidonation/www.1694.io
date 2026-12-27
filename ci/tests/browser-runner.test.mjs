@@ -1106,6 +1106,7 @@ test("entity edit fixture isolates drafts and publishes only approved changes", 
       changes: 1,
       plutus: 0,
       ties: 0,
+      treasury: 0,
       total: 1,
     });
     const pending = await (await request(entity)).json();

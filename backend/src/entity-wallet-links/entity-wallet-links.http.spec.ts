@@ -1252,7 +1252,9 @@ describe.skipIf(!url || !redisUrl)(
           ).body,
         ).toEqual(queue[0]);
         expect(
-          await new ReviewQueuesService(db).counts({
+          await new ReviewQueuesService(db, {
+            waiting: () => Promise.resolve(0),
+          } as never).counts({
             network: 'preview',
             stakeKey: stakes[2],
           }),
@@ -1297,7 +1299,9 @@ describe.skipIf(!url || !redisUrl)(
         ]);
         expect((await plutusQueue().expect(200)).body).toEqual([]);
         expect(
-          await new ReviewQueuesService(db).counts({
+          await new ReviewQueuesService(db, {
+            waiting: () => Promise.resolve(0),
+          } as never).counts({
             network: 'preview',
             stakeKey: stakes[2],
           }),

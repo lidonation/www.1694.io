@@ -88,6 +88,7 @@ export const groups: Record<string, Record<string, Listing>> = {
     budget_comment_publication: { title: 'proposal_id' },
     treasury_contract: { title: 'treasury_script_hash', description: 'The contracts that received enacted treasury withdrawals. A row without an instance ID is a contract nobody has identified yet, and needs a review.' },
     treasury_action_matches: { title: 'action_ref', description: 'Which vendor projects, contract or wallet each enacted withdrawal paid. A row without a reviewer is a suggestion and is not published.' },
+    treasury_action_match_changes: { title: 'action_ref', description: 'What each reviewed change to a treasury match replaced, who made it and why. Rows are never edited.' },
   },
   'Voting center': {
     voting_center_ballot: {

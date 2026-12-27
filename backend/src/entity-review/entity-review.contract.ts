@@ -47,5 +47,7 @@ export type ReviewQueueCounts = {
   /** Plutus links waiting for a person (#520); the same filter as `GET /entity-review/plutus`. */
   plutus: number;
   ties: number;
+  /** Enacted withdrawals nobody has matched (#878). Null, and not in the total, when the gateway cannot say. */
+  treasury: number | null;
   total: number;
 };
