@@ -1090,6 +1090,35 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
           expect(hasPart, 'visible prompts').to.have.length(
             { 0: 1, 1: 0, 5: 2 }[path.at(-1) ?? ''] ?? -1,
           );
+          const responses = root
+            .querySelector('a[href$="/responses.csv"]')
+            ?.getAttribute('href');
+          const licence = root
+            .querySelector('a[href*="creativecommons.org"]')
+            ?.getAttribute('href');
+          expect(responses, 'download link').to.match(/^https?:\/\//);
+          expect(licence, 'licence beside the download').to.be.a('string');
+          const file = (contentUrl?: string) => ({
+            '@type': 'DataDownload',
+            encodingFormat: 'text/csv',
+            contentUrl,
+          });
+          const dataset = {
+            '@type': 'Dataset',
+            '@id': id.replace('#survey', '#dataset'),
+            name: `Survey results: ${name}`,
+            description: english.surveyDetail.datasetDescription.replace(
+              '{title}',
+              name ?? '',
+            ),
+            license: licence,
+            isBasedOn: { '@id': id },
+            distribution: [
+              file(responses ?? ''),
+              // The browser adds the tally link once it has read the result.
+              file(responses?.replace('responses.csv', 'tally.csv')),
+            ],
+          };
           expect(data).to.deep.equal(
             expectedGraph(
               document,
@@ -1107,6 +1136,7 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 ...(closes && { expires: closes }),
                 ...(hasPart.length && { hasPart }),
               },
+              ...(sealed ? [] : [dataset]),
             ),
           );
         } else if (path === actionPage) {

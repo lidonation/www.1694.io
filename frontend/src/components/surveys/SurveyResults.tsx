@@ -20,7 +20,8 @@ import {
 import { SurveyFold } from './SurveyFold';
 import { SurveyQuestionCard } from './SurveyQuestionCard';
 import { SurveyQuestionResult } from './SurveyQuestionResult';
-import { SurveyCsvLinks } from './SurveyResponses';
+import { SurveyCsvLicence, SurveyCsvLinks } from './SurveyResponses';
+import { answersSealed, surveyCancelled } from './surveyPresentation';
 import {
   canWeighRole,
   optionIds,
@@ -95,17 +96,13 @@ function ResultsRead({
   const blocked =
     survey.spec_version !== 5 || survey.status === 'unsupported'
       ? 'unsupported'
-      : survey.status === 'cancelled' || survey.cancellation != null
+      : surveyCancelled(survey)
         ? 'cancelled'
         : !survey.valid || survey.status === 'invalid'
           ? 'invalid'
           : null;
   const reveal = survey.reveal_status;
-  const knownSealed =
-    (survey.status === 'sealed' ||
-      survey.submission_mode === 1 ||
-      reveal != null) &&
-    reveal !== 'opened';
+  const knownSealed = answersSealed(survey);
   // Stake is the first view, wherever a role that may answer can be weighed.
   const first = survey.eligible_roles?.some(canWeighRole)
     ? 'stake'
@@ -488,7 +485,12 @@ function ResultsRead({
                 setChosen(value);
             }}
           />
-          {data && <SurveyCsvLinks survey={survey} tally={count} />}
+          {data && (
+            <>
+              <SurveyCsvLinks survey={survey} tally={count} />
+              <SurveyCsvLicence />
+            </>
+          )}
         </SurveyFold>
       )}
     </div>

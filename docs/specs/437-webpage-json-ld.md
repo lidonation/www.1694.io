@@ -1,11 +1,11 @@
-# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #832, #833, #834, #835, #839, #840, #841)
+# Public webpage JSON-LD (#437, #821, #822, #823, #824, #825, #826, #827, #828, #829, #830, #831, #832, #833, #834, #835, #836, #839, #840, #841)
 
 Target: `release/2.0.0` for #437, `dev` for the structured data series.
 Sources: work item #437, related #265/#266, 28 November release SEO audit, the
 #436 regression gate, and work item #821.
 
 This is the only spec for schema.org markup. Every ticket of the structured data
-series (#821 to #835) adds its page to the table below and follows the rules here.
+series (#821 to #836) adds its page to the table below and follows the rules here.
 
 ## Page graph (#821)
 
@@ -32,7 +32,7 @@ a page. `WebpageJsonLd` embeds it. A page has one script with one `@graph`.
   record and use `mboGroupNodeId()`. A budget proposal is
   `<origin>/cardano-governance-proposals/<ID>#proposal`: use `proposalNodeId()`.
   A survey is `<origin>/cardano-governance-surveys/<tx hash>/<index>#survey`: use
-  `surveyNodeId()`.
+  `surveyNodeId()`. Its dataset is the same address with `#dataset`.
   A public note is `<origin>/dreps/<CIP-105 ID>/notes/<ID>#note`: use
   `noteNodeId()`.
   A type of governance action is
@@ -87,7 +87,7 @@ no `sameAs` until an official social profile is supplied.
 | Governance action | `WebPage`, `BreadcrumbList`, `Legislation` | none, written by the submitter |
 | Funded entity, Profile tab | `WebPage`, `BreadcrumbList`, `Organization`, `Project` or `Person` | not stated |
 | Budget proposal | `WebPage`, `BreadcrumbList`, `CreativeWork` with a `MonetaryGrant` once awarded | none, written by the proposer |
-| Survey | `WebPage`, `BreadcrumbList`, `CreativeWork` with a `Question` for each prompt | none, written by the author |
+| Survey | `WebPage`, `BreadcrumbList`, `CreativeWork` with a `Question` for each prompt, `Dataset` of its CSV files | none, written by the author |
 | Entity record | `WebPage`, `BreadcrumbList` | not stated |
 | Group | `WebPage`, `BreadcrumbList`, `Organization` | `en`, the language of the record |
 
@@ -316,6 +316,36 @@ proposal.
 - A closed or cancelled survey is still described. An invalid survey, or one of a
   version we do not support, publishes nothing, not even its breadcrumb.
 
+### Survey results as a dataset (#836)
+
+`surveyDataset()` in the same file describes the CSV files the page offers. The
+page passes it to `pageGraph()` as `related`: it is not the subject of the page, and
+it points at the survey with `isBasedOn`.
+
+- There is one `DataDownload` for each file, at an address the page links to. Both
+  come from `surveyCsvHref()`. The tally link appears once the browser has read the
+  result.
+- The tally is the plain `tally.csv`, one count per credential. The page links to it
+  when that count is chosen, and by itself when stake cannot be read. Never publish
+  `tally.csv?count=stake`: the API answers 503 when it cannot read the stake behind an
+  answer, and a published address must always download.
+- A cancelled survey has no tally on its page, so its dataset has the responses only:
+  use `surveyCancelled()` for the page and the markup. A survey without answers still
+  offers both files and keeps its dataset.
+- Publish no dataset while the answers are sealed, also after a reveal that failed:
+  use `answersSealed()`. A survey we cannot interpret has none either. Nor does one
+  without a title, because Google requires a name and "Untitled survey" is never
+  published.
+- The name and description are ours, in the page language, and name the survey. Google
+  requires a description of at least 50 characters, in every language.
+- `license` is [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), approved
+  by the project owner on 24 December 2026. It covers the rights Lido Nation holds in
+  the compiled file, not question or answer text written by others. The page says so
+  beside each download, from the same address. The Apache 2.0 licence is for code.
+- The dataset names no `creator` or `publisher`, like every page about a record (P2).
+- The proposals CSV has no public address of its own, and analytics pages are not
+  indexed. Neither is described.
+
 ## Public DRep notes (#831)
 
 `noteSubject()` in `frontend/src/lib/noteStructuredData.ts` builds the note.
@@ -429,6 +459,8 @@ with a trail is rendered in `src/tests/app/breadcrumbMarkup.test.tsx`, which
 compares each published level with the visible one, and checks the rows of each list.
 The same file compares the description of About DReps and the roadmap with the visible
 lead, and checks that the roadmap publishes nothing in the other languages.
+The tally link of a survey is not in the server HTML, so
+`src/tests/components/surveys/SurveyResults.test.tsx` compares it with the dataset.
 
 ## Requirements and contracts (#437)
 

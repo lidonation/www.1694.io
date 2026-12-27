@@ -63,6 +63,8 @@ type PageGraphInput = {
    * missing or its identity is not verified, and publishes nothing.
    */
   mainEntity: GraphNode | 'none' | null | undefined;
+  /** Nodes that point at the subject themselves; null for one it does not have. */
+  related?: readonly (GraphNode | null)[];
 };
 
 function knownFields(node: GraphNode): GraphNode {
@@ -137,13 +139,14 @@ export function pageGraph({
   isPartOf,
   trail,
   mainEntity,
+  related = [],
 }: PageGraphInput): PageGraph | null {
   if (!indexable || !mainEntity) return null;
   const canonical = publicCanonical(locale, path, query);
   const breadcrumb = trail && breadcrumbs(locale, canonical, trail);
   const subject = mainEntity === 'none' ? undefined : mainEntity;
   const reference = (node?: GraphNode) => node && { '@id': node['@id'] };
-  const nodes: (GraphNode | undefined)[] = [
+  const nodes: (GraphNode | null | undefined)[] = [
     {
       '@type': type,
       '@id': canonical,
@@ -161,10 +164,11 @@ export function pageGraph({
     isPartOf,
     breadcrumb,
     subject,
+    ...related,
   ];
   return {
     '@context': 'https://schema.org',
-    '@graph': nodes.filter((node) => node !== undefined).map(knownFields),
+    '@graph': nodes.filter((node) => !!node).map(knownFields),
   };
 }
 

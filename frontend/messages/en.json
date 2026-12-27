@@ -34,6 +34,7 @@
     "title": "Survey responses",
     "responsesCsv": "Download responses CSV",
     "tallyCsv": "Download tally CSV",
+    "csvLicence": "Licence: <link>CC0 1.0</link>. It covers Lido Nation’s rights in the compiled file, not question or answer text written by others.",
     "credential": "Credential",
     "role": "Role",
     "status": "Status",
@@ -210,6 +211,8 @@
     "role": "Role"
   },
   "surveyDetail": {
+    "datasetName": "Survey results: {title}",
+    "datasetDescription": "Responses to the Cardano governance survey “{title}”. 1694.io reads them from the public records of the Cardano blockchain and compiles them into CSV files.",
     "answerSubmission": {
       "answers": "Your answers",
       "next": "Continue",

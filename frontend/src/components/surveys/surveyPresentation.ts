@@ -65,6 +65,29 @@ export function surveyQuestionText(
   return { prompt: external?.prompt.trim(), options: external?.options };
 }
 
+/** Whether the answers are still encrypted, also after a reveal that failed. */
+export function answersSealed({
+  status,
+  submission_mode,
+  reveal_status,
+}: Partial<Pick<Survey, 'status' | 'submission_mode' | 'reveal_status'>>) {
+  return (
+    (status === 'sealed' || submission_mode === 1 || Boolean(reveal_status)) &&
+    reveal_status !== 'opened'
+  );
+}
+
+/** Whether the owner cancelled the survey; its page then shows no results. */
+export function surveyCancelled({
+  status,
+  cancellation,
+}: {
+  status?: Survey['status'];
+  cancellation?: unknown;
+}) {
+  return status === 'cancelled' || Boolean(cancellation);
+}
+
 export function surveyCloseDate({ closes_at }: Pick<Survey, 'closes_at'>) {
   if (closes_at === null) return null;
   const date = new Date(closes_at * 1000);
@@ -77,7 +100,7 @@ export function surveyStatus(survey: Survey, epoch: number) {
   if (survey.spec_version !== 5) return 'unsupported';
   if (survey.status === 'unsupported') return 'unknown';
   if (!canInterpretSurvey(survey)) return 'invalid';
-  if (survey.cancellation || survey.status === 'cancelled') return 'cancelled';
+  if (surveyCancelled(survey)) return 'cancelled';
   if (
     survey.status === 'closed' ||
     (survey.end_epoch !== null && epoch > survey.end_epoch)
