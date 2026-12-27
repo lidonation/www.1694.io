@@ -1,5 +1,5 @@
 import { APIError, type DatabaseAdapterObj, type BaseDatabaseAdapter, type CountArgs, type FindArgs, type FindOneArgs, type SelectType, type Where } from 'payload';
-import { offchainConfig, sharedPool } from '../external-models/offchain';
+import { databaseError, offchainConfig, sharedPool } from '../external-models/offchain';
 import { countQuery, documentId, selectQuery, type ListArgs } from './query';
 import { appModelsBySlug, type AppModel } from './registry';
 
@@ -17,7 +17,8 @@ async function run<T>({ text, values }: { text: string; values: unknown[] }): Pr
     return (await sharedPool(config).query(text, values)).rows as T[];
   } catch (error) {
     if (invalidValue.test(String((error as { code?: string }).code))) throw new APIError('Invalid filter value.', 400, undefined, true);
-    throw new APIError('The app database is unavailable.', 503, undefined, true);
+    const { message, status } = databaseError(error);
+    throw new APIError(message, status, undefined, true);
   }
 }
 

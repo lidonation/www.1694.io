@@ -93,7 +93,7 @@ grep -q 'matchLabels: {"app":"nestjs","service":"backend"}' "$scratch/workstream
 if render preview --set workstreams.allowFrom.namespace=voltaire-preview > "$scratch/bad" 2>&1; then exit 1; fi
 grep -q 'workstreams needs allowFrom namespace and podLabels together' "$scratch/bad"
 # External model views (docs/specs/cms-external-models.md): optional, all-or-nothing.
-! grep -Eq 'CMS_GATEWAY|CMS_EXTERNAL_DB|port: 8080' "$scratch/runtime" || exit 1
+! grep -Eq 'CMS_GATEWAY|CMS_EXTERNAL_DB|port: 8080|kind: Job' "$scratch/runtime" || exit 1
 gateway="--set gateway.url=http://koios-gateway-preview-koios-gateway.koios-gateway.svc.cluster.local --set gateway.projectIdSecret=cms-gateway --set gateway.allowTo.namespace=koios-gateway --set gateway.allowTo.podLabels.app\.kubernetes\.io/instance=koios-gateway-preview"
 external="--set externalDb.secret=cms-external-db --set externalDb.cluster=www-1694-cnpg-cluster"
 # shellcheck disable=SC2086
@@ -106,6 +106,12 @@ grep -q 'matchLabels: {"app.kubernetes.io/instance":"koios-gateway-preview"}' "$
 grep -q 'port: 8080, protocol: TCP' "$scratch/external"
 grep -q 'matchLabels: {cnpg.io/cluster: "www-1694-cnpg-cluster"}' "$scratch/external"
 [ "$(awk '/- name: payload$/{inside=1} inside && /CMS_GATEWAY_URL/' "$scratch/external" | wc -l)" -eq 1 ]
+# Only the grants Job gets the app database owner's login.
+awk 'BEGIN{RS="---\n"} /kind: Job/' "$scratch/external" > "$scratch/grants"
+grep -q 'helm.sh/hook: post-install,post-upgrade' "$scratch/grants"
+grep -qF 'command: ["node", "scripts/app-models.mjs", "apply", "$(CMS_EXTERNAL_DB_USER)"]' "$scratch/grants"
+[ "$(grep -c 'name: "www-1694-cnpg-cluster-app"' "$scratch/grants")" -eq 5 ]
+[ "$(grep -c 'name: "www-1694-cnpg-cluster-app"' "$scratch/external")" -eq 5 ]
 # shellcheck disable=SC2086
 if render preview $runtime --set gateway.url=http://gateway.test > "$scratch/bad" 2>&1; then exit 1; fi
 grep -q 'gateway needs url, projectIdSecret and allowTo namespace and podLabels together' "$scratch/bad"
