@@ -2,7 +2,7 @@
 
 ## Contract
 
-Target: `release/2.0.0`. English running-site captures at 375 and 1280 px,
+Target: `main` (`release/2.0.0` until 2.0 shipped). English running-site captures at 375 and 1280 px,
 backed by the existing isolated profile, directory, Timeline and Votes fixture
 runners. Screens are named by suite, state and width, never by a timestamp.
 Capture builds are test artefacts, never deployable images.
@@ -11,7 +11,7 @@ Capture builds are test artefacts, never deployable images.
 - R2: Pair each English PNG with its visible rendered keys in a versioned manifest.
 - R3: Create or replace screenshots by stable name in the configured English
   Weblate translation, and reconcile their unit associations by dotted JSON context.
-- R4: A manual, protected release-branch job captures then uploads, with its token
+- R4: A manual job on protected `main` captures then uploads, with its token
   supplied only to the upload process; serialize uploads to prevent duplicate creation.
 - R5: Reject incomplete runs: both widths for each state, Timeline coverage, and
   all `governanceReference` and `preferences` leaves represented at each width.

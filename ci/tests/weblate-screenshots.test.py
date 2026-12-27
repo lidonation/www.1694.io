@@ -10,7 +10,7 @@ class Loader(yaml.SafeLoader):
 Loader.add_constructor('!reference', lambda loader, node: loader.construct_sequence(node))
 
 class WeblateJob(unittest.TestCase):
-    def test_release_only_protected_manual_and_serialized(self):
+    def test_main_only_protected_manual_and_serialized(self):
         data = yaml.load((ROOT / '.gitlab-ci.yml').read_text(), Loader=Loader)
         job = data['weblate_screenshots']
         self.assertIs(job['interruptible'], False)
@@ -23,7 +23,7 @@ class WeblateJob(unittest.TestCase):
         rule = job['rules'][0]
         self.assertEqual(rule['when'], 'manual')
         self.assertIn('$CI_PIPELINE_SOURCE == "web"', rule['if'])
-        self.assertIn('$CI_COMMIT_BRANCH == "release/2.0.0"', rule['if'])
+        self.assertIn('$CI_COMMIT_BRANCH == "main"', rule['if'])
         self.assertIn('$CI_COMMIT_REF_PROTECTED == "true"', rule['if'])
         script = job['script']
         capture = next(i for i, command in enumerate(script) if 'capture:weblate' in command)
