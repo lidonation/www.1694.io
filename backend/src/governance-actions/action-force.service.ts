@@ -34,11 +34,25 @@ const proposalParameters = z.object({
 const costModels = z.record(z.string(), z.unknown());
 /** The page shows the action without this answer rather than wait longer. */
 export const FORCE_DEADLINE_MS = 5_000;
+/** A title is only a label: past this, or unread, the link shows the action's ID. */
+export const TITLE_DEADLINE_MS = 2_000;
+
+async function within<T>(ms: number, read: Promise<T>): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('timed out')), ms);
+  });
+  try {
+    return await Promise.race([read, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /** The parameters a change sets. Cost models count one by one, by Plutus version. */
 export function changedParameters(answer: unknown): string[] {
   const { parameters } = proposalParameters.parse(answer);
-  return Object.entries(parameters).flatMap(([name, value]) => {
+  const changed = Object.entries(parameters).flatMap(([name, value]) => {
     // The epoch is a column of the answer, not a protocol parameter.
     if (value === null || name === 'epoch') return [];
     if (name !== 'cost_models') return [name];
@@ -46,6 +60,9 @@ export function changedParameters(answer: unknown): string[] {
       .filter(([, model]) => model !== null)
       .map(([version]) => `${name}.${version}`);
   });
+  // Thrown before the caller keeps the answer, so the next read asks again.
+  if (!changed.length) throw new Error('Parameter change sets nothing');
+  return changed;
 }
 
 /** Whether an enacted action still applies, read from the gateway at request time. */
@@ -62,22 +79,13 @@ export class ActionForceService {
 
   /** Null for an action that is not enacted, a kind that ends, or an unknown answer. */
   async read(ref: string): Promise<ActionForce | null> {
-    let timer: NodeJS.Timeout | undefined;
-    const deadline = new Promise<never>((_, reject) => {
-      timer = setTimeout(
-        () => reject(new Error('timed out')),
-        FORCE_DEADLINE_MS,
-      );
-    });
     try {
-      return await Promise.race([this.answer(ref), deadline]);
+      return await within(FORCE_DEADLINE_MS, this.answer(ref));
     } catch (error) {
       this.logger.warn(
         `Action force unavailable (${gatewayFailureReason(error)})`,
       );
       return null;
-    } finally {
-      clearTimeout(timer);
     }
   }
 
@@ -107,19 +115,23 @@ export class ActionForceService {
     if (!force) return null;
     const state = await this.state(subject, force, epoch);
     if (!state) return null;
-    const link = async (action: GatewayAction) => ({
-      id: canonicalActionId(actionRef(action)),
-      title: anchorText(await this.gateway.anchor(action), 'title'),
-    });
-    return {
-      state,
-      replacedBy:
-        state === 'in_force' ? [] : await mapBounded(force.replacedBy, link),
-      replaces: await mapBounded(
-        force.replaces,
-        async ({ action, effect }) => ({ ...(await link(action)), effect }),
+    const [replacedBy, replaces] = await Promise.all([
+      mapBounded(state === 'in_force' ? [] : force.replacedBy, (action) =>
+        this.link(action),
       ),
-    };
+      mapBounded(force.replaces, async ({ action, effect }) => ({
+        ...(await this.link(action)),
+        effect,
+      })),
+    ]);
+    return { state, replacedBy, replaces };
+  }
+
+  private async link(action: GatewayAction) {
+    const title = await within(TITLE_DEADLINE_MS, this.gateway.anchor(action))
+      .then((anchor) => anchorText(anchor, 'title'))
+      .catch(() => null);
+    return { id: canonicalActionId(actionRef(action)), title };
   }
 
   private async state(

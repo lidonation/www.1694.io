@@ -70,7 +70,6 @@ export function parameterChange(
   action: GatewayAction,
   parameters: string[],
 ): ActionChange {
-  if (!parameters.length) throw new Error('Parameter change sets nothing');
   const changed = new Set(parameters);
   return { action, sets: changed, ends: changed };
 }
