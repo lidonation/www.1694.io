@@ -96,6 +96,20 @@ running or relink it.
    **Connect Signal**, send the code to the 1694 number, and watch the setup move on by
    itself. **Send a test message** must arrive. Unlink afterwards.
 
+## When Signal stops working
+
+The probe and `/api/v1/check` only show that the daemon runs, not that it can reach Signal.
+While it cannot, the **Signal replies** queue fails every run with "the daemon could not be
+reached", which raises `Www1694QueueJobsFailed`.
+
+1. Look for `Connection closed unexpectedly` that never stops, and for a `panicked` line before it:
+   `kubectl -n "$NS" logs www-1694-signal-cli-0 -c signal-cli | grep -m3 -A1 -E 'panicked|closed unexpectedly'`.
+2. After a panic the daemon does not recover by itself. Restart it; Signal keeps the messages
+   that arrive meanwhile: `kubectl -n "$NS" rollout restart sts/www-1694-signal-cli`.
+3. `No CA certificates were loaded from the system` means that the pod has no certificates at
+   `/etc/ssl/certs`. The `ca-certificates` init container puts them there, because the
+   signal-cli image has none.
+
 ## Back up the keys
 
 The volume is the only live copy of the account. Back it up after registering, after any

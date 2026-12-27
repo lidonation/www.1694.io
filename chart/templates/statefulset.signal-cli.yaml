@@ -62,6 +62,19 @@ spec:
             - name: restore
               mountPath: /restore
               readOnly: true
+        # signal-cli's native image ships no CA certificates. libsignal needs them for
+        # its fallback routes and stops connecting until a restart when there are none.
+        - name: ca-certificates
+          image: {{ .Values.signalCli.initImage | quote }}
+          command: ["cp", "/etc/ssl/certs/ca-certificates.crt", "/ca/"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: ca-certificates
+              mountPath: /ca
       containers:
         - name: signal-cli
           image: {{ .Values.signalCli.image | quote }}
@@ -111,11 +124,17 @@ spec:
               mountPath: /var/lib/signal-cli
             - name: tmp
               mountPath: /tmp
+            - name: ca-certificates
+              mountPath: /etc/ssl/certs
+              readOnly: true
       volumes:
         # signal-cli unpacks ~206Mi of native libraries here per start; 1Gi covers in-place restarts.
         - name: tmp
           emptyDir:
             sizeLimit: 1Gi
+        - name: ca-certificates
+          emptyDir:
+            sizeLimit: 4Mi
         - name: restore
           secret:
             secretName: {{ $backup | quote }}

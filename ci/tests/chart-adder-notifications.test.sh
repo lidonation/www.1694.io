@@ -161,6 +161,11 @@ check_signal() {
   grep -q 'ReadWriteOncePod' "$scratch/signal-cli"
   # The native image unpacks libsignal into /tmp at start; 64Mi got the pod evicted every minute.
   grep -A2 'name: tmp$' "$scratch/signal-cli" | grep -q 'sizeLimit: 1Gi'
+  # The native image has no CA certificates; libsignal crashes for good when a fallback route needs them.
+  grep -Fq 'command: ["cp", "/etc/ssl/certs/ca-certificates.crt", "/ca/"]' "$scratch/signal-cli" || { echo "$network signal-cli must get CA certificates" >&2; exit 1; }
+  # busybox has none to copy.
+  if grep -q 'busybox' "$scratch/signal-cli"; then echo "$network signal-cli needs an init image with CA certificates" >&2; exit 1; fi
+  grep -A2 'mountPath: /etc/ssl/certs$' "$scratch/signal-cli" | grep -q 'readOnly: true'
   for arg in '--account=$(SIGNAL_NUMBER)' daemon --http=0.0.0.0:8080 --receive-mode=manual; do
     grep -Fq -- "- $arg" "$scratch/signal-cli" || { echo "$network signal-cli is missing $arg" >&2; exit 1; }
   done
