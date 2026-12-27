@@ -1626,6 +1626,18 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
       });
     });
   }
+  for (const path of [
+    '/_next/static/chunks/missing-0123456789abcdef.js',
+    '/images/missing.png',
+  ])
+    it(`lets no cache keep the 404 for the missing file ${path}`, () => {
+      cy.request({ url: path, failOnStatusCode: false }).then(
+        ({ status, headers }) => {
+          expect(status).to.equal(404);
+          expect(headers['cache-control']).to.equal('no-store');
+        },
+      );
+    });
   it('publishes no markup on the votes page, which a header keeps out of search', () => {
     cy.request<string>(
       `/en/cardano-governance-actions/${action.record.id}/votes`,
