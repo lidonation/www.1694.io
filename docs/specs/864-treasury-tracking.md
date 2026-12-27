@@ -1,6 +1,6 @@
 # On-chain treasury tracking (#864)
 
-The rules for what counts as received, paid, returned and held in Cardano treasury contracts. #865 to #877 build on them. This change adds no runtime behaviour.
+The rules for what counts as received, paid, returned and held in Cardano treasury contracts. #865 to #877 build on them.
 
 It replaces decision 34 of [spec 09](ui-ux/09-budget-proposals.md) (a third-party API first, our own reader later):
 
@@ -33,6 +33,26 @@ An **instance** is one deployment of the contracts. It has a **treasury contract
 - Read a contract by its **payment credential**, not by one address. The contracts accept money at an address with a different stake part.
 - A withdrawal to a script that matches no known instance is recorded as an **unknown contract** for review.
 - A withdrawal to an ordinary wallet has no contract to read. On 27 December 2026 these were Orion Fund and Eternl.
+
+### Finding contracts
+
+Built in #867, as the first step of the 15-minute job.
+
+1. List every enacted withdrawal. Keep the receiving addresses that are scripts.
+2. If all of them are tracked already, stop. That is the usual run, and it costs one read.
+3. Read the code of each script that is not tracked yet.
+4. Read the notes under label 1694, newest first. Keep every instance ID that is built into one of those scripts. Every event counts, because the five Amaru 2026 contracts never posted `publish`.
+5. For each ID kept, find the single output that holds its `REGISTRY` token and read the two script hashes in its datum. Accept the instance when the script behind its treasury hash is one of those in step 3 and contains the ID.
+6. When every note has been checked, record the scripts still without an instance as unknown.
+
+Checking the script first keeps the cost down. Anyone can post a note, and an ID that is in no funded script costs no further read. While a contract stays unknown, each run reads the withdrawals, that contract's code and the notes, and nothing else.
+
+The script test also stops a forgery. Anyone can mint a token called `REGISTRY` whose datum names a funded treasury contract beside a vendor contract of their own. They cannot change the funded contract's script, and the ID of its real registry is built into that script. All 15 funded contracts pass.
+
+- **The contract's name** comes from the `publish` note on the transaction that holds the registry, and from no other note. Without one the name is empty, as it is for the five Amaru 2026 contracts.
+- **A contract stays unknown** while no note names it, or while the chain has never seen its script. It is checked again on every run.
+- **A tracked contract is never changed or removed** by this step.
+- **A failed read** leaves the contracts already found in place, records nothing as unknown and fails the job.
 
 ### Where tracking stops
 
@@ -131,14 +151,14 @@ All on Mainnet. Classify each from the rules above.
 
 Table names are proposals. Every table has a `network`. Amounts are integers in the smallest unit, in a `numeric` column and a string in JSON.
 
-| Table                        | Key                                                          | Holds                                                                                                                                                                                                                                                                        |
-| ---------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `treasury_contract`          | treasury script hash                                         | Instance ID (empty while the contract is unknown), vendor script hash, label and where it came from, first block, whether it is tracked or unknown, amount held per asset, amount still in the reward account, balance check result, time and block of the last good reading |
-| `treasury_transaction`       | instance ID, transaction hash                                | Block hash, height and time, position in the block, start of the validity range, redeemer actions, the inputs, outputs, withdrawals, donation and datums that the rules use, and the note as published                                                                       |
-| `treasury_contract_movement` | transaction, instance ID, kind, asset, counterparty, project | Amount. The counterparty is an address or an instance. The project is empty for movements that have none                                                                                                                                                                     |
-| `treasury_project`           | instance ID, funding output                                  | Project ID, title and vendor name from the note, and whether it is a test                                                                                                                                                                                                    |
-| `treasury_milestone`         | project, position                                            | Label, amount, asset, claim date, state, and the transaction that last changed it                                                                                                                                                                                            |
-| `treasury_action_matches`    | action, instance ID, project ID                              | Built in #866. Tracking, vendor entity, evidence, reviewer and date. See [the spec](866-treasury-action-matches.md)                                                                                                                                                          |
+| Table                        | Key                                                          | Holds                                                                                                                                                                                                                                                                                                     |
+| ---------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `treasury_contract`          | treasury script hash                                         | Built in #867: instance ID (empty while the contract is unknown), vendor script hash, label, transaction and block of its registry, the first action that paid it. Still to add: amount held per asset, amount still in the reward account, balance check result, time and block of the last good reading |
+| `treasury_transaction`       | instance ID, transaction hash                                | Block hash, height and time, position in the block, start of the validity range, redeemer actions, the inputs, outputs, withdrawals, donation and datums that the rules use, and the note as published                                                                                                    |
+| `treasury_contract_movement` | transaction, instance ID, kind, asset, counterparty, project | Amount. The counterparty is an address or an instance. The project is empty for movements that have none                                                                                                                                                                                                  |
+| `treasury_project`           | instance ID, funding output                                  | Project ID, title and vendor name from the note, and whether it is a test                                                                                                                                                                                                                                 |
+| `treasury_milestone`         | project, position                                            | Label, amount, asset, claim date, state, and the transaction that last changed it                                                                                                                                                                                                                         |
+| `treasury_action_matches`    | action, instance ID, project ID                              | Built in #866. Tracking, vendor entity, evidence, reviewer and date. See [the spec](866-treasury-action-matches.md)                                                                                                                                                                                       |
 
 - **Movements, projects and milestones are derived.** They are rebuilt from `treasury_transaction`, so a corrected rule or a newly found contract fixes history without reading the chain again. Money sent to a contract we did not know becomes `moved_out` once we do.
 - **Empty key parts** count as equal in the unique index, so a rebuild cannot store a row twice. PostgreSQL treats them as different unless told `NULLS NOT DISTINCT`.
@@ -282,6 +302,6 @@ The rules above were run over all 15 funded instances, up to block 14,366,359 on
 
 ## Left to the builder
 
-- Whether the Mainnet gateway lists transactions and unspent outputs by payment credential, with a starting block. The research used another provider. If not, add the route to the gateway first. **(check: builder, #867)**
-- Which exact settings and key Preview uses to read Mainnet. The key must be read only. **(check: builder, #867)**
+- Settled in #867: transactions and unspent outputs can be listed by payment credential, written as `script1…` in place of the address, and transactions take a starting block with `from`. Checked on 27 December 2026 against the provider that the gateway passes these two reads to, not through the gateway itself.
+- Settled in #867: the settings and key are in [Cardano on-chain data gateway](../cardano-api.md#treasury-contract-tracking).
 - Each new table is listed in [`registry.ts`](../../cms/src/app-models/registry.ts), as [CMS app models](cms-app-models.md) requires.

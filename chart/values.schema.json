@@ -22,6 +22,7 @@
         "budgetUpstreamSyncEnabled": { "type": "boolean" },
         "ogTranslationsEnabled": { "type": "boolean" },
         "ogCleanupDeletesEnabled": { "type": "boolean" },
+        "treasuryTrackingNetwork": { "type": "string" },
         "ekklesiaApiUrl": { "type": "string", "pattern": "^https?://[^/]+" },
         "intersectProposalModuleUrl": { "type": "string", "pattern": "^https?://[^/]+" },
         "monitoring": {
