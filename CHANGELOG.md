@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+## [v2.53.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.53.0) 2026-12-27
+
 ### Added
 
 - A page says how to connect Claude, ChatGPT, Claude Code, Codex, VS Code and other apps to the 1694.io tools, with what they can look up, what they cannot do, the limits and what is kept. It is at `/learn/ai-agents`, linked from the footer and the Sitemap page. While the server is off, the page says so. A new `/llms.txt` points AI agents to it (#860)
