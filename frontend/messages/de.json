@@ -34,6 +34,7 @@
     "title": "Umfrageantworten",
     "responsesCsv": "Antworten als CSV herunterladen",
     "tallyCsv": "Auswertung als CSV herunterladen",
+    "csvLicence": "Lizenz: <link>CC0 1.0</link>. Sie gilt für die Rechte von Lido Nation an der zusammengestellten Datei, nicht für Fragen- oder Antworttexte anderer Personen.",
     "credential": "Berechtigungsnachweis",
     "role": "Rolle",
     "status": "Auswertungsstatus",
@@ -210,6 +211,8 @@
     "role": "Rolle"
   },
   "surveyDetail": {
+    "datasetName": "Umfrageergebnisse: {title}",
+    "datasetDescription": "Antworten auf die Cardano-Governance-Umfrage „{title}“. 1694.io liest sie aus den öffentlichen Aufzeichnungen der Cardano-Blockchain und stellt sie in CSV-Dateien zusammen.",
     "answerSubmission": {
       "answers": "Deine Antworten",
       "next": "Weiter",

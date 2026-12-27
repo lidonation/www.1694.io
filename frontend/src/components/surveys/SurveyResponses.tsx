@@ -16,6 +16,7 @@ import {
   getSurveyResponses,
   responseStatuses,
   surveyCsvHref,
+  surveyCsvLicence,
   type ResponseRow,
 } from '@/services/requests/getSurveyResponses';
 import type { SurveyCount } from '@/services/requests/getSurveyTally';
@@ -45,6 +46,22 @@ export function SurveyCsvLinks({
         </Link>
       )}
     </div>
+  );
+}
+
+/** Shown beside a download, and published with it as its `license`. */
+export function SurveyCsvLicence() {
+  const t = useTranslations('surveyResponses');
+  return (
+    <p className="type-body-small text-text-secondary">
+      {t.rich('csvLicence', {
+        link: (chunks) => (
+          <Link href={surveyCsvLicence} external inline>
+            {chunks}
+          </Link>
+        ),
+      })}
+    </p>
   );
 }
 
@@ -311,6 +328,7 @@ export function SurveyResponses({
           <SurveyCsvLinks survey={survey} />
         </div>
       </div>
+      <SurveyCsvLicence />
       {receipt && (
         <>
           <Alert kind="success" title={answer('chainConfirmed')}>

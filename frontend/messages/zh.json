@@ -34,6 +34,7 @@
     "title": "调查答复",
     "responsesCsv": "下载答复 CSV",
     "tallyCsv": "下载统计 CSV",
+    "csvLicence": "许可：<link>CC0 1.0</link>。该许可仅涵盖 Lido Nation 对汇编文件所拥有的权利，不涵盖他人撰写的问题或答复文字。",
     "credential": "凭证",
     "role": "角色",
     "status": "状态",
@@ -210,6 +211,8 @@
     "role": "角色"
   },
   "surveyDetail": {
+    "datasetName": "问卷结果：{title}",
+    "datasetDescription": "Cardano 治理问卷“{title}”的答复。1694.io 从 Cardano 区块链上的公开记录中读取这些答复，并将其整理成可供下载的 CSV 文件。",
     "answerSubmission": {
       "answers": "你的回答",
       "next": "继续",

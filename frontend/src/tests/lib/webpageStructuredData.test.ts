@@ -80,6 +80,22 @@ test('a page graph links the page to its site, breadcrumb and subject', () => {
   });
 });
 
+test('nodes about the subject follow it, and never go out without it', () => {
+  const data = {
+    '@type': 'Dataset',
+    '@id': `${surveyUrl}#dataset`,
+    isBasedOn: { '@id': survey['@id'] },
+  };
+  const related = [{ ...data, description: '' }, null];
+  expect(
+    pageGraph({ ...page, mainEntity: survey, related })?.['@graph'].slice(1),
+  ).toStrictEqual([survey, data]);
+  expect(pageGraph({ ...page, mainEntity: null, related })).toBeNull();
+  expect(
+    pageGraph({ ...page, indexable: false, mainEntity: survey, related }),
+  ).toBeNull();
+});
+
 test('a page graph omits unknown fields and keeps false and zero', () => {
   const graph = pageGraph({
     ...page,

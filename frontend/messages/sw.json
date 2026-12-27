@@ -34,6 +34,7 @@
     "title": "Majibu ya utafiti",
     "responsesCsv": "Pakua CSV ya majibu",
     "tallyCsv": "Pakua CSV ya majumuisho",
+    "csvLicence": "Leseni: <link>CC0 1.0</link>. Inahusu haki za Lido Nation katika faili iliyokusanywa, si maandishi ya maswali au majibu yaliyoandikwa na wengine.",
     "credential": "Kitambulisho",
     "role": "Jukumu",
     "status": "Hali",
@@ -210,6 +211,8 @@
     "role": "Jukumu"
   },
   "surveyDetail": {
+    "datasetName": "Matokeo ya utafiti: {title}",
+    "datasetDescription": "Majibu ya utafiti wa utawala wa Cardano “{title}”. 1694.io huyasoma kutoka kwenye rekodi za umma za blockchain ya Cardano na kuyakusanya katika faili za CSV.",
     "answerSubmission": {
       "answers": "Majibu yako",
       "next": "Endelea",

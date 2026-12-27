@@ -100,6 +100,10 @@ test('renders the five statuses and reason totals, keeping unreadable rows outsi
   expect(
     screen.getByRole('link', { name: /Download responses CSV/i }),
   ).toHaveAttribute('href', expect.stringContaining('/responses.csv'));
+  expect(screen.getByRole('link', { name: /CC0 1\.0/ })).toHaveAttribute(
+    'href',
+    'https://creativecommons.org/publicdomain/zero/1.0/',
+  );
   fireEvent.click(screen.getByRole('button', { name: /next/i }));
   expect(
     await screen.findByText('No responses on this page match these filters.'),
