@@ -1,6 +1,6 @@
 # Agent tools: WebMCP first, MCP server later
 
-Status: the catalogue package ([README](../../packages/agent-tools/README.md), #845), the browser adapter (#846) and the off switch with the Chrome trial token (#847) exist, with `search` and the three DRep tools (#848), the two governance action tools and `get_action_votes` (#849), the two budget proposal tools (#851), the two entity tools and `get_funding_group` (#852), the survey and note tools (#853), `get_voter` (#854), the constitution, CIP-1694 history, activity, statistics and project status tools (#855), `open_page` (#856), and the MCP server (#858) with its limits, usage counts and off switch (#859). Target: `dev`. Audited on 24 December 2026.
+Status: the catalogue package ([README](../../packages/agent-tools/README.md), #845), the browser adapter (#846) and the off switch with the Chrome trial token (#847) exist, with `search` and the three DRep tools (#848), the two governance action tools and `get_action_votes` (#849), the two budget proposal tools (#851), the two entity tools and `get_funding_group` (#852), the survey and note tools (#853), `get_voter` (#854), the constitution, CIP-1694 history, activity, statistics and project status tools (#855), `open_page` (#856), and the MCP server (#858) with its limits, usage counts and off switch (#859), and the page about it with `llms.txt` (#860). Target: `dev`. Audited on 24 December 2026.
 
 AI agents can read everything 1694.io shows the public, through named tools with typed results. The first release runs in the visitor's browser (WebMCP). The second serves the same tools at a public MCP endpoint. Both use one catalogue.
 
@@ -88,7 +88,7 @@ That is 23 tools. Agents choose worse as the list grows, so phase 2 measures too
 
 1. **Foundation and WebMCP pilot.** The package, both WebMCP shapes, the `agent-tools` setting, the trial token and 7 tools. Exit: an agent on Preview answers "which open actions has this DRep not voted on" with working links.
 2. **Full public coverage.** The other 16 tools and a set of about 30 questions with known answers, to check tool choice.
-3. **Public MCP server.** Stateless `POST /mcp` in the backend, read-only and without sign-in. A request without `Origin` is accepted on this route only, and cookies and authorization headers are ignored. A request with an `Origin` that is not allowed still gets 403, as MCP requires. `GET` and `DELETE` on `/mcp` answer 405. Clients that speak a version from 2024 or 2025 are answered too, also without a session, because the SDK does so with the same code. Several messages in one request are refused, so a limit on requests is a limit on calls. It has [limits, usage counts and its own off switch](#limits-and-usage). Also needs a documentation page. `open_page` is left out.
+3. **Public MCP server.** Stateless `POST /mcp` in the backend, read-only and without sign-in. A request without `Origin` is accepted on this route only, and cookies and authorization headers are ignored. A request with an `Origin` that is not allowed still gets 403, as MCP requires. `GET` and `DELETE` on `/mcp` answer 405. Clients that speak a version from 2024 or 2025 are answered too, also without a session, because the SDK does so with the same code. Several messages in one request are refused, so a limit on requests is a limit on calls. It has [limits, usage counts and its own off switch](#limits-and-usage). [A page](#the-page-about-it) says how to connect. `open_page` is left out.
 4. **Signed-in tools and writes.** OAuth for MCP and wallet confirmation, at a separate address, so `/mcp` stays anonymous. See the [separate spec](861-signed-in-agent-tools.md).
 
 Phase 3 can start before the WebMCP standard settles, because it depends only on the catalogue.
@@ -110,6 +110,17 @@ To see which tools were used in the last week, and the average time of a call, i
     max by (tool, outcome) (increase(mcp_tool_calls_total[7d]))
     max by (tool) (rate(mcp_tool_call_seconds_total[1h])) / on (tool) sum by (tool) (max by (tool, outcome) (rate(mcp_tool_calls_total[1h])))
 
+## The page about it
+
+`/learn/ai-agents` (#860), linked from the footer, the Sitemap page and `/llms.txt`.
+
+- **From the code, never typed in:** the tool list with the first sentence of each description, the limits (`mcp-limits.ts` and `MAX_RESULT_CHARACTERS`), and the address of the deployment. The first sentence of a description therefore has to make sense to a person.
+- **Languages:** the text is in every catalogue. Tool names, descriptions and the names of buttons in other apps stay in English and are marked as English. Only the English page is indexed.
+- **While `mcp-server` is off** the page stays and says that apps cannot connect.
+- **Privacy note:** it also mentions the access log of our hosting, which has the IP address and time of each request. "Never kept" above is about what the server itself stores. Change the note when either of them changes.
+- **`llms.txt`** links to the public pages on the production site, also on Preview. While `mcp-server` is off it says so instead of offering the server; a cached copy can be an hour old.
+- **Checked on 26 December 2026** against Preview with Claude Code 2.1.319 and Codex 0.167.0, using only the commands on the page. The steps for Claude, ChatGPT, VS Code and Cursor follow their makers' guides of that day and were not run.
+
 ## Test cases
 
 - Each tool: a recorded API response gives a result that matches its output schema and is within 1,500 characters.
@@ -123,6 +134,7 @@ To see which tools were used in the last week, and the average time of a call, i
 - Voters (phase 2): a malformed identity is 400 or 404, an unknown one is 404, and a gateway outage stays 503.
 - Choice of tool (#857): an agent with every tool on offer uses the right one for each of 37 questions, and invents no answer to those that no tool can answer. Started by hand: [how to run it and the last results](../../backend/test/agent-tool-choice/README.md).
 - Phase 3: a `POST /mcp` without `Origin` works while every other such `POST` is still 403. A `POST /mcp` with an `Origin` that is not allowed is 403. A session cookie changes nothing. The limit holds when requests are spread over two pods, the site still answers while a client is limited, and no input is in a log or a count.
+- Page: it lists exactly the tools `/mcp` offers, states the limits the server applies, shows the address of its own deployment, says so while the server is off, and has no accessibility violations.
 
 ## Decisions
 

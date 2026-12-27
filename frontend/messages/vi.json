@@ -1269,6 +1269,7 @@
     "pulse": "Nhịp đập",
     "aboutDreps": "Về DRep",
     "cip1694": "CIP-1694",
+    "aiAgents": "Tác nhân AI",
     "notes": "Ghi chú",
     "mbos": "MBO và Nhóm",
     "entities": "Các tổ chức Cardano",
@@ -7818,6 +7819,7 @@
       "entities": "Các tổ chức Cardano",
       "cip1694": "CIP-1694",
       "constitution": "Hiến pháp",
+      "aiAgents": "Tác nhân AI",
       "votingCenter": "Trung tâm bỏ phiếu",
       "vote": "Bỏ phiếu",
       "record": "Lịch sử bỏ phiếu",
@@ -7847,6 +7849,7 @@
       "entities": "Cá nhân và công ty được Ngân quỹ tài trợ",
       "cip1694": "Đề xuất nền tảng của quản trị trên chuỗi",
       "constitution": "Các quy tắc đang có hiệu lực",
+      "aiAgents": "Kết nối Claude, ChatGPT và ứng dụng khác",
       "votingCenter": "Phiếu bầu của bạn ở cùng một nơi",
       "writeNote": "Đăng cho những người ủy quyền cho bạn",
       "claimProfile": "Xác nhận và mô tả DRep của bạn",
@@ -8194,5 +8197,106 @@
     "retry": "Thử lại",
     "note": "Số liệu lấy từ dự án công khai 1694.io. Mới và Đã sửa được đếm theo tiêu đề của từng thay đổi nên không gồm công việc nội bộ. Tiêu đề bằng tiếng Anh.",
     "showNumbers": "Hiện số liệu"
+  },
+  "agentsPage": {
+    "title": "Kết nối tác nhân AI của bạn",
+    "lead": "Hỏi ứng dụng AI của bạn về quản trị Cardano và nhận câu trả lời từ dữ liệu công khai của 1694.io. Bạn không cần tài khoản hay khóa.",
+    "home": "Trang chủ",
+    "learn": "Tìm hiểu",
+    "off": {
+      "title": "Máy chủ hiện đang tắt",
+      "body": "Ứng dụng không thể kết nối khi máy chủ tắt. Vui lòng quay lại sau."
+    },
+    "address": {
+      "title": "Địa chỉ máy chủ",
+      "body": "Nhập địa chỉ này vào bất kỳ ứng dụng nào hỗ trợ MCP, tiêu chuẩn mở để kết nối ứng dụng AI với các dịch vụ khác.",
+      "copy": "Sao chép địa chỉ"
+    },
+    "copied": "Đã sao chép",
+    "setup": {
+      "title": "Thiết lập ứng dụng của bạn",
+      "changes": "Menu của ứng dụng có thể thay đổi. Nếu một bước trông khác, hãy làm theo hướng dẫn của ứng dụng đó.",
+      "guide": "Hướng dẫn {app}",
+      "copyCommand": "Sao chép lệnh",
+      "copySetting": "Sao chép cài đặt",
+      "other": "Ứng dụng khác",
+      "claude": {
+        "1": "Mở <page>Connectors</page> trong Claude, trên web hoặc ứng dụng máy tính.",
+        "2": "Chọn <ui>+ Add</ui>, rồi chọn <ui>Add custom connector</ui>.",
+        "3": "Dán địa chỉ máy chủ và chọn <ui>Continue</ui>.",
+        "4": "Trong <ui>Sign-in method</ui>, chọn <ui>No sign-in</ui>, rồi chọn <ui>Add</ui>.",
+        "5": "Trong cuộc trò chuyện, mở <ui>+</ui>, rồi <ui>Connectors</ui>, và bật lên."
+      },
+      "claudeNote": "Gói miễn phí cho phép một trình kết nối tùy chỉnh. Với gói Team hoặc Enterprise, chủ sở hữu sẽ thêm trình kết nối.",
+      "chatgpt": {
+        "1": "Mở <page>Plugins</page> trong ChatGPT trên web.",
+        "2": "Chọn nút dấu cộng, rồi chọn <ui>Add custom MCP server</ui>.",
+        "3": "Nhập tên và dán địa chỉ máy chủ vào <ui>Server URL</ui>.",
+        "4": "Ở phần xác thực, chọn <ui>No authentication</ui>.",
+        "5": "Đọc và chấp nhận cảnh báo rủi ro, chọn <ui>Create as a plugin</ui>, rồi cài đặt plugin.",
+        "6": "Trong cuộc trò chuyện, gõ @ và chọn plugin đó."
+      },
+      "claudeCode": {
+        "1": "Chạy lệnh này trong terminal:",
+        "2": "Khởi động Claude Code và đặt câu hỏi."
+      },
+      "codex": {
+        "1": "Chạy lệnh này trong terminal:",
+        "2": "Khởi động Codex và đặt câu hỏi."
+      },
+      "vscode": {
+        "1": "Mở Command Palette và chạy <ui>Chat: Open Customizations</ui>.",
+        "2": "Chọn <ui>MCP Servers</ui>, rồi chọn <ui>Add Server (+)</ui> trong mục <ui>User</ui>.",
+        "3": "Chọn <ui>HTTP</ui> và dán địa chỉ máy chủ.",
+        "4": "Nhập tên, chọn nơi lưu và tin cậy máy chủ khi được hỏi.",
+        "5": "Đặt câu hỏi trong khung trò chuyện."
+      },
+      "otherSteps": {
+        "1": "Thêm một máy chủ từ xa, đôi khi được gọi là Streamable HTTP hoặc HTTP.",
+        "2": "Dán địa chỉ máy chủ và chọn không đăng nhập.",
+        "3": "Nếu ứng dụng của bạn dùng tệp cài đặt, chẳng hạn <file>~/.cursor/mcp.json</file> trong Cursor, hãy thêm nội dung này vào tệp:"
+      }
+    },
+    "ask": {
+      "title": "Thử đặt câu hỏi",
+      "items": {
+        "1": "Những hành động quản trị Cardano nào đang mở bỏ phiếu?",
+        "2": "DRep mà tôi ủy quyền gần đây bỏ phiếu thế nào, và vì sao? Địa chỉ stake của tôi là stake1…",
+        "3": "Hiến pháp Cardano nói gì về việc rút tiền từ ngân quỹ?"
+      }
+    },
+    "tools": {
+      "title": "Những gì có thể tra cứu",
+      "lead": "{count, plural, other {Máy chủ có # công cụ.}} Tác nhân của bạn chọn công cụ phù hợp với câu hỏi. Danh sách bằng tiếng Anh, đúng như tác nhân của bạn đọc."
+    },
+    "cannot": {
+      "title": "Những gì không thể làm",
+      "items": {
+        "write": "Bỏ phiếu, ký, xuất bản hoặc thay đổi bất cứ điều gì.",
+        "private": "Xem tài khoản, ví hoặc các ghi chú không công khai của bạn.",
+        "people": "Liệt kê những người nắm giữ ada và nơi họ ủy quyền, hoặc hiển thị số dư ví."
+      }
+    },
+    "limits": {
+      "title": "Giới hạn",
+      "items": {
+        "rate": "{count, number} yêu cầu trong {seconds, number} giây cho mỗi kết nối internet. Những người dùng chung kết nối sẽ dùng chung giới hạn này. Người dùng ứng dụng AI kết nối qua máy chủ của nhà cung cấp cũng có thể dùng chung giới hạn.",
+        "size": "{count, number} ký tự cho mỗi kết quả. Nếu cần thêm, tác nhân của bạn sẽ yêu cầu trang tiếp theo.",
+        "time": "{seconds, number} giây cho mỗi yêu cầu. Sau đó yêu cầu sẽ dừng."
+      }
+    },
+    "trust": {
+      "title": "Kiểm tra câu trả lời",
+      "body": "DRep và những người khác viết tên, ghi chú và lý do, và 1694.io không kiểm chứng chúng. Ứng dụng AI cũng có thể sai. Trước khi dựa vào một câu trả lời, hãy mở hồ sơ đó trên 1694.io."
+    },
+    "privacy": {
+      "title": "Quyền riêng tư",
+      "items": {
+        "content": "Chúng tôi không lưu những gì tác nhân của bạn yêu cầu hay nhận lại.",
+        "count": "Chúng tôi đếm số lần mỗi công cụ được dùng, có thành công hay không và mất bao lâu.",
+        "address": "Để áp dụng giới hạn, chúng tôi lưu địa chỉ IP của bạn ở dạng đã được che giấu trong {seconds, number} giây. Hệ thống lưu trữ web của chúng tôi cũng ghi lại địa chỉ IP và thời gian của mỗi yêu cầu, như với mọi trang, và xóa nhật ký sau một thời gian nhất định.",
+        "app": "Ứng dụng AI của bạn thấy toàn bộ cuộc trò chuyện. Chính sách quyền riêng tư của nhà cung cấp ứng dụng áp dụng cho việc đó."
+      }
+    }
   }
 }

@@ -1269,6 +1269,7 @@
     "pulse": "Mapigo",
     "aboutDreps": "Kuhusu DReps",
     "cip1694": "CIP-1694",
+    "aiAgents": "Mawakala wa AI",
     "notes": "Maelezo",
     "mbos": "MBO na Vikundi",
     "entities": "Mashirika ya Cardano",
@@ -7818,6 +7819,7 @@
       "entities": "Mashirika ya Cardano",
       "cip1694": "CIP-1694",
       "constitution": "Katiba",
+      "aiAgents": "Mawakala wa AI",
       "votingCenter": "Kituo cha Kupiga Kura",
       "vote": "Piga kura",
       "record": "Rekodi ya upigaji kura",
@@ -7847,6 +7849,7 @@
       "entities": "Watu na kampuni zinazofadhiliwa na Hazina",
       "cip1694": "Pendekezo lililo msingi wa utawala kwenye mnyororo",
       "constitution": "Kanuni zinazotumika",
+      "aiAgents": "Unganisha Claude, ChatGPT na nyingine",
       "votingCenter": "Kura zako mahali pamoja",
       "writeNote": "Chapisha kwa waliokukabidhi kura",
       "claimProfile": "Dai na ueleze DRep yako",
@@ -8194,5 +8197,106 @@
     "retry": "Jaribu tena",
     "note": "Takwimu zinatoka kwenye mradi wa umma wa 1694.io. Mpya na Imerekebishwa huhesabiwa kutokana na kichwa cha kila badiliko, hivyo kazi za ndani hazijumuishwi. Vichwa viko kwa Kiingereza.",
     "showNumbers": "Onyesha takwimu"
+  },
+  "agentsPage": {
+    "title": "Unganisha wakala wako wa AI",
+    "lead": "Uliza programu yako ya AI kuhusu utawala wa Cardano na upate majibu kutoka data ya umma ya 1694.io. Huhitaji akaunti wala ufunguo.",
+    "home": "Mwanzo",
+    "learn": "Jifunze",
+    "off": {
+      "title": "Seva imezimwa kwa sasa",
+      "body": "Programu haziwezi kuunganishwa ikiwa imezimwa. Tafadhali rudi baadaye."
+    },
+    "address": {
+      "title": "Anwani ya seva",
+      "body": "Weka anwani hii katika programu yoyote inayotumia MCP, kiwango huria cha kuunganisha programu za AI na huduma nyingine.",
+      "copy": "Nakili anwani"
+    },
+    "copied": "Imenakiliwa",
+    "setup": {
+      "title": "Sanidi programu yako",
+      "changes": "Menyu za programu hubadilika. Hatua ikionekana tofauti, fuata mwongozo wa programu yenyewe.",
+      "guide": "Mwongozo wa {app}",
+      "copyCommand": "Nakili amri",
+      "copySetting": "Nakili mpangilio",
+      "other": "Programu nyingine",
+      "claude": {
+        "1": "Fungua <page>Connectors</page> katika Claude, kwenye wavuti au programu ya kompyuta.",
+        "2": "Chagua <ui>+ Add</ui>, kisha <ui>Add custom connector</ui>.",
+        "3": "Bandika anwani ya seva na uchague <ui>Continue</ui>.",
+        "4": "Chini ya <ui>Sign-in method</ui>, chagua <ui>No sign-in</ui>, kisha <ui>Add</ui>.",
+        "5": "Katika mazungumzo, fungua <ui>+</ui>, kisha <ui>Connectors</ui>, na uiwashe."
+      },
+      "claudeNote": "Mpango wa bure unaruhusu kiunganishi maalum kimoja. Katika mpango wa Team au Enterprise, mmiliki ndiye anayekiongeza.",
+      "chatgpt": {
+        "1": "Fungua <page>Plugins</page> katika ChatGPT kwenye wavuti.",
+        "2": "Chagua kitufe cha kujumlisha, kisha <ui>Add custom MCP server</ui>.",
+        "3": "Weka jina, na ubandike anwani ya seva kwenye <ui>Server URL</ui>.",
+        "4": "Kwa uthibitishaji, chagua <ui>No authentication</ui>.",
+        "5": "Soma na ukubali onyo la hatari, chagua <ui>Create as a plugin</ui>, na usakinishe programu-jalizi hiyo.",
+        "6": "Katika mazungumzo, andika @ na uichague."
+      },
+      "claudeCode": {
+        "1": "Endesha amri hii kwenye terminali:",
+        "2": "Anzisha Claude Code na uulize swali lako."
+      },
+      "codex": {
+        "1": "Endesha amri hii kwenye terminali:",
+        "2": "Anzisha Codex na uulize swali lako."
+      },
+      "vscode": {
+        "1": "Fungua Command Palette na uendeshe <ui>Chat: Open Customizations</ui>.",
+        "2": "Chagua <ui>MCP Servers</ui>, kisha <ui>Add Server (+)</ui> chini ya <ui>User</ui>.",
+        "3": "Chagua <ui>HTTP</ui> na ubandike anwani ya seva.",
+        "4": "Weka jina, chagua mahali pa kuihifadhi, na uiamini seva ukiulizwa.",
+        "5": "Uliza swali lako katika mazungumzo."
+      },
+      "otherSteps": {
+        "1": "Ongeza seva ya mbali, ambayo wakati mwingine huitwa Streamable HTTP au HTTP.",
+        "2": "Bandika anwani ya seva na uchague bila kuingia.",
+        "3": "Ikiwa programu yako inatumia faili ya mipangilio, kama <file>~/.cursor/mcp.json</file> katika Cursor, ongeza hii ndani yake:"
+      }
+    },
+    "ask": {
+      "title": "Uliza swali",
+      "items": {
+        "1": "Ni hatua zipi za utawala wa Cardano ziko wazi kwa kupigiwa kura?",
+        "2": "DRep niliyemkabidhi amepigaje kura hivi karibuni, na kwa nini? Anwani yangu ya stake ni stake1…",
+        "3": "Katiba ya Cardano inasema nini kuhusu utoaji kutoka hazina?"
+      }
+    },
+    "tools": {
+      "title": "Inachoweza kutafuta",
+      "lead": "{count, plural, one {Seva ina zana #.} other {Seva ina zana #.}} Wakala wako huchagua inayofaa swali lako. Orodha iko kwa Kiingereza, kama wakala wako anavyoisoma."
+    },
+    "cannot": {
+      "title": "Isichoweza kufanya",
+      "items": {
+        "write": "Kupiga kura, kutia saini, kuchapisha au kubadilisha chochote.",
+        "private": "Kuona akaunti yako, pochi yako au madokezo yasiyo ya umma.",
+        "people": "Kuorodhesha wamiliki wa ada na wanaowakabidhi, au kuonyesha salio la pochi."
+      }
+    },
+    "limits": {
+      "title": "Mipaka",
+      "items": {
+        "rate": "Maombi {count, number} ndani ya sekunde {seconds, number} kwa kila muunganisho wa intaneti. Watu wanaotumia muunganisho mmoja hushiriki kikomo hiki. Huenda ikawa hivyo pia kwa watu ambao programu yao ya AI huunganishwa kupitia seva za mtengenezaji wake.",
+        "size": "Herufi {count, number} kwa kila tokeo. Kwa zaidi, wakala wako huomba ukurasa unaofuata.",
+        "time": "Sekunde {seconds, number} kwa kila ombi. Baada ya hapo husimama."
+      }
+    },
+    "trust": {
+      "title": "Kagua majibu",
+      "body": "DRep na watu wengine ndio huandika majina, madokezo na sababu, na 1694.io haivikagui. Programu za AI pia hukosea. Kabla ya kutegemea jibu, fungua rekodi yenyewe kwenye 1694.io."
+    },
+    "privacy": {
+      "title": "Faragha",
+      "items": {
+        "content": "Hatuhifadhi kile wakala wako anachoomba wala anachopokea.",
+        "count": "Tunahesabu mara ambazo kila zana inatumiwa, kama ilifanya kazi na ilichukua muda gani.",
+        "address": "Ili kutekeleza kikomo, tunahifadhi anwani yako ya IP kwa umbo lililofichwa kwa sekunde {seconds, number}. Upangishaji wetu pia hurekodi anwani ya IP na wakati wa kila ombi, kama ilivyo kwa kila ukurasa, na hufuta rekodi hiyo baada ya muda maalum.",
+        "app": "Programu yako ya AI huona mazungumzo yako yote. Sera ya faragha ya mtengenezaji wake ndiyo inayotumika kwa hilo."
+      }
+    }
   }
 }

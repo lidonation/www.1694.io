@@ -66,6 +66,7 @@ describe('resolveRuntimeSettings', () => {
       values: {
         'agent-tools': false,
         'entity-claim-entry': true,
+        'mcp-server': false,
         sitemap: true,
         'treasury-drep-turnout': false,
       },
@@ -82,6 +83,7 @@ describe('resolveRuntimeSettings', () => {
     ).toEqual({
       'agent-tools': false,
       'entity-claim-entry': false,
+      'mcp-server': false,
       sitemap: false,
       'treasury-drep-turnout': true,
     });
@@ -187,6 +189,7 @@ describe('RuntimeConfigProvider', () => {
       values: {
         'agent-tools': false,
         'entity-claim-entry': false,
+        'mcp-server': false,
         sitemap: false,
         'treasury-drep-turnout': true,
       },

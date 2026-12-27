@@ -13,6 +13,7 @@ export const footerExploreLinks = [
   { key: 'pulse', href: routes.pulse },
   { key: 'aboutDreps', href: routes.aboutDreps },
   { key: 'cip1694', href: routes.cip1694 },
+  { key: 'aiAgents', href: '/learn/ai-agents' },
   { key: 'notes', href: '/dreps/notes' },
   { key: 'mbos', href: '/cardano-mbos-groups' },
   { key: 'entities', href: entityDirectoryPath },

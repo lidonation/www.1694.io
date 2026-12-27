@@ -8,12 +8,12 @@ import {
   disputeClient,
   disputeClientBucket,
 } from '../entity-disputes/dispute-client';
+import {
+  MCP_REQUESTS_PER_WINDOW,
+  MCP_WINDOW_MS,
+} from './agent-tools/mcp-limits';
 
 export const MCP_REDIS = Symbol('MCP_REDIS');
-
-/** A short window, so a client cannot send a minute's worth at once. */
-export const MCP_WINDOW_MS = 10_000;
-export const MCP_REQUESTS_PER_WINDOW = 20;
 
 /** One limit per client address, shared by every pod. */
 @Injectable()
