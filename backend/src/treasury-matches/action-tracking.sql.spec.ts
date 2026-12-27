@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import details from '../funding-groups/data/proposal-details-2026-11-19.json';
+import { EntityMerges1796425500000 } from '../migrations/1796425500000-EntityMerges';
 import { TreasuryActionMatches1798380000000 } from '../migrations/1798380000000-TreasuryActionMatches';
 import { readActionTracking } from './action-tracking.reader';
 import enacted from './data/enacted-withdrawals-2026-12-27.fixture.json';
@@ -51,10 +52,17 @@ describe.skipIf(!url)('treasury action matches (#866, Postgres)', () => {
     await admin.query(`CREATE SCHEMA "${schema}"`);
     await db.initialize();
     // The full migration chain, with the real registry, runs in cms-app-models.sql.spec.ts.
-    await db.query(`CREATE TABLE entities(id text PRIMARY KEY, slug text NOT NULL);
+    await db.query(`CREATE TABLE entities(id text PRIMARY KEY, slug text NOT NULL,
+        approved_claim_count int NOT NULL DEFAULT 0, active_wallet_link_count int NOT NULL DEFAULT 0);
       CREATE TABLE entity_details(entity_id text, field text, value jsonb);
       INSERT INTO entities VALUES('ent_input_output','input-output'),('ent_tweag','tweag');
       INSERT INTO entity_details VALUES('ent_input_output','name','"Input Output"'),('ent_tweag','name','"Tweag"')`);
+    // What the real merge migration builds on, so a merged vendor is followed as in the registry.
+    await db.query(`CREATE TABLE entity_records(id bigint PRIMARY KEY,entity_id text);
+      CREATE TABLE entity_slugs(slug text PRIMARY KEY,entity_id text);
+      CREATE FUNCTION entity_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN RAISE EXCEPTION 'append-only'; END $$`);
+    await new EntityMerges1796425500000().up(db.createQueryRunner());
     await new TreasuryActionMatches1798380000000().up(db.createQueryRunner());
   });
   afterAll(async () => {
@@ -144,7 +152,24 @@ describe.skipIf(!url)('treasury action matches (#866, Postgres)', () => {
       [unseen],
     );
     expect((await tracking(unseen)).state).toBe('project');
-    expect(await tracking(unseen, 'preview')).toEqual(unmatched);
+  });
+
+  it('gives no tracking off Mainnet, where no contract is read', async () => {
+    for (const network of ['preview', 'preprod', undefined])
+      expect(await readActionTracking(db, network, unseen)).toBeNull();
+  });
+
+  it('names the entry a merged vendor became', async () => {
+    await db.query(`INSERT INTO entities VALUES('ent_modus','modus-create');
+      INSERT INTO entity_details VALUES('ent_modus','name','"Modus Create"');
+      INSERT INTO entity_records VALUES(1,'ent_modus');
+      INSERT INTO entity_merges(entity_id,into_entity_id,record_id) VALUES('ent_tweag','ent_modus',1)`);
+    const { matches } = await tracking(
+      idOf("Withdraw ₳11,070,323 for TWEAG's"),
+    );
+    expect(matches.map((m) => m.vendor)).toEqual([
+      { slug: 'modus-create', name: 'Modus Create' },
+    ]);
   });
 
   it.each(['EX-000-01', 'EX-000-02', '12345'])(

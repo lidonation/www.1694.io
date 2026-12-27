@@ -368,13 +368,16 @@ test('#866 lists every matched project once and links the vendor to its entity p
     { instanceId: 'a', projectId: 'CTW-26-0005-2of2', vendor },
   ]);
   const projects = screen.getByRole('list', {
-    name: 'Matched to these vendor projects',
+    name: 'Matched by 1694.io to these vendor projects',
   });
   expect(
     within(projects)
       .getAllByRole('listitem')
       .map((item) => item.textContent),
   ).toEqual(['CTW-26-0005', 'CTW-26-0005-2of2']);
+  expect(screen.getByText(/^Vendor:/)).toHaveTextContent(
+    /^Vendor: Input Output$/,
+  );
   expect(screen.getByRole('link', { name: 'Input Output' })).toHaveAttribute(
     'href',
     expect.stringMatching(/\/cardano-treasury-funded-entities\/input-output$/),
