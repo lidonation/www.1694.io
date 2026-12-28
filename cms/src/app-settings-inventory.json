@@ -362,5 +362,12 @@
     "scope": "Deployment or tooling",
     "status": "excluded",
     "reason": "Private CMS reader origins for site display and CIP-1694 workstreams; deployment-only, never editable in the CMS."
+  },
+  {
+    "id": "treasury-tracking-gateway",
+    "owner": "Platform Operations",
+    "scope": "Deployment or tooling",
+    "status": "excluded",
+    "reason": "The treasury tracking job's own network, gateway and client key (#867); deployment-only, never editable in the CMS. The job is off while any is missing."
   }
 ]
