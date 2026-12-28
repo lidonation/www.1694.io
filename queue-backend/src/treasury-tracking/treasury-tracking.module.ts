@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
+import { BalanceAlerts } from './balance-alerts';
 import { ContractDiscovery } from './contract-discovery';
 import { TransactionReader } from './transaction-reader';
 import { TransactionSync } from './transaction-sync';
@@ -12,6 +13,7 @@ import { TreasuryTrackingWorker } from './treasury-tracking.worker';
 @Module({
   imports: [BlockfrostModule],
   providers: [
+    BalanceAlerts,
     ContractDiscovery,
     TransactionReader,
     TransactionSync,

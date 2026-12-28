@@ -204,6 +204,19 @@ export class BlockfrostService {
     });
   }
 
+  /** One page of the unspent outputs at an address or payment credential. */
+  async getAddressUtxoPage(
+    address: string,
+    page: number,
+    count = 100,
+  ): Promise<unknown> {
+    return this.request({
+      method: 'GET',
+      endpoint: `/addresses/${encodeURIComponent(address)}/utxos?page=${page}&count=${count}&order=asc`,
+      live: true,
+    });
+  }
+
   async getEpochParameters(epoch?: number) {
     return this.request({
       method: 'GET',

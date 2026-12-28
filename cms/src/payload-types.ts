@@ -1584,7 +1584,7 @@ export interface AppBudgetCommentPublication {
   reconciled_at?: string | null;
 }
 /**
- * The contracts that received enacted treasury withdrawals. A row without an instance ID is a contract nobody has identified yet, and needs a review.
+ * The contracts that received enacted treasury withdrawals. A row without an instance ID is a contract nobody has identified yet, and needs a review. While it has a balance problem, its figures are not shown.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "app-treasury-contract".
@@ -1602,6 +1602,19 @@ export interface AppTreasuryContract {
   found_at?: string | null;
   read_block?: number | null;
   read_at?: string | null;
+  held?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  uncollected?: string | null;
+  unbalanced_since?: string | null;
+  balance_problem?: string | null;
+  balance_alerted?: boolean | null;
 }
 /**
  * Every transaction of the tracked treasury contracts, as read from the chain. The queue reads it again after a rollback.
@@ -3565,6 +3578,11 @@ export interface AppTreasuryContractSelect<T extends boolean = true> {
   found_at?: T;
   read_block?: T;
   read_at?: T;
+  held?: T;
+  uncollected?: T;
+  unbalanced_since?: T;
+  balance_problem?: T;
+  balance_alerted?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

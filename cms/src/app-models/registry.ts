@@ -86,7 +86,7 @@ export const groups: Record<string, Record<string, Listing>> = {
     budget_response_weight: { title: 'drep_id' },
     budget_comment_attempt: { title: 'proposal_id' },
     budget_comment_publication: { title: 'proposal_id' },
-    treasury_contract: { title: 'treasury_script_hash', description: 'The contracts that received enacted treasury withdrawals. A row without an instance ID is a contract nobody has identified yet, and needs a review.' },
+    treasury_contract: { title: 'treasury_script_hash', description: 'The contracts that received enacted treasury withdrawals. A row without an instance ID is a contract nobody has identified yet, and needs a review. While it has a balance problem, its figures are not shown.' },
     treasury_transaction: { title: 'tx_hash', description: 'Every transaction of the tracked treasury contracts, as read from the chain. The queue reads it again after a rollback.' },
     treasury_contract_movement: { title: 'kind', description: 'What each treasury contract transaction did, for each asset. Worked out from the transactions, so an edit is undone by the next run.' },
     treasury_project: { title: 'project_id', description: 'The vendor projects paid by the treasury contracts, with the names their notes give. Worked out from the transactions.' },

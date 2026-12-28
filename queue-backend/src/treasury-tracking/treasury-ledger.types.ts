@@ -47,8 +47,20 @@ export interface TrackedInstance {
   instanceId: string;
   treasuryScriptHash: string;
   vendorScriptHash: string | null;
-  /** The tip of the last complete read; null before the first. */
+  /** The tip of the last complete read that balanced; null before the first. */
   readBlock: number | null;
+  /** Its last balance check failed. */
+  unbalanced: boolean;
+  /** The saved contract as this run found it; another run's save changes it. */
+  version: string;
+}
+
+/** What the chain says an instance has, apart from its transactions. */
+export interface Holdings {
+  /** At both contracts. */
+  held: Amounts;
+  /** Lovelace in the reward account of the treasury contract, not collected yet. */
+  uncollected: bigint;
 }
 
 export type MovementKind =

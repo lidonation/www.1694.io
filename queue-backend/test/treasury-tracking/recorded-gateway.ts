@@ -74,6 +74,10 @@ export class RecordedGateway {
   readonly failing = new Set<string>();
   /** Transactions the list leaves out although the chain has them. */
   readonly unlisted = new Set<string>();
+  /** Lovelace in a reward account, by stake address. */
+  readonly rewards = new Map<string, string>();
+  /** Runs before each answer. */
+  before: (path: string) => void = () => undefined;
 
   constructor(readonly data: Recording) {}
 
@@ -98,6 +102,7 @@ export class RecordedGateway {
     const { pathname, search, searchParams } = new URL(href);
     const path = pathname.replace('/api/v0', '');
     this.calls.push(path + search);
+    this.before(path);
     const failed = [...this.failing].some((part) =>
       (path + search).includes(part),
     );
@@ -111,7 +116,12 @@ export class RecordedGateway {
     if (path === '/blocks/latest') return { height: this.tip };
     const [resource, id, part] = path.slice(1).split('/');
     if (resource === 'scripts') return this.data.redeemers[part];
-    if (resource === 'addresses') return this.list(id, query);
+    if (resource === 'addresses')
+      return part === 'utxos' ? this.unspent(id, query) : this.list(id, query);
+    if (resource === 'accounts')
+      return this.rewards.has(id)
+        ? { controlled_amount: '0', withdrawable_amount: this.rewards.get(id) }
+        : undefined;
     const recorded = this.data.transactions[id];
     if (!recorded) return undefined;
     if (!part) return recorded.tx;
@@ -122,6 +132,38 @@ export class RecordedGateway {
         ? []
         : [{ label: '1694', json_metadata: recorded.note }];
     return recorded[part as 'redeemers' | 'withdrawals'];
+  }
+
+  /** The outputs at a credential that no recorded transaction spends; not found when there are none. */
+  private unspent(credential: string, query: URLSearchParams) {
+    const script = ScriptHash.from_bech32(credential).to_hex();
+    const size = Number(query.get('count'));
+    const start = (Number(query.get('page')) - 1) * size;
+    const all = Object.values(this.data.transactions);
+    const moved = (tx: RecordedTransaction['tx'], output: RecordedOutput) =>
+      Boolean(output.collateral) !== tx.valid_contract;
+    const spent = new Set(
+      all.flatMap(({ tx, inputs }) =>
+        inputs
+          .filter((input) => !input.reference && moved(tx, input))
+          .map((input) => `${input.tx_hash}#${input.output_index}`),
+      ),
+    );
+    const rows = all.flatMap(({ tx, outputs }) =>
+      outputs
+        .filter(
+          (output) =>
+            moved(tx, output) &&
+            !spent.has(`${tx.hash}#${output.output_index}`) &&
+            this.paysTo(output.address, script),
+        )
+        .map(({ amount, output_index }) => ({
+          tx_hash: tx.hash,
+          output_index,
+          amount,
+        })),
+    );
+    return rows.length ? rows.slice(start, start + size) : undefined;
   }
 
   private list(credential: string, query: URLSearchParams) {
