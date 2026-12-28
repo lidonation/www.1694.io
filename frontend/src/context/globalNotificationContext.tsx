@@ -1,15 +1,18 @@
 'use client';
-import type { SnackbarOrigin } from '@mui/material/Snackbar';
 import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
 } from 'react';
-import { Snackbar, Alert, CircularProgress } from '@mui/material';
-import { SnackbarSeverity } from '@/models/snackbar';
-import { useScreenDimension } from '@/hooks';
+import { whenIdle } from '@/lib/whenIdle';
+import type {
+  GlobalMessage,
+  NotificationSnackbar,
+} from './NotificationSnackbar';
+import { loadNotificationSnackbar } from './loadNotificationSnackbar';
 
 interface ProviderProps {
   children: React.ReactNode;
@@ -39,16 +42,10 @@ interface GlobalNotificationContext {
   ) => void;
 }
 
-interface GlobalMessage {
-  key: number;
-  message: string;
-  severity: SnackbarSeverity;
-  autoHideDuration: number | null;
-  iconOverride?: React.ReactNode;
-}
-
 interface State {
   open: boolean;
+  /** On screen long enough to read, so the next message may replace it. */
+  shown: boolean;
   messageInfo?: GlobalMessage;
 }
 
@@ -60,17 +57,27 @@ GlobalNotificationContext.displayName = 'GlobalNotificationContext';
 const DEFAULT_AUTO_HIDE_DURATION = 2000;
 const defaultState: State = {
   open: false,
+  shown: false,
   messageInfo: undefined,
 };
-const defaultPosition = {
-  vertical: 'bottom',
-  horizontal: 'center',
-} as SnackbarOrigin;
 
 function GlobalNotificationsProvider({ children }: ProviderProps) {
   const [notifsPack, setNotifsPack] = useState<readonly GlobalMessage[]>([]);
-  const [{ messageInfo, open }, setState] = useState(defaultState);
-  const { isMobile } = useScreenDimension();
+  const [{ messageInfo, open, shown }, setState] = useState(defaultState);
+  const [view, setView] = useState<{ Snackbar: typeof NotificationSnackbar }>();
+  const queued = notifsPack.length;
+  // Loaded ahead of the first message, which may report a lost connection.
+  // A failed load is tried again with the next message.
+  useEffect(() => {
+    if (view) return;
+    const load = () =>
+      void loadNotificationSnackbar().then(
+        ({ NotificationSnackbar: Snackbar }) => setView({ Snackbar }),
+        () => {},
+      );
+    if (!queued) return whenIdle(load);
+    load();
+  }, [view, queued]);
 
   const addWarningAlert = useCallback(
     (
@@ -121,7 +128,7 @@ function GlobalNotificationsProvider({ children }: ProviderProps) {
           autoHideDuration: autoHide ? autoHideDuration : null,
           severity: 'success',
           key: new Date().getTime(),
-          iconOverride: <CircularProgress size={24} />,
+          pending: true,
         },
       ]),
     [],
@@ -168,12 +175,13 @@ function GlobalNotificationsProvider({ children }: ProviderProps) {
   );
 
   // Advance the snackbar queue during render (each branch makes its own
-  // condition false, so this settles in one extra render).
-  if (notifsPack.length && !messageInfo) {
+  // condition false, so this settles in one extra render). Messages wait for the
+  // snackbar: one closed before it was shown would never exit and free the queue.
+  if (view && notifsPack.length && !messageInfo) {
     // Set a new snack when we don't have an active one
-    setState({ open: true, messageInfo: notifsPack[0] });
+    setState({ open: true, shown: false, messageInfo: notifsPack[0] });
     setNotifsPack(notifsPack.slice(1));
-  } else if (notifsPack.length && messageInfo && open) {
+  } else if (notifsPack.length && messageInfo && open && shown) {
     // Close an active snack when a new one is added
     setState((prev) => ({ ...prev, open: false }));
   }
@@ -188,6 +196,11 @@ function GlobalNotificationsProvider({ children }: ProviderProps) {
     setState((prev) => ({ ...prev, open: false }));
   };
 
+  const handleShown = useCallback(
+    () => setState((prev) => ({ ...prev, shown: true })),
+    [],
+  );
+
   const handleExited = () => {
     setState((prev) => ({ ...prev, messageInfo: undefined }));
   };
@@ -195,35 +208,15 @@ function GlobalNotificationsProvider({ children }: ProviderProps) {
   return (
     <GlobalNotificationContext.Provider value={value}>
       {children}
-      {messageInfo && (
-        <Snackbar
+      {view && messageInfo && (
+        <view.Snackbar
           key={messageInfo.key}
           open={open}
-          autoHideDuration={messageInfo.autoHideDuration}
+          message={messageInfo}
           onClose={handleClose}
-          anchorOrigin={defaultPosition}
-          sx={{ bottom: 8 }}
-          slotProps={{ transition: { onExited: handleExited } }}
-        >
-          <Alert
-            data-testid={`alert-${messageInfo.severity}`}
-            onClose={handleClose}
-            severity={messageInfo.severity}
-            variant="filled"
-            icon={messageInfo.iconOverride}
-            sx={{
-              minWidth: isMobile ? '90%' : '30vw',
-              backgroundColor:
-                messageInfo.severity === 'success'
-                  ? '#62BC52'
-                  : messageInfo.severity === 'error'
-                    ? '#FF3333'
-                    : '#DEA029',
-            }}
-          >
-            {messageInfo.message}
-          </Alert>
-        </Snackbar>
+          onShown={handleShown}
+          onExited={handleExited}
+        />
       )}
     </GlobalNotificationContext.Provider>
   );

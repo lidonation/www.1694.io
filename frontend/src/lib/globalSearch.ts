@@ -10,8 +10,6 @@ import {
   type SearchModel,
 } from '../../../packages/agent-tools/src/search';
 
-/** Shortest query the global search sends: one letter matches everything. */
-export const GLOBAL_SEARCH_MIN = 2;
 /** Results each model shows before its "More" link. */
 export const GLOBAL_SEARCH_PER_GROUP = 3;
 

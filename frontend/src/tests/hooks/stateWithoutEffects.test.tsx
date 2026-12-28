@@ -1,3 +1,5 @@
+// Alerts load their snackbar on demand; have it ready so only the queue is timed.
+import '@/context/NotificationSnackbar';
 import { test, expect, vi } from 'vitest';
 import React from 'react';
 import { act, render, renderHook, screen } from '@testing-library/react';

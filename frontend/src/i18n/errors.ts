@@ -1,5 +1,10 @@
 import type { IntlError } from 'next-intl';
-import english from '../../messages/en.json';
+
+/**
+ * Copy of `common.messageUnavailable` in messages/en.json. Importing the
+ * catalogue here would ship every English message to the browser.
+ */
+export const messageUnavailable = 'This text is unavailable.';
 
 const warned = new Set<string>();
 
@@ -14,5 +19,5 @@ export function onIntlError(error: IntlError) {
 }
 
 export function getMessageFallback() {
-  return english.common.messageUnavailable;
+  return messageUnavailable;
 }
