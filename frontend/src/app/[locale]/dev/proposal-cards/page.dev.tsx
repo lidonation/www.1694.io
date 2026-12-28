@@ -36,6 +36,18 @@ const base: CycleProposal = {
     mark: 'reported',
     note: 'Sample',
   },
+  entity: {
+    slug: 'cyber-castellum',
+    name: 'Cyber Castellum',
+    status: 'unclaimed',
+    logo: {
+      light: '/images/funding-groups/cyber-castellum-0.png',
+      dark: '/images/funding-groups/cyber-castellum-0.png',
+      icon: null,
+      permission: 'Sample',
+    },
+    tie: { basis: 'public_record', recordedOn: '2026-12-28' },
+  },
   requested: amount(1280000),
   awarded: amount(1000000),
   paid: amount(426000),

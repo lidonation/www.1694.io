@@ -4572,7 +4572,7 @@
     "distributionUnknown": "Distribution date not imported.",
     "distributionLink": "Distribution transaction",
     "recipientName": "Recipient name",
-    "vendor": "Vendor: {vendor}",
+    "vendor": "Vendor: <vendor></vendor>",
     "requested": "Requested",
     "awarded": "Awarded",
     "paid": "Paid",

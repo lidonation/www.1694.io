@@ -63,6 +63,32 @@ export async function readProposalEntity(
   );
 }
 
+/** The same ties for a page of proposals. One that cannot be read, or is shared, is left out. */
+export async function readProposalEntities(
+  db: Pick<DataSource, 'query'>,
+  network: string | undefined,
+  sources: readonly string[],
+  ids: readonly string[],
+): Promise<Map<string, EntityAttribution>> {
+  if (!knownNetwork(network) || !ids.length) return new Map();
+  const rows = await db.query<{ proposalId: string; entity: unknown }[]>(
+    `SELECT DISTINCT ON (t.proposal_id,t.entity_id) t.proposal_id AS "proposalId",${projection}
+     FROM entity_proposals t ${details}
+     WHERE t.network=$1 AND t.proposal_source=ANY($2::text[]) AND t.proposal_id=ANY($3::text[])
+     ORDER BY t.proposal_id,t.entity_id,t.recorded_on DESC`,
+    [network, sources, ids],
+  );
+  const found = new Map<string, EntityAttribution>();
+  const seen = new Set<string>();
+  for (const { proposalId, entity } of rows) {
+    const parsed = entityAttributionSchema.safeParse(entity);
+    if (seen.has(proposalId)) found.delete(proposalId);
+    else if (parsed.success) found.set(proposalId, parsed.data);
+    seen.add(proposalId);
+  }
+  return found;
+}
+
 export type LinkedEntity = {
   slug: string;
   name: string;

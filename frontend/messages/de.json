@@ -4081,7 +4081,7 @@
     "distributionUnknown": "Auszahlungsdatum nicht importiert.",
     "distributionLink": "Auszahlungstransaktion",
     "recipientName": "Name des Empfängers",
-    "vendor": "Anbieter: {vendor}",
+    "vendor": "Anbieter: <vendor></vendor>",
     "requested": "Beantragt",
     "awarded": "Bewilligt",
     "paid": "Bezahlt",

@@ -4081,7 +4081,7 @@
     "distributionUnknown": "Chưa nhập ngày phân phối.",
     "distributionLink": "Giao dịch phân phối",
     "recipientName": "Tên người nhận",
-    "vendor": "Nhà cung cấp: {vendor}",
+    "vendor": "Nhà cung cấp: <vendor></vendor>",
     "requested": "Đã yêu cầu",
     "awarded": "Đã trao",
     "paid": "Đã trả",

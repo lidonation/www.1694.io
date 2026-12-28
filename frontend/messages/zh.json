@@ -4081,7 +4081,7 @@
     "distributionUnknown": "尚未导入发放日期。",
     "distributionLink": "发放交易",
     "recipientName": "收款方名称",
-    "vendor": "供应商：{vendor}",
+    "vendor": "供应商：<vendor></vendor>",
     "requested": "申请额",
     "awarded": "已授予",
     "paid": "已支付",

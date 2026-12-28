@@ -4081,7 +4081,7 @@
     "distributionUnknown": "Tarehe ya usambazaji haijaingizwa.",
     "distributionLink": "Muamala wa usambazaji",
     "recipientName": "Jina la mpokeaji",
-    "vendor": "Muuzaji: {vendor}",
+    "vendor": "Muuzaji: <vendor></vendor>",
     "requested": "Kilichoombwa",
     "awarded": "Kilichotolewa kama ruzuku",
     "paid": "Kilicholipwa",
