@@ -1,9 +1,16 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import {
+  Credential,
+  RewardAddress,
+  ScriptHash,
+} from '@emurgo/cardano-serialization-lib-nodejs';
 import { DataSource } from 'typeorm';
 import {
   afterAll,
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
@@ -13,15 +20,19 @@ import {
 } from 'vitest';
 import { TreasuryContract1798390000000 } from '../../../backend/src/migrations/1798390000000-TreasuryContract';
 import { TreasuryMovements1798410000000 } from '../../../backend/src/migrations/1798410000000-TreasuryMovements';
+import { TreasuryBalanceCheck1798420000000 } from '../../../backend/src/migrations/1798420000000-TreasuryBalanceCheck';
 import matches from '../../../backend/src/treasury-matches/data/action-matches-2026-12-27.json';
 import {
   RecordedGateway,
   recording,
   type RecordedTransaction,
 } from '../../test/treasury-tracking/recorded-gateway';
+import { BalanceAlerts } from './balance-alerts';
 import { TransactionReader } from './transaction-reader';
 import { TransactionSync } from './transaction-sync';
 import { TreasuryLedgerStore } from './treasury-ledger.store';
+import type { TrackedInstance } from './treasury-ledger.types';
+import { TreasuryTrackingWorker } from './treasury-tracking.worker';
 
 const url = process.env.BUDGET_TEST_DATABASE_URL;
 const intersect1 = '9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619';
@@ -37,6 +48,11 @@ const change =
 const payout =
   'a58458cd9b25c1be615150d7057a70ffa0d46bb5a962bc1d3d12a14c006ea1f1';
 
+const stakeAddress = (script: string) =>
+  RewardAddress.new(1, Credential.from_scripthash(ScriptHash.from_hex(script)))
+    .to_address()
+    .to_bech32();
+
 interface Row {
   instance_id: string;
   tx_hash: string;
@@ -46,6 +62,9 @@ interface Row {
   counterparty: string | null;
   funding_output: string | null;
 }
+
+// Each test replays a contract's whole history into Postgres.
+vi.setConfig({ testTimeout: 30_000 });
 
 describe.skipIf(!url)('treasury contract transactions (#868, Postgres)', () => {
   const schema = `treasury_movements_${randomUUID().replaceAll('-', '')}`;
@@ -131,6 +150,7 @@ describe.skipIf(!url)('treasury contract transactions (#868, Postgres)', () => {
     delete gateway.data.transactions[hash];
     return recorded;
   };
+  const at = (hash: string) => gateway.data.transactions[hash].tx.block_height;
   /** Transactions that come after this one in one instance's history leave with it. */
   const rollBackTo = (height: number) => {
     const undone: RecordedTransaction[] = [];
@@ -158,6 +178,9 @@ describe.skipIf(!url)('treasury contract transactions (#868, Postgres)', () => {
       // Down and up again: the way back has to work too.
       await new TreasuryMovements1798410000000().down(queryRunner);
       await new TreasuryMovements1798410000000().up(queryRunner);
+      await new TreasuryBalanceCheck1798420000000().up(queryRunner);
+      await new TreasuryBalanceCheck1798420000000().down(queryRunner);
+      await new TreasuryBalanceCheck1798420000000().up(queryRunner);
     });
   });
   afterAll(async () => {
@@ -218,6 +241,24 @@ describe.skipIf(!url)('treasury contract transactions (#868, Postgres)', () => {
       ).toEqual(
         Object.fromEntries([...held].map(([key, sum]) => [key, `${sum}`])),
       );
+    });
+
+    it('finds that every contract balances, and saves what each one holds', async () => {
+      const rows = await db.query<
+        { id: string; held: object; block: number; since: Date | null }[]
+      >(
+        `SELECT instance_id AS id,held,read_block AS block,unbalanced_since AS since FROM treasury_contract`,
+      );
+      expect(rows).toHaveLength(15);
+      for (const { block, since } of rows)
+        expect({ block, since }).toEqual({ block: gateway.tip, since: null });
+      // 17.16M ada, as the ticket has it.
+      expect(rows.find(({ id }) => id === intersect1).held).toEqual({
+        [ada]: '17157527017160',
+      });
+      expect(
+        Object.keys(rows.find(({ id }) => id === intersect2).held).sort(),
+      ).toEqual([usdcx, usdm, ada].sort());
     });
 
     it('accounts for all the money set aside for each project, in each asset', async () => {
@@ -429,7 +470,7 @@ describe.skipIf(!url)('treasury contract transactions (#868, Postgres)', () => {
       );
       expect(
         gateway.calls
-          .filter((call) => call.startsWith('/addresses/'))
+          .filter((call) => call.includes('/transactions?'))
           .every((call) => call.endsWith(`&from=${gateway.tip - 2160}`)),
       ).toBe(true);
     });
@@ -441,9 +482,6 @@ describe.skipIf(!url)('treasury contract transactions (#868, Postgres)', () => {
       gateway = new RecordedGateway(recording());
       await db.query('TRUNCATE treasury_contract CASCADE');
     });
-    const at = (hash: string) =>
-      gateway.data.transactions[hash].tx.block_height;
-
     it('removes what a rollback undid, and restores the milestones', async () => {
       const height = at(change);
       await start([intersect1], height);
@@ -599,7 +637,7 @@ describe.skipIf(!url)('treasury contract transactions (#868, Postgres)', () => {
       await run();
       const [, , , before] = await content();
       await db.query(
-        'UPDATE treasury_contract SET read_block=NULL,read_at=NULL',
+        'UPDATE treasury_contract SET read_block=NULL,read_at=NULL,held=NULL,uncollected=NULL',
       );
       await db.query('DELETE FROM treasury_transaction');
       for (const recorded of Object.values(gateway.data.transactions))
@@ -636,12 +674,297 @@ describe.skipIf(!url)('treasury contract transactions (#868, Postgres)', () => {
       const [stale] = await store.instances('mainnet');
       await run();
       await expect(
-        store.save('mainnet', stale, { added: [], removed: [] }, 1, {
-          projects: [],
-          milestones: [],
-          movements: [],
-        }),
+        store.save(
+          'mainnet',
+          stale,
+          { added: [], removed: [] },
+          { projects: [], milestones: [], movements: [] },
+          { tip: 1, held: new Map(), uncollected: 0n },
+          null,
+        ),
       ).rejects.toThrow('Another run');
+    });
+  });
+
+  describe('the balance check (#869)', () => {
+    const webhook = 'https://hooks.slack.com/services/T_TEST/B_TEST/example';
+    const slack = vi.fn<(url: string, init: { body: string }) => unknown>();
+    const alerts = (webhookUrl = webhook) =>
+      new BalanceAlerts(
+        new TreasuryLedgerStore(db),
+        new ConfigService({
+          CARDANO_NETWORK: 'preview',
+          BUDGET_UPSTREAM_ALERT_SLACK_WEBHOOK_URL: webhookUrl,
+        }),
+      );
+    /** The whole job, with nothing new for its first step to find. */
+    const job = (webhookUrl = webhook) =>
+      new TreasuryTrackingWorker(
+        { open: () => gateway.source() } as never,
+        { run: () => Promise.resolve({ found: 0, unknown: 0 }) } as never,
+        new TransactionSync(
+          new TransactionReader(),
+          new TreasuryLedgerStore(db),
+        ),
+        alerts(webhookUrl),
+      ).process();
+    const sent = () => {
+      const texts = slack.mock.calls.map(
+        ([, { body }]) =>
+          (JSON.parse(body) as { blocks: [{ text: { text: string } }] })
+            .blocks[0].text.text,
+      );
+      slack.mockClear();
+      return texts;
+    };
+    const reading = async () => {
+      const [row] = await db.query<
+        {
+          read_block: number;
+          read_at: Date;
+          held: Record<string, string>;
+          uncollected: string;
+          unbalanced_since: Date | null;
+          balance_problem: string | null;
+        }[]
+      >(
+        `SELECT read_block,read_at,held,uncollected,unbalanced_since,balance_problem FROM treasury_contract`,
+      );
+      return row;
+    };
+    /** The Blink Labs contract transactions, oldest first. */
+    const own = async () =>
+      (
+        await db.query<{ hash: string }[]>(
+          'SELECT tx_hash AS hash FROM treasury_transaction ORDER BY block_height,block_index',
+        )
+      ).map(({ hash }) => hash);
+    const forget = async (hash: string) => {
+      gateway.unlisted.add(hash);
+      await db.query('DELETE FROM treasury_transaction WHERE tx_hash=$1', [
+        hash,
+      ]);
+    };
+
+    beforeEach(async () => {
+      for (const level of ['warn', 'error', 'log'] as const)
+        vi.spyOn(Logger.prototype, level).mockImplementation(() => undefined);
+      slack.mockReset().mockImplementation(() => new Response('ok'));
+      vi.stubGlobal('fetch', slack);
+      gateway = new RecordedGateway(recording());
+      await db.query('TRUNCATE treasury_contract CASCADE');
+      await start([blinkLabs]);
+      await db.query(`UPDATE treasury_contract SET label='Blink Labs'`);
+      await job();
+      expect(sent()).toEqual([]);
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it.each<[string, () => Promise<string>]>([
+      ['its last transaction', async () => (await own()).at(-1)],
+      ['a transaction whose money moved on', async () => (await own())[0]],
+    ])(
+      'fails once %s is lost, and recovers when it is back',
+      async (_, pick) => {
+        const good = await reading();
+        expect(good).toMatchObject({
+          unbalanced_since: null,
+          uncollected: '0',
+        });
+        const lost = await pick();
+        await forget(lost);
+        gateway.tip += 5000;
+
+        await job();
+        const failed = await reading();
+        expect(failed).toEqual({
+          ...good,
+          unbalanced_since: expect.any(Date),
+          balance_problem: expect.any(String),
+        });
+        const [alert, ...more] = sent();
+        expect(more).toEqual([]);
+        expect(alert).toContain(
+          '[preview] Treasury contract Blink Labs on mainnet does not balance',
+        );
+        expect(alert).toContain(failed.balance_problem);
+        expect(alert).toContain(`at block ${good.read_block}`);
+
+        // A lasting problem says nothing more, and keeps the time it began.
+        await job();
+        expect(await reading()).toEqual(failed);
+        expect(sent()).toEqual([]);
+
+        // It is older than any rollback, and is still found.
+        gateway.unlisted.clear();
+        await job();
+        expect(await own()).toContain(lost);
+        expect(await reading()).toMatchObject({
+          read_block: gateway.tip,
+          held: good.held,
+          unbalanced_since: null,
+          balance_problem: null,
+        });
+        expect(sent()).toEqual([
+          '[preview] Treasury contract Blink Labs on mainnet balances again. Its figures are available again.',
+        ]);
+        await job();
+        expect(sent()).toEqual([]);
+      },
+    );
+
+    it.each(['/utxos?', '/accounts/', '/transactions?'])(
+      'keeps the last good reading when %s cannot be read, and calls nothing unbalanced',
+      async (path) => {
+        const before = [await reading(), await everything()];
+        gateway.tip += 1;
+        gateway.failing.add(path);
+        await expect(job()).rejects.toThrow('could not be read');
+        expect([await reading(), await everything()]).toEqual(before);
+        expect(sent()).toEqual([]);
+
+        // Nor does an outage end a failure.
+        gateway.failing.clear();
+        await forget((await own()).at(-1));
+        await job();
+        const failed = await reading();
+        expect(sent()).toHaveLength(1);
+        gateway.failing.add(path);
+        await expect(job()).rejects.toThrow('could not be read');
+        expect(await reading()).toEqual(failed);
+        expect(sent()).toEqual([]);
+      },
+    );
+
+    it('waits for a gateway that is behind what is stored, also without a last good reading', async () => {
+      const height = at((await own()).at(-1));
+      // As the migration leaves a contract that was read before the check existed.
+      await db.query(
+        'UPDATE treasury_contract SET read_block=NULL,read_at=NULL,held=NULL,uncollected=NULL',
+      );
+      const before = [await reading(), await everything()];
+      rollBackTo(height);
+      gateway.tip = height - 1;
+      expect(await job()).toMatchObject({
+        transactions: { skipped: 'stale-gateway' },
+      });
+      expect([await reading(), await everything()]).toEqual(before);
+    });
+
+    it('does not let an older run overwrite a newer one while the check fails', async () => {
+      const store = new TreasuryLedgerStore(db);
+      const save = (instance: TrackedInstance) =>
+        store.save(
+          'mainnet',
+          instance,
+          { added: [], removed: [] },
+          { projects: [], milestones: [], movements: [] },
+          { tip: 1, held: new Map(), uncollected: 0n },
+          'an older problem',
+        );
+      await forget((await own()).at(-1));
+      await job();
+      const [failing] = await store.instances('mainnet');
+      await job();
+      await expect(save(failing)).rejects.toThrow('Another run');
+
+      gateway.unlisted.clear();
+      const [stale] = await store.instances('mainnet');
+      await job();
+      await expect(
+        store.markUnbalanced('mainnet', stale, 'an older problem'),
+      ).rejects.toThrow('Another run');
+      expect((await reading()).unbalanced_since).toBeNull();
+    });
+
+    it('counts an alert as sent only once Slack has taken it, and sends it from one run', async () => {
+      const alerted = async () => {
+        const [row] = await db.query<{ balance_alerted: boolean }[]>(
+          'SELECT balance_alerted FROM treasury_contract',
+        );
+        return row.balance_alerted;
+      };
+      const during: boolean[] = [];
+      slack.mockImplementation(async () => {
+        during.push(await alerted());
+        // Another run gets here while this one waits for Slack.
+        if (during.length === 1) await alerts().send('mainnet');
+        return new Response('ok');
+      });
+      await forget((await own()).at(-1));
+      await job();
+      expect(during).toEqual([false]);
+      expect(await alerted()).toBe(true);
+    });
+
+    it('sends an alert that Slack refused on the next run', async () => {
+      slack.mockImplementation(() => new Response('no', { status: 500 }));
+      await forget((await own()).at(-1));
+      await job();
+      expect(sent()).toHaveLength(1);
+      slack.mockImplementation(() => new Response('ok'));
+      await job();
+      expect(sent()).toHaveLength(1);
+      await job();
+      expect(sent()).toEqual([]);
+    });
+
+    it('only logs an alert, once, without a webhook', async () => {
+      const logged = vi.spyOn(Logger.prototype, 'error');
+      logged.mockClear();
+      await forget((await own()).at(-1));
+      await job('');
+      await job('');
+      expect(sent()).toEqual([]);
+      expect(logged).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining('does not balance'),
+      );
+    });
+
+    /** Puts the last read just after the newest transaction, which is then listed again. */
+    const readUpTo = async (hash: string) => {
+      gateway.tip = gateway.data.transactions[hash].tx.block_height + 10;
+      await db.query('UPDATE treasury_contract SET read_block=$1', [
+        gateway.tip,
+      ]);
+    };
+
+    it('starts again when a transaction arrives while the amounts are read', async () => {
+      const last = (await own()).at(-1);
+      await readUpTo(last);
+      const recorded = drop(last);
+      await db.query('DELETE FROM treasury_transaction WHERE tx_hash=$1', [
+        last,
+      ]);
+      gateway.before = (path) => {
+        if (path.endsWith('/utxos')) gateway.data.transactions[last] = recorded;
+      };
+      expect(await job()).toMatchObject({ transactions: { read: 1 } });
+      expect((await reading()).unbalanced_since).toBeNull();
+    });
+
+    it('keeps the earlier reading when transactions keep arriving', async () => {
+      const last = (await own()).at(-1);
+      await readUpTo(last);
+      const before = [await reading(), await everything()];
+      gateway.before = (path) => {
+        // In another block each time the reward account is read.
+        if (path.startsWith('/accounts/'))
+          gateway.data.transactions[last].tx.block_height += 1;
+      };
+      await expect(job()).rejects.toThrow('kept arriving');
+      expect([await reading(), await everything()]).toEqual(before);
+      expect(sent()).toEqual([]);
+    });
+
+    it('saves what is enacted but not collected yet, apart from what is held', async () => {
+      const { held } = await reading();
+      const { treasuryScriptHash } = gateway.data.instances.find(
+        ({ instanceId }) => instanceId.startsWith(blinkLabs),
+      );
+      gateway.rewards.set(stakeAddress(treasuryScriptHash), '5000000');
+      await job();
+      expect(await reading()).toMatchObject({ held, uncollected: '5000000' });
     });
   });
 });

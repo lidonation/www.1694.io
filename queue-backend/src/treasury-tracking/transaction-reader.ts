@@ -1,15 +1,23 @@
 import { Injectable } from '@nestjs/common';
-import { Address, ScriptHash } from '@emurgo/cardano-serialization-lib-nodejs';
+import {
+  Address,
+  Credential,
+  RewardAddress,
+  ScriptHash,
+} from '@emurgo/cardano-serialization-lib-nodejs';
 import { z } from 'zod';
 import { mapBounded } from '../action-surveys/shared/gateway-action-list';
 import { rewardCredential } from '../governance-core/entity-wallet-links/wallet-link-chain';
 import { found } from './gateway-read';
 import { NOTE_LABEL, transactionNotes } from './transaction-note';
-import type {
-  ContractAction,
-  StoredOutput,
-  TrackedInstance,
-  TreasuryTransaction,
+import {
+  addTo,
+  type Amounts,
+  type ContractAction,
+  type Holdings,
+  type StoredOutput,
+  type TrackedInstance,
+  type TreasuryTransaction,
 } from './treasury-ledger.types';
 import type { TreasuryChain } from './treasury-source';
 
@@ -18,6 +26,8 @@ const PAGE = 100;
 const CONCURRENCY = 4;
 /** Cardano's security parameter: a node never rolls back further than this. */
 export const ROLLBACK_BLOCKS = 2160;
+/** How often to start again when a transaction arrives during a read. */
+const TRIES = 3;
 
 // In the order of the contract's redeemer constructors.
 const TREASURY_ACTIONS: ContractAction[] = [
@@ -85,6 +95,9 @@ const withdrawals = z.array(
   z.object({ address: z.string(), amount: quantity }),
 );
 
+const unspentPage = z.array(z.object({ amount }));
+const account = z.object({ withdrawable_amount: quantity });
+
 type Listed = z.infer<typeof listPage>[number];
 
 /** What a read found, to be saved together or not at all. */
@@ -95,6 +108,8 @@ export interface TransactionChanges {
   removed: string[];
 }
 
+export interface InstanceReading extends TransactionChanges, Holdings {}
+
 /** The payment credential of an address, when it is a script. */
 function paymentScript(address: string): string | null {
   // Byron addresses are not bech32 and hold no script of ours.
@@ -104,6 +119,21 @@ function paymentScript(address: string): string | null {
     null
   );
 }
+
+/** Both contracts of an instance by payment credential, because they accept money at any stake part. */
+const credentials = ({
+  treasuryScriptHash,
+  vendorScriptHash,
+}: TrackedInstance): string[] =>
+  [treasuryScriptHash, vendorScriptHash].flatMap((script) =>
+    script ? [ScriptHash.from_hex(script).to_bech32('script')] : [],
+  );
+
+const placesOf = (listed: ReadonlyMap<string, Listed>) =>
+  [...listed.values()]
+    .map((row) => `${row.tx_hash} ${row.block_height} ${row.tx_index}`)
+    .sort()
+    .join();
 
 const sameBlock = (stored: TreasuryTransaction, row: Listed) =>
   stored.blockHeight === row.block_height &&
@@ -128,19 +158,51 @@ export class TransactionReader {
       .height;
   }
 
-  /** What changed since the stored transactions were read. Throws when any part of it cannot be read. */
-  async changes(
+  /**
+   * What changed since the stored transactions were read, and what the instance has
+   * after them. Throws when any part of it cannot be read.
+   */
+  async readInstance(
     chain: TreasuryChain,
     networkId: number,
     instance: TrackedInstance,
     stored: readonly TreasuryTransaction[],
-  ): Promise<TransactionChanges> {
-    // The first read lists everything.
+  ): Promise<InstanceReading> {
+    // The first read lists everything. So does one after a failed check, which may
+    // be missing a transaction from any time.
     const from =
-      instance.readBlock === null
+      instance.readBlock === null || instance.unbalanced
         ? 0
         : Math.max(0, instance.readBlock - ROLLBACK_BLOCKS);
-    const listed = await this.list(chain, instance, from);
+    let listed = await this.list(chain, instance, from);
+    for (let attempt = 1; attempt <= TRIES; attempt++) {
+      const changes = await this.changes(
+        chain,
+        networkId,
+        instance,
+        stored,
+        listed,
+        from,
+      );
+      const held = await this.held(chain, instance);
+      const uncollected = await this.uncollected(chain, networkId, instance);
+      // The amounts belong to these transactions only if none arrived meanwhile.
+      const after = await this.list(chain, instance, from);
+      if (placesOf(after) === placesOf(listed))
+        return { ...changes, held, uncollected };
+      listed = after;
+    }
+    throw new Error('Transactions kept arriving while the contract was read');
+  }
+
+  private async changes(
+    chain: TreasuryChain,
+    networkId: number,
+    instance: TrackedInstance,
+    stored: readonly TreasuryTransaction[],
+    listed: ReadonlyMap<string, Listed>,
+    from: number,
+  ): Promise<TransactionChanges> {
     const known = new Map(stored.map((tx) => [tx.txHash, tx]));
 
     const missing = stored.filter(
@@ -189,13 +251,7 @@ export class TransactionReader {
     from: number,
   ): Promise<Map<string, Listed>> {
     const listed = new Map<string, Listed>();
-    for (const script of [
-      instance.treasuryScriptHash,
-      instance.vendorScriptHash,
-    ]) {
-      if (!script) continue;
-      // The credential, not one address: the contracts accept money at any stake part.
-      const credential = ScriptHash.from_hex(script).to_bech32('script');
+    for (const credential of credentials(instance))
       for (let page = 1; ; page++) {
         const rows = listPage.parse(
           (await found(
@@ -205,8 +261,42 @@ export class TransactionReader {
         for (const row of rows) listed.set(row.tx_hash, row);
         if (rows.length < PAGE) break;
       }
-    }
     return listed;
+  }
+
+  /** The unspent outputs at both contracts, added up. */
+  private async held(
+    chain: TreasuryChain,
+    instance: TrackedInstance,
+  ): Promise<Amounts> {
+    const held: Amounts = new Map();
+    for (const credential of credentials(instance))
+      for (let page = 1; ; page++) {
+        // A contract that holds nothing is not found.
+        const rows = unspentPage.parse(
+          (await found(chain.getAddressUtxoPage(credential, page, PAGE))) ?? [],
+        );
+        for (const { amount: amounts } of rows)
+          for (const { unit, quantity: value } of amounts)
+            addTo(held, unit, BigInt(value));
+        if (rows.length < PAGE) break;
+      }
+    return held;
+  }
+
+  private async uncollected(
+    chain: TreasuryChain,
+    networkId: number,
+    { treasuryScriptHash }: TrackedInstance,
+  ): Promise<bigint> {
+    const address = RewardAddress.new(
+      networkId,
+      Credential.from_scripthash(ScriptHash.from_hex(treasuryScriptHash)),
+    )
+      .to_address()
+      .to_bech32();
+    const body: unknown = await found(chain.getStakeAddressInfo(address));
+    return body ? BigInt(account.parse(body).withdrawable_amount) : 0n;
   }
 
   private async read(

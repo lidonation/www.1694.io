@@ -2,6 +2,7 @@ import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { gatewayFailureReason } from '../action-surveys/shared/gateway-failure';
 import { WORKER_METRICS } from '../queue.constants';
 import { Queues } from '../queue.types';
+import { BalanceAlerts } from './balance-alerts';
 import { ContractDiscovery } from './contract-discovery';
 import { TransactionSync } from './transaction-sync';
 import { TreasurySource } from './treasury-source';
@@ -13,6 +14,7 @@ export class TreasuryTrackingWorker extends WorkerHost {
     private readonly source: TreasurySource,
     private readonly discovery: ContractDiscovery,
     private readonly transactions: TransactionSync,
+    private readonly alerts: BalanceAlerts,
   ) {
     super();
   }
@@ -42,6 +44,9 @@ export class TreasuryTrackingWorker extends WorkerHost {
     const transactions = await step(
       'Treasury transactions could not be read',
       () => this.transactions.run(target),
+    );
+    await step('Treasury balance alerts could not be sent', () =>
+      this.alerts.send(target.network),
     );
     if (failures.length > 1)
       throw new AggregateError(

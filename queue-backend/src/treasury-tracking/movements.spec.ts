@@ -12,6 +12,7 @@ import {
   RecordedGateway,
   recording,
 } from '../../test/treasury-tracking/recorded-gateway';
+import { balanceProblem } from './balance-check';
 import { deriveLedgers } from './movements';
 import { TransactionReader } from './transaction-reader';
 import type {
@@ -28,6 +29,8 @@ const instance: TrackedInstance = {
   treasuryScriptHash: 'a'.repeat(56),
   vendorScriptHash: 'b'.repeat(56),
   readBlock: null,
+  unbalanced: false,
+  version: '0',
 };
 const usd = 'c'.repeat(56) + '555344';
 
@@ -212,6 +215,13 @@ describe('a project change', () => {
       'changed',
       'sent_out 30 lovelace',
     ]);
+    expect(
+      balanceProblem(
+        chain.ledger(),
+        chain.transactions,
+        new Map([['lovelace', 70n]]),
+      ),
+    ).toBe(`money left in ${chain.transactions[2].txHash} without a Disburse`);
   });
 
   it('adds to what is set aside when the total rises', () => {
@@ -366,10 +376,10 @@ it('takes only the collateral of a transaction whose scripts failed', async () =
   );
   paid.tx.valid_contract = false;
   paid.tx.treasury_donation = '5';
-  const { added } = await new TransactionReader().changes(
+  const { added } = await new TransactionReader().readInstance(
     gateway.source().chain,
     1,
-    { ...own, readBlock: null },
+    { ...own, readBlock: null, unbalanced: false, version: '0' },
     [],
   );
   const failed = added.find(({ txHash }) => txHash === paid.tx.hash);

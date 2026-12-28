@@ -1,8 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { gatewayFailureReason } from '../action-surveys/shared/gateway-failure';
+import { balanceProblem } from './balance-check';
 import { deriveLedgers } from './movements';
 import {
   TransactionReader,
+  type InstanceReading,
   type TransactionChanges,
 } from './transaction-reader';
 import { TreasuryLedgerStore } from './treasury-ledger.store';
@@ -12,12 +14,10 @@ import type {
 } from './treasury-ledger.types';
 import type { TreasurySourceTarget } from './treasury-source';
 
-const NOTHING: TransactionChanges = { added: [], removed: [] };
-
 export type TransactionResult =
   { skipped: 'stale-gateway' } | { read: number; removed: number };
 
-/** Records every transaction of the tracked contracts and what it did (#868). */
+/** Records every transaction of the tracked contracts, what it did (#868), and whether it adds up (#869). */
 @Injectable()
 export class TransactionSync {
   private readonly logger = new Logger(TransactionSync.name);
@@ -33,10 +33,16 @@ export class TransactionSync {
   }: TreasurySourceTarget): Promise<TransactionResult> {
     const tip = await this.reader.tip(chain);
     const instances = await this.store.instances(network);
-    // A gateway behind our last read would look like a rollback.
-    if (instances.some(({ readBlock }) => readBlock > tip))
-      return { skipped: 'stale-gateway' };
     const transactions = await this.store.transactions(network);
+    // A gateway behind what we have would look like a rollback. While a check
+    // fails, what is stored is newer than the last read that balanced.
+    if (
+      instances.some(({ readBlock }) => readBlock > tip) ||
+      [...transactions.values()].some((stored) =>
+        stored.some(({ blockHeight }) => blockHeight > tip),
+      )
+    )
+      return { skipped: 'stale-gateway' };
 
     // One contract that cannot be read does not stop the others.
     const failures: unknown[] = [];
@@ -46,21 +52,31 @@ export class TransactionSync {
         `Treasury contract ${instanceId} was not updated: ${gatewayFailureReason(error)}`,
       );
     };
-    const changes = new Map<string, TransactionChanges>();
+    const readings = new Map<string, InstanceReading>();
     for (const instance of instances) {
       const { instanceId } = instance;
       const stored = transactions.get(instanceId) ?? [];
+      // Rows that were saved whole and now have a gap have lost a transaction.
+      const lost = missingOutput(instance, stored) !== null;
+      if (lost) transactions.delete(instanceId);
       try {
-        const read = await this.reader.changes(
+        const reading = await this.reader.readInstance(
           chain,
           network === 'mainnet' ? 1 : 0,
           instance,
           stored,
         );
-        const next = apply(stored, read);
-        assertComplete(instance, next);
+        const next = apply(stored, reading);
+        const missing = missingOutput(instance, next);
+        if (missing) {
+          const problem = `the transaction that created ${missing} is missing`;
+          // In a new read it is the list that lags, which is not a failed check.
+          if (!lost) throw new Error(problem);
+          await this.store.markUnbalanced(network, instance, problem);
+          continue;
+        }
         transactions.set(instanceId, next);
-        changes.set(instanceId, read);
+        readings.set(instanceId, reading);
       } catch (error) {
         failed(instanceId, error);
       }
@@ -71,18 +87,20 @@ export class TransactionSync {
     const total = { read: 0, removed: 0 };
     for (const instance of instances) {
       const { instanceId } = instance;
-      const read = changes.get(instanceId);
-      if (!read && !transactions.has(instanceId)) continue;
+      const reading = readings.get(instanceId);
+      if (!reading) continue;
+      const ledger = ledgers.get(instanceId);
       try {
         await this.store.save(
           network,
           instance,
-          read ?? NOTHING,
-          read ? tip : null,
-          ledgers.get(instanceId),
+          reading,
+          ledger,
+          { ...reading, tip },
+          balanceProblem(ledger, transactions.get(instanceId), reading.held),
         );
-        total.read += read?.added.length ?? 0;
-        total.removed += read?.removed.length ?? 0;
+        total.read += reading.added.length;
+        total.removed += reading.removed.length;
       } catch (error) {
         failed(instanceId, error);
       }
@@ -100,11 +118,11 @@ function apply(
   return [...stored.filter(({ txHash }) => !replaced.has(txHash)), ...added];
 }
 
-/** Every output the contracts spent must come from a transaction we have. */
-function assertComplete(
+/** An output the contracts spent although no transaction we have created it. */
+function missingOutput(
   { treasuryScriptHash, vendorScriptHash }: TrackedInstance,
   transactions: readonly TreasuryTransaction[],
-): void {
+): string | null {
   const created = new Set(
     transactions.flatMap(({ outputs }) => outputs.map(({ ref }) => ref)),
   );
@@ -115,5 +133,6 @@ function assertComplete(
         (script === treasuryScriptHash || script === vendorScriptHash) &&
         !created.has(ref)
       )
-        throw new Error(`The transaction that created ${ref} is missing`);
+        return ref;
+  return null;
 }

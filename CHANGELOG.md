@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The page on how 1694.io is built has a Git log: a calendar with a square for every day, darker with more commits, that follows the page's period buttons. Choosing a day lists its commits with links to GitLab
 - The bottom of every page names the release and build that is running, across from the independence line
+- The treasury tracking job checks that each contract's money in equals its money out plus what the chain says it holds, in ada and in every token. Slack gets one message when a contract stops balancing and one when it balances again (#869)
 
 ### Fixed
 

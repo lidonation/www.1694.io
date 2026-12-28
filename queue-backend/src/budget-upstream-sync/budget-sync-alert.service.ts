@@ -1,4 +1,3 @@
-import { outboundFetch } from '../common/http/shared/http-client';
 import {
   Injectable,
   Logger,
@@ -9,6 +8,7 @@ import { budgetUpstreamSyncEnabled } from '../budget-upstream/sync-enabled';
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import { sendSlackAlert } from '../slack-alert/slack-alert';
 import type { CycleKey } from './budget-upstream-sync.read';
 
 type Alert = CycleKey & { observed_version: number | null };
@@ -101,28 +101,7 @@ export class BudgetSyncAlertService implements OnModuleInit, OnModuleDestroy {
     );
     if (!webhook) return;
     try {
-      if (
-        !/^https:\/\/hooks\.slack\.com\/services\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+$/.test(
-          webhook,
-        )
-      ) {
-        throw new Error('Invalid Slack incoming webhook');
-      }
-      const response = await outboundFetch(webhook, {
-        upstream: 'slack',
-        method: 'POST',
-        redirect: 'error',
-        signal: AbortSignal.timeout(5000),
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: 'Intersect budget sync alert',
-          blocks: [
-            { type: 'section', text: { type: 'plain_text', text: message } },
-          ],
-        }),
-      });
-      await response.body?.cancel();
-      if (!response.ok) throw new Error('Slack rejected alert');
+      await sendSlackAlert(webhook, 'Intersect budget sync alert', message);
     } catch {
       this.logger.warn(
         `Could not deliver Intersect budget sync alert for ${cycle}`,

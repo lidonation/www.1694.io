@@ -166,26 +166,37 @@ it.each(['NETWORK', 'API_URL', 'API_PROJECT_ID'])(
       source(gateway, { [`TREASURY_TRACKING_${name}`]: ' ' }),
       undefined,
       undefined,
+      undefined,
     );
     expect(await worker.process()).toEqual({ skipped: 'not-configured' });
     expect(gateway.calls).toEqual([]);
   },
 );
 
+const alerts = { send: vi.fn(() => Promise.resolve()) };
+
 it('reports transactions that could not be read', async () => {
   const worker = new TreasuryTrackingWorker(
     source(new Gateway()),
     { run: () => Promise.resolve({ found: 0, unknown: 0 }) } as never,
     { run: () => Promise.reject(new Error('gone')) } as never,
+    alerts as never,
   );
   await expect(worker.process()).rejects.toThrow(
     'Treasury transactions could not be read (gone)',
   );
+  // One contract that cannot be read does not hold back the alert about another.
+  expect(alerts.send).toHaveBeenCalledExactlyOnceWith('mainnet');
 });
 
 it('reports both steps when both fail', async () => {
   const fail = { run: () => Promise.reject(new Error('gone')) } as never;
-  const worker = new TreasuryTrackingWorker(source(new Gateway()), fail, fail);
+  const worker = new TreasuryTrackingWorker(
+    source(new Gateway()),
+    fail,
+    fail,
+    alerts as never,
+  );
   await expect(worker.process()).rejects.toThrow(
     'Treasury contracts could not be looked up (gone); Treasury transactions could not be read (gone)',
   );
@@ -207,6 +218,7 @@ describe.skipIf(!url)('treasury contract discovery (#867, Postgres)', () => {
       source(gateway),
       new ContractDiscovery(new TreasuryContractStore(db)),
       sync as unknown as TransactionSync,
+      alerts as never,
     ).process();
   const rows = () =>
     db.query<Record<string, string | null>[]>(

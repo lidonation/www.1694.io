@@ -2,10 +2,21 @@ import { Injectable } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 import type { TransactionChanges } from './transaction-reader';
 import type {
+  Holdings,
   InstanceLedger,
   TrackedInstance,
   TreasuryTransaction,
 } from './treasury-ledger.types';
+
+/** A tracked contract whose balance changed between good and bad since its last alert. */
+export interface BalanceAlert {
+  instanceId: string;
+  label: string | null;
+  /** Null when it balances again. */
+  problem: string | null;
+  readBlock: number | null;
+  readAt: Date | null;
+}
 
 /** The stored transactions of the tracked contracts, and the rows worked out from them (#868). */
 @Injectable()
@@ -15,7 +26,8 @@ export class TreasuryLedgerStore {
   instances(network: string): Promise<TrackedInstance[]> {
     return this.db.query(
       `SELECT instance_id AS "instanceId",treasury_script_hash AS "treasuryScriptHash",
-              vendor_script_hash AS "vendorScriptHash",read_block AS "readBlock"
+              vendor_script_hash AS "vendorScriptHash",read_block AS "readBlock",
+              unbalanced_since IS NOT NULL AS unbalanced,xmin::text AS version
        FROM treasury_contract WHERE network=$1 AND instance_id IS NOT NULL ORDER BY instance_id`,
       [network],
     );
@@ -42,23 +54,20 @@ export class TreasuryLedgerStore {
     return stored;
   }
 
-  /** Saves one instance in one database transaction. `tip` is null when it could not be read this time. */
+  /**
+   * Saves one instance in one database transaction. With a problem, the amounts, block
+   * and time of the last read that balanced stay as they were.
+   */
   async save(
     network: string,
     instance: TrackedInstance,
     changes: TransactionChanges,
-    tip: number | null,
     ledger: InstanceLedger,
+    { tip, held, uncollected }: Holdings & { tip: number },
+    problem: string | null,
   ): Promise<void> {
     const key = [network, instance.instanceId];
-    await this.db.transaction(async (db) => {
-      // Two runs can overlap. The one that started from older rows must not win.
-      const [current] = await db.query<{ read_block: number | null }[]>(
-        `SELECT read_block FROM treasury_contract WHERE network=$1 AND instance_id=$2 FOR UPDATE`,
-        key,
-      );
-      if (current?.read_block !== instance.readBlock)
-        throw new Error('Another run saved this contract first');
+    await this.write(network, instance, async (db) => {
       const { added, removed } = changes;
       await db.query(
         `DELETE FROM treasury_transaction WHERE network=$1 AND instance_id=$2 AND tx_hash=ANY($3)`,
@@ -95,12 +104,93 @@ export class TreasuryLedgerStore {
         key,
         ledger.movements,
       );
-      if (tip !== null)
+      if (problem !== null) await this.fail(db, key, problem);
+      else
         await db.query(
-          `UPDATE treasury_contract SET read_block=$3,read_at=now() WHERE network=$1 AND instance_id=$2`,
-          [...key, tip],
+          `UPDATE treasury_contract SET read_block=$3,read_at=now(),held=$4,uncollected=$5,
+                  unbalanced_since=NULL,balance_problem=NULL
+           WHERE network=$1 AND instance_id=$2`,
+          [
+            ...key,
+            tip,
+            JSON.stringify(
+              Object.fromEntries(
+                [...held].map(([asset, amount]) => [asset, `${amount}`]),
+              ),
+            ),
+            `${uncollected}`,
+          ],
         );
     });
+  }
+
+  /** Records a failed check when there is nothing to save. */
+  async markUnbalanced(
+    network: string,
+    instance: TrackedInstance,
+    problem: string,
+  ): Promise<void> {
+    await this.write(network, instance, (db) =>
+      this.fail(db, [network, instance.instanceId], problem),
+    );
+  }
+
+  /**
+   * Hands over each alert that is due, one at a time. Its row stays locked meanwhile,
+   * so no other run sends it too, and it stays due unless `deliver` says it was sent.
+   */
+  async deliverAlerts(
+    network: string,
+    deliver: (alert: BalanceAlert) => Promise<boolean>,
+  ): Promise<void> {
+    const due = 'balance_alerted<>(unbalanced_since IS NOT NULL)';
+    const rows = await this.db.query<{ id: string }[]>(
+      `SELECT instance_id AS id FROM treasury_contract WHERE network=$1 AND ${due} ORDER BY id`,
+      [network],
+    );
+    for (const { id } of rows)
+      await this.db.transaction(async (db) => {
+        const [alert] = await db.query<BalanceAlert[]>(
+          `SELECT instance_id AS "instanceId",label,balance_problem AS problem,
+                  read_block AS "readBlock",read_at AS "readAt"
+           FROM treasury_contract WHERE network=$1 AND instance_id=$2 AND ${due} FOR UPDATE SKIP LOCKED`,
+          [network, id],
+        );
+        if (alert && (await deliver(alert)))
+          await db.query(
+            `UPDATE treasury_contract SET balance_alerted=$3 WHERE network=$1 AND instance_id=$2`,
+            [network, id, alert.problem !== null],
+          );
+      });
+  }
+
+  /** Two runs can overlap. The one that started from older rows must not win. */
+  private write(
+    network: string,
+    { instanceId, version }: TrackedInstance,
+    work: (db: EntityManager) => Promise<void>,
+  ): Promise<void> {
+    return this.db.transaction(async (db) => {
+      const [current] = await db.query<{ version: string }[]>(
+        `SELECT xmin::text AS version FROM treasury_contract WHERE network=$1 AND instance_id=$2 FOR UPDATE`,
+        [network, instanceId],
+      );
+      if (current?.version !== version)
+        throw new Error('Another run saved this contract first');
+      await work(db);
+    });
+  }
+
+  private async fail(
+    db: EntityManager,
+    key: string[],
+    problem: string,
+  ): Promise<void> {
+    await db.query(
+      `UPDATE treasury_contract SET unbalanced_since=COALESCE(unbalanced_since,now()),balance_problem=$3
+       WHERE network=$1 AND instance_id=$2`,
+      [...key, problem],
+    );
   }
 
   /** Makes an instance's rows in a derived table equal to `rows`, and writes nothing when they already are. */
