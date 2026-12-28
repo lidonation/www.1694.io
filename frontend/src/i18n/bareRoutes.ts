@@ -66,6 +66,7 @@ export const bareRoutePatterns = [
   '/cardano-governance-proposals/[id]',
   '/my-donations',
   '/sitemap',
+  '/survey-route-status',
   '/transactions/[hash]',
   '/roadmap',
   '/notifications/email',

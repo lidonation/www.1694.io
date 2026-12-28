@@ -2,7 +2,7 @@ import { isLocale, locales, type Locale } from '@/constants/locales';
 import { getLocaleMessages } from '@/i18n/messages';
 import { getMboGroups } from '@/services/requests/getMboGroups';
 import { isMboSlug, mboDirectoryPath } from './mboRoutes';
-import { escapeHtml, renderLoopbackStatus } from './loopbackStatus';
+import { minimalStatusPage, renderLoopbackStatus } from './loopbackStatus';
 
 // A streaming notFound() can answer 200. Preserve the HTTP status with the
 // same loopback-shell strategy used for entity and governance-action routes.
@@ -52,8 +52,14 @@ export async function mboRouteResponse(
   const system = messages.system as Record<string, string>;
   const labels = messages.mboRoutes as Record<string, string>;
   const title = system.notFound;
-  return new Response(
-    `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escapeHtml(title)} · 1694.io</title></head><body><main><h1>${escapeHtml(title)}</h1><a href="/${locale}${mboDirectoryPath}">${escapeHtml(labels.allGroups)}</a></main></body></html>`,
-    { status, headers },
+  return minimalStatusPage(
+    {
+      locale,
+      title,
+      href: `/${locale}${mboDirectoryPath}`,
+      label: labels.allGroups,
+    },
+    status,
+    headers,
   );
 }

@@ -609,8 +609,9 @@ either network was sealed that day, so sealed answers are covered by
 
 ### Defects
 
-- #879: the page of a survey that does not exist answers 200 without `noindex`. It
-  publishes no markup.
+- #879: the page of a survey that does not exist answered 200 without `noindex`. It
+  published no markup. It now answers 404, and a survey that could not be read has
+  `noindex`.
 - #880: AlphaGrowth's proposal list hides its 26 grants and publishes no markup,
   although the address is indexable and in the sitemap. !1725 fixed this on `dev` the
   same day, after 2.53.0; check the address again after the next production release.

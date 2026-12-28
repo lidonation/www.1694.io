@@ -1,3 +1,5 @@
+import { siteTitle } from './brandMetadata';
+
 const htmlEntities: Record<string, string> = {
   '&': '&amp;',
   '<': '&lt;',
@@ -45,4 +47,24 @@ export async function renderLoopbackStatus(
   } catch {
     return null;
   }
+}
+
+/**
+ * The page behind a status when the site shell could not be rendered, or the
+ * address has no language: the title and one link onward, kept out of search.
+ */
+export function minimalStatusPage(
+  {
+    locale,
+    title,
+    href,
+    label,
+  }: { locale: string; title: string; href: string; label: string },
+  status: number,
+  headers: Record<string, string>,
+): Response {
+  return new Response(
+    `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escapeHtml(siteTitle(title))}</title></head><body><main><h1>${escapeHtml(title)}</h1><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></main></body></html>`,
+    { status, headers },
+  );
 }

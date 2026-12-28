@@ -96,12 +96,12 @@ try {
             html.includes('NEXT_REDIRECT;replace;')),
         'canonical redirect must survive streaming',
       );
-      for (const [index, title] of [
-        [2, 'Survey unavailable'],
-        [4, 'Survey not found'],
+      for (const [index, title, status] of [
+        [2, 'Survey unavailable', 200],
+        [4, 'Survey not found', 404],
       ]) {
         const response = await fetch(`${base}${route}/${index}`);
-        assert.equal(response.status, 200);
+        assert.equal(response.status, status);
         assert.match(await response.text(), new RegExp(title));
       }
       await fetch(`${origin}/__hold`);
