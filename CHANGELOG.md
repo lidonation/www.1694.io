@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Added
+
+- The API lists every award an organisation has received in one answer, `GET /entities/:slug/awards`: treasury withdrawals, Intersect grants, AlphaGrowth grants, Cardano Builder DAO rounds, Amaru agreements and Project Catalyst. Each source has its own total in each currency, and an amount that is not published says so (#887)
+
 ## [v2.56.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.56.0) 2026-12-28
 
 ### Added

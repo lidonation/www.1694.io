@@ -125,7 +125,7 @@ export function fromReturnFigure(
 }
 
 /** Exact sum of two decimal strings. */
-function addDecimals(a: string, b: string): string {
+export function addDecimals(a: string, b: string): string {
   const places = Math.max(...[a, b].map((n) => n.split('.')[1]?.length ?? 0));
   const scaled = (n: string) => {
     const [whole, fraction = ''] = n.split('.');
