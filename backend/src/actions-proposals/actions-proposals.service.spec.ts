@@ -118,6 +118,10 @@ import { proposalListSchema } from './proposal-list.contract';
 import { CycleProposalsService } from './cycle-proposals.service';
 import catalogue from '../funding-groups/data/catalogue-v2.json';
 import lists from '../funding-groups/data/proposal-lists-2026-11-19.json';
+import amaru from '../funding-groups/data/amaru-agreements-2026-12-28.json';
+import builderDao from '../funding-groups/data/builder-dao-rounds-2026-12-28.json';
+import { agreementCycleSeedSchema } from '../funding-groups/agreement-cycles';
+import { memberRoundSeedSchema } from '../funding-groups/member-rounds';
 import { listActionsProposalsQuerySchema } from './actions-proposals.schemas';
 
 function cycleFixture() {
@@ -145,6 +149,41 @@ function cycleFixture() {
     service: new CycleProposalsService(registry as never),
   };
 }
+
+const currencyColumns = [
+  'agreement_currency',
+  'agreement_total',
+  'agreement_paid',
+  'requested_usd',
+  'payout_price_usd',
+];
+/** Downloads one cycle and reads the file back into a header and its cells. */
+async function downloadCells(slug: string, cycle: { slug: string }) {
+  const group = catalogue.groups.find((g) => g.slug === slug);
+  const { csv } = await new CycleProposalsService({
+    findAll: vi.fn().mockResolvedValue([
+      {
+        ...group,
+        defaultCycle: cycle.slug,
+        cycles: [{ slug: cycle.slug, hasRecords: true }],
+      },
+    ]),
+    findCycle: vi.fn().mockResolvedValue({ group, cycle }),
+  } as never).download({ group: slug });
+  const lines: string[][] = [[]];
+  for (const [, text, end] of csv.matchAll(/"((?:[^"]|"")*)"(,|\r\n)/g)) {
+    lines.at(-1).push(text.replaceAll('""', '"'));
+    if (end !== ',') lines.push([]);
+  }
+  const [header, ...rows] = lines.slice(0, -1);
+  return { header, rows };
+}
+const rowCells = async (slug: string, cycle: { slug: string }, id: string) => {
+  const { header, rows } = await downloadCells(slug, cycle);
+  const row = rows.find((cells) => cells[header.indexOf('id')] === id);
+  return Object.fromEntries(header.map((name, i) => [name, row[i]]));
+};
+
 describe('#370 group/cycle lists', () => {
   test('a no-process directory entry cannot be used as a proposal cycle or borrow its related project', async () => {
     const pragma = catalogue.groups.find((g) => g.slug === 'pragma');
@@ -403,6 +442,109 @@ describe('#370 group/cycle lists', () => {
     expect(
       (await service.download({ search: 'not-found' })).csv.split('\r\n'),
     ).toHaveLength(2);
+  });
+  describe('CSV amounts in USDM and dollars (#885)', () => {
+    const amaruCycle = agreementCycleSeedSchema.parse(amaru).cycles[1];
+    const [, round] = memberRoundSeedSchema.parse(builderDao).cycles;
+
+    test.each([
+      [
+        'a USDM agreement without a known total',
+        'amaru-2026-core-development-sundae',
+        {
+          agreement_currency: 'USDM',
+          agreement_total: '',
+          agreement_paid: '500850',
+          paid: 'not published',
+        },
+      ],
+      [
+        'a USDM agreement with a total',
+        'amaru-2026-spo-devops',
+        {
+          agreement_currency: 'USDM',
+          agreement_total: '108000',
+          agreement_paid: '72000',
+          paid: 'not published',
+        },
+      ],
+      [
+        'an ada agreement, paid the same in both columns',
+        'amaru-2026-networking-rksw-h1',
+        {
+          agreement_currency: 'ADA',
+          agreement_total: '360000',
+          agreement_paid: '300000',
+          paid: '300000',
+        },
+      ],
+    ])('%s', async (_, id, cells) => {
+      expect(await rowCells('amaru', amaruCycle, id)).toMatchObject({
+        ...cells,
+        requested_usd: '',
+        payout_price_usd: '',
+      });
+    });
+
+    test.each([
+      ['a paid request has its payout price', 'clarity', '150000', '0.21152'],
+      [
+        'a request that passed but was not paid has none, though its round had a price',
+        'atrium',
+        '85000',
+        '',
+      ],
+      ['a request that did not pass has none', 'orcfax', '90000', ''],
+    ])('%s', async (_, id, usd, price) => {
+      expect(
+        await rowCells('cardano-builder-dao', round, `cbdao-r2-${id}`),
+      ).toMatchObject({
+        requested_usd: usd,
+        payout_price_usd: price,
+        agreement_currency: '',
+        agreement_total: '',
+        agreement_paid: '',
+      });
+    });
+
+    test('the columns come last and stay empty on an Intersect list', async () => {
+      const { header, rows } = await downloadCells(
+        'intersect',
+        cycleFixture().cycle,
+      );
+      expect(rows).toHaveLength(39);
+      expect(header).toEqual([
+        ...['group', 'cycle', 'id', 'kind', 'title', 'vendor', 'status'],
+        ...['action_id', 'action_type', 'action_status', 'drep_yes_share'],
+        ...['recipient_address', 'distribution_transaction'],
+        ...['module_proposal_id', 'ekklesia_proposal_id', 'pillar'],
+        ...['requested', 'awarded', 'paid'].flatMap((key) => [
+          key,
+          ...['availability', 'source', 'source_url', 'read_at', 'mark'].map(
+            (part) => `${key}_${part}`,
+          ),
+          `${key}_note`,
+        ]),
+        ...currencyColumns,
+      ]);
+      for (const cells of rows) {
+        expect(cells).toHaveLength(header.length);
+        expect(cells.slice(-currencyColumns.length)).toEqual(
+          currencyColumns.map(() => ''),
+        );
+      }
+    });
+
+    test('every line has as many cells as the header', async () => {
+      for (const [slug, cycle] of [
+        ['amaru', amaruCycle],
+        ['cardano-builder-dao', round],
+      ] as const) {
+        const { header, rows } = await downloadCells(slug, cycle);
+        expect(rows).toHaveLength(cycle.proposalList.rows.length);
+        for (const cells of rows) expect(cells).toHaveLength(header.length);
+      }
+    });
   });
   test('poll-dependent sorts are rejected outside DRep-poll mechanisms', async () => {
     const { service, group } = cycleFixture();

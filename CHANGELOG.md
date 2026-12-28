@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The page of a treasury withdrawal and of its proposal list every milestone of the funded project: its name, amount, state, date and transaction, with the time the figures were last read from the chain. A withdrawal tracked only as a whole contract shows what the contract received, sent out, returned and holds. One paid to an ordinary wallet says that no milestones are published (#871)
 - The page of a funding group has a row for each of its treasury contracts, with what it received, paid to vendors, sent out, returned and still holds, in ada and in each token. A total over all of them counts money that moved between two of the contracts once. Rows link to the budget on Sundae where Sundae lists it, and otherwise to the contract's address in a block explorer (#872)
 - An organisation's page shows what its projects were paid in ada and in each stablecoin as separate amounts, and the treasury contract of an organisation that has its own. A project that covers several of its actions is counted once, where the total used to read "Not published". A project shared with others is listed whole, labelled as shared, and is in no total (#872)
+- The budget proposals CSV has five new columns at the end: the currency, full price and paid sum of an Amaru contributor agreement, and the dollars a Cardano Builder DAO member asked for with the dollar price of ada at payout (#885)
 
 ### Changed
 
