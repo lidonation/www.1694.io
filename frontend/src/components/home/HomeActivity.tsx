@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { useTimelineHeadingClearance } from '@/hooks/useTimelineHeadingClearance';
 import { useNow, useTranslations } from 'next-intl';
-import { useGetMetricsQuery } from '@/hooks/useGetMetricsQuery';
+import { useObservedMetrics } from '@/hooks/useObservedMetrics';
 import { isMetricsStale } from '@/lib/metricsFreshness';
 import { useGetHomeActivityQuery } from '@/hooks/useGetHomeActivityQuery';
 import { headerDestinations as routes } from '@/components/layout/header.types';
@@ -89,10 +89,7 @@ export function HomeActivity({
   const t = useTranslations('homePanels');
   const timeline = useTranslations('timeline');
   const now = useNow({ updateInterval: 60000 });
-  // Observe freshness without racing the outlook's still-pending server seed.
-  const { metrics, isMetricsError } = useGetMetricsQuery('home', {
-    enabled: false,
-  });
+  const { metrics, isMetricsError } = useObservedMetrics('home');
   const heading = useRef<HTMLHeadingElement>(null);
   const {
     data,

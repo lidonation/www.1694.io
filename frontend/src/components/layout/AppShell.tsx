@@ -1,5 +1,4 @@
 import { Suspense, type ReactNode } from 'react';
-import { Background } from '@/components/atoms/Background';
 import { Header } from '@/components/atoms/Header';
 import { SiteNotice } from './SiteDisplay';
 import { FooterWithFeedback } from './FooterWithFeedback';
@@ -17,7 +16,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a className="shell-skip-link" href="#content">
         Skip to content
       </a>
-      <Background />
       <div className="flex min-h-screen flex-col">
         <Suspense
           fallback={

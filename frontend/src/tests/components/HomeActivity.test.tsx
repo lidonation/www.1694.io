@@ -15,8 +15,8 @@ const s = vi.hoisted(() => ({
   items: [] as ActivityItem[],
   retry: vi.fn(),
 }));
-vi.mock('@/hooks/useGetMetricsQuery', () => ({
-  useGetMetricsQuery: () => {
+vi.mock('@/hooks/useObservedMetrics', () => ({
+  useObservedMetrics: () => {
     const metrics = s.metricsUnknown
       ? undefined
       : {

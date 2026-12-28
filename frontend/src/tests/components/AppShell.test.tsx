@@ -28,9 +28,6 @@ vi.mock('@/components/reports/ReportProvider', () => ({
 vi.mock('@/components/layout/FooterWithFeedback', () => ({
   FooterWithFeedback: () => <footer>Footer</footer>,
 }));
-vi.mock('@/components/atoms/Background', () => ({
-  Background: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-}));
 
 test('owns one shell with a first-focusable skip link and no page heading', () => {
   const { container } = render(

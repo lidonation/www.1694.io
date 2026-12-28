@@ -337,7 +337,7 @@ function NotesReader({
       if (!alive(controller)) throw new Error('Reader changed');
       if (
         !stakeKey ||
-        session.stakeKey !== stakeKey ||
+        session?.stakeKey !== stakeKey ||
         Date.parse(session.expiresAt) <= Date.now() ||
         !Number.isFinite(Date.parse(session.expiresAt))
       ) {

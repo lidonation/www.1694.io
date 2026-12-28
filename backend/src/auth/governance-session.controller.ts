@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Header,
+  HttpStatus,
   Post,
   Req,
   Res,
@@ -27,7 +28,11 @@ import type {
   GovernanceSignIn,
 } from './governance-session.contract';
 import { GovernanceSessionService } from './governance-session.service';
-import { SESSION_COOKIE, sessionCookieOptions } from './session-cookie';
+import {
+  sendsCookie,
+  SESSION_COOKIE,
+  sessionCookieOptions,
+} from './session-cookie';
 
 @Controller('auth/governance')
 export class GovernanceSessionController {
@@ -98,7 +103,14 @@ export class GovernanceSessionController {
 
   @Get('session')
   @Header('Cache-Control', 'no-store')
-  session(@Req() request: Request) {
+  session(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    if (!sendsCookie(request, GOVERNANCE_COOKIE)) {
+      response.status(HttpStatus.NO_CONTENT);
+      return;
+    }
     return this.sessions.current(request);
   }
 
