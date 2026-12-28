@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The API lists every award an organisation has received in one answer, `GET /entities/:slug/awards`: treasury withdrawals, Intersect grants, AlphaGrowth grants, Cardano Builder DAO rounds, Amaru agreements and Project Catalyst. Each source has its own total in each currency, and an amount that is not published says so (#887)
 - The vendor on a budget proposal card shows its logo, or its initials where no logo may be shown, and links to the organisation's page. A vendor without a page here stays plain text
 
+### Changed
+
+- A link to a place on the same page, such as a table of contents, scrolls there smoothly on every page with the motion the site uses elsewhere, instead of jumping. Links from an error to its field, the arrows between changes in the constitution comparison and the button back to the top of a list move the same way. Scrolling, tapping or pressing a key stops it, and with reduced motion links still jump
+
 ### Fixed
 
 - When two entity entries are merged and only the one that goes received a withdrawal the other administers, the merged entry keeps it as received (#886)

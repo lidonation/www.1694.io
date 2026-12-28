@@ -1,4 +1,5 @@
 'use client';
+import { liquidScrollTo } from '@/lib/liquidScroll';
 import { useTimeOfDayFormatter } from '@/components/formatting/Values';
 import { useProfileValidationMessage } from '@/hooks/useProfileValidationMessage';
 import { useLocale, useTranslations } from 'next-intl';
@@ -518,9 +519,14 @@ function ProfileEditForm({
                         id === 'advanced-metadata'
                       )
                         setAdvancedOpen(true);
-                      requestAnimationFrame(() =>
-                        document.getElementById(id)?.focus(),
-                      );
+                      requestAnimationFrame(() => {
+                        const field = document.getElementById(id);
+                        if (field)
+                          liquidScrollTo(field, {
+                            block: 'center',
+                            focus: true,
+                          });
+                      });
                     }}
                   >
                     {message}

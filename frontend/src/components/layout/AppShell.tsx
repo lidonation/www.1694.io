@@ -7,6 +7,7 @@ import { Container } from './Container';
 import { RouteCloud } from './RouteCloud';
 import { RecentVisitTracker } from '@/components/search/RecentVisitTracker';
 import { LiquidGrowth } from './LiquidGrowth';
+import { LiquidScroll } from './LiquidScroll';
 import { TransactionTracker } from '@/components/transactions/TransactionTracker';
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -49,6 +50,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Container>
             </div>
             <LiquidGrowth />
+            <LiquidScroll />
           </main>
           <Suspense fallback={null}>
             <ShellFooter />

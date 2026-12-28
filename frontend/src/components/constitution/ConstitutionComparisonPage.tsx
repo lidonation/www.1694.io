@@ -42,7 +42,7 @@ import {
 } from './ComparisonText';
 import { comparisonVersionOptions } from './VersionHistory';
 import './constitution-comparison.css';
-import { prefersReducedMotion } from '@/lib/motion';
+import { liquidScrollTo } from '@/lib/liquidScroll';
 import { screenQuery } from '@/lib/screenQuery';
 import { Switch } from '@/components/ui/Switch';
 
@@ -274,12 +274,9 @@ export function ConstitutionComparisonPage({
   const total = result?.changeCount ?? 0;
   const position = (current: number) => t('diffPosition', { current, total });
   const focus = (target: HTMLElement) => {
-    const motion = !prefersReducedMotion();
-    target.focus({ preventScroll: true });
-    target.style.scrollMarginBlockStart = `${(toolbar.current?.offsetHeight ?? 0) + 88}px`;
-    target.scrollIntoView({
-      block: 'start',
-      behavior: motion ? 'smooth' : 'instant',
+    liquidScrollTo(target, {
+      focus: true,
+      clearance: (toolbar.current?.offsetHeight ?? 0) + 88,
     });
   };
   const step = (next: number) => {

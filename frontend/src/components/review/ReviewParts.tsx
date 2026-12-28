@@ -1,5 +1,6 @@
 'use client';
 
+import { liquidScrollTo } from '@/lib/liquidScroll';
 import { forwardRef, useId, type ReactNode, type RefObject } from 'react';
 import {
   Field,
@@ -327,8 +328,7 @@ export function ItemLayout({
             const heading = document.getElementById(decisionHeading);
             if (!heading) return;
             event.preventDefault();
-            heading.scrollIntoView();
-            heading.focus();
+            liquidScrollTo(heading, { focus: true });
           }}
         >
           Go to your decision
@@ -358,7 +358,8 @@ export function FieldNotice({
         className="underline"
         onClick={(event) => {
           event.preventDefault();
-          document.getElementById(fieldId)?.focus();
+          const field = document.getElementById(fieldId);
+          if (field) liquidScrollTo(field, { block: 'center', focus: true });
         }}
       >
         Go to the field

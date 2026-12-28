@@ -1,4 +1,5 @@
 'use client';
+import { liquidScrollTo } from '@/lib/liquidScroll';
 import { Box, Skeleton } from '@mui/material';
 import React from 'react';
 import ChevronsRightIcon from '../atoms/svgs/ChevronsRightIcon';
@@ -36,7 +37,7 @@ const Pagination = ({
       params.set('page', targetPage.toString());
     }
     replace(`${pathName}?${params.toString()}`);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    liquidScrollTo(document.documentElement);
   }
 
   function moveToFirstPage(firstPage: number) {

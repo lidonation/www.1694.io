@@ -1,4 +1,5 @@
 'use client';
+import { liquidScrollTo } from '@/lib/liquidScroll';
 import { useProfileValidationMessage } from '@/hooks/useProfileValidationMessage';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
@@ -83,7 +84,11 @@ export function ProfileJsonLdEditor({
                   className="underline"
                   onClick={(event) => {
                     event.preventDefault();
-                    input.current?.focus();
+                    if (input.current)
+                      liquidScrollTo(input.current, {
+                        block: 'center',
+                        focus: true,
+                      });
                   }}
                 >
                   {issue.field}: {validationMessage(issue.message, issue.line)}
