@@ -3,7 +3,8 @@ import { Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { ProjectActivity1797200000000 } from '../../../backend/src/migrations/1797200000000-ProjectActivity';
-import { readProject } from './project-activity.source';
+import { ProjectActivityCommits1798420000000 } from '../../../backend/src/migrations/1798420000000-ProjectActivityCommits';
+import { readProject, type SavedCommits } from './project-activity.source';
 import { ProjectActivityWorker } from './project-activity.worker';
 
 const web = 'https://gitlab.2lovelaces.io/voltaire/www.1694.io/-';
@@ -26,6 +27,16 @@ const change = (iid: number, title: string, merged_at: string) => ({
   web_url: `${web}/merge_requests/${iid}`,
   merged_at,
 });
+const commit = (id: string, title: string, extra: object = {}) => ({
+  id: id.padEnd(40, '0'),
+  title,
+  author_name: 'Ada',
+  author_email: 'ada@example.com',
+  authored_date: '2026-12-22T09:00:00.000+00:00',
+  parent_ids: ['p'],
+  web_url: `${web}/commit/${id.padEnd(40, '0')}`,
+  ...extra,
+});
 const milestone = {
   iid: 9,
   title: 'Rich previews',
@@ -34,9 +45,15 @@ const milestone = {
 };
 let lists: Record<string, object[]>;
 let status: number;
+let head: string;
 const fetchMock = vi.fn((address: string, _options: RequestInit) => {
   const { pathname, searchParams } = new URL(address);
-  const rows = lists[pathname.split('/').at(-1)];
+  if (pathname.endsWith('/branches/dev'))
+    return Response.json({ commit: { id: head } }, { status });
+  const range = searchParams.get('ref_name');
+  const rows = range?.includes('..')
+    ? (lists[range] ?? [])
+    : lists[pathname.split('/').at(-1)];
   const page = Number(searchParams.get('page'));
   const last = Math.ceil(rows.length / 2) || 1;
   return Response.json(rows.slice((page - 1) * 2, page * 2), {
@@ -47,7 +64,26 @@ const fetchMock = vi.fn((address: string, _options: RequestInit) => {
 
 beforeEach(() => {
   status = 200;
+  head = 'head1';
   lists = {
+    commits: [
+      commit('aaaaaaaa1', 'feat(ui)!: draw a calendar (#7)'),
+      commit('bbbbbbbb2', 'fix: hold the filter', {
+        authored_date: '2026-12-23T01:30:00.000+03:00',
+      }),
+      commit('cccccccc3', 'test: cover the calendar', {
+        authored_date: '2026-12-20T09:00:00.000+00:00',
+      }),
+      commit('dddddddd4', 'Tidy up'),
+      commit('eeeeeeee5', "Merge branch 'x' into 'dev'", {
+        parent_ids: ['p', 'q'],
+      }),
+      commit('ffffffff6', 'chore(release): 2.0.0'),
+      commit('99999999a', 'Version 2', { author_name: 'semantic-release-bot' }),
+      commit('88888888b', 'fix: close an exploit'),
+      commit('88888888c', 'fix(frontend): patch Next.js RSC RCE'),
+      commit('88888888d', "Merge branch 'dev' of https://example.com/x"),
+    ],
     issues: [
       issue(1, 'Build a page', { labels: ['status::In Progress'], milestone }),
       issue(2, 'Private budget line', { confidential: true, milestone }),
@@ -158,6 +194,74 @@ describe('public project data', () => {
     }
   });
 
+  test('lists commits by UTC day, without merges, releases, security work or authors', async () => {
+    const { page, commits } = await readProject(now);
+    expect(page.commitDays).toEqual([
+      { on: '2026-12-20', count: 1 },
+      { on: '2026-12-22', count: 3 },
+    ]);
+    expect(commits.head).toBe('head1');
+    expect(commits.days['2026-12-22']).toEqual([
+      expect.objectContaining({ kind: 'fixed', title: 'Hold the filter' }),
+      {
+        kind: 'new',
+        title: 'Draw a calendar (#7)',
+        hash: 'aaaaaaaa',
+        url: `${web}/commit/${'aaaaaaaa1'.padEnd(40, '0')}`,
+        at: '2026-12-22T09:00:00.000Z',
+      },
+      expect.objectContaining({ kind: 'other', title: 'Tidy up' }),
+    ]);
+    expect(commits.days['2026-12-20'][0].kind).toBe('docs');
+    expect(JSON.stringify(commits)).not.toMatch(/Ada|ada@|exploit/i);
+  });
+
+  test('reads only new commits, and everything again after a rewritten history', async () => {
+    const { commits: saved } = await readProject(now);
+    const reads = () =>
+      fetchMock.mock.calls
+        .map(([address]) => new URL(address).searchParams.get('ref_name'))
+        .filter(Boolean);
+
+    fetchMock.mockClear();
+    expect((await readProject(now, saved)).commits).toEqual(saved);
+    expect(reads()).toEqual([]);
+
+    head = 'head2';
+    lists['head1..head2'] = [
+      commit('77777777c', 'docs: explain it', {
+        authored_date: '2026-12-22T23:00:00.000+00:00',
+      }),
+    ];
+    const next = await readProject(now, saved);
+    expect(reads().sort()).toEqual(['head1..head2', 'head2..head1']);
+    expect(next.page.commitDays.at(-1)).toEqual({ on: '2026-12-22', count: 4 });
+    expect(next.commits.days['2026-12-22'][0].title).toBe('Explain it');
+    expect(saved.days['2026-12-22']).toHaveLength(3);
+
+    head = 'head3';
+    lists.commits = [commit('66666666d', 'feat: start over')];
+    const rewritten = await readProject(now, next.commits);
+    expect(reads()).toContain('head2..head3');
+    expect(rewritten.page.commitDays).toEqual([{ on: '2026-12-22', count: 1 }]);
+
+    // GitLab still knows the old commits, so the range has new ones as well.
+    head = 'head4';
+    lists.commits = [commit('55555555e', 'feat: start again')];
+    lists['head3..head4'] = lists.commits;
+    lists['head4..head3'] = [commit('66666666d', 'feat: start over')];
+    const replaced = await readProject(now, rewritten.commits);
+    expect(
+      replaced.commits.days['2026-12-22'].map(({ title }) => title),
+    ).toEqual(['Start again']);
+  });
+
+  test('a title that starts with the name of a built-in is other work', async () => {
+    lists.commits = [commit('44444444f', 'constructor: take the options')];
+    const { commits } = await readProject(now);
+    expect(commits.days['2026-12-22'][0].kind).toBe('other');
+  });
+
   test('a milestone shared by the group is left out and does not stop the refresh', async () => {
     lists.issues.push(
       issue(8, 'Shared work', {
@@ -200,11 +304,14 @@ describe('project activity worker', () => {
   test('a failed refresh fails its job and writes nothing', async () => {
     const logged = vi.spyOn(Logger.prototype, 'error').mockReturnValue();
     status = 503;
-    const db = { query: vi.fn() };
+    const db = { query: vi.fn().mockResolvedValue([]) };
     await expect(
       new ProjectActivityWorker(db as never, {} as never).process(),
     ).rejects.toThrow();
-    expect(db.query).not.toHaveBeenCalled();
+    expect(db.query).not.toHaveBeenCalledWith(
+      expect.stringContaining('INSERT'),
+      expect.anything(),
+    );
     expect(logged).toHaveBeenCalledOnce();
   });
 
@@ -235,13 +342,16 @@ test.skipIf(!url)(
       extra: { options: `-c search_path=${schema}` },
     }).initialize();
     const runner = db.createQueryRunner();
-    const saved = (): Promise<{ work: object[]; refreshed_at: Date }[]> =>
-      db.query('SELECT * FROM project_activity');
+    const saved = (): Promise<
+      { work: object[]; commits: SavedCommits; refreshed_at: Date }[]
+    > => db.query('SELECT * FROM project_activity');
     vi.spyOn(Logger.prototype, 'error').mockReturnValue();
     try {
       await runner.query(`CREATE SCHEMA ${schema}`);
       const migration = new ProjectActivity1797200000000();
       await migration.up(runner);
+      const commitsMigration = new ProjectActivityCommits1798420000000();
+      await commitsMigration.up(runner);
       const worker = new ProjectActivityWorker(db, {} as never);
       await worker.process();
       const first = await saved();
@@ -251,7 +361,10 @@ test.skipIf(!url)(
       await expect(worker.process()).rejects.toThrow();
       expect(await saved()).toEqual(first);
       status = 200;
+      head = 'head2';
+      lists['head1..head2'] = [commit('77777777c', 'docs: explain it')];
       await worker.process();
+      expect((await saved())[0].commits.days['2026-12-22']).toHaveLength(4);
       expect((await saved())[0].refreshed_at.valueOf()).toBeGreaterThan(
         first[0].refreshed_at.valueOf(),
       );
@@ -259,6 +372,7 @@ test.skipIf(!url)(
       const newer = await saved();
       await worker.process();
       expect(await saved()).toEqual(newer);
+      await commitsMigration.down(runner);
       await migration.down(runner);
     } finally {
       await runner.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);

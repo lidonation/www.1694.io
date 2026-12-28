@@ -27,6 +27,14 @@ const page = z.object({
   ),
   releases: z.array(z.object({ name: z.string(), url, on: day })),
   checks: z.array(z.object({ passed: z.boolean(), url, on: day })),
+  // Missing from a copy saved before commits were read.
+  commitDays: z.array(z.object({ on: day, count })).optional(),
+});
+const commit = z.object({
+  kind: z.enum(['new', 'fixed', 'docs', 'other']),
+  title: z.string(),
+  hash: z.string(),
+  url,
 });
 const summary = z.object({
   new: count,
@@ -38,6 +46,7 @@ const summary = z.object({
 export type Change = z.infer<typeof change>;
 export type Work = z.infer<typeof work>;
 export type ActivityPage = z.infer<typeof page>;
+export type CommitDay = NonNullable<ActivityPage['commitDays']>[number];
 
 function useActivity<T>(path: string, schema: z.ZodType<T>, enabled = true) {
   return useQuery({
@@ -65,6 +74,8 @@ export const useActivityPage = () => useActivity('', page);
 export const useActivitySummary = () => useActivity('/summary', summary);
 export const useOpenWork = (enabled: boolean) =>
   useActivity('/work', z.array(work), enabled);
+export const useCommits = (on: string, enabled: boolean) =>
+  useActivity(`/commits/${on}`, z.array(commit), enabled);
 
 export const periods = ['7', '14', '30', '90', 'all'] as const;
 export type Period = (typeof periods)[number];
@@ -77,6 +88,40 @@ const isoDay = (value: number) =>
 /** Counted back from the refresh date, so an old copy still adds up. */
 export function within(on: string, today: string, period: Period) {
   return period === 'all' || dayOf(today) - dayOf(on) < Number(period);
+}
+
+/** Every day of the period in order, those without a commit included. */
+export function commitDaysFor(
+  found: readonly CommitDay[],
+  today: string,
+  period: Period,
+): CommitDay[] {
+  const last = dayOf(today);
+  const first =
+    period === 'all'
+      ? Math.min(last, ...found.map(({ on }) => dayOf(on)))
+      : last - Number(period) + 1;
+  const counts = new Map(found.map(({ on, count }) => [on, count]));
+  return Array.from({ length: last - first + 1 }, (_, index) => {
+    const on = isoDay(first + index);
+    return { on, count: counts.get(on) ?? 0 };
+  });
+}
+
+/** Weeks as columns from Sunday, with a name where each month starts. */
+export function calendarFor(days: readonly CommitDay[]) {
+  const offset = days.length ? new Date(days[0].on).getUTCDay() : 0;
+  const cells = days.map((day, index) => ({
+    ...day,
+    week: Math.floor((offset + index) / 7),
+    weekday: (offset + index) % 7,
+  }));
+  const months = cells
+    .filter(({ on }, index) => index === 0 || on.endsWith('-01'))
+    .map(({ on, week }) => ({ from: on, week }));
+  // A first month with less than three weeks showing leaves no room for its name.
+  if (months.length > 1 && months[1].week - months[0].week < 3) months.shift();
+  return { cells, months };
 }
 
 export type Bucket = { from: string; values: number[] };

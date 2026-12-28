@@ -48,7 +48,25 @@ const pipelineRow = z.object({
   created_at: time,
   web_url: url,
 });
+const branchRow = z.object({ commit: z.object({ id: z.string().min(1) }) });
+const commitRow = z.object({
+  id: z.string().min(8),
+  title: z.string(),
+  author_name: z.string(),
+  authored_date: time,
+  parent_ids: z.array(z.string()),
+  web_url: url,
+});
 
+export type Commit = {
+  kind: 'new' | 'fixed' | 'docs' | 'other';
+  title: string;
+  hash: string;
+  url: string;
+  at: string;
+};
+/** Commits by the UTC day they were written, up to and including `head`. */
+export type SavedCommits = { head: string; days: Record<string, Commit[]> };
 export type Change = {
   kind: 'new' | 'fixed';
   title: string;
@@ -68,6 +86,7 @@ export type ProjectActivity = {
     milestones: { title: string; url: string; open: number; closed: number }[];
     releases: { name: string; url: string; on: string }[];
     checks: { passed: boolean; url: string; on: string }[];
+    commitDays: { on: string; count: number }[];
   };
   summary: {
     new: number;
@@ -77,57 +96,138 @@ export type ProjectActivity = {
     latest: Change[];
   };
   work: Work[];
+  commits: SavedCommits;
 };
 
 const dateOf = (value: string | Date) =>
   new Date(value).toISOString().slice(0, 10);
 const newestFirst = (a: string, b: string) => Date.parse(b) - Date.parse(a);
 const sensitive = (title: string) =>
-  /secur|vulnerab|exploit|\b(?:cve|xss|csrf|ssrf)\b/i.test(title);
+  /secur|vulnerab|exploit|\b(?:cve|rce|xss|csrf|ssrf)\b/i.test(title);
 
 /**
- * Every page of a public list. No token is ever sent, so GitLab itself answers
- * with what a signed-out visitor can see.
+ * One public answer. No token is ever sent, so GitLab itself answers with what
+ * a signed-out visitor can see.
  */
+async function read(path: string, page?: string): Promise<Response> {
+  const address = new URL(
+    `${origin}/api/v4/projects/${encodeURIComponent(project)}/${path}`,
+  );
+  if (page) {
+    address.searchParams.set('per_page', '100');
+    address.searchParams.set('page', page);
+  }
+  const response = await outboundFetch(address.href, {
+    upstream: 'gitlab-public',
+    cache: { bypass: true },
+    redirect: 'error',
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!response.ok)
+    throw new Error(`GitLab answered ${response.status} for ${path}`);
+  return response;
+}
+
+/** Every page of a public list. */
 async function readAll<T>(
   path: string,
   row: z.ZodType<T>,
   key: (value: T) => string | number,
+  { maxPages = 200, mayBeEmpty = false } = {},
 ): Promise<T[]> {
   const found = new Map<string | number, T>();
   let page = '1';
   for (let reads = 0; page; reads++) {
-    if (reads >= 200) throw new Error(`Too many pages of ${path}`);
-    const address = new URL(
-      `${origin}/api/v4/projects/${encodeURIComponent(project)}/${path}`,
-    );
-    address.searchParams.set('per_page', '100');
-    address.searchParams.set('page', page);
-    const response = await outboundFetch(address.href, {
-      upstream: 'gitlab-public',
-      cache: { bypass: true },
-      redirect: 'error',
-      signal: AbortSignal.timeout(20_000),
-    });
-    if (!response.ok)
-      throw new Error(`GitLab answered ${response.status} for ${path}`);
+    if (reads >= maxPages) throw new Error(`Too many pages of ${path}`);
+    const response = await read(path, page);
     // Lists can shift between pages, so a record may be seen twice.
     for (const value of z.array(row).parse(await response.json()))
       found.set(key(value), value);
     page = response.headers.get('x-next-page') ?? '';
   }
-  if (!found.size) throw new Error(`GitLab returned no rows for ${path}`);
+  if (!found.size && !mayBeEmpty)
+    throw new Error(`GitLab returned no rows for ${path}`);
   return [...found.values()];
+}
+
+/** The type and the text of a title such as `feat(ui)!: draw a calendar`. */
+function parseTitle(title: string) {
+  const match = /^([a-z]+)(?:\([^)]*\))?!?:\s*(.+)$/i.exec(title.trim());
+  const text = match?.[2] ?? title.trim();
+  return {
+    type: match?.[1].toLowerCase() ?? '',
+    text: text.charAt(0).toUpperCase() + text.slice(1),
+  };
+}
+
+const commitKinds = new Map<string, Commit['kind']>([
+  ['feat', 'new'],
+  ['fix', 'fixed'],
+  ['docs', 'docs'],
+  ['test', 'docs'],
+]);
+
+/** A commit as the page lists it. Merges, releases and security work are not. */
+function commitOf(row: z.infer<typeof commitRow>): Commit | null {
+  if (
+    row.parent_ids.length > 1 ||
+    row.author_name === 'semantic-release-bot' ||
+    /^(?:chore\(release\)|merge branch )/i.test(row.title) ||
+    sensitive(row.title)
+  )
+    return null;
+  const { type, text } = parseTitle(row.title);
+  return {
+    kind: commitKinds.get(type) ?? 'other',
+    title: text,
+    hash: row.id.slice(0, 8),
+    url: row.web_url,
+    at: new Date(row.authored_date).toISOString(),
+  };
+}
+
+/**
+ * Reads only what was added to `dev` since the saved copy. Everything is read
+ * again when the history was rewritten: either `dev` no longer holds the saved
+ * commit, or GitLab has forgotten it and answers the range with an empty list.
+ */
+async function readCommits(saved: SavedCommits | null): Promise<SavedCommits> {
+  const branch = await read('repository/branches/dev');
+  const head = branchRow.parse(await branch.json()).commit.id;
+  if (saved?.head === head) return saved;
+  const commits = (range: string, mayBeEmpty = false) =>
+    readAll(
+      `repository/commits?ref_name=${range}`,
+      commitRow,
+      (row) => row.id,
+      { maxPages: 1000, mayBeEmpty },
+    );
+  const [added, removed] = saved
+    ? await Promise.all([
+        commits(`${saved.head}..${head}`, true),
+        commits(`${head}..${saved.head}`, true),
+      ])
+    : [[], []];
+  const continues = added.length > 0 && !removed.length;
+  const days: SavedCommits['days'] = continues ? { ...saved?.days } : {};
+  for (const row of continues ? added : await commits(head)) {
+    const commit = commitOf(row);
+    if (!commit) continue;
+    const on = dateOf(commit.at);
+    days[on] = [...(days[on] ?? []), commit];
+  }
+  for (const list of Object.values(days))
+    list.sort((a, b) => newestFirst(a.at, b.at));
+  return { head, days };
 }
 
 /** The visitor-facing change a merge request title describes, if any. */
 function changeOf(row: z.infer<typeof changeRow>): Change | null {
-  const match = /^(feat|fix)(?:\([^)]*\))?!?:\s*(.+)$/i.exec(row.title.trim());
-  if (!match || sensitive(row.title)) return null;
-  const title = match[2].replace(/\s*\(#\d+\)\s*$/, '');
+  const { type, text } = parseTitle(row.title);
+  if ((type !== 'feat' && type !== 'fix') || sensitive(row.title)) return null;
   return {
-    kind: match[1].toLowerCase() === 'feat' ? 'new' : 'fixed',
-    title: title.charAt(0).toUpperCase() + title.slice(1),
+    kind: type === 'feat' ? 'new' : 'fixed',
+    title: text.replace(/\s*\(#\d+\)\s*$/, ''),
     url: row.web_url,
     on: dateOf(row.merged_at),
   };
@@ -185,21 +285,26 @@ function summaryOf(
   };
 }
 
-export async function readProject(now: Date): Promise<ProjectActivity> {
-  const [issueRows, changeRows, releaseRows, pipelineRows] = await Promise.all([
-    readAll(
-      'issues?scope=all&order_by=created_at&sort=asc',
-      issueRow,
-      (row) => row.iid,
-    ),
-    readAll(
-      'merge_requests?scope=all&state=merged&target_branch=dev&order_by=created_at&sort=asc',
-      changeRow,
-      (row) => row.iid,
-    ),
-    readAll('releases', releaseRow, (row) => row.tag_name),
-    readAll('pipelines?ref=main&source=push', pipelineRow, (row) => row.id),
-  ]);
+export async function readProject(
+  now: Date,
+  saved: SavedCommits | null = null,
+): Promise<ProjectActivity> {
+  const [issueRows, changeRows, releaseRows, pipelineRows, commits] =
+    await Promise.all([
+      readAll(
+        'issues?scope=all&order_by=created_at&sort=asc',
+        issueRow,
+        (row) => row.iid,
+      ),
+      readAll(
+        'merge_requests?scope=all&state=merged&target_branch=dev&order_by=created_at&sort=asc',
+        changeRow,
+        (row) => row.iid,
+      ),
+      readAll('releases', releaseRow, (row) => row.tag_name),
+      readAll('pipelines?ref=main&source=push', pipelineRow, (row) => row.id),
+      readCommits(saved),
+    ]);
   const issues = issueRows.filter(
     (row) => row.confidential === false && !sensitive(row.title),
   );
@@ -247,8 +352,12 @@ export async function readProject(now: Date): Promise<ProjectActivity> {
           url: row.web_url,
           on: dateOf(row.created_at),
         })),
+      commitDays: Object.entries(commits.days)
+        .map(([on, list]) => ({ on, count: list.length }))
+        .sort((a, b) => a.on.localeCompare(b.on)),
     },
     summary: summaryOf(changes, work, now),
     work,
+    commits,
   };
 }

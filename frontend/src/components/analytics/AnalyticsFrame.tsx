@@ -292,7 +292,7 @@ export function AnalyticsFrame({
                       aria-pressed={view === address.view}
                       onClick={() => select({ view })}
                       className={cx(
-                        'type-label text-text-primary rounded-pill ui-hover:bg-state-hover aria-pressed:bg-action-primary aria-pressed:text-action-on-primary flex min-h-11 items-center justify-center gap-1.5 px-3 aria-pressed:font-semibold',
+                        'type-label text-text-primary rounded-pill not-aria-pressed:ui-hover:bg-state-hover aria-pressed:bg-action-primary aria-pressed:text-action-on-primary flex min-h-11 items-center justify-center gap-1.5 px-3 aria-pressed:font-semibold',
                         focusRing,
                       )}
                     >
